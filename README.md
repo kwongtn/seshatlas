@@ -1,0 +1,142 @@
+# Seshatlas
+
+A local-first divination diary and context engine. It records what you physically did at the table, keeps it as structured data, and serves it back as context to you and to any LLM. It never draws cards and never predicts.
+
+**Status:** specification draft 0.1.0, dated 2026-10-31. Nothing is implemented yet. The specification in `docs/spec/` is the source of truth until the code exists.
+
+## How the name came to be
+
+The name went through three stages: a stone, a goddess, and a book of charts.
+
+It started with **Cairn**, a stack of stones that marks a trail. Each reading adds a stone to a record that stays put. Cairn was already taken by a Steam game and a GitHub repository, so the next candidate was **cairnshu**, which blended cairn with the *shu* of 紫微斗数 (Zi Wei Dou Shu).
+
+A search for ancient record-keepers led to **Seshat**. She was the Egyptian goddess of writing, measurement and record-keeping, often translated as "female scribe". She tallied a king's years on a notched palm rib, helped the pharaoh with the "stretching of the cord" ritual that preceded building a temple, and was believed to be skilled at sighting stars and planets.
+
+On its own, Seshat was crowded. A research databank of world history and several software projects already use the name. Adding **atlas**, a book of charts named after the Titan who holds up the sky, made the name distinctive and described the project: a record-keeper's book of charts for sky data, calendars and spread layouts.
+
+The spelling carries a rule too. Take the h out of Seshat and you get sesat, the Malay word for astray. The h stands for the person. Without a person in the loop, the app drifts, which is why principle 10 is a hard requirement.
+
+Seshatlas is not affiliated with the Seshat Global History Databank or any other project named Seshat.
+
+## What it is
+
+Seshatlas is a self-hostable web app with three layers:
+
+- **Record** captures the physical act faithfully: cards, orientation, spread, question, querent and photos.
+- **Structure** stores everything as data. Decks, meanings, spreads, orientation models, entities and prompts are installable packs.
+- **Serve** returns context with provenance, through LLM-ready bundles, an MCP server, search, statistics and follow-ups.
+
+Tarot is the first-class method. Lenormand, oracle decks, runes, playing cards, the I Ching and chart systems (Western astrology, 紫微斗数, 八字) share the same core through method adapters.
+
+The person stays in the loop at every step. You draw, you name the cards, and you decide what is kept. The app records, structures and serves. It never does the reading for you.
+
+## Principles
+
+1. **No randomness in the divination domain.** Nothing shuffles, draws, picks or suggests a card, line or rune. A CI check blocks random-number calls outside an allow-list for IDs, tokens and salts.
+2. **No prediction.** Seshatlas computes calendars and charts, and records and retrieves. Predictions appear only when you or an LLM write them into an interpretation. Seshatlas then stores them, schedules a check-in and records what happened.
+3. **Observations are immutable; interpretations are appended.** Corrections create revisions, and each interpretation points at the revision it answered.
+4. **Everything is data.** Built-in content loads through the same pack system as yours.
+5. **Local-first; files are the backup.** A plain-file mirror can rebuild the whole database.
+6. **Provenance everywhere.** Each interpretation records its author, prompt template and version, context toggles, redaction profile, a hash of the exact bundle sent, and the reading revision.
+7. **Privacy by design.** Nothing leaves the system without an explicit action or a scoped MCP call.
+8. **Method-agnostic core, tarot first.** The core knows about items placed in positions with an orientation. It does not assume 78 cards or suits.
+9. **Layers, never edits.** Base packs are never modified in place. Personal changes are overlays that can be removed.
+10. **The person is always present.** Every card, orientation and kept record comes from a human action. An LLM can propose text, but nothing from an agent enters the journal until you accept it. Agent-written interpretations stay pending until then. The name makes the same point: the h in Seshat is the person.
+
+## Features (v1)
+
+- Tarot recording with upright/reversed or banded orientation. Banded orientation handles round decks, read by tilt.
+- The Rider–Waite–Smith (1909) deck as default, plus importing your own scans as a personal pack.
+- Overlays for personal meanings, with defined merge rules.
+- Built-in and personal spread layouts.
+- Entities (people, properties, projects) with birth data, dated stories and `@` mentions.
+- Context bundles: deterministic Markdown and JSON for an LLM, with toggles and a token budget.
+- Paste-back: store a reply under the draw, parse its trailer for predictions and card references, and flag any card that was not in the draw.
+- Follow-ups: check-ins on predictions, with recorded outcomes and ratings.
+- Full-text search with CJK support, plus statistics such as card frequency, orientation and suit balance.
+- A plain-file mirror in Markdown and YAML.
+- Pack validation against published JSON Schemas.
+- An MCP server with read tools and one write tool, for interpretations. It exposes no tool that draws.
+- Lunar and moon context: 农历, 干支, 节气 and moon phase.
+
+## Never
+
+- Digital shuffling or drawing of any kind.
+- Generated predictions or horoscopes.
+- An "AI reading" button that calls a model with the app's own key.
+- A marketplace for commercial decks, or payments.
+
+## Working with LLMs
+
+Export a bundle, paste it into any LLM client, and paste the reply back under the same reading. Each bundle states that the draw is authoritative, so the model must not add, remove or redraw cards. Replies end with a structured trailer that carries predictions and card references, which Seshatlas checks against the draw.
+
+Or connect an MCP client. The server uses OAuth 2.1 with per-client scopes and redaction profiles. Interpretations written through MCP are held as pending until you accept them, and no predictions from them are scheduled before then.
+
+## Privacy
+
+- Outbound text passes through a redaction layer with three profiles: none, pseudonymize and strip.
+- Entities marked as clients cannot appear in a bundle until their consent is recorded.
+- Every export and every MCP call is written to an audit log.
+
+## Architecture
+
+| Concern | Choice |
+|---|---|
+| Runtime | Node.js 22 LTS, TypeScript throughout |
+| API | Hono, with Zod validation |
+| Storage | SQLite with Drizzle ORM and FTS5 search |
+| Web | SvelteKit, installable as a PWA |
+| LLM integration | Model Context Protocol SDK, Streamable HTTP and stdio |
+| Calendars and charts | lunar-javascript, astronomy-engine, and iztro for 紫微斗数 (planned) |
+| Images | sharp, for re-encoding, metadata stripping and thumbnails |
+| Deployment | Multi-stage Docker image, Compose, Caddy for TLS |
+
+## Repository layout (planned)
+
+```
+apps/web/          SvelteKit PWA
+apps/server/       API, MCP endpoint, serves the web build
+packages/core/     domain types, schemas, pack loader, orientation, meanings, bundles, adapters, redaction
+packages/packs/    built-in packs
+packages/mcp/      MCP tools, resources, prompts and the stdio wrapper
+packages/cli/      command-line tool
+schemas/           published JSON Schemas
+scripts/           pack generators
+skills/            skill file for MCP clients
+fixtures/          test packs, readings and snapshot bundles
+deploy/            Dockerfile, Compose file, Caddyfile
+docs/spec/         the specification
+docs/adr/          architecture decision records
+```
+
+## Roadmap
+
+- **M0 Foundations:** monorepo, schemas, pack validator, orientation and meaning resolution, default deck.
+- **M1 Journal core:** web app, reading wizard, orientation dial, photos, search, daily draw, mirror export.
+- **M2 LLM loop:** bundle renderer, default prompts, paste-back, trailers, predictions and follow-ups.
+- **M3 Entities and statistics:** entities, consent, statistics, lunar and moon providers.
+- **M4 MCP:** Streamable HTTP, OAuth 2.1, tools, resources, prompts, skill file and audit.
+- **M5 Methods:** Lenormand, oracle, runes, playing cards and the I Ching, plus the prompt composer.
+- **M6 Charts:** 紫微斗数, Western astrology and 八字.
+- **M7 Professional:** clients, sessions, reports, consent flows, retention and subject access.
+- **M8 Hardening:** offline writes, multi-user, Helm chart, encrypted backups.
+
+## Configuration
+
+Configuration comes from environment variables and mounted secret files. The full list is in the specification, section 14.8.
+
+## Languages
+
+The UI ships in English and Simplified Chinese at launch. Traditional Chinese, Malay and Japanese are prepared. Chinese terms of art, such as 排盘, 大限 and 流年, appear as written.
+
+## Attribution
+
+The default deck is the Rider–Waite–Smith deck (1909), with illustrations by Pamela Colman Smith and design by A. E. Waite. Card meanings derive from an MIT-licensed open dataset, and images are public-domain scans. Both are verified at build time, and sources are recorded in `ATTRIBUTION.md`.
+
+## Licence
+
+To be decided. The candidates are MIT, Apache-2.0 and AGPL-3.0. The choice affects whether the Swiss Ephemeris can be bundled.
+
+## Disclaimer
+
+Seshatlas is a tool for recording and reflection. It gives no medical, legal or financial advice, and it does not draw cards or predict outcomes. What a reading means is for you to weigh.

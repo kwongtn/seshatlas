@@ -1,0 +1,3670 @@
+# Seshatlas — Product and Technical Specification
+
+| | |
+|---|---|
+| Status | Draft 0.2.0 — 2026-11-01 |
+| Revisions | 0.2.0 (2026-11-01): adds P10 (the person is always present), the Pending queue and interpretation status; renames the project to Seshatlas. 0.1.0 (2026-10-31): initial draft. |
+| Owner | Kwong Tung Nan (kwongtn) |
+| Audience | The implementing agent (Claude Code) and the owner |
+| Name | Seshatlas. Repository and package `seshatlas`; CLI `seshatctl`; schema namespace `seshatlas/<kind>/v1`; environment prefix `SESHATLAS_`. These derived names await confirmation in §17 Q1. |
+
+---
+
+## 0. How to read this document
+
+- This document is written for an implementing agent. Sections marked **normative** (§2, §5, §6, Appendix A) define the contract. Anything labelled **Recommendation** may be replaced with an equivalent, provided the reason is recorded as an ADR in `docs/adr/`.
+- RFC 2119 keywords apply: MUST, MUST NOT, SHOULD, SHOULD NOT, MAY.
+- When something is ambiguous: (1) apply the principles in §2; (2) if the point appears in §17 (Open questions), ask the owner — do not guess; (3) otherwise choose the simplest option that keeps data portable, and document it.
+- Chinese terms are used as-is throughout (紫微斗数, 排盘, 命盘, 农历, 干支, 大限, 流年, 流月, 流日, 八字). They MUST appear as-is in the UI (zh locales) and MAY appear in code comments. Code identifiers use ASCII keys (`ziwei`, `natal_chart`, `decadal`, `yearly`, `monthly`, `daily`, `bazi`).
+- Examples are illustrative fixtures unless explicitly marked **test fixture**. Numbers in illustrative examples (lunar dates, moon phases, chart positions) MUST NOT be copied into tests; compute them with the libraries in §12 and verify against an authoritative source.
+- Every YAML/JSON block in this document parses. Appendix A JSON Schemas are normative; where prose and schema disagree, the schema wins and the prose is a bug to report.
+
+---
+
+## 1. Summary
+
+### 1.1 What this is
+
+**Seshatlas** is a self-hostable, local-first web application that works as a divination diary and context engine. The user records what they physically did (cards drawn, orientation, spread, question, who it was for, photos), the app stores it as structured data, and the app serves that data back as high-quality context — to the user (search, patterns, follow-ups) and to any LLM (copy-paste bundles, MCP). The application **never draws cards and never produces predictions**. Decks, card meanings, spreads, orientation models, prompt blocks and divination-method data are all user-extensible packs (YAML + images).
+
+Tarot is the first-class method. Lenormand, oracle decks, runes, playing cards, I Ching and chart-based systems (Western astrology, 紫微斗数, 八字) are supported through the same core with method adapters.
+
+### 1.2 Three layers
+
+| Layer | Responsibility | Representative features |
+|---|---|---|
+| **Record** | Capture the physical act faithfully | New-reading wizard, card picker, rotation dial, jumpers/clarifiers, photo attachment, paste-back of LLM interpretations, follow-ups |
+| **Structure** | Everything as data | Deck packs, meaning overlays, spread packs, orientation models, entities (people, properties, projects), method packs, prompt packs |
+| **Serve** | Get context out, with provenance | Context bundle export (Markdown + JSON), structured trailer parsing, prompt composer, MCP server (tools, resources, prompts), skill file, statistics |
+
+### 1.3 What makes it different
+
+- No randomness anywhere in the divination domain (§2 P1). Every existing tarot app and every tarot MCP server is built around a digital shuffle.
+- Orientation modelled as degrees with user-defined bands, which makes round decks (Motherpeace-style tilt reading) a first-class case instead of an impossibility.
+- Meanings, decks and spreads are layered data, so the default deck can be customised without forking it and a user's own scans can be used privately.
+- Entities carry birth data and stories, and chart systems (natal, 紫微斗数 命盘, 八字) are computed as context, never interpreted.
+- Every LLM interpretation stores the exact prompt, toggles and reading revision that produced it, and predictions with time horizons become check-ins once their interpretation is accepted. The diary becomes a dataset the owner can evaluate.
+
+---
+
+## 2. Principles (normative)
+
+**P1 — No randomness in the divination domain.** The application MUST NOT shuffle, draw, pick, suggest, or generate any card, hexagram line, rune or other divinatory outcome. There MUST be no code path that selects a divinatory item without the user explicitly naming that item. Cryptographic randomness for IDs, tokens and salts is unrelated and permitted. The MCP server MUST NOT expose any tool that draws; its `instructions` MUST state this.
+
+**P2 — No prediction.** The application computes (calendars, ephemerides, 排盘), records and retrieves. It MUST NOT author interpretations. All interpretation text is written by a human or pasted/received from an LLM and stored as an Interpretation with provenance (§5.10).
+
+**P3 — Observations are immutable facts; interpretations are appended.** Raw observations (card identity, rotation in degrees, timestamps, photos) are stored as entered. Derived labels (orientation band, 农历 date, moon phase) are computed from observations and MUST be recomputable losslessly after configuration changes. Corrections to a reading create a new revision (§5.13); interpretations reference the revision they were produced against.
+
+**P4 — Everything is data.** Decks, cards, meanings, spreads, orientation models, method data and prompt blocks are packs (§6): directories or zip files of YAML plus assets, validated by JSON Schema (Appendix A). Built-in content is shipped as packs and loaded through the same code path as user packs.
+
+**P5 — Local-first; files are the backup.** The system is self-hostable in a single container. A plain-file mirror (Markdown with YAML front matter + YAML packs + image files, §14.3) MUST be sufficient to rebuild the database from scratch, and `seshatctl import mirror` MUST do so.
+
+**P6 — Provenance everywhere.** Every Interpretation records author (human or LLM provider/model), prompt template id + version, enabled context toggles, redaction profile, a hash of the exact bundle sent, and the reading revision. Every export (clipboard, file, MCP response) is recorded in an audit log (§10.5).
+
+**P7 — Privacy by design.** Nothing leaves the system without an explicit user action or an authenticated, scoped MCP call. All outbound text passes through the redaction layer. Entity consent flags gate what may be exported. Per-entity export and deletion MUST exist.
+
+**P8 — Method-agnostic core, tarot-first.** The core knows about "items placed in positions with an orientation and an optional cast". Tarot is the first adapter. Core code MUST NOT assume 78 cards, four suits, or that orientation exists at all.
+
+**P9 — Layers, never edits.** Base pack content is never modified in place. User customisation is an overlay pack with defined merge semantics (§6.4). Uninstalling an overlay restores the base.
+
+**P10 — The person is always present.** Every change to the record has a human origin. The person names each card and its orientation, chooses the spread and question, and decides what is kept. An LLM or other agent may propose text through the API, but nothing it proposes enters the record until the person accepts it. Agent-origin interpretations are created with status `pending` (§5.10). The app MUST NOT write placements, casts, interpretations or follow-ups to the record without a human action or an accepted item, and MUST NOT present an agent's output as the person's own.
+
+Rationale: the app can keep the person present for every write, but it cannot make them think. P10 is a hard requirement, not a default. The name makes the same point: the h in Seshat stands for the person. Without it, the word reads as sesat, astray.
+
+---
+
+## 3. Personas and scope
+
+### 3.1 Personas
+
+| Persona | Needs | Representative stories |
+|---|---|---|
+| **Hobbyist** (the owner, day one) | Fast logging of physical draws, daily card, patterns over time, rich context for LLM readings, personal meanings | "Log tonight's horseshoe draw with a photo, copy a bundle to Claude, paste the reading back, get reminded in three weeks to note what happened." |
+| **Professional reader** | Client records, consent, session mode, reports, confidentiality, audit of what went to which AI | "Record a client session, export a redacted bundle, produce a PDF report, delete the client's data on request." |
+| **Agent** (an LLM client over MCP) | Retrieve readings, entities and meanings on demand; propose interpretations, which stay pending until the person accepts them | "Before interpreting, fetch the user's custom meanings for the drawn cards and the last three readings on the same question." |
+
+### 3.2 Scope
+
+**v1 (must ship):** tarot recording with binary and banded orientation; RWS default deck; user deck import; overlays; spreads (built-in + user); entities with mentions; context bundle export; paste-back with trailer parsing; follow-ups; search and basic statistics; plain-file mirror; `seshatctl` pack validation; MCP server read tools + `add_interpretation`; lunar/moon context provider.
+
+**v1.x / v2:** Lenormand, oracle, runes, playing-card, I Ching adapters; prompt composer UI (data model is v1); 紫微斗数 and Western natal context providers; professional tier (clients, sessions, reports, consent, retention); MCP write tools beyond interpretations; photo-based card recognition; multi-user; offline write queue; CRDT sync.
+
+**Never:** digital shuffling or drawing; generated predictions or horoscopes; in-app "AI reading" button that calls a model with the app's own key (the owner uses their own LLM clients; a BYO-key feature MAY be considered later but is not in this spec); a marketplace for commercial decks; payments.
+
+---
+
+## 4. Glossary
+
+| Term | Meaning |
+|---|---|
+| **Method** | A divination system: `tarot`, `lenormand`, `oracle`, `runes`, `playing-cards`, `iching`, `ziwei`, `bazi`, `western-astrology`, `freeform`. |
+| **Deck** | A pack of items (cards/runes) for a method. Has a structure, an orientation model, images, meanings. |
+| **Card** | One item in a deck. Has a deck-local `key` and, where the method defines one, a `canonical` key shared across decks. |
+| **Canonical key** | Method-level identity of a card (e.g. `tarot:cups:03`) so statistics and overlays work across decks. |
+| **Spread** | Named positions with meanings and layout. |
+| **Position** | One slot in a spread, identified by `key`. |
+| **Reading** | One recorded session: question, querent, deck, spread, placements, extras, notes, attachments. |
+| **Placement** | A card put in a position (or as a jumper/clarifier/significator) with a rotation in degrees. |
+| **Cast** | Method-specific raw input that is not a card placement (e.g. six I Ching line values). |
+| **Orientation model** | Deck-level rule that maps rotation degrees to an orientation key (`upright`, `reversed`, user-defined bands). |
+| **Band** | One degree range in a banded orientation model. |
+| **Overlay** | A pack that patches meanings (and optionally position-specific meanings) of a target deck. |
+| **Pack** | Any installable unit of content: deck, overlay, spread, method, prompts. |
+| **Entity** | A person, property, project, pet, event or organisation the user keeps context about; may be a querent or a mention. |
+| **Querent** | The person the reading is for (`self` or an Entity). |
+| **Interpretation** | Text about a reading authored by a human or an LLM, stored with provenance. Agent-written interpretations stay pending until accepted (P10). |
+| **Pending queue** | Where agent-written interpretations wait for the person to accept, edit or reject them (§8.6). |
+| **Trailer** | Optional machine-readable JSON block at the end of an LLM interpretation (§10.2). |
+| **Prediction / Follow-up** | A dated claim extracted from an interpretation and the later record of what happened. |
+| **Bundle** | The exportable context package for a reading (Markdown + JSON sidecar). |
+| **Context provider** | Deterministic computation that adds context (农历, moon phase, natal chart, 命盘). |
+| **Mirror** | Plain-file export of the whole database. |
+| **Redaction profile** | Rules applied to outbound text: `none`, `pseudonymize`, `strip`. |
+
+---
+
+## 5. Domain model (normative)
+
+### 5.1 Overview
+
+```text
+ Entity ──────────────┐ (querent / mentions / client)
+                      ▼
+ Deck ─┐          ┌─ Reading ──< Placement >── Card (deck-local key, canonical key)
+ Spread ┴─────────┤     │ │
+ Method adapter ──┘     │ └──< Cast (method-specific raw input, e.g. I Ching lines)
+                        │
+                        ├──< Attachment (photo of the spread, exported bundle, report)
+                        ├──< Revision (immutable snapshots of the reading's core fields)
+                        ├──< Interpretation ──< Prediction ──< FollowUp
+                        │        └── provenance: PromptTemplate@version, toggles, bundle hash, revision id
+                        └──< ExportRecord / AuditEvent
+
+ Overlay ── patches ──> Deck meanings (and per-spread position meanings)
+ ContextProvider ── computes ──> ContextSnapshot (lunar, moon, natal, 命盘) attached to Reading or Entity
+ PromptPack ── blocks + templates ──> Bundle assembly
+```
+
+### 5.2 Conventions
+
+| Topic | Rule |
+|---|---|
+| Record IDs | UUIDv7 strings (time-sortable). Generated by the server. |
+| Pack IDs | Slug `^[a-z0-9][a-z0-9-]{1,62}$`, optionally prefixed by a publisher namespace and `/` (e.g. `kwongtn/rws-personal`). Built-in packs are unprefixed. |
+| Card keys | `^[a-z0-9][a-z0-9-]{0,62}$`, unique within a deck. Fully qualified card reference: `<deck-id>/<card-key>`. |
+| Canonical keys | `<method>:<segment>:<segment>` using lowercase ASCII, e.g. `tarot:major:00`, `tarot:cups:03`, `lenormand:14`, `rune:elder:fehu`, `playing:hearts:q`. Registry in §5.5. |
+| Timestamps | RFC 3339 with offset (`2026-10-31T17:48:00+08:00`). Stored with the original offset; never normalised to UTC for display. |
+| Time zone | IANA zone string (`Asia/Kuala_Lumpur`) stored alongside every timestamp a human entered. Default from the user profile. |
+| Location | Optional `{ name, lat, lon }`. Required by chart-based context providers. |
+| Locales | BCP 47 (`en`, `zh-CN`, `zh-TW`, `ms`, `ja`). |
+| i18n string | Object `{ "<locale>": "text" }`. Resolution uses the user's fallback chain (default `[zh-CN, zh-TW, en]` — see §17). A plain string in a pack is shorthand for `{ "<pack default locale>": "text" }`. |
+| Degrees | Rotation is a float in `[0, 360)`, clockwise, `0` = the deck's defined upright. |
+| Soft delete | All user records carry `deleted_at`; hard deletion happens only through the explicit per-entity/per-reading purge flow (§13) and writes a tombstone for mirror/sync. |
+| Versions | Packs use semver. Readings pin the pack version in use at creation (`deck_ref: rws-1909@1.0.0`). |
+
+### 5.3 Reading
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | uuidv7 | |
+| `kind` | enum `reading` \| `daily_draw` \| `session` | `session` is the professional variant (§13); same structure plus session fields. |
+| `method` | method id | Determines adapter and validation. |
+| `occurred_at` | timestamp | When the draw was physically done. Defaults to now; editable. |
+| `tz` | IANA zone | |
+| `location` | Location \| null | |
+| `querent` | `{ type: "self" }` \| `{ type: "entity", id }` \| `{ type: "anonymous", label }` | `anonymous` is for one-off client readings without a record. |
+| `reader` | `{ type: "self" }` \| `{ type: "entity", id }` | Who performed the draw. Default self. |
+| `question` | string | Free text. MAY be empty for daily draws. |
+| `question_category` | string \| null | User-defined category (tags are separate). |
+| `context_notes` | markdown | The user's situational notes before/at the time of the draw. |
+| `deck_ref` | `<deck-id>@<version>` \| null | Null for methods without a deck (I Ching, charts). |
+| `spread_ref` | `<spread-id>@<version>` \| null | Null when no spread (single card, freeform layout). |
+| `placements` | Placement[] | See §5.4. MAY be empty for cast-based methods. |
+| `cast` | object \| null | Method-specific raw input validated by the adapter (e.g. I Ching lines). |
+| `mentions` | entity id[] | Entities referenced via `@` in question/notes, plus manual adds. |
+| `tags` | string[] | Free tags, lowercase, deduplicated. |
+| `attachments` | attachment id[] | Photos etc. |
+| `context_snapshots` | ContextSnapshot[] | Computed at save time (lunar, moon, optional astro). Recomputable. |
+| `privacy` | enum `private` \| `client` \| `shareable` | Controls default redaction and MCP exposure. |
+| `revision` | integer | Increments on any change to the core fields. |
+| `created_at`, `updated_at`, `deleted_at` | timestamps | |
+
+Core fields (changes create a Revision): `occurred_at`, `tz`, `location`, `querent`, `question`, `deck_ref`, `spread_ref`, `placements`, `cast`. Non-core fields (tags, notes, attachments, mentions) update in place.
+
+### 5.4 Placement
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | uuidv7 | |
+| `role` | enum `position` \| `jumper` \| `clarifier` \| `significator` \| `extra` | `position` requires `position_key`; `clarifier` requires `clarifies` (a position key or another placement id). `jumper` = card that fell out while shuffling. `extra` = free additional card. |
+| `position_key` | string \| null | Must exist in the spread (or be a generated grid key). |
+| `card_ref` | `<deck-id>/<card-key>` | MUST belong to `deck_ref` of the reading unless `deck_override` is set (mixed-deck readings). |
+| `deck_override` | `<deck-id>@<version>` \| null | For pulling a clarifier from a different deck. |
+| `rotation_deg` | number `[0,360)` | For decks with `orientation_model.type = none` this is stored as `0` and hidden. |
+| `orientation_key` | string | Derived cache: result of applying the deck's orientation model (and per-card overrides) to `rotation_deg`. Recomputed when the deck pack version changes; never user-edited directly. |
+| `sequence` | integer | Order the cards were laid (1-based). Distinct from position order. |
+| `face_down` | boolean | Card was placed face down and revealed later (optional practice). |
+| `note` | string \| null | Per-card note at entry time. |
+
+Validation rules: at most one placement per `position_key` with role `position` unless the spread position declares `allow_stack: true`; all required (non-optional) positions SHOULD be filled before "complete" status, but the reading MAY be saved incomplete with `status: incomplete`.
+
+### 5.5 Deck and Card (data lives in packs, §6.2)
+
+The core only needs: deck id + version, card key, card display name (i18n), canonical key (optional), image reference, orientation overrides, and `correspondences` used by statistics (suit, element, arcana, rank, number).
+
+**Canonical key registry (built-in):**
+
+| Method | Pattern | Notes |
+|---|---|---|
+| tarot | `tarot:major:00` … `tarot:major:21`; `tarot:<suit>:<rank>` with suit ∈ `wands, cups, swords, pentacles`, rank ∈ `01..10, page, knight, queen, king` | Decks that rename suits (coins/disks → `pentacles`, rods/staves → `wands`) or court cards (princess/prince, shaman/priestess) map via `canonical`. Strength/Justice numbering differences are a deck property; `canonical` for Strength is always `tarot:major:08` and Justice `tarot:major:11` (RWS order) regardless of the number printed. |
+| lenormand | `lenormand:01` … `lenormand:36` | Extra cards (e.g. second Man/Woman) use `lenormand:28b`, `lenormand:29b`. |
+| runes | `rune:elder:<name>` (`fehu` … `othala`), `rune:elder:blank` | Other futharks: `rune:younger:*`, `rune:anglo:*`. |
+| playing-cards | `playing:<suit>:<rank>` suit ∈ `hearts, diamonds, clubs, spades`, rank ∈ `a, 2..10, j, q, k`; `playing:joker:red`, `playing:joker:black` | |
+| oracle | none by default | An oracle deck MAY declare `canonical_system: <id>` to share keys with sibling decks by the same author. |
+| iching | `iching:hex:01` … `iching:hex:64` | Used by the cast adapter, not by placements. |
+
+### 5.6 Orientation (model lives in the deck pack, §6.3)
+
+Derivation of `orientation_key` from `rotation_deg`:
+
+1. If the card has `reversible: false` → `upright`.
+2. If the card declares its own `orientation_model`, use it; else the deck's.
+3. `type: none` → `upright` (the UI hides rotation).
+4. `type: binary` → `upright` if `rotation_deg` is in `[315, 360) ∪ [0, 45)`, else `reversed` if in `[135, 225)`, else the nearer of the two. The UI shows a toggle and stores exactly `0` or `180`.
+5. `type: banded` → the band whose `[from, to)` range contains `rotation_deg`, with wrap-around when `from > to`. Bands MUST cover `[0, 360)` exactly once (validator error otherwise).
+6. `type: continuous` → `orientation_key = "deg:<rounded integer>"`; bundles expose the raw degree and the deck's `continuous_hint` text.
+
+### 5.7 Meaning resolution
+
+For a given card, orientation key, locale and (optionally) spread position:
+
+1. Base deck meanings for the locale (`meanings/<locale>.yaml`), falling back along the user's locale chain.
+2. Installed overlays targeting this deck, in ascending `priority`, then the personal overlay (`user` priority = ∞). Merge semantics in §6.4.
+3. Orientation lookup: `by_orientation[<key>]` → if absent and the model is banded, the band's `fallback` (e.g. `right_tilt → upright`) → `upright`.
+4. If a spread position is given: overlay `position_meanings[<spread-id>][<position-key>][<card-key>]` is appended as "position-specific note".
+
+The resolved result is a `ResolvedMeaning { keywords[], text, orientation_text, position_text, correspondences, sources[] }` where `sources` lists which layer contributed each field (shown in the UI and included in bundles as provenance).
+
+### 5.8 Spread (data lives in packs, §6.5)
+
+Core needs: id + version, positions (key, order, label, meaning, layout geometry, optional, rotation, allow_stack), layout type, `allow_extra_cards`, applicable methods, and for Lenormand grids the `houses` mapping.
+
+### 5.9 Entity
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | uuidv7 | |
+| `type` | enum `person` \| `property` \| `project` \| `pet` \| `event` \| `organization` \| `other` | |
+| `name` | string | Display name as the user writes it. |
+| `aliases` | string[] | Nicknames; used for `@` matching and redaction. |
+| `relationship` | string \| null | To the owner ("sister", "landlord", "my condo"). |
+| `summary` | markdown | Stable description. |
+| `stories` | `{ id, date, text, tags[] }[]` | Dated notes; the narrative the LLM may need. |
+| `birth` | `{ datetime, tz, location, time_known: exact\|approximate\|date_only\|unknown, calendar: solar\|lunar, source }` \| null | Persons, pets, properties (completion / key handover), projects (kick-off) MAY all have a "birth". |
+| `gender` | enum `female` \| `male` \| `other` \| null | Required only by 紫微斗数 / 八字 providers (iztro requires it); otherwise unused. |
+| `links` | `{ entity_id, relation, note }[]` | Graph edges ("partner of", "owned by", "part of"). |
+| `is_client` | boolean | Enables professional fields (§13). |
+| `privacy_class` | enum `private` \| `client` \| `public_figure` | Default `private`. |
+| `consent` | `{ llm_export: boolean, redaction_min: none\|pseudonymize\|strip, recorded_at, note }` | For clients: must be captured before any bundle includes their data. Owner-self defaults to `llm_export: true, redaction_min: none`. |
+| `pseudonym` | string | Stable alias used by the redaction layer ("Person A", "Property B"). Auto-assigned, editable. |
+| `derived_charts` | ContextSnapshot[] | Natal chart, 命盘, 八字 — computed from `birth`, cached with provider version. |
+| `created_at`, `updated_at`, `deleted_at` | | |
+
+### 5.10 Interpretation
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | uuidv7 | |
+| `reading_id`, `reading_revision` | | Which revision of the reading this interprets. |
+| `author` | `{ type: human\|llm, name, provider?, model?, client_id? }` | `client_id` when written via MCP. |
+| `channel` | enum `manual` \| `paste` \| `mcp` | |
+| `status` | enum `pending` \| `accepted` \| `rejected` | `channel: mcp` starts `pending`. `channel: manual` and `channel: paste` start `accepted`, because a person performed the act. |
+| `status_changed_at` | timestamp \| null | Set when the person accepts or rejects the item. |
+| `body_markdown` | markdown | Full text as pasted/received (trailer removed into `structured`). |
+| `structured` | Trailer object \| null | Parsed trailer (§10.2). |
+| `prompt_ref` | `{ template_id, template_version, blocks[], toggles{}, redaction_profile, bundle_hash, bundle_variant }` \| null | Null for manual human notes. |
+| `language` | BCP 47 | Detected or set. |
+| `rating` | integer 1–5 \| null | User's quality rating of this interpretation. |
+| `created_at`, `updated_at`, `deleted_at` | | |
+
+A `rejected` interpretation is kept for audit and hidden from reading views, bundles, statistics and open-loop lists. More generally, only `accepted` interpretations are read by any surface, including search and the MCP read tools. Pending items appear only in the Pending queue (§8.6), and rejected items only in the audit log (§5.13).
+
+### 5.11 Prediction and FollowUp
+
+| Prediction field | Type | Notes |
+|---|---|---|
+| `id`, `interpretation_id`, `reading_id` | | |
+| `text` | string | |
+| `horizon` | `{ kind: absolute\|relative\|open, from?, to?, relative?: string }` | Relative strings like `"2-3 weeks"` are parsed into `from/to` using `occurred_at`. |
+| `confidence` | number 0–1 \| null | As declared by the author. |
+| `check_in_at` | timestamp \| null | Scheduled reminder; default = `horizon.to` or `occurred_at + 21 days`. |
+| `status` | enum `open` \| `confirmed` \| `partly` \| `missed` \| `unclear` \| `withdrawn` | |
+
+| FollowUp field | Type | Notes |
+|---|---|---|
+| `id`, `reading_id`, `prediction_id?` | | A follow-up may be general (whole reading) or tied to one prediction. |
+| `recorded_at` | timestamp | |
+| `outcome` | enum `happened` \| `partly` \| `did_not` \| `unclear` | |
+| `text` | markdown | What actually happened. |
+| `rating` | integer 1–5 \| null | How useful the reading was in hindsight. |
+
+### 5.12 Prompt blocks and templates
+
+Data model in §10.3; stored as a prompt pack (§6.7) so they are portable.
+
+### 5.13 Supporting records
+
+| Record | Fields |
+|---|---|
+| **Attachment** | `id, owner_type (reading\|entity\|interpretation), owner_id, kind (photo\|bundle\|report\|other), mime, bytes, sha256, width, height, caption, exif_stripped: boolean, created_at`. Original stored under `attachments/<sha256 prefix>/`, thumbnails generated. EXIF GPS MUST be stripped on import unless the user opts in. |
+| **Revision** | `id, reading_id, revision, snapshot (JSON of core fields), reason, created_at`. |
+| **Tag** | `name, color?, description?`; many-to-many with readings and entities. |
+| **ContextSnapshot** | `id, provider_id, provider_version, input_hash, as_of, location, payload (JSON), rendered_text (per locale), created_at`. |
+| **ExportRecord** | `id, reading_id?, entity_ids[], variant, redaction_profile, destination (clipboard\|file\|mcp:<client_id>), bundle_hash, bytes, created_at`. |
+| **AuditEvent** | `id, actor (user\|mcp:<client_id>\|system), action, target_type, target_id, details, created_at`. |
+| **PackInstall** | `pack_id, version, kind, source (builtin\|import\|user), installed_at, enabled, checksum`. |
+| **Settings** | user profile: name, default `tz`, locale chain, default deck/spread, redaction defaults, MCP clients and their scopes. |
+
+### 5.14 Statistics (definitions)
+
+All statistics are computed over a filter `{ method?, deck?, canonical?, querent?, date range, tags[], include_roles[] }` (default roles: `position` only).
+
+- **Card frequency**: count of placements per canonical key (fallback: per `card_ref` for decks without canonical keys). Expected count under a uniform draw = `total_placements / deck_size`. A card is flagged as a **recurring card** ("stalker") when `observed ≥ 2 × expected` and the binomial two-sided p-value `< 0.05` with `n = total_placements, p = 1/deck_size`. Label this as a heuristic in the UI.
+- **Orientation distribution**: share per orientation key, per deck.
+- **Suit / element balance** (tarot): minor arcana counts by suit and by element using the deck's `correspondences` (default: wands→fire, cups→water, swords→air, pentacles→earth). Majors ratio and court-card ratio separately.
+- **Time series**: counts by ISO week, month, 农历 month, moon-phase octant, weekday.
+- **Lenormand**: adjacency pair counts in grid spreads; card-in-house frequency.
+- **Question categories and tags** over time.
+- **Interpretation quality** (accepted interpretations only): distribution of `rating` and follow-up outcomes grouped by `author.provider/model` and by `prompt_ref.template_id@version`.
+
+---
+
+## 6. Pack formats (normative)
+
+### 6.1 Common rules
+
+- A pack is a directory, or a `.zip` of that directory, with a manifest file at its root named by kind: `deck.yaml`, `overlay.yaml`, `spread.yaml`, `method.yaml`, `prompts.yaml`. A `pack.yaml` MAY wrap several packs (`contents: [ { kind, path } ]`).
+- Every manifest starts with `schema: seshatlas/<kind>/v1`, `id`, `version` (semver), `name` (i18n), `license`.
+- Optional common fields: `description`, `publisher`, `authors[]`, `homepage`, `locales[]`, `requires[] ({ id, range })`, `private` (boolean), `export_policy`.
+- `export_policy` defaults: `{ share_pack: true, images_in_bundle: false, meanings_in_bundle: true }`. Imported commercial decks SHOULD be installed with `share_pack: false`.
+- Validation: `seshatctl pack validate <path>` runs JSON Schema validation (Appendix A) plus semantic checks (band coverage, unique keys, image files exist, canonical keys match the method registry, `requires` satisfiable). Validation errors block install; warnings do not.
+- Installation pins `(id, version)`. Installing a new version keeps the old one until no reading references it (`seshatctl pack gc`). Readings reference `id@version`.
+- Import sources: local path, zip upload in the UI, URL (zip), git repository (later).
+- Export: `seshatctl pack export <id>[@version] --zip`. Respects `export_policy.share_pack` (refuses with a message when false).
+
+### 6.2 Deck pack
+
+Directory layout:
+
+```text
+rws-1909/
+  deck.yaml
+  ATTRIBUTION.md              # optional, recommended
+  meanings/
+    en.yaml
+    zh-CN.yaml
+  images/
+    back.jpg
+    major-00.jpg
+    cups-03.jpg
+  # or, instead of per-card files:
+  atlas.webp
+  atlas.json
+```
+
+`deck.yaml` fields:
+
+| Field | Required | Notes |
+|---|---|---|
+| `schema` | yes | `seshatlas/deck/v1` |
+| `id`, `version`, `name`, `license` | yes | Common rules. |
+| `system` | yes | Method id this deck belongs to (`tarot`, `lenormand`, `oracle`, `runes`, `playing-cards`, …). |
+| `structure` | yes | `type` ∈ `tarot-78` \| `numbered` \| `suits-ranks` \| `freeform`, plus type-specific fields: `tarot-78 { strength_justice: rws\|marseille, suit_names{}, court_names{} }`, `numbered { count }`, `suits-ranks { suits[], ranks[], extras[] }`, `freeform { count }`. |
+| `orientation_model` | yes | See §6.3. |
+| `reading_conventions` | no | `{ reversals: boolean, combination_based: boolean, notes: i18n }` — advisory metadata used by bundles and the UI. |
+| `images` | no | `{ type: files, path, pattern: "{key}.jpg", back }` or `{ type: atlas, image, map }` where `map` is an atlas JSON (`{ "<key>": { x, y, w, h } }`). Decks without images render a text card. |
+| `locales` | yes | Locales that have `meanings/<locale>.yaml`. |
+| `default_locale` | no | Used for plain-string shorthand. |
+| `canonical_system` | no | For oracle decks that share keys. |
+| `cards[]` | yes | Each: `key` (required), `name` (i18n, required), `canonical` (optional, validated against registry), `number`, `arcana`, `suit`, `rank`, `image` (overrides pattern), `reversible` (default true), `orientation_model` (per-card override), `correspondences` (free map: element, planet, zodiac, numerology, inset playing card, aett …), `tags[]`. |
+
+`meanings/<locale>.yaml`:
+
+| Field | Notes |
+|---|---|
+| `schema` | `seshatlas/meanings/v1` |
+| `deck`, `locale` | |
+| `cards.<key>` | `{ keywords[], text, by_orientation { <orientation-key>: text }, notes, correspondences{} }`. `text` is the general meaning; `by_orientation.upright` MAY repeat it. For banded models, keys are band keys. |
+
+### 6.3 Orientation models
+
+Four YAML documents (separated by `---`), one per model type:
+
+```yaml
+# type: none — no orientation (most Lenormand decks, many oracle decks)
+orientation_model:
+  type: none
+---
+# type: binary — upright / reversed toggle
+orientation_model:
+  type: binary
+  labels:
+    upright: { en: "Upright", zh-CN: "正位" }
+    reversed: { en: "Reversed", zh-CN: "逆位" }
+---
+# type: banded — user-defined degree bands (round decks, or finer rectangular reading)
+orientation_model:
+  type: banded
+  zero: top                 # where 0 degrees points; only "top" in v1
+  direction: clockwise      # only "clockwise" in v1
+  bands:
+    - key: upright
+      from: 345
+      to: 15
+      label: { en: "Upright", zh-CN: "正位" }
+    - key: right_tilt
+      from: 15
+      to: 165
+      label: { en: "Tilted right", zh-CN: "右倾" }
+      fallback: upright     # which base text to use when this band has no text
+      hint: { en: "Energy moving outward / emerging." }
+    - key: reversed
+      from: 165
+      to: 195
+      label: { en: "Reversed", zh-CN: "逆位" }
+    - key: left_tilt
+      from: 195
+      to: 345
+      label: { en: "Tilted left", zh-CN: "左倾" }
+      fallback: reversed
+      hint: { en: "Energy held inward / receding." }
+---
+# type: continuous — store degrees only, no bands
+orientation_model:
+  type: continuous
+  continuous_hint: { en: "Read the exact angle intuitively; 0 is upright, 180 reversed." }
+```
+
+Rules: band `from`/`to` are degrees in `[0, 360)`; a band wraps when `from > to`; bands MUST tile `[0, 360)` exactly (no gaps, no overlaps); `key` matches `^[a-z][a-z0-9_]*$`; `upright` MUST exist as a band key in banded models (so fallbacks terminate). Per-card `orientation_model` overrides the deck's; per-card `reversible: false` forces `upright`.
+
+### 6.4 Overlay pack
+
+```yaml
+schema: seshatlas/overlay/v1
+id: kwongtn/rws-personal
+version: 0.3.0
+name: { en: "My RWS notes" }
+license: { spdx: "UNLICENSED", note: "Personal, not for redistribution." }
+private: true
+overlay_for: rws-1909          # deck id; applies to any installed version unless overlay_for_range is set
+overlay_for_range: ">=1.0.0 <2.0.0"
+locale: en
+priority: 100                  # lower applies first; the personal overlay edited in the UI is always last
+cards:
+  cups-03:
+    keywords_add: ["friends who show up"]
+    keywords_remove: ["celebration"]
+    text: "Replaces the base general meaning entirely."
+    by_orientation:
+      reversed: "Replaces only the reversed text."
+    notes: "Appended as a dated note; never replaces."
+  major-13:
+    by_orientation:
+      right_tilt: "Change that is already in motion."
+position_meanings:
+  horseshoe-7:
+    outcome:
+      cups-03: "In the outcome position I read this as a reunion rather than a party."
+```
+
+Merge semantics (applied in priority order, personal overlay last):
+
+| Field | Semantics |
+|---|---|
+| `keywords` | Replace the whole list. |
+| `keywords_add` / `keywords_remove` | Append (deduplicated) / remove (case-insensitive). |
+| `text` | Replace. |
+| `by_orientation.<key>` | Replace only that key. |
+| `notes` | Append as a dated note (source = overlay id). |
+| `correspondences` | Shallow merge. |
+| `position_meanings` | Replace per `(spread, position, card)` triple. |
+
+An overlay MAY target a deck that is not installed; it stays dormant with a warning. Overlays MAY also add `cards.<key>` entries for cards absent from the base deck only when `allow_new_cards: true` (used to extend a deck with extra cards without forking it).
+
+### 6.5 Spread pack
+
+| Field | Notes |
+|---|---|
+| `schema` | `seshatlas/spread/v1` |
+| `id`, `version`, `name`, `license` | |
+| `systems` | Method ids this spread is meant for (`["tarot", "oracle"]`). Advisory: the UI warns but does not block. |
+| `description`, `instructions` | i18n text (how to lay it, how to read it). |
+| `layout` | `{ type: free, aspect }` — positions carry `x, y` in `[0,1]` (centre of card), optional `w` (card width as fraction of layout width, default 0.12), optional `rotation` (degrees, visual only, e.g. the crossing card); `{ type: grid, cols, rows, naming: "r{row}c{col}" }` — positions are generated and MAY be individually overridden; `{ type: none }` — no layout (list view). |
+| `allow_extra_cards` | boolean, default true. |
+| `min_cards`, `max_cards` | For variable-length lines ("3 to 7 cards in a row"). When set, positions `line-1..line-N` are generated. |
+| `positions[]` | `key` (required), `order` (required, 1-based), `label` (i18n), `meaning` (i18n), `x, y, w, rotation`, `optional` (default false), `allow_stack` (default false), `group` (string), `house` (integer, Lenormand). |
+| `houses` | For Lenormand grids: `{ source: card_numbers }` means house n = card number n; or an explicit map. |
+
+Generated grid position keys are `r1c1 … r{rows}c{cols}`, `order` row-major, `house = (row-1)*cols + col` when `houses.source = card_numbers`.
+
+### 6.6 Method pack
+
+A method pack carries **data** for a divination system and names the **adapter** (code) that interprets that data. Built-in adapters: `tarot`, `lenormand`, `oracle`, `runes`, `playing-cards`, `iching`, `freeform`, plus chart-based `ziwei`, `bazi`, `western-astrology` (these are context providers rather than placement methods; see §12).
+
+```yaml
+schema: seshatlas/method/v1
+id: iching
+version: 1.0.0
+name: { en: "I Ching", zh-CN: "周易" }
+license: { spdx: "CC0-1.0", note: "Hexagram structure and classical 卦辞 are public domain; translations are not included." }
+adapter: iching                   # must be a registered adapter id
+input_kind: cast                  # cards | cast | chart | freeform
+cast_schema: ./cast.schema.json   # JSON Schema for Reading.cast
+data:
+  - ./hexagrams.yaml
+  - ./trigrams.yaml
+bundle_template: ./bundle.md.hbs  # Handlebars template rendering the method section of a bundle
+```
+
+Adapter contract (TypeScript, `packages/core/src/methods/`):
+
+```ts
+export interface MethodAdapter<Cast = unknown, Facts = unknown> {
+  id: string;
+  inputKind: 'cards' | 'cast' | 'chart' | 'freeform';
+  /** Validate placements and/or cast against deck/spread/method data. */
+  validate(reading: ReadingDraft, ctx: AdapterContext): ValidationResult;
+  /** Deterministic derived facts: second hexagram, elemental balance, house assignments, adjacency pairs. */
+  deriveFacts(reading: Reading, ctx: AdapterContext): Facts;
+  /** Markdown section for the bundle; MUST be deterministic for the same inputs. */
+  renderBundleSection(reading: Reading, facts: Facts, opts: BundleOptions): string;
+  /** Optional statistics hooks (e.g. Lenormand adjacency). */
+  stats?: StatsHooks;
+}
+```
+
+Third-party method packs MAY ship data for an existing adapter (e.g. a Kipper deck for the `lenormand` adapter with `structure.type: numbered`). New adapters require code; the pack loader MUST reject a method pack whose `adapter` is unknown with a clear message.
+
+### 6.7 Prompt pack
+
+```yaml
+schema: seshatlas/prompts/v1
+id: default-prompts
+version: 1.0.0
+name: { en: "Default prompt blocks" }
+license: { spdx: "CC0-1.0" }
+blocks:
+  - id: persona.reflective-reader
+    category: persona             # persona | method | context | question | output | guardrail
+    title: { en: "Reflective tarot reader" }
+    body: |
+      You are an experienced tarot reader who treats the cards as a mirror for reflection.
+      You speak plainly, avoid fatalism, and connect each card to the position it was laid in.
+  - id: context.deck-meanings
+    category: context
+    title: { en: "Include the user's own card meanings" }
+    toggle: deck_meanings         # binds this block to a bundle section toggle
+  - id: output.sections-and-trailer
+    category: output
+    title: { en: "Sectioned answer with JSON trailer" }
+    body: |
+      Structure your answer as: Overview; Card by card (by position); Synthesis; Advice; Open questions.
+      Finish with the JSON trailer described in the Instructions section.
+templates:
+  - id: tpl.standard-tarot
+    version: 1
+    name: { en: "Standard tarot reading" }
+    blocks:
+      - persona.reflective-reader
+      - method.tarot-core
+      - context.deck-meanings
+      - context.spread-meanings
+      - context.querent
+      - context.history
+      - output.sections-and-trailer
+      - guardrail.no-invented-cards
+    defaults:
+      toggles: { deck_meanings: true, spread_meanings: true, querent: true, history: 3, astro: false }
+      variant: full
+    variables:
+      tone: "warm, direct"
+```
+
+Variables use double-brace syntax (`{{tone}}`, `{{reading.question}}`, `{{entity.name}}`); the renderer is a restricted Handlebars (no helpers that read files or run code). Block `body` and `title` are i18n-able (`body: { en: ..., zh-CN: ... }`).
+
+### 6.8 Validation, versioning, conflicts
+
+- Schemas live in `schemas/*.json` (generated from Zod in `packages/core`) and are the published contract.
+- `seshatctl pack validate` exit codes: `0` ok, `1` warnings only, `2` errors.
+- Semantic checks beyond schema: unique `cards[].key`; canonical keys valid for `system`; `tarot-78` decks have exactly 78 cards unless `structure.extras` lists additions; band tiling; image files exist (or `images` absent); spread position keys unique; `requires` satisfiable; overlays reference existing card keys (warning if the target deck is not installed).
+- Two packs with the same `id` and different `publisher` are different packs only if namespaced; identical unnamespaced ids conflict and the import MUST ask (replace / keep both by renaming the import with a suffix).
+- Minor/patch upgrades of a deck keep card keys stable (validator warns on removed keys; readings referencing removed keys render with a "key missing in vX" badge but never lose data).
+
+### 6.9 Licensing and privacy flags
+
+- `license.spdx` is required; use `UNLICENSED` for personal content and `LicenseRef-Commercial-Personal-Use` for scans of a purchased deck.
+- Default built-in deck is Rider–Waite–Smith (1909). Pamela Colman Smith died in 1951, so the imagery is in the public domain in the United States (published 1909) and in life+70 jurisdictions since 2022. Ship it with `export_policy.share_pack: true`.
+- For imported commercial decks the UI MUST default `export_policy.share_pack: false` and `images_in_bundle: false`, and explain why in one line.
+- Bundles never include images unless `images_in_bundle: true` (and then only as attachments the LLM client can read, never embedded base64 in Markdown).
+
+---
+
+## 7. Example packs
+
+Everything in this section is a worked example of §6. Excerpts show the shape; §7.10 tells the implementing agent what to generate in full and from which sources.
+
+### 7.1 Tarot — Rider–Waite–Smith 1909 (built-in default)
+
+`packs/decks/rws-1909/deck.yaml` (excerpt):
+
+```yaml
+schema: seshatlas/deck/v1
+id: rws-1909
+version: 1.0.0
+name: { en: "Rider–Waite–Smith (1909)", zh-CN: "韦特塔罗（1909）" }
+description:
+  en: "The 1909 Pamela Colman Smith illustrations. Default deck."
+publisher: builtin
+authors: ["Pamela Colman Smith (illustrations)", "A. E. Waite (design)"]
+license:
+  spdx: "CC0-1.0"
+  note: "Images are public domain (artist died 1951). Card meanings derived from the MIT-licensed Tarotoo dataset; see ATTRIBUTION.md."
+export_policy: { share_pack: true, images_in_bundle: false, meanings_in_bundle: true }
+system: tarot
+locales: [en, zh-CN]
+default_locale: en
+structure:
+  type: tarot-78
+  strength_justice: rws        # 8 = Strength, 11 = Justice
+  suit_names:
+    wands: { en: "Wands", zh-CN: "权杖" }
+    cups: { en: "Cups", zh-CN: "圣杯" }
+    swords: { en: "Swords", zh-CN: "宝剑" }
+    pentacles: { en: "Pentacles", zh-CN: "星币" }
+  court_names:
+    page: { en: "Page", zh-CN: "侍者" }
+    knight: { en: "Knight", zh-CN: "骑士" }
+    queen: { en: "Queen", zh-CN: "王后" }
+    king: { en: "King", zh-CN: "国王" }
+orientation_model:
+  type: binary
+  labels:
+    upright: { en: "Upright", zh-CN: "正位" }
+    reversed: { en: "Reversed", zh-CN: "逆位" }
+reading_conventions:
+  reversals: true
+  combination_based: false
+images:
+  type: files
+  path: images/
+  pattern: "{key}.jpg"
+  back: images/back.jpg
+cards:
+  - key: major-00
+    canonical: tarot:major:00
+    name: { en: "The Fool", zh-CN: "愚者" }
+    number: 0
+    arcana: major
+    correspondences: { element: air, planet: uranus, hebrew_letter: aleph }
+  - key: major-08
+    canonical: tarot:major:08
+    name: { en: "Strength", zh-CN: "力量" }
+    number: 8
+    arcana: major
+    correspondences: { element: fire, zodiac: leo }
+  - key: major-11
+    canonical: tarot:major:11
+    name: { en: "Justice", zh-CN: "正义" }
+    number: 11
+    arcana: major
+    correspondences: { element: air, zodiac: libra }
+  - key: wands-01
+    canonical: tarot:wands:01
+    name: { en: "Ace of Wands", zh-CN: "权杖首牌" }
+    arcana: minor
+    suit: wands
+    rank: "01"
+    correspondences: { element: fire }
+  - key: cups-03
+    canonical: tarot:cups:03
+    name: { en: "Three of Cups", zh-CN: "圣杯三" }
+    arcana: minor
+    suit: cups
+    rank: "03"
+    correspondences: { element: water, decan: "Mercury in Cancer" }
+  - key: swords-queen
+    canonical: tarot:swords:queen
+    name: { en: "Queen of Swords", zh-CN: "宝剑王后" }
+    arcana: minor
+    suit: swords
+    rank: queen
+    correspondences: { element: air }
+  # (remaining 72 cards follow the same shape; keys: major-00..major-21,
+  #  <suit>-01..<suit>-10, <suit>-page, <suit>-knight, <suit>-queen, <suit>-king)
+```
+
+`packs/decks/rws-1909/meanings/en.yaml` (excerpt):
+
+```yaml
+schema: seshatlas/meanings/v1
+deck: rws-1909
+locale: en
+cards:
+  major-00:
+    keywords: [beginnings, innocence, spontaneity, leap of faith]
+    text: "A step into the unknown taken in good faith; potential before form."
+    by_orientation:
+      upright: "Fresh starts, openness, trusting the journey."
+      reversed: "Recklessness, hesitation at the edge, naivety that needs grounding."
+  cups-03:
+    keywords: [community, celebration, friendship, shared joy]
+    text: "Connection and mutual support; a gathering of people who lift each other."
+    by_orientation:
+      upright: "Friendship, celebration, collaboration bearing fruit."
+      reversed: "Overindulgence, gossip, isolation from one's circle."
+  # (remaining cards omitted)
+```
+
+`packs/decks/rws-1909/meanings/zh-CN.yaml` (excerpt):
+
+```yaml
+schema: seshatlas/meanings/v1
+deck: rws-1909
+locale: zh-CN
+cards:
+  major-00:
+    keywords: [开始, 纯真, 自发, 信心一跃]
+    text: "带着信任踏入未知；尚未成形的潜能。"
+    by_orientation:
+      upright: "新的开始、开放、信任旅程。"
+      reversed: "鲁莽、在边缘犹豫、需要落地的天真。"
+  # (remaining cards omitted)
+```
+
+### 7.2 Round tarot deck (banded orientation, user-imported scans)
+
+Round decks such as Motherpeace are read by tilt, not just upright/reversed. No round-deck imagery or guidebook text is shipped (copyrighted); the owner imports their own scans. The pack below is the shape such an import produces. The meanings use **band keys** and fall back to the RWS base via `canonical` keys when the user has not written a band-specific text.
+
+```yaml
+schema: seshatlas/deck/v1
+id: kwongtn/my-round-deck
+version: 0.1.0
+name: { en: "My round deck (personal scans)" }
+publisher: kwongtn
+license:
+  spdx: "LicenseRef-Commercial-Personal-Use"
+  note: "Scans of a purchased deck for personal use only."
+private: true
+export_policy: { share_pack: false, images_in_bundle: false, meanings_in_bundle: true }
+system: tarot
+locales: [en]
+structure:
+  type: tarot-78
+  strength_justice: rws
+  court_names: # this deck renames the courts; canonical keys keep statistics aligned
+    page: { en: "Daughter" }
+    knight: { en: "Son" }
+    queen: { en: "Priestess" }
+    king: { en: "Shaman" }
+orientation_model:
+  type: banded
+  zero: top
+  direction: clockwise
+  bands:
+    - { key: upright, from: 345, to: 15, label: { en: "Upright" } }
+    - {
+        key: right_tilt,
+        from: 15,
+        to: 165,
+        label: { en: "Tilted right" },
+        fallback: upright,
+        hint: { en: "Energy emerging, moving outward." },
+      }
+    - { key: reversed, from: 165, to: 195, label: { en: "Reversed" } }
+    - {
+        key: left_tilt,
+        from: 195,
+        to: 345,
+        label: { en: "Tilted left" },
+        fallback: reversed,
+        hint: { en: "Energy held inward, receding." },
+      }
+images:
+  type: atlas
+  image: atlas.webp
+  map: atlas.json # { "major-00": { "x": 0, "y": 0, "w": 600, "h": 600 }, ... }
+cards:
+  - key: major-00
+    canonical: tarot:major:00
+    name: { en: "The Fool" }
+    arcana: major
+    number: 0
+  - key: cups-queen
+    canonical: tarot:cups:queen
+    name: { en: "Priestess of Cups" }
+    arcana: minor
+    suit: cups
+    rank: queen
+  # (remaining cards omitted)
+```
+
+`meanings/en.yaml` for the same deck (excerpt showing band keys):
+
+```yaml
+schema: seshatlas/meanings/v1
+deck: kwongtn/my-round-deck
+locale: en
+cards:
+  cups-queen:
+    keywords: [compassion, intuition, emotional depth]
+    text: "Emotional wisdom held with care."
+    by_orientation:
+      upright: "Clear, centred compassion."
+      right_tilt: "Compassion turned outward; caretaking that is visible to others."
+      left_tilt: "Feelings held privately; processing before sharing."
+      reversed: "Emotional flooding or withdrawal."
+```
+
+A placement for this deck stores `rotation_deg: 37` and derives `orientation_key: right_tilt`. If the owner later changes the bands to `[330,30)` etc., every past placement re-derives.
+
+### 7.3 Petit Lenormand (36 cards)
+
+Lenormand is read by combination and proximity; most readers do not use reversals. The deck has no canonical images shipped (the user imports their own); card names and numbers are traditional. Playing-card insets follow the standard Game-of-Hope correspondences (verify against a standard reference when generating).
+
+```yaml
+schema: seshatlas/deck/v1
+id: petit-lenormand-36
+version: 1.0.0
+name: { en: "Petit Lenormand (36)", zh-CN: "雷诺曼（36张）" }
+publisher: builtin
+license: { spdx: "CC0-1.0", note: "Names, numbers and insets are traditional; no images shipped." }
+system: lenormand
+locales: [en, zh-CN]
+structure:
+  type: numbered
+  count: 36
+orientation_model:
+  type: none
+reading_conventions:
+  reversals: false
+  combination_based: true
+  notes:
+    en: "Read pairs and lines; the card next to the significator modifies it. Grand Tableau positions carry house meanings."
+cards:
+  - {
+      key: "01",
+      canonical: "lenormand:01",
+      number: 1,
+      name: { en: "Rider", zh-CN: "骑士" },
+      correspondences: { inset: "hearts-9" },
+    }
+  - {
+      key: "02",
+      canonical: "lenormand:02",
+      number: 2,
+      name: { en: "Clover", zh-CN: "三叶草" },
+      correspondences: { inset: "diamonds-6" },
+    }
+  - {
+      key: "03",
+      canonical: "lenormand:03",
+      number: 3,
+      name: { en: "Ship", zh-CN: "船" },
+      correspondences: { inset: "spades-10" },
+    }
+  - {
+      key: "04",
+      canonical: "lenormand:04",
+      number: 4,
+      name: { en: "House", zh-CN: "房屋" },
+      correspondences: { inset: "hearts-k" },
+    }
+  - {
+      key: "05",
+      canonical: "lenormand:05",
+      number: 5,
+      name: { en: "Tree", zh-CN: "树" },
+      correspondences: { inset: "hearts-7" },
+    }
+  - {
+      key: "06",
+      canonical: "lenormand:06",
+      number: 6,
+      name: { en: "Clouds", zh-CN: "云" },
+      correspondences: { inset: "clubs-k" },
+    }
+  - {
+      key: "07",
+      canonical: "lenormand:07",
+      number: 7,
+      name: { en: "Snake", zh-CN: "蛇" },
+      correspondences: { inset: "clubs-q" },
+    }
+  - {
+      key: "08",
+      canonical: "lenormand:08",
+      number: 8,
+      name: { en: "Coffin", zh-CN: "棺材" },
+      correspondences: { inset: "diamonds-9" },
+    }
+  - {
+      key: "09",
+      canonical: "lenormand:09",
+      number: 9,
+      name: { en: "Bouquet", zh-CN: "花束" },
+      correspondences: { inset: "spades-q" },
+    }
+  - {
+      key: "10",
+      canonical: "lenormand:10",
+      number: 10,
+      name: { en: "Scythe", zh-CN: "镰刀" },
+      correspondences: { inset: "diamonds-j" },
+    }
+  - {
+      key: "11",
+      canonical: "lenormand:11",
+      number: 11,
+      name: { en: "Whip", zh-CN: "鞭子" },
+      correspondences: { inset: "clubs-j" },
+    }
+  - {
+      key: "12",
+      canonical: "lenormand:12",
+      number: 12,
+      name: { en: "Birds", zh-CN: "鸟" },
+      correspondences: { inset: "diamonds-7" },
+    }
+  - {
+      key: "13",
+      canonical: "lenormand:13",
+      number: 13,
+      name: { en: "Child", zh-CN: "孩子" },
+      correspondences: { inset: "spades-j" },
+    }
+  - {
+      key: "14",
+      canonical: "lenormand:14",
+      number: 14,
+      name: { en: "Fox", zh-CN: "狐狸" },
+      correspondences: { inset: "clubs-9" },
+    }
+  - {
+      key: "15",
+      canonical: "lenormand:15",
+      number: 15,
+      name: { en: "Bear", zh-CN: "熊" },
+      correspondences: { inset: "clubs-10" },
+    }
+  - {
+      key: "16",
+      canonical: "lenormand:16",
+      number: 16,
+      name: { en: "Stars", zh-CN: "星星" },
+      correspondences: { inset: "hearts-6" },
+    }
+  - {
+      key: "17",
+      canonical: "lenormand:17",
+      number: 17,
+      name: { en: "Stork", zh-CN: "鹳" },
+      correspondences: { inset: "hearts-q" },
+    }
+  - {
+      key: "18",
+      canonical: "lenormand:18",
+      number: 18,
+      name: { en: "Dog", zh-CN: "狗" },
+      correspondences: { inset: "hearts-10" },
+    }
+  - {
+      key: "19",
+      canonical: "lenormand:19",
+      number: 19,
+      name: { en: "Tower", zh-CN: "高塔" },
+      correspondences: { inset: "spades-6" },
+    }
+  - {
+      key: "20",
+      canonical: "lenormand:20",
+      number: 20,
+      name: { en: "Garden", zh-CN: "花园" },
+      correspondences: { inset: "spades-8" },
+    }
+  - {
+      key: "21",
+      canonical: "lenormand:21",
+      number: 21,
+      name: { en: "Mountain", zh-CN: "山" },
+      correspondences: { inset: "clubs-8" },
+    }
+  - {
+      key: "22",
+      canonical: "lenormand:22",
+      number: 22,
+      name: { en: "Crossroads", zh-CN: "十字路口" },
+      correspondences: { inset: "diamonds-q" },
+    }
+  - {
+      key: "23",
+      canonical: "lenormand:23",
+      number: 23,
+      name: { en: "Mice", zh-CN: "老鼠" },
+      correspondences: { inset: "clubs-7" },
+    }
+  - {
+      key: "24",
+      canonical: "lenormand:24",
+      number: 24,
+      name: { en: "Heart", zh-CN: "心" },
+      correspondences: { inset: "hearts-j" },
+    }
+  - {
+      key: "25",
+      canonical: "lenormand:25",
+      number: 25,
+      name: { en: "Ring", zh-CN: "戒指" },
+      correspondences: { inset: "clubs-a" },
+    }
+  - {
+      key: "26",
+      canonical: "lenormand:26",
+      number: 26,
+      name: { en: "Book", zh-CN: "书" },
+      correspondences: { inset: "diamonds-10" },
+    }
+  - {
+      key: "27",
+      canonical: "lenormand:27",
+      number: 27,
+      name: { en: "Letter", zh-CN: "信" },
+      correspondences: { inset: "spades-7" },
+    }
+  - {
+      key: "28",
+      canonical: "lenormand:28",
+      number: 28,
+      name: { en: "Man", zh-CN: "男人" },
+      correspondences: { inset: "hearts-a" },
+      tags: [significator],
+    }
+  - {
+      key: "29",
+      canonical: "lenormand:29",
+      number: 29,
+      name: { en: "Woman", zh-CN: "女人" },
+      correspondences: { inset: "spades-a" },
+      tags: [significator],
+    }
+  - {
+      key: "30",
+      canonical: "lenormand:30",
+      number: 30,
+      name: { en: "Lily", zh-CN: "百合" },
+      correspondences: { inset: "spades-k" },
+    }
+  - {
+      key: "31",
+      canonical: "lenormand:31",
+      number: 31,
+      name: { en: "Sun", zh-CN: "太阳" },
+      correspondences: { inset: "diamonds-a" },
+    }
+  - {
+      key: "32",
+      canonical: "lenormand:32",
+      number: 32,
+      name: { en: "Moon", zh-CN: "月亮" },
+      correspondences: { inset: "hearts-8" },
+    }
+  - {
+      key: "33",
+      canonical: "lenormand:33",
+      number: 33,
+      name: { en: "Key", zh-CN: "钥匙" },
+      correspondences: { inset: "diamonds-8" },
+    }
+  - {
+      key: "34",
+      canonical: "lenormand:34",
+      number: 34,
+      name: { en: "Fish", zh-CN: "鱼" },
+      correspondences: { inset: "diamonds-k" },
+    }
+  - {
+      key: "35",
+      canonical: "lenormand:35",
+      number: 35,
+      name: { en: "Anchor", zh-CN: "锚" },
+      correspondences: { inset: "spades-9" },
+    }
+  - {
+      key: "36",
+      canonical: "lenormand:36",
+      number: 36,
+      name: { en: "Cross", zh-CN: "十字架" },
+      correspondences: { inset: "clubs-6" },
+    }
+```
+
+Meanings for Lenormand are short keyword lists plus a `text`; there is no `by_orientation`. The `lenormand` adapter derives facts: significator position, adjacency pairs, mirrored pairs, knighted cards (grid spreads only), and house occupancy (`house` from the spread position vs card number).
+
+### 7.4 Oracle deck (freeform structure)
+
+Oracle decks have arbitrary size, no suits, and often no reversals. This example is a fictional deck to show the shape; it is not shipped.
+
+```yaml
+schema: seshatlas/deck/v1
+id: kwongtn/tidal-garden-oracle
+version: 0.1.0
+name: { en: "Tidal Garden Oracle (example)" }
+publisher: kwongtn
+license: { spdx: "UNLICENSED", note: "Example only." }
+private: true
+system: oracle
+locales: [en]
+structure:
+  type: freeform
+  count: 44
+orientation_model:
+  type: binary # this author reads reversals; many oracle decks would use type: none
+cards:
+  - key: "01-low-tide"
+    number: 1
+    name: { en: "Low Tide" }
+    correspondences: { element: water, theme: rest }
+  - key: "02-first-shoot"
+    number: 2
+    name: { en: "First Shoot" }
+    correspondences: { element: earth, theme: beginnings }
+  - key: "03-salt-wind"
+    number: 3
+    name: { en: "Salt Wind" }
+    correspondences: { element: air, theme: change }
+  # (41 more cards)
+```
+
+```yaml
+schema: seshatlas/meanings/v1
+deck: kwongtn/tidal-garden-oracle
+locale: en
+cards:
+  "01-low-tide":
+    keywords: [rest, retreat, what is revealed when activity stops]
+    text: "Pull back and look at what the receding water leaves behind."
+    by_orientation:
+      reversed: "Rest refused; exhaustion disguised as momentum."
+```
+
+### 7.5 Runes — Elder Futhark (24 + optional blank)
+
+Runes use a binary orientation (upright / merkstave) but nine runes are symmetric and cannot be reversed; this is the canonical use of the per-card `reversible: false` override. Aett membership and glyphs go in `correspondences`.
+
+```yaml
+schema: seshatlas/deck/v1
+id: elder-futhark
+version: 1.0.0
+name: { en: "Elder Futhark" }
+publisher: builtin
+license:
+  {
+    spdx: "CC0-1.0",
+    note: "Historic alphabet; traditional meanings written as brief original keywords.",
+  }
+system: runes
+locales: [en]
+structure:
+  type: numbered
+  count: 24
+  extras: [blank]
+orientation_model:
+  type: binary
+  labels:
+    upright: { en: "Upright" }
+    reversed: { en: "Merkstave" }
+cards:
+  - {
+      key: fehu,
+      canonical: "rune:elder:fehu",
+      number: 1,
+      name: { en: "Fehu" },
+      correspondences: { glyph: "ᚠ", aett: freyr },
+    }
+  - {
+      key: uruz,
+      canonical: "rune:elder:uruz",
+      number: 2,
+      name: { en: "Uruz" },
+      correspondences: { glyph: "ᚢ", aett: freyr },
+    }
+  - {
+      key: thurisaz,
+      canonical: "rune:elder:thurisaz",
+      number: 3,
+      name: { en: "Thurisaz" },
+      correspondences: { glyph: "ᚦ", aett: freyr },
+    }
+  - {
+      key: ansuz,
+      canonical: "rune:elder:ansuz",
+      number: 4,
+      name: { en: "Ansuz" },
+      correspondences: { glyph: "ᚨ", aett: freyr },
+    }
+  - {
+      key: raidho,
+      canonical: "rune:elder:raidho",
+      number: 5,
+      name: { en: "Raidho" },
+      correspondences: { glyph: "ᚱ", aett: freyr },
+    }
+  - {
+      key: kenaz,
+      canonical: "rune:elder:kenaz",
+      number: 6,
+      name: { en: "Kenaz" },
+      correspondences: { glyph: "ᚲ", aett: freyr },
+    }
+  - {
+      key: gebo,
+      canonical: "rune:elder:gebo",
+      number: 7,
+      name: { en: "Gebo" },
+      correspondences: { glyph: "ᚷ", aett: freyr },
+      reversible: false,
+    }
+  - {
+      key: wunjo,
+      canonical: "rune:elder:wunjo",
+      number: 8,
+      name: { en: "Wunjo" },
+      correspondences: { glyph: "ᚹ", aett: freyr },
+    }
+  - {
+      key: hagalaz,
+      canonical: "rune:elder:hagalaz",
+      number: 9,
+      name: { en: "Hagalaz" },
+      correspondences: { glyph: "ᚺ", aett: hagal },
+      reversible: false,
+    }
+  - {
+      key: nauthiz,
+      canonical: "rune:elder:nauthiz",
+      number: 10,
+      name: { en: "Nauthiz" },
+      correspondences: { glyph: "ᚾ", aett: hagal },
+      reversible: false,
+    }
+  - {
+      key: isa,
+      canonical: "rune:elder:isa",
+      number: 11,
+      name: { en: "Isa" },
+      correspondences: { glyph: "ᛁ", aett: hagal },
+      reversible: false,
+    }
+  - {
+      key: jera,
+      canonical: "rune:elder:jera",
+      number: 12,
+      name: { en: "Jera" },
+      correspondences: { glyph: "ᛃ", aett: hagal },
+      reversible: false,
+    }
+  - {
+      key: eihwaz,
+      canonical: "rune:elder:eihwaz",
+      number: 13,
+      name: { en: "Eihwaz" },
+      correspondences: { glyph: "ᛇ", aett: hagal },
+      reversible: false,
+    }
+  - {
+      key: perthro,
+      canonical: "rune:elder:perthro",
+      number: 14,
+      name: { en: "Perthro" },
+      correspondences: { glyph: "ᛈ", aett: hagal },
+    }
+  - {
+      key: algiz,
+      canonical: "rune:elder:algiz",
+      number: 15,
+      name: { en: "Algiz" },
+      correspondences: { glyph: "ᛉ", aett: hagal },
+    }
+  - {
+      key: sowilo,
+      canonical: "rune:elder:sowilo",
+      number: 16,
+      name: { en: "Sowilo" },
+      correspondences: { glyph: "ᛊ", aett: hagal },
+      reversible: false,
+    }
+  - {
+      key: tiwaz,
+      canonical: "rune:elder:tiwaz",
+      number: 17,
+      name: { en: "Tiwaz" },
+      correspondences: { glyph: "ᛏ", aett: tyr },
+    }
+  - {
+      key: berkano,
+      canonical: "rune:elder:berkano",
+      number: 18,
+      name: { en: "Berkano" },
+      correspondences: { glyph: "ᛒ", aett: tyr },
+    }
+  - {
+      key: ehwaz,
+      canonical: "rune:elder:ehwaz",
+      number: 19,
+      name: { en: "Ehwaz" },
+      correspondences: { glyph: "ᛖ", aett: tyr },
+    }
+  - {
+      key: mannaz,
+      canonical: "rune:elder:mannaz",
+      number: 20,
+      name: { en: "Mannaz" },
+      correspondences: { glyph: "ᛗ", aett: tyr },
+    }
+  - {
+      key: laguz,
+      canonical: "rune:elder:laguz",
+      number: 21,
+      name: { en: "Laguz" },
+      correspondences: { glyph: "ᛚ", aett: tyr },
+    }
+  - {
+      key: ingwaz,
+      canonical: "rune:elder:ingwaz",
+      number: 22,
+      name: { en: "Ingwaz" },
+      correspondences: { glyph: "ᛜ", aett: tyr },
+      reversible: false,
+    }
+  - {
+      key: dagaz,
+      canonical: "rune:elder:dagaz",
+      number: 23,
+      name: { en: "Dagaz" },
+      correspondences: { glyph: "ᛞ", aett: tyr },
+      reversible: false,
+    }
+  - {
+      key: othala,
+      canonical: "rune:elder:othala",
+      number: 24,
+      name: { en: "Othala" },
+      correspondences: { glyph: "ᛟ", aett: tyr },
+    }
+  - {
+      key: blank,
+      canonical: "rune:elder:blank",
+      name: { en: "Blank (Wyrd)" },
+      reversible: false,
+      tags: [optional],
+    }
+```
+
+The `runes` adapter treats `reversed` on a non-reversible rune as a validation error (the UI never offers the toggle). Rune "casts" (throwing a handful onto a cloth) are recorded as a `freeform` layout: `spread_ref: null`, placements with role `extra`, `face_down: true` for runes that landed face down, and `rotation_deg` as observed.
+
+### 7.6 Playing cards (52 + 2 jokers)
+
+```yaml
+schema: seshatlas/deck/v1
+id: playing-cards-52
+version: 1.0.0
+name: { en: "Playing cards (52 + jokers)", zh-CN: "扑克牌（52 + 鬼牌）" }
+publisher: builtin
+license: { spdx: "CC0-1.0" }
+system: playing-cards
+locales: [en, zh-CN]
+structure:
+  type: suits-ranks
+  suits: [hearts, diamonds, clubs, spades]
+  ranks: [a, "2", "3", "4", "5", "6", "7", "8", "9", "10", j, q, k]
+  extras: [joker-red, joker-black]
+orientation_model:
+  type: none # most cartomancers do not read reversals; the user may fork with an overlay deck setting
+cards:
+  - {
+      key: hearts-a,
+      canonical: "playing:hearts:a",
+      suit: hearts,
+      rank: a,
+      name: { en: "Ace of Hearts", zh-CN: "红心A" },
+    }
+  - {
+      key: hearts-2,
+      canonical: "playing:hearts:2",
+      suit: hearts,
+      rank: "2",
+      name: { en: "Two of Hearts", zh-CN: "红心2" },
+    }
+  - {
+      key: joker-red,
+      canonical: "playing:joker:red",
+      name: { en: "Joker (red)", zh-CN: "鬼牌（红）" },
+      tags: [optional],
+    }
+  # (generated: 52 + 2)
+```
+
+Generation rule: cards are generated programmatically from `structure.suits × structure.ranks` plus `extras`; names come from a suit/rank name table per locale. Lenormand insets (`correspondences.inset`) reference these keys.
+
+### 7.7 I Ching (method pack, cast-based)
+
+I Ching has no deck. A reading records the **cast** (six line values bottom to top) and the adapter derives the primary hexagram, changing lines, the relating hexagram, and the trigrams. Line values follow the standard three-coin encoding: `6` old yin (changing), `7` young yang, `8` young yin, `9` old yang (changing).
+
+`packs/methods/iching/method.yaml`:
+
+```yaml
+schema: seshatlas/method/v1
+id: iching
+version: 1.0.0
+name: { en: "I Ching", zh-CN: "周易" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Hexagram structure, names and classical 卦辞 (c. 1000 BCE) are public domain. The Legge translation (1882) is public domain; Wilhelm/Baynes and other modern translations are not shipped."
+adapter: iching
+input_kind: cast
+cast_schema: ./cast.schema.json
+data:
+  - ./hexagrams.yaml
+  - ./trigrams.yaml
+bundle_template: ./bundle.md.hbs
+```
+
+`cast.schema.json`:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "I Ching cast",
+  "type": "object",
+  "required": ["lines", "technique"],
+  "additionalProperties": false,
+  "properties": {
+    "technique": { "enum": ["three-coin", "yarrow", "marbles", "dice", "other"] },
+    "lines": {
+      "description": "Six line values, bottom line first. 6 = old yin (changing), 7 = young yang, 8 = young yin, 9 = old yang (changing).",
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "enum": [6, 7, 8, 9] }
+    },
+    "note": { "type": "string" }
+  }
+}
+```
+
+`trigrams.yaml` (complete):
+
+```yaml
+schema: seshatlas/method-data/v1
+method: iching
+trigrams:
+  - {
+      key: qian,
+      name: { zh: "乾", en: "Heaven" },
+      symbol: "☰",
+      lines: [1, 1, 1],
+      attribute: { zh: "健", en: "strong" },
+      family: { zh: "父", en: "father" },
+    }
+  - {
+      key: dui,
+      name: { zh: "兑", en: "Lake" },
+      symbol: "☱",
+      lines: [1, 1, 0],
+      attribute: { zh: "悦", en: "joyous" },
+      family: { zh: "少女", en: "youngest daughter" },
+    }
+  - {
+      key: li,
+      name: { zh: "离", en: "Fire" },
+      symbol: "☲",
+      lines: [1, 0, 1],
+      attribute: { zh: "丽", en: "clinging" },
+      family: { zh: "中女", en: "middle daughter" },
+    }
+  - {
+      key: zhen,
+      name: { zh: "震", en: "Thunder" },
+      symbol: "☳",
+      lines: [1, 0, 0],
+      attribute: { zh: "动", en: "arousing" },
+      family: { zh: "长男", en: "eldest son" },
+    }
+  - {
+      key: xun,
+      name: { zh: "巽", en: "Wind" },
+      symbol: "☴",
+      lines: [0, 1, 1],
+      attribute: { zh: "入", en: "gentle" },
+      family: { zh: "长女", en: "eldest daughter" },
+    }
+  - {
+      key: kan,
+      name: { zh: "坎", en: "Water" },
+      symbol: "☵",
+      lines: [0, 1, 0],
+      attribute: { zh: "陷", en: "abysmal" },
+      family: { zh: "中男", en: "middle son" },
+    }
+  - {
+      key: gen,
+      name: { zh: "艮", en: "Mountain" },
+      symbol: "☶",
+      lines: [0, 0, 1],
+      attribute: { zh: "止", en: "still" },
+      family: { zh: "少男", en: "youngest son" },
+    }
+  - {
+      key: kun,
+      name: { zh: "坤", en: "Earth" },
+      symbol: "☷",
+      lines: [0, 0, 0],
+      attribute: { zh: "顺", en: "receptive" },
+      family: { zh: "母", en: "mother" },
+    }
+```
+
+`hexagrams.yaml` (excerpt; `lines` are bottom to top, `1` yang, `0` yin; `judgment_zh` is the classical 卦辞 text):
+
+```yaml
+schema: seshatlas/method-data/v1
+method: iching
+hexagrams:
+  - number: 1
+    canonical: "iching:hex:01"
+    name: { zh: "乾", en: "The Creative (Heaven)" }
+    lines: [1, 1, 1, 1, 1, 1]
+    trigrams: { lower: qian, upper: qian }
+    judgment_zh: "乾：元亨利贞。"
+  - number: 2
+    canonical: "iching:hex:02"
+    name: { zh: "坤", en: "The Receptive (Earth)" }
+    lines: [0, 0, 0, 0, 0, 0]
+    trigrams: { lower: kun, upper: kun }
+    judgment_zh: "坤：元亨，利牝马之贞。君子有攸往，先迷后得主，利西南得朋，东北丧朋。安贞吉。"
+  - number: 44
+    canonical: "iching:hex:44"
+    name: { zh: "姤", en: "Coming to Meet" }
+    lines: [0, 1, 1, 1, 1, 1]
+    trigrams: { lower: xun, upper: qian }
+    judgment_zh: "姤：女壮，勿用取女。"
+  # (remaining 61 hexagrams in King Wen order; see §7.10 for generation and the test fixtures)
+```
+
+Example reading record using the cast (illustrative):
+
+```yaml
+method: iching
+deck_ref: null
+spread_ref: null
+placements: []
+cast:
+  technique: three-coin
+  lines: [9, 7, 7, 7, 7, 7]
+```
+
+Derived facts produced by the `iching` adapter for that cast: primary hexagram 1 乾 (all yang), changing line 1 (bottom), relating hexagram 44 姤 (bottom line flips to yin), lower trigram 乾 → 巽 after change, upper trigram 乾. The adapter also computes the nuclear hexagram (lines 2–4 and 3–5) when `opts.include_nuclear` is set. Line texts (爻辞) MAY be added to `hexagrams.yaml` as `lines_zh: ["初九：潜龙勿用。", ...]`; English line texts are left to the user (overlay) or Legge.
+
+### 7.8 Kipper, Sibilla, Gypsy/Zigeuner decks
+
+These are numbered, mostly non-reversed decks read by combination, exactly like Lenormand. Model them as `system: lenormand`-adapter decks with `structure.type: numbered` and the correct `count` (Kipper 36, Sibilla 52, Zigeuner 36); the adapter's adjacency and house facts apply unchanged. Do not ship card names for these in v1; the user imports.
+
+### 7.9 Spreads
+
+`packs/spreads/single-card.yaml`:
+
+```yaml
+schema: seshatlas/spread/v1
+id: single-card
+version: 1.0.0
+name: { en: "Single card", zh-CN: "单张" }
+license: { spdx: "CC0-1.0" }
+systems: [tarot, oracle, lenormand, runes, playing-cards]
+layout: { type: free, aspect: 1.0 }
+allow_extra_cards: true
+positions:
+  - {
+      key: card,
+      order: 1,
+      label: { en: "The card", zh-CN: "本张" },
+      meaning: { en: "Focus for the day or the question." },
+      x: 0.5,
+      y: 0.5,
+      w: 0.3,
+    }
+```
+
+`packs/spreads/three-card.yaml`:
+
+```yaml
+schema: seshatlas/spread/v1
+id: three-card
+version: 1.0.0
+name: { en: "Three cards", zh-CN: "三张" }
+license: { spdx: "CC0-1.0" }
+systems: [tarot, oracle, lenormand, runes, playing-cards]
+description:
+  {
+    en: "Default labels are Past / Present / Future; alternatives: Situation / Action / Outcome, Mind / Body / Spirit.",
+  }
+layout: { type: free, aspect: 2.2 }
+allow_extra_cards: true
+positions:
+  - {
+      key: p1,
+      order: 1,
+      label: { en: "Past", zh-CN: "过去" },
+      meaning: { en: "What leads here." },
+      x: 0.2,
+      y: 0.5,
+    }
+  - {
+      key: p2,
+      order: 2,
+      label: { en: "Present", zh-CN: "现在" },
+      meaning: { en: "The situation now." },
+      x: 0.5,
+      y: 0.5,
+    }
+  - {
+      key: p3,
+      order: 3,
+      label: { en: "Future", zh-CN: "未来" },
+      meaning: { en: "Where this is heading if unchanged." },
+      x: 0.8,
+      y: 0.5,
+    }
+```
+
+`packs/spreads/horseshoe-7.yaml` — position semantics below are the common ones; the owner should confirm against their own practice (§17):
+
+```yaml
+schema: seshatlas/spread/v1
+id: horseshoe-7
+version: 1.0.0
+name: { en: "Horseshoe (7)", zh-CN: "马蹄形（7张）" }
+license: { spdx: "CC0-1.0" }
+systems: [tarot, oracle]
+layout: { type: free, aspect: 1.7 }
+allow_extra_cards: true
+positions:
+  - {
+      key: past,
+      order: 1,
+      label: { en: "Past", zh-CN: "过去" },
+      meaning: { en: "Influences from the past that shape the question." },
+      x: 0.08,
+      y: 0.66,
+    }
+  - {
+      key: present,
+      order: 2,
+      label: { en: "Present", zh-CN: "现在" },
+      meaning: { en: "The situation as it stands." },
+      x: 0.22,
+      y: 0.42,
+    }
+  - {
+      key: hidden,
+      order: 3,
+      label: { en: "Hidden influences", zh-CN: "隐藏影响" },
+      meaning: { en: "What is not yet visible or acknowledged." },
+      x: 0.36,
+      y: 0.26,
+    }
+  - {
+      key: obstacle,
+      order: 4,
+      label: { en: "Obstacles", zh-CN: "阻碍" },
+      meaning: { en: "What stands in the way." },
+      x: 0.50,
+      y: 0.20,
+    }
+  - {
+      key: environment,
+      order: 5,
+      label: { en: "Environment", zh-CN: "外在环境" },
+      meaning: { en: "Attitudes of others and external circumstances." },
+      x: 0.64,
+      y: 0.26,
+    }
+  - {
+      key: advice,
+      order: 6,
+      label: { en: "Advice", zh-CN: "建议" },
+      meaning: { en: "The course of action suggested." },
+      x: 0.78,
+      y: 0.42,
+    }
+  - {
+      key: outcome,
+      order: 7,
+      label: { en: "Outcome", zh-CN: "结果" },
+      meaning: { en: "Where things are heading on the current path." },
+      x: 0.92,
+      y: 0.66,
+    }
+```
+
+`packs/spreads/cross-6.yaml` — **placeholder semantics**: this is the 6-card cross (not the Celtic Cross). Positions below are a reasonable default and MUST be confirmed with the owner before shipping as a built-in:
+
+```yaml
+schema: seshatlas/spread/v1
+id: cross-6
+version: 0.1.0
+name: { en: "Cross (6)", zh-CN: "十字（6张）" }
+license: { spdx: "CC0-1.0" }
+systems: [tarot, oracle]
+layout: { type: free, aspect: 1.1 }
+allow_extra_cards: true
+positions:
+  - {
+      key: centre,
+      order: 1,
+      label: { en: "Heart of the matter", zh-CN: "核心" },
+      meaning: { en: "The core of the situation." },
+      x: 0.42,
+      y: 0.50,
+    }
+  - {
+      key: crossing,
+      order: 2,
+      label: { en: "Crossing", zh-CN: "阻力" },
+      meaning: { en: "What crosses or complicates it." },
+      x: 0.42,
+      y: 0.50,
+      rotation: 90,
+    }
+  - {
+      key: above,
+      order: 3,
+      label: { en: "Above", zh-CN: "上" },
+      meaning: { en: "What you are conscious of; the aim." },
+      x: 0.42,
+      y: 0.16,
+    }
+  - {
+      key: below,
+      order: 4,
+      label: { en: "Below", zh-CN: "下" },
+      meaning: { en: "The root; what is beneath awareness." },
+      x: 0.42,
+      y: 0.84,
+    }
+  - {
+      key: left,
+      order: 5,
+      label: { en: "Receding", zh-CN: "过去" },
+      meaning: { en: "What is passing out of the situation." },
+      x: 0.14,
+      y: 0.50,
+    }
+  - {
+      key: right,
+      order: 6,
+      label: { en: "Approaching", zh-CN: "将至" },
+      meaning: { en: "What is coming into the situation." },
+      x: 0.70,
+      y: 0.50,
+    }
+```
+
+`packs/spreads/celtic-cross-10.yaml` (position semantics vary by tradition; these are the common modern ones and are editable):
+
+```yaml
+schema: seshatlas/spread/v1
+id: celtic-cross-10
+version: 1.0.0
+name: { en: "Celtic Cross (10)", zh-CN: "凯尔特十字（10张）" }
+license: { spdx: "CC0-1.0" }
+systems: [tarot]
+layout: { type: free, aspect: 1.4 }
+allow_extra_cards: true
+positions:
+  - {
+      key: present,
+      order: 1,
+      label: { en: "Present" },
+      meaning: { en: "The heart of the matter." },
+      x: 0.35,
+      y: 0.50,
+    }
+  - {
+      key: challenge,
+      order: 2,
+      label: { en: "Challenge" },
+      meaning: { en: "What crosses the querent." },
+      x: 0.35,
+      y: 0.50,
+      rotation: 90,
+    }
+  - {
+      key: below,
+      order: 3,
+      label: { en: "Foundation" },
+      meaning: { en: "Root of the matter; the unconscious." },
+      x: 0.35,
+      y: 0.82,
+    }
+  - {
+      key: past,
+      order: 4,
+      label: { en: "Recent past" },
+      meaning: { en: "What is passing away." },
+      x: 0.12,
+      y: 0.50,
+    }
+  - {
+      key: above,
+      order: 5,
+      label: { en: "Conscious / goal" },
+      meaning: { en: "What the querent aims at or is aware of." },
+      x: 0.35,
+      y: 0.18,
+    }
+  - {
+      key: future,
+      order: 6,
+      label: { en: "Near future" },
+      meaning: { en: "What is approaching." },
+      x: 0.58,
+      y: 0.50,
+    }
+  - {
+      key: self,
+      order: 7,
+      label: { en: "Self / attitude" },
+      meaning: { en: "How the querent stands in this." },
+      x: 0.85,
+      y: 0.86,
+    }
+  - {
+      key: external,
+      order: 8,
+      label: { en: "External influences" },
+      meaning: { en: "People and environment." },
+      x: 0.85,
+      y: 0.62,
+    }
+  - {
+      key: hopes,
+      order: 9,
+      label: { en: "Hopes and fears" },
+      meaning: { en: "What the querent hopes for or fears." },
+      x: 0.85,
+      y: 0.38,
+    }
+  - {
+      key: outcome,
+      order: 10,
+      label: { en: "Outcome" },
+      meaning: { en: "Likely result on the current path." },
+      x: 0.85,
+      y: 0.14,
+    }
+```
+
+`packs/spreads/lenormand-box-9.yaml` (3×3 box, centre is the focus card):
+
+```yaml
+schema: seshatlas/spread/v1
+id: lenormand-box-9
+version: 1.0.0
+name: { en: "Lenormand 3x3 box", zh-CN: "雷诺曼九宫格" }
+license: { spdx: "CC0-1.0" }
+systems: [lenormand]
+instructions:
+  {
+    en: "Centre card is the theme. Read rows (past→future), columns (mind→action), diagonals, and mirrored pairs around the centre.",
+  }
+layout: { type: grid, cols: 3, rows: 3, naming: "r{row}c{col}" }
+allow_extra_cards: false
+positions:
+  - {
+      key: r2c2,
+      order: 5,
+      label: { en: "Focus" },
+      meaning: { en: "The theme of the reading." },
+      group: centre,
+    }
+```
+
+(All nine grid positions are generated; only the centre carries an explicit override.)
+
+`packs/spreads/grand-tableau-9x4.yaml`:
+
+```yaml
+schema: seshatlas/spread/v1
+id: grand-tableau-9x4
+version: 1.0.0
+name: { en: "Grand Tableau (9x4)", zh-CN: "大牌阵（9×4）" }
+license: { spdx: "CC0-1.0" }
+systems: [lenormand]
+instructions:
+  en: "All 36 cards laid in four rows of nine. House n is position n. Locate the significator (Man or Woman); read what surrounds it, what it faces, knighting and mirroring."
+layout: { type: grid, cols: 9, rows: 4, naming: "r{row}c{col}" }
+allow_extra_cards: false
+houses: { source: card_numbers }
+positions: []
+```
+
+A variant `grand-tableau-8x4-4` (four rows of eight plus a bottom row of four) is generated the same way with an explicit `positions` list for the last row (`r5c3..r5c6`, houses 33–36).
+
+`packs/spreads/lenormand-line.yaml` (variable-length line):
+
+```yaml
+schema: seshatlas/spread/v1
+id: lenormand-line
+version: 1.0.0
+name: { en: "Line of cards", zh-CN: "一列" }
+license: { spdx: "CC0-1.0" }
+systems: [lenormand, oracle, tarot]
+layout: { type: free, aspect: 4.0 }
+min_cards: 3
+max_cards: 9
+allow_extra_cards: false
+positions: []
+```
+
+(When `min_cards`/`max_cards` are set, positions `line-1 … line-N` are generated at save time for the N cards actually laid, spaced evenly.)
+
+`packs/spreads/iching-cast.yaml` (no layout; used so every reading has a spread reference when filtering):
+
+```yaml
+schema: seshatlas/spread/v1
+id: iching-cast
+version: 1.0.0
+name: { en: "I Ching cast", zh-CN: "起卦" }
+license: { spdx: "CC0-1.0" }
+systems: [iching]
+layout: { type: none }
+allow_extra_cards: false
+positions: []
+```
+
+### 7.10 Generation instructions for the implementing agent
+
+Generate the full built-in packs programmatically with a `scripts/generate-packs/` tool that is committed and re-runnable; commit the generated YAML too so the packs are reviewable.
+
+1. **RWS 1909 deck**
+   - Card list: 22 majors (`major-00`…`major-21`) with RWS numbering (8 Strength, 11 Justice) and 56 minors (`<suit>-01`…`<suit>-10`, `-page`, `-knight`, `-queen`, `-king`).
+   - English meanings: import from the Tarotoo open dataset (MIT, 78 cards with `keywords_upright`, `keywords_reversed`, `meaning_upright`, `meaning_reversed`, element, planet, zodiac). Map `keywords_upright ∪ keywords_reversed` → `keywords`, `meaning_upright` → `by_orientation.upright`, `meaning_reversed` → `by_orientation.reversed`, first sentence of `meaning_upright` → `text`. Write `ATTRIBUTION.md`. Verify the licence file at build time; if it has changed, stop and report.
+   - zh-CN meanings: generate card **names** from a fixed name table (standard 韦特 names). Do not machine-translate the Tarotoo texts; leave `text`/`by_orientation` empty in zh-CN so the locale fallback shows English, and let the owner fill them via overlay. Record this as a known gap.
+   - Images: use public-domain RWS scans (e.g. the release attached to metabismuth/tarot-json, or another PD source). Normalise to 600 px on the long edge WebP, strip metadata, generate `back.jpg` as a neutral pattern (do not copy any publisher's modern back design). Verify image licence/source at build time and record it in `ATTRIBUTION.md`.
+   - Correspondences: Golden Dawn attributions for majors (element/planet/zodiac) and minors (element, decan) from a fixed table in the generator; mark the table's source in a comment.
+2. **Lenormand 36**: generate from the table in §7.3 (names en/zh-CN, inset). No images. Keywords: write 3–5 original traditional keywords per card in English (e.g. Rider: news, arrival, a young man, movement). Do not copy any published book's text.
+3. **Elder Futhark**: generate from §7.5; add 3–5 original traditional keywords per rune; `reversible: false` for the nine listed. Include `blank` as optional.
+4. **Playing cards**: generate 52 + 2 from suits × ranks with en/zh-CN names (红心, 方块, 梅花, 黑桃; A, 2–10, J, Q, K; 鬼牌). No meanings in v1 beyond empty entries (cartomancy traditions differ; owner overlays).
+5. **I Ching**: generate all 64 hexagrams in King Wen order with `lines` (bottom→top), trigram composition, Chinese name (卦名) and classical 卦辞 (`judgment_zh`). Use a vetted public-domain source for the text (e.g. the Chinese Text Project's 周易 or Legge's 1882 bilingual edition). **Test fixtures (must pass):** hex 1 乾 `[1,1,1,1,1,1]`; hex 2 坤 `[0,0,0,0,0,0]`; hex 11 泰 `[1,1,1,0,0,0]`; hex 12 否 `[0,0,0,1,1,1]`; hex 23 剥 `[0,0,0,0,0,1]`; hex 24 复 `[1,0,0,0,0,0]`; hex 43 夬 `[1,1,1,1,1,0]`; hex 44 姤 `[0,1,1,1,1,1]`; hex 63 既济 `[1,0,1,0,1,0]`; hex 64 未济 `[0,1,0,1,0,1]`. The cast `[9,7,7,7,7,7]` MUST derive primary 1 → relating 44.
+6. **Spreads**: generate from §7.9 verbatim; mark `horseshoe-7` and `cross-6` as `needs_owner_review: true` in a generator comment and in the UI until confirmed.
+7. **Prompt pack**: generate `default-prompts` with at least: 2 personas (`persona.reflective-reader`, `persona.traditional-reader`), method blocks for `tarot`, `lenormand`, `iching`, `ziwei` (the 紫微 persona body is a stub that says "paste your 紫微斗数 master prompt here" and declares the placeholders `{{ziwei.natal}}`, `{{ziwei.decadal}}`, `{{ziwei.yearly}}`, `{{ziwei.monthly}}`, `{{ziwei.daily}}`), one context block per bundle toggle, two output blocks (`sections-and-trailer`, `concise-and-trailer`), and guardrails (`no-invented-cards`, `ask-before-assuming`, `no-fatalism`, `sensitive-topics`).
+8. Every generated pack MUST pass `seshatctl pack validate` with zero errors in CI, and the example packs in this document (§7.2, §7.4) MUST be used as **validator fixtures** (they are valid by construction and exercise banded orientation and freeform structure).
+
+---
+
+## 8. Recording flow (UX requirements)
+
+### 8.1 New reading
+
+A single page with collapsible steps; every step is skippable and pre-filled from the last reading of the same method. Target: a practised user enters a 7-card tarot reading with notes in under 60 seconds.
+
+1. **Method and deck** — remembered defaults; recently used decks first.
+2. **Spread** — remembered default; "no spread" (free layout) and "line of N" available.
+3. **Querent and question** — querent chips (Self, recent entities, "anonymous"); question text with `@` mention autocomplete (§9); category; tags.
+4. **Card entry** — the spread layout is shown; the next position in `order` is highlighted; the picker (§8.2) assigns a card; orientation is set inline.
+5. **Extras** — add jumpers, clarifiers (choose which position they clarify), a significator, extra cards; optional `deck_override` per extra.
+6. **Context** — notes (markdown), photo(s), location toggle (off by default), `occurred_at` adjustment.
+7. **Save** — adapter validation runs; the reading may be saved as `incomplete`; the context providers enabled in settings run and attach snapshots.
+
+Desktop is keyboard-first (number keys for Lenormand, `/` to search, `r` to flip, arrow keys for degrees in 5° steps); mobile is thumb-first.
+
+### 8.2 Card entry
+
+- **Picker**: grid by arcana/suit (tarot), numeric keypad (numbered decks — typing `14` selects Fox), type-ahead over all locales' names, aliases and canonical keys, "recent" row, and "same deck as last reading".
+- **Orientation**: `binary` → tap to flip; `banded` → a dial showing band arcs and labels, optional snapping to band centres, a numeric degree field; `continuous` → dial and degree field only; `none` → nothing shown.
+- **Duplicates**: the same `card_ref` twice within one deck raises a warning (allowed, since some practices lay a card twice across sessions).
+- **Photo**: camera or file; EXIF stripped (GPS always; other tags unless the user opts in); thumbnail rendered beside the layout. Card recognition from photos is **not** in v1; when added later it MUST only prefill suggestions that the user confirms card by card.
+- **Face-down** toggle per placement (for practices that reveal later).
+
+### 8.3 Edit and revision rules
+
+- Editing a core field after the first save creates a Revision (§5.13) with an optional `reason`. The UI shows "interpreted against revision N" on interpretations older than the current revision.
+- Non-core fields edit in place.
+- Delete is soft. Purge (hard delete) is a separate flow in settings requiring typed confirmation; it cascades to interpretations, follow-ups and attachments and writes tombstones used by the mirror and future sync.
+
+### 8.4 Daily draw mode
+
+One tap from home: `kind: daily_draw`, today's date, default deck, `single-card` spread, optional one-line intention. A daily draw can be upgraded to a full reading later (kind changes, nothing is lost). A calendar heatmap shows days with draws. Streak counters are available but **off by default**.
+
+### 8.5 Search, browse, statistics
+
+- Full-text search (SQLite FTS5) across question, notes, accepted interpretation bodies, entity stories, tags, and card names in all installed locales. CJK is tokenised with the `trigram` tokenizer (or ICU when available) so Chinese queries work.
+- Filters: method, deck, spread, canonical card, orientation key, querent, tags, date range, has photo, has follow-up, outcome, author/provider.
+- Views: timeline; calendar; by entity; by card (card page = every reading containing the card + the resolved meaning with layer provenance + personal overlay editor); statistics dashboard (§5.14).
+- Saved filters are stored in Settings.
+
+### 8.6 Capturing interpretations
+
+- **Paste**: textarea, provider/model pickers (remembered), language detection, trailer detection with a preview of parsed predictions, link to the ExportRecord it answers (the app proposes the most recent export of this reading). Saving never fails because of a malformed trailer. Pasted items are accepted on save.
+- **Write**: markdown editor for the user's own interpretation (`author.type = human`). Written items are accepted on save.
+- **Pending queue**: agent-written interpretations (`channel: mcp`) appear here, showing the client name and the time received, with their parsed predictions shown before acceptance. The person can accept the item as it is, edit it and then accept it, or reject it. Accepting creates its predictions and check-ins (§10.2, §8.7); rejecting creates nothing. Items in the queue do not appear in readings, bundles, statistics or open loops until accepted.
+- **Compare**: interpretations side by side (2–3 columns), predictions highlighted, per-interpretation rating.
+
+### 8.7 Follow-ups and open loops
+
+- Predictions from accepted interpretations (or added manually) create check-ins on `check_in_at`. Pending items create none until accepted.
+- "Open loops" view lists due and overdue check-ins; v1 notification channels: in-app list and an ICS feed; push/email later.
+- Recording a follow-up sets the prediction status and stores outcome text and rating.
+
+---
+
+## 9. Entities and context
+
+- `@` in any text field opens autocomplete over entity names and aliases; selection inserts `@Name` as text and adds the id to `mentions`. Renaming an entity does not rewrite old text; redaction and linking rely on `mentions` plus alias matching.
+- **Entity page**: summary, stories timeline (add dated note), readings where the entity is querent or mentioned, derived charts (with provider/version and "recompute"), consent status, related entities.
+- **Birth data entry**: solar or lunar calendar input (lunar → converted with the `lunar` provider and both stored), `time_known` flag, time zone picker, location (manual lat/lon always works; online geocoding is an opt-in setting, off by default).
+- **Derived charts** are ContextSnapshots computed by providers (§12) on demand and cached by `input_hash`.
+- **Consent**: for `is_client` entities the bundle builder refuses to include the entity until `consent.llm_export` is true, and applies at least `consent.redaction_min`.
+- Import/export of an entity as YAML (used by the mirror).
+
+Entity YAML as written by the mirror (fictional example):
+
+```yaml
+schema: seshatlas/entity/v1
+id: 0192f3a0-5c1e-7d2a-9b1f-3c4d5e6f7a8b
+type: person
+name: "Alex Tan"
+aliases: ["Alex", "AT"]
+relationship: "colleague"
+summary: "Works with me on the platform migration; asks about career moves."
+pseudonym: "Person A"
+privacy_class: private
+is_client: false
+consent: { llm_export: true, redaction_min: pseudonymize, recorded_at: "2026-10-20T10:00:00+08:00" }
+gender: female
+birth:
+  datetime: "1995-03-02T09:40:00+08:00"
+  tz: Asia/Kuala_Lumpur
+  location: { name: "Kuala Lumpur, Malaysia", lat: 3.139, lon: 101.6869 }
+  time_known: exact
+  calendar: solar
+  source: "told me directly"
+stories:
+  - { id: 0192f3a1-0000-7000-8000-000000000001, date: "2026-09-12", text: "Offered a transfer to the Singapore team; undecided.", tags: [career] }
+links:
+  - { entity_id: 0192f3a0-aaaa-7bbb-8ccc-ddddeeeeffff, relation: "works on", note: "Project Lighthouse" }
+```
+
+---
+
+## 10. LLM integration
+
+### 10.1 Context bundle
+
+A bundle is a deterministic rendering of one reading plus selected context. Same reading revision + same options ⇒ same bytes ⇒ same `bundle_hash` (SHA-256 of the Markdown).
+
+**Variants**
+
+| Variant | Contents |
+|---|---|
+| `full` | All sections below, subject to toggles and the token budget. |
+| `minimal` | Question, draw, position names; no meanings, no history. For models that already know the deck and for quick checks. |
+| `continue` | A short recap of the reading, the previous accepted interpretation (summary or full), and a new follow-up question. |
+| `history` | Only the history section for a filter (e.g. "all readings about Project Lighthouse this year"). |
+
+**Section order (English headings are fixed and machine-stable; content is in the user's locale)**
+
+1. `# Reading <short id> — <date> (<tz>)` title line.
+2. `## Instructions` — persona/method/output/guardrail blocks from the chosen template (§10.3) and the authority clause below.
+3. `## Question` — question, category, context notes (redacted).
+4. `## Draw` — deck name and orientation model summary; table of positions in `order`: position label, card name (locale + English in brackets if different), orientation key and label, rotation degrees when banded/continuous, sequence; extras listed after the table with their role.
+5. `## Spread positions` — each position's meaning (toggle `spread_meanings`).
+6. `## Card meanings (user's deck and overlays)` — for the drawn cards only: resolved keywords, general text, orientation text, position-specific note, with a provenance tag per field (`[base]`, `[overlay:kwongtn/rws-personal]`) (toggle `deck_meanings`). Band `hint` texts are included when banded (toggle `orientation_hints`).
+7. `## Method facts` — adapter-derived facts (suit balance, hexagram changes, adjacency pairs).
+8. `## Querent` — entity summary and relevant stories, redacted per profile (toggle `querent`).
+9. `## Mentioned entities` — same for mentions (toggle `entities`).
+10. `## Related readings` — N most recent readings sharing querent, tags or entity, each as a compact block: date, question, cards in one line, outcome if known, the user's rating (toggle `history`, default 3, max 20).
+11. `## Calendar and sky` — 农历 date, 干支, moon phase; optional planets (toggle `astro`).
+12. `## Charts` — natal / 命盘 / 八字 renderings for the querent (toggle `charts`).
+13. `## Attachments` — list of photo file names and captions (never embedded).
+14. `## Output format` — the structured trailer request.
+
+**Authority clause** (included verbatim in `## Instructions` for every variant except `history`):
+
+```text
+- The Draw section is the complete and authoritative record of a physical draw made by the user. Do not add, remove, replace, reorder or "draw" cards, and do not propose that a card be drawn.
+- Use the card meanings in this bundle as primary. You may add traditional knowledge, but label it as such and never contradict an orientation or position given here.
+- If context is insufficient, ask questions instead of guessing; list them under questions_for_querent in the trailer.
+- Do not present outcomes as certain. Mark time-bound claims as predictions with a horizon so they can be checked later.
+- Do not give medical, legal or financial instructions; flag such topics instead.
+- End your answer with the JSON trailer described under Output format.
+```
+
+**Token budget**: estimate tokens as `latin_chars / 4 + cjk_chars / 1.5` (documented heuristic; replace with a tokenizer library if one is added). Default budget 8 000 tokens, user-configurable. Trimming order when over budget: history (reduce N), entity stories (keep summaries), card general text (keep keywords and orientation text), spread meanings (keep labels). The bundle header states what was trimmed.
+
+**Outputs**: copy Markdown; copy Markdown + fenced JSON sidecar; download `.md`/`.json`. Every copy/download creates an ExportRecord with destination `clipboard` or `file`.
+
+**JSON sidecar** (`bundle.json`) mirrors the sections as data: `{ schema: "seshatlas/bundle/v1", reading: {...core fields...}, placements: [...resolved: card name, canonical, orientation_key, rotation_deg, position label/meaning...], meanings: {...}, facts: {...}, querent: {...redacted...}, entities: [...], history: [...], calendar: {...}, charts: {...}, instructions: [...block ids...], redaction_profile, bundle_hash }`. Its schema is generated from Zod and published in `schemas/bundle.v1.json`.
+
+### 10.2 Structured trailer
+
+The `## Output format` section asks the model to end with:
+
+````text
+```json
+{ "seshatlas_trailer": 1, ... }
+```
+````
+
+Trailer object (normative schema in Appendix A.6): `summary`, `themes[]`, `card_notes[] { position, card, note }`, `advice[]`, `predictions[] { text, horizon { kind, from, to, relative }, confidence, check_in_after_days }`, `questions_for_querent[]`, `cards_referenced[]`, `flags[]` (`sensitive_topic`, `needs_professional_referral`, `insufficient_context`).
+
+Parsing rules:
+
+1. Find the **last** fenced `json` block whose object has the key `seshatlas_trailer`; if no fence, scan for the last balanced `{ … }` containing that key.
+2. Validate against the schema; on failure, keep `structured: null`, store `trailer_error`, and save the interpretation anyway.
+3. `cards_referenced` are cross-checked against the draw; references to cards not in the draw are flagged in the UI (`invented_card` warning) — this is the practical defence against hallucinated cards.
+4. For an accepted interpretation, each prediction becomes a Prediction record; `relative` horizons like `"2-3 weeks"`, `"by end of month"`, `"within a year"` are parsed with a small grammar into `from/to` relative to `occurred_at`; unparsable → `kind: open`, `check_in_at = occurred_at + 21 days`.
+5. For a pending interpretation, the trailer is parsed and validated as above, and its predictions and `invented_card` warnings are shown in the Pending queue (§8.6). No Prediction record or check-in is created until the interpretation is accepted.
+
+### 10.3 Prompt composer
+
+- Two panes: left, the categorised pool of blocks from installed prompt packs and the personal pack; right, the ordered list for the current template (drag and drop), plus toggles and variables.
+- Templates render blocks in category order (`persona → method → context → question → output → guardrail`) unless `order_mode: manual`.
+- Live preview of the assembled bundle with token estimate; "Copy", "Copy + JSON", "Save as template", "Save as new version".
+- Editing a saved template bumps `version`; interpretations record `template_id@version` so quality can be compared across versions.
+- Variables: restricted Handlebars (`{{reading.question}}`, `{{querent.name}}`, `{{entity "Alex Tan".summary}}`, `{{user.locale}}`, `{{now}}`, `{{ziwei.yearly}}`); no file access, no arbitrary helpers. Unknown variables render as `⟨missing: name⟩` and are flagged.
+- The personal prompt pack (`user-prompts`) is created on first use and exported by the mirror.
+
+### 10.4 Comparison and evaluation
+
+- Compare view (§8.6) plus the statistics in §5.14 grouped by provider/model and template version.
+- Ratings and follow-up outcomes are the only "accuracy" signals the app computes; the UI labels them as the user's own judgement, not as a measure of divinatory truth.
+
+### 10.5 Redaction and audit
+
+| Profile | Behaviour |
+|---|---|
+| `none` | Text as stored. Default for the owner's own readings copied to the clipboard. |
+| `pseudonymize` | Each entity's `name` and `aliases` are replaced by its `pseudonym` in all outbound text (Latin: case-insensitive word-boundary match; CJK: exact substring match); birth data coarsened to year-month unless `keep_birth_data`; location names removed unless `keep_locations`; emails and phone numbers stripped by regex. Dates of readings are kept (needed for horizons) unless `coarsen_dates: month`. Default for all MCP clients. |
+| `strip` | Entity sections removed; mentions replaced by a role word from `relationship` in brackets (`[a colleague]`). Minimum for clients who consented only to anonymous use. |
+
+Resolution: effective profile = max(destination default, per-client setting, every included entity's `consent.redaction_min`). The bundle header records the profile used.
+
+Every export (clipboard, file, MCP tool response that includes reading or entity content) writes an ExportRecord. The entity page shows "what has left the system about this entity", when, to which destination, with which profile.
+
+---
+
+## 11. MCP server
+
+### 11.1 Transports and authentication
+
+- **Streamable HTTP** at `/mcp` for remote clients (Claude custom connectors, ChatGPT custom connectors / developer mode, Gemini CLI and the Gemini app where it supports OAuth MCP servers). **stdio** entry point `seshatlas-mcp` for local clients (Claude Desktop, Claude Code), which talks to the same backend over the local API with a local token.
+- **OAuth 2.1** with PKCE. Dynamic Client Registration is enabled (several hosted clients require it), with an allow-list of redirect URI patterns and an admin approval step for first-time clients. Access tokens expire in 1 hour; refresh tokens rotate. The consent screen lists scopes and the redaction profile that will apply to this client.
+- Per-client settings: scopes granted, redaction profile (default `pseudonymize`), whether `is_client` entities are visible (default no), write permissions (default: `interpretations:write` only). Agent-written interpretations are always pending under P10. This is not configurable in v1, and no client setting, scope or token can bypass it.
+- Every tool call writes an AuditEvent with actor `mcp:<client_id>`; tool responses containing reading or entity content write an ExportRecord.
+- Rate limit per client (default 60 calls/min).
+
+### 11.2 Scopes
+
+`readings:read`, `readings:write`, `interpretations:write`, `followups:write`, `entities:read`, `entities:read_sensitive` (birth data, stories, gender), `packs:read`, `context:read`, `stats:read`.
+
+### 11.3 Tools
+
+| Tool | Scope | Purpose (all read tools apply the client's redaction profile and return only accepted interpretations) |
+|---|---|---|
+| `get_policy` | none | Returns the P1/P2 policy text and a short guide to the data model. Also set as server `instructions`. |
+| `list_decks` / `get_deck` | packs:read | Installed decks; a deck with its orientation model and card list (names, canonical keys). |
+| `get_card` | packs:read | Resolved meaning for a card (by `card_ref` or `canonical`), orientation key, locale, optional spread position, with layer provenance. |
+| `list_spreads` / `get_spread` | packs:read | Spread definitions. |
+| `search_readings` | readings:read | Full-text + filters; returns compact summaries with cursor pagination. |
+| `get_reading` | readings:read | One reading with placements resolved; optional `include: [interpretations, followups, facts, snapshots]`. |
+| `get_context_bundle` | readings:read | The bundle (§10.1) for a reading; parameters `variant`, `toggles`, `max_tokens`, `template_id`. |
+| `list_entities` / `get_entity` | entities:read (+read_sensitive for birth/stories) | Entities and their context. |
+| `get_astro_context` | context:read | Lunar/moon/planet context for a datetime and optional location. |
+| `get_entity_chart` | entities:read_sensitive, context:read | Natal / 命盘 / 八字 for an entity, optionally with horoscope periods for a date (`decadal`, `yearly`, `monthly`, `daily`). |
+| `get_statistics` | stats:read | Metrics from §5.14 for a filter. |
+| `list_open_predictions` | readings:read | Predictions due or overdue. |
+| `add_interpretation` | interpretations:write | Store an interpretation as `pending` (body and optional trailer; records `author.client_id`). It appears in readings, bundles, statistics and check-ins only after the person accepts it in the app. Returns the interpretation id and `status: pending`. |
+| `add_followup` (v2) | followups:write | Record an outcome for a reading or prediction. Deferred from v1 (§3.2); when designed, an agent-written follow-up needs the same pending treatment as an interpretation (P10). |
+| `create_reading` (v2) | readings:write | Create a reading from explicit card identities the user dictated to the agent; adapter-validated; never random. |
+
+Input schemas for four representative tools (the rest follow the domain tables):
+
+```json
+{
+  "name": "get_card",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "card_ref": {
+        "type": "string",
+        "description": "<deck-id>/<card-key>, e.g. rws-1909/cups-03"
+      },
+      "canonical": {
+        "type": "string",
+        "description": "Alternative to card_ref, e.g. tarot:cups:03; resolved against the user's default deck"
+      },
+      "orientation_key": {
+        "type": "string",
+        "description": "upright, reversed or a band key; omit for all"
+      },
+      "spread_id": { "type": "string" },
+      "position_key": { "type": "string" },
+      "locale": { "type": "string" },
+      "include_overlays": { "type": "boolean", "default": true }
+    },
+    "oneOf": [{ "required": ["card_ref"] }, { "required": ["canonical"] }]
+  }
+}
+```
+
+```json
+{
+  "name": "search_readings",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Full-text query over question, notes, interpretations, tags, card names"
+      },
+      "method": { "type": "string" },
+      "deck_id": { "type": "string" },
+      "spread_id": { "type": "string" },
+      "canonical": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Readings containing all of these canonical cards"
+      },
+      "querent_entity_id": { "type": "string" },
+      "mentions_entity_id": { "type": "string" },
+      "tags": { "type": "array", "items": { "type": "string" } },
+      "from": { "type": "string", "format": "date-time" },
+      "to": { "type": "string", "format": "date-time" },
+      "has_followup": { "type": "boolean" },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+      "cursor": { "type": "string" }
+    }
+  }
+}
+```
+
+```json
+{
+  "name": "get_context_bundle",
+  "inputSchema": {
+    "type": "object",
+    "required": ["reading_id"],
+    "properties": {
+      "reading_id": { "type": "string" },
+      "variant": { "enum": ["full", "minimal", "continue", "history"], "default": "full" },
+      "template_id": { "type": "string" },
+      "toggles": {
+        "type": "object",
+        "properties": {
+          "deck_meanings": { "type": "boolean" },
+          "spread_meanings": { "type": "boolean" },
+          "orientation_hints": { "type": "boolean" },
+          "querent": { "type": "boolean" },
+          "entities": { "type": "boolean" },
+          "history": { "type": "integer", "minimum": 0, "maximum": 20 },
+          "astro": { "type": "boolean" },
+          "charts": { "type": "boolean" }
+        }
+      },
+      "max_tokens": { "type": "integer", "minimum": 500, "maximum": 60000 },
+      "format": { "enum": ["markdown", "json", "both"], "default": "markdown" }
+    }
+  }
+}
+```
+
+```json
+{
+  "name": "add_interpretation",
+  "inputSchema": {
+    "type": "object",
+    "required": ["reading_id", "body_markdown", "author"],
+    "properties": {
+      "reading_id": { "type": "string" },
+      "body_markdown": { "type": "string" },
+      "author": {
+        "type": "object",
+        "required": ["provider", "model"],
+        "properties": {
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "structured": {
+        "type": "object",
+        "description": "Trailer object (seshatlas_trailer = 1). If omitted, the server extracts it from body_markdown."
+      },
+      "bundle_hash": {
+        "type": "string",
+        "description": "Hash from the get_context_bundle response this interpretation answers, for provenance"
+      },
+      "language": { "type": "string" }
+    }
+  }
+}
+```
+
+### 11.4 Resources
+
+- `seshatlas://decks/{deck_id}` — manifest plus meanings resolved for the client's locale (`application/json`).
+- `seshatlas://spreads/{spread_id}`.
+- `seshatlas://readings/{reading_id}` — the `full` bundle as `text/markdown`.
+- `seshatlas://entities/{entity_id}` — redacted entity summary.
+- Resource templates are advertised so clients can complete URIs.
+
+### 11.5 Prompts
+
+Every template in installed prompt packs is exposed as an MCP prompt with arguments `reading_id` (required), `variant`, and the toggles. The prompt returns the assembled bundle plus instructions as messages, so a client can run "Standard tarot reading" on a reading in one step.
+
+### 11.6 Server instructions and refusal
+
+The `instructions` string returned on initialise (also from `get_policy`):
+
+```text
+This server is Seshatlas, a divination journal. It stores readings the user performed physically and serves them as context.
+It never draws cards, casts hexagrams, shuffles, or generates predictions, and it has no tool to do so. If the user asks you to draw, tell them to draw physically and record the result; do not simulate a draw.
+Interpret only what is recorded. Use the user's own card meanings (get_card / get_context_bundle) as primary. Ask for missing context instead of guessing.
+When you write an interpretation back (add_interpretation), end it with the JSON trailer (seshatlas_trailer: 1) so predictions can be tracked.
+Interpretations you write are stored as pending until the person accepts them in the app. Do not describe them as final or as the person's own view.
+Entity details may be pseudonymised by policy; do not try to re-identify people.
+```
+
+### 11.7 Skill file
+
+Ship `skills/seshatlas/SKILL.md` (and the same content in `packages/mcp/skill/`) for clients that support skills:
+
+```markdown
+---
+name: seshatlas
+description: Interpret tarot, Lenormand and I Ching readings the user recorded in Seshatlas, using their own card meanings and history via its MCP tools. Never draw cards.
+---
+
+# Working with Seshatlas
+
+1. Fetch the reading: `get_reading` or `get_context_bundle(variant: full)`.
+2. For each drawn card, prefer the meanings returned by the bundle (they include the user's overlays and band hints). Only add tradition when labelled.
+3. Orientation: `upright`/`reversed` for rectangular decks; band keys such as `right_tilt`/`left_tilt` for round decks (hint text explains the user's convention). Never reinterpret a band as a different band.
+4. If the question or context is thin, ask up to three questions before interpreting.
+5. Write: Overview → card by card (by position) → synthesis → advice → open questions. End with the JSON trailer (`seshatlas_trailer: 1`), including predictions with horizons.
+6. Save with `add_interpretation` when the user asks you to; include the `bundle_hash` you received. It stays pending until the person accepts it in Seshatlas; do not describe it as final.
+7. Never draw, shuffle or pick cards; never claim certainty; never give medical, legal or financial instructions.
+```
+
+---
+
+## 12. Method adapters and context providers
+
+### 12.1 Interfaces
+
+The `MethodAdapter` contract is in §6.6. Context providers are deterministic computations attached to readings (at save time) or entities (on demand):
+
+```ts
+export interface ContextProvider<Input, Payload> {
+  id: string;                 // 'lunar' | 'moon' | 'western-astrology' | 'ziwei' | 'bazi'
+  version: string;            // bumped when output changes; stored on every snapshot
+  appliesTo: Array<'reading' | 'entity'>;
+  requires: Array<'datetime' | 'location' | 'birth' | 'gender'>;
+  compute(input: Input, opts: ProviderOptions): Promise<Payload>;
+  render(payload: Payload, locale: string): string;   // deterministic Markdown for bundles
+  cacheKey(input: Input, opts: ProviderOptions): string;
+}
+```
+
+Every rendered block ends with a footer line: `Computed by <provider> v<version>. This is a calculation, not an interpretation.`
+
+### 12.2 Lunar calendar provider (`lunar`, v1)
+
+- Output: 农历 year/month/day (with 闰月 flag), 干支 of year/month/day/hour, 生肖, current and next 节气, and the 时辰 index (0 子 … 11 亥).
+- Recommendation: `lunar-javascript` (6tail, MIT) or its TypeScript port; verify licence at install.
+- **Test fixtures:** `2026-02-17` (Asia/Kuala_Lumpur) → 正月初一, year 丙午; `2025-01-29` → 正月初一, year 乙巳. Both are Chinese New Year dates; verify against an authoritative calendar and add 3–5 more fixtures spanning 闰月 years.
+- 子时 boundary: default convention treats 23:00–23:59 as 子时 of the **next** day's 干支 only when the setting `late_zi_next_day` is true (default false; configurable per 紫微/八字 school).
+
+### 12.3 Moon provider (`moon`, v1)
+
+- Output: phase angle, illumination fraction, phase name in eight octants (new, waxing crescent, first quarter, waxing gibbous, full, waning gibbous, last quarter, waning crescent), timestamps of the previous/next new and full moon, moon sign (tropical) when the ephemeris is available.
+- Recommendation: `astronomy-engine` (MIT, pure TypeScript, runs in the browser).
+
+### 12.4 Western astrology provider (`western-astrology`, v2)
+
+- Output: planetary ecliptic longitudes and signs for a datetime (transit snapshot), and a natal chart for an entity with `birth.time_known = exact` (planets, signs, aspects within configurable orbs). Houses require an ephemeris with house systems: Swiss Ephemeris (`swisseph`, AGPL/commercial dual licence — flag the licence in the ADR) or an external MCP server (e.g. a natal-chart MCP). v2 ships planets/signs/aspects via `astronomy-engine` and marks houses as unavailable; houses go behind an optional plugin.
+- Transit report for a reading: current planets against the querent's natal positions (aspects within orbs), rendered as a table.
+
+### 12.5 紫微斗数 provider (`ziwei`, v2)
+
+- Library: `iztro` (JavaScript, MIT). It generates the 12-palace chart from a solar or lunar birth date, 时辰 index and gender, and the horoscope periods 大限 / 小限 / 流年 / 流月 / 流日 / 流时 for any date.
+- Input: entity `birth` (solar or lunar; `time_known` must be `exact` or `approximate`), `gender`, options `{ fix_leap: boolean, algorithm: default | zhongzhou, true_solar_time: boolean, language: zh-CN | zh-TW | en }`. `true_solar_time` needs `birth.location.lon`.
+- Payload: the full astrolabe JSON from iztro plus the horoscope for the reading date (or `as_of`).
+- Renderer: Markdown with sections 命盘 (十二宫 table: 宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度), 大限, 流年, 流月, 流日. These sections are also exposed as prompt variables for the owner's 紫微斗数 master prompt:
+
+| Variable | Content |
+|---|---|
+| `{{ziwei.natal}}` | 命盘 table + 命主/身主/五行局 |
+| `{{ziwei.decadal}}` | current 大限 (age range, 宫位, 四化) |
+| `{{ziwei.yearly}}` | 流年 for the reading year |
+| `{{ziwei.monthly}}` | 流月 for the reading month |
+| `{{ziwei.daily}}` | 流日 for the reading date |
+
+- School/派别 differences (year boundary at 立春 vs 正月初一, 子时 handling, 四化 tables) are provider options with iztro's defaults; record the options in the snapshot.
+
+### 12.6 八字 provider (`bazi`, v2)
+
+- From `lunar-javascript`'s EightChar (or equivalent): 四柱 (年月日时 干支), 日主 and its 五行, 十神 per pillar, 五行 counts, 大运 start age and sequence, 流年 for the reading year. Raw facts only; no "强弱" judgement text beyond counts.
+
+### 12.7 Adapter-derived facts for card methods
+
+| Adapter | Facts |
+|---|---|
+| `tarot` | counts by suit/element/arcana/court, repeated numbers across suits, majors ratio, orientation distribution, suit missing. |
+| `lenormand` | significator position, adjacent pairs (left/right/above/below), mirrored pairs, knighted cards, diagonals, house occupancy (card n in house m), distance of key cards from the significator. |
+| `oracle` | counts by `correspondences.theme`/`element` when present. |
+| `runes` | aett distribution, non-reversible flags, face-down count. |
+| `playing-cards` | suit/colour counts, court count, pairs/triples by rank. |
+| `iching` | primary/relating hexagram, changing lines, trigrams (lower/upper), nuclear hexagram, line texts when present. |
+
+---
+
+## 13. Professional features (v2; v1 keeps the data-model hooks)
+
+- **Client** = Entity with `is_client: true` plus `client: { contact (encrypted at rest), preferred_language, intake_notes, referral_source }` and a consent history (`consent_records[] { version, text_hash, accepted_at, channel }`).
+- **Session** = Reading with `kind: session` and `session: { duration_min, mode: in_person | online | email | recorded, fee, currency, booking_ref, client_visible_summary }`. `context_notes` stay private; `client_visible_summary` and selected interpretation sections feed the report.
+- **Report**: Handlebars template → HTML → PDF (headless Chromium in the container, or browser print CSS as fallback). Contains the spread diagram (SVG), card names (images only when the deck's `export_policy.images_in_report` is true — add this field, default true for built-ins, false for imported commercial decks), chosen interpretation text, follow-up plan, and the disclaimer block. Stored as an Attachment with the template version.
+- **Consent flow**: before any bundle/MCP export that includes a client, the consent text (versioned, editable) must be accepted and recorded; the minimum redaction profile defaults to `pseudonymize`.
+- **Retention**: per-client policy (`purge_after_months`); a monthly job lists clients due for purge; purge requires confirmation; tombstones and AuditEvents remain.
+- **Subject access**: one-click export of everything about a client (zip of YAML + Markdown + attachments) and one-click deletion.
+- **Audit per client**: every export record and MCP access involving the client.
+- **Disclaimers library**: editable texts (entertainment/reflection framing; no medical, legal or financial advice; adults only) appended to reports; the owner MUST review wording for their jurisdiction. In Malaysia the Personal Data Protection Act 2010 governs personal data processed in commercial transactions (consent, purpose limitation, retention, security); GDPR applies if clients are in the EU/EEA. This is a prompt to seek proper advice, not legal advice.
+- **Integrations**: ICS feed of sessions and check-ins; booking and payment stay outside the app (link fields only); outbound webhooks later.
+
+---
+
+## 14. Architecture
+
+### 14.1 Recommended stack
+
+One language end to end: **TypeScript**, because iztro, the MCP SDK and the calendar libraries are JavaScript and because the bundle renderer, orientation logic and pack validator should run identically in the browser (previews, offline) and on the server.
+
+| Concern | Recommendation | Acceptable alternative |
+|---|---|---|
+| Runtime | Node.js 22 LTS | Bun |
+| Monorepo | pnpm workspaces (+ Turborepo if build times warrant) | npm workspaces |
+| API server | Hono (`@hono/node-server`), Zod validation, OpenAPI via `@hono/zod-openapi` | Fastify |
+| Database | SQLite (`better-sqlite3` or `libsql`), Drizzle ORM with migrations, FTS5 virtual tables | PostgreSQL behind the same Drizzle schema if multi-user is prioritised |
+| Frontend | SvelteKit (adapter-static) as a PWA; Tailwind; SVG for spread layouts and the rotation dial | React + Vite |
+| i18n | ICU MessageFormat via `paraglide-js` or `typesafe-i18n`; content locale chain separate from UI locale | — |
+| Validation / schemas | Zod as source of truth in `packages/core`; JSON Schema generated to `schemas/` | — |
+| YAML | `yaml` (eemeli) | — |
+| MCP | `@modelcontextprotocol/sdk` (TypeScript), Streamable HTTP; stdio wrapper for local clients | — |
+| OAuth 2.1 | Embedded authorization server (PKCE, DCR per RFC 7591, token rotation) using the SDK's auth helpers; `jose` for JWTs | External IdP (Authentik/Keycloak) when multi-user |
+| Images | `sharp` for re-encoding (WebP), metadata stripping, thumbnails, atlas slicing | — |
+| PDF | Print CSS first; optional headless Chromium (Playwright) sidecar for server-side PDF | — |
+| CLI | `citty` or `commander` | — |
+| Logging / health | `pino`; `/healthz`, `/readyz`; Prometheus `/metrics`; OpenTelemetry optional | — |
+| Packaging | Multi-stage Dockerfile (distroless or alpine), `docker-compose.yml` with Caddy for TLS; Helm chart later | — |
+| Remote access for MCP | Public HTTPS behind Caddy, or Cloudflare Tunnel / Tailscale Funnel (hosted MCP clients need a reachable HTTPS URL with OAuth) | — |
+
+Divination libraries (verify licences at install; record in `ATTRIBUTION.md`):
+
+| Need | Library | Notes |
+|---|---|---|
+| 农历, 干支, 节气, 八字 pillars | `lunar-javascript` (6tail) or `lunar-typescript` | MIT. Runs in browser. |
+| Moon phase, planetary longitudes | `astronomy-engine` | MIT, pure TS, browser-safe. No houses. |
+| Houses / full natal charts | Swiss Ephemeris bindings (`swisseph` family) | AGPL or commercial licence — isolate behind an optional plugin; decide in §17 Q13. |
+| 紫微斗数 排盘 | `iztro` | MIT. Browser-safe. |
+
+### 14.2 Storage
+
+SQLite tables (one database file under `SESHATLAS_DATA_DIR/db.sqlite`):
+
+`users` (single row in v1), `settings`, `readings`, `placements`, `casts` (or JSON column on readings), `revisions`, `interpretations`, `predictions`, `followups`, `entities`, `entity_stories`, `entity_links`, `attachments`, `context_snapshots`, `packs` (installed packs: id, version, kind, source, checksum, enabled, manifest JSON), `pack_overlays` (resolved personal overlay state), `tags`, `reading_tags`, `entity_tags`, `export_records`, `audit_events`, `oauth_clients`, `oauth_grants`, `oauth_tokens`, `saved_filters`.
+
+- Flexible payloads (`cast`, `structured`, `snapshot.payload`, `correspondences`) are JSON columns with generated columns for indexed fields.
+- FTS5 tables: `readings_fts(question, context_notes)`, `interpretations_fts(body)`, `entities_fts(name, aliases, summary, stories)`, `cards_fts(names in all locales, keywords)`; tokenizer `trigram` (CJK-safe) with `unicode61` fallback.
+- Attachments are content-addressed on disk: `SESHATLAS_DATA_DIR/attachments/<sha256[0:2]>/<sha256>.<ext>` plus `thumbs/`.
+- Installed packs live unpacked under `SESHATLAS_DATA_DIR/packs/<kind>/<id>@<version>/`; the database stores the manifest and checksum.
+- Backups: `seshatctl backup` writes `VACUUM INTO` snapshot + attachments + packs as a tarball; nightly by default; mirror export (§14.3) nightly as well. Optional encryption with `age`.
+
+### 14.3 Plain-file mirror
+
+Layout (`seshatctl export mirror <dir>`):
+
+```text
+mirror/
+  index.yaml                               # schema version, counts, exported_at, tombstones[]
+  journal/
+    2026/
+      2026-10-31-1748-horseshoe-project-lighthouse.md
+  entities/
+    alex-tan.md                            # YAML front matter (schema seshatlas/entity/v1) + stories as sections
+  packs/
+    decks/<id>@<version>/...
+    overlays/<id>@<version>/overlay.yaml
+    spreads/<id>@<version>/spread.yaml
+    prompts/<id>@<version>/prompts.yaml
+    methods/<id>@<version>/...
+  attachments/<sha256[0:2]>/<sha256>.<ext>
+```
+
+Reading files use YAML front matter with the storage form of the reading (Appendix A.7) and a Markdown body with fixed section headings; interpretations and follow-ups are delimited by HTML comment markers carrying their ids so the importer can round-trip them. Interpretation markers also carry `channel` and `status`, so a rebuilt database keeps pending and rejected items. Entity references are Obsidian-style wikilinks (`[[entities/alex-tan]]`) in addition to ids in front matter. The mirror is one-way (database → files) by default; `seshatctl import mirror` rebuilds a database from a mirror; two-way editing of Markdown bodies is a later milestone (`--prefer-files`). Appendix C has a full example.
+
+### 14.4 Security
+
+- Single-user v1: passphrase login (argon2id), HttpOnly/SameSite=Lax session cookie, CSRF tokens on state-changing forms; passkeys later.
+- Secrets only via environment or mounted files; OAuth client secrets and refresh tokens hashed at rest.
+- Field-level encryption (AES-256-GCM, key from `SESHATLAS_FIELD_KEY`) for client contact details and consent texts; whole-database encryption is left to disk encryption (SQLCipher is an optional build flag).
+- Strict CSP, no third-party CDNs, same-origin images; uploads re-encoded with `sharp` (never served as uploaded); size limits.
+- MCP: short-lived tokens, scope enforcement server-side, redaction enforced server-side regardless of client claims, audit of every call, per-client rate limits, DCR approval step.
+- "No randomness" guard in CI (§15).
+
+### 14.5 i18n
+
+UI locales in v1: `en`, `zh-CN`; prepared: `zh-TW`, `ms`, `ja`. Content locale chain is a separate setting (default proposal `zh-CN, zh-TW, en`, see §17). Sorting via `Intl.Collator`; dates via `Intl.DateTimeFormat` in the reading's `tz`, never the browser's.
+
+### 14.6 Performance targets
+
+10 000 readings, 100 000 placements, 200 installed decks: search p95 < 200 ms; bundle generation < 300 ms; first load < 2 s on a mid-range phone; PWA caches the last 90 days of readings for offline reading (offline writes are a later milestone).
+
+### 14.7 Repository layout
+
+```text
+.
+├── apps/
+│   ├── web/                     # SvelteKit PWA
+│   └── server/                  # Hono API + MCP endpoint + serves the web build
+├── packages/
+│   ├── core/                    # domain types, Zod schemas, pack loader/validator, orientation,
+│   │                            # meaning resolution, bundle renderer, adapters, providers, redaction
+│   ├── packs/                   # built-in packs (generated + hand-written)
+│   ├── mcp/                     # tools, resources, prompts, skill, stdio wrapper
+│   └── cli/                     # seshatctl
+├── schemas/                     # generated JSON Schemas (published contract)
+├── scripts/generate-packs/      # pack generators (§7.10)
+├── skills/seshatlas/            # SKILL.md
+├── fixtures/                    # test packs, readings, bundles (snapshot tests)
+├── deploy/                      # Dockerfile, docker-compose.yml, Caddyfile, helm/ (later)
+└── docs/
+    ├── spec/                    # this document
+    └── adr/
+```
+
+### 14.8 Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SESHATLAS_DATA_DIR` | `/data` | Database, attachments, packs, backups |
+| `SESHATLAS_PUBLIC_URL` | — | External HTTPS URL (OAuth issuer, MCP endpoint) |
+| `SESHATLAS_SESSION_SECRET` | — | Session signing |
+| `SESHATLAS_FIELD_KEY` | — | Field-level encryption key (base64, 32 bytes) |
+| `SESHATLAS_DEFAULT_TZ` | `Asia/Kuala_Lumpur` | Default time zone for new users |
+| `SESHATLAS_LOCALE_CHAIN` | `zh-CN,zh-TW,en` | Default content locale chain |
+| `SESHATLAS_UI_LOCALE` | `en` | Default UI locale |
+| `SESHATLAS_PROVIDERS` | `lunar,moon` | Context providers enabled at save time |
+| `SESHATLAS_MCP_ENABLED` | `true` | Serve `/mcp` |
+| `SESHATLAS_LOG_LEVEL` | `info` | |
+
+---
+
+## 15. Testing and acceptance criteria
+
+**Unit (packages/core)**
+- Orientation derivation: `from` inclusive, `to` exclusive; wrap-around band `[345, 15)` contains `0`, `359.9`, `345` and not `15`; `binary` snapping; `reversible: false`; per-card model override; `continuous` keys.
+- Meaning resolution: layer order, locale fallback chain, every overlay merge rule in §6.4, provenance tags.
+- Trailer parsing: fenced, unfenced, multiple JSON blocks (last wins), malformed (interpretation still saves), `cards_referenced` cross-check flags.
+- Horizon grammar: `"2-3 weeks"`, `"by end of month"`, `"within a year"`, `"next quarter"`, unparsable → open.
+- Redaction: CJK substring replacement, Latin word boundaries and case, email/phone regexes, coarsening, profile resolution (max of defaults, client, consent).
+- Lunar fixtures (§12.2), I Ching fixtures (§7.10), grid spread generation and house numbers, variable-length line positions, token estimate.
+- Statistics: recurring-card heuristic against a hand-computed example.
+
+**Packs**
+- Every built-in pack and the §7 examples validate with zero errors; negative fixtures (overlapping bands, missing `upright`, duplicate card keys, bad canonical key, 77-card `tarot-78` deck, spread with duplicate position keys) fail with specific error codes.
+
+**Contract**
+- OpenAPI schema tests for the REST API.
+- MCP: run the official MCP Inspector in CI — tool list and schemas valid, `get_reading` → `get_context_bundle` → `add_interpretation` round trip, scope rejection, redaction applied for a `pseudonymize` client, ExportRecord written.
+
+**Human presence (P10)**
+- An MCP `add_interpretation` call creates an interpretation with status `pending`, and no Prediction or check-in exists for it until acceptance.
+- A rejected interpretation never appears in any bundle, statistic, reading view or open-loop list.
+- A token with `interpretations:write` cannot change the status of a pending item.
+- A review of the write paths (placements, casts, interpretations, follow-ups) confirms that each takes a human action or an accepted item as its origin. Record the review in `docs/adr/`.
+
+**Snapshot**
+- Bundles (Markdown and JSON) for fixture readings are byte-stable; a change in output requires updating the snapshot and bumping the bundle renderer version.
+
+**End-to-end (Playwright)**
+- Record an RWS horseshoe reading with a jumper and a photo → copy bundle → paste an interpretation with a trailer → prediction created → follow-up recorded → appears in statistics and on the entity page.
+- Round-deck flow with the dial (banded), then change bands and verify re-derivation.
+- Lenormand Grand Tableau entry via keypad; house facts shown.
+- I Ching cast entry and derived hexagrams.
+- Mirror: export → wipe → import → identical bundle hashes.
+
+**Guards**
+- CI lint rule failing on `Math.random`, `crypto.getRandomValues`, `randomInt`, `randomUUID` outside an allow-list (id generation, auth, salts), and an architecture test asserting no adapter or tool exports a symbol named `draw`, `shuffle`, `pick` or `random`.
+
+---
+
+## 16. Roadmap and milestone acceptance
+
+| Milestone | Scope | Acceptance |
+|---|---|---|
+| **M0 Foundations** | Monorepo, `packages/core` schemas, pack loader/validator, orientation + meaning resolution, `seshatctl pack validate/import`, RWS pack generator, spreads from §7.9, CI | All §7 fixtures validate; unit tests in §15 for orientation/resolution pass; generated schemas published |
+| **M1 Journal core** | Server + PWA: reading wizard, picker, binary and banded orientation, extras, photos, search/filters, daily draw, revisions, mirror export | E2E "record RWS horseshoe" passes; a 7-card reading can be entered in < 60 s by the owner; mirror round-trip passes |
+| **M2 LLM loop** | Bundle renderer (all variants), default prompt pack, minimal composer (choose template + toggles), paste-back, trailer parsing, predictions, follow-ups, export records, redaction `none`/`pseudonymize` | Snapshot tests for bundles; paste-back E2E passes; export record visible |
+| **M3 Entities and statistics** | Entities, mentions, stories, consent, entity pages, statistics dashboard, lunar + moon providers | Lunar fixtures pass; recurring-card heuristic verified; consent gate blocks export |
+| **M4 MCP** | Streamable HTTP + OAuth 2.1 + DCR, stdio wrapper, tools/resources/prompts, skill file, audit, Pending queue (§8.6) | MCP Inspector tests pass and the §15 human-presence tests pass; verified manually with Claude Desktop/claude.ai and one of ChatGPT or Gemini CLI |
+| **M5 Methods** | Lenormand (grid, houses, adjacency), oracle, runes, playing cards, I Ching; full prompt composer UI | Method E2E tests pass; adapter facts appear in bundles |
+| **M6 Charts** | 紫微斗数 provider + prompt variables, Western astrology (planets/signs/aspects), 八字 | Provider snapshots deterministic; variables render in the owner's 紫微 template |
+| **M7 Professional** | Clients, sessions, reports, consent flow, retention, subject access, audit UI | Report PDF generated; subject export/delete E2E passes |
+| **M8 Hardening** | Offline write queue, multi-user, Helm chart, encrypted backups, photo recognition as suggestions | Performance targets in §14.6 met |
+
+---
+
+## 17. Open questions for the owner
+
+1. Repository, package and CLI names. The product is Seshatlas. This draft uses `seshatlas` for the repository and package, `seshatctl` for the CLI, `seshatlas/<kind>/v1` for schema namespaces and `SESHATLAS_` for environment variables. Confirm or replace.
+2. Frontend framework: SvelteKit (recommended) or React.
+3. UI locale and content locale chain defaults (proposal: UI `en`; content `zh-CN, zh-TW, en`).
+4. Position semantics of the 7-card horseshoe and the 6-card cross: confirm or replace the placeholders in §7.9; built-in or personal packs?
+5. Which LLM clients to validate first (Claude Desktop/claude.ai, ChatGPT custom connector, Gemini CLI).
+6. Hosting target and exposure: home server/NAS, VPS or Kubernetes; public HTTPS vs Tailscale-only (hosted MCP clients need a reachable HTTPS URL).
+7. Multi-user from day one? Default is single-user with `user_id` kept in the schema.
+8. 紫微斗数 options: algorithm/school, 子时 convention, year boundary (立春 vs 正月初一), output language for 排盘 text.
+9. Personal overlay editing inline on card pages (default yes) and mirror auto-export on save (default nightly only)?
+10. Strength/Justice numbering when importing non-RWS decks: ask per import (default) or assume RWS.
+11. Photo card recognition: desired, and acceptable implementation (local model only)?
+12. Reminder channels: ICS only (v1) or also email/push (ntfy/Gotify)?
+13. Project licence (MIT / Apache-2.0 / AGPL-3.0); affects whether Swiss Ephemeris can be bundled.
+14. Should the owner ever allow a trusted-client mode, in which one named client's interpretations skip the pending queue? v1 says no. Decide before the v2 MCP write tools are designed.
+
+---
+
+## Appendix A. JSON Schemas (normative)
+
+Schemas are published under `schemas/` and referenced by `$id`. `common.v1.json` holds shared definitions.
+
+### A.1 `common.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/common.v1.json",
+  "$defs": {
+    "packId": {
+      "type": "string",
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "cardKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "positionKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$" },
+    "orientationKey": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "canonicalKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*(:[a-z0-9][a-z0-9-]*)*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "locale": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+    "i18n": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/locale" },
+          "additionalProperties": { "type": "string" }
+        }
+      ]
+    },
+    "license": {
+      "type": "object",
+      "required": ["spdx"],
+      "properties": {
+        "spdx": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "exportPolicy": {
+      "type": "object",
+      "properties": {
+        "share_pack": { "type": "boolean", "default": true },
+        "images_in_bundle": { "type": "boolean", "default": false },
+        "meanings_in_bundle": { "type": "boolean", "default": true },
+        "images_in_report": { "type": "boolean", "default": true }
+      },
+      "additionalProperties": false
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "range"],
+        "properties": {
+          "id": { "$ref": "#/$defs/packId" },
+          "range": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "degrees": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+    "band": {
+      "type": "object",
+      "required": ["key", "from", "to"],
+      "properties": {
+        "key": { "$ref": "#/$defs/orientationKey" },
+        "from": { "$ref": "#/$defs/degrees" },
+        "to": { "$ref": "#/$defs/degrees" },
+        "label": { "$ref": "#/$defs/i18n" },
+        "fallback": { "$ref": "#/$defs/orientationKey" },
+        "hint": { "$ref": "#/$defs/i18n" }
+      },
+      "additionalProperties": false
+    },
+    "orientationModel": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["none", "binary", "banded", "continuous"] },
+        "labels": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/orientationKey" },
+          "additionalProperties": { "$ref": "#/$defs/i18n" }
+        },
+        "zero": { "enum": ["top"], "default": "top" },
+        "direction": { "enum": ["clockwise"], "default": "clockwise" },
+        "bands": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/band" } },
+        "continuous_hint": { "$ref": "#/$defs/i18n" }
+      },
+      "if": { "properties": { "type": { "const": "banded" } } },
+      "then": { "required": ["bands"] },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+Semantic checks not expressible in JSON Schema (implemented in the validator): band tiling of `[0, 360)`; `upright` present among banded keys; `fallback` targets exist; `cards[].key` unique; `canonical` valid for `system`; `tarot-78` card count; image files exist; spread position keys unique; `min_cards ≤ max_cards`.
+
+### A.2 `deck.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/deck.v1.json",
+  "title": "Deck pack manifest (deck.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "license",
+    "system",
+    "structure",
+    "orientation_model",
+    "locales",
+    "cards"
+  ],
+  "properties": {
+    "schema": { "const": "seshatlas/deck/v1" },
+    "id": { "$ref": "common.v1.json#/$defs/packId" },
+    "version": { "$ref": "common.v1.json#/$defs/semver" },
+    "name": { "$ref": "common.v1.json#/$defs/i18n" },
+    "description": { "$ref": "common.v1.json#/$defs/i18n" },
+    "publisher": { "type": "string" },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "homepage": { "type": "string", "format": "uri" },
+    "license": { "$ref": "common.v1.json#/$defs/license" },
+    "private": { "type": "boolean", "default": false },
+    "export_policy": { "$ref": "common.v1.json#/$defs/exportPolicy" },
+    "requires": { "$ref": "common.v1.json#/$defs/requires" },
+    "system": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "canonical_system": { "type": "string" },
+    "locales": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.v1.json#/$defs/locale" }
+    },
+    "default_locale": { "$ref": "common.v1.json#/$defs/locale" },
+    "structure": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["tarot-78", "numbered", "suits-ranks", "freeform"] },
+        "strength_justice": { "enum": ["rws", "marseille"] },
+        "suit_names": {
+          "type": "object",
+          "additionalProperties": { "$ref": "common.v1.json#/$defs/i18n" }
+        },
+        "court_names": {
+          "type": "object",
+          "additionalProperties": { "$ref": "common.v1.json#/$defs/i18n" }
+        },
+        "count": { "type": "integer", "minimum": 1 },
+        "suits": { "type": "array", "items": { "type": "string" } },
+        "ranks": { "type": "array", "items": { "type": "string" } },
+        "extras": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "orientation_model": { "$ref": "common.v1.json#/$defs/orientationModel" },
+    "reading_conventions": {
+      "type": "object",
+      "properties": {
+        "reversals": { "type": "boolean" },
+        "combination_based": { "type": "boolean" },
+        "notes": { "$ref": "common.v1.json#/$defs/i18n" }
+      },
+      "additionalProperties": false
+    },
+    "images": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["files", "atlas"] },
+        "path": { "type": "string" },
+        "pattern": { "type": "string" },
+        "back": { "type": "string" },
+        "image": { "type": "string" },
+        "map": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "name"],
+        "properties": {
+          "key": { "$ref": "common.v1.json#/$defs/cardKey" },
+          "canonical": { "$ref": "common.v1.json#/$defs/canonicalKey" },
+          "name": { "$ref": "common.v1.json#/$defs/i18n" },
+          "number": { "type": "integer" },
+          "arcana": { "enum": ["major", "minor"] },
+          "suit": { "type": "string" },
+          "rank": { "type": "string" },
+          "image": { "type": "string" },
+          "reversible": { "type": "boolean", "default": true },
+          "orientation_model": { "$ref": "common.v1.json#/$defs/orientationModel" },
+          "correspondences": { "type": "object" },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### A.3 `meanings.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/meanings.v1.json",
+  "title": "Deck meanings file (meanings/<locale>.yaml)",
+  "type": "object",
+  "required": ["schema", "deck", "locale", "cards"],
+  "properties": {
+    "schema": { "const": "seshatlas/meanings/v1" },
+    "deck": { "$ref": "common.v1.json#/$defs/packId" },
+    "locale": { "$ref": "common.v1.json#/$defs/locale" },
+    "cards": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.v1.json#/$defs/cardKey" },
+      "additionalProperties": { "$ref": "#/$defs/meaning" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "meaning": {
+      "type": "object",
+      "properties": {
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "text": { "type": "string" },
+        "by_orientation": {
+          "type": "object",
+          "propertyNames": { "$ref": "common.v1.json#/$defs/orientationKey" },
+          "additionalProperties": { "type": "string" }
+        },
+        "notes": { "type": "string" },
+        "correspondences": { "type": "object" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+### A.4 `overlay.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/overlay.v1.json",
+  "title": "Meaning overlay pack (overlay.yaml)",
+  "type": "object",
+  "required": ["schema", "id", "version", "name", "license", "overlay_for", "locale"],
+  "properties": {
+    "schema": { "const": "seshatlas/overlay/v1" },
+    "id": { "$ref": "common.v1.json#/$defs/packId" },
+    "version": { "$ref": "common.v1.json#/$defs/semver" },
+    "name": { "$ref": "common.v1.json#/$defs/i18n" },
+    "description": { "$ref": "common.v1.json#/$defs/i18n" },
+    "license": { "$ref": "common.v1.json#/$defs/license" },
+    "private": { "type": "boolean", "default": false },
+    "export_policy": { "$ref": "common.v1.json#/$defs/exportPolicy" },
+    "overlay_for": { "$ref": "common.v1.json#/$defs/packId" },
+    "overlay_for_range": { "type": "string" },
+    "locale": { "$ref": "common.v1.json#/$defs/locale" },
+    "priority": { "type": "integer", "default": 100 },
+    "allow_new_cards": { "type": "boolean", "default": false },
+    "cards": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.v1.json#/$defs/cardKey" },
+      "additionalProperties": { "$ref": "#/$defs/patch" }
+    },
+    "position_meanings": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.v1.json#/$defs/packId" },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "$ref": "common.v1.json#/$defs/positionKey" },
+        "additionalProperties": {
+          "type": "object",
+          "propertyNames": { "$ref": "common.v1.json#/$defs/cardKey" },
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "patch": {
+      "type": "object",
+      "properties": {
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "keywords_add": { "type": "array", "items": { "type": "string" } },
+        "keywords_remove": { "type": "array", "items": { "type": "string" } },
+        "text": { "type": "string" },
+        "by_orientation": {
+          "type": "object",
+          "propertyNames": { "$ref": "common.v1.json#/$defs/orientationKey" },
+          "additionalProperties": { "type": "string" }
+        },
+        "notes": { "type": "string" },
+        "correspondences": { "type": "object" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+### A.5 `spread.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/spread.v1.json",
+  "title": "Spread pack (spread.yaml)",
+  "type": "object",
+  "required": ["schema", "id", "version", "name", "license", "layout", "positions"],
+  "properties": {
+    "schema": { "const": "seshatlas/spread/v1" },
+    "id": { "$ref": "common.v1.json#/$defs/packId" },
+    "version": { "$ref": "common.v1.json#/$defs/semver" },
+    "name": { "$ref": "common.v1.json#/$defs/i18n" },
+    "description": { "$ref": "common.v1.json#/$defs/i18n" },
+    "instructions": { "$ref": "common.v1.json#/$defs/i18n" },
+    "license": { "$ref": "common.v1.json#/$defs/license" },
+    "private": { "type": "boolean", "default": false },
+    "systems": { "type": "array", "items": { "type": "string" } },
+    "layout": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["free", "grid", "none"] },
+        "aspect": { "type": "number", "exclusiveMinimum": 0 },
+        "cols": { "type": "integer", "minimum": 1 },
+        "rows": { "type": "integer", "minimum": 1 },
+        "naming": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "allow_extra_cards": { "type": "boolean", "default": true },
+    "min_cards": { "type": "integer", "minimum": 1 },
+    "max_cards": { "type": "integer", "minimum": 1 },
+    "houses": {
+      "type": "object",
+      "properties": {
+        "source": { "enum": ["card_numbers"] },
+        "map": { "type": "object", "additionalProperties": { "type": "integer" } }
+      },
+      "additionalProperties": false
+    },
+    "needs_owner_review": { "type": "boolean" },
+    "positions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "order"],
+        "properties": {
+          "key": { "$ref": "common.v1.json#/$defs/positionKey" },
+          "order": { "type": "integer", "minimum": 1 },
+          "label": { "$ref": "common.v1.json#/$defs/i18n" },
+          "meaning": { "$ref": "common.v1.json#/$defs/i18n" },
+          "x": { "type": "number", "minimum": 0, "maximum": 1 },
+          "y": { "type": "number", "minimum": 0, "maximum": 1 },
+          "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+          "rotation": { "type": "number" },
+          "optional": { "type": "boolean", "default": false },
+          "allow_stack": { "type": "boolean", "default": false },
+          "group": { "type": "string" },
+          "house": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### A.6 `trailer.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/trailer.v1.json",
+  "title": "Structured trailer appended to LLM interpretations",
+  "type": "object",
+  "required": ["seshatlas_trailer"],
+  "properties": {
+    "seshatlas_trailer": { "const": 1 },
+    "summary": { "type": "string", "maxLength": 800 },
+    "themes": { "type": "array", "items": { "type": "string" } },
+    "card_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["card", "note"],
+        "properties": {
+          "position": { "type": "string" },
+          "card": { "type": "string" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "advice": { "type": "array", "items": { "type": "string" } },
+    "predictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string" },
+          "horizon": {
+            "type": "object",
+            "properties": {
+              "kind": { "enum": ["absolute", "relative", "open"] },
+              "from": { "type": "string", "format": "date" },
+              "to": { "type": "string", "format": "date" },
+              "relative": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "check_in_after_days": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "questions_for_querent": { "type": "array", "items": { "type": "string" } },
+    "cards_referenced": { "type": "array", "items": { "type": "string" } },
+    "flags": {
+      "type": "array",
+      "items": {
+        "enum": ["sensitive_topic", "needs_professional_referral", "insufficient_context"]
+      }
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### A.7 `reading.v1.json` (storage and mirror form)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/reading.v1.json",
+  "title": "Reading (storage / mirror front matter)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "method",
+    "occurred_at",
+    "tz",
+    "querent",
+    "placements",
+    "revision"
+  ],
+  "properties": {
+    "schema": { "const": "seshatlas/reading/v1" },
+    "id": { "type": "string", "format": "uuid" },
+    "kind": { "enum": ["reading", "daily_draw", "session"] },
+    "method": { "type": "string" },
+    "status": { "enum": ["complete", "incomplete"], "default": "complete" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "tz": { "type": "string" },
+    "location": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+      },
+      "additionalProperties": false
+    },
+    "querent": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["self", "entity", "anonymous"] },
+        "id": { "type": "string", "format": "uuid" },
+        "label": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "reader": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["self", "entity"] },
+        "id": { "type": "string", "format": "uuid" }
+      },
+      "additionalProperties": false
+    },
+    "question": { "type": "string" },
+    "question_category": { "type": "string" },
+    "context_notes": { "type": "string" },
+    "deck_ref": {
+      "type": ["string", "null"],
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}@.+$"
+    },
+    "spread_ref": {
+      "type": ["string", "null"],
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}@.+$"
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "card_ref", "rotation_deg", "sequence"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "role": { "enum": ["position", "jumper", "clarifier", "significator", "extra"] },
+          "position_key": { "type": ["string", "null"] },
+          "clarifies": { "type": ["string", "null"] },
+          "card_ref": {
+            "type": "string",
+            "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}/[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "deck_override": { "type": ["string", "null"] },
+          "rotation_deg": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+          "orientation_key": { "type": "string" },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "face_down": { "type": "boolean", "default": false },
+          "note": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "cast": { "type": ["object", "null"] },
+    "mentions": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "attachments": { "type": "array", "items": { "type": "string" } },
+    "privacy": { "enum": ["private", "client", "shareable"], "default": "private" },
+    "session": { "type": ["object", "null"] },
+    "revision": { "type": "integer", "minimum": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}
+```
+
+### A.8 `prompts.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/prompts.v1.json",
+  "title": "Prompt pack (prompts.yaml)",
+  "type": "object",
+  "required": ["schema", "id", "version", "name", "license", "blocks"],
+  "properties": {
+    "schema": { "const": "seshatlas/prompts/v1" },
+    "id": { "$ref": "common.v1.json#/$defs/packId" },
+    "version": { "$ref": "common.v1.json#/$defs/semver" },
+    "name": { "$ref": "common.v1.json#/$defs/i18n" },
+    "description": { "$ref": "common.v1.json#/$defs/i18n" },
+    "license": { "$ref": "common.v1.json#/$defs/license" },
+    "private": { "type": "boolean", "default": false },
+    "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/block" } },
+    "templates": { "type": "array", "items": { "$ref": "#/$defs/template" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "category": { "enum": ["persona", "method", "context", "question", "output", "guardrail"] },
+    "blockId": {
+      "type": "string",
+      "pattern": "^(persona|method|context|question|output|guardrail)\\.[a-z0-9][a-z0-9-]*$"
+    },
+    "block": {
+      "type": "object",
+      "required": ["id", "category", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/blockId" },
+        "category": { "$ref": "#/$defs/category" },
+        "title": { "$ref": "common.v1.json#/$defs/i18n" },
+        "body": { "$ref": "common.v1.json#/$defs/i18n" },
+        "toggle": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "methods": { "type": "array", "items": { "type": "string" } }
+      },
+      "anyOf": [{ "required": ["body"] }, { "required": ["toggle"] }],
+      "additionalProperties": false
+    },
+    "template": {
+      "type": "object",
+      "required": ["id", "version", "name", "blocks"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^tpl\\.[a-z0-9][a-z0-9-]*$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "name": { "$ref": "common.v1.json#/$defs/i18n" },
+        "description": { "$ref": "common.v1.json#/$defs/i18n" },
+        "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/blockId" } },
+        "order_mode": { "enum": ["category", "manual"], "default": "category" },
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "toggles": { "type": "object" },
+            "variant": { "enum": ["full", "minimal", "continue", "history"] }
+          },
+          "additionalProperties": false
+        },
+        "variables": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+A block's `id` prefix MUST equal its `category` (semantic check). Template `blocks` MAY reference blocks from other installed prompt packs; unresolved references are warnings at install and render as `⟨missing block⟩` in previews.
+
+### A.9 `method.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/method.v1.json",
+  "title": "Method pack (method.yaml)",
+  "type": "object",
+  "required": ["schema", "id", "version", "name", "license", "adapter", "input_kind"],
+  "properties": {
+    "schema": { "const": "seshatlas/method/v1" },
+    "id": { "$ref": "common.v1.json#/$defs/packId" },
+    "version": { "$ref": "common.v1.json#/$defs/semver" },
+    "name": { "$ref": "common.v1.json#/$defs/i18n" },
+    "description": { "$ref": "common.v1.json#/$defs/i18n" },
+    "publisher": { "type": "string" },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "homepage": { "type": "string", "format": "uri" },
+    "license": { "$ref": "common.v1.json#/$defs/license" },
+    "private": { "type": "boolean", "default": false },
+    "requires": { "$ref": "common.v1.json#/$defs/requires" },
+    "adapter": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "input_kind": { "enum": ["cards", "cast", "chart", "freeform"] },
+    "cast_schema": { "type": "string" },
+    "data": { "type": "array", "items": { "type": "string" } },
+    "bundle_template": { "type": "string" }
+  },
+  "additionalProperties": false
+}
+```
+
+Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `method` field and adapter-specific content (the `iching` adapter expects `trigrams[]` and `hexagrams[]` as in §7.7); each adapter publishes a JSON Schema for its data files under `schemas/method-data/<adapter>.v1.json`.
+
+### A.10 `entity.v1.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/entity.v1.json",
+  "title": "Entity (storage / mirror front matter)",
+  "type": "object",
+  "required": ["schema", "id", "type", "name"],
+  "properties": {
+    "schema": { "const": "seshatlas/entity/v1" },
+    "id": { "type": "string", "format": "uuid" },
+    "type": { "enum": ["person", "property", "project", "pet", "event", "organization", "other"] },
+    "name": { "type": "string", "minLength": 1 },
+    "aliases": { "type": "array", "items": { "type": "string" } },
+    "relationship": { "type": ["string", "null"] },
+    "summary": { "type": "string" },
+    "pseudonym": { "type": "string" },
+    "privacy_class": { "enum": ["private", "client", "public_figure"], "default": "private" },
+    "is_client": { "type": "boolean", "default": false },
+    "consent": {
+      "type": "object",
+      "required": ["llm_export"],
+      "properties": {
+        "llm_export": { "type": "boolean" },
+        "redaction_min": { "enum": ["none", "pseudonymize", "strip"] },
+        "recorded_at": { "type": "string", "format": "date-time" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "gender": { "enum": ["female", "male", "other", null] },
+    "birth": {
+      "type": ["object", "null"],
+      "required": ["datetime", "tz", "time_known"],
+      "properties": {
+        "datetime": { "type": "string", "format": "date-time" },
+        "tz": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+            "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+          },
+          "additionalProperties": false
+        },
+        "time_known": { "enum": ["exact", "approximate", "date_only", "unknown"] },
+        "calendar": { "enum": ["solar", "lunar"], "default": "solar" },
+        "source": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "stories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "date", "text"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "date": { "type": "string", "format": "date" },
+          "text": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity_id", "relation"],
+        "properties": {
+          "entity_id": { "type": "string", "format": "uuid" },
+          "relation": { "type": "string" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "client": { "type": ["object", "null"] },
+    "derived_charts": { "type": "array" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "deleted_at": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "additionalProperties": false
+}
+```
+
+### A.11 Checking the examples
+
+`validate_spec_blocks.py` (delivered alongside this document; keep it at `docs/spec/validate_spec_blocks.py`) parses every fenced YAML/JSON block in this file, validates each pack example against the schema matching its `schema:` field, and runs the semantic checks (band tiling, unique keys, Lenormand inset uniqueness, I Ching fixtures). It MUST pass before this document is edited further; the same checks belong in `seshatctl pack validate`.
+
+---
+
+## Appendix B. Rendered context bundle (example)
+
+Variant `full`, template `tpl.standard-tarot`, redaction `none` (owner's own reading), locale chain `zh-CN, zh-TW, en` with English fallback for card texts. Card meaning texts below are illustrative originals. Calendar values are illustrative.
+
+````markdown
+# Reading 0192f3b2 — 2026-10-31 17:48 (Asia/Kuala_Lumpur)
+
+## Instructions
+
+You are an experienced tarot reader who treats the cards as a mirror for reflection. You speak plainly, avoid fatalism, and connect each card to the position it was laid in.
+Method: Rider–Waite–Smith tarot, upright/reversed. Read positions in the order given; treat the jumper as a side note unless it clearly belongs to a position.
+- The Draw section is the complete and authoritative record of a physical draw made by the user. Do not add, remove, replace, reorder or "draw" cards, and do not propose that a card be drawn.
+- Use the card meanings in this bundle as primary. You may add traditional knowledge, but label it as such and never contradict an orientation or position given here.
+- If context is insufficient, ask questions instead of guessing; list them under questions_for_querent in the trailer.
+- Do not present outcomes as certain. Mark time-bound claims as predictions with a horizon so they can be checked later.
+- Do not give medical, legal or financial instructions; flag such topics instead.
+- End your answer with the JSON trailer described under Output format.
+
+## Question
+
+Should I push Project Lighthouse to a public beta before the end of the year, or hold it until the platform migration is done?
+Category: work. Tags: project-lighthouse, timing.
+Context notes: Team is tired after the migration. Stakeholders are asking for visible progress.
+
+## Draw
+
+Deck: Rider–Waite–Smith (1909) · orientation: upright/reversed · spread: Horseshoe (7)
+
+| # | Position | Card | Orientation | Seq |
+|---|---|---|---|---|
+| 1 | 过去 (Past) | 星币八 (Eight of Pentacles) | 正位 (upright) | 1 |
+| 2 | 现在 (Present) | 宝剑二 (Two of Swords) | 逆位 (reversed) | 2 |
+| 3 | 隐藏影响 (Hidden influences) | 月亮 (The Moon) | 正位 (upright) | 3 |
+| 4 | 阻碍 (Obstacles) | 权杖五 (Five of Wands) | 正位 (upright) | 4 |
+| 5 | 外在环境 (Environment) | 宝剑王后 (Queen of Swords) | 正位 (upright) | 5 |
+| 6 | 建议 (Advice) | 节制 (Temperance) | 正位 (upright) | 6 |
+| 7 | 结果 (Outcome) | 圣杯三 (Three of Cups) | 正位 (upright) | 7 |
+
+Extras:
+- Jumper (fell out while shuffling): 星星 (The Star), upright.
+
+## Spread positions
+
+- Past: influences from the past that shape the question.
+- Present: the situation as it stands.
+- Hidden influences: what is not yet visible or acknowledged.
+- Obstacles: what stands in the way.
+- Environment: attitudes of others and external circumstances.
+- Advice: the course of action suggested.
+- Outcome: where things are heading on the current path.
+
+## Card meanings (user's deck and overlays)
+
+### Eight of Pentacles — upright (Past)
+
+- Keywords: craft, diligence, apprenticeship, steady work [base]
+- Upright: skill built through repetition; work done for its own quality. [base]
+
+### Two of Swords — reversed (Present)
+
+- Keywords: stalemate, avoidance, a decision deferred [base]
+- Reversed: the blindfold slipping; information arriving that makes the choice unavoidable. [base]
+- Personal note: in my readings this reversal usually means "you already know." [overlay:kwongtn/rws-personal]
+
+### The Moon — upright (Hidden influences)
+
+- Keywords: uncertainty, intuition, things not as they seem [base]
+- Upright: a path lit only partially; anxieties that may or may not be grounded. [base]
+
+### Five of Wands — upright (Obstacles)
+
+- Keywords: friction, competing agendas, scattered effort [base]
+- Upright: energy spent on contest rather than direction. [base]
+
+### Queen of Swords — upright (Environment)
+
+- Keywords: clarity, candour, boundaries [base]
+- Upright: someone who will say the unwelcome true thing. [base]
+
+### Temperance — upright (Advice)
+
+- Keywords: balance, pacing, blending, patience [base]
+- Upright: mix the two options rather than choosing one whole. [base]
+
+### Three of Cups — upright (Outcome)
+
+- Keywords: community, celebration, shared joy [base]
+- Upright: friendship, celebration, collaboration bearing fruit. [base]
+- Position note (Horseshoe, Outcome): I read this as reunion rather than party. [overlay:kwongtn/rws-personal]
+
+### The Star — upright (jumper)
+
+- Keywords: hope, renewal, long view [base]
+
+## Method facts
+
+Suits: pentacles 1, swords 2, wands 1, cups 1; majors 2 of 7 (+1 jumper). Elements: earth 1, air 2, fire 1, water 1. Reversed: 1 of 7.
+
+## Querent
+
+Self.
+
+## Mentioned entities
+
+### Project Lighthouse (project)
+
+Internal developer platform rebuild. Kicked off 2026-06. Summary: replaces the legacy deploy pipeline; beta blocked on the migration finishing.
+- 2026-09-12: Stakeholders asked for a demo before the year ends.
+
+## Related readings
+
+- 2026-10-12 · "Is the migration going to land on time?" · Horseshoe · Eight of Wands, The Tower R, Knight of Pentacles, Four of Cups, Ace of Swords, The Hermit, Ten of Pentacles · outcome: partly (migration slipped two weeks) · rating 4/5
+- 2026-09-20 · "What does the team need from me this month?" · Three cards · Queen of Pentacles, Four of Swords, Six of Wands · no follow-up yet
+
+## Calendar and sky
+
+农历 丙午年九月廿二 · 日干支 (illustrative) · Moon: waning gibbous, 82% illuminated (illustrative).
+Computed by lunar v1.0 and moon v1.0. This is a calculation, not an interpretation.
+
+## Attachments
+
+- photo-2026-10-31-1748.webp — the spread on the desk.
+
+## Output format
+
+Structure your answer as: Overview; Card by card (by position); Synthesis; Advice; Open questions.
+Finish with a fenced JSON block exactly like this, filled in:
+
+```json
+{
+  "seshatlas_trailer": 1,
+  "summary": "",
+  "themes": [],
+  "card_notes": [{ "position": "", "card": "", "note": "" }],
+  "advice": [],
+  "predictions": [{ "text": "", "horizon": { "kind": "relative", "relative": "" }, "confidence": 0.5, "check_in_after_days": 21 }],
+  "questions_for_querent": [],
+  "cards_referenced": [],
+  "flags": []
+}
+```
+````
+
+---
+
+## Appendix C. Mirror file for the same reading (example)
+
+`mirror/journal/2026/2026-10-31-1748-horseshoe-project-lighthouse.md`:
+
+````markdown
+---
+schema: seshatlas/reading/v1
+id: 0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e
+kind: reading
+method: tarot
+status: complete
+occurred_at: "2026-10-31T17:48:00+08:00"
+tz: Asia/Kuala_Lumpur
+querent: { type: self }
+reader: { type: self }
+question: "Should I push Project Lighthouse to a public beta before the end of the year, or hold it until the platform migration is done?"
+question_category: work
+context_notes: "Team is tired after the migration. Stakeholders are asking for visible progress."
+deck_ref: "rws-1909@1.0.0"
+spread_ref: "horseshoe-7@1.0.0"
+placements:
+  - { id: 0192f3b2-0001-7000-8000-000000000001, role: position, position_key: past, card_ref: rws-1909/pentacles-08, rotation_deg: 0, orientation_key: upright, sequence: 1 }
+  - { id: 0192f3b2-0001-7000-8000-000000000002, role: position, position_key: present, card_ref: rws-1909/swords-02, rotation_deg: 180, orientation_key: reversed, sequence: 2 }
+  - { id: 0192f3b2-0001-7000-8000-000000000003, role: position, position_key: hidden, card_ref: rws-1909/major-18, rotation_deg: 0, orientation_key: upright, sequence: 3 }
+  - { id: 0192f3b2-0001-7000-8000-000000000004, role: position, position_key: obstacle, card_ref: rws-1909/wands-05, rotation_deg: 0, orientation_key: upright, sequence: 4 }
+  - { id: 0192f3b2-0001-7000-8000-000000000005, role: position, position_key: environment, card_ref: rws-1909/swords-queen, rotation_deg: 0, orientation_key: upright, sequence: 5 }
+  - { id: 0192f3b2-0001-7000-8000-000000000006, role: position, position_key: advice, card_ref: rws-1909/major-14, rotation_deg: 0, orientation_key: upright, sequence: 6 }
+  - { id: 0192f3b2-0001-7000-8000-000000000007, role: position, position_key: outcome, card_ref: rws-1909/cups-03, rotation_deg: 0, orientation_key: upright, sequence: 7 }
+  - { id: 0192f3b2-0001-7000-8000-000000000008, role: jumper, position_key: null, card_ref: rws-1909/major-17, rotation_deg: 0, orientation_key: upright, sequence: 8 }
+cast: null
+mentions: [0192f3a0-aaaa-7bbb-8ccc-ddddeeeeffff]
+tags: [project-lighthouse, timing]
+attachments: ["sha256:9f2c…"]
+privacy: private
+revision: 1
+created_at: "2026-10-31T17:52:10+08:00"
+updated_at: "2026-10-31T17:52:10+08:00"
+---
+
+# Horseshoe — Project Lighthouse beta timing
+
+Querent: self · Mentions: [[entities/project-lighthouse]]
+
+## Question
+
+Should I push Project Lighthouse to a public beta before the end of the year, or hold it until the platform migration is done?
+
+## Notes
+
+Team is tired after the migration. Stakeholders are asking for visible progress.
+
+## Interpretations
+
+<!-- interpretation id=0192f3b3-0000-7000-8000-000000000001 author=llm provider=anthropic model=claude-fable-5-1 template=tpl.standard-tarot@1 bundle=sha256:3a7d… revision=1 channel=paste status=accepted created=2026-10-31T18:05:00+08:00 -->
+(Pasted interpretation body in Markdown, exactly as received, trailer removed.)
+
+```json
+{
+  "seshatlas_trailer": 1,
+  "summary": "A partial, staged beta is favoured over an all-or-nothing launch.",
+  "themes": ["pacing", "visibility", "team fatigue"],
+  "card_notes": [{ "position": "advice", "card": "Temperance", "note": "Blend the two options: a limited beta." }],
+  "advice": ["Run a closed beta with two friendly teams before year end; keep the public date open."],
+  "predictions": [{ "text": "Stakeholder pressure eases once something visible ships.", "horizon": { "kind": "relative", "relative": "4-6 weeks" }, "confidence": 0.6, "check_in_after_days": 35 }],
+  "questions_for_querent": ["Who are the stakeholders asking for a demo, and what do they actually need to see?"],
+  "cards_referenced": ["Eight of Pentacles", "Two of Swords", "The Moon", "Five of Wands", "Queen of Swords", "Temperance", "Three of Cups", "The Star"],
+  "flags": []
+}
+```
+<!-- /interpretation -->
+
+## Follow-ups
+
+<!-- followup id=0192f3c0-0000-7000-8000-000000000001 prediction=0192f3b4-0000-7000-8000-000000000001 recorded=2026-12-05T09:00:00+08:00 outcome=partly rating=4 -->
+Closed beta went to two teams on 2026-11-28; pressure eased for the platform team but product still wants a public date.
+<!-- /followup -->
+````
+
+---
+
+## Appendix D. Terms used in this document (for the implementing agent)
+
+These terms appear as-is in UI text and this spec. Meanings are given here so the agent models them correctly; do not transliterate or translate them in the product.
+
+| Term | What it denotes in this system |
+|---|---|
+| 紫微斗数 | A Chinese astrology system producing a 12-palace chart from birth data. Provider id `ziwei`. |
+| 排盘 | Computing a chart (the act the `ziwei`/`bazi` providers perform). |
+| 命盘 | The natal chart produced by 排盘. |
+| 十二宫 / 主星 / 辅星 / 杂曜 / 四化 | The twelve palaces and the star/transformation data in a 命盘; rendered as a table. |
+| 命主 / 身主 / 五行局 | Chart-level attributes output by iztro. |
+| 大限 / 流年 / 流月 / 流日 / 流时 | Decadal / yearly / monthly / daily / hourly periods; prompt variables `ziwei.decadal`, `ziwei.yearly`, `ziwei.monthly`, `ziwei.daily`. |
+| 八字 | Four Pillars system; provider id `bazi`. 四柱 = the four pillars, 日主 = day master, 十神 = ten relations, 大运 = major luck periods. |
+| 农历 | Chinese lunisolar calendar date (provider `lunar`). 闰月 = leap month. |
+| 干支 | Stem-branch cycle label for year/month/day/hour. |
+| 时辰 | Two-hour period index 0–11 (子 … 亥) required by `ziwei`/`bazi`. |
+| 真太阳时 | True solar time correction (longitude-based) option for charts. |
+| 节气 / 立春 | Solar terms; 立春 is one possible year boundary for charts. |
+| 生肖 | Zodiac animal of the year. |
+| 卦 / 卦辞 / 爻辞 | Hexagram / hexagram text / line text (I Ching). 周易 = the classic itself. |
+| 正位 / 逆位 | Upright / reversed labels in zh locales. |
+| 韦特塔罗 | The Rider–Waite(–Smith) tarot in zh-CN naming. |
+| 牌阵 | Spread. |
+
+---
+
+_End of specification._
