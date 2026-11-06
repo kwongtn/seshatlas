@@ -1,0 +1,26 @@
+{
+  "name": "@seshatlas/mcp",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Seshatlas MCP surface: tool, resource and prompt definitions, server instructions, the skill file and the stdio bridge (seshatlas-mcp).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "seshatlas-mcp": "./dist/seshatlas-mcp.js"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "tsx src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/seshatlas-mcp.js --banner:js=\"#!/usr/bin/env node\""
+  },
+  "dependencies": {
+    "@seshatlas/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

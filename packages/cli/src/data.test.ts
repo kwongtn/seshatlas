@@ -1,0 +1,156 @@
+// seshatctl export/import mirror and backup on temp data dirs, run as a real process (tsx).
+import { execFile } from 'node:child_process';
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { closeDataDir, openDataDir } from '@seshatlas/server/lib';
+import { generateIdentity, identityToRecipient } from 'age-encryption';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+
+const run = promisify(execFile);
+const main = join(import.meta.dirname, 'main.ts');
+const tsx = join(import.meta.dirname, '../../../node_modules/.bin/tsx');
+let tmp = '';
+
+/** Production mode without secrets: offline commands must not need them. */
+const env = {
+  ...process.env,
+  SESHATLAS_ENV: 'production',
+  SESHATLAS_SESSION_SECRET: '',
+  SESHATLAS_DATA_DIR: '',
+};
+async function seshatctl(
+  ...args: string[]
+): Promise<{ code: number; stdout: string; stderr: string }> {
+  return seshatctlWith({}, ...args);
+}
+async function seshatctlWith(
+  extra: Record<string, string>,
+  ...args: string[]
+): Promise<{ code: number; stdout: string; stderr: string }> {
+  try {
+    const r = await run(tsx, [main, ...args], { env: { ...env, ...extra } });
+    return { code: 0, ...r };
+  } catch (e) {
+    const err = e as { code: number; stdout: string; stderr: string };
+    return { code: err.code, stdout: err.stdout, stderr: err.stderr };
+  }
+}
+
+async function files(root: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const d of await readdir(root, { recursive: true, withFileTypes: true }))
+    if (d.isFile()) {
+      const path = join(d.parentPath, d.name);
+      const text = await readFile(path, 'utf8');
+      out.set(
+        path.slice(root.length + 1),
+        d.name === 'index.yaml' ? text.replace(/^exported_at: .*$/m, '') : text,
+      );
+    }
+  return out;
+}
+
+beforeAll(async () => {
+  tmp = await mkdtemp(join(tmpdir(), 'seshatctl-data-'));
+});
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+test('export mirror -> import mirror -> export mirror round-trips; backup writes an archive', async () => {
+  const a = join(tmp, 'a');
+  const b = join(tmp, 'b');
+  expect(await seshatctl('export', 'mirror', join(tmp, 'm1'), '--data-dir', a)).toMatchObject({
+    code: 2,
+    stderr: expect.stringContaining('no database'),
+  });
+  closeDataDir(await openDataDir(a, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+
+  const exported = await seshatctl('export', 'mirror', join(tmp, 'm1'), '--data-dir', a);
+  expect(exported).toMatchObject({ code: 0, stdout: expect.stringContaining('mirror written to') });
+  expect(await readdir(a)).not.toContain('session-secret');
+  const imported = await seshatctl('import', 'mirror', join(tmp, 'm1'), '--data-dir', b);
+  expect(imported).toMatchObject({
+    code: 0,
+    stdout: expect.stringContaining('imported 0 readings'),
+  });
+  expect((await seshatctl('export', 'mirror', join(tmp, 'm2'), '--data-dir', b)).code).toBe(0);
+  expect(await files(join(tmp, 'm2'))).toEqual(await files(join(tmp, 'm1')));
+
+  expect(await seshatctl('export', 'mirror', a, '--data-dir', b)).toMatchObject({
+    code: 2,
+    stderr: expect.stringContaining('not a Seshatlas mirror'),
+  });
+  const backup = await seshatctl('backup', join(tmp, 'backups'), '--data-dir', b, '--no-gzip');
+  expect(backup).toMatchObject({ code: 0, stdout: expect.stringContaining('.tar ') });
+  expect(
+    (await readdir(join(tmp, 'backups'))).some((n) => /^seshatlas-backup-.*\.tar$/.test(n)),
+  ).toBe(true);
+}, 120_000);
+
+test('backup honours the age recipient; backup decrypt restores it, and refuses a wrong key', async () => {
+  const data = join(tmp, 'enc-data');
+  closeDataDir(await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  const identity = await generateIdentity();
+  const recipient = await identityToRecipient(identity);
+  const dest = join(tmp, 'enc-backups');
+
+  const made = await seshatctlWith(
+    { SESHATLAS_BACKUP_AGE_RECIPIENT: recipient },
+    'backup',
+    dest,
+    '--data-dir',
+    data,
+  );
+  expect(made).toMatchObject({ code: 0, stdout: expect.stringContaining('encrypted with age') });
+  const [name] = await readdir(dest);
+  expect(name).toMatch(/^seshatlas-backup-.*\.tar\.gz\.age$/);
+  const file = join(dest, name ?? '');
+  expect((await readFile(file)).subarray(0, 21).toString('latin1')).toBe('age-encryption.org/v1');
+  expect((await stat(file)).mode & 0o077).toBe(0);
+  expect(made.stdout + made.stderr).not.toContain(identity);
+
+  const idFile = join(tmp, 'identity.txt');
+  await writeFile(idFile, `# public key: ${recipient}\n${identity}\n`, { mode: 0o600 });
+  const plain = join(tmp, 'restored.tar.gz');
+  const ok = await seshatctl('backup', 'decrypt', file, '--identity', idFile, '--out', plain);
+  expect(ok).toMatchObject({ code: 0, stdout: expect.stringContaining('decrypted to') });
+  expect((await readFile(plain)).subarray(0, 2).toString('hex')).toBe('1f8b'); // gzip again
+  expect((await stat(plain)).mode & 0o077).toBe(0);
+
+  const other = await generateIdentity();
+  const otherFile = join(tmp, 'other.txt');
+  await writeFile(otherFile, `${other}\n`);
+  const bad = await seshatctl(
+    'backup',
+    'decrypt',
+    file,
+    '--identity',
+    otherFile,
+    '--out',
+    join(tmp, 'no.tar.gz'),
+  );
+  expect(bad).toMatchObject({ code: 2, stderr: expect.stringContaining('different key') });
+  expect(bad.stderr).not.toContain(other);
+  expect(await readdir(tmp)).not.toContain('no.tar.gz');
+  expect(
+    (await seshatctl('backup', 'decrypt', file, '--identity', idFile, '--out', plain)).stderr,
+  ).toContain('already exists');
+
+  // a recipient that is not a public key stops the command before anything is written
+  const wrong = await seshatctlWith(
+    { SESHATLAS_BACKUP_AGE_RECIPIENT: identity },
+    'backup',
+    join(tmp, 'never'),
+    '--data-dir',
+    data,
+  );
+  expect(wrong).toMatchObject({
+    code: 2,
+    stderr: expect.stringContaining('SESHATLAS_BACKUP_AGE_RECIPIENT'),
+  });
+  expect(wrong.stderr).not.toContain(identity);
+  expect(await readdir(tmp)).not.toContain('never');
+}, 120_000);
