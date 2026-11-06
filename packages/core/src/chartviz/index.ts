@@ -55,3 +55,19 @@ export {
   type WesternSceneOptions,
   type WesternStrings,
 } from './western.js';
+export {
+  buildZiweiScene,
+  type Flying,
+  flyingTransformations,
+  type MutagenKind,
+  palaceBranch,
+  sanFangSiZheng,
+  ZIWEI_CELL_H,
+  ZIWEI_CELL_W,
+  ZIWEI_PALACE_CELL,
+  ZIWEI_PERIODS,
+  ZIWEI_STRINGS_EN,
+  type ZiweiPeriodName,
+  type ZiweiSceneOptions,
+  type ZiweiStrings,
+} from './ziwei.js';

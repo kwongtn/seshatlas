@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 832" role="img" aria-labelledby="saaca9f65-title saaca9f65-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="saaca9f65-title">Zi Wei Dou Shu chart</title>
+<desc id="saaca9f65-desc">Zi Wei Dou Shu chart: twelve palaces with their stars and the summary in the centre; A, B, C and D mark Hua Lu, Hua Quan, Hua Ke and Hua Ji. Soul star: rebel; Body star: scholar; wealth wuyin: warrior, minister; children jimao: sun, sage; spouse gengchen: marshal; siblings xinsi: advisor; soul renwoo: emperor; parents guiwei: none; spirit jiashen: rebel; property yiyou: none; career bingxu: judge, empress; friends dinghai: moon; surface wuzi: wolf; health jichou: fortunate, advocator. A calculation, not an interpretation.</desc>
+<g id="background">
+<rect x="0" y="0" width="704" height="832" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="0" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="0" y="416" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="0" y="208" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="0" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="176" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="352" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="208" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="416" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="352" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="176" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+</g>
+<g id="palaces">
+<text x="6" y="638" text-anchor="start" font-size="10" fill="#5b5147">43-52</text>
+<text x="170" y="638" text-anchor="end" font-size="10" fill="#5b5147">dissipated</text>
+<text x="6" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">wealth</text>
+<text x="170" y="824" text-anchor="end" font-size="13" fill="#2a2420">wuyin</text>
+<text x="6" y="430" text-anchor="start" font-size="10" fill="#5b5147">33-42</text>
+<text x="170" y="430" text-anchor="end" font-size="10" fill="#5b5147">buried</text>
+<text x="6" y="616" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">children</text>
+<text x="170" y="616" text-anchor="end" font-size="13" fill="#2a2420">jimao</text>
+<text x="6" y="222" text-anchor="start" font-size="10" fill="#5b5147">23-32</text>
+<text x="170" y="222" text-anchor="end" font-size="10" fill="#5b5147">dead</text>
+<text x="6" y="386" text-anchor="start" font-size="10" font-weight="bold" fill="#2a2420">Origin</text>
+<text x="6" y="408" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">spouse</text>
+<text x="170" y="408" text-anchor="end" font-size="13" fill="#2a2420">gengchen</text>
+<text x="6" y="14" text-anchor="start" font-size="10" fill="#5b5147">13-22</text>
+<text x="170" y="14" text-anchor="end" font-size="10" fill="#5b5147">sick</text>
+<text x="6" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">siblings</text>
+<text x="170" y="200" text-anchor="end" font-size="13" fill="#2a2420">xinsi</text>
+<text x="182" y="14" text-anchor="start" font-size="10" fill="#5b5147">3-12</text>
+<text x="346" y="14" text-anchor="end" font-size="10" fill="#5b5147">weak</text>
+<text x="182" y="178" text-anchor="start" font-size="10" font-weight="bold" fill="#2a2420">Life</text>
+<text x="182" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">soul</text>
+<text x="346" y="200" text-anchor="end" font-size="13" fill="#2a2420">renwoo</text>
+<text x="358" y="14" text-anchor="start" font-size="10" fill="#5b5147">113-122</text>
+<text x="522" y="14" text-anchor="end" font-size="10" fill="#5b5147">prime</text>
+<text x="358" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">parents</text>
+<text x="522" y="200" text-anchor="end" font-size="13" fill="#2a2420">guiwei</text>
+<text x="534" y="14" text-anchor="start" font-size="10" fill="#5b5147">103-112</text>
+<text x="698" y="14" text-anchor="end" font-size="10" fill="#5b5147">adulthood</text>
+<text x="534" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">spirit</text>
+<text x="698" y="200" text-anchor="end" font-size="13" fill="#2a2420">jiashen</text>
+<text x="534" y="222" text-anchor="start" font-size="10" fill="#5b5147">93-102</text>
+<text x="698" y="222" text-anchor="end" font-size="10" fill="#5b5147">adolescence</text>
+<text x="534" y="408" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">property</text>
+<text x="698" y="408" text-anchor="end" font-size="13" fill="#2a2420">yiyou</text>
+<text x="534" y="430" text-anchor="start" font-size="10" fill="#5b5147">83-92</text>
+<text x="698" y="430" text-anchor="end" font-size="10" fill="#5b5147">infancy</text>
+<text x="534" y="594" text-anchor="start" font-size="10" font-weight="bold" fill="#2a2420">Body</text>
+<text x="534" y="616" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">career</text>
+<text x="698" y="616" text-anchor="end" font-size="13" fill="#2a2420">bingxu</text>
+<text x="534" y="638" text-anchor="start" font-size="10" fill="#5b5147">73-82</text>
+<text x="698" y="638" text-anchor="end" font-size="10" fill="#5b5147">born</text>
+<text x="534" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">friends</text>
+<text x="698" y="824" text-anchor="end" font-size="13" fill="#2a2420">dinghai</text>
+<text x="358" y="638" text-anchor="start" font-size="10" fill="#5b5147">63-72</text>
+<text x="522" y="638" text-anchor="end" font-size="10" fill="#5b5147">molding</text>
+<text x="358" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">surface</text>
+<text x="522" y="824" text-anchor="end" font-size="13" fill="#2a2420">wuzi</text>
+<text x="182" y="638" text-anchor="start" font-size="10" fill="#5b5147">53-62</text>
+<text x="346" y="638" text-anchor="end" font-size="10" fill="#5b5147">embryo</text>
+<text x="182" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">health</text>
+<text x="346" y="824" text-anchor="end" font-size="13" fill="#2a2420">jichou</text>
+</g>
+<g id="stars">
+<text x="6" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">warrior</text>
+<text x="71" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">[+1]</text>
+<text x="94.6" y="658.75" text-anchor="start" font-size="12" font-weight="bold" fill="#34508a">B</text>
+<text x="6" y="678.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">minister</text>
+<text x="80" y="678.75" text-anchor="start" font-size="9" fill="#5b5147">[+3]</text>
+<text x="6" y="697.2" text-anchor="start" font-size="12" fill="#2a2420">horse</text>
+<text x="6" y="713.5" text-anchor="start" font-size="10" fill="#5b5147">considery</text>
+<text x="67" y="713.5" text-anchor="start" font-size="10" fill="#5b5147">senior</text>
+<text x="110" y="713.5" text-anchor="start" font-size="10" fill="#5b5147">ageless</text>
+<text x="6" y="728.5" text-anchor="start" font-size="10" fill="#5b5147">psychic</text>
+<text x="55" y="728.5" text-anchor="start" font-size="10" fill="#5b5147">gourmet</text>
+<text x="104" y="728.5" text-anchor="start" font-size="10" fill="#5b5147">gloomy</text>
+<text x="6" y="743.5" text-anchor="start" font-size="10" fill="#5b5147">upset</text>
+<text x="6" y="450.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">sun</text>
+<text x="35" y="450.75" text-anchor="start" font-size="9" fill="#5b5147">[+3]</text>
+<text x="58.6" y="450.75" text-anchor="start" font-size="12" font-weight="bold" fill="#9a3223">A</text>
+<text x="72.8" y="450.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">sage</text>
+<text x="110.8" y="450.75" text-anchor="start" font-size="9" fill="#5b5147">[+3]</text>
+<text x="6" y="470.5" text-anchor="start" font-size="10" fill="#5b5147">serious</text>
+<text x="6" y="242.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">marshal</text>
+<text x="71" y="242.75" text-anchor="start" font-size="9" fill="#5b5147">[+3]</text>
+<text x="6" y="261.2" text-anchor="start" font-size="12" fill="#2a2420">helper</text>
+<text x="56.2" y="261.2" text-anchor="start" font-size="12" fill="#2a2420">impulsive</text>
+<text x="123" y="261.2" text-anchor="start" font-size="8" fill="#5b5147">[-3]</text>
+<text x="6" y="277.5" text-anchor="start" font-size="10" fill="#5b5147">awarded</text>
+<text x="55" y="277.5" text-anchor="start" font-size="10" fill="#5b5147">religious</text>
+<text x="6" y="34.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">advisor</text>
+<text x="71" y="34.75" text-anchor="start" font-size="9" fill="#5b5147">[-1]</text>
+<text x="6" y="54.5" text-anchor="start" font-size="10" fill="#5b5147">cheerful</text>
+<text x="61" y="54.5" text-anchor="start" font-size="10" fill="#5b5147">utopian</text>
+<text x="110" y="54.5" text-anchor="start" font-size="10" fill="#5b5147">alone</text>
+<text x="182" y="34.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">emperor</text>
+<text x="247" y="34.75" text-anchor="start" font-size="9" fill="#5b5147">[+3]</text>
+<text x="182" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">artist</text>
+<text x="227.2" y="53.2" text-anchor="start" font-size="8" fill="#5b5147">[-3]</text>
+<text x="182" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">refined</text>
+<text x="231" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">lucky</text>
+<text x="268" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">intercepted</text>
+<text x="182" y="84.5" text-anchor="start" font-size="10" fill="#5b5147">instigated</text>
+<text x="249" y="84.5" text-anchor="start" font-size="10" fill="#5b5147">considery(Y)</text>
+<text x="358" y="35.2" text-anchor="start" font-size="12" fill="#2a2420">aide</text>
+<text x="393.8" y="35.2" text-anchor="start" font-size="12" fill="#2a2420">tangled</text>
+<text x="446.2" y="35.2" text-anchor="start" font-size="8" fill="#5b5147">[+3]</text>
+<text x="358" y="51.5" text-anchor="start" font-size="10" fill="#5b5147">social</text>
+<text x="401" y="51.5" text-anchor="start" font-size="10" fill="#5b5147">bottomless</text>
+<text x="534" y="34.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">rebel</text>
+<text x="581" y="34.75" text-anchor="start" font-size="9" fill="#5b5147">[+1]</text>
+<text x="534" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">scholar</text>
+<text x="586.4" y="53.2" text-anchor="start" font-size="8" fill="#5b5147">[+1]</text>
+<text x="612.6" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">money</text>
+<text x="534" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">talented</text>
+<text x="589" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">honorable</text>
+<text x="650" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">fancied</text>
+<text x="534" y="243.2" text-anchor="start" font-size="12" fill="#2a2420">ideologue</text>
+<text x="605.8" y="243.2" text-anchor="start" font-size="12" fill="#2a2420">driven</text>
+<text x="651" y="243.2" text-anchor="start" font-size="8" fill="#5b5147">[-3]</text>
+<text x="534" y="259.5" text-anchor="start" font-size="10" fill="#5b5147">passionate</text>
+<text x="601" y="259.5" text-anchor="start" font-size="10" fill="#5b5147">noble</text>
+<text x="638" y="259.5" text-anchor="start" font-size="10" fill="#5b5147">peaceful</text>
+<text x="534" y="450.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">judge</text>
+<text x="581" y="450.75" text-anchor="start" font-size="9" fill="#5b5147">[0]</text>
+<text x="604.2" y="450.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">empress</text>
+<text x="669.2" y="450.75" text-anchor="start" font-size="9" fill="#5b5147">[+3]</text>
+<text x="534" y="469.2" text-anchor="start" font-size="12" fill="#2a2420">officer</text>
+<text x="534" y="485.5" text-anchor="start" font-size="10" fill="#5b5147">gifted</text>
+<text x="577" y="485.5" text-anchor="start" font-size="10" fill="#5b5147">frail</text>
+<text x="534" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">moon</text>
+<text x="572" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">[+3]</text>
+<text x="595.6" y="658.75" text-anchor="start" font-size="12" font-weight="bold" fill="#3b6233">C</text>
+<text x="534" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">attractive</text>
+<text x="601" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">grateful</text>
+<text x="656" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">solemn</text>
+<text x="534" y="693.5" text-anchor="start" font-size="10" fill="#5b5147">sickly</text>
+<text x="577" y="693.5" text-anchor="start" font-size="10" fill="#5b5147">wounded</text>
+<text x="358" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">wolf</text>
+<text x="396" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">[+2]</text>
+<text x="358" y="677.2" text-anchor="start" font-size="12" fill="#2a2420">spark</text>
+<text x="396" y="677.2" text-anchor="start" font-size="8" fill="#5b5147">[-3]</text>
+<text x="358" y="693.5" text-anchor="start" font-size="10" fill="#5b5147">dignified</text>
+<text x="182" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">fortunate</text>
+<text x="265" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">[-2]</text>
+<text x="288.6" y="658.75" text-anchor="start" font-size="12" font-weight="bold" fill="#2a2420">D</text>
+<text x="182" y="678.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">advocator</text>
+<text x="265" y="678.75" text-anchor="start" font-size="9" fill="#5b5147">[-2]</text>
+<text x="182" y="697.2" text-anchor="start" font-size="12" fill="#2a2420">assistant</text>
+<text x="253.8" y="697.2" text-anchor="start" font-size="12" fill="#2a2420">fickle</text>
+<text x="182" y="713.5" text-anchor="start" font-size="10" fill="#5b5147">blessed</text>
+<text x="231" y="713.5" text-anchor="start" font-size="10" fill="#5b5147">lonely</text>
+<text x="274" y="713.5" text-anchor="start" font-size="10" fill="#5b5147">broken</text>
+<text x="182" y="728.5" text-anchor="start" font-size="10" fill="#5b5147">heaven</text>
+</g>
+<g id="centre">
+<rect x="176" y="208" width="352" height="416" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="190" y="236" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">Zi Wei Dou Shu chart</text>
+<text x="190" y="256" text-anchor="start" font-size="12" fill="#5b5147">Natal</text>
+<text x="190" y="284" text-anchor="start" font-size="12" fill="#2a2420">Soul star: rebel</text>
+<text x="190" y="302" text-anchor="start" font-size="12" fill="#2a2420">Body star: scholar</text>
+<text x="190" y="320" text-anchor="start" font-size="12" fill="#2a2420">Five-element class: wood 3rd</text>
+<text x="190" y="338" text-anchor="start" font-size="12" fill="#2a2420">Yin/yang and sex: Yangfemale</text>
+<text x="190" y="356" text-anchor="start" font-size="12" fill="#2a2420">Lunar: Lunar 2000-7-17</text>
+<text x="190" y="374" text-anchor="start" font-size="12" fill="#2a2420">Solar: 2000-8-16</text>
+<text x="190" y="392" text-anchor="start" font-size="12" fill="#2a2420">Hour: Tiger hour 03:00~05:00</text>
+<text x="190" y="410" text-anchor="start" font-size="12" fill="#2a2420">Four pillars: geng chen - jia shen - bing woo - geng yin</text>
+<text x="190" y="445" text-anchor="start" font-size="9" font-weight="bold" fill="#5b5147">Options</text>
+<text x="190" y="459" text-anchor="start" font-size="9" fill="#5b5147">fix_leap: yes</text>
+<text x="270.2" y="459" text-anchor="start" font-size="9" fill="#5b5147">algorithm: default</text>
+<text x="377.4" y="459" text-anchor="start" font-size="9" fill="#5b5147">true_solar_time: no</text>
+<text x="190" y="473" text-anchor="start" font-size="9" fill="#5b5147">language: en</text>
+<text x="264.8" y="473" text-anchor="start" font-size="9" fill="#5b5147">year_divide: normal</text>
+<text x="377.4" y="473" text-anchor="start" font-size="9" fill="#5b5147">horoscope_divide: normal</text>
+<text x="190" y="487" text-anchor="start" font-size="9" fill="#5b5147">age_divide: normal</text>
+<text x="297.2" y="487" text-anchor="start" font-size="9" fill="#5b5147">late_zi_next_day: yes</text>
+<text x="190" y="501" text-anchor="start" font-size="9" fill="#5b5147">gender_other_as: none</text>
+<text x="190" y="612" text-anchor="start" font-size="9" fill="#5b5147">A calculation, not an interpretation.</text>
+</g>
+</svg>
