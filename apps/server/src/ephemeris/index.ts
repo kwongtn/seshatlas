@@ -3,7 +3,7 @@
 import { join } from 'node:path';
 import { degradedBackend, setEphemerisBackend } from '@seshatlas/core';
 import type { Logger } from '../log.js';
-import { scanEphemerisDir } from './files.js';
+import { bundledEphemerisDir, type ScanResult, scanEphemerisDir } from './files.js';
 import { setBootScan } from './status.js';
 import { createSwissBackend } from './swiss.js';
 
@@ -13,32 +13,90 @@ export { createSwissBackend } from './swiss.js';
 const noPaths = (m: string) =>
   m.replace(/(?:[A-Za-z]:)?[\\/][\w@.\-\\/]{3,}/g, '<path>').slice(0, 300);
 
+/** A folder that failed is not used at all: its Swiss files are listed as `status`, with `reason` where there is one. */
+const failed = (
+  s: ScanResult,
+  status: 'ignored' | 'rejected',
+  reason: 'unreadable' | null,
+): ScanResult => ({
+  rejected: true,
+  files: s.files.map((f) => (f.status === 'used' ? { ...f, status, reason } : f)),
+});
+
 /**
- * Registers the backend in core. Call once at boot, before charts are computed. Never throws. The data folder
- * `<dataDir>/ephemeris` is scanned first (`files.ts`): one bad Swiss data file and the folder is not used at all.
- * `load` is for tests (a module that fails to load).
+ * Registers the backend in core. Call once at boot, before charts are computed. Never throws. Two folders are scanned
+ * first (`files.ts`) and handed to the library in this order: the owner's `<dataDir>/ephemeris` (its files win, and it
+ * may add years or asteroids), then the set that ships with the server (ADR-0057). One bad Swiss data file, or files the
+ * library cannot read, and that folder is not used at all; the other one still is. `load` and `bundledDir` (null = none)
+ * are for tests.
  */
 export async function initEphemeris(opts: {
   dataDir: string;
   log?: Logger;
   load?: typeof createSwissBackend;
+  bundledDir?: string | null;
 }) {
-  const dir = join(opts.dataDir, 'ephemeris');
-  const scan = scanEphemerisDir(dir);
-  setBootScan(scan);
-  if (scan.rejected)
-    opts.log?.warn({}, 'ephemeris data files rejected; the built-in theory is used');
-  try {
-    const backend = await (opts.load ?? createSwissBackend)(
-      scan.rejected ? {} : { ephemerisDir: dir },
+  const ownDir = join(opts.dataDir, 'ephemeris');
+  const bundledDir = opts.bundledDir === undefined ? bundledEphemerisDir() : opts.bundledDir;
+  let own = scanEphemerisDir(ownDir, 'data_folder');
+  if (own.rejected) own = failed(own, 'ignored', null);
+  let bundled: ScanResult = bundledDir
+    ? scanEphemerisDir(bundledDir, 'bundled')
+    : { files: [], rejected: false };
+  if (bundled.rejected) bundled = failed(bundled, 'ignored', null);
+  if (own.rejected || bundled.rejected)
+    opts.log?.warn(
+      { own: own.rejected, bundled: bundled.rejected },
+      'ephemeris data files rejected; that folder is not used',
     );
+  const publish = () => {
+    const taken = new Set(own.files.filter((f) => f.status === 'used').map((f) => f.name));
+    setBootScan({
+      rejected: own.rejected || bundled.rejected,
+      files: [
+        ...own.files,
+        // Only Swiss data is listed from the bundled folder (not its README); a name the owner also has is theirs.
+        ...bundled.files
+          .filter((f) => f.years || f.status === 'rejected')
+          .map((f) =>
+            taken.has(f.name) && f.status === 'used'
+              ? { ...f, status: 'ignored' as const, reason: 'overridden' as const }
+              : f,
+          ),
+      ],
+    });
+  };
+  const load = opts.load ?? createSwissBackend;
+  const dirs = () => [
+    ...(own.rejected ? [] : [ownDir]),
+    ...(bundledDir && !bundled.rejected ? [bundledDir] : []),
+  ];
+  try {
+    let backend: Awaited<ReturnType<typeof createSwissBackend>>;
+    try {
+      backend = await load({ ephemerisDirs: dirs() });
+    } catch (e) {
+      // The library cannot read the owner's files (they pass the size and type checks but are not Swiss data): the
+      // bundled set is the next best thing, and the status says so.
+      if (own.rejected || !own.files.some((f) => f.status === 'used')) throw e;
+      own = failed(own, 'rejected', 'unreadable');
+      opts.log?.warn({}, 'ephemeris data files unreadable; the data folder is not used');
+      backend = await load({ ephemerisDirs: dirs() });
+    }
+    publish();
     setEphemerisBackend(backend);
     opts.log?.info(
-      { backend: backend.id, version: backend.version, data: backend.data },
+      {
+        backend: backend.id,
+        version: backend.version,
+        data: backend.data,
+        files: backend.files?.length ?? 0,
+      },
       'ephemeris ready',
     );
     return backend;
   } catch (e) {
+    publish();
     const detail = noPaths(e instanceof Error ? e.message : String(e));
     const backend = degradedBackend('swisseph_load_failed', detail);
     setEphemerisBackend(backend);

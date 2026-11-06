@@ -37,6 +37,9 @@ export function thirdPartyNotices(inputs, root) {
     'at build time from the files esbuild put into the bundle. Seshatlas itself is AGPL-3.0-or-later (see LICENSE).',
     'The native modules (better-sqlite3, sharp, @node-rs/argon2, sweph) stay in node_modules next to the bundle with',
     'their own licence files. Swiss Ephemeris (inside sweph) is used under the AGPL option; credit: Astrodienst AG.',
+    'The Swiss Ephemeris data files shipped in ephemeris-data/ (sepl_18.se1, semo_18.se1, seas_18.se1; pinned by hash, see',
+    'ephemeris-data/README) are part of the Swiss Ephemeris and are used under the same AGPL option. Their licence notice',
+    'is ephemeris-data/LICENSE-SWISSEPH, reproduced here because the licence asks that it be preserved on all copies.',
   ];
   const seen = new Set();
   for (const [dir, name] of [...bundledPackageDirs(inputs, root)].sort((a, b) =>
@@ -69,6 +72,12 @@ export function thirdPartyNotices(inputs, root) {
             ]),
     );
   }
+  // The data files' licence notice (ADR-0057). Missing = a broken checkout: fail the build rather than ship the files without it.
+  const swissNotice = join(root, 'ephemeris-data/LICENSE-SWISSEPH');
+  out.push(
+    `\n${'='.repeat(78)}\nSwiss Ephemeris data files (AGPL option; Astrodienst AG)\n${'='.repeat(78)}`,
+    readFileSync(swissNotice, 'utf8').trim(),
+  );
   // An empty list means the paths were not relative to `root` (esbuild `absWorkingDir`): fail the build, never ship no notices.
   if (seen.size === 0)
     throw new Error('THIRD-PARTY-NOTICES: no bundled package found in the esbuild metafile');

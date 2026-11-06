@@ -40,5 +40,8 @@ it('the notices of a bundle that holds iztro and lunar-typescript carry their co
     expect(text, pkg).toContain(pkg);
   expect(text).toMatch(/Permission is hereby granted, free of charge/);
   expect(text).toMatch(/Don Cross/); // astronomy-engine ships its notice in a header comment, not a file
+  // The Swiss Ephemeris data files travel with their licence notice (ADR-0057).
+  expect(text).toMatch(/Swiss Ephemeris data files/);
+  expect(text).toMatch(/Swiss Ephemeris Professional License/);
   expect(text).not.toContain(root); // no local paths in a file that ships
 });

@@ -48,6 +48,10 @@ const packs = dirname(require.resolve('@seshatlas/packs'));
 for (const dir of ['decks', 'spreads', 'methods', 'prompts'])
   await cp(join(packs, dir), join(dist, dir), { recursive: true });
 
+// The Swiss Ephemeris data files (ADR-0057) are read at run time from `ephemeris-data/` next to the bundle
+// (src/ephemeris/files.ts, BUNDLED_DIR_NAME). Missing from this list, the image would run without Chiron and the asteroids.
+await cp(join(root, 'ephemeris-data'), join(dist, 'ephemeris-data'), { recursive: true });
+
 // AGPL section 13: the running server offers its licence text (GET /LICENSE) and says which build it is.
 await cp(join(root, '../../LICENSE'), join(dist, 'LICENSE'));
 // MIT/BSD/Apache notices of the bundled dependencies travel with the bundle (M6.1 review N6).

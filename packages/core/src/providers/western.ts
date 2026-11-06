@@ -154,6 +154,8 @@ export type WesternPayload = {
     backend: string;
     version: string;
     data: string;
+    /** The Swiss data files that could answer (sorted names; empty for the built-in mode), so a chart can be reproduced (ADR-0057). Absent in payloads stored before. */
+    files?: string[];
     /** The data each answer used, e.g. `moseph` and `swieph` (files cover 1800-2400 only). */
     modes: string[];
     degraded: { reason: string; detail?: string } | null;
@@ -563,6 +565,7 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
       backend: backend.id,
       version: backend.version,
       data: backend.data,
+      files: [...(backend.files ?? [])],
       modes: [...ctx.modes].sort(),
       degraded: backend.degraded ? { ...backend.degraded } : null,
     },
@@ -634,7 +637,13 @@ export function westernCacheKey(
   return JSON.stringify([
     'w2',
     ...head,
-    [backend.id, backend.version, backend.data, backend.degraded?.reason ?? null],
+    [
+      backend.id,
+      backend.version,
+      backend.data,
+      backend.degraded?.reason ?? null,
+      ...(backend.files?.length ? [backend.files.join(',')] : []),
+    ],
     loc?.lat ?? null,
     loc?.lon ?? null,
     resolved,

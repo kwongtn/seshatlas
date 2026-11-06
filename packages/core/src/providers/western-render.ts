@@ -318,7 +318,7 @@ function westernSections(p: WesternPayload, locale: string) {
   if (kinds.length) foot.push(`- ${kinds.join('; ')}`);
   if (p.ephemeris)
     foot.push(
-      `- ${t(T.ephemeris)}: ${p.ephemeris.backend} ${p.ephemeris.version} (${p.ephemeris.modes.length ? p.ephemeris.modes.join(', ') : p.ephemeris.data})`,
+      `- ${t(T.ephemeris)}: ${p.ephemeris.backend} ${p.ephemeris.version} (${p.ephemeris.modes.length ? p.ephemeris.modes.join(', ') : p.ephemeris.data}${p.ephemeris.files?.length ? `; ${p.ephemeris.files.join(', ')}` : ''})`,
     );
   if (p.ephemeris?.degraded) foot.push(`- ${t(T.degraded)} (${p.ephemeris.degraded.reason})`);
   const presetName = pick(p.labels?.preset) ?? o.orb_preset;

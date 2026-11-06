@@ -1,6 +1,8 @@
 // Swiss Ephemeris backend: loads, agrees with published charts and with astronomy-engine, and the options behave
 // (ADR-0051). Published values are from astrotheme.com (Placidus, Rodden/AstroDatabank rating AA), read 2026-11-05.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   type Ayanamsa,
@@ -20,6 +22,7 @@ import {
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { bundledEphemerisDir } from './files.js';
 import { initEphemeris } from './index.js';
 import { createSwissBackend } from './swiss.js';
 
@@ -61,7 +64,10 @@ describe('the backend', () => {
     });
   });
   it('initEphemeris registers it and survives a data folder that does not exist', async () => {
-    const b = await initEphemeris({ dataDir: join(import.meta.dirname, 'no-such-folder') });
+    const b = await initEphemeris({
+      dataDir: join(import.meta.dirname, 'no-such-folder'),
+      bundledDir: null,
+    });
     expect(b).toMatchObject({ id: 'swisseph', data: 'moshier' });
     setEphemerisBackend(swiss);
   });
@@ -74,18 +80,75 @@ describe('the backend', () => {
       { id: 'vesta', reason: 'needs_data_files' },
     ]);
   });
-  // With files (sepl_18.se1, semo_18.se1, seas_18.se1) in a folder named by this variable: Chiron and swieph mode.
-  const files = process.env.SESHATLAS_TEST_EPHE_DIR;
-  it.skipIf(!files || !existsSync(files))('uses optional data files when present', async () => {
-    const b = await createSwissBackend({ ephemerisDir: files as string });
-    expect(b.data).toBe('swieph+seas');
+  // The pinned files that ship with the server (ADR-0057); every other test here pins the built-in mode with `{}`.
+  it('uses the bundled data files: Chiron and the asteroids, swieph mode, Moshier outside 1800-2399', async () => {
+    const b = await createSwissBackend({ ephemerisDirs: [bundledEphemerisDir() as string] });
+    expect(b).toMatchObject({
+      data: 'swieph+seas',
+      files: ['seas_18.se1', 'semo_18.se1', 'sepl_18.se1'],
+    });
     const r = b.body({ body: 'chiron', jd: 2451545, ayanamsa: null });
     expect(r.ok && diff(r.lon, 251.617624) < 1e-5).toBe(true); // Swiss Ephemeris, J2000, seas_18.se1
     const sun = b.body({ body: 'sun', jd: 2451545, ayanamsa: null });
     expect(sun.ok && sun.mode).toBe('swieph');
-    // 1700 is outside the files: Swiss falls back to Moshier for that call and the answer says so.
+    // 1700 is outside the files: the planets fall back to Moshier for that call and the answer says so; Chiron has no
+    // fallback, and the reason is the date range, not a missing file.
     const old = b.body({ body: 'sun', jd: 2341972.5, ayanamsa: null });
     expect(old.ok && old.mode).toBe('moseph');
+    expect(b.body({ body: 'chiron', jd: 2341972.5, ayanamsa: null })).toEqual({
+      ok: false,
+      reason: 'out_of_range',
+    });
+  });
+  it('searches the owner’s folder before the bundled one (a damaged file there is read first and fails the self-test)', async () => {
+    const own = await mkdtemp(join(tmpdir(), 'seshatlas-own-'));
+    try {
+      await writeFile(join(own, 'sepl_18.se1'), 'not a Swiss file');
+      await expect(
+        createSwissBackend({ ephemerisDirs: [own, bundledEphemerisDir() as string] }),
+      ).rejects.toThrow(/damaged/);
+      const fine = await createSwissBackend({
+        ephemerisDirs: [bundledEphemerisDir() as string, own],
+      });
+      expect(fine.body({ body: 'sun', jd: 2451545, ayanamsa: null })).toMatchObject({ ok: true });
+    } finally {
+      await rm(own, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('with the bundled files and without (the determinism rule, ADR-0057)', () => {
+  // The two modes agree to about 0.01 degree but not in the last printed digit, so the golden texts and the stored
+  // snapshots are tied to the mode. Tests pin the mode; the payload records it; the cache key holds it.
+  const i = input(birth('1990-07-01T12:00:00+01:00', 51.5074, -0.1278, 'Europe/London'));
+  it('the payload names the data that produced the numbers, and the cache key differs', async () => {
+    const files = await createSwissBackend({ ephemerisDirs: [bundledEphemerisDir() as string] });
+    try {
+      setEphemerisBackend(files);
+      const withFiles = westernFacts(i);
+      expect(withFiles.ephemeris).toMatchObject({
+        data: 'swieph+seas',
+        files: ['seas_18.se1', 'semo_18.se1', 'sepl_18.se1'],
+        modes: ['swieph'],
+      });
+      const keyFiles = westernAstrologyProvider.cacheKey(i, {});
+      setEphemerisBackend(swiss);
+      const plain = westernFacts(i);
+      expect(plain.ephemeris).toMatchObject({ data: 'moshier', modes: ['moseph'] });
+      expect(plain.ephemeris.files).toEqual([]);
+      expect(westernAstrologyProvider.cacheKey(i, {})).not.toBe(keyFiles);
+      // Same sky, within the rounding of the printed value (0.01 degree), body by body.
+      const worst = withFiles.transit.reduce(
+        (m, b, k) => Math.max(m, diff(b.longitude, plain.transit[k]?.longitude as number)),
+        0,
+      );
+      expect(worst).toBeLessThanOrEqual(0.0100001);
+      expect(renderWesternBody(withFiles, 'en')).toContain(
+        '(swieph; seas_18.se1, semo_18.se1, sepl_18.se1)',
+      );
+    } finally {
+      setEphemerisBackend(swiss);
+    }
   });
 });
 

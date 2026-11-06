@@ -1,12 +1,13 @@
-// GET /api/ephemeris and the optional data folder (ADR-0054): which backend runs, what it can do, which files the
-// folder held at boot, and what happens when Swiss cannot load or a data file is not what its name says.
+// GET /api/ephemeris and the data folders (ADR-0054, ADR-0057): which backend runs, what it can do, which files the
+// bundled set and the owner's folder held at boot, and what happens when Swiss cannot load or a data file is not what
+// its name says. Tests that need the built-in mode pass `bundledDir: null`: the bundled files change the last digits.
 import { mkdir, mkdtemp, rm, symlink, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type EphemerisStatus, getEphemerisBackend, setEphemerisBackend } from '@seshatlas/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
-import { MAX_DATA_FILE_BYTES, scanEphemerisDir } from './files.js';
+import { bundledEphemerisDir, fileYears, MAX_DATA_FILE_BYTES, scanEphemerisDir } from './files.js';
 import { initEphemeris } from './index.js';
 import { createSwissBackend } from './swiss.js';
 
@@ -58,12 +59,14 @@ describe('GET /api/ephemeris', () => {
       mode: null,
       houses_available: false,
       asteroids_available: false,
+      planet_years: [],
+      asteroid_years: [],
       data_files: [],
     });
   });
 
-  it('reports Swiss in Moshier mode with houses, and nothing about paths', async () => {
-    await initEphemeris({ dataDir: await dataDir('plain') });
+  it('reports Swiss in Moshier mode with houses, and nothing about paths, when no files exist', async () => {
+    await initEphemeris({ dataDir: await dataDir('plain'), bundledDir: null });
     const st = await status();
     expect(st).toMatchObject({
       backend: 'swiss',
@@ -71,10 +74,61 @@ describe('GET /api/ephemeris', () => {
       mode: 'moshier',
       houses_available: true,
       asteroids_available: false,
+      planet_years: [],
+      asteroid_years: [],
       data_files: [],
     });
     expect(st).not.toHaveProperty('reason');
     expect(JSON.stringify(st)).not.toContain(root);
+  });
+
+  it('uses the bundled set by default: files mode, 1800 to 2399, Chiron and the asteroids available', async () => {
+    await initEphemeris({ dataDir: await dataDir('bundled-only') });
+    const st = await status();
+    expect(st).toMatchObject({
+      backend: 'swiss',
+      mode: 'files',
+      asteroids_available: true,
+      planet_years: [{ from: 1800, to: 2399 }],
+      asteroid_years: [{ from: 1800, to: 2399 }],
+    });
+    expect(st).not.toHaveProperty('reason');
+    expect(st.data_files.map((f) => [f.name, f.source, f.status, f.reason])).toEqual([
+      ['seas_18.se1', 'bundled', 'used', null],
+      ['semo_18.se1', 'bundled', 'used', null],
+      ['sepl_18.se1', 'bundled', 'used', null],
+    ]);
+    expect(getEphemerisBackend().files).toEqual(['seas_18.se1', 'semo_18.se1', 'sepl_18.se1']);
+    expect(JSON.stringify(st)).not.toContain(root);
+  });
+
+  it('adds the owner’s files to the bundled ones, joins the years, and lets the owner’s file of a name win', async () => {
+    // Fake files: the library is only asked about 2000 (bundled) so it never reads them; the status is what is checked.
+    const dir = await dataDir('extended', {
+      'sepl_24.se1': Buffer.from('x'),
+      'semo_24.se1': Buffer.from('x'),
+      'seas_18.se1': Buffer.from('mine'),
+    });
+    let seen: string[] = [];
+    await initEphemeris({
+      dataDir: dir,
+      load: async (o) => {
+        seen = [...(o?.ephemerisDirs ?? [])];
+        return createSwissBackend(o);
+      },
+    });
+    expect(seen).toEqual([join(dir, 'ephemeris'), bundledEphemerisDir()]); // the owner's folder first
+    const st = await status();
+    expect(st.planet_years).toEqual([{ from: 1800, to: 2999 }]);
+    expect(st.asteroid_years).toEqual([{ from: 1800, to: 2399 }]);
+    expect(st.data_files.map((f) => [f.name, f.source, f.status, f.reason])).toEqual([
+      ['seas_18.se1', 'data_folder', 'used', null],
+      ['semo_24.se1', 'data_folder', 'used', null],
+      ['sepl_24.se1', 'data_folder', 'used', null],
+      ['seas_18.se1', 'bundled', 'ignored', 'overridden'],
+      ['semo_18.se1', 'bundled', 'used', null],
+      ['sepl_18.se1', 'bundled', 'used', null],
+    ]);
   });
 
   it('says swisseph_load_failed when the native module cannot load, and keeps the path out of the payloads', async () => {
@@ -105,16 +159,36 @@ describe('GET /api/ephemeris', () => {
       'seas_18.se1': Buffer.from('not really data'),
       'README.txt': Buffer.from('x'),
     });
-    await initEphemeris({ dataDir: dir });
+    await initEphemeris({ dataDir: dir, bundledDir: null });
     const st = await status();
-    expect(st).toMatchObject({ backend: 'swiss', mode: 'moshier', asteroids_available: true });
+    expect(st).toMatchObject({
+      backend: 'swiss',
+      mode: 'moshier',
+      asteroids_available: true,
+      planet_years: [],
+      asteroid_years: [{ from: 1800, to: 2399 }],
+    });
     expect(st.data_files).toEqual([
-      { name: 'README.txt', size_bytes: 1, status: 'ignored', reason: null },
-      { name: 'seas_18.se1', size_bytes: 15, status: 'used', reason: null },
+      {
+        name: 'README.txt',
+        size_bytes: 1,
+        source: 'data_folder',
+        years: null,
+        status: 'ignored',
+        reason: null,
+      },
+      {
+        name: 'seas_18.se1',
+        size_bytes: 15,
+        source: 'data_folder',
+        years: { from: 1800, to: 2399 },
+        status: 'used',
+        reason: null,
+      },
     ]);
   });
 
-  it('does not use the folder at all when one Swiss data file is empty, a link or too large, and says so', async () => {
+  it('does not use the owner’s folder at all when one Swiss data file is empty, a link or too large, and says so; the bundled set still runs', async () => {
     const dir = await dataDir('bad', {
       'sepl_06.se1': MAX_DATA_FILE_BYTES + 1,
       'seas_18.se1': Buffer.from('ok'),
@@ -122,42 +196,86 @@ describe('GET /api/ephemeris', () => {
     await writeFile(join(root, 'target'), 'secret');
     await symlink(join(root, 'target'), join(dir, 'ephemeris', 'semo_06.se1'));
     await writeFile(join(dir, 'ephemeris', 'sepl_12.se1'), '');
-    let seen: { ephemerisDir?: string } | undefined;
+    let seen: readonly string[] | undefined;
     await initEphemeris({
       dataDir: dir,
       load: async (o) => {
-        seen = o;
+        seen = o?.ephemerisDirs;
         return createSwissBackend(o);
       },
     });
-    expect(seen).toEqual({}); // the folder was not handed to the library
+    expect(seen).toEqual([bundledEphemerisDir()]); // the owner's folder was not handed to the library
     const st = await status();
     expect(st).toMatchObject({
       backend: 'swiss',
-      mode: 'moshier',
-      asteroids_available: false,
+      mode: 'files',
+      asteroids_available: true,
       reason: 'ephemeris_files_rejected',
     });
-    expect(st.data_files.map((f) => [f.name, f.status, f.reason])).toEqual([
-      ['seas_18.se1', 'ignored', null],
-      ['semo_06.se1', 'rejected', 'not_a_regular_file'],
-      ['sepl_06.se1', 'rejected', 'too_large'],
-      ['sepl_12.se1', 'rejected', 'empty'],
+    expect(st.data_files.map((f) => [f.name, f.source, f.status, f.reason])).toEqual([
+      ['seas_18.se1', 'data_folder', 'ignored', null],
+      ['semo_06.se1', 'data_folder', 'rejected', 'not_a_regular_file'],
+      ['sepl_06.se1', 'data_folder', 'rejected', 'too_large'],
+      ['sepl_12.se1', 'data_folder', 'rejected', 'empty'],
+      ['seas_18.se1', 'bundled', 'used', null],
+      ['semo_18.se1', 'bundled', 'used', null],
+      ['sepl_18.se1', 'bundled', 'used', null],
     ]);
+  });
+
+  it('falls back to the bundled set when the owner’s files pass the checks but the library cannot read them', async () => {
+    const dir = await dataDir('garbage', {
+      'sepl_18.se1': Buffer.from('not a Swiss file'),
+      'semo_18.se1': Buffer.from('not a Swiss file'),
+    });
+    await initEphemeris({ dataDir: dir });
+    const st = await status();
+    expect(st).toMatchObject({
+      backend: 'swiss',
+      mode: 'files',
+      reason: 'ephemeris_files_rejected',
+      planet_years: [{ from: 1800, to: 2399 }],
+    });
+    expect(st.data_files.map((f) => [f.name, f.source, f.status, f.reason])).toEqual([
+      ['semo_18.se1', 'data_folder', 'rejected', 'unreadable'],
+      ['sepl_18.se1', 'data_folder', 'rejected', 'unreadable'],
+      ['seas_18.se1', 'bundled', 'used', null],
+      ['semo_18.se1', 'bundled', 'used', null],
+      ['sepl_18.se1', 'bundled', 'used', null],
+    ]);
+  });
+
+  it('without the bundled folder (a broken install) the built-in mode runs and nothing crashes', async () => {
+    await initEphemeris({ dataDir: await dataDir('nobundle'), bundledDir: join(root, 'missing') });
+    expect(await status()).toMatchObject({ mode: 'moshier', asteroids_available: false });
   });
 });
 
 describe('the folder scan', () => {
   it('treats a missing folder as empty and caps and cleans what it lists', async () => {
-    expect(scanEphemerisDir(join(root, 'nothing-here'))).toEqual({ files: [], rejected: false });
+    expect(scanEphemerisDir(join(root, 'nothing-here'), 'data_folder')).toEqual({
+      files: [],
+      rejected: false,
+    });
     const dir = await dataDir('many');
     for (let i = 0; i < 210; i++)
       await writeFile(join(dir, 'ephemeris', `f${String(i).padStart(3, '0')}.txt`), 'x');
     await writeFile(join(dir, 'ephemeris', 'weird name ‮.txt'), 'x');
-    const r = scanEphemerisDir(join(dir, 'ephemeris'));
+    const r = scanEphemerisDir(join(dir, 'ephemeris'), 'data_folder');
     expect(r.files.length).toBeLessThanOrEqual(200);
     expect(r.files.every((f) => /^[\w.-]{1,64}$|^\?$/.test(f.name))).toBe(true);
     expect(r.rejected).toBe(false);
+  });
+});
+
+describe('the years a Swiss file covers', () => {
+  it('reads them from the name: 600 years from NN*100; m names count back from year 0; three digits work', () => {
+    expect(fileYears('sepl_18.se1')).toEqual({ from: 1800, to: 2399 });
+    expect(fileYears('seas_00.se1')).toEqual({ from: 0, to: 599 });
+    expect(fileYears('seplm06.se1')).toEqual({ from: -600, to: -1 });
+    expect(fileYears('seas_102.se1')).toEqual({ from: 10200, to: 10799 });
+    expect(fileYears('README.txt')).toBeNull();
+    expect(fileYears('sepl_18.se1.bak')).toBeNull();
   });
 });
 
@@ -170,7 +288,7 @@ describe('the credit on the About page', () => {
     expect(about.credits).toEqual([
       {
         id: 'swiss-ephemeris',
-        name: 'Swiss Ephemeris',
+        name: 'Swiss Ephemeris, including its data files',
         holder: 'Astrodienst AG',
         url: 'https://www.astro.com/swisseph/',
         license: 'AGPL-3.0',

@@ -52,7 +52,7 @@ export const BACKEND_BODIES = [
 ] as const;
 export type BackendBody = (typeof BACKEND_BODIES)[number];
 
-/** Why a body or the houses are not there. `needs_data_files`: add `sepl_18.se1`-style files (ADR-0051). */
+/** Why a body or the houses are not there. `needs_data_files`: no `seas_*.se1`-style file is installed; `out_of_range`: the date is outside the years the files cover (ADR-0051, ADR-0057). */
 export type UnavailableReason = 'unsupported' | 'needs_data_files' | 'out_of_range' | 'error';
 
 export type BodyResult =
@@ -89,6 +89,8 @@ export interface EphemerisBackend {
   readonly version: string;
   /** The configured data, e.g. `moshier` (no files), `swieph` (files found). Part of every cache key. */
   readonly data: string;
+  /** Names of the data files that can answer (sorted), e.g. `sepl_18.se1`; part of the cache key and the payload so a chart can be reproduced. */
+  readonly files?: readonly string[];
   /** Set when the backend you asked for could not load and this one stands in. Shown in the payload. */
   readonly degraded?: { readonly reason: string; readonly detail?: string };
   body(q: { body: BackendBody; jd: number; ayanamsa: Ayanamsa | null }): BodyResult;

@@ -38,12 +38,12 @@ function buildInfo(): { version: string; commit: string | null } {
 
 /**
  * Third-party works the About page must credit (docs/LICENSING.md: the Swiss Ephemeris, because the houses, nodes and
- * asteroids come from it). Used under its AGPL option.
+ * asteroids come from it). Used under its AGPL option; so are the data files that ship with the server (ADR-0057).
  */
 export const CREDITS: AboutInfo['credits'] = [
   {
     id: 'swiss-ephemeris',
-    name: 'Swiss Ephemeris',
+    name: 'Swiss Ephemeris, including its data files',
     holder: 'Astrodienst AG',
     url: 'https://www.astro.com/swisseph/',
     license: 'AGPL-3.0',

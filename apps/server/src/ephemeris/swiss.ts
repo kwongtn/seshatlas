@@ -1,11 +1,12 @@
 // Swiss Ephemeris backend for the western chart (ADR-0051). Node only: `sweph` is a native addon with prebuilt binaries
 // (macOS arm64, Linux x64/arm64, glibc), loaded with `await import('sweph')` so a platform without one degrades to
 // astronomy-engine instead of failing to start. Swiss Ephemeris is used under its AGPL option (this project is AGPL-3.0).
-// The built-in Moshier mode needs no data files (about 1 arcsecond for the planets). Optional files in the data folder
-// `ephemeris/` (`sepl_18.se1`, `semo_18.se1` for higher precision 1800-2400, `seas_18.se1` for Chiron and the asteroids)
-// are used when present. Nothing here interprets (P2).
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+// The built-in Moshier mode needs no data files (about 1 arcsecond for the planets). The files that ship with the server
+// (`sepl_18.se1`, `semo_18.se1` for higher precision 1800-2399, `seas_18.se1` for Chiron and the asteroids; ADR-0057) and any
+// the owner adds in `<data dir>/ephemeris/` are searched in the order given, the first folder winning. Nothing here
+// interprets (P2).
+import { readdirSync } from 'node:fs';
+import { delimiter } from 'node:path';
 import type {
   Ayanamsa,
   BackendBody,
@@ -15,6 +16,7 @@ import type {
   HousesResult,
   UnavailableReason,
 } from '@seshatlas/core';
+import { SWISS_DATA_NAME } from './files.js';
 
 type Sweph = typeof import('sweph');
 
@@ -66,26 +68,40 @@ const BODY_ID: Readonly<Record<BackendBody, string>> = {
 const ASTEROIDS = new Set<BackendBody>(['chiron', 'ceres', 'pallas', 'juno', 'vesta']);
 
 export interface SwissOptions {
-  /** Folder with optional `*.se1` files (`<data dir>/ephemeris`). */
-  ephemerisDir?: string;
+  /** Folders with `*.se1` files, searched in this order (the owner's `<data dir>/ephemeris` before the bundled set). None = Moshier only. */
+  ephemerisDirs?: readonly string[];
 }
 
-const errorReason = (error: string): UnavailableReason =>
+/** A file the library wants for this date is not in any folder: with files loaded that means the date is outside their years. */
+const errorReason = (error: string, haveFiles: boolean): UnavailableReason =>
   /not found/i.test(error)
-    ? 'needs_data_files'
+    ? haveFiles
+      ? 'out_of_range'
+      : 'needs_data_files'
     : /beyond|outside|out of range/i.test(error)
       ? 'out_of_range'
       : 'error';
+
+const names = (dir: string) => {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+};
 
 /** Loads Swiss Ephemeris and proves it works (one Sun calculation). Throws when the native module cannot load. */
 export async function createSwissBackend(options: SwissOptions = {}): Promise<EphemerisBackend> {
   const sw: Sweph = await import('sweph');
   const c = sw.constants;
-  const dir = options.ephemerisDir;
-  const has = (f: string) => (dir ? existsSync(join(dir, f)) : false);
-  const planetFiles = has('sepl_18.se1') && has('semo_18.se1');
-  const asteroidFile = has('seas_18.se1');
-  if (dir && (planetFiles || asteroidFile)) sw.set_ephe_path(dir);
+  // The library takes one string with the folders joined by ':' (';' on Windows); a folder with that character in it is left out.
+  const dirs = (options.ephemerisDirs ?? []).filter((d) => !d.includes(delimiter));
+  const files = [...new Set(dirs.flatMap(names).filter((f) => SWISS_DATA_NAME.test(f)))].sort();
+  const has = (kind: 'pl' | 'mo' | 'as') =>
+    files.some((f) => SWISS_DATA_NAME.exec(f)?.[1] === kind);
+  const planetFiles = has('pl') && has('mo');
+  const asteroidFile = has('as');
+  if (planetFiles || asteroidFile) sw.set_ephe_path(dirs.join(delimiter));
   const base = c.SEFLG_SPEED | (planetFiles ? c.SEFLG_SWIEPH : c.SEFLG_MOSEPH);
   const smoke = sw.calc_ut(2451545, c.SE_SUN, base);
   if (smoke.flag < 0 || !Number.isFinite(smoke.data[0]))
@@ -103,11 +119,13 @@ export async function createSwissBackend(options: SwissOptions = {}): Promise<Ep
     id: 'swisseph',
     version: sw.version(),
     data: `${planetFiles ? 'swieph' : 'moshier'}${asteroidFile ? '+seas' : ''}`,
+    // Which files could answer, so a stored chart says what produced its numbers (the owner's folder may replace a bundled name).
+    files,
     body({ body, jd, ayanamsa }): BodyResult {
       const asteroid = ASTEROIDS.has(body);
       if (asteroid && !asteroidFile) return { ok: false, reason: 'needs_data_files' };
       const r = sw.calc_ut(jd, c[BODY_ID[body] as 'SE_SUN'], base | sidereal(ayanamsa));
-      if (r.flag < 0) return { ok: false, reason: errorReason(r.error) };
+      if (r.flag < 0) return { ok: false, reason: errorReason(r.error, asteroidFile) };
       const [lon, lat, , speed] = r.data;
       // A NaN or null from the library (a non-finite instant) is an error, never a position (M6.1 review N3).
       if (![lon, lat, speed].every(Number.isFinite)) return { ok: false, reason: 'error' };
