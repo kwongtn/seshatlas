@@ -218,11 +218,22 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     years the data files cover (ADR-0057).
 
 31. **The chart wheel:** on the same tab a drawn wheel (houses from the cusps, the sign ring, planets with a retrograde mark,
-    aspect lines that differ by colour and by dash) sits above the tables. The signs, planets and marks are the project's own drawn
-    symbols (shapes, not font characters), so they look the same on every device. It is always there; without a birth place it shows the
-    planets only. It is a second view of the same numbers: screen readers skip the picture and read the tables. Switch **Show
-    written details** off with the keyboard to keep the wheel with symbols only and hide the tables from sight (screen readers still
-    get them); the choice is remembered in the browser. Try it at 390 px and in dark mode.
+    aspect lines that differ by colour and by dash) sits above the tables, with the **aspect grid** (a triangle of body against body,
+    a symbol and the orb in each cell) under it. The signs, planets and marks are the project's own drawn symbols (shapes, not font
+    characters), so they look the same on every device. It is always there; without a birth place it shows the planets only. It is a
+    second view of the same numbers, and the tables are the full record ("Skip to the table" jumps to them). **Try it:** Tab enters the
+    picture at one stop; Left and Right walk the bodies in order of longitude, Home and End jump to the ends, Down and Up move between
+    the bodies, the aspect lines, the grid, the signs and the houses; Enter or Space pins what you are on (a body lights its aspect
+    lines, its partners, its sign and its house; an aspect line or grid cell lights both bodies and says "Sun trine Moon, orb 1.23
+    degrees"; a sign or house lights the bodies in it) and dims the rest; Esc or a click on the background clears it. Nothing is
+    pinned until you pin it. Under the wheel a row of **chips** (a symbol and a name per body) does the same with a tap, the
+    precise way on a phone. **Layers** (signs, houses and numbers, angles, major aspects, minor aspects, degrees, retrograde marks,
+    aspect grid, and the transit ring with its date when there is transit data) are checkboxes, remembered on this device; the minor
+    aspects, the degrees and the transit ring start off. Under the tables a small **Elements and modalities** table counts the bodies
+    (fire, earth, air, water; cardinal, fixed, mutable) as numbers with a bar: counts only, no reading. Switch **Show written
+    details** off with the keyboard to keep the wheel with symbols only and hide the tables from sight (screen readers still get
+    them); the choice is remembered in the browser. Try it at 390 px (the wheel scales and "2×" zooms), in dark mode and in
+    Windows high-contrast or print preview.
 
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),

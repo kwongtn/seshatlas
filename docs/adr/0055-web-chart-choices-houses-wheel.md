@@ -6,6 +6,10 @@ make it open too") in the web app, on top of [ADR-0051](0051-swiss-ephemeris-and
 Extends [ADR-0048](0048-m6-web-charts.md). Charts stay calculations (P1, P2): nothing here writes or implies an interpretation.
 Flows and tests: [m61-web-status](../handoffs/m61-web-status.md).
 
+Amended 2026-11-06 (M7.1b, [ADR-0069](0069-western-interactive-picture.md)): the wheel is no longer `aria-hidden` and no longer a plain picture:
+it is a named, interactive figure (marks named by their table rows, pin, chips, layers, zoom), so the sentences below that call it hidden,
+not interactive or without zoom are marked "was" in place. Everything else about it (the numbers, the planets-only wheel, the switch) holds.
+
 Amended 2026-11-06 (owner request, items 6 and 7 below): the wheel is always drawn, as a planets-only wheel when the houses are
 unavailable, and the one switch is now **Show written details** (default on, `seshatlas.charts.western.details`; the old
 `seshatlas.charts.western.wheel` key is ignored). Off means a wheel with symbols only and the written details kept in the page,
@@ -43,8 +47,9 @@ visually hidden for screen readers.
 7. **The wheel** (`charts/ChartWheel.svelte`, geometry in `wheel.ts`) is an SVG of the same numbers: house 1 at 9 o'clock, longitudes
    counter-clockwise, 12 house spokes from the cusps, the sign ring (glyph and text), planets at their true longitude with a tick and nudged
    labels (`layoutBodies`), and aspect lines that differ by colour **and** dash (conjunction a ring, sextile dashed, square thick, trine thin, opposition long
-   dash, minor dotted). The picture is `aria-hidden`; a visible caption says the tables are the full record, a text legend lists the line
-   styles, and every glyph comes with its text. It is drawn whenever the natal chart exists; without houses (no birth place) it is a
+   dash, minor dotted; the minor ones start switched off since M7.1b). The picture (was `aria-hidden`; now a group named by its title and
+   description, with its marks as buttons, ADR-0069) has a visible caption that says the tables are the full record, a text legend that lists
+   the line styles, and every glyph comes with its text. It is drawn whenever the natal chart exists; without houses (no birth place) it is a
    planets-only wheel (0 Aries at 9 o'clock, no spokes, house numbers or Asc/MC marks) and the visible house-state note says why. A vertex
    aspect is not drawn (the vertex is not placed). Tokens only, so dark mode follows. The **Show written details** switch (remembered in
    `localStorage` as `seshatlas.charts.western.details`, in try/catch, default on) sits above the wheel: off, the labels are the
@@ -61,7 +66,8 @@ visually hidden for screen readers.
 
 ## Shortcuts and risks
 
-- The wheel is drawn from the payload's stored longitudes only; it is not interactive and has no zoom. Labels are rotated along the radius.
+- The wheel is drawn from the payload's stored longitudes only (was: not interactive, no zoom; since M7.1b it has pin, chips, layers and zoom,
+  ADR-0069). Labels are rotated along the radius.
 - Aspects to the Vertex are not drawn; the table has them.
 - The pack-data view of the server (`GET /api/methods/:ref/data`) for chart adapters is read with a local, loose type; if S7 changes it the form
   falls back to the built-in aspect and body lists rather than failing.
