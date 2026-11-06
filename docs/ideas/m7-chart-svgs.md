@@ -38,7 +38,7 @@ orientation, not as a survey. Section 13 has the questions. M8 (beginner mode, t
 
 | Piece | Where | State |
 |---|---|---|
-| Western wheel | `apps/web/src/lib/charts/ChartWheel.svelte` (350 lines), geometry in `wheel.ts` (180) | Hand-written SVG inside a Svelte component. Sign ring, 12 house spokes, planets with ticks and nudged labels (`layoutBodies`), aspect lines that differ by colour **and** dash. `aria-hidden`, no hover, no focus, no zoom, no export. Glyphs are Unicode text with the text-presentation selector (`BODY_GLYPHS`, `SIGN_GLYPHS`). Drawn only when natal houses exist. Tokens only, so dark mode follows. |
+| Western wheel | `apps/web/src/lib/charts/ChartWheel.svelte` (350 lines), geometry in `wheel.ts` (180) | Hand-written SVG inside a Svelte component. Sign ring, 12 house spokes, planets with ticks and nudged labels (`layoutBodies`), aspect lines that differ by colour **and** dash. `aria-hidden`, no hover, no focus, no zoom, no export. Glyphs are Unicode text with the text-presentation selector (`BODY_GLYPHS`, `SIGN_GLYPHS`). Always drawn (2026-11-06): without houses it is a planets-only wheel from 0 Aries; one switch, "Show written details", sets names on the wheel versus glyphs only. Tokens only, so dark mode follows. |
 | Western tab | `WesternChart.svelte` (191), `PositionsTable`, `HousesTable`, `AspectsTable` | Tables are the source of truth. Wheel switch kept in `localStorage`. No aspect grid, no element or modality counts, no transit ring (transit data is in the payload). |
 | 紫微 | `ZiweiChart.svelte` (397), `payload.ts` (`PALACE_CELL`, `neighbour`) | Table, plus a 4x4 grid made of **HTML + CSS grid**, not SVG: one tab stop, arrow keys follow the geometry, centre 2x2 holds the summary. Periods (大限 .. 流日) are rows of one table. No lines, no 三方四正, no 飞化, no 四化 marks beyond text. |
 | 八字 | `BaziChart.svelte` (233) | Tables: pillars, 十神, 藏干, element counts, 大运 cycles, 流年. Phone layout via `StackedRows.svelte`. |
@@ -92,7 +92,7 @@ spokes, aspect lines inside the inner circle coloured and dashed by type, an asp
 | Path glyphs for 12 signs, 10 bodies, nodes, Lilith, Chiron, 4 asteroids, 5 aspects, retrograde mark | MUST | Replaces Unicode text glyphs (phones lack some; fonts differ) |
 | Aspect grid (triangle: body x body, glyph + orb) with table twin | MUST | Pure function of `natal.aspects`; same data as `AspectsTable` |
 | Positions / houses / angles tables | MUST | Exist; M7 only aligns keys and the "same text as the picture" rule |
-| Planets-only variant when houses are unavailable or `place_withheld` | MUST | Sign ring from 0 Aries at 9 o'clock, no house spokes, no angles. Today the wheel is not drawn at all without houses; the owner's own screen could show it, and exports need it (N1) |
+| Planets-only variant when houses are unavailable or `place_withheld` | MUST | Sign ring from 0 Aries at 9 o'clock, no house spokes, no angles. The on-screen wheel already does this since 2026-11-06 (ADR-0055); the exports still need it (N1) |
 | Hover/focus a body: its aspects stay, the rest dim; pin with Enter/click | MUST | Section 5 |
 | Layer toggles: signs, houses and numbers, angles, aspect lines (major / minor), degrees, retrograde marks, aspect grid | MUST | Defaults: all but minor aspects and degrees |
 | Element and modality counts (fire/earth/air/water, cardinal/fixed/mutable), as a small table and bars | SHOULD | Arithmetic over signs; counts only, no reading |
