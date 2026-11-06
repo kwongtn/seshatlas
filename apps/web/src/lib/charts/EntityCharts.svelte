@@ -318,7 +318,7 @@
           {:else}
             <p class="meta">
               {t('charts.copy.birth', { name: entity.name })}
-              <a href="#in-exports">{t('charts.copy.exportsLink')}</a> · <a href={`${resolve('/settings')}#privacy`}>{t('charts.copy.privacyLink')}</a>
+              <a href="#consent">{t('charts.copy.exportsLink')}</a> · <a href={`${resolve('/settings')}#privacy`}>{t('charts.copy.privacyLink')}</a>
             </p>
           {/if}
           {#if handCopy}

@@ -309,10 +309,7 @@ export default {
   'entities.exports.saved': 'Saved how {name} appears in exports.',
   'entities.exports.savedPartly':
     'Saved, but how it appears in exports was not recorded: {message} Set it on the page.',
-  'entities.exports.client':
-    'A client appears as at least a pseudonym ({profile} now). Change it with the consent below.',
-  'entities.exports.refused':
-    'You recorded that they do not agree to LLM export, so every bundle that names them is refused, whatever is chosen here.',
+  'entities.exports.now': 'In exports: {profile}, {hint}.',
 
   // Delete forever
   'entities.purge.title': 'Delete forever',

@@ -275,9 +275,7 @@ export default {
   'entities.exports.saved': '已儲存{name}在匯出中的呈現方式。',
   'entities.exports.savedPartly':
     '已儲存，但未能記錄它在匯出中的呈現方式：{message}請在條目頁面設定。',
-  'entities.exports.client': '客戶至少會以化名出現（目前為{profile}）。請在下方的同意設定中修改。',
-  'entities.exports.refused':
-    '你已記錄對方不同意匯出給模型，因此無論這裡如何選擇，提到對方的包都會被拒絕。',
+  'entities.exports.now': '匯出時：{profile}，{hint}。',
   'entities.purge.title': '永久刪除',
   'entities.purge.body':
     '這會刪除這個條目及其故事、關聯、同意歷史和命盤。此操作無法撤銷，只會留下「曾有內容被刪除」的記錄。',

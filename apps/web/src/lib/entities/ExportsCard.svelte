@@ -1,8 +1,10 @@
 <script lang="ts">
-  // Consent (SPEC §9, §10.5), shown inside "In exports" as one status line with two disclosure buttons:
-  // Change records what the person said about their details going to a model, as their own statement
-  // with when they said it (the latest is current; every one is kept); History lists the records,
-  // read only. For a client the least redaction offered is pseudonyms, so their name never leaves as written.
+  // The entity page's one card for what leaves the system about a person (ADR-0024, ADR-0017, ADR-0062).
+  // Resting: the consent status, Change and History at the right, and one line saying how the person
+  // appears in exports now. Change opens inside the card: for anyone who is not a client first how they appear
+  // (a choice, saved as a consent record), then what they said about LLM export (their own statement with when,
+  // the latest is current, every one is kept). A client is always at least a pseudonym, so only the second.
+  // History lists the records, read only.
   import {
     type EntityConsentState,
     type EntityView,
@@ -21,6 +23,8 @@
   import { toasts } from '../toast.svelte.js';
   import ChoiceList from './ChoiceList.svelte';
   import ConsentBadge from './ConsentBadge.svelte';
+  import ExportsChoice from './ExportsChoice.svelte';
+  import { exportsFloor, recordExportsChoice } from './exports-choice.js';
 
   interface Props {
     entity: EntityView;
@@ -42,6 +46,17 @@
     untrack(() => (arrivedByLink && !readonly ? 'change' : null)),
   );
   let root = $state<HTMLElement>();
+  let changePanel = $state<HTMLElement>();
+  const blocked = $derived(consent.status === 'missing' || consent.status === 'refused');
+
+  // How the person appears in exports (not a client).
+  const current = $derived(exportsFloor(entity));
+  let picked = $state<RedactionProfile | null>(null);
+  const shown = $derived(picked ?? current);
+  let exportsBusy = $state(false);
+  let exportsFailure = $state.raw<unknown>(null);
+
+  // What the person said.
   let answer = $state<'yes' | 'no'>('yes');
   let floor = $state<RedactionProfile>(untrack(() => (entity.is_client ? 'pseudonymize' : 'none')));
   let when = $state(untrack(() => nowWall(tz)));
@@ -60,7 +75,7 @@
     const zone = tz;
     if (!whenEdited) when = nowWall(zone);
   });
-  // The page renders after the router looked for #consent, so scroll to the line once it exists.
+  // The page renders after the router looked for #consent, so scroll to the card once it exists.
   onMount(() => {
     if (arrivedByLink) root?.scrollIntoView?.();
   });
@@ -69,7 +84,7 @@
     panel = panel === next ? null : next;
     if (panel !== 'change') return;
     await tick();
-    form?.querySelector<HTMLElement>('input[type="radio"]:checked, input, select')?.focus();
+    changePanel?.querySelector<HTMLElement>('input[type="radio"]:checked, input, select')?.focus();
   }
 
   /** Closes Change and puts focus back on the button that opened it. */
@@ -80,6 +95,8 @@
   }
 
   function cancel() {
+    picked = null;
+    exportsFailure = null;
     answer = 'yes';
     floor = entity.is_client ? 'pseudonymize' : 'none';
     note = '';
@@ -94,6 +111,24 @@
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     e.stopPropagation();
     void closeChange();
+  }
+
+  async function saveExports(e: SubmitEvent) {
+    e.preventDefault();
+    if (exportsBusy || shown === current) return;
+    exportsBusy = true;
+    exportsFailure = null;
+    try {
+      await recordExportsChoice(entity.id, entity, shown);
+      toasts.show(t('entities.exports.saved', { name: entity.name }), { tone: 'success' });
+      picked = null;
+      onrecorded();
+      await closeChange();
+    } catch (error) {
+      exportsFailure = error;
+    } finally {
+      exportsBusy = false;
+    }
   }
 
   async function submit(e: SubmitEvent) {
@@ -142,53 +177,66 @@
   }
 </script>
 
-<div id="consent" class="consent" bind:this={root}>
-  <div class="now" class:blocked={!consent.export_allowed} role="group" aria-labelledby="{uid}-status">
-    <div class="line">
-      <span id="{uid}-status"><ConsentBadge status={consent.status} /></span>
-      <div class="actions">
-        {#if !readonly}
-          <Button
-            id="{uid}-change-btn"
-            size="sm"
-            icon="edit"
-            aria-expanded={panel === 'change'}
-            aria-controls="{uid}-change"
-            onclick={() => toggle('change')}
-          >
-            {t('entities.consent.change')}
-          </Button>
-        {/if}
+<div id="consent" class="card" class:blocked role="group" aria-labelledby="{uid}-status" bind:this={root}>
+  <div class="line">
+    <span id="{uid}-status"><ConsentBadge status={consent.status} /></span>
+    <div class="actions">
+      {#if !readonly}
         <Button
-          id="{uid}-history-btn"
+          id="{uid}-change-btn"
           size="sm"
-          icon="history"
-          aria-expanded={panel === 'history'}
-          aria-controls="{uid}-history"
-          onclick={() => toggle('history')}
+          icon="edit"
+          aria-expanded={panel === 'change'}
+          aria-controls="{uid}-change"
+          onclick={() => toggle('change')}
         >
-          {t('entities.consent.history')}
+          {t('entities.consent.change')}
         </Button>
-      </div>
+      {/if}
+      <Button
+        id="{uid}-history-btn"
+        size="sm"
+        icon="history"
+        aria-expanded={panel === 'history'}
+        aria-controls="{uid}-history"
+        onclick={() => toggle('history')}
+      >
+        {t('entities.consent.history')}
+      </Button>
     </div>
-    <p>{t('entities.consent.explain', { status: consent.status, name: entity.name })}</p>
-    <p class="meta">
-      {t('entities.consent.floor', { profile: t('llm.redaction', { profile: consent.redaction_min }) })}
-      · {t('entities.consent.profileHint', { profile: consent.redaction_min, pseudonym: entity.pseudonym })}
-    </p>
   </div>
+  <p class="state">
+    {t('entities.exports.now', {
+      profile: t('llm.redaction', { profile: consent.redaction_min }),
+      hint: t('entities.consent.profileHint', {
+        profile: consent.redaction_min,
+        pseudonym: entity.pseudonym,
+      }),
+    })}
+  </p>
+  {#if blocked}
+    <p class="state">{t('entities.consent.explain', { status: consent.status, name: entity.name })}</p>
+  {/if}
 
   {#if !readonly}
-    <div id="{uid}-change" hidden={panel !== 'change'}>
-      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Esc is a shortcut; Cancel does the same) -->
-      <form
-        bind:this={form}
-        class="card"
-        novalidate
-        onsubmit={submit}
-        {onkeydown}
-        aria-labelledby="{uid}-form"
-      >
+    <!-- svelte-ignore a11y_no_static_element_interactions (Esc is a shortcut; Cancel does the same) -->
+    <div id="{uid}-change" class="panel" hidden={panel !== 'change'} bind:this={changePanel} {onkeydown}>
+      {#if !entity.is_client}
+        <form novalidate onsubmit={saveExports}>
+          <ExportsChoice
+            bind:value={() => shown, (v) => (picked = v)}
+            pseudonym={entity.pseudonym}
+            hint={t('entities.exports.lead', { name: entity.name })}
+          />
+          {#if exportsFailure}<p class="error" role="alert">{errorMessage(exportsFailure)}</p>{/if}
+          <div>
+            <Button type="submit" variant="primary" icon="shield" loading={exportsBusy} disabled={shown === current}>
+              {t('entities.exports.save')}
+            </Button>
+          </div>
+        </form>
+      {/if}
+      <form bind:this={form} novalidate onsubmit={submit} aria-labelledby="{uid}-form">
         <h3 id="{uid}-form">{t('entities.consent.formTitle')}</h3>
         <p class="meta">{t('entities.consent.formLead', { name: entity.name })}</p>
         <ChoiceList
@@ -233,7 +281,7 @@
     </div>
   {/if}
 
-  <div id="{uid}-history" hidden={panel !== 'history'}>
+  <div id="{uid}-history" class="panel" hidden={panel !== 'history'}>
     {#if consent.history.length === 0}
       <p class="meta">{t('entities.consent.historyEmpty')}</p>
     {:else}
@@ -259,28 +307,23 @@
 </div>
 
 <style>
-  .consent {
+  .card {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-3);
+    gap: var(--sp-2);
+    padding: var(--sp-4);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    background: var(--c-paper-raised);
     scroll-margin-top: var(--sp-6);
+  }
+  .card.blocked {
+    background: var(--c-danger-soft);
   }
   h3 {
     font-size: var(--fs-md);
   }
-  .now {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--sp-2);
-    padding: var(--sp-3) var(--sp-4);
-    border-radius: var(--r-md);
-    background: var(--c-paper-sunken);
-  }
-  .now.blocked {
-    background: var(--c-danger-soft);
-  }
-  .now p {
+  .state {
     max-width: var(--measure);
   }
   .line {
@@ -293,6 +336,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-2);
+    margin-inline-start: auto;
   }
   /* The open panel's button reads as pressed. */
   .actions :global(.btn[aria-expanded='true']) {
@@ -300,14 +344,21 @@
     border-color: var(--c-accent);
     color: var(--c-accent);
   }
-  .card {
+  /* Panels open inside the card under a thin divider; no second card. */
+  .panel {
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--c-line);
+  }
+  .panel form {
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
-    padding: var(--sp-4);
-    border: 1px solid var(--c-line);
-    border-radius: var(--r-lg);
-    background: var(--c-paper-raised);
+  }
+  .panel form + form {
+    margin-top: var(--sp-5);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--c-line);
   }
   ol {
     display: flex;

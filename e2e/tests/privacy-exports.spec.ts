@@ -1,4 +1,4 @@
-// "In exports" (ADR-0024, owner decision 9): a person who is not a client is shown by name, as a
+// How a person appears in exports (ADR-0024, owner decision 9; the card is ADR-0062): a person who is not a client is shown by name, as a
 // pseudonym or removed in what leaves. The Settings default starts the form, the entry's own choice
 // lives on its page, and the export dialog says that the entry's choice raised the profile.
 import { expect, openApp, test } from '../fixtures.js';
@@ -30,8 +30,9 @@ test('settings default → new person starts there → page choice → export re
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page).toHaveURL(/\/entities\/[0-9a-f-]{36}$/);
   const id = page.url().split('/').at(-1) as string;
-  const group = page.getByRole('region', { name: 'In exports' });
-  await expect(group.getByRole('radio', { name: 'Use a pseudonym' })).toBeChecked();
+  // The exports and consent card (ADR-0062) says how she appears now; Change opens the choice inside it.
+  const card = page.locator('#consent');
+  await expect(card).toContainText('In exports: Pseudonyms for people');
 
   const { reading } = await diary.createReading(
     readingBody({ question: 'Does @Pia Quill know the plan?' }),
@@ -53,12 +54,16 @@ test('settings default → new person starts there → page choice → export re
 
   // 4. Back on her page, "Remove" is a choice of its own; real name again is another.
   await openApp(page, `/entities/${id}`);
-  await group.locator('label', { hasText: 'Remove' }).click();
-  await group.getByRole('button', { name: 'Save' }).click();
+  await card.getByRole('button', { name: 'Change' }).click();
+  await expect(card.getByRole('radio', { name: 'Use a pseudonym' })).toBeChecked();
+  await card.locator('label', { hasText: 'Remove' }).click();
+  await card.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved how Pia Quill appears in exports.').last()).toBeVisible();
   expect((await preview()).redaction_profile).toBe('strip');
-  await group.locator('label', { hasText: 'Show the real name' }).click();
-  await group.getByRole('button', { name: 'Save' }).click();
+  await expect(card).toContainText('In exports: Remove people');
+  await card.getByRole('button', { name: 'Change' }).click();
+  await card.locator('label', { hasText: 'Show the real name' }).click();
+  await card.getByRole('button', { name: 'Save' }).click();
   // The first save's toast can still be showing; the newest one is the last.
   await expect(page.getByText('Saved how Pia Quill appears in exports.').last()).toBeVisible();
   const shown = await preview();

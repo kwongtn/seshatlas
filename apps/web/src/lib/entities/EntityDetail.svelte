@@ -1,7 +1,7 @@
 <script lang="ts">
-  // The entity page (SPEC §9, §10.5): who or what it is, its stories, the readings that name it,
-  // how it appears in exports (with its consent line: Change, History), derived charts, related entries and
-  // what has left the system about it. A trashed entity opens here too, read only, to be restored or deleted
+  // The entity page (SPEC §9, §10.5): who or what it is, one card for how it appears in exports and its consent
+  // (Change, History), its stories, the readings that name it, derived charts, related entries and what has left
+  // the system about it. A trashed entity opens here too, read only, to be restored or deleted
   // forever. Renaming never rewrites old text, so names in readings show as the server returns them.
   import type { EntityDetail } from '@seshatlas/core';
   import { goto } from '$app/navigation';
@@ -27,8 +27,8 @@
   import BirthDates from './BirthDates.svelte';
   import ConsentBadge from './ConsentBadge.svelte';
   import EntityPurgeDialog from './EntityPurgeDialog.svelte';
+  import ExportsCard from './ExportsCard.svelte';
   import { formatBytes } from './entity.js';
-  import InExportsSection from './InExportsSection.svelte';
   import RelatedLinks from './RelatedLinks.svelte';
   import StoryList from './StoryList.svelte';
 
@@ -232,6 +232,8 @@
       {#if !entity.birth}<p class="meta">{t('entities.page.noBirth')}</p>{/if}
     </section>
 
+    <ExportsCard {entity} consent={d.consent} {tz} readonly={trashed} onrecorded={detail.retry} />
+
     <StoryList entityId={id} stories={d.stories} {tz} readonly={trashed} onchange={detail.retry} />
 
     <section aria-labelledby="h-readings">
@@ -256,8 +258,6 @@
         {#if moreError}<ErrorState error={moreError} onretry={loadMore} compact />{/if}
       {/if}
     </section>
-
-    <InExportsSection {entity} consent={d.consent} {tz} readonly={trashed} onrecorded={detail.retry} />
 
     {#if calendar.length}
       <SkyPanel

@@ -222,10 +222,16 @@ describe('EntityDetail', () => {
       },
     });
     render(EntityDetail, { id: ID });
-    // Consent lives in "In exports": a status line with Change and History, both closed at first.
+    // One card (ADR-0062): the status, Change and History at the right, one line of what leaves; both closed at first.
     const consent = await screen.findByRole('group', { name: 'No consent recorded' });
     expect(consent.closest('#consent')).toBe(document.getElementById('consent'));
     expect(screen.queryByRole('region', { name: 'Consent' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'In exports' })).not.toBeInTheDocument();
+    // The card comes right before the stories.
+    expect(
+      consent.compareDocumentPosition(screen.getByRole('region', { name: /^Stories/ })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(within(consent).getByText(/is a client and no consent is recorded/)).toBeInTheDocument();
     const change = within(consent).getByRole('button', { name: 'Change' });
     const historyButton = within(consent).getByRole('button', { name: 'History' });

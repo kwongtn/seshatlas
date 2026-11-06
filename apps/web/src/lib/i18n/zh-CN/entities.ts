@@ -293,9 +293,7 @@ export default {
   'entities.exports.saved': '已保存{name}在导出中的呈现方式。',
   'entities.exports.savedPartly':
     '已保存，但未能记录它在导出中的呈现方式：{message}请在条目页面设置。',
-  'entities.exports.client': '客户至少会以化名出现（目前为{profile}）。请在下方的同意设置中修改。',
-  'entities.exports.refused':
-    '你已记录对方不同意导出给模型，因此无论这里如何选择，提到对方的包都会被拒绝。',
+  'entities.exports.now': '导出时：{profile}，{hint}。',
 
   // 永久删除
   'entities.purge.title': '永久删除',

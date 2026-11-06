@@ -93,7 +93,7 @@ test.describe('on a phone', () => {
   });
 });
 
-// The consent line in "In exports" (ADR-0061): Change and History open in place, one at a time; axe stays clean
+// The exports and consent card (ADR-0061, ADR-0062): Change and History open inside it, one at a time; axe stays clean
 // with either open, on a phone and on a desktop, and neither makes the page scroll sideways.
 for (const [size, viewport] of [
   ['phone', { width: 390, height: 844 }],
