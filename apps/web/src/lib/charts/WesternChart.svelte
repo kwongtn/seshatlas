@@ -10,6 +10,7 @@
   import type { MessageKey } from '../i18n/index.svelte.js';
   import AspectsTable from './AspectsTable.svelte';
   import ChartWheel from './ChartWheel.svelte';
+  import CountsTable from './CountsTable.svelte';
   import HousesTable from './HousesTable.svelte';
   import { aspectName, bodyName, pickName } from './labels.js';
   import { chartLang, chartT } from './language.js';
@@ -26,6 +27,7 @@
   let { payload, asOf, birthHref, houseState }: Props = $props();
   const t = chartT();
   const lang = chartLang();
+  const uid = $props.id();
 
   const KEY = 'seshatlas.charts.western.details';
   let details = $state(true);
@@ -130,12 +132,12 @@
       <p class="note">{t('charts.we.polar', { system: systemName(houses.system) })}</p>
     {/if}
     <Switch label={t('charts.we.detailsToggle')} bind:checked={details} onchange={remember} />
-    <ChartWheel {payload} minimal={!details} />
+    <ChartWheel {payload} minimal={!details} tableId="{uid}-tables" />
   {:else}
     <p class="meta">{t('charts.we.natalMissing')}</p>
   {/if}
   <!-- Off: the written details stay in the page, out of sight, so a screen reader still reads every number. -->
-  <div class="details" class:visually-hidden={natal && !details}>
+  <div class="details" id="{uid}-tables" class:visually-hidden={natal && !details}>
     {#if natal}
       {#if houses}
         <HousesTable
@@ -147,6 +149,7 @@
         {/if}
       {/if}
       <PositionsTable positions={natal.bodies} caption={t('charts.we.natal')} {labels} />
+      <CountsTable {payload} />
       {#if left.length}
         <div>
           <h4>{t('charts.we.left')}</h4>

@@ -1,6 +1,6 @@
 // The western tab (M6.1 / W7): houses, angles and planets-in-houses tables equal the payload, the wheel is always drawn
-// as a hidden second view of the same numbers (with one remembered switch: names and written details, or symbols
-// only), the "Options used" line names the choices in the
+// as an interactive second view of the same numbers (ADR-0069; with one remembered switch: names and written details, or
+// symbols only), the "Options used" line names the choices in the
 // settings' words, and every typed state is explained in plain words with the exact fix. en, zh-CN, zh-TW, axe.
 import type { HousesState, WesternPayload } from '@seshatlas/core';
 import { render, screen, within } from '@testing-library/svelte';
@@ -140,13 +140,17 @@ describe('Options used', () => {
 });
 
 describe('the chart wheel', () => {
-  it('is a hidden picture with a visible caption; the tables stay the source', () => {
+  it('is a named picture with a visible caption and a way to the tables; the tables stay the source', () => {
     const { container } = show();
-    const svg = container.querySelector('svg[viewBox="0 0 400 400"]');
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    const svg = container.querySelector('svg.scene');
+    expect(svg).not.toHaveAttribute('aria-hidden');
     expect(container.querySelector('figcaption')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Skip to the table' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/-tables$/),
+    );
     // Everything the picture shows is in a table: one row per house and per body.
-    expect(svg?.querySelectorAll('text.r-number')).toHaveLength(12);
+    expect(svg?.querySelectorAll('text[data-key$=".number"]')).toHaveLength(12);
     expect(screen.getByRole('table', { name: 'Natal planets' })).toBeInTheDocument();
   });
 
@@ -168,7 +172,7 @@ describe('the chart wheel', () => {
     await user.keyboard(' ');
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     // The wheel stays, with symbols only.
-    expect(container.querySelector('svg[viewBox="0 0 400 400"]')).not.toBeNull();
+    expect(container.querySelector('svg.scene')).not.toBeNull();
     expect(container.querySelector('svg path[data-key="western.body.sun.glyph"]')).not.toBeNull();
     expect(labelsOf(container)).not.toContain('Sun');
     expect(container.querySelector('svg text[data-key^="western.sign."]')).toBeNull();
@@ -233,9 +237,11 @@ describe('typed states', () => {
     expect(screen.queryByRole('table', { name: /^Houses/ })).toBeNull();
     // The wheel is still drawn, from the planets only: no house spokes or numbers, and the page says why.
     expect(screen.getByRole('switch', { name: 'Show written details' })).toBeInTheDocument();
-    const svg = container.querySelector('svg[viewBox="0 0 400 400"]');
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg?.querySelectorAll('.r-house, .r-angle, .r-number')).toHaveLength(0);
+    const svg = container.querySelector('svg.scene');
+    expect(svg).not.toHaveAttribute('aria-hidden');
+    expect(
+      svg?.querySelectorAll('.r-house, .r-angle, .r-number[data-key$=".number"]'),
+    ).toHaveLength(0);
     expect(container.querySelector('figcaption')).toHaveTextContent(
       'Chart wheel with the planets only: the houses and angles need the birth place.',
     );
@@ -273,7 +279,7 @@ describe('typed states', () => {
     const { container } = show(p);
     expect(screen.getByText('The natal chart needs a known birth time.')).toBeInTheDocument();
     // No natal chart: no wheel and no switch, and the transit tables are not hidden.
-    expect(container.querySelector('svg[viewBox="0 0 400 400"]')).toBeNull();
+    expect(container.querySelector('svg.scene')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
     expect(container.querySelector('.details')).not.toHaveClass('visually-hidden');
   });
