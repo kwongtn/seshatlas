@@ -135,3 +135,46 @@ the authorised list and is untouched.
 Questions for the owner (round 2): (1) the M11 acceptance cell says "to be set with the owner"; give it one measurable line (for example
 "a SQLite database round-trips through PostgreSQL with every verification row green") once the design is accepted. (2) Should 12.8 (line 2475)
 say that the Swiss Ephemeris data files are bundled with the server, with a link for more years and no download at runtime?
+
+## Round 3, 2026-11-06
+
+A third authorised pass, after the owner's fourth message of the same day (`docs/AGENT-RULES.md` decision 28): exactly four points, targeted
+Edit-tool edits, no formatter. `git diff -- SPEC.md` of the round-3 commit shows them (+19 / -9 lines). Line numbers are after the edit.
+
+| Line | What changed | Why |
+|---|---|---|
+| 268 | 5.9 `birth` row: `reliability?` added to the field list, with a note (grades `AA`, `A`, `B`, `C`, `DD`, `X`, `XX`; a rectified time is `C`). | Point 4; MRE plan sections 2, 5 and 13 (question 4) |
+| 520 | 6.6: one sentence saying a planned adapter `rectification` exists (input kind `questionnaire`), not built yet. | Point 2 |
+| 529, 542 | 6.6: the `input_kind` comment and the `MethodAdapter.inputKind` union gain `questionnaire`. | Point 2; mirrors how `cast`, `chart` and `freeform` are listed |
+| 560 | 6.6: new paragraph "Rectification packs" (`questions.yaml`, optional `techniques.yaml` and `schools.yaml` in `data`; several per adapter, the person chooses; loader checks data in code; P2: rule shown only as "rule held"). | Point 2; MRE plan section 7 |
+| 2563-2564, 2568 | 14.3: `cases/` in the layout tree (one file per case); one paragraph: front matter plus answers, answers are the only stored truth, candidates recomputed on import, round-trips like the other files. | Point 3; MRE plan sections 1 and 6.8 |
+| 2697-2698 | 16 table: new rows M8.5 Learners' section and MRE Reverse engineer, after M8, with the owner's answers applied (sandbox fictional by default, real person opt-in, 流分/流秒 off by default and labelled, live "now", no saved scenes, optional lessons in M8's guide kind; MRE: any input, hard facts first, windows never a point, location input only, Web Worker else server, warning and estimate first, explicit adopt with optional reliability). MRE row says it can start after M6.1 and that its place relative to M9 is the owner's to set. Acceptance cells as asked. | Point 1; M8.5 plan section 15; MRE plan sections 6, 7, 11 |
+| 2704 | Numbering note: one sentence (M8.5 and MRE added on 2026-11-06; neither is started). | Point 1 |
+| 3388 | A.9 `method.v1.json`: `input_kind` enum gains `questionnaire`. `adapter` is an open pattern (`^[a-z][a-z0-9-]*$`), so `rectification` needed no schema change. | Point 2 |
+| 3397 | A.9 prose: one sentence (rectification pack data files are checked in code; only `input_kind` changed in the schema). | Point 2 |
+| 3449-3452 | A.10 `entity.v1.json`: optional `reliability` on `birth`, enum `AA`, `A`, `B`, `C`, `DD`, `X`, `XX`, one `description` line that explains each value. The schema stays closed (`additionalProperties: false`); property only. | Point 4 |
+
+Other files in the same commit: `schemas/method.v1.json` and `schemas/entity.v1.json` (`corepack pnpm schemas:sync`), `packages/core/src/packs/types.generated.ts`
+and `validators.generated.ts` (`corepack pnpm --filter @seshatlas/core gen`; the `input_kind` union and the Ajv check), and one code line,
+`packages/core/src/api/views/packs.ts` (the `MethodSummary.input_kind` Zod enum gains `questionnaire`; without it `apps/server/src/packs/views.ts`
+no longer typechecks). `docs/AGENT-RULES.md` gets decision 28.
+
+Checks: `python3 -I validate_spec_blocks.py SPEC.md` in the throw-away venv (pyyaml, jsonschema, referencing) in the scratchpad: `problems: 0` after the
+edits (same 28 YAML and 15 JSON blocks, same typed documents; every existing example pack and fixture still validates). `node scripts/extract-schemas.mjs
+--check`: stale for `schemas/method.v1.json` and `schemas/entity.v1.json` before the sync, "checked 10 schemas" after it; `gen-types.mjs --check` current
+after `gen`. Typecheck clean: `@seshatlas/core`, `@seshatlas/server`, `@seshatlas/packs`, `@seshatlas/web` (svelte-check). Tests: `packages/core` whole
+package (1853 pass; the only failures were timing ones under a machine load of about 50: the 100 ms deck-validation budget, a zip timeout and the 120 s
+ziwei-data test, and all of them pass when re-run alone), `parity.test.ts`, `src/packs/*`, `appendix-b.test.ts`, `packages/mcp` `skill.test.ts`,
+`packages/packs` (85), server `entities/birth`, `entities/entities`, `mirror/*` (43) and `packs/packs`. I did **not** run the full `corepack pnpm check`,
+the web unit tests or the e2e suite. The Zod `EntityBirth` in `packages/core/src/domain/entity.ts` is `strictObject` and does NOT have `reliability` yet: no test
+failed, so I left it; a person cannot carry the field until MRE.5 adds that one line (and mirror import of a file with it would be refused).
+
+Not applied (outside the four points): a 14.8 config key for the compute toggle ("disable server-side compute"; the 16 row says only that a setting exists); a new
+`guide` pack kind in section 6 and Appendix A (the M8.5 row only names "M8's guide pack kind", which is still not defined in SPEC); `relations.yaml` among the 八字 files
+in 12.8; section 17 (no new open questions added); 12.1 (it holds the `ContextProvider` interface, not a table of adapters, so there was nothing to correct);
+the `v1.x / v2` list in section 1; a JSON Schema for the case file (14.3 does not name a schema id); `methods/types.ts` (`inputKind` union in code) because the adapter is
+not built.
+
+Questions for the owner (round 3): (1) MRE order: the plan's question 12 default says "beside M7 for the engine, release before M9", while the brief for this round says the plan
+recommends after M8.5; the table row says only that you set it. Which is it? (2) The `reliability` descriptions are my own words for `XX` ("date doubtful") and for the rest, because
+Rodden definitions differ between sites (plan section 5); confirm or give the wording you want. (3) 14.3 names no schema id for a case file; add a `rectification-case` schema to Appendix A when MRE.0 starts?

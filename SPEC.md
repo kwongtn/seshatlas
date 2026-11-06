@@ -265,7 +265,7 @@ Core needs: id + version, positions (key, order, label, meaning, layout geometry
 | `relationship` | string \| null | To the owner ("sister", "landlord", "my condo"). |
 | `summary` | markdown | Stable description. |
 | `stories` | `{ id, date, text, tags[] }[]` | Dated notes; the narrative the LLM may need. |
-| `birth` | `{ datetime, tz, location, time_known: exact\|approximate\|date_only\|unknown, calendar: solar\|lunar, source }` \| null | Persons, pets, properties (completion / key handover), projects (kick-off) MAY all have a "birth". |
+| `birth` | `{ datetime, tz, location, time_known: exact\|approximate\|date_only\|unknown, calendar: solar\|lunar, source, reliability? }` \| null | Persons, pets, properties (completion / key handover), projects (kick-off) MAY all have a "birth". The optional `reliability` is a Rodden-style grade of the data, one of `AA`, `A`, `B`, `C`, `DD`, `X`, `XX` (each described in Appendix A.10); a time found by rectification (MRE, §16) is graded `C`. |
 | `gender` | enum `female` \| `male` \| `other` \| null | Required only by 紫微斗数 / 八字 providers (iztro requires it); otherwise unused. |
 | `links` | `{ entity_id, relation, note }[]` | Graph edges ("partner of", "owned by", "part of"). |
 | `is_client` | boolean | Enables professional fields (§13). |
@@ -517,7 +517,7 @@ Generated grid position keys are `r1c1 … r{rows}c{cols}`, `order` row-major, `
 
 ### 6.6 Method pack
 
-A method pack carries **data** for a divination system and names the **adapter** (code) that interprets that data. Built-in adapters: `tarot`, `lenormand`, `oracle`, `runes`, `playing-cards`, `iching`, `freeform`, plus chart-based `ziwei`, `bazi`, `western-astrology` (these are context providers rather than placement methods; see §12).
+A method pack carries **data** for a divination system and names the **adapter** (code) that interprets that data. Built-in adapters: `tarot`, `lenormand`, `oracle`, `runes`, `playing-cards`, `iching`, `freeform`, plus chart-based `ziwei`, `bazi`, `western-astrology` (these are context providers rather than placement methods; see §12). A further adapter, `rectification` (birth-time rectification, milestone MRE in §16), is planned and not built yet; its input kind is `questionnaire`.
 
 ```yaml
 schema: seshatlas/method/v1
@@ -526,7 +526,7 @@ version: 1.0.0
 name: { en: "I Ching", zh-CN: "周易" }
 license: { spdx: "CC0-1.0", note: "Hexagram structure and classical 卦辞 are public domain; translations are not included." }
 adapter: iching                   # must be a registered adapter id
-input_kind: cast                  # cards | cast | chart | freeform
+input_kind: cast                  # cards | cast | chart | freeform | questionnaire
 cast_schema: ./cast.schema.json   # JSON Schema for Reading.cast
 data:
   - ./hexagrams.yaml
@@ -539,7 +539,7 @@ Adapter contract (TypeScript, `packages/core/src/methods/`):
 ```ts
 export interface MethodAdapter<Cast = unknown, Facts = unknown> {
   id: string;
-  inputKind: 'cards' | 'cast' | 'chart' | 'freeform';
+  inputKind: 'cards' | 'cast' | 'chart' | 'freeform' | 'questionnaire';
   /** Validate placements and/or cast against deck/spread/method data. */
   validate(reading: ReadingDraft, ctx: AdapterContext): ValidationResult;
   /** Deterministic derived facts: second hexagram, elemental balance, house assignments, adjacency pairs. */
@@ -556,6 +556,8 @@ Third-party method packs MAY ship data for an existing adapter (e.g. a Kipper de
 **Several packs per adapter (pluggable by design).** A method pack with its own `id` installs next to the built-in one and does not replace it; several versions of one id coexist too. The person chooses the **active** pack for each adapter in Settings (`method_packs.active[adapter]`). With no choice, the default is the enabled pack whose id is the adapter (a replacement of the built-in installs under that id), else the first enabled pack of the adapter. Importing, replacing or updating a pack never changes the choice, and no MCP client can change it. A reading records the pack it was saved with in `method_pack` (`<pack-id>@<version>`, §5.3) and keeps being shown, searched and bundled with that pack. A reading saved without one follows the default. If the recorded pack is gone, another version of the same id is used, else the active pack, and the UI says so. The adapter still checks the pack's data: a pack for `iching` whose tables fail the adapter's checks is refused at install. Decks coexist in the same way and need no setting, because a reading pins its deck in `deck_ref`.
 
 **Chart-data packs.** A method pack with `adapter: ziwei`, `bazi` or `western-astrology` and `input_kind: chart` carries the calculation tables of that provider as YAML, so the owner can swap in a table instead of waiting for code (§12.8). The built-in packs `ziwei-default`, `bazi-default` and `western-astrology` write out the common tables.
+
+**Rectification packs.** A method pack with `adapter: rectification` and `input_kind: questionnaire` carries a question bank (`questions.yaml`) and, optionally, the rules of the soft techniques (`techniques.yaml`) and named presets (`schools.yaml`), all listed in `data`. Like chart-data packs they follow the several-packs-per-adapter rule above (the person chooses the active bank), and the loader checks their data in code (unknown predicate kinds, oversize tables and unknown fields refused). A rectification pack holds questions and rules, never interpretation text (P2); a rule table is shown only as "rule of pack X held or not".
 
 ### 6.7 Prompt pack
 
@@ -2558,10 +2560,12 @@ mirror/
     spreads/<id>@<version>/spread.yaml
     prompts/<id>@<version>/prompts.yaml
     methods/<id>@<version>/...
+  cases/
+    2026-11-06-alex-tan-birth-time.md      # one rectification case: YAML front matter + the person's answers
   attachments/<sha256[0:2]>/<sha256>.<ext>
 ```
 
-Reading files use YAML front matter with the storage form of the reading (Appendix A.7) and a Markdown body with fixed section headings; interpretations and follow-ups are delimited by HTML comment markers carrying their ids so the importer can round-trip them. Interpretation markers also carry `channel` and `status`, so a rebuilt database keeps pending and rejected items. A reading saved with a method pack carries `method_pack` in its front matter (Appendix A.7). The personal annotations (`personal_annotations`; deleted rows are kept so that an undo survives a restore), the personal prompt pack (`personal_prompts`) and the chart settings travel in `settings.yaml`. On import, a chart snapshot carried in an entity file is kept only if it equals a recomputation, because a carried chart is a claim and not a calculation. Entity references are Obsidian-style wikilinks (`[[entities/alex-tan]]`) in addition to ids in front matter. The mirror is one-way (database → files) by default; `seshatctl import mirror` rebuilds a database from a mirror; two-way editing of Markdown bodies is a later milestone (`--prefer-files`). Appendix C has a full example.
+Reading files use YAML front matter with the storage form of the reading (Appendix A.7) and a Markdown body with fixed section headings; interpretations and follow-ups are delimited by HTML comment markers carrying their ids so the importer can round-trip them. Interpretation markers also carry `channel` and `status`, so a rebuilt database keeps pending and rejected items. A reading saved with a method pack carries `method_pack` in its front matter (Appendix A.7). The personal annotations (`personal_annotations`; deleted rows are kept so that an undo survives a restore), the personal prompt pack (`personal_prompts`) and the chart settings travel in `settings.yaml`. On import, a chart snapshot carried in an entity file is kept only if it equals a recomputation, because a carried chart is a claim and not a calculation. Rectification cases (milestone MRE, §16) live in `cases/`, one file per case: YAML front matter (case id, optional person link, settings, engine and pack versions, the chosen window) and the person's answers as a fenced YAML list in the body. The answers are the only stored truth, so candidate windows are never written and are recomputed on import; the file round-trips like the others. Entity references are Obsidian-style wikilinks (`[[entities/alex-tan]]`) in addition to ids in front matter. The mirror is one-way (database → files) by default; `seshatctl import mirror` rebuilds a database from a mirror; two-way editing of Markdown bodies is a later milestone (`--prefer-files`). Appendix C has a full example.
 
 ### 14.4 Security
 
@@ -2690,12 +2694,14 @@ This is a summary for the implementing agent, not legal advice; `docs/LICENSING.
 | **M6.1 Chart choices** (built) | Swiss Ephemeris (AGPL) houses and Western options; 紫微/八字 schools; YAML chart-data packs (§12.8); AGPL-3.0 (§14.9) | Houses and angles agree with published charts; the built-in chart-data packs change nothing when applied and a swapped table changes only what it lists; every chart egress passes the gate of §10.5 |
 | **M7 Chart images** | Static and interactive SVG charts (紫微斗数, Western natal, 八字), exports as SVG/PNG/PDF, shown on person profiles, chart style packs | Deterministic SVG snapshots; exports respect the chart privacy gate; axe and keyboard tests pass; export recorded |
 | **M8 Beginner mode** | A toggle: info icons with accessible tooltips throughout; backstories for cards, spreads and methods as pack content (glossary packs); en, zh-CN, zh-TW | Toggle off shows no helper UI; tooltips keyboard-reachable; no app-written interpretation (P2) |
+| **M8.5 Learners' section** | A separate Learn section. A sandbox with fictional sample charts by default (a real person only as an explicit opt-in); sliders for date, time, time zone, latitude and longitude that redraw the Western wheel, with a ghost of the committed chart, aspect fades and a readout that marks what changed; a layered time stack for 紫微斗数 (大限, 小限, 流年, 流月, 流日, 流时) and 八字 (大运, 流年, 流月, 流日, 流时) with 四化 and pillar relations, plus optional finer layers 流分 and 流秒, off by default (an extension by analogy, labelled as not in common use, with a toggle and a granularity selector); the default scene time is now, and the scene follows the real clock live while the detail layers are on; every input optional, the granularity adapts to what is given; optional lesson files in M8's guide pack kind (mechanics only, several per area, the person chooses); saved scenes are not in v1; reuses the M7 renderers and the M8 hints; en, zh-CN, zh-TW. Plan: `docs/ideas/m8-5-learners-section.md` | Interpolated positions agree with the server (Swiss) within 0.001 degrees (bodies) and 0.002 (angles, cusps); deterministic SVG snapshots; every control has a numeric twin, keyboard and screen-reader support, reduced motion honoured; nothing is written to the record or sent out; no app-written interpretation (P2) |
+| **MRE Reverse engineer** | Birth-time rectification. A saved, resumable case; every input optional and any combination accepted, even very little. Hard-fact narrowing first (date ranges, 时辰, a remembered time of day, sunrise and sunset from a given place, known pillars or chart facts, 起运 age, gender); soft life-event techniques second, as re-ranking only. The output is a ranked list of time windows with their support, never a single time and never a probability. Location is an input, never an output. An optional adaptive question bank (pack data of the `rectification` adapter, §6.6; several may be installed, the person chooses) with a review screen. It runs in a browser Web Worker where possible, else on the server, with a setting to disable server-side compute, and always shows a warning and a compute-time estimate first. Adopting a result into a person is an explicit act that records provenance and an optional reliability rating (§5.9). MRE can start after M6.1; its place in the order relative to M9 is for the owner to set (the plan, `docs/ideas/mre-reverse-engineer.md`, recommends after M8.5) | Golden synthetic cases: the true time always stays inside the candidate set, adding a true fact never enlarges it, and the order of answers does not change the result; a saved case reloads identically; the browser and server runners give identical candidate sets; no LLM egress except through the gate of §10.5 |
 | **M9 Professional** | Clients, sessions, reports, consent flow, retention, subject access, audit UI | Report PDF generated; subject export/delete E2E passes |
 | **MU Multi-user** (planned, not built) | The owner prefers multi-user (§17 Q7) and decided on 2026-11-06 that it comes after M9. Local accounts invited by an admin, one private journal per person; plan and open questions in `docs/ideas/multi-user.md`. M9's tables and routes carry `user_id` scoping from the start (the data-model hooks of §13), so MU is added without a rewrite | To be set with the owner; the plan proposes a cross-user isolation test over every route before a second account can exist |
 | **M10 Hardening** | Offline write queue, Helm chart, encrypted backups, photo recognition as suggestions, OAuth client ID metadata documents (CIMD) and DPoP sender-constrained tokens (§11.1) | Performance targets in §14.6 met |
 | **M11 Optional PostgreSQL** (planned, not built) | Parked by the owner on 2026-11-05, planned again on 2026-11-06. SQLite stays the default. A safe migration pathway from SQLite to PostgreSQL is required and is maintained for the life of the project; design and portability rules in `docs/ideas/m11-postgres.md` | To be set with the owner; the plan's slices carry their own checks, and a CI guard keeps the migration pathway working |
 
-Numbering: on 2026-11-06 the milestones after M6 were renumbered. The former M7 Professional is M9 and the former M8 Hardening is M10; M7, M8, M11 and MU are new, and multi-user moved out of hardening into MU. Later on 2026-11-06 the owner put MU after M9 (it had been recommended before M9), accepted all defaults of the M7 and M8 plans (neither is started) and planned M11 again (see its row). Status on the same day: M0 to M6.1 are built (`docs/IMPLEMENTATION.md`); manual acceptance that needs the owner's own hardware or accounts (hosted LLM clients for M4, a real phone, a Linux host) is still to be done.
+Numbering: on 2026-11-06 the milestones after M6 were renumbered. The former M7 Professional is M9 and the former M8 Hardening is M10; M7, M8, M11 and MU are new, and multi-user moved out of hardening into MU. Later on 2026-11-06 the owner put MU after M9 (it had been recommended before M9), accepted all defaults of the M7 and M8 plans (neither is started) and planned M11 again (see its row). Also on 2026-11-06, M8.5 (learners' section) and MRE (reverse engineer) were added; neither is started. Status on the same day: M0 to M6.1 are built (`docs/IMPLEMENTATION.md`); manual acceptance that needs the owner's own hardware or accounts (hosted LLM clients for M4, a real phone, a Linux host) is still to be done.
 
 ---
 
@@ -3379,7 +3385,7 @@ A block's `id` prefix MUST equal its `category` (semantic check). Template `bloc
     "private": { "type": "boolean", "default": false },
     "requires": { "$ref": "common.v1.json#/$defs/requires" },
     "adapter": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "input_kind": { "enum": ["cards", "cast", "chart", "freeform"] },
+    "input_kind": { "enum": ["cards", "cast", "chart", "freeform", "questionnaire"] },
     "cast_schema": { "type": "string" },
     "data": { "type": "array", "items": { "type": "string" } },
     "bundle_template": { "type": "string" }
@@ -3388,7 +3394,7 @@ A block's `id` prefix MUST equal its `category` (semantic check). Template `bloc
 }
 ```
 
-Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `method` field and adapter-specific content (the `iching` adapter expects `trigrams[]` and `hexagrams[]` as in §7.7); each adapter publishes a JSON Schema for its data files under `schemas/method-data/<adapter>.v1.json`. The data files of chart-data packs (§12.8) carry their own ids, such as `seshatlas/ziwei-brightness/v1` and `seshatlas/bazi-schools/v1`, and the pack loader checks them in code (reserved keys, sizes, lengths of lists, branches and stems that exist, circular rules).
+Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `method` field and adapter-specific content (the `iching` adapter expects `trigrams[]` and `hexagrams[]` as in §7.7); each adapter publishes a JSON Schema for its data files under `schemas/method-data/<adapter>.v1.json`. The data files of chart-data packs (§12.8) carry their own ids, such as `seshatlas/ziwei-brightness/v1` and `seshatlas/bazi-schools/v1`, and the pack loader checks them in code (reserved keys, sizes, lengths of lists, branches and stems that exist, circular rules). The data files of a rectification pack (`adapter: rectification`, `input_kind: questionnaire`, §6.6) are checked in the same way; `adapter` stays an open pattern, so only the new `input_kind` value is a schema change.
 
 ### A.10 `entity.v1.json`
 
@@ -3439,7 +3445,11 @@ Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `m
         },
         "time_known": { "enum": ["exact", "approximate", "date_only", "unknown"] },
         "calendar": { "enum": ["solar", "lunar"], "default": "solar" },
-        "source": { "type": "string" }
+        "source": { "type": "string" },
+        "reliability": {
+          "enum": ["AA", "A", "B", "C", "DD", "X", "XX"],
+          "description": "Rodden-style grade of the birth data (the app's own words, closest grade): AA documented (certificate, hospital or family record); A from the person or a relative, from memory; B from a biography or an unsourced quote; C caution, also a time rectified by MRE; DD conflicting sources; X time unknown; XX date doubtful."
+        }
       },
       "additionalProperties": false
     },

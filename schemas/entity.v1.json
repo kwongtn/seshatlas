@@ -150,6 +150,18 @@
         },
         "source": {
           "type": "string"
+        },
+        "reliability": {
+          "enum": [
+            "AA",
+            "A",
+            "B",
+            "C",
+            "DD",
+            "X",
+            "XX"
+          ],
+          "description": "Rodden-style grade of the birth data (the app's own words, closest grade): AA documented (certificate, hospital or family record); A from the person or a relative, from memory; B from a biography or an unsourced quote; C caution, also a time rectified by MRE; DD conflicting sources; X time unknown; XX date doubtful."
         }
       },
       "additionalProperties": false

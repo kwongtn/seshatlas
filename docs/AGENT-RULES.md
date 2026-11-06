@@ -6,7 +6,7 @@ Be kind to the next person (or agent) who reads your work.
 ## Files you must not damage
 - `SPEC.md` and `README.md` belong to the owner. Never modify them unless your brief says the owner authorised it.
   Authorisation is per round and lists the exact edits (2026-11-06, round 1: the build catch-up, commit `3c314b2`; round 2:
-  the edits listed in decision 27; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
+  the edits listed in decision 27; round 3: the edits listed in decision 28; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
   search-and-replace over `*.md` or `*.yaml` outside your own area (Biome skips them on purpose).
 - Commits: work is committed as you go, with the procedure in "Commit as you go" below and nothing else. No other
   state-changing git commands (stash, checkout, reset, rebase, clean, `--amend`), and no push unless the owner asks.
@@ -149,6 +149,24 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
        discrepancies, and that pull requests and issues are welcome at the GitHub page (the address is a placeholder).
     SPEC.md and README.md edits for this decision are authorised for exactly these points: the licence wording, milestone
     order and the MU and M11 rows, the section 17 note on question 7, one sentence on the PostgreSQL migration path in 14.1.
+28. (2026-11-06, fourth message from the owner)
+    a. Plans exist for two new milestones, M8.5 Learners' section (`docs/ideas/m8-5-learners-section.md`) and MRE Reverse
+       engineer (`docs/ideas/mre-reverse-engineer.md`). Nothing of either is started, and the owner still says not to start M7
+       or later until told.
+    b. Answers: M8.5 has a sandbox with fictional sample charts by default, a real person only as an explicit opt-in; saved
+       scenes come after v1. The finer time layers 流时, 流分 and 流秒 are optional and off by default, with a "not in common use"
+       label for 流分 and 流秒 (an extension by analogy). The default scene time is now, and the scene follows the real clock live
+       while the detail layers are on. Lessons are an optional file in M8's guide pack kind. At the very END of the project users
+       will be able to generate their own YAML files (pack authoring; not a numbered milestone). The M7 amendments A1-A10 asked
+       for in the M8.5 plan are NOT requested now: the orchestrator must raise them once M7 is finished. MRE: location is input
+       only; any input is accepted as a start; slice 1 is hard-fact narrowing, then soft techniques; the significator tables are
+       P2-safe pack data shown as "rule held"; it computes in a browser Web Worker if possible, else on the server, with a setting
+       to disable server-side compute (preparation for a hosted service), and always shows a warning and a compute-time estimate
+       first.
+    c. SPEC.md edits for this decision are authorised for exactly four points: the M8.5 and MRE rows in section 16 with a
+       sentence in the numbering note; the `rectification` adapter and `questionnaire` input kind in 6.6 and Appendix A.9; the
+       `cases/` area in 14.3; an optional `reliability` enum on `EntityBirth` (5.9 and Appendix A.10). MRE's place in the order
+       relative to M9 is still open (the owner sets it).
 Not decided yet (keep current behaviour): mirror and trashed readings, deselecting predictions at paste time.
 
 ## Sub-agents and models

@@ -4581,7 +4581,7 @@ return errors === 0;
 validate50.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const method = validate57;
-const schema82 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://seshatlas.local/schemas/method.v1.json","title":"Method pack (method.yaml)","type":"object","required":["schema","id","version","name","license","adapter","input_kind"],"properties":{"schema":{"const":"seshatlas/method/v1"},"id":{"$ref":"common.v1.json#/$defs/packId"},"version":{"$ref":"common.v1.json#/$defs/semver"},"name":{"$ref":"common.v1.json#/$defs/i18n"},"description":{"$ref":"common.v1.json#/$defs/i18n"},"publisher":{"type":"string"},"authors":{"type":"array","items":{"type":"string"}},"homepage":{"type":"string","format":"uri"},"license":{"$ref":"common.v1.json#/$defs/license"},"private":{"type":"boolean","default":false},"requires":{"$ref":"common.v1.json#/$defs/requires"},"adapter":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"input_kind":{"enum":["cards","cast","chart","freeform"]},"cast_schema":{"type":"string"},"data":{"type":"array","items":{"type":"string"}},"bundle_template":{"type":"string"}},"additionalProperties":false};
+const schema82 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://seshatlas.local/schemas/method.v1.json","title":"Method pack (method.yaml)","type":"object","required":["schema","id","version","name","license","adapter","input_kind"],"properties":{"schema":{"const":"seshatlas/method/v1"},"id":{"$ref":"common.v1.json#/$defs/packId"},"version":{"$ref":"common.v1.json#/$defs/semver"},"name":{"$ref":"common.v1.json#/$defs/i18n"},"description":{"$ref":"common.v1.json#/$defs/i18n"},"publisher":{"type":"string"},"authors":{"type":"array","items":{"type":"string"}},"homepage":{"type":"string","format":"uri"},"license":{"$ref":"common.v1.json#/$defs/license"},"private":{"type":"boolean","default":false},"requires":{"$ref":"common.v1.json#/$defs/requires"},"adapter":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"input_kind":{"enum":["cards","cast","chart","freeform","questionnaire"]},"cast_schema":{"type":"string"},"data":{"type":"array","items":{"type":"string"}},"bundle_template":{"type":"string"}},"additionalProperties":false};
 
 function validate58(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5208,7 +5208,7 @@ errors++;
 }
 if(data.input_kind !== undefined){
 let data16 = data.input_kind;
-if(!((((data16 === "cards") || (data16 === "cast")) || (data16 === "chart")) || (data16 === "freeform"))){
+if(!(((((data16 === "cards") || (data16 === "cast")) || (data16 === "chart")) || (data16 === "freeform")) || (data16 === "questionnaire"))){
 const err28 = {instancePath:instancePath+"/input_kind",schemaPath:"#/properties/input_kind/enum",keyword:"enum",params:{allowedValues: schema82.properties.input_kind.enum},message:"must be equal to one of the allowed values",schema:schema82.properties.input_kind.enum,parentSchema:schema82.properties.input_kind,data:data16};
 if(vErrors === null){
 vErrors = [err28];

@@ -297,7 +297,7 @@ export const MethodSummary = z.object({
   version: Semver,
   ref: PackRef,
   adapter: z.string(),
-  input_kind: z.enum(['cards', 'cast', 'chart', 'freeform']),
+  input_kind: z.enum(['cards', 'cast', 'chart', 'freeform', 'questionnaire']),
   source: PackInstall.shape.source,
   /** Added in ADR-0045 for the Method packs list; always sent, optional so older copies parse. */
   description: z.string().nullable().optional(),
