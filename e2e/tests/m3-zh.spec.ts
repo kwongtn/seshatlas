@@ -17,7 +17,7 @@ test('people, a reading’s calendar and sky, the wizard preview and statistics 
   const main = page.getByRole('main');
   await expect(main).toContainText('农历');
   await expect(main).toContainText('二月初二');
-  await expect(page.getByRole('region', { name: '同意', exact: true })).toContainText('无需同意');
+  await expect(page.getByRole('group', { name: '无需同意' })).toBeVisible();
 
   await openApp(page, `/readings/${reading.id}`);
   const sky = page.getByRole('region', { name: '历法与天象' });
