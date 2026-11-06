@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { Id } from '../ids.js';
 import { TemplateDraft } from '../prompts/draft.js';
-import { BlockId, BundleHash, ruleIssue, TemplateId, Timestamp } from './common.js';
+import { BlockId, BundleHash, PackRef, ruleIssue, TemplateId, Timestamp } from './common.js';
 import { ReadingFilter } from './filter.js';
 
 export const RedactionProfile = z.enum(['none', 'pseudonymize', 'strip']);
@@ -89,11 +89,12 @@ export const ChartRef = z.strictObject({
   format: z.enum(['svg', 'png']).optional(),
   /** The chart kind drawn: the Western wheel, the 紫微 palaces, the 八字 pillars or the 八字 sky ring. */
   view: z.enum(['western', 'ziwei', 'bazi-pillars', 'bazi-sky']).optional(),
-  /** The chart style pack the picture was drawn in (M7.7): `<id>@<version>`, or `default` when no style pack was installed. */
-  style: z
-    .string()
-    .regex(/^[a-z0-9][a-z0-9._@-]{0,95}$/)
-    .optional(),
+  /**
+   * The chart style pack the picture was drawn in (M7.7): `<id>@<version>`, or `default` when no style pack was installed. It is any
+   * pack ref the installer accepts (`kwongtn/my-look@1.0.0-RC1+b5`): a narrower pattern here made one export with such a pack break
+   * every read of the record, and the record cannot be removed (O2).
+   */
+  style: z.union([z.literal('default'), PackRef]).optional(),
   /** `live` text or `outlined` (M7.6). */
   text_mode: z.enum(['live', 'outlined']).optional(),
   theme: z.enum(['light', 'dark', 'print']).optional(),

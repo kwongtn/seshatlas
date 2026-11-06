@@ -142,6 +142,8 @@ function outlined(
 ): void {
   if (!['start', 'middle', 'end'].includes(n.anchor))
     throw new SceneError('bad_node', 'a text anchor is not valid');
+  // The outliner prints the numbers it is given as they are (NaN, Infinity, 1e+30): only the finite, bounded ones live text allows.
+  for (const v of [n.x, n.y + (n.dy ?? 0), n.size]) num(v);
   const d = outliner(checked(n.text, MAX_TEXT_LENGTH), n.x, n.y + (n.dy ?? 0), n.size, n.anchor);
   if (!d) return;
   const turn = n.rotate ? `rotate(${num(n.rotate)} ${num(n.x)} ${num(n.y)})` : undefined;
