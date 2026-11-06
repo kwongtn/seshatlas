@@ -86,7 +86,7 @@ export const chartStyleHandlers = {
         'content-type': 'image/svg+xml; charset=utf-8',
         'cache-control': 'private, no-cache',
         'x-content-type-options': 'nosniff',
-        'content-security-policy': "default-src 'none'; style-src 'none'",
+        // No CSP of its own: the API one (default-src 'none', sandbox, frame-ancestors) is added to every response (O5).
       },
     });
   },

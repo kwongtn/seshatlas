@@ -188,13 +188,18 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const label =
       body.header === 'minimal' || profile === 'strip' ? undefined : pseudonymOf(entity);
     const born = birth ? [birth.date, birth.time].filter(Boolean).join(' ') : undefined;
+    // The place name is free text and may hold the person's name, a phone number or an email ("Alexa's flat"): it takes the same
+    // text redaction as in a bundle (O1), on one line, never raw.
+    const place = birth?.place
+      ? redactor.text(birth.place).replace(/\s*\r?\n\s*/g, ' ')
+      : undefined;
     // Outlined text (the default; always for PNG). The picture's own words are in the closed set of characters; the label and
     // the birth place are free text, so they must fit it too, or the export is refused with the reason: never dropped,
     // never drawn in another font.
     const png = body.format === 'png';
     const outlines = png || body.text_mode !== 'live';
     const variant: OutlineVariant = language === 'zh-TW' ? 'tc' : 'sc';
-    if (outlines && [label, born, birth?.place].some((t) => t && outlineMissing(t, variant).length))
+    if (outlines && [label, born, place].some((t) => t && outlineMissing(t, variant).length))
       throw refuse(
         'VALIDATION_FAILED',
         'OUTLINE_MISSING_GLYPH',
@@ -209,7 +214,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         as_of,
         ...(label ? { label } : {}),
         ...(born ? { born } : {}),
-        ...(birth?.place ? { place: birth.place } : {}),
+        ...(place ? { place } : {}),
         style: look.style,
       },
       parts,
