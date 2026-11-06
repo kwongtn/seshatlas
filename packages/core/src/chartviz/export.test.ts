@@ -201,10 +201,13 @@ describe('the request and the record', () => {
       header: 'full',
     };
     expect(ChartRef.safeParse(file).success).toBe(true);
+    // A style pack is recorded as `id@version` (ADR-0075).
+    expect(ChartRef.safeParse({ ...file, style: 'chart-style-print@1.0.0' }).success).toBe(true);
     for (const bad of [
       { ...file, format: 'gif' },
       { ...file, view: 'vedic' },
       { ...file, style: 'Has Space' },
+      { ...file, style: 'a@1 .0' },
       { ...file, extra: 1 },
       { ...file, svg: '<svg/>' },
     ])

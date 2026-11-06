@@ -26,6 +26,7 @@ import {
 import {
   MAX_BYTES,
   MAX_NODES,
+  type Palette,
   type Scene,
   SceneError,
   sceneToSvg,
@@ -45,6 +46,7 @@ import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { settingsDoc } from '../settings/store.js';
 import { serverNow } from '../time.js';
+import { chosenStyle, FAMILY_OF } from './chart-style.js';
 import { CHART_IDS, type ChartEntry, chartsAsOf, noonOf, todayOf } from './charts.js';
 import { buildExportScene, type ExportParts, sceneCarriesPlace } from './charts-export-scene.js';
 import { storedSnapshots } from './snapshots.js';
@@ -164,6 +166,8 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const language = body.language ?? chartLanguageFor(chartLanguageChoice(s.charts), s.ui_locale);
     const source = body.language ? { ...s, charts: { ...s.charts, language: body.language } } : s;
     const as_of = body.as_of ?? todayOf(app, s.tz);
+    // The active style of this picture family (ADR-0075); one that is gone falls back to the default and says so in a header.
+    const look = chosenStyle(app, s.chart_styles, FAMILY_OF[body.chart], language);
     const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, CHART_IDS);
     const entries = await within(
       chartsAsOf(
@@ -206,6 +210,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         ...(label ? { label } : {}),
         ...(born ? { born } : {}),
         ...(birth?.place ? { place: birth.place } : {}),
+        style: look.style,
       },
       parts,
     );
@@ -230,6 +235,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
       drawn,
       body.theme,
       outlines ? createOutliner(variant) : undefined,
+      look.style.palette ?? undefined,
     );
     let bytes = Buffer.from(svg, 'utf8');
     if (bytes.byteLength > exportLimits.max_bytes) throw tooLarge(exportLimits.max_bytes);
@@ -269,7 +275,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
           language,
           format: ext,
           view: body.chart,
-          style: 'default',
+          style: look.ref ?? 'default',
           text_mode: outlines ? 'outlined' : 'live',
           theme: body.theme,
           header: body.header,
@@ -282,6 +288,11 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         'content-disposition': `attachment; filename="${name}"`,
         'cache-control': 'no-store',
         'x-content-type-options': 'nosniff',
+        // The style the picture was drawn in; when the one the person chose is gone, why the default was used instead.
+        'x-chart-style': look.ref ?? 'default',
+        ...(look.fallback
+          ? { 'x-chart-style-fallback': `${look.fallback.reason}:${look.fallback.wanted}` }
+          : {}),
       },
     });
   } finally {
@@ -371,13 +382,14 @@ function serialise(
   scene: Parameters<typeof sceneToSvg>[0],
   theme: Body['theme'],
   outliner?: TextOutliner,
+  palette?: Palette,
 ) {
   try {
     return sceneToSvg(
       scene,
       outliner
-        ? { mode: 'file', theme, textMode: 'outlines', outliner }
-        : { mode: 'file', theme, textMode: 'live' },
+        ? { mode: 'file', theme, textMode: 'outlines', outliner, ...(palette ? { palette } : {}) }
+        : { mode: 'file', theme, textMode: 'live', ...(palette ? { palette } : {}) },
     );
   } catch (error) {
     if (!(error instanceof SceneError)) throw error;

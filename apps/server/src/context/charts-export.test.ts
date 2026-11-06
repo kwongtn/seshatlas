@@ -313,7 +313,7 @@ describe('the record', () => {
       language: 'zh-TW',
       format: 'svg',
       view: 'bazi-pillars',
-      style: 'default',
+      style: 'chart-style-default@1.0.0',
       text_mode: 'live',
       theme: 'print',
       header: 'full',

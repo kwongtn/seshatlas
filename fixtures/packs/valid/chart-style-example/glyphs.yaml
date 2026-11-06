@@ -1,0 +1,5 @@
+# Replace a built-in glyph: a ring with a dot for the Sun. Path data in a 24 x 24 box, drawn as a line (no fill) with round ends.
+glyphs:
+  body.sun:
+    box: 24
+    d: "M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12ZM11.4 12L12.6 12"

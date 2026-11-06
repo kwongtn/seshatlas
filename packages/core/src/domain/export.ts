@@ -89,10 +89,10 @@ export const ChartRef = z.strictObject({
   format: z.enum(['svg', 'png']).optional(),
   /** The chart kind drawn: the Western wheel, the 紫微 palaces, the 八字 pillars or the 八字 sky ring. */
   view: z.enum(['western', 'ziwei', 'bazi-pillars', 'bazi-sky']).optional(),
-  /** The chart style pack (M7.7); `default` until then. */
+  /** The chart style pack the picture was drawn in (M7.7): `<id>@<version>`, or `default` when no style pack was installed. */
   style: z
     .string()
-    .regex(/^[a-z0-9][a-z0-9._-]{0,63}$/)
+    .regex(/^[a-z0-9][a-z0-9._@-]{0,95}$/)
     .optional(),
   /** `live` text or `outlined` (M7.6). */
   text_mode: z.enum(['live', 'outlined']).optional(),

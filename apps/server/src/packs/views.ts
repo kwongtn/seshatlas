@@ -400,6 +400,7 @@ export function methodSummary(
     source: row.source,
     description: m.description ? (resolveI18nDisplay(m.description, chain, 'en') ?? null) : null,
     license_spdx: m.license.spdx,
+    publisher: m.publisher ?? null,
     locales: methodLocales(row),
     ...flags,
     ...chartChoices(m.adapter, row.loaded, chain),

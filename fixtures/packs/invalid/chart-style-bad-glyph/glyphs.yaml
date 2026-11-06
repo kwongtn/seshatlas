@@ -1,0 +1,4 @@
+glyphs:
+  body.sun:
+    box: 24
+    d: "M0 0L5 5z <script>alert(1)</script>"

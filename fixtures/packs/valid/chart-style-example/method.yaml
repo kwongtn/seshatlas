@@ -1,0 +1,16 @@
+schema: seshatlas/method/v1
+id: example-chart-style
+version: 1.0.0
+name: { en: "Example: colour-blind friendly hues", zh-CN: "示例：色盲友好的色相" }
+description: { en: "An example chart style: other hues for the aspects and the 四化, a ring-and-dot Sun, a wider sign ring, short sign labels.", zh-CN: "示例图表样式：相位与四化换了色相，太阳用圆环加点，星座环更宽，星座用简短标签。" }
+publisher: Example Author
+license:
+  spdx: "CC0-1.0"
+  note: "Colours, numbers and one drawn glyph written for this example; no third-party material."
+adapter: chart-style
+input_kind: chart
+data:
+  - ./palette.yaml
+  - ./glyphs.yaml
+  - ./layout.yaml
+  - ./labels.yaml

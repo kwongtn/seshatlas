@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: chart-style-bad-glyph
+version: 1.0.0
+name: { en: "chart-style-bad-glyph" }
+license: { spdx: "CC0-1.0" }
+adapter: chart-style
+input_kind: chart
+data:
+  - ./glyphs.yaml

@@ -299,6 +299,14 @@ const settingsFields = {
     .optional(),
   /** Chart settings (ADR-0047). Absent means the defaults of `ChartSettings`; `GET/PATCH /api/settings/charts` read and merge. */
   charts: ChartSettingsInput.optional(),
+  /**
+   * The chart style (ADR-0075) per picture family: the id of a method pack with `adapter: chart-style`. Absent or without the
+   * family: the default style. It lives apart from `charts` on purpose: a style changes how a chart is drawn, never what it
+   * says, so it must not enter the providers' options or make a stored chart stale. Only the person sets it.
+   */
+  chart_styles: z
+    .strictObject({ western: PackId.optional(), ziwei: PackId.optional(), bazi: PackId.optional() })
+    .optional(),
 };
 
 /** `PUT /api/settings` (whole document). */

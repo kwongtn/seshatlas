@@ -13,6 +13,7 @@ import {
   buildBaziSkyScene,
   buildWesternScene,
   buildZiweiScene,
+  type ChartStyle,
   type ExportLanguage,
   type ExportStrings,
   exportStrings,
@@ -20,6 +21,7 @@ import {
   type Scene,
   WESTERN_LAYERS,
   walkNodes,
+  withFooter,
   withHeader,
 } from '@seshatlas/core/chartviz';
 import { toTraditional } from '@seshatlas/core/hant';
@@ -43,6 +45,8 @@ export interface ExportSceneInput {
   /** Written only where the gates allow it (header `full`): the birth date and time, and the birth place name. */
   born?: string | undefined;
   place?: string | undefined;
+  /** The look (ADR-0075); absent: the built-in one. */
+  style?: ChartStyle | undefined;
 }
 
 const fill = (tpl: string, v: Record<string, string>) =>
@@ -63,9 +67,17 @@ function withTraditionalNames(p: WesternPayload): WesternPayload {
 }
 
 /** The scene of the chart, or null when the payload cannot be drawn (the caller says so). */
-function chartScene(input: ExportSceneInput, parts: ExportParts, S: ExportStrings): Scene | null {
+export function chartScene(
+  input: ExportSceneInput,
+  parts: ExportParts,
+  S: ExportStrings,
+): Scene | null {
   const { options: o, language, label } = input;
-  const base = { ...(o.density ? { density: o.density } : {}), ...(label ? { label } : {}) };
+  const base = {
+    ...(o.density ? { density: o.density } : {}),
+    ...(label ? { label } : {}),
+    ...(input.style ? { style: input.style } : {}),
+  };
   switch (input.kind) {
     case 'western': {
       if (!parts.western) return null;
@@ -144,7 +156,12 @@ function headerLines(input: ExportSceneInput, scene: Scene, S: ExportStrings): H
 export function buildExportScene(input: ExportSceneInput, parts: ExportParts): Scene | null {
   const S = exportStrings(input.language);
   const scene = chartScene(input, parts, S);
-  return scene && withHeader(scene, headerLines(input, scene, S));
+  if (!scene) return null;
+  // The footer names the style, `id@version`, in every language: it is a machine name, and the outlined text has no room for new words.
+  return withFooter(
+    withHeader(scene, headerLines(input, scene, S)),
+    `style ${input.style?.ref ?? 'default'}`,
+  );
 }
 
 /** The keys that only exist where the birth place is part of the picture (N1, ADR-0056): none may be in a withheld one. */

@@ -117,6 +117,7 @@ describe('method packs', () => {
         source: 'builtin',
         description: expect.stringContaining('Hexagram'),
         license_spdx: 'CC0-1.0',
+        publisher: 'builtin',
         locales: ['en', 'zh', 'zh-CN'],
         active: true,
         default: true,

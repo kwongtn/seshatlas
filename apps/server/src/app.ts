@@ -7,6 +7,7 @@ import { annotationHandlers } from './annotations/routes.js';
 import { attachmentHandlers } from './attachments/routes.js';
 import { authHandlers } from './auth/routes.js';
 import { sessionHandlers } from './auth/sessions.js';
+import { chartStyleHandlers } from './context/chart-style-routes.js';
 import { contextHandlers } from './context/routes.js';
 import type { AppContext } from './context.js';
 import { entityHandlers } from './entities/routes.js';
@@ -49,6 +50,7 @@ export const handlers: Handlers = {
   ...entityHandlers,
   ...statsHandlers,
   ...contextHandlers,
+  ...chartStyleHandlers,
   ...ephemerisHandlers,
   ...oauthApiHandlers,
   ...queueHandlers,

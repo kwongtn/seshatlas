@@ -302,6 +302,8 @@ export const MethodSummary = z.object({
   /** Added in ADR-0045 for the Method packs list; always sent, optional so older copies parse. */
   description: z.string().nullable().optional(),
   license_spdx: z.string().optional(),
+  /** Who published it (`builtin` or the author's own words); chart-style packs show it beside the licence. */
+  publisher: z.string().nullable().optional(),
   /** Locales the pack's names come in. */
   locales: z.array(z.string()).optional(),
   /** The pack new readings of this adapter use (the person's choice, else the default). */

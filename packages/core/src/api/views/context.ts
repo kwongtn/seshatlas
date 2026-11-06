@@ -275,5 +275,16 @@ export const ChartExportBody = z
         ]);
   });
 export type ChartExportBody = z.input<typeof ChartExportBody>;
+
+/** `GET /api/chart-styles/preview` (ADR-0075): a made-up sample chart of a family drawn in an installed style. */
+export const ChartStylePreviewQuery = z.strictObject({
+  family: z.enum(['western', 'ziwei', 'bazi']),
+  /** A chart-style pack id (its newest version) or an `id@version`. */
+  style: z.string().min(1).max(100),
+  theme: z.enum(['light', 'dark']),
+  /** Default: the chart language setting. */
+  language: z.enum(['zh-CN', 'zh-TW', 'en']).optional(),
+});
+export type ChartStylePreviewQuery = z.infer<typeof ChartStylePreviewQuery>;
 /** The body after validation: `options` is always there. */
 export type ChartExportRequest = z.output<typeof ChartExportBody>;

@@ -13,6 +13,7 @@ import {
   type WesternData,
   type ZiweiChartData,
 } from '@seshatlas/core';
+import { styleParts } from '../context/chart-style.js';
 
 export const CHART_ADAPTERS = ['ziwei', 'bazi', 'western-astrology'] as const;
 export type ChartAdapter = (typeof CHART_ADAPTERS)[number];
@@ -97,6 +98,8 @@ export function chartDataView(
   loaded: LoadedMethod,
   chain: readonly string[],
 ): Record<string, unknown> | null {
+  // A chart-style pack (ADR-0075): its canonical, validated parts. The web builds the style from them; no file path leaves here.
+  if (adapter === 'chart-style') return { ...styleParts(loaded) };
   if (!isChartAdapter(adapter)) return null;
   const p = chartPackData(adapter, loaded);
   const c = chartChoices(adapter, loaded, chain);

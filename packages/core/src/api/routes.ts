@@ -52,6 +52,7 @@ import {
 import {
   ChartExportBody,
   ChartSettingsView,
+  ChartStylePreviewQuery,
   ContextPreview,
   ContextPreviewQuery,
   EntityChartCopy,
@@ -791,6 +792,15 @@ export const routes = {
     response: Binary,
     responseType: 'binary',
     errors: ['CONSENT_REQUIRED'],
+  },
+
+  'GET /api/chart-styles/preview': {
+    summary:
+      'A made-up sample chart of one family in an installed chart style (ADR-0075), as an SVG for an <img>. No entity and no birth data of the owner is read.',
+    ...read,
+    query: ChartStylePreviewQuery,
+    response: Binary,
+    responseType: 'binary',
   },
 
   // Statistics (M3, SPEC §5.14)

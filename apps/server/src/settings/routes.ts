@@ -12,6 +12,7 @@ import {
 import { eq } from 'drizzle-orm';
 import { hmac, randomHex } from '../auth/crypto.js';
 import { changedChoices, chartChoiceProblems, chartPackStatuses } from '../context/chart-packs.js';
+import { styleParts, styleRow } from '../context/chart-style.js';
 import type { AppContext } from '../context.js';
 import { settings } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
@@ -64,6 +65,26 @@ function checkActiveMethodPacks(
       code: 'METHOD_PACK_UNKNOWN',
       detail: 'No installed method pack with that id serves this method',
       pointer: `/body/method_packs/active/${adapter}`,
+    }));
+  if (errors.length) throw new AppError('VALIDATION_FAILED', { errors });
+}
+
+/** A newly chosen chart style must be an installed, enabled chart-style pack that can be read (ADR-0075). */
+function checkChartStyles(
+  req: Req,
+  before: Record<string, string | undefined>,
+  after: Record<string, string | undefined>,
+) {
+  const errors = Object.entries(after)
+    .filter(([family, id]) => id !== undefined && before[family] !== id)
+    .filter(([, id]) => {
+      const row = styleRow(req.app, id as string);
+      return !row || !styleParts(row.loaded);
+    })
+    .map(([family]) => ({
+      code: 'CHART_STYLE_UNKNOWN',
+      detail: 'No installed chart style with that id',
+      pointer: `/body/chart_styles/${family}`,
     }));
   if (errors.length) throw new AppError('VALIDATION_FAILED', { errors });
 }
@@ -130,6 +151,7 @@ export const settingsHandlers = {
     const r = row(req);
     const body = keepAbsentGroups(req.rawBody, sent, r.data as SettingsDoc);
     checkActiveMethodPacks(req, r.data.method_packs?.active ?? {}, body.method_packs?.active ?? {});
+    checkChartStyles(req, r.data.chart_styles ?? {}, body.chart_styles ?? {});
     // A school, preset or body that the pack in use does not declare; only what this save changes is checked.
     const problems = chartChoiceProblems(
       req.app,

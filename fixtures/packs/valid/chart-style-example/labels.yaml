@@ -1,0 +1,21 @@
+# Short words per locale. A locale the pack does not list keeps the app's own words.
+locales:
+  en:
+    western.asc: ASC
+    western.mc: MC
+    western.retrograde: R
+    western.sign.aries: ARI
+    western.sign.taurus: TAU
+    western.sign.gemini: GEM
+    western.sign.cancer: CAN
+    western.sign.leo: LEO
+    western.sign.virgo: VIR
+    western.sign.libra: LIB
+    western.sign.scorpio: SCO
+    western.sign.sagittarius: SAG
+    western.sign.capricorn: CAP
+    western.sign.aquarius: AQU
+    western.sign.pisces: PIS
+  zh-CN:
+    western.asc: 上升
+    western.mc: 天顶

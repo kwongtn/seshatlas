@@ -1,0 +1,7 @@
+# Named numbers and words for the built-in layouts. Leave out what you do not want to change.
+layout:
+  western.ring.sign_in: 0.85
+  western.aspect.dash.minor: [1, 5]
+  stroke.scale: 1.2
+  ziwei.text: vertical
+  bazi.order: rtl
