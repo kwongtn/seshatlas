@@ -1,0 +1,198 @@
+// Proves in the REAL image that the built-in chart styles ship (ADR-0075, M7.7): runs the image as the deploy docs do (read-only root, all
+// capabilities dropped), lists the styles through the API, chooses the print style for the Western wheel, draws the sample preview and
+// an exported SVG in it, and reads the grey palette, the footer tag and the export record's style from the bytes.
+//   docker build -f deploy/Dockerfile -t seshatlas:m77 .
+//   node scripts/docker-chart-style-smoke.mjs --image seshatlas:m77
+// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2);
+const IMAGE = args[args.indexOf('--image') + 1] ?? 'seshatlas:latest';
+const PORT = Number(args[args.indexOf('--port') + 1]) || 18788;
+const NAME = `seshatlas-style-smoke-${PORT}`;
+const BASE = `http://127.0.0.1:${PORT}`;
+const SETUP_CODE = 'smoke-setup-code-0002';
+const PASSPHRASE = 'a long throwaway passphrase for the smoke test';
+
+const docker = (...a) => spawnSync('docker', a, { encoding: 'utf8' });
+const fail = (m) => {
+  throw new Error(m);
+};
+const dir = mkdtempSync(join(tmpdir(), 'seshatlas-style-smoke-'));
+writeFileSync(join(dir, 'session_secret'), 'smoke-session-secret-'.padEnd(64, 'x'), {
+  mode: 0o444,
+});
+
+let cookies = '';
+let csrf = '';
+async function call(method, path, body, raw = false) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: {
+      origin: BASE,
+      ...(cookies ? { cookie: cookies } : {}),
+      ...(csrf && method !== 'GET' ? { 'x-csrf-token': csrf } : {}),
+      ...(body ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const jar = new Map(
+    cookies
+      .split('; ')
+      .filter(Boolean)
+      .map((c) => [c.split('=')[0], c]),
+  );
+  for (const line of res.headers.getSetCookie()) {
+    const pair = line.split(';')[0];
+    jar.set(pair.split('=')[0], pair);
+  }
+  cookies = [...jar.values()].join('; ');
+  if (raw) return res;
+  const data = res.headers.get('content-type')?.includes('json')
+    ? await res.json()
+    : await res.text();
+  if (data?.csrf_token) csrf = data.csrf_token;
+  if (!res.ok) fail(`${method} ${path} -> ${res.status} ${JSON.stringify(data).slice(0, 300)}`);
+  return data;
+}
+
+try {
+  const run = docker(
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    NAME,
+    '--read-only',
+    '--tmpfs',
+    '/tmp',
+    '--cap-drop',
+    'ALL',
+    '--security-opt',
+    'no-new-privileges:true',
+    '-p',
+    `127.0.0.1:${PORT}:8787`,
+    '-v',
+    `${join(dir, 'session_secret')}:/run/secrets/session_secret:ro`,
+    '-e',
+    'SESHATLAS_SESSION_SECRET_FILE=/run/secrets/session_secret',
+    '-e',
+    `SESHATLAS_PUBLIC_URL=${BASE}`,
+    '-e',
+    `SESHATLAS_SETUP_TOKEN=${SETUP_CODE}`,
+    '-e',
+    'SESHATLAS_PROVIDERS=lunar,moon,western-astrology',
+    IMAGE,
+  );
+  if (run.status !== 0) fail(`docker run failed: ${run.stderr}`);
+  for (let i = 0; ; i++) {
+    if (i > 60) fail(`the container did not become healthy:\n${docker('logs', NAME).stderr}`);
+    try {
+      if ((await fetch(`${BASE}/healthz`)).ok) break;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  console.log(`image ${IMAGE}: booted read-only, healthy`);
+
+  await call('GET', '/api/session');
+  await call('POST', '/api/setup', {
+    name: 'Smoke',
+    passphrase: PASSPHRASE,
+    tz: 'Asia/Kuala_Lumpur',
+    ui_locale: 'en',
+    setup_code: SETUP_CODE,
+  });
+
+  // 1. The built-in styles are installed in the running container.
+  const { items } = await call('GET', '/api/methods');
+  const styles = items
+    .filter((m) => m.adapter === 'chart-style')
+    .map((m) => `${m.id}@${m.version}`)
+    .sort();
+  console.log(`chart styles in the container: ${styles.join(', ')}`);
+  const want = [
+    'chart-style-default@1.0.0',
+    'chart-style-high-contrast@1.0.0',
+    'chart-style-print@1.0.0',
+  ];
+  if (JSON.stringify(styles) !== JSON.stringify(want)) fail(`expected ${want.join(', ')}`);
+
+  // 2. Choose print for the Western wheel; the preview is drawn in it.
+  const {
+    ics_feed_url: _a,
+    updated_at: _b,
+    providers: _c,
+    ...doc
+  } = await call('GET', '/api/settings');
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+    chart_styles: { western: 'chart-style-print' },
+  });
+  const preview = await call(
+    'GET',
+    '/api/chart-styles/preview?family=western&style=chart-style-print&theme=light',
+    undefined,
+    true,
+  );
+  const sample = await preview.text();
+  if (!preview.ok || !sample.startsWith('<svg')) fail(`preview: ${preview.status}`);
+  console.log(`preview: ${sample.length} bytes of SVG`);
+
+  // 3. An export is drawn in it: grey palette, the footer tag, the headers, the record.
+  const person = await call('POST', '/api/entities', {
+    type: 'person',
+    name: 'Smoke Person',
+    pseudonym: 'Orchid Smoke',
+    gender: 'female',
+    birth: {
+      calendar: 'solar',
+      datetime: '2000-08-16T04:00:00+08:00',
+      tz: 'Asia/Kuala_Lumpur',
+      time_known: 'exact',
+      location: { name: 'Kuala Lumpur', lat: 3.139, lon: 101.6869 },
+    },
+  });
+  const res = await call(
+    'POST',
+    `/api/entities/${person.id}/charts/export`,
+    {
+      chart: 'western',
+      format: 'svg',
+      theme: 'light',
+      header: 'minimal',
+      as_of: '2026-06-15',
+      language: 'en',
+      options: {},
+      text_mode: 'live',
+    },
+    true,
+  );
+  const svg = await res.text();
+  const greys = [...svg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]);
+  const allGrey =
+    greys.length > 20 &&
+    greys.every((h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
+  const detail = await call('GET', `/api/entities/${person.id}`);
+  const recorded = detail.left_system.exports[0]?.chart_ref?.style;
+  console.log(
+    `export: x-chart-style ${res.headers.get('x-chart-style')}, ${greys.length} colours, all grey: ${allGrey}, footer: ${svg.includes('style chart-style-print@1.0.0')}, record: ${recorded}`,
+  );
+  if (
+    !res.ok ||
+    res.headers.get('x-chart-style') !== 'chart-style-print@1.0.0' ||
+    !allGrey ||
+    !svg.includes('style chart-style-print@1.0.0') ||
+    recorded !== 'chart-style-print@1.0.0'
+  )
+    fail('the exported picture is not drawn in the print style');
+  console.log('OK');
+} finally {
+  docker('rm', '-f', NAME);
+  rmSync(dir, { recursive: true, force: true });
+}

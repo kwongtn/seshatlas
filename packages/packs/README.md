@@ -24,6 +24,9 @@ data**: edit the YAML directly. Personal changes belong in overlay packs (SPEC 6
 | `methods/iching` | method | 1.0.0 | CC0-1.0 | 64 hexagrams (King Wen number, six lines, trigram keys, 卦辞 and 爻辞 from Chinese Wikisource), 8 trigrams, cast schema. Adapter code is in `@seshatlas/core`. |
 | `methods/ziwei-default` | method | 1.0.0 | MIT | 紫微斗数 chart-data pack (`adapter: ziwei`): 亮度 table, 辅星 and 杂曜 placement rules, 四化 table and four schools (common, 中州, 立春为界, 早晚子时分), **generated** from iztro 2.6.4 by `generate:chart-packs`, so it changes nothing. Do not edit; copy it under another id (`docs/CHART-DATA-PACKS.md`, ADR-0052). |
 | `methods/bazi-default` | method | 1.0.0 | MIT | 八字 chart-data pack (`adapter: bazi`): 十神 names (common and classical), 藏干, 纳音, 十二长生 tables and six schools (conventions), **generated** from lunar-typescript 1.8.6. Same rules as above. |
+| `methods/chart-style-default` | method | 1.0.0 | CC0-1.0 | chart style (`adapter: chart-style`): the built-in look written out as `palette.yaml` and `layout.yaml`; applying it changes nothing. See `docs/CHART-STYLE-PACKS.md`, ADR-0075. |
+| `methods/chart-style-print` | method | 1.0.0 | CC0-1.0 | chart style: greys only, each aspect kind told apart by dash and width. |
+| `methods/chart-style-high-contrast` | method | 1.0.0 | CC0-1.0 | chart style: letters at 7:1 or more against the paper, meaningful lines at 4.5:1. |
 | `prompts/default-prompts` | prompts | 1.0.0 | CC0-1.0 | 2 personas, 7 method blocks (tarot, Lenormand, I Ching, 紫微斗数, runes, playing cards, oracle), 8 context toggles, 2 outputs, 4 guardrails, 2 templates |
 
 More than one method pack can serve the same adapter (a second I Ching under its own id installs next to `methods/iching`;
