@@ -139,7 +139,7 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     **Remove** shows an Undo. Spreads, positions, hexagrams and decks take the same panel.
 
 22. **A 紫微斗数 chart:** make a person (People and things, New) with a birth date, an exact or approximate **birth time** and a
-    gender. On the person's page, below the calendar and moon, **Birth charts** opens on 紫微斗数: 命主, 身主, 五行局, the twelve
+    gender. On the person's page, below the calendar and moon, **Birth charts** opens on 紫微斗数 (or on the chart you looked at last on this device): 命主, 身主, 五行局, the twelve
     palaces as a table (宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度) and a small table of 大限 / 小限 / 流年 / 流月 / 流日. Choose **Picture
     and table** for the classic 4x4 chart drawn above the table (the page remembers the choice). Nothing in it is chosen for you:
     Tab once to enter it, the arrow keys move between palaces (命宫 first; Home returns to it), Enter, Space or a click **pins** a
@@ -234,6 +234,19 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     details** off with the keyboard to keep the wheel with symbols only and hide the tables from sight (screen readers still get
     them); the choice is remembered in the browser. Try it at 390 px (the wheel scales and "2×" zooms), in dark mode and in
     Windows high-contrast or print preview.
+
+31a. **The chart at a glance and the print view (M7.4, ADR-0072):** open a person with a birth date, time and gender. Between About and the
+    exports card, **The chart at a glance** shows a small drawing of the chart you looked at last in Birth charts (the first time: Western,
+    else 紫微, else 八字), three or four plain facts (the Sun, Moon and Ascendant signs; 命宫, 五行局 and 命主; 日主 and the four pillars) and
+    the line "This is a calculation, not an interpretation." The drawing is made from the live calculation only once the card scrolls into
+    view, nothing is stored, and the chart you pick is remembered on this device. **Open charts** jumps to Birth charts on that chart. Try a
+    person with no birth data (the card says what to add and links to the birth fields), an unknown time (it says Seshatlas never guesses
+    one), an approximate time (a note says the hours may be wrong), no gender (the Western chart is still drawn), a pet, and a person in the
+    trash (the explanation only). In Birth charts every chart has a **Print view** link: a plain page with the name, the chart, the date it
+    is read at, the drawing in black on white and every table. **Print or save as PDF** opens the browser's own dialog (the browser makes
+    the file); **Back to the person** returns. It is your own screen, not an export, so it is not recorded under "What has left the
+    system", and the printout holds the name, birth data and place: keep it private. Try the print preview (A4), dark mode (the page stays
+    white) and 390 px (the picture scrolls inside its own region).
 
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),
