@@ -585,7 +585,7 @@ export default {
   'charts.export.button': 'Save as a picture',
   'charts.export.title': 'Save this chart as a picture',
   'charts.export.lead':
-    'Makes an SVG file of the chart as it is on the page now. Nothing is saved until you choose Download.',
+    'Makes a picture file of the chart as it is on the page now, as an SVG or a PNG. Nothing is saved until you choose Download.',
   'charts.export.kind.western': 'Western wheel',
   'charts.export.kind.ziwei': '紫微斗数 palaces',
   'charts.export.kind.bazi-pillars': '八字 pillars',
@@ -649,13 +649,46 @@ export default {
     'The Ascendant and the Midheaven are in the picture. With the birth time they show where this person was born, to within about a kilometre.',
   'charts.export.leaves.anyone': 'Anyone who gets the file can read all of this.',
   'charts.export.leaves.record':
-    'Saving is recorded under “What has left the system about this entry”: when, which chart, the colours and the header. The record does not hold the picture. The preview records nothing.',
+    'Saving is recorded under “What has left the system about this entry”: when, which chart, the file type, the colours and the header. The record does not hold the picture. The preview records nothing.',
   'charts.export.leaves.clean':
-    '{header, select, full {The file holds no name, no alias and no latitude or longitude.} other {The file holds no name, no alias, no place name and no latitude or longitude.}} It is only drawn shapes and text: no script, no links, no hidden data fields and no metadata.',
+    '{header, select, full {The file holds no name, no alias and no latitude or longitude.} other {The file holds no name, no alias, no place name and no latitude or longitude.}} {format, select, png {It is only pixels, with no embedded metadata: no EXIF, no XMP, no colour profile and no text chunks.} other {It is only drawn shapes and text: no script, no links, no hidden data fields and no metadata.}}',
   'charts.export.record.format':
-    '{format, select, svg {Saved as an SVG file} png {Saved as a PNG file} other {Saved as a file}}',
+    '{format, select, svg {Saved as an SVG file} png {Saved as a PNG picture} other {Saved as a file}}',
   'charts.export.record.what':
     '{chart}, {theme, select, light {light} dark {dark} print {print} other {}} colours, {header, select, minimal {minimal header} label {header with label} full {full header} other {header}}, read as of {date}',
   'charts.export.footNote':
     'Anyone who gets this file can read the birth date and time it shows. Everything it shows is listed under “What this file shows”.',
+  // SVG or PNG, and how the text is drawn (M7.6b, ADR-0074)
+  'charts.export.format': 'File type',
+  'charts.export.format.svg': 'SVG',
+  'charts.export.format.png': 'PNG',
+  'charts.export.format.svgHint':
+    'A vector file, sharp at any size. Opens in a browser or a drawing program.',
+  'charts.export.format.pngHint':
+    'A picture made of pixels, for slides, chats and anywhere an SVG is not taken.',
+  'charts.export.text': 'Text in the picture',
+  'charts.export.text.shapes': 'Text drawn as shapes',
+  'charts.export.text.shapesHint': 'Looks the same everywhere. This is the default.',
+  'charts.export.text.live': 'Editable text',
+  'charts.export.text.liveHint':
+    'May look different in other programs, which choose their own font.',
+  'charts.export.text.png':
+    'A PNG always has its text drawn as shapes, so it looks the same everywhere.',
+  'charts.export.size': 'Size',
+  'charts.export.size.small': 'Small, 1200 px',
+  'charts.export.size.medium': 'Medium, 2400 px',
+  'charts.export.size.large': 'Large, 4096 px',
+  'charts.export.sizeHint': 'Pixels on the long side. A larger size makes a larger file.',
+  'charts.export.background': 'Background',
+  'charts.export.background.paper': 'Paper colour',
+  'charts.export.background.transparent': 'Transparent',
+  'charts.export.backgroundHint':
+    'Transparent leaves out the paper colour. The lines and letters keep the colours chosen above.',
+  'charts.export.downloadPng': 'Download PNG',
+  'charts.export.refused.glyph':
+    '{cause, select, pack {A name from a chart data pack has a character that cannot be drawn as shapes. No picture was made. Choose an SVG with editable text.} both {The label or the birth place line in the header has a character that cannot be drawn as shapes (an uncommon Chinese character, for example). No picture was made.} other {The label in the header has a character that cannot be drawn as shapes. No picture was made.}}',
+  'charts.export.glyph.short': 'Use the short header',
+  'charts.export.glyph.live': 'Use editable text',
+  'charts.export.leaves.text':
+    '{mode, select, live {The text is real text: another program may show it in a different font, and it can be selected and searched.} png {The letters are part of the picture, so they cannot be selected or searched.} other {The letters are drawn as shapes, so they cannot be selected or searched. Only the title and description, which screen readers use, are plain text.}}',
 };

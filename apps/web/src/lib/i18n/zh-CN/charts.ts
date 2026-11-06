@@ -543,7 +543,8 @@ export default {
   // 把排盘存成图片（M7.5b，ADR-0073）
   'charts.export.button': '另存为图片',
   'charts.export.title': '把这张盘存成图片',
-  'charts.export.lead': '按页面上现在的样子，生成一个 SVG 文件。点“下载”之前，什么都不会保存。',
+  'charts.export.lead':
+    '按页面上现在的样子，生成一个图片文件（SVG 或 PNG）。点“下载”之前，什么都不会保存。',
   'charts.export.kind.western': '西方星盘',
   'charts.export.kind.ziwei': '紫微斗数命盘',
   'charts.export.kind.bazi-pillars': '八字四柱',
@@ -599,13 +600,41 @@ export default {
     '图中有上升点和天顶。配合出生时间，它们能显示此人的出生地，精确到约一公里。',
   'charts.export.leaves.anyone': '拿到文件的人都能读到以上内容。',
   'charts.export.leaves.record':
-    '保存会记录在“关于这个条目，有哪些内容离开了系统”之下：时间、哪张盘、配色和标题。记录里没有图片本身。预览不会留下记录。',
+    '保存会记录在“关于这个条目，有哪些内容离开了系统”之下：时间、哪张盘、文件类型、配色和标题。记录里没有图片本身。预览不会留下记录。',
   'charts.export.leaves.clean':
-    '{header, select, full {文件里没有姓名、别名，也没有经纬度。} other {文件里没有姓名、别名、地名，也没有经纬度。}}它只有画出来的图形和文字：没有脚本、没有链接、没有隐藏的数据字段，也没有元数据。',
+    '{header, select, full {文件里没有姓名、别名，也没有经纬度。} other {文件里没有姓名、别名、地名，也没有经纬度。}}{format, select, png {它只有像素，没有嵌入的元数据：没有 EXIF，没有 XMP，没有色彩配置文件，也没有文本块。} other {它只有画出来的图形和文字：没有脚本、没有链接、没有隐藏的数据字段，也没有元数据。}}',
   'charts.export.record.format':
-    '{format, select, svg {已存为 SVG 文件} png {已存为 PNG 文件} other {已存为文件}}',
+    '{format, select, svg {已存为 SVG 文件} png {已存为 PNG 图片} other {已存为文件}}',
   'charts.export.record.what':
     '{chart}，{theme, select, light {浅色} dark {深色} print {打印} other {}}配色，{header, select, minimal {精简标题} label {带标签的标题} full {完整标题} other {标题}}，推算至 {date}',
   'charts.export.footNote':
     '拿到这个文件的人都能读到它所呈现的出生日期与时间。它呈现的全部内容，都列在“这个文件会呈现什么”之下。',
+  // SVG 还是 PNG，以及文字怎么画（M7.6b，ADR-0074）
+  'charts.export.format': '文件类型',
+  'charts.export.format.svg': 'SVG',
+  'charts.export.format.png': 'PNG',
+  'charts.export.format.svgHint': '矢量文件，放大多少都清晰。可用浏览器或绘图程序打开。',
+  'charts.export.format.pngHint': '由像素组成的图片，适合放进幻灯片、聊天，或不接受 SVG 的地方。',
+  'charts.export.text': '图片里的文字',
+  'charts.export.text.shapes': '文字画成图形',
+  'charts.export.text.shapesHint': '在哪里看都一样。这是默认选项。',
+  'charts.export.text.live': '可编辑的文字',
+  'charts.export.text.liveHint': '在其他程序里看起来可能不同，因为它们会自己选字体。',
+  'charts.export.text.png': 'PNG 一律把文字画成图形，所以在哪里看都一样。',
+  'charts.export.size': '尺寸',
+  'charts.export.size.small': '小，1200 px',
+  'charts.export.size.medium': '中，2400 px',
+  'charts.export.size.large': '大，4096 px',
+  'charts.export.sizeHint': '长边的像素数。尺寸越大，文件也越大。',
+  'charts.export.background': '背景',
+  'charts.export.background.paper': '纸张颜色',
+  'charts.export.background.transparent': '透明',
+  'charts.export.backgroundHint': '“透明”会去掉纸张颜色。线条和文字仍用上面所选的配色。',
+  'charts.export.downloadPng': '下载 PNG',
+  'charts.export.refused.glyph':
+    '{cause, select, pack {图表数据包里的某个名称含有无法画成图形的字符。没有生成图片。请选择文字可编辑的 SVG。} both {标题里的标签或出生地一行含有无法画成图形的字符（例如生僻汉字）。没有生成图片。} other {标题里的标签含有无法画成图形的字符。没有生成图片。}}',
+  'charts.export.glyph.short': '改用精简标题',
+  'charts.export.glyph.live': '改用可编辑的文字',
+  'charts.export.leaves.text':
+    '{mode, select, live {文字是真正的文字：其他程序可能用另一种字体显示，也可以选取和搜索。} png {文字已是图片的一部分，所以无法选取或搜索。} other {文字被画成了图形，所以无法选取或搜索。只有标题和说明（供读屏软件使用）是普通文字。}}',
 } satisfies Catalog<typeof en>;

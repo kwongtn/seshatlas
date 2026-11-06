@@ -519,7 +519,8 @@ export default {
     '用於在紙上列印，或用瀏覽器存為 PDF。這是你自己的螢幕，不是匯出：不會留下任何記錄。姓名、出生資料和出生地與頁面上顯示的一樣，請妥善保管列印件。',
   'charts.export.button': '另存為圖片',
   'charts.export.title': '把這張盤存成圖片',
-  'charts.export.lead': '按頁面上現在的樣子，生成一個 SVG 檔案。點「下載」之前，什麼都不會儲存。',
+  'charts.export.lead':
+    '按頁面上現在的樣子，生成一個圖片檔案（SVG 或 PNG）。點「下載」之前，什麼都不會儲存。',
   'charts.export.kind.western': '西方星盤',
   'charts.export.kind.ziwei': '紫微斗數命盤',
   'charts.export.kind.bazi-pillars': '八字四柱',
@@ -575,13 +576,40 @@ export default {
     '圖中有上升點和天頂。配合出生時間，它們能顯示此人的出生地，精確到約一公里。',
   'charts.export.leaves.anyone': '拿到檔案的人都能讀到以上內容。',
   'charts.export.leaves.record':
-    '儲存會記錄在「關於這個條目，有哪些內容離開了系統」之下：時間、哪張盤、配色和標題。記錄裡沒有圖片本身。預覽不會留下記錄。',
+    '儲存會記錄在「關於這個條目，有哪些內容離開了系統」之下：時間、哪張盤、檔案類型、配色和標題。記錄裡沒有圖片本身。預覽不會留下記錄。',
   'charts.export.leaves.clean':
-    '{header, select, full {檔案裡沒有姓名、別名，也沒有經緯度。} other {檔案裡沒有姓名、別名、地名，也沒有經緯度。}}它只有畫出來的圖形和文字：沒有指令碼、沒有連結、沒有隱藏的資料欄位，也沒有後設資料。',
+    '{header, select, full {檔案裡沒有姓名、別名，也沒有經緯度。} other {檔案裡沒有姓名、別名、地名，也沒有經緯度。}}{format, select, png {它只有畫素，沒有嵌入的後設資料：沒有 EXIF，沒有 XMP，沒有色彩設定檔案，也沒有文本塊。} other {它只有畫出來的圖形和文字：沒有指令碼、沒有連結、沒有隱藏的資料欄位，也沒有後設資料。}}',
   'charts.export.record.format':
-    '{format, select, svg {已存為 SVG 檔案} png {已存為 PNG 檔案} other {已存為檔案}}',
+    '{format, select, svg {已存為 SVG 檔案} png {已存為 PNG 圖片} other {已存為檔案}}',
   'charts.export.record.what':
     '{chart}，{theme, select, light {淺色} dark {深色} print {列印} other {}}配色，{header, select, minimal {精簡標題} label {帶標籤的標題} full {完整標題} other {標題}}，推算至 {date}',
   'charts.export.footNote':
     '拿到這個檔案的人都能讀到它所呈現的出生日期與時間。它呈現的全部內容，都列在「這個檔案會呈現什麼」之下。',
+  'charts.export.format': '檔案類型',
+  'charts.export.format.svg': 'SVG',
+  'charts.export.format.png': 'PNG',
+  'charts.export.format.svgHint': '向量檔案，放大多少都清晰。可用瀏覽器或繪圖程式開啟。',
+  'charts.export.format.pngHint': '由畫素組成的圖片，適合放進幻燈片、聊天，或不接受 SVG 的地方。',
+  'charts.export.text': '圖片裡的文字',
+  'charts.export.text.shapes': '文字畫成圖形',
+  'charts.export.text.shapesHint': '在哪裡看都一樣。這是預設選項。',
+  'charts.export.text.live': '可編輯的文字',
+  'charts.export.text.liveHint': '在其他程式裡看起來可能不同，因為它們會自己選字型。',
+  'charts.export.text.png': 'PNG 一律把文字畫成圖形，所以在哪裡看都一樣。',
+  'charts.export.size': '尺寸',
+  'charts.export.size.small': '小，1200 px',
+  'charts.export.size.medium': '中，2400 px',
+  'charts.export.size.large': '大，4096 px',
+  'charts.export.sizeHint': '長邊的畫素數。尺寸越大，檔案也越大。',
+  'charts.export.background': '背景',
+  'charts.export.background.paper': '紙張顏色',
+  'charts.export.background.transparent': '透明',
+  'charts.export.backgroundHint': '「透明」會去掉紙張顏色。線條和文字仍用上面所選的配色。',
+  'charts.export.downloadPng': '下載 PNG',
+  'charts.export.refused.glyph':
+    '{cause, select, pack {圖表資料包裡的某個名稱含有無法畫成圖形的字元。沒有生成圖片。請選擇文字可編輯的 SVG。} both {標題裡的標籤或出生地一行含有無法畫成圖形的字元（例如生僻漢字）。沒有生成圖片。} other {標題裡的標籤含有無法畫成圖形的字元。沒有生成圖片。}}',
+  'charts.export.glyph.short': '改用精簡標題',
+  'charts.export.glyph.live': '改用可編輯的文字',
+  'charts.export.leaves.text':
+    '{mode, select, live {文字是真正的文字：其他程式可能用另一種字型顯示，也可以選取和搜尋。} png {文字已是圖片的一部分，所以無法選取或搜尋。} other {文字被畫成了圖形，所以無法選取或搜尋。只有標題和說明（供讀屏軟體使用）是普通文字。}}',
 } satisfies Record<string, string>;
