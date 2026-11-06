@@ -31,6 +31,9 @@ const TERM_EN: Readonly<Record<string, string>> = {
   冬至: 'Winter Solstice',
 };
 
+/** The English gloss of a 节气 name written Simplified (undefined for a word that is not one), for pages that print it beside the characters. */
+export const solarTermEn = (name: string): string | undefined => TERM_EN[name];
+
 const ZODIAC_EN: Readonly<Record<string, string>> = {
   鼠: 'Rat',
   牛: 'Ox',

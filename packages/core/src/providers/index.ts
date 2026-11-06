@@ -93,7 +93,7 @@ export {
   monthName as lunarMonthName,
   type SolarTermAt,
 } from './lunar.js';
-export { renderLunarBody } from './lunar-render.js';
+export { renderLunarBody, solarTermEn } from './lunar-render.js';
 export {
   MOON_OCTANTS,
   type MoonOctant,
