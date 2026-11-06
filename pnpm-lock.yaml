@@ -175,6 +175,9 @@ importers:
       opencc-js:
         specifier: ^1.4.2
         version: 1.4.2
+      opentype.js:
+        specifier: ^2.0.0
+        version: 2.0.0
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -2121,6 +2124,10 @@ packages:
   opencc-js@1.4.2:
     resolution: {integrity: sha512-EdcspgdROiCCZDM+jZR6Pa670xW+EW2QhctPBQ8gRjg6lrx4IHEl+2s+kt5izk/TkxVRgdWuFgaGkaEdIUfdaw==}
 
+  opentype.js@2.0.0:
+    resolution: {integrity: sha512-kCyjv6xdDY1W/jLWZ/L3QhhTlKUqDZMQ5+Jdlw12b3dXkKNpYBqqlMMj0YDQPShWFTMwgZI1hG14kN3XUDSg/A==}
+    hasBin: true
+
   parse5@8.0.1:
     resolution: {integrity: sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw==}
 
@@ -3645,6 +3652,8 @@ snapshots:
   on-exit-leak-free@2.1.2: {}
 
   opencc-js@1.4.2: {}
+
+  opentype.js@2.0.0: {}
 
   parse5@8.0.1:
     dependencies:

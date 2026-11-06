@@ -15,6 +15,7 @@
     "guard": "node scripts/check-no-randomness.mjs",
     "portability": "node scripts/check-sql-portability.mjs",
     "i18n:zh-tw": "tsx scripts/i18n-zh-tw.mjs",
+    "chart:outlines": "tsx scripts/build-chart-outlines.mjs",
     "typecheck": "\"$npm_execpath\" -r --if-present typecheck",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -28,6 +29,7 @@
     "@biomejs/biome": "^2.6.4",
     "@types/node": "^26.6.6",
     "opencc-js": "^1.4.2",
+    "opentype.js": "^2.0.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"
