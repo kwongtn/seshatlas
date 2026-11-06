@@ -9,8 +9,8 @@
   import { apiUrl, call } from '../api/client.svelte.js';
   import { resource } from '../api/resource.svelte.js';
   import ChartCard from '../charts/ChartCard.svelte';
-  import { CHART_TAB } from '../charts/copy.js';
   import EntityCharts from '../charts/EntityCharts.svelte';
+  import { chartRecordWords } from '../charts/records.js';
   import Badge from '../components/Badge.svelte';
   import Button from '../components/Button.svelte';
   import EmptyState from '../components/EmptyState.svelte';
@@ -20,7 +20,7 @@
   import SkyPanel from '../context/SkyPanel.svelte';
   import { errorCode, errorMessage } from '../errors.js';
   import { formatWhen, i18n, t } from '../i18n/index.svelte.js';
-  import { destinationLabel, formatDate, isToolCall, languageName } from '../llm/labels.js';
+  import { destinationLabel, isToolCall } from '../llm/labels.js';
   import Markdown from '../llm/Markdown.svelte';
   import ReadingRow from '../reading/ReadingRow.svelte';
   import { settings } from '../settings.svelte.js';
@@ -298,16 +298,11 @@
         <h3>{t('entities.left.exports')}</h3>
         <ul class="log">
           {#each d.left_system.exports as rec (rec.id)}
+            {@const words = rec.chart_ref ? chartRecordWords(rec, rec.chart_ref) : null}
             <li>
               <time datetime={rec.created_at}>{formatWhen(rec.created_at, tz)}</time>
-              <span>{destinationLabel(rec)}</span>
-              {#if rec.chart_ref}
-                <span>{t('entities.left.chartCopy', {
-                  chart: rec.chart_ref.providers.map((p) => t(CHART_TAB[p] ?? 'charts.title')).join(', '),
-                  date: formatDate(rec.chart_ref.as_of),
-                  language: languageName(rec.chart_ref.language),
-                })}</span>
-              {/if}
+              <span>{words ? words.where : destinationLabel(rec)}</span>
+              {#if words}<span>{words.what}</span>{/if}
               <span class="meta">{t('entities.left.redaction', { profile: t('llm.redaction', { profile: rec.redaction_profile }) })}</span>
               {#if !isToolCall(rec) && !rec.chart_ref}<span class="meta">{t('llm.variant', { variant: rec.variant })}</span>{/if}
               {#if rec.reading_id}

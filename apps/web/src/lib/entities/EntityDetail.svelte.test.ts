@@ -99,6 +99,25 @@ function fullDetail(): Detail {
             language: 'zh-TW',
           },
         }),
+        // A picture saved as a file (ADR-0071, ADR-0073): worded by destination and format, with only what chart_ref holds.
+        exportRecord({
+          id: '0192f3b2-7c1e-7e00-8000-0000000000e2',
+          reading_id: null,
+          reading_revision: null,
+          entity_ids: [ID],
+          prompt_ref: null,
+          destination: 'file',
+          chart_ref: {
+            kind: 'entity_chart',
+            providers: ['western-astrology'],
+            as_of: '2026-06-15',
+            language: 'en',
+            format: 'svg',
+            view: 'western',
+            theme: 'dark',
+            header: 'label',
+          },
+        }),
       ],
       entity_exports: [
         { id: eid(1, 'c'), created_at: AT, readings: 3, attachments: 1, bytes: 24_000 },
@@ -169,6 +188,14 @@ describe('EntityDetail', () => {
       /Birth chart as Markdown: 八字 · Four Pillars, read as of/,
     );
     expect(chartCopy).toHaveTextContent(/Jun 15, 2026/);
+    // The picture file: where it went and what it was (not “Copied”, not “as Markdown”), and nothing else about it.
+    expect(within(left).getByText('Saved as an SVG file')).toBeInTheDocument();
+    expect(
+      within(left).getByText(
+        'Western wheel, dark colours, header with label, read as of Jun 15, 2026',
+      ),
+    ).toBeInTheDocument();
+    expect(within(left).getAllByText('Copied')).toHaveLength(2);
     expect(within(left).getAllByRole('link', { name: 'Open the reading' })).toHaveLength(1);
     expect(within(left).getByRole('link', { name: 'Open the reading' })).toHaveAttribute(
       'href',
