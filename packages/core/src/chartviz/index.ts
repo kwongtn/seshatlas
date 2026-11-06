@@ -79,6 +79,7 @@ export {
   MAX_TITLE_LENGTH,
   type SvgOptions,
   sceneToSvg,
+  type TextOutliner,
 } from './svg.js';
 export { isTone, THEMES, type Theme, TONE_PALETTE, TONE_VAR, TONES, type Tone } from './tones.js';
 export {

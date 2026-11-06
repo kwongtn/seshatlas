@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./node": "./src/node.ts",
     "./chartviz": "./src/chartviz/index.ts",
+    "./chartviz/outlines": "./src/chartviz/outlines/index.ts",
     "./hant": "./src/i18n/hant.ts"
   },
   "scripts": {

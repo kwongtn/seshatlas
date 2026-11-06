@@ -4,8 +4,9 @@
 // metadata, comments, data-* attributes, var() or light-dark(). Numbers are rounded to 2 decimals before printing,
 // element and attribute order are fixed, and every text and attribute is escaped (& < > " '), so there is
 // nothing to sanitise afterwards. Keys, labels, titles and links of nodes are for the interactive renderer and are
-// not printed. Groups are transparent (their children are printed in place). Live text only for now: the
-// `script` hint of a text node is kept for the outlined mode (M7.6).
+// not printed. Groups are transparent (their children are printed in place). Text is LIVE (`<text>`, a font stack) or OUTLINED
+// (`textMode: 'outlines'`, ADR-0074): each text node becomes `<path>` data laid out by a `TextOutliner`, so a file needs no
+// fonts at all. The outline data lives in `./outlines` and is injected by the caller; this file never imports it.
 import { pathDataProblem } from './path-data.js';
 import {
   LAYER_NAMES,
@@ -26,7 +27,27 @@ export const MAX_TITLE_LENGTH = 2000;
 export const FONT_STACK =
   'Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif';
 
-export type SvgOptions = { mode: 'file'; theme: Theme };
+/**
+ * Lays one run of text out as path data on the baseline `y` (absolute coordinates, 2 decimals); empty when nothing is drawn.
+ * Implemented by `createOutliner` of `@seshatlas/core/chartviz/outlines`; it throws `OUTLINE_MISSING_GLYPH` for a character
+ * outside the closed set.
+ */
+export type TextOutliner = (
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  anchor: 'start' | 'middle' | 'end',
+) => string;
+
+export type SvgOptions =
+  | { mode: 'file'; theme: Theme; textMode?: 'live' }
+  | { mode: 'file'; theme: Theme; textMode: 'outlines'; outliner: TextOutliner };
+
+/** Outlined bold: a thin stroke in the text colour (the data holds the Regular weight only). */
+const BOLD_STROKE = 0.04;
+/** The halo behind outlined text, as wide as the live text's stroke. */
+const HALO_WIDTH = 3;
 
 const ESCAPES: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -54,13 +75,14 @@ function badText(s: string): boolean {
   return false;
 }
 
-function text(s: unknown, max: number): string {
+function checked(s: unknown, max: number): string {
   if (typeof s !== 'string') throw new SceneError('bad_text', 'text is not a string');
   if (s.length > max) throw new SceneError('too_large', `a text is longer than ${max} characters`);
   if (badText(s))
     throw new SceneError('bad_text', 'a text has a control or bidirectional character');
-  return esc(s);
+  return s;
 }
+const text = (s: unknown, max: number): string => esc(checked(s, max));
 
 /** A number rounded to 2 decimals (-0 becomes 0). */
 function num(x: unknown): string {
@@ -100,10 +122,49 @@ function stroke(
   ];
 }
 
-function element(n: SceneNode, theme: Theme, out: string[]): void {
+/** One outlined text node: the glyphs as one `<path>` (a halo path under it when the node has one). */
+function outlined(
+  n: Extract<SceneNode, { type: 'text' }>,
+  theme: Theme,
+  outliner: TextOutliner,
+  out: string[],
+): void {
+  if (!['start', 'middle', 'end'].includes(n.anchor))
+    throw new SceneError('bad_node', 'a text anchor is not valid');
+  const d = outliner(checked(n.text, MAX_TEXT_LENGTH), n.x, n.y + (n.dy ?? 0), n.size, n.anchor);
+  if (!d) return;
+  const turn = n.rotate ? `rotate(${num(n.rotate)} ${num(n.x)} ${num(n.y)})` : undefined;
+  const bold = n.weight === 'bold' ? num(n.size * BOLD_STROKE) : undefined;
+  if (n.halo) {
+    const halo = colour(n.halo, theme);
+    out.push(
+      `<path${attrs([
+        ['d', d],
+        ['fill', halo],
+        ['stroke', halo],
+        ['stroke-width', String(HALO_WIDTH)],
+        ['stroke-linejoin', 'round'],
+        ['transform', turn],
+      ])}/>`,
+    );
+  }
+  const ink = colour(n.tone, theme);
+  out.push(
+    `<path${attrs([
+      ['d', d],
+      ['fill', ink],
+      ['stroke', bold ? ink : undefined],
+      ['stroke-width', bold],
+      ['stroke-linejoin', bold ? 'round' : undefined],
+      ['transform', turn],
+    ])}/>`,
+  );
+}
+
+function element(n: SceneNode, theme: Theme, out: string[], outliner?: TextOutliner): void {
   switch (n.type) {
     case 'g':
-      for (const c of n.children) element(c, theme, out);
+      for (const c of n.children) element(c, theme, out, outliner);
       return;
     case 'path': {
       if (pathDataProblem(n.d) !== null) throw new SceneError('bad_path', 'a path is not valid');
@@ -126,6 +187,10 @@ function element(n: SceneNode, theme: Theme, out: string[]): void {
       );
       return;
     case 'text': {
+      if (outliner) {
+        outlined(n, theme, outliner, out);
+        return;
+      }
       if (!['start', 'middle', 'end'].includes(n.anchor))
         throw new SceneError('bad_node', 'a text anchor is not valid');
       const body = text(n.text, MAX_TEXT_LENGTH);
@@ -155,6 +220,15 @@ function element(n: SceneNode, theme: Theme, out: string[]): void {
 export function sceneToSvg(scene: Scene, options: SvgOptions): string {
   if (options.mode !== 'file' || !THEMES.includes(options.theme))
     throw new SceneError('bad_node', 'unknown output mode or theme');
+  const outliner = options.textMode === 'outlines' ? options.outliner : undefined;
+  if (options.textMode === 'outlines' && typeof outliner !== 'function')
+    throw new SceneError('bad_node', 'outlined text needs an outliner');
+  if (
+    options.textMode !== undefined &&
+    options.textMode !== 'live' &&
+    options.textMode !== 'outlines'
+  )
+    throw new SceneError('bad_node', 'unknown text mode');
   if (!/^s[0-9a-f]{8}$/.test(scene.id))
     throw new SceneError('bad_node', 'the scene id is not valid');
   const shown = scene.layers.filter((l) => !l.hidden);
@@ -173,7 +247,7 @@ export function sceneToSvg(scene: Scene, options: SvgOptions): string {
       ['viewBox', `0 0 ${num(scene.width)} ${num(scene.height)}`],
       ['role', 'img'],
       ['aria-labelledby', `${scene.id}-title ${scene.id}-desc`],
-      ['font-family', FONT_STACK],
+      ['font-family', outliner ? undefined : FONT_STACK],
     ])}>`,
     `<title id="${scene.id}-title">${title}</title>`,
     `<desc id="${scene.id}-desc">${desc}</desc>`,
@@ -182,7 +256,7 @@ export function sceneToSvg(scene: Scene, options: SvgOptions): string {
     if (!(LAYER_NAMES as readonly string[]).includes(layer.name))
       throw new SceneError('bad_node', 'a layer has an unknown name');
     out.push(`<g id="${layer.name}">`);
-    for (const n of layer.nodes) element(n, options.theme, out);
+    for (const n of layer.nodes) element(n, options.theme, out, outliner);
     out.push('</g>');
   }
   out.push('</svg>');

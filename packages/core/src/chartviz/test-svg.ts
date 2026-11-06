@@ -23,8 +23,15 @@ const FORBIDDEN: [string, RegExp][] = [
 ];
 const ELEMENTS = new Set(['svg', 'title', 'desc', 'g', 'path', 'line', 'circle', 'rect', 'text']);
 
-/** Asserts that `svg` is inside the closed vocabulary; `viewBox` is the expected one, such as `0 0 400 400`. */
-export function expectClosedSvg(svg: string, viewBox: string, where = ''): void {
+/**
+ * Asserts that `svg` is inside the closed vocabulary; `viewBox` is the expected one, such as `0 0 400 400`.
+ * `outlined` (ADR-0074): the text is path data, so there is no `<text` and no font stack either.
+ */
+export function expectClosedSvg(svg: string, viewBox: string, where = '', outlined = false): void {
+  if (outlined) {
+    expect(/<text/i.test(svg), `text element ${where}`).toBe(false);
+    expect(/font-family/i.test(svg), `font-family ${where}`).toBe(false);
+  }
   for (const [name, re] of FORBIDDEN) expect(re.test(svg), `${name} ${where}`).toBe(false);
   for (const m of svg.matchAll(/<\/?([A-Za-z][A-Za-z0-9]*)/g))
     expect(ELEMENTS.has(m[1] as string), m[1]).toBe(true);

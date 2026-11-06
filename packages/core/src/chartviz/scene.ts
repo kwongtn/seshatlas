@@ -133,7 +133,9 @@ export type SceneErrorCode =
   | 'bad_path'
   | 'bad_number'
   | 'bad_node'
-  | 'duplicate_key';
+  | 'duplicate_key'
+  // Outlined text (ADR-0074): a character outside the closed set. Never drawn as a box, never in another font.
+  | 'OUTLINE_MISSING_GLYPH';
 
 /** Every refusal of the scene builder and serializer: a code for the caller, a short message with no content in it. */
 export class SceneError extends Error {
