@@ -1,0 +1,34 @@
+// The chart this viewer looked at last (a tab of the Charts section), remembered on this device. The person-page card draws
+// that one; "Open charts" selects it; the Charts section opens on it. Storage can be blocked: then nothing is remembered.
+import type { ChartState } from '@seshatlas/core';
+import { readStored, writeStored } from './figure.js';
+
+export type Provider = ChartState['provider_id'];
+const KEY = 'seshatlas.charts.last';
+const known = (v: string | null): v is Provider =>
+  v === 'ziwei' || v === 'bazi' || v === 'western-astrology';
+
+export const lastChart = $state<{ provider: Provider | null }>({ provider: null });
+
+/** Reads the device's memory (call when a screen starts: it may have changed in another tab). */
+export function syncLastChart(): void {
+  const v = readStored(KEY);
+  lastChart.provider = known(v) ? v : null;
+}
+
+export function chooseChart(p: Provider): void {
+  lastChart.provider = p;
+  writeStored(KEY, p);
+}
+
+const isOk = (states: readonly ChartState[], p: Provider) =>
+  states.some((s) => s.provider_id === p && s.status === 'ok');
+
+/** The chart to show first: the one last looked at if it can be had, else Western, else 紫微, else 八字, else none. */
+export function preferredChart(
+  states: readonly ChartState[],
+  last: Provider | null,
+): Provider | null {
+  if (last && isOk(states, last)) return last;
+  return (['western-astrology', 'ziwei', 'bazi'] as const).find((p) => isOk(states, p)) ?? null;
+}

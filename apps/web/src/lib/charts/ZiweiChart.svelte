@@ -4,12 +4,7 @@
   // pin with 三方四正 and 飞化, ADR-0065 and ADR-0068), and the periods read at the as-of date. Star, palace and
   // stem-branch names are the calculation's own (its language, `lang` below); the labels follow the interface.
   import type { ZiweiPayload } from '@seshatlas/core';
-  import {
-    buildZiweiScene,
-    palaceBranch,
-    type ZiweiPeriodName,
-    type ZiweiStrings,
-  } from '@seshatlas/core/chartviz';
+  import { palaceBranch, type ZiweiPeriodName } from '@seshatlas/core/chartviz';
   import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
@@ -18,14 +13,23 @@
   import { neighbour, palacesFromSoul, ziweiText } from './payload.js';
   import SceneFigure from './SceneFigure.svelte';
   import StackedRows from './StackedRows.svelte';
+  import {
+    ZIWEI_OPTION_LABEL as OPTION_LABEL,
+    ZIWEI_PERIOD_LABEL as PERIOD_LABEL,
+    ziweiOptionValue,
+    ziweiScene,
+  } from './scene-words.js';
 
   let {
     payload,
     asOf,
     schoolLabel,
+    print = false,
   }: {
     payload: ZiweiPayload;
     asOf: string;
+    /** The print view: the picture is always drawn above the table and the choice is not offered. */
+    print?: boolean;
     /** The name of a school of a pack (id@version); the id when it is not known. */
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
   } = $props();
@@ -35,9 +39,11 @@
 
   const KEY = 'seshatlas.charts.ziwei.view';
   type View = 'table' | 'grid';
-  let view = $state<View>('table');
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let view = $state<View>(print ? 'grid' : 'table');
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
   try {
-    if (globalThis.localStorage?.getItem(KEY) === 'grid') view = 'grid';
+    if (!print && globalThis.localStorage?.getItem(KEY) === 'grid') view = 'grid';
   } catch {
     // Storage can be blocked; the table is the default.
   }
@@ -62,33 +68,7 @@
   const label = (p: (typeof rows)[number]) =>
     p.isBodyPalace ? t('charts.zw.bodyMark', { name: p.name }) : p.name;
   // "Options used": the labels and words of the Charts settings; a key or value this version does not know stays raw.
-  const OPTION_LABEL: Record<string, MessageKey> = {
-    fix_leap: 'charts.set.fixLeap',
-    algorithm: 'charts.set.algorithm',
-    true_solar_time: 'charts.set.trueSolar',
-    language: 'charts.set.language',
-    year_divide: 'charts.set.yearDivide',
-    horoscope_divide: 'charts.set.horoscopeDivide',
-    age_divide: 'charts.set.ageDivide',
-    late_zi_next_day: 'charts.opt.lateZi',
-    gender_other_as: 'charts.set.genderOther',
-  };
-  const OPTION_VALUE: Record<string, string> = {
-    algorithm: 'charts.set.algorithm.',
-    language: 'charts.set.language.',
-    year_divide: 'charts.set.divide.',
-    horoscope_divide: 'charts.set.divide.',
-    age_divide: 'charts.set.age.',
-    gender_other_as: 'charts.set.genderOther.',
-  };
-  const optionValue = (k: string, v: unknown): string => {
-    if (typeof v === 'boolean') return t(v ? 'charts.yes' : 'charts.no');
-    const prefix = OPTION_VALUE[k];
-    if (!prefix) return String(v ?? t('charts.zw.none'));
-    const key = `${prefix}${v ?? 'none'}` as MessageKey;
-    const text = t(key);
-    return text === key ? String(v) : text;
-  };
+  const optionValue = (k: string, v: unknown): string => ziweiOptionValue(t, k, v);
   const cd = $derived(payload.chart_data);
   const options = $derived(
     [
@@ -177,90 +157,14 @@
   const KEY_INDEX = new Map(Array.from({ length: 12 }, (_, i) => [palaceKey(i), i]));
   const flyFrom = $derived(pinned === null ? undefined : KEY_INDEX.get(pinned));
 
-  /** The character drawn for each 四化 in the language of the calculation (the table writes the same ones). */
-  const HUA = {
-    'zh-CN': { lu: '禄', quan: '权', ke: '科', ji: '忌' },
-    'zh-TW': { lu: '祿', quan: '權', ke: '科', ji: '忌' },
-    en: { lu: 'A', quan: 'B', ke: 'C', ji: 'D' },
-  } as const;
-  const PERIOD_LABEL: readonly [ZiweiPeriodName, MessageKey][] = [
-    ['natal', 'charts.zw.natal'],
-    ['decadal', 'charts.zw.decadal'],
-    ['age', 'charts.zw.minor'],
-    ['yearly', 'charts.zw.yearly'],
-    ['monthly', 'charts.zw.monthly'],
-    ['daily', 'charts.zw.daily'],
-    ['hourly', 'charts.zw.hourly'],
-  ];
-  const strings = $derived.by((): ZiweiStrings => {
-    // Where a word is followed by another in English, a space; a Chinese pair (阳男) runs together.
-    const gap = chartLanguage() === 'en' ? ' ' : '';
-    const mutagen = HUA[lang];
-    return {
-      title: t('charts.zw.fig.title'),
-      desc: t('charts.zw.fig.desc', { marks: Object.values(mutagen).join(english ? ', ' : '、') }),
-      note: t('charts.zw.fig.note'),
-      sep: english ? ', ' : '、',
-      soulMark: t('charts.zw.fig.life'),
-      bodyMark: t('charts.zw.fig.bodyTag'),
-      originalMark: t('charts.zw.fig.origin'),
-      soul: t('charts.zw.soul'),
-      bodyStar: t('charts.zw.body'),
-      fiveElements: t('charts.zw.five'),
-      yinYangGender: t('charts.zw.yinyang'),
-      lunar: t('charts.zw.lunar'),
-      solar: t('charts.zw.solar'),
-      time: t('charts.zw.hour'),
-      ganzhi: t('charts.zw.ganzhi'),
-      options: t('charts.options'),
-      yin: t('charts.zw.yin') + gap,
-      yang: t('charts.zw.yang') + gap,
-      male: t('charts.zw.male'),
-      female: t('charts.zw.female'),
-      yes: t('charts.yes'),
-      no: t('charts.no'),
-      none: t('charts.zw.none'),
-      pack: t('charts.zw.pack'),
-      school: t('charts.zw.school'),
-      builtIn: t('charts.we.packBuiltIn'),
-      optionLabels: Object.fromEntries(Object.entries(OPTION_LABEL).map(([k, m]) => [k, t(m)])),
-      periods: Object.fromEntries(
-        PERIOD_LABEL.map(([k, m]) => [k, t(m)]),
-      ) as ZiweiStrings['periods'],
-      mutagen,
-      mutagenName: {
-        lu: t('charts.zw.hua.lu'),
-        quan: t('charts.zw.hua.quan'),
-        ke: t('charts.zw.hua.ke'),
-        ji: t('charts.zw.hua.ji'),
-      },
-    };
-  });
-
-  // The scene shows the options and the school in the settings' words, like the line under the table.
-  const sceneSource = $derived<ZiweiPayload>({
-    ...payload,
-    options: Object.fromEntries(
-      Object.entries(payload.options).map(([k, v]) => [
-        k,
-        typeof v === 'boolean' ? v : optionValue(k, v),
-      ]),
-    ) as unknown as ZiweiPayload['options'],
-    chart_data: cd?.school ? { ...cd, school: schoolLabel?.(cd.pack, cd.school) ?? cd.school } : cd,
-  } as ZiweiPayload);
-  const scene = $derived.by(() => {
-    try {
-      return buildZiweiScene(sceneSource, {
-        strings,
-        layout,
-        period,
-        showGods: gods,
-        ...(flyFrom === undefined ? {} : { flyFrom }),
-      });
-    } catch {
-      return null; // a refused text leaves the table, which is the record, and no picture
-    }
-  });
+  const scene = $derived(
+    ziweiScene(payload, t, chartLanguage() === 'en', schoolLabel, {
+      layout,
+      period,
+      showGods: gods,
+      ...(flyFrom === undefined ? {} : { flyFrom }),
+    }),
+  );
 
   // A mark's label is its table row; in a period view the period's name for the palace goes first.
   const marks = $derived(
@@ -308,18 +212,20 @@
     </dl>
   </div>
 
-  <div class="view">
-    <Segmented
-      size="sm"
-      label={t('charts.zw.view')}
-      options={[
-        { value: 'table', label: t('charts.zw.viewTable') },
-        { value: 'grid', label: t('charts.zw.viewGrid') },
-      ]}
-      bind:value={view}
-      onchange={remember}
-    />
-  </div>
+  {#if !print}
+    <div class="view">
+      <Segmented
+        size="sm"
+        label={t('charts.zw.view')}
+        options={[
+          { value: 'table', label: t('charts.zw.viewTable') },
+          { value: 'grid', label: t('charts.zw.viewGrid') },
+        ]}
+        bind:value={view}
+        onchange={remember}
+      />
+    </div>
+  {/if}
 
   {#if view === 'grid' && scene}
     <SceneFigure

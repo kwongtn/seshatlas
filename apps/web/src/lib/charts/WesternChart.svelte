@@ -23,16 +23,19 @@
     birthHref?: string | undefined;
     /** The server's typed state of the houses (`latitude_missing` ...); the payload's own reason is the fallback. */
     houseState?: HousesState | null | undefined;
+    /** The print view: the written details are always there and the switch is not offered. */
+    print?: boolean;
   }
-  let { payload, asOf, birthHref, houseState }: Props = $props();
+  let { payload, asOf, birthHref, houseState, print = false }: Props = $props();
   const t = chartT();
   const lang = chartLang();
   const uid = $props.id();
 
   const KEY = 'seshatlas.charts.western.details';
   let details = $state(true);
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
   try {
-    if (globalThis.localStorage?.getItem(KEY) === '0') details = false;
+    if (!print && globalThis.localStorage?.getItem(KEY) === '0') details = false;
   } catch {
     // Storage can be blocked; the details are shown.
   }
@@ -131,7 +134,7 @@
     {:else if houses?.fallback === 'polar_latitude'}
       <p class="note">{t('charts.we.polar', { system: systemName(houses.system) })}</p>
     {/if}
-    <Switch label={t('charts.we.detailsToggle')} bind:checked={details} onchange={remember} />
+    {#if !print}<Switch label={t('charts.we.detailsToggle')} bind:checked={details} onchange={remember} />{/if}
     <ChartWheel {payload} minimal={!details} tableId="{uid}-tables" />
   {:else}
     <p class="meta">{t('charts.we.natalMissing')}</p>

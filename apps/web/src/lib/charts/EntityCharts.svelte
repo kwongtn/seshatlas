@@ -23,16 +23,16 @@
   import Tabs from '../components/Tabs.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { errorCode } from '../errors.js';
-  import { i18n, loadLocale, type MessageKey, type Params, t, tIn } from '../i18n/index.svelte.js';
+  import { i18n, loadLocale, t } from '../i18n/index.svelte.js';
   import { loadMethods } from '../methods/api.js';
   import { settings } from '../settings.svelte.js';
   import { toasts } from '../toast.svelte.js';
-  import BaziChart from './BaziChart.svelte';
+  import ChartView from './ChartView.svelte';
   import { CHART_TAB, type CopyLanguage, copyGate, copyLanguage } from './copy.js';
-  import { languageNote, provideChartLang, resolveChartLang } from './language.js';
-  import { baziPayload, westernPayload, ziweiPayload } from './payload.js';
-  import WesternChart from './WesternChart.svelte';
-  import ZiweiChart from './ZiweiChart.svelte';
+  import { chartFixes } from './fixes.js';
+  import { provideChartLang, resolveChartLang } from './language.js';
+  import { chooseChart, lastChart, syncLastChart } from './last-chart.svelte.js';
+  import { westernPayload } from './payload.js';
 
   interface Props {
     entity: EntityView;
@@ -48,15 +48,24 @@
   const stateOf = (id: Provider) => states.find((s) => s.provider_id === id);
 
   const anyOk = $derived(states.some((s) => s.status === 'ok'));
+  syncLastChart();
   // svelte-ignore state_referenced_locally (only the first tab shown is chosen from the states)
-  let selected = $state<Provider>(states.find((s) => s.status === 'ok')?.provider_id ?? 'ziwei');
+  let selected = $state<Provider>(
+    (lastChart.provider && stateOf(lastChart.provider)?.status === 'ok'
+      ? lastChart.provider
+      : states.find((s) => s.status === 'ok')?.provider_id) ?? 'ziwei',
+  );
+  // "Open charts" on the person-page card chooses a tab from outside.
+  $effect(() => {
+    const p = lastChart.provider;
+    if (p && stateOf(p)?.status === 'ok') selected = p;
+  });
 
   // The language of the charts (ADR-0058): a setting of the Charts group, remembered on the server, apart from the
   // interface language. The chart region (below) reads in it; the title, tabs, date and copy controls keep the interface.
   const choice = $derived(chartLanguageChoice(settings.current?.charts));
   const lang = $derived(resolveChartLang(choice, i18n.locale));
   provideChartLang({ lang: () => lang, chosen: () => choice !== 'auto' });
-  const tc = (key: MessageKey, params?: Params) => tIn(lang, key, params);
   // Traditional text comes from a table that loads on demand (it is already there with a Traditional interface).
   $effect(() => {
     if (lang === 'zh-TW') loadLocale('zh-TW').catch(() => {});
@@ -144,25 +153,7 @@
 
   // Where to fix a missing input.
   const edit = $derived(resolve('/entities/[id]/edit', { id: entity.id }));
-  const fixes = (reason: ChartReason | null): { href: string; label: string }[] => {
-    const settingsLink = {
-      href: `${resolve('/settings')}#charts`,
-      label: t('charts.fix.settings'),
-    };
-    switch (reason) {
-      case 'birth_missing':
-      case 'birth_time_unknown':
-      case 'date_out_of_range':
-        return [{ href: `${edit}#birth`, label: t('charts.fix.birth') }];
-      case 'gender_missing':
-        return [{ href: edit, label: t('charts.fix.gender') }];
-      case 'longitude_missing':
-      case 'latitude_missing':
-        return [{ href: `${edit}#birth`, label: t('charts.fix.place') }, settingsLink];
-      default:
-        return [settingsLink];
-    }
-  };
+  const fixes = (reason: ChartReason | null) => chartFixes(reason, entity.id);
 
   // Copy as Markdown: a sensitive export, gated like a bundle (copy.ts).
   const gate = $derived(
@@ -252,6 +243,7 @@
       return { id, label: stateOf(id)?.status === 'ok' ? name : t('charts.tabBlocked', { name }) };
     })}
     bind:selected
+    onchange={chooseChart}
   >
     {#snippet panel(id)}
       {@const st = stateOf(id)}
@@ -273,32 +265,9 @@
       {:else if !chart?.payload}
         <div aria-busy="true"><Skeleton lines={5} /><span class="visually-hidden" role="status">{t('charts.working')}</span></div>
       {:else}
-        {@const asOfDate = charts.data?.as_of ?? ''}
-        {@const zw = id === 'ziwei' ? ziweiPayload(chart.payload) : null}
-        {@const bz = id === 'bazi' ? baziPayload(chart.payload) : null}
-        {@const we = id === 'western-astrology' ? westernPayload(chart.payload) : null}
         {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
-        {@const note = languageNote(id, lang, we?.labels, choice !== 'auto')}
         <div class="body" aria-busy={charts.loading}>
-          <div class="region" {lang}>
-            {#if st.approximate_time}<p class="note">{tc('charts.approx')}</p>{/if}
-            {#each st.notes ?? [] as n (n.code)}
-              {#if n.code === 'pack_fallback'}
-                <p class="note">{tc('charts.packFallback', { reason: n.reason, wanted: n.wanted, used: n.in_use ?? tc('charts.we.packBuiltIn') })}</p>
-              {/if}
-            {/each}
-            {#if note}<p class="note">{tc(note)}</p>{/if}
-            {#if zw}
-              <ZiweiChart payload={zw} asOf={asOfDate} {schoolLabel} />
-            {:else if bz}
-              <BaziChart payload={bz} western={bzWestern} {schoolLabel} />
-            {:else if we}
-              <WesternChart payload={we} asOf={asOfDate} birthHref={`${edit}#birth`} houseState={st.houses} />
-            {:else}
-              <p class="meta">{tc('charts.failed')}</p>
-            {/if}
-            <p class="foot">{tc('sky.footer', { provider: chart.provider_id, version: chart.provider_version ?? '' })}</p>
-          </div>
+          <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} />
 
           {#if gate === 'ok'}
             <div class="copy">
@@ -366,20 +335,14 @@
       min-height: var(--tap);
     }
   }
-  .state,
-  .note {
+  .state {
     padding: var(--sp-3) var(--sp-4);
     border-radius: var(--r-md);
     background: var(--c-paper-sunken);
     font-size: var(--fs-sm);
-  }
-  .state {
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
-  }
-  .note {
-    background: var(--c-warning-soft);
   }
   .fixes {
     display: flex;
@@ -392,17 +355,11 @@
     align-items: center;
     min-height: var(--tap);
   }
-  .body,
-  .region {
+  .body {
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
     min-width: 0;
-  }
-  .foot {
-    color: var(--c-ink-muted);
-    font-size: var(--fs-xs);
-    font-style: italic;
   }
   .copy {
     display: flex;

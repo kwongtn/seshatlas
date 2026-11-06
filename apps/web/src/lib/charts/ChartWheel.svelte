@@ -6,13 +6,12 @@
   // touch. Every mark is named with the text of its table row, and the picture only shows calculations: the tables hold every
   // number. Without houses (no birth place) it is a planets-only wheel, with the reason in the picture and on the page.
   // `minimal` is the scene's `glyphs` density: symbols instead of names; the geometry and the label layout stay the same.
-  import { HOUSE_SYSTEMS, type WesternPayload, ZODIAC_SIGNS } from '@seshatlas/core';
+  import type { WesternPayload } from '@seshatlas/core';
   import {
     ASPECT_STYLE,
     type AspectKind,
     asOfDate,
     aspectKind,
-    buildWesternScene,
     DEFAULT_WESTERN_LAYERS,
     glyphPath,
     glyphStroke,
@@ -21,7 +20,6 @@
     TONE_VAR,
     WESTERN_LAYERS,
     type WesternLayer,
-    type WesternStrings,
     walkNodes,
   } from '@seshatlas/core/chartviz';
   import Button from '../components/Button.svelte';
@@ -30,6 +28,7 @@
   import { aspectName, bodyName } from './labels.js';
   import { chartLang, chartT } from './language.js';
   import SceneFigure from './SceneFigure.svelte';
+  import { westernScene } from './scene-words.js';
   import { type WesternTexts, westernMarks } from './western-marks.js';
 
   let {
@@ -81,61 +80,18 @@
     })),
   );
 
-  const strings = $derived<WesternStrings>({
-    title: t('charts.wheel.title'),
-    desc: t('charts.wheel.desc'),
-    asc: t('charts.wheel.asc'),
-    mc: t('charts.wheel.mc'),
-    retrograde: t('charts.wheel.retro'),
-    signs: Object.fromEntries(
-      ZODIAC_SIGNS.map((s) => [s, t(`charts.wheel.sign.${s}` as MessageKey)]),
-    ) as WesternStrings['signs'],
-    facts: t('charts.wheel.facts'),
-    housesWith: t('charts.wheel.housesWith'),
-    housesNone: t('charts.wheel.housesNone'),
-    systems: Object.fromEntries(
-      HOUSE_SYSTEMS.map((s) => [s, t(`charts.house.${s}` as MessageKey)]),
-    ) as NonNullable<WesternStrings['systems']>,
-    zodiac: {
-      tropical: t('charts.wheel.tropical'),
-      sidereal: t('charts.wheel.sidereal'),
-    },
-    noPlace: t('charts.wheel.noPlace'),
-    transitCaption: t('charts.wheel.transitCaption'),
-    transitDesc: t('charts.wheel.transitDesc'),
-    gridTitle: t('charts.wheel.gridTitle'),
-    gridDesc: t('charts.wheel.gridDesc'),
-    aspectLine: t('charts.wheel.aspectLine'),
-  });
-
-  const scene = $derived.by(() => {
-    const natal = natalOk;
-    if (!natal) return null;
-    const l = lang();
-    // The scene takes the finished names in the chart language (a Traditional rendering of a Simplified name included).
-    const ids = new Set([
-      ...natal.aspects.map((a) => a.aspect),
-      ...(payload.transit_to_natal ?? []).map((a) => a.aspect),
-    ]);
-    const bodies = Object.fromEntries(
-      [...natal.bodies, ...payload.transit].map((b) => [
-        b.body,
-        { [l]: bodyName(payload.labels, b.body, l) },
-      ]),
-    );
-    const aspects = Object.fromEntries(
-      [...ids].map((id) => [id, { [l]: aspectName(payload.labels, id, l).toLocaleLowerCase(l) }]),
-    );
-    return buildWesternScene(
-      { ...payload, labels: { ...payload.labels, bodies, aspects } },
-      {
-        strings,
-        density: minimal ? 'glyphs' : 'labelled',
-        language: l,
-        layers: Object.fromEntries(WESTERN_LAYERS.map((k) => [k, layerOn(k)])),
-      },
-    );
-  });
+  const scene = $derived(
+    westernScene(
+      payload,
+      t,
+      lang(),
+      minimal ? 'glyphs' : 'labelled',
+      Object.fromEntries(WESTERN_LAYERS.map((k) => [k, layerOn(k)])) as Record<
+        WesternLayer,
+        boolean
+      >,
+    ),
+  );
 
   // ---- marks: the text of a mark is the text of its table row ----
   const word = (key: string) => t(key as MessageKey);
