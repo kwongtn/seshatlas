@@ -1,0 +1,12 @@
+# kubectl apply -k deploy/kubernetes   (after creating the Secret, see secret.example.yaml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - statefulset.yaml
+  - service.yaml
+  # - ingress.yaml   # uncomment when you use an Ingress controller; or expose the Service your own way
+  # - networkpolicy.yaml   # optional: deny all egress, allow only the Ingress controller (EDIT its namespace first)
+# images:
+#   - name: seshatlas
+#     newName: registry.example.com/me/seshatlas
+#     newTag: "2026-11-05"

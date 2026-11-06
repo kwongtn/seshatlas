@@ -1,0 +1,76 @@
+# Seshatlas behind Caddy (automatic HTTPS). From this folder:
+#   mkdir -p secrets && openssl rand -base64 48 > secrets/session_secret && chmod 600 secrets/session_secret
+#   On Linux the container runs as uid 1000 (`node`): if your user is not uid 1000, also
+#   `sudo chown 1000 secrets/session_secret`, or the server stops at boot saying it cannot read the file.
+#   SESHATLAS_DOMAIN=journal.example.com docker compose up -d --build
+# Data lives in the `seshatlas-data` volume; back it up with `seshatctl backup` or a volume snapshot.
+services:
+  seshatlas:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        # Pin with NODE_IMAGE=node:24-bookworm-slim@sha256:<digest> in deploy/.env (see the Dockerfile).
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
+        # Optional: the OCI source label of the image (the same URL as SESHATLAS_SOURCE_URL below).
+        SOURCE_URL: ${SESHATLAS_SOURCE_URL:-}
+    image: seshatlas:latest
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SESHATLAS_PUBLIC_URL: https://${SESHATLAS_DOMAIN:?set SESHATLAS_DOMAIN}
+      SESHATLAS_TRUST_PROXY: "true"
+      SESHATLAS_SESSION_SECRET_FILE: /run/secrets/session_secret
+      SESHATLAS_DEFAULT_TZ: ${SESHATLAS_DEFAULT_TZ:-Asia/Kuala_Lumpur}
+      SESHATLAS_LOG_LEVEL: ${SESHATLAS_LOG_LEVEL:-info}
+      SESHATLAS_PROVIDERS: ${SESHATLAS_PROVIDERS:-lunar,moon}
+      # MCP and OAuth (docs/MCP-CLIENTS.md). Hosted connectors reach /mcp through this https URL.
+      # MCP is OFF until you switch it on in Settings (Connected apps). Leave this empty to let Settings decide;
+      # `true` or `false` here is an operator override that locks the switch in the app (ADR-0029).
+      SESHATLAS_MCP_ENABLED: ${SESHATLAS_MCP_ENABLED:-}
+      SESHATLAS_OAUTH_REDIRECT_ALLOW: ${SESHATLAS_OAUTH_REDIRECT_ALLOW:-}
+      # Loopback callbacks (http://127.0.0.1:<port>/...) match on any port, as RFC 8252 asks (ADR-0035); `false` = exact port.
+      SESHATLAS_OAUTH_LOOPBACK_ANY_PORT: ${SESHATLAS_OAUTH_LOOPBACK_ANY_PORT:-true}
+      # AGPL-3.0-only section 13: if other people use this server, give them the source code of this running version
+      # (your changes included). The About page links to this https URL. Example: https://git.example.org/me/seshatlas
+      SESHATLAS_SOURCE_URL: ${SESHATLAS_SOURCE_URL:-}
+      # Public age key (age1...) the nightly backups are encrypted to; the private key never comes here.
+      SESHATLAS_BACKUP_AGE_RECIPIENT: ${SESHATLAS_BACKUP_AGE_RECIPIENT:-}
+    secrets:
+      - session_secret
+    volumes:
+      - seshatlas-data:/data
+    expose:
+      - "8787"
+
+  caddy:
+    # Pin with CADDY_IMAGE=caddy:2@sha256:<digest> in deploy/.env.
+    image: ${CADDY_IMAGE:-caddy:2}
+    restart: unless-stopped
+    depends_on:
+      seshatlas:
+        condition: service_healthy
+    environment:
+      SESHATLAS_DOMAIN: ${SESHATLAS_DOMAIN:?set SESHATLAS_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+secrets:
+  session_secret:
+    file: ./secrets/session_secret
+
+volumes:
+  seshatlas-data:
+  caddy-data:
+  caddy-config:

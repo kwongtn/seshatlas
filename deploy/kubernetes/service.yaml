@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: seshatlas
+  labels:
+    app.kubernetes.io/name: seshatlas
+spec:
+  selector:
+    app.kubernetes.io/name: seshatlas
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

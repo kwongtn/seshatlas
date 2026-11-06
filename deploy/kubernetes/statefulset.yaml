@@ -1,0 +1,102 @@
+# Seshatlas on Kubernetes: ONE replica with its own block volume for /data (SQLite in WAL mode).
+# Never raise `replicas` above 1 and never put /data on NFS, SMB/CIFS or any other network file system:
+# SQLite WAL needs real file locking and shared memory, and two writers corrupt the database.
+# Edit the values marked EDIT, create the Secret (secret.example.yaml), then `kubectl apply -k deploy/kubernetes`.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: seshatlas
+  labels: &labels
+    app.kubernetes.io/name: seshatlas
+spec:
+  replicas: 1
+  serviceName: seshatlas
+  # A StatefulSet stops the old pod before it starts the new one, which is what a single SQLite writer needs
+  # (a Deployment's rolling update would run two pods on the same data for a moment). Updates mean a short outage.
+  podManagementPolicy: OrderedReady
+  updateStrategy:
+    type: RollingUpdate
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000 # the image's `node` user
+        runAsGroup: 1000
+        fsGroup: 1000 # makes the volume and the mounted secret readable by uid 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: seshatlas
+          image: seshatlas:latest # EDIT: your registry/tag (or use `images:` in kustomization.yaml)
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8787
+          env:
+            - name: SESHATLAS_PUBLIC_URL
+              value: https://journal.example.com # EDIT: the https address people use (needed for MCP and OAuth)
+            - name: SESHATLAS_TRUST_PROXY
+              value: "true" # exactly one trusted proxy in front (the Ingress controller)
+            - name: SESHATLAS_SESSION_SECRET_FILE
+              value: /run/secrets/seshatlas/session_secret
+            - name: SESHATLAS_DEFAULT_TZ
+              value: Asia/Kuala_Lumpur # EDIT
+            # AGPL-3.0-only section 13: where you offer the source of the version you run (https). See docs/LICENSING.md.
+            # - name: SESHATLAS_SOURCE_URL
+            #   value: https://git.example.org/me/seshatlas
+            # Public age key (age1...) the nightly backups are encrypted to; the private key never goes into the cluster.
+            # - name: SESHATLAS_BACKUP_AGE_RECIPIENT
+            #   value: age1...
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          # Boot runs the database migrations; give it time before liveness starts counting.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+            - { name: secrets, mountPath: /run/secrets/seshatlas, readOnly: true }
+      volumes:
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 128Mi }
+        - name: secrets
+          secret:
+            secretName: seshatlas
+            defaultMode: 0440
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        # EDIT: a block-storage class (EBS gp3, GCE PD, Azure Disk, Ceph RBD, Longhorn, local-path ...), never an NFS/SMB class.
+        # storageClassName: standard
+        resources:
+          requests:
+            storage: 5Gi

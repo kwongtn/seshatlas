@@ -1,0 +1,16 @@
+# BuildKit reads this for deploy/Dockerfile (context = repository root). Host node_modules hold
+# native binaries for the host OS; the image installs its own.
+**/node_modules
+**/dist
+**/build
+**/.svelte-kit
+**/coverage
+**/playwright-report
+**/test-results
+.data
+**/*.sqlite
+**/*.sqlite-*
+.git
+.env
+.env.*
+deploy/secrets

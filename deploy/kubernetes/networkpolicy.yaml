@@ -1,0 +1,23 @@
+# Optional; not listed in kustomization.yaml because it needs your ingress controller's namespace (EDIT) and a CNI that enforces
+# NetworkPolicy (Calico, Cilium, ...). The server makes NO outbound connections of its own (no fetch, no webhooks, no telemetry),
+# so this denies all egress: a pod that is taken over has nowhere to send the diary. Ingress is allowed only from the controller.
+# Probes come from the kubelet on the node and are not blocked. Add `# - networkpolicy.yaml` to kustomization.yaml when ready.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: seshatlas
+  labels:
+    app.kubernetes.io/name: seshatlas
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: seshatlas
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx # EDIT: the namespace of your Ingress controller
+      ports:
+        - { protocol: TCP, port: 8787 }
+  egress: [] # nothing leaves the pod

@@ -1,0 +1,45 @@
+# TLS termination for Seshatlas. Caddy obtains and renews the certificate for SESHATLAS_DOMAIN and
+# overwrites any X-Forwarded-* headers a client sends, so the server can trust them
+# (SESHATLAS_TRUST_PROXY=true). The server sets CSP, HSTS and the other security headers itself.
+{$SESHATLAS_DOMAIN} {
+	# The MCP endpoint and the OAuth endpoints (ADR-0021, ADR-0022): small bodies, no compression and
+	# no buffering (a response may be a server-sent event stream), no response timeout.
+	@mcp path /mcp /mcp/* /oauth/* /.well-known/*
+	handle @mcp {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy seshatlas:8787 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+
+		request_body {
+			# Pack zips may be up to 128 MiB (LIMITS.pack_zip_bytes); the server enforces the exact limits.
+			max_size 130MB
+		}
+
+		reverse_proxy seshatlas:8787
+	}
+
+	log {
+		output stdout
+		# Request lines only; never bodies, cookies, bearer tokens or tokens in a query string.
+		format filter {
+			wrap console
+			request>uri query {
+				delete token
+				delete access_token
+				delete code
+				delete code_challenge
+				delete state
+				delete request
+			}
+			request>headers>Cookie delete
+			request>headers>Authorization delete
+		}
+	}
+}

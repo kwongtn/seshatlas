@@ -1,0 +1,29 @@
+# Optional. Any Ingress controller works; this one assumes ingress-nginx and cert-manager (EDIT the class, host
+# and issuer for yours). Seshatlas needs https in front: cookies are Secure and MCP hosted connectors refuse http.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: seshatlas
+  labels:
+    app.kubernetes.io/name: seshatlas
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt # EDIT
+    nginx.ingress.kubernetes.io/proxy-body-size: 130m # pack zips may be 128 MiB (the server enforces its own limits)
+    nginx.ingress.kubernetes.io/proxy-buffering: "off" # MCP answers may be a server-sent event stream
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+spec:
+  ingressClassName: nginx # EDIT
+  tls:
+    - hosts: [journal.example.com] # EDIT
+      secretName: seshatlas-tls
+  rules:
+    - host: journal.example.com # EDIT (must equal SESHATLAS_PUBLIC_URL)
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: seshatlas
+                port:
+                  name: http
