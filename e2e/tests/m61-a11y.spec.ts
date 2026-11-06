@@ -52,7 +52,7 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
     async (page) => {
       await page.goto('/settings#charts');
       await expect(page.locator('#charts')).toBeVisible();
-      await expect(page.locator('#charts fieldset.group:not(.bodies)')).toHaveCount(3);
+      await expect(page.locator('#charts fieldset.group:not(.bodies)')).toHaveCount(4); // the language, then 紫微, 八字 and western
       await expect(page.locator('#charts select').first()).toBeVisible();
     },
   ],

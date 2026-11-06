@@ -255,6 +255,20 @@ Also unreviewed: card-language names for decks (a deck that ships no `zh-TW` ent
 (農曆, 閏月, 節氣), and the hexagram names the I Ching pack writes in Simplified (既济 shows as 既濟). The classical judgment
 and line texts are not converted.
 
+## Chart language (ADR-0058, 2026-11-06)
+
+New zh-CN text, written by an agent and not yet read by you. zh-TW is generated from it.
+
+| Where | Current wording | Concern or question | Suggested alternative | Status |
+|---|---|---|---|---|
+| `charts.lang.label` (control on the Birth charts section) | 排盘语言 | "排盘" is the word the Charts settings already use for "chart". | 命盘语言 | pending |
+| `charts.lang.auto` | 与界面相同 | Short for the narrow control; "界面" is the interface word used elsewhere. | 跟随界面语言 | pending |
+| `charts.lang.note.ziwei` | 英文的星曜与宫位名称是排盘库的意译，中文名称才是通行的叫法。 | "通行的叫法" (the standard names) is a claim about usage. | 英文的星曜与宫位名称是排盘库的意译；以中文名称为准。 | pending |
+| `charts.lang.note.bazi` | 八字术语本身就是中文，所以这里保持中文；英文只为十神和五行加上注释。 | "注释" for a gloss; 十神 and 五行 are the terms the chart already uses. | none given | pending |
+| `charts.lang.note.western` | 正在使用的排盘数据包里，部分星体或相位没有这种语言的名称，这些名称显示为英文。 | "数据包" is the pack word of Settings, Packs. | none given | pending |
+| `charts.lang.setHint` | 用于排盘中的文字（星曜与宫位名称、行星与星座、八字术语、表头和说明）…… | Long; lists what changes on purpose. | none given | pending |
+| `charts.copy.langAuto` | 与排盘语言相同 | Replaces 界面语言: the copy now follows the chart language. | none given | pending |
+
 ## How to resolve an item
 
 1. Find the row. The "Where" column gives the file and key. For a hexagram, the number is in `hexagrams.yaml`. For a card, it is the

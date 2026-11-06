@@ -150,6 +150,10 @@ test('the chart tabs and the as-of date work with the keyboard alone', async ({ 
   await keys.press('Enter');
   await expect(asOf).not.toHaveValue('2024-06-15');
 
+  // The chart language (ADR-0058) is one tab stop between the date and the tabs: the checked radio.
+  await keys.press('Tab');
+  await expect(charts(page).getByRole('radio', { name: 'Same as interface' })).toBeFocused();
+
   // The tabs: one tab stop, arrows move and select, Home and End jump, the selected tab is the stop.
   await keys.press('Tab');
   await expect(tabs(page).first()).toBeFocused();
@@ -201,7 +205,7 @@ test.describe('on a phone', () => {
       await openChart(page, s.mira, 0, true);
       await expect(charts(page).locator('ul[aria-labelledby]:visible').first()).toBeVisible();
       await expect(charts(page).locator('table:visible')).toHaveCount(0); // 紫微斗数 has only blocks on a phone
-      await expect(charts(page).getByRole('radio')).toHaveCount(0);
+      await expect(charts(page).getByRole('radio')).toHaveCount(4); // only the chart language: no table/grid switch
       const list = charts(page).getByRole('tablist');
       const fits = await list.evaluate((el) => ({
         scrolls: el.scrollWidth > el.clientWidth,
