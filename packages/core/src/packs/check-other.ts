@@ -1,0 +1,159 @@
+// Prompt and method pack semantics (SPEC §6.6, §6.7).
+import { ichingDataProblems } from '../methods/iching-data.js';
+import { baziDataIssues } from '../providers/chart-data-bazi.js';
+import { ziweiDataIssues } from '../providers/chart-data-ziwei.js';
+import { westernDataProblems } from '../providers/western-data.js';
+import { BUILTIN_ADAPTERS } from './context.js';
+import { packFileKind } from './files.js';
+import {
+  type Doc,
+  duplicates,
+  has,
+  missingHint,
+  type Run,
+  readJson,
+  readYaml,
+  report,
+  reportAt,
+  resolveRef,
+} from './run.js';
+import type { LoadedMethod, LoadedPrompts, MethodManifest, PromptsManifest } from './types.js';
+
+export function checkPrompts(run: Run, doc: Doc<PromptsManifest>, base: string): LoadedPrompts {
+  const { blocks, templates = [] } = doc.value;
+  blocks.forEach((b, i) => {
+    const prefix = b.id.split('.', 1)[0];
+    if (prefix !== b.category) {
+      reportAt(
+        run,
+        doc,
+        `/blocks/${i}/id`,
+        'PROMPT_BLOCK_PREFIX',
+        `Block \`${b.id}\` has \`category: ${b.category}\` but its id starts with \`${prefix}.\`.`,
+        `Rename it to \`${b.category}.${b.id.slice((prefix ?? '').length + 1)}\` or change the category.`,
+      );
+    }
+  });
+  for (const [id, idx] of duplicates(blocks, (b) => b.id)) {
+    for (const i of idx.slice(1))
+      reportAt(
+        run,
+        doc,
+        `/blocks/${i}/id`,
+        'PROMPT_BLOCK_DUPLICATE',
+        `Block id \`${id}\` is defined ${idx.length} times.`,
+      );
+  }
+  for (const [id, idx] of duplicates(templates, (t) => t.id)) {
+    for (const i of idx.slice(1))
+      reportAt(
+        run,
+        doc,
+        `/templates/${i}/id`,
+        'PROMPT_TEMPLATE_DUPLICATE',
+        `Template id \`${id}\` is defined ${idx.length} times.`,
+        'Bump `version` on one template instead of reusing the id.',
+      );
+  }
+  const ids = new Set(blocks.map((b) => b.id));
+  templates.forEach((t, i) => {
+    t.blocks.forEach((id, j) => {
+      if (!ids.has(id))
+        reportAt(
+          run,
+          doc,
+          `/templates/${i}/blocks/${j}`,
+          'PROMPT_TEMPLATE_UNKNOWN_BLOCK',
+          `Template \`${t.id}\` uses block \`${id}\`, which this pack does not define.`,
+          'It renders only if another installed prompt pack defines it.',
+        );
+    });
+  });
+  return { kind: 'prompts', path: doc.path, base, manifest: doc.value };
+}
+
+export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): LoadedMethod {
+  const method = doc.value;
+  const adapters = run.ctx.adapters ?? BUILTIN_ADAPTERS;
+  if (!adapters.includes(method.adapter)) {
+    reportAt(
+      run,
+      doc,
+      '/adapter',
+      'METHOD_ADAPTER_UNKNOWN',
+      `No method adapter \`${method.adapter}\` is registered; new adapters need code (SPEC §6.6).`,
+      `Registered adapters: ${adapters.map((a) => `\`${a}\``).join(', ')}.`,
+    );
+  }
+  const loaded: LoadedMethod = { kind: 'method', path: doc.path, base, manifest: method, data: {} };
+  const file = (ref: string, pointer: string) => {
+    const path = resolveRef(base, ref);
+    if (has(run, path)) return path;
+    reportAt(
+      run,
+      doc,
+      pointer,
+      'FILE_MISSING',
+      `\`${ref}\` does not exist in the pack.`,
+      missingHint(run, path),
+    );
+    return undefined;
+  };
+  if (method.cast_schema !== undefined) {
+    const path = file(method.cast_schema, '/cast_schema');
+    if (path) {
+      const schema = readJson(run, path);
+      if (schema !== undefined) loaded.cast_schema = schema;
+    }
+  }
+  const data: [string, unknown][] = [];
+  method.data?.forEach((ref, i) => {
+    const path = file(ref, `/data/${i}`);
+    if (!path) return;
+    const kind = packFileKind(path);
+    const value =
+      kind === 'yaml'
+        ? readYaml(run, path)?.value
+        : kind === 'json'
+          ? readJson(run, path)
+          : undefined;
+    if (kind !== 'yaml' && kind !== 'json')
+      reportAt(
+        run,
+        doc,
+        `/data/${i}`,
+        'FILE_TYPE_NOT_ALLOWED',
+        `Method data \`${ref}\` must be YAML or JSON.`,
+      );
+    else if (value !== undefined) data.push([ref, value]);
+  });
+  loaded.data = Object.fromEntries(data);
+  // A table the adapter would read leniently (and so silently relabel casts) is refused here (ADR-0042).
+  if (method.adapter === 'iching')
+    for (const p of ichingDataProblems(loaded.data))
+      report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+  if (method.adapter === 'western-astrology')
+    for (const p of westernDataProblems(loaded.data))
+      report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+  // ziwei / bazi chart-data packs (ADR-0052): invalid tables are refused; star names the lists do not know are only warned about.
+  if (method.adapter === 'ziwei' || method.adapter === 'bazi') {
+    const { problems, warnings } = (method.adapter === 'ziwei' ? ziweiDataIssues : baziDataIssues)(
+      loaded.data,
+    );
+    for (const p of problems)
+      report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+    for (const w of warnings)
+      report(run, 'METHOD_DATA_UNKNOWN_STAR', w.message, {
+        file: resolveRef(base, w.file) ?? w.file,
+      });
+  }
+  if (method.bundle_template !== undefined) {
+    const path = file(method.bundle_template, '/bundle_template');
+    if (path) {
+      run.used.add(path);
+      const text = run.text.get(path);
+      if (text !== undefined) loaded.bundle_template = text;
+    }
+  }
+  return loaded;
+}

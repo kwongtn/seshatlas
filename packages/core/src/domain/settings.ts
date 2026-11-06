@@ -1,0 +1,287 @@
+// Settings (SPEC §5.13, §8.5 saved filters, §10.1 token budget, §10.5 redaction defaults, §12.2).
+// MCP clients and their scopes join in M4.
+import { z } from 'zod';
+import { CARD_LANGUAGE_AUTO, DEFAULT_LOCALE_CHAIN } from '../i18n/i18n.js';
+import { AYANAMSAS, HOUSE_SYSTEMS } from '../providers/ephemeris.js';
+import { IanaTz, Locale, PackId, TemplateId, Timestamp } from './common.js';
+import { RedactionProfile } from './export.js';
+import { ReadingFilter } from './filter.js';
+
+/**
+ * UI locales (content locales are any BCP 47 tag). `zh-TW` (Traditional, Taiwan usage) was added by the
+ * owner's request after SPEC §14.5 listed it as "prepared" (ADR-0044); the SPEC itself is unchanged.
+ */
+export const UiLocale = z.enum(['en', 'zh-CN', 'zh-TW']);
+export type UiLocale = z.infer<typeof UiLocale>;
+
+export const SavedFilter = z.strictObject({
+  name: z.string().trim().min(1).max(80),
+  filter: ReadingFilter,
+});
+
+const unique = (xs: readonly string[]) => new Set(xs).size === xs.length;
+
+/**
+ * Chart options (SPEC §12.4-12.6, ADR-0046/0047/0054). Every key is optional on write and resolved with its
+ * default on read (`ChartSettings`); a change changes the providers' cache keys, so stored charts go stale.
+ * `late_zi_next_day` (above) is passed to 紫微 and (when on) 八字 as well. `gender_other_as` serves both of them.
+ * `null` clears a key: it is then not "explicit" and a chart-data school (ADR-0052) may decide it.
+ * Only a key the person set is passed to the provider (an explicit value beats the school's convention).
+ */
+const orb = z.number().min(0).max(30);
+/** A school, preset or body id of a chart-data pack (the pack's own ids: `[a-z][a-z0-9-]*`). */
+const packChoice = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/);
+const clearable = <T extends z.ZodType>(t: T) => t.nullable().optional();
+export const ChartSettingsInput = z.strictObject({
+  ziwei: z
+    .strictObject({
+      algorithm: clearable(z.enum(['default', 'zhongzhou'])),
+      fix_leap: clearable(z.boolean()),
+      true_solar_time: clearable(z.boolean()),
+      year_divide: clearable(z.enum(['normal', 'exact'])),
+      horoscope_divide: clearable(z.enum(['normal', 'exact'])),
+      age_divide: clearable(z.enum(['normal', 'birthday'])),
+      gender_other_as: z.enum(['female', 'male']).nullable().optional(),
+      /** Names in the chart: `auto` is zh-TW for a zh-TW interface or bundle language, else zh-CN (iztro's English names are a free translation). */
+      language: z.enum(['auto', 'zh-CN', 'zh-TW', 'en']).optional(),
+      /** A school of the active ziwei pack (ADR-0052); null or absent = the pack's default school. */
+      school: clearable(packChoice),
+    })
+    .optional(),
+  bazi: z
+    .strictObject({
+      school: clearable(packChoice),
+      /** 真太阳时 for the day and hour pillars (needs the birth longitude). */
+      bazi_true_solar_time: clearable(z.boolean()),
+      jie_boundary: clearable(z.enum(['exact', 'day'])),
+      /** 起运 by 3 days = 1 year (`three_days`) or to the minute. */
+      yun_method: clearable(z.enum(['three_days', 'minute'])),
+      /** 晚子时 for 八字 only; null = follow the app setting `late_zi_next_day` when it is on, else the school. */
+      late_zi_next_day: clearable(z.boolean()),
+      show_nayin: clearable(z.boolean()),
+      show_twelve_stages: clearable(z.boolean()),
+    })
+    .optional(),
+  western: z
+    .strictObject({
+      house_system: clearable(z.enum(HOUSE_SYSTEMS)),
+      zodiac: clearable(z.enum(['tropical', 'sidereal'])),
+      /** Used only with `zodiac: sidereal`. */
+      ayanamsa: clearable(z.enum(AYANAMSAS)),
+      node: clearable(z.enum(['true', 'mean'])),
+      lilith: clearable(z.enum(['none', 'mean', 'true'])),
+      /** Body ids of the active pack's bodies.yaml (chiron, ceres, pallas, juno, vesta); they need Swiss data files. */
+      extra_bodies: z.array(packChoice).max(16).nullable().optional(),
+      /** An orb preset of the active pack (`modern`, `traditional`, `tight`); null = the pack's default preset. */
+      orb_preset: clearable(packChoice),
+      minor_aspects: clearable(z.boolean()),
+      /** Orb overrides in degrees per aspect id of the pack, laid over the preset. A PATCH merges key by key; a null value removes one. */
+      orbs: z.record(packChoice, orb.nullable()).optional(),
+    })
+    .optional(),
+});
+export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
+
+/** The group with every default applied (what `GET /api/settings/charts` returns, plus `explicit` and `packs`). */
+export const ChartSettings = z.strictObject({
+  ziwei: z.strictObject({
+    algorithm: z.enum(['default', 'zhongzhou']),
+    fix_leap: z.boolean(),
+    true_solar_time: z.boolean(),
+    year_divide: z.enum(['normal', 'exact']),
+    horoscope_divide: z.enum(['normal', 'exact']),
+    age_divide: z.enum(['normal', 'birthday']),
+    gender_other_as: z.enum(['female', 'male']).nullable(),
+    language: z.enum(['auto', 'zh-CN', 'zh-TW', 'en']),
+    school: packChoice.nullable(),
+  }),
+  bazi: z.strictObject({
+    school: packChoice.nullable(),
+    bazi_true_solar_time: z.boolean(),
+    jie_boundary: z.enum(['exact', 'day']),
+    yun_method: z.enum(['three_days', 'minute']),
+    late_zi_next_day: z.boolean().nullable(),
+    show_nayin: z.boolean(),
+    show_twelve_stages: z.boolean(),
+  }),
+  western: z.strictObject({
+    house_system: z.enum(HOUSE_SYSTEMS),
+    zodiac: z.enum(['tropical', 'sidereal']),
+    ayanamsa: z.enum(AYANAMSAS),
+    node: z.enum(['true', 'mean']),
+    lilith: z.enum(['none', 'mean', 'true']),
+    extra_bodies: z.array(packChoice),
+    orb_preset: packChoice.nullable(),
+    minor_aspects: z.boolean(),
+    /** The overrides the person set (empty = the preset's own orbs). Not the effective orbs: those come from the pack (`GET /api/methods/:ref/data`). */
+    orbs: z.record(packChoice, orb),
+  }),
+});
+export type ChartSettings = z.infer<typeof ChartSettings>;
+
+/** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
+export const DEFAULT_CHART_SETTINGS: ChartSettings = {
+  ziwei: {
+    algorithm: 'default',
+    fix_leap: true,
+    true_solar_time: false,
+    year_divide: 'normal',
+    horoscope_divide: 'normal',
+    age_divide: 'normal',
+    gender_other_as: null,
+    language: 'auto',
+    school: null,
+  },
+  bazi: {
+    school: null,
+    bazi_true_solar_time: false,
+    jie_boundary: 'exact',
+    yun_method: 'three_days',
+    late_zi_next_day: null,
+    show_nayin: false,
+    show_twelve_stages: false,
+  },
+  western: {
+    house_system: 'placidus',
+    zodiac: 'tropical',
+    ayanamsa: 'lahiri',
+    node: 'true',
+    lilith: 'none',
+    extra_bodies: [],
+    orb_preset: null,
+    minor_aspects: false,
+    orbs: {},
+  },
+};
+
+/** The keys the person set (not null): a school's convention gives way to these. */
+const given = <T extends object>(o: T | undefined) =>
+  Object.fromEntries(
+    Object.entries(o ?? {}).filter(([, v]) => v !== undefined && v !== null),
+  ) as Partial<T>;
+
+/** `input` over the defaults, key by key. */
+export function resolveChartSettings(input: ChartSettingsInput | undefined): ChartSettings {
+  const d = DEFAULT_CHART_SETTINGS;
+  return {
+    ziwei: { ...d.ziwei, ...given(input?.ziwei) } as ChartSettings['ziwei'],
+    bazi: { ...d.bazi, ...given(input?.bazi) } as ChartSettings['bazi'],
+    western: {
+      ...d.western,
+      ...given(input?.western),
+      orbs: given(input?.western?.orbs) as ChartSettings['western']['orbs'],
+    } as ChartSettings['western'],
+  };
+}
+
+/**
+ * The keys the person set, as `group.key` (orbs: `western.orbs` when any override is set), in a fixed order.
+ * Only these are passed to a provider, so a school's conventions decide the others.
+ */
+export function explicitChartKeys(input: ChartSettingsInput | undefined): string[] {
+  const out: string[] = [];
+  for (const group of ['ziwei', 'bazi', 'western'] as const) {
+    const o = given(input?.[group] as object | undefined) as Record<string, unknown>;
+    for (const k of Object.keys(o)) {
+      if (group === 'western' && k === 'orbs')
+        if (Object.keys(given(o[k] as object)).length === 0) continue;
+      out.push(`${group}.${k}`);
+    }
+  }
+  return out;
+}
+
+const settingsFields = {
+  name: z.string().trim().min(1).max(100),
+  tz: IanaTz,
+  /**
+   * Legacy content locale chain (`["zh-CN", "zh-TW", "en"]`). Kept so existing databases, mirrors and
+   * clients still round-trip; since ADR-0020 nothing resolves text with it (`effectiveLocaleChain`
+   * does). Optional on write.
+   */
+  locale_chain: z
+    .array(Locale)
+    .min(1)
+    .max(10)
+    .refine(unique, { message: 'Locales repeat', params: { code: 'DUPLICATE' } })
+    .default(() => [...DEFAULT_LOCALE_CHAIN]),
+  ui_locale: UiLocale,
+  /** Language of card names, meanings and bundle text: `auto` follows `ui_locale`, else a BCP 47 tag. */
+  card_language: z.union([z.literal(CARD_LANGUAGE_AUTO), Locale]).default(CARD_LANGUAGE_AUTO),
+  /** Deck and spread ids (not refs): new readings pin the newest installed version. */
+  default_deck_id: PackId.nullable(),
+  default_spread_id: PackId.nullable(),
+  /** Daily-draw streak counters (SPEC §8.4); off by default. */
+  show_streaks: z.boolean(),
+  /** Default profile per destination; owner's own readings default to `none`. */
+  redaction_defaults: z.strictObject({ clipboard: RedactionProfile, file: RedactionProfile }),
+  /**
+   * How a new person or thing appears in exports until you choose otherwise (ADR-0024). The entity form
+   * starts from it; clients are never below `pseudonymize` whatever it says.
+   */
+  default_entity_redaction: RedactionProfile.default('none'),
+  bundle_defaults: z.strictObject({
+    template_id: TemplateId.nullable(),
+    max_tokens: z.int().min(500).max(60_000),
+  }),
+  saved_filters: z
+    .array(SavedFilter)
+    .max(50)
+    .refine((fs) => unique(fs.map((f) => f.name)), {
+      message: 'Saved filter names repeat',
+      params: { code: 'DUPLICATE' },
+    }),
+  /** lunar provider: 23:00–23:59 takes the next day's day 干支 (SPEC §12.2). */
+  late_zi_next_day: z.boolean().default(false),
+  /**
+   * SPEC §10.5 options of `pseudonymize` (and `strip` where they apply); off by default, except
+   * `redact_unlinked_names` (ADR-0031): under `pseudonymize` or `strip` the owner's own clipboard and file
+   * exports also replace the names of people who are not linked to the reading (MCP apps always do).
+   */
+  redaction_options: z
+    .strictObject({
+      keep_birth_data: z.boolean().default(false),
+      keep_locations: z.boolean().default(false),
+      coarsen_dates: z.enum(['month']).nullable().default(null),
+      /** Absent means on (older documents). Optional only so older callers still compile. */
+      redact_unlinked_names: z.boolean().optional(),
+    })
+    .default({
+      keep_birth_data: false,
+      keep_locations: false,
+      coarsen_dates: null,
+      redact_unlinked_names: true,
+    }),
+  /** Nightly backup and mirror export inside the server (SPEC §14.2); `backup_time` is local time in `tz`. */
+  backup_enabled: z.boolean().default(true),
+  backup_time: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm')
+    .default('03:30'),
+  /** How many backup archives to keep in `<data>/backups` (the newest N). */
+  backup_keep: z.int().min(1).max(60).default(7),
+  /**
+   * Method packs (ADR-0045): `active` maps a method adapter (`iching`) to the id of the method pack new readings use.
+   * Absent or without the adapter: the built-in. Only the person sets it; nothing changes it automatically.
+   */
+  method_packs: z
+    .strictObject({ active: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), PackId) })
+    .optional(),
+  /** Chart settings (ADR-0047). Absent means the defaults of `ChartSettings`; `GET/PATCH /api/settings/charts` read and merge. */
+  charts: ChartSettingsInput.optional(),
+};
+
+/** `PUT /api/settings` (whole document). */
+export const SettingsInput = z.strictObject(settingsFields);
+export type SettingsInput = z.input<typeof SettingsInput>;
+
+export const Settings = z.object({
+  ...settingsFields,
+  tz: z.string(),
+  /** Subscribe URL with its secret token, or null while the feed is off. */
+  ics_feed_url: z.string().nullable(),
+  /** Context providers computed at save time (`SESHATLAS_PROVIDERS`, operator setting; read-only). */
+  providers: z.array(z.string()),
+  updated_at: Timestamp,
+});
+export type Settings = z.infer<typeof Settings>;

@@ -1,0 +1,161 @@
+// RFC 9457 problem details with stable UPPER_SNAKE codes (ADR-0001). The server throws AppError and
+// serialises `toProblem()`; the API client turns problem+json bodies back into AppError.
+import { z } from 'zod';
+
+/** Every code with its HTTP status and a stable, generic title. Add codes; never change one's meaning. */
+export const ERRORS = {
+  BAD_REQUEST: [400, 'The request could not be read.'],
+  UNAUTHENTICATED: [401, 'Log in to continue.'],
+  AUTH_FAILED: [401, 'The passphrase was not accepted.'],
+  SETUP_CODE_INVALID: [401, 'The setup code was not accepted.'],
+  CSRF_FAILED: [403, 'The request failed the cross-site request check.'],
+  NOT_FOUND: [404, 'Not found.'],
+  METHOD_NOT_ALLOWED: [405, 'This method is not allowed here.'],
+  SETUP_REQUIRED: [409, 'Set up Seshatlas first.'],
+  SETUP_ALREADY_DONE: [409, 'Seshatlas is already set up.'],
+  REVISION_CONFLICT: [409, 'The reading changed since you loaded it.'],
+  READING_NOT_DELETED: [409, 'Move the reading to the trash before purging it.'],
+  INTERPRETATION_IMMUTABLE: [
+    409,
+    'A pasted or received interpretation keeps its text as received.',
+  ],
+  PACK_CONFLICT: [409, 'Another pack with this id is installed; choose replace or rename.'],
+  PACK_ALREADY_INSTALLED: [409, 'This pack version is already installed.'],
+  CONSENT_REQUIRED: [409, 'An entity in this export has not consented to LLM export.'],
+  ENTITY_NOT_DELETED: [409, 'Move the entity to the trash before purging it.'],
+  ENTITY_IN_USE: [
+    409,
+    'The entity is the querent or reader of readings; change or purge those readings first.',
+  ],
+  PSEUDONYM_TAKEN: [409, 'Another entity already uses this pseudonym.'],
+  OAUTH_REQUEST_CLOSED: [409, 'This authorization request has expired or was already decided.'],
+  INTERPRETATION_NOT_PENDING: [409, 'This interpretation is not waiting for review.'],
+  PERMISSION_REQUEST_CLOSED: [409, 'This permission request was already granted.'],
+  MCP_LOCKED_BY_OPERATOR: [
+    409,
+    'The server operator set SESHATLAS_MCP_ENABLED; it cannot be changed here.',
+  ],
+  JOB_RUNNING: [409, 'A backup is already running; wait for it to finish.'],
+  SESSION_CURRENT: [409, 'This is the session you are using; log out instead.'],
+  PAYLOAD_TOO_LARGE: [413, 'The upload is too large.'],
+  UNSUPPORTED_MEDIA_TYPE: [415, 'This file type is not supported.'],
+  VALIDATION_FAILED: [422, 'The request did not pass validation.'],
+  READING_INVALID: [422, 'The reading does not fit its method, deck or spread.'],
+  REFERENCE_INVALID: [422, 'A referenced record does not exist or belongs to another record.'],
+  PURGE_CONFIRMATION_MISMATCH: [422, 'The confirmation text does not match.'],
+  PACK_INVALID: [422, 'The pack did not pass validation.'],
+  RATE_LIMITED: [429, 'Too many attempts. Wait a moment and try again.'],
+  INTERNAL: [500, 'Something went wrong on the server.'],
+  BACKUP_FAILED: [500, 'The backup could not be written.'],
+  // Raised by the API client, never sent by the server.
+  RESPONSE_INVALID: [502, 'The server sent a response this app does not understand.'],
+  NETWORK_ERROR: [503, 'The server could not be reached.'],
+  SERVICE_UNAVAILABLE: [503, 'The server is not ready yet.'],
+} as const satisfies Record<string, readonly [number, string]>;
+
+export type ErrorCode = keyof typeof ERRORS;
+export const ErrorCode = z.enum(Object.keys(ERRORS) as [ErrorCode, ...ErrorCode[]]);
+
+export const PROBLEM_CONTENT_TYPE = 'application/problem+json';
+
+/** One finding inside a problem: a field error, an adapter error or a pack validator issue. */
+export const ProblemDetail = z.object({
+  /** UPPER_SNAKE: a Zod issue code (`INVALID_TYPE`), a domain rule (`POSITION_KEY_REQUIRED`) or a pack issue code. */
+  code: z.string(),
+  detail: z.string(),
+  /** RFC 6901 pointer prefixed by the request part: `/body/placements/0/role`, `/query/limit`. */
+  pointer: z.string().optional(),
+  /** Pack issues: file inside the pack and position. */
+  file: z.string().optional(),
+  line: z.int().optional(),
+  column: z.int().optional(),
+  hint: z.string().optional(),
+});
+export type ProblemDetail = z.infer<typeof ProblemDetail>;
+
+export const Problem = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.int().min(400).max(599),
+  code: ErrorCode,
+  detail: z.string().optional(),
+  instance: z.string().optional(),
+  errors: z.array(ProblemDetail).optional(),
+});
+export type Problem = z.infer<typeof Problem>;
+
+export function problemType(code: ErrorCode): string {
+  return `https://seshatlas.local/problems/${code.toLowerCase().replaceAll('_', '-')}`;
+}
+
+export interface AppErrorOptions {
+  detail?: string | undefined;
+  errors?: readonly ProblemDetail[] | undefined;
+  cause?: unknown;
+}
+
+export class AppError extends Error {
+  override readonly name = 'AppError';
+  readonly code: ErrorCode;
+  readonly status: number;
+  readonly detail: string | undefined;
+  readonly errors: readonly ProblemDetail[];
+
+  constructor(code: ErrorCode, options: AppErrorOptions = {}) {
+    const [status, title] = ERRORS[code];
+    super(
+      options.detail ?? title,
+      options.cause === undefined ? undefined : { cause: options.cause },
+    );
+    this.code = code;
+    this.status = status;
+    this.detail = options.detail;
+    this.errors = options.errors ?? [];
+  }
+
+  /** The response body. `detail` is for developers; the UI shows text for `code` in the user's locale. */
+  toProblem(): Problem {
+    const p: Problem = {
+      type: problemType(this.code),
+      title: ERRORS[this.code][1],
+      status: this.status,
+      code: this.code,
+    };
+    if (this.detail !== undefined) p.detail = this.detail;
+    if (this.errors.length) p.errors = [...this.errors];
+    return p;
+  }
+
+  static fromProblem(problem: Problem): AppError {
+    return new AppError(problem.code, { detail: problem.detail, errors: problem.errors });
+  }
+}
+
+export function isAppError(value: unknown): value is AppError {
+  return value instanceof AppError;
+}
+
+export type RequestPart = 'params' | 'query' | 'body' | 'response';
+
+function pointer(part: RequestPart, path: readonly PropertyKey[]): string {
+  const segments = path.map((s) => String(s).replaceAll('~', '~0').replaceAll('/', '~1'));
+  return `/${[part, ...segments].join('/')}`;
+}
+
+/**
+ * A Zod failure as VALIDATION_FAILED (or RESPONSE_INVALID for a response). Domain refinements put their
+ * code in `params.code`; other issues use Zod's code in UPPER_SNAKE.
+ */
+export function appErrorFromZod(error: z.ZodError, part: RequestPart): AppError {
+  const errors = error.issues.map((issue) => {
+    const custom = issue.code === 'custom' ? issue.params?.code : undefined;
+    return {
+      code: typeof custom === 'string' ? custom : issue.code.toUpperCase(),
+      detail: issue.message,
+      pointer: pointer(part, issue.path),
+    };
+  });
+  return part === 'response'
+    ? new AppError('RESPONSE_INVALID', { errors, cause: error })
+    : new AppError('VALIDATION_FAILED', { errors });
+}

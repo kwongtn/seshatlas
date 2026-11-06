@@ -1,0 +1,443 @@
+// The built-in western-astrology data, the same as packages/packs/methods/western-astrology/*.yaml (a test compares them).
+// Core is browser-safe and cannot read the pack folder, so the provider uses this when no pack data is passed
+// (`opts.chart_data`). Edit the YAML, then copy the change here; `western-data.test.ts` fails until they match.
+import type { WesternData } from './western-data.js';
+
+export const DEFAULT_WESTERN_DATA: WesternData = {
+  aspects: [
+    {
+      id: 'conjunction',
+      angle: 0,
+      kind: 'major',
+      names: {
+        en: 'conjunction',
+        'zh-CN': '合相',
+        'zh-TW': '合相',
+      },
+    },
+    {
+      id: 'semi-sextile',
+      angle: 30,
+      kind: 'minor',
+      names: {
+        en: 'semi-sextile',
+        'zh-CN': '半六分相',
+        'zh-TW': '半六分相',
+      },
+    },
+    {
+      id: 'semi-square',
+      angle: 45,
+      kind: 'minor',
+      names: {
+        en: 'semi-square',
+        'zh-CN': '半四分相',
+        'zh-TW': '半四分相',
+      },
+    },
+    {
+      id: 'sextile',
+      angle: 60,
+      kind: 'major',
+      names: {
+        en: 'sextile',
+        'zh-CN': '六分相',
+        'zh-TW': '六分相',
+      },
+    },
+    {
+      id: 'quintile',
+      angle: 72,
+      kind: 'minor',
+      names: {
+        en: 'quintile',
+        'zh-CN': '五分相',
+        'zh-TW': '五分相',
+      },
+    },
+    {
+      id: 'square',
+      angle: 90,
+      kind: 'major',
+      names: {
+        en: 'square',
+        'zh-CN': '四分相',
+        'zh-TW': '四分相',
+      },
+    },
+    {
+      id: 'trine',
+      angle: 120,
+      kind: 'major',
+      names: {
+        en: 'trine',
+        'zh-CN': '三分相',
+        'zh-TW': '三分相',
+      },
+    },
+    {
+      id: 'sesquiquadrate',
+      angle: 135,
+      kind: 'minor',
+      names: {
+        en: 'sesquiquadrate',
+        'zh-CN': '补八分相',
+        'zh-TW': '補八分相',
+      },
+    },
+    {
+      id: 'biquintile',
+      angle: 144,
+      kind: 'minor',
+      names: {
+        en: 'biquintile',
+        'zh-CN': '双五分相',
+        'zh-TW': '雙五分相',
+      },
+    },
+    {
+      id: 'quincunx',
+      angle: 150,
+      kind: 'minor',
+      names: {
+        en: 'quincunx',
+        'zh-CN': '十二分之五相',
+        'zh-TW': '十二分之五相',
+      },
+    },
+    {
+      id: 'opposition',
+      angle: 180,
+      kind: 'major',
+      names: {
+        en: 'opposition',
+        'zh-CN': '对分相',
+        'zh-TW': '對分相',
+      },
+    },
+  ],
+  presets: [
+    {
+      id: 'modern',
+      default: true,
+      names: {
+        en: 'Modern',
+        'zh-CN': '现代',
+        'zh-TW': '現代',
+      },
+      by: 'aspect',
+      orbs: {
+        conjunction: 8,
+        opposition: 8,
+        trine: 8,
+        square: 7,
+        sextile: 5,
+        quincunx: 3,
+        'semi-sextile': 2,
+        'semi-square': 2,
+        sesquiquadrate: 2,
+        quintile: 2,
+        biquintile: 2,
+      },
+    },
+    {
+      id: 'traditional',
+      names: {
+        en: 'Traditional (Lilly moieties)',
+        'zh-CN': '传统（利利半容许度）',
+        'zh-TW': '傳統（利利半容許度）',
+      },
+      by: 'body',
+      aspects: ['conjunction', 'sextile', 'square', 'trine', 'opposition'],
+      body_orbs: {
+        default: 5,
+        sun: 15,
+        moon: 12,
+        saturn: 9,
+        jupiter: 9,
+        mars: 7,
+        venus: 7,
+        mercury: 7,
+      },
+      default: false,
+    },
+    {
+      id: 'tight',
+      names: {
+        en: 'Tight',
+        'zh-CN': '紧密',
+        'zh-TW': '緊密',
+      },
+      by: 'aspect',
+      orbs: {
+        conjunction: 3,
+        opposition: 3,
+        trine: 3,
+        square: 3,
+        sextile: 2,
+        quincunx: 1,
+        'semi-sextile': 1,
+        'semi-square': 1,
+        sesquiquadrate: 1,
+        quintile: 1,
+        biquintile: 1,
+      },
+      default: false,
+    },
+  ],
+  bodies: [
+    {
+      id: 'sun',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Sun',
+        'zh-CN': '太阳',
+        'zh-TW': '太陽',
+      },
+      aspects: true,
+    },
+    {
+      id: 'moon',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Moon',
+        'zh-CN': '月亮',
+        'zh-TW': '月亮',
+      },
+      aspects: true,
+    },
+    {
+      id: 'mercury',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Mercury',
+        'zh-CN': '水星',
+        'zh-TW': '水星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'venus',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Venus',
+        'zh-CN': '金星',
+        'zh-TW': '金星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'mars',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Mars',
+        'zh-CN': '火星',
+        'zh-TW': '火星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'jupiter',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Jupiter',
+        'zh-CN': '木星',
+        'zh-TW': '木星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'saturn',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Saturn',
+        'zh-CN': '土星',
+        'zh-TW': '土星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'uranus',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Uranus',
+        'zh-CN': '天王星',
+        'zh-TW': '天王星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'neptune',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Neptune',
+        'zh-CN': '海王星',
+        'zh-TW': '海王星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'pluto',
+      group: 'planet',
+      default: true,
+      names: {
+        en: 'Pluto',
+        'zh-CN': '冥王星',
+        'zh-TW': '冥王星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'north_node',
+      group: 'point',
+      default: true,
+      names: {
+        en: 'North Node',
+        'zh-CN': '北交点',
+        'zh-TW': '北交點',
+      },
+      aspects: true,
+    },
+    {
+      id: 'south_node',
+      group: 'point',
+      default: true,
+      aspects: false,
+      names: {
+        en: 'South Node',
+        'zh-CN': '南交点',
+        'zh-TW': '南交點',
+      },
+    },
+    {
+      id: 'lilith',
+      group: 'point',
+      default: false,
+      names: {
+        en: 'Black Moon Lilith',
+        'zh-CN': '黑月莉莉丝',
+        'zh-TW': '黑月莉莉絲',
+      },
+      aspects: true,
+    },
+    {
+      id: 'chiron',
+      group: 'asteroid',
+      default: false,
+      names: {
+        en: 'Chiron',
+        'zh-CN': '凯龙星',
+        'zh-TW': '凱龍星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'ceres',
+      group: 'asteroid',
+      default: false,
+      names: {
+        en: 'Ceres',
+        'zh-CN': '谷神星',
+        'zh-TW': '穀神星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'pallas',
+      group: 'asteroid',
+      default: false,
+      names: {
+        en: 'Pallas',
+        'zh-CN': '智神星',
+        'zh-TW': '智神星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'juno',
+      group: 'asteroid',
+      default: false,
+      names: {
+        en: 'Juno',
+        'zh-CN': '婚神星',
+        'zh-TW': '婚神星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'vesta',
+      group: 'asteroid',
+      default: false,
+      names: {
+        en: 'Vesta',
+        'zh-CN': '灶神星',
+        'zh-TW': '灶神星',
+      },
+      aspects: true,
+    },
+    {
+      id: 'asc',
+      group: 'angle',
+      default: true,
+      names: {
+        en: 'Ascendant',
+        'zh-CN': '上升点',
+        'zh-TW': '上升點',
+      },
+      aspects: true,
+    },
+    {
+      id: 'mc',
+      group: 'angle',
+      default: true,
+      names: {
+        en: 'Midheaven',
+        'zh-CN': '天顶',
+        'zh-TW': '天頂',
+      },
+      aspects: true,
+    },
+    {
+      id: 'dsc',
+      group: 'angle',
+      default: true,
+      aspects: false,
+      names: {
+        en: 'Descendant',
+        'zh-CN': '下降点',
+        'zh-TW': '下降點',
+      },
+    },
+    {
+      id: 'ic',
+      group: 'angle',
+      default: true,
+      aspects: false,
+      names: {
+        en: 'Imum Coeli',
+        'zh-CN': '天底',
+        'zh-TW': '天底',
+      },
+    },
+    {
+      id: 'vertex',
+      group: 'angle',
+      default: true,
+      names: {
+        en: 'Vertex',
+        'zh-CN': '宿命点',
+        'zh-TW': '宿命點',
+      },
+      aspects: true,
+    },
+  ],
+} as WesternData;

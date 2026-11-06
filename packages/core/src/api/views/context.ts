@@ -1,0 +1,188 @@
+// Context snapshots (SPEC §12.1–12.3): derived calendar and sky facts, never edited by hand (P3).
+import { z } from 'zod';
+import { checkOffset, IanaTz, JsonObject, Timestamp } from '../../domain/common.js';
+import { ExportRecord } from '../../domain/export.js';
+import { ContextSnapshot } from '../../domain/records.js';
+import { ChartSettings } from '../../domain/settings.js';
+import { Id } from '../../ids.js';
+
+/** A reading's snapshots for the enabled providers (recomputed when a provider version or input changed). */
+export const ReadingContext = z.object({
+  /** `SESHATLAS_PROVIDERS`, in order. */
+  providers: z.array(z.string()),
+  snapshots: z.array(ContextSnapshot),
+});
+export type ReadingContext = z.infer<typeof ReadingContext>;
+
+/** Wizard preview: the instant as the person entered it, with the reading's own zone. */
+export const ContextPreviewQuery = z
+  .strictObject({ datetime: Timestamp, tz: IanaTz })
+  .superRefine((q, ctx) => checkOffset(ctx, q.datetime, q.tz, ['datetime']));
+
+/** Nothing is stored: snapshots without ids. */
+export const ContextPreview = z.object({
+  providers: z.array(z.string()),
+  snapshots: z.array(ContextSnapshot.omit({ id: true })),
+});
+export type ContextPreview = z.infer<typeof ContextPreview>;
+
+// Entity charts (M6, SPEC §12.4-12.6, ADR-0047). These hold birth data: sensitive, never in a redacted export.
+
+/** The providers that make an entity's charts; their snapshots follow `lunar` and `moon` in `derived_charts`. */
+export const CHART_PROVIDER_IDS = ['ziwei', 'bazi', 'western-astrology'] as const;
+
+/** Why a chart is not there: `ChartError.code` in lower case, with the two renamed for the person ("birth_missing", "gender_missing"). */
+export const ChartReason = z.enum([
+  'birth_missing',
+  'birth_time_unknown',
+  'gender_missing',
+  'gender_unsupported',
+  'longitude_missing',
+  'date_out_of_range',
+  'orb_invalid',
+  // ADR-0054: options, packs and the ephemeris. None of them guesses; each is a fixed fact the page can explain.
+  // `latitude_missing`: the birth has no place with coordinates. Houses carry it in `ChartState.houses.reason` (the planets still compute).
+  'latitude_missing',
+  'school_unknown',
+  'option_invalid',
+  'ephemeris_unavailable',
+  'chart_data_invalid',
+]);
+export type ChartReason = z.infer<typeof ChartReason>;
+
+/** The western houses of a chart that was computed (ADR-0051, 0054): in use, or why there are none. Never guessed. */
+export const HousesState = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('ok'),
+    /** The system asked for. */
+    system: z.string(),
+    /** The system used (Porphyry instead of Placidus or Koch inside the polar circle). */
+    used: z.string(),
+    fallback: z.literal('polar_latitude').nullable(),
+  }),
+  z.object({
+    status: z.literal('unavailable'),
+    reason: z.enum([
+      'latitude_missing',
+      'longitude_missing',
+      'ephemeris_not_loaded',
+      'unsupported',
+      'needs_data_files',
+      'out_of_range',
+      'error',
+    ]),
+  }),
+]);
+export type HousesState = z.infer<typeof HousesState>;
+
+/** A fact about a chart that is computed; shown calmly, not as an error. */
+export const ChartNote = z.discriminatedUnion('code', [
+  z.object({ code: z.literal('polar_latitude_fallback'), requested: z.string(), used: z.string() }),
+  z.object({ code: z.literal('ephemeris_degraded'), reason: z.string() }),
+  z.object({ code: z.literal('bodies_unavailable'), ids: z.array(z.string()), reason: z.string() }),
+  /** The pack the person chose is gone: this chart was made with the pack named in `in_use` (null: the built-in data). */
+  z.object({
+    code: z.literal('pack_fallback'),
+    reason: z.enum(['not_installed', 'disabled']),
+    wanted: z.string(),
+    in_use: z.string().nullable(),
+  }),
+]);
+export type ChartNote = z.infer<typeof ChartNote>;
+
+/** What the entity page shows for one chart provider: computed, or the typed reason it cannot be (never a guess). */
+export const ChartState = z.object({
+  provider_id: z.enum(CHART_PROVIDER_IDS),
+  status: z.enum(['ok', 'not_computable']),
+  /** `ChartError.code` of the core (`GENDER_REQUIRED`, ...). Null when ok. */
+  code: z.string().nullable(),
+  reason: ChartReason.nullable(),
+  /** A fixed English sentence without user text. */
+  message: z.string().nullable(),
+  /** `time_known: approximate`: computed, the hour-dependent parts may be wrong. */
+  approximate_time: z.boolean(),
+  /** western-astrology only, when computed. */
+  houses: HousesState.nullable().optional(),
+  /** Facts about this chart (polar fallback, degraded ephemeris, unavailable bodies, a pack that stands in). Absent = none. */
+  notes: z.array(ChartNote).optional(),
+});
+export type ChartState = z.infer<typeof ChartState>;
+
+/**
+ * Which chart-data pack serves an adapter (ADR-0045 selection, ADR-0054): the person's choice, what is really in use
+ * and why they differ. `in_use` is `id@version`, or null when no pack is installed and the code's built-in data is used.
+ */
+export const ChartPackStatus = z.object({
+  adapter: z.enum(CHART_PROVIDER_IDS),
+  wanted: z.string().nullable(),
+  in_use: z.string().nullable(),
+  fallback: z
+    .object({ reason: z.enum(['not_installed', 'disabled']), wanted: z.string() })
+    .nullable(),
+  /** The school (ziwei, bazi) or orb preset (western-astrology): what was asked and what the pack provides. `unknown`: the pack lacks the id. */
+  choice: z
+    .object({
+      kind: z.enum(['school', 'preset']),
+      wanted: z.string().nullable(),
+      in_use: z.string().nullable(),
+      status: z.enum(['ok', 'unknown']),
+    })
+    .nullable(),
+});
+export type ChartPackStatus = z.infer<typeof ChartPackStatus>;
+
+/** `GET`/`PATCH /api/settings/charts`: the resolved group, the keys the person set, and the pack in use per chart. */
+export const ChartSettingsView = ChartSettings.extend({
+  explicit: z.array(z.string()),
+  packs: z.array(ChartPackStatus),
+});
+export type ChartSettingsView = z.infer<typeof ChartSettingsView>;
+
+/** `GET /api/entities/:id/charts`; `as_of` is a date (the horoscope is read at noon of it in the owner's zone). */
+export const EntityChartsQuery = z.strictObject({
+  as_of: z.iso
+    .date()
+    .refine((d) => d >= '1900-01-01' && d <= '2100-12-31', {
+      message: 'as_of must be between 1900-01-01 and 2100-12-31',
+      params: { code: 'AS_OF_OUT_OF_RANGE' },
+    })
+    .optional(),
+});
+
+export const EntityChart = ChartState.extend({
+  provider_version: z.string().nullable(),
+  input_hash: z.string().nullable(),
+  /** The calculation (JSON). Null when not computable. */
+  payload: JsonObject.nullable(),
+  /** Markdown per locale (`zh-CN`, `zh-TW`, `en`), each ending with the fixed footer. Null when not computable. */
+  rendered_text: z.record(z.string(), z.string()).nullable(),
+});
+export type EntityChart = z.infer<typeof EntityChart>;
+
+export const EntityCharts = z.object({
+  entity_id: Id,
+  /** The date used (the query's, else today in the owner's zone). */
+  as_of: z.iso.date(),
+  /** The instant it was read at: noon of that date in `tz`. */
+  as_of_at: Timestamp,
+  tz: z.string(),
+  charts: z.array(EntityChart),
+  /** The chart-data pack in use per chart (and why it differs from the one chosen). */
+  packs: z.array(ChartPackStatus).optional(),
+});
+export type EntityCharts = z.infer<typeof EntityCharts>;
+
+/** `POST /api/entities/:id/charts/copy`: one chart as Markdown for the clipboard (language fixed, no `auto`). */
+export const EntityChartCopyBody = z.strictObject({
+  provider_id: z.enum(CHART_PROVIDER_IDS),
+  language: z.enum(['zh-CN', 'zh-TW', 'en']),
+  as_of: EntityChartsQuery.shape.as_of,
+});
+export type EntityChartCopyBody = z.input<typeof EntityChartCopyBody>;
+
+/** The Markdown to put on the clipboard, and the ExportRecord written in the same transaction (never holds the text). */
+export const EntityChartCopy = z.object({
+  export_record: ExportRecord,
+  content: z.string(),
+});
+export type EntityChartCopy = z.infer<typeof EntityChartCopy>;

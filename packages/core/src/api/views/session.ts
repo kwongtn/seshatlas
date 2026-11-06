@@ -1,0 +1,69 @@
+// Session, setup and login (docs/IMPLEMENTATION.md §6). Single user, passphrase only.
+import { z } from 'zod';
+import { IanaTz, Locale } from '../../domain/common.js';
+import { UiLocale } from '../../domain/settings.js';
+
+/**
+ * Every state carries a CSRF token (a pre-session one before login), because setup and login are
+ * state-changing too.
+ */
+export const SessionInfo = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('needs_setup'),
+    csrf_token: z.string(),
+    /** Setup needs the one-time code from the server log or SESHATLAS_SETUP_TOKEN (ADR-0014). */
+    setup_code_required: z.boolean(),
+  }),
+  z.object({ state: z.literal('logged_out'), csrf_token: z.string() }),
+  z.object({
+    state: z.literal('logged_in'),
+    csrf_token: z.string(),
+    user: z.object({ name: z.string(), ui_locale: UiLocale }),
+    /** Agent-written interpretations waiting in the pending queue (the badge); M4. */
+    pending_count: z.int().min(0).optional(),
+    /** Approved apps that were refused for lack of a permission and wait for the owner (ADR-0030). */
+    permission_request_count: z.int().min(0).optional(),
+  }),
+]);
+export type SessionInfo = z.infer<typeof SessionInfo>;
+
+const codePoints = (s: string) => [...s].length;
+
+/** At least 12 characters (code points); capped so hashing cost stays bounded. */
+export const Passphrase = z
+  .string()
+  .refine((s) => codePoints(s) >= 12, {
+    message: 'Use at least 12 characters',
+    params: { code: 'PASSPHRASE_TOO_SHORT' },
+  })
+  .refine((s) => codePoints(s) <= 512, {
+    message: 'Use at most 512 characters',
+    params: { code: 'PASSPHRASE_TOO_LONG' },
+  });
+
+export const SetupBody = z.strictObject({
+  name: z.string().trim().min(1).max(100),
+  passphrase: Passphrase,
+  /** The browser's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`). */
+  tz: IanaTz,
+  ui_locale: UiLocale.default('en'),
+  /** Default: `SESHATLAS_LOCALE_CHAIN`. */
+  locale_chain: z.array(Locale).min(1).max(10).optional(),
+  /** Required when the session state says `setup_code_required`. */
+  setup_code: z.string().max(256).optional(),
+});
+export type SetupBody = z.input<typeof SetupBody>;
+
+/** No minimum here: a wrong passphrase gets the same generic AUTH_FAILED as any other. */
+export const LoginBody = z.strictObject({ passphrase: z.string().min(1).max(2048) });
+export type LoginBody = z.input<typeof LoginBody>;
+
+/** `POST /api/session/passphrase` (server agent, additive): needs the current passphrase. */
+export const ChangePassphraseBody = z.strictObject({
+  current: z.string().min(1).max(2048),
+  passphrase: Passphrase,
+});
+export type ChangePassphraseBody = z.input<typeof ChangePassphraseBody>;
+
+export const IcsFeed = z.object({ url: z.string().nullable() });
+export const IcsFeedQuery = z.strictObject({ token: z.string().min(16).max(256) });

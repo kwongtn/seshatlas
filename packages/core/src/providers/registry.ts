@@ -1,0 +1,153 @@
+// The built-in providers, the registry and the `SESHATLAS_PROVIDERS` parser (SPEC §12.1, §14.8).
+import { epochMs } from '../time.js';
+import {
+  type BaziPayload,
+  baziDataKey,
+  baziFacts,
+  baziOptionsOf,
+  resolveBaziOptions,
+} from './bazi.js';
+import { renderBaziBody } from './bazi-render.js';
+import { birthKey, chartKeyHead } from './chart.js';
+import { type LunarPayload, lunarFacts } from './lunar.js';
+import { renderLunarBody } from './lunar-render.js';
+import { type MoonPayload, moonFacts } from './moon.js';
+import { renderMoonBody } from './moon-render.js';
+import { type ContextProvider, type ProviderInput, providerFooter } from './types.js';
+import { type WesternPayload, westernCacheKey, westernFacts } from './western.js';
+import { renderWesternBody } from './western-render.js';
+import { resolveZiweiOptions, type ZiweiPayload, ziweiDataKey, ziweiFacts } from './ziwei.js';
+import { renderZiweiBody } from './ziwei-render.js';
+
+const instantKey = (p: ContextProvider, input: ProviderInput, extra: object = {}) =>
+  JSON.stringify([p.id, p.version, epochMs(input.occurred_at), input.tz, extra]);
+
+export const lunarProvider: ContextProvider<LunarPayload> = {
+  id: 'lunar',
+  version: '1.0',
+  appliesTo: ['reading'],
+  requires: ['datetime'],
+  compute: async (input, opts) => lunarFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderLunarBody(payload, locale)}\n${providerFooter(lunarProvider)}`,
+  cacheKey: (input, opts) =>
+    instantKey(lunarProvider, input, { late_zi_next_day: opts.late_zi_next_day ?? false }),
+};
+
+export const moonProvider: ContextProvider<MoonPayload> = {
+  id: 'moon',
+  version: '1.0',
+  appliesTo: ['reading'],
+  requires: ['datetime'],
+  compute: async (input) => moonFacts(input),
+  render: (payload, locale) =>
+    `${renderMoonBody(payload, locale)}\n${providerFooter(moonProvider)}`,
+  cacheKey: (input) => instantKey(moonProvider, input),
+};
+
+/** SPEC §12.5. `as_of` is `opts.as_of` or `occurred_at`; the entity gives `birth` and `gender`. */
+export const ziweiProvider: ContextProvider<ZiweiPayload> = {
+  id: 'ziwei',
+  version: '1',
+  appliesTo: ['entity'],
+  requires: ['birth', 'gender'],
+  compute: (input, opts) => ziweiFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderZiweiBody(payload, locale)}\n\n${providerFooter(ziweiProvider)}`,
+  cacheKey: (input, opts) => {
+    const o = resolveZiweiOptions(opts);
+    const pack = ziweiDataKey(opts);
+    return JSON.stringify([
+      ...chartKeyHead(ziweiProvider, input, opts),
+      birthKey(input.birth),
+      input.gender ?? null,
+      o,
+      o.true_solar_time ? (input.birth?.location?.lon ?? null) : null,
+      ...(pack ? [pack] : []),
+    ]);
+  },
+};
+
+/** SPEC §12.6. */
+export const baziProvider: ContextProvider<BaziPayload> = {
+  id: 'bazi',
+  version: '1',
+  appliesTo: ['entity'],
+  requires: ['birth', 'gender'],
+  compute: async (input, opts) => baziFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderBaziBody(payload, locale)}\n\n${providerFooter(baziProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(baziProvider, input, opts),
+      birthKey(input.birth),
+      input.gender ?? null,
+      {
+        ...baziOptionsOf(resolveBaziOptions(opts)),
+        gender_other_as: opts.gender_other_as ?? null,
+      },
+      ...(resolveBaziOptions(opts).true_solar_time ? [input.birth?.location?.lon ?? null] : []),
+      ...(baziDataKey(opts) ? [baziDataKey(opts)] : []),
+    ]),
+};
+
+/** SPEC §12.4: the transit snapshot of a reading; with `birth` also the natal chart and the aspects between. */
+export const westernAstrologyProvider: ContextProvider<WesternPayload> = {
+  id: 'western-astrology',
+  version: '1',
+  appliesTo: ['reading', 'entity'],
+  requires: ['datetime'],
+  compute: async (input, opts) => westernFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderWesternBody(payload, locale)}\n\n${providerFooter(westernAstrologyProvider)}`,
+  cacheKey: (input, opts) =>
+    westernCacheKey(
+      [...chartKeyHead(westernAstrologyProvider, input, opts), birthKey(input.birth)],
+      input,
+      opts,
+    ),
+};
+
+const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
+  lunar: lunarProvider,
+  moon: moonProvider,
+  'western-astrology': westernAstrologyProvider,
+  ziwei: ziweiProvider,
+  bazi: baziProvider,
+};
+
+export const CONTEXT_PROVIDER_IDS = Object.keys(PROVIDERS);
+/** The ids `SESHATLAS_PROVIDERS` accepts: the providers that apply to a reading. */
+export const READING_PROVIDER_IDS = CONTEXT_PROVIDER_IDS.filter((id) =>
+  PROVIDERS[id]?.appliesTo.includes('reading'),
+);
+/** `SESHATLAS_PROVIDERS` default. */
+export const DEFAULT_CONTEXT_PROVIDERS: readonly string[] = ['lunar', 'moon'];
+
+export function getProvider(id: string): ContextProvider | undefined {
+  return Object.hasOwn(PROVIDERS, id) ? PROVIDERS[id] : undefined;
+}
+
+/**
+ * `SESHATLAS_PROVIDERS` (`lunar,moon`): comma-separated, trimmed, case-insensitive, de-duplicated,
+ * order kept. Unset means the default; an empty value means none. Throws RangeError naming unknown
+ * ids, so a typo fails at startup instead of silently dropping a provider.
+ */
+export function parseProviderList(value: string | undefined): string[] {
+  if (value === undefined) return [...DEFAULT_CONTEXT_PROVIDERS];
+  const ids = [
+    ...new Set(
+      value
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  // Entity-only providers (ziwei, bazi) need a person's birth data: they run on demand, not per reading.
+  const unknown = ids.filter((id) => !getProvider(id)?.appliesTo.includes('reading'));
+  if (unknown.length)
+    throw new RangeError(
+      `Unknown context provider(s): ${unknown.join(', ')} (known: ${READING_PROVIDER_IDS.join(', ')})`,
+    );
+  return ids;
+}

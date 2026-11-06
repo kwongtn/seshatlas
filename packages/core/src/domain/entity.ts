@@ -1,0 +1,235 @@
+// Entity (SPEC §5.9, §9) in its storage / mirror form (schemas/entity.v1.json), plus the strict write
+// forms of the M3 entity routes. Every write has a human origin (P10); there is no agent write path.
+import { z } from 'zod';
+import { Id } from '../ids.js';
+import {
+  checkOffset,
+  IanaTz,
+  IsoDate,
+  JsonObject,
+  Location,
+  Markdown,
+  ruleIssue,
+  TagList,
+  Timestamp,
+} from './common.js';
+import { RedactionProfile } from './export.js';
+import { ContextSnapshot } from './records.js';
+
+export const EntityType = z.enum([
+  'person',
+  'property',
+  'project',
+  'pet',
+  'event',
+  'organization',
+  'other',
+]);
+export type EntityType = z.infer<typeof EntityType>;
+export const PrivacyClass = z.enum(['private', 'client', 'public_figure']);
+export const Gender = z.enum(['female', 'male', 'other']);
+export const TimeKnown = z.enum(['exact', 'approximate', 'date_only', 'unknown']);
+
+export const EntityBirth = z.strictObject({
+  datetime: Timestamp,
+  tz: z.string(),
+  location: Location.optional(),
+  time_known: TimeKnown,
+  calendar: z.enum(['solar', 'lunar']).optional(),
+  source: z.string().optional(),
+});
+export type EntityBirth = z.infer<typeof EntityBirth>;
+
+export const EntityConsent = z.strictObject({
+  llm_export: z.boolean(),
+  redaction_min: RedactionProfile.optional(),
+  recorded_at: Timestamp.optional(),
+  note: z.string().optional(),
+});
+export type EntityConsent = z.infer<typeof EntityConsent>;
+
+export const EntityStory = z.strictObject({
+  id: Id,
+  date: IsoDate,
+  text: z.string(),
+  tags: z.array(z.string()).optional(),
+});
+export const EntityLink = z.strictObject({
+  entity_id: Id,
+  relation: z.string(),
+  note: z.string().optional(),
+});
+
+export const Entity = z.strictObject({
+  schema: z.literal('seshatlas/entity/v1'),
+  id: Id,
+  type: EntityType,
+  name: z.string().min(1),
+  aliases: z.array(z.string()).optional(),
+  relationship: z.string().nullable().optional(),
+  summary: z.string().optional(),
+  pseudonym: z.string().optional(),
+  privacy_class: PrivacyClass.optional(),
+  is_client: z.boolean().optional(),
+  consent: EntityConsent.optional(),
+  gender: Gender.nullable().optional(),
+  birth: EntityBirth.nullable().optional(),
+  stories: z.array(EntityStory).optional(),
+  links: z.array(EntityLink).optional(),
+  client: JsonObject.nullable().optional(),
+  derived_charts: z.array(ContextSnapshot).optional(),
+  created_at: Timestamp.optional(),
+  updated_at: Timestamp.optional(),
+  deleted_at: Timestamp.nullable().optional(),
+});
+export type Entity = z.infer<typeof Entity>;
+
+// ---- Writes (M3 routes) ----
+
+/** A name or alias as the person writes it: trimmed, NFC, no control characters. */
+const NameText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .normalize('NFC')
+    .min(1)
+    .max(max)
+    .regex(/^[^\p{Cc}]+$/u, 'No control characters');
+
+/** Nicknames for `@` matching and redaction; duplicates dropped (case-insensitive), order kept. */
+export const AliasList = z
+  .array(NameText(100))
+  .max(50)
+  .transform((xs) => {
+    const seen = new Set<string>();
+    return xs.filter((x) => !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+  });
+
+/** A 农历 date as entered (SPEC §9 birth data); `leap_month` is 闰月. */
+export const LunarDate = z.strictObject({
+  year: z.int().min(1901).max(2099),
+  month: z.int().min(1).max(12),
+  day: z.int().min(1).max(30),
+  leap_month: z.boolean().default(false),
+});
+export type LunarDate = z.output<typeof LunarDate>;
+
+/**
+ * Birth data entry (SPEC §9). Solar: `datetime` with the offset of `tz`. Lunar: `lunar` plus the local
+ * wall time `time` (`HH:mm`, default `00:00`); the server converts it with the lunar provider's
+ * calendar and stores both (`birth.datetime` with `calendar: lunar`, and `birth_lunar`).
+ */
+export const BirthInput = z
+  .strictObject({
+    calendar: z.enum(['solar', 'lunar']).default('solar'),
+    datetime: Timestamp.optional(),
+    lunar: LunarDate.optional(),
+    time: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm')
+      .optional(),
+    tz: IanaTz,
+    location: Location.optional(),
+    time_known: TimeKnown,
+    source: z.string().trim().min(1).max(500).optional(),
+  })
+  .superRefine((b, ctx) => {
+    if (b.calendar === 'solar') {
+      if (!b.datetime)
+        ruleIssue(ctx, 'DATETIME_REQUIRED', 'Solar input needs datetime', ['datetime']);
+      else checkOffset(ctx, b.datetime, b.tz, ['datetime']);
+      if (b.lunar || b.time)
+        ruleIssue(ctx, 'LUNAR_FIELDS_UNEXPECTED', 'lunar and time are for lunar input', ['lunar']);
+    } else {
+      if (!b.lunar) ruleIssue(ctx, 'LUNAR_REQUIRED', 'Lunar input needs lunar', ['lunar']);
+      if (b.datetime)
+        ruleIssue(ctx, 'DATETIME_UNEXPECTED', 'Lunar input is converted by the server', [
+          'datetime',
+        ]);
+    }
+  });
+export type BirthInput = z.output<typeof BirthInput>;
+
+const entityFields = {
+  type: EntityType,
+  name: NameText(200),
+  aliases: AliasList,
+  /** To the owner ("sister", "landlord", "my condo"); the role word under `strip`. */
+  relationship: NameText(100).nullable(),
+  summary: Markdown,
+  /** Stable alias for redaction; unique; auto-assigned ("Person A") when omitted on create. */
+  pseudonym: NameText(60).refine((s) => [...s].length >= 2, {
+    message: 'At least 2 characters',
+    params: { code: 'PSEUDONYM_TOO_SHORT' },
+  }),
+  privacy_class: PrivacyClass,
+  is_client: z.boolean(),
+  gender: Gender.nullable(),
+  birth: BirthInput.nullable(),
+};
+
+/** `POST /api/entities`. Consent is recorded separately (`POST /api/entities/:id/consent`). */
+export const CreateEntity = z.strictObject({
+  ...entityFields,
+  aliases: entityFields.aliases.default([]),
+  relationship: entityFields.relationship.default(null),
+  summary: entityFields.summary.default(''),
+  pseudonym: entityFields.pseudonym.optional(),
+  privacy_class: entityFields.privacy_class.default('private'),
+  is_client: entityFields.is_client.default(false),
+  gender: entityFields.gender.default(null),
+  birth: entityFields.birth.default(null),
+});
+export type CreateEntity = z.input<typeof CreateEntity>;
+
+/** `PATCH /api/entities/:id`. Renaming never rewrites text already written (SPEC §9). */
+export const PatchEntity = z
+  .strictObject(entityFields)
+  .partial()
+  .refine((p) => Object.keys(p).length > 0, {
+    message: 'Nothing to change',
+    params: { code: 'PATCH_EMPTY' },
+  });
+export type PatchEntity = z.input<typeof PatchEntity>;
+
+const storyFields = {
+  date: IsoDate,
+  text: z.string().trim().min(1).max(20_000),
+  tags: TagList,
+};
+export const CreateStory = z.strictObject({ ...storyFields, tags: storyFields.tags.default([]) });
+export type CreateStory = z.input<typeof CreateStory>;
+export const PatchStory = z
+  .strictObject(storyFields)
+  .partial()
+  .refine((p) => Object.keys(p).length > 0, {
+    message: 'Nothing to change',
+    params: { code: 'PATCH_EMPTY' },
+  });
+export type PatchStory = z.input<typeof PatchStory>;
+
+/** `PUT /api/entities/:id/links`: the whole list of outgoing links. */
+export const PutEntityLinks = z.strictObject({
+  links: z
+    .array(
+      z.strictObject({
+        entity_id: Id,
+        relation: z.string().trim().min(1).max(100),
+        note: z.string().trim().min(1).max(500).optional(),
+      }),
+    )
+    .max(100),
+});
+export type PutEntityLinks = z.input<typeof PutEntityLinks>;
+
+/**
+ * `POST /api/entities/:id/consent`: records consent as the person states it; every call adds a
+ * history row and becomes the current consent. `recorded_at` defaults to now.
+ */
+export const RecordConsent = z.strictObject({
+  llm_export: z.boolean(),
+  redaction_min: RedactionProfile.optional(),
+  recorded_at: Timestamp.optional(),
+  note: z.string().trim().min(1).max(1000).optional(),
+});
+export type RecordConsent = z.input<typeof RecordConsent>;
