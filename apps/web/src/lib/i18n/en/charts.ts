@@ -493,6 +493,51 @@ export default {
   'charts.fig.keys':
     'Keyboard: Tab enters the picture, the arrow keys move, Enter or Space pins, Esc clears.',
 
+  // The Western wheel as an interactive picture (ChartWheel.svelte, ADR-0069): layer names, the words of the scene, the label of
+  // each mark (the text of its table row), the chips row and the element and modality counts.
+  'charts.wl.signs': 'Signs',
+  'charts.wl.houses': 'Houses and numbers',
+  'charts.wl.angles': 'Angles',
+  'charts.wl.aspects-major': 'Major aspects',
+  'charts.wl.aspects-minor': 'Minor aspects',
+  'charts.wl.degrees': 'Degrees',
+  'charts.wl.retrograde': 'Retrograde marks',
+  'charts.wl.aspect-grid': 'Aspect grid',
+  'charts.wl.transit': 'Transit ring, {date}',
+  'charts.wheel.facts':
+    'Western natal wheel, {houses}, {zodiac}, {bodies} bodies, {aspects} aspects; the tables below hold every number.',
+  'charts.wheel.housesWith': '{system} houses',
+  'charts.wheel.housesNone': 'no houses',
+  'charts.wheel.noPlace': 'The birth place is not part of this picture.',
+  'charts.wheel.transitCaption': 'Transit {date}',
+  'charts.wheel.transitDesc':
+    'The outer ring shows the transiting bodies as of {date}, with {count} aspects to the natal chart.',
+  'charts.wheel.gridTitle': 'Aspect grid',
+  'charts.wheel.gridDesc':
+    'Aspect grid: {bodies} bodies, {aspects} aspects; the aspects table holds every number.',
+  'charts.wheel.aspectLine': '{a} {aspect} {b}, orb {orb}°',
+  'charts.wm.body': '{name}, {sign} {degree}°, {motion}',
+  'charts.wm.bodyHouse': '{name}, {sign} {degree}°, house {house}, {motion}',
+  'charts.wm.aspect': '{a} {aspect} {b}, orb {orb} degrees',
+  'charts.wm.house': 'House {house}, cusp {sign} {degree}°',
+  'charts.wm.sign': '{sign}: {bodies}',
+  'charts.wm.signEmpty': '{sign}: no bodies',
+  'charts.wm.chips': 'Pin a body',
+  'charts.wm.keys':
+    'Keyboard: Tab enters the picture, Left and Right move between bodies, Home and End go to the first and the last, Up and Down jump between the bodies, the aspect lines, the grid, the signs and the houses, Enter or Space pins, Esc clears.',
+  'charts.wc.caption': 'Elements and modalities of the natal bodies ({count} counted)',
+  'charts.wc.group': 'Group',
+  'charts.wc.count': 'Bodies',
+  'charts.wc.elements': 'Elements',
+  'charts.wc.modalities': 'Modalities',
+  'charts.wc.fire': 'Fire',
+  'charts.wc.earth': 'Earth',
+  'charts.wc.air': 'Air',
+  'charts.wc.water': 'Water',
+  'charts.wc.cardinal': 'Cardinal',
+  'charts.wc.fixed': 'Fixed',
+  'charts.wc.mutable': 'Mutable',
+
   // The 紫微 picture (ZiweiChart.svelte): its title and words, and its controls.
   'charts.zw.fig.title': 'Zi Wei Dou Shu chart',
   'charts.zw.fig.desc':
