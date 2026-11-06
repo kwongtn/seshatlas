@@ -1,6 +1,7 @@
 // M6.1 Western chart in the browser (ADR-0051, ADR-0054, ADR-0055): houses, angles and planets with houses for a published
 // chart, the house system chosen in Settings > Charts changing the cusps, the typed state for a birth without a place,
-// the wheel (a picture of the same numbers, hidden from assistive technology, remembered), and the sidereal zodiac
+// the wheel (always drawn, a picture of the same numbers, hidden from assistive technology; one remembered switch
+// for names and written details or symbols only), and the sidereal zodiac
 // refused with its reason when the ephemeris cannot do it. Expected values: the published charts in
 // `apps/server/src/ephemeris/swiss.test.ts`. Nothing here interprets a chart (P2).
 
@@ -168,12 +169,19 @@ test('a birth without a place says what is missing in words, and the link leads 
   await expect(note).toContainText(
     'Houses and angles need the latitude of the birth place. Add the place with its coordinates to see them.',
   );
-  // The planets are still there; nothing is guessed (no houses, no angles, no wheel).
+  // The planets are still there; nothing is guessed (no houses, no angles). The wheel shows the planets only.
   await expect(tab.getByRole('table', { name: 'Natal planets' })).toBeVisible();
   await expect(tab.getByRole('table', { name: 'Angles' })).toHaveCount(0);
   await expect(tab.getByRole('table', { name: /^Houses/ })).toHaveCount(0);
-  await expect(tab.getByRole('switch', { name: 'Show chart wheel' })).toHaveCount(0);
-  await expect(tab.locator('figure')).toHaveCount(0);
+  await expect(tab.getByRole('switch', { name: 'Show written details' })).toBeChecked();
+  const planetsOnly = tab.locator('figure');
+  await expect(planetsOnly).toBeVisible();
+  await expect(planetsOnly).toContainText(
+    'Chart wheel with the planets only: the houses and angles need the birth place.',
+  );
+  await expect(planetsOnly.locator('.tick').first()).toBeAttached(); // the planets are on it
+  await expect(planetsOnly.locator('.no, .spoke')).toHaveCount(0); // no house numbers or spokes
+  await expect(planetsOnly.locator('svg').first()).not.toContainText('ASC');
   const link = note.getByRole('link', { name: 'Edit the birth place' });
   await expect(link).toHaveAttribute('href', `/entities/${lost.id}/edit#birth`);
   await link.click();
@@ -182,14 +190,14 @@ test('a birth without a place says what is missing in words, and the link leads 
   await expect(page.getByLabel('Latitude')).toBeVisible();
 });
 
-test('the wheel: shown or hidden by a switch, hidden from assistive technology, remembered after a reload', async ({
+test('the wheel: always drawn, hidden from assistive technology; one switch for names and written details or symbols only, remembered after a reload', async ({
   page,
   diary,
 }) => {
   test.skip(!(await ephemeris(diary)).houses_available, HOUSES_SKIP);
   const born = await senna(diary);
   const tab = await westernTab(page, born.id);
-  const wheel = tab.getByRole('switch', { name: 'Show chart wheel' });
+  const wheel = tab.getByRole('switch', { name: 'Show written details' });
   const figure = tab.locator('figure');
   await expect(wheel).toBeChecked(); // on by default
   await expect(figure).toBeVisible();
@@ -215,22 +223,32 @@ test('the wheel: shown or hidden by a switch, hidden from assistive technology, 
   // The drawing and the table say the same thing: the wheel labels the Ascendant and the Midheaven.
   await expect(figure.locator('svg').first()).toContainText('ASC');
   await expect(figure.locator('svg').first()).toContainText('MC');
+  await expect(figure.locator('svg').first()).toContainText('Sun'); // names on the labels
+  const details = tab.locator('.details');
+  expect((await details.boundingBox())?.height).toBeGreaterThan(100); // the written details are shown
 
-  // Hide it with the keyboard: nothing is drawn, the tables stay, and the choice survives a reload.
+  // Details off, with the keyboard: the wheel stays with symbols only, the written details stay in the page for a screen
+  // reader (a one-pixel box), and the choice survives a reload.
   await wheel.focus();
   await page.keyboard.press('Space');
   await expect(wheel).not.toBeChecked();
-  await expect(figure).toHaveCount(0);
-  await expect(tab.getByRole('table', { name: 'Houses (Placidus)' })).toBeVisible();
+  await expect(figure).toBeVisible();
+  await expect(figure.locator('svg').first()).not.toContainText('Sun');
+  await expect(figure.locator('svg').first()).toContainText('ASC');
+  await expect(figure.locator('.abbr')).toHaveCount(0);
+  await expect(tab.getByRole('table', { name: 'Houses (Placidus)' })).toBeAttached();
+  expect((await details.boundingBox())?.height).toBeLessThanOrEqual(1);
   await page.reload();
   const again = await westernTab(page, born.id);
-  await expect(again.getByRole('switch', { name: 'Show chart wheel' })).not.toBeChecked();
-  await expect(again.locator('figure')).toHaveCount(0);
-  await again.getByRole('switch', { name: 'Show chart wheel' }).click();
+  await expect(again.getByRole('switch', { name: 'Show written details' })).not.toBeChecked();
   await expect(again.locator('figure')).toBeVisible();
+  await expect(again.locator('figure svg').first()).not.toContainText('Sun');
+  await again.getByRole('switch', { name: 'Show written details' }).click();
+  await expect(again.locator('figure svg').first()).toContainText('Sun');
+  await expect(again.getByRole('table', { name: 'Houses (Placidus)' })).toBeVisible();
   await page.reload();
   await expect(
-    (await westernTab(page, born.id)).getByRole('switch', { name: 'Show chart wheel' }),
+    (await westernTab(page, born.id)).getByRole('switch', { name: 'Show written details' }),
   ).toBeChecked();
 });
 
@@ -304,12 +322,13 @@ test.describe('without the Swiss Ephemeris', () => {
       (await diary.get<{ western: { zodiac: string } }>('/api/settings/charts')).western.zodiac,
     ).toBe('tropical');
 
-    // The Western tab: planets only, the typed note, no houses, angles or wheel.
+    // The Western tab: planets only, the typed note, no houses or angles; the wheel shows the planets only.
     const tab = await westernTab(page, born.id);
     await expect(tab).toContainText('The Swiss Ephemeris is not in use on this server');
     await expect(tab.getByRole('table', { name: 'Angles' })).toHaveCount(0);
     await expect(tab.getByRole('table', { name: /^Houses/ })).toHaveCount(0);
-    await expect(tab.locator('figure')).toHaveCount(0);
+    await expect(tab.locator('figure')).toBeVisible();
+    await expect(tab.locator('figure .spoke')).toHaveCount(0);
     await expect(tab).toContainText('Zodiac: Tropical');
   });
 });

@@ -1,5 +1,5 @@
 // Accessibility of the M6.1 screens (WCAG 2.2 AA): axe with no skipped rule on Settings > Charts (all three groups), Settings >
-// Packs with the chart adapters, the Western tab as tables and as a wheel, About and the second confirm before a powerful
+// Packs with the chart adapters, the Western tab with its written details and with symbols only on the wheel, About and the second confirm before a powerful
 // permission (consent screen and permission dialog), in English, 简体中文 and 繁體中文, light and dark; the Charts form and the
 // second confirm work with the keyboard alone, with a visible focus ring; on a phone nothing scrolls the page sideways and the
 // wheel fits its width with every label inside the drawing. M61_SHOTS=<dir> also writes screenshots for a human to look at.
@@ -14,7 +14,7 @@ import { answerCallback, mcpCall } from '../harness/m41.js';
 import { ephemeris, SENNA, secondConfirm, shotsDir, still } from '../harness/m61.js';
 import { FIXTURES } from '../harness/paths.js';
 
-const WHEEL_KEY = 'seshatlas.charts.western.wheel';
+const DETAILS_KEY = 'seshatlas.charts.western.details';
 const CHART = { entity_id: '0192f3b2-7c1e-7a00-8000-000000000009' };
 const LOCALES = ['en', 'zh-CN', 'zh-TW'] as const;
 
@@ -29,20 +29,19 @@ async function seed(diary: Diary) {
 
 const charts = (page: Page) => page.locator('#birth-charts');
 
-/** The Western tab (the third), as tables or with the wheel; waits for the chart, in any language. */
-async function western(page: Page, id: string, wheel: boolean) {
+/** The Western tab (the third), with the written details or with symbols only; waits for the chart, in any language. */
+async function western(page: Page, id: string, details: boolean) {
   await page.goto('/settings'); // any page of the app on this origin: localStorage is per origin
   await page.evaluate(
     ([k, v]) => localStorage.setItem(k as string, v as string),
-    [WHEEL_KEY, wheel ? '1' : '0'],
+    [DETAILS_KEY, details ? '1' : '0'],
   );
   await page.goto(`/entities/${id}`);
   await expect(charts(page).getByRole('tab')).toHaveCount(3);
   await charts(page).getByRole('tab').nth(2).click();
-  await expect(charts(page).locator('table:visible').first()).toBeVisible();
+  await expect(charts(page).locator('figure')).toBeVisible(); // the wheel is always drawn
   await expect(charts(page).locator('.sk')).toHaveCount(0);
-  if (wheel) await expect(charts(page).locator('figure')).toBeVisible();
-  else await expect(charts(page).locator('figure')).toHaveCount(0);
+  if (details) await expect(charts(page).locator('table:visible').first()).toBeVisible();
 }
 
 type Seeded = Awaited<ReturnType<typeof seed>>;
@@ -64,8 +63,8 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
       await expect(page.locator('#methods li')).toHaveCount(5);
     },
   ],
-  ['western tab, tables', (page, s) => western(page, s.id, false)],
-  ['western tab, wheel', (page, s) => western(page, s.id, true)],
+  ['western tab, details', (page, s) => western(page, s.id, true)],
+  ['western tab, symbols only', (page, s) => western(page, s.id, false)],
   [
     'about',
     async (page) => {
@@ -86,7 +85,6 @@ for (const locale of LOCALES) {
       await openApp(page);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       for (const [name, open] of pages) {
-        if (!s.houses && name.endsWith('wheel')) continue; // no houses, no wheel (the Swiss Ephemeris did not load)
         await open(page, s);
         expect.soft(await serious(page), `${name} (${locale}, ${scheme})`).toEqual([]);
       }
@@ -288,37 +286,41 @@ test.describe('on a phone', () => {
       await diary.updateSettings({ ui_locale: locale });
       await openApp(page);
       for (const [name, open] of pages) {
-        if (!s.houses && name.endsWith('wheel')) continue;
         await open(page, s);
         expect.soft(await fitsWidth(page), `${name}: no sideways scrolling of the page`).toBe(true);
       }
-      if (!s.houses) return;
-      // The wheel is as wide as the screen allows, inside the page, and every label stays inside the drawing.
-      await western(page, s.id, true);
-      const svg = charts(page).locator('figure > svg');
-      const box = await svg.boundingBox();
-      expect(box && box.x >= 0 && box.x + box.width <= 390, 'the wheel is inside the screen').toBe(
-        true,
-      );
-      const clipped = await svg.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return [...el.querySelectorAll('text')]
-          .filter((t) => {
-            const b = t.getBoundingClientRect();
-            return (
-              b.left < r.left - 1 ||
-              b.right > r.right + 1 ||
-              b.top < r.top - 1 ||
-              b.bottom > r.bottom + 1
-            );
-          })
-          .map((t) => t.textContent);
-      });
-      expect(clipped, 'labels cut off by the edge of the drawing').toEqual([]);
-      // The tables below it need no sideways scroll at all, even with the house column (regression: they overflowed by
-      // 6 to 33 px until the cell padding was narrowed on a phone), and the page never scrolls.
-      await expect(charts(page).locator('[role="region"][tabindex="0"]')).toHaveCount(0);
-      expect(await fitsWidth(page)).toBe(true);
+      // With the written details and with symbols only, the wheel is as wide as the screen allows, inside the page, and
+      // every label stays inside the drawing.
+      for (const details of [true, false]) {
+        await western(page, s.id, details);
+        const svg = charts(page).locator('figure > svg');
+        const box = await svg.boundingBox();
+        expect(
+          box && box.x >= 0 && box.x + box.width <= 390,
+          `the wheel is inside the screen (details: ${details})`,
+        ).toBe(true);
+        const clipped = await svg.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return [...el.querySelectorAll('text')]
+            .filter((t) => {
+              const b = t.getBoundingClientRect();
+              return (
+                b.left < r.left - 1 ||
+                b.right > r.right + 1 ||
+                b.top < r.top - 1 ||
+                b.bottom > r.bottom + 1
+              );
+            })
+            .map((t) => t.textContent);
+        });
+        expect(clipped, `labels cut off by the edge of the drawing (details: ${details})`).toEqual(
+          [],
+        );
+        // The tables need no sideways scroll at all, even with the house column (regression: they overflowed by 6 to 33 px
+        // until the cell padding was narrowed on a phone), so none is a keyboard stop, hidden or not; the page never scrolls.
+        await expect(charts(page).locator('[role="region"][tabindex="0"]')).toHaveCount(0);
+        expect(await fitsWidth(page)).toBe(true);
+      }
     });
   }
 });
@@ -341,16 +343,15 @@ test.describe('screenshots', () => {
       await page.emulateMedia({ colorScheme: scheme });
       await openApp(page);
       for (const [name, open] of pages) {
-        if (!s.houses && name.endsWith('wheel')) continue;
         await open(page, s);
         const file = join(dir, name.replace(/[^a-z0-9]+/gi, '-'));
         await page.screenshot({ path: `${file}.png`, fullPage: true });
         // The parts alone, so the details can be read at full size.
-        if (name.endsWith('wheel'))
+        if (name.startsWith('western'))
           await charts(page)
             .locator('figure')
             .screenshot({ path: `${file}-figure.png` });
-        if (name.startsWith('western'))
+        if (name.endsWith('details'))
           await charts(page)
             .locator('table')
             .first()
