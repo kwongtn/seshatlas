@@ -226,6 +226,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         ...(label ? { label } : {}),
         ...(born ? { born } : {}),
         ...(place ? { place } : {}),
+        ...(entity.birth?.time_known === 'approximate' ? { approximate: true } : {}),
         style: look.style,
       },
       parts,

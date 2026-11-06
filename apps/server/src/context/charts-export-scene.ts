@@ -45,6 +45,8 @@ export interface ExportSceneInput {
   /** Written only where the gates allow it (header `full`): the birth date and time, and the birth place name. */
   born?: string | undefined;
   place?: string | undefined;
+  /** The birth time is only approximate: the header says so, whatever it shows otherwise (it is not a birth detail, it is a caveat). */
+  approximate?: boolean | undefined;
   /** The look (ADR-0075); absent: the built-in one. */
   style?: ChartStyle | undefined;
 }
@@ -147,6 +149,7 @@ function headerLines(input: ExportSceneInput, scene: Scene, S: ExportStrings): H
       strong: true,
     },
     { text: [fill(H.asOf, { date: input.as_of }), ...used].join(H.sep) },
+    ...(input.approximate ? [{ text: H.approx }] : []),
     ...(input.born ? [{ text: fill(H.born, { when: input.born }) }] : []),
     ...(input.place ? [{ text: fill(H.place, { place: input.place }) }] : []),
   ];

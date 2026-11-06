@@ -37,6 +37,8 @@ export type ExportHeaderStrings = {
   born: string;
   /** `{place}`: the name of the birth place, only where it may leave. */
   place: string;
+  /** A line under the header when the birth time is only approximate: the picture shows hour-dependent parts as if exact (review P1). */
+  approx: string;
   /** Between the items of one header line, and between a label and its value. */
   sep: string;
   colon: string;
@@ -85,6 +87,7 @@ const HEADER_EN: ExportHeaderStrings = {
   off: 'off',
   born: 'Born {when}',
   place: 'Birth place: {place}',
+  approx: 'Birth time approximate: the double hour and what depends on it may be wrong.',
   sep: '; ',
   colon: ': ',
 };
@@ -124,6 +127,7 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
   off: '关',
   born: '出生 {when}',
   place: '出生地：{place}',
+  approx: '出生时间是大约值：时辰及相关内容可能不准。',
   sep: '；',
   colon: '：',
 };
