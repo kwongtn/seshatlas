@@ -201,7 +201,8 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     years the data files cover (ADR-0057).
 
 31. **The chart wheel:** on the same tab a drawn wheel (houses from the cusps, the sign ring, planets with a retrograde mark,
-    aspect lines that differ by colour and by dash) sits above the tables. It is always there; without a birth place it shows the
+    aspect lines that differ by colour and by dash) sits above the tables. The signs, planets and marks are the project's own drawn
+    symbols (shapes, not font characters), so they look the same on every device. It is always there; without a birth place it shows the
     planets only. It is a second view of the same numbers: screen readers skip the picture and read the tables. Switch **Show
     written details** off with the keyboard to keep the wheel with symbols only and hide the tables from sight (screen readers still
     get them); the choice is remembered in the browser. Try it at 390 px and in dark mode.

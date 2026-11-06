@@ -1,7 +1,7 @@
 # ADR-0064: The chart scene in core (M7.0): one drawing for the app, the exports and the tests
 
 Status: accepted, 2026-11-06. Step M7.0a of `docs/ideas/m7-chart-svgs.md` (sections 5.3, 5.4, 6, 7, 8): the owner accepted every default of
-section 13 and gave the go for M7. Core only: no Svelte, no server. The Svelte renderer on this scene is the next step (M7.0b).
+section 13 and gave the go for M7. Core only: no Svelte, no server. The Svelte renderer on this scene is M7.0b (section "Web renderer" below).
 SPEC.md and README.md were not touched. Charts stay calculations (P1, P2): nothing here writes or implies an interpretation.
 
 ## The scene model (`packages/core/src/chartviz/`, import `@seshatlas/core/chartviz`)
@@ -64,7 +64,31 @@ metadata; the same payload and options give the same bytes (tested), and `corepa
 ## Deferred
 
 The aspect grid, element and modality table, transit ring, layer toggles, pin, hover and keyboard (M7.1); 紫微 and 八字 scenes
-(M7.2, M7.3); outlined text (`script: 'latin' | 'cjk'` on a text node is the hook; M7.6); the Svelte renderer on the scene
-(M7.0b); the export route, record and gates (M7.5); style packs (M7.7). `full` density is
+(M7.2, M7.3); outlined text (`script: 'latin' | 'cjk'` on a text node is the hook; M7.6); the export route, record and gates (M7.5); style packs (M7.7). `full` density is
 the same as `labelled`. zh-TW names missing from a pack show the zh-CN text as written; the app converts it. The glyphs are first
 drawings: the owner may replace any `d` in `glyph-data.ts` without touching anything else.
+
+## Web renderer (M7.0b: `apps/web/src/lib/charts/SceneSvg.svelte`)
+
+- **One generic component draws any scene**: `SceneSvg` takes a `Scene` and renders each layer as a `<g>` and each node with `{#each}`
+  and attributes only. There is no raw HTML insertion anywhere in it and no `style` attribute or directive (the CSP allows style
+  attributes only by hash); a test greps both files and a hostile label, title or key is shown as text. Svelte escapes every text
+  and attribute, so the screen path needs no sanitiser, the same way `sceneToSvg` escapes for a file.
+- **Tones become CSS variables**: a tone is drawn as `fill="var(--c-ink)"`, `stroke="var(--c-success)"` and so on through core's
+  `TONE_VAR`, as presentation attributes, so `light-dark()` in `tokens.css` follows the theme with no code. Every tone already had a
+  token, so none was added. A legend sample is drawn from the same `ASPECT_STYLE` as the aspect lines, so the two cannot drift.
+- **Every node has `data-key` and a DOM id**: `id` is the instance prefix (`$props.id()`) plus the key, so two charts can share a
+  page; the scene's own hash id is for the file. The class is `r-<role>` (`r-house`, `r-aspect`, `r-tick`, ...), which is what the
+  tests and later CSS select. Numbers are rounded to 2 decimals as in the file. The node `title` becomes a `<title>` child (a native
+  tooltip); `label` and `links` are for M7.1 and are not drawn. The `background` layer is skipped: the page is the background.
+- **Props for M7.1, no behaviour yet**: `activeKey` and `linkedKeys` put `lit` and `dim` on the nodes (nothing styles them yet),
+  and `decorative` hides the picture from assistive technology (`aria-hidden`, as the wheel is today) or makes it
+  `role="img"` named by its `<title>` and `<desc>`.
+- **The two serialisers agree**: a test renders the labelled, glyphs and planets-only scenes and compares, layer by layer, the
+  elements, their geometry and their text with the parsed output of `sceneToSvg`, plus the title and description.
+- **`ChartWheel.svelte`** is now `buildWesternScene` (density `glyphs` for `minimal`, else `labelled`) drawn by `SceneSvg`. Its props,
+  the legend, the caption, the planets-only fallback and `aria-hidden` are unchanged. The words the scene needs (title, description,
+  ASC, MC, the retrograde letter, the short sign names) come from the web catalogs in the chart language; the body names are resolved
+  first, so a Traditional rendering of a Simplified pack name still works. Glyphs are drawn paths, not font characters, so the
+  picture looks the same on every device and no emoji presentation can creep in.
+- Not done here: pin, hover, keyboard and the accessibility model (M7.1); the 紫微 and 八字 pictures (M7.2, M7.3).
