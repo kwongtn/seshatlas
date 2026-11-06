@@ -101,9 +101,16 @@ export const LAYER_NAMES = [
   'elements',
   'branches',
   'terms',
+  // Western, complete (ADR-0066): the aspects split by kind, the retrograde marks, the aspect grid, the transit ring.
+  'aspects-major',
+  'aspects-minor',
+  'retrograde',
+  'aspect-grid',
+  'transit',
 ] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];
-export type Layer = { name: LayerName; nodes: SceneNode[] };
+/** `hidden` marks a layer the app shows or hides without rebuilding; a file never prints a hidden layer. */
+export type Layer = { name: LayerName; nodes: SceneNode[]; hidden?: boolean };
 
 export type Scene = {
   /** `s` + 8 hex of a hash of all keys: stable for the same content, a prefix for DOM ids. */

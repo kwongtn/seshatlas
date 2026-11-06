@@ -157,8 +157,9 @@ export function sceneToSvg(scene: Scene, options: SvgOptions): string {
     throw new SceneError('bad_node', 'unknown output mode or theme');
   if (!/^s[0-9a-f]{8}$/.test(scene.id))
     throw new SceneError('bad_node', 'the scene id is not valid');
-  let count = scene.layers.length;
-  for (const _ of walkNodes(scene.layers)) {
+  const shown = scene.layers.filter((l) => !l.hidden);
+  let count = shown.length;
+  for (const _ of walkNodes(shown)) {
     count++;
     if (count > MAX_NODES)
       throw new SceneError('too_many_nodes', `a scene has at most ${MAX_NODES} nodes`);
@@ -177,7 +178,7 @@ export function sceneToSvg(scene: Scene, options: SvgOptions): string {
     `<title id="${scene.id}-title">${title}</title>`,
     `<desc id="${scene.id}-desc">${desc}</desc>`,
   );
-  for (const layer of scene.layers as Layer[]) {
+  for (const layer of shown as Layer[]) {
     if (!(LAYER_NAMES as readonly string[]).includes(layer.name))
       throw new SceneError('bad_node', 'a layer has an unknown name');
     out.push(`<g id="${layer.name}">`);

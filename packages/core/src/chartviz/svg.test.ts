@@ -69,6 +69,25 @@ const code = (f: () => unknown) => {
 };
 
 describe('sceneToSvg', () => {
+  it('leaves a hidden layer out of the file, and out of the node count', () => {
+    const s = scene();
+    const hidden = makeScene({
+      ...s,
+      layers: [
+        ...s.layers,
+        {
+          name: 'houses',
+          hidden: true,
+          nodes: [{ type: 'rect', key: 'h', x: 0, y: 0, w: 5, h: 5, tone: 'ink' }],
+        },
+      ],
+    });
+    expect(file(hidden)).not.toContain('id="houses"');
+    expect(file(hidden)).not.toContain('width="5"');
+    expect(file(hidden)).toContain('id="signs"');
+    expect(sceneKeys(hidden)).toContain('h');
+  });
+
   it('prints one svg with xmlns, viewBox, title, desc, a layer group and literal colours', () => {
     const svg = file();
     expect(

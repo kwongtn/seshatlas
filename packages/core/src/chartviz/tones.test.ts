@@ -39,6 +39,7 @@ describe('tone palette', () => {
     'mutagen.quan',
     'mutagen.ke',
     'mutagen.ji',
+    'transit',
     ...ELEMENTS,
   ];
   const LINES: Tone[] = [
@@ -55,6 +56,7 @@ describe('tone palette', () => {
     'mutagen.quan',
     'mutagen.ke',
     'mutagen.ji',
+    'transit',
     ...ELEMENTS,
   ];
   for (const theme of THEMES) {
@@ -71,6 +73,15 @@ describe('tone palette', () => {
         'ink on the alternate sign sector',
       ).toBeGreaterThanOrEqual(4.5);
       expect(contrast(c('line.strong'), c('fill.sign.alt'))).toBeGreaterThanOrEqual(3);
+      // The aspect grid tints a cell with an aspect in this tone (ADR-0066): its glyph (a line) and orb text sit on it.
+      for (const t of LINES.filter((x) => x.startsWith('aspect.') || x === 'transit'))
+        expect(contrast(c(t), c('fill.sign.alt')), `${t} on the grid tint`).toBeGreaterThanOrEqual(
+          3,
+        );
+      expect(
+        contrast(c('muted'), c('fill.sign.alt')),
+        'orb text on the grid tint',
+      ).toBeGreaterThanOrEqual(4.5);
     });
   }
 

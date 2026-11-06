@@ -29,6 +29,8 @@ export const TONES = [
   'element.earth',
   'element.metal',
   'element.water',
+  // Transit ring and its lines (ADR-0066): a deep blue, never the only cue (the ring outline and the dash tell them from natal).
+  'transit',
 ] as const;
 export type Tone = (typeof TONES)[number];
 
@@ -60,6 +62,7 @@ export const TONE_PALETTE: Readonly<Record<Tone, Readonly<Record<Theme, string>>
   'element.earth': { light: '#7d5112', dark: '#e8c27e', print: '#6b6b6b' },
   'element.metal': { light: '#5b5147', dark: '#b8ac9b', print: '#333333' },
   'element.water': { light: '#34508a', dark: '#a3b8e6', print: '#1f1f1f' },
+  transit: { light: '#263d6d', dark: '#c2d1f0', print: '#4d4d4d' },
 };
 
 /** The app token each tone is drawn with on screen (`var(--c-...)`). */
@@ -87,6 +90,7 @@ export const TONE_VAR: Readonly<Record<Tone, string>> = {
   'element.earth': '--c-earth',
   'element.metal': '--c-metal',
   'element.water': '--c-water',
+  transit: '--c-accent-strong',
 };
 
 export const isTone = (x: unknown): x is Tone => (TONES as readonly unknown[]).includes(x);
