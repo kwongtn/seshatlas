@@ -4,12 +4,32 @@ Short, binding, and the same for everyone. The product brief is `docs/IMPLEMENTA
 Be kind to the next person (or agent) who reads your work.
 
 ## Files you must not damage
-- `SPEC.md` and `README.md` belong to the owner. Never modify them unless your brief says the owner authorised it
-  (2026-11-06: one editing round, already done; the original is commit `ebb9cee`). Never run a formatter, linter
-  `--write` or search-and-replace over `*.md` or `*.yaml` outside your own area (Biome skips them on purpose).
-- No git commits, no state-changing git commands (stash, checkout, reset, rebase, clean), unless your brief makes you
-  the committer. The owner asked for commits on 2026-11-06; commits are made only by the committer agent, as
-  `Kwong Tung Nan <tungnan5636@gmail.com>`, staging explicit paths only.
+- `SPEC.md` and `README.md` belong to the owner. Never modify them unless your brief says the owner authorised it.
+  Authorisation is per round and lists the exact edits (2026-11-06, round 1: the build catch-up, commit `3c314b2`; round 2:
+  the edits listed in decision 27; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
+  search-and-replace over `*.md` or `*.yaml` outside your own area (Biome skips them on purpose).
+- Commits: work is committed as you go, with the procedure in "Commit as you go" below and nothing else. No other
+  state-changing git commands (stash, checkout, reset, rebase, clean, `--amend`), and no push unless the owner asks.
+
+## Commit as you go
+The owner decided on 2026-11-06 that work is committed continuously, not left for a final batch. Every agent commits its
+own finished area. The exact safe procedure (several agents share one working tree and one index):
+
+1. Commit when your area's focused tests, Biome (on your paths) and typecheck pass. Not before, and not a half-done hunk.
+2. Identity, on every git command that writes: `GIT_AUTHOR_NAME="Kwong Tung Nan" GIT_AUTHOR_EMAIL="tungnan5636@gmail.com"
+   GIT_COMMITTER_NAME="Kwong Tung Nan" GIT_COMMITTER_EMAIL="tungnan5636@gmail.com" git commit ...` (env vars, not `git config`).
+3. Stage and commit explicit paths, twice: `git add -- <path> <path>` then `git commit -m "<subject>" -m "<body>" -- <same paths>`.
+   The trailing paths commit only those paths, even if another agent staged something else in the meantime.
+4. Message: a Conventional Commit subject (`feat(web): ...`, `fix(server): ...`, `docs: ...`, `test(e2e): ...`), then a body of
+   2 to 4 lines saying what and why, then the `Co-Authored-By` trailer from your own attribution instructions (the line your
+   system reminder gives you; do not copy another agent's).
+5. Never `git add -A`, `git add .` or `git add -u`. Never `--amend`, `--no-verify`, `reset`, `stash`, `checkout` or `clean`.
+   Never push unless the owner asks.
+6. If `.git/index.lock` exists, another git command is running: wait a few seconds and retry. Never delete the lock.
+7. Do not commit a shared file that holds another agent's unfinished hunks (check `git diff -- <file>` first). Leave it for
+   the orchestrator and say so in your report.
+8. Never commit `.codex/` or `.mcp.json`, and never commit secrets, tokens, passphrases, `.data/` or `.env*` files.
+9. After `corepack pnpm check` is green, the orchestrator sweeps up whatever is left uncommitted.
 
 ## Working in a shared tree
 - Several agents edit the repository at the same time. Edit only what your brief says you own. Everything else:
@@ -76,12 +96,12 @@ Be kind to the next person (or agent) who reads your work.
 23. (agent defaults, 2026-11-04; the owner has not objected) A returning app that already holds a powerful permission keeps it
     ticked at re-authorization (unticking would silently narrow live tokens). Upgrading widens existing loopback
     clients to any port (decision 17). See ADR-0035 and ADR-0036.
-24. (2026-11-05) M11 (optional PostgreSQL) is PARKED by the owner: build nothing, keep the plan and its eight questions in
-    `docs/ideas/m11-postgres.md` and `docs/OPEN-QUESTIONS.md`. Method packs are pluggable: several per adapter, the person
+24. (2026-11-05) M11 (optional PostgreSQL) was PARKED by the owner, then planned again on 2026-11-06 (decision 27 e): the
+    plan and its eight questions are in `docs/ideas/m11-postgres.md` and `docs/OPEN-QUESTIONS.md`. Method packs are pluggable: several per adapter, the person
     chooses the active one (ADR-0045). A Traditional Chinese UI language (`zh-TW`) is added instead of a Simplified
     rendering of classical I Ching text (ADR-0044). (M6 charts followed and is built.)
-25. (2026-11-05, answers to SPEC section 17 and OPEN-QUESTIONS) Licence: the project is AGPL-3.0 (SPDX `AGPL-3.0-only` until the
-    owner says "or later"); the Swiss Ephemeris may be used under its AGPL option. Charts: the famous conventional schools are
+25. (2026-11-05, answers to SPEC section 17 and OPEN-QUESTIONS) Licence: the project is AGPL-3.0 (SPDX `AGPL-3.0-or-later` since
+    2026-11-06, decision 27 c; first written `AGPL-3.0-only`); the Swiss Ephemeris may be used under its AGPL option. Charts: the famous conventional schools are
     implemented and selectable, the 辅星/杂曜/亮度 tables and aspect/orb/body data are YAML-replaceable chart-data packs, like the
     rest of the project (ADR-0051, ADR-0052). Names (`seshatlas`, `seshatctl`, `SESHATLAS_`), SvelteKit, the locale defaults and
     inline overlay editing are confirmed. Horseshoe-7 and cross-6 are confirmed as built-in packs (no "unconfirmed").
@@ -91,7 +111,27 @@ Be kind to the next person (or agent) who reads your work.
     M5 open items take the recommended defaults. SPEC section 17 questions 8, 10, 11, 14: the owner will answer later.
 26. (2026-11-06) Milestones renumbered: new M7 chart images and new M8 beginner mode were inserted; old M7/M8/M9 are now
     M9/M10/M11. Decision 21 and 24 refer to the old M8/M9 = now M10/M11. The owner asked for commits and for SPEC/README
-    edits on this date; commits are made only by the committer agent.
+    edits on this date (the "only the committer agent commits" part is replaced by decision 27 a).
+27. (2026-11-06, second message from the owner)
+    a. Commit as you go: work is committed continuously by whoever did it, with the procedure in "Commit as you go" above.
+    b. M7 (chart images) and M8 (beginner mode): every default in `docs/ideas/m7-chart-svgs.md` section 13 and
+       `docs/ideas/m8-beginner-mode.md` section 9 is accepted. Neither is started; the owner said not to start M7 or later yet.
+       The M8 plan's order stands: M8.0 (the toggletip component) before M7, the charts glossary (M8.4) after M7.
+    c. Licence: AGPL-3.0 OR LATER, SPDX `AGPL-3.0-or-later`, replacing `AGPL-3.0-only` (code and `docs/LICENSING.md` follow).
+    d. Multi-user (MU) comes AFTER M9 (professional), no longer "recommended before M9". Consequence: M9's tables and routes
+       carry `user_id` scoping from the start (the hooks SPEC already asks for: `user_id`, `channel`, `status`, `deleted_at`)
+       so MU is added without a rewrite. See `docs/ideas/multi-user.md`, "Consequences of building MU after M9".
+    e. A safe migration pathway from SQLite to PostgreSQL is REQUIRED and is MAINTAINED for the life of the project. M11
+       (optional PostgreSQL) is therefore planned, not parked; the design and the portability rules are in
+       `docs/ideas/m11-postgres.md`. SQLite stays the default. Milestone order: ... M9 Professional, MU Multi-user, M10
+       Hardening, M11 Optional PostgreSQL.
+    f. Product decisions made with the owner's requests of the same round: the Swiss Ephemeris data files are bundled in the
+       server (plus a link for more years; no download at runtime); the person's consent status line lives inside the person
+       page with inline Change and History buttons (no separate section); birth charts have their own language setting,
+       independent of the interface language; the About page carries a disclaimer that the app is vibe-coded, may contain
+       discrepancies, and that pull requests and issues are welcome at the GitHub page (the address is a placeholder).
+    SPEC.md and README.md edits for this decision are authorised for exactly these points: the licence wording, milestone
+    order and the MU and M11 rows, the section 17 note on question 7, one sentence on the PostgreSQL migration path in 14.1.
 Not decided yet (keep current behaviour): mirror and trashed readings, deselecting predictions at paste time.
 
 ## Sub-agents and models
