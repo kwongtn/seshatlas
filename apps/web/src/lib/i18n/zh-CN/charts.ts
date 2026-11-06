@@ -540,4 +540,70 @@ export default {
   'charts.print.back': '返回此人页面',
   'charts.print.note':
     '用于在纸上打印，或用浏览器存为 PDF。这是你自己的屏幕，不是导出：不会留下任何记录。姓名、出生资料和出生地与页面上显示的一样，请妥善保管打印件。',
+  // 把排盘存成图片（M7.5b，ADR-0073）
+  'charts.export.button': '另存为图片',
+  'charts.export.title': '把这张盘存成图片',
+  'charts.export.lead': '按页面上现在的样子，生成一个 SVG 文件。点“下载”之前，什么都不会保存。',
+  'charts.export.kind.western': '西方星盘',
+  'charts.export.kind.ziwei': '紫微斗数命盘',
+  'charts.export.kind.bazi-pillars': '八字四柱',
+  'charts.export.kind.bazi-sky': '八字出生天象',
+  'charts.export.pick': '图片',
+  'charts.export.header': '图片上方的标题',
+  'charts.export.header.minimal': '精简',
+  'charts.export.header.minimalHint': '排盘类型、推算日期和所用的选项。',
+  'charts.export.header.label': '带标签',
+  'charts.export.header.labelHint': '加上此人的化名作为标签。文件不会带真名。',
+  'charts.export.header.full': '完整',
+  'charts.export.header.fullHint':
+    '加上标签，并用文字写出出生日期和时间；若记录了出生地，也写出出生地。',
+  'charts.export.theme': '配色',
+  'charts.export.theme.light': '浅色',
+  'charts.export.theme.dark': '深色',
+  'charts.export.theme.print': '打印',
+  'charts.export.themeHint': '打印配色是白底黑字，用灰色代替其他颜色。',
+  'charts.export.same':
+    '图层、详略和其他显示选项，取自页面上这张盘现在的样子。要改，请在页面上改。',
+  'charts.export.preview': '预览',
+  'charts.export.previewAlt': '将要保存的图片预览：{kind}，{theme}配色，{header}标题。',
+  'charts.export.loading': '正在生成预览…',
+  'charts.export.updated': '预览已更新。',
+  'charts.export.busy': '正在生成另一张图片。稍后会自动再试…',
+  'charts.export.stopWaiting': '不再等待',
+  'charts.export.fix.defaults': '文件的脱敏设置',
+  'charts.export.refused.consent': '{name} 尚未允许导出，所以不能保存这张盘的图片。请先记录同意。',
+  'charts.export.refused.birth':
+    '{why, select, strip {“移除”式的导出绝不让排盘离开，因为排盘带有出生日期与时间。请为文件或为此人选择较轻的脱敏。} coarse {阅读日期设为只显示月份，这会让排盘留在本机，因为排盘带有精确的出生日期与时间。关掉该设置才能保存图片。} other {保存为文件时，{name} 以化名出现，且“保留完整的出生日期与时间”是关的，所以出生日期与时间留在应用里。排盘带有这些信息。改动其中任何一项，才能保存图片。}}',
+  'charts.export.refused.header':
+    '完整标题会写出出生地，而按你的设置，地点留在本机。请选“带标签”或“精简”，或打开“保留地名”，或把文件的脱敏设为“不处理”。',
+  'charts.export.planetsOnly':
+    '按你的设置，出生地不能离开，所以文件里只有行星：没有宫位，没有上升和天顶，也没有宫位编号。图上会写明这一点。要包含它们，请打开“保留地名”，或把文件的脱敏设为“不处理”。',
+  'charts.export.err.tooBig':
+    '这张图太详细，无法存成文件。请在排盘上关掉一些图层或减少细节，然后再试。',
+  'charts.export.err.slow': '生成图片用时太长。请再试一次；如果总是这样，请减少图层。',
+  'charts.export.err.scene': '这张盘里有图片无法安全携带的文字，所以不能保存。',
+  'charts.export.err.calc': '这张盘现在无法计算，所以没有可保存的内容。排盘区会说明原因。',
+  'charts.export.err.network': '连不上服务器。',
+  'charts.export.err.other': '无法生成图片。',
+  'charts.export.notSaved': '没有保存，也没有留下记录。',
+  'charts.export.download': '下载 SVG',
+  'charts.export.saved': '已保存 {file}。它已记录在“关于这个条目，有哪些内容离开了系统”之下。',
+  'charts.export.leaves': '这个文件会呈现什么',
+  'charts.export.leaves.birth':
+    '这张图呈现{header, select, minimal {此人} other {此人（标签上是化名）}}的出生日期与时间：排盘由它们算出，所以拿到文件的人可以反推出来。',
+  'charts.export.leaves.written':
+    '标题会用文字写出出生日期和时间；若记录了出生地，也会写出出生地。',
+  'charts.export.leaves.ziwei':
+    '无论标题选哪种，紫微命盘的盘面上都会写出阳历和农历的出生日期以及时辰。',
+  'charts.export.leaves.angles':
+    '图中有上升点和天顶。配合出生时间，它们能显示此人的出生地，精确到约一公里。',
+  'charts.export.leaves.anyone': '拿到文件的人都能读到以上内容。',
+  'charts.export.leaves.record':
+    '保存会记录在“关于这个条目，有哪些内容离开了系统”之下：时间、哪张盘、配色和标题。记录里没有图片本身。预览不会留下记录。',
+  'charts.export.leaves.clean':
+    '{header, select, full {文件里没有姓名、别名，也没有经纬度。} other {文件里没有姓名、别名、地名，也没有经纬度。}}它只有画出来的图形和文字：没有脚本、没有链接、没有隐藏的数据字段，也没有元数据。',
+  'charts.export.record.format':
+    '{format, select, svg {已存为 SVG 文件} png {已存为 PNG 文件} other {已存为文件}}',
+  'charts.export.record.what':
+    '{chart}，{theme, select, light {浅色} dark {深色} print {打印} other {}}配色，{header, select, minimal {精简标题} label {带标签的标题} full {完整标题} other {标题}}，推算至 {date}',
 } satisfies Catalog<typeof en>;

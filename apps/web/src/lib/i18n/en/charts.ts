@@ -581,4 +581,79 @@ export default {
   'charts.print.back': 'Back to the person',
   'charts.print.note':
     'For printing on paper or saving as a PDF with your browser. This is your own screen, not an export: nothing is recorded. The name, birth data and place appear as they do on the page, so keep the printout private.',
+  // Saving a chart as a picture (M7.5b, ADR-0073)
+  'charts.export.button': 'Save as a picture',
+  'charts.export.title': 'Save this chart as a picture',
+  'charts.export.lead':
+    'Makes an SVG file of the chart as it is on the page now. Nothing is saved until you choose Download.',
+  'charts.export.kind.western': 'Western wheel',
+  'charts.export.kind.ziwei': '紫微斗数 palaces',
+  'charts.export.kind.bazi-pillars': '八字 pillars',
+  'charts.export.kind.bazi-sky': '八字 sky at birth',
+  'charts.export.pick': 'Picture',
+  'charts.export.header': 'Header above the picture',
+  'charts.export.header.minimal': 'Minimal',
+  'charts.export.header.minimalHint':
+    'The chart type, the date it is read at and the options used.',
+  'charts.export.header.label': 'With label',
+  'charts.export.header.labelHint':
+    'Adds this person’s pseudonym as a label. The file never carries the real name.',
+  'charts.export.header.full': 'Full',
+  'charts.export.header.fullHint':
+    'Adds the label, and writes the birth date and time in words, and the birth place if one is recorded.',
+  'charts.export.theme': 'Colours',
+  'charts.export.theme.light': 'Light',
+  'charts.export.theme.dark': 'Dark',
+  'charts.export.theme.print': 'Print',
+  'charts.export.themeHint': 'Print is black on white, with greys instead of colours.',
+  'charts.export.same':
+    'Layers, detail and the other display choices are taken from the chart on the page as it is now. Change them there.',
+  'charts.export.preview': 'Preview',
+  'charts.export.previewAlt':
+    'Preview of the picture to be saved: {kind}, {theme} colours, {header} header.',
+  'charts.export.loading': 'Making the preview…',
+  'charts.export.updated': 'Preview updated.',
+  'charts.export.busy': 'Another picture is being made. Trying again in a moment…',
+  'charts.export.stopWaiting': 'Stop waiting',
+  'charts.export.fix.defaults': 'Redaction for files',
+  'charts.export.refused.consent':
+    '{name} has not allowed exports, so no picture of this chart can be saved. Record consent first.',
+  'charts.export.refused.birth':
+    '{why, select, strip {A stripped export never lets a chart leave, because a chart carries the birth date and time. Choose a lighter redaction for files, or for this person.} coarse {Reading dates are set to show the month only, which keeps charts at home, because a chart carries the exact birth date and time. Turn that setting off to save a picture.} other {{name} appears under a pseudonym when something is saved to a file, and “Keep full birth dates and times” is off, so the birth date and time stay in the app. A chart carries them. Change either to save a picture.}}',
+  'charts.export.refused.header':
+    'The full header writes the birth place, and under your settings places stay at home. Choose “With label” or “Minimal”, or turn on “Keep place names”, or set the redaction for files to None.',
+  'charts.export.planetsOnly':
+    'The birth place may not leave under your settings, so the file shows the planets only: no houses, no Ascendant or Midheaven and no house numbers. The picture says so on its face. To include them, turn on “Keep place names”, or set the redaction for files to None.',
+  'charts.export.err.tooBig':
+    'This picture is too detailed to save as a file. Switch off some layers or choose fewer details on the chart, then try again.',
+  'charts.export.err.slow':
+    'Making the picture took too long. Try again, with fewer layers if it keeps happening.',
+  'charts.export.err.scene':
+    'This chart has text that the picture cannot carry safely, so it cannot be saved.',
+  'charts.export.err.calc':
+    'This chart cannot be calculated right now, so there is nothing to save. The chart section says why.',
+  'charts.export.err.network': 'The server could not be reached.',
+  'charts.export.err.other': 'The picture could not be made.',
+  'charts.export.notSaved': 'Nothing was saved, and nothing was recorded.',
+  'charts.export.download': 'Download SVG',
+  'charts.export.saved':
+    'Saved {file}. It is recorded under “What has left the system about this entry”.',
+  'charts.export.leaves': 'What this file shows',
+  'charts.export.leaves.birth':
+    'This picture shows the birth date and time of {header, select, minimal {this person} other {this person, under the pseudonym on its label}}: the chart is worked out from them, so anyone who has the file can work them back out.',
+  'charts.export.leaves.written':
+    'The header writes the birth date and time in words, and the birth place if one is recorded.',
+  'charts.export.leaves.ziwei':
+    'The 紫微 chart writes the solar and lunar birth date and the double-hour on its face, whatever the header.',
+  'charts.export.leaves.angles':
+    'The Ascendant and the Midheaven are in the picture. With the birth time they show where this person was born, to within about a kilometre.',
+  'charts.export.leaves.anyone': 'Anyone who gets the file can read all of this.',
+  'charts.export.leaves.record':
+    'Saving is recorded under “What has left the system about this entry”: when, which chart, the colours and the header. The record does not hold the picture. The preview records nothing.',
+  'charts.export.leaves.clean':
+    '{header, select, full {The file holds no name, no alias and no latitude or longitude.} other {The file holds no name, no alias, no place name and no latitude or longitude.}} It is only drawn shapes and text: no script, no links, no hidden data fields and no metadata.',
+  'charts.export.record.format':
+    '{format, select, svg {Saved as an SVG file} png {Saved as a PNG file} other {Saved as a file}}',
+  'charts.export.record.what':
+    '{chart}, {theme, select, light {light} dark {dark} print {print} other {}} colours, {header, select, minimal {minimal header} label {header with label} full {full header} other {header}}, read as of {date}',
 };

@@ -517,4 +517,69 @@ export default {
   'charts.print.back': '返回此人頁面',
   'charts.print.note':
     '用於在紙上列印，或用瀏覽器存為 PDF。這是你自己的螢幕，不是匯出：不會留下任何記錄。姓名、出生資料和出生地與頁面上顯示的一樣，請妥善保管列印件。',
+  'charts.export.button': '另存為圖片',
+  'charts.export.title': '把這張盤存成圖片',
+  'charts.export.lead': '按頁面上現在的樣子，生成一個 SVG 檔案。點「下載」之前，什麼都不會儲存。',
+  'charts.export.kind.western': '西方星盤',
+  'charts.export.kind.ziwei': '紫微斗數命盤',
+  'charts.export.kind.bazi-pillars': '八字四柱',
+  'charts.export.kind.bazi-sky': '八字出生天象',
+  'charts.export.pick': '圖片',
+  'charts.export.header': '圖片上方的標題',
+  'charts.export.header.minimal': '精簡',
+  'charts.export.header.minimalHint': '排盤類型、推算日期和所用的選項。',
+  'charts.export.header.label': '帶標籤',
+  'charts.export.header.labelHint': '加上此人的化名作為標籤。檔案不會帶真名。',
+  'charts.export.header.full': '完整',
+  'charts.export.header.fullHint':
+    '加上標籤，並用文字寫出出生日期和時間；若記錄了出生地，也寫出出生地。',
+  'charts.export.theme': '配色',
+  'charts.export.theme.light': '淺色',
+  'charts.export.theme.dark': '深色',
+  'charts.export.theme.print': '列印',
+  'charts.export.themeHint': '列印配色是白底黑字，用灰色代替其他顏色。',
+  'charts.export.same':
+    '圖層、詳略和其他顯示選項，取自頁面上這張盤現在的樣子。要改，請在頁面上改。',
+  'charts.export.preview': '預覽',
+  'charts.export.previewAlt': '將要儲存的圖片預覽：{kind}，{theme}配色，{header}標題。',
+  'charts.export.loading': '正在生成預覽…',
+  'charts.export.updated': '預覽已更新。',
+  'charts.export.busy': '正在生成另一張圖片。稍後會自動再試…',
+  'charts.export.stopWaiting': '不再等待',
+  'charts.export.fix.defaults': '檔案的遮蔽設定',
+  'charts.export.refused.consent': '{name} 尚未允許匯出，所以不能儲存這張盤的圖片。請先記錄同意。',
+  'charts.export.refused.birth':
+    '{why, select, strip {「移除」式的匯出絕不讓排盤離開，因為排盤帶有出生日期與時間。請為檔案或為此人選擇較輕的遮蔽。} coarse {閱讀日期設為只顯示月份，這會讓排盤留在本機，因為排盤帶有精確的出生日期與時間。關掉該設定才能儲存圖片。} other {儲存為檔案時，{name} 以化名出現，且「保留完整的出生日期與時間」是關的，所以出生日期與時間留在應用裡。排盤帶有這些資訊。改動其中任何一項，才能儲存圖片。}}',
+  'charts.export.refused.header':
+    '完整標題會寫出出生地，而按你的設定，地點留在本機。請選「帶標籤」或「精簡」，或開啟「保留地名」，或把檔案的遮蔽設為「不處理」。',
+  'charts.export.planetsOnly':
+    '按你的設定，出生地不能離開，所以檔案裡只有行星：沒有宮位，沒有上升和天頂，也沒有宮位編號。圖上會寫明這一點。要包含它們，請開啟「保留地名」，或把檔案的遮蔽設為「不處理」。',
+  'charts.export.err.tooBig':
+    '這張圖太詳細，無法存成檔案。請在排盤上關掉一些圖層或減少細節，然後再試。',
+  'charts.export.err.slow': '生成圖片用時太長。請再試一次；如果總是這樣，請減少圖層。',
+  'charts.export.err.scene': '這張盤裡有圖片無法安全攜帶的文字，所以不能儲存。',
+  'charts.export.err.calc': '這張盤現在無法計算，所以沒有可儲存的內容。排盤區會說明原因。',
+  'charts.export.err.network': '連不上伺服器。',
+  'charts.export.err.other': '無法生成圖片。',
+  'charts.export.notSaved': '沒有儲存，也沒有留下記錄。',
+  'charts.export.download': '下載 SVG',
+  'charts.export.saved': '已儲存 {file}。它已記錄在「關於這個條目，有哪些內容離開了系統」之下。',
+  'charts.export.leaves': '這個檔案會呈現什麼',
+  'charts.export.leaves.birth':
+    '這張圖呈現{header, select, minimal {此人} other {此人（標籤上是化名）}}的出生日期與時間：排盤由它們算出，所以拿到檔案的人可以反推出來。',
+  'charts.export.leaves.written':
+    '標題會用文字寫出出生日期和時間；若記錄了出生地，也會寫出出生地。',
+  'charts.export.leaves.ziwei':
+    '無論標題選哪種，紫微命盤的盤面上都會寫出陽曆和農曆的出生日期以及時辰。',
+  'charts.export.leaves.angles':
+    '圖中有上升點和天頂。配合出生時間，它們能顯示此人的出生地，精確到約一公里。',
+  'charts.export.leaves.anyone': '拿到檔案的人都能讀到以上內容。',
+  'charts.export.leaves.record':
+    '儲存會記錄在「關於這個條目，有哪些內容離開了系統」之下：時間、哪張盤、配色和標題。記錄裡沒有圖片本身。預覽不會留下記錄。',
+  'charts.export.leaves.clean':
+    '{header, select, full {檔案裡沒有姓名、別名，也沒有經緯度。} other {檔案裡沒有姓名、別名、地名，也沒有經緯度。}}它只有畫出來的圖形和文字：沒有指令碼、沒有連結、沒有隱藏的資料欄位，也沒有後設資料。',
+  'charts.export.record.format':
+    '{format, select, svg {已存為 SVG 檔案} png {已存為 PNG 檔案} other {已存為檔案}}',
+  'charts.export.record.what':
+    '{chart}，{theme, select, light {淺色} dark {深色} print {列印} other {}}配色，{header, select, minimal {精簡標題} label {帶標籤的標題} full {完整標題} other {標題}}，推算至 {date}',
 } satisfies Record<string, string>;
