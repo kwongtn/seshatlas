@@ -4,6 +4,7 @@ import { AppError, newId } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import { clearChartCache, ensureEntitySnapshots } from '../context/charts.js';
 import { copyEntityChart } from '../context/charts-copy.js';
+import { exportEntityChart } from '../context/charts-export.js';
 import { entityCharts } from '../context/charts-route.js';
 import { consentRecords, entities, entityLinks, entityStories } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
@@ -243,4 +244,7 @@ export const entityHandlers = {
 
   'POST /api/entities/:id/charts/copy': ({ params, body }, req) =>
     copyEntityChart(req, liveRow(req, params.id), body),
+
+  'POST /api/entities/:id/charts/export': ({ params, body }, req) =>
+    exportEntityChart(req, liveRow(req, params.id), body),
 } satisfies Partial<Handlers>;

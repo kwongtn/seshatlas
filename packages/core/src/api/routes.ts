@@ -50,6 +50,7 @@ import {
   AnnotationView,
 } from './views/annotations.js';
 import {
+  ChartExportBody,
   ChartSettingsView,
   ContextPreview,
   ContextPreviewQuery,
@@ -779,6 +780,16 @@ export const routes = {
     body: EntityChartCopyBody,
     response: EntityChartCopy,
     status: 201,
+    errors: ['CONSENT_REQUIRED'],
+  },
+  'POST /api/entities/:id/charts/export': {
+    summary:
+      'One chart as a static SVG file (ADR-0071). Same consent, chart and place gates as every chart egress, in that order; a header that would reveal what the gates withhold is refused, never downgraded. Answers image/svg+xml as an attachment; writes an ExportRecord (destination file, chart_ref) and an AuditEvent in one transaction, never the picture. `preview: true` answers the same bytes and writes nothing. Not a JSON route: the client reads the body as a Blob.',
+    ...write,
+    params: ById,
+    body: ChartExportBody,
+    response: Binary,
+    responseType: 'binary',
     errors: ['CONSENT_REQUIRED'],
   },
 
