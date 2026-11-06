@@ -284,7 +284,7 @@
     {/if}
 
     {#if d.chart_states.length}
-      <EntityCharts {entity} consent={d.consent} states={d.chart_states} readonly={trashed} />
+      <EntityCharts {entity} consent={d.consent} states={d.chart_states} readonly={trashed} onrecorded={detail.retry} />
     {/if}
 
     <RelatedLinks {entity} related={d.related} readonly={trashed} onsaved={detail.retry} />

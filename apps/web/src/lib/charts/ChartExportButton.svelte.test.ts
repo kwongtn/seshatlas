@@ -71,6 +71,7 @@ interface Setup {
   settings?: Partial<Settings>;
   handler?: (body: { preview?: boolean | undefined }) => Response | Promise<Response>;
   locale?: 'en' | 'zh-CN' | 'zh-TW';
+  onrecorded?: () => void;
 }
 async function setup(props: Setup = {}) {
   settingsStore.reset();
@@ -102,6 +103,7 @@ async function setup(props: Setup = {}) {
     consent: { ...entityDetail(entity).consent, ...props.consent },
     states: props.states ?? allOk(),
     readonly: false,
+    ...(props.onrecorded ? { onrecorded: props.onrecorded } : {}),
   });
   return { api, exports: () => api.callsTo(EXPORT).map((c) => c.input as { body: ExportBody }) };
 }
@@ -236,9 +238,10 @@ describe('Download', () => {
   it('is the only call with preview:false, takes the name from the answer, toasts, closes and returns focus', async () => {
     const user = userEvent.setup();
     const toast = vi.spyOn(toasts, 'show');
+    const recorded = vi.fn();
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      const { exports } = await setup();
+      const { exports } = await setup({ onrecorded: recorded });
       await westernTab(user);
       const { trigger, dialog } = await openDialog(user);
       await within(dialog).findByRole('img');
@@ -257,6 +260,8 @@ describe('Download', () => {
         { tone: 'success' },
       );
       expect(trigger).toHaveFocus();
+      // The page reads its record list again, because a record was written.
+      expect(recorded).toHaveBeenCalledTimes(1);
       // The address given to the browser for the file is let go after a while, not at once.
       const fileUrl = made.at(-1) as string;
       expect(clicked[0]?.href).toBe(fileUrl);
@@ -275,7 +280,9 @@ describe('Download', () => {
     'a refused download (%s %s) stays in the dialog, says so, and saves nothing',
     async (code, finding, words) => {
       const user = userEvent.setup();
+      const recorded = vi.fn();
       await setup({
+        onrecorded: recorded,
         handler: (body) =>
           body.preview === true ? answer('x-preview.svg') : Promise.reject(refusal(code, finding)),
       });
@@ -288,6 +295,7 @@ describe('Download', () => {
       expect(alert).toHaveTextContent('Nothing was saved, and nothing was recorded.');
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       expect(clicked).toHaveLength(0);
+      expect(recorded).not.toHaveBeenCalled();
     },
   );
 });

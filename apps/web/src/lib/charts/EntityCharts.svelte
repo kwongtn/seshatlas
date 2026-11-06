@@ -43,8 +43,10 @@
     states: readonly ChartState[];
     /** A trashed entity: the explanations stay, the charts and the copy do not. */
     readonly?: boolean;
+    /** A picture was saved as a file (a record was written): the page reads its "What has left the system" again. */
+    onrecorded?: (() => void) | undefined;
   }
-  let { entity, consent, states, readonly = false }: Props = $props();
+  let { entity, consent, states, readonly = false, onrecorded }: Props = $props();
 
   type Provider = ChartState['provider_id'];
   const PROVIDERS: readonly Provider[] = ['ziwei', 'bazi', 'western-astrology'];
@@ -273,7 +275,7 @@
         <div class="body" aria-busy={charts.loading}>
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} />
           <p><a href={printHref(entity.id, id, charts.data?.as_of)}>{t('charts.print.link')}</a></p>
-          <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} /></div>
+          <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} onsaved={onrecorded} /></div>
 
           {#if gate === 'ok'}
             <div class="copy">

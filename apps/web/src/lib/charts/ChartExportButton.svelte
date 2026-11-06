@@ -43,8 +43,10 @@
     language: ChartLang;
     /** The western chart has houses (a birth place is recorded and calculable): only then can angles be in the picture. */
     housesOk?: boolean;
+    /** A file was saved and its record written: the page's "What has left the system" reads again. */
+    onsaved?: (() => void) | undefined;
   }
-  let { entity, consent, provider, asOf, language, housesOk = false }: Props = $props();
+  let { entity, consent, provider, asOf, language, housesOk = false, onsaved }: Props = $props();
   const uid = $props.id();
   const picture = pictureState();
 
@@ -207,6 +209,7 @@
       const name = save(file);
       toasts.show(t('charts.export.saved', { file: name }), { tone: 'success' });
       open = false;
+      onsaved?.();
     } catch (e) {
       failure = ctl.signal.aborted
         ? { key: 'charts.export.err.other', fixes: [], refusal: false }
