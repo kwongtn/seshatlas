@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 732" role="img" aria-labelledby="s5bc8e2a0-title s5bc8e2a0-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s5bc8e2a0-title">八字命盤</title>
+<desc id="s5bc8e2a0-desc">八字命盤：年月日時四柱與十神、藏干，十步大運，五行個數。 年 乙丑、月 壬午、日 乙酉、時 辛巳. 大運: 癸未、甲申、乙酉、丙戌、丁亥、戊子、己丑、庚寅、辛卯、壬辰. 木 2、火 2、土 1、金 2、水 1. 這是計算結果，不是解讀。</desc>
+<g id="background">
+<rect x="0" y="0" width="652" height="732" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="pillars">
+<rect x="100" y="40" width="128" height="236" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="164" y="28" text-anchor="middle" font-size="14" fill="#5b5147">年</text>
+<text x="164" y="68" text-anchor="middle" font-size="14" fill="#2a2420">比肩</text>
+<text x="164" y="110" text-anchor="middle" font-size="38" fill="#3b6233">乙</text>
+<text x="164" y="128" text-anchor="middle" font-size="12" fill="#3b6233">木</text>
+<text x="164" y="174" text-anchor="middle" font-size="38" fill="#7d5112">丑</text>
+<text x="164" y="192" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="110" y="216" text-anchor="start" font-size="16" fill="#2a2420">己</text>
+<text x="132" y="216" text-anchor="start" font-size="12" fill="#2a2420">偏財</text>
+<text x="110" y="238" text-anchor="start" font-size="16" fill="#2a2420">癸</text>
+<text x="132" y="238" text-anchor="start" font-size="12" fill="#2a2420">偏印</text>
+<text x="110" y="260" text-anchor="start" font-size="16" fill="#2a2420">辛</text>
+<text x="132" y="260" text-anchor="start" font-size="12" fill="#2a2420">七殺</text>
+<rect x="236" y="40" width="128" height="236" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="300" y="28" text-anchor="middle" font-size="14" fill="#5b5147">月</text>
+<text x="300" y="68" text-anchor="middle" font-size="14" fill="#2a2420">正印</text>
+<text x="300" y="110" text-anchor="middle" font-size="38" fill="#34508a">壬</text>
+<text x="300" y="128" text-anchor="middle" font-size="12" fill="#34508a">水</text>
+<text x="300" y="174" text-anchor="middle" font-size="38" fill="#9a3223">午</text>
+<text x="300" y="192" text-anchor="middle" font-size="12" fill="#9a3223">火</text>
+<text x="246" y="216" text-anchor="start" font-size="16" fill="#2a2420">丁</text>
+<text x="268" y="216" text-anchor="start" font-size="12" fill="#2a2420">食神</text>
+<text x="246" y="238" text-anchor="start" font-size="16" fill="#2a2420">己</text>
+<text x="268" y="238" text-anchor="start" font-size="12" fill="#2a2420">偏財</text>
+<rect x="372" y="40" width="128" height="236" fill="#ebe1d0" stroke="#2a2420" stroke-width="3"/>
+<text x="436" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a2420">日</text>
+<text x="436" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a2420">日主</text>
+<text x="436" y="110" text-anchor="middle" font-size="38" fill="#3b6233">乙</text>
+<text x="436" y="128" text-anchor="middle" font-size="12" fill="#3b6233">木</text>
+<text x="436" y="174" text-anchor="middle" font-size="38" fill="#5b5147">酉</text>
+<text x="436" y="192" text-anchor="middle" font-size="12" fill="#5b5147">金</text>
+<text x="382" y="216" text-anchor="start" font-size="16" fill="#2a2420">辛</text>
+<text x="404" y="216" text-anchor="start" font-size="12" fill="#2a2420">七殺</text>
+<rect x="508" y="40" width="128" height="236" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="572" y="28" text-anchor="middle" font-size="14" fill="#5b5147">時</text>
+<text x="572" y="68" text-anchor="middle" font-size="14" fill="#2a2420">七殺</text>
+<text x="572" y="110" text-anchor="middle" font-size="38" fill="#5b5147">辛</text>
+<text x="572" y="128" text-anchor="middle" font-size="12" fill="#5b5147">金</text>
+<text x="572" y="174" text-anchor="middle" font-size="38" fill="#9a3223">巳</text>
+<text x="572" y="192" text-anchor="middle" font-size="12" fill="#9a3223">火</text>
+<text x="518" y="216" text-anchor="start" font-size="16" fill="#2a2420">丙</text>
+<text x="540" y="216" text-anchor="start" font-size="12" fill="#2a2420">傷官</text>
+<text x="518" y="238" text-anchor="start" font-size="16" fill="#2a2420">庚</text>
+<text x="540" y="238" text-anchor="start" font-size="12" fill="#2a2420">正官</text>
+<text x="518" y="260" text-anchor="start" font-size="16" fill="#2a2420">戊</text>
+<text x="540" y="260" text-anchor="start" font-size="12" fill="#2a2420">正財</text>
+<text x="16" y="68" text-anchor="start" font-size="11" fill="#5b5147">十神</text>
+<text x="16" y="110" text-anchor="start" font-size="11" fill="#5b5147">天干</text>
+<text x="16" y="174" text-anchor="start" font-size="11" fill="#5b5147">地支</text>
+<text x="16" y="216" text-anchor="start" font-size="11" fill="#5b5147">藏干</text>
+<text x="16" y="718" text-anchor="start" font-size="11" fill="#5b5147">這是計算結果，不是解讀。</text>
+</g>
+<g id="cycles">
+<text x="16" y="298" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">大運 · 順行 · 起運虛歲 8</text>
+<rect x="16" y="310" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="74" y="338" text-anchor="middle" font-size="22" fill="#2a2420">癸未</text>
+<text x="74" y="356" text-anchor="middle" font-size="13" fill="#2a2420">偏印</text>
+<text x="74" y="373" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 8–17</text>
+<text x="74" y="388" text-anchor="middle" font-size="12" fill="#5b5147">1992–2001</text>
+<rect x="142" y="310" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="200" y="338" text-anchor="middle" font-size="22" fill="#2a2420">甲申</text>
+<text x="200" y="356" text-anchor="middle" font-size="13" fill="#2a2420">劫財</text>
+<text x="200" y="373" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 18–27</text>
+<text x="200" y="388" text-anchor="middle" font-size="12" fill="#5b5147">2002–2011</text>
+<rect x="268" y="310" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="326" y="338" text-anchor="middle" font-size="22" fill="#2a2420">乙酉</text>
+<text x="326" y="356" text-anchor="middle" font-size="13" fill="#2a2420">比肩</text>
+<text x="326" y="373" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 28–37</text>
+<text x="326" y="388" text-anchor="middle" font-size="12" fill="#5b5147">2012–2021</text>
+<rect x="394" y="310" width="116" height="106" fill="#ebe1d0" stroke="#2a2420" stroke-width="3"/>
+<text x="452" y="338" text-anchor="middle" font-size="22" fill="#2a2420">丙戌</text>
+<text x="452" y="356" text-anchor="middle" font-size="13" fill="#2a2420">傷官</text>
+<text x="452" y="373" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 38–47</text>
+<text x="452" y="388" text-anchor="middle" font-size="12" fill="#5b5147">2022–2031</text>
+<text x="452" y="406" text-anchor="middle" font-size="12" font-weight="bold" fill="#2a2420">當前</text>
+<rect x="520" y="310" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="578" y="338" text-anchor="middle" font-size="22" fill="#2a2420">丁亥</text>
+<text x="578" y="356" text-anchor="middle" font-size="13" fill="#2a2420">食神</text>
+<text x="578" y="373" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 48–57</text>
+<text x="578" y="388" text-anchor="middle" font-size="12" fill="#5b5147">2032–2041</text>
+<rect x="16" y="426" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="74" y="454" text-anchor="middle" font-size="22" fill="#2a2420">戊子</text>
+<text x="74" y="472" text-anchor="middle" font-size="13" fill="#2a2420">正財</text>
+<text x="74" y="489" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 58–67</text>
+<text x="74" y="504" text-anchor="middle" font-size="12" fill="#5b5147">2042–2051</text>
+<rect x="142" y="426" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="200" y="454" text-anchor="middle" font-size="22" fill="#2a2420">己丑</text>
+<text x="200" y="472" text-anchor="middle" font-size="13" fill="#2a2420">偏財</text>
+<text x="200" y="489" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 68–77</text>
+<text x="200" y="504" text-anchor="middle" font-size="12" fill="#5b5147">2052–2061</text>
+<rect x="268" y="426" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="326" y="454" text-anchor="middle" font-size="22" fill="#2a2420">庚寅</text>
+<text x="326" y="472" text-anchor="middle" font-size="13" fill="#2a2420">正官</text>
+<text x="326" y="489" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 78–87</text>
+<text x="326" y="504" text-anchor="middle" font-size="12" fill="#5b5147">2062–2071</text>
+<rect x="394" y="426" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="452" y="454" text-anchor="middle" font-size="22" fill="#2a2420">辛卯</text>
+<text x="452" y="472" text-anchor="middle" font-size="13" fill="#2a2420">七殺</text>
+<text x="452" y="489" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 88–97</text>
+<text x="452" y="504" text-anchor="middle" font-size="12" fill="#5b5147">2072–2081</text>
+<rect x="520" y="426" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="578" y="454" text-anchor="middle" font-size="22" fill="#2a2420">壬辰</text>
+<text x="578" y="472" text-anchor="middle" font-size="13" fill="#2a2420">正印</text>
+<text x="578" y="489" text-anchor="middle" font-size="12" fill="#5b5147">虛歲 98–107</text>
+<text x="578" y="504" text-anchor="middle" font-size="12" fill="#5b5147">2082–2091</text>
+</g>
+<g id="elements">
+<text x="16" y="552" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">五行個數（括號內含藏干）</text>
+<text x="16" y="577" text-anchor="start" font-size="13" font-weight="bold" fill="#3b6233">木</text>
+<rect x="120" y="566" width="360" height="14" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="120" y="566" width="90" height="14" fill="#3b6233" stroke="#3b6233" stroke-width="1"/>
+<text x="492" y="578" text-anchor="start" font-size="13" fill="#2a2420">2</text>
+<text x="514" y="578" text-anchor="start" font-size="12" fill="#5b5147">(2)</text>
+<text x="16" y="603" text-anchor="start" font-size="13" font-weight="bold" fill="#9a3223">火</text>
+<rect x="120" y="592" width="360" height="14" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="120" y="592" width="90" height="14" fill="#9a3223" stroke="#9a3223" stroke-width="1"/>
+<text x="492" y="604" text-anchor="start" font-size="13" fill="#2a2420">2</text>
+<text x="514" y="604" text-anchor="start" font-size="12" fill="#5b5147">(4)</text>
+<text x="16" y="629" text-anchor="start" font-size="13" font-weight="bold" fill="#7d5112">土</text>
+<rect x="120" y="618" width="360" height="14" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="120" y="618" width="45" height="14" fill="#7d5112" stroke="#7d5112" stroke-width="1"/>
+<text x="492" y="630" text-anchor="start" font-size="13" fill="#2a2420">1</text>
+<text x="514" y="630" text-anchor="start" font-size="12" fill="#5b5147">(4)</text>
+<text x="16" y="655" text-anchor="start" font-size="13" font-weight="bold" fill="#5b5147">金</text>
+<rect x="120" y="644" width="360" height="14" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="120" y="644" width="90" height="14" fill="#5b5147" stroke="#5b5147" stroke-width="1"/>
+<text x="492" y="656" text-anchor="start" font-size="13" fill="#2a2420">2</text>
+<text x="514" y="656" text-anchor="start" font-size="12" fill="#5b5147">(5)</text>
+<text x="16" y="681" text-anchor="start" font-size="13" font-weight="bold" fill="#34508a">水</text>
+<rect x="120" y="670" width="360" height="14" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="120" y="670" width="45" height="14" fill="#34508a" stroke="#34508a" stroke-width="1"/>
+<text x="492" y="682" text-anchor="start" font-size="13" fill="#2a2420">1</text>
+<text x="514" y="682" text-anchor="start" font-size="12" fill="#5b5147">(2)</text>
+</g>
+</svg>
