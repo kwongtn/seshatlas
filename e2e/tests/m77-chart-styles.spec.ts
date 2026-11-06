@@ -130,7 +130,8 @@ test('Appearance is keyboard complete, axe clean and fits a phone', async ({
   expect(await serious(page)).toEqual([]);
   // The same page in a dark colour scheme and in Chinese.
   await page.emulateMedia({ colorScheme: 'dark' });
-  expect(await serious(page)).toEqual([]);
+  // The theme eases over a moment: ask until it has settled instead of reading colours half-way.
+  await expect.poll(() => serious(page)).toEqual([]);
   await diary.updateSettings({ ui_locale: 'zh-CN' });
   // The same address with the same hash is no navigation: reload to read the settings again.
   await page.reload();

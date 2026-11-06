@@ -62,6 +62,7 @@ test('Settings > Packs: the chart adapters are listed with their schools and pre
   const list = methods(page);
   await expect(list.getByRole('heading', { level: 3 })).toHaveText([
     BAZI,
+    'Appearance', // the chart styles (M7.7): chosen per picture family in Settings > Charts, so no "Use this one"
     'I Ching',
     WESTERN,
     ZIWEI,
@@ -293,7 +294,8 @@ test.describe('a hostile chart-data pack', () => {
       );
       expect(JSON.stringify(installed)).not.toContain(folder.replace('-data-', '-'));
       await expect(methods(page).getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
-      await expect(methods(page).getByRole('listitem')).toHaveCount(4);
+      // I Ching, 紫微, 八字 and western, and the three built-in chart styles (M7.7).
+      await expect(methods(page).getByRole('listitem')).toHaveCount(7);
     });
   }
 });
