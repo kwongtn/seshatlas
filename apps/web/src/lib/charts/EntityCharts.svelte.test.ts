@@ -447,6 +447,36 @@ describe('a chart that cannot be shown', () => {
     expect(api.callsTo('GET /api/entities/:id/charts')).toHaveLength(1);
   });
 
+  it('draws the sky at birth on the 八字 tab from the western chart already fetched, with no extra call', async () => {
+    const api = await setup();
+    await screen.findByRole('tab', { name: '八字 · Four Pillars' });
+    await userEvent.click(screen.getByRole('tab', { name: '八字 · Four Pillars' }));
+    expect(
+      await screen.findByRole('heading', { name: '天体图 · sky at birth' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('table', { name: /Positions in the sky at birth/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '四柱图 · pillars picture' })).toBeInTheDocument();
+    expect(api.callsTo('GET /api/entities/:id/charts')).toHaveLength(1);
+  });
+
+  it('says the sky at birth is unavailable when the western chart cannot be had', async () => {
+    await setup({
+      states: [ok('ziwei'), ok('bazi'), blocked('western-astrology', 'birth_time_unknown')],
+      tweak: (charts) => {
+        const i = charts.findIndex((c) => c.provider_id === 'western-astrology');
+        charts.splice(i, 1);
+      },
+    });
+    await userEvent.click(await screen.findByRole('tab', { name: '八字 · Four Pillars' }));
+    expect(
+      await screen.findByText(/The sky at birth comes from the western chart/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: /Positions in the sky at birth/ })).toBeNull();
+    expect(screen.getByRole('table', { name: '四柱 · the four pillars' })).toBeInTheDocument();
+  });
+
   it('asks nothing of the server for a trashed person', async () => {
     const api = await setup({ readonly: true });
     expect(await screen.findByText(/in the trash/)).toBeInTheDocument();

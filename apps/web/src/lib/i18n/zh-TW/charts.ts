@@ -93,6 +93,23 @@ export default {
   'charts.bz.yearly': '流年',
   'charts.bz.yearlyValue': '{year} 年 {ganzhi}，{tenGod}，虛歲 {age}',
   'charts.bz.before': '尚未起運',
+  'charts.bzp.title': '四柱圖',
+  'charts.bzp.caption':
+    '四柱圖：與下方表格是同一組數字的圖示。十神在各天干下方，各地支下方是藏在其中的天干，每步大運標出虛歲和年份。表格才是完整記錄。',
+  'charts.bzs.title': '天體圖',
+  'charts.bzs.caption':
+    '出生時的天象，採用中國式上南下北的方位：午（夏至）在上，子（冬至）在下，卯（春分）在左，酉（秋分）在右，經度順時針增加。外圈是二十四節氣，內圈是十二月支。完整記錄見下方表格。',
+  'charts.bzs.sun': '{sun} {lon}°，{branch}月，在{from}與{to}之間。',
+  'charts.bzs.table': '出生時的天象位置（回歸黃道）',
+  'charts.bzs.lon': '黃經（回歸）',
+  'charts.bzs.branch': '月支',
+  'charts.bzs.term': '最近的節氣',
+  'charts.bzs.sidereal':
+    '西方星盤使用恆星黃道。這裡加上 {degrees}°（出生時的歲差），換算為回歸黃道。',
+  'charts.bzs.differs':
+    '太陽所在的月支是{sector}，月柱的地支卻是{pillar}。節的界線按「整日」時，或恰在界線邊緣時，兩者可能不同。',
+  'charts.bzs.noWestern': '出生時的天象取自西方星盤，而這個人暫時沒有西方星盤。請看「西方」頁籤。',
+  'charts.bzs.noAyanamsa': '西方星盤使用恆星黃道，卻沒有給出出生時的歲差，所以無法換算到回歸黃道。',
   'charts.we.natal': '本命行星',
   'charts.we.transit': '{date} 的行星位置',
   'charts.we.sky': '行星 · 西方星空',

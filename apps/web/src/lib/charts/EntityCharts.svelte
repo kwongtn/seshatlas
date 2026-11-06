@@ -277,6 +277,7 @@
         {@const zw = id === 'ziwei' ? ziweiPayload(chart.payload) : null}
         {@const bz = id === 'bazi' ? baziPayload(chart.payload) : null}
         {@const we = id === 'western-astrology' ? westernPayload(chart.payload) : null}
+        {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
         {@const note = languageNote(id, lang, we?.labels, choice !== 'auto')}
         <div class="body" aria-busy={charts.loading}>
           <div class="region" {lang}>
@@ -290,7 +291,7 @@
             {#if zw}
               <ZiweiChart payload={zw} asOf={asOfDate} {schoolLabel} />
             {:else if bz}
-              <BaziChart payload={bz} {schoolLabel} />
+              <BaziChart payload={bz} western={bzWestern} {schoolLabel} />
             {:else if we}
               <WesternChart payload={we} asOf={asOfDate} birthHref={`${edit}#birth`} houseState={st.houses} />
             {:else}

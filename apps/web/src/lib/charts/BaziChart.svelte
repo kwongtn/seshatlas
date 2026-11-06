@@ -1,30 +1,26 @@
 <script lang="ts">
   // 八字 (SPEC §12.5): the four pillars with their ten gods and hidden stems, the day master, the element
   // counts, the luck cycles (大运) and the year read at the as-of date. Characters are the calculation's.
-  import { type BaziPayload, elementIn, tenGodIn } from '@seshatlas/core';
-  import { type MessageKey, zhText } from '../i18n/index.svelte.js';
+  import type { BaziPayload, WesternPayload } from '@seshatlas/core';
+  import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
-  import { chartChosen, chartLang, chartT } from './language.js';
+  import BaziPillars from './BaziPillars.svelte';
+  import BaziSky from './BaziSky.svelte';
+  import { baziWords } from './bazi-words.js';
   import StackedRows from './StackedRows.svelte';
 
   let {
     payload,
+    western,
     schoolLabel,
   }: {
     payload: BaziPayload;
+    /** The western chart of the same person, when it can be had: the sky at birth is drawn from its positions. */
+    western?: WesternPayload | null | undefined;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
   } = $props();
-  const t = chartT();
-  const chart = chartLang();
-  const chosen = chartChosen();
-  // The characters are the calculation's, written Simplified. In a Traditional chart they are converted; in an English
-  // one they stay Chinese (八字 terms are Chinese by nature) and the ten gods and elements gain their English gloss.
-  const lang = $derived(chart() === 'zh-TW' ? 'zh-TW' : 'zh-CN');
-  const zh = (s: string) => zhText(s, chart());
-  // An English interface left on `auto` keeps the characters alone, as the page always did; the glosses wait for a choice.
-  const gloss = () => (chart() === 'en' && !chosen() ? 'zh-CN' : chart());
-  const god = (s: string) => (s ? tenGodIn(s, gloss()) : s);
-  const elem = (e: Parameters<typeof elementIn>[0]) => elementIn(e, gloss());
+  const { t, lang: langOf, zh, god, elem } = baziWords();
+  const lang = $derived(langOf());
 
   const POSITIONS = ['year', 'month', 'day', 'hour'] as const;
   const pillars = $derived(POSITIONS.map((k) => ({ k, p: payload.pillars[k] })));
@@ -95,6 +91,9 @@
 </script>
 
 <div class="chart">
+  <BaziPillars {payload} />
+  <BaziSky {payload} {western} />
+
   <dl>
     <div>
       <dt>{t('charts.bz.dayMaster')}</dt>

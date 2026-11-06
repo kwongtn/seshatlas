@@ -98,6 +98,25 @@ export default {
   'charts.bz.yearlyValue': '{year} 年 {ganzhi}，{tenGod}，虚岁 {age}',
   'charts.bz.before': '尚未起运',
 
+  // 八字 pictures (BaziPillars.svelte, BaziSky.svelte)
+  'charts.bzp.title': '四柱图',
+  'charts.bzp.caption':
+    '四柱图：与下方表格是同一组数字的图示。十神在各天干下方，各地支下方是藏在其中的天干，每步大运标出虚岁和年份。表格才是完整记录。',
+  'charts.bzs.title': '天体图',
+  'charts.bzs.caption':
+    '出生时的天象，采用中国式上南下北的方位：午（夏至）在上，子（冬至）在下，卯（春分）在左，酉（秋分）在右，经度顺时针增加。外圈是二十四节气，内圈是十二月支。完整记录见下方表格。',
+  'charts.bzs.sun': '{sun} {lon}°，{branch}月，在{from}与{to}之间。',
+  'charts.bzs.table': '出生时的天象位置（回归黄道）',
+  'charts.bzs.lon': '黄经（回归）',
+  'charts.bzs.branch': '月支',
+  'charts.bzs.term': '最近的节气',
+  'charts.bzs.sidereal':
+    '西方星盘使用恒星黄道。这里加上 {degrees}°（出生时的岁差），换算为回归黄道。',
+  'charts.bzs.differs':
+    '太阳所在的月支是{sector}，月柱的地支却是{pillar}。节的界线按“整日”时，或恰在界线边缘时，两者可能不同。',
+  'charts.bzs.noWestern': '出生时的天象取自西方星盘，而这个人暂时没有西方星盘。请看“西方”页签。',
+  'charts.bzs.noAyanamsa': '西方星盘使用恒星黄道，却没有给出出生时的岁差，所以无法换算到回归黄道。',
+
   'charts.we.natal': '本命行星',
   'charts.we.transit': '{date} 的行星位置',
   'charts.we.sky': '行星 · 西方星空',

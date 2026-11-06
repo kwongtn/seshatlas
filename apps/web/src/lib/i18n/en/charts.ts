@@ -102,6 +102,27 @@ export default {
   'charts.bz.yearlyValue': '{year} {ganzhi}, {tenGod}, nominal age {age}',
   'charts.bz.before': 'Before the first cycle',
 
+  // 八字 pictures (BaziPillars.svelte, BaziSky.svelte): drawings of the same numbers as the tables, which stay the record.
+  'charts.bzp.title': '四柱图 · pillars picture',
+  'charts.bzp.caption':
+    'Pillars picture: a drawing of the same numbers as the tables below. The ten god is under each stem, the hidden stems are under each branch, and each luck cycle shows its nominal age and years. The tables are the full record.',
+  'charts.bzs.title': '天体图 · sky at birth',
+  'charts.bzs.caption':
+    'Sky at birth, in the Chinese south-up layout: 午 (summer solstice) at the top, 子 (winter solstice) at the bottom, 卯 (spring equinox) on the left and 酉 (autumn equinox) on the right, so the longitude increases clockwise. Outer ring: the 24 solar terms. Inner ring: the 12 month branches. The table below is the full record.',
+  'charts.bzs.sun': '{sun} {lon}°, {branch} month, between {from} and {to}.',
+  'charts.bzs.table': 'Positions in the sky at birth (tropical zodiac)',
+  'charts.bzs.lon': 'Longitude (tropical)',
+  'charts.bzs.branch': '月支 · month branch',
+  'charts.bzs.term': '节气 · latest solar term',
+  'charts.bzs.sidereal':
+    'The western chart is sidereal. Here its longitudes are moved to the tropical zodiac by adding {degrees}° (the ayanamsa at birth).',
+  'charts.bzs.differs':
+    'The Sun is in the {sector} sector, but the month pillar’s branch is {pillar}. They can differ when the jie boundary is the whole day (see the options used), or within moments of a boundary.',
+  'charts.bzs.noWestern':
+    'The sky at birth comes from the western chart, which is not available for this person. See the Western tab.',
+  'charts.bzs.noAyanamsa':
+    'The western chart is sidereal and does not give its ayanamsa at birth, so its positions cannot be put on the tropical zodiac.',
+
   // Western
   'charts.we.natal': 'Natal planets',
   'charts.we.transit': 'Planets on {date}',

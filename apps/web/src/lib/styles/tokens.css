@@ -36,6 +36,14 @@
   --c-warning: light-dark(#7d5112, #e8c27e);
   --c-warning-soft: light-dark(#f3e4c6, #352916);
 
+  /* The five elements (五行) in the 八字 pictures. They are the status and accent tokens above, so both themes and the
+     contrast pairs checked in tokens.test.ts apply. Colour is never the only cue there: the character and the name stay. */
+  --c-wood: var(--c-success);
+  --c-fire: var(--c-danger);
+  --c-earth: var(--c-warning);
+  --c-metal: var(--c-ink-muted);
+  --c-water: var(--c-accent);
+
   /* Cards on the table */
   --c-felt: light-dark(#e6dac6, #201c17);
   --c-card-stock: light-dark(#fffaf1, #2e2922);
