@@ -199,9 +199,10 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     years the data files cover (ADR-0057).
 
 31. **The chart wheel:** on the same tab a drawn wheel (houses from the cusps, the sign ring, planets with a retrograde mark,
-    aspect lines that differ by colour and by dash) sits above the tables. It is a second view of the same numbers: screen
-    readers skip the picture and read the tables. Switch **Show chart wheel** off with the keyboard; the choice is remembered in
-    the browser. Try it at 390 px and in dark mode.
+    aspect lines that differ by colour and by dash) sits above the tables. It is always there; without a birth place it shows the
+    planets only. It is a second view of the same numbers: screen readers skip the picture and read the tables. Switch **Show
+    written details** off with the keyboard to keep the wheel with symbols only and hide the tables from sight (screen readers still
+    get them); the choice is remembered in the browser. Try it at 390 px and in dark mode.
 
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),

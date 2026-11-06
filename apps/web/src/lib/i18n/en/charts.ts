@@ -114,7 +114,7 @@ export default {
   'charts.we.cuspSign': 'Cusp sign',
   'charts.we.cuspDegree': 'Cusp degrees in the sign',
   'charts.we.angles': 'Angles',
-  'charts.we.wheelToggle': 'Show chart wheel',
+  'charts.we.detailsToggle': 'Show written details',
   'charts.we.usedAs': '{system} (calculated as {used})',
   'charts.we.siderealShift': '{ayanamsa}, {degrees}° subtracted at birth',
   'charts.we.pack': 'Data pack',
@@ -410,6 +410,10 @@ export default {
   // Chart wheel (ChartWheel.svelte): short sign names for the ring, angle marks, retrograde letter.
   'charts.wheel.caption':
     'Chart wheel: a drawing of the same numbers as the tables below. The tables are the full record.',
+  'charts.wheel.captionMinimal':
+    'Chart wheel with symbols only. Show the written details to see the names and the tables.',
+  'charts.wheel.captionNoHouses':
+    'Chart wheel with the planets only: the houses and angles need the birth place.',
   'charts.wheel.legend': 'Aspect lines in the wheel',
   'charts.wheel.sign.aries': 'Ari',
   'charts.wheel.sign.taurus': 'Tau',

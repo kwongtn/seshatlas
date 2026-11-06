@@ -6,6 +6,11 @@ make it open too") in the web app, on top of [ADR-0051](0051-swiss-ephemeris-and
 Extends [ADR-0048](0048-m6-web-charts.md). Charts stay calculations (P1, P2): nothing here writes or implies an interpretation.
 Flows and tests: [m61-web-status](../handoffs/m61-web-status.md).
 
+Amended 2026-11-06 (owner request, items 6 and 7 below): the wheel is always drawn, as a planets-only wheel when the houses are
+unavailable, and the one switch is now **Show written details** (default on, `seshatlas.charts.western.details`; the old
+`seshatlas.charts.western.wheel` key is ignored). Off means a wheel with symbols only and the written details kept in the page,
+visually hidden for screen readers.
+
 ## Decisions
 
 1. **One Charts section, three groups (紫微斗数, 八字, Western chart), one Save.** `lib/settings/ChartsSection.svelte` loads
@@ -28,7 +33,7 @@ Flows and tests: [m61-web-status](../handoffs/m61-web-status.md).
    available"), the plain reason and fix when it is not running, the optional files found and their state, and how to add them (the
    `ephemeris/` folder of the data folder, then restart). No paths are shown (the server sends none).
 6. **The Western tab** shows, in this order: notes (the Swiss Ephemeris is not in use; why there are no houses with the exact fix; the polar
-   fallback), the **Show chart wheel** switch and the wheel, the **Houses** table (house, cusp sign, degrees), the **Angles**, the planets
+   fallback), the **Show written details** switch and the wheel, the **Houses** table (house, cusp sign, degrees), the **Angles**, the planets
    with their **house**, what was left out and why, the aspects, the transit table (with the natal house of each transiting body) and the
    transit aspects, then "Options used" and the orbs. Tables are the source of truth and use `ScrollRegion`. Names of bodies and aspects
    come from the payload's `labels` (the pack's own words), with the built-in names as the fallback (`charts/labels.ts`); a Traditional
@@ -39,8 +44,12 @@ Flows and tests: [m61-web-status](../handoffs/m61-web-status.md).
    counter-clockwise, 12 house spokes from the cusps, the sign ring (glyph and text), planets at their true longitude with a tick and nudged
    labels (`layoutBodies`), and aspect lines that differ by colour **and** dash (conjunction a ring, sextile dashed, square thick, trine thin, opposition long
    dash, minor dotted). The picture is `aria-hidden`; a visible caption says the tables are the full record, a text legend lists the line
-   styles, and every glyph comes with its text. It is drawn only when the natal houses exist. A vertex aspect is not drawn (the vertex is not placed). Tokens only, so dark mode
-   follows; the switch is remembered in `localStorage` (`seshatlas.charts.western.wheel`, in try/catch), default on.
+   styles, and every glyph comes with its text. It is drawn whenever the natal chart exists; without houses (no birth place) it is a
+   planets-only wheel (0 Aries at 9 o'clock, no spokes, house numbers or Asc/MC marks) and the visible house-state note says why. A vertex
+   aspect is not drawn (the vertex is not placed). Tokens only, so dark mode follows. The **Show written details** switch (remembered in
+   `localStorage` as `seshatlas.charts.western.details`, in try/catch, default on) sits above the wheel: off, the labels are the
+   body and sign glyphs only (`minimal` prop of `ChartWheel`; Asc, MC, Rx and the aspect legend stay) and the tables, lists and option
+   lines get the `.visually-hidden` class instead of being removed; warnings and notes stay visible in both states.
 8. **紫微 and 八字** name the school (its name from `GET /api/methods`, the id otherwise) and `pack@version` in "Options used"; 紫微 lists the
    stars the pack moved or added; 八字 gets an "Options used" line (it had none) and the 纳音 / 十二长生 rows when asked for.
    A pack the person chose but that is gone is said calmly ("so this chart was made with …", from the `pack_fallback` note).

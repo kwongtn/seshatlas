@@ -3,6 +3,8 @@
   // place is known, the aspects within the orbs, a drawn wheel (a second view of the same numbers) and the
   // planets of the as-of date against the natal chart. The tables are the source of truth. When something is
   // missing the page says what and where to fix it; it never guesses. Nothing here interprets the chart.
+  // The wheel is always drawn (planets only without a birth place). One switch chooses between names on the wheel
+  // with all the written details, and symbols only; the details then stay in the page for screen readers.
   import type { HousesState, WesternPayload } from '@seshatlas/core';
   import Switch from '../components/Switch.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
@@ -25,12 +27,12 @@
   const t = chartT();
   const lang = chartLang();
 
-  const KEY = 'seshatlas.charts.western.wheel';
-  let wheel = $state(true);
+  const KEY = 'seshatlas.charts.western.details';
+  let details = $state(true);
   try {
-    if (globalThis.localStorage?.getItem(KEY) === '0') wheel = false;
+    if (globalThis.localStorage?.getItem(KEY) === '0') details = false;
   } catch {
-    // Storage can be blocked; the wheel is shown.
+    // Storage can be blocked; the details are shown.
   }
   function remember(on: boolean) {
     try {
@@ -127,46 +129,64 @@
     {:else if houses?.fallback === 'polar_latitude'}
       <p class="note">{t('charts.we.polar', { system: systemName(houses.system) })}</p>
     {/if}
-    {#if houses}
-      <Switch label={t('charts.we.wheelToggle')} bind:checked={wheel} onchange={remember} />
-      {#if wheel}<ChartWheel {payload} />{/if}
-      <HousesTable
-        cusps={houses.cusps}
-        caption={t('charts.we.housesCaption', { system: systemName(houses.used) })}
-      />
-      {#if natal.angles.length}
-        <PositionsTable positions={natal.angles} caption={t('charts.we.angles')} {labels} />
-      {/if}
-    {/if}
-    <PositionsTable positions={natal.bodies} caption={t('charts.we.natal')} {labels} />
-    {#if left.length}
-      <div>
-        <h4>{t('charts.we.left')}</h4>
-        <ul>
-          {#each left as u (u.id)}
-            <li>{t('charts.we.leftItem', { name: bodyName(labels, u.id, lang()), reason: u.reason })}</li>
-          {/each}
-        </ul>
-      </div>
-    {/if}
-    <AspectsTable aspects={natal.aspects} caption={t('charts.we.aspects')} {labels} />
+    <Switch label={t('charts.we.detailsToggle')} bind:checked={details} onchange={remember} />
+    <ChartWheel {payload} minimal={!details} />
   {:else}
     <p class="meta">{t('charts.we.natalMissing')}</p>
   {/if}
-  <PositionsTable positions={payload.transit} caption={t('charts.we.transit', { date: asOf })} {labels} />
-  {#if payload.transit_to_natal}
-    <AspectsTable aspects={payload.transit_to_natal} caption={t('charts.we.transitAspects')} transit {labels} />
-  {/if}
-  <p class="meta">{t('charts.options')}: {options}</p>
-  {#if orbs}<p class="meta">{t('charts.we.orbs')}: {orbs}</p>{/if}
+  <!-- Off: the written details stay in the page, out of sight, so a screen reader still reads every number. -->
+  <div class="details" class:visually-hidden={natal && !details}>
+    {#if natal}
+      {#if houses}
+        <HousesTable
+          cusps={houses.cusps}
+          caption={t('charts.we.housesCaption', { system: systemName(houses.used) })}
+        />
+        {#if natal.angles.length}
+          <PositionsTable positions={natal.angles} caption={t('charts.we.angles')} {labels} />
+        {/if}
+      {/if}
+      <PositionsTable positions={natal.bodies} caption={t('charts.we.natal')} {labels} />
+      {#if left.length}
+        <div>
+          <h4>{t('charts.we.left')}</h4>
+          <ul>
+            {#each left as u (u.id)}
+              <li>{t('charts.we.leftItem', { name: bodyName(labels, u.id, lang()), reason: u.reason })}</li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
+      <AspectsTable aspects={natal.aspects} caption={t('charts.we.aspects')} {labels} />
+    {/if}
+    <PositionsTable positions={payload.transit} caption={t('charts.we.transit', { date: asOf })} {labels} />
+    {#if payload.transit_to_natal}
+      <AspectsTable aspects={payload.transit_to_natal} caption={t('charts.we.transitAspects')} transit {labels} />
+    {/if}
+    <p class="meta">{t('charts.options')}: {options}</p>
+    {#if orbs}<p class="meta">{t('charts.we.orbs')}: {orbs}</p>{/if}
+  </div>
 </div>
 
 <style>
   .chart {
+    position: relative; /* the hidden details are laid out at the width of the chart */
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
     min-width: 0;
+  }
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+  }
+  /* shortcut: at the chart's width (not the utility's 1px) so wide tables lay out as they do on screen and a table
+     that fits is not given a keyboard stop; one that overflows still has an invisible stop, upgrade if that is seen. */
+  .details.visually-hidden {
+    width: 100%;
+    margin: 0;
   }
   .note {
     display: flex;

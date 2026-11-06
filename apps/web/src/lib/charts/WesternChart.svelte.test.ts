@@ -1,5 +1,6 @@
-// The western tab (M6.1 / W7): houses, angles and planets-in-houses tables equal the payload, the wheel is a hidden
-// second view of the same numbers with a remembered toggle, the "Options used" line names the choices in the
+// The western tab (M6.1 / W7): houses, angles and planets-in-houses tables equal the payload, the wheel is always drawn
+// as a hidden second view of the same numbers (with one remembered switch: names and written details, or symbols
+// only), the "Options used" line names the choices in the
 // settings' words, and every typed state is explained in plain words with the exact fix. en, zh-CN, zh-TW, axe.
 import type { HousesState, WesternPayload } from '@seshatlas/core';
 import { render, screen, within } from '@testing-library/svelte';
@@ -149,24 +150,62 @@ describe('the chart wheel', () => {
     expect(screen.getByRole('table', { name: 'Natal planets' })).toBeInTheDocument();
   });
 
-  it('can be switched off from the keyboard, and the choice is remembered', async () => {
+  const labelsOf = (c: HTMLElement) =>
+    [...c.querySelectorAll('svg text.lbl')].map((n) => n.textContent ?? '');
+
+  it('has one switch above the wheel: names and written details, or symbols only; the choice is remembered', async () => {
     const user = userEvent.setup();
     const { container, unmount } = show();
-    const toggle = screen.getByRole('switch', { name: 'Show chart wheel' });
+    const toggle = screen.getByRole('switch', { name: 'Show written details' });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
+    const figure = container.querySelector('figure') as HTMLElement;
+    expect(toggle.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(labelsOf(container)).toContain('☉︎ Sun');
+    const details = container.querySelector('.details');
+    expect(details).not.toHaveClass('visually-hidden');
+
     toggle.focus();
     await user.keyboard(' ');
     expect(toggle).toHaveAttribute('aria-checked', 'false');
-    expect(container.querySelector('svg[viewBox="0 0 400 400"]')).toBeNull();
-    expect(localStorage.getItem('seshatlas.charts.western.wheel')).toBe('0');
+    // The wheel stays, with symbols only.
+    expect(container.querySelector('svg[viewBox="0 0 400 400"]')).not.toBeNull();
+    expect(labelsOf(container)).toContain('☉︎');
+    expect(labelsOf(container)).not.toContain('☉︎ Sun');
+    expect(container.querySelector('svg .abbr')).toBeNull();
+    // The written details are not deleted: they are out of sight, still there for a screen reader.
+    expect(details).toHaveClass('visually-hidden');
+    expect(screen.getByRole('table', { name: 'Houses (Placidus)' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Natal planets' })).toBeInTheDocument();
+    expect(screen.getByText(/^Options used:/)).toBeInTheDocument();
+    expect(localStorage.getItem('seshatlas.charts.western.details')).toBe('0');
+
     unmount();
     const again = show();
-    expect(screen.getByRole('switch', { name: 'Show chart wheel' })).toHaveAttribute(
+    expect(screen.getByRole('switch', { name: 'Show written details' })).toHaveAttribute(
       'aria-checked',
       'false',
     );
-    expect(again.container.querySelector('svg[viewBox="0 0 400 400"]')).toBeNull();
-    expect(screen.getByRole('table', { name: 'Houses (Placidus)' })).toBeInTheDocument();
+    expect(labelsOf(again.container)).not.toContain('☉︎ Sun');
+    expect(again.container.querySelector('.details')).toHaveClass('visually-hidden');
+  });
+
+  it('ignores the old wheel key and starts with the details on', () => {
+    localStorage.setItem('seshatlas.charts.western.wheel', '0');
+    show();
+    expect(screen.getByRole('switch', { name: 'Show written details' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+
+  it('keeps the warnings and notes visible when the details are off', () => {
+    localStorage.setItem('seshatlas.charts.western.details', '0');
+    const p = clone(payload);
+    p.ephemeris.degraded = { reason: 'swisseph_load_failed' };
+    const { container } = show(p);
+    const note = screen.getByText(/Swiss Ephemeris is not in use on this server/);
+    expect(note.closest('.visually-hidden')).toBeNull();
+    expect(container.querySelector('.details')).toHaveClass('visually-hidden');
   });
 });
 
@@ -185,14 +224,21 @@ describe('typed states', () => {
     ['longitude_missing', /need the longitude of the birth place/],
   ] as const)('explains %s and links to the birth place', (reason, text) => {
     const p = noHouses('location_required');
-    show(p, { houseState: { status: 'unavailable', reason } });
+    const { container } = show(p, { houseState: { status: 'unavailable', reason } });
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Edit the birth place' })).toHaveAttribute(
       'href',
       '/entities/e1/edit#birth',
     );
     expect(screen.queryByRole('table', { name: /^Houses/ })).toBeNull();
-    expect(screen.queryByRole('switch', { name: 'Show chart wheel' })).toBeNull();
+    // The wheel is still drawn, from the planets only: no house spokes or numbers, and the page says why.
+    expect(screen.getByRole('switch', { name: 'Show written details' })).toBeInTheDocument();
+    const svg = container.querySelector('svg[viewBox="0 0 400 400"]');
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg?.querySelectorAll('.spoke, .no')).toHaveLength(0);
+    expect(container.querySelector('figcaption')).toHaveTextContent(
+      'Chart wheel with the planets only: the houses and angles need the birth place.',
+    );
     // The planets are still there, without a house column.
     const natal = screen.getByRole('table', { name: 'Natal planets' });
     expect(within(natal).queryByRole('columnheader', { name: 'House' })).toBeNull();
@@ -224,8 +270,12 @@ describe('typed states', () => {
   it('shows a chart made without a birth time as before', () => {
     const p = clone(payload);
     p.natal = { status: 'not_computable', reason: 'BIRTH_TIME_UNKNOWN' };
-    show(p);
+    const { container } = show(p);
     expect(screen.getByText('The natal chart needs a known birth time.')).toBeInTheDocument();
+    // No natal chart: no wheel and no switch, and the transit tables are not hidden.
+    expect(container.querySelector('svg[viewBox="0 0 400 400"]')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(container.querySelector('.details')).not.toHaveClass('visually-hidden');
   });
 });
 
@@ -244,7 +294,7 @@ describe('interface languages', () => {
   });
 
   it.each(['en', 'zh-CN', 'zh-TW'] as const)(
-    'has no axe violations in %s (wheel on and off)',
+    'has no axe violations in %s (details on and off)',
     async (locale) => {
       await setUiLocale(locale);
       const user = userEvent.setup();

@@ -109,7 +109,7 @@ export default {
   'charts.we.cuspSign': '宫头星座',
   'charts.we.cuspDegree': '宫头在星座内的度数',
   'charts.we.angles': '四轴与命点',
-  'charts.we.wheelToggle': '显示星盘图',
+  'charts.we.detailsToggle': '显示文字说明',
   'charts.we.usedAs': '{system}（实际按{used}计算）',
   'charts.we.siderealShift': '{ayanamsa}，出生时减去 {degrees}°',
   'charts.we.pack': '资料包',
@@ -380,6 +380,8 @@ export default {
 
   // 星盘图（ChartWheel.svelte）：星座简称、角点、逆行字母。
   'charts.wheel.caption': '星盘图：用图画出与下方表格相同的数字。表格才是完整的记录。',
+  'charts.wheel.captionMinimal': '星盘图，只显示符号。打开文字说明即可看到名称和表格。',
+  'charts.wheel.captionNoHouses': '星盘图，只有行星：宫位和四轴需要出生地点。',
   'charts.wheel.legend': '星盘图中的相位线',
   'charts.wheel.sign.aries': '白羊',
   'charts.wheel.sign.taurus': '金牛',

@@ -1,5 +1,6 @@
 // The natal chart wheel from a real core payload (a stand-in ephemeris supplies houses, the true node and Chiron,
-// which the default astronomy-engine backend does not): structure, labels, legend, a stellium, en/zh-CN/zh-TW, axe.
+// which the default astronomy-engine backend does not): structure, labels, legend, a stellium, the planets-only wheel
+// (no houses), the minimal (symbols only) mode, en/zh-CN/zh-TW, axe.
 import {
   type EphemerisBackend,
   getEphemerisBackend,
@@ -202,29 +203,84 @@ describe('ChartWheel', () => {
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Quincunx']);
   });
 
-  it('draws nothing without a natal chart or without houses', () => {
-    const noHouses = clone(payload);
-    natalOf(noHouses).houses = { status: 'unavailable', reason: 'location_required' };
+  it('draws nothing without a natal chart', () => {
     const noBirth = { ...clone(payload), natal: null };
     const unknownTime = {
       ...clone(payload),
       natal: { status: 'not_computable', reason: 'BIRTH_TIME_UNKNOWN' } as const,
     };
-    for (const p of [noHouses, noBirth, unknownTime]) {
+    for (const p of [noBirth, unknownTime]) {
       const { container, unmount } = render(ChartWheel, { payload: p });
       expect(container.querySelector('figure, svg')).toBeNull();
       unmount();
     }
   });
 
-  it('keeps the labels of a stellium apart', () => {
+  it('draws a planets-only wheel without houses: 0 Aries at 9 o’clock, no spokes, numbers or angle marks', () => {
+    const none = clone(payload);
+    const n = natalOf(none);
+    n.houses = { status: 'unavailable', reason: 'location_required' };
+    n.angles = [];
+    const sun = n.bodies.find((b) => b.body === 'sun');
+    if (sun) sun.longitude = 0;
+    const { container } = render(ChartWheel, { payload: none });
+    const svg = container.querySelector('svg[viewBox="0 0 400 400"]') as SVGElement;
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg.querySelectorAll('.spoke, .no')).toHaveLength(0);
+    expect(svg.querySelectorAll('.sign')).toHaveLength(12);
+    expect(svg.querySelectorAll('.ring')).toHaveLength(1);
+    // The Sun at 0 degrees of Aries sits level with the centre, on the left (radius 164 from the centre 200).
+    expect(
+      [...svg.querySelectorAll('.tick')].some(
+        (l) => l.getAttribute('x1') === '36' && l.getAttribute('y1') === '200',
+      ),
+    ).toBe(true);
+    const texts = labels(container);
+    expect(texts).toHaveLength(n.bodies.length);
+    expect(texts).not.toContain('ASC');
+    expect(texts).not.toContain('MC');
+    // The aspects between the bodies are still drawn.
+    const ids = new Set(n.bodies.map((b) => b.body));
+    const between = n.aspects.filter((a) => ids.has(a.a) && ids.has(a.b)).length;
+    expect(svg.querySelectorAll('.asp')).toHaveLength(between);
+    expect(container.querySelector('figcaption')).toHaveTextContent(
+      'Chart wheel with the planets only: the houses and angles need the birth place.',
+    );
+  });
+
+  it('minimal: glyphs only on the labels and the sign ring, the same places, ASC, MC and the legend kept', async () => {
+    const full = render(ChartWheel, { payload });
+    const placesOf = (c: HTMLElement) =>
+      [...c.querySelectorAll('svg text.lbl')].map((t) => [
+        t.getAttribute('x'),
+        t.getAttribute('y'),
+      ]);
+    const places = placesOf(full.container);
+    full.unmount();
+    const { container } = render(ChartWheel, { payload, minimal: true });
+    expect(placesOf(container)).toEqual(places);
+    const texts = labels(container);
+    for (const b of natalOf(payload).bodies)
+      expect(texts).toContain(`${BODY_GLYPHS[b.body]}${b.retrograde ? ' Rx' : ''}`);
+    expect(texts).toEqual(expect.arrayContaining(['ASC', 'MC']));
+    expect(container.querySelectorAll('.abbr')).toHaveLength(0);
+    expect(container.querySelectorAll('.glyph')).toHaveLength(12);
+    expect(screen.getByRole('list', { name: 'Aspect lines in the wheel' })).toBeInTheDocument();
+    expect(container.querySelector('figcaption')).toHaveTextContent(
+      'Chart wheel with symbols only. Show the written details to see the names and the tables.',
+    );
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(await axeViolations()).toEqual([]);
+  });
+
+  it.each([false, true])('keeps the labels of a stellium apart (minimal: %s)', (minimal) => {
     const crowd = clone(payload);
     const n = natalOf(crowd);
     ['sun', 'moon', 'mercury', 'venus'].forEach((id, i) => {
       const b = n.bodies.find((x) => x.body === id);
       if (b) b.longitude = 200 + i;
     });
-    const { container } = render(ChartWheel, { payload: crowd });
+    const { container } = render(ChartWheel, { payload: crowd, minimal });
     const at = [...container.querySelectorAll('svg text.lbl')].map((t) => [
       Number(t.getAttribute('x')),
       Number(t.getAttribute('y')),

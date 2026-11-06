@@ -1,7 +1,9 @@
 <script lang="ts">
   // A drawing of the natal chart from the same numbers as the tables: the signs, the twelve houses, the
   // planets and points at their longitudes, and the aspect lines. It only shows calculations; the SVG is
-  // hidden from assistive technology because the tables below the chart hold every number.
+  // hidden from assistive technology because the tables below the chart hold every number. Without houses (no
+  // birth place) it is a planets-only wheel: 0 degrees Aries at 9 o'clock, no house spokes, numbers or angle marks.
+  // `minimal` swaps the names on the labels for the glyphs alone; the geometry and the label layout stay the same.
   import { type WesternPayload, ZODIAC_SIGNS } from '@seshatlas/core';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import { aspectName, pickName } from './labels.js';
@@ -24,7 +26,7 @@
     wheelAngle,
   } from './wheel.js';
 
-  let { payload }: { payload: WesternPayload } = $props();
+  let { payload, minimal = false }: { payload: WesternPayload; minimal?: boolean } = $props();
   const uid = $props.id();
   const t = chartT();
   const lang = chartLang();
@@ -38,11 +40,12 @@
 
   const wheel = $derived.by(() => {
     const natal = payload.natal;
-    if (natal?.status !== 'ok' || natal.houses.status !== 'ok') return null;
-    const cusps = natal.houses.cusps;
+    if (natal?.status !== 'ok') return null;
+    const cusps = natal.houses.status === 'ok' ? natal.houses.cusps : [];
     const first = cusps[0];
-    if (!first) return null;
-    const ang = (lon: number) => wheelAngle(lon, first.longitude);
+    // Houses known: the first cusp is the anchor. Otherwise 0 degrees Aries is.
+    const hasHouses = first !== undefined;
+    const ang = (lon: number) => wheelAngle(lon, first?.longitude ?? 0);
 
     const signs = SIGN_GLYPHS.map((glyph, i) => {
       const a0 = ang(i * 30);
@@ -70,7 +73,8 @@
       };
     });
 
-    const angleSpokes = natal.angles
+    const angles = hasHouses ? natal.angles : [];
+    const angleSpokes = angles
       .filter((p) => ['asc', 'mc', 'dsc', 'ic'].includes(p.body))
       .map((p) => ({
         key: p.body,
@@ -78,20 +82,21 @@
         to: polar(ang(p.longitude), R.signOut),
       }));
 
-    const placed = [
-      ...natal.bodies,
-      ...natal.angles.filter((p) => p.body === 'asc' || p.body === 'mc'),
-    ];
+    const placed = [...natal.bodies, ...angles.filter((p) => p.body === 'asc' || p.body === 'mc')];
     const display = layoutBodies(
       placed.map((p) => p.longitude),
       MIN_GAP,
     );
+    // A glyph and a short name; minimal keeps the glyph alone (a body without one keeps its short name).
+    const label = (id: string) => {
+      const glyph = BODY_GLYPHS[id] ?? '';
+      const name = shortName(nameOf(payload.labels.bodies, id));
+      return minimal && glyph ? glyph : `${glyph} ${name}`.trim();
+    };
     const markers = placed.map((p, i) => {
       const point = p.body === 'asc' || p.body === 'mc';
       const shown = ang(display[i] ?? p.longitude);
-      const text = point
-        ? t(`charts.wheel.${p.body}` as MessageKey)
-        : `${BODY_GLYPHS[p.body] ?? ''} ${shortName(nameOf(payload.labels.bodies, p.body))}`.trim();
+      const text = point ? t(`charts.wheel.${p.body}` as MessageKey) : label(p.body);
       const at = polar(shown, R.label);
       return {
         key: p.body,
@@ -140,8 +145,15 @@
         name: aspectName(payload.labels, id, lang()),
       }));
 
-    return { signs, houses, angleSpokes, markers, aspects, legend };
+    return { hasHouses, signs, houses, angleSpokes, markers, aspects, legend };
   });
+  const caption = $derived<MessageKey>(
+    !wheel?.hasHouses
+      ? 'charts.wheel.captionNoHouses'
+      : minimal
+        ? 'charts.wheel.captionMinimal'
+        : 'charts.wheel.caption',
+  );
 </script>
 
 {#snippet sample(kind: string)}
@@ -155,16 +167,20 @@
 {/snippet}
 
 {#if wheel}
-  <figure class="wheel">
+  <figure class="wheel" class:minimal>
     <svg viewBox="0 0 {SIZE} {SIZE}" aria-hidden="true" focusable="false">
       <circle class="face" cx={CX} cy={CY} r={R.signOut} />
       {#each wheel.signs as s (s.key)}
         <path class="sign" class:alt={s.alt} d={s.d} />
-        <text class="glyph" x={s.x} y={s.y - 2} text-anchor="middle">{s.glyph}</text>
-        <text class="abbr" x={s.x} y={s.y + 11} text-anchor="middle">{s.abbr}</text>
+        {#if minimal}
+          <text class="glyph" x={s.x} y={s.y + 6} text-anchor="middle">{s.glyph}</text>
+        {:else}
+          <text class="glyph" x={s.x} y={s.y - 2} text-anchor="middle">{s.glyph}</text>
+          <text class="abbr" x={s.x} y={s.y + 11} text-anchor="middle">{s.abbr}</text>
+        {/if}
       {/each}
       <circle class="ring" cx={CX} cy={CY} r={R.inner} />
-      <circle class="ring" cx={CX} cy={CY} r={R.houseNo} />
+      {#if wheel.hasHouses}<circle class="ring" cx={CX} cy={CY} r={R.houseNo} />{/if}
       {#each wheel.houses as h (h.key)}
         <line class="spoke" x1={h.from.x} y1={h.from.y} x2={h.to.x} y2={h.to.y} />
         <text class="no" x={h.num.x} y={h.num.y + 4} text-anchor="middle">{h.no}</text>
@@ -203,7 +219,7 @@
         {/each}
       </ul>
     {/if}
-    <figcaption>{t('charts.wheel.caption')}</figcaption>
+    <figcaption>{t(caption)}</figcaption>
   </figure>
 {/if}
 
@@ -288,6 +304,13 @@
   }
   .lbl.point {
     font-weight: var(--fw-semibold);
+  }
+  /* Symbols only: larger, since they carry the whole label (the layout gap still holds one line of this size). */
+  .minimal .glyph {
+    font-size: 18px;
+  }
+  .minimal .lbl {
+    font-size: 16px;
   }
   .asp {
     fill: none;
