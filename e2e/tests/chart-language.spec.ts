@@ -90,7 +90,7 @@ test('Traditional interface, English charts: English words inside lang="en", the
   await expect(section(page).getByText(/terms are Chinese by nature/)).toBeVisible();
   await expect(
     section(page)
-      .getByText(/\((Wood|Fire|Earth|Metal|Water)\)/)
+      .getByRole('cell', { name: /\((Wood|Fire|Earth|Metal|Water)\)/ })
       .first(),
   ).toBeVisible();
 

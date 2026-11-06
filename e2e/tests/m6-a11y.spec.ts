@@ -68,8 +68,27 @@ const screens: Screen[] = [
     async (page, s) => {
       await openChart(page, s.mira, 1);
       // Both pictures are on the page (the pillars picture, and the sky ring with its table), not only the tables.
-      await expect(charts(page).locator('.picture')).toBeVisible();
-      await expect(charts(page).locator('figure svg[aria-hidden="true"]')).toBeVisible();
+      await expect(charts(page).locator('figure [data-mark^="bazi.pillar."]')).toHaveCount(4);
+      await expect(charts(page).locator('figure [data-mark^="bazi.sky.body."]')).toHaveCount(7);
+    },
+  ],
+  [
+    'entity 八字 pictures pinned (a pillar, a luck cycle, a body), right to left',
+    async (page, s) => {
+      await openChart(page, s.mira, 1);
+      const [pillars, sky] = [
+        charts(page).locator('figure').nth(0),
+        charts(page).locator('figure').nth(1),
+      ];
+      await pillars.getByRole('radio', { name: /^[时時]日月年/ }).check();
+      await pillars.locator('[data-mark="bazi.pillar.day"]').focus();
+      await page.keyboard.press('Enter');
+      await pillars.locator('[data-mark="bazi.dayun.2"]').focus();
+      await page.keyboard.press('Enter');
+      await sky.locator('[data-mark^="bazi.sky.body."]').first().focus();
+      await page.keyboard.press('Enter');
+      await expect(sky.locator('[data-mark][aria-pressed="true"]')).toHaveCount(1);
+      await expect(pillars.locator('.lit').first()).toBeAttached();
     },
   ],
   ['entity western natal', (page, s) => openChart(page, s.mira, 2)],
@@ -150,20 +169,24 @@ test('the 八字 tab draws the pillars and the sky at birth from the same number
   const mira = await person(diary, 'Mira Chart');
   await openApp(page, `/entities/${mira.id}`);
   await tabs(page).nth(1).click();
-  await expect(charts(page).locator('.pillar')).toHaveCount(4);
+  await expect(charts(page).locator('[data-mark^="bazi.pillar."]')).toHaveCount(4);
 
   // The pillars picture: 庚辰 甲申 丙午 庚寅, the day pillar framed, one current 大运 with the word.
-  const pillars = charts(page).locator('.pillar');
-  for (const [i, ganzhi] of CHART.pillars.entries())
-    await expect(pillars.nth(i).locator('.char')).toHaveText([...ganzhi]);
-  await expect(charts(page).locator('.pillar.day')).toHaveCount(1);
-  await expect(charts(page).locator('.luck li.now')).toHaveCount(1);
-  await expect(charts(page).locator('.luck li.now')).toContainText('current');
-  await expect(charts(page).locator('.bars li')).toHaveCount(5);
+  const key = (k: string) => charts(page).locator(`[data-key="${k}"]`);
+  for (const [i, ganzhi] of CHART.pillars.entries()) {
+    const p = ['year', 'month', 'day', 'hour'][i];
+    await expect(key(`bazi.pillar.${p}.stem.char`)).toHaveText(ganzhi.charAt(0));
+    await expect(key(`bazi.pillar.${p}.branch.char`)).toHaveText(ganzhi.charAt(1));
+  }
+  await expect(key('bazi.pillar.day.frame')).toHaveAttribute('stroke-width', '3');
+  await expect(charts(page).locator('[data-key$=".now"]')).toHaveText('current');
+  await expect(charts(page).locator('[data-key^="bazi.element."][data-key$=".count"]')).toHaveCount(
+    5,
+  );
 
   // The sky at birth, south up: 午 above 子, 卯 left of 酉; the Sun is in the 申 sector, as the month pillar says.
   const at = async (c: string) =>
-    (await charts(page).locator('svg .branch', { hasText: c }).boundingBox()) ?? { x: 0, y: 0 };
+    (await key(`bazi.sky.branch.${c}.name`).boundingBox()) ?? { x: 0, y: 0 };
   const [top, bottom, left, right] = [
     await at('午'),
     await at('子'),
@@ -172,7 +195,8 @@ test('the 八字 tab draws the pillars and the sky at birth from the same number
   ];
   expect(top.y).toBeLessThan(bottom.y);
   expect(left.x).toBeLessThan(right.x);
-  await expect(charts(page).locator('svg .sector.on')).toHaveCount(1);
+  await expect(charts(page).locator('[data-key$=".sector"][stroke-width="2.5"]')).toHaveCount(1);
+  await expect(key('bazi.sky.branch.申.sector')).toHaveAttribute('stroke-width', '2.5');
   await expect(charts(page).getByText(/^Sun 143\.\d\d°, 申 month, between 立秋/)).toBeVisible();
   await expect(
     charts(page).getByRole('table', { name: /Positions in the sky at birth/ }),
