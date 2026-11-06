@@ -113,7 +113,7 @@ docs/adr/          architecture decision records
 
 ## Roadmap
 
-M0 to M6.1 are built. The rest is planned, and M11 is parked.
+M0 to M6.1 are built. The rest is planned, in the order below.
 
 - **M0 Foundations:** monorepo, schemas, pack validator, orientation and meaning resolution, default deck.
 - **M1 Journal core:** web app, reading wizard, orientation dial, photos, search, daily draw, mirror export.
@@ -123,12 +123,12 @@ M0 to M6.1 are built. The rest is planned, and M11 is parked.
 - **M5 Methods:** Lenormand, oracle, runes, playing cards and the I Ching, plus the prompt composer.
 - **M6 Charts:** 紫微斗数, Western astrology and 八字.
 - **M6.1 Chart choices:** Swiss Ephemeris houses and options for Western charts, selectable schools for 紫微斗数 and 八字, and chart-data packs you can swap.
-- **MU Multi-user:** planned, not built. Preferred from day one. The plan is in `docs/ideas/multi-user.md`.
 - **M7 Chart images:** static and interactive SVG charts, exports, shown on profiles.
 - **M8 Beginner mode:** info icons with tooltips, and backstories.
 - **M9 Professional:** clients, sessions, reports, consent flows, retention and subject access.
+- **MU Multi-user:** planned, not built, and it comes after M9. The plan is in `docs/ideas/multi-user.md`.
 - **M10 Hardening:** offline writes, Helm chart, OAuth client ID metadata documents and DPoP tokens.
-- **M11 Optional PostgreSQL:** parked. SQLite stays the default and nothing is built. The plan is in `docs/ideas/m11-postgres.md`.
+- **M11 Optional PostgreSQL:** planned, not built. SQLite stays the default, and a safe way to move from SQLite to PostgreSQL is a standing requirement that will be maintained over time. The plan is in `docs/ideas/m11-postgres.md`.
 
 ## Running it
 
@@ -167,7 +167,7 @@ The default deck is the Rider–Waite–Smith deck (1909), with illustrations by
 
 ## Licence
 
-Seshatlas is licensed under the GNU Affero General Public License, version 3 (SPDX `AGPL-3.0-only` for now). The full text is in `LICENSE`, and `docs/LICENSING.md` explains what is under which licence. Running it for yourself asks nothing extra. If you run a modified version for other people, the AGPL requires you to offer them the source of your version. Set `SESHATLAS_SOURCE_URL` to an https address and the About page links to it; the project asks the same of any server that other people use. Packs keep the licence their manifest declares. The Swiss Ephemeris, used for Western houses, is used under its AGPL option.
+Seshatlas is licensed under the GNU Affero General Public License, either version 3 or any later version (SPDX `AGPL-3.0-or-later`). The full text is in `LICENSE`, and `docs/LICENSING.md` explains what is under which licence. Running it for yourself asks nothing extra. If you run a modified version for other people, the AGPL requires you to offer them the source of your version. Set `SESHATLAS_SOURCE_URL` to an https address and the About page links to it; the project asks the same of any server that other people use. Packs keep the licence their manifest declares. The Swiss Ephemeris, used for Western houses, is used under its AGPL option.
 
 ## Disclaimer
 

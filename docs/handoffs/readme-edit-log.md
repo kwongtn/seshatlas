@@ -48,3 +48,22 @@ Line ranges are in the README after the edit.
 7. The empty directory `docs/spec/` is still there. Delete it, or move `SPEC.md` into it? The README points at the root `SPEC.md`.
 8. Is the new "Running it" section (two commands) wanted? The README had no run instructions. The commands match package.json and TRYING-IT-OUT section 1; remove the section and keep the pointers if you prefer a shorter front door.
 9. Status says "not released". Version is 0.0.0 and `private: true`, but it is your word to use.
+
+## Round 2, 2026-11-06
+
+A second authorised pass after the owner's decisions of the same day (`docs/AGENT-RULES.md` decision 27). Targeted edits only, no
+formatter and no search-and-replace tool; `git diff 3c314b2 -- README.md` shows exactly this round (5 hunks, 4 lines added, 4 removed).
+Line numbers are after the edit; the file is still 174 lines.
+
+| Lines | What changed | Why |
+|---|---|---|
+| 116 | Roadmap intro: "The rest is planned, and M11 is parked" is now "The rest is planned, in the order below." | M11 is planned again (decision 27 e). |
+| 125-129 | MU Multi-user moved from after M6.1 to after M9 Professional, worded "planned, not built, and it comes after M9"; "Preferred from day one" dropped from the bullet (the plan page still says it). Order is now M7, M8, M9, MU, M10, M11. | Decision 27 d; SPEC 16. |
+| 131 | M11 Optional PostgreSQL: "parked ... nothing is built" is now "planned, not built"; SQLite stays the default; a safe way to move from SQLite to PostgreSQL is a standing requirement that will be maintained over time. | Decision 27 e. |
+| 170 | Licence: "version 3 (SPDX `AGPL-3.0-only` for now)" is now "either version 3 or any later version (SPDX `AGPL-3.0-or-later`)". The rest of the paragraph is unchanged. | Decision 27 c; ADR-0059; OPEN-QUESTIONS G-4. |
+
+Answers to round 1 questions: 1 (licence) is "or later"; 2 (MU before or after M9) is after M9.
+
+Not applied: the Features list and Status are unchanged. The 27 f decisions (bundled ephemeris data, consent line inside the person page,
+chart language, About disclaimer) are details, not front-door text. M7 and M8 stay in the brief's words; their plans are linked from
+the docs, not from the roadmap.

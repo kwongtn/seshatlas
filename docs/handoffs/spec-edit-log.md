@@ -104,3 +104,34 @@ Old M7 became M9 and old M8 became M10 in the table; there were no other referen
 9. Version label "Draft 0.3.0" and the revision text: keep, rename, or drop?
 10. MU needs an acceptance line; I wrote "to be set with the owner" and quoted the plan's cross-user test. Also confirm MU sits before M9 in the table.
 11. Is `needs_owner_review` still wanted in the spread schema now that both spreads are confirmed? I kept it.
+
+## Round 2, 2026-11-06
+
+A second authorised pass, after the owner's decisions of the same day (`docs/AGENT-RULES.md` decision 27). Targeted edits only, one at a
+time, no formatter and no search-and-replace tool; `git diff 3c314b2 -- SPEC.md` shows exactly this round (11 hunks, 10 lines added, 10
+removed). Line numbers are after the edit. No Appendix A schema text changed.
+
+| Line | What changed | Why |
+|---|---|---|
+| 6 | Revision text: one added sentence (licence AGPL-3.0-or-later, MU after M9, M11 planned with a required, maintained SQLite-to-PostgreSQL migration path). | Decision 27 c, d, e. |
+| 90 | v1.x / v2 list: "planned as milestone MU" now "MU after M9". | Decision 27 d. |
+| 2506 | 14.1 Database row: M11 is planned (parked on 2026-11-05, planned again on 2026-11-06); SQLite stays the default; a safe, maintained migration path from SQLite to PostgreSQL is a standing requirement. No PostgreSQL feature is described. | Decision 27 e. |
+| 2626 | 14.9: "AGPL-3.0 or later" (either version 3 or any later version); SPDX `AGPL-3.0-or-later`; `"license"` field value. The earlier `AGPL-3.0-only` is mentioned once, as history. | Decision 27 c; ADR-0059; `apps/server/src/about.ts`. |
+| 2632 | 14.9: OCI label `org.opencontainers.image.licenses=AGPL-3.0-or-later`. | `deploy/Dockerfile` line 41 now says so. |
+| 2690-2696 | 16 table: MU row moved after M9 (was before M7) and reworded ("comes after M9"; M9's tables and routes carry `user_id` scoping from the start, the hooks of 13); M11 row: planned, not built, required and maintained migration pathway, a CI guard keeps it working, acceptance "to be set with the owner". Row order is now M7, M8, M9, MU, M10, M11. | Decision 27 d, e. |
+| 2698 | Numbering note: one added sentence (MU put after M9; M7 and M8 defaults accepted, not started; M11 planned again). | Decision 27 b, d, e. |
+| 2712 | 17 Q7: "(2026-11-06: scheduled after M9.)" added beside the owner's answer; his words kept. | Decision 27 d. |
+| 2718 | 17 Q13: the 2026-11-05 answer kept; added that on 2026-11-06 the owner added "or later" (`AGPL-3.0-or-later`). Replaces "written `AGPL-3.0-only` until the owner says or later". | Decision 27 c. |
+
+Checks: `validate_spec_blocks.py` in the throw-away venv: `problems: 0` before and after (same 28 YAML and 15 JSON blocks, same typed
+documents). `node scripts/extract-schemas.mjs --check`: clean before and after, so `schemas:sync` was not needed.
+
+Not applied: M7 and M8 rows in 16 keep their text (the owner's accepted defaults are recorded in the numbering note and in the plan
+documents); the decisions of 27 f (bundled ephemeris data, consent line, chart language, About disclaimer) are product details recorded in
+AGENT-RULES and are not SPEC contract text yet. Line 2475 (12.8) still says the Swiss data files are "optional" and live in
+`<data dir>/ephemeris/`; decision 27 f bundles them in the server, so that sentence will be outdated once the code lands. It was outside
+the authorised list and is untouched.
+
+Questions for the owner (round 2): (1) the M11 acceptance cell says "to be set with the owner"; give it one measurable line (for example
+"a SQLite database round-trips through PostgreSQL with every verification row green") once the design is accepted. (2) Should 12.8 (line 2475)
+say that the Swiss Ephemeris data files are bundled with the server, with a link for more years and no download at runtime?
