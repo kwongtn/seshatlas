@@ -1,0 +1,9 @@
+schema: seshatlas/meanings/v1
+deck: kwongtn/tidal-garden-oracle
+locale: en
+cards:
+  "01-low-tide":
+    keywords: [rest, retreat, what is revealed when activity stops]
+    text: "Pull back and look at what the receding water leaves behind."
+    by_orientation:
+      reversed: "Rest refused; exhaustion disguised as momentum."

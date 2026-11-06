@@ -1,0 +1,10 @@
+schema: seshatlas/spread/v1
+id: lenormand-box-9
+version: 1.0.0
+name: { en: "Lenormand 3x3 box", zh-CN: "雷诺曼九宫格" }
+license: { spdx: "CC0-1.0" }
+systems: [lenormand]
+layout: { type: grid, cols: 3, rows: 3, naming: "r{row}c{col}" }
+allow_extra_cards: false
+positions:
+  - { key: r2c2, order: 5, label: { en: "Focus" }, meaning: { en: "The theme of the reading." }, group: centre }

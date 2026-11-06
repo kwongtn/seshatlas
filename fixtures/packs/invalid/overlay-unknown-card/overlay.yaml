@@ -1,0 +1,10 @@
+schema: seshatlas/overlay/v1
+id: notes
+version: 0.1.0
+name: { en: "Notes" }
+license: { spdx: "UNLICENSED" }
+overlay_for: overlay-target
+locale: en
+cards:
+  onee:
+    text: "Typo in the card key."

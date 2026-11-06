@@ -1,0 +1,7 @@
+schema: seshatlas/method/v1
+id: tea-leaves
+version: 1.0.0
+name: { en: "Tea leaves" }
+license: { spdx: "CC0-1.0" }
+adapter: tea-leaves
+input_kind: freeform

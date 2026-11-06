@@ -1,0 +1,359 @@
+{
+  "schema": "seshatlas/bundle/v1",
+  "renderer_version": "1.0.0",
+  "variant": "full",
+  "reading": {
+    "id": "0192f5d0-aaaa-7bbb-8ccc-000000000001",
+    "short_id": "0192f5d0",
+    "kind": "reading",
+    "method": "tarot",
+    "occurred_at": "2026-11-01T21:10:00+08:00",
+    "tz": "Asia/Kuala_Lumpur",
+    "location": {
+      "name": "Home",
+      "lat": 3.139,
+      "lon": 101.6869
+    },
+    "querent": {
+      "type": "self",
+      "label": null
+    },
+    "question": "What should I keep in mind this week?",
+    "question_category": null,
+    "context_notes": "",
+    "tags": [],
+    "revision": 2,
+    "deck_ref": "kwongtn/round-tarot@0.1.0",
+    "spread_ref": "three-card@1.0.0"
+  },
+  "deck": {
+    "ref": "kwongtn/round-tarot@0.1.0",
+    "name": "Round tarot (scans)",
+    "orientation": "banded (upright 345–15°, right_tilt 15–165°, reversed 165–195°, left_tilt 195–345°)"
+  },
+  "spread": {
+    "ref": "three-card@1.0.0",
+    "name": "Three cards",
+    "positions": [
+      {
+        "key": "past",
+        "order": 1,
+        "label": "Past",
+        "meaning": "What led here."
+      },
+      {
+        "key": "present",
+        "order": 2,
+        "label": "Present",
+        "meaning": "Where things stand."
+      },
+      {
+        "key": "future",
+        "order": 3,
+        "label": "Future",
+        "meaning": "Where this is heading."
+      }
+    ]
+  },
+  "placements": [
+    {
+      "placement_id": "0192f5d0-0001-7000-8000-000000000001",
+      "role": "position",
+      "sequence": 1,
+      "position_key": "past",
+      "position_label": "Past",
+      "card_ref": "kwongtn/round-tarot/wands-01",
+      "card_name": "Ace of Wands",
+      "card_name_en": "Ace of Wands",
+      "canonical": "tarot:wands:01",
+      "orientation_key": "right_tilt",
+      "orientation_label": "Tilted right",
+      "rotation_deg": 30,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f5d0-0001-7000-8000-000000000002",
+      "role": "position",
+      "sequence": 2,
+      "position_key": "present",
+      "position_label": "Present",
+      "card_ref": "kwongtn/round-tarot/swords-07",
+      "card_name": "Seven of Swords",
+      "card_name_en": "Seven of Swords",
+      "canonical": "tarot:swords:07",
+      "orientation_key": "reversed",
+      "orientation_label": "Reversed",
+      "rotation_deg": 182.5,
+      "face_down": true,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f5d0-0001-7000-8000-000000000003",
+      "role": "position",
+      "sequence": 3,
+      "position_key": "future",
+      "position_label": "Future",
+      "card_ref": "kwongtn/round-tarot/cups-10",
+      "card_name": "Ten of Cups",
+      "card_name_en": "Ten of Cups",
+      "canonical": "tarot:cups:10",
+      "orientation_key": "left_tilt",
+      "orientation_label": "Tilted left",
+      "rotation_deg": 250,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f5d0-0001-7000-8000-000000000004",
+      "role": "clarifier",
+      "sequence": 4,
+      "position_key": null,
+      "position_label": null,
+      "card_ref": "rws-1909/major-17",
+      "card_name": "The Star",
+      "card_name_en": "The Star",
+      "canonical": "tarot:major:17",
+      "orientation_key": "upright",
+      "orientation_label": "Upright",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": "rws-1909@1.0.0",
+      "clarifies": "0192f5d0-0001-7000-8000-000000000002",
+      "note": "Pulled from the other deck."
+    }
+  ],
+  "meanings": {
+    "1": {
+      "card_ref": "kwongtn/round-tarot/wands-01",
+      "keywords": [
+        "spark",
+        "beginning"
+      ],
+      "text": "A new impulse; the first heat of an idea.",
+      "orientation_text": "Inspiration that wants a direction.",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": "Energy moving outward / emerging.",
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "correspondences",
+          "layer": "deck",
+          "op": "set"
+        }
+      ]
+    },
+    "2": {
+      "card_ref": "kwongtn/round-tarot/swords-07",
+      "keywords": [
+        "strategy",
+        "secrecy"
+      ],
+      "text": "Acting alone, by stealth or by cleverness.",
+      "orientation_text": "A plan coming to light.",
+      "orientation_text_key": "reversed",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "3": {
+      "card_ref": "kwongtn/round-tarot/cups-10",
+      "keywords": [
+        "contentment",
+        "family"
+      ],
+      "text": "Lasting happiness shared with others.",
+      "orientation_text": "Contentment kept private, not yet shared.",
+      "orientation_text_key": "left_tilt",
+      "position_text": null,
+      "hint": "Energy held inward / receding.",
+      "notes": [
+        {
+          "text": "Mine: the family table at New Year.",
+          "layer": "personal"
+        }
+      ],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "personal",
+          "op": "replace"
+        },
+        {
+          "field": "notes",
+          "layer": "personal",
+          "op": "append"
+        }
+      ]
+    },
+    "4": {
+      "card_ref": "rws-1909/major-17",
+      "keywords": [
+        "hope"
+      ],
+      "text": null,
+      "orientation_text": "Renewal after a hard stretch.",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    }
+  },
+  "facts": {
+    "positions": 3,
+    "majors": 0,
+    "minors": 3,
+    "courts": 0,
+    "unknown": 0,
+    "majors_ratio": 0,
+    "suits": [
+      {
+        "suit": "wands",
+        "count": 1
+      },
+      {
+        "suit": "swords",
+        "count": 1
+      },
+      {
+        "suit": "cups",
+        "count": 1
+      }
+    ],
+    "elements": [
+      {
+        "element": "fire",
+        "count": 1
+      },
+      {
+        "element": "air",
+        "count": 1
+      },
+      {
+        "element": "water",
+        "count": 1
+      }
+    ],
+    "missing_suits": [
+      "pentacles"
+    ],
+    "repeated_numbers": [],
+    "orientations": [
+      {
+        "key": "right_tilt",
+        "count": 1
+      },
+      {
+        "key": "reversed",
+        "count": 1
+      },
+      {
+        "key": "left_tilt",
+        "count": 1
+      }
+    ],
+    "extra_majors": [
+      {
+        "role": "clarifier",
+        "count": 1
+      }
+    ]
+  },
+  "querent": null,
+  "entities": [],
+  "history": [],
+  "calendar": {},
+  "charts": {},
+  "attachments": [],
+  "previous": null,
+  "followup_question": null,
+  "instructions": [
+    "method.round-deck",
+    "persona.reflective-reader",
+    "context.deck-meanings",
+    "context.spread-meanings",
+    "context.orientation-hints",
+    "output.short"
+  ],
+  "template": {
+    "id": "tpl.round-deck",
+    "version": 3
+  },
+  "toggles": {
+    "deck_meanings": true,
+    "spread_meanings": true,
+    "orientation_hints": true,
+    "querent": false,
+    "entities": false,
+    "history": 0,
+    "astro": false,
+    "charts": false
+  },
+  "redaction_profile": "none",
+  "token_estimate": 823,
+  "token_budget": 8000,
+  "trimmed": [],
+  "warnings": [],
+  "bundle_hash": "sha256:9431febc2d8fe76d7680ea724ea89ffeb381f9b46e69ad669034f58a24117e9d"
+}

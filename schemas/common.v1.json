@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/common.v1.json",
+  "$defs": {
+    "packId": {
+      "type": "string",
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "cardKey": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+    },
+    "positionKey": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+    },
+    "orientationKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "canonicalKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*(:[a-z0-9][a-z0-9-]*)*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "i18n": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/locale"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "license": {
+      "type": "object",
+      "required": [
+        "spdx"
+      ],
+      "properties": {
+        "spdx": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "exportPolicy": {
+      "type": "object",
+      "properties": {
+        "share_pack": {
+          "type": "boolean",
+          "default": true
+        },
+        "images_in_bundle": {
+          "type": "boolean",
+          "default": false
+        },
+        "meanings_in_bundle": {
+          "type": "boolean",
+          "default": true
+        },
+        "images_in_report": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "range"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/packId"
+          },
+          "range": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "degrees": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    },
+    "band": {
+      "type": "object",
+      "required": [
+        "key",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/orientationKey"
+        },
+        "from": {
+          "$ref": "#/$defs/degrees"
+        },
+        "to": {
+          "$ref": "#/$defs/degrees"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "fallback": {
+          "$ref": "#/$defs/orientationKey"
+        },
+        "hint": {
+          "$ref": "#/$defs/i18n"
+        }
+      },
+      "additionalProperties": false
+    },
+    "orientationModel": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "binary",
+            "banded",
+            "continuous"
+          ]
+        },
+        "labels": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/orientationKey"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/i18n"
+          }
+        },
+        "zero": {
+          "enum": [
+            "top"
+          ],
+          "default": "top"
+        },
+        "direction": {
+          "enum": [
+            "clockwise"
+          ],
+          "default": "clockwise"
+        },
+        "bands": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/band"
+          }
+        },
+        "continuous_hint": {
+          "$ref": "#/$defs/i18n"
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "banded"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "bands"
+        ]
+      },
+      "additionalProperties": false
+    }
+  }
+}

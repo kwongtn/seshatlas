@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "code": "CONSENT_REQUIRED",
+  "entity_ids": [
+    "0192f3a0-0000-7000-8000-0000000000b0",
+    "0192f3a0-0000-7000-8000-00000000c11e"
+  ],
+  "message": "Consent to LLM export is missing for 2 entities in this bundle"
+}

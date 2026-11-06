@@ -1,0 +1,88 @@
+{
+  "schema": "seshatlas/bundle/v1",
+  "renderer_version": "1.0.0",
+  "variant": "minimal",
+  "reading": {
+    "id": "0192f4c0-1111-7222-8333-444455556666",
+    "short_id": "0192f4c0",
+    "kind": "daily_draw",
+    "method": "tarot",
+    "occurred_at": "2026-11-01T07:15:00+08:00",
+    "tz": "Asia/Kuala_Lumpur",
+    "location": null,
+    "querent": {
+      "type": "self",
+      "label": null
+    },
+    "question": "",
+    "question_category": null,
+    "context_notes": "",
+    "tags": [
+      "daily"
+    ],
+    "revision": 1,
+    "deck_ref": "rws-1909@1.0.0",
+    "spread_ref": null
+  },
+  "deck": {
+    "ref": "rws-1909@1.0.0",
+    "name": "Rider–Waite–Smith (1909)",
+    "orientation": "upright/reversed"
+  },
+  "spread": null,
+  "placements": [
+    {
+      "placement_id": "0192f4c0-0001-7000-8000-000000000001",
+      "role": "position",
+      "sequence": 1,
+      "position_key": "card",
+      "position_label": "card",
+      "card_ref": "rws-1909/major-13",
+      "card_name": "Death",
+      "card_name_en": "Death",
+      "canonical": "tarot:major:13",
+      "orientation_key": "reversed",
+      "orientation_label": "Reversed",
+      "rotation_deg": 180,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": "Pulled before coffee."
+    }
+  ],
+  "meanings": {},
+  "facts": null,
+  "querent": null,
+  "entities": [],
+  "history": [],
+  "calendar": {},
+  "charts": {},
+  "attachments": [],
+  "previous": null,
+  "followup_question": null,
+  "instructions": [
+    "persona.reflective-reader",
+    "output.concise-and-trailer",
+    "guardrail.no-fatalism"
+  ],
+  "template": {
+    "id": "tpl.concise-tarot",
+    "version": 1
+  },
+  "toggles": {
+    "deck_meanings": false,
+    "spread_meanings": false,
+    "orientation_hints": false,
+    "querent": false,
+    "entities": false,
+    "history": 0,
+    "astro": false,
+    "charts": false
+  },
+  "redaction_profile": "none",
+  "token_estimate": 443,
+  "token_budget": 8000,
+  "trimmed": [],
+  "warnings": [],
+  "bundle_hash": "sha256:50ec08fbc6f34d3944a0e76176c31e9f4610145afe8bca6a8a3b3ddc6cec55a1"
+}

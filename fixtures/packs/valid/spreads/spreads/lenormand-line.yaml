@@ -1,0 +1,11 @@
+schema: seshatlas/spread/v1
+id: lenormand-line
+version: 1.0.0
+name: { en: "Line of cards", zh-CN: "一列" }
+license: { spdx: "CC0-1.0" }
+systems: [lenormand, oracle, tarot]
+layout: { type: free, aspect: 4.0 }
+min_cards: 3
+max_cards: 9
+allow_extra_cards: false
+positions: []

@@ -1,0 +1,9 @@
+schema: seshatlas/spread/v1
+id: dup-positions
+version: 1.0.0
+name: { en: "Duplicate positions" }
+license: { spdx: "CC0-1.0" }
+layout: { type: free }
+positions:
+  - { key: past, order: 1, x: 0.2, y: 0.5 }
+  - { key: past, order: 2, x: 0.8, y: 0.5 }

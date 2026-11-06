@@ -1,0 +1,229 @@
+# Test fixtures for the `lunar` provider (SPEC §12.2, §15). Every expected value was checked against
+# the sources below, never taken from the library or from SPEC's illustrative examples:
+#   - 农历 month/day, 闰月, year 干支 and 生肖: the HKO conversion table for that Gregorian year
+#     (the row for the date; a month name such as 正月 or 閏二月 on a row means day 初一).
+#   - 节气 instants: NAOJ 暦要項 (JST, minus one hour for UTC+8) and the HKO solar-term sheet (HKT),
+#     both published to the minute. Tests allow 60 s (the published minute is rounded).
+#   - Day 干支: Liu's formula S = 1 + mod(JD_noon - 11, 60) (2019-01-27 was 甲子).
+#   - Hour 干支: the continuous 60-hour cycle (子 hour of a 甲 day is 甲子; 子 starts at 23:00, so a
+#     23:xx hour takes the next day's 子 stem). Month 干支: the continuous month cycle (寅 month of a
+#     甲 year is 丙寅) with the month starting at the 节 instant and the year by 立春.
+#   Recomputed independently (no lunar library) in a throwaway Python script; values agree.
+# `term` entries: [name, local wall time in the reading's tz] or [name, date] when only a date is published.
+sources:
+  hko-2020: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2020c.txt
+  hko-2023: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2023c.txt
+  hko-2025: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2025c.txt
+  hko-2026: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2026c.txt
+  hko-2033: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2033c.txt
+  hko-2034: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2034c.txt
+  hko-terms-2026: https://www.hko.gov.hk/tc/gts/astron2026/files/2026SolarTerms24.pdf
+  naoj-2020: https://eco.mtk.nao.ac.jp/koyomi/yoko/2020/rekiyou202.html
+  naoj-2023: https://eco.mtk.nao.ac.jp/koyomi/yoko/2023/rekiyou232.html
+  naoj-2025: https://eco.mtk.nao.ac.jp/koyomi/yoko/2025/rekiyou252.html
+  naoj-2026: https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html
+  liu-sexagenary: https://ytliu0.github.io/ChineseCalendar/sexagenary.html
+cases:
+  - name: cny-2026 (SPEC §12.2 test fixture)
+    at: "2026-02-17T12:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2026, 1, 1, false, 正月, 初一]
+    zodiac: 马
+    ganzhi: [丙午, 庚寅, 壬戌, 丙午]
+    shichen: 6
+    current: [立春, "2026-02-04 04:02"]
+    next: [雨水, "2026-02-18 23:52"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: cny-2025 (SPEC §12.2 test fixture; before 立春, so the month is still 丑 of 甲辰)
+    at: "2025-01-29T12:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 1, 1, false, 正月, 初一]
+    zodiac: 蛇
+    ganzhi: [乙巳, 丁丑, 戊戌, 戊午]
+    shichen: 6
+    current: [大寒, "2025-01-20 04:00"]
+    next: [立春, "2025-02-03 22:10"]
+    sources: [hko-2025, naoj-2025, liu-sexagenary]
+  - name: leap-2023 闰二月初一
+    at: "2023-03-22T12:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2023, 2, 1, true, 闰二月, 初一]
+    zodiac: 兔
+    ganzhi: [癸卯, 乙卯, 己卯, 庚午]
+    shichen: 6
+    current: [春分, "2023-03-21 05:24"]
+    next: [清明, "2023-04-05 09:13"]
+    sources: [hko-2023, naoj-2023, liu-sexagenary]
+  - name: leap-2025 闰六月初一
+    at: "2025-07-25T12:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 6, 1, true, 闰六月, 初一]
+    zodiac: 蛇
+    ganzhi: [乙巳, 癸未, 乙未, 壬午]
+    shichen: 6
+    current: [大暑, "2025-07-22 21:29"]
+    next: [立秋, "2025-08-07 13:52"]
+    sources: [hko-2025, naoj-2025, liu-sexagenary]
+  - name: leap-2020 闰四月初一
+    at: "2020-05-23T12:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2020, 4, 1, true, 闰四月, 初一]
+    zodiac: 鼠
+    ganzhi: [庚子, 辛巳, 丙寅, 甲午]
+    shichen: 6
+    current: [小满, "2020-05-20 21:49"]
+    next: [芒种, "2020-06-05 12:58"]
+    sources: [hko-2020, naoj-2020, liu-sexagenary]
+  - name: leap-2033 闰十一月初一 (the "2033 problem")
+    at: "2033-12-22T12:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2033, 11, 1, true, 闰十一月, 初一]
+    zodiac: 牛
+    ganzhi: [癸丑, 甲子, 丁未, 丙午]
+    shichen: 6
+    current: [冬至, "2033-12-21"]
+    next: [小寒, "2034-01-05"]
+    sources: [hko-2033, hko-2034, liu-sexagenary]
+  - name: one minute before 立春 2026 (month 丑 of the 乙巳 year)
+    at: "2026-02-04T04:01:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 12, 17, false, 十二月, 十七]
+    zodiac: 蛇
+    ganzhi: [乙巳, 己丑, 己酉, 丙寅]
+    shichen: 2
+    current: [大寒, "2026-01-20 09:45"]
+    next: [立春, "2026-02-04 04:02"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: one minute after 立春 2026 (month 寅 of 丙午; 农历 year still 乙巳)
+    at: "2026-02-04T04:03:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 12, 17, false, 十二月, 十七]
+    zodiac: 蛇
+    ganzhi: [乙巳, 庚寅, 己酉, 丙寅]
+    shichen: 2
+    current: [立春, "2026-02-04 04:02"]
+    next: [雨水, "2026-02-18 23:52"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: 雨水 2026 lands at 23:52 KL time; one minute before
+    at: "2026-02-18T23:51:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2026, 1, 2, false, 正月, 初二]
+    zodiac: 马
+    ganzhi: [丙午, 庚寅, 癸亥, 甲子]
+    shichen: 0
+    current: [立春, "2026-02-04 04:02"]
+    next: [雨水, "2026-02-18 23:52"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: one minute after 雨水, late_zi_next_day on (day 干支 moves to 2026-02-19)
+    at: "2026-02-18T23:53:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    late_zi_next_day: true
+    lunar: [2026, 1, 2, false, 正月, 初二]
+    zodiac: 马
+    ganzhi: [丙午, 庚寅, 甲子, 甲子]
+    shichen: 0
+    current: [雨水, "2026-02-18 23:52"]
+    next: [惊蛰, "2026-03-05 21:59"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: 芒种 2026 (a 节, so the month changes) lands at 23:48 KL time; one minute before
+    at: "2026-06-05T23:47:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2026, 4, 20, false, 四月, 二十]
+    zodiac: 马
+    ganzhi: [丙午, 癸巳, 庚戌, 戊子]
+    shichen: 0
+    current: [小满, "2026-05-21 08:37"]
+    next: [芒种, "2026-06-05 23:48"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: one minute after 芒种, late_zi_next_day on
+    at: "2026-06-05T23:49:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    late_zi_next_day: true
+    lunar: [2026, 4, 20, false, 四月, 二十]
+    zodiac: 马
+    ganzhi: [丙午, 甲午, 辛亥, 戊子]
+    shichen: 0
+    current: [芒种, "2026-06-05 23:48"]
+    next: [夏至, "2026-06-21 16:25"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: 亥 hour, last minute before 子 (除夕)
+    at: "2026-02-16T22:59:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 12, 29, false, 十二月, 廿九]
+    zodiac: 蛇
+    ganzhi: [乙巳, 庚寅, 辛酉, 己亥]
+    shichen: 11
+    current: [立春, "2026-02-04 04:02"]
+    next: [雨水, "2026-02-18 23:52"]
+    sources: [hko-2026, naoj-2026, liu-sexagenary]
+  - name: 23:00 子 hour, late_zi_next_day off (day 干支 stays on the civil day)
+    at: "2026-02-16T23:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 12, 29, false, 十二月, 廿九]
+    zodiac: 蛇
+    ganzhi: [乙巳, 庚寅, 辛酉, 庚子]
+    shichen: 0
+    current: [立春, "2026-02-04 04:02"]
+    next: [雨水, "2026-02-18 23:52"]
+    sources: [hko-2026, naoj-2026, liu-sexagenary]
+  - name: 23:00 子 hour, late_zi_next_day on (day 干支 of 2026-02-17; 农历 date unchanged)
+    at: "2026-02-16T23:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    late_zi_next_day: true
+    lunar: [2025, 12, 29, false, 十二月, 廿九]
+    zodiac: 蛇
+    ganzhi: [乙巳, 庚寅, 壬戌, 庚子]
+    shichen: 0
+    current: [立春, "2026-02-04 04:02"]
+    next: [雨水, "2026-02-18 23:52"]
+    sources: [hko-2026, naoj-2026, liu-sexagenary]
+  - name: midnight of 正月初一 2026 (农历 year rollover)
+    at: "2026-02-17T00:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2026, 1, 1, false, 正月, 初一]
+    zodiac: 马
+    ganzhi: [丙午, 庚寅, 壬戌, 庚子]
+    shichen: 0
+    current: [立春, "2026-02-04 04:02"]
+    next: [雨水, "2026-02-18 23:52"]
+    sources: [hko-2026, naoj-2026, liu-sexagenary]
+  - name: Gregorian year end 2025
+    at: "2025-12-31T23:30:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 11, 12, false, 十一月, 十二]
+    zodiac: 蛇
+    ganzhi: [乙巳, 戊子, 甲戌, 丙子]
+    shichen: 0
+    current: [冬至, "2025-12-21 23:03"]
+    next: [小寒, "2026-01-05 16:23"]
+    sources: [hko-2025, hko-2026, naoj-2025, naoj-2026, liu-sexagenary]
+  - name: Gregorian new year 2026
+    at: "2026-01-01T00:30:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    lunar: [2025, 11, 13, false, 十一月, 十三]
+    zodiac: 蛇
+    ganzhi: [乙巳, 戊子, 乙亥, 丙子]
+    shichen: 0
+    current: [冬至, "2025-12-21 23:03"]
+    next: [小寒, "2026-01-05 16:23"]
+    sources: [hko-2025, hko-2026, naoj-2025, naoj-2026, liu-sexagenary]
+  - name: New York, afternoon of 2026-02-03 (already after 立春 at 15:02 local; local civil date gives 十二月十六)
+    at: "2026-02-03T15:30:00-05:00"
+    tz: America/New_York
+    lunar: [2025, 12, 16, false, 十二月, 十六]
+    zodiac: 蛇
+    ganzhi: [乙巳, 庚寅, 戊申, 庚申]
+    shichen: 8
+    current: [立春, "2026-02-03 15:02"]
+    next: [雨水, "2026-02-18 10:52"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]
+  - name: New York, evening of 除夕 (already 正月初一 in China; the local civil date wins)
+    at: "2026-02-16T20:00:00-05:00"
+    tz: America/New_York
+    lunar: [2025, 12, 29, false, 十二月, 廿九]
+    zodiac: 蛇
+    ganzhi: [乙巳, 庚寅, 辛酉, 戊戌]
+    shichen: 10
+    current: [立春, "2026-02-03 15:02"]
+    next: [雨水, "2026-02-18 10:52"]
+    sources: [hko-2026, naoj-2026, hko-terms-2026, liu-sexagenary]

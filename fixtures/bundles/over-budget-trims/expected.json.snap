@@ -1,0 +1,433 @@
+{
+  "schema": "seshatlas/bundle/v1",
+  "renderer_version": "1.0.0",
+  "variant": "full",
+  "reading": {
+    "id": "0192f8a0-eeee-7fff-8000-000000000001",
+    "short_id": "0192f8a0",
+    "kind": "reading",
+    "method": "tarot",
+    "occurred_at": "2026-11-01T22:00:00+08:00",
+    "tz": "Asia/Kuala_Lumpur",
+    "location": null,
+    "querent": {
+      "type": "self",
+      "label": null
+    },
+    "question": "How do I pace the next quarter with Project Lighthouse?",
+    "question_category": "work",
+    "context_notes": "Long week.",
+    "tags": [
+      "project-lighthouse"
+    ],
+    "revision": 1,
+    "deck_ref": "rws-1909@1.0.0",
+    "spread_ref": "five-card@1.0.0"
+  },
+  "deck": {
+    "ref": "rws-1909@1.0.0",
+    "name": "Rider–Waite–Smith (1909)",
+    "orientation": "upright/reversed"
+  },
+  "spread": {
+    "ref": "five-card@1.0.0",
+    "name": "Five cards",
+    "positions": [
+      {
+        "key": "situation",
+        "order": 1,
+        "label": "Situation",
+        "meaning": "What the situation position asks about, in a sentence long enough to matter for the budget."
+      },
+      {
+        "key": "challenge",
+        "order": 2,
+        "label": "Challenge",
+        "meaning": "What the challenge position asks about, in a sentence long enough to matter for the budget."
+      },
+      {
+        "key": "advice",
+        "order": 3,
+        "label": "Advice",
+        "meaning": "What the advice position asks about, in a sentence long enough to matter for the budget."
+      },
+      {
+        "key": "outcome",
+        "order": 4,
+        "label": "Outcome",
+        "meaning": "What the outcome position asks about, in a sentence long enough to matter for the budget."
+      },
+      {
+        "key": "hidden",
+        "order": 5,
+        "label": "Hidden",
+        "meaning": "What the hidden position asks about, in a sentence long enough to matter for the budget."
+      }
+    ]
+  },
+  "placements": [
+    {
+      "placement_id": "0192f8a0-0001-7000-8000-000000000001",
+      "role": "position",
+      "sequence": 1,
+      "position_key": "situation",
+      "position_label": "Situation",
+      "card_ref": "rws-1909/major-00",
+      "card_name": "The Fool",
+      "card_name_en": "The Fool",
+      "canonical": "tarot:major:00",
+      "orientation_key": "upright",
+      "orientation_label": "Upright",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f8a0-0001-7000-8000-000000000002",
+      "role": "position",
+      "sequence": 2,
+      "position_key": "challenge",
+      "position_label": "Challenge",
+      "card_ref": "rws-1909/cups-02",
+      "card_name": "Two of Cups",
+      "card_name_en": "Two of Cups",
+      "canonical": "tarot:cups:02",
+      "orientation_key": "reversed",
+      "orientation_label": "Reversed",
+      "rotation_deg": 180,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f8a0-0001-7000-8000-000000000003",
+      "role": "position",
+      "sequence": 3,
+      "position_key": "advice",
+      "position_label": "Advice",
+      "card_ref": "rws-1909/swords-09",
+      "card_name": "Nine of Swords",
+      "card_name_en": "Nine of Swords",
+      "canonical": "tarot:swords:09",
+      "orientation_key": "upright",
+      "orientation_label": "Upright",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f8a0-0001-7000-8000-000000000004",
+      "role": "position",
+      "sequence": 4,
+      "position_key": "outcome",
+      "position_label": "Outcome",
+      "card_ref": "rws-1909/pentacles-king",
+      "card_name": "King of Pentacles",
+      "card_name_en": "King of Pentacles",
+      "canonical": "tarot:pentacles:king",
+      "orientation_key": "reversed",
+      "orientation_label": "Reversed",
+      "rotation_deg": 180,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f8a0-0001-7000-8000-000000000005",
+      "role": "position",
+      "sequence": 5,
+      "position_key": "hidden",
+      "position_label": "Hidden",
+      "card_ref": "rws-1909/wands-09",
+      "card_name": "Nine of Wands",
+      "card_name_en": "Nine of Wands",
+      "canonical": "tarot:wands:09",
+      "orientation_key": "upright",
+      "orientation_label": "Upright",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    }
+  ],
+  "meanings": {
+    "1": {
+      "card_ref": "rws-1909/major-00",
+      "keywords": [
+        "first",
+        "second",
+        "third"
+      ],
+      "text": null,
+      "orientation_text": "The orientation text stays when the general text goes.",
+      "orientation_text_key": null,
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "2": {
+      "card_ref": "rws-1909/cups-02",
+      "keywords": [
+        "first",
+        "second",
+        "third"
+      ],
+      "text": null,
+      "orientation_text": "The orientation text stays when the general text goes.",
+      "orientation_text_key": null,
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "3": {
+      "card_ref": "rws-1909/swords-09",
+      "keywords": [
+        "first",
+        "second",
+        "third"
+      ],
+      "text": null,
+      "orientation_text": "The orientation text stays when the general text goes.",
+      "orientation_text_key": null,
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "4": {
+      "card_ref": "rws-1909/pentacles-king",
+      "keywords": [
+        "first",
+        "second",
+        "third"
+      ],
+      "text": null,
+      "orientation_text": "The orientation text stays when the general text goes.",
+      "orientation_text_key": null,
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "5": {
+      "card_ref": "rws-1909/wands-09",
+      "keywords": [
+        "first",
+        "second",
+        "third"
+      ],
+      "text": null,
+      "orientation_text": "The orientation text stays when the general text goes.",
+      "orientation_text_key": null,
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    }
+  },
+  "facts": {
+    "positions": 5,
+    "majors": 1,
+    "minors": 4,
+    "courts": 1,
+    "unknown": 0,
+    "majors_ratio": 0.2,
+    "suits": [
+      {
+        "suit": "cups",
+        "count": 1
+      },
+      {
+        "suit": "swords",
+        "count": 1
+      },
+      {
+        "suit": "pentacles",
+        "count": 1
+      },
+      {
+        "suit": "wands",
+        "count": 1
+      }
+    ],
+    "elements": [
+      {
+        "element": "water",
+        "count": 1
+      },
+      {
+        "element": "air",
+        "count": 1
+      },
+      {
+        "element": "earth",
+        "count": 1
+      },
+      {
+        "element": "fire",
+        "count": 1
+      }
+    ],
+    "missing_suits": [],
+    "repeated_numbers": [
+      {
+        "number": 9,
+        "count": 2,
+        "suits": [
+          "swords",
+          "wands"
+        ]
+      }
+    ],
+    "orientations": [
+      {
+        "key": "upright",
+        "count": 3
+      },
+      {
+        "key": "reversed",
+        "count": 2
+      }
+    ],
+    "extra_majors": []
+  },
+  "querent": null,
+  "entities": [
+    {
+      "id": "0192f3a0-aaaa-7bbb-8ccc-ddddeeeeffff",
+      "name": "Project Lighthouse",
+      "type": "project",
+      "relationship": null,
+      "summary": "Internal developer platform rebuild.",
+      "birth": null,
+      "stories": []
+    }
+  ],
+  "history": [],
+  "calendar": {},
+  "charts": {},
+  "attachments": [],
+  "previous": null,
+  "followup_question": null,
+  "instructions": [
+    "persona.reflective-reader",
+    "context.deck-meanings",
+    "context.spread-meanings",
+    "context.entities",
+    "context.history",
+    "output.sections-and-trailer"
+  ],
+  "template": {
+    "id": "tpl.standard-tarot",
+    "version": 1
+  },
+  "toggles": {
+    "deck_meanings": true,
+    "spread_meanings": true,
+    "orientation_hints": false,
+    "querent": false,
+    "entities": true,
+    "history": 20,
+    "astro": false,
+    "charts": false
+  },
+  "redaction_profile": "none",
+  "token_estimate": 894,
+  "token_budget": 1200,
+  "trimmed": [
+    "history",
+    "entity_stories",
+    "card_general_text"
+  ],
+  "warnings": [],
+  "bundle_hash": "sha256:36e92ff2e0546c1c17c6da44c5f8803628574e5ad5b05f8ac473fa323817b9c6"
+}

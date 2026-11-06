@@ -1,0 +1,13 @@
+schema: seshatlas/deck/v1
+id: image-missing
+version: 1.0.0
+name: { en: "image-missing" }
+license: { spdx: "CC0-1.0" }
+system: oracle
+locales: [en]
+structure: { type: freeform, count: 2 }
+orientation_model: { type: none }
+images: { type: files, path: images/, pattern: "{key}.webp" }
+cards:
+  - { key: one, name: { en: "One" } }
+  - { key: two, name: { en: "Two" } }

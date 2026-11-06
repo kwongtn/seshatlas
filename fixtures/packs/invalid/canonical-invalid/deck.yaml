@@ -1,0 +1,11 @@
+schema: seshatlas/deck/v1
+id: canonical-invalid
+version: 1.0.0
+name: { en: "canonical-invalid" }
+license: { spdx: "CC0-1.0" }
+system: tarot
+locales: [en]
+structure: { type: freeform, count: 1 }
+orientation_model: { type: binary }
+cards:
+  - { key: cups-11, canonical: "tarot:cups:11", name: { en: "Eleven of Cups" } }

@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: ziwei-reserved-key
+version: 1.0.0
+name: { en: "Reserved key" }
+license: { spdx: "CC0-1.0" }
+adapter: ziwei
+input_kind: chart
+data:
+  - ./brightness.json

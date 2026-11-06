@@ -1,0 +1,17 @@
+schema: seshatlas/deck/v1
+id: yaml-alias-bomb
+version: 1.0.0
+name: { en: "yaml-alias-bomb" }
+license: { spdx: "CC0-1.0" }
+system: oracle
+locales: [en]
+structure: { type: freeform, count: 1 }
+orientation_model: { type: none }
+cards:
+  - { key: one, name: { en: "One" } }
+x-bomb:
+  a: &a ["lol", "lol", "lol", "lol", "lol", "lol", "lol", "lol", "lol"]
+  b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a]
+  c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b]
+  d: &d [*c, *c, *c, *c, *c, *c, *c, *c, *c]
+  e: [*d, *d, *d, *d, *d, *d, *d, *d, *d]

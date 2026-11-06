@@ -1,0 +1,10 @@
+schema: seshatlas/method/v1
+id: ziwei-bad-reference
+version: 1.0.0
+name: { en: "Bad reference" }
+license: { spdx: "CC0-1.0" }
+adapter: ziwei
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./transformations.yaml

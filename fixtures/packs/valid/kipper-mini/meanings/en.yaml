@@ -1,0 +1,8 @@
+schema: seshatlas/meanings/v1
+deck: fixture/kipper-mini
+locale: en
+cards:
+  "01":
+    keywords: [news, a message arriving]
+  "02":
+    keywords: [small luck]

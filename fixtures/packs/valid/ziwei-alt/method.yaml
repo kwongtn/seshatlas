@@ -1,0 +1,12 @@
+# Fixture: a second ziwei pack that overrides one brightness row, moves one 辅星 and adds one star of its own.
+schema: seshatlas/method/v1
+id: ziwei-alt
+version: 1.0.0
+name: { en: "Zi Wei test pack" }
+license: { spdx: "CC0-1.0" }
+adapter: ziwei
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./brightness.yaml
+  - ./auxiliary-stars.yaml

@@ -1,0 +1,17 @@
+{
+  "name": "@seshatlas/scripts",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "dependencies": {
+    "iztro": "2.6.4",
+    "lunar-typescript": "1.8.6",
+    "sharp": "^0.35.5",
+    "yaml": "^2.9.1"
+  },
+  "scripts": {
+    "generate:packs": "tsx generate-packs/index.ts",
+    "typecheck": "tsc -p generate-packs/tsconfig.json && tsc -p generate-chart-packs/tsconfig.json",
+    "generate:chart-packs": "tsx generate-chart-packs/index.ts"
+  }
+}

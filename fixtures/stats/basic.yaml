@@ -1,0 +1,87 @@
+# Five readings for the statistics tests (packages/core/src/stats/stats.test.ts), in the StatsReading
+# shape the server assembles. Every expected number in that test is worked out by hand from this file.
+# Moon octants are chosen well inside their octant using USNO 2026 phases (fixtures/providers/moon.yaml);
+# 农历 months from HKO T2026 (二月 starts 2026-03-19).
+readings:
+  - id: r1
+    method: tarot
+    deck_id: rws-1909
+    querent: self
+    occurred_at: "2026-02-17T12:00:00+08:00" # Tue, 2026-W08, 正月, 8 h before the new moon
+    tz: Asia/Kuala_Lumpur
+    question_category: work
+    tags: [career, q1]
+    placements:
+      - { role: position, card_ref: rws-1909/the-tower, deck_id: rws-1909, deck_size: 78, canonical: "tarot:major:16", orientation_key: upright, card: { arcana: major } }
+      - { role: position, card_ref: rws-1909/cups-03, deck_id: rws-1909, deck_size: 78, canonical: "tarot:cups:03", orientation_key: reversed, card: { arcana: minor, suit: cups, rank: "03", element: Water } }
+      - { role: position, card_ref: rws-1909/swords-queen, deck_id: rws-1909, deck_size: 78, canonical: "tarot:swords:queen", orientation_key: upright, card: { arcana: minor, suit: swords, rank: queen } }
+      - { role: jumper, card_ref: rws-1909/the-star, deck_id: rws-1909, deck_size: 78, canonical: "tarot:major:17", orientation_key: upright, card: { arcana: major } }
+    interpretations:
+      - { id: i1, status: accepted, author: { type: llm, provider: anthropic, model: claude-x }, prompt_ref: { template_id: tpl.standard-tarot, template_version: 1 }, rating: 4 }
+      - { id: i2, status: rejected, author: { type: llm, provider: openai, model: gpt-x }, prompt_ref: { template_id: tpl.standard-tarot, template_version: 1 }, rating: 1 }
+      - { id: i3, status: accepted, author: { type: human }, prompt_ref: null, rating: 5 }
+    followups:
+      - { interpretation_id: i1, outcome: happened }
+      - { interpretation_id: null, outcome: partly }
+      - { interpretation_id: i2, outcome: did_not }
+  - id: r2
+    method: tarot
+    deck_id: rws-1909
+    querent: self
+    occurred_at: "2026-02-18T23:30:00+08:00" # Wed, 2026-W08, 正月, 27.5 h after the new moon
+    tz: Asia/Kuala_Lumpur
+    question_category: work
+    tags: [career]
+    placements:
+      - { role: position, card_ref: rws-1909/the-tower, deck_id: rws-1909, deck_size: 78, canonical: "tarot:major:16", orientation_key: upright, card: { arcana: major } }
+      - { role: position, card_ref: rws-1909/wands-01, deck_id: rws-1909, deck_size: 78, canonical: "tarot:wands:01", orientation_key: upright, card: { arcana: minor, suit: wands, rank: "01", element: air } }
+      - { role: position, card_ref: rws-1909/pentacles-king, deck_id: rws-1909, deck_size: 78, canonical: "tarot:pentacles:king", orientation_key: reversed, card: { arcana: minor, suit: pentacles, rank: king } }
+    interpretations:
+      - { id: i4, status: accepted, author: { type: llm, provider: anthropic, model: claude-x }, prompt_ref: { template_id: tpl.standard-tarot, template_version: 1 }, rating: 2 }
+    followups:
+      - { interpretation_id: i4, outcome: did_not }
+  - id: r3
+    method: tarot
+    deck_id: rws-1909
+    querent: 0192f3b2-7c1a-7d00-8000-0000000000e1
+    occurred_at: "2026-03-03T21:00:00-05:00" # Tue locally (Wed in UTC), 2026-W10, 正月, 14 h after the full moon
+    tz: America/New_York
+    question_category: null
+    tags: []
+    placements:
+      - { role: position, card_ref: rws-1909/the-tower, deck_id: rws-1909, deck_size: 78, canonical: "tarot:major:16", orientation_key: reversed, card: { arcana: major } }
+      # Thoth clarifier pulled with deck_override: the canonical key says pentacles though the deck says disks.
+      - { role: position, card_ref: thoth/disks-07, deck_id: thoth, deck_size: 78, canonical: "tarot:pentacles:07", orientation_key: upright, card: { arcana: minor, suit: disks, rank: "07", element: earth } }
+      - { role: position, card_ref: rws-1909/custom-x, deck_id: rws-1909, deck_size: 78, canonical: null, orientation_key: upright, card: null }
+    interpretations: []
+    followups: []
+  - id: r4
+    method: lenormand
+    deck_id: lenormand-classic
+    querent: anonymous
+    occurred_at: "2026-03-20T09:00:00+08:00" # Fri, 2026-W12, 二月, 23.6 h after the new moon
+    tz: Asia/Kuala_Lumpur
+    question_category: love
+    tags: [lenormand]
+    placements:
+      - { role: position, card_ref: lenormand-classic/rider, deck_id: lenormand-classic, deck_size: 36, canonical: "lenormand:01", orientation_key: upright, card: null, row: 1, col: 1, house: 1 }
+      - { role: position, card_ref: lenormand-classic/clover, deck_id: lenormand-classic, deck_size: 36, canonical: "lenormand:02", orientation_key: upright, card: null, row: 1, col: 2, house: 2 }
+      - { role: position, card_ref: lenormand-classic/ship, deck_id: lenormand-classic, deck_size: 36, canonical: "lenormand:03", orientation_key: upright, card: null, row: 2, col: 1, house: 3 }
+      - { role: position, card_ref: lenormand-classic/house, deck_id: lenormand-classic, deck_size: 36, canonical: "lenormand:04", orientation_key: upright, card: null, row: 2, col: 2, house: 4 }
+    interpretations:
+      - { id: i5, status: accepted, author: { type: llm, provider: openai, model: gpt-x }, prompt_ref: { template_id: tpl.lenormand-gt, template_version: 2 }, rating: null }
+    followups:
+      - { interpretation_id: null, outcome: unclear }
+  - id: r5
+    method: lenormand
+    deck_id: lenormand-classic
+    querent: self
+    occurred_at: "2026-03-21T20:00:00+08:00" # Sat, 2026-W12, 二月, 58.6 h after the new moon
+    tz: Asia/Kuala_Lumpur
+    question_category: love
+    tags: [career]
+    placements:
+      - { role: position, card_ref: lenormand-classic/clover, deck_id: lenormand-classic, deck_size: 36, canonical: "lenormand:02", orientation_key: upright, card: null, row: 1, col: 1, house: 1 }
+      - { role: position, card_ref: lenormand-classic/rider, deck_id: lenormand-classic, deck_size: 36, canonical: "lenormand:01", orientation_key: upright, card: null, row: 1, col: 2, house: 2 }
+    interpretations: []
+    followups: []

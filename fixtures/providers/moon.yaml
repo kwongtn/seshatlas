@@ -1,0 +1,55 @@
+# Test fixtures for the `moon` provider (SPEC §12.3, §15). Expected values come from the sources below,
+# never from the library or from SPEC's illustrative examples.
+#   - Principal phase instants: USNO Astronomical Applications API (UT, published to the minute).
+#     Tolerance 2 minutes: USNO rounds to the minute (30 s) and astronomy-engine's lunar longitude is good
+#     to about 1 arcminute, which the Moon's elongation (about 0.5 arcminute per minute) turns into
+#     about 2 minutes. Over all 50 USNO events of 2026 the largest difference measured was 1.3 minutes.
+#   - Octants: a principal-phase instant names its own octant; the midpoint between two consecutive
+#     principal phases lies near 45, 135, 225 or 315 degrees, far from any octant boundary.
+#   - Moon sign (tropical): at a USNO full (new) moon the Moon's longitude is the Sun's plus 180 (plus 0)
+#     degrees. The Sun's longitude is interpolated linearly between the NAOJ 节气 instants around it
+#     (15 degrees apart). Tolerance 1 degree.
+sources:
+  usno-2026: https://aa.usno.navy.mil/api/moon/phases/year?year=2026
+  naoj-2026: https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html
+# USNO 2026, UT. [phase, instant]
+usno_2026:
+  - [full, "2026-02-01T22:09:00Z"]
+  - [last_quarter, "2026-02-09T12:43:00Z"]
+  - [new, "2026-02-17T12:01:00Z"]
+  - [first_quarter, "2026-02-24T12:27:00Z"]
+  - [full, "2026-03-03T11:38:00Z"]
+  - [last_quarter, "2026-03-11T09:38:00Z"]
+  - [new, "2026-03-19T01:23:00Z"]
+  - [first_quarter, "2026-10-18T16:12:00Z"]
+  - [full, "2026-10-26T04:12:00Z"]
+  - [last_quarter, "2026-11-01T20:28:00Z"]
+  - [new, "2026-11-09T07:02:00Z"]
+# Readings and the USNO events that bracket them (previous at or before, next strictly after).
+cases:
+  - name: CNY 2026 noon in KL, eight hours before the new moon
+    at: "2026-02-17T12:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    phase: new
+    previous_new: "2026-01-18T19:52:00Z"
+    next_new: "2026-02-17T12:01:00Z"
+    previous_full: "2026-02-01T22:09:00Z"
+    next_full: "2026-03-03T11:38:00Z"
+    sources: [usno-2026]
+  - name: Toronto evening, between first quarter and full
+    at: "2026-10-20T21:00:00-04:00"
+    tz: America/Toronto
+    phase: waxing_gibbous
+    previous_new: "2026-10-10T15:50:00Z"
+    next_new: "2026-11-09T07:02:00Z"
+    previous_full: "2026-09-26T16:49:00Z"
+    next_full: "2026-10-26T04:12:00Z"
+    sources: [usno-2026]
+# Sun longitude anchors from NAOJ (JST converted to UT), for the sign checks.
+sun_longitude:
+  - [315, "2026-02-03T20:02:00Z"]
+  - [330, "2026-02-18T15:52:00Z"]
+  - [345, "2026-03-05T13:59:00Z"]
+sign_checks:
+  - { event: new, at: "2026-02-17T12:01:00Z", sign: aquarius }
+  - { event: full, at: "2026-03-03T11:38:00Z", sign: virgo }

@@ -1,0 +1,6 @@
+schema: seshatlas/meanings/v1
+deck: meanings-unquoted-number
+locale: en
+cards:
+  01:
+    keywords: [news]

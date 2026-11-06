@@ -1,0 +1,5 @@
+tables:
+  alt:
+    name: { en: "紫微 always 陷" }
+    stars:
+      紫微: [陷, 陷, 陷, 陷, 陷, 陷, 陷, 陷, 陷, 陷, 陷, 陷]

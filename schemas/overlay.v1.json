@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/overlay.v1.json",
+  "title": "Meaning overlay pack (overlay.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "license",
+    "overlay_for",
+    "locale"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/overlay/v1"
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "version": {
+      "$ref": "common.v1.json#/$defs/semver"
+    },
+    "name": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "description": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "license": {
+      "$ref": "common.v1.json#/$defs/license"
+    },
+    "private": {
+      "type": "boolean",
+      "default": false
+    },
+    "export_policy": {
+      "$ref": "common.v1.json#/$defs/exportPolicy"
+    },
+    "overlay_for": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "overlay_for_range": {
+      "type": "string"
+    },
+    "locale": {
+      "$ref": "common.v1.json#/$defs/locale"
+    },
+    "priority": {
+      "type": "integer",
+      "default": 100
+    },
+    "allow_new_cards": {
+      "type": "boolean",
+      "default": false
+    },
+    "cards": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.v1.json#/$defs/cardKey"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/patch"
+      }
+    },
+    "position_meanings": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.v1.json#/$defs/packId"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "common.v1.json#/$defs/positionKey"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.v1.json#/$defs/cardKey"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "patch": {
+      "type": "object",
+      "properties": {
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keywords_add": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keywords_remove": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string"
+        },
+        "by_orientation": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.v1.json#/$defs/orientationKey"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "correspondences": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

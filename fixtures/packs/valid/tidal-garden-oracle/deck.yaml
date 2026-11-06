@@ -1,0 +1,28 @@
+# SPEC §7.4 oracle deck (freeform structure); count reduced to the 3 cards listed.
+schema: seshatlas/deck/v1
+id: kwongtn/tidal-garden-oracle
+version: 0.1.0
+name: { en: "Tidal Garden Oracle (example)" }
+publisher: kwongtn
+license: { spdx: "UNLICENSED", note: "Example only." }
+private: true
+system: oracle
+locales: [en]
+structure:
+  type: freeform
+  count: 3
+orientation_model:
+  type: binary # this author reads reversals; many oracle decks would use type: none
+cards:
+  - key: "01-low-tide"
+    number: 1
+    name: { en: "Low Tide" }
+    correspondences: { element: water, theme: rest }
+  - key: "02-first-shoot"
+    number: 2
+    name: { en: "First Shoot" }
+    correspondences: { element: earth, theme: beginnings }
+  - key: "03-salt-wind"
+    number: 3
+    name: { en: "Salt Wind" }
+    correspondences: { element: air, theme: change }

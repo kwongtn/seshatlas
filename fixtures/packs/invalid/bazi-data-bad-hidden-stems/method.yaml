@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: bazi-bad-hidden-stems
+version: 1.0.0
+name: { en: "Bad hidden stems" }
+license: { spdx: "CC0-1.0" }
+adapter: bazi
+input_kind: chart
+data:
+  - ./hidden-stems.yaml

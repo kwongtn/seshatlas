@@ -1,0 +1,3 @@
+contents:
+  - { kind: deck, path: deck }
+  - { kind: overlay, path: overlay.yaml }

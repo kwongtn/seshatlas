@@ -1,0 +1,16 @@
+# Test fixture (ADR-0045): a second I Ching method pack under its own id, same 64 patterns, other glosses.
+schema: seshatlas/method/v1
+id: fixture/iching-alt
+version: 1.0.0
+name: { en: "I Ching, alternative glosses", zh-CN: "周易（另一组英文名）" }
+description: { en: "The 64 hexagram patterns with different English glosses, for tests." }
+publisher: fixture
+license:
+  spdx: "CC0-1.0"
+  note: "Test data; the patterns are public domain and the glosses are placeholders."
+adapter: iching
+input_kind: cast
+cast_schema: ./cast.schema.json
+data:
+  - ./hexagrams.yaml
+  - ./trigrams.yaml

@@ -1,0 +1,6 @@
+sets:
+  alt:
+    name: { en: "Left Assistant from 戌, plus a star of its own" }
+    stars:
+      - { star: 左辅, start: 戌, step: lunar_month }
+      - { star: 测试星, start: soul, shift: 3, type: soft }

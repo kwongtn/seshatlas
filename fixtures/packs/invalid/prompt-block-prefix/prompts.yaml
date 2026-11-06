@@ -1,0 +1,7 @@
+schema: seshatlas/prompts/v1
+id: bad-prompts
+version: 1.0.0
+name: { en: "Bad prompts" }
+license: { spdx: "CC0-1.0" }
+blocks:
+  - { id: persona.calm, category: guardrail, title: { en: "Calm" }, body: "Be calm." }

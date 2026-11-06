@@ -1,0 +1,7 @@
+{
+  "limits": {
+    "maxTextFileBytes": 2048
+  },
+  "errors": ["FILE_TOO_LARGE"],
+  "warnings": ["MEANINGS_FILE_MISSING"]
+}

@@ -1,0 +1,331 @@
+{
+  "schema": "seshatlas/bundle/v1",
+  "renderer_version": "1.0.0",
+  "variant": "full",
+  "reading": {
+    "id": "0192f6e0-bbbb-7ccc-8ddd-000000000001",
+    "short_id": "0192f6e0",
+    "kind": "reading",
+    "method": "tarot",
+    "occurred_at": "2026-11-01T20:00:00+08:00",
+    "tz": "Asia/Shanghai",
+    "location": null,
+    "querent": {
+      "type": "entity",
+      "label": "甲"
+    },
+    "question": "甲下个月换工作会顺利吗？他和Person A一起面试。",
+    "question_category": "事业",
+    "context_notes": "甲的邮箱 [email]，电话 [phone]。Person A说 at noon 有空。甲很紧张。",
+    "tags": [
+      "工作"
+    ],
+    "revision": 1,
+    "deck_ref": "rws-1909@1.0.0",
+    "spread_ref": "three-card@1.0.0"
+  },
+  "deck": {
+    "ref": "rws-1909@1.0.0",
+    "name": "Rider–Waite–Smith (1909)",
+    "orientation": "upright/reversed"
+  },
+  "spread": {
+    "ref": "three-card@1.0.0",
+    "name": "Three cards",
+    "positions": [
+      {
+        "key": "past",
+        "order": 1,
+        "label": "Past",
+        "meaning": "来由。"
+      },
+      {
+        "key": "present",
+        "order": 2,
+        "label": "Present",
+        "meaning": "现状。"
+      },
+      {
+        "key": "future",
+        "order": 3,
+        "label": "Future",
+        "meaning": "走向。"
+      }
+    ]
+  },
+  "placements": [
+    {
+      "placement_id": "0192f6e0-0001-7000-8000-000000000001",
+      "role": "position",
+      "sequence": 1,
+      "position_key": "past",
+      "position_label": "过去",
+      "card_ref": "rws-1909/wands-01",
+      "card_name": "权杖首牌",
+      "card_name_en": "Ace of Wands",
+      "canonical": "tarot:wands:01",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": "甲自己抽的第一张。"
+    },
+    {
+      "placement_id": "0192f6e0-0001-7000-8000-000000000002",
+      "role": "position",
+      "sequence": 2,
+      "position_key": "present",
+      "position_label": "现在",
+      "card_ref": "rws-1909/swords-07",
+      "card_name": "宝剑七",
+      "card_name_en": "Seven of Swords",
+      "canonical": "tarot:swords:07",
+      "orientation_key": "reversed",
+      "orientation_label": "逆位",
+      "rotation_deg": 180,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f6e0-0001-7000-8000-000000000003",
+      "role": "position",
+      "sequence": 3,
+      "position_key": "future",
+      "position_label": "未来",
+      "card_ref": "rws-1909/cups-10",
+      "card_name": "圣杯十",
+      "card_name_en": "Ten of Cups",
+      "canonical": "tarot:cups:10",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    }
+  ],
+  "meanings": {
+    "1": {
+      "card_ref": "rws-1909/wands-01",
+      "keywords": [
+        "开端",
+        "灵感"
+      ],
+      "text": null,
+      "orientation_text": "新的冲动，想法刚刚燃起。",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "2": {
+      "card_ref": "rws-1909/swords-07",
+      "keywords": [
+        "计划曝光"
+      ],
+      "text": null,
+      "orientation_text": "暗中的安排浮出水面。",
+      "orientation_text_key": "reversed",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "3": {
+      "card_ref": "rws-1909/cups-10",
+      "keywords": [
+        "圆满",
+        "家庭"
+      ],
+      "text": null,
+      "orientation_text": "与他人分享的长久幸福。",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    }
+  },
+  "facts": {
+    "positions": 3,
+    "majors": 0,
+    "minors": 3,
+    "courts": 0,
+    "unknown": 0,
+    "majors_ratio": 0,
+    "suits": [
+      {
+        "suit": "wands",
+        "count": 1
+      },
+      {
+        "suit": "swords",
+        "count": 1
+      },
+      {
+        "suit": "cups",
+        "count": 1
+      }
+    ],
+    "elements": [
+      {
+        "element": "fire",
+        "count": 1
+      },
+      {
+        "element": "air",
+        "count": 1
+      },
+      {
+        "element": "water",
+        "count": 1
+      }
+    ],
+    "missing_suits": [
+      "pentacles"
+    ],
+    "repeated_numbers": [],
+    "orientations": [
+      {
+        "key": "upright",
+        "count": 2
+      },
+      {
+        "key": "reversed",
+        "count": 1
+      }
+    ],
+    "extra_majors": []
+  },
+  "querent": {
+    "type": "entity",
+    "label": "甲",
+    "entity": {
+      "id": "0192f3a0-5c1e-7d2a-9b1f-3c4d5e6f7a8b",
+      "name": "甲",
+      "type": "person",
+      "relationship": "同事",
+      "summary": "甲是我的同事，在考虑跳槽。",
+      "birth": "Birth: 1995-03.",
+      "stories": [
+        {
+          "date": "2026-10-20",
+          "text": "甲拿到了新公司的面试。"
+        }
+      ]
+    }
+  },
+  "entities": [
+    {
+      "id": "0192f3a0-cccc-7ddd-8eee-ffff00001111",
+      "name": "Person A",
+      "type": "person",
+      "relationship": "colleague",
+      "summary": "Interviewing at the same company as 甲. Reach Person A at [email].",
+      "birth": null,
+      "stories": []
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-10-05",
+      "question": "甲该不该接受内部调岗？",
+      "spread": "Three cards",
+      "cards": [
+        {
+          "name": "The Hermit",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "Two of Pentacles",
+          "orientation_key": "reversed"
+        },
+        {
+          "name": "The Sun",
+          "orientation_key": "upright"
+        }
+      ],
+      "outcome": "did_not",
+      "outcome_text": "甲没有调岗。",
+      "rating": 3
+    }
+  ],
+  "calendar": {
+    "lunar": {
+      "provider_version": "1.0",
+      "text": "农历 丙午年九月廿三"
+    }
+  },
+  "charts": {},
+  "attachments": [],
+  "previous": null,
+  "followup_question": null,
+  "instructions": [
+    "persona.reflective-reader",
+    "context.deck-meanings",
+    "context.querent",
+    "context.entities",
+    "context.history",
+    "context.charts",
+    "output.sections-and-trailer"
+  ],
+  "template": {
+    "id": "tpl.standard-tarot",
+    "version": 1
+  },
+  "toggles": {
+    "deck_meanings": true,
+    "spread_meanings": true,
+    "orientation_hints": false,
+    "querent": true,
+    "entities": true,
+    "history": 3,
+    "astro": false,
+    "charts": true
+  },
+  "redaction_profile": "pseudonymize",
+  "token_estimate": 819,
+  "token_budget": 8000,
+  "trimmed": [],
+  "warnings": [],
+  "bundle_hash": "sha256:9ec3fdeab8b990f7347337caa208f84c9d0fc8faaf40d4eaf3dce346d47abb60"
+}

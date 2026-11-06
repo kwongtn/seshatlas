@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/method.v1.json",
+  "title": "Method pack (method.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "license",
+    "adapter",
+    "input_kind"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/method/v1"
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "version": {
+      "$ref": "common.v1.json#/$defs/semver"
+    },
+    "name": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "description": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "$ref": "common.v1.json#/$defs/license"
+    },
+    "private": {
+      "type": "boolean",
+      "default": false
+    },
+    "requires": {
+      "$ref": "common.v1.json#/$defs/requires"
+    },
+    "adapter": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "input_kind": {
+      "enum": [
+        "cards",
+        "cast",
+        "chart",
+        "freeform"
+      ]
+    },
+    "cast_schema": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bundle_template": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

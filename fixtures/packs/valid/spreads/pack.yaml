@@ -1,0 +1,11 @@
+schema: seshatlas/pack/v1
+id: example-spreads
+version: 1.0.0
+name: { en: "Spreads from SPEC §7.9" }
+license: { spdx: "CC0-1.0" }
+contents:
+  - { kind: spread, path: spreads/three-card.yaml }
+  - { kind: spread, path: spreads/lenormand-box-9.yaml }
+  - { kind: spread, path: spreads/grand-tableau-9x4.yaml }
+  - { kind: spread, path: spreads/lenormand-line.yaml }
+  - { kind: spread, path: spreads/iching-cast.yaml }

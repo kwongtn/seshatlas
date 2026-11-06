@@ -1,0 +1,7 @@
+schema: seshatlas/meanings/v1
+deck: mini-tarot
+locale: zh-CN
+cards:
+  major-00:
+    keywords: [开始, 纯真]
+    text: ""

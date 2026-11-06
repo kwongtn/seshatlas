@@ -1,0 +1,9 @@
+schema: seshatlas/spread/v1
+id: iching-cast
+version: 1.0.0
+name: { en: "I Ching cast", zh-CN: "起卦" }
+license: { spdx: "CC0-1.0" }
+systems: [iching]
+layout: { type: none }
+allow_extra_cards: false
+positions: []

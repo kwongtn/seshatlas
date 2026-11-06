@@ -1,0 +1,87 @@
+schema: seshatlas/deck/v1
+id: tarot-77
+version: 1.0.0
+name: { en: "Tarot missing the Queen of Cups" }
+license: { spdx: "CC0-1.0" }
+system: tarot
+locales: [en]
+structure: { type: tarot-78, strength_justice: rws }
+orientation_model: { type: binary }
+cards:
+  - { key: major-00, canonical: "tarot:major:00", name: { en: "The Fool" }, arcana: major, number: 0 }
+  - { key: major-01, canonical: "tarot:major:01", name: { en: "The Magician" }, arcana: major, number: 1 }
+  - { key: major-02, canonical: "tarot:major:02", name: { en: "The High Priestess" }, arcana: major, number: 2 }
+  - { key: major-03, canonical: "tarot:major:03", name: { en: "The Empress" }, arcana: major, number: 3 }
+  - { key: major-04, canonical: "tarot:major:04", name: { en: "The Emperor" }, arcana: major, number: 4 }
+  - { key: major-05, canonical: "tarot:major:05", name: { en: "The Hierophant" }, arcana: major, number: 5 }
+  - { key: major-06, canonical: "tarot:major:06", name: { en: "The Lovers" }, arcana: major, number: 6 }
+  - { key: major-07, canonical: "tarot:major:07", name: { en: "The Chariot" }, arcana: major, number: 7 }
+  - { key: major-08, canonical: "tarot:major:08", name: { en: "Strength" }, arcana: major, number: 8 }
+  - { key: major-09, canonical: "tarot:major:09", name: { en: "The Hermit" }, arcana: major, number: 9 }
+  - { key: major-10, canonical: "tarot:major:10", name: { en: "Wheel of Fortune" }, arcana: major, number: 10 }
+  - { key: major-11, canonical: "tarot:major:11", name: { en: "Justice" }, arcana: major, number: 11 }
+  - { key: major-12, canonical: "tarot:major:12", name: { en: "The Hanged Man" }, arcana: major, number: 12 }
+  - { key: major-13, canonical: "tarot:major:13", name: { en: "Death" }, arcana: major, number: 13 }
+  - { key: major-14, canonical: "tarot:major:14", name: { en: "Temperance" }, arcana: major, number: 14 }
+  - { key: major-15, canonical: "tarot:major:15", name: { en: "The Devil" }, arcana: major, number: 15 }
+  - { key: major-16, canonical: "tarot:major:16", name: { en: "The Tower" }, arcana: major, number: 16 }
+  - { key: major-17, canonical: "tarot:major:17", name: { en: "The Star" }, arcana: major, number: 17 }
+  - { key: major-18, canonical: "tarot:major:18", name: { en: "The Moon" }, arcana: major, number: 18 }
+  - { key: major-19, canonical: "tarot:major:19", name: { en: "The Sun" }, arcana: major, number: 19 }
+  - { key: major-20, canonical: "tarot:major:20", name: { en: "Judgement" }, arcana: major, number: 20 }
+  - { key: major-21, canonical: "tarot:major:21", name: { en: "The World" }, arcana: major, number: 21 }
+  - { key: wands-01, canonical: "tarot:wands:01", name: { en: "Ace of Wands" }, arcana: minor, suit: wands, rank: "01" }
+  - { key: wands-02, canonical: "tarot:wands:02", name: { en: "Two of Wands" }, arcana: minor, suit: wands, rank: "02" }
+  - { key: wands-03, canonical: "tarot:wands:03", name: { en: "Three of Wands" }, arcana: minor, suit: wands, rank: "03" }
+  - { key: wands-04, canonical: "tarot:wands:04", name: { en: "Four of Wands" }, arcana: minor, suit: wands, rank: "04" }
+  - { key: wands-05, canonical: "tarot:wands:05", name: { en: "Five of Wands" }, arcana: minor, suit: wands, rank: "05" }
+  - { key: wands-06, canonical: "tarot:wands:06", name: { en: "Six of Wands" }, arcana: minor, suit: wands, rank: "06" }
+  - { key: wands-07, canonical: "tarot:wands:07", name: { en: "Seven of Wands" }, arcana: minor, suit: wands, rank: "07" }
+  - { key: wands-08, canonical: "tarot:wands:08", name: { en: "Eight of Wands" }, arcana: minor, suit: wands, rank: "08" }
+  - { key: wands-09, canonical: "tarot:wands:09", name: { en: "Nine of Wands" }, arcana: minor, suit: wands, rank: "09" }
+  - { key: wands-10, canonical: "tarot:wands:10", name: { en: "Ten of Wands" }, arcana: minor, suit: wands, rank: "10" }
+  - { key: wands-page, canonical: "tarot:wands:page", name: { en: "Daughter of Wands" }, arcana: minor, suit: wands, rank: "page" }
+  - { key: wands-knight, canonical: "tarot:wands:knight", name: { en: "Son of Wands" }, arcana: minor, suit: wands, rank: "knight" }
+  - { key: wands-queen, canonical: "tarot:wands:queen", name: { en: "Priestess of Wands" }, arcana: minor, suit: wands, rank: "queen" }
+  - { key: wands-king, canonical: "tarot:wands:king", name: { en: "Shaman of Wands" }, arcana: minor, suit: wands, rank: "king" }
+  - { key: cups-01, canonical: "tarot:cups:01", name: { en: "Ace of Cups" }, arcana: minor, suit: cups, rank: "01" }
+  - { key: cups-02, canonical: "tarot:cups:02", name: { en: "Two of Cups" }, arcana: minor, suit: cups, rank: "02" }
+  - { key: cups-03, canonical: "tarot:cups:03", name: { en: "Three of Cups" }, arcana: minor, suit: cups, rank: "03" }
+  - { key: cups-04, canonical: "tarot:cups:04", name: { en: "Four of Cups" }, arcana: minor, suit: cups, rank: "04" }
+  - { key: cups-05, canonical: "tarot:cups:05", name: { en: "Five of Cups" }, arcana: minor, suit: cups, rank: "05" }
+  - { key: cups-06, canonical: "tarot:cups:06", name: { en: "Six of Cups" }, arcana: minor, suit: cups, rank: "06" }
+  - { key: cups-07, canonical: "tarot:cups:07", name: { en: "Seven of Cups" }, arcana: minor, suit: cups, rank: "07" }
+  - { key: cups-08, canonical: "tarot:cups:08", name: { en: "Eight of Cups" }, arcana: minor, suit: cups, rank: "08" }
+  - { key: cups-09, canonical: "tarot:cups:09", name: { en: "Nine of Cups" }, arcana: minor, suit: cups, rank: "09" }
+  - { key: cups-10, canonical: "tarot:cups:10", name: { en: "Ten of Cups" }, arcana: minor, suit: cups, rank: "10" }
+  - { key: cups-page, canonical: "tarot:cups:page", name: { en: "Daughter of Cups" }, arcana: minor, suit: cups, rank: "page" }
+  - { key: cups-knight, canonical: "tarot:cups:knight", name: { en: "Son of Cups" }, arcana: minor, suit: cups, rank: "knight" }
+  - { key: cups-king, canonical: "tarot:cups:king", name: { en: "Shaman of Cups" }, arcana: minor, suit: cups, rank: "king" }
+  - { key: swords-01, canonical: "tarot:swords:01", name: { en: "Ace of Swords" }, arcana: minor, suit: swords, rank: "01" }
+  - { key: swords-02, canonical: "tarot:swords:02", name: { en: "Two of Swords" }, arcana: minor, suit: swords, rank: "02" }
+  - { key: swords-03, canonical: "tarot:swords:03", name: { en: "Three of Swords" }, arcana: minor, suit: swords, rank: "03" }
+  - { key: swords-04, canonical: "tarot:swords:04", name: { en: "Four of Swords" }, arcana: minor, suit: swords, rank: "04" }
+  - { key: swords-05, canonical: "tarot:swords:05", name: { en: "Five of Swords" }, arcana: minor, suit: swords, rank: "05" }
+  - { key: swords-06, canonical: "tarot:swords:06", name: { en: "Six of Swords" }, arcana: minor, suit: swords, rank: "06" }
+  - { key: swords-07, canonical: "tarot:swords:07", name: { en: "Seven of Swords" }, arcana: minor, suit: swords, rank: "07" }
+  - { key: swords-08, canonical: "tarot:swords:08", name: { en: "Eight of Swords" }, arcana: minor, suit: swords, rank: "08" }
+  - { key: swords-09, canonical: "tarot:swords:09", name: { en: "Nine of Swords" }, arcana: minor, suit: swords, rank: "09" }
+  - { key: swords-10, canonical: "tarot:swords:10", name: { en: "Ten of Swords" }, arcana: minor, suit: swords, rank: "10" }
+  - { key: swords-page, canonical: "tarot:swords:page", name: { en: "Daughter of Swords" }, arcana: minor, suit: swords, rank: "page" }
+  - { key: swords-knight, canonical: "tarot:swords:knight", name: { en: "Son of Swords" }, arcana: minor, suit: swords, rank: "knight" }
+  - { key: swords-queen, canonical: "tarot:swords:queen", name: { en: "Priestess of Swords" }, arcana: minor, suit: swords, rank: "queen" }
+  - { key: swords-king, canonical: "tarot:swords:king", name: { en: "Shaman of Swords" }, arcana: minor, suit: swords, rank: "king" }
+  - { key: pentacles-01, canonical: "tarot:pentacles:01", name: { en: "Ace of Pentacles" }, arcana: minor, suit: pentacles, rank: "01" }
+  - { key: pentacles-02, canonical: "tarot:pentacles:02", name: { en: "Two of Pentacles" }, arcana: minor, suit: pentacles, rank: "02" }
+  - { key: pentacles-03, canonical: "tarot:pentacles:03", name: { en: "Three of Pentacles" }, arcana: minor, suit: pentacles, rank: "03" }
+  - { key: pentacles-04, canonical: "tarot:pentacles:04", name: { en: "Four of Pentacles" }, arcana: minor, suit: pentacles, rank: "04" }
+  - { key: pentacles-05, canonical: "tarot:pentacles:05", name: { en: "Five of Pentacles" }, arcana: minor, suit: pentacles, rank: "05" }
+  - { key: pentacles-06, canonical: "tarot:pentacles:06", name: { en: "Six of Pentacles" }, arcana: minor, suit: pentacles, rank: "06" }
+  - { key: pentacles-07, canonical: "tarot:pentacles:07", name: { en: "Seven of Pentacles" }, arcana: minor, suit: pentacles, rank: "07" }
+  - { key: pentacles-08, canonical: "tarot:pentacles:08", name: { en: "Eight of Pentacles" }, arcana: minor, suit: pentacles, rank: "08" }
+  - { key: pentacles-09, canonical: "tarot:pentacles:09", name: { en: "Nine of Pentacles" }, arcana: minor, suit: pentacles, rank: "09" }
+  - { key: pentacles-10, canonical: "tarot:pentacles:10", name: { en: "Ten of Pentacles" }, arcana: minor, suit: pentacles, rank: "10" }
+  - { key: pentacles-page, canonical: "tarot:pentacles:page", name: { en: "Daughter of Pentacles" }, arcana: minor, suit: pentacles, rank: "page" }
+  - { key: pentacles-knight, canonical: "tarot:pentacles:knight", name: { en: "Son of Pentacles" }, arcana: minor, suit: pentacles, rank: "knight" }
+  - { key: pentacles-queen, canonical: "tarot:pentacles:queen", name: { en: "Priestess of Pentacles" }, arcana: minor, suit: pentacles, rank: "queen" }
+  - { key: pentacles-king, canonical: "tarot:pentacles:king", name: { en: "Shaman of Pentacles" }, arcana: minor, suit: pentacles, rank: "king" }

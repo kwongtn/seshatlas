@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/prompts.v1.json",
+  "title": "Prompt pack (prompts.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "license",
+    "blocks"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/prompts/v1"
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "version": {
+      "$ref": "common.v1.json#/$defs/semver"
+    },
+    "name": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "description": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "license": {
+      "$ref": "common.v1.json#/$defs/license"
+    },
+    "private": {
+      "type": "boolean",
+      "default": false
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/template"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "category": {
+      "enum": [
+        "persona",
+        "method",
+        "context",
+        "question",
+        "output",
+        "guardrail"
+      ]
+    },
+    "blockId": {
+      "type": "string",
+      "pattern": "^(persona|method|context|question|output|guardrail)\\.[a-z0-9][a-z0-9-]*$"
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/blockId"
+        },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "title": {
+          "$ref": "common.v1.json#/$defs/i18n"
+        },
+        "body": {
+          "$ref": "common.v1.json#/$defs/i18n"
+        },
+        "toggle": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "body"
+          ]
+        },
+        {
+          "required": [
+            "toggle"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "template": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "name",
+        "blocks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^tpl\\.[a-z0-9][a-z0-9-]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "$ref": "common.v1.json#/$defs/i18n"
+        },
+        "description": {
+          "$ref": "common.v1.json#/$defs/i18n"
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/blockId"
+          }
+        },
+        "order_mode": {
+          "enum": [
+            "category",
+            "manual"
+          ],
+          "default": "category"
+        },
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "toggles": {
+              "type": "object"
+            },
+            "variant": {
+              "enum": [
+                "full",
+                "minimal",
+                "continue",
+                "history"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "variables": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

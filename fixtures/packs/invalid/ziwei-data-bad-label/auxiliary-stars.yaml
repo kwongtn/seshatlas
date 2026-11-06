@@ -1,0 +1,4 @@
+sets:
+  s:
+    stars:
+      - { star: 测试星, start: soul }

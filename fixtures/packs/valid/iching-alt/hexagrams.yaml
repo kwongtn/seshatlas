@@ -1,0 +1,325 @@
+# Test fixture: the 64 hexagram patterns of the built-in I Ching with other English glosses ("Alt gloss N").
+# Not a translation. Used by the method-pack tests (ADR-0045).
+schema: seshatlas/method-data/v1
+method: iching
+hexagrams:
+  - number: 1
+    canonical: "iching:hex:01"
+    name: { zh: "乾", en: "Alt gloss 1" }
+    lines: [1, 1, 1, 1, 1, 1]
+    trigrams: { lower: qian, upper: qian }
+  - number: 2
+    canonical: "iching:hex:02"
+    name: { zh: "坤", en: "Alt gloss 2" }
+    lines: [0, 0, 0, 0, 0, 0]
+    trigrams: { lower: kun, upper: kun }
+  - number: 3
+    canonical: "iching:hex:03"
+    name: { zh: "屯", en: "Alt gloss 3" }
+    lines: [1, 0, 0, 0, 1, 0]
+    trigrams: { lower: zhen, upper: kan }
+  - number: 4
+    canonical: "iching:hex:04"
+    name: { zh: "蒙", en: "Alt gloss 4" }
+    lines: [0, 1, 0, 0, 0, 1]
+    trigrams: { lower: kan, upper: gen }
+  - number: 5
+    canonical: "iching:hex:05"
+    name: { zh: "需", en: "Alt gloss 5" }
+    lines: [1, 1, 1, 0, 1, 0]
+    trigrams: { lower: qian, upper: kan }
+  - number: 6
+    canonical: "iching:hex:06"
+    name: { zh: "讼", en: "Alt gloss 6" }
+    lines: [0, 1, 0, 1, 1, 1]
+    trigrams: { lower: kan, upper: qian }
+  - number: 7
+    canonical: "iching:hex:07"
+    name: { zh: "师", en: "Alt gloss 7" }
+    lines: [0, 1, 0, 0, 0, 0]
+    trigrams: { lower: kan, upper: kun }
+  - number: 8
+    canonical: "iching:hex:08"
+    name: { zh: "比", en: "Alt gloss 8" }
+    lines: [0, 0, 0, 0, 1, 0]
+    trigrams: { lower: kun, upper: kan }
+  - number: 9
+    canonical: "iching:hex:09"
+    name: { zh: "小畜", en: "Alt gloss 9" }
+    lines: [1, 1, 1, 0, 1, 1]
+    trigrams: { lower: qian, upper: xun }
+  - number: 10
+    canonical: "iching:hex:10"
+    name: { zh: "履", en: "Alt gloss 10" }
+    lines: [1, 1, 0, 1, 1, 1]
+    trigrams: { lower: dui, upper: qian }
+  - number: 11
+    canonical: "iching:hex:11"
+    name: { zh: "泰", en: "Alt gloss 11" }
+    lines: [1, 1, 1, 0, 0, 0]
+    trigrams: { lower: qian, upper: kun }
+  - number: 12
+    canonical: "iching:hex:12"
+    name: { zh: "否", en: "Alt gloss 12" }
+    lines: [0, 0, 0, 1, 1, 1]
+    trigrams: { lower: kun, upper: qian }
+  - number: 13
+    canonical: "iching:hex:13"
+    name: { zh: "同人", en: "Alt gloss 13" }
+    lines: [1, 0, 1, 1, 1, 1]
+    trigrams: { lower: li, upper: qian }
+  - number: 14
+    canonical: "iching:hex:14"
+    name: { zh: "大有", en: "Alt gloss 14" }
+    lines: [1, 1, 1, 1, 0, 1]
+    trigrams: { lower: qian, upper: li }
+  - number: 15
+    canonical: "iching:hex:15"
+    name: { zh: "谦", en: "Alt gloss 15" }
+    lines: [0, 0, 1, 0, 0, 0]
+    trigrams: { lower: gen, upper: kun }
+  - number: 16
+    canonical: "iching:hex:16"
+    name: { zh: "豫", en: "Alt gloss 16" }
+    lines: [0, 0, 0, 1, 0, 0]
+    trigrams: { lower: kun, upper: zhen }
+  - number: 17
+    canonical: "iching:hex:17"
+    name: { zh: "随", en: "Alt gloss 17" }
+    lines: [1, 0, 0, 1, 1, 0]
+    trigrams: { lower: zhen, upper: dui }
+  - number: 18
+    canonical: "iching:hex:18"
+    name: { zh: "蛊", en: "Alt gloss 18" }
+    lines: [0, 1, 1, 0, 0, 1]
+    trigrams: { lower: xun, upper: gen }
+  - number: 19
+    canonical: "iching:hex:19"
+    name: { zh: "临", en: "Alt gloss 19" }
+    lines: [1, 1, 0, 0, 0, 0]
+    trigrams: { lower: dui, upper: kun }
+  - number: 20
+    canonical: "iching:hex:20"
+    name: { zh: "观", en: "Alt gloss 20" }
+    lines: [0, 0, 0, 0, 1, 1]
+    trigrams: { lower: kun, upper: xun }
+  - number: 21
+    canonical: "iching:hex:21"
+    name: { zh: "噬嗑", en: "Alt gloss 21" }
+    lines: [1, 0, 0, 1, 0, 1]
+    trigrams: { lower: zhen, upper: li }
+  - number: 22
+    canonical: "iching:hex:22"
+    name: { zh: "贲", en: "Alt gloss 22" }
+    lines: [1, 0, 1, 0, 0, 1]
+    trigrams: { lower: li, upper: gen }
+  - number: 23
+    canonical: "iching:hex:23"
+    name: { zh: "剥", en: "Alt gloss 23" }
+    lines: [0, 0, 0, 0, 0, 1]
+    trigrams: { lower: kun, upper: gen }
+  - number: 24
+    canonical: "iching:hex:24"
+    name: { zh: "复", en: "Alt gloss 24" }
+    lines: [1, 0, 0, 0, 0, 0]
+    trigrams: { lower: zhen, upper: kun }
+  - number: 25
+    canonical: "iching:hex:25"
+    name: { zh: "无妄", en: "Alt gloss 25" }
+    lines: [1, 0, 0, 1, 1, 1]
+    trigrams: { lower: zhen, upper: qian }
+  - number: 26
+    canonical: "iching:hex:26"
+    name: { zh: "大畜", en: "Alt gloss 26" }
+    lines: [1, 1, 1, 0, 0, 1]
+    trigrams: { lower: qian, upper: gen }
+  - number: 27
+    canonical: "iching:hex:27"
+    name: { zh: "颐", en: "Alt gloss 27" }
+    lines: [1, 0, 0, 0, 0, 1]
+    trigrams: { lower: zhen, upper: gen }
+  - number: 28
+    canonical: "iching:hex:28"
+    name: { zh: "大过", en: "Alt gloss 28" }
+    lines: [0, 1, 1, 1, 1, 0]
+    trigrams: { lower: xun, upper: dui }
+  - number: 29
+    canonical: "iching:hex:29"
+    name: { zh: "坎", en: "Alt gloss 29" }
+    lines: [0, 1, 0, 0, 1, 0]
+    trigrams: { lower: kan, upper: kan }
+  - number: 30
+    canonical: "iching:hex:30"
+    name: { zh: "离", en: "Alt gloss 30" }
+    lines: [1, 0, 1, 1, 0, 1]
+    trigrams: { lower: li, upper: li }
+  - number: 31
+    canonical: "iching:hex:31"
+    name: { zh: "咸", en: "Alt gloss 31" }
+    lines: [0, 0, 1, 1, 1, 0]
+    trigrams: { lower: gen, upper: dui }
+  - number: 32
+    canonical: "iching:hex:32"
+    name: { zh: "恒", en: "Alt gloss 32" }
+    lines: [0, 1, 1, 1, 0, 0]
+    trigrams: { lower: xun, upper: zhen }
+  - number: 33
+    canonical: "iching:hex:33"
+    name: { zh: "遁", en: "Alt gloss 33" }
+    lines: [0, 0, 1, 1, 1, 1]
+    trigrams: { lower: gen, upper: qian }
+  - number: 34
+    canonical: "iching:hex:34"
+    name: { zh: "大壮", en: "Alt gloss 34" }
+    lines: [1, 1, 1, 1, 0, 0]
+    trigrams: { lower: qian, upper: zhen }
+  - number: 35
+    canonical: "iching:hex:35"
+    name: { zh: "晋", en: "Alt gloss 35" }
+    lines: [0, 0, 0, 1, 0, 1]
+    trigrams: { lower: kun, upper: li }
+  - number: 36
+    canonical: "iching:hex:36"
+    name: { zh: "明夷", en: "Alt gloss 36" }
+    lines: [1, 0, 1, 0, 0, 0]
+    trigrams: { lower: li, upper: kun }
+  - number: 37
+    canonical: "iching:hex:37"
+    name: { zh: "家人", en: "Alt gloss 37" }
+    lines: [1, 0, 1, 0, 1, 1]
+    trigrams: { lower: li, upper: xun }
+  - number: 38
+    canonical: "iching:hex:38"
+    name: { zh: "睽", en: "Alt gloss 38" }
+    lines: [1, 1, 0, 1, 0, 1]
+    trigrams: { lower: dui, upper: li }
+  - number: 39
+    canonical: "iching:hex:39"
+    name: { zh: "蹇", en: "Alt gloss 39" }
+    lines: [0, 0, 1, 0, 1, 0]
+    trigrams: { lower: gen, upper: kan }
+  - number: 40
+    canonical: "iching:hex:40"
+    name: { zh: "解", en: "Alt gloss 40" }
+    lines: [0, 1, 0, 1, 0, 0]
+    trigrams: { lower: kan, upper: zhen }
+  - number: 41
+    canonical: "iching:hex:41"
+    name: { zh: "损", en: "Alt gloss 41" }
+    lines: [1, 1, 0, 0, 0, 1]
+    trigrams: { lower: dui, upper: gen }
+  - number: 42
+    canonical: "iching:hex:42"
+    name: { zh: "益", en: "Alt gloss 42" }
+    lines: [1, 0, 0, 0, 1, 1]
+    trigrams: { lower: zhen, upper: xun }
+  - number: 43
+    canonical: "iching:hex:43"
+    name: { zh: "夬", en: "Alt gloss 43" }
+    lines: [1, 1, 1, 1, 1, 0]
+    trigrams: { lower: qian, upper: dui }
+  - number: 44
+    canonical: "iching:hex:44"
+    name: { zh: "姤", en: "Alt gloss 44" }
+    lines: [0, 1, 1, 1, 1, 1]
+    trigrams: { lower: xun, upper: qian }
+  - number: 45
+    canonical: "iching:hex:45"
+    name: { zh: "萃", en: "Alt gloss 45" }
+    lines: [0, 0, 0, 1, 1, 0]
+    trigrams: { lower: kun, upper: dui }
+  - number: 46
+    canonical: "iching:hex:46"
+    name: { zh: "升", en: "Alt gloss 46" }
+    lines: [0, 1, 1, 0, 0, 0]
+    trigrams: { lower: xun, upper: kun }
+  - number: 47
+    canonical: "iching:hex:47"
+    name: { zh: "困", en: "Alt gloss 47" }
+    lines: [0, 1, 0, 1, 1, 0]
+    trigrams: { lower: kan, upper: dui }
+  - number: 48
+    canonical: "iching:hex:48"
+    name: { zh: "井", en: "Alt gloss 48" }
+    lines: [0, 1, 1, 0, 1, 0]
+    trigrams: { lower: xun, upper: kan }
+  - number: 49
+    canonical: "iching:hex:49"
+    name: { zh: "革", en: "Alt gloss 49" }
+    lines: [1, 0, 1, 1, 1, 0]
+    trigrams: { lower: li, upper: dui }
+  - number: 50
+    canonical: "iching:hex:50"
+    name: { zh: "鼎", en: "Alt gloss 50" }
+    lines: [0, 1, 1, 1, 0, 1]
+    trigrams: { lower: xun, upper: li }
+  - number: 51
+    canonical: "iching:hex:51"
+    name: { zh: "震", en: "Alt gloss 51" }
+    lines: [1, 0, 0, 1, 0, 0]
+    trigrams: { lower: zhen, upper: zhen }
+  - number: 52
+    canonical: "iching:hex:52"
+    name: { zh: "艮", en: "Alt gloss 52" }
+    lines: [0, 0, 1, 0, 0, 1]
+    trigrams: { lower: gen, upper: gen }
+  - number: 53
+    canonical: "iching:hex:53"
+    name: { zh: "渐", en: "Alt gloss 53" }
+    lines: [0, 0, 1, 0, 1, 1]
+    trigrams: { lower: gen, upper: xun }
+  - number: 54
+    canonical: "iching:hex:54"
+    name: { zh: "归妹", en: "Alt gloss 54" }
+    lines: [1, 1, 0, 1, 0, 0]
+    trigrams: { lower: dui, upper: zhen }
+  - number: 55
+    canonical: "iching:hex:55"
+    name: { zh: "丰", en: "Alt gloss 55" }
+    lines: [1, 0, 1, 1, 0, 0]
+    trigrams: { lower: li, upper: zhen }
+  - number: 56
+    canonical: "iching:hex:56"
+    name: { zh: "旅", en: "Alt gloss 56" }
+    lines: [0, 0, 1, 1, 0, 1]
+    trigrams: { lower: gen, upper: li }
+  - number: 57
+    canonical: "iching:hex:57"
+    name: { zh: "巽", en: "Alt gloss 57" }
+    lines: [0, 1, 1, 0, 1, 1]
+    trigrams: { lower: xun, upper: xun }
+  - number: 58
+    canonical: "iching:hex:58"
+    name: { zh: "兑", en: "Alt gloss 58" }
+    lines: [1, 1, 0, 1, 1, 0]
+    trigrams: { lower: dui, upper: dui }
+  - number: 59
+    canonical: "iching:hex:59"
+    name: { zh: "涣", en: "Alt gloss 59" }
+    lines: [0, 1, 0, 0, 1, 1]
+    trigrams: { lower: kan, upper: xun }
+  - number: 60
+    canonical: "iching:hex:60"
+    name: { zh: "节", en: "Alt gloss 60" }
+    lines: [1, 1, 0, 0, 1, 0]
+    trigrams: { lower: dui, upper: kan }
+  - number: 61
+    canonical: "iching:hex:61"
+    name: { zh: "中孚", en: "Alt gloss 61" }
+    lines: [1, 1, 0, 0, 1, 1]
+    trigrams: { lower: dui, upper: xun }
+  - number: 62
+    canonical: "iching:hex:62"
+    name: { zh: "小过", en: "Alt gloss 62" }
+    lines: [0, 0, 1, 1, 0, 0]
+    trigrams: { lower: gen, upper: zhen }
+  - number: 63
+    canonical: "iching:hex:63"
+    name: { zh: "既济", en: "Alt gloss 63" }
+    lines: [1, 0, 1, 0, 1, 0]
+    trigrams: { lower: li, upper: kan }
+  - number: 64
+    canonical: "iching:hex:64"
+    name: { zh: "未济", en: "Alt gloss 64" }
+    lines: [0, 1, 0, 1, 0, 1]
+    trigrams: { lower: kan, upper: li }

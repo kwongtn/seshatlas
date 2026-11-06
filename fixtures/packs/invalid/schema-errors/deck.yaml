@@ -1,0 +1,10 @@
+schema: seshatlas/deck/v1
+id: schema-errors
+version: 1.0.0
+name: { en: "Missing licence, misspelt field" }
+system: oracle
+locales: [en]
+structure: { type: freeform, count: 1 }
+orientation_model: { type: none }
+cards:
+  - { key: one, name: { en: "One" }, reversable: false }

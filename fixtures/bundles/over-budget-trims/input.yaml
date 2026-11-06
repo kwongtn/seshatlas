@@ -1,0 +1,421 @@
+# Over the token budget (max_tokens 1200): 20 related readings, entity stories, long card texts and
+# spread meanings. Trimming order (SPEC 10.1): history, entity stories, card general text, spread
+# meanings; the header line states what was trimmed.
+options: { variant: full, max_tokens: 1200, toggles: { history: 20 } }
+input:
+  reading:
+    id: 0192f8a0-eeee-7fff-8000-000000000001
+    kind: reading
+    method: tarot
+    occurred_at: "2026-11-01T22:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    location: null
+    querent: { type: self }
+    question: "How do I pace the next quarter with Project Lighthouse?"
+    question_category: work
+    context_notes: "Long week."
+    tags: [project-lighthouse]
+    revision: 1
+    deck_ref: rws-1909@1.0.0
+    spread_ref: five-card@1.0.0
+  deck:
+    ref: rws-1909@1.0.0
+    name: { en: "Rider–Waite–Smith (1909)" }
+    default_locale: en
+    orientation_model: &binary { type: binary, labels: { upright: { en: Upright }, reversed: { en: Reversed } } }
+    meanings_in_bundle: true
+  spread:
+    ref: five-card@1.0.0
+    name: { en: Five cards }
+    positions:
+      - { key: situation, order: 1, label: { en: Situation }, meaning: { en: "What the situation position asks about, in a sentence long enough to matter for the budget." } }
+      - { key: challenge, order: 2, label: { en: Challenge }, meaning: { en: "What the challenge position asks about, in a sentence long enough to matter for the budget." } }
+      - { key: advice, order: 3, label: { en: Advice }, meaning: { en: "What the advice position asks about, in a sentence long enough to matter for the budget." } }
+      - { key: outcome, order: 4, label: { en: Outcome }, meaning: { en: "What the outcome position asks about, in a sentence long enough to matter for the budget." } }
+      - { key: hidden, order: 5, label: { en: Hidden }, meaning: { en: "What the hidden position asks about, in a sentence long enough to matter for the budget." } }
+  placements:
+    - id: 0192f8a0-0001-7000-8000-000000000001
+      role: position
+      position_key: situation
+      clarifies: null
+      card_ref: rws-1909/major-00
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 1
+      face_down: false
+      note: null
+      card: { key: major-00, canonical: "tarot:major:00", name: { en: The Fool, zh-CN: 愚者 }, arcana: major }
+      orientation_model: *binary
+      meaning:
+        card_key: major-00
+        orientation_key: upright
+        keywords: [first, second, third]
+        text: "This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim."
+        orientation_text: "The orientation text stays when the general text goes."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: orientation_text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+    - id: 0192f8a0-0001-7000-8000-000000000002
+      role: position
+      position_key: challenge
+      clarifies: null
+      card_ref: rws-1909/cups-02
+      deck_override: null
+      rotation_deg: 180
+      orientation_key: reversed
+      sequence: 2
+      face_down: false
+      note: null
+      card: { key: cups-02, canonical: "tarot:cups:02", name: { en: Two of Cups, zh-CN: 圣杯二 }, arcana: minor, suit: cups, rank: "02" }
+      orientation_model: *binary
+      meaning:
+        card_key: cups-02
+        orientation_key: reversed
+        keywords: [first, second, third]
+        text: "This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim."
+        orientation_text: "The orientation text stays when the general text goes."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: orientation_text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+    - id: 0192f8a0-0001-7000-8000-000000000003
+      role: position
+      position_key: advice
+      clarifies: null
+      card_ref: rws-1909/swords-09
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 3
+      face_down: false
+      note: null
+      card: { key: swords-09, canonical: "tarot:swords:09", name: { en: Nine of Swords, zh-CN: 宝剑九 }, arcana: minor, suit: swords, rank: "09" }
+      orientation_model: *binary
+      meaning:
+        card_key: swords-09
+        orientation_key: upright
+        keywords: [first, second, third]
+        text: "This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim."
+        orientation_text: "The orientation text stays when the general text goes."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: orientation_text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+    - id: 0192f8a0-0001-7000-8000-000000000004
+      role: position
+      position_key: outcome
+      clarifies: null
+      card_ref: rws-1909/pentacles-king
+      deck_override: null
+      rotation_deg: 180
+      orientation_key: reversed
+      sequence: 4
+      face_down: false
+      note: null
+      card: { key: pentacles-king, canonical: "tarot:pentacles:king", name: { en: King of Pentacles, zh-CN: 星币国王 }, arcana: minor, suit: pentacles, rank: "king" }
+      orientation_model: *binary
+      meaning:
+        card_key: pentacles-king
+        orientation_key: reversed
+        keywords: [first, second, third]
+        text: "This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim."
+        orientation_text: "The orientation text stays when the general text goes."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: orientation_text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+    - id: 0192f8a0-0001-7000-8000-000000000005
+      role: position
+      position_key: hidden
+      clarifies: null
+      card_ref: rws-1909/wands-09
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 5
+      face_down: false
+      note: null
+      card: { key: wands-09, canonical: "tarot:wands:09", name: { en: Nine of Wands, zh-CN: 权杖九 }, arcana: minor, suit: wands, rank: "09" }
+      orientation_model: *binary
+      meaning:
+        card_key: wands-09
+        orientation_key: upright
+        keywords: [first, second, third]
+        text: "This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim. This general text is long on purpose so that the token budget has something to trim."
+        orientation_text: "The orientation text stays when the general text goes."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: orientation_text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+  querent: null
+  entities:
+    - id: 0192f3a0-aaaa-7bbb-8ccc-ddddeeeeffff
+      type: project
+      name: Project Lighthouse
+      summary: "Internal developer platform rebuild."
+      stories:
+        - { id: 0192f3a1-0000-7000-8000-000000000101, date: "2026-01-15", text: "Story number 1, a dated note with enough words to cost a few tokens in the bundle." }
+        - { id: 0192f3a1-0000-7000-8000-000000000102, date: "2026-02-15", text: "Story number 2, a dated note with enough words to cost a few tokens in the bundle." }
+        - { id: 0192f3a1-0000-7000-8000-000000000103, date: "2026-03-15", text: "Story number 3, a dated note with enough words to cost a few tokens in the bundle." }
+        - { id: 0192f3a1-0000-7000-8000-000000000104, date: "2026-04-15", text: "Story number 4, a dated note with enough words to cost a few tokens in the bundle." }
+        - { id: 0192f3a1-0000-7000-8000-000000000105, date: "2026-05-15", text: "Story number 5, a dated note with enough words to cost a few tokens in the bundle." }
+        - { id: 0192f3a1-0000-7000-8000-000000000106, date: "2026-06-15", text: "Story number 6, a dated note with enough words to cost a few tokens in the bundle." }
+        - { id: 0192f3a1-0000-7000-8000-000000000107, date: "2026-07-15", text: "Story number 7, a dated note with enough words to cost a few tokens in the bundle." }
+        - { id: 0192f3a1-0000-7000-8000-000000000108, date: "2026-08-15", text: "Story number 8, a dated note with enough words to cost a few tokens in the bundle." }
+  related_entities: []
+  related:
+    - id: 0192e300-0000-7000-8000-000000000001
+      occurred_at: "2026-10-28T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 1 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: { outcome: happened, text: "It went roughly as discussed." }
+      rating: 4
+    - id: 0192e301-0000-7000-8000-000000000001
+      occurred_at: "2026-10-27T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 2 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e302-0000-7000-8000-000000000001
+      occurred_at: "2026-10-26T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 3 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e303-0000-7000-8000-000000000001
+      occurred_at: "2026-10-25T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 4 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: { outcome: happened, text: "It went roughly as discussed." }
+      rating: 4
+    - id: 0192e304-0000-7000-8000-000000000001
+      occurred_at: "2026-10-24T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 5 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e305-0000-7000-8000-000000000001
+      occurred_at: "2026-10-23T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 6 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e306-0000-7000-8000-000000000001
+      occurred_at: "2026-10-22T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 7 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: { outcome: happened, text: "It went roughly as discussed." }
+      rating: 4
+    - id: 0192e307-0000-7000-8000-000000000001
+      occurred_at: "2026-10-21T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 8 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e308-0000-7000-8000-000000000001
+      occurred_at: "2026-10-20T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 9 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e309-0000-7000-8000-000000000001
+      occurred_at: "2026-10-19T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 10 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: { outcome: happened, text: "It went roughly as discussed." }
+      rating: 4
+    - id: 0192e310-0000-7000-8000-000000000001
+      occurred_at: "2026-10-18T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 11 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e311-0000-7000-8000-000000000001
+      occurred_at: "2026-10-17T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 12 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e312-0000-7000-8000-000000000001
+      occurred_at: "2026-10-16T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 13 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: { outcome: happened, text: "It went roughly as discussed." }
+      rating: 4
+    - id: 0192e313-0000-7000-8000-000000000001
+      occurred_at: "2026-10-15T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 14 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e314-0000-7000-8000-000000000001
+      occurred_at: "2026-10-14T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 15 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e315-0000-7000-8000-000000000001
+      occurred_at: "2026-10-13T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 16 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: { outcome: happened, text: "It went roughly as discussed." }
+      rating: 4
+    - id: 0192e316-0000-7000-8000-000000000001
+      occurred_at: "2026-10-12T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 17 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e317-0000-7000-8000-000000000001
+      occurred_at: "2026-10-11T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 18 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+    - id: 0192e318-0000-7000-8000-000000000001
+      occurred_at: "2026-10-10T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 19 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: { outcome: happened, text: "It went roughly as discussed." }
+      rating: 4
+    - id: 0192e319-0000-7000-8000-000000000001
+      occurred_at: "2026-10-09T20:00:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: "Earlier question number 20 about the same project and its pacing?"
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: The Hermit }, orientation_key: upright }
+        - { name: { en: Two of Pentacles }, orientation_key: reversed }
+        - { name: { en: The Sun }, orientation_key: upright }
+      outcome: null
+      rating: null
+  calendar: []
+  astro: []
+  charts: []
+  attachments: []
+  prompt:
+    template:
+      id: tpl.standard-tarot
+      version: 1
+      name: { en: Standard tarot reading }
+      blocks: [persona.reflective-reader, context.deck-meanings, context.spread-meanings, context.entities, context.history, output.sections-and-trailer]
+    blocks:
+      - { id: persona.reflective-reader, category: persona, title: { en: Reader }, body: "You read tarot as reflection." }
+      - { id: context.deck-meanings, category: context, title: { en: Meanings }, toggle: deck_meanings }
+      - { id: context.spread-meanings, category: context, title: { en: Spread }, toggle: spread_meanings }
+      - { id: context.entities, category: context, title: { en: Entities }, toggle: entities }
+      - { id: context.history, category: context, title: { en: History }, toggle: history }
+      - { id: output.sections-and-trailer, category: output, title: { en: Sections }, body: "Answer in sections." }
+  previous: null
+  history_label: null
+  locale_chain: [en]
+  user: { name: Kwong, locale: en }
+  now: "2026-11-01T22:05:00+08:00"
+  redaction: { destination_default: none }

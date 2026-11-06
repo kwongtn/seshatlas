@@ -1,0 +1,802 @@
+{
+  "tarotoo": {
+    "repo": "Tarotoo-com/tarotoo-tarot-dataset",
+    "tag": "v2.0.1",
+    "commit": "83202267973950eb5bf034f144b9405db9cb1e7e",
+    "files": {
+      "LICENSE": {
+        "sha256": "218f9a3c861336f29f15faaef326f53eb771a3746aa0127567dcd12b04f7cafa",
+        "bytes": 1078
+      },
+      "data/cards.json": {
+        "sha256": "0298c51ed61374e440612c3454bd5e8e1fb25abe959e59d6442f6cd7a61beb41",
+        "bytes": 111711
+      }
+    }
+  },
+  "commons": {
+    "set": "Category:Rider-Waite tarot deck (Roses & Lilies)",
+    "files": {
+      "major-00": {
+        "title": "File:RWS1909 - 00 Fool.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/RWS1909_-_00_Fool.jpeg",
+        "sha1": "287b2042278e1eff5066a6cef115a1a409384add",
+        "bytes": 285790,
+        "width": 825,
+        "height": 1429,
+        "uploaded": "2024-04-15T19:35:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-01": {
+        "title": "File:RWS1909 - 01 Magician.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/RWS1909_-_01_Magician.jpeg",
+        "sha1": "631db8c7e7f5a258637f9f3933fbefe861672385",
+        "bytes": 249220,
+        "width": 849,
+        "height": 1429,
+        "uploaded": "2024-04-15T19:35:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-02": {
+        "title": "File:RWS1909 - 02 High Priestess.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/RWS1909_-_02_High_Priestess.jpeg",
+        "sha1": "672876c94d85b74c15c5421af9ef70ea7f1d7a70",
+        "bytes": 277326,
+        "width": 819,
+        "height": 1451,
+        "uploaded": "2024-04-15T19:35:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-03": {
+        "title": "File:RWS1909 - 03 Empress.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/RWS1909_-_03_Empress.jpeg",
+        "sha1": "765a2bf614970581a46cd7094a8d74cce20c6d42",
+        "bytes": 298148,
+        "width": 860,
+        "height": 1455,
+        "uploaded": "2024-04-15T19:35:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-04": {
+        "title": "File:RWS1909 - 04 Emperor.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/RWS1909_-_04_Emperor.jpeg",
+        "sha1": "e8325d99312ed62ddac51dbd4948491637a6c142",
+        "bytes": 308069,
+        "width": 816,
+        "height": 1417,
+        "uploaded": "2024-04-15T19:35:50Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-05": {
+        "title": "File:RWS1909 - 05 Hierophant.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/RWS1909_-_05_Hierophant.jpeg",
+        "sha1": "c35324e6a9b6cdf12929b4ff7ca7f7fe6040ff83",
+        "bytes": 287944,
+        "width": 832,
+        "height": 1416,
+        "uploaded": "2024-04-15T19:35:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-06": {
+        "title": "File:RWS1909 - 06 Lovers.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/RWS1909_-_06_Lovers.jpeg",
+        "sha1": "1d65ad5c64962e5633949d306367962a93f7bf82",
+        "bytes": 352215,
+        "width": 814,
+        "height": 1430,
+        "uploaded": "2024-04-15T19:36:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-07": {
+        "title": "File:RWS1909 - 07 Chariot.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/RWS1909_-_07_Chariot.jpeg",
+        "sha1": "0323c1e2bcdef5b769cce22b0aee5ffc4d13460e",
+        "bytes": 279161,
+        "width": 838,
+        "height": 1441,
+        "uploaded": "2024-04-15T19:36:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-08": {
+        "title": "File:RWS1909 - 08 Strength.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/RWS1909_-_08_Strength.jpeg",
+        "sha1": "129287de0ff801086720ef2ade2c1b943be1e390",
+        "bytes": 238076,
+        "width": 817,
+        "height": 1413,
+        "uploaded": "2024-04-15T19:36:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-09": {
+        "title": "File:RWS1909 - 09 Hermit.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/RWS1909_-_09_Hermit.jpeg",
+        "sha1": "d5ec9f2644aeef10602dd76159275b4a52fa8bc6",
+        "bytes": 240315,
+        "width": 842,
+        "height": 1424,
+        "uploaded": "2024-04-15T19:36:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-10": {
+        "title": "File:RWS1909 - 10 Wheel of Fortune.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/RWS1909_-_10_Wheel_of_Fortune.jpeg",
+        "sha1": "aed5a856b71a0403d896d722691c83ef17642afb",
+        "bytes": 339256,
+        "width": 814,
+        "height": 1437,
+        "uploaded": "2024-04-15T19:36:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-11": {
+        "title": "File:RWS1909 - 11 Justice.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/RWS1909_-_11_Justice.jpeg",
+        "sha1": "64765d67ac8451b326a7a4ff8e3828f1bd4311ec",
+        "bytes": 281592,
+        "width": 828,
+        "height": 1441,
+        "uploaded": "2024-04-15T19:36:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-12": {
+        "title": "File:RWS1909 - 12 Hanged Man.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/RWS1909_-_12_Hanged_Man.jpeg",
+        "sha1": "febc002a69b63c07fd4251b1879655b97caf89e5",
+        "bytes": 258309,
+        "width": 812,
+        "height": 1423,
+        "uploaded": "2024-04-15T19:37:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-13": {
+        "title": "File:RWS1909 - 13 Death.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/RWS1909_-_13_Death.jpeg",
+        "sha1": "dcbbc5c8c3aa74ea1696221e5fb0e5c074f1a4b6",
+        "bytes": 286734,
+        "width": 831,
+        "height": 1424,
+        "uploaded": "2024-04-15T19:37:20Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-14": {
+        "title": "File:RWS1909 - 14 Temperance.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/RWS1909_-_14_Temperance.jpeg",
+        "sha1": "09c8636d8b45624b54bee550cfaad6f241facdd9",
+        "bytes": 303909,
+        "width": 826,
+        "height": 1433,
+        "uploaded": "2024-04-15T19:37:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-15": {
+        "title": "File:RWS1909 - 15 Devil.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/RWS1909_-_15_Devil.jpeg",
+        "sha1": "b793a370055a9d8747c2d7160b9b6e0a6f1ac60e",
+        "bytes": 351037,
+        "width": 849,
+        "height": 1453,
+        "uploaded": "2024-04-15T19:37:40Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-16": {
+        "title": "File:RWS1909 - 16 Tower.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/RWS1909_-_16_Tower.jpeg",
+        "sha1": "ee4db996b152b43ea975fa00827b91cd23c3f6a5",
+        "bytes": 273786,
+        "width": 814,
+        "height": 1424,
+        "uploaded": "2024-04-15T19:37:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-17": {
+        "title": "File:RWS1909 - 17 Star.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/RWS1909_-_17_Star.jpeg",
+        "sha1": "8fe3ff3e770ebd930ff381524a533d159a602d9a",
+        "bytes": 310556,
+        "width": 839,
+        "height": 1421,
+        "uploaded": "2024-04-15T19:37:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-18": {
+        "title": "File:RWS1909 - 18 Moon.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/RWS1909_-_18_Moon.jpeg",
+        "sha1": "e93a590ffb090fd1d065aae8df3d84521662fe70",
+        "bytes": 322903,
+        "width": 814,
+        "height": 1441,
+        "uploaded": "2024-04-15T19:38:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-19": {
+        "title": "File:RWS1909 - 19 Sun.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/RWS1909_-_19_Sun.jpeg",
+        "sha1": "256223bdc71483816a85d6ecd90848865eecd830",
+        "bytes": 323531,
+        "width": 848,
+        "height": 1459,
+        "uploaded": "2024-04-15T19:38:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-20": {
+        "title": "File:RWS1909 - 20 Judgement.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/RWS1909_-_20_Judgement.jpeg",
+        "sha1": "01c0116793f940a6419bcea94cd4dc2e2ccbc2cb",
+        "bytes": 324854,
+        "width": 832,
+        "height": 1421,
+        "uploaded": "2024-04-15T19:38:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "major-21": {
+        "title": "File:RWS1909 - 21 World.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/RWS1909_-_21_World.jpeg",
+        "sha1": "30bda621ac0788351812ee32dba33ebfd98ad8c1",
+        "bytes": 321040,
+        "width": 833,
+        "height": 1418,
+        "uploaded": "2024-04-15T19:38:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-10": {
+        "title": "File:RWS1909 - Wands 10.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/RWS1909_-_Wands_10.jpeg",
+        "sha1": "da85c787b930fd75cff0e5c322733917e5facdaa",
+        "bytes": 277561,
+        "width": 839,
+        "height": 1439,
+        "uploaded": "2024-04-15T19:47:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-01": {
+        "title": "File:RWS1909 - Wands 01.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/RWS1909_-_Wands_01.jpeg",
+        "sha1": "2a6abe97af731ea48dc6d9c2d32eccb0e31381ad",
+        "bytes": 234664,
+        "width": 815,
+        "height": 1448,
+        "uploaded": "2024-04-15T19:45:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-02": {
+        "title": "File:RWS1909 - Wands 02.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/RWS1909_-_Wands_02.jpeg",
+        "sha1": "8996d54b2ddf63403405ff651274315cbcd36592",
+        "bytes": 257637,
+        "width": 844,
+        "height": 1435,
+        "uploaded": "2024-04-15T19:46:01Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-03": {
+        "title": "File:RWS1909 - Wands 03.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/RWS1909_-_Wands_03.jpeg",
+        "sha1": "d057c4173044c69b083c9f72c05db86249fcf2d4",
+        "bytes": 309758,
+        "width": 816,
+        "height": 1414,
+        "uploaded": "2024-04-15T19:46:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-04": {
+        "title": "File:RWS1909 - Wands 04.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/RWS1909_-_Wands_04.jpeg",
+        "sha1": "be796bf88a4db62f95ea829450250530739362cc",
+        "bytes": 230003,
+        "width": 836,
+        "height": 1428,
+        "uploaded": "2024-04-15T19:46:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-05": {
+        "title": "File:RWS1909 - Wands 05.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/RWS1909_-_Wands_05.jpeg",
+        "sha1": "cc7ef5a5fe39c1c6accc417059d74f37ffa13e54",
+        "bytes": 266790,
+        "width": 815,
+        "height": 1438,
+        "uploaded": "2024-04-15T19:46:30Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-06": {
+        "title": "File:RWS1909 - Wands 06.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/RWS1909_-_Wands_06.jpeg",
+        "sha1": "b0f94ceb1412f2e44380988bb0bc7c78ab690043",
+        "bytes": 269731,
+        "width": 843,
+        "height": 1445,
+        "uploaded": "2024-04-15T19:46:40Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-07": {
+        "title": "File:RWS1909 - Wands 07.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/RWS1909_-_Wands_07.jpeg",
+        "sha1": "62b66676acc61f82decd75b3456377450f483d50",
+        "bytes": 264612,
+        "width": 821,
+        "height": 1425,
+        "uploaded": "2024-04-15T19:46:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-08": {
+        "title": "File:RWS1909 - Wands 08.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/RWS1909_-_Wands_08.jpeg",
+        "sha1": "c14ce9e3a5b996145e218a231fc4381c429ef4e6",
+        "bytes": 250818,
+        "width": 840,
+        "height": 1425,
+        "uploaded": "2024-04-15T19:46:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-09": {
+        "title": "File:RWS1909 - Wands 09.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/RWS1909_-_Wands_09.jpeg",
+        "sha1": "1a9c12d8bfbcbb7de4744db0ee6e56fb8bc8a240",
+        "bytes": 315705,
+        "width": 819,
+        "height": 1434,
+        "uploaded": "2024-04-15T19:47:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-page": {
+        "title": "File:RWS1909 - Wands 11.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/RWS1909_-_Wands_11.jpeg",
+        "sha1": "596049095199989193bd97a6687bb9a10e67b8f4",
+        "bytes": 356541,
+        "width": 820,
+        "height": 1423,
+        "uploaded": "2024-04-15T19:47:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-knight": {
+        "title": "File:RWS1909 - Wands 12.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/RWS1909_-_Wands_12.jpeg",
+        "sha1": "748838398108af84c8346a94b1aa3fdcb3ceb1a0",
+        "bytes": 322709,
+        "width": 833,
+        "height": 1415,
+        "uploaded": "2024-04-15T19:47:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-queen": {
+        "title": "File:RWS1909 - Wands 13.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/RWS1909_-_Wands_13.jpeg",
+        "sha1": "11f1e480eca9badc28582a21f8b5c6f9353a3820",
+        "bytes": 385629,
+        "width": 822,
+        "height": 1446,
+        "uploaded": "2024-04-15T19:47:50Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "wands-king": {
+        "title": "File:RWS1909 - Wands 14.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/RWS1909_-_Wands_14.jpeg",
+        "sha1": "86a68253d0fbf38c2d82281bd434ae5844b6722c",
+        "bytes": 357455,
+        "width": 851,
+        "height": 1441,
+        "uploaded": "2024-04-15T19:47:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-10": {
+        "title": "File:RWS1909 - Cups 10.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/RWS1909_-_Cups_10.jpeg",
+        "sha1": "918e59c520aedff119e1b404ea24ed67ada227e1",
+        "bytes": 319153,
+        "width": 841,
+        "height": 1420,
+        "uploaded": "2024-04-15T19:40:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-01": {
+        "title": "File:RWS1909 - Cups 01.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/RWS1909_-_Cups_01.jpeg",
+        "sha1": "a61029604527a63ab98d6544db94ea18ede16166",
+        "bytes": 260497,
+        "width": 816,
+        "height": 1418,
+        "uploaded": "2024-04-15T19:38:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-02": {
+        "title": "File:RWS1909 - Cups 02.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/RWS1909_-_Cups_02.jpeg",
+        "sha1": "1098be1e1118675abd630e26d06ff32dc2d9d339",
+        "bytes": 279993,
+        "width": 833,
+        "height": 1413,
+        "uploaded": "2024-04-15T19:38:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-03": {
+        "title": "File:RWS1909 - Cups 03.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/RWS1909_-_Cups_03.jpeg",
+        "sha1": "cc8a792e6f974fbdd83616b2b02db0ada977ddb8",
+        "bytes": 326724,
+        "width": 818,
+        "height": 1448,
+        "uploaded": "2024-04-15T19:39:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-04": {
+        "title": "File:RWS1909 - Cups 04.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/RWS1909_-_Cups_04.jpeg",
+        "sha1": "33e65a2df226fa908508c99628ca3e47a66afa43",
+        "bytes": 282885,
+        "width": 839,
+        "height": 1433,
+        "uploaded": "2024-04-15T19:39:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-05": {
+        "title": "File:RWS1909 - Cups 05.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/RWS1909_-_Cups_05.jpeg",
+        "sha1": "638fa67baf2647e11b1f7a773999623b5257ce01",
+        "bytes": 214150,
+        "width": 818,
+        "height": 1430,
+        "uploaded": "2024-04-15T19:39:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-06": {
+        "title": "File:RWS1909 - Cups 06.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/RWS1909_-_Cups_06.jpeg",
+        "sha1": "1596149448f8a9ebce9eafeaa4b5735d37257309",
+        "bytes": 299769,
+        "width": 834,
+        "height": 1424,
+        "uploaded": "2024-04-15T19:39:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-07": {
+        "title": "File:RWS1909 - Cups 07.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/RWS1909_-_Cups_07.jpeg",
+        "sha1": "ff9a9ff2a9c5f03bbc67c2e283c32e2dccdcb4e7",
+        "bytes": 306762,
+        "width": 817,
+        "height": 1451,
+        "uploaded": "2024-04-15T19:39:52Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-08": {
+        "title": "File:RWS1909 - Cups 08.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/RWS1909_-_Cups_08.jpeg",
+        "sha1": "7c97829e6fe0d84d7f22b530d976f15b815639a9",
+        "bytes": 257546,
+        "width": 830,
+        "height": 1438,
+        "uploaded": "2024-04-15T19:40:00Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-09": {
+        "title": "File:RWS1909 - Cups 09.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/RWS1909_-_Cups_09.jpeg",
+        "sha1": "c0154ff5872aa37582669930ecaa992be460c11b",
+        "bytes": 252646,
+        "width": 818,
+        "height": 1421,
+        "uploaded": "2024-04-15T19:40:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-page": {
+        "title": "File:RWS1909 - Cups 11.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/RWS1909_-_Cups_11.jpeg",
+        "sha1": "3a51d2e1b0cf4115485136a9f818ee4f37c4e201",
+        "bytes": 297219,
+        "width": 817,
+        "height": 1436,
+        "uploaded": "2024-04-15T19:40:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-knight": {
+        "title": "File:RWS1909 - Cups 12.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/RWS1909_-_Cups_12.jpeg",
+        "sha1": "227eaddf702f27ae24053ba81a09425629ba6013",
+        "bytes": 273220,
+        "width": 836,
+        "height": 1436,
+        "uploaded": "2024-04-15T19:40:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-queen": {
+        "title": "File:RWS1909 - Cups 13.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/RWS1909_-_Cups_13.jpeg",
+        "sha1": "18eadde622eadbd4ac8c97f74a79fc6a2a48068a",
+        "bytes": 278785,
+        "width": 820,
+        "height": 1425,
+        "uploaded": "2024-04-15T19:40:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "cups-king": {
+        "title": "File:RWS1909 - Cups 14.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/RWS1909_-_Cups_14.jpeg",
+        "sha1": "e13c60e05de19ce5884d800a52aa0095eb39e4e1",
+        "bytes": 274600,
+        "width": 838,
+        "height": 1424,
+        "uploaded": "2024-04-15T19:41:00Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-10": {
+        "title": "File:RWS1909 - Swords 10.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/RWS1909_-_Swords_10.jpeg",
+        "sha1": "7dbccb1863a686e33332a138ba738e7fa61e981a",
+        "bytes": 261476,
+        "width": 846,
+        "height": 1453,
+        "uploaded": "2024-04-15T19:44:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-01": {
+        "title": "File:RWS1909 - Swords 01.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/RWS1909_-_Swords_01.jpeg",
+        "sha1": "cf270e15237246403254bf1b3a766ae94c49f253",
+        "bytes": 245669,
+        "width": 826,
+        "height": 1443,
+        "uploaded": "2024-04-15T19:43:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-02": {
+        "title": "File:RWS1909 - Swords 02.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/RWS1909_-_Swords_02.jpeg",
+        "sha1": "2d9586f8da5e70a9e5d888b969745a478bc8a87c",
+        "bytes": 245680,
+        "width": 839,
+        "height": 1432,
+        "uploaded": "2024-04-15T19:43:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-03": {
+        "title": "File:RWS1909 - Swords 03.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/RWS1909_-_Swords_03.jpeg",
+        "sha1": "b52a95f47bbe613f7bcd52253173edffb54a3bd0",
+        "bytes": 212563,
+        "width": 818,
+        "height": 1418,
+        "uploaded": "2024-04-15T19:43:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-04": {
+        "title": "File:RWS1909 - Swords 04.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/RWS1909_-_Swords_04.jpeg",
+        "sha1": "00885a5e82a50798bf4741fd8b8b2be3b4976d26",
+        "bytes": 245437,
+        "width": 834,
+        "height": 1418,
+        "uploaded": "2024-04-15T19:43:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-05": {
+        "title": "File:RWS1909 - Swords 05.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/RWS1909_-_Swords_05.jpeg",
+        "sha1": "a9000d217da7f818f0311afbf2ca7fd5975e6249",
+        "bytes": 313195,
+        "width": 816,
+        "height": 1434,
+        "uploaded": "2024-04-15T19:44:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-06": {
+        "title": "File:RWS1909 - Swords 06.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/RWS1909_-_Swords_06.jpeg",
+        "sha1": "408f6a2dd6ab0a8aa51a8e7ce606f3627679e383",
+        "bytes": 259245,
+        "width": 842,
+        "height": 1440,
+        "uploaded": "2024-04-15T19:44:20Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-07": {
+        "title": "File:RWS1909 - Swords 07.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/RWS1909_-_Swords_07.jpeg",
+        "sha1": "984b59af83c82ce361bb1ef9a7259b363fdf1c4a",
+        "bytes": 238391,
+        "width": 816,
+        "height": 1433,
+        "uploaded": "2024-04-15T19:44:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-08": {
+        "title": "File:RWS1909 - Swords 08.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/RWS1909_-_Swords_08.jpeg",
+        "sha1": "07d70c55a3095a8f8a6879b87a0af7a6f9a46a4b",
+        "bytes": 254971,
+        "width": 838,
+        "height": 1428,
+        "uploaded": "2024-04-15T19:44:40Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-09": {
+        "title": "File:RWS1909 - Swords 09.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/RWS1909_-_Swords_09.jpeg",
+        "sha1": "d16c54558b5e8ff01e4a6aae84cac22696d993f4",
+        "bytes": 312975,
+        "width": 817,
+        "height": 1453,
+        "uploaded": "2024-04-15T19:44:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-page": {
+        "title": "File:RWS1909 - Swords 11.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/RWS1909_-_Swords_11.jpeg",
+        "sha1": "768347cafa77e469ea980625a882f0c7deeea15b",
+        "bytes": 253590,
+        "width": 818,
+        "height": 1430,
+        "uploaded": "2024-04-15T19:45:10Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-knight": {
+        "title": "File:RWS1909 - Swords 12.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/RWS1909_-_Swords_12.jpeg",
+        "sha1": "fde92a3d799458dc155e20395a5af2ea97e8aa55",
+        "bytes": 262860,
+        "width": 837,
+        "height": 1419,
+        "uploaded": "2024-04-15T19:45:20Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-queen": {
+        "title": "File:RWS1909 - Swords 13.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/RWS1909_-_Swords_13.jpeg",
+        "sha1": "0264b7ef785ef66b13a05f876d20f59525332a79",
+        "bytes": 264036,
+        "width": 819,
+        "height": 1452,
+        "uploaded": "2024-04-15T19:45:30Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "swords-king": {
+        "title": "File:RWS1909 - Swords 14.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/RWS1909_-_Swords_14.jpeg",
+        "sha1": "b184acadfdaf8857ccd9648fca15c568ca0d6f01",
+        "bytes": 286202,
+        "width": 846,
+        "height": 1442,
+        "uploaded": "2024-04-15T19:45:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-10": {
+        "title": "File:RWS1909 - Pentacles 10.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/RWS1909_-_Pentacles_10.jpeg",
+        "sha1": "6d8eb5fe51bb7c63aecff6b4fc1f928ad3923842",
+        "bytes": 288046,
+        "width": 834,
+        "height": 1434,
+        "uploaded": "2024-04-15T19:42:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-01": {
+        "title": "File:RWS1909 - Pentacles 01.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/RWS1909_-_Pentacles_01.jpeg",
+        "sha1": "0b5ad3db2563633c91137e305e5fc46667eab35c",
+        "bytes": 242590,
+        "width": 819,
+        "height": 1423,
+        "uploaded": "2024-04-15T19:41:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-02": {
+        "title": "File:RWS1909 - Pentacles 02.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/RWS1909_-_Pentacles_02.jpeg",
+        "sha1": "4882f1a48e9da24dbc2a5299b8c32b6d91d94c31",
+        "bytes": 298555,
+        "width": 833,
+        "height": 1423,
+        "uploaded": "2024-04-15T19:41:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-03": {
+        "title": "File:RWS1909 - Pentacles 03.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/RWS1909_-_Pentacles_03.jpeg",
+        "sha1": "26e96d1971c39671991ed2b05d953f436c6b7429",
+        "bytes": 345119,
+        "width": 817,
+        "height": 1443,
+        "uploaded": "2024-04-15T19:41:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-04": {
+        "title": "File:RWS1909 - Pentacles 04.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/RWS1909_-_Pentacles_04.jpeg",
+        "sha1": "28b0bf85a95a88405ce78d3fb505e9f68a77c953",
+        "bytes": 247667,
+        "width": 843,
+        "height": 1449,
+        "uploaded": "2024-04-15T19:41:39Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-05": {
+        "title": "File:RWS1909 - Pentacles 05.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/RWS1909_-_Pentacles_05.jpeg",
+        "sha1": "7085962a7306001c6e2631d70f503ac94593a52f",
+        "bytes": 295415,
+        "width": 823,
+        "height": 1412,
+        "uploaded": "2024-04-15T19:41:50Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-06": {
+        "title": "File:RWS1909 - Pentacles 06.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/RWS1909_-_Pentacles_06.jpeg",
+        "sha1": "81d52cf31f2ff57753cb6b391226fcc290e92058",
+        "bytes": 250711,
+        "width": 840,
+        "height": 1415,
+        "uploaded": "2024-04-15T19:41:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-07": {
+        "title": "File:RWS1909 - Pentacles 07.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/RWS1909_-_Pentacles_07.jpeg",
+        "sha1": "d8c0dc7c35cd3160d65883c25290465423afc48e",
+        "bytes": 307445,
+        "width": 818,
+        "height": 1444,
+        "uploaded": "2024-04-15T19:42:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-08": {
+        "title": "File:RWS1909 - Pentacles 08.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/RWS1909_-_Pentacles_08.jpeg",
+        "sha1": "9984e6f9251f129bca8617cdaccd2807ab2cbe33",
+        "bytes": 261207,
+        "width": 839,
+        "height": 1452,
+        "uploaded": "2024-04-15T19:42:19Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-09": {
+        "title": "File:RWS1909 - Pentacles 09.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/RWS1909_-_Pentacles_09.jpeg",
+        "sha1": "e65e1704f10015f881de007d6a7a52bf8996743a",
+        "bytes": 262124,
+        "width": 817,
+        "height": 1420,
+        "uploaded": "2024-04-15T19:42:29Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-page": {
+        "title": "File:RWS1909 - Pentacles 11.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/RWS1909_-_Pentacles_11.jpeg",
+        "sha1": "c2d6c49e9bf4b28a8025dc14521756ffb085f230",
+        "bytes": 244348,
+        "width": 816,
+        "height": 1438,
+        "uploaded": "2024-04-15T19:42:49Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-knight": {
+        "title": "File:RWS1909 - Pentacles 12.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/RWS1909_-_Pentacles_12.jpeg",
+        "sha1": "1e061b55a627f1850fa93662d52a554142f836d4",
+        "bytes": 244638,
+        "width": 844,
+        "height": 1440,
+        "uploaded": "2024-04-15T19:42:59Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-queen": {
+        "title": "File:RWS1909 - Pentacles 13.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/RWS1909_-_Pentacles_13.jpeg",
+        "sha1": "15632022e52b8daea2d9376e71685cf83008b834",
+        "bytes": 360963,
+        "width": 825,
+        "height": 1431,
+        "uploaded": "2024-04-15T19:43:09Z",
+        "license_template": "PD-old-70-expired"
+      },
+      "pentacles-king": {
+        "title": "File:RWS1909 - Pentacles 14.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/RWS1909_-_Pentacles_14.jpeg",
+        "sha1": "981124b4917c0114011de7b53995a5a50de9feb0",
+        "bytes": 282351,
+        "width": 839,
+        "height": 1419,
+        "uploaded": "2024-04-15T19:43:19Z",
+        "license_template": "PD-old-70-expired"
+      }
+    }
+  }
+}

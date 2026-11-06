@@ -1,0 +1,46 @@
+# A reading for a client entity whose consent to LLM export is missing: the consent gate refuses the
+# bundle (a typed result, not an exception) and nothing is rendered.
+options: { variant: full }
+input:
+  reading:
+    id: 0192f7f0-dddd-7eee-8fff-000000000001
+    kind: reading
+    method: tarot
+    occurred_at: "2026-11-01T15:00:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    location: null
+    querent: { type: entity, id: 0192f3a0-0000-7000-8000-00000000c11e }
+    question: "Will the shop lease be renewed?"
+    question_category: business
+    context_notes: ""
+    tags: []
+    revision: 1
+    deck_ref: null
+    spread_ref: null
+  deck: null
+  spread: null
+  placements: []
+  querent:
+    id: 0192f3a0-0000-7000-8000-00000000c11e
+    type: person
+    name: Mei Ling
+    is_client: true
+    consent: { llm_export: false, redaction_min: pseudonymize }
+  entities:
+    - { id: 0192f3a0-0000-7000-8000-0000000000b0, type: person, name: Bob, is_client: true }
+  related_entities: []
+  related: []
+  calendar: []
+  astro: []
+  charts: []
+  attachments: []
+  prompt:
+    template: { id: tpl.standard-tarot, version: 1, name: { en: Standard }, blocks: [output.short] }
+    blocks:
+      - { id: output.short, category: output, title: { en: Short }, body: "Be brief." }
+  previous: null
+  history_label: null
+  locale_chain: [en]
+  user: { name: Kwong, locale: en }
+  now: "2026-11-01T15:05:00+08:00"
+  redaction: { destination_default: none }

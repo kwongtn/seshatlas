@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/spread.v1.json",
+  "title": "Spread pack (spread.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "license",
+    "layout",
+    "positions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/spread/v1"
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "version": {
+      "$ref": "common.v1.json#/$defs/semver"
+    },
+    "name": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "description": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "instructions": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "license": {
+      "$ref": "common.v1.json#/$defs/license"
+    },
+    "private": {
+      "type": "boolean",
+      "default": false
+    },
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "layout": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "free",
+            "grid",
+            "none"
+          ]
+        },
+        "aspect": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "naming": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "allow_extra_cards": {
+      "type": "boolean",
+      "default": true
+    },
+    "min_cards": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_cards": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "houses": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "enum": [
+            "card_numbers"
+          ]
+        },
+        "map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "needs_owner_review": {
+      "type": "boolean"
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "order"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "common.v1.json#/$defs/positionKey"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "$ref": "common.v1.json#/$defs/i18n"
+          },
+          "meaning": {
+            "$ref": "common.v1.json#/$defs/i18n"
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "w": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "rotation": {
+            "type": "number"
+          },
+          "optional": {
+            "type": "boolean",
+            "default": false
+          },
+          "allow_stack": {
+            "type": "boolean",
+            "default": false
+          },
+          "group": {
+            "type": "string"
+          },
+          "house": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

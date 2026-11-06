@@ -1,0 +1,3 @@
+schema: seshatlas/method-data/v1
+trigrams:
+  - { key: qian, lines: [1, 1, 1] }

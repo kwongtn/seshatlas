@@ -1,0 +1,71 @@
+# Test fixtures for the `western-astrology` provider (SPEC §12.4, §15). Expected values come from the
+# source below, never from astronomy-engine or SPEC's illustrative examples.
+#   - JPL Horizons (https://ssd.jpl.nasa.gov/api/horizons.api), geocentric (CENTER 500@399), apparent
+#     "ObsEcLon" (quantity 31), TIME_TYPE UT, retrieved 2026-11-05. Ephemeris DE441 / planetary
+#     satellite kernels; published to 0.0000001 degrees.
+#   - Tolerance 0.015 degrees: astronomy-engine documents about 1 arcminute (0.017 degrees) at worst; the
+#     largest difference against these rows is 0.0048 degrees (Neptune, 1969), and the payload rounds
+#     to 0.01 degrees (up to 0.005 more).
+#   - Meeus, Astronomical Algorithms 2nd ed., chapter 47 example: 1992-04-12 00:00 TD, apparent
+#     Moon longitude 133.167265 degrees (TD is 58 seconds ahead of UT, the Moon moves 0.0087 degrees in
+#     that time; the Horizons row for 00:00 UT, 133.1763, agrees).
+#   - Retrograde: Horizons longitude on two consecutive-ish days; the second is smaller when retrograde.
+source: JPL Horizons API, quantity 31 (ObsEcLon), geocentric apparent
+tolerance_degrees: 0.015
+# [instant (UT), {body: longitude}]
+longitudes:
+  - at: "2000-01-01T12:00:00Z"
+    note: J2000.0
+    sun: 280.3689092
+    moon: 223.3237860
+    mercury: 271.8892699
+    venus: 241.5657794
+    mars: 327.9632921
+    jupiter: 25.2530685
+    saturn: 40.3956366
+    uranus: 314.8091680
+    neptune: 303.1930007
+    pluto: 251.4547644
+  - at: "1969-07-20T20:17:00Z"
+    note: Apollo 11 landing
+    sun: 117.9107302
+    moon: 187.8737519
+    mercury: 115.8428987
+    venus: 75.0374087
+    mars: 242.7732832
+    jupiter: 180.7462243
+    saturn: 38.0979955
+    uranus: 180.6900011
+    neptune: 236.0229075
+    pluto: 173.0071871
+  - at: "1992-04-12T00:00:00Z"
+    note: Meeus example 47.a date
+    sun: 22.3404340
+    moon: 133.1763292
+    mercury: 359.0616156
+    venus: 5.7924309
+    mars: 341.5595187
+    jupiter: 155.1742113
+    saturn: 316.7742991
+    uranus: 287.9743260
+    neptune: 288.9380404
+    pluto: 232.3619574
+  - at: "2024-04-08T18:00:00Z"
+    note: total solar eclipse of 2024-04-08
+    sun: 19.3861885
+    moon: 19.1832147
+    mercury: 24.8070865
+    venus: 4.4271950
+    mars: 343.0401557
+    jupiter: 49.0425280
+    saturn: 344.4536677
+    uranus: 51.1703807
+    neptune: 358.1896143
+    pluto: 301.9674783
+# Direction of travel: [body, instant, longitude, retrograde at the first instant]. The pairs are
+# Horizons longitudes 2 days apart; the flag is true when the longitude decreases.
+motion:
+  - [mercury, "2024-04-10T12:00:00Z", 23.6149513, "2024-04-12T12:00:00Z", 22.1325401, true]
+  - [mercury, "2024-06-14T12:00:00Z", 83.6851799, "2024-06-16T12:00:00Z", 88.0778992, false]
+  - [mars, "2022-12-01T12:00:00Z", 78.6864041, "2022-12-03T12:00:00Z", 77.9229081, true]
+  - [mars, "2023-03-01T12:00:00Z", 79.3094191, "2023-03-03T12:00:00Z", 80.1192783, false]

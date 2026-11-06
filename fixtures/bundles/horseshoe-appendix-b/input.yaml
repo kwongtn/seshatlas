@@ -1,0 +1,322 @@
+# SPEC Appendix B: the owner's RWS horseshoe with a jumper, redaction none, template tpl.standard-tarot,
+# locale chain zh-CN, zh-TW, en with English card texts. Meaning prose is Appendix B's (illustrative).
+# Snapshot test input for packages/core/src/bundle (renderBundle(input, options)).
+options: { variant: full }
+input:
+  reading:
+    id: 0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e
+    kind: reading
+    method: tarot
+    occurred_at: "2026-10-31T17:48:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    location: null
+    querent: { type: self }
+    question: "Should I push Project Lighthouse to a public beta before the end of the year, or hold it until the platform migration is done?"
+    question_category: work
+    context_notes: "Team is tired after the migration. Stakeholders are asking for visible progress."
+    tags: [project-lighthouse, timing]
+    revision: 1
+    deck_ref: rws-1909@1.0.0
+    spread_ref: horseshoe-7@1.0.0
+  deck:
+    ref: rws-1909@1.0.0
+    name: { en: "Rider–Waite–Smith (1909)", zh-CN: "韦特塔罗（1909）" }
+    default_locale: en
+    orientation_model: &binary
+      type: binary
+      labels: { upright: { en: Upright, zh-CN: 正位 }, reversed: { en: Reversed, zh-CN: 逆位 } }
+    meanings_in_bundle: true
+  spread:
+    ref: horseshoe-7@1.0.0
+    name: { en: "Horseshoe (7)", zh-CN: "马蹄形（7张）" }
+    positions:
+      - { key: past, order: 1, label: { en: Past, zh-CN: 过去 }, meaning: { en: Influences from the past that shape the question. } }
+      - { key: present, order: 2, label: { en: Present, zh-CN: 现在 }, meaning: { en: The situation as it stands. } }
+      - { key: hidden, order: 3, label: { en: Hidden influences, zh-CN: 隐藏影响 }, meaning: { en: What is not yet visible or acknowledged. } }
+      - { key: obstacle, order: 4, label: { en: Obstacles, zh-CN: 阻碍 }, meaning: { en: What stands in the way. } }
+      - { key: environment, order: 5, label: { en: Environment, zh-CN: 外在环境 }, meaning: { en: Attitudes of others and external circumstances. } }
+      - { key: advice, order: 6, label: { en: Advice, zh-CN: 建议 }, meaning: { en: The course of action suggested. } }
+      - { key: outcome, order: 7, label: { en: Outcome, zh-CN: 结果 }, meaning: { en: Where things are heading on the current path. } }
+  placements:
+    # Listed out of order on purpose: the renderer orders positions by spread order.
+    - id: 0192f3b2-0001-7000-8000-000000000008
+      role: jumper
+      position_key: null
+      clarifies: null
+      card_ref: rws-1909/major-17
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 8
+      face_down: false
+      note: null
+      card: { key: major-17, canonical: "tarot:major:17", name: { en: The Star, zh-CN: 星星 }, number: 17, arcana: major, correspondences: { element: air } }
+      orientation_model: *binary
+      meaning:
+        card_key: major-17
+        orientation_key: upright
+        keywords: [hope, renewal, long view]
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: &base { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+    - id: 0192f3b2-0001-7000-8000-000000000001
+      role: position
+      position_key: past
+      clarifies: null
+      card_ref: rws-1909/pentacles-08
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 1
+      face_down: false
+      note: null
+      card: { key: pentacles-08, canonical: "tarot:pentacles:08", name: { en: Eight of Pentacles, zh-CN: 星币八 }, arcana: minor, suit: pentacles, rank: "08", correspondences: { element: earth } }
+      orientation_model: *binary
+      meaning:
+        card_key: pentacles-08
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [craft, diligence, apprenticeship, steady work]
+        orientation_text: "skill built through repetition; work done for its own quality."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+    - id: 0192f3b2-0001-7000-8000-000000000002
+      role: position
+      position_key: present
+      clarifies: null
+      card_ref: rws-1909/swords-02
+      deck_override: null
+      rotation_deg: 180
+      orientation_key: reversed
+      sequence: 2
+      face_down: false
+      note: null
+      card: { key: swords-02, canonical: "tarot:swords:02", name: { en: Two of Swords, zh-CN: 宝剑二 }, arcana: minor, suit: swords, rank: "02", correspondences: { element: air } }
+      orientation_model: *binary
+      meaning:
+        card_key: swords-02
+        orientation_key: reversed
+        orientation_text_key: reversed
+        keywords: [stalemate, avoidance, a decision deferred]
+        orientation_text: "the blindfold slipping; information arriving that makes the choice unavoidable."
+        correspondences: {}
+        notes:
+          - { text: 'in my readings this reversal usually means "you already know."', layer: &personal { kind: overlay, id: kwongtn/rws-personal, version: 0.3.0, locale: en } }
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+          - { field: notes, layer: *personal, op: append }
+    - id: 0192f3b2-0001-7000-8000-000000000003
+      role: position
+      position_key: hidden
+      clarifies: null
+      card_ref: rws-1909/major-18
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 3
+      face_down: false
+      note: null
+      card: { key: major-18, canonical: "tarot:major:18", name: { en: The Moon, zh-CN: 月亮 }, number: 18, arcana: major, correspondences: { element: water } }
+      orientation_model: *binary
+      meaning:
+        card_key: major-18
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [uncertainty, intuition, things not as they seem]
+        orientation_text: "a path lit only partially; anxieties that may or may not be grounded."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+    - id: 0192f3b2-0001-7000-8000-000000000004
+      role: position
+      position_key: obstacle
+      clarifies: null
+      card_ref: rws-1909/wands-05
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 4
+      face_down: false
+      note: null
+      card: { key: wands-05, canonical: "tarot:wands:05", name: { en: Five of Wands, zh-CN: 权杖五 }, arcana: minor, suit: wands, rank: "05", correspondences: { element: fire } }
+      orientation_model: *binary
+      meaning:
+        card_key: wands-05
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [friction, competing agendas, scattered effort]
+        orientation_text: "energy spent on contest rather than direction."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+    - id: 0192f3b2-0001-7000-8000-000000000005
+      role: position
+      position_key: environment
+      clarifies: null
+      card_ref: rws-1909/swords-queen
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 5
+      face_down: false
+      note: null
+      card: { key: swords-queen, canonical: "tarot:swords:queen", name: { en: Queen of Swords, zh-CN: 宝剑王后 }, arcana: minor, suit: swords, rank: queen, correspondences: { element: air } }
+      orientation_model: *binary
+      meaning:
+        card_key: swords-queen
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [clarity, candour, boundaries]
+        orientation_text: "someone who will say the unwelcome true thing."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+    - id: 0192f3b2-0001-7000-8000-000000000006
+      role: position
+      position_key: advice
+      clarifies: null
+      card_ref: rws-1909/major-14
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 6
+      face_down: false
+      note: null
+      card: { key: major-14, canonical: "tarot:major:14", name: { en: Temperance, zh-CN: 节制 }, number: 14, arcana: major, correspondences: { element: fire } }
+      orientation_model: *binary
+      meaning:
+        card_key: major-14
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [balance, pacing, blending, patience]
+        orientation_text: "mix the two options rather than choosing one whole."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+    - id: 0192f3b2-0001-7000-8000-000000000007
+      role: position
+      position_key: outcome
+      clarifies: null
+      card_ref: rws-1909/cups-03
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 7
+      face_down: false
+      note: null
+      card: { key: cups-03, canonical: "tarot:cups:03", name: { en: Three of Cups, zh-CN: 圣杯三 }, arcana: minor, suit: cups, rank: "03", correspondences: { element: water } }
+      orientation_model: *binary
+      meaning:
+        card_key: cups-03
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [community, celebration, shared joy]
+        orientation_text: "friendship, celebration, collaboration bearing fruit."
+        position_text: "I read this as reunion rather than party."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+          - { field: position_text, layer: *personal, op: replace }
+  querent: null
+  entities:
+    - id: 0192f3a0-aaaa-7bbb-8ccc-ddddeeeeffff
+      type: project
+      name: Project Lighthouse
+      aliases: [Lighthouse]
+      relationship: null
+      pseudonym: Project B
+      summary: "Internal developer platform rebuild. Kicked off 2026-06. Summary: replaces the legacy deploy pipeline; beta blocked on the migration finishing."
+      stories:
+        - { id: 0192f3a1-0000-7000-8000-000000000002, date: "2026-09-12", text: Stakeholders asked for a demo before the year ends. }
+  related_entities: []
+  related:
+    - id: 0192e100-0000-7000-8000-000000000001
+      occurred_at: "2026-10-12T21:05:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: Is the migration going to land on time?
+      spread_name: { en: Horseshoe }
+      cards:
+        - { name: { en: Eight of Wands, zh-CN: 权杖八 }, orientation_key: upright }
+        - { name: { en: The Tower, zh-CN: 高塔 }, orientation_key: reversed }
+        - { name: { en: Knight of Pentacles, zh-CN: 星币骑士 }, orientation_key: upright }
+        - { name: { en: Four of Cups, zh-CN: 圣杯四 }, orientation_key: upright }
+        - { name: { en: Ace of Swords, zh-CN: 宝剑首牌 }, orientation_key: upright }
+        - { name: { en: The Hermit, zh-CN: 隐士 }, orientation_key: upright }
+        - { name: { en: Ten of Pentacles, zh-CN: 星币十 }, orientation_key: upright }
+      outcome: { outcome: partly, text: migration slipped two weeks }
+      rating: 4
+    - id: 0192d000-0000-7000-8000-000000000001
+      occurred_at: "2026-09-20T08:30:00+08:00"
+      tz: Asia/Kuala_Lumpur
+      question: What does the team need from me this month?
+      spread_name: { en: Three cards }
+      cards:
+        - { name: { en: Queen of Pentacles, zh-CN: 星币王后 }, orientation_key: upright }
+        - { name: { en: Four of Swords, zh-CN: 宝剑四 }, orientation_key: upright }
+        - { name: { en: Six of Wands, zh-CN: 权杖六 }, orientation_key: upright }
+      outcome: null
+      rating: null
+  calendar:
+    - { provider_id: lunar, provider_version: "1.0", text: "农历 丙午年九月廿二 · 日干支 (illustrative)" }
+    - { provider_id: moon, provider_version: "1.0", text: "Moon: waning gibbous, 82% illuminated (illustrative)." }
+  astro: []
+  charts: []
+  attachments:
+    - { name: photo-2026-10-31-1748.webp, caption: the spread on the desk. }
+  prompt:
+    template:
+      id: tpl.standard-tarot
+      version: 1
+      name: { en: Standard tarot reading }
+      blocks:
+        - persona.reflective-reader
+        - method.tarot-core
+        - context.deck-meanings
+        - context.spread-meanings
+        - context.querent
+        - context.entities
+        - context.history
+        - output.sections-and-trailer
+      defaults:
+        toggles: { deck_meanings: true, spread_meanings: true, querent: true, history: 3, astro: false }
+        variant: full
+    blocks:
+      - id: persona.reflective-reader
+        category: persona
+        title: { en: Reflective tarot reader }
+        body: "You are an experienced tarot reader who treats the cards as a mirror for reflection. You speak plainly, avoid fatalism, and connect each card to the position it was laid in.\n"
+      - id: method.tarot-core
+        category: method
+        title: { en: Tarot core }
+        methods: [tarot]
+        body: "Method: Rider–Waite–Smith tarot, upright/reversed. Read positions in the order given; treat the jumper as a side note unless it clearly belongs to a position.\n"
+      - { id: context.deck-meanings, category: context, title: { en: "Include the user's own card meanings" }, toggle: deck_meanings }
+      - { id: context.spread-meanings, category: context, title: { en: Include spread meanings }, toggle: spread_meanings }
+      - { id: context.querent, category: context, title: { en: Include the querent }, toggle: querent }
+      - { id: context.entities, category: context, title: { en: Include mentioned entities }, toggle: entities }
+      - { id: context.history, category: context, title: { en: Include related readings }, toggle: history }
+      - id: output.sections-and-trailer
+        category: output
+        title: { en: Sectioned answer with JSON trailer }
+        body: "Structure your answer as: Overview; Card by card (by position); Synthesis; Advice; Open questions.\n"
+  previous: null
+  history_label: null
+  locale_chain: [zh-CN, zh-TW, en]
+  user: { name: Kwong, locale: en }
+  now: "2026-10-31T18:00:00+08:00"
+  redaction: { destination_default: none }

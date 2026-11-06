@@ -1,0 +1,22 @@
+schema: seshatlas/overlay/v1
+id: kwongtn/rws-personal
+version: 0.3.0
+name: { en: "My RWS notes" }
+license: { spdx: "UNLICENSED", note: "Personal, not for redistribution." }
+private: true
+overlay_for: rws-1909
+overlay_for_range: ">=1.0.0 <2.0.0"
+locale: en
+priority: 100
+cards:
+  cups-03:
+    keywords_add: ["friends who show up"]
+    keywords_remove: ["celebration"]
+    text: "Replaces the base general meaning entirely."
+    by_orientation:
+      reversed: "Replaces only the reversed text."
+    notes: "Appended as a dated note; never replaces."
+position_meanings:
+  horseshoe-7:
+    outcome:
+      cups-03: "In the outcome position I read this as a reunion rather than a party."

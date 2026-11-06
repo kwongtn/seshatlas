@@ -1,0 +1,12 @@
+schema: seshatlas/spread/v1
+id: three-card
+version: 1.0.0
+name: { en: "Three cards", zh-CN: "三张" }
+license: { spdx: "CC0-1.0" }
+systems: [tarot, oracle, lenormand, runes, playing-cards]
+layout: { type: free, aspect: 2.2 }
+allow_extra_cards: true
+positions:
+  - { key: p1, order: 1, label: { en: "Past", zh-CN: "过去" }, meaning: { en: "What leads here." }, x: 0.2, y: 0.5 }
+  - { key: p2, order: 2, label: { en: "Present", zh-CN: "现在" }, meaning: { en: "The situation now." }, x: 0.5, y: 0.5 }
+  - { key: p3, order: 3, label: { en: "Future", zh-CN: "未来" }, meaning: { en: "Where this is heading if unchanged." }, x: 0.8, y: 0.5 }

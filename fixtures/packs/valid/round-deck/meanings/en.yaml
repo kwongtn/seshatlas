@@ -1,0 +1,15 @@
+schema: seshatlas/meanings/v1
+deck: kwongtn/my-round-deck
+locale: en
+cards:
+  cups-queen:
+    keywords: [compassion, intuition, emotional depth]
+    text: "Emotional wisdom held with care."
+    by_orientation:
+      upright: "Clear, centred compassion."
+      right_tilt: "Compassion turned outward; caretaking that is visible to others."
+      left_tilt: "Feelings held privately; processing before sharing."
+      reversed: "Emotional flooding or withdrawal."
+  major-00:
+    keywords: [beginnings, trust]
+    text: "A step into the unknown taken in good faith."

@@ -1,0 +1,76 @@
+# A daily draw: one card, no question, no spread, variant minimal (question, draw, no meanings).
+options: { variant: minimal }
+input:
+  reading:
+    id: 0192f4c0-1111-7222-8333-444455556666
+    kind: daily_draw
+    method: tarot
+    occurred_at: "2026-11-01T07:15:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    location: null
+    querent: { type: self }
+    question: ""
+    question_category: null
+    context_notes: ""
+    tags: [daily]
+    revision: 1
+    deck_ref: rws-1909@1.0.0
+    spread_ref: null
+  deck:
+    ref: rws-1909@1.0.0
+    name: { en: "Rider–Waite–Smith (1909)", zh-CN: "韦特塔罗（1909）" }
+    default_locale: en
+    orientation_model: &binary
+      type: binary
+      labels: { upright: { en: Upright, zh-CN: 正位 }, reversed: { en: Reversed, zh-CN: 逆位 } }
+    meanings_in_bundle: true
+  spread: null
+  placements:
+    - id: 0192f4c0-0001-7000-8000-000000000001
+      role: position
+      position_key: card
+      clarifies: null
+      card_ref: rws-1909/major-13
+      deck_override: null
+      rotation_deg: 180
+      orientation_key: reversed
+      sequence: 1
+      face_down: false
+      note: "Pulled before coffee."
+      card: { key: major-13, canonical: "tarot:major:13", name: { en: Death, zh-CN: 死神 }, number: 13, arcana: major }
+      orientation_model: *binary
+      meaning: null
+  querent: null
+  entities: []
+  related_entities: []
+  related: []
+  calendar: []
+  astro: []
+  charts: []
+  attachments: []
+  prompt:
+    template:
+      id: tpl.concise-tarot
+      version: 1
+      name: { en: Concise tarot reading }
+      blocks: [guardrail.no-fatalism, persona.reflective-reader, output.concise-and-trailer]
+      defaults: { variant: full }
+    blocks:
+      - id: persona.reflective-reader
+        category: persona
+        title: { en: Reflective tarot reader }
+        body: "You are an experienced tarot reader who treats the cards as a mirror for reflection.\n"
+      - id: output.concise-and-trailer
+        category: output
+        title: { en: Short answer with JSON trailer }
+        body: "Keep the answer short. Write in {{user.locale}}.\nThen finish with the JSON trailer, exactly as specified below.\n"
+      - id: guardrail.no-fatalism
+        category: guardrail
+        title: { en: No fatalism }
+        body: "Do not present outcomes as certain or fixed.\n"
+  previous: null
+  history_label: null
+  locale_chain: [en]
+  user: { name: Kwong, locale: en }
+  now: "2026-11-01T07:20:00+08:00"
+  redaction: { destination_default: none }

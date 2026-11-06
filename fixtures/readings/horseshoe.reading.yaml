@@ -1,0 +1,31 @@
+schema: seshatlas/reading/v1
+id: 0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e
+kind: reading
+method: tarot
+status: complete
+occurred_at: "2026-10-31T17:48:00+08:00"
+tz: Asia/Kuala_Lumpur
+querent: { type: self }
+reader: { type: self }
+question: "Should I push Project Lighthouse to a public beta before the end of the year, or hold it until the platform migration is done?"
+question_category: work
+context_notes: "Team is tired after the migration. Stakeholders are asking for visible progress."
+deck_ref: "rws-1909@1.0.0"
+spread_ref: "horseshoe-7@1.0.0"
+placements:
+  - { id: 0192f3b2-0001-7000-8000-000000000001, role: position, position_key: past, card_ref: rws-1909/pentacles-08, rotation_deg: 0, orientation_key: upright, sequence: 1 }
+  - { id: 0192f3b2-0001-7000-8000-000000000002, role: position, position_key: present, card_ref: rws-1909/swords-02, rotation_deg: 180, orientation_key: reversed, sequence: 2 }
+  - { id: 0192f3b2-0001-7000-8000-000000000003, role: position, position_key: hidden, card_ref: rws-1909/major-18, rotation_deg: 0, orientation_key: upright, sequence: 3 }
+  - { id: 0192f3b2-0001-7000-8000-000000000004, role: position, position_key: obstacle, card_ref: rws-1909/wands-05, rotation_deg: 0, orientation_key: upright, sequence: 4 }
+  - { id: 0192f3b2-0001-7000-8000-000000000005, role: position, position_key: environment, card_ref: rws-1909/swords-queen, rotation_deg: 0, orientation_key: upright, sequence: 5 }
+  - { id: 0192f3b2-0001-7000-8000-000000000006, role: position, position_key: advice, card_ref: rws-1909/major-14, rotation_deg: 0, orientation_key: upright, sequence: 6 }
+  - { id: 0192f3b2-0001-7000-8000-000000000007, role: position, position_key: outcome, card_ref: rws-1909/cups-03, rotation_deg: 0, orientation_key: upright, sequence: 7 }
+  - { id: 0192f3b2-0001-7000-8000-000000000008, role: jumper, position_key: null, card_ref: rws-1909/major-17, rotation_deg: 0, orientation_key: upright, sequence: 8 }
+cast: null
+mentions: [0192f3a0-aaaa-7bbb-8ccc-ddddeeeeffff]
+tags: [project-lighthouse, timing]
+attachments: ["sha256:9f2c…"]
+privacy: private
+revision: 1
+created_at: "2026-10-31T17:52:10+08:00"
+updated_at: "2026-10-31T17:52:10+08:00"

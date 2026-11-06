@@ -1,0 +1,183 @@
+# A Chinese-locale reading for a colleague (entity querent), copied with the pseudonymize profile:
+# CJK names replaced as substrings, Latin names on word boundaries ("我和Alex", "AT" only as an
+# acronym), email and phone stripped, birth data coarsened to year-month, location removed.
+options: { variant: full }
+input:
+  reading:
+    id: 0192f6e0-bbbb-7ccc-8ddd-000000000001
+    kind: reading
+    method: tarot
+    occurred_at: "2026-11-01T20:00:00+08:00"
+    tz: Asia/Shanghai
+    location: { name: 上海 }
+    querent: { type: entity, id: 0192f3a0-5c1e-7d2a-9b1f-3c4d5e6f7a8b }
+    question: "小明下个月换工作会顺利吗？他和Alex一起面试。"
+    question_category: 事业
+    context_notes: "小明的邮箱 xiaoming.chen@example.com，电话 +86 138 0013 8000。AT说 at noon 有空。陈小明很紧张。"
+    tags: [工作]
+    revision: 1
+    deck_ref: rws-1909@1.0.0
+    spread_ref: three-card@1.0.0
+  deck:
+    ref: rws-1909@1.0.0
+    name: { en: "Rider–Waite–Smith (1909)", zh-CN: "韦特塔罗（1909）" }
+    default_locale: en
+    orientation_model: &binary
+      type: binary
+      labels: { upright: { en: Upright, zh-CN: 正位 }, reversed: { en: Reversed, zh-CN: 逆位 } }
+    meanings_in_bundle: true
+  spread:
+    ref: three-card@1.0.0
+    name: { en: Three cards, zh-CN: 三张牌 }
+    positions:
+      - { key: past, order: 1, label: { en: Past, zh-CN: 过去 }, meaning: { en: What led here., zh-CN: 来由。 } }
+      - { key: present, order: 2, label: { en: Present, zh-CN: 现在 }, meaning: { en: Where things stand., zh-CN: 现状。 } }
+      - { key: future, order: 3, label: { en: Future, zh-CN: 未来 }, meaning: { en: Where this is heading., zh-CN: 走向。 } }
+  placements:
+    - id: 0192f6e0-0001-7000-8000-000000000001
+      role: position
+      position_key: past
+      clarifies: null
+      card_ref: rws-1909/wands-01
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 1
+      face_down: false
+      note: "小明自己抽的第一张。"
+      card: { key: wands-01, canonical: "tarot:wands:01", name: { en: Ace of Wands, zh-CN: 权杖首牌 }, arcana: minor, suit: wands, rank: "01" }
+      orientation_model: *binary
+      meaning:
+        card_key: wands-01
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [开端, 灵感]
+        orientation_text: "新的冲动，想法刚刚燃起。"
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: &zh { kind: base, id: rws-1909, version: 1.0.0, locale: zh-CN }, op: set }
+          - { field: orientation_text, layer: *zh, op: set }
+    - id: 0192f6e0-0001-7000-8000-000000000002
+      role: position
+      position_key: present
+      clarifies: null
+      card_ref: rws-1909/swords-07
+      deck_override: null
+      rotation_deg: 180
+      orientation_key: reversed
+      sequence: 2
+      face_down: false
+      note: null
+      card: { key: swords-07, canonical: "tarot:swords:07", name: { en: Seven of Swords, zh-CN: 宝剑七 }, arcana: minor, suit: swords, rank: "07" }
+      orientation_model: *binary
+      meaning:
+        card_key: swords-07
+        orientation_key: reversed
+        orientation_text_key: reversed
+        keywords: [计划曝光]
+        orientation_text: "暗中的安排浮出水面。"
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *zh, op: set }
+          - { field: orientation_text, layer: *zh, op: set }
+    - id: 0192f6e0-0001-7000-8000-000000000003
+      role: position
+      position_key: future
+      clarifies: null
+      card_ref: rws-1909/cups-10
+      deck_override: null
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 3
+      face_down: false
+      note: null
+      card: { key: cups-10, canonical: "tarot:cups:10", name: { en: Ten of Cups, zh-CN: 圣杯十 }, arcana: minor, suit: cups, rank: "10" }
+      orientation_model: *binary
+      meaning:
+        card_key: cups-10
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [圆满, 家庭]
+        orientation_text: "与他人分享的长久幸福。"
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *zh, op: set }
+          - { field: orientation_text, layer: *zh, op: set }
+  querent:
+    id: 0192f3a0-5c1e-7d2a-9b1f-3c4d5e6f7a8b
+    type: person
+    name: 陈小明
+    aliases: [小明]
+    relationship: 同事
+    pseudonym: 甲
+    summary: "陈小明是我的同事，在考虑跳槽。"
+    birth:
+      datetime: "1995-03-02T09:40:00+08:00"
+      tz: Asia/Shanghai
+      location: { name: 杭州 }
+      time_known: exact
+      calendar: solar
+    stories:
+      - { id: 0192f3a1-0000-7000-8000-000000000011, date: "2026-10-20", text: "小明拿到了新公司的面试。" }
+  entities:
+    - id: 0192f3a0-cccc-7ddd-8eee-ffff00001111
+      type: person
+      name: Alex Tan
+      aliases: [Alex, AT]
+      relationship: colleague
+      pseudonym: Person A
+      summary: "Interviewing at the same company as 小明. Reach Alex at alex.tan@example.com."
+      stories: []
+  related_entities: []
+  related:
+    - id: 0192e200-0000-7000-8000-000000000001
+      occurred_at: "2026-10-05T19:00:00+08:00"
+      tz: Asia/Shanghai
+      question: "小明该不该接受内部调岗？"
+      spread_name: { en: Three cards, zh-CN: 三张牌 }
+      cards:
+        - { name: { en: The Hermit, zh-CN: 隐士 }, orientation_key: upright }
+        - { name: { en: Two of Pentacles, zh-CN: 星币二 }, orientation_key: reversed }
+        - { name: { en: The Sun, zh-CN: 太阳 }, orientation_key: upright }
+      outcome: { outcome: did_not, text: "小明没有调岗。" }
+      rating: 3
+  calendar:
+    - { provider_id: lunar, provider_version: "1.0", text: "农历 丙午年九月廿三" }
+  astro: []
+  charts:
+    - { provider_id: ziwei, provider_version: "1.0", text: "命盘 (illustrative)" }
+  attachments: []
+  prompt:
+    template:
+      id: tpl.standard-tarot
+      version: 1
+      name: { en: Standard tarot reading, zh-CN: 标准塔罗解读 }
+      blocks: [persona.reflective-reader, context.deck-meanings, context.querent, context.entities, context.history, context.charts, output.sections-and-trailer]
+      defaults:
+        toggles: { deck_meanings: true, spread_meanings: true, querent: true, entities: true, history: 3, charts: true }
+      variables: { tone: 温和 }
+    blocks:
+      - id: persona.reflective-reader
+        category: persona
+        title: { en: Reflective tarot reader, zh-CN: 反思型塔罗解读者 }
+        body:
+          en: "You are a reflective tarot reader."
+          zh-CN: "你是一位反思型的塔罗解读者，语气{{tone}}。你正在为{{querent.name}}解读（{{entity \"Alex Tan\".relationship}}也会被提到）。"
+      - { id: context.deck-meanings, category: context, title: { en: Meanings }, toggle: deck_meanings }
+      - { id: context.querent, category: context, title: { en: Querent }, toggle: querent }
+      - { id: context.entities, category: context, title: { en: Entities }, toggle: entities }
+      - { id: context.history, category: context, title: { en: History }, toggle: history }
+      - { id: context.charts, category: context, title: { en: Charts }, toggle: charts }
+      - id: output.sections-and-trailer
+        category: output
+        title: { en: Sections }
+        body: { en: "Answer in sections.", zh-CN: "请用问题的语言分节回答。" }
+  previous: null
+  history_label: null
+  locale_chain: [zh-CN, zh-TW, en]
+  user: { name: Kwong, locale: zh-CN }
+  now: "2026-11-01T20:05:00+08:00"
+  redaction: { destination_default: pseudonymize }

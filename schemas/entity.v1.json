@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/entity.v1.json",
+  "title": "Entity (storage / mirror front matter)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "type",
+    "name"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/entity/v1"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "enum": [
+        "person",
+        "property",
+        "project",
+        "pet",
+        "event",
+        "organization",
+        "other"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relationship": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "pseudonym": {
+      "type": "string"
+    },
+    "privacy_class": {
+      "enum": [
+        "private",
+        "client",
+        "public_figure"
+      ],
+      "default": "private"
+    },
+    "is_client": {
+      "type": "boolean",
+      "default": false
+    },
+    "consent": {
+      "type": "object",
+      "required": [
+        "llm_export"
+      ],
+      "properties": {
+        "llm_export": {
+          "type": "boolean"
+        },
+        "redaction_min": {
+          "enum": [
+            "none",
+            "pseudonymize",
+            "strip"
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "gender": {
+      "enum": [
+        "female",
+        "male",
+        "other",
+        null
+      ]
+    },
+    "birth": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "datetime",
+        "tz",
+        "time_known"
+      ],
+      "properties": {
+        "datetime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tz": {
+          "type": "string"
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lon": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "additionalProperties": false
+        },
+        "time_known": {
+          "enum": [
+            "exact",
+            "approximate",
+            "date_only",
+            "unknown"
+          ]
+        },
+        "calendar": {
+          "enum": [
+            "solar",
+            "lunar"
+          ],
+          "default": "solar"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entity_id",
+          "relation"
+        ],
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "client": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "derived_charts": {
+      "type": "array"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deleted_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

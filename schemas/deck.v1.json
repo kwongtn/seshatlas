@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/deck.v1.json",
+  "title": "Deck pack manifest (deck.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "license",
+    "system",
+    "structure",
+    "orientation_model",
+    "locales",
+    "cards"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/deck/v1"
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "version": {
+      "$ref": "common.v1.json#/$defs/semver"
+    },
+    "name": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "description": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "$ref": "common.v1.json#/$defs/license"
+    },
+    "private": {
+      "type": "boolean",
+      "default": false
+    },
+    "export_policy": {
+      "$ref": "common.v1.json#/$defs/exportPolicy"
+    },
+    "requires": {
+      "$ref": "common.v1.json#/$defs/requires"
+    },
+    "system": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "canonical_system": {
+      "type": "string"
+    },
+    "locales": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.v1.json#/$defs/locale"
+      }
+    },
+    "default_locale": {
+      "$ref": "common.v1.json#/$defs/locale"
+    },
+    "structure": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "tarot-78",
+            "numbered",
+            "suits-ranks",
+            "freeform"
+          ]
+        },
+        "strength_justice": {
+          "enum": [
+            "rws",
+            "marseille"
+          ]
+        },
+        "suit_names": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.v1.json#/$defs/i18n"
+          }
+        },
+        "court_names": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.v1.json#/$defs/i18n"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "suits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ranks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "orientation_model": {
+      "$ref": "common.v1.json#/$defs/orientationModel"
+    },
+    "reading_conventions": {
+      "type": "object",
+      "properties": {
+        "reversals": {
+          "type": "boolean"
+        },
+        "combination_based": {
+          "type": "boolean"
+        },
+        "notes": {
+          "$ref": "common.v1.json#/$defs/i18n"
+        }
+      },
+      "additionalProperties": false
+    },
+    "images": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "files",
+            "atlas"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "back": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "map": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "common.v1.json#/$defs/cardKey"
+          },
+          "canonical": {
+            "$ref": "common.v1.json#/$defs/canonicalKey"
+          },
+          "name": {
+            "$ref": "common.v1.json#/$defs/i18n"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "arcana": {
+            "enum": [
+              "major",
+              "minor"
+            ]
+          },
+          "suit": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "reversible": {
+            "type": "boolean",
+            "default": true
+          },
+          "orientation_model": {
+            "$ref": "common.v1.json#/$defs/orientationModel"
+          },
+          "correspondences": {
+            "type": "object"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

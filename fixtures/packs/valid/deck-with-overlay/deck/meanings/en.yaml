@@ -1,0 +1,13 @@
+schema: seshatlas/meanings/v1
+deck: mini-tarot
+locale: en
+cards:
+  major-00:
+    keywords: [beginnings, innocence]
+    text: "A step into the unknown taken in good faith."
+    by_orientation:
+      upright: "Fresh starts."
+      reversed: "Recklessness."
+  cups-03:
+    keywords: [community, celebration]
+    text: "Connection and mutual support."

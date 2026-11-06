@@ -1,0 +1,11 @@
+schema: seshatlas/deck/v1
+id: meanings-unquoted-number
+version: 1.0.0
+name: { en: "meanings-unquoted-number" }
+license: { spdx: "CC0-1.0" }
+system: lenormand
+locales: [en]
+structure: { type: numbered, count: 1 }
+orientation_model: { type: none }
+cards:
+  - { key: "01", canonical: "lenormand:01", number: 1, name: { en: "Rider" } }

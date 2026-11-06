@@ -1,0 +1,15 @@
+schema: seshatlas/deck/v1
+id: band-fallback-unknown
+version: 1.0.0
+name: { en: "band-fallback-unknown" }
+license: { spdx: "CC0-1.0" }
+system: oracle
+locales: [en]
+structure: { type: freeform, count: 1 }
+orientation_model:
+  type: banded
+  bands:
+    - { key: upright, from: 270, to: 90 }
+    - { key: reversed, from: 90, to: 270, fallback: sideways }
+cards:
+  - { key: one, name: { en: "One" } }

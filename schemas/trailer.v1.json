@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/trailer.v1.json",
+  "title": "Structured trailer appended to LLM interpretations",
+  "type": "object",
+  "required": [
+    "seshatlas_trailer"
+  ],
+  "properties": {
+    "seshatlas_trailer": {
+      "const": 1
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 800
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "card_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "card",
+          "note"
+        ],
+        "properties": {
+          "position": {
+            "type": "string"
+          },
+          "card": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "advice": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "predictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "horizon": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "absolute",
+                  "relative",
+                  "open"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              },
+              "relative": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "check_in_after_days": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "questions_for_querent": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cards_referenced": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "sensitive_topic",
+          "needs_professional_referral",
+          "insufficient_context"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

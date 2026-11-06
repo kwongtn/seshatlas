@@ -1,0 +1,7 @@
+schema: seshatlas/spread/v1
+id: grid-no-rows
+version: 1.0.0
+name: { en: "Grid without rows" }
+license: { spdx: "CC0-1.0" }
+layout: { type: grid, cols: 3 }
+positions: []

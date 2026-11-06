@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: needs-data
+version: 1.0.0
+name: { en: "Needs another pack" }
+license: { spdx: "CC0-1.0" }
+requires:
+  - { id: iching-data, range: "^2.0.0" }
+adapter: iching
+input_kind: cast

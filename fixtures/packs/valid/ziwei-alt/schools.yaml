@@ -1,0 +1,9 @@
+default: alt
+schools:
+  alt:
+    name: { en: "Alt" }
+    brightness: alt
+    auxiliary_stars: alt
+    conventions: { year_divide: exact }
+  plain:
+    name: { en: "Plain" }

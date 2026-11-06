@@ -1,0 +1,11 @@
+schema: seshatlas/method/v1
+id: iching-mini
+version: 1.0.0
+name: { en: "I Ching (fixture)", zh-CN: "周易" }
+license: { spdx: "CC0-1.0" }
+adapter: iching
+input_kind: cast
+cast_schema: ./cast.schema.json
+data:
+  - ./trigrams.yaml
+bundle_template: ./bundle.md.hbs

@@ -1,0 +1,23 @@
+schema: seshatlas/prompts/v1
+id: fixture-prompts
+version: 1.0.0
+name: { en: "Fixture prompt blocks" }
+license: { spdx: "CC0-1.0" }
+blocks:
+  - id: persona.reflective-reader
+    category: persona
+    title: { en: "Reflective tarot reader" }
+    body: |
+      You are an experienced tarot reader who treats the cards as a mirror for reflection.
+  - id: context.deck-meanings
+    category: context
+    title: { en: "Include the user's own card meanings" }
+    toggle: deck_meanings
+templates:
+  - id: tpl.standard-tarot
+    version: 1
+    name: { en: "Standard tarot reading" }
+    blocks: [persona.reflective-reader, context.deck-meanings]
+    defaults:
+      toggles: { deck_meanings: true }
+      variant: full

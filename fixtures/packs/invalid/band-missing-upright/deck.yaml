@@ -1,0 +1,15 @@
+schema: seshatlas/deck/v1
+id: band-missing-upright
+version: 1.0.0
+name: { en: "band-missing-upright" }
+license: { spdx: "CC0-1.0" }
+system: oracle
+locales: [en]
+structure: { type: freeform, count: 1 }
+orientation_model:
+  type: banded
+  bands:
+    - { key: top, from: 315, to: 45 }
+    - { key: bottom, from: 45, to: 315 }
+cards:
+  - { key: one, name: { en: "One" } }

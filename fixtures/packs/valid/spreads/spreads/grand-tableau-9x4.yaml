@@ -1,0 +1,10 @@
+schema: seshatlas/spread/v1
+id: grand-tableau-9x4
+version: 1.0.0
+name: { en: "Grand Tableau (9x4)", zh-CN: "大牌阵（9×4）" }
+license: { spdx: "CC0-1.0" }
+systems: [lenormand]
+layout: { type: grid, cols: 9, rows: 4, naming: "r{row}c{col}" }
+allow_extra_cards: false
+houses: { source: card_numbers }
+positions: []

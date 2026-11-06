@@ -1,0 +1,181 @@
+# A round deck with banded orientation (SPEC 7.2 bands): rotation column, band labels, fallback
+# texts and band hints (orientation_hints on), plus a clarifier and a face-down card.
+options: { variant: full, toggles: { orientation_hints: true } }
+input:
+  reading:
+    id: 0192f5d0-aaaa-7bbb-8ccc-000000000001
+    kind: reading
+    method: tarot
+    occurred_at: "2026-11-01T21:10:00+08:00"
+    tz: Asia/Kuala_Lumpur
+    location: { name: "Home", lat: 3.139, lon: 101.6869 }
+    querent: { type: self }
+    question: "What should I keep in mind this week?"
+    question_category: null
+    context_notes: ""
+    tags: []
+    revision: 2
+    deck_ref: kwongtn/round-tarot@0.1.0
+    spread_ref: three-card@1.0.0
+  deck:
+    ref: kwongtn/round-tarot@0.1.0
+    name: { en: Round tarot (scans) }
+    default_locale: en
+    orientation_model: &banded
+      type: banded
+      zero: top
+      direction: clockwise
+      bands:
+        - { key: upright, from: 345, to: 15, label: { en: Upright, zh-CN: 正位 } }
+        - { key: right_tilt, from: 15, to: 165, label: { en: Tilted right, zh-CN: 右倾 }, fallback: upright, hint: { en: "Energy moving outward / emerging." } }
+        - { key: reversed, from: 165, to: 195, label: { en: Reversed, zh-CN: 逆位 } }
+        - { key: left_tilt, from: 195, to: 345, label: { en: Tilted left, zh-CN: 左倾 }, fallback: reversed, hint: { en: "Energy held inward / receding." } }
+    meanings_in_bundle: true
+  spread:
+    ref: three-card@1.0.0
+    name: { en: Three cards }
+    positions:
+      - { key: past, order: 1, label: { en: Past }, meaning: { en: What led here. } }
+      - { key: present, order: 2, label: { en: Present }, meaning: { en: Where things stand. } }
+      - { key: future, order: 3, label: { en: Future }, meaning: { en: Where this is heading. } }
+  placements:
+    - id: 0192f5d0-0001-7000-8000-000000000001
+      role: position
+      position_key: past
+      clarifies: null
+      card_ref: kwongtn/round-tarot/wands-01
+      deck_override: null
+      rotation_deg: 30
+      orientation_key: right_tilt
+      sequence: 1
+      face_down: false
+      note: null
+      card: { key: wands-01, canonical: "tarot:wands:01", name: { en: Ace of Wands }, arcana: minor, suit: wands, rank: "01" }
+      orientation_model: *banded
+      meaning:
+        card_key: wands-01
+        orientation_key: right_tilt
+        orientation_text_key: upright
+        keywords: [spark, beginning]
+        text: "A new impulse; the first heat of an idea."
+        orientation_text: "Inspiration that wants a direction."
+        correspondences: { element: fire }
+        notes: []
+        sources:
+          - { field: keywords, layer: &base { kind: base, id: kwongtn/round-tarot, version: 0.1.0, locale: en }, op: set }
+          - { field: text, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+          - { field: correspondences, layer: { kind: deck, id: kwongtn/round-tarot, version: 0.1.0 }, op: set }
+    - id: 0192f5d0-0001-7000-8000-000000000002
+      role: position
+      position_key: present
+      clarifies: null
+      card_ref: kwongtn/round-tarot/swords-07
+      deck_override: null
+      rotation_deg: 182.5
+      orientation_key: reversed
+      sequence: 2
+      face_down: true
+      note: null
+      card: { key: swords-07, canonical: "tarot:swords:07", name: { en: Seven of Swords }, arcana: minor, suit: swords, rank: "07" }
+      orientation_model: *banded
+      meaning:
+        card_key: swords-07
+        orientation_key: reversed
+        orientation_text_key: reversed
+        keywords: [strategy, secrecy]
+        text: "Acting alone, by stealth or by cleverness."
+        orientation_text: "A plan coming to light."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: text, layer: *base, op: set }
+          - { field: orientation_text, layer: *base, op: set }
+    - id: 0192f5d0-0001-7000-8000-000000000003
+      role: position
+      position_key: future
+      clarifies: null
+      card_ref: kwongtn/round-tarot/cups-10
+      deck_override: null
+      rotation_deg: 250
+      orientation_key: left_tilt
+      sequence: 3
+      face_down: false
+      note: null
+      card: { key: cups-10, canonical: "tarot:cups:10", name: { en: Ten of Cups }, arcana: minor, suit: cups, rank: "10" }
+      orientation_model: *banded
+      meaning:
+        card_key: cups-10
+        orientation_key: left_tilt
+        orientation_text_key: left_tilt
+        keywords: [contentment, family]
+        text: "Lasting happiness shared with others."
+        orientation_text: "Contentment kept private, not yet shared."
+        correspondences: {}
+        notes:
+          - { text: "Mine: the family table at New Year.", layer: { kind: personal, id: personal, version: "0.0.0" } }
+        sources:
+          - { field: keywords, layer: *base, op: set }
+          - { field: text, layer: *base, op: set }
+          - { field: orientation_text, layer: { kind: personal, id: personal, version: "0.0.0" }, op: replace }
+          - { field: notes, layer: { kind: personal, id: personal, version: "0.0.0" }, op: append }
+    - id: 0192f5d0-0001-7000-8000-000000000004
+      role: clarifier
+      position_key: null
+      clarifies: 0192f5d0-0001-7000-8000-000000000002
+      card_ref: rws-1909/major-17
+      deck_override: rws-1909@1.0.0
+      rotation_deg: 0
+      orientation_key: upright
+      sequence: 4
+      face_down: false
+      note: Pulled from the other deck.
+      card: { key: major-17, canonical: "tarot:major:17", name: { en: The Star, zh-CN: 星星 }, number: 17, arcana: major }
+      orientation_model: { type: binary, labels: { upright: { en: Upright }, reversed: { en: Reversed } } }
+      meaning:
+        card_key: major-17
+        orientation_key: upright
+        orientation_text_key: upright
+        keywords: [hope]
+        orientation_text: "Renewal after a hard stretch."
+        correspondences: {}
+        notes: []
+        sources:
+          - { field: keywords, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+          - { field: orientation_text, layer: { kind: base, id: rws-1909, version: 1.0.0, locale: en }, op: set }
+  querent: null
+  entities: []
+  related_entities: []
+  related: []
+  calendar: []
+  astro: []
+  charts: []
+  attachments: []
+  prompt:
+    template:
+      id: tpl.round-deck
+      version: 3
+      name: { en: Round deck }
+      order_mode: manual
+      blocks: [method.round-deck, persona.reflective-reader, context.deck-meanings, context.spread-meanings, context.orientation-hints, output.short]
+    blocks:
+      - id: persona.reflective-reader
+        category: persona
+        title: { en: Reader }
+        body: "You read tarot as reflection."
+      - id: method.round-deck
+        category: method
+        title: { en: Round deck }
+        methods: [tarot]
+        body: "This is a round deck: read the recorded angle and band ({{deck.name}})."
+      - { id: context.deck-meanings, category: context, title: { en: Meanings }, toggle: deck_meanings }
+      - { id: context.spread-meanings, category: context, title: { en: Spread }, toggle: spread_meanings }
+      - { id: context.orientation-hints, category: context, title: { en: Hints }, toggle: orientation_hints }
+      - { id: output.short, category: output, title: { en: Short }, body: "Answer in three short paragraphs." }
+  previous: null
+  history_label: null
+  locale_chain: [en]
+  user: { name: Kwong, locale: en }
+  now: "2026-11-01T21:30:00+08:00"
+  redaction: { destination_default: none }

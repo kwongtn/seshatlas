@@ -1,0 +1,32 @@
+# Test fixture (ADR-0045): a second Lenormand-system deck with German card names, four cards listed.
+schema: seshatlas/deck/v1
+id: fixture/kipper-mini
+version: 1.0.0
+name: { en: "Kipper (mini, fixture)", de: "Kipper (Mini)" }
+publisher: fixture
+license: { spdx: "CC0-1.0", note: "Test data." }
+system: lenormand
+locales: [en]
+default_locale: en
+structure:
+  type: numbered
+  count: 4
+orientation_model:
+  type: none
+cards:
+  - key: "01"
+    canonical: "lenormand:01"
+    name: { en: "Rider", de: "Reiter" }
+    number: 1
+  - key: "02"
+    canonical: "lenormand:02"
+    name: { en: "Clover", de: "Klee" }
+    number: 2
+  - key: "03"
+    canonical: "lenormand:03"
+    name: { en: "Ship", de: "Schiff" }
+    number: 3
+  - key: "04"
+    canonical: "lenormand:04"
+    name: { en: "House", de: "Haus" }
+    number: 4

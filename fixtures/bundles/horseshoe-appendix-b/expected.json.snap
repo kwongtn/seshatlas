@@ -1,0 +1,643 @@
+{
+  "schema": "seshatlas/bundle/v1",
+  "renderer_version": "1.0.0",
+  "variant": "full",
+  "reading": {
+    "id": "0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e",
+    "short_id": "0192f3b2",
+    "kind": "reading",
+    "method": "tarot",
+    "occurred_at": "2026-10-31T17:48:00+08:00",
+    "tz": "Asia/Kuala_Lumpur",
+    "location": null,
+    "querent": {
+      "type": "self",
+      "label": null
+    },
+    "question": "Should I push Project Lighthouse to a public beta before the end of the year, or hold it until the platform migration is done?",
+    "question_category": "work",
+    "context_notes": "Team is tired after the migration. Stakeholders are asking for visible progress.",
+    "tags": [
+      "project-lighthouse",
+      "timing"
+    ],
+    "revision": 1,
+    "deck_ref": "rws-1909@1.0.0",
+    "spread_ref": "horseshoe-7@1.0.0"
+  },
+  "deck": {
+    "ref": "rws-1909@1.0.0",
+    "name": "Rider–Waite–Smith (1909)",
+    "orientation": "upright/reversed"
+  },
+  "spread": {
+    "ref": "horseshoe-7@1.0.0",
+    "name": "Horseshoe (7)",
+    "positions": [
+      {
+        "key": "past",
+        "order": 1,
+        "label": "Past",
+        "meaning": "Influences from the past that shape the question."
+      },
+      {
+        "key": "present",
+        "order": 2,
+        "label": "Present",
+        "meaning": "The situation as it stands."
+      },
+      {
+        "key": "hidden",
+        "order": 3,
+        "label": "Hidden influences",
+        "meaning": "What is not yet visible or acknowledged."
+      },
+      {
+        "key": "obstacle",
+        "order": 4,
+        "label": "Obstacles",
+        "meaning": "What stands in the way."
+      },
+      {
+        "key": "environment",
+        "order": 5,
+        "label": "Environment",
+        "meaning": "Attitudes of others and external circumstances."
+      },
+      {
+        "key": "advice",
+        "order": 6,
+        "label": "Advice",
+        "meaning": "The course of action suggested."
+      },
+      {
+        "key": "outcome",
+        "order": 7,
+        "label": "Outcome",
+        "meaning": "Where things are heading on the current path."
+      }
+    ]
+  },
+  "placements": [
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000001",
+      "role": "position",
+      "sequence": 1,
+      "position_key": "past",
+      "position_label": "过去",
+      "card_ref": "rws-1909/pentacles-08",
+      "card_name": "星币八",
+      "card_name_en": "Eight of Pentacles",
+      "canonical": "tarot:pentacles:08",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000002",
+      "role": "position",
+      "sequence": 2,
+      "position_key": "present",
+      "position_label": "现在",
+      "card_ref": "rws-1909/swords-02",
+      "card_name": "宝剑二",
+      "card_name_en": "Two of Swords",
+      "canonical": "tarot:swords:02",
+      "orientation_key": "reversed",
+      "orientation_label": "逆位",
+      "rotation_deg": 180,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000003",
+      "role": "position",
+      "sequence": 3,
+      "position_key": "hidden",
+      "position_label": "隐藏影响",
+      "card_ref": "rws-1909/major-18",
+      "card_name": "月亮",
+      "card_name_en": "The Moon",
+      "canonical": "tarot:major:18",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000004",
+      "role": "position",
+      "sequence": 4,
+      "position_key": "obstacle",
+      "position_label": "阻碍",
+      "card_ref": "rws-1909/wands-05",
+      "card_name": "权杖五",
+      "card_name_en": "Five of Wands",
+      "canonical": "tarot:wands:05",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000005",
+      "role": "position",
+      "sequence": 5,
+      "position_key": "environment",
+      "position_label": "外在环境",
+      "card_ref": "rws-1909/swords-queen",
+      "card_name": "宝剑王后",
+      "card_name_en": "Queen of Swords",
+      "canonical": "tarot:swords:queen",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000006",
+      "role": "position",
+      "sequence": 6,
+      "position_key": "advice",
+      "position_label": "建议",
+      "card_ref": "rws-1909/major-14",
+      "card_name": "节制",
+      "card_name_en": "Temperance",
+      "canonical": "tarot:major:14",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000007",
+      "role": "position",
+      "sequence": 7,
+      "position_key": "outcome",
+      "position_label": "结果",
+      "card_ref": "rws-1909/cups-03",
+      "card_name": "圣杯三",
+      "card_name_en": "Three of Cups",
+      "canonical": "tarot:cups:03",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    },
+    {
+      "placement_id": "0192f3b2-0001-7000-8000-000000000008",
+      "role": "jumper",
+      "sequence": 8,
+      "position_key": null,
+      "position_label": null,
+      "card_ref": "rws-1909/major-17",
+      "card_name": "星星",
+      "card_name_en": "The Star",
+      "canonical": "tarot:major:17",
+      "orientation_key": "upright",
+      "orientation_label": "正位",
+      "rotation_deg": 0,
+      "face_down": false,
+      "deck_override": null,
+      "clarifies": null,
+      "note": null
+    }
+  ],
+  "meanings": {
+    "1": {
+      "card_ref": "rws-1909/pentacles-08",
+      "keywords": [
+        "craft",
+        "diligence",
+        "apprenticeship",
+        "steady work"
+      ],
+      "text": null,
+      "orientation_text": "skill built through repetition; work done for its own quality.",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "2": {
+      "card_ref": "rws-1909/swords-02",
+      "keywords": [
+        "stalemate",
+        "avoidance",
+        "a decision deferred"
+      ],
+      "text": null,
+      "orientation_text": "the blindfold slipping; information arriving that makes the choice unavoidable.",
+      "orientation_text_key": "reversed",
+      "position_text": null,
+      "hint": null,
+      "notes": [
+        {
+          "text": "in my readings this reversal usually means \"you already know.\"",
+          "layer": "overlay:kwongtn/rws-personal"
+        }
+      ],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "notes",
+          "layer": "overlay:kwongtn/rws-personal",
+          "op": "append"
+        }
+      ]
+    },
+    "3": {
+      "card_ref": "rws-1909/major-18",
+      "keywords": [
+        "uncertainty",
+        "intuition",
+        "things not as they seem"
+      ],
+      "text": null,
+      "orientation_text": "a path lit only partially; anxieties that may or may not be grounded.",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "4": {
+      "card_ref": "rws-1909/wands-05",
+      "keywords": [
+        "friction",
+        "competing agendas",
+        "scattered effort"
+      ],
+      "text": null,
+      "orientation_text": "energy spent on contest rather than direction.",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "5": {
+      "card_ref": "rws-1909/swords-queen",
+      "keywords": [
+        "clarity",
+        "candour",
+        "boundaries"
+      ],
+      "text": null,
+      "orientation_text": "someone who will say the unwelcome true thing.",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "6": {
+      "card_ref": "rws-1909/major-14",
+      "keywords": [
+        "balance",
+        "pacing",
+        "blending",
+        "patience"
+      ],
+      "text": null,
+      "orientation_text": "mix the two options rather than choosing one whole.",
+      "orientation_text_key": "upright",
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    },
+    "7": {
+      "card_ref": "rws-1909/cups-03",
+      "keywords": [
+        "community",
+        "celebration",
+        "shared joy"
+      ],
+      "text": null,
+      "orientation_text": "friendship, celebration, collaboration bearing fruit.",
+      "orientation_text_key": "upright",
+      "position_text": "I read this as reunion rather than party.",
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "orientation_text",
+          "layer": "base",
+          "op": "set"
+        },
+        {
+          "field": "position_text",
+          "layer": "overlay:kwongtn/rws-personal",
+          "op": "replace"
+        }
+      ]
+    },
+    "8": {
+      "card_ref": "rws-1909/major-17",
+      "keywords": [
+        "hope",
+        "renewal",
+        "long view"
+      ],
+      "text": null,
+      "orientation_text": null,
+      "orientation_text_key": null,
+      "position_text": null,
+      "hint": null,
+      "notes": [],
+      "sources": [
+        {
+          "field": "keywords",
+          "layer": "base",
+          "op": "set"
+        }
+      ]
+    }
+  },
+  "facts": {
+    "positions": 7,
+    "majors": 2,
+    "minors": 5,
+    "courts": 1,
+    "unknown": 0,
+    "majors_ratio": 0.2857142857142857,
+    "suits": [
+      {
+        "suit": "pentacles",
+        "count": 1
+      },
+      {
+        "suit": "swords",
+        "count": 2
+      },
+      {
+        "suit": "wands",
+        "count": 1
+      },
+      {
+        "suit": "cups",
+        "count": 1
+      }
+    ],
+    "elements": [
+      {
+        "element": "earth",
+        "count": 1
+      },
+      {
+        "element": "air",
+        "count": 2
+      },
+      {
+        "element": "fire",
+        "count": 1
+      },
+      {
+        "element": "water",
+        "count": 1
+      }
+    ],
+    "missing_suits": [],
+    "repeated_numbers": [],
+    "orientations": [
+      {
+        "key": "upright",
+        "count": 6
+      },
+      {
+        "key": "reversed",
+        "count": 1
+      }
+    ],
+    "extra_majors": [
+      {
+        "role": "jumper",
+        "count": 1
+      }
+    ]
+  },
+  "querent": {
+    "type": "self",
+    "label": null,
+    "entity": null
+  },
+  "entities": [
+    {
+      "id": "0192f3a0-aaaa-7bbb-8ccc-ddddeeeeffff",
+      "name": "Project Lighthouse",
+      "type": "project",
+      "relationship": null,
+      "summary": "Internal developer platform rebuild. Kicked off 2026-06. Summary: replaces the legacy deploy pipeline; beta blocked on the migration finishing.",
+      "birth": null,
+      "stories": [
+        {
+          "date": "2026-09-12",
+          "text": "Stakeholders asked for a demo before the year ends."
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-10-12",
+      "question": "Is the migration going to land on time?",
+      "spread": "Horseshoe",
+      "cards": [
+        {
+          "name": "Eight of Wands",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "The Tower",
+          "orientation_key": "reversed"
+        },
+        {
+          "name": "Knight of Pentacles",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "Four of Cups",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "Ace of Swords",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "The Hermit",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "Ten of Pentacles",
+          "orientation_key": "upright"
+        }
+      ],
+      "outcome": "partly",
+      "outcome_text": "migration slipped two weeks",
+      "rating": 4
+    },
+    {
+      "date": "2026-09-20",
+      "question": "What does the team need from me this month?",
+      "spread": "Three cards",
+      "cards": [
+        {
+          "name": "Queen of Pentacles",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "Four of Swords",
+          "orientation_key": "upright"
+        },
+        {
+          "name": "Six of Wands",
+          "orientation_key": "upright"
+        }
+      ],
+      "outcome": null,
+      "outcome_text": null,
+      "rating": null
+    }
+  ],
+  "calendar": {
+    "lunar": {
+      "provider_version": "1.0",
+      "text": "农历 丙午年九月廿二 · 日干支 (illustrative)"
+    },
+    "moon": {
+      "provider_version": "1.0",
+      "text": "Moon: waning gibbous, 82% illuminated (illustrative)."
+    }
+  },
+  "charts": {},
+  "attachments": [
+    {
+      "name": "photo-2026-10-31-1748.webp",
+      "caption": "the spread on the desk."
+    }
+  ],
+  "previous": null,
+  "followup_question": null,
+  "instructions": [
+    "persona.reflective-reader",
+    "method.tarot-core",
+    "context.deck-meanings",
+    "context.spread-meanings",
+    "context.querent",
+    "context.entities",
+    "context.history",
+    "output.sections-and-trailer"
+  ],
+  "template": {
+    "id": "tpl.standard-tarot",
+    "version": 1
+  },
+  "toggles": {
+    "deck_meanings": true,
+    "spread_meanings": true,
+    "orientation_hints": false,
+    "querent": true,
+    "entities": true,
+    "history": 3,
+    "astro": false,
+    "charts": false
+  },
+  "redaction_profile": "none",
+  "token_estimate": 1474,
+  "token_budget": 8000,
+  "trimmed": [],
+  "warnings": [],
+  "bundle_hash": "sha256:d08bad7e06e2ce55674a8cee47389a70f330c75b2e9ed941d4a6cf7678b4406b"
+}

@@ -1,0 +1,4 @@
+schema: seshatlas/meanings/v1
+deck: yaml-custom-tag
+locale: en
+cards: {}

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/reading.v1.json",
+  "title": "Reading (storage / mirror front matter)",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "method",
+    "occurred_at",
+    "tz",
+    "querent",
+    "placements",
+    "revision"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/reading/v1"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "enum": [
+        "reading",
+        "daily_draw",
+        "session"
+      ]
+    },
+    "method": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ],
+      "default": "complete"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tz": {
+      "type": "string"
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "additionalProperties": false
+    },
+    "querent": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "self",
+            "entity",
+            "anonymous"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reader": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "self",
+            "entity"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    },
+    "question": {
+      "type": "string"
+    },
+    "question_category": {
+      "type": "string"
+    },
+    "context_notes": {
+      "type": "string"
+    },
+    "deck_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}@.+$"
+    },
+    "spread_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}@.+$"
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "card_ref",
+          "rotation_deg",
+          "sequence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "enum": [
+              "position",
+              "jumper",
+              "clarifier",
+              "significator",
+              "extra"
+            ]
+          },
+          "position_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clarifies": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "card_ref": {
+            "type": "string",
+            "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}/[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "deck_override": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rotation_deg": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 360
+          },
+          "orientation_key": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "face_down": {
+            "type": "boolean",
+            "default": false
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "cast": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "method_pack": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}@.+$"
+    },
+    "mentions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "privacy": {
+      "enum": [
+        "private",
+        "client",
+        "shareable"
+      ],
+      "default": "private"
+    },
+    "session": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

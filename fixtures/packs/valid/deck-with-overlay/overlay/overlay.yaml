@@ -1,0 +1,11 @@
+schema: seshatlas/overlay/v1
+id: kwongtn/mini-notes
+version: 0.1.0
+name: { en: "Notes" }
+license: { spdx: "UNLICENSED" }
+overlay_for: mini-tarot
+overlay_for_range: "^1.0.0"
+locale: en
+cards:
+  cups-03:
+    keywords_add: [reunion]

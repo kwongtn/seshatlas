@@ -1,0 +1,18 @@
+schema: seshatlas/deck/v1
+id: mini-tarot
+version: 1.2.0
+name: { en: "Mini tarot", zh-CN: "迷你塔罗" }
+license: { spdx: "CC0-1.0" }
+system: tarot
+locales: [en, zh-CN]
+default_locale: en
+structure: { type: freeform, count: 2 }
+orientation_model:
+  type: binary
+  labels:
+    upright: { en: "Upright", zh-CN: "正位" }
+    reversed: { en: "Reversed", zh-CN: "逆位" }
+images: { type: files, path: images/, pattern: "{key}.webp", back: images/back.webp }
+cards:
+  - { key: major-00, canonical: "tarot:major:00", name: { en: "The Fool", zh-CN: "愚者" }, arcana: major, number: 0, correspondences: { element: air } }
+  - { key: cups-03, canonical: "tarot:cups:03", name: { en: "Three of Cups", zh-CN: "圣杯三" }, arcana: minor, suit: cups, rank: "03", image: three-of-cups.webp }

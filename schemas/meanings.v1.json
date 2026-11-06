@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/meanings.v1.json",
+  "title": "Deck meanings file (meanings/<locale>.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "deck",
+    "locale",
+    "cards"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/meanings/v1"
+    },
+    "deck": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "locale": {
+      "$ref": "common.v1.json#/$defs/locale"
+    },
+    "cards": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.v1.json#/$defs/cardKey"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/meaning"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "meaning": {
+      "type": "object",
+      "properties": {
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string"
+        },
+        "by_orientation": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.v1.json#/$defs/orientationKey"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "correspondences": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

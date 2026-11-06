@@ -1,0 +1,4 @@
+{
+  "errors": ["IMAGE_TYPE_MISMATCH", "FILE_ENCODING", "IMAGE_MISSING"],
+  "warnings": ["MEANINGS_FILE_MISSING"]
+}
