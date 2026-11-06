@@ -60,7 +60,8 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
     async (page) => {
       await page.goto('/settings/packs');
       await expect(page.locator('#methods')).toBeVisible();
-      await expect(page.locator('#methods li')).toHaveCount(5);
+      // Five chart-data packs and, since M7.7, the three built-in chart styles (default, print, high contrast).
+      await expect(page.locator('#methods li')).toHaveCount(8);
     },
   ],
   ['western tab, details', (page, s) => western(page, s.id, true)],
