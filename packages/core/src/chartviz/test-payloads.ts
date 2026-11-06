@@ -72,3 +72,16 @@ export async function westernWithHouses(): Promise<WesternPayload> {
 export async function westernPlanetsOnly(): Promise<WesternPayload> {
   return clone(await westernAstrologyProvider.compute(base, {}));
 }
+
+/** A birth place was given but must not leave (N1): the provider answers `place_withheld`, no cusps, no angles, no house numbers. */
+export async function westernWithheld(): Promise<WesternPayload> {
+  return clone(
+    await westernAstrologyProvider.compute(
+      {
+        ...base,
+        birth: { ...base.birth, location: { lat: 3.139, lon: 101.6869 } },
+      } as ProviderInput,
+      { withhold_place: true, minor_aspects: true },
+    ),
+  );
+}

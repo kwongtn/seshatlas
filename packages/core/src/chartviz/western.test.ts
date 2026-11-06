@@ -270,7 +270,8 @@ describe('keys', () => {
     const linked = all(s).filter(
       (n) => n.role === 'aspect' && n.links?.includes('western.body.sun'),
     );
-    expect(sun.links).toEqual(linked.map((n) => n.key));
+    expect(sun.links).toEqual(expect.arrayContaining(linked.map((n) => n.key)));
+    expect(sun.links).toEqual(expect.arrayContaining(['western.sign.pisces', 'western.house.9']));
     expect(sun.label).toBe('Sun');
     expect(sun.title).toMatch(/^Sun \d+° [A-Z][a-z]{2}/);
   });
