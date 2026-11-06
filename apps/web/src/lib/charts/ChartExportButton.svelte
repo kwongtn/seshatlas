@@ -10,7 +10,7 @@
     EntityConsentState,
     EntityView,
   } from '@seshatlas/core';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { resolve } from '$app/paths';
   import { type FileAnswer, isBusy, postChartFile } from '../api/binary.js';
   import Button from '../components/Button.svelte';
@@ -158,6 +158,13 @@
     };
   });
 
+  // The dialog opens on its first choice (the checked one of the first group), after everything has been drawn.
+  let grid: HTMLElement | undefined = $state();
+  $effect(() => {
+    const root = grid;
+    if (root) void tick().then(() => root.querySelector<HTMLElement>('input:checked')?.focus());
+  });
+
   function closed() {
     open = false;
     fresh = true;
@@ -259,7 +266,7 @@
 
 <Dialog bind:open title={t('charts.export.title')} description={t('charts.export.lead')} size="lg" onclose={closed}>
   {#if open}
-    <div class="grid">
+    <div class="grid" bind:this={grid}>
       <div class="controls">
         <fieldset disabled={downloading}>
           {#if kinds.length > 1}

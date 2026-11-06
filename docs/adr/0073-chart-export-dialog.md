@@ -65,5 +65,5 @@ the dialog body scrolls; forced-colours borders, no motion of its own. axe passe
 
 ## Tests
 
-`ChartExportButton.svelte.test.ts` (30), `export.test.ts` (16), `api/binary.test.ts` (6), the `EntityDetail` test (picture record) and
+`ChartExportButton.svelte.test.ts` (28), `export.test.ts` (20), `api/binary.test.ts` (6), the `EntityDetail` test (picture record) and
 `e2e/tests/m75-chart-export.spec.ts` (9: download and file grep, Esc and focus, planets-only, a client, 390 px, axe x4).

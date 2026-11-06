@@ -136,6 +136,7 @@ test('Esc closes the dialog without a record and focus returns to the button', a
   const mira = await person(diary, NAME);
   const trigger = await openPicture(page, mira.id);
   await decoded(page);
+  await expect(dialog(page).getByRole('radio', { name: /^Minimal/ })).toBeFocused(); // focus moved in, onto the first choice
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   await expect(trigger).toBeFocused();

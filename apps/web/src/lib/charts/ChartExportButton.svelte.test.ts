@@ -140,6 +140,9 @@ describe('the preview', () => {
     const { exports } = await setup();
     await westernTab(user);
     const { dialog } = await openDialog(user);
+    // Focus moved into the dialog, onto its first choice.
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    expect(document.activeElement).toBe(within(dialog).getByRole('radio', { name: /^Minimal/ }));
     const img = await within(dialog).findByRole('img');
     expect(img).toHaveAttribute('src', made[0]);
     expect(img.getAttribute('src')).toMatch(/^blob:/);
