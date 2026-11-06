@@ -273,6 +273,15 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     PNG in any picture viewer. At 390 px the controls stack, the preview sits under them and a refusal scrolls into view; on a wide screen the preview stays beside the controls
     as you scroll.
 
+31c. **Pick how the chart pictures look (M7.7, ADR-0075):** in Settings, **Charts**, scroll to **Appearance** (also in the contents list at the top). Each of the three
+    families (Western chart, 紫微斗数, 八字) has its own **Style** list: **Parchment** is the look the app has always had; **Print (black and white)** uses greys only and tells the
+    six kinds of aspect apart by dashes and widths; **High contrast** has darker inks on white and brighter ones on black. Choosing one saves at once (a toast says which) and the
+    **Preview** under it redraws a made-up sample chart, never anyone's birth data, in light and dark. Open a person's Charts: that family's pictures now use the style, and so do
+    the aspect legend under the wheel and the person-page card. Choose a style, press **Save as a picture** and download an SVG: the colours are the style's own (open the file: print is all
+    greys) and a small line under the picture says `style chart-style-print@1.0.0`; the same tag is in the export record under "What has left the system". To add one, import
+    `fixtures/packs/valid/chart-style-example` (zip the folder, Settings, **Packs**, import): it appears in every family's list and under Settings, Packs, Method packs, **Appearance**, where
+    it has no "Use this one" because the choice is per family. If a chosen style ever goes missing the page says it is not installed any more and draws the default. Changing a style never recalculates a chart or changes a saved reading; the authors' guide is `docs/CHART-STYLE-PACKS.md`.
+
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),
     press **Use this one**, then in Settings, **Charts** choose one of its schools and Save. The person's 紫微 tab names the
