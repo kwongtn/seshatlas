@@ -1,0 +1,546 @@
+<script lang="ts">
+  // "Save as a picture" (M7.5b, ADR-0073): a button and a modal dialog that make an SVG file of the chart on the page. The picture
+  // you see is the EXACT bytes the server answers (`preview: true`, in an <img src="blob:...">, no record); Download asks again
+  // with `preview: false`, which is the only call that writes the record, and only when it returns the file. The server decides
+  // what may leave: choices it would refuse are greyed out here with the reason and the setting to change, and a refusal is
+  // shown in plain words with its fix, never retried with something weaker. The client sends only bounded choices.
+  import type {
+    ChartExportBody,
+    ChartExportKind,
+    EntityConsentState,
+    EntityView,
+  } from '@seshatlas/core';
+  import { untrack } from 'svelte';
+  import { resolve } from '$app/paths';
+  import { type FileAnswer, isBusy, postChartFile } from '../api/binary.js';
+  import Button from '../components/Button.svelte';
+  import Dialog from '../components/Dialog.svelte';
+  import { type MessageKey, t } from '../i18n/index.svelte.js';
+  import { settings } from '../settings.svelte.js';
+  import { toasts } from '../toast.svelte.js';
+  import {
+    EXPORT_KINDS,
+    exportGates,
+    type Fix,
+    HEADER_LABEL,
+    type Header,
+    KIND_LABEL,
+    type Reason,
+    reasonOf,
+    THEME_LABEL,
+    type Theme,
+  } from './export.js';
+  import type { ChartLang, ChartProvider } from './language.js';
+  import { exportOptions, pictureState } from './picture-state.svelte.js';
+
+  interface Props {
+    entity: EntityView;
+    consent: EntityConsentState;
+    provider: ChartProvider;
+    /** The date the page reads the chart at. */
+    asOf: string;
+    /** The language of the charts on the page. */
+    language: ChartLang;
+    /** The western chart has houses (a birth place is recorded and calculable): only then can angles be in the picture. */
+    housesOk?: boolean;
+  }
+  let { entity, consent, provider, asOf, language, housesOk = false }: Props = $props();
+  const uid = $props.id();
+  const picture = pictureState();
+
+  /** A change waits this long before the preview is asked for again; the first request after opening goes at once. */
+  const DEBOUNCE_MS = 300;
+  /** "One at a time" is answered again this many times (after Retry-After) before it is shown as a failure. */
+  const BUSY_TRIES = 8;
+
+  let open = $state(false);
+  let pick = $state<ChartExportKind>('bazi-pillars');
+  let header = $state<Header>('minimal');
+  let theme = $state<Theme>('light');
+  let nonce = $state(0);
+
+  const kinds = $derived(EXPORT_KINDS[provider]);
+  const kind = $derived<ChartExportKind>(kinds.includes(pick) ? pick : (kinds[0] ?? 'western'));
+  const gates = $derived(exportGates(consent, settings.current));
+  // Everything sent is a bounded choice; the options are what the picture on the page shows now.
+  const body = $derived<ChartExportBody>({
+    chart: kind,
+    format: 'svg',
+    theme,
+    header,
+    as_of: asOf,
+    language,
+    options: exportOptions(kind, picture),
+  });
+  // The preview is asked for again only when this really changes.
+  const requestKey = $derived(open ? JSON.stringify([body, nonce]) : '');
+
+  let previewUrl = $state<string | null>(null);
+  let status = $state<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  let reason = $state<Reason | null>(null);
+  let waiting = $state(false);
+  let said = $state('');
+  let downloading = $state(false);
+  let failure = $state<Reason | null>(null);
+  let held: string | null = null;
+  let fresh = true;
+  let previewCtl: AbortController | undefined;
+  let downloadCtl: AbortController | undefined;
+
+  function swapUrl(next: string | null) {
+    if (held) URL.revokeObjectURL(held);
+    held = next;
+    previewUrl = next;
+  }
+
+  const sleep = (ms: number, signal: AbortSignal) =>
+    new Promise<void>((done, stop) => {
+      const timer = setTimeout(done, ms);
+      signal.addEventListener(
+        'abort',
+        () => {
+          clearTimeout(timer);
+          stop(signal.reason);
+        },
+        { once: true },
+      );
+    });
+
+  /** The route, again after Retry-After while another picture is being made (a refusal is never retried). */
+  async function fetchFile(request: ChartExportBody, signal: AbortSignal): Promise<FileAnswer> {
+    for (let tries = 1; ; tries++) {
+      try {
+        return await postChartFile(entity.id, request, signal);
+      } catch (e) {
+        if (!isBusy(e) || tries >= BUSY_TRIES) throw e;
+        waiting = true;
+        await sleep((e.retryAfterS ?? 1) * 1000, signal);
+        waiting = false;
+      }
+    }
+  }
+
+  async function makePreview(request: ChartExportBody, signal: AbortSignal) {
+    try {
+      const file = await fetchFile({ ...request, preview: true }, signal);
+      if (signal.aborted) return;
+      swapUrl(URL.createObjectURL(file.blob));
+      status = 'ready';
+      reason = null;
+      said = t('charts.export.updated');
+    } catch (e) {
+      if (signal.aborted) return;
+      // A picture that is no longer what the choices say is not left on screen.
+      swapUrl(null);
+      reason = reasonOf(e, gates, entity.name);
+      status = 'failed';
+      said = t(reason.key, reason.params);
+    } finally {
+      waiting = false;
+    }
+  }
+
+  // On open and on every change of a choice: the same bytes the download would be, through the same gates, writing nothing.
+  $effect(() => {
+    if (!requestKey) return;
+    const request = untrack(() => body);
+    const ctl = new AbortController();
+    previewCtl = ctl;
+    status = 'loading';
+    said = '';
+    const timer = setTimeout(() => void makePreview(request, ctl.signal), fresh ? 0 : DEBOUNCE_MS);
+    fresh = false;
+    return () => {
+      clearTimeout(timer);
+      ctl.abort();
+    };
+  });
+
+  function closed() {
+    open = false;
+    fresh = true;
+    previewCtl?.abort();
+    downloadCtl?.abort();
+    swapUrl(null);
+    status = 'idle';
+    reason = null;
+    failure = null;
+    waiting = false;
+    downloading = false;
+    said = '';
+  }
+  $effect(() => () => swapUrl(null));
+
+  function stopWaiting() {
+    if (downloading) downloadCtl?.abort();
+    else {
+      previewCtl?.abort();
+      swapUrl(null);
+      reason = { key: 'charts.export.err.other', fixes: [], refusal: false };
+      status = 'failed';
+    }
+    waiting = false;
+  }
+
+  function save(file: FileAnswer) {
+    const href = URL.createObjectURL(file.blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = file.filename ?? 'seshatlas-picture.svg';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    // shortcut: the address is let go after a minute, when the browser has surely taken the file; a click can not tell us sooner.
+    setTimeout(() => URL.revokeObjectURL(href), 60_000);
+    return link.download;
+  }
+
+  async function download() {
+    if (downloading || status !== 'ready') return;
+    downloading = true;
+    failure = null;
+    const ctl = new AbortController();
+    downloadCtl = ctl;
+    try {
+      // The only call that writes the record, and the record exists only if the file came back.
+      const file = await fetchFile({ ...body, preview: false }, ctl.signal);
+      const name = save(file);
+      toasts.show(t('charts.export.saved', { file: name }), { tone: 'success' });
+      open = false;
+    } catch (e) {
+      failure = ctl.signal.aborted
+        ? { key: 'charts.export.err.other', fixes: [], refusal: false }
+        : reasonOf(e, gates, entity.name);
+    } finally {
+      downloading = false;
+      waiting = false;
+    }
+  }
+
+  const href = (fix: Fix) =>
+    fix === 'consent' || fix === 'exports'
+      ? '#consent'
+      : `${resolve('/settings')}#${fix === 'privacy' ? 'privacy' : 'defaults'}`;
+  const fixLabel = (fix: Fix) =>
+    fix === 'consent'
+      ? t('charts.copy.consentLink')
+      : fix === 'exports'
+        ? t('charts.copy.exportsLink')
+        : fix === 'privacy'
+          ? t('charts.copy.privacyLink')
+          : t('charts.export.fix.defaults');
+
+  const HEADERS = ['minimal', 'label', 'full'] as const;
+  const THEMES = ['light', 'dark', 'print'] as const;
+  const WHY_FIXES = ['privacy', 'defaults'] as const;
+  const HINT: Record<Header, MessageKey> = {
+    minimal: 'charts.export.header.minimalHint',
+    label: 'charts.export.header.labelHint',
+    full: 'charts.export.header.fullHint',
+  };
+  const describedBy = (h: Header, blocked: boolean) =>
+    blocked ? `${uid}-hint-${h} ${uid}-why` : `${uid}-hint-${h}`;
+  const fullBlocked = $derived(!gates.place);
+  const alt = $derived(
+    t('charts.export.previewAlt', {
+      kind: t(KIND_LABEL[kind]),
+      theme: t(THEME_LABEL[theme]),
+      header: t(HEADER_LABEL[header]),
+    }),
+  );
+  const planetsOnly = $derived(kind === 'western' && housesOk && !gates.place);
+  const angles = $derived(kind === 'western' && housesOk && gates.place);
+</script>
+
+<Button icon="download" onclick={() => (open = true)}>{t('charts.export.button')}</Button>
+
+<Dialog bind:open title={t('charts.export.title')} description={t('charts.export.lead')} size="lg" onclose={closed}>
+  {#if open}
+    <div class="grid">
+      <div class="controls">
+        <fieldset disabled={downloading}>
+          {#if kinds.length > 1}
+            <div class="group">
+              <p class="legend" id="{uid}-pick">{t('charts.export.pick')}</p>
+              <div class="row" role="radiogroup" aria-labelledby="{uid}-pick">
+                {#each kinds as k (k)}
+                  <label class="chip"><input type="radio" name="{uid}-pick" value={k} checked={kind === k} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
+                {/each}
+              </div>
+            </div>
+          {/if}
+
+          <div class="group">
+            <p class="legend" id="{uid}-header">{t('charts.export.header')}</p>
+            <div role="radiogroup" aria-labelledby="{uid}-header" class="options">
+              {#each HEADERS as h (h)}
+                {@const blocked = h === 'full' && fullBlocked}
+                <label class="opt" class:off={blocked}>
+                  <input
+                    type="radio"
+                    name="{uid}-header"
+                    value={h}
+                    checked={header === h}
+                    disabled={blocked}
+                    aria-describedby={describedBy(h, blocked)}
+                    onchange={() => (header = h)}
+                  />
+                  <span class="name">{t(HEADER_LABEL[h])}</span>
+                  <span class="hint" id="{uid}-hint-{h}">{t(HINT[h])}</span>
+                </label>
+              {/each}
+            </div>
+            {#if fullBlocked}
+              <p class="why" id="{uid}-why">
+                {t('charts.export.refused.header')}
+                <span class="fixes">
+                  {#each WHY_FIXES as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
+                </span>
+              </p>
+            {/if}
+          </div>
+
+          <div class="group">
+            <p class="legend" id="{uid}-theme">{t('charts.export.theme')}</p>
+            <div class="row" role="radiogroup" aria-labelledby="{uid}-theme" aria-describedby="{uid}-theme-hint">
+              {#each THEMES as th (th)}
+                <label class="chip"><input type="radio" name="{uid}-theme" value={th} checked={theme === th} onchange={() => (theme = th)} /><span>{t(THEME_LABEL[th])}</span></label>
+              {/each}
+            </div>
+            <p class="hint" id="{uid}-theme-hint">{t('charts.export.themeHint')}</p>
+          </div>
+        </fieldset>
+        <p class="hint">{t('charts.export.same')}</p>
+      </div>
+
+      <section class="preview" aria-labelledby="{uid}-pv">
+        <h3 id="{uid}-pv">{t('charts.export.preview')}</h3>
+        <div class="stage" aria-busy={status === 'loading'}>
+          {#if previewUrl}<img class:dim={status === 'loading'} src={previewUrl} {alt} />{/if}
+          {#if waiting}
+            <p class="state">{t('charts.export.busy')} <Button size="sm" variant="ghost" onclick={stopWaiting}>{t('charts.export.stopWaiting')}</Button></p>
+          {:else if status === 'loading'}
+            <p class="state">{t('charts.export.loading')}</p>
+          {/if}
+          {#if status === 'failed' && reason}
+            <div class="problem" role="alert">
+              <p>{t(reason.key, reason.params)}</p>
+              {#if reason.fixes.length}
+                <p class="fixes">{#each reason.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
+              {/if}
+              {#if !reason.refusal}<Button size="sm" onclick={() => nonce++}>{t('common.retry')}</Button>{/if}
+            </div>
+          {/if}
+        </div>
+      </section>
+
+      <section class="leaves" aria-labelledby="{uid}-lv">
+        <h3 id="{uid}-lv">{t('charts.export.leaves')}</h3>
+        {#if planetsOnly}<p class="note">{t('charts.export.planetsOnly')}</p>{/if}
+        <ul>
+          <li>{t('charts.export.leaves.birth', { header })}</li>
+          {#if header === 'full'}<li>{t('charts.export.leaves.written')}</li>{/if}
+          {#if kind === 'ziwei'}<li>{t('charts.export.leaves.ziwei')}</li>{/if}
+          {#if angles}<li>{t('charts.export.leaves.angles')}</li>{/if}
+          <li>{t('charts.export.leaves.anyone')}</li>
+          <li>{t('charts.export.leaves.record')}</li>
+          <li>{t('charts.export.leaves.clean', { header })}</li>
+        </ul>
+      </section>
+
+      {#if failure}
+        <div class="problem wide" role="alert">
+          <p>{t(failure.key, failure.params)} {t('charts.export.notSaved')}</p>
+          {#if failure.fixes.length}
+            <p class="fixes">{#each failure.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
+          {/if}
+        </div>
+      {/if}
+      <span class="visually-hidden" role="status">{said}</span>
+    </div>
+  {/if}
+  {#snippet footer()}
+    <Button variant="ghost" onclick={() => (open = false)}>{t('common.cancel')}</Button>
+    <Button
+      variant="primary"
+      icon="download"
+      loading={downloading}
+      disabled={status !== 'ready'}
+      onclick={download}>{t('charts.export.download')}</Button>
+  {/snippet}
+</Dialog>
+
+<style>
+  .grid {
+    display: grid;
+    gap: var(--sp-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+      align-items: start;
+    }
+    .leaves,
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+  }
+  .legend {
+    font-weight: 600;
+    margin-bottom: var(--sp-2);
+  }
+  .options,
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .opt {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--sp-2);
+    align-items: start;
+    min-height: var(--tap);
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-md);
+    background: var(--c-paper-raised);
+  }
+  .opt:has(input:checked) {
+    border-color: var(--c-accent);
+  }
+  .opt:has(input:focus-visible),
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--c-focus, var(--c-accent));
+    outline-offset: 2px;
+  }
+  .opt.off {
+    opacity: 0.7;
+  }
+  .opt .hint {
+    grid-column: 2;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: var(--tap);
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-md);
+    background: var(--c-paper-raised);
+  }
+  .chip:has(input:checked) {
+    border-color: var(--c-accent);
+  }
+  .hint {
+    color: var(--c-ink-muted);
+    font-size: var(--fs-sm);
+  }
+  .why,
+  .note,
+  .problem,
+  .state {
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    background: var(--c-paper-sunken);
+    font-size: var(--fs-sm);
+  }
+  .note {
+    background: var(--c-warning-soft);
+  }
+  .problem {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    border: 1px solid var(--c-line);
+  }
+  .fixes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-4);
+  }
+  .fixes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .preview {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-height: 8rem;
+    min-width: 0;
+    overflow: auto;
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-md);
+    background: var(--c-paper-sunken);
+    padding: var(--sp-2);
+  }
+  .stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 70dvh;
+    object-fit: contain;
+  }
+  .stage img.dim {
+    opacity: 0.45;
+  }
+  .stage .state,
+  .stage .problem {
+    background: transparent;
+    padding: var(--sp-2);
+  }
+  .leaves ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding-left: var(--sp-5);
+    font-size: var(--fs-sm);
+  }
+  h3 {
+    font-size: var(--fs-md);
+    margin-bottom: var(--sp-2);
+  }
+  @media (forced-colors: active) {
+    .opt,
+    .chip,
+    .stage,
+    .problem {
+      border-color: CanvasText;
+    }
+    .opt:has(input:checked),
+    .chip:has(input:checked) {
+      border-width: 3px;
+    }
+  }
+</style>

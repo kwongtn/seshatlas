@@ -1,0 +1,54 @@
+// What the pictures on the page are showing right now, handed up to the Charts section by context so the "Save as a picture"
+// dialog sends exactly that (ADR-0073): the Western layers and detail, the 紫微 period, layout, 神煞 rows and 飞化 palace, the
+// 八字 pillar order. Each picture publishes its own live choices and withdraws them when it goes. Bounded values only: the
+// dialog never sends a string, and nothing here is a setting of its own.
+import type { ChartExportBody } from '@seshatlas/core';
+import { getContext, setContext } from 'svelte';
+
+type Options = NonNullable<ChartExportBody['options']>;
+
+export interface PictureState {
+  /** `glyphs` when the written details are off. `layers` has every layer, on or off, as the picture has it. */
+  western: { density: 'glyphs' | 'labelled'; layers: NonNullable<Options['layers']> } | null;
+  ziwei: {
+    period: NonNullable<Options['period']>;
+    layout: 'horizontal' | 'vertical';
+    gods: boolean;
+    /** The palace (0 is 寅) whose 飞化 lines are drawn, when one is pinned. */
+    flyFrom?: number | undefined;
+  } | null;
+  bazi: { order: 'ltr' | 'rtl' } | null;
+}
+
+const KEY = Symbol('seshatlas.picture-state');
+
+/** Set by the Charts section for everything below it. */
+export function providePictureState(): PictureState {
+  const state = $state<PictureState>({ western: null, ziwei: null, bazi: null });
+  setContext(KEY, state);
+  return state;
+}
+
+/** The section's state, or undefined where a picture is shown on its own (the print view, a test). */
+export const pictureState = (): PictureState | undefined => getContext<PictureState>(KEY);
+
+/** The `options` of the export request for one picture: what it shows now, or `{}` (the defaults) when nothing was published. */
+export function exportOptions(
+  kind: ChartExportBody['chart'],
+  state: PictureState | undefined,
+): Options {
+  if (!state) return {};
+  if (kind === 'western' && state.western)
+    return { density: state.western.density, layers: { ...state.western.layers } };
+  if (kind === 'ziwei' && state.ziwei) {
+    const z = state.ziwei;
+    return {
+      period: z.period,
+      layout: z.layout,
+      gods: z.gods,
+      ...(z.flyFrom === undefined ? {} : { fly_from: z.flyFrom }),
+    };
+  }
+  if (kind === 'bazi-pillars' && state.bazi) return { order: state.bazi.order };
+  return {};
+}
