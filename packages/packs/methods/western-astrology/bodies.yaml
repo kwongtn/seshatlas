@@ -1,0 +1,29 @@
+# The bodies, points and angles the western chart can show, in display order. `id` must be one the ephemeris code knows
+# (planets, north_node, south_node, lilith, chiron, ceres, pallas, juno, vesta, and the angles asc, mc, dsc, ic, vertex);
+# a pack cannot add a new body, it can rename, reorder or hide the known ones. `group`: planet | point | asteroid | angle.
+# `default: true` = shown unless the person turns it off; `aspects: false` = takes part in no aspect.
+# Chiron and the asteroids need Swiss Ephemeris data files (ephemeris/ in the data folder). Angles need a birth place.
+bodies:
+  - { id: sun, group: planet, default: true, names: { en: Sun, zh-CN: 太阳, zh-TW: 太陽 } }
+  - { id: moon, group: planet, default: true, names: { en: Moon, zh-CN: 月亮, zh-TW: 月亮 } }
+  - { id: mercury, group: planet, default: true, names: { en: Mercury, zh-CN: 水星, zh-TW: 水星 } }
+  - { id: venus, group: planet, default: true, names: { en: Venus, zh-CN: 金星, zh-TW: 金星 } }
+  - { id: mars, group: planet, default: true, names: { en: Mars, zh-CN: 火星, zh-TW: 火星 } }
+  - { id: jupiter, group: planet, default: true, names: { en: Jupiter, zh-CN: 木星, zh-TW: 木星 } }
+  - { id: saturn, group: planet, default: true, names: { en: Saturn, zh-CN: 土星, zh-TW: 土星 } }
+  - { id: uranus, group: planet, default: true, names: { en: Uranus, zh-CN: 天王星, zh-TW: 天王星 } }
+  - { id: neptune, group: planet, default: true, names: { en: Neptune, zh-CN: 海王星, zh-TW: 海王星 } }
+  - { id: pluto, group: planet, default: true, names: { en: Pluto, zh-CN: 冥王星, zh-TW: 冥王星 } }
+  - { id: north_node, group: point, default: true, names: { en: North Node, zh-CN: 北交点, zh-TW: 北交點 } }
+  - { id: south_node, group: point, default: true, aspects: false, names: { en: South Node, zh-CN: 南交点, zh-TW: 南交點 } }
+  - { id: lilith, group: point, default: false, names: { en: Black Moon Lilith, zh-CN: 黑月莉莉丝, zh-TW: 黑月莉莉絲 } }
+  - { id: chiron, group: asteroid, default: false, names: { en: Chiron, zh-CN: 凯龙星, zh-TW: 凱龍星 } }
+  - { id: ceres, group: asteroid, default: false, names: { en: Ceres, zh-CN: 谷神星, zh-TW: 穀神星 } }
+  - { id: pallas, group: asteroid, default: false, names: { en: Pallas, zh-CN: 智神星, zh-TW: 智神星 } }
+  - { id: juno, group: asteroid, default: false, names: { en: Juno, zh-CN: 婚神星, zh-TW: 婚神星 } }
+  - { id: vesta, group: asteroid, default: false, names: { en: Vesta, zh-CN: 灶神星, zh-TW: 灶神星 } }
+  - { id: asc, group: angle, default: true, names: { en: Ascendant, zh-CN: 上升点, zh-TW: 上升點 } }
+  - { id: mc, group: angle, default: true, names: { en: Midheaven, zh-CN: 天顶, zh-TW: 天頂 } }
+  - { id: dsc, group: angle, default: true, aspects: false, names: { en: Descendant, zh-CN: 下降点, zh-TW: 下降點 } }
+  - { id: ic, group: angle, default: true, aspects: false, names: { en: Imum Coeli, zh-CN: 天底, zh-TW: 天底 } }
+  - { id: vertex, group: angle, default: true, names: { en: Vertex, zh-CN: 宿命点, zh-TW: 宿命點 } }

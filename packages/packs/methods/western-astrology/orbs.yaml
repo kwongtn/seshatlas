@@ -1,0 +1,21 @@
+# Orb presets. The person picks one (the one marked `default: true` is used otherwise).
+#   by: aspect  `orbs` maps an aspect id to its orb in degrees; the same orb for every body. Only the aspects listed are used.
+#   by: body    `body_orbs` gives each body a full orb (`default` for the others); two bodies are in aspect when the
+#               distance from the exact angle is at most half the orb of one plus half the orb of the other (moieties,
+#               after Lilly). `aspects` lists the aspect ids used.
+# Orbs are 0 to 30 degrees. Minor aspects in a preset are used only when the person turns minor aspects on.
+presets:
+  - id: modern
+    default: true
+    names: { en: Modern, zh-CN: 现代, zh-TW: 現代 }
+    by: aspect
+    orbs: { conjunction: 8, opposition: 8, trine: 8, square: 7, sextile: 5, quincunx: 3, semi-sextile: 2, semi-square: 2, sesquiquadrate: 2, quintile: 2, biquintile: 2 }
+  - id: traditional
+    names: { en: Traditional (Lilly moieties), zh-CN: 传统（利利半容许度）, zh-TW: 傳統（利利半容許度） }
+    by: body
+    aspects: [conjunction, sextile, square, trine, opposition]
+    body_orbs: { default: 5, sun: 15, moon: 12, saturn: 9, jupiter: 9, mars: 7, venus: 7, mercury: 7 }
+  - id: tight
+    names: { en: Tight, zh-CN: 紧密, zh-TW: 緊密 }
+    by: aspect
+    orbs: { conjunction: 3, opposition: 3, trine: 3, square: 3, sextile: 2, quincunx: 1, semi-sextile: 1, semi-square: 1, sesquiquadrate: 1, quintile: 1, biquintile: 1 }

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "I Ching cast",
+  "type": "object",
+  "required": ["lines", "technique"],
+  "additionalProperties": false,
+  "properties": {
+    "technique": { "enum": ["three-coin", "yarrow", "marbles", "dice", "other"] },
+    "lines": {
+      "description": "Six line values, bottom line first. 6 = old yin (changing), 7 = young yang, 8 = young yin, 9 = old yang (changing).",
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "enum": [6, 7, 8, 9] }
+    },
+    "note": { "type": "string" }
+  }
+}

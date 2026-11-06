@@ -1,0 +1,142 @@
+# English keyword meanings for the Elder Futhark: brief original wording of the modern divinatory senses (CC0).
+# Authors differ, especially on merkstave. The nine symmetric runes have no reversed text. The blank rune has none.
+# Put your own meanings in a personal overlay.
+schema: seshatlas/meanings/v1
+deck: elder-futhark
+locale: en
+cards:
+  fehu:
+    keywords: [ wealth, resources, abundance, flow of possessions, loss, scarcity, greed, stagnation ]
+    text: "Wealth, resources, abundance, flow of possessions."
+    by_orientation:
+      upright: "Wealth, resources, abundance, flow of possessions."
+      reversed: "Loss, scarcity, greed, stagnation."
+  uruz:
+    keywords: [ strength, vitality, health, endurance, raw power, weakness, missed chance, ill health, misapplied force ]
+    text: "Strength, vitality, health, endurance, raw power."
+    by_orientation:
+      upright: "Strength, vitality, health, endurance, raw power."
+      reversed: "Weakness, missed chance, ill health, misapplied force."
+  thurisaz:
+    keywords: [ defence, threshold, thorn, conflict, catalyst, danger, vulnerability, compulsion, poor judgement ]
+    text: "Defence, threshold, thorn, conflict, catalyst."
+    by_orientation:
+      upright: "Defence, threshold, thorn, conflict, catalyst."
+      reversed: "Danger, vulnerability, compulsion, poor judgement."
+  ansuz:
+    keywords: [ communication, message, insight, inspiration, speech, misunderstanding, manipulation, poor counsel ]
+    text: "Communication, message, insight, inspiration, speech."
+    by_orientation:
+      upright: "Communication, message, insight, inspiration, speech."
+      reversed: "Misunderstanding, manipulation, poor counsel."
+  raidho:
+    keywords: [ journey, movement, rhythm, right action, travel, disruption, delay, rigidity, a journey gone wrong ]
+    text: "Journey, movement, rhythm, right action, travel."
+    by_orientation:
+      upright: "Journey, movement, rhythm, right action, travel."
+      reversed: "Disruption, delay, rigidity, a journey gone wrong."
+  kenaz:
+    keywords: [ torch, knowledge, craft, illumination, creativity, fading light, lost creativity, breakdown, instability ]
+    text: "Torch, knowledge, craft, illumination, creativity."
+    by_orientation:
+      upright: "Torch, knowledge, craft, illumination, creativity."
+      reversed: "Fading light, lost creativity, breakdown, instability."
+  gebo:
+    keywords: [ gift, exchange, partnership, balance, generosity ]
+    text: "Gift, exchange, partnership, balance, generosity."
+    by_orientation:
+      upright: "Gift, exchange, partnership, balance, generosity."
+  wunjo:
+    keywords: [ joy, fellowship, harmony, comfort, fulfilment, sorrow, alienation, strife, delayed joy ]
+    text: "Joy, fellowship, harmony, comfort, fulfilment."
+    by_orientation:
+      upright: "Joy, fellowship, harmony, comfort, fulfilment."
+      reversed: "Sorrow, alienation, strife, delayed joy."
+  hagalaz:
+    keywords: [ hail, disruption, forces beyond control, upheaval, clearing ]
+    text: "Hail, disruption, forces beyond control, upheaval, clearing."
+    by_orientation:
+      upright: "Hail, disruption, forces beyond control, upheaval, clearing."
+  nauthiz:
+    keywords: [ need, constraint, necessity, endurance, friction ]
+    text: "Need, constraint, necessity, endurance, friction."
+    by_orientation:
+      upright: "Need, constraint, necessity, endurance, friction."
+  isa:
+    keywords: [ ice, stillness, pause, standstill, concentration ]
+    text: "Ice, stillness, pause, standstill, concentration."
+    by_orientation:
+      upright: "Ice, stillness, pause, standstill, concentration."
+  jera:
+    keywords: [ year, harvest, cycle, reward, patient work ]
+    text: "Year, harvest, cycle, reward, patient work."
+    by_orientation:
+      upright: "Year, harvest, cycle, reward, patient work."
+  eihwaz:
+    keywords: [ yew, endurance, defence, continuity, the axis between worlds ]
+    text: "Yew, endurance, defence, continuity, the axis between worlds."
+    by_orientation:
+      upright: "Yew, endurance, defence, continuity, the axis between worlds."
+  perthro:
+    keywords: [ lot-cup, chance, mystery, fate, hidden things, stagnation, hidden loss, disappointment ]
+    text: "Lot-cup, chance, mystery, fate, hidden things."
+    by_orientation:
+      upright: "Lot-cup, chance, mystery, fate, hidden things."
+      reversed: "Stagnation, hidden loss, disappointment."
+  algiz:
+    keywords: [ protection, guardianship, defence, higher connection, alertness, vulnerability, hidden danger, loss of protection ]
+    text: "Protection, guardianship, defence, higher connection, alertness."
+    by_orientation:
+      upright: "Protection, guardianship, defence, higher connection, alertness."
+      reversed: "Vulnerability, hidden danger, loss of protection."
+  sowilo:
+    keywords: [ sun, success, wholeness, vitality, guidance ]
+    text: "Sun, success, wholeness, vitality, guidance."
+    by_orientation:
+      upright: "Sun, success, wholeness, vitality, guidance."
+  tiwaz:
+    keywords: [ justice, honour, courage, sacrifice, victory, injustice, imbalance, loss of nerve, defeat ]
+    text: "Justice, honour, courage, sacrifice, victory."
+    by_orientation:
+      upright: "Justice, honour, courage, sacrifice, victory."
+      reversed: "Injustice, imbalance, loss of nerve, defeat."
+  berkano:
+    keywords: [ birch, growth, renewal, birth, nurture, stalled growth, family strain, neglect ]
+    text: "Birch, growth, renewal, birth, nurture."
+    by_orientation:
+      upright: "Birch, growth, renewal, birth, nurture."
+      reversed: "Stalled growth, family strain, neglect."
+  ehwaz:
+    keywords: [ horse, trust, partnership, steady progress, loyalty, mistrust, restlessness, haste, bad timing ]
+    text: "Horse, trust, partnership, steady progress, loyalty."
+    by_orientation:
+      upright: "Horse, trust, partnership, steady progress, loyalty."
+      reversed: "Mistrust, restlessness, haste, bad timing."
+  mannaz:
+    keywords: [ the human being, self, community, cooperation, awareness, isolation, self-deception, hostility, dependence ]
+    text: "The human being, self, community, cooperation, awareness."
+    by_orientation:
+      upright: "The human being, self, community, cooperation, awareness."
+      reversed: "Isolation, self-deception, hostility, dependence."
+  laguz:
+    keywords: [ water, flow, intuition, the unconscious, renewal, confusion, fear, poor judgement, drifting ]
+    text: "Water, flow, intuition, the unconscious, renewal."
+    by_orientation:
+      upright: "Water, flow, intuition, the unconscious, renewal."
+      reversed: "Confusion, fear, poor judgement, drifting."
+  ingwaz:
+    keywords: [ Ing, fertility, gestation, potential, completion ]
+    text: "Ing, fertility, gestation, potential, completion."
+    by_orientation:
+      upright: "Ing, fertility, gestation, potential, completion."
+  dagaz:
+    keywords: [ day, breakthrough, awakening, transformation, clarity ]
+    text: "Day, breakthrough, awakening, transformation, clarity."
+    by_orientation:
+      upright: "Day, breakthrough, awakening, transformation, clarity."
+  othala:
+    keywords: [ heritage, home, inheritance, ancestors, belonging, loss of home, prejudice, clinging to the past, rootlessness ]
+    text: "Heritage, home, inheritance, ancestors, belonging."
+    by_orientation:
+      upright: "Heritage, home, inheritance, ancestors, belonging."
+      reversed: "Loss of home, prejudice, clinging to the past, rootlessness."

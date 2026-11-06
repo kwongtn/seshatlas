@@ -1,0 +1,67 @@
+schema: seshatlas/method-data/v1
+method: iching
+trigrams:
+  - {
+      key: qian,
+      name: { zh: "乾", en: "Heaven" },
+      symbol: "☰",
+      lines: [1, 1, 1],
+      attribute: { zh: "健", en: "strong" },
+      family: { zh: "父", en: "father" },
+    }
+  - {
+      key: dui,
+      name: { zh: "兑", en: "Lake" },
+      symbol: "☱",
+      lines: [1, 1, 0],
+      attribute: { zh: "悦", en: "joyous" },
+      family: { zh: "少女", en: "youngest daughter" },
+    }
+  - {
+      key: li,
+      name: { zh: "离", en: "Fire" },
+      symbol: "☲",
+      lines: [1, 0, 1],
+      attribute: { zh: "丽", en: "clinging" },
+      family: { zh: "中女", en: "middle daughter" },
+    }
+  - {
+      key: zhen,
+      name: { zh: "震", en: "Thunder" },
+      symbol: "☳",
+      lines: [1, 0, 0],
+      attribute: { zh: "动", en: "arousing" },
+      family: { zh: "长男", en: "eldest son" },
+    }
+  - {
+      key: xun,
+      name: { zh: "巽", en: "Wind" },
+      symbol: "☴",
+      lines: [0, 1, 1],
+      attribute: { zh: "入", en: "gentle" },
+      family: { zh: "长女", en: "eldest daughter" },
+    }
+  - {
+      key: kan,
+      name: { zh: "坎", en: "Water" },
+      symbol: "☵",
+      lines: [0, 1, 0],
+      attribute: { zh: "陷", en: "abysmal" },
+      family: { zh: "中男", en: "middle son" },
+    }
+  - {
+      key: gen,
+      name: { zh: "艮", en: "Mountain" },
+      symbol: "☶",
+      lines: [0, 0, 1],
+      attribute: { zh: "止", en: "still" },
+      family: { zh: "少男", en: "youngest son" },
+    }
+  - {
+      key: kun,
+      name: { zh: "坤", en: "Earth" },
+      symbol: "☷",
+      lines: [0, 0, 0],
+      attribute: { zh: "顺", en: "receptive" },
+      family: { zh: "母", en: "mother" },
+    }

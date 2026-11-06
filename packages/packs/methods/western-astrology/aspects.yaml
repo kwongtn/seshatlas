@@ -1,0 +1,14 @@
+# Aspects the western chart can look for. `angle` is the separation in degrees (0 to 180); `kind` is major or minor
+# (minor aspects are used only when the person turns them on). A preset in orbs.yaml chooses which of these are used.
+aspects:
+  - { id: conjunction, angle: 0, kind: major, names: { en: conjunction, zh-CN: 合相, zh-TW: 合相 } }
+  - { id: semi-sextile, angle: 30, kind: minor, names: { en: semi-sextile, zh-CN: 半六分相, zh-TW: 半六分相 } }
+  - { id: semi-square, angle: 45, kind: minor, names: { en: semi-square, zh-CN: 半四分相, zh-TW: 半四分相 } }
+  - { id: sextile, angle: 60, kind: major, names: { en: sextile, zh-CN: 六分相, zh-TW: 六分相 } }
+  - { id: quintile, angle: 72, kind: minor, names: { en: quintile, zh-CN: 五分相, zh-TW: 五分相 } }
+  - { id: square, angle: 90, kind: major, names: { en: square, zh-CN: 四分相, zh-TW: 四分相 } }
+  - { id: trine, angle: 120, kind: major, names: { en: trine, zh-CN: 三分相, zh-TW: 三分相 } }
+  - { id: sesquiquadrate, angle: 135, kind: minor, names: { en: sesquiquadrate, zh-CN: 补八分相, zh-TW: 補八分相 } }
+  - { id: biquintile, angle: 144, kind: minor, names: { en: biquintile, zh-CN: 双五分相, zh-TW: 雙五分相 } }
+  - { id: quincunx, angle: 150, kind: minor, names: { en: quincunx, zh-CN: 十二分之五相, zh-TW: 十二分之五相 } }
+  - { id: opposition, angle: 180, kind: major, names: { en: opposition, zh-CN: 对分相, zh-TW: 對分相 } }

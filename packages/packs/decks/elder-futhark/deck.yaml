@@ -1,0 +1,161 @@
+# Hand-maintained pack data (not generated). Personal changes belong in an overlay pack (SPEC 6.4).
+schema: seshatlas/deck/v1
+id: elder-futhark
+version: 1.0.0
+name: { en: "Elder Futhark" }
+description: { en: "The 24 Elder Futhark runes in their three aettir, plus an optional blank rune. Names, glyphs and sounds only: no images.", zh-CN: "三个氏族（aett）的 24 个古弗萨克符文，另有可选的空白符文。仅含名称、字形与音值。" }
+publisher: builtin
+license: { spdx: "CC0-1.0", note: "Historic alphabet; traditional meanings written as brief original keywords. The blank rune is a modern addition." }
+export_policy: { share_pack: true, images_in_bundle: false, meanings_in_bundle: true }
+system: runes
+locales: [ en ]
+default_locale: en
+structure:
+  type: numbered
+  count: 24
+  extras: [ blank ]
+orientation_model:
+  type: binary
+  labels:
+    upright: { en: Upright }
+    reversed: { en: Merkstave }
+reading_conventions:
+  reversals: true
+  combination_based: false
+  notes:
+    en: "Nine runes are symmetric and cannot be reversed: Gebo, Hagalaz, Nauthiz, Isa, Jera, Eihwaz, Sowilo, Ingwaz, Dagaz."
+cards:
+  - key: fehu
+    canonical: "rune:elder:fehu"
+    name: { en: Fehu }
+    number: 1
+    correspondences: { glyph: "ᚠ", sound: "f", aett: freyr }
+  - key: uruz
+    canonical: "rune:elder:uruz"
+    name: { en: Uruz }
+    number: 2
+    correspondences: { glyph: "ᚢ", sound: "u", aett: freyr }
+  - key: thurisaz
+    canonical: "rune:elder:thurisaz"
+    name: { en: Thurisaz }
+    number: 3
+    correspondences: { glyph: "ᚦ", sound: "þ", aett: freyr }
+  - key: ansuz
+    canonical: "rune:elder:ansuz"
+    name: { en: Ansuz }
+    number: 4
+    correspondences: { glyph: "ᚨ", sound: "a", aett: freyr }
+  - key: raidho
+    canonical: "rune:elder:raidho"
+    name: { en: Raidho }
+    number: 5
+    correspondences: { glyph: "ᚱ", sound: "r", aett: freyr }
+  - key: kenaz
+    canonical: "rune:elder:kenaz"
+    name: { en: Kenaz }
+    number: 6
+    correspondences: { glyph: "ᚲ", sound: "k", aett: freyr }
+  - key: gebo
+    canonical: "rune:elder:gebo"
+    name: { en: Gebo }
+    number: 7
+    correspondences: { glyph: "ᚷ", sound: "g", aett: freyr }
+    reversible: false
+  - key: wunjo
+    canonical: "rune:elder:wunjo"
+    name: { en: Wunjo }
+    number: 8
+    correspondences: { glyph: "ᚹ", sound: "w", aett: freyr }
+  - key: hagalaz
+    canonical: "rune:elder:hagalaz"
+    name: { en: Hagalaz }
+    number: 9
+    correspondences: { glyph: "ᚺ", sound: "h", aett: hagal }
+    reversible: false
+  - key: nauthiz
+    canonical: "rune:elder:nauthiz"
+    name: { en: Nauthiz }
+    number: 10
+    correspondences: { glyph: "ᚾ", sound: "n", aett: hagal }
+    reversible: false
+  - key: isa
+    canonical: "rune:elder:isa"
+    name: { en: Isa }
+    number: 11
+    correspondences: { glyph: "ᛁ", sound: "i", aett: hagal }
+    reversible: false
+  - key: jera
+    canonical: "rune:elder:jera"
+    name: { en: Jera }
+    number: 12
+    correspondences: { glyph: "ᛃ", sound: "j", aett: hagal }
+    reversible: false
+  - key: eihwaz
+    canonical: "rune:elder:eihwaz"
+    name: { en: Eihwaz }
+    number: 13
+    correspondences: { glyph: "ᛇ", sound: "ï", aett: hagal }
+    reversible: false
+  - key: perthro
+    canonical: "rune:elder:perthro"
+    name: { en: Perthro }
+    number: 14
+    correspondences: { glyph: "ᛈ", sound: "p", aett: hagal }
+  - key: algiz
+    canonical: "rune:elder:algiz"
+    name: { en: Algiz }
+    number: 15
+    correspondences: { glyph: "ᛉ", sound: "z", aett: hagal }
+  - key: sowilo
+    canonical: "rune:elder:sowilo"
+    name: { en: Sowilo }
+    number: 16
+    correspondences: { glyph: "ᛊ", sound: "s", aett: hagal }
+    reversible: false
+  - key: tiwaz
+    canonical: "rune:elder:tiwaz"
+    name: { en: Tiwaz }
+    number: 17
+    correspondences: { glyph: "ᛏ", sound: "t", aett: tyr }
+  - key: berkano
+    canonical: "rune:elder:berkano"
+    name: { en: Berkano }
+    number: 18
+    correspondences: { glyph: "ᛒ", sound: "b", aett: tyr }
+  - key: ehwaz
+    canonical: "rune:elder:ehwaz"
+    name: { en: Ehwaz }
+    number: 19
+    correspondences: { glyph: "ᛖ", sound: "e", aett: tyr }
+  - key: mannaz
+    canonical: "rune:elder:mannaz"
+    name: { en: Mannaz }
+    number: 20
+    correspondences: { glyph: "ᛗ", sound: "m", aett: tyr }
+  - key: laguz
+    canonical: "rune:elder:laguz"
+    name: { en: Laguz }
+    number: 21
+    correspondences: { glyph: "ᛚ", sound: "l", aett: tyr }
+  - key: ingwaz
+    canonical: "rune:elder:ingwaz"
+    name: { en: Ingwaz }
+    number: 22
+    correspondences: { glyph: "ᛜ", sound: "ŋ", aett: tyr }
+    reversible: false
+  - key: dagaz
+    canonical: "rune:elder:dagaz"
+    name: { en: Dagaz }
+    number: 23
+    correspondences: { glyph: "ᛞ", sound: "d", aett: tyr }
+    reversible: false
+  - key: othala
+    canonical: "rune:elder:othala"
+    name: { en: Othala }
+    number: 24
+    correspondences: { glyph: "ᛟ", sound: "o", aett: tyr }
+  - key: blank
+    canonical: "rune:elder:blank"
+    name: { en: "Blank (Wyrd)" }
+    reversible: false
+    tags: [ optional ]

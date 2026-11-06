@@ -1,0 +1,19 @@
+# Tables written out by scripts/generate-chart-packs from iztro's own results (so applying them changes nothing); the schools and
+# method.yaml are hand-maintained. To change a table, make a copy under another id (docs/CHART-DATA-PACKS.md).
+schema: seshatlas/method/v1
+id: ziwei-default
+version: 1.0.0
+name: { en: "Zi Wei Dou Shu: common tables and schools", zh-CN: "紫微斗数：通行表与流派" }
+description: { en: "The brightness, auxiliary-star, minor-star and four-transformation tables of the common method, written out as data, and four named schools (common, Zhongzhou, year starts at 立春, late 子 hour keeps the day). Calculation tables only; nothing is interpreted.", zh-CN: "通行排盘法的亮度、辅星、杂曜与四化表（数据形式），以及四个流派：通行、中州派、立春为界、早晚子时分。仅为计算用表，不作解读。" }
+publisher: builtin
+license:
+  spdx: "MIT"
+  note: "The tables are read from iztro 2.6.4 (SylarLong, MIT) by a script. The star placement rules and 庙旺得利平不陷 tables themselves are traditional and are not claimed as anyone's expression."
+adapter: ziwei
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./brightness.yaml
+  - ./auxiliary-stars.yaml
+  - ./minor-stars.yaml
+  - ./transformations.yaml

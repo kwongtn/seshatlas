@@ -1,0 +1,294 @@
+# Hand-maintained pack data (not generated). Personal changes belong in an overlay pack (SPEC 6.4).
+schema: seshatlas/deck/v1
+id: playing-cards-52
+version: 1.0.0
+name: { en: "Playing cards (52 + jokers)", zh-CN: "扑克牌（52 + 鬼牌）" }
+description: { en: "A standard 52-card deck and two jokers for cartomancy. Card names only: no images and no meanings are shipped.", zh-CN: "用于纸牌占卜的标准 52 张牌与两张鬼牌。仅含牌名，不含图像与牌义。" }
+publisher: builtin
+license: { spdx: "CC0-1.0", note: "Card names and structure only; no images and no meanings shipped." }
+export_policy: { share_pack: true, images_in_bundle: false, meanings_in_bundle: true }
+system: playing-cards
+locales: [ en, zh-CN ]
+default_locale: en
+structure:
+  type: suits-ranks
+  suits: [ hearts, diamonds, clubs, spades ]
+  ranks: [ a, "2", "3", "4", "5", "6", "7", "8", "9", "10", j, q, k ]
+  extras: [ joker-red, joker-black ]
+  suit_names:
+    hearts: { en: Hearts, zh-CN: 红心 }
+    diamonds: { en: Diamonds, zh-CN: 方块 }
+    clubs: { en: Clubs, zh-CN: 梅花 }
+    spades: { en: Spades, zh-CN: 黑桃 }
+orientation_model:
+  type: none
+reading_conventions: { reversals: false, combination_based: true }
+cards:
+  - key: hearts-a
+    canonical: "playing:hearts:a"
+    name: { en: "Ace of Hearts", zh-CN: "红心A" }
+    suit: hearts
+    rank: a
+  - key: hearts-2
+    canonical: "playing:hearts:2"
+    name: { en: "Two of Hearts", zh-CN: "红心2" }
+    suit: hearts
+    rank: "2"
+  - key: hearts-3
+    canonical: "playing:hearts:3"
+    name: { en: "Three of Hearts", zh-CN: "红心3" }
+    suit: hearts
+    rank: "3"
+  - key: hearts-4
+    canonical: "playing:hearts:4"
+    name: { en: "Four of Hearts", zh-CN: "红心4" }
+    suit: hearts
+    rank: "4"
+  - key: hearts-5
+    canonical: "playing:hearts:5"
+    name: { en: "Five of Hearts", zh-CN: "红心5" }
+    suit: hearts
+    rank: "5"
+  - key: hearts-6
+    canonical: "playing:hearts:6"
+    name: { en: "Six of Hearts", zh-CN: "红心6" }
+    suit: hearts
+    rank: "6"
+  - key: hearts-7
+    canonical: "playing:hearts:7"
+    name: { en: "Seven of Hearts", zh-CN: "红心7" }
+    suit: hearts
+    rank: "7"
+  - key: hearts-8
+    canonical: "playing:hearts:8"
+    name: { en: "Eight of Hearts", zh-CN: "红心8" }
+    suit: hearts
+    rank: "8"
+  - key: hearts-9
+    canonical: "playing:hearts:9"
+    name: { en: "Nine of Hearts", zh-CN: "红心9" }
+    suit: hearts
+    rank: "9"
+  - key: hearts-10
+    canonical: "playing:hearts:10"
+    name: { en: "Ten of Hearts", zh-CN: "红心10" }
+    suit: hearts
+    rank: "10"
+  - key: hearts-j
+    canonical: "playing:hearts:j"
+    name: { en: "Jack of Hearts", zh-CN: "红心J" }
+    suit: hearts
+    rank: j
+  - key: hearts-q
+    canonical: "playing:hearts:q"
+    name: { en: "Queen of Hearts", zh-CN: "红心Q" }
+    suit: hearts
+    rank: q
+  - key: hearts-k
+    canonical: "playing:hearts:k"
+    name: { en: "King of Hearts", zh-CN: "红心K" }
+    suit: hearts
+    rank: k
+  - key: diamonds-a
+    canonical: "playing:diamonds:a"
+    name: { en: "Ace of Diamonds", zh-CN: "方块A" }
+    suit: diamonds
+    rank: a
+  - key: diamonds-2
+    canonical: "playing:diamonds:2"
+    name: { en: "Two of Diamonds", zh-CN: "方块2" }
+    suit: diamonds
+    rank: "2"
+  - key: diamonds-3
+    canonical: "playing:diamonds:3"
+    name: { en: "Three of Diamonds", zh-CN: "方块3" }
+    suit: diamonds
+    rank: "3"
+  - key: diamonds-4
+    canonical: "playing:diamonds:4"
+    name: { en: "Four of Diamonds", zh-CN: "方块4" }
+    suit: diamonds
+    rank: "4"
+  - key: diamonds-5
+    canonical: "playing:diamonds:5"
+    name: { en: "Five of Diamonds", zh-CN: "方块5" }
+    suit: diamonds
+    rank: "5"
+  - key: diamonds-6
+    canonical: "playing:diamonds:6"
+    name: { en: "Six of Diamonds", zh-CN: "方块6" }
+    suit: diamonds
+    rank: "6"
+  - key: diamonds-7
+    canonical: "playing:diamonds:7"
+    name: { en: "Seven of Diamonds", zh-CN: "方块7" }
+    suit: diamonds
+    rank: "7"
+  - key: diamonds-8
+    canonical: "playing:diamonds:8"
+    name: { en: "Eight of Diamonds", zh-CN: "方块8" }
+    suit: diamonds
+    rank: "8"
+  - key: diamonds-9
+    canonical: "playing:diamonds:9"
+    name: { en: "Nine of Diamonds", zh-CN: "方块9" }
+    suit: diamonds
+    rank: "9"
+  - key: diamonds-10
+    canonical: "playing:diamonds:10"
+    name: { en: "Ten of Diamonds", zh-CN: "方块10" }
+    suit: diamonds
+    rank: "10"
+  - key: diamonds-j
+    canonical: "playing:diamonds:j"
+    name: { en: "Jack of Diamonds", zh-CN: "方块J" }
+    suit: diamonds
+    rank: j
+  - key: diamonds-q
+    canonical: "playing:diamonds:q"
+    name: { en: "Queen of Diamonds", zh-CN: "方块Q" }
+    suit: diamonds
+    rank: q
+  - key: diamonds-k
+    canonical: "playing:diamonds:k"
+    name: { en: "King of Diamonds", zh-CN: "方块K" }
+    suit: diamonds
+    rank: k
+  - key: clubs-a
+    canonical: "playing:clubs:a"
+    name: { en: "Ace of Clubs", zh-CN: "梅花A" }
+    suit: clubs
+    rank: a
+  - key: clubs-2
+    canonical: "playing:clubs:2"
+    name: { en: "Two of Clubs", zh-CN: "梅花2" }
+    suit: clubs
+    rank: "2"
+  - key: clubs-3
+    canonical: "playing:clubs:3"
+    name: { en: "Three of Clubs", zh-CN: "梅花3" }
+    suit: clubs
+    rank: "3"
+  - key: clubs-4
+    canonical: "playing:clubs:4"
+    name: { en: "Four of Clubs", zh-CN: "梅花4" }
+    suit: clubs
+    rank: "4"
+  - key: clubs-5
+    canonical: "playing:clubs:5"
+    name: { en: "Five of Clubs", zh-CN: "梅花5" }
+    suit: clubs
+    rank: "5"
+  - key: clubs-6
+    canonical: "playing:clubs:6"
+    name: { en: "Six of Clubs", zh-CN: "梅花6" }
+    suit: clubs
+    rank: "6"
+  - key: clubs-7
+    canonical: "playing:clubs:7"
+    name: { en: "Seven of Clubs", zh-CN: "梅花7" }
+    suit: clubs
+    rank: "7"
+  - key: clubs-8
+    canonical: "playing:clubs:8"
+    name: { en: "Eight of Clubs", zh-CN: "梅花8" }
+    suit: clubs
+    rank: "8"
+  - key: clubs-9
+    canonical: "playing:clubs:9"
+    name: { en: "Nine of Clubs", zh-CN: "梅花9" }
+    suit: clubs
+    rank: "9"
+  - key: clubs-10
+    canonical: "playing:clubs:10"
+    name: { en: "Ten of Clubs", zh-CN: "梅花10" }
+    suit: clubs
+    rank: "10"
+  - key: clubs-j
+    canonical: "playing:clubs:j"
+    name: { en: "Jack of Clubs", zh-CN: "梅花J" }
+    suit: clubs
+    rank: j
+  - key: clubs-q
+    canonical: "playing:clubs:q"
+    name: { en: "Queen of Clubs", zh-CN: "梅花Q" }
+    suit: clubs
+    rank: q
+  - key: clubs-k
+    canonical: "playing:clubs:k"
+    name: { en: "King of Clubs", zh-CN: "梅花K" }
+    suit: clubs
+    rank: k
+  - key: spades-a
+    canonical: "playing:spades:a"
+    name: { en: "Ace of Spades", zh-CN: "黑桃A" }
+    suit: spades
+    rank: a
+  - key: spades-2
+    canonical: "playing:spades:2"
+    name: { en: "Two of Spades", zh-CN: "黑桃2" }
+    suit: spades
+    rank: "2"
+  - key: spades-3
+    canonical: "playing:spades:3"
+    name: { en: "Three of Spades", zh-CN: "黑桃3" }
+    suit: spades
+    rank: "3"
+  - key: spades-4
+    canonical: "playing:spades:4"
+    name: { en: "Four of Spades", zh-CN: "黑桃4" }
+    suit: spades
+    rank: "4"
+  - key: spades-5
+    canonical: "playing:spades:5"
+    name: { en: "Five of Spades", zh-CN: "黑桃5" }
+    suit: spades
+    rank: "5"
+  - key: spades-6
+    canonical: "playing:spades:6"
+    name: { en: "Six of Spades", zh-CN: "黑桃6" }
+    suit: spades
+    rank: "6"
+  - key: spades-7
+    canonical: "playing:spades:7"
+    name: { en: "Seven of Spades", zh-CN: "黑桃7" }
+    suit: spades
+    rank: "7"
+  - key: spades-8
+    canonical: "playing:spades:8"
+    name: { en: "Eight of Spades", zh-CN: "黑桃8" }
+    suit: spades
+    rank: "8"
+  - key: spades-9
+    canonical: "playing:spades:9"
+    name: { en: "Nine of Spades", zh-CN: "黑桃9" }
+    suit: spades
+    rank: "9"
+  - key: spades-10
+    canonical: "playing:spades:10"
+    name: { en: "Ten of Spades", zh-CN: "黑桃10" }
+    suit: spades
+    rank: "10"
+  - key: spades-j
+    canonical: "playing:spades:j"
+    name: { en: "Jack of Spades", zh-CN: "黑桃J" }
+    suit: spades
+    rank: j
+  - key: spades-q
+    canonical: "playing:spades:q"
+    name: { en: "Queen of Spades", zh-CN: "黑桃Q" }
+    suit: spades
+    rank: q
+  - key: spades-k
+    canonical: "playing:spades:k"
+    name: { en: "King of Spades", zh-CN: "黑桃K" }
+    suit: spades
+    rank: k
+  - key: joker-red
+    canonical: "playing:joker:red"
+    name: { en: "Joker (red)", zh-CN: "鬼牌（红）" }
+    tags: [ optional ]
+  - key: joker-black
+    canonical: "playing:joker:black"
+    name: { en: "Joker (black)", zh-CN: "鬼牌（黑）" }
+    tags: [ optional ]

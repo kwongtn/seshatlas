@@ -1,0 +1,16 @@
+# Hand-maintained pack data (not generated). Personal changes belong in your own method pack with `adapter: western-astrology`.
+schema: seshatlas/method/v1
+id: western-astrology
+version: 1.0.0
+name: { en: "Western astrology (aspects, orbs, bodies)", zh-CN: "西方占星（相位、容许度、天体）" }
+description: { en: "The aspect list, the orb presets and the set of bodies the western chart shows. The chart is a calculation from an ephemeris; nothing here interprets it.", zh-CN: "西方星盘显示的相位、容许度预设与天体清单。星盘是星历计算结果；这里没有任何解读。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Aspect angles, the conventional orb sizes and the body names are common knowledge. The traditional preset follows the orbs William Lilly (1647) lists, after Skyscript's table; every number is yours to change."
+adapter: western-astrology
+input_kind: chart
+data:
+  - ./aspects.yaml
+  - ./orbs.yaml
+  - ./bodies.yaml

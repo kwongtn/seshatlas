@@ -1,0 +1,6 @@
+# No English meanings are shipped: cartomancy systems disagree card by card, and none is authoritative.
+# Write your own meanings in a personal overlay. See ../ATTRIBUTION.md, "Known gaps".
+schema: seshatlas/meanings/v1
+deck: playing-cards-52
+locale: en
+cards: {}

@@ -1,0 +1,204 @@
+# Hand-maintained pack data (not generated). Personal changes belong in an overlay pack (SPEC 6.4).
+schema: seshatlas/deck/v1
+id: petit-lenormand-36
+version: 1.0.0
+name: { en: "Petit Lenormand (36)", zh-CN: "雷诺曼（36张）" }
+description: { en: "The 36 traditional cards with their playing-card insets. No images are shipped: import your own deck.", zh-CN: "36 张传统牌及其扑克牌对应。不含图像，请导入你自己的牌组。" }
+publisher: builtin
+license: { spdx: "CC0-1.0", note: "Names, numbers and insets are traditional; no images shipped. The keyword meanings are original brief wording." }
+export_policy: { share_pack: true, images_in_bundle: false, meanings_in_bundle: true }
+system: lenormand
+locales: [ en, zh-CN ]
+default_locale: en
+structure:
+  type: numbered
+  count: 36
+orientation_model:
+  type: none
+reading_conventions:
+  reversals: false
+  combination_based: true
+  notes:
+    en: "Read pairs and lines; the card next to the significator modifies it. Grand Tableau positions carry house meanings."
+    zh-CN: "按组合与相邻关系解读；紧邻所问之人（男人或女人牌）的牌会修饰它。大牌阵的位置对应各自的宫位含义。"
+cards:
+  - key: "01"
+    canonical: "lenormand:01"
+    name: { en: "Rider", zh-CN: "骑士" }
+    number: 1
+    correspondences: { inset: hearts-9 }
+  - key: "02"
+    canonical: "lenormand:02"
+    name: { en: "Clover", zh-CN: "三叶草" }
+    number: 2
+    correspondences: { inset: diamonds-6 }
+  - key: "03"
+    canonical: "lenormand:03"
+    name: { en: "Ship", zh-CN: "船" }
+    number: 3
+    correspondences: { inset: spades-10 }
+  - key: "04"
+    canonical: "lenormand:04"
+    name: { en: "House", zh-CN: "房屋" }
+    number: 4
+    correspondences: { inset: hearts-k }
+  - key: "05"
+    canonical: "lenormand:05"
+    name: { en: "Tree", zh-CN: "树" }
+    number: 5
+    correspondences: { inset: hearts-7 }
+  - key: "06"
+    canonical: "lenormand:06"
+    name: { en: "Clouds", zh-CN: "云" }
+    number: 6
+    correspondences: { inset: clubs-k }
+  - key: "07"
+    canonical: "lenormand:07"
+    name: { en: "Snake", zh-CN: "蛇" }
+    number: 7
+    correspondences: { inset: clubs-q }
+  - key: "08"
+    canonical: "lenormand:08"
+    name: { en: "Coffin", zh-CN: "棺材" }
+    number: 8
+    correspondences: { inset: diamonds-9 }
+  - key: "09"
+    canonical: "lenormand:09"
+    name: { en: "Bouquet", zh-CN: "花束" }
+    number: 9
+    correspondences: { inset: spades-q }
+  - key: "10"
+    canonical: "lenormand:10"
+    name: { en: "Scythe", zh-CN: "镰刀" }
+    number: 10
+    correspondences: { inset: diamonds-j }
+  - key: "11"
+    canonical: "lenormand:11"
+    name: { en: "Whip", zh-CN: "鞭子" }
+    number: 11
+    correspondences: { inset: clubs-j }
+  - key: "12"
+    canonical: "lenormand:12"
+    name: { en: "Birds", zh-CN: "鸟" }
+    number: 12
+    correspondences: { inset: diamonds-7 }
+  - key: "13"
+    canonical: "lenormand:13"
+    name: { en: "Child", zh-CN: "孩子" }
+    number: 13
+    correspondences: { inset: spades-j }
+  - key: "14"
+    canonical: "lenormand:14"
+    name: { en: "Fox", zh-CN: "狐狸" }
+    number: 14
+    correspondences: { inset: clubs-9 }
+  - key: "15"
+    canonical: "lenormand:15"
+    name: { en: "Bear", zh-CN: "熊" }
+    number: 15
+    correspondences: { inset: clubs-10 }
+  - key: "16"
+    canonical: "lenormand:16"
+    name: { en: "Stars", zh-CN: "星星" }
+    number: 16
+    correspondences: { inset: hearts-6 }
+  - key: "17"
+    canonical: "lenormand:17"
+    name: { en: "Stork", zh-CN: "鹳" }
+    number: 17
+    correspondences: { inset: hearts-q }
+  - key: "18"
+    canonical: "lenormand:18"
+    name: { en: "Dog", zh-CN: "狗" }
+    number: 18
+    correspondences: { inset: hearts-10 }
+  - key: "19"
+    canonical: "lenormand:19"
+    name: { en: "Tower", zh-CN: "高塔" }
+    number: 19
+    correspondences: { inset: spades-6 }
+  - key: "20"
+    canonical: "lenormand:20"
+    name: { en: "Garden", zh-CN: "花园" }
+    number: 20
+    correspondences: { inset: spades-8 }
+  - key: "21"
+    canonical: "lenormand:21"
+    name: { en: "Mountain", zh-CN: "山" }
+    number: 21
+    correspondences: { inset: clubs-8 }
+  - key: "22"
+    canonical: "lenormand:22"
+    name: { en: "Crossroads", zh-CN: "十字路口" }
+    number: 22
+    correspondences: { inset: diamonds-q }
+  - key: "23"
+    canonical: "lenormand:23"
+    name: { en: "Mice", zh-CN: "老鼠" }
+    number: 23
+    correspondences: { inset: clubs-7 }
+  - key: "24"
+    canonical: "lenormand:24"
+    name: { en: "Heart", zh-CN: "心" }
+    number: 24
+    correspondences: { inset: hearts-j }
+  - key: "25"
+    canonical: "lenormand:25"
+    name: { en: "Ring", zh-CN: "戒指" }
+    number: 25
+    correspondences: { inset: clubs-a }
+  - key: "26"
+    canonical: "lenormand:26"
+    name: { en: "Book", zh-CN: "书" }
+    number: 26
+    correspondences: { inset: diamonds-10 }
+  - key: "27"
+    canonical: "lenormand:27"
+    name: { en: "Letter", zh-CN: "信" }
+    number: 27
+    correspondences: { inset: spades-7 }
+  - key: "28"
+    canonical: "lenormand:28"
+    name: { en: "Man", zh-CN: "男人" }
+    number: 28
+    correspondences: { inset: hearts-a }
+  - key: "29"
+    canonical: "lenormand:29"
+    name: { en: "Woman", zh-CN: "女人" }
+    number: 29
+    correspondences: { inset: spades-a }
+  - key: "30"
+    canonical: "lenormand:30"
+    name: { en: "Lily", zh-CN: "百合" }
+    number: 30
+    correspondences: { inset: spades-k }
+  - key: "31"
+    canonical: "lenormand:31"
+    name: { en: "Sun", zh-CN: "太阳" }
+    number: 31
+    correspondences: { inset: diamonds-a }
+  - key: "32"
+    canonical: "lenormand:32"
+    name: { en: "Moon", zh-CN: "月亮" }
+    number: 32
+    correspondences: { inset: hearts-8 }
+  - key: "33"
+    canonical: "lenormand:33"
+    name: { en: "Key", zh-CN: "钥匙" }
+    number: 33
+    correspondences: { inset: diamonds-8 }
+  - key: "34"
+    canonical: "lenormand:34"
+    name: { en: "Fish", zh-CN: "鱼" }
+    number: 34
+    correspondences: { inset: diamonds-k }
+  - key: "35"
+    canonical: "lenormand:35"
+    name: { en: "Anchor", zh-CN: "锚" }
+    number: 35
+    correspondences: { inset: spades-9 }
+  - key: "36"
+    canonical: "lenormand:36"
+    name: { en: "Cross", zh-CN: "十字架" }
+    number: 36
+    correspondences: { inset: clubs-6 }

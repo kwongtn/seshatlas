@@ -1,0 +1,19 @@
+# Tables written out by scripts/generate-chart-packs from lunar-typescript's own tables (so applying them changes nothing); the
+# schools and method.yaml are hand-maintained. To change a table, make a copy under another id (docs/CHART-DATA-PACKS.md).
+schema: seshatlas/method/v1
+id: bazi-default
+version: 1.0.0
+name: { en: "Bazi: common tables and conventions", zh-CN: "八字：通行表与约定" }
+description: { en: "The ten-god names, hidden stems, nayin and twelve-stage tables of the library, written out as data, a classical-names variant, and named conventions (late 子 hour, luck start to the minute, month boundary by day). Calculation tables only; nothing is interpreted.", zh-CN: "八字库的十神名、藏干、纳音与十二长生表（数据形式），传统十神名变体，以及命名约定：子初换日、起运精确到分、节令按日。仅为计算用表，不作解读。" }
+publisher: builtin
+license:
+  spdx: "MIT"
+  note: "The tables are read from lunar-typescript 1.8.6 (6tail, MIT) by a script. The 藏干, 纳音 and 十二长生 tables themselves are traditional and are not claimed as anyone's expression."
+adapter: bazi
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./ten-gods.yaml
+  - ./hidden-stems.yaml
+  - ./nayin.yaml
+  - ./twelve-stages.yaml

@@ -1,0 +1,17 @@
+# Hand-maintained pack data (not generated). Personal changes belong in an overlay pack (SPEC 6.4).
+schema: seshatlas/method/v1
+id: iching
+version: 1.0.0
+name: { en: "I Ching", zh-CN: "周易" }
+description: { en: "Hexagram and trigram tables with the classical judgment and line texts. The cast is recorded by the person; nothing is cast or interpreted by the app.", zh-CN: "六十四卦与八卦数据，含卦辞与爻辞原文。起卦结果由使用者记录；应用不起卦，也不解卦。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Hexagram structure, names and the classical 卦辞 and 爻辞 text (c. 1000 BCE) are public domain. No translation is shipped; the English names are original short glosses."
+adapter: iching
+input_kind: cast
+cast_schema: ./cast.schema.json
+data:
+  - ./hexagrams.yaml
+  - ./trigrams.yaml
+bundle_template: ./bundle.md.hbs

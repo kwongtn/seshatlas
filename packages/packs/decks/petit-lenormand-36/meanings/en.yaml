@@ -1,0 +1,114 @@
+# English keyword meanings for the Petit Lenormand: brief original wording of the traditional senses (CC0).
+# No by_orientation: Lenormand is not read reversed. Put your own meanings in a personal overlay.
+schema: seshatlas/meanings/v1
+deck: petit-lenormand-36
+locale: en
+cards:
+  "01":
+    keywords: [ news, messenger, visitor, movement, speed ]
+    text: "News, messenger, visitor, movement, speed."
+  "02":
+    keywords: [ luck, opportunity, small joy, a brief moment ]
+    text: "Luck, opportunity, small joy, a brief moment."
+  "03":
+    keywords: [ travel, distance, trade, voyage, journey ]
+    text: "Travel, distance, trade, voyage, journey."
+  "04":
+    keywords: [ home, family, stability, shelter, domestic matters ]
+    text: "Home, family, stability, shelter, domestic matters."
+  "05":
+    keywords: [ health, growth, roots, longevity, slow progress ]
+    text: "Health, growth, roots, longevity, slow progress."
+  "06":
+    keywords: [ confusion, doubt, uncertainty, gloom, unclear view ]
+    text: "Confusion, doubt, uncertainty, gloom, unclear view."
+  "07":
+    keywords: [ complication, desire, intrigue, detour, cunning ]
+    text: "Complication, desire, intrigue, detour, cunning."
+  "08":
+    keywords: [ ending, loss, closure, transformation, illness ]
+    text: "Ending, loss, closure, transformation, illness."
+  "09":
+    keywords: [ gift, beauty, charm, invitation, kindness ]
+    text: "Gift, beauty, charm, invitation, kindness."
+  "10":
+    keywords: [ sudden cut, decision, harvest, danger, separation ]
+    text: "Sudden cut, decision, harvest, danger, separation."
+  "11":
+    keywords: [ conflict, quarrel, repetition, discipline, debate ]
+    text: "Conflict, quarrel, repetition, discipline, debate."
+  "12":
+    keywords: [ talk, chatter, nerves, a pair, communication ]
+    text: "Talk, chatter, nerves, a pair, communication."
+  "13":
+    keywords: [ new beginning, innocence, something small, youth, immaturity ]
+    text: "New beginning, innocence, something small, youth, immaturity."
+  "14":
+    keywords: [ cunning, work, caution, self-interest, deception ]
+    text: "Cunning, work, caution, self-interest, deception."
+  "15":
+    keywords: [ strength, power, protection, authority, possessiveness ]
+    text: "Strength, power, protection, authority, possessiveness."
+  "16":
+    keywords: [ hope, guidance, clarity, inspiration, goals ]
+    text: "Hope, guidance, clarity, inspiration, goals."
+  "17":
+    keywords: [ change, relocation, renewal, arrival, improvement ]
+    text: "Change, relocation, renewal, arrival, improvement."
+  "18":
+    keywords: [ loyalty, friend, trust, devotion, dependable help ]
+    text: "Loyalty, friend, trust, devotion, dependable help."
+  "19":
+    keywords: [ isolation, institution, authority, solitude, officialdom ]
+    text: "Isolation, institution, authority, solitude, officialdom."
+  "20":
+    keywords: [ public life, gathering, social event, community, openness ]
+    text: "Public life, gathering, social event, community, openness."
+  "21":
+    keywords: [ obstacle, delay, challenge, endurance, blockage ]
+    text: "Obstacle, delay, challenge, endurance, blockage."
+  "22":
+    keywords: [ choice, decision, options, paths, divergence ]
+    text: "Choice, decision, options, paths, divergence."
+  "23":
+    keywords: [ loss, erosion, stress, worry, gradual damage ]
+    text: "Loss, erosion, stress, worry, gradual damage."
+  "24":
+    keywords: [ love, emotion, affection, compassion, warmth ]
+    text: "Love, emotion, affection, compassion, warmth."
+  "25":
+    keywords: [ commitment, contract, cycle, partnership, promise ]
+    text: "Commitment, contract, cycle, partnership, promise."
+  "26":
+    keywords: [ knowledge, secret, study, learning, the unknown ]
+    text: "Knowledge, secret, study, learning, the unknown."
+  "27":
+    keywords: [ message, document, writing, correspondence, news on paper ]
+    text: "Message, document, writing, correspondence, news on paper."
+  "28":
+    keywords: [ a man, the querent if male, masculine energy ]
+    text: "A man, the querent if male, masculine energy."
+  "29":
+    keywords: [ a woman, the querent if female, feminine energy ]
+    text: "A woman, the querent if female, feminine energy."
+  "30":
+    keywords: [ peace, maturity, harmony, virtue, restraint ]
+    text: "Peace, maturity, harmony, virtue, restraint."
+  "31":
+    keywords: [ success, energy, warmth, vitality, clarity ]
+    text: "Success, energy, warmth, vitality, clarity."
+  "32":
+    keywords: [ recognition, emotion, intuition, reputation, creativity ]
+    text: "Recognition, emotion, intuition, reputation, creativity."
+  "33":
+    keywords: [ solution, opening, certainty, access, importance ]
+    text: "Solution, opening, certainty, access, importance."
+  "34":
+    keywords: [ money, abundance, resources, business, flow ]
+    text: "Money, abundance, resources, business, flow."
+  "35":
+    keywords: [ stability, steadfastness, security, goal, persistence ]
+    text: "Stability, steadfastness, security, goal, persistence."
+  "36":
+    keywords: [ burden, fate, suffering, meaning, responsibility ]
+    text: "Burden, fate, suffering, meaning, responsibility."

@@ -1,0 +1,6 @@
+# 简体中文牌义。Simplified Chinese meanings: intentionally empty for now (the English text is not machine-translated).
+# Card names are in deck.yaml. Until a translation is written (as an overlay), the locale fallback chain shows English.
+schema: seshatlas/meanings/v1
+deck: petit-lenormand-36
+locale: zh-CN
+cards: {}
