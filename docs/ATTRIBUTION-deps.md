@@ -48,7 +48,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Licence inventory 2026-11-05
 
-Project licence: `AGPL-3.0-only` ([LICENSING.md](LICENSING.md)). Made with `corepack pnpm --filter @seshatlas/<pkg> licenses list --prod --json`
+Project licence: `AGPL-3.0-or-later` ([LICENSING.md](LICENSING.md)). Made with `corepack pnpm --filter @seshatlas/<pkg> licenses list --prod --json`
 for `server`, `cli`, `web`, `mcp` and `core`, merged by name and version (57 distinct production packages; `packs` has none). The
 native packages are listed for the platform the inventory ran on (darwin-arm64); the Linux builds of `sharp` and its libvips carry
 the same licences.

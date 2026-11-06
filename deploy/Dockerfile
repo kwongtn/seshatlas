@@ -34,11 +34,11 @@ RUN cd apps/server/dist && npm ci --omit=dev --ignore-scripts --no-audit --no-fu
  && if [ -d /src/apps/web/build ]; then cp -r /src/apps/web/build/. /out/web/; fi
 
 FROM ${NODE_IMAGE}
-# AGPL-3.0-only (section 13): whoever runs this image for other people offers them the source of this exact
+# AGPL-3.0-or-later (section 13): whoever runs this image for other people offers them the source of this exact
 # build. SOURCE_URL fills the OCI label; the About page link comes from SESHATLAS_SOURCE_URL at run time.
 ARG SOURCE_URL=""
 ARG SESHATLAS_COMMIT=""
-LABEL org.opencontainers.image.licenses="AGPL-3.0-only" \
+LABEL org.opencontainers.image.licenses="AGPL-3.0-or-later" \
       org.opencontainers.image.source="${SOURCE_URL}" \
       org.opencontainers.image.revision="${SESHATLAS_COMMIT}"
 ENV NODE_ENV=production \

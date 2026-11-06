@@ -11,6 +11,6 @@ it('the server build copies LICENSE into dist and the image ships it', () => {
   );
   const dockerfile = read('../../../deploy/Dockerfile');
   expect(dockerfile).toContain('/app/LICENSE');
-  expect(dockerfile).toContain('org.opencontainers.image.licenses="AGPL-3.0-only"');
+  expect(dockerfile).toContain('org.opencontainers.image.licenses="AGPL-3.0-or-later"');
   expect(dockerfile).toContain('org.opencontainers.image.source=');
 });

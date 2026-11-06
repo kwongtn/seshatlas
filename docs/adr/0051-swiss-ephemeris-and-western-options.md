@@ -22,6 +22,7 @@ Checked with `npm view` and the package contents on 2026-11-05.
 Swiss Ephemeris itself is dual-licensed (AGPL / Swiss Ephemeris Professional Licence, Astrodienst AG). **Seshatlas uses it under the AGPL
 option**, which is why the project licence is AGPL-3.0-only; nobody should downgrade to `sweph` 2.10.0 or older (GPL-2.0, not compatible).
 The credit "Swiss Ephemeris by Astrodienst AG, https://www.astro.com/swisseph/" belongs on the About page (stream C / `LICENSING.md`).
+*Update 2026-11-06: the project licence is now `AGPL-3.0-or-later`, not "-only" ([ADR-0059](0059-agpl-3-or-later.md)); the Swiss Ephemeris is still used under its AGPL option.*
 `docs/ATTRIBUTION-deps.md` has the row.
 
 **Native module handling, like `better-sqlite3`/`sharp`:** `sweph` is added to `NATIVE` in `apps/server/scripts/build.mjs` (external to the

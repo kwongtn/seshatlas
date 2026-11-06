@@ -1,14 +1,17 @@
 # Licensing
 
-Owner decision, 2026-11-05: **the project is AGPL-3.0**. The SPDX identifier used everywhere is `AGPL-3.0-only`
-(the literal reading of "AGPL-3.0"; choosing `AGPL-3.0-or-later` instead is an owner decision, see the end).
-The licence text is [`LICENSE`](../LICENSE), the unmodified text from <https://www.gnu.org/licenses/agpl-3.0.txt>.
+Owner decisions: 2026-11-05 **the project is AGPL-3.0**; 2026-11-06 **"AGPL-3.0 or later"**
+([ADR-0059](adr/0059-agpl-3-or-later.md), which replaces the `AGPL-3.0-only` of the first day). The SPDX identifier used
+everywhere is `AGPL-3.0-or-later`. In words: the GNU Affero General Public License, **either version 3 of the License, or
+(at your option) any later version**.
+The licence text is [`LICENSE`](../LICENSE), the unmodified text of version 3 from <https://www.gnu.org/licenses/agpl-3.0.txt>;
+"or later" is stated by notices (every `package.json`, the About page, this file, the image label), not by editing that text.
 
 ## What is under which licence
 
 | Part | Licence | Where it is declared |
 |---|---|---|
-| Seshatlas code (server, web app, CLI, core, MCP, scripts) | `AGPL-3.0-only` | `LICENSE`; `"license"` in every `package.json` |
+| Seshatlas code (server, web app, CLI, core, MCP, scripts) | `AGPL-3.0-or-later` | `LICENSE`; `"license"` in every `package.json` |
 | Built-in pack data (decks, spreads, methods, prompts) | what each manifest says, `CC0-1.0` for the built-ins, `CC0-1.0 AND MIT` for the deck | `license.spdx` in each pack manifest (an SPDX expression) |
 | Packs you or someone else import | whatever the manifest declares; it can be anything | the manifest; the **importer** is responsible for having the right to use and store it |
 | Your journal (readings, notes, photos) | yours; Seshatlas claims nothing | not applicable |
@@ -45,7 +48,7 @@ How the app supports this:
    source link, the version and (when the build knows it) the commit. Build the image with
    `--build-arg SESHATLAS_COMMIT=$(git rev-parse HEAD)` and `--build-arg SOURCE_URL=<url>` to fill the commit
    and the `org.opencontainers.image.source` label; the image always carries
-   `org.opencontainers.image.licenses=AGPL-3.0-only` and `/app/LICENSE`.
+   `org.opencontainers.image.licenses=AGPL-3.0-or-later` and `/app/LICENSE`.
 
 This is a plain-language summary, not legal advice. The licence text decides.
 
@@ -54,7 +57,7 @@ This is a plain-language summary, not legal advice. The licence text decides.
 The Western chart houses (M6, ADR-0051) use the Swiss Ephemeris (Astrodienst AG) through the `sweph` npm package
 (2.10.3-8, a dependency of `@seshatlas/server`). The Swiss Ephemeris is dual-licensed by Astrodienst: the **GNU AGPL**, or the paid Swiss Ephemeris
 Professional License. Seshatlas uses it **under the AGPL option**, which is compatible with the project's own
-AGPL-3.0-only. Consequences:
+AGPL-3.0-or-later (see "What the Swiss Ephemeris licence says" below). Consequences:
 
 - Credit: "Swiss Ephemeris, (c) Astrodienst AG, <https://www.astro.com/swisseph/>". Add it to
   [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md) and the About page credits when the houses code ships (the
@@ -66,6 +69,28 @@ AGPL-3.0-only. Consequences:
   repository ships none today.
 - A fork that wants to be non-AGPL (for example a closed hosted service) would need the Astrodienst professional
   licence **and** would have to replace the project's own AGPL terms, which only the copyright holders can do.
+
+### What the Swiss Ephemeris licence says (checked 2026-11-06)
+
+Read in the source repository <https://github.com/aloistr/swisseph> (the `LICENSE` file, repeated in the header of every
+source file such as `sweph.c`) and in the `sweph` 2.10.3-8 package that Seshatlas installs:
+
+- Astrodienst: "Swiss Ephemeris is made available by its authors under a dual licensing system ... a) GNU Affero General
+  Public License (AGPL) b) Swiss Ephemeris Professional License", and "If the developer choses the AGPL software license,
+  he or she must fulfill the conditions of that license, which includes the obligation to place his or her whole software
+  project under the AGPL or a compatible license. See https://www.gnu.org/licenses/agpl-3.0.html". The notice names **no
+  version number and has no "or any later version" sentence**; it points to the version 3 page, and the repository ships
+  `agpl-3.0.txt` (version 3, 19 November 2007). Read it as **AGPL version 3, without an "or later" grant** that we could rely on.
+- The `sweph` package (the Node binding, by a third party) declares `(AGPL-3.0-or-later OR LGPL-3.0-or-later)` in its
+  `package.json`, but its own `LICENSE` says "GNU AFFERO GENERAL PUBLIC LICENSE 3.0" and its README says "AGPL-3.0" from
+  2.10.1. That describes the binding. It does not widen what Astrodienst granted for the Swiss Ephemeris source inside it.
+
+What that means for the combined work: Seshatlas' own code is AGPL-3.0-or-later; the Swiss Ephemeris part is, at best,
+version 3 only. AGPL version 3 allows combining with code under the same version, and the combination as a whole can only be
+passed on under what both parts allow, which is **version 3 of the AGPL**. So today the effective terms of a Seshatlas build
+that contains the Swiss Ephemeris are version 3. The "or later" keeps Seshatlas' own files usable under a future version,
+for example in a build or a fork that does not contain the Swiss Ephemeris, or if Astrodienst itself adds "or later". Nothing
+the project promises to its users depends on a later version existing. This is a plain-language reading, not legal advice.
 
 ## Third-party dependencies
 
@@ -83,8 +108,8 @@ for p in server cli web mcp core; do corepack pnpm --filter @seshatlas/$p licens
 The Docker image also contains Debian and Node.js packages under their own licences; they are not part of the
 Seshatlas program and are not listed here.
 
-## Owner decision left open
+## "Only" or "or later": decided
 
-`AGPL-3.0-only` or `AGPL-3.0-or-later`. "Only" keeps the project on version 3 forever unless the owners change
-it; "or later" lets users follow the FSF to a future version. To switch: the `"license"` fields, the About text,
-the OCI label and `AboutInfo.license` in `packages/core/src/api/views/about.ts`.
+Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a
+future version of the AGPL. To change it again: the `"license"` fields, the About text, the OCI label (`deploy/Dockerfile`), `THIRD-PARTY-NOTICES` text
+(`apps/server/scripts/notices.mjs`) and `AboutInfo.license` in `packages/core/src/api/views/about.ts`.

@@ -103,7 +103,7 @@ export default {
   'about.version': 'Version {version}',
   'about.licence': 'Licence',
   'about.licenceBody':
-    'Seshatlas is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You may use, study, change and share it. If you change it and let other people use it over a network, you must offer them your source code.',
+    'Seshatlas is free software under the GNU Affero General Public License, either version 3 of the License, or (at your option) any later version (AGPL-3.0-or-later). You may use, study, change and share it. If you change it and let other people use it over a network, you must offer them your source code.',
   'about.licenceLink': 'Read the licence text',
   'about.source': 'Source code',
   'about.sourceLink': 'Source code of this server',

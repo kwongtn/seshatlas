@@ -12,7 +12,7 @@ export const AboutCredit = z.object({
 export type AboutCredit = z.infer<typeof AboutCredit>;
 
 export const AboutInfo = z.object({
-  license: z.literal('AGPL-3.0-only'),
+  license: z.literal('AGPL-3.0-or-later'),
   /** Same-origin path of the licence text served by this server. */
   license_path: z.string(),
   /** Where the person running this server offers its source (AGPL section 13); null = not set. */

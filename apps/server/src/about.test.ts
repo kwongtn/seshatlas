@@ -46,7 +46,7 @@ describe('licence and about endpoints', () => {
     const res = await t.app.request('/api/about');
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
-      license: 'AGPL-3.0-only',
+      license: 'AGPL-3.0-or-later',
       license_path: '/LICENSE',
       source_url: 'https://git.example.org/me/seshatlas',
       version: expect.any(String),

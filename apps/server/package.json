@@ -1,7 +1,7 @@
 {
   "name": "@seshatlas/server",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "AGPL-3.0-or-later",
   "version": "0.0.0",
   "description": "Seshatlas server: Hono API, SQLite, auth, attachments, mirror. Serves the web build.",
   "type": "module",

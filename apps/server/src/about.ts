@@ -52,7 +52,7 @@ export const CREDITS: AboutInfo['credits'] = [
 
 export function aboutInfo(app: AppContext): AboutInfo {
   return {
-    license: 'AGPL-3.0-only',
+    license: 'AGPL-3.0-or-later',
     license_path: '/LICENSE',
     source_url: app.config.sourceUrl,
     ...buildInfo(),

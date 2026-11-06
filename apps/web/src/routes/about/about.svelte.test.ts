@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 const info = (over: Partial<AboutInfo> = {}): AboutInfo => ({
-  license: 'AGPL-3.0-only',
+  license: 'AGPL-3.0-or-later',
   license_path: '/LICENSE',
   source_url: null,
   version: '1.2.3',

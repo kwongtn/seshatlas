@@ -5,7 +5,7 @@
   import { t } from '#lib/i18n/index.svelte.js';
   import Brand from '#lib/shell/Brand.svelte';
 
-  // AGPL-3.0-only section 13: the licence, and where the person running this server offers its source.
+  // AGPL-3.0-or-later section 13: the licence, and where the person running this server offers its source.
   const about = resource((signal) => call('GET /api/about', { signal }));
   const principles = ['about.p1', 'about.p2', 'about.p3', 'about.p7', 'about.p10'] as const;
 </script>
@@ -33,7 +33,7 @@
       <p>{t('about.licenceBody')}</p>
       <p>
         <!-- A plain file from the server, not an app route: reload instead of client-side routing. -->
-        <a href="/LICENSE" data-sveltekit-reload>{t('about.licenceLink')}</a> (AGPL-3.0-only)
+        <a href="/LICENSE" data-sveltekit-reload>{t('about.licenceLink')}</a> (AGPL-3.0-or-later)
       </p>
     </section>
 

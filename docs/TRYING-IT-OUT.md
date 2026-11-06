@@ -168,7 +168,7 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     unless "Keep full birth dates and times" is on) or a querent without a birth time, the preview shows each one as left out
     and says why in plain words.
 
-29. **Licence and source code:** open **About**: it states the licence (AGPL-3.0-only) and links the full text (`/LICENSE`). Under
+29. **Licence and source code:** open **About**: it states the licence (AGPL-3.0-or-later: "either version 3 of the License, or (at your option) any later version") and links the full text (`/LICENSE`). Under
     **Source code** it shows the link set in `SESHATLAS_SOURCE_URL`; with the variable unset it says that the person running this
     server has not published one and owes it to the people who use the server. Start with `SESHATLAS_SOURCE_URL=http://x` and the
     server refuses to boot (https only).

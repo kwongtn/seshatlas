@@ -1,4 +1,4 @@
-// M6.1 owner decisions in the browser (ADR-0053, SPEC 17.1): About names the licence (AGPL-3.0-only) with a working /LICENSE
+// M6.1 owner decisions in the browser (ADR-0053, SPEC 17.1): About names the licence (AGPL-3.0-or-later) with a working /LICENSE
 // link, offers the source code (or says it is not offered), and credits the Swiss Ephemeris; the one real rule among "things no
 // app may ever do" says so and the jokes do not; a powerful permission asks a second time (consent screen and permission
 // dialog), ordinary ones do not; horseshoe-7 and cross-6 carry no "unconfirmed" note anywhere. The connector is played over
@@ -30,9 +30,9 @@ test.describe('About', () => {
       .locator('section')
       .filter({ has: page.getByRole('heading', { name: 'Licence', exact: true }) });
     await expect(licence).toContainText(
-      'GNU Affero General Public License, version 3 only (AGPL-3.0-only)',
+      'either version 3 of the License, or (at your option) any later version (AGPL-3.0-or-later)',
     );
-    await expect(licence).toContainText('(AGPL-3.0-only)');
+    await expect(licence).toContainText('(AGPL-3.0-or-later)');
     const link = licence.getByRole('link', { name: 'Read the licence text' });
     await expect(link).toHaveAttribute('href', '/LICENSE');
 

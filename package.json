@@ -1,7 +1,7 @@
 {
   "name": "seshatlas",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "AGPL-3.0-or-later",
   "version": "0.0.0",
   "description": "Local-first divination diary and context engine. Never draws, never predicts.",
   "type": "module",

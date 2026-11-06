@@ -1,7 +1,7 @@
 {
   "name": "@seshatlas/mcp",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "AGPL-3.0-or-later",
   "version": "0.0.0",
   "type": "module",
   "description": "Seshatlas MCP surface: tool, resource and prompt definitions, server instructions, the skill file and the stdio bridge (seshatlas-mcp).",

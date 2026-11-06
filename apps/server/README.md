@@ -40,7 +40,7 @@ readings): `SESHATLAS_PERF=1 corepack pnpm exec vitest run --project server src/
 | `SESHATLAS_MIGRATIONS_DIR` | auto | where `drizzle/` lives if not next to the code |
 | `SESHATLAS_PROVIDERS` | `lunar,moon` | context providers computed when a reading is saved; empty = none; an unknown id stops the boot |
 | `SESHATLAS_BACKUP_AGE_RECIPIENT` / `_FILE` | none (backups are plain) | public `age` key(s) (`age1...`, whitespace or comma separated, `#` lines allowed) every backup is encrypted to; an invalid key stops the boot; see "Backups" below |
-| `SESHATLAS_SOURCE_URL` | none | https URL where you offer the source code of this running version (AGPL-3.0-only section 13: required if other people use your server, your changes included); the About page links to it, and with no value it tells visitors that you owe them one. The licence text is served at `/LICENSE` and `GET /api/about` reports both. See `docs/LICENSING.md` |
+| `SESHATLAS_SOURCE_URL` | none | https URL where you offer the source code of this running version (AGPL-3.0-or-later section 13: required if other people use your server, your changes included); the About page links to it, and with no value it tells visitors that you owe them one. The licence text is served at `/LICENSE` and `GET /api/about` reports both. See `docs/LICENSING.md` |
 
 M4 (MCP and OAuth, ADR-0021, ADR-0022; routes and payloads in `docs/handoffs/server-m4-status.md`):
 

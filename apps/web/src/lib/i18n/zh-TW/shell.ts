@@ -90,7 +90,7 @@ export default {
   'about.version': '版本 {version}',
   'about.licence': '許可證',
   'about.licenceBody':
-    'Seshatlas 是自由軟體，採用 GNU Affero 通用公共許可證第 3 版（僅此版本，AGPL-3.0-only）。你可以使用、研究、修改和分享它。如果你修改後讓其他人通過網路使用，就必須向他們提供你的原始碼。',
+    'Seshatlas 是自由軟體，採用 GNU Affero 通用公共許可證：第 3 版，或（由你選擇）任何更新的版本（AGPL-3.0-or-later）。你可以使用、研究、修改和分享它。如果你修改後讓其他人通過網路使用，就必須向他們提供你的原始碼。',
   'about.licenceLink': '閱讀許可證全文',
   'about.source': '原始碼',
   'about.sourceLink': '本伺服器的原始碼',

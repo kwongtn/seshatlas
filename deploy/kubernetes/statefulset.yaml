@@ -50,7 +50,7 @@ spec:
               value: /run/secrets/seshatlas/session_secret
             - name: SESHATLAS_DEFAULT_TZ
               value: Asia/Kuala_Lumpur # EDIT
-            # AGPL-3.0-only section 13: where you offer the source of the version you run (https). See docs/LICENSING.md.
+            # AGPL-3.0-or-later section 13: where you offer the source of the version you run (https). See docs/LICENSING.md.
             # - name: SESHATLAS_SOURCE_URL
             #   value: https://git.example.org/me/seshatlas
             # Public age key (age1...) the nightly backups are encrypted to; the private key never goes into the cluster.
