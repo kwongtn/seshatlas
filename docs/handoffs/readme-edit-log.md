@@ -67,3 +67,11 @@ Answers to round 1 questions: 1 (licence) is "or later"; 2 (MU before or after M
 Not applied: the Features list and Status are unchanged. The 27 f decisions (bundled ephemeris data, consent line inside the person page,
 chart language, About disclaimer) are details, not front-door text. M7 and M8 stay in the brief's words; their plans are linked from
 the docs, not from the roadmap.
+
+## Round 3 (2026-11-06, the owner asked for the new milestones in the README)
+
+| Line | Change | Reason |
+|---|---|---|
+| 128-129 | Roadmap: two bullets added after M8, **M8.5 Learners' section** and **MRE Reverse engineer**, each "planned, not built" with a link to its plan in `docs/ideas/`. MRE says its place in the order is not set. | Decision 28; SPEC 16 rows added in `docs/handoffs/spec-edit-log.md` round 3. |
+
+Not applied: Features, Status and Documentation are unchanged.

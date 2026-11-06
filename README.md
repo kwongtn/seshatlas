@@ -125,6 +125,8 @@ M0 to M6.1 are built. The rest is planned, in the order below.
 - **M6.1 Chart choices:** Swiss Ephemeris houses and options for Western charts, selectable schools for 紫微斗数 and 八字, and chart-data packs you can swap.
 - **M7 Chart images:** static and interactive SVG charts, exports, shown on profiles.
 - **M8 Beginner mode:** info icons with tooltips, and backstories.
+- **M8.5 Learners' section:** planned, not built. A separate Learn section where sliders for date, time and place redraw a sandbox Western chart, and a layered time stack for 紫微斗数 and 八字 steps from 大限 down to 流时. Finer layers (流分, 流秒) are optional, off by default and marked as not in common use. The plan is in `docs/ideas/m8-5-learners-section.md`.
+- **MRE Reverse engineer:** planned, not built. Birth-time rectification: a saved case you can resume, with optional questions that narrow a date range to ranked time windows. Place is an input, not a result, and an exact minute needs a document. It runs in the browser where it can, and its place in the order is not set yet. The plan is in `docs/ideas/mre-reverse-engineer.md`.
 - **M9 Professional:** clients, sessions, reports, consent flows, retention and subject access.
 - **MU Multi-user:** planned, not built, and it comes after M9. The plan is in `docs/ideas/multi-user.md`.
 - **M10 Hardening:** offline writes, Helm chart, OAuth client ID metadata documents and DPoP tokens.
