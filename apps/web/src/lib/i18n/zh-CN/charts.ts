@@ -397,7 +397,9 @@ export default {
   'charts.zw.changed': '资料包移动或添加的星',
   'charts.set.saved': '排盘设置已保存。下次打开时会重新计算排盘。',
 
-  // 星盘图（ChartWheel.svelte）：星座简称、角点、逆行字母。
+  // 星盘图（ChartWheel.svelte）：图的标题和说明、星座简称、角点、逆行字母。
+  'charts.wheel.title': '本命星盘图',
+  'charts.wheel.desc': '本命星盘图：十二星座、行星和各点所在的位置，以及它们之间的相位线。',
   'charts.wheel.caption': '星盘图：用图画出与下方表格相同的数字。表格才是完整的记录。',
   'charts.wheel.captionMinimal': '星盘图，只显示符号。打开文字说明即可看到名称和表格。',
   'charts.wheel.captionNoHouses': '星盘图，只有行星：宫位和四轴需要出生地点。',

@@ -1,6 +1,7 @@
 // The natal chart wheel from a real core payload (a stand-in ephemeris supplies houses, the true node and Chiron,
 // which the default astronomy-engine backend does not): structure, labels, legend, a stellium, the planets-only wheel
-// (no houses), the minimal (symbols only) mode, en/zh-CN/zh-TW, axe.
+// (no houses), the minimal (symbols only) mode, en/zh-CN/zh-TW, axe. The picture is a core scene drawn by SceneSvg:
+// symbols are drawn paths (not font characters), so the tests look at the nodes by role and `data-key`.
 import {
   type EphemerisBackend,
   getEphemerisBackend,
@@ -15,7 +16,7 @@ import { axeViolations } from '../../test/axe.js';
 import { setUiLocale } from '../i18n/index.svelte.js';
 import ChartWheel from './ChartWheel.svelte';
 import { capitalized } from './labels.js';
-import { BODY_GLYPHS, shortName } from './wheel.js';
+import { shortName } from './wheel.js';
 
 type Ok = Extract<NonNullable<WesternPayload['natal']>, { status: 'ok' }>;
 
@@ -79,8 +80,10 @@ beforeEach(() => setUiLocale('en'));
 
 const natalOf = (p: WesternPayload) => p.natal as Ok;
 const clone = (p: WesternPayload): WesternPayload => JSON.parse(JSON.stringify(p));
+/** The text of every body, the Ascendant and the Midheaven label (the sign ring and the house numbers are not in it). */
 const labels = (c: HTMLElement) =>
-  [...c.querySelectorAll('svg text.lbl')].map((n) => n.textContent ?? '');
+  [...c.querySelectorAll('svg text[data-key^="western.body."]')].map((n) => n.textContent ?? '');
+const keyed = (c: ParentNode, key: string) => c.querySelector(`[data-key="${key}"]`);
 /** Aspects whose two ends the wheel places: the bodies, the Ascendant and the Midheaven. */
 const drawn = (p: WesternPayload) => {
   const n = natalOf(p);
@@ -106,22 +109,26 @@ describe('ChartWheel', () => {
     const svg = container.querySelector('svg[viewBox="0 0 400 400"]') as SVGElement;
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(svg).toHaveAttribute('focusable', 'false');
-    expect(svg.querySelector('title, desc, a, button, [tabindex]')).toBeNull();
-    expect(svg.querySelectorAll('.spoke:not(.angle)')).toHaveLength(12);
-    expect(svg.querySelectorAll('.spoke.angle')).toHaveLength(4);
-    expect(svg.querySelectorAll('.sign')).toHaveLength(12);
-    expect([...svg.querySelectorAll('.no')].map((n) => n.textContent)).toEqual(
+    // The scene's title and description are there for the day the picture is not hidden (M7.1); nothing is focusable.
+    expect(svg.querySelector('a, button, [tabindex]')).toBeNull();
+    expect(svg.querySelector(':scope > title')).toHaveTextContent('Natal chart wheel');
+    expect(svg.querySelectorAll('line.r-house')).toHaveLength(12);
+    expect(svg.querySelectorAll('line.r-angle')).toHaveLength(4);
+    expect(svg.querySelectorAll('path.r-sign')).toHaveLength(12);
+    expect([...svg.querySelectorAll('text.r-number')].map((n) => n.textContent)).toEqual(
       Array.from({ length: 12 }, (_, i) => String(i + 1)),
     );
-    expect(svg.querySelector('.glyph')?.textContent).toBe('♈︎');
-    expect([...svg.querySelectorAll('.abbr')].map((n) => n.textContent)).toEqual([
-      ...'Ari Tau Gem Can Leo Vir Lib Sco Sag Cap Aqu Pis'.split(' '),
-    ]);
+    // A sign's symbol is a drawn path now, not a font character.
+    expect(keyed(svg, 'western.sign.aries.glyph')?.tagName).toBe('path');
+    expect(svg.querySelectorAll('text.r-glyph')).toHaveLength(0);
+    expect(
+      [...svg.querySelectorAll('text[data-key^="western.sign."]')].map((n) => n.textContent),
+    ).toEqual([...'Ari Tau Gem Can Leo Vir Lib Sco Sag Cap Aqu Pis'.split(' ')]);
   });
 
   it('puts the first cusp at 9 o’clock: the Ascendant label is left of the centre, level with it', () => {
     const { container } = render(ChartWheel, { payload });
-    const asc = [...container.querySelectorAll('svg text.lbl')].find(
+    const asc = [...container.querySelectorAll('svg text.r-point')].find(
       (n) => n.textContent === 'ASC',
     );
     expect(Number(asc?.getAttribute('x'))).toBeLessThan(200);
@@ -135,22 +142,21 @@ describe('ChartWheel', () => {
     expect(texts).toHaveLength(bodies.length + 2);
     for (const b of bodies) {
       const name = shortName(payload.labels.bodies[b.body]?.en ?? b.body);
-      expect(texts.some((x) => x.startsWith(BODY_GLYPHS[b.body] ?? '') && x.includes(name))).toBe(
-        true,
-      );
+      expect(texts).toContain(name);
+      // The symbol is drawn beside the name (a path with a name of its own in the scene).
+      expect(keyed(container, `western.body.${b.body}.glyph`)?.tagName).toBe('path');
     }
-    expect(texts).toContain('☉︎ Sun');
-    expect(texts).toContain('⚷︎ Chi');
-    expect(texts).toEqual(expect.arrayContaining(['ASC', 'MC']));
+    expect(texts).toEqual(expect.arrayContaining(['Sun', 'Chi', 'ASC', 'MC']));
   });
 
-  it('marks retrograde bodies with the letters Rx, set apart by a space, and only those', () => {
+  it('marks retrograde bodies with the retrograde mark, and only those; the tooltip says Rx', () => {
     const { container } = render(ChartWheel, { payload });
-    const texts = labels(container);
     for (const b of natalOf(payload).bodies) {
-      const name = shortName(payload.labels.bodies[b.body]?.en ?? b.body);
-      const text = texts.find((x) => x.includes(name)) as string;
-      expect(text.endsWith(' Rx')).toBe(b.retrograde);
+      const group = keyed(container, `western.body.${b.body}`) as Element;
+      expect(keyed(group, `western.body.${b.body}.retro`) !== null).toBe(b.retrograde);
+      expect(group.querySelector(':scope > title')?.textContent?.endsWith(' Rx')).toBe(
+        b.retrograde,
+      );
     }
   });
 
@@ -163,6 +169,10 @@ describe('ChartWheel', () => {
       ids.map((id) => capitalized(payload.labels.aspects[id]?.en ?? id)).sort(),
     );
     for (const li of items) expect(li.querySelector('svg[aria-hidden="true"] .asp')).not.toBeNull();
+    // The sample is drawn from the same style as the line: the square is the thickest.
+    const width = (li: Element) => Number(li.querySelector('.asp')?.getAttribute('stroke-width'));
+    const square = items.find((li) => li.textContent === 'Square');
+    if (square) for (const li of items) expect(width(li)).toBeLessThanOrEqual(width(square));
     // Majors come first, in the usual order.
     const majors = ['conjunction', 'sextile', 'square', 'trine', 'opposition'].filter((id) =>
       ids.includes(id),
@@ -171,12 +181,21 @@ describe('ChartWheel', () => {
       majors,
     );
     // One line (or ring, for a conjunction) per drawn aspect, in the style of its type.
-    expect(container.querySelectorAll('.wheel > svg .asp')).toHaveLength(drawn(payload).length);
-    const styled = (id: string, cls: string) =>
+    expect(container.querySelectorAll('.wheel > svg .r-aspect')).toHaveLength(
+      drawn(payload).length,
+    );
+    const styled = (id: string) =>
       drawn(payload).filter((a) => a.aspect === id).length ===
-      container.querySelectorAll(`.wheel > svg .${cls}`).length;
-    expect(styled('square', 'asp-square')).toBe(true);
-    expect(styled('conjunction', 'asp-conjunction')).toBe(true);
+      container.querySelectorAll(`.wheel > svg [data-key^="western.aspect."][data-key*=".${id}."]`)
+        .length;
+    expect(styled('square')).toBe(true);
+    expect(styled('conjunction')).toBe(true);
+    // Colour and the dash differ by type (the colour is a token, never a literal).
+    const look = (id: string) =>
+      container.querySelector(`.wheel > svg [data-key^="western.aspect."][data-key*=".${id}."]`);
+    expect(look('square')).toHaveAttribute('stroke', 'var(--c-danger)');
+    expect(look('trine')).toHaveAttribute('stroke', 'var(--c-success)');
+    expect(look('sextile')).toHaveAttribute('stroke-dasharray', '6 4');
   });
 
   it('shows a visible caption and no legend when there are no aspects', () => {
@@ -188,7 +207,7 @@ describe('ChartWheel', () => {
     );
     expect(container.querySelector('figcaption')).toBeVisible();
     expect(container.querySelector('.legend')).toBeNull();
-    expect(container.querySelectorAll('.asp')).toHaveLength(0);
+    expect(container.querySelectorAll('.r-aspect')).toHaveLength(0);
   });
 
   it('skips an aspect whose body is not on the wheel', () => {
@@ -198,8 +217,8 @@ describe('ChartWheel', () => {
       { a: 'sun', b: 'moon', aspect: 'quincunx', orb: 1 },
     ];
     const { container } = render(ChartWheel, { payload: odd });
-    expect(container.querySelectorAll('.wheel > svg .asp')).toHaveLength(1);
-    expect(container.querySelectorAll('.wheel > svg .asp-minor')).toHaveLength(1);
+    expect(container.querySelectorAll('.wheel > svg .r-aspect')).toHaveLength(1);
+    expect(container.querySelectorAll('.wheel > svg [data-key*=".quincunx."]')).toHaveLength(1);
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Quincunx']);
   });
 
@@ -226,12 +245,12 @@ describe('ChartWheel', () => {
     const { container } = render(ChartWheel, { payload: none });
     const svg = container.querySelector('svg[viewBox="0 0 400 400"]') as SVGElement;
     expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg.querySelectorAll('.spoke, .no')).toHaveLength(0);
-    expect(svg.querySelectorAll('.sign')).toHaveLength(12);
-    expect(svg.querySelectorAll('.ring')).toHaveLength(1);
+    expect(svg.querySelectorAll('.r-house, .r-angle, .r-number')).toHaveLength(0);
+    expect(svg.querySelectorAll('path.r-sign')).toHaveLength(12);
+    expect(svg.querySelectorAll('[data-key^="western.ring."]')).toHaveLength(1);
     // The Sun at 0 degrees of Aries sits level with the centre, on the left (radius 164 from the centre 200).
     expect(
-      [...svg.querySelectorAll('.tick')].some(
+      [...svg.querySelectorAll('line.r-tick')].some(
         (l) => l.getAttribute('x1') === '36' && l.getAttribute('y1') === '200',
       ),
     ).toBe(true);
@@ -242,29 +261,35 @@ describe('ChartWheel', () => {
     // The aspects between the bodies are still drawn.
     const ids = new Set(n.bodies.map((b) => b.body));
     const between = n.aspects.filter((a) => ids.has(a.a) && ids.has(a.b)).length;
-    expect(svg.querySelectorAll('.asp')).toHaveLength(between);
+    expect(svg.querySelectorAll('.r-aspect')).toHaveLength(between);
     expect(container.querySelector('figcaption')).toHaveTextContent(
       'Chart wheel with the planets only: the houses and angles need the birth place.',
     );
   });
 
-  it('minimal: glyphs only on the labels and the sign ring, the same places, ASC, MC and the legend kept', async () => {
-    const full = render(ChartWheel, { payload });
+  it('minimal: symbols instead of names on the labels and the sign ring, the same places, ASC, MC and the legend kept', async () => {
     const placesOf = (c: HTMLElement) =>
-      [...c.querySelectorAll('svg text.lbl')].map((t) => [
-        t.getAttribute('x'),
-        t.getAttribute('y'),
-      ]);
+      [...c.querySelectorAll('svg line.r-tick')].map((l) =>
+        ['x1', 'y1', 'x2', 'y2'].map((a) => l.getAttribute(a)),
+      );
+    const full = render(ChartWheel, { payload });
     const places = placesOf(full.container);
     full.unmount();
     const { container } = render(ChartWheel, { payload, minimal: true });
+    // Every tick and leader (where a label was nudged) is where it was.
     expect(placesOf(container)).toEqual(places);
     const texts = labels(container);
-    for (const b of natalOf(payload).bodies)
-      expect(texts).toContain(`${BODY_GLYPHS[b.body]}${b.retrograde ? ' Rx' : ''}`);
-    expect(texts).toEqual(expect.arrayContaining(['ASC', 'MC']));
-    expect(container.querySelectorAll('.abbr')).toHaveLength(0);
-    expect(container.querySelectorAll('.glyph')).toHaveLength(12);
+    for (const b of natalOf(payload).bodies) {
+      // A body with a drawn symbol has no written name; the retrograde mark is drawn too.
+      expect(keyed(container, `western.body.${b.body}.glyph`)?.tagName).toBe('path');
+      expect(keyed(container, `western.body.${b.body}.name`)).toBeNull();
+      expect(keyed(container, `western.body.${b.body}.retro`) !== null).toBe(b.retrograde);
+    }
+    expect(texts).toEqual(['ASC', 'MC']);
+    expect(container.querySelectorAll('text[data-key^="western.sign."]')).toHaveLength(0);
+    expect(
+      container.querySelectorAll('path[data-key$=".glyph"][data-key^="western.sign."]'),
+    ).toHaveLength(12);
     expect(screen.getByRole('list', { name: 'Aspect lines in the wheel' })).toBeInTheDocument();
     expect(container.querySelector('figcaption')).toHaveTextContent(
       'Chart wheel with symbols only. Show the written details to see the names and the tables.',
@@ -273,7 +298,7 @@ describe('ChartWheel', () => {
     expect(await axeViolations()).toEqual([]);
   });
 
-  it.each([false, true])('keeps the labels of a stellium apart (minimal: %s)', (minimal) => {
+  it.each([false, true])('keeps the markers of a stellium apart (minimal: %s)', (minimal) => {
     const crowd = clone(payload);
     const n = natalOf(crowd);
     ['sun', 'moon', 'mercury', 'venus'].forEach((id, i) => {
@@ -281,32 +306,45 @@ describe('ChartWheel', () => {
       if (b) b.longitude = 200 + i;
     });
     const { container } = render(ChartWheel, { payload: crowd, minimal });
-    const at = [...container.querySelectorAll('svg text.lbl')].map((t) => [
-      Number(t.getAttribute('x')),
-      Number(t.getAttribute('y')),
-    ]) as [number, number][];
-    // Every label starts at the same radius, so the gap between starts is the gap between the markers: 12 units
-    // is one line of text at the inner end of a label (7.5 degrees at radius 100).
+    // Where each label is drawn: at the end of its leader when it was nudged, else at the end of its tick.
+    const angleOf = (id: string) => {
+      const end = (kind: string) =>
+        keyed(container, `western.body.${id}.${kind}`) as SVGLineElement | null;
+      const l = end('leader') ?? (end('tick') as SVGLineElement);
+      const [x, y] = [Number(l.getAttribute('x2')) - 200, Number(l.getAttribute('y2')) - 200];
+      return (Math.atan2(y, x) * 180) / Math.PI;
+    };
+    const at = n.bodies.map((b) => angleOf(b.body));
+    // 7.5 degrees apart at the least, about one line of text at the inner end of a label.
     for (let i = 0; i < at.length; i++)
       for (let j = i + 1; j < at.length; j++) {
-        const [a, b] = [at[i], at[j]] as [[number, number], [number, number]];
-        expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(18);
+        const d = Math.abs((((at[i] as number) - (at[j] as number) + 540) % 360) - 180);
+        expect(d).toBeGreaterThan(7);
       }
   });
 
   it.each([
-    ['en', '☉︎ Sun', 'Gem', 'ASC', 'Rx'],
-    ['zh-CN', '☉︎ 太阳', '双子', '上升', '逆'],
-    ['zh-TW', '☉︎ 太陽', '', '', ''],
+    ['en', 'Sun', 'Gem', 'ASC', 'Rx'],
+    ['zh-CN', '太阳', '双子', '上升', '逆'],
+    ['zh-TW', '太陽', '', '', ''],
   ] as const)('speaks %s and has no axe violations', async (locale, sun, gemini, asc, retro) => {
     await setUiLocale(locale);
     const { container } = render(ChartWheel, { payload });
     const texts = labels(container);
     expect(texts).toContain(sun);
     if (gemini)
-      expect([...container.querySelectorAll('.abbr')].map((n) => n.textContent)).toContain(gemini);
+      expect(
+        [...container.querySelectorAll('text[data-key^="western.sign."]')].map(
+          (n) => n.textContent,
+        ),
+      ).toContain(gemini);
     if (asc) expect(texts).toContain(asc);
-    if (retro) expect(texts.some((x) => x.endsWith(` ${retro}`))).toBe(true);
+    if (retro)
+      expect(
+        [...container.querySelectorAll('svg g[data-key^="western.body."] > title')].some((x) =>
+          x.textContent?.endsWith(` ${retro}`),
+        ),
+      ).toBe(true);
     expect(await axeViolations()).toEqual([]);
   });
 });

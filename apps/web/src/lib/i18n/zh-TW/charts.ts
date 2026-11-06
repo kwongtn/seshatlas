@@ -385,6 +385,8 @@ export default {
   'charts.zw.pack': '排盤資料包',
   'charts.zw.changed': '資料包移動或新增的星',
   'charts.set.saved': '排盤設定已儲存。下次開啟時會重新計算排盤。',
+  'charts.wheel.title': '本命星盤圖',
+  'charts.wheel.desc': '本命星盤圖：十二星座、行星和各點所在的位置，以及它們之間的相位線。',
   'charts.wheel.caption': '星盤圖：用圖畫出與下方表格相同的數字。表格才是完整的記錄。',
   'charts.wheel.captionMinimal': '星盤圖，只顯示符號。開啟文字說明即可看到名稱和表格。',
   'charts.wheel.captionNoHouses': '星盤圖，只有行星：宮位和四軸需要出生地點。',

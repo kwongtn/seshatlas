@@ -146,12 +146,12 @@ describe('the chart wheel', () => {
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('figcaption')).toBeVisible();
     // Everything the picture shows is in a table: one row per house and per body.
-    expect(svg?.querySelectorAll('.no')).toHaveLength(12);
+    expect(svg?.querySelectorAll('text.r-number')).toHaveLength(12);
     expect(screen.getByRole('table', { name: 'Natal planets' })).toBeInTheDocument();
   });
 
   const labelsOf = (c: HTMLElement) =>
-    [...c.querySelectorAll('svg text.lbl')].map((n) => n.textContent ?? '');
+    [...c.querySelectorAll('svg text[data-key^="western.body."]')].map((n) => n.textContent ?? '');
 
   it('has one switch above the wheel: names and written details, or symbols only; the choice is remembered', async () => {
     const user = userEvent.setup();
@@ -160,7 +160,7 @@ describe('the chart wheel', () => {
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     const figure = container.querySelector('figure') as HTMLElement;
     expect(toggle.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(labelsOf(container)).toContain('☉︎ Sun');
+    expect(labelsOf(container)).toContain('Sun');
     const details = container.querySelector('.details');
     expect(details).not.toHaveClass('visually-hidden');
 
@@ -169,9 +169,9 @@ describe('the chart wheel', () => {
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     // The wheel stays, with symbols only.
     expect(container.querySelector('svg[viewBox="0 0 400 400"]')).not.toBeNull();
-    expect(labelsOf(container)).toContain('☉︎');
-    expect(labelsOf(container)).not.toContain('☉︎ Sun');
-    expect(container.querySelector('svg .abbr')).toBeNull();
+    expect(container.querySelector('svg path[data-key="western.body.sun.glyph"]')).not.toBeNull();
+    expect(labelsOf(container)).not.toContain('Sun');
+    expect(container.querySelector('svg text[data-key^="western.sign."]')).toBeNull();
     // The written details are not deleted: they are out of sight, still there for a screen reader.
     expect(details).toHaveClass('visually-hidden');
     expect(screen.getByRole('table', { name: 'Houses (Placidus)' })).toBeInTheDocument();
@@ -185,7 +185,7 @@ describe('the chart wheel', () => {
       'aria-checked',
       'false',
     );
-    expect(labelsOf(again.container)).not.toContain('☉︎ Sun');
+    expect(labelsOf(again.container)).not.toContain('Sun');
     expect(again.container.querySelector('.details')).toHaveClass('visually-hidden');
   });
 
@@ -235,7 +235,7 @@ describe('typed states', () => {
     expect(screen.getByRole('switch', { name: 'Show written details' })).toBeInTheDocument();
     const svg = container.querySelector('svg[viewBox="0 0 400 400"]');
     expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg?.querySelectorAll('.spoke, .no')).toHaveLength(0);
+    expect(svg?.querySelectorAll('.r-house, .r-angle, .r-number')).toHaveLength(0);
     expect(container.querySelector('figcaption')).toHaveTextContent(
       'Chart wheel with the planets only: the houses and angles need the birth place.',
     );

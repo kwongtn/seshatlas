@@ -179,8 +179,8 @@ test('a birth without a place says what is missing in words, and the link leads 
   await expect(planetsOnly).toContainText(
     'Chart wheel with the planets only: the houses and angles need the birth place.',
   );
-  await expect(planetsOnly.locator('.tick').first()).toBeAttached(); // the planets are on it
-  await expect(planetsOnly.locator('.no, .spoke')).toHaveCount(0); // no house numbers or spokes
+  await expect(planetsOnly.locator('.r-tick').first()).toBeAttached(); // the planets are on it
+  await expect(planetsOnly.locator('.r-number, .r-house, .r-angle')).toHaveCount(0); // no house numbers or spokes
   await expect(planetsOnly.locator('svg').first()).not.toContainText('ASC');
   const link = note.getByRole('link', { name: 'Edit the birth place' });
   await expect(link).toHaveAttribute('href', `/entities/${lost.id}/edit#birth`);
@@ -223,7 +223,7 @@ test('the wheel: always drawn, hidden from assistive technology; one switch for 
   // The drawing and the table say the same thing: the wheel labels the Ascendant and the Midheaven.
   await expect(figure.locator('svg').first()).toContainText('ASC');
   await expect(figure.locator('svg').first()).toContainText('MC');
-  await expect(figure.locator('svg').first()).toContainText('Sun'); // names on the labels
+  await expect(figure.locator('svg text', { hasText: /^Sun$/ })).toHaveCount(1); // names on the labels
   const details = tab.locator('.details');
   expect((await details.boundingBox())?.height).toBeGreaterThan(100); // the written details are shown
 
@@ -233,18 +233,19 @@ test('the wheel: always drawn, hidden from assistive technology; one switch for 
   await page.keyboard.press('Space');
   await expect(wheel).not.toBeChecked();
   await expect(figure).toBeVisible();
-  await expect(figure.locator('svg').first()).not.toContainText('Sun');
-  await expect(figure.locator('svg').first()).toContainText('ASC');
-  await expect(figure.locator('.abbr')).toHaveCount(0);
+  // (the picture's own <title>, <desc> and tooltips still name the bodies, so look at the drawn text)
+  await expect(figure.locator('svg text', { hasText: 'Sun' })).toHaveCount(0);
+  await expect(figure.locator('svg text', { hasText: 'ASC' })).toHaveCount(1);
+  await expect(figure.locator('svg text[data-key^="western.sign."]')).toHaveCount(0); // no sign names
   await expect(tab.getByRole('table', { name: 'Houses (Placidus)' })).toBeAttached();
   expect((await details.boundingBox())?.height).toBeLessThanOrEqual(1);
   await page.reload();
   const again = await westernTab(page, born.id);
   await expect(again.getByRole('switch', { name: 'Show written details' })).not.toBeChecked();
   await expect(again.locator('figure')).toBeVisible();
-  await expect(again.locator('figure svg').first()).not.toContainText('Sun');
+  await expect(again.locator('figure svg text', { hasText: 'Sun' })).toHaveCount(0);
   await again.getByRole('switch', { name: 'Show written details' }).click();
-  await expect(again.locator('figure svg').first()).toContainText('Sun');
+  await expect(again.locator('figure svg text', { hasText: /^Sun$/ })).toHaveCount(1);
   await expect(again.getByRole('table', { name: 'Houses (Placidus)' })).toBeVisible();
   await page.reload();
   await expect(
@@ -328,7 +329,7 @@ test.describe('without the Swiss Ephemeris', () => {
     await expect(tab.getByRole('table', { name: 'Angles' })).toHaveCount(0);
     await expect(tab.getByRole('table', { name: /^Houses/ })).toHaveCount(0);
     await expect(tab.locator('figure')).toBeVisible();
-    await expect(tab.locator('figure .spoke')).toHaveCount(0);
+    await expect(tab.locator('figure .r-house, figure .r-angle')).toHaveCount(0);
     await expect(tab).toContainText('Zodiac: Tropical');
   });
 });

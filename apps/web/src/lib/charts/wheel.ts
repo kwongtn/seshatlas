@@ -20,20 +20,6 @@ export {
 
 /** Text-presentation selector: stops phones from drawing the zodiac and planet signs as colour emoji. */
 const T = '︎';
-export const SIGN_GLYPHS = [
-  '♈',
-  '♉',
-  '♊',
-  '♋',
-  '♌',
-  '♍',
-  '♎',
-  '♏',
-  '♐',
-  '♑',
-  '♒',
-  '♓',
-].map((g) => g + T);
 export const BODY_GLYPHS: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries({
     sun: '☉',

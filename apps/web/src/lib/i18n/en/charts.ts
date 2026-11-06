@@ -428,7 +428,10 @@ export default {
   'charts.zw.changed': 'Stars the pack moved or added',
   'charts.set.saved': 'Chart settings saved. Charts are recalculated when you open them.',
 
-  // Chart wheel (ChartWheel.svelte): short sign names for the ring, angle marks, retrograde letter.
+  // Chart wheel (ChartWheel.svelte): the picture's title and description, short sign names for the ring, angle marks, retrograde letter.
+  'charts.wheel.title': 'Natal chart wheel',
+  'charts.wheel.desc':
+    'Natal chart wheel: the zodiac signs, the planets and points at their positions, and the aspect lines between them.',
   'charts.wheel.caption':
     'Chart wheel: a drawing of the same numbers as the tables below. The tables are the full record.',
   'charts.wheel.captionMinimal':
