@@ -148,7 +148,8 @@ checks in the last section before trusting any of them with your journal.
   instances at once (several writers), and the volume options they offer (NFS/Filestore, EFS, GCS FUSE) are network file
   systems that break SQLite WAL. A Fargate task with an EBS volume is the exception that works (one task, block volume).
   The path for platforms that only offer network storage or a managed database is the **optional PostgreSQL storage
-  (M11)**, which the owner has **parked**: nothing is built, and the plan, its cost and its eight open questions are in
+  (M11)**, which is planned but not built. The owner requires a safe SQLite-to-PostgreSQL migration path and a CI guard
+  keeps the data layer portable meanwhile; the plan, its cost and its open questions are in
   [ideas/m11-postgres.md](ideas/m11-postgres.md). Until then: pick a platform with a local block volume.
 
 Helm chart: not built (M10).
