@@ -1,0 +1,167 @@
+# Deploying Seshatlas on a container platform
+
+Owner decision, 2026-11-05: the hosting target is **any container platform**. Seshatlas is one container that serves
+the API and the web app from one port, keeps everything in one SQLite database plus files under `/data`, and talks to
+nothing else. This page states what the image needs, then gives recipes. Only Docker Compose with Caddy and plain
+`docker run` have been run for real (OrbStack on macOS); the Kubernetes manifests were checked with
+`kubectl kustomize` and `kubectl apply --dry-run=client`, **not applied to a cluster**; the rest are notes.
+
+Running it for other people? Read [LICENSING.md](LICENSING.md) first: the AGPL asks you to offer them the source
+(`SESHATLAS_SOURCE_URL`).
+
+## The contract of the image
+
+| Item | Value | Why |
+|---|---|---|
+| Replicas | **exactly one** instance, never two at once (also not during an update) | SQLite has one writer; two containers on one database corrupt it or lose writes |
+| `/data` | a **persistent, local block volume**, mounted read-write | the database (WAL mode), photos, packs, backups and the mirror live here |
+| `/data/ephemeris/` (optional) | `sepl_18.se1`, `semo_18.se1`, `seas_18.se1` from the Swiss Ephemeris distribution | more exact planets and Chiron, Ceres, Pallas, Juno, Vesta; without them the built-in theory runs (about 1 arcsecond). Read-only, read once at boot (restart after adding), never executed; each file must be a regular file (no link), not empty and under 16 MB, or the whole folder is ignored and Settings says so (ADR-0054) |
+| Never on NFS, SMB/CIFS, FUSE object-store mounts or EFS/Azure Files | local ext4/xfs/ZFS block storage only | SQLite WAL needs shared memory and byte-range locks that network file systems do not give; the symptom is silent corruption |
+| User | uid/gid **1000** (`node`), non-root; `/data` must be writable by it | the image sets `USER node` |
+| Root filesystem | **read-only** works; give it a **tmpfs `/tmp`** | the app writes only to `/data` and `/tmp` |
+| Capabilities | `cap_drop: ALL`, `no-new-privileges` | nothing needs any |
+| Port | **8787** (`SESHATLAS_PORT`), HTTP | TLS is terminated in front of it |
+| Liveness | `GET /healthz` (always 200 when the process runs) | restart if it hangs |
+| Readiness | `GET /readyz` (200 only with the database open and a deck installed, else 503) | send traffic only when ready |
+| Secrets | `SESHATLAS_SESSION_SECRET_FILE` (>= 32 characters) pointing at a mounted file; `SESHATLAS_SETUP_TOKEN_FILE` and `SESHATLAS_BACKUP_AGE_RECIPIENT_FILE` work the same way | a `*_FILE` variable keeps the value out of `docker inspect`, process listings and logs; plain `SESHATLAS_SESSION_SECRET` also works |
+| `SESHATLAS_PUBLIC_URL` | the **https** address people use, e.g. `https://journal.example.com` | Secure cookies, CSRF origin, HSTS, and the OAuth issuer/audience for MCP (hosted connectors need https) |
+| `SESHATLAS_TRUST_PROXY=true` | only when **exactly one** reverse proxy sits in front and overwrites `X-Forwarded-*` | the app uses the last forwarded entry for the client address (login throttling) and the scheme; wrong value = every visitor shares one throttle, or spoofed addresses |
+| Start-up | runs the database migrations, then listens; allow ~30 s | use a startup probe or a generous health-check start period |
+| Shutdown | handles `SIGTERM` | give it about 30 s |
+| Updates | stop the old container, then start the new one on the same volume | migrations only go forward; take a backup before upgrading |
+| `SESHATLAS_SOURCE_URL` | https URL of the source of the version you run | AGPL section 13, see [LICENSING.md](LICENSING.md) |
+
+The full variable list is in `apps/server/README.md` (Environment). MCP stays **off** until you switch it on in
+Settings (Connected apps); `docs/MCP-CLIENTS.md` explains the connector side.
+
+Container-level logs carry request lines (method, path, status, time) and never bodies, names, text or cookies. A proxy
+in front may log query strings: the calendar feed link is `?token=...`, so keep proxy access logs private or strip
+the query (the shipped `Caddyfile` does).
+
+## Backups
+
+The server makes a nightly backup itself (Settings: time, how many to keep, default 7) into `/data/backups`, and
+"Back up now" does the same. Set `SESHATLAS_BACKUP_AGE_RECIPIENT` (a public `age1...` key) and every archive is
+encrypted (`.tar.gz.age`); the private key stays with you, off the server. That folder is **on the same volume as the
+data**, so it does not survive losing the volume: copy the archives somewhere else regularly, or snapshot the volume
+(encrypted archives are safe to copy anywhere; plain ones are not).
+
+```sh
+docker cp seshatlas:/data/backups ./backups                       # Docker
+kubectl cp seshatlas-0:/data/backups ./backups                    # Kubernetes (tar must exist in the image: it does)
+```
+
+`seshatctl` (restore, decrypt, mirror export/import, offline `backup`) is **not inside the image**: run it from a
+repository checkout against a copy of the data folder (`docs/TRYING-IT-OUT.md` section 4, `apps/server/README.md`
+"Backups"). To restore: decrypt, extract into an empty volume, start the container on it.
+
+## Recipe 1: Docker Compose with Caddy (tested)
+
+`deploy/docker-compose.yml` and `deploy/Caddyfile` run Seshatlas behind Caddy with automatic certificates. From
+`deploy/` (the header of the compose file has the exact steps):
+
+```sh
+mkdir -p secrets && openssl rand -base64 48 > secrets/session_secret && chmod 600 secrets/session_secret
+# on Linux, if your user is not uid 1000: sudo chown 1000 secrets/session_secret
+SESHATLAS_DOMAIN=journal.example.com docker compose up -d --build
+```
+
+Point DNS at the host first (Caddy needs ports 80 and 443). It sets `read_only`, a `/tmp` tmpfs, `cap_drop: ALL` and
+`no-new-privileges`, keeps `/data` in the `seshatlas-data` volume, and waits for the health check before Caddy starts.
+Pin images with `NODE_IMAGE` and `CADDY_IMAGE` in `deploy/.env`. Locally, [OrbStack](https://orbstack.dev) gives you
+Docker and Compose on a Mac with `docker` and `docker compose` unchanged; it is what this project is tested with.
+
+## Recipe 2: plain `docker run` behind your own proxy (tested)
+
+```sh
+docker build -f deploy/Dockerfile -t seshatlas:latest \
+  --build-arg SOURCE_URL=https://git.example.org/me/seshatlas --build-arg SESHATLAS_COMMIT=$(git rev-parse HEAD) .
+docker volume create seshatlas-data
+openssl rand -base64 48 > session_secret && chmod 600 session_secret      # Linux: sudo chown 1000 session_secret
+docker run -d --name seshatlas --restart unless-stopped \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8787:8787 -v seshatlas-data:/data \
+  -v "$PWD/session_secret:/run/secrets/session_secret:ro" \
+  -e SESHATLAS_SESSION_SECRET_FILE=/run/secrets/session_secret \
+  -e SESHATLAS_PUBLIC_URL=https://journal.example.com -e SESHATLAS_TRUST_PROXY=true \
+  -e SESHATLAS_SOURCE_URL=https://git.example.org/me/seshatlas \
+  seshatlas:latest
+```
+
+Put any TLS proxy (Caddy, nginx, Traefik, a cloud load balancer) in front of `127.0.0.1:8787`. For a bind mount instead
+of a named volume: `mkdir data && sudo chown 1000:1000 data && chmod 700 data` and `-v "$PWD/data:/data"`, on a local
+disk. Do not publish port 8787 on a public address without TLS in front.
+
+## Recipe 3: Kubernetes (`deploy/kubernetes/`, dry-run checked only)
+
+| File | What |
+|---|---|
+| `statefulset.yaml` | one replica, a `volumeClaimTemplate` (5 Gi, ReadWriteOnce) mounted at `/data`, a memory `emptyDir` at `/tmp`, the secret mounted as a file, uid/gid/fsGroup 1000, `readOnlyRootFilesystem`, `drop: ALL`, `RuntimeDefault` seccomp, startup/liveness (`/healthz`) and readiness (`/readyz`) probes |
+| `service.yaml` | ClusterIP, port 80 to the container's 8787 |
+| `secret.example.yaml` | example only, **not** in the kustomization; create the real one with `kubectl create secret generic seshatlas --from-literal=session_secret="$(openssl rand -base64 48)"` |
+| `ingress.yaml` | optional; ingress-nginx plus cert-manager flavoured, with the body size and no-buffering settings MCP and pack uploads need |
+| `kustomization.yaml` | `kubectl apply -k deploy/kubernetes`; has a commented `images:` block to point at your registry |
+
+```sh
+docker build -f deploy/Dockerfile -t registry.example.com/me/seshatlas:2026-11-05 . && docker push registry.example.com/me/seshatlas:2026-11-05
+kubectl create secret generic seshatlas --from-literal=session_secret="$(openssl rand -base64 48)"
+# edit statefulset.yaml (SESHATLAS_PUBLIC_URL, storageClassName), set `images:` in kustomization.yaml, then
+kubectl apply -k deploy/kubernetes
+kubectl rollout status statefulset/seshatlas
+```
+
+Why a StatefulSet and not a Deployment: a Deployment's rolling update starts the new pod while the old one still runs,
+which would put two writers on one volume (with a ReadWriteOnce volume the new pod usually just hangs, which is
+no better). A StatefulSet with one replica stops the old pod first. Updates therefore mean a short outage. Use a
+**block** storage class; if the only classes your cluster has are NFS or file shares, use a different platform (or
+`hostPath`/local PV pinned to a node). `persistentVolumeClaimRetentionPolicy` needs Kubernetes 1.27 or later.
+`SESHATLAS_TRUST_PROXY=true` is right with one ingress controller; with a cloud load balancer in front of the
+controller there are two proxies, so check what your chain appends before keeping it on.
+
+The server makes no outbound connections of its own, so `deploy/kubernetes/networkpolicy.yaml` (optional, edit the Ingress
+controller's namespace first) can deny all egress and allow only the controller in. If the server stops at boot after a new
+ephemeris file was added to `/data/ephemeris/`, remove the folder: a damaged file is refused at boot (the built-in theory then
+runs and `GET /api/ephemeris` says so), but only the maintainers' real `.se1` files have been tried.
+
+## Other platforms (notes, not tested)
+
+These come from the platforms' public documentation as understood on 2026-11-05. Check the current docs, and run the
+checks in the last section before trusting any of them with your journal.
+
+- **Fly.io.** Fits: a Machine with one Fly Volume (local NVMe block storage, one volume per Machine, one region).
+  `fly.toml` with `[mounts] destination = "/data"`, `internal_port = 8787`, HTTP checks on `/healthz` and `/readyz`,
+  `fly scale count 1`, no auto-scaling, secrets with `fly secrets set SESHATLAS_SESSION_SECRET=...` (the plain variable
+  works). Open points: whether the volume arrives writable by uid 1000 (if it is root-owned the app cannot start, and
+  the image has no chown step), and that Fly Volumes live on one host, so a host failure means restoring a snapshot or
+  backup.
+- **Railway, Render and similar PaaS.** Fit only if the plan has a **persistent disk/volume attached to one service
+  instance**, and then the same rules: one instance, no autoscaling, volume at `/data`, the platform's own TLS in front,
+  `SESHATLAS_TRUST_PROXY=true` only if you know there is one proxy. Some of them mount volumes root-owned or restart
+  with overlapping instances on deploy; both break the contract above, so test a redeploy with real data first. Plans
+  without a disk (free tiers) lose the data at every restart.
+- **Nomad.** Docker driver with `user = "1000"`, `readonly_rootfs = true`, `cap_drop = ["ALL"]`, `count = 1`, a `tmpfs`
+  mount for `/tmp`, and a `volume` of a **single-node-writer** CSI block volume (or a host volume on a local disk)
+  mounted at `/data`; check `/healthz` and `/readyz` with a `service` check. Keep the update stanza at
+  `max_parallel = 1` with no canaries, so the old allocation stops before the new one starts.
+- **Cloud Run, AWS Lambda/App Runner/Fargate without a volume, and other serverless.** They do **not** fit.
+  Their filesystem is ephemeral (the journal would vanish at every restart or scale-to-zero), they may run several
+  instances at once (several writers), and the volume options they offer (NFS/Filestore, EFS, GCS FUSE) are network file
+  systems that break SQLite WAL. A Fargate task with an EBS volume is the exception that works (one task, block volume).
+  The path for platforms that only offer network storage or a managed database is the **optional PostgreSQL storage
+  (M11)**, which the owner has **parked**: nothing is built, and the plan, its cost and its eight open questions are in
+  [ideas/m11-postgres.md](ideas/m11-postgres.md). Until then: pick a platform with a local block volume.
+
+Helm chart: not built (M10).
+
+## Before you trust a deployment
+
+```sh
+curl -fsS https://journal.example.com/healthz        # {"status":"ok"}
+curl -fsS https://journal.example.com/readyz         # {"status":"ready"}
+curl -fsS https://journal.example.com/LICENSE | head -3   # the AGPL text
+```
+
+Then: open the site, run first-time setup (the setup code is in the container log at first boot, or set
+`SESHATLAS_SETUP_TOKEN_FILE`), check **About** (licence and source link), restart the container and confirm the data is
+still there, run "Back up now" and copy the archive off the host. If MCP is on, `docs/MCP-CLIENTS.md` has the connector
+checks.

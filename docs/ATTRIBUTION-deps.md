@@ -1,0 +1,71 @@
+# Third-party dependencies that need attribution
+
+Runtime libraries whose output reaches users, with their licences as verified at install. MIT requires
+the copyright notice and permission notice to travel with copies of the software; both packages ship
+them (`LICENSE` file or the source header), and a production bundle must keep them (for example, a
+licences page or the bundler's legal-comments output).
+
+| Package | Version | Licence | Copyright | Used for | Verified |
+|---|---|---|---|---|---|
+| `lunar-typescript` | 1.8.6 | MIT | Copyright (c) 2020 6tail | `lunar` and `bazi` context providers: 农历 dates, 干支, 生肖, 节气, 八字 pillars and 大运 (`packages/core/src/providers/lunar.ts`, `bazi.ts`) | `LICENSE` in the package; npm `license: MIT`; https://github.com/6tail/lunar-typescript |
+| `astronomy-engine` | 2.1.19 | MIT | Copyright (c) 2019-2023 Don Cross | `moon` context provider: phase, illumination, phase times, tropical moon sign (`packages/core/src/providers/moon.ts`); `western-astrology` provider: planetary longitudes (`western.ts`) | Licence header in `esm/astronomy.js`; npm `license: MIT`; https://github.com/cosinekitty/astronomy |
+| `iztro` | 2.6.4 | MIT | Copyright (c) 2023 All Contributors (author SylarLong) | `ziwei` context provider: 紫微斗数 astrolabe and horoscope periods (`packages/core/src/providers/ziwei.ts`); loaded lazily with `import('iztro')`. Pulls in `dayjs` 1.11.23 (MIT, Copyright (c) 2018-present iamkun), `i18next` 23.16.8 (MIT, Copyright (c) 2024 i18next) and `lunar-lite` 0.2.8 (MIT, Copyright (c) 2023 Sylar) | `LICENSE` in each package; npm `license: MIT`; https://github.com/SylarLong/iztro |
+| `sweph` (Node bindings for the Swiss Ephemeris, Astrodienst AG) | 2.10.3-8 (Swiss Ephemeris 2.10.03) | `(AGPL-3.0-or-later OR LGPL-3.0-or-later)`; Swiss Ephemeris itself is dual-licensed AGPL / Swiss Ephemeris Professional Licence. **Seshatlas uses it under the AGPL option** (project licence AGPL-3.0-only); the LGPL option needs a paid professional licence and is not claimed | Copyright (c) Astrodienst AG, Zurich (Swiss Ephemeris); bindings by timotejroiko | `western-astrology` provider when the server loads it: house cusps and angles, lunar nodes, Lilith, Chiron and asteroids, sidereal zodiac (`apps/server/src/ephemeris/`, ADR-0051); prebuilt binaries for macOS arm64, Linux x64/arm64, Windows x64; falls back to `astronomy-engine` when it cannot load. Its install helpers `node-gyp-build` and `node-addon-api` are MIT. **Credit: "Swiss Ephemeris by Astrodienst AG, https://www.astro.com/swisseph/".** Never downgrade to `sweph` 2.10.0 or older (GPL-2.0) | `LICENSE` and `README.md` ("Installation and Licensing") in the package |
+| `age-encryption` | 0.3.1 | BSD-3-Clause | Copyright 2023 The age Authors | optional encryption of backups to an `age` public key, and `seshatctl backup decrypt` (`apps/server/src/backup/age.ts`) | `LICENSE` in the package; npm `license: BSD-3-Clause`; https://github.com/FiloSottile/typage |
+| `@noble/ciphers`, `@noble/curves`, `@noble/hashes`, `@noble/post-quantum`, `@scure/base` | 2.x, 0.5 | MIT | Copyright (c) 2022-2024 Paul Miller | the cryptography `age-encryption` runs on (pulled in by it) | `LICENSE` in each package; npm `license: MIT`; https://paulmillr.com/noble/ |
+
+Decision records: [ADR-0015](adr/0015-context-providers.md) (calendar and sky), [ADR-0025](adr/0025-nightly-jobs-encrypted-backups-sessions.md) (`age`). The server build writes `THIRD-PARTY-NOTICES.txt` next to `main.js` (every bundled package's licence file, 34 at the time of the M6.1 review; `apps/server/scripts/notices.mjs`, ADR-0056) and the image ships it; `main.js.LEGAL.txt` (esbuild `legalComments: 'linked'`) keeps only the `@license` comments and is not enough on its own. BSD-3-Clause also asks that the licence text travels with binary copies; `age-encryption` has no notice in its source, so its licence is reproduced here and must ship with a distribution of the app:
+
+```text
+Copyright 2023 The age Authors
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of the age project nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## Licence inventory 2026-11-05
+
+Project licence: `AGPL-3.0-only` ([LICENSING.md](LICENSING.md)). Made with `corepack pnpm --filter @seshatlas/<pkg> licenses list --prod --json`
+for `server`, `cli`, `web`, `mcp` and `core`, merged by name and version (57 distinct production packages; `packs` has none). The
+native packages are listed for the platform the inventory ran on (darwin-arm64); the Linux builds of `sharp` and its libvips carry
+the same licences.
+
+| Licence (as declared in the package) | Packages | Which | AGPL-3.0 compatible |
+|---|---|---|---|
+| MIT | 44 | (not listed one by one) | yes |
+| Apache-2.0 | 6 | `@modelcontextprotocol/core` and `/server` 2.4.0, `drizzle-orm` 0.45.4, `sharp` 0.35.5 and its platform build, `detect-libc` 2.1.2 | yes (Apache-2.0 is compatible with GPLv3 and AGPLv3) |
+| ISC | 3 | `semver`, `split2`, `yaml` | yes |
+| BSD-3-Clause | 2 | `age-encryption` 0.3.1, `fast-uri` 3.1.9 | yes |
+| LGPL-3.0-or-later | 1 | `@img/sharp-libvips-*` 1.3.4 (libvips, loaded dynamically by `sharp`) | yes (LGPL-3.0 combines with AGPL-3.0 through GPLv3 section 13); keep it a separate, replaceable library |
+| (AGPL-3.0-or-later OR LGPL-3.0-or-later) | 1 | `sweph` 2.10.3-8 (Swiss Ephemeris, Astrodienst AG) | yes, used under the AGPL option; the 2.10.0 and older releases were GPL-2.0 and would NOT be compatible: never downgrade |
+
+**Result: no production dependency has an AGPL-incompatible licence** (no GPL-2.0-only, SSPL, BUSL, non-commercial or proprietary
+package). The web app's build-time dependencies (all of `apps/web` devDependencies, 141 packages) were checked too: besides the
+licences above they use MIT-0, BSD-2-Clause, BlueOak-1.0.0, CC0-1.0 (`mdn-data`) and MPL-2.0 (`axe-core`, `lightningcss`), all
+compatible; the two MPL-2.0 packages are tooling that is not shipped to users. Not covered by this table: Debian and Node.js in the
+Docker image, and fonts or images in packs (each pack declares its own licence; see `ATTRIBUTION.md` beside each pack).
+Re-run the inventory when a dependency is added or upgraded; `sweph` needs the Swiss Ephemeris credit in the About page when its
+code ships (`LICENSING.md`).

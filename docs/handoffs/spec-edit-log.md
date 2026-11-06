@@ -1,0 +1,106 @@
+# SPEC.md edit log (2026-11-06)
+
+Authorised by the owner for this one pass (SPEC.md only, by this agent only). The owner's original is commit `ebb9cee`; `git diff -- SPEC.md`
+shows exactly what changed (51 hunks, +134 / -61 lines). Edits were made one at a time with targeted replacements, no formatter, no
+search-and-replace tool. Nothing outside SPEC.md was changed except this log.
+
+## Checks
+
+| Check | Before the first edit | After the last edit |
+|---|---|---|
+| `python3 validate_spec_blocks.py SPEC.md` | The system Python lacks pyyaml, so it exits 3 ("missing dependency"). In a throw-away venv (pyyaml, jsonschema 4.25, referencing 0.36) in the scratchpad: exit 0, `problems: 0` | Same venv: exit 0, `problems: 0`; the same 28 YAML and 15 JSON blocks and the same typed documents validated |
+| `node scripts/extract-schemas.mjs --check` (`pnpm schemas:check`, part of `pnpm check`) | clean | **stale: `schemas/reading.v1.json`**, on purpose, see "Follow-ups" |
+| Tests that read SPEC.md (`appendix-b.test.ts`, `spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`) | not run | 3 files, 42 tests pass |
+| Cross-references | | every `§N.M` in the file resolves to a heading; every table row has its column count |
+
+## Edits
+
+Line ranges are in the edited file.
+
+| SPEC lines | What changed | Why / source |
+|---|---|---|
+| 5-6 | Status "Draft 0.3.0 - 2026-11-06"; new revision entry listing what this pass records | Judgement call: a dated, versioned record of the pass. Rename or drop if you prefer |
+| 9 | Name row: "await confirmation in Q1" becomes "The owner confirmed these names on 2026-11-05" | Task item 2 (Q1); OPEN-QUESTIONS G-7 |
+| 68 | P9 gains one sentence: personal annotations are a further private layer and never edit the base | OPEN-QUESTIONS M6-2; ADR-0043 |
+| 90 | Scope list: multi-user "preferred from day one, planned as MU"; chart images and beginner mode; what is already built | Q7; ADR/IMPLEMENTATION milestones |
+| 113-116 | Glossary: Method pack, Chart-data pack, School, Personal annotation | ADR-0045, 0052, 0043 |
+| 164 | i18n-string row points to Q3 and to 14.5 | Q3 answer; ADR-0020 |
+| 188, 197 | `method_pack` field on Reading (5.3); listed as a non-core field | M6-1; ADR-0045 |
+| 328, 331-332 | ExportRecord gains `chart_ref?`; new PersonalAnnotation record; Settings row lists card language, redaction options, `method_packs`, `charts`, MCP switch | ADR-0050, 0043, 0020, 0031, 0045, 0047, 0029; M6-2, M6-3 |
+| 500-501 | New "Personal annotations" paragraph in 6.4 (name/note/review flag, precedence, privacy, keyed by pack id) | M6-2; ADR-0043 |
+| 556-559 | 6.6: several method packs per adapter, the person picks the active one, `readings.method_pack` records `id@version`, fallback rules; chart-data packs introduced | Q "method packs: yes definitely"; ADR-0045; task item 4 |
+| 642, 657 | Example RWS deck: licence `CC0-1.0 AND MIT`; zh-CN Page is 侍从 (was 侍者) | AGENT-RULES decisions 3 and 1 (owner, 2026-11-01); matches `packages/packs/decks/rws-1909/deck.yaml` |
+| 1661, 1731, 1981 | Horseshoe-7 and cross-6: "unconfirmed" / "placeholder" / "MUST be confirmed" removed; 7.10 item 6 no longer asks for `needs_owner_review: true` (the optional schema field stays) | S-1; ADR-0053 |
+| 2032 | 8.6 Pending queue: accepting asks for a confirmation | AGENT-RULES decision 15 |
+| 2048-2050 | 9: charts are read as of today and recomputed on change; people who are not clients get an "in exports" choice; alias suggestions on creating a person | ADR-0047 (2, 3); decisions 9 and 6 (ADR-0024) |
+| 2111 | 10.1 `## Charts` section: only where the chart gate allows | ADR-0049 |
+| 2158-2159 | 10.3: chart variables (`ziwei.*`, `bazi.*`, `western.*`, `.footer`, missing reasons); personal prompt pack as built (created on first save, opaque ids, versions, read-only built-ins, method starting template) | ADR-0047 (7), ADR-0041 |
+| 2171 | 10.5 pseudonymize row: case-insensitive, except aliases of 2-3 capitals; primary names never case-sensitive | Decision 20; ADR-0034 |
+| 2176-2179 | 10.5: "People the reading does not link" (redacted in owner exports by default, Settings toggle, always on for MCP); "Charts leave through one gate" (none or keep_birth_data and not month-coarsened; strip never; houses and angles also need keep_locations; copy is a recorded export) | Decision 13, ADR-0031; ADR-0049, 0050, 0056; task item 4 |
+| 2188 | 11.1: MCP off by default (404 when off; env var is an override and locks the switch) | Decision 11; ADR-0029 (deviation from the old 14.8 default `true`) |
+| 2190-2194 | 11.1: loopback any port; CIMD and DPoP later (M10); scopes by step (default `context:read`, 403 insufficient_scope, permission request, grant more); powerful permissions never pre-ticked and asked twice; provenance on consent (coarse network only); per-client defaults now none for write | Decisions 12, 14, 17, 18, 19; ADR-0030, 0035, 0053 |
+| 2202-2203 | 11.2: risk levels; `readings:write` and `followups:write` not grantable in v1 | ADR-0030 (2) |
+| 2216-2217 | 11.3: `get_astro_context` is the sky only; `get_entity_chart` is gated and returns tables | ADR-0047 (8), ADR-0049, ADR-0056 |
+| 2429-2432 | 12.4: Swiss Ephemeris under its AGPL option, fallback to astronomy-engine shown not hidden; sidereal refused without Swiss; house systems, ayanamsas, node, Lilith, extra bodies, orb presets, minor aspects, angles; years 1000-3000; natal house in transits | S-4; ADR-0051; M6-5 |
+| 2437 | 12.5: ziwei options as built (year/horoscope divide, age divide, late-zi, school, `gender_other_as`, `language: auto`) | ADR-0046, 0047 (4), 0054; M6-3 |
+| 2449 | 12.5 last bullet: schools and replaceable tables; snapshot records school and pack | ADR-0052 |
+| 2453 | 12.6: 八字 conventions and options (jie boundary, yun method, true solar time, nayin, twelve stages, school) | ADR-0046, 0052 |
+| 2466-2478 | New 12.8 Chart choices, schools and chart-data packs (precedence, shipped schools, YAML files, merge rules, hostile-input checks, recording, ephemeris data files, supported dates, error codes, privacy) | Decision 25; ADR-0052, 0051, 0054; docs/CHART-DATA-PACKS.md; M6-5 |
+| 2506 | 14.1 Database row: optional PostgreSQL is M11, parked | Decision 24; docs/ideas/m11-postgres.md |
+| 2517 | 14.1 Packaging row: any container platform, one instance, local volume, `deploy/` contents | Q6; docs/DEPLOY.md |
+| 2526 | 14.1 Libraries row for houses: `sweph`, AGPL option, isolated, fallback, never before 2.10.1 | S-4; ADR-0051; docs/LICENSING.md |
+| 2533 | 14.2: tables added while building (`user_annotations`, `user_prompts`, `permission_requests`, `client_scope_usage`), the MCP switch, settings groups, `method_pack`, `chart_ref` | ADR-0043, 0041, 0030, 0029, 0045, 0050 |
+| 2539 | 14.2 Backups: Settings shows whether backups are encrypted, no nagging | Decision 16 |
+| 2548-2549, 2564 | 14.3 mirror: `settings.yaml` and `records.yaml` in the tree; `method_pack` in front matter; personal annotations, personal prompts and chart settings in `settings.yaml`; carried chart snapshots are recomputed and compared | M6-2 (the proposal said "section 9"; the mirror is 14.3); ADR-0009, 0043, 0041, 0049 (6) |
+| 2572 | 14.4 MCP bullet: off until switched on | Decision 11 |
+| 2577 | 14.5: `zh-TW` is a UI language (was "prepared"); negotiation; Simplified pack text converted for display, never stored; content language follows the interface language | M6-4; ADR-0044, ADR-0020 (decision 4) |
+| 2600-2601 | 14.7 layout: `kubernetes/`, `LICENSE` | docs/DEPLOY.md; docs/LICENSING.md |
+| 2618-2621 | 14.8 config: `SESHATLAS_MCP_ENABLED` default unset (off), new `SESHATLAS_OAUTH_LOOPBACK_ANY_PORT`, `SESHATLAS_SOURCE_URL`; `SESHATLAS_PROVIDERS` note | Decisions 11, 17; ADR-0029, 0035, 0046; docs/LICENSING.md |
+| 2624-2636 | New 14.9 Licence and source offer (AGPL-3.0-only, `LICENSE`, `GET /LICENSE`, `GET /api/about`, `SESHATLAS_SOURCE_URL`, credits, dependency check) | Q13; decision 25; docs/LICENSING.md; ADR-0054 (12), 0056 |
+| 2646, 2649 | 15: redaction test bullet extended; new Charts test bullet | Decision 20; ADR-0046, 0051, 0052, 0049 |
+| 2688-2698 | 16: M5 and M6 marked built; new M6.1 row; MU row; M7 Chart images and M8 Beginner mode (your wording); old M7 is M9 and old M8 is M10 (multi-user moved out, CIMD and DPoP added); M11 Optional PostgreSQL; a note under the table on the renumbering and on manual acceptance still open | Task item 5; IMPLEMENTATION section 1; decisions 14, 24 |
+| 2704-2719 | 17: answers recorded beside questions 1-7, 9, 12, 13 (question text kept); 8, 10, 11, 14 marked open ("the owner will answer later"); one-line intro | Task item 2; S-2, S-4; OPEN-QUESTIONS G-5..G-16 |
+| 3274-3277 | A.7 `reading.v1.json`: optional `method_pack` (same pattern as `deck_ref`) | M6-1; `packages/core/src/domain/reading-file.ts` line 57 shows the code writes it |
+| 3391 | A.9 prose: chart-data pack files carry their own schema ids and are checked in code | ADR-0052 (7); packs/methods/*/ files |
+| 3737-3739 | Appendix D: 亮度, 藏干/纳音/十二长生, 派别 | ADR-0052 |
+
+Milestone numbers: `grep -nE '\bM(7|8|9|10|11)\b'` finds only the new table rows and the places I wrote them (lines 6, 90, 2190, 2506, 2691-2698).
+Old M7 became M9 and old M8 became M10 in the table; there were no other references to those numbers in the file.
+
+## Not applied
+
+| What | Why I left it alone |
+|---|---|
+| Reader `anonymous` in Appendix A.7 and 5.3 (ADR-0024: a purge writes `reader: { type: anonymous, label }`) | ADR-0024 itself leaves it to you ("if the owner wants strict conformance"), and `parity.test.ts` pins the difference on purpose. The change would be: add `"anonymous"` to `reader.type` and a `"label": {"type": "string"}` property in A.7, and the same in the `reader` row of 5.3; then the "Zod is looser" test must be rewritten |
+| Purge replacement and `@Name` scrub (decisions 7 and 8) in section 9 | Same reader issue; I did not describe a behaviour the schema forbids. Only decisions 6 and 9 (aliases, "in exports") went in |
+| Agent defaults that are not owner decisions: decision 23 (a returning app keeps a powerful permission ticked; upgrade widens loopback clients) and "ask the second time only for permissions the app does not hold yet" | "Default in force, not objected" is not your decision. 11.1 states the rule you gave (never pre-ticked, asked twice) without these refinements |
+| Joke permissions ("Cook your lunch") and the "Not a joke. Really." mark | UI only, never scopes (ADR-0030 7, ADR-0053 1). They do not belong in a contract |
+| J5 (MCP read tools past about 1,000 people), decision 21 | A review finding scheduled for hardening, not specified behaviour |
+| ADR-0043 "what the owner may add later": `name`/`description` in the overlay schema, `annotations:*` scopes, a bundle toggle for annotation notes | Not built, not decided. 6.4 says there is no bundle toggle, which is the default in force |
+| 11.4 resource `seshatlas://decks/{id}` carries manifest and cards, not every resolved meaning (ADR-0022, security-review) | An implementer's shortcut, not an owner decision; the SPEC stays the contract |
+| Recommendation rows replaced through ADRs (for example Tailwind in 14.1 against ADR-0010 on scoped CSS, and "schemas generated from Zod" in 14.7 against ADR-0002) | §0 already lets an ADR replace a Recommendation. I did not read ADR-0010 closely and did not want to guess |
+| M6-6, M6-7, M6-8, M6-9, M6-11, M6-12 as decisions | Open in OPEN-QUESTIONS. 10.5 and 12.4 state the behaviour as built (see Questions); no wording changes for M6-9 (亮度 and 十神 labels are already in 12.5 and 12.6), M6-11 (zh wording is not SPEC text), M6-12 |
+| S-3 (README licence section) | README is not part of this authorisation; `git status` shows another agent already modified it |
+| Marking M0 to M4 "built" row by row | Your instruction named M5 and M6; the note under the table says M0 to M6.1 are built and that the manual acceptance of M4 (hosted clients) is still open |
+| "v2" in the headings of 12.4 to 12.6 and 13 | They are roadmap tiers (3.2), not version numbers; left as they were |
+| Other files that still use the old numbering | `docs/AGENT-RULES.md` decisions 14, 21, 24 ("M8", "M9"), `apps/server/README.md` line 56 ("M7" for `SESHATLAS_FIELD_KEY`), `docs/ideas/m9-postgres.md` references. Not mine to edit |
+
+## Follow-ups for others
+
+1. Run `corepack pnpm schemas:sync` (it writes `schemas/reading.v1.json` from Appendix A.7). Until then `pnpm check` fails at its first step (`schemas:check`). The only difference is the new optional `method_pack`. I did not run it because only SPEC.md was authorised.
+2. After the sync, the comment on `method_pack` in `packages/core/src/domain/reading-file.ts` ("Not in SPEC Appendix A") is out of date.
+3. A.9 says each adapter publishes a JSON Schema under `schemas/method-data/<adapter>.v1.json`; no such folder exists. This was already so before this pass.
+
+## Questions for the owner
+
+1. Q8 (紫微 conventions): your brief says it stays open, OPEN-QUESTIONS M6-1 says answered by "implement the famous conventions". I kept it open and pointed to the schools (12.5, 12.8). Which is right?
+2. Q3 "good" against decision 4 (content language follows the interface language, the stored `zh-CN, zh-TW, en` chain is no longer read). 14.5 and Q3 now say both. Is that what you meant?
+3. AGPL-3.0: keep `AGPL-3.0-only`, or "or later"? (14.9 says "only until the owner says or later".)
+4. Charts under `coarsen_dates: month` are withheld (ADR-0049, M6-6, default in force). Written into 10.5. Keep, or show the natal chart only?
+5. Western years 1000 to 3000 (M6-7) are written into 12.4 and 12.8. Enough?
+6. Mirror import trusts carried reading snapshots (lunar, moon, transits) (M6-8). 14.3 only says entity chart snapshots are recomputed. Recompute reading snapshots too, later?
+7. Reader `anonymous` after a purge (see Not applied): make Appendix A allow it, or keep the file stricter than the code?
+8. Annotation notes: opt-in bundle toggle, and should hexagram wording follow to a second I Ching pack (M6-12)? 6.4 says no and no.
+9. Version label "Draft 0.3.0" and the revision text: keep, rename, or drop?
+10. MU needs an acceptance line; I wrote "to be set with the owner" and quoted the plan's cross-user test. Also confirm MU sits before M9 in the table.
+11. Is `needs_owner_review` still wanted in the spread schema now that both spreads are confirmed? I kept it.

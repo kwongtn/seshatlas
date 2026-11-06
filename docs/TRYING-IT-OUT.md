@@ -1,0 +1,299 @@
+# Trying Seshatlas yourself (M0–M6)
+
+Everything below runs on your Mac. Nothing leaves it. Data lives in `./.data` (git-ignored); delete that
+folder to start again.
+
+## 1. Start it
+
+Needs Node 22 or newer (you have 24). Dependencies are already installed; if not, run
+`corepack pnpm install` first.
+
+**Quickest, with hot reload (two processes started for you):**
+
+```sh
+cd ~/seshatlas
+SESHATLAS_DEV_PASSPHRASE='pick a long passphrase here' corepack pnpm dev
+```
+
+Open <http://localhost:5173>. The passphrase must be at least 12 characters. If you leave the variable
+out, the first screen asks you to choose one (on localhost no setup code is needed). The API listens on
+port 8731, not 8787, because 8787 is used by `caveman-proxy` on this Mac.
+
+**Closest to a real self-hosted install (one process serving the built app):**
+
+```sh
+corepack pnpm --filter @seshatlas/web build
+SESHATLAS_ENV=development SESHATLAS_PORT=8731 SESHATLAS_DATA_DIR=$PWD/.data \
+SESHATLAS_WEB_DIR=$PWD/apps/web/build SESHATLAS_DEV_PASSPHRASE='pick a long passphrase here' \
+corepack pnpm --filter @seshatlas/server start
+```
+
+Open <http://localhost:8731>. Only this mode exercises the strict security headers, the service worker
+(offline reading) and "install as app".
+
+## 2. A tour worth doing
+
+1. **Log in**, then open **About** and read the disclaimer.
+2. **Library:** open the Rider–Waite–Smith deck and a spread. The horseshoe and the 6-card cross are plain built-in
+   spreads like the rest: you confirmed their position meanings (2026-11-05), so no "unconfirmed" note.
+3. **Daily entry:** from Home, start the daily card. The app never suggests a card: you name the card you
+   drew by typing (`star`, `3c`, `qs`, `18`, or a Chinese name such as `愚者`) and press Enter.
+4. **New reading, horseshoe:** question, cards by keyboard (Enter assigns and moves to the next
+   position, `r` flips, arrows rotate), add a **jumper**, add a **photo**, save. Time yourself with a
+   7-card reading; the automated test does it in about 24 s.
+5. **Reading page:** meanings with provenance chips, "Calendar and sky" (农历, 干支, moon), edit a core
+   field with a reason and watch a **revision** appear; delete it and press **Undo**.
+6. **Export:** open Export on a reading, choose a variant and redaction, **Copy**. Paste it into any LLM.
+   Check that it starts with the reading title and contains the instruction that the draw is authoritative.
+7. **Paste-back:** paste the LLM's answer under the reading (or this sample, which has a card that was not
+   in your draw so you can see the warning, and one prediction):
+
+   ````text
+   ## Overview
+   A short test reply.
+
+   ```json
+   { "seshatlas_trailer": 1, "summary": "A steady pace beats a rush.", "themes": ["patience"],
+     "card_notes": [], "advice": ["Take the next step in small pieces."],
+     "predictions": [ { "text": "A decision becomes clearer.",
+       "horizon": { "kind": "relative", "relative": "2-3 weeks" },
+       "confidence": 0.5, "check_in_after_days": 21 } ],
+     "questions_for_querent": [], "cards_referenced": ["The Tower"], "flags": [] }
+   ```
+   ````
+
+   Then: **Open loops** shows the check-in; record a **follow-up** and your own rating.
+8. **Search:** try English and Chinese words, filters, and a question containing `<b>x</b>` (it must show
+   as plain text).
+9. **People and things:** create "Alex Tan" with aliases, a 农历 birth date (tick 闰月 to see the
+   conversion), then write a reading with `@Al…` in the question. Mark another person as a **client**:
+   an export must be refused until you record consent, and then it pseudonymizes. The entity page lists
+   "what has left the system". Try the zip export and the typed-confirmation purge.
+   Purge asks what replaces the person in readings where they were the querent or reader (a placeholder or
+   "anonymous"), shows how many readings and revisions change, and can also rewrite `@Name` text. For someone
+   who is not a client, "In exports" (form and page; Settings sets the default) picks real name, pseudonym or removed.
+10. **Statistics:** needs a handful of readings; recurring-card flags are labelled as a heuristic and
+    show counts.
+11. **Settings:** change language to 简体中文, theme, passphrase; copy the calendar (ICS) feed link;
+    import a pack zip (try `fixtures/packs/valid/`, zip one of the folders).
+12. **Language and small helpers:** card names and meanings follow the interface language (English shows
+    English names; 简体中文 shows Chinese names, with English meanings because the built-in Chinese ones are
+    empty); Settings has a separate **Card language**. **New reading** opens with the spread of your previous
+    reading (change it freely; no card is ever filled in). In **People**, typing "Alex Tan" offers the chips
+    "Alex" and "AT" to click. Under **Notes, photos and time**, **Add location** (off by default) takes a place
+    name and coordinates, or your browser's position only when you press the button; nothing is looked up online.
+
+13. **Backups and where you are logged in:** in **Settings**, "Backups" has **Back up now** (an archive appears
+    in the list and in `.data/backups`, readable only by you) and shows the last nightly backup and mirror export;
+    "Nightly backup and mirror" sets the time (default 03:30 in your time zone), a switch and how many archives
+    to keep. "Where you are logged in" lists each browser or device with a coarse network (never the full
+    address): log in from a second browser, then log it out from the first, or use **Log out everywhere else**.
+
+14. **Prompt composer:** on a reading's **Export** page, "Compose the prompt" shows the blocks you can use on the left and
+    the template's own list on the right. Add a block, move it up or down with the buttons (dragging works too), switch
+    the order from "By category" to "Manual", and watch the preview and the token line change. **New block** writes one
+    of your own (try `{{querent.name}}` and `{{tone}}`: an unknown name is flagged, and you can give it a value).
+    **Save as template**, edit, then **Save as new version**; Copy records `template_id@version`. Built-in blocks and
+    templates never change: duplicate one to edit a copy. A Lenormand, runes, playing-card or I Ching reading starts
+    from its own standard template.
+
+15. **Lenormand 3x3 box:** New reading, choose **Method: Lenormand**, spread "Lenormand 3x3 box". Type each card by number,
+    name or its playing-card corner (`12`, `birds`, `9h`) and press Enter. Open the optional **Significator** step to name
+    the card for the querent (nothing is suggested). On the Grand Tableau (9x4) the cells are houses ("House 12, Birds").
+    The reading page lists the derived facts (neighbours, knights, houses) under "Method facts".
+
+16. **A rune pull and playing cards:** choose **Runes**, a three-card spread; type `fehu`, `ᚠ` or `f`. Shift+Enter lays a
+    rune reversed (Merkstave); symmetric runes such as Gebo say why they cannot flip. **Playing cards** take `7h`, `qs`,
+    `10c`, `joker`; neither deck has pictures, so the faces are text (number or glyph, name, suit in words).
+
+17. **An I Ching cast:** choose **I Ching**, pick how you cast, then set the six lines from the bottom with the buttons or
+    the keys 6, 7, 8, 9. Nothing is pre-selected and Save stays off until all six are set. The figure, the hexagram and
+    (with changing lines) the relating hexagram appear as you go. The saved reading shows both hexagrams, the classical
+    卦辞 and the 爻辞 of the changing lines (labelled as public-domain text from the pack), and the nuclear hexagram.
+
+18. **Library:** the **Methods** tab lists the I Ching and opens a table of the 64 hexagrams (search by number, pinyin or name);
+    the Decks tab now shows Petit Lenormand, Playing cards and Elder Futhark.
+
+19. **繁體中文:** Settings, Profile: choose **繁體中文**. The interface, the dates and the 农历 labels switch to Traditional
+    characters (農曆, 閏月), and the deck names too (韋特塔羅). The I Ching's classical text is shown as the pack has it. All of
+    it is machine converted from the zh-CN text and not yet read by a native reader (ADR-0044, `docs/WORDING-REVIEW.md`).
+
+20. **Several I Ching packs:** Settings, Packs: **Method packs** lists the built-in I Ching. Import a second method pack
+    (`method.yaml` with `adapter: iching`, under its own id such as `kwongtn/iching-wilhelm`; the test fixture is
+    `fixtures/packs/valid/iching-alt`, zip its files) and it appears beside the built-in without replacing anything. Press
+    **Use this one**: new casts show that pack's names. Readings you saved earlier keep the pack they were saved with
+    (a muted "Names from ..." line says which); if a reading's pack is not installed on this machine it is shown with the
+    pack in use and a note "Recorded with X, showing Y". Nothing switches by itself. The same goes for decks: two Lenormand
+    decks can sit side by side and the new-reading page offers both.
+
+21. **Your own wording and notes:** open a card (Library, a deck, a card), expand **Edit wording, add a note or flag for review**,
+    pick **简体中文** as the language, type your own name for the card and press Save. The card page, the library, new readings
+    and the bundle preview now use your name in that language (English stays the pack's); the pack itself is not changed. Add a
+    note and set **Needs review**: a "Needs review" badge appears, and **Library, Items I flagged for review** lists it (filter by
+    pack and language, **Mark approved** when done). Your notes and review notes never go into a bundle or to a connected app.
+    **Remove** shows an Undo. Spreads, positions, hexagrams and decks take the same panel.
+
+22. **A 紫微斗数 chart:** make a person (People and things, New) with a birth date, an exact or approximate **birth time** and a
+    gender. On the person's page, below the calendar and moon, **Birth charts** opens on 紫微斗数: 命主, 身主, 五行局, the twelve
+    palaces as a table (宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度) and a small table of 大限 / 小限 / 流年 / 流月 / 流日. Choose **Palace
+    grid** for the classic 4x4 layout (the arrow keys move between palaces; the page remembers the choice). Every block ends
+    with "Computed by ziwei v1. This is a calculation, not an interpretation." The app writes no reading of the chart. At 390 px
+    the tables scroll inside their own box. Leave the birth time out (or choose "date only") and the tab says what to add,
+    with a link to the field; no chart is guessed.
+
+23. **A 八字 chart:** the **八字** tab shows the four pillars (干支, 十神, 藏干, 五行), the 日主, the element counts, the 大运
+    sequence with the current cycle marked, and the 流年. Gender is needed; for "other" see item 27.
+
+24. **Western natal:** the **Western natal** tab lists the ten planets (sign, degrees, retrograde or direct), the aspects and
+    the planets on the chosen date against the natal chart. It says plainly that houses and lunar nodes are not calculated.
+    Open a reading from a day when the server lists `western-astrology` in `SESHATLAS_PROVIDERS`: its "Calendar and sky"
+    gains the same planet table for the reading's time.
+
+25. **Change the date:** under **Read as of** pick another date (1900 to 2100) or press **Today**; the periods, the 流年 and the
+    transits are read at noon of that date and the heading says so. A date outside the range is refused at the field.
+
+26. **Copy as Markdown:** press **Copy as Markdown** on a chart; a dialog says the text holds birth data, that it leaves the app
+    through your clipboard and that Seshatlas keeps no record of this copy. Choose the language of the text first if you like
+    (interface language, 简体中文, 繁體中文 or English). For a client without consent, or a person set to appear as a pseudonym
+    while "Keep full birth dates and times" is off, the button is replaced by the reason and a link.
+
+27. **Chart settings:** Settings, **Charts**: the school of star placement, 闰月 handling, 真太阳时, where the year turns, when the
+    nominal age goes up, which chart to calculate when the gender is "other" (also used by 八字), the language of star names and
+    the five aspect orbs. Defaults are marked and each option has one sentence. Save, return to the person: the charts are
+    recalculated and show the options they used. An orb of 31 is refused at the field.
+
+28. **Chart variables in the composer:** on a reading with a person as querent, open Export and, in the prompt composer, add the
+    block "Include the 紫微斗数 chart data of the querent". **Variables** lists `ziwei.natal`, `ziwei.decadal` and the others with
+    a one-line description and "(needs the querent's birth data)". With a profile that hides birth data (pseudonymize or strip,
+    unless "Keep full birth dates and times" is on) or a querent without a birth time, the preview shows each one as left out
+    and says why in plain words.
+
+29. **Licence and source code:** open **About**: it states the licence (AGPL-3.0-only) and links the full text (`/LICENSE`). Under
+    **Source code** it shows the link set in `SESHATLAS_SOURCE_URL`; with the variable unset it says that the person running this
+    server has not published one and owes it to the people who use the server. Start with `SESHATLAS_SOURCE_URL=http://x` and the
+    server refuses to boot (https only).
+
+30. **Choose a house system and see the houses (W7):** give a person a birth date, an exact birth time and a birth place with
+    coordinates, then open Settings, **Charts**, **Western chart**. The first block says which ephemeris runs ("Swiss Ephemeris
+    2.10.03, built-in mode, houses available", or the plain reason it is not, and what to do) and how to add the optional data
+    files (the `ephemeris/` folder in the data folder, then a restart). Pick **Whole Sign** (each choice has one sentence; the
+    default is marked), Save, and open the person's **Western natal** tab: the **Houses** table, the **Angles** (Ascendant,
+    Midheaven, Descendant, IC, Vertex), each planet with its house, and an "Options used" line in the same words as the
+    settings. Choose the sidereal zodiac with an ayanamsa, or the mean node, and watch "Options used" change. Without a
+    birth place the planets are still shown and the page says exactly what is missing, with a link to the birth place field.
+    Chiron and the asteroids are greyed out with the reason until the data file is installed.
+
+31. **The chart wheel:** on the same tab a drawn wheel (houses from the cusps, the sign ring, planets with a retrograde mark,
+    aspect lines that differ by colour and by dash) sits above the tables. It is a second view of the same numbers: screen
+    readers skip the picture and read the tables. Switch **Show chart wheel** off with the keyboard; the choice is remembered in
+    the browser. Try it at 390 px and in dark mode.
+
+32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
+    astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),
+    press **Use this one**, then in Settings, **Charts** choose one of its schools and Save. The person's 紫微 tab names the
+    school and `pack@version` under "Options used" and lists the stars the pack moved. An option you set yourself in Charts wins
+    over the school; leave it on "Not set" to let the school decide. Packs list their languages by name ("English"), not by code.
+
+33. **Credits:** About now has "Works by others" with the Swiss Ephemeris credit (Astrodienst AG, AGPL-3.0) and a link.
+
+Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
+only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).
+
+## 3. Connect an LLM client (M4, M4.1)
+
+A connected program can read what you let it and **propose** interpretations; it cannot draw, change or accept anything.
+What it proposes waits in **Pending** until you accept it. **MCP is off until you switch it on.** Start with a local client,
+which needs no public address.
+
+1. In the app open **Settings → Connected apps** and switch **Let apps connect** on. A dialog says what that opens (the MCP address
+   and the sign-in addresses) and, if there is no public https address, that apps in the cloud cannot reach you. Nothing is shared
+   by turning it on. Switch it off again any time: your apps and tokens are kept but nobody can use them.
+2. Build the bridge once: `corepack pnpm --filter @seshatlas/mcp build`.
+3. Choose **Create a local token**. A new token starts with **only the server's default permissions** (calendar and sky facts);
+   "More permissions" folds out the rest, each with its risk (low, medium, high). Tick only what the program needs, then
+   **Create token**. The token is shown **once**; the dialog also has a ready-to-paste snippet for **Claude Desktop**
+   (`claude_desktop_config.json`) and **Claude Code** (`claude mcp add ...`). Replace `/absolute/path/to/seshatlas` with this folder.
+4. Restart the client and ask it to list your decks or "add an interpretation for reading ...". Calls beyond the token's
+   permissions are refused. That leaves a **permission request**: a quiet mark beside Pending in the navigation (top bar on a phone)
+   and a note on Home. Nothing opens by itself. Open **Pending → Permission requests**, read what the app tried and what it
+   needs, then **Allow** (tick fewer, or give more), **Deny**, or **Deny and don't ask again for 24 hours**. If a powerful (high-risk)
+   permission is ticked, Allow asks a second time, naming the app and what that permission reaches ("Go back" or Escape cancels).
+   After Allow the same
+   token works on its next call. Take it back any time in **Settings → Permissions**, which also lists every permission of every
+   app with its last use, and, at the bottom, "Things no app may ever do" (mostly a joke; the card entry wears a "Not a joke. Really." badge).
+5. A proposed interpretation appears under **Pending → Proposed text**. Open it: you see who wrote it, any invented-card or
+   stale-reading warning, and the predictions that accepting would create. **Accept as it is** or **Edit, then accept** both ask you
+   to confirm first; **Reject** asks too. Only after accepting does it show on the reading (labelled "via <app>"), in search,
+   exports, statistics and Open loops.
+6. **Connected apps** lists each app with what it may do, last use and calls; **Edit** changes permissions, how people appear
+   (pseudonyms, removed, or real names with a warning) and the rate limit; **Revoke** stops it at once. **Settings → Audit log**
+   (also "Activity" on an app) shows every call and decision, without any content. An entity page's "What has left the system"
+   lists what a tool call sent to which app.
+
+For an app that connects through OAuth (to see the consent screen yourself in development: the MCP Inspector, or
+`claude mcp add --transport http seshatlas http://127.0.0.1:8731/mcp` and then `/mcp` in a Claude Code session) your browser opens
+`/oauth/consent`. An app that names no permissions starts with only the minimal set; the screen shows it, and under "Also give it"
+you can tick more. If it asks for a powerful (high-risk) permission, that box starts **unticked** (the same in the permission
+dialog of step 4): tick it only if you mean to, and Approve then asks a second time. The screen also says when the app registered and from which rough network
+(a hint, not proof), and a loopback callback works on any port. Hosted connectors (claude.ai, ChatGPT, the Gemini app) need an https address (`SESHATLAS_PUBLIC_URL`); until
+there is one, Connected apps says so and local tokens keep working. Details and what was and was not verified against real
+clients: `docs/MCP-CLIENTS.md`.
+
+Two quiet settings worth a look: **Settings → Backups** says whether new backups are encrypted (a check mark, or one plain line
+and how to fix it), and **What redaction keeps** has a switch that also hides names of people who are not part of a reading when
+you copy a pseudonymized or stripped export (on by default; apps always have that protection).
+
+## 4. Files, backup and verification
+
+Run these from the repo root and keep the absolute `$PWD/...` paths: `pnpm --filter` runs inside the
+package folder, so relative paths would point to the wrong place.
+
+```sh
+# stop the server first, then: plain-file mirror (Markdown + YAML)
+corepack pnpm --filter @seshatlas/cli seshatctl export mirror ~/seshatlas-mirror --data-dir $PWD/.data
+# snapshot + attachments + packs as a tarball
+corepack pnpm --filter @seshatlas/cli seshatctl backup ~/seshatlas-backups --data-dir $PWD/.data
+# validate a pack folder or zip
+corepack pnpm --filter @seshatlas/cli seshatctl pack validate $PWD/packages/packs/decks/rws-1909
+```
+
+**Encrypted backups (optional).** The server needs only your PUBLIC age key; the private key stays with you.
+Make a pair with the `age-keygen` tool, or without installing anything (from the repo root):
+
+```sh
+# the file it writes has "# public key: age1..." and a line starting AGE-SECRET-KEY-: keep that file OFF the server
+(cd apps/server && node -e "import('age-encryption').then(async a => { const i = await a.generateIdentity(); console.log('# public key: ' + await a.identityToRecipient(i)); console.log(i) })") > ~/seshatlas-key.txt
+chmod 600 ~/seshatlas-key.txt
+# start the server (or run seshatctl) with the public key; every backup is then <name>.tar.gz.age
+SESHATLAS_BACKUP_AGE_RECIPIENT=age1... corepack pnpm --filter @seshatlas/cli seshatctl backup ~/seshatlas-backups --data-dir $PWD/.data
+# without the key the file is unreadable; with it you get the tarball back (extract into an empty data folder)
+corepack pnpm --filter @seshatlas/cli seshatctl backup decrypt ~/seshatlas-backups/seshatlas-backup-<stamp>.tar.gz.age --identity ~/seshatlas-key.txt
+```
+
+A wrong key says so and leaves no file; a bad `SESHATLAS_BACKUP_AGE_RECIPIENT` (for example the private key by
+mistake) stops the command or the server at start. More in `apps/server/README.md` (Backups).
+
+To prove the mirror rebuilds everything: stop the server, point `--data-dir` at a new empty folder,
+`seshatctl import mirror ~/seshatlas-mirror --data-dir <new>`, start the server on it, run setup to set a
+passphrase, and compare a reading and its export.
+
+```sh
+corepack pnpm check   # schemas, P1 guard, lint, typecheck, ~4,400 unit and integration tests
+corepack pnpm e2e     # ~220 browser tests (Chromium), about 6 minutes; builds the app first
+E2E_WEBKIT=1 corepack pnpm e2e --project=webkit   # the same in Safari's engine (most specs)
+```
+
+## 5. What is not built
+
+Hosted MCP connectors checked against real services (see `docs/MCP-CLIENTS.md`), professional/client sessions and reports (M9),
+offline writes and multi-user (M10). The western chart (M6.1) has no aspect patterns, no composite/synastry charts and no hourly transits; Chiron and the asteroids need the
+optional Swiss data file; the sidereal zodiac and houses need the Swiss Ephemeris (the official image has it). Not yet checked on a real phone, a Linux host, or any real hosted LLM client.
+Checked with Docker (OrbStack) on 2026-11-04: `deploy/Caddyfile` passes `caddy validate`, the image builds and runs as a
+non-root user with a read-only filesystem, and `/healthz` answers; MCP and the OAuth addresses answer 404 until you switch
+MCP on. Not run: the whole Caddy-plus-app stack with a real public domain and certificate.
+
+## 6. Where to read more
+
+`docs/IMPLEMENTATION.md` (decisions), `docs/security-review.md` (what was attacked and fixed),
+`docs/adr/` (every deviation from the spec), `docs/handoffs/` (per-area notes and open findings),
+`docs/handoffs/e2e-findings.md`.
