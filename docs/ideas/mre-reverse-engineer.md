@@ -407,7 +407,7 @@ It is independent of M8.5 and M11 except that its SQL stays inside the portable 
 |---|---|---|
 | False confidence | A tidy list of windows reads as an answer | Windows not points; caveats on first screen and on soft evidence; no probabilities; "what would settle it" |
 | A wrong "certain" memory deletes the truth | Hard prunes trust the person | Confidence levels with margins, conflict finder, "ignore this answer", audit column |
-| Soft techniques are noise (3.5) | One small unreviewed study says so | Rank-only, random-shift control, hold-out guard, shipped second, off by default |
+| Soft techniques are noise (3.5) | One small unreviewed study says so | Rank-only, shifted-window control, hold-out guard, shipped second, off by default |
 | Wrong civil-time rule | Pre-1970 offsets, decrees, LMT | Variant dimension with a caveat; manual offset; fold and gap shown |
 | School explosion | Variants multiply cost and confuse | Active school only by default; "also consider" is opt-in; estimate shown first |
 | Cost blow-up | 紫微 about 10 ms per chart | Survivors only, cache, cap, estimate, cancel |
