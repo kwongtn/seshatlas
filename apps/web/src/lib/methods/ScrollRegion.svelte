@@ -9,10 +9,12 @@
     label: string;
     /** Short visible caption, shown only while the region overflows ("Scroll sideways to see all 9 columns"). */
     hint?: string | undefined;
+    /** False when the content has focusable parts of its own (a chart's marks), which scroll themselves into view. */
+    tabStop?: boolean;
     children: Snippet;
   }
   const uid = $props.id();
-  let { label, hint, children }: Props = $props();
+  let { label, hint, tabStop = true, children }: Props = $props();
 
   let el: HTMLDivElement | undefined = $state();
   let scrolls = $state(false);
@@ -47,7 +49,7 @@
     role="region"
     aria-label={label}
     aria-describedby={hint && scrolls ? `sr-${uid}` : undefined}
-    tabindex={scrolls ? 0 : undefined}
+    tabindex={scrolls && tabStop ? 0 : undefined}
   >
     {@render children()}
   </div>

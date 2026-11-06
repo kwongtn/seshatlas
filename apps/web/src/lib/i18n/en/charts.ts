@@ -46,11 +46,9 @@ export default {
   'charts.zw.ganzhi': '干支 · stems and branches',
   'charts.zw.view': 'Show the palaces as',
   'charts.zw.viewTable': 'Table',
-  'charts.zw.viewGrid': 'Palace grid',
+  'charts.zw.viewGrid': 'Picture and table',
   'charts.zw.palaces': '十二宫 · the twelve palaces',
   'charts.zw.bodyMark': '{name} (身宫 body palace)',
-  'charts.zw.gridLabel':
-    'The twelve palaces laid out like the classic chart. Use the arrow keys to move between palaces.',
   'charts.zw.legend': 'Transformation labels in English: A = 化禄, B = 化权, C = 化科, D = 化忌.',
   'charts.zw.periods': 'Periods read as of {date}',
   'charts.zw.decadal': '大限 · decadal period',
@@ -454,4 +452,44 @@ export default {
   'charts.wheel.asc': 'ASC',
   'charts.wheel.mc': 'MC',
   'charts.wheel.retro': 'Rx',
+
+  // The interactive chart picture (SceneFigure.svelte, ADR-0068): the words every chart picture shares.
+  'charts.fig.skip': 'Skip to the table',
+  'charts.fig.zoom': 'Zoom',
+  'charts.fig.layers': 'Layers',
+  'charts.fig.pinned': 'Pinned: {name}',
+  'charts.fig.cleared': 'Selection cleared.',
+  'charts.fig.scroll': 'Scroll sideways to see the whole picture, or zoom, or read the table.',
+  'charts.fig.keys':
+    'Keyboard: Tab enters the picture, the arrow keys move, Enter or Space pins, Esc clears.',
+
+  // The 紫微 picture (ZiweiChart.svelte): its title and words, and its controls.
+  'charts.zw.fig.title': 'Zi Wei Dou Shu chart',
+  'charts.zw.fig.desc':
+    'Zi Wei Dou Shu chart: twelve palaces with their stars and the summary in the centre; {marks} mark Hua Lu, Hua Quan, Hua Ke and Hua Ji.',
+  'charts.zw.fig.note': 'A calculation, not an interpretation.',
+  'charts.zw.fig.caption':
+    'Palace picture: a drawing of the same numbers as the table. The table is the full record.',
+  'charts.zw.fig.life': 'Life',
+  'charts.zw.fig.bodyTag': 'Body',
+  'charts.zw.fig.origin': 'Origin',
+  'charts.zw.solar': '公历 · solar date',
+  'charts.zw.hour': '时辰 · hour',
+  'charts.zw.yinyang': '阴阳男女 · yin or yang, sex',
+  'charts.zw.yin': 'Yin',
+  'charts.zw.yang': 'Yang',
+  'charts.zw.male': 'male',
+  'charts.zw.female': 'female',
+  'charts.zw.hua.lu': '化禄 · Hua Lu',
+  'charts.zw.hua.quan': '化权 · Hua Quan',
+  'charts.zw.hua.ke': '化科 · Hua Ke',
+  'charts.zw.hua.ji': '化忌 · Hua Ji',
+  'charts.zw.natal': '本命 · natal',
+  'charts.zw.hourly': '流时 · hourly',
+  'charts.zw.period': 'Period shown',
+  'charts.zw.layout': 'Star names',
+  'charts.zw.layout.horizontal': 'Horizontal',
+  'charts.zw.layout.vertical': 'Vertical',
+  'charts.zw.gods': 'Show the 神煞 rows (博士, 将前, 岁前)',
+  'charts.zw.fly': '飞化 lines from the pinned palace (where its stem sends 禄, 权, 科 and 忌)',
 };

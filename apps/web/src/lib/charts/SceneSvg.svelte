@@ -3,19 +3,55 @@
   // attribute (the CSP allows those by hash only). A tone becomes `var(--c-...)` through core's TONE_VAR, so the
   // theme follows. Every node carries `data-key` and a DOM id of this instance's prefix plus the key, so two charts
   // can share a page. The scene's background layer is skipped: the page is the background. The same scene as a file
-  // is `sceneToSvg`; a test holds the two serialisers to the same elements and text. No interaction yet (M7.1):
-  // `activeKey` and `linkedKeys` only put the classes `lit` and `dim` on the nodes.
+  // is `sceneToSvg`; a test holds the two serialisers to the same elements and text. `activeKey` and `linkedKeys`
+  // put the classes `lit` and `dim` on the nodes. With `marks` (ADR-0068) the picture is interactive: an overlay
+  // layer on top holds one `role="button"` group per mark (a transparent hit rectangle, the focus ring and the pin
+  // ring); the events go to SceneFigure, which owns the state. Without marks it draws as before.
   import { type Scene, type SceneNode, TONE_VAR, type Tone } from '@seshatlas/core/chartviz';
+  import type { Mark } from './figure.js';
 
   type Props = {
     scene: Scene;
-    /** A picture the tables repeat is hidden from assistive technology (M7.1 changes the model). */
+    /** A picture the tables repeat is hidden from assistive technology (a picture with marks never is). */
     decorative?: boolean;
     activeKey?: string | null;
     linkedKeys?: readonly string[];
+    /** Layers hidden by a toggle (the group stays in the page with `hidden`). */
+    hiddenLayers?: readonly string[];
+    marks?: readonly Mark[];
+    /** The one mark that is a tab stop (roving tabindex). */
+    rovingKey?: string | null;
+    pinnedKey?: string | null;
+    onmarkfocus?: (key: string) => void;
+    onmarkblur?: (key: string) => void;
+    onmarkhover?: (key: string | null) => void;
+    onmarkpress?: (key: string) => void;
+    onmarkkeydown?: (e: KeyboardEvent, key: string) => void;
+    /** A click on the picture that is not on a mark. */
+    onbackground?: () => void;
   };
-  let { scene, decorative = false, activeKey = null, linkedKeys = [] }: Props = $props();
+  let {
+    scene,
+    decorative = false,
+    activeKey = null,
+    linkedKeys = [],
+    hiddenLayers = [],
+    marks = [],
+    rovingKey = null,
+    pinnedKey = null,
+    onmarkfocus,
+    onmarkblur,
+    onmarkhover,
+    onmarkpress,
+    onmarkkeydown,
+    onbackground,
+  }: Props = $props();
   const uid = $props.id();
+  const linked = $derived(new Set(linkedKeys));
+  const interactive = $derived(marks.length > 0);
+  /** A switched-off layer keeps its group in the page: `hidden` for the tests and tools, `display` because an SVG group is not HTML. */
+  const hide = (off: boolean): Record<string, string | boolean> =>
+    off ? { hidden: true, display: 'none' } : {};
 
   const colour = (tone: Tone) => `var(${TONE_VAR[tone]})`;
   /** Two decimals, like the file serialiser (-0 becomes 0). */
@@ -23,7 +59,7 @@
 
   function state(key: string): string[] {
     if (activeKey == null) return [];
-    return key === activeKey || linkedKeys.includes(key) ? ['lit'] : ['dim'];
+    return key === activeKey || linked.has(key) ? ['lit'] : ['dim'];
   }
   const common = (n: SceneNode) => ({
     id: `${uid}-${n.key}`,
@@ -82,23 +118,63 @@
   {/if}
 {/snippet}
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events (the picture's keyboard model is on the marks: Enter or Space pins, Esc clears) -->
 <svg
   class="scene"
+  class:interactive
   viewBox={scene.viewBox}
-  aria-hidden={decorative ? 'true' : undefined}
-  focusable={decorative ? 'false' : undefined}
-  role={decorative ? undefined : 'img'}
-  aria-labelledby={decorative ? undefined : `${uid}-title ${uid}-desc`}
+  aria-hidden={decorative && !interactive ? 'true' : undefined}
+  focusable={decorative && !interactive ? 'false' : undefined}
+  role={decorative && !interactive ? undefined : interactive ? 'group' : 'img'}
+  aria-labelledby={decorative && !interactive
+    ? undefined
+    : interactive
+      ? `${uid}-title`
+      : `${uid}-title ${uid}-desc`}
+  aria-describedby={interactive ? `${uid}-desc` : undefined}
+  onclick={interactive
+    ? (e) => {
+        if (!(e.target as Element).closest('[data-mark]')) onbackground?.();
+      }
+    : undefined}
 >
   <title id="{uid}-title">{scene.title}</title>
   <desc id="{uid}-desc">{scene.desc}</desc>
   {#each scene.layers as layer (layer.name)}
     {#if layer.name !== 'background'}
-      <g id="{uid}-layer-{layer.name}" data-layer={layer.name}>
+      {@const off = hiddenLayers.includes(layer.name)}
+      <!-- A group is not an HTML element, so `hidden` alone would not hide it: `display` does. -->
+      <g
+        id="{uid}-layer-{layer.name}"
+        data-layer={layer.name}
+        {...hide(off)}
+      >
         {#each layer.nodes as n (n.key)}{@render node(n)}{/each}
       </g>
     {/if}
   {/each}
+  {#if interactive}
+    <g id="{uid}-layer-marks" data-layer="marks">
+      {#each marks as m (m.key)}
+        <g
+          class="mark"
+          role="button"
+          tabindex={m.key === rovingKey ? 0 : -1}
+          aria-label={m.label}
+          aria-pressed={m.key === pinnedKey}
+          data-mark={m.key}
+          onfocus={() => onmarkfocus?.(m.key)}
+          onblur={() => onmarkblur?.(m.key)}
+          onpointerenter={() => onmarkhover?.(m.key)}
+          onpointerleave={() => onmarkhover?.(null)}
+          onclick={() => onmarkpress?.(m.key)}
+          onkeydown={(e) => onmarkkeydown?.(e, m.key)}
+        >
+          <rect class="hit" x={num(m.box.x)} y={num(m.box.y)} width={num(m.box.w)} height={num(m.box.h)} />
+        </g>
+      {/each}
+    </g>
+  {/if}
 </svg>
 
 <style>
@@ -107,5 +183,62 @@
     width: 100%;
     height: auto;
     font-family: var(--font-sans);
+  }
+  /* Lit and dim: a 120 ms opacity change, none under prefers-reduced-motion. A dim group's dim children stay as dim as it. */
+  .scene.interactive :global(*) {
+    transition: opacity 120ms;
+  }
+  .dim {
+    opacity: 0.4;
+  }
+  .dim :global(.dim) {
+    opacity: 1;
+  }
+  /* The hit rectangle is invisible but takes the pointer; the rings are its stroke. */
+  .hit {
+    fill: transparent;
+    stroke: none;
+    pointer-events: all;
+  }
+  .mark {
+    cursor: pointer;
+    outline: none;
+  }
+  .mark:focus-visible .hit {
+    stroke: var(--c-accent);
+    stroke-width: 3;
+  }
+  .mark[aria-pressed='true'] .hit {
+    stroke: var(--c-accent);
+    stroke-width: 2;
+    fill: color-mix(in srgb, var(--c-accent) 8%, transparent);
+  }
+  .mark[aria-pressed='true']:focus-visible .hit {
+    stroke-width: 4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene.interactive :global(*) {
+      transition: none;
+    }
+  }
+  /* High contrast: system colours; the lit and pinned marks are Highlight, and the lines keep their shape. */
+  @media (forced-colors: active) {
+    .scene line,
+    .scene path,
+    .scene circle,
+    .scene rect {
+      stroke: CanvasText;
+    }
+    .scene text {
+      fill: CanvasText;
+    }
+    .scene .lit :is(line, path, circle),
+    .mark:focus-visible .hit,
+    .mark[aria-pressed='true'] .hit {
+      stroke: Highlight;
+    }
+    .dim {
+      opacity: 0.45;
+    }
   }
 </style>
