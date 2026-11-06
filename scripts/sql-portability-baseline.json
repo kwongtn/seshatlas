@@ -1,0 +1,268 @@
+{
+  "_about": "Read by scripts/check-sql-portability.mjs (ADR-0060). \"entries\" cap how often a file may use a SQLite-only pattern, with a reason; \"adapters\" are the modules where a pattern is the point. To add one, justify it in \"reason\" and say what replaces it in M11. Lower a max when you remove a use.",
+  "adapters": [
+    {
+      "file": "apps/server/src/db/open.ts",
+      "patterns": ["driver-import", "pragma", "raw-statement", "raw-handle", "fts-table"],
+      "reason": "The one place that opens SQLite: driver import, the five PRAGMAs, the FTS5 secure-delete command. A Postgres twin (db/open.pg.ts) sits beside it in M11."
+    },
+    {
+      "file": "apps/server/src/db/schema.ts",
+      "patterns": ["driver-import", "autoincrement"],
+      "reason": "The Drizzle SQLite schema is the source of truth; the Postgres schema is generated from it (m11 doc section 5.1). autoIncrement is only used on the two integer seq keys."
+    },
+    {
+      "file": "apps/server/src/search/fts.ts",
+      "patterns": ["fts-match", "fts-table", "rowid", "like"],
+      "reason": "The FTS5 search adapter (ADR-0008): MATCH, bm25, rowid and the LIKE fallback for 1-2 character tokens. M11 adds a Postgres twin behind the same functions."
+    }
+  ],
+  "entries": [
+    {
+      "file": "apps/server/drizzle/0000_init.sql",
+      "pattern": "autoincrement",
+      "max": 1,
+      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.ts, where it becomes an identity column."
+    },
+    {
+      "file": "apps/server/drizzle/0001_fts.sql",
+      "pattern": "fts-table",
+      "max": 3,
+      "reason": "Applied migration (never edited): hand-written FTS5 DDL. Not replayed on Postgres; the baseline creates plain search tables instead (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/drizzle/0002_entities.sql",
+      "pattern": "autoincrement",
+      "max": 1,
+      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.ts, where it becomes an identity column."
+    },
+    {
+      "file": "apps/server/drizzle/0003_entities_fts.sql",
+      "pattern": "fts-table",
+      "max": 8,
+      "reason": "Applied migration (never edited): hand-written FTS5 DDL. Not replayed on Postgres; the baseline creates plain search tables instead (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/drizzle/0003_entities_fts.sql",
+      "pattern": "rowid",
+      "max": 2,
+      "reason": "Applied migration (never edited): hand-written FTS5 DDL. Not replayed on Postgres; the baseline creates plain search tables instead (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/backup/backup.ts",
+      "pattern": "raw-handle",
+      "max": 1,
+      "reason": "VACUUM INTO snapshot for the backup tarball (ADR-0025). On Postgres the tarball carries the portable dump instead (m11 doc section 7, M11.3); the branch stays inside this module."
+    },
+    {
+      "file": "apps/server/src/backup/backup.ts",
+      "pattern": "raw-statement",
+      "max": 1,
+      "reason": "VACUUM INTO snapshot for the backup tarball (ADR-0025). On Postgres the tarball carries the portable dump instead (m11 doc section 7, M11.3); the branch stays inside this module."
+    },
+    {
+      "file": "apps/server/src/backup/backup.ts",
+      "pattern": "vacuum",
+      "max": 1,
+      "reason": "VACUUM INTO snapshot for the backup tarball (ADR-0025). On Postgres the tarball carries the portable dump instead (m11 doc section 7, M11.3); the branch stays inside this module."
+    },
+    {
+      "file": "apps/server/src/db/schema.ts",
+      "pattern": "schema-default-sql",
+      "max": 1,
+      "reason": "One constant text default ('[]' for a JSON-as-text column). The Postgres generator maps it; no function call is involved."
+    },
+    {
+      "file": "apps/server/src/entities/list.ts",
+      "pattern": "fts-table",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/entities/list.ts",
+      "pattern": "rowid",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/entities/page.ts",
+      "pattern": "json-fn",
+      "max": 1,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/entities/purge.ts",
+      "pattern": "fts-table",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/entities/purge.ts",
+      "pattern": "json-fn",
+      "max": 6,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/entities/purge.ts",
+      "pattern": "pragma",
+      "max": 1,
+      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
+    },
+    {
+      "file": "apps/server/src/entities/purge.ts",
+      "pattern": "raw-handle",
+      "max": 1,
+      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
+    },
+    {
+      "file": "apps/server/src/entities/purge.ts",
+      "pattern": "rowid",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/entities/store.ts",
+      "pattern": "fts-table",
+      "max": 2,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/entities/store.ts",
+      "pattern": "json-fn",
+      "max": 3,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/entities/store.ts",
+      "pattern": "rowid",
+      "max": 2,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/jobs/run.ts",
+      "pattern": "json-fn",
+      "max": 1,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/lib.ts",
+      "pattern": "raw-handle",
+      "max": 1,
+      "reason": "Closes the SQLite connection at shutdown. Becomes db.close() in apps/server/src/db/ in the seam stage."
+    },
+    {
+      "file": "apps/server/src/llm/bundle.ts",
+      "pattern": "json-fn",
+      "max": 2,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/llm/bundle.ts",
+      "pattern": "rowid",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/main.ts",
+      "pattern": "raw-handle",
+      "max": 1,
+      "reason": "Closes the SQLite connection at shutdown. Becomes db.close() in apps/server/src/db/ in the seam stage."
+    },
+    {
+      "file": "apps/server/src/mcp/queue.ts",
+      "pattern": "json-fn",
+      "max": 1,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/mcp/queue.ts",
+      "pattern": "like",
+      "max": 1,
+      "reason": "Drizzle like() on an escaped actor prefix (audit filter). Audit actors are ASCII ids, so SQLite case-insensitivity does not matter; Postgres needs ilike or a folded column."
+    },
+    {
+      "file": "apps/server/src/mcp/tools-readings.ts",
+      "pattern": "json-fn",
+      "max": 1,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/mcp/tools-readings.ts",
+      "pattern": "rowid",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/mcp/visibility.ts",
+      "pattern": "json-fn",
+      "max": 1,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/oauth/clients.ts",
+      "pattern": "json-fn",
+      "max": 1,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/readings/list.ts",
+      "pattern": "fts-table",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/readings/list.ts",
+      "pattern": "json-fn",
+      "max": 1,
+      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
+    },
+    {
+      "file": "apps/server/src/readings/list.ts",
+      "pattern": "rowid",
+      "max": 2,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/readings/routes.ts",
+      "pattern": "fts-table",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/readings/routes.ts",
+      "pattern": "pragma",
+      "max": 1,
+      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
+    },
+    {
+      "file": "apps/server/src/readings/routes.ts",
+      "pattern": "raw-handle",
+      "max": 1,
+      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
+    },
+    {
+      "file": "apps/server/src/readings/routes.ts",
+      "pattern": "rowid",
+      "max": 1,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/readings/store.ts",
+      "pattern": "fts-table",
+      "max": 2,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/readings/store.ts",
+      "pattern": "rowid",
+      "max": 2,
+      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
+    },
+    {
+      "file": "apps/server/src/search/routes.ts",
+      "pattern": "string-fn",
+      "max": 1,
+      "reason": "instr() for the tag \"contains\" filter. Postgres spells it strpos(); folds into a dialect helper at the seam, or switch to a folded LIKE."
+    }
+  ]
+}
