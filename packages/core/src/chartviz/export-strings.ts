@@ -1,0 +1,306 @@
+// The words of an exported chart file (ADR-0071). The server owns them: a client never sends a string that lands in a file.
+// English sits next to each scene (`*_STRINGS_EN`); here are Simplified Chinese, the header lines, and Traditional Chinese
+// made from the Simplified table with the display converter of ADR-0044 (`toTraditional`, deterministic, browser-safe).
+import { toTraditional } from '../i18n/hant.js';
+import { BAZI_STRINGS_EN, type BaziStrings } from './bazi.js';
+import type { Density } from './scene.js';
+import { WESTERN_STRINGS_EN, type WesternStrings } from './western.js';
+import type { WesternLayer } from './western-layers.js';
+import { ZIWEI_STRINGS_EN, type ZiweiStrings } from './ziwei.js';
+
+export type ExportLanguage = 'zh-CN' | 'zh-TW' | 'en';
+export type ExportKind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky';
+
+/** The visible header lines above a picture. `{name}` holes are filled by the caller. */
+export type ExportHeaderStrings = {
+  /** The chart type, the first header line. */
+  kinds: Readonly<Record<ExportKind, string>>;
+  asOf: string;
+  /** With a label: `{kind}`, `{label}`. */
+  labelled: string;
+  density: string;
+  densities: Readonly<Record<Density, string>>;
+  layers: string;
+  layerNames: Readonly<Record<WesternLayer, string>>;
+  period: string;
+  layout: string;
+  layouts: Readonly<Record<'horizontal' | 'vertical', string>>;
+  gods: string;
+  flying: string;
+  /** `{palace}`: the palace (1 to 12, counted from 寅) the 飞化 lines start from. */
+  flyingFrom: string;
+  order: string;
+  orders: Readonly<Record<'ltr' | 'rtl', string>>;
+  on: string;
+  off: string;
+  /** `{when}`: the birth date, and the time when it is known and may leave. */
+  born: string;
+  /** `{place}`: the name of the birth place, only where it may leave. */
+  place: string;
+  /** Between the items of one header line, and between a label and its value. */
+  sep: string;
+  colon: string;
+};
+
+/** Everything an export needs in one language. */
+export type ExportStrings = {
+  western: Required<WesternStrings>;
+  ziwei: ZiweiStrings;
+  bazi: BaziStrings;
+  header: ExportHeaderStrings;
+};
+
+const HEADER_EN: ExportHeaderStrings = {
+  kinds: {
+    western: 'Western natal chart',
+    ziwei: 'Zi Wei Dou Shu chart',
+    'bazi-pillars': 'Four Pillars (BaZi) chart',
+    'bazi-sky': 'Sky at birth (BaZi ring)',
+  },
+  asOf: 'As of {date}',
+  labelled: '{kind}: {label}',
+  density: 'Detail',
+  densities: { glyphs: 'symbols', labelled: 'names', full: 'full' },
+  layers: 'Layers',
+  layerNames: {
+    signs: 'signs',
+    houses: 'houses',
+    angles: 'angles',
+    'aspects-major': 'major aspects',
+    'aspects-minor': 'minor aspects',
+    degrees: 'degrees',
+    retrograde: 'retrograde marks',
+    'aspect-grid': 'aspect grid',
+    transit: 'transits',
+  },
+  period: 'Period',
+  layout: 'Star names',
+  layouts: { horizontal: 'horizontal', vertical: 'vertical' },
+  gods: 'Gods (神煞)',
+  flying: 'Flying 四化 (飞化)',
+  flyingFrom: 'from palace {palace}',
+  order: 'Order',
+  orders: { ltr: 'year first', rtl: 'hour first' },
+  on: 'on',
+  off: 'off',
+  born: 'Born {when}',
+  place: 'Birth place: {place}',
+  sep: '; ',
+  colon: ': ',
+};
+
+const HEADER_ZH_CN: ExportHeaderStrings = {
+  kinds: {
+    western: '西方本命星盘',
+    ziwei: '紫微斗数命盘',
+    'bazi-pillars': '八字命盘',
+    'bazi-sky': '出生时的天象（八字天体图）',
+  },
+  asOf: '推算日期 {date}',
+  labelled: '{kind}：{label}',
+  density: '详略',
+  densities: { glyphs: '只有符号', labelled: '含名称', full: '完整' },
+  layers: '图层',
+  layerNames: {
+    signs: '星座',
+    houses: '宫位和编号',
+    angles: '四轴',
+    'aspects-major': '主要相位',
+    'aspects-minor': '次要相位',
+    degrees: '度数',
+    retrograde: '逆行标记',
+    'aspect-grid': '相位网格',
+    transit: '行运',
+  },
+  period: '运限',
+  layout: '星名',
+  layouts: { horizontal: '横排', vertical: '竖排' },
+  gods: '神煞',
+  flying: '飞化',
+  flyingFrom: '自第 {palace} 宫',
+  order: '顺序',
+  orders: { ltr: '年柱在先', rtl: '时柱在先' },
+  on: '开',
+  off: '关',
+  born: '出生 {when}',
+  place: '出生地：{place}',
+  sep: '；',
+  colon: '：',
+};
+
+const WESTERN_ZH_CN: Required<WesternStrings> = {
+  title: '本命星盘图',
+  desc: '本命星盘图：十二星座、行星和各点所在的位置，以及它们之间的相位线。',
+  asc: '上升',
+  mc: '天顶',
+  retrograde: '逆',
+  signs: {
+    aries: '白羊',
+    taurus: '金牛',
+    gemini: '双子',
+    cancer: '巨蟹',
+    leo: '狮子',
+    virgo: '处女',
+    libra: '天秤',
+    scorpio: '天蝎',
+    sagittarius: '射手',
+    capricorn: '摩羯',
+    aquarius: '水瓶',
+    pisces: '双鱼',
+  },
+  // A file has no tables below it, so the descriptions do not point at any.
+  facts: '西方本命星盘，{houses}，{zodiac}，{bodies} 个天体，{aspects} 条相位。',
+  housesWith: '{system}宫位',
+  housesNone: '无宫位',
+  systems: {
+    placidus: '普拉西德制',
+    koch: '科赫制',
+    'whole-sign': '整宫制',
+    equal: '等宫制',
+    porphyry: '波菲利制',
+    regiomontanus: '雷格蒙塔努斯制',
+    campanus: '坎帕努斯制',
+    topocentric: '站心制',
+  },
+  zodiac: { tropical: '回归黄道', sidereal: '恒星黄道' },
+  noPlace: '出生地点不属于这张图。',
+  transitCaption: '行运 {date}',
+  transitDesc: '外圈显示 {date} 的行运天体，与本命盘有 {count} 条相位。',
+  gridTitle: '相位网格',
+  gridDesc: '相位网格：{bodies} 个天体，{aspects} 条相位。',
+  aspectLine: '{a} {aspect} {b}，容许度 {orb}°',
+};
+
+const ZIWEI_ZH_CN: ZiweiStrings = {
+  title: '紫微斗数命盘',
+  desc: '紫微斗数命盘：十二宫及其星曜，中央为命盘摘要；禄、权、科、忌分别标示化禄、化权、化科、化忌。',
+  note: '这是计算，不是解读。',
+  sep: '、',
+  soulMark: '命宫',
+  bodyMark: '身宫',
+  originalMark: '来因',
+  soul: '命主',
+  bodyStar: '身主',
+  fiveElements: '五行局',
+  yinYangGender: '阴阳男女',
+  lunar: '农历',
+  solar: '公历',
+  time: '时辰',
+  ganzhi: '干支',
+  options: '所用选项',
+  yin: '阴',
+  yang: '阳',
+  male: '男',
+  female: '女',
+  yes: '开',
+  no: '关',
+  none: '–',
+  pack: '排盘资料包',
+  school: '流派',
+  builtIn: '内置',
+  optionLabels: {
+    fix_leap: '闰月处理',
+    algorithm: '安星流派',
+    true_solar_time: '真太阳时',
+    language: '星曜与宫位名称的语言',
+    year_divide: '出生年的分界',
+    horoscope_divide: '运限年份的分界',
+    age_divide: '虚岁何时增加',
+    late_zi_next_day: '晚子时算次日',
+    gender_other_as: '性别为“其他”时计算的盘',
+  },
+  periods: {
+    natal: '本命',
+    decadal: '大限',
+    age: '小限',
+    yearly: '流年',
+    monthly: '流月',
+    daily: '流日',
+    hourly: '流时',
+  },
+  mutagen: { lu: '禄', quan: '权', ke: '科', ji: '忌' },
+  mutagenName: { lu: '化禄', quan: '化权', ke: '化科', ji: '化忌' },
+};
+
+const ZIWEI_OPTIONS_EN: Readonly<Record<string, string>> = {
+  fix_leap: 'Leap months',
+  algorithm: 'Star placement',
+  true_solar_time: 'True solar time',
+  language: 'Name language',
+  year_divide: 'Birth year turns',
+  horoscope_divide: 'Period year turns',
+  age_divide: 'Nominal age',
+  late_zi_next_day: 'Late 子 is next day',
+  gender_other_as: 'Chart for "other"',
+};
+
+const BAZI_ZH_CN: BaziStrings = {
+  title: '八字命盘',
+  desc: '八字命盘：年柱、月柱、日柱、时柱及其十神与藏干，十步大运和五行统计。',
+  skyTitle: '出生时的天象（八字天体图）',
+  skyDesc: '出生时的天象：太阳、月亮和五颗行星，位于十二月支与二十四节气的环上，上为南。',
+  note: '这是计算，不是解读。',
+  sep: '、',
+  positions: { year: '年柱', month: '月柱', day: '日柱', hour: '时柱' },
+  rowTenGod: '十神',
+  rowStem: '天干',
+  rowBranch: '地支',
+  rowHidden: '藏干',
+  rowNayin: '纳音',
+  rowStage: '十二长生',
+  luck: '大运',
+  forward: '顺行',
+  backward: '逆行',
+  startAge: '起运虚岁',
+  age: '虚岁',
+  current: '当前',
+  elements: '五行：八字个数（含藏干）',
+  trueSolar: '使用真太阳时。',
+  lateZi: '晚子时算次日。',
+  jieDay: '换月按“节”所在的日子。',
+  yunMinute: '起运精确到分钟。',
+  sunLine: '{sun}：{branch}月，{from}至{to}',
+  sidereal: '恒星黄道已换算为回归黄道（岁差 {degrees}°）',
+  differs: '太阳在{sector}月；月柱为{pillar}。',
+};
+
+/** The converter reads 丑 as 醜 and 藏干 as 藏幹; in these tables they are the earthly branch and the hidden stems. */
+const FIXES: readonly (readonly [string, string])[] = [
+  ['醜', '丑'],
+  ['藏幹', '藏干'],
+];
+const traditional = (s: string) =>
+  FIXES.reduce((t, [a, b]) => t.replaceAll(a, b), toTraditional(s));
+
+/** Every string in `value` (any depth) converted; numbers, booleans and keys stay as they are. */
+function convert<T>(value: T): T {
+  if (typeof value === 'string') return traditional(value) as T;
+  if (Array.isArray(value)) return value.map(convert) as T;
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, convert(v)])) as T;
+  return value;
+}
+
+const EN: ExportStrings = {
+  western: {
+    ...WESTERN_STRINGS_EN,
+    facts: 'Western natal wheel, {houses}, {zodiac}, {bodies} bodies, {aspects} aspects.',
+    gridDesc: 'Aspect grid: {bodies} bodies, {aspects} aspects.',
+  },
+  ziwei: { ...ZIWEI_STRINGS_EN, optionLabels: ZIWEI_OPTIONS_EN },
+  bazi: BAZI_STRINGS_EN,
+  header: HEADER_EN,
+};
+const ZH_CN: ExportStrings = {
+  western: WESTERN_ZH_CN,
+  ziwei: ZIWEI_ZH_CN,
+  bazi: BAZI_ZH_CN,
+  header: HEADER_ZH_CN,
+};
+// shortcut: Traditional Chinese is the Simplified table put through the display converter (ADR-0044), not hand-set;
+// the owner may replace any word here by writing a ZH_TW table of its own.
+const ZH_TW: ExportStrings = convert(ZH_CN);
+
+/** The words of a file in `language`. The tables are shared and must not be changed by the caller. */
+export const exportStrings = (language: ExportLanguage): ExportStrings =>
+  language === 'zh-TW' ? ZH_TW : language === 'zh-CN' ? ZH_CN : EN;

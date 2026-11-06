@@ -26,6 +26,13 @@ export {
   tropical,
 } from './bazi-sky.js';
 export {
+  type ExportHeaderStrings,
+  type ExportKind,
+  type ExportLanguage,
+  type ExportStrings,
+  exportStrings,
+} from './export-strings.js';
+export {
   type AspectKind,
   aspectKind,
   CX,
@@ -42,6 +49,7 @@ export {
   wheelAngle,
 } from './geometry.js';
 export { GLYPH_BOX, GLYPH_KEYS, GLYPH_STROKE, glyphPath, glyphStroke, hasGlyph } from './glyphs.js';
+export { type HeaderLine, withHeader, wrapText } from './header.js';
 export { MAX_PATH_BYTES, MAX_PATH_SEGMENTS, pathDataProblem } from './path-data.js';
 export {
   type CircleNode,
@@ -101,6 +109,7 @@ export {
 } from './western-grid.js';
 export {
   DEFAULT_WESTERN_LAYERS,
+  resolveLayers,
   WESTERN_LAYERS,
   type WesternLayer,
   type WesternLayerChoice,

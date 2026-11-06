@@ -77,14 +77,27 @@ export const ExportDestination = z.union([
 export type ExportDestination = z.infer<typeof ExportDestination>;
 
 /**
- * A copy of an entity's birth chart as Markdown (ADR-0050): what was copied, never its text. The `bundle_hash` of the
- * record is the SHA-256 of the copied Markdown.
+ * A copy of an entity's birth chart as Markdown (ADR-0050) or a picture of it as a file (ADR-0071): what left, never its
+ * text or drawing. The `bundle_hash` of the record is the SHA-256 of the copied Markdown or of the file's bytes.
  */
 export const ChartRef = z.strictObject({
   kind: z.literal('entity_chart'),
   providers: z.array(z.string()),
   as_of: z.iso.date(),
   language: z.enum(['zh-CN', 'zh-TW', 'en']),
+  // A picture that left as a file (ADR-0071). All optional, so a record of a copy (ADR-0050) stays valid. Never the picture.
+  format: z.enum(['svg', 'png']).optional(),
+  /** The chart kind drawn: the Western wheel, the 紫微 palaces, the 八字 pillars or the 八字 sky ring. */
+  view: z.enum(['western', 'ziwei', 'bazi-pillars', 'bazi-sky']).optional(),
+  /** The chart style pack (M7.7); `default` until then. */
+  style: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9._-]{0,63}$/)
+    .optional(),
+  /** `live` text or `outlined` (M7.6). */
+  text_mode: z.enum(['live', 'outlined']).optional(),
+  theme: z.enum(['light', 'dark', 'print']).optional(),
+  header: z.enum(['minimal', 'label', 'full']).optional(),
 });
 export type ChartRef = z.infer<typeof ChartRef>;
 

@@ -1,6 +1,7 @@
 // Context snapshots (SPEC §12.1–12.3): derived calendar and sky facts, never edited by hand (P3).
 import { z } from 'zod';
-import { checkOffset, IanaTz, JsonObject, Timestamp } from '../../domain/common.js';
+import { ZIWEI_PERIODS } from '../../chartviz/ziwei.js';
+import { checkOffset, IanaTz, JsonObject, ruleIssue, Timestamp } from '../../domain/common.js';
 import { ExportRecord } from '../../domain/export.js';
 import { ContextSnapshot } from '../../domain/records.js';
 import { ChartSettings } from '../../domain/settings.js';
@@ -186,3 +187,75 @@ export const EntityChartCopy = z.object({
   content: z.string(),
 });
 export type EntityChartCopy = z.infer<typeof EntityChartCopy>;
+
+// A chart as a picture file (M7.5, ADR-0071). Everything in the body is a bounded choice: no free text, no style, no string that
+// lands in the file (the server owns every word). `png` is accepted by the schema so the answer can be a typed "not yet".
+
+/** The pictures an entity can export: the Western wheel, the 紫微 palaces, the 八字 pillars and the 八字 sky ring. */
+export const CHART_EXPORT_KINDS = ['western', 'ziwei', 'bazi-pillars', 'bazi-sky'] as const;
+export type ChartExportKind = (typeof CHART_EXPORT_KINDS)[number];
+
+const layerToggle = z.boolean().optional();
+export const ChartExportOptions = z.strictObject({
+  density: z.enum(['glyphs', 'labelled', 'full']).optional(),
+  /** Western: which layers are drawn, over the defaults (the aspect grid and the transit ring change the size of the picture). */
+  layers: z
+    .strictObject({
+      signs: layerToggle,
+      houses: layerToggle,
+      angles: layerToggle,
+      'aspects-major': layerToggle,
+      'aspects-minor': layerToggle,
+      degrees: layerToggle,
+      retrograde: layerToggle,
+      'aspect-grid': layerToggle,
+      transit: layerToggle,
+    })
+    .optional(),
+  /** 紫微: the period whose roles and 四化 the palaces show. */
+  period: z.enum(ZIWEI_PERIODS).optional(),
+  layout: z.enum(['horizontal', 'vertical']).optional(),
+  /** 紫微: the 神煞 rows. */
+  gods: z.boolean().optional(),
+  /** 紫微: draw the 飞化 lines of this palace (0 is 寅, 11 is 丑). */
+  fly_from: z.int().min(0).max(11).optional(),
+  /** 八字 pillars: year first or hour first. */
+  order: z.enum(['ltr', 'rtl']).optional(),
+});
+
+/** The options each picture has; an option for another picture is refused, so the header never claims one that was not used. */
+export const CHART_EXPORT_OPTION_KEYS: Readonly<
+  Record<ChartExportKind, readonly (keyof z.input<typeof ChartExportOptions>)[]>
+> = {
+  western: ['density', 'layers'],
+  ziwei: ['density', 'period', 'layout', 'gods', 'fly_from'],
+  'bazi-pillars': ['density', 'order'],
+  'bazi-sky': ['density'],
+};
+
+export const ChartExportBody = z
+  .strictObject({
+    chart: z.enum(CHART_EXPORT_KINDS),
+    /** `svg` now; `png` is M7.6 and is answered with the finding `FORMAT_NOT_AVAILABLE`. */
+    format: z.enum(['svg', 'png']),
+    theme: z.enum(['light', 'dark', 'print']),
+    /** `minimal`: chart type, options, as-of date. `label`: adds the redacted label. `full`: adds the birth date, time and place where they may leave. */
+    header: z.enum(['minimal', 'label', 'full']),
+    as_of: EntityChartsQuery.shape.as_of,
+    /** Default: the chart language setting (ADR-0058). */
+    language: z.enum(['zh-CN', 'zh-TW', 'en']).optional(),
+    options: ChartExportOptions.default({}),
+    /** The same bytes through the same gates, and no record: the owner's own screen is not an export. */
+    preview: z.boolean().optional(),
+  })
+  .superRefine((b, ctx) => {
+    for (const key of Object.keys(b.options))
+      if (!CHART_EXPORT_OPTION_KEYS[b.chart].includes(key as keyof typeof b.options))
+        ruleIssue(ctx, 'CHART_OPTION_NOT_FOR_CHART', 'This option does not belong to this chart.', [
+          'options',
+          key,
+        ]);
+  });
+export type ChartExportBody = z.input<typeof ChartExportBody>;
+/** The body after validation: `options` is always there. */
+export type ChartExportRequest = z.output<typeof ChartExportBody>;

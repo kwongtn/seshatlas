@@ -107,6 +107,8 @@ export const LAYER_NAMES = [
   'retrograde',
   'aspect-grid',
   'transit',
+  // An exported file (ADR-0071): the header lines above the picture, added by `withHeader`.
+  'header',
 ] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];
 /** `hidden` marks a layer the app shows or hides without rebuilding; a file never prints a hidden layer. */
