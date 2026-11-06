@@ -3,6 +3,7 @@
 Status: accepted, 2026-11-06. Owner request: "Add a 天体图 for bazi." Asked what that means, the owner chose both a "sky at birth" ring
 and a "pillars picture". This is a small slice of M7.3 (`docs/ideas/m7-chart-svgs.md`, 4.3), delivered now; M7 itself is not started.
 SPEC.md and README.md were not touched.
+Update (M7.3a, ADR-0067): the model of both pictures now also exists in core as scenes (`chartviz/bazi.ts`, `bazi-sky.ts`), so they can be exported; the screen components above are unchanged.
 
 ## What was built
 
