@@ -1,6 +1,6 @@
 # M7 ideas: chart SVGs (draw, show on profiles, export)
 
-Status: **Owner confirmed all defaults on 2026-11-06 (section 13, every question: default a). Not started** (the owner said to wait). Written as ideation, 2026-11-06 for the owner, who defined M7 as "generation,
+Status: **Owner confirmed all defaults on 2026-11-06 (section 13, every question: default a). Built 2026-11-07 (M7.0 to M7.7; the LATER items of section 7 and 4 are not built)**; what was built is in ADR-0064 to ADR-0077. Written as ideation, 2026-11-06 for the owner, who defined M7 as "generation,
 exports and display of SVGs (or even better, interactive SVGs) for professionals and beginners, e.g. 紫微斗数 and the Western natal
 chart, also shown on the person pages". Facts about this repository come from reading the files named below on 2026-11-06; nothing
 was run. Facts about other software come from a handful of searches (vendor pages, READMEs) and general knowledge: treat them as
