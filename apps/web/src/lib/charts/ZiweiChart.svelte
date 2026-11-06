@@ -68,8 +68,16 @@
     const p = a.palaces[i];
     return p ? `${p.name} ${p.heavenlyStem}${p.earthlyBranch}` : '';
   };
-  const label = (p: (typeof rows)[number]) =>
-    p.isBodyPalace ? t('charts.zw.bodyMark', { name: p.name }) : p.name;
+  // The picture marks 命宫, 身宫 and 来因宫 in words: the table row says the same (the picture carries no fact the text lacks).
+  const label = (p: (typeof rows)[number]) => {
+    const body = p.isBodyPalace ? t('charts.zw.bodyMark', { name: p.name }) : p.name;
+    return p.isOriginalPalace ? t('charts.zw.originMark', { name: body }) : body;
+  };
+  const sep = $derived(english ? ', ' : '、');
+  // Each palace's 大限 age range, its 长生十二神 stage and its 神煞: drawn in every cell, so they are in the table too.
+  const decadal = (p: (typeof rows)[number]) => `${p.decadal.range[0]}–${p.decadal.range[1]}`;
+  const godsText = (p: (typeof rows)[number]) =>
+    [p.boshi12, p.jiangqian12, p.suiqian12].filter(Boolean).join(sep);
   // "Options used": the labels and words of the Charts settings; a key or value this version does not know stays raw.
   const optionValue = (k: string, v: unknown): string => ziweiOptionValue(t, k, v);
   const cd = $derived(payload.chart_data);
@@ -121,6 +129,9 @@
         [t('charts.col.adjective'), tx.names(p.adjectiveStars)],
         [t('charts.col.mutagen'), tx.mutagens(all)],
         [t('charts.col.bright'), tx.brightness([...p.majorStars, ...p.minorStars])],
+        [t('charts.col.decadal'), decadal(p)],
+        [t('charts.col.stage'), p.changsheng12],
+        [t('charts.col.gods'), godsText(p)],
       ];
       return {
         key: String(p.index),
@@ -306,6 +317,9 @@
               <th scope="col">{t('charts.col.adjective')}</th>
               <th scope="col">{t('charts.col.mutagen')}</th>
               <th scope="col">{t('charts.col.bright')}</th>
+              <th scope="col">{t('charts.col.decadal')}</th>
+              <th scope="col">{t('charts.col.stage')}</th>
+              <th scope="col">{t('charts.col.gods')}</th>
             </tr>
           </thead>
           <tbody {lang}>
@@ -319,6 +333,9 @@
                 <td>{tx.names(p.adjectiveStars)}</td>
                 <td>{tx.mutagens(all)}</td>
                 <td>{tx.brightness([...p.majorStars, ...p.minorStars])}</td>
+                <td>{decadal(p)}</td>
+                <td>{p.changsheng12}</td>
+                <td>{godsText(p)}</td>
               </tr>
             {/each}
           </tbody>

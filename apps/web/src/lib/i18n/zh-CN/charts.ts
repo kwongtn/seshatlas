@@ -47,6 +47,7 @@ export default {
   'charts.zw.viewGrid': '图和表格',
   'charts.zw.palaces': '十二宫',
   'charts.zw.bodyMark': '{name}（身宫）',
+  'charts.zw.originMark': '{name}（来因宫）',
   'charts.zw.legend': '英文四化标记：A = 化禄，B = 化权，C = 化科，D = 化忌。',
   'charts.zw.periods': '{date} 的运限',
   'charts.zw.decadal': '大限',
@@ -65,6 +66,9 @@ export default {
   'charts.col.adjective': '杂曜',
   'charts.col.mutagen': '四化',
   'charts.col.bright': '亮度',
+  'charts.col.decadal': '大限',
+  'charts.col.stage': '长生十二神',
+  'charts.col.gods': '神煞（博士、将前、岁前）',
   'charts.col.period': '运限',
 
   'charts.bz.pillars': '四柱',

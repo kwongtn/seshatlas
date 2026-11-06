@@ -138,6 +138,9 @@ describe('紫微斗数', () => {
       '杂曜 · other stars',
       '四化 · transformations',
       '亮度 · brightness',
+      '大限 · decade age range',
+      '长生十二神 · life stage',
+      '神煞 · gods (博士, 将前, 岁前)',
     ]);
     expect(within(rows[1] as HTMLElement).getByRole('rowheader')).toHaveTextContent('命宫');
     expect(screen.getByText('命主 · soul star')).toBeInTheDocument();

@@ -70,6 +70,44 @@ describe('the 紫微 tab with the picture', () => {
     expect(node('ziwei.centre.note')?.textContent).toBe('A calculation, not an interpretation.');
   });
 
+  it('holds in the table every fact the cells draw: each 大限 age range, 长生 stage, 神煞 and the 来因宫 mark (review P8)', async () => {
+    const p = payloads['zh-CN'];
+    show(p);
+    await picture();
+    const table = screen.getByRole('table', { name: /the twelve palaces/ });
+    const rows = within(table).getAllByRole('row');
+    const head = within(rows[0] as HTMLElement)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent);
+    expect(head.slice(-3)).toEqual([
+      '大限 · decade age range',
+      '长生十二神 · life stage',
+      '神煞 · gods (博士, 将前, 岁前)',
+    ]);
+    for (const [i, row] of rows.slice(1).entries()) {
+      // The table lists the palaces from 命宫; find this row's palace by its 干支.
+      const cells = within(row as HTMLElement).getAllByRole('cell');
+      const found = p.astrolabe.palaces.find(
+        (x) => `${x.heavenlyStem}${x.earthlyBranch}` === cells[0]?.textContent,
+      );
+      expect(found, `row ${i}`).toBeDefined();
+      expect(cells.at(-3)?.textContent).toBe(
+        `${found?.decadal.range[0]}–${found?.decadal.range[1]}`,
+      );
+      expect(cells.at(-2)?.textContent).toBe(found?.changsheng12);
+      expect(cells.at(-1)?.textContent).toBe(
+        [found?.boshi12, found?.jiangqian12, found?.suiqian12].join('、'),
+      );
+    }
+    // 来因宫 is drawn as a text mark in the picture, so the table names it too.
+    const origin = p.astrolabe.palaces.find((x) => x.isOriginalPalace);
+    expect(origin).toBeDefined();
+    expect(
+      within(table).getByRole('rowheader', { name: new RegExp(`${origin?.name}.*来因宫`) }),
+    ).toBeInTheDocument();
+    expect(node(`ziwei.palace.${origin?.earthlyBranch}.mark.original`)).not.toBeNull();
+  });
+
   it('draws twelve marks whose labels are the rows of the table, and pins nothing', async () => {
     show();
     await picture();

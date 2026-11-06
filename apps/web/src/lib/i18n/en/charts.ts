@@ -49,6 +49,7 @@ export default {
   'charts.zw.viewGrid': 'Picture and table',
   'charts.zw.palaces': '十二宫 · the twelve palaces',
   'charts.zw.bodyMark': '{name} (身宫 body palace)',
+  'charts.zw.originMark': '{name} (来因宫 origin palace)',
   'charts.zw.legend': 'Transformation labels in English: A = 化禄, B = 化权, C = 化科, D = 化忌.',
   'charts.zw.periods': 'Periods read as of {date}',
   'charts.zw.decadal': '大限 · decadal period',
@@ -67,6 +68,9 @@ export default {
   'charts.col.adjective': '杂曜 · other stars',
   'charts.col.mutagen': '四化 · transformations',
   'charts.col.bright': '亮度 · brightness',
+  'charts.col.decadal': '大限 · decade age range',
+  'charts.col.stage': '长生十二神 · life stage',
+  'charts.col.gods': '神煞 · gods (博士, 将前, 岁前)',
   'charts.col.period': 'Period',
 
   // 八字
