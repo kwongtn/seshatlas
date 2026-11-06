@@ -75,6 +75,9 @@
 {/if}
 
 <style>
+  /* The details block is `.visually-hidden` when written details are off, and that utility does not wrap: the caption would
+     widen the table past a phone. */
+  .counts,
   th[scope='col'] {
     white-space: normal;
   }
