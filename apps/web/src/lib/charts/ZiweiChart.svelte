@@ -1,13 +1,22 @@
 <script lang="ts">
-  // 紫微斗数 (SPEC §12.4): the summary, the twelve palaces as a table (the accessible source of truth) or as
-  // the classic 4x4 grid (same text), and the periods read at the as-of date. Star, palace and stem-branch
-  // names are the calculation's own (its language, `lang` below); the labels follow the interface.
+  // 紫微斗数 (SPEC §12.4): the summary, the twelve palaces as a table (the accessible source of truth, always
+  // there), optionally the palace picture above it (a core scene drawn by SceneFigure: period, star layout, 神煞,
+  // pin with 三方四正 and 飞化, ADR-0065 and ADR-0068), and the periods read at the as-of date. Star, palace and
+  // stem-branch names are the calculation's own (its language, `lang` below); the labels follow the interface.
   import type { ZiweiPayload } from '@seshatlas/core';
+  import {
+    buildZiweiScene,
+    palaceBranch,
+    type ZiweiPeriodName,
+    type ZiweiStrings,
+  } from '@seshatlas/core/chartviz';
   import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
-  import { chartT } from './language.js';
-  import { neighbour, PALACE_CELL, palacesFromSoul, ziweiText } from './payload.js';
+  import { type Direction, readStored, writeStored } from './figure.js';
+  import { chartLang, chartT } from './language.js';
+  import { neighbour, palacesFromSoul, ziweiText } from './payload.js';
+  import SceneFigure from './SceneFigure.svelte';
   import StackedRows from './StackedRows.svelte';
 
   let {
@@ -21,6 +30,8 @@
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
   } = $props();
   const t = chartT();
+  const chartLanguage = chartLang();
+  const uid = $props.id();
 
   const KEY = 'seshatlas.charts.ziwei.view';
   type View = 'table' | 'grid';
@@ -153,28 +164,136 @@
     }),
   );
 
-  // The grid: one tab stop, arrow keys move over the palaces the way they sit on the page.
-  let active = $state<number | undefined>();
-  const current = $derived(active ?? rows[0]?.index ?? 0);
-  let cells: Record<number, HTMLElement | undefined> = {};
-  function keydown(e: KeyboardEvent, index: number) {
-    const move: Record<string, [number, number]> = {
-      ArrowUp: [-1, 0],
-      ArrowDown: [1, 0],
-      ArrowLeft: [0, -1],
-      ArrowRight: [0, 1],
+  // ---- the picture: a core scene, drawn and made interactive by SceneFigure (ADR-0068) ----
+  const LAYOUT_KEY = 'seshatlas.charts.ziwei.layout';
+  const GODS_KEY = 'seshatlas.charts.ziwei.gods';
+  type Layout = 'horizontal' | 'vertical';
+  let layout = $state<Layout>(readStored(LAYOUT_KEY) === 'vertical' ? 'vertical' : 'horizontal');
+  let gods = $state(readStored(GODS_KEY) === 'on');
+  let period = $state<ZiweiPeriodName>('natal');
+  let pinned = $state<string | null>(null);
+
+  const palaceKey = (index: number) => `ziwei.palace.${palaceBranch(index)}`;
+  const KEY_INDEX = new Map(Array.from({ length: 12 }, (_, i) => [palaceKey(i), i]));
+  const flyFrom = $derived(pinned === null ? undefined : KEY_INDEX.get(pinned));
+
+  /** The character drawn for each 四化 in the language of the calculation (the table writes the same ones). */
+  const HUA = {
+    'zh-CN': { lu: '禄', quan: '权', ke: '科', ji: '忌' },
+    'zh-TW': { lu: '祿', quan: '權', ke: '科', ji: '忌' },
+    en: { lu: 'A', quan: 'B', ke: 'C', ji: 'D' },
+  } as const;
+  const PERIOD_LABEL: readonly [ZiweiPeriodName, MessageKey][] = [
+    ['natal', 'charts.zw.natal'],
+    ['decadal', 'charts.zw.decadal'],
+    ['age', 'charts.zw.minor'],
+    ['yearly', 'charts.zw.yearly'],
+    ['monthly', 'charts.zw.monthly'],
+    ['daily', 'charts.zw.daily'],
+    ['hourly', 'charts.zw.hourly'],
+  ];
+  const strings = $derived.by((): ZiweiStrings => {
+    // Where a word is followed by another in English, a space; a Chinese pair (阳男) runs together.
+    const gap = chartLanguage() === 'en' ? ' ' : '';
+    const mutagen = HUA[lang];
+    return {
+      title: t('charts.zw.fig.title'),
+      desc: t('charts.zw.fig.desc', { marks: Object.values(mutagen).join(english ? ', ' : '、') }),
+      note: t('charts.zw.fig.note'),
+      sep: english ? ', ' : '、',
+      soulMark: t('charts.zw.fig.life'),
+      bodyMark: t('charts.zw.fig.bodyTag'),
+      originalMark: t('charts.zw.fig.origin'),
+      soul: t('charts.zw.soul'),
+      bodyStar: t('charts.zw.body'),
+      fiveElements: t('charts.zw.five'),
+      yinYangGender: t('charts.zw.yinyang'),
+      lunar: t('charts.zw.lunar'),
+      solar: t('charts.zw.solar'),
+      time: t('charts.zw.hour'),
+      ganzhi: t('charts.zw.ganzhi'),
+      options: t('charts.options'),
+      yin: t('charts.zw.yin') + gap,
+      yang: t('charts.zw.yang') + gap,
+      male: t('charts.zw.male'),
+      female: t('charts.zw.female'),
+      yes: t('charts.yes'),
+      no: t('charts.no'),
+      none: t('charts.zw.none'),
+      pack: t('charts.zw.pack'),
+      school: t('charts.zw.school'),
+      builtIn: t('charts.we.packBuiltIn'),
+      optionLabels: Object.fromEntries(Object.entries(OPTION_LABEL).map(([k, m]) => [k, t(m)])),
+      periods: Object.fromEntries(
+        PERIOD_LABEL.map(([k, m]) => [k, t(m)]),
+      ) as ZiweiStrings['periods'],
+      mutagen,
+      mutagenName: {
+        lu: t('charts.zw.hua.lu'),
+        quan: t('charts.zw.hua.quan'),
+        ke: t('charts.zw.hua.ke'),
+        ji: t('charts.zw.hua.ji'),
+      },
     };
-    const step = move[e.key];
-    const to = step
-      ? neighbour(index, step[0], step[1])
-      : e.key === 'Home'
-        ? (rows[0]?.index ?? index)
-        : -1;
-    if (to < 0) return;
-    e.preventDefault();
-    active = to;
-    cells[to]?.focus();
+  });
+
+  // The scene shows the options and the school in the settings' words, like the line under the table.
+  const sceneSource = $derived<ZiweiPayload>({
+    ...payload,
+    options: Object.fromEntries(
+      Object.entries(payload.options).map(([k, v]) => [
+        k,
+        typeof v === 'boolean' ? v : optionValue(k, v),
+      ]),
+    ) as unknown as ZiweiPayload['options'],
+    chart_data: cd?.school ? { ...cd, school: schoolLabel?.(cd.pack, cd.school) ?? cd.school } : cd,
+  } as ZiweiPayload);
+  const scene = $derived.by(() => {
+    try {
+      return buildZiweiScene(sceneSource, {
+        strings,
+        layout,
+        period,
+        showGods: gods,
+        ...(flyFrom === undefined ? {} : { flyFrom }),
+      });
+    } catch {
+      return null; // a refused text leaves the table, which is the record, and no picture
+    }
+  });
+
+  // A mark's label is its table row; in a period view the period's name for the palace goes first.
+  const marks = $derived(
+    palaceCards.map((c, n) => {
+      const index = rows[n]?.index ?? 0;
+      const row = `${c.title} ${c.side}${c.rows.length ? `: ${c.rows.map(([k, v]) => `${k} ${v}`).join('; ')}` : ''}`;
+      const role = period === 'natal' ? undefined : h[period]?.palaceNames[index];
+      const name = PERIOD_LABEL.find(([k]) => k === period)?.[1];
+      return {
+        key: palaceKey(index),
+        label: role && name ? `${t(name)} ${role}: ${row}` : row,
+      };
+    }),
+  );
+  /** Arrow keys follow the grid as the palaces sit on it (the centre is skipped); Home is 命宫, the first row of the table. */
+  function navigate(key: string, direction: Direction): string {
+    const from = KEY_INDEX.get(key);
+    if (from === undefined) return key;
+    if (direction === 'Home') return palaceKey(rows[0]?.index ?? from);
+    const step: Partial<Record<Direction, readonly [number, number]>> = {
+      Up: [-1, 0],
+      Down: [1, 0],
+      Left: [0, -1],
+      Right: [0, 1],
+    };
+    const [dr, dc] = step[direction] ?? [0, 0]; // End has no meaning on the grid: stay
+    return palaceKey(neighbour(from, dr, dc));
   }
+  /** The 飞化 lines belong with the palace they fly from. */
+  const flyingKeys = $derived(
+    scene?.layers.find((l) => l.name === 'flying')?.nodes.map((n) => n.key) ?? [],
+  );
+  const also = (key: string) => (key === pinned ? flyingKeys : []);
 </script>
 
 <div class="chart">
@@ -189,7 +308,7 @@
     </dl>
   </div>
 
-  <div class="calc-wide view">
+  <div class="view">
     <Segmented
       size="sm"
       label={t('charts.zw.view')}
@@ -202,10 +321,53 @@
     />
   </div>
 
-  <StackedRows caption={t('charts.zw.palaces')} cards={palaceCards} {lang} />
+  {#if view === 'grid' && scene}
+    <SceneFigure
+      {scene}
+      caption={t('charts.zw.fig.caption')}
+      tableId="{uid}-twin"
+      {marks}
+      {navigate}
+      {also}
+      layers={[{ name: 'flying', label: t('charts.zw.fly'), on: false }]}
+      storageKey="ziwei"
+      bind:pinned
+      note={t('charts.zw.fig.note')}
+    >
+      {#snippet toolbar()}
+        <Segmented
+          size="sm"
+          label={t('charts.zw.period')}
+          options={PERIOD_LABEL.map(([value, m]) => ({ value, label: t(m) }))}
+          bind:value={period}
+        />
+        <Segmented
+          size="sm"
+          label={t('charts.zw.layout')}
+          options={[
+            { value: 'horizontal', label: t('charts.zw.layout.horizontal') },
+            { value: 'vertical', label: t('charts.zw.layout.vertical') },
+          ]}
+          bind:value={layout}
+          onchange={(v) => writeStored(LAYOUT_KEY, v)}
+        />
+        <label class="check">
+          <input
+            type="checkbox"
+            bind:checked={gods}
+            onchange={() => writeStored(GODS_KEY, gods ? 'on' : 'off')}
+          />
+          <span>{t('charts.zw.gods')}</span>
+        </label>
+      {/snippet}
+    </SceneFigure>
+  {/if}
 
-  <div class="calc-wide">
-    {#if view === 'table'}
+  <!-- The text twin of the picture: the skip link leads here (the blocks on a phone, the table on a wide screen). -->
+  <div class="twin" id="{uid}-twin">
+    <StackedRows caption={t('charts.zw.palaces')} cards={palaceCards} {lang} />
+
+    <div class="calc-wide">
       <ScrollRegion label={t('charts.zw.palaces')} hint={t('charts.scroll')}>
         <table class="calc">
           <caption>{t('charts.zw.palaces')}</caption>
@@ -236,42 +398,7 @@
           </tbody>
         </table>
       </ScrollRegion>
-    {:else}
-      <ScrollRegion label={t('charts.zw.palaces')} hint={t('charts.scroll')}>
-        <div class="grid" role="group" aria-label={t('charts.zw.gridLabel')}>
-          {#each rows as p (p.index)}
-            {@const all = [...p.majorStars, ...p.minorStars, ...p.adjectiveStars]}
-            {@const at = PALACE_CELL[p.index] ?? [1, 1]}
-            <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (one tab stop; the arrow keys move over the palaces, as the group's label says) -->
-            <div
-              class="cell"
-              role="group"
-              aria-labelledby="pal-{p.index}"
-              style="grid-row: {at[0]}; grid-column: {at[1]}"
-              tabindex={p.index === current ? 0 : -1}
-              bind:this={cells[p.index]}
-              onfocus={() => (active = p.index)}
-              onkeydown={(e) => keydown(e, p.index)}
-            >
-              <p class="pname" {lang}><strong id="pal-{p.index}">{label(p)}</strong> <span>{p.heavenlyStem}{p.earthlyBranch}</span></p>
-              <dl>
-                {#each [[t('charts.col.major'), tx.names(p.majorStars)], [t('charts.col.minor'), tx.names(p.minorStars)], [t('charts.col.adjective'), tx.names(p.adjectiveStars)], [t('charts.col.mutagen'), tx.mutagens(all)], [t('charts.col.bright'), tx.brightness([...p.majorStars, ...p.minorStars])]] as [name, value] (name)}
-                  {#if value}<div><dt>{name}</dt><dd {lang}>{value}</dd></div>{/if}
-                {/each}
-              </dl>
-            </div>
-          {/each}
-          <div class="centre">
-            <p><strong>{t('charts.zw.summary')}</strong></p>
-            <p>{t('charts.zw.soul')}: <span {lang}>{a.soul}</span></p>
-            <p>{t('charts.zw.body')}: <span {lang}>{a.body}</span></p>
-            <p>{t('charts.zw.five')}: <span {lang}>{a.fiveElementsClass}</span></p>
-            <p>{t('charts.zw.lunar')}: <span {lang}>{a.lunarDate}</span></p>
-            <p>{t('charts.zw.ganzhi')}: <span {lang}>{a.chineseDate}</span></p>
-          </div>
-        </div>
-      </ScrollRegion>
-    {/if}
+    </div>
   </div>
 
   <StackedRows caption={t('charts.zw.periods', { date: asOf })} cards={periodCards} {lang} />
@@ -337,44 +464,6 @@
   dd {
     margin: 0;
   }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(9rem, 1fr));
-    grid-template-rows: repeat(4, auto);
-    gap: 1px;
-    min-width: 38rem;
-    border: 1px solid var(--c-line);
-    background: var(--c-line);
-  }
-  .cell,
-  .centre {
-    padding: var(--sp-2);
-    background: var(--c-paper-raised);
-    font-size: var(--fs-sm);
-    min-width: 0;
-  }
-  .cell:focus-visible {
-    outline: 2px solid var(--c-accent);
-    outline-offset: -2px;
-  }
-  .centre {
-    grid-row: 2 / 4;
-    grid-column: 2 / 4;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    justify-content: center;
-  }
-  .pname {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--sp-2);
-    margin-bottom: var(--sp-1);
-  }
-  .pname span {
-    color: var(--c-ink-muted);
-    white-space: nowrap;
-  }
   /* The periods table wraps its headings and its 四化 words instead of running off the column. */
   .periods thead th,
   .periods td:last-child {
@@ -388,12 +477,22 @@
       min-height: var(--tap);
     }
   }
-  .cell dl div {
-    display: flex;
-    gap: var(--sp-1);
-    flex-wrap: wrap;
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 24px;
+    font-size: var(--fs-sm);
   }
-  .cell dt::after {
-    content: ':';
+  @media (pointer: coarse) {
+    .check {
+      min-height: var(--tap);
+    }
+  }
+  .twin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
   }
 </style>

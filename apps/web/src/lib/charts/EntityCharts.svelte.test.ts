@@ -180,22 +180,25 @@ describe('紫微斗数', () => {
     );
   });
 
-  it('offers the classic grid with the same text, arrow keys, and remembers the choice', async () => {
+  it('offers the picture with the same text, arrow keys, and remembers the choice; the table stays', async () => {
     await setup();
     const table = await palaces();
     const tableText = within(table)
       .getAllByRole('rowheader')
       .map((h) => h.textContent);
-    await userEvent.click(screen.getByRole('radio', { name: 'Palace grid' }));
-    const grid = await screen.findByRole('group', { name: /classic chart.*arrow keys/ });
-    const cells = within(grid).getAllByRole('group');
+    await userEvent.click(screen.getByRole('radio', { name: 'Picture and table' }));
+    const grid = await screen.findByRole('group', { name: 'Zi Wei Dou Shu chart' });
+    const cells = within(grid).getAllByRole('button');
     expect(cells).toHaveLength(12);
-    expect(cells.map((c) => c.querySelector('strong')?.textContent)).toEqual(tableText);
+    // The picture's marks speak the rows of the table, and the table is still there beside it.
+    for (const [i, c] of cells.entries())
+      expect(c.getAttribute('aria-label')?.startsWith(`${tableText[i]} `)).toBe(true);
+    expect(screen.getByRole('table', { name: '十二宫 · the twelve palaces' })).toBe(table);
     expect(cells.filter((c) => c.tabIndex === 0)).toHaveLength(1);
     expect(localStorage.getItem('seshatlas.charts.ziwei.view')).toBe('grid');
     const first = cells.find((c) => c.tabIndex === 0) as HTMLElement;
     first.focus();
-    await userEvent.keyboard('{ArrowRight}{ArrowDown}{Home}');
+    await userEvent.keyboard('{ArrowLeft}{ArrowUp}{Home}');
     expect(document.activeElement).toBe(first); // Home returns to the 命宫
     await userEvent.keyboard('{ArrowUp}{ArrowDown}{ArrowLeft}{ArrowRight}');
     expect(grid.contains(document.activeElement)).toBe(true);
@@ -203,11 +206,11 @@ describe('紫微斗数', () => {
     expect(await axeViolations()).toEqual([]);
   });
 
-  it('opens in the grid when that was the last choice', async () => {
+  it('opens with the picture when that was the last choice', async () => {
     localStorage.setItem('seshatlas.charts.ziwei.view', 'grid');
     await setup();
-    expect(await screen.findByRole('group', { name: /classic chart/ })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Palace grid' })).toBeChecked();
+    expect(await screen.findByRole('group', { name: 'Zi Wei Dou Shu chart' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Picture and table' })).toBeChecked();
   });
 
   it('has a phone layout of the same words: a block per palace and per period, shown by CSS instead of the tables', async () => {
@@ -219,7 +222,10 @@ describe('紫微斗数', () => {
     // Table and list are siblings that CSS switches (below 40rem); jsdom has no layout, so both are in the page.
     expect(table.closest('.calc-wide')).not.toBeNull();
     expect(list.closest('.calc-stack')).not.toBeNull();
-    expect(screen.getByRole('radio', { name: 'Palace grid' }).closest('.calc-wide')).not.toBeNull();
+    // The picture switch is offered on a phone too (the picture scrolls sideways in its own region).
+    expect(
+      screen.getByRole('radio', { name: 'Picture and table' }).closest('.calc-wide'),
+    ).toBeNull();
     // The same palaces in the same order, each with its stem-branch and its major stars.
     const rows = within(table).getAllByRole('row').slice(1);
     rows.forEach((row, i) => {
