@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | Draft 0.2.0 — 2026-11-01 |
-| Revisions | 0.2.0 (2026-11-01): adds P10 (the person is always present), the Pending queue and interpretation status; renames the project to Seshatlas. 0.1.0 (2026-10-31): initial draft. |
+| Status | Draft 0.3.0 — 2026-11-06 |
+| Revisions | 0.3.0 (2026-11-06): records the owner's answers to §17 and the decisions of 2026-11-04 to 2026-11-05 (MCP off by default, step-up permissions, redaction, AGPL-3.0); describes what M0–M6.1 built (method packs, personal annotations, `zh-TW`, chart choices and chart-data packs, Swiss Ephemeris); adds milestones M6.1, MU, M7 Chart images and M8 Beginner mode, and renumbers the later ones. 0.2.0 (2026-11-01): adds P10 (the person is always present), the Pending queue and interpretation status; renames the project to Seshatlas. 0.1.0 (2026-10-31): initial draft. |
 | Owner | Kwong Tung Nan (kwongtn) |
 | Audience | The implementing agent (Claude Code) and the owner |
-| Name | Seshatlas. Repository and package `seshatlas`; CLI `seshatctl`; schema namespace `seshatlas/<kind>/v1`; environment prefix `SESHATLAS_`. These derived names await confirmation in §17 Q1. |
+| Name | Seshatlas. Repository and package `seshatlas`; CLI `seshatctl`; schema namespace `seshatlas/<kind>/v1`; environment prefix `SESHATLAS_`. The owner confirmed these names on 2026-11-05 (§17 Q1). |
 
 ---
 
@@ -65,7 +65,7 @@ Tarot is the first-class method. Lenormand, oracle decks, runes, playing cards, 
 
 **P8 — Method-agnostic core, tarot-first.** The core knows about "items placed in positions with an orientation and an optional cast". Tarot is the first adapter. Core code MUST NOT assume 78 cards, four suits, or that orientation exists at all.
 
-**P9 — Layers, never edits.** Base pack content is never modified in place. User customisation is an overlay pack with defined merge semantics (§6.4). Uninstalling an overlay restores the base.
+**P9 — Layers, never edits.** Base pack content is never modified in place. User customisation is an overlay pack with defined merge semantics (§6.4). Uninstalling an overlay restores the base. A person's own names, notes and review flags on pack content are a further private layer, the personal annotations (§6.4), and they never edit the base either.
 
 **P10 — The person is always present.** Every change to the record has a human origin. The person names each card and its orientation, chooses the spread and question, and decides what is kept. An LLM or other agent may propose text through the API, but nothing it proposes enters the record until the person accepts it. Agent-origin interpretations are created with status `pending` (§5.10). The app MUST NOT write placements, casts, interpretations or follow-ups to the record without a human action or an accepted item, and MUST NOT present an agent's output as the person's own.
 
@@ -87,7 +87,7 @@ Rationale: the app can keep the person present for every write, but it cannot ma
 
 **v1 (must ship):** tarot recording with binary and banded orientation; RWS default deck; user deck import; overlays; spreads (built-in + user); entities with mentions; context bundle export; paste-back with trailer parsing; follow-ups; search and basic statistics; plain-file mirror; `seshatctl` pack validation; MCP server read tools + `add_interpretation`; lunar/moon context provider.
 
-**v1.x / v2:** Lenormand, oracle, runes, playing-card, I Ching adapters; prompt composer UI (data model is v1); 紫微斗数 and Western natal context providers; professional tier (clients, sessions, reports, consent, retention); MCP write tools beyond interpretations; photo-based card recognition; multi-user; offline write queue; CRDT sync.
+**v1.x / v2:** Lenormand, oracle, runes, playing-card, I Ching adapters; prompt composer UI (data model is v1); 紫微斗数 and Western natal context providers; professional tier (clients, sessions, reports, consent, retention); MCP write tools beyond interpretations; photo-based card recognition; multi-user (the owner prefers it from day one, §17 Q7; planned as milestone MU, §16); chart images and a beginner mode (M7, M8); offline write queue; CRDT sync. Built by 2026-11-06: the Lenormand, oracle, runes, playing-card and I Ching adapters, the prompt composer UI, and the 紫微斗数, 八字 and Western astrology providers (§16).
 
 **Never:** digital shuffling or drawing; generated predictions or horoscopes; in-app "AI reading" button that calls a model with the app's own key (the owner uses their own LLM clients; a BYO-key feature MAY be considered later but is not in this spec); a marketplace for commercial decks; payments.
 
@@ -110,6 +110,10 @@ Rationale: the app can keep the person present for every write, but it cannot ma
 | **Band** | One degree range in a banded orientation model. |
 | **Overlay** | A pack that patches meanings (and optionally position-specific meanings) of a target deck. |
 | **Pack** | Any installable unit of content: deck, overlay, spread, method, prompts. |
+| **Method pack** | The pack of a method (§6.6). Several method packs MAY serve one adapter; the person chooses the active one, and a reading records the pack it was saved with. |
+| **Chart-data pack** | A method pack for `ziwei`, `bazi` or `western-astrology` whose YAML files hold calculation tables (亮度, 辅星, 杂曜, 四化, 十神, aspects, orbs, bodies) and named schools (§12.8). |
+| **School** | A named combination of tables and conventions in a chart-data pack (e.g. 紫微 `zhongzhou`, 八字 `classic-names`). The person picks one; the chart records it. |
+| **Personal annotation** | A private name, note or review flag the person puts on any pack content (card, deck, spread, position, hexagram, trigram, method) without editing the pack (§6.4). |
 | **Entity** | A person, property, project, pet, event or organisation the user keeps context about; may be a querent or a mention. |
 | **Querent** | The person the reading is for (`self` or an Entity). |
 | **Interpretation** | Text about a reading authored by a human or an LLM, stored with provenance. Agent-written interpretations stay pending until accepted (P10). |
@@ -157,7 +161,7 @@ Rationale: the app can keep the person present for every write, but it cannot ma
 | Time zone | IANA zone string (`Asia/Kuala_Lumpur`) stored alongside every timestamp a human entered. Default from the user profile. |
 | Location | Optional `{ name, lat, lon }`. Required by chart-based context providers. |
 | Locales | BCP 47 (`en`, `zh-CN`, `zh-TW`, `ms`, `ja`). |
-| i18n string | Object `{ "<locale>": "text" }`. Resolution uses the user's fallback chain (default `[zh-CN, zh-TW, en]` — see §17). A plain string in a pack is shorthand for `{ "<pack default locale>": "text" }`. |
+| i18n string | Object `{ "<locale>": "text" }`. Resolution uses the user's fallback chain (the proposed default `[zh-CN, zh-TW, en]` — see §17 Q3; how the chain is derived today is in §14.5). A plain string in a pack is shorthand for `{ "<pack default locale>": "text" }`. |
 | Degrees | Rotation is a float in `[0, 360)`, clockwise, `0` = the deck's defined upright. |
 | Soft delete | All user records carry `deleted_at`; hard deletion happens only through the explicit per-entity/per-reading purge flow (§13) and writes a tombstone for mirror/sync. |
 | Versions | Packs use semver. Readings pin the pack version in use at creation (`deck_ref: rws-1909@1.0.0`). |
@@ -181,6 +185,7 @@ Rationale: the app can keep the person present for every write, but it cannot ma
 | `spread_ref` | `<spread-id>@<version>` \| null | Null when no spread (single card, freeform layout). |
 | `placements` | Placement[] | See §5.4. MAY be empty for cast-based methods. |
 | `cast` | object \| null | Method-specific raw input validated by the adapter (e.g. I Ching lines). |
+| `method_pack` | `<pack-id>@<version>` \| null | The method pack in use when the reading was saved (§6.6), so the reading keeps its hexagram names, tables and search text if the person later chooses another pack. Null for methods without a method pack. Not a core field. |
 | `mentions` | entity id[] | Entities referenced via `@` in question/notes, plus manual adds. |
 | `tags` | string[] | Free tags, lowercase, deduplicated. |
 | `attachments` | attachment id[] | Photos etc. |
@@ -189,7 +194,7 @@ Rationale: the app can keep the person present for every write, but it cannot ma
 | `revision` | integer | Increments on any change to the core fields. |
 | `created_at`, `updated_at`, `deleted_at` | timestamps | |
 
-Core fields (changes create a Revision): `occurred_at`, `tz`, `location`, `querent`, `question`, `deck_ref`, `spread_ref`, `placements`, `cast`. Non-core fields (tags, notes, attachments, mentions) update in place.
+Core fields (changes create a Revision): `occurred_at`, `tz`, `location`, `querent`, `question`, `deck_ref`, `spread_ref`, `placements`, `cast`. Non-core fields (tags, notes, attachments, mentions, `method_pack`) update in place.
 
 ### 5.4 Placement
 
@@ -320,10 +325,11 @@ Data model in §10.3; stored as a prompt pack (§6.7) so they are portable.
 | **Revision** | `id, reading_id, revision, snapshot (JSON of core fields), reason, created_at`. |
 | **Tag** | `name, color?, description?`; many-to-many with readings and entities. |
 | **ContextSnapshot** | `id, provider_id, provider_version, input_hash, as_of, location, payload (JSON), rendered_text (per locale), created_at`. |
-| **ExportRecord** | `id, reading_id?, entity_ids[], variant, redaction_profile, destination (clipboard\|file\|mcp:<client_id>), bundle_hash, bytes, created_at`. |
+| **ExportRecord** | `id, reading_id?, entity_ids[], variant, redaction_profile, destination (clipboard\|file\|mcp:<client_id>), bundle_hash, bytes, chart_ref?, created_at`. `chart_ref` (`{ kind: entity_chart, providers[], as_of, language }`) marks the copy of a birth chart, which is an export like any other (§10.5); the record holds no chart text, birth data or name. |
 | **AuditEvent** | `id, actor (user\|mcp:<client_id>\|system), action, target_type, target_id, details, created_at`. |
 | **PackInstall** | `pack_id, version, kind, source (builtin\|import\|user), installed_at, enabled, checksum`. |
-| **Settings** | user profile: name, default `tz`, locale chain, default deck/spread, redaction defaults, MCP clients and their scopes. |
+| **PersonalAnnotation** | `id, kind (card\|deck\|spread\|position\|hexagram\|trigram\|method), pack_id, ref, locale (null = every language), name?, note?, review (none\|needs_review\|approved), review_note?, created_at, updated_at, deleted_at`. The person's private marginalia on pack content (§6.4); one per `(kind, pack_id, ref, locale)`. |
+| **Settings** | user profile: name, default `tz`, locale chain and card language, default deck/spread, redaction defaults and options (`keep_birth_data`, `keep_locations`, `coarsen_dates`, `redact_unlinked_names`), the active method pack per adapter (`method_packs`, §6.6), chart choices (`charts`, §12.8), the MCP switch (default off, §11.1), MCP clients and their scopes. |
 
 ### 5.14 Statistics (definitions)
 
@@ -491,6 +497,8 @@ Merge semantics (applied in priority order, personal overlay last):
 
 An overlay MAY target a deck that is not installed; it stays dormant with a warning. Overlays MAY also add `cards.<key>` entries for cards absent from the base deck only when `allow_new_cards: true` (used to extend a deck with extra cards without forking it).
 
+**Personal annotations.** Above the personal overlay sits one more private layer that is not a pack: the person's own **name**, **note** and **review flag** (`none`, `needs_review`, `approved`) on any pack content (a card, deck, spread, position, hexagram, trigram or method; record in §5.13). It lets the owner, or anyone who imports a deck, rename and annotate without editing or forking the pack (P9). Precedence is pack < overlay < personal annotation. A personal name for a locale replaces the pack's name for that locale only (the locale chain is unchanged) in the catalogue, readings, search, bundles and MCP; a note changes no meaning text. Notes and review notes stay private: they go only to the person's own session and to the mirror (§14.3), never into a bundle, an MCP response, an export or a log, and there is no bundle toggle for them. A personal name does appear in bundles, and because the person typed it, it is redacted like other record text (§10.5). Annotations are keyed by pack id, not version, so they survive removing a pack and apply again when it is reinstalled. They belong to the person and are not shared with a pack.
+
 ### 6.5 Spread pack
 
 | Field | Notes |
@@ -544,6 +552,10 @@ export interface MethodAdapter<Cast = unknown, Facts = unknown> {
 ```
 
 Third-party method packs MAY ship data for an existing adapter (e.g. a Kipper deck for the `lenormand` adapter with `structure.type: numbered`). New adapters require code; the pack loader MUST reject a method pack whose `adapter` is unknown with a clear message.
+
+**Several packs per adapter (pluggable by design).** A method pack with its own `id` installs next to the built-in one and does not replace it; several versions of one id coexist too. The person chooses the **active** pack for each adapter in Settings (`method_packs.active[adapter]`). With no choice, the default is the enabled pack whose id is the adapter (a replacement of the built-in installs under that id), else the first enabled pack of the adapter. Importing, replacing or updating a pack never changes the choice, and no MCP client can change it. A reading records the pack it was saved with in `method_pack` (`<pack-id>@<version>`, §5.3) and keeps being shown, searched and bundled with that pack. A reading saved without one follows the default. If the recorded pack is gone, another version of the same id is used, else the active pack, and the UI says so. The adapter still checks the pack's data: a pack for `iching` whose tables fail the adapter's checks is refused at install. Decks coexist in the same way and need no setting, because a reading pins its deck in `deck_ref`.
+
+**Chart-data packs.** A method pack with `adapter: ziwei`, `bazi` or `western-astrology` and `input_kind: chart` carries the calculation tables of that provider as YAML, so the owner can swap in a table instead of waiting for code (§12.8). The built-in packs `ziwei-default`, `bazi-default` and `western-astrology` write out the common tables.
 
 ### 6.7 Prompt pack
 
@@ -627,7 +639,7 @@ description:
 publisher: builtin
 authors: ["Pamela Colman Smith (illustrations)", "A. E. Waite (design)"]
 license:
-  spdx: "CC0-1.0"
+  spdx: "CC0-1.0 AND MIT"
   note: "Images are public domain (artist died 1951). Card meanings derived from the MIT-licensed Tarotoo dataset; see ATTRIBUTION.md."
 export_policy: { share_pack: true, images_in_bundle: false, meanings_in_bundle: true }
 system: tarot
@@ -642,7 +654,7 @@ structure:
     swords: { en: "Swords", zh-CN: "宝剑" }
     pentacles: { en: "Pentacles", zh-CN: "星币" }
   court_names:
-    page: { en: "Page", zh-CN: "侍者" }
+    page: { en: "Page", zh-CN: "侍从" }
     knight: { en: "Knight", zh-CN: "骑士" }
     queen: { en: "Queen", zh-CN: "王后" }
     king: { en: "King", zh-CN: "国王" }
@@ -1646,7 +1658,7 @@ positions:
     }
 ```
 
-`packs/spreads/horseshoe-7.yaml` — position semantics below are the common ones; the owner should confirm against their own practice (§17):
+`packs/spreads/horseshoe-7.yaml` — position semantics below are the common ones; the owner confirmed them on 2026-11-05 as a built-in pack (§17 Q4):
 
 ```yaml
 schema: seshatlas/spread/v1
@@ -1716,7 +1728,7 @@ positions:
     }
 ```
 
-`packs/spreads/cross-6.yaml` — **placeholder semantics**: this is the 6-card cross (not the Celtic Cross). Positions below are a reasonable default and MUST be confirmed with the owner before shipping as a built-in:
+`packs/spreads/cross-6.yaml` — this is the 6-card cross (not the Celtic Cross). The owner confirmed the positions below on 2026-11-05 as a built-in pack (§17 Q4):
 
 ```yaml
 schema: seshatlas/spread/v1
@@ -1966,7 +1978,7 @@ Generate the full built-in packs programmatically with a `scripts/generate-packs
 3. **Elder Futhark**: generate from §7.5; add 3–5 original traditional keywords per rune; `reversible: false` for the nine listed. Include `blank` as optional.
 4. **Playing cards**: generate 52 + 2 from suits × ranks with en/zh-CN names (红心, 方块, 梅花, 黑桃; A, 2–10, J, Q, K; 鬼牌). No meanings in v1 beyond empty entries (cartomancy traditions differ; owner overlays).
 5. **I Ching**: generate all 64 hexagrams in King Wen order with `lines` (bottom→top), trigram composition, Chinese name (卦名) and classical 卦辞 (`judgment_zh`). Use a vetted public-domain source for the text (e.g. the Chinese Text Project's 周易 or Legge's 1882 bilingual edition). **Test fixtures (must pass):** hex 1 乾 `[1,1,1,1,1,1]`; hex 2 坤 `[0,0,0,0,0,0]`; hex 11 泰 `[1,1,1,0,0,0]`; hex 12 否 `[0,0,0,1,1,1]`; hex 23 剥 `[0,0,0,0,0,1]`; hex 24 复 `[1,0,0,0,0,0]`; hex 43 夬 `[1,1,1,1,1,0]`; hex 44 姤 `[0,1,1,1,1,1]`; hex 63 既济 `[1,0,1,0,1,0]`; hex 64 未济 `[0,1,0,1,0,1]`. The cast `[9,7,7,7,7,7]` MUST derive primary 1 → relating 44.
-6. **Spreads**: generate from §7.9 verbatim; mark `horseshoe-7` and `cross-6` as `needs_owner_review: true` in a generator comment and in the UI until confirmed.
+6. **Spreads**: generate from §7.9 verbatim. `horseshoe-7` and `cross-6` are confirmed built-in packs (owner, 2026-11-05) and carry no review flag; the optional `needs_owner_review` field stays in the spread schema (A.5) for a pack that is still waiting for review.
 7. **Prompt pack**: generate `default-prompts` with at least: 2 personas (`persona.reflective-reader`, `persona.traditional-reader`), method blocks for `tarot`, `lenormand`, `iching`, `ziwei` (the 紫微 persona body is a stub that says "paste your 紫微斗数 master prompt here" and declares the placeholders `{{ziwei.natal}}`, `{{ziwei.decadal}}`, `{{ziwei.yearly}}`, `{{ziwei.monthly}}`, `{{ziwei.daily}}`), one context block per bundle toggle, two output blocks (`sections-and-trailer`, `concise-and-trailer`), and guardrails (`no-invented-cards`, `ask-before-assuming`, `no-fatalism`, `sensitive-topics`).
 8. Every generated pack MUST pass `seshatctl pack validate` with zero errors in CI, and the example packs in this document (§7.2, §7.4) MUST be used as **validator fixtures** (they are valid by construction and exercise banded orientation and freeform structure).
 
@@ -2017,7 +2029,7 @@ One tap from home: `kind: daily_draw`, today's date, default deck, `single-card`
 
 - **Paste**: textarea, provider/model pickers (remembered), language detection, trailer detection with a preview of parsed predictions, link to the ExportRecord it answers (the app proposes the most recent export of this reading). Saving never fails because of a malformed trailer. Pasted items are accepted on save.
 - **Write**: markdown editor for the user's own interpretation (`author.type = human`). Written items are accepted on save.
-- **Pending queue**: agent-written interpretations (`channel: mcp`) appear here, showing the client name and the time received, with their parsed predictions shown before acceptance. The person can accept the item as it is, edit it and then accept it, or reject it. Accepting creates its predictions and check-ins (§10.2, §8.7); rejecting creates nothing. Items in the queue do not appear in readings, bundles, statistics or open loops until accepted.
+- **Pending queue**: agent-written interpretations (`channel: mcp`) appear here, showing the client name and the time received, with their parsed predictions shown before acceptance. The person can accept the item as it is, edit it and then accept it, or reject it. Accepting asks for a confirmation first, because that is the moment an agent's text enters the record. Accepting creates its predictions and check-ins (§10.2, §8.7); rejecting creates nothing. Items in the queue do not appear in readings, bundles, statistics or open loops until accepted.
 - **Compare**: interpretations side by side (2–3 columns), predictions highlighted, per-interpretation rating.
 
 ### 8.7 Follow-ups and open loops
@@ -2033,8 +2045,9 @@ One tap from home: `kind: daily_draw`, today's date, default deck, `single-card`
 - `@` in any text field opens autocomplete over entity names and aliases; selection inserts `@Name` as text and adds the id to `mentions`. Renaming an entity does not rewrite old text; redaction and linking rely on `mentions` plus alias matching.
 - **Entity page**: summary, stories timeline (add dated note), readings where the entity is querent or mentioned, derived charts (with provider/version and "recompute"), consent status, related entities.
 - **Birth data entry**: solar or lunar calendar input (lunar → converted with the `lunar` provider and both stored), `time_known` flag, time zone picker, location (manual lat/lon always works; online geocoding is an opt-in setting, off by default).
-- **Derived charts** are ContextSnapshots computed by providers (§12) on demand and cached by `input_hash`.
-- **Consent**: for `is_client` entities the bundle builder refuses to include the entity until `consent.llm_export` is true, and applies at least `consent.redaction_min`.
+- **Derived charts** are ContextSnapshots computed by providers (§12) on demand and cached by `input_hash`. The 紫微斗数, 八字 and Western charts are read as of today and recomputed when the day, the birth, the gender or a chart choice (§12.8) changes; a chart for another date is computed on request and not stored. A chart that cannot be computed says why (missing birth time, gender or place, a date out of range) and is never guessed.
+- **Consent**: for `is_client` entities the bundle builder refuses to include the entity until `consent.llm_export` is true, and applies at least `consent.redaction_min`. For a person who is not a client, the owner chooses how they appear in exports (real name, pseudonym or removed); that choice is the floor `consent.redaction_min` records.
+- **Aliases**: when a person is created, the form suggests aliases: the first name and, for a name of several words, the initials.
 - Import/export of an entity as YAML (used by the mirror).
 
 Entity YAML as written by the mirror (fictional example):
@@ -2095,7 +2108,7 @@ A bundle is a deterministic rendering of one reading plus selected context. Same
 9. `## Mentioned entities` — same for mentions (toggle `entities`).
 10. `## Related readings` — N most recent readings sharing querent, tags or entity, each as a compact block: date, question, cards in one line, outcome if known, the user's rating (toggle `history`, default 3, max 20).
 11. `## Calendar and sky` — 农历 date, 干支, moon phase; optional planets (toggle `astro`).
-12. `## Charts` — natal / 命盘 / 八字 renderings for the querent (toggle `charts`).
+12. `## Charts` — natal / 命盘 / 八字 renderings for the querent (toggle `charts`), only where the chart privacy gate of §10.5 allows it.
 13. `## Attachments` — list of photo file names and captions (never embedded).
 14. `## Output format` — the structured trailer request.
 
@@ -2142,8 +2155,8 @@ Parsing rules:
 - Templates render blocks in category order (`persona → method → context → question → output → guardrail`) unless `order_mode: manual`.
 - Live preview of the assembled bundle with token estimate; "Copy", "Copy + JSON", "Save as template", "Save as new version".
 - Editing a saved template bumps `version`; interpretations record `template_id@version` so quality can be compared across versions.
-- Variables: restricted Handlebars (`{{reading.question}}`, `{{querent.name}}`, `{{entity "Alex Tan".summary}}`, `{{user.locale}}`, `{{now}}`, `{{ziwei.yearly}}`); no file access, no arbitrary helpers. Unknown variables render as `⟨missing: name⟩` and are flagged.
-- The personal prompt pack (`user-prompts`) is created on first use and exported by the mirror.
+- Variables: restricted Handlebars (`{{reading.question}}`, `{{querent.name}}`, `{{entity "Alex Tan".summary}}`, `{{user.locale}}`, `{{now}}`, `{{ziwei.yearly}}`); no file access, no arbitrary helpers. Unknown variables render as `⟨missing: name⟩` and are flagged. Chart variables are filled for the reading's querent entity as of the reading's instant: `{{ziwei.natal}}`, `{{ziwei.decadal}}`, `{{ziwei.yearly}}`, `{{ziwei.monthly}}`, `{{ziwei.daily}}` (§12.5), `{{bazi.pillars}}`, `{{bazi.dayMaster}}`, `{{bazi.elements}}`, `{{bazi.luck}}`, `{{bazi.yearly}}` (§12.6), `{{western.natal}}`, `{{western.transits}}` (§12.4), and a `.footer` of each provider. A chart variable is missing, with the reason shown in the preview, when the querent is not an entity, the chart cannot be computed, or the chart gate (§10.5) refuses.
+- The personal prompt pack (`user-prompts`) is created on first save (nothing is stored before) and exported by the mirror. Built-in blocks and templates are read-only; "duplicate" copies the text. Blocks and templates the person makes get opaque ids (`<category>.my-<8 hex>`, `tpl.my-<8 hex>`), never derived from what was typed, because routes and audit events must not carry names or text. A saved template row is one version: "Save as new version" adds the next one and keeps the earlier rows, so `template_id@version` on an old export or interpretation still resolves. Deleting a block or template is a soft delete. A block is shared by every template version that names it. Each method has a starting template (`tpl.standard-<method>`); a chosen template or a default in Settings wins.
 
 ### 10.4 Comparison and evaluation
 
@@ -2155,10 +2168,14 @@ Parsing rules:
 | Profile | Behaviour |
 |---|---|
 | `none` | Text as stored. Default for the owner's own readings copied to the clipboard. |
-| `pseudonymize` | Each entity's `name` and `aliases` are replaced by its `pseudonym` in all outbound text (Latin: case-insensitive word-boundary match; CJK: exact substring match); birth data coarsened to year-month unless `keep_birth_data`; location names removed unless `keep_locations`; emails and phone numbers stripped by regex. Dates of readings are kept (needed for horizons) unless `coarsen_dates: month`. Default for all MCP clients. |
+| `pseudonymize` | Each entity's `name` and `aliases` are replaced by its `pseudonym` in all outbound text (Latin: case-insensitive word-boundary match, except that an alias of two or three capital letters in one word, such as `AT` or `JT`, is matched exactly so that "at" does not vanish from every sentence; a person's primary name is never case-sensitive; CJK: exact substring match); birth data coarsened to year-month unless `keep_birth_data`; location names removed unless `keep_locations`; emails and phone numbers stripped by regex. Dates of readings are kept (needed for horizons) unless `coarsen_dates: month`. Default for all MCP clients. |
 | `strip` | Entity sections removed; mentions replaced by a role word from `relationship` in brackets (`[a colleague]`). Minimum for clients who consented only to anonymous use. |
 
 Resolution: effective profile = max(destination default, per-client setting, every included entity's `consent.redaction_min`). The bundle header records the profile used.
+
+**People the reading does not link.** A name typed into a question, a note or an accepted interpretation is not a link. Under `pseudonymize` and `strip`, the names and aliases of every other person in the journal (trashed entries and clients included) are redacted as well, so a stranger's name does not survive in the text. For MCP this is always on. For the owner's own clipboard and file exports it is on by default and the owner can switch it off in Settings (`redaction_options.redact_unlinked_names`); under `none` nothing is looked up or replaced. Such people neither block an export nor appear in its ExportRecord. Redaction is exact-text matching: a nickname that is not an alias is not caught, and a name that is also an ordinary word is replaced wherever it stands as a whole word. Over-redacting is the safe failure.
+
+**Charts leave through one gate.** A chart carries the birth date and time, so everything that sends one (the bundle `charts` section, the chart prompt variables, the copy of a chart on the entity page, MCP `get_entity_chart`) passes the same test: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`. `strip` never carries a chart, whatever the options. A Western chart's houses and angles also give away the birth place to about a kilometre, so they leave only under profile `none` or with `keep_locations` on; otherwise the chart is sent without houses and angles and says so. The sky of a reading (planets at that moment, no birth data) is not personal and is not gated. Copying a chart is an export: it writes an ExportRecord with `chart_ref` (§5.13) and an audit event, and if that record cannot be written nothing is copied.
 
 Every export (clipboard, file, MCP tool response that includes reading or entity content) writes an ExportRecord. The entity page shows "what has left the system about this entity", when, to which destination, with which profile.
 
@@ -2168,15 +2185,21 @@ Every export (clipboard, file, MCP tool response that includes reading or entity
 
 ### 11.1 Transports and authentication
 
+- **Off by default.** MCP is off until the owner switches it on in Settings (Connected apps); a fresh install serves no `/mcp` and no OAuth endpoints, and they answer `404`, the same as a path that does not exist. `SESHATLAS_MCP_ENABLED` (§14.8) is an operator override in either direction and locks the switch. Clients, grants and pending interpretations are kept while MCP is off and work again when it is switched on.
 - **Streamable HTTP** at `/mcp` for remote clients (Claude custom connectors, ChatGPT custom connectors / developer mode, Gemini CLI and the Gemini app where it supports OAuth MCP servers). **stdio** entry point `seshatlas-mcp` for local clients (Claude Desktop, Claude Code), which talks to the same backend over the local API with a local token.
-- **OAuth 2.1** with PKCE. Dynamic Client Registration is enabled (several hosted clients require it), with an allow-list of redirect URI patterns and an admin approval step for first-time clients. Access tokens expire in 1 hour; refresh tokens rotate. The consent screen lists scopes and the redaction profile that will apply to this client.
-- Per-client settings: scopes granted, redaction profile (default `pseudonymize`), whether `is_client` entities are visible (default no), write permissions (default: `interpretations:write` only). Agent-written interpretations are always pending under P10. This is not configurable in v1, and no client setting, scope or token can bypass it.
+- **OAuth 2.1** with PKCE. Dynamic Client Registration is enabled (several hosted clients require it), with an allow-list of redirect URI patterns and an admin approval step for first-time clients. Access tokens expire in 1 hour; refresh tokens rotate. The consent screen lists scopes and the redaction profile that will apply to this client. Loopback redirect URIs (`localhost`, `127.0.0.1`, `[::1]`) match on any port (RFC 8252 §7.3), because a native app cannot know which port is free; scheme, loopback host and path stay exact (`SESHATLAS_OAUTH_LOOPBACK_ANY_PORT=false` turns this off). OAuth client ID metadata documents (CIMD) and DPoP sender-constrained tokens are later work (M10); Dynamic Client Registration stays until then.
+- **Scopes by step.** A request with no `scope` gets a small non-personal default (`context:read`: moon and lunar facts for a date). More access is asked for step by step: a call with too few scopes is refused with `403 insufficient_scope` (the `WWW-Authenticate` header names every scope the operation needs), the refusal is recorded as a permission request, and the owner sees a dialog to grant or deny it (or to stop being asked for 24 hours). The owner can also grant more than an app asked for, in the consent dialog and in Settings, where each app has a permissions overview. Granting widens the app's live tokens; narrowing takes effect at once. Only the owner's own session can answer a request: an app can neither see nor answer its own.
+- **Powerful permissions are never pre-ticked.** Scopes of high risk (§11.2) start unticked on the consent screen and in the permission dialog, even when the app asked for them, and the owner must tick them on purpose. Giving one asks a second time ("Yes, give it this" or "Go back"). The server grants exactly the scopes it is sent and never a powerful one that was not named.
+- **Provenance on consent.** The consent screen and the permission dialog show where the app came from and when it was registered and approved, using only a coarse network label (IPv4 /24, IPv6 /48), never a full address.
+- Per-client settings: scopes granted (default `context:read` only), redaction profile (default `pseudonymize`), whether `is_client` entities are visible (default no), write permissions (default: none; `interpretations:write` is a powerful permission the owner ticks on purpose). Agent-written interpretations are always pending under P10. This is not configurable in v1, and no client setting, scope or token can bypass it.
 - Every tool call writes an AuditEvent with actor `mcp:<client_id>`; tool responses containing reading or entity content write an ExportRecord.
 - Rate limit per client (default 60 calls/min).
 
 ### 11.2 Scopes
 
 `readings:read`, `readings:write`, `interpretations:write`, `followups:write`, `entities:read`, `entities:read_sensitive` (birth data, stories, gender), `packs:read`, `context:read`, `stats:read`.
+
+Each scope has a risk level that the owner sees when granting it: low `packs:read` and `context:read`; medium `readings:read`, `entities:read` and `stats:read`; high ("powerful") `entities:read_sensitive` and `interpretations:write`. `readings:write` and `followups:write` belong to the v2 tools below and cannot be granted in v1. No scope lets an app accept, reject or draw.
 
 ### 11.3 Tools
 
@@ -2190,8 +2213,8 @@ Every export (clipboard, file, MCP tool response that includes reading or entity
 | `get_reading` | readings:read | One reading with placements resolved; optional `include: [interpretations, followups, facts, snapshots]`. |
 | `get_context_bundle` | readings:read | The bundle (§10.1) for a reading; parameters `variant`, `toggles`, `max_tokens`, `template_id`. |
 | `list_entities` / `get_entity` | entities:read (+read_sensitive for birth/stories) | Entities and their context. |
-| `get_astro_context` | context:read | Lunar/moon/planet context for a datetime and optional location. |
-| `get_entity_chart` | entities:read_sensitive, context:read | Natal / 命盘 / 八字 for an entity, optionally with horoscope periods for a date (`decadal`, `yearly`, `monthly`, `daily`). |
+| `get_astro_context` | context:read | Lunar/moon/planet context for a datetime and optional location (the sky: planets, signs, retrograde, aspects; no personal data, so no chart gate). |
+| `get_entity_chart` | entities:read_sensitive, context:read | Natal / 命盘 / 八字 for an entity, optionally with horoscope periods for a date (`decadal`, `yearly`, `monthly`, `daily`). Subject to the chart gate of §10.5: under a profile that withholds birth data it answers `UNAVAILABLE`; houses and angles are left out unless the profile is `none` or `keep_locations` is on. Returns the rendered tables, not the raw payloads. |
 | `get_statistics` | stats:read | Metrics from §5.14 for a filter. |
 | `list_open_predictions` | readings:read | Predictions due or overdue. |
 | `add_interpretation` | interpretations:write | Store an interpretation as `pending` (body and optional trailer; records `author.client_id`). It appears in readings, bundles, statistics and check-ins only after the person accepts it in the app. Returns the interpretation id and `status: pending`. |
@@ -2403,13 +2426,15 @@ Every rendered block ends with a footer line: `Computed by <provider> v<version>
 
 ### 12.4 Western astrology provider (`western-astrology`, v2)
 
-- Output: planetary ecliptic longitudes and signs for a datetime (transit snapshot), and a natal chart for an entity with `birth.time_known = exact` (planets, signs, aspects within configurable orbs). Houses require an ephemeris with house systems: Swiss Ephemeris (`swisseph`, AGPL/commercial dual licence — flag the licence in the ADR) or an external MCP server (e.g. a natal-chart MCP). v2 ships planets/signs/aspects via `astronomy-engine` and marks houses as unavailable; houses go behind an optional plugin.
-- Transit report for a reading: current planets against the querent's natal positions (aspects within orbs), rendered as a table.
+- Output: planetary ecliptic longitudes and signs for a datetime (transit snapshot), and a natal chart for an entity with `birth.time_known = exact` (planets, signs, aspects within configurable orbs, and, when the birth place is known, houses and angles). An `approximate` time is computed and flagged; a birth with a date only gets no chart. Houses require an ephemeris with house systems: the Swiss Ephemeris (`sweph`, AGPL/commercial dual licence), which Seshatlas uses under its AGPL option because the project is AGPL-3.0 (§17 Q13, §14.9), or an external MCP server (e.g. a natal-chart MCP). The Swiss Ephemeris is used when it loads. `astronomy-engine` remains the pure-TypeScript backend of the core and the fallback for planets/signs/aspects: if the Swiss module cannot load (an unsupported platform, say), the app says so in every chart and in Settings and lists houses, nodes and asteroids as unavailable; it never pretends. A sidereal zodiac, which `astronomy-engine` cannot do, is refused rather than shown as tropical.
+- Options (recorded in the snapshot, chosen in Settings, §12.8): `house_system` (default Placidus; Koch, Whole Sign, Equal, Porphyry, Regiomontanus, Campanus, Topocentric; Placidus and Koch are undefined inside the polar circle, where Porphyry is used and the chart says so); `zodiac` (tropical, or sidereal with an `ayanamsa`: Lahiri, Fagan-Bradley, Raman, Krishnamurti, J2000, True Citra); `node` (true or mean); `lilith` (none, mean, true); `extra_bodies` (Chiron, Ceres, Pallas, Juno, Vesta; these need an optional Swiss data file, §12.8); `orb_preset` (modern, traditional, tight) with per-aspect `orbs` overrides; `minor_aspects` (off by default). Angles are the Ascendant, Midheaven, Descendant, IC and Vertex. A birth without a place still gets its planets and says why there are no houses.
+- Supported dates: the Western sky is computed for the years 1000 to 3000; an instant outside them is refused with a clear message.
+- Transit report for a reading: current planets against the querent's natal positions (aspects within orbs, and the natal house of each transiting body when houses exist), rendered as a table.
 
 ### 12.5 紫微斗数 provider (`ziwei`, v2)
 
 - Library: `iztro` (JavaScript, MIT). It generates the 12-palace chart from a solar or lunar birth date, 时辰 index and gender, and the horoscope periods 大限 / 小限 / 流年 / 流月 / 流日 / 流时 for any date.
-- Input: entity `birth` (solar or lunar; `time_known` must be `exact` or `approximate`), `gender`, options `{ fix_leap: boolean, algorithm: default | zhongzhou, true_solar_time: boolean, language: zh-CN | zh-TW | en }`. `true_solar_time` needs `birth.location.lon`.
+- Input: entity `birth` (solar or lunar; `time_known` must be `exact` or `approximate`), `gender`, options `{ fix_leap: boolean, algorithm: default | zhongzhou, true_solar_time: boolean, language: zh-CN | zh-TW | en }`, and also `year_divide` and `horoscope_divide` (`normal` = 正月初一, `exact` = 立春), `age_divide` (`normal` | `birthday`), `late_zi_next_day` (the app setting of §12.2, which wins) and a `school` (§12.8). `true_solar_time` needs `birth.location.lon`; without it the chart is not computable. A `gender` of `other` has no 阴阳 direction, so the chart is not computable unless the person sets `gender_other_as`. `language` defaults to `auto`: zh-CN star names, zh-TW for a Traditional interface; English only when chosen, because iztro's English names are a free translation.
 - Payload: the full astrolabe JSON from iztro plus the horoscope for the reading date (or `as_of`).
 - Renderer: Markdown with sections 命盘 (十二宫 table: 宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度), 大限, 流年, 流月, 流日. These sections are also exposed as prompt variables for the owner's 紫微斗数 master prompt:
 
@@ -2421,11 +2446,11 @@ Every rendered block ends with a footer line: `Computed by <provider> v<version>
 | `{{ziwei.monthly}}` | 流月 for the reading month |
 | `{{ziwei.daily}}` | 流日 for the reading date |
 
-- School/派别 differences (year boundary at 立春 vs 正月初一, 子时 handling, 四化 tables) are provider options with iztro's defaults; record the options in the snapshot.
+- School/派别 differences (year boundary at 立春 vs 正月初一, 子时 handling, 四化 tables) are provider options with iztro's defaults; record the options in the snapshot. The famous conventions are built as selectable schools, and the 亮度, 辅星, 杂曜 and 四化 tables can be replaced from YAML chart-data packs (§12.8); the snapshot records the school and the pack (`id@version` and a hash of its files) as well.
 
 ### 12.6 八字 provider (`bazi`, v2)
 
-- From `lunar-javascript`'s EightChar (or equivalent): 四柱 (年月日时 干支), 日主 and its 五行, 十神 per pillar, 五行 counts, 大运 start age and sequence, 流年 for the reading year. Raw facts only; no "强弱" judgement text beyond counts.
+- From `lunar-javascript`'s EightChar (or equivalent): 四柱 (年月日时 干支), 日主 and its 五行, 十神 per pillar, 五行 counts, 大运 start age and sequence, 流年 for the reading year. Raw facts only; no "强弱" judgement text beyond counts. Built on `lunar-typescript`, with the same conventions as the `lunar` provider so that the two never disagree: the year and month pillars change at the 节 (the year at 立春), and `late_zi_next_day` (§12.2) decides the 日柱 for 23:00–23:59. `gender` decides the 大运 direction (阳男阴女 forward). Options, with the library's behaviour as the default: `jie_boundary` (`exact` = the moment of the 节, `day` = from 0:00 of its day), `yun_method` (`three_days` = 起运 counted to the 时辰, `minute`), `bazi_true_solar_time`, `show_nayin`, `show_twelve_stages` and a `school` (§12.8).
 
 ### 12.7 Adapter-derived facts for card methods
 
@@ -2437,6 +2462,19 @@ Every rendered block ends with a footer line: `Computed by <provider> v<version>
 | `runes` | aett distribution, non-reversible flags, face-down count. |
 | `playing-cards` | suit/colour counts, court count, pairs/triples by rank. |
 | `iching` | primary/relating hexagram, changing lines, trigrams (lower/upper), nuclear hexagram, line texts when present. |
+
+### 12.8 Chart choices, schools and chart-data packs
+
+Owner decision (2026-11-05): implement the famous conventional methods, let the person choose, and keep it open, so that a table can be swapped in as YAML like everything else in the project (P4). This does not close §17 Q8: until the owner names their own conventions, the defaults are iztro's and the calendar library's. All of this is calculation; nothing here interprets (P2).
+
+- **Choices.** Settings has one Charts section with three groups (紫微斗数, 八字, Western chart; settings group `charts`, §5.13). Every key is optional. Only a key the person has set is passed to the provider, so a school can decide the rest. Precedence: a value the person set, then the school's convention, then the built-in default. A change alters the cache key of the charts it touches, which are recomputed on the next read.
+- **Schools.** A school is a named combination of tables and conventions in a chart-data pack, chosen per provider. Shipped: 紫微 `default`, `zhongzhou`, `lichun-boundary`, `zi-same-day`; 八字 `default`, `late-zi-next-day`, `precise-yun`, `day-boundary`, `classic-names`, `with-nayin`. A school is a preset of options and tables, not a claim about who teaches what. Not offered: 三合派 and 飞星派 schools (they differ from the common method in how a chart is read rather than where stars are placed, and no citable table was found; a pack can add one), and, because they need code, 中州 地盘/人盘 charts, 命主/身主 variants and a 大限 direction option.
+- **Chart-data packs** are YAML (a method pack, §6.6). 紫微: `brightness.yaml` (亮度 per star and palace), `auxiliary-stars.yaml` (辅星) and `minor-stars.yaml` (杂曜) as declarative placement rules (a start, a step counted off a source, a direction and a shift; no expressions and no code), `transformations.yaml` (四化 per stem), `schools.yaml`. 八字: `ten-gods.yaml`, `hidden-stems.yaml` (藏干), `nayin.yaml` (纳音), `twelve-stages.yaml` (十二长生), `schools.yaml`. Western (`aspects.yaml`, `orbs.yaml`, `bodies.yaml`): aspects with their angles, orb presets (one orb per aspect, or per body as moieties) and the bodies in display order; a pack renames, reorders or hides a body but cannot add one the code cannot place. A pack may ship any subset, and whatever it does not list keeps the library's result. A table replaces the library's table for the entries it lists; a placement rule replaces that star's place, and only that star's, and a star the chart lacks is added. The built-in packs `ziwei-default`, `bazi-default` and `western-astrology` write out the common tables, so applying them changes nothing. Authors' guide: `docs/CHART-DATA-PACKS.md`.
+- **Hostile input.** The loader refuses a chart-data pack with a reserved key, an oversized table, a branch, stem or 干支 that does not exist, rules that start from each other in a circle, or a school that names a table the pack lacks. A star name the lists do not know is a warning only. What it cannot check is whether a table is right: a `source` note on each table says where it comes from.
+- **Recorded.** Every chart snapshot records the provider version, the library versions, the resolved options and, with a pack, `{ pack: id@version, hash, school }` and the stars the pack placed elsewhere. If the chosen pack is disabled or gone, the built-in data serves and every chart says so.
+- **Ephemeris.** The Western backend is described in §12.4. The built-in Moshier mode needs no files (planets to about one arcsecond; nodes, Lilith and the angles need none). Optional Swiss data files `sepl_18.se1`, `semo_18.se1` and `seas_18.se1` in `<data dir>/ephemeris/` give a few hundredths of an arcsecond more and enable Chiron and the asteroids. A file is used only if it is a regular file (not a link), not empty and at most 16 MB; one bad file and the folder is ignored (the Settings page says so), and the app never executes a file. Settings shows which backend runs and, if it is not the Swiss one, why, with no file paths. The Swiss data files fall under the same dual licence as the library (§14.9).
+- **Supported dates and errors.** Western: the years 1000 to 3000. 紫微 and 八字: the dates their calendar libraries can read; the days dropped in October 1582 and years near 1 and 9999 are refused with a clear message when a birth is saved. A chart that cannot be computed is a typed state with a stable code and a plain reason, never a guess: `BIRTH_REQUIRED`, `BIRTH_TIME_UNKNOWN`, `GENDER_REQUIRED`, `GENDER_UNSUPPORTED`, `LONGITUDE_REQUIRED`, `DATE_OUT_OF_RANGE`, `ORB_INVALID`, `SCHOOL_UNKNOWN`, `CHART_DATA_INVALID`, `EPHEMERIS_UNAVAILABLE`.
+- **Privacy.** Charts leave only through the gate of §10.5. Copying one is recorded as an export.
 
 ---
 
@@ -2465,7 +2503,7 @@ One language end to end: **TypeScript**, because iztro, the MCP SDK and the cale
 | Runtime | Node.js 22 LTS | Bun |
 | Monorepo | pnpm workspaces (+ Turborepo if build times warrant) | npm workspaces |
 | API server | Hono (`@hono/node-server`), Zod validation, OpenAPI via `@hono/zod-openapi` | Fastify |
-| Database | SQLite (`better-sqlite3` or `libsql`), Drizzle ORM with migrations, FTS5 virtual tables | PostgreSQL behind the same Drizzle schema if multi-user is prioritised |
+| Database | SQLite (`better-sqlite3` or `libsql`), Drizzle ORM with migrations, FTS5 virtual tables | PostgreSQL behind the same Drizzle schema if multi-user is prioritised. Optional PostgreSQL is milestone M11, parked by the owner on 2026-11-05; SQLite stays the default |
 | Frontend | SvelteKit (adapter-static) as a PWA; Tailwind; SVG for spread layouts and the rotation dial | React + Vite |
 | i18n | ICU MessageFormat via `paraglide-js` or `typesafe-i18n`; content locale chain separate from UI locale | — |
 | Validation / schemas | Zod as source of truth in `packages/core`; JSON Schema generated to `schemas/` | — |
@@ -2476,7 +2514,7 @@ One language end to end: **TypeScript**, because iztro, the MCP SDK and the cale
 | PDF | Print CSS first; optional headless Chromium (Playwright) sidecar for server-side PDF | — |
 | CLI | `citty` or `commander` | — |
 | Logging / health | `pino`; `/healthz`, `/readyz`; Prometheus `/metrics`; OpenTelemetry optional | — |
-| Packaging | Multi-stage Dockerfile (distroless or alpine), `docker-compose.yml` with Caddy for TLS; Helm chart later | — |
+| Packaging | Multi-stage Dockerfile (distroless or alpine), `docker-compose.yml` with Caddy for TLS; Helm chart later. Hosting target (owner, 2026-11-05): any container platform. One container, exactly one instance at a time, with a local persistent `/data` volume (never a network file system, because SQLite WAL needs real locks); `deploy/` has Compose with Caddy and Kubernetes manifests, and `docs/DEPLOY.md` states the image contract and recipes | — |
 | Remote access for MCP | Public HTTPS behind Caddy, or Cloudflare Tunnel / Tailscale Funnel (hosted MCP clients need a reachable HTTPS URL with OAuth) | — |
 
 Divination libraries (verify licences at install; record in `ATTRIBUTION.md`):
@@ -2485,20 +2523,20 @@ Divination libraries (verify licences at install; record in `ATTRIBUTION.md`):
 |---|---|---|
 | 农历, 干支, 节气, 八字 pillars | `lunar-javascript` (6tail) or `lunar-typescript` | MIT. Runs in browser. |
 | Moon phase, planetary longitudes | `astronomy-engine` | MIT, pure TS, browser-safe. No houses. |
-| Houses / full natal charts | Swiss Ephemeris bindings (`swisseph` family) | AGPL or commercial licence — isolate behind an optional plugin; decide in §17 Q13. |
+| Houses / full natal charts | Swiss Ephemeris bindings: `sweph` (Swiss Ephemeris 2.10.x, native prebuilt binaries) | Dual licence (AGPL or commercial); used under the AGPL option, which the owner allowed with §17 Q13 (the project is AGPL-3.0). Isolated behind an ephemeris interface in the core; if it cannot load, `astronomy-engine` takes over visibly (§12.4). Never pin a release before 2.10.1 (GPL-2.0, not compatible). |
 | 紫微斗数 排盘 | `iztro` | MIT. Browser-safe. |
 
 ### 14.2 Storage
 
 SQLite tables (one database file under `SESHATLAS_DATA_DIR/db.sqlite`):
 
-`users` (single row in v1), `settings`, `readings`, `placements`, `casts` (or JSON column on readings), `revisions`, `interpretations`, `predictions`, `followups`, `entities`, `entity_stories`, `entity_links`, `attachments`, `context_snapshots`, `packs` (installed packs: id, version, kind, source, checksum, enabled, manifest JSON), `pack_overlays` (resolved personal overlay state), `tags`, `reading_tags`, `entity_tags`, `export_records`, `audit_events`, `oauth_clients`, `oauth_grants`, `oauth_tokens`, `saved_filters`.
+`users` (single row in v1), `settings`, `readings`, `placements`, `casts` (or JSON column on readings), `revisions`, `interpretations`, `predictions`, `followups`, `entities`, `entity_stories`, `entity_links`, `attachments`, `context_snapshots`, `packs` (installed packs: id, version, kind, source, checksum, enabled, manifest JSON), `pack_overlays` (resolved personal overlay state), `tags`, `reading_tags`, `entity_tags`, `export_records`, `audit_events`, `oauth_clients`, `oauth_grants`, `oauth_tokens`, `saved_filters`. Added while building: `user_annotations` (personal annotations, §6.4), `user_prompts` (the personal prompt pack, §10.3), `permission_requests` and `client_scope_usage` (step-up permission requests and per-scope use, §11.1). The `settings` row also carries the MCP switch (`mcp_enabled`, default off); the chart choices (`charts`), the active method pack per adapter (`method_packs`) and the redaction options are groups of the settings document (§5.13). `readings.method_pack` records the pack a reading was saved with (§5.3) and `export_records.chart_ref` marks the copy of a chart (§5.13).
 
 - Flexible payloads (`cast`, `structured`, `snapshot.payload`, `correspondences`) are JSON columns with generated columns for indexed fields.
 - FTS5 tables: `readings_fts(question, context_notes)`, `interpretations_fts(body)`, `entities_fts(name, aliases, summary, stories)`, `cards_fts(names in all locales, keywords)`; tokenizer `trigram` (CJK-safe) with `unicode61` fallback.
 - Attachments are content-addressed on disk: `SESHATLAS_DATA_DIR/attachments/<sha256[0:2]>/<sha256>.<ext>` plus `thumbs/`.
 - Installed packs live unpacked under `SESHATLAS_DATA_DIR/packs/<kind>/<id>@<version>/`; the database stores the manifest and checksum.
-- Backups: `seshatctl backup` writes `VACUUM INTO` snapshot + attachments + packs as a tarball; nightly by default; mirror export (§14.3) nightly as well. Optional encryption with `age`.
+- Backups: `seshatctl backup` writes `VACUUM INTO` snapshot + attachments + packs as a tarball; nightly by default; mirror export (§14.3) nightly as well. Optional encryption with `age`; Settings shows whether backups are encrypted, and does not nag when they are not.
 
 ### 14.3 Plain-file mirror
 
@@ -2507,6 +2545,8 @@ Layout (`seshatctl export mirror <dir>`):
 ```text
 mirror/
   index.yaml                               # schema version, counts, exported_at, tombstones[]
+  settings.yaml                            # settings, tags, personal overlays, personal prompts, personal annotations
+  records.yaml                             # export records and audit events not tied to a reading
   journal/
     2026/
       2026-10-31-1748-horseshoe-project-lighthouse.md
@@ -2521,7 +2561,7 @@ mirror/
   attachments/<sha256[0:2]>/<sha256>.<ext>
 ```
 
-Reading files use YAML front matter with the storage form of the reading (Appendix A.7) and a Markdown body with fixed section headings; interpretations and follow-ups are delimited by HTML comment markers carrying their ids so the importer can round-trip them. Interpretation markers also carry `channel` and `status`, so a rebuilt database keeps pending and rejected items. Entity references are Obsidian-style wikilinks (`[[entities/alex-tan]]`) in addition to ids in front matter. The mirror is one-way (database → files) by default; `seshatctl import mirror` rebuilds a database from a mirror; two-way editing of Markdown bodies is a later milestone (`--prefer-files`). Appendix C has a full example.
+Reading files use YAML front matter with the storage form of the reading (Appendix A.7) and a Markdown body with fixed section headings; interpretations and follow-ups are delimited by HTML comment markers carrying their ids so the importer can round-trip them. Interpretation markers also carry `channel` and `status`, so a rebuilt database keeps pending and rejected items. A reading saved with a method pack carries `method_pack` in its front matter (Appendix A.7). The personal annotations (`personal_annotations`; deleted rows are kept so that an undo survives a restore), the personal prompt pack (`personal_prompts`) and the chart settings travel in `settings.yaml`. On import, a chart snapshot carried in an entity file is kept only if it equals a recomputation, because a carried chart is a claim and not a calculation. Entity references are Obsidian-style wikilinks (`[[entities/alex-tan]]`) in addition to ids in front matter. The mirror is one-way (database → files) by default; `seshatctl import mirror` rebuilds a database from a mirror; two-way editing of Markdown bodies is a later milestone (`--prefer-files`). Appendix C has a full example.
 
 ### 14.4 Security
 
@@ -2529,12 +2569,12 @@ Reading files use YAML front matter with the storage form of the reading (Append
 - Secrets only via environment or mounted files; OAuth client secrets and refresh tokens hashed at rest.
 - Field-level encryption (AES-256-GCM, key from `SESHATLAS_FIELD_KEY`) for client contact details and consent texts; whole-database encryption is left to disk encryption (SQLCipher is an optional build flag).
 - Strict CSP, no third-party CDNs, same-origin images; uploads re-encoded with `sharp` (never served as uploaded); size limits.
-- MCP: short-lived tokens, scope enforcement server-side, redaction enforced server-side regardless of client claims, audit of every call, per-client rate limits, DCR approval step.
+- MCP: off until the owner switches it on (§11.1), short-lived tokens, scope enforcement server-side, redaction enforced server-side regardless of client claims, audit of every call, per-client rate limits, DCR approval step.
 - "No randomness" guard in CI (§15).
 
 ### 14.5 i18n
 
-UI locales in v1: `en`, `zh-CN`; prepared: `zh-TW`, `ms`, `ja`. Content locale chain is a separate setting (default proposal `zh-CN, zh-TW, en`, see §17). Sorting via `Intl.Collator`; dates via `Intl.DateTimeFormat` in the reading's `tz`, never the browser's.
+UI locales: `en`, `zh-CN` and `zh-TW` (Traditional characters, Taiwan usage; selectable since M6, added at the owner's request instead of a Simplified rendering of the classical I Ching text, which stays as the pack gives it); prepared: `ms`, `ja`. The browser's language picks `zh-TW` for `zh-TW`, `zh-HK`, `zh-MO` and `zh-Hant*`, and `zh-CN` for other Chinese. A pack's Simplified text is converted to Traditional characters for display in `zh-TW` and is never stored; a pack's own `zh-TW` text wins. Content locale: since the owner's decision of 2026-11-01 (ADR-0020), card names and meanings follow the interface language, then English, then the first language in the deck's locale list, and the person can pick a card language separately; the stored chain `zh-CN, zh-TW, en` of the proposal in §17 Q3 remains a setting but is no longer read. Sorting via `Intl.Collator`; dates via `Intl.DateTimeFormat` in the reading's `tz`, never the browser's.
 
 ### 14.6 Performance targets
 
@@ -2557,7 +2597,8 @@ UI locales in v1: `en`, `zh-CN`; prepared: `zh-TW`, `ms`, `ja`. Content locale c
 ├── scripts/generate-packs/      # pack generators (§7.10)
 ├── skills/seshatlas/            # SKILL.md
 ├── fixtures/                    # test packs, readings, bundles (snapshot tests)
-├── deploy/                      # Dockerfile, docker-compose.yml, Caddyfile, helm/ (later)
+├── deploy/                      # Dockerfile, docker-compose.yml, Caddyfile, kubernetes/ (kustomize), helm/ (later)
+├── LICENSE                      # AGPL-3.0 (§14.9)
 └── docs/
     ├── spec/                    # this document
     └── adr/
@@ -2574,9 +2615,24 @@ UI locales in v1: `en`, `zh-CN`; prepared: `zh-TW`, `ms`, `ja`. Content locale c
 | `SESHATLAS_DEFAULT_TZ` | `Asia/Kuala_Lumpur` | Default time zone for new users |
 | `SESHATLAS_LOCALE_CHAIN` | `zh-CN,zh-TW,en` | Default content locale chain |
 | `SESHATLAS_UI_LOCALE` | `en` | Default UI locale |
-| `SESHATLAS_PROVIDERS` | `lunar,moon` | Context providers enabled at save time |
-| `SESHATLAS_MCP_ENABLED` | `true` | Serve `/mcp` |
+| `SESHATLAS_PROVIDERS` | `lunar,moon` | Context providers enabled at save time. Only providers that apply to a reading are accepted (`western-astrology` may be added for a transit snapshot per reading); `ziwei` and `bazi` apply to entities and stop the boot if listed |
+| `SESHATLAS_MCP_ENABLED` | unset (MCP off) | Operator override for `/mcp` and the OAuth endpoints. Unset (or empty): the owner's switch in Settings decides, and it is off until the owner turns it on (owner decision, 2026-11-04; this replaces the earlier default `true`). `true` or `false` forces MCP on or off and locks the switch |
+| `SESHATLAS_OAUTH_LOOPBACK_ANY_PORT` | `true` | Loopback OAuth redirect URIs match on any port (RFC 8252 §7.3, §11.1); `false` matches the registered port exactly |
+| `SESHATLAS_SOURCE_URL` | — | https URL where the source of the version you run can be downloaded; shown on the About page (§14.9) |
 | `SESHATLAS_LOG_LEVEL` | `info` | |
+
+### 14.9 Licence and source offer
+
+Owner decision (2026-11-05): the project is **AGPL-3.0**. The SPDX identifier used everywhere is `AGPL-3.0-only`, the literal reading of the owner's words; "or later" is for the owner to say. The licence text is `LICENSE` at the repository root, unmodified from gnu.org, and `"license": "AGPL-3.0-only"` is in every `package.json`. The Swiss Ephemeris is used under its AGPL option (§12.4). Built-in pack data keeps its own SPDX identifier in its manifest (`CC0-1.0`, and `CC0-1.0 AND MIT` for the deck); an imported pack keeps whatever its manifest declares, and the importer answers for the right to use it (§6.9). Pack data is data: neither licence changes the other, and the journal belongs to the person.
+
+AGPL section 13 asks a server that other people use over a network, if it runs a modified version, to offer them the source of that version. The app supports this for every server, modified or not:
+
+- `SESHATLAS_SOURCE_URL` (§14.8) is the https address of the source of the version that is running (a fork, a tag or a release archive). It is checked at boot (https only, no user name or password) and kept in canonical form.
+- The About page shows a "Source code" link to it. With no value it says plainly that the person running this server has not published a link and owes one to its users. The project does not invent a repository address.
+- `GET /LICENSE` serves the licence text, and `GET /api/about` (public) reports the licence, the source link, the version, the commit when the build knows it, and the credits (the Swiss Ephemeris, © Astrodienst AG). The image carries the licence in `/app/LICENSE`, the OCI label `org.opencontainers.image.licenses=AGPL-3.0-only` and `THIRD-PARTY-NOTICES.txt` for the bundled libraries.
+- Before adding a production dependency, check its licence against the AGPL-3.0: GPL-2.0-only, SSPL, BUSL, "non-commercial" or "no derivatives" terms and proprietary code are incompatible. `docs/ATTRIBUTION-deps.md` keeps the inventory.
+
+This is a summary for the implementing agent, not legal advice; `docs/LICENSING.md` has the longer text.
 
 ---
 
@@ -2587,9 +2643,10 @@ UI locales in v1: `en`, `zh-CN`; prepared: `zh-TW`, `ms`, `ja`. Content locale c
 - Meaning resolution: layer order, locale fallback chain, every overlay merge rule in §6.4, provenance tags.
 - Trailer parsing: fenced, unfenced, multiple JSON blocks (last wins), malformed (interpretation still saves), `cards_referenced` cross-check flags.
 - Horizon grammar: `"2-3 weeks"`, `"by end of month"`, `"within a year"`, `"next quarter"`, unparsable → open.
-- Redaction: CJK substring replacement, Latin word boundaries and case, email/phone regexes, coarsening, profile resolution (max of defaults, client, consent).
+- Redaction: CJK substring replacement, Latin word boundaries and case (case-insensitive, except aliases of two or three capitals such as `AT`; a primary name in capitals is still redacted in every spelling), people the reading does not link, email/phone regexes, coarsening, profile resolution (max of defaults, client, consent).
 - Lunar fixtures (§12.2), I Ching fixtures (§7.10), grid spread generation and house numbers, variable-length line positions, token estimate.
 - Statistics: recurring-card heuristic against a hand-computed example.
+- Charts (§12.4–12.8): the same input gives the same bytes; 八字 pillars and the 紫微 palaces against an independent oracle written in the test; Western longitudes against JPL Horizons and houses against published charts and an independent Placidus; the built-in chart-data packs change nothing when applied; the chart privacy gate (§10.5) over every profile and option for the bundle, the variables, the copy and MCP.
 
 **Packs**
 - Every built-in pack and the §7 examples validate with zero errors; negative fixtures (overlapping bands, missing `upright`, duplicate card keys, bad canonical key, 77-card `tarot-78` deck, spread with duplicate position keys) fail with specific error codes.
@@ -2628,29 +2685,38 @@ UI locales in v1: `en`, `zh-CN`; prepared: `zh-TW`, `ms`, `ja`. Content locale c
 | **M2 LLM loop** | Bundle renderer (all variants), default prompt pack, minimal composer (choose template + toggles), paste-back, trailer parsing, predictions, follow-ups, export records, redaction `none`/`pseudonymize` | Snapshot tests for bundles; paste-back E2E passes; export record visible |
 | **M3 Entities and statistics** | Entities, mentions, stories, consent, entity pages, statistics dashboard, lunar + moon providers | Lunar fixtures pass; recurring-card heuristic verified; consent gate blocks export |
 | **M4 MCP** | Streamable HTTP + OAuth 2.1 + DCR, stdio wrapper, tools/resources/prompts, skill file, audit, Pending queue (§8.6) | MCP Inspector tests pass and the §15 human-presence tests pass; verified manually with Claude Desktop/claude.ai and one of ChatGPT or Gemini CLI |
-| **M5 Methods** | Lenormand (grid, houses, adjacency), oracle, runes, playing cards, I Ching; full prompt composer UI | Method E2E tests pass; adapter facts appear in bundles |
-| **M6 Charts** | 紫微斗数 provider + prompt variables, Western astrology (planets/signs/aspects), 八字 | Provider snapshots deterministic; variables render in the owner's 紫微 template |
-| **M7 Professional** | Clients, sessions, reports, consent flow, retention, subject access, audit UI | Report PDF generated; subject export/delete E2E passes |
-| **M8 Hardening** | Offline write queue, multi-user, Helm chart, encrypted backups, photo recognition as suggestions | Performance targets in §14.6 met |
+| **M5 Methods** (built) | Lenormand (grid, houses, adjacency), oracle, runes, playing cards, I Ching; full prompt composer UI | Method E2E tests pass; adapter facts appear in bundles |
+| **M6 Charts** (built) | 紫微斗数 provider + prompt variables, Western astrology (planets/signs/aspects), 八字 | Provider snapshots deterministic; variables render in the owner's 紫微 template |
+| **M6.1 Chart choices** (built) | Swiss Ephemeris (AGPL) houses and Western options; 紫微/八字 schools; YAML chart-data packs (§12.8); AGPL-3.0 (§14.9) | Houses and angles agree with published charts; the built-in chart-data packs change nothing when applied and a swapped table changes only what it lists; every chart egress passes the gate of §10.5 |
+| **MU Multi-user** (planned, not built) | The owner prefers multi-user from day one (§17 Q7). Local accounts invited by an admin, one private journal per person; plan and open questions in `docs/ideas/multi-user.md`. Recommended before M9; M7 and M8 do not depend on it | To be set with the owner; the plan proposes a cross-user isolation test over every route before a second account can exist |
+| **M7 Chart images** | Static and interactive SVG charts (紫微斗数, Western natal, 八字), exports as SVG/PNG/PDF, shown on person profiles, chart style packs | Deterministic SVG snapshots; exports respect the chart privacy gate; axe and keyboard tests pass; export recorded |
+| **M8 Beginner mode** | A toggle: info icons with accessible tooltips throughout; backstories for cards, spreads and methods as pack content (glossary packs); en, zh-CN, zh-TW | Toggle off shows no helper UI; tooltips keyboard-reachable; no app-written interpretation (P2) |
+| **M9 Professional** | Clients, sessions, reports, consent flow, retention, subject access, audit UI | Report PDF generated; subject export/delete E2E passes |
+| **M10 Hardening** | Offline write queue, Helm chart, encrypted backups, photo recognition as suggestions, OAuth client ID metadata documents (CIMD) and DPoP sender-constrained tokens (§11.1) | Performance targets in §14.6 met |
+| **M11 Optional PostgreSQL** | Parked by the owner (2026-11-05); see `docs/ideas/m11-postgres.md` | n/a |
+
+Numbering: on 2026-11-06 the milestones after M6 were renumbered. The former M7 Professional is M9 and the former M8 Hardening is M10; M7, M8, M11 and MU are new, and multi-user moved out of hardening into MU. Status on the same day: M0 to M6.1 are built (`docs/IMPLEMENTATION.md`); manual acceptance that needs the owner's own hardware or accounts (hosted LLM clients for M4, a real phone, a Linux host) is still to be done.
 
 ---
 
 ## 17. Open questions for the owner
 
-1. Repository, package and CLI names. The product is Seshatlas. This draft uses `seshatlas` for the repository and package, `seshatctl` for the CLI, `seshatlas/<kind>/v1` for schema namespaces and `SESHATLAS_` for environment variables. Confirm or replace.
-2. Frontend framework: SvelteKit (recommended) or React.
-3. UI locale and content locale chain defaults (proposal: UI `en`; content `zh-CN, zh-TW, en`).
-4. Position semantics of the 7-card horseshoe and the 6-card cross: confirm or replace the placeholders in §7.9; built-in or personal packs?
-5. Which LLM clients to validate first (Claude Desktop/claude.ai, ChatGPT custom connector, Gemini CLI).
-6. Hosting target and exposure: home server/NAS, VPS or Kubernetes; public HTTPS vs Tailscale-only (hosted MCP clients need a reachable HTTPS URL).
-7. Multi-user from day one? Default is single-user with `user_id` kept in the schema.
-8. 紫微斗数 options: algorithm/school, 子时 convention, year boundary (立春 vs 正月初一), output language for 排盘 text.
-9. Personal overlay editing inline on card pages (default yes) and mirror auto-export on save (default nightly only)?
-10. Strength/Justice numbering when importing non-RWS decks: ask per import (default) or assume RWS.
-11. Photo card recognition: desired, and acceptable implementation (local model only)?
-12. Reminder channels: ICS only (v1) or also email/push (ntfy/Gotify)?
-13. Project licence (MIT / Apache-2.0 / AGPL-3.0); affects whether Swiss Ephemeris can be bundled.
-14. Should the owner ever allow a trusted-client mode, in which one named client's interpretations skip the pending queue? v1 says no. Decide before the v2 MCP write tools are designed.
+The owner answered questions 1 to 7, 9, 12 and 13 on 2026-11-05; the answers are recorded below each question, whose text is kept. Questions 8, 10, 11 and 14 are still open: the owner will answer them later.
+
+1. Repository, package and CLI names. The product is Seshatlas. This draft uses `seshatlas` for the repository and package, `seshatctl` for the CLI, `seshatlas/<kind>/v1` for schema namespaces and `SESHATLAS_` for environment variables. Confirm or replace. **Answer (2026-11-05): confirmed.**
+2. Frontend framework: SvelteKit (recommended) or React. **Answer (2026-11-05): SvelteKit.**
+3. UI locale and content locale chain defaults (proposal: UI `en`; content `zh-CN, zh-TW, en`). **Answer (2026-11-05): good.** (Since the owner's decision of 2026-11-01 the content language follows the interface language, §14.5.)
+4. Position semantics of the 7-card horseshoe and the 6-card cross: confirm or replace the placeholders in §7.9; built-in or personal packs? **Answer (2026-11-05): confirmed, as built-in packs.**
+5. Which LLM clients to validate first (Claude Desktop/claude.ai, ChatGPT custom connector, Gemini CLI). **Answer (2026-11-05): Claude first-class, then ChatGPT, then Gemini, then Grok.**
+6. Hosting target and exposure: home server/NAS, VPS or Kubernetes; public HTTPS vs Tailscale-only (hosted MCP clients need a reachable HTTPS URL). **Answer (2026-11-05): any container platform** (§14.1, `docs/DEPLOY.md`).
+7. Multi-user from day one? Default is single-user with `user_id` kept in the schema. **Answer (2026-11-05): yes, multi-user from day one is preferable.** Planned as milestone MU (§16), not built yet; `docs/ideas/multi-user.md` has the plan.
+8. 紫微斗数 options: algorithm/school, 子时 convention, year boundary (立春 vs 正月初一), output language for 排盘 text. **Open: the owner will answer later.** Meanwhile the common conventions are built as selectable schools with tables that YAML can replace (§12.5, §12.8).
+9. Personal overlay editing inline on card pages (default yes) and mirror auto-export on save (default nightly only)? **Answer (2026-11-05): yes.** Both defaults stand: inline editing, and a nightly mirror only.
+10. Strength/Justice numbering when importing non-RWS decks: ask per import (default) or assume RWS. **Open: the owner will answer later.**
+11. Photo card recognition: desired, and acceptable implementation (local model only)? **Open: the owner will answer later.**
+12. Reminder channels: ICS only (v1) or also email/push (ntfy/Gotify)? **Answer (2026-11-05): keep it in view, not now.** ICS only for now.
+13. Project licence (MIT / Apache-2.0 / AGPL-3.0); affects whether Swiss Ephemeris can be bundled. **Answer (2026-11-05): AGPL-3.0**, written `AGPL-3.0-only` until the owner says "or later" (§14.9). The Swiss Ephemeris may be used under its AGPL option.
+14. Should the owner ever allow a trusted-client mode, in which one named client's interpretations skip the pending queue? v1 says no. Decide before the v2 MCP write tools are designed. **Open: the owner will answer later.**
 
 ---
 
@@ -3205,6 +3271,10 @@ Semantic checks not expressible in JSON Schema (implemented in the validator): b
       }
     },
     "cast": { "type": ["object", "null"] },
+    "method_pack": {
+      "type": ["string", "null"],
+      "pattern": "^([a-z0-9][a-z0-9-]{1,62}/)?[a-z0-9][a-z0-9-]{1,62}@.+$"
+    },
     "mentions": { "type": "array", "items": { "type": "string", "format": "uuid" } },
     "tags": { "type": "array", "items": { "type": "string" } },
     "attachments": { "type": "array", "items": { "type": "string" } },
@@ -3318,7 +3388,7 @@ A block's `id` prefix MUST equal its `category` (semantic check). Template `bloc
 }
 ```
 
-Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `method` field and adapter-specific content (the `iching` adapter expects `trigrams[]` and `hexagrams[]` as in §7.7); each adapter publishes a JSON Schema for its data files under `schemas/method-data/<adapter>.v1.json`.
+Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `method` field and adapter-specific content (the `iching` adapter expects `trigrams[]` and `hexagrams[]` as in §7.7); each adapter publishes a JSON Schema for its data files under `schemas/method-data/<adapter>.v1.json`. The data files of chart-data packs (§12.8) carry their own ids, such as `seshatlas/ziwei-brightness/v1` and `seshatlas/bazi-schools/v1`, and the pack loader checks them in code (reserved keys, sizes, lengths of lists, branches and stems that exist, circular rules).
 
 ### A.10 `entity.v1.json`
 
@@ -3664,6 +3734,9 @@ These terms appear as-is in UI text and this spec. Meanings are given here so th
 | 正位 / 逆位 | Upright / reversed labels in zh locales. |
 | 韦特塔罗 | The Rider–Waite(–Smith) tarot in zh-CN naming. |
 | 牌阵 | Spread. |
+| 亮度 / 庙旺得利平不陷 | Brightness grade of a star in a palace, one of seven labels; a table in a 紫微 chart-data pack (§12.8). |
+| 藏干 / 纳音 / 十二长生 | Hidden stems of a branch, the sound-element name of a 干支 pair, and the twelve life stages against the 日主; tables in a 八字 chart-data pack (§12.8). |
+| 派别 / school | A named combination of tables and conventions in a chart-data pack (§12.8). |
 
 ---
 
