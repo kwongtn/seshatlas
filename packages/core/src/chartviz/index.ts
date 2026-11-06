@@ -81,6 +81,32 @@ export {
   type WesternStrings,
 } from './western.js';
 export {
+  WESTERN_ELEMENTS,
+  WESTERN_MODALITIES,
+  type WesternCounts,
+  type WesternElement,
+  type WesternModality,
+  westernCounts,
+  westernElementKey,
+  westernModalityKey,
+} from './western-counts.js';
+export {
+  type AspectGrid,
+  type AspectGridOptions,
+  buildAspectGridScene,
+  GRID_CELL,
+  type GridCell,
+  gridSize,
+  westernAspectGrid,
+} from './western-grid.js';
+export {
+  DEFAULT_WESTERN_LAYERS,
+  WESTERN_LAYERS,
+  type WesternLayer,
+  type WesternLayerChoice,
+} from './western-layers.js';
+export { asOfDate, TRANSIT_DASH, TRANSIT_PAD } from './western-transit.js';
+export {
   buildZiweiScene,
   type Flying,
   flyingTransformations,
