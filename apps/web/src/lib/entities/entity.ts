@@ -1,0 +1,417 @@
+// Pure helpers for the People and things screens (SPEC §5.9, §9): the form drafts and their wire
+// bodies, the 农历 → 公历 search over the server's lunar provider (no calendar library in the
+// browser), server findings mapped to fields, and labels for 农历 dates and consent.
+import {
+  type ConsentStatus,
+  type ContextPreview,
+  type CreateEntity,
+  type EntityView,
+  isAppError,
+  isValidTimeZone,
+  wallClock,
+  zonedTimestamp,
+} from '@seshatlas/core';
+import { z } from 'zod';
+import { fieldErrors } from '../errors.js';
+import { type MessageKey, t } from '../i18n/index.svelte.js';
+
+export const ENTITY_TYPES = [
+  'person',
+  'pet',
+  'property',
+  'project',
+  'event',
+  'organization',
+  'other',
+] as const;
+export type EntityKind = (typeof ENTITY_TYPES)[number];
+export const isEntityKind = (s: string): s is EntityKind =>
+  (ENTITY_TYPES as readonly string[]).includes(s);
+
+export const TIME_KNOWN = ['exact', 'approximate', 'date_only', 'unknown'] as const;
+export type TimeKnown = (typeof TIME_KNOWN)[number];
+/** No time is asked for these. */
+export const hidesTime = (k: TimeKnown) => k === 'date_only' || k === 'unknown';
+// An unknown time is stored as midday in both calendars, so a date-only entry is the same instant
+// whichever calendar it was typed in, and far from midnight and DST edges.
+const NOON = '12:00';
+
+// ---- The list's URL (`q`, repeatable `type`, `is_client=true`, `deleted=only`) ----
+
+export interface ListFilter {
+  q: string;
+  types: EntityKind[];
+  clients: boolean;
+  trash: boolean;
+}
+
+export function readListQuery(p: Pick<URLSearchParams, 'get' | 'getAll'>): ListFilter {
+  return {
+    q: (p.get('q') ?? '').trim().slice(0, 200),
+    types: [...new Set(p.getAll('type').filter(isEntityKind))],
+    clients: p.get('is_client') === 'true',
+    trash: p.get('deleted') === 'only',
+  };
+}
+
+export function listSearch(f: ListFilter): string {
+  const s = new URLSearchParams();
+  if (f.q) s.set('q', f.q);
+  for (const type of f.types) s.append('type', type);
+  if (f.clients) s.set('is_client', 'true');
+  if (f.trash) s.set('deleted', 'only');
+  return s.toString();
+}
+
+/** `GET /api/entities` query for a filter. */
+export const listQuery = (f: ListFilter) => ({
+  ...(f.q ? { q: f.q } : {}),
+  ...(f.types.length ? { type: f.types } : {}),
+  ...(f.clients ? { is_client: true } : {}),
+  deleted: f.trash ? ('only' as const) : ('exclude' as const),
+});
+
+// ---- 农历 names ----
+
+export interface LunarYmd {
+  year: number;
+  month: number;
+  day: number;
+  leap_month: boolean;
+}
+
+const MONTHS = [
+  '正月',
+  '二月',
+  '三月',
+  '四月',
+  '五月',
+  '六月',
+  '七月',
+  '八月',
+  '九月',
+  '十月',
+  '十一月',
+  '十二月',
+];
+const DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+/** `正月` … `十二月`, `闰六月` (as the lunar provider writes them). */
+export const lunarMonthName = (month: number, leap = false) =>
+  `${leap ? '闰' : ''}${MONTHS[month - 1] ?? String(month)}`;
+
+/** `初一` … `初十`, `十一` … `二十`, `廿一` … `三十`. */
+export function lunarDayName(day: number): string {
+  if (day <= 10) return `初${DIGITS[day] ?? ''}`;
+  if (day < 20) return `十${DIGITS[day - 10] ?? ''}`;
+  if (day === 20) return '二十';
+  if (day < 30) return `廿${DIGITS[day - 20] ?? ''}`;
+  return '三十';
+}
+
+/** `2025年闰六月初一`. */
+export const lunarLabel = (l: LunarYmd) =>
+  `${l.year}年${lunarMonthName(l.month, l.leap_month)}${lunarDayName(l.day)}`;
+
+const LunarPayload = z.object({
+  date: z.object({
+    year: z.number(),
+    month: z.number(),
+    day: z.number(),
+    leap_month: z.boolean(),
+  }),
+  ganzhi: z.object({ year: z.string() }),
+});
+export type LunarFacts = z.infer<typeof LunarPayload>;
+
+/** The lunar snapshot of a `GET /api/context` answer; null when the provider is off. */
+export function lunarOfPreview(p: ContextPreview): LunarFacts | null {
+  const s = p.snapshots.find((x) => x.provider_id === 'lunar');
+  const r = s ? LunarPayload.safeParse(s.payload) : null;
+  return r?.success ? r.data : null;
+}
+
+/** The `datetime` for a civil date and wall time in `tz` (the offset `tz` has then). */
+export const instantOf = (date: string, time: string, tz: string) =>
+  zonedTimestamp(`${date}T${time}`, tz);
+
+// ---- Birth data (SPEC §9) ----
+
+export interface BirthDraft {
+  calendar: 'none' | 'solar' | 'lunar';
+  time_known: TimeKnown;
+  /** Solar: YYYY-MM-DD. */
+  date: string;
+  /** HH:mm (both calendars); ignored when `hidesTime`. */
+  time: string;
+  lunar_year: number | null;
+  lunar_month: string;
+  lunar_day: string;
+  leap_month: boolean;
+  tz: string;
+  place: string;
+  lat: number | null;
+  lon: number | null;
+  source: string;
+}
+
+type Stored = Pick<EntityView, 'birth' | 'birth_lunar'>;
+
+/** The form state of a stored birth; a 农历 entry comes back as 农历 with its wall-clock time. */
+export function birthDraft(e: Stored | null, tz: string): BirthDraft {
+  const blank: BirthDraft = {
+    calendar: 'none',
+    time_known: 'exact',
+    date: '',
+    time: '',
+    lunar_year: null,
+    lunar_month: '1',
+    lunar_day: '1',
+    leap_month: false,
+    tz,
+    place: '',
+    lat: null,
+    lon: null,
+    source: '',
+  };
+  const b = e?.birth;
+  if (!b) return blank;
+  const wall = wallClock(b.datetime, b.tz);
+  const l = e.birth_lunar;
+  return {
+    ...blank,
+    calendar: b.calendar === 'lunar' && l ? 'lunar' : 'solar',
+    time_known: b.time_known,
+    date: wall.slice(0, 10),
+    time: hidesTime(b.time_known) ? '' : wall.slice(11, 16),
+    lunar_year: l?.year ?? null,
+    lunar_month: String(l?.month ?? 1),
+    lunar_day: String(l?.day ?? 1),
+    leap_month: l?.leap_month ?? false,
+    tz: b.tz,
+    place: b.location?.name ?? '',
+    lat: b.location?.lat ?? null,
+    lon: b.location?.lon ?? null,
+    source: b.source ?? '',
+  };
+}
+
+export type BirthBody = NonNullable<CreateEntity['birth']>;
+/** Client-side findings, keyed like the server's pointers (`birth/lunar`, `birth/location/lat`). */
+export type Findings = Map<string, MessageKey>;
+
+const num = (n: number | null): n is number => typeof n === 'number' && Number.isFinite(n);
+
+/** The BirthInput the server takes, or the findings that stop it. */
+export function birthBody(d: BirthDraft): { birth: BirthBody | null; errors: Findings } {
+  const errors: Findings = new Map();
+  if (d.calendar === 'none') return { birth: null, errors };
+  const time = hidesTime(d.time_known) ? NOON : d.time;
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+    errors.set('birth/time', 'entities.birth.timeRequired');
+  if (!isValidTimeZone(d.tz)) errors.set('birth/tz', 'entities.birth.tzInvalid');
+  const lat = num(d.lat) ? d.lat : null;
+  const lon = num(d.lon) ? d.lon : null;
+  if (lat !== null && Math.abs(lat) > 90)
+    errors.set('birth/location/lat', 'entities.birth.latRange');
+  if (lon !== null && Math.abs(lon) > 180)
+    errors.set('birth/location/lon', 'entities.birth.lonRange');
+  if ((lat === null) !== (lon === null))
+    errors.set(lat === null ? 'birth/location/lat' : 'birth/location/lon', 'entities.birth.pair');
+  const place = d.place.trim();
+  if (place.length > 200) errors.set('birth/location/name', 'entities.birth.placeTooLong');
+  const source = d.source.trim();
+  if (source.length > 500) errors.set('birth/source', 'entities.birth.sourceTooLong');
+  const coords = lat !== null && lon !== null ? { lat, lon } : {};
+  const location = place || lat !== null ? { ...(place ? { name: place } : {}), ...coords } : null;
+  const common = {
+    tz: d.tz,
+    time_known: d.time_known,
+    ...(location ? { location } : {}),
+    ...(source ? { source } : {}),
+  };
+  if (d.calendar === 'solar') {
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(d.date);
+    let datetime: string | null = null;
+    if (validDate && !errors.has('birth/time') && !errors.has('birth/tz')) {
+      try {
+        datetime = instantOf(d.date, time, d.tz);
+      } catch {
+        errors.set('birth/datetime', 'entities.birth.dateRequired');
+      }
+    }
+    if (!validDate) errors.set('birth/datetime', 'entities.birth.dateRequired');
+    if (errors.size || !datetime) return { birth: null, errors };
+    return { birth: { calendar: 'solar', datetime, ...common }, errors };
+  }
+  const year = d.lunar_year;
+  if (!num(year) || !Number.isInteger(year) || year < 1901 || year > 2099)
+    errors.set('birth/lunar', 'entities.birth.yearRange');
+  if (errors.size || !num(year)) return { birth: null, errors };
+  const lunar = {
+    year,
+    month: Number(d.lunar_month),
+    day: Number(d.lunar_day),
+    leap_month: d.leap_month,
+  };
+  return { birth: { calendar: 'lunar', lunar, time, ...common }, errors };
+}
+
+/** The lunar date a draft asks for, once its year is in range. */
+export function lunarTarget(d: BirthDraft): LunarYmd | null {
+  const y = d.lunar_year;
+  if (d.calendar !== 'lunar' || !num(y) || !Number.isInteger(y) || y < 1901 || y > 2099)
+    return null;
+  return {
+    year: y,
+    month: Number(d.lunar_month),
+    day: Number(d.lunar_day),
+    leap_month: d.leap_month,
+  };
+}
+
+// ---- The entity form ----
+
+export type Gender = 'female' | 'male' | 'other';
+export type PrivacyClass = 'private' | 'client' | 'public_figure';
+
+export interface EntityDraft {
+  type: EntityKind;
+  name: string;
+  aliases: string[];
+  relationship: string;
+  summary: string;
+  gender: '' | Gender;
+  privacy_class: PrivacyClass;
+  is_client: boolean;
+  pseudonym: string;
+  birth: BirthDraft;
+}
+
+export function entityDraft(e: EntityView | null, tz: string): EntityDraft {
+  return {
+    type: e?.type ?? 'person',
+    name: e?.name ?? '',
+    aliases: [...(e?.aliases ?? [])],
+    relationship: e?.relationship ?? '',
+    summary: e?.summary ?? '',
+    gender: e?.gender ?? '',
+    privacy_class: e?.privacy_class ?? 'private',
+    is_client: e?.is_client ?? false,
+    pseudonym: e?.pseudonym ?? '',
+    birth: birthDraft(e, tz),
+  };
+}
+
+export type EntityBody = Omit<CreateEntity, 'birth'> & { birth: BirthBody | null };
+
+/** The create body (the pseudonym left out when empty, so the server assigns one). */
+export function entityBody(
+  d: EntityDraft,
+  editing: boolean,
+): { body: EntityBody; errors: Findings } {
+  const { birth, errors } = birthBody(d.birth);
+  const name = d.name.trim();
+  if (!name) errors.set('name', 'entities.form.nameRequired');
+  else if (name.length > 200) errors.set('name', 'entities.form.nameTooLong');
+  const relationship = d.relationship.trim();
+  if (relationship.length > 100) errors.set('relationship', 'entities.form.relationshipTooLong');
+  const pseudonym = d.pseudonym.trim();
+  if (pseudonym && [...pseudonym].length < 2)
+    errors.set('pseudonym', 'entities.form.pseudonymShort');
+  else if (pseudonym.length > 60) errors.set('pseudonym', 'entities.form.pseudonymTooLong');
+  else if (!pseudonym && editing) errors.set('pseudonym', 'entities.form.pseudonymRequired');
+  const body: EntityBody = {
+    type: d.type,
+    name,
+    aliases: d.aliases,
+    relationship: relationship || null,
+    summary: d.summary,
+    privacy_class: d.privacy_class,
+    is_client: d.is_client,
+    gender: d.gender || null,
+    birth,
+    ...(pseudonym ? { pseudonym } : {}),
+  };
+  return { body, errors };
+}
+
+/** The fields of `body` that differ from `before` (a PATCH sends only what the person changed). */
+export function changedFields(body: EntityBody, before: EntityBody): Partial<EntityBody> {
+  return Object.fromEntries(
+    Object.entries(body).filter(
+      ([k, v]) => JSON.stringify(v) !== JSON.stringify(before[k as keyof EntityBody]),
+    ),
+  ) as Partial<EntityBody>;
+}
+
+/** A name or alias as written: NFC, trimmed, inner spaces collapsed. */
+export const cleanName = (s: string) => s.normalize('NFC').trim().replace(/\s+/g, ' ');
+
+/**
+ * Aliases worth offering for a person's name: the first name, then the capital initials. Only words
+ * that start with a Latin letter count (a 王小明 part is ignored), and two such words are needed.
+ * Anything already an alias, or the name itself, is left out (case-insensitively). Never applied
+ * silently: the form shows them as chips. shortcut: splits on whitespace only, so "Mary-Jane
+ * Watson" gives "Mary-Jane" and "MW"; upgrade when real names show it matters.
+ */
+export function suggestAliases(name: string, existing: readonly string[]): string[] {
+  const words = cleanName(name)
+    .split(' ')
+    .filter((w) => /^(?=\p{L})\p{Script=Latin}/u.test(w));
+  if (words.length < 2) return [];
+  // NFD first: the capital of "Émile" is E, as it is typed on a keyboard without accents.
+  const initials = words.map((w) => w.normalize('NFD')[0]?.toUpperCase()).join('');
+  const taken = new Set([cleanName(name), ...existing].map((s) => s.toLowerCase()));
+  // A one-letter first name is no use: redaction ignores terms under two characters.
+  return [...new Set([words[0] as string, initials])]
+    .filter((s) => [...s].length >= 2 && !taken.has(s.toLowerCase()))
+    .slice(0, 2);
+}
+
+// ---- Server findings ----
+
+const CODE_KEYS: Record<string, MessageKey> = {
+  LUNAR_DATE_INVALID: 'entities.birth.lunarInvalidServer',
+  PSEUDONYM_IS_NAME: 'entities.form.pseudonymIsName',
+  PSEUDONYM_TOO_SHORT: 'entities.form.pseudonymShort',
+  LAT_LON_PAIR: 'entities.birth.pair',
+  LOCATION_EMPTY: 'entities.birth.locationEmpty',
+  OFFSET_TZ_MISMATCH: 'entities.birth.tzInvalid',
+  TZ_UNKNOWN: 'entities.birth.tzInvalid',
+};
+
+/** Field messages by pointer (`pseudonym`, `birth/lunar`), in the UI's words where the code is known. */
+export function serverFindings(e: unknown): Map<string, string> {
+  const out = fieldErrors(e);
+  if (!isAppError(e)) return out;
+  if (e.code === 'PSEUDONYM_TAKEN') out.set('pseudonym', t('entities.form.pseudonymTaken'));
+  for (const d of e.errors) {
+    const key = CODE_KEYS[d.code];
+    if (d.pointer && key) out.set(d.pointer.replace(/^\/(body|query|params)\//, ''), t(key));
+  }
+  return out;
+}
+
+/** The message at `key` or, with `nested`, at any pointer under it (`aliases/2`). */
+export function findingAt(m: Map<string, string>, key: string, nested = false): string | undefined {
+  const own = m.get(key);
+  if (own || !nested) return own;
+  for (const [k, v] of m) if (k.startsWith(`${key}/`)) return v;
+  return undefined;
+}
+
+// ---- Labels ----
+
+export const consentTone = (s: ConsentStatus) =>
+  s === 'missing' || s === 'refused' ? 'danger' : s === 'granted' ? 'success' : 'neutral';
+
+export function formatBytes(bytes: number, locale: string): string {
+  const [n, unit] =
+    bytes >= 1_000_000
+      ? [bytes / 1_000_000, 'megabyte']
+      : bytes >= 1000
+        ? [bytes / 1000, 'kilobyte']
+        : [bytes, 'byte'];
+  return new Intl.NumberFormat(locale, { style: 'unit', unit, maximumFractionDigits: 1 }).format(n);
+}

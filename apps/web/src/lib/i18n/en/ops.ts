@@ -1,0 +1,68 @@
+// English messages for backups, the nightly jobs and logged-in sessions (Settings). Keys are 'ops.<name>'.
+export default {
+  'ops.backups.title': 'Backups',
+  'ops.backups.lead':
+    'A backup is one archive of the database, photos and packs, written inside the data folder. It is your safety net: also keep a copy somewhere else.',
+  'ops.backups.run': 'Back up now',
+  'ops.backups.done': 'Backup written: {name} ({size}).',
+  'ops.backups.next': 'Next nightly run',
+  'ops.backups.off': 'The nightly backup is switched off.',
+  'ops.backups.lastBackup': 'Last backup',
+  'ops.backups.lastMirror': 'Last mirror export',
+  'ops.backups.never': 'Never',
+  'ops.backups.encrypted': 'New backups are encrypted with your age key.',
+  'ops.backups.plain': 'New backups are not encrypted: anyone who gets the file can read it.',
+  'ops.backups.plainHow':
+    'To encrypt them, set SESHATLAS_BACKUP_AGE_RECIPIENT to your public age key (see “Backups” in the server README).',
+  'ops.backups.listTitle': 'Archives ({count})',
+  'ops.backups.empty': 'No backups yet. The first nightly run writes one, or press “Back up now”.',
+  'ops.backups.col.name': 'Name',
+  'ops.backups.col.when': 'Written',
+  'ops.backups.col.size': 'Size',
+  'ops.backups.enc': 'Encrypted',
+  'ops.backups.listHint': 'The newest {keep} are kept; older ones are deleted after each backup.',
+
+  'ops.job.ok': 'Succeeded',
+  'ops.job.failed': 'Failed',
+  'ops.job.schedule': 'nightly',
+  'ops.job.manual': 'by you',
+  'ops.job.line': '{when} ({how})',
+  'ops.job.size': '{size}',
+  'ops.job.error': 'Reason: {error}',
+
+  'ops.nightly.title': 'Nightly backup and mirror',
+  'ops.nightly.lead':
+    'At the time you choose, the server writes a backup and refreshes the plain-file mirror. Nothing leaves your machine.',
+  'ops.nightly.enabled': 'Run every night',
+  'ops.nightly.enabledHint':
+    'Uses your time zone ({tz}). If the server was off at that time, it runs shortly after it starts.',
+  'ops.nightly.time': 'Time',
+  'ops.nightly.timeInvalid': 'Enter a time such as 03:30.',
+  'ops.nightly.keep': 'Backups to keep',
+  'ops.nightly.keepHint': 'Older archives are deleted after each new backup. Between 1 and 60.',
+  'ops.nightly.keepInvalid': 'Enter a whole number from 1 to 60.',
+
+  'ops.sessions.title': 'Where you are logged in',
+  'ops.sessions.lead':
+    'Every browser or device that is logged in. If you do not recognise one, log it out and change your passphrase.',
+  'ops.sessions.current': 'This device',
+  'ops.sessions.device': '{browser} on {os}',
+  'ops.sessions.unknown': 'Unknown device',
+  'ops.sessions.network': 'Network {network}',
+  'ops.sessions.created': 'Logged in {when}',
+  'ops.sessions.lastSeen': 'Last used {when}',
+  'ops.sessions.expires': 'Expires {when}',
+  'ops.sessions.revoke': 'Log out',
+  'ops.sessions.revokeLabel': 'Log out: {device}',
+  'ops.sessions.revoked': 'Logged out {device}.',
+  'ops.sessions.others': 'Log out everywhere else',
+  'ops.sessions.othersDone':
+    '{count, plural, =0 {No other sessions were logged in.} one {# other session was logged out.} other {# other sessions were logged out.}}',
+  'ops.sessions.onlyThis': 'This is the only device logged in.',
+  'ops.sessions.list': 'Logged-in sessions',
+
+  'error.JOB_RUNNING': 'A backup is already running. Wait for it to finish.',
+  'error.BACKUP_FAILED':
+    'The backup could not be written. Check the free space and permissions of the data folder.',
+  'error.SESSION_CURRENT': 'This is the device you are using. Use “Log out” in the menu instead.',
+} as const;

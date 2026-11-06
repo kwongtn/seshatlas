@@ -1,0 +1,550 @@
+<script lang="ts">
+  // The form of the chart options (SPEC §12.4-12.6, ADR-0047, ADR-0055). Every default is marked and each option
+  // says in a sentence what it changes. An option that a school of the chart-data pack may decide has a "Not set"
+  // choice: only what the person sets here is sent, and it wins over the school. Saved through
+  // PATCH /api/settings/charts, which merges (null clears a key); stored charts become stale and recompute on use.
+  import {
+    AYANAMSAS,
+    type ChartSettingsInput,
+    type ChartSettingsView,
+    DEFAULT_WESTERN_DATA,
+    type EphemerisStatus,
+    HOUSE_SYSTEMS,
+    type MethodDataView,
+    type MethodSummary,
+    resolveChartSettings,
+  } from '@seshatlas/core';
+  import { tick, untrack } from 'svelte';
+  import { resolve } from '$app/paths';
+  import { call } from '../api/client.svelte.js';
+  import { capitalized, pickName } from '../charts/labels.js';
+  import Select from '../components/Select.svelte';
+  import Switch from '../components/Switch.svelte';
+  import TextInput from '../components/TextInput.svelte';
+  import { type MessageKey, t } from '../i18n/index.svelte.js';
+  import { settings } from '../settings.svelte.js';
+  import { toasts } from '../toast.svelte.js';
+  import EphemerisStatusView from './EphemerisStatus.svelte';
+  import SettingsSection from './SettingsSection.svelte';
+
+  interface Props {
+    view: ChartSettingsView;
+    methods: readonly MethodSummary[];
+    ephemeris: EphemerisStatus | null;
+    westData: MethodDataView | null;
+  }
+  let { view, methods, ephemeris, westData }: Props = $props();
+
+  const v0 = untrack(() => view);
+  const DEFAULTS = resolveChartSettings(undefined);
+  type Z = ChartSettingsView['ziwei'];
+  type Tri = '' | 'on' | 'off';
+
+  // What the person set (the keys the server lists as explicit) starts as itself; everything else starts "Not set".
+  const ex = (key: string) => v0.explicit.includes(key);
+  const asTri = (key: string, v: boolean): Tri => (ex(key) ? (v ? 'on' : 'off') : '');
+  const asEnum = <T extends string>(key: string, v: T): T | '' => (ex(key) ? v : '');
+  const fromTri = (v: Tri) => (v === '' ? null : v === 'on');
+
+  let zSchool = $state(v0.ziwei.school ?? '');
+  let algorithm = $state<Z['algorithm'] | ''>(asEnum('ziwei.algorithm', v0.ziwei.algorithm));
+  let fixLeap = $state<Tri>(asTri('ziwei.fix_leap', v0.ziwei.fix_leap));
+  let trueSolar = $state<Tri>(asTri('ziwei.true_solar_time', v0.ziwei.true_solar_time));
+  let yearDivide = $state<Z['year_divide'] | ''>(asEnum('ziwei.year_divide', v0.ziwei.year_divide));
+  let horoscopeDivide = $state<Z['horoscope_divide'] | ''>(
+    asEnum('ziwei.horoscope_divide', v0.ziwei.horoscope_divide),
+  );
+  let ageDivide = $state<Z['age_divide'] | ''>(asEnum('ziwei.age_divide', v0.ziwei.age_divide));
+  let genderOther = $state<'none' | 'female' | 'male'>(v0.ziwei.gender_other_as ?? 'none');
+  let language = $state<Z['language']>(v0.ziwei.language);
+
+  let bSchool = $state(v0.bazi.school ?? '');
+  let yunMethod = $state<'three_days' | 'minute' | ''>(
+    asEnum('bazi.yun_method', v0.bazi.yun_method),
+  );
+  let jieBoundary = $state<'exact' | 'day' | ''>(asEnum('bazi.jie_boundary', v0.bazi.jie_boundary));
+  let baziSolar = $state<Tri>(asTri('bazi.bazi_true_solar_time', v0.bazi.bazi_true_solar_time));
+  let showNayin = $state<Tri>(asTri('bazi.show_nayin', v0.bazi.show_nayin));
+  let showStages = $state<Tri>(asTri('bazi.show_twelve_stages', v0.bazi.show_twelve_stages));
+
+  let houseSystem = $state(v0.western.house_system);
+  let zodiac = $state(v0.western.zodiac);
+  let ayanamsa = $state(v0.western.ayanamsa);
+  let node = $state(v0.western.node);
+  let lilith = $state(v0.western.lilith);
+  let extra = $state<string[]>([...v0.western.extra_bodies]);
+  let orbPreset = $state(v0.western.orb_preset ?? '');
+  let minor = $state(v0.western.minor_aspects);
+  let orbs = $state<Record<string, number | string | null>>({ ...v0.western.orbs });
+  let orbErrors = $state<Record<string, string>>({});
+  let busy = $state(false);
+  let error = $state.raw<unknown>(null);
+
+  // The default is named in the option's label.
+  const mark = <V extends string>(value: V, label: string, def: V) => ({
+    value,
+    label: value === def ? t('charts.set.default', { label }) : label,
+  });
+  const unset = { value: '' as const, label: t('charts.set.unset') };
+  const triOptions = (def: boolean) => [
+    unset,
+    mark<'on' | 'off'>('on', t('charts.set.on'), def ? 'on' : 'off'),
+    mark<'on' | 'off'>('off', t('charts.set.off'), def ? 'on' : 'off'),
+  ];
+  const onOff = (def: boolean) => t(def ? 'charts.set.defaultOn' : 'charts.set.defaultOff');
+  const word = (key: string, fallback: string) => {
+    const text = t(key as MessageKey);
+    return text === key ? fallback : text;
+  };
+
+  // The chart-data pack in use per chart (Settings, Packs) and what it offers.
+  const packOf = (adapter: string) =>
+    methods.find((m) => m.adapter === adapter && m.active) ??
+    methods.find((m) => m.adapter === adapter && m.default);
+  const ziweiPack = $derived(packOf('ziwei'));
+  const baziPack = $derived(packOf('bazi'));
+  const westPack = $derived(packOf('western-astrology'));
+  const packsHref = `${resolve('/settings/packs')}#methods`;
+
+  type Choice = { id: string; name: string; description: string | null; source: string | null };
+  function schoolOptions(pack: MethodSummary | undefined, current: string) {
+    const schools: Choice[] = [...(pack?.schools ?? [])];
+    const fallback = schools.find((s) => s.id === pack?.default_school);
+    return [
+      {
+        value: '',
+        label: fallback
+          ? t('charts.set.schoolDefault', { name: fallback.name })
+          : t('charts.set.schoolDefaultNone'),
+      },
+      ...schools.map((s) => ({ value: s.id, label: s.name })),
+      // A school the pack in use does not have (the pack was changed): kept, named, and clearable.
+      ...(current && !schools.some((s) => s.id === current)
+        ? [{ value: current, label: t('charts.set.schoolGone', { id: current }) }]
+        : []),
+    ];
+  }
+  function schoolHint(pack: MethodSummary | undefined, current: string) {
+    const s = pack?.schools?.find((x) => x.id === (current || pack.default_school)) ?? undefined;
+    return [
+      s?.description ?? t('charts.set.schoolHint'),
+      s?.source ? t('charts.set.schoolSource', { source: s.source }) : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  // The western pack's data: presets, aspects and bodies (the built-in lists when the pack data did not load).
+  type WestPreset = {
+    id: string;
+    name: string;
+    description: string | null;
+    by?: string;
+    orbs?: Record<string, number>;
+  };
+  type WestAspect = { id: string; name: string; kind: string };
+  type WestBody = { id: string; name: string; group: string };
+  const wd = $derived(
+    westData?.data as
+      | {
+          presets?: WestPreset[];
+          default_preset?: string | null;
+          aspects?: WestAspect[];
+          bodies?: WestBody[];
+        }
+      | undefined,
+  );
+  const presets = $derived<WestPreset[]>(wd?.presets ?? westPack?.presets ?? []);
+  const defaultPreset = $derived(wd?.default_preset ?? westPack?.default_preset ?? null);
+  const preset = $derived(presets.find((p) => p.id === (orbPreset || defaultPreset)));
+  const aspects = $derived<WestAspect[]>(
+    wd?.aspects ??
+      DEFAULT_WESTERN_DATA.aspects.map((a) => ({
+        id: a.id,
+        name: pickName(a.names) ?? a.id,
+        kind: a.kind,
+      })),
+  );
+  const shownAspects = $derived(aspects.filter((a) => a.kind === 'major' || minor));
+  const bodies = $derived<WestBody[]>(
+    (
+      wd?.bodies ??
+      DEFAULT_WESTERN_DATA.bodies.map((b) => ({
+        id: b.id,
+        name: pickName(b.names) ?? b.id,
+        group: b.group,
+      }))
+    ).filter((b) => b.group === 'asteroid'),
+  );
+  const byBody = $derived(preset?.by === 'body');
+  const presetOrb = (id: string): number | undefined => preset?.orbs?.[id];
+  const swiss = $derived(ephemeris === null || ephemeris.backend === 'swiss');
+  const asteroids = $derived(ephemeris?.asteroids_available ?? true);
+
+  function toggleBody(id: string) {
+    extra = extra.includes(id) ? extra.filter((x) => x !== id) : [...extra, id];
+  }
+
+  async function save(form: HTMLFormElement) {
+    const overrides: Record<string, number | null> = {};
+    orbErrors = {};
+    for (const a of shownAspects) {
+      const raw = String(orbs[a.id] ?? '').trim(); // a number input binds a number, or null when empty
+      if (raw === '') {
+        overrides[a.id] = null; // no override: the preset's own orb
+        continue;
+      }
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0 || n > 30) orbErrors[a.id] = t('charts.set.orbInvalid');
+      else overrides[a.id] = n;
+    }
+    if (Object.keys(orbErrors).length) {
+      await tick();
+      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return;
+    }
+    busy = true;
+    error = null;
+    const body: ChartSettingsInput = {
+      ziwei: {
+        school: zSchool || null,
+        algorithm: algorithm || null,
+        fix_leap: fromTri(fixLeap),
+        true_solar_time: fromTri(trueSolar),
+        year_divide: yearDivide || null,
+        horoscope_divide: horoscopeDivide || null,
+        age_divide: ageDivide || null,
+        gender_other_as: genderOther === 'none' ? null : genderOther,
+        language,
+      },
+      bazi: {
+        school: bSchool || null,
+        yun_method: yunMethod || null,
+        jie_boundary: jieBoundary || null,
+        bazi_true_solar_time: fromTri(baziSolar),
+        show_nayin: fromTri(showNayin),
+        show_twelve_stages: fromTri(showStages),
+      },
+      western: {
+        house_system: houseSystem,
+        zodiac,
+        ayanamsa,
+        node,
+        lilith,
+        extra_bodies: extra,
+        orb_preset: orbPreset || null,
+        minor_aspects: minor,
+        orbs: overrides,
+      },
+    };
+    try {
+      await call('PATCH /api/settings/charts', { body });
+      // The settings document carries the group too: reload it, or a later whole-document save would undo this one.
+      await settings.load(true);
+      toasts.show(t('charts.set.saved'), { tone: 'success' });
+    } catch (e) {
+      error = e;
+    } finally {
+      busy = false;
+    }
+  }
+</script>
+
+{#snippet packLine(pack: MethodSummary | undefined)}
+  {#if pack}
+    <p class="meta">
+      {t('charts.set.packInUse', { name: pack.name, ref: pack.ref })}
+      <a href={packsHref}>{t('charts.set.packChoose')}</a>
+    </p>
+  {/if}
+{/snippet}
+
+<SettingsSection id="charts" title={t('charts.set.title')} lead={t('charts.set.lead')} onsave={save} {busy} {error}>
+  <fieldset class="group">
+    <legend>{t('charts.set.ziwei')}</legend>
+    {@render packLine(ziweiPack)}
+    {#if ziweiPack?.schools?.length}
+      <Select
+        label={t('charts.set.school')}
+        hint={schoolHint(ziweiPack, zSchool)}
+        bind:value={zSchool}
+        options={schoolOptions(ziweiPack, zSchool)}
+      />
+      <p class="meta">{t('charts.set.explicitNote')}</p>
+    {:else if ziweiPack}
+      <p class="meta">{t('charts.set.schoolNone')}</p>
+    {/if}
+    <Select
+      label={t('charts.set.algorithm')}
+      hint={t('charts.set.algorithmHint')}
+      bind:value={algorithm}
+      options={[
+        unset,
+        mark('default', t('charts.set.algorithm.default'), DEFAULTS.ziwei.algorithm),
+        mark('zhongzhou', t('charts.set.algorithm.zhongzhou'), DEFAULTS.ziwei.algorithm),
+      ]}
+    />
+    <Select
+      label={t('charts.set.fixLeap')}
+      hint={`${t('charts.set.fixLeapHint')} ${onOff(DEFAULTS.ziwei.fix_leap)}`}
+      bind:value={fixLeap}
+      options={triOptions(DEFAULTS.ziwei.fix_leap)}
+    />
+    <Select
+      label={t('charts.set.trueSolar')}
+      hint={`${t('charts.set.trueSolarHint')} ${onOff(DEFAULTS.ziwei.true_solar_time)}`}
+      bind:value={trueSolar}
+      options={triOptions(DEFAULTS.ziwei.true_solar_time)}
+    />
+    <Select
+      label={t('charts.set.yearDivide')}
+      hint={t('charts.set.yearDivideHint')}
+      bind:value={yearDivide}
+      options={[
+        unset,
+        mark('normal', t('charts.set.divide.normal'), DEFAULTS.ziwei.year_divide),
+        mark('exact', t('charts.set.divide.exact'), DEFAULTS.ziwei.year_divide),
+      ]}
+    />
+    <Select
+      label={t('charts.set.horoscopeDivide')}
+      hint={t('charts.set.horoscopeDivideHint')}
+      bind:value={horoscopeDivide}
+      options={[
+        unset,
+        mark('normal', t('charts.set.divide.normal'), DEFAULTS.ziwei.horoscope_divide),
+        mark('exact', t('charts.set.divide.exact'), DEFAULTS.ziwei.horoscope_divide),
+      ]}
+    />
+    <Select
+      label={t('charts.set.ageDivide')}
+      hint={t('charts.set.ageDivideHint')}
+      bind:value={ageDivide}
+      options={[
+        unset,
+        mark('normal', t('charts.set.age.normal'), DEFAULTS.ziwei.age_divide),
+        mark('birthday', t('charts.set.age.birthday'), DEFAULTS.ziwei.age_divide),
+      ]}
+    />
+    <Select
+      label={t('charts.set.genderOther')}
+      hint={t('charts.set.genderOtherHint')}
+      bind:value={genderOther}
+      options={[
+        mark('none', t('charts.set.genderOther.none'), DEFAULTS.ziwei.gender_other_as ?? 'none'),
+        mark('female', t('charts.set.genderOther.female'), DEFAULTS.ziwei.gender_other_as ?? 'none'),
+        mark('male', t('charts.set.genderOther.male'), DEFAULTS.ziwei.gender_other_as ?? 'none'),
+      ]}
+    />
+    <Select
+      label={t('charts.set.language')}
+      hint={t('charts.set.languageHint')}
+      bind:value={language}
+      options={(['auto', 'zh-CN', 'zh-TW', 'en'] as const).map((v) =>
+        mark(v, t(`charts.set.language.${v}` as MessageKey), DEFAULTS.ziwei.language),
+      )}
+    />
+    <p class="meta">
+      {t('charts.set.lateZi')} <a href="#context">{t('charts.set.lateZiLink')}</a>
+    </p>
+  </fieldset>
+
+  <fieldset class="group">
+    <legend>{t('charts.set.bazi')}</legend>
+    {@render packLine(baziPack)}
+    {#if baziPack?.schools?.length}
+      <Select
+        label={t('charts.set.school')}
+        hint={schoolHint(baziPack, bSchool)}
+        bind:value={bSchool}
+        options={schoolOptions(baziPack, bSchool)}
+      />
+      <p class="meta">{t('charts.set.explicitNote')}</p>
+    {:else if baziPack}
+      <p class="meta">{t('charts.set.schoolNone')}</p>
+    {/if}
+    <Select
+      label={t('charts.set.yunMethod')}
+      hint={t('charts.set.yunMethodHint')}
+      bind:value={yunMethod}
+      options={[
+        unset,
+        mark('three_days', t('charts.set.yun.three_days'), DEFAULTS.bazi.yun_method),
+        mark('minute', t('charts.set.yun.minute'), DEFAULTS.bazi.yun_method),
+      ]}
+    />
+    <Select
+      label={t('charts.set.jieBoundary')}
+      hint={t('charts.set.jieBoundaryHint')}
+      bind:value={jieBoundary}
+      options={[
+        unset,
+        mark('exact', t('charts.set.jie.exact'), DEFAULTS.bazi.jie_boundary),
+        mark('day', t('charts.set.jie.day'), DEFAULTS.bazi.jie_boundary),
+      ]}
+    />
+    <Select
+      label={t('charts.set.baziTrueSolar')}
+      hint={`${t('charts.set.baziTrueSolarHint')} ${onOff(DEFAULTS.bazi.bazi_true_solar_time)}`}
+      bind:value={baziSolar}
+      options={triOptions(DEFAULTS.bazi.bazi_true_solar_time)}
+    />
+    <Select
+      label={t('charts.set.showNayin')}
+      hint={`${t('charts.set.showNayinHint')} ${onOff(DEFAULTS.bazi.show_nayin)}`}
+      bind:value={showNayin}
+      options={triOptions(DEFAULTS.bazi.show_nayin)}
+    />
+    <Select
+      label={t('charts.set.showStages')}
+      hint={`${t('charts.set.showStagesHint')} ${onOff(DEFAULTS.bazi.show_twelve_stages)}`}
+      bind:value={showStages}
+      options={triOptions(DEFAULTS.bazi.show_twelve_stages)}
+    />
+  </fieldset>
+
+  <fieldset class="group">
+    <legend>{t('charts.set.western')}</legend>
+    {@render packLine(westPack)}
+    <EphemerisStatusView status={ephemeris} />
+    <p class="meta">{t('charts.set.houseHint')}</p>
+    <Select
+      label={t('charts.set.houseSystem')}
+      hint={word(`charts.house.${houseSystem}.hint`, '')}
+      bind:value={houseSystem}
+      options={HOUSE_SYSTEMS.map((v) =>
+        mark(v, word(`charts.house.${v}`, v), DEFAULTS.western.house_system),
+      )}
+    />
+    <Select
+      label={t('charts.set.zodiac')}
+      hint={t(`charts.set.zodiac.${zodiac}.hint`)}
+      bind:value={zodiac}
+      options={(['tropical', 'sidereal'] as const).map((v) => ({
+        ...mark(v, t(`charts.set.zodiac.${v}`), DEFAULTS.western.zodiac),
+        disabled: v === 'sidereal' && !swiss && zodiac !== 'sidereal',
+      }))}
+    />
+    {#if !swiss}<p class="meta">{t('charts.set.siderealNeedsSwiss')}</p>{/if}
+    {#if zodiac === 'sidereal'}
+      <Select
+        label={t('charts.set.ayanamsa')}
+        hint={t('charts.set.ayanamsaHint')}
+        bind:value={ayanamsa}
+        options={AYANAMSAS.map((v) =>
+          mark(v, word(`charts.ayanamsa.${v}`, v), DEFAULTS.western.ayanamsa),
+        )}
+      />
+    {/if}
+    <Select
+      label={t('charts.set.node')}
+      hint={t('charts.set.nodeHint')}
+      bind:value={node}
+      options={(['true', 'mean'] as const).map((v) =>
+        mark(v, t(`charts.set.node.${v}`), DEFAULTS.western.node),
+      )}
+    />
+    <Select
+      label={t('charts.set.lilith')}
+      hint={t('charts.set.lilithHint')}
+      bind:value={lilith}
+      options={(['none', 'mean', 'true'] as const).map((v) =>
+        mark(v, t(`charts.set.lilith.${v}`), DEFAULTS.western.lilith),
+      )}
+    />
+    {#if bodies.length}
+      <fieldset class="group bodies">
+        <legend>{t('charts.set.extraBodies')}</legend>
+        <p class="meta">{t('charts.set.extraBodiesHint')}</p>
+        {#each bodies as b (b.id)}
+          {@const on = extra.includes(b.id)}
+          <label class="check">
+            <input type="checkbox" checked={on} disabled={!asteroids && !on} onchange={() => toggleBody(b.id)} />
+            <span>
+              {b.name}{#if !asteroids}{' '}({swiss ? t('charts.set.bodyNeedsFile') : t('charts.set.bodyNeedsSwiss')}){/if}
+            </span>
+          </label>
+        {/each}
+      </fieldset>
+    {/if}
+    <Select
+      label={t('charts.set.orbPreset')}
+      hint={preset?.description ?? t('charts.set.orbPresetHint')}
+      bind:value={orbPreset}
+      options={[
+        {
+          value: '',
+          label: preset
+            ? t('charts.set.presetDefault', {
+                name: presets.find((p) => p.id === defaultPreset)?.name ?? defaultPreset ?? '',
+              })
+            : t('charts.set.schoolDefaultNone'),
+        },
+        ...presets.map((p) => ({ value: p.id, label: p.name })),
+        ...(orbPreset && !presets.some((p) => p.id === orbPreset)
+          ? [{ value: orbPreset, label: t('charts.set.schoolGone', { id: orbPreset }) }]
+          : []),
+      ]}
+    />
+    <Switch
+      label={t('charts.set.minor')}
+      hint={`${t('charts.set.minorHint')} ${onOff(DEFAULTS.western.minor_aspects)}`}
+      bind:checked={minor}
+    />
+    <p class="meta">{byBody ? t('charts.set.orbsByBody') : t('charts.set.orbsHint')}</p>
+    <div class="orbs">
+      {#each shownAspects as a (a.id)}
+        <TextInput
+          type="number"
+          inputmode="decimal"
+          min="0"
+          max="30"
+          step="0.5"
+          disabled={byBody}
+          label={t('charts.set.orb', { aspect: capitalized(a.name) })}
+          hint={presetOrb(a.id) === undefined
+            ? undefined
+            : t('charts.set.orbPresetValue', { value: presetOrb(a.id) ?? '' })}
+          error={orbErrors[a.id]}
+          bind:value={() => orbs[a.id] ?? '', (v) => (orbs[a.id] = v)}
+        />
+      {/each}
+    </div>
+  </fieldset>
+</SettingsSection>
+
+<style>
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: var(--sp-2);
+    font-weight: var(--fw-medium);
+  }
+  .bodies {
+    gap: var(--sp-2);
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: var(--tap);
+  }
+  .check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+  }
+  .orbs {
+    display: grid;
+    gap: var(--sp-3);
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+</style>

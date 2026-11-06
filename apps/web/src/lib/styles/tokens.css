@@ -1,0 +1,144 @@
+/*
+ * Seshatlas design tokens. Warm paper and ink, one restrained accent (blue-black ink).
+ * Every colour is `light-dark(<light>, <dark>)`; `color-scheme` picks the side, so the theme
+ * toggle only sets `data-theme` on <html> (static/theme.js applies it before first paint).
+ * Contrast of every text/background pair is checked in tokens.test.ts. Change a value there too.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --c-paper: light-dark(#f4ecdf, #1b1814);
+  --c-paper-raised: light-dark(#fbf7f0, #25211c);
+  --c-paper-sunken: light-dark(#ebe1d0, #141210);
+  --c-overlay: light-dark(rgb(42 36 32 / 0.42), rgb(0 0 0 / 0.6));
+
+  /* Ink */
+  --c-ink: light-dark(#2a2420, #ede4d4);
+  --c-ink-muted: light-dark(#5b5147, #b8ac9b);
+  --c-ink-faint: light-dark(#8a7e70, #7d7264);
+
+  /* Lines: `line` is decorative; `line-strong` bounds controls (WCAG 1.4.11, 3:1) */
+  --c-line: light-dark(#ddd2c0, #38322a);
+  --c-line-strong: light-dark(#837462, #7f7464);
+
+  /* Accent: blue-black ink */
+  --c-accent: light-dark(#34508a, #a3b8e6);
+  --c-accent-strong: light-dark(#263d6d, #c2d1f0);
+  --c-accent-soft: light-dark(#e1e5ee, #29303f);
+  --c-on-accent: light-dark(#fbf7f0, #141210);
+
+  /* Status */
+  --c-danger: light-dark(#9a3223, #f0a492);
+  --c-danger-soft: light-dark(#f4ddd6, #3b211c);
+  --c-success: light-dark(#3b6233, #a9cf99);
+  --c-success-soft: light-dark(#dfe8d6, #213020);
+  --c-warning: light-dark(#7d5112, #e8c27e);
+  --c-warning-soft: light-dark(#f3e4c6, #352916);
+
+  /* Cards on the table */
+  --c-felt: light-dark(#e6dac6, #201c17);
+  --c-card-stock: light-dark(#fffaf1, #2e2922);
+
+  /* Type */
+  --font-serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Songti SC",
+    "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC",
+    "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang TC",
+    "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: 3rem;
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-body: 1.55;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Space (4px grid) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+
+  --measure: 68ch;
+  --tap: 44px;
+  --gutter: 16px;
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --r-card: 6%;
+
+  /* Elevation: warm-tinted shadows on paper, plain dark ones at night */
+  --shadow-c: light-dark(rgb(70 45 20 / 0.14), rgb(0 0 0 / 0.55));
+  --shadow-1: 0 1px 2px var(--shadow-c);
+  --shadow-2: 0 2px 4px var(--shadow-c), 0 6px 16px -6px var(--shadow-c);
+  --shadow-3: 0 8px 24px -6px var(--shadow-c), 0 18px 48px -12px var(--shadow-c);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+
+  --z-nav: 10;
+  --z-sticky: 20;
+  --z-sheet: 40;
+  --z-toast: 50;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root:lang(zh) {
+  --font-serif:
+    "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "Iowan Old Style",
+    Georgia, serif;
+  --font-sans:
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --lh-body: 1.7;
+}
+
+/* Traditional Chinese (Taiwan): the TC faces first, so the glyph forms are the Taiwan ones. */
+:root:lang(zh-TW),
+:root:lang(zh-Hant) {
+  --font-serif:
+    "Songti TC", "PMingLiU", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC",
+    "Iowan Old Style", Georgia, serif;
+  --font-sans:
+    "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC", "Microsoft JhengHei",
+    system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0.01ms;
+    --dur-2: 0.01ms;
+    --dur-3: 0.01ms;
+  }
+}

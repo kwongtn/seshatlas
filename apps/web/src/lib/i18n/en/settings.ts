@@ -1,0 +1,269 @@
+// English messages for the settings screens. Keys are 'settings.<name>'; values are ICU (format.ts).
+export default {
+  'settings.title': 'Settings',
+  'settings.lead': 'How Seshatlas looks and works for you. Each section saves on its own.',
+  'settings.nav': 'Settings sections',
+  'settings.more.title': 'More',
+  'settings.apps.title': 'Connected apps',
+  'settings.apps.lead':
+    'Let Claude Desktop, Claude Code or another program read your journal and propose interpretations. They wait for you in Pending; nothing they write counts until you accept it.',
+  'settings.apps.open': 'Connected apps',
+  'settings.apps.pending': 'Pending',
+  'settings.apps.permissions': 'Permissions',
+  'settings.apps.audit': 'Audit log',
+  'settings.saved': 'Settings saved',
+  'settings.saveSection': 'Save: {section}',
+
+  'settings.profile.title': 'Profile',
+  'settings.profile.lead': 'Your name, your time zone, and how the app looks.',
+  'settings.profile.name': 'Your name',
+  'settings.profile.nameRequired': 'Please enter a name.',
+  'settings.profile.tz': 'Time zone',
+  'settings.profile.tzHint':
+    'New readings start in this zone. Each reading keeps the zone it was recorded in.',
+  'settings.profile.uiLocale': 'App language',
+  'settings.profile.displayNote':
+    'Language and theme change at once. The theme is remembered on this device only.',
+
+  'settings.cardLang.title': 'Card language',
+  'settings.cardLang.lead':
+    'The language of card names, meanings and spread positions, on screen and in exports.',
+  'settings.cardLang.label': 'Card language',
+  'settings.cardLang.auto': 'Same as interface',
+  'settings.cardLang.hint':
+    'Used where the deck has it; otherwise English, then the deck’s first language. Search finds cards by name in every installed language.',
+
+  'settings.defaults.title': 'Defaults',
+  'settings.defaults.lead':
+    'What a new reading, a copy or an export starts with. You can change each one at the time.',
+  'settings.defaults.deck': 'Default deck',
+  'settings.defaults.spread': 'Default spread',
+  'settings.defaults.newestHint': 'New readings use the newest installed version.',
+  'settings.defaults.none': 'None, choose each time',
+  'settings.defaults.missing': '{id} (not installed)',
+  'settings.defaults.streaks': 'Show streak counters',
+  'settings.defaults.streaksHint':
+    'Counts the days in a row with a daily card. Off unless you turn it on.',
+  'settings.defaults.redaction': 'Redaction when text leaves Seshatlas',
+  'settings.defaults.redactionLead':
+    'How the people in your readings are hidden when you copy or export. A person’s own consent setting can make it stricter.',
+  'settings.defaults.clipboard': 'Copy to the clipboard',
+  'settings.defaults.file': 'Export to a file',
+  'settings.defaults.bundle': 'Context bundles',
+  'settings.defaults.bundleLead':
+    'The starting point when you prepare a reading for a language model.',
+  'settings.defaults.template': 'Prompt template',
+  'settings.defaults.templateNone': 'The method’s default template',
+  'settings.defaults.maxTokens': 'Size limit (tokens)',
+  'settings.defaults.maxTokensHint':
+    'From {min, number} to {max, number}. Longer bundles are shortened to fit.',
+  'settings.defaults.maxTokensError': 'Enter a whole number from 500 to 60,000.',
+
+  'settings.redaction.none': 'None',
+  'settings.redaction.pseudonymize': 'Pseudonymise',
+  'settings.redaction.strip': 'Strip',
+  'settings.redaction.noneHint': 'Text as you wrote it.',
+  'settings.redaction.pseudonymizeHint':
+    'Names become pseudonyms; emails, phone numbers and places are removed; birth dates keep only the year and month.',
+  'settings.redaction.stripHint':
+    'Sections about people are left out; each mention becomes a role word, such as “[a colleague]”.',
+
+  'settings.filters.title': 'Saved filters',
+  'settings.filters.lead': 'Filters you saved on the timeline. Remove the ones you no longer use.',
+  'settings.filters.emptyTitle': 'No saved filters yet',
+  'settings.filters.emptyBody': 'Set filters on the timeline and save them there.',
+  'settings.filters.toTimeline': 'Open the timeline',
+  'settings.filters.remove': 'Remove “{name}”',
+  'settings.filters.removed': 'Removed “{name}”',
+  'settings.filters.restored': 'Filter restored',
+
+  'settings.packs.title': 'Packs',
+  'settings.packs.lead':
+    'The decks, spreads, meanings and prompts installed on this server, and importing new ones.',
+  'settings.packs.open': 'Manage packs',
+  'settings.packs.installed': 'Installed packs',
+  'settings.packs.emptyTitle': 'No packs installed',
+  'settings.packs.emptyBody': 'Import a pack above to get started.',
+  'settings.packs.kind.deck': 'Decks',
+  'settings.packs.kind.spread': 'Spreads',
+  'settings.packs.kind.overlay': 'Meaning overlays',
+  'settings.packs.kind.prompts': 'Prompts',
+  'settings.packs.kind.method': 'Methods',
+  'settings.packs.kindOne.deck': 'Deck',
+  'settings.packs.kindOne.spread': 'Spread',
+  'settings.packs.kindOne.overlay': 'Meaning overlay',
+  'settings.packs.kindOne.prompts': 'Prompts',
+  'settings.packs.kindOne.method': 'Method',
+  'settings.packs.methods.title': 'Method packs',
+  'settings.packs.methods.note':
+    'New readings use the pack you choose here. Readings you already saved keep the pack they were saved with, so choosing another pack changes nothing you have recorded.',
+  'settings.packs.methods.active': 'In use for new readings',
+  'settings.packs.methods.use': 'Use this one',
+  'settings.packs.methods.useLabel': 'Use this one: {name}',
+  'settings.packs.methods.saved': '{name} will be used for new readings.',
+  'settings.packs.methods.licence': 'Licence: {spdx}',
+  'settings.packs.methods.languages': 'Languages: {list}',
+  'settings.packs.methods.schools': 'Schools: {list}',
+  'settings.packs.methods.presets': 'Orb presets: {list}',
+  'settings.packs.methods.chartNote':
+    'Chart data packs let you replace star tables, schools, aspects and orbs with your own YAML. Import one above like any other pack; it appears here beside the built-in one, and the chart settings offer its schools and presets.',
+  'settings.packs.source.builtin': 'Built in',
+  'settings.packs.source.import': 'Imported',
+  'settings.packs.source.user': 'Yours',
+  'settings.packs.enabled': 'Enabled',
+  'settings.packs.disabled': 'Disabled',
+  'settings.packs.import': 'Import a pack',
+  'settings.packs.importLead':
+    'A pack is a .zip file with a deck, spread, overlay, prompt or method in it. All of it is checked before anything is installed.',
+  'settings.packs.file': 'Pack file (.zip)',
+  'settings.packs.fileHint': 'Up to {max}.',
+  'settings.packs.chooseFile': 'Choose a .zip file first.',
+  'settings.packs.tooLarge': 'This file is {size}. A pack can be at most {max}.',
+  'settings.packs.submit': 'Check and install',
+  'settings.packs.done':
+    '{count, plural, =0 {Nothing new to install} one {Pack installed} other {# packs installed}}',
+  'settings.packs.installedTitle':
+    '{count, plural, =0 {Nothing new was installed} one {Installed # pack} other {Installed # packs}}',
+  'settings.packs.warningsTitle': 'Worth a look',
+  'settings.packs.invalidTitle': 'The pack was not installed',
+  'settings.packs.invalidLead':
+    'Nothing was changed. Fix what is listed below and import it again.',
+  'settings.packs.summary':
+    '{errors, plural, =0 {No errors} one {# error} other {# errors}}, {warnings, plural, =0 {no warnings} one {# warning} other {# warnings}}',
+  'settings.packs.wholePack': 'The pack as a whole',
+  'settings.packs.line': 'Line {line}',
+  'settings.packs.lineColumn': 'Line {line}, column {column}',
+  'settings.packs.severity.error': 'Error',
+  'settings.packs.severity.warning': 'Warning',
+  'settings.packs.conflictTitle': 'A pack with this id is already installed',
+  'settings.packs.conflictLead': 'Choose how to go on, or leave it as it is.',
+  'settings.packs.replace': 'Replace the installed pack',
+  'settings.packs.replaceHint': 'The new files take the place of the installed ones.',
+  'settings.packs.rename': 'Install as a renamed copy',
+  'settings.packs.renameHint':
+    'Installed beside the existing pack under a new id, such as “my-deck-2”.',
+  'settings.packs.already': 'This exact version of the pack is already installed.',
+  'settings.packs.notZip': 'This is not a pack .zip file.',
+
+  'settings.ics.title': 'Calendar feed',
+  'settings.ics.lead':
+    'Subscribe from a calendar app to see when your predictions are due for a check-in.',
+  'settings.ics.url': 'Feed address',
+  'settings.ics.secret':
+    'Keep this address private: anyone who has it can read the feed. If it was shared by mistake, make a new one.',
+  'settings.ics.howTitle': 'How to subscribe',
+  'settings.ics.apple': 'Apple Calendar: File › New Calendar Subscription, then paste the address.',
+  'settings.ics.google':
+    'Google Calendar: Other calendars › + › From URL. Google can only reach a server that is on the internet.',
+  'settings.ics.outlook': 'Outlook: Add calendar › Subscribe from web, then paste the address.',
+  'settings.ics.copy': 'Copy address',
+  'settings.ics.copied': 'Address copied',
+  'settings.ics.copyFailed':
+    'Copying did not work. The address is selected; copy it with your keyboard.',
+  'settings.ics.rotate': 'Make a new address',
+  'settings.ics.off': 'Turn off',
+  'settings.ics.on': 'Turn on the feed',
+  'settings.ics.offState':
+    'The feed is off. Turning it on makes a private address for your calendar app.',
+  'settings.ics.rotateTitle': 'Make a new feed address?',
+  'settings.ics.rotateBody':
+    'The current address stops working at once. Calendars subscribed to it stop updating until you subscribe again with the new one.',
+  'settings.ics.rotateConfirm': 'Make a new address',
+  'settings.ics.rotated': 'New address ready. Subscribe again with it.',
+  'settings.ics.turnedOn': 'Calendar feed on',
+  'settings.ics.turnedOff': 'Calendar feed off',
+
+  'settings.passphrase.lead': 'Changing it logs out every other device.',
+  'settings.passphrase.current': 'Current passphrase',
+  'settings.passphrase.new': 'New passphrase',
+  'settings.passphrase.wrong': 'That is not the current passphrase.',
+  'settings.passphrase.changed': 'Passphrase changed. Other devices are logged out.',
+  'settings.passphrase.title': 'Passphrase',
+
+  'settings.mirror.title': 'Plain-file mirror',
+  'settings.mirror.lead':
+    'The mirror writes everything as plain Markdown and YAML files in the data folder. You can read them without Seshatlas, and they can rebuild the database.',
+  'settings.mirror.run': 'Write the mirror now',
+  'settings.mirror.done': 'Mirror written {when}.',
+  'settings.mirror.path': 'Folder, inside the data folder',
+  'settings.mirror.count.readings': 'Readings',
+  'settings.mirror.count.entities': 'People and other entities',
+  'settings.mirror.count.packs': 'Packs',
+  'settings.mirror.count.attachments': 'Photos',
+  'settings.mirror.count.tombstones': 'Tombstones of deleted readings',
+
+  'settings.trash.title': 'Trash',
+  'settings.trash.lead':
+    'Readings you deleted stay here until you restore them or delete them forever.',
+  'settings.trash.open': 'Open the trash',
+  'settings.trash.listLabel': 'Readings in the trash',
+  'settings.trash.emptyTitle': 'The trash is empty',
+  'settings.trash.emptyBody': 'Readings you delete appear here, and can be restored.',
+  'settings.trash.deletedAt': 'Deleted {when}',
+  'settings.trash.restoreNamed': 'Restore “{title}”',
+  'settings.trash.purge': 'Delete forever',
+  'settings.trash.purgeNamed': 'Delete forever: “{title}”', // the visible label leads (WCAG 2.5.3)
+  'settings.trash.restored': 'Restored “{title}”',
+
+  'settings.purge.title': 'Delete this reading forever?',
+  'settings.purge.body':
+    'This removes the reading and everything attached to it: its revisions, interpretations, predictions, follow-ups and photos. It cannot be undone.',
+  'settings.purge.tombstone':
+    'Only a tombstone stays: a note that this reading’s id was deleted, so the mirror knows it is gone.',
+  'settings.purge.codeLead': 'To confirm, type the reading’s code:',
+  'settings.purge.input': 'Reading code',
+  'settings.purge.mismatch': 'This does not match the code above.',
+  'settings.purge.confirm': 'Delete forever',
+  'settings.purge.notDeleted':
+    'This reading is no longer in the trash, so nothing was deleted. It may have been restored elsewhere.',
+  'settings.purge.done': '“{title}” was deleted forever. Also removed:',
+  'settings.purge.count.revisions': '{count, plural, one {# revision} other {# revisions}}',
+  'settings.purge.count.interpretations':
+    '{count, plural, one {# interpretation} other {# interpretations}}',
+  'settings.purge.count.predictions': '{count, plural, one {# prediction} other {# predictions}}',
+  'settings.purge.count.followups': '{count, plural, one {# follow-up} other {# follow-ups}}',
+  'settings.purge.count.attachments': '{count, plural, one {# photo} other {# photos}}',
+
+  'settings.context.title': 'Calendar and sky',
+  'settings.context.lead':
+    'Facts computed for each reading’s time and saved with it: the 农历 date and the moon. Calculations, never interpretations.',
+  'settings.context.providers': 'Providers this server runs',
+  'settings.context.provider.lunar': '农历 date with 干支, 节气 and 时辰',
+  'settings.context.provider.moon': 'Moon phase and how much of it is lit',
+  'settings.context.noProviders': 'None: readings are saved without calendar facts.',
+  'settings.context.providersHint':
+    'Chosen by whoever runs the server (SESHATLAS_PROVIDERS); it cannot be changed here.',
+  'settings.context.lateZi': 'Count the late 子 hour (23:00–23:59) as the next day',
+  'settings.context.lateZiHint':
+    'Schools of 八字 and 紫微斗数 differ. When on, the day 干支 of 23:00–23:59 is the next day’s. Applies to readings saved or recomputed from now on.',
+  'settings.privacy.title': 'What redaction keeps',
+  'settings.privacy.lead':
+    'When an export is pseudonymised, names become pseudonyms and emails and phone numbers are removed. These choices add or take away a little more. The first three are off by default; hiding the names of people who are not part of the reading is on.',
+  'settings.privacy.birth': 'Keep full birth dates and times',
+  'settings.privacy.birthHint':
+    'Off: birth data leaves as year and month only. On: the full date and time go out, which a chart reading may need.',
+  'settings.privacy.locations': 'Keep place names',
+  'settings.privacy.locationsHint':
+    'Off: place names (birth places, reading locations) are removed.',
+  'settings.privacy.coarsen': 'Show reading dates as the month only',
+  'settings.privacy.coarsenHint':
+    'Off: exact dates stay, which predictions with a horizon need. On: dates become year and month.',
+  'settings.privacy.unlinked': 'Also hide names of people who are not part of this reading',
+  'settings.privacy.unlinkedHint':
+    'When you copy or save a pseudonymized or stripped export, the names of people you keep who are not linked to that reading (a name typed into a note, say) are replaced too. Connected apps always get this protection, whatever you choose here.',
+  'settings.privacy.unlinkedOff':
+    'With this off, the name of someone who is not linked to the reading stays as you typed it in pseudonymized and stripped exports, and goes wherever you paste the text. Connected apps are not affected: they keep getting the protection.',
+  'settings.entityRedaction.title': 'New people in exports',
+  'settings.entityRedaction.lead':
+    'Where a new person or thing starts out in text you copy or save for a model. You can change it for each entry, in its form or on its page. Clients always appear as at least a pseudonym.',
+  'settings.entityRedaction.label': 'A new entry appears in exports as',
+  'settings.entityRedaction.none': 'Their real name',
+  'settings.entityRedaction.pseudonymize': 'A pseudonym',
+  'settings.entityRedaction.strip': 'Removed (a role word)',
+  'settings.entityRedaction.noneHint':
+    'The name and aliases go out as you wrote them. Emails and phone numbers stay unless the export is redacted.',
+  'settings.entityRedaction.pseudonymizeHint':
+    'The name and aliases become the entry’s pseudonym, for example “Person A”; emails and phone numbers are removed.',
+  'settings.entityRedaction.stripHint':
+    'The name and aliases become a plain role word such as “[a colleague]”; birth data and places are left out.',
+} satisfies Record<string, string>;

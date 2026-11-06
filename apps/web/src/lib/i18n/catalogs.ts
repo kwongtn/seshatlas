@@ -1,0 +1,91 @@
+// Every UI catalog. `en` is the source and is complete by definition; `zh-CN` must be complete
+// (TypeScript checks each area file). `zh-TW` is GENERATED from zh-CN (scripts/i18n-zh-tw.mjs) and loaded
+// on demand (`loadZhTw`); it may lack keys, which then fall back to zh-CN (converted) and English.
+// The other prepared locales are empty and fall back to English.
+// Most areas ship with the app; the large ones of single screens (people and things, statistics)
+// arrive with their routes (`loadArea`), so the first load stays small. Their keys are typed here.
+import type enAnnotations from './en/annotations.js';
+import enBrowse from './en/browse.js';
+import type enCharts from './en/charts.js';
+import enCommon from './en/common.js';
+import type enEntities from './en/entities.js';
+import enLlm from './en/llm.js';
+import type enMcp from './en/mcp.js';
+import type enMethods from './en/methods.js';
+import enOps from './en/ops.js';
+import enReading from './en/reading.js';
+import enSettings from './en/settings.js';
+import enShell from './en/shell.js';
+import type enStats from './en/stats.js';
+import zhBrowse from './zh-CN/browse.js';
+import zhCommon from './zh-CN/common.js';
+import zhLlm from './zh-CN/llm.js';
+import zhOps from './zh-CN/ops.js';
+import zhReading from './zh-CN/reading.js';
+import zhSettings from './zh-CN/settings.js';
+import zhShell from './zh-CN/shell.js';
+
+export const en = {
+  ...enCommon,
+  ...enShell,
+  ...enReading,
+  ...enBrowse,
+  ...enSettings,
+  ...enLlm,
+  ...enOps,
+};
+export type MessageKey =
+  | keyof typeof en
+  | keyof typeof enEntities
+  | keyof typeof enStats
+  | keyof typeof enMcp
+  | keyof typeof enMethods
+  | keyof typeof enAnnotations
+  | keyof typeof enCharts;
+
+const zhCN: Record<keyof typeof en, string> = {
+  ...zhCommon,
+  ...zhShell,
+  ...zhReading,
+  ...zhBrowse,
+  ...zhSettings,
+  ...zhLlm,
+  ...zhOps,
+};
+
+/** Areas loaded with their screens: both shipped locales at once (English is every fallback). */
+export const LAZY_AREAS = {
+  entities: () => Promise.all([import('./en/entities.js'), import('./zh-CN/entities.js')]),
+  stats: () => Promise.all([import('./en/stats.js'), import('./zh-CN/stats.js')]),
+  mcp: () => Promise.all([import('./en/mcp.js'), import('./zh-CN/mcp.js')]),
+  methods: () => Promise.all([import('./en/methods.js'), import('./zh-CN/methods.js')]),
+  annotations: () => Promise.all([import('./en/annotations.js'), import('./zh-CN/annotations.js')]),
+  charts: () => Promise.all([import('./en/charts.js'), import('./zh-CN/charts.js')]),
+};
+export type LazyArea = keyof typeof LAZY_AREAS;
+
+/**
+ * The generated zh-TW area files (everything in zh-TW/ except the hand-written overrides), as one lazy
+ * group: whichever areas exist, so an area added later needs no edit here.
+ */
+const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
+  ['./zh-TW/*.ts', '!./zh-TW/overrides.ts'],
+  {
+    import: 'default',
+  },
+);
+export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
+
+/** UI locales with a catalog. `en`, `zh-CN` and `zh-TW` are selectable (core `UiLocale`). */
+export const CATALOG_LOCALES = ['en', 'zh-CN', 'zh-TW', 'ms', 'ja'] as const;
+export type CatalogLocale = (typeof CATALOG_LOCALES)[number];
+
+export const catalogs: Record<CatalogLocale, Partial<Record<MessageKey, string>>> = {
+  en: { ...en },
+  'zh-CN': { ...zhCN },
+  // Filled by `loadLocale('zh-TW')`.
+  'zh-TW': {},
+  // Prepared (SPEC §14.5): empty until translated; every key falls back to English.
+  ms: {},
+  ja: {},
+};

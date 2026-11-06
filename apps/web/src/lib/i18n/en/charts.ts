@@ -1,0 +1,402 @@
+// Birth charts (M6, SPEC §12.4-12.6): 紫微斗数, 八字 and the western natal chart, the chart settings and the
+// planet tables of the reading page. They are calculations; no text here interprets anything (P1, P2).
+// Star, palace and stem-branch names come from the calculation itself and are never translated here.
+export default {
+  'charts.title': 'Birth charts',
+  'charts.lead':
+    'Worked out from the birth data above by fixed rules. These are calculations: Seshatlas does not interpret them.',
+  'charts.tabs': 'Chart type',
+  'charts.tab.ziwei': '紫微斗数 · Zi Wei Dou Shu',
+  'charts.tab.bazi': '八字 · Four Pillars',
+  'charts.tab.western': 'Western natal',
+  'charts.tabBlocked': '{name} (not shown)',
+  'charts.asOf': 'Read as of',
+  'charts.asOfHint':
+    'The periods and transits are read at noon of this date{tz, select, none {} other { in {tz}}}, between 1900 and 2100.',
+  'charts.asOfToday': 'Today',
+  'charts.asOfInvalid': 'Choose a date between 1900-01-01 and 2100-12-31.',
+  'charts.working': 'Working out the chart…',
+  'charts.updated': 'Chart read as of {date}.',
+  'charts.approx':
+    'The birth time is approximate, so the double hour and anything that depends on it may be wrong.',
+  'charts.born': 'Born (local time)',
+  'charts.genderUsed': 'Gender used',
+  'charts.options': 'Options used',
+  'charts.yes': 'on',
+  'charts.no': 'off',
+  'charts.opt.lateZi': 'Late 子 hour (晚子时) counts as the next day',
+  'charts.scroll': 'Scroll sideways to see the whole table.',
+  'charts.notShown': 'Not shown yet',
+  'charts.reason':
+    '{reason, select, birth_missing {No birth data is recorded. Add the birth date and time (exact or approximate) to see this chart.} birth_time_unknown {The birth time is not known. Add the birth time (exact or approximate) to see this chart; Seshatlas never guesses one.} gender_missing {This chart needs the gender. Add it to see this chart.} gender_unsupported {This chart is calculated for female or male. Choose which one to use when the gender is “other”, in the chart settings.} longitude_missing {True solar time needs the longitude of the birth place. Add the place with its coordinates, or switch true solar time off in the chart settings.} date_out_of_range {This date cannot be charted: the calendar skipped 5 to 14 October 1582.} orb_invalid {An aspect orb in the chart settings is outside 0 to 30 degrees. Correct it to see this chart.} latitude_missing {Houses need the latitude of the birth place. Add the place with its coordinates to see them.} school_unknown {The school chosen in the chart settings is not in the chart-data pack in use. Choose another school or another pack.} option_invalid {A chart option in the settings is not valid. Open the chart settings and choose it again.} ephemeris_unavailable {These chart settings need the Swiss Ephemeris, which is not running on this server. Seshatlas does not draw a different chart under the same name: choose the tropical zodiac, or see the ephemeris status in the chart settings.} chart_data_invalid {The chart-data pack in use is not valid. Choose another pack in Settings, Packs.} other {This chart cannot be calculated.}}',
+  'charts.fix.birth': 'Edit the birth data',
+  'charts.fix.gender': 'Edit the gender',
+  'charts.fix.place': 'Edit the birth place',
+  'charts.fix.settings': 'Open the chart settings',
+  'charts.trashed':
+    'This person is in the trash. The charts are shown again after you restore them.',
+  'charts.failed': 'The chart could not be loaded.',
+
+  // 紫微斗数
+  'charts.zw.summary': 'Chart summary',
+  'charts.zw.soul': '命主 · soul star',
+  'charts.zw.body': '身主 · body star',
+  'charts.zw.five': '五行局 · five-element class',
+  'charts.zw.lunar': '农历 · lunar date',
+  'charts.zw.ganzhi': '干支 · stems and branches',
+  'charts.zw.view': 'Show the palaces as',
+  'charts.zw.viewTable': 'Table',
+  'charts.zw.viewGrid': 'Palace grid',
+  'charts.zw.palaces': '十二宫 · the twelve palaces',
+  'charts.zw.bodyMark': '{name} (身宫 body palace)',
+  'charts.zw.gridLabel':
+    'The twelve palaces laid out like the classic chart. Use the arrow keys to move between palaces.',
+  'charts.zw.legend': 'Transformation labels in English: A = 化禄, B = 化权, C = 化科, D = 化忌.',
+  'charts.zw.periods': 'Periods read as of {date}',
+  'charts.zw.decadal': '大限 · decadal period',
+  'charts.zw.minor': '小限 · minor period',
+  'charts.zw.yearly': '流年 · yearly',
+  'charts.zw.monthly': '流月 · monthly',
+  'charts.zw.daily': '流日 · daily',
+  'charts.zw.landsIn': '落入本命 · falls in natal palace',
+  'charts.zw.ages': '年龄范围 · ages',
+  'charts.zw.nominal': 'Nominal age {age}',
+  'charts.zw.none': '–',
+  'charts.col.palace': '宫位 · palace',
+  'charts.col.ganzhi': '干支 · stem and branch',
+  'charts.col.major': '主星 · major stars',
+  'charts.col.minor': '辅星 · minor stars',
+  'charts.col.adjective': '杂曜 · other stars',
+  'charts.col.mutagen': '四化 · transformations',
+  'charts.col.bright': '亮度 · brightness',
+  'charts.col.period': 'Period',
+
+  // 八字
+  'charts.bz.pillars': '四柱 · the four pillars',
+  'charts.bz.year': '年柱 · year',
+  'charts.bz.month': '月柱 · month',
+  'charts.bz.day': '日柱 · day',
+  'charts.bz.hour': '时柱 · hour',
+  'charts.bz.ganzhi': '干支 · stem and branch',
+  'charts.bz.tenGod': '十神 · ten god (stem)',
+  'charts.bz.hidden': '藏干 · hidden stems',
+  'charts.bz.nayin': '纳音 · sound element',
+  'charts.bz.stage': '十二长生 · twelve stages',
+  'charts.packFallback':
+    '{reason, select, not_installed {The pack you chose ({wanted}) is not installed} other {The pack you chose ({wanted}) is switched off}}, so this chart was made with {used}.',
+  'charts.bz.element': '五行 · element (stem / branch)',
+  'charts.bz.dayMaster': '日主 · day master',
+  'charts.bz.dayMasterValue': '{stem} {element}, {yinyang}',
+  'charts.bz.counts': '五行 · element counts',
+  'charts.bz.element1': 'Element',
+  'charts.bz.visible': 'Eight characters',
+  'charts.bz.withHidden': 'With hidden stems',
+  'charts.bz.luck': '大运 · luck cycles',
+  'charts.bz.direction':
+    '{forward, select, true {Run forward (顺行).} other {Run backward (逆行).}} The first cycle starts at nominal age {age}, from {date}.',
+  'charts.bz.cycle': '大运 · cycle',
+  'charts.bz.ages': '虚岁 · nominal age',
+  'charts.bz.years': 'Years',
+  'charts.bz.current': 'current',
+  'charts.bz.yearly': '流年 · yearly',
+  'charts.bz.yearlyValue': '{year} {ganzhi}, {tenGod}, nominal age {age}',
+  'charts.bz.before': 'Before the first cycle',
+
+  // Western
+  'charts.we.natal': 'Natal planets',
+  'charts.we.transit': 'Planets on {date}',
+  'charts.we.sky': 'Planets · western sky',
+  'charts.we.aspects': 'Aspects in the natal chart',
+  'charts.we.transitAspects': 'Transiting planets against the natal chart',
+  'charts.we.house': 'House',
+  'charts.we.natalHouse': 'Natal house',
+  'charts.we.housesCaption': 'Houses ({system})',
+  'charts.we.cuspSign': 'Cusp sign',
+  'charts.we.cuspDegree': 'Cusp degrees in the sign',
+  'charts.we.angles': 'Angles',
+  'charts.we.wheelToggle': 'Show chart wheel',
+  'charts.we.usedAs': '{system} (calculated as {used})',
+  'charts.we.siderealShift': '{ayanamsa}, {degrees}° subtracted at birth',
+  'charts.we.pack': 'Data pack',
+  'charts.we.packBuiltIn': 'built in',
+  'charts.we.ephemeris': 'Ephemeris',
+  'charts.we.orbsByBody': 'set per body by the preset',
+  'charts.we.left': 'Left out of this chart',
+  'charts.we.leftItem':
+    '{name}: {reason, select, needs_data_files {needs the optional Swiss Ephemeris data file seas_18.se1 (see the chart settings)} unsupported {the ephemeris in use cannot calculate it} ephemeris_not_loaded {the Swiss Ephemeris is not running} location_required {needs the birth place} out_of_range {the date is outside the range of the ephemeris} other {could not be calculated}}',
+  'charts.we.houseState':
+    '{reason, select, latitude_missing {Houses and angles need the latitude of the birth place. Add the place with its coordinates to see them.} longitude_missing {Houses and angles need the longitude of the birth place. Add the place with its coordinates to see them.} location_required {Houses and angles need the birth place with its coordinates. Add it to see them.} ephemeris_not_loaded {Houses need the Swiss Ephemeris, which is not running on this server. The planets are shown without houses. See the ephemeris status in the chart settings.} unsupported {The ephemeris in use cannot calculate houses, so the planets are shown without them. See the ephemeris status in the chart settings.} needs_data_files {Houses need data files that are not installed. See the ephemeris status in the chart settings.} out_of_range {The birth date is outside the range the ephemeris covers, so there are no houses.} other {Houses could not be calculated for this chart.}}',
+  'charts.we.polar':
+    'The birth place is inside the polar circle, where {system} houses cannot be calculated. Porphyry houses are shown instead.',
+  'charts.we.degraded':
+    'The Swiss Ephemeris is not in use on this server, so these positions come from the built-in astronomy library: planets only, no houses, no sidereal zodiac.',
+  'charts.we.orbs': 'Orbs used',
+  'charts.we.natalMissing': 'The natal chart needs a known birth time.',
+  'charts.we.noAspects': 'No aspects within the orbs.',
+  'charts.we.noPositions': 'This snapshot holds no planet positions.',
+  'charts.we.first': 'Body',
+  'charts.we.second': 'Body',
+  'charts.we.transiting': 'Transiting',
+  'charts.we.natalBody': 'Natal',
+  'charts.we.aspect': 'Aspect',
+  'charts.we.orb': 'Orb',
+  'charts.we.body': 'Body',
+  'charts.we.sign': 'Sign',
+  'charts.we.degree': 'Degrees in the sign',
+  'charts.we.motion': 'Motion',
+  'charts.we.retrograde': 'retrograde',
+  'charts.we.direct': 'direct',
+  'charts.we.deg': '{degree}°',
+  'charts.body.sun': 'Sun',
+  'charts.body.moon': 'Moon',
+  'charts.body.mercury': 'Mercury',
+  'charts.body.venus': 'Venus',
+  'charts.body.mars': 'Mars',
+  'charts.body.jupiter': 'Jupiter',
+  'charts.body.saturn': 'Saturn',
+  'charts.body.uranus': 'Uranus',
+  'charts.body.neptune': 'Neptune',
+  'charts.body.pluto': 'Pluto',
+  'charts.aspect.conjunction': 'Conjunction',
+  'charts.aspect.sextile': 'Sextile',
+  'charts.aspect.square': 'Square',
+  'charts.aspect.trine': 'Trine',
+  'charts.aspect.opposition': 'Opposition',
+
+  // Copy as Markdown
+  'charts.copy.button': 'Copy as Markdown',
+  'charts.copy.lang': 'Language of the copied text',
+  'charts.copy.langAuto': 'Interface language',
+  'charts.copy.confirmTitle': 'Copy this chart as text?',
+  'charts.copy.confirmBody':
+    'The text holds the birth data and the calculated chart of {name}. It goes to your clipboard and leaves Seshatlas from there. Seshatlas records the copy under “What has left the system about this entry”: when, which chart, the date it was read at, the language and the redaction profile. The record does not hold the text.',
+  'charts.copy.refused':
+    'Nothing was copied. The server did not allow this chart to leave: check the consent for this entry and the redaction settings.',
+  'charts.copy.recordFailed':
+    'Nothing was copied, because the record of the copy could not be saved. Try again.',
+  'charts.copy.confirm': 'Copy',
+  'charts.copy.done': 'Copied as Markdown.',
+  'charts.copy.failed':
+    'Your browser did not allow copying. The text is below: select it and copy it yourself.',
+  'charts.copy.text': 'Chart text',
+  'charts.copy.consent':
+    '{name} has not allowed exports, so the chart cannot be copied. Record consent first.',
+  'charts.copy.consentLink': 'Open the consent form',
+  'charts.copy.birth':
+    '{name} appears under a pseudonym in exports and “Keep full birth dates and times” is off, so birth data stays in the app. Change either to copy the chart.',
+  'charts.copy.exportsLink': 'In exports',
+  'charts.copy.privacyLink': 'Privacy settings',
+
+  // Chart settings
+  'charts.set.title': 'Charts',
+  'charts.set.lead':
+    'How 紫微斗数, 八字 and the western chart are calculated. Changing an option recalculates the charts the next time you open them; nothing is deleted, and each chart shows the options it used.',
+  'charts.set.ziwei': '紫微斗数 · Zi Wei Dou Shu',
+  'charts.set.western': 'Western chart',
+  'charts.set.default': '{label} (default)',
+  'charts.set.defaultOn': 'Default: on.',
+  'charts.set.defaultOff': 'Default: off.',
+  'charts.set.algorithm': 'School of star placement',
+  'charts.set.algorithmHint':
+    'The default follows the common school. Zhongzhou (中州派) is another school that places some stars by its own rules, so the two charts can differ.',
+  'charts.set.algorithm.default': 'Common school',
+  'charts.set.algorithm.zhongzhou': 'Zhongzhou school (中州派)',
+  'charts.set.fixLeap': 'Leap months (闰月)',
+  'charts.set.fixLeapHint':
+    'On: a birth in a leap lunar month counts in the earlier month in its first half and in the later month in its second half. Off: the leap month keeps its own month number.',
+  'charts.set.trueSolar': 'True solar time (真太阳时)',
+  'charts.set.trueSolarHint':
+    'On: the birth clock time is shifted by the longitude of the birth place before the double hour is chosen. It needs a birth place with coordinates.',
+  'charts.set.yearDivide': 'Where the birth year turns',
+  'charts.set.yearDivideHint':
+    'Decides which year a birth just before the new year belongs to: schools change the year at the lunar new year or at 立春.',
+  'charts.set.horoscopeDivide': 'Where the year of a period turns',
+  'charts.set.horoscopeDivideHint':
+    'The same choice for the periods (流年, 流月): they change at the lunar new year or at 立春.',
+  'charts.set.divide.normal': '正月初一 · lunar new year',
+  'charts.set.divide.exact': '立春 · start of spring',
+  'charts.set.ageDivide': 'When the nominal age goes up',
+  'charts.set.ageDivideHint': 'Used for the ages of the periods (大限, 小限).',
+  'charts.set.age.normal': 'With the natural year',
+  'charts.set.age.birthday': 'On the birthday',
+  'charts.set.genderOther': 'Chart to calculate when the gender is “other”',
+  'charts.set.genderOtherHint':
+    'The methods define only a female and a male chart. Choose which one to calculate for someone whose gender is “other”; it applies to 八字 too. Without a choice no chart is calculated for them.',
+  'charts.set.genderOther.none': 'Calculate none',
+  'charts.set.genderOther.female': 'Female chart',
+  'charts.set.genderOther.male': 'Male chart',
+  'charts.set.language': 'Language of star and palace names',
+  'charts.set.languageHint':
+    'Used in the charts and in the copied text. English names are a free translation by the chart library, so they are never the default.',
+  'charts.set.language.auto':
+    'Automatic: Traditional with the Traditional Chinese interface, else Simplified',
+  'charts.set.language.zh-CN': '简体中文',
+  'charts.set.language.zh-TW': '繁體中文',
+  'charts.set.language.en': 'English (free translation)',
+  'charts.set.lateZi':
+    'The late 子 hour (晚子时) is set in Calendar and sky, and applies to 紫微 and 八字.',
+  'charts.set.lateZiLink': 'Open Calendar and sky',
+  'charts.set.orbs': 'Aspect orbs',
+  'charts.set.orbsHint':
+    'How many degrees from the exact angle still count as an aspect, from 0 to 30. Wider orbs find more aspects.',
+  'charts.set.orb': '{aspect} orb, degrees',
+  'charts.set.orbDefault': 'Default: {value}.',
+  'charts.set.orbInvalid': 'Enter a number from 0 to 30.',
+  'charts.set.unset': 'Not set (the school decides, else the default)',
+  'charts.set.on': 'On',
+  'charts.set.off': 'Off',
+  'charts.set.explicitNote':
+    'An option you set here wins over the school. Leave it on “Not set” to let the school decide.',
+  'charts.set.school': 'School',
+  'charts.set.schoolHint':
+    'A school is a ready-made set of star tables and conventions in the chart-data pack you use. Any option you set below overrides it.',
+  'charts.set.schoolDefault': 'Pack default: {name}',
+  'charts.set.schoolDefaultNone': 'Pack default',
+  'charts.set.schoolGone': '{id} (not in the pack in use)',
+  'charts.set.schoolNone':
+    'The pack in use offers no schools, so the tables and conventions of the pack apply as they are.',
+  'charts.set.schoolSource': 'Source: {source}',
+  'charts.set.packInUse': 'Chart-data pack in use: {name} ({ref}).',
+  'charts.set.packChoose': 'Choose another pack',
+  'charts.set.bazi': '八字 · Four Pillars',
+  'charts.set.yunMethod': 'Start of the first luck cycle (起运)',
+  'charts.set.yunMethodHint':
+    'Both count three days from birth to the nearest 节 as one year. The classic way counts in double hours; the other counts to the minute, so the start can differ by a few days.',
+  'charts.set.yun.three_days': 'Three days is a year, to the double hour',
+  'charts.set.yun.minute': 'To the minute',
+  'charts.set.jieBoundary': 'Where a month starts (节 boundary)',
+  'charts.set.jieBoundaryHint':
+    'The month and year pillars change at a solar term (节). “Exact” changes at the moment of the term; “whole day” changes at 0:00 of the day the term falls on.',
+  'charts.set.jie.exact': 'At the exact moment of the 节',
+  'charts.set.jie.day': 'From 0:00 of the 节 day',
+  'charts.set.baziTrueSolar': 'True solar time (真太阳时) for the day and hour pillars',
+  'charts.set.baziTrueSolarHint':
+    'On: the clock time is shifted by the longitude of the birth place before the day and hour pillars are chosen; the 节 stay at their exact moments. It needs a birth place with coordinates.',
+  'charts.set.showNayin': 'Show 纳音',
+  'charts.set.showNayinHint': 'Adds the 纳音 (sound element) of each pillar to the chart.',
+  'charts.set.showStages': 'Show 十二长生',
+  'charts.set.showStagesHint':
+    'Adds the 十二长生 stage of each pillar, counted against the day master.',
+  'charts.set.houseSystem': 'House system',
+  'charts.set.houseHint':
+    'House systems differ in where the twelve house boundaries (cusps) fall; the planets and signs do not change. Houses and angles need the birth place with coordinates and the Swiss Ephemeris on this server.',
+  'charts.house.placidus': 'Placidus',
+  'charts.house.koch': 'Koch',
+  'charts.house.whole-sign': 'Whole Sign',
+  'charts.house.equal': 'Equal',
+  'charts.house.porphyry': 'Porphyry',
+  'charts.house.regiomontanus': 'Regiomontanus',
+  'charts.house.campanus': 'Campanus',
+  'charts.house.topocentric': 'Topocentric',
+  'charts.house.placidus.hint':
+    'Cusps by how long each degree of the ecliptic takes to rise: the most used system in modern western astrology. Inside the polar circle it cannot be calculated and Porphyry is shown instead.',
+  'charts.house.koch.hint':
+    'Another time-based system, built on the birth place and the Midheaven; common in German-speaking astrology. Like Placidus it falls back to Porphyry inside the polar circle.',
+  'charts.house.whole-sign.hint':
+    'Each house is one whole sign, starting with the sign of the Ascendant: the oldest system, used in Hellenistic and Vedic astrology.',
+  'charts.house.equal.hint':
+    'Twelve houses of 30° each, counted from the exact degree of the Ascendant.',
+  'charts.house.porphyry.hint':
+    'Each quarter of the sky between the Ascendant, Midheaven, Descendant and IC is cut into three equal parts.',
+  'charts.house.regiomontanus.hint':
+    'Cuts the celestial equator into twelve equal arcs and projects them onto the ecliptic; popular in medieval and horary astrology.',
+  'charts.house.campanus.hint':
+    'Cuts the prime vertical (the circle through east, west and the zenith) into twelve equal arcs and projects them onto the ecliptic.',
+  'charts.house.topocentric.hint':
+    'Polich-Page: a time-based system close to Placidus that uses the birth place on the Earth’s surface rather than the Earth’s centre.',
+  'charts.set.zodiac': 'Zodiac',
+  'charts.set.zodiac.tropical': 'Tropical (回归黄道)',
+  'charts.set.zodiac.sidereal': 'Sidereal (恒星黄道)',
+  'charts.set.zodiac.tropical.hint':
+    'The signs are tied to the seasons (0° Aries is the March equinox): the usual western zodiac.',
+  'charts.set.zodiac.sidereal.hint':
+    'The signs are tied to the stars, using the ayanamsa below, so positions are about 24° earlier than in the tropical zodiac today. It needs the Swiss Ephemeris.',
+  'charts.set.siderealNeedsSwiss':
+    'The Swiss Ephemeris is not running on this server, so a chart with the sidereal zodiac is not shown. Seshatlas never draws a tropical chart under a sidereal label.',
+  'charts.set.ayanamsa': 'Ayanamsa (sidereal zodiac only)',
+  'charts.set.ayanamsaHint':
+    'The reference that fixes where the sidereal zodiac starts. The choices differ, so positions, and sometimes signs, change from one to another. It is not used with the tropical zodiac.',
+  'charts.ayanamsa.lahiri': 'Lahiri (Chitrapaksha)',
+  'charts.ayanamsa.fagan-bradley': 'Fagan-Bradley',
+  'charts.ayanamsa.raman': 'Raman',
+  'charts.ayanamsa.krishnamurti': 'Krishnamurti (KP)',
+  'charts.ayanamsa.j2000': 'J2000',
+  'charts.ayanamsa.true-citra': 'True Citra (Spica at 0° Libra)',
+  'charts.set.node': 'Lunar nodes',
+  'charts.set.nodeHint':
+    'The mean node moves smoothly; the true node follows the Moon’s actual orbit and swings around the mean by up to about 1.5°. The South Node is always opposite the North Node.',
+  'charts.set.node.true': 'True node',
+  'charts.set.node.mean': 'Mean node',
+  'charts.set.lilith': 'Black Moon Lilith',
+  'charts.set.lilithHint':
+    'The point of the Moon’s orbit farthest from the Earth. “Mean” is the smoothed position, “true” the position of the moment. Not shown by default.',
+  'charts.set.lilith.none': 'Not shown',
+  'charts.set.lilith.mean': 'Mean',
+  'charts.set.lilith.true': 'True (osculating)',
+  'charts.set.extraBodies': 'More bodies',
+  'charts.set.extraBodiesHint':
+    'Chiron and four asteroids. They need an optional Swiss Ephemeris data file (see below), so they are off by default.',
+  'charts.set.bodyNeedsFile': 'needs the data file seas_18.se1',
+  'charts.set.bodyNeedsSwiss': 'needs the Swiss Ephemeris, which is not running',
+  'charts.set.orbPreset': 'Orb preset',
+  'charts.set.orbPresetHint':
+    'How close two bodies must be to count as an aspect. The presets come from the chart-data pack in use; you can change single orbs below.',
+  'charts.set.presetDefault': 'Pack default: {name}',
+  'charts.set.minor': 'Minor aspects',
+  'charts.set.minorHint':
+    'Adds the aspects the pack marks as minor (semi-sextile, semi-square, quintile and so on) when the preset gives them an orb.',
+  'charts.set.orbsByBody':
+    'This preset sets orbs per body, so the single-aspect orbs below do not apply.',
+  'charts.set.orbPresetValue': 'Preset: {value}°.',
+  'charts.eph.title': 'Ephemeris',
+  'charts.eph.lead':
+    'The ephemeris is the table of planet positions the western chart is calculated from. Read once when the server starts.',
+  'charts.eph.line':
+    '{backend, select, swiss {Swiss Ephemeris {version}} other {Built-in astronomy library}}, {mode, select, files {data files in use} moshier {built-in mode} other {planets only}}, houses {houses, select, yes {available} other {not available}}.',
+  'charts.eph.asteroids':
+    '{state, select, yes {Chiron and the asteroids are available.} other {Chiron and the asteroids are not available.}}',
+  'charts.eph.degraded':
+    'The Swiss Ephemeris is not in use{reason, select, swisseph_load_failed { because its native module did not load on this server} other {}}. Houses, lunar nodes, Lilith, Chiron and the sidereal zodiac are not available, and a chart that needs them says so.',
+  'charts.eph.rejected':
+    '{count, plural, one {# data file in the ephemeris/ folder was rejected} other {# data files in the ephemeris/ folder were rejected}}, so none of the files in that folder are used. The Swiss Ephemeris runs in its built-in mode instead: houses, lunar nodes, Lilith and the sidereal zodiac still work, but Chiron and the asteroids need the data files.',
+  'charts.eph.fixLoad':
+    'What to do: run the official Docker image, or build with the native modules, so the Swiss Ephemeris can load; then restart.',
+  'charts.eph.fixFiles':
+    'What to do: remove or replace the files marked rejected below, then restart the server.',
+  'charts.eph.filesTitle': 'Optional data files',
+  'charts.eph.files':
+    'The built-in mode needs no files. For Chiron, Ceres, Pallas, Juno and Vesta, and more precision, download the Swiss Ephemeris files sepl_18.se1, semo_18.se1 and seas_18.se1 from Astrodienst (astro.com/swisseph), put them in the ephemeris/ folder inside this server’s data folder, and restart the server.',
+  'charts.eph.none': 'No data files were found in the ephemeris/ folder.',
+  'charts.eph.file':
+    '{status, select, used {in use} rejected {rejected ({reason})} other {ignored}}',
+  'charts.eph.reason.not_a_regular_file': 'not a regular file',
+  'charts.eph.reason.too_large': 'too large',
+  'charts.eph.reason.empty': 'empty',
+  'charts.eph.reason.swiss_not_loaded': 'the Swiss Ephemeris is not loaded',
+  'charts.eph.reason.other': 'not usable',
+  'charts.eph.failed': 'The ephemeris status could not be loaded.',
+  'charts.zw.school': 'School',
+  'charts.zw.pack': 'Chart-data pack',
+  'charts.zw.changed': 'Stars the pack moved or added',
+  'charts.set.saved': 'Chart settings saved. Charts are recalculated when you open them.',
+
+  // Chart wheel (ChartWheel.svelte): short sign names for the ring, angle marks, retrograde letter.
+  'charts.wheel.caption':
+    'Chart wheel: a drawing of the same numbers as the tables below. The tables are the full record.',
+  'charts.wheel.legend': 'Aspect lines in the wheel',
+  'charts.wheel.sign.aries': 'Ari',
+  'charts.wheel.sign.taurus': 'Tau',
+  'charts.wheel.sign.gemini': 'Gem',
+  'charts.wheel.sign.cancer': 'Can',
+  'charts.wheel.sign.leo': 'Leo',
+  'charts.wheel.sign.virgo': 'Vir',
+  'charts.wheel.sign.libra': 'Lib',
+  'charts.wheel.sign.scorpio': 'Sco',
+  'charts.wheel.sign.sagittarius': 'Sag',
+  'charts.wheel.sign.capricorn': 'Cap',
+  'charts.wheel.sign.aquarius': 'Aqu',
+  'charts.wheel.sign.pisces': 'Pis',
+  'charts.wheel.asc': 'ASC',
+  'charts.wheel.mc': 'MC',
+  'charts.wheel.retro': 'Rx',
+};
