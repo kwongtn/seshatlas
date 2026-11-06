@@ -1,10 +1,20 @@
 <script lang="ts">
-  // What the western chart is calculated with (ADR-0051, ADR-0054): the Swiss Ephemeris with houses, or the plain
-  // reason it is not running and what to do, and how to add the optional data files. Facts about this server only.
-  import type { EphemerisStatus } from '@seshatlas/core';
+  // What the western chart is calculated with (ADR-0051, ADR-0054, ADR-0057): the Swiss Ephemeris with houses, or the plain
+  // reason it is not running and what to do, the data files that ship with the server (which years they cover), and how
+  // to add more. Facts about this server only.
+  import type { EphemerisStatus, EphemerisYears } from '@seshatlas/core';
   import { type MessageKey, t } from '../i18n/index.svelte.js';
 
+  /** The Swiss Ephemeris site, https only: where the files for more years and other asteroids are published. */
+  const MORE_FILES_URL = 'https://www.astro.com/ftp/swisseph/ephe/';
+
   let { status }: { status: EphemerisStatus | null } = $props();
+  const years = (spans: EphemerisYears[]) =>
+    spans.length
+      ? spans
+          .map((y) => t('charts.eph.range', { from: String(y.from), to: String(y.to) }))
+          .join(t('charts.eph.rangeSep'))
+      : t('charts.eph.yearsNone');
   const fileReason = (r: string | null) => {
     const key = `charts.eph.reason.${r ?? 'other'}` as MessageKey;
     const text = t(key);
@@ -28,6 +38,12 @@
       })}
       {#if status.backend === 'swiss'}{t('charts.eph.asteroids', { state: status.asteroids_available ? 'yes' : 'no' })}{/if}
     </p>
+    {#if status.backend === 'swiss'}
+      <p>
+        {t('charts.eph.years', { planets: years(status.planet_years), asteroids: years(status.asteroid_years) })}
+        {t('charts.eph.outside')}
+      </p>
+    {/if}
     {#if status.backend !== 'swiss'}
       <p class="note">
         {t('charts.eph.degraded', { reason: status.reason ?? 'none' })}
@@ -38,13 +54,19 @@
     {/if}
     <h5>{t('charts.eph.filesTitle')}</h5>
     <p class="meta">{t('charts.eph.files')}</p>
+    {#if status.backend === 'swiss'}
+      <p>
+        <a href={MORE_FILES_URL} target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{t('charts.eph.get')}</a>
+      </p>
+    {/if}
     {#if status.data_files.length === 0}
       <p class="meta">{t('charts.eph.none')}</p>
     {:else}
       <ul>
-        {#each status.data_files as f (f.name)}
+        {#each status.data_files as f (`${f.source}:${f.name}`)}
           <li>
-            <code>{f.name}</code>: {t('charts.eph.file', { status: f.status, reason: fileReason(f.reason) })}
+            <code>{f.name}</code>: {t('charts.eph.file', { status: f.status, reason: fileReason(f.reason), has: f.reason ? 'yes' : 'no' })}
+            ({t('charts.eph.from', { source: f.source })}{f.years ? `, ${t('charts.eph.fileYears', { range: years([f.years]) })}` : ''})
           </li>
         {/each}
       </ul>

@@ -109,8 +109,16 @@ const SWISS: EphemerisStatus = {
   mode: 'moshier',
   houses_available: true,
   asteroids_available: false,
+  planet_years: [],
+  asteroid_years: [],
   data_files: [],
 };
+const SHIPPED = {
+  source: 'bundled',
+  years: { from: 1800, to: 2399 },
+  status: 'used',
+  reason: null,
+} as const;
 
 interface World {
   stored?: ChartSettingsInput;
@@ -226,13 +234,41 @@ describe('ChartsSection: what it shows', () => {
     expect(await axeViolations()).toEqual([]);
   });
 
-  it('shows the ephemeris in use, and how to add the optional data files', async () => {
+  it('shows the files in use and their years, and where to get and put more (ADR-0057)', async () => {
+    const span = { from: 1800, to: 2399 };
     await world({
       ephemeris: {
         ...SWISS,
         mode: 'files',
         asteroids_available: true,
-        data_files: [{ name: 'seas_18.se1', size_bytes: 10, status: 'used', reason: null }],
+        planet_years: [span],
+        asteroid_years: [span],
+        data_files: [
+          { name: 'seas_18.se1', size_bytes: 223004, ...SHIPPED },
+          {
+            name: 'sepl_24.se1',
+            size_bytes: 10,
+            ...SHIPPED,
+            source: 'data_folder',
+            years: { from: 2400, to: 2999 },
+          },
+          {
+            name: 'notes.txt',
+            size_bytes: 3,
+            source: 'data_folder',
+            years: null,
+            status: 'ignored',
+            reason: null,
+          },
+          { name: 'semo_18.se1', size_bytes: 5, ...SHIPPED, source: 'data_folder' },
+          {
+            name: 'semo_18.se1',
+            size_bytes: 1,
+            ...SHIPPED,
+            status: 'ignored',
+            reason: 'overridden',
+          },
+        ],
       },
     });
     render(ChartsSection);
@@ -243,8 +279,45 @@ describe('ChartsSection: what it shows', () => {
     expect(r.getByText(/Chiron and the asteroids are available/)).toBeInTheDocument();
     expect(
       r.getByText(/put them in the ephemeris\/ folder inside this server’s data folder/),
+    expect(
+      r.getByText(
+        /Planets and the Moon are calculated from the data files for the years 1800 to 2399\. Chiron and the asteroids: 1800 to 2399\./,
+      ),
     ).toBeInTheDocument();
-    expect(r.getByText('seas_18.se1')).toBeInTheDocument();
+    expect(r.getByText(/For a date outside those years/)).toBeInTheDocument();
+    expect(r.getByText(/nothing needs to be downloaded/)).toBeInTheDocument();
+    ).toBeInTheDocument();
+    const line = (name: string) => r.getByText(name, { selector: 'code' }).closest('li');
+    expect(line('seas_18.se1')).toHaveTextContent(
+      'seas_18.se1: in use (ships with the server, years 1800 to 2399)',
+    );
+    expect(line('sepl_24.se1')).toHaveTextContent(
+      'in use (from your data folder, years 2400 to 2999)',
+    );
+    expect(line('notes.txt')).toHaveTextContent('notes.txt: ignored (from your data folder)');
+    // The same name twice (yours and the shipped one): both are listed, and the shipped one says it was replaced.
+    expect(r.getAllByText('semo_18.se1', { selector: 'code' })).toHaveLength(2);
+    expect(r.getByText(/ignored \(replaced by your file of the same name\)/)).toBeInTheDocument();
+    // The link to the official source opens safely in a new tab and leaks nothing.
+    const more = r.getByRole('link', {
+      name: 'Get more years and asteroid files from the Swiss Ephemeris site',
+    });
+    expect(more).toHaveAttribute('href', 'https://www.astro.com/ftp/swisseph/ephe/');
+    expect(more).toHaveAttribute('target', '_blank');
+    expect(more).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(more).toHaveAttribute('referrerpolicy', 'no-referrer');
+    expect(await axeViolations()).toEqual([]);
+  });
+
+  it('says there are no years when no data file is loaded, and offers the link all the same', async () => {
+    await world({ ephemeris: SWISS });
+    render(ChartsSection);
+    const r = await region();
+    expect(
+      r.getByText(/for the years no years\. Chiron and the asteroids: no years\./),
+    ).toBeInTheDocument();
+    expect(r.getByText('No data files are loaded.')).toBeInTheDocument();
+    expect(r.getByRole('link', { name: /Get more years and asteroid files/ })).toBeInTheDocument();
   });
 
   it('says plainly when the Swiss Ephemeris is not running, and what to do', async () => {
@@ -257,6 +330,8 @@ describe('ChartsSection: what it shows', () => {
         asteroids_available: false,
         reason: 'swisseph_load_failed',
         data_files: [],
+        planet_years: [],
+        asteroid_years: [],
       },
     });
     render(ChartsSection);
@@ -268,7 +343,9 @@ describe('ChartsSection: what it shows', () => {
       r.getByText(/because its native module did not load on this server/),
     ).toBeInTheDocument();
     expect(r.getByText(/What to do: run the official Docker image/)).toBeInTheDocument();
-    expect(r.getByText(/No data files were found/)).toBeInTheDocument();
+    expect(r.getByText(/No data files are loaded/)).toBeInTheDocument();
+    // Without the Swiss Ephemeris the files would not be read: no link to more of them.
+    expect(r.queryByRole('link', { name: /Get more years/ })).toBeNull();
     // Sidereal cannot be chosen, and the reason is on the page.
     expect(
       within(r.getByRole('combobox', { name: 'Zodiac' })).getByRole('option', { name: /Sidereal/ }),
@@ -290,7 +367,16 @@ describe('ChartsSection: what it shows', () => {
       ephemeris: {
         ...SWISS,
         reason: 'ephemeris_files_rejected',
-        data_files: [{ name: 'sepl_18.se1', size_bytes: 0, status: 'rejected', reason: 'empty' }],
+        data_files: [
+          {
+            name: 'sepl_18.se1',
+            size_bytes: 0,
+            source: 'data_folder',
+            years: { from: 1800, to: 2399 },
+            status: 'rejected',
+            reason: 'empty',
+          },
+        ],
       },
     });
     render(ChartsSection);

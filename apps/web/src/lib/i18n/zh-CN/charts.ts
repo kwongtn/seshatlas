@@ -332,15 +332,25 @@ export default {
   'charts.eph.degraded':
     '没有使用瑞士星历{reason, select, swisseph_load_failed {，因为它的原生模块没能在本服务器上加载} other {}}。宫位、月交点、莉莉丝、凯龙星和恒星黄道都不可用，需要它们的盘会如实说明。',
   'charts.eph.rejected':
-    '{count, plural, other {ephemeris/ 文件夹里有 # 个数据文件被拒绝}}，所以该文件夹里的文件都没有被使用。瑞士星历改用内置模式运行：宫位、月交点、莉莉丝和恒星黄道仍然可用，但凯龙星和小行星需要这些数据文件。',
+    '{count, plural, other {ephemeris/ 文件夹里有 # 个数据文件被拒绝}}，所以该文件夹里的文件都没有被使用。改为读取随服务器附带的文件；若它们也缺失，瑞士星历就用内置模式运行：宫位、月交点、莉莉丝和恒星黄道仍然可用，但凯龙星和小行星需要这些数据文件。',
   'charts.eph.fixLoad':
     '处理办法：使用官方 Docker 镜像，或带原生模块构建，让瑞士星历能够加载，然后重启。',
   'charts.eph.fixFiles': '处理办法：删除或替换下面标为“被拒绝”的文件，然后重启服务器。',
-  'charts.eph.filesTitle': '可选数据文件',
+  'charts.eph.filesTitle': '数据文件',
+  'charts.eph.years': '行星和月亮在 {planets} 这些年份里按数据文件计算。凯龙星和小行星：{asteroids}。',
+  'charts.eph.range': '{from} 年至 {to} 年',
+  'charts.eph.rangeSep': '、',
+  'charts.eph.yearsNone': '没有年份',
+  'charts.eph.outside':
+    '日期在这些年份之外时，行星改用内置模式计算（精度略低），凯龙星和小行星不可用；星盘会如实说明。',
   'charts.eph.files':
-    '内置模式不需要任何文件。若要凯龙星、谷神星、智神星、婚神星、灶神星，以及更高的精度，请从 Astrodienst（astro.com/swisseph）下载瑞士星历文件 sepl_18.se1、semo_18.se1 和 seas_18.se1，放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。',
-  'charts.eph.none': 'ephemeris/ 文件夹里没有找到数据文件。',
-  'charts.eph.file': '{status, select, used {使用中} rejected {被拒绝（{reason}）} other {已忽略}}',
+    '本服务器已附带 1800 至 2399 年的标准瑞士星历文件，无需另行下载。若要更多年份或其他小行星文件，请从瑞士星历网站下载，放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。该文件夹里的文件优先读取，同名文件会取代随附的文件。',
+  'charts.eph.get': '到瑞士星历网站获取更多年份和小行星文件',
+  'charts.eph.none': '没有加载任何数据文件。',
+  'charts.eph.file':
+    '{status, select, used {使用中} rejected {被拒绝（{reason}）} other {已忽略{has, select, yes {（{reason}）} other {}}}}',
+  'charts.eph.from': '{source, select, bundled {随服务器附带} other {来自你的数据文件夹}}',
+  'charts.eph.fileYears': '{range}',
   'charts.eph.reason.not_a_regular_file': '不是普通文件',
   'charts.eph.reason.too_large': '太大',
   'charts.eph.reason.empty': '是空的',
@@ -358,6 +368,8 @@ export default {
   'charts.wheel.sign.aries': '白羊',
   'charts.wheel.sign.taurus': '金牛',
   'charts.wheel.sign.gemini': '双子',
+  'charts.eph.reason.overridden': '被你的同名文件取代',
+  'charts.eph.reason.unreadable': '瑞士星历库无法读取它',
   'charts.wheel.sign.cancer': '巨蟹',
   'charts.wheel.sign.leo': '狮子',
   'charts.wheel.sign.virgo': '处女',

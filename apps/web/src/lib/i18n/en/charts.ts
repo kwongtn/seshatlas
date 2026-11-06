@@ -358,17 +358,28 @@ export default {
   'charts.eph.degraded':
     'The Swiss Ephemeris is not in use{reason, select, swisseph_load_failed { because its native module did not load on this server} other {}}. Houses, lunar nodes, Lilith, Chiron and the sidereal zodiac are not available, and a chart that needs them says so.',
   'charts.eph.rejected':
-    '{count, plural, one {# data file in the ephemeris/ folder was rejected} other {# data files in the ephemeris/ folder were rejected}}, so none of the files in that folder are used. The Swiss Ephemeris runs in its built-in mode instead: houses, lunar nodes, Lilith and the sidereal zodiac still work, but Chiron and the asteroids need the data files.',
+    '{count, plural, one {# data file in the ephemeris/ folder was rejected} other {# data files in the ephemeris/ folder were rejected}}, so none of the files in that folder are used. The files that ship with the server are read instead; if they are missing too, the Swiss Ephemeris runs in its built-in mode: houses, lunar nodes, Lilith and the sidereal zodiac still work, but Chiron and the asteroids need the data files.',
   'charts.eph.fixLoad':
     'What to do: run the official Docker image, or build with the native modules, so the Swiss Ephemeris can load; then restart.',
   'charts.eph.fixFiles':
     'What to do: remove or replace the files marked rejected below, then restart the server.',
-  'charts.eph.filesTitle': 'Optional data files',
+  'charts.eph.filesTitle': 'Data files',
+  'charts.eph.years':
+    'Planets and the Moon are calculated from the data files for the years {planets}. Chiron and the asteroids: {asteroids}.',
+  'charts.eph.range': '{from} to {to}',
+  'charts.eph.rangeSep': ', ',
+  'charts.eph.yearsNone': 'no years',
+  'charts.eph.outside':
+    'For a date outside those years the planets come from the built-in mode, which is a little less precise, and Chiron and the asteroids are not available; a chart says so.',
   'charts.eph.files':
-    'The built-in mode needs no files. For Chiron, Ceres, Pallas, Juno and Vesta, and more precision, download the Swiss Ephemeris files sepl_18.se1, semo_18.se1 and seas_18.se1 from Astrodienst (astro.com/swisseph), put them in the ephemeris/ folder inside this server’s data folder, and restart the server.',
-  'charts.eph.none': 'No data files were found in the ephemeris/ folder.',
+    'The standard Swiss Ephemeris files for 1800 to 2399 ship with this server, so nothing needs to be downloaded. For more years or other asteroid files, download them from the Swiss Ephemeris site, put them in the ephemeris/ folder inside this server’s data folder, and restart the server. Files there are read first and replace a shipped file of the same name.',
+  'charts.eph.get': 'Get more years and asteroid files from the Swiss Ephemeris site',
+  'charts.eph.none': 'No data files are loaded.',
   'charts.eph.file':
-    '{status, select, used {in use} rejected {rejected ({reason})} other {ignored}}',
+    '{status, select, used {in use} rejected {rejected ({reason})} other {ignored{has, select, yes { ({reason})} other {}}}}',
+  'charts.eph.from':
+    '{source, select, bundled {ships with the server} other {from your data folder}}',
+  'charts.eph.fileYears': 'years {range}',
   'charts.eph.reason.not_a_regular_file': 'not a regular file',
   'charts.eph.reason.too_large': 'too large',
   'charts.eph.reason.empty': 'empty',
@@ -387,6 +398,8 @@ export default {
   'charts.wheel.sign.aries': 'Ari',
   'charts.wheel.sign.taurus': 'Tau',
   'charts.wheel.sign.gemini': 'Gem',
+  'charts.eph.reason.overridden': 'replaced by your file of the same name',
+  'charts.eph.reason.unreadable': 'the Swiss library could not read it',
   'charts.wheel.sign.cancer': 'Can',
   'charts.wheel.sign.leo': 'Leo',
   'charts.wheel.sign.virgo': 'Vir',

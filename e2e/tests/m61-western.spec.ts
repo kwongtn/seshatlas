@@ -314,31 +314,101 @@ test.describe('without the Swiss Ephemeris', () => {
   });
 });
 
-test('a rejected data file: the Swiss Ephemeris still runs (built-in mode), and Settings must not say it is not in use', async ({
+test('the data files that ship with the server: Settings shows them, their years and a safe link, and Chiron works out of the box (ADR-0057)', async ({
+  page,
+  diary,
+}) => {
+  const status = await ephemeris(diary);
+  test.skip(status.backend !== 'swiss', 'the Swiss Ephemeris is not running here');
+  expect(status).toMatchObject({
+    mode: 'files',
+    asteroids_available: true,
+    planet_years: [{ from: 1800, to: 2399 }],
+    asteroid_years: [{ from: 1800, to: 2399 }],
+  });
+  expect(status).not.toHaveProperty('reason');
+  expect(status.data_files.map((f) => [f.name, f.source, f.status])).toEqual([
+    ['seas_18.se1', 'bundled', 'used'],
+    ['semo_18.se1', 'bundled', 'used'],
+    ['sepl_18.se1', 'bundled', 'used'],
+  ]);
+
+  await openApp(page, '/settings#charts');
+  const western = charts(page).getByRole('group', { name: 'Western chart' });
+  await expect(western).toContainText(
+    'Swiss Ephemeris 2.10.03, data files in use, houses available.',
+  );
+  await expect(western).toContainText('Chiron and the asteroids are available.');
+  await expect(western).toContainText(
+    'for the years 1800 to 2399. Chiron and the asteroids: 1800 to 2399.',
+  );
+  await expect(western).toContainText(
+    'seas_18.se1: in use (ships with the server, years 1800 to 2399)',
+  );
+  const more = western.getByRole('link', {
+    name: 'Get more years and asteroid files from the Swiss Ephemeris site',
+  });
+  await expect(more).toHaveAttribute('href', 'https://www.astro.com/ftp/swisseph/ephe/');
+  await expect(more).toHaveAttribute('target', '_blank');
+  await expect(more).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(more).toHaveAttribute('referrerpolicy', 'no-referrer');
+  // No longer greyed out waiting for a download.
+  await expect(western.getByRole('checkbox', { name: 'Chiron', exact: true })).toBeEnabled();
+
+  // A chart with Chiron: the row is there, with a sign and a degree.
+  await diary.send('PATCH', '/api/settings/charts', { western: { extra_bodies: ['chiron'] } });
+  const born = await senna(diary);
+  const tab = await westernTab(page, born.id);
+  const chiron = await cells(rowOf(tab.getByRole('table', { name: 'Natal planets' }), 'Chiron'));
+  expect(SIGNS).toContain(chiron[1]);
+  expect(chiron[2]).toMatch(/^\d{1,2}\.\d\d°$/);
+  // The page names the data; the stored payload (and the copied Markdown) also name the files that produced the numbers.
+  await expect(tab).toContainText('Ephemeris: swisseph 2.10.03 (swieph+seas)');
+  const { charts: all } = await diary.get<{
+    charts: { provider_id: string; payload: { ephemeris: Record<string, unknown> } | null }[];
+  }>(`/api/entities/${born.id}/charts`);
+  expect(all.find((c) => c.provider_id === 'western-astrology')?.payload?.ephemeris).toMatchObject({
+    data: 'swieph+seas',
+    files: ['seas_18.se1', 'semo_18.se1', 'sepl_18.se1'],
+    modes: ['swieph'],
+  });
+});
+
+test('a rejected data file in the data folder: the Swiss Ephemeris still runs on the bundled files, and Settings must not say it is not in use', async ({
   browser,
 }) => {
   const dataDir = await newDataDir();
   await mkdir(join(dataDir, 'ephemeris'));
-  await writeFile(join(dataDir, 'ephemeris', 'sepl_18.se1'), ''); // empty: rejected, the folder is not used
+  await writeFile(join(dataDir, 'ephemeris', 'sepl_18.se1'), ''); // empty: rejected, this folder is not used
   const server = await startServer({ dataDir });
   const context = await browser.newContext({ baseURL: server.url });
   const page = await context.newPage();
   try {
     const diary = new Diary(context.request, server.url);
     await diary.setup();
-    expect(await ephemeris(diary)).toMatchObject({
+    const status = await ephemeris(diary);
+    expect(status).toMatchObject({
       backend: 'swiss',
-      mode: 'moshier',
+      mode: 'files', // the files that ship with the server (ADR-0057) still answer
       houses_available: true,
+      asteroids_available: true,
       reason: 'ephemeris_files_rejected',
-      data_files: [{ name: 'sepl_18.se1', status: 'rejected', reason: 'empty' }],
     });
+    expect(status.data_files.map((f) => [f.name, f.source, f.status, f.reason])).toEqual([
+      ['sepl_18.se1', 'data_folder', 'rejected', 'empty'],
+      ['seas_18.se1', 'bundled', 'used', null],
+      ['semo_18.se1', 'bundled', 'used', null],
+      ['sepl_18.se1', 'bundled', 'used', null],
+    ]);
     await page.goto('/settings#charts');
     const western = charts(page).getByRole('group', { name: 'Western chart' });
     await expect(western).toContainText(
-      'Swiss Ephemeris 2.10.03, built-in mode, houses available.',
+      'Swiss Ephemeris 2.10.03, data files in use, houses available.',
     );
-    await expect(western).toContainText('sepl_18.se1: rejected (empty)');
+    await expect(western).toContainText('sepl_18.se1: rejected (empty) (from your data folder');
+    await expect(western).toContainText(
+      'sepl_18.se1: in use (ships with the server, years 1800 to 2399)',
+    );
     await expect(western.getByText('The Swiss Ephemeris is not in use')).toHaveCount(0);
     await expect(western).toContainText('1 data file in the ephemeris/ folder was rejected');
     await expect(western).toContainText(

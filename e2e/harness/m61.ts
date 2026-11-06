@@ -30,7 +30,9 @@ export interface EphemerisStatus {
   houses_available: boolean;
   asteroids_available: boolean;
   reason?: string;
-  data_files: { name: string; status: string; reason: string | null }[];
+  planet_years: { from: number; to: number }[];
+  asteroid_years: { from: number; to: number }[];
+  data_files: { name: string; source: string; status: string; reason: string | null }[];
 }
 
 export const ephemeris = (diary: Diary) => diary.get<EphemerisStatus>('/api/ephemeris');
