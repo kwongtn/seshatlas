@@ -612,4 +612,27 @@ export default {
   'charts.export.glyph.live': '改用可編輯的文字',
   'charts.export.leaves.text':
     '{mode, select, live {文字是真正的文字：其他程式可能用另一種字型顯示，也可以選取和搜尋。} png {文字已是圖片的一部分，所以無法選取或搜尋。} other {文字被畫成了圖形，所以無法選取或搜尋。只有標題和說明（供讀屏軟體使用）是普通文字。}}',
+  'charts.style.title': '外觀',
+  'charts.style.lead':
+    '星盤圖片的樣子。樣式只改變顏色、符號、線條粗細和少數簡短標籤，不會改變任何計算，也不屬於已儲存的星盤。',
+  'charts.style.family.western': '西方星盤',
+  'charts.style.family.ziwei': '紫微斗數',
+  'charts.style.family.bazi': '八字',
+  'charts.style.choose': '樣式',
+  'charts.style.default': '{name}（預設）',
+  'charts.style.version': '版本 {version}',
+  'charts.style.publisher': '釋出者：{publisher}',
+  'charts.style.licence': '許可：{spdx}',
+  'charts.style.fallback':
+    '你選擇的樣式「{wanted}」已不在，因此使用預設樣式。在這裡重新選擇一個樣式，這條提示就會消失。',
+  'charts.style.saved': '{family}的樣式：{name}。',
+  'charts.style.previewTitle': '{family}預覽',
+  'charts.style.previewNote': '這是虛構的示例星盤，不是任何人的出生資料。',
+  'charts.style.preview.light': '淺色',
+  'charts.style.preview.dark': '深色',
+  'charts.style.previewAlt': '虛構的{family}示例，樣式「{name}」，{theme}主題。',
+  'charts.style.previewFailed': '無法畫出預覽。',
+  'charts.style.fileNote':
+    '匯出的檔案和列印檢視使用樣式中寫明的顏色；匯出檔案的頁尾會寫明樣式及其版本。',
+  'charts.style.packsNote': '圖表樣式在「設定 · 圖表 · 外觀」中選擇。',
 } satisfies Record<string, string>;

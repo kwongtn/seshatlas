@@ -637,4 +637,29 @@ export default {
   'charts.export.glyph.live': '改用可编辑的文字',
   'charts.export.leaves.text':
     '{mode, select, live {文字是真正的文字：其他程序可能用另一种字体显示，也可以选取和搜索。} png {文字已是图片的一部分，所以无法选取或搜索。} other {文字被画成了图形，所以无法选取或搜索。只有标题和说明（供读屏软件使用）是普通文字。}}',
+
+  // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
+  'charts.style.title': '外观',
+  'charts.style.lead':
+    '星盘图片的样子。样式只改变颜色、符号、线条粗细和少数简短标签，不会改变任何计算，也不属于已保存的星盘。',
+  'charts.style.family.western': '西方星盘',
+  'charts.style.family.ziwei': '紫微斗数',
+  'charts.style.family.bazi': '八字',
+  'charts.style.choose': '样式',
+  'charts.style.default': '{name}（默认）',
+  'charts.style.version': '版本 {version}',
+  'charts.style.publisher': '发布者：{publisher}',
+  'charts.style.licence': '许可：{spdx}',
+  'charts.style.fallback':
+    '你选择的样式“{wanted}”已不在，因此使用默认样式。在这里重新选择一个样式，这条提示就会消失。',
+  'charts.style.saved': '{family}的样式：{name}。',
+  'charts.style.previewTitle': '{family}预览',
+  'charts.style.previewNote': '这是虚构的示例星盘，不是任何人的出生资料。',
+  'charts.style.preview.light': '浅色',
+  'charts.style.preview.dark': '深色',
+  'charts.style.previewAlt': '虚构的{family}示例，样式“{name}”，{theme}主题。',
+  'charts.style.previewFailed': '无法画出预览。',
+  'charts.style.fileNote':
+    '导出的文件和打印视图使用样式中写明的颜色；导出文件的页脚会写明样式及其版本。',
+  'charts.style.packsNote': '图表样式在“设置 · 图表 · 外观”中选择。',
 } satisfies Catalog<typeof en>;

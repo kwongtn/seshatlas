@@ -691,4 +691,29 @@ export default {
   'charts.export.glyph.live': 'Use editable text',
   'charts.export.leaves.text':
     '{mode, select, live {The text is real text: another program may show it in a different font, and it can be selected and searched.} png {The letters are part of the picture, so they cannot be selected or searched.} other {The letters are drawn as shapes, so they cannot be selected or searched. Only the title and description, which screen readers use, are plain text.}}',
+
+  // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
+  'charts.style.title': 'Appearance',
+  'charts.style.lead':
+    'How the chart pictures look. A style changes colours, symbols, line widths and a few short labels. It never changes a calculation, and it is not part of a stored chart.',
+  'charts.style.family.western': 'Western chart',
+  'charts.style.family.ziwei': '紫微斗数 · Zi Wei Dou Shu',
+  'charts.style.family.bazi': '八字 · Four Pillars',
+  'charts.style.choose': 'Style',
+  'charts.style.default': '{name} (default)',
+  'charts.style.version': 'Version {version}',
+  'charts.style.publisher': 'Publisher: {publisher}',
+  'charts.style.licence': 'Licence: {spdx}',
+  'charts.style.fallback':
+    'The style you chose, “{wanted}”, is not installed any more, so the default style is used. Choose a style here to stop seeing this note.',
+  'charts.style.saved': 'Style for the {family}: {name}.',
+  'charts.style.previewTitle': 'Preview of the {family}',
+  'charts.style.previewNote': 'A made-up sample chart, not anyone’s birth data.',
+  'charts.style.preview.light': 'Light',
+  'charts.style.preview.dark': 'Dark',
+  'charts.style.previewAlt': 'Made-up sample {family} in the style {name}, {theme} theme.',
+  'charts.style.previewFailed': 'The preview could not be drawn.',
+  'charts.style.fileNote':
+    'Exported files and the print view carry the style’s colours as written in it, and the footer of an export names the style and its version.',
+  'charts.style.packsNote': 'Chart styles are chosen in Settings, Charts, Appearance.',
 };
