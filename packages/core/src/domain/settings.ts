@@ -29,10 +29,18 @@ const unique = (xs: readonly string[]) => new Set(xs).size === xs.length;
  * Only a key the person set is passed to the provider (an explicit value beats the school's convention).
  */
 const orb = z.number().min(0).max(30);
+/** `auto` follows the interface language; the others are the languages every chart provider renders. */
+export const CHART_LANGUAGES = ['auto', 'zh-CN', 'zh-TW', 'en'] as const;
+export type ChartLanguageChoice = (typeof CHART_LANGUAGES)[number];
 /** A school, preset or body id of a chart-data pack (the pack's own ids: `[a-z][a-z0-9-]*`). */
 const packChoice = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/);
 const clearable = <T extends z.ZodType>(t: T) => t.nullable().optional();
 export const ChartSettingsInput = z.strictObject({
+  /**
+   * The language of the charts, apart from the interface (ADR-0058): the words of the chart (紫微 names, western labels,
+   * 八字 terms and the chart's table headers and notes) and the default of the copy. `auto` follows the interface.
+   */
+  language: clearable(z.enum(CHART_LANGUAGES)),
   ziwei: z
     .strictObject({
       algorithm: clearable(z.enum(['default', 'zhongzhou'])),
@@ -42,8 +50,8 @@ export const ChartSettingsInput = z.strictObject({
       horoscope_divide: clearable(z.enum(['normal', 'exact'])),
       age_divide: clearable(z.enum(['normal', 'birthday'])),
       gender_other_as: z.enum(['female', 'male']).nullable().optional(),
-      /** Names in the chart: `auto` is zh-TW for a zh-TW interface or bundle language, else zh-CN (iztro's English names are a free translation). */
-      language: z.enum(['auto', 'zh-CN', 'zh-TW', 'en']).optional(),
+      /** Legacy (ADR-0058): superseded by `charts.language`, and still honoured while that one is not set. */
+      language: clearable(z.enum(CHART_LANGUAGES)),
       /** A school of the active ziwei pack (ADR-0052); null or absent = the pack's default school. */
       school: clearable(packChoice),
     })
@@ -84,6 +92,8 @@ export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
 /** The group with every default applied (what `GET /api/settings/charts` returns, plus `explicit` and `packs`). */
 export const ChartSettings = z.strictObject({
+  /** The language of the charts as the person chose it (a pre-0058 `ziwei.language` shows here until `language` is set). */
+  language: z.enum(CHART_LANGUAGES),
   ziwei: z.strictObject({
     algorithm: z.enum(['default', 'zhongzhou']),
     fix_leap: z.boolean(),
@@ -92,7 +102,7 @@ export const ChartSettings = z.strictObject({
     horoscope_divide: z.enum(['normal', 'exact']),
     age_divide: z.enum(['normal', 'birthday']),
     gender_other_as: z.enum(['female', 'male']).nullable(),
-    language: z.enum(['auto', 'zh-CN', 'zh-TW', 'en']),
+    language: z.enum(CHART_LANGUAGES),
     school: packChoice.nullable(),
   }),
   bazi: z.strictObject({
@@ -121,6 +131,7 @@ export type ChartSettings = z.infer<typeof ChartSettings>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
+  language: 'auto',
   ziwei: {
     algorithm: 'default',
     fix_leap: true,
@@ -160,11 +171,30 @@ const given = <T extends object>(o: T | undefined) =>
     Object.entries(o ?? {}).filter(([, v]) => v !== undefined && v !== null),
   ) as Partial<T>;
 
+/** The chart language the person chose: `language`, else the pre-0058 `ziwei.language`, else `auto`. */
+export const chartLanguageChoice = (input: ChartSettingsInput | undefined): ChartLanguageChoice =>
+  input?.language ?? input?.ziwei?.language ?? 'auto';
+
+/**
+ * The language the charts are written in, for an interface language. `auto` is the interface language (English for
+ * a locale without chart words), so Traditional stays Traditional. Used by the page, the copy and the prompt variables.
+ */
+export function chartLanguageFor(
+  choice: ChartLanguageChoice,
+  uiLocale: string,
+): 'zh-CN' | 'zh-TW' | 'en' {
+  const want = choice === 'auto' ? uiLocale : choice;
+  if (/^zh[-_](TW|HK|MO|Hant)\b/i.test(want)) return 'zh-TW';
+  return /^zh\b/i.test(want) ? 'zh-CN' : 'en';
+}
+
 /** `input` over the defaults, key by key. */
 export function resolveChartSettings(input: ChartSettingsInput | undefined): ChartSettings {
   const d = DEFAULT_CHART_SETTINGS;
+  const language = chartLanguageChoice(input);
   return {
-    ziwei: { ...d.ziwei, ...given(input?.ziwei) } as ChartSettings['ziwei'],
+    language,
+    ziwei: { ...d.ziwei, ...given(input?.ziwei), language } as ChartSettings['ziwei'],
     bazi: { ...d.bazi, ...given(input?.bazi) } as ChartSettings['bazi'],
     western: {
       ...d.western,

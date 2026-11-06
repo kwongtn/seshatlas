@@ -16,7 +16,13 @@ export {
   resolveBaziOptions,
   tenGod,
 } from './bazi.js';
-export { type BaziVariables, baziVariables, renderBaziBody } from './bazi-render.js';
+export {
+  type BaziVariables,
+  baziVariables,
+  elementIn,
+  renderBaziBody,
+  tenGodIn,
+} from './bazi-render.js';
 export {
   type BirthFacts,
   type ChartCheck,

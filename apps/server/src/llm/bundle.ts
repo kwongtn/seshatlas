@@ -10,6 +10,7 @@ import {
   type BundleOptions,
   type BundlePlacement,
   type BundleResult,
+  chartLanguageChoice,
   chartPlaceMayLeave,
   chartsMayLeave,
   type DeckCard,
@@ -471,20 +472,23 @@ export async function renderReadingBundle(
   // ziwei, bazi and western charts of the querent, read at the reading's own instant (ADR-0047). They hold the
   // birth date and time: same gate as the `charts` section (profile none, or the keep-birth-data option).
   const birthOk = chartsMayLeave(resolution.profile, redactionOptions, coarsen);
+  // The chart language (ADR-0058) decides the words of the charts when the person chose one; `auto` keeps the chain.
+  const chartChoice = chartLanguageChoice(s.charts);
+  const chartChain = chartChoice === 'auto' ? chain : [chartChoice, ...chain];
   const chartVars = await chartVariables(
     app,
     s,
     entityChart,
     { at: reading.occurred_at, tz: reading.tz },
-    chain[0] ?? 'en',
+    chartChain[0] ?? 'en',
     !birthOk,
     !placeOk,
   );
   const charts = [...stored, ...chartVars.entries.flatMap((e) => (e.snapshot ? [e.snapshot] : []))];
-  const texts = (list: typeof snapshots, ids: readonly string[]) =>
+  const texts = (list: typeof snapshots, ids: readonly string[], via: readonly string[] = chain) =>
     ids.flatMap((id) => {
       const snap = list.find((x) => x.provider_id === id);
-      const t = snap && snapshotContextText(snap, chain);
+      const t = snap && snapshotContextText(snap, via);
       return t ? [t] : [];
     });
   const mine = personalNames(app, userId);
@@ -537,7 +541,10 @@ export async function renderReadingBundle(
     related: related.readings,
     calendar: texts(snapshots, ['lunar', 'moon']),
     astro: texts(snapshots, ['western-astrology']),
-    charts: texts(charts, ['lunar', 'moon', 'ziwei', 'bazi', 'western-astrology']),
+    charts: [
+      ...texts(charts, ['lunar', 'moon']),
+      ...texts(charts, ['ziwei', 'bazi', 'western-astrology'], chartChain),
+    ],
     variables: chartVars.values,
     attachments: attachmentNames(app, reading, coarsen),
     prompt: promptFor(app, userId, options, s, reading.method),

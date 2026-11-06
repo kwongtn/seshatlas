@@ -1,5 +1,9 @@
 // The options of each chart provider, from the person's settings and the chart-data pack in use (ADR-0054).
-import type { ChartSettingsInput, ProviderOptions } from '@seshatlas/core';
+import {
+  type ChartSettingsInput,
+  chartLanguageChoice,
+  type ProviderOptions,
+} from '@seshatlas/core';
 import type { AppContext } from '../context.js';
 import type { SettingsDoc } from '../settings/store.js';
 import { chartPack, packOptions } from './chart-packs.js';
@@ -23,9 +27,9 @@ const defined = <T extends object>(o: T | undefined) =>
 /**
  * The options of ONE provider (ADR-0054; before, one bag went to all three). Each gets its own settings group and the
  * files of its own chart-data pack; ziwei and bazi get a school only together with a pack that can hold it. Only keys
- * the person set are passed (an explicit value beats the school's convention, ADR-0052). `language` `auto` follows the
- * interface or bundle language: Traditional names for a Traditional locale, else zh-CN (iztro's English names are a
- * free translation, ADR-0046). The 晚子时 rule is the app setting `late_zi_next_day`: always passed to 紫微, and to
+ * the person set are passed (an explicit value beats the school's convention, ADR-0052). The chart language
+ * (`charts.language`, ADR-0058; before it `ziwei.language`) `auto` follows the interface or bundle language: Traditional
+ * names for a Traditional locale, else zh-CN (iztro's English names are a free translation, ADR-0046). The 晚子时 rule is the app setting `late_zi_next_day`: always passed to 紫微, and to
  * 八字 when it is on or when `bazi.late_zi_next_day` says otherwise.
  */
 export function chartOptionsFor(
@@ -37,7 +41,8 @@ export function chartOptionsFor(
   const pack = chartPack(app, s.method_packs?.active, id);
   const files = packOptions(pack);
   if (id === 'ziwei') {
-    const { school, language: lang = 'auto', ...rest } = defined(s.charts?.ziwei);
+    const { school, language: _legacy, ...rest } = defined(s.charts?.ziwei);
+    const lang = chartLanguageChoice(s.charts);
     return {
       late_zi_next_day: s.late_zi_next_day,
       ...rest,

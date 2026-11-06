@@ -84,6 +84,23 @@ describe('{{ziwei.*}}, {{bazi.*}} and {{western.*}} in a bundle', () => {
     expect(r.warnings.filter((w) => w.startsWith('Missing variable'))).toEqual([]);
   });
 
+  it('are written in the chart language when the person chose one, and unchanged on auto (ADR-0058)', async () => {
+    const alex = await entity('Cheng Lan');
+    const rid = await reading({ type: 'entity', id: alex.id });
+    const before = (await render(rid)).markdown;
+    expect(before).toContain('Natal chart (命盘)');
+    try {
+      await c.ok(c.patch('/api/settings/charts', { language: 'zh-TW' }));
+      const zhTw = (await render(rid)).markdown;
+      expect(zhTw).toContain('| 宮位 |'); // the chart's own table, in Traditional; the bundle's frame stays English
+      expect(zhTw).toContain('# Reading');
+      expect(before).not.toContain('| 宮位 |');
+    } finally {
+      await c.ok(c.patch('/api/settings/charts', { language: null }));
+    }
+    expect((await render(rid)).markdown).toBe(before);
+  });
+
   it('serves 八字 and western through a block of the owner that names them', async () => {
     const alex = await entity('Bao Ning');
     const rid = await reading({ type: 'entity', id: alex.id });

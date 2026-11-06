@@ -105,6 +105,15 @@ const tg = (name: string, lang: Lang) => {
   return lang === 1 ? t[0] : `${name} (${t[1]})`;
 };
 const el = (e: Element, lang: Lang) => (lang === 2 ? `${e} (${ELEMENT_EN[e]})` : e);
+
+const LANG_INDEX = { 'zh-CN': 0, 'zh-TW': 1, en: 2 } as const;
+/** A ten god written for the page in a chart language: as is, Traditional, or with its English gloss (ADR-0058). */
+export const tenGodIn = (name: string, language: keyof typeof LANG_INDEX): string =>
+  tg(name, LANG_INDEX[language]);
+/** An element (木 ...) written for the page in a chart language: English adds the gloss, Chinese stays as it is. */
+export const elementIn = (e: Element, language: keyof typeof LANG_INDEX): string =>
+  el(e, LANG_INDEX[language]);
+
 const counts = (c: Record<Element, number>, lang: Lang) =>
   (['木', '火', '土', '金', '水'] as const).map((e) => `${el(e, lang)} ${c[e]}`).join(', ');
 

@@ -89,9 +89,13 @@ function mergeCharts(
   old: ChartSettingsInput | undefined,
   body: ChartSettingsInput,
 ): ChartSettingsInput {
-  const out: Record<string, Record<string, unknown>> = {};
+  const out: Record<string, unknown> = {};
+  // The chart language (ADR-0058) sits beside the groups; null clears it. Sending it ends the old `ziwei.language` too.
+  const language = body.language === undefined ? old?.language : body.language;
+  if (language) out.language = language;
   for (const group of ['ziwei', 'bazi', 'western'] as const) {
     const merged = drop({ ...old?.[group], ...body[group] }) as Record<string, unknown>;
+    if (group === 'ziwei' && body.language !== undefined) delete merged.language;
     if (group === 'western') {
       const orbs = drop({ ...old?.western?.orbs, ...body.western?.orbs });
       if (Object.keys(orbs).length) merged.orbs = orbs;
