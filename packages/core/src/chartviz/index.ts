@@ -1,0 +1,57 @@
+// The chart scene: a pure, deterministic, browser-safe model of a chart picture (ADR-0064). Build a scene from a
+// payload (`buildWesternScene`), then draw it with Svelte or print it with `sceneToSvg`. No DOM, no randomness.
+export {
+  type AspectKind,
+  aspectKind,
+  CX,
+  CY,
+  layoutBodies,
+  MAJOR_ASPECTS,
+  norm360,
+  polar,
+  R,
+  radialLabel,
+  SIZE,
+  sectorPath,
+  shortName,
+  wheelAngle,
+} from './geometry.js';
+export { GLYPH_BOX, GLYPH_KEYS, GLYPH_STROKE, glyphPath, glyphStroke, hasGlyph } from './glyphs.js';
+export { MAX_PATH_BYTES, MAX_PATH_SEGMENTS, pathDataProblem } from './path-data.js';
+export {
+  type CircleNode,
+  type Density,
+  type GroupNode,
+  LAYER_NAMES,
+  type Layer,
+  type LayerName,
+  type LineNode,
+  makeScene,
+  type PathNode,
+  type RectNode,
+  type Role,
+  type Scene,
+  SceneError,
+  type SceneErrorCode,
+  type SceneNode,
+  sceneKeys,
+  type TextNode,
+  walkNodes,
+} from './scene.js';
+export {
+  FONT_STACK,
+  MAX_BYTES,
+  MAX_NODES,
+  MAX_TEXT_LENGTH,
+  MAX_TITLE_LENGTH,
+  type SvgOptions,
+  sceneToSvg,
+} from './svg.js';
+export { isTone, THEMES, type Theme, TONE_PALETTE, TONE_VAR, TONES, type Tone } from './tones.js';
+export {
+  ASPECT_STYLE,
+  buildWesternScene,
+  WESTERN_STRINGS_EN,
+  type WesternSceneOptions,
+  type WesternStrings,
+} from './western.js';
