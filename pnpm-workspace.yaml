@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+  - scripts
+  - e2e
+# pnpm blocks dependency install scripts by default; approve native modules here (pnpm approve-builds <pkg>).
+allowBuilds:
+  esbuild: true
+  sweph: false
