@@ -102,11 +102,19 @@ test('person → reading with @mention → entity page → consent gate → pseu
   // 5. Her consent, recorded on her page as her own statement.
   await refused.getByRole('link', { name: 'Record Clara Client’s consent' }).click();
   await expect(page).toHaveURL(new RegExp(`/entities/${clara.id}#consent$`));
-  const consent = page.getByRole('region', { name: 'Consent' });
+  // The link lands on the consent line inside "In exports" with Change already open.
+  const consent = page.locator('#consent');
+  const change = consent.getByRole('button', { name: 'Change' });
+  await expect(consent.getByRole('group', { name: 'No consent recorded' })).toBeVisible();
+  await expect(change).toHaveAttribute('aria-expanded', 'true');
   await consent.getByRole('radio', { name: 'Agrees to LLM export' }).check();
   await consent.getByLabel('Note').fill('Agreed by email');
   await consent.getByRole('button', { name: 'Record consent' }).click();
-  await expect(consent).toContainText('Agreed by email');
+  await expect(consent.getByRole('group', { name: 'Agreed to LLM export' })).toBeVisible();
+  await expect(change).toHaveAttribute('aria-expanded', 'false');
+  await expect(change).toBeFocused();
+  await consent.getByRole('button', { name: 'History' }).click();
+  await expect(consent.getByRole('list', { name: 'History' })).toContainText('Agreed by email');
 
   // 6. Export with pseudonyms: the clipboard holds the pseudonym, never the name or an alias.
   await openApp(page, `/readings/${readingId}/export`);

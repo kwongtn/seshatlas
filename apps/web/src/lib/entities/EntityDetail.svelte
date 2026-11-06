@@ -1,8 +1,8 @@
 <script lang="ts">
   // The entity page (SPEC §9, §10.5): who or what it is, its stories, the readings that name it,
-  // consent, derived charts, related entries and what has left the system about it. A trashed
-  // entity opens here too, read only, to be restored or deleted forever. Renaming never rewrites old
-  // text, so names in readings show as the server returns them.
+  // how it appears in exports (with its consent line: Change, History), derived charts, related entries and
+  // what has left the system about it. A trashed entity opens here too, read only, to be restored or deleted
+  // forever. Renaming never rewrites old text, so names in readings show as the server returns them.
   import type { EntityDetail } from '@seshatlas/core';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -26,7 +26,6 @@
   import { toasts, toastUndo } from '../toast.svelte.js';
   import BirthDates from './BirthDates.svelte';
   import ConsentBadge from './ConsentBadge.svelte';
-  import ConsentSection from './ConsentSection.svelte';
   import EntityPurgeDialog from './EntityPurgeDialog.svelte';
   import { formatBytes } from './entity.js';
   import InExportsSection from './InExportsSection.svelte';
@@ -258,9 +257,7 @@
       {/if}
     </section>
 
-    <InExportsSection {entity} consent={d.consent} readonly={trashed} onrecorded={detail.retry} />
-
-    <ConsentSection {entity} consent={d.consent} {tz} readonly={trashed} onrecorded={detail.retry} />
+    <InExportsSection {entity} consent={d.consent} {tz} readonly={trashed} onrecorded={detail.retry} />
 
     {#if calendar.length}
       <SkyPanel

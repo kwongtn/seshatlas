@@ -222,24 +222,35 @@ describe('EntityDetail', () => {
       },
     });
     render(EntityDetail, { id: ID });
-    const consent = await screen.findByRole('region', { name: 'Consent' });
-    expect(consent).toHaveAttribute('id', 'consent');
-    expect(within(consent).getByText('No consent recorded')).toBeInTheDocument();
+    // Consent lives in "In exports": a status line with Change and History, both closed at first.
+    const consent = await screen.findByRole('group', { name: 'No consent recorded' });
+    expect(consent.closest('#consent')).toBe(document.getElementById('consent'));
+    expect(screen.queryByRole('region', { name: 'Consent' })).not.toBeInTheDocument();
     expect(within(consent).getByText(/is a client and no consent is recorded/)).toBeInTheDocument();
-    expect(within(consent).getByText(/This records Alex Tan’s own statement/)).toBeInTheDocument();
+    const change = within(consent).getByRole('button', { name: 'Change' });
+    const historyButton = within(consent).getByRole('button', { name: 'History' });
+    expect(change).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('combobox', { name: 'Minimum redaction' })).not.toBeInTheDocument();
+    await user.click(change);
+    expect(change).toHaveAttribute('aria-expanded', 'true');
+    const panel = screen.getByRole('form', { name: 'Record what they said' });
+    expect(document.getElementById(change.getAttribute('aria-controls') ?? '')).toContainElement(
+      panel,
+    );
+    expect(within(panel).getByText(/This records Alex Tan’s own statement/)).toBeInTheDocument();
 
-    const floor = within(consent).getByRole('combobox', { name: 'Minimum redaction' });
+    const floor = within(panel).getByRole('combobox', { name: 'Minimum redaction' });
     expect([...floor.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
       'Pseudonyms for people',
       'Remove people',
     ]);
     expect(floor).toHaveAccessibleDescription(/never sent as written/);
     await user.selectOptions(floor, 'strip');
-    const when = within(consent).getByLabelText('When they said it');
+    const when = within(panel).getByLabelText('When they said it');
     await user.clear(when);
     await user.type(when, '2026-10-30T10:15');
-    await user.type(within(consent).getByRole('textbox', { name: /Note/ }), 'Agreed by email');
-    await user.click(within(consent).getByRole('button', { name: 'Record consent' }));
+    await user.type(within(panel).getByRole('textbox', { name: /Note/ }), 'Agreed by email');
+    await user.click(within(panel).getByRole('button', { name: 'Record consent' }));
 
     await waitFor(() => expect(fake.callsTo('POST /api/entities/:id/consent')).toHaveLength(1));
     expect(fake.callsTo('POST /api/entities/:id/consent')[0]?.input).toMatchObject({
@@ -250,17 +261,22 @@ describe('EntityDetail', () => {
         note: 'Agreed by email',
       },
     });
-    expect(await within(consent).findByText('Agreed to LLM export')).toBeInTheDocument();
-    const history = within(consent).getByRole('list', { name: 'History' });
+    const agreed = await screen.findByRole('group', { name: 'Agreed to LLM export' });
+    // Saving closes Change and gives focus back to the button that opened it.
+    await waitFor(() => expect(change).toHaveAttribute('aria-expanded', 'false'));
+    expect(change).toHaveFocus();
+    await user.click(within(agreed).getByRole('button', { name: 'History' }));
+    const history = screen.getByRole('list', { name: 'History' });
     expect(history).toHaveTextContent('Agreed');
     expect(history).toHaveTextContent('Agreed by email');
+    expect(historyButton).toHaveAttribute('aria-expanded', 'true');
 
-    // "Does not agree" sends no redaction.
-    await user.click(within(consent).getByRole('radio', { name: 'Does not agree' }));
-    expect(
-      within(consent).queryByRole('combobox', { name: 'Minimum redaction' }),
-    ).not.toBeInTheDocument();
-    await user.click(within(consent).getByRole('button', { name: 'Record consent' }));
+    // "Does not agree" sends no redaction; opening Change closes History.
+    await user.click(within(agreed).getByRole('button', { name: 'Change' }));
+    expect(historyButton).toHaveAttribute('aria-expanded', 'false');
+    await user.click(screen.getByRole('radio', { name: 'Does not agree' }));
+    expect(screen.queryByRole('combobox', { name: 'Minimum redaction' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Record consent' }));
     await waitFor(() => expect(fake.callsTo('POST /api/entities/:id/consent')).toHaveLength(2));
     expect(fake.callsTo('POST /api/entities/:id/consent')[1]?.input).toHaveProperty('body', {
       llm_export: false,
@@ -379,6 +395,8 @@ describe('EntityDetail', () => {
     await user.click(await screen.findByRole('button', { name: 'Move to trash' }));
     expect(await screen.findByText(/This entry is in the trash/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Record consent' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'History' })).toBeInTheDocument();
     const undo = toasts.items.find((i) => i.action);
     expect(undo?.message).toBe('Moved Alex Tan to the trash.');
     await undo?.action?.run();
@@ -493,16 +511,23 @@ describe('EntityDetail', () => {
     expect(await axeViolations()).toEqual([]);
   }, 20_000);
 
-  it('has no axe violations, in English and Chinese', async () => {
+  it('has no axe violations, in English and Chinese, with Change and with History open', async () => {
+    const user = userEvent.setup();
     api(fullDetail);
     const { unmount } = render(EntityDetail, { id: ID });
     await screen.findByRole('heading', { level: 1, name: 'Alex Tan' });
+    expect(await axeViolations()).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Change' }));
+    expect(await axeViolations()).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'History' }));
     expect(await axeViolations()).toEqual([]);
     unmount();
     settingsStore.reset();
     api(fullDetail, {}, 'zh-CN');
     render(EntityDetail, { id: ID });
-    expect(await screen.findByRole('heading', { name: '同意' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: '更改' }));
+    expect(await axeViolations()).toEqual([]);
+    await user.click(screen.getByRole('button', { name: '历史' }));
     expect(await axeViolations()).toEqual([]);
   }, 20_000);
 });

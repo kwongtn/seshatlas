@@ -8,7 +8,7 @@ import { installFakeApi } from '../../test/fake-api.js';
 import { i18n } from '../i18n/index.svelte.js';
 import { toasts } from '../toast.svelte.js';
 import InExportsSection from './InExportsSection.svelte';
-import { AT, entityDetail, entityView } from './test-fixtures.js';
+import { AT, entityDetail, entityView, TZ } from './test-fixtures.js';
 
 const record = (floor: 'none' | 'pseudonymize' | 'strip', llm_export = true) => ({
   llm_export,
@@ -24,6 +24,7 @@ function setup(entity = entityView(), readonly = false) {
   render(InExportsSection, {
     entity,
     consent: entityDetail(entity).consent,
+    tz: TZ,
     readonly,
     onrecorded,
   });
@@ -96,6 +97,7 @@ describe('InExportsSection', () => {
     const { unmount } = render(InExportsSection, {
       entity,
       consent: entityDetail(entity).consent,
+      tz: TZ,
       onrecorded: vi.fn(),
     });
     expect(await axeViolations()).toEqual([]);

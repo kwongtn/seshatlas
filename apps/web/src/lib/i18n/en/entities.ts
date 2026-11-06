@@ -50,7 +50,7 @@ export default {
   'entities.consent.floor': 'Minimum redaction: {profile}',
   'entities.consent.profileHint':
     '{profile, select, none {names and stories go as written} pseudonymize {names and aliases become “{pseudonym}”, birth data is cut to the month} strip {their sections are left out and mentions become a role word in brackets} other {}}',
-  'entities.consent.title': 'Consent',
+  'entities.consent.change': 'Change',
   'entities.consent.formTitle': 'Record what they said',
   'entities.consent.formLead':
     'This records {name}’s own statement about their details going to a model, and when they made it. It is not a setting you choose for them. Record a new statement whenever it changes; earlier ones stay in the history.',

@@ -1,22 +1,24 @@
 <script lang="ts">
   // The entity page's "In exports" control (ADR-0024). Anyone who is not a client can be shown by
   // name, as a pseudonym or removed in text that leaves; a client is always at least a pseudonym, which
-  // the consent section below sets.
+  // the consent line below sets. That line (status, Change, History) lives here, not in a section of its own (ADR-0061).
   import type { EntityConsentState, EntityView, RedactionProfile } from '@seshatlas/core';
   import Button from '../components/Button.svelte';
   import { errorMessage } from '../errors.js';
   import { t } from '../i18n/index.svelte.js';
   import { toasts } from '../toast.svelte.js';
+  import ConsentStatus from './ConsentStatus.svelte';
   import ExportsChoice from './ExportsChoice.svelte';
   import { exportsFloor, recordExportsChoice } from './exports-choice.js';
 
   interface Props {
     entity: EntityView;
     consent: EntityConsentState;
+    tz: string;
     readonly?: boolean;
     onrecorded: () => void;
   }
-  let { entity, consent, readonly = false, onrecorded }: Props = $props();
+  let { entity, consent, tz, readonly = false, onrecorded }: Props = $props();
 
   const current = $derived(exportsFloor(entity));
   let picked = $state<RedactionProfile | null>(null);
@@ -67,6 +69,7 @@
       {/if}
     </form>
   {/if}
+  <ConsentStatus {entity} {consent} {tz} {readonly} {onrecorded} />
 </section>
 
 <style>

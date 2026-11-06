@@ -46,7 +46,7 @@ export default {
   'entities.consent.floor': '最低遮蔽：{profile}',
   'entities.consent.profileHint':
     '{profile, select, none {名字和故事按原樣匯出} pseudonymize {名字和別名換成「{pseudonym}」，出生資料只保留到月} strip {其相關段落被刪去，提及處換成方括號裡的關係詞} other {}}',
-  'entities.consent.title': '同意',
+  'entities.consent.change': '更改',
   'entities.consent.formTitle': '記錄對方的說法',
   'entities.consent.formLead':
     '這裡記錄的是{name}本人對其資料交給模型的表態，以及表態的時間。這不是你替對方做的設定。說法有變時就記錄一條新的；以前的記錄會保留在歷史中。',

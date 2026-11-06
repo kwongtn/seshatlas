@@ -92,3 +92,43 @@ test.describe('on a phone', () => {
     }
   });
 });
+
+// The consent line in "In exports" (ADR-0061): Change and History open in place, one at a time; axe stays clean
+// with either open, on a phone and on a desktop, and neither makes the page scroll sideways.
+for (const [size, viewport] of [
+  ['phone', { width: 390, height: 844 }],
+  ['desktop', { width: 1280, height: 900 }],
+] as const) {
+  test.describe(`consent panels on a ${size}`, () => {
+    test.use({ viewport });
+    test(`Change and History pass axe and fit (${size})`, async ({ page, diary }) => {
+      test.setTimeout(90_000);
+      const s = await seed(diary);
+      await openApp(page);
+      await page.goto(`/entities/${s.clara.id}`);
+      await settled(page);
+      const line = page.locator('#consent');
+      for (const name of ['Change', 'History']) {
+        const button = line.getByRole('button', { name });
+        await button.click();
+        await expect(button).toHaveAttribute('aria-expanded', 'true');
+        await button.scrollIntoViewIfNeeded();
+        expect.soft(await serious(page), `${name} open on a ${size}`).toEqual([]);
+        expect
+          .soft(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+            `${name} open on a ${size}: no sideways scrolling`,
+          )
+          .toBe(true);
+      }
+      // Keyboard only: Esc closes Change and focus returns to the button that opened it.
+      const change = line.getByRole('button', { name: 'Change' });
+      await change.focus();
+      await page.keyboard.press('Enter');
+      await expect(line.getByRole('radio', { name: 'Agrees to LLM export' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(change).toHaveAttribute('aria-expanded', 'false');
+      await expect(change).toBeFocused();
+    });
+  });
+}

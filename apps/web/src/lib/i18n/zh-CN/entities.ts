@@ -50,7 +50,7 @@ export default {
   'entities.consent.floor': '最低脱敏：{profile}',
   'entities.consent.profileHint':
     '{profile, select, none {名字和故事按原样导出} pseudonymize {名字和别名换成“{pseudonym}”，出生资料只保留到月} strip {其相关段落被删去，提及处换成方括号里的关系词} other {}}',
-  'entities.consent.title': '同意',
+  'entities.consent.change': '更改',
   'entities.consent.formTitle': '记录对方的说法',
   'entities.consent.formLead':
     '这里记录的是{name}本人对其资料交给模型的表态，以及表态的时间。这不是你替对方做的设置。说法有变时就记录一条新的；以前的记录会保留在历史中。',
