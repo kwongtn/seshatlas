@@ -1,0 +1,156 @@
+// The picture dialog's explanations without the screen (ADR-0073): which choices the gates forbid (the same core functions the
+// server uses), the plain reason for each problem the route answers, and the options a picture publishes.
+import { AppError, type Settings } from '@seshatlas/core';
+import { describe, expect, it } from 'vitest';
+import { settings } from '../../test/fixtures.js';
+import { EXPORT_KINDS, exportGates, reasonOf } from './export.js';
+import { exportOptions, type PictureState } from './picture-state.svelte.js';
+
+const profile = (
+  file: Settings['redaction_defaults']['file'],
+  options: Partial<Settings['redaction_options']> = {},
+) =>
+  settings({
+    redaction_defaults: { clipboard: 'none', file },
+    redaction_options: {
+      keep_birth_data: false,
+      keep_locations: false,
+      coarsen_dates: null,
+      ...options,
+    },
+  });
+const floor = (redaction_min: 'none' | 'pseudonymize' | 'strip') => ({ redaction_min });
+
+describe('exportGates (the same rules as the server)', () => {
+  it('lets everything out under none', () => {
+    expect(exportGates(floor('none'), profile('none'))).toEqual({
+      profile: 'none',
+      charts: true,
+      why: null,
+      place: true,
+    });
+  });
+  it('a pseudonymised file keeps charts home until the birth data is kept, and the place until places are kept', () => {
+    expect(exportGates(floor('none'), profile('pseudonymize'))).toMatchObject({
+      charts: false,
+      why: 'birth',
+      place: false,
+    });
+    expect(
+      exportGates(floor('none'), profile('pseudonymize', { keep_birth_data: true })),
+    ).toMatchObject({ charts: true, place: false });
+    expect(
+      exportGates(
+        floor('none'),
+        profile('pseudonymize', { keep_birth_data: true, keep_locations: true }),
+      ),
+    ).toMatchObject({ charts: true, place: true });
+  });
+  it("a person's own floor makes it stricter, and strip never lets a chart out", () => {
+    expect(exportGates(floor('pseudonymize'), profile('none'))).toMatchObject({
+      profile: 'pseudonymize',
+      charts: false,
+    });
+    expect(
+      exportGates(floor('none'), profile('strip', { keep_birth_data: true, keep_locations: true })),
+    ).toMatchObject({ profile: 'strip', charts: false, why: 'strip' });
+  });
+  it('month-only dates keep charts home even where the birth data is kept', () => {
+    expect(
+      exportGates(
+        floor('none'),
+        profile('pseudonymize', { keep_birth_data: true, coarsen_dates: 'month' }),
+      ),
+    ).toMatchObject({ charts: false, why: 'coarse' });
+  });
+  it('claims nothing while the settings are not loaded', () => {
+    expect(exportGates(floor('strip'), null)).toMatchObject({ charts: true, place: true });
+  });
+});
+
+describe('reasonOf', () => {
+  const gates = exportGates(floor('none'), profile('pseudonymize'));
+  const problem = (code: ConstructorParameters<typeof AppError>[0], finding?: string) =>
+    new AppError(code, {
+      detail: 'English detail',
+      ...(finding ? { errors: [{ code: finding, detail: 'd' }] } : {}),
+    });
+  it.each([
+    [
+      'CONSENT_REQUIRED',
+      'HEADER_WITHHELD',
+      'charts.export.refused.header',
+      ['privacy', 'defaults'],
+    ],
+    [
+      'CONSENT_REQUIRED',
+      'CHARTS_WITHHELD',
+      'charts.export.refused.birth',
+      ['exports', 'privacy', 'defaults'],
+    ],
+    ['CONSENT_REQUIRED', 'CONSENT_REQUIRED', 'charts.export.refused.consent', ['consent']],
+    ['VALIDATION_FAILED', 'EXPORT_TOO_MANY_NODES', 'charts.export.err.tooBig', []],
+    ['VALIDATION_FAILED', 'EXPORT_TOO_LARGE', 'charts.export.err.tooBig', []],
+    ['SERVICE_UNAVAILABLE', 'EXPORT_TIMEOUT', 'charts.export.err.slow', []],
+    ['VALIDATION_FAILED', 'EXPORT_SCENE_REFUSED', 'charts.export.err.scene', []],
+    ['VALIDATION_FAILED', 'CHART_NOT_COMPUTABLE', 'charts.export.err.calc', []],
+    ['NETWORK_ERROR', undefined, 'charts.export.err.network', []],
+    ['INTERNAL', undefined, 'charts.export.err.other', []],
+  ] as const)('%s %s', (code, finding, key, fixes) => {
+    const r = reasonOf(problem(code, finding), gates, 'Ada');
+    expect(r.key).toBe(key);
+    expect(r.fixes).toEqual(fixes);
+  });
+  it('knows why a chart stays home and names the person only for the words', () => {
+    expect(reasonOf(problem('CONSENT_REQUIRED', 'CHARTS_WITHHELD'), gates, 'Ada').params).toEqual({
+      why: 'birth',
+      name: 'Ada',
+    });
+  });
+  it('anything that is not an AppError is the generic failure, never its message', () => {
+    expect(reasonOf(new Error('secret'), gates, 'Ada')).toMatchObject({
+      key: 'charts.export.err.other',
+      refusal: false,
+    });
+  });
+});
+
+describe('what each tab can make, and the options a picture publishes', () => {
+  it('八字 has two pictures; the others one', () => {
+    expect(EXPORT_KINDS).toEqual({
+      'western-astrology': ['western'],
+      ziwei: ['ziwei'],
+      bazi: ['bazi-pillars', 'bazi-sky'],
+    });
+  });
+  const state: PictureState = {
+    western: { density: 'glyphs', layers: { signs: true, houses: false } },
+    ziwei: { period: 'decadal', layout: 'vertical', gods: true, flyFrom: 3 },
+    bazi: { order: 'rtl' },
+  };
+  it('are the live choices, and only those of the picture asked for', () => {
+    expect(exportOptions('western', state)).toEqual({
+      density: 'glyphs',
+      layers: { signs: true, houses: false },
+    });
+    expect(exportOptions('ziwei', state)).toEqual({
+      period: 'decadal',
+      layout: 'vertical',
+      gods: true,
+      fly_from: 3,
+    });
+    expect(exportOptions('bazi-pillars', state)).toEqual({ order: 'rtl' });
+    expect(exportOptions('bazi-sky', state)).toEqual({});
+  });
+  it('are the defaults (nothing) when no picture has published, and no 飞化 when nothing is pinned', () => {
+    expect(exportOptions('western', undefined)).toEqual({});
+    expect(
+      exportOptions('ziwei', {
+        western: null,
+        bazi: null,
+        ziwei: { period: 'natal', layout: 'horizontal', gods: false },
+      }),
+    ).toEqual({ period: 'natal', layout: 'horizontal', gods: false });
+    expect(exportOptions('western', { western: null, ziwei: null, bazi: null })).toEqual({});
+  });
+});
