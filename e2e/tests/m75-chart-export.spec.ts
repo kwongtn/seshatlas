@@ -3,6 +3,8 @@
 // The file is checked as a stranger would read it: no script, no link, no data-* attribute, not the person's name, not the
 // birth date or time. A person whose birth place may not leave gets the planets-only wheel and a greyed-out full header; a
 // client who has not allowed exports gets the reason and the way to fix it, and no file. axe in both themes and languages.
+// Since M7.6 the default text is drawn as shapes (a file has no words to grep), so the planets-only check asks for editable text,
+// where the words of the matrix can still be read; the SVG and PNG choices are in m76b-chart-export-formats.spec.ts.
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { type Diary, expect, openApp, test } from '../fixtures.js';
@@ -166,6 +168,9 @@ test('where the birth place may not leave: the full header is greyed out with wh
   await expect(box.getByText(/the file shows the planets only/)).toBeVisible();
   await expect(box.getByText(/The Ascendant and the Midheaven are in the picture/)).toHaveCount(0);
 
+  // Editable text, so the file's words can be read: outlined letters would make every grep below pass for nothing.
+  await box.getByRole('radio', { name: /^Editable text/ }).check();
+  await expect(box.getByRole('status')).toHaveText('Preview updated.');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     box.getByRole('button', { name: 'Download SVG' }).click(),
@@ -241,6 +246,12 @@ for (const [locale, scheme] of [
     await decoded(page);
     await still(dialog(page));
     expect.soft(await serious(page), `open (${locale}, ${scheme})`).toEqual([]);
+    // The PNG options (size, background) are on screen instead of the text choice.
+    await dialog(page).getByRole('radio', { name: 'PNG' }).check();
+    await expect(dialog(page).getByRole('radio', { name: /Transparent|透明/ })).toBeVisible();
+    await decoded(page);
+    await still(dialog(page));
+    expect.soft(await serious(page), `PNG options (${locale}, ${scheme})`).toEqual([]);
     await page.keyboard.press('Escape');
     await keepBirthButNotPlaces(diary);
     await page.reload();
