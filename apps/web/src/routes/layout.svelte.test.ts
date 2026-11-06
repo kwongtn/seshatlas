@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '#lib/api/client.svelte.js';
 import { i18n } from '#lib/i18n/index.svelte.js';
 import { settings as settingsStore } from '#lib/settings.svelte.js';
+import { page } from '$app/state';
 import { axeViolations } from '../test/axe.js';
 import { installFakeApi } from '../test/fake-api.js';
 import { loggedIn, settings } from '../test/fixtures.js';
@@ -271,5 +272,27 @@ describe('apps asking for more access, in the navigation', () => {
         screen.getByRole('link', { name: '待确认，1 条等你确认，2 个应用请求更多权限' }),
       ).toBeInTheDocument(),
     );
+  });
+});
+
+describe('the print view of a chart', () => {
+  it('is a bare page: the shell with its navigation is left out, and comes back on any other page', async () => {
+    installFakeApi({
+      'GET /api/session': () => loggedIn,
+      'GET /api/settings': () => settings(),
+      'GET /api/pending/count': () => ({ count: 0 }),
+    });
+    page.url = new URL(
+      'http://localhost/entities/0192f3b2-7c1e-7e00-8000-000000000001/chart/print?kind=western',
+    );
+    const view = render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    view.unmount();
+    page.url = new URL('http://localhost/entities/0192f3b2-7c1e-7e00-8000-000000000001');
+    render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0);
+    page.url = new URL('http://localhost/');
   });
 });

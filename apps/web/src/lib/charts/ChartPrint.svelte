@@ -96,13 +96,14 @@
 
 <svelte:head><title>{entity ? `${entity.name} · ${tabName}` : t('charts.print.link')} · Seshatlas</title></svelte:head>
 
-<main class="sheet" id="main" bind:this={sheet}>
+<main class="sheet" id="main">
   <div class="bar">
     <a class="back" href={back}>{t('charts.print.back')}</a>
     <Button variant="primary" onclick={() => window.print()}>{t('charts.print.button')}</Button>
     <p class="meta">{t('charts.print.note')}</p>
   </div>
 
+  <div class="paper" bind:this={sheet}>
   {#if detail.error && !detail.data}
     <ErrorState
       error={detail.error}
@@ -147,6 +148,7 @@
       />
     {/if}
   {/if}
+  </div>
 </main>
 
 <style>
@@ -164,6 +166,11 @@
     background: #fff;
     color: #000;
     min-height: 100dvh;
+  }
+  .paper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
   }
   .bar {
     display: flex;
@@ -213,22 +220,48 @@
   .sheet :global(.fig > :is(.controls, .zoom, .layers, .status, .keys, .skip-link)) {
     display: none;
   }
-  .sheet :global(.fig .stage) {
-    width: 100%;
-    max-width: 170mm;
-    min-width: 0;
+  /* On paper and on a screen as wide as paper the picture fits the sheet; a phone keeps it readable and scrolls it sideways. */
+  @media print, (min-width: 40rem) {
+    .sheet :global(.fig .stage) {
+      width: 100%;
+      max-width: 170mm;
+      min-width: 0;
+    }
+    /* A tall picture (the wheel with its aspect grid) is scaled to stay on one sheet under the header. */
+    .sheet :global(.fig .stage svg) {
+      max-height: 225mm;
+    }
+    .sheet :global(.scroll) {
+      overflow: visible;
+    }
   }
-  .sheet :global(.scroll) {
-    overflow: visible;
-  }
-  .sheet :global(figure),
+  /* Keep a picture or a table row whole, never the whole figure (a wheel with its grid is taller than a page). */
+  .sheet :global(.fig .stage),
   .sheet :global(tr) {
     break-inside: avoid;
   }
+  .sheet :global(figcaption) {
+    break-after: avoid;
+  }
+  /* The chips are a way to pin on screen; on paper only the picture and the tables count. */
+  .sheet :global(.chips) {
+    display: none;
+  }
+  /* A table is as wide as the paper and wraps its cells: a wide one must not run off the edge of the sheet. */
   .sheet :global(table) {
-    font-size: var(--fs-sm);
+    width: 100%;
+    font-size: var(--fs-xs);
+  }
+  .sheet :global(th),
+  .sheet :global(td) {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .sheet :global(:is(h2, h3, h4, caption)) {
+    break-after: avoid;
   }
   @media print {
+    :global(html),
     :global(body) {
       background: #fff;
     }

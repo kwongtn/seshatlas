@@ -301,6 +301,9 @@
     flex-direction: column;
     gap: var(--sp-2);
   }
+  .why p {
+    margin: 0;
+  }
   .foot {
     margin: 0;
     color: var(--c-ink-muted);

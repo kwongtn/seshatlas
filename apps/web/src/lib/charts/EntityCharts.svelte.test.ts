@@ -19,6 +19,7 @@ import { setUiLocale } from '../i18n/index.svelte.js';
 import { exportRecord, polyfillDialog } from '../llm/test-fixtures.svelte.js';
 import { settings as settingsStore } from '../settings.svelte.js';
 import EntityCharts from './EntityCharts.svelte';
+import { chooseChart } from './last-chart.svelte.js';
 import { ASOF, allOk, blocked, chartsFixture, ok } from './test-fixtures.js';
 
 polyfillDialog();
@@ -745,5 +746,55 @@ describe('the language of the charts', () => {
       expect(screen.getByRole('radio', { name: 'Same as interface' })).toBeChecked(),
     );
     expect(regionOf(await palaces())).toHaveAttribute('lang', 'en');
+  });
+});
+
+describe('the print view link and the remembered chart (M7.4)', () => {
+  it('each chart links to its print view with the date it is read at', async () => {
+    await setup();
+    await palaces();
+    const id = entityView().id;
+    const link = () => screen.getByRole('link', { name: 'Print view' });
+    expect(link()).toHaveAttribute('href', `/entities/${id}/chart/print?kind=ziwei&as_of=${ASOF}`);
+    await userEvent.click(screen.getByRole('tab', { name: '八字 · Four Pillars' }));
+    await waitFor(() =>
+      expect(link()).toHaveAttribute('href', `/entities/${id}/chart/print?kind=bazi&as_of=${ASOF}`),
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Western natal' }));
+    await waitFor(() =>
+      expect(link()).toHaveAttribute(
+        'href',
+        `/entities/${id}/chart/print?kind=western&as_of=${ASOF}`,
+      ),
+    );
+  });
+
+  it('opens on the chart last looked at, and remembers a tab the person picks', async () => {
+    localStorage.setItem('seshatlas.charts.last', 'bazi');
+    await setup();
+    expect(await screen.findByRole('tab', { name: '八字 · Four Pillars' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Western natal' }));
+    expect(localStorage.getItem('seshatlas.charts.last')).toBe('western-astrology');
+  });
+
+  it('a chart that cannot be had is not opened on, and "Open charts" on the card selects a tab from outside', async () => {
+    localStorage.setItem('seshatlas.charts.last', 'ziwei');
+    await setup({
+      states: [blocked('ziwei', 'gender_missing'), ok('bazi'), ok('western-astrology')],
+    });
+    expect(await screen.findByRole('tab', { name: '八字 · Four Pillars' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    chooseChart('western-astrology');
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Western natal' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    );
   });
 });
