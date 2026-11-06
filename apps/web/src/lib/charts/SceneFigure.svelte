@@ -18,7 +18,8 @@
     litKeys,
     type Mark,
     type MarkSpec,
-    readStored,
+    readLayerChoice,
+    type Shape,
     writeStored,
   } from './figure.js';
   import { chartT } from './language.js';
@@ -45,6 +46,14 @@
     pinned?: string | null;
     /** The narrowest the picture is drawn at 1x, in CSS px; a phone scrolls sideways instead of shrinking it. */
     minWidth?: number;
+    /** The widest it is drawn at 1x, in CSS px (default: 1.1 times `minWidth`). */
+    maxWidth?: number;
+    /** The layer choice, when the caller needs it too (the Western wheel rebuilds its scene when the grid or the ring is switched). Bind it. */
+    chosen?: Record<string, boolean> | undefined;
+    /** The keyboard help line, when the picture's keys differ from the generic ones. */
+    help?: string;
+    /** Under the picture: the caller's chips, a legend. It gets `pin`, which pins a mark like a click does (and says so in the live line). */
+    below?: Snippet<[(key: string) => void]>;
     /** The caller's own controls (period, layout ...), above the picture. */
     toolbar?: Snippet;
     /** A plain line under the figure, e.g. "calculation, not an interpretation". */
@@ -61,6 +70,10 @@
     storageKey,
     pinned = $bindable(null),
     minWidth,
+    maxWidth,
+    chosen = $bindable(),
+    help,
+    below,
     toolbar,
     note,
   }: Props = $props();
@@ -82,7 +95,20 @@
   const list = $derived(
     marks.flatMap((m): Mark[] => {
       const box = m.box ?? frameBox(scene, m.key);
-      return box ? [{ key: m.key, label: m.label, box: atLeast(box, 24 * unitsPerPx) }] : [];
+      if (!box) return [];
+      // A shape draws its own hit area; a line gets a 12 CSS px stroke. The box (grown to 24 CSS px) places the tooltip and hits.
+      const shape: Shape | undefined =
+        m.shape?.kind === 'line'
+          ? { ...m.shape, width: m.shape.width ?? 12 * (unitsPerPx || 1) }
+          : m.shape;
+      return [
+        {
+          key: m.key,
+          label: m.label,
+          box: atLeast(box, 24 * unitsPerPx),
+          ...(shape ? { shape } : {}),
+        },
+      ];
     }),
   );
 
@@ -92,6 +118,14 @@
   let focused = $state<string | null>(null);
   let dismissed = $state(false);
   let said = $state('');
+  // A mark that is gone (its layer was switched off) cannot stay pinned, hovered or focused: an element that leaves the
+  // page never blurs, and everything would stay dim for nothing.
+  $effect(() => {
+    const gone = (k: string | null) => k !== null && !list.some((m) => m.key === k);
+    if (gone(pinned)) pinned = null;
+    if (gone(focused)) focused = null;
+    if (gone(hovered)) hovered = null;
+  });
   const tabStop = $derived(list.some((m) => m.key === roving) ? roving : (list[0]?.key ?? null));
   /** The pinned mark stays lit whatever the pointer or the focus does; with none pinned, hover and focus preview. Esc ends a preview. */
   const active = $derived(pinned ?? (dismissed ? null : (hovered ?? focused)));
@@ -154,28 +188,23 @@
   });
 
   // ---- layer toggles, remembered per viewer ----
-  const layersKey = () => `seshatlas.charts.${storageKey}.layers`;
-  function readLayers(): Record<string, boolean> {
-    try {
-      const v: unknown = JSON.parse(readStored(layersKey()) ?? 'null');
-      if (typeof v !== 'object' || v === null) return {};
-      return Object.fromEntries(Object.entries(v).filter(([, on]) => typeof on === 'boolean'));
-    } catch {
-      return {};
-    }
-  }
-  let chosen = $state<Record<string, boolean>>(readLayers());
-  const isOn = (l: LayerToggle) => chosen[l.name] ?? l.on ?? true;
+  const stored = () => readLayerChoice(storageKey);
+  let own = $state<Record<string, boolean>>(stored());
+  const choice = $derived(chosen ?? own);
+  const isOn = (l: LayerToggle) => choice[l.name] ?? l.on ?? true;
   const hiddenLayers = $derived(layers.filter((l) => !isOn(l)).map((l) => l.name));
   function toggle(l: LayerToggle, on: boolean) {
-    chosen = { ...chosen, [l.name]: on };
-    writeStored(layersKey(), JSON.stringify(chosen));
+    const next = { ...choice, [l.name]: on };
+    if (chosen !== undefined) chosen = next;
+    else own = next;
+    writeStored(`seshatlas.charts.${storageKey}.layers`, JSON.stringify(next));
   }
 
   // ---- zoom: the container scrolls (ScrollRegion); the wheel is never taken over ----
   let zoom = $state<1 | 2>(1);
   $effect(() => {
     stage?.style.setProperty('--fig-min', `${minWidth ?? scene.width}px`);
+    stage?.style.setProperty('--fig-max', `${maxWidth ?? (minWidth ?? scene.width) * 1.1}px`);
   });
 
   function skip(e: MouseEvent) {
@@ -241,6 +270,7 @@
       {/if}
     </div>
   </ScrollRegion>
+  {#if below}{@render below(pin)}{/if}
   <p class="status" aria-live="polite" id="{uid}-status">{said}</p>
   {#if layers.length}
     <fieldset class="layers">
@@ -257,7 +287,7 @@
       {/each}
     </fieldset>
   {/if}
-  <p class="keys">{t('charts.fig.keys')}</p>
+  <p class="keys">{help ?? t('charts.fig.keys')}</p>
   {#if note}<p class="note">{note}</p>{/if}
 </figure>
 
@@ -269,6 +299,16 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
+  }
+  /* base.css parks a skip link 100px above its positioned parent, which here is the figure, in the middle of the page:
+     it must stay out of sight until it takes the focus. */
+  .skip-link:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
   .controls {
     display: flex;
@@ -291,7 +331,7 @@
     margin-inline: auto;
   }
   .stage.z1 {
-    width: max(var(--fig-min), min(100%, calc(var(--fig-min) * 1.1)));
+    width: max(var(--fig-min), min(100%, var(--fig-max)));
   }
   .stage.z2 {
     width: calc(var(--fig-min) * 2);

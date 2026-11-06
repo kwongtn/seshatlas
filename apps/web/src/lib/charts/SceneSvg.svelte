@@ -170,7 +170,22 @@
           onclick={() => onmarkpress?.(m.key)}
           onkeydown={(e) => onmarkkeydown?.(e, m.key)}
         >
-          <rect class="hit" x={num(m.box.x)} y={num(m.box.y)} width={num(m.box.w)} height={num(m.box.h)} />
+          {#if m.shape?.kind === 'line'}
+            <!-- A line mark: a ring along the line when focused or pinned, and an invisible wide stroke to hit. -->
+            <line class="ring" x1={num(m.shape.x1)} y1={num(m.shape.y1)} x2={num(m.shape.x2)} y2={num(m.shape.y2)} />
+            <line
+              class="hit-line"
+              x1={num(m.shape.x1)}
+              y1={num(m.shape.y1)}
+              x2={num(m.shape.x2)}
+              y2={num(m.shape.y2)}
+              stroke-width={num(m.shape.width ?? 12)}
+            />
+          {:else if m.shape?.kind === 'path'}
+            <path class="hit" d={m.shape.d} />
+          {:else}
+            <rect class="hit" x={num(m.box.x)} y={num(m.box.y)} width={num(m.box.w)} height={num(m.box.h)} />
+          {/if}
         </g>
       {/each}
     </g>
@@ -200,6 +215,25 @@
     stroke: none;
     pointer-events: all;
   }
+  /* An aspect line: the hit is a wide transparent stroke, the ring a thin accent line on top of it while focused or pinned. */
+  .hit-line {
+    fill: none;
+    stroke: transparent;
+    stroke-linecap: round;
+    pointer-events: stroke;
+  }
+  .ring {
+    display: none;
+    fill: none;
+    stroke: var(--c-accent);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .mark:focus-visible .ring,
+  .mark[aria-pressed='true'] .ring {
+    display: inline;
+  }
   .mark {
     cursor: pointer;
     outline: none;
@@ -223,18 +257,21 @@
   }
   /* High contrast: system colours; the lit and pinned marks are Highlight, and the lines keep their shape. */
   @media (forced-colors: active) {
-    .scene line,
-    .scene path,
-    .scene circle,
-    .scene rect {
+    .scene :is(line, path, circle, rect):not(.hit, .hit-line, .ring, [data-key$='.halo']) {
       stroke: CanvasText;
+    }
+    /* A halo is the picture's background under a glyph where it crosses lines: in these colours it stays the background. */
+    .scene [data-key$='.halo'] {
+      stroke: Canvas;
     }
     .scene text {
       fill: CanvasText;
     }
     .scene .lit :is(line, path, circle),
     .mark:focus-visible .hit,
-    .mark[aria-pressed='true'] .hit {
+    .mark:focus-visible .ring,
+    .mark[aria-pressed='true'] .hit,
+    .mark[aria-pressed='true'] .ring {
       stroke: Highlight;
     }
     .dim {

@@ -1,6 +1,16 @@
 // The pure part of the interactive picture: what is lit, the hit boxes, the remembered choices.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { atLeast, frameBox, litKeys, readStored, writeStored } from './figure.js';
+import {
+  atLeast,
+  frameBox,
+  litKeys,
+  pathBox,
+  pointBox,
+  readLayerChoice,
+  readStored,
+  unionBox,
+  writeStored,
+} from './figure.js';
 import { demo } from './figure-demo.js';
 
 describe('litKeys', () => {
@@ -63,5 +73,36 @@ describe('remembered choices', () => {
     });
     expect(readStored('k')).toBeNull();
     expect(() => writeStored('k', 'w')).not.toThrow();
+  });
+});
+
+describe('boxes and remembered layers', () => {
+  it('pathBox is the box of the points of a path, arcs by their end points', () => {
+    expect(pathBox('M10 20L30 5H50V40Z')).toEqual({ x: 10, y: 5, w: 40, h: 35 });
+    expect(pathBox('M0 0C10 -4 20 8 30 2')).toEqual({ x: 0, y: -4, w: 30, h: 12 });
+    expect(pathBox('M20 12A8 8 0 1 0 4 12Z')).toEqual({ x: 4, y: 12, w: 16, h: 0 });
+    expect(pathBox('Z')).toBeNull();
+    expect(pathBox('')).toBeNull();
+  });
+
+  it('unionBox holds all boxes, and pointBox is centred', () => {
+    expect(unionBox([])).toBeNull();
+    expect(unionBox([pointBox(0, 0, 1), { x: 5, y: 5, w: 2, h: 2 }])).toEqual({
+      x: -1,
+      y: -1,
+      w: 8,
+      h: 8,
+    });
+  });
+
+  it('readLayerChoice keeps booleans only and survives junk and blocked storage', () => {
+    localStorage.clear();
+    expect(readLayerChoice('x')).toEqual({});
+    localStorage.setItem('seshatlas.charts.x.layers', JSON.stringify({ a: true, b: 1, c: false }));
+    expect(readLayerChoice('x')).toEqual({ a: true, c: false });
+    localStorage.setItem('seshatlas.charts.x.layers', '[1');
+    expect(readLayerChoice('x')).toEqual({});
+    localStorage.setItem('seshatlas.charts.x.layers', 'null');
+    expect(readLayerChoice('x')).toEqual({});
   });
 });

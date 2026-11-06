@@ -5,10 +5,17 @@ import { walkNodes } from '@seshatlas/core/chartviz';
 
 export type Direction = 'Left' | 'Right' | 'Up' | 'Down' | 'Home' | 'End';
 export type Box = { x: number; y: number; w: number; h: number };
+/**
+ * The exact hit shape of a mark that a box would draw badly: an aspect line (an invisible wide stroke along it) or a
+ * ring sector. `width` is the stroke in scene units, filled in by SceneFigure from 12 CSS px.
+ */
+export type Shape =
+  | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; width?: number }
+  | { kind: 'path'; d: string };
 /** One focusable mark: `label` is the text of its row in the table twin; `box` is its hit area in scene units. */
-export type Mark = { key: string; label: string; box: Box };
-/** What a caller supplies for a mark; a missing `box` is the scene's `<key>.frame` rectangle. */
-export type MarkSpec = { key: string; label: string; box?: Box };
+export type Mark = { key: string; label: string; box: Box; shape?: Shape };
+/** What a caller supplies for a mark; a missing `box` is the scene's `<key>.frame` rectangle. `box` is also where the tooltip sits. */
+export type MarkSpec = { key: string; label: string; box?: Box; shape?: Shape };
 
 /** The key arrows (and Home, End) a navigator is asked about; any other key is not for it. */
 export const DIRECTION: Readonly<Record<string, Direction>> = {
@@ -66,6 +73,60 @@ export function litKeys(
   };
   for (const layer of scene.layers) for (const n of layer.nodes) visit(n, false);
   return lit;
+}
+
+/** The box around a point, `r` each way. */
+export const pointBox = (x: number, y: number, r: number): Box => ({
+  x: x - r,
+  y: y - r,
+  w: 2 * r,
+  h: 2 * r,
+});
+
+/** The smallest box holding all of `boxes` (none: null). */
+export function unionBox(boxes: readonly Box[]): Box | null {
+  if (boxes.length === 0) return null;
+  const x0 = Math.min(...boxes.map((b) => b.x));
+  const y0 = Math.min(...boxes.map((b) => b.y));
+  const x1 = Math.max(...boxes.map((b) => b.x + b.w));
+  const y1 = Math.max(...boxes.map((b) => b.y + b.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/**
+ * The box around the points of a path in the closed grammar of core (absolute commands, plain numbers): end and control
+ * points, not the bulge of an arc. Enough for a hit area and a tooltip place; null for a path without a point.
+ */
+export function pathBox(d: string): Box | null {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const m of d.matchAll(/([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/g)) {
+    const n = (m[2]?.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    // H and V give one coordinate; an arc (rx ry rotation large sweep x y) only its end point; the rest are x y pairs.
+    const [from, step] = m[1] === 'A' ? [5, 7] : [0, 2];
+    if (m[1] === 'H') xs.push(...n);
+    else if (m[1] === 'V') ys.push(...n);
+    else
+      for (let i = from; i + 1 < n.length; i += step) {
+        xs.push(n[i] as number);
+        ys.push(n[i + 1] as number);
+      }
+  }
+  if (xs.length === 0 || ys.length === 0) return null;
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+
+/** The layer toggles remembered for a chart (`seshatlas.charts.<storageKey>.layers`); storage can be blocked or junk, then none. */
+export function readLayerChoice(storageKey: string): Record<string, boolean> {
+  try {
+    const v: unknown = JSON.parse(readStored(`seshatlas.charts.${storageKey}.layers`) ?? 'null');
+    if (typeof v !== 'object' || v === null) return {};
+    return Object.fromEntries(Object.entries(v).filter(([, on]) => typeof on === 'boolean'));
+  } catch {
+    return {};
+  }
 }
 
 /** Reads a remembered choice; storage can be blocked, then there is none. */
