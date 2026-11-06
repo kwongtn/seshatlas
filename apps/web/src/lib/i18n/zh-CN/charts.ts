@@ -529,4 +529,15 @@ export default {
   'charts.zw.layout.vertical': '竖排',
   'charts.zw.gods': '显示神煞（博士、将前、岁前）',
   'charts.zw.fly': '被固定宫位的飞化线（其宫干把禄、权、科、忌飞到哪里）',
+
+  // The person page's chart card and the print view (M7.4, ADR-0072).
+  'charts.card.title': '命盘一览',
+  'charts.card.open': '打开排盘',
+  'charts.card.life': '命宫',
+  'charts.card.approx': '出生时间是大约值：时辰以及依赖时辰的内容可能不准。',
+  'charts.print.link': '打印视图',
+  'charts.print.button': '打印或存为 PDF',
+  'charts.print.back': '返回此人页面',
+  'charts.print.note':
+    '用于在纸上打印，或用浏览器存为 PDF。这是你自己的屏幕，不是导出：不会留下任何记录。姓名、出生资料和出生地与页面上显示的一样，请妥善保管打印件。',
 } satisfies Catalog<typeof en>;

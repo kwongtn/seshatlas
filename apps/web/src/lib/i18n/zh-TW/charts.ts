@@ -508,4 +508,13 @@ export default {
   'charts.zw.layout.vertical': '豎排',
   'charts.zw.gods': '顯示神煞（博士、將前、歲前）',
   'charts.zw.fly': '被固定宮位的飛化線（其宮幹把祿、權、科、忌飛到哪裡）',
+  'charts.card.title': '命盤一覽',
+  'charts.card.open': '開啟排盤',
+  'charts.card.life': '命宮',
+  'charts.card.approx': '出生時間是大約值：時辰以及依賴時辰的內容可能不準。',
+  'charts.print.link': '列印檢視',
+  'charts.print.button': '列印或存為 PDF',
+  'charts.print.back': '返回此人頁面',
+  'charts.print.note':
+    '用於在紙上列印，或用瀏覽器存為 PDF。這是你自己的螢幕，不是匯出：不會留下任何記錄。姓名、出生資料和出生地與頁面上顯示的一樣，請妥善保管列印件。',
 } satisfies Record<string, string>;

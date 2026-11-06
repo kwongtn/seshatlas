@@ -569,4 +569,15 @@ export default {
   'charts.zw.layout.vertical': 'Vertical',
   'charts.zw.gods': 'Show the 神煞 rows (博士, 将前, 岁前)',
   'charts.zw.fly': '飞化 lines from the pinned palace (where its stem sends 禄, 权, 科 and 忌)',
+
+  // The person page's chart card and the print view (M7.4, ADR-0072).
+  'charts.card.title': 'The chart at a glance',
+  'charts.card.open': 'Open charts',
+  'charts.card.life': '命宫 · life palace',
+  'charts.card.approx': 'Approximate birth time: the double hour and what depends on it may be wrong.',
+  'charts.print.link': 'Print view',
+  'charts.print.button': 'Print or save as PDF',
+  'charts.print.back': 'Back to the person',
+  'charts.print.note':
+    'For printing on paper or saving as a PDF with your browser. This is your own screen, not an export: nothing is recorded. The name, birth data and place appear as they do on the page, so keep the printout private.',
 };
