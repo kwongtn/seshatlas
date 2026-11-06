@@ -294,7 +294,8 @@
     .scene text {
       fill: CanvasText;
     }
-    .scene .lit :is(line, path, circle),
+    /* Not the halo of a lit glyph: it must stay the background, or the symbol becomes a solid blob (review P5). */
+    .scene .lit :is(line, path, circle):not([data-key$='.halo']),
     .mark:focus-visible .hit,
     .mark:focus-visible .ring,
     .mark[aria-pressed='true'] .hit,

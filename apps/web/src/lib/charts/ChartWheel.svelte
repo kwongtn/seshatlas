@@ -200,6 +200,23 @@
         name: aspectName(payload.labels, id, lang()),
       }));
   });
+  // The chips are ONE tab stop with a roving tabindex: the picture is one stop already, and up to 20 more between it and the layer
+  // switches help nobody (review P7). Left and Right, Home and End move between them; the ends stay put.
+  let chipKey = $state<string | null>(null);
+  const chipStop = $derived(
+    picture?.bodies.find((c) => c.key === chipKey)?.key ?? picture?.bodies[0]?.key ?? null,
+  );
+  function chipKeydown(e: KeyboardEvent) {
+    const move = { ArrowLeft: -1, ArrowRight: 1, Home: -Infinity, End: Infinity }[e.key];
+    if (move === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
+    const here = e.currentTarget as HTMLElement;
+    const all = [...(here.closest('ul')?.querySelectorAll<HTMLElement>('button') ?? [])];
+    const i = all.indexOf(here);
+    const next = all[Math.min(all.length - 1, Math.max(0, i + move))];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  }
 </script>
 
 {#snippet sample(style: AspectLook)}
@@ -224,6 +241,9 @@
               size="sm"
               variant={pinned === c.key ? 'primary' : 'secondary'}
               aria-pressed={pinned === c.key}
+              tabindex={chipStop === c.key ? 0 : -1}
+              onfocus={() => (chipKey = c.key)}
+              onkeydown={chipKeydown}
               onclick={() => pin(c.key)}
             >
               <span class="chip">

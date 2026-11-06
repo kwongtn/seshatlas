@@ -293,6 +293,31 @@ describe('the chips row', () => {
   });
 });
 
+describe('the chips as one tab stop (review P7)', () => {
+  it('puts one chip in the tab order, and the arrows, Home and End move between them (the ends stay put)', async () => {
+    show();
+    const group = screen.getByRole('group', { name: 'Pin a body' });
+    const chips = within(group).getAllByRole('button');
+    const inTabOrder = () => chips.filter((c) => c.tabIndex === 0);
+    expect(inTabOrder()).toEqual([chips[0]]);
+    (chips[0] as HTMLElement).focus();
+    await keys('{ArrowRight}');
+    expect(chips[1]).toHaveFocus();
+    expect(inTabOrder()).toEqual([chips[1]]);
+    await keys('{End}');
+    expect(chips.at(-1)).toHaveFocus();
+    await keys('{ArrowRight}');
+    expect(chips.at(-1)).toHaveFocus();
+    await keys('{Home}');
+    expect(chips[0]).toHaveFocus();
+    await keys('{ArrowLeft}');
+    expect(chips[0]).toHaveFocus();
+    // Enter still pins the focused chip.
+    await keys('{ArrowRight}{Enter}');
+    expect(chips[1]).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
 describe('the layers', () => {
   const box = (name: string | RegExp) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
 
