@@ -1,6 +1,7 @@
 # ADR-0051: Swiss Ephemeris backend and the western chart options
 
-Status: accepted, 2026-11-05. Owner decisions (2026-11-05): "You may use Swiss Ephemeris. This project will be AGPL too." and
+Status: accepted, 2026-11-05. Update 2026-11-06 ([ADR-0057](0057-bundled-swiss-ephemeris-data.md)): the optional data files described below now ship with the
+server (1800 to 2399), the owner's `ephemeris/` folder extends or overrides them. Owner decisions (2026-11-05): "You may use Swiss Ephemeris. This project will be AGPL too." and
 "Implement the famous conventional ones and allow user to choose. Make it open too so users can just swap in something they need if
 required." Extends ADR-0046 (houses were "not calculated" there). Code: `packages/core/src/providers/{ephemeris,ephemeris-astronomy,
 western,western-data,western-defaults,western-render}.ts`, `apps/server/src/ephemeris/`, the pack `packages/packs/methods/western-astrology/`.

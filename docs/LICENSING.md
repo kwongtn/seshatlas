@@ -65,8 +65,11 @@ AGPL-3.0-or-later (see "What the Swiss Ephemeris licence says" below). Consequen
 - Do **not** pin `sweph` to 2.10.0 or earlier: those releases were GPL-2.0, which cannot be combined with the
   AGPL-3.0. The 2.10.1 and later releases are AGPL-3.0 (or LGPL-3.0 for holders of a professional licence).
 - Swiss Ephemeris **data files** (`*.se1`, `*.sef` and so on, which the package does not include) are covered by
-  the same dual licence, so an AGPL deployment may ship them but must then offer them as part of the source. The
-  repository ships none today.
+  the same dual licence, so an AGPL deployment may ship them but must then offer them as part of the source. Since
+  ADR-0057 the repository ships three (`apps/server/ephemeris-data/`: `sepl_18.se1`, `semo_18.se1`, `seas_18.se1`, years
+  1800 to 2399), pinned by hash, with the Swiss Ephemeris licence notice beside them (`LICENSE-SWISSEPH`, also in
+  `THIRD-PARTY-NOTICES.txt`); they are part of the source offered under section 13. The "ephemeris" folder of the
+  upstream repository has no licence file of its own: the repository's `LICENSE` covers it.
 - A fork that wants to be non-AGPL (for example a closed hosted service) would need the Astrodienst professional
   licence **and** would have to replace the project's own AGPL terms, which only the copyright holders can do.
 

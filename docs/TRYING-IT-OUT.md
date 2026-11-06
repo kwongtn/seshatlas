@@ -187,13 +187,16 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
 
 30. **Choose a house system and see the houses (W7):** give a person a birth date, an exact birth time and a birth place with
     coordinates, then open Settings, **Charts**, **Western chart**. The first block says which ephemeris runs ("Swiss Ephemeris
-    2.10.03, built-in mode, houses available", or the plain reason it is not, and what to do) and how to add the optional data
-    files (the `ephemeris/` folder in the data folder, then a restart). Pick **Whole Sign** (each choice has one sentence; the
+    2.10.03, data files in use, houses available", or the plain reason it is not, and what to do), which data files are loaded and
+    the years they cover (the standard files for 1800 to 2399 ship with the server: nothing to download), and, under "Get more
+    years and asteroid files from the Swiss Ephemeris site" (a link to the official download page), where to put more of them (the
+    `ephemeris/` folder in the data folder, then a restart; yours are read first). Pick **Whole Sign** (each choice has one sentence; the
     default is marked), Save, and open the person's **Western natal** tab: the **Houses** table, the **Angles** (Ascendant,
     Midheaven, Descendant, IC, Vertex), each planet with its house, and an "Options used" line in the same words as the
     settings. Choose the sidereal zodiac with an ayanamsa, or the mean node, and watch "Options used" change. Without a
     birth place the planets are still shown and the page says exactly what is missing, with a link to the birth place field.
-    Chiron and the asteroids are greyed out with the reason until the data file is installed.
+    Chiron and the asteroids can be ticked out of the box; for a birth before 1800 or after 2399 the chart says they are outside the
+    years the data files cover (ADR-0057).
 
 31. **The chart wheel:** on the same tab a drawn wheel (houses from the cusps, the sign ring, planets with a retrograde mark,
     aspect lines that differ by colour and by dash) sits above the tables. It is a second view of the same numbers: screen
@@ -305,8 +308,8 @@ E2E_WEBKIT=1 corepack pnpm e2e --project=webkit   # the same in Safari's engine 
 ## 5. What is not built
 
 Hosted MCP connectors checked against real services (see `docs/MCP-CLIENTS.md`), professional/client sessions and reports (M9),
-offline writes and multi-user (M10). The western chart (M6.1) has no aspect patterns, no composite/synastry charts and no hourly transits; Chiron and the asteroids need the
-optional Swiss data file; the sidereal zodiac and houses need the Swiss Ephemeris (the official image has it). Not yet checked on a real phone, a Linux host, or any real hosted LLM client.
+offline writes and multi-user (M10). The western chart (M6.1) has no aspect patterns, no composite/synastry charts and no hourly transits; Chiron and the asteroids cover the years
+1800 to 2399 (the bundled Swiss data files; more years go in the data folder); the sidereal zodiac and houses need the Swiss Ephemeris (the official image has it). Not yet checked on a real phone, a Linux host, or any real hosted LLM client.
 Checked with Docker (OrbStack) on 2026-11-04: `deploy/Caddyfile` passes `caddy validate`, the image builds and runs as a
 non-root user with a read-only filesystem, and `/healthz` answers; MCP and the OAuth addresses answer 404 until you switch
 MCP on. Not run: the whole Caddy-plus-app stack with a real public domain and certificate.

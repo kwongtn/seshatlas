@@ -15,7 +15,7 @@ Running it for other people? Read [LICENSING.md](LICENSING.md) first: the AGPL a
 |---|---|---|
 | Replicas | **exactly one** instance, never two at once (also not during an update) | SQLite has one writer; two containers on one database corrupt it or lose writes |
 | `/data` | a **persistent, local block volume**, mounted read-write | the database (WAL mode), photos, packs, backups and the mirror live here |
-| `/data/ephemeris/` (optional) | `sepl_18.se1`, `semo_18.se1`, `seas_18.se1` from the Swiss Ephemeris distribution | more exact planets and Chiron, Ceres, Pallas, Juno, Vesta; without them the built-in theory runs (about 1 arcsecond). Read-only, read once at boot (restart after adding), never executed; each file must be a regular file (no link), not empty and under 16 MB, or the whole folder is ignored and Settings says so (ADR-0054) |
+| `/data/ephemeris/` (optional) | more Swiss Ephemeris files (`sepl_NN.se1`, `semo_NN.se1`, `seas_NN.se1`) for other years or asteroids, from the link in Settings, Charts | the standard set for 1800 to 2399 (`sepl_18`, `semo_18`, `seas_18`: planets, Moon, Chiron, Ceres, Pallas, Juno, Vesta) already ships in the image under `/app/server/ephemeris-data/`, hash-pinned, and the server never downloads anything (ADR-0057); outside the files' years the built-in theory runs (about 1 arcsecond) and Chiron and the asteroids are unavailable. Your folder is searched first and wins for a file of the same name. Read-only, read once at boot (restart after adding), never executed; each file must be a regular file (no link), not empty and under 16 MB, or your whole folder is ignored (the bundled files still run) and Settings says so (ADR-0054) |
 | Never on NFS, SMB/CIFS, FUSE object-store mounts or EFS/Azure Files | local ext4/xfs/ZFS block storage only | SQLite WAL needs shared memory and byte-range locks that network file systems do not give; the symptom is silent corruption |
 | User | uid/gid **1000** (`node`), non-root; `/data` must be writable by it | the image sets `USER node` |
 | Root filesystem | **read-only** works; give it a **tmpfs `/tmp`** | the app writes only to `/data` and `/tmp` |
@@ -120,8 +120,8 @@ controller there are two proxies, so check what your chain appends before keepin
 
 The server makes no outbound connections of its own, so `deploy/kubernetes/networkpolicy.yaml` (optional, edit the Ingress
 controller's namespace first) can deny all egress and allow only the controller in. If the server stops at boot after a new
-ephemeris file was added to `/data/ephemeris/`, remove the folder: a damaged file is refused at boot (the built-in theory then
-runs and `GET /api/ephemeris` says so), but only the maintainers' real `.se1` files have been tried.
+ephemeris file was added to `/data/ephemeris/`, remove the folder: a damaged file is refused at boot (the bundled files then
+run and `GET /api/ephemeris` says so), but only the maintainers' real `.se1` files have been tried.
 
 ## Other platforms (notes, not tested)
 

@@ -1,6 +1,7 @@
 # ADR-0054: Server chart choices, chart-data pack selection and the ephemeris status
 
-Status: accepted, 2026-11-06. Wires the finished core work of [ADR-0051](0051-swiss-ephemeris-and-western-options.md) (Swiss Ephemeris, western options) and
+Status: accepted, 2026-11-06. Update ([ADR-0057](0057-bundled-swiss-ephemeris-data.md)): the status lists the bundled files too (`source`, `years`) and adds
+`planet_years` and `asteroid_years`. Wires the finished core work of [ADR-0051](0051-swiss-ephemeris-and-western-options.md) (Swiss Ephemeris, western options) and
 [ADR-0052](0052-chart-data-packs-and-schools.md) (chart-data packs and schools) into the server, on top of [ADR-0045](0045-pluggable-method-packs.md),
 [ADR-0047](0047-m6-server-charts.md), [ADR-0049](0049-m6-review-fixes.md) and [ADR-0050](0050-chart-copy-record.md). API for the web stream:
 [m61-server-status](../handoffs/m61-server-status.md). These are calculations: nothing here draws, casts or interprets (P1, P2).
