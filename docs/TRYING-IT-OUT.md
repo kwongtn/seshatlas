@@ -140,11 +140,18 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
 
 22. **A 紫微斗数 chart:** make a person (People and things, New) with a birth date, an exact or approximate **birth time** and a
     gender. On the person's page, below the calendar and moon, **Birth charts** opens on 紫微斗数: 命主, 身主, 五行局, the twelve
-    palaces as a table (宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度) and a small table of 大限 / 小限 / 流年 / 流月 / 流日. Choose **Palace
-    grid** for the classic 4x4 layout (the arrow keys move between palaces; the page remembers the choice). Every block ends
-    with "Computed by ziwei v1. This is a calculation, not an interpretation." The app writes no reading of the chart. At 390 px
-    the tables scroll inside their own box. Leave the birth time out (or choose "date only") and the tab says what to add,
-    with a link to the field; no chart is guessed.
+    palaces as a table (宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度) and a small table of 大限 / 小限 / 流年 / 流月 / 流日. Choose **Picture
+    and table** for the classic 4x4 chart drawn above the table (the page remembers the choice). Nothing in it is chosen for you:
+    Tab once to enter it, the arrow keys move between palaces (命宫 first; Home returns to it), Enter, Space or a click **pins** a
+    palace and lights its 三方四正 while the rest dim, Esc or a click on the middle clears. Hover or focus shows the palace's row as a
+    tip. Above it, **Period shown** (本命 / 大限 / 小限 / 流年 / 流月 / 流日 / 流时, read at the as-of date) changes the palace names and
+    the four 四化; **Star names** sets them horizontally or vertically; **Show the 神煞 rows** adds the three 神煞 rows; the
+    **Layers** box under the picture shows the **飞化 lines** of the pinned palace (off until you tick it); **1x / 2x** zooms
+    (the picture scrolls inside its own box, and the "Skip to the table" link jumps to the table). The picture adds no
+    word of reading, only the line "A calculation, not an interpretation." Every block ends with "Computed by ziwei v1. This is
+    a calculation, not an interpretation." The app writes no reading of the chart. At 390 px the palaces are blocks; the picture is
+    still offered and scrolls sideways at a readable size. Leave the birth time out (or choose "date only") and the tab says what
+    to add, with a link to the field; no chart is guessed.
 
 23. **A 八字 chart:** the **八字** tab shows the four pillars (干支, 十神, 藏干, 五行), the 日主, the element counts, the 大运
     sequence with the current cycle marked, and the 流年. Gender is needed; for "other" see item 27.
