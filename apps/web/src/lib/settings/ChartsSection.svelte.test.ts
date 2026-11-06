@@ -278,14 +278,14 @@ describe('ChartsSection: what it shows', () => {
     ).toBeInTheDocument();
     expect(r.getByText(/Chiron and the asteroids are available/)).toBeInTheDocument();
     expect(
-      r.getByText(/put them in the ephemeris\/ folder inside this server’s data folder/),
-    expect(
       r.getByText(
         /Planets and the Moon are calculated from the data files for the years 1800 to 2399\. Chiron and the asteroids: 1800 to 2399\./,
       ),
     ).toBeInTheDocument();
     expect(r.getByText(/For a date outside those years/)).toBeInTheDocument();
     expect(r.getByText(/nothing needs to be downloaded/)).toBeInTheDocument();
+    expect(
+      r.getByText(/put them in the ephemeris\/ folder inside this server’s data folder/),
     ).toBeInTheDocument();
     const line = (name: string) => r.getByText(name, { selector: 'code' }).closest('li');
     expect(line('seas_18.se1')).toHaveTextContent(
@@ -328,10 +328,10 @@ describe('ChartsSection: what it shows', () => {
         mode: null,
         houses_available: false,
         asteroids_available: false,
-        reason: 'swisseph_load_failed',
-        data_files: [],
         planet_years: [],
         asteroid_years: [],
+        reason: 'swisseph_load_failed',
+        data_files: [],
       },
     });
     render(ChartsSection);
