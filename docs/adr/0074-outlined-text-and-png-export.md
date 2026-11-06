@@ -2,8 +2,8 @@
 
 Status: accepted, 2026-11-07. Step M7.6 of `docs/ideas/m7-chart-svgs.md` (sections 6, 7, 11, 12); plan default 3a (exported text is outlined by default,
 live text is an option) and 6a (our own CC0 glyphs, CJK outlines from an OFL font after a licence check). Builds on [ADR-0064](0064-chart-scene-core.md) (the
-scene and its closed serializer) and [ADR-0071](0071-static-chart-svg-export.md) (the export route and its gates). The export dialog gets the new choices in the
-next step; SPEC.md, README.md and docs/IMPLEMENTATION.md were not touched.
+scene and its closed serializer) and [ADR-0071](0071-static-chart-svg-export.md) (the export route and its gates). The export dialog got the new choices in M7.6b
+([ADR-0073](0073-chart-export-dialog.md), amended in place); SPEC.md, README.md and docs/IMPLEMENTATION.md were not touched.
 
 ## The fonts, and why these
 
@@ -75,4 +75,4 @@ to `main.js` and 5 KB of notices. The data is bundled code, so no copy step coul
 
 ## Not done
 
-Chart style packs (M7.7), the self-contained HTML export and a server PDF (M7.8), the Bold weight, outlines for text outside the closed set (a free label in Chinese), the dialog's PNG and outline choices (next step).
+Chart style packs (M7.7), the self-contained HTML export and a server PDF (M7.8), the Bold weight, outlines for text outside the closed set (a free label in Chinese; the dialog explains the refusal and offers the short header or editable text, M7.6b).

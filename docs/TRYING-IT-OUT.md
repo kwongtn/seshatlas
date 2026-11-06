@@ -248,20 +248,30 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     system", and the printout holds the name, birth data and place: keep it private. Try the print preview (A4), dark mode (the page stays
     white) and 390 px (the picture scrolls inside its own region).
 
-31b. **Save a chart as a picture (M7.5b, ADR-0073):** in Birth charts press **Save as a picture** on a chart (it is not offered for a person in
-    the trash). A dialog opens with the picture as the file would be, made by the server from the same calculation; change the **header**
-    (Minimal; With label, which is the person's pseudonym, never the real name; Full, which also writes the birth date, time and place),
-    the **colours** (Light, Dark, Print) and, on 八字, which picture. The layers, detail, 紫微 period and the other display choices are taken from
-    the chart on the page as it is now (switch a layer off on the page, open the dialog again, and the picture follows). Under "What this
-    file shows" the dialog says in plain words what the file reveals; one line above the buttons says it too. **Download SVG** saves the file
-    (its name has the chart, the date and six characters, never a name) and the dialog closes with focus back on the button. Only then is the
-    export recorded: on the person's page, **What has left the system about this entry** now lists "Saved as an SVG file" with the chart, colours,
-    header and date it was read at, and nothing else. Looking at the preview records nothing. Try: Settings, **Redaction when text leaves
-    Seshatlas**, **Export to a file** set to Pseudonyms, with **Keep full birth dates and times** on and **Keep place names** off: the **Full**
+31b. **Save a chart as a picture, as an SVG or a PNG (M7.5b and M7.6b, ADR-0073, ADR-0074):** in Birth charts press **Save as a picture** on a chart (it is
+    not offered for a person in the trash). A dialog opens with the picture as the file would be, made by the server from the same calculation; change the
+    **header** (Minimal; With label, which is the person's pseudonym, never the real name; Full, which also writes the birth date, time and place), the **colours**
+    (Light, Dark, Print) and, on 八字, which picture. The layers, detail, 紫微 period and the other display choices are taken from the chart on the page as it is now
+    (switch a layer off on the page, open the dialog again, and the picture follows). Under **File type** choose **SVG** or **PNG**:
+    - **SVG** (the default) is a vector file, sharp at any size. Its text is **drawn as shapes** by default, so it looks the same on every computer, with no font needed;
+      the letters cannot be selected or searched. Choose **Editable text** if you want to edit or search the words: they are real text, which another program may show in a
+      different font.
+    - **PNG** is a picture of pixels, for slides and chats. Pick a **size** (Small 1200, Medium 2400, Large 4096 pixels on the long side) and a **background** (Paper colour or
+      Transparent). A PNG always has its text drawn as shapes and carries no hidden data (no EXIF, XMP, colour profile or text notes). The preview is the PNG itself.
+    The dialog remembers your last file type, text, size and background on this device (not the header or colours). Under "What this file shows" it says in plain words what
+    the file reveals; one line above the buttons says it too. **Download SVG** or **Download PNG** saves the file (its name has the chart, the date and six characters, never a
+    name, and ends in .svg or .png) and the dialog closes with focus back on the button. Only then is the export recorded: on the person's page, **What has left the system
+    about this entry** lists "Saved as an SVG file" or "Saved as a PNG picture" with the chart, colours, header and date it was read at, and nothing else. Looking at the preview
+    records nothing. Try the refusal for a character that cannot be drawn as shapes: give a person a birth place with a rare Chinese character (for example 龘村), set Settings,
+    **Redaction when text leaves Seshatlas**, **Export to a file** to None, and choose the **Full** header: the preview is replaced by a plain reason (the label or the birth
+    place line has a character that cannot be drawn) and two buttons, **Use the short header** and, for an SVG, **Use editable text**. Each changes one choice and shows a new
+    preview; nothing is changed for you and nothing is saved. Try: Settings, **Redaction when text leaves Seshatlas**, **Export to a file** set to Pseudonyms, with **Keep full birth dates and times** on and **Keep place names** off: the **Full**
     header is greyed out with the reason and two links, and the Western wheel is drawn with the planets only, which the dialog and the picture
     both say; turn **Keep place names** on and the Ascendant and Midheaven come back, with a line that they show the birth place to about a
     kilometre. A client who has not allowed exports (no consent recorded) gets the reason and a link to the consent form, and no picture. Open
-    the saved file in a browser or a vector editor: it holds drawn shapes and text only, no script, links, name or hidden data.
+    the saved SVG in a browser or a vector editor: it holds drawn shapes only (or text, if you chose editable text), no script, links, name or hidden data; open the
+    PNG in any picture viewer. At 390 px the controls stack, the preview sits under them and a refusal scrolls into view; on a wide screen the preview stays beside the controls
+    as you scroll.
 
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),
