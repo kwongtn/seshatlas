@@ -67,8 +67,11 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
    as plain text).
 9. **People and things:** create "Alex Tan" with aliases, a 农历 birth date (tick 闰月 to see the
    conversion), then write a reading with `@Al…` in the question. Mark another person as a **client**:
-   an export must be refused until you record consent, and then it pseudonymizes. The entity page lists
-   "what has left the system". Try the zip export and the typed-confirmation purge.
+   an export must be refused until you record consent, and then it pseudonymizes. Consent has no section of its
+   own: under "In exports" the status line ("No consent recorded", "Agreed to LLM export", ...) has **Change**
+   (records what they said, with a date and note; Esc or Cancel closes it and focus returns to the button) and
+   **History** (the earlier records, read only). The entity page lists "what has left the system". Try the zip
+   export and the typed-confirmation purge.
    Purge asks what replaces the person in readings where they were the querent or reader (a placeholder or
    "anonymous"), shows how many readings and revisions change, and can also rewrite `@Name` text. For someone
    who is not a client, "In exports" (form and page; Settings sets the default) picks real name, pseudonym or removed.
@@ -154,13 +157,22 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
 
 26. **Copy as Markdown:** press **Copy as Markdown** on a chart; a dialog says the text holds birth data, that it leaves the app
     through your clipboard and that Seshatlas keeps no record of this copy. Choose the language of the text first if you like
-    (interface language, 简体中文, 繁體中文 or English). For a client without consent, or a person set to appear as a pseudonym
+    (the chart language by default, or 简体中文, 繁體中文 or English). For a client without consent, or a person set to appear as a pseudonym
     while "Keep full birth dates and times" is off, the button is replaced by the reason and a link.
 
 27. **Chart settings:** Settings, **Charts**: the school of star placement, 闰月 handling, 真太阳时, where the year turns, when the
-    nominal age goes up, which chart to calculate when the gender is "other" (also used by 八字), the language of star names and
+    nominal age goes up, which chart to calculate when the gender is "other" (also used by 八字), the language of the charts and
     the five aspect orbs. Defaults are marked and each option has one sentence. Save, return to the person: the charts are
     recalculated and show the options they used. An orb of 31 is refused at the field.
+
+27a. **Read the charts in another language than the interface (ADR-0058):** on a person's page, **Birth charts** has a
+    **Chart language** control: Same as interface, English, 简体中文, 繁體中文. With the interface in English choose 简体中文: the
+    紫微 names, the western planets, signs and aspects, the 八字 terms and the table headings and notes of the chart turn
+    Chinese, while the title, tabs, date and copy buttons stay English. One tap saves it (Settings, Charts, **Language of the
+    charts** shows the same choice; reload the page to see it kept). Try English with a Chinese interface too: 紫微 says its
+    English names are a free translation, and 八字 stays Chinese with English glosses on the ten gods and elements. **Copy as
+    Markdown** follows the chart language unless you pick a language for the copy; the chart variables in prompts follow it
+    as well.
 
 28. **Chart variables in the composer:** on a reading with a person as querent, open Export and, in the prompt composer, add the
     block "Include the 紫微斗数 chart data of the querent". **Variables** lists `ziwei.natal`, `ziwei.decadal` and the others with
@@ -195,6 +207,13 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     over the school; leave it on "Not set" to let the school decide. Packs list their languages by name ("English"), not by code.
 
 33. **Credits:** About now has "Works by others" with the Swiss Ephemeris credit (Astrodienst AG, AGPL-3.0) and a link.
+
+34. **How it was made:** About has a block "A note on how this was made": Seshatlas is "vibe-coded" (built with heavy AI
+    assistance, to the best of its creator's knowledge), there may be mistakes or discrepancies in the code, the card, chart and
+    calendar data and the translations, check what matters against a source you trust, and issues and pull requests are
+    welcome on the GitHub page. For now the last line is plain text, "GitHub page: address to be added" (no link). The owner makes
+    it a link by setting `PROJECT_REPO_URL` (an https address) in `apps/web/src/lib/about/project.ts`. Look at it at 390 px and in
+    the other two languages.
 
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).

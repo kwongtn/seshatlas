@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { PROJECT_REPO_URL } from '#lib/about/project.js';
   import { call } from '#lib/api/client.svelte.js';
   import { resource } from '#lib/api/resource.svelte.js';
   import Page from '#lib/components/Page.svelte';
@@ -8,6 +9,8 @@
   // AGPL-3.0-or-later section 13: the licence, and where the person running this server offers its source.
   const about = resource((signal) => call('GET /api/about', { signal }));
   const principles = ['about.p1', 'about.p2', 'about.p3', 'about.p7', 'about.p10'] as const;
+  // Link the project's GitHub page only when a real https address is set (lib/about/project.ts).
+  const repo = PROJECT_REPO_URL?.startsWith('https://') ? PROJECT_REPO_URL : null;
 </script>
 
 <Page title={t('about.title')} width="narrow">
@@ -26,6 +29,21 @@
     <section aria-labelledby="h-disclaimer" class="disclaimer">
       <h2 id="h-disclaimer">{t('about.disclaimer')}</h2>
       <p>{t('disclaimer.body')}</p>
+    </section>
+
+    <section aria-labelledby="h-made">
+      <h2 id="h-made">{t('about.made')}</h2>
+      <p>{t('about.madeBody')}</p>
+      <p>{t('about.madeHelp')}</p>
+      <p>
+        {#if repo}
+          <a href={repo} rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank"
+            >{t('about.repoLink')}</a
+          >
+        {:else}
+          {t('about.repoPending')}
+        {/if}
+      </p>
     </section>
 
     <section aria-labelledby="h-licence">
@@ -108,6 +126,9 @@
   h2 {
     font-size: var(--fs-lg);
     margin-bottom: var(--sp-2);
+  }
+  section p + p {
+    margin-top: var(--sp-2);
   }
   ul {
     display: flex;

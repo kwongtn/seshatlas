@@ -6,6 +6,7 @@
 import { expect, openApp, test } from '../fixtures.js';
 import { horseshoeBody } from '../harness/data.js';
 import { register } from '../harness/m4.js';
+import { fitsWidth, serious } from '../harness/m5.js';
 import { answerCallback, authorize, LABEL, mcpCall, settled } from '../harness/m41.js';
 import { secondConfirm, still } from '../harness/m61.js';
 import { openStep } from '../harness/ui.js';
@@ -70,6 +71,29 @@ test.describe('About', () => {
     const swiss = credits.getByRole('link', { name: 'Swiss Ephemeris' });
     await expect(swiss).toHaveAttribute('href', 'https://www.astro.com/swisseph/');
     await expect(credits).toContainText('Astrodienst AG. Licence: AGPL-3.0.');
+  });
+
+  // The owner's note (2026-11-06): vibe-coded, may be wrong, issues and pull requests welcome. The GitHub address is a placeholder
+  // (apps/web/src/lib/about/project.ts): plain text, no link, until the owner sets it.
+  test('says how it was made, with the GitHub address still to be added, and fits a phone', async ({
+    page,
+    diary,
+  }) => {
+    void diary; // logged in
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openApp(page, '/about');
+    await settled(page);
+    const note = page.locator('section').filter({
+      has: page.getByRole('heading', { name: 'A note on how this was made', exact: true }),
+    });
+    await expect(note).toContainText('“vibe-coded”');
+    await expect(note).toContainText('There may be mistakes or discrepancies');
+    await expect(note).toContainText('Check anything that matters against a source you trust.');
+    await expect(note).toContainText('issues and pull requests are welcome');
+    await expect(note).toContainText('GitHub page: address to be added');
+    await expect(note.getByRole('link')).toHaveCount(0);
+    expect(await fitsWidth(page), 'nothing scrolls the page sideways at 390 px').toBe(true);
+    expect(await serious(page)).toEqual([]);
   });
 
   test.describe('with a source URL set by the operator', () => {

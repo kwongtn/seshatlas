@@ -91,6 +91,13 @@ export default {
   'about.p10':
     'The person is always present: every card, orientation and kept record comes from you.',
   'about.disclaimer': 'Disclaimer',
+  'about.made': 'A note on how this was made',
+  'about.madeBody':
+    'Seshatlas is “vibe-coded”: it was built with heavy AI assistance, to the best of its creator’s knowledge. There may be mistakes or discrepancies, in the code, in the card, chart and calendar data, and in the translations. Check anything that matters against a source you trust.',
+  'about.madeHelp':
+    'If you find a problem, issues and pull requests are welcome on the project’s GitHub page.',
+  'about.repoLink': 'GitHub page',
+  'about.repoPending': 'GitHub page: address to be added',
   'about.attribution': 'Attribution',
   'about.attributionBody':
     'The default deck is the Rider–Waite–Smith deck (1909), with illustrations by Pamela Colman Smith and design by A. E. Waite. Card meanings derive from an MIT-licensed open dataset (Tarotoo), and images are public-domain scans from Wikimedia Commons.',

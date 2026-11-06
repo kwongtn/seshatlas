@@ -42,5 +42,7 @@ export default {
   keys: {
     // Language names are written in their own language, whatever the interface language is.
     'locale.zh-CN': '简体中文',
+    // A web address is 網址 in Taiwan (地址 is a street address).
+    'about.repoPending': 'GitHub 頁面：網址待補充',
   } as Record<string, string>,
 };

@@ -78,6 +78,12 @@ export default {
   'about.p7': '除非你複製或下載，否則任何內容都不會離開這臺伺服器，每次匯出都有記錄。',
   'about.p10': '人始終在場：每張牌、每個正逆位、每條保留的記錄都來自你。',
   'about.disclaimer': '免責宣告',
+  'about.made': '關於製作方式的說明',
+  'about.madeBody':
+    'Seshatlas 是「vibe coding」（氛圍程式設計）的產物：它在大量 AI 協助下建置，據作者所知已盡力做到正確。代碼、牌組、星盤與曆法資料以及譯文中都可能有錯誤或出入。凡是重要的內容，請對照你信任的來源核實。',
+  'about.madeHelp': '如果發現問題，歡迎在專案的 GitHub 頁面提交 issue 或 pull request。',
+  'about.repoLink': 'GitHub 頁面',
+  'about.repoPending': 'GitHub 頁面：網址待補充',
   'about.attribution': '致謝與來源',
   'about.attributionBody':
     '預設牌組為韋特塔羅（1909），由 Pamela Colman Smith 繪製、A. E. Waite 設計。牌義來自以 MIT 許可釋出的開放資料集（Tarotoo），圖片為維基共享資源中的公有領域掃描件。',

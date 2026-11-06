@@ -7,11 +7,19 @@ import { axeViolations } from '../../test/axe.js';
 import { installFakeApi } from '../../test/fake-api.js';
 import About from './+page.svelte';
 
+// The project's GitHub address is one constant (lib/about/project.ts); the tests set it per case.
+const project = vi.hoisted(() => ({ url: null as string | null }));
+vi.mock('#lib/about/project.js', () => ({
+  get PROJECT_REPO_URL() {
+    return project.url;
+  },
+}));
 vi.mock('$app/paths', () => ({ resolve: (route: string) => route }));
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/about'), params: {} } }));
 
 afterEach(() => {
   i18n.locale = 'en';
+  project.url = null;
 });
 
 const info = (over: Partial<AboutInfo> = {}): AboutInfo => ({
@@ -65,6 +73,59 @@ describe('About: licence and source code', () => {
         const { unmount } = render(About);
         await screen.findByRole('heading', { level: 2, name: /^(Source code|源代码|原始碼)$/ });
         await vi.waitFor(() => expect(document.body.textContent).toMatch(/1\.2\.3/));
+        expect(await axeViolations()).toEqual([]);
+        unmount();
+      }
+    },
+  );
+});
+
+describe('About: a note on how this was made', () => {
+  const noteName = 'A note on how this was made';
+
+  it('says it is vibe-coded and may be wrong, and shows plain text while no GitHub address is set', async () => {
+    installFakeApi({ 'GET /api/about': () => info() });
+    render(About);
+    const note = within(screen.getByRole('region', { name: noteName }));
+    expect(note.getByText(/“vibe-coded”/)).toHaveTextContent(
+      'mistakes or discrepancies, in the code, in the card, chart and calendar data, and in the translations',
+    );
+    expect(note.getByText(/Check anything that matters against a source you trust/)).toBeVisible();
+    expect(note.getByText(/issues and pull requests are welcome/)).toBeVisible();
+    expect(note.getByText('GitHub page: address to be added')).toBeVisible();
+    expect(note.queryByRole('link')).toBeNull();
+  });
+
+  it('links the GitHub page, safely, once an https address is set', async () => {
+    project.url = 'https://github.com/example/seshatlas';
+    installFakeApi({ 'GET /api/about': () => info() });
+    render(About);
+    const note = within(screen.getByRole('region', { name: noteName }));
+    const link = note.getByRole('link', { name: 'GitHub page' });
+    expect(link).toHaveAttribute('href', 'https://github.com/example/seshatlas');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).toHaveAttribute('referrerpolicy', 'no-referrer');
+    expect(note.queryByText(/address to be added/)).toBeNull();
+  });
+
+  it('does not link an address that is not https', async () => {
+    project.url = 'http://github.com/example/seshatlas';
+    installFakeApi({ 'GET /api/about': () => info() });
+    render(About);
+    const note = within(screen.getByRole('region', { name: noteName }));
+    expect(note.queryByRole('link')).toBeNull();
+    expect(note.getByText('GitHub page: address to be added')).toBeVisible();
+  });
+
+  it.each(['en', 'zh-CN', 'zh-TW'] as const)(
+    'has no axe violations in %s, with and without an address',
+    async (locale) => {
+      for (const url of [null, 'https://github.com/example/seshatlas']) {
+        project.url = url;
+        installFakeApi({ 'GET /api/about': () => info() });
+        await setUiLocale(locale);
+        const { unmount } = render(About);
+        await screen.findByText(/1\.2\.3/);
         expect(await axeViolations()).toEqual([]);
         unmount();
       }
