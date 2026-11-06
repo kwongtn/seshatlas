@@ -46,6 +46,23 @@ own finished area. The exact safe procedure (several agents share one working tr
   and `rmdir apps/server/drizzle/.lock` (also if something fails). Never edit an existing migration.
 - UI strings: add them to both `en` and `zh-CN` catalogs. Web tests live beside the code; browser tests in `e2e/tests`.
 
+## Database portability (standing, 2026-11-06)
+A safe move from SQLite to PostgreSQL must stay possible for the life of the project (decision 27 e, ADR-0060). It is
+enforced by `corepack pnpm portability` (`scripts/check-sql-portability.mjs`, part of `corepack pnpm check`). The portable
+subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short form:
+- New migrations and queries use only the portable subset: the Drizzle builder, text ids, RFC 3339 text or `*_ms` integer
+  times, JSON as text parsed in TypeScript, `onConflict*` instead of `INSERT OR`, explicit `NULLS FIRST/LAST`, folding in
+  TypeScript instead of `COLLATE` or case-insensitive `LIKE`. No `json_extract`/`json_each`, `rowid`, `strftime`/`datetime`,
+  `PRAGMA`, `GLOB`, FTS5 SQL, virtual tables, triggers, views or generated columns.
+- SQLite-only constructs are allowed only inside the named adapters (`db/open.ts` PRAGMA setup and driver, `db/schema.ts`,
+  `search/fts.ts` for FTS). Any other use needs an entry in `scripts/sql-portability-baseline.json` with a `reason` (why, and
+  what replaces it in M11). The guard prints the exact line to add; a reviewer reads a new entry like a security exception.
+  When you remove a use, lower its `max`. Never raise a `max` just to turn the build green.
+- A schema change keeps `corepack pnpm check` green including the guard, and a new table or column uses only the column kinds
+  in `schema.ts` today (`text`, `integer`, `real`, `bool()`, `json()`). New data access is `async` and goes through the
+  aggregate's repository module where one exists (stage 1 of `docs/ideas/m11-postgres.md` section 5.5).
+- Nothing of Postgres storage (driver, `schema.pg.ts`, `seshatctl db migrate`) is built before M11.
+
 ## Product rules (from the spec; non-negotiable)
 - P1 nothing draws, shuffles or picks; P2 the app never writes interpretation text; P10 every write to the record
   has a human origin, and an agent's text stays `pending` until the person accepts it. Every read surface returns

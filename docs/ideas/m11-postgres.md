@@ -1,422 +1,399 @@
-# M11 ideas: optional PostgreSQL storage
+# M11: PostgreSQL storage and the SQLite-to-PostgreSQL migration pathway
 
-Status: **PARKED by the owner on 2026-11-05 (kept in the docs on purpose).** **Ideation only. Nothing here is built, decided or promised.** Written 2026-11-04 for the owner
-(AGENT-RULES decision 21). SQLite stays the default and the zero-setup path in every option below.
-Counts come from `grep` and a small TypeScript-AST script over `apps/server/src` on 2026-11-04 (the tree was moving:
-+/- a few). Library facts come from `npm view`, live docs and throwaway experiments (Postgres 17.11 and 18.6 in
-Docker/OrbStack, PGlite 0.5.15, Drizzle 0.45.4). Appendix A lists what was verified and what was not.
+Status: **Planned. The migration pathway is a standing requirement since 2026-11-06; Postgres storage itself is built in M11
+after M10; MU comes after M9.** The pathway part is enforced from today (guard, rules, ADR-0060). The storage part is
+ideation: nothing of it is built. SQLite stays the default and the zero-setup path in every option below.
 
-## 0. Read this first
+Written 2026-11-04 (study), rewritten 2026-11-06 after the owner decision. Counts marked "today" come from
+`node scripts/check-sql-portability.mjs --report` and `grep` on 2026-11-06; counts marked 2026-11-04 come from the first
+study and were not redone. Library facts (Drizzle 0.45.4, `pg` 8.23.1, Postgres 17.11 and 18.6, PGlite) are from that study.
 
-- **Recommendation:** a 2-3 day spike (M11.-1) first. If it confirms the estimate, build **option A, trimmed**: one async
-  data layer, the SQLite schema stays the source of truth, a *generated and checked* Postgres schema, a tiny dialect
-  seam for the ~10 places SQL differs, the whole Vitest suite on both backends, and a portable
-  `seshatctl db export/import/migrate` that doubles as the Postgres backup and the SQLite/Postgres migration.
-- **Effort:** XL, about 33-48 agent-days (7-10 weeks for one agent, 4-6 calendar weeks with parallel agents).
-  Low-to-medium confidence. A quarter to a third of it (M11.0) is making the code async, which helps nobody who stays on
-  SQLite.
-- **Biggest risks:** (1) synchronous code was silently atomic and `await` makes it racy (setup claim, token rotation);
-  (2) database errors carry user text into logs, and purge cannot promise forensic erasure on Postgres; (3) a
-  permanent double test matrix and double SQL for every later milestone.
-- **Honest alternative:** if the need is "backups and replication", two days of docs plus a Litestream recipe cover it
-  (1.3). Postgres is only *necessary* for network volumes and for a database on another host.
+> **Owner decision, 2026-11-06:** "Multi user after M9, safe migration pathway from SQLite to Postgres required and should
+> be maintained long-term."
+>
+> What it changes:
+> - Postgres is no longer parked (AGENT-RULES decisions 21 and 24 are superseded; M11 is planned, not approved to start).
+> - The pathway is a **standing requirement**: from today every schema change, migration and query keeps a safe move from
+>   SQLite to PostgreSQL possible, and a script (`pnpm portability`, inside `pnpm check`) enforces it. It is not left to memory.
+> - Nothing of Postgres **storage** is built now. M7 and later have not started; M11 comes after M10.
+> - Multi-user (`docs/ideas/multi-user.md`) is wanted after M9, so a bigger and busier database is now the expected
+>   long-term case, which is the main reason to keep the road open.
 
-## 1. Why and for whom, why not
+## 1. Read this first
 
-### 1.1 Reasons (strongest first)
+- **What is enforced today.** A guard counts SQLite-only constructs per file and fails `pnpm check` when a count grows
+  past `scripts/sql-portability-baseline.json`. Every entry in that file has a written reason. The rules are in
+  `docs/AGENT-RULES.md` ("Database portability") and ADR-0060. Cost to an ordinary change: none, unless it adds
+  `json_extract`, `rowid`, FTS SQL, a PRAGMA and the like, and then it says why in one sentence.
+- **What is deferred to M11.** The Postgres driver, the async data layer, `seshatctl db migrate`, search on Postgres.
+- **The single biggest structural fact.** better-sqlite3 is synchronous; every Postgres driver is async. Today 354
+  Drizzle terminal calls (`.get()/.all()/.run()`, `db.run(sql...)`) in 52 files and 45 synchronous `.transaction(...)`
+  callbacks in 17 files assume that nothing can interleave. That conversion is about a quarter of M11 and is the
+  main risk (section 5.4). Section 5.5 spreads it over the milestones in between instead of one big bang.
+- **The road exists already, partly.** The plain-file mirror leaves SQLite with no database at all, but it drops the
+  passphrase hash, sessions and all OAuth state (3.1). The backup keeps everything but only as a SQLite file. Neither is a
+  safe, complete move between databases; the portable dump in 3.2 is the missing piece.
+- **Effort.** About 34-52 agent-days in total (section 7), of which 1 day is done (guard and docs) and 30-46 is M11 proper.
+  Medium-low confidence; everything except the guard is unmeasured.
+- **Biggest risks.** (1) Synchronous code was silently atomic and `await` makes it racy (setup claim, token rotation).
+  (2) A real journal holds values SQLite tolerated and Postgres refuses (text in integer columns, NUL bytes, bad JSON text),
+  found only at migration time. (3) The guard is a regex tripwire: it cannot see NULL ordering, case rules or collations.
+  (4) A permanent double test matrix. (5) Purge cannot promise forensic erasure on Postgres.
 
-| # | Reason | Strength | Notes |
-|---|---|---|---|
-| 1 | **Network volumes** (NAS over NFS/SMB, some Kubernetes storage classes). SQLite's docs: "WAL does not work over a network filesystem" (sqlite.org/wal.html). | Strong | Postgres moves the only mutable database off that volume. Attachments are immutable sha256-named files and tolerate it better. |
-| 2 | **Database on another host; stateless app container.** Replace or move the pod without volume affinity for the database. | Strong for Kubernetes, none for others | One instance only, so `Recreate` rollout (7). |
-| 3 | **Operators who already run Postgres** and trust its backups (managed PITR, pgBackRest, replicas, monitoring). | Medium | One more database in an existing routine instead of a `db.sqlite` special case. |
-| 4 | **Credential and network separation** (password, TLS, network policy between app and data). | Weak | The app still holds the credentials. |
-| 5 | **A door to multi-user.** SPEC 14.1 names Postgres "if multi-user is prioritised". | Weak today | `user_id` hooks exist, nothing else is multi-user. Not a reason alone. |
+## 2. What ties the data layer to SQLite today (measured 2026-11-06)
 
-### 1.2 Why not (what we lose)
+Scanned: 117 non-test TypeScript files in `apps/server/src` (test files and the helpers `testing.ts`, `fixtures-*.ts`,
+`test/` left out) and 12 migration files (547 lines) in `apps/server/drizzle`. Schema: 34 tables, 33 indexes, 6 unique
+indexes, 40 foreign keys, 2 FTS5 virtual tables in hand-written migrations. 94 server test files.
 
-- **Zero setup, one-file backup, local-first feel.** Today one container and one `/data` volume; `VACUUM INTO` is one
-  consistent snapshot; copy the folder and move laptops. Postgres adds a server, role, password, TLS and upgrades that the
-  *user* runs, and a backup becomes a dump plus the volume in two places (still consistent: attachments are append-only).
-- **Erasure guarantee.** Security review D1 made purge forensic (`secure_delete`, FTS5 secure-delete, WAL checkpoint,
-  tested by scanning files). Postgres has no equivalent (5.3).
-- **Attack surface.** A network listener, credentials, roles, TLS mistakes. The SQLite file is reachable only by the process.
-- **Permanent tax.** Every later milestone writes migrations, raw SQL and tests twice and runs CI twice; bugs that exist
-  on one backend only. For a hobby project this is the real cost.
+### 2.1 Counts by pattern (from the guard's `--report`)
 
-### 1.3 Should we do this at all? Smaller things first
+| Guard pattern | What it is | Count | Files | Where it is |
+|---|---|---:|---:|---|
+| `sync-call` (info) | Drizzle `.get()/.all()/.run()` and `db.`/`tx.` `run/all/get/values(` | 354 | 52 | everywhere |
+| `sync-transaction` (info) | `db.transaction((tx) => ...)` with a synchronous callback | 45 | 17 | auth, oauth, entities, readings, llm, mcp... |
+| `fts-table` | `*_fts` tables, `VIRTUAL TABLE`, `fts5`, FTS5 `secure-delete` | 25 | 10 | 2 migrations, `db/open.ts`, `search/fts.ts`; the other 6 source files are leaks (below) |
+| `json-fn` | `json_extract` 12, `json_each` 5, `json_group_array` 1 | 18 | 10 | `entities/purge.ts` 6, `entities/store.ts` 3, `llm/bundle.ts` 2, 7 files with 1 |
+| `rowid` | FTS5 rowid joins and deletes (`= readings.seq`) | 14 | 10 | 8 source files, 1 migration, `search/fts.ts` |
+| `pragma` | 5 at open (WAL, foreign_keys, synchronous, busy_timeout, secure_delete), 2 `wal_checkpoint(TRUNCATE)` after purges | 7 | 3 | `db/open.ts` 5, `entities/purge.ts`, `readings/routes.ts` |
+| `raw-handle` | `$client`: 2 closes, 2 checkpoints, backup snapshot, type | 6 | 6 | `main.ts`, `lib.ts`, `backup/backup.ts`, 2 purge paths, `db/open.ts` |
+| `driver-import` | `better-sqlite3`, `drizzle-orm/sqlite-core` | 5 | 2 | `db/open.ts`, `db/schema.ts` |
+| `autoincrement` | `seq` keys (2 in `schema.ts`, 2 in migrations) | 4 | 3 | `readings.seq`, `entities.seq` |
+| `fts-match` | `MATCH`, `bm25()` | 2 | 1 | `search/fts.ts` only |
+| `like` | `LIKE ... ESCAPE` fallback for 1-2 character tokens; one `like()` audit filter | 2 | 2 | `search/fts.ts`, `mcp/queue.ts` |
+| `raw-statement` | `.prepare(`, `client.exec(` | 2 | 2 | `db/open.ts`, `backup/backup.ts` |
+| `schema-default-sql` | `.default(sql\`'[]'\`)` | 1 | 1 | `schema.ts` |
+| `string-fn` | `instr()` (Postgres: `strpos`) | 1 | 1 | `search/routes.ts` |
+| `vacuum` | `VACUUM INTO ?` for backups | 1 | 1 | `backup/backup.ts` |
+| Zero today | `INSERT OR`, `strftime/datetime/julianday/unixepoch`, `COLLATE`, `WITHOUT ROWID`, `STRICT`, `GLOB`, `ATTACH`, `sqlite_master` (non-test), `BEGIN IMMEDIATE`, `last_insert_rowid`, `changes()`, `LIMIT a, b`, `->`/`->>`, generated columns, triggers, views | 0 | 0 | the guard keeps it at 0 |
 
-| Smaller thing | Effort | Covers | Does not cover |
-|---|---|---|---|
-| Docs: keep `/data` on local disk or block storage, never NFS/SMB; Kubernetes StatefulSet + PVC with `Recreate` | S, half a day | Reason 1 by avoidance | People with only network storage |
-| Litestream sidecar recipe (replicates `db.sqlite` to S3/SFTP/disk; v0.5 line, "actively maintained" per litestream.io) | S, 1-2 days with compose example and restore drill | Reason 3 backup/replication wishes | Attachments, packs, a database on another host |
-| `seshatctl backup`, nightly, age-encrypted | done | Off-host copies via any sync tool | |
+Other facts: `sql\`...\`` templates 110 lines in 22 files (most are portable `coalesce`, `IN`, `EXISTS`); `onConflict*` 11 in 7
+files (builder, portable); `ORDER BY` in raw SQL 9, builder `orderBy(` 61; `LIMIT n OFFSET m` in 2 places (standard form), the
+rest keyset cursors; one integer boolean in raw SQL, `e.is_client = ${... ? 1 : 0}` in `entities/list.ts:55` (Postgres wants `true/false`;
+no pattern can find these). Tests: 39 `*.test.ts` files use `$client` directly (102 lines in 50 files overall) and `.prepare(`
+114 times; they stay SQLite-only and get helpers in M11 (6.4).
 
-**Honest take:** if the motive is "someone asked for managed backups", do the two small things and park M11. If it is
-NAS/Kubernetes without local disk or a shared database host, only Postgres (or libSQL, 3.5) does it. The owner has said
-M11 is planned, so this plans it, with the spike as the exit door.
+**FTS is not isolated yet.** The adapter `search/fts.ts` holds the `MATCH`/`bm25` side, but index SQL also sits in 6 other
+files (writes and deletes in `readings/store.ts`, `entities/store.ts`, `entities/purge.ts`, `readings/routes.ts`; reads in
+`readings/list.ts`, `entities/list.ts`) and `rowid` joins in `llm/bundle.ts` and `mcp/tools-readings.ts`. Each is a baseline
+entry with its reason; folding them into `search/fts.ts` is stage 1 of section 5.5.
 
-## 2. What is SQLite-specific today (measured)
+### 2.2 The synchronous fact, in plain words
 
-Server: 105 non-test TypeScript files (18,099 lines), 61 test files (17,884 lines); Vitest runs 63 server files, 1,144
-tests, 48 s wall on this Mac. Schema: 32 tables, 36 indexes, 38 foreign keys, 7 migrations (522 lines).
+Drizzle's SQLite dialect has a sync mode; its Postgres dialect has none, every query is a Promise (checked 2026-11-04, Drizzle
+0.45.4). `await` on a sync SQLite query works, so code can be made `async` while still on SQLite. But
+`db.transaction(async (tx) => ...)` on better-sqlite3 throws `Transaction function cannot return a promise`. So Postgres means:
+every function that touches the database becomes `async` (about 330-370 functions in 70-75 files, 2026-11-04 estimate), every
+transaction body becomes async, and every sequence that was atomic only because JavaScript could not interleave now has
+`await` points. 56 functions run 2+ statements outside a transaction, 18 of them mixing reads and writes (auth, OAuth store
+and permissions, entities, llm records, mcp); those 18 need an audit (2026-11-04).
 
-| Group | What we found | Count |
+### 2.3 Already portable
+
+Ids are text UUIDv7. Instants are RFC 3339 text; 25 `*_ms` integer columns hold epoch milliseconds for ordering (bigint in
+Postgres). Plain B-tree indexes, one partial unique index, no views, no triggers, no generated columns, no `AUTOINCREMENT`
+except two integer `seq` keys. 8 boolean columns go through one `bool()` helper, 37 JSON columns through one `json()` helper
+(JSON stored as text). Attachments are files named by sha256, not blobs. 46 `integer()` and 2 `real()` columns.
+
+### 2.4 Traps that no grep finds (Postgres behaves differently; verified 2026-11-04 unless marked)
+
+`ORDER BY x ASC` puts NULL last (SQLite: first); raw `count(*)` arrives as a string; Drizzle's pg `real` is a 4-byte float
+(use `doublePrecision` for `rotation_deg`); text with a NUL byte is an error (no application check found today by grep);
+`GROUP BY` with a non-grouped column is an error (`search/routes.ts` `tagCounts`); `IN ()` with an empty list is an error;
+`LIKE` is case-sensitive; default collations are not byte order, which matters for the `(occurred_ms, id)` and `name_key`
+cursors; sequences need `setval` after a bulk load; SQLite accepts any value in any column (type affinity), Postgres does
+not. The guard cannot see these; the rules in section 4 and the differential tests in 6.4 cover them.
+
+## 3. The pathway
+
+### 3.1 Exits and entries that exist today
+
+| | Mirror (`seshatctl export/import mirror`, nightly) | Backup (`seshatctl backup`, nightly, age optional) |
 |---|---|---|
-| **Sync query style** | Drizzle terminal calls (non-test): `.get()` 59, `.all()` 109, `.run()` 156. 205 functions call a terminal or `.transaction()` directly, in 47 files; 190 are synchronous. | 324 call sites |
-| | Their callers must become `async` too (name-based call graph, so a range): about 330-370 functions in 70-75 of 105 files. `app.db` references: 239 sites in 55 files; the `Exec` (db or tx) type: 63 in 15 files. | ~350 functions |
-| **Transactions** | `db.transaction((tx) => ...)` with a *synchronous* callback: 41 sites in 14 files (40 functions); helpers take `tx` and call `.run()`. | 41 |
-| | Implicit atomicity: 56 functions run 2+ statements outside any transaction (24 files); 18 mix reads and writes (auth, oauth store/permissions, entities, llm records, mcp). Safe today only because synchronous JS cannot interleave. | 18 to audit |
-| **FTS5 search** | 2 virtual tables (`readings_fts` 6 columns, `entities_fts` 4), `trigram remove_diacritics 1`, hand-written in migrations 0001 and 0003; 24 references in 10 source files; no triggers. | |
-| | Writes: 4 `DELETE FROM *_fts` and 2 `INSERT` (`reindexReading`, `reindexEntity`, two purge paths). Reads: `matchingRowids`/`ftsRowids` in 4 callers plus the snippet read `readings/list.ts:206`. `bm25()` 1, `rowid` 16 references in 10 files. | 6 writes, 5 reads |
-| **Pragmas, WAL, raw handle** | 5 pragmas at open (WAL, foreign_keys, synchronous, busy_timeout, secure_delete), 2 `wal_checkpoint(TRUNCATE)` after purges, FTS5 `secure-delete` at boot. `$client` in production code: 5 places (`VACUUM INTO`, 2 checkpoints, 2 closes); 9 more are test-helper modules. Tests: 71 `$client` sites in 31 files, `.prepare(` 96 in 33 files. | 8 + 5 |
-| **Backup / CLI** | `backup.ts` writes `VACUUM INTO` as `db.sqlite` in the tarball; `seshatctl` refuses a data dir without `db.sqlite` (`packages/cli/src/data.ts:22`). | |
-| **JSON** | 35 JSON columns stored as text. 17 lines use `json_extract` (10), `json_each` (6), `json_group_array` (1) in 10 files. | 17 lines |
-| **Dialect SQL** | `sql` template 105 sites in 20 files; raw `db.all/get/run(sql...)` 18 in 10 files; `instr()` 1; `LIKE ... ESCAPE` 1; `1/0` booleans in raw SQL 1 (`entities/list.ts:55`). | |
-| **Types** | 8 boolean columns; 47 `integer()` columns, 25 of them `*_ms` epoch milliseconds (need `bigint`); 2 `real`. | |
-| **Already portable** | `onConflictDoUpdate/DoNothing` 10 sites (builder). Zero uses of `INSERT OR`, `COLLATE`, `GLOB`, raw `RETURNING`, `strftime`, user functions, backup API. Ids are text UUIDv7, timestamps RFC 3339 text, plain B-tree indexes, no views or generated columns. | good news |
-| **Migrations** | `drizzle-kit` dialect `sqlite`; migrations run synchronously inside `openDb`; AGENT-RULES lock guards `generate`. `PackRegistry` loads rows lazily and synchronously. | 7 files |
-| **Tests** | 53 server test files use `testServer()`; 34 touch `s.ctx.db...` directly (88 sites, sync `.run()`/`.get()`); 3 suites scan database files for purged text (`readings/purge.test.ts`, `entities/privacy.test.ts`, `entities/purge.test.ts`). Source-scanning guards (`mcp/architecture.test.ts`, `pnpm guard`) pin code shapes. | |
-| **Docker** | Debian `node:24-bookworm-slim`; natives external and locked (`better-sqlite3`, `sharp`, `@node-rs/argon2`); no `pg_dump`; HEALTHCHECK hits `/healthz`; compose `read_only`, `cap_drop: ALL`. `pg` is pure JavaScript, so it bundles. | |
+| Database independent | Yes: Markdown and YAML files | No: a `VACUUM INTO` copy named `db.sqlite` |
+| Carries | Readings with every child row (pending, rejected and deleted interpretations, predictions, follow-ups, revisions, exports, attachments with files, context snapshots, mentions), entities with aliases, stories, links, consent, pseudonym counters, every installed pack, the settings document, personal overlays and annotations, user prompts, audit events, tombstones | All 34 tables and the FTS tables byte for byte, plus `attachments/`, `thumbs/`, `packs/` |
+| Lacks | Passphrase hash, sessions, ICS feed id, the MCP switch, all 7 OAuth tables (clients, requests, grants, codes, permission requests, scope usage, tokens), FTS (derived), thumbnails (derived) (ADR-0009, ADR-0007) | Session secret and config (env, not data); not readable by anything but SQLite; a `seshatctl` restore command does not exist (restore is: decrypt, extract into an empty volume) |
+| Import | Only into an empty database (no user, no readings) | Replaces the data dir |
+| Use for the pathway | The lossy fallback exit, the only one that works if nothing else does | The safety copy before any migration |
 
-Dialect traps not in the counts (verified on Postgres unless marked): `ORDER BY x ASC` puts NULL **last** (SQLite:
-first); raw `count(*)` arrives as a string (Drizzle `bigint({mode:'number'})` is fine); Drizzle's pg `real` is a 4-byte
-float (use `doublePrecision` for `rotation_deg`); text containing a NUL byte is an error; `GROUP BY tags.name` while
-selecting `color` (`search/routes.ts` `tagCounts`) is an error; `IN ()` with an empty list is an error (legal in
-SQLite); `LIKE` is case-sensitive; default collations are not byte order, which matters for the `(occurred_ms, id)` and
-`name_key` cursors; sequences need `setval` after bulk loads.
+Conclusion: today a move to another database loses logins and connected apps (the user sets a passphrase again and apps
+reconnect). That is acceptable as a fallback, not as "safe". The dump below carries everything except derived data.
 
-## 3. Architecture options
+### 3.2 `seshatctl db migrate`: design (built in M11.3, not now)
 
-### 3.0 The sync-to-async problem, in plain words
+Same code as `db export` and `db import`, which are its two halves and also the safety valve (3.3). Offline: the server is
+stopped. Source and target are adapters (SQLite file, Postgres URL), so the reverse direction is the same tool.
 
-Drizzle's SQLite dialect has a *sync* mode (better-sqlite3 returns rows directly). Its Postgres dialect has no sync mode;
-every query is a Promise. Verified on Drizzle 0.45.4: `await db.select()...` works on a sync SQLite query, but
-`db.transaction(async (tx) => ...)` on better-sqlite3 throws `TypeError: Transaction function cannot return a promise`.
-So Postgres support means: every function that touches the database becomes `async`; every transaction callback becomes
-async; and every sequence that was atomic because nothing could interleave now has `await` yield points. That
-conversion is the bulk of M11. Options differ in whether they pay it once (A, B, E) or also pay a rewrite (C).
+1. **Dry run (`--dry-run`).** Runs steps 2 and the counts of step 4, writes nothing anywhere, prints the plan and what would be
+   dropped, exits non-zero if any check fails. Always run first.
+2. **Preflight, each a named check with a plain message:**
+   - server not running (the CLI refuses when the SQLite file or the Postgres advisory lock is held);
+   - source at the **current migration** (journal hash equals the tool's build; else "start this version once so it migrates");
+   - **schema hash**: sha256 over `(table, column, type, nullable, pk)` read from the Drizzle schema, from the source
+     catalog and from the target catalog; any difference refuses;
+   - target reachable, Postgres 16-18, empty (only the bookkeeping table), `pg_trgm` creatable (warn if not), locale check (4.3);
+   - free disk at least 2x the source file in the temp folder; every attachment sha256 file exists in the data dir;
+   - **data fitness scan** of the source: `integrity_check`, `foreign_key_check`, every value has the storage class its column
+     declares (`typeof`), no NUL byte in text, every JSON column parses. Failures name table and primary key, never the value.
+3. **Backup first.** `seshatctl backup` of the source, same code path, must succeed and be non-empty. No flag skips it.
+4. **Copy.** Tables in dependency order from the foreign-key graph (a test fails on a cycle). Per table: rows streamed in
+   primary-key order, in batches (default 500); **one target transaction per batch**, which also writes `(table, last key, rows,
+   batch hash)` to a `_seshatlas_migrate` progress table. Values are mapped from the Drizzle column kinds: text to text, integer
+   to integer or bigint, `bool()` to boolean, `json()` text to `json` (never `jsonb`, which reorders keys), real to double precision.
+   Dropped by default: sessions (`--keep-sessions` copies them; token hashes are SHA-256, so they stay valid). Kept: passphrase
+   hash, ICS feed id, MCP switch, all OAuth state. After the load: `setval` for every `seq`, then the search index is rebuilt from
+   the data by the app's own reindex code (derived, never copied).
+5. **Verify** (printed as a table, non-zero exit on any mismatch; the target is not declared ready otherwise):
+   - rows per table, source against target;
+   - **per-table checksum**: sha256 of canonical rows (Drizzle column order, JSON canonical form, integers as decimal text) in
+     primary-key order, computed on the source and again by **re-reading the target**, never from memory;
+   - **sampled round trips**: every k-th row by primary key (deterministic, no randomness, P1) of readings, entities and
+     interpretations read through the app's data layer on both sides and compared as API objects;
+   - search: indexed rows equal eligible rows; ten sample searches (top tokens plus one Chinese) return the same id sets;
+   - foreign keys valid, `seq` sequences at or above their maxima, accepted-and-live interpretation count equal (P10 view).
+6. **Source untouched.** The SQLite file is opened read-only and never written, renamed or deleted. Rollback before the first start
+   on Postgres is: unset `SESHATLAS_DATABASE_URL`. After the first writes on Postgres, rollback is the reverse path (3.3), because
+   the SQLite file is then stale.
+7. **Resumable and idempotent.** A failed run leaves the progress table; `--resume` continues after the last committed batch,
+   `--restart` drops what a previous migrate created (only if its progress table is present) and starts over. Re-running on a
+   finished migration only re-verifies. `--via <dir>` keeps the NDJSON dump (one file per table, `manifest.json` with schema
+   hash, tool version, counts and sha256 per file), which can be inspected with `jq` and re-imported.
 
-### 3.1 Summary
+Boot guards (they prevent "my journal is empty" after an environment typo): URL set, non-empty `db.sqlite`, empty Postgres:
+refuse to start and say "run `seshatctl db migrate`". No URL but a `.storage-backend=postgres` marker (written at the first
+successful start on Postgres): refuse, "this folder was last used with PostgreSQL".
 
-| | Idea | Effort | Verdict |
+### 3.3 The reverse path: Postgres to SQLite (safety valve)
+
+`seshatctl db migrate --from postgres://... --to sqlite:<data dir>` is the same tool with the adapters swapped. The target is a
+new SQLite file created by the normal `openDb`, so Drizzle migrations and FTS5 tables exist; rows are inserted in the same
+order; search is rebuilt; the same verify table runs. `db export <dir>` alone gives a Postgres operator an NDJSON dump at any
+time, readable without Seshatlas. Why it matters: it makes the move to Postgres reversible, so the owner can try it. What it
+costs: the Postgres schema must be at the same migration level (the schema hash check), and FTS ranking differs by design.
+A standing test (M11.3) runs SQLite, dump, Postgres, dump, SQLite and compares every table checksum: any later change that
+breaks the round trip fails CI.
+
+## 4. Rules for every migration and query (the portable subset)
+
+Enforced by `scripts/check-sql-portability.mjs` where a regex can see it, by review and the differential tests elsewhere.
+
+### 4.1 Schema and migration files
+
+| Rule | Why |
+|---|---|
+| `schema.ts` uses only `sqliteTable`, `text`, `integer`, `real`, `index`, `uniqueIndex`, `primaryKey` and the local `bool()` and `json()` helpers. No `blob`, `numeric`, `customType`, generated columns, views, triggers, collations, `mode: 'timestamp'`. | The Postgres schema is generated from it (5.1); these types map one to one |
+| Ids are text (UUIDv7 or ULID). The only integer keys are the `seq` columns that exist for the search index. | `AUTOINCREMENT` becomes an identity column |
+| Instants are RFC 3339 text; ordering columns are `*_ms` integer epoch milliseconds. Never `CURRENT_TIMESTAMP`, `datetime('now')`; the app computes the time and binds it. | The same bytes on both databases |
+| JSON is stored as text through `json()`, parsed in TypeScript. A new need to filter inside JSON gets a join table or a real column. | `json_extract` and Postgres `->>` differ |
+| Values written match the declared type (no text in an integer column, no NUL in text). | Postgres is strict where SQLite is lenient |
+| A migration is generated by `drizzle-kit` under the `.lock` rule, never edited afterwards, and SQLite-only DDL in it (virtual tables, PRAGMA, table rebuild with PRAGMA) needs a baseline entry. | History is SQLite-specific; the Postgres side starts from one generated baseline (5.1) |
+
+### 4.2 Queries
+
+- Drizzle builder first. Raw `sql` only for expressions both databases share: `coalesce`, `cast(x as integer)`, `IN`, `EXISTS`,
+  `CASE`, `||`, `count`. Bound parameters only; never build SQL from user text.
+- Every `ORDER BY` has a total order and states `NULLS FIRST` or `NULLS LAST` for nullable columns (both databases accept it).
+- Upsert with `onConflictDoUpdate/DoNothing`, never `INSERT OR`. Count with `cast(count(*) as integer)` or Drizzle `count()`.
+- Case and accent folding happens in TypeScript on both sides (`name_key` columns, `foldForSearch`), never `COLLATE NOCASE`,
+  `LIKE` as a case-insensitive match, or `ilike`.
+- No `rowid`, no reliance on the order of an unordered `SELECT`, no `typeof()`.
+- State changes that must happen once (claim a setup code, redeem an auth code, rotate a refresh token) are one statement:
+  `UPDATE ... WHERE state = 'x'` and check the row count. Transaction bodies are short and contain no I/O.
+- New data access goes through the aggregate's repository module and is `async` from day one (5.5).
+
+### 4.3 Where SQLite-only code may live
+
+Only in named adapters, listed in `scripts/sql-portability-baseline.json` under `adapters`: `db/open.ts` (driver, PRAGMAs, FTS5
+secure-delete), `db/schema.ts` (the SQLite schema), `search/fts.ts` (FTS5 query side). Anything else needs an `entries` row with
+`file`, `pattern`, `max` and a `reason` that says why and what replaces it in M11. Rows are a ratchet: when you remove a use, the
+guard prints a note to lower `max`.
+
+### 4.4 What the guard does and does not do
+
+Does: scans 12 migrations and 117 sources in about 50 ms; 23 gated patterns plus 2 informational (the sync counts, printed on
+every run so the trend is visible); fails on growth with the exact line to add or the way to fix. Does not: parse SQL, see
+boolean `1/0`, NULL order, LIKE case rules, collation or JSON path semantics, or whether a baseline reason is true. A reviewer
+reads new baseline rows like a security exception. From M11.1 on, the Postgres test project is the real check.
+
+## 5. Getting the code ready
+
+### 5.1 Schema: one source, a generated twin
+
+`schema.ts` stays the source of truth (it carries the types). M11.1 adds `scripts/gen-pg-schema.mjs` that reads its small
+vocabulary (4.1) and writes `schema.pg.ts` (`*_ms` to `bigint({mode:'number'})`, `bool()` to `boolean`, `json()` to `json`,
+`real` to `doublePrecision`, `seq` to identity); `pnpm check` runs it with `--check` like `schemas:check`. The Postgres history
+starts from **one baseline migration** of the schema at cutover, not a replay of SQLite steps; from then on each schema change
+generates both migrations, under the same `.lock`. Rejected: a runtime-switched table factory (loses types), Drizzle 1.0 RC.
+
+### 5.2 Search: one interface, two implementations
+
+Contract to keep: substring match in any language, case and accent insensitive, all tokens must match (at most 16), 1-2
+character tokens work (Chinese words), only accepted non-deleted interpretation text is indexed (P10, enforced in TypeScript),
+snippets computed in JavaScript, no external service (P7).
+
+Target interface (stage 1): `indexReading`, `removeReading`, `indexEntity`, `removeEntity`, `matchReadings(tokens)`,
+`matchEntities(tokens)`, `rebuild()`, `eraseDeleted()`. Callers never see `rowid`, `MATCH` or a `_fts` name. SQLite implements
+it with FTS5 as now.
+
+Postgres equivalent: one plain table per kind (`readings_search(seq pk, question, ..., doc)`), `doc` = the columns folded by one
+shared `foldForSearch()` in TypeScript (NFKD, strip marks, lower-case); a token matches with `doc LIKE '%tok%' ESCAPE '\'`,
+AND-ed. Optional `pg_trgm` extension (trusted, creatable by a database owner) with a GIN trigram index. Why not `tsvector`:
+the `simple` configuration does not segment Chinese, so substring search fails; it is the right tool only for Latin word
+search or ranking, and the trigram index plays the role the FTS5 `trigram` tokenizer plays today.
+
+CJK consequences (measured 2026-11-04, Postgres 18.6, 10,000 documents of 1.6 KB): 5-character Latin token 9 ms without index,
+0.06 ms with; 2-character Chinese token 12 ms either way (trigrams need 3 characters, the planner scans); index 36 MB against a
+16 MB table. With `LC_CTYPE=C`, `pg_trgm` yields **zero trigrams for Chinese**, so the index is useless; plain `LIKE` on folded text
+stays correct. Boot runs `show_trgm('灯塔项目')` and warns; docs create the database with `LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8'`.
+Ranking changes: FTS5 `bm25` becomes occurrence count over the square root of length, ties by recency; only the "pages by relevance"
+test cares. `pgroonga`, `zhparser`, `pg_bigm` are not in the official image.
+
+### 5.3 JSON, time, booleans, ids
+
+Postgres `json` (not `jsonb`) keeps text, key order and whitespace, so mirror import keeps its byte-identical promise. The 18
+`json-fn` uses are replaced at the seam by join tables (`reading_mentions` exists) or dialect helpers (`jsonText`,
+`jsonArrayHas`). Booleans and times need nothing: they are already `bool()` and text or epoch milliseconds.
+
+### 5.4 Sync to async: what exactly changes
+
+(1) Every data function gets `async` and callers `await`; mechanical, done with a TypeScript-API codemod (about 70 source and 55
+test files). (2) `db.transaction` becomes our own `db.tx(fn)`; on SQLite an async mutex plus a rule that a body awaits only
+database calls, on Postgres a pool plus the same mutex around write transactions, which keeps today's single-writer behaviour.
+(3) The 18 mixed read-write functions are fixed **in SQL** (`ON CONFLICT`, unique constraints, `UPDATE ... WHERE state` with a row
+count), which also hardens SQLite. (4) Tests: a test fails if a transaction stays open across a timer turn; parallel-claim tests
+for setup and token rotation. (5) Never a sync-over-async bridge (`Atomics.wait` blocks the event loop).
+
+### 5.5 Staged plan: reach async without a big bang
+
+| Stage | When | What | Rule that keeps it honest |
 |---|---|---|---|
-| **A** | Full dual dialect: async data layer, two schemas, two migration histories, dialect branches in raw SQL | XL, 7-10 weeks | Baseline. Recommended *trimmed*, with B2. |
-| **B1** | One schema source, switched at runtime | L-XL | Loses the types that justify Drizzle. No. |
-| **B2** | One schema source; Postgres twin **generated, committed, drift-checked** | saves ~1 week of upkeep | **Fold into A.** Matches the repo's `schemas:sync/check` habit. |
-| **C** | Repository/ports layer, ~100 operations, two adapters | XL+, 10-14 weeks | Purest; rewrites 18k lines, doubles all SQL. No. |
-| **D** | Postgres as write-through replica or backup target; SQLite stays live | M, 2-3 weeks | Delivers neither network volumes nor off-host database. No. |
-| **E1** | PGlite (Postgres in WASM) as a backend | A's dialect work, less ops | Single connection and process; not for people with a server. Not even needed for tests. |
-| **E2** | libSQL/sqld, networked SQLite | L, 3-5 weeks | Same async port, keeps schema and FTS5; not for "I already run Postgres". Park. |
-| **F** | Policy: new installs only vs a migration path | S inside A | Explicit, offline migration (6). |
-| **G** | The smaller thing: docs + Litestream | S | Do regardless. |
+| 0 | done 2026-11-06 | guard, baseline, rules, this document | `pnpm check` |
+| 1 | opportunistic, with every milestone that touches an aggregate (readings, entities, interpretations, oauth, sessions, llm records, audit...) | one repository module per aggregate (`readings/repo.ts`...): `async` functions taking and returning plain objects, no Drizzle types in signatures, **one** implementation on Drizzle; FTS SQL moves into `search/fts.ts`; raw `$client`, PRAGMA and `json_*` uses move behind named functions | touching a file with a baseline entry for something the repo could own: shrink `max` |
+| 2 | first quiet window after M10 (M11.0) | codemod the remaining sync callers, `db.tx`, atomicity fixes, a repo guard (`.get()/.all()/.run()/$client` only under `db/` and `*/repo.ts`) | the tests that already exist (1,000+) run unchanged |
+| 3 | M11.1-2 | Postgres implementation of the few dialect helpers and of the adapters; the repos do not change | the whole suite on both databases |
 
-### 3.2 Option A: full dual dialect
+This changes the 2026-11-04 advice "no repository layer". The objection then was two full adapters of about 100 operations. Here
+a repository is only an organising and async boundary with a single implementation; dialect differences stay in about ten
+helpers in `db/dialect.ts` (`jsonText`, `jsonArrayHas`, `strpos`, search match and write, `rows/row`, `lockWrite`). It also gives
+multi-user's scope guard (`check-user-scope.mjs`) one place to look. Do it where a file is edited anyway; no refactor-only
+commits are required.
 
-- **Sketch.** A `Db` facade (`kind`, `q` = the Drizzle db, `tx(fn)`, `rows(sql)`, `row(sql)`, `close()`). A `db/tables.ts`
-  re-exports each table from the SQLite or Postgres schema module according to the configured backend, typed as the
-  SQLite tables. Shared code uses only the builder subset both dialects share (`select/from/where/orderBy/limit`,
-  `insert...values...onConflict*`, `update`, `delete`, `sql`, `eq/and/inArray`).
-- **Async handling.** Shared code becomes `const [row] = await db.q.select()...limit(1)` and `await db.q.insert(...)`.
-  `tx` is our own function, not Drizzle's. SQLite: an async mutex plus `BEGIN IMMEDIATE` ... `COMMIT` on the one
-  connection, with the rule that a transaction body awaits only database calls (so no other request runs in between;
-  a test fails if a transaction stays open across a macrotask turn; a second read-only connection is the fallback if that
-  proves brittle). Postgres: pool plus Drizzle `transaction`, plus the same async mutex around write transactions, which
-  reproduces today's single-writer behaviour and avoids `SERIALIZABLE` retries.
-- **Risks.** The type lie (shared code typed as SQLite, runs as Postgres) is caught only by running tests on both. The
-  atomicity audit is judgement work. A hand-kept second schema drifts without a check.
-- **Codebase impact.** About 70 source and 55 test files, mostly mechanical. A codemod on the TypeScript compiler API
-  (`.get()` to `limit(1)`+destructure, `.all()`/`.run()` to `await`, add `async`) should cover most sites; the rest by hand.
+## 6. Postgres storage in M11 (condensed)
 
-### 3.3 Option B: one schema source
+### 6.1 Architecture: option A, trimmed
 
-- **B1 (runtime switch):** a `table()` factory returning `sqliteTable` or `pgTable`; TypeScript cannot infer column types
-  without `any`. Rejected. Drizzle has no cross-dialect table object (discussion #6356 ends in the same place); 1.0 is at
-  `rc.5`, not adopted.
-- **B2 (generate, commit, check):** `scripts/gen-pg-schema.mjs` reads `schema.ts` (tiny vocabulary: `sqliteTable, text,
-  integer, real, index, uniqueIndex, primaryKey` plus local `bool` and `json`) and writes `schema.pg.ts`: `*_ms` to
-  `bigint({mode:'number'})`, `bool` to `boolean`, `json` to `json` (not `jsonb`, see 5.2), `real` to `doublePrecision`,
-  autoincrement `seq` to identity. `pnpm check` runs it with `--check`. `drizzle-kit generate` runs twice (second config);
-  the `.lock` rule covers both. Search tables and other Postgres-only DDL are hand-written migrations, like FTS5 today.
-  The Postgres history starts from **one baseline migration** of the current schema, not a replay of seven SQLite steps.
+A `Db` facade (`kind`, `q` the Drizzle db, `tx(fn)`, `rows/row`, `close()`); generated `schema.pg.ts`; `db/dialect.ts`;
+driver **`pg` 8.x** with Drizzle's node-postgres driver (pure JavaScript, bundles). One server process per database, enforced
+by `pg_try_advisory_lock` (ADR-0025 already says two servers per data dir are unsupported); Kubernetes uses `Recreate`.
+Support Postgres 16, 17, 18. No silent fallback to SQLite, ever.
 
-### 3.4 Options C, D, E, F
+| Rejected | Why |
+|---|---|
+| Two full repository adapters (old option C) | rewrites 18k lines and doubles every SQL |
+| Postgres as write-through replica (D), PGlite (E1), libSQL/sqld (E2) | deliver neither a shared database nor a stable operator story; E2 pays the same async cost |
+| Kysely, Prisma, testcontainers, `postgres.js` v4, Drizzle 1.0 RC | a rewrite of about 300 call sites or churn, for nothing |
+| `pg_dump` inside the app image | its major version must be >= the server's; operators keep their own tools |
 
-- **C (ports).** Most "business logic" files *are* the SQL (stores, list builders, routes), so a store interface rewrites
-  them instead of wrapping them, and the filter builders in `readings/list.ts` and `llm/bundle.ts` would exist twice by design.
-- **D (replica).** A second writer path with lag and partial-failure modes, no gain for reasons 1-3. "Export to Postgres
-  for my own analytics" is already covered by `seshatctl db export`.
-- **E1 (PGlite).** 0.5.15 is Postgres 18.6 compiled to WASM (26 MB, ~2 s to boot, one exclusive connection; CJK trigrams
-  work, verified). A different build (32-bit, no pool, no TLS) that hides the failures operators will hit.
-- **E2 (libSQL).** `@libsql/client` 0.18 with Drizzle's `libsql` driver keeps the schema, FTS5 and JSON functions but is
-  async too, so it pays the same conversion. Its README: "actively maintained, but new features are being developed in
-  Turso" (a Rust rewrite, "currently in beta"). I could not verify `sqld`'s status.
-- **F (policy).** New installs may set the URL; existing installs migrate with a command, never automatically.
+### 6.2 Security and data safety
 
-### 3.5 Recommendation (one)
+- **S11 reopens** (security review: "revisit if the driver ever changes"). Drizzle + `pg` errors carry bound values in the message
+  and `cause.detail`; a name or question would reach the log. Needed: one database-error boundary rethrowing only SQLSTATE,
+  constraint and table; a pino `err` serializer dropping `query`, `params`, `detail`, `where`, `cause`; a test with a marker string.
+- **Access and transport:** one dedicated database and login role; optional separate migration role; TLS `verify-full` by default
+  off-host, `off` only explicit; URL and password through the existing `secret()` helper; never logged.
+- **Purge, honestly.** SQLite purge is forensic (secure_delete, FTS5 secure-delete, WAL checkpoint). On Postgres, deleted rows are
+  dead tuples until vacuum and WAL, replicas and backups may keep the text. Plan: purge in a transaction, then `VACUUM (FULL)` of
+  the touched tables, and a purge dialog that says what is and is not erased (en, zh-CN). A real downgrade: question 3.
+- **P7 and P10 are storage-independent** because they live in TypeScript queries; proof is the whole suite on both backends, the
+  existing architecture and guard tests, and a differential smoke (one fixture mirror imported into both, about 30 read
+  endpoints diffed).
 
-**Option A, trimmed: async seam first on SQLite (M11.0), generated Postgres schema (B2), a tiny dialect seam, everything
-proved by running the whole suite on both backends, gated by a spike.** It is the only option that delivers reasons 1-3
-without a second code base (C) or a half-feature (D, E). Doing the async conversion first, on SQLite, with no
-behaviour change, makes the riskiest part testable against 1,144 existing tests before Postgres exists, and gives the
-owner a stop point with a working product.
+### 6.3 Operations
 
-Rules that keep it small:
-1. No repository layer. Dialect differences go through ~10 helpers in `db/dialect.ts`: `jsonText(col, path)`,
-   `jsonArrayHas`, `jsonArrayRemove`, `strpos`, `bool`, search match, search write, `rows/row`, `lockWrite`.
-2. Replace `rowid` with the existing integer `seq` columns; search tables key on `seq`.
-3. Fix atomicity in SQL, not hope: setup claim, auth-code redemption, refresh rotation and permission counters use
-   `ON CONFLICT`, unique constraints or `UPDATE ... WHERE state = 'x'` and check the row count. This hardens SQLite too.
-4. A repo guard (like `pnpm guard`) fails on `.get()/.all()/.run()` and `$client` outside `db/`.
-5. One server process per database, enforced with `pg_try_advisory_lock` (7).
+| Setting | Default |
+|---|---|
+| `SESHATLAS_DATABASE_URL` / `_FILE` | unset = SQLite file as today |
+| `SESHATLAS_DATABASE_PASSWORD_FILE`, `_SSL`, `_CA_FILE`, `_MIGRATE_URL`, `_POOL_MAX` | unset; `verify-full` off-host; pool 4 |
 
-**What I would not do:** a repository layer; a runtime-switched schema; a sync-over-async bridge with `Atomics.wait`
-(blocks the event loop, and Drizzle's pg builders would still need rewriting); `jsonb` for stored documents; `pg_dump`
-inside the app image; any silent fallback from Postgres to SQLite; MySQL; Kysely or Prisma (rewrite of ~300 call sites
-for nothing); testcontainers; `postgres.js` v4 (a below-the-API rewrite released 2026-10-29) or Drizzle 1.0 RC for this;
-pgroonga/zhparser (4). Driver: **`pg` 8.23.1** with Drizzle's `node-postgres` driver (pure JS, mature). Register a type
-parser so raw `count(*)` (int8) is a number, or cast to `int` in the six raw queries.
+`deploy/docker-compose.postgres.yml` as an override file; `/readyz` already runs `SELECT 1` (503, no restart on a database outage);
+boot retries 60 s then exits with a plain message; while running, `503 STORAGE_UNAVAILABLE` with `Retry-After`, no partial write;
+Settings shows a read-only "Storage" block. `docs/POSTGRES.md` and `docs/DEPLOY.md` get the recipes (not written now).
 
-## 4. Search design on Postgres
+### 6.4 Tests and CI
 
-**Contract to keep.** Substring match in any language; case and accent insensitive; all tokens must match (AND, at most
-16, whitespace-split); 1-2 character tokens work (Chinese words); only accepted, non-deleted interpretation text is
-indexed (P10 is enforced in TypeScript in `reindexReading`, so it is storage-independent); snippets computed in JS; no
-external search service (P7).
+Same suites on two backends: a second Vitest project `server-pg` with `SESHATLAS_TEST_DATABASE_URL`, one database per test file
+from a migrated template; helpers replace the 114 raw `.prepare(` calls and the test-side `$client` uses; the file-scanning purge suites and FTS5
+token tests stay SQLite-only. CI job `check-pg` on 16 and 18 and one Playwright smoke on Postgres. Local: OrbStack, `pnpm pg:up`.
+Time, per-file database cost and the suite on Postgres are **not measured**; the spike measures them.
 
-**Design (S1).** One plain table per kind: `readings_search(seq pk -> readings.seq on delete cascade, question,
-context_notes, tags, cards, interpretations, entities, doc)`, same for entities. `doc` is the columns concatenated after
-a shared `foldForSearch()` in `packages/core` (NFKD, strip combining marks, lower-case; each query token is folded the
-same way). Match is `doc LIKE '%tok%' ESCAPE '\'` per token, AND-ed; original columns stay for snippets;
-`reindexReading` writes both. Folding in TypeScript means no `unaccent`, no `ILIKE`, and no dependence on database
-locale. **Index (optional):** `CREATE EXTENSION IF NOT EXISTS pg_trgm` (a *trusted* extension: a database owner without
-superuser can create it, verified) and `GIN (doc gin_trgm_ops)`; if it cannot be created, skip it and log once.
+## 7. Effort (agent-days), sub-milestones, risks
 
-Measured on Postgres 18.6, 10,000 documents of ~1.6 KB (the SPEC 14.6 count), OrbStack on Apple silicon:
-
-| Query | No index | With GIN trigram |
-|---|---|---|
-| 5-char Latin token, one hit | 9 ms (seq scan) | 0.06 ms |
-| 2-char CJK token, one hit | 12 ms | 12 ms (planner picks seq scan) |
-| 8-char mixed Latin/CJK, one hit | not run | 0.08 ms |
-| 4-char CJK in nearly every row, `LIMIT 31` | 0.05 ms | not run |
-| Size | heap 16 MB | index 36 MB (2.2x the table) |
-
-At hobby scale the index is a nicety: plain `LIKE` meets p95 < 200 ms (about 120 ms near 100k documents, extrapolated,
-not measured). Ship the table first; the index in the same migration, optional.
-
-**Locale pitfall (verified).** With `LC_CTYPE=C` (common `initdb --locale=C`), `pg_trgm` produces **zero trigrams for
-Chinese**, so the index is useless, and `ILIKE` does not fold non-ASCII. With `builtin C.UTF-8` (PG 17+), ICU or any
-UTF-8 libc locale it yields 5 trigrams for `灯塔项目`. Plain `LIKE` on folded text stays *correct* in every locale. So the
-server (1) runs `SELECT array_length(show_trgm('灯塔项目'),1)` at boot and warns "Chinese search will scan the table
-(database created with LC_CTYPE=C)", not an error; (2) docs and compose create the database with `LOCALE_PROVIDER
-builtin BUILTIN_LOCALE 'C.UTF-8' ENCODING UTF8` (verified with `CREATE DATABASE` on 17.11 and 18.6; passing it via the
-image's `POSTGRES_INITDB_ARGS` is untested), which also gives code-point ordering equal to SQLite's `BINARY` for cursors.
-
-**Relevance sort.** FTS5 uses `bm25`; trigram Postgres has no equivalent. Proposed: total token occurrences over the
-square root of document length (~5 lines of SQL), ties by recency (today's tie-break). Only `search.test.ts` "pages by
-relevance" (query `pentacles`) depends on order; expect to adjust fixtures, not code.
-
-**Rejected.** `pgroonga`, `zhparser`, `pg_bigm` need server-side install: absent from the official `postgres:18-alpine`
-image (checked); managed-service availability not verified. `tsvector` with `simple` does not segment Chinese, so
-substring search fails. External search services break P7.
-
-## 5. Data safety and security
-
-### 5.1 Access, secrets, transport
-
-- **Roles.** Default: one dedicated database and one login role that owns it (no superuser, no `CREATEDB`); document the
-  three SQL lines. Hardened, optional: `seshatlas_owner` for migrations via `SESHATLAS_DATABASE_MIGRATE_URL[_FILE]` and
-  `seshatlas_app` with DML only. Why: Drizzle's pg migrator (read in 0.45.4) runs `CREATE SCHEMA IF NOT EXISTS drizzle`
-  and creates a bookkeeping table, so the app role needs DDL unless migrations use the owner URL. It also takes **no
-  advisory lock** and reads the last migration outside its transaction, so we wrap `migrate()` in `pg_advisory_lock`.
-- **TLS.** Do not trust URL `sslmode` semantics (node-postgres vs libpq equivalence not verified). Read
-  `SESHATLAS_DATABASE_SSL` = `verify-full` (default for any non-loopback host), `require` or `off`, plus
-  `SESHATLAS_DATABASE_CA_FILE`, and build the `ssl` object ourselves. `off` must be explicit (the compose override sets it
-  for the private bridge network, with a comment). Fail closed at boot, exit 78 like other config errors.
-- **Secrets.** `SESHATLAS_DATABASE_URL` and `_FILE` through the existing `secret()` helper, plus
-  `SESHATLAS_DATABASE_PASSWORD_FILE` so the URL can be plain and the password a mounted secret (Docker, Kubernetes).
-  The URL is never logged; startup logs `host:port/dbname`, role and TLS mode only; Settings shows the same, no password.
-- **Encryption at rest** is the operator's job (encrypted volume, managed-service KMS). Documented next to the existing
-  "disk encryption" note; `SESHATLAS_FIELD_KEY` (M9, in-app) works on both backends.
-
-### 5.2 No names or text in logs (reopen S11)
-
-Security review S11 was accepted *because* better-sqlite3 errors carry no values: "Revisit if the driver ever changes."
-It changes. Verified on Drizzle 0.45.4 + `pg` 8.23.1: a unique violation throws `DrizzleQueryError` whose **message** is
-`Failed query: insert into "pt" ... params: a,1` and whose cause has `detail: 'Key (id)=(a) already exists.'`. A reading's
-question or an entity's name would reach pino through any `log.error({ err })` (about ten such call sites). Required: one
-database-error boundary in the `Db` facade that rethrows a `DbError` with only SQLSTATE, constraint and table; a pino
-`err` serializer dropping `query`, `params`, `detail`, `where`, `cause`; and a test that provokes a violation with a
-marker string and asserts the marker appears in no captured log or problem response.
-
-Store documents as `json`, not `jsonb`. Verified: `json` keeps text, key order and whitespace exactly, so mirror import
-keeps its "JSON key order ... byte-identical" promise; `jsonb` reorders keys. Both support `->>` and
-`json_array_elements_text` for the 17 JSON lines.
-
-### 5.3 Purge, honestly
-
-D1 made purge forensic on SQLite. On Postgres, deleted rows stay as dead tuples until `VACUUM`; a plain vacuum frees
-space without zeroing it; WAL segments, archives, replicas, PITR backups and freed blocks may still hold the text.
-Plan: purge runs in a transaction, then `VACUUM (FULL)` on the touched tables (cheap at our size; cannot run inside a
-transaction), and on Postgres only the purge dialog says what is and is not erased (en and zh-CN). Encrypted volumes and
-backup retention do the rest. The three file-scanning purge suites stay SQLite-only; Postgres twins assert the text is
-gone from every table and from the portable dump. This is a real downgrade of a guarantee: owner question 3.
-
-### 5.4 P7 and P10 are storage-independent: how we prove it
-
-- Both live in TypeScript queries (`status = 'accepted' AND deleted_at IS NULL`, redaction, consent), not in SQLite
-  features. The proof is running **the whole suite on both backends** (`p10.test.ts`, `privacy.test.ts`,
-  `architecture.test.ts`, `pnpm guard`), not a subset.
-- Add a differential smoke: import one fixture mirror (deterministic ids) into a SQLite and a Postgres instance and diff
-  ~30 read-endpoint responses. This catches ordering, NULL, collation and type drift unit tests miss.
-
-### 5.5 Backups and restore drills
-
-- Operators keep native tools (`pg_dump`, PITR, snapshots). We document but do not ship `pg_dump`: its major version must
-  be >= the server's, and a `postgresql-client-18` on a Debian image means another apt source and a version matrix.
-- `seshatctl backup` on Postgres writes the same tarball with `db.sqlite` replaced by `db/`, the portable dump (6); gzip,
-  age and retention are unchanged. `seshatctl backup verify <archive>` decrypts, checks per-table hashes, restores into a
-  throwaway database, compares counts and deletes it: a monthly restore drill on both backends.
-- Mirror export reads through the same async layer, so it works on both once ported; `mirror.test.ts` (663 lines) is the proof.
-
-## 6. Migration paths
-
-**Vehicle: a portable dump** (`seshatctl db export <dir>`, `db import <dir>`, `db migrate --to <url|sqlite-path>`). One
-NDJSON file per table (~32), ordered by primary key, plus `manifest.json` (schema version, row counts, sha256 per file).
-Driven by Drizzle's table metadata, so a new table is included without new code; written and read identically on both
-backends (JSON stays text, booleans normalised, epoch ms stay numbers). FTS tables are derived and rebuilt, not dumped.
-Attachments, thumbs and packs stay in the data dir.
-
-`db migrate`: offline (refuses if the server holds the SQLite file or the advisory lock); target must be empty and at the
-current migration; one transaction; `setval` on `seq` sequences; rebuilds search.
-
-**Verification** (printed as a table, non-zero exit on mismatch; source untouched on failure): per table, source rows vs
-target rows; sha256 of canonical rows re-read from the *target* vs the source hash; every attachment sha256 exists on
-disk; ten sample searches (top tokens plus a Chinese one) return the same id sets on both.
-
-**Lossy:** FTS rank order (rebuilt; ranking differs by design); SQLite internals (rowids, free pages); sessions are
-dropped by default (log in again), `--keep-sessions` opts in; text with a NUL byte fails the import naming the row
-(SQLite allowed it); thumbnails are regenerated. Passphrase hash, OAuth clients, grants, tokens and the ICS feed id **are
-carried** (the mirror cannot do this).
-
-**Free path before the tool exists:** `seshatctl export mirror`, set `SESHATLAS_DATABASE_URL`, `seshatctl import mirror`
-(works once M11.1 lands). Mirror losses: passphrase hash (run setup again), sessions, OAuth clients and tokens (apps
-reconnect), the ICS feed id (URL changes), the MCP switch. **Back to SQLite** is the same command with a `sqlite:` target;
-new installs just set the URL. Guards: URL set, non-empty `db.sqlite`, empty Postgres: refuse to start ("run
-`seshatctl db migrate`"). No URL but a `.storage-backend=postgres` marker in the data dir: refuse ("this folder was last
-used with PostgreSQL"). Both prevent the "my journal is empty" moment after an env typo.
-
-## 7. Operations UX
-
-| Setting | Default | Notes |
-|---|---|---|
-| `SESHATLAS_DATABASE_URL` / `_FILE` | unset = SQLite file as today | `postgres://user@host:5432/db` |
-| `SESHATLAS_DATABASE_PASSWORD_FILE` | unset | merged into the URL at boot |
-| `SESHATLAS_DATABASE_SSL`, `_CA_FILE` | `verify-full` off-host | `off` must be explicit |
-| `SESHATLAS_DATABASE_MIGRATE_URL` / `_FILE` | unset | owner role for DDL; else the main URL migrates |
-| `SESHATLAS_DATABASE_POOL_MAX` | 4 | single user: one writer plus a few readers; idle 30 s, connect timeout 5 s, keepalive on |
-| (fixed) | `statement_timeout` 30 s, `idle_in_transaction_session_timeout` 15 s, `application_name=seshatlas` | no knobs |
-
-- **Compose.** `deploy/docker-compose.postgres.yml` as an override (`-f docker-compose.yml -f docker-compose.postgres.yml`):
-  a `postgres:18` service, named volume, `POSTGRES_PASSWORD_FILE`, `pg_isready` healthcheck, the app's
-  `SESHATLAS_DATABASE_*` and `depends_on: postgres: service_healthy`; the default file stays byte-identical. A profile in
-  the main file needs `depends_on: ... required: false` (verified, Compose 5.5.0: a profile-only service in a plain
-  `depends_on` invalidates the project) and cannot change the app's environment, so an override is simpler.
-- **Health.** `/healthz` stays process liveness. `/readyz` already runs `SELECT 1` and returns 503 when the database is
-  down: the load balancer drains, the container is not restarted for a database outage.
-- **Postgres down.** Boot: retry with backoff for 60 s (compose ordering), then exit non-zero with a plain message.
-  Running: `503 STORAGE_UNAVAILABLE` problem+json with `Retry-After`; the open transaction rolls back (no partial
-  writes); the pool reconnects by itself; the web app says "The journal database is not reachable. Nothing was lost;
-  unsaved drafts stay in this browser." No fallback to SQLite, ever. A job that fails while the database is down is
-  logged (the audit table is unreachable) and the scheduler tries the next slot.
-- **One instance.** At boot take `pg_try_advisory_lock` on a dedicated connection; a second instance exits with "another
-  Seshatlas is using this database". Kubernetes: `strategy: Recreate`. (ADR-0025 already says two servers per data
-  directory are unsupported.)
-- **Settings.** A read-only "Storage" block (new endpoint beside `GET /api/backups`): "PostgreSQL 18.6, host:port/db, role,
-  TLS verify-full, pool 4, migrations 0007" or "SQLite file, WAL, 14 MB"; en and zh-CN, no secrets.
-- **Versions and docs.** Support 16, 17, 18 (18.6 is current, 19 is at RC1), no version-specific SQL. `docs/POSTGRES.md`:
-  setup in five commands, hardened roles, TLS, Kubernetes recipe, restore drill, purge caveat.
-
-## 8. Testing strategy and CI
-
-- **Same suites, two backends.** The harness reads `SESHATLAS_TEST_DATABASE_URL`; Vitest gets a second project `server-pg`
-  with the same `include` and that env. Each test file gets its own database via `CREATE DATABASE ... TEMPLATE
-  seshatlas_template` (migrated once in `globalSetup`; per-file cost assumed tens of milliseconds, **not measured**). Test
-  helpers (`rawAll`, `rawGet`, `count`) rewrite `?` to `$n`, replacing the 71 raw `$client` sites. Backend-specific tests
-  use `describe.runIf(backend === ...)`.
-- **Local Postgres on the owner's Mac.** OrbStack works: `/var/run/docker.sock` points at OrbStack's socket here
-  (checked), and `docker compose` 5.5.0 and `docker run postgres:18-alpine` ran fine. Provide `pnpm pg:up` / `pg:down`
-  (one `docker run`, port 55432) and `pnpm check:all` (SQLite then Postgres). `testcontainers` 12.2.1 would work but
-  brings ~15 dependencies for what a 20-line `globalSetup` does; skip.
-- **Time and cost.** SQLite server project: 48 s. The Postgres project is guessed at 1.5-2x (round trips, per-file
-  databases), i.e. 70-100 s more in `check:all`. **Not measured; the spike measures it.** Plain `pnpm check` stays as
-  fast as today unless `SESHATLAS_TEST_DATABASE_URL` is set; CI always sets it.
-- **CI.** Add job `check-pg` to `.github/workflows/ci.yml` with `services: postgres`, matrix 16 and 18; one Playwright
-  smoke on Postgres (set up, create reading, Chinese search, purge, backup); the rest of e2e stays SQLite.
-- **New tests.** Differential smoke (5.4); log-leak marker (5.2); outage (stop the container mid-request); advisory lock;
-  locale self-check; Postgres baseline migration; dump round trip both ways with the verification table; atomicity
-  (parallel setup claims, parallel refresh rotation: exactly one wins).
-- **Not on Postgres:** the three file-scanning purge suites and FTS5 token tests (SQLite-only by nature).
-
-## 9. Proposed sub-milestones
-
-| | Scope | Effort | Acceptance criteria |
+| Step | Scope | Acceptance | Effort |
 |---|---|---|---|
-| **M11.-1 Spike** | Port readings create, list, search, purge to Postgres on a branch; measure suite time | S, 2-3 days | Slice passes on both backends; real diff size known; revised estimate. **Kill rule:** if over half the touched call sites need non-mechanical change, stop and do option G |
-| **M11.0 Async seam** (SQLite only) | `Db` facade, async everywhere, own `tx` with mutex, codemod, 18 atomicity fixes in SQL, repo guard, eager `PackRegistry.load()` | L, 8-12 days | All server tests green (1,144 today); no `.get()/.all()/.run()`/`$client` outside `db/`; perf test within 10%; parallel-claim tests for setup and token rotation pass; no user-visible change |
-| **M11.1 Postgres core** | `pg` driver, generated `schema.pg.ts` + check, baseline migration, advisory-locked migrate, dialect helpers, config and boot guards | M, 5-7 days | App boots and passes the suite on 16 and 18 except search and backup tests; drift check in `pnpm check`; `real` and `*_ms` types right |
-| **M11.2 Search and raw SQL** | `foldForSearch`, search tables, optional trigram index, 17 JSON lines, 18 raw queries, NULL/collation fixes | M, 5-7 days | English and Chinese (1, 2, 3+ characters, accents, full-width) fixtures give identical id sets on both; p95 < 200 ms on the 10,000-reading perf seed; locale warning works |
-| **M11.3 Dump, backup, migrate** | `db export/import/migrate`, backup via dump, `backup verify`, mirror on Postgres | M, 5-7 days | SQLite to Postgres to SQLite round trip with every verification row green; age-encrypted backup restores into both; mirror round trip passes on both |
-| **M11.4 Security and ops** | DB error boundary and log serializer, roles doc, TLS, secrets, advisory lock, outage behaviour, `/readyz`, Settings block, compose override, `docs/POSTGRES.md`, ADRs, S11 updated | M, 4-6 days | Log-leak and TLS fail-closed tests; outage gives 503 with no partial write; second instance refused; compose override passes a container smoke test on OrbStack |
-| **M11.5 Hardening** | Purge on Postgres (`VACUUM FULL`, dialog copy), differential smoke, CI job, Playwright smoke, soak | S-M, 3-5 days | CI green on 16 and 18; purge copy reviewed in en and zh-CN; four weeks of the owner's own journal on Postgres without a surprise |
+| **P0 Guard and rules** (done) | `check-sql-portability.mjs`, baseline (41 entries, 3 adapters), test, AGENT-RULES block, ADR-0060, this document | `pnpm check` green with the guard; growth fails with instructions | 1 |
+| **P1 Seam per aggregate** | stage 1 of 5.5, spread over M7-M10 and MU; about 0.5-1 day per milestone that touches an aggregate | baseline `max` values only fall; repos exist for readings, entities, oauth, sessions | 3-5 |
+| **M11.-1 Spike** | readings create, list, search, purge on Postgres on a branch; measure suite time | slice passes on both; real diff size known. **Kill rule:** if over half the touched call sites need non-mechanical change, stop and re-plan (not park) | 2-3 |
+| **M11.0 Async seam** (SQLite only, can ship alone) | `Db` facade, `db.tx`, codemod, 18 atomicity fixes in SQL, repo guard | all server tests green; no sync call outside `db/` and repos; perf within 10%; parallel-claim tests pass | 5-9 (was 8-12 before P1) |
+| **M11.1 Postgres core** | `pg`, generated `schema.pg.ts` + check, baseline migration, advisory-locked migrate, dialect helpers, config and boot guards | app boots and passes the suite on 16 and 18 except search and backup | 5-7 |
+| **M11.2 Search and raw SQL** | `foldForSearch`, search tables, optional trigram index, the 18 JSON uses, NULL and collation fixes | identical id sets for English and Chinese fixtures (1, 2, 3+ characters, accents, full width); p95 < 200 ms on the 10,000-reading seed | 5-7 |
+| **M11.3 Dump, migrate, reverse, backup** | `db export/import/migrate`, both directions, verify table, resume, backup via dump, `backup verify`, mirror on Postgres | SQLite to Postgres to SQLite round trip with every checksum equal; encrypted backup restores into both | 6-9 |
+| **M11.4 Security and ops** | error boundary and serializer, roles and TLS, advisory lock, outage behaviour, Settings block, compose override, `docs/POSTGRES.md`, ADRs | log-leak and TLS fail-closed tests; outage 503 without partial write; second instance refused | 4-6 |
+| **M11.5 Hardening** | purge on Postgres, differential smoke, CI job, Playwright smoke, soak | CI green on 16 and 18; four weeks of the owner's journal on Postgres | 3-5 |
+| **Total** | | | **34-52** (M11 proper 30-46) |
 
-Total about 33-48 agent-days. M11.0 can ship alone (a stop point). M11.2 and M11.3 can run side by side after M11.1.
+Order (AGENT-RULES 27 e): M9, then multi-user, M10, then M11. MU's guard and cross-user matrix then
+protect the async refactor, which touches the same 195 read sites (multi-user.md 6.2). At the scale MU implies, one writer on SQLite
+is the first thing to feel pressure; that is why the road must stay open, not a reason to start earlier.
 
-**Decide before starting:** questions 1-3 and 8 below; whether M11.0 may touch ~125 files while other milestones are in
-flight (schedule a quiet window; AGENT-RULES assume small edits); an ADR for "SQLite default, Postgres opt-in, one
-instance" and one reopening S11; who owns `db/` during M11.
+Risks (ranked): (1) async conversion makes sequences racy: the 18 functions, mitigated by SQL-level atomicity and parallel tests.
+(2) Real data SQLite tolerated but Postgres refuses: the fitness scan and dry run exist for this; never alter the source.
+(3) Silent drift past the guard (semantic traps in 2.4): differential tests from M11.1. (4) Permanent double test matrix and double
+SQL for every later milestone. (5) Purge guarantee downgrade and S11 reopening. (6) A baseline that grows by habit: reasons are
+reviewed, the ratchet prints when a count falls, and a quarterly read of the file is cheap. (7) Cost of P1 landing as noise in
+unrelated pull requests: only where the file is edited anyway.
 
-## 10. Questions for the owner (recommended default first)
+## 8. Questions for the owner (recommended default first)
 
-1. Is the motive NAS/Kubernetes volumes or a shared database host, rather than "managed backups"? **Default: run the 2-3
-   day spike, then decide.** (yes = spike / no = do only the smaller things in 1.3 and park M11)
-2. Support Postgres 16, 17 and 18 only (tested on 16 and 18)? **Default: yes.**
-3. Is it acceptable that purge on Postgres is a logical delete plus a table rewrite, with a plain warning, instead of
-   the forensic guarantee SQLite gives? **Default: yes** (a); or block purge on Postgres (b).
-4. Migration: build the portable dump (`db export/import/migrate`; lossless, sessions dropped) or rely on the mirror
-   only (lossy: passphrase reset, apps reconnect)? **Default: dump (a).**
-5. Is a simpler relevance sort on Postgres (occurrence-count rank, not `bm25`) acceptable? **Default: yes.**
-6. Backup on Postgres: portable dump plus files in our tarball, operators use their own `pg_dump`/PITR, no `pg_dump` in
-   the image? **Default: yes** (a); or ship the Postgres client (b).
-7. Compose: a separate `docker-compose.postgres.yml` override rather than a profile in the main file? **Default: override (a).**
-8. May M11 add exactly one runtime dependency (`pg`), and no Kysely, testcontainers or PGlite? **Default: yes.**
+The eight earlier questions, with what the 2026-11-06 decision settles:
 
-Decided by default, tell me if wrong: one server instance per database; no automatic migration; no silent fallback;
-`json` not `jsonb`; a Postgres baseline migration instead of replaying SQLite history; SPEC and README untouched (a SPEC
-14.2/14.8 update for `SESHATLAS_DATABASE_*` and "Postgres optional" is the owner's to make).
+1. Is the motive NAS/Kubernetes volumes or a shared database host, rather than "managed backups"? **Answered in substance:** the
+   motive is multi-user growth and a safe exit and entry; M11 is planned. The 2-3 day spike stays as an estimate check with the
+   reworded kill rule (re-plan, not park).
+2. Support Postgres 16, 17 and 18 only (tested on 16 and 18)? **Open. Default: yes.**
+3. Is it acceptable that purge on Postgres is a logical delete plus a table rewrite, with a plain warning, instead of the forensic
+   guarantee SQLite gives? **Open. Default: yes** (a); or block purge on Postgres (b). It matters more with several users.
+4. Migration: build the portable dump (`db export/import/migrate`; lossless, sessions dropped) or rely on the mirror only (lossy)?
+   **Answered by "safe migration pathway": (a) the dump, plus the reverse path.** Tell me if lossy would do.
+5. Is a simpler relevance sort on Postgres (occurrence count, not `bm25`) acceptable? **Open. Default: yes.**
+6. Backup on Postgres: portable dump plus files in our tarball, operators use their own `pg_dump`/PITR, no `pg_dump` in the image?
+   **Open. Default: yes** (a); or ship the Postgres client (b).
+7. Compose: a separate `docker-compose.postgres.yml` override rather than a profile in the main file? **Open. Default: override.**
+8. May M11 add exactly one runtime dependency (`pg`), and no Kysely, testcontainers or PGlite? **Open. Default: yes.**
+
+New, from the decision:
+
+9. Build `db export/import` (the dump, SQLite only, no Postgres yet) in M10 so the exit format is exercised for months before it is
+   needed? **Default: yes.** It needs no driver. (No: it waits for M11.3.)
+10. May the repository seam (5.5 stage 1) be done in files an agent edits anyway, from the first milestone after work resumes?
+    **Default: yes.** (No: only in M11.0, one big refactor.)
+11. May a growing baseline entry block a milestone's release? **Default: yes**, it is part of `pnpm check`.
+
+Decided by default, tell me if wrong: one server instance per database; no automatic migration; no silent fallback; `json` not
+`jsonb`; a Postgres baseline migration instead of replaying SQLite history; SQLite file never modified by the migration; SPEC
+and README untouched (a SPEC 14.2/14.8 update for `SESHATLAS_DATABASE_*` is the owner's to make).
 
 ## Appendix A. What was verified, and what was not
 
-**Verified by running something (2026-11-04):**
-- Section 2 counts: `grep -c` per pattern (non-test vs `*.test.ts`) plus two TypeScript-compiler-API scripts in the session
-  scratchpad (call graph by name; functions with 2+ statements). Call-graph numbers are heuristic; the lower bound
-  (identifier calls only) was 328 functions in 70 files.
-- Drizzle 0.45.4: awaiting a sync SQLite query works; an async transaction callback on better-sqlite3 throws. With `pg`
-  8.23.1 on Postgres 18.6: `IN ${array}` expands; raw `count(*)` is a string; `DrizzleQueryError` message and
-  `cause.detail` carry bound and key values; pg `real` is float4 (source); the pg migrator takes no advisory lock (source).
-- Postgres 17.11 and 18.6: `json` vs `jsonb`; NUL byte rejected; NULL ordering; `pg_trgm` trusted and creatable by a
-  non-superuser owner; CJK trigrams under `C`, `builtin C.UTF-8`, ICU and libc `C.UTF-8`; the `LIKE` timings in 4;
-  `uuidv7()` only in 18 (not needed); data checksums on by default in 18.
-- PGlite 0.5.15 (Postgres 18.6, `C.UTF-8`, CJK trigram works, 2.1 s boot, 26 MB); Compose 5.5.0 profile behaviour;
-  sqlite.org/wal.html (fetched).
-- Server Vitest project: 63 files, 1,144 tests, 48 s. One test failed during my run in an OAuth suite; not investigated,
-  unrelated to this study.
+**Verified 2026-11-06:** every count in section 2 comes from the guard's report on this tree (12 migrations, 117 sources) and
+`grep` with the same exclusions; the guard passes on the real repository, its 25 patterns each catch a sample line, and the
+baseline equals today's counts (`corepack pnpm exec vitest run scripts/check-sql-portability.test.ts`).
+**Carried from 2026-11-04, not redone:** Drizzle sync/async behaviour, pg error contents, `json` against `jsonb`, NUL and NULL
+ordering, `pg_trgm` and locale results, the search timings, PGlite, Compose profile behaviour, the 56/18 function counts and
+the 330-370 call-graph estimate (heuristic).
+**Not verified (assumptions):** every effort figure; Postgres suite wall time and per-file database cost; `sslmode` equivalence;
+`POSTGRES_INITDB_ARGS` for the builtin locale; managed-service availability of search extensions; `VACUUM (FULL)` time; how much of
+the codemod is mechanical; that the dump verify will finish in a useful time on a very large journal (batch size and checksums are
+guesses); whether any live database already holds values that fail the fitness scan; the exact `seshatctl` restore flow.
 
-**Not verified (assumptions):** every effort figure; Postgres suite wall time and the per-file `CREATE DATABASE ...
-TEMPLATE` cost; node-postgres `sslmode` vs libpq; `POSTGRES_INITDB_ARGS` for the builtin locale; managed-service
-availability of `pg_bigm`/`pgroonga`/`zhparser`; `sqld` maintenance status; Drizzle 1.0 RC behaviour beyond its release
-notes; `VACUUM (FULL)` runtime on a large journal; how much of the codemod is really mechanical.
-
-Sources: orm.drizzle.team (transactions, upgrade-v1), drizzle-orm discussion #6356, postgresql.org/support/versioning,
-postgres.js v4.0.0 release notes, pglite.dev, the libSQL README, litestream.io, sqlite.org/wal.html, node-postgres docs.
+Sources: orm.drizzle.team (transactions, upgrade-v1), postgresql.org/support/versioning, sqlite.org/wal.html, pglite.dev, the
+libSQL README, litestream.io, node-postgres docs.
