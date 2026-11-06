@@ -10,11 +10,13 @@ import {
   setEphemerisBackend,
 } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
+import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { auditEvents, entities, exportRecords, users } from '../db/schema.js';
 import { createSwissBackend } from '../ephemeris/swiss.js';
 import { ALL_SCOPES, localToken, rpc } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
+import { inkShares, textBoxes, viewSize } from '../test/png-ink.js';
 import { exportLimits } from './charts-export.js';
 
 let s: TestServer;
@@ -79,6 +81,8 @@ const exportBody = (chart: Kind, over: Over = {}) => ({
   as_of: AS_OF,
   language: 'en',
   options: {},
+  // The tests that read the words of a picture ask for live text; outlined text and PNG have their own tests below.
+  text_mode: 'live',
   ...over,
 });
 const send = (id: string, chart: Kind, over: Over = {}) =>
@@ -158,6 +162,36 @@ function expectNoPerson(svg: string, where = '') {
   const lower = svg.toLowerCase();
   for (const secret of [NAME, ...NAME.split(' '), ...ALIASES, '3.139', '101.6869', '101.69'])
     expect(lower.includes(secret.toLowerCase()), `${secret} ${where}`).toBe(false);
+}
+
+/** The chunk types of a PNG file, in order. */
+function chunkTypes(png: Buffer): string[] {
+  const out: string[] = [];
+  for (let i = 8; i < png.length; i += 12 + png.readUInt32BE(i))
+    out.push(png.toString('latin1', i + 4, i + 8));
+  return out;
+}
+
+/** A PNG that is a PNG of the right size with nothing hidden in it: no EXIF, XMP, ICC profile, text or time chunk. */
+async function expectPrivatePng(bytes: Buffer, longSide: number, where = '') {
+  expect(bytes.subarray(0, 8).toString('hex'), where).toBe('89504e470d0a1a0a');
+  const meta = await sharp(bytes).metadata();
+  expect(meta.format, where).toBe('png');
+  expect(Math.max(meta.width ?? 0, meta.height ?? 0), where).toBe(longSide);
+  for (const hidden of [
+    meta.exif,
+    meta.xmp,
+    meta.icc,
+    meta.iptc,
+    meta.comments,
+    meta.tifftagPhotoshop,
+  ])
+    expect(hidden, where).toBeUndefined();
+  const types = chunkTypes(bytes);
+  expect(types[0], where).toBe('IHDR');
+  expect(types.at(-1), where).toBe('IEND');
+  for (const t of types)
+    expect(['IHDR', 'IDAT', 'IEND', 'sRGB', 'gAMA', 'cHRM', 'pHYs'], `${where} ${t}`).toContain(t);
 }
 
 describe('what a download is', () => {
@@ -412,19 +446,42 @@ describe('the gates, in order', () => {
     expect((await expectWrote(client.id, 'western', { header: 'full' }, 409)).status).toBe(409);
   });
 
-  it('refuses png with a typed finding and a format it does not know with a validation error', async () => {
+  it('answers a format it does not know, and the PNG options in the wrong place, with a validation error', async () => {
     const e = await person();
-    await problem(
-      await expectWrote(e.id, 'western', { format: 'png' }, 422),
-      422,
-      'VALIDATION_FAILED',
-      'FORMAT_NOT_AVAILABLE',
-    );
     await problem(
       await expectWrote(e.id, 'western', { format: 'pdf' }, 422),
       422,
       'VALIDATION_FAILED',
     );
+    await problem(
+      await expectWrote(e.id, 'western', { png_size: 2400 }, 422),
+      422,
+      'VALIDATION_FAILED',
+      'PNG_OPTION_NOT_FOR_SVG',
+    );
+    await problem(
+      await expectWrote(e.id, 'western', { background: 'transparent' }, 422),
+      422,
+      'VALIDATION_FAILED',
+      'PNG_OPTION_NOT_FOR_SVG',
+    );
+    await problem(
+      await expectWrote(e.id, 'western', { format: 'png' }, 422),
+      422,
+      'VALIDATION_FAILED',
+      'TEXT_MODE_NOT_FOR_PNG',
+    );
+    for (const bad of [
+      { png_size: 3000 },
+      { png_size: '2400' },
+      { background: 'white' },
+      { text_mode: 'bitmap' },
+    ])
+      await problem(
+        await expectWrote(e.id, 'western', { format: 'png', text_mode: undefined, ...bad }, 422),
+        422,
+        'VALIDATION_FAILED',
+      );
   });
 
   it('needs the CSRF token and a body that is exactly the contract', async () => {
@@ -621,6 +678,219 @@ describe('no true solar time shift on the face', () => {
   });
 });
 
+describe('outlined text', () => {
+  const outlined = (id: string, kind: Kind, over: Over = {}) =>
+    send(id, kind, { text_mode: undefined, ...over });
+
+  it('is the default: path data, no <text>, no font stack, and the record says outlined', async () => {
+    const e = await person({ name: 'Outlined Default' });
+    const res = await outlined(e.id, 'bazi-pillars', { language: 'zh-CN', header: 'label' });
+    expect(res.status).toBe(200);
+    const svg = await res.text();
+    expectClosed(svg);
+    expect(svg).not.toContain('<text');
+    expect(svg).not.toContain('font-family');
+    expect(svg.match(/<path /g)?.length).toBeGreaterThan(100);
+    expect(texts(svg).join('\n')).toContain('八字命盘'); // the title and description stay real text, for screen readers
+    expect(records().at(-1)?.chart_ref?.text_mode).toBe('outlined');
+    const live = await (
+      await send(e.id, 'bazi-pillars', { language: 'zh-CN', header: 'label' })
+    ).text();
+    expect(live).toContain('<text');
+    expect(live).toContain('font-family');
+    expect(records().at(-1)?.chart_ref?.text_mode).toBe('live');
+  });
+
+  it('draws every kind in every language with no font set missing, deterministically, and preview is the same bytes', async () => {
+    const e = await person({ name: 'Outlined All' });
+    for (const language of ['en', 'zh-CN', 'zh-TW'])
+      for (const kind of KINDS) {
+        const where = `${language} ${kind}`;
+        const res = await outlined(e.id, kind, { language, header: 'full' });
+        expect(res.status, where).toBe(200);
+        const svg = await res.text();
+        expectClosed(svg, where);
+        expect(svg, where).not.toContain('<text');
+        const again = await (
+          await outlined(e.id, kind, { language, header: 'full', preview: true })
+        ).text();
+        expect(again.replace(/^/, ''), where).toBe(
+          await (await outlined(e.id, kind, { language, header: 'full', preview: true })).text(),
+        );
+        const first = await (await outlined(e.id, kind, { language, header: 'full' })).text();
+        expect(first, where).toBe(svg);
+      }
+  });
+
+  it('refuses a label or a birth place it cannot draw, with the way out, and writes nothing; live text takes it', async () => {
+    const e = await person({
+      name: 'Rare Letters',
+      pseudonym: 'Ωmega 龘',
+      birth: { ...BORN, location: { ...KL, name: '龘龘' } },
+    });
+    for (const header of ['label', 'full'] as const) {
+      const r0 = records().length;
+      const res = await outlined(e.id, 'bazi-pillars', { header });
+      await problem(res, 422, 'VALIDATION_FAILED', 'OUTLINE_MISSING_GLYPH');
+      expect(records()).toHaveLength(r0);
+      // A PNG is always outlined: the same refusal.
+      await problem(
+        await send(e.id, 'bazi-pillars', { header, format: 'png', text_mode: undefined }),
+        422,
+        'VALIDATION_FAILED',
+        'OUTLINE_MISSING_GLYPH',
+      );
+      expect(records()).toHaveLength(r0);
+      // Live text carries it (escaped); the minimal header never needed it.
+      const live = await send(e.id, 'bazi-pillars', { header, text_mode: 'live' });
+      expect(live.status).toBe(200);
+      expectClosed(await live.text());
+    }
+    expect((await outlined(e.id, 'bazi-pillars', { header: 'minimal' })).status).toBe(200);
+  });
+});
+
+describe('png', () => {
+  const png = (id: string, kind: Kind, over: Over = {}) =>
+    send(id, kind, { format: 'png', text_mode: undefined, ...over });
+  const bytesOf = async (res: Response) => Buffer.from(await res.arrayBuffer());
+
+  it('answers an attachment: image/png, a .png name with no person in it, the closed headers; 2400 px by default', async () => {
+    const e = await person({ name: 'Png Basic' });
+    const res = await png(e.id, 'ziwei', { header: 'label', language: 'zh-CN' });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('image/png');
+    expect(res.headers.get('content-disposition')).toMatch(
+      /^attachment; filename="seshatlas-ziwei-chart-2026-06-15-[0-9a-f]{6}\.png"$/,
+    );
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    await expectPrivatePng(await bytesOf(res), 2400);
+  });
+
+  it('has exactly the size asked for on the long side, for every chart', async () => {
+    const e = await person({ name: 'Png Sizes' });
+    for (const size of [1200, 4096])
+      for (const kind of KINDS) {
+        const bytes = await bytesOf(await png(e.id, kind, { png_size: size, preview: true }));
+        await expectPrivatePng(bytes, size, `${kind} ${size}`);
+      }
+  });
+
+  it('paper keeps the theme colour and transparent leaves it out', async () => {
+    const e = await person({ name: 'Png Background' });
+    const corner = async (over: Over) => {
+      const { data, info } = await sharp(
+        await bytesOf(await png(e.id, 'bazi-pillars', { png_size: 1200, preview: true, ...over })),
+      )
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const at = (4 * info.width + 4) * 4; // a few pixels in: the very corner can be a little transparent
+      return [...data.subarray(at, at + 4)];
+    };
+    expect((await corner({}))[3]).toBe(255);
+    expect((await corner({ background: 'transparent' }))[3]).toBe(0);
+    const light = await corner({ theme: 'light', background: 'paper' });
+    const dark = await corner({ theme: 'dark', background: 'paper' });
+    expect(light).not.toEqual(dark);
+  });
+
+  it('is the same bytes twice, preview is the same bytes and writes nothing; the download writes a record without the picture', async () => {
+    const e = await person({ name: 'Png Record' });
+    const r0 = records().length;
+    const a = await bytesOf(await png(e.id, 'western', { preview: true }));
+    const b = await bytesOf(await png(e.id, 'western', { preview: true }));
+    expect(a.equals(b)).toBe(true);
+    expect(records()).toHaveLength(r0);
+    const res = await png(e.id, 'western');
+    expect(res.headers.get('content-disposition')).not.toContain('preview');
+    const bytes = await bytesOf(res);
+    expect(bytes.equals(a)).toBe(true);
+    const row = records().at(-1);
+    expect(records()).toHaveLength(r0 + 1);
+    expect(row?.chart_ref).toMatchObject({ format: 'png', text_mode: 'outlined', view: 'western' });
+    expect(row?.bytes).toBe(bytes.byteLength);
+    expect(row?.bundle_hash).toBe(`sha256:${createHash('sha256').update(bytes).digest('hex')}`);
+    expect(ExportRecord.safeParse(row).success).toBe(true);
+    expect(audits().at(-1)?.details).toMatchObject({
+      format: 'png',
+      text_mode: 'outlined',
+      bytes: bytes.byteLength,
+    });
+    expect(JSON.stringify([row, audits().at(-1)])).not.toContain('IHDR');
+  });
+
+  it('puts ink where the words are (the glyph check that also runs in the Docker image), in every language', async () => {
+    const e = await person({ name: 'Png Ink' });
+    for (const [kind, language] of [
+      ['bazi-pillars', 'zh-CN'],
+      ['bazi-pillars', 'zh-TW'],
+      ['ziwei', 'zh-CN'],
+      ['ziwei', 'zh-TW'],
+      ['western', 'en'],
+      ['bazi-sky', 'en'],
+    ] as const) {
+      const live = await (
+        await send(e.id, kind, { language, header: 'label', preview: true })
+      ).text();
+      const bytes = await bytesOf(
+        await png(e.id, kind, { language, header: 'label', preview: true }),
+      );
+      const boxes = textBoxes(live);
+      const shares = await inkShares(bytes, viewSize(live), boxes);
+      const inked = shares.filter((x) => x >= 0.04).length;
+      const where = `${kind} ${language}: ${boxes.length} words, ${inked} inked`;
+      expect(boxes.length, where).toBeGreaterThan(20);
+      expect(inked / boxes.length, where).toBeGreaterThan(0.95);
+      if (kind === 'ziwei' && language === 'zh-CN') {
+        // The check has teeth: a blank sheet of the same size has no ink in any box.
+        const m = await sharp(bytes).metadata();
+        const blank = await sharp({
+          create: {
+            width: m.width ?? 1,
+            height: m.height ?? 1,
+            channels: 4,
+            background: '#f4ede0',
+          },
+        })
+          .png()
+          .toBuffer();
+        const none = (await inkShares(blank, viewSize(live), boxes)).filter((x) => x >= 0.04);
+        expect(none).toHaveLength(0);
+      }
+    }
+  });
+
+  it('too slow, too large and one at a time, as the SVG: a plain finding, nothing written, the slot freed', async () => {
+    const e = await person({ name: 'Png Limits' });
+    const r0 = records().length;
+    exportLimits.max_png_bytes = 1000;
+    await problem(
+      await png(e.id, 'western', { png_size: 1200 }),
+      422,
+      'VALIDATION_FAILED',
+      'EXPORT_TOO_LARGE',
+    );
+    exportLimits.max_png_bytes = DEFAULT_LIMITS.max_png_bytes;
+    exportLimits.max_bytes = 2000;
+    await problem(await png(e.id, 'ziwei'), 422, 'VALIDATION_FAILED', 'EXPORT_TOO_LARGE');
+    exportLimits.max_bytes = DEFAULT_LIMITS.max_bytes;
+    exportLimits.budget_ms = 1; // the SVG is made inside 1 ms or not; the raster cannot be
+    const slow = await png(e.id, 'ziwei', { png_size: 4096 });
+    expect([422, 503]).toContain(slow.status);
+    exportLimits.budget_ms = DEFAULT_LIMITS.budget_ms;
+    exportLimits.busy = true;
+    await problem(await png(e.id, 'western'), 429, 'RATE_LIMITED', 'EXPORT_BUSY');
+    exportLimits.busy = false;
+    expect(records()).toHaveLength(r0);
+    // A raster that outlived the budget held the slot until it was done; then the slot is free.
+    for (let i = 0; i < 100 && exportLimits.busy; i++) await new Promise((r) => setTimeout(r, 50));
+    expect(exportLimits.busy).toBe(false);
+    expect((await png(e.id, 'western', { png_size: 1200 })).status).toBe(200);
+  });
+});
+
 describe('MCP stays text', () => {
   it('has no image tool, and get_entity_chart is still the Markdown tool', async () => {
     const { token } = await localToken(c, { scopes: ALL_SCOPES, redaction_profile: 'none' });
@@ -641,6 +911,13 @@ describe('the export-privacy matrix', () => {
   const HEADERS = ['minimal', 'label', 'full'] as const;
   const BIRTH_TEXT = /2000-08-16|2000-8-16|2000年|04:00/;
   const allowed: string[] = [];
+  const allowedOutlined: string[] = [];
+  let pngs = 0;
+  const MODES = [
+    { name: 'live', over: { text_mode: 'live' } },
+    { name: 'outlines', over: { text_mode: 'outlines' } },
+    { name: 'png', over: { format: 'png', text_mode: undefined, png_size: 1200 } },
+  ];
 
   for (const profile of PROFILES)
     for (const kbd of [false, true])
@@ -650,49 +927,66 @@ describe('the export-privacy matrix', () => {
           const e = await person({ name: `Matrix ${profile} ${kbd} ${kl}` });
           const chartMayLeave = profile === 'none' || (profile === 'pseudonymize' && kbd);
           const placeMayLeave = profile === 'none' || kl;
+          // The same cell three ways: live text, outlined text and PNG. The gates answer alike; a file that gets out is closed.
           for (const kind of KINDS)
-            for (const header of HEADERS) {
-              const where = `${profile} kbd=${kbd} kl=${kl} ${kind} ${header}`;
-              const r0 = records().length;
-              const res = await send(e.id, kind, { header });
-              if (!chartMayLeave) {
-                await problem(res, 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
-                expect(records(), where).toHaveLength(r0);
-                continue;
-              }
-              if (header === 'full' && !placeMayLeave) {
-                await problem(res, 409, 'CONSENT_REQUIRED', 'HEADER_WITHHELD');
-                expect(records(), where).toHaveLength(r0);
-                continue;
-              }
-              expect(res.status, where).toBe(200);
-              expect(records(), where).toHaveLength(r0 + 1);
-              const svg = await res.text();
-              allowed.push(svg);
-              expectClosed(svg, where);
-              expectNoPerson(svg, where);
-              const all = texts(svg).join('\n');
-              // The label is the pseudonym (never the name, even under `none`) and only when the header asks for it.
-              expect(all.includes(e.pseudonym), `${where} label`).toBe(header !== 'minimal');
-              // Birth date text and place text: only the full header writes them. (紫微 draws its own dates on its face.)
-              if (kind !== 'ziwei')
-                expect(BIRTH_TEXT.test(all), `${where} birth text`).toBe(header === 'full');
-              expect(all.includes('Kuala'), `${where} place text`).toBe(header === 'full');
-              if (kind === 'western') {
-                const hasHouses = svg.includes('<g id="houses">');
-                expect(hasHouses, `${where} houses`).toBe(placeMayLeave);
-                expect(svg.includes('<g id="angles">'), `${where} angles`).toBe(placeMayLeave);
-                expect(/\b(Asc|MC)\b/.test(all), `${where} Asc/MC`).toBe(placeMayLeave);
-                if (!placeMayLeave) {
-                  expect(
-                    texts(svg).some((t) => /^(1[0-2]|[1-9])$/.test(t)),
-                    `${where} house numbers`,
-                  ).toBe(false);
-                  expect(all, where).toContain('The birth place is not part of this picture.');
-                  expect(all, where).not.toMatch(/Ascendant|Midheaven|cusp/i);
+            for (const header of HEADERS)
+              for (const mode of MODES) {
+                const where = `${profile} kbd=${kbd} kl=${kl} ${kind} ${header} ${mode.name}`;
+                const r0 = records().length;
+                const res = await send(e.id, kind, { header, ...mode.over });
+                if (!chartMayLeave) {
+                  await problem(res, 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
+                  expect(records(), where).toHaveLength(r0);
+                  continue;
+                }
+                if (header === 'full' && !placeMayLeave) {
+                  await problem(res, 409, 'CONSENT_REQUIRED', 'HEADER_WITHHELD');
+                  expect(records(), where).toHaveLength(r0);
+                  continue;
+                }
+                expect(res.status, where).toBe(200);
+                expect(records(), where).toHaveLength(r0 + 1);
+                if (mode.name === 'png') {
+                  const bytes = Buffer.from(await res.arrayBuffer());
+                  await expectPrivatePng(bytes, 1200, where);
+                  pngs += 1;
+                  continue;
+                }
+                const svg = await res.text();
+                (mode.name === 'live' ? allowed : allowedOutlined).push(svg);
+                expectClosed(svg, where);
+                expectNoPerson(svg, where);
+                const all = texts(svg).join('\n');
+                // The label is the pseudonym (never the name, even under `none`) and only when the header asks for it
+                // (the title and the description carry it in every mode).
+                expect(all.includes(e.pseudonym), `${where} label`).toBe(header !== 'minimal');
+                // Birth date text and place text: only the full header writes them. (紫微 draws its own dates on its face.)
+                if (kind !== 'ziwei')
+                  expect(BIRTH_TEXT.test(all), `${where} birth text`).toBe(header === 'full');
+                expect(all.includes('Kuala'), `${where} place text`).toBe(header === 'full');
+                if (kind === 'western') {
+                  const hasHouses = svg.includes('<g id="houses">');
+                  expect(hasHouses, `${where} houses`).toBe(placeMayLeave);
+                  expect(svg.includes('<g id="angles">'), `${where} angles`).toBe(placeMayLeave);
+                }
+                if (mode.name === 'outlines') {
+                  expect(svg, where).not.toContain('<text');
+                  expect(svg, where).not.toContain('font-family');
+                  continue;
+                }
+                // The words themselves are read from live text only.
+                if (kind === 'western') {
+                  expect(/\b(Asc|MC)\b/.test(all), `${where} Asc/MC`).toBe(placeMayLeave);
+                  if (!placeMayLeave) {
+                    expect(
+                      texts(svg).some((t) => /^(1[0-2]|[1-9])$/.test(t)),
+                      `${where} house numbers`,
+                    ).toBe(false);
+                    expect(all, where).toContain('The birth place is not part of this picture.');
+                    expect(all, where).not.toMatch(/Ascendant|Midheaven|cusp/i);
+                  }
                 }
               }
-            }
         });
 
   it('a month-coarsened date keeps charts home, even where the birth data is kept', async () => {
@@ -734,10 +1028,13 @@ describe('the export-privacy matrix', () => {
 
   it('every file the matrix let out is closed and carries no person, and the records hold none of it', () => {
     expect(allowed.length).toBeGreaterThan(40);
-    for (const svg of allowed) {
+    expect(allowedOutlined.length).toBe(allowed.length);
+    expect(pngs).toBe(allowed.length);
+    for (const svg of [...allowed, ...allowedOutlined]) {
       expectClosed(svg);
       expectNoPerson(svg);
     }
+    for (const svg of allowedOutlined) expect(svg).not.toContain('<text');
     const rows = JSON.stringify([records(), audits()]);
     for (const secret of ['Matrix', 'Alexa', 'Quill', '2000-08-16', 'Kuala', '<svg', '3.139'])
       expect(rows, secret).not.toContain(secret);

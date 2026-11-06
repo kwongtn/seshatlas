@@ -236,7 +236,7 @@ export const CHART_EXPORT_OPTION_KEYS: Readonly<
 export const ChartExportBody = z
   .strictObject({
     chart: z.enum(CHART_EXPORT_KINDS),
-    /** `svg` now; `png` is M7.6 and is answered with the finding `FORMAT_NOT_AVAILABLE`. */
+    /** `png` is always drawn from the outlined SVG, so it needs no fonts (ADR-0074). */
     format: z.enum(['svg', 'png']),
     theme: z.enum(['light', 'dark', 'print']),
     /** `minimal`: chart type, options, as-of date. `label`: adds the redacted label. `full`: adds the birth date, time and place where they may leave. */
@@ -247,8 +247,25 @@ export const ChartExportBody = z
     options: ChartExportOptions.default({}),
     /** The same bytes through the same gates, and no record: the owner's own screen is not an export. */
     preview: z.boolean().optional(),
+    /**
+     * SVG text: `outlines` (the default) draws every letter as path data, so the file needs no fonts and looks the same
+     * everywhere; `live` keeps `<text>` with a font stack (selectable, may be re-set in another font). PNG is always outlines.
+     */
+    text_mode: z.enum(['outlines', 'live']).default('outlines'),
+    /** PNG only: pixels on the long side (default 2400). */
+    png_size: z.union([z.literal(1200), z.literal(2400), z.literal(4096)]).optional(),
+    /** PNG only: `paper` (default) keeps the theme's paper colour; `transparent` leaves it out. */
+    background: z.enum(['transparent', 'paper']).optional(),
   })
   .superRefine((b, ctx) => {
+    if (b.format !== 'png') {
+      for (const key of ['png_size', 'background'] as const)
+        if (b[key] !== undefined)
+          ruleIssue(ctx, 'PNG_OPTION_NOT_FOR_SVG', 'This option is for PNG files only.', [key]);
+    } else if (b.text_mode === 'live')
+      ruleIssue(ctx, 'TEXT_MODE_NOT_FOR_PNG', 'A PNG is always drawn with outlined text.', [
+        'text_mode',
+      ]);
     for (const key of Object.keys(b.options))
       if (!CHART_EXPORT_OPTION_KEYS[b.chart].includes(key as keyof typeof b.options))
         ruleIssue(ctx, 'CHART_OPTION_NOT_FOR_CHART', 'This option does not belong to this chart.', [

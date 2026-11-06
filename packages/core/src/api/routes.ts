@@ -784,7 +784,7 @@ export const routes = {
   },
   'POST /api/entities/:id/charts/export': {
     summary:
-      'One chart as a static SVG file (ADR-0071). Same consent, chart and place gates as every chart egress, in that order; a header that would reveal what the gates withhold is refused, never downgraded. Answers image/svg+xml as an attachment; writes an ExportRecord (destination file, chart_ref) and an AuditEvent in one transaction, never the picture. `preview: true` answers the same bytes and writes nothing. Not a JSON route: the client reads the body as a Blob.',
+      'One chart as a static SVG or PNG file (ADR-0071, ADR-0074). Same consent, chart and place gates as every chart egress, in that order; a header that would reveal what the gates withhold is refused, never downgraded. Text is outlined by default (`text_mode`), so a file needs no fonts; a PNG is always drawn from the outlined SVG (`png_size`, `background`). Answers image/svg+xml or image/png as an attachment; writes an ExportRecord (destination file, chart_ref) and an AuditEvent in one transaction, never the picture. `preview: true` answers the same bytes and writes nothing. Not a JSON route: the client reads the body as a Blob.',
     ...write,
     params: ById,
     body: ChartExportBody,

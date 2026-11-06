@@ -1,9 +1,10 @@
-// POST /api/entities/:id/charts/export (ADR-0071): one chart as a static SVG file. A file leaves the system, so it takes the
+// POST /api/entities/:id/charts/export (ADR-0071, ADR-0074): one chart as a static SVG or PNG file. A file leaves the system, so it takes the
 // consent gate of every bundle, the chart gate (the birth date and time) and the place gate (the birth place, N1) of every
 // chart egress, IN THAT ORDER and failing closed, with the same functions as the chart copy (ADR-0050). Then it writes one
 // ExportRecord (destination `file`) and one AuditEvent in one transaction; neither holds the picture, a name, a place or
 // birth data. If the record cannot be written nothing is returned. `preview` runs the same gates and builds the same bytes
-// but writes no record: the owner's own screen is not an export.
+// but writes no record: the owner's own screen is not an export. Text is outlined by default (a file needs no fonts); a PNG is
+// rasterised by sharp from the outlined SVG this process just built, never from anything a client sent.
 import {
   AppError,
   type BaziPayload,
@@ -22,7 +23,21 @@ import {
   type WesternPayload,
   type ZiweiPayload,
 } from '@seshatlas/core';
-import { MAX_BYTES, MAX_NODES, SceneError, sceneToSvg, walkNodes } from '@seshatlas/core/chartviz';
+import {
+  MAX_BYTES,
+  MAX_NODES,
+  type Scene,
+  SceneError,
+  sceneToSvg,
+  type TextOutliner,
+  walkNodes,
+} from '@seshatlas/core/chartviz';
+import {
+  createOutliner,
+  type OutlineVariant,
+  outlineMissing,
+} from '@seshatlas/core/chartviz/outlines';
+import sharp from 'sharp';
 import { sha256Hex } from '../auth/crypto.js';
 import { auditEvents, exportRecords } from '../db/schema.js';
 import { type EntityRow, redactableEntities } from '../entities/store.js';
@@ -43,6 +58,8 @@ type Body = ChartExportRequest;
 export const exportLimits = {
   max_nodes: MAX_NODES,
   max_bytes: MAX_BYTES,
+  /** A PNG of at most 4096 px a side is far below this; the number is a stop for a surprise, not a budget. */
+  max_png_bytes: 16 * 1024 * 1024,
   budget_ms: 10_000,
   busy: false,
 };
@@ -100,13 +117,6 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
   const userId = uid(req);
   const entity = redactableEntities(app.db, [row.id], false).get(row.id);
   if (!entity) throw new AppError('NOT_FOUND');
-  if (body.format !== 'svg')
-    throw refuse(
-      'VALIDATION_FAILED',
-      'FORMAT_NOT_AVAILABLE',
-      'Only SVG files can be made for now.',
-      '/body/format',
-    );
 
   // Gate 1: the entity may leave (consent, a client's floor).
   const s = settingsDoc(app, userId);
@@ -146,6 +156,8 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
       { retryAfterS: 1 },
     );
   exportLimits.busy = true;
+  // A raster that outlives the budget keeps the slot until it is done (see below), so a slow request cannot pile up work.
+  let release = true;
   try {
     const started = performance.now();
     // The language: the request's, else the chart language setting, whose `auto` is the interface language (ADR-0058).
@@ -168,15 +180,31 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
 
     const redactor = createRedactor(profile, [entity], o);
     const birth = body.header === 'full' ? redactor.birth(entity.birth) : null;
+    // A file never carries a name: the label is the pseudonym, under every profile that lets a chart leave.
+    const label =
+      body.header === 'minimal' || profile === 'strip' ? undefined : pseudonymOf(entity);
+    const born = birth ? [birth.date, birth.time].filter(Boolean).join(' ') : undefined;
+    // Outlined text (the default; always for PNG). The picture's own words are in the closed set of characters; the label and
+    // the birth place are free text, so they must fit it too, or the export is refused with the reason: never dropped,
+    // never drawn in another font.
+    const png = body.format === 'png';
+    const outlines = png || body.text_mode === 'outlines';
+    const variant: OutlineVariant = language === 'zh-TW' ? 'tc' : 'sc';
+    if (outlines && [label, born, birth?.place].some((t) => t && outlineMissing(t, variant).length))
+      throw refuse(
+        'VALIDATION_FAILED',
+        'OUTLINE_MISSING_GLYPH',
+        'The label or the birth place has a character the outlined text cannot draw. Choose the minimal header, or an SVG file with live text.',
+        '/body/header',
+      );
     const scene = buildExportScene(
       {
         kind: body.chart,
         language,
         options: body.options,
         as_of,
-        // A file never carries a name: the label is the pseudonym, under every profile that lets a chart leave.
-        ...(body.header === 'minimal' || profile === 'strip' ? {} : { label: pseudonymOf(entity) }),
-        ...(birth ? { born: [birth.date, birth.time].filter(Boolean).join(' ') } : {}),
+        ...(label ? { label } : {}),
+        ...(born ? { born } : {}),
         ...(birth?.place ? { place: birth.place } : {}),
       },
       parts,
@@ -195,16 +223,40 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     }
     const nodes = [...walkNodes(scene.layers)].length + scene.layers.length;
     if (nodes > exportLimits.max_nodes) throw tooMany();
-    const svg = serialise(app.log, scene, body.theme);
-    const bytes = Buffer.from(svg, 'utf8');
-    if (bytes.byteLength > exportLimits.max_bytes) throw tooLarge();
+    // A transparent PNG leaves out the paper rectangle (the node with the role `background`).
+    const drawn = png && body.background === 'transparent' ? withoutBackground(scene) : scene;
+    const svg = serialise(
+      app.log,
+      drawn,
+      body.theme,
+      outlines ? createOutliner(variant) : undefined,
+    );
+    let bytes = Buffer.from(svg, 'utf8');
+    if (bytes.byteLength > exportLimits.max_bytes) throw tooLarge(exportLimits.max_bytes);
     checkClock(started);
+    if (png) {
+      const work = rasterise(svg, scene, body.png_size ?? 2400);
+      try {
+        bytes = await within(work, started);
+      } catch (error) {
+        release = false;
+        work
+          .catch(() => undefined)
+          .finally(() => {
+            exportLimits.busy = false;
+          });
+        throw error instanceof AppError ? error : rasterRefused(app.log, error);
+      }
+      if (bytes.byteLength > exportLimits.max_png_bytes) throw tooLarge(exportLimits.max_png_bytes);
+      checkClock(started);
+    }
 
     const preview = body.preview === true;
     const id = newId();
-    let name = `seshatlas-${FILE_KIND[body.chart]}-${as_of}-preview.svg`;
+    const ext = png ? 'png' : 'svg';
+    let name = `seshatlas-${FILE_KIND[body.chart]}-${as_of}-preview.${ext}`;
     if (!preview) {
-      name = `seshatlas-${FILE_KIND[body.chart]}-${as_of}-${id.replaceAll('-', '').slice(-6)}.svg`;
+      name = `seshatlas-${FILE_KIND[body.chart]}-${as_of}-${id.replaceAll('-', '').slice(-6)}.${ext}`;
       record(req, {
         id,
         entityId: row.id,
@@ -215,10 +267,10 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
           providers: [...PROVIDERS[body.chart]],
           as_of,
           language,
-          format: 'svg',
+          format: ext,
           view: body.chart,
           style: 'default',
-          text_mode: 'live',
+          text_mode: outlines ? 'outlined' : 'live',
           theme: body.theme,
           header: body.header,
         },
@@ -226,14 +278,14 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     }
     return new Response(bytes, {
       headers: {
-        'content-type': 'image/svg+xml; charset=utf-8',
+        'content-type': png ? 'image/png' : 'image/svg+xml; charset=utf-8',
         'content-disposition': `attachment; filename="${name}"`,
         'cache-control': 'no-store',
         'x-content-type-options': 'nosniff',
       },
     });
   } finally {
-    exportLimits.busy = false;
+    if (release) exportLimits.busy = false;
   }
 }
 
@@ -265,25 +317,80 @@ const tooMany = () =>
     `The picture has more than ${exportLimits.max_nodes} parts. Choose less detail or fewer layers.`,
     '/body/options',
   );
-const tooLarge = () =>
+const tooLarge = (limit: number) =>
   refuse(
     'VALIDATION_FAILED',
     'EXPORT_TOO_LARGE',
-    `The picture is larger than ${exportLimits.max_bytes / (1024 * 1024)} MB. Choose less detail or fewer layers.`,
+    `The picture is larger than ${limit / (1024 * 1024)} MB. Choose less detail or fewer layers.`,
     '/body/options',
   );
+
+/** The scene without its paper rectangle (the node with the role `background`), for a transparent PNG. */
+const withoutBackground = (scene: Scene): Scene => ({
+  ...scene,
+  layers: scene.layers
+    .map((l) => ({ ...l, nodes: l.nodes.filter((n) => n.role !== 'background') }))
+    .filter((l) => l.nodes.length > 0),
+});
+
+/**
+ * The PNG of an SVG that our own serialiser made in this process (never a client's file: librsvg can follow references in a
+ * hostile one). The root gets its pixel size, so the long side is exactly `size`; the text is outlined, so no fonts are needed.
+ * sRGB, no metadata (sharp writes none), and a cap on the pixels the decoder may produce.
+ */
+function rasterise(svg: string, scene: Pick<Scene, 'width' | 'height'>, size: number) {
+  const k = size / Math.max(scene.width, scene.height);
+  const w = Math.max(1, Math.round(scene.width * k));
+  const h = Math.max(1, Math.round(scene.height * k));
+  return sharp(Buffer.from(svg.replace('<svg ', `<svg width="${w}" height="${h}" `), 'utf8'), {
+    density: 72,
+    limitInputPixels: PNG_MAX_SIDE * PNG_MAX_SIDE,
+  })
+    .toColourspace('srgb')
+    .png()
+    .toBuffer();
+}
+/** The longest side a PNG may have (ADR-0074); the request allows 1200, 2400 and 4096. */
+const PNG_MAX_SIDE = 4096;
+
+/** A decoder refusal: the library's text is logged by the type only, never returned. */
+function rasterRefused(log: Req['app']['log'], error: unknown): AppError {
+  log.error(
+    { route: 'charts.export', err: error instanceof Error ? error.name : 'unknown' },
+    'the PNG failed',
+  );
+  return refuse(
+    'VALIDATION_FAILED',
+    'EXPORT_SCENE_REFUSED',
+    'This picture could not be turned into a PNG, so nothing was exported.',
+  );
+}
 
 function serialise(
   log: Req['app']['log'],
   scene: Parameters<typeof sceneToSvg>[0],
   theme: Body['theme'],
+  outliner?: TextOutliner,
 ) {
   try {
-    return sceneToSvg(scene, { mode: 'file', theme });
+    return sceneToSvg(
+      scene,
+      outliner
+        ? { mode: 'file', theme, textMode: 'outlines', outliner }
+        : { mode: 'file', theme, textMode: 'live' },
+    );
   } catch (error) {
     if (!(error instanceof SceneError)) throw error;
     if (error.code === 'too_many_nodes') throw tooMany();
-    if (error.code === 'too_large') throw tooLarge();
+    if (error.code === 'too_large') throw tooLarge(exportLimits.max_bytes);
+    // A pack's own name with a character outside the closed set: the picture is refused, with the way out.
+    if (error.code === 'OUTLINE_MISSING_GLYPH')
+      throw refuse(
+        'VALIDATION_FAILED',
+        'OUTLINE_MISSING_GLYPH',
+        'This chart has a character the outlined text cannot draw (a name from a chart data pack, perhaps). Choose an SVG file with live text.',
+        '/body/text_mode',
+      );
     // A text or number the closed serialiser would not print (a pack label with a control character): the code only.
     log.error({ route: 'charts.export', code: error.code }, 'the picture was refused');
     throw refuse(
@@ -339,6 +446,7 @@ function record(
           providers: r.chart.providers,
           view: r.chart.view ?? null,
           format: r.chart.format ?? null,
+          text_mode: r.chart.text_mode ?? null,
           as_of: r.chart.as_of,
           language: r.chart.language,
           theme: r.chart.theme ?? null,
