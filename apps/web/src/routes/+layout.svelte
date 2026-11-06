@@ -17,6 +17,7 @@
   import Setup from '#lib/shell/Setup.svelte';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import { page } from '$app/state';
 
   let { children } = $props();
   let help = $state(false);
@@ -75,14 +76,20 @@
 {:else if session.state === 'logged_out'}
   <Login />
 {:else}
-  <AppShell>
+  {#snippet body()}
     <svelte:boundary>
       {@render children()}
       {#snippet failed(error, reset)}
         <div class="page"><ErrorState {error} onretry={reset} /></div>
       {/snippet}
     </svelte:boundary>
-  </AppShell>
+  {/snippet}
+  <!-- The print view of a chart is a bare page: no navigation or other chrome (ADR-0072). -->
+  {#if /^\/entities\/[^/]+\/chart\/print$/.test(page.url.pathname)}
+    {@render body()}
+  {:else}
+    <AppShell>{@render body()}</AppShell>
+  {/if}
 {/if}
 
 <ToastHost />

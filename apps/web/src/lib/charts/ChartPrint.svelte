@@ -1,0 +1,244 @@
+<script lang="ts">
+  // The print view of one chart (M7.4, ADR-0072): a single page for the browser's Print or Save as PDF. A header (the name, the
+  // chart, the date it is read at), the picture in the print palette (black ink on white; patterns and dashes carry what hues
+  // do on screen), the tables and the footer "a calculation, not an interpretation". It is the owner's own screen, like the
+  // Charts section: not an export, so nothing is recorded and no gate applies. The browser, not the app, makes the PDF.
+  // No navigation or other chrome (the root layout leaves the shell out for this page); the bar with Print and Back is hidden
+  // on paper.
+  import { TONE_PALETTE, TONE_VAR, TONES } from '@seshatlas/core/chartviz';
+  import { resolve } from '$app/paths';
+  import { call } from '../api/client.svelte.js';
+  import { resource } from '../api/resource.svelte.js';
+  import Button from '../components/Button.svelte';
+  import ErrorState from '../components/ErrorState.svelte';
+  import Skeleton from '../components/Skeleton.svelte';
+  import { errorCode } from '../errors.js';
+  import { loadLocale, t } from '../i18n/index.svelte.js';
+  import { loadMethods } from '../methods/api.js';
+  import { settings } from '../settings.svelte.js';
+  import ChartView from './ChartView.svelte';
+  import { provideChartLangFromSettings } from './chart-lang.js';
+  import { CHART_TAB } from './copy.js';
+  import { chartFixes } from './fixes.js';
+  import { lastChart, preferredChart, syncLastChart } from './last-chart.svelte.js';
+  import { westernPayload } from './payload.js';
+  import { PRINT_KIND, type PrintKind, validAsOf } from './print.js';
+
+  let { id, kind, asOf }: { id: string; kind: string | null; asOf: string | null } = $props();
+
+  void settings.load().catch(() => {});
+  const { lang } = provideChartLangFromSettings();
+  $effect(() => {
+    if (lang() === 'zh-TW') loadLocale('zh-TW').catch(() => {});
+  });
+
+  // ---- the paper: white, black ink, and the print column of core's palette for every tone ----
+  let sheet = $state<HTMLElement>();
+  $effect(() => {
+    const el = sheet;
+    if (!el) return;
+    // CSSOM, not a style attribute: the CSP allows those by hash only. The first tone of a variable wins.
+    const done = new Set<string>();
+    for (const tone of TONES) {
+      const v = TONE_VAR[tone];
+      if (done.has(v)) continue;
+      done.add(v);
+      el.style.setProperty(v, TONE_PALETTE[tone].print);
+    }
+    // The tokens are light-dark() on the root: paper is white even when the app is in its dark theme.
+    const root = document.documentElement;
+    const before = root.style.getPropertyValue('color-scheme');
+    root.style.setProperty('color-scheme', 'light');
+    return () => root.style.setProperty('color-scheme', before);
+  });
+
+  // ---- the data ----
+  const detail = resource((signal) => call('GET /api/entities/:id', { params: { id }, signal }));
+  const entity = $derived(detail.data?.entity);
+  const states = $derived(detail.data?.chart_states ?? []);
+  const trashed = $derived(!!entity?.deleted_at);
+  syncLastChart();
+  const provider = $derived(
+    kind && Object.hasOwn(PRINT_KIND, kind)
+      ? PRINT_KIND[kind as PrintKind]
+      : preferredChart(states, lastChart.provider),
+  );
+  const st = $derived(states.find((s) => s.provider_id === provider));
+  const ready = $derived(!!entity && !trashed && st?.status === 'ok');
+  const asOfDate = $derived(validAsOf(asOf));
+  const charts = resource((signal) =>
+    ready
+      ? call('GET /api/entities/:id/charts', {
+          params: { id },
+          query: asOfDate ? { as_of: asOfDate } : {},
+          signal,
+        })
+      : Promise.resolve(null),
+  );
+  const methods = resource((signal) => (ready ? loadMethods(signal) : Promise.resolve([])));
+  const schoolLabel = (pack: string | null, school: string | null): string =>
+    school === null
+      ? ''
+      : (methods.data?.find((m) => m.ref === pack)?.schools?.find((s) => s.id === school)?.name ??
+        school);
+  const chart = $derived(charts.data?.charts.find((c) => c.provider_id === provider));
+  const western = $derived(
+    provider === 'bazi' &&
+      states.find((s) => s.provider_id === 'western-astrology')?.status === 'ok'
+      ? westernPayload(
+          charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload,
+        )
+      : null,
+  );
+  const tabName = $derived(provider ? t(CHART_TAB[provider] ?? 'charts.title') : '');
+  const back = $derived(`${resolve('/entities/[id]', { id })}#birth-charts`);
+</script>
+
+<svelte:head><title>{entity ? `${entity.name} · ${tabName}` : t('charts.print.link')} · Seshatlas</title></svelte:head>
+
+<main class="sheet" id="main" bind:this={sheet}>
+  <div class="bar">
+    <a class="back" href={back}>{t('charts.print.back')}</a>
+    <Button variant="primary" onclick={() => window.print()}>{t('charts.print.button')}</Button>
+    <p class="meta">{t('charts.print.note')}</p>
+  </div>
+
+  {#if detail.error && !detail.data}
+    <ErrorState
+      error={detail.error}
+      onretry={detail.retry}
+      title={errorCode(detail.error) === 'NOT_FOUND' ? t('entities.page.notFound') : undefined}
+    />
+  {:else if !entity}
+    <div aria-busy="true"><Skeleton lines={4} /></div>
+  {:else}
+    <header class="head">
+      <h1>{entity.name}</h1>
+      <dl>
+        <div><dt>{t('charts.tabs')}</dt><dd>{tabName}</dd></div>
+        {#if charts.data}<div><dt>{t('charts.asOf')}</dt><dd>{charts.data.as_of}</dd></div>{/if}
+      </dl>
+    </header>
+
+    {#if trashed}
+      <p>{t('charts.trashed')}</p>
+    {:else if !st || st.status !== 'ok'}
+      <div class="why" role="note">
+        <p><strong>{t('charts.notShown')}</strong></p>
+        <p>{t('charts.reason', { reason: st?.reason ?? 'other' })}</p>
+        <p class="fixes">
+          {#each chartFixes(st?.reason ?? null, id) as f (f.href)}<a href={f.href}>{f.label}</a>{/each}
+        </p>
+      </div>
+    {:else if charts.error && !charts.data}
+      <ErrorState compact error={charts.error} onretry={charts.retry} title={t('charts.failed')} />
+    {:else if !chart?.payload || !provider}
+      <div aria-busy="true"><Skeleton lines={5} /><span class="visually-hidden" role="status">{t('charts.working')}</span></div>
+    {:else}
+      <ChartView
+        id={provider}
+        {st}
+        {chart}
+        {western}
+        asOf={charts.data?.as_of ?? ''}
+        {schoolLabel}
+        birthHref=""
+        print
+      />
+    {/if}
+  {/if}
+</main>
+
+<style>
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .sheet {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: var(--sp-5) var(--gutter) var(--sp-7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    background: #fff;
+    color: #000;
+    min-height: 100dvh;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-4);
+  }
+  .bar .meta {
+    flex: 1 1 100%;
+    max-width: var(--measure);
+    color: #3a3a3a;
+  }
+  .back,
+  .fixes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  h1 {
+    font-size: var(--fs-xl);
+    overflow-wrap: anywhere;
+  }
+  .head dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-6);
+    margin: var(--sp-2) 0 0;
+  }
+  .head dt {
+    font-size: var(--fs-sm);
+    color: #3a3a3a;
+  }
+  .head dd {
+    margin: 0;
+  }
+  .why {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .fixes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-4);
+  }
+  /* The picture is the printed one: no controls, no zoom, no sideways scrolling, and it fits the paper. */
+  .sheet :global(.fig > :is(.controls, .zoom, .layers, .status, .keys, .skip-link)) {
+    display: none;
+  }
+  .sheet :global(.fig .stage) {
+    width: 100%;
+    max-width: 170mm;
+    min-width: 0;
+  }
+  .sheet :global(.scroll) {
+    overflow: visible;
+  }
+  .sheet :global(figure),
+  .sheet :global(tr) {
+    break-inside: avoid;
+  }
+  .sheet :global(table) {
+    font-size: var(--fs-sm);
+  }
+  @media print {
+    :global(body) {
+      background: #fff;
+    }
+    .sheet {
+      max-width: none;
+      min-height: 0;
+      padding: 0;
+    }
+    .bar {
+      display: none;
+    }
+  }
+</style>

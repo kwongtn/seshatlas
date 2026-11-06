@@ -27,12 +27,15 @@
   import { loadMethods } from '../methods/api.js';
   import { settings } from '../settings.svelte.js';
   import { toasts } from '../toast.svelte.js';
+  import ChartExportButton from './ChartExportButton.svelte';
   import ChartView from './ChartView.svelte';
   import { CHART_TAB, type CopyLanguage, copyGate, copyLanguage } from './copy.js';
   import { chartFixes } from './fixes.js';
   import { provideChartLang, resolveChartLang } from './language.js';
   import { chooseChart, lastChart, syncLastChart } from './last-chart.svelte.js';
   import { westernPayload } from './payload.js';
+  import { providePictureState } from './picture-state.svelte.js';
+  import { printHref } from './print.js';
 
   interface Props {
     entity: EntityView;
@@ -66,6 +69,7 @@
   const choice = $derived(chartLanguageChoice(settings.current?.charts));
   const lang = $derived(resolveChartLang(choice, i18n.locale));
   provideChartLang({ lang: () => lang, chosen: () => choice !== 'auto' });
+  providePictureState(); // what the pictures show now, for "Save as a picture" (ADR-0073)
   // Traditional text comes from a table that loads on demand (it is already there with a Traditional interface).
   $effect(() => {
     if (lang === 'zh-TW') loadLocale('zh-TW').catch(() => {});
@@ -268,6 +272,8 @@
         {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
         <div class="body" aria-busy={charts.loading}>
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} />
+          <p><a href={printHref(entity.id, id, charts.data?.as_of)}>{t('charts.print.link')}</a></p>
+          <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} /></div>
 
           {#if gate === 'ok'}
             <div class="copy">
