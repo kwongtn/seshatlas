@@ -1,0 +1,62 @@
+// Tones: the semantic colour names a scene node carries (never a hex). The app maps a tone to a CSS token
+// (`TONE_VAR`, so `light-dark()` follows the theme); a FILE gets literal #rrggbb from `TONE_PALETTE`, because `var()`
+// and `light-dark()` do not survive other tools. The light and dark columns are the app's tokens
+// (apps/web/src/lib/styles/tokens.css; a test compares them); `print` is black on white with greys instead of hues.
+
+export const TONES = [
+  'paper',
+  'face',
+  'fill.sign.alt',
+  'ink',
+  'muted',
+  'faint',
+  'line',
+  'line.strong',
+  'aspect.conjunction',
+  'aspect.sextile',
+  'aspect.square',
+  'aspect.trine',
+  'aspect.opposition',
+  'aspect.minor',
+] as const;
+export type Tone = (typeof TONES)[number];
+
+export const THEMES = ['light', 'dark', 'print'] as const;
+export type Theme = (typeof THEMES)[number];
+
+export const TONE_PALETTE: Readonly<Record<Tone, Readonly<Record<Theme, string>>>> = {
+  paper: { light: '#f4ecdf', dark: '#1b1814', print: '#ffffff' },
+  face: { light: '#fbf7f0', dark: '#25211c', print: '#ffffff' },
+  'fill.sign.alt': { light: '#ebe1d0', dark: '#141210', print: '#ededed' },
+  ink: { light: '#2a2420', dark: '#ede4d4', print: '#000000' },
+  muted: { light: '#5b5147', dark: '#b8ac9b', print: '#3a3a3a' },
+  faint: { light: '#8a7e70', dark: '#7d7264', print: '#666666' },
+  line: { light: '#ddd2c0', dark: '#38322a', print: '#cccccc' },
+  'line.strong': { light: '#837462', dark: '#7f7464', print: '#595959' },
+  'aspect.conjunction': { light: '#2a2420', dark: '#ede4d4', print: '#000000' },
+  'aspect.sextile': { light: '#34508a', dark: '#a3b8e6', print: '#262626' },
+  'aspect.square': { light: '#9a3223', dark: '#f0a492', print: '#000000' },
+  'aspect.trine': { light: '#3b6233', dark: '#a9cf99', print: '#000000' },
+  'aspect.opposition': { light: '#7d5112', dark: '#e8c27e', print: '#1a1a1a' },
+  'aspect.minor': { light: '#8a7e70', dark: '#7d7264', print: '#595959' },
+};
+
+/** The app token each tone is drawn with on screen (`var(--c-...)`). */
+export const TONE_VAR: Readonly<Record<Tone, string>> = {
+  paper: '--c-paper',
+  face: '--c-paper-raised',
+  'fill.sign.alt': '--c-paper-sunken',
+  ink: '--c-ink',
+  muted: '--c-ink-muted',
+  faint: '--c-ink-faint',
+  line: '--c-line',
+  'line.strong': '--c-line-strong',
+  'aspect.conjunction': '--c-ink',
+  'aspect.sextile': '--c-accent',
+  'aspect.square': '--c-danger',
+  'aspect.trine': '--c-success',
+  'aspect.opposition': '--c-warning',
+  'aspect.minor': '--c-ink-faint',
+};
+
+export const isTone = (x: unknown): x is Tone => (TONES as readonly unknown[]).includes(x);

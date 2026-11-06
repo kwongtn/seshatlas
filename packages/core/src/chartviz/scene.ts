@@ -1,0 +1,141 @@
+// The chart scene: a plain, JSON-like tree of a CLOSED set of nodes (g, path, line, circle, rect, text). A builder
+// (western.ts) makes it from a payload; the string serializer (svg.ts) and the Svelte renderer draw the same scene.
+// No DOM, no randomness, no clock. A style can add colours and path data but never a node type (ADR-0064).
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+import type { Tone } from './tones.js';
+
+/** How much is written on the picture: symbols only, symbols and short names, or (later) names and degrees. */
+export type Density = 'glyphs' | 'labelled' | 'full';
+
+export type Role =
+  | 'background'
+  | 'ring'
+  | 'sign'
+  | 'house'
+  | 'angle'
+  | 'aspect'
+  | 'body'
+  | 'point'
+  | 'tick'
+  | 'glyph'
+  | 'name'
+  | 'number'
+  | 'mark';
+
+type Common = {
+  /** Stable, language independent, unique in the scene: `western.body.sun`, `western.aspect.sun.trine.moon`. */
+  key: string;
+  role?: Role;
+  /** Short accessible text (a name; never a definition or a meaning). Not printed in a file. */
+  label?: string;
+  /** Tooltip text. Not printed in a file. */
+  title?: string;
+  /** Keys this node belongs with, for pin and hover. */
+  links?: readonly string[];
+};
+
+type Shape = Common & {
+  /** Stroke colour. */
+  tone: Tone;
+  /** Fill colour; none when absent. */
+  fill?: Tone;
+  width?: number;
+  dash?: readonly number[];
+  cap?: 'round' | 'butt';
+};
+
+/** `glyph` names the drawn symbol (`sign.aries`) when `d` came from the glyph set. */
+export type PathNode = Shape & { type: 'path'; d: string; glyph?: string };
+export type LineNode = Shape & { type: 'line'; x1: number; y1: number; x2: number; y2: number };
+export type CircleNode = Shape & { type: 'circle'; cx: number; cy: number; r: number };
+export type RectNode = Shape & { type: 'rect'; x: number; y: number; w: number; h: number };
+export type TextNode = Common & {
+  type: 'text';
+  tone: Tone;
+  /** A thin outline in this tone behind the letters, to keep them readable over lines. */
+  halo?: Tone;
+  x: number;
+  y: number;
+  /** Extra vertical shift in user units (after rotation). */
+  dy?: number;
+  text: string;
+  size: number;
+  anchor: 'start' | 'middle' | 'end';
+  weight?: 'normal' | 'bold';
+  /** Degrees about (x, y). */
+  rotate?: number;
+  /** Which fonts the letters need; the later outlined mode picks its font from this. */
+  script: 'latin' | 'cjk';
+};
+export type GroupNode = Common & { type: 'g'; children: SceneNode[] };
+export type SceneNode = GroupNode | PathNode | LineNode | CircleNode | RectNode | TextNode;
+
+export const LAYER_NAMES = [
+  'background',
+  'signs',
+  'houses',
+  'angles',
+  'aspects',
+  'bodies',
+  'degrees',
+] as const;
+export type LayerName = (typeof LAYER_NAMES)[number];
+export type Layer = { name: LayerName; nodes: SceneNode[] };
+
+export type Scene = {
+  /** `s` + 8 hex of a hash of all keys: stable for the same content, a prefix for DOM ids. */
+  id: string;
+  width: number;
+  height: number;
+  viewBox: string;
+  title: string;
+  desc: string;
+  density: Density;
+  layers: Layer[];
+};
+
+export type SceneErrorCode =
+  | 'too_many_nodes'
+  | 'too_large'
+  | 'bad_text'
+  | 'bad_path'
+  | 'bad_number'
+  | 'bad_node'
+  | 'duplicate_key';
+
+/** Every refusal of the scene builder and serializer: a code for the caller, a short message with no content in it. */
+export class SceneError extends Error {
+  constructor(
+    readonly code: SceneErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'SceneError';
+  }
+}
+
+function* walk(nodes: readonly SceneNode[]): Generator<SceneNode> {
+  for (const n of nodes) {
+    yield n;
+    if (n.type === 'g') yield* walk(n.children);
+  }
+}
+
+/** Every node in draw order, groups before their children. */
+export function* walkNodes(layers: readonly Layer[]): Generator<SceneNode> {
+  for (const l of layers) yield* walk(l.nodes);
+}
+
+export const sceneKeys = (scene: Pick<Scene, 'layers'>): string[] =>
+  [...walkNodes(scene.layers)].map((n) => n.key);
+
+/** Assembles a scene: computes the viewBox and the content-hash id, refuses duplicate keys. Empty layers are dropped. */
+export function makeScene(input: Omit<Scene, 'id' | 'viewBox'>): Scene {
+  const layers = input.layers.filter((l) => l.nodes.length > 0);
+  const keys = sceneKeys({ layers });
+  if (new Set(keys).size !== keys.length)
+    throw new SceneError('duplicate_key', 'two nodes share a key');
+  const id = `s${bytesToHex(sha256(utf8ToBytes(keys.join('\n')))).slice(0, 8)}`;
+  return { ...input, layers, id, viewBox: `0 0 ${input.width} ${input.height}` };
+}

@@ -1,0 +1,192 @@
+// Scene -> one SVG string, for FILES (a download, a PNG source, a print). The output is a closed vocabulary: one
+// <svg> with xmlns, viewBox, role and font only, <title>, <desc>, layer groups with fixed ids, and path, line,
+// circle, rect and text elements with literal #rrggbb colours. Never: script, style, href, image, foreignObject,
+// metadata, comments, data-* attributes, var() or light-dark(). Numbers are rounded to 2 decimals before printing,
+// element and attribute order are fixed, and every text and attribute is escaped (& < > " '), so there is
+// nothing to sanitise afterwards. Keys, labels, titles and links of nodes are for the interactive renderer and are
+// not printed. Groups are transparent (their children are printed in place). Live text only for now: the
+// `script` hint of a text node is kept for the outlined mode (M7.6).
+import { pathDataProblem } from './path-data.js';
+import {
+  LAYER_NAMES,
+  type Layer,
+  type Scene,
+  SceneError,
+  type SceneNode,
+  walkNodes,
+} from './scene.js';
+import { isTone, THEMES, type Theme, TONE_PALETTE } from './tones.js';
+
+export const MAX_NODES = 5000;
+export const MAX_BYTES = 2 * 1024 * 1024;
+export const MAX_TEXT_LENGTH = 500;
+export const MAX_TITLE_LENGTH = 2000;
+
+/** One stack for every text; CJK faces follow the Latin ones. Unquoted names, so nothing needs escaping. */
+export const FONT_STACK =
+  'Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif';
+
+export type SvgOptions = { mode: 'file'; theme: Theme };
+
+const ESCAPES: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c] as string);
+
+/** Control characters, bidi controls, line separators, BOM, noncharacters and lone surrogates. */
+function badText(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x20 || (c >= 0x7f && c <= 0x9f)) return true;
+    if (c === 0x61c || c === 0x200e || c === 0x200f || c === 0x2028 || c === 0x2029) return true;
+    if ((c >= 0x202a && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069)) return true;
+    if (c === 0xfeff || c === 0xfffe || c === 0xffff) return true;
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const next = s.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      i++;
+    } else if (c >= 0xdc00 && c <= 0xdfff) return true;
+  }
+  return false;
+}
+
+function text(s: unknown, max: number): string {
+  if (typeof s !== 'string') throw new SceneError('bad_text', 'text is not a string');
+  if (s.length > max) throw new SceneError('too_large', `a text is longer than ${max} characters`);
+  if (badText(s))
+    throw new SceneError('bad_text', 'a text has a control or bidirectional character');
+  return esc(s);
+}
+
+/** A number rounded to 2 decimals (-0 becomes 0). */
+function num(x: unknown): string {
+  if (typeof x !== 'number' || !Number.isFinite(x) || Math.abs(x) > 1e5)
+    throw new SceneError('bad_number', 'a number is not finite or is out of range');
+  return String(Math.round(x * 100) / 100 + 0);
+}
+
+function colour(tone: unknown, theme: Theme): string {
+  if (!isTone(tone)) throw new SceneError('bad_node', 'a node has an unknown tone');
+  return TONE_PALETTE[tone][theme];
+}
+
+type Attr = [string, string | undefined];
+const attrs = (list: Attr[]) =>
+  list
+    .filter((a): a is [string, string] => a[1] !== undefined)
+    .map(([k, v]) => ` ${k}="${v}"`)
+    .join('');
+
+function stroke(
+  n: Extract<SceneNode, { type: 'path' | 'line' | 'circle' | 'rect' }>,
+  theme: Theme,
+): Attr[] {
+  const dash = n.dash;
+  if (dash && (dash.length > 8 || dash.some((v) => !(v > 0))))
+    throw new SceneError('bad_node', 'a dash pattern is not valid');
+  if (n.width !== undefined && !(n.width > 0 && n.width <= 100))
+    throw new SceneError('bad_node', 'a line width is not valid');
+  return [
+    ['fill', n.fill ? colour(n.fill, theme) : 'none'],
+    ['stroke', colour(n.tone, theme)],
+    ['stroke-width', num(n.width ?? 1)],
+    ['stroke-dasharray', dash ? dash.map(num).join(' ') : undefined],
+    ['stroke-linecap', n.cap === 'round' ? 'round' : undefined],
+    ['stroke-linejoin', n.type === 'path' ? 'round' : undefined],
+  ];
+}
+
+function element(n: SceneNode, theme: Theme, out: string[]): void {
+  switch (n.type) {
+    case 'g':
+      for (const c of n.children) element(c, theme, out);
+      return;
+    case 'path': {
+      if (pathDataProblem(n.d) !== null) throw new SceneError('bad_path', 'a path is not valid');
+      out.push(`<path${attrs([['d', n.d], ...stroke(n, theme)])}/>`);
+      return;
+    }
+    case 'line':
+      out.push(
+        `<line${attrs([['x1', num(n.x1)], ['y1', num(n.y1)], ['x2', num(n.x2)], ['y2', num(n.y2)], ...stroke(n, theme)])}/>`,
+      );
+      return;
+    case 'circle':
+      out.push(
+        `<circle${attrs([['cx', num(n.cx)], ['cy', num(n.cy)], ['r', num(n.r)], ...stroke(n, theme)])}/>`,
+      );
+      return;
+    case 'rect':
+      out.push(
+        `<rect${attrs([['x', num(n.x)], ['y', num(n.y)], ['width', num(n.w)], ['height', num(n.h)], ...stroke(n, theme)])}/>`,
+      );
+      return;
+    case 'text': {
+      if (!['start', 'middle', 'end'].includes(n.anchor))
+        throw new SceneError('bad_node', 'a text anchor is not valid');
+      const body = text(n.text, MAX_TEXT_LENGTH);
+      out.push(
+        `<text${attrs([
+          ['x', num(n.x)],
+          ['y', num(n.y)],
+          ['dy', n.dy === undefined ? undefined : num(n.dy)],
+          ['text-anchor', n.anchor],
+          ['font-size', num(n.size)],
+          ['font-weight', n.weight === 'bold' ? 'bold' : undefined],
+          ['fill', colour(n.tone, theme)],
+          ['stroke', n.halo ? colour(n.halo, theme) : undefined],
+          ['stroke-width', n.halo ? '3' : undefined],
+          ['stroke-linejoin', n.halo ? 'round' : undefined],
+          ['paint-order', n.halo ? 'stroke' : undefined],
+          ['transform', n.rotate ? `rotate(${num(n.rotate)} ${num(n.x)} ${num(n.y)})` : undefined],
+        ])}>${body}</text>`,
+      );
+      return;
+    }
+    default:
+      throw new SceneError('bad_node', 'a node has an unknown type');
+  }
+}
+
+export function sceneToSvg(scene: Scene, options: SvgOptions): string {
+  if (options.mode !== 'file' || !THEMES.includes(options.theme))
+    throw new SceneError('bad_node', 'unknown output mode or theme');
+  if (!/^s[0-9a-f]{8}$/.test(scene.id))
+    throw new SceneError('bad_node', 'the scene id is not valid');
+  let count = scene.layers.length;
+  for (const _ of walkNodes(scene.layers)) {
+    count++;
+    if (count > MAX_NODES)
+      throw new SceneError('too_many_nodes', `a scene has at most ${MAX_NODES} nodes`);
+  }
+  const out: string[] = [];
+  const title = text(scene.title, MAX_TITLE_LENGTH);
+  const desc = text(scene.desc, MAX_TITLE_LENGTH);
+  out.push(
+    `<svg${attrs([
+      ['xmlns', 'http://www.w3.org/2000/svg'],
+      ['viewBox', `0 0 ${num(scene.width)} ${num(scene.height)}`],
+      ['role', 'img'],
+      ['aria-labelledby', `${scene.id}-title ${scene.id}-desc`],
+      ['font-family', FONT_STACK],
+    ])}>`,
+    `<title id="${scene.id}-title">${title}</title>`,
+    `<desc id="${scene.id}-desc">${desc}</desc>`,
+  );
+  for (const layer of scene.layers as Layer[]) {
+    if (!(LAYER_NAMES as readonly string[]).includes(layer.name))
+      throw new SceneError('bad_node', 'a layer has an unknown name');
+    out.push(`<g id="${layer.name}">`);
+    for (const n of layer.nodes) element(n, options.theme, out);
+    out.push('</g>');
+  }
+  out.push('</svg>');
+  const svg = `${out.join('\n')}\n`;
+  if (new TextEncoder().encode(svg).length > MAX_BYTES)
+    throw new SceneError('too_large', 'the picture is larger than 2 MB');
+  return svg;
+}
