@@ -227,6 +227,26 @@ describe('the grid', () => {
     expect(centre.some((n) => n.key === 'ziwei.centre.note' && n.text === ZH.note)).toBe(true);
   });
 
+  it('does not let a long centre line run into the palace beside it, and writes "Yang female" with a space (review P3, P4)', () => {
+    const s = build(en);
+    // The English four pillars are wider than the centre: the line goes on a second line, keyed `<key>.2`.
+    expect((byKey(s, 'ziwei.centre.ganzhi.2') as TextNode).text).toMatch(/geng yin$/);
+    const room = 2 * 176 - 28;
+    for (const n of texts(s).filter((x) => x.key.startsWith('ziwei.centre.') && x.size === 12))
+      expect(n.text.length * 0.6 * 12, n.key).toBeLessThanOrEqual(room);
+    // The lines below moved down, none was lost or overlapped.
+    const ys = texts(s)
+      .filter((x) => /^ziwei\.centre\.(ganzhi|options)/.test(x.key))
+      .map((x) => x.y);
+    expect(ys).toEqual([...ys].sort((a, b) => a - b));
+    expect((byKey(s, 'ziwei.centre.yinyang') as TextNode).text).toBe(
+      'Yin/yang and sex: Yang female',
+    );
+    // No space between 阳 and 女; and a Chinese line that fits stays one line.
+    expect((byKey(build(zh), 'ziwei.centre.yinyang') as TextNode).text).toBe('阴阳男女: 阳女');
+    expect(texts(build(zh)).some((x) => x.key === 'ziwei.centre.ganzhi.2')).toBe(false);
+  });
+
   it('marks 命宫, 身宫 and the original palace with text', () => {
     const s = build(zh);
     const mark = (id: string) => texts(s).filter((n) => n.key.endsWith(`.mark.${id}`));
@@ -390,11 +410,13 @@ describe('keys', () => {
     expect(keys).toEqual(
       expect.arrayContaining(['ziwei.palace.午', 'ziwei.star.紫微', 'ziwei.mutagen.ji']),
     );
-    for (const p of [tw, en]) {
-      const s = build(p, { density: 'full' });
-      expect(sceneKeys(s)).toEqual(keys);
-      expect(s.id).toBe(build(zh, { density: 'full' }).id);
-    }
+    const s = build(tw, { density: 'full' });
+    expect(sceneKeys(s)).toEqual(keys);
+    expect(s.id).toBe(build(zh, { density: 'full' }).id);
+    // English words are longer: a centre line that does not fit goes on a second line, keyed `<key>.2` (review P3). Apart from
+    // those continuation lines the keys are the same.
+    const english = sceneKeys(build(en, { density: 'full' }));
+    expect(english.filter((k) => !/^ziwei\.centre\.[a-z_]+\.\d+$/.test(k))).toEqual(keys);
     const vertical = sceneKeys(build(zh, { layout: 'vertical' }));
     expect(new Set(vertical).size).toBe(vertical.length);
   });

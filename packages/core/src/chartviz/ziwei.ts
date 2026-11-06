@@ -9,6 +9,7 @@
 // character (a CJK character is one em), never `writing-mode`, so outlines can replace the text later (M7.6).
 // A name in Latin letters (the English payload) is not stacked: it stays a horizontal line in both layouts.
 import type { ZiweiPalace, ZiweiPayload, ZiweiStar } from '../providers/ziwei.js';
+import { wrapText } from './header.js';
 import {
   type Density,
   type GroupNode,
@@ -554,6 +555,8 @@ function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene 
   const yang = STEM_YANG.includes(yearStem);
   const yinYang = yearStem ? (yang ? strings.yang : strings.yin) : '';
   const sex = payload.gender_used === 'male' ? strings.male : strings.female;
+  // "阳女" has no space; "Yang female" needs one (a caller may already have put it at the end of the word).
+  const yinYangSex = `${yinYang}${yinYang && !isCjk(yinYang) && !/\s$/.test(yinYang) ? ' ' : ''}${sex}`;
   const heading = per
     ? `${strings.periods[period]} ${per.heavenlyStem}${per.earthlyBranch}`
     : strings.periods.natal;
@@ -564,12 +567,21 @@ function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene 
   ];
   if (!glyphsOnly)
     lines.push(
-      ['yinyang', `${strings.yinYangGender}: ${yinYang}${sex}`],
+      ['yinyang', `${strings.yinYangGender}: ${yinYangSex}`],
       ['lunar', `${strings.lunar}: ${a.lunarDate}`],
       ['solar', `${strings.solar}: ${a.solarDate}`],
       ['time', `${strings.time}: ${a.time} ${a.timeRange}`],
       ['ganzhi', `${strings.ganzhi}: ${a.chineseDate}`],
     );
+  // A line wider than the centre (the English four pillars with a bilingual label) goes on a second line instead of
+  // running into the palace beside it (review P3); the estimate is the one the header uses.
+  const roomW = 2 * ZIWEI_CELL_W - 28;
+  const physical = lines.flatMap(([id, s]) =>
+    wrapText(s, 12, roomW).map((part, n): [string, string] => [
+      n === 0 ? id : `${id}.${n + 1}`,
+      part,
+    ]),
+  );
   const centre: SceneNode[] = [
     {
       type: 'rect',
@@ -588,7 +600,7 @@ function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene 
       role: 'summary',
     }),
     text('ziwei.centre.period', heading, cx0 + 14, cy0 + 48, 12, 'muted', { role: 'summary' }),
-    ...lines.map(([id, s], n) =>
+    ...physical.map(([id, s], n) =>
       text(`ziwei.centre.${id}`, s, cx0 + 14, cy0 + 76 + n * 18, 12, 'ink', { role: 'summary' }),
     ),
   ];
@@ -609,7 +621,7 @@ function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene 
         ? [['pack', `${strings.pack}: ${cd.pack ?? strings.builtIn}`] as [string, string]]
         : []),
     ];
-    const top = cy0 + 76 + lines.length * 18 + 8;
+    const top = cy0 + 76 + physical.length * 18 + 8;
     centre.push(
       text('ziwei.centre.options', strings.options, cx0 + 14, top + 9, 9, 'muted', {
         weight: 'bold',

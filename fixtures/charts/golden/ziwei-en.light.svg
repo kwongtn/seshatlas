@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 832" role="img" aria-labelledby="saaca9f65-title saaca9f65-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
-<title id="saaca9f65-title">Zi Wei Dou Shu chart</title>
-<desc id="saaca9f65-desc">Zi Wei Dou Shu chart: twelve palaces with their stars and the summary in the centre; A, B, C and D mark Hua Lu, Hua Quan, Hua Ke and Hua Ji. Soul star: rebel; Body star: scholar; wealth wuyin: warrior, minister; children jimao: sun, sage; spouse gengchen: marshal; siblings xinsi: advisor; soul renwoo: emperor; parents guiwei: none; spirit jiashen: rebel; property yiyou: none; career bingxu: judge, empress; friends dinghai: moon; surface wuzi: wolf; health jichou: fortunate, advocator. A calculation, not an interpretation.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 832" role="img" aria-labelledby="s1fa1a700-title s1fa1a700-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s1fa1a700-title">Zi Wei Dou Shu chart</title>
+<desc id="s1fa1a700-desc">Zi Wei Dou Shu chart: twelve palaces with their stars and the summary in the centre; A, B, C and D mark Hua Lu, Hua Quan, Hua Ke and Hua Ji. Soul star: rebel; Body star: scholar; wealth wuyin: warrior, minister; children jimao: sun, sage; spouse gengchen: marshal; siblings xinsi: advisor; soul renwoo: emperor; parents guiwei: none; spirit jiashen: rebel; property yiyou: none; career bingxu: judge, empress; friends dinghai: moon; surface wuzi: wolf; health jichou: fortunate, advocator. A calculation, not an interpretation.</desc>
 <g id="background">
 <rect x="0" y="0" width="704" height="832" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
 </g>
@@ -170,21 +170,22 @@
 <text x="190" y="284" text-anchor="start" font-size="12" fill="#2a2420">Soul star: rebel</text>
 <text x="190" y="302" text-anchor="start" font-size="12" fill="#2a2420">Body star: scholar</text>
 <text x="190" y="320" text-anchor="start" font-size="12" fill="#2a2420">Five-element class: wood 3rd</text>
-<text x="190" y="338" text-anchor="start" font-size="12" fill="#2a2420">Yin/yang and sex: Yangfemale</text>
+<text x="190" y="338" text-anchor="start" font-size="12" fill="#2a2420">Yin/yang and sex: Yang female</text>
 <text x="190" y="356" text-anchor="start" font-size="12" fill="#2a2420">Lunar: Lunar 2000-7-17</text>
 <text x="190" y="374" text-anchor="start" font-size="12" fill="#2a2420">Solar: 2000-8-16</text>
 <text x="190" y="392" text-anchor="start" font-size="12" fill="#2a2420">Hour: Tiger hour 03:00~05:00</text>
-<text x="190" y="410" text-anchor="start" font-size="12" fill="#2a2420">Four pillars: geng chen - jia shen - bing woo - geng yin</text>
-<text x="190" y="445" text-anchor="start" font-size="9" font-weight="bold" fill="#5b5147">Options</text>
-<text x="190" y="459" text-anchor="start" font-size="9" fill="#5b5147">fix_leap: yes</text>
-<text x="270.2" y="459" text-anchor="start" font-size="9" fill="#5b5147">algorithm: default</text>
-<text x="377.4" y="459" text-anchor="start" font-size="9" fill="#5b5147">true_solar_time: no</text>
-<text x="190" y="473" text-anchor="start" font-size="9" fill="#5b5147">language: en</text>
-<text x="264.8" y="473" text-anchor="start" font-size="9" fill="#5b5147">year_divide: normal</text>
-<text x="377.4" y="473" text-anchor="start" font-size="9" fill="#5b5147">horoscope_divide: normal</text>
-<text x="190" y="487" text-anchor="start" font-size="9" fill="#5b5147">age_divide: normal</text>
-<text x="297.2" y="487" text-anchor="start" font-size="9" fill="#5b5147">late_zi_next_day: yes</text>
-<text x="190" y="501" text-anchor="start" font-size="9" fill="#5b5147">gender_other_as: none</text>
+<text x="190" y="410" text-anchor="start" font-size="12" fill="#2a2420">Four pillars: geng chen - jia shen - bing woo</text>
+<text x="190" y="428" text-anchor="start" font-size="12" fill="#2a2420">- geng yin</text>
+<text x="190" y="463" text-anchor="start" font-size="9" font-weight="bold" fill="#5b5147">Options</text>
+<text x="190" y="477" text-anchor="start" font-size="9" fill="#5b5147">fix_leap: yes</text>
+<text x="270.2" y="477" text-anchor="start" font-size="9" fill="#5b5147">algorithm: default</text>
+<text x="377.4" y="477" text-anchor="start" font-size="9" fill="#5b5147">true_solar_time: no</text>
+<text x="190" y="491" text-anchor="start" font-size="9" fill="#5b5147">language: en</text>
+<text x="264.8" y="491" text-anchor="start" font-size="9" fill="#5b5147">year_divide: normal</text>
+<text x="377.4" y="491" text-anchor="start" font-size="9" fill="#5b5147">horoscope_divide: normal</text>
+<text x="190" y="505" text-anchor="start" font-size="9" fill="#5b5147">age_divide: normal</text>
+<text x="297.2" y="505" text-anchor="start" font-size="9" fill="#5b5147">late_zi_next_day: yes</text>
+<text x="190" y="519" text-anchor="start" font-size="9" fill="#5b5147">gender_other_as: none</text>
 <text x="190" y="612" text-anchor="start" font-size="9" fill="#5b5147">A calculation, not an interpretation.</text>
 </g>
 </svg>
