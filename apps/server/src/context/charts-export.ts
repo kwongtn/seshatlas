@@ -148,21 +148,17 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
   exportLimits.busy = true;
   try {
     const started = performance.now();
-    const src = s;
     // The language: the request's, else the chart language setting, whose `auto` is the interface language (ADR-0058).
-    const language =
-      body.language ?? chartLanguageFor(chartLanguageChoice(src.charts), src.ui_locale);
-    const source = body.language
-      ? { ...src, charts: { ...src.charts, language: body.language } }
-      : src;
-    const as_of = body.as_of ?? todayOf(app, src.tz);
+    const language = body.language ?? chartLanguageFor(chartLanguageChoice(s.charts), s.ui_locale);
+    const source = body.language ? { ...s, charts: { ...s.charts, language: body.language } } : s;
+    const as_of = body.as_of ?? todayOf(app, s.tz);
     const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, CHART_IDS);
     const entries = await within(
       chartsAsOf(
         app,
         source,
         row,
-        { at: noonOf(as_of, src.tz), tz: src.tz },
+        { at: noonOf(as_of, s.tz), tz: s.tz },
         { stored, withholdPlace: !placeOk },
       ),
       started,
