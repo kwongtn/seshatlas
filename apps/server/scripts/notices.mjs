@@ -40,6 +40,8 @@ export function thirdPartyNotices(inputs, root) {
     'The Swiss Ephemeris data files shipped in ephemeris-data/ (sepl_18.se1, semo_18.se1, seas_18.se1; pinned by hash, see',
     'ephemeris-data/README) are part of the Swiss Ephemeris and are used under the same AGPL option. Their licence notice',
     'is ephemeris-data/LICENSE-SWISSEPH, reproduced here because the licence asks that it be preserved on all copies.',
+    'The text of chart pictures is drawn from outlines cut from Noto Sans SC and Noto Sans TC (SIL Open Font License 1.1,',
+    '(c) Adobe), compiled into main.js; their licence is reproduced at the end of this file.',
   ];
   const seen = new Set();
   for (const [dir, name] of [...bundledPackageDirs(inputs, root)].sort((a, b) =>
@@ -77,6 +79,13 @@ export function thirdPartyNotices(inputs, root) {
   out.push(
     `\n${'='.repeat(78)}\nSwiss Ephemeris data files (AGPL option; Astrodienst AG)\n${'='.repeat(78)}`,
     readFileSync(swissNotice, 'utf8').trim(),
+  );
+  // The outlines of Noto Sans SC and TC inside the bundle (the chart pictures' text, ADR-0074) are a derivative of an OFL font: the
+  // licence text must travel with them. It sits next to the data in the core package.
+  const ofl = join(root, '../../packages/core/src/chartviz/outlines/OFL.txt');
+  out.push(
+    `\n${'='.repeat(78)}\nNoto Sans SC and Noto Sans TC outlines in chart pictures (SIL OFL 1.1; Adobe)\n${'='.repeat(78)}`,
+    readFileSync(ofl, 'utf8').trim(),
   );
   // An empty list means the paths were not relative to `root` (esbuild `absWorkingDir`): fail the build, never ship no notices.
   if (seen.size === 0)

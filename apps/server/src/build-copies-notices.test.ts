@@ -44,4 +44,28 @@ it('the notices of a bundle that holds iztro and lunar-typescript carry their co
   expect(text).toMatch(/Swiss Ephemeris data files/);
   expect(text).toMatch(/Swiss Ephemeris Professional License/);
   expect(text).not.toContain(root); // no local paths in a file that ships
+  // The outlined chart text is cut from Noto Sans (OFL 1.1, ADR-0074): the licence ships with it, in the notices file.
+  expect(text).toMatch(/Noto Sans SC and Noto Sans TC outlines/);
+  expect(text).toMatch(/SIL OPEN FONT LICENSE Version 1\.1/);
+  expect(text).toMatch(/Copyright \(c\) 2014-2021 Adobe/);
+});
+
+it('the server bundle holds the outline data, which the image needs because it has no fonts', async () => {
+  // Bundled code, not a copied folder, so nothing is missing from dist as the pack folders once were; the build must still reach it.
+  const r = await build({
+    stdin: {
+      contents:
+        "import { createOutliner } from '@seshatlas/core/chartviz/outlines'; console.log(createOutliner);",
+      resolveDir: root,
+    },
+    bundle: true,
+    write: false,
+    platform: 'node',
+    format: 'esm',
+    logLevel: 'silent',
+    outfile: join(root, 'scripts/outlines-probe.tmp.mjs'),
+  });
+  const code = r.outputFiles[0]?.text ?? '';
+  expect(code).toContain('OUTLINE_MISSING_GLYPH');
+  expect(code.length).toBeGreaterThan(300_000); // the path data is in it
 });

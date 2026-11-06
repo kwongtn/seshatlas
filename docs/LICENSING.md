@@ -108,6 +108,11 @@ BlueOak) and weak copyleft (LGPL-3.0, MPL-2.0) are fine. Reproduce the inventory
 for p in server cli web mcp core; do corepack pnpm --filter @seshatlas/$p licenses list --prod --json; done
 ```
 
+Bundled font data: the outlined text of chart pictures is cut from **Noto Sans SC and Noto Sans TC** (SIL OFL 1.1, Copyright (c) 2014-2021 Adobe)
+into `packages/core/src/chartviz/outlines/`. The OFL allows bundling and redistribution with software if the licence and copyright travel
+with it and the data stays under the OFL (it is a derivative); the build puts the text in `THIRD-PARTY-NOTICES.txt` and fails without it
+([ADR-0074](adr/0074-outlined-text-and-png-export.md)). A picture drawn with the outlines is a document and takes no licence from the font.
+
 The Docker image also contains Debian and Node.js packages under their own licences; they are not part of the
 Seshatlas program and are not listed here.
 
