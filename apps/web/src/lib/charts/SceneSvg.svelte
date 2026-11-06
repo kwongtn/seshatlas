@@ -13,11 +13,11 @@
     type SceneNode,
     type Theme,
     TONE_VAR,
-    TONES,
     type Tone,
     toneProp,
   } from '@seshatlas/core/chartviz';
   import type { Mark } from './figure.js';
+  import { setPalette } from './style.svelte.js';
 
   type Props = {
     scene: Scene;
@@ -77,16 +77,8 @@
   $effect(() => {
     const el = svg;
     const p = palette;
-    const theme = paletteTheme;
     if (!el || !p) return;
-    const set = TONES.map((tone): [string, string] => [
-      toneProp(tone),
-      theme ? p[tone][theme] : `light-dark(${p[tone].light}, ${p[tone].dark})`,
-    ]);
-    for (const [k, v] of set) el.style.setProperty(k, v);
-    return () => {
-      for (const [k] of set) el.style.removeProperty(k);
-    };
+    return setPalette(el, p, paletteTheme);
   });
   /** Two decimals, like the file serialiser (-0 becomes 0). */
   const num = (x: number) => Math.round(x * 100) / 100 + 0;

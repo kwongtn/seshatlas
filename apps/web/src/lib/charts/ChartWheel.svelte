@@ -12,15 +12,19 @@
     type AspectKind,
     asOfDate,
     aspectKind,
+    aspectLook,
     DEFAULT_WESTERN_LAYERS,
     glyphPath,
     glyphStroke,
     hasGlyph,
+    layoutOf,
     MAJOR_ASPECTS,
     TONE_VAR,
+    toneProp,
     WESTERN_LAYERS,
     type WesternLayer,
     walkNodes,
+    withGlyphs,
   } from '@seshatlas/core/chartviz';
   import Button from '../components/Button.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
@@ -30,7 +34,7 @@
   import { pictureState } from './picture-state.svelte.js';
   import SceneFigure from './SceneFigure.svelte';
   import { westernScene } from './scene-words.js';
-  import { chartStyle } from './style.svelte.js';
+  import { chartStyle, setPalette } from './style.svelte.js';
   import { type WesternTexts, westernMarks } from './western-marks.js';
 
   let {
@@ -51,7 +55,9 @@
   /** A legend sample is drawn from the same style the scene's aspect lines use, so the two cannot drift. */
   const mark = (s: AspectLook) => ({
     fill: 'none',
-    stroke: `var(${TONE_VAR[s.tone]})`,
+    stroke: style?.palette
+      ? `var(${toneProp(s.tone)}, var(${TONE_VAR[s.tone]}))`
+      : `var(${TONE_VAR[s.tone]})`,
     'stroke-width': s.width,
     'stroke-dasharray': s.dash?.join(' '),
     'stroke-linecap': s.cap === 'round' ? ('round' as const) : undefined,
@@ -98,6 +104,13 @@
   );
 
   const style = $derived(chartStyle('western', lang()));
+  // The legend sits outside the picture, so the style's colours are set on it too.
+  let legendEl = $state<HTMLUListElement>();
+  $effect(() => {
+    const el = legendEl;
+    const palette = style?.palette;
+    if (el && palette) return setPalette(el, palette);
+  });
   const scene = $derived(
     westernScene(
       payload,
@@ -183,7 +196,7 @@
       .sort((x, y) => rank(x.id) - rank(y.id) || x.i - y.i)
       .map(({ id }) => ({
         id,
-        style: ASPECT_STYLE[aspectKind(id)],
+        style: aspectLook(aspectKind(id), layoutOf(style)),
         name: aspectName(payload.labels, id, lang()),
       }));
   });
@@ -217,7 +230,7 @@
                 {#if hasGlyph(`body.${c.body}`)}
                   <svg class="chip-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path
-                      d={glyphPath(`body.${c.body}`, 12, 12, 24)}
+                      d={withGlyphs(style?.glyphs, () => glyphPath(`body.${c.body}`, 12, 12, 24))}
                       fill="none"
                       stroke="currentColor"
                       stroke-width={glyphStroke(24)}
@@ -236,7 +249,7 @@
   {/if}
   {#if legend.length}
     <p class="legend-title" id="{uid}-legend">{t('charts.wheel.legend')}</p>
-    <ul class="legend" aria-labelledby="{uid}-legend">
+    <ul class="legend" aria-labelledby="{uid}-legend" bind:this={legendEl}>
       {#each legend as l (l.id)}
         <li>{@render sample(l.style)}<span>{l.name}</span></li>
       {/each}

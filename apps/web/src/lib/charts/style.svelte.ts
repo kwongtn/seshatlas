@@ -3,7 +3,15 @@
 // resolved for the chart language. Until they arrive, or when the pack is gone or unreadable, or when it is the default style,
 // nothing is returned and the pictures look as they always did. A pack that was reinstalled stays as first read until the page is
 // loaded again (shortcut: the method data cache has no invalidation; fine for a setting changed from another page).
-import { type ChartStyle, type ChartStyleParts, resolveChartStyle } from '@seshatlas/core/chartviz';
+import {
+  type ChartStyle,
+  type ChartStyleParts,
+  type Palette,
+  resolveChartStyle,
+  type Theme,
+  TONES,
+  toneProp,
+} from '@seshatlas/core/chartviz';
 import { loadMethodData } from '../methods/api.js';
 import { settings } from '../settings.svelte.js';
 
@@ -48,4 +56,24 @@ export function chartStyle(family: StyleFamily, lang: string): ChartStyle | unde
   ensure(id);
   const hit = loaded[id];
   return hit && hit !== 'failed' ? styleOfParts(hit.parts, hit.ref, lang) : undefined;
+}
+
+/**
+ * Sets a style's colours on an element as custom properties (`--t-ink` ...), from script: CSSOM is allowed by the CSP, an inline
+ * `style` attribute is not. Each is `light-dark(light, dark)` so the theme still follows, or one theme's colour when `theme` is given.
+ * Returns what takes them off again.
+ */
+export function setPalette(
+  el: HTMLElement | SVGElement,
+  palette: Palette,
+  theme?: Theme,
+): () => void {
+  const set = TONES.map((tone): [string, string] => [
+    toneProp(tone),
+    theme ? palette[tone][theme] : `light-dark(${palette[tone].light}, ${palette[tone].dark})`,
+  ]);
+  for (const [k, v] of set) el.style.setProperty(k, v);
+  return () => {
+    for (const [k] of set) el.style.removeProperty(k);
+  };
 }
