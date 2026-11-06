@@ -188,7 +188,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     // the birth place are free text, so they must fit it too, or the export is refused with the reason: never dropped,
     // never drawn in another font.
     const png = body.format === 'png';
-    const outlines = png || body.text_mode === 'outlines';
+    const outlines = png || body.text_mode !== 'live';
     const variant: OutlineVariant = language === 'zh-TW' ? 'tc' : 'sc';
     if (outlines && [label, born, birth?.place].some((t) => t && outlineMissing(t, variant).length))
       throw refuse(

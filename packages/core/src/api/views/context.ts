@@ -248,10 +248,11 @@ export const ChartExportBody = z
     /** The same bytes through the same gates, and no record: the owner's own screen is not an export. */
     preview: z.boolean().optional(),
     /**
-     * SVG text: `outlines` (the default) draws every letter as path data, so the file needs no fonts and looks the same
-     * everywhere; `live` keeps `<text>` with a font stack (selectable, may be re-set in another font). PNG is always outlines.
+     * SVG text: `outlines` (the default, applied by the server, so a client that sends nothing gets it) draws every letter as
+     * path data, so the file needs no fonts and looks the same everywhere; `live` keeps `<text>` with a font stack (selectable,
+     * may be re-set in another font). PNG is always outlines.
      */
-    text_mode: z.enum(['outlines', 'live']).default('outlines'),
+    text_mode: z.enum(['outlines', 'live']).optional(),
     /** PNG only: pixels on the long side (default 2400). */
     png_size: z.union([z.literal(1200), z.literal(2400), z.literal(4096)]).optional(),
     /** PNG only: `paper` (default) keeps the theme's paper colour; `transparent` leaves it out. */
