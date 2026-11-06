@@ -1,0 +1,83 @@
+# @seshatlas/e2e
+
+End-to-end tests with Playwright: the built web app, served by the real server in production mode,
+driven like a person would use it. Findings live in `docs/handoffs/e2e-findings.md`.
+
+## Run
+
+```sh
+corepack pnpm e2e                                    # whole suite, Chromium (root script)
+corepack pnpm --filter @seshatlas/e2e exec playwright install chromium   # once per machine
+corepack pnpm e2e tests/recording.spec.ts         # one file
+corepack pnpm e2e -g "round deck"                 # by name
+E2E_SKIP_BUILD=1 corepack pnpm e2e                   # reuse apps/web/build (quick reruns)
+E2E_WEBKIT=1 corepack pnpm e2e --project=webkit   # Safari's engine (install webkit first)
+corepack pnpm e2e --headed --workers=1            # watch it
+```
+
+It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Chromium only).
+
+## How the harness works
+
+- `harness/global-setup.ts` builds the web app once per run (`vite build`, a couple of seconds).
+- `fixtures.ts` gives every test its **own server and data directory**: `harness/server.ts` starts
+  `apps/server/src/main.ts` (through tsx, so the current source) with `SESHATLAS_ENV=production`,
+  `SESHATLAS_HOST=127.0.0.1`, port 0 (the port is read from the `listening` log line), a fresh
+  `mkdtemp` data dir, a throwaway session secret and `SESHATLAS_SETUP_TOKEN` (the operator's setup code,
+  ADR-0014: the production path, nothing is relaxed for tests). Boot takes about half a second, so
+  tests are fully isolated and run in parallel (`fullyParallel`, half the CPU cores locally, 2 in CI).
+  The data dir is deleted after a passing test and kept (path attached to the report) after a failure.
+- The `diary` fixture runs first-run setup through the API with the page's own cookie jar, so the page
+  opens logged in. Tests about setup itself use only `page`. `Diary` also creates readings, uploads
+  photos, imports packs and changes settings through the API, always with the CSRF header and Origin
+  the app sends.
+- An automatic guard fails any test that logs a console error, an uncaught exception or a CSP
+  violation. Known, tracked exceptions are listed in `KNOWN_CONSOLE` with their finding id; a test that
+  expects errors (going offline, a cross-site page) sets `test.use({ allowConsole: /pattern/ })`. API
+  4xx answers are allowed (the browser logs them as failed loads).
+- `harness/data.ts` names every card explicitly (P1) and zips pack fixtures; `harness/server.ts` also
+  runs `seshatctl` from source for the mirror tests.
+
+## What is covered
+
+| File | Behaviour |
+|---|---|
+| `auth.spec.ts` | setup with the setup code, form validation, reload, logout, login, wrong passphrase, deep link through login |
+| `recording.spec.ts` | SPEC §15: horseshoe with jumper and photo (EXIF/GPS gone, thumbnail renders), export + copy (title, authority clause, ExportRecord), paste with trailer and an invented card, prediction, open loops, follow-up |
+| `orientation.spec.ts` | round deck imported through Settings; dial by keyboard, pointer and degrees; RWS flip; band change re-derivation (same version) vs pinning (new version) |
+| `revisions.spec.ts` | core edit with reason, "Interpreted against revision 1", non-core edit, trash + Undo, purge with typed code |
+| `search.spec.ts` | Latin and Chinese search with highlights, filters, HTML stays text everywhere |
+| `p10.spec.ts` | only human channels; pending/rejected (planted through a mirror) never show |
+| `mirror.spec.ts` | mirror from Settings, wipe, `seshatctl import mirror`, identical readings and bundle hashes; context snapshots keep their ids and times (E2E-016, fixed; entity charts too, ADR-0026) |
+| `speed.spec.ts` | 7-card entry by keyboard paced like a person (< 50 s asserted, about 24 s measured); phone run by touch |
+| `a11y.spec.ts` | axe on every screen, en/zh-CN x light/dark; setup/login; focus returns after dialogs; skip link |
+| `offline.spec.ts` | a recent reading opens offline; logout leaves no cached readings or photos |
+| `security.spec.ts` | cross-site form and fetch refused, CSRF/Origin rules, cookie flags (also over https), headers, throttling |
+| `settings.spec.ts` | profile and app language save and stick; calendar feed on (valid ICS) and off |
+| `navigation.spec.ts` | every screen opens from its address; phone users can reach the library, About and Log out |
+| `ops-backups.spec.ts` | Settings: Back up now (0600 archive, listed), the nightly schedule saves and sticks, a bad count is refused; with an `age` key the archive is encrypted and `seshatctl backup decrypt` restores it; where you are logged in (a second device, log one out, log everywhere else out); axe and no sideways scroll for the new sections in en/zh-CN x light/dark |
+| `gaps-web.spec.ts` | the per-entity zip downloads for an entry in the trash and is refused cross-site; the statistics "asked for" filter finds a person beyond the first hundred (by alias, keyboard, name kept in the address); the `@` list opens under the caret's line (hard and soft wraps, Chinese, a scrolling field) and below the field on a phone |
+
+Tests marked `fixme` name the finding that blocks them (today only E2E-010 in `offline.spec.ts`, WebKit). The nightly run itself is proven with a fake clock in `apps/server/src/jobs/scheduler.test.ts`: a browser test would have to wait for 03:30.
+
+## Add a test
+
+1. Write the name as an acceptance criterion ("a deck page opens directly from its address").
+2. Start from `test` and `expect` in `../fixtures.js`; take `diary` to start logged in, or only `page`
+   for a fresh install. Seed through `diary` (fast), then do the behaviour under test through the UI.
+3. Select by role and label (`getByRole`, `getByLabel`), never by CSS class. Wait with web-first
+   assertions (`await expect(...).toBeVisible()`, `expect.poll`), never with sleeps.
+4. Name every card yourself; nothing in a test may choose one.
+5. Run it three times (`--repeat-each=3`) before relying on it.
+
+## Debug a failure
+
+- The list reporter prints the failing step with `server.log`, `api-refusals.txt` (every API 4xx/5xx
+  with its body) and the kept data dir path. `e2e/test-results/` keeps the trace, a screenshot and
+  `error-context.md` (the page's accessibility tree); the HTML report (`--reporter=html`, always on in
+  CI) has everything in one place.
+- `corepack pnpm --filter @seshatlas/e2e exec playwright show-trace <trace.zip>` replays it step by
+  step with network and console. In CI the same files are uploaded as the `e2e-report` artifact.
+- To poke at the state, start a server on the kept data dir:
+  `SESHATLAS_DATA_DIR=<dir> SESHATLAS_SESSION_SECRET=e2e-session-secret-not-for-production-use SESHATLAS_WEB_DIR=apps/web/build SESHATLAS_HOST=127.0.0.1 corepack pnpm --filter @seshatlas/server start`
+  and log in with `lantern copper river morning`.

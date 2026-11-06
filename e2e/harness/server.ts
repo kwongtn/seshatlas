@@ -1,0 +1,133 @@
+// Starts a real Seshatlas server (production mode, serving the web build) on a free localhost port
+// with its own throwaway data directory. One per test: nothing is shared, so tests run in parallel.
+import { type ChildProcess, spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { REPO, WEB_BUILD } from './paths.js';
+
+/** Operator-chosen setup code (SESHATLAS_SETUP_TOKEN, ADR-0014): the production path, not a bypass. */
+export const SETUP_CODE = 'e2e-setup-code-0001';
+/** Throwaway; never a real secret. */
+const SESSION_SECRET = 'e2e-session-secret-not-for-production-use';
+
+export interface Server {
+  url: string;
+  dataDir: string;
+  /** Every line the server printed (pino JSON), for failure reports. */
+  logs: string[];
+  stop(): Promise<void>;
+}
+
+const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
+
+export async function newDataDir(): Promise<string> {
+  return mkdtemp(join(tmpdir(), 'seshatlas-e2e-'));
+}
+
+export async function startServer(
+  opts: { dataDir?: string; env?: Record<string, string> } = {},
+): Promise<Server> {
+  const dataDir = opts.dataDir ?? (await newDataDir());
+  const env: Record<string, string> = {
+    PATH: process.env.PATH ?? '',
+    HOME: process.env.HOME ?? '',
+    SESHATLAS_ENV: 'production',
+    SESHATLAS_HOST: '127.0.0.1',
+    SESHATLAS_PORT: '0',
+    SESHATLAS_DATA_DIR: dataDir,
+    SESHATLAS_SESSION_SECRET: SESSION_SECRET,
+    SESHATLAS_SETUP_TOKEN: SETUP_CODE,
+    SESHATLAS_WEB_DIR: WEB_BUILD,
+    SESHATLAS_LOG_LEVEL: 'info',
+    ...opts.env,
+  };
+  const child = spawn(process.execPath, [tsxCli, 'src/main.ts'], {
+    cwd: join(REPO, 'apps/server'),
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const logs: string[] = [];
+  const port = await new Promise<number>((resolve, reject) => {
+    let buf = '';
+    const onData = (chunk: Buffer) => {
+      buf += chunk.toString('utf8');
+      let nl = buf.indexOf('\n');
+      while (nl >= 0) {
+        const line = buf.slice(0, nl);
+        buf = buf.slice(nl + 1);
+        logs.push(line);
+        try {
+          const entry = JSON.parse(line) as { msg?: string; port?: number };
+          if (entry.msg === 'listening' && typeof entry.port === 'number') resolve(entry.port);
+        } catch {
+          // not JSON (a stack trace on stderr): kept in logs
+        }
+        nl = buf.indexOf('\n');
+      }
+    };
+    child.stdout?.on('data', onData);
+    child.stderr?.on('data', onData);
+    child.once('exit', (code) =>
+      reject(new Error(`server exited (${code}) before listening:\n${logs.join('\n')}`)),
+    );
+  });
+  return { url: `http://127.0.0.1:${port}`, dataDir, logs, stop: () => stop(child) };
+}
+
+function stop(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null) return Promise.resolve();
+  return new Promise((resolve) => {
+    child.once('exit', () => resolve());
+    child.kill('SIGTERM');
+  });
+}
+
+export async function removeDir(dir: string): Promise<void> {
+  await rm(dir, { recursive: true, force: true });
+}
+
+/** Runs `seshatctl <args>` from source (packages/cli), as an operator would. Throws on a non-zero exit. */
+export function seshatctl(args: string[], dataDir: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [tsxCli, 'src/main.ts', ...args, '--data-dir', dataDir], {
+      cwd: join(REPO, 'packages/cli'),
+      env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let out = '';
+    child.stdout?.on('data', (c: Buffer) => {
+      out += c.toString('utf8');
+    });
+    child.stderr?.on('data', (c: Buffer) => {
+      out += c.toString('utf8');
+    });
+    child.once('exit', (code) =>
+      code === 0
+        ? resolve(out)
+        : reject(new Error(`seshatctl ${args.join(' ')} exited ${code}:\n${out}`)),
+    );
+  });
+}
+
+/** Runs `seshatctl <args>` without a data directory (for commands that do not open one, like `backup decrypt`). */
+export function seshatctlRaw(args: string[], env: Record<string, string> = {}): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [tsxCli, 'src/main.ts', ...args], {
+      cwd: join(REPO, 'packages/cli'),
+      env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...env },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let out = '';
+    for (const stream of [child.stdout, child.stderr])
+      stream?.on('data', (c: Buffer) => {
+        out += c.toString('utf8');
+      });
+    child.once('exit', (code) =>
+      code === 0
+        ? resolve(out)
+        : reject(new Error(`seshatctl ${args.join(' ')} exited ${code}:\n${out}`)),
+    );
+  });
+}

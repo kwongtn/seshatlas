@@ -1,0 +1,52 @@
+// Settings save from the UI: the whole editable document goes back to the server, so a read-only
+// field the server added (ics_feed_url, providers, ...) must never be sent along.
+import { expect, openApp, test } from '../fixtures.js';
+
+test('changing the name and the app language in Settings saves and sticks after a reload', async ({
+  page,
+  diary,
+}) => {
+  await openApp(page, '/settings');
+  const profile = page.getByRole('region', { name: 'Profile' });
+  await profile.getByLabel('Your name').fill('Ada Lovelace');
+  await profile.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Settings saved', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Profile' }).getByLabel('Your name')).toHaveValue(
+    'Ada Lovelace',
+  );
+  expect((await diary.get<{ name: string }>('/api/settings')).name).toBe('Ada Lovelace');
+
+  // The app speaks Chinese as soon as the language is picked; saving keeps it.
+  await page
+    .getByRole('region', { name: 'Profile' })
+    .getByRole('radio', { name: '简体中文' })
+    .check();
+  const profileZh = page.getByRole('region', { name: '个人资料' });
+  await profileZh.getByRole('button', { name: '保存' }).click();
+  await expect(page.getByText('设置已保存', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: '设置' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+});
+
+test('turning on the calendar feed shows a private address, and turning it off removes it', async ({
+  page,
+  diary,
+}) => {
+  void diary;
+  await openApp(page, '/settings');
+  const feed = page.getByRole('region', { name: 'Calendar feed' });
+  await feed.getByRole('button', { name: 'Turn on the feed' }).click();
+  const address = feed.getByRole('textbox');
+  await expect(address).toHaveValue(/\/api\/feeds\/checkins\.ics\?token=/);
+  const url = await address.inputValue();
+  const ics = await page.context().request.get(url);
+  expect(ics.status()).toBe(200);
+  expect(await ics.text()).toContain('BEGIN:VCALENDAR');
+
+  await feed.getByRole('button', { name: 'Turn off' }).click();
+  await expect(feed.getByRole('button', { name: 'Turn on the feed' })).toBeVisible();
+  expect((await page.context().request.get(url)).ok(), 'the old address stops working').toBe(false);
+});
