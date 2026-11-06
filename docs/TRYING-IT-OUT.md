@@ -153,8 +153,18 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     still offered and scrolls sideways at a readable size. Leave the birth time out (or choose "date only") and the tab says what
     to add, with a link to the field; no chart is guessed.
 
-23. **A 八字 chart:** the **八字** tab shows the four pillars (干支, 十神, 藏干, 五行), the 日主, the element counts, the 大运
-    sequence with the current cycle marked, and the 流年. Gender is needed; for "other" see item 27.
+23. **A 八字 chart:** the **八字** tab shows two pictures above the tables. The **pillars picture** draws the four pillars (十神
+    above each stem, the 藏干 under each branch, the 日主 pillar framed apart and named), the ten 大运 with the current one marked
+    by a word and a heavier frame, and the five element counts as bars, each element also written as its character. The
+    **天体图** (sky at birth) puts the Sun, the Moon and the five planets on a ring of the 12 month branches and the 24 节气, south
+    up. Below them the tables are unchanged: the 日主, the 流年, the pillars, the counts and the 大运 sequence. Gender is needed;
+    for "other" see item 27. Try the keyboard: Tab enters a picture at one stop; Left and Right walk the pillars (or the 大运
+    strip, or the bodies in order of longitude), Down and Up move between the pillars and the strip, Home and End jump to the
+    ends; Enter or Space pins what you are on (a pillar lights its stem, branch and 藏干; a 大运 lights the day pillar it is
+    measured from; a body lights its month branch and 节气) and dims the rest; Esc or a click on the background clears it.
+    **Order of the pillars** switches between 年月日时 and 时日月年 and is remembered on this device. At 390 px each picture
+    scrolls sideways inside its own box at a readable size, and "2×" zooms; "Skip to the table" jumps to the tables. Without a
+    western chart for the person the sky picture is replaced by one line saying why. Neither picture reads anything into the chart.
 
 24. **Western natal:** the **Western natal** tab lists the ten planets (sign, degrees, retrograde or direct), the aspects and
     the planets on the chosen date against the natal chart. It says plainly that houses and lunar nodes are not calculated.
