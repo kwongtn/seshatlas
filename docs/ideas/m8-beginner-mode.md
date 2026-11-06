@@ -1,6 +1,6 @@
 # M8 Beginner mode: ideas and plan
 
-Status: **ideation only. Nothing here is built, decided or promised.** Written 2026-11-06 for the owner. Counts come from `grep` and `ls`
+Status: **Owner confirmed all defaults on 2026-11-06 (section 9, every question: default a). Not started** (the owner said to wait). Written as ideation, 2026-11-06 for the owner. Counts come from `grep` and `ls`
 over `apps/web/src`, `packages/packs` and `schemas/` on 2026-11-06 (the tree was moving). No code was run or changed. Facts about
 history in section 6 are from general knowledge and are **not checked against sources**: they say what a drafter would research, not
 what the app may print. Appendix A lists what was read.
@@ -318,14 +318,16 @@ is acceptable for glossary text of Chinese terms of art (ADR-0044 trade-offs app
 
 ## 9. Questions for the owner (answer "defaults ok" if you agree)
 
-1. **Architecture.** (a) A new `guide` pack kind; existing deck, spread and method manifests unchanged; you add its schema to SPEC Appendix A. (b) Inline `background` fields in four existing schemas.
-2. **Default and first run.** (a) Off for everyone; ask once at the end of first-run setup with two equal buttons; no change for existing installs.
-3. **Tooltip behaviour.** (a) Toggletip only (click, tap, Enter, Space; Esc closes); no hover-open and no `title`.
-4. **Two tiers.** (a) App explanations stay in the UI catalogs; tradition terms and backstories live in swappable guide packs.
-5. **Draft policy.** (a) An agent may draft built-in glossary and backstories under section 5.2; they ship visible with a "Draft, not yet reviewed" badge until you sign each tranche off. (b) Hidden until reviewed.
-6. **zh-CN wording.** (a) An agent writes zh-CN glossary and backstories from sources (not translated from English), flagged draft and added to WORDING-REVIEW; zh-TW stays converted. This relaxes SPEC 7.10's "no machine translation" for guides only, not for `meanings`.
-7. **Glossary limits.** (a) Literal name glosses and structure only; no "traditional subject matter" of houses or palaces and no star "natures" (those are interpretation). (b) Allow one neutral line of conventional subject matter.
-8. **Order and sensitive history.** (a) Build M8.0 first, even before M7, so M7 uses the same (i); charts glossary (M8.4) after M7; include sensitive history (such as political misuse of runes) as one short, sourced, neutral line at deck level, and you may strike any entry.
+**Answered 2026-11-06: the owner accepted all defaults. Every question below is marked [x], default a. M8 is not started.**
+
+1. [x] **Architecture.** (a) A new `guide` pack kind; existing deck, spread and method manifests unchanged; you add its schema to SPEC Appendix A. (b) Inline `background` fields in four existing schemas.
+2. [x] **Default and first run.** (a) Off for everyone; ask once at the end of first-run setup with two equal buttons; no change for existing installs.
+3. [x] **Tooltip behaviour.** (a) Toggletip only (click, tap, Enter, Space; Esc closes); no hover-open and no `title`.
+4. [x] **Two tiers.** (a) App explanations stay in the UI catalogs; tradition terms and backstories live in swappable guide packs.
+5. [x] **Draft policy.** (a) An agent may draft built-in glossary and backstories under section 5.2; they ship visible with a "Draft, not yet reviewed" badge until you sign each tranche off. (b) Hidden until reviewed.
+6. [x] **zh-CN wording.** (a) An agent writes zh-CN glossary and backstories from sources (not translated from English), flagged draft and added to WORDING-REVIEW; zh-TW stays converted. This relaxes SPEC 7.10's "no machine translation" for guides only, not for `meanings`.
+7. [x] **Glossary limits.** (a) Literal name glosses and structure only; no "traditional subject matter" of houses or palaces and no star "natures" (those are interpretation). (b) Allow one neutral line of conventional subject matter.
+8. [x] **Order and sensitive history.** (a) Build M8.0 first, even before M7, so M7 uses the same (i); charts glossary (M8.4) after M7; include sensitive history (such as political misuse of runes) as one short, sourced, neutral line at deck level, and you may strike any entry.
 
 ## Appendix A. What was read, and what was not
 

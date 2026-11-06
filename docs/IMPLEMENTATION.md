@@ -14,12 +14,12 @@ Shared by every agent building Seshatlas. Read `SPEC.md` (repo root) for the con
 | M5 Methods                 | yes (built, 2026-11-05) | Lenormand (grid, houses, adjacency), oracle, runes, playing cards, I Ching; method adapters (SPEC 6.6, 12.7) and the full prompt composer UI. Plan: `docs/handoffs/m5-plan.md`. |
 | M6 Charts                  | yes (built, 2026-11-05) | 紫微斗数 (iztro), 八字, Western natal and transits (houses not calculated), chart settings, composer variables, MCP chart tools; ADR-0046..0050. |
 | M6.1 Chart choices         | yes (built, 2026-11-06) | Swiss Ephemeris (AGPL) houses and Western options, 紫微/八字 schools, YAML-swappable chart-data packs (ADR-0051..0056). |
-| MU Multi-user              | planned, not built | Owner prefers multi-user from day one (2026-11-05). Plan and questions: `docs/ideas/multi-user.md`; recommended before M9 (professional features). M7 and M8 do not depend on it and may go first. |
-| M7 Chart images            | planned (next)    | Static and interactive SVG charts for 紫微斗数, Western natal and 八字, exports (SVG, PNG, PDF), shown on person profiles; chart style packs. Plan: `docs/ideas/m7-chart-svgs.md` (being written). |
-| M8 Beginner mode           | planned           | A toggle: info icons with tooltips throughout, backstories for cards, spreads and methods as pack content. Plan: `docs/ideas/m8-beginner-mode.md` (being written). |
-| M9 Professional            | **no**            | clients, sessions, reports, consent flow, retention. Keep the data-model hooks the SPEC asks for (`user_id`, `channel`, `status`, `deleted_at`), build nothing else. |
+| M7 Chart images            | planned; owner confirmed all defaults 2026-11-06; not started (owner: wait) | Static and interactive SVG charts for 紫微斗数, Western natal and 八字, exports (SVG, PNG, PDF), shown on person profiles; chart style packs. Plan: `docs/ideas/m7-chart-svgs.md`. |
+| M8 Beginner mode           | planned; owner confirmed all defaults 2026-11-06; not started (owner: wait) | A toggle: info icons with tooltips throughout, backstories for cards, spreads and methods as pack content. Plan: `docs/ideas/m8-beginner-mode.md`. Default order: M8.0 (the toggletip component) before M7, the charts glossary after M7. |
+| M9 Professional            | **no**            | clients, sessions, reports, consent flow, retention. Keep the data-model hooks the SPEC asks for (`user_id`, `channel`, `status`, `deleted_at`), build nothing else. When built, its tables and routes carry `user_id` scoping from the start, because MU comes after it (owner, 2026-11-06). |
+| MU Multi-user              | planned, not built; after M9 (owner, 2026-11-06) | Owner prefers multi-user (2026-11-05); it is scheduled after M9, no longer "before M9". Plan and questions: `docs/ideas/multi-user.md` ("Consequences of building MU after M9"). |
 | M10 Hardening              | later             | OAuth client ID metadata documents (CIMD) and DPoP sender-constrained tokens (owner decision, 2026-11-04). Dynamic client registration stays until then. Also J5: MCP read tools past ~1,000 people (docs/security-review.md), the offline write queue, a Helm chart and encrypted backups. |
-| M11 Optional PostgreSQL    | parked (owner, 2026-11-05) | Run on PostgreSQL instead of the default SQLite file, for those who want it (owner decision, 2026-11-04). SQLite stays the default and the zero-setup path. Ideation: `docs/ideas/m11-postgres.md`; build nothing before the owner approves its plan. |
+| M11 Optional PostgreSQL    | planned (owner, 2026-11-06); not parked | Run on PostgreSQL instead of the default SQLite file, for those who want it (owner decision, 2026-11-04). SQLite stays the default and the zero-setup path. A safe SQLite-to-PostgreSQL migration pathway is REQUIRED and MAINTAINED long-term (standing requirement). Design and portability rules: `docs/ideas/m11-postgres.md`. |
 
 Not in scope for any milestone: anything under SPEC §3.2 "Never".
 
@@ -70,7 +70,7 @@ Core is **pure**: no I/O, no clock, no `process`. Pass time, ids and configurati
 - **Pagination:** opaque cursor, `limit` (default 30, max 100), response `{ items, next_cursor }`.
 - **Soft delete** everywhere via `deleted_at`; hard purge is a separate, typed-confirmation flow (M1 builds the purge for readings).
 - **Dependencies:** each one needs a reason. Prefer platform and stdlib. Check the current stable version with `npm view <pkg> version` and read the current docs before using an API, because our training data may be stale (SvelteKit, Svelte, Vitest, Zod, Hono and TypeScript have all had major releases). Add with `corepack pnpm --filter <pkg> add ...`. Native modules need approval in `pnpm-workspace.yaml` (`corepack pnpm approve-builds <pkg>`). If another agent holds the pnpm lock, wait and retry.
-- **No git commits, no pushes.** The owner has not asked for them. Leave changes in the working tree.
+- **Commit as you go, never push.** The owner asked for continuous commits on 2026-11-06. The exact procedure is "Commit as you go" in `docs/AGENT-RULES.md`; no pushes unless the owner asks.
 - **Comments:** only the why. A deliberate shortcut with a known limit gets `// shortcut: <limit>, <when to upgrade>`.
 - **Tests live beside the code** (`*.test.ts`), plus `fixtures/`. Run `corepack pnpm check` before you report. It must pass for your area.
 

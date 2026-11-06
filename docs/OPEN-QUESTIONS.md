@@ -7,8 +7,9 @@ Sources: the owner-question lists in `docs/security-review.md`, section 10 of `d
 the handoff status files with owner asks, and section 5 of `docs/TRYING-IT-OUT.md`. Also read, because they hold owner questions:
 `SPEC.md` section 17 and the README "Licence" section (both read only).
 
-**M11 is parked by the owner on 2026-11-05.** The plan and its questions are kept below. Nothing needs answering until M11 is
-unparked. This comes from the brief for this page; `docs/ideas/m11-postgres.md` and AGENT-RULES decision 21 do not say so yet.
+**M11 was parked by the owner on 2026-11-05 and planned again on 2026-11-06.** The owner now requires a safe migration pathway
+from SQLite to PostgreSQL and wants it maintained long-term (AGENT-RULES decision 27 e). The plan and its questions are kept below.
+Milestone order since 2026-11-06: ... M9 Professional, MU Multi-user, M10 Hardening, M11 Optional PostgreSQL.
 
 Status words: **open** means no answer yet. **Default in force** means the agent default stands and the owner has not objected.
 **Answered** means the owner has answered, and the place is given.
@@ -48,13 +49,16 @@ No other owner question for M6 appears in the sources.
 
 | # | Question | Recommended default | Status | Source |
 |---|---|---|---|---|
-| M10-1 | Multi-user from day one? | Single user, with `user_id` kept in the schema. | Answered 2026-11-05: yes, preferably from day one. Being planned: docs/ideas/multi-user.md (not built). | SPEC.md section 17, question 7; TRYING-IT-OUT.md section 5 |
+| M10-1 | Multi-user from day one? | Single user, with `user_id` kept in the schema. | Answered 2026-11-05: yes, preferably from day one. Being planned: docs/ideas/multi-user.md (not built). **Timing answered 2026-11-06: multi-user (MU) comes AFTER M9 (professional), not before; M9's tables and routes carry `user_id` scoping from the start (decision 27 d).** | SPEC.md section 17, question 7; TRYING-IT-OUT.md section 5 |
 | M10-2 | Not a question, but open: J5, MCP read tools past about 1,000 people (LOW). | Fix as M10 hardening (decision 21). | Open finding. | security-review.md, M4.1 review, J5; AGENT-RULES 21 |
 
-## M11 (parked by the owner on 2026-11-05)
+## M11 (parked by the owner on 2026-11-05; planned again on 2026-11-06)
 
-The eight questions are copied in full from `docs/ideas/m11-postgres.md`, section 10, with their defaults. Status for each: **open**
-(parked; no answer needed until M11 is unparked).
+**Answered 2026-11-06: a safe migration pathway from SQLite to PostgreSQL is REQUIRED and must be MAINTAINED long-term, so M11 is
+planned, not parked** (decision 27 e; the design and portability rules are in `docs/ideas/m11-postgres.md`, and a CI guard keeps
+the pathway working). SQLite stays the default. The eight questions are copied in full from that document, section 10, with their
+defaults. Status for each is **open** unless that document says otherwise: the owner has not yet answered them one by one. Question 4
+(portable dump and migrate command) is the one the new requirement bears on most.
 
 1. Is the motive NAS/Kubernetes volumes or a shared database host, rather than "managed backups"? **Default: run the 2-3 day spike, then decide.** (yes = spike / no = do only the smaller things in 1.3 and park M11)
 2. Support Postgres 16, 17 and 18 only (tested on 16 and 18)? **Default: yes.**
@@ -76,7 +80,7 @@ SPEC 14.2/14.8 update for `SESHATLAS_DATABASE_*` and "Postgres optional" is the 
 | G-1 | Mirror and trashed readings: what should happen? | Keep current behaviour (as the source says). | Open. | AGENT-RULES.md, "Not decided yet" |
 | G-2 | Deselecting predictions at paste time: what should happen? | Keep current behaviour. | Open. | AGENT-RULES.md, "Not decided yet" |
 | G-3 | Drafts on session expiry: keep them, or clear them on a shared device? | Keep. Explicit logout still deletes them. | Open ("kept as is pending your call"). | docs/handoffs/e2e-findings.md, "For the owner" |
-| G-4 | Project licence: MIT, Apache-2.0 or AGPL-3.0? | None given. | Answered 2026-11-05: AGPL-3.0 (written as `AGPL-3.0-only`; say if you want "or later"). **2026-11-06: the owner chose "or later", `AGPL-3.0-or-later`, ADR-0059.** The Swiss Ephemeris is allowed. README still says "To be decided": yours to edit. | README.md, "Licence"; SPEC.md section 17, question 13 |
+| G-4 | Project licence: MIT, Apache-2.0 or AGPL-3.0? | None given. | Answered 2026-11-05: AGPL-3.0 (written as `AGPL-3.0-only`; say if you want "or later"). **2026-11-06: the owner chose "or later", `AGPL-3.0-or-later`, ADR-0059.** The Swiss Ephemeris is allowed. The README licence text was updated in 2026-11-06 round 2 (either version 3 or any later version). | README.md, "Licence"; SPEC.md section 17, question 13 |
 | G-5 | Which LLM clients to validate first? | None given. | Answered 2026-11-05: Claude first-class, then ChatGPT, Gemini, Grok. Still not verified against real clients. | SPEC.md section 17, question 5; TRYING-IT-OUT.md section 5 |
 | G-6 | Hosting target and exposure: home server/NAS, VPS or Kubernetes; public HTTPS or Tailscale only? | None given. | Answered 2026-11-05: any container platform (docs/DEPLOY.md). Also: `deploy/` (Caddy) validates and the image runs on OrbStack (2026-11-04). The full stack with a real domain has not run. | SPEC.md section 17, question 6; TRYING-IT-OUT.md section 5 |
 | G-7 | Names: repo `seshatlas`, CLI `seshatctl`, env prefix `SESHATLAS_` (confirm or replace)? | As the SPEC proposal. | Answered in practice (in use); no written sign-off. | SPEC.md section 17, question 1 |
@@ -113,9 +117,53 @@ SPEC 14.2/14.8 update for `SESHATLAS_DATABASE_*` and "Postgres optional" is the 
 
 ## SPEC edits from the 2026-11-05 answers (yours to make)
 
+Done: S-1, S-2, S-3 and S-4 were applied in round 1 (commit `3c314b2`; see `docs/handoffs/spec-edit-log.md` and
+`docs/handoffs/readme-edit-log.md`). Round 2 (2026-11-06, decision 27) changed the licence wording to "or later" and the milestone
+order; the same logs list those edits.
+
 | # | Where | Change |
 |---|---|---|
 | S-1 | SPEC.md lines 1649, 1719, 1969, 2643 (ADR-0053) | Horseshoe-7 and cross-6 are confirmed built-in packs: drop the "unconfirmed" / placeholder wording. |
 | S-2 | SPEC.md section 17 | Record the 2026-11-05 answers (questions 1-7, 9, 12, 13), and that 8, 10, 11, 14 are answered later. |
 | S-3 | README.md lines 136-138 ("## Licence", "To be decided...") | Replace with "AGPL-3.0-only, see `LICENSE` and `docs/LICENSING.md`". The repo now has the `LICENSE` file and `"license": "AGPL-3.0-only"` in every package.json; say if you want "or later". (2026-11-06: the owner chose "or later"; the fields now say `AGPL-3.0-or-later`, ADR-0059.) |
 | S-4 | SPEC.md lines 2652 (section 17, question 13) and 2406 (Swiss Ephemeris "flag the licence in the ADR") | Mark answered: AGPL-3.0, Swiss Ephemeris allowed under its AGPL option. |
+
+## M7 and M8 (answered 2026-11-06: every default accepted; neither is started, the owner said to wait)
+
+Questions are in `docs/ideas/m7-chart-svgs.md` section 13 and `docs/ideas/m8-beginner-mode.md` section 9, each marked [x] there.
+Recorded in AGENT-RULES decision 27 b.
+
+| # | Question | Default | Status |
+|---|---|---|---|
+| M7-1 | Order and cut | Build in the order of section 11, stop after M7.5 for a first release, then PNG, outlines, style packs. | Answered: default a. |
+| M7-2 | What "interactive SVG" means | Interactive in the app; downloaded SVG/PNG static with no script; an interactive HTML file later. | Answered: default a. |
+| M7-3 | Text in exported SVG | Outlined by default, live text as an option. | Answered: default a. |
+| M7-4 | Header on exports | Minimal (chart type, options, as-of date); no name, birth data or place unless chosen and the gates allow. | Answered: default a. |
+| M7-5 | Without permission to share the place | Export the planets-only wheel with a visible note. | Answered: default a. |
+| M7-6 | Glyph source | Our own CC0 glyph set; CJK outlines from an OFL font after a licence check. | Answered: default a. |
+| M7-7 | Style packs | Yes, in M7.7: palette, glyph paths, layout parameters, labels; no code or SVG in packs. | Answered: default a. |
+| M7-8 | PDF | Print view and the browser's "Save as PDF"; no PDF library. | Answered: default a. |
+| M7-9 | Which LATER item first | Transit ring on the natal wheel, then 紫微 period overlay, then synastry. | Answered: default a. |
+| M7-10 | Name of the older "M7" | Renamed: the older milestone is now M9; M7 means chart images. | Answered: default a. |
+| M8-1 | Architecture | A new `guide` pack kind; existing manifests unchanged; the owner adds its schema to SPEC Appendix A. | Answered: default a. The Appendix A schema is still the owner's to add before the pack kind is built. |
+| M8-2 | Default and first run | Off for everyone; ask once at the end of first-run setup; no change for existing installs. | Answered: default a. |
+| M8-3 | Tooltip behaviour | Toggletip only (click, tap, Enter, Space; Esc closes); no hover-open, no `title`. | Answered: default a. |
+| M8-4 | Two tiers | App explanations in the UI catalogs; tradition terms and backstories in swappable guide packs. | Answered: default a. |
+| M8-5 | Draft policy | An agent may draft built-in glossary and backstories; they ship with a "Draft, not yet reviewed" badge until each tranche is signed off. | Answered: default a. |
+| M8-6 | zh-CN wording | Written from sources, flagged draft, added to WORDING-REVIEW; zh-TW converted. | Answered: default a. |
+| M8-7 | Glossary limits | Literal name glosses and structure only; no traditional subject matter of houses/palaces, no star "natures". | Answered: default a. |
+| M8-8 | Order and sensitive history | M8.0 (toggletip component) before M7; charts glossary (M8.4) after M7; sensitive history as one short, sourced, neutral line; the owner may strike any entry. | Answered: default a. |
+
+## Decided 2026-11-06 (second message; AGENT-RULES decision 27)
+
+| # | Item | Status |
+|---|---|---|
+| D-1 | Commit as you go, with the safe procedure in AGENT-RULES ("Commit as you go"). | Decided. |
+| D-2 | Licence is AGPL-3.0-or-later (G-4). | Decided (ADR-0059). |
+| D-3 | Multi-user (MU) comes after M9; M9 carries `user_id` scoping from the start (M10-1). | Decided. |
+| D-4 | A safe SQLite-to-PostgreSQL migration pathway is required and maintained; M11 is planned (M11 section above). | Decided; the eight M11 questions stay open. |
+| D-5 | The Swiss Ephemeris data files are bundled in the server, with a link for more years; no download at runtime. | Decided (with the owner's request). |
+| D-6 | The consent status line lives inside the person page with inline Change and History buttons; no separate section. | Decided (with the owner's request). |
+| D-7 | Birth charts have their own language setting, independent of the interface language. | Decided (with the owner's request). |
+| D-8 | The About page carries a "vibe-coded, may contain discrepancies, pull requests and issues welcome" disclaimer. | Decided. |
+| D-9 | The GitHub address in that disclaimer is a placeholder. | Open: the owner gives the real address. |

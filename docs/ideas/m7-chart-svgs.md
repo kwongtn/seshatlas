@@ -1,6 +1,6 @@
 # M7 ideas: chart SVGs (draw, show on profiles, export)
 
-Status: **ideation only. Nothing here is built, decided or promised.** Written 2026-11-06 for the owner, who defined M7 as "generation,
+Status: **Owner confirmed all defaults on 2026-11-06 (section 13, every question: default a). Not started** (the owner said to wait). Written as ideation, 2026-11-06 for the owner, who defined M7 as "generation,
 exports and display of SVGs (or even better, interactive SVGs) for professionals and beginners, e.g. 紫微斗数 and the Western natal
 chart, also shown on the person pages". Facts about this repository come from reading the files named below on 2026-11-06; nothing
 was run. Facts about other software come from a handful of searches (vendor pages, READMEs) and general knowledge: treat them as
@@ -391,7 +391,7 @@ when MU lands. Nothing here touches the SPEC, the schema of readings, or P1/P2/P
 | Two serialisers drift (DOM vs string) | Same scene, two code paths | One shared `Scene`; equality test on keys and text |
 | `light-dark()` and CSS variables in files | Not understood by other tools or librsvg | Files use literal hex from the palette; test that file output has no `var(` or `light-dark(` |
 | Time zone and 子时 conventions | Already N11 and ADR-0046 | The picture prints the options used; no new logic |
-| Name clash: "M7" | `docs/IMPLEMENTATION.md` section 1 and `docs/ideas/multi-user.md` use M7 for the older "professional features" (clients, fees); ADR-0055/0056 also say "M7" for chart choices | Ask (13.10); do not edit those files from this note |
+| Name clash: "M7" (resolved 2026-11-06) | The older "professional features" (clients, fees) milestone was called M7; it is now M9 everywhere (13.10). ADR-0055/0056 still say "M7" for chart choices, which is what is now M6.1 | Resolved: the owner took default a; read those ADRs with M6.1 in mind |
 | `true_solar_time` prints the shift in minutes (N9, open) | Tells the longitude to about a quarter degree | Omit the shift from the picture's face unless the same gate as the place allows it |
 | Performance of PNG on small hosts | sharp + librsvg at 4096 px | Cap sizes, one at a time, measure in M7.6 |
 
@@ -403,23 +403,25 @@ internals (its README does not say if it uses SVG); how astro.com, astro-seek, S
 
 ## 13. Questions for the owner (answer "defaults ok" to take all)
 
-1. **Order and cut.** (a) Build in the order of section 11, stop after M7.5 for a first release (20-24 days), then PNG, outlines and
+**Answered 2026-11-06: the owner accepted all defaults. Every question below is marked [x], default a. M7 is not started.**
+
+1. [x] **Order and cut.** (a) Build in the order of section 11, stop after M7.5 for a first release (20-24 days), then PNG, outlines and
    style packs. (b) Everything M7.0-M7.7 before release. **Default a.**
-2. **What "interactive SVG" means.** (a) Interactive in the app (hover, pin, keyboard); downloaded SVG/PNG are static with no script;
+2. [x] **What "interactive SVG" means.** (a) Interactive in the app (hover, pin, keyboard); downloaded SVG/PNG are static with no script;
    a self-contained interactive HTML file later. (b) Script inside the downloaded SVG. **Default a.**
-3. **Text in exported SVG.** (a) Outlined by default (identical everywhere, not editable as text), live text as an option. (b) Live
+3. [x] **Text in exported SVG.** (a) Outlined by default (identical everywhere, not editable as text), live text as an option. (b) Live
    text by default (editable, may show wrong fonts). **Default a.**
-4. **Header on exports.** (a) Minimal by default: chart type, options used, as-of date; no name, no birth data, no place; "full
+4. [x] **Header on exports.** (a) Minimal by default: chart type, options used, as-of date; no name, no birth data, no place; "full
    header" is an explicit choice when the gates allow. (b) Always include the label and birth data. **Default a.**
-5. **Without permission to share the place.** (a) Export the planets-only wheel (no houses, no angles) with a visible note, as N1
+5. [x] **Without permission to share the place.** (a) Export the planets-only wheel (no houses, no angles) with a visible note, as N1
    decided for text. (b) Refuse the Western picture. **Default a.**
-6. **Glyph source.** (a) Draw our own CC0 glyph set; outlines for CJK from an OFL font after a licence check. (b) Pay for or
+6. [x] **Glyph source.** (a) Draw our own CC0 glyph set; outlines for CJK from an OFL font after a licence check. (b) Pay for or
    license a commercial glyph font. **Default a.**
-7. **Style packs.** (a) Yes in M7 (M7.7): palette, glyph paths, layout parameters, labels; no code, no SVG in packs. (b) Defer to
+7. [x] **Style packs.** (a) Yes in M7 (M7.7): palette, glyph paths, layout parameters, labels; no code, no SVG in packs. (b) Defer to
    after M8. **Default a.**
-8. **PDF.** (a) Print view plus the browser's "Save as PDF"; no PDF library in M7. (b) A server-made PDF in M7. **Default a.**
-9. **Which LATER item first?** (a) Transit ring on the natal wheel in M7.1 (data exists), then 紫微 period overlay, then synastry.
+8. [x] **PDF.** (a) Print view plus the browser's "Save as PDF"; no PDF library in M7. (b) A server-made PDF in M7. **Default a.**
+9. [x] **Which LATER item first?** (a) Transit ring on the natal wheel in M7.1 (data exists), then 紫微 period overlay, then synastry.
    (b) Synastry first. (c) Nothing from LATER. **Default a.**
-10. **Name of the milestone.** The older "M7: professional features" (clients, fees, retention) in `docs/IMPLEMENTATION.md` and
+10. [x] **Name of the milestone.** The older "M7: professional features" (clients, fees, retention) in `docs/IMPLEMENTATION.md` and
     `docs/ideas/multi-user.md`: (a) rename it to a later number when those files are next updated, M7 now means chart SVGs.
-    (b) Keep both and call this M6.2. **Default a.**
+    (b) Keep both and call this M6.2. **Default a.** **Resolved 2026-11-06: (a). The older milestone is now M9 (professional features) in `docs/IMPLEMENTATION.md`, `docs/ideas/multi-user.md` and SPEC section 16; M7 means chart images.**

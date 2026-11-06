@@ -5,6 +5,9 @@ SPEC section 17 question 7 ("Yes. Multi user from day 1 preferable."). SQLite st
 zero-setup. Counts come from `grep` and small scripts over `apps/server/src`, `packages/core/src/api` and `apps/web/src` on
 2026-11-05 (the tree was moving: +/- a few). Nothing was run or changed. Appendix A lists what was verified and what was not.
 
+**Update 2026-11-06 (owner): multi-user comes AFTER M9 (professional features)**, no longer "recommended before M9".
+Section 6.3 says what that means for M9. The rest of this note is unchanged.
+
 ## 0. Read this first
 
 - **Recommendation:** option A below. Local accounts that an admin invites (username + passphrase, roles `admin` and
@@ -306,7 +309,8 @@ second person in before that; lifting the cap needs the rest.
 
 ### 6.1 Interaction with M9 (professional features)
 
-**Do multi-user before M9 (professional features).** M7 and M8 do not depend on multi-user and may go first. (1) M9 adds the most sensitive tables (clients, contact details, consent, fees, reports,
+**After M9 (owner, 2026-11-06); this note first recommended doing multi-user before M9, and the reasons are kept below because they
+are the cost of the order the owner chose (see 6.3).** M7 and M8 do not depend on multi-user and may go first. (1) M9 adds the most sensitive tables (clients, contact details, consent, fees, reports,
 retention). They are cheaper to build already scoped, under the guard and the matrix, than to retrofit. (2) M9's "subject
 access export" and "one-click deletion" are the same machinery as MU.5 (per-user export, bulk purge). (3) The question
 "a practice with staff?" is not answered by isolated journals (1.1): decide it before M9 designs `is_client`. If staff must
@@ -314,13 +318,36 @@ share clients, ownership becomes `workspace_id`; keep the scoping behind one hel
 change later. Do not build it now. (4) Field encryption for client data should use the instance key and say so; per-user
 keys are the zero-knowledge product rejected in 3.3.
 
-### 6.2 Interaction with M11 (parked PostgreSQL)
+### 6.2 Interaction with M11 (optional PostgreSQL)
 
-M11 stays parked. Multi-user needs no Postgres at this size (`docs/ideas/m11-postgres.md` reason 5 stays weak). MU.0's guard
+M11 is no longer parked (owner, 2026-11-06: planned, with a required and maintained SQLite-to-PostgreSQL migration path; see
+6.3). Multi-user needs no Postgres at this size (`docs/ideas/m11-postgres.md` reason 5 stays weak). MU.0's guard
 and matrix are dialect-neutral and become the "P7 holds on any storage" proof that document wants (its 5.4); Postgres could
 add row-level security with a per-transaction user setting as a second layer, which SQLite cannot. Order matters: the M11.0
 async codemod touches the same 195 read sites, so finish MU.0-MU.2 first and let the matrix protect that refactor. More
 users add pressure on the single-writer, synchronous SQLite process, but a handful of people does not change M11's case.
+
+### 6.3 Consequences of building MU after M9
+
+The order is M9 Professional, then MU, then M10 Hardening, then M11 PostgreSQL (owner, 2026-11-06). What that asks of M9, so that
+MU needs no rewrite:
+
+- **Every M9 table carries `user_id` from its first migration** (NOT NULL, indexed, owner of the row), the hook SPEC already asks
+  for. Child tables (sessions, fees, reports, consent records) are owned through a parent that has it. No M9 table is global.
+- **Every M9 route scopes by the same helper** the current routes use, `uid(req)`, then the fetch-compare-owner-answer-404 pattern
+  (2.1). No query on a client, session, report or consent record without the owner in the `WHERE`, and no `// scope:` exception
+  without a reason. Keep the scoping behind one helper so a later `workspace_id` (6.1) is a bounded change.
+- **Client, session and report data is per-user from day one**: files (report PDFs, photos) under a path that includes the owner,
+  export and purge by owner, audit rows with `user_id`, retention jobs that walk one owner at a time, and nothing in a cache,
+  draft or job queue keyed without the user. The M9 "subject access export" and "one-click deletion" are written per owner, so MU.5
+  reuses them instead of redoing them.
+- **The retrofit list shrinks if that is done.** MU.0's triage (about 76 unscoped-looking sites, 2.1) then covers only what exists
+  today, and the guard and the cross-user route matrix of 5.1 are extended to the M9 routes as they are written, not after. If M9
+  skips the hooks, every M9 site joins the triage and the M9 tables need a data migration with a backfill of the sole user.
+- **Multi-user is the same data model on SQLite or PostgreSQL.** The ownership columns, the guard and the matrix are
+  dialect-neutral, and the maintained migration pathway of `docs/ideas/m11-postgres.md` has to carry `user_id` and the MU tables
+  (`invites`, `identities`, `instance_settings`) like any other table. M9 and MU migrations must therefore follow the portability
+  rules written there, so MU does not become a reason to break the SQLite-to-PostgreSQL path.
 
 ## 7. Questions for the owner (recommended default first)
 
