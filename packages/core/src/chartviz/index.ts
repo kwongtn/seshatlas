@@ -2,6 +2,14 @@
 // payload (`buildWesternScene`), then draw it with Svelte or print it with `sceneToSvg`. No DOM, no randomness.
 
 export {
+  BAZI_ELEMENT_KEY,
+  BAZI_STRINGS_EN,
+  type BaziSceneOptions,
+  type BaziStrings,
+  buildBaziPillarsScene,
+  buildBaziSkyScene,
+} from './bazi.js';
+export {
   baziSkyRows,
   locate,
   MONTH_BRANCHES,
