@@ -8,7 +8,7 @@ import type { Page } from '@playwright/test';
 import { type Diary, expect, openApp, test } from '../fixtures.js';
 import { zipDir } from '../harness/data.js';
 import { fitsWidth, serious, settled } from '../harness/m5.js';
-import { BORN, person, shotsDir } from '../harness/m6.js';
+import { BORN, CHART, person, shotsDir } from '../harness/m6.js';
 import { FIXTURES } from '../harness/paths.js';
 
 const GRID_KEY = 'seshatlas.charts.ziwei.view';
@@ -63,7 +63,15 @@ type Screen = [
 const screens: Screen[] = [
   ['entity 紫微斗数 table', (page, s) => openChart(page, s.mira, 0)],
   ['entity 紫微斗数 palace grid', (page, s) => openChart(page, s.mira, 0, true)],
-  ['entity 八字', (page, s) => openChart(page, s.mira, 1)],
+  [
+    'entity 八字',
+    async (page, s) => {
+      await openChart(page, s.mira, 1);
+      // Both pictures are on the page (the pillars picture, and the sky ring with its table), not only the tables.
+      await expect(charts(page).locator('.picture')).toBeVisible();
+      await expect(charts(page).locator('figure svg[aria-hidden="true"]')).toBeVisible();
+    },
+  ],
   ['entity western natal', (page, s) => openChart(page, s.mira, 2)],
   ['entity chart not shown (birth time unknown)', (page, s) => openChart(page, s.dana, 0)],
   [
@@ -121,6 +129,44 @@ for (const [locale, lang] of LOCALES) {
     });
   }
 }
+
+test('the 八字 tab draws the pillars and the sky at birth from the same numbers as its tables', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(90_000);
+  const mira = await person(diary, 'Mira Chart');
+  await openApp(page, `/entities/${mira.id}`);
+  await tabs(page).nth(1).click();
+  await expect(charts(page).locator('.pillar')).toHaveCount(4);
+
+  // The pillars picture: 庚辰 甲申 丙午 庚寅, the day pillar framed, one current 大运 with the word.
+  const pillars = charts(page).locator('.pillar');
+  for (const [i, ganzhi] of CHART.pillars.entries())
+    await expect(pillars.nth(i).locator('.char')).toHaveText([...ganzhi]);
+  await expect(charts(page).locator('.pillar.day')).toHaveCount(1);
+  await expect(charts(page).locator('.luck li.now')).toHaveCount(1);
+  await expect(charts(page).locator('.luck li.now')).toContainText('current');
+  await expect(charts(page).locator('.bars li')).toHaveCount(5);
+
+  // The sky at birth, south up: 午 above 子, 卯 left of 酉; the Sun is in the 申 sector, as the month pillar says.
+  const at = async (c: string) =>
+    (await charts(page).locator('svg .branch', { hasText: c }).boundingBox()) ?? { x: 0, y: 0 };
+  const [top, bottom, left, right] = [
+    await at('午'),
+    await at('子'),
+    await at('卯'),
+    await at('酉'),
+  ];
+  expect(top.y).toBeLessThan(bottom.y);
+  expect(left.x).toBeLessThan(right.x);
+  await expect(charts(page).locator('svg .sector.on')).toHaveCount(1);
+  await expect(charts(page).getByText(/^Sun 143\.\d\d°, 申 month, between 立秋/)).toBeVisible();
+  await expect(
+    charts(page).getByRole('table', { name: /Positions in the sky at birth/ }),
+  ).toBeVisible();
+  expect(await fitsWidth(page)).toBe(true);
+});
 
 test('the chart tabs and the as-of date work with the keyboard alone', async ({ page, diary }) => {
   test.setTimeout(90_000);
