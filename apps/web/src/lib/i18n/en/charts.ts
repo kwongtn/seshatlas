@@ -508,6 +508,8 @@ export default {
     'Western natal wheel, {houses}, {zodiac}, {bodies} bodies, {aspects} aspects; the tables below hold every number.',
   'charts.wheel.housesWith': '{system} houses',
   'charts.wheel.housesNone': 'no houses',
+  'charts.wheel.tropical': 'tropical',
+  'charts.wheel.sidereal': 'sidereal',
   'charts.wheel.noPlace': 'The birth place is not part of this picture.',
   'charts.wheel.transitCaption': 'Transit {date}',
   'charts.wheel.transitDesc':

@@ -471,6 +471,8 @@ export default {
     '西方本命星盘，{houses}，{zodiac}，{bodies} 个天体，{aspects} 条相位；下方表格列出所有数字。',
   'charts.wheel.housesWith': '{system}宫位',
   'charts.wheel.housesNone': '无宫位',
+  'charts.wheel.tropical': '回归黄道',
+  'charts.wheel.sidereal': '恒星黄道',
   'charts.wheel.noPlace': '出生地点不属于这张图。',
   'charts.wheel.transitCaption': '行运 {date}',
   'charts.wheel.transitDesc': '外圈显示 {date} 的行运天体，与本命盘有 {count} 条相位。',

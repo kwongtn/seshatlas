@@ -452,6 +452,8 @@ export default {
     '西方本命星盤，{houses}，{zodiac}，{bodies} 個天體，{aspects} 條相位；下方表格列出所有數字。',
   'charts.wheel.housesWith': '{system}宮位',
   'charts.wheel.housesNone': '無宮位',
+  'charts.wheel.tropical': '回歸黃道',
+  'charts.wheel.sidereal': '恆星黃道',
   'charts.wheel.noPlace': '出生地點不屬於這張圖。',
   'charts.wheel.transitCaption': '行運 {date}',
   'charts.wheel.transitDesc': '外圈顯示 {date} 的行運天體，與本命盤有 {count} 條相位。',
