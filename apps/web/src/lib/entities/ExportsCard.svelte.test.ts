@@ -60,7 +60,9 @@ describe('ExportsCard', () => {
   it('does not repeat the long explanation when exports are not blocked', () => {
     setup(entityView());
     const card = screen.getByRole('group', { name: 'Consent not needed' });
-    expect(card).toHaveTextContent('In exports: None, names and stories go as written.');
+    expect(card).toHaveTextContent(
+      'In exports: Show the real name, names and stories go as written.',
+    );
     expect(card).not.toHaveTextContent(/is not a client and no consent is recorded/);
     expect(card).not.toHaveClass('blocked');
   });

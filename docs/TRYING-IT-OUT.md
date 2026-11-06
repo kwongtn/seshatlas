@@ -68,13 +68,15 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
 9. **People and things:** create "Alex Tan" with aliases, a 农历 birth date (tick 闰月 to see the
    conversion), then write a reading with `@Al…` in the question. Mark another person as a **client**:
    an export must be refused until you record consent, and then it pseudonymizes. Consent has no section of its
-   own: under "In exports" the status line ("No consent recorded", "Agreed to LLM export", ...) has **Change**
-   (records what they said, with a date and note; Esc or Cancel closes it and focus returns to the button) and
-   **History** (the earlier records, read only). The entity page lists "what has left the system". Try the zip
+   own: one card above the stories shows the status ("No consent recorded", "Agreed to LLM export", ...) and
+   how the person appears in exports now, with **Change** and **History** on the right. **Change**
+   (records what they said, with a date and note; Esc or Cancel closes it and focus returns to the button) opens
+   inside the card, and so does **History** (the earlier records, read only). The entity page lists "what has left the system". Try the zip
    export and the typed-confirmation purge.
    Purge asks what replaces the person in readings where they were the querent or reader (a placeholder or
    "anonymous"), shows how many readings and revisions change, and can also rewrite `@Name` text. For someone
-   who is not a client, "In exports" (form and page; Settings sets the default) picks real name, pseudonym or removed.
+   who is not a client, **Change** also picks how they appear in exports (real name, pseudonym or removed; Settings
+   sets the default for new people).
 10. **Statistics:** needs a handful of readings; recurring-card flags are labelled as a heuristic and
     show counts.
 11. **Settings:** change language to 简体中文, theme, passphrase; copy the calendar (ICS) feed link;

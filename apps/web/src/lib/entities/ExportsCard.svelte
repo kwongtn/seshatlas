@@ -207,7 +207,11 @@
   </div>
   <p class="state">
     {t('entities.exports.now', {
-      profile: t('llm.redaction', { profile: consent.redaction_min }),
+      // "None" reads oddly as a state of a person; say what happens to the name.
+      profile:
+        consent.redaction_min === 'none'
+          ? t('entities.exports.none')
+          : t('llm.redaction', { profile: consent.redaction_min }),
       hint: t('entities.consent.profileHint', {
         profile: consent.redaction_min,
         pseudonym: entity.pseudonym,
