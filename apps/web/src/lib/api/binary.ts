@@ -1,4 +1,4 @@
-// A POST whose answer is a file (ADR-0071). `client.call()` reads JSON, and the picture export answers an SVG, so this is the
+// A POST whose answer is a file (ADR-0071). `client.call()` reads JSON, and the picture export answers an SVG or a PNG, so this is the
 // one raw fetch next to it, with the same CSRF header, the same stale-token retry and the same problem+json -> AppError
 // handling. Nothing is written by this module: whether a record exists is the server's business and only follows a 200.
 import {
@@ -44,7 +44,7 @@ export async function postChartFile(
   const url = apiUrl('POST /api/entities/:id/charts/export', { params: { id } });
   const send = async (): Promise<Response> => {
     const headers = new Headers({
-      accept: `image/svg+xml, ${PROBLEM_CONTENT_TYPE}`,
+      accept: `image/svg+xml, image/png, ${PROBLEM_CONTENT_TYPE}`,
       'content-type': 'application/json',
     });
     const token = session.info?.csrf_token;
@@ -77,8 +77,10 @@ export async function postChartFile(
       throw error;
     }
   }
-  if (!(res.headers.get('content-type') ?? '').startsWith('image/svg+xml'))
-    throw new AppError('RESPONSE_INVALID', { detail: 'Expected an SVG file' });
+  // The file must be the type that was asked for: an SVG where a PNG was chosen would be saved under the wrong name.
+  const type = body.format === 'png' ? 'image/png' : 'image/svg+xml';
+  if (!(res.headers.get('content-type') ?? '').startsWith(type))
+    throw new AppError('RESPONSE_INVALID', { detail: `Expected ${type}` });
   const name = /filename="([^"]*)"/.exec(res.headers.get('content-disposition') ?? '')?.[1];
   return { blob: await res.blob(), filename: name && SAFE_NAME.test(name) ? name : null };
 }

@@ -67,6 +67,32 @@ describe('postChartFile', () => {
     expect((e as { retryAfterS?: number }).retryAfterS).toBe(2);
   });
 
+  it('takes a PNG when a PNG was asked for, and only then (an SVG for a PNG is not saved under the wrong name)', async () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    const fetch = vi.fn(
+      async () =>
+        new Response(png, {
+          headers: {
+            'content-type': 'image/png',
+            'content-disposition':
+              'attachment; filename="seshatlas-western-wheel-2026-11-05-a1b2c3.png"',
+          },
+        }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const asked = { ...BODY, format: 'png', png_size: 1200, background: 'transparent' } as const;
+    const file = await postChartFile('e1', asked);
+    expect(file.filename).toBe('seshatlas-western-wheel-2026-11-05-a1b2c3.png');
+    expect(file.blob.type).toBe('image/png');
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new Headers(init.headers).get('accept')).toContain('image/png');
+    expect(JSON.parse(init.body as string)).toEqual(asked);
+    // The other way round: a PNG where an SVG was asked for.
+    await expect(postChartFile('e1', BODY)).rejects.toMatchObject({ code: 'RESPONSE_INVALID' });
+    vi.stubGlobal('fetch', async () => svg('x.svg'));
+    await expect(postChartFile('e1', asked)).rejects.toMatchObject({ code: 'RESPONSE_INVALID' });
+  });
+
   it('an answer that is neither a file nor a problem is RESPONSE_INVALID', async () => {
     vi.stubGlobal('fetch', async () => new Response('oops', { status: 502 }));
     await expect(postChartFile('e1', BODY)).rejects.toMatchObject({ code: 'RESPONSE_INVALID' });

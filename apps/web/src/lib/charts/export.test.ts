@@ -1,9 +1,17 @@
 // The picture dialog's explanations without the screen (ADR-0073): which choices the gates forbid (the same core functions the
 // server uses), the plain reason for each problem the route answers, and the options a picture publishes.
 import { AppError, type Settings } from '@seshatlas/core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settings } from '../../test/fixtures.js';
-import { EXPORT_KINDS, exportGates, reasonOf } from './export.js';
+import {
+  DEFAULT_FILE_CHOICE,
+  EXPORT_KINDS,
+  exportGates,
+  fileFields,
+  readFileChoice,
+  reasonOf,
+  writeFileChoice,
+} from './export.js';
 import { exportOptions, type PictureState } from './picture-state.svelte.js';
 
 const profile = (
@@ -112,6 +120,74 @@ describe('reasonOf', () => {
       key: 'charts.export.err.other',
       refusal: false,
     });
+  });
+  it('a character that cannot be drawn names its cause by where the route points, and is a refusal with no link', () => {
+    const missing = (pointer: string) =>
+      new AppError('VALIDATION_FAILED', {
+        detail: 'English detail',
+        errors: [{ code: 'OUTLINE_MISSING_GLYPH', detail: 'd', pointer }],
+      });
+    const at = (pointer: string, header?: 'minimal' | 'label' | 'full') =>
+      reasonOf(missing(pointer), gates, 'Ada', header);
+    expect(at('/body/header', 'label')).toEqual({
+      key: 'charts.export.refused.glyph',
+      params: { cause: 'label' },
+      fixes: [],
+      refusal: true,
+      glyph: 'label',
+    });
+    expect(at('/body/header', 'full').glyph).toBe('both');
+    expect(at('/body/text_mode', 'label').glyph).toBe('pack');
+    expect(at('/body/text_mode', 'full').params).toEqual({ cause: 'pack' });
+  });
+});
+
+describe('the file choices', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('send the server nothing for the default, and only what each file type takes', () => {
+    expect(fileFields(DEFAULT_FILE_CHOICE)).toEqual({ format: 'svg' });
+    expect(fileFields({ ...DEFAULT_FILE_CHOICE, size: 4096, background: 'transparent' })).toEqual({
+      format: 'svg',
+    });
+    expect(fileFields({ ...DEFAULT_FILE_CHOICE, editable: true })).toEqual({
+      format: 'svg',
+      text_mode: 'live',
+    });
+    // A PNG refuses live text, so an editable choice left over from SVG is not sent with it.
+    expect(
+      fileFields({ format: 'png', editable: true, size: 4096, background: 'transparent' }),
+    ).toEqual({ format: 'png', png_size: 4096, background: 'transparent' });
+  });
+
+  it('are remembered on this device, and each field falls back on its own when it is junk', () => {
+    expect(readFileChoice()).toEqual(DEFAULT_FILE_CHOICE);
+    writeFileChoice({ format: 'png', editable: true, size: 1200, background: 'transparent' });
+    expect(readFileChoice()).toEqual({
+      format: 'png',
+      editable: true,
+      size: 1200,
+      background: 'transparent',
+    });
+    localStorage.setItem(
+      'seshatlas.charts.export.file',
+      JSON.stringify({ format: 'gif', editable: 'yes', size: 999, background: 'red' }),
+    );
+    expect(readFileChoice()).toEqual(DEFAULT_FILE_CHOICE);
+    localStorage.setItem('seshatlas.charts.export.file', '{not json');
+    expect(readFileChoice()).toEqual(DEFAULT_FILE_CHOICE);
+    localStorage.clear();
+  });
+
+  it('are the defaults when storage is blocked, and saving does not throw', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(readFileChoice()).toEqual(DEFAULT_FILE_CHOICE);
+    expect(() => writeFileChoice(DEFAULT_FILE_CHOICE)).not.toThrow();
   });
 });
 

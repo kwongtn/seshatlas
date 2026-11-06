@@ -2,7 +2,8 @@
 // request exactly as the server will). The promises under test: the preview is the route with `preview: true` and writes no
 // record; Download is the only call with `preview: false`; a choice the gates forbid is greyed out WITH its reason; every refusal
 // is plain words with its fix and is never retried with something weaker; nothing but bounded choices is sent; the options are the
-// live pictures'; object URLs are let go; focus comes back; en, zh-CN and zh-TW; axe.
+// live pictures'; object URLs are let go; focus comes back; en, zh-CN and zh-TW; axe. M7.6b (ADR-0074): SVG or PNG, text drawn as
+// shapes or editable, the PNG size and background, remembered choices, and the two ways out of a character that cannot be drawn.
 import { AppError, type ChartState, type EntityConsentState, type Settings } from '@seshatlas/core';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -26,6 +27,15 @@ const SVG =
 const EXPORT = 'POST /api/entities/:id/charts/export' as const;
 const NAME = 'Ada Nobody';
 
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const pngAnswer = (name: string) =>
+  new Response(PNG_BYTES, {
+    status: 200,
+    headers: {
+      'content-type': 'image/png',
+      'content-disposition': `attachment; filename="${name}"`,
+    },
+  });
 const answer = (name: string) =>
   new Response(SVG, {
     status: 200,
@@ -38,15 +48,17 @@ const refusal = (code: ConstructorParameters<typeof AppError>[0], finding: strin
   new AppError(code, { detail: 'x', errors: [{ code: finding, detail: 'x' }] });
 
 const made: string[] = [];
+const blobs: Blob[] = [];
 const revoked: string[] = [];
 const clicked: { download: string; href: string }[] = [];
 let n = 0;
 
 beforeEach(() => {
   localStorage.clear();
-  made.length = revoked.length = clicked.length = 0;
+  made.length = blobs.length = revoked.length = clicked.length = 0;
   n = 0;
-  URL.createObjectURL = vi.fn(() => {
+  URL.createObjectURL = vi.fn((blob: Blob) => {
+    blobs.push(blob);
     const url = `blob:test/${++n}`;
     made.push(url);
     return url;
@@ -69,7 +81,7 @@ interface Setup {
   states?: ChartState[];
   consent?: Partial<EntityConsentState>;
   settings?: Partial<Settings>;
-  handler?: (body: { preview?: boolean | undefined }) => Response | Promise<Response>;
+  handler?: (body: ExportBody) => Response | Promise<Response>;
   locale?: 'en' | 'zh-CN' | 'zh-TW';
   onrecorded?: () => void;
 }
@@ -91,10 +103,8 @@ async function setup(props: Setup = {}) {
     [EXPORT]: ({ body }) =>
       props.handler
         ? props.handler(body)
-        : answer(
-            body.preview
-              ? 'seshatlas-western-wheel-2026-11-05-preview.svg'
-              : 'seshatlas-western-wheel-2026-11-05-a1b2c3.svg',
+        : (body.format === 'png' ? pngAnswer : answer)(
+            `seshatlas-western-wheel-2026-11-05-${body.preview ? 'preview' : 'a1b2c3'}.${body.format}`,
           ),
   });
   await settingsStore.load();
@@ -111,11 +121,14 @@ type ExportBody = {
   chart: string;
   header: string;
   theme: string;
-  preview?: boolean;
-  as_of?: string;
-  language?: string;
+  preview?: boolean | undefined;
+  as_of?: string | undefined;
+  language?: string | undefined;
   options: Record<string, unknown>;
   format: string;
+  text_mode?: string | undefined;
+  png_size?: number | undefined;
+  background?: string | undefined;
 };
 
 const westernTab = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -563,6 +576,322 @@ describe('what is sent', () => {
   });
 });
 
+const fileType = (dialog: HTMLElement, name: 'SVG' | 'PNG') =>
+  within(dialog).getByRole('radio', { name });
+const missingGlyph = (pointer: string) =>
+  new AppError('VALIDATION_FAILED', {
+    detail: 'x',
+    errors: [{ code: 'OUTLINE_MISSING_GLYPH', detail: 'x', pointer }],
+  });
+const PLACE_OUT: Partial<Settings> = {
+  ...PLACE_HOME,
+  redaction_options: { keep_birth_data: true, keep_locations: true, coarsen_dates: null },
+};
+
+describe('SVG or PNG, and how the text is drawn', () => {
+  it('opens on an SVG with text drawn as shapes: no PNG option shows, and the request carries no text_mode and no PNG field', async () => {
+    const user = userEvent.setup();
+    const { exports } = await setup();
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    expect(fileType(dialog, 'SVG')).toBeChecked();
+    expect(within(dialog).getByRole('radio', { name: /^Text drawn as shapes/ })).toBeChecked();
+    expect(within(dialog).getByRole('radio', { name: /^Editable text/ })).not.toBeChecked();
+    expect(within(dialog).queryByRole('radio', { name: /1200 px|Transparent/ })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Download SVG' })).toBeEnabled();
+    const sent = exports()[0]?.body as ExportBody;
+    expect(sent).toMatchObject({ format: 'svg', preview: true });
+    for (const key of ['text_mode', 'png_size', 'background']) expect(sent).not.toHaveProperty(key);
+    const list = within(dialog).getByRole('list').textContent ?? '';
+    expect(list).toContain(
+      'The letters are drawn as shapes, so they cannot be selected or searched.',
+    );
+    expect(list).toContain(
+      'Only the title and description, which screen readers use, are plain text.',
+    );
+    expect(list).not.toContain('EXIF');
+  });
+
+  it('editable text is the only thing that sends text_mode, and says what it costs', async () => {
+    const user = userEvent.setup();
+    const { exports } = await setup();
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(within(dialog).getByRole('radio', { name: /^Editable text/ }));
+    await waitFor(() => expect(exports().at(-1)?.body.text_mode).toBe('live'));
+    const sent = exports().at(-1)?.body as ExportBody;
+    expect(sent).toMatchObject({ format: 'svg', text_mode: 'live', preview: true });
+    for (const key of ['png_size', 'background']) expect(sent).not.toHaveProperty(key);
+    const list = within(dialog).getByRole('list').textContent ?? '';
+    expect(list).toContain('another program may show it in a different font');
+    expect(list).toContain('it can be selected and searched');
+    expect(list).not.toContain('cannot be selected or searched');
+    // Back to shapes: the field goes away again.
+    await user.click(within(dialog).getByRole('radio', { name: /^Text drawn as shapes/ }));
+    await waitFor(() => expect(exports().at(-1)?.body).not.toHaveProperty('text_mode'));
+  });
+
+  it('a PNG offers a size and a background, never a text choice, and sends exactly those', async () => {
+    const user = userEvent.setup();
+    const { exports } = await setup();
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    // Editable text was picked for the SVG first: it must not travel with a PNG, which refuses it.
+    await user.click(within(dialog).getByRole('radio', { name: /^Editable text/ }));
+    await user.click(fileType(dialog, 'PNG'));
+    await waitFor(() => expect(exports().at(-1)?.body.format).toBe('png'));
+    const first = exports().at(-1)?.body as ExportBody;
+    expect(first).toMatchObject({
+      format: 'png',
+      png_size: 2400,
+      background: 'paper',
+      preview: true,
+    });
+    expect(first).not.toHaveProperty('text_mode');
+    expect(
+      within(dialog).queryByRole('radio', { name: /Editable text|Text drawn as shapes/ }),
+    ).toBeNull();
+    expect(
+      within(dialog).getByText(/A PNG always has its text drawn as shapes/),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: 'Small, 1200 px' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: 'Medium, 2400 px' })).toBeChecked();
+    expect(within(dialog).getByRole('radio', { name: 'Large, 4096 px' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: 'Paper colour' })).toBeChecked();
+    expect(within(dialog).getByRole('button', { name: 'Download PNG' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Download SVG' })).toBeNull();
+
+    await user.click(within(dialog).getByRole('radio', { name: 'Large, 4096 px' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Transparent' }));
+    await waitFor(() => expect(exports().at(-1)?.body.png_size).toBe(4096));
+    expect(exports().at(-1)?.body).toMatchObject({
+      format: 'png',
+      png_size: 4096,
+      background: 'transparent',
+    });
+    expect(exports().at(-1)?.body).not.toHaveProperty('text_mode');
+
+    // What the PNG promises: pixels, no embedded metadata, text that is part of the picture.
+    const list = within(dialog).getByRole('list').textContent ?? '';
+    expect(list).toContain(
+      'It is only pixels, with no embedded metadata: no EXIF, no XMP, no colour profile and no text chunks.',
+    );
+    expect(list).toContain(
+      'The letters are part of the picture, so they cannot be selected or searched.',
+    );
+    expect(list).toContain(
+      'The file holds no name, no alias, no place name and no latitude or longitude.',
+    );
+    expect(list).not.toContain('no script');
+    // And back to an SVG: the editable choice is still there, the PNG fields are gone.
+    await user.click(fileType(dialog, 'SVG'));
+    await waitFor(() => expect(exports().at(-1)?.body.format).toBe('svg'));
+    expect(exports().at(-1)?.body).toMatchObject({ text_mode: 'live' });
+    for (const key of ['png_size', 'background'])
+      expect(exports().at(-1)?.body).not.toHaveProperty(key);
+  });
+
+  it('shows a PNG preview as the exact bytes in an img blob URL, and downloads it under the server name', async () => {
+    const user = userEvent.setup();
+    const toast = vi.spyOn(toasts, 'show');
+    const { exports } = await setup();
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(fileType(dialog, 'PNG'));
+    await waitFor(() => expect(made).toHaveLength(2));
+    const img = await within(dialog).findByRole('img');
+    expect(img).toHaveAttribute('src', made[1]);
+    expect(blobs[1]?.type).toBe('image/png');
+    expect(new Uint8Array(await (blobs[1] as Blob).arrayBuffer())).toEqual(PNG_BYTES);
+    // The SVG preview before it was let go.
+    expect(revoked).toContain(made[0]);
+    const download = within(dialog).getByRole('button', { name: 'Download PNG' });
+    await waitFor(() => expect(download).toBeEnabled());
+    await user.click(download);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const sent = exports().filter((c) => c.body.preview === false);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.body).toMatchObject({ format: 'png', png_size: 2400, background: 'paper' });
+    expect(clicked[0]?.download).toBe('seshatlas-western-wheel-2026-11-05-a1b2c3.png');
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('a1b2c3.png'), { tone: 'success' });
+  });
+
+  it('remembers the last file choices on this device, and still works when storage is blocked', async () => {
+    const user = userEvent.setup();
+    await setup();
+    await westernTab(user);
+    let { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(fileType(dialog, 'PNG'));
+    await user.click(within(dialog).getByRole('radio', { name: 'Small, 1200 px' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Transparent' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    ({ dialog } = await openDialog(user));
+    expect(fileType(dialog, 'PNG')).toBeChecked();
+    expect(within(dialog).getByRole('radio', { name: 'Small, 1200 px' })).toBeChecked();
+    expect(within(dialog).getByRole('radio', { name: 'Transparent' })).toBeChecked();
+    // The SVG's text choice is remembered too.
+    await user.click(fileType(dialog, 'SVG'));
+    await user.click(within(dialog).getByRole('radio', { name: /^Editable text/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    ({ dialog } = await openDialog(user));
+    expect(fileType(dialog, 'SVG')).toBeChecked();
+    expect(within(dialog).getByRole('radio', { name: /^Editable text/ })).toBeChecked();
+    expect(
+      JSON.parse(localStorage.getItem('seshatlas.charts.export.file') ?? 'null'),
+    ).toMatchObject({
+      format: 'svg',
+      editable: true,
+      size: 1200,
+      background: 'transparent',
+    });
+    // Blocked storage: the choice still works for this picture.
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    await user.click(fileType(dialog, 'PNG'));
+    expect(await within(dialog).findByRole('button', { name: 'Download PNG' })).toBeInTheDocument();
+  });
+
+  it('a different viewer gets the defaults (nothing is remembered on the server)', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('seshatlas.charts.export.file', '{"format":"gif","size":7}');
+    await setup();
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    expect(fileType(dialog, 'SVG')).toBeChecked();
+  });
+});
+
+describe('a character that cannot be drawn as shapes: the reason, and two ways out, never taken for you', () => {
+  // The route refuses unless the header is minimal or the text is editable (ADR-0074).
+  const refuseUnless = (pointer: string) => (body: ExportBody) =>
+    body.header !== 'minimal' && body.text_mode !== 'live'
+      ? Promise.reject(missingGlyph(pointer))
+      : Promise.resolve((body.format === 'png' ? pngAnswer : answer)(`x-preview.${body.format}`));
+
+  it('names the label, offers both buttons, and Use the short header changes the choice and shows a new preview', async () => {
+    const user = userEvent.setup();
+    const { exports } = await setup({ handler: refuseUnless('/body/header') });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(within(dialog).getByRole('radio', { name: /^With label/ }));
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent(
+      'The label in the header has a character that cannot be drawn as shapes. No picture was made.',
+    );
+    expect(within(alert).getByRole('button', { name: 'Use editable text' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('img')).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Download SVG' })).toBeDisabled();
+    // Never automatic: it was asked once for this choice and nothing weaker was tried.
+    const asked = exports().length;
+    expect(exports().at(-1)?.body.header).toBe('label');
+    await user.click(within(alert).getByRole('button', { name: 'Use the short header' }));
+    await waitFor(() => expect(exports()).toHaveLength(asked + 1));
+    expect(exports().at(-1)?.body).toMatchObject({ header: 'minimal', preview: true });
+    expect(exports().at(-1)?.body).not.toHaveProperty('text_mode');
+    expect(await within(dialog).findByRole('img')).toBeInTheDocument();
+    const minimal = within(dialog).getByRole('radio', { name: /^Minimal/ });
+    expect(minimal).toBeChecked();
+    expect(minimal).toHaveFocus();
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+  });
+
+  it('Use editable text keeps the header, asks for live text, and is not remembered', async () => {
+    const user = userEvent.setup();
+    const { exports } = await setup({ handler: refuseUnless('/body/header') });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(within(dialog).getByRole('radio', { name: /^With label/ }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Use editable text' }));
+    await waitFor(() => expect(exports().at(-1)?.body.text_mode).toBe('live'));
+    expect(exports().at(-1)?.body).toMatchObject({ header: 'label', format: 'svg', preview: true });
+    expect(await within(dialog).findByRole('img')).toBeInTheDocument();
+    const live = within(dialog).getByRole('radio', { name: /^Editable text/ });
+    expect(live).toBeChecked();
+    expect(live).toHaveFocus();
+    // It was a way out of this picture, not a new habit.
+    expect(localStorage.getItem('seshatlas.charts.export.file')).toBeNull();
+  });
+
+  it('for a PNG only the short header is offered (live text is SVG only)', async () => {
+    const user = userEvent.setup();
+    const { exports } = await setup({ handler: refuseUnless('/body/header') });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(fileType(dialog, 'PNG'));
+    await user.click(within(dialog).getByRole('radio', { name: /^With label/ }));
+    const alert = await within(dialog).findByRole('alert');
+    expect(within(alert).getByRole('button', { name: 'Use the short header' })).toBeInTheDocument();
+    expect(within(alert).queryByRole('button', { name: 'Use editable text' })).toBeNull();
+    await user.click(within(alert).getByRole('button', { name: 'Use the short header' }));
+    await waitFor(() => expect(exports().at(-1)?.body.header).toBe('minimal'));
+    expect(exports().at(-1)?.body).toMatchObject({ format: 'png', header: 'minimal' });
+    expect(await within(dialog).findByRole('img')).toBeInTheDocument();
+  });
+
+  it('with the full header it says the label or the birth place line', async () => {
+    const user = userEvent.setup();
+    await setup({
+      settings: PLACE_OUT,
+      states: [
+        ok('ziwei'),
+        ok('bazi'),
+        ok('western-astrology', {
+          houses: { status: 'ok', system: 'placidus', used: 'placidus', fallback: null },
+        }),
+      ],
+      handler: refuseUnless('/body/header'),
+    });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(within(dialog).getByRole('radio', { name: /^Full/ }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'The label or the birth place line in the header has a character that cannot be drawn as shapes',
+    );
+  });
+
+  it('a chart data pack name is the cause when the route points at the text: only editable text can help', async () => {
+    const user = userEvent.setup();
+    await setup({
+      handler: (body) =>
+        body.text_mode === 'live'
+          ? answer('x-preview.svg')
+          : Promise.reject(missingGlyph('/body/text_mode')),
+    });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent(
+      'A name from a chart data pack has a character that cannot be drawn as shapes.',
+    );
+    expect(within(alert).queryByRole('button', { name: 'Use the short header' })).toBeNull();
+    await user.click(within(alert).getByRole('button', { name: 'Use editable text' }));
+    expect(await within(dialog).findByRole('img')).toBeInTheDocument();
+  });
+
+  it('has no axe violations in that state', async () => {
+    const user = userEvent.setup();
+    await setup({ handler: refuseUnless('/body/header') });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(within(dialog).getByRole('radio', { name: /^With label/ }));
+    await within(dialog).findByRole('alert');
+    expect(await axeViolations(dialog)).toEqual([]);
+  });
+});
+
 describe('the pages around it', () => {
   it('has no button for a trashed entity', async () => {
     settingsStore.reset();
@@ -576,6 +905,32 @@ describe('the pages around it', () => {
       readonly: true,
     });
     expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+  });
+
+  it.each([
+    ['en', 'light'],
+    ['en', 'dark'],
+    ['zh-CN', 'light'],
+    ['zh-CN', 'dark'],
+  ] as const)('has no axe violations with the PNG options open (%s, %s)', async (locale, theme) => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      await setUiLocale(locale);
+      const user = userEvent.setup();
+      await setup({ locale });
+      await user.click(await screen.findByRole('tab', { name: /Western|西方/ }));
+      await user.click(await screen.findByRole('button', { name: /Save as a picture|另存为图片/ }));
+      const dialog = await screen.findByRole('dialog');
+      await within(dialog).findByRole('img');
+      expect(await axeViolations(dialog)).toEqual([]);
+      await user.click(within(dialog).getByRole('radio', { name: 'PNG' }));
+      await waitFor(() =>
+        expect(within(dialog).getByRole('button', { name: /PNG/ })).toBeEnabled(),
+      );
+      expect(await axeViolations(dialog)).toEqual([]);
+    } finally {
+      delete document.documentElement.dataset.theme;
+    }
   });
 
   it.each(['en', 'zh-CN', 'zh-TW'] as const)(

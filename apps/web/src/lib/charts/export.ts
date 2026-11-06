@@ -12,6 +12,7 @@ import {
   strictestProfile,
 } from '@seshatlas/core';
 import type { MessageKey, Params } from '../i18n/index.svelte.js';
+import { readStored, writeStored } from './figure.js';
 import type { ChartProvider } from './language.js';
 
 /** The pictures each chart tab can make; 八字 has two. */
@@ -41,6 +42,60 @@ export const THEME_LABEL: Record<Theme, MessageKey> = {
   dark: 'charts.export.theme.dark',
   print: 'charts.export.theme.print',
 };
+
+export type Format = 'svg' | 'png';
+export type Background = 'paper' | 'transparent';
+/** Pixels on the long side of a PNG (ADR-0074). */
+export const PNG_SIZES = [1200, 2400, 4096] as const;
+export type PngSize = (typeof PNG_SIZES)[number];
+
+/** How the file is made, apart from what it shows: remembered per viewer on this device. */
+export interface FileChoice {
+  format: Format;
+  /** SVG only: editable text instead of text drawn as shapes. */
+  editable: boolean;
+  /** PNG only. */
+  size: PngSize;
+  background: Background;
+}
+export const DEFAULT_FILE_CHOICE: FileChoice = {
+  format: 'svg',
+  editable: false,
+  size: 2400,
+  background: 'paper',
+};
+const FILE_CHOICE_KEY = 'seshatlas.charts.export.file';
+
+/** The viewer's last file choices; storage can be blocked or hold junk, then the defaults (each field is checked on its own). */
+export function readFileChoice(): FileChoice {
+  try {
+    const v: Partial<Record<keyof FileChoice, unknown>> = JSON.parse(
+      readStored(FILE_CHOICE_KEY) ?? 'null',
+    );
+    const d = DEFAULT_FILE_CHOICE;
+    return {
+      format: v?.format === 'png' || v?.format === 'svg' ? v.format : d.format,
+      editable: v?.editable === true,
+      size: PNG_SIZES.find((n) => n === v?.size) ?? d.size,
+      background:
+        v?.background === 'transparent' || v?.background === 'paper' ? v.background : d.background,
+    };
+  } catch {
+    return DEFAULT_FILE_CHOICE;
+  }
+}
+export const writeFileChoice = (c: FileChoice) => writeStored(FILE_CHOICE_KEY, JSON.stringify(c));
+
+/**
+ * The request fields of the file choices. The server's own defaults are left to the server: `text_mode` is sent only for editable
+ * text (never for a PNG, which refuses it), and the PNG options only with a PNG (an SVG refuses them).
+ */
+export const fileFields = (c: FileChoice) =>
+  c.format === 'png'
+    ? ({ format: 'png', png_size: c.size, background: c.background } as const)
+    : c.editable
+      ? ({ format: 'svg', text_mode: 'live' } as const)
+      : ({ format: 'svg' } as const);
 
 /** Why a chart stays home, for the words: a stripped export, month-only dates, or the birth data being kept off. */
 export type WhyHome = 'strip' | 'coarse' | 'birth';
@@ -84,17 +139,37 @@ export interface Reason {
   fixes: readonly Fix[];
   /** A refusal of the rules (changing a choice or a setting is the answer); else a failure that may pass (try again). */
   refusal: boolean;
+  /** A character outside the drawn-text set (ADR-0074): the label, the label or the birth place line, or a chart data pack's name. */
+  glyph?: 'label' | 'both' | 'pack';
 }
 
 /**
  * The plain reason for a problem the route answered, from its code and finding. Never the server's English `detail`, never an
  * echo of anything the client sent. An unknown problem is the generic one: nothing was made.
  */
-export function reasonOf(error: unknown, gates: ExportGates, name: string): Reason {
+export function reasonOf(
+  error: unknown,
+  gates: ExportGates,
+  name: string,
+  header: Header = 'minimal',
+): Reason {
   if (!isAppError(error)) return { key: 'charts.export.err.other', fixes: [], refusal: false };
   const found = new Set(error.errors.map((e) => e.code));
   if (found.has('HEADER_WITHHELD'))
     return { key: 'charts.export.refused.header', fixes: ['privacy', 'defaults'], refusal: true };
+  const missing = error.errors.find((e) => e.code === 'OUTLINE_MISSING_GLYPH');
+  if (missing) {
+    // The route points at `text_mode` when a chart data pack's own name is the cause; else the header's label or birth place line.
+    const glyph =
+      missing.pointer === '/body/text_mode' ? 'pack' : header === 'full' ? 'both' : 'label';
+    return {
+      key: 'charts.export.refused.glyph',
+      params: { cause: glyph },
+      fixes: [],
+      refusal: true,
+      glyph,
+    };
+  }
   if (found.has('CHARTS_WITHHELD'))
     return {
       key: 'charts.export.refused.birth',

@@ -1,6 +1,7 @@
 <script lang="ts">
-  // "Save as a picture" (M7.5b, ADR-0073): a button and a modal dialog that make an SVG file of the chart on the page. The picture
-  // you see is the EXACT bytes the server answers (`preview: true`, in an <img src="blob:...">, no record); Download asks again
+  // "Save as a picture" (M7.5b, ADR-0073; SVG or PNG and drawn text, M7.6b, ADR-0074): a button and a modal dialog that make an SVG
+  // or PNG file of the chart on the page. The picture you see is the EXACT bytes the server answers (`preview: true`, in an
+  // <img src="blob:...">, no record); Download asks again
   // with `preview: false`, which is the only call that writes the record, and only when it returns the file. The server decides
   // what may leave: choices it would refuse are greyed out here with the reason and the setting to change, and a refusal is
   // shown in plain words with its fix, never retried with something weaker. The client sends only bounded choices.
@@ -22,13 +23,17 @@
     EXPORT_KINDS,
     exportGates,
     type Fix,
+    fileFields,
     HEADER_LABEL,
     type Header,
     KIND_LABEL,
+    PNG_SIZES,
     type Reason,
+    readFileChoice,
     reasonOf,
     THEME_LABEL,
     type Theme,
+    writeFileChoice,
   } from './export.js';
   import type { ChartLang, ChartProvider } from './language.js';
   import { exportOptions, pictureState } from './picture-state.svelte.js';
@@ -59,6 +64,11 @@
   let pick = $state<ChartExportKind>('bazi-pillars');
   let header = $state<Header>('minimal');
   let theme = $state<Theme>('light');
+  // How the file is made. Remembered on this device (read when the dialog opens, written when a radio is chosen).
+  let format = $state(readFileChoice().format);
+  let editable = $state(readFileChoice().editable);
+  let size = $state(readFileChoice().size);
+  let background = $state(readFileChoice().background);
   let nonce = $state(0);
 
   const kinds = $derived(EXPORT_KINDS[provider]);
@@ -67,7 +77,7 @@
   // Everything sent is a bounded choice; the options are what the picture on the page shows now.
   const body = $derived<ChartExportBody>({
     chart: kind,
-    format: 'svg',
+    ...fileFields({ format, editable, size, background }),
     theme,
     header,
     as_of: asOf,
@@ -88,6 +98,13 @@
   let fresh = true;
   let previewCtl: AbortController | undefined;
   let downloadCtl: AbortController | undefined;
+
+  function openIt() {
+    ({ format, editable, size, background } = readFileChoice());
+    open = true;
+  }
+  /** A choice made on a radio is remembered; a choice made by a refusal's button is for this picture only. */
+  const remember = () => writeFileChoice({ format, editable, size, background });
 
   function swapUrl(next: string | null) {
     if (held) URL.revokeObjectURL(held);
@@ -134,7 +151,7 @@
       if (signal.aborted) return;
       // A picture that is no longer what the choices say is not left on screen.
       swapUrl(null);
-      reason = reasonOf(e, gates, entity.name);
+      reason = reasonOf(e, gates, entity.name, header);
       status = 'failed';
       said = t(reason.key, reason.params);
     } finally {
@@ -191,11 +208,11 @@
     waiting = false;
   }
 
-  function save(file: FileAnswer) {
+  function save(file: FileAnswer, ext: string) {
     const href = URL.createObjectURL(file.blob);
     const link = document.createElement('a');
     link.href = href;
-    link.download = file.filename ?? 'seshatlas-picture.svg';
+    link.download = file.filename ?? `seshatlas-picture.${ext}`;
     document.body.append(link);
     link.click();
     link.remove();
@@ -213,18 +230,32 @@
     try {
       // The only call that writes the record, and the record exists only if the file came back.
       const file = await fetchFile({ ...body, preview: false }, ctl.signal);
-      const name = save(file);
+      const name = save(file, format);
       toasts.show(t('charts.export.saved', { file: name }), { tone: 'success' });
       open = false;
       onsaved?.();
     } catch (e) {
       failure = ctl.signal.aborted
         ? { key: 'charts.export.err.other', fixes: [], refusal: false }
-        : reasonOf(e, gates, entity.name);
+        : reasonOf(e, gates, entity.name, header);
     } finally {
       downloading = false;
       waiting = false;
     }
+  }
+
+  // The two ways out of a character that cannot be drawn as shapes: each changes a choice, the preview is asked for again, and
+  // focus goes to the choice that changed. Never automatic, and the remembered choices are left as they were.
+  function useShortHeader() {
+    header = 'minimal';
+    failure = null;
+    void tick().then(() => document.getElementById(`${uid}-header-minimal`)?.focus());
+  }
+  function useEditableText() {
+    format = 'svg';
+    editable = true;
+    failure = null;
+    void tick().then(() => document.getElementById(`${uid}-text-live`)?.focus());
   }
 
   const href = (fix: Fix) =>
@@ -243,6 +274,8 @@
   const HEADERS = ['minimal', 'label', 'full'] as const;
   const THEMES = ['light', 'dark', 'print'] as const;
   const WHY_FIXES = ['privacy', 'defaults'] as const;
+  const FORMATS = ['svg', 'png'] as const;
+  const BACKGROUNDS = ['paper', 'transparent'] as const;
   const HINT: Record<Header, MessageKey> = {
     minimal: 'charts.export.header.minimalHint',
     label: 'charts.export.header.labelHint',
@@ -258,11 +291,26 @@
       header: t(HEADER_LABEL[header]),
     }),
   );
+  const SIZE_LABEL = {
+    1200: 'charts.export.size.small',
+    2400: 'charts.export.size.medium',
+    4096: 'charts.export.size.large',
+  } as const satisfies Record<(typeof PNG_SIZES)[number], MessageKey>;
+  const textMode = $derived(format === 'png' ? 'png' : editable ? 'live' : 'outlines');
   const planetsOnly = $derived(kind === 'western' && housesOk && !gates.place);
   const angles = $derived(kind === 'western' && housesOk && gates.place);
 </script>
 
-<Button icon="download" onclick={() => (open = true)}>{t('charts.export.button')}</Button>
+<Button icon="download" onclick={openIt}>{t('charts.export.button')}</Button>
+
+{#snippet glyphFixes(r: Reason)}
+  {#if r.glyph}
+    <p class="fixes">
+      {#if r.glyph !== 'pack' && header !== 'minimal'}<Button size="sm" onclick={useShortHeader}>{t('charts.export.glyph.short')}</Button>{/if}
+      {#if format === 'svg'}<Button size="sm" onclick={useEditableText}>{t('charts.export.glyph.live')}</Button>{/if}
+    </p>
+  {/if}
+{/snippet}
 
 <Dialog bind:open title={t('charts.export.title')} description={t('charts.export.lead')} size="lg" onclose={closed}>
   {#if open}
@@ -287,6 +335,7 @@
                 {@const blocked = h === 'full' && fullBlocked}
                 <label class="opt" class:off={blocked}>
                   <input
+                    id="{uid}-header-{h}"
                     type="radio"
                     name="{uid}-header"
                     value={h}
@@ -319,6 +368,60 @@
             </div>
             <p class="hint" id="{uid}-theme-hint">{t('charts.export.themeHint')}</p>
           </div>
+
+          <div class="group">
+            <p class="legend" id="{uid}-format">{t('charts.export.format')}</p>
+            <div class="row" role="radiogroup" aria-labelledby="{uid}-format" aria-describedby="{uid}-format-hint">
+              {#each FORMATS as f (f)}
+                <label class="chip"><input type="radio" name="{uid}-format" value={f} checked={format === f} onchange={() => { format = f; remember(); }} /><span>{t(`charts.export.format.${f}`)}</span></label>
+              {/each}
+            </div>
+            <p class="hint" id="{uid}-format-hint">{t(`charts.export.format.${format}Hint`)}</p>
+          </div>
+
+          {#if format === 'svg'}
+            <div class="group">
+              <p class="legend" id="{uid}-text">{t('charts.export.text')}</p>
+              <div role="radiogroup" aria-labelledby="{uid}-text" class="options">
+                {#each [false, true] as live (live)}
+                  {@const mode = live ? 'live' : 'shapes'}
+                  <label class="opt">
+                    <input
+                      id="{uid}-text-{mode}"
+                      type="radio"
+                      name="{uid}-text"
+                      value={mode}
+                      checked={editable === live}
+                      aria-describedby="{uid}-text-hint-{mode}"
+                      onchange={() => { editable = live; remember(); }}
+                    />
+                    <span class="name">{t(`charts.export.text.${mode}`)}</span>
+                    <span class="hint" id="{uid}-text-hint-{mode}">{t(`charts.export.text.${mode}Hint`)}</span>
+                  </label>
+                {/each}
+              </div>
+            </div>
+          {:else}
+            <div class="group">
+              <p class="legend" id="{uid}-size">{t('charts.export.size')}</p>
+              <div class="row" role="radiogroup" aria-labelledby="{uid}-size" aria-describedby="{uid}-size-hint">
+                {#each PNG_SIZES as n (n)}
+                  <label class="chip"><input type="radio" name="{uid}-size" value={n} checked={size === n} onchange={() => { size = n; remember(); }} /><span>{t(SIZE_LABEL[n])}</span></label>
+                {/each}
+              </div>
+              <p class="hint" id="{uid}-size-hint">{t('charts.export.sizeHint')}</p>
+            </div>
+            <div class="group">
+              <p class="legend" id="{uid}-bg">{t('charts.export.background')}</p>
+              <div class="row" role="radiogroup" aria-labelledby="{uid}-bg" aria-describedby="{uid}-bg-hint">
+                {#each BACKGROUNDS as b (b)}
+                  <label class="chip"><input type="radio" name="{uid}-bg" value={b} checked={background === b} onchange={() => { background = b; remember(); }} /><span>{t(`charts.export.background.${b}`)}</span></label>
+                {/each}
+              </div>
+              <p class="hint" id="{uid}-bg-hint">{t('charts.export.backgroundHint')}</p>
+            </div>
+            <p class="hint">{t('charts.export.text.png')}</p>
+          {/if}
         </fieldset>
         <p class="hint">{t('charts.export.same')}</p>
       </div>
@@ -338,6 +441,7 @@
               {#if reason.fixes.length}
                 <p class="fixes">{#each reason.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
               {/if}
+              {@render glyphFixes(reason)}
               {#if !reason.refusal}<Button size="sm" onclick={() => nonce++}>{t('common.retry')}</Button>{/if}
             </div>
           {/if}
@@ -349,12 +453,13 @@
         {#if planetsOnly}<p class="note">{t('charts.export.planetsOnly')}</p>{/if}
         <ul>
           <li>{t('charts.export.leaves.birth', { header })}</li>
+          <li>{t('charts.export.leaves.text', { mode: textMode })}</li>
           {#if header === 'full'}<li>{t('charts.export.leaves.written')}</li>{/if}
           {#if kind === 'ziwei'}<li>{t('charts.export.leaves.ziwei')}</li>{/if}
           {#if angles}<li>{t('charts.export.leaves.angles')}</li>{/if}
           <li>{t('charts.export.leaves.anyone')}</li>
           <li>{t('charts.export.leaves.record')}</li>
-          <li>{t('charts.export.leaves.clean', { header })}</li>
+          <li>{t('charts.export.leaves.clean', { header, format })}</li>
         </ul>
       </section>
 
@@ -364,6 +469,7 @@
           {#if failure.fixes.length}
             <p class="fixes">{#each failure.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
           {/if}
+          {@render glyphFixes(failure)}
         </div>
       {/if}
       <span class="visually-hidden" role="status">{said}</span>
@@ -377,7 +483,7 @@
       icon="download"
       loading={downloading}
       disabled={status !== 'ready'}
-      onclick={download}>{t('charts.export.download')}</Button>
+      onclick={download}>{t(format === 'png' ? 'charts.export.downloadPng' : 'charts.export.download')}</Button>
   {/snippet}
 </Dialog>
 
