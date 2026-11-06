@@ -1398,3 +1398,109 @@ decision was reversed; SPEC.md and README.md were not touched.
 4. **N12.** (Done 2026-11-06.) An omitted `charts` / `method_packs` (and any other omitted group) in `PUT /api/settings` now means "unchanged".
 5. **N10.** Lower the YAML cap for method-data files to 1 MiB? Default: leave.
 6. Ship the NetworkPolicy in the default kustomization? Default: optional, because it needs the Ingress namespace.
+
+# M7 chart images (O1-O10)
+
+Date: 2026-11-07. Reviewer: an independent pass over milestone M7 (chart pictures as files: ADR-0064 to ADR-0075) on the server, the core and the packs; the web was read as a
+security surface only (another reviewer covers picture-versus-data fidelity, accessibility and the honesty of the dialog). Method: read `context/charts-export*.ts`,
+`context/chart-style*.ts`, `chartviz/{svg,style,path-data,glyphs,header,outlines,scene}.ts`, `packs/{yaml,zip}.ts`, `http/{dispatch,security}.ts`, `settings/routes.ts`, the web's
+`ChartExportButton`, `api/binary.ts`, `charts/{export,style.svelte,figure,SceneSvg,ChartPrint}`, the service worker, `docs/ideas/m7-chart-svgs.md` sections 7 and 8 and
+ADR-0050/0056/0064-0075; then attacked through `app.request` on a real server (temp data dir, the Swiss backend), hostile packs built in memory, and scripts kept out of the repo
+(see "Verified OK"). Tests: `server/src/context/charts-export-review.test.ts` (18), `core/src/chartviz/review-o.test.ts` (6). Decision record:
+[ADR-0076](adr/0076-m7-review-privacy-fixes.md). No owner decision was reversed; SPEC.md, README.md and docs/IMPLEMENTATION.md were not touched.
+
+## Findings
+
+| ID | Sev | Title | Status | Proof |
+| --- | --- | --- | --- | --- |
+| O1 | MEDIUM | **The birth place name in the `full` header was written raw.** `redactor.birth()` returns the place name as stored; the export put it in the header, the `<title>` and the `<desc>`. Under `pseudonymize` + `keep_birth_data` + `keep_locations` (the only way to get `full` under a profile) a place such as `Alexa Quill's flat, call 555-123-4567 or alexa@example.com` sent the name, the phone number and the email out; a bundle runs the same field through `R.text()` (`bundle/view.ts`, `f.line`). The names of other people in the diary (owner decision 13, ADR-0031) were not replaced either ("Lin Mei's house"). | fixed (the place takes `redactor.text` on one line; strangers come from the bundle's `nameOnlyEntities` + `relevantNameOnly` while a profile applies and `redact_unlinked_names` is on) | `charts-export-review.test.ts` "O1" (4); fails without the fix |
+| O2 | MEDIUM | **One export with a valid style pack could break the person page for good.** `ChartRef.style` accepted `/^[a-z0-9][a-z0-9._@-]{0,95}$/`, but a pack ref is `[publisher/]id@semver` (a `/`, an upper-case pre-release `1.0.0-RC1`, build metadata `+b5`, any length). The record was written (`chart_ref` is JSON, not parsed on write), then `GET /api/entities/:id` failed its response schema: 500, every time, and records cannot be deleted. Proven with `kwongtn/tidy-style@1.0.0`, `plain-style@1.0.0-RC1`, `plain2-style@1.0.0+build.5` and a 120-character pre-release. | fixed (`style` is `'default'` or the installer's own `PackRef`) | `charts-export-review.test.ts` "O2" (3), `review-o.test.ts` "O2" (2); fail without the fix |
+| O3 | LOW | Outlined text printed numbers unchecked. Live text goes through `num()` (finite, at most 1e5); the outlined mode handed `x`, `y`, `dy` and `size` to the outliner as they were, which printed `NaN`, `Infinity` or `1e+30` into path data (still no markup: letters and digits only). Unreachable today (builders and the layout ranges give finite numbers); the two modes now refuse alike. | fixed | `review-o.test.ts` "O3" (2) |
+| O4 | LOW | `GET /api/chart-styles/preview` set its own `Content-Security-Policy: default-src 'none'; style-src 'none'`, which replaced the API policy and so lost `sandbox` and `frame-ancestors`. The file has no active content and is meant for `<img>`, so nothing was exploitable; ADR-0071 (section 8.3 of the plan) wants every picture response sandboxed. | fixed (no header of its own; the API policy is added to every response) | `charts-export-review.test.ts` "O4" |
+| O5 | LOW | **Open.** A pack manifest's `version` has no length cap: a 3,000-character pre-release makes `POST /api/packs/import` answer 500 instead of 422 (the final directory name is too long; nothing is installed, `.tmp` is clean). A 125-character id also makes the Appearance sample 422 (`ChartStylePreviewQuery.style` is at most 100 characters). Self-inflicted by the person who imports the pack; the cap belongs in the manifest schema, which is extracted from SPEC.md. | open (owner: SPEC) | measured |
+| O6 | INFO | `preview: true` answers the same bytes as a download and writes no record (ADR-0050 and ADR-0071: the owner's own screen is not an export). So anyone with the session, or the person saving the preview image from the dialog, has a file that "What has left the system" does not list. The gates are identical; the dialog's Download is the one recorded path. Accepted by design; see the questions. | open (design) | `charts-export.test.ts` "preview ... same gates" |
+| O7 | INFO | **N9 is still open and now smaller.** With `true_solar_time` on and `keep_locations` off, the 紫微 and 八字 pictures no longer print the shift (M7 fixed that half), but the hour pillar (and the 时辰 on the 紫微 face) is computed from the corrected clock, so two people with the same civil birth time and zone and different longitudes get different files (shown with places 143 degrees of longitude apart; real births in one zone differ by about an hour). A band of the longitude, not a latitude, and opt-in. | open (owner question 2 of the M6.1 review) | measured |
+| O8 | INFO | The one-at-a-time slot (`exportLimits.busy`) is process-wide. Right for one person; with multi-user a long PNG of one user would answer 429 to everybody. One boolean in one exported object, so keying it by `uid(req)` later is a small change. | open (MU) | read |
+| O9 | INFO | `setPalette` (web) puts the palette it is given into `--t-*` custom properties without checking `#rrggbb` again. The values come from the server already re-serialised (`parseChartStyle` refuses anything else and the data route sends only the canonical parts), so nothing reaches CSS that is not six hex digits; a client-side check is cheap hardening if the route ever returns raw pack data. | open (hardening) | read |
+| O10 | INFO | The print view shows the name, birth data and place and "Save as PDF" is the browser's. It says so ("This is your own screen, not an export: nothing is recorded ... keep the printout private") and claims no gate. Nothing to fix. | n/a | read |
+
+### Fixes in detail
+
+- **O1.** `charts-export.ts`: the place line is `names.text(birth.place).replace(/\s*\r?\n\s*/g, ' ')` where `names` is the redactor of the person, or one that also knows the
+  relevant strangers (`relevantNameOnly(nameOnlyEntities(...), place)`, only under a profile other than `none` and with the option on). `nameOnlyEntities` is now exported from
+  `llm/bundle.ts` (no other change there). Under `none` the place stays as written (the owner's own file, as in a bundle) but a line break in it is now one space instead of a
+  422. The outlined-glyph check runs on the redacted text.
+- **O2.** `domain/export.ts`: `ChartRef.style` is `z.union([z.literal('default'), PackRef])`. A ref the installer cannot produce (`x@1.0`, `a/b/c@1.0.0`, a space, a line break) is
+  still refused. Old records (`default`, `chart-style-print@1.0.0`) parse as before.
+- **O3.** `chartviz/svg.ts` `outlined()`: `num()` on `x`, `y + dy` and `size` before the outliner runs.
+- **O4.** `context/chart-style-routes.ts`: the header is gone.
+
+## Verified OK (tried and failed to break)
+
+- **The birth place cannot be recovered from a place-free file.** Two people with the same birth instant and zone and places 8,000 km apart (Shanghai and Reykjavik), `pseudonymize` +
+  `keep_birth_data`, `keep_locations` off: the files are byte-identical for 76 pairs (Western at the three densities with all nine layers on; 紫微 for each of the seven periods in both
+  layouts with 神煞 and 飞化; 八字 pillars in both orders; the sky ring; light and print; en and zh-TW) and for SVG with outlined text, live text and PNG, also under a style that switches every
+  Western layer on and asks for full density. No cusp, angle, Asc/MC, house number, grid angle row or place-derived Lot is left. `sceneCarriesPlace` stays as a second, fail-closed check.
+  A stored snapshot made with the place is never reused: `withhold_place` is in the input hash.
+- **Order and sources of the gates.** The file destination decides, not the clipboard (`clipboard: strip, file: none` gives 200; `clipboard: none, file: strip` gives 409). A client without consent, the consent floor,
+  `none`/`pseudonymize`/`strip`, `coarsen_dates: month`, `header: full` without the place gate (409 `HEADER_WITHHELD`, never shortened) and a trashed or foreign entity (404) all answer before the slot and write
+  nothing (existing matrix, 144 cells, run again). The label is the pseudonym under every profile; an alias is never printed.
+- **Who may call.** A bearer token (local or OAuth) gets 401, so does no credential at all; the route is session and CSRF only. MCP has no image tool, and `chartviz` is imported by four server files, none of
+  them in `mcp/` or `llm/`; pictures are not prompt variables.
+- **Tampered requests.** Fifteen variants (an unknown layer, a `__proto__` or `constructor` key at three depths, `png_size` 99999 or 1200.5, a bad, a numeric and a 1800 `as_of`, a `style` or `label`
+  field, `fly_from` 12, a 2 MB body, a duplicate JSON key) are 422 with nothing written, or (the duplicate key: the last one wins) a valid request the person could have sent. So a tampered
+  localStorage value in the dialog cannot get a field past the server: `readFileChoice` checks each field, `readLayerChoice` keeps only booleans but not the key names, and the server's strict
+  schema refuses an unknown layer.
+- **SVG injection.** Ten pseudonyms (`</title><script>alert(1)</script>`, `A&B "q" 's' <b>`, `]]> &#x0; &lt;`, a right-to-left override, a zero-width space, a tag character, a combining mark, NUL, a line break, 190
+  characters) through live text, outlined text and PNG: markup comes out as text (`&lt;`, `&amp;`, `&#39;`) and as shapes, the files parse in librsvg (a strict XML reader), the set of element names stays the
+  closed one; the override is refused (422, nothing written); the entity schema already refuses NUL, line breaks and over-long pseudonyms; zero-width and tag characters are invisible but harmless in live
+  text and refused (no glyph) when outlined. `fill()` of the header templates is one pass, so a label containing `{born}` is not expanded.
+- **The slot, limits and time.** Twelve parallel requests: one 200 and eleven 429 with `Retry-After: 1`, the flag false afterwards. Every exit releases it (`finally`), except a raster past the budget, which keeps it until
+  it ends. sharp's `limitInputPixels` bites on SVG input (4096x4096 passes; 4097x4096 and 20000x20000 are refused), and the request enum 1200/2400/4096 is the real cap. Worst case (Western, full density, every
+  layer, 4096 px PNG): 954 KB in 129 ms, process RSS 455 MB. 72 requests with births in the years 100, 1000 and 2999 and as-of dates 1900, 2026 and 2100, SVG and PNG, all four pictures: no 5xx.
+- **Determinism and metadata.** No `Math.random`, `Date.now` or clock in `chartviz`; the scene id is a content hash; the bytes are equal twice. The file has one `xmlns`, no `data-*`, no comment, no metadata; the
+  header and the `<title>`/`<desc>` carry whole degrees only; node titles, keys and links are never printed. The `<svg ` replacement for the PNG size uses numbers only (no `$` pattern). Export response: `no-store`,
+  `nosniff`, `attachment; filename="seshatlas-<kind>-<as_of>-<6 hex>.<ext>"`, CSP `default-src 'none'; frame-ancestors 'none'; sandbox`, `x-chart-style`.
+- **Style packs, YAML.** Twelve hostile documents through the pack reader: 20,000 nested flow sequences, 10,000 nested flow maps, 5,000 block levels (all `YAML_PARSE` in under 70 ms), a five-level alias bomb
+  (`YAML_ALIAS_LIMIT`), a merge key (kept as a literal key, merge is off), a tag, a duplicate key, `__proto__`, `.nan`, `.inf`, `1e400`, a 5 MB scalar (391 ms: the text cap, N10).
+- **Style packs, zips and values.** Thirteen hostile packs through `POST /api/packs/import`: `..` and an absolute path in `data`, two `palette.yaml` in different folders, a case duplicate, a `../evil.yaml` entry,
+  a 3 MB label (zip ratio), a `__proto__` label key, `1e5` and `.nan` in a glyph, `constructor` as a glyph key, `.nan` stroke scale, a negative ring radius, CSS in a colour: all 422, nothing installed.
+  `chart-style-default@9.0.0` over the built-in is a 409 conflict. Glyph paths are re-serialised from the parsed numbers (letters and plain decimals only); the serialiser checks every `d` again.
+- **Layout numbers.** The minimum and maximum of every parameter and 60 random valid layouts (a scratch run; the test keeps 12), each over five pictures in live and outlined text: 330 files, none with `NaN`, `Infinity` or an exponent; the 29
+  combinations that leave too little room between the rings are refused at install (never drawn).
+- **Module state.** `withGlyphs` restores in `finally` and nests (tested, it had no test); the builders are synchronous, so no other request can run between the set and the restore in one Node thread.
+  A greedy style (every layer on) cannot bring houses or angles back. A style that is gone, disabled or invalid falls back with a header and a settings note (existing tests). The choice is per user (`settingsDoc(app, uid)`),
+  the packs are shared, which is what multi-user will need.
+- **Palette on screen.** Colours are set with `style.setProperty` from script as `light-dark(#rrggbb, #rrggbb)` (names fixed by `toneProp`); the CSP allows no style attribute and none is used. The
+  value is a validated, lower-cased hex colour, so no `url()` or `var()` can arrive.
+- **The web as a surface.** No `{@html}` or `srcdoc` in `apps/web/src` (one comment mentions the word), and no `innerHTML` near charts (the one use decodes entities in a detached `<textarea>` in the Markdown helper); the only `target="_blank"` near charts is one link with `noopener noreferrer`; blob URLs are
+  revoked when the preview changes, when the dialog closes, when it is destroyed, and a minute after a download; the saved file name must match `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` or a plain name is used; the response type
+  is checked against the format asked for. The service worker handles `GET` only, so a picture (a `POST`) is never cached; the style sample and the style data are `GET`s under `/api/`, which `API_CACHE` keeps and
+  `forget()`/`clearOfflineData` clear at logout and purge (and they hold no data of the owner).
+- **Third party.** No font file in the repository (`git ls-files` finds none) or in the image (`deploy/Dockerfile` installs none and has no `apt`). `outlines/OFL.txt` is the upstream `Sans/LICENSE` at the pinned commit,
+  fetched and compared: the licence text is identical; upstream has no Reserved Font Name line. The build puts the text in `THIRD-PARTY-NOTICES.txt` and fails without it (existing test). The only new
+  dependency since M6.1 is `opentype.js` 2.0.0 (MIT), a root `devDependency` read by `scripts/build-chart-outlines.mjs` only; `apps/server`, `apps/web` and `packages/core` have no new dependency, and
+  `docs/ATTRIBUTION-deps.md` lists the Noto data and `opentype.js`. sharp's libvips (LGPL, already listed) now also decodes our own SVG with its librsvg.
+
+## Residual risks
+
+1. **Preview is a download without a record (O6).** The gates are the same and the owner's session is the same; only the list "What has left the system" can be incomplete.
+2. **The hour pillar follows the longitude when 真太阳时 is on (O7).** Coarse, opt-in, and the file says "True solar time is used."
+3. **A place name under `none` is written as the owner typed it** (the owner's own file, as in a bundle); a name in it is the owner's choice.
+4. **Invisible characters** (zero width, tag characters, soft hyphen) in a pseudonym or place pass in live text.
+5. **PNG relies on librsvg inside sharp** for our own SVG only. The SVG comes from the closed serialiser in the same process, never from a client.
+6. **Print to PDF carries the name (O10)**, by design.
+
+## Not verified
+
+- The Noto font files themselves (not in the repository): their name tables (copyright string, Reserved Font Name) were not re-read; the upstream licence text was.
+- The built image and the Docker smoke scripts (`scripts/docker-chart-*-smoke.mjs`) were not rerun; a real browser (blob preview, CSP console, printing) and screen readers were not used.
+- Hosted MCP clients against the list of tools; PostgreSQL (M11).
+- `corepack pnpm check` as a whole: see the report of this pass.
+
+## Questions for the owner (M7 review)
+
+1. **O6.** Keep "a preview writes no record"? The alternative is a note in the dialog that saving the preview image is not recorded, or recording the preview too (then the list fills with every change of a choice).
+   Default kept.
+2. **O7 (= N9).** Withhold the 紫微 and 八字 pictures when `true_solar_time` is on and `keep_locations` is off? Default: no.
+3. **O5.** Cap the pack `version` (and so the pack ref) at 64 characters in the manifest schema? That is a SPEC.md edit. Default: leave.
