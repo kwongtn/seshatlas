@@ -17,6 +17,7 @@
   } from './bazi-figure.js';
   import { baziWords } from './bazi-words.js';
   import { frameBox, readStored, writeStored } from './figure.js';
+  import { pictureState } from './picture-state.svelte.js';
   import SceneFigure from './SceneFigure.svelte';
 
   let {
@@ -38,6 +39,14 @@
   const ORDER_KEY = 'seshatlas.charts.bazi.order';
   type Order = 'ltr' | 'rtl';
   let order = $state<Order>(readStored(ORDER_KEY) === 'rtl' ? 'rtl' : 'ltr');
+  // What this picture shows now, for "Save as a picture" (ADR-0073).
+  const picture = pictureState();
+  $effect(() => {
+    if (picture) picture.bazi = { order };
+  });
+  $effect(() => () => {
+    if (picture) picture.bazi = null;
+  });
   let pinned = $state<string | null>(null);
 
   const scene = $derived.by(() => {

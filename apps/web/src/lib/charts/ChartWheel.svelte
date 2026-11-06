@@ -27,6 +27,7 @@
   import { readLayerChoice } from './figure.js';
   import { aspectName, bodyName } from './labels.js';
   import { chartLang, chartT } from './language.js';
+  import { pictureState } from './picture-state.svelte.js';
   import SceneFigure from './SceneFigure.svelte';
   import { westernScene } from './scene-words.js';
   import { type WesternTexts, westernMarks } from './western-marks.js';
@@ -60,6 +61,21 @@
   // body when a body is pinned, with no line to show why. The scene is a few hundred nodes, so building it again is cheap.
   let chosen = $state<Record<string, boolean>>(readLayerChoice('western'));
   const layerOn = (l: WesternLayer) => chosen[l] ?? DEFAULT_WESTERN_LAYERS[l];
+  // What this picture shows now, for "Save as a picture" (ADR-0073): the file gets these layers and this detail.
+  const live = pictureState();
+  $effect(() => {
+    if (live)
+      live.western = {
+        density: minimal ? 'glyphs' : 'labelled',
+        layers: Object.fromEntries(WESTERN_LAYERS.map((k) => [k, layerOn(k)])) as Record<
+          WesternLayer,
+          boolean
+        >,
+      };
+  });
+  $effect(() => () => {
+    if (live) live.western = null;
+  });
 
   const natalOk = $derived(payload.natal?.status === 'ok' ? payload.natal : null);
   const hasHouses = $derived(natalOk?.houses.status === 'ok');

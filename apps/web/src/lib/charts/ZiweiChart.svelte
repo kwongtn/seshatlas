@@ -11,6 +11,7 @@
   import { type Direction, readStored, writeStored } from './figure.js';
   import { chartLang, chartT } from './language.js';
   import { neighbour, palacesFromSoul, ziweiText } from './payload.js';
+  import { pictureState } from './picture-state.svelte.js';
   import SceneFigure from './SceneFigure.svelte';
   import StackedRows from './StackedRows.svelte';
   import {
@@ -156,6 +157,14 @@
   const palaceKey = (index: number) => `ziwei.palace.${palaceBranch(index)}`;
   const KEY_INDEX = new Map(Array.from({ length: 12 }, (_, i) => [palaceKey(i), i]));
   const flyFrom = $derived(pinned === null ? undefined : KEY_INDEX.get(pinned));
+  // What this picture shows now, for "Save as a picture" (ADR-0073).
+  const picture = pictureState();
+  $effect(() => {
+    if (picture) picture.ziwei = { period, layout, gods, flyFrom };
+  });
+  $effect(() => () => {
+    if (picture) picture.ziwei = null;
+  });
 
   const scene = $derived(
     ziweiScene(payload, t, chartLanguage() === 'en', schoolLabel, {
