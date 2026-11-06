@@ -1,11 +1,11 @@
 // Birth charts on the entity page (SPEC §12.4-12.6, ADR-0046/0047/0048): 紫微斗数, 八字 and the western natal chart
 // for a person made in the form, with values checked against the verified core fixtures (the iztro sample chart,
 // 2000-08-16 04:00 female, derived by hand in packages/core/src/providers/ziwei.test.ts); the as-of date; the palace
-// grid and its arrow keys; the plain reasons when a chart cannot be had; Copy as Markdown. These are calculations:
+// picture and its keyboard (Tab in, arrows, Enter pins, Esc clears); the plain reasons when a chart cannot be had; Copy as Markdown. These are calculations:
 // nothing here reads a meaning into them (P2).
 import type { Locator, Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
-import { fitsWidth } from '../harness/m5.js';
+import { fitsWidth, serious } from '../harness/m5.js';
 import { BORN, CHART, person } from '../harness/m6.js';
 
 const FOOTER = (id: string) =>
@@ -138,7 +138,7 @@ test('a person made in the form gets 紫微斗数, 八字 and a western chart; t
   await expect(panel(page)).toContainText(FOOTER('western-astrology'));
 });
 
-test('the palace grid shows the same text as the table and works with the arrow keys', async ({
+test('the palace picture says what the table says, keeps the table, and works with the keyboard alone', async ({
   page,
   diary,
 }) => {
@@ -147,7 +147,7 @@ test('the palace grid shows the same text as the table and works with the arrow 
   const charts = section(page);
   const palaces = panel(page).getByRole('table', { name: /the twelve palaces/ });
   await expect(palaces).toBeVisible();
-  // The table is the source: read it before it is replaced.
+  // The table is the source: read it first.
   const table = await palaces.locator('tbody tr').evaluateAll((trs) =>
     trs.map((tr) => ({
       palace: tr.querySelector('th')?.textContent?.trim() ?? '',
@@ -156,51 +156,83 @@ test('the palace grid shows the same text as the table and works with the arrow 
   );
   expect(table).toHaveLength(12);
 
-  await charts.getByRole('radio', { name: 'Palace grid' }).check();
-  const grid = panel(page).getByRole('group', { name: /^The twelve palaces laid out/ });
-  await expect(grid).toBeVisible();
-  await expect(palaces).toHaveCount(0);
-  const cell = (name: string) => grid.getByRole('group', { name, exact: true });
+  await charts.getByRole('radio', { name: 'Picture and table' }).check();
+  const fig = panel(page).locator('figure');
+  await expect(fig).toBeVisible();
+  await expect(palaces).toBeVisible(); // the table stays as the text twin
+  const mark = (name: string) =>
+    fig.getByRole('button', { name: new RegExp(`^${name.replace(/[()]/g, '\\$&')} `) });
+  await expect(fig.locator('[data-mark]')).toHaveCount(12);
 
-  // Same words in both views: palace, stem and branch, then each non-empty column in the same order.
+  // Same words in both: each mark is named by its table row (palace, stem and branch, then every non-empty column).
   for (const r of table) {
     const [ganzhi, ...columns] = r.cells;
-    const c = cell(r.palace);
-    await expect(c.locator('strong')).toHaveText(r.palace);
-    await expect(c).toContainText(ganzhi ?? '');
-    await expect(c.locator('dd')).toHaveText(columns.filter(Boolean));
+    const label = (await mark(r.palace).getAttribute('aria-label')) ?? '';
+    expect(label, r.palace).toContain(ganzhi ?? '');
+    for (const c of columns.filter(Boolean)) expect(label, r.palace).toContain(c);
   }
+  await expect(fig.locator('[data-mark][aria-pressed="true"]')).toHaveCount(0); // nothing is pinned for the person
 
-  // One tab stop; the arrow keys move over the palaces as they sit on the page (命宫 is 午, top row, second column).
-  await expect(grid.locator('[tabindex="0"]')).toHaveCount(1);
-  await cell('命宫').focus();
-  await expect(cell('命宫')).toBeFocused();
+  // Tab leads into the picture (after its own controls) to ONE stop, 命宫; the arrow keys follow the grid.
+  await charts.getByRole('radio', { name: 'Picture and table' }).focus();
+  const onMark = () => page.evaluate(() => document.activeElement?.hasAttribute('data-mark'));
+  for (let i = 0; i < 12 && !(await onMark()); i++) await page.keyboard.press('Tab');
+  await expect(mark('命宫')).toBeFocused();
+  await expect(fig.locator('[data-mark][tabindex="0"]')).toHaveCount(1);
   await page.keyboard.press('ArrowRight');
-  await expect(cell('父母')).toBeFocused(); // 未
+  await expect(mark('父母')).toBeFocused(); // 未
   await page.keyboard.press('ArrowRight');
-  await expect(cell('福德')).toBeFocused(); // 申, the top right corner
+  await expect(mark('福德')).toBeFocused(); // 申, the top right corner
   await page.keyboard.press('ArrowRight');
-  await expect(cell('福德')).toBeFocused(); // nothing further right
+  await expect(mark('福德')).toBeFocused(); // nothing further right
   await page.keyboard.press('ArrowDown');
-  await expect(cell('田宅')).toBeFocused(); // 酉
+  await expect(mark('田宅')).toBeFocused(); // 酉
   await page.keyboard.press('ArrowLeft'); // the centre holds no palace: the arrow goes on to 辰 at the left edge
-  await expect(cell('夫妻')).toBeFocused();
+  await expect(mark('夫妻')).toBeFocused();
   await page.keyboard.press('Home');
-  await expect(cell('命宫')).toBeFocused();
+  await expect(mark('命宫')).toBeFocused();
   await page.keyboard.press('ArrowDown'); // the centre is skipped: 疾厄 (丑) is two rows down
-  await expect(cell('疾厄')).toBeFocused();
+  await expect(mark('疾厄')).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(cell('财帛')).toBeFocused(); // 寅 (bottom left)
+  await expect(mark('财帛')).toBeFocused(); // 寅 (bottom left)
   await page.keyboard.press('ArrowUp');
-  await expect(cell('子女')).toBeFocused(); // 卯, one up the left column
-  // Only the focused palace is a tab stop now.
-  await expect(grid.locator('[tabindex="0"]')).toHaveCount(1);
-  await expect(cell('子女')).toHaveAttribute('tabindex', '0');
+  await expect(mark('子女')).toBeFocused(); // 卯, one up the left column
+  await expect(fig.locator('[data-mark][tabindex="0"]')).toHaveCount(1);
+  await expect(mark('子女')).toHaveAttribute('tabindex', '0');
+
+  // Enter pins: the palace and its 三方四正 (午 with 子, 寅 and 戌) are lit, the rest dim, and the live line says so.
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Enter');
+  await expect(mark('命宫')).toHaveAttribute('aria-pressed', 'true');
+  const frame = (branch: string) => fig.locator(`[data-key="ziwei.palace.${branch}.frame"]`);
+  for (const b of ['午', '子', '寅', '戌']) await expect(frame(b)).toHaveClass(/\blit\b/);
+  for (const b of ['未', '辰', '亥']) await expect(frame(b)).toHaveClass(/\bdim\b/);
+  await expect(fig.locator('[aria-live="polite"]')).toContainText('Pinned: 命宫');
+  // 飞化 lines are off until asked for; then they leave the pinned palace.
+  await expect(fig.locator('[data-layer="flying"]')).toBeHidden();
+  await fig.getByRole('checkbox', { name: /飞化 lines/ }).check();
+  await expect(fig.locator('[data-layer="flying"]')).toBeVisible();
+  expect(await serious(page), 'pinned, with 飞化 lines').toEqual([]);
+  await mark('命宫').focus();
+  await page.keyboard.press('Escape');
+  await expect(fig.locator('[data-mark][aria-pressed="true"]')).toHaveCount(0);
+  await expect(fig.locator('.lit, .dim')).toHaveCount(0);
+  await expect(fig.locator('[data-key^="ziwei.flying"]')).toHaveCount(0);
+
+  // A click pins too, and a click on the picture's background (its centre) clears; the period switch changes the names.
+  await mark('田宅').click();
+  await expect(mark('田宅')).toHaveAttribute('aria-pressed', 'true');
+  await fig.locator('[data-key="ziwei.centre.title"]').click({ force: true });
+  await expect(fig.locator('[data-mark][aria-pressed="true"]')).toHaveCount(0);
+  await fig.getByRole('radio', { name: /流年/ }).check();
+  await expect(fig.locator('[data-key="ziwei.centre.period"]')).toContainText('流年');
+  expect(await serious(page), 'the picture, 流年').toEqual([]);
 
   // The choice is remembered on this device.
   await page.reload();
-  await expect(section(page).getByRole('radio', { name: 'Palace grid' })).toBeChecked();
-  await section(page).getByRole('radio', { name: 'Table' }).check();
+  await expect(section(page).getByRole('radio', { name: 'Picture and table' })).toBeChecked();
+  await section(page).getByRole('radio', { name: 'Table', exact: true }).check();
+  await expect(panel(page).locator('figure')).toHaveCount(0);
   await expect(panel(page).getByRole('table', { name: /the twelve palaces/ })).toBeVisible();
 });
 
@@ -410,12 +442,15 @@ test.describe('on a phone', () => {
     await expect(career.getByRole('heading')).toContainText('身宫 body palace');
     await expect(career.getByRole('heading')).toContainText('丙戌');
     await expect(career).toContainText('廉贞、天府');
-    // The table, the grid and their switch are not offered (and the page does not scroll sideways).
+    // The table is not offered (the blocks are its twin). The picture is, in a region of its own that scrolls sideways
+    // (so the page does not), with zoom buttons; its marks are focusable and its skip link leads to the blocks.
     await expect(charts.getByRole('table', { name: /the twelve palaces/ })).toHaveCount(0);
-    await expect(charts.getByRole('radio', { name: 'Palace grid' })).toHaveCount(0);
-    await expect(charts.getByRole('group', { name: /^The twelve palaces laid out/ })).toHaveCount(
-      0,
-    );
+    await expect(charts.getByRole('radio', { name: 'Picture and table' })).toBeChecked();
+    const fig = charts.locator('figure');
+    await expect(fig.locator('[data-mark]')).toHaveCount(12);
+    const region = fig.getByRole('region', { name: /^Palace picture/ });
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect(fig.getByRole('button', { name: '2×' })).toBeVisible();
     const inside = await palaces
       .getByRole('listitem')
       .evaluateAll((items) =>

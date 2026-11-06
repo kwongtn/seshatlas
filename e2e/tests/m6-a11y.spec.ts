@@ -62,7 +62,7 @@ type Screen = [
 ];
 const screens: Screen[] = [
   ['entity 紫微斗数 table', (page, s) => openChart(page, s.mira, 0)],
-  ['entity 紫微斗数 palace grid', (page, s) => openChart(page, s.mira, 0, true)],
+  ['entity 紫微斗数 picture and table', (page, s) => openChart(page, s.mira, 0, true)],
   [
     'entity 八字',
     async (page, s) => {
@@ -94,6 +94,18 @@ const screens: Screen[] = [
       await page.goto('/library/review');
       await settled(page);
       await expect(page.getByRole('listitem').first()).toBeVisible();
+    },
+  ],
+  [
+    'entity 紫微斗数 picture pinned, 飞化 on',
+    async (page, s) => {
+      await openChart(page, s.mira, 0, true);
+      const fig = charts(page).locator('figure');
+      await expect(fig.locator('[data-mark]')).toHaveCount(12);
+      await fig.locator('[data-mark]').first().focus();
+      await page.keyboard.press('Enter');
+      await fig.getByRole('checkbox', { name: /飞化|飛化/ }).check();
+      await expect(fig.locator('[data-layer="flying"]')).toBeVisible();
     },
   ],
   [
@@ -222,11 +234,14 @@ test('the chart tabs and the as-of date work with the keyboard alone', async ({ 
   await keys.press('Tab');
   await expect(charts(page).getByRole('tabpanel')).toBeFocused();
   await keys.press('Tab');
-  await expect(charts(page).getByRole('radio', { name: 'Table' })).toBeFocused();
+  await expect(charts(page).getByRole('radio', { name: 'Table', exact: true })).toBeFocused();
   await keys.press('ArrowRight'); // radios: the arrow chooses
-  await expect(charts(page).getByRole('radio', { name: 'Palace grid' })).toBeChecked();
+  await expect(charts(page).getByRole('radio', { name: 'Picture and table' })).toBeChecked();
+  // The picture follows: its skip link first, then its own controls, then the one tab stop on the marks.
   await keys.press('Tab');
-  await expect(charts(page).getByRole('group', { name: '命宫', exact: true })).toBeFocused(); // the grid's one tab stop
+  await expect(charts(page).getByRole('link', { name: 'Skip to the table' })).toBeFocused();
+  await keys.press('Enter');
+  await expect(charts(page).locator('.twin')).toBeFocused();
 });
 
 test.describe('on a phone', () => {
@@ -251,7 +266,7 @@ test.describe('on a phone', () => {
       await openChart(page, s.mira, 0, true);
       await expect(charts(page).locator('ul[aria-labelledby]:visible').first()).toBeVisible();
       await expect(charts(page).locator('table:visible')).toHaveCount(0); // 紫微斗数 has only blocks on a phone
-      await expect(charts(page).getByRole('radio')).toHaveCount(4); // only the chart language: no table/grid switch
+      await expect(charts(page).locator('.view input[type="radio"]')).toHaveCount(2); // the picture switch is offered
       const list = charts(page).getByRole('tablist');
       const fits = await list.evaluate((el) => ({
         scrolls: el.scrollWidth > el.clientWidth,
