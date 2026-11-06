@@ -574,7 +574,8 @@ export default {
   'charts.card.title': 'The chart at a glance',
   'charts.card.open': 'Open charts',
   'charts.card.life': '命宫 · life palace',
-  'charts.card.approx': 'Approximate birth time: the double hour and what depends on it may be wrong.',
+  'charts.card.approx':
+    'Approximate birth time: the double hour and what depends on it may be wrong.',
   'charts.print.link': 'Print view',
   'charts.print.button': 'Print or save as PDF',
   'charts.print.back': 'Back to the person',
