@@ -182,6 +182,15 @@
     if (root) void tick().then(() => root.querySelector<HTMLElement>('input:checked')?.focus());
   });
 
+  // A refusal sits in the preview, which is under the controls on a phone: bring it into view (nothing moves when it already is).
+  $effect(() => {
+    if (status !== 'failed' || !reason) return;
+    const root = grid;
+    void tick().then(() =>
+      root?.querySelector('.stage [role="alert"]')?.scrollIntoView?.({ block: 'nearest' }),
+    );
+  });
+
   function closed() {
     open = false;
     fresh = true;
@@ -315,138 +324,140 @@
 <Dialog bind:open title={t('charts.export.title')} description={t('charts.export.lead')} size="lg" onclose={closed}>
   {#if open}
     <div class="grid" bind:this={grid}>
-      <div class="controls">
-        <fieldset disabled={downloading}>
-          {#if kinds.length > 1}
-            <div class="group">
-              <p class="legend" id="{uid}-pick">{t('charts.export.pick')}</p>
-              <div class="row" role="radiogroup" aria-labelledby="{uid}-pick">
-                {#each kinds as k (k)}
-                  <label class="chip"><input type="radio" name="{uid}-pick" value={k} checked={kind === k} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
-                {/each}
+      <div class="top">
+        <div class="controls">
+          <fieldset disabled={downloading}>
+            {#if kinds.length > 1}
+              <div class="group">
+                <p class="legend" id="{uid}-pick">{t('charts.export.pick')}</p>
+                <div class="row" role="radiogroup" aria-labelledby="{uid}-pick">
+                  {#each kinds as k (k)}
+                    <label class="chip"><input type="radio" name="{uid}-pick" value={k} checked={kind === k} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
+                  {/each}
+                </div>
               </div>
-            </div>
-          {/if}
-
-          <div class="group">
-            <p class="legend" id="{uid}-header">{t('charts.export.header')}</p>
-            <div role="radiogroup" aria-labelledby="{uid}-header" class="options">
-              {#each HEADERS as h (h)}
-                {@const blocked = h === 'full' && fullBlocked}
-                <label class="opt" class:off={blocked}>
-                  <input
-                    id="{uid}-header-{h}"
-                    type="radio"
-                    name="{uid}-header"
-                    value={h}
-                    checked={header === h}
-                    disabled={blocked}
-                    aria-describedby={describedBy(h, blocked)}
-                    onchange={() => (header = h)}
-                  />
-                  <span class="name">{t(HEADER_LABEL[h])}</span>
-                  <span class="hint" id="{uid}-hint-{h}">{t(HINT[h])}</span>
-                </label>
-              {/each}
-            </div>
-            {#if fullBlocked}
-              <p class="why" id="{uid}-why">
-                {t('charts.export.refused.header')}
-                <span class="fixes">
-                  {#each WHY_FIXES as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
-                </span>
-              </p>
             {/if}
-          </div>
 
-          <div class="group">
-            <p class="legend" id="{uid}-theme">{t('charts.export.theme')}</p>
-            <div class="row" role="radiogroup" aria-labelledby="{uid}-theme" aria-describedby="{uid}-theme-hint">
-              {#each THEMES as th (th)}
-                <label class="chip"><input type="radio" name="{uid}-theme" value={th} checked={theme === th} onchange={() => (theme = th)} /><span>{t(THEME_LABEL[th])}</span></label>
-              {/each}
-            </div>
-            <p class="hint" id="{uid}-theme-hint">{t('charts.export.themeHint')}</p>
-          </div>
-
-          <div class="group">
-            <p class="legend" id="{uid}-format">{t('charts.export.format')}</p>
-            <div class="row" role="radiogroup" aria-labelledby="{uid}-format" aria-describedby="{uid}-format-hint">
-              {#each FORMATS as f (f)}
-                <label class="chip"><input type="radio" name="{uid}-format" value={f} checked={format === f} onchange={() => { format = f; remember(); }} /><span>{t(`charts.export.format.${f}`)}</span></label>
-              {/each}
-            </div>
-            <p class="hint" id="{uid}-format-hint">{t(`charts.export.format.${format}Hint`)}</p>
-          </div>
-
-          {#if format === 'svg'}
             <div class="group">
-              <p class="legend" id="{uid}-text">{t('charts.export.text')}</p>
-              <div role="radiogroup" aria-labelledby="{uid}-text" class="options">
-                {#each [false, true] as live (live)}
-                  {@const mode = live ? 'live' : 'shapes'}
-                  <label class="opt">
+              <p class="legend" id="{uid}-header">{t('charts.export.header')}</p>
+              <div role="radiogroup" aria-labelledby="{uid}-header" class="options">
+                {#each HEADERS as h (h)}
+                  {@const blocked = h === 'full' && fullBlocked}
+                  <label class="opt" class:off={blocked}>
                     <input
-                      id="{uid}-text-{mode}"
+                      id="{uid}-header-{h}"
                       type="radio"
-                      name="{uid}-text"
-                      value={mode}
-                      checked={editable === live}
-                      aria-describedby="{uid}-text-hint-{mode}"
-                      onchange={() => { editable = live; remember(); }}
+                      name="{uid}-header"
+                      value={h}
+                      checked={header === h}
+                      disabled={blocked}
+                      aria-describedby={describedBy(h, blocked)}
+                      onchange={() => (header = h)}
                     />
-                    <span class="name">{t(`charts.export.text.${mode}`)}</span>
-                    <span class="hint" id="{uid}-text-hint-{mode}">{t(`charts.export.text.${mode}Hint`)}</span>
+                    <span class="name">{t(HEADER_LABEL[h])}</span>
+                    <span class="hint" id="{uid}-hint-{h}">{t(HINT[h])}</span>
                   </label>
                 {/each}
               </div>
-            </div>
-          {:else}
-            <div class="group">
-              <p class="legend" id="{uid}-size">{t('charts.export.size')}</p>
-              <div class="row" role="radiogroup" aria-labelledby="{uid}-size" aria-describedby="{uid}-size-hint">
-                {#each PNG_SIZES as n (n)}
-                  <label class="chip"><input type="radio" name="{uid}-size" value={n} checked={size === n} onchange={() => { size = n; remember(); }} /><span>{t(SIZE_LABEL[n])}</span></label>
-                {/each}
-              </div>
-              <p class="hint" id="{uid}-size-hint">{t('charts.export.sizeHint')}</p>
-            </div>
-            <div class="group">
-              <p class="legend" id="{uid}-bg">{t('charts.export.background')}</p>
-              <div class="row" role="radiogroup" aria-labelledby="{uid}-bg" aria-describedby="{uid}-bg-hint">
-                {#each BACKGROUNDS as b (b)}
-                  <label class="chip"><input type="radio" name="{uid}-bg" value={b} checked={background === b} onchange={() => { background = b; remember(); }} /><span>{t(`charts.export.background.${b}`)}</span></label>
-                {/each}
-              </div>
-              <p class="hint" id="{uid}-bg-hint">{t('charts.export.backgroundHint')}</p>
-            </div>
-            <p class="hint">{t('charts.export.text.png')}</p>
-          {/if}
-        </fieldset>
-        <p class="hint">{t('charts.export.same')}</p>
-      </div>
-
-      <section class="preview" aria-labelledby="{uid}-pv">
-        <h3 id="{uid}-pv">{t('charts.export.preview')}</h3>
-        <div class="stage" aria-busy={status === 'loading'}>
-          {#if previewUrl}<img class:dim={status === 'loading'} src={previewUrl} {alt} />{/if}
-          {#if waiting}
-            <p class="state">{t('charts.export.busy')} <Button size="sm" variant="ghost" onclick={stopWaiting}>{t('charts.export.stopWaiting')}</Button></p>
-          {:else if status === 'loading'}
-            <p class="state">{t('charts.export.loading')}</p>
-          {/if}
-          {#if status === 'failed' && reason}
-            <div class="problem" role="alert">
-              <p>{t(reason.key, reason.params)}</p>
-              {#if reason.fixes.length}
-                <p class="fixes">{#each reason.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
+              {#if fullBlocked}
+                <p class="why" id="{uid}-why">
+                  {t('charts.export.refused.header')}
+                  <span class="fixes">
+                    {#each WHY_FIXES as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
+                  </span>
+                </p>
               {/if}
-              {@render glyphFixes(reason)}
-              {#if !reason.refusal}<Button size="sm" onclick={() => nonce++}>{t('common.retry')}</Button>{/if}
             </div>
-          {/if}
+
+            <div class="group">
+              <p class="legend" id="{uid}-theme">{t('charts.export.theme')}</p>
+              <div class="row" role="radiogroup" aria-labelledby="{uid}-theme" aria-describedby="{uid}-theme-hint">
+                {#each THEMES as th (th)}
+                  <label class="chip"><input type="radio" name="{uid}-theme" value={th} checked={theme === th} onchange={() => (theme = th)} /><span>{t(THEME_LABEL[th])}</span></label>
+                {/each}
+              </div>
+              <p class="hint" id="{uid}-theme-hint">{t('charts.export.themeHint')}</p>
+            </div>
+
+            <div class="group">
+              <p class="legend" id="{uid}-format">{t('charts.export.format')}</p>
+              <div class="row" role="radiogroup" aria-labelledby="{uid}-format" aria-describedby="{uid}-format-hint">
+                {#each FORMATS as f (f)}
+                  <label class="chip"><input type="radio" name="{uid}-format" value={f} checked={format === f} onchange={() => { format = f; remember(); }} /><span>{t(`charts.export.format.${f}`)}</span></label>
+                {/each}
+              </div>
+              <p class="hint" id="{uid}-format-hint">{t(`charts.export.format.${format}Hint`)}</p>
+            </div>
+
+            {#if format === 'svg'}
+              <div class="group">
+                <p class="legend" id="{uid}-text">{t('charts.export.text')}</p>
+                <div role="radiogroup" aria-labelledby="{uid}-text" class="options">
+                  {#each [false, true] as live (live)}
+                    {@const mode = live ? 'live' : 'shapes'}
+                    <label class="opt">
+                      <input
+                        id="{uid}-text-{mode}"
+                        type="radio"
+                        name="{uid}-text"
+                        value={mode}
+                        checked={editable === live}
+                        aria-describedby="{uid}-text-hint-{mode}"
+                        onchange={() => { editable = live; remember(); }}
+                      />
+                      <span class="name">{t(`charts.export.text.${mode}`)}</span>
+                      <span class="hint" id="{uid}-text-hint-{mode}">{t(`charts.export.text.${mode}Hint`)}</span>
+                    </label>
+                  {/each}
+                </div>
+              </div>
+            {:else}
+              <div class="group">
+                <p class="legend" id="{uid}-size">{t('charts.export.size')}</p>
+                <div class="row" role="radiogroup" aria-labelledby="{uid}-size" aria-describedby="{uid}-size-hint">
+                  {#each PNG_SIZES as n (n)}
+                    <label class="chip"><input type="radio" name="{uid}-size" value={n} checked={size === n} onchange={() => { size = n; remember(); }} /><span>{t(SIZE_LABEL[n])}</span></label>
+                  {/each}
+                </div>
+                <p class="hint" id="{uid}-size-hint">{t('charts.export.sizeHint')}</p>
+              </div>
+              <div class="group">
+                <p class="legend" id="{uid}-bg">{t('charts.export.background')}</p>
+                <div class="row" role="radiogroup" aria-labelledby="{uid}-bg" aria-describedby="{uid}-bg-hint">
+                  {#each BACKGROUNDS as b (b)}
+                    <label class="chip"><input type="radio" name="{uid}-bg" value={b} checked={background === b} onchange={() => { background = b; remember(); }} /><span>{t(`charts.export.background.${b}`)}</span></label>
+                  {/each}
+                </div>
+                <p class="hint" id="{uid}-bg-hint">{t('charts.export.backgroundHint')}</p>
+              </div>
+              <p class="hint">{t('charts.export.text.png')}</p>
+            {/if}
+          </fieldset>
+          <p class="hint">{t('charts.export.same')}</p>
         </div>
-      </section>
+
+        <section class="preview" aria-labelledby="{uid}-pv">
+          <h3 id="{uid}-pv">{t('charts.export.preview')}</h3>
+          <div class="stage" aria-busy={status === 'loading'}>
+            {#if previewUrl}<img class:dim={status === 'loading'} src={previewUrl} {alt} />{/if}
+            {#if waiting}
+              <p class="state">{t('charts.export.busy')} <Button size="sm" variant="ghost" onclick={stopWaiting}>{t('charts.export.stopWaiting')}</Button></p>
+            {:else if status === 'loading'}
+              <p class="state">{t('charts.export.loading')}</p>
+            {/if}
+            {#if status === 'failed' && reason}
+              <div class="problem" role="alert">
+                <p>{t(reason.key, reason.params)}</p>
+                {#if reason.fixes.length}
+                  <p class="fixes">{#each reason.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
+                {/if}
+                {@render glyphFixes(reason)}
+                {#if !reason.refusal}<Button size="sm" onclick={() => nonce++}>{t('common.retry')}</Button>{/if}
+              </div>
+            {/if}
+          </div>
+        </section>
+      </div>
 
       <section class="leaves" aria-labelledby="{uid}-lv">
         <h3 id="{uid}-lv">{t('charts.export.leaves')}</h3>
@@ -488,19 +499,22 @@
 </Dialog>
 
 <style>
-  .grid {
+  .grid,
+  .top {
     display: grid;
     gap: var(--sp-4);
     grid-template-columns: minmax(0, 1fr);
   }
   @media (min-width: 48rem) {
-    .grid {
+    .top {
       grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
       align-items: start;
     }
-    .leaves,
-    .wide {
-      grid-column: 1 / -1;
+    /* The controls are long: the preview stays in view while they scroll, so a choice at the bottom shows its effect.
+       Its own box (.top) holds it, so it never slides over "What this file shows". */
+    .preview {
+      position: sticky;
+      top: 0;
     }
   }
   fieldset {
@@ -634,6 +648,12 @@
     height: auto;
     max-height: 70dvh;
     object-fit: contain;
+  }
+  @media (min-width: 48rem) {
+    /* What is left of a dialog on a desktop screen once its header and footer are taken off. */
+    .stage img {
+      max-height: calc(100dvh - 22rem);
+    }
   }
   .stage img.dim {
     opacity: 0.45;

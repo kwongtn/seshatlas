@@ -776,6 +776,23 @@ describe('a character that cannot be drawn as shapes: the reason, and two ways o
       ? Promise.reject(missingGlyph(pointer))
       : Promise.resolve((body.format === 'png' ? pngAnswer : answer)(`x-preview.${body.format}`));
 
+  it('brings the refusal into view (on a phone it sits under the controls)', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      const user = userEvent.setup();
+      await setup({ handler: refuseUnless('/body/header') });
+      await westernTab(user);
+      const { dialog } = await openDialog(user);
+      await within(dialog).findByRole('img');
+      await user.click(within(dialog).getByRole('radio', { name: /^With label/ }));
+      const alert = await within(dialog).findByRole('alert');
+      await waitFor(() => expect(scroll.mock.contexts).toContain(alert));
+    } finally {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView'); // jsdom has none: leave it as it was found
+    }
+  });
+
   it('names the label, offers both buttons, and Use the short header changes the choice and shows a new preview', async () => {
     const user = userEvent.setup();
     const { exports } = await setup({ handler: refuseUnless('/body/header') });
