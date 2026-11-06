@@ -89,3 +89,37 @@ export function withHeader(scene: Scene, lines: readonly HeaderLine[]): Scene {
     layers: [...head, { name: 'header', nodes }, ...(head.length ? rest : layers)],
   });
 }
+
+/** `scene` with one small line under it, such as the style an export was drawn in (ADR-0075). The scene is not changed. */
+export function withFooter(scene: Scene, text: string): Scene {
+  const size = 8.5;
+  const step = size * 1.45;
+  const pieces = wrapText(text, size, scene.width - 2 * PAD);
+  if (pieces.length === 0) return scene;
+  const h = Math.ceil(pieces.length * step + 10);
+  const layers = structuredClone(scene.layers);
+  // The paper rectangle grows to the new height; the picture stays where it is.
+  for (const layer of layers)
+    for (const n of layer.nodes)
+      if (layer.name === 'background' && n.type === 'rect' && n.role === 'background') n.h += h;
+  const nodes: TextNode[] = pieces.map((piece, i) => ({
+    type: 'text',
+    key: `export.footer.${i}`,
+    role: 'summary',
+    text: piece,
+    x: PAD,
+    y: Math.round((scene.height + 8 + (i + 1) * step - 0.3 * size) * 100) / 100,
+    size,
+    anchor: 'start',
+    tone: 'muted',
+    script: CJK.test(piece) ? 'cjk' : 'latin',
+  }));
+  return makeScene({
+    width: scene.width,
+    height: scene.height + h,
+    title: scene.title,
+    desc: `${scene.desc} ${text}.`,
+    density: scene.density,
+    layers: [...layers, { name: 'footer', nodes }],
+  });
+}

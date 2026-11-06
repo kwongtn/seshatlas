@@ -48,8 +48,16 @@ export {
   shortName,
   wheelAngle,
 } from './geometry.js';
-export { GLYPH_BOX, GLYPH_KEYS, GLYPH_STROKE, glyphPath, glyphStroke, hasGlyph } from './glyphs.js';
-export { type HeaderLine, withHeader, wrapText } from './header.js';
+export {
+  GLYPH_BOX,
+  GLYPH_KEYS,
+  GLYPH_STROKE,
+  glyphPath,
+  glyphStroke,
+  hasGlyph,
+  withGlyphs,
+} from './glyphs.js';
+export { type HeaderLine, withFooter, withHeader, wrapText } from './header.js';
 export { MAX_PATH_BYTES, MAX_PATH_SEGMENTS, pathDataProblem } from './path-data.js';
 export {
   type CircleNode,
@@ -71,6 +79,31 @@ export {
   type TextNode,
   walkNodes,
 } from './scene.js';
+export {
+  aspectLook,
+  type ChartStyle,
+  type ChartStyleParts,
+  chartStyleProblems,
+  contrastRatio,
+  DEFAULT_CHART_STYLE,
+  DEFAULT_LAYOUT,
+  LABEL_KEYS,
+  LAYOUT_SPEC,
+  type Layout,
+  type LayoutValue,
+  layoutOf,
+  type Palette,
+  paletteContrastProblems,
+  parseChartStyle,
+  type Rings,
+  resolveChartStyle,
+  ringsOf,
+  STYLE_FILES,
+  scaleStrokes,
+  styled,
+  toneProp,
+  withLabels,
+} from './style.js';
 export {
   FONT_STACK,
   MAX_BYTES,

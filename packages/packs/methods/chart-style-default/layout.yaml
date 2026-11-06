@@ -1,0 +1,20 @@
+# Every layout parameter at the value the built-in pictures use, so applying this style changes nothing.
+layout:
+  western.ring.sign_in: 0.8367
+  western.ring.house_no: 0.4796
+  western.ring.inner: 0.4082
+  stroke.scale: 1
+  western.aspect.width.conjunction: 1.5
+  western.aspect.dash.conjunction: []
+  western.aspect.width.sextile: 1.25
+  western.aspect.dash.sextile: [6, 4]
+  western.aspect.width.square: 2.25
+  western.aspect.dash.square: []
+  western.aspect.width.trine: 1.25
+  western.aspect.dash.trine: []
+  western.aspect.width.opposition: 1.5
+  western.aspect.dash.opposition: [10, 3]
+  western.aspect.width.minor: 1.5
+  western.aspect.dash.minor: [1, 4]
+  ziwei.text: horizontal
+  bazi.order: ltr

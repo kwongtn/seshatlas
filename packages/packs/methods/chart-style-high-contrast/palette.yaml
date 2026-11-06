@@ -1,0 +1,26 @@
+# Letters at 7:1 or more against the paper and the lines that carry meaning at 4.5:1 or more (the validator asks for 4.5:1 and 3:1).
+tones:
+  paper: { light: "#ffffff", dark: "#000000", print: "#ffffff" }
+  face: { light: "#ffffff", dark: "#0d0d0d", print: "#ffffff" }
+  fill.sign.alt: { light: "#ececec", dark: "#1c1c1c", print: "#ececec" }
+  ink: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  muted: { light: "#2b2b2b", dark: "#e6e6e6", print: "#2b2b2b" }
+  faint: { light: "#404040", dark: "#c8c8c8", print: "#404040" }
+  line: { light: "#8c8c8c", dark: "#5c5c5c", print: "#8c8c8c" }
+  line.strong: { light: "#303030", dark: "#d4d4d4", print: "#303030" }
+  aspect.conjunction: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  aspect.sextile: { light: "#0a2a8c", dark: "#a8bdff", print: "#262626" }
+  aspect.square: { light: "#8a1100", dark: "#ffa493", print: "#000000" }
+  aspect.trine: { light: "#0b5a0b", dark: "#9bea9b", print: "#000000" }
+  aspect.opposition: { light: "#6a3a00", dark: "#ffc766", print: "#1a1a1a" }
+  aspect.minor: { light: "#404040", dark: "#c8c8c8", print: "#404040" }
+  mutagen.lu: { light: "#8a1100", dark: "#ffa493", print: "#000000" }
+  mutagen.quan: { light: "#0a2a8c", dark: "#a8bdff", print: "#262626" }
+  mutagen.ke: { light: "#0b5a0b", dark: "#9bea9b", print: "#404040" }
+  mutagen.ji: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  element.wood: { light: "#0b5a0b", dark: "#9bea9b", print: "#404040" }
+  element.fire: { light: "#8a1100", dark: "#ffa493", print: "#000000" }
+  element.earth: { light: "#6a3a00", dark: "#ffc766", print: "#404040" }
+  element.metal: { light: "#2b2b2b", dark: "#e6e6e6", print: "#333333" }
+  element.water: { light: "#0a2a8c", dark: "#a8bdff", print: "#1f1f1f" }
+  transit: { light: "#0a1f6b", dark: "#c2d1ff", print: "#4d4d4d" }

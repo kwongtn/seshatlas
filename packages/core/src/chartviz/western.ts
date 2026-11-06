@@ -16,7 +16,6 @@ import {
   layoutBodies,
   norm360,
   polar,
-  R,
   radialLabel,
   SIZE,
   sectorPath,
@@ -33,16 +32,17 @@ import {
   type SceneNode,
   type TextNode,
 } from './scene.js';
+import { aspectLook, type ChartStyle, layoutOf, ringsOf, styled, withLabels } from './style.js';
 import { gridNodes, gridSize, westernAspectGrid } from './western-grid.js';
 import {
   CANVAS_LAYERS,
   CLASSIC_LAYERS,
   resolveLayers,
+  WESTERN_LAYERS,
   type WesternLayer,
   type WesternLayerChoice,
 } from './western-layers.js';
 import {
-  ASPECT_STYLE,
   advance,
   applyLinks,
   circle,
@@ -91,6 +91,8 @@ export type WesternSceneOptions = {
    * they are never kept: rebuild the scene when one of those two is switched.
    */
   hiddenLayers?: 'omit' | 'keep';
+  /** The look (ADR-0075): palette is for the serialiser; this takes its glyphs, layout and labels. Never changes a calculation. */
+  style?: ChartStyle;
 };
 
 /** The degree label of a body (ADR-0066): whole degrees, or with minutes and the sign's symbol in the full density. */
@@ -144,16 +146,30 @@ export function buildWesternScene(
   payload: WesternPayload,
   options: WesternSceneOptions,
 ): Scene | null {
+  return styled(options.style, () => buildWheel(payload, options));
+}
+
+function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scene | null {
   const natal = payload.natal;
   if (natal?.status !== 'ok') return null;
-  const S = resolveStrings(options.strings);
-  const density = options.density ?? 'labelled';
+  const L = layoutOf(options.style);
+  const R = ringsOf(L);
+  const S = withLabels(resolveStrings(options.strings), 'western', options.style?.labels);
+  const density = options.density ?? (L.density as Density | undefined) ?? 'labelled';
   const symbolsOnly = density === 'glyphs';
   const lang = options.language ?? 'en';
   const bodyName = namesOf(payload, lang).body;
 
-  const layered = options.layers !== undefined;
-  const on = layered ? resolveLayers(options.layers ?? {}, density) : CLASSIC_LAYERS;
+  // The style's layers sit under the person's switches; a style that names none leaves the classic wheel as it was.
+  const styleLayers: WesternLayerChoice = Object.fromEntries(
+    WESTERN_LAYERS.flatMap((l) => {
+      const v = L[`western.layers.${l}`];
+      return v === undefined ? [] : [[l, v === 'on']];
+    }),
+  );
+  const choice = options.layers ?? (Object.keys(styleLayers).length ? {} : undefined);
+  const layered = choice !== undefined;
+  const on = layered ? resolveLayers({ ...styleLayers, ...choice }, density) : CLASSIC_LAYERS;
   const keep = layered && options.hiddenLayers === 'keep';
   const built = (l: WesternLayer) => on[l] || (keep && !CANVAS_LAYERS.includes(l));
   const rel: Relations = new Map();
@@ -300,7 +316,7 @@ export function buildWesternScene(
   );
   const drawnAspects = aspects.map(({ s, a, b, key }) => {
     const kind = aspectKind(s.aspect);
-    const st = ASPECT_STYLE[kind];
+    const st = aspectLook(kind, L);
     const extra: Extra = {
       role: 'aspect',
       cap: st.cap,
@@ -438,7 +454,7 @@ export function buildWesternScene(
         { name: 'bodies', nodes: bodyNodes },
       ];
   const transitLayer: Layer[] = hasTransit
-    ? [tag('transit', transitNodes({ payload, S, ang, where, bodyName, fact, rel }))]
+    ? [tag('transit', transitNodes({ payload, S, ang, where, bodyName, fact, rel, R }))]
     : [];
   const dx = (width - wheel) / 2 + pad;
   for (const l of [...wheelLayers, ...transitLayer]) translate(l.nodes, dx, pad);

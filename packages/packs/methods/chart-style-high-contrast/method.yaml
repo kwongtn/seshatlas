@@ -1,0 +1,14 @@
+# Hand-maintained pack data. Personal looks belong in your own chart-style pack (docs/CHART-STYLE-PACKS.md); do not edit this one.
+schema: seshatlas/method/v1
+id: chart-style-high-contrast
+version: 1.0.0
+name: { en: "High contrast", zh-CN: "高对比度" }
+description: { en: "Darker inks on white and brighter ones on black. Letters keep at least 7:1 against the paper and the lines that carry meaning at least 4.5:1.", zh-CN: "白底配更深的墨色，黑底配更亮的墨色。文字与纸张至少 7:1，承载含义的线条至少 4.5:1。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Colours of the app's own design; no third-party material."
+adapter: chart-style
+input_kind: chart
+data:
+  - ./palette.yaml

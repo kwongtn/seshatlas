@@ -443,7 +443,7 @@ describe('engine pack validator', () => {
     ...readdirSync(promptsDir).map((d) => join(promptsDir, d)),
   ];
   it('finds the packs to validate', () => {
-    expect(dirs).toHaveLength(19);
+    expect(dirs).toHaveLength(22);
   });
   for (const dir of dirs) {
     it(`accepts ${dir.slice(packsDir.length + 1)}`, async () => {

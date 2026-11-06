@@ -19,6 +19,7 @@ import {
   type SceneNode,
   type TextNode,
 } from './scene.js';
+import { type ChartStyle, layoutOf, styled, withLabels } from './style.js';
 import type { Tone } from './tones.js';
 
 export const ZIWEI_PERIODS = [
@@ -211,6 +212,8 @@ export type ZiweiSceneOptions = {
   showGods?: boolean;
   /** Draw the 飞化 lines of this palace index (off by default). */
   flyFrom?: number;
+  /** The look (ADR-0075): its glyphs, layout and labels. Never changes a calculation. */
+  style?: ChartStyle;
 };
 
 const round2 = (x: number) => Math.round(x * 100) / 100 + 0;
@@ -387,10 +390,15 @@ function starItem(c: Ctx, s: ZiweiStar, k: StarKind, inPalace: string): Item {
 
 /** The scene of the chart, or null when the payload has no twelve palaces to draw. */
 export function buildZiweiScene(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene | null {
+  return styled(options.style, () => buildPalaces(payload, options));
+}
+
+function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene | null {
   const a = payload.astrolabe;
   if (a?.palaces?.length !== 12) return null;
-  const { strings } = options;
-  const density = options.density ?? 'labelled';
+  const L = layoutOf(options.style);
+  const strings = withLabels(options.strings, 'ziwei', options.style?.labels);
+  const density = options.density ?? (L.density as Density | undefined) ?? 'labelled';
   const glyphsOnly = density === 'glyphs';
   const showMinor = options.showMinor ?? !glyphsOnly;
   const showGods = options.showGods ?? density === 'full';
@@ -415,7 +423,7 @@ export function buildZiweiScene(payload: ZiweiPayload, options: ZiweiSceneOption
     }
   }
   const ctx: Ctx = {
-    vertical: options.layout === 'vertical',
+    vertical: (options.layout ?? L['ziwei.text']) === 'vertical',
     strings,
     marks,
     brightness: !glyphsOnly,

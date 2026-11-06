@@ -1,0 +1,27 @@
+# Greys only: the meaning of a colour is carried by dashes, widths and shapes (layout.yaml) and by the letters themselves.
+# The dark column is the light one turned over.
+tones:
+  paper: { light: "#ffffff", dark: "#0e0e0e", print: "#ffffff" }
+  face: { light: "#ffffff", dark: "#1a1a1a", print: "#ffffff" }
+  fill.sign.alt: { light: "#ededed", dark: "#0a0a0a", print: "#ededed" }
+  ink: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  muted: { light: "#3a3a3a", dark: "#c5c5c5", print: "#3a3a3a" }
+  faint: { light: "#666666", dark: "#999999", print: "#666666" }
+  line: { light: "#cccccc", dark: "#333333", print: "#cccccc" }
+  line.strong: { light: "#595959", dark: "#a6a6a6", print: "#595959" }
+  aspect.conjunction: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  aspect.sextile: { light: "#262626", dark: "#d9d9d9", print: "#262626" }
+  aspect.square: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  aspect.trine: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  aspect.opposition: { light: "#1a1a1a", dark: "#e5e5e5", print: "#1a1a1a" }
+  aspect.minor: { light: "#595959", dark: "#a6a6a6", print: "#595959" }
+  mutagen.lu: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  mutagen.quan: { light: "#262626", dark: "#d9d9d9", print: "#262626" }
+  mutagen.ke: { light: "#404040", dark: "#bfbfbf", print: "#404040" }
+  mutagen.ji: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  element.wood: { light: "#4a4a4a", dark: "#b5b5b5", print: "#4a4a4a" }
+  element.fire: { light: "#000000", dark: "#ffffff", print: "#000000" }
+  element.earth: { light: "#6b6b6b", dark: "#949494", print: "#6b6b6b" }
+  element.metal: { light: "#333333", dark: "#cccccc", print: "#333333" }
+  element.water: { light: "#1f1f1f", dark: "#e0e0e0", print: "#1f1f1f" }
+  transit: { light: "#4d4d4d", dark: "#b2b2b2", print: "#4d4d4d" }

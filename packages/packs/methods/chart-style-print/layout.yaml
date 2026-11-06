@@ -1,0 +1,15 @@
+# Each kind of aspect gets its own dash or width, because there is no hue to tell them apart.
+layout:
+  stroke.scale: 1.25
+  western.aspect.width.conjunction: 1.5
+  western.aspect.dash.conjunction: []
+  western.aspect.width.sextile: 1.25
+  western.aspect.dash.sextile: [6, 4]
+  western.aspect.width.square: 2.5
+  western.aspect.dash.square: []
+  western.aspect.width.trine: 1.5
+  western.aspect.dash.trine: [2, 3]
+  western.aspect.width.opposition: 1.5
+  western.aspect.dash.opposition: [14, 3]
+  western.aspect.width.minor: 1.5
+  western.aspect.dash.minor: [1, 4]

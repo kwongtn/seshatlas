@@ -109,6 +109,8 @@ export const LAYER_NAMES = [
   'transit',
   // An exported file (ADR-0071): the header lines above the picture, added by `withHeader`.
   'header',
+  // An exported file (ADR-0075): the one small line under the picture that names the style, added by `withFooter`.
+  'footer',
 ] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];
 /** `hidden` marks a layer the app shows or hides without rebuilding; a file never prints a hidden layer. */

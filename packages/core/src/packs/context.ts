@@ -21,6 +21,8 @@ export const BUILTIN_ADAPTERS: readonly string[] = [
   'ziwei',
   'bazi',
   'western-astrology',
+  // The look of chart pictures (ADR-0075): data only, no calculation.
+  'chart-style',
 ];
 
 export interface PackContext {

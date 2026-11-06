@@ -4,9 +4,10 @@
 // aspect uses). The as-of date is in the caption and in the description. Drawn in wheel coordinates (centre 200, 200);
 // the caller moves them by the room the ring needs.
 import type { BodyPosition, WesternPayload } from '../providers/western.js';
-import { aspectKind, layoutBodies, polar, R, shortName } from './geometry.js';
+import { aspectKind, layoutBodies, polar, shortName } from './geometry.js';
 import { hasGlyph } from './glyphs.js';
 import type { SceneNode } from './scene.js';
+import type { Rings } from './style.js';
 import {
   ASPECT_STYLE,
   circle,
@@ -41,8 +42,10 @@ export function transitNodes(c: {
   bodyName: (id: string) => string;
   fact: (name: string, p: BodyPosition) => string;
   rel: Relations;
+  /** The radii of the wheel the ring goes around (the style's, ADR-0075). */
+  R: Rings;
 }): SceneNode[] {
-  const { payload, S, ang, where, bodyName, fact, rel } = c;
+  const { payload, S, ang, where, bodyName, fact, rel, R } = c;
   const t = payload.transit;
   const shown = layoutBodies(
     t.map((p) => p.longitude),

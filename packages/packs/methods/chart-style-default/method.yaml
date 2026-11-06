@@ -1,0 +1,15 @@
+# Hand-maintained pack data. Personal looks belong in your own chart-style pack (docs/CHART-STYLE-PACKS.md); do not edit this one.
+schema: seshatlas/method/v1
+id: chart-style-default
+version: 1.0.0
+name: { en: "Parchment (the default look)", zh-CN: "纸张（默认外观）" }
+description: { en: "The look the chart pictures have always had: warm paper, ink and the app's own colours. Applying it changes nothing.", zh-CN: "星盘图片一贯的外观：暖色纸张、墨色与应用自己的颜色。选用它不会改变任何东西。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Colours and numbers of the app's own design; no third-party material."
+adapter: chart-style
+input_kind: chart
+data:
+  - ./palette.yaml
+  - ./layout.yaml

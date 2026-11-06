@@ -1,4 +1,6 @@
 // Prompt and method pack semantics (SPEC §6.6, §6.7).
+
+import { chartStyleProblems } from '../chartviz/style.js';
 import { ichingDataProblems } from '../methods/iching-data.js';
 import { baziDataIssues } from '../providers/chart-data-bazi.js';
 import { ziweiDataIssues } from '../providers/chart-data-ziwei.js';
@@ -135,6 +137,13 @@ export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): L
   if (method.adapter === 'western-astrology')
     for (const p of westernDataProblems(loaded.data))
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+  // chart-style packs (ADR-0075): palette, glyphs, layout and labels, nothing else; every fault is refused with its own finding.
+  if (method.adapter === 'chart-style') {
+    if (method.input_kind !== 'chart')
+      reportAt(run, doc, '/input_kind', 'SCHEMA', 'A chart-style pack has `input_kind: chart`.');
+    for (const p of chartStyleProblems(loaded.data))
+      report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+  }
   // ziwei / bazi chart-data packs (ADR-0052): invalid tables are refused; star names the lists do not know are only warned about.
   if (method.adapter === 'ziwei' || method.adapter === 'bazi') {
     const { problems, warnings } = (method.adapter === 'ziwei' ? ziweiDataIssues : baziDataIssues)(

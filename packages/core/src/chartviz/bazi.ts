@@ -44,6 +44,7 @@ import {
   type SceneNode,
   type TextNode,
 } from './scene.js';
+import { type ChartStyle, layoutOf, styled, withLabels } from './style.js';
 import type { Tone } from './tones.js';
 
 export type BaziStrings = {
@@ -129,6 +130,8 @@ export type BaziSceneOptions = {
   order?: 'ltr' | 'rtl';
   /** Pillars only: an ISO date; the 大运 holding its calendar year is marked. Default: the chart's own 流年 cycle. */
   asOf?: string;
+  /** The look (ADR-0075): its glyphs, layout and labels. Never changes a calculation. */
+  style?: ChartStyle;
 };
 
 type Lang = 'zh-CN' | 'zh-TW' | 'en';
@@ -258,14 +261,20 @@ export function buildBaziPillarsScene(
   payload: BaziPayload,
   options: BaziSceneOptions,
 ): Scene | null {
+  return styled(options.style, () => buildPillars(payload, options));
+}
+
+function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | null {
   const pillars = payload?.pillars;
   if (!pillars || POSITIONS.some((k) => !pillars[k])) return null;
-  const { strings } = options;
+  const L = layoutOf(options.style);
+  const strings = withLabels(options.strings, 'bazi', options.style?.labels);
   const lang = langOf(options.language);
-  const density = options.density ?? 'labelled';
+  const density = options.density ?? (L.density as Density | undefined) ?? 'labelled';
   const plain = density === 'glyphs';
   const sep = strings.sep;
-  const order: readonly Position[] = options.order === 'rtl' ? [...POSITIONS].reverse() : POSITIONS;
+  const order: readonly Position[] =
+    (options.order ?? L['bazi.order']) === 'rtl' ? [...POSITIONS].reverse() : POSITIONS;
   const cycles = (payload.da_yun?.cycles ?? []).slice(0, MAX_CYCLES);
   const now = currentCycle(payload, options.asOf);
 
@@ -706,12 +715,21 @@ export function buildBaziSkyScene(
   western: WesternPayload | null | undefined,
   options: BaziSceneOptions,
 ): Scene | null {
+  return styled(options.style, () => buildSky(payload, western, options));
+}
+
+function buildSky(
+  payload: BaziPayload,
+  western: WesternPayload | null | undefined,
+  options: BaziSceneOptions,
+): Scene | null {
   const rows = baziSkyRows(western);
   const sun = rows?.find((r) => r.body === 'sun');
   if (!western || !rows || !sun) return null;
-  const { strings } = options;
+  const L = layoutOf(options.style);
+  const strings = withLabels(options.strings, 'bazi', options.style?.labels);
   const lang = langOf(options.language);
-  const density = options.density ?? 'labelled';
+  const density = options.density ?? (L.density as Density | undefined) ?? 'labelled';
   const plain = density === 'glyphs';
   const termText = (name: string) => {
     const gloss = lang === 'en' ? solarTermEn(name) : undefined;

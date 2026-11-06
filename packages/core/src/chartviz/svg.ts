@@ -16,7 +16,8 @@ import {
   type SceneNode,
   walkNodes,
 } from './scene.js';
-import { isTone, THEMES, type Theme, TONE_PALETTE } from './tones.js';
+import type { Palette } from './style.js';
+import { isTone, THEMES, type Theme, TONE_PALETTE, TONES } from './tones.js';
 
 export const MAX_NODES = 5000;
 export const MAX_BYTES = 2 * 1024 * 1024;
@@ -41,8 +42,8 @@ export type TextOutliner = (
 ) => string;
 
 export type SvgOptions =
-  | { mode: 'file'; theme: Theme; textMode?: 'live' }
-  | { mode: 'file'; theme: Theme; textMode: 'outlines'; outliner: TextOutliner };
+  | { mode: 'file'; theme: Theme; textMode?: 'live'; palette?: Palette }
+  | { mode: 'file'; theme: Theme; textMode: 'outlines'; outliner: TextOutliner; palette?: Palette };
 
 /** Outlined bold: a thin stroke in the text colour (the data holds the Regular weight only). */
 const BOLD_STROKE = 0.04;
@@ -91,9 +92,19 @@ function num(x: unknown): string {
   return String(Math.round(x * 100) / 100 + 0);
 }
 
-function colour(tone: unknown, theme: Theme): string {
-  if (!isTone(tone)) throw new SceneError('bad_node', 'a node has an unknown tone');
-  return TONE_PALETTE[tone][theme];
+/** Tone -> literal #rrggbb for one theme. A style's palette is checked again here: a file only ever gets six hex digits. */
+type Paint = (tone: unknown) => string;
+function painter(theme: Theme, palette: Palette | undefined): Paint {
+  if (palette)
+    for (const t of TONES)
+      for (const th of THEMES)
+        if (!/^#[0-9a-f]{6}$/.test(String(palette[t]?.[th])))
+          throw new SceneError('bad_node', 'a palette colour is not #rrggbb');
+  const source = palette ?? TONE_PALETTE;
+  return (tone) => {
+    if (!isTone(tone)) throw new SceneError('bad_node', 'a node has an unknown tone');
+    return source[tone][theme];
+  };
 }
 
 type Attr = [string, string | undefined];
@@ -105,7 +116,7 @@ const attrs = (list: Attr[]) =>
 
 function stroke(
   n: Extract<SceneNode, { type: 'path' | 'line' | 'circle' | 'rect' }>,
-  theme: Theme,
+  paint: Paint,
 ): Attr[] {
   const dash = n.dash;
   if (dash && (dash.length > 8 || dash.some((v) => !(v > 0))))
@@ -113,8 +124,8 @@ function stroke(
   if (n.width !== undefined && !(n.width > 0 && n.width <= 100))
     throw new SceneError('bad_node', 'a line width is not valid');
   return [
-    ['fill', n.fill ? colour(n.fill, theme) : 'none'],
-    ['stroke', colour(n.tone, theme)],
+    ['fill', n.fill ? paint(n.fill) : 'none'],
+    ['stroke', paint(n.tone)],
     ['stroke-width', num(n.width ?? 1)],
     ['stroke-dasharray', dash ? dash.map(num).join(' ') : undefined],
     ['stroke-linecap', n.cap === 'round' ? 'round' : undefined],
@@ -125,7 +136,7 @@ function stroke(
 /** One outlined text node: the glyphs as one `<path>` (a halo path under it when the node has one). */
 function outlined(
   n: Extract<SceneNode, { type: 'text' }>,
-  theme: Theme,
+  paint: Paint,
   outliner: TextOutliner,
   out: string[],
 ): void {
@@ -136,7 +147,7 @@ function outlined(
   const turn = n.rotate ? `rotate(${num(n.rotate)} ${num(n.x)} ${num(n.y)})` : undefined;
   const bold = n.weight === 'bold' ? num(n.size * BOLD_STROKE) : undefined;
   if (n.halo) {
-    const halo = colour(n.halo, theme);
+    const halo = paint(n.halo);
     out.push(
       `<path${attrs([
         ['d', d],
@@ -148,7 +159,7 @@ function outlined(
       ])}/>`,
     );
   }
-  const ink = colour(n.tone, theme);
+  const ink = paint(n.tone);
   out.push(
     `<path${attrs([
       ['d', d],
@@ -161,34 +172,34 @@ function outlined(
   );
 }
 
-function element(n: SceneNode, theme: Theme, out: string[], outliner?: TextOutliner): void {
+function element(n: SceneNode, paint: Paint, out: string[], outliner?: TextOutliner): void {
   switch (n.type) {
     case 'g':
-      for (const c of n.children) element(c, theme, out, outliner);
+      for (const c of n.children) element(c, paint, out, outliner);
       return;
     case 'path': {
       if (pathDataProblem(n.d) !== null) throw new SceneError('bad_path', 'a path is not valid');
-      out.push(`<path${attrs([['d', n.d], ...stroke(n, theme)])}/>`);
+      out.push(`<path${attrs([['d', n.d], ...stroke(n, paint)])}/>`);
       return;
     }
     case 'line':
       out.push(
-        `<line${attrs([['x1', num(n.x1)], ['y1', num(n.y1)], ['x2', num(n.x2)], ['y2', num(n.y2)], ...stroke(n, theme)])}/>`,
+        `<line${attrs([['x1', num(n.x1)], ['y1', num(n.y1)], ['x2', num(n.x2)], ['y2', num(n.y2)], ...stroke(n, paint)])}/>`,
       );
       return;
     case 'circle':
       out.push(
-        `<circle${attrs([['cx', num(n.cx)], ['cy', num(n.cy)], ['r', num(n.r)], ...stroke(n, theme)])}/>`,
+        `<circle${attrs([['cx', num(n.cx)], ['cy', num(n.cy)], ['r', num(n.r)], ...stroke(n, paint)])}/>`,
       );
       return;
     case 'rect':
       out.push(
-        `<rect${attrs([['x', num(n.x)], ['y', num(n.y)], ['width', num(n.w)], ['height', num(n.h)], ...stroke(n, theme)])}/>`,
+        `<rect${attrs([['x', num(n.x)], ['y', num(n.y)], ['width', num(n.w)], ['height', num(n.h)], ...stroke(n, paint)])}/>`,
       );
       return;
     case 'text': {
       if (outliner) {
-        outlined(n, theme, outliner, out);
+        outlined(n, paint, outliner, out);
         return;
       }
       if (!['start', 'middle', 'end'].includes(n.anchor))
@@ -202,8 +213,8 @@ function element(n: SceneNode, theme: Theme, out: string[], outliner?: TextOutli
           ['text-anchor', n.anchor],
           ['font-size', num(n.size)],
           ['font-weight', n.weight === 'bold' ? 'bold' : undefined],
-          ['fill', colour(n.tone, theme)],
-          ['stroke', n.halo ? colour(n.halo, theme) : undefined],
+          ['fill', paint(n.tone)],
+          ['stroke', n.halo ? paint(n.halo) : undefined],
           ['stroke-width', n.halo ? '3' : undefined],
           ['stroke-linejoin', n.halo ? 'round' : undefined],
           ['paint-order', n.halo ? 'stroke' : undefined],
@@ -220,6 +231,7 @@ function element(n: SceneNode, theme: Theme, out: string[], outliner?: TextOutli
 export function sceneToSvg(scene: Scene, options: SvgOptions): string {
   if (options.mode !== 'file' || !THEMES.includes(options.theme))
     throw new SceneError('bad_node', 'unknown output mode or theme');
+  const paint = painter(options.theme, options.palette);
   const outliner = options.textMode === 'outlines' ? options.outliner : undefined;
   if (options.textMode === 'outlines' && typeof outliner !== 'function')
     throw new SceneError('bad_node', 'outlined text needs an outliner');
@@ -256,7 +268,7 @@ export function sceneToSvg(scene: Scene, options: SvgOptions): string {
     if (!(LAYER_NAMES as readonly string[]).includes(layer.name))
       throw new SceneError('bad_node', 'a layer has an unknown name');
     out.push(`<g id="${layer.name}">`);
-    for (const n of layer.nodes) element(n, options.theme, out, outliner);
+    for (const n of layer.nodes) element(n, paint, out, outliner);
     out.push('</g>');
   }
   out.push('</svg>');

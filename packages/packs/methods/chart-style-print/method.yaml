@@ -1,0 +1,15 @@
+# Hand-maintained pack data. Personal looks belong in your own chart-style pack (docs/CHART-STYLE-PACKS.md); do not edit this one.
+schema: seshatlas/method/v1
+id: chart-style-print
+version: 1.0.0
+name: { en: "Print (black and white)", zh-CN: "打印（黑白）" }
+description: { en: "Greys only. The six kinds of aspect are told apart by their dashes and widths instead of by hue, so a black-and-white printout or a photocopy keeps every meaning.", zh-CN: "只用灰度。六类相位用虚线和线宽区分，不靠色相，所以黑白打印或复印后含义依然清楚。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Greys and dash patterns of the app's own design; no third-party material."
+adapter: chart-style
+input_kind: chart
+data:
+  - ./palette.yaml
+  - ./layout.yaml
