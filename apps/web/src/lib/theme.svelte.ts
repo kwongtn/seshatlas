@@ -6,7 +6,8 @@ export type ThemeChoice = 'auto' | 'light' | 'dark';
 let choice = $state<ThemeChoice>(readTheme());
 
 function readTheme(): ThemeChoice {
-  const v = typeof localStorage === 'undefined' ? undefined : readJson<string>('theme');
+  // `readJson` guards every access: even `typeof localStorage` throws where the browser blocks site data (review P6).
+  const v = readJson<string>('theme');
   return v === 'light' || v === 'dark' ? v : 'auto';
 }
 
