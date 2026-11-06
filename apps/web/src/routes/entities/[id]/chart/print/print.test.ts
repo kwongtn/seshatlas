@@ -119,17 +119,21 @@ describe('one chart on one page', () => {
     expect(paper.style.getPropertyValue('--c-paper')).toBe('#ffffff');
     expect(paper.style.getPropertyValue('--c-success')).toBe('#000000');
     expect(paper.style.getPropertyValue('--c-accent')).toBe('#262626');
-    expect(document.documentElement.style.getPropertyValue('color-scheme')).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
   });
 
   it('puts the app back as it was when the page is left', async () => {
-    document.documentElement.style.setProperty('color-scheme', 'dark');
+    document.documentElement.dataset.theme = 'dark';
     const { unmount } = await setup();
     await screen.findByRole('heading', { level: 1 });
-    expect(document.documentElement.style.getPropertyValue('color-scheme')).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
     unmount();
-    expect(document.documentElement.style.getPropertyValue('color-scheme')).toBe('dark');
-    document.documentElement.style.removeProperty('color-scheme');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    delete document.documentElement.dataset.theme;
+    const again = await setup();
+    await screen.findByRole('heading', { level: 1 });
+    again.unmount();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
   it('紫微: the palace picture is always above the table (no Table / Picture choice)', async () => {

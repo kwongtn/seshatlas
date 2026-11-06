@@ -45,11 +45,15 @@
       done.add(v);
       el.style.setProperty(v, TONE_PALETTE[tone].print);
     }
-    // The tokens are light-dark() on the root: paper is white even when the app is in its dark theme.
+    // The tokens are light-dark() on the root: paper is white even when the app is in its dark theme. The theme attribute (what
+    // the theme switch sets) re-resolves them; a colour-scheme set on the root by hand does not (seen in Chromium).
     const root = document.documentElement;
-    const before = root.style.getPropertyValue('color-scheme');
-    root.style.setProperty('color-scheme', 'light');
-    return () => root.style.setProperty('color-scheme', before);
+    const before = root.dataset.theme;
+    root.dataset.theme = 'light';
+    return () => {
+      if (before === undefined) delete root.dataset.theme;
+      else root.dataset.theme = before;
+    };
   });
 
   // ---- the data ----
