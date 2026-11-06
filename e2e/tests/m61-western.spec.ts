@@ -1,7 +1,7 @@
 // M6.1 Western chart in the browser (ADR-0051, ADR-0054, ADR-0055): houses, angles and planets with houses for a published
 // chart, the house system chosen in Settings > Charts changing the cusps, the typed state for a birth without a place,
-// the wheel (always drawn, a picture of the same numbers, hidden from assistive technology; one remembered switch
-// for names and written details or symbols only), and the sidereal zodiac
+// the wheel (always drawn, an interactive picture of the same numbers with a name, a way to the tables and marks named by
+// their table rows; one remembered switch for names and written details or symbols only), and the sidereal zodiac
 // refused with its reason when the ephemeris cannot do it. Expected values: the published charts in
 // `apps/server/src/ephemeris/swiss.test.ts`. Nothing here interprets a chart (P2).
 
@@ -180,8 +180,11 @@ test('a birth without a place says what is missing in words, and the link leads 
     'Chart wheel with the planets only: the houses and angles need the birth place.',
   );
   await expect(planetsOnly.locator('.r-tick').first()).toBeAttached(); // the planets are on it
-  await expect(planetsOnly.locator('.r-number, .r-house, .r-angle')).toHaveCount(0); // no house numbers or spokes
+  await expect(planetsOnly.locator('.r-house, .r-angle, [data-key$=".number"]')).toHaveCount(0); // no house numbers or spokes
   await expect(planetsOnly.locator('svg').first()).not.toContainText('ASC');
+  await expect(
+    planetsOnly.locator('[data-mark^="western.house."], [data-mark$=".asc"]'),
+  ).toHaveCount(0); // nothing to pin there
   const link = note.getByRole('link', { name: 'Edit the birth place' });
   await expect(link).toHaveAttribute('href', `/entities/${lost.id}/edit#birth`);
   await link.click();
@@ -190,7 +193,7 @@ test('a birth without a place says what is missing in words, and the link leads 
   await expect(page.getByLabel('Latitude')).toBeVisible();
 });
 
-test('the wheel: always drawn, hidden from assistive technology; one switch for names and written details or symbols only, remembered after a reload', async ({
+test('the wheel: always drawn, a named picture; one switch for names and written details or symbols only, remembered after a reload', async ({
   page,
   diary,
 }) => {
@@ -205,24 +208,26 @@ test('the wheel: always drawn, hidden from assistive technology; one switch for 
     'Chart wheel: a drawing of the same numbers as the tables below. The tables are the full record.',
   );
 
-  // Every drawing in the figure is hidden from assistive technology: the tables are the record.
+  // The picture is a named group (title and description), its marks are buttons named by their table rows; every other drawing
+  // in the figure (the legend samples, the chip symbols) is hidden from assistive technology.
+  const picture = figure.locator('svg.scene');
+  await expect(picture).toHaveAttribute('role', 'group');
+  await expect(picture).not.toHaveAttribute('aria-hidden', 'true');
+  await expect(picture.locator('> title')).toHaveText('Natal chart wheel');
+  await expect(picture.locator('> desc')).toContainText('Placidus houses, tropical');
   const visibleToAt = await figure
-    .locator('svg')
+    .locator('svg:not(.scene)')
     .evaluateAll(
       (svgs) =>
         svgs.filter(
           (s) => !s.closest('[aria-hidden="true"]') && s.getAttribute('aria-hidden') !== 'true',
         ).length,
     );
-  expect(visibleToAt, 'svg elements not aria-hidden').toBe(0);
-  await expect(figure.locator('svg[aria-hidden="true"]').first()).toHaveAttribute(
-    'focusable',
-    'false',
-  );
-  await expect(figure.getByRole('img')).toHaveCount(0);
+  expect(visibleToAt, 'svg elements besides the picture that are not aria-hidden').toBe(0);
+  await expect(figure.getByRole('link', { name: 'Skip to the table' })).toBeVisible();
   // The drawing and the table say the same thing: the wheel labels the Ascendant and the Midheaven.
-  await expect(figure.locator('svg').first()).toContainText('ASC');
-  await expect(figure.locator('svg').first()).toContainText('MC');
+  await expect(picture).toContainText('ASC');
+  await expect(picture).toContainText('MC');
   await expect(figure.locator('svg text', { hasText: /^Sun$/ })).toHaveCount(1); // names on the labels
   const details = tab.locator('.details');
   expect((await details.boundingBox())?.height).toBeGreaterThan(100); // the written details are shown
@@ -235,7 +240,7 @@ test('the wheel: always drawn, hidden from assistive technology; one switch for 
   await expect(figure).toBeVisible();
   // (the picture's own <title>, <desc> and tooltips still name the bodies, so look at the drawn text)
   await expect(figure.locator('svg text', { hasText: 'Sun' })).toHaveCount(0);
-  await expect(figure.locator('svg text', { hasText: 'ASC' })).toHaveCount(1);
+  await expect(figure.locator('svg text[data-key="western.body.asc.name"]')).toHaveText('ASC');
   await expect(figure.locator('svg text[data-key^="western.sign."]')).toHaveCount(0); // no sign names
   await expect(tab.getByRole('table', { name: 'Houses (Placidus)' })).toBeAttached();
   expect((await details.boundingBox())?.height).toBeLessThanOrEqual(1);

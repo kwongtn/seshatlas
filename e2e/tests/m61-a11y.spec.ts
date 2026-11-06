@@ -293,7 +293,7 @@ test.describe('on a phone', () => {
       // every label stays inside the drawing.
       for (const details of [true, false]) {
         await western(page, s.id, details);
-        const svg = charts(page).locator('figure > svg');
+        const svg = charts(page).locator('figure svg.scene');
         const box = await svg.boundingBox();
         expect(
           box && box.x >= 0 && box.x + box.width <= 390,
