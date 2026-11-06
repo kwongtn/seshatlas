@@ -311,6 +311,7 @@ export function buildWesternScene(
       const between = ((b - a + 540) % 360) - 180;
       node = circle(key, polar(a + between / 2, R.inner - 6), 3.5, st.tone, st.width, extra);
     } else node = line(key, polar(a, R.inner), polar(b, R.inner), st.tone, st.width, extra);
+    // shortcut: major or minor by the aspect id (the payload carries no `kind`); carry it in `labels.aspects` if a pack needs it.
     const minor = kind === 'minor';
     // A line that is not in the scene links nothing: the partner body only when the line is drawn.
     if (!layered || built(minor ? 'aspects-minor' : 'aspects-major')) {
