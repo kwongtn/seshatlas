@@ -24,8 +24,23 @@ describe('tone palette', () => {
       for (const th of THEMES) expect(TONE_PALETTE[t][th], `${t} ${th}`).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  // The 四化 marks are text, so they need the text ratio.
-  const TEXT: Tone[] = ['ink', 'muted', 'mutagen.lu', 'mutagen.quan', 'mutagen.ke', 'mutagen.ji'];
+  // The 四化 marks and the element characters are text, so they need the text ratio.
+  const ELEMENTS: Tone[] = [
+    'element.wood',
+    'element.fire',
+    'element.earth',
+    'element.metal',
+    'element.water',
+  ];
+  const TEXT: Tone[] = [
+    'ink',
+    'muted',
+    'mutagen.lu',
+    'mutagen.quan',
+    'mutagen.ke',
+    'mutagen.ji',
+    ...ELEMENTS,
+  ];
   const LINES: Tone[] = [
     'ink',
     'faint',
@@ -40,6 +55,7 @@ describe('tone palette', () => {
     'mutagen.quan',
     'mutagen.ke',
     'mutagen.ji',
+    ...ELEMENTS,
   ];
   for (const theme of THEMES) {
     it(`keeps text at 4.5:1 and lines that carry meaning at 3:1 against the paper (${theme})`, () => {
@@ -68,8 +84,13 @@ describe('tone palette', () => {
       /--c-([a-z-]+):\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/g,
     ))
       token.set(m[1] as string, [m[2] as string, m[3] as string]);
+    // `--c-wood: var(--c-success)`: an alias is followed to the token it names.
+    const alias = new Map<string, string>();
+    for (const m of css.matchAll(/--c-([a-z-]+):\s*var\(--c-([a-z-]+)\)\s*;/g))
+      alias.set(m[1] as string, m[2] as string);
     for (const t of TONES) {
-      const [light, dark] = token.get(TONE_VAR[t].replace('--c-', '')) ?? [];
+      const name = TONE_VAR[t].replace('--c-', '');
+      const [light, dark] = token.get(alias.get(name) ?? name) ?? [];
       expect(TONE_PALETTE[t].light, `${t} light`).toBe(light);
       expect(TONE_PALETTE[t].dark, `${t} dark`).toBe(dark);
     }

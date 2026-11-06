@@ -26,7 +26,12 @@ export type Role =
   | 'palace'
   | 'star'
   | 'summary'
-  | 'flying';
+  | 'flying'
+  // 八字 (ADR-0067): a pillar column, a 大运 cell, an element bar, a 节气 on the ring.
+  | 'pillar'
+  | 'cycle'
+  | 'bar'
+  | 'term';
 
 type Common = {
   /** Stable, language independent, unique in the scene: `western.body.sun`, `western.aspect.sun.trine.moon`. */
@@ -90,6 +95,12 @@ export const LAYER_NAMES = [
   'stars',
   'centre',
   'flying',
+  // 八字 (ADR-0067): the pillar columns, the 大运 strip, the element bars; the sky ring's branches and 节气.
+  'pillars',
+  'cycles',
+  'elements',
+  'branches',
+  'terms',
 ] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];
 export type Layer = { name: LayerName; nodes: SceneNode[] };

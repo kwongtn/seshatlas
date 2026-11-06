@@ -23,6 +23,12 @@ export const TONES = [
   'mutagen.quan',
   'mutagen.ke',
   'mutagen.ji',
+  // 五行 (ADR-0067): the five element colours of the 八字 pictures; the element character is always drawn with them.
+  'element.wood',
+  'element.fire',
+  'element.earth',
+  'element.metal',
+  'element.water',
 ] as const;
 export type Tone = (typeof TONES)[number];
 
@@ -48,6 +54,12 @@ export const TONE_PALETTE: Readonly<Record<Tone, Readonly<Record<Theme, string>>
   'mutagen.quan': { light: '#34508a', dark: '#a3b8e6', print: '#262626' },
   'mutagen.ke': { light: '#3b6233', dark: '#a9cf99', print: '#404040' },
   'mutagen.ji': { light: '#2a2420', dark: '#ede4d4', print: '#000000' },
+  // The app's `--c-wood` ... `--c-water` (aliases of success, danger, warning, ink-muted and accent); print keeps five greys.
+  'element.wood': { light: '#3b6233', dark: '#a9cf99', print: '#4a4a4a' },
+  'element.fire': { light: '#9a3223', dark: '#f0a492', print: '#000000' },
+  'element.earth': { light: '#7d5112', dark: '#e8c27e', print: '#6b6b6b' },
+  'element.metal': { light: '#5b5147', dark: '#b8ac9b', print: '#333333' },
+  'element.water': { light: '#34508a', dark: '#a3b8e6', print: '#1f1f1f' },
 };
 
 /** The app token each tone is drawn with on screen (`var(--c-...)`). */
@@ -70,6 +82,11 @@ export const TONE_VAR: Readonly<Record<Tone, string>> = {
   'mutagen.quan': '--c-accent',
   'mutagen.ke': '--c-success',
   'mutagen.ji': '--c-ink',
+  'element.wood': '--c-wood',
+  'element.fire': '--c-fire',
+  'element.earth': '--c-earth',
+  'element.metal': '--c-metal',
+  'element.water': '--c-water',
 };
 
 export const isTone = (x: unknown): x is Tone => (TONES as readonly unknown[]).includes(x);
