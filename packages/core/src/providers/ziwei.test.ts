@@ -7,7 +7,13 @@ import { ChartError } from './chart.js';
 import { ziweiProvider } from './registry.js';
 import { computeSnapshot } from './snapshot.js';
 import type { ChartLanguage, ProviderInput, ProviderOptions } from './types.js';
-import { timeIndexOf, trueSolarShiftSeconds, type ZiweiPayload, ziweiFacts } from './ziwei.js';
+import {
+  timeIndexOf,
+  trueSolarShiftSeconds,
+  ZIWEI_PAYLOAD_SHAPE,
+  type ZiweiPayload,
+  ziweiFacts,
+} from './ziwei.js';
 import { renderZiweiBody, ziweiVariables } from './ziwei-render.js';
 
 const STEM = '甲乙丙丁戊己庚辛壬癸';
@@ -290,6 +296,77 @@ describe('periods (大限 / 小限 / 流年 / 流月 / 流日 / 流时)', () => 
       '癸卯',
     );
     expect(exact.horoscope.yearly.heavenlyStem + exact.horoscope.yearly.earthlyBranch).toBe('甲辰');
+  });
+});
+
+describe('language independent keys and the 四化 table (ADR-0065)', () => {
+  const kinds = ['majorStars', 'minorStars', 'adjectiveStars'] as const;
+  const names = (p: ZiweiPayload) =>
+    p.astrolabe.palaces.map((x) => kinds.map((k) => x[k].map((st) => st.name)));
+  const keys = (p: ZiweiPayload) =>
+    p.astrolabe.palaces.map((x) => kinds.map((k) => x[k].map((st) => st.key)));
+
+  it('give every star, palace role, palace stem and period role the zh-CN name, whatever the payload language', async () => {
+    const zh = await make('2000-08-16T04:00:00+08:00', { language: 'zh-CN' });
+    expect(keys(zh)).toEqual(names(zh)); // in zh-CN the key is the name
+    const stars = keys(zh).flat(2);
+    expect(stars.length).toBeGreaterThan(40);
+    expect(new Set(stars).size).toBe(stars.length);
+    for (const language of ['zh-TW', 'en'] as const) {
+      const p = await make('2000-08-16T04:00:00+08:00', { language });
+      expect(keys(p), language).toEqual(keys(zh));
+      expect(names(p), language).not.toEqual(names(zh));
+      expect(p.astrolabe.palaces.map((x) => x.key)).toEqual(
+        zh.astrolabe.palaces.map((x) => x.name),
+      );
+      expect(p.astrolabe.palaces.map((x) => x.heavenlyStemKey)).toEqual(
+        zh.astrolabe.palaces.map((x) => x.heavenlyStem),
+      );
+      for (const k of ['decadal', 'age', 'yearly', 'monthly', 'daily', 'hourly'] as const)
+        expect(p.horoscope[k].palaceKeys, `${language} ${k}`).toEqual(zh.horoscope[k].palaceNames);
+      expect(p.mutagen_table).toEqual(zh.mutagen_table);
+    }
+    // A palace stem is a character 甲 … 癸 and runs on from 寅 by one stem per palace.
+    const first = STEM.indexOf(zh.astrolabe.palaces[0]?.heavenlyStemKey ?? '');
+    expect(zh.astrolabe.palaces.map((x) => x.heavenlyStemKey)).toEqual(
+      zh.astrolabe.palaces.map((_, n) => STEM[(first + n) % 10]),
+    );
+  });
+
+  it('carry the table the periods used: each period 四化 is its stem row of the table', async () => {
+    const p = await make('2000-08-16T04:00:00+08:00');
+    const table = p.mutagen_table;
+    expect(Object.keys(table?.stems ?? {}).join('')).toBe(STEM);
+    for (const row of Object.values(table?.stems ?? {})) expect(new Set(row).size).toBe(4);
+    for (const k of ['decadal', 'age', 'yearly', 'monthly', 'daily', 'hourly'] as const)
+      expect(p.horoscope[k].mutagen, k).toEqual(table?.stems[p.horoscope[k].heavenlyStem]);
+    // Natal: the year stem's row marks the stars (庚 year: 太阳 武曲 太阴 天同).
+    const marks = p.astrolabe.palaces.flatMap((x) => x.majorStars).filter((st) => st.mutagen);
+    expect(['禄', '权', '科', '忌'].map((m) => marks.find((st) => st.mutagen === m)?.key)).toEqual([
+      '太阳',
+      '武曲',
+      '太阴',
+      '天同',
+    ]);
+    expect(table?.stems.庚).toEqual(['太阳', '武曲', '太阴', '天同']);
+    expect(table?.id).toBeNull();
+  });
+
+  it('are the only change: removing them gives the shape written before, and the cache key changes', async () => {
+    const i: ProviderInput = {
+      occurred_at: '2024-06-15T10:00:00+08:00',
+      tz: 'Asia/Shanghai',
+      birth: birth('2000-08-16T04:00:00+08:00'),
+      gender: 'female',
+    };
+    expect(ziweiProvider.cacheKey(i, {})).toContain(`"payload_shape":${ZIWEI_PAYLOAD_SHAPE}`);
+    const p = await ziweiFacts(i);
+    const added = ['key', 'heavenlyStemKey', 'palaceKeys', 'mutagen_table'];
+    const old = JSON.parse(JSON.stringify(p), (k, v) => (added.includes(k) ? undefined : v));
+    expect(JSON.stringify(old)).not.toContain('palaceKeys');
+    expect(JSON.stringify(old)).not.toContain('"key"');
+    // The text twin does not change with the keys.
+    expect(renderZiweiBody(old, 'zh-CN')).toBe(renderZiweiBody(p, 'zh-CN'));
   });
 });
 

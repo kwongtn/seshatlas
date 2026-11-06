@@ -6,11 +6,17 @@ import { BUILTIN, births, loadChartPack, REPO } from './chart-data-test-util.js'
 import { parseZiweiData } from './chart-data-ziwei.js';
 import { ziweiProvider } from './registry.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
-import { resolveZiweiOptions, type ZiweiPayload, ziweiFacts } from './ziwei.js';
+import {
+  resolveZiweiOptions,
+  ZIWEI_PAYLOAD_SHAPE,
+  type ZiweiPayload,
+  ziweiFacts,
+} from './ziwei.js';
 
+// A pack changes `chart_data` and the id of the 四化 table; the stems of the table must still equal the library's.
 const strip = (p: ZiweiPayload) => {
-  const { chart_data: _c, ...rest } = p;
-  return rest;
+  const { chart_data: _c, mutagen_table: m, ...rest } = p;
+  return { ...rest, mutagen_table: m && { ...m, id: null } };
 };
 
 describe('the built-in ziwei-default pack', () => {
@@ -231,6 +237,35 @@ describe('the built-in rules are live, not silently skipped', () => {
   }, 120_000);
 });
 
+describe('the 四化 table in the payload (ADR-0065)', () => {
+  it('is the table the chart was drawn with: the library own table without a pack, the pack table with one', async () => {
+    const jia = input('2014-07-15T12:00:00+08:00'); // 甲午 year
+    const mark = (p: ZiweiPayload, label: string) =>
+      p.astrolabe.palaces.flatMap((x) => x.majorStars).find((x) => x.mutagen === label)?.key;
+    const plain = await ziweiFacts(jia);
+    expect(plain.mutagen_table?.id).toBeNull();
+    expect(plain.mutagen_table?.stems.甲).toEqual(['廉贞', '破军', '武曲', '太阳']);
+    expect([mark(plain, '禄'), mark(plain, '权'), mark(plain, '科'), mark(plain, '忌')]).toEqual(
+      plain.mutagen_table?.stems.甲,
+    );
+    // The same chart under a pack whose 甲 row swaps 禄 and 权.
+    const { data, ref } = await loadChartPack(BUILTIN('ziwei-default'));
+    const edited = structuredClone(data) as Record<
+      string,
+      { tables: Record<string, { stems: Record<string, string[]> }> }
+    >;
+    const file = Object.keys(edited).find((f) => f.endsWith('transformations.yaml')) ?? '';
+    const table = Object.values(edited[file]?.tables ?? {})[0];
+    expect(table?.stems.甲).toEqual(['廉贞', '破军', '武曲', '太阳']);
+    (table as { stems: Record<string, string[]> }).stems.甲 = ['破军', '廉贞', '武曲', '太阳'];
+    const alt = await ziweiFacts(jia, { chart_data: edited, chart_pack: ref });
+    expect(alt.mutagen_table?.id).toBe(alt.chart_data?.transformations);
+    expect(alt.mutagen_table?.stems.甲).toEqual(['破军', '廉贞', '武曲', '太阳']);
+    expect(alt.mutagen_table?.stems.乙).toEqual(plain.mutagen_table?.stems.乙);
+    expect([mark(alt, '禄'), mark(alt, '权')]).toEqual(['破军', '廉贞']);
+  });
+});
+
 describe('an override pack changes exactly what it lists', () => {
   // 2000-08-16 04:00 female: 农历七月十七, 寅时; 命宫 午 (hand-derived in ADR-0046).
   const born = input('2000-08-16T04:00:00+08:00');
@@ -329,9 +364,10 @@ describe('an override pack changes exactly what it lists', () => {
     expect(key({ chart_data: edited, chart_pack: ref })).not.toBe(key(opts));
     const reordered = Object.fromEntries(Object.entries(data).reverse());
     expect(key({ chart_data: reordered, chart_pack: ref })).toBe(key(opts));
-    // Without a pack the key is the one M6 wrote (a school without data is ignored).
+    // Without a pack the key is the one M6 wrote plus the payload shape (ADR-0065); a school without data is ignored.
     expect(key({ school: 'alt' })).toBe(base);
-    expect(JSON.parse(base)).toHaveLength(9);
+    expect(JSON.parse(base)).toHaveLength(10);
+    expect(JSON.parse(base).at(-1)).toEqual({ payload_shape: ZIWEI_PAYLOAD_SHAPE });
   });
 
   it("ignores another adapter's data in a shared options bag", async () => {

@@ -16,7 +16,13 @@ import { renderMoonBody } from './moon-render.js';
 import { type ContextProvider, type ProviderInput, providerFooter } from './types.js';
 import { type WesternPayload, westernCacheKey, westernFacts } from './western.js';
 import { renderWesternBody } from './western-render.js';
-import { resolveZiweiOptions, type ZiweiPayload, ziweiDataKey, ziweiFacts } from './ziwei.js';
+import {
+  resolveZiweiOptions,
+  ZIWEI_PAYLOAD_SHAPE,
+  type ZiweiPayload,
+  ziweiDataKey,
+  ziweiFacts,
+} from './ziwei.js';
 import { renderZiweiBody } from './ziwei-render.js';
 
 const instantKey = (p: ContextProvider, input: ProviderInput, extra: object = {}) =>
@@ -64,6 +70,8 @@ export const ziweiProvider: ContextProvider<ZiweiPayload> = {
       o,
       o.true_solar_time ? (input.birth?.location?.lon ?? null) : null,
       ...(pack ? [pack] : []),
+      // The payload shape (ADR-0065): stored snapshots of an older shape get another input hash, so they recompute.
+      { payload_shape: ZIWEI_PAYLOAD_SHAPE },
     ]);
   },
 };

@@ -30,6 +30,11 @@ export type ZiweiStar = {
   brightness?: string;
   /** 四化 label in the payload language (`禄 权 科 忌`, or `A B C D` in English). */
   mutagen?: string;
+  /**
+   * The star's zh-CN name: the same in every payload language and the name packs use (ADR-0065). Absent in payloads
+   * stored before it existed; the picture then falls back to `name`. Not set on a period's 流曜 (`stars`).
+   */
+  key?: string;
 };
 
 export type ZiweiPalace = {
@@ -50,6 +55,10 @@ export type ZiweiPalace = {
   suiqian12: string;
   decadal: { range: [number, number]; heavenlyStem: string; earthlyBranch: string };
   ages: number[];
+  /** The role's zh-CN name (命宫, 兄弟, …): language independent. Absent in older payloads. */
+  key?: string;
+  /** The palace stem as a zh-CN character (甲 … 癸), whatever the payload language. Absent in older payloads. */
+  heavenlyStemKey?: string;
 };
 
 export type ZiweiPeriod = {
@@ -62,8 +71,11 @@ export type ZiweiPeriod = {
   palaceNames: string[];
   /** 四化 stars in the order 禄 权 科 忌. */
   mutagen: string[];
-  stars?: unknown;
+  /** The period's 流曜 per natal palace (names carry the scope, such as `(D)`; no `key`). */
+  stars?: ZiweiStar[][];
   nominalAge?: number;
+  /** `palaceNames` as zh-CN role names, same order: language independent. Absent in older payloads. */
+  palaceKeys?: string[];
 };
 
 export type ZiweiOptions = {
@@ -135,7 +147,19 @@ export type ZiweiPayload = {
   horoscope: ZiweiHoroscope;
   /** Present only when a chart-data pack was passed (ADR-0052): which pack, school and tables were applied. */
   chart_data?: ZiweiChartDataUsed;
+  /** The 四化 table the chart used (ADR-0065), so 飞化 can be worked out from the payload alone. Absent in older payloads. */
+  mutagen_table?: ZiweiMutagenTable;
 };
+
+export type ZiweiMutagenTable = {
+  /** The pack's table id, or null for the library's own table. */
+  id: string | null;
+  /** Heavenly stem (甲 … 癸) -> the zh-CN names (= star keys) of the stars that take 禄 权 科 忌. */
+  stems: Record<string, [string, string, string, string]>;
+};
+
+/** Bumped when the payload gains or changes a field; part of the cache key, so a stored snapshot of an older shape is recomputed (ADR-0065). */
+export const ZIWEI_PAYLOAD_SHAPE = 2;
 
 export type ZiweiChartDataUsed = {
   /** `id@version` of the pack (`opts.chart_pack`) and the hash of its data files. */
@@ -304,21 +328,22 @@ export async function ziweiFacts(
     const { copyright: _c, ...astrolabe } = JSON.parse(JSON.stringify(a)) as ZiweiAstrolabe & {
       copyright?: string;
     };
+    // The same chart in zh-CN: the rules read it, and it names every star and palace role once, for all languages (keys).
+    const zh = o.language === 'zh-CN' ? a : build('zh-CN');
+    const zhChart = JSON.parse(JSON.stringify(zh)) as ZiweiAstrolabe & { rawDates: ZhDates };
+    const toZh = new Map<string, string>();
+    const toLocal = new Map<string, string>();
+    zhChart.palaces.forEach((p, i) => {
+      for (const k of ['majorStars', 'minorStars', 'adjectiveStars'] as const)
+        p[k].forEach((star, j) => {
+          const local = astrolabe.palaces[i]?.[k][j]?.name ?? star.name;
+          toZh.set(local, star.name);
+          toLocal.set(star.name, local);
+        });
+    });
     let changes: PlacementChange[] = [];
     if (sets.length) {
       // The rules read the chart in zh-CN (star names, 干支); the payload language only renames the stars.
-      const zh = o.language === 'zh-CN' ? a : build('zh-CN');
-      const zhChart = JSON.parse(JSON.stringify(zh)) as ZiweiAstrolabe & { rawDates: ZhDates };
-      const toZh = new Map<string, string>();
-      const toLocal = new Map<string, string>();
-      zhChart.palaces.forEach((p, i) => {
-        for (const k of ['majorStars', 'minorStars', 'adjectiveStars'] as const)
-          p[k].forEach((star, j) => {
-            const local = astrolabe.palaces[i]?.[k][j]?.name ?? star.name;
-            toZh.set(local, star.name);
-            toLocal.set(star.name, local);
-          });
-      });
       const dates = zhChart.rawDates;
       const flow =
         o.horoscope_divide === o.year_divide
@@ -363,6 +388,26 @@ export async function ziweiFacts(
         (local) => toZh.get(local) ?? local,
       );
     }
+    // Language independent keys (ADR-0065), set last so stars the pack added or moved get one too.
+    astrolabe.palaces.forEach((p, i) => {
+      const zp = zhChart.palaces[i];
+      if (zp) Object.assign(p, { key: zp.name, heavenlyStemKey: zp.heavenlyStem });
+      for (const k of ['majorStars', 'minorStars', 'adjectiveStars'] as const)
+        for (const star of p[k]) star.key = toZh.get(star.name) ?? star.name;
+    });
+    const horoscope = JSON.parse(JSON.stringify(h)) as ZiweiHoroscope;
+    const zhHoroscope = (o.language === 'zh-CN'
+      ? h
+      : zh.horoscope(asOfDate, asOfIndex)) as unknown as ZiweiHoroscope;
+    for (const k of ['decadal', 'age', 'yearly', 'monthly', 'daily', 'hourly'] as const)
+      horoscope[k].palaceKeys = [...zhHoroscope[k].palaceNames];
+    // The 四化 table in force: the school's table where it has the stem, else the library's own (also zh-CN names).
+    const stems = Object.fromEntries(
+      [...STEMS].map((stem) => [
+        stem,
+        hua?.stems[stem] ?? util.getMutagensByHeavenlyStem(stem as never),
+      ]),
+    ) as ZiweiMutagenTable['stems'];
     return {
       library: { name: 'iztro', version: LIB_VERSIONS.iztro },
       options: o,
@@ -378,7 +423,8 @@ export async function ziweiFacts(
       },
       gender_used: gender,
       astrolabe,
-      horoscope: JSON.parse(JSON.stringify(h)) as ZiweiHoroscope,
+      horoscope,
+      mutagen_table: { id: hua?.id ?? null, stems },
       ...(data && {
         chart_data: {
           pack: opts.chart_pack ?? null,
