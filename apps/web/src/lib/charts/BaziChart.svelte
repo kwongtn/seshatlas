@@ -6,6 +6,7 @@
   import ScrollRegion from '../methods/ScrollRegion.svelte';
   import BaziPillars from './BaziPillars.svelte';
   import BaziSky from './BaziSky.svelte';
+  import { type Position, rowText } from './bazi-figure.js';
   import { baziWords } from './bazi-words.js';
   import StackedRows from './StackedRows.svelte';
 
@@ -21,6 +22,7 @@
   } = $props();
   const { t, lang: langOf, zh, god, elem } = baziWords();
   const lang = $derived(langOf());
+  const uid = $props.id();
 
   const POSITIONS = ['year', 'month', 'day', 'hour'] as const;
   const pillars = $derived(POSITIONS.map((k) => ({ k, p: payload.pillars[k] })));
@@ -88,10 +90,15 @@
       ] as [string, string, boolean?][],
     })),
   );
+  // The marks of the pillars picture carry the words of these rows (the blocks on a phone, the table on a wide screen).
+  const pillarLabels = $derived(
+    Object.fromEntries(pillarCards.map((c) => [c.key, rowText(c)])) as Record<Position, string>,
+  );
+  const cycleLabels = $derived(luckCards.map(rowText));
 </script>
 
 <div class="chart">
-  <BaziPillars {payload} />
+  <BaziPillars {payload} {pillarLabels} {cycleLabels} tableId="{uid}-twin" />
   <BaziSky {payload} {western} />
 
   <dl>
@@ -105,105 +112,114 @@
     </div>
   </dl>
 
-  <StackedRows caption={t('charts.bz.pillars')} cards={pillarCards} {lang} />
+  <!-- The text twin of the pillars picture (pillars, counts, cycles): the skip link leads here. -->
+  <div class="twin" id="{uid}-twin">
+    <StackedRows caption={t('charts.bz.pillars')} cards={pillarCards} {lang} />
 
-  <div class="calc-wide">
-    <ScrollRegion label={t('charts.bz.pillars')} hint={t('charts.scroll')}>
-      <table class="calc">
-        <caption>{t('charts.bz.pillars')}</caption>
-        <thead>
-          <tr>
-            <td></td>
-            {#each pillars as { k } (k)}<th scope="col">{t(`charts.bz.${k}` as MessageKey)}</th>{/each}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">{t('charts.bz.ganzhi')}</th>
-            {#each pillars as { k, p } (k)}<td {lang}>{zh(p.ganzhi)}</td>{/each}
-          </tr>
-          <tr>
-            <th scope="row">{t('charts.bz.tenGod')}</th>
-            {#each pillars as { k, p } (k)}<td {lang}>{god(p.ten_god_stem)}</td>{/each}
-          </tr>
-          <tr>
-            <th scope="row">{t('charts.bz.hidden')}</th>
-            {#each pillars as { k, p } (k)}<td {lang}>{hidden(p)}</td>{/each}
-          </tr>
-          <tr>
-            <th scope="row">{t('charts.bz.element')}</th>
-            {#each pillars as { k, p } (k)}<td {lang}>{elem(p.stem_element)} / {elem(p.branch_element)}</td>{/each}
-          </tr>
-          {#each extras as [field, label] (field)}
-            <tr>
-              <th scope="row">{t(label)}</th>
-              {#each pillars as { k, p } (k)}<td {lang}>{zh(p[field] ?? '')}</td>{/each}
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </ScrollRegion>
-  </div>
-
-  <ScrollRegion label={t('charts.bz.counts')} hint={t('charts.scroll')}>
-    <table class="calc">
-      <caption>{t('charts.bz.counts')}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t('charts.bz.element1')}</th>
-          <th scope="col">{t('charts.bz.visible')}</th>
-          <th scope="col">{t('charts.bz.withHidden')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each elements as e (e)}
-          <tr>
-            <th scope="row" {lang}>{elem(e)}</th>
-            <td>{payload.element_counts.visible[e]}</td>
-            <td>{payload.element_counts.with_hidden_stems[e]}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </ScrollRegion>
-
-  <section aria-labelledby="bz-luck">
-    <h4 id="bz-luck">{t('charts.bz.luck')}</h4>
-    <p class="meta">{t('charts.bz.direction', { forward: String(luck.forward), age: luck.start_age, date: luck.start_date })}</p>
-    <StackedRows caption={t('charts.bz.luck')} cards={luckCards} {lang} hideCaption />
     <div class="calc-wide">
-      <ScrollRegion label={t('charts.bz.luck')} hint={t('charts.scroll')}>
+      <ScrollRegion label={t('charts.bz.pillars')} hint={t('charts.scroll')}>
         <table class="calc">
-          <caption class="visually-hidden">{t('charts.bz.luck')}</caption>
+          <caption>{t('charts.bz.pillars')}</caption>
           <thead>
             <tr>
-              <th scope="col">{t('charts.bz.cycle')}</th>
-              <th scope="col">{t('charts.bz.tenGod')}</th>
-              <th scope="col">{t('charts.bz.ages')}</th>
-              <th scope="col">{t('charts.bz.years')}</th>
+              <td></td>
+              {#each pillars as { k } (k)}<th scope="col">{t(`charts.bz.${k}` as MessageKey)}</th>{/each}
             </tr>
           </thead>
           <tbody>
-            {#each luck.cycles as c, i (i)}
-              {@const now = ly.da_yun_index === i}
-              <tr aria-current={now ? 'true' : undefined}>
-                <th scope="row" {lang}>{zh(c.ganzhi)}{#if now}{' '}<span class="now">({t('charts.bz.current')})</span>{/if}</th>
-                <td {lang}>{god(c.ten_god_stem)}</td>
-                <td>{c.start_age}–{c.end_age}</td>
-                <td>{c.start_year}–{c.end_year}</td>
+            <tr>
+              <th scope="row">{t('charts.bz.ganzhi')}</th>
+              {#each pillars as { k, p } (k)}<td {lang}>{zh(p.ganzhi)}</td>{/each}
+            </tr>
+            <tr>
+              <th scope="row">{t('charts.bz.tenGod')}</th>
+              {#each pillars as { k, p } (k)}<td {lang}>{god(p.ten_god_stem)}</td>{/each}
+            </tr>
+            <tr>
+              <th scope="row">{t('charts.bz.hidden')}</th>
+              {#each pillars as { k, p } (k)}<td {lang}>{hidden(p)}</td>{/each}
+            </tr>
+            <tr>
+              <th scope="row">{t('charts.bz.element')}</th>
+              {#each pillars as { k, p } (k)}<td {lang}>{elem(p.stem_element)} / {elem(p.branch_element)}</td>{/each}
+            </tr>
+            {#each extras as [field, label] (field)}
+              <tr>
+                <th scope="row">{t(label)}</th>
+                {#each pillars as { k, p } (k)}<td {lang}>{zh(p[field] ?? '')}</td>{/each}
               </tr>
             {/each}
           </tbody>
         </table>
       </ScrollRegion>
     </div>
-    {#if ly.da_yun_index === null}<p class="meta">{t('charts.bz.before')}</p>{/if}
-  </section>
+
+    <ScrollRegion label={t('charts.bz.counts')} hint={t('charts.scroll')}>
+      <table class="calc">
+        <caption>{t('charts.bz.counts')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t('charts.bz.element1')}</th>
+            <th scope="col">{t('charts.bz.visible')}</th>
+            <th scope="col">{t('charts.bz.withHidden')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each elements as e (e)}
+            <tr>
+              <th scope="row" {lang}>{elem(e)}</th>
+              <td>{payload.element_counts.visible[e]}</td>
+              <td>{payload.element_counts.with_hidden_stems[e]}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </ScrollRegion>
+
+    <section aria-labelledby="bz-luck">
+      <h4 id="bz-luck">{t('charts.bz.luck')}</h4>
+      <p class="meta">{t('charts.bz.direction', { forward: String(luck.forward), age: luck.start_age, date: luck.start_date })}</p>
+      <StackedRows caption={t('charts.bz.luck')} cards={luckCards} {lang} hideCaption />
+      <div class="calc-wide">
+        <ScrollRegion label={t('charts.bz.luck')} hint={t('charts.scroll')}>
+          <table class="calc">
+            <caption class="visually-hidden">{t('charts.bz.luck')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('charts.bz.cycle')}</th>
+                <th scope="col">{t('charts.bz.tenGod')}</th>
+                <th scope="col">{t('charts.bz.ages')}</th>
+                <th scope="col">{t('charts.bz.years')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each luck.cycles as c, i (i)}
+                {@const now = ly.da_yun_index === i}
+                <tr aria-current={now ? 'true' : undefined}>
+                  <th scope="row" {lang}>{zh(c.ganzhi)}{#if now}{' '}<span class="now">({t('charts.bz.current')})</span>{/if}</th>
+                  <td {lang}>{god(c.ten_god_stem)}</td>
+                  <td>{c.start_age}–{c.end_age}</td>
+                  <td>{c.start_year}–{c.end_year}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </ScrollRegion>
+      </div>
+      {#if ly.da_yun_index === null}<p class="meta">{t('charts.bz.before')}</p>{/if}
+    </section>
+  </div>
   <p class="meta">{t('charts.options')}: {options}</p>
 </div>
 
 <style>
   .chart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+  }
+  .twin {
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
