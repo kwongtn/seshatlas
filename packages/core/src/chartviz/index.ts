@@ -1,5 +1,22 @@
 // The chart scene: a pure, deterministic, browser-safe model of a chart picture (ADR-0064). Build a scene from a
 // payload (`buildWesternScene`), then draw it with Svelte or print it with `sceneToSvg`. No DOM, no randomness.
+
+export {
+  baziSkyRows,
+  locate,
+  MONTH_BRANCHES,
+  SKY_BODIES,
+  SKY_R,
+  type Sky,
+  type SkyBody,
+  type SkyRow,
+  SOLAR_TERMS,
+  sectorStart,
+  skyAngle,
+  skyOf,
+  termLongitude,
+  tropical,
+} from './bazi-sky.js';
 export {
   type AspectKind,
   aspectKind,
