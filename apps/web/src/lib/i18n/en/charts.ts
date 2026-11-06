@@ -103,7 +103,7 @@ export default {
   // 八字 pictures (BaziPillars.svelte, BaziSky.svelte): drawings of the same numbers as the tables, which stay the record.
   'charts.bzp.title': '四柱图 · pillars picture',
   'charts.bzp.caption':
-    'Pillars picture: a drawing of the same numbers as the tables below. The ten god is under each stem, the hidden stems are under each branch, and each luck cycle shows its nominal age and years. The tables are the full record.',
+    'Pillars picture: a drawing of the same numbers as the tables below. The ten god is above each stem, the hidden stems are under each branch, and each luck cycle shows its nominal age and years. The tables are the full record.',
   'charts.bzs.title': '天体图 · sky at birth',
   'charts.bzs.caption':
     'Sky at birth, in the Chinese south-up layout: 午 (summer solstice) at the top, 子 (winter solstice) at the bottom, 卯 (spring equinox) on the left and 酉 (autumn equinox) on the right, so the longitude increases clockwise. Outer ring: the 24 solar terms. Inner ring: the 12 month branches. The table below is the full record.',
@@ -120,6 +120,36 @@ export default {
     'The sky at birth comes from the western chart, which is not available for this person. See the Western tab.',
   'charts.bzs.noAyanamsa':
     'The western chart is sidereal and does not give its ayanamsa at birth, so its positions cannot be put on the tropical zodiac.',
+
+  // 八字 pictures as core scenes (ADR-0070): the scene's own words, and the order of the pillars.
+  'charts.bz.fig.title': 'Four Pillars (BaZi) chart',
+  'charts.bz.fig.desc':
+    'Four Pillars chart: the year, month, day and hour pillars with their ten gods and hidden stems, the ten luck cycles and the five element counts.',
+  'charts.bz.fig.skyTitle': 'Sky at birth (BaZi ring)',
+  'charts.bz.fig.skyDesc':
+    'Sky at birth: the Sun, the Moon and the five planets on a ring of the twelve month branches and the 24 solar terms, south at the top.',
+  'charts.bz.fig.note': 'A calculation, not an interpretation.',
+  'charts.bz.fig.rowTenGod': 'Ten god',
+  'charts.bz.fig.rowStem': 'Stem',
+  'charts.bz.fig.rowBranch': 'Branch',
+  'charts.bz.fig.rowHidden': 'Hidden',
+  'charts.bz.fig.rowNayin': 'Nayin',
+  'charts.bz.fig.rowStage': 'Stage',
+  'charts.bz.fig.forward': 'forward',
+  'charts.bz.fig.backward': 'backward',
+  'charts.bz.fig.startAge': 'start age',
+  'charts.bz.fig.age': 'Age',
+  'charts.bz.fig.elements': 'Five elements: count (with hidden stems)',
+  'charts.bz.fig.trueSolar': 'True solar time is used.',
+  'charts.bz.fig.lateZi': 'The late 子 hour counts as the next day.',
+  'charts.bz.fig.jieDay': 'The month changes at the start of the 节 day.',
+  'charts.bz.fig.yunMinute': 'The luck start is counted to the minute.',
+  'charts.bz.fig.sunLine': '{sun}: {branch} sector, {from} to {to}',
+  'charts.bz.fig.sidereal': 'Sidereal moved to tropical (ayanamsa {degrees}°)',
+  'charts.bz.fig.differs': 'Sun sector {sector}; month pillar {pillar}.',
+  'charts.bz.order': 'Order of the pillars',
+  'charts.bz.order.ltr': '年月日时 · year first',
+  'charts.bz.order.rtl': '时日月年 · hour first',
 
   // Western
   'charts.we.natal': 'Natal planets',

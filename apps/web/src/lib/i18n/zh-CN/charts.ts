@@ -100,7 +100,7 @@ export default {
   // 八字 pictures (BaziPillars.svelte, BaziSky.svelte)
   'charts.bzp.title': '四柱图',
   'charts.bzp.caption':
-    '四柱图：与下方表格是同一组数字的图示。十神在各天干下方，各地支下方是藏在其中的天干，每步大运标出虚岁和年份。表格才是完整记录。',
+    '四柱图：与下方表格是同一组数字的图示。十神在各天干上方，各地支下方是藏在其中的天干，每步大运标出虚岁和年份。表格才是完整记录。',
   'charts.bzs.title': '天体图',
   'charts.bzs.caption':
     '出生时的天象，采用中国式上南下北的方位：午（夏至）在上，子（冬至）在下，卯（春分）在左，酉（秋分）在右，经度顺时针增加。外圈是二十四节气，内圈是十二月支。完整记录见下方表格。',
@@ -115,6 +115,35 @@ export default {
     '太阳所在的月支是{sector}，月柱的地支却是{pillar}。节的界线按“整日”时，或恰在界线边缘时，两者可能不同。',
   'charts.bzs.noWestern': '出生时的天象取自西方星盘，而这个人暂时没有西方星盘。请看“西方”页签。',
   'charts.bzs.noAyanamsa': '西方星盘使用恒星黄道，却没有给出出生时的岁差，所以无法换算到回归黄道。',
+
+  // 八字图作为核心场景（ADR-0070）：场景自己的文字，以及四柱的顺序。
+  'charts.bz.fig.title': '八字命盘',
+  'charts.bz.fig.desc': '八字命盘：年柱、月柱、日柱、时柱及其十神与藏干，十步大运和五行统计。',
+  'charts.bz.fig.skyTitle': '出生时的天象（八字天体图）',
+  'charts.bz.fig.skyDesc':
+    '出生时的天象：太阳、月亮和五颗行星，位于十二月支与二十四节气的环上，上为南。',
+  'charts.bz.fig.note': '这是计算，不是解读。',
+  'charts.bz.fig.rowTenGod': '十神',
+  'charts.bz.fig.rowStem': '天干',
+  'charts.bz.fig.rowBranch': '地支',
+  'charts.bz.fig.rowHidden': '藏干',
+  'charts.bz.fig.rowNayin': '纳音',
+  'charts.bz.fig.rowStage': '十二长生',
+  'charts.bz.fig.forward': '顺行',
+  'charts.bz.fig.backward': '逆行',
+  'charts.bz.fig.startAge': '起运虚岁',
+  'charts.bz.fig.age': '虚岁',
+  'charts.bz.fig.elements': '五行：八字个数（含藏干）',
+  'charts.bz.fig.trueSolar': '使用真太阳时。',
+  'charts.bz.fig.lateZi': '晚子时算次日。',
+  'charts.bz.fig.jieDay': '换月按“节”所在的日子。',
+  'charts.bz.fig.yunMinute': '起运精确到分钟。',
+  'charts.bz.fig.sunLine': '{sun}：{branch}月，{from}至{to}',
+  'charts.bz.fig.sidereal': '恒星黄道已换算为回归黄道（岁差 {degrees}°）',
+  'charts.bz.fig.differs': '太阳在{sector}月；月柱为{pillar}。',
+  'charts.bz.order': '四柱的顺序',
+  'charts.bz.order.ltr': '年月日时',
+  'charts.bz.order.rtl': '时日月年',
 
   'charts.we.natal': '本命行星',
   'charts.we.transit': '{date} 的行星位置',
