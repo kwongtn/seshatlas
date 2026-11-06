@@ -8,6 +8,7 @@
   import { resolve } from '$app/paths';
   import { apiUrl, call } from '../api/client.svelte.js';
   import { resource } from '../api/resource.svelte.js';
+  import ChartCard from '../charts/ChartCard.svelte';
   import { CHART_TAB } from '../charts/copy.js';
   import EntityCharts from '../charts/EntityCharts.svelte';
   import Badge from '../components/Badge.svelte';
@@ -231,6 +232,8 @@
       </dl>
       {#if !entity.birth}<p class="meta">{t('entities.page.noBirth')}</p>{/if}
     </section>
+
+    {#if d.chart_states.length}<ChartCard {entity} states={d.chart_states} readonly={trashed} />{/if}
 
     <ExportsCard {entity} consent={d.consent} {tz} readonly={trashed} onrecorded={detail.retry} />
 
