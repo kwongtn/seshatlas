@@ -363,6 +363,7 @@
     </div>
   {/if}
   {#snippet footer()}
+    <p class="foot">{t('charts.export.footNote')}</p>
     <Button variant="ghost" onclick={() => (open = false)}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -456,6 +457,12 @@
   }
   .chip:has(input:checked) {
     border-color: var(--c-accent);
+  }
+  .foot {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--c-ink-muted);
+    font-size: var(--fs-sm);
   }
   .hint {
     color: var(--c-ink-muted);

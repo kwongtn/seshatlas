@@ -582,4 +582,6 @@ export default {
     '{format, select, svg {已存為 SVG 檔案} png {已存為 PNG 檔案} other {已存為檔案}}',
   'charts.export.record.what':
     '{chart}，{theme, select, light {淺色} dark {深色} print {列印} other {}}配色，{header, select, minimal {精簡標題} label {帶標籤的標題} full {完整標題} other {標題}}，推算至 {date}',
+  'charts.export.footNote':
+    '拿到這個檔案的人都能讀到它所呈現的出生日期與時間。它呈現的全部內容，都列在「這個檔案會呈現什麼」之下。',
 } satisfies Record<string, string>;

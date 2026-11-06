@@ -388,6 +388,12 @@ describe('what the gates forbid is greyed out with the reason', () => {
     );
     expect(text).toContain('no script, no links, no hidden data fields and no metadata');
     expect(text).not.toContain(NAME);
+    // The one line that is always in sight, next to the button that saves.
+    expect(
+      within(dialog).getByText(
+        /Anyone who gets this file can read the birth date and time it shows/,
+      ),
+    ).toBeInTheDocument();
   });
 });
 

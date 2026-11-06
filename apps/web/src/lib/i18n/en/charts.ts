@@ -656,4 +656,6 @@ export default {
     '{format, select, svg {Saved as an SVG file} png {Saved as a PNG file} other {Saved as a file}}',
   'charts.export.record.what':
     '{chart}, {theme, select, light {light} dark {dark} print {print} other {}} colours, {header, select, minimal {minimal header} label {header with label} full {full header} other {header}}, read as of {date}',
+  'charts.export.footNote':
+    'Anyone who gets this file can read the birth date and time it shows. Everything it shows is listed under “What this file shows”.',
 };

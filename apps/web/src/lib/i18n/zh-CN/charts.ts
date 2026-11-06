@@ -606,4 +606,6 @@ export default {
     '{format, select, svg {已存为 SVG 文件} png {已存为 PNG 文件} other {已存为文件}}',
   'charts.export.record.what':
     '{chart}，{theme, select, light {浅色} dark {深色} print {打印} other {}}配色，{header, select, minimal {精简标题} label {带标签的标题} full {完整标题} other {标题}}，推算至 {date}',
+  'charts.export.footNote':
+    '拿到这个文件的人都能读到它所呈现的出生日期与时间。它呈现的全部内容，都列在“这个文件会呈现什么”之下。',
 } satisfies Catalog<typeof en>;
