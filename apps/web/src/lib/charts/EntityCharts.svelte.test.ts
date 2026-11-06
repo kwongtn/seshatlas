@@ -1,7 +1,13 @@
 // The entity page's birth charts (M6 / W6): the three charts from real core payloads, the typed reasons a
 // chart is not shown, the as-of date, table and grid views, the copy gate; en, zh-CN and zh-TW, with axe.
-import type { ChartState, EntityConsentState, EntityView, MethodSummary } from '@seshatlas/core';
-import { AppError } from '@seshatlas/core';
+import type {
+  ChartLanguageChoice,
+  ChartState,
+  EntityConsentState,
+  EntityView,
+  MethodSummary,
+} from '@seshatlas/core';
+import { AppError, resolveChartSettings } from '@seshatlas/core';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,6 +34,10 @@ async function setup(
     keepBirth?: boolean;
     language?: 'zh-CN' | 'zh-TW' | 'en';
     locale?: 'en' | 'zh-CN' | 'zh-TW';
+    /** The language of the charts as stored in the Charts settings (absent: not set, so `auto`). */
+    chartLanguage?: ChartLanguageChoice;
+    /** The server cannot save the chart language. */
+    patchFails?: AppError;
     /** The server refuses or fails the copy: nothing may reach the clipboard. */
     copyFails?: AppError;
     /** Installed methods (the school names in "Options used"). */
@@ -37,6 +47,7 @@ async function setup(
   } = {},
 ) {
   settingsStore.reset();
+  let storedCharts = props.chartLanguage ? { language: props.chartLanguage } : undefined;
   const charts = structuredClone(await chartsFixture(props.language ?? 'zh-CN'));
   props.tweak?.(charts);
   const entity = props.entity ?? entityView();
@@ -44,12 +55,18 @@ async function setup(
     'GET /api/settings': () =>
       settings({
         ui_locale: props.locale ?? 'en',
+        ...(storedCharts ? { charts: storedCharts } : {}),
         redaction_options: {
           keep_birth_data: props.keepBirth ?? false,
           keep_locations: false,
           coarsen_dates: null,
         },
       }),
+    'PATCH /api/settings/charts': ({ body }) => {
+      if (props.patchFails) throw props.patchFails;
+      storedCharts = { ...storedCharts, ...body } as typeof storedCharts;
+      return { ...resolveChartSettings(storedCharts), explicit: [], packs: [] };
+    },
     'GET /api/entities/:id/charts': ({ params, query }) => ({
       entity_id: params.id,
       as_of: query.as_of ?? ASOF,
@@ -569,5 +586,128 @@ describe('interface languages', () => {
     expect(screen.getByRole('tab', { name: '八字' })).toBeInTheDocument();
     expect(within(table).getByRole('rowheader', { name: '命宮' })).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
+  });
+});
+
+describe('the language of the charts', () => {
+  // The region that holds the chart; its `lang` is what screen readers and Chinese fonts follow.
+  const regionOf = (el: HTMLElement) => el.closest('.region') as HTMLElement;
+
+  it('is a labelled radio group with the interface language as the default', async () => {
+    await setup();
+    await palaces();
+    const g = within(screen.getByRole('group', { name: 'Chart language' }));
+    expect(
+      g.getAllByRole('radio').map((r) => (r as HTMLInputElement).labels?.[0]?.textContent?.trim()),
+    ).toEqual(['Same as interface', 'English', '简体中文', '繁體中文']);
+    expect(g.getByRole('radio', { name: 'Same as interface' })).toBeChecked();
+    expect(regionOf(await palaces())).toHaveAttribute('lang', 'en');
+  });
+
+  it('English interface, 简体中文 charts: the chart reads Chinese, the page stays English, and it is saved', async () => {
+    const api = await setup();
+    const before = await palaces();
+    expect(within(before).getAllByRole('columnheader')[0]).toHaveTextContent('宫位 · palace');
+    await userEvent.click(screen.getByRole('radio', { name: '简体中文' }));
+    // The chart region: Chinese headings and the lang of the region; the title, tabs and date stay English.
+    const table = await screen.findByRole('table', { name: '十二宫' });
+    expect(within(table).getAllByRole('columnheader')[0]).toHaveTextContent(/^宫位$/);
+    expect(regionOf(table)).toHaveAttribute('lang', 'zh-CN');
+    expect(screen.getByRole('heading', { name: 'Birth charts' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '紫微斗数 · Zi Wei Dou Shu' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Read as of')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
+    // Remembered on the server (in the Charts settings), the chart asked for again, the change announced.
+    expect(api.callsTo('PATCH /api/settings/charts')[0]?.input).toMatchObject({
+      body: { language: 'zh-CN' },
+    });
+    await waitFor(() =>
+      expect(api.callsTo('GET /api/entities/:id/charts').length).toBeGreaterThan(1),
+    );
+    expect(await screen.findByText('Chart language: 简体中文.')).toBeInTheDocument();
+    await waitFor(() => expect(settingsStore.current?.charts?.language).toBe('zh-CN'));
+    // The western chart too: its notes and headings.
+    await userEvent.click(screen.getByRole('tab', { name: 'Western natal' }));
+    expect(await screen.findByRole('table', { name: '本命行星' })).toBeInTheDocument();
+    expect(await axeViolations()).toEqual([]);
+  });
+
+  it('Traditional interface, English charts: English headings and names inside lang="en", the page stays Traditional', async () => {
+    await setUiLocale('zh-TW');
+    await setup({ locale: 'zh-TW', chartLanguage: 'en', language: 'en' });
+    const table = await screen.findByRole('table', { name: /the twelve palaces/ });
+    expect(regionOf(table)).toHaveAttribute('lang', 'en');
+    expect(within(table).getAllByRole('columnheader')[0]).toHaveTextContent(/palace/);
+    expect(screen.getByRole('tab', { name: '紫微斗數' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /排[盤盘]語言|排盤語言/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
+    expect(await axeViolations()).toEqual([]);
+  });
+
+  it('opens on the stored choice, and the copy follows it unless the copy language is set', async () => {
+    const api = await setup({ chartLanguage: 'zh-CN' });
+    await screen.findByRole('table', { name: '十二宫' });
+    expect(screen.getByRole('radio', { name: '简体中文' })).toBeChecked();
+    expect(screen.getByLabelText('Language of the copied text')).toHaveDisplayValue(
+      'Same as chart language',
+    );
+    const copy = async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'Copy as Markdown' }));
+      await userEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Copy' }),
+      );
+    };
+    await copy();
+    await waitFor(() => expect(api.callsTo('POST /api/entities/:id/charts/copy')).toHaveLength(1));
+    expect(api.callsTo('POST /api/entities/:id/charts/copy')[0]?.input).toMatchObject({
+      body: { language: 'zh-CN' },
+    });
+    // An explicit copy language still wins (one concept, not two competing ones).
+    await userEvent.selectOptions(screen.getByLabelText('Language of the copied text'), 'en');
+    await copy();
+    await waitFor(() => expect(api.callsTo('POST /api/entities/:id/charts/copy')).toHaveLength(2));
+    expect(api.callsTo('POST /api/entities/:id/charts/copy')[1]?.input).toMatchObject({
+      body: { language: 'en' },
+    });
+  });
+
+  it('leaves an English interface on `auto` exactly as it was: no glosses, no notes', async () => {
+    await setup();
+    await palaces();
+    expect(screen.queryByText(/free translation by the chart library/)).toBeNull();
+    await userEvent.click(screen.getByRole('tab', { name: /八字/ }));
+    await screen.findByRole('table', { name: /the four pillars/ });
+    expect(screen.queryByText(/terms are Chinese by nature/)).toBeNull();
+    expect(screen.queryByText(/\((Wood|Fire|Earth|Metal|Water)\)/)).toBeNull();
+  });
+
+  it('says where a provider cannot do a language', async () => {
+    await setup({ chartLanguage: 'en', language: 'en' });
+    await palaces();
+    expect(screen.getByText(/free translation by the chart library/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: /八字/ }));
+    expect(await screen.findByText(/terms are Chinese by nature/)).toBeInTheDocument();
+    // English adds a gloss to the ten gods and the elements; the characters stay Chinese.
+    expect(
+      screen.getAllByText(/\(Wood\)|\(Fire\)|\(Earth\)|\(Metal\)|\(Water\)/).length,
+    ).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('tab', { name: 'Western natal' }));
+    await screen.findByRole('table', { name: 'Natal planets' });
+    expect(screen.queryByText(/free translation by the chart library/)).toBeNull();
+    expect(screen.queryByText(/has no names in this language/)).toBeNull(); // the built-in pack has them all
+  });
+
+  it('keeps the old choice and says so when it cannot be saved', async () => {
+    const api = await setup({ patchFails: new AppError('INTERNAL') });
+    await palaces();
+    await userEvent.click(screen.getByRole('radio', { name: '繁體中文' }));
+    expect(
+      await screen.findByText('The chart language was not saved. Nothing changed.'),
+    ).toBeInTheDocument();
+    expect(api.callsTo('PATCH /api/settings/charts')).toHaveLength(1);
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: 'Same as interface' })).toBeChecked(),
+    );
+    expect(regionOf(await palaces())).toHaveAttribute('lang', 'en');
   });
 });

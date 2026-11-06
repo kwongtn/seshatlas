@@ -2,7 +2,14 @@
   // The entity page's birth charts (SPEC §12.4-12.6, ADR-0047): 紫微斗数, 八字 and the western natal chart as
   // the server calculated them. A chart that cannot be had is explained with the exact fix, never an error.
   // Everything is a calculation; the footer of each block says so, and nothing here interprets it.
-  import type { ChartReason, ChartState, EntityConsentState, EntityView } from '@seshatlas/core';
+  import {
+    type ChartLanguageChoice,
+    type ChartReason,
+    type ChartState,
+    chartLanguageChoice,
+    type EntityConsentState,
+    type EntityView,
+  } from '@seshatlas/core';
   import { untrack } from 'svelte';
   import { resolve } from '$app/paths';
   import { call } from '../api/client.svelte.js';
@@ -10,17 +17,19 @@
   import Button from '../components/Button.svelte';
   import Dialog from '../components/Dialog.svelte';
   import ErrorState from '../components/ErrorState.svelte';
+  import Segmented from '../components/Segmented.svelte';
   import Select from '../components/Select.svelte';
   import Skeleton from '../components/Skeleton.svelte';
   import Tabs from '../components/Tabs.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { errorCode } from '../errors.js';
-  import { i18n, t } from '../i18n/index.svelte.js';
+  import { i18n, loadLocale, type MessageKey, type Params, t, tIn } from '../i18n/index.svelte.js';
   import { loadMethods } from '../methods/api.js';
   import { settings } from '../settings.svelte.js';
   import { toasts } from '../toast.svelte.js';
   import BaziChart from './BaziChart.svelte';
   import { CHART_TAB, type CopyLanguage, copyGate, copyLanguage } from './copy.js';
+  import { languageNote, provideChartLang, resolveChartLang } from './language.js';
   import { baziPayload, westernPayload, ziweiPayload } from './payload.js';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
@@ -41,6 +50,38 @@
   const anyOk = $derived(states.some((s) => s.status === 'ok'));
   // svelte-ignore state_referenced_locally (only the first tab shown is chosen from the states)
   let selected = $state<Provider>(states.find((s) => s.status === 'ok')?.provider_id ?? 'ziwei');
+
+  // The language of the charts (ADR-0058): a setting of the Charts group, remembered on the server, apart from the
+  // interface language. The chart region (below) reads in it; the title, tabs, date and copy controls keep the interface.
+  const choice = $derived(chartLanguageChoice(settings.current?.charts));
+  const lang = $derived(resolveChartLang(choice, i18n.locale));
+  provideChartLang({ lang: () => lang, chosen: () => choice !== 'auto' });
+  const tc = (key: MessageKey, params?: Params) => tIn(lang, key, params);
+  // Traditional text comes from a table that loads on demand (it is already there with a Traditional interface).
+  $effect(() => {
+    if (lang === 'zh-TW') loadLocale('zh-TW').catch(() => {});
+  });
+  const AUTONYM = { en: 'English', 'zh-CN': '简体中文', 'zh-TW': '繁體中文' } as const;
+  let picked = $state<ChartLanguageChoice>(untrack(() => choice));
+  $effect(() => {
+    picked = choice;
+  });
+  async function pickLanguage(next: ChartLanguageChoice) {
+    try {
+      await call('PATCH /api/settings/charts', { body: { language: next } });
+      // The settings document carries the group too: reload it, or a later whole-document save would undo this one.
+      await settings.load(true);
+      // 紫微's names are calculated in the language, so they are asked for again.
+      charts.retry();
+      announce = t('charts.lang.changed', {
+        language: next === 'auto' ? t('charts.lang.auto') : AUTONYM[next],
+      });
+    } catch {
+      picked = choice;
+      announce = t('charts.lang.failed');
+      toasts.show(announce, { tone: 'error' });
+    }
+  }
 
   // The as-of date: empty asks for today in the owner's zone; the answer says which date it used.
   let asOf = $state<string | undefined>();
@@ -141,7 +182,7 @@
           params: { id: entity.id },
           body: {
             provider_id: by,
-            language: copyLanguage(copyLang, i18n.locale),
+            language: copyLanguage(copyLang, lang),
             ...(charts.data ? { as_of: charts.data.as_of } : {}),
           },
         })
@@ -188,6 +229,20 @@
       />
       <Button size="sm" variant="ghost" icon="loop" onclick={today}>{t('charts.asOfToday')}</Button>
     </div>
+    <div class="langctl">
+      <Segmented
+        size="sm"
+        label={t('charts.lang.label')}
+        options={[
+          { value: 'auto', label: t('charts.lang.auto') },
+          { value: 'en', label: AUTONYM.en },
+          { value: 'zh-CN', label: AUTONYM['zh-CN'] },
+          { value: 'zh-TW', label: AUTONYM['zh-TW'] },
+        ]}
+        bind:value={picked}
+        onchange={pickLanguage}
+      />
+    </div>
   {/if}
 
   <Tabs
@@ -222,23 +277,27 @@
         {@const zw = id === 'ziwei' ? ziweiPayload(chart.payload) : null}
         {@const bz = id === 'bazi' ? baziPayload(chart.payload) : null}
         {@const we = id === 'western-astrology' ? westernPayload(chart.payload) : null}
+        {@const note = languageNote(id, lang, we?.labels, choice !== 'auto')}
         <div class="body" aria-busy={charts.loading}>
-          {#if st.approximate_time}<p class="note">{t('charts.approx')}</p>{/if}
-          {#each st.notes ?? [] as n (n.code)}
-            {#if n.code === 'pack_fallback'}
-              <p class="note">{t('charts.packFallback', { reason: n.reason, wanted: n.wanted, used: n.in_use ?? t('charts.we.packBuiltIn') })}</p>
+          <div class="region" {lang}>
+            {#if st.approximate_time}<p class="note">{tc('charts.approx')}</p>{/if}
+            {#each st.notes ?? [] as n (n.code)}
+              {#if n.code === 'pack_fallback'}
+                <p class="note">{tc('charts.packFallback', { reason: n.reason, wanted: n.wanted, used: n.in_use ?? tc('charts.we.packBuiltIn') })}</p>
+              {/if}
+            {/each}
+            {#if note}<p class="note">{tc(note)}</p>{/if}
+            {#if zw}
+              <ZiweiChart payload={zw} asOf={asOfDate} {schoolLabel} />
+            {:else if bz}
+              <BaziChart payload={bz} {schoolLabel} />
+            {:else if we}
+              <WesternChart payload={we} asOf={asOfDate} birthHref={`${edit}#birth`} houseState={st.houses} />
+            {:else}
+              <p class="meta">{tc('charts.failed')}</p>
             {/if}
-          {/each}
-          {#if zw}
-            <ZiweiChart payload={zw} asOf={asOfDate} {schoolLabel} />
-          {:else if bz}
-            <BaziChart payload={bz} {schoolLabel} />
-          {:else if we}
-            <WesternChart payload={we} asOf={asOfDate} birthHref={`${edit}#birth`} houseState={st.houses} />
-          {:else}
-            <p class="meta">{t('charts.failed')}</p>
-          {/if}
-          <p class="foot">{t('sky.footer', { provider: chart.provider_id, version: chart.provider_version ?? '' })}</p>
+            <p class="foot">{tc('sky.footer', { provider: chart.provider_id, version: chart.provider_version ?? '' })}</p>
+          </div>
 
           {#if gate === 'ok'}
             <div class="copy">
@@ -301,6 +360,7 @@
     gap: var(--sp-3);
   }
   @media (pointer: coarse) {
+    .langctl :global(label),
     .asof :global(.btn) {
       min-height: var(--tap);
     }
@@ -331,7 +391,8 @@
     align-items: center;
     min-height: var(--tap);
   }
-  .body {
+  .body,
+  .region {
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);

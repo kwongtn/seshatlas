@@ -1,20 +1,30 @@
 <script lang="ts">
   // 八字 (SPEC §12.5): the four pillars with their ten gods and hidden stems, the day master, the element
   // counts, the luck cycles (大运) and the year read at the as-of date. Characters are the calculation's.
-  import type { BaziPayload } from '@seshatlas/core';
-  import { type MessageKey, t } from '../i18n/index.svelte.js';
+  import { type BaziPayload, elementIn, tenGodIn } from '@seshatlas/core';
+  import { type MessageKey, zhText } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import { chartChosen, chartLang, chartT } from './language.js';
   import StackedRows from './StackedRows.svelte';
 
   let {
     payload,
-    lang = 'zh-CN',
     schoolLabel,
   }: {
     payload: BaziPayload;
-    lang?: string;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
   } = $props();
+  const t = chartT();
+  const chart = chartLang();
+  const chosen = chartChosen();
+  // The characters are the calculation's, written Simplified. In a Traditional chart they are converted; in an English
+  // one they stay Chinese (八字 terms are Chinese by nature) and the ten gods and elements gain their English gloss.
+  const lang = $derived(chart() === 'zh-TW' ? 'zh-TW' : 'zh-CN');
+  const zh = (s: string) => zhText(s, chart());
+  // An English interface left on `auto` keeps the characters alone, as the page always did; the glosses wait for a choice.
+  const gloss = () => (chart() === 'en' && !chosen() ? 'zh-CN' : chart());
+  const god = (s: string) => (s ? tenGodIn(s, gloss()) : s);
+  const elem = (e: Parameters<typeof elementIn>[0]) => elementIn(e, gloss());
 
   const POSITIONS = ['year', 'month', 'day', 'hour'] as const;
   const pillars = $derived(POSITIONS.map((k) => ({ k, p: payload.pillars[k] })));
@@ -26,7 +36,7 @@
   );
   const hidden = (p: BaziPayload['pillars']['year']) =>
     p.hidden_stems
-      .map((s, i) => `${s}${p.ten_gods_hidden[i] ? ` ${p.ten_gods_hidden[i]}` : ''}`)
+      .map((s, i) => `${zh(s)}${p.ten_gods_hidden[i] ? ` ${god(p.ten_gods_hidden[i] ?? '')}` : ''}`)
       .join('、');
   // "Options used": the settings' own labels; the pack and school the chart was made with are those recorded in it.
   const options = $derived.by(() => {
@@ -60,23 +70,23 @@
       key: k,
       title: t(`charts.bz.${k}` as MessageKey),
       plainTitle: true,
-      side: p.ganzhi,
+      side: zh(p.ganzhi),
       rows: [
-        [t('charts.bz.tenGod'), p.ten_god_stem],
+        [t('charts.bz.tenGod'), god(p.ten_god_stem)],
         [t('charts.bz.hidden'), hidden(p)],
-        [t('charts.bz.element'), `${p.stem_element} / ${p.branch_element}`],
-        ...extras.map(([field, label]) => [t(label), p[field] ?? ''] as [string, string]),
+        [t('charts.bz.element'), `${elem(p.stem_element)} / ${elem(p.branch_element)}`],
+        ...extras.map(([field, label]) => [t(label), zh(p[field] ?? '')] as [string, string]),
       ].filter(([, value]) => value) as [string, string][],
     })),
   );
   const luckCards = $derived(
     luck.cycles.map((c, i) => ({
       key: String(i),
-      title: c.ganzhi,
+      title: zh(c.ganzhi),
       side: ly.da_yun_index === i ? `(${t('charts.bz.current')})` : undefined,
       current: ly.da_yun_index === i,
       rows: [
-        [t('charts.bz.tenGod'), c.ten_god_stem],
+        [t('charts.bz.tenGod'), god(c.ten_god_stem)],
         [t('charts.bz.ages'), `${c.start_age}–${c.end_age}`, true],
         [t('charts.bz.years'), `${c.start_year}–${c.end_year}`, true],
       ] as [string, string, boolean?][],
@@ -88,11 +98,11 @@
   <dl>
     <div>
       <dt>{t('charts.bz.dayMaster')}</dt>
-      <dd {lang}>{t('charts.bz.dayMasterValue', { stem: dm.stem, element: dm.element, yinyang: dm.yin_yang })}</dd>
+      <dd {lang}>{t('charts.bz.dayMasterValue', { stem: zh(dm.stem), element: elem(dm.element), yinyang: zh(dm.yin_yang) })}</dd>
     </div>
     <div>
       <dt>{t('charts.bz.yearly')}</dt>
-      <dd {lang}>{t('charts.bz.yearlyValue', { year: String(ly.year), ganzhi: ly.ganzhi, tenGod: ly.ten_god_stem, age: ly.age })}</dd>
+      <dd {lang}>{t('charts.bz.yearlyValue', { year: String(ly.year), ganzhi: zh(ly.ganzhi), tenGod: god(ly.ten_god_stem), age: ly.age })}</dd>
     </div>
   </dl>
 
@@ -111,11 +121,11 @@
         <tbody>
           <tr>
             <th scope="row">{t('charts.bz.ganzhi')}</th>
-            {#each pillars as { k, p } (k)}<td {lang}>{p.ganzhi}</td>{/each}
+            {#each pillars as { k, p } (k)}<td {lang}>{zh(p.ganzhi)}</td>{/each}
           </tr>
           <tr>
             <th scope="row">{t('charts.bz.tenGod')}</th>
-            {#each pillars as { k, p } (k)}<td {lang}>{p.ten_god_stem}</td>{/each}
+            {#each pillars as { k, p } (k)}<td {lang}>{god(p.ten_god_stem)}</td>{/each}
           </tr>
           <tr>
             <th scope="row">{t('charts.bz.hidden')}</th>
@@ -123,12 +133,12 @@
           </tr>
           <tr>
             <th scope="row">{t('charts.bz.element')}</th>
-            {#each pillars as { k, p } (k)}<td {lang}>{p.stem_element} / {p.branch_element}</td>{/each}
+            {#each pillars as { k, p } (k)}<td {lang}>{elem(p.stem_element)} / {elem(p.branch_element)}</td>{/each}
           </tr>
           {#each extras as [field, label] (field)}
             <tr>
               <th scope="row">{t(label)}</th>
-              {#each pillars as { k, p } (k)}<td {lang}>{p[field] ?? ''}</td>{/each}
+              {#each pillars as { k, p } (k)}<td {lang}>{zh(p[field] ?? '')}</td>{/each}
             </tr>
           {/each}
         </tbody>
@@ -149,7 +159,7 @@
       <tbody>
         {#each elements as e (e)}
           <tr>
-            <th scope="row" {lang}>{e}</th>
+            <th scope="row" {lang}>{elem(e)}</th>
             <td>{payload.element_counts.visible[e]}</td>
             <td>{payload.element_counts.with_hidden_stems[e]}</td>
           </tr>
@@ -178,8 +188,8 @@
             {#each luck.cycles as c, i (i)}
               {@const now = ly.da_yun_index === i}
               <tr aria-current={now ? 'true' : undefined}>
-                <th scope="row" {lang}>{c.ganzhi}{#if now}{' '}<span class="now">({t('charts.bz.current')})</span>{/if}</th>
-                <td {lang}>{c.ten_god_stem}</td>
+                <th scope="row" {lang}>{zh(c.ganzhi)}{#if now}{' '}<span class="now">({t('charts.bz.current')})</span>{/if}</th>
+                <td {lang}>{god(c.ten_god_stem)}</td>
                 <td>{c.start_age}–{c.end_age}</td>
                 <td>{c.start_year}–{c.end_year}</td>
               </tr>

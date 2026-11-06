@@ -163,10 +163,26 @@ export default {
   'charts.aspect.trine': 'Trine',
   'charts.aspect.opposition': 'Opposition',
 
+  // The language of the charts (ADR-0058)
+  'charts.lang.label': 'Chart language',
+  'charts.lang.auto': 'Same as interface',
+  'charts.lang.changed': 'Chart language: {language}.',
+  'charts.lang.failed': 'The chart language was not saved. Nothing changed.',
+  'charts.lang.note.ziwei':
+    'English star and palace names are a free translation by the chart library; the Chinese names are the standard ones.',
+  'charts.lang.note.bazi':
+    '八字 terms are Chinese by nature, so they stay in Chinese here; English adds a gloss to the ten gods and the elements.',
+  'charts.lang.note.western':
+    'The chart-data pack in use has no names in this language for some bodies or aspects; those show in English.',
+  'charts.lang.setTitle': 'Language',
+  'charts.lang.setLabel': 'Language of the charts',
+  'charts.lang.setHint':
+    'Used for the words of the charts (star and palace names, planets and signs, 八字 terms, table headings and notes) and as the default of “Copy as Markdown” and of the chart variables in prompts. It does not change the interface; you can also change it on the entry page. In an English interface, “Same as interface” keeps the 紫微 names Chinese, because the English names are a free translation.',
+
   // Copy as Markdown
   'charts.copy.button': 'Copy as Markdown',
   'charts.copy.lang': 'Language of the copied text',
-  'charts.copy.langAuto': 'Interface language',
+  'charts.copy.langAuto': 'Same as chart language',
   'charts.copy.confirmTitle': 'Copy this chart as text?',
   'charts.copy.confirmBody':
     'The text holds the birth data and the calculated chart of {name}. It goes to your clipboard and leaves Seshatlas from there. Seshatlas records the copy under “What has left the system about this entry”: when, which chart, the date it was read at, the language and the redaction profile. The record does not hold the text.',
@@ -226,8 +242,6 @@ export default {
   'charts.set.genderOther.female': 'Female chart',
   'charts.set.genderOther.male': 'Male chart',
   'charts.set.language': 'Language of star and palace names',
-  'charts.set.languageHint':
-    'Used in the charts and in the copied text. English names are a free translation by the chart library, so they are never the default.',
   'charts.set.language.auto':
     'Automatic: Traditional with the Traditional Chinese interface, else Simplified',
   'charts.set.language.zh-CN': '简体中文',

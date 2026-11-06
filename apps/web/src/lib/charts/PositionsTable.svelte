@@ -3,15 +3,17 @@
   // scroll region. Signs and degrees as calculated; a house column appears when the natal houses were
   // calculated. Nothing is read into them.
   import type { BodyPosition } from '@seshatlas/core';
-  import { t } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
   import { bodyName, type WesternLabels } from './labels.js';
+  import { chartLang, chartT } from './language.js';
 
   let {
     positions,
     caption,
     labels,
   }: { positions: readonly BodyPosition[]; caption: string; labels?: WesternLabels } = $props();
+  const t = chartT();
+  const lang = chartLang();
 
   // A natal table has `house`; a transit table has `natal_house` (the natal house the body is passing through).
   const house = (p: BodyPosition) => p.house ?? p.natal_house;
@@ -34,7 +36,7 @@
     <tbody>
       {#each positions as p (p.body)}
         <tr>
-          <th scope="row">{bodyName(labels, p.body)}</th>
+          <th scope="row">{bodyName(labels, p.body, lang())}</th>
           <td>{t(`sky.sign.${p.sign}`)}</td>
           <td>{t('charts.we.deg', { degree: p.degree.toFixed(2) })}</td>
           {#if housed}<td>{house(p) ?? ''}</td>{/if}

@@ -149,7 +149,9 @@ async function world(w: World = {}) {
         return out;
       };
       const orbs = merge(stored?.western?.orbs, body.western?.orbs) as Record<string, number>;
+      const language = body.language === undefined ? stored?.language : body.language;
       stored = {
+        ...(language ? { language } : {}),
         ziwei: merge(stored?.ziwei, body.ziwei),
         bazi: merge(stored?.bazi, body.bazi),
         western: { ...merge(stored?.western, body.western), orbs },
@@ -469,8 +471,10 @@ describe('ChartsSection: saving', () => {
       algorithm: null,
       fix_leap: null,
       true_solar_time: null,
-      language: 'auto',
     });
+    // the language of the charts sits beside the groups (ADR-0058), not in the ziwei one
+    expect(body.language).toBe('auto');
+    expect(body.ziwei).not.toHaveProperty('language');
     expect(body.bazi).toMatchObject({
       school: null,
       yun_method: null,
@@ -583,6 +587,35 @@ describe('ChartsSection: saving', () => {
     expect(orb).toHaveAttribute('aria-invalid', 'true');
     expect(orb).toHaveFocus();
     expect(api.callsTo('PATCH /api/settings/charts')).toHaveLength(0);
+  });
+});
+
+describe('ChartsSection: the language of the charts', () => {
+  it('is one choice for every chart, marks the default and saves beside the groups', async () => {
+    const api = await world();
+    render(ChartsSection);
+    const user = userEvent.setup({ delay: null });
+    const r = await region();
+    const language = r.getByRole('combobox', { name: 'Language of the charts' });
+    expect(language).toHaveValue('auto');
+    expect(language).toHaveAccessibleDescription(/does not change the interface/);
+    expect(
+      within(language)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Same as interface (default)', 'English', '简体中文', '繁體中文']);
+    await user.selectOptions(language, 'zh-CN');
+    await user.click(saveButton());
+    await waitFor(() => expect(api.callsTo('PATCH /api/settings/charts')).toHaveLength(1));
+    expect(patched(api).language).toBe('zh-CN');
+    await waitFor(() => expect(settings.current?.charts?.language).toBe('zh-CN'));
+  });
+
+  it('shows a language set before it existed (ziwei.language) as the choice', async () => {
+    await world({ stored: { ziwei: { language: 'zh-TW' } } });
+    render(ChartsSection);
+    const r = await region();
+    expect(r.getByRole('combobox', { name: 'Language of the charts' })).toHaveValue('zh-TW');
   });
 });
 

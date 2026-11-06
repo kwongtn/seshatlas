@@ -4,8 +4,9 @@
   // names are the calculation's own (its language, `lang` below); the labels follow the interface.
   import type { ZiweiPayload } from '@seshatlas/core';
   import Segmented from '../components/Segmented.svelte';
-  import { type MessageKey, t } from '../i18n/index.svelte.js';
+  import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import { chartT } from './language.js';
   import { neighbour, PALACE_CELL, palacesFromSoul, ziweiText } from './payload.js';
   import StackedRows from './StackedRows.svelte';
 
@@ -19,6 +20,7 @@
     /** The name of a school of a pack (id@version); the id when it is not known. */
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
   } = $props();
+  const t = chartT();
 
   const KEY = 'seshatlas.charts.ziwei.view';
   type View = 'table' | 'grid';

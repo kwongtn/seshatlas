@@ -26,8 +26,8 @@ export type CopyLanguage = 'auto' | 'zh-CN' | 'zh-TW' | 'en';
 
 export type ServerCopyLanguage = 'zh-CN' | 'zh-TW' | 'en';
 
-/** The language the server renders the copy in; `auto` follows the interface language (English where that has no chart text). */
-export function copyLanguage(language: CopyLanguage, uiLocale: string): ServerCopyLanguage {
-  const want = language === 'auto' ? uiLocale : language;
+/** The language the server renders the copy in; `auto` follows the chart language (ADR-0058; English where that has no chart text). */
+export function copyLanguage(language: CopyLanguage, chartLocale: string): ServerCopyLanguage {
+  const want = language === 'auto' ? chartLocale : language;
   return want === 'zh-CN' || want === 'zh-TW' ? want : 'en';
 }

@@ -56,7 +56,7 @@
   );
   let ageDivide = $state<Z['age_divide'] | ''>(asEnum('ziwei.age_divide', v0.ziwei.age_divide));
   let genderOther = $state<'none' | 'female' | 'male'>(v0.ziwei.gender_other_as ?? 'none');
-  let language = $state<Z['language']>(v0.ziwei.language);
+  let language = $state<ChartSettingsView['language']>(v0.language);
 
   let bSchool = $state(v0.bazi.school ?? '');
   let yunMethod = $state<'three_days' | 'minute' | ''>(
@@ -206,6 +206,7 @@
     busy = true;
     error = null;
     const body: ChartSettingsInput = {
+      language,
       ziwei: {
         school: zSchool || null,
         algorithm: algorithm || null,
@@ -215,7 +216,6 @@
         horoscope_divide: horoscopeDivide || null,
         age_divide: ageDivide || null,
         gender_other_as: genderOther === 'none' ? null : genderOther,
-        language,
       },
       bazi: {
         school: bSchool || null,
@@ -260,6 +260,21 @@
 {/snippet}
 
 <SettingsSection id="charts" title={t('charts.set.title')} lead={t('charts.set.lead')} onsave={save} {busy} {error}>
+  <fieldset class="group">
+    <legend>{t('charts.lang.setTitle')}</legend>
+    <Select
+      label={t('charts.lang.setLabel')}
+      hint={t('charts.lang.setHint')}
+      bind:value={language}
+      options={[
+        mark('auto', t('charts.lang.auto'), DEFAULTS.language),
+        mark('en', 'English', DEFAULTS.language),
+        mark('zh-CN', '简体中文', DEFAULTS.language),
+        mark('zh-TW', '繁體中文', DEFAULTS.language),
+      ]}
+    />
+  </fieldset>
+
   <fieldset class="group">
     <legend>{t('charts.set.ziwei')}</legend>
     {@render packLine(ziweiPack)}
@@ -335,14 +350,6 @@
         mark('female', t('charts.set.genderOther.female'), DEFAULTS.ziwei.gender_other_as ?? 'none'),
         mark('male', t('charts.set.genderOther.male'), DEFAULTS.ziwei.gender_other_as ?? 'none'),
       ]}
-    />
-    <Select
-      label={t('charts.set.language')}
-      hint={t('charts.set.languageHint')}
-      bind:value={language}
-      options={(['auto', 'zh-CN', 'zh-TW', 'en'] as const).map((v) =>
-        mark(v, t(`charts.set.language.${v}` as MessageKey), DEFAULTS.ziwei.language),
-      )}
     />
     <p class="meta">
       {t('charts.set.lateZi')} <a href="#context">{t('charts.set.lateZiLink')}</a>

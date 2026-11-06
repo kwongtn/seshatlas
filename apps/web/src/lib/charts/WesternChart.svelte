@@ -5,11 +5,12 @@
   // missing the page says what and where to fix it; it never guesses. Nothing here interprets the chart.
   import type { HousesState, WesternPayload } from '@seshatlas/core';
   import Switch from '../components/Switch.svelte';
-  import { type MessageKey, t } from '../i18n/index.svelte.js';
+  import type { MessageKey } from '../i18n/index.svelte.js';
   import AspectsTable from './AspectsTable.svelte';
   import ChartWheel from './ChartWheel.svelte';
   import HousesTable from './HousesTable.svelte';
   import { aspectName, bodyName, pickName } from './labels.js';
+  import { chartLang, chartT } from './language.js';
   import PositionsTable from './PositionsTable.svelte';
 
   interface Props {
@@ -21,6 +22,8 @@
     houseState?: HousesState | null | undefined;
   }
   let { payload, asOf, birthHref, houseState }: Props = $props();
+  const t = chartT();
+  const lang = chartLang();
 
   const KEY = 'seshatlas.charts.western.wheel';
   let wheel = $state(true);
@@ -87,7 +90,7 @@
     out.push(`${t('charts.set.zodiac')}: ${zodiac}`);
     out.push(`${t('charts.set.node')}: ${word('charts.set.node.', o.node)}`);
     out.push(`${t('charts.set.lilith')}: ${word('charts.set.lilith.', o.lilith)}`);
-    out.push(`${t('charts.set.orbPreset')}: ${pickName(labels?.preset) ?? o.orb_preset}`);
+    out.push(`${t('charts.set.orbPreset')}: ${pickName(labels?.preset, lang()) ?? o.orb_preset}`);
     out.push(`${t('charts.set.minor')}: ${t(o.minor_aspects ? 'charts.yes' : 'charts.no')}`);
     out.push(`${t('charts.we.pack')}: ${o.pack ?? t('charts.we.packBuiltIn')}`);
     const e = payload.ephemeris;
@@ -96,7 +99,7 @@
   });
   const orbs = $derived(
     Object.entries(payload.options.orbs)
-      .map(([k, v]) => `${aspectName(labels, k)} ${v}°`)
+      .map(([k, v]) => `${aspectName(labels, k, lang())} ${v}°`)
       .join(', ') || (payload.options.body_orbs ? t('charts.we.orbsByBody') : ''),
   );
 
@@ -141,7 +144,7 @@
         <h4>{t('charts.we.left')}</h4>
         <ul>
           {#each left as u (u.id)}
-            <li>{t('charts.we.leftItem', { name: bodyName(labels, u.id), reason: u.reason })}</li>
+            <li>{t('charts.we.leftItem', { name: bodyName(labels, u.id, lang()), reason: u.reason })}</li>
           {/each}
         </ul>
       </div>

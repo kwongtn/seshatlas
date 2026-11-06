@@ -7,7 +7,7 @@ import { i18n, zhText } from '../i18n/index.svelte.js';
 type Names = Readonly<Record<string, string>>;
 export type WesternLabels = WesternPayload['labels'] | undefined;
 
-/** A name in the interface language: the locale's own, a Traditional rendering of the Simplified one, English, then any. */
+/** A name in the interface language (or `locale`, a chart language): the locale's own, a Traditional rendering of the Simplified one, English, then any. */
 export function pickName(
   names: Names | undefined,
   locale: string = i18n.locale,
@@ -22,15 +22,21 @@ export function pickName(
   );
 }
 
-export const bodyName = (labels: WesternLabels, id: string): string =>
-  pickName(labels?.bodies[id] ?? DEFAULT_WESTERN_DATA.bodies.find((b) => b.id === id)?.names) ?? id;
+export const bodyName = (labels: WesternLabels, id: string, locale?: string): string =>
+  pickName(
+    labels?.bodies[id] ?? DEFAULT_WESTERN_DATA.bodies.find((b) => b.id === id)?.names,
+    locale,
+  ) ?? id;
 
 /** Aspect names are written lower-case in the pack data ("square"); the interface shows them capitalised. */
-export const capitalized = (name: string): string =>
-  name.charAt(0).toLocaleUpperCase(i18n.locale) + name.slice(1);
+export const capitalized = (name: string, locale: string = i18n.locale): string =>
+  name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 
-export const aspectName = (labels: WesternLabels, id: string): string =>
+export const aspectName = (labels: WesternLabels, id: string, locale?: string): string =>
   capitalized(
-    pickName(labels?.aspects[id] ?? DEFAULT_WESTERN_DATA.aspects.find((a) => a.id === id)?.names) ??
-      id,
+    pickName(
+      labels?.aspects[id] ?? DEFAULT_WESTERN_DATA.aspects.find((a) => a.id === id)?.names,
+      locale,
+    ) ?? id,
+    locale,
   );

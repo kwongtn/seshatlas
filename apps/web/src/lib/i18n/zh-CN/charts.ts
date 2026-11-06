@@ -157,9 +157,23 @@ export default {
   'charts.aspect.trine': '三分相',
   'charts.aspect.opposition': '对分相',
 
+  // 排盘语言（ADR-0058）
+  'charts.lang.label': '排盘语言',
+  'charts.lang.auto': '与界面相同',
+  'charts.lang.changed': '排盘语言：{language}。',
+  'charts.lang.failed': '排盘语言没有保存成功，没有任何改动。',
+  'charts.lang.note.ziwei': '英文的星曜与宫位名称是排盘库的意译，中文名称才是通行的叫法。',
+  'charts.lang.note.bazi': '八字术语本身就是中文，所以这里保持中文；英文只为十神和五行加上注释。',
+  'charts.lang.note.western':
+    '正在使用的排盘数据包里，部分星体或相位没有这种语言的名称，这些名称显示为英文。',
+  'charts.lang.setTitle': '语言',
+  'charts.lang.setLabel': '排盘的语言',
+  'charts.lang.setHint':
+    '用于排盘中的文字（星曜与宫位名称、行星与星座、八字术语、表头和说明），也是“复制为 Markdown”和提示词中排盘变量的默认语言。它不会改变界面语言；在条目页也可以直接切换。英文界面下选“与界面相同”时，紫微的名称仍用中文，因为英文名称是意译。',
+
   'charts.copy.button': '复制为 Markdown',
   'charts.copy.lang': '复制文字的语言',
-  'charts.copy.langAuto': '界面语言',
+  'charts.copy.langAuto': '与排盘语言相同',
   'charts.copy.confirmTitle': '把这张盘复制为文字？',
   'charts.copy.confirmBody':
     '这段文字包含 {name} 的出生资料和算出的排盘。它会进入你的剪贴板，从那里离开 Seshatlas。Seshatlas 会在“关于这个条目，有哪些内容离开了系统”里记录这次复制：时间、哪张盘、推算日期、语言和脱敏方式；记录里不含文字本身。',
@@ -212,7 +226,6 @@ export default {
   'charts.set.genderOther.female': '女命',
   'charts.set.genderOther.male': '男命',
   'charts.set.language': '星曜与宫位名称的语言',
-  'charts.set.languageHint': '用于排盘和复制出来的文字。英文名称是排盘库的意译，所以从不作为默认。',
   'charts.set.language.auto': '自动：繁体中文界面用繁体，其余用简体',
   'charts.set.language.zh-CN': '简体中文',
   'charts.set.language.zh-TW': '繁體中文',
@@ -337,7 +350,8 @@ export default {
     '处理办法：使用官方 Docker 镜像，或带原生模块构建，让瑞士星历能够加载，然后重启。',
   'charts.eph.fixFiles': '处理办法：删除或替换下面标为“被拒绝”的文件，然后重启服务器。',
   'charts.eph.filesTitle': '数据文件',
-  'charts.eph.years': '行星和月亮在 {planets} 这些年份里按数据文件计算。凯龙星和小行星：{asteroids}。',
+  'charts.eph.years':
+    '行星和月亮在 {planets} 这些年份里按数据文件计算。凯龙星和小行星：{asteroids}。',
   'charts.eph.range': '{from} 年至 {to} 年',
   'charts.eph.rangeSep': '、',
   'charts.eph.yearsNone': '没有年份',

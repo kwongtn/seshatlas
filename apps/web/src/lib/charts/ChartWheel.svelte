@@ -3,8 +3,9 @@
   // planets and points at their longitudes, and the aspect lines. It only shows calculations; the SVG is
   // hidden from assistive technology because the tables below the chart hold every number.
   import { type WesternPayload, ZODIAC_SIGNS } from '@seshatlas/core';
-  import { i18n, type MessageKey, t } from '../i18n/index.svelte.js';
-  import { aspectName } from './labels.js';
+  import type { MessageKey } from '../i18n/index.svelte.js';
+  import { aspectName, pickName } from './labels.js';
+  import { chartLang, chartT } from './language.js';
   import {
     aspectKind,
     BODY_GLYPHS,
@@ -25,13 +26,14 @@
 
   let { payload }: { payload: WesternPayload } = $props();
   const uid = $props.id();
+  const t = chartT();
+  const lang = chartLang();
 
   /** Markers closer than this (degrees) are nudged apart: about one text line at the inner end of a label. */
   const MIN_GAP = 7.5;
 
   function nameOf(table: WesternPayload['labels']['bodies'], id: string): string {
-    const names = table[id];
-    return names?.[i18n.locale] ?? names?.en ?? id;
+    return pickName(table[id], lang()) ?? id;
   }
 
   const wheel = $derived.by(() => {
@@ -135,7 +137,7 @@
       .map(({ id }) => ({
         id,
         kind: aspectKind(id),
-        name: aspectName(payload.labels, id),
+        name: aspectName(payload.labels, id, lang()),
       }));
 
     return { signs, houses, angleSpokes, markers, aspects, legend };

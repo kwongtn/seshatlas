@@ -1,10 +1,11 @@
 <script lang="ts">
   // The twelve house cusps of the natal chart: house number, the sign the cusp falls in and the degrees in it.
   import type { HouseCusp } from '@seshatlas/core';
-  import { t } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import { chartT } from './language.js';
 
   let { cusps, caption }: { cusps: readonly HouseCusp[]; caption: string } = $props();
+  const t = chartT();
 </script>
 
 <ScrollRegion label={caption} hint={t('charts.scroll')}>

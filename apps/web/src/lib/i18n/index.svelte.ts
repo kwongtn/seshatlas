@@ -89,19 +89,25 @@ export async function setUiLocale(locale: CatalogLocale): Promise<void> {
   await loadLocale(locale).catch(() => {});
 }
 
-export function t(key: MessageKey, params?: Params): string {
+/** `t` in a given locale (the chart region reads in its own language, ADR-0058); the interface keeps `t`. */
+export function tIn(locale: CatalogLocale, key: MessageKey, params?: Params): string {
   void arrived;
-  let src = catalogs[current][key];
-  if (src === undefined && current === 'zh-TW') {
+  let src = catalogs[locale][key];
+  if (src === undefined && locale === 'zh-TW') {
     // A key the generator has not converted yet: the Simplified text, converted on the spot.
     const zh = catalogs['zh-CN'][key];
     if (zh !== undefined) src = toHant ? toHant(zh) : zh;
   }
-  return formatMessage(src ?? catalogs.en[key] ?? key, params, current);
+  return formatMessage(src ?? catalogs.en[key] ?? key, params, locale);
+}
+
+export function t(key: MessageKey, params?: Params): string {
+  return tIn(current, key, params);
 }
 
 /** Simplified-only text (the lunar calendar's names) as the interface language shows it. */
 export function zhText(text: string, locale: CatalogLocale | string = current): string {
+  void arrived; // the Traditional table may arrive after the first paint
   return locale === 'zh-TW' && toHant ? toHant(text) : text;
 }
 
