@@ -248,6 +248,32 @@ describe('the preview', () => {
     expect(within(dialog).getByRole('button', { name: 'Download SVG' })).toBeDisabled();
     expect(exports()).toHaveLength(1);
   });
+
+  it('keeps focus inside the dialog when "Stop waiting" and "Try again" go away (review P2)', async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    await setup({
+      handler: () => {
+        calls += 1;
+        if (calls === 1)
+          return new Response(JSON.stringify(refusal('RATE_LIMITED', 'EXPORT_BUSY').toProblem()), {
+            status: 429,
+            headers: { 'content-type': 'application/problem+json', 'retry-after': '30' },
+          });
+        return answer('seshatlas-western-wheel-2026-11-05-preview.svg');
+      },
+    });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    // The button the user pressed is removed: focus must not fall to the page behind the dialog.
+    await user.click(await within(dialog).findByRole('button', { name: 'Stop waiting' }));
+    const retry = await within(dialog).findByRole('button', { name: 'Try again' });
+    await waitFor(() => expect(retry).toHaveFocus());
+    await user.click(retry);
+    await within(dialog).findByRole('img');
+    expect(document.activeElement).not.toBe(document.body);
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+  });
 });
 
 describe('Download', () => {

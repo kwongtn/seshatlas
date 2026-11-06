@@ -191,6 +191,27 @@
     );
   });
 
+  /**
+   * A button that goes away while it has focus ("Stop waiting", "Try again") would leave focus on the page behind the dialog,
+   * where a keyboard or screen-reader user is lost (review P2). When that happens, focus goes to the next sensible control: the
+   * retry button of the problem now shown, else the checked choice of the first group.
+   */
+  function keepFocus() {
+    void tick().then(() => {
+      const now = document.activeElement;
+      if (now && now !== document.body) return;
+      const root = grid;
+      (
+        root?.querySelector<HTMLElement>('.stage [role="alert"] button') ??
+        root?.querySelector<HTMLElement>('input:checked')
+      )?.focus();
+    });
+  }
+  // The same when "Stop waiting" disappears because the wait ended by itself.
+  $effect(() => {
+    if (!waiting) untrack(keepFocus);
+  });
+
   function closed() {
     open = false;
     fresh = true;
@@ -215,6 +236,7 @@
       status = 'failed';
     }
     waiting = false;
+    keepFocus();
   }
 
   function save(file: FileAnswer, ext: string) {
@@ -452,7 +474,7 @@
                   <p class="fixes">{#each reason.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
                 {/if}
                 {@render glyphFixes(reason)}
-                {#if !reason.refusal}<Button size="sm" onclick={() => nonce++}>{t('common.retry')}</Button>{/if}
+                {#if !reason.refusal}<Button size="sm" onclick={() => { nonce++; keepFocus(); }}>{t('common.retry')}</Button>{/if}
               </div>
             {/if}
           </div>
