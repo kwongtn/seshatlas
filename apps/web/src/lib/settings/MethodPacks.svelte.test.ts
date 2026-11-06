@@ -293,4 +293,31 @@ describe('MethodPacks: chart-data packs', () => {
       expect(await axeViolations()).toEqual([]);
     },
   );
+
+  it('lists chart styles under Appearance, with no "Use this one" (they are chosen per family in Settings > Charts)', async () => {
+    const style = (id: string, name: string, over: Partial<MethodSummary> = {}): MethodSummary => ({
+      id,
+      name,
+      version: '1.0.0',
+      ref: `${id}@1.0.0`,
+      adapter: 'chart-style',
+      input_kind: 'chart',
+      source: 'builtin',
+      license_spdx: 'CC0-1.0',
+      ...over,
+    });
+    await server([
+      builtin,
+      style('chart-style-default', 'Parchment', { default: true, active: true }),
+      style('chart-style-print', 'Print'),
+    ]);
+    render(MethodPacks);
+    const region = within(await screen.findByRole('region', { name: 'Method packs' }));
+    expect(region.getByRole('heading', { level: 3, name: 'Appearance' })).toBeInTheDocument();
+    expect(region.getByRole('heading', { level: 4, name: 'Print' })).toBeInTheDocument();
+    expect(region.queryByRole('button', { name: /Use this one: (Print|Parchment)/ })).toBeNull();
+    expect(
+      region.getByText('Chart styles are chosen in Settings, Charts, Appearance.'),
+    ).toBeInTheDocument();
+  });
 });

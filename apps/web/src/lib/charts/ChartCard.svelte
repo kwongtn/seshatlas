@@ -28,6 +28,7 @@
   import { baziPayload, palacesFromSoul, westernPayload, ziweiPayload } from './payload.js';
   import SceneSvg from './SceneSvg.svelte';
   import { westernScene, ziweiScene } from './scene-words.js';
+  import { chartStyle } from './style.svelte.js';
 
   let {
     entity,
@@ -107,11 +108,17 @@
     'aspect-grid': false,
     transit: false,
   } as const;
+  const style = $derived(chartStyle(we ? 'western' : zw ? 'ziwei' : 'bazi', lang()));
   const scene = $derived.by(() => {
     try {
-      if (we) return westernScene(we, tc, lang(), 'glyphs', WHEEL);
-      if (zw) return ziweiScene(zw, tc, lang() === 'en');
-      if (bz) return buildBaziPillarsScene(bz, { strings: strings(), language: gloss() });
+      if (we) return westernScene(we, tc, lang(), 'glyphs', WHEEL, style);
+      if (zw) return ziweiScene(zw, tc, lang() === 'en', undefined, { style });
+      if (bz)
+        return buildBaziPillarsScene(bz, {
+          strings: strings(),
+          language: gloss(),
+          ...(style ? { style } : {}),
+        });
     } catch {
       // A refused text leaves the facts, which are the record, and no picture.
     }
@@ -216,7 +223,7 @@
       </div>
     {:else}
       <div class="body">
-        {#if scene}<div class="pic"><SceneSvg {scene} decorative /></div>{/if}
+        {#if scene}<div class="pic"><SceneSvg {scene} palette={style?.palette ?? null} decorative /></div>{/if}
         <div class="side" lang={lang()}>
           <dl class="facts">
             {#each facts as f (f.label)}

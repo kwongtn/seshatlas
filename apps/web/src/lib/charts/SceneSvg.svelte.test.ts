@@ -7,9 +7,11 @@ import type { WesternPayload } from '@seshatlas/core';
 import {
   buildWesternScene,
   makeScene,
+  type Palette,
   type Scene,
   sceneKeys,
   sceneToSvg,
+  TONES,
   WESTERN_STRINGS_EN,
 } from '@seshatlas/core/chartviz';
 import { render } from '@testing-library/svelte';
@@ -262,5 +264,50 @@ describe('SceneSvg', () => {
     } finally {
       delete document.documentElement.dataset.theme;
     }
+  });
+});
+
+describe('a chart style palette (ADR-0075)', () => {
+  const palette = Object.fromEntries(
+    TONES.map((t) => [t, { light: '#112233', dark: '#ddeeff', print: '#000000' }]),
+  ) as unknown as Palette;
+
+  it('without one, a tone is the app token and nothing is set on the picture', () => {
+    const { container } = render(SceneSvg, { scene: sceneOf(), decorative: true });
+    const svg = container.querySelector('svg') as SVGSVGElement;
+    expect(svg.style.length).toBe(0);
+    expect(container.innerHTML).not.toContain('--t-');
+    expect(container.querySelector('[data-key="western.face"]')?.getAttribute('stroke')).toBe(
+      'var(--c-line-strong)',
+    );
+  });
+
+  it('with one, each tone reads its own property with the token behind it, set from script as light-dark()', () => {
+    const { container } = render(SceneSvg, { scene: sceneOf(), palette, decorative: true });
+    const svg = container.querySelector('svg') as SVGSVGElement;
+    expect(svg.style.getPropertyValue('--t-ink')).toBe('light-dark(#112233, #ddeeff)');
+    expect(svg.style.getPropertyValue('--t-fill-sign-alt')).toBe('light-dark(#112233, #ddeeff)');
+    expect(svg.style.getPropertyValue('--t-aspect-sextile')).not.toBe('');
+    expect(container.querySelector('[data-key="western.face"]')?.getAttribute('stroke')).toBe(
+      'var(--t-line-strong, var(--c-line-strong))',
+    );
+    // Only colours: no script, no markup from the palette.
+    expect(container.querySelectorAll('script, style, img')).toHaveLength(0);
+  });
+
+  it('can be fixed to one theme, and is taken off when the palette goes', async () => {
+    const view = render(SceneSvg, {
+      scene: sceneOf(),
+      palette,
+      paletteTheme: 'print',
+      decorative: true,
+    });
+    const svg = view.container.querySelector('svg') as SVGSVGElement;
+    expect(svg.style.getPropertyValue('--t-ink')).toBe('#000000');
+    await view.rerender({ scene: sceneOf(), palette: null, decorative: true });
+    expect(svg.style.getPropertyValue('--t-ink')).toBe('');
+    expect(view.container.querySelector('[data-key="western.face"]')?.getAttribute('stroke')).toBe(
+      'var(--c-line-strong)',
+    );
   });
 });

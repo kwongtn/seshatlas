@@ -44,7 +44,7 @@
         // The heading is the built-in's name ("I Ching"); `inUse` is what new readings use.
         return {
           adapter,
-          title: builtin?.name ?? adapter,
+          title: adapter === 'chart-style' ? t('charts.style.title') : (builtin?.name ?? adapter),
           items: sorted,
           inUse: sorted.find((m) => m.active) ?? builtin,
         };
@@ -85,7 +85,7 @@
                 <code>{m.version}</code>
                 <span class="badges">
                   <Badge>{t(`settings.packs.source.${m.source}`)}</Badge>
-                  {#if inUse}<Badge tone="success" icon="check">{t('settings.packs.methods.active')}</Badge>{/if}
+                  {#if inUse && g.adapter !== 'chart-style'}<Badge tone="success" icon="check">{t('settings.packs.methods.active')}</Badge>{/if}
                 </span>
               </div>
               {#if m.license_spdx || m.locales?.length || m.schools?.length || m.presets?.length}
@@ -96,7 +96,7 @@
                   {#if m.presets?.length}<span>{t('settings.packs.methods.presets', { list: m.presets.map((x) => x.name).join(', ') })}</span>{/if}
                 </p>
               {/if}
-              {#if !inUse}
+              {#if !inUse && g.adapter !== 'chart-style'}
                 <Button
                   size="sm"
                   loading={choosing === m.id}
@@ -112,6 +112,7 @@
       </div>
     {/each}
     {#if groups.some((g) => CHART_ADAPTERS.includes(g.adapter))}<p class="note">{t('settings.packs.methods.chartNote')}</p>{/if}
+    {#if groups.some((g) => g.adapter === 'chart-style')}<p class="note">{t('charts.style.packsNote')}</p>{/if}
   </SettingsSection>
 {/if}
 

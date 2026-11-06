@@ -6,6 +6,7 @@
   // 年月日时 or right to left 时日月年, a choice kept on this device.
   import type { BaziPayload } from '@seshatlas/core';
   import { buildBaziPillarsScene } from '@seshatlas/core/chartviz';
+  import { untrack } from 'svelte';
   import Segmented from '../components/Segmented.svelte';
   import {
     CYCLES_SHOWN,
@@ -19,6 +20,7 @@
   import { frameBox, readStored, writeStored } from './figure.js';
   import { pictureState } from './picture-state.svelte.js';
   import SceneFigure from './SceneFigure.svelte';
+  import { chartStyle } from './style.svelte.js';
 
   let {
     payload,
@@ -39,6 +41,13 @@
   const ORDER_KEY = 'seshatlas.charts.bazi.order';
   type Order = 'ltr' | 'rtl';
   let order = $state<Order>(readStored(ORDER_KEY) === 'rtl' ? 'rtl' : 'ltr');
+  // The chart style (ADR-0075): its look, and its column order as the start when the person has not chosen one here.
+  const style = $derived(chartStyle('bazi', gloss()));
+  const styled = untrack(() => readStored(ORDER_KEY) === null);
+  $effect(() => {
+    const o = style?.layout['bazi.order'];
+    if (styled && (o === 'rtl' || o === 'ltr')) order = o;
+  });
   // What this picture shows now, for "Save as a picture" (ADR-0073).
   const picture = pictureState();
   $effect(() => {
@@ -51,7 +60,12 @@
 
   const scene = $derived.by(() => {
     try {
-      return buildBaziPillarsScene(payload, { strings: strings(), language: gloss(), order });
+      return buildBaziPillarsScene(payload, {
+        strings: strings(),
+        language: gloss(),
+        order,
+        ...(style ? { style } : {}),
+      });
     } catch {
       return null; // a refused text leaves the tables, which are the record, and no picture
     }
@@ -90,6 +104,7 @@
   {#if scene}
     <SceneFigure
       {scene}
+      palette={style?.palette ?? null}
       caption={t('charts.bzp.caption')}
       {tableId}
       {marks}

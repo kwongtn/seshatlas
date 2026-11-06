@@ -10,6 +10,7 @@
   import Skeleton from '../components/Skeleton.svelte';
   import { t } from '../i18n/index.svelte.js';
   import { loadMethodData, loadMethods } from '../methods/api.js';
+  import ChartStyles from './ChartStyles.svelte';
   import ChartsForm from './ChartsForm.svelte';
   import SettingsSection from './SettingsSection.svelte';
 
@@ -32,6 +33,7 @@
 
 {#if load.data}
   <ChartsForm {...load.data} />
+  <ChartStyles methods={load.data.methods} />
 {:else}
   <SettingsSection id="charts" title={t('charts.set.title')} lead={t('charts.set.lead')}>
     {#if load.error}

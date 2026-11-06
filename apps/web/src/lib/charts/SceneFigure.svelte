@@ -6,7 +6,7 @@
   // forced-colours styles. The caller supplies what only it knows: the scene, the marks with the text of their table
   // row, and `navigate` (where an arrow key leads). Nothing is pinned by default: nothing is chosen for the person
   // (P1, P10). The picture never carries a fact the table twin lacks.
-  import type { LayerName, Scene } from '@seshatlas/core/chartviz';
+  import type { LayerName, Palette, Scene } from '@seshatlas/core/chartviz';
   import type { Snippet } from 'svelte';
   import Button from '../components/Button.svelte';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
@@ -28,6 +28,8 @@
   type LayerToggle = { name: LayerName; label: string; on?: boolean };
   type Props = {
     scene: Scene;
+    /** The colours of the chart style in use (ADR-0075); null: the app's tokens. */
+    palette?: Palette | null;
     /** The visible caption (and the name of the scrolling region). */
     caption: string;
     /** The id of the table twin (or its block): the skip link leads there. */
@@ -61,6 +63,7 @@
   };
   let {
     scene,
+    palette = null,
     caption,
     tableId,
     marks,
@@ -236,6 +239,7 @@
     <div class="stage z{zoom}" bind:this={stage}>
       <SceneSvg
         {scene}
+        {palette}
         activeKey={active}
         linkedKeys={lit}
         {hiddenLayers}

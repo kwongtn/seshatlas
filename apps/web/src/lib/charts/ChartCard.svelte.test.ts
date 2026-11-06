@@ -3,7 +3,8 @@
 // words and the exact fix link; the link that opens the Charts section on the chart; axe in English and Chinese.
 import type { ChartState, EntityView } from '@seshatlas/core';
 import { AppError } from '@seshatlas/core';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { TONE_PALETTE, TONES } from '@seshatlas/core/chartviz';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
@@ -17,6 +18,26 @@ import { lastChart, syncLastChart } from './last-chart.svelte.js';
 import { ASOF, allOk, blocked, chartsFixture, ok, westernWithHouses } from './test-fixtures.js';
 
 const TZ = 'Asia/Kuala_Lumpur';
+
+/** What `GET /api/methods/chart-style-print/data` answers: the canonical parts, here a palette with a red ink and a wider line. */
+const PRINT_STYLE = {
+  id: 'chart-style-print',
+  name: 'Print',
+  version: '1.0.0',
+  ref: 'chart-style-print@1.0.0',
+  adapter: 'chart-style',
+  input_kind: 'chart' as const,
+  source: 'builtin' as const,
+  data: {
+    palette: Object.fromEntries(
+      TONES.map((t) => [
+        t,
+        { ...TONE_PALETTE[t], light: t === 'ink' ? '#7a0000' : TONE_PALETTE[t].light },
+      ]),
+    ),
+    layout: { 'stroke.scale': 2 },
+  },
+};
 
 // ---- IntersectionObserver: the card is "on screen" when a test says so ----
 let watching: { callback: IntersectionObserverCallback; target: Element }[] = [];
@@ -51,6 +72,8 @@ async function setup(
     houses?: boolean;
     fails?: AppError;
     visible?: boolean;
+    /** The chart style the person chose per family (ADR-0075); `chart-style-print` is served with a grey palette. */
+    styles?: Record<string, string>;
   } = {},
 ) {
   settingsStore.reset();
@@ -61,7 +84,12 @@ async function setup(
   }
   const entity = props.entity ?? entityView();
   const api = installFakeApi({
-    'GET /api/settings': () => settings({ ui_locale: props.locale ?? 'en' }),
+    'GET /api/settings': () =>
+      settings({
+        ui_locale: props.locale ?? 'en',
+        ...(props.styles ? { chart_styles: props.styles } : {}),
+      }),
+    'GET /api/methods/:ref/data': () => PRINT_STYLE,
     'GET /api/entities/:id/charts': ({ params }) => {
       if (props.fails) throw props.fails;
       return {
@@ -411,5 +439,35 @@ describe('words and accessibility', () => {
     const link = within(card()).getByRole('link', { name: 'Open charts' });
     await userEvent.tab();
     expect(link).toHaveFocus();
+  });
+});
+
+describe('the chart style the person chose (ADR-0075)', () => {
+  it("draws with the tokens when no style is chosen, and with the style's palette and widths when one is", async () => {
+    await setup();
+    const plain = card();
+    await waitFor(() =>
+      expect(plain.querySelector('svg [data-key="western.body.sun"]')).not.toBeNull(),
+    );
+    const wide = (el: Element | null) => Number(el?.getAttribute('stroke-width'));
+    const ring = plain.querySelector('svg [data-key="western.face"]');
+    expect(ring?.getAttribute('stroke')).toBe('var(--c-line-strong)');
+    const base = wide(ring);
+    cleanup();
+
+    await setup({ styles: { western: 'chart-style-print' } });
+    const styled = card();
+    // The style arrives after the card is drawn; the picture is then drawn again with it.
+    await waitFor(() =>
+      expect(styled.querySelector('svg')?.style.getPropertyValue('--t-ink')).toBe(
+        'light-dark(#7a0000, #ede4d4)',
+      ),
+    );
+    const face = styled.querySelector('svg [data-key="western.face"]');
+    expect(wide(face)).toBe(base * 2);
+    expect(
+      styled.querySelector('svg [data-key="western.body.sun"] [stroke]')?.getAttribute('stroke'),
+    ).toMatch(/^var\(--t-[a-z-]+, var\(--c-[a-z-]+\)\)$/);
+    // The element's own markup carries no `style`: the custom properties are set from script (CSSOM), which the CSP allows.
   });
 });

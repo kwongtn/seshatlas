@@ -10,6 +10,7 @@ import {
 import {
   buildWesternScene,
   buildZiweiScene,
+  type ChartStyle,
   type Density,
   type Scene,
   type WesternLayer,
@@ -62,6 +63,7 @@ export function westernScene(
   l: ChartLang,
   density: Density,
   layers: Record<WesternLayer, boolean>,
+  style?: ChartStyle,
 ): Scene | null {
   const natal = payload.natal?.status === 'ok' ? payload.natal : null;
   if (!natal) return null;
@@ -80,7 +82,7 @@ export function westernScene(
   );
   return buildWesternScene(
     { ...payload, labels: { ...payload.labels, bodies, aspects } },
-    { strings: westernStrings(t), density, language: l, layers },
+    { strings: westernStrings(t), density, language: l, layers, ...(style ? { style } : {}) },
   );
 }
 
@@ -213,12 +215,15 @@ export function ziweiScene(
     period?: ZiweiPeriodName;
     showGods?: boolean;
     flyFrom?: number;
+    style?: ChartStyle | undefined;
   } = {},
 ): Scene | null {
+  const { style, ...rest } = extra;
   try {
     return buildZiweiScene(ziweiSceneSource(payload, t, schoolLabel), {
       strings: ziweiStrings(t, chartEnglish, payload.options.language),
-      ...extra,
+      ...rest,
+      ...(style ? { style } : {}),
     });
   } catch {
     return null;

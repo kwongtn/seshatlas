@@ -30,6 +30,7 @@
   import { pictureState } from './picture-state.svelte.js';
   import SceneFigure from './SceneFigure.svelte';
   import { westernScene } from './scene-words.js';
+  import { chartStyle } from './style.svelte.js';
   import { type WesternTexts, westernMarks } from './western-marks.js';
 
   let {
@@ -96,6 +97,7 @@
     })),
   );
 
+  const style = $derived(chartStyle('western', lang()));
   const scene = $derived(
     westernScene(
       payload,
@@ -106,6 +108,7 @@
         WesternLayer,
         boolean
       >,
+      style,
     ),
   );
 
@@ -245,6 +248,7 @@
   <div class="wheel">
     <SceneFigure
       {scene}
+      palette={style?.palette ?? null}
       caption={t(caption)}
       {tableId}
       marks={picture.marks}

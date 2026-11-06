@@ -14,6 +14,7 @@
   import { bodyName } from './labels.js';
   import SceneFigure from './SceneFigure.svelte';
   import StackedRows from './StackedRows.svelte';
+  import { chartStyle } from './style.svelte.js';
 
   let { payload, western }: { payload: BaziPayload; western?: WesternPayload | null | undefined } =
     $props();
@@ -63,9 +64,14 @@
     })),
   );
 
+  const style = $derived(chartStyle('bazi', chart()));
   const scene = $derived.by(() => {
     try {
-      return buildBaziSkyScene(payload, western, { strings: strings(), language: chart() });
+      return buildBaziSkyScene(payload, western, {
+        strings: strings(),
+        language: chart(),
+        ...(style ? { style } : {}),
+      });
     } catch {
       return null; // a refused text leaves the table, which is the record, and no picture
     }
@@ -106,6 +112,7 @@
     {#if scene}
       <SceneFigure
         {scene}
+        palette={style?.palette ?? null}
         caption={t('charts.bzs.caption')}
         tableId="{uid}-twin"
         {marks}

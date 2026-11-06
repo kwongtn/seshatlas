@@ -5,6 +5,7 @@
   // stem-branch names are the calculation's own (its language, `lang` below); the labels follow the interface.
   import type { ZiweiPayload } from '@seshatlas/core';
   import { palaceBranch, type ZiweiPeriodName } from '@seshatlas/core/chartviz';
+  import { untrack } from 'svelte';
   import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
@@ -20,6 +21,7 @@
     ziweiOptionValue,
     ziweiScene,
   } from './scene-words.js';
+  import { chartStyle } from './style.svelte.js';
 
   let {
     payload,
@@ -150,6 +152,13 @@
   const GODS_KEY = 'seshatlas.charts.ziwei.gods';
   type Layout = 'horizontal' | 'vertical';
   let layout = $state<Layout>(readStored(LAYOUT_KEY) === 'vertical' ? 'vertical' : 'horizontal');
+  // The chart style (ADR-0075): its look, and its text direction as the starting layout when the person has not chosen one here.
+  const style = $derived(chartStyle('ziwei', chartLanguage()));
+  const styled = untrack(() => readStored(LAYOUT_KEY) === null);
+  $effect(() => {
+    const text = style?.layout['ziwei.text'];
+    if (styled && (text === 'vertical' || text === 'horizontal')) layout = text;
+  });
   let gods = $state(readStored(GODS_KEY) === 'on');
   let period = $state<ZiweiPeriodName>('natal');
   let pinned = $state<string | null>(null);
@@ -172,6 +181,7 @@
       period,
       showGods: gods,
       ...(flyFrom === undefined ? {} : { flyFrom }),
+      style,
     }),
   );
 
@@ -239,6 +249,7 @@
   {#if view === 'grid' && scene}
     <SceneFigure
       {scene}
+      palette={style?.palette ?? null}
       caption={t('charts.zw.fig.caption')}
       tableId="{uid}-twin"
       {marks}

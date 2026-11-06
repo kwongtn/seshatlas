@@ -7,11 +7,27 @@
   // put the classes `lit` and `dim` on the nodes. With `marks` (ADR-0068) the picture is interactive: an overlay
   // layer on top holds one `role="button"` group per mark (a transparent hit rectangle, the focus ring and the pin
   // ring); the events go to SceneFigure, which owns the state. Without marks it draws as before.
-  import { type Scene, type SceneNode, TONE_VAR, type Tone } from '@seshatlas/core/chartviz';
+  import {
+    type Palette,
+    type Scene,
+    type SceneNode,
+    type Theme,
+    TONE_VAR,
+    TONES,
+    type Tone,
+    toneProp,
+  } from '@seshatlas/core/chartviz';
   import type { Mark } from './figure.js';
 
   type Props = {
     scene: Scene;
+    /**
+     * The colours of a chart style (ADR-0075), or null for the app's tokens. A tone then reads its own custom property
+     * (`--t-ink`) with the token as the fallback; the properties are set from script (CSSOM, so no `style` attribute and no
+     * CSP exception), as `light-dark(light, dark)` so the theme still follows, or as one theme's colour with `paletteTheme`.
+     */
+    palette?: Palette | null;
+    paletteTheme?: Theme;
     /** A picture the tables repeat is hidden from assistive technology (a picture with marks never is). */
     decorative?: boolean;
     activeKey?: string | null;
@@ -32,6 +48,8 @@
   };
   let {
     scene,
+    palette = null,
+    paletteTheme,
     decorative = false,
     activeKey = null,
     linkedKeys = [],
@@ -53,18 +71,34 @@
   const hide = (off: boolean): Record<string, string | boolean> =>
     off ? { hidden: true, display: 'none' } : {};
 
-  const colour = (tone: Tone) => `var(${TONE_VAR[tone]})`;
+  const colour = (tone: Tone) =>
+    palette ? `var(${toneProp(tone)}, var(${TONE_VAR[tone]}))` : `var(${TONE_VAR[tone]})`;
+  let svg = $state<SVGSVGElement>();
+  $effect(() => {
+    const el = svg;
+    const p = palette;
+    const theme = paletteTheme;
+    if (!el || !p) return;
+    const set = TONES.map((tone): [string, string] => [
+      toneProp(tone),
+      theme ? p[tone][theme] : `light-dark(${p[tone].light}, ${p[tone].dark})`,
+    ]);
+    for (const [k, v] of set) el.style.setProperty(k, v);
+    return () => {
+      for (const [k] of set) el.style.removeProperty(k);
+    };
+  });
   /** Two decimals, like the file serialiser (-0 becomes 0). */
   const num = (x: number) => Math.round(x * 100) / 100 + 0;
 
-  function state(key: string): string[] {
+  function emphasis(key: string): string[] {
     if (activeKey == null) return [];
     return key === activeKey || linked.has(key) ? ['lit'] : ['dim'];
   }
   const common = (n: SceneNode) => ({
     id: `${uid}-${n.key}`,
     'data-key': n.key,
-    class: [...(n.role ? [`r-${n.role}`] : []), ...state(n.key)].join(' ') || undefined,
+    class: [...(n.role ? [`r-${n.role}`] : []), ...emphasis(n.key)].join(' ') || undefined,
   });
   const paint = (n: Exclude<SceneNode, { type: 'g' | 'text' }>) => ({
     fill: n.fill ? colour(n.fill) : 'none',
@@ -120,6 +154,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events (the picture's keyboard model is on the marks: Enter or Space pins, Esc clears) -->
 <svg
+  bind:this={svg}
   class="scene"
   class:interactive
   viewBox={scene.viewBox}
