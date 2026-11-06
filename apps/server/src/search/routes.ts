@@ -1,0 +1,224 @@
+// Global search, tags, card pages and the calendar heatmap (SPEC §8.4, §8.5).
+import {
+  type CardHit,
+  type CardPage,
+  type DeckCard,
+  epochMs,
+  type LoadedDeck,
+  orientationKeys,
+  orientationModelFor,
+  type PersonalNames,
+  parseCardRef,
+  type ReadingListQuery,
+} from '@seshatlas/core';
+import { and, count, eq, isNull, sql } from 'drizzle-orm';
+import type { z } from 'zod';
+import { personalNames } from '../annotations/names.js';
+import type { AppContext } from '../context.js';
+import { readings, readingTags, tags } from '../db/schema.js';
+import type { Handlers } from '../http/handlers.js';
+import type { Req } from '../http/request.js';
+import { notFound, uid } from '../http/util.js';
+import { meaningFor } from '../packs/meaning.js';
+import { type Installed, refOf } from '../packs/registry.js';
+import { cardView, orientationLabel, packLabel } from '../packs/views.js';
+import { listReadings } from '../readings/list.js';
+import { readingSummaries } from '../readings/views.js';
+import { localeChain, settingsDoc } from '../settings/store.js';
+
+type ListQuery = z.output<typeof ReadingListQuery>;
+type CardHitView = z.infer<typeof CardHit>;
+
+const fold = (s: string) => s.normalize('NFKC').toLocaleLowerCase();
+
+function listQuery(q: Partial<ListQuery>): ListQuery {
+  return { sort: 'occurred_desc', deleted: 'exclude', limit: 30, ...q };
+}
+
+function tagCounts(app: AppContext, userId: string, contains?: string) {
+  const live = and(eq(readings.user_id, userId), isNull(readings.deleted_at));
+  return app.db
+    .select({
+      name: tags.name,
+      color: tags.color,
+      description: tags.description,
+      count: count(readings.id),
+    })
+    .from(tags)
+    .innerJoin(readingTags, eq(readingTags.name, tags.name))
+    .innerJoin(readings, and(eq(readings.id, readingTags.reading_id), live))
+    .where(
+      and(
+        eq(tags.user_id, userId),
+        contains ? sql`instr(${tags.name}, ${fold(contains)}) > 0` : undefined,
+      ),
+    )
+    .groupBy(tags.name)
+    .orderBy(sql`count(${readings.id}) DESC`, tags.name)
+    .all();
+}
+
+/** Newest version of each deck only, so one card is not listed once per installed version. */
+function latestDecks(app: AppContext): Installed<LoadedDeck>[] {
+  return app.packs.ofKind('deck').filter((d) => d.enabled && app.packs.isLatest(d));
+}
+
+function cardHits(
+  app: AppContext,
+  q: string,
+  chain: readonly string[],
+  limit: number,
+  own: PersonalNames,
+): CardHitView[] {
+  const needle = fold(q.trim());
+  const out: CardHitView[] = [];
+  for (const deck of latestDecks(app)) {
+    for (const card of deck.loaded.manifest.cards) {
+      const packNames = typeof card.name === 'string' ? [card.name] : Object.values(card.name);
+      const hay = [
+        ...packNames,
+        ...own.all('card', deck.pack_id, card.key),
+        card.key,
+        card.canonical ?? '',
+      ].map(fold);
+      if (!hay.some((h) => h.includes(needle))) continue;
+      const view = cardView(deck, card, chain, own);
+      out.push({
+        card_ref: view.card_ref,
+        canonical: view.canonical,
+        name: view.name,
+        deck: packLabel(app.packs, refOf(deck), chain, own) ?? {
+          ref: refOf(deck),
+          name: deck.pack_id,
+          installed: true,
+        },
+        thumb_url: view.thumb_url,
+      });
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+
+function findCard(req: Req, cardParam: string, deckParam: string | undefined) {
+  const { app } = req;
+  const isRef = cardParam.includes('/');
+  const matches = (c: DeckCard) =>
+    isRef ? c.key === parseCardRef(cardParam).card_key : c.canonical === cardParam;
+  const candidates: Installed<LoadedDeck>[] = [];
+  if (deckParam) {
+    const d = app.packs.resolve('deck', deckParam);
+    if (!d) throw notFound('Deck');
+    candidates.push(d);
+  } else if (isRef) {
+    const d = app.packs.resolve('deck', parseCardRef(cardParam).deck_id);
+    if (d) candidates.push(d);
+  } else {
+    const preferred = settingsDoc(app, uid(req)).default_deck_id;
+    const p = preferred ? app.packs.resolve('deck', preferred) : undefined;
+    if (p) candidates.push(p);
+    candidates.push(...latestDecks(app));
+  }
+  for (const deck of candidates) {
+    const card = deck.loaded.manifest.cards.find(matches);
+    if (card) return { deck, card };
+  }
+  throw notFound('Card');
+}
+
+export const searchHandlers = {
+  'GET /api/search': ({ query }, req) => {
+    const { app } = req;
+    const userId = uid(req);
+    const chain = localeChain(app, userId);
+    const names = personalNames(app, userId);
+    const res = listReadings(
+      app,
+      userId,
+      listQuery({ q: query.q, sort: 'relevance', limit: query.limit }),
+    );
+    return {
+      readings: {
+        items: readingSummaries(app, res.items, chain, res.snippets, names),
+        next_cursor: res.next_cursor,
+      },
+      cards: cardHits(app, query.q, chain, 10, names),
+      tags: tagCounts(app, userId, query.q).slice(0, 10),
+    };
+  },
+
+  'GET /api/tags': (_i, req) => tagCounts(req.app, uid(req)),
+
+  'GET /api/cards/:card': ({ params, query }, req) => {
+    const { app } = req;
+    const userId = uid(req);
+    const chain = localeChain(app, userId);
+    const { deck, card } = findCard(req, params.card, query.deck);
+    const names = personalNames(app, userId);
+    const view = cardView(deck, card, chain, names);
+    const model = orientationModelFor(deck.loaded.manifest, card);
+    const byCard = card.canonical
+      ? sql`p.canonical = ${card.canonical}`
+      : sql`p.card_ref = ${view.card_ref}`;
+    const counted = app.db.all<{ key: string; n: number }>(
+      sql`SELECT p.orientation_key AS key, count(*) AS n FROM placements p
+          JOIN readings r ON r.id = p.reading_id
+          WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND ${byCard}
+          GROUP BY p.orientation_key`,
+    );
+    const counts = new Map(counted.map((c) => [c.key, c.n]));
+    const keys = [...new Set([...orientationKeys(model), ...counts.keys()])];
+    const filter = card.canonical ? { canonical: [card.canonical] } : { card_ref: [view.card_ref] };
+    const page = listReadings(
+      app,
+      userId,
+      listQuery({ ...filter, cursor: query.cursor, limit: query.limit }),
+    );
+    const total =
+      app.db.get<{ n: number }>(
+        sql`SELECT count(DISTINCT r.id) AS n FROM readings r JOIN placements p ON p.reading_id = r.id
+            WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND ${byCard}`,
+      )?.n ?? 0;
+    const out: CardPage = {
+      card: view,
+      deck: packLabel(app.packs, refOf(deck), chain, names) ?? {
+        ref: refOf(deck),
+        name: deck.pack_id,
+        installed: true,
+      },
+      meaning: meaningFor(app, userId, deck, {
+        cardKey: card.key,
+        orientationKey: query.orientation ?? 'upright',
+        localeChain: chain,
+      }),
+      orientations: keys.map((key) => ({
+        key,
+        label: orientationLabel(model, key, chain, deck.loaded.manifest.default_locale),
+        count: counts.get(key) ?? 0,
+      })),
+      readings: {
+        items: readingSummaries(app, page.items, chain, undefined, names),
+        next_cursor: page.next_cursor,
+      },
+      total,
+    };
+    return out;
+  },
+
+  'GET /api/calendar': ({ query }, req) => {
+    const userId = uid(req);
+    const kinds = query.kind;
+    // occurred_at carries the offset of its own tz (enforced on write), so its date part is the local day.
+    const from = epochMs(`${query.from}T00:00:00Z`) - 86_400_000;
+    const to = epochMs(`${query.to}T23:59:59Z`) + 86_400_000;
+    const rows = req.app.db.all<{ date: string; n: number }>(
+      sql`SELECT substr(occurred_at, 1, 10) AS date, count(*) AS n FROM readings
+          WHERE user_id = ${userId} AND deleted_at IS NULL
+            AND occurred_ms BETWEEN ${from} AND ${to}
+            AND substr(occurred_at, 1, 10) BETWEEN ${query.from} AND ${query.to}
+            ${kinds?.length ? sql`AND kind IN ${kinds}` : sql``}
+          GROUP BY date ORDER BY date`,
+    );
+    return { days: rows.map((r) => ({ date: r.date, count: r.n })) };
+  },
+} satisfies Partial<Handlers>;

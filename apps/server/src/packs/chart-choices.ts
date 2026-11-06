@@ -1,0 +1,140 @@
+// What a chart-data method pack offers the person (ADR-0054): the schools of a ziwei or bazi pack, the orb presets,
+// aspects and bodies of a western-astrology pack. Parsed once per loaded pack with the core's own parsers (the loader
+// has already refused a pack whose files fail them). Names are resolved in the person's language chain; no file path or
+// raw table leaves here.
+import {
+  type BaziChartData,
+  type LoadedMethod,
+  type MethodChoice,
+  parseBaziData,
+  parseWesternData,
+  parseZiweiData,
+  resolveI18nDisplay,
+  type WesternData,
+  type ZiweiChartData,
+} from '@seshatlas/core';
+
+export const CHART_ADAPTERS = ['ziwei', 'bazi', 'western-astrology'] as const;
+export type ChartAdapter = (typeof CHART_ADAPTERS)[number];
+export const isChartAdapter = (a: string): a is ChartAdapter =>
+  (CHART_ADAPTERS as readonly string[]).includes(a);
+
+export type ChartPackData =
+  | { adapter: 'ziwei'; data: ZiweiChartData | null }
+  | { adapter: 'bazi'; data: BaziChartData | null }
+  | { adapter: 'western-astrology'; data: WesternData | null };
+
+const parsed = new WeakMap<object, ChartPackData>();
+
+/** The parsed files of a loaded chart pack (null `data`: they do not parse; the loader normally prevents that). */
+export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): ChartPackData {
+  const known = parsed.get(loaded);
+  if (known) return known;
+  const files = loaded.data;
+  let out: ChartPackData;
+  if (adapter === 'ziwei') out = { adapter, data: parseZiweiData(files).data };
+  else if (adapter === 'bazi') out = { adapter, data: parseBaziData(files).data };
+  else {
+    let data: WesternData | null = null;
+    try {
+      data = parseWesternData(files);
+    } catch {
+      // CHART_DATA_INVALID: the same "does not parse" answer as the other two
+    }
+    out = { adapter, data };
+  }
+  parsed.set(loaded, out);
+  return out;
+}
+
+type Name = string | Readonly<Record<string, string>> | undefined;
+const nameOf = (v: Name, id: string, chain: readonly string[]) =>
+  resolveI18nDisplay(v, chain, 'en') ?? id;
+
+/** The schools (ziwei, bazi) or orb presets (western-astrology) with their defaults; null for other adapters. */
+export function chartChoices(
+  adapter: string,
+  loaded: LoadedMethod,
+  chain: readonly string[],
+): {
+  schools?: MethodChoice[];
+  default_school?: string | null;
+  presets?: MethodChoice[];
+  default_preset?: string | null;
+} | null {
+  if (!isChartAdapter(adapter)) return null;
+  const p = chartPackData(adapter, loaded);
+  if (p.adapter === 'western-astrology') {
+    const presets = p.data?.presets ?? [];
+    return {
+      presets: presets.map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        description: null,
+        source: null,
+      })),
+      default_preset: (presets.find((x) => x.default) ?? presets[0])?.id ?? null,
+    };
+  }
+  const d = p.data;
+  return {
+    schools: (d?.schools ?? []).map((x) => ({
+      id: x.id,
+      name: nameOf(x.name, x.id, chain),
+      description: x.description === undefined ? null : nameOf(x.description, x.id, chain),
+      source: x.source ?? null,
+    })),
+    default_school: d?.default_school ?? null,
+  };
+}
+
+/**
+ * `data` of `GET /api/methods/:ref/data` for a chart pack: what a picker needs, not the tables. Schools carry the
+ * conventions they preset, so the page can say "this school sets the year boundary to 立春".
+ */
+export function chartDataView(
+  adapter: string,
+  loaded: LoadedMethod,
+  chain: readonly string[],
+): Record<string, unknown> | null {
+  if (!isChartAdapter(adapter)) return null;
+  const p = chartPackData(adapter, loaded);
+  const c = chartChoices(adapter, loaded, chain);
+  if (p.adapter === 'western-astrology') {
+    const d = p.data;
+    return {
+      ...c,
+      presets: (d?.presets ?? []).map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        description: null,
+        source: null,
+        by: x.by,
+        default: x.default,
+        ...(x.by === 'aspect' ? { orbs: x.orbs } : { aspects: x.aspects, body_orbs: x.body_orbs }),
+      })),
+      aspects: (d?.aspects ?? []).map((a) => ({
+        id: a.id,
+        name: nameOf(a.names, a.id, chain),
+        angle: a.angle,
+        kind: a.kind,
+      })),
+      bodies: (d?.bodies ?? []).map((b) => ({
+        id: b.id,
+        name: nameOf(b.names, b.id, chain),
+        group: b.group,
+        default: b.default,
+        aspects: b.aspects,
+      })),
+    };
+  }
+  const d = p.data;
+  return {
+    ...c,
+    hash: d?.hash ?? null,
+    schools: (d?.schools ?? []).map((x, i) => ({
+      ...(c?.schools?.[i] ?? {}),
+      conventions: x.conventions,
+    })),
+  };
+}

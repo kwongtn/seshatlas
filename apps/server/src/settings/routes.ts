@@ -1,0 +1,183 @@
+// Settings and the ICS feed secret (ADR-0007: token = HMAC(secret, feed id), never stored).
+import {
+  AppError,
+  buildPath,
+  type ChartSettingsInput,
+  type ChartSettingsView,
+  encodeQuery,
+  explicitChartKeys,
+  resolveChartSettings,
+  SettingsInput,
+} from '@seshatlas/core';
+import { eq } from 'drizzle-orm';
+import { hmac, randomHex } from '../auth/crypto.js';
+import { changedChoices, chartChoiceProblems, chartPackStatuses } from '../context/chart-packs.js';
+import type { AppContext } from '../context.js';
+import { settings } from '../db/schema.js';
+import type { Handlers } from '../http/handlers.js';
+import type { Req } from '../http/request.js';
+import { notFound, uid } from '../http/util.js';
+import { serverNow } from '../time.js';
+import { loadSettings, type SettingsDoc, settingsView } from './store.js';
+
+export function icsToken(secret: Uint8Array, feedId: string): string {
+  return hmac(secret, `ics:${feedId}`);
+}
+
+function icsUrl(req: Req, feedId: string | null): string | null {
+  if (!feedId) return null;
+  const path = buildPath('/api/feeds/checkins.ics');
+  return `${req.origin}${path}${encodeQuery({ token: icsToken(req.app.secret, feedId) })}`;
+}
+
+function row(req: Req) {
+  const r = loadSettings(req.app, uid(req));
+  if (!r) throw notFound('Settings');
+  return r;
+}
+
+function setFeed(req: Req, feedId: string | null) {
+  const updated_at = serverNow(req.app);
+  req.app.db
+    .update(settings)
+    .set({ ics_feed_id: feedId, updated_at })
+    .where(eq(settings.user_id, uid(req)))
+    .run();
+  return { url: icsUrl(req, feedId) };
+}
+
+/** A newly chosen active method pack must be an installed, enabled pack of that adapter (ADR-0045). */
+function checkActiveMethodPacks(
+  req: Req,
+  before: Record<string, string>,
+  after: Record<string, string>,
+) {
+  const errors = Object.entries(after)
+    .filter(([adapter, id]) => before[adapter] !== id)
+    .filter(
+      ([adapter, id]) =>
+        !req.app.packs
+          .ofKind('method')
+          .some((p) => p.enabled && p.pack_id === id && p.loaded.manifest.adapter === adapter),
+    )
+    .map(([adapter]) => ({
+      code: 'METHOD_PACK_UNKNOWN',
+      detail: 'No installed method pack with that id serves this method',
+      pointer: `/body/method_packs/active/${adapter}`,
+    }));
+  if (errors.length) throw new AppError('VALIDATION_FAILED', { errors });
+}
+
+/** The resolved chart group, the keys the person set, and the chart-data pack in use per chart. */
+function chartsView(
+  app: AppContext,
+  charts: ChartSettingsInput | undefined,
+  active: Record<string, string> | undefined,
+): ChartSettingsView {
+  return {
+    ...resolveChartSettings(charts),
+    explicit: explicitChartKeys(charts),
+    packs: chartPackStatuses(app, charts, active),
+  };
+}
+
+const drop = <T extends object>(o: T): T =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as T;
+
+/** PATCH semantics: key by key, `null` clears a key, orbs merge key by key, `[]` extra bodies clear the list. */
+function mergeCharts(
+  old: ChartSettingsInput | undefined,
+  body: ChartSettingsInput,
+): ChartSettingsInput {
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const group of ['ziwei', 'bazi', 'western'] as const) {
+    const merged = drop({ ...old?.[group], ...body[group] }) as Record<string, unknown>;
+    if (group === 'western') {
+      const orbs = drop({ ...old?.western?.orbs, ...body.western?.orbs });
+      if (Object.keys(orbs).length) merged.orbs = orbs;
+      else delete merged.orbs;
+      if (Array.isArray(merged.extra_bodies) && merged.extra_bodies.length === 0)
+        delete merged.extra_bodies;
+    }
+    if (Object.keys(merged).length) out[group] = merged;
+  }
+  return out as ChartSettingsInput;
+}
+
+/**
+ * PUT replaces the document, but a top-level group the client left out keeps its stored value (N12: a partial document
+ * must not lose the chart settings or the active packs). A group that is sent, even `{}`, replaces it.
+ */
+function keepAbsentGroups(sent: unknown, body: SettingsDoc, stored: SettingsDoc): SettingsDoc {
+  const given = (sent ?? {}) as Record<string, unknown>;
+  const out: Record<string, unknown> = { ...body };
+  for (const k of Object.keys(SettingsInput.shape))
+    if (!(k in given) && k in stored) out[k] = (stored as Record<string, unknown>)[k];
+  return out as SettingsDoc;
+}
+
+export const settingsHandlers = {
+  'GET /api/settings': (_i, req) => {
+    const r = row(req);
+    return settingsView(req.app, r, icsUrl(req, r.ics_feed_id));
+  },
+
+  'PUT /api/settings': ({ body: sent }, req) => {
+    const r = row(req);
+    const body = keepAbsentGroups(req.rawBody, sent, r.data as SettingsDoc);
+    checkActiveMethodPacks(req, r.data.method_packs?.active ?? {}, body.method_packs?.active ?? {});
+    // A school, preset or body that the pack in use does not declare; only what this save changes is checked.
+    const problems = chartChoiceProblems(
+      req.app,
+      changedChoices(
+        r.data.charts,
+        body.charts,
+        r.data.method_packs?.active,
+        body.method_packs?.active,
+      ),
+      body.method_packs?.active,
+      '/body/charts',
+    );
+    if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
+    const updated_at = serverNow(req.app, body.tz);
+    req.app.db
+      .update(settings)
+      .set({ data: body, updated_at })
+      .where(eq(settings.user_id, uid(req)))
+      .run();
+    return settingsView(req.app, { ...r, data: body, updated_at }, icsUrl(req, r.ics_feed_id));
+  },
+
+  'GET /api/settings/charts': (_i, req) => {
+    const d = row(req).data;
+    return chartsView(req.app, d.charts, d.method_packs?.active);
+  },
+
+  // Only the keys sent change (ADR-0047, 0054); null clears one. A school, preset or body that the chart-data pack in
+  // use does not declare is a 422 with a fixed sentence. A changed option changes the providers' cache keys, so the
+  // stored charts are recomputed the next time they are read; nothing is deleted here.
+  'PATCH /api/settings/charts': ({ body }, req) => {
+    const r = row(req);
+    const active = r.data.method_packs?.active;
+    const problems = chartChoiceProblems(req.app, body, active, '/body');
+    if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
+    const charts = mergeCharts(r.data.charts, body);
+    const updated_at = serverNow(req.app, r.data.tz);
+    req.app.db
+      .update(settings)
+      .set({ data: { ...r.data, charts }, updated_at })
+      .where(eq(settings.user_id, uid(req)))
+      .run();
+    return chartsView(req.app, charts, active);
+  },
+
+  'POST /api/settings/ics-feed': (_i, req) => {
+    row(req);
+    return setFeed(req, randomHex(16));
+  },
+
+  'DELETE /api/settings/ics-feed': (_i, req) => {
+    row(req);
+    return setFeed(req, null);
+  },
+} satisfies Partial<Handlers>;

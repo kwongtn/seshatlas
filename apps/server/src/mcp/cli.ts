@@ -1,0 +1,37 @@
+// `seshatctl mcp token`: a local stdio token without the web UI. Same record as
+// `POST /api/connected-apps/local-tokens` (an approved `local` client plus a hashed `slp_` token).
+import { DEFAULT_CLIENT_SCOPES, type GrantableScope } from '@seshatlas/core';
+import { currentUser } from '../auth/session.js';
+import type { AppContext } from '../context.js';
+import { cleanName } from '../oauth/clients.js';
+import { newClientId } from '../oauth/crypto.js';
+import { parseScopeParam } from '../oauth/scopes.js';
+import { createLocalToken } from '../oauth/store.js';
+
+export function createLocalMcpToken(
+  app: AppContext,
+  o: { name?: string; days?: number; scopes?: string | undefined } = {},
+): { id: string; token: string } {
+  const user = currentUser(app);
+  if (!user?.passphrase_hash) throw new Error('Set up Seshatlas in the browser first.');
+  const days = o.days ?? 90;
+  if (!Number.isInteger(days) || days < 1 || days > 365) throw new Error('--days must be 1 to 365');
+  // Space- or comma-separated, as --scopes is typed. A typo is refused, never silently dropped.
+  let scopes: GrantableScope[] = [...DEFAULT_CLIENT_SCOPES];
+  if (o.scopes !== undefined) {
+    const parsed = parseScopeParam(o.scopes.replaceAll(',', ' '));
+    if (parsed.unknown.length)
+      throw new Error(`--scopes: unknown scope ${parsed.unknown.join(', ')}`);
+    if (!parsed.scopes.length) throw new Error('--scopes needs at least one scope');
+    scopes = parsed.scopes;
+  }
+  const id = newClientId();
+  const token = createLocalToken(app, user.id, id, {
+    name: cleanName(o.name ?? 'Local stdio', 'Local stdio'),
+    scopes,
+    redaction_profile: 'pseudonymize',
+    can_see_clients: false,
+    expires_in_days: days,
+  });
+  return { id, token };
+}

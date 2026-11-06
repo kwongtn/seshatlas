@@ -1,0 +1,50 @@
+// Programmatic API for seshatctl (packages/cli): open a data directory without the HTTP server, then
+// export or import the plain-file mirror or write a backup. Stop the server before an import.
+import { newId } from '@seshatlas/core';
+import { loadConfig } from './config.js';
+import { type AppContext, createContext } from './context.js';
+import { createLogger } from './log.js';
+import { installBuiltins } from './packs/builtin.js';
+
+export { AgeError, decryptBackup } from './backup/age.js';
+export { type BackupOptions, type BackupResult, backup } from './backup/backup.js';
+export { createLocalMcpToken } from './mcp/cli.js';
+export { exportMirror } from './mirror/export.js';
+export { MirrorError } from './mirror/format.js';
+export { importMirror, type MirrorImportResult } from './mirror/import.js';
+export type { AppContext };
+
+type Env = Readonly<Record<string, string | undefined>>;
+
+/**
+ * A context on `dataDir` (migrations applied, built-in packs installed), logging to stderr. Offline
+ * use needs no production secrets: configuration is read in development mode (test stays test), and
+ * without a configured session secret a throwaway one is used, since nothing offline signs a cookie
+ * or a feed token; this also keeps the CLI from writing a session-secret file into the data dir.
+ */
+export async function openDataDir(dataDir: string, env: Env = process.env): Promise<AppContext> {
+  const config = loadConfig({
+    ...env,
+    SESHATLAS_ENV: env.SESHATLAS_ENV === 'test' ? 'test' : 'development',
+    SESHATLAS_DATA_DIR: dataDir,
+    SESHATLAS_DEV_PASSPHRASE: '',
+  });
+  const app = createContext(
+    {
+      ...config,
+      sessionSecret: config.sessionSecret ?? Buffer.from(`offline:${newId()}:${newId()}`),
+    },
+    { log: createLogger(env.SESHATLAS_LOG_LEVEL ?? 'warn', process.stderr) },
+  );
+  try {
+    await installBuiltins(app);
+  } catch (e) {
+    closeDataDir(app);
+    throw e;
+  }
+  return app;
+}
+
+export function closeDataDir(app: AppContext): void {
+  app.db.$client.close();
+}

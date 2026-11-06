@@ -1,0 +1,171 @@
+// What a tool call knows (ADR-0022): who is calling, which entities that client may not see, and the
+// redactor for the profile that applies. Every read tool goes through this: redaction and visibility are
+// decided here, server side, whatever the client claims.
+import {
+  AppError,
+  createRedactor,
+  type Reading,
+  type RedactableEntity,
+  type RedactionProfile,
+  type Redactor,
+  resolveProfile,
+  strictestProfile,
+} from '@seshatlas/core';
+import { and, eq } from 'drizzle-orm';
+import type { AppContext } from '../context.js';
+import { entities } from '../db/schema.js';
+import { exportAllowed, redactableEntities } from '../entities/store.js';
+import type { Req } from '../http/request.js';
+import type { Principal } from '../oauth/store.js';
+import { entityRefs } from '../readings/store.js';
+import { settingsDoc } from '../settings/store.js';
+
+/** A failure a tool reports to the model: a stable code and one plain sentence, never content. */
+export class ToolError extends Error {
+  constructor(
+    readonly code:
+      | 'NOT_FOUND'
+      | 'CONSENT_REQUIRED'
+      | 'INVALID_ARGUMENT'
+      | 'UNAVAILABLE'
+      | 'FORBIDDEN',
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export const notFound = (what: string) => new ToolError('NOT_FOUND', `${what} not found.`);
+
+export interface Ctx {
+  app: AppContext;
+  p: Principal;
+  userId: string;
+  /** Entities this client may not see (clients, unless the owner allowed them). */
+  hidden: string[];
+  chain: string[];
+  /** Redacts free text for `profile` against every entity the user has (trashed ones too). */
+  redactor(profile: RedactionProfile): Redactor;
+  /** A request the pack catalog handlers accept (they only need the app and the user). */
+  req: Req;
+}
+
+/** The pack and context handlers are written for a cookie request; they read nothing but app and user. */
+export function syntheticReq(app: AppContext, userId: string): Req {
+  return {
+    app,
+    c: undefined as never,
+    url: new URL('http://mcp.invalid/'),
+    session: { tokenHash: 'mcp', userId },
+    ip: 'mcp',
+    secure: true,
+    origin: 'http://mcp.invalid',
+  };
+}
+
+export function makeCtx(app: AppContext, p: Principal): Ctx {
+  const userId = p.userId;
+  const settings = settingsDoc(app, userId);
+  const hidden = p.canSeeClients
+    ? []
+    : app.db
+        .select({ id: entities.id })
+        .from(entities)
+        .where(and(eq(entities.user_id, userId), eq(entities.is_client, true)))
+        .all()
+        .map((e) => e.id);
+  let all: RedactableEntity[] | undefined;
+  const everyone = () => {
+    if (!all) {
+      const ids = app.db
+        .select({ id: entities.id })
+        .from(entities)
+        .where(eq(entities.user_id, userId))
+        .all()
+        .map((e) => e.id);
+      all = [...redactableEntities(app.db, ids, false).values()];
+    }
+    return all;
+  };
+  return {
+    app,
+    p,
+    userId,
+    hidden,
+    chain: settings.locale_chain,
+    redactor: (profile) =>
+      createRedactor(profile, everyone(), {
+        keep_birth_data: settings.redaction_options.keep_birth_data,
+        keep_locations: settings.redaction_options.keep_locations,
+        coarsen_dates: settings.redaction_options.coarsen_dates,
+      }),
+    req: syntheticReq(app, userId),
+  };
+}
+
+/** The reading names an entity this client may not see: to the client it does not exist. */
+export function readingHidden(
+  ctx: Ctx,
+  r: Pick<Reading, 'querent' | 'reader' | 'mentions'>,
+): boolean {
+  return entityRefs(r).some((id) => ctx.hidden.includes(id));
+}
+
+/**
+ * The profile for content about `entityIds`: the client's setting raised by each entity's consent, or
+ * a refusal when an entity may not leave at all (SPEC §9 consent gate).
+ */
+export function profileFor(
+  ctx: Ctx,
+  entityIds: readonly string[],
+): { ok: true; profile: RedactionProfile } | { ok: false } {
+  const found = [...redactableEntities(ctx.app.db, [...new Set(entityIds)], false).values()];
+  const r = resolveProfile('none', ctx.p.redaction, found);
+  return r.ok ? { ok: true, profile: r.profile } : { ok: false };
+}
+
+/** A reading a client may read: visible, past the consent gate. Throws the tool error otherwise. */
+export function gateReading(ctx: Ctx, r: Reading): RedactionProfile {
+  if (readingHidden(ctx, r)) throw notFound('Reading');
+  const g = profileFor(ctx, entityRefs(r));
+  if (!g.ok)
+    throw new ToolError(
+      'CONSENT_REQUIRED',
+      'This reading names a person who has not consented to LLM export, so it cannot be shared.',
+    );
+  return g.profile;
+}
+
+export { strictestProfile };
+
+export function toolFromApp(e: unknown): ToolError {
+  if (e instanceof ToolError) return e;
+  if (e instanceof AppError) {
+    if (e.code === 'CONSENT_REQUIRED')
+      return new ToolError(
+        'CONSENT_REQUIRED',
+        'An entity in this reading has not consented to LLM export, so it cannot be shared.',
+      );
+    if (e.code === 'NOT_FOUND') return new ToolError('NOT_FOUND', 'Not found.');
+    // A cursor that does not parse is the caller's mistake, not a server fault.
+    if (e.code === 'BAD_REQUEST')
+      return new ToolError('INVALID_ARGUMENT', e.detail ?? 'The request is not valid.');
+    if (e.code === 'REFERENCE_INVALID' || e.code === 'VALIDATION_FAILED')
+      return new ToolError(
+        'INVALID_ARGUMENT',
+        e.detail ?? 'A reference in the request is not valid.',
+      );
+  }
+  throw e;
+}
+
+/** Entities whose data may not leave at all (clients without consent), trashed ones included. */
+export function blockedByConsent(ctx: Ctx): string[] {
+  return ctx.app.db
+    .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
+    .from(entities)
+    .where(eq(entities.user_id, ctx.userId))
+    .all()
+    .filter((e) => !exportAllowed(e))
+    .map((e) => e.id);
+}

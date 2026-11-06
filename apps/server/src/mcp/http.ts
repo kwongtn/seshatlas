@@ -1,0 +1,182 @@
+// `/mcp`: the Streamable HTTP endpoint (MCP 2026-07-28, with the 2025 revisions served statelessly by
+// the SDK). Order of checks: enabled, Host (DNS rebinding), Origin, size, bearer token (audience,
+// expiry, client status, scopes on every call), rate limit per client, then the SDK.
+import {
+  createMcpHandler,
+  OAuthError,
+  OAuthErrorCode,
+  requireBearerAuth,
+} from '@modelcontextprotocol/server';
+import { AppError } from '@seshatlas/core';
+import type { Context, Hono } from 'hono';
+import type { AppContext } from '../context.js';
+import { readLimited } from '../http/body.js';
+import { requestFacts } from '../http/request.js';
+import { applySecurityHeaders } from '../http/security.js';
+import { endpointsFor, mcpOffResponse, oauthEndpoints, oauthState } from '../oauth/issuer.js';
+import { isLoopbackHost } from '../oauth/redirect.js';
+import { type Principal, verifyBearer } from '../oauth/store.js';
+import { mcpState } from '../settings/mcp.js';
+import { buildMcpServer } from './server.js';
+
+const MAX_BODY = 1024 * 1024;
+/** The SDK refuses larger JSON-RPC batches. */
+const MAX_BATCH = 100;
+const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+const IPV6 = /^\[[0-9a-f:.]+\]$/i;
+
+/** A real IP literal (octets 0..255, bracketed IPv6): no name can be rebound onto one. */
+function isIpLiteral(host: string): boolean {
+  const v4 = IPV4.exec(host);
+  if (v4) return v4.slice(1).every((o) => Number(o) <= 255);
+  if (!IPV6.test(host)) return false;
+  try {
+    return new URL(`http://${host}`).hostname === host;
+  } catch {
+    return false;
+  }
+}
+
+function rpcError(status: number, message: string, headers: Record<string, string> = {}): Response {
+  return new Response(
+    JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message }, id: null }),
+    {
+      status,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
+    },
+  );
+}
+
+const HOST_HEADER = /^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::(\d{1,5}))?$/i;
+
+/**
+ * Host names that may reach /mcp. IP literals cannot be rebound, so any is allowed. The header must be
+ * exactly `host[:port]`: userinfo, paths and other tricks are refused rather than re-parsed.
+ */
+export function hostAllowed(app: AppContext, hostHeader: string | undefined): boolean {
+  const m = hostHeader ? HOST_HEADER.exec(hostHeader) : null;
+  if (!m || (m[2] !== undefined && Number(m[2]) > 65_535)) return false;
+  const host = (m[1] as string).toLowerCase();
+  if (isIpLiteral(host) || isLoopbackHost(host)) return true;
+  const pub = app.config.publicUrl?.hostname.toLowerCase();
+  return host === pub || app.config.mcp.allowedHosts.includes(host);
+}
+
+/** A present Origin must be this server's own (or an operator-listed one): no browser page may call /mcp. */
+export function originAllowed(app: AppContext, origin: string | undefined, own: string): boolean {
+  if (origin === undefined) return true;
+  return (
+    origin === own ||
+    origin === app.config.publicUrl?.origin ||
+    app.config.allowedOrigins.includes(origin)
+  );
+}
+
+export function mountMcp(web: Hono, app: AppContext): void {
+  const handler = createMcpHandler(
+    (ctx) => {
+      const p = ctx.authInfo?.extra?.principal as Principal | undefined;
+      if (!p) throw new Error('unauthenticated request reached the MCP factory');
+      return buildMcpServer(app, p);
+    },
+    {
+      legacy: 'stateless',
+      maxRequestBodySize: MAX_BODY,
+      maxSubscriptions: 0,
+      onerror: (e) => app.log.warn({ err: e }, 'mcp transport error'),
+    },
+  );
+
+  web.all('/mcp', async (c: Context) => {
+    const facts = requestFacts(app, c);
+    let res: Response;
+    try {
+      res = await serve(c, facts.origin);
+    } catch (e) {
+      app.log.error({ err: e }, 'mcp request failed');
+      res = rpcError(500, 'Something went wrong on the server.');
+    }
+    applySecurityHeaders(res.headers, facts.secure);
+    return res;
+  });
+
+  async function serve(c: Context, ownOrigin: string): Promise<Response> {
+    if (!mcpState(app).enabled) return mcpOffResponse();
+    if (!hostAllowed(app, c.req.header('host'))) return rpcError(403, 'Invalid Host header.');
+    if (!originAllowed(app, c.req.header('origin'), ownOrigin))
+      return rpcError(403, 'Invalid Origin header.');
+    if (!['POST', 'GET', 'DELETE'].includes(c.req.method))
+      return rpcError(405, 'Method not allowed.', { allow: 'POST' });
+    const length = Number(c.req.header('content-length') ?? 0);
+    if (length > MAX_BODY) return rpcError(413, 'The request is too large.');
+
+    const eps = oauthEndpoints(app, ownOrigin);
+    const resource = 'endpoints' in eps ? eps.endpoints.resource : endpointsFor(ownOrigin).resource;
+    const gate = requireBearerAuth({
+      verifier: {
+        verifyAccessToken: async (token) => {
+          const p = verifyBearer(app, token, 'endpoints' in eps ? eps.endpoints.resource : null);
+          if (!p)
+            throw new OAuthError(
+              OAuthErrorCode.InvalidToken,
+              'The token is invalid, expired or revoked.',
+            );
+          return {
+            token,
+            clientId: p.clientId,
+            scopes: p.scopes,
+            expiresAt: Math.floor(p.expiresAt / 1000),
+            resource: new URL(resource),
+            extra: { principal: p },
+          };
+        },
+      },
+      expectedResource: new URL(resource),
+      ...('endpoints' in eps ? { resourceMetadataUrl: eps.endpoints.metadataUrl } : {}),
+    });
+    const auth = await gate(c.req.raw);
+    if (auth instanceof Response) return auth;
+    const p = auth.extra?.principal as Principal;
+
+    // A JSON-RPC batch is up to 100 calls in one request, so each message counts against the limit
+    // (M4 independent review I4). The body is read once, bounded, and the SDK gets the same bytes.
+    let request = c.req.raw;
+    let calls = 1;
+    if (request.method === 'POST') {
+      let bytes: Uint8Array;
+      try {
+        bytes = await readLimited(request, MAX_BODY);
+      } catch (e) {
+        if (e instanceof AppError) return rpcError(413, 'The request is too large.');
+        throw e;
+      }
+      try {
+        const message: unknown = JSON.parse(new TextDecoder().decode(bytes));
+        if (Array.isArray(message)) calls = Math.min(Math.max(message.length, 1), MAX_BATCH);
+      } catch {
+        // not JSON: the SDK answers with a parse error
+      }
+      const headers = new Headers(
+        [...request.headers].filter(([k]) => k !== 'content-length' && k !== 'transfer-encoding'),
+      );
+      request = new Request(request.url, { method: 'POST', headers, body: bytes as BodyInit });
+    }
+    for (let i = 0; i < calls; i++) {
+      const verdict = oauthState(app).mcp.hit(
+        `mcp:${p.clientId}`,
+        p.rateLimitPerMin,
+        60_000,
+        app.clock(),
+      );
+      if (!verdict.ok)
+        return rpcError(429, 'Rate limit reached for this connection.', {
+          'retry-after': String(Math.max(1, Math.ceil(verdict.retryAfterMs / 1000))),
+        });
+    }
+
+    const out = await handler.fetch(request, { authInfo: auth });
+    const res = new Response(out.body, out);
+    res.headers.set('cache-control', 'no-store');
+    return res;
+  }
+}

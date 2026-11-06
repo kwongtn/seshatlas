@@ -1,0 +1,515 @@
+// Entity charts (M6, SPEC §12.4-12.6, ADR-0047): 紫微斗数, 八字 and the natal part of western astrology for an
+// entity's birth data, read as of a date. These are calculations; a chart that cannot be computed from what the
+// entity holds is a typed state (never a guess, never an error). Payloads hold the birth date and time: they are
+// sensitive, never logged, and leave the system only where the redaction rules allow (SPEC §10.5).
+
+import { isDeepStrictEqual } from 'node:util';
+import type { TemplateObject } from '@seshatlas/core';
+import {
+  baziVariables,
+  CHART_PROVIDER_IDS,
+  ChartError,
+  type ChartNote,
+  type ChartReason,
+  type ChartSettings,
+  type ChartState,
+  type ContextSnapshot,
+  type ContextSnapshotDraft,
+  chartApplicability,
+  computeSnapshot,
+  type EntityBirth,
+  getProvider,
+  type HousesState,
+  inputHash,
+  newId,
+  type ProviderInput,
+  type ProviderOptions,
+  providerFooter,
+  resolveChartSettings,
+  westernVariables,
+  ziweiVariables,
+  zonedTimestamp,
+} from '@seshatlas/core';
+import { eq } from 'drizzle-orm';
+import type { AppContext } from '../context.js';
+import { entities } from '../db/schema.js';
+import { settingsDoc } from '../settings/store.js';
+import { serverNow } from '../time.js';
+import { type ChartSource, chartOptionsFor } from './chart-options.js';
+import { type ChartPack, chartPack } from './chart-packs.js';
+
+export type { ChartSource } from './chart-options.js';
+
+import { freshSnapshots, storedSnapshots, writeSnapshots } from './snapshots.js';
+
+export type ChartId = (typeof CHART_PROVIDER_IDS)[number];
+export const CHART_IDS: readonly ChartId[] = CHART_PROVIDER_IDS;
+
+/** The renderings stored with a chart snapshot: the two UI locales and Traditional (ADR-0044). */
+const LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;
+
+export const chartSource = (app: AppContext, userId: string | null): ChartSource =>
+  settingsDoc(app, userId);
+
+export const chartSettings = (app: AppContext, userId: string | null): ChartSettings =>
+  resolveChartSettings(settingsDoc(app, userId).charts);
+
+export interface ChartSubject {
+  birth: EntityBirth | null;
+  gender: 'female' | 'male' | 'other' | null;
+}
+
+/** The instant a date is read at: noon in `tz`, so the 流时 and the transits do not depend on a guessed hour. */
+export const noonOf = (date: string, tz: string) => zonedTimestamp(`${date}T12:00:00`, tz);
+
+/** Today's date in the owner's zone. */
+export const todayOf = (app: AppContext, tz: string) => serverNow(app, tz).slice(0, 10);
+
+const REASON: Record<string, ChartReason> = {
+  BIRTH_REQUIRED: 'birth_missing',
+  BIRTH_TIME_UNKNOWN: 'birth_time_unknown',
+  GENDER_REQUIRED: 'gender_missing',
+  GENDER_UNSUPPORTED: 'gender_unsupported',
+  LONGITUDE_REQUIRED: 'longitude_missing',
+  DATE_OUT_OF_RANGE: 'date_out_of_range',
+  ORB_INVALID: 'orb_invalid',
+  SCHOOL_UNKNOWN: 'school_unknown',
+  OPTION_INVALID: 'option_invalid',
+  EPHEMERIS_UNAVAILABLE: 'ephemeris_unavailable',
+  CHART_DATA_INVALID: 'chart_data_invalid',
+};
+
+type WesternPayloadFacts = {
+  natal?: {
+    status?: string;
+    houses?: {
+      status: string;
+      system?: string;
+      used?: string;
+      fallback?: 'polar_latitude' | null;
+      reason?: string;
+    };
+    unavailable?: { id: string; reason: string }[];
+  };
+  ephemeris?: { degraded?: { reason: string } | null };
+};
+
+const HOUSE_REASONS = new Set([
+  'ephemeris_not_loaded',
+  'unsupported',
+  'needs_data_files',
+  'out_of_range',
+]);
+
+/** The typed houses state and notes of a computed western chart, read from its payload (nothing guessed). */
+function westernFacts(
+  payload: unknown,
+  birth: EntityBirth | null,
+): { houses: HousesState | null; notes: ChartNote[] } {
+  const p = payload as WesternPayloadFacts;
+  const notes: ChartNote[] = [];
+  if (p.ephemeris?.degraded)
+    notes.push({ code: 'ephemeris_degraded', reason: p.ephemeris.degraded.reason });
+  const h = p.natal?.houses;
+  let houses: HousesState | null = null;
+  if (h?.status === 'ok') {
+    houses = {
+      status: 'ok',
+      system: h.system ?? '',
+      used: h.used ?? '',
+      fallback: h.fallback ?? null,
+    };
+    if (h.fallback === 'polar_latitude')
+      notes.push({
+        code: 'polar_latitude_fallback',
+        requested: h.system ?? '',
+        used: h.used ?? '',
+      });
+  } else if (h) {
+    const r = h.reason ?? 'error';
+    houses = {
+      status: 'unavailable',
+      reason:
+        r === 'location_required'
+          ? birth?.location?.lat === undefined
+            ? 'latitude_missing'
+            : 'longitude_missing'
+          : HOUSE_REASONS.has(r)
+            ? (r as 'unsupported')
+            : 'error',
+    };
+  }
+  const byReason = new Map<string, string[]>();
+  for (const u of p.natal?.unavailable ?? [])
+    byReason.set(u.reason, [...(byReason.get(u.reason) ?? []), u.id]);
+  for (const [reason, ids] of byReason) notes.push({ code: 'bodies_unavailable', ids, reason });
+  return { houses, notes };
+}
+
+const okState = (
+  id: ChartId,
+  birth: EntityBirth | null,
+  payload?: unknown,
+  pack?: ChartPack,
+): ChartState => {
+  const w = id === 'western-astrology' && payload ? westernFacts(payload, birth) : null;
+  const notes = [
+    ...(w?.notes ?? []),
+    ...(pack?.fallback
+      ? [
+          {
+            code: 'pack_fallback' as const,
+            reason: pack.fallback.reason,
+            wanted: pack.fallback.wanted,
+            in_use: pack.ref,
+          },
+        ]
+      : []),
+  ];
+  return {
+    provider_id: id,
+    status: 'ok',
+    code: null,
+    reason: null,
+    message: null,
+    approximate_time: birth?.time_known === 'approximate',
+    ...(w ? { houses: w.houses } : {}),
+    ...(notes.length ? { notes } : {}),
+  };
+};
+
+const refusedState = (id: ChartId, code: string, message: string): ChartState => ({
+  provider_id: id,
+  status: 'not_computable',
+  code,
+  reason: REASON[code] ?? 'date_out_of_range',
+  message,
+  approximate_time: false,
+});
+
+/** The first reason the chart cannot be computed, without computing (null: it can be tried). */
+function applicable(id: ChartId, e: ChartSubject, opts: ProviderOptions): ChartState | null {
+  // Western needs the birth (and its time), not a gender: any gender reaches the same birth check.
+  const check = chartApplicability(
+    { birth: e.birth, gender: id === 'western-astrology' ? 'male' : e.gender },
+    opts,
+  );
+  return check.ok ? null : refusedState(id, check.code, check.message);
+}
+
+export interface ChartEntry {
+  state: ChartState;
+  /** Null when not computable. A computed one has an id (stored ones keep theirs). */
+  snapshot: ContextSnapshot | null;
+  /** Computed now, not found among the stored or cached ones. */
+  fresh: boolean;
+}
+
+// Computed charts by cache key, so reading one date twice (GET, bundle, MCP) computes once. Bounded; the payloads
+// are as sensitive as the stored ones and live only in this process.
+const CACHE_MAX = 64;
+const cache = new Map<string, ContextSnapshotDraft>();
+// Bumped by every clear: a chart that was being computed when its entity was purged must not land in the cache.
+let epoch = 0;
+const remember = (key: string, draft: ContextSnapshotDraft) => {
+  cache.delete(key);
+  cache.set(key, draft);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
+};
+const recall = (key: string) => {
+  const d = cache.get(key);
+  if (d) remember(key, d);
+  return d;
+};
+
+export interface ChartAt {
+  /** RFC 3339: the instant the periods and transits are read at. */
+  at: string;
+  /** IANA zone of that instant. */
+  tz: string;
+}
+
+export interface ChartRun {
+  stored?: readonly ContextSnapshot[] | undefined;
+  /** Recompute everything (the "recompute" button). */
+  force?: boolean | undefined;
+  /** Names language of the 紫微 chart (`auto`): the bundle's, else the interface's. */
+  language?: string | undefined;
+  /** An export that must not carry the birth place: the western chart is computed without houses and angles (N1). */
+  withholdPlace?: boolean | undefined;
+}
+
+const inputFor = (e: ChartSubject, when: ChartAt): ProviderInput => ({
+  occurred_at: when.at,
+  tz: when.tz,
+  birth: e.birth,
+  gender: e.gender,
+});
+
+/** The cache key of every chart (sync, no computation): the ETag of `GET /api/entities/:id/charts`. */
+export function chartKeys(
+  app: AppContext,
+  s: ChartSource,
+  e: ChartSubject,
+  when: ChartAt,
+  language?: string,
+) {
+  return CHART_IDS.map((id) => {
+    const opts = chartOptionsFor(app, id, s, language);
+    const refused = applicable(id, e, opts);
+    const p = getProvider(id);
+    return refused
+      ? `${id}:${refused.code}`
+      : `${id}:${p ? `${p.version}:${inputHash(p, inputFor(e, when), opts)}` : ''}`;
+  });
+}
+
+/**
+ * ziwei, bazi and western-astrology of `e` as of `when`: each is kept from `run.stored`, else from the cache,
+ * else computed. A chart the entity cannot have is a typed state, never an error.
+ */
+export async function chartsAsOf(
+  app: AppContext,
+  s: ChartSource,
+  e: ChartSubject,
+  when: ChartAt,
+  run: ChartRun = {},
+): Promise<ChartEntry[]> {
+  const input = inputFor(e, when);
+  const now = serverNow(app, s.tz);
+  const out: ChartEntry[] = [];
+  const startedAt = epoch;
+  for (const id of CHART_IDS) {
+    const opts: ProviderOptions = {
+      ...chartOptionsFor(app, id, s, run.language),
+      ...(run.withholdPlace && id === 'western-astrology' && { withhold_place: true }),
+    };
+    const pack = chartPack(app, s.method_packs?.active, id);
+    const refused = applicable(id, e, opts);
+    const p = getProvider(id);
+    if (refused || !p) {
+      out.push({
+        state: refused ?? refusedState(id, 'BIRTH_REQUIRED', 'No such provider.'),
+        snapshot: null,
+        fresh: false,
+      });
+      continue;
+    }
+    const hash = inputHash(p, input, opts);
+    const keep = run.force
+      ? undefined
+      : run.stored?.find(
+          (x) => x.provider_id === id && x.provider_version === p.version && x.input_hash === hash,
+        );
+    if (keep) {
+      out.push({ state: okState(id, e.birth, keep.payload, pack), snapshot: keep, fresh: false });
+      continue;
+    }
+    const key = `${id}|${p.version}|${hash}`;
+    const cached = run.force ? undefined : recall(key);
+    try {
+      const draft = cached ?? (await computeSnapshot(p, input, opts, { now, locales: LOCALES }));
+      if (epoch === startedAt) remember(key, draft);
+      out.push({
+        state: okState(id, e.birth, draft.payload, pack),
+        snapshot: { id: newId(), ...draft },
+        fresh: !cached,
+      });
+    } catch (err) {
+      // A ChartError is the entity's data (longitude missing for true solar time, a date the library cannot
+      // chart); anything else is a bug and surfaces.
+      if (!(err instanceof ChartError)) throw err;
+      out.push({ state: refusedState(id, err.code, err.message), snapshot: null, fresh: false });
+    }
+  }
+  return out;
+}
+
+/** Test hook: how many computed charts the process holds. */
+export const chartCacheSize = () => cache.size;
+
+/** Forget the cached charts (a purge, an edit of the birth data). */
+export const clearChartCache = () => {
+  cache.clear();
+  epoch++;
+};
+
+const CLASSIC = (app: AppContext) =>
+  app.config.providers.filter((id) => !(CHART_IDS as readonly string[]).includes(id));
+
+/**
+ * The stored snapshots of an entity: `lunar`/`moon` of the birth instant (while the time is known), then the
+ * charts as of today. A carried or stored snapshot is kept while current (same provider version and input hash).
+ */
+export async function entitySnapshots(
+  app: AppContext,
+  s: ChartSource,
+  e: ChartSubject,
+  stored: readonly ContextSnapshot[],
+  force = false,
+): Promise<{ snapshots: ContextSnapshot[]; states: ChartState[]; changed: boolean }> {
+  const b = e.birth;
+  const input =
+    b && (b.time_known === 'exact' || b.time_known === 'approximate')
+      ? { occurred_at: b.datetime, tz: b.tz, location: b.location ?? null }
+      : null;
+  const classicIds = CLASSIC(app);
+  const classic = await freshSnapshots(
+    app,
+    input,
+    { late_zi_next_day: s.late_zi_next_day },
+    stored.filter((x) => classicIds.includes(x.provider_id)),
+    force,
+    classicIds,
+  );
+  const when = { at: noonOf(todayOf(app, s.tz), s.tz), tz: s.tz };
+  const charts = await chartsAsOf(app, s, e, when, { stored, force });
+  const snapshots = [
+    ...classic.snapshots,
+    ...charts.flatMap((c) => (c.snapshot ? [c.snapshot] : [])),
+  ];
+  const had = new Set(stored.map((x) => x.id));
+  return {
+    snapshots,
+    states: charts.map((c) => c.state),
+    changed: snapshots.length !== stored.length || snapshots.some((x) => !had.has(x.id)),
+  };
+}
+
+/**
+ * `entitySnapshots` for snapshots that arrive in a file. The hash of a carried snapshot covers its inputs, not its
+ * words, so a file could put any text in a "calculation". Everything is recomputed (tens of milliseconds a person); a
+ * carried snapshot is kept, with its id and time, only when it equals the recomputation.
+ */
+export async function verifiedEntitySnapshots(
+  app: AppContext,
+  s: ChartSource,
+  e: ChartSubject,
+  carried: readonly ContextSnapshot[],
+) {
+  const fresh = await entitySnapshots(app, s, e, carried, true);
+  const same = (a: ContextSnapshot, b: ContextSnapshot) =>
+    a.provider_id === b.provider_id &&
+    a.provider_version === b.provider_version &&
+    isDeepStrictEqual(
+      [a.input_hash, a.as_of, a.location, a.payload, a.rendered_text],
+      [b.input_hash, b.as_of, b.location, b.payload, b.rendered_text],
+    );
+  return {
+    ...fresh,
+    snapshots: fresh.snapshots.map((f) => carried.find((x) => same(x, f)) ?? f),
+  };
+}
+
+const ENTITY_IDS = (app: AppContext) => [...CLASSIC(app), ...CHART_IDS];
+
+/** The current snapshots of an entity, recomputing (and storing) stale or missing ones. */
+export async function ensureEntitySnapshots(
+  app: AppContext,
+  userId: string | null,
+  row: { id: string } & ChartSubject,
+  force = false,
+) {
+  const owner = { type: 'entity', id: row.id } as const;
+  const stored = storedSnapshots(app, app.db, owner, ENTITY_IDS(app));
+  const fresh = await entitySnapshots(app, chartSource(app, userId), row, stored, force);
+  // The computation awaited: an entity purged meanwhile must not get its birth data written back as snapshots.
+  const alive = app.db
+    .select({ id: entities.id })
+    .from(entities)
+    .where(eq(entities.id, row.id))
+    .get();
+  if (fresh.changed && alive) writeSnapshots(app.db, owner, fresh.snapshots);
+  return fresh;
+}
+
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}) ----
+
+/** Every chart variable the restricted engine knows, by provider (ADR-0047). */
+export const CHART_VARIABLES = {
+  ziwei: ['natal', 'decadal', 'yearly', 'monthly', 'daily', 'footer'],
+  bazi: ['pillars', 'dayMaster', 'elements', 'luck', 'yearly', 'footer'],
+  western: ['natal', 'transits', 'footer'],
+} as const;
+
+/** A variable that carries chart data (the footers are fixed text and carry none). */
+export const isChartVariable = (name: string) =>
+  /^(ziwei|bazi|western)\./.test(name) && !name.endsWith('.footer');
+
+/** The headings of a variable are bold text: `noHeadings` would escape them inside a block. */
+const flat = (md: string) => md.replace(/^#{1,6} (.*)$/gm, '**$1**');
+
+const flatten = (o: Record<string, string>) =>
+  Object.fromEntries(Object.entries(o).map(([k, v]) => [k, flat(v)]));
+
+const VARIABLES = { ziwei: ziweiVariables, bazi: baziVariables, western: westernVariables };
+
+const VARIABLE_PROVIDER = { ziwei: 'ziwei', bazi: 'bazi', western: 'western-astrology' } as const;
+
+/**
+ * The template variables of one entity's charts as of `when`, in `locale`, plus the typed reason of every
+ * variable left out. A provider that cannot be computed contributes no values (the engine writes
+ * `⟨missing: name⟩`) and no footer. `withheld` (a redaction profile that hides birth data) supplies nothing at all.
+ */
+export async function chartVariables(
+  app: AppContext,
+  s: ChartSource,
+  e: ChartSubject | null,
+  when: ChartAt,
+  locale: string,
+  withheld = false,
+  withholdPlace = false,
+): Promise<{ values: TemplateObject; reasons: Record<string, string>; entries: ChartEntry[] }> {
+  const values: Record<string, Record<string, string>> = {};
+  const reasons: Record<string, string> = {};
+  const entries =
+    withheld || !e ? [] : await chartsAsOf(app, s, e, when, { language: locale, withholdPlace });
+  for (const [group, id] of Object.entries(VARIABLE_PROVIDER)) {
+    const entry = entries.find((x) => x.state.provider_id === id);
+    const payload = entry?.snapshot?.payload;
+    const provider = getProvider(id);
+    if (!payload || !provider) {
+      for (const k of CHART_VARIABLES[group as keyof typeof CHART_VARIABLES])
+        if (k !== 'footer')
+          reasons[`${group}.${k}`] =
+            entry?.state.reason ?? (withheld ? 'redaction_profile' : 'no_querent_entity');
+      values[group] = { footer: '' };
+      continue;
+    }
+    const sections = VARIABLES[group as keyof typeof VARIABLES] as (p: never, l: string) => object;
+    values[group] = {
+      ...flatten(sections(payload as never, locale) as Record<string, string>),
+      footer: providerFooter(provider),
+    };
+  }
+  return { values, reasons, entries };
+}
+
+export type ChartPeriod = 'decadal' | 'yearly' | 'monthly' | 'daily';
+
+/**
+ * One chart as text for a tool call: the natal part, plus the periods asked for (八字 has 大运 and 流年, western
+ * adds the transits). The fixed footer ends it; nothing here is written by the app beyond the tables.
+ */
+export function chartText(
+  id: ChartId,
+  payload: unknown,
+  locale: string,
+  periods: readonly ChartPeriod[],
+): string {
+  const parts: string[] = [];
+  if (id === 'ziwei') {
+    const v = ziweiVariables(payload as never, locale);
+    parts.push(v.natal, ...periods.map((p) => v[p]));
+  } else if (id === 'bazi') {
+    const v = baziVariables(payload as never, locale);
+    parts.push(v.pillars, v.dayMaster, v.elements);
+    if (periods.includes('decadal')) parts.push(v.luck);
+    if (periods.includes('yearly')) parts.push(v.yearly);
+  } else {
+    const v = westernVariables(payload as never, locale);
+    parts.push(periods.length ? `${v.natal}\n\n${v.transits}` : v.natal);
+  }
+  const provider = getProvider(id);
+  return [...parts, ...(provider ? [providerFooter(provider)] : [])].join('\n\n');
+}

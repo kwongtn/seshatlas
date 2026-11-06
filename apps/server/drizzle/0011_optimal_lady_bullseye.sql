@@ -1,0 +1,1 @@
+ALTER TABLE `export_records` ADD `chart_ref` text;

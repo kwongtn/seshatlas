@@ -1,0 +1,69 @@
+// The options of each chart provider, from the person's settings and the chart-data pack in use (ADR-0054).
+import type { ChartSettingsInput, ProviderOptions } from '@seshatlas/core';
+import type { AppContext } from '../context.js';
+import type { SettingsDoc } from '../settings/store.js';
+import { chartPack, packOptions } from './chart-packs.js';
+import type { ChartId } from './charts.js';
+
+/** What the charts read from the owner's settings (the mirror importer passes the document it is about to write). */
+export type ChartSource = Pick<SettingsDoc, 'tz' | 'late_zi_next_day' | 'ui_locale'> & {
+  charts?: ChartSettingsInput | undefined;
+  /** The person's chart-data packs (`active.ziwei`, `.bazi`, `.western-astrology`). */
+  method_packs?: SettingsDoc['method_packs'];
+};
+
+const traditional = (locale: string) => /^zh[-_](TW|HK|MO|Hant)\b/i.test(locale);
+
+/** The keys the person set (not null, not absent); only these are passed on, so a school's conventions decide the rest. */
+const defined = <T extends object>(o: T | undefined) =>
+  Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v !== undefined && v !== null)) as {
+    [K in keyof T]?: Exclude<T[K], null | undefined>;
+  };
+
+/**
+ * The options of ONE provider (ADR-0054; before, one bag went to all three). Each gets its own settings group and the
+ * files of its own chart-data pack; ziwei and bazi get a school only together with a pack that can hold it. Only keys
+ * the person set are passed (an explicit value beats the school's convention, ADR-0052). `language` `auto` follows the
+ * interface or bundle language: Traditional names for a Traditional locale, else zh-CN (iztro's English names are a
+ * free translation, ADR-0046). The 晚子时 rule is the app setting `late_zi_next_day`: always passed to 紫微, and to
+ * 八字 when it is on or when `bazi.late_zi_next_day` says otherwise.
+ */
+export function chartOptionsFor(
+  app: AppContext,
+  id: ChartId,
+  s: ChartSource,
+  language: string = s.ui_locale,
+): ProviderOptions {
+  const pack = chartPack(app, s.method_packs?.active, id);
+  const files = packOptions(pack);
+  if (id === 'ziwei') {
+    const { school, language: lang = 'auto', ...rest } = defined(s.charts?.ziwei);
+    return {
+      late_zi_next_day: s.late_zi_next_day,
+      ...rest,
+      language: lang === 'auto' ? (traditional(language) ? 'zh-TW' : 'zh-CN') : lang,
+      ...files,
+      ...(school && files.chart_data ? { school } : {}),
+    };
+  }
+  if (id === 'bazi') {
+    const { school, late_zi_next_day, ...rest } = defined(s.charts?.bazi);
+    const zi = late_zi_next_day ?? (s.late_zi_next_day ? true : undefined);
+    const other = defined(s.charts?.ziwei).gender_other_as;
+    return {
+      ...(zi === undefined ? {} : { late_zi_next_day: zi }),
+      ...(other ? { gender_other_as: other } : {}),
+      ...rest,
+      ...files,
+      ...(school && files.chart_data ? { school } : {}),
+    };
+  }
+  const { orbs, extra_bodies, ...rest } = defined(s.charts?.western);
+  const overrides = defined(orbs);
+  return {
+    ...rest,
+    ...(extra_bodies?.length ? { extra_bodies } : {}),
+    ...(Object.keys(overrides).length ? { orbs: overrides } : {}),
+    ...files,
+  };
+}

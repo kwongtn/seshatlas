@@ -1,0 +1,217 @@
+// Which chart-data method pack serves ziwei, bazi and western-astrology (ADR-0045 selection, ADR-0054). The person's
+// choice is `method_packs.active[adapter]` (human only: the settings route checks the id, MCP has no write path, an
+// imported pack never changes it). A choice that is gone falls back to the built-in with a typed reason, never
+// silently. Pure reads of the registry; the providers parse the files themselves (cached by object identity).
+import { isDeepStrictEqual } from 'node:util';
+import {
+  activeMethodPack,
+  type ChartPackStatus,
+  type ChartSettingsInput,
+  DEFAULT_WESTERN_DATA,
+  getEphemerisBackend,
+  type LoadedMethod,
+  type WesternData,
+} from '@seshatlas/core';
+import type { AppContext } from '../context.js';
+import { CHART_ADAPTERS, type ChartAdapter, chartPackData } from '../packs/chart-choices.js';
+import { type Installed, refOf } from '../packs/registry.js';
+import { methodChoices } from '../readings/method-context.js';
+
+type Active = Readonly<Record<string, string>> | undefined;
+
+export interface ChartPack {
+  adapter: ChartAdapter;
+  /** The pack in use; null = none installed, the providers use the data built into the code (same numbers). */
+  row: Installed<LoadedMethod> | null;
+  /** `id@version` of `row`. */
+  ref: string | null;
+  /** The pack's files, the same object every call (the providers cache their parse by identity). */
+  data: LoadedMethod['data'] | null;
+  /** What the person chose (a pack id), if anything. */
+  wanted: string | null;
+  fallback: ChartPackStatus['fallback'];
+}
+
+export function chartPack(app: AppContext, active: Active, adapter: ChartAdapter): ChartPack {
+  const choices = methodChoices(app);
+  const wanted = active?.[adapter] ?? null;
+  const hit = activeMethodPack(choices, adapter, active);
+  const fallback: ChartPack['fallback'] =
+    wanted && hit?.id !== wanted
+      ? {
+          reason: choices.some((c) => c.adapter === adapter && c.id === wanted)
+            ? 'disabled'
+            : 'not_installed',
+          wanted,
+        }
+      : null;
+  const row = hit?.row ?? null;
+  return {
+    adapter,
+    row,
+    ref: row ? refOf(row) : null,
+    data: row?.loaded.data ?? null,
+    wanted,
+    fallback,
+  };
+}
+
+/** `chart_data` and `chart_pack` for a provider's options (nothing = the built-in data). */
+export const packOptions = (p: ChartPack) =>
+  p.row && p.data ? { chart_data: p.data, chart_pack: p.ref ?? undefined } : {};
+
+/** The western data in use: the pack's, or the code's built-in data when no pack is installed; null = unparseable. */
+const westernIn = (p: ChartPack): WesternData | null => {
+  if (!p.row) return DEFAULT_WESTERN_DATA;
+  const d = chartPackData('western-astrology', p.row.loaded);
+  return d.adapter === 'western-astrology' ? d.data : null;
+};
+
+const choiceStatus = (p: ChartPack, wanted: string | null): ChartPackStatus['choice'] => {
+  const d = p.row ? chartPackData(p.adapter, p.row.loaded) : null;
+  const western = p.adapter === 'western-astrology';
+  let ids: string[] = [];
+  let dflt: string | null = null;
+  if (western) {
+    const w = westernIn(p);
+    ids = w?.presets.map((x) => x.id) ?? [];
+    dflt = (w?.presets.find((x) => x.default) ?? w?.presets[0])?.id ?? null;
+  } else if (d && d.adapter !== 'western-astrology') {
+    ids = d.data?.schools.map((x) => x.id) ?? [];
+    dflt = d.data?.default_school ?? null;
+  }
+  const known = wanted !== null && ids.includes(wanted);
+  return {
+    kind: western ? 'preset' : 'school',
+    wanted,
+    in_use: wanted === null ? dflt : known ? wanted : null,
+    status: wanted === null || known ? 'ok' : 'unknown',
+  };
+};
+
+/** The pack and the school or preset in use for each chart adapter (`GET /api/settings/charts`, `GET .../charts`). */
+export function chartPackStatuses(
+  app: AppContext,
+  charts: ChartSettingsInput | undefined,
+  active: Active,
+): ChartPackStatus[] {
+  const wantedChoice = {
+    ziwei: charts?.ziwei?.school ?? null,
+    bazi: charts?.bazi?.school ?? null,
+    'western-astrology': charts?.western?.orb_preset ?? null,
+  } as const;
+  return CHART_ADAPTERS.map((adapter) => {
+    const p = chartPack(app, active, adapter);
+    return {
+      adapter,
+      wanted: p.wanted,
+      in_use: p.ref,
+      fallback: p.fallback,
+      choice: choiceStatus(p, wantedChoice[adapter]),
+    };
+  });
+}
+
+export interface ChoiceProblem {
+  code: string;
+  detail: string;
+  pointer: string;
+}
+
+const NAME = {
+  ziwei: '紫微斗数 (ziwei)',
+  bazi: '八字 (bazi)',
+  'western-astrology': 'western',
+} as const;
+
+/**
+ * What the active pack of each adapter does not declare. Only the keys in `given` are checked, so a stale value that
+ * the person did not touch never blocks an unrelated save. Messages are fixed sentences: nothing the client sent is
+ * echoed. `base` is the JSON pointer of the charts group in the request body.
+ */
+export function chartChoiceProblems(
+  app: AppContext,
+  given: ChartSettingsInput,
+  active: Active,
+  base: string,
+): ChoiceProblem[] {
+  const out: ChoiceProblem[] = [];
+  const add = (code: string, pointer: string, detail: string) =>
+    out.push({ code, pointer: `${base}${pointer}`, detail });
+  for (const adapter of ['ziwei', 'bazi'] as const) {
+    const school = given[adapter]?.school;
+    if (!school) continue;
+    const p = chartPack(app, active, adapter);
+    const d = p.row ? chartPackData(adapter, p.row.loaded) : null;
+    if (!d || d.adapter === 'western-astrology' || !d.data?.schools.some((s) => s.id === school))
+      add(
+        'CHART_SCHOOL_UNKNOWN',
+        `/${adapter}/school`,
+        `The ${NAME[adapter]} pack in use has no school with that id.`,
+      );
+  }
+  const w = given.western;
+  if (w) {
+    const known = westernIn(chartPack(app, active, 'western-astrology'));
+    if (w.orb_preset && !known?.presets.some((x) => x.id === w.orb_preset))
+      add(
+        'CHART_PRESET_UNKNOWN',
+        '/western/orb_preset',
+        'The western pack in use has no orb preset with that id.',
+      );
+    if (
+      w.extra_bodies?.length &&
+      !w.extra_bodies.every((id) => known?.bodies.some((b) => b.id === id && b.group !== 'angle'))
+    )
+      add(
+        'CHART_BODY_UNKNOWN',
+        '/western/extra_bodies',
+        'The western pack in use lists no such body.',
+      );
+    const orbIds = Object.entries(w.orbs ?? {})
+      .filter(([, v]) => v !== null)
+      .map(([k]) => k);
+    if (orbIds.length && !orbIds.every((id) => known?.aspects.some((a) => a.id === id)))
+      add('CHART_ASPECT_UNKNOWN', '/western/orbs', 'The western pack in use lists no such aspect.');
+    // A sidereal zodiac needs Swiss Ephemeris: refuse it here instead of leaving every chart unable to compute.
+    if (w.zodiac === 'sidereal' && getEphemerisBackend().id !== 'swisseph')
+      add(
+        'EPHEMERIS_UNAVAILABLE',
+        '/western/zodiac',
+        'The sidereal zodiac needs the Swiss Ephemeris, which is not loaded on this server.',
+      );
+  }
+  return out;
+}
+
+/**
+ * The part of `after` that a save changes and that a pack must vouch for: a school, preset, extra bodies, orb overrides
+ * or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
+ */
+export function changedChoices(
+  before: ChartSettingsInput | undefined,
+  after: ChartSettingsInput | undefined,
+  wasActive: Active,
+  nowActive: Active,
+): ChartSettingsInput {
+  const moved = (a: ChartAdapter) => wasActive?.[a] !== nowActive?.[a];
+  const differs = (x: unknown, y: unknown) => !isDeepStrictEqual(x ?? null, y ?? null);
+  const out: ChartSettingsInput = {};
+  for (const a of ['ziwei', 'bazi'] as const) {
+    const school = after?.[a]?.school;
+    if (school && (moved(a) || differs(before?.[a]?.school, school))) out[a] = { school };
+  }
+  const w = after?.western;
+  if (w) {
+    const pack = moved('western-astrology');
+    const pick = <K extends keyof NonNullable<typeof w>>(k: K, always = pack) =>
+      always || differs(before?.western?.[k], w[k]) ? { [k]: w[k] } : {};
+    out.western = {
+      ...pick('orb_preset'),
+      ...pick('extra_bodies'),
+      ...pick('orbs'),
+      ...pick('zodiac', false),
+    };
+  }
+  return out;
+}

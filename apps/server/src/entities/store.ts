@@ -1,0 +1,431 @@
+// The one entity write path and its read helpers (SPEC §5.9, §9). Every write comes from the person's
+// own request (P10). Names, aliases and stories are personal data: they never go into logs, audit
+// details or error messages (only ids and counts do).
+import {
+  AppError,
+  type ConsentStatus,
+  type CreateEntity,
+  type EntityView,
+  entityFloor,
+  mayExport,
+  newId,
+  type PatchEntity,
+  type ProviderInput,
+  type RedactableEntity,
+} from '@seshatlas/core';
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import type { z } from 'zod';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import {
+  entities,
+  entityAliases,
+  entityLinks,
+  entityStories,
+  pseudonymCounters,
+  readingMentions,
+  readings,
+} from '../db/schema.js';
+import type { Req } from '../http/request.js';
+import { notFound, uid } from '../http/util.js';
+import { reindexReading } from '../readings/store.js';
+import { serverNow } from '../time.js';
+import { storedBirth } from './birth.js';
+import { foldName, type MentionTarget } from './mentions.js';
+
+export type EntityRow = typeof entities.$inferSelect;
+type CreateBody = z.output<typeof CreateEntity>;
+type PatchBody = z.output<typeof PatchEntity>;
+
+export function entityRow(db: Exec, id: string): EntityRow | undefined {
+  return db.select().from(entities).where(eq(entities.id, id)).get();
+}
+
+/** The caller's entity (trashed ones too unless `live`); NOT_FOUND otherwise. */
+export function ownEntity(req: Req, id: string, live = false): EntityRow {
+  const row = entityRow(req.app.db, id);
+  if (!row || row.user_id !== uid(req) || (live && row.deleted_at !== null))
+    throw notFound('Entity');
+  return row;
+}
+
+export function aliasesOf(db: Exec, ids: readonly string[]): Map<string, string[]> {
+  const out = new Map<string, string[]>(ids.map((id) => [id, []]));
+  if (!ids.length) return out;
+  for (const a of db
+    .select()
+    .from(entityAliases)
+    .where(inArray(entityAliases.entity_id, [...ids]))
+    .orderBy(asc(entityAliases.entity_id), asc(entityAliases.position))
+    .all())
+    out.get(a.entity_id)?.push(a.alias);
+  return out;
+}
+
+export function consentStatus(row: Pick<EntityRow, 'is_client' | 'consent'>): ConsentStatus {
+  if (row.consent) return row.consent.llm_export ? 'granted' : 'refused';
+  return row.is_client ? 'missing' : 'not_required';
+}
+
+/**
+ * Consent gate inputs in the redaction layer's terms (null consent means none recorded). A client is
+ * never exported below `pseudonymize` (SPEC §13): the consent route refuses `none` for one, so only an
+ * entry whose own "In exports" choice was `none` before it became a client can hold it (ADR-0024).
+ */
+export const gateOf = (row: Pick<EntityRow, 'is_client' | 'consent'>) => ({
+  is_client: row.is_client,
+  consent:
+    row.consent && row.is_client && row.consent.redaction_min === 'none'
+      ? { ...row.consent, redaction_min: 'pseudonymize' as const }
+      : (row.consent ?? undefined),
+});
+export const exportAllowed = (row: Pick<EntityRow, 'is_client' | 'consent'>) =>
+  mayExport(gateOf(row));
+export const redactionFloor = (row: Pick<EntityRow, 'is_client' | 'consent'>) =>
+  entityFloor(gateOf(row));
+
+export function entityView(db: Exec, row: EntityRow): EntityView {
+  const links = db
+    .select()
+    .from(entityLinks)
+    .where(eq(entityLinks.entity_id, row.id))
+    .orderBy(asc(entityLinks.position))
+    .all();
+  return {
+    id: row.id,
+    type: row.type,
+    name: row.name,
+    aliases: aliasesOf(db, [row.id]).get(row.id) ?? [],
+    relationship: row.relationship,
+    summary: row.summary,
+    pseudonym: row.pseudonym,
+    privacy_class: row.privacy_class,
+    is_client: row.is_client,
+    consent: row.consent,
+    gender: row.gender,
+    birth: row.birth,
+    birth_lunar: row.birth_lunar,
+    links: links.map((l) => ({ entity_id: l.target_id, relation: l.relation, note: l.note })),
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    deleted_at: row.deleted_at,
+  };
+}
+
+const STORY_LIMIT = 10;
+
+/**
+ * Entities as the redaction layer and the bundle take them (deleted ones included: a trashed entity's
+ * name still has to be redacted and its consent still applies). Stories: the 10 most recent live ones.
+ */
+export function redactableEntities(
+  db: Exec,
+  ids: readonly string[],
+  withStories: boolean,
+): Map<string, RedactableEntity & { deleted: boolean }> {
+  const out = new Map<string, RedactableEntity & { deleted: boolean }>();
+  if (!ids.length) return out;
+  const rows = db
+    .select()
+    .from(entities)
+    .where(inArray(entities.id, [...ids]))
+    .all();
+  const aliases = aliasesOf(
+    db,
+    rows.map((r) => r.id),
+  );
+  for (const r of rows) {
+    const stories = withStories
+      ? db
+          .select()
+          .from(entityStories)
+          .where(and(eq(entityStories.entity_id, r.id), isNull(entityStories.deleted_at)))
+          .orderBy(desc(entityStories.date), desc(entityStories.created_at), desc(entityStories.id))
+          .limit(STORY_LIMIT)
+          .all()
+          .map((s) => ({ id: s.id, date: s.date, text: s.text, tags: s.tags }))
+      : [];
+    out.set(r.id, {
+      id: r.id,
+      type: r.type,
+      name: r.name,
+      aliases: aliases.get(r.id) ?? [],
+      relationship: r.relationship,
+      pseudonym: r.pseudonym,
+      is_client: r.is_client,
+      consent: gateOf(r).consent,
+      summary: r.summary,
+      stories,
+      birth: r.birth,
+      deleted: r.deleted_at !== null,
+    });
+  }
+  return out;
+}
+
+/** Live entities' names and aliases, for `@` matching. */
+export function mentionTargets(db: Exec, userId: string): MentionTarget[] {
+  const rows = db
+    .select({ id: entities.id, name: entities.name })
+    .from(entities)
+    .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at)))
+    .all();
+  const aliases = aliasesOf(
+    db,
+    rows.map((r) => r.id),
+  );
+  return rows.map((r) => ({ ...r, aliases: aliases.get(r.id) ?? [] }));
+}
+
+/** Rewrites the entity's FTS row (live stories only). */
+export function reindexEntity(db: Exec, id: string): void {
+  const row = entityRow(db, id);
+  if (!row) return;
+  db.run(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`);
+  const stories = db
+    .select({ text: entityStories.text, tags: entityStories.tags })
+    .from(entityStories)
+    .where(and(eq(entityStories.entity_id, id), isNull(entityStories.deleted_at)))
+    .orderBy(asc(entityStories.date), asc(entityStories.id))
+    .all()
+    .map((s) => [s.text, ...s.tags].join('\n'))
+    .join('\n\n');
+  const aliases = (aliasesOf(db, [id]).get(id) ?? []).join('\n');
+  db.run(
+    sql`INSERT INTO entities_fts(rowid, name, aliases, summary, stories)
+        VALUES (${row.seq}, ${row.name}, ${aliases}, ${row.summary}, ${stories})`,
+  );
+}
+
+/** Every reading (trashed ones too) where the entity is querent, reader or mentioned. */
+export function readingIdsOf(db: Exec, entityId: string): string[] {
+  return db
+    .all<{ id: string }>(
+      sql`SELECT r.id AS id FROM readings r WHERE r.querent_key = ${entityId}
+          OR json_extract(r.reader, '$.id') = ${entityId}
+          OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId})`,
+    )
+    .map((r) => r.id);
+}
+
+/** Readings whose FTS `entities` column shows this entity's names. */
+export function reindexReadingsOf(app: AppContext, db: Exec, entityId: string): void {
+  for (const id of readingIdsOf(db, entityId)) reindexReading(app, db, id);
+}
+
+const TYPE_WORD: Readonly<Record<EntityRow['type'], string>> = {
+  person: 'Person',
+  property: 'Property',
+  project: 'Project',
+  pet: 'Pet',
+  event: 'Event',
+  organization: 'Organization',
+  other: 'Entity',
+};
+
+/** 0 -> A, 25 -> Z, 26 -> AA. */
+function letters(n: number): string {
+  let s = '';
+  for (let k = n + 1; k > 0; k = Math.floor((k - 1) / 26))
+    s = String.fromCharCode(65 + ((k - 1) % 26)) + s;
+  return s;
+}
+
+/** Next free "Person A/B/…" for the type; the counter never goes back, so purged ones are not reused. */
+function allocatePseudonym(db: Exec, userId: string, type: EntityRow['type']): string {
+  const at =
+    db
+      .select({ next: pseudonymCounters.next })
+      .from(pseudonymCounters)
+      .where(and(eq(pseudonymCounters.user_id, userId), eq(pseudonymCounters.type, type)))
+      .get()?.next ?? 0;
+  let n = at;
+  let label = `${TYPE_WORD[type]} ${letters(n)}`;
+  while (pseudonymTaken(db, userId, label, null)) label = `${TYPE_WORD[type]} ${letters(++n)}`;
+  db.insert(pseudonymCounters)
+    .values({ user_id: userId, type, next: n + 1 })
+    .onConflictDoUpdate({
+      target: [pseudonymCounters.user_id, pseudonymCounters.type],
+      set: { next: n + 1 },
+    })
+    .run();
+  return label;
+}
+
+function pseudonymTaken(db: Exec, userId: string, label: string, self: string | null): boolean {
+  const key = foldName(label);
+  return !!db
+    .select({ id: entities.id })
+    .from(entities)
+    .where(
+      and(
+        eq(entities.user_id, userId),
+        eq(entities.pseudonym_key, key),
+        ...(self ? [ne(entities.id, self)] : []),
+      ),
+    )
+    .get();
+}
+
+/**
+ * A chosen pseudonym must be unique and must not be anyone's name or alias: redaction would then
+ * "replace" a name with itself (or with another person's name).
+ */
+function checkPseudonym(
+  db: Exec,
+  userId: string,
+  label: string,
+  self: string | null,
+  own: string[],
+  others = true,
+) {
+  if (pseudonymTaken(db, userId, label, self)) throw new AppError('PSEUDONYM_TAKEN');
+  const key = foldName(label);
+  const names = [
+    ...own,
+    ...(others ? mentionTargets(db, userId) : [])
+      .filter((t) => t.id !== self)
+      .flatMap((t) => [t.name, ...t.aliases]),
+  ];
+  if (names.some((n) => foldName(n) === key))
+    throw new AppError('VALIDATION_FAILED', {
+      errors: [
+        {
+          code: 'PSEUDONYM_IS_NAME',
+          detail: 'A pseudonym cannot be a name or alias',
+          pointer: '/body/pseudonym',
+        },
+      ],
+    });
+}
+
+function writeAliases(db: Exec, id: string, aliases: readonly string[]) {
+  db.delete(entityAliases).where(eq(entityAliases.entity_id, id)).run();
+  if (aliases.length)
+    db.insert(entityAliases)
+      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position })))
+      .run();
+}
+
+/** The provider input of an entity's derived charts: the birth instant when its time is known. */
+export function chartInput(row: Pick<EntityRow, 'birth'>): ProviderInput | null {
+  const b = row.birth;
+  if (!b || (b.time_known !== 'exact' && b.time_known !== 'approximate')) return null;
+  return { occurred_at: b.datetime, tz: b.tz, location: b.location ?? null };
+}
+
+export function createEntity(app: AppContext, userId: string, body: CreateBody): string {
+  const id = newId();
+  const now = serverNow(app);
+  const birth = body.birth ? storedBirth(body.birth) : null;
+  app.db.transaction((tx) => {
+    if (body.pseudonym)
+      checkPseudonym(tx, userId, body.pseudonym, null, [body.name, ...body.aliases]);
+    const pseudonym = body.pseudonym ?? allocatePseudonym(tx, userId, body.type);
+    tx.insert(entities)
+      .values({
+        id,
+        user_id: userId,
+        type: body.type,
+        name: body.name,
+        name_key: foldName(body.name),
+        relationship: body.relationship,
+        summary: body.summary,
+        pseudonym,
+        pseudonym_key: foldName(pseudonym),
+        privacy_class: body.privacy_class,
+        is_client: body.is_client,
+        consent: null,
+        gender: body.gender,
+        birth: birth?.birth ?? null,
+        birth_lunar: birth?.lunar ?? null,
+        client: null,
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+      })
+      .run();
+    writeAliases(tx, id, body.aliases);
+    reindexEntity(tx, id);
+  });
+  return id;
+}
+
+export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): void {
+  const now = serverNow(app);
+  const birth = body.birth === undefined ? undefined : body.birth && storedBirth(body.birth);
+  app.db.transaction((tx) => {
+    const aliases = body.aliases ?? aliasesOf(tx, [row.id]).get(row.id) ?? [];
+    const name = body.name ?? row.name;
+    if (body.pseudonym !== undefined)
+      checkPseudonym(tx, row.user_id, body.pseudonym, row.id, [name, ...aliases]);
+    else if (body.name !== undefined || body.aliases !== undefined)
+      checkPseudonym(tx, row.user_id, row.pseudonym, row.id, [name, ...aliases], false);
+    tx.update(entities)
+      .set({
+        ...(body.type !== undefined ? { type: body.type } : {}),
+        ...(body.name !== undefined ? { name: body.name, name_key: foldName(body.name) } : {}),
+        ...(body.relationship !== undefined ? { relationship: body.relationship } : {}),
+        ...(body.summary !== undefined ? { summary: body.summary } : {}),
+        ...(body.pseudonym !== undefined
+          ? { pseudonym: body.pseudonym, pseudonym_key: foldName(body.pseudonym) }
+          : {}),
+        ...(body.privacy_class !== undefined ? { privacy_class: body.privacy_class } : {}),
+        ...(body.is_client !== undefined ? { is_client: body.is_client } : {}),
+        ...(body.gender !== undefined ? { gender: body.gender } : {}),
+        ...(birth !== undefined
+          ? { birth: birth?.birth ?? null, birth_lunar: birth?.lunar ?? null }
+          : {}),
+        updated_at: now,
+      })
+      .where(eq(entities.id, row.id))
+      .run();
+    if (body.aliases !== undefined) writeAliases(tx, row.id, body.aliases);
+    reindexEntity(tx, row.id);
+    if (body.name !== undefined || body.aliases !== undefined) reindexReadingsOf(app, tx, row.id);
+  });
+}
+
+/** Ids that do not name a live entity of the user (deleted ones count as missing). */
+export function missingEntities(db: Exec, userId: string, ids: readonly string[]): string[] {
+  if (!ids.length) return [];
+  const live = new Set(
+    db
+      .select({ id: entities.id })
+      .from(entities)
+      .where(
+        and(
+          eq(entities.user_id, userId),
+          inArray(entities.id, [...ids]),
+          isNull(entities.deleted_at),
+        ),
+      )
+      .all()
+      .map((r) => r.id),
+  );
+  return ids.filter((id) => !live.has(id));
+}
+
+/** Reading counts per entity (live readings where it is querent, reader or mentioned). */
+export function readingCounts(db: Exec, ids: readonly string[]): Map<string, number> {
+  if (!ids.length) return new Map();
+  const list = sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  );
+  return new Map(
+    db
+      .all<{ id: string; n: number }>(
+        sql`SELECT entity_id AS id, count(DISTINCT reading_id) AS n FROM (
+              SELECT r.querent_key AS entity_id, r.id AS reading_id FROM readings r
+                WHERE r.deleted_at IS NULL AND r.querent_key IN (${list})
+              UNION ALL SELECT json_extract(r.reader, '$.id'), r.id FROM readings r
+                WHERE r.deleted_at IS NULL AND json_extract(r.reader, '$.id') IN (${list})
+              UNION ALL SELECT m.entity_id, m.reading_id FROM ${readingMentions} m
+                JOIN ${readings} r ON r.id = m.reading_id
+                WHERE r.deleted_at IS NULL AND m.entity_id IN (${list})
+            ) GROUP BY entity_id`,
+      )
+      .map((r) => [r.id, r.n]),
+  );
+}

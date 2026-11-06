@@ -1,0 +1,252 @@
+// OAuth clients (RFC 7591 dynamic registration and local stdio tokens): validation, the registration
+// abuse limits (ADR-0021), the owner-facing view. A client name is attacker-controlled text.
+import {
+  type ConnectedApp,
+  DEFAULT_RATE_LIMIT_PER_MIN,
+  type RedactionProfile,
+  toOffsetTimestamp,
+} from '@seshatlas/core';
+import { and, count, eq, isNull, lt, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { sha256Hex } from '../auth/crypto.js';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import {
+  interpretations,
+  oauthClients,
+  oauthCodes,
+  oauthRequests,
+  oauthTokens,
+} from '../db/schema.js';
+import { ownerTz, serverNow } from '../time.js';
+import { newClientId, newSecret } from './crypto.js';
+import { appPermissions } from './permissions.js';
+import { hostOf } from './provenance.js';
+import { parseRedirect, redirectAllowed } from './redirect.js';
+import { knownScopes } from './scopes.js';
+
+export type ClientRow = typeof oauthClients.$inferSelect;
+
+export const PENDING_TTL_MS = 24 * 3_600_000;
+/** Unapproved registrations waiting at once (abuse cap, ADR-0021). */
+export const MAX_PENDING_CLIENTS = 20;
+export const REGISTER_PER_HOUR = 10;
+export const MAX_REDIRECT_URIS = 5;
+export const REGISTER_BODY_BYTES = 8 * 1024;
+
+// Format characters (bidi controls, zero-width, tags, soft hyphen) and the letters that draw nothing (Hangul fillers, braille
+// blank), variation selectors and the combining grapheme joiner: none may pad, hide or reorder an app's name (J3).
+const BIDI_AND_INVISIBLE =
+  // biome-ignore lint/suspicious/noMisleadingCharacterClass: the combining joiner is one of the characters to strip
+  /[\p{Cf}\u034F\u115F\u1160\u17B4\u17B5\u2800\u3164\uFE00-\uFE0F\uFFA0]/gu;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
+const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
+
+/** Untrusted display name: NFC, no control, bidi or zero-width characters, one line, at most 80 code points. */
+export function cleanName(raw: unknown, fallback = 'Unnamed app'): string {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = raw
+    .normalize('NFC')
+    .replace(CONTROL, ' ')
+    .replace(BIDI_AND_INVISIBLE, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const chars = [...cleaned];
+  return chars.length === 0 ? fallback : chars.slice(0, 80).join('');
+}
+
+/** An https URL shown as text next to a client; anything else is dropped. */
+export function cleanUri(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length > 200) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' && !u.username && !u.password && u.href === raw ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+const AUTH_METHODS = ['none', 'client_secret_basic', 'client_secret_post'] as const;
+
+/** RFC 7591 section 2. Unknown members are ignored (never stored, never fetched). */
+export const RegistrationBody = z.object({
+  redirect_uris: z.array(z.string()).min(1).max(MAX_REDIRECT_URIS),
+  client_name: z.string().max(400).optional(),
+  client_uri: z.string().max(400).optional(),
+  token_endpoint_auth_method: z.enum(AUTH_METHODS).optional(),
+  grant_types: z.array(z.string().max(100)).max(10).optional(),
+  response_types: z.array(z.string().max(100)).max(10).optional(),
+  scope: z.string().max(500).optional(),
+});
+
+export type Registration =
+  | {
+      ok: true;
+      client: ClientRow;
+      secret: string | null;
+    }
+  | { ok: false; error: 'invalid_redirect_uri' | 'invalid_client_metadata'; description: string };
+
+/**
+ * Housekeeping, called when a client registers or the list is read: deletes registrations nobody approved
+ * in time (their requests go with them), and old requests, codes and tokens, so the tables stay small.
+ */
+export function sweepClients(app: AppContext, db: Exec = app.db): number {
+  const now = app.clock();
+  const hour = 3_600_000;
+  db.delete(oauthRequests)
+    .where(lt(oauthRequests.expires_ms, now - hour))
+    .run();
+  db.delete(oauthCodes)
+    .where(lt(oauthCodes.expires_ms, now - hour))
+    .run();
+  db.delete(oauthTokens)
+    .where(lt(oauthTokens.expires_ms, now - 7 * 24 * hour))
+    .run();
+  return db
+    .delete(oauthClients)
+    .where(and(eq(oauthClients.status, 'pending'), lt(oauthClients.expires_ms, now)))
+    .run().changes;
+}
+
+export function pendingClientCount(app: AppContext): number {
+  return (
+    app.db
+      .select({ n: count() })
+      .from(oauthClients)
+      .where(and(eq(oauthClients.status, 'pending'), eq(oauthClients.kind, 'oauth')))
+      .get()?.n ?? 0
+  );
+}
+
+export function registerClient(
+  app: AppContext,
+  body: z.output<typeof RegistrationBody>,
+  /** `coarsenIp` of the (proxy-aware) caller address: a network, never an address (ADR-0035). Null when unknown. */
+  registeredFrom: string | null = null,
+): Registration {
+  const grants = body.grant_types ?? ['authorization_code'];
+  if (
+    !grants.includes('authorization_code') ||
+    grants.some((g) => !['authorization_code', 'refresh_token'].includes(g))
+  )
+    return {
+      ok: false,
+      error: 'invalid_client_metadata',
+      description: 'Only the authorization_code and refresh_token grants are supported.',
+    };
+  if ((body.response_types ?? ['code']).some((r) => r !== 'code'))
+    return {
+      ok: false,
+      error: 'invalid_client_metadata',
+      description: 'Only response_type code is supported.',
+    };
+  const uris: string[] = [];
+  for (const raw of body.redirect_uris) {
+    const parsed = parseRedirect(raw);
+    if (!parsed || !redirectAllowed(parsed.uri, app.config.mcp.redirectAllow))
+      return {
+        ok: false,
+        error: 'invalid_redirect_uri',
+        description:
+          'This redirect URI is not on the list this server accepts (https callbacks of known connectors, or http loopback).',
+      };
+    if (!uris.includes(raw)) uris.push(raw);
+  }
+  const method = body.token_endpoint_auth_method ?? 'none';
+  const secret = method === 'none' ? null : newSecret('client_secret');
+  const now = app.clock();
+  const row: ClientRow = {
+    id: newClientId(),
+    user_id: null,
+    kind: 'oauth',
+    status: 'pending',
+    name: cleanName(body.client_name),
+    redirect_uris: uris,
+    auth_method: method,
+    secret_hash: secret ? sha256Hex(secret) : null,
+    client_uri: cleanUri(body.client_uri),
+    registered_from: registeredFrom,
+    scopes: [],
+    requested_scopes: [],
+    redaction_profile: 'pseudonymize',
+    can_see_clients: false,
+    rate_limit_per_min: DEFAULT_RATE_LIMIT_PER_MIN,
+    created_at: serverNow(app),
+    created_ms: now,
+    expires_ms: now + PENDING_TTL_MS,
+    approved_at: null,
+    revoked_at: null,
+    last_used_at: null,
+    last_used_ms: null,
+  };
+  app.db.insert(oauthClients).values(row).run();
+  return { ok: true, client: row, secret };
+}
+
+export function clientById(db: Exec, id: string): ClientRow | undefined {
+  return db.select().from(oauthClients).where(eq(oauthClients.id, id)).get();
+}
+
+/** An unexpired registration, or an approved client. */
+export function usableClient(app: AppContext, id: string): ClientRow | undefined {
+  const c = clientById(app.db, id);
+  if (!c || c.status === 'revoked') return undefined;
+  if (c.status === 'pending' && (c.expires_ms ?? 0) < app.clock()) return undefined;
+  return c;
+}
+
+export function appView(app: AppContext, c: ClientRow): ConnectedApp {
+  const now = app.clock();
+  const at = (ms: number) => toOffsetTimestamp(ms, ownerTz(app));
+  const tokens = app.db
+    .select({ expires_ms: oauthTokens.expires_ms, kind: oauthTokens.kind })
+    .from(oauthTokens)
+    // a rotated refresh token (used) is spent: it is not an active token
+    .where(
+      and(
+        eq(oauthTokens.client_id, c.id),
+        isNull(oauthTokens.revoked_ms),
+        isNull(oauthTokens.used_ms),
+      ),
+    )
+    .all()
+    .filter((t) => t.expires_ms > now);
+  const waiting =
+    app.db
+      .select({ n: count() })
+      .from(interpretations)
+      .where(
+        and(
+          eq(interpretations.status, 'pending'),
+          isNull(interpretations.deleted_at),
+          sql`json_extract(${interpretations.author}, '$.client_id') = ${c.id}`,
+        ),
+      )
+      .get()?.n ?? 0;
+  const pat = tokens.find((t) => t.kind === 'pat');
+  return {
+    id: c.id,
+    kind: c.kind,
+    status: c.status,
+    name: c.name,
+    redirect_uris: c.redirect_uris,
+    redirect_hosts: [...new Set(c.redirect_uris.map(hostOf))],
+    client_uri: c.client_uri,
+    registered_from: c.registered_from,
+    confidential: c.auth_method !== 'none',
+    scopes: knownScopes(c.scopes),
+    redaction_profile: c.redaction_profile as RedactionProfile,
+    can_see_clients: c.can_see_clients,
+    rate_limit_per_min: c.rate_limit_per_min,
+    created_at: c.created_at,
+    approved_at: c.approved_at,
+    revoked_at: c.revoked_at,
+    last_used_at: c.last_used_at,
+    pending_expires_at: c.status === 'pending' && c.expires_ms ? at(c.expires_ms) : null,
+    active_tokens: tokens.length,
+    pending_interpretations: waiting,
+    token_expires_at: pat ? at(pat.expires_ms) : null,
+    permissions: appPermissions(app, c),
+  };
+}

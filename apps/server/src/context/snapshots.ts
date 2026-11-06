@@ -1,0 +1,172 @@
+// Context snapshots (SPEC §5.13, §12, docs/handoffs/stats-core.md §1): derived provider output for a
+// reading (at save time, in the reading's tz) or an entity's birth data. P3: never edited by hand;
+// a snapshot is current while its provider version and input hash match, else it is recomputed.
+import {
+  AppError,
+  ChartError,
+  type ContextSnapshot,
+  type ContextSnapshotDraft,
+  computeSnapshot,
+  getProvider,
+  inputHash,
+  newId,
+  type ProviderInput,
+  type ProviderOptions,
+} from '@seshatlas/core';
+import { and, eq, inArray } from 'drizzle-orm';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import { contextSnapshots } from '../db/schema.js';
+import { settingsDoc } from '../settings/store.js';
+import { serverNow } from '../time.js';
+import { chartOptionsFor } from './chart-options.js';
+
+export interface Owner {
+  type: 'reading' | 'entity';
+  id: string;
+}
+
+type Row = typeof contextSnapshots.$inferSelect;
+
+export const snapshotView = (r: Row): ContextSnapshot => ({
+  id: r.id,
+  provider_id: r.provider_id,
+  provider_version: r.provider_version,
+  input_hash: r.input_hash,
+  as_of: r.as_of,
+  location: r.location,
+  payload: r.payload,
+  rendered_text: r.rendered_text,
+  created_at: r.created_at,
+});
+
+export function providerOptions(app: AppContext, userId: string | null): ProviderOptions {
+  const s = settingsDoc(app, userId);
+  return {
+    late_zi_next_day: s.late_zi_next_day,
+    // The western sky of a reading (when the operator lists the provider) follows the person's western options and
+    // pack. lunar and moon read none of these keys.
+    ...(app.config.providers.includes('western-astrology')
+      ? chartOptionsFor(app, 'western-astrology', s)
+      : {}),
+  };
+}
+
+/** Stored snapshots of the enabled providers, in `SESHATLAS_PROVIDERS` order. */
+export function storedSnapshots(
+  app: AppContext,
+  db: Exec,
+  owner: Owner,
+  ids: readonly string[] = app.config.providers,
+): ContextSnapshot[] {
+  if (!ids.length) return [];
+  const rows = db
+    .select()
+    .from(contextSnapshots)
+    .where(
+      and(
+        eq(contextSnapshots.owner_type, owner.type),
+        eq(contextSnapshots.owner_id, owner.id),
+        inArray(contextSnapshots.provider_id, [...ids]),
+      ),
+    )
+    .all();
+  return ids.flatMap((id) => rows.filter((r) => r.provider_id === id).map(snapshotView));
+}
+
+/**
+ * `computeSnapshot`, with a date the calendar libraries cannot read (the days dropped in October 1582, the ends of
+ * the supported years) answered as the caller's input to fix: a 422 with a fixed sentence, never a 500.
+ */
+export async function computeOrRefuse(
+  provider: Parameters<typeof computeSnapshot>[0],
+  input: ProviderInput,
+  opts: ProviderOptions,
+  env: { now: string },
+): Promise<ContextSnapshotDraft> {
+  try {
+    return await computeSnapshot(provider, input, opts, env);
+  } catch (e) {
+    if (!(e instanceof RangeError || (e instanceof ChartError && e.code === 'DATE_OUT_OF_RANGE')))
+      throw e;
+    throw new AppError('VALIDATION_FAILED', {
+      errors: [
+        {
+          code: 'CONTEXT_DATE_UNSUPPORTED',
+          detail:
+            'The calendars cannot read that date (the days from 5 to 14 October 1582 do not exist, and the calendars and the sky cover limited years).',
+          pointer: '/body/occurred_at',
+        },
+      ],
+    });
+  }
+}
+
+/**
+ * Snapshots for `input`: each stored one is kept while current, the others are computed. `changed`
+ * says whether anything must be written. `input: null` (no datetime) gives none.
+ */
+export async function freshSnapshots(
+  app: AppContext,
+  input: ProviderInput | null,
+  opts: ProviderOptions,
+  stored: readonly ContextSnapshot[],
+  force = false,
+  /** The providers to compute (default: `SESHATLAS_PROVIDERS`; an entity's charts pass the others, ADR-0047). */
+  ids: readonly string[] = app.config.providers,
+): Promise<{ snapshots: ContextSnapshot[]; changed: boolean }> {
+  if (!input) return { snapshots: [], changed: stored.length > 0 };
+  const now = serverNow(app);
+  let changed = false;
+  const snapshots: ContextSnapshot[] = [];
+  for (const id of ids) {
+    const p = getProvider(id);
+    if (!p) continue; // parseProviderList refused unknown ids at boot
+    const keep = force
+      ? undefined
+      : stored.find(
+          (s) =>
+            s.provider_id === id &&
+            s.provider_version === p.version &&
+            s.input_hash === inputHash(p, input, opts),
+        );
+    if (keep) snapshots.push(keep);
+    else {
+      snapshots.push({ id: newId(), ...(await computeOrRefuse(p, input, opts, { now })) });
+      changed = true;
+    }
+  }
+  return { snapshots, changed };
+}
+
+/** Replaces the owner's snapshots (all providers, so a disabled provider's old rows go too). */
+export function writeSnapshots(db: Exec, owner: Owner, snapshots: readonly ContextSnapshot[]) {
+  deleteSnapshots(db, owner);
+  if (snapshots.length)
+    db.insert(contextSnapshots)
+      .values(snapshots.map((s) => ({ ...s, owner_type: owner.type, owner_id: owner.id })))
+      .run();
+}
+
+export function deleteSnapshots(db: Exec, owner: Owner): number {
+  return db
+    .delete(contextSnapshots)
+    .where(
+      and(eq(contextSnapshots.owner_type, owner.type), eq(contextSnapshots.owner_id, owner.id)),
+    )
+    .run().changes;
+}
+
+/** Current snapshots of an owner, recomputing (and storing) stale or missing ones. */
+export async function ensureSnapshots(
+  app: AppContext,
+  owner: Owner,
+  input: ProviderInput | null,
+  opts: ProviderOptions,
+  force = false,
+): Promise<ContextSnapshot[]> {
+  const stored = storedSnapshots(app, app.db, owner);
+  const fresh = await freshSnapshots(app, input, opts, stored, force);
+  if (fresh.changed) writeSnapshots(app.db, owner, fresh.snapshots);
+  return fresh.snapshots;
+}

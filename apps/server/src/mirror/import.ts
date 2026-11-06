@@ -1,0 +1,681 @@
+// Mirror import (SPEC §14.3, P5, ADR-0009): rebuilds an empty database from a mirror. Everything is
+// read and validated first; packs are installed through the normal install path; attachment files
+// are verified by hash and copied; then every row goes in with one transaction and each reading is
+// re-indexed. Values are inserted as written (validated, not re-serialised) so JSON key order, and
+// with it the next mirror, stays byte-identical.
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { chmod, copyFile, mkdir, readdir, readFile, rename, rm } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import {
+  AnnotationRecord,
+  Attachment,
+  AuditEvent,
+  ConsentRecordView,
+  ContextSnapshot,
+  Entity,
+  EntityStoryView,
+  ExportRecord,
+  epochMs,
+  FollowUp,
+  Id,
+  Interpretation,
+  newId,
+  PackKind,
+  PersonalLimits,
+  PersonalOverlayInput,
+  PersonalPrompts,
+  Prediction,
+  pseudonymOf,
+  ReadingFile,
+  Revision,
+  SettingsInput,
+  Tag,
+  Timestamp,
+} from '@seshatlas/core';
+import { readPackDir } from '@seshatlas/core/node';
+import { and, count, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { attachmentPath } from '../attachments/files.js';
+import { verifiedEntitySnapshots } from '../context/charts.js';
+import { freshSnapshots, writeSnapshots } from '../context/snapshots.js';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import {
+  attachments,
+  auditEvents,
+  consentRecords,
+  entities,
+  entityAliases,
+  entityLinks,
+  entityStories,
+  exportRecords,
+  followups,
+  interpretations,
+  packOverlays,
+  packs,
+  placements,
+  predictions,
+  pseudonymCounters,
+  readingMentions,
+  readings,
+  readingTags,
+  revisions,
+  settings,
+  tags,
+  tombstones,
+  userAnnotations,
+  userPrompts,
+  users,
+} from '../db/schema.js';
+import { lunarDateOf, readableBirth } from '../entities/birth.js';
+import { foldName } from '../entities/mentions.js';
+import { reindexEntity } from '../entities/store.js';
+import { exists, safeJoin } from '../fs.js';
+import { installPackFiles } from '../packs/install.js';
+import { derivePlacement } from '../readings/adapter.js';
+import { entityRefs, reindexReading } from '../readings/store.js';
+import { parseEntityFile } from './entity-file.js';
+import { fromYaml, MIRROR_SCHEMA, MirrorError, parseReadingFile } from './format.js';
+
+const IndexFile = z.object({
+  schema: z.literal(MIRROR_SCHEMA),
+  exported_at: Timestamp,
+  packs: z.array(
+    z.object({
+      ref: z.string(),
+      kind: PackKind,
+      source: z.enum(['builtin', 'import', 'user']),
+      enabled: z.boolean(),
+      installed_at: Timestamp,
+      checksum: z.string(),
+      path: z.string(),
+    }),
+  ),
+  trashed: z.array(z.object({ id: Id, deleted_at: Timestamp })),
+  tombstones: z.array(
+    z.object({ id: Id, record_type: z.string(), record_id: z.string(), purged_at: Timestamp }),
+  ),
+});
+
+const SettingsFile = z.object({
+  user: z.object({ id: Id, created_at: Timestamp, updated_at: Timestamp }).nullable(),
+  settings: z.object({ updated_at: Timestamp, data: SettingsInput }).nullable(),
+  tags: z.array(Tag),
+  personal_overlays: z.array(
+    z.object({ deck_id: z.string().min(1), updated_at: Timestamp, doc: PersonalOverlayInput }),
+  ),
+  /** M5; absent until the person saves a prompt block or template. */
+  personal_prompts: z
+    .object({
+      updated_at: Timestamp,
+      // The API refuses a document over the limit; a mirror file must not get past it (a block may hold many locales).
+      doc: PersonalPrompts.refine(
+        (d) => Buffer.byteLength(JSON.stringify(d), 'utf8') <= PersonalLimits.doc_bytes,
+        'The personal prompt pack is larger than the limit.',
+      ),
+    })
+    .optional(),
+  /** ADR-0043; absent until the person writes an annotation. One row per target, as the table has it. */
+  personal_annotations: z
+    .array(AnnotationRecord)
+    .max(20_000)
+    .superRefine((rows, ctx) => {
+      const seen = new Set<string>();
+      for (const [i, r] of rows.entries()) {
+        for (const key of [r.id, JSON.stringify([r.kind, r.pack_id, r.ref, r.locale])]) {
+          if (seen.has(key))
+            ctx.addIssue({ code: 'custom', path: [i], message: 'Duplicate annotation' });
+          seen.add(key);
+        }
+      }
+    })
+    .optional(),
+  /** M3; absent in older mirrors. */
+  pseudonym_counters: z.array(z.object({ type: z.string(), next: z.int().min(0) })).optional(),
+});
+
+const StoryRecord = EntityStoryView;
+const ConsentRecord = ConsentRecordView.extend({ entity_id: Id });
+
+const AttachmentRecord = Attachment.extend({ ext: z.string().regex(/^[a-z0-9]{1,8}$/) });
+const InterpretationRecord = Interpretation.extend({ export_record_id: Id.nullable() });
+
+const RecordsFile = z.object({
+  export_records: z.array(ExportRecord),
+  attachments: z.array(AttachmentRecord),
+  audit_events: z.array(AuditEvent.extend({ user_id: Id.nullable() })),
+});
+
+/**
+ * Validates `raw` and returns it unchanged (typed as the schema's output): parse output would reorder
+ * keys of JSON values, and the mirror must survive a round trip byte for byte.
+ */
+function check<S extends z.ZodType>(schema: S, raw: unknown, where: string): z.output<S> {
+  const r = schema.safeParse(raw);
+  if (!r.success) {
+    const i = r.error.issues[0];
+    throw new MirrorError(`${where}: ${i?.path.join('/') || '(root)'}: ${i?.message ?? 'invalid'}`);
+  }
+  return raw as z.output<S>;
+}
+
+async function yamlFile(dir: string, name: string): Promise<unknown> {
+  let text: string;
+  try {
+    text = await readFile(join(dir, name), 'utf8');
+  } catch {
+    throw new MirrorError(`${name} is missing; is ${dir} a Seshatlas mirror?`);
+  }
+  return fromYaml(text, name);
+}
+
+async function markdownFiles(dir: string, folder: string): Promise<string[]> {
+  const root = join(dir, folder);
+  if (!(await exists(root))) return [];
+  const names = await readdir(root, { recursive: true });
+  return names
+    .filter((n) => n.endsWith('.md'))
+    .map((n) => `${folder}/${n.split('\\').join('/')}`)
+    .sort();
+}
+
+async function sha256File(path: string): Promise<string> {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
+  return hash.digest('hex');
+}
+
+const querentKey = (q: ReadingFile['querent']) =>
+  q.type === 'entity' ? (q.id ?? 'entity') : q.type;
+const packIdOf = (ref: string | null) => (ref ? ref.slice(0, ref.lastIndexOf('@')) : null);
+
+/** Kind order for installing: overlays, spreads and prompts are checked against decks. */
+const INSTALL_ORDER: PackKind[] = ['deck', 'method', 'overlay', 'spread', 'prompts'];
+
+export interface MirrorImportResult {
+  readings: number;
+  entities: number;
+  packs: { installed: string[]; unchanged: string[] };
+  attachments: number;
+}
+
+interface ParsedEntity {
+  file: string;
+  front: Entity;
+  stories: z.output<typeof StoryRecord>[];
+  consents: z.output<typeof ConsentRecord>[];
+}
+
+interface ParsedReading {
+  file: string;
+  front: ReadingFile;
+  deletedAt: string | null;
+  revisions: z.output<typeof Revision>[];
+  interpretations: z.output<typeof InterpretationRecord>[];
+  predictions: z.output<typeof Prediction>[];
+  followups: z.output<typeof FollowUp>[];
+  exports: z.output<typeof ExportRecord>[];
+  attachments: z.output<typeof AttachmentRecord>[];
+  /** Carried derived context; kept only while still current (see `freshSnapshots`). */
+  snapshots: ContextSnapshot[];
+}
+
+/** Refuses unless the database has no user and no readings (built-in packs are fine). */
+function assertEmpty(db: Exec): void {
+  const n = (t: typeof users | typeof readings) => db.select({ n: count() }).from(t).get()?.n ?? 0;
+  if (n(users) > 0 || n(readings) > 0)
+    throw new MirrorError(
+      'The database is not empty (it has a user or readings). Import a mirror into a new, empty data directory.',
+    );
+}
+
+export async function importMirror(app: AppContext, dir: string): Promise<MirrorImportResult> {
+  assertEmpty(app.db);
+  const index = check(IndexFile, await yamlFile(dir, 'index.yaml'), 'index.yaml');
+  const prefs = check(SettingsFile, await yamlFile(dir, 'settings.yaml'), 'settings.yaml');
+  const records = check(RecordsFile, await yamlFile(dir, 'records.yaml'), 'records.yaml');
+
+  // Reading files: journal/ for live readings, trash/ for trashed ones (deleted_at in index.yaml).
+  const trashed = new Map(index.trashed.map((t) => [t.id, t.deleted_at]));
+  const purged = new Set(index.tombstones.map((t) => `${t.record_type}:${t.record_id}`));
+  const parsed: ParsedReading[] = [];
+  const seen = new Set<string>();
+  const snapshotIds = new Set<string>();
+  for (const folder of ['journal', 'trash'] as const) {
+    for (const file of await markdownFiles(dir, folder)) {
+      const raw = parseReadingFile(await readFile(join(dir, file), 'utf8'), file);
+      const front = check(ReadingFile, raw.front, `${file} front matter`);
+      if (seen.has(front.id)) throw new MirrorError(`${file}: reading ${front.id} appears twice`);
+      // A stale copy of a purged reading (an old file synced back in) must not resurrect it.
+      if (purged.has(`reading:${front.id}`))
+        throw new MirrorError(`${file}: reading ${front.id} was purged (index.yaml tombstones)`);
+      seen.add(front.id);
+      const deletedAt = trashed.get(front.id) ?? null;
+      if ((folder === 'trash') !== (deletedAt !== null))
+        throw new MirrorError(
+          `${file}: ${folder === 'trash' ? 'not listed under trashed in index.yaml' : 'listed as trashed but not under trash/'}`,
+        );
+      const p = raw.parts;
+      const each = <S extends z.ZodType>(schema: S, rows: unknown[], what: string) =>
+        rows.map((r, i) => check(schema, r, `${file} ${what} ${i + 1}`));
+      const exports = each(ExportRecord, p.exports, 'export');
+      for (const e of exports)
+        if (e.reading_id !== front.id)
+          throw new MirrorError(`${file}: export ${e.id} names another reading`);
+      const snapshots = each(ContextSnapshot, p.snapshots, 'context snapshot');
+      for (const x of snapshots) {
+        if (snapshotIds.has(x.id))
+          throw new MirrorError(`${file}: context snapshot ${x.id} appears twice`);
+        snapshotIds.add(x.id);
+      }
+      parsed.push({
+        file,
+        front,
+        deletedAt,
+        revisions: each(Revision, p.revisions, 'revision'),
+        interpretations: each(InterpretationRecord, p.interpretations, 'interpretation'),
+        predictions: each(Prediction, p.predictions, 'prediction'),
+        followups: each(FollowUp, p.followups, 'follow-up'),
+        exports,
+        attachments: each(AttachmentRecord, p.attachments, 'attachment'),
+        snapshots,
+      });
+    }
+  }
+  for (const id of trashed.keys())
+    if (!seen.has(id))
+      throw new MirrorError(`index.yaml: trashed reading ${id} has no file under trash/`);
+
+  const people = await parseEntities(dir, purged, snapshotIds);
+  const known = new Set(people.map((e) => e.front.id));
+  for (const e of people)
+    for (const l of e.front.links ?? [])
+      if (!known.has(l.entity_id))
+        throw new MirrorError(
+          `${e.file}: links to entity ${l.entity_id}, which is not in the mirror`,
+        );
+  for (const r of parsed)
+    for (const id of entityRefs({
+      querent: r.front.querent,
+      reader: r.front.reader ?? { type: 'self' },
+      mentions: r.front.mentions ?? [],
+    }))
+      if (!known.has(id))
+        throw new MirrorError(`${r.file}: names entity ${id}, which is not in the mirror`);
+  const user = prefs.user;
+  if (
+    !user &&
+    (parsed.length || people.length || records.attachments.length || records.export_records.length)
+  )
+    throw new MirrorError('settings.yaml: records exist but there is no user');
+
+  // Attachment files: every record's file must be in the mirror with the recorded hash.
+  const allAttachments = [...parsed.flatMap((r) => r.attachments), ...records.attachments];
+  const files = new Map<string, { sha: string; ext: string; from: string }>();
+  for (const a of allAttachments) {
+    const key = `${a.sha256}.${a.ext}`;
+    if (files.has(key)) continue;
+    const from = safeJoin(dir, 'attachments', a.sha256.slice(0, 2), key);
+    let actual: string;
+    try {
+      actual = await sha256File(from);
+    } catch {
+      throw new MirrorError(`attachments/${a.sha256.slice(0, 2)}/${key} is missing`);
+    }
+    if (actual !== a.sha256)
+      throw new MirrorError(`attachments/${a.sha256.slice(0, 2)}/${key} does not match its sha256`);
+    files.set(key, { sha: a.sha256, ext: a.ext, from });
+  }
+
+  // Packs through the normal install path. `builtin` skips image re-encoding and audit rows, so the
+  // installed files are the mirror's bytes; the original source and dates are restored below.
+  const installed: string[] = [];
+  const unchanged: string[] = [];
+  for (const kind of INSTALL_ORDER)
+    for (const p of index.packs.filter((x) => x.kind === kind)) {
+      let packDir: string;
+      try {
+        packDir = safeJoin(dir, p.path);
+      } catch {
+        throw new MirrorError(`index.yaml: bad pack path ${p.path}`);
+      }
+      const result = await installPackFiles(app, await readPackDir(packDir), {
+        source: 'builtin',
+        onConflict: 'replace',
+      });
+      installed.push(...result.installed.map((r) => `${r.pack_id}@${r.version}`));
+      unchanged.push(...result.unchanged);
+      const row = app.packs.byRef(p.ref);
+      if (!row || row.kind !== p.kind || row.checksum !== p.checksum)
+        throw new MirrorError(
+          `${p.path}: the files do not match ${p.ref} (checksum ${p.checksum})`,
+        );
+    }
+
+  // Copy attachment files (content-addressed: an existing file is the same file).
+  const created: string[] = [];
+  try {
+    for (const f of files.values()) {
+      const to = attachmentPath(app, f.sha, f.ext);
+      if (await exists(to)) continue;
+      await mkdir(dirname(to), { recursive: true, mode: 0o700 });
+      const tmp = `${to}.${newId()}.tmp`;
+      await copyFile(f.from, tmp);
+      await chmod(tmp, 0o600);
+      await rename(tmp, to);
+      created.push(to);
+    }
+    // Derived context (P3, ADR-0018): a carried snapshot is kept (same id and created_at) while its
+    // provider version and input hash are still current; a missing or stale one is recomputed.
+    const opts = { late_zi_next_day: prefs.settings?.data.late_zi_next_day ?? false };
+    const snapshots = new Map<string, ContextSnapshot[]>();
+    for (const r of parsed) {
+      const f = r.front;
+      const input = { occurred_at: f.occurred_at, tz: f.tz, location: f.location ?? null };
+      snapshots.set(
+        `reading:${f.id}`,
+        (await freshSnapshots(app, input, opts, r.snapshots)).snapshots,
+      );
+    }
+    // The charts are read as of today in the zone of the settings being imported (ADR-0047).
+    const chartSettings = prefs.settings?.data ?? {
+      tz: app.config.defaultTz,
+      late_zi_next_day: false,
+      ui_locale: app.config.uiLocale,
+    };
+    for (const e of people) {
+      snapshots.set(
+        `entity:${e.front.id}`,
+        (
+          await verifiedEntitySnapshots(
+            app,
+            chartSettings,
+            { birth: e.front.birth ?? null, gender: e.front.gender ?? null },
+            e.front.derived_charts ?? [],
+          )
+        ).snapshots,
+      );
+    }
+    writeRows(app, index, prefs, records, parsed, people, snapshots);
+  } catch (e) {
+    for (const path of created) await rm(path, { force: true });
+    throw e;
+  }
+  app.packs.reload();
+  const result = {
+    readings: parsed.length,
+    entities: people.length,
+    packs: { installed, unchanged },
+    attachments: allAttachments.length,
+  };
+  app.log.info(result, 'mirror imported');
+  return result;
+}
+
+/** `entities/*.md`: front matter (entity/v1) plus story and consent blocks; tombstoned ids refused. */
+async function parseEntities(
+  dir: string,
+  purged: Set<string>,
+  snapshotIds: Set<string>,
+): Promise<ParsedEntity[]> {
+  const out: ParsedEntity[] = [];
+  const seen = new Set<string>();
+  for (const file of await markdownFiles(dir, 'entities')) {
+    const raw = parseEntityFile(await readFile(join(dir, file), 'utf8'), file);
+    const front = check(Entity, raw.front, `${file} front matter`);
+    if (seen.has(front.id)) throw new MirrorError(`${file}: entity ${front.id} appears twice`);
+    if (purged.has(`entity:${front.id}`))
+      throw new MirrorError(`${file}: entity ${front.id} was purged (index.yaml tombstones)`);
+    seen.add(front.id);
+    const at = front.created_at ?? front.updated_at;
+    if (!at) throw new MirrorError(`${file}: created_at is required`);
+    // The SPEC §9 YAML form keeps stories in the front matter; this mirror writes them as blocks.
+    const inline = (front.stories ?? []).map((st) => ({
+      id: st.id,
+      entity_id: front.id,
+      date: st.date,
+      text: st.text,
+      tags: st.tags ?? [],
+      created_at: at,
+      updated_at: at,
+      deleted_at: null,
+    }));
+    const stories = [...raw.stories, ...inline].map((st, i) =>
+      check(StoryRecord, st, `${file} story ${i + 1}`),
+    );
+    if (new Set(stories.map((st) => st.id)).size !== stories.length)
+      throw new MirrorError(`${file}: a story id appears twice`);
+    if (front.birth)
+      try {
+        readableBirth(front.birth);
+      } catch {
+        throw new MirrorError(`${file}: birth has an invalid datetime or tz`);
+      }
+    for (const x of front.derived_charts ?? []) {
+      if (snapshotIds.has(x.id))
+        throw new MirrorError(`${file}: context snapshot ${x.id} appears twice`);
+      snapshotIds.add(x.id);
+    }
+    out.push({
+      file,
+      front,
+      stories,
+      consents: raw.consents.map((c, i) => check(ConsentRecord, c, `${file} consent ${i + 1}`)),
+    });
+  }
+  return out;
+}
+
+function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
+  for (const { front: e, stories, consents } of people) {
+    const created = e.created_at ?? e.updated_at ?? '';
+    const pseudonym = pseudonymOf(e);
+    tx.insert(entities)
+      .values({
+        id: e.id,
+        user_id: userId,
+        type: e.type,
+        name: e.name,
+        name_key: foldName(e.name),
+        relationship: e.relationship ?? null,
+        summary: e.summary ?? '',
+        pseudonym,
+        pseudonym_key: foldName(pseudonym),
+        privacy_class: e.privacy_class ?? 'private',
+        is_client: e.is_client ?? false,
+        consent: e.consent ?? null,
+        gender: e.gender ?? null,
+        birth: e.birth ?? null,
+        birth_lunar: e.birth ? lunarDateOf(e.birth) : null,
+        client: null,
+        created_at: created,
+        updated_at: e.updated_at ?? created,
+        deleted_at: e.deleted_at ?? null,
+      })
+      .run();
+    for (const [position, alias] of (e.aliases ?? []).entries())
+      tx.insert(entityAliases).values({ entity_id: e.id, alias, position }).run();
+    for (const st of stories) tx.insert(entityStories).values(st).run();
+    for (const c of consents) tx.insert(consentRecords).values(c).run();
+  }
+  // Links once every entity exists (they reference each other).
+  for (const { front: e } of people)
+    for (const [position, l] of (e.links ?? []).entries())
+      tx.insert(entityLinks)
+        .values({
+          entity_id: e.id,
+          target_id: l.entity_id,
+          relation: l.relation,
+          note: l.note ?? null,
+          position,
+        })
+        .run();
+  for (const { front: e } of people) reindexEntity(tx, e.id);
+}
+
+function writeRows(
+  app: AppContext,
+  index: z.output<typeof IndexFile>,
+  prefs: z.output<typeof SettingsFile>,
+  records: z.output<typeof RecordsFile>,
+  parsed: ParsedReading[],
+  people: ParsedEntity[],
+  snapshots: ReadonlyMap<string, ContextSnapshot[]>,
+): void {
+  app.db.transaction((tx) => {
+    assertEmpty(tx); // again: setup may have run while files were read
+    const userId = prefs.user?.id ?? '';
+    if (prefs.user)
+      tx.insert(users)
+        .values({ ...prefs.user, passphrase_hash: null }) // POST /api/setup sets the passphrase
+        .run();
+    if (prefs.user && prefs.settings)
+      tx.insert(settings)
+        .values({
+          user_id: userId,
+          data: prefs.settings.data,
+          ics_feed_id: null,
+          updated_at: prefs.settings.updated_at,
+        })
+        .run();
+    for (const t of prefs.tags)
+      tx.insert(tags)
+        .values({ user_id: userId, ...t })
+        .run();
+    for (const o of prefs.personal_overlays)
+      tx.insert(packOverlays)
+        .values({ user_id: userId, ...o })
+        .run();
+    for (const a of prefs.personal_annotations ?? [])
+      tx.insert(userAnnotations)
+        .values({ user_id: userId, ...a })
+        .run();
+    if (prefs.personal_prompts)
+      tx.insert(userPrompts)
+        .values({ user_id: userId, ...prefs.personal_prompts })
+        .run();
+    for (const c of prefs.pseudonym_counters ?? [])
+      tx.insert(pseudonymCounters)
+        .values({ user_id: userId, ...c })
+        .run();
+    writeEntities(tx, userId, people);
+    for (const e of people)
+      writeSnapshots(
+        tx,
+        { type: 'entity', id: e.front.id },
+        snapshots.get(`entity:${e.front.id}`) ?? [],
+      );
+
+    for (const r of parsed) {
+      const f = r.front;
+      const deckRef = f.deck_ref ?? null;
+      const spreadRef = f.spread_ref ?? null;
+      const createdAt = f.created_at ?? f.occurred_at;
+      tx.insert(readings)
+        .values({
+          id: f.id,
+          user_id: userId,
+          kind: f.kind,
+          status: f.status ?? 'complete',
+          method: f.method,
+          occurred_at: f.occurred_at,
+          occurred_ms: epochMs(f.occurred_at),
+          tz: f.tz,
+          location: f.location ?? null,
+          querent: f.querent,
+          querent_key: querentKey(f.querent),
+          reader: f.reader ?? { type: 'self' },
+          question: f.question ?? '',
+          question_category: f.question_category ?? null,
+          context_notes: f.context_notes ?? '',
+          deck_ref: deckRef,
+          deck_id: packIdOf(deckRef),
+          spread_ref: spreadRef,
+          spread_id: packIdOf(spreadRef),
+          cast: f.cast ?? null,
+          method_pack: f.method_pack ?? null,
+          mentions: f.mentions ?? [],
+          privacy: f.privacy ?? 'private',
+          session: f.session ?? null,
+          revision: f.revision,
+          created_at: createdAt,
+          updated_at: f.updated_at ?? createdAt,
+          deleted_at: r.deletedAt,
+        })
+        .run();
+      for (const p of f.placements) {
+        // P3: orientation is re-derived from the pinned deck when it is installed.
+        const derived = derivePlacement(
+          app,
+          p.deck_override ?? deckRef,
+          p.card_ref,
+          p.rotation_deg,
+        );
+        tx.insert(placements)
+          .values({
+            id: p.id,
+            reading_id: f.id,
+            role: p.role,
+            position_key: p.position_key ?? null,
+            clarifies: p.clarifies ?? null,
+            card_ref: p.card_ref,
+            deck_override: p.deck_override ?? null,
+            rotation_deg: p.rotation_deg,
+            orientation_key: derived?.orientation_key ?? p.orientation_key ?? 'upright',
+            canonical: derived?.canonical ?? null,
+            sequence: p.sequence,
+            face_down: p.face_down ?? false,
+            note: p.note ?? null,
+          })
+          .run();
+      }
+      (f.tags ?? []).forEach((name, position) => {
+        tx.insert(tags)
+          .values({ user_id: userId, name, color: null, description: null })
+          .onConflictDoNothing()
+          .run();
+        tx.insert(readingTags).values({ reading_id: f.id, name, position }).run();
+      });
+      for (const [position, entity_id] of (f.mentions ?? []).entries())
+        tx.insert(readingMentions).values({ reading_id: f.id, entity_id, position }).run();
+      writeSnapshots(tx, { type: 'reading', id: f.id }, snapshots.get(`reading:${f.id}`) ?? []);
+      for (const v of r.revisions) tx.insert(revisions).values(v).run();
+    }
+    // Rows that reference each other go in dependency order across all readings.
+    for (const e of [...parsed.flatMap((r) => r.exports), ...records.export_records])
+      tx.insert(exportRecords)
+        .values({ ...e, user_id: userId })
+        .run();
+    for (const i of parsed.flatMap((r) => r.interpretations))
+      tx.insert(interpretations)
+        .values({
+          ...i,
+          author_type: i.author.type,
+          provider: i.author.type === 'llm' ? i.author.provider : null,
+        })
+        .run();
+    for (const p of parsed.flatMap((r) => r.predictions))
+      tx.insert(predictions)
+        .values({ ...p, check_in_ms: p.check_in_at === null ? null : epochMs(p.check_in_at) })
+        .run();
+    for (const fu of parsed.flatMap((r) => r.followups))
+      tx.insert(followups)
+        .values({ ...fu, recorded_ms: epochMs(fu.recorded_at) })
+        .run();
+    for (const a of [...parsed.flatMap((r) => r.attachments), ...records.attachments])
+      tx.insert(attachments)
+        .values({ ...a, user_id: userId })
+        .run();
+    for (const a of records.audit_events) tx.insert(auditEvents).values(a).run();
+    for (const t of index.tombstones) tx.insert(tombstones).values(t).run();
+    for (const p of index.packs) {
+      const at = p.ref.lastIndexOf('@');
+      tx.update(packs)
+        .set({ source: p.source, enabled: p.enabled, installed_at: p.installed_at })
+        .where(and(eq(packs.pack_id, p.ref.slice(0, at)), eq(packs.version, p.ref.slice(at + 1))))
+        .run();
+    }
+    for (const r of parsed) reindexReading(app, tx, r.front.id);
+  });
+}

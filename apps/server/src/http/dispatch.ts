@@ -1,0 +1,104 @@
+// The one place an /api request turns into a handler call: route match on the still-encoded path
+// (pack refs carry %2F), auth, CSRF, bounded body, `parseRequest`, handler, response schema.
+import {
+  AppError,
+  allowedMethods,
+  isAppError,
+  LIMITS,
+  matchRoute,
+  PROBLEM_CONTENT_TYPE,
+  parseRequest,
+  type RouteKey,
+} from '@seshatlas/core';
+import type { Context } from 'hono';
+import { readSession } from '../auth/session.js';
+import type { AppContext } from '../context.js';
+import { readJson, readMultipart } from './body.js';
+import type { Handlers } from './handlers.js';
+import { type Req, requestFacts } from './request.js';
+import { applySecurityHeaders, checkCsrf } from './security.js';
+
+/** Multipart limits per route (the file plus a little room for the other fields). */
+const MULTIPART_LIMIT: Partial<Record<RouteKey, number>> = {
+  'POST /api/readings/:id/attachments': LIMITS.attachment_bytes + 64 * 1024,
+  'POST /api/packs/import': LIMITS.pack_zip_bytes + 64 * 1024,
+};
+
+export function problemResponse(e: AppError, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(e.toProblem()), {
+    status: e.status,
+    headers: { 'content-type': PROBLEM_CONTENT_TYPE, 'cache-control': 'no-store', ...extra },
+  });
+}
+
+/** Unknown errors become INTERNAL with no detail; the log keeps the stack (never the body). */
+export function toProblem(app: AppContext, c: Context, error: unknown): Response {
+  if (isAppError(error)) {
+    const extra: Record<string, string> = {};
+    const retry = (error as AppError & { retryAfterS?: number }).retryAfterS;
+    if (retry !== undefined) extra['retry-after'] = String(retry);
+    return problemResponse(error, extra);
+  }
+  app.log.error(
+    { err: error, method: c.req.method, path: new URL(c.req.url).pathname },
+    'unhandled',
+  );
+  return problemResponse(new AppError('INTERNAL'));
+}
+
+export function createDispatcher(app: AppContext, handlers: Handlers) {
+  return async (c: Context): Promise<Response> => {
+    const facts = requestFacts(app, c);
+    const pathname = facts.url.pathname;
+    let res: Response;
+    try {
+      const match = matchRoute(c.req.method, pathname);
+      if (!match) {
+        const allowed = allowedMethods(pathname);
+        const e = new AppError(allowed.length ? 'METHOD_NOT_ALLOWED' : 'NOT_FOUND');
+        res = problemResponse(e, allowed.length ? { allow: allowed.join(', ') } : {});
+      } else {
+        const { key, spec } = match;
+        const req: Req = { app, c, ...facts, session: readSession(app, c, facts.secure) };
+        if (spec.auth === 'session' && !req.session) throw new AppError('UNAUTHENTICATED');
+        if (spec.csrf) checkCsrf(req, spec.auth === 'public');
+        let body: unknown;
+        if (spec.body)
+          body =
+            spec.bodyType === 'multipart'
+              ? await readMultipart(c.req.raw, MULTIPART_LIMIT[key] ?? LIMITS.json_body_bytes)
+              : await readJson(c.req.raw, LIMITS.json_body_bytes);
+        req.rawBody = body;
+        const input = parseRequest(key, {
+          params: match.params,
+          query: facts.url.searchParams,
+          body,
+        });
+        // The handler map is indexed by the matched key; RouteInput<K> narrows per entry at definition.
+        const handler = handlers[key] as (i: typeof input, r: Req) => unknown;
+        const out = await handler(input, req);
+        if (out instanceof Response) res = out;
+        else {
+          const parsed = spec.response.safeParse(out);
+          if (!parsed.success) {
+            app.log.error({ route: key, issues: parsed.error.issues }, 'response broke its schema');
+            throw new AppError('INTERNAL');
+          }
+          res = c.json(parsed.data as object, spec.status ?? 200);
+          res.headers.set('cache-control', 'no-store');
+        }
+      }
+    } catch (error) {
+      res = toProblem(app, c, error);
+    }
+    applySecurityHeaders(res.headers, facts.secure);
+    return res;
+  };
+}
+
+/** AppError for 429 with a Retry-After header. */
+export function rateLimited(retryAfterMs: number): AppError {
+  const e = new AppError('RATE_LIMITED') as AppError & { retryAfterS?: number };
+  e.retryAfterS = Math.max(1, Math.ceil(retryAfterMs / 1000));
+  return e;
+}

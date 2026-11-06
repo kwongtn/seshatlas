@@ -1,0 +1,90 @@
+// Everything a handler needs, built once at boot (createContext) and passed down explicitly.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { randomToken } from './auth/crypto.js';
+import { type ArgonCost, DEFAULT_ARGON_COST } from './auth/passphrase.js';
+import { DEFAULT_THROTTLE, LoginThrottle, type ThrottlePolicy } from './auth/throttle.js';
+import type { Config } from './config.js';
+import { type Db, openDb, privateDir } from './db/open.js';
+import { createLogger, type Logger } from './log.js';
+import { PackRegistry } from './packs/registry.js';
+
+export interface Paths {
+  data: string;
+  db: string;
+  packs: string;
+  attachments: string;
+  thumbs: string;
+  cache: string;
+  tmp: string;
+  mirror: string;
+  backups: string;
+}
+
+export interface AppContext {
+  config: Config;
+  db: Db;
+  log: Logger;
+  /** Epoch milliseconds; tests move it. */
+  clock: () => number;
+  /** HMAC key for CSRF and feed tokens. */
+  secret: Buffer;
+  paths: Paths;
+  packs: PackRegistry;
+  argon: ArgonCost;
+  throttle: LoginThrottle;
+  /** One-time first-run setup code while nobody has set up (auth/setup.ts); null otherwise. */
+  setupCode: string | null;
+}
+
+export function dataPaths(dataDir: string): Paths {
+  return {
+    data: dataDir,
+    db: join(dataDir, 'db.sqlite'),
+    packs: join(dataDir, 'packs'),
+    attachments: join(dataDir, 'attachments'),
+    thumbs: join(dataDir, 'thumbs'),
+    cache: join(dataDir, 'cache'),
+    tmp: join(dataDir, 'tmp'),
+    mirror: join(dataDir, 'mirror'),
+    backups: join(dataDir, 'backups'),
+  };
+}
+
+/** Production requires the secret from the environment; elsewhere one is generated once and kept. */
+function loadSecret(config: Config, paths: Paths): Buffer {
+  if (config.sessionSecret) return config.sessionSecret;
+  const file = join(paths.data, 'session-secret');
+  if (!existsSync(file)) writeFileSync(file, randomToken(), { mode: 0o600, flag: 'wx' });
+  return Buffer.from(readFileSync(file, 'utf8').trim());
+}
+
+export interface ContextOverrides {
+  log?: Logger;
+  clock?: () => number;
+  argon?: ArgonCost;
+  throttle?: ThrottlePolicy;
+  /** Use `:memory:` instead of the data dir database (tests). */
+  dbFile?: string;
+}
+
+export function createContext(config: Config, o: ContextOverrides = {}): AppContext {
+  const paths = dataPaths(config.dataDir);
+  privateDir(paths.data);
+  for (const dir of [paths.packs, paths.attachments, paths.thumbs, paths.cache, paths.tmp])
+    privateDir(dir);
+  const db = openDb(o.dbFile ?? paths.db);
+  const log = o.log ?? createLogger(config.logLevel);
+  return {
+    config,
+    db,
+    log,
+    clock: o.clock ?? Date.now,
+    secret: loadSecret(config, paths),
+    paths,
+    packs: new PackRegistry(db),
+    argon: o.argon ?? DEFAULT_ARGON_COST,
+    throttle: new LoginThrottle(o.throttle ?? DEFAULT_THROTTLE),
+    setupCode: null,
+  };
+}

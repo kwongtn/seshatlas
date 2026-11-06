@@ -1,0 +1,32 @@
+// One small writer for the audit log entries of the operations code (backups, jobs, sessions). Details
+// never hold names, text or addresses: counts, sizes, file names and error codes only.
+import { newId } from '@seshatlas/core';
+import type { AppContext } from '../context.js';
+import { auditEvents } from '../db/schema.js';
+import { serverNow } from '../time.js';
+
+export function audit(
+  app: AppContext,
+  e: {
+    userId: string | null;
+    actor: 'user' | 'system';
+    action: string;
+    target_type: string;
+    target_id?: string | null;
+    details: Record<string, string | number | boolean | null>;
+  },
+): void {
+  app.db
+    .insert(auditEvents)
+    .values({
+      id: newId(),
+      user_id: e.userId,
+      actor: e.actor,
+      action: e.action,
+      target_type: e.target_type,
+      target_id: e.target_id ?? null,
+      details: e.details,
+      created_at: serverNow(app),
+    })
+    .run();
+}

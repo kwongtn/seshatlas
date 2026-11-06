@@ -1,0 +1,1 @@
+ALTER TABLE `oauth_clients` ADD `registered_from` text;

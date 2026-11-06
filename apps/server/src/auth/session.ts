@@ -1,0 +1,131 @@
+// Sessions (docs/IMPLEMENTATION.md §6, ADR-0007): a 256-bit random cookie token, only its SHA-256
+// stored; idle and absolute expiry; rotated on login, revoked on logout. CSRF tokens are HMACs of the
+// session (or of a pre-session cookie before login), so they need no storage and die with the session.
+import { and, eq, ne } from 'drizzle-orm';
+import type { Context } from 'hono';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import type { AppContext } from '../context.js';
+import { sessions, users } from '../db/schema.js';
+import type { Req, SessionRef } from '../http/request.js';
+import { hmac, randomToken, safeEqual, sha256Hex } from './crypto.js';
+import { coarsenIp } from './device.js';
+
+export const SESSION_IDLE_MS = 14 * 24 * 3_600_000;
+export const SESSION_ABSOLUTE_MS = 30 * 24 * 3_600_000;
+const TOUCH_EVERY_MS = 60_000;
+const PRE_SESSION_MAX_AGE_S = 24 * 3600;
+
+export function cookieNames(secure: boolean) {
+  return secure
+    ? { session: '__Host-seshatlas', pre: '__Host-seshatlas-pre' }
+    : { session: 'seshatlas', pre: 'seshatlas-pre' };
+}
+
+function cookieOptions(secure: boolean, maxAge?: number) {
+  return {
+    httpOnly: true,
+    sameSite: 'Lax' as const,
+    path: '/',
+    secure,
+    ...(maxAge === undefined ? {} : { maxAge }),
+  };
+}
+
+/** The valid session behind the request cookie, refreshing its idle timer; null otherwise. */
+export function readSession(app: AppContext, c: Context, secure: boolean): SessionRef | null {
+  const token = getCookie(c, cookieNames(secure).session);
+  if (!token || token.length > 128) return null;
+  const tokenHash = sha256Hex(token);
+  const row = app.db.select().from(sessions).where(eq(sessions.token_hash, tokenHash)).get();
+  if (!row) return null;
+  const now = app.clock();
+  if (now >= row.expires_ms || now - row.last_seen_ms >= SESSION_IDLE_MS) {
+    app.db.delete(sessions).where(eq(sessions.token_hash, tokenHash)).run();
+    return null;
+  }
+  if (now - row.last_seen_ms >= TOUCH_EVERY_MS)
+    app.db
+      .update(sessions)
+      .set({ last_seen_ms: now })
+      .where(eq(sessions.token_hash, tokenHash))
+      .run();
+  return { tokenHash, userId: row.user_id };
+}
+
+/** New session for `userId`; sets the cookie and returns its reference. */
+export function startSession(req: Req, userId: string): SessionRef {
+  const { app, c } = req;
+  const token = randomToken();
+  const tokenHash = sha256Hex(token);
+  const now = app.clock();
+  app.db
+    .insert(sessions)
+    .values({
+      token_hash: tokenHash,
+      user_id: userId,
+      created_ms: now,
+      last_seen_ms: now,
+      expires_ms: now + SESSION_ABSOLUTE_MS,
+      user_agent: c.req.header('user-agent')?.slice(0, 200) ?? null,
+      ip_coarse: coarsenIp(req.ip),
+    })
+    .run();
+  setCookie(
+    c,
+    cookieNames(req.secure).session,
+    token,
+    cookieOptions(req.secure, SESSION_ABSOLUTE_MS / 1000),
+  );
+  req.session = { tokenHash, userId };
+  return req.session;
+}
+
+export function endSession(req: Req): void {
+  if (req.session)
+    req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)).run();
+  deleteCookie(req.c, cookieNames(req.secure).session, cookieOptions(req.secure));
+  req.session = null;
+}
+
+/** Revokes every other session of the user (after a passphrase change). */
+export function revokeOtherSessions(req: Req): number {
+  if (!req.session) return 0;
+  return req.app.db
+    .delete(sessions)
+    .where(
+      and(eq(sessions.user_id, req.session.userId), ne(sessions.token_hash, req.session.tokenHash)),
+    )
+    .run().changes;
+}
+
+/** The pre-session cookie value, creating one when absent (CSRF for setup and login). */
+function preSession(req: Req, create: boolean): string | undefined {
+  const name = cookieNames(req.secure).pre;
+  const existing = getCookie(req.c, name);
+  if (existing && existing.length <= 128) return existing;
+  if (!create) return undefined;
+  const token = randomToken();
+  setCookie(req.c, name, token, cookieOptions(req.secure, PRE_SESSION_MAX_AGE_S));
+  return token;
+}
+
+/** The CSRF token to hand out: bound to the session, else to the pre-session cookie. */
+export function csrfToken(req: Req): string {
+  if (req.session) return hmac(req.app.secret, `csrf:s:${req.session.tokenHash}`);
+  return hmac(req.app.secret, `csrf:p:${preSession(req, true)}`);
+}
+
+/** True when `presented` is the session's token, or (public routes) the pre-session's. */
+export function csrfValid(req: Req, presented: string, allowPreSession: boolean): boolean {
+  let ok = false;
+  if (req.session)
+    ok = safeEqual(presented, hmac(req.app.secret, `csrf:s:${req.session.tokenHash}`)) || ok;
+  const pre = allowPreSession ? preSession(req, false) : undefined;
+  if (pre) ok = safeEqual(presented, hmac(req.app.secret, `csrf:p:${pre}`)) || ok;
+  return ok;
+}
+
+/** The single user's row (v1), or undefined before setup. */
+export function currentUser(app: AppContext) {
+  return app.db.select().from(users).limit(1).get();
+}
