@@ -140,7 +140,7 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
 
 22. **A 紫微斗数 chart:** make a person (People and things, New) with a birth date, an exact or approximate **birth time** and a
     gender. On the person's page, below the calendar and moon, **Birth charts** opens on 紫微斗数 (or on the chart you looked at last on this device): 命主, 身主, 五行局, the twelve
-    palaces as a table (宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度) and a small table of 大限 / 小限 / 流年 / 流月 / 流日. Choose **Picture
+    palaces as a table (宫位, 干支, 主星, 辅星, 杂曜, 四化, 亮度, then the 大限 age range, the 长生十二神 stage and the three 神煞 of each palace, which every cell of the picture also draws; 来因宫 is named in the palace column) and a small table of 大限 / 小限 / 流年 / 流月 / 流日. Choose **Picture
     and table** for the classic 4x4 chart drawn above the table (the page remembers the choice). Nothing in it is chosen for you:
     Tab once to enter it, the arrow keys move between palaces (命宫 first; Home returns to it), Enter, Space or a click **pins** a
     palace and lights its 三方四正 while the rest dim, Esc or a click on the middle clears. Hover or focus shows the palace's row as a
@@ -227,7 +227,7 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     lines, its partners, its sign and its house; an aspect line or grid cell lights both bodies and says "Sun trine Moon, orb 1.23
     degrees"; a sign or house lights the bodies in it) and dims the rest; Esc or a click on the background clears it. Nothing is
     pinned until you pin it. Under the wheel a row of **chips** (a symbol and a name per body) does the same with a tap, the
-    precise way on a phone. **Layers** (signs, houses and numbers, angles, major aspects, minor aspects, degrees, retrograde marks,
+    precise way on a phone; for the keyboard the row is one Tab stop and Left, Right, Home and End move along it. **Layers** (signs, houses and numbers, angles, major aspects, minor aspects, degrees, retrograde marks,
     aspect grid, and the transit ring with its date when there is transit data) are checkboxes, remembered on this device; the minor
     aspects, the degrees and the transit ring start off. Under the tables a small **Elements and modalities** table counts the bodies
     (fire, earth, air, water; cardinal, fixed, mutable) as numbers with a bar: counts only, no reading. Switch **Show written
@@ -268,7 +268,8 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     preview; nothing is changed for you and nothing is saved. Try: Settings, **Redaction when text leaves Seshatlas**, **Export to a file** set to Pseudonyms, with **Keep full birth dates and times** on and **Keep place names** off: the **Full**
     header is greyed out with the reason and two links, and the Western wheel is drawn with the planets only, which the dialog and the picture
     both say; turn **Keep place names** on and the Ascendant and Midheaven come back, with a line that they show the birth place to about a
-    kilometre. A client who has not allowed exports (no consent recorded) gets the reason and a link to the consent form, and no picture. Open
+    kilometre. A person whose birth time is only **approximate** gets one more line under the header of every picture ("Birth time approximate: the double hour and
+    what depends on it may be wrong."), whatever header you chose, because the file leaves without the page's note. A client who has not allowed exports (no consent recorded) gets the reason and a link to the consent form, and no picture. Open
     the saved SVG in a browser or a vector editor: it holds drawn shapes only (or text, if you chose editable text), no script, links, name or hidden data; open the
     PNG in any picture viewer. At 390 px the controls stack, the preview sits under them and a refusal scrolls into view; on a wide screen the preview stays beside the controls
     as you scroll.
