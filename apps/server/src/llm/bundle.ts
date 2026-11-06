@@ -372,7 +372,7 @@ const strip = ({ deleted: _d, ...e }: RedactableEntity & { deleted: boolean }) =
  * a note or an accepted interpretation is not a link, so it must be replaced too. They carry no consent
  * fields: they are not part of the bundle and must neither gate it nor appear in its ExportRecord.
  */
-function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
+export function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
   const ids = app.db
     .select({ id: entities.id })
     .from(entities)

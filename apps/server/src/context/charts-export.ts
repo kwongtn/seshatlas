@@ -44,7 +44,9 @@ import { auditEvents, exportRecords } from '../db/schema.js';
 import { type EntityRow, redactableEntities } from '../entities/store.js';
 import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
-import { settingsDoc } from '../settings/store.js';
+import { nameOnlyEntities } from '../llm/bundle.js';
+import { relevantNameOnly } from '../llm/relevant.js';
+import { redactsUnlinkedNames, settingsDoc } from '../settings/store.js';
 import { serverNow } from '../time.js';
 import { chosenStyle, FAMILY_OF } from './chart-style.js';
 import { CHART_IDS, type ChartEntry, chartsAsOf, noonOf, todayOf } from './charts.js';
@@ -188,11 +190,20 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const label =
       body.header === 'minimal' || profile === 'strip' ? undefined : pseudonymOf(entity);
     const born = birth ? [birth.date, birth.time].filter(Boolean).join(' ') : undefined;
-    // The place name is free text and may hold the person's name, a phone number or an email ("Alexa's flat"): it takes the same
-    // text redaction as in a bundle (O1), on one line, never raw.
-    const place = birth?.place
-      ? redactor.text(birth.place).replace(/\s*\r?\n\s*/g, ' ')
-      : undefined;
+    // The place name is free text and may hold the person's name, a phone number, an email or the name of someone else in the diary
+    // ("Alexa's flat", "Lin Mei's house"): it takes the same text redaction as in a bundle, strangers included while a profile
+    // applies and the option is on (ADR-0031), on one line, never raw (O1).
+    let place: string | undefined;
+    if (birth?.place) {
+      const strangers =
+        profile !== 'none' && redactsUnlinkedNames(s)
+          ? relevantNameOnly(nameOnlyEntities(app, userId, new Set([row.id])), birth.place)
+          : [];
+      const names = strangers.length
+        ? createRedactor(profile, [entity, ...strangers], o)
+        : redactor;
+      place = names.text(birth.place).replace(/\s*\r?\n\s*/g, ' ');
+    }
     // Outlined text (the default; always for PNG). The picture's own words are in the closed set of characters; the label and
     // the birth place are free text, so they must fit it too, or the export is refused with the reason: never dropped,
     // never drawn in another font.

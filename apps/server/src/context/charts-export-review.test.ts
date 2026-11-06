@@ -150,6 +150,26 @@ describe('O1: the birth place name is free text and is redacted like a bundle do
     expect(live).toContain('flat, call');
   });
 
+  it('the name of someone else in the diary goes too, while the unlinked-names option is on (ADR-0031), and stays when it is off', async () => {
+    await person({ name: 'Lin Mei', pseudonym: 'Willow Review' });
+    const e = await person({ birth: born({ name: "Lin Mei's house, Ipoh", lat: 1, lon: 2 }) });
+    await setProfile('pseudonymize', { keep_birth_data: true, keep_locations: true });
+    for (const mode of [{ text_mode: 'live' }, { text_mode: 'outlines' }]) {
+      const svg = await text(await send(e.id, 'bazi-pillars', { ...mode, header: 'full' }));
+      expect(svg.toLowerCase(), JSON.stringify(mode)).not.toContain('lin mei');
+    }
+    const live = await text(await send(e.id, 'bazi-pillars', { header: 'full' }));
+    expect(live).toContain('house, Ipoh');
+    await setProfile('pseudonymize', {
+      keep_birth_data: true,
+      keep_locations: true,
+      redact_unlinked_names: false,
+    });
+    expect(await text(await send(e.id, 'bazi-pillars', { header: 'full' }))).toContain(
+      'Lin Mei&#39;s house',
+    );
+  });
+
   it('none keeps the place as written (the owner own file, as in a bundle), on one line', async () => {
     const e = await person({ birth: born({ name: 'Old Town\n  Clinic', lat: 1, lon: 2 }) });
     const svg = await text(await send(e.id, 'bazi-pillars', { header: 'full' }));
@@ -323,6 +343,23 @@ describe('a hostile label never becomes markup', () => {
     expect(
       (await send(zw.id, 'bazi-pillars', { text_mode: 'outlines', header: 'label' })).status,
     ).toBe(422);
+  });
+});
+
+describe('the file destination decides, not the clipboard', () => {
+  async function destinations(clipboard: 'none' | 'strip', file: 'none' | 'strip') {
+    const cur = await c.ok<Record<string, unknown> & { redaction_options: object }>(
+      c.get('/api/settings'),
+    );
+    const { ics_feed_url: _i, updated_at: _u, providers: _p, ...doc } = cur;
+    await c.ok(c.put('/api/settings', { ...doc, redaction_defaults: { clipboard, file } }));
+  }
+  it('a strict clipboard does not hold a file back, and a strict file is not opened by a loose clipboard', async () => {
+    const e = await person();
+    await destinations('strip', 'none');
+    expect((await send(e.id, 'bazi-pillars', { preview: true })).status).toBe(200);
+    await destinations('none', 'strip');
+    expect((await send(e.id, 'bazi-pillars', { preview: true })).status).toBe(409);
   });
 });
 
