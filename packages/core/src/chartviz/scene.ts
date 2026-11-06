@@ -21,7 +21,12 @@ export type Role =
   | 'glyph'
   | 'name'
   | 'number'
-  | 'mark';
+  | 'mark'
+  | 'cell'
+  | 'palace'
+  | 'star'
+  | 'summary'
+  | 'flying';
 
 type Common = {
   /** Stable, language independent, unique in the scene: `western.body.sun`, `western.aspect.sun.trine.moon`. */
@@ -79,6 +84,12 @@ export const LAYER_NAMES = [
   'aspects',
   'bodies',
   'degrees',
+  // 紫微 (ADR-0065): the cell frames, the palace texts, the stars, the centre summary, the optional 飞化 lines.
+  'grid',
+  'palaces',
+  'stars',
+  'centre',
+  'flying',
 ] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];
 export type Layer = { name: LayerName; nodes: SceneNode[] };

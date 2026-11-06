@@ -24,7 +24,8 @@ describe('tone palette', () => {
       for (const th of THEMES) expect(TONE_PALETTE[t][th], `${t} ${th}`).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  const TEXT: Tone[] = ['ink', 'muted'];
+  // The 四化 marks are text, so they need the text ratio.
+  const TEXT: Tone[] = ['ink', 'muted', 'mutagen.lu', 'mutagen.quan', 'mutagen.ke', 'mutagen.ji'];
   const LINES: Tone[] = [
     'ink',
     'faint',
@@ -35,6 +36,10 @@ describe('tone palette', () => {
     'aspect.trine',
     'aspect.opposition',
     'aspect.minor',
+    'mutagen.lu',
+    'mutagen.quan',
+    'mutagen.ke',
+    'mutagen.ji',
   ];
   for (const theme of THEMES) {
     it(`keeps text at 4.5:1 and lines that carry meaning at 3:1 against the paper (${theme})`, () => {

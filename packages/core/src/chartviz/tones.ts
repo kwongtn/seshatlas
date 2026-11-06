@@ -18,6 +18,11 @@ export const TONES = [
   'aspect.trine',
   'aspect.opposition',
   'aspect.minor',
+  // 紫微 四化 (ADR-0065): the conventional hues of the practice; the character (禄 权 科 忌) always carries the meaning too.
+  'mutagen.lu',
+  'mutagen.quan',
+  'mutagen.ke',
+  'mutagen.ji',
 ] as const;
 export type Tone = (typeof TONES)[number];
 
@@ -39,6 +44,10 @@ export const TONE_PALETTE: Readonly<Record<Tone, Readonly<Record<Theme, string>>
   'aspect.trine': { light: '#3b6233', dark: '#a9cf99', print: '#000000' },
   'aspect.opposition': { light: '#7d5112', dark: '#e8c27e', print: '#1a1a1a' },
   'aspect.minor': { light: '#8a7e70', dark: '#7d7264', print: '#595959' },
+  'mutagen.lu': { light: '#9a3223', dark: '#f0a492', print: '#000000' },
+  'mutagen.quan': { light: '#34508a', dark: '#a3b8e6', print: '#262626' },
+  'mutagen.ke': { light: '#3b6233', dark: '#a9cf99', print: '#404040' },
+  'mutagen.ji': { light: '#2a2420', dark: '#ede4d4', print: '#000000' },
 };
 
 /** The app token each tone is drawn with on screen (`var(--c-...)`). */
@@ -57,6 +66,10 @@ export const TONE_VAR: Readonly<Record<Tone, string>> = {
   'aspect.trine': '--c-success',
   'aspect.opposition': '--c-warning',
   'aspect.minor': '--c-ink-faint',
+  'mutagen.lu': '--c-danger',
+  'mutagen.quan': '--c-accent',
+  'mutagen.ke': '--c-success',
+  'mutagen.ji': '--c-ink',
 };
 
 export const isTone = (x: unknown): x is Tone => (TONES as readonly unknown[]).includes(x);

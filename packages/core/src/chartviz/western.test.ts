@@ -24,6 +24,7 @@ import {
 } from './scene.js';
 import { sceneToSvg } from './svg.js';
 import { CUSPS, westernPlanetsOnly, westernWithHouses } from './test-payloads.js';
+import { expectClosedSvg } from './test-svg.js';
 import { THEMES } from './tones.js';
 import { buildWesternScene, WESTERN_STRINGS_EN, type WesternStrings } from './western.js';
 
@@ -301,52 +302,13 @@ describe('what the file says', () => {
   });
 
   it('stays in the closed vocabulary: no script, handler, link, image, style, data attribute or comment', () => {
-    const forbidden: [string, RegExp][] = [
-      ['script', /<script/i],
-      ['event handler', /\bon[a-z]+\s*=/i],
-      ['href', /href/i],
-      ['javascript:', /javascript:/i],
-      ['foreignObject', /<foreignObject/i],
-      ['image', /<image/i],
-      ['@import', /@import/i],
-      ['url()', /url\(/i],
-      ['data-*', /\sdata-/i],
-      ['var()', /var\(/i],
-      ['light-dark()', /light-dark\(/i],
-      ['style', /<style|\sstyle\s*=/i],
-      ['comment', /<!--/],
-      ['metadata', /<metadata/i],
-      ['use/defs', /<use|<defs/i],
-      ['entity', /<!ENTITY|<!DOCTYPE|<\?xml/i],
-    ];
-    const elements = new Set([
-      'svg',
-      'title',
-      'desc',
-      'g',
-      'path',
-      'line',
-      'circle',
-      'rect',
-      'text',
-    ]);
     for (const make of [
       () => build(),
       () => build(planets),
       () => build(natal, { density: 'glyphs' }),
     ])
-      for (const theme of THEMES) {
-        const svg = sceneToSvg(make(), { mode: 'file', theme });
-        for (const [name, re] of forbidden) expect(re.test(svg), `${name} in ${theme}`).toBe(false);
-        for (const m of svg.matchAll(/<\/?([A-Za-z][A-Za-z0-9]*)/g))
-          expect(elements.has(m[1] as string), m[1]).toBe(true);
-        expect(svg.match(/<svg/g)).toHaveLength(1);
-        expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
-        expect(svg).toMatch(/viewBox="0 0 400 400"/);
-        for (const c of svg.matchAll(/(?:fill|stroke)="([^"]*)"/g))
-          expect(c[1]).toMatch(/^(none|#[0-9a-f]{6})$/);
-        for (const n of svg.matchAll(/="(-?\d*\.\d+)"/g)) expect(n[1]).toMatch(/^-?\d+\.\d{1,2}$/);
-      }
+      for (const theme of THEMES)
+        expectClosedSvg(sceneToSvg(make(), { mode: 'file', theme }), '0 0 400 400', theme);
   });
 
   it('stays small: about 30 KB for the natal wheel', () => {
