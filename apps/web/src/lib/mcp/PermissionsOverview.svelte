@@ -152,7 +152,7 @@
   }
 </script>
 
-<Page title={t('mcp.ov.title')} lead={t('mcp.ov.lead')} width="wide">
+<Page title={t('mcp.ov.title')} lead={t('mcp.ov.lead')} help="app:scope" width="wide">
   {#snippet actions()}
     <Button href={resolve('/settings/apps')} icon="shield">{t('mcp.ov.apps')}</Button>
   {/snippet}
@@ -172,7 +172,7 @@
         {/snippet}
       </EmptyState>
     {:else}
-      {#each apps as app (app.id)}
+      {#each apps as app, ai (app.id)}
         {@const name = nameOf(app)}
         {@const granted = app.permissions.filter((p) => p.granted).length}
         <section class="surface app" id="app-{app.id}" aria-labelledby="ov-{app.id}-h">
@@ -188,14 +188,14 @@
             </span>
           </header>
           <ul class="perms" aria-label={t('mcp.ov.list', { name })}>
-            {#each app.permissions as p (p.scope)}
+            {#each app.permissions as p, pi (p.scope)}
               {@const state = stateOf(p)}
               {@const key = `${app.id}:${p.scope}`}
               {@const last = p.granted && granted <= 1}
               <li class="perm" class:high={p.risk === 'high'}>
                 <div class="what">
                   <span class="name">{label(p.scope)}</span>
-                  <RiskBadge risk={p.risk} />
+                  <RiskBadge risk={p.risk} help={ai === 0 && pi === 0} />
                   <span class="hint">{t('mcp.scope.hint', { scope: scopeKey(p.scope) })}</span>
                 </div>
                 <div class="state">

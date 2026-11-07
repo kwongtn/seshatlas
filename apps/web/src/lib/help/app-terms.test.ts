@@ -36,9 +36,6 @@ function placed(): Map<string, string[]> {
 
 /** Terms that exist for the glossary page (M8.1) and are not placed on a screen on purpose, each with the reason. */
 const UNPLACED: Record<string, string> = {
-  // Written in M8.0; their screens (connected apps) are placed by the groups below.
-  scope: 'placed with the connected apps group',
-  pending: 'placed with the connected apps group',
   'follow-up': 'placed with the timeline group',
 };
 

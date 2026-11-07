@@ -130,7 +130,7 @@
   });
 </script>
 
-<Page title={t('mcp.apps.title')} lead={t('mcp.apps.lead')} width="wide">
+<Page title={t('mcp.apps.title')} lead={t('mcp.apps.lead')} help="app:mcp" width="wide">
   {#snippet actions()}
     <Button href={resolve('/settings/permissions')} icon="shield">{t('settings.apps.permissions')}</Button>
     <Button href={resolve('/pending')} icon="inbox">{t('settings.apps.pending')}</Button>

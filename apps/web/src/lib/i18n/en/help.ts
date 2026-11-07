@@ -19,12 +19,6 @@ export default {
   'help.app.bundle.body':
     'A bundle holds the question, the cards in their positions, your notes and any extra context you ticked. You can read it before it goes anywhere.\n\nNothing is sent for you. You copy it or save it as a file, and **each export is recorded** under the reading.',
 
-  'help.app.scope.term': 'Scope',
-  'help.app.scope.short':
-    'One kind of access an app can ask for, such as reading your accepted interpretations. You decide which to grant.',
-  'help.app.scope.body':
-    'An app that connects starts with a small set of scopes that hold nothing personal. When it needs more, it asks, and you grant or deny each one.\n\nThe most sensitive scopes are never ticked for you.',
-
   'help.app.pending.term': 'Pending',
   'help.app.pending.short':
     'Text that an app proposed and that waits for your decision. It does not count anywhere until you accept it.',
@@ -166,4 +160,28 @@ export default {
     'Hides the names of people in a bundle before it leaves the app. Your saved readings are not changed.',
   'help.app.redaction.body':
     'There are three levels:\n\n- **None**: the text as you wrote it.\n- **Pseudonyms for people**: names become stand-ins such as “Person A”. By default emails, phone numbers and places are removed, and birth dates keep only the year and month.\n- **Remove people**: sections about people are left out, and each mention becomes a role word such as “[a colleague]”.\n\nA stricter level from your defaults or from a person’s consent always wins over the one you pick here.',
+
+  'help.app.mcp.term': 'MCP',
+  'help.app.mcp.short':
+    'Model Context Protocol: a standard way for an AI program to ask a server for information and to send it text. Seshatlas can act as that server for programs you approve.',
+  'help.app.mcp.body':
+    'It is **off** until you switch it on in Settings, Connected apps. While it is on, a program can ask to connect. It reads nothing until you approve it, and then only what you allow.\n\nPrograms on this computer, such as Claude Desktop or Claude Code, can connect with a **local token**. Apps that run in the cloud, such as claude.ai, ChatGPT or the Gemini app, need your server to have a public https address.',
+
+  'help.app.risk-level.term': 'Risk level',
+  'help.app.risk-level.short':
+    'How much a permission lets an app see or do: low, medium or high. A high-risk permission is never ticked for you.',
+  'help.app.risk-level.body':
+    '- **Low**: decks, spreads and card meanings, and calendar and sky facts.\n- **Medium**: your readings, the people you recorded, and statistics.\n- **High**: birth data, stories and gender of people, and proposing text for your pending queue.\n\nYou tick a high-risk permission on purpose, and Seshatlas asks you to confirm before it is given.',
+
+  'help.app.scope.term': 'Permission (scope)',
+  'help.app.scope.short':
+    'One kind of access an app can ask for, such as reading your accepted interpretations. You decide which to grant.',
+  'help.app.scope.body':
+    'The screens call a scope a **permission**. An app that connects starts with a small set that holds nothing personal. When it needs more, it asks, and you grant or deny each one.\n\nThe most sensitive ones are never ticked for you.',
+
+  'help.app.redirect-address.term': 'Redirect address',
+  'help.app.redirect-address.short':
+    'The address your browser is sent back to after you answer a connection request. The app gave it when it registered.',
+  'help.app.redirect-address.body':
+    'Seshatlas sends you only to the address the app registered. If the server answers with a different one, this page stays where it is.\n\nFor an address on your own computer, any port is accepted unless the operator turned that off; the rest of the address must match exactly.',
 };

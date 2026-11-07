@@ -241,7 +241,7 @@
   {/if}
 {/snippet}
 
-<Page title={t('mcp.pending.title')} lead={t('mcp.pending.lead')}>
+<Page title={t('mcp.pending.title')} lead={t('mcp.pending.lead')} help="app:pending">
   {#snippet actions()}
     {#if items.length > 0}
       <Button href={resolve('/settings/apps')} icon="shield">{t('mcp.pending.openApps')}</Button>

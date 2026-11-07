@@ -90,7 +90,7 @@ describe('with Beginner mode on', () => {
   it('is not opened by hover or by focus', async () => {
     const user = userEvent.setup({ delay: null });
     render(Hint, { term: 'app:scope' });
-    const button = await open('About Scope');
+    const button = await open('About Permission (scope)');
     await user.hover(button);
     await user.tab();
     expect(button).toHaveFocus();

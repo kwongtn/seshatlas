@@ -14,10 +14,6 @@ export default {
   'help.app.bundle.short': '從一次占卜整理出來的文字，方便你自己貼上給 AI 助手。',
   'help.app.bundle.body':
     '匯出內容包含問題、各位置上的牌、你的筆記，以及你勾選的其他背景資料。發出之前，你可以先讀一遍。\n\n應用不會替你傳送任何東西。由你複製，或存成檔案，**每一次匯出都會記錄**在這次占卜名下。',
-  'help.app.scope.term': '權限',
-  'help.app.scope.short': '應用可以申請的一種存取，例如讀取你已確認的解讀。給哪些由你決定。',
-  'help.app.scope.body':
-    '應用剛連線時，只有一小組不含個人內容的權限。需要更多時，它會來申請，由你逐項同意或拒絕。\n\n最敏感的權限不會替你預先勾選。',
   'help.app.pending.term': '待確認',
   'help.app.pending.short': '應用提出、正等你決定的文字。你確認之前，它在任何地方都不算數。',
   'help.app.pending.body':
@@ -132,4 +128,23 @@ export default {
     '匯出內容離開應用之前，先隱去其中人物的名字。已儲存的占卜不會被改動。',
   'help.app.redaction.body':
     '共有三個級別：\n\n- **不處理**：保持你寫下的原樣。\n- **人物使用化名**：名字換成「Person A」這樣的替代稱呼。預設還會去掉信箱、電話和地點，出生日期只保留年和月。\n- **移除人物資訊**：略去關於人物的部分，每次提到他們時改成「[一位同事]」這樣的角色詞。\n\n你的預設設定或某個人的同意書若要求更嚴格，就以更嚴格的為準，而不是你在這裡選的。',
+  'help.app.mcp.term': 'MCP',
+  'help.app.mcp.short':
+    '模型上下文協議：AI 程式向伺服器查詢資訊、並向它提交文字的一種通用方式。Seshatlas 可以為你批准的程式充當這樣的伺服器。',
+  'help.app.mcp.body':
+    '在你到「設定 → 已連線的應用」裡開啟它之前，它是**關閉**的。開啟之後，程式可以申請連線。在你批准之前它什麼也讀不到，批准之後也只能讀到你允許的部分。\n\n這臺電腦上的程式（比如 Claude Desktop 或 Claude Code）可以用**本地令牌**連線。雲端應用（比如 claude.ai、ChatGPT 或 Gemini 應用）則要求你的伺服器有公開的 https 地址。',
+  'help.app.risk-level.term': '風險級別',
+  'help.app.risk-level.short':
+    '一項權限讓應用能看到或做到多少：低、中或高。高風險的權限不會替你預先勾選。',
+  'help.app.risk-level.body':
+    '- **低**：牌組、牌陣和牌義，以及曆法與天象。\n- **中**：你的占卜、你記錄的人物，以及統計。\n- **高**：人物的出生資料、故事和性別，以及向你的待確認佇列提交文字。\n\n高風險權限需要你自己有意去勾選，給出之前 Seshatlas 還會請你確認。',
+  'help.app.scope.term': '權限',
+  'help.app.scope.short': '應用可以申請的一種存取，例如讀取你已確認的解讀。給哪些由你決定。',
+  'help.app.scope.body':
+    '介面裡把 scope 叫作**權限**。應用剛連線時，只有一小組不含個人內容的權限。需要更多時，它會來申請，由你逐項同意或拒絕。\n\n最敏感的權限不會替你預先勾選。',
+  'help.app.redirect-address.term': '回撥地址',
+  'help.app.redirect-address.short':
+    '你回應連線請求之後，瀏覽器被送回的地址。它是應用註冊時提供的。',
+  'help.app.redirect-address.body':
+    'Seshatlas 只會把你送到應用註冊過的那個地址。如果伺服器給出的是另一個地址，這個頁面就留在原地。\n\n對於本機上的地址，預設任何埠都可以（執行伺服器的人可以關掉這一點）；地址的其餘部分必須完全一致。',
 } satisfies Record<string, string>;

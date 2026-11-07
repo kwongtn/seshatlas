@@ -17,7 +17,9 @@
   import Page from '../components/Page.svelte';
   import Skeleton from '../components/Skeleton.svelte';
   import Switch from '../components/Switch.svelte';
+  import Titled from '../components/Titled.svelte';
   import { errorCode } from '../errors.js';
+  import Hint from '../help/Hint.svelte';
   import { formatWhen, t } from '../i18n/index.svelte.js';
   import AppProvenance from './AppProvenance.svelte';
   import Callout from './Callout.svelte';
@@ -287,7 +289,7 @@
               </dd>
             </div>
             <div>
-              <dt>{t('mcp.consent.sendsTo')}</dt>
+              <dt>{t('mcp.consent.sendsTo')} <Hint term="app:redirect-address" /></dt>
               <dd>
                 <strong class="host">{host}</strong>
                 <span class="meta addr">{t('mcp.consent.fullAddress', { uri: plainName(v.redirect_uri, 300) })}</span>
@@ -319,7 +321,9 @@
           }}
         >
           <section class="surface block stack" aria-labelledby="c-perm">
-            <h2 id="c-perm">{t('mcp.consent.permissions')}</h2>
+            <Titled term="app:scope">
+              <h2 id="c-perm">{t('mcp.consent.permissions')}</h2>
+            </Titled>
             <p class="source">
               {t(v.scope_source === 'default' ? 'mcp.consent.source.default' : 'mcp.consent.source.requested', {
                 list: scopeList(askedIds) || t('mcp.consent.nothing'),
