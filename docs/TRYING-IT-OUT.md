@@ -306,6 +306,16 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     390 px (the box is pinned to the bottom edge), in dark mode, and in 简体中文 and 繁體中文. Switch the mode off and no (i) is drawn anywhere and the
     texts are not even downloaded (browser dev tools, Network). The boxes say what a word in the app means, never what a card means; only five app
     terms exist so far (bundle, redaction, scope, pending, export record) and only these two are placed on a screen; the rest of M8 follows.
+36. **Guides and the Glossary (M8.1b):** there is no built-in guide yet, so install the fixture one: zip the folder `fixtures/packs/valid/guide-terms`
+    (`cd fixtures/packs/valid/guide-terms && zip -r ../../../../tarot-guide.zip .`, files at the archive root) and import it in Settings, **Packs**
+    ("Check and install"). A second guide for the same tradition is the same folder with another `id` in `guide.yaml` and in the `guide:` line of each
+    `terms/*.yaml` (and different wording). With Beginner mode **on**, the **Guides** section lists each guide with its version, "N reviewed / M draft" and
+    "Explains this tradition", and shows one (i), **Arcana**: its box says "From the guide: Tarot terms. Explains a term, not a reading of your cards.", and
+    has a **Glossary** link to the entry. Press **Use this guide** on the other one: the toast says so and the (i)'s words change; **Use the built-in guide**
+    clears the choice. With the mode **off** that section waits ("Nothing is loaded here until you ask", **Show guides**), and the network tab shows no
+    `/api/guides` request on any ordinary page. The Glossary (Library, **Glossary**; or `/library/glossary`) always works: terms grouped by tradition, a
+    filter box, a link like `#tarot:arcana` that scrolls to and focuses the entry, and 繁體中文 shows the Simplified terms converted. Open it once online,
+    go offline in the browser, reload: it still opens. A draft term carries "Draft, not yet reviewed".
 
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).
