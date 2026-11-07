@@ -332,3 +332,31 @@ New zh-CN text, written by an agent from the meaning of the English and not yet 
 | `help.app.search-words` | 搜索如何匹配: 你输入的每个词都必须出现在这次占卜里，顺序不限。词的一部分也算匹配，没有任何特殊语法。 | none given | none given | pending |
 | `help.app.tags` | 标签: 你给一次占卜贴上的简短标记，方便以后找到它。输入后按回车或逗号即可添加。 | none given | none given | pending |
 | `help.app.saved-filter` | 已保存的筛选: 你用一个名字保存下来的一组时间线筛选条件。它出现在时间线上方，点一下就能再次套用同样的条件。 | Uses 已保存的筛选, the existing section title. | none given | pending |
+
+## Tarot glossary, the built-in guide (M8.3 pilot, 2026-11-08)
+
+New zh-CN text in `packages/packs/guides/tarot-glossary/terms/zh-CN.yaml`: 31 terms, written by an agent from the same sources as the English (not translated from it), draft and not yet read by you. zh-TW is generated from it. No Chinese
+book on tarot terms could be opened, so the established wording below rests on the app's own words, the deck pack's Chinese card names and the Chinese Wikipedia articles (a pointer only: the 塔罗牌 article carries a
+warning about poor translation). Each row is a rendering that is **not settled**; the headword used in the glossary is in the second column, and every other form is listed as an alias so that a search finds it.
+
+| Where | Current wording | Concern or question | Suggested alternative | Status |
+|---|---|---|---|---|
+| `tarot:arcana`, `tarot:major-arcana`, `tarot:minor-arcana` | 阿卡纳, 大阿卡纳, 小阿卡纳 | The app uses 大阿卡纳 (`browse.ts`, `reading.ts`) and also 大阿卡那 and 小阿卡那 (`stats.ts`); the Chinese Wikipedia titles say 大阿尔克那 and 小阿尔克那. Three spellings of one word. | Pick one for the app and the glossary; 阿卡纳 is the form most of the interface uses. | pending |
+| `tarot:trump` | 主牌（trump） | Chinese Wikipedia lists 主牌 and 王牌 as names for the major arcana and uses 主牌 for the trump of bridge; 将牌 is the other common word for a trump but no source read here uses it. 王牌 also means "ace" or "best card". | 主牌 for the card-game sense, 大阿卡纳 for the 22 cards. | pending |
+| `tarot:suit` | 花色 | `stats.ts` writes 牌组 for the suits (`part, select, ... suits {牌组}`), while 牌组 means a whole deck everywhere else (`wizard.deck`, `wizard.step.deck`). One word, two meanings in the interface. | Use 花色 for a suit in `stats.ts`. | pending |
+| `tarot:pentacles` | 星币 | Chinese Wikipedia and most Chinese tarot text write 钱币 or 金币; 星币 is the deck pack's name (SPEC anchor). The glossary lists both. | Keep 星币 in the pack and say so in the glossary, or change the pack. | pending |
+| `tarot:page` | 侍从 | Approved by you on 2026-11-01 (侍者 rejected). The glossary says "Seshatlas 的中文牌名用“侍从”" and lists 侍者 as an alias. | None. | approved |
+| `tarot:court-card` | 宫廷牌 | `stats.ts` says 宫廷牌, while `methods.ts` says 人头牌 for the J, Q, K of playing cards. The glossary keeps 宫廷牌 for the tarot and lists 人头牌 as an alias. | Keep the two words apart. | pending |
+| `tarot:ace` | 首牌 | The deck pack writes 权杖首牌; Chinese Wikipedia writes 权杖A. | Keep 首牌. | pending |
+| `tarot:rank` | 点数 | The word the interface uses for the rank of a playing card (`点数加花色`). For a tarot court card 点数 reads oddly (the Page has no "points"); 等级 is the alternative and is an alias. | 点数, or a word for "place in the suit". | pending |
+| `tarot:pip-card` | 数字牌 | The usual Chinese phrase, but none of the sources read uses it (Chinese Wikipedia says 编号由 Ace 至 10). | Keep. | pending |
+| `tarot:querent`, `tarot:reader` | 问卜者, 占卜者 | The interface words (`entities.ts`). Chinese Wikipedia uses 占卜师 and 解牌师 for the person who reads; those are aliases. | Keep the interface words. | pending |
+| `tarot:significator` | 代表牌 | Already flagged in `m5-web-status.md`; the glossary follows the interface. | Keep. | pending |
+| `tarot:clarifier` | 澄清牌 | The interface word. Waite has no such card, so there is no classical rendering to compare with. | Keep. | pending |
+| `tarot:spread`, `tarot:position`, `tarot:layout`, `tarot:draw` | 牌阵, 牌位, 摆放, 抽牌 | 牌阵 and 牌位 are the interface words. 摆放 is chosen for "layout" because the interface says 自由摆放; 抽牌 is natural usage that no source read defines. | Keep. | pending |
+| `tarot:spread` (Waite's methods) | 凯尔特法 | Waite's *Ancient Celtic Method* is rendered 凯尔特法 here; the spread most people know is the 凯尔特十字牌阵. The built-in spread pack is called 凯尔特十字. | Say 凯尔特十字 where the pack's spread is meant. | pending |
+| `tarot:correspondence` | 对应 | Alternatives: 配属 (used in writing about the Golden Dawn), 对应表. | Keep 对应. | pending |
+| `tarot:golden-dawn` | 黄金黎明协会 | The Chinese Wikipedia form. 协会 renders "Order"; some writers use 教团. | Keep. | pending |
+| `tarot:rws`, `tarot:page`, `tarot:golden-dawn` and others | 韦特, 莱德, 史密斯 | 韦特 is the deck pack's form; Chinese Wikipedia also writes 伟特, and 莱德 for Rider. The given names Pamela, William, Samuel, Israel and the surnames Westcott, Mathers, Regardie, Gaudet and Court de Gébelin are left in Latin letters because no settled Chinese form was found (克劳利 for Crowley is the Chinese Wikipedia form). | Decide a transliteration policy for names. | pending |
+| `tarot:correspondence` | decan | Left in Latin letters: no settled Chinese form was found for a ten-degree division of a sign. | A Chinese term from the 占星 glossary (M8.4). | pending |
+| `tarot:trump` | 吃墩游戏 | The Chinese for "trick-taking game", natural usage that no source read defines. | Keep. | pending |
