@@ -307,6 +307,14 @@ const settingsFields = {
   chart_styles: z
     .strictObject({ western: PackId.optional(), ziwei: PackId.optional(), bazi: PackId.optional() })
     .optional(),
+  /**
+   * Beginner mode (ADR-0078): small (i) buttons that explain terms. Absent means off, so old documents and clients are
+   * unchanged (the same trick as `method_packs`, ADR-0045). It only changes what the screen shows; it adds nothing to
+   * bundles, exports or MCP responses.
+   */
+  beginner_mode: z.boolean().optional(),
+  /** When the first-run question about Beginner mode was answered; present means it is never asked again. */
+  help_asked_at: Timestamp.optional(),
 };
 
 /** `PUT /api/settings` (whole document). */
