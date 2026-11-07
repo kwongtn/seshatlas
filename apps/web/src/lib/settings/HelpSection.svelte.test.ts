@@ -54,7 +54,7 @@ describe('HelpSection', () => {
     });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(await screen.findByText('Beginner mode on')).toBeInTheDocument();
-    expect(await region.findByRole('button', { name: 'About Export record' })).toBeInTheDocument();
+    expect(await region.findByRole('button', { name: 'About Bundle' })).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
 
     await user.click(toggle);

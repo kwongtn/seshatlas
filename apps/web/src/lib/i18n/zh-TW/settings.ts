@@ -240,5 +240,6 @@ export default {
   'settings.help.lead':
     '新手模式會在術語旁新增小小的 (i) 按鈕來解釋詞語。它只解釋詞語，不會解讀你的牌。',
   'settings.help.try': '試一試：',
-  'settings.help.tryTerm': '匯出記錄',
+  'settings.help.tryBundle': '匯出內容',
+  'settings.help.tryRedaction': '遮蔽',
 } satisfies Record<string, string>;

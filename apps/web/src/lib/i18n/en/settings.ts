@@ -272,5 +272,6 @@ export default {
   'settings.help.lead':
     'Beginner mode adds small (i) buttons that explain terms. They explain a word; they never read your cards.',
   'settings.help.try': 'Try one:',
-  'settings.help.tryTerm': 'Export record',
+  'settings.help.tryBundle': 'Bundle',
+  'settings.help.tryRedaction': 'Redaction',
 } satisfies Record<string, string>;

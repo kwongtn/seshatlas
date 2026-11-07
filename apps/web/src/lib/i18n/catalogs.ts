@@ -73,11 +73,19 @@ export type LazyArea = keyof typeof LAZY_AREAS;
  * group: whichever areas exist, so an area added later needs no edit here.
  */
 const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
-  ['./zh-TW/*.ts', '!./zh-TW/overrides.ts'],
+  ['./zh-TW/*.ts', '!./zh-TW/overrides.ts', '!./zh-TW/help.ts'],
   {
     import: 'default',
   },
 );
+/**
+ * The generated zh-TW file of an area that must not load with the zh-TW locale, because its feature is off by default
+ * (Beginner mode, ADR-0078). `loadArea` fetches it, for a Traditional reader only. Until then the zh-CN text is converted
+ * on the spot, as for any key the generator has not written.
+ */
+export const LAZY_ZH_TW: Partial<
+  Record<keyof typeof LAZY_AREAS, () => Promise<{ default: Record<string, string> }>>
+> = { help: () => import('./zh-TW/help.js') };
 export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
 
 /** UI locales with a catalog. `en`, `zh-CN` and `zh-TW` are selectable (core `UiLocale`). */

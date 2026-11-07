@@ -22,7 +22,11 @@
     }}
   />
   {#if beginner.on}
-    <p class="try">{t('settings.help.try')} <span>{t('settings.help.tryTerm')}</span> <Hint term="app:export-record" /></p>
+    <p class="try">
+      {t('settings.help.try')}
+      <span>{t('settings.help.tryBundle')}</span> <Hint term="app:bundle" />
+      <span>{t('settings.help.tryRedaction')}</span> <Hint term="app:redaction" />
+    </p>
   {/if}
 </SettingsSection>
 

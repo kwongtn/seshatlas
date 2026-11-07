@@ -6,6 +6,7 @@ import {
   type CatalogLocale,
   catalogs,
   LAZY_AREAS,
+  LAZY_ZH_TW,
   type LazyArea,
   loadZhTw,
   type MessageKey,
@@ -27,15 +28,25 @@ const loaded = new Map<LazyArea, Promise<void>>();
 export function loadArea(area: LazyArea): Promise<void> {
   let p = loaded.get(area);
   if (!p) {
-    p = LAZY_AREAS[area]().then(([enArea, zhArea]) => {
-      Object.assign(catalogs.en, enArea.default);
-      Object.assign(catalogs['zh-CN'], zhArea.default);
-      arrived++;
-    });
+    p = LAZY_AREAS[area]()
+      .then(([enArea, zhArea]) => {
+        Object.assign(catalogs.en, enArea.default);
+        Object.assign(catalogs['zh-CN'], zhArea.default);
+        arrived++;
+      })
+      .then(() => (wanted === 'zh-TW' || toHant ? areaZhTw(area) : undefined));
     p.catch(() => loaded.delete(area));
     loaded.set(area, p);
   }
   return p;
+}
+
+/** The zh-TW part of a lazy area that is kept out of the zh-TW group (LAZY_ZH_TW), added to the catalog. */
+async function areaZhTw(area: LazyArea): Promise<void> {
+  const load = LAZY_ZH_TW[area];
+  if (!load) return;
+  Object.assign(catalogs['zh-TW'], (await load()).default);
+  arrived++;
 }
 
 // Traditional Chinese (ADR-0044) is generated, bigger than a screen needs and rarely wanted, so its
@@ -49,7 +60,11 @@ export function loadLocale(locale: CatalogLocale): Promise<void> {
   if (ready(locale)) return Promise.resolve();
   let p = localeLoads.get(locale);
   if (!p) {
-    p = Promise.all([loadZhTw(), import('@seshatlas/core/hant')]).then(([areas, hant]) => {
+    p = Promise.all([
+      loadZhTw(),
+      import('@seshatlas/core/hant'),
+      ...[...loaded.keys()].map(areaZhTw),
+    ]).then(([areas, hant]) => {
       for (const area of areas) Object.assign(catalogs['zh-TW'], area);
       toHant = hant.toTraditional;
       registerTraditionalizer(hant.toTraditional);

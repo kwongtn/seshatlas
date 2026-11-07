@@ -253,5 +253,6 @@ export default {
   'settings.help.lead':
     '新手模式会在术语旁添加小小的 (i) 按钮来解释词语。它只解释词语，不会解读你的牌。',
   'settings.help.try': '试一试：',
-  'settings.help.tryTerm': '导出记录',
+  'settings.help.tryBundle': '导出内容',
+  'settings.help.tryRedaction': '脱敏',
 } satisfies Catalog<typeof en>;
