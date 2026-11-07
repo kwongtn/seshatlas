@@ -1,0 +1,224 @@
+# 雷诺曼术语表（简体中文）。每一条只说一个词指什么，或牌阵怎样计数，不说牌或宫位的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草。没有找到专门讲雷诺曼的中文资料（中文维基百科没有这个条目），所以用词取自 Seshatlas 界面已用的词，
+# 事实取自与英文条目相同的资料，不是英文逐字翻译。全部为草稿，待人工审定；译法尚未统一的词已列入交接文件，供主人审阅。
+schema: seshatlas/guide-terms/v1
+guide: lenormand-glossary
+locale: zh-CN
+terms:
+  lenormand:petit-lenormand:
+    term: 雷诺曼
+    aliases: [ Petit Lenormand, Lenormand ]
+    short: "一副 36 张、编号从 1（骑士）到 36（十字架）的图画牌，用于占卜。名称取自 Marie Anne Lenormand，但所读的资料都指出这副牌不是她制作的。"
+    body: |
+      每张牌只有一幅图和一个固定的编号：骑士是 1，三叶草是 2，船是 3，依次排到 36 的十字架。Riding 写道，后来的牌组沿用了《希望之戏》的编号、图案和扑克牌对应。
+
+      德语维基百科把 36 张的叫作“小”雷诺曼牌组，把 54 张的叫作“大”牌组；Wen 分别称之为 Petit Lenormand 和 Grand Jeu Lenormand。
+
+      Marie Anne Lenormand（1772—1843）是巴黎的占卜师。Wen 写道，这些牌是在她去世之后构想出来的；Riding 写道，她的名字是在这副牌出现几年之后才用到牌上。
+
+      这副牌以普通扑克牌为底，把 52 张减到 36 张，每幅图传统上配一张扑克牌，见“扑克牌对应”。
+    see: [ lenormand:game-of-hope, lenormand:inset ]
+    sources:
+      - { cite: "Benebell Wen，《The Lenormand: Nutshell Summary of the Petite Lenormand, from History to Practice》（2013 年 6 月 10 日，从业者）：36 张和 54 张两种；以 Lenormand 命名，但并非她构想", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Lenormand: A new identity》（博客，2012 年 6 月 8 日）：她的名字在她去世数年之后才用到这副牌上", url: "https://lenormanddictionary.blogspot.com/p/lenormand-new-identity.html", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Who's your grandaddy?》（博客，2012 年 8 月 30 日）：后来的牌组沿用编号、图案和扑克牌对应", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Lenormand suits》（博客，2012 年 4 月 28 日）：由 52 张扑克牌减到 36 张", url: "https://lenormanddictionary.blogspot.com/p/lenormand-suits.html", accessed: "2026-11-08" }
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索）：36 张的“小”牌组和 54 张的“大”牌组", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/petit-lenormand-36：36 张牌的名称与编号，按传统固定次序；简体中文界面用语“雷诺曼（36张）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:game-of-hope:
+    term: 希望之戏
+    aliases: [ Das Spiel der Hoffnung, Game of Hope ]
+    short: "一种德国的室内游戏，用 36 张彩绘牌和两枚骰子，约 1799 至 1800 年在纽伦堡出版。雷诺曼牌的编号和图案与它相同。"
+    body: |
+      牌按 1 到 36 的顺序摆开，用两枚骰子在牌上行进，像赛跑类的棋盘游戏。编号 35 的锚牌画着“希望之图”，游戏因此得名，走到这张牌的人获胜。Riding 在大英博物馆保存的原始说明书里读到这些；说明书没有给任何一张牌写占卜含义。
+
+      资料在制作者和年份上不一致。Riding 说设计者是纽伦堡的 Johann Kaspar Hechtel，并找到出版商 Bieling 1799 年的广告；Decker、Depaulis 和 Dummett（经 Riding 引用）说“约 1800 年”，出版商是 Bieling；德语维基百科说 Bieling 约 1800 年出了第二版。
+    see: [ lenormand:petit-lenormand, lenormand:inset ]
+    sources:
+      - { cite: "Helen Riding，《This picture of hope》（博客，2012 年 6 月 14 日，2013 年重发）：35 号牌和游戏规则，引自原始说明书；说明书没有占卜含义", url: "https://lenormanddictionary.blogspot.com/2013/08/this-picture-of-hope.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Helen Riding，《Meet Johann Kaspar Hechtel》和《Who's your grandaddy?》（博客，2012 年）：Bieling 1799 年的广告，大英博物馆的说明书；Decker、Depaulis、Dummett（1996）“约 1800 年”，经她引用", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索，指向 Hoffmann 与 Kroppenstedt 1972 年的研究）：用两枚骰子的赛跑游戏，牌按 1 到 36 摆开，Bieling 约 1800 年的第二版", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The Daily Oracle，《The Lenormand Grand Tableau I: The Game Of Hope》（文章免费的开头部分）：1799 年由纽伦堡一家由 Hechtel 创办的出版社发行；6x6 摆法的图注", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-i-the", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:inset:
+    term: 扑克牌对应
+    aliases: [ inset ]
+    short: "印在每张雷诺曼牌上的一张小扑克牌。36 张对应牌就是四个花色的 6 到 A，每张雷诺曼牌配一张。本应用可以按对应牌找牌，如 9h。"
+    body: |
+      早期的牌上，每幅图旁边有一张法式花色的小扑克牌（德语维基百科）。Riding 写道，德式扑克牌对应有助于说明各牌的占卜联系，后来的牌组里它们消失了；Greer 写道，《希望之戏》的牌上同时画有德式和法式扑克牌。
+
+      36 张对应牌是四个花色的 6、7、8、9、10、J、Q、K、A，与 Pagat 所述的 36 张牌组成相同。本应用内置牌组里，骑士（1）配红心 9，三叶草（2）配方块 6。全部 36 张已对照德语维基百科的表核对。
+
+      各牌组并不一致：Greer 介绍过一副 1904 年的美国牌，其中各张 Q 的配法与常见的表不同，蛇牌是黑桃 Q，而不是梅花 Q。
+    see: [ lenormand:petit-lenormand, lenormand:game-of-hope ]
+    sources:
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索）：每张牌上有法式花色的小扑克牌；36 张对应牌的表", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Who's your grandaddy?》（博客，2012 年 8 月 30 日）：德式扑克牌对应有助于说明占卜联系，后来消失", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，《Lenormand Playing Card Inserts: Possible Sources》（博客，2013 年 10 月 4 日）：德式花色，见于《希望之戏》的牌", url: "https://marykgreer.com/2013/10/04/lenormand-playing-card-inserts-possible-sources/", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，博客分类“Lenormand”（Gypsy Sabina 牌，1904 年）：各张 Q 的配法不同", url: "https://marykgreer.com/category/lenormand/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "John McLeod，Pagat.com，《Games played with French suited cards》（2010）：36 张牌，每个花色 A K Q J 10 9 8 7 6", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/petit-lenormand-36 的 ATTRIBUTION.md 与 deck.yaml（correspondences.inset）；简体中文界面用语“扑克牌对应”（apps/web reading.ts 的选牌框提示）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:grand-tableau:
+    term: 大牌阵
+    aliases: [ Grand Tableau, Grande Tableau ]
+    short: "把 36 张雷诺曼牌一次全部摆出的牌阵：四行每行九张，或四行每行八张、下面再居中一行四张。也有人摆成六行每行六张。"
+    body: |
+      Wen 列出三种最常见的摆法：四行每行九张；四行每行八张、底下居中一行四张；六行每行六张。英语和德语维基百科只提到前两种。Riding 把第一种写成 9 列 4 行，各格依次编号：第一行 1 至 9，第二行 10 至 18，依此类推。
+
+      牌阵里的每一格是一个“宫位”。马步、镜像等技法从选定的一张牌数起，通常是代表牌。
+
+      本应用内置两个版本：“大牌阵（9×4）”和“大牌阵（8×4＋4）”。
+    see: [ lenormand:house, lenormand:significator, lenormand:knighting, lenormand:mirroring ]
+    sources:
+      - { cite: "Benebell Wen，《The Lenormand: Nutshell Summary of the Petite Lenormand》（2013）：“大牌阵有好几种版本”，三种摆法", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英语维基百科「Marie Anne Lenormand」的「Lenormand cards」一节（仅作线索）：Grande Tableau 为四行每行九张，或四行每行八张加第五行四张", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索）：36 张牌摆成 4 行每行 9 张，或 4 行每行 8 张、下面居中一行 4 张", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Lenormand spreads》（博客）：9x4 摆法，各格编号 01 到 36", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌阵 grand-tableau-9x4 与 grand-tableau-8x4-4：九列四行；八列四行，第 33 至 36 宫居中成第五行；简体中文名称“大牌阵（9×4）”“大牌阵（8×4＋4）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:house:
+    term: 宫位
+    aliases: [ house, 第 n 宫 ]
+    short: "大牌阵里的一格，以编号相同的牌命名：第 1 宫属骑士，第 2 宫属三叶草，直到第 36 宫属十字架。本应用中，第 n 宫就是第 n 个位置。"
+    body: |
+      作者们按牌的次序排定宫位：摆出的第一张牌在骑士宫，第二张在三叶草宫，依此类推（Labyrinthos）。Prisma Visions 补充说，这个次序永不改变。Labyrinthos 把它说成：想象牌按编号排好，垫在实际牌阵的下面。
+
+      本应用中，第 n 宫就是牌阵的第 n 个位置。9×4 牌阵里，各宫按每行从左到右排列；8×4＋4 牌阵里，最后四宫（第 33 至 36 宫）是居中的那一行。
+
+      作者们给每个宫位指定各自的主题，并把落在那里的牌与它对照来读，Labyrinthos 列出了这些主题。本词表不列，因为宫位代表什么属于解读。
+    see: [ lenormand:grand-tableau, lenormand:own-house ]
+    sources:
+      - { cite: "Tina Gong，Labyrinthos，《Lenormand Houses: How to Read the Grand Tableau, an Alternate or Additional Method》：每个位置是一个宫位，摆出的第一张牌在骑士宫；该页还给每个宫位列了主题，这里不转述", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/lenormand-houses-how-to-read-the-grand-tableau-an-alternate-or-additional-method", accessed: "2026-11-08" }
+      - { cite: "Labyrinthos，《How to Read the Grand Tableau: a 36-card Lenormand Spread》，关于宫位一节：牌按编号排好，每个位置是一个宫位", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-the-grand-tableau-a-36-card-lenormand-spread", accessed: "2026-11-08" }
+      - { cite: "Prisma Visions，《Lenormand Cards: The Grand Tableau》（James R. Eads 的 Green Glyphs 雷诺曼），“The Houses of the Tableau”一节：宫位按次序排定，次序永不改变", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌阵 grand-tableau-9x4 与 grand-tableau-8x4-4（houses: source card_numbers，位置 n 即第 n 宫）；packages/core src/methods/lenormand.ts；简体中文界面用语“宫位”“第 n 宫”（apps/web methods.ts、reading.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:own-house:
+    term: 在自己的宫位
+    aliases: [ 自己的宫位 ]
+    short: "牌的编号与它所在宫位的编号相同，例如骑士落在第 1 宫，十字架落在第 36 宫。"
+    body: |
+      Riding 用过“牌落在自己的宫位”这样的说法。她那句话的后半讲这给解读增添了什么，那属于解读，这里不转述。
+
+      本应用的事实表有一列“在自己的宫位”，牌的编号等于所在宫位的编号时显示“是”。
+    see: [ lenormand:house ]
+    sources:
+      - { cite: "Helen Riding，《Lenormand spreads》（博客）大牌阵注释：“a card landing in its own house”这一说法；她对此的解读不转述", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core src/methods/lenormand.ts（own_house：第 n 号牌在第 n 宫）与 apps/web methods.ts 的事实表列名“在自己的宫位”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:significator:
+    term: 代表牌
+    aliases: [ significator, signifier ]
+    short: "指定来代表占卜对象或某个主题的一张牌。在雷诺曼里通常是男人牌（28）或女人牌（29），也有人事先指定别的牌。"
+    body: |
+      作者们对它有几种叫法：significator、signifier（Wen），Riding 还列出 charged card、key card、focus card、theme card、topic card 和 person card。
+
+      做法不一。Riding 写道，在传统流派里男人牌和女人牌自动担任这个角色；在 Steinbach 流派里则事先选定一张牌，并预先指定它代表什么（Riding 称之为 charging）。她还说代表牌并非必用。Prisma Visions 则列出 Gentleman、Lady 或 Person。
+
+      在大牌阵里，马步、镜像等技法从代表牌数起。本应用里的代表牌由占卜者指定，应用从不替人选牌。
+    see: [ lenormand:grand-tableau, lenormand:knighting, lenormand:mirroring ]
+    sources:
+      - { cite: "Helen Riding，《Lenormand significators》（博客）：意思相同的几种叫法；传统流派与 Steinbach 流派；是否使用由读牌者定", url: "https://lenormanddictionary.blogspot.com/p/lenormand-significators.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen，《The Lenormand: Nutshell Summary》（2013）「The Signifier Card」「The Grand Tableau Spread」：她用 signifier；28 号和 29 号牌；这张牌是参照点", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Prisma Visions，《Lenormand Cards: The Grand Tableau》（Green Glyphs 雷诺曼）：问卜者，也称 significator，由 Gentleman、Lady 或 Person 代表", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/lenormand.ts（“未指定则为空：从不替人选牌”）与简体中文界面用语“代表牌”（apps/web reading.ts、methods.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:pair:
+    term: 牌对
+    aliases: [ 组合, 牌组合 ]
+    short: "两张一起读的雷诺曼牌，通常是相邻的两张。作者们对两张牌的先后顺序是否有影响看法不同。"
+    body: |
+      Greer 写道，雷诺曼牌是成对或成组一起读的，不是一张一张单读。Riding 写道，有些体系里组合中牌的先后没有影响，而在 Steinbach 体系里有影响。
+
+      Labyrinthos 把一张牌与它所在的宫位当作一对来读；在马步里，把马牌作为这一对的第一张，落点的牌作为第二张。
+
+      扑克里的一对（两张点数相同的牌）是另一回事，见扑克牌术语。
+    see: [ lenormand:adjacent, lenormand:knighting, lenormand:house ]
+    sources:
+      - { cite: "Mary K. Greer，《The Petit Lenormand Tradition》（博客，2013 年 7 月 21 日）：牌“不是单张读，而是成对或成组读”", url: "https://marykgreer.com/2013/07/21/the-petit-lenormand-tradition/", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Lenormand combinations》（博客，2011 年 4 月 8 日）：有些体系与 Steinbach 体系对组合先后的不同做法", url: "https://lenormanddictionary.blogspot.com/p/lenormand-combinations.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Tina Gong，Labyrinthos，《Lenormand Houses》与《More Lenormand Reading Techniques for the Grand Tableau - Knighting》：宫位与牌成对；马步牌对的第一张和第二张", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/more-lenormand-reading-techniques-for-the-grand-tableau-knighting", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 简体中文界面用语“牌对”“按组合与相邻关系解读”（apps/web methods.ts，decks/petit-lenormand-36）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:adjacent:
+    term: 相邻牌对
+    aliases: [ 相邻, 邻牌, 对角牌对 ]
+    short: "在牌阵里彼此相接的牌：左右并排，或上下相叠。只在角上相接的是对角相邻，有些作者也算上。"
+    body: |
+      有一个网站把一张牌的相邻牌说成它正上、正下、正左、正右的牌。Riding 写道，雷诺曼牌既单张读，也与相邻的牌一起读。Labyrinthos 把牌对、四角和对角线看作各自独立的读法。
+
+      “对角”还有更宽的用法：Wen 和 Prisma Visions 指的是穿过代表牌、一直延伸到牌阵边缘的整条斜线。
+
+      本应用里，“相邻牌对”是左右相邻或上下相邻，“对角牌对”是角与角相接。每一对都把上面或左边的牌列在前面。
+    see: [ lenormand:pair, lenormand:grand-tableau ]
+    sources:
+      - { cite: "Lenormand.io，《The Full 36-Card Lenormand Reading》（大牌阵页面）：相邻牌是正上、正下、正左、正右的牌", url: "https://lenormand-io.pages.dev/spreads/grand-tableau/", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Lenormand combinations》（博客，2011 年 4 月 8 日）：牌单张读，也与相邻的牌一起读", url: "https://lenormanddictionary.blogspot.com/p/lenormand-combinations.html", accessed: "2026-11-08" }
+      - { cite: "Labyrinthos，《How to Read the Grand Tableau: a 36-card Lenormand Spread》：牌对、四角、对角线", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-the-grand-tableau-a-36-card-lenormand-spread", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen（2013）「Reading Diagonals」与 Prisma Visions《The Grand Tableau》：穿过代表牌、延伸到牌阵末端的斜线", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/grid.ts（isAdjacent、isDiagonal）与 lenormand.ts（上面或左边的牌在前）；简体中文界面用语“相邻牌对”“对角牌对”（apps/web methods.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:knighting:
+    term: 马步（骑士步）
+    aliases: [ 骑士步, knighting ]
+    short: "按国际象棋里马的走法数牌：往一个方向数两格，再向旁边数一格，走 L 形。从任一张牌出发最多到达八个位置，靠近边缘时更少。"
+    body: |
+      Labyrinthos 把规则说成：朝一个方向走两格，再朝垂直方向走一格；最多八个落点，牌在牌阵边缘时更少。Prisma Visions 说法相同：有时到八张牌，有时只有一两张。
+
+      起点上作者们看法不一。Wen 和 Prisma Visions 从代表牌出发；Labyrinthos 让读者任选一张牌当“马”。Wen 把走到的牌叫作 knight cards。
+
+      走到的牌被认为显示什么，属于解读，这里不写。
+    see: [ lenormand:grand-tableau, lenormand:significator, lenormand:pair ]
+    sources:
+      - { cite: "Tina Gong，Labyrinthos，《More Lenormand Reading Techniques for the Grand Tableau - Knighting》：先两格再垂直一格，最多 8 个位置，边缘更少，任选一张牌当“马”；该页所说马步“揭示”什么，这里不转述", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/more-lenormand-reading-techniques-for-the-grand-tableau-knighting", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Prisma Visions，《Lenormand Cards: The Grand Tableau》「Knighting」一节：从代表牌出发的 L 形；最多八张", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen，《The Lenormand: Nutshell Summary》（2013）「Knighting」：从 signifier 出发，如棋盘上的马", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/grid.ts（isKnight）；简体中文界面用语“马步（骑士步）牌对（一个方向两步，另一个方向一步）”（apps/web methods.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:mirroring:
+    term: 镜像
+    aliases: [ 镜像牌对, mirroring, mirror cards ]
+    short: "把一张牌与它的映照位置上的牌配成一对：在某个中心的另一侧、距离相同。各资料并没有给出适用于整个牌阵的统一规则。"
+    body: |
+      Riding 写道，一张牌有三张镜像牌，分别由纵向映照、横向映照和“correspondence”得到。三张的一列里，她把第一张与第三张配对；五张的一列里，把第一张与第五张、第二张与第四张配对。
+
+      Wen 对代表牌做镜像，指出两张牌：它的横向映照和纵向映照。
+
+      本应用把位于中心两侧、距中心相同的两张牌配成一对，可以在同一行、同一列或同一条斜线上。中心是代表牌所在的位置（如果它在牌阵里），否则是网格正中。
+
+      这些牌对被认为显示什么，属于解读，这里不写。
+    see: [ lenormand:grand-tableau, lenormand:significator, lenormand:knighting ]
+    sources:
+      - { cite: "Helen Riding，《Lenormand spreads》（博客）：三张的一列“reflect 1+3”，五张的一列“reflect 1+5 and 2+4”，大牌阵里由纵向、横向映照和 correspondence 得到三张镜像牌", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen，《The Lenormand: Nutshell Summary》（2013）「Mirroring」：对 signifier 的横向与纵向映照；她的插图在文字版里看不到", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/lenormand.ts（镜像：到中心距离相同、在中心两侧、成一直线；中心为代表牌所在格或网格正中）；简体中文界面用语“镜像牌对（位于中心两侧）”（apps/web methods.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:box:
+    term: 雷诺曼九宫格
+    aliases: [ 九宫格, 3×3, 3x3 box, Square of Nine ]
+    short: "三行三列共九张牌，正中有一张。作者们对正中那张是否在摆牌前就已指定看法不同。"
+    body: |
+      英语维基百科把它描述成三行、每行三张的网格，主题是第二行的中心牌。Riding 称之为 Square of Nine，并写道中心的焦点牌不事先指定。Prisma Visions 称之为 Portrait 读法：九张牌按三张一行发出，中心牌就是代表牌。Labyrinthos 称之为 Nine Card Spread。
+
+      本应用里叫“雷诺曼九宫格”。正中位置是第 2 行第 2 列，牌阵里把它命名为 Focus。
+    see: [ lenormand:significator, lenormand:grand-tableau ]
+    sources:
+      - { cite: "英语维基百科「Marie Anne Lenormand」的「Lenormand cards」一节（仅作线索）：三行每行三张的网格，第二行的中心牌", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Helen Riding，《Lenormand spreads》（博客）「Square of Nine」：中心的焦点牌不事先指定", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Prisma Visions，《Lenormand - Learning How to Read Lenormand》「Painting the Portrait」一节：九张牌三张一行，中心牌是代表牌", url: "https://prismavisions.com/pages/lenormand-understanding-reading-lenormand-how-to", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Labyrinthos，《How to Read the Grand Tableau: a 36-card Lenormand Spread》：Nine Card Spread 与 Line of Five，大牌阵沿用其规则", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-the-grand-tableau-a-36-card-lenormand-spread", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌阵 lenormand-box-9：三乘三网格，正中位置 r2c2 名为 Focus；简体中文名称“雷诺曼九宫格”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

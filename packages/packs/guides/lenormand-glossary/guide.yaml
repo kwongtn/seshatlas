@@ -1,0 +1,18 @@
+# Built-in guide: the words of the Petit Lenormand (M8.3). Terms only, no background entries yet.
+# Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
+# Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
+schema: seshatlas/guide/v1
+id: lenormand-glossary
+version: 1.0.0
+name: { en: Lenormand glossary, zh-CN: 雷诺曼术语 }
+description:
+  en: What the words of the Petit Lenormand are, in the way the tradition uses them. It says what a word names and how a layout is counted, and never what a card or a house means.
+  zh-CN: 雷诺曼牌里的词指什么，以及牌阵怎样计数，按传统的用法来讲。只讲词是什么，不讲牌或宫位的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. Nothing is quoted from the sources; see ATTRIBUTION.md." }
+scope: lenormand
+locales: [ en, zh-CN ]
+targets:
+  - { kind: deck, id: petit-lenormand-36, range: "^1.0.0" }

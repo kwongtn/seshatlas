@@ -1,0 +1,222 @@
+# English glossary of Petit Lenormand terms, scope lenormand. Each entry says what a word names or how a layout is counted, never what a card or a house means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: lenormand-glossary
+locale: en
+terms:
+  lenormand:petit-lenormand:
+    term: Petit Lenormand
+    aliases: [ Lenormand, Lenormand cards, 36-card Lenormand ]
+    short: "A deck of 36 numbered picture cards for fortune-telling, from 1 (Rider) to 36 (Cross). It carries the name of Marie Anne Lenormand, but the sources read here say she did not make it."
+    body: |
+      Each card has one picture and a fixed number from 1 to 36: Rider is 1, Clover 2, Ship 3, and so on to Cross at 36. Riding writes that the later decks keep the numbering, the pictures and the playing-card associations of the *Game of Hope*.
+
+      German Wikipedia calls the 36-card deck the "small" Lenormand deck and the 54-card one the "large" deck. Wen names them the Petit Lenormand and the Grand Jeu Lenormand.
+
+      Marie Anne Lenormand (1772 to 1843) was a Paris fortune-teller. Wen writes that the cards were conceived after her death, and Riding that her name was first used with the deck a few years after it.
+
+      The pack is an ordinary playing-card pack cut down from 52 cards to 36, and each picture traditionally goes with one playing card; see *inset*.
+    see: [ lenormand:game-of-hope, lenormand:inset ]
+    sources:
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary of the Petite Lenormand, from History to Practice', 10 June 2013 (practitioner): 36 and 54 cards; named after Lenormand, not conceived by her", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Lenormand: A new identity' (blog, 8 June 2012): the name first used with the deck a few years after her death", url: "https://lenormanddictionary.blogspot.com/p/lenormand-new-identity.html", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Who's your grandaddy?' (blog, 30 August 2012): later decks keep the numbering, symbols and playing-card associations", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Lenormand suits' (blog, 28 April 2012): a playing-card deck reduced from 52 to 36 cards", url: "https://lenormanddictionary.blogspot.com/p/lenormand-suits.html", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer): the 'small' deck of 36 and the 'large' of 54", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/petit-lenormand-36: the 36 names and numbers in the traditional fixed order" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:game-of-hope:
+    term: Game of Hope (Das Spiel der Hoffnung)
+    aliases: [ Das Spiel der Hoffnung, Spiel der Hoffnung ]
+    short: "A German parlour game of 36 illustrated cards, played with two dice and published in Nuremberg around 1799 to 1800. The Petit Lenormand has the same numbering and pictures."
+    body: |
+      The cards were laid out in the order 1 to 36 and moved over with two dice, as in a race game. The card numbered 35, the Anchor, shows the "picture of hope" that gives the game its name, and the player who lands on it wins. Riding reads this in the original instructions kept in the British Museum, which give no divination meanings for the cards.
+
+      The sources differ on the maker and the date. Riding names Johann Kaspar Hechtel of Nuremberg as its designer and finds the game advertised by the publisher Bieling in 1799. Decker, Depaulis and Dummett, as Riding quotes them, give "around 1800" and Bieling as publisher. German Wikipedia reports a second edition by Bieling around 1800.
+    see: [ lenormand:petit-lenormand, lenormand:inset ]
+    sources:
+      - { cite: "Helen Riding, 'This picture of hope' (blog, 14 June 2012, republished 2013): card 35 and the game rule, quoted from the original instructions; they hold no divination meanings", url: "https://lenormanddictionary.blogspot.com/2013/08/this-picture-of-hope.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Helen Riding, 'Meet Johann Kaspar Hechtel' and 'Who's your grandaddy?' (blog, 2012): the 1799 advertisement by Bieling, the British Museum instructions; Decker, Depaulis and Dummett (1996) 'around 1800', as she quotes them", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer to Hoffmann and Kroppenstedt, 1972): a race game for two dice, cards laid in the order 1 to 36, second edition by Bieling around 1800", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The Daily Oracle, 'The Lenormand Grand Tableau I: The Game Of Hope' (the free opening of a post): released in 1799 by a Nuremberg house founded by Hechtel; caption of a 6x6 gameplay layout", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-i-the", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:inset:
+    term: Playing-card inset
+    aliases: [ inset, playing-card insert, playing card inset ]
+    short: "The small playing card pictured on a Lenormand card. The 36 insets are the 6 to ace of the four suits, one for each card. In this app a card can be entered by its inset, such as 9h."
+    body: |
+      On the early decks each picture sits beside a miniature playing card with French suits (German Wikipedia). Riding writes that the German playing-card insets help explain the cartomantic associations, and that they disappear from later decks. Greer writes that the Game of Hope cards were illustrated with both German and French playing cards.
+
+      The 36 insets are the cards 6, 7, 8, 9, 10, jack, queen, king and ace in each of the four suits, the same composition as the 36-card pack that Pagat describes. In the built-in deck pack Rider (1) goes with the nine of hearts and Clover (2) with the six of diamonds. All 36 were checked against German Wikipedia's table.
+
+      Decks differ. Greer describes a 1904 American deck whose queens are switched around against the usual table: its Snake is the queen of spades, not the queen of clubs.
+    see: [ lenormand:petit-lenormand, lenormand:game-of-hope ]
+    sources:
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer): a miniature playing card with French suits on each card; the table of the 36 insets", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Who's your grandaddy?' (blog, 30 August 2012): the German playing-card insets, which help explain the associations, later disappear", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'Lenormand Playing Card Inserts: Possible Sources' (blog, 4 October 2013): German-suited cards, found on the Game of Hope cards", url: "https://marykgreer.com/2013/10/04/lenormand-playing-card-inserts-possible-sources/", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, blog category 'Lenormand' (Gypsy Sabina deck, 1904): 'the Queens are switched around'", url: "https://marykgreer.com/category/lenormand/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2010): the 36-card pack, A K Q J 10 9 8 7 6 in each suit", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/petit-lenormand-36, ATTRIBUTION.md and deck.yaml (correspondences.inset); the card chooser's placeholder in apps/web reading.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:grand-tableau:
+    term: Grand Tableau
+    aliases: [ Grande Tableau, Grand Tableau layout ]
+    short: "A layout of all 36 Lenormand cards at once in a grid: four rows of nine, or four rows of eight with a centred row of four below. Some writers also lay six rows of six."
+    body: |
+      Wen gives three layouts as the most popular: four rows of nine cards, four rows of eight with a bottom row of four centred, and six rows of six. English and German Wikipedia name the first two. Riding writes the first as a 9 by 4 grid, numbering the places 1 to 9 along the top row, 10 to 18 along the second, and so on.
+
+      Each place in the grid is a *house*. Techniques such as *knighting* and *mirroring* count places from a chosen card, usually the *significator*.
+
+      This app has two built-in versions: "Grand Tableau (9x4)" and "Grand Tableau (8x4 + 4)".
+    see: [ lenormand:house, lenormand:significator, lenormand:knighting, lenormand:mirroring ]
+    sources:
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary of the Petite Lenormand' (2013): 'There are several versions of the Grand Tableau'; the three layouts", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Marie Anne Lenormand', section 'Lenormand cards' (a pointer): the Grande Tableau as four rows of nine, or four of eight and a fifth of four", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer): all 36 cards in 4 rows of 9, or 4 x 8 with a centred row of 4 below", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Lenormand spreads' (blog): the 9x4 layout, with the places numbered 01 to 36", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in spreads grand-tableau-9x4 and grand-tableau-8x4-4: nine columns by four rows; eight columns by four rows plus houses 33 to 36 centred in a fifth" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:house:
+    term: House
+    aliases: [ Lenormand house, house of the Rider ]
+    short: "A place in the Grand Tableau, named after the card of the same number: house 1 is the Rider's, house 2 the Clover's, up to house 36, the Cross's. In this app house n is the nth place."
+    body: |
+      Writers lay the houses out in card order: the first card laid goes in the house of the Rider, the second in the house of the Clover, and so on (Labyrinthos). Prisma Visions adds that this order never changes. Labyrinthos describes it as imagining the cards in their numbered order under the real layout.
+
+      In this app house n is position n of the spread. On the 9 by 4 grid the houses run left to right along each row. On the 8 by 4 plus 4 grid the last four houses, 33 to 36, are the centred row.
+
+      Authors give each house a subject of its own and read the card laid there against it; Labyrinthos lists them. This glossary does not, because what a house stands for is interpretation.
+    see: [ lenormand:grand-tableau, lenormand:own-house ]
+    sources:
+      - { cite: "Tina Gong, Labyrinthos, 'Lenormand Houses: How to Read the Grand Tableau, an Alternate or Additional Method': each position is a house, the first card laid is in the house of the Rider; the page also lists a subject for each house, which is not repeated", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/lenormand-houses-how-to-read-the-grand-tableau-an-alternate-or-additional-method", accessed: "2026-11-08" }
+      - { cite: "Labyrinthos, 'How to Read the Grand Tableau: a 36-card Lenormand Spread', section on houses: the cards in numbered order, each position a house", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-the-grand-tableau-a-36-card-lenormand-spread", accessed: "2026-11-08" }
+      - { cite: "Prisma Visions, 'Lenormand Cards: The Grand Tableau' (Green Glyphs Lenormand by James R. Eads), section 'The Houses of the Tableau': the houses are laid out in order and the order never changes", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in spreads grand-tableau-9x4 and grand-tableau-8x4-4 (houses: source card_numbers, position n is house n); packages/core src/methods/lenormand.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:own-house:
+    term: In its own house
+    aliases: [ own house ]
+    short: "A card whose number equals the number of the house it lies in, such as the Rider in house 1 or the Cross in house 36."
+    body: |
+      Riding uses the phrase "a card landing in its own house". The rest of her sentence says what that adds to a reading; that is interpretation and is not repeated here.
+
+      In this app the facts table has a column "In its own house", which says yes when the card's number is the number of the house.
+    see: [ lenormand:house ]
+    sources:
+      - { cite: "Helen Riding, 'Lenormand spreads' (blog), Grand Tableau notes: the phrase 'a card landing in its own house'; her reading of it is left out", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core src/methods/lenormand.ts (own_house: card n in house n) and the facts column 'In its own house' in apps/web methods.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:significator:
+    term: Significator
+    aliases: [ signifier, charged card, key card, focus card, theme card, topic card, person card ]
+    short: "The card named to stand for the person a reading is for, or for a topic. In Lenormand it is usually the Man (28) or the Woman (29); some readers name any card beforehand."
+    body: |
+      Writers use several names for this: significator, signifier (Wen), and, in Riding's list, charged card, key card, focus card, theme card, topic card and person card.
+
+      Practice differs. Riding writes that in the traditional school the Man and Woman cards take the part automatically, while in the Steinbach school a card is chosen and charged in advance; she adds that significator cards need not be used at all. Prisma Visions names the Gentleman, the Lady or the Person.
+
+      In the Grand Tableau the significator is the card that techniques such as *knighting* and *mirroring* count from. In this app the person designates the significator and the app never picks one.
+    see: [ lenormand:grand-tableau, lenormand:knighting, lenormand:mirroring ]
+    sources:
+      - { cite: "Helen Riding, 'Lenormand significators' (blog): the names that mean the same thing; the traditional and the Steinbach school; use is optional", url: "https://lenormanddictionary.blogspot.com/p/lenormand-significators.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary' (2013), 'The Signifier Card' and 'The Grand Tableau Spread': she says signifier; cards 28 and 29; the card is the point of reference", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Prisma Visions, 'Lenormand Cards: The Grand Tableau' (Green Glyphs Lenormand): the querent, also called the significator, is the Gentleman, the Lady or the Person", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/lenormand.ts ('Null when the person designated none: nothing is ever picked for them') and the wizard hint in apps/web reading.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:pair:
+    term: Pair
+    aliases: [ card pair, combination, card combination ]
+    short: "Two Lenormand cards read together as one unit, usually two cards that lie next to each other. Writers differ on whether the order of the two cards matters."
+    body: |
+      Greer writes that Lenormand cards are read in pairs or larger groups, not one at a time. Riding writes that in some systems the order of the cards in a combination makes no difference, and that in the Steinbach system it does.
+
+      Labyrinthos reads a card together with the house it lies in as a pair. For knighting it names the knight card as the first card of the pair and the card it lands on as the second.
+
+      A pair of playing cards in poker, two cards of the same rank, is a different thing; see the playing-card glossary.
+    see: [ lenormand:adjacent, lenormand:knighting, lenormand:house ]
+    sources:
+      - { cite: "Mary K. Greer, 'The Petit Lenormand Tradition' (blog, 21 July 2013): 'Cards are not read individually but in pairs or larger groups'", url: "https://marykgreer.com/2013/07/21/the-petit-lenormand-tradition/", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Lenormand combinations' (blog, 8 April 2011): the order of a combination in some systems and in the Steinbach system", url: "https://lenormanddictionary.blogspot.com/p/lenormand-combinations.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Tina Gong, Labyrinthos, 'Lenormand Houses' and 'More Lenormand Reading Techniques for the Grand Tableau - Knighting': pairs of a house and a card; first and second card of a knighting pair", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/more-lenormand-reading-techniques-for-the-grand-tableau-knighting", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:adjacent:
+    term: Adjacent cards
+    aliases: [ neighbours, neighbors, neighbouring cards, diagonal neighbours ]
+    short: "Cards that touch in the layout: side by side, or one above the other. Cards that meet only at a corner are diagonal neighbours, which some writers count as well."
+    body: |
+      One site describes the neighbours of a card as the cards directly above, below, left and right of it. Riding writes that Lenormand cards are read on their own and together with their adjacent cards. Labyrinthos treats pairs, corners and diagonals as separate things to read.
+
+      "Diagonal" is also used in a wider sense. Wen and Prisma Visions mean the whole line of cards that runs through the significator out to the edge of the tableau.
+
+      In this app "adjacent pairs" are side by side or above and below, and "diagonal pairs" touch at a corner. Each pair is listed with the upper or left card first.
+    see: [ lenormand:pair, lenormand:grand-tableau ]
+    sources:
+      - { cite: "Lenormand.io, 'The Full 36-Card Lenormand Reading' (Grand Tableau page): neighbours are the cards directly above, below, left and right", url: "https://lenormand-io.pages.dev/spreads/grand-tableau/", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Lenormand combinations' (blog, 8 April 2011): cards read individually and with their adjacent cards", url: "https://lenormanddictionary.blogspot.com/p/lenormand-combinations.html", accessed: "2026-11-08" }
+      - { cite: "Labyrinthos, 'How to Read the Grand Tableau: a 36-card Lenormand Spread': pairs, corners and diagonals", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-the-grand-tableau-a-36-card-lenormand-spread", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen (2013), 'Reading Diagonals', and Prisma Visions, 'The Grand Tableau': diagonals extended through the significator to the end of the tableau", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/grid.ts (isAdjacent, isDiagonal) and lenormand.ts (the upper or left card first)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:knighting:
+    term: Knighting
+    aliases: [ knight move, knight's move, knight cards, knighted cards ]
+    short: "Counting like the knight in chess: two places one way and one place to the side, an L-shaped move. From any card at most eight places can be reached, fewer near an edge."
+    body: |
+      Labyrinthos states the rule as: move two places in one direction, then one place in the perpendicular direction. That gives up to eight places, and fewer when the card is on the edge of the tableau. Prisma Visions says the same: sometimes eight cards, sometimes one or two.
+
+      Writers differ on where it starts. Wen and Prisma Visions knight from the significator; Labyrinthos lets the reader choose any card as the knight. Wen calls the cards the move reaches the knight cards.
+
+      What the cards reached are said to show is interpretation and is not given here.
+    see: [ lenormand:grand-tableau, lenormand:significator, lenormand:pair ]
+    sources:
+      - { cite: "Tina Gong, Labyrinthos, 'More Lenormand Reading Techniques for the Grand Tableau - Knighting': two spaces then one perpendicular, up to 8 positions, fewer at the edge, any chosen card as the knight; what the page says knighting reveals is left out", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/more-lenormand-reading-techniques-for-the-grand-tableau-knighting", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Prisma Visions, 'Lenormand Cards: The Grand Tableau', section 'Knighting': the L shape from the significator; eight cards at most", url: "https://prismavisions.com/pages/lenormand-the-grand-tableau", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary' (2013), 'Knighting': the knight cards from the signifier, as a knight on a chessboard", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/grid.ts (isKnight) and apps/web methods.ts: 'Knight-move pairs (two steps one way, one the other)'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:mirroring:
+    term: Mirroring
+    aliases: [ mirror cards, mirror pairs, reflection ]
+    short: "A technique that pairs a card with the card at its reflected place, the same distance away on the opposite side of a centre. The sources do not give one exact rule for a grid."
+    body: |
+      Riding writes that a card has three mirror cards, found by vertical reflection, horizontal reflection and "correspondence". In a line of three she pairs the first card with the third; in a line of five, the first with the fifth and the second with the fourth.
+
+      Wen mirrors the significator and names two cards, its horizontal reflection and its vertical reflection.
+
+      This app pairs two cards that lie the same distance from a centre on opposite sides, in a row, a column or a diagonal. The centre is the significator's place when it is in the layout, and otherwise the middle of the grid.
+
+      What the pairs are said to show is interpretation and is not given here.
+    see: [ lenormand:grand-tableau, lenormand:significator, lenormand:knighting ]
+    sources:
+      - { cite: "Helen Riding, 'Lenormand spreads' (blog): 'reflect 1+3' in a line of three, 'reflect 1+5 and 2+4' in a line of five, and three mirroring cards by vertical and horizontal reflection and correspondence in the Grand Tableau", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary' (2013), 'Mirroring': horizontal and vertical reflection of the signifier; her illustrations are not readable in the text", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas packages/core src/methods/lenormand.ts (mirror: equally far from the centre, on opposite sides, in a straight line; the centre is the significator's cell or the grid centre)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  lenormand:box:
+    term: Nine-card box
+    aliases: [ Lenormand 3x3 box, 3x3 box, square of nine, nine-card spread, portrait ]
+    short: "Nine cards laid in three rows of three, with one card in the middle. Writers differ on whether the middle card is named before the cards are laid."
+    body: |
+      English Wikipedia describes the grid as three cards in each of three rows, with the topic as the centre card of the second row. Riding calls it the Square of Nine and writes that the central focus card is not preselected. Prisma Visions calls it the Portrait reading: nine cards dealt in rows of three, with the centre card as the significator. Labyrinthos calls it the Nine Card Spread.
+
+      In this app it is the "Lenormand 3x3 box". The middle position is row 2, column 2, which the spread names Focus.
+    see: [ lenormand:significator, lenormand:grand-tableau ]
+    sources:
+      - { cite: "English Wikipedia, 'Marie Anne Lenormand', section 'Lenormand cards' (a pointer): a grid of three cards in three rows, the centre card of the second row", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Helen Riding, 'Lenormand spreads' (blog), 'Square of Nine': the central focus card is not preselected", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Prisma Visions, 'Lenormand - Learning How to Read Lenormand', section 'Painting the Portrait': nine cards in rows of three, the centre card is the significator", url: "https://prismavisions.com/pages/lenormand-understanding-reading-lenormand-how-to", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Labyrinthos, 'How to Read the Grand Tableau: a 36-card Lenormand Spread': the Nine Card Spread and the Line of Five as the rules the Grand Tableau borrows", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-the-grand-tableau-a-36-card-lenormand-spread", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in spread lenormand-box-9: three by three grid, the middle position r2c2 labelled Focus" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
