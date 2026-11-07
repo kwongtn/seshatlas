@@ -18,8 +18,10 @@
     label?: string;
     /** Where the popover prefers to sit; it flips when there is no room. Below 40rem it is pinned to the bottom edge. */
     placement?: 'auto' | 'above' | 'below';
+    /** What the footer says this is not a reading of: the cards of a reading (default) or a chart. */
+    subject?: 'cards' | 'chart';
   }
-  let { term, label, placement = 'auto' }: Props = $props();
+  let { term, label, placement = 'auto', subject = 'cards' }: Props = $props();
 
   const uid = $props.id();
   const id = `hint-${uid}`;
@@ -153,7 +155,7 @@
         {/if}
       {/if}
       {#if found.glossary}<a class="glossary" href={found.glossary}>{t('help.glossary')}</a>{/if}
-      <p class="foot">{t('help.from', { from: found.from })} {t('help.footer')}</p>
+      <p class="foot">{t('help.from', { from: found.from })} {t(subject === 'chart' ? 'help.footer.chart' : 'help.footer')}</p>
     </div>
     <span class="visually-hidden" role="status">{announced}</span>
   </span>

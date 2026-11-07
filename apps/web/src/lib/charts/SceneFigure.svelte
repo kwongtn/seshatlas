@@ -6,10 +6,13 @@
   // forced-colours styles. The caller supplies what only it knows: the scene, the marks with the text of their table
   // row, and `navigate` (where an arrow key leads). Nothing is pinned by default: nothing is chosen for the person
   // (P1, P10). The picture never carries a fact the table twin lacks.
-  import type { LayerName, Palette, Scene } from '@seshatlas/core/chartviz';
+  import { type LayerName, type Palette, type Scene, termsByKey } from '@seshatlas/core/chartviz';
   import type { Snippet } from 'svelte';
   import Button from '../components/Button.svelte';
+  import { chartTerms } from '../help/chart-terms.svelte.js';
+  import Hint from '../help/Hint.svelte';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import ChartLegend from './ChartLegend.svelte';
   import {
     atLeast,
     DIRECTION,
@@ -23,6 +26,7 @@
     writeStored,
   } from './figure.js';
   import { chartT } from './language.js';
+  import { inPrintView } from './print-view.js';
   import SceneSvg from './SceneSvg.svelte';
 
   type LayerToggle = { name: LayerName; label: string; on?: boolean };
@@ -60,6 +64,8 @@
     toolbar?: Snippet;
     /** A plain line under the figure, e.g. "calculation, not an interpretation". */
     note?: string;
+    /** Beginner mode (ADR-0083): the (i) of a focused or pinned mark and the symbol legend. Off for a picture that is not for reading on screen. */
+    explain?: boolean;
   };
   let {
     scene,
@@ -79,9 +85,19 @@
     below,
     toolbar,
     note,
+    explain = true,
   }: Props = $props();
   const t = chartT();
   const uid = $props.id();
+
+  // ---- Beginner mode: what a guide can say about the symbols of this picture (ADR-0083) ----
+  // The print view is paper: nothing is asked for and nothing is drawn there. With the mode off nothing is either (chartTerms).
+  const printing = inPrintView();
+  const terms = chartTerms(
+    () => scene,
+    () => explain && !printing,
+  );
+  const termOf = $derived(termsByKey(scene));
 
   // ---- marks, with hit boxes of at least 24 x 24 CSS px (WCAG 2.5.8) ----
   let stage: HTMLDivElement | undefined = $state();
@@ -121,6 +137,8 @@
   let focused = $state<string | null>(null);
   let dismissed = $state(false);
   let said = $state('');
+  /** The mark the keyboard last reached while focus is still in the figure: the (i) must outlive the blur when Tab moves onto it. */
+  let reached = $state<string | null>(null);
   // A mark that is gone (its layer was switched off) cannot stay pinned, hovered or focused: an element that leaves the
   // page never blurs, and everything would stay dim for nothing.
   $effect(() => {
@@ -128,12 +146,19 @@
     if (gone(pinned)) pinned = null;
     if (gone(focused)) focused = null;
     if (gone(hovered)) hovered = null;
+    if (gone(reached)) reached = null;
   });
   const tabStop = $derived(list.some((m) => m.key === roving) ? roving : (list[0]?.key ?? null));
   /** The pinned mark stays lit whatever the pointer or the focus does; with none pinned, hover and focus preview. Esc ends a preview. */
   const active = $derived(pinned ?? (dismissed ? null : (hovered ?? focused)));
   const lit = $derived(active ? [...litKeys(scene, active, also)] : []);
   const labelOf = (key: string) => list.find((m) => m.key === key)?.label ?? key;
+  /** The mark the (i) speaks about: the pinned one, else the one the keyboard is on. A mark that left the picture has none. */
+  const aboutKey = $derived(pinned ?? reached);
+  const aboutTerm = $derived(aboutKey === null ? undefined : termOf.get(aboutKey));
+  const about = $derived(
+    aboutTerm === undefined ? undefined : terms.explained.find((e) => e.id === aboutTerm),
+  );
 
   function pin(key: string) {
     pinned = pinned === key ? null : key;
@@ -141,6 +166,7 @@
   }
   function clear() {
     dismissed = true;
+    reached = null;
     if (pinned === null) return;
     pinned = null;
     said = t('charts.fig.cleared');
@@ -220,7 +246,13 @@
   }
 </script>
 
-<figure class="fig">
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions (focusout only forgets the mark the (i) spoke about, once focus has left the figure) -->
+<figure
+  class="fig"
+  onfocusout={(e) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) reached = null;
+  }}
+>
   <figcaption>{caption}</figcaption>
   <a class="skip-link" href="#{tableId}" onclick={skip}>{t('charts.fig.skip')}</a>
   {#if toolbar}<div class="controls">{@render toolbar()}</div>{/if}
@@ -248,6 +280,7 @@
         pinnedKey={pinned}
         onmarkfocus={(key) => {
           focused = key;
+          reached = key;
           roving = key;
           dismissed = false;
         }}
@@ -274,7 +307,15 @@
       {/if}
     </div>
   </ScrollRegion>
+  {#if about}
+    <!-- One (i), outside the marks' roving tabindex: the picture is still one tab stop; this is the next one, and only while a mark with a term is pinned or reached. -->
+    <div class="about" data-about={aboutKey}>
+      <span lang={about.lang}>{about.term}</span>
+      {#key aboutTerm}<Hint term={about.id} subject="chart" />{/key}
+    </div>
+  {/if}
   {#if below}{@render below(pin)}{/if}
+  <ChartLegend items={terms.explained} />
   <p class="status" aria-live="polite" id="{uid}-status">{said}</p>
   {#if layers.length}
     <fieldset class="layers">
@@ -374,6 +415,14 @@
   .tip.above.end {
     transform: translate(-100%, -100%);
   }
+  .about {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+  }
   .status {
     min-height: 1.4em;
     margin: 0;
@@ -426,6 +475,7 @@
     .status,
     .keys,
     .tip,
+    .about,
     .skip-link {
       display: none;
     }

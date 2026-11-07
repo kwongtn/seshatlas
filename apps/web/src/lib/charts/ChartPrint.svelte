@@ -23,11 +23,13 @@
   import { lastChart, preferredChart, syncLastChart } from './last-chart.svelte.js';
   import { westernPayload } from './payload.js';
   import { PRINT_KIND, type PrintKind, validAsOf } from './print.js';
+  import { markPrintView } from './print-view.js';
 
   let { id, kind, asOf }: { id: string; kind: string | null; asOf: string | null } = $props();
 
   void settings.load().catch(() => {});
   const { lang } = provideChartLangFromSettings();
+  markPrintView(); // paper: no (i) and no symbol legend, whatever Beginner mode says (ADR-0083)
   $effect(() => {
     if (lang() === 'zh-TW') loadLocale('zh-TW').catch(() => {});
   });

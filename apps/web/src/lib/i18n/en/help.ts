@@ -12,6 +12,31 @@ export default {
   'help.from': 'From {from}.',
   'help.from.app': 'the app',
   'help.footer': 'Explains a term, not a reading of your cards.',
+  'help.footer.chart': 'Explains a term, not a reading of your chart.',
+
+  // The symbols of a chart picture (ADR-0083): one button under the picture opens the list of the terms it uses. Group names say what
+  // KIND of thing a term is. They never say what a placement means (P2).
+  'help.chart.legend': 'What do these symbols mean?',
+  'help.chart.group.planet': 'Planets and luminaries',
+  'help.chart.group.point': 'Calculated points',
+  'help.chart.group.asteroid': 'Minor bodies',
+  'help.chart.group.angle': 'Angles',
+  'help.chart.group.sign': 'Signs',
+  'help.chart.group.aspect': 'Aspects',
+  'help.chart.group.house-system': 'House system',
+  'help.chart.group.motion': 'Motion',
+  'help.chart.group.ziwei-palace': 'Palaces',
+  'help.chart.group.ziwei-star': 'Stars',
+  'help.chart.group.ziwei-hua': 'The four transformations (四化)',
+  'help.chart.group.bazi-pillar': 'Pillars',
+  'help.chart.group.bazi-stem': 'Heavenly stems',
+  'help.chart.group.bazi-branch': 'Earthly branches',
+  'help.chart.group.bazi-ten-god': 'Ten gods',
+  'help.chart.group.bazi-element': 'Elements',
+  'help.chart.group.bazi-nayin': 'Na Yin',
+  'help.chart.group.bazi-stage': 'Twelve stages',
+  'help.chart.group.bazi-concept': 'Row heads and captions',
+  'help.chart.group.bazi-solar-term': 'Solar terms',
 
   'help.app.bundle.term': 'Bundle',
   'help.app.bundle.short':
