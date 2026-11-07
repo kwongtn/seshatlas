@@ -18,6 +18,10 @@ with line, JSON pointer and a fix hint; `--json` prints `{ path, ok, errors, war
 
 Exit codes (SPEC §6.8): `0` ok, `1` warnings only, `2` errors. Usage errors also exit `2`.
 
+A guide pack (SPEC §6.10, `docs/GUIDE-PACKS.md`) is checked the same way, with the guide rules and the P2 lint. When it
+installs, the report also lists its **drafts** (terms and entries with `review.status: draft`, per file) so the owner
+can see what is left to sign off; `--json` carries them as `drafts`. Drafts never change the exit code.
+
 Checks that need the installation (`requires`, overlay targets) are skipped here and run on the
 server at install time.
 
