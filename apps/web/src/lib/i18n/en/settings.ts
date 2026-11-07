@@ -89,11 +89,13 @@ export default {
   'settings.packs.kind.overlay': 'Meaning overlays',
   'settings.packs.kind.prompts': 'Prompts',
   'settings.packs.kind.method': 'Methods',
+  'settings.packs.kind.guide': 'Guides',
   'settings.packs.kindOne.deck': 'Deck',
   'settings.packs.kindOne.spread': 'Spread',
   'settings.packs.kindOne.overlay': 'Meaning overlay',
   'settings.packs.kindOne.prompts': 'Prompts',
   'settings.packs.kindOne.method': 'Method',
+  'settings.packs.kindOne.guide': 'Guide',
   'settings.packs.methods.title': 'Method packs',
   'settings.packs.methods.note':
     'New readings use the pack you choose here. Readings you already saved keep the pack they were saved with, so choosing another pack changes nothing you have recorded.',

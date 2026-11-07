@@ -306,6 +306,9 @@ describe('every session route', () => {
       deck_id: 'rws-1909',
       card: 'tarot:major:00',
       kind: 'blocks',
+      scope: 'tarot',
+      version: '1.0.0',
+      locale: 'en',
     };
     const checked: string[] = [];
     for (const r of routeEntries) {

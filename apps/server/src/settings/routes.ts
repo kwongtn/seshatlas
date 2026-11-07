@@ -69,6 +69,38 @@ function checkActiveMethodPacks(
   if (errors.length) throw new AppError('VALIDATION_FAILED', { errors });
 }
 
+/**
+ * A newly chosen active guide must be an installed, enabled guide pack of that scope (ADR-0079): the id of a deck or
+ * of a guide of another scope is refused with its own finding.
+ */
+function checkActiveGuidePacks(
+  req: Req,
+  before: Record<string, string>,
+  after: Record<string, string>,
+) {
+  const guides = req.app.packs.ofKind('guide').filter((p) => p.enabled);
+  const errors = Object.entries(after)
+    .filter(([scope, id]) => before[scope] !== id)
+    .flatMap(([scope, id]) => {
+      const named = guides.filter((p) => p.pack_id === id);
+      const pointer = `/body/guide_packs/active/${scope}`;
+      if (named.length === 0)
+        return [
+          { code: 'GUIDE_PACK_UNKNOWN', detail: 'No installed guide pack has that id', pointer },
+        ];
+      if (!named.some((p) => p.loaded.manifest.scope === scope))
+        return [
+          {
+            code: 'GUIDE_PACK_SCOPE_MISMATCH',
+            detail: 'That guide pack is about another scope',
+            pointer,
+          },
+        ];
+      return [];
+    });
+  if (errors.length) throw new AppError('VALIDATION_FAILED', { errors });
+}
+
 /** A newly chosen chart style must be an installed, enabled chart-style pack that can be read (ADR-0075). */
 function checkChartStyles(
   req: Req,
@@ -151,6 +183,7 @@ export const settingsHandlers = {
     const r = row(req);
     const body = keepAbsentGroups(req.rawBody, sent, r.data as SettingsDoc);
     checkActiveMethodPacks(req, r.data.method_packs?.active ?? {}, body.method_packs?.active ?? {});
+    checkActiveGuidePacks(req, r.data.guide_packs?.active ?? {}, body.guide_packs?.active ?? {});
     checkChartStyles(req, r.data.chart_styles ?? {}, body.chart_styles ?? {});
     // A school, preset or body that the pack in use does not declare; only what this save changes is checked.
     const problems = chartChoiceProblems(

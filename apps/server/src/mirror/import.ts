@@ -190,8 +190,8 @@ const querentKey = (q: ReadingFile['querent']) =>
   q.type === 'entity' ? (q.id ?? 'entity') : q.type;
 const packIdOf = (ref: string | null) => (ref ? ref.slice(0, ref.lastIndexOf('@')) : null);
 
-/** Kind order for installing: overlays, spreads and prompts are checked against decks. */
-const INSTALL_ORDER: PackKind[] = ['deck', 'method', 'overlay', 'spread', 'prompts'];
+/** Kind order for installing: overlays, spreads and prompts are checked against decks; guides come last (their targets only warn). */
+const INSTALL_ORDER: PackKind[] = ['deck', 'method', 'overlay', 'spread', 'prompts', 'guide'];
 
 export interface MirrorImportResult {
   readings: number;

@@ -76,11 +76,13 @@ export default {
   'settings.packs.kind.overlay': '牌義疊加',
   'settings.packs.kind.prompts': '提示詞',
   'settings.packs.kind.method': '占卜方法',
+  'settings.packs.kind.guide': '指南',
   'settings.packs.kindOne.deck': '牌組',
   'settings.packs.kindOne.spread': '牌陣',
   'settings.packs.kindOne.overlay': '牌義疊加',
   'settings.packs.kindOne.prompts': '提示詞',
   'settings.packs.kindOne.method': '占卜方法',
+  'settings.packs.kindOne.guide': '指南',
   'settings.packs.methods.title': '方法包',
   'settings.packs.methods.note':
     '新讀數使用你在這裡選擇的方法包。已儲存的讀數仍使用儲存時的方法包，所以改選其他方法包不會改變你已記錄的內容。',

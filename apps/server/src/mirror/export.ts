@@ -65,6 +65,7 @@ export const PACK_FOLDERS: Record<PackKind, string> = {
   spread: 'spreads',
   prompts: 'prompts',
   method: 'methods',
+  guide: 'guides',
 };
 
 interface Rendered {

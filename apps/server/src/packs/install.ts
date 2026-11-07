@@ -177,6 +177,14 @@ function renameInFiles(
       for (const path of files.keys())
         if (path.startsWith(prefix)) edit(path, (doc) => doc.set('deck', to));
     }
+    // A guide's terms and background files name the guide they belong to (`guide:`).
+    if (p.kind === 'guide' && to) {
+      for (const dir of ['terms', 'background']) {
+        const prefix = p.base ? `${p.base}/${dir}/` : `${dir}/`;
+        for (const path of files.keys())
+          if (path.startsWith(prefix)) edit(path, (doc) => doc.set('guide', to));
+      }
+    }
   }
   return out;
 }

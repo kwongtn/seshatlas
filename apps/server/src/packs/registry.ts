@@ -2,6 +2,7 @@
 // requests never re-parse YAML. Reloaded after every install.
 import type {
   LoadedDeck,
+  LoadedGuide,
   LoadedMethod,
   LoadedOverlay,
   LoadedPack,
@@ -85,4 +86,6 @@ type Narrow<K extends PackKind> = K extends 'deck'
         ? LoadedPrompts
         : K extends 'method'
           ? LoadedMethod
-          : LoadedPack;
+          : K extends 'guide'
+            ? LoadedGuide
+            : LoadedPack;

@@ -12,6 +12,7 @@ import { contextHandlers } from './context/routes.js';
 import type { AppContext } from './context.js';
 import { entityHandlers } from './entities/routes.js';
 import { ephemerisHandlers } from './ephemeris/status.js';
+import { guideHandlers } from './guides/routes.js';
 import { createDispatcher, problemResponse, toProblem } from './http/dispatch.js';
 import type { Handlers } from './http/handlers.js';
 import { requestFacts } from './http/request.js';
@@ -40,6 +41,7 @@ export const handlers: Handlers = {
   ...lookupHandlers,
   ...settingsHandlers,
   ...packHandlers,
+  ...guideHandlers,
   ...annotationHandlers,
   ...personalPromptHandlers,
   ...readingHandlers,

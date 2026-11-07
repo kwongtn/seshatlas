@@ -88,7 +88,9 @@ export const packs = sqliteTable(
   {
     pack_id: text('pack_id').notNull(),
     version: text('version').notNull(),
-    kind: text('kind', { enum: ['deck', 'overlay', 'spread', 'method', 'prompts'] }).notNull(),
+    kind: text('kind', {
+      enum: ['deck', 'overlay', 'spread', 'method', 'prompts', 'guide'],
+    }).notNull(),
     source: text('source', { enum: ['builtin', 'import', 'user'] }).notNull(),
     installed_at: text('installed_at').notNull(),
     enabled: bool('enabled').notNull().default(true),
