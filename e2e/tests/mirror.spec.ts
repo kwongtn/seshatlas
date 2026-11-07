@@ -16,6 +16,7 @@ import {
 import { horseshoeBody, readingBody } from '../harness/data.js';
 import { E2E_ASSETS } from '../harness/paths.js';
 import { newDataDir, removeDir, seshatctl, startServer } from '../harness/server.js';
+import { answerFirstRun } from '../harness/ui.js';
 
 const TRAILER = `Reading text.
 
@@ -102,6 +103,7 @@ test('the mirror written from Settings rebuilds an empty install with identical 
     await page.getByLabel('Type it again').fill(PASSPHRASE);
     await page.getByLabel('Setup code').fill(SETUP_CODE);
     await page.getByRole('button', { name: 'Create my diary' }).click();
+    await answerFirstRun(page);
     await expect(page.getByRole('link', { name: /Project Lighthouse/ })).toBeVisible();
 
     const again = new Diary(api, second.url);

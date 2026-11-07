@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { type Diary, expect, NAME, openApp, PASSPHRASE, SETUP_CODE, test } from '../fixtures.js';
 import { horseshoeBody } from '../harness/data.js';
 import { E2E_ASSETS } from '../harness/paths.js';
+import { animationsDone, answerFirstRun } from '../harness/ui.js';
 
 const REPLY = (summary: string) =>
   `Text.\n\n\`\`\`json\n{ "seshatlas_trailer": 1, "summary": "${summary}", "predictions": [{ "text": "News.", "check_in_after_days": 2 }] }\n\`\`\``;
@@ -117,6 +118,15 @@ test('setup and login screens pass axe in both themes', async ({ page, server })
   await page.getByLabel('Type it again').fill(PASSPHRASE);
   await page.getByLabel('Setup code').fill(SETUP_CODE);
   await page.getByRole('button', { name: 'Create my diary' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Are you new to divination or to this app?' }),
+  ).toBeVisible();
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await animationsDone(page); // the buttons fade between the themes
+    expect.soft(await serious(page), `first-run question (${scheme})`).toEqual([]);
+  }
+  await answerFirstRun(page);
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeAttached();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();

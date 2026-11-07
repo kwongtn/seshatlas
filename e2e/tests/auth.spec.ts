@@ -1,5 +1,6 @@
 import { Diary, expect, NAME, openApp, PASSPHRASE, SETUP_CODE, test } from '../fixtures.js';
 import { readingBody } from '../harness/data.js';
+import { answerFirstRun } from '../harness/ui.js';
 
 test.describe('first run, login and logout', () => {
   test('a fresh install asks for setup with the server setup code, then opens the diary', async ({
@@ -19,6 +20,7 @@ test.describe('first run, login and logout', () => {
 
     await page.getByLabel('Setup code').fill(` ${SETUP_CODE} `);
     await page.getByRole('button', { name: 'Create my diary' }).click();
+    await answerFirstRun(page);
     // The greeting follows the clock ("Good morning, ..."); the name is what matters.
     await expect(page.getByRole('heading', { level: 1 })).toContainText(NAME);
     await expect(page.getByText('Your diary is empty')).toBeVisible();
