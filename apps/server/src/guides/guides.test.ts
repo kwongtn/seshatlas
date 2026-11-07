@@ -95,7 +95,10 @@ describe('import', () => {
       422,
     );
     expect(missing.errors?.map((e) => e.code)).toEqual(['GUIDE_SEE_UNRESOLVED']);
-    expect((await guides()).items.map((g) => g.id)).toEqual(['tarot-terms']); // nothing half-installed
+    // nothing half-installed (the built-in guide of the scope is there from boot, ADR-0082)
+    expect((await guides()).items.filter((g) => !g.builtin).map((g) => g.id)).toEqual([
+      'tarot-terms',
+    ]);
   });
 
   it('warnings come back and do not block', async () => {
@@ -132,7 +135,7 @@ describe('import', () => {
 });
 
 describe('catalog', () => {
-  it('lists guides with scope, locales, counts and review status; none is built in yet', async () => {
+  it('lists guides with scope, locales, counts and review status; the built-in guide is marked', async () => {
     const list = await guides();
     const g = list.items.find((x) => x.id === 'tarot-terms');
     expect(g).toMatchObject({
@@ -166,11 +169,12 @@ describe('catalog', () => {
 
 describe('the active guide per scope', () => {
   it('is a setting; the default is the built-in guide, else the first enabled one', async () => {
-    // Three guides of the scope `tarot`, none built in: the first enabled one (by id) is the default.
+    // The built-in `tarot-glossary` (installed at boot) is the default of the scope `tarot`, ahead of the three imported ones.
     const list = await guides();
     const tarot = list.items.filter((g) => g.scope === 'tarot');
     expect(tarot.map((g) => [g.id, g.active, g.default])).toEqual([
-      ['fx-guide', true, true],
+      ['fx-guide', false, false],
+      ['tarot-glossary', true, true],
       ['tarot-terms', false, false],
       ['tarot-terms-2', false, false],
     ]);
@@ -210,6 +214,7 @@ describe('the active guide per scope', () => {
     expect(list.active).toEqual({ tarot: 'tarot-terms-2' });
     expect(list.items.filter((g) => g.scope === 'tarot').map((g) => [g.id, g.active])).toEqual([
       ['fx-guide', false],
+      ['tarot-glossary', false],
       ['tarot-terms', false],
       ['tarot-terms-2', true],
     ]);
@@ -443,6 +448,7 @@ describe('the mirror and the backup carry the pack', () => {
         'fx-guide@1.0.0/guide.yaml',
         'kwongtn/lenormand-notes@1.0.0/guide.yaml',
         'tarot-builtin@1.0.0/guide.yaml',
+        'tarot-glossary@1.0.0/guide.yaml',
         'tarot-terms-2@1.0.0/guide.yaml',
         'tarot-terms@1.0.0/guide.yaml',
         'tarot-terms@1.1.0/guide.yaml',

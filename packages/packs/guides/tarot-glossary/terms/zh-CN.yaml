@@ -1,0 +1,491 @@
+# 塔罗术语表（简体中文）。每一条只说一个词指什么，不说牌的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草，用词参考了中文资料和 Seshatlas 界面已用的词，不是英文逐字翻译。全部为草稿，待人工审定。
+# 译法尚未统一的词，已记入 docs/WORDING-REVIEW.md 供主人审阅。
+schema: seshatlas/guide-terms/v1
+guide: tarot-glossary
+locale: zh-CN
+terms:
+  tarot:tarot:
+    term: 塔罗牌
+    aliases: [ 塔罗, 塔罗奇, tarot, tarocchi ]
+    short: "一副通常为 78 张的牌：22 张大阿卡纳，加 56 张分属四个花色的小阿卡纳。起初是意大利的纸牌游戏，18 世纪后期起也被用来占卜。"
+    body: |
+      现代通行的塔罗牌共 78 张。各地也有张数不同的牌，例如佛罗伦萨的 Minchiate 有 97 或 98 张，博洛尼亚通行的牌是 62 张。
+
+      塔罗牌游戏 15 世纪初出现在意大利，至今仍在欧洲几个国家流行。从 18 世纪后期起，这些牌也被神秘学采用，如今主要用来占卜。
+
+      “塔罗”（tarot）一词来自法语，法语取自意大利语 tarocchi（tarocco 的复数）。再往前的来源不明。
+    see: [ tarot:major-arcana, tarot:minor-arcana, tarot:trump ]
+    sources:
+      - { cite: "Dictionary.com 词条 tarot（含 Collins English Dictionary 2012 年电子版文字）：78 张牌、两部分阿卡纳、词的来历，以及意大利语之外来源不明的说明", url: "https://www.dictionary.com/browse/tarot", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》（2025 年 10 月 19 日更新）：塔罗游戏起于 15 世纪初的意大利，Minchiate 97 或 98 张，博洛尼亚 62 张，18 世纪后期起用于神秘学", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「塔罗牌」（简体视图）：“塔罗”源自意大利语 Tarocchi，词源不能确定。该条目译文质量欠佳，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:rws:
+    term: 韦特塔罗（RWS）
+    aliases: [ 莱德-韦特-史密斯塔罗, 莱德韦特塔罗, 伟特塔罗, 韦特塔罗牌, Rider–Waite–Smith, RWS ]
+    short: "由 A. E. 韦特（Waite）设计、Pamela Colman Smith（史密斯）绘制的塔罗牌，1909 年首次出版。名称合并了出版社莱德（Rider）、设计者韦特和画家史密斯。"
+    body: |
+      韦特在他的书 *The Pictorial Key to the Tarot* 的序言里说，这套牌是在他的指导下，由一位女画家制作的。该书署名的插图作者是史密斯（Pamela Colman Smith），出版者是伦敦的 William Rider & Son。较早的叫法“莱德-韦特”用的是出版社的名字。
+
+      如今也常用“莱德-韦特-史密斯”或“韦特-史密斯”，把画家的名字写进去。Seshatlas 的内置牌组 *rws-1909* 就是这一套。
+    see: [ tarot:tarot ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（伦敦 William Rider & Son Limited，1922 年印本，英文维基文库转录）序言：牌在他的指导下制作", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Preface", accessed: "2026-11-08" }
+      - { cite: "同一版本的扉页：“78 幅插图，依 Pamela Colman Smith 的设计”，伦敦 William Rider & Son Limited", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《The Rider Waite Smith Deck》：1909 年；加上史密斯的长名称是近年的叫法", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「塔罗牌」（简体视图）：伟特体系、莱德伟特塔罗牌、史密斯女士的用字；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 ATTRIBUTION.md 与 deck.yaml（中文牌组名“韦特塔罗（1909）”；1909 年由 William Rider & Son 在伦敦首次出版）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:arcana:
+    term: 阿卡纳
+    aliases: [ 阿尔克那, 阿卡那, arcana, arcanum ]
+    short: "塔罗牌的两大部分：22 张的大阿卡纳和 56 张的小阿卡纳。Arcana 是英文词 arcanum（只在入门者之间流传的深奥秘密）的复数。"
+    body: |
+      英文 *arcanum* 指只在入门者之间流传的深奥秘密，词取自拉丁语；*arcana* 是它的复数。塔罗里用这个复数词指牌的两大部分：**大阿卡纳**和**小阿卡纳**。
+
+      中文的写法不统一：Seshatlas 的界面写“阿卡纳”，中文维基百科的条目写“阿尔克那”，另有“阿卡那”的写法。韦特的书把这两部分称作 *Greater Arcana*（也叫 *Trumps Major*）和 *Lesser Arcana*。
+    see: [ tarot:major-arcana, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com 词条 arcana 与 arcanum（含 Collins English Dictionary 文字）：塔罗牌的两部分；只有入门者才知道的深奥秘密；拉丁语来源", url: "https://www.dictionary.com/browse/arcana", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「塔罗牌」（简体视图）：“阿尔克那 arcana 是拉丁文 arcanum 的复数”及别称；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2、3 节的标题 Trumps Major, otherwise Greater Arcana 与 The Four Suits, otherwise Lesser Arcana", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 简体中文界面用语（browse.ts 的“大阿卡纳”，stats.ts 的“大阿卡那”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:major-arcana:
+    term: 大阿卡纳
+    aliases: [ 大阿尔克那, 大阿卡那, 大秘仪, 大牌, Major arcana, Trumps Major ]
+    short: "塔罗牌里不属于任何花色的 22 张有名称的牌：愚者（编号 0，或不编号）和编号 1 至 21 的牌。韦特称之为 Trumps Major。"
+    body: |
+      大阿卡纳是四个花色之外的 22 张牌。在韦特塔罗里，它们的编号是 0 到 21：愚者是 0，世界是 21。
+
+      各种牌对愚者的位置有不同安排。韦特写道，多数排法里愚者是“没有数字的牌”，Court de Gébelin 则把它放在整个序列的最前面。在他自己的牌里，愚者不管放在哪里都不编号，而这些牌真正的次序，他说始终没有揭示出来。
+    see: [ tarot:arcana, tarot:trump, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com 词条 tarot（Collins 文字）：四个花色之外的另 22 张牌称大阿卡纳", url: "https://www.dictionary.com/browse/tarot", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「大阿尔克那」（简体视图）：22 张、编号 0 至 21、别称“大秘仪”“大牌”；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A4%A7%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节第 21 张（愚者）与第 3 节（twenty-two Trumps Major）", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "同书第二部分第 3 节 Conclusion as to the Greater Keys：the Zero is an unnumbered card", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:minor-arcana:
+    term: 小阿卡纳
+    aliases: [ 小阿尔克那, 小阿卡那, 小秘仪, 小牌, Minor arcana, Lesser Arcana ]
+    short: "塔罗牌里属于四个花色的 56 张牌：每个花色有从首牌到十的十张数字牌，和四张宫廷牌。韦特称之为 Lesser Arcana。"
+    body: |
+      每个花色有十张数字牌（从首牌算作 1，到 10）和四张宫廷牌：侍从、骑士、王后、国王。一个花色 14 张，共 56 张。
+
+      韦特称这一部分为 *Lesser Arcana*，称其中的数字牌为 *numbered cards*，也叫 *small cards*。
+    see: [ tarot:arcana, tarot:suit, tarot:pip-card, tarot:court-card ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：每个花色十张数字牌、四张宫廷牌", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "同书第三部分第 7 节 Trump or small card", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「小阿尔克那」（简体视图）：56 张、编号由 Ace 至 10 及四张宫廷牌、别称“小奥秘”“小牌”；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 tarot（Collins 文字）：四个花色各 14 张，称小阿卡纳", url: "https://www.dictionary.com/browse/tarot", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:trump:
+    term: 主牌（trump）
+    aliases: [ 王牌, trump, trump card ]
+    short: "在塔罗纸牌游戏里，充当主牌的 21 张编号牌之一；愚者另当别论。讲占卜的作者也用这个词指 22 张大阿卡纳中的任何一张。"
+    body: |
+      在吃墩游戏里，主牌是能压过其他花色牌的牌。塔罗牌游戏是最早使用主牌的游戏之一，塔罗牌里那组编号牌就是固定的主牌序列。Pagat 指出，后来几乎所有带主牌的吃墩游戏，这个想法都源自塔罗游戏。
+
+      在这些游戏里，愚者是单独的一张牌，叫 *excuse*。韦特用 *Trumps Major* 称全部 22 张大阿卡纳，愚者也算在内。
+
+      英文 *trump* 起初是 *triumph* 的变体。
+    see: [ tarot:major-arcana, tarot:tarot ]
+    sources:
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：21 张充当主牌的特殊牌，愚者（fool 或 excuse）另算，塔罗是最早使用主牌的游戏之一", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 trump：trump 是 triumph 的变体，1520 至 1530 年间首见；to trump 指压过", url: "https://www.dictionary.com/browse/trump", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：twenty-two Trumps Major", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「王牌」消歧义页（桥牌中的主牌）与「大阿尔克那」（别称“王牌”）；仅作用词参考，译法未统一", url: "https://zh.wikipedia.org/wiki/%E7%8E%8B%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:suit:
+    term: 花色
+    aliases: [ suit, 牌组花色 ]
+    short: "小阿卡纳里的四组牌，每组 14 张：韦特塔罗是权杖、圣杯、宝剑、星币。别的牌组用别的符号，作者对花色与扑克牌花色的对应也各不相同。"
+    body: |
+      花色是共用同一种标志的一组牌。普通扑克牌有四个花色，塔罗牌也是四个。用意大利花色符号的塔罗牌，花色是圣杯、钱币、权杖和宝剑；也有用法式符号（红桃、方块、梅花、黑桃）的。韦特塔罗的花色叫权杖、圣杯、宝剑、星币。
+
+      与扑克牌花色的对应因人而异：韦特把权杖对应方块，圣杯对应红桃，宝剑对应梅花，星币对应黑桃；中文维基百科“小阿尔克那”条的表则是权杖对应梅花、宝剑对应黑桃、钱币对应方块。
+    see: [ tarot:wands, tarot:cups, tarot:swords, tarot:pentacles, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com 词条 suit（纸牌义项）：普通牌组分成的四组之一", url: "https://www.dictionary.com/browse/suit", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：塔罗牌的花色可以是意大利式或法式", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：四个花色与扑克牌花色的对应", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "中文维基百科「小阿尔克那」（简体视图）：花色与扑克牌花色的对照表；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（structure.suit_names 的中文花色名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:wands:
+    term: 权杖
+    aliases: [ Wands, Sceptres, Batons ]
+    short: "韦特塔罗四个花色之一。韦特在书里写作 Wands or Sceptres；用意大利花色符号的牌，把相当于它的花色叫 Batons。"
+    body: |
+      这个花色共 14 张，从权杖首牌到权杖国王。韦特在描述四个花色时写的是 *Wands or Sceptres*。Pagat 列出的意大利花色符号是圣杯、钱币、batons 和宝剑；中文维基百科把传统的意大利式花色列为宝剑、权杖、圣杯、钱币。
+
+      这里只讲名称。这个花色在占卜里代表什么，属于牌组的牌义。
+    see: [ tarot:suit, tarot:cups, tarot:swords, tarot:pentacles ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：Wands or Sceptres", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：意大利花色 cups、coins、batons、swords", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「塔罗牌」（简体视图）：意大利式花色为宝剑、权杖（bâtons）、圣杯、钱币；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（花色名“权杖”，如“权杖首牌”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:cups:
+    term: 圣杯
+    aliases: [ Cups, 杯 ]
+    short: "韦特塔罗四个花色之一，英文名为 Cups（杯）。意大利花色符号里也有杯；韦特把这个花色对应扑克牌的红桃。"
+    body: |
+      这个花色共 14 张，从圣杯首牌到圣杯国王。杯也是 Pagat 列出的意大利花色符号之一。韦特写道 *Cups, corresponding to Hearts*。
+
+      这里只讲名称。这个花色在占卜里代表什么，属于牌组的牌义。
+    see: [ tarot:suit, tarot:wands, tarot:swords, tarot:pentacles ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：Cups, corresponding to Hearts", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：意大利花色 cups、coins、batons、swords", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（花色名“圣杯”，如“圣杯三”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:swords:
+    term: 宝剑
+    aliases: [ Swords, 剑 ]
+    short: "韦特塔罗四个花色之一，英文名为 Swords（剑）。意大利花色符号里也有剑；韦特把这个花色对应扑克牌的梅花。"
+    body: |
+      这个花色共 14 张，从宝剑首牌到宝剑国王。剑也是 Pagat 列出的意大利花色符号之一。韦特写道宝剑“answer to Clubs”，与中文维基百科表里宝剑对应黑桃不同。
+
+      这里只讲名称。这个花色在占卜里代表什么，属于牌组的牌义。
+    see: [ tarot:suit, tarot:wands, tarot:cups, tarot:pentacles ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：Swords, which answer to Clubs", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：意大利花色 cups、coins、batons、swords", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「小阿尔克那」（简体视图）：宝剑对应黑桃；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（花色名“宝剑”，如“宝剑王后”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:pentacles:
+    term: 星币
+    aliases: [ Pentacles, 钱币, 金币, 硬币, Coins, Deniers, Money ]
+    short: "韦特塔罗四个花色之一，英文名取自 pentacle（五角星形）。别的叫法有钱币、金币（coins）、deniers 和 money。"
+    body: |
+      这个花色共 14 张，从星币首牌到星币国王。pentacle 在英文里指五角星形，是 pentagram 的另一个名称。
+
+      韦特写道 Pentacles 又叫 *Deniers and Money*，并把它对应黑桃。意大利花色符号里相当于它的是钱币；中文维基百科的表写“钱币”“金币”，并把它对应方块。“星币”是 Seshatlas 牌名采用的叫法。这里只讲名称，这个花色在占卜里代表什么，属于牌组的牌义。
+    see: [ tarot:suit, tarot:wands, tarot:cups, tarot:swords ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：Pentacles—called also Deniers and Money", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Dictionary.com 词条 pentacle：即 pentagram，五角星形；用作塔罗花色时有时叫 coins", url: "https://www.dictionary.com/browse/pentacle", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「小阿尔克那」（简体视图）：钱币、金币，对应方块；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（花色名“星币”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:court-card:
+    term: 宫廷牌
+    aliases: [ 人头牌, court card, court cards ]
+    short: "每个花色里的四张人物牌：侍从、骑士、王后、国王。一副塔罗牌共有 16 张，全都属于小阿卡纳。"
+    body: |
+      韦特把宫廷牌列为 *King, Queen, Knight and Squire or Page*。普通扑克牌的人物牌只有国王、王后和 knave（即 J）三种，塔罗牌多出了骑士。
+
+      名称并不固定。据 Tarot Heritage，黄金黎明协会的塔罗把国王改称王子（Prince），把侍从改称公主（Princess）。韦特塔罗牌组的等级写作侍从、骑士、王后、国王。
+    see: [ tarot:page, tarot:knight, tarot:rank, tarot:minor-arcana, tarot:pip-card ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 1 节与第一部分第 3 节：宫廷牌，以及国王、王后、knave 之外多出的骑士", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：黄金黎明对宫廷牌的改名", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 简体中文界面用语（stats.ts 的“宫廷牌”，methods.ts 的“人头牌（J、Q、K）”用于扑克牌）与 decks/rws-1909 的 deck.yaml" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:page:
+    term: 侍从
+    aliases: [ 侍者, Page, Knave, Valet, Squire ]
+    short: "每个花色里的一张宫廷牌，对应普通扑克牌里的 knave（J）。韦特还称它为 valet、damoiseau 或 squire。"
+    body: |
+      韦特写道，塔罗里的 Knave 是“page、valet 或 damoiseau；最准确地说，是侍奉骑士的 esquire”，他还提到少数牌组里的 page 是一位侍女。普通扑克牌里同一张牌叫 knave，也叫 jack（J）。
+
+      据 Tarot Heritage，黄金黎明协会的塔罗称这张牌为公主（Princess）。Seshatlas 的中文牌名用“侍从”。
+    see: [ tarot:court-card, tarot:knight, tarot:rank ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：The Knave is a page, valet, or damoiseau; most correctly, he is an esquire", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 knave：纸牌义项，即 jack", url: "https://www.dictionary.com/browse/knave", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：黄金黎明塔罗的 Princesses", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（court_names：page 作“侍从”）与 docs/AGENT-RULES.md 第 1 条决定" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:knight:
+    term: 骑士
+    aliases: [ Knight ]
+    short: "每个花色里一张普通扑克牌没有的宫廷牌。塔罗牌有国王、王后、骑士、侍从，扑克牌只有国王、王后和 knave（J）。"
+    body: |
+      韦特拿塔罗牌和普通扑克牌作对比，指出塔罗里多了一张 Knight。他还说，从前很多普通牌的每个花色里也有骑士，通常取代王后的位置。
+
+      韦特塔罗牌组用的等级名是“骑士”。
+    see: [ tarot:court-card, tarot:page, tarot:rank ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节与第三部分第 1 节：a Knight in addition to King, Queen and Knave；从前许多普通牌里有骑士", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（court_names：knight 作“骑士”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:ace:
+    term: 首牌
+    aliases: [ Ace, A ]
+    short: "一个花色的第一张牌，算作 1，是十张数字牌之一；在普通扑克牌里，ace 指只有一个点数标记的牌。Seshatlas 的牌名写作“首牌”。"
+    body: |
+      韦特把 ace 算在一个花色的十张数字牌里，列作 Ace 以及 Two 到 Ten。词典里 *ace* 指只带一个点的那张牌。
+
+      韦特塔罗牌组把首牌的等级记为 01。
+
+      中文的叫法不止一种：Seshatlas 的牌名写“首牌”（如“权杖首牌”），中文维基百科的表写“A”。
+    see: [ tarot:pip-card, tarot:rank ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 4 节（Ace、Two 至 Ten）与第一部分第 3 节（每个花色十张数字牌）", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 ace：标有一个点的纸牌", url: "https://www.dictionary.com/browse/ace", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「小阿尔克那」（简体视图）：牌名表写“权杖A”等；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（牌名“权杖首牌”，rank 01）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:rank:
+    term: 点数
+    aliases: [ 等级, rank ]
+    short: "一张牌在其花色里的位置：首牌（1）、2 到 10，然后是侍从、骑士、王后、国王。塔罗每个花色有 14 个点数。"
+    body: |
+      韦特塔罗牌组把小阿卡纳的点数记为 01 到 10，然后是侍从、骑士、王后、国王，列出的次序也是这样。这里的点数只指牌在花色里的位置，不说明这张牌在任何游戏里怎样计分。
+
+      大阿卡纳没有花色，用的是编号，不是点数。
+    see: [ tarot:suit, tarot:pip-card, tarot:court-card ]
+    sources:
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（小阿卡纳的 rank 字段）" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：每个花色十张数字牌、四张宫廷牌", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 简体中文界面用语（reading.ts 的“点数加花色”，用于扑克牌的 rank）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:pip-card:
+    term: 数字牌
+    aliases: [ pip, pip card, numbered card ]
+    short: "一个花色里从首牌到十的数字牌。英文 pip 原指骰子、扑克牌和多米诺骨牌上的点。"
+    body: |
+      塔罗每个花色有 10 张数字牌和 4 张宫廷牌。词典里 *pip* 指骰子、多米诺骨牌和扑克牌上的点标。
+
+      韦特称这些牌为 *numbered cards*，也叫 *small cards*。
+    see: [ tarot:court-card, tarot:ace, tarot:rank, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com 词条 pip：骰子、扑克牌、多米诺骨牌上的点（美式与 Collins 词条）", url: "https://www.dictionary.com/browse/pip", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：numbered cards；第三部分第 7 节：Trump or small card", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「小阿尔克那」（简体视图）：“编号由 Ace 至 10”；仅作用词参考，“数字牌”是惯用说法而非该条用词", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:upright:
+    term: 正位
+    aliases: [ upright, 自然位置 ]
+    short: "牌按印刷的方向朝上摆放。韦特的书把这种位置叫 natural position（自然位置），与 reversed 相对；牌组用“正位”和“逆位”两个标签。"
+    body: |
+      韦特在“牌在发牌中重复出现”那张表里并列两种位置，标题是 *In the Natural Position* 和 *Reversed*。
+
+      Seshatlas 里二元朝向的牌组把两种朝向叫“正位”和“逆位”；一张牌也可以记录为其他角度。
+    see: [ tarot:reversed ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 5 节 The Recurrence of Cards in Dealing：In the Natural Position 与 Reversed", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md 第 6.3 节（朝向模型的标签 upright 与 reversed）与简体中文界面用语（reading.ts 的“正位”“逆位”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:reversed:
+    term: 逆位
+    aliases: [ reversed, 倒位 ]
+    short: "牌上下颠倒摆放，即从印刷方向转了半圈。韦特的书为每张大阿卡纳牌另列一段 Reversed 之后的文字。"
+    body: |
+      在韦特的另一种方法里，牌先洗过，然后把一些牌转过来，用他的话说是“倒转牌的顶端”（*so as to invert their tops*），再切牌、发牌。
+
+      是否使用逆位，是牌组在自己的阅读约定里声明的事。有些牌上下颠倒后样子不变，就不能逆位。Seshatlas 把牌的朝向记为正位、逆位，或一个旋转的角度。
+    see: [ tarot:upright ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 8 节 An Alternative Method of Reading the Tarot Cards 与第 3 节（Reversed 标签）", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md 第 6.2、6.3 节（reading_conventions.reversals、每张牌的 reversible、朝向模型）与简体中文界面用语（reading.ts 的“逆位”“不能逆位”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:querent:
+    term: 问卜者
+    aliases: [ querent ]
+    short: "提出问题的人，或占卜是为其做的人。韦特在 The Pictorial Key to the Tarot 里通篇用 Querent 一词。"
+    body: |
+      词典把 querent 解释为向占星师、算命者之类的人提问的人；这个词出自拉丁语 *quaerens*（寻求，询问）。
+
+      韦特写作 *the Querent*，与摆牌的 *the Diviner* 相对。两者可以是同一个人：在他的凯尔特法（An Ancient Celtic Method of Divination）里，Diviner 可以是为自己发问的人。
+    see: [ tarot:reader, tarot:significator ]
+    sources:
+      - { cite: "Dictionary.com 词条 querent：向占星师、算命者等提问或询问的人；拉丁语来源", url: "https://www.dictionary.com/browse/querent", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7 节 An Ancient Celtic Method of Divination", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 简体中文界面用语（entities.ts 的角色“问卜者”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:reader:
+    term: 占卜者
+    aliases: [ 占卜师, 解牌师, reader, diviner ]
+    short: "摆牌并读牌的人。韦特称这个人为 Diviner（有时是 operator）；Seshatlas 的中文界面叫“占卜者”。"
+    body: |
+      在韦特的凯尔特法里，Diviner 选定代表牌，洗牌、切牌，再翻出各张牌；在他的另一种方法里，牌由问卜者（Querent）来切。
+
+      占卜者和问卜者可以是同一个人，也可以是两个人。Seshatlas 在一次占卜里记录这两种角色。
+    see: [ tarot:querent, tarot:reading ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7、8 节：The Diviner first selects a card；the gifts of the operator", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「塔罗牌」（简体视图）：“占卜师”“解牌师”的用字；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 简体中文界面用语（reading.ts 的“占卜者”，entities.ts 的角色“占卜者”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:significator:
+    term: 代表牌
+    aliases: [ significator ]
+    short: "选出来代表问卜者或所问之事的一张牌。选法因方法而异，在韦特自己的书里就不止一种。"
+    body: |
+      韦特在凯尔特法里引入这个词：*This card is called the Significator*。那里的代表牌，按问卜者的年龄和性别从宫廷牌里选，或按所问之事从大阿卡纳和数字牌里选，并正面朝上放在中央。
+
+      在他的另一种方法里，男性问卜者由魔术师牌代表，女性问卜者由女祭司牌代表，这张牌要等牌摆好之后才从牌组里取出。别的作者另有规则。
+
+      Seshatlas 里的代表牌由占卜者指定，应用不替人选牌。
+    see: [ tarot:querent, tarot:position ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7 节：代表牌的选择与摆放", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "同书第三部分第 8 节：问卜者由 the Magician 或 the High Priestess 代表，要等牌摆好之后才取出", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 简体中文界面用语（reading.ts 的“代表牌”、methods.ts 的“代表牌（由你指定）”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:clarifier:
+    term: 澄清牌
+    aliases: [ clarifier, clarifying card ]
+    short: "牌阵摆好之后加抽的一张牌，用来进一步说明阵中已有的某张牌。这是现代的做法，各人用法不同。"
+    body: |
+      澄清牌通常在主要的牌摆好之后抽出，多半针对占卜者觉得含糊的一张牌，有时先就那张牌提一个更具体的问题。
+
+      占卜师兼教师 Christiana Gaudet 指出，很多占卜者并不清楚这种做法是什么意思；她认为牌阵里的每张牌本来就在说明相邻的牌。韦特的方法里没有澄清牌；他的凯尔特法在最后一张牌没给出明确结论时，允许把整个步骤重做一遍。
+
+      在 Seshatlas 里，澄清牌记为角色是“澄清牌”的额外的牌，并连到它所澄清的那张牌。
+    see: [ tarot:spread, tarot:draw ]
+    sources:
+      - { cite: "Christiana Gaudet，通讯《Seeking Clarity》（2021 年 1 月 6 日）中《Clarity about Clarifying Cards in a Tarot Reading》一节。一位从业者的说法；这是现代做法，韦特的书里没有这个词", url: "https://christiana-gaudet.squarespace.com/tarot-news/2021/1/6/seeking-clarity", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7 节：最后一张牌没给出明确结论时重做步骤", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 简体中文界面用语（reading.ts 的“澄清牌”“澄清 {what}”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:spread:
+    term: 牌阵
+    aliases: [ spread, 方法 ]
+    short: "占卜时摆牌的方案，给每张牌一个编号的位置。韦特把这种方案叫 method（方法）。"
+    body: |
+      牌阵规定摆几张牌、每张摆在哪里、按什么次序翻出。韦特的书里有三种：十张牌的 *Ancient Celtic Method*（凯尔特法）、六行每行七张共 42 张的 *Alternative Method*，以及 35 张牌、分六行但各行长短不等的方法。
+
+      Seshatlas 的牌阵包记录牌阵的各个牌位和次序。一次占卜也可以不用牌阵来记录。
+    see: [ tarot:position, tarot:layout, tarot:draw ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7 至 9 节：三种方法及其牌数", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md 第 6.5 节（牌阵包：layout、positions、order）与简体中文界面用语（reading.ts 的“牌阵”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:position:
+    term: 牌位
+    aliases: [ position, 位置 ]
+    short: "牌阵里放一张牌的、带编号的位置。每个牌阵有自己的牌位名称和次序。"
+    body: |
+      韦特的凯尔特法有十个编号为 1 到 10 的位置，每个都有一个简短的名称。Seshatlas 的牌阵包用键、次序和标签列出牌位，有些牌阵允许一个位置放多张牌。
+
+      名称属于牌阵里的位置，不属于牌：任何一张牌都可以放在任何牌位上。
+    see: [ tarot:spread, tarot:layout ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7 节：十个编号并命名的位置", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md 第 6.5 节（positions：key、order、label、allow_stack）与简体中文界面用语（reading.ts 的“牌位”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:layout:
+    term: 摆放
+    aliases: [ layout, 自由摆放, 摆牌 ]
+    short: "牌在桌面上摆出的样子。牌阵是按方案摆出的布局；自由摆放则没有方案。"
+    body: |
+      纸牌游戏里的 layout，词典指按固定格式摆出的牌，例如单人纸牌游戏里的摆法。韦特写道，在凯尔特法里，牌被摆成十字形（*disposed in the form of a cross*），在别的方法里则排成行。
+
+      在 Seshatlas 里，选择“不使用牌阵（自由摆放）”，牌就不按固定的牌位摆放。
+    see: [ tarot:spread, tarot:position ]
+    sources:
+      - { cite: "Dictionary.com 词条 layout（纸牌义项）：按给定格式发出的一组牌的排列", url: "https://www.dictionary.com/browse/layout", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7 节：disposed in the form of a cross", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 简体中文界面用语（reading.ts 的“不使用牌阵（自由摆放）”“摆放的牌阵”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:reading:
+    term: 占卜（reading）
+    aliases: [ 一次占卜, 解牌, reading ]
+    short: "为一个问题或一个人摆牌、读牌的一次过程。韦特既用 reading 指整个过程，也用它指读解摆出的牌这个动作。"
+    body: |
+      韦特把 *the reading* 当作一个过程来写：*When the reading is over*（占卜结束时）；他用 *read* 指解读摆出的牌：*The cards are then read in succession*（接着依次读牌）。
+
+      在 Seshatlas 里，一次占卜是一次过程的保存记录：摆了哪些牌、用了什么牌阵、谁来问、谁来摆。关于牌所写的文字，作为“解读”另外保存。
+    see: [ tarot:spread, tarot:reader, tarot:querent ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 8、9 节：The cards are then read in succession；When the reading is over", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md 第 5 节（占卜作为记录，解读另外保存）与简体中文界面用语（“占卜”“解读”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:draw:
+    term: 抽牌
+    aliases: [ draw, 发牌, 翻牌, deal ]
+    short: "为占卜从洗好的牌里取出一张牌。韦特写的是翻出（turn up）或发出（deal out）牌，一张接一张放进牌阵的各个位置。"
+    body: |
+      在韦特的凯尔特法里，占卜者把牌洗过、切三次，牌面朝下，然后翻开最上面的一张作第一张，接着是第二张，直到第十张，各放到对应的位置。在他的其他方法里，牌是分成几叠发出的。有一次他写到从剩下的牌里随意抽（*drawn haphazard*）一张。
+
+      在牌阵包里，牌位的次序就是摆牌的次序。
+    see: [ tarot:spread, tarot:position ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 7、8 节：洗牌、切牌、翻开与发牌；a card is drawn haphazard", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md 第 6.5 节（positions 的 order）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:correspondence:
+    term: 对应
+    aliases: [ 对应关系, correspondence, correspondences, attribution ]
+    short: "把每张牌与牌之外的东西配成一对的表，例如希伯来字母、行星、星座或元素。不同作者的表并不一致。"
+    body: |
+      十九、二十世纪的作者列过这样的对应表，彼此并不一致。韦特在 *The Pictorial Key* 里写道，他没有采用“通行的把牌与希伯来字母相配的做法”。黄金黎明协会的表是其中之一；据 Tarot Heritage，它使英美的神秘学塔罗有别于欧洲大陆的传统。
+
+      韦特塔罗牌组以数据的形式保存这类配对：一张牌可以列出元素、行星、星座、希伯来字母或 decan（黄道 36 个分段之一）。牌组的作者取自 Book T 和克劳利（Crowley）的 *777*，不是取自韦特的书。
+
+      这里只讲什么是对应。某个配对被认为意味着什么，属于传统的解读，归牌组的牌义。
+    see: [ tarot:golden-dawn ]
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第二部分第 3 节 Conclusion as to the Greater Keys：未采用通行的希伯来字母配属", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：Book T 与黄金黎明的对应表，含 decan", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 ATTRIBUTION.md 与 deck.yaml（correspondences，取自 Book T 与克劳利的 777）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:golden-dawn:
+    term: 黄金黎明协会
+    aliases: [ 黄金黎明, Golden Dawn, Hermetic Order of the Golden Dawn, Book T ]
+    short: "黄金黎明协会（Hermetic Order of the Golden Dawn），1888 年由 William Westcott 和 Samuel Mathers 发起的神秘学团体。它的教义包含一份塔罗对应表。"
+    body: |
+      该团体的教义包括塔罗大牌与希伯来字母、生命之树的路径以及占星之间的一套对应，载于名为 *Book T* 的手稿；其全文由 Israel Regardie 在 20 世纪 30 年代出版。
+
+      韦特和 Pamela Colman Smith 都是成员，但据 Tarot Heritage，他们并没有做一副黄金黎明的牌：韦特没有把希伯来字母配到牌上。
+
+      这里只说明这个团体的名称和它的对应表。
+    see: [ tarot:correspondence, tarot:rws ]
+    sources:
+      - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：1888 年由 Westcott 与 Mathers 发起；Book T；Regardie 在 20 世纪 30 年代出版", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《The Rider Waite Smith Deck》：韦特与史密斯都是成员；牌上没有希伯来字母", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「塔罗牌」（简体视图）：用字“黄金黎明协会”；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:keywords:
+    term: 关键词
+    aliases: [ keywords, keyword ]
+    short: "为一张牌列出的简短词语，作提醒之用，说明某位作者怎样解读这张牌。它们属于牌组的牌义，由人或牌组作者写下。"
+    body: |
+      在 Seshatlas 的牌组格式里，一张牌的牌义可以包含一组关键词、一段总述和每种朝向各一段文字。内置韦特塔罗牌组的英文关键词取自采用 MIT 许可的 Tarotoo 数据集。
+
+      关键词是作者的简写，所以另一个牌组或叠加包可以为同一张牌列出不同的关键词。韦特的书为每张大阿卡纳牌列出一串占卜用词，并在 *Reversed* 之后列出另一串。
+    see: [ tarot:reversed, tarot:upright ]
+    sources:
+      - { cite: "Seshatlas SPEC.md 第 6.2 节（meanings：keywords、text、by_orientation）" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 ATTRIBUTION.md（英文牌义取自采用 MIT 许可的 Tarotoo 数据集）" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第三部分第 3 节（只取结构，本条不引用任何牌义）", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

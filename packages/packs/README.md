@@ -28,6 +28,7 @@ data**: edit the YAML directly. Personal changes belong in overlay packs (SPEC 6
 | `methods/chart-style-print` | method | 1.0.0 | CC0-1.0 | chart style: greys only, each aspect kind told apart by dash and width. |
 | `methods/chart-style-high-contrast` | method | 1.0.0 | CC0-1.0 | chart style: letters at 7:1 or more against the paper, meaningful lines at 4.5:1. |
 | `prompts/default-prompts` | prompts | 1.0.0 | CC0-1.0 | 2 personas, 7 method blocks (tarot, Lenormand, I Ching, 紫微斗数, runes, playing cards, oracle), 8 context toggles, 2 outputs, 4 guardrails, 2 templates |
+| `guides/tarot-glossary` | guide | 1.0.0 | CC0-1.0 | scope `tarot`: 31 terms in `en` and `zh-CN` (arcana, suits, court cards, upright and reversed, querent, significator, spread, correspondence ...), all drafts, no background yet. Agent-drafted from cited sources; see its `ATTRIBUTION.md`. Built-in guides: ADR-0082, `docs/GUIDE-PACKS.md`. |
 
 More than one method pack can serve the same adapter (a second I Ching under its own id installs next to `methods/iching`;
 the person chooses the pack new readings use in Settings, and each reading keeps the pack it was saved with): ADR-0045.
@@ -40,12 +41,12 @@ Owner decision (2026-11-01): the zh-CN names are Page = 侍从 (not 侍者) and 
 ## Using it
 
 ```ts
-import { decksDir, spreadsDir, methodsDir, promptsDir } from '@seshatlas/packs';
+import { decksDir, spreadsDir, methodsDir, promptsDir, guidesDir } from '@seshatlas/packs';
 // each is an absolute directory holding one sub-directory per pack
 ```
 
 `index.ts` resolves from its own location with `import.meta.url`, so it is Node-only and needs the package's files on disk
-next to it. Do not bundle it into a single file; copy the package's `decks`, `spreads`, `methods` and `prompts` folders next to the
+next to it. Do not bundle it into a single file; copy the package's `decks`, `spreads`, `methods`, `prompts` and `guides` folders next to the
 bundle (or keep the package external) when deploying.
 
 Read a pack with `readPackDir()` from `@seshatlas/core/node`, check it with `validatePack()` from `@seshatlas/core`, or run

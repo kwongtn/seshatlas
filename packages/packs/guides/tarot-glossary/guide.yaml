@@ -1,0 +1,18 @@
+# Built-in guide: the words of the tarot (M8.3 pilot). Terms only, no background entries yet.
+# Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
+# Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
+schema: seshatlas/guide/v1
+id: tarot-glossary
+version: 1.0.0
+name: { en: Tarot glossary, zh-CN: 塔罗术语 }
+description:
+  en: What the words of the tarot are, in the way the tradition uses them. It says what a word names and never what a card means.
+  zh-CN: 塔罗里的词指什么，按传统的用法来讲。只讲词是什么，不讲牌的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. Short quotations from A. E. Waite's Pictorial Key to the Tarot (public domain) sit only in the sources of single terms; see ATTRIBUTION.md." }
+scope: tarot
+locales: [ en, zh-CN ]
+targets:
+  - { kind: deck, id: rws-1909, range: "^1.0.0" }

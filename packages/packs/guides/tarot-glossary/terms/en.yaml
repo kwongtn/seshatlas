@@ -1,0 +1,463 @@
+# English glossary of tarot terms, scope tarot. Each entry says what a word names, never what a card means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: tarot-glossary
+locale: en
+terms:
+  tarot:tarot:
+    term: Tarot
+    aliases: [ tarocchi ]
+    short: "A pack of 78 cards: 22 trump cards and 56 cards in four suits. It began as a card game in Italy and has also been used for fortune-telling since the late 18th century."
+    body: |
+      The usual modern pack has 78 cards: the 22 cards of the **major arcana** and the 56 cards of the **minor arcana**. Some regional packs differ in size. The Florentine *Minchiate* has 97 or 98 cards, and the pack played in Bologna has 62.
+
+      The tarot games began in Italy in the early 15th century and are still played in several European countries. From the late 18th century the cards were also taken up for occult use, today mostly fortune-telling.
+
+      *Tarot* is a French word taken from Italian *tarocchi*, the plural of *tarocco*. Beyond the Italian word, the origin of the name is not known.
+    see: [ tarot:major-arcana, tarot:minor-arcana, tarot:trump ]
+    sources:
+      - { cite: "Dictionary.com, entry 'tarot' (carries Collins English Dictionary text, 2012 digital edition): 78 cards, the two arcana, the word's derivation and the note that its origin beyond Italian is unknown", url: "https://www.dictionary.com/browse/tarot", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games' (page updated 19 October 2025): origin in Italy in the early 15th century, Minchiate 97 or 98 cards, the Bolognese 62-card pack, occult use since the late 18th century", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:rws:
+    term: Rider–Waite–Smith (RWS)
+    aliases: [ Rider-Waite-Smith, Rider–Waite, Rider-Waite, Waite–Smith, Waite-Smith, RWS ]
+    short: "The tarot deck designed by A. E. Waite and drawn by Pamela Colman Smith, first published in 1909. The names combine the publisher (Rider), the designer (Waite) and the artist (Smith)."
+    body: |
+      Waite wrote in the preface of his book *The Pictorial Key to the Tarot* that the cards were prepared under his supervision by an artist. The book names her as Pamela Colman Smith and was published in London by William Rider & Son. The deck's older name, *Rider–Waite*, uses the publisher's name.
+
+      Names that add Smith, *Rider–Waite–Smith* or *Waite–Smith*, are now widely used to credit the artist. The built-in deck of this app, *rws-1909*, is this deck.
+    see: [ tarot:tarot ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (London: William Rider & Son Limited, 1922 printing, as transcribed on English Wikisource): the Preface", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Preface", accessed: "2026-11-08", quote: "prepared under my supervision", quote_license: public-domain }
+      - { cite: "Same edition, title page: 'With 78 Plates, illustrating the Greater and Lesser Arcana, from designs by Pamela Colman Smith. London, William Rider & Son Limited'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'The Rider Waite Smith Deck': 1909, the long names as recent usage", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, ATTRIBUTION.md: published in London by William Rider & Son in 1909" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:arcana:
+    term: Arcana
+    aliases: [ arcanum ]
+    short: "The two divisions of a tarot pack: the major arcana (22 cards) and the minor arcana (56 cards). Arcana is the plural of arcanum, an English word for a deep secret kept among initiates."
+    body: |
+      *Arcanum* is an English noun, taken from Latin, for a deep secret that only initiates are let into; *arcana* is its plural. In tarot the plural names the two divisions of the pack, the **major arcana** and the **minor arcana**.
+
+      Waite's *Pictorial Key to the Tarot* calls the two divisions the *Greater Arcana* (also *Trumps Major*) and the *Lesser Arcana*.
+    see: [ tarot:major-arcana, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com, entries 'arcana' and 'arcanum' (Collins English Dictionary text): the two divisions of a tarot pack; a secret known only to initiates; the Latin origin", url: "https://www.dictionary.com/browse/arcana", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, sections 2 and 3, headings 'Trumps Major, otherwise Greater Arcana' and 'The Four Suits, otherwise Lesser Arcana'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:major-arcana:
+    term: Major arcana
+    aliases: [ Greater Arcana, Trumps Major ]
+    short: "The 22 named cards of a tarot pack that belong to no suit: the Fool, numbered 0 or left unnumbered, and the trumps numbered 1 to 21. Waite called them the Trumps Major."
+    body: |
+      The major arcana are the 22 cards other than the four suits. In the RWS deck they are numbered 0 to 21, with The Fool at 0 and The World at 21.
+
+      Packs differ on where the Fool stands. Waite wrote that in most arrangements the Fool is the cipher card, number nothing, and that Court de Gebelin placed it at the head of the series. In his own deck Waite wrote that the zero, wherever it is placed, is an unnumbered card, and he added that the true order of the cards has never come to light.
+    see: [ tarot:arcana, tarot:trump, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com, entry 'tarot' (Collins English Dictionary text): 22 cards besides the four suits, called the major arcana", url: "https://www.dictionary.com/browse/tarot", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3 ('twenty-two Trumps Major') and section 2, card 21, the Fool", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part II, section 3 'Conclusion as to the Greater Keys'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "Wherever it ought to be put, the Zero is an unnumbered card.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:minor-arcana:
+    term: Minor arcana
+    aliases: [ Lesser Arcana, small cards ]
+    short: "The 56 cards of a tarot pack that belong to the four suits: ten numbered cards, ace to ten, and four court cards in each. Waite called them the Lesser Arcana."
+    body: |
+      Each suit has ten numbered cards, counted from the ace as one up to ten, and four court cards, the page, knight, queen and king. That makes 14 cards a suit and 56 in all.
+
+      Waite's names for them are *Lesser Arcana* and, for the numbered ones, *smaller cards* or *small cards*.
+    see: [ tarot:arcana, tarot:suit, tarot:pip-card, tarot:court-card ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3 'The Four Suits, otherwise Lesser Arcana': ten numbered cards and four court cards to a suit", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: 'Trump or small card'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'tarot' (Collins English Dictionary text): four suits of 14 cards, the minor arcana", url: "https://www.dictionary.com/browse/tarot", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:trump:
+    term: Trump
+    aliases: [ trump card, trumps ]
+    short: "In the tarot card games, one of the 21 numbered cards that serve as trumps; the Fool stands apart. Writers on divination also use the word for any of the 22 major arcana."
+    body: |
+      In a trick-taking game a trump is a card that outranks the cards of the other suits. The tarot games were among the first to use trumps, and the numbered cards of the tarot pack were their permanent trump series. Pagat adds that nearly every later trick-taking game with trumps took the idea from them.
+
+      In those games the Fool is a separate card, called the *excuse*. Waite wrote of the *Trumps Major* for all 22 cards, the Fool among them.
+
+      The English word *trump* began as a variant of *triumph*.
+    see: [ tarot:major-arcana, tarot:tarot ]
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games' (page updated 19 October 2025): 21 special cards serving as trumps, the fool as a separate card, tarot among the earliest games with trumps", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'trump': to outrank; trump is an unexplained variant of triumph, first recorded 1520 to 1530", url: "https://www.dictionary.com/browse/trump", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3 ('twenty-two Trumps Major')", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:suit:
+    term: Suit
+    short: "One of the four groups of 14 cards in the minor arcana: Wands, Cups, Swords and Pentacles in the RWS deck. Other packs use other signs, and authors pair the suits with playing-card suits differently."
+    body: |
+      A suit is a set of cards that share a sign. Ordinary playing cards have four suits, and so does the tarot pack. Tarot packs with Italian suit signs use cups, coins, batons and swords, and some use the French signs, hearts, diamonds, clubs and spades. The RWS deck calls its suits Wands, Cups, Swords and Pentacles.
+
+      Pairings with playing cards differ by author. Waite put Wands with Diamonds, Cups with Hearts, Swords with Clubs and Pentacles with Spades. The Chinese Wikipedia article on the minor arcana gives a different table, Wands with Clubs and Swords with Spades.
+    see: [ tarot:wands, tarot:cups, tarot:swords, tarot:pentacles, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com, entry 'suit', sense for cards: one of the four sets of a common deck", url: "https://www.dictionary.com/browse/suit", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games': Italian and French suit signs of tarot packs", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: his pairing of the four suits with playing-card suits", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Chinese Wikipedia, 'Minor Arcana' (小阿爾克那), simplified view: a table pairing the suits with playing-card suits; a pointer, not a primary source", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (structure.suit_names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:wands:
+    term: Wands
+    aliases: [ Sceptres, Batons ]
+    short: "One of the four suits of the RWS deck, named for the wand. Waite also calls it Sceptres, and packs with Italian suit signs call a suit of this kind Batons."
+    body: |
+      The suit has 14 cards, from the Ace of Wands to the King of Wands. Waite wrote *Wands or Sceptres* in his description of the four suits. The Italian suit signs listed by Pagat are cups, coins, batons and swords, so *batons* is the name that a pack with those signs gives to the suit that the RWS deck calls Wands.
+
+      Only the name is given here. What the suit stands for in a reading belongs to a deck's meanings.
+    see: [ tarot:suit, tarot:cups, tarot:swords, tarot:pentacles ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: 'Wands or Sceptres'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "being Wands or Sceptres", quote_license: public-domain }
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games': the Italian suits cups, coins, batons and swords", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, 'Tarot' (塔罗牌), simplified view: the Italian-style suits listed as swords, batons (权杖), cups and deniers; a pointer, not a primary source", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (structure.suit_names, card list)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:cups:
+    term: Cups
+    short: "One of the four suits of the RWS deck. Packs with Italian suit signs also use cups, and Waite paired the suit with the playing-card hearts."
+    body: |
+      The suit has 14 cards, from the Ace of Cups to the King of Cups. Cups is also one of the Italian suit signs listed by Pagat.
+
+      Waite wrote *Cups, corresponding to Hearts*. Only the name is given here; what the suit stands for in a reading belongs to a deck's meanings.
+    see: [ tarot:suit, tarot:wands, tarot:swords, tarot:pentacles ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: 'Cups, corresponding to Hearts'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "Cups, corresponding to Hearts", quote_license: public-domain }
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games': the Italian suits cups, coins, batons and swords", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:swords:
+    term: Swords
+    short: "One of the four suits of the RWS deck. Packs with Italian suit signs also use swords, and Waite paired the suit with the playing-card clubs."
+    body: |
+      The suit has 14 cards, from the Ace of Swords to the King of Swords. Swords is shared with the Italian suit signs listed by Pagat.
+
+      Waite wrote that Swords *answer to Clubs*, which is not the pairing of the Chinese Wikipedia table (Swords with Spades). Only the name is given here; what the suit stands for in a reading belongs to a deck's meanings.
+    see: [ tarot:suit, tarot:wands, tarot:cups, tarot:pentacles ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: Swords 'answer to Clubs'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games': the Italian suits cups, coins, batons and swords", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, 'Minor Arcana' (小阿爾克那), simplified view: Swords paired with spades; a pointer, not a primary source", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:pentacles:
+    term: Pentacles
+    aliases: [ Coins, Deniers, Money ]
+    short: "One of the four suits of the RWS deck, named for the pentacle, a five-pointed star. Other names for the suit are Coins, Deniers and Money."
+    body: |
+      The suit has 14 cards, from the Ace of Pentacles to the King of Pentacles. A pentacle is a five-pointed star figure, another name for a pentagram.
+
+      Waite wrote that Pentacles are *called also Deniers and Money*. Packs with Italian suit signs call a suit of this kind coins, and a dictionary notes that tarot Pentacles are sometimes called coins. Waite paired the suit with Spades; the Chinese Wikipedia table pairs coins with Diamonds. Only the name is given here; what the suit stands for in a reading belongs to a deck's meanings.
+    see: [ tarot:suit, tarot:wands, tarot:cups, tarot:swords ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: 'Pentacles—called also Deniers and Money'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "Pentacles—called also Deniers and Money", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Dictionary.com, entry 'pentacle': a pentagram; used as a tarot suit, sometimes called coins", url: "https://www.dictionary.com/browse/pentacle", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games': the Italian suits cups, coins, batons and swords", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, 'Minor Arcana' (小阿爾克那), simplified view: coins paired with diamonds; a pointer, not a primary source", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E7%88%BE%E5%85%8B%E9%82%A3", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:court-card:
+    term: Court card
+    aliases: [ court cards ]
+    short: "One of the four figure cards of each suit: page, knight, queen and king. A tarot pack has 16 of them, all in the minor arcana."
+    body: |
+      Waite lists the court cards as *King, Queen, Knight and Squire or Page*. Ordinary playing cards have three of these ranks, king, queen and knave, and the tarot adds the knight.
+
+      The names are not fixed. The Golden Dawn tarot, according to Tarot Heritage, renamed the king as Prince and the pages as Princesses. The RWS deck pack uses the ranks page, knight, queen and king.
+    see: [ tarot:page, tarot:knight, tarot:rank, tarot:minor-arcana, tarot:pip-card ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 1 and Part I, section 3: court cards and the Knight beside King, Queen and Knave", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "King, Queen, Knight and Squire or Page", quote_license: public-domain }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'English Occult Tarot 1880-1940': the Golden Dawn's renaming of the court cards", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (structure.court_names, rank field of the court cards)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:page:
+    term: Page
+    aliases: [ Knave, Valet, Squire ]
+    short: "A court card of each suit, the one that matches the Knave or Jack of ordinary playing cards. Waite also calls it a valet, a damoiseau or a squire."
+    body: |
+      Waite wrote that the tarot's Knave is *a page, valet, or damoiseau; most correctly, he is an esquire, presumably in the service of the Knight*. He also noted rare sets in which the page is a maid of honour. In ordinary playing cards the same card is the knave, also called the jack.
+
+      The Golden Dawn tarot, according to Tarot Heritage, called the pages Princesses. In this app's Chinese interface the Page is called 侍从.
+    see: [ tarot:court-card, tarot:knight, tarot:rank ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "The Knave is a page, valet, or damoiseau; most correctly, he is an esquire, presumably in the service of the Knight", quote_license: public-domain }
+      - { cite: "Dictionary.com, entry 'knave': in cards, the jack", url: "https://www.dictionary.com/browse/knave", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'English Occult Tarot 1880-1940': the Golden Dawn's Princesses", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (structure.court_names: page, zh-CN 侍从)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:knight:
+    term: Knight
+    short: "A court card of each suit that ordinary playing cards lack. Tarot has King, Queen, Knight and Page where playing cards have King, Queen and Knave."
+    body: |
+      Waite set the tarot against ordinary playing cards, whose court cards are king, queen and knave, and noted that the tarot has *a Knight in addition*. He added that a knight in each suit was once common in ordinary packs too, where it usually took the queen's place.
+
+      The RWS deck pack uses the rank name *knight*.
+    see: [ tarot:court-card, tarot:page, tarot:rank ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3 and Part III, section 1: the Knight beside King, Queen and Knave; knights once in many ordinary packs", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "the presence of a Knight in each of the four suits was characteristic at one time of many ordinary packs", quote_license: public-domain }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (structure.court_names, rank field of the court cards)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:ace:
+    term: Ace
+    short: "The first card of a suit, counted as 1. It is one of the ten numbered cards; in ordinary playing cards the word names the card with a single spot."
+    body: |
+      Waite counts the ace among the ten numbered cards of a suit and lists them as Ace and Two to Ten. A dictionary gives *ace* as the playing card that carries a single spot.
+
+      The RWS deck pack stores the ace as rank 01.
+    see: [ tarot:pip-card, tarot:rank ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 4 (Ace, Two ... Ten) and Part I, section 3 (ten numbered cards to a suit)", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'ace': a playing card marked with a single spot", url: "https://www.dictionary.com/browse/ace", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (rank \"01\")" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:rank:
+    term: Rank
+    short: "A card's place within its suit: the ace, the numbers 2 to 10, then page, knight, queen and king. A tarot suit has 14 ranks."
+    body: |
+      The RWS deck pack records a card's rank as 01 to 10 and then page, knight, queen, king, which is the order in which it lists them. Rank here names the card within the suit. It does not say how the card counts in any game.
+
+      The major arcana have a number instead of a rank, and no suit.
+    see: [ tarot:suit, tarot:pip-card, tarot:court-card ]
+    sources:
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (rank field of the minor arcana)" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: ten numbered cards and four court cards to a suit", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:pip-card:
+    term: Pip card
+    aliases: [ pip, pips, numbered card, number card ]
+    short: "A numbered card of a suit, from the ace to the ten. The word comes from the pips, the spots that mark the suit and the number on ordinary playing cards."
+    body: |
+      A tarot suit has ten pip cards and four court cards. A dictionary gives *pip* as the name of the spot-marks on dice, dominoes and playing cards.
+
+      Waite calls the same cards *numbered cards* and *small cards*.
+    see: [ tarot:court-card, tarot:ace, tarot:rank, tarot:minor-arcana ]
+    sources:
+      - { cite: "Dictionary.com, entry 'pip': one of the spots on dice, playing cards or dominoes (American and Collins entries)", url: "https://www.dictionary.com/browse/pip", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: 'numbered cards'; Part III, section 7: 'Trump or small card'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:upright:
+    term: Upright
+    aliases: [ natural position ]
+    short: "A card laid the way up it is printed. Waite's book calls this the natural position and gives its opposite as reversed; deck packs label the two upright and reversed."
+    body: |
+      Where Waite sets the two positions side by side, in the table of cards that recur in a dealing, his headings are *In the Natural Position* and *Reversed*.
+
+      A deck pack in this app names the two orientations of a binary deck *upright* and *reversed*, and a card can also be recorded at other angles.
+    see: [ tarot:reversed ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 5 'The Recurrence of Cards in Dealing': 'In the Natural Position' and 'Reversed'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "In the Natural Position", quote_license: public-domain }
+      - { cite: "Seshatlas SPEC.md, section 6.3 (orientation models, labels upright and reversed)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:reversed:
+    term: Reversed
+    aliases: [ inverted, upside down ]
+    short: "A card laid upside down, turned a half turn from its printed position. Waite's book gives each major arcana card a second text under the label Reversed."
+    body: |
+      In Waite's alternative method the pack is shuffled and some cards are turned round, in his words *so as to invert their tops*, before the pack is cut and dealt.
+
+      Whether a deck is read with reversals is a convention that a deck pack states in its reading conventions. Some cards look the same either way up and cannot be reversed. The app records a card's orientation as upright, reversed, or a rotation in degrees.
+    see: [ tarot:upright ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 8 'An Alternative Method of Reading the Tarot Cards' and section 3 (the label 'Reversed')", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "turn some of the cards round, so as to invert their tops", quote_license: public-domain }
+      - { cite: "Seshatlas SPEC.md, sections 6.2 and 6.3 (reading_conventions.reversals, per-card reversible flag, orientation models)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:querent:
+    term: Querent
+    short: "The person who asks the question, or for whom a reading is done. Waite uses the word throughout The Pictorial Key to the Tarot."
+    body: |
+      Dictionaries describe a *querent* as someone who puts questions to a diviner such as an astrologer or fortune-teller. The word comes from Latin *quaerens*, seeking or asking.
+
+      Waite writes *the Querent* with a capital and sets it beside *the Diviner*, who lays the cards. The two can be one person: in his Celtic method the Diviner may be asking about himself.
+    see: [ tarot:reader, tarot:significator ]
+    sources:
+      - { cite: "Dictionary.com, entry 'querent': someone who asks questions of an astrologer, fortune-teller or the like; Latin origin", url: "https://www.dictionary.com/browse/querent", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7 'An Ancient Celtic Method of Divination' ('Should he wish to ascertain something in connexion with himself')", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:reader:
+    term: Reader
+    aliases: [ diviner, operator, tarot reader ]
+    short: "The person who lays the cards and reads them. Waite calls this person the Diviner, or the operator; this app says reader."
+    body: |
+      In Waite's Celtic method the Diviner chooses the significator, shuffles and cuts the pack and turns up the cards. In his alternative method the pack is cut by the *Querent*, the person who asks.
+
+      The reader and the querent can be one person or two. The app records both roles on a reading.
+    see: [ tarot:querent, tarot:reading ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, sections 7 and 8 ('The Diviner first selects a card'; 'the gifts of the operator')", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The Diviner first selects a card", quote_license: public-domain }
+      - { cite: "Seshatlas web catalog (wizard.reader, entities.role): the reader and querent roles of a reading" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:significator:
+    term: Significator
+    short: "A card chosen to stand for the querent or for the matter asked about. How it is chosen differs between methods, even within Waite's book."
+    body: |
+      Waite introduces the word in his Celtic method: *This card is called the Significator*. There it is picked from the court cards by the age and sex of the person, or from the trumps and small cards by the matter asked about, and it is laid face up in the centre.
+
+      In his alternative method the Magician stands for a male querent and the High Priestess for a female one, and the card is taken out only after the cards are laid. Other authors use other rules.
+
+      In this app the significator is a card the reader designates; the app does not choose it.
+    see: [ tarot:querent, tarot:position ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: choice and placing of the Significator", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "This card is called the Significator.", quote_license: public-domain, reports_dispute: true }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 8: the Magician or the High Priestess for the querent", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas web catalog (wizard.step.significator, facts.cap.significator): the significator is designated by the person" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:clarifier:
+    term: Clarifier
+    aliases: [ clarifying card ]
+    short: "An extra card drawn after a spread is laid, to shed more light on a card already there. A modern practice; readers differ on how and whether to use one."
+    body: |
+      A clarifier, or clarifying card, is drawn once the main cards are down, typically for a card that the reader finds unclear, sometimes after asking a more specific question about it.
+
+      The reader and teacher Christiana Gaudet notes that many readers lack clarity on what the practice means, and holds that every card in a spread already modifies its neighbours. Waite's methods have no clarifier; his Celtic method allows the whole operation to be repeated when the last card leaves the answer unclear.
+
+      In this app a clarifier is an extra card recorded with the role *clarifier*, linked to the card it clarifies.
+    see: [ tarot:spread, tarot:draw ]
+    sources:
+      - { cite: "Christiana Gaudet, newsletter 'Seeking Clarity', 6 January 2021, section 'Clarity about Clarifying Cards in a Tarot Reading'. One practitioner's account; a modern practice term, not found in Waite", url: "https://christiana-gaudet.squarespace.com/tarot-news/2021/1/6/seeking-clarity", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: repeating the operation when the last card leaves the answer unclear", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog (wizard.role.clarifier, wizard.clarifierOf)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:spread:
+    term: Spread
+    aliases: [ method ]
+    short: "A plan for laying cards out for a reading, with a numbered place for each card. Waite calls such a plan a method."
+    body: |
+      A spread fixes how many cards are laid, where each goes and in what order they are turned up. Waite's book gives three: the ten-card *Ancient Celtic Method*, an *Alternative Method* of 42 cards in six lines of seven, and a method of 35 cards in six lines of unequal length.
+
+      A spread pack in this app stores the positions of a spread and their order. A reading can also be recorded without a spread.
+    see: [ tarot:position, tarot:layout, tarot:draw ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, sections 7 to 9: the three methods and their card counts", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md, section 6.5 (spread pack: layout, positions, order)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:position:
+    term: Position
+    short: "A numbered place in a spread where one card is laid. Each spread names and orders its own positions."
+    body: |
+      In Waite's Celtic method the ten places are numbered 1 to 10, and each has a short name. A spread pack in this app lists its positions with a key, an order and a label, and some spreads allow more than one card in a place.
+
+      The name belongs to the place in the spread, not to the card: any card can be laid in any position.
+    see: [ tarot:spread, tarot:layout ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: ten numbered places, each named", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md, section 6.5 (positions: key, order, label, allow_stack)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:layout:
+    term: Layout
+    aliases: [ free layout ]
+    short: "The arrangement of cards laid out on the table. A spread is a layout made to a plan; a free layout has no plan."
+    body: |
+      In card games a dictionary uses *layout* for cards put out following a set pattern, as in solitaire. Waite writes that in his Celtic method the cards are *disposed in the form of a cross*, and in other methods they are laid in lines.
+
+      In this app, choosing no spread is called a free layout: the cards are placed without fixed positions.
+    see: [ tarot:spread, tarot:position ]
+    sources:
+      - { cite: "Dictionary.com, entry 'layout', sense for cards: an arrangement of cards dealt according to a given pattern", url: "https://www.dictionary.com/browse/layout", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: 'disposed in the form of a cross'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The cards are now disposed in the form of a cross", quote_license: public-domain }
+      - { cite: "Seshatlas web catalog (wizard.noSpread, free layout)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:reading:
+    term: Reading
+    short: "One session in which cards are laid for a question or a person and then read. Waite uses the word for the whole session as well as for the act of interpreting the cards."
+    body: |
+      Waite writes of *the reading* as a session: *When the reading is over*. He uses *read* for the act of interpreting the laid cards: *The cards are then read in succession*.
+
+      In this app a reading is the saved record of one session: the cards laid, the spread, who asked and who laid them. The words written about the cards are kept apart from it as interpretations.
+    see: [ tarot:spread, tarot:reader, tarot:querent ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, sections 8 and 9: 'The cards are then read in succession'; 'When the reading is over'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "When the reading is over", quote_license: public-domain }
+      - { cite: "Seshatlas SPEC.md, section 5 (the reading as a record; interpretations kept apart)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:draw:
+    term: Draw
+    aliases: [ deal, turn up ]
+    short: "To take a card from the shuffled pack for a reading. Waite writes of cards turned up or dealt out, one after another, into the places of a spread."
+    body: |
+      In Waite's Celtic method the Diviner shuffles and cuts the pack three times, faces down, then turns up the first card from the top, the second, and so on to the tenth, placing each in its position. In his other methods the cards are dealt out in packets. Once he writes that a card is *drawn haphazard* from those left over.
+
+      In a spread pack the order of the positions is the order in which the cards are laid.
+    see: [ tarot:spread, tarot:position ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, sections 7 and 8: shuffling, cutting, turning up and dealing; 'a card is drawn haphazard'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "shuffle and cut the rest of the pack three times", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:correspondence:
+    term: Correspondence
+    aliases: [ correspondences, attribution, attributions ]
+    short: "A table that pairs each card with something outside the deck, such as a Hebrew letter, a planet, a zodiac sign or an element. Tables differ between authors."
+    body: |
+      Writers of the 19th and 20th centuries drew up such pairings and disagree on them. Waite wrote in *The Pictorial Key* that he had *not adopted the prevailing attribution of the cards to the Hebrew alphabet*. One such table is the Golden Dawn's, which Tarot Heritage says sets Anglo-American occult tarot apart from the continental traditions.
+
+      The RWS deck pack carries a Golden Dawn style table as data: for a card it can list an element, a planet, a zodiac sign, a Hebrew letter or a decan, one of the 36 divisions of the zodiac. The pack's authors took the table from Book T and from Crowley's *777*, not from Waite's book.
+
+      This entry says what a correspondence is. What a pairing is taken to mean is the tradition's reading and belongs to a deck's meanings.
+    see: [ tarot:golden-dawn ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part II, section 3 'Conclusion as to the Greater Keys'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "I have also not adopted the prevailing attribution of the cards to the Hebrew alphabet", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'English Occult Tarot 1880-1940': Book T and the Golden Dawn's correspondences, including decans", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, ATTRIBUTION.md and deck.yaml (correspondences, taken from Book T and Crowley's 777)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:golden-dawn:
+    term: Golden Dawn
+    aliases: [ Hermetic Order of the Golden Dawn, Book T ]
+    short: "The Hermetic Order of the Golden Dawn, an occult society launched in 1888 by William Westcott and Samuel Mathers. Its teaching included a table of tarot correspondences."
+    body: |
+      The order's teaching included a set of correspondences between the tarot trumps, the Hebrew alphabet, the paths of the Tree of Life and astrology, set out in a manuscript called *Book T*. Its full text was published in the 1930s by Israel Regardie.
+
+      Both Waite and Pamela Colman Smith were members, but according to Tarot Heritage they did not make a Golden Dawn deck: Waite did not attach the Hebrew letters to the cards.
+
+      Only the order's name and its table are described here.
+    see: [ tarot:correspondence, tarot:rws ]
+    sources:
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'English Occult Tarot 1880-1940': the order launched in 1888 by Westcott and Mathers; Book T; Regardie's publication in the 1930s", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'The Rider Waite Smith Deck': Waite and Smith as members; no Hebrew alphabet on the cards", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part II, section 3: declines the attribution to the Hebrew alphabet", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  tarot:keywords:
+    term: Keywords
+    aliases: [ keyword ]
+    short: "Short words or phrases listed for a card as a quick reminder of how an author reads it. They belong to a deck's meanings, which a person or a pack author writes."
+    body: |
+      In this app's deck format a card's meanings can hold a list of keywords, a general text and a text for each orientation. The keywords of the built-in RWS deck come from the MIT-licensed Tarotoo dataset.
+
+      A keyword is an author's shorthand, so another deck or an overlay can list different ones for the same card. Waite's book gives each major arcana card a run of divinatory words, with a second run after *Reversed*.
+    see: [ tarot:reversed, tarot:upright ]
+    sources:
+      - { cite: "Seshatlas SPEC.md, section 6.2 (meanings: keywords, text, by_orientation)" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, ATTRIBUTION.md (English meanings derived from the Tarotoo dataset, MIT)" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 3 'The Greater Arcana and their Divinatory Meanings' (the structure only; no meaning is quoted here)", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
