@@ -11,6 +11,7 @@
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import TextInput from '#lib/components/TextInput.svelte';
+  import Titled from '#lib/components/Titled.svelte';
   import { errorMessage } from '#lib/errors.js';
   import { formatRelativeDays, formatWhen, t } from '#lib/i18n/index.svelte.js';
   import FollowUpDialog from '#lib/llm/FollowUpDialog.svelte';
@@ -118,7 +119,7 @@
   </ul>
 {/snippet}
 
-<Page title={t('nav.loops')} lead={t('llm.loops.lead')}>
+<Page title={t('nav.loops')} lead={t('llm.loops.lead')} help="app:open-loop">
   {#if loops.error}
     <ErrorState error={loops.error} onretry={retry} />
   {:else if !loops.data}
@@ -145,7 +146,9 @@
   {/if}
 
   <section aria-labelledby="loops-feed" class="feed stack">
-    <h2 id="loops-feed">{t('llm.loops.feedTitle')}</h2>
+    <Titled term="app:ics-feed">
+      <h2 id="loops-feed">{t('llm.loops.feedTitle')}</h2>
+    </Titled>
     {#if feedUrl}
       <TextInput label={t('llm.loops.feedUrl')} value={feedUrl} readonly bind:element={feedInput} onfocus={() => feedInput?.select()} />
       <div class="cluster">

@@ -35,6 +35,11 @@ async function seed(diary: Diary): Promise<Seeded> {
       author: { provider: 'local', model },
       body_markdown: REPLY(`Summary from ${model}`),
     });
+  await diary.send('POST', `/api/readings/${reading.id}/exports`, {
+    destination: 'clipboard',
+    format: 'markdown',
+    redaction_profile: 'none',
+  });
   const trashed = await diary.createReading(horseshoeBody({ question: 'Trashed' }));
   await diary.send('DELETE', `/api/readings/${trashed.reading.id}`);
   const { alex, clara } = await seedPeople(diary);
@@ -64,6 +69,9 @@ const routes = (s: Seeded): Route[] => [
   ],
   ['deck', `/library/decks/${encodeURIComponent('rws-1909@1.0.0')}`],
   ['spread', `/library/spreads/${encodeURIComponent('horseshoe-7@1.0.0')}`],
+  ['export', `/readings/${s.reading}/export`],
+  ['paste', `/readings/${s.reading}/paste`],
+  ['open loops', '/loops'],
   ['statistics', '/stats'],
   ['person', `/entities/${s.alex}`],
   ['people', '/entities'],
@@ -146,7 +154,7 @@ test.describe('app help on every main route', () => {
   test('axe is clean on the busiest screens with an (i) open', async ({ page, diary }) => {
     const s = await seed(diary);
     await diary.updateSettings({ beginner_mode: true });
-    for (const r of routes(s).filter(([n]) => n === 'reading' || n === 'deck')) {
+    for (const r of routes(s).filter(([n]) => n === 'reading' || n === 'deck' || n === 'export')) {
       const name = r[0];
       await open(page, r);
       const button = page.locator('[data-hint]').first();

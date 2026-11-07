@@ -15,7 +15,7 @@ that grows with each group.
 | 1 | Reading wizard, reading page, card page, library, deck, spread | committed |
 | 2 | Method panels, charts tabs and Settings > Charts (app concepts) | no terms: every candidate is already explained on screen (see the drop list) |
 | 3 | Statistics, people | committed (5 statistics terms, 1 roles term on the person page) |
-| 4 | The LLM loop: export, composer, paste, write, compare, predictions, open loops | todo |
+| 4 | The LLM loop: export, composer, paste, write, compare, predictions, open loops | committed (tokens, template, trailer, open loop, calendar feed, follow-up written; export page 5 (i), paste 1, open loops 2). `follow-up` is placed with group 7 |
 | 5 | Connected apps, consent, permissions, pending, audit | todo |
 | 6 | Backups, data, packs, trash, sessions, ICS, Settings | todo |
 | 7 | Shell, search, timeline | todo |
@@ -37,6 +37,9 @@ Filled in at the end (terms written, placements, dropped).
   `charts.set.packInUse`, `charts.lead`, `charts.style.lead` say each of them in visible text. The star, palace, house and aspect terms are G (M8.4).
 - People: aliases, client, pseudonym, privacy class, relationship, stories, "what has left", "in exports", birth time known, 闰月: every field has its own hint or lead.
 - Statistics: `recurring` (the rule is printed under the heading), `multiple comparisons` (the caveat is printed; it is in the body of `p-value`), `heatmap`, `balance`, `quality` (leads).
+- The LLM loop: `variant` (its hint line is printed under the control), `horizon` (the time-frame field has its hint), `channel` (never shown as a word on any screen), `block` and `variable`
+  (the composer's lead and `composer.variablesHint` define them; `block` is in the body of `template`), the context toggles (the section is headed "What to include" and the preview shows the result),
+  `pending/accepted` (the `interpretation` and `pending` texts; the status badge says it).
 - `private` pack badge: what a private pack changes could not be verified in the code, so it has no text.
 
 ## Not verified

@@ -24,6 +24,7 @@
   import Switch from '#lib/components/Switch.svelte';
   import TextArea from '#lib/components/TextArea.svelte';
   import TextInput from '#lib/components/TextInput.svelte';
+  import Titled from '#lib/components/Titled.svelte';
   import { formatNumber, formatWhen, t } from '#lib/i18n/index.svelte.js';
   import Composer from '#lib/llm/composer/Composer.svelte';
   import type { Draft } from '#lib/llm/composer/order.js';
@@ -339,6 +340,7 @@
   title={t('llm.export.title')}
   eyebrow={detail.data ? formatWhen(detail.data.reading.occurred_at, detail.data.reading.tz) : undefined}
   lead={t('llm.export.lead')}
+  help="app:bundle"
   width="wide"
 >
   {#snippet actions()}
@@ -467,12 +469,14 @@
 
         <Select
           label={t('llm.export.redaction')}
+          help="app:redaction"
           hint={t('llm.export.redactionHint')}
           bind:value={redaction}
           options={PROFILES.map((p) => ({ value: p, label: t('llm.redaction', { profile: p }) }))}
         />
         <TextInput
           label={t('llm.export.maxTokens')}
+          help="app:tokens"
           type="number"
           min={500}
           max={60000}
@@ -555,7 +559,9 @@
     </div>
 
     <section class="history stack" aria-labelledby="ex-history">
-      <h2 id="ex-history">{t('llm.export.historyTitle')}</h2>
+      <Titled term="app:export-record">
+        <h2 id="ex-history">{t('llm.export.historyTitle')}</h2>
+      </Titled>
       {#if history.error}
         <ErrorState compact error={history.error} onretry={history.retry} />
       {:else if !history.data}

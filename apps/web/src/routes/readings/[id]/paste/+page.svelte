@@ -179,7 +179,7 @@
   }
 </script>
 
-<Page title={t('llm.paste.title')} lead={t('llm.paste.lead')} width="wide">
+<Page title={t('llm.paste.title')} lead={t('llm.paste.lead')} help="app:trailer" width="wide">
   {#snippet actions()}
     <Button variant="ghost" icon="undo" href={resolve('/readings/[id]', { id })}>{t('llm.backToReading')}</Button>
   {/snippet}

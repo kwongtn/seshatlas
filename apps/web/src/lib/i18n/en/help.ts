@@ -19,12 +19,6 @@ export default {
   'help.app.bundle.body':
     'A bundle holds the question, the cards in their positions, your notes and any extra context you ticked. You can read it before it goes anywhere.\n\nNothing is sent for you. You copy it or save it as a file, and **each export is recorded** under the reading.',
 
-  'help.app.redaction.term': 'Redaction',
-  'help.app.redaction.short':
-    'Hides the names of people in a bundle before it leaves the app. Your saved readings are not changed.',
-  'help.app.redaction.body':
-    'There are three levels:\n\n- **None**: the text as you wrote it.\n- **Pseudonyms for people**: names are replaced by stand-ins.\n- **Remove people**: their details are left out.\n\nA stricter level from your defaults or from a person’s consent always wins over the one you pick here.',
-
   'help.app.scope.term': 'Scope',
   'help.app.scope.short':
     'One kind of access an app can ask for, such as reading your accepted interpretations. You decide which to grant.',
@@ -36,12 +30,6 @@ export default {
     'Text that an app proposed and that waits for your decision. It does not count anywhere until you accept it.',
   'help.app.pending.body':
     'While it is pending, the text stays out of your readings’ record, search, bundles and statistics. Accepting it asks you to confirm.',
-
-  'help.app.export-record.term': 'Export record',
-  'help.app.export-record.short':
-    'A note the app keeps each time you copy or save a bundle: when, where it went and which redaction was used.',
-  'help.app.export-record.body':
-    'The record is how you can see what left the app, and a pasted-back answer can point to the export it answers. It is kept with the reading.',
 
   'help.app.orientation.term': 'Orientation',
   'help.app.orientation.short':
@@ -66,12 +54,6 @@ export default {
     'Text that answers a reading: one you wrote, a reply you pasted from an AI assistant, or one an app proposed. Each keeps its author.',
   'help.app.interpretation.body':
     'A reading can hold several, and you can compare them side by side. Replies from a model stay as pasted; only the ones you wrote yourself can be edited.\n\nText an app proposes is **pending** until you accept it.',
-
-  'help.app.prediction.term': 'Prediction',
-  'help.app.prediction.short':
-    'A statement, with an optional time frame, that you or an AI assistant wrote down so it can be checked later. Seshatlas never makes one.',
-  'help.app.prediction.body':
-    'It comes from an interpretation you saved, or you add one by hand. Its **check-in date** puts it in Open loops, and in your calendar feed if you turned that on.\n\nWhen the time comes, you record what happened in your own words. Only you judge how it turned out.',
 
   'help.app.calendar-context.term': 'Calendar and sky',
   'help.app.calendar-context.short':
@@ -130,4 +112,58 @@ export default {
     'How an entry is tied to a reading. Querent: who the reading is for. Reader: who did the reading. Mentioned: named with @ in the text.',
   'help.app.reading-roles.body':
     'In the reading form the first two are “Who is it for” and “Read by”. They are set when you record or edit a reading. A mention comes from writing @Name in the question or notes, or from adding the entry as a chip.\n\nOne entry can have several roles in the same reading. Its page lists every reading it appears in.',
+
+  'help.app.tokens.term': 'Tokens',
+  'help.app.tokens.short':
+    'The unit a language model counts text in, roughly a short word or a few letters. The token budget is the size limit you give a bundle.',
+  'help.app.tokens.body':
+    'Seshatlas estimates tokens from the length of the text: about one per four Latin letters and about two per three Chinese characters. It is an estimate, not an exact count, and a model may count differently.\n\nWhen a bundle is over the budget, parts are trimmed in this order: related readings, then the stories of people, card text, position meanings and the earlier reply. A note in the bundle says what was trimmed.',
+
+  'help.app.template.term': 'Prompt template',
+  'help.app.template.short':
+    'The instructions that open a bundle, put together from blocks in an order you choose. Built-in templates never change; you save your own copy.',
+  'help.app.template.body':
+    'A **block** is one piece of instruction text: a persona, a method, a question, an output format or a guardrail. A template lists blocks in order, and a block may hold placeholders that are filled from the reading when the bundle is made.\n\nSaving makes a new version. Earlier versions stay, and each export names the version it used. Your own templates and blocks live in your own prompt pack, which goes into the mirror.',
+
+  'help.app.trailer.term': 'Trailer',
+  'help.app.trailer.short':
+    'A small JSON block at the end of an AI reply, marked seshatlas_trailer, that lists its summary, themes and predictions in a form the app can read.',
+  'help.app.trailer.body':
+    'The built-in output blocks ask the model to end its reply this way. Seshatlas reads the block on this device when you paste, and **the reply itself is saved exactly as pasted**.\n\nWithout a block, or when it cannot be read, the reply is still saved and no predictions are taken from it. You can add predictions by hand later.',
+
+  'help.app.open-loop.term': 'Open loop',
+  'help.app.open-loop.short':
+    'A prediction still waiting for you to say what happened. It shows here once its check-in date has passed or is within the next seven days.',
+  'help.app.open-loop.body':
+    'Recording what happened takes it off the list. A prediction with no check-in date never shows here.\n\nThe same check-in dates can appear in your calendar app through the calendar feed.',
+
+  'help.app.ics-feed.term': 'Calendar feed',
+  'help.app.ics-feed.short':
+    'A private web address that your calendar app can subscribe to. It lists a 30-minute event for each prediction that is waiting for its check-in.',
+  'help.app.ics-feed.body':
+    'Each event is titled “Seshatlas check-in” and links to the reading; the prediction’s own text is not in the feed.\n\nThe address holds a secret: anyone who has it can read the feed. Make a new address if it was shared by mistake. Your calendar app must be able to reach this server to subscribe.',
+
+  'help.app.follow-up.term': 'Follow-up',
+  'help.app.follow-up.short':
+    'A note you add afterwards about what happened, with your own judgement of the outcome and an optional rating. Only you can write one.',
+  'help.app.follow-up.body':
+    'It can be about one prediction or about the whole reading. Outcomes are yours to choose: it happened, partly, it did not, or unclear. Statistics and filters count them as you recorded them.',
+
+  'help.app.export-record.term': 'Export record',
+  'help.app.export-record.short':
+    'A note the app keeps each time a bundle leaves: when, where it went (copied, downloaded or sent to a connected app), the kind of bundle, the redaction and the template used.',
+  'help.app.export-record.body':
+    'The record is how you can see what left the app, and a pasted-back reply can point to the export it answers. It is kept with the reading.',
+
+  'help.app.prediction.term': 'Prediction',
+  'help.app.prediction.short':
+    'A statement, with an optional time frame, that you or an AI assistant wrote down so it can be checked later. Seshatlas never makes one.',
+  'help.app.prediction.body':
+    'It comes from an interpretation you saved, or you add one by hand. Its **check-in date** is the end of its time frame, or 21 days after the reading when there is none (a reply may name its own). On that date it shows in Open loops, and in your calendar feed if you turned that on.\n\nWhen the time comes, you record what happened in your own words. Only you judge how it turned out.',
+
+  'help.app.redaction.term': 'Redaction',
+  'help.app.redaction.short':
+    'Hides the names of people in a bundle before it leaves the app. Your saved readings are not changed.',
+  'help.app.redaction.body':
+    'There are three levels:\n\n- **None**: the text as you wrote it.\n- **Pseudonyms for people**: names become stand-ins such as “Person A”. By default emails, phone numbers and places are removed, and birth dates keep only the year and month.\n- **Remove people**: sections about people are left out, and each mention becomes a role word such as “[a colleague]”.\n\nA stricter level from your defaults or from a person’s consent always wins over the one you pick here.',
 };

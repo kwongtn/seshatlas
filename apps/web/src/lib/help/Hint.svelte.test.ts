@@ -148,7 +148,7 @@ describe('with Beginner mode on', () => {
     expect(status.textContent).toBe('');
     await user.click(button);
     expect(status).toHaveTextContent(
-      /^Export record\. A note the app keeps each time you copy or save a bundle/,
+      /^Export record\. A note the app keeps each time a bundle leaves/,
     );
     await user.keyboard('{Escape}');
     expect(status.textContent).toBe('');

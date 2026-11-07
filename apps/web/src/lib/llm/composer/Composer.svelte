@@ -24,6 +24,7 @@
   import Segmented from '#lib/components/Segmented.svelte';
   import Select from '#lib/components/Select.svelte';
   import TextInput from '#lib/components/TextInput.svelte';
+  import Titled from '#lib/components/Titled.svelte';
   import { i18n, type MessageKey, t } from '#lib/i18n/index.svelte.js';
   import { toasts, toastUndo } from '#lib/toast.svelte.js';
   import BlockEditor, { type Seed } from './BlockEditor.svelte';
@@ -362,7 +363,9 @@
     />
 
     <section class="tpl stack" aria-labelledby="cp-tpl">
-      <h3 id="cp-tpl">{t('composer.template')}</h3>
+      <Titled term="app:template">
+        <h3 id="cp-tpl">{t('composer.template')}</h3>
+      </Titled>
       <Select
         label={t('composer.startFrom')}
         value={templateId}
