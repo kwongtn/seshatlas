@@ -11,6 +11,10 @@ import { fitsWidth, serious } from '../harness/m5.js';
 import { FIXTURES } from '../harness/paths.js';
 import { animationsDone } from '../harness/ui.js';
 
+// Every server boots with the built-in tarot glossary (ADR-0082). It answers each term id that the guide under test does not, so the
+// Glossary of the scope `tarot` always lists its 31 terms; the fixture's three terms replace three of them. The words of the tests
+// below are the fixture's, and the built-in guide is chosen away from where the test is about the imported one.
+const GLOSSARY_TERMS = 31;
 const GUIDE_DIR = join(FIXTURES, 'packs/valid/guide-terms');
 const guideZip = () => zipDir(GUIDE_DIR);
 /** The same guide under another id, name and wording: the second tarot guide a person might install. */
@@ -68,8 +72,12 @@ test.describe('the (i) of a guide term', () => {
     await expect(row).toContainText('tarot-terms');
     await expect(row).toContainText('1.0.0');
     await expect(row).toContainText('Imported');
-    await expect(row).toContainText('Explains this tradition');
     await expect(row).toContainText('1 reviewed / 2 draft'); // words, not colour alone
+    // The built-in glossary explains the scope until the person chooses this guide.
+    await expect(row).not.toContainText('Explains this tradition');
+    await guides(page).getByRole('button', { name: 'Use this guide: Tarot terms' }).click();
+    await expect(page.getByText('Tarot terms now explains Tarot.')).toBeVisible();
+    await expect(row).toContainText('Explains this tradition');
 
     const button = guides(page).getByRole('button', { name: 'About Arcana' });
     await expect(button).toBeVisible();
@@ -193,20 +201,21 @@ test.describe('with Beginner mode off', () => {
     await expect(page).toHaveURL(/\/library\/glossary$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Glossary' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Tarot', exact: true })).toBeVisible();
-    await expect(page.locator('article')).toHaveCount(3);
+    await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
     expect(seen.some((p) => p.startsWith('/api/guides/scopes/tarot'))).toBe(true);
     await expect(page.locator('[data-hint]')).toHaveCount(0);
   });
 
-  test('the Glossary says what a guide is, and where to install one, when none is installed', async ({
+  test('a fresh install already holds the built-in tarot glossary, shown as drafts and named as the source', async ({
     page,
     diary,
   }) => {
     void diary;
     await openApp(page, '/library/glossary');
-    await expect(page.getByText('No guide is installed')).toBeVisible();
-    await page.getByRole('link', { name: 'Open Settings, Packs' }).click();
-    await expect(page).toHaveURL(/\/settings\/packs$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Tarot', exact: true })).toBeVisible();
+    await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
+    await expect(entry(page, 'tarot:arcana')).toContainText('Draft, not yet reviewed');
+    await expect(entry(page, 'tarot:arcana')).toContainText('From the guide: Tarot glossary.');
   });
 });
 
@@ -232,7 +241,7 @@ test.describe('with the keyboard', () => {
     const filter = page.getByRole('searchbox', { name: 'Filter the glossary' });
     await expect(filter).toHaveAttribute('type', 'search');
     await filter.focus();
-    await page.keyboard.type('court cards');
+    await page.keyboard.type('In my words'); // only the second guide's wording of Arcana has it
     await expect(page.locator('article')).toHaveCount(1);
     await expect(page.getByRole('status').filter({ hasText: '1 term shown' })).toBeVisible();
     await page.keyboard.press('ControlOrMeta+a');
@@ -241,7 +250,7 @@ test.describe('with the keyboard', () => {
     await page.getByRole('button', { name: 'Clear the filter' }).focus();
     await page.keyboard.press('Enter');
     await expect(filter).toHaveValue('');
-    await expect(page.locator('article')).toHaveCount(3);
+    await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
 
     await page.goto('/library/glossary#tarot:minor-arcana');
     await expect(entry(page, 'tarot:minor-arcana')).toBeFocused();
@@ -262,7 +271,7 @@ test.describe('Chinese text', () => {
     await openApp(page, '/library/glossary');
     await expect(page.getByRole('heading', { level: 1, name: '術語表' })).toBeVisible();
     const terms = page.locator('article h3[lang="zh-Hant"]');
-    await expect(terms).toHaveCount(3);
+    await expect(terms).toHaveCount(GLOSSARY_TERMS);
     await expect(terms.first()).toHaveText(/[一-鿿]/);
 
     await diary.updateSettings({ ui_locale: 'zh-CN' });
@@ -293,7 +302,7 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
         name: mode === 'zh-CN' ? '指南' : 'Guides',
         exact: true,
       });
-      await expect(region.getByRole('listitem')).toHaveCount(2);
+      await expect(region.getByRole('listitem')).toHaveCount(3); // the built-in glossary and the two imported guides
       const sample = region.locator('[data-hint]');
       await expect(sample).toHaveCount(1);
       await clean(page, `${mode}: guides, closed`);
@@ -304,7 +313,7 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
       expect(await fitsWidth(page), `${mode}: no sideways scroll`).toBe(true);
 
       await openApp(page, '/library/glossary');
-      await expect(page.locator('article')).toHaveCount(3);
+      await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
       await clean(page, `${mode}: glossary`);
       await page.getByRole('searchbox').fill('zzz');
       await expect(page.getByRole('status').first()).toBeVisible();
@@ -313,11 +322,11 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
     });
   }
 
-  test('the Glossary with nothing installed', async ({ page, diary }) => {
+  test('the Glossary of a fresh install, with the built-in glossary', async ({ page, diary }) => {
     void diary;
     await openApp(page, '/library/glossary');
-    await expect(page.getByText('No guide is installed')).toBeVisible();
-    await clean(page, 'empty');
+    await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
+    await clean(page, 'fresh install');
   });
 });
 
@@ -340,12 +349,12 @@ test.describe('offline', () => {
     );
     expect((await diary.importPack(guideZip())).ok()).toBe(true);
     await openApp(page, '/library/glossary');
-    await expect(page.locator('article')).toHaveCount(3);
+    await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
     // The service worker installs on the first visit; the app runs under it from the next load on.
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-    await expect(page.locator('article')).toHaveCount(3);
+    await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
     await expect
       .poll(async () =>
         page.evaluate(async () => {
@@ -363,7 +372,7 @@ test.describe('offline', () => {
     await expect(
       entry(page, 'tarot:arcana').getByRole('heading', { level: 3, name: 'Arcana' }),
     ).toBeVisible();
-    await expect(page.locator('article')).toHaveCount(3);
+    await expect(page.locator('article')).toHaveCount(GLOSSARY_TERMS);
     await context.setOffline(false);
   });
 });
