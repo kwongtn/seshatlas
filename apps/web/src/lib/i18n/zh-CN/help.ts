@@ -177,4 +177,16 @@ export default {
     '你回应连接请求之后，浏览器被送回的地址。它是应用注册时提供的。',
   'help.app.redirect-address.body':
     'Seshatlas 只会把你送到应用注册过的那个地址。如果服务器给出的是另一个地址，这个页面就留在原地。\n\n对于本机上的地址，默认任何端口都可以（运行服务器的人可以关掉这一点）；地址的其余部分必须完全一致。',
+
+  'help.app.age-encryption.term': 'age 加密',
+  'help.app.age-encryption.short':
+    '一种小巧、通用的文件加密方式，用一对密钥锁住文件。新的备份用你的公钥加密，只有你的私钥能打开。',
+  'help.app.age-encryption.body':
+    '服务器只保存**公钥**（以 age1 开头），由运行服务器的人通过 SESHATLAS_BACKUP_AGE_RECIPIENT 设置。私钥始终在你手里，所以磁盘或备份文件夹被偷走也读不出内容。\n\n请妥善保管私钥：没有它，加密的备份就打不开。你可以用 seshatctl 命令行工具或标准的 age 工具来打开。',
+
+  'help.app.mirror.term': '纯文件镜像',
+  'help.app.mirror.short':
+    '把你的日记存成数据文件夹里普通的 Markdown 和 YAML 文件，按需写出，夜间任务也会写。不用 Seshatlas 也能读。',
+  'help.app.mirror.body':
+    '它可以用来重建数据库，但它不是备份压缩包：备份是另外的文件，可以加密，而且不包含镜像。\n\n镜像文件是明文，所以任何能打开数据文件夹的人都能读到。',
 } satisfies Catalog<typeof en>;

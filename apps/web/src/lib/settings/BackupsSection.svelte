@@ -12,6 +12,7 @@
   import Skeleton from '../components/Skeleton.svelte';
   import Switch from '../components/Switch.svelte';
   import TextInput from '../components/TextInput.svelte';
+  import Hint from '../help/Hint.svelte';
   import { formatNumber, formatWhen, t } from '../i18n/index.svelte.js';
   import { toasts } from '../toast.svelte.js';
   import { formatBytes } from './ops.js';
@@ -103,6 +104,7 @@
       {s.encrypted ? t('ops.backups.encrypted') : t('ops.backups.plain')}
       {#if !s.encrypted}<span class="how">{t('ops.backups.plainHow')}</span>{/if}
     </span>
+    <Hint term="app:age-encryption" />
   </p>
   <div class="cluster">
     <Button icon="download" loading={running} onclick={runNow}>{t('ops.backups.run')}</Button>

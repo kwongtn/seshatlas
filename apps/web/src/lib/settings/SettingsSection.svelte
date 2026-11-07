@@ -3,23 +3,29 @@
   import type { Snippet } from 'svelte';
   import Button from '../components/Button.svelte';
   import { errorMessage } from '../errors.js';
+  import Hint from '../help/Hint.svelte';
   import { t } from '../i18n/index.svelte.js';
 
   interface Props {
     id: string;
     title: string;
     lead?: string | undefined;
+    /** A Beginner mode term (`app:...`) for an (i) beside the title (ADR-0080). */
+    help?: string | undefined;
     onsave?: ((form: HTMLFormElement) => void) | undefined;
     busy?: boolean;
     error?: unknown;
     children: Snippet;
   }
-  let { id, title, lead, onsave, busy = false, error = null, children }: Props = $props();
+  let { id, title, lead, help, onsave, busy = false, error = null, children }: Props = $props();
 </script>
 
 <section {id} class="section surface" aria-labelledby="{id}-h">
   <header>
-    <h2 id="{id}-h" tabindex="-1">{title}</h2>
+    <div class="heading">
+      <h2 id="{id}-h" tabindex="-1">{title}</h2>
+      {#if help}<Hint term={help} />{/if}
+    </div>
     {#if lead}<p class="lead">{lead}</p>{/if}
   </header>
   {#if onsave}
@@ -51,6 +57,11 @@
   }
   header {
     margin-bottom: var(--sp-4);
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
   }
   h2 {
     font-size: var(--fs-lg);

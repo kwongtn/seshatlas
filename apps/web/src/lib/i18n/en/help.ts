@@ -184,4 +184,16 @@ export default {
     'The address your browser is sent back to after you answer a connection request. The app gave it when it registered.',
   'help.app.redirect-address.body':
     'Seshatlas sends you only to the address the app registered. If the server answers with a different one, this page stays where it is.\n\nFor an address on your own computer, any port is accepted unless the operator turned that off; the rest of the address must match exactly.',
+
+  'help.app.age-encryption.term': 'Age encryption',
+  'help.app.age-encryption.short':
+    'A small, standard way to lock files with a pair of keys. New backups are locked with your public key; only your private key can open them.',
+  'help.app.age-encryption.body':
+    'The server holds only the **public** key, which starts with age1 and is set by whoever runs the server (SESHATLAS_BACKUP_AGE_RECIPIENT). The private key stays with you, so a stolen disk or backup folder cannot be read.\n\nKeep the private key safe: without it an encrypted backup cannot be opened. You open one with the seshatctl command line tool or the standard age tool.',
+
+  'help.app.mirror.term': 'Plain-file mirror',
+  'help.app.mirror.short':
+    'A copy of your diary as ordinary Markdown and YAML files in the data folder, written on request and by the nightly job. You can read it without Seshatlas.',
+  'help.app.mirror.body':
+    'It can rebuild the database, but it is not a backup archive: backups are separate files, can be encrypted, and do not contain the mirror.\n\nThe mirror files are plain text, so anyone who can open the data folder can read them.',
 };

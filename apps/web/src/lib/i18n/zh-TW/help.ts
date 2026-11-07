@@ -147,4 +147,14 @@ export default {
     '你回應連線請求之後，瀏覽器被送回的地址。它是應用註冊時提供的。',
   'help.app.redirect-address.body':
     'Seshatlas 只會把你送到應用註冊過的那個地址。如果伺服器給出的是另一個地址，這個頁面就留在原地。\n\n對於本機上的地址，預設任何埠都可以（執行伺服器的人可以關掉這一點）；地址的其餘部分必須完全一致。',
+  'help.app.age-encryption.term': 'age 加密',
+  'help.app.age-encryption.short':
+    '一種小巧、通用的檔案加密方式，用一對金鑰鎖住檔案。新的備份用你的公鑰加密，只有你的私鑰能開啟。',
+  'help.app.age-encryption.body':
+    '伺服器只儲存**公鑰**（以 age1 開頭），由執行伺服器的人通過 SESHATLAS_BACKUP_AGE_RECIPIENT 設定。私鑰始終在你手裡，所以磁碟或備份資料夾被偷走也讀不出內容。\n\n請妥善保管私鑰：沒有它，加密的備份就打不開。你可以用 seshatctl 命令列工具或標準的 age 工具來開啟。',
+  'help.app.mirror.term': '純檔案鏡像',
+  'help.app.mirror.short':
+    '把你的日記存成資料目錄裡普通的 Markdown 和 YAML 檔案，按需寫出，夜間任務也會寫。不用 Seshatlas 也能讀。',
+  'help.app.mirror.body':
+    '它可以用來重建資料庫，但它不是備份壓縮檔：備份是另外的檔案，可以加密，而且不包含鏡像。\n\n鏡像檔案是明文，所以任何能開啟資料目錄的人都能讀到。',
 } satisfies Record<string, string>;

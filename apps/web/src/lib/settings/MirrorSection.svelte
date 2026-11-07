@@ -26,7 +26,7 @@
   const COUNTS = ['readings', 'entities', 'packs', 'attachments', 'tombstones'] as const;
 </script>
 
-<SettingsSection id="mirror" title={t('settings.mirror.title')} lead={t('settings.mirror.lead')}>
+<SettingsSection id="mirror" title={t('settings.mirror.title')} lead={t('settings.mirror.lead')} help="app:mirror">
   <div class="cluster">
     <Button icon="download" loading={busy} onclick={run}>{t('settings.mirror.run')}</Button>
   </div>

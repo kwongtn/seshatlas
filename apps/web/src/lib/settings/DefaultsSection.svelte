@@ -164,6 +164,7 @@
         />
         <TextInput
           label={t('settings.defaults.maxTokens')}
+          help="app:tokens"
           hint={t('settings.defaults.maxTokensHint', { min: MIN_TOKENS, max: MAX_TOKENS })}
           error={tokensError}
           type="number"

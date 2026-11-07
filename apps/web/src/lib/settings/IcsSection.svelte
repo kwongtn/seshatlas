@@ -52,7 +52,7 @@
   }
 </script>
 
-<SettingsSection id="calendar" title={t('settings.ics.title')} lead={t('settings.ics.lead')}>
+<SettingsSection id="calendar" title={t('settings.ics.title')} lead={t('settings.ics.lead')} help="app:ics-feed">
   {#if url}
     <div class="url">
       <div class="grow">
