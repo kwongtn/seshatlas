@@ -3,12 +3,12 @@
 // added `methods/`). Every folder the packs package exports must be in the build's copy list.
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { decksDir, methodsDir, promptsDir, spreadsDir } from '@seshatlas/packs';
+import { decksDir, guidesDir, methodsDir, promptsDir, spreadsDir } from '@seshatlas/packs';
 import { expect, it } from 'vitest';
 
 it('the server build copies every built-in pack folder into dist', () => {
   const script = readFileSync(new URL('../../scripts/build.mjs', import.meta.url), 'utf8');
-  for (const dir of [decksDir, spreadsDir, methodsDir, promptsDir])
+  for (const dir of [decksDir, spreadsDir, methodsDir, promptsDir, guidesDir])
     expect(script, `build.mjs must copy '${basename(dir)}'`).toContain(`'${basename(dir)}'`);
 });
 

@@ -101,3 +101,13 @@ corepack pnpm --filter @seshatlas/cli seshatctl pack validate lenormand-backgrou
 Exit code `0` is ok, `1` warnings only, `2` errors (errors block the install). A guide that passes lists its **drafts**, per file, for sign-off. Without the installed packs the command cannot tell that a deck in
 `targets` is missing, or that a card key does not exist; the app checks that at install and warns (`GUIDE_TARGET_DORMANT`, `GUIDE_TARGET_RANGE`, `GUIDE_TARGET_KEY_UNKNOWN`) without refusing. Import the folder as a zip
 in **Settings > Packs** to install it. Examples that validate: `fixtures/packs/valid/guide-terms` and `guide-background`; the faults the validator refuses, one per folder: `fixtures/packs/invalid/guide-*`.
+
+## Built-in guides (for the project's own guides)
+
+The app's own guides live in `packages/packs/guides/<id>/`, in the layout above plus an `ATTRIBUTION.md` that lists every source and its licence (required for a built-in). They install at boot as `source: builtin`, like the built-in decks and methods: once for a given content, and a changed guide arrives as a new `version` beside the old one. The server build copies the folder into `dist/`, so a read-only image has them too. The decisions are in ADR-0082.
+
+- **One built-in guide per scope.** The merge chain names "the built-in guide of the scope", so a second one would never answer. Put the `background/` files of a tradition into its existing guide.
+- **The gate is `packages/packs/guides.test.ts`:** zero errors and zero warnings (the P2 lint included), also against the installed decks; a `review` mark on every term and entry; at least one source on every term; the same term ids in every locale; an `ATTRIBUTION.md`. `seshatctl pack validate packages/packs/guides/<id>` must say "valid" with no warnings.
+- **Every item ships as a draft.** `review: { status: draft, drafted_by: agent, date }`, until a person has read it and the item is changed to `reviewed` with `checked_by`.
+- **Write in `en` and `zh-CN` only.** `zh-TW` is converted for display; add a `zh-TW` file only for text that must stay in its own script (a classical quotation).
+- **Habits that worked in the first one (`tarot-glossary`):** one claim, one source you opened; define the word and stop; use the tradition's own word and say who uses which word; where authors differ, say so and name them; dictionary or encyclopaedia facts are restated, never copied; a quotation sits in `sources[].quote`, not in the text. The self-check table and the list of dropped terms are in `docs/handoffs/m83-pilot-status.md`.

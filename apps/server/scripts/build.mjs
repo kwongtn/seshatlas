@@ -45,7 +45,7 @@ const { metafile } = await build({
 await cp(join(root, 'drizzle'), join(dist, 'drizzle'), { recursive: true });
 // @seshatlas/packs resolves its folders next to the module that imports it, which is now dist/.
 const packs = dirname(require.resolve('@seshatlas/packs'));
-for (const dir of ['decks', 'spreads', 'methods', 'prompts'])
+for (const dir of ['decks', 'spreads', 'methods', 'prompts', 'guides'])
   await cp(join(packs, dir), join(dist, dir), { recursive: true });
 
 // The Swiss Ephemeris data files (ADR-0057) are read at run time from `ephemeris-data/` next to the bundle

@@ -2,12 +2,12 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readPackDir } from '@seshatlas/core/node';
-import { decksDir, methodsDir, promptsDir, spreadsDir } from '@seshatlas/packs';
+import { decksDir, guidesDir, methodsDir, promptsDir, spreadsDir } from '@seshatlas/packs';
 import type { AppContext } from '../context.js';
 import { installPackFiles } from './install.js';
 
-/** Decks first, so spreads and prompt packs can be checked against them. */
-export const BUILTIN_ROOTS = [decksDir, spreadsDir, methodsDir, promptsDir];
+/** Decks first, so spreads and prompt packs can be checked against them. Guides last: their targets only warn (ADR-0079). */
+export const BUILTIN_ROOTS = [decksDir, spreadsDir, methodsDir, promptsDir, guidesDir];
 
 export async function installBuiltins(app: AppContext, roots = BUILTIN_ROOTS): Promise<string[]> {
   const installed: string[] = [];

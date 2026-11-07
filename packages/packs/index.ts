@@ -12,3 +12,5 @@ export const spreadsDir: string = join(packsDir, 'spreads');
 export const methodsDir: string = join(packsDir, 'methods');
 /** One sub-directory per prompt pack, each holding a prompts.yaml. */
 export const promptsDir: string = join(packsDir, 'prompts');
+/** One sub-directory per built-in guide pack, each holding a guide.yaml, terms/ and optionally background/ (ADR-0082). */
+export const guidesDir: string = join(packsDir, 'guides');
