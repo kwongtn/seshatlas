@@ -5,7 +5,7 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { GuideList } from '@seshatlas/core';
+import type { GuideList, GuideTermsView } from '@seshatlas/core';
 import { guidesDir } from '@seshatlas/packs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
@@ -74,5 +74,14 @@ describe('built-in guides', () => {
     expect(probe).toMatchObject({ version: '1.1.0', builtin: true, latest: true });
     expect(s.ctx.packs.ofKind('guide').filter((r) => r.pack_id === 'probe-guide')).toHaveLength(2);
     expect((await c.get('/api/guides/probe-guide/1.0.0/terms/en')).status).toBe(200);
+  });
+
+  it('changed content under the same version replaces the installed built-in at the next boot', async () => {
+    const file = join(root, 'probe-guide', 'terms', 'en.yaml');
+    await writeFile(file, (await readFile(file, 'utf8')).replace('"Arcana"', '"Arcana, reworded"'));
+    expect(await installBuiltins(s.ctx, [root])).toEqual(['probe-guide@1.1.0']);
+    const terms = await c.ok<GuideTermsView>(c.get('/api/guides/probe-guide/1.1.0/terms/en'));
+    expect(terms.terms['tarot:arcana']?.term).toBe('Arcana, reworded');
+    expect(s.ctx.packs.ofKind('guide').filter((r) => r.pack_id === 'probe-guide')).toHaveLength(2);
   });
 });
