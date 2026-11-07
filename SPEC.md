@@ -34,7 +34,7 @@ Tarot is the first-class method. Lenormand, oracle decks, runes, playing cards, 
 | Layer | Responsibility | Representative features |
 |---|---|---|
 | **Record** | Capture the physical act faithfully | New-reading wizard, card picker, rotation dial, jumpers/clarifiers, photo attachment, paste-back of LLM interpretations, follow-ups |
-| **Structure** | Everything as data | Deck packs, meaning overlays, spread packs, orientation models, entities (people, properties, projects), method packs, prompt packs |
+| **Structure** | Everything as data | Deck packs, meaning overlays, spread packs, orientation models, entities (people, properties, projects), method packs, prompt packs, guide packs |
 | **Serve** | Get context out, with provenance | Context bundle export (Markdown + JSON), structured trailer parsing, prompt composer, MCP server (tools, resources, prompts), skill file, statistics |
 
 ### 1.3 What makes it different
@@ -55,7 +55,7 @@ Tarot is the first-class method. Lenormand, oracle decks, runes, playing cards, 
 
 **P3 — Observations are immutable facts; interpretations are appended.** Raw observations (card identity, rotation in degrees, timestamps, photos) are stored as entered. Derived labels (orientation band, 农历 date, moon phase) are computed from observations and MUST be recomputable losslessly after configuration changes. Corrections to a reading create a new revision (§5.13); interpretations reference the revision they were produced against.
 
-**P4 — Everything is data.** Decks, cards, meanings, spreads, orientation models, method data and prompt blocks are packs (§6): directories or zip files of YAML plus assets, validated by JSON Schema (Appendix A). Built-in content is shipped as packs and loaded through the same code path as user packs.
+**P4 — Everything is data.** Decks, cards, meanings, spreads, orientation models, method data, prompt blocks and guide text (§6.10) are packs (§6): directories or zip files of YAML plus assets, validated by JSON Schema (Appendix A). Built-in content is shipped as packs and loaded through the same code path as user packs.
 
 **P5 — Local-first; files are the backup.** The system is self-hostable in a single container. A plain-file mirror (Markdown with YAML front matter + YAML packs + image files, §14.3) MUST be sufficient to rebuild the database from scratch, and `seshatctl import mirror` MUST do so.
 
@@ -109,11 +109,13 @@ Rationale: the app can keep the person present for every write, but it cannot ma
 | **Orientation model** | Deck-level rule that maps rotation degrees to an orientation key (`upright`, `reversed`, user-defined bands). |
 | **Band** | One degree range in a banded orientation model. |
 | **Overlay** | A pack that patches meanings (and optionally position-specific meanings) of a target deck. |
-| **Pack** | Any installable unit of content: deck, overlay, spread, method, prompts. |
+| **Pack** | Any installable unit of content: deck, overlay, spread, method, prompts, guide. |
 | **Method pack** | The pack of a method (§6.6). Several method packs MAY serve one adapter; the person chooses the active one, and a reading records the pack it was saved with. |
 | **Chart-data pack** | A method pack for `ziwei`, `bazi` or `western-astrology` whose YAML files hold calculation tables (亮度, 辅星, 杂曜, 四化, 十神, aspects, orbs, bodies) and named schools (§12.8). |
 | **School** | A named combination of tables and conventions in a chart-data pack (e.g. 紫微 `zhongzhou`, 八字 `classic-names`). The person picks one; the chart records it. |
 | **Personal annotation** | A private name, note or review flag the person puts on any pack content (card, deck, spread, position, hexagram, trigram, method) without editing the pack (§6.4). |
+| **Guide pack** | The pack of words about a tradition (§6.10): glossary terms (what a word is) and background entries (where a thing comes from, with sources). Never interpretation (P2). Several guide packs MAY serve one scope; the person chooses the active one. |
+| **Beginner mode** | A setting, off by default, that adds small (i) buttons with a short explanation of a term and a collapsed Background on cards, decks, spreads and methods. The text comes from guide packs (§6.10) and the app's own help (§16, M8). |
 | **Entity** | A person, property, project, pet, event or organisation the user keeps context about; may be a querent or a mention. |
 | **Querent** | The person the reading is for (`self` or an Entity). |
 | **Interpretation** | Text about a reading authored by a human or an LLM, stored with provenance. Agent-written interpretations stay pending until accepted (P10). |
@@ -329,7 +331,7 @@ Data model in §10.3; stored as a prompt pack (§6.7) so they are portable.
 | **AuditEvent** | `id, actor (user\|mcp:<client_id>\|system), action, target_type, target_id, details, created_at`. |
 | **PackInstall** | `pack_id, version, kind, source (builtin\|import\|user), installed_at, enabled, checksum`. |
 | **PersonalAnnotation** | `id, kind (card\|deck\|spread\|position\|hexagram\|trigram\|method), pack_id, ref, locale (null = every language), name?, note?, review (none\|needs_review\|approved), review_note?, created_at, updated_at, deleted_at`. The person's private marginalia on pack content (§6.4); one per `(kind, pack_id, ref, locale)`. |
-| **Settings** | user profile: name, default `tz`, locale chain and card language, default deck/spread, redaction defaults and options (`keep_birth_data`, `keep_locations`, `coarsen_dates`, `redact_unlinked_names`), the active method pack per adapter (`method_packs`, §6.6), chart choices (`charts`, §12.8), the MCP switch (default off, §11.1), MCP clients and their scopes. |
+| **Settings** | user profile: name, default `tz`, locale chain and card language, default deck/spread, redaction defaults and options (`keep_birth_data`, `keep_locations`, `coarsen_dates`, `redact_unlinked_names`), the active method pack per adapter (`method_packs`, §6.6), chart choices (`charts`, §12.8), Beginner mode (`beginner_mode`, default off, and `help_asked_at`, the time the first-run question was answered, §6.10), the active guide pack per scope (`guide_packs`, §6.10), the MCP switch (default off, §11.1), MCP clients and their scopes. |
 
 ### 5.14 Statistics (definitions)
 
@@ -349,7 +351,7 @@ All statistics are computed over a filter `{ method?, deck?, canonical?, querent
 
 ### 6.1 Common rules
 
-- A pack is a directory, or a `.zip` of that directory, with a manifest file at its root named by kind: `deck.yaml`, `overlay.yaml`, `spread.yaml`, `method.yaml`, `prompts.yaml`. A `pack.yaml` MAY wrap several packs (`contents: [ { kind, path } ]`).
+- A pack is a directory, or a `.zip` of that directory, with a manifest file at its root named by kind: `deck.yaml`, `overlay.yaml`, `spread.yaml`, `method.yaml`, `prompts.yaml`, `guide.yaml`. A `pack.yaml` MAY wrap several packs (`contents: [ { kind, path } ]`).
 - Every manifest starts with `schema: seshatlas/<kind>/v1`, `id`, `version` (semver), `name` (i18n), `license`.
 - Optional common fields: `description`, `publisher`, `authors[]`, `homepage`, `locales[]`, `requires[] ({ id, range })`, `private` (boolean), `export_policy`.
 - `export_policy` defaults: `{ share_pack: true, images_in_bundle: false, meanings_in_bundle: true }`. Imported commercial decks SHOULD be installed with `share_pack: false`.
@@ -610,7 +612,7 @@ Variables use double-brace syntax (`{{tone}}`, `{{reading.question}}`, `{{entity
 
 - Schemas live in `schemas/*.json` (generated from Zod in `packages/core`) and are the published contract.
 - `seshatctl pack validate` exit codes: `0` ok, `1` warnings only, `2` errors.
-- Semantic checks beyond schema: unique `cards[].key`; canonical keys valid for `system`; `tarot-78` decks have exactly 78 cards unless `structure.extras` lists additions; band tiling; image files exist (or `images` absent); spread position keys unique; `requires` satisfiable; overlays reference existing card keys (warning if the target deck is not installed).
+- Semantic checks beyond schema: unique `cards[].key`; canonical keys valid for `system`; `tarot-78` decks have exactly 78 cards unless `structure.extras` lists additions; band tiling; image files exist (or `images` absent); spread position keys unique; `requires` satisfiable; overlays reference existing card keys (warning if the target deck is not installed); for guide packs, the checks of §6.10.
 - Two packs with the same `id` and different `publisher` are different packs only if namespaced; identical unnamespaced ids conflict and the import MUST ask (replace / keep both by renaming the import with a suffix).
 - Minor/patch upgrades of a deck keep card keys stable (validator warns on removed keys; readings referencing removed keys render with a "key missing in vX" badge but never lose data).
 
@@ -620,6 +622,163 @@ Variables use double-brace syntax (`{{tone}}`, `{{reading.question}}`, `{{entity
 - Default built-in deck is Rider–Waite–Smith (1909). Pamela Colman Smith died in 1951, so the imagery is in the public domain in the United States (published 1909) and in life+70 jurisdictions since 2022. Ship it with `export_policy.share_pack: true`.
 - For imported commercial decks the UI MUST default `export_policy.share_pack: false` and `images_in_bundle: false`, and explain why in one line.
 - Bundles never include images unless `images_in_bundle: true` (and then only as attachments the LLM client can read, never embedded base64 in Markdown).
+
+### 6.10 Guide pack
+
+A guide pack carries **words about a tradition**: what a term is, and where a thing comes from. Beginner mode (§16, M8) shows them on request, as a short explanation behind a small (i) button and as a collapsed "Background" with history and sources. A guide is reference content. It never carries interpretation (P2): it says what a word means in the tradition and where a thing came from, never what a card, star or placement means for this person. Meanings stay in deck packs (§6.2) and overlays (§6.4).
+
+Directory layout:
+
+```text
+lenormand-background/
+  guide.yaml
+  ATTRIBUTION.md              # optional, recommended
+  terms/
+    en.yaml
+    zh-CN.yaml
+  background/
+    en.yaml
+    zh-CN.yaml
+  lessons/                    # reserved for M8.5; M8 does not read it
+```
+
+A guide has `terms/`, `background/` or both, and no images. `lessons/` and `sandbox/` are reserved for the optional lesson and sample-person files of milestone M8.5 (`docs/ideas/m8-5-learners-section.md`); M8 does not read them, and the validator warns that it ignores any file found there. A `pack.yaml` MAY ship a guide with the deck it explains (`contents: [ { kind: deck, path: ./deck }, { kind: guide, path: ./guide } ]`). The pack limits of the loader apply (a text file is at most 4 MiB).
+
+`guide.yaml` fields:
+
+| Field | Required | Notes |
+|---|---|---|
+| `schema` | yes | `seshatlas/guide/v1` |
+| `id`, `version`, `name`, `license` | yes | Common rules (§6.1). `license.spdx` is required (§6.9). |
+| `scope` | yes | What the guide is about. Built-in scopes: `app` (the app's own concepts), `tarot`, `lenormand`, `runes`, `playing-cards`, `iching`, `ziwei`, `bazi`, `western-astrology`, `spreads`. Any other lowercase id is a custom scope. The person chooses one active guide per scope (below). |
+| `namespaces` | no | The term namespaces this guide defines. Default `[<scope>]`. A built-in guide for a chart scope lists its own (for example `planet`, `sign` and `aspect` for `western-astrology`). |
+| `locales` | yes | Locales that have a `terms/<locale>.yaml` or a `background/<locale>.yaml`. |
+| `targets[]` | no | `{ kind: deck \| spread \| method, id, range? }`: the packs the backgrounds are about; `range` is a semver range of that pack. Every pack that a background entry names MUST be listed. |
+| `description`, `publisher`, `authors[]`, `homepage`, `private`, `export_policy`, `requires[]` | no | Common fields (§6.1). |
+
+`terms/<locale>.yaml`:
+
+| Field | Notes |
+|---|---|
+| `schema` | `seshatlas/guide-terms/v1` |
+| `guide`, `locale` | The guide's `id`, and the locale of this file (it MUST equal the file name). |
+| `terms.<id>` | One entry per term id. `term`: the word as printed, 1 to 80 characters. `short`: 1 to 200 characters of plain text on one line. `body`: optional, up to 1,200 characters, Markdown subset. `aliases[]`: other spellings, up to 20, each up to 80 characters. `see[]`: up to 20 term ids of the same guide. `sources[]`, `review`: below. |
+
+`background/<locale>.yaml`:
+
+| Field | Notes |
+|---|---|
+| `schema` | `seshatlas/guide-background/v1` |
+| `guide`, `locale` | As above. |
+| `entries[]` | `id` (unique in the file, `^[a-z0-9][a-z0-9-]{0,62}$`, so that locales can be matched), `target`, `title` (1 to 80 characters, plain text), `kind`, `certainty`, `body` (1 to 2,000 characters, Markdown subset), `sources[]` (at least one) and `review`. |
+
+An entry's `target` is `{ kind: deck, id }`, `{ kind: card, deck, key }`, `{ kind: spread, id }`, `{ kind: position, spread, key }`, `{ kind: method, id }` or `{ kind: term, id }` (a background about a glossary term). Its `kind` is one of `history`, `provenance`, `culture`, `iconography` (what is drawn), `etymology` and `method` (how the tradition lays or casts). There is no `meaning` and no `advice`. Its `certainty` is shown to the person with the entry: `documented` (sources show it), `traditional` (told, not shown), `disputed` (sources disagree: the entry states the positions and who holds them, and at least one source has `reports_dispute: true`) or `unknown` (no origin is known, and the entry says so).
+
+**Sources.** `sources[]` items are `cite` (1 to 300 characters), `url` (https only), `accessed` (a date written `"YYYY-MM-DD"`, only with a `url`), `quote` (up to 300 characters, only with `quote_license`, which is `public-domain` or an SPDX identifier) and `reports_dispute`. A cite names the edition and the page or section, or a URL with the date it was read. A quotation is short, and a pack never copies a published text.
+
+**Review.** `review` is `{ status: draft | reviewed, drafted_by: agent | human, checked_by?, date }`. `reviewed` needs `checked_by` (a name) and the date of the sign-off. A term or entry whose status is `draft` is shown with a "Draft, not yet reviewed" badge. A guide without `review` shows no badge; every term and entry of a built-in guide MUST carry it (a repository test, not a validator rule).
+
+**Term ids.** A term id is `<namespace>:<name>`: a lowercase ASCII namespace (`^[a-z][a-z0-9-]*$`) and a name of 1 to 80 characters without white space, `:`, `/`, `?` or `#`, so Chinese names are allowed. Examples: `tarot:arcana`, `planet:mars`, `ziwei-star:紫微`. A guide defines only ids whose namespace is in its `namespaces`. The scope of an id is the scope of the guide that lists its namespace. A YAML key that contains `:` may need quotes.
+
+**Markdown subset.** `body` is Markdown restricted to paragraphs, emphasis, strong, bulleted and numbered lists, blockquotes and links. A link is `https` (a plain `http` link is allowed with a warning). There is no HTML (a `<` that starts a tag is an error), no heading, image, table or code, no `mailto:` or other scheme, and no autolink: a bare URL is plain text. The renderer never inserts raw HTML, and a link opens with `rel="noopener noreferrer"`. `term`, `short`, `title` and `cite` are plain text. Limits count Unicode characters, so a Chinese text of 80 characters is within 80.
+
+**One active guide per scope.** Several guides can serve one scope and install side by side under their own ids. The person chooses the **active** guide of each scope in Settings (`guide_packs.active[scope]`, the same shape as `method_packs`, §6.6). With no choice, the default is the built-in guide of the scope, else the first enabled guide of the scope. Importing, replacing or updating a guide never changes the choice, and no MCP client can change it.
+
+**Which guide answers.** The answer is found per term id and per entry target: the active guide of the scope first, then the built-in guide of the scope; if neither has it, nothing is shown (no (i), no Background). The text names the guide that supplied it. The scope of an entry target is the scope of the pack it names: the `system` of a deck, `spreads` for a spread or position, the `adapter` of a method, the scope of the namespace for a term. For the scope `app`, the interface catalogs come last: explanations of the app itself are interface text and live there, and a guide of that scope MAY replace them. Guide text follows the content chain of §14.5 (the interface language, then `en`, then the first language in `locales`); a Simplified text is converted for `zh-TW`, and a `zh-TW` file, which MAY be partial, wins. A reading does not record a guide: replacing or removing one changes only what is shown.
+
+**What a guide may say (P2).** A **term** says what a word or sign is: the literal gloss of a name (夫妻宫, the "spouse palace"), its place in a structure, how it is counted or placed. A **background entry** says where a thing comes from, who made it and how it was used: a claim about the past or a tradition, with a source. A symbol is explained only as an attributed report ("Waite wrote that the dog stands for ..."), with the citation, never in the app's voice. A guide never says what a card, star, house or placement means for this person, never predicts or advises, and never judges (good, bad, strong, weak, lucky). The traditional subject matter of a house or palace and the "nature" of a star are the tradition's interpretation: they belong to a deck's `meanings` or an overlay, written by a person. A test for each sentence: would it be equally true for anyone who draws or charts this? If it changes with the person, it is interpretation. Guide text is reference content, not the record: it is never added to a bundle, an export, a statistic or any MCP tool or resource response (P7); there is no write path to it from MCP and nothing in it is `pending` (P10); the app does not record which terms or backgrounds a person opens; and it never picks, orders or rotates a term or background to show (P1).
+
+**Validation.** `seshatctl pack validate` checks a guide as follows; errors block install, warnings do not.
+
+- Errors: the schemas (Appendix A.12 to A.14); `guide` equals the manifest `id`, `locale` equals the file name, every file's locale is in `locales` and every listed locale has a `terms` or a `background` file; term and entry ids are unique in a file; the namespace of every term id is in `namespaces`; the limits; the Markdown subset; every `see` id is defined in the same terms file, and every `term` target in the terms file of the same locale; every pack named by a `deck`, `card`, `spread`, `position` or `method` target is in `targets`.
+- Warnings (exit code `1`, §6.8): a pack in `targets` that is not installed (the guide stays dormant for it, as an overlay does), an installed pack outside its `range`, a `card` or `position` key the installed pack does not have; locale parity, that is, an id present in one locale and missing in another (a `zh-TW` file is left out, because it MAY be partial); a plain `http` link; a namespace listed by guides of two scopes (the built-in guide wins); a file in `lessons/` or `sandbox/`; and the **P2 lint**.
+- The P2 lint is a heuristic, not a proof: it catches a slip, not an intention. It looks in `term`, `short`, `title` and `body` (not in `sources[].quote`) for the second person ("you", "your", 你), predictive modals ("will", "should") and value words ("lucky", "favourable", 吉, 凶), from a word list per locale that the validator holds and can change without a schema change.
+- Built-in guides MUST validate with no errors and no warnings.
+
+Examples (illustrative; the history in the second one is the pack author's draft and has not been checked against its sources). A glossary guide:
+
+`packs/guides/tarot-terms/guide.yaml`:
+
+```yaml
+schema: seshatlas/guide/v1
+id: tarot-terms
+version: 1.0.0
+name: { en: "Tarot terms" }
+description: { en: "What the words of the tarot are. Not what a card means." }
+license: { spdx: "CC0-1.0" }
+scope: tarot
+locales: [en]
+```
+
+`packs/guides/tarot-terms/terms/en.yaml`:
+
+```yaml
+schema: seshatlas/guide-terms/v1
+guide: tarot-terms
+locale: en
+terms:
+  tarot:arcana:
+    term: "Arcana"
+    short: "The two groups of a tarot deck: the 22 major arcana and the 56 minor arcana. From the Latin arcanum, a secret or mystery."
+    body: |
+      *Arcana* is the plural of the Latin *arcanum*, a secret or mystery.
+
+      A standard 78-card tarot deck has two groups:
+
+      - the **major arcana**: 22 named cards, numbered 0 to 21;
+      - the **minor arcana**: 56 cards in four suits.
+    aliases: ["arcanum"]
+    see: ["tarot:major-arcana", "tarot:minor-arcana"]
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  tarot:major-arcana:
+    term: "Major arcana"
+    short: "The 22 named and numbered cards of a standard tarot deck, 0 to 21, which belong to no suit."
+    see: ["tarot:arcana"]
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  tarot:minor-arcana:
+    term: "Minor arcana"
+    short: "The 56 suit cards of a standard tarot deck: four suits, each with ten numbered cards (ace to ten) and four court cards."
+    see: ["tarot:arcana"]
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+```
+
+A background guide for one deck:
+
+`packs/guides/lenormand-background/guide.yaml`:
+
+```yaml
+schema: seshatlas/guide/v1
+id: lenormand-background
+version: 1.0.0
+name: { en: "Petit Lenormand: history and sources" }
+license: { spdx: "CC0-1.0", note: "Own words; short quotations only." }
+scope: lenormand
+locales: [en]
+targets:
+  - { kind: deck, id: petit-lenormand-36 }
+```
+
+`packs/guides/lenormand-background/background/en.yaml`:
+
+```yaml
+schema: seshatlas/guide-background/v1
+guide: lenormand-background
+locale: en
+entries:
+  - id: name-origin
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "Where the deck's name comes from"
+    kind: provenance
+    certainty: disputed
+    body: |
+      The 36-card pack now called Petit Lenormand goes back to a card game, *Das Spiel der Hoffnung* (the Game of Hope), published in
+      Nuremberg in 1799. Marie Anne Lenormand (1772 to 1843) was a well-known Paris fortune-teller. Her name was attached to the deck
+      later; no source known to the pack author shows that she designed it.
+    sources:
+      - { cite: "Pack ATTRIBUTION.md, petit-lenormand-36 (Hechtel, Nuremberg, 1799)" }
+      - { cite: "German Wikipedia, 'Lenormandkarten'", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-05", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-06" }
+```
 
 ---
 
@@ -2532,7 +2691,7 @@ Divination libraries (verify licences at install; record in `ATTRIBUTION.md`):
 
 SQLite tables (one database file under `SESHATLAS_DATA_DIR/db.sqlite`):
 
-`users` (single row in v1), `settings`, `readings`, `placements`, `casts` (or JSON column on readings), `revisions`, `interpretations`, `predictions`, `followups`, `entities`, `entity_stories`, `entity_links`, `attachments`, `context_snapshots`, `packs` (installed packs: id, version, kind, source, checksum, enabled, manifest JSON), `pack_overlays` (resolved personal overlay state), `tags`, `reading_tags`, `entity_tags`, `export_records`, `audit_events`, `oauth_clients`, `oauth_grants`, `oauth_tokens`, `saved_filters`. Added while building: `user_annotations` (personal annotations, §6.4), `user_prompts` (the personal prompt pack, §10.3), `permission_requests` and `client_scope_usage` (step-up permission requests and per-scope use, §11.1). The `settings` row also carries the MCP switch (`mcp_enabled`, default off); the chart choices (`charts`), the active method pack per adapter (`method_packs`) and the redaction options are groups of the settings document (§5.13). `readings.method_pack` records the pack a reading was saved with (§5.3) and `export_records.chart_ref` marks the copy of a chart (§5.13).
+`users` (single row in v1), `settings`, `readings`, `placements`, `casts` (or JSON column on readings), `revisions`, `interpretations`, `predictions`, `followups`, `entities`, `entity_stories`, `entity_links`, `attachments`, `context_snapshots`, `packs` (installed packs: id, version, kind, source, checksum, enabled, manifest JSON), `pack_overlays` (resolved personal overlay state), `tags`, `reading_tags`, `entity_tags`, `export_records`, `audit_events`, `oauth_clients`, `oauth_grants`, `oauth_tokens`, `saved_filters`. Added while building: `user_annotations` (personal annotations, §6.4), `user_prompts` (the personal prompt pack, §10.3), `permission_requests` and `client_scope_usage` (step-up permission requests and per-scope use, §11.1). The `settings` row also carries the MCP switch (`mcp_enabled`, default off); the chart choices (`charts`), the active method pack per adapter (`method_packs`), the active guide pack per scope (`guide_packs`) and the redaction options are groups of the settings document (§5.13), and `beginner_mode` and `help_asked_at` are fields of it. `readings.method_pack` records the pack a reading was saved with (§5.3) and `export_records.chart_ref` marks the copy of a chart (§5.13).
 
 - Flexible payloads (`cast`, `structured`, `snapshot.payload`, `correspondences`) are JSON columns with generated columns for indexed fields.
 - FTS5 tables: `readings_fts(question, context_notes)`, `interpretations_fts(body)`, `entities_fts(name, aliases, summary, stories)`, `cards_fts(names in all locales, keywords)`; tokenizer `trigram` (CJK-safe) with `unicode61` fallback.
@@ -2560,6 +2719,7 @@ mirror/
     spreads/<id>@<version>/spread.yaml
     prompts/<id>@<version>/prompts.yaml
     methods/<id>@<version>/...
+    guides/<id>@<version>/...
   cases/
     2026-11-06-alex-tan-birth-time.md      # one rectification case: YAML front matter + the person's answers
   attachments/<sha256[0:2]>/<sha256>.<ext>
@@ -2653,7 +2813,7 @@ This is a summary for the implementing agent, not legal advice; `docs/LICENSING.
 - Charts (§12.4–12.8): the same input gives the same bytes; 八字 pillars and the 紫微 palaces against an independent oracle written in the test; Western longitudes against JPL Horizons and houses against published charts and an independent Placidus; the built-in chart-data packs change nothing when applied; the chart privacy gate (§10.5) over every profile and option for the bundle, the variables, the copy and MCP.
 
 **Packs**
-- Every built-in pack and the §7 examples validate with zero errors; negative fixtures (overlapping bands, missing `upright`, duplicate card keys, bad canonical key, 77-card `tarot-78` deck, spread with duplicate position keys) fail with specific error codes.
+- Every built-in pack and the §7 examples validate with zero errors; negative fixtures (overlapping bands, missing `upright`, duplicate card keys, bad canonical key, 77-card `tarot-78` deck, spread with duplicate position keys) fail with specific error codes. Guide packs (§6.10) add negative fixtures for an HTML tag in a body, a source URL that is not https, an unresolved `see` or `target`, a `disputed` entry without a source that reports the dispute, a `reviewed` item without a name and text over its limit, and fixtures for the P2 lint; every built-in guide validates with zero warnings.
 
 **Contract**
 - OpenAPI schema tests for the REST API.
@@ -2693,7 +2853,7 @@ This is a summary for the implementing agent, not legal advice; `docs/LICENSING.
 | **M6 Charts** (built) | 紫微斗数 provider + prompt variables, Western astrology (planets/signs/aspects), 八字 | Provider snapshots deterministic; variables render in the owner's 紫微 template |
 | **M6.1 Chart choices** (built) | Swiss Ephemeris (AGPL) houses and Western options; 紫微/八字 schools; YAML chart-data packs (§12.8); AGPL-3.0 (§14.9) | Houses and angles agree with published charts; the built-in chart-data packs change nothing when applied and a swapped table changes only what it lists; every chart egress passes the gate of §10.5 |
 | **M7 Chart images** | Static and interactive SVG charts (紫微斗数, Western natal, 八字), exports as SVG/PNG/PDF, shown on person profiles, chart style packs | Deterministic SVG snapshots; exports respect the chart privacy gate; axe and keyboard tests pass; export recorded |
-| **M8 Beginner mode** | A toggle: info icons with accessible tooltips throughout; backstories for cards, spreads and methods as pack content (glossary packs); en, zh-CN, zh-TW | Toggle off shows no helper UI; tooltips keyboard-reachable; no app-written interpretation (P2) |
+| **M8 Beginner mode** | A toggle, off by default and asked once at the end of first-run setup: small (i) buttons that open a short explanation of a term (a toggletip: click, tap, Enter or Space; no hover and no `title`), a glossary page that is always reachable, and a collapsed Background (history and sources, each entry with its certainty) on cards, decks, spreads and methods. Explanations of the app itself stay in the interface catalogs. Terms of a tradition and backstories are content of a new pack kind, the guide pack (§6.10, Appendix A.12 to A.14): several per scope, the person chooses, validated with a P2 lint; the built-in guides are written in `en` and `zh-CN` (`zh-TW` converted) by an agent from cited sources and shown as drafts until the owner signs off each tranche. Built in the slices M8.0 to M8.6 of its plan (`docs/ideas/m8-beginner-mode.md`): switch and (i); guide kind; app help; card-tradition glossaries; chart glossaries; backgrounds in two tranches | Toggle off shows no helper UI and makes no guide request; every (i) is keyboard-reachable, announces its text and keeps focus; at most 8 (i) per route at 1280 px; an invalid guide is refused with a code and the built-in guides validate with zero warnings; every background entry has a source and a certainty; guide text never enters a bundle, an export or an MCP response; no app-written interpretation (P2) |
 | **M8.5 Learners' section** | A separate Learn section. A sandbox with fictional sample charts by default (a real person only as an explicit opt-in); sliders for date, time, time zone, latitude and longitude that redraw the Western wheel, with a ghost of the committed chart, aspect fades and a readout that marks what changed; a layered time stack for 紫微斗数 (大限, 小限, 流年, 流月, 流日, 流时) and 八字 (大运, 流年, 流月, 流日, 流时) with 四化 and pillar relations, plus optional finer layers 流分 and 流秒, off by default (an extension by analogy, labelled as not in common use, with a toggle and a granularity selector); the default scene time is now, and the scene follows the real clock live while the detail layers are on; every input optional, the granularity adapts to what is given; optional lesson files in M8's guide pack kind (mechanics only, several per area, the person chooses); saved scenes are not in v1; reuses the M7 renderers and the M8 hints; en, zh-CN, zh-TW. Plan: `docs/ideas/m8-5-learners-section.md` | Interpolated positions agree with the server (Swiss) within 0.001 degrees (bodies) and 0.002 (angles, cusps); deterministic SVG snapshots; every control has a numeric twin, keyboard and screen-reader support, reduced motion honoured; nothing is written to the record or sent out; no app-written interpretation (P2) |
 | **MRE Reverse engineer** | Birth-time rectification. A saved, resumable case; every input optional and any combination accepted, even very little. Hard-fact narrowing first (date ranges, 时辰, a remembered time of day, sunrise and sunset from a given place, known pillars or chart facts, 起运 age, gender); soft life-event techniques second, as re-ranking only. The output is a ranked list of time windows with their support, never a single time and never a probability. Location is an input, never an output. An optional adaptive question bank (pack data of the `rectification` adapter, §6.6; several may be installed, the person chooses) with a review screen. It runs in a browser Web Worker where possible, else on the server, with a setting to disable server-side compute, and always shows a warning and a compute-time estimate first. Adopting a result into a person is an explicit act that records provenance and an optional reliability rating (§5.9). MRE can start after M6.1; its place in the order relative to M9 is for the owner to set (the plan, `docs/ideas/mre-reverse-engineer.md`, recommends after M8.5) | Golden synthetic cases: the true time always stays inside the candidate set, adding a true fact never enlarges it, and the order of answers does not change the result; a saved case reloads identically; the browser and server runners give identical candidate sets; no LLM egress except through the gate of §10.5 |
 | **M9 Professional** | Clients, sessions, reports, consent flow, retention, subject access, audit UI | Report PDF generated; subject export/delete E2E passes |
@@ -2701,7 +2861,7 @@ This is a summary for the implementing agent, not legal advice; `docs/LICENSING.
 | **M10 Hardening** | Offline write queue, Helm chart, encrypted backups, photo recognition as suggestions, OAuth client ID metadata documents (CIMD) and DPoP sender-constrained tokens (§11.1) | Performance targets in §14.6 met |
 | **M11 Optional PostgreSQL** (planned, not built) | Parked by the owner on 2026-11-05, planned again on 2026-11-06. SQLite stays the default. A safe migration pathway from SQLite to PostgreSQL is required and is maintained for the life of the project; design and portability rules in `docs/ideas/m11-postgres.md` | To be set with the owner; the plan's slices carry their own checks, and a CI guard keeps the migration pathway working |
 
-Numbering: on 2026-11-06 the milestones after M6 were renumbered. The former M7 Professional is M9 and the former M8 Hardening is M10; M7, M8, M11 and MU are new, and multi-user moved out of hardening into MU. Later on 2026-11-06 the owner put MU after M9 (it had been recommended before M9), accepted all defaults of the M7 and M8 plans (neither is started) and planned M11 again (see its row). Also on 2026-11-06, M8.5 (learners' section) and MRE (reverse engineer) were added; neither is started. Status on the same day: M0 to M6.1 are built (`docs/IMPLEMENTATION.md`); manual acceptance that needs the owner's own hardware or accounts (hosted LLM clients for M4, a real phone, a Linux host) is still to be done.
+Numbering: on 2026-11-06 the milestones after M6 were renumbered. The former M7 Professional is M9 and the former M8 Hardening is M10; M7, M8, M11 and MU are new, and multi-user moved out of hardening into MU. Later on 2026-11-06 the owner put MU after M9 (it had been recommended before M9), accepted all defaults of the M7 and M8 plans (neither is started) and planned M11 again (see its row). Also on 2026-11-06, M8.5 (learners' section) and MRE (reverse engineer) were added; neither is started. The build slices of M8 are named M8.0 to M8.6 in its plan (`docs/ideas/m8-beginner-mode.md`); they are steps of the M8 milestone, not milestones, and the slice called M8.5 there (backgrounds, tranche 1) is not the Learners' section. Status on the same day: M0 to M6.1 are built (`docs/IMPLEMENTATION.md`); manual acceptance that needs the owner's own hardware or accounts (hosted LLM clients for M4, a real phone, a Linux host) is still to be done.
 
 ---
 
@@ -3492,7 +3652,264 @@ Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `m
 
 ### A.11 Checking the examples
 
-`validate_spec_blocks.py` (delivered alongside this document; keep it at `docs/spec/validate_spec_blocks.py`) parses every fenced YAML/JSON block in this file, validates each pack example against the schema matching its `schema:` field, and runs the semantic checks (band tiling, unique keys, Lenormand inset uniqueness, I Ching fixtures). It MUST pass before this document is edited further; the same checks belong in `seshatctl pack validate`.
+`validate_spec_blocks.py` (delivered alongside this document; keep it at `docs/spec/validate_spec_blocks.py`) parses every fenced YAML/JSON block in this file, validates each pack example against the schema matching its `schema:` field, and runs the semantic checks (band tiling, unique keys, Lenormand inset uniqueness, I Ching fixtures). The guide examples of §6.10 are checked the same way, against A.12 to A.14; the guide checks that a schema cannot express (unique ids, resolving `see` and `target`, the Markdown subset, locale parity, the P2 lint) belong to `seshatctl pack validate` only. It MUST pass before this document is edited further; the same checks belong in `seshatctl pack validate`.
+
+### A.12 `guide.v1.json` (guide pack manifest, and the definitions the other two guide files share)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/guide.v1.json",
+  "title": "Guide pack manifest (guide.yaml); also holds the definitions the terms and background files share",
+  "type": "object",
+  "required": ["schema", "id", "version", "name", "license", "scope", "locales"],
+  "properties": {
+    "schema": { "const": "seshatlas/guide/v1" },
+    "id": { "$ref": "common.v1.json#/$defs/packId" },
+    "version": { "$ref": "common.v1.json#/$defs/semver" },
+    "name": { "$ref": "common.v1.json#/$defs/i18n" },
+    "description": { "$ref": "common.v1.json#/$defs/i18n" },
+    "publisher": { "type": "string" },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "homepage": { "type": "string", "format": "uri" },
+    "license": { "$ref": "common.v1.json#/$defs/license" },
+    "private": { "type": "boolean", "default": false },
+    "export_policy": { "$ref": "common.v1.json#/$defs/exportPolicy" },
+    "requires": { "$ref": "common.v1.json#/$defs/requires" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "namespaces": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/namespace" }
+    },
+    "locales": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.v1.json#/$defs/locale" }
+    },
+    "targets": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/packTarget" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "scope": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 63 },
+    "namespace": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 63 },
+    "termId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[^\\s:/?#]{1,80}$" },
+    "packTarget": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["deck", "spread", "method"] },
+        "id": { "$ref": "common.v1.json#/$defs/packId" },
+        "range": { "type": "string", "minLength": 1, "maxLength": 80 }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["cite"],
+      "properties": {
+        "cite": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "url": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 2048 },
+        "accessed": { "type": "string", "format": "date" },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "quote_license": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reports_dispute": { "type": "boolean", "default": false }
+      },
+      "dependentRequired": { "accessed": ["url"], "quote": ["quote_license"] },
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "required": ["status", "drafted_by", "date"],
+      "properties": {
+        "status": { "enum": ["draft", "reviewed"] },
+        "drafted_by": { "enum": ["agent", "human"] },
+        "checked_by": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "date": { "type": "string", "format": "date" }
+      },
+      "if": { "properties": { "status": { "const": "reviewed" } }, "required": ["status"] },
+      "then": { "required": ["checked_by"] },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+The three guide schemas are A.12 to A.14. The file names have no hyphen because `scripts/extract-schemas.mjs` accepts only `[a-z0-9.]` in them; the document ids keep it (`seshatlas/guide-terms/v1`), as `seshatlas/method-data/v1` does. A.13 and A.14 reference `termId`, `source` and `review` as `guide.v1.json#/$defs/...`. Semantic checks not expressible in JSON Schema (implemented in the validator, §6.10): every locale in `locales` has a file and every file's locale is listed; `namespaces` default to `[scope]`; every pack named by a background target is in `targets`.
+
+### A.13 `guideterms.v1.json` (terms/<locale>.yaml)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/guideterms.v1.json",
+  "title": "Guide terms file (terms/<locale>.yaml)",
+  "type": "object",
+  "required": ["schema", "guide", "locale", "terms"],
+  "properties": {
+    "schema": { "const": "seshatlas/guide-terms/v1" },
+    "guide": { "$ref": "common.v1.json#/$defs/packId" },
+    "locale": { "$ref": "common.v1.json#/$defs/locale" },
+    "terms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "guide.v1.json#/$defs/termId" },
+      "additionalProperties": { "$ref": "#/$defs/term" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "term": {
+      "type": "object",
+      "required": ["term", "short"],
+      "properties": {
+        "term": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "short": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\r\\n]+$" },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "aliases": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        },
+        "see": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": { "$ref": "guide.v1.json#/$defs/termId" }
+        },
+        "sources": { "type": "array", "maxItems": 12, "items": { "$ref": "guide.v1.json#/$defs/source" } },
+        "review": { "$ref": "guide.v1.json#/$defs/review" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+Semantic checks: `guide` equals the manifest `id` and `locale` equals the file name; the namespace of every key of `terms` is in the guide's `namespaces`; every `see` id is a key of the same file; the Markdown subset of `body`; the P2 lint (a warning).
+
+### A.14 `guidebackground.v1.json` (background/<locale>.yaml)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/guidebackground.v1.json",
+  "title": "Guide background file (background/<locale>.yaml)",
+  "type": "object",
+  "required": ["schema", "guide", "locale", "entries"],
+  "properties": {
+    "schema": { "const": "seshatlas/guide-background/v1" },
+    "guide": { "$ref": "common.v1.json#/$defs/packId" },
+    "locale": { "$ref": "common.v1.json#/$defs/locale" },
+    "entries": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/entry" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "entryId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "entryKind": { "enum": ["history", "provenance", "culture", "iconography", "etymology", "method"] },
+    "certainty": { "enum": ["documented", "traditional", "disputed", "unknown"] },
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "const": "deck" },
+            "id": { "$ref": "common.v1.json#/$defs/packId" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "deck", "key"],
+          "properties": {
+            "kind": { "const": "card" },
+            "deck": { "$ref": "common.v1.json#/$defs/packId" },
+            "key": { "$ref": "common.v1.json#/$defs/cardKey" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "const": "spread" },
+            "id": { "$ref": "common.v1.json#/$defs/packId" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "spread", "key"],
+          "properties": {
+            "kind": { "const": "position" },
+            "spread": { "$ref": "common.v1.json#/$defs/packId" },
+            "key": { "$ref": "common.v1.json#/$defs/positionKey" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "const": "method" },
+            "id": { "$ref": "common.v1.json#/$defs/packId" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "const": "term" },
+            "id": { "$ref": "guide.v1.json#/$defs/termId" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "target", "title", "kind", "certainty", "body", "sources"],
+      "properties": {
+        "id": { "$ref": "#/$defs/entryId" },
+        "target": { "$ref": "#/$defs/target" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^\\r\\n]+$" },
+        "kind": { "$ref": "#/$defs/entryKind" },
+        "certainty": { "$ref": "#/$defs/certainty" },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "guide.v1.json#/$defs/source" }
+        },
+        "review": { "$ref": "guide.v1.json#/$defs/review" }
+      },
+      "if": { "properties": { "certainty": { "const": "disputed" } }, "required": ["certainty"] },
+      "then": {
+        "properties": {
+          "sources": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": ["reports_dispute"],
+              "properties": { "reports_dispute": { "const": true } }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+Semantic checks: `guide` equals the manifest `id` and `locale` equals the file name; entry `id` values are unique in the file; a `term` target is a key of the terms file of the same locale; the pack of a `deck`, `card`, `spread`, `position` or `method` target is in `targets`; the Markdown subset of `body`; locale parity and the P2 lint (warnings). The rule that a `disputed` entry has a source with `reports_dispute: true` is in the schema.
 
 ---
 

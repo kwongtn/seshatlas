@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/guide.v1.json",
+  "title": "Guide pack manifest (guide.yaml); also holds the definitions the terms and background files share",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "license",
+    "scope",
+    "locales"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/guide/v1"
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "version": {
+      "$ref": "common.v1.json#/$defs/semver"
+    },
+    "name": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "description": {
+      "$ref": "common.v1.json#/$defs/i18n"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "$ref": "common.v1.json#/$defs/license"
+    },
+    "private": {
+      "type": "boolean",
+      "default": false
+    },
+    "export_policy": {
+      "$ref": "common.v1.json#/$defs/exportPolicy"
+    },
+    "requires": {
+      "$ref": "common.v1.json#/$defs/requires"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "namespaces": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/namespace"
+      }
+    },
+    "locales": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.v1.json#/$defs/locale"
+      }
+    },
+    "targets": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/packTarget"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "scope": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 63
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 63
+    },
+    "termId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:[^\\s:/?#]{1,80}$"
+    },
+    "packTarget": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "deck",
+            "spread",
+            "method"
+          ]
+        },
+        "id": {
+          "$ref": "common.v1.json#/$defs/packId"
+        },
+        "range": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "cite"
+      ],
+      "properties": {
+        "cite": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$",
+          "maxLength": 2048
+        },
+        "accessed": {
+          "type": "string",
+          "format": "date"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "quote_license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "reports_dispute": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "dependentRequired": {
+        "accessed": [
+          "url"
+        ],
+        "quote": [
+          "quote_license"
+        ]
+      },
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "status",
+        "drafted_by",
+        "date"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "draft",
+            "reviewed"
+          ]
+        },
+        "drafted_by": {
+          "enum": [
+            "agent",
+            "human"
+          ]
+        },
+        "checked_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "reviewed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "checked_by"
+        ]
+      },
+      "additionalProperties": false
+    }
+  }
+}

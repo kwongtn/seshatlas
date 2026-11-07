@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/guideterms.v1.json",
+  "title": "Guide terms file (terms/<locale>.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "guide",
+    "locale",
+    "terms"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/guide-terms/v1"
+    },
+    "guide": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "locale": {
+      "$ref": "common.v1.json#/$defs/locale"
+    },
+    "terms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "guide.v1.json#/$defs/termId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/term"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "term": {
+      "type": "object",
+      "required": [
+        "term",
+        "short"
+      ],
+      "properties": {
+        "term": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "short": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\r\\n]+$"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "aliases": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "see": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "guide.v1.json#/$defs/termId"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "guide.v1.json#/$defs/source"
+          }
+        },
+        "review": {
+          "$ref": "guide.v1.json#/$defs/review"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

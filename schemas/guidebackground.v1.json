@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seshatlas.local/schemas/guidebackground.v1.json",
+  "title": "Guide background file (background/<locale>.yaml)",
+  "type": "object",
+  "required": [
+    "schema",
+    "guide",
+    "locale",
+    "entries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seshatlas/guide-background/v1"
+    },
+    "guide": {
+      "$ref": "common.v1.json#/$defs/packId"
+    },
+    "locale": {
+      "$ref": "common.v1.json#/$defs/locale"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "entryId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+    },
+    "entryKind": {
+      "enum": [
+        "history",
+        "provenance",
+        "culture",
+        "iconography",
+        "etymology",
+        "method"
+      ]
+    },
+    "certainty": {
+      "enum": [
+        "documented",
+        "traditional",
+        "disputed",
+        "unknown"
+      ]
+    },
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "deck"
+            },
+            "id": {
+              "$ref": "common.v1.json#/$defs/packId"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "deck",
+            "key"
+          ],
+          "properties": {
+            "kind": {
+              "const": "card"
+            },
+            "deck": {
+              "$ref": "common.v1.json#/$defs/packId"
+            },
+            "key": {
+              "$ref": "common.v1.json#/$defs/cardKey"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "spread"
+            },
+            "id": {
+              "$ref": "common.v1.json#/$defs/packId"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "spread",
+            "key"
+          ],
+          "properties": {
+            "kind": {
+              "const": "position"
+            },
+            "spread": {
+              "$ref": "common.v1.json#/$defs/packId"
+            },
+            "key": {
+              "$ref": "common.v1.json#/$defs/positionKey"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "method"
+            },
+            "id": {
+              "$ref": "common.v1.json#/$defs/packId"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "term"
+            },
+            "id": {
+              "$ref": "guide.v1.json#/$defs/termId"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "target",
+        "title",
+        "kind",
+        "certainty",
+        "body",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/entryId"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\r\\n]+$"
+        },
+        "kind": {
+          "$ref": "#/$defs/entryKind"
+        },
+        "certainty": {
+          "$ref": "#/$defs/certainty"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "guide.v1.json#/$defs/source"
+          }
+        },
+        "review": {
+          "$ref": "guide.v1.json#/$defs/review"
+        }
+      },
+      "if": {
+        "properties": {
+          "certainty": {
+            "const": "disputed"
+          }
+        },
+        "required": [
+          "certainty"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "reports_dispute"
+              ],
+              "properties": {
+                "reports_dispute": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

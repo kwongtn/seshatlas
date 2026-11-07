@@ -6,7 +6,8 @@ Checks performed:
   2. every JSON Schema in Appendix A (``$id`` under https://seshatlas.local/schemas/) is a
      valid Draft 2020-12 schema;
   3. every YAML document carrying a ``schema: seshatlas/<kind>/v1`` field validates against
-     the matching Appendix A schema (deck, meanings, overlay, spread, prompts, method, entity);
+     the matching Appendix A schema (deck, meanings, overlay, spread, prompts, method, entity,
+     guide, guide-terms, guide-background);
   4. orientation-model fragments (§6.3) validate against the ``orientationModel`` definition;
   5. semantic checks the schemas cannot express: band tiling of [0, 360), ``upright`` present,
      unique card keys / position keys, prompt block id prefix == category, Lenormand inset
@@ -43,6 +44,9 @@ KIND_TO_SCHEMA = {
     "seshatlas/prompts/v1": "prompts.v1.json",
     "seshatlas/method/v1": "method.v1.json",
     "seshatlas/entity/v1": "entity.v1.json",
+    "seshatlas/guide/v1": "guide.v1.json",
+    "seshatlas/guide-terms/v1": "guideterms.v1.json",
+    "seshatlas/guide-background/v1": "guidebackground.v1.json",
     "seshatlas/reading/v1": "reading.v1.json",
 }
 
