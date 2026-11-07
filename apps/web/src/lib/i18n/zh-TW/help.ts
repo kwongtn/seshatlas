@@ -108,7 +108,7 @@ export default {
     '一個私密的網址，日曆應用可以訂閱它。每條等待回顧的預測，在裡面都是一個 30 分鐘的日程。',
   'help.app.ics-feed.body':
     '每個日程的標題都是「Seshatlas check-in」，並帶有指向那次占卜的連結；預測的文字本身不在訂閱內容裡。\n\n這個網址裡含有一個秘密：任何拿到它的人都能讀到訂閱內容。如果不慎外洩，請重新生成一個。你的日曆應用必須能存取到這臺伺服器才能訂閱。',
-  'help.app.follow-up.term': '回顧記錄',
+  'help.app.follow-up.term': '後續記錄',
   'help.app.follow-up.short':
     '你事後補寫的一條記錄，說明實際發生了什麼，包含你自己對結果的判斷，還可以打分。只有你自己能寫。',
   'help.app.follow-up.body':
@@ -135,9 +135,9 @@ export default {
     '在你到「設定 → 已連線的應用」裡開啟它之前，它是**關閉**的。開啟之後，程式可以申請連線。在你批准之前它什麼也讀不到，批准之後也只能讀到你允許的部分。\n\n這臺電腦上的程式（比如 Claude Desktop 或 Claude Code）可以用**本地令牌**連線。雲端應用（比如 claude.ai、ChatGPT 或 Gemini 應用）則要求你的伺服器有公開的 https 地址。',
   'help.app.risk-level.term': '風險級別',
   'help.app.risk-level.short':
-    '一項權限讓應用能看到或做到多少：低、中或高。高風險的權限不會替你預先勾選。',
+    '一項權限讓應用能看到或做到多少：低、中等或高。高風險的權限不會替你預先勾選。',
   'help.app.risk-level.body':
-    '- **低**：牌組、牌陣和牌義，以及曆法與天象。\n- **中**：你的占卜、你記錄的人物，以及統計。\n- **高**：人物的出生資料、故事和性別，以及向你的待確認佇列提交文字。\n\n高風險權限需要你自己有意去勾選，給出之前 Seshatlas 還會請你確認。',
+    '- **低風險**：牌組、牌陣和牌義，以及曆法與天象。\n- **中等風險**：你的占卜、你記錄的人物，以及統計。\n- **高風險**：人物的出生資料、故事和性別，以及向你的待確認佇列提交文字。\n\n高風險權限需要你自己有意去勾選，給出之前 Seshatlas 還會請你確認。',
   'help.app.scope.term': '權限',
   'help.app.scope.short': '應用可以申請的一種存取，例如讀取你已確認的解讀。給哪些由你決定。',
   'help.app.scope.body':
@@ -166,7 +166,7 @@ export default {
   'help.app.tags.short': '你給一次占卜貼上的簡短標記，方便以後找到它。輸入後按回車或逗號即可新增。',
   'help.app.tags.body':
     '標籤一律小寫，空格會變成短橫線，所以「Work trip」會存成 work-trip。搜尋能找到標籤，時間線能按標籤篩選，統計也會按標籤計數。',
-  'help.app.saved-filter.term': '已存篩選',
+  'help.app.saved-filter.term': '已儲存的篩選',
   'help.app.saved-filter.short':
     '你用一個名字儲存下來的一組時間線篩選條件。它出現在時間線上方，點一下就能再次套用同樣的條件。',
   'help.app.saved-filter.body':

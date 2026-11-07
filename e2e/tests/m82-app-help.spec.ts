@@ -97,6 +97,19 @@ test.describe('app help on every main route', () => {
     await checkOpens(page, routes(s));
   });
 
+  for (const locale of ['zh-CN', 'zh-TW'] as const) {
+    test(`every (i) reads in ${locale}`, async ({ page, diary }) => {
+      const s = await seed(diary);
+      await diary.updateSettings({ beginner_mode: true, ui_locale: locale });
+      const wanted = ['reading', 'export', 'settings', 'statistics', 'deck', 'person'];
+      await checkOpens(
+        page,
+        routes(s).filter(([n]) => wanted.includes(n)),
+        { text: /[\u4e00-\u9fff]/ },
+      );
+    });
+  }
+
   test('axe is clean on the busiest screens with an (i) open', async ({ page, diary }) => {
     const s = await seed(diary);
     await diary.updateSettings({ beginner_mode: true });

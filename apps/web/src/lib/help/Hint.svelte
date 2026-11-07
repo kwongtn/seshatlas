@@ -8,7 +8,6 @@
   import Icon from '../components/Icon.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import { beginner } from './beginner.svelte.js';
-  import HintMarkdown from './HintMarkdown.svelte';
   import { resolveTerm } from './resolve.js';
 
   interface Props {
@@ -39,6 +38,8 @@
   let more = $state(false);
   /** What a screen reader hears when the popover opens: focus stays on the button, so the text is announced from here. */
   let announced = $state('');
+  // The Markdown reader (and the lexer behind it) is fetched when a body is first opened, not with every page that has an (i).
+  let Body = $state<typeof import('./HintMarkdown.svelte').default>();
 
   const EDGE = 8;
   const GAP = 8;
@@ -96,6 +97,7 @@
 
   async function toggleMore() {
     more = !more;
+    if (more && !Body) Body = (await import('./HintMarkdown.svelte')).default;
     await tick();
     place();
   }
@@ -141,7 +143,7 @@
 <!-- A region that scrolls must take the keyboard focus (WCAG 2.1.1), so it has a tabindex. -->
           <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
           <div class="body" id="{id}-body" tabindex="0" role="region" aria-label={t('help.moreOf', { term: label ?? found.term })} lang={found.lang}>
-            <HintMarkdown source={found.body} />
+            {#if Body}<Body source={found.body} />{/if}
           </div>
         {/if}
       {/if}

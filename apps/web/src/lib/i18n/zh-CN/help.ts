@@ -131,7 +131,7 @@ export default {
   'help.app.ics-feed.body':
     '每个日程的标题都是“Seshatlas check-in”，并带有指向那次占卜的链接；预测的文字本身不在订阅内容里。\n\n这个网址里含有一个秘密：任何拿到它的人都能读到订阅内容。如果不慎外泄，请重新生成一个。你的日历应用必须能访问到这台服务器才能订阅。',
 
-  'help.app.follow-up.term': '回顾记录',
+  'help.app.follow-up.term': '后续记录',
   'help.app.follow-up.short':
     '你事后补写的一条记录，说明实际发生了什么，包含你自己对结果的判断，还可以打分。只有你自己能写。',
   'help.app.follow-up.body':
@@ -163,9 +163,9 @@ export default {
 
   'help.app.risk-level.term': '风险级别',
   'help.app.risk-level.short':
-    '一项权限让应用能看到或做到多少：低、中或高。高风险的权限不会替你预先勾选。',
+    '一项权限让应用能看到或做到多少：低、中等或高。高风险的权限不会替你预先勾选。',
   'help.app.risk-level.body':
-    '- **低**：牌组、牌阵和牌义，以及历法与天象。\n- **中**：你的占卜、你记录的人物，以及统计。\n- **高**：人物的出生资料、故事和性别，以及向你的待确认队列提交文字。\n\n高风险权限需要你自己有意去勾选，给出之前 Seshatlas 还会请你确认。',
+    '- **低风险**：牌组、牌阵和牌义，以及历法与天象。\n- **中等风险**：你的占卜、你记录的人物，以及统计。\n- **高风险**：人物的出生资料、故事和性别，以及向你的待确认队列提交文字。\n\n高风险权限需要你自己有意去勾选，给出之前 Seshatlas 还会请你确认。',
 
   'help.app.scope.term': '权限',
   'help.app.scope.short': '应用可以申请的一种访问，例如读取你已确认的解读。给哪些由你决定。',
@@ -201,7 +201,7 @@ export default {
   'help.app.tags.body':
     '标签一律小写，空格会变成短横线，所以“Work trip”会存成 work-trip。搜索能找到标签，时间线能按标签筛选，统计也会按标签计数。',
 
-  'help.app.saved-filter.term': '已存筛选',
+  'help.app.saved-filter.term': '已保存的筛选',
   'help.app.saved-filter.short':
     '你用一个名字保存下来的一组时间线筛选条件。它出现在时间线上方，点一下就能再次套用同样的条件。',
   'help.app.saved-filter.body':

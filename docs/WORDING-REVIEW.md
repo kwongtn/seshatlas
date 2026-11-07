@@ -282,3 +282,53 @@ New zh-CN text, written by an agent and not yet read by you. zh-TW is generated 
    the generator runs.
 4. Run `corepack pnpm check` and fix what it reports. Do not run a formatter over `docs/*.md`, `SPEC.md` or `README.md`.
 5. Change the Status here, and tell the agent so that ADR-0038 can be updated.
+
+## Beginner mode help texts (M8.0 and M8.2, 2026-11-08)
+
+New zh-CN text, written by an agent from the meaning of the English and not yet read by you. zh-TW is generated from it. Each row is one term of the (i) buttons: its title, then its short text (the longer "More" text is in `apps/web/src/lib/i18n/zh-CN/help.ts`). The texts say what a word in the app means; none of them says what a card, a chart or a person means.
+
+| Where | Current wording | Concern or question | Suggested alternative | Status |
+|---|---|---|---|---|
+| `help.open` (the popover) | 关于“{term}” | none given | none given | pending |
+| `help.close` (the popover) | 关闭 | none given | none given | pending |
+| `help.more` (the popover) | 更多 | none given | none given | pending |
+| `help.less` (the popover) | 收起 | none given | none given | pending |
+| `help.moreOf` (the popover) | 更多关于“{term}” | none given | none given | pending |
+| `help.from` (the popover) | 来源：{from}。 | none given | none given | pending |
+| `help.from.app` (the popover) | 本应用 | none given | none given | pending |
+| `help.footer` (the popover) | 这里只解释词语，不解读你的牌。 | none given | none given | pending |
+| `help.app.bundle` | 导出内容: 从一次占卜整理出来的文字，方便你自己粘贴给 AI 助手。 | none given | none given | pending |
+| `help.app.pending` | 待确认: 应用提出、正等你决定的文字。你确认之前，它在任何地方都不算数。 | none given | none given | pending |
+| `help.app.orientation` | 朝向: 抽到牌时它摆放的方式，以旋转的度数记录。哪些度数叫什么名字（例如正位），由牌组决定。 | "朝向" and "区间" (band) follow the existing dial strings. The body says 0° is upright and the angle grows clockwise: check that this is how you picture the dial. | none given | pending |
+| `help.app.method` | 占卜方法: 你记录的占卜种类，例如塔罗、雷诺曼、扑克牌、卢恩符文或易经。每种方法有自己录入牌或起卦结果的方式。 | The screens call the field 方法 and the pack kind 占卜方法; the term uses 占卜方法 in its title. | none given | pending |
+| `help.app.revision` | 修订: 一次占卜记录的带编号的旧版本。修改时间、地点、问题、牌组、牌阵、牌或起卦结果时，会保留一个修订。 | none given | none given | pending |
+| `help.app.interpretation` | 解读: 针对一次占卜写下的文字：可以是你自己写的，是从 AI 助手那里粘贴来的回复，也可以是某个应用提出的。每一条都记着作者。 | none given | none given | pending |
+| `help.app.calendar-context` | 历法与天象: 根据占卜的时间推算出来的事实，例如农历日期和月相。它们是计算结果，不是解读。 | none given | none given | pending |
+| `help.app.meaning-layers` | 含义从哪里来: 一张牌的含义由几层叠成：牌组自带的文字、牌义叠加包，以及你自己的笔记。每一部分都会标明它来自哪一层。 | none given | none given | pending |
+| `help.app.pack` | 卡包: 给应用增加内容的一组文件：牌组、牌阵、牌义、提示词或占卜方法。其中一些是内置的。 | none given | none given | pending |
+| `help.app.licence` | 许可协议: 卡包作者对使用其中文件所给出的条件，用简短的 SPDX 代码表示，例如 MIT 或 CC0-1.0。应用显示的是卡包自己声明的内容。 | none given | none given | pending |
+| `help.app.position-stack` | 可叠放: 同一个牌阵位置上是否可以放不止一张牌。 | none given | none given | pending |
+| `help.app.stats-pool` | 牌池: 放在一起统计的牌。同一种方法、牌数相同的牌组共用一个牌池，所以牌名对得上的两副牌会算作一个。 | 牌池 follows `stats.freq.title` and the pool line. | none given | pending |
+| `help.app.stats-expected` | 期望值: 如果牌池里每张牌的机会均等，每张牌应出现的次数：统计的牌数除以整副牌的张数。 | none given | none given | pending |
+| `help.app.stats-ratio` | 与期望值之比: 一张牌出现的次数除以它的期望值。1 表示和平均分布一样多，2 表示是平均分布的两倍。 | none given | none given | pending |
+| `help.app.stats-p-value` | p 值: 假设每张牌机会均等，一个次数有多不寻常；用精确的双侧二项检验算出。数值越小，这个次数越不寻常。 | none given | none given | pending |
+| `help.app.stats-n` | 样本量 (n): 这个牌池里统计的牌数：所选占卜里摆出的每一张牌，重复出现的牌每次都算。 | none given | none given | pending |
+| `help.app.reading-roles` | 问卜者、占卜者、被提及: 一个条目和一次占卜的关联方式。问卜者：这次占卜是为谁做的。占卜者：由谁来占卜。被提及：在文字里用 @ 点了名。 | 问卜者 / 占卜者 / 被提及 follow `entities.role`. | none given | pending |
+| `help.app.tokens` | Token: 语言模型计算文字量的单位，大致相当于一个短词或几个字母。Token 预算是你给导出内容设定的篇幅上限。 | "Token" stays in Latin letters, as in the label "Token 预算". | none given | pending |
+| `help.app.template` | 提示词模板: 放在导出内容开头的指令，由若干指令块按你选的顺序组成。内置模板不会被改动，你可以保存自己的副本。 | none given | none given | pending |
+| `help.app.trailer` | 尾注: AI 回复末尾的一小段 JSON，以 seshatlas_trailer 标记，用应用能读取的格式列出回复的摘要、主题和预测。 | Called 尾注 here, as the built-in prompt blocks do (JSON 尾注); the paste screen says "末尾的结构化部分". | none given | pending |
+| `help.app.open-loop` | 待回顾: 还在等你记录结果的预测。它的回顾日期一过，或在未来七天内，就会出现在这里。 | none given | none given | pending |
+| `help.app.ics-feed` | 日历订阅: 一个私密的网址，日历应用可以订阅它。每条等待回顾的预测，在里面都是一个 30 分钟的日程。 | none given | none given | pending |
+| `help.app.follow-up` | 后续记录: 你事后补写的一条记录，说明实际发生了什么，包含你自己对结果的判断，还可以打分。只有你自己能写。 | Uses 后续记录, the existing word of the filters and the statistics table. | none given | pending |
+| `help.app.export-record` | 导出记录: 每次有导出内容离开应用，应用都会留下一条记录：何时、去了哪里（复制、下载，或发给已连接的应用）、哪种导出内容、用了哪种脱敏和哪个模板。 | none given | none given | pending |
+| `help.app.prediction` | 预测: 你或 AI 助手写下的一句话（可带时间范围），留作日后核对。Seshatlas 自己从不做预测。 | none given | none given | pending |
+| `help.app.redaction` | 脱敏: 导出内容离开应用之前，先隐去其中人物的名字。已保存的占卜不会被改动。 | Written in M8.0. The Export page labels the same control 隐私处理 and Settings says 脱敏; both are in use. | none given | pending |
+| `help.app.mcp` | MCP: 模型上下文协议：AI 程序向服务器查询信息、并向它提交文字的一种通用方式。Seshatlas 可以为你批准的程序充当这样的服务器。 | The short text spells MCP out as 模型上下文协议. Is the expansion wanted, or only the letters? | none given | pending |
+| `help.app.risk-level` | 风险级别: 一项权限让应用能看到或做到多少：低、中等或高。高风险的权限不会替你预先勾选。 | The body repeats 低风险 / 中等风险 / 高风险 from `mcp.risk.label`. | none given | pending |
+| `help.app.scope` | 权限: 应用可以申请的一种访问，例如读取你已确认的解读。给哪些由你决定。 | Titled 权限 because that is the screens' word; English calls it "Permission (scope)". | none given | pending |
+| `help.app.redirect-address` | 回调地址: 你回应连接请求之后，浏览器被送回的地址。它是应用注册时提供的。 | none given | none given | pending |
+| `help.app.age-encryption` | age 加密: 一种小巧、通用的文件加密方式，用一对密钥锁住文件。新的备份用你的公钥加密，只有你的私钥能打开。 | Written "age 加密", as the backups line says "age 密钥". | none given | pending |
+| `help.app.mirror` | 纯文件镜像: 把你的日记存成数据文件夹里普通的 Markdown 和 YAML 文件，按需写出，夜间任务也会写。不用 Seshatlas 也能读。 | none given | none given | pending |
+| `help.app.search-words` | 搜索如何匹配: 你输入的每个词都必须出现在这次占卜里，顺序不限。词的一部分也算匹配，没有任何特殊语法。 | none given | none given | pending |
+| `help.app.tags` | 标签: 你给一次占卜贴上的简短标记，方便以后找到它。输入后按回车或逗号即可添加。 | none given | none given | pending |
+| `help.app.saved-filter` | 已保存的筛选: 你用一个名字保存下来的一组时间线筛选条件。它出现在时间线上方，点一下就能再次套用同样的条件。 | Uses 已保存的筛选, the existing section title. | none given | pending |

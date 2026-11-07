@@ -439,7 +439,9 @@
         {/if}
 
         <section class="who stack tight" aria-labelledby="ex-who">
-          <h3 id="ex-who">{t('llm.export.who')}</h3>
+          <Titled term="app:reading-roles">
+            <h3 id="ex-who">{t('llm.export.who')}</h3>
+          </Titled>
           {#if included.loading}
             <Skeleton lines={2} />
           {:else if !included.data?.length}

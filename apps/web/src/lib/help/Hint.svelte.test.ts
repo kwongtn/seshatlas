@@ -168,7 +168,10 @@ describe('with Beginner mode on', () => {
     expect(more).toHaveTextContent('Less');
     const body = screen.getByRole('region', { name: 'More about Bundle' });
     expect(body).toHaveAttribute('tabindex', '0'); // a region that scrolls is reachable by keyboard
-    expect(body.querySelector('strong')).toHaveTextContent('each export is recorded');
+    // The Markdown reader is fetched when a body is first opened.
+    await waitFor(() =>
+      expect(body.querySelector('strong')).toHaveTextContent('each export is recorded'),
+    );
     expect(button).toHaveAttribute('aria-expanded', 'true'); // still open
   });
 

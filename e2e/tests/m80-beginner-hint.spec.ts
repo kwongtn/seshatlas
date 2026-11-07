@@ -16,6 +16,8 @@ const switchOf = (page: Page) => region(page).getByRole('switch', { name: 'Begin
 const header = (page: Page) => page.getByRole('button', { name: 'Beginner mode' });
 const hint = (page: Page, term = 'app:bundle') => page.locator(`[data-hint="${term}"]`);
 const anyHint = (page: Page) => page.locator('[data-hint]');
+/** The two (i) of the "Try one" line in Settings > Help and learning (M8.2 put more on the other sections of that page). */
+const tried = (page: Page) => region(page).locator('[data-hint]');
 const popoverOf = async (button: Locator) =>
   button.page().locator(`#${await button.getAttribute('aria-controls')}`);
 
@@ -65,7 +67,7 @@ test.describe('the switch', () => {
     await expect(switchOf(page)).toHaveAttribute('aria-checked', 'true');
     await expect(header(page)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Beginner mode on')).toBeVisible();
-    await expect(anyHint(page)).toHaveCount(2);
+    await expect(tried(page)).toHaveCount(2);
     expect((await diary.get<{ beginner_mode?: boolean }>('/api/settings')).beginner_mode).toBe(
       true,
     );
@@ -129,7 +131,7 @@ test.describe('with the mode off', () => {
     // On, the texts arrive; off again, the (i) are gone (and nothing needs a reload).
     await openApp(page, '/settings#help');
     await switchOf(page).click();
-    await expect(anyHint(page)).toHaveCount(2);
+    await expect(tried(page)).toHaveCount(2);
     expect(requested.length, 'switched on: the catalog is fetched').toBeGreaterThan(0);
     await switchOf(page).click();
     await expect(anyHint(page)).toHaveCount(0);

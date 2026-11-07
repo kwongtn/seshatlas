@@ -57,7 +57,8 @@ export async function checkBudget(page: Page, routes: Route[], testInfo: TestInf
   if (process.env.M82_TABLE) console.log(table.join('\n'));
 }
 
-export async function checkOpens(page: Page, routes: Route[]) {
+/** `text`: what every popover must contain (a Chinese reader must not be handed English; WCAG 3.1.2 marks it when it is). */
+export async function checkOpens(page: Page, routes: Route[], opts: { text?: RegExp } = {}) {
   for (const r of routes) {
     const name = r[0];
     await open(page, r);
@@ -72,6 +73,15 @@ export async function checkOpens(page: Page, routes: Route[]) {
       expect((await pop.textContent())?.length ?? 0, `${name}: ${term} has text`).toBeGreaterThan(
         40,
       );
+      if (opts.text) {
+        expect(await pop.textContent(), `${name}: ${term} is in the interface language`).toMatch(
+          opts.text,
+        );
+        await expect(
+          pop.locator('[lang="en"]'),
+          `${name}: ${term} has no English left in it`,
+        ).toHaveCount(0);
+      }
       await page.keyboard.press('Escape');
       await expect(pop, `${name}: ${term} closes`).toBeHidden();
     }
@@ -79,14 +89,22 @@ export async function checkOpens(page: Page, routes: Route[]) {
 }
 
 /** Axe with the first (i) of each named route open (a half-faded popover has half its contrast, so wait for the fade). */
-export async function checkAxe(page: Page, routes: Route[], names: string[]) {
-  for (const r of routes.filter(([n]) => names.includes(n))) {
-    await open(page, r);
-    const button = page.locator('[data-hint]').first();
-    await reveal(button);
-    await button.click();
-    await expect(page.locator('[popover]:popover-open[data-placed]')).toHaveCount(1);
-    await animationsDone(page);
-    expect.soft(await serious(page), `${r[0]} with an (i) open`).toEqual([]);
+export async function checkAxe(
+  page: Page,
+  routes: Route[],
+  names: string[],
+  widths: readonly (1280 | 390)[] = [1280, 390],
+) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const r of routes.filter(([n]) => names.includes(n))) {
+      await open(page, r);
+      const button = page.locator('[data-hint]').first();
+      await reveal(button);
+      await button.click();
+      await expect(page.locator('[popover]:popover-open[data-placed]')).toHaveCount(1);
+      await animationsDone(page);
+      expect.soft(await serious(page), `${r[0]} at ${width}px with an (i) open`).toEqual([]);
+    }
   }
 }
