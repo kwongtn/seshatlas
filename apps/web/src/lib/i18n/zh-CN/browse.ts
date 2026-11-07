@@ -160,6 +160,8 @@ export default {
 
   'browse.library.title': '牌组与牌阵',
   'browse.library.lead': '你的日记中已安装的牌组和牌阵。',
+  'browse.library.glossary': '术语表',
+  'browse.library.glossarySentence': '各个传统的用语，按你的指南来解释。',
   'browse.library.tabs': '资料库',
   'browse.library.decks': '牌组',
   'browse.library.spreads': '牌阵',

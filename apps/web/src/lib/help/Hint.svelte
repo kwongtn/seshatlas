@@ -8,6 +8,7 @@
   import Icon from '../components/Icon.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import { beginner } from './beginner.svelte.js';
+  import { guides } from './guides.svelte.js';
   import { resolveTerm } from './resolve.js';
 
   interface Props {
@@ -23,9 +24,13 @@
   const uid = $props.id();
   const id = `hint-${uid}`;
 
-  // Only a mounted Hint of a person who switched the mode on ever fetches the texts.
+  // Only a mounted Hint of a person who switched the mode on ever fetches the texts, and the guide of its scope (ADR-0081).
+  // A failed guide request just leaves the catalog tier (or nothing) to answer; the next Hint to mount asks again.
   $effect(() => {
-    if (beginner.on) beginner.ensure().catch(() => {});
+    if (!beginner.on) return;
+    beginner.ensure().catch(() => {});
+    void guides.stamp; // a choice or an import in Settings: ask again
+    guides.ensure(term, i18n.locale).catch(() => {});
   });
   const found = $derived(
     beginner.on && beginner.ready ? resolveTerm(term, i18n.locale) : undefined,
@@ -147,6 +152,7 @@
           </div>
         {/if}
       {/if}
+      {#if found.glossary}<a class="glossary" href={found.glossary}>{t('help.glossary')}</a>{/if}
       <p class="foot">{t('help.from', { from: found.from })} {t('help.footer')}</p>
     </div>
     <span class="visually-hidden" role="status">{announced}</span>
@@ -270,6 +276,14 @@
     padding-inline-end: var(--sp-1);
     overflow: auto;
   }
+  .glossary {
+    display: inline-block;
+    min-height: 28px;
+    margin-top: var(--sp-2);
+    color: var(--c-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .foot {
     margin: var(--sp-3) 0 0;
     padding-top: var(--sp-2);
@@ -294,7 +308,8 @@
       height: 44px;
       margin: -12px -14px 0 0;
     }
-    .more {
+    .more,
+    .glossary {
       min-height: 44px;
     }
   }

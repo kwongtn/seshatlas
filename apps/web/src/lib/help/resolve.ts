@@ -1,8 +1,10 @@
 // Where the text of an (i) comes from (ADR-0078). `<Hint term="...">` asks `resolveTerm` and nothing else, so a new source of
-// text is a new entry in `termTiers`, never a change to the component. M8.1 puts the person's guide pack, then the built-in
-// guide for the scope, IN FRONT of the catalog tier; the first tier that knows the term wins and the others are not asked.
+// text is a new entry in `termTiers`, never a change to the component. The guide tier (M8.1b) is IN FRONT of the catalog tier;
+// the first tier that knows the term wins and the others are not asked.
+import { resolve } from '$app/paths';
 import { type CatalogLocale, catalogs, type MessageKey } from '../i18n/catalogs.js';
 import { tIn } from '../i18n/index.svelte.js';
+import { guides, textLang } from './guides.svelte.js';
 
 export interface ResolvedTerm {
   /** The name of the term, as the popover's title. */
@@ -15,6 +17,8 @@ export interface ResolvedTerm {
   from: string;
   /** The language of the text when it is not the interface language (a Chinese term in an English popover). */
   lang?: string;
+  /** Where the term sits on the Glossary page (a guide term only), for the "Glossary" link of the popover. */
+  glossary?: string;
 }
 
 /** A source of terms. Synchronous: whatever it needs is loaded before a Hint asks (`beginner.ensure`). */
@@ -42,8 +46,28 @@ export const appTermTier: TermTier = (id, locale) => {
   };
 };
 
+/**
+ * Tier G: the guides (ADR-0081). The server's merged view of the term's scope already ran the chain (the person's chosen guide, then
+ * the built-in one), so this reads one term of what `guides.ensure` loaded. Nothing loaded, or no guide has the id: not here.
+ */
+export const guideTermTier: TermTier = (id, locale) => {
+  if (!guides.ready) return undefined;
+  const found = guides.term(id, locale);
+  if (!found) return undefined;
+  const { from } = found;
+  const lang = textLang(from, locale);
+  return {
+    term: found.term,
+    short: found.short,
+    ...(found.body ? { body: found.body } : {}),
+    from: tIn(locale, 'help.from.guide', { name: from.name }),
+    glossary: `${resolve('/library/glossary')}#${id}`,
+    ...(lang ? { lang } : {}),
+  };
+};
+
 /** In order of preference. */
-export const termTiers: TermTier[] = [appTermTier];
+export const termTiers: TermTier[] = [guideTermTier, appTermTier];
 
 /** The explanation of a term, or undefined when no tier knows it (the Hint then draws nothing). */
 export function resolveTerm(id: string, locale: CatalogLocale): ResolvedTerm | undefined {

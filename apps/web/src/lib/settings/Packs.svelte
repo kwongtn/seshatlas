@@ -6,12 +6,14 @@
   import EmptyState from '../components/EmptyState.svelte';
   import ErrorState from '../components/ErrorState.svelte';
   import Skeleton from '../components/Skeleton.svelte';
+  import { guides } from '../help/guides.svelte.js';
   import { compareText, t } from '../i18n/index.svelte.js';
+  import GuidePacks from './GuidePacks.svelte';
   import MethodPacks from './MethodPacks.svelte';
   import PackImport from './PackImport.svelte';
   import SettingsSection from './SettingsSection.svelte';
 
-  const KINDS: readonly PackKind[] = ['deck', 'spread', 'overlay', 'prompts', 'method'];
+  const KINDS: readonly PackKind[] = ['deck', 'spread', 'overlay', 'prompts', 'method', 'guide'];
   let installs = $state(0);
   const packs = resource((signal) => call('GET /api/packs', { signal }));
 
@@ -31,11 +33,14 @@
     oninstalled={() => {
       packs.retry();
       installs++;
+      guides.invalidate(); // a new or updated guide may answer a scope now
     }}
   />
 </SettingsSection>
 
 <MethodPacks refresh={installs} />
+
+<GuidePacks refresh={installs} />
 
 <SettingsSection id="installed" title={t('settings.packs.installed')}>
   {#if packs.loading}

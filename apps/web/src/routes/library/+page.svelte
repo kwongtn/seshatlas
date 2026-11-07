@@ -50,6 +50,10 @@
     <a href={resolve('/library/review')}>{t('annotations.library.link')}</a>
     <span class="meta">{t('annotations.library.sentence')}{#if flagged.data !== undefined} {t('annotations.library.count', { count: flagged.data })}{/if}</span>
   </p>
+  <p class="review-link">
+    <a href={resolve('/library/glossary')}>{t('browse.library.glossary')}</a>
+    <span class="meta">{t('browse.library.glossarySentence')}</span>
+  </p>
   <Tabs
     label={t('browse.library.tabs')}
     tabs={[

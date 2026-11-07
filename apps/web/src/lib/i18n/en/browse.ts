@@ -178,6 +178,8 @@ export default {
   // Library
   'browse.library.title': 'Decks & spreads',
   'browse.library.lead': 'The decks and spreads installed in your diary.',
+  'browse.library.glossary': 'Glossary',
+  'browse.library.glossarySentence': 'The words of each tradition, as your guides explain them.',
   'browse.library.tabs': 'Library',
   'browse.library.decks': 'Decks',
   'browse.library.spreads': 'Spreads',

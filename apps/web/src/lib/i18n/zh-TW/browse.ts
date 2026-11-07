@@ -152,6 +152,8 @@ export default {
   'browse.overlay.saved': '你的理解已儲存。',
   'browse.library.title': '牌組與牌陣',
   'browse.library.lead': '你的日記中已安裝的牌組和牌陣。',
+  'browse.library.glossary': '術語表',
+  'browse.library.glossarySentence': '各個傳統的用語，按你的指南來解釋。',
   'browse.library.tabs': '資料庫',
   'browse.library.decks': '牌組',
   'browse.library.spreads': '牌陣',

@@ -9,6 +9,7 @@ import enBrowse from './en/browse.js';
 import type enCharts from './en/charts.js';
 import enCommon from './en/common.js';
 import type enEntities from './en/entities.js';
+import type enGuides from './en/guides.js';
 import type enHelp from './en/help.js';
 import enLlm from './en/llm.js';
 import type enMcp from './en/mcp.js';
@@ -43,7 +44,8 @@ export type MessageKey =
   | keyof typeof enMethods
   | keyof typeof enAnnotations
   | keyof typeof enCharts
-  | keyof typeof enHelp;
+  | keyof typeof enHelp
+  | keyof typeof enGuides;
 
 const zhCN: Record<keyof typeof en, string> = {
   ...zhCommon,
@@ -65,6 +67,8 @@ export const LAZY_AREAS = {
   charts: () => Promise.all([import('./en/charts.js'), import('./zh-CN/charts.js')]),
   // Beginner mode's (i) texts (ADR-0078): fetched only while the mode is on.
   help: () => Promise.all([import('./en/help.js'), import('./zh-CN/help.js')]),
+  // Guide packs in the web (ADR-0081): the Glossary page and the guide lines of the (i); fetched by a guide term or the glossary route.
+  guides: () => Promise.all([import('./en/guides.js'), import('./zh-CN/guides.js')]),
 };
 export type LazyArea = keyof typeof LAZY_AREAS;
 
@@ -73,7 +77,7 @@ export type LazyArea = keyof typeof LAZY_AREAS;
  * group: whichever areas exist, so an area added later needs no edit here.
  */
 const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
-  ['./zh-TW/*.ts', '!./zh-TW/overrides.ts', '!./zh-TW/help.ts'],
+  ['./zh-TW/*.ts', '!./zh-TW/overrides.ts', '!./zh-TW/help.ts', '!./zh-TW/guides.ts'],
   {
     import: 'default',
   },
@@ -85,7 +89,7 @@ const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
  */
 export const LAZY_ZH_TW: Partial<
   Record<keyof typeof LAZY_AREAS, () => Promise<{ default: Record<string, string> }>>
-> = { help: () => import('./zh-TW/help.js') };
+> = { help: () => import('./zh-TW/help.js'), guides: () => import('./zh-TW/guides.js') };
 export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
 
 /** UI locales with a catalog. `en`, `zh-CN` and `zh-TW` are selectable (core `UiLocale`). */
