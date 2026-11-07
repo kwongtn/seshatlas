@@ -1,0 +1,18 @@
+# Built-in guide: the words of cartomancy with ordinary playing cards (M8.3). Terms only, no background entries yet.
+# Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
+# Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
+schema: seshatlas/guide/v1
+id: playing-cards-glossary
+version: 1.0.0
+name: { en: Playing-card glossary, zh-CN: 扑克牌术语 }
+description:
+  en: What the words of an ordinary pack of playing cards are, as the games and the app use them. It says what a word names and never what a card means.
+  zh-CN: 一副普通扑克牌里的词指什么，按牌戏和应用里的用法来讲。只讲词是什么，不讲牌的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. Nothing is quoted from the sources; see ATTRIBUTION.md." }
+scope: playing-cards
+locales: [ en, zh-CN ]
+targets:
+  - { kind: deck, id: playing-cards-52, range: "^1.0.0" }

@@ -1,0 +1,103 @@
+# 扑克牌术语表（简体中文）。每一条只说一个词指什么，不说牌的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草，用词取自 Seshatlas 界面已用的词和中文维基百科的相关条目，事实取自与英文条目相同的资料，不是英文逐字翻译。
+# 全部为草稿，待人工审定；译法尚未统一的词已列入交接文件，供主人审阅。
+schema: seshatlas/guide-terms/v1
+guide: playing-cards-glossary
+locale: zh-CN
+terms:
+  playing-cards:cartomancy:
+    term: 纸牌占卜
+    aliases: [ cartomancy ]
+    short: "用纸牌（多指普通扑克牌）占卜。英语 cartomancy 一词出现在 19 世纪，由法语 carte（牌）加词尾 -mancy（占卜）构成。"
+    body: |
+      Collins 词典把 cartomancy 定义为用扑克牌占卜命运，并把这个词的出现定在 19 世纪。它由法语 carte（牌）和组合词尾 -mancy 构成，-mancy 表示某一种占卜。
+
+      这个词也用于任何牌组的占卜。例如 Mary K. Greer 在谈塔罗之外的牌组时，说的是“其他 cartomancy 牌组”。
+
+      中文维基百科的占卜方法列表把 cartomancy 列为“纸牌占卜”。本应用里的“扑克牌”方法，用的是一副普通的 52 张牌加两张可选的鬼牌。
+    see: [ playing-cards:suit, playing-cards:rank, playing-cards:joker ]
+    sources:
+      - { cite: "Dictionary.com 词条 cartomancy（含 Collins English Dictionary 2012 年电子版文字）：用扑克牌占卜命运；19 世纪，来自法语 carte + -mancy", url: "https://www.dictionary.com/browse/cartomancy", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 -mancy：组合词尾，表示由前一部分所指的那一种占卜", url: "https://www.dictionary.com/browse/-mancy", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，《The Petit Lenormand Tradition》（博客，2013 年 7 月 21 日）：她的网站也介绍其他 cartomancy 牌组", url: "https://marykgreer.com/2013/07/21/the-petit-lenormand-tradition/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「占卜方法列表」（简体视图）：cartomancy 列为“纸牌占卜”，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E5%8D%9C%E6%96%B9%E6%B3%95%E5%88%97%E8%A1%A8", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/playing-cards-52 的简体中文说明“用于纸牌占卜的标准 52 张牌”；界面方法名“扑克牌”（apps/web reading.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:suit:
+    term: 花色
+    aliases: [ suit, 红桃, 草花 ]
+    short: "标准扑克牌里的四组牌，每组 13 张：红心、方块、梅花、黑桃。红心和方块是红色，梅花和黑桃是黑色。"
+    body: |
+      一副普通的 52 张牌分四个花色，每个花色 13 张，从 A 到 K（Pagat）。Pagat 说，法国的制牌商在 15 世纪后期引入了红心、方块、梅花、黑桃这四种花色标记；在仍通行其他花色体系的欧洲国家，带这四种标记的牌至今仍叫“法国牌”。更早的体系有拉丁、德式和瑞士三种。
+
+      德式花色是栎果、绿叶、红心和铃铛（中文维基百科「扑克牌」）。Greer 写道，雷诺曼牌的前身《希望之戏》的牌上同时画有德式和法式扑克牌。
+
+      中文里红心又叫红桃，梅花又叫草花（中文维基百科）；本应用用的是红心、方块、梅花、黑桃。事实表还统计红色和黑色的张数。
+    see: [ playing-cards:rank, playing-cards:cartomancy ]
+    sources:
+      - { cite: "John McLeod，Pagat.com，《Games played with French suited cards》（2010）：四个花色、52 张牌、15 世纪后期法国引入的花色、更早的拉丁、德式、瑞士体系", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，《Lenormand Playing Card Inserts: Possible Sources》（博客，2013 年 10 月 4 日）：德式花色，见于《希望之戏》的牌，该牌同时画有德式和法式扑克牌", url: "https://marykgreer.com/2013/10/04/lenormand-playing-card-inserts-possible-sources/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「扑克牌」（简体视图）：法式四花色的名称与别名（红桃、草花），德式花色栎果、绿叶、红心、铃铛；仅作用词参考，该条目其余内容未采用", url: "https://zh.wikipedia.org/wiki/%E6%89%91%E5%85%8B%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/playing-cards-52（suit_names：红心、方块、梅花、黑桃）与事实表“红色与黑色”（apps/web methods.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:rank:
+    term: 点数
+    short: "一张牌在本花色里的位置：A、2 至 10、J、Q、K，共十三种。A 就是数字 1；在现代多数牌戏里 A 大过 K。"
+    body: |
+      一副 52 张牌的每个花色有十三种点数：A、K、Q、J、10、9、8、7、6、5、4、3、2（Pagat）。Pagat 指出，A 当然就是数字 1，牌角标的是字母 A 而不是数字 1；在现代多数需要比大小的牌戏里，A 大过 K，而不是小于 2。可见点数的大小次序取决于所玩的牌戏。
+
+      本应用里点数写作 A、2 至 10、J、Q、K；选牌框接受点数加花色字母，如 7h、qs。
+    see: [ playing-cards:suit, playing-cards:court-card ]
+    sources:
+      - { cite: "John McLeod，Pagat.com，《Games played with French suited cards》（2010）：十三种点数，A 标字母，多数现代牌戏里 A 大过 K", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/playing-cards-52（structure.ranks）；简体中文界面用语“点数”（apps/web methods.ts 的“点数”列、reading.ts 的选牌框提示“点数加花色：7h、qs、10c、joker”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:court-card:
+    term: 人头牌
+    aliases: [ court card, face card ]
+    short: "任一花色的 K、Q 或 J。Collins 词典里英国说 court card，美国说 face card；每个花色三张，一副牌共十二张。"
+    body: |
+      Collins 词典把 court card 定义为任一花色的 K、Q 或 J，并把 face card 列为美国的同义说法。Dictionary.com 说 court card 在 17 世纪出现，由更早的 coat-card 变来，得名于牌上人物身穿的华服；face card 的最早记录在 1665 至 1675 年。
+
+      一副普通牌每个花色有三张人头牌，共十二张。本应用的事实表统计已摆放的人头牌，写作 J、Q、K。
+    see: [ playing-cards:rank, playing-cards:suit ]
+    sources:
+      - { cite: "Dictionary.com 词条 court card（含 Collins English Dictionary 文字）：任一花色的 king、queen 或 jack；17 世纪，由 coat-card 变来，得名于人物所穿的华服", url: "https://www.dictionary.com/browse/court-card", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 face card：playing cards 里的 king、queen 或 jack；英国也叫 court card；最早记录 1665—75 年", url: "https://www.dictionary.com/browse/face-card", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com，《Games played with French suited cards》（2010）：52 张牌，每个花色有 K、Q、J", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「扑克牌」（简体视图）：用“人头牌”一词，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E6%89%91%E5%85%8B%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core src/methods/playing-cards.ts（courts：J、Q、K）与事实表行“人头牌（J、Q、K）”（apps/web methods.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:joker:
+    term: 鬼牌
+    aliases: [ 大小王, 小丑牌, Joker ]
+    short: "不属于任何花色的额外牌。一副 52 张的牌通常附有至少两张，有些牌戏把它当最大的牌或百搭牌。"
+    body: |
+      Pagat 写道，52 张的法式花色牌几乎总附有至少两张 joker，它们不属于任何花色，有些牌戏必须用到；需要把两张分开的牌戏，牌上印有不同的颜色，红与黑，或彩色与单色。在用到它的牌戏里，它是最大的王牌（trump），或是可以顶替任何一张牌的百搭牌（Pagat、Collins）。
+
+      本应用的扑克牌牌组有一张红鬼牌和一张黑鬼牌，都是可选的，牌名写作“鬼牌（红）”和“鬼牌（黑）”；事实表统计已摆放的鬼牌，列名为“大小王”。中文维基百科说鬼牌又叫小丑牌、百搭牌。
+    see: [ playing-cards:suit, playing-cards:rank ]
+    sources:
+      - { cite: "John McLeod，Pagat.com，《Games played with French suited cards》（2010）「The joker」一节：至少两张，不属于任何花色，印不同颜色，最大的王牌或百搭牌", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 joker：牌组里额外的两张牌之一，在有些牌戏里作最大的牌或百搭牌", url: "https://www.dictionary.com/browse/joker", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「鬼牌」（简体视图）：又称小丑牌、百搭牌；仅作用词参考，该条目的历史部分未采用", url: "https://zh.wikipedia.org/wiki/%E9%AC%BC%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/playing-cards-52（joker-red、joker-black，标记 optional）与事实表行“大小王”（apps/web methods.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:of-a-kind:
+    term: 一对、三张同点、四张同点
+    aliases: [ pair, three of a kind, four of a kind ]
+    short: "两张、三张或四张点数相同的牌。事实表列出摆放中出现不止一次的点数，并标明张数。"
+    body: |
+      这些叫法用于扑克牌戏。Pagat 把 pair 定义为两张点数相同的牌，three of a kind 为三张点数相同的牌，four of a kind 为四张点数相同的牌。在扑克里它们是五张手牌的牌型；本应用只统计已摆放的牌，不把它们当作一手牌。
+
+      某个点数出现超过四次时，事实表显示“超过四张”。
+    see: [ playing-cards:rank, playing-cards:suit ]
+    sources:
+      - { cite: "John McLeod，Pagat.com，《Poker Hand Ranking》（2012 年 3 月 21 日更新）：pair、three of a kind、four of a kind 的定义，都按点数相同的张数", url: "https://www.pagat.com/poker/rules/ranking.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core src/methods/playing-cards.ts（repeated_ranks：pair、triple、quad、set）与事实表（apps/web methods.ts：“一对”“三张同点”“四张同点”“超过四张”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

@@ -1,0 +1,98 @@
+# English glossary of playing-card terms, scope playing-cards. Each entry says what a word names, never what a card means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: playing-cards-glossary
+locale: en
+terms:
+  playing-cards:cartomancy:
+    term: Cartomancy
+    aliases: [ card divination ]
+    short: "Telling fortunes with playing cards. The English word dates from the 19th century: French carte, 'card', plus the ending -mancy, 'divination'."
+    body: |
+      Collins defines *cartomancy* as the telling of fortunes with playing cards and dates the word to the nineteenth century. It is built from French *carte*, card, and *-mancy*, a combining form that means divination of the kind the first part names.
+
+      The word is also used for divination with any deck of cards. Mary K. Greer, for example, writes about "other cartomancy decks" beside tarot.
+
+      In this app "Playing cards" is one of the methods: an ordinary pack of 52 cards and two optional jokers, entered by rank and suit.
+    see: [ playing-cards:suit, playing-cards:rank, playing-cards:joker ]
+    sources:
+      - { cite: "Dictionary.com, entry 'cartomancy' (Collins English Dictionary text, 2012 digital edition): the telling of fortunes with playing cards; C19, from French carte + -mancy", url: "https://www.dictionary.com/browse/cartomancy", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry '-mancy': a combining form meaning divination of the kind specified by the first element", url: "https://www.dictionary.com/browse/-mancy", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'The Petit Lenormand Tradition' (blog, 21 July 2013): her site covers materials on other cartomancy decks", url: "https://marykgreer.com/2013/07/21/the-petit-lenormand-tradition/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/playing-cards-52 and the method name in apps/web reading.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:suit:
+    term: Suit
+    aliases: [ French suits, hearts, diamonds, clubs, spades ]
+    short: "One of the four sets of 13 cards in an ordinary pack: hearts, diamonds, clubs and spades. Hearts and diamonds are red; clubs and spades are black."
+    body: |
+      An ordinary pack of 52 cards has four suits of 13 cards, ace to king in each (Pagat). Pagat reports that French cardmakers brought in the signs of hearts, diamonds, clubs and spades in the late fifteenth century, and that where other suit systems are common, cards with these signs are still called French cards. The older systems are the Latin, German and Swiss ones.
+
+      Greer names the German suits as leaves, hearts, bells and acorns, and writes that the Game of Hope, the forerunner of the Petit Lenormand, was illustrated with both German and French playing cards.
+
+      In this app the suits are hearts, diamonds, clubs and spades, and the facts table also counts red and black cards.
+    see: [ playing-cards:rank, playing-cards:cartomancy ]
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2010): the four suits, the 52-card pack, the French suits introduced in the late fifteenth century, the older Latin, German and Swiss systems", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'Lenormand Playing Card Inserts: Possible Sources' (blog, 4 October 2013): German-suited cards, found on the Game of Hope cards, which carried German and French playing cards", url: "https://marykgreer.com/2013/10/04/lenormand-playing-card-inserts-possible-sources/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/playing-cards-52 (structure.suits, suit_names) and the 'Red and black' table of the facts panel in apps/web methods.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:rank:
+    term: Rank
+    short: "A card's place within its suit: ace, 2 to 10, jack, queen or king, thirteen ranks in all. The ace is the numeral one; in most modern games it ranks above the king."
+    body: |
+      A pack of 52 has the thirteen ranks ace, king, queen, jack, 10, 9, 8, 7, 6, 5, 4, 3 and 2 in each of its four suits (Pagat). Pagat notes that the ace is of course the numeral one, marked in the corner with the letter A and not with a figure 1, and that in most modern games in which the order of the cards matters it ranks above the king and not below the 2. So the order of the ranks depends on the game that is played.
+
+      In this app a rank is written A, 2 to 10, J, Q or K, and the card chooser accepts a rank with a suit letter, as in 7h or qs.
+    see: [ playing-cards:suit, playing-cards:court-card ]
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2010): the thirteen ranks, the ace marked A, the ace above the king in most modern games", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/playing-cards-52 (structure.ranks) and the card chooser's placeholder 'Rank and suit: 7h, qs, 10c, joker' in apps/web reading.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:court-card:
+    term: Court card
+    aliases: [ face card ]
+    short: "A jack, queen or king of any suit. Collins gives court card as the British word and face card as the American one. Each suit has three, twelve in a pack."
+    body: |
+      Collins defines a court card as a king, queen or jack of any suit and lists *face card* as the US equivalent. Dictionary.com dates *court card* to the seventeenth century, altered from the earlier *coat-card*, after the decorative coats worn by the figures, and records *face card* from 1665 to 1675.
+
+      An ordinary pack has three court cards in each of its four suits, twelve in all. The facts table of this app counts the court cards among the cards laid and writes them J, Q, K.
+    see: [ playing-cards:rank, playing-cards:suit ]
+    sources:
+      - { cite: "Dictionary.com, entry 'court card' (Collins English Dictionary text): a king, queen or jack of any suit; C17, altered from coat-card, after the decorative coats worn by the figures", url: "https://www.dictionary.com/browse/court-card", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'face card': the king, queen or jack of playing cards; also called court card in Britain; first recorded 1665-75", url: "https://www.dictionary.com/browse/face-card", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2010): the 52-card pack with king, queen and jack in each suit", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core src/methods/playing-cards.ts (courts: jacks, queens and kings) and the facts table row 'Court cards (J, Q, K)' in apps/web methods.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:joker:
+    term: Joker
+    aliases: [ jokers ]
+    short: "An extra card that belongs to no suit. A pack of 52 usually comes with at least two, and some games use them as the highest card or as a wild card."
+    body: |
+      Pagat writes that 52-card French-suited packs almost always come with at least two jokers, which belong to no suit and are needed for some games. Where a game must tell them apart, the packs print them in different colours, red and black or coloured and plain. In the games that use them, a joker serves as the highest trump or as a wild card that stands for any card wanted (Pagat; Collins).
+
+      The playing-card deck of this app has a red joker and a black joker, both optional, and its facts table counts the jokers laid.
+    see: [ playing-cards:suit, playing-cards:rank ]
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2010), section 'The joker': at least two, no suit, printed in different colours, highest trump or wild card", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'joker': one of two extra playing cards in a pack, used in some games as the highest card or as a wild card", url: "https://www.dictionary.com/browse/joker", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/playing-cards-52 (joker-red, joker-black, tagged optional) and the facts table row 'Jokers' in apps/web methods.ts" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  playing-cards:of-a-kind:
+    term: Pair, three of a kind, four of a kind
+    aliases: [ pair, three of a kind, four of a kind, repeated rank ]
+    short: "Two, three or four cards of the same rank. The facts table of this app lists each rank laid more than once and names the count."
+    body: |
+      Poker uses these names. Pagat defines a pair as two cards of equal rank, three of a kind as three cards of the same rank and four of a kind as four cards of the same rank. In poker they name parts of a five-card hand; this app only counts the cards laid and does not treat them as a hand.
+
+      When a rank is laid more than four times, the facts table says "More than four".
+    see: [ playing-cards:rank, playing-cards:suit ]
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Poker Hand Ranking' (updated 21 March 2012): pair, three of a kind and four of a kind defined by cards of equal rank", url: "https://www.pagat.com/poker/rules/ranking.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core src/methods/playing-cards.ts (repeated_ranks: pair, triple, quad, set) and the facts table in apps/web methods.ts ('Ranks laid more than once')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
