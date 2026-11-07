@@ -1,0 +1,9 @@
+schema: seshatlas/guide/v1
+id: chart-terms-western
+version: 1.0.0
+name: { en: "Western chart terms (fixture)", zh-CN: "西方星盘术语（测试）" }
+description: { en: "Test fixture: a few chart terms. Not the real glossary." }
+license: { spdx: "CC0-1.0" }
+scope: western-astrology
+namespaces: [planet, point, asteroid, angle, sign, aspect, house-system, motion]
+locales: [en, zh-CN]

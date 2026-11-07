@@ -8,6 +8,8 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
 import { zipDir } from '../harness/data.js';
 import { fitsWidth, serious } from '../harness/m5.js';
+import { person } from '../harness/m6.js';
+import { openChart } from '../harness/m84.js';
 import { FIXTURES } from '../harness/paths.js';
 import { animationsDone } from '../harness/ui.js';
 
@@ -180,6 +182,18 @@ test.describe('with Beginner mode off', () => {
       await openApp(page, route);
       await page.waitForLoadState('networkidle');
       expect(await page.locator('[data-hint]').count(), `${route}: no (i)`).toBe(0);
+    }
+    // M8.4a: the chart pictures are routes too. A person with a birth has the three chart tabs; none of them asks for a guide, draws
+    // an (i) or a legend, with the mode off.
+    const born = await person(diary, 'Chart Sweep');
+    for (const tab of ['western', 'ziwei', 'bazi'] as const) {
+      await openChart(page, born.id, tab);
+      await page.waitForLoadState('networkidle');
+      expect(await page.locator('[data-hint]').count(), `chart ${tab}: no (i)`).toBe(0);
+      expect(
+        await page.getByRole('button', { name: 'What do these symbols mean?' }).count(),
+        `chart ${tab}: no legend`,
+      ).toBe(0);
     }
     expect(seen, 'no guide was requested on any ordinary route').toEqual([]);
 

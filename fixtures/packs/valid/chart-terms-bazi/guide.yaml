@@ -1,0 +1,9 @@
+schema: seshatlas/guide/v1
+id: chart-terms-bazi
+version: 1.0.0
+name: { en: "Four Pillars chart terms (fixture)", zh-CN: "八字术语（测试）" }
+description: { en: "Test fixture: a few chart terms. Not the real glossary." }
+license: { spdx: "CC0-1.0" }
+scope: bazi
+namespaces: [bazi-pillar, bazi-stem, bazi-branch, bazi-ten-god, bazi-element, bazi-nayin, bazi-stage, bazi-concept, bazi-solar-term]
+locales: [en, zh-CN]

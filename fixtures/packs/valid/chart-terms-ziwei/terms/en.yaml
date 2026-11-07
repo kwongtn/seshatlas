@@ -1,0 +1,32 @@
+schema: seshatlas/guide-terms/v1
+guide: chart-terms-ziwei
+locale: en
+terms:
+  ziwei-palace:命宫:
+    term: "命宫"
+    short: "The palace named 命宫, literally “the life palace”. One of the twelve palace roles; the others are counted from it."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-palace:夫妻:
+    term: "夫妻"
+    short: "The palace role named 夫妻, literally “husband and wife”. One of the twelve palace roles."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-palace:兄弟:
+    term: "兄弟"
+    short: "The palace role named 兄弟, literally “brothers”. One of the twelve palace roles."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-star:紫微:
+    term: "紫微"
+    short: "The star named 紫微, literally “purple subtle”, after the Purple Forbidden enclosure of the sky. One of the fourteen 主星."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-star:天机:
+    term: "天机"
+    short: "The star named 天机, literally “heavenly mechanism”. One of the fourteen 主星."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-hua:化禄:
+    term: "化禄 (Hua Lu)"
+    short: "One of the four transformations (四化) that a stem sends to a star. The character 禄 means “salary” or “emolument”."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-hua:化忌:
+    term: "化忌 (Hua Ji)"
+    short: "One of the four transformations (四化) that a stem sends to a star. The character 忌 means “to avoid” or “taboo”."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

@@ -1,0 +1,72 @@
+schema: seshatlas/guide-terms/v1
+guide: chart-terms-bazi
+locale: en
+terms:
+  bazi-pillar:year:
+    term: "Year pillar"
+    short: "The first of the four pillars: the stem and branch of the year, with the year taken to change at 立春."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-pillar:month:
+    term: "Month pillar"
+    short: "The second of the four pillars: the stem and branch of the month, with months changing at the 节 solar terms."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-pillar:day:
+    term: "Day pillar"
+    short: "The third of the four pillars: the stem and branch of the day. Its stem is the 日主."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-pillar:hour:
+    term: "Hour pillar"
+    short: "The fourth of the four pillars: the stem and branch of the two-hour period of birth."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-ten-god:日主:
+    term: "日主 (Day Master)"
+    short: "The stem of the day pillar. The ten gods of the other stems are named by their relation to it."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-concept:十神:
+    term: "十神 (Ten Gods)"
+    short: "The ten names given to a stem by its relation to the day stem: same or different polarity, and which element it is to the day stem’s element."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-concept:大运:
+    term: "大运 (Luck cycles)"
+    short: "The ten-year periods counted forward or backward from the month pillar. Each has a stem and a branch."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-concept:五行:
+    term: "五行 (Five elements)"
+    short: "Wood, fire, earth, metal and water. Each stem and branch belongs to one of them."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:木:
+    term: "木 (Wood)"
+    short: "The element wood, one of the five elements."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:火:
+    term: "火 (Fire)"
+    short: "The element fire, one of the five elements."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:土:
+    term: "土 (Earth)"
+    short: "The element earth, one of the five elements."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:金:
+    term: "金 (Metal)"
+    short: "The element metal, one of the five elements."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:水:
+    term: "水 (Water)"
+    short: "The element water, one of the five elements."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-branch:午:
+    term: "午 (Horse)"
+    short: "The seventh of the twelve earthly branches. It is the sign of the horse in the animal cycle."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-branch:子:
+    term: "子 (Rat)"
+    short: "The first of the twelve earthly branches. It is the sign of the rat in the animal cycle."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-solar-term:立春:
+    term: "立春 (Start of Spring)"
+    short: "The first of the 24 solar terms, when the Sun is at 315 degrees of ecliptic longitude."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-solar-term:夏至:
+    term: "夏至 (Summer Solstice)"
+    short: "The solar term when the Sun is at 90 degrees of ecliptic longitude, the longest day in the north."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

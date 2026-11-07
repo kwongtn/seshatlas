@@ -1,0 +1,44 @@
+schema: seshatlas/guide-terms/v1
+guide: chart-terms-western
+locale: zh-CN
+terms:
+  planet:sun:
+    term: "太阳"
+    short: "太阳系中心的恒星。在星盘中按它在那一刻的黄经定位。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  planet:moon:
+    term: "月亮"
+    short: "地球的天然卫星。在星盘中按它在那一刻的黄经定位。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  planet:mars:
+    term: "火星"
+    short: "距太阳第四近的行星。在星盘中按它在那一刻的黄经定位。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  sign:aries:
+    term: "白羊座"
+    short: "十二星座中的第一个，从黄经 0 度起的 30 度。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  sign:taurus:
+    term: "金牛座"
+    short: "十二星座中的第二个，黄经 30 度到 60 度。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  aspect:trine:
+    term: "三分相"
+    short: "一种相位：两个天体在黄道上相距约 120 度，且在允许的容许度之内。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  aspect:square:
+    term: "四分相"
+    short: "一种相位：两个天体在黄道上相距约 90 度，且在允许的容许度之内。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  angle:ascendant:
+    term: "上升点"
+    short: "星盘的时刻与地点下，正在东方地平线上升起的黄道点。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  house-system:placidus:
+    term: "普拉西度制"
+    short: "划分十二宫的一种方法：把一个点升起到落下所用的时间等分。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  motion:retrograde:
+    term: "逆行"
+    short: "从地球上看，行星相对于恒星背景的视运动倒退。这是观察角度造成的现象。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

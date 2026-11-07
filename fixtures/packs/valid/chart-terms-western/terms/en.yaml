@@ -1,0 +1,44 @@
+schema: seshatlas/guide-terms/v1
+guide: chart-terms-western
+locale: en
+terms:
+  planet:sun:
+    term: "Sun"
+    short: "The star at the centre of the solar system. In a chart it is placed by the ecliptic longitude it has at that moment."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  planet:moon:
+    term: "Moon"
+    short: "Earth’s natural satellite. In a chart it is placed by the ecliptic longitude it has at that moment."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  planet:mars:
+    term: "Mars"
+    short: "The fourth planet from the Sun. In a chart it is placed by the ecliptic longitude it has at that moment."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  sign:aries:
+    term: "Aries"
+    short: "The first of the twelve zodiac signs, the 30 degrees of the ecliptic that start at 0 degrees."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  sign:taurus:
+    term: "Taurus"
+    short: "The second of the twelve zodiac signs, from 30 to 60 degrees of the ecliptic."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  aspect:trine:
+    term: "Trine"
+    short: "An aspect: two bodies about 120 degrees apart on the ecliptic, within an allowed orb."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  aspect:square:
+    term: "Square"
+    short: "An aspect: two bodies about 90 degrees apart on the ecliptic, within an allowed orb."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  angle:ascendant:
+    term: "Ascendant"
+    short: "The point of the ecliptic that is rising on the eastern horizon at the moment and place of the chart."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  house-system:placidus:
+    term: "Placidus"
+    short: "A way of dividing the chart into twelve houses by cutting the time a point takes to rise and set into equal parts."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  motion:retrograde:
+    term: "Retrograde"
+    short: "The apparent backward motion of a planet against the stars, as seen from Earth. It is a matter of perspective."
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

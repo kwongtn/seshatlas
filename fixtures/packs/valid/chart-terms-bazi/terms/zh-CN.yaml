@@ -1,0 +1,72 @@
+schema: seshatlas/guide-terms/v1
+guide: chart-terms-bazi
+locale: zh-CN
+terms:
+  bazi-pillar:year:
+    term: "年柱"
+    short: "四柱中的第一柱：年的天干与地支，年以立春为界。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-pillar:month:
+    term: "月柱"
+    short: "四柱中的第二柱：月的天干与地支，月以节气中的“节”为界。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-pillar:day:
+    term: "日柱"
+    short: "四柱中的第三柱：日的天干与地支。它的天干就是日主。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-pillar:hour:
+    term: "时柱"
+    short: "四柱中的第四柱：出生所在时辰的天干与地支。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-ten-god:日主:
+    term: "日主"
+    short: "日柱的天干。其余天干的十神，按它们与日主的关系命名。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-concept:十神:
+    term: "十神"
+    short: "按某个天干与日干的关系（阴阳相同或不同，以及五行与日干五行的关系）给它起的十个名称。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-concept:大运:
+    term: "大运"
+    short: "从月柱顺数或逆数得到的十年一段的周期，每段有一个天干和一个地支。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-concept:五行:
+    term: "五行"
+    short: "木、火、土、金、水。每个天干和地支都属于其中之一。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:木:
+    term: "木"
+    short: "五行中的木。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:火:
+    term: "火"
+    short: "五行中的火。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:土:
+    term: "土"
+    short: "五行中的土。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:金:
+    term: "金"
+    short: "五行中的金。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-element:水:
+    term: "水"
+    short: "五行中的水。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-branch:午:
+    term: "午"
+    short: "十二地支中的第七个，在生肖中对应马。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-branch:子:
+    term: "子"
+    short: "十二地支中的第一个，在生肖中对应鼠。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-solar-term:立春:
+    term: "立春"
+    short: "二十四节气中的第一个，太阳位于黄经 315 度。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  bazi-solar-term:夏至:
+    term: "夏至"
+    short: "太阳位于黄经 90 度的节气，是北半球白昼最长的一天。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

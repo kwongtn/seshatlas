@@ -1,0 +1,9 @@
+schema: seshatlas/guide/v1
+id: chart-terms-ziwei
+version: 1.0.0
+name: { en: "Zi Wei chart terms (fixture)", zh-CN: "紫微斗数术语（测试）" }
+description: { en: "Test fixture: a few chart terms. Not the real glossary." }
+license: { spdx: "CC0-1.0" }
+scope: ziwei
+namespaces: [ziwei-palace, ziwei-star, ziwei-hua]
+locales: [en, zh-CN]

@@ -1,0 +1,32 @@
+schema: seshatlas/guide-terms/v1
+guide: chart-terms-ziwei
+locale: zh-CN
+terms:
+  ziwei-palace:命宫:
+    term: "命宫"
+    short: "名为命宫的宫位，字面意思是“命的宫”。十二宫职之一，其余各宫从它起数。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-palace:夫妻:
+    term: "夫妻"
+    short: "名为夫妻的宫职，字面意思是“夫与妻”。十二宫职之一。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-palace:兄弟:
+    term: "兄弟"
+    short: "名为兄弟的宫职，字面意思是“兄弟”。十二宫职之一。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-star:紫微:
+    term: "紫微"
+    short: "名为紫微的星，字面意思是“紫色的微垣”，取名自天上的紫微垣。十四主星之一。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-star:天机:
+    term: "天机"
+    short: "名为天机的星，字面意思是“天的机枢”。十四主星之一。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-hua:化禄:
+    term: "化禄"
+    short: "天干赋予星曜的四化之一。禄字的本义是俸禄。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  ziwei-hua:化忌:
+    term: "化忌"
+    short: "天干赋予星曜的四化之一。忌字的本义是避讳。"
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
