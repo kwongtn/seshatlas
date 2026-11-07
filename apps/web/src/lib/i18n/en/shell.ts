@@ -65,6 +65,12 @@ export default {
   'setup.submit': 'Create my diary',
   'setup.agree': 'I have read this',
   'setup.done': 'Your diary is ready.',
+  'setup.help.title': 'Are you new to divination or to this app?',
+  'setup.help.body':
+    'Beginner mode adds small (i) buttons that explain terms. You can change this any time in Settings.',
+  'setup.help.yes': 'Yes, turn it on',
+  'setup.help.no': 'No, keep it off',
+  'setup.help.group': 'Beginner mode',
 
   'login.title': 'Welcome back',
   'login.lead': 'Enter your passphrase to open your diary.',

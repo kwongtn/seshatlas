@@ -58,6 +58,12 @@ export default {
   'setup.submit': '建立我的日記',
   'setup.agree': '我已閱讀',
   'setup.done': '你的日記已準備好。',
+  'setup.help.title': '你是占卜或這個應用的新手嗎？',
+  'setup.help.body':
+    '新手模式會在術語旁新增小小的 (i) 按鈕來解釋詞語。你隨時可以在「設定」中更改。',
+  'setup.help.yes': '是的，開啟',
+  'setup.help.no': '不，保持關閉',
+  'setup.help.group': '新手模式',
   'login.title': '歡迎回來',
   'login.lead': '輸入口令以開啟你的日記。',
   'login.passphrase': '口令',

@@ -30,6 +30,8 @@
   import SkyPanel from '../context/SkyPanel.svelte';
   import AliasInput from '../entities/AliasInput.svelte';
   import ConsentBadge from '../entities/ConsentBadge.svelte';
+  import { beginner } from '../help/beginner.svelte.js';
+  import Hint from '../help/Hint.svelte';
   import { i18n, loadArea, t } from '../i18n/index.svelte.js';
   import MentionChips from '../mentions/MentionChips.svelte';
   import MentionText from '../mentions/MentionText.svelte';
@@ -127,6 +129,7 @@
     'library',
     'sliders',
     'info',
+    'lightbulb',
     'card',
     'camera',
     'image',
@@ -249,6 +252,24 @@
       <Button onclick={() => toastUndo(t('detail.trashed'), async () => {})}>Undo toast</Button>
       <Button icon="keyboard" onclick={() => (helpOpen = true)}>{t('shortcuts.title')}</Button>
     </div>
+  </section>
+  <section>
+    <h2>Beginner mode (i)</h2>
+    <Switch
+      label={t('beginner.label')}
+      checked={beginner.on}
+      onchange={(next) => void beginner.set(next)}
+      hint="The same switch as Settings and the header. The (i) below draws nothing while it is off."
+    />
+    <p>
+      A bundle <Hint term="app:bundle" />, redaction <Hint term="app:redaction" />, a scope <Hint term="app:scope" />, pending
+      <Hint term="app:pending" /> and the export record <Hint term="app:export-record" /> each open a toggletip (click, tap, Enter
+      or Space; Esc closes it).
+    </p>
+    <p>
+      A term nobody knows draws no button at all: <Hint term="app:no-such-term" /><span class="meta">(nothing here)</span>. A
+      label can name the visible words: <Hint term="app:redaction" label="Names in exports" />.
+    </p>
   </section>
   <section>
     <h2>Cards</h2>

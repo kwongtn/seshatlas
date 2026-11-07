@@ -11,6 +11,7 @@ describe('UI catalogs', () => {
       loadArea('mcp'),
       loadArea('methods'),
       loadArea('annotations'),
+      loadArea('help'),
     ]),
   );
   const keys = () => Object.keys(catalogs.en) as (keyof typeof catalogs.en)[];

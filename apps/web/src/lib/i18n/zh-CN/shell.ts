@@ -62,6 +62,11 @@ export default {
   'setup.submit': '创建我的日记',
   'setup.agree': '我已阅读',
   'setup.done': '你的日记已准备好。',
+  'setup.help.title': '你是占卜或这个应用的新手吗？',
+  'setup.help.body': '新手模式会在术语旁添加小小的 (i) 按钮来解释词语。你随时可以在“设置”中更改。',
+  'setup.help.yes': '是的，开启',
+  'setup.help.no': '不，保持关闭',
+  'setup.help.group': '新手模式',
 
   'login.title': '欢迎回来',
   'login.lead': '输入口令以打开你的日记。',

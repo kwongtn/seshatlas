@@ -5,6 +5,8 @@
   import ErrorState from '#lib/components/ErrorState.svelte';
   import ShortcutHelp from '#lib/components/ShortcutHelp.svelte';
   import ToastHost from '#lib/components/ToastHost.svelte';
+  import FirstRunQuestion from '#lib/help/FirstRunQuestion.svelte';
+  import { firstRun } from '#lib/help/firstRun.svelte.js';
   import { i18n, preferredUiLocale, t } from '#lib/i18n/index.svelte.js';
   import { isPlainKey, isTypingTarget } from '#lib/keys.js';
   import { appNames } from '#lib/mcp/apps.svelte.js';
@@ -41,6 +43,7 @@
     } else if (state === 'logged_out' || state === 'needs_setup') {
       // An expired session leaves nothing readable behind; drafts stay for after login.
       settings.reset();
+      firstRun.ask = false;
       entityNames.clear();
       appNames.clear();
       void clearOfflineData();
@@ -71,6 +74,8 @@
   <main class="unreachable" id="main">
     <ErrorState title={t('boot.failed')} error={session.failure} onretry={() => session.refresh()} />
   </main>
+{:else if firstRun.ask && session.state === 'logged_in'}
+  <FirstRunQuestion />
 {:else if session.state === 'needs_setup'}
   <Setup />
 {:else if session.state === 'logged_out'}

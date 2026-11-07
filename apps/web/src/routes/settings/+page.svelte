@@ -13,6 +13,7 @@
   import ContextSection from '#lib/settings/ContextSection.svelte';
   import DefaultsSection from '#lib/settings/DefaultsSection.svelte';
   import EntityRedactionSection from '#lib/settings/EntityRedactionSection.svelte';
+  import HelpSection from '#lib/settings/HelpSection.svelte';
   import IcsSection from '#lib/settings/IcsSection.svelte';
   import MirrorSection from '#lib/settings/MirrorSection.svelte';
   import PassphraseSection from '#lib/settings/PassphraseSection.svelte';
@@ -30,6 +31,7 @@
   const toc = $derived([
     { id: 'profile', label: t('settings.profile.title') },
     { id: 'languages', label: t('settings.cardLang.title') },
+    { id: 'help', label: t('settings.help.title') },
     { id: 'defaults', label: t('settings.defaults.title') },
     { id: 'privacy', label: t('settings.privacy.title') },
     { id: 'people-exports', label: t('settings.entityRedaction.title') },
@@ -65,6 +67,7 @@
       <div class="sections">
         <ProfileSection />
         <CardLanguageSection />
+        <HelpSection />
         <DefaultsSection />
         <RedactionOptionsSection />
         <EntityRedactionSection />

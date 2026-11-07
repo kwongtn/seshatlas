@@ -104,6 +104,10 @@ export default {
   'theme.auto': '跟随系统',
   'theme.light': '纸（浅色）',
   'theme.dark': '墨（深色）',
+
+  'beginner.label': '新手模式',
+  'beginner.on': '新手模式已开启',
+  'beginner.off': '新手模式已关闭',
   'locale.label': '语言',
   'locale.en': 'English',
   'locale.zh-CN': '简体中文',

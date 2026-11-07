@@ -236,4 +236,9 @@ export default {
     '姓名和別名會變成該條目的化名，例如「Person A」；信箱和電話會被移除。',
   'settings.entityRedaction.stripHint':
     '姓名和別名會變成角色詞，例如「[同事]」；出生資料和地點不會帶出。',
+  'settings.help.title': '幫助與學習',
+  'settings.help.lead':
+    '新手模式會在術語旁新增小小的 (i) 按鈕來解釋詞語。它只解釋詞語，不會解讀你的牌。',
+  'settings.help.try': '試一試：',
+  'settings.help.tryTerm': '匯出記錄',
 } satisfies Record<string, string>;

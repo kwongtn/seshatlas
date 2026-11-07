@@ -7,6 +7,7 @@
   import Segmented from '../components/Segmented.svelte';
   import TextInput from '../components/TextInput.svelte';
   import TimeZoneField from '../components/TimeZoneField.svelte';
+  import { firstRun } from '../help/firstRun.svelte.js';
   import { i18n, preferredUiLocale, t, type UiLocale } from '../i18n/index.svelte.js';
   import Brand from './Brand.svelte';
 
@@ -67,7 +68,9 @@
     if (!SetupBody.safeParse(body).success) return;
     busy = true;
     try {
-      session.set(await call('POST /api/setup', { body }));
+      const next = await call('POST /api/setup', { body });
+      firstRun.ask = true; // before the session opens, so the app never flashes between the form and the question
+      session.set(next);
     } catch (err) {
       if (isAppError(err) && err.code === 'SETUP_CODE_INVALID') codeRejected = true;
       else failure = err;

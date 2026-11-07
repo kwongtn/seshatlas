@@ -5,6 +5,7 @@
   import { logOutWithNotice, session } from '../api/client.svelte.js';
   import Icon, { type IconName } from '../components/Icon.svelte';
   import IconButton from '../components/IconButton.svelte';
+  import { beginner } from '../help/beginner.svelte.js';
   import { t } from '../i18n/index.svelte.js';
   import { network } from '../online.svelte.js';
   import { type ThemeChoice, theme } from '../theme.svelte.js';
@@ -160,6 +161,7 @@
         <Icon name="info" size={18} /> {t('nav.about')}
       </a>
       <div class="cluster">
+        <IconButton icon="lightbulb" label={t('beginner.label')} pressed={beginner.on} onclick={() => beginner.set(!beginner.on)} />
         <IconButton icon={themeIcon} label={themeLabel} onclick={() => (theme.choice = NEXT[theme.choice])} />
         <IconButton icon="logout" label={t('nav.logout')} onclick={logOutWithNotice} />
       </div>
@@ -185,6 +187,7 @@
         </a>
       {/if}
       <IconButton icon="search" label={t('nav.search')} href={resolve('/search')} />
+      <IconButton icon="lightbulb" label={t('beginner.label')} pressed={beginner.on} onclick={() => beginner.set(!beginner.on)} />
       <IconButton icon={themeIcon} label={themeLabel} onclick={() => (theme.choice = NEXT[theme.choice])} />
     </div>
   </header>

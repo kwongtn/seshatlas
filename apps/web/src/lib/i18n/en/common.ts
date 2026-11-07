@@ -110,6 +110,11 @@ export default {
   'theme.auto': 'Match the system',
   'theme.light': 'Paper (light)',
   'theme.dark': 'Ink (dark)',
+
+  // Beginner mode (ADR-0078): the header toggle and its announcement. The (i) texts are in the `help` area.
+  'beginner.label': 'Beginner mode',
+  'beginner.on': 'Beginner mode on',
+  'beginner.off': 'Beginner mode off',
   'locale.label': 'Language',
   'locale.en': 'English',
   'locale.zh-CN': '简体中文',

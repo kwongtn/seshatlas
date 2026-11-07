@@ -22,6 +22,7 @@ beforeAll(async () => {
     loadArea('stats'),
     loadArea('mcp'),
     loadArea('methods'),
+    loadArea('help'),
   ]);
   await setUiLocale('zh-TW');
 });

@@ -266,4 +266,11 @@ export default {
     'The name and aliases become the entry’s pseudonym, for example “Person A”; emails and phone numbers are removed.',
   'settings.entityRedaction.stripHint':
     'The name and aliases become a plain role word such as “[a colleague]”; birth data and places are left out.',
+
+  // Help and learning (ADR-0078)
+  'settings.help.title': 'Help and learning',
+  'settings.help.lead':
+    'Beginner mode adds small (i) buttons that explain terms. They explain a word; they never read your cards.',
+  'settings.help.try': 'Try one:',
+  'settings.help.tryTerm': 'Export record',
 } satisfies Record<string, string>;

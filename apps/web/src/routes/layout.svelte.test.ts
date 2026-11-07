@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +53,8 @@ describe('auth gate', () => {
         return loggedIn;
       },
       'GET /api/settings': () => settings(),
+      'PUT /api/settings': ({ body }) =>
+        settings({ beginner_mode: body.beginner_mode, help_asked_at: body.help_asked_at }),
       'GET /api/readings': () => ({ items: [], next_cursor: null }),
     });
     render(Layout, { children });
@@ -80,8 +82,91 @@ describe('auth gate', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create my diary' }));
     await waitFor(() => expect(fake.callsTo('POST /api/setup')).toHaveLength(2));
     expect(fake.callsTo('POST /api/setup')[1]?.headers.get('x-csrf-token')).toBe(PRE);
+    // Setup ends with one question about Beginner mode (ADR-0078); the app waits for the answer.
+    const question = await screen.findByRole('heading', {
+      name: 'Are you new to divination or to this app?',
+    });
+    await waitFor(() => expect(question).toHaveFocus());
+    expect(screen.queryByText('the app')).not.toBeInTheDocument();
+    const choices = within(screen.getByRole('group', { name: question.textContent ?? '' }));
+    const buttons = choices.getAllByRole('button');
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+      'Yes, turn it on',
+      'No, keep it off',
+    ]);
+    expect(
+      buttons.every((b) => b.className === buttons[0]?.className),
+      'equal weight',
+    ).toBe(true);
+    expect(
+      buttons.some((b) => b.getAttribute('aria-pressed')),
+      'none preselected',
+    ).toBe(false);
+    expect(await axeViolations()).toEqual([]);
+    await userEvent.click(choices.getByRole('button', { name: 'No, keep it off' }));
     expect(await screen.findByText('the app')).toBeInTheDocument();
+    const saved = fake.callsTo('PUT /api/settings').at(-1)?.input as {
+      body: Record<string, unknown>;
+    };
+    expect(saved.body).toMatchObject({ beginner_mode: false, name: 'Mei' });
+    expect(saved.body.help_asked_at).toMatch(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
     expect(screen.getAllByRole('navigation', { name: 'Main' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('heading', { name: /Are you new/ })).not.toBeInTheDocument();
+  });
+
+  it('first run, "yes": the answer turns Beginner mode on and is stored with the time', async () => {
+    const fake = installFakeApi({
+      'GET /api/session': () => ({
+        state: 'needs_setup',
+        csrf_token: PRE,
+        setup_code_required: false,
+      }),
+      'POST /api/setup': () => loggedIn,
+      'GET /api/settings': () => settings(),
+      'PUT /api/settings': ({ body }) =>
+        settings({ beginner_mode: body.beginner_mode, help_asked_at: body.help_asked_at }),
+      'GET /api/readings': () => ({ items: [], next_cursor: null }),
+    });
+    render(Layout, { children });
+    await userEvent.type(await screen.findByLabelText('Your name'), 'Mei');
+    await userEvent.type(screen.getByLabelText('Passphrase'), 'lantern copper river morning');
+    await userEvent.type(screen.getByLabelText('Type it again'), 'lantern copper river morning');
+    await userEvent.click(screen.getByRole('button', { name: 'Create my diary' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Yes, turn it on' }));
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    expect(fake.callsTo('PUT /api/settings').at(-1)?.input).toMatchObject({
+      body: { beginner_mode: true },
+    });
+    expect(settingsStore.current?.beginner_mode).toBe(true);
+  });
+
+  it('first run: a failed save keeps the question and can be tried again', async () => {
+    let fail = true;
+    installFakeApi({
+      'GET /api/session': () => ({
+        state: 'needs_setup',
+        csrf_token: PRE,
+        setup_code_required: false,
+      }),
+      'POST /api/setup': () => loggedIn,
+      'GET /api/settings': () => settings(),
+      'PUT /api/settings': ({ body }) => {
+        if (fail) return new Response('nope', { status: 500 });
+        return settings({ beginner_mode: body.beginner_mode, help_asked_at: body.help_asked_at });
+      },
+      'GET /api/readings': () => ({ items: [], next_cursor: null }),
+    });
+    render(Layout, { children });
+    await userEvent.type(await screen.findByLabelText('Your name'), 'Mei');
+    await userEvent.type(screen.getByLabelText('Passphrase'), 'lantern copper river morning');
+    await userEvent.type(screen.getByLabelText('Type it again'), 'lantern copper river morning');
+    await userEvent.click(screen.getByRole('button', { name: 'Create my diary' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'No, keep it off' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('the app')).not.toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'No, keep it off' }));
+    expect(await screen.findByText('the app')).toBeInTheDocument();
   });
 
   it('logged out: generic failure message, then the app after a correct passphrase', async () => {
@@ -138,6 +223,39 @@ describe('auth gate', () => {
       expect(screen.getAllByRole('link', { name: '时间线' }).length).toBeGreaterThan(0),
     );
     expect(document.documentElement.lang).toBe('zh-CN');
+  });
+});
+
+describe('the Beginner mode toggle in the header', () => {
+  it('is a pressed-state button on the sidebar and the phone bar that saves, announces and stays in step', async () => {
+    let stored = settings();
+    const fake = installFakeApi({
+      'GET /api/session': () => loggedIn,
+      'GET /api/settings': () => stored,
+      'PUT /api/settings': ({ body }) => {
+        stored = settings({ beginner_mode: body.beginner_mode });
+        return stored;
+      },
+      'GET /api/pending/count': () => ({ count: 0 }),
+    });
+    render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    const toggles = screen.getAllByRole('button', { name: 'Beginner mode' });
+    expect(toggles).toHaveLength(2); // sidebar and top bar; CSS shows one of them
+    for (const b of toggles) expect(b).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(toggles[0] as HTMLElement);
+    await waitFor(() => expect(settingsStore.current?.beginner_mode).toBe(true));
+    expect(fake.callsTo('PUT /api/settings').at(-1)?.input).toMatchObject({
+      body: { beginner_mode: true },
+    });
+    for (const b of toggles) expect(b).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText('Beginner mode on')).toBeInTheDocument();
+    expect(await axeViolations()).toEqual([]);
+
+    await userEvent.click(toggles[1] as HTMLElement);
+    expect(await screen.findByText('Beginner mode off')).toBeInTheDocument();
+    for (const b of toggles) expect(b).toHaveAttribute('aria-pressed', 'false');
   });
 });
 

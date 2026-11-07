@@ -9,6 +9,7 @@ import enBrowse from './en/browse.js';
 import type enCharts from './en/charts.js';
 import enCommon from './en/common.js';
 import type enEntities from './en/entities.js';
+import type enHelp from './en/help.js';
 import enLlm from './en/llm.js';
 import type enMcp from './en/mcp.js';
 import type enMethods from './en/methods.js';
@@ -41,7 +42,8 @@ export type MessageKey =
   | keyof typeof enMcp
   | keyof typeof enMethods
   | keyof typeof enAnnotations
-  | keyof typeof enCharts;
+  | keyof typeof enCharts
+  | keyof typeof enHelp;
 
 const zhCN: Record<keyof typeof en, string> = {
   ...zhCommon,
@@ -61,6 +63,8 @@ export const LAZY_AREAS = {
   methods: () => Promise.all([import('./en/methods.js'), import('./zh-CN/methods.js')]),
   annotations: () => Promise.all([import('./en/annotations.js'), import('./zh-CN/annotations.js')]),
   charts: () => Promise.all([import('./en/charts.js'), import('./zh-CN/charts.js')]),
+  // Beginner mode's (i) texts (ADR-0078): fetched only while the mode is on.
+  help: () => Promise.all([import('./en/help.js'), import('./zh-CN/help.js')]),
 };
 export type LazyArea = keyof typeof LAZY_AREAS;
 
