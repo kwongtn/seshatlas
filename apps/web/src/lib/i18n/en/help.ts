@@ -98,4 +98,36 @@ export default {
   'help.app.position-stack.term': 'Can stack',
   'help.app.position-stack.short':
     'Whether more than one card may be laid in the same position of the spread.',
+
+  'help.app.stats-pool.term': 'Pool',
+  'help.app.stats-pool.short':
+    'The cards counted together. Cards of the same method and the same deck size share a pool, so two decks with matching card names count as one.',
+  'help.app.stats-pool.body':
+    'Each pool has its own expected count, because the chance of one card depends on how many cards the deck holds. A pool of 78 cards and a pool of 36 cards are never mixed.\n\nDecks whose cards share standard names, such as two tarot decks, count together. Other decks are counted deck by deck.',
+
+  'help.app.stats-expected.term': 'Expected count',
+  'help.app.stats-expected.short':
+    'How many times each card would appear if every card in the pool were equally likely: the cards counted, divided by the cards in the deck.',
+  'help.app.stats-expected.body':
+    'It is a yardstick for the counts beside it, not a statement about any future draw.',
+
+  'help.app.stats-ratio.term': 'Ratio to expected',
+  'help.app.stats-ratio.short':
+    'The times a card appeared divided by its expected count. 1 means as often as an even spread would give; 2 means twice as often.',
+
+  'help.app.stats-p-value.term': 'p-value',
+  'help.app.stats-p-value.short':
+    'How unusual a count is if every card were equally likely, from an exact two-sided binomial test. The smaller it is, the more unusual the count.',
+  'help.app.stats-p-value.body':
+    'Every card of the pool is tested, so about 1 in 20 cards pass by chance alone (p below 0.05).\n\nThe recurring-cards rule here also asks for at least 2 appearances and twice the expected count. It is a rule of thumb about your records, and says nothing about why a card came up.',
+
+  'help.app.stats-n.term': 'Pool size (n)',
+  'help.app.stats-n.short':
+    'The number of cards counted in this pool: every card laid in the selected readings, a repeated card counted each time.',
+
+  'help.app.reading-roles.term': 'Querent, reader, mentioned',
+  'help.app.reading-roles.short':
+    'How an entry is tied to a reading. Querent: who the reading is for. Reader: who did the reading. Mentioned: named with @ in the text.',
+  'help.app.reading-roles.body':
+    'In the reading form the first two are “Who is it for” and “Read by”. They are set when you record or edit a reading. A mention comes from writing @Name in the question or notes, or from adding the entry as a chip.\n\nOne entry can have several roles in the same reading. Its page lists every reading it appears in.',
 };

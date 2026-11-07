@@ -21,6 +21,7 @@
   import Icon from '#lib/components/Icon.svelte';
   import IconButton from '#lib/components/IconButton.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
+  import Titled from '#lib/components/Titled.svelte';
   import SkyPanel from '#lib/context/SkyPanel.svelte';
   import type { Snapshot } from '#lib/context/sky.js';
   import { errorCode, errorMessage } from '#lib/errors.js';
@@ -422,23 +423,21 @@
 
     {#if d.predictions.length || d.followups.length}
       <section aria-labelledby="h-pred">
-        <div class="with-note">
+        <Titled term="app:prediction">
           <h2 id="h-pred">{t('detail.predictions')}</h2>
-          <Hint term="app:prediction" />
-        </div>
+        </Titled>
         <PredictionList detail={d} onreload={detail.retry} />
       </section>
     {/if}
 
     <section aria-labelledby="h-history">
-      <div class="with-note">
+      <Titled term="app:revision">
       <h2 id="h-history" class="small-h">
         <button type="button" class="disclose" aria-expanded={showHistory} aria-controls="history" onclick={loadRevisions}>
           <Icon name="history" size={18} /> {t('detail.history', { count: d.revision_count })}
         </button>
       </h2>
-      <Hint term="app:revision" />
-      </div>
+      </Titled>
       <div id="history" hidden={!showHistory}>
         {#if revisionsError}
           <ErrorState error={revisionsError} compact />

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { type Diary, expect, openApp, test } from '../fixtures.js';
 import { horseshoeBody } from '../harness/data.js';
+import { seedPeople, seedStatsReadings } from '../harness/m3.js';
 import { serious } from '../harness/m5.js';
 import { E2E_ASSETS } from '../harness/paths.js';
 import { animationsDone } from '../harness/ui.js';
@@ -16,6 +17,8 @@ const REPLY = (summary: string) =>
 
 interface Seeded {
   reading: string;
+  alex: string;
+  clara: string;
 }
 
 /** One reading with a photo, two pasted replies (each with a prediction) and a trashed twin. */
@@ -34,7 +37,9 @@ async function seed(diary: Diary): Promise<Seeded> {
     });
   const trashed = await diary.createReading(horseshoeBody({ question: 'Trashed' }));
   await diary.send('DELETE', `/api/readings/${trashed.reading.id}`);
-  return { reading: reading.id };
+  const { alex, clara } = await seedPeople(diary);
+  await seedStatsReadings(diary);
+  return { reading: reading.id, alex: alex.id, clara: clara.id };
 }
 
 /** Every main route that has an (i), by name. Grows with each group of screens. */
@@ -59,6 +64,9 @@ const routes = (s: Seeded): Route[] => [
   ],
   ['deck', `/library/decks/${encodeURIComponent('rws-1909@1.0.0')}`],
   ['spread', `/library/spreads/${encodeURIComponent('horseshoe-7@1.0.0')}`],
+  ['statistics', '/stats'],
+  ['person', `/entities/${s.alex}`],
+  ['people', '/entities'],
 ];
 
 const BUDGET = { 1280: 8, 390: 6 } as const;
@@ -95,6 +103,12 @@ test.describe('app help on every main route', () => {
         const name = r[0];
         await open(page, r);
         const terms = await termsOn(page);
+        // M82_SHOTS=<dir>: a picture of every route for a person to look at (nothing is committed).
+        if (process.env.M82_SHOTS)
+          await page.screenshot({
+            path: join(process.env.M82_SHOTS, `${width}-${name.replace(/\W+/g, '-')}.png`),
+            fullPage: true,
+          });
         table.push(`${width} | ${name} | ${terms.length} | ${terms.join(', ')}`);
         expect(new Set(terms).size, `${name}: a term shows once per screen`).toBe(terms.length);
         if (terms.length > BUDGET[width])

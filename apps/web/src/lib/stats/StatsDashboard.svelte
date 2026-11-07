@@ -5,6 +5,7 @@
   import type { StatsResult } from '@seshatlas/core';
   import Icon from '../components/Icon.svelte';
   import Tabs from '../components/Tabs.svelte';
+  import Hint from '../help/Hint.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import BarList from './BarList.svelte';
   import ColumnChart from './ColumnChart.svelte';
@@ -219,12 +220,12 @@
     lead={t('stats.freq.lead')}
     sample={t('stats.freq.sample', { n: r.placements, pools: groups.length })}
   >
-    {#each groups as g (poolKey(g))}
+    {#each groups as g, gi (poolKey(g))}
       {@const expected = decimal(g.expected)}
       <div class="block">
         <h3>{poolName(g)}</h3>
         <p class="meta">
-          {t('stats.freq.poolSample', { n: g.n, seen: g.cards.length, size: g.deck_size, expected })}
+          {t('stats.freq.poolSample', { n: g.n, seen: g.cards.length, size: g.deck_size, expected })}{#if gi === 0} <Hint term="app:stats-pool" />{/if}
         </p>
         <BarList
           title={t('stats.freq.chart', { pool: poolName(g) })}
@@ -259,7 +260,7 @@
           <DataTable
             collapsible={false}
             caption={t('stats.recurring.table', { pool: poolName(g) })}
-            head={[t('stats.col.card'), t('stats.col.count'), t('stats.col.expected'), t('stats.col.ratio'), t('stats.col.p'), t('stats.col.n')]}
+            head={[t('stats.col.card'), t('stats.col.count'), { label: t('stats.col.expected'), help: 'app:stats-expected' }, { label: t('stats.col.ratio'), help: 'app:stats-ratio' }, { label: t('stats.col.p'), help: 'app:stats-p-value' }, { label: t('stats.col.n'), help: 'app:stats-n' }]}
             rows={recurring.map((x) => [names.card(x.key), count(x.count), decimal(x.expected), decimal(x.ratio), pValue(x.p_value), count(g.n)])}
           />
         {:else}

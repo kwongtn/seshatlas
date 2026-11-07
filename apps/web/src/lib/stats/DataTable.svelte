@@ -1,11 +1,13 @@
 <script lang="ts">
   // The table every chart has as its text twin. Inside "Show as table" by default; a wide table
   // scrolls in its own focusable, labelled region so the page never scrolls sideways.
+  import Hint from '../help/Hint.svelte';
   import { t } from '../i18n/index.svelte.js';
 
   interface Props {
     caption: string;
-    head: readonly string[];
+    /** A column header; `help` is a Beginner mode term for an (i) after it (ADR-0080). */
+    head: readonly (string | { label: string; help: string })[];
     /** The first cell of a row is its header; the others are right-aligned figures. */
     rows: readonly (readonly (string | number)[])[];
     /** false: show the table itself (it is the content, not an alternative). */
@@ -21,7 +23,7 @@
       <caption class="visually-hidden">{caption}</caption>
       <thead>
         <tr>
-          {#each head as h, i (i)}<th scope="col">{h}</th>{/each}
+          {#each head as h, i (i)}<th scope="col">{typeof h === 'string' ? h : h.label}{#if typeof h !== 'string'} <Hint term={h.help} />{/if}</th>{/each}
         </tr>
       </thead>
       <tbody>

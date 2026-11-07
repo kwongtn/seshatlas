@@ -13,8 +13,8 @@ that grows with each group.
 | Group | Areas | State |
 |---|---|---|
 | 1 | Reading wizard, reading page, card page, library, deck, spread | committed |
-| 2 | Method panels, charts tabs and Settings > Charts (app concepts) | todo |
-| 3 | Statistics, people | todo |
+| 2 | Method panels, charts tabs and Settings > Charts (app concepts) | no terms: every candidate is already explained on screen (see the drop list) |
+| 3 | Statistics, people | committed (5 statistics terms, 1 roles term on the person page) |
 | 4 | The LLM loop: export, composer, paste, write, compare, predictions, open loops | todo |
 | 5 | Connected apps, consent, permissions, pending, audit | todo |
 | 6 | Backups, data, packs, trash, sessions, ICS, Settings | todo |
@@ -32,6 +32,11 @@ Filled in at the end (terms written, placements, dropped).
 - `snap`, `bands`, `degrees`: folded into one term `orientation` (the dial's own labels carry the verbs).
 - `card language`: Settings > Card language has a lead and a hint that say it.
 - `significator`, `clarifier`, `jumper`, `reversed/upright`: tradition terms (G), left to the guide packs of M8.3.
+- Method panels (Grand Tableau facts, I Ching cast): `facts.lead` and `cast.derived` already say "derived from the cards you recorded, not an interpretation"; the tradition words are G.
+- Chart tabs and Settings > Charts (`school`, `Not set`, `chart-data pack`, orbs, options used, chart language, style): `charts.set.schoolHint`, `charts.set.explicitNote`,
+  `charts.set.packInUse`, `charts.lead`, `charts.style.lead` say each of them in visible text. The star, palace, house and aspect terms are G (M8.4).
+- People: aliases, client, pseudonym, privacy class, relationship, stories, "what has left", "in exports", birth time known, 闰月: every field has its own hint or lead.
+- Statistics: `recurring` (the rule is printed under the heading), `multiple comparisons` (the caveat is printed; it is in the body of `p-value`), `heatmap`, `balance`, `quality` (leads).
 - `private` pack badge: what a private pack changes could not be verified in the code, so it has no text.
 
 ## Not verified

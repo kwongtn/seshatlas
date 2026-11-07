@@ -92,4 +92,35 @@ export default {
 
   'help.app.position-stack.term': '可叠放',
   'help.app.position-stack.short': '同一个牌阵位置上是否可以放不止一张牌。',
+
+  'help.app.stats-pool.term': '牌池',
+  'help.app.stats-pool.short':
+    '放在一起统计的牌。同一种方法、牌数相同的牌组共用一个牌池，所以牌名对得上的两副牌会算作一个。',
+  'help.app.stats-pool.body':
+    '每个牌池有自己的期望值，因为一张牌出现的机会取决于整副牌有多少张。78 张的牌池和 36 张的牌池不会混在一起。\n\n牌名使用通用名称的牌组（比如两副塔罗）会一起统计，其他牌组则各算各的。',
+
+  'help.app.stats-expected.term': '期望值',
+  'help.app.stats-expected.short':
+    '如果牌池里每张牌的机会均等，每张牌应出现的次数：统计的牌数除以整副牌的张数。',
+  'help.app.stats-expected.body': '它只是用来对照旁边次数的尺子，并不是对未来抽牌的任何说法。',
+
+  'help.app.stats-ratio.term': '与期望值之比',
+  'help.app.stats-ratio.short':
+    '一张牌出现的次数除以它的期望值。1 表示和平均分布一样多，2 表示是平均分布的两倍。',
+
+  'help.app.stats-p-value.term': 'p 值',
+  'help.app.stats-p-value.short':
+    '假设每张牌机会均等，一个次数有多不寻常；用精确的双侧二项检验算出。数值越小，这个次数越不寻常。',
+  'help.app.stats-p-value.body':
+    '牌池里的每张牌都做了检验，所以大约每 20 张就有 1 张纯属偶然也会通过（p 值低于 0.05）。\n\n这里“反复出现”的规则还要求至少出现 2 次、且达到期望值的两倍。它只是关于你记录的经验法则，并不说明某张牌为什么会出现。',
+
+  'help.app.stats-n.term': '样本量 (n)',
+  'help.app.stats-n.short':
+    '这个牌池里统计的牌数：所选占卜里摆出的每一张牌，重复出现的牌每次都算。',
+
+  'help.app.reading-roles.term': '问卜者、占卜者、被提及',
+  'help.app.reading-roles.short':
+    '一个条目和一次占卜的关联方式。问卜者：这次占卜是为谁做的。占卜者：由谁来占卜。被提及：在文字里用 @ 点了名。',
+  'help.app.reading-roles.body':
+    '在占卜表单里，前两项叫“为谁占卜”和“占卜者”，记录或编辑占卜时设定。“被提及”来自在问题或笔记里写 @名字，或把条目添加为标签。\n\n同一个条目在同一次占卜里可以有多个角色。它的页面会列出它出现过的所有占卜。',
 } satisfies Catalog<typeof en>;

@@ -17,6 +17,7 @@
   import ErrorState from '../components/ErrorState.svelte';
   import Icon from '../components/Icon.svelte';
   import Skeleton from '../components/Skeleton.svelte';
+  import Titled from '../components/Titled.svelte';
   import SkyPanel from '../context/SkyPanel.svelte';
   import { errorCode, errorMessage } from '../errors.js';
   import { formatWhen, i18n, t } from '../i18n/index.svelte.js';
@@ -240,7 +241,9 @@
     <StoryList entityId={id} stories={d.stories} {tz} readonly={trashed} onchange={detail.retry} />
 
     <section aria-labelledby="h-readings">
-      <h2 id="h-readings">{t('entities.readings.title', { count: d.reading_count })}</h2>
+      <Titled term="app:reading-roles">
+        <h2 id="h-readings">{t('entities.readings.title', { count: d.reading_count })}</h2>
+      </Titled>
       {#if readings.length === 0}
         <EmptyState compact icon="card" title={t('entities.readings.emptyTitle')} body={t('entities.readings.emptyBody', { name: entity.name })} />
       {:else}

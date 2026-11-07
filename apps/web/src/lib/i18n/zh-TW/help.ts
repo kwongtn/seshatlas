@@ -77,4 +77,29 @@ export default {
     '卡包作者對使用其中檔案所給出的條件，用簡短的 SPDX 代碼表示，例如 MIT 或 CC0-1.0。應用顯示的是卡包自己宣告的內容。',
   'help.app.position-stack.term': '可疊放',
   'help.app.position-stack.short': '同一個牌陣位置上是否可以放不止一張牌。',
+  'help.app.stats-pool.term': '牌池',
+  'help.app.stats-pool.short':
+    '放在一起統計的牌。同一種方法、牌數相同的牌組共用一個牌池，所以牌名對得上的兩副牌會算作一個。',
+  'help.app.stats-pool.body':
+    '每個牌池有自己的期望值，因為一張牌出現的機會取決於整副牌有多少張。78 張的牌池和 36 張的牌池不會混在一起。\n\n牌名使用通用名稱的牌組（比如兩副塔羅）會一起統計，其他牌組則各算各的。',
+  'help.app.stats-expected.term': '期望值',
+  'help.app.stats-expected.short':
+    '如果牌池裡每張牌的機會均等，每張牌應出現的次數：統計的牌數除以整副牌的張數。',
+  'help.app.stats-expected.body': '它只是用來對照旁邊次數的尺子，並不是對未來抽牌的任何說法。',
+  'help.app.stats-ratio.term': '與期望值之比',
+  'help.app.stats-ratio.short':
+    '一張牌出現的次數除以它的期望值。1 表示和平均分佈一樣多，2 表示是平均分佈的兩倍。',
+  'help.app.stats-p-value.term': 'p 值',
+  'help.app.stats-p-value.short':
+    '假設每張牌機會均等，一個次數有多不尋常；用精確的雙側二項檢驗算出。數值越小，這個次數越不尋常。',
+  'help.app.stats-p-value.body':
+    '牌池裡的每張牌都做了檢驗，所以大約每 20 張就有 1 張純屬偶然也會通過（p 值低於 0.05）。\n\n這裡「反覆出現」的規則還要求至少出現 2 次、且達到期望值的兩倍。它只是關於你記錄的經驗法則，並不說明某張牌為什麼會出現。',
+  'help.app.stats-n.term': '樣本量 (n)',
+  'help.app.stats-n.short':
+    '這個牌池裡統計的牌數：所選占卜裡擺出的每一張牌，重複出現的牌每次都算。',
+  'help.app.reading-roles.term': '問卜者、占卜者、被提及',
+  'help.app.reading-roles.short':
+    '一個條目和一次占卜的關聯方式。問卜者：這次占卜是為誰做的。占卜者：由誰來占卜。被提及：在文字裡用 @ 點了名。',
+  'help.app.reading-roles.body':
+    '在占卜表單裡，前兩項叫「為誰占卜」和「占卜者」，記錄或編輯占卜時設定。「被提及」來自在問題或筆記裡寫 @名字，或把條目新增為標籤。\n\n同一個條目在同一次占卜裡可以有多個角色。它的頁面會列出它出現過的所有占卜。',
 } satisfies Record<string, string>;
