@@ -1,8 +1,10 @@
 // Guide packs end to end (SPEC §6.10, ADR-0079): import through the pack path, the catalog, the active guide per
 // scope, the per-file and scope-merged views with their ETags, and the mirror and backup carrying the pack.
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import type {
   GuideBackgroundView,
   GuideList,
@@ -12,13 +14,16 @@ import type {
   Settings,
 } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
+import Database from 'better-sqlite3';
 import { strToU8, zipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { backup } from '../backup/backup.js';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { installPackFiles } from '../packs/install.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 
+const run = promisify(execFile);
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs');
 let s: TestServer;
 let c: TestClient;
@@ -459,14 +464,31 @@ describe('the mirror and the backup carry the pack', () => {
     }
   }, 60_000);
 
-  it('the installed pack sits under the data dir, where the backup tars it', async () => {
-    const dirs = await readdir(join(s.ctx.paths.data, 'packs', 'guide'));
-    expect(dirs).toContain('tarot-terms@1.0.0');
-    expect(
-      await readFile(
-        join(s.ctx.paths.data, 'packs', 'guide', 'tarot-terms@1.0.0', 'guide.yaml'),
-        'utf8',
-      ),
-    ).toContain('id: tarot-terms');
-  });
+  it('the backup tar holds the installed guide files and the packs table that lists them', async () => {
+    const out = await mkdtemp(join(tmpdir(), 'seshatlas-guides-backup-'));
+    try {
+      const r = await backup(s.ctx, join(out, 'dest'));
+      const list = (await run('tar', ['-tzf', r.path])).stdout.split('\n').filter(Boolean);
+      expect(list).toContain('packs/guide/tarot-terms@1.0.0/guide.yaml');
+      expect(list).toContain('packs/guide/tarot-terms@1.0.0/terms/zh-CN.yaml');
+      expect(list).toContain('packs/guide/kwongtn/lenormand-notes@1.0.0/background/en.yaml');
+      const x = join(out, 'x');
+      await mkdir(x);
+      await run('tar', ['-xzf', r.path, '-C', x]);
+      const db = new Database(join(x, 'db.sqlite'), { readonly: true });
+      try {
+        const rows = db
+          .prepare(
+            "SELECT pack_id, version FROM packs WHERE kind = 'guide' ORDER BY pack_id, version",
+          )
+          .all();
+        expect(rows).toHaveLength(s.ctx.packs.ofKind('guide').length);
+        expect(rows).toContainEqual({ pack_id: 'tarot-terms', version: '1.0.0' });
+      } finally {
+        db.close();
+      }
+    } finally {
+      await rm(out, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
