@@ -133,12 +133,13 @@ describe('with Beginner mode on', () => {
     expect(region.getAllByRole('button', { name: /^Use /i })).toHaveLength(1); // My tarot only (the built-in answers; Lenormand's is alone)
   });
 
-  it('shows a real (i) for the guide that answers, from the first term of its file', async () => {
-    await server();
+  it('shows one real (i), the first term of the first scope that has any', async () => {
+    await server([builtin, mine, lenormand]);
     render(GuidePacks);
     const region = within(await screen.findByRole('region', { name: 'Guides' }));
     expect(await region.findByRole('button', { name: 'About Arcana' })).toBeInTheDocument();
     expect(region.getByText('Try one:')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-hint]'), 'one, not one per scope').toHaveLength(1);
   });
 
   it('chooses a guide, saves it, moves the marker and puts focus on the row', async () => {

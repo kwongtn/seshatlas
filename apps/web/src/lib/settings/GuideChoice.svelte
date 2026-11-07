@@ -45,18 +45,27 @@
   );
   const rowId = (g: GuideSummary) => `guide-pack-${g.id.replace(/[^a-z0-9-]/g, '-')}`;
 
-  // A real (i) for the guide that answers a scope, so the person sees what its words look like: the first term of the file (the file's
-  // order, nothing picked). Only with Beginner mode on, where a Hint draws anything.
+  // One real (i) so the person sees what the words of a guide look like: the first term of the first scope that has any, in the
+  // file's order (nothing is picked, and one (i) keeps the page inside the density budget). Only with Beginner mode on, where a Hint draws.
+  let sample = $state<{ id: string; name: string }>();
   $effect(() => {
     if (!beginner.on) return;
     void guides.stamp;
-    for (const g of groups) guides.loadScope(g.scope, i18n.locale).catch(() => {});
+    const locale = i18n.locale;
+    const scopes = groups.map((g) => g.scope);
+    void (async () => {
+      for (const scope of scopes) {
+        await guides.loadScope(scope, locale);
+        const terms = guides.view(scope, locale)?.terms ?? {};
+        const id = Object.keys(terms)[0];
+        if (id) {
+          sample = { id, name: terms[id]?.term ?? id };
+          return;
+        }
+      }
+      sample = undefined;
+    })().catch(() => {});
   });
-  const sample = (scope: string) => {
-    const terms = guides.view(scope, i18n.locale)?.terms ?? {};
-    const id = Object.keys(terms)[0];
-    return id ? { id, name: terms[id]?.term ?? id } : undefined;
-  };
 
   async function choose(g: GuideSummary) {
     choosing = g.id;
@@ -90,12 +99,14 @@
 {:else if !list.data?.items.length}
   <EmptyState compact icon="library" title={t('settings.packs.guides.emptyTitle')} body={t('settings.packs.guides.emptyBody')} />
 {:else}
+  {#if beginner.on && sample}
+    <p class="note try">{t('settings.packs.guides.try')} <span>{sample.name}</span> <Hint term={sample.id} /></p>
+  {/if}
   {#each groups as group (group.scope)}
     <div class="group">
       <h3>{scopeName(group.scope)}</h3>
       <ul>
         {#each group.items as g (g.id)}
-          {@const s = g.active ? sample(g.scope) : undefined}
           <li>
             <div class="head">
               <h4 id={rowId(g)} class="name serif" tabindex="-1">{g.name}</h4>
@@ -118,9 +129,6 @@
                   {t('settings.packs.guides.review', { reviewed: g.review.reviewed, draft: g.review.draft })}
                 </Badge>
               </p>
-            {/if}
-            {#if s && beginner.on}
-              <p class="meta">{t('settings.packs.guides.try')} <span>{s.name}</span> <Hint term={s.id} /></p>
             {/if}
             {#if !g.active}
               <Button
@@ -204,6 +212,9 @@
     margin: var(--sp-4) 0 0;
     font-size: var(--fs-sm);
     color: var(--c-ink-muted);
+  }
+  .try {
+    margin: 0 0 var(--sp-3);
   }
   .badges {
     display: flex;

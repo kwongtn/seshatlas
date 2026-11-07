@@ -34,17 +34,14 @@ async function beginnerOn(page: Page, diary: Diary) {
   await expect(hint(page)).toBeVisible();
 }
 
-/** The built files that hold the `help` catalog (English, Simplified and Traditional Chinese). */
-function helpChunks(): string[] {
+/** The built files that hold the `help` catalog (English, Simplified and Traditional Chinese); `needle` is a key of another lazy area. */
+function helpChunks(needle = 'help.app.bundle.short'): string[] {
   const found: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) walk(path);
-      else if (
-        entry.name.endsWith('.js') &&
-        readFileSync(path, 'utf8').includes('help.app.bundle.short')
-      )
+      else if (entry.name.endsWith('.js') && readFileSync(path, 'utf8').includes(needle))
         found.push(entry.name);
     }
   };
@@ -105,9 +102,13 @@ test.describe('with the mode off', () => {
   }) => {
     const chunks = helpChunks();
     expect(chunks.length, 'the build holds the help catalog').toBeGreaterThanOrEqual(2);
+    // M8.1b: nor the guides (their words, nor a request) anywhere but the Glossary page, which is a page and not an overlay.
+    const guideChunks = helpChunks('glossary.empty.title');
+    expect(guideChunks.length, 'the build holds the guides catalog').toBeGreaterThanOrEqual(2);
     const requested: string[] = [];
     page.on('request', (r) => {
-      if (chunks.some((c) => r.url().endsWith(c))) requested.push(r.url());
+      if ([...chunks, ...guideChunks].some((c) => r.url().endsWith(c))) requested.push(r.url());
+      if (new URL(r.url()).pathname.startsWith('/api/guides')) requested.push(r.url());
     });
     const routes = [
       '/',
@@ -118,6 +119,7 @@ test.describe('with the mode off', () => {
       '/stats',
       '/library',
       '/settings',
+      '/settings/packs',
       '/about',
       '/readings/new',
     ];
@@ -126,7 +128,7 @@ test.describe('with the mode off', () => {
       await page.waitForLoadState('networkidle');
       expect(await page.locator('[data-hint]').count(), `${route}: no (i)`).toBe(0);
     }
-    expect(requested, 'nothing of the help catalog was fetched').toEqual([]);
+    expect(requested, 'nothing of the help catalog or the guides was fetched').toEqual([]);
 
     // On, the texts arrive; off again, the (i) are gone (and nothing needs a reload).
     await openApp(page, '/settings#help');
