@@ -43,6 +43,12 @@ type Common = {
   title?: string;
   /** Keys this node belongs with, for pin and hover. */
   links?: readonly string[];
+  /**
+   * A glossary term this node is an instance of (ADR-0083): `planet:mars`, `ziwei-palace:命宫`. Language independent, one of the
+   * closed set in `terms.ts`, and a NAME only: the guide defines the word, nothing in the scene says what a placement means. Only the
+   * interactive renderer reads it: no serialiser prints it, and it is not part of `key` or of `scene.id`.
+   */
+  term?: string;
 };
 
 type Shape = Common & {
@@ -157,6 +163,9 @@ function* walk(nodes: readonly SceneNode[]): Generator<SceneNode> {
   }
 }
 
+/** A term id (SPEC 6.10): a lowercase ASCII namespace, a colon, a name of 1 to 80 characters without white space, `:`, `/`, `?` or `#`. */
+export const TERM_ID = /^[a-z][a-z0-9-]*:[^\s:/?#]{1,80}$/u;
+
 /** Every node in draw order, groups before their children. */
 export function* walkNodes(layers: readonly Layer[]): Generator<SceneNode> {
   for (const l of layers) yield* walk(l.nodes);
@@ -171,6 +180,9 @@ export function makeScene(input: Omit<Scene, 'id' | 'viewBox'>): Scene {
   const keys = sceneKeys({ layers });
   if (new Set(keys).size !== keys.length)
     throw new SceneError('duplicate_key', 'two nodes share a key');
+  for (const n of walkNodes(layers))
+    if (n.term !== undefined && !TERM_ID.test(n.term))
+      throw new SceneError('bad_node', 'a term is not a namespaced id');
   const id = `s${bytesToHex(sha256(utf8ToBytes(keys.join('\n')))).slice(0, 8)}`;
   return { ...input, layers, id, viewBox: `0 0 ${input.width} ${input.height}` };
 }

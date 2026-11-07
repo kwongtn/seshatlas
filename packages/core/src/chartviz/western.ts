@@ -33,6 +33,7 @@ import {
   type TextNode,
 } from './scene.js';
 import { aspectLook, type ChartStyle, layoutOf, ringsOf, styled, withLabels } from './style.js';
+import { bodyTermProp, termProp } from './terms.js';
 import { gridNodes, gridSize, westernAspectGrid } from './western-grid.js';
 import {
   CANVAS_LAYERS,
@@ -220,11 +221,20 @@ function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scen
                   script: scriptOf(S.signs[sign]),
                 } satisfies TextNode,
               ];
-          return group(key, kids, { role: 'sign', label: S.signs[sign] });
+          return group(key, kids, {
+            role: 'sign',
+            label: S.signs[sign],
+            ...termProp('sign', sign),
+          });
         }),
       ];
 
-  // Houses: the house-number ring, a spoke and a number per house.
+  // Houses: the house-number ring, a spoke and a number per house. Each house names the system that divided the chart (the one
+  // actually used, so a polar fallback says porphyry); what a house is about is interpretation and has no term (ADR-0083).
+  const houseTerm = termProp(
+    'house-system',
+    natal.houses.status === 'ok' ? natal.houses.used : undefined,
+  );
   const houses: SceneNode[] =
     hasHouses && built('houses')
       ? [
@@ -262,7 +272,7 @@ function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scen
                   script: 'latin',
                 },
               ],
-              { role: 'house', label: String(c.house) },
+              { role: 'house', label: String(c.house), ...houseTerm },
             );
           }),
         ]
@@ -283,6 +293,7 @@ function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scen
             2,
             {
               role: 'angle',
+              ...bodyTermProp(p.body),
             },
           ),
         );
@@ -319,6 +330,7 @@ function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scen
     const st = aspectLook(kind, L);
     const extra: Extra = {
       role: 'aspect',
+      ...termProp('aspect', s.aspect),
       cap: st.cap,
       ...(st.dash ? { dash: st.dash } : {}),
     };
@@ -373,7 +385,12 @@ function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scen
         9,
         'ink',
         true,
-      ).map((n) => ({ ...n, role: 'mark' as const, label: S.retrograde }));
+      ).map((n) => ({
+        ...n,
+        role: 'mark' as const,
+        label: S.retrograde,
+        ...termProp('motion', 'retrograde'),
+      }));
       // The layer model keeps the marks in their own layer; the classic wheel keeps them in the body group.
       if (!layered) kids.push(...marks);
       else if (built('retrograde')) retroNodes.push(...marks);
@@ -411,6 +428,7 @@ function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scen
       role: point ? 'point' : 'body',
       label: name,
       title: fact(name, p),
+      ...bodyTermProp(p.body),
     });
   });
 

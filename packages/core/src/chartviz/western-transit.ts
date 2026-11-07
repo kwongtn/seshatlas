@@ -8,6 +8,7 @@ import { aspectKind, layoutBodies, polar, shortName } from './geometry.js';
 import { hasGlyph } from './glyphs.js';
 import type { SceneNode } from './scene.js';
 import type { Rings } from './style.js';
+import { bodyTermProp, termProp } from './terms.js';
 import {
   ASPECT_STYLE,
   circle,
@@ -76,7 +77,11 @@ export function transitNodes(c: {
     if (a === undefined || b === undefined) continue;
     const key = `western.transit.aspect.${s.a}.${s.aspect}.${s.b}`;
     const ring = ASPECT_STYLE[aspectKind(s.aspect)].shape === 'ring';
-    const extra = { role: 'aspect' as const, cap: 'round' as const };
+    const extra = {
+      role: 'aspect' as const,
+      cap: 'round' as const,
+      ...termProp('aspect', s.aspect),
+    };
     if (ring) {
       const between = ((b - a + 540) % 360) - 180;
       nodes.push(
@@ -139,9 +144,21 @@ export function transitNodes(c: {
           8,
           'transit',
           true,
-        ).map((n) => ({ ...n, role: 'mark' as const, label: S.retrograde })),
+        ).map((n) => ({
+          ...n,
+          role: 'mark' as const,
+          label: S.retrograde,
+          ...termProp('motion', 'retrograde'),
+        })),
       );
-    nodes.push(group(key, kids, { role: 'body', label: name, title: fact(name, p) }));
+    nodes.push(
+      group(key, kids, {
+        role: 'body',
+        label: name,
+        title: fact(name, p),
+        ...bodyTermProp(p.body),
+      }),
+    );
   });
   return nodes;
 }

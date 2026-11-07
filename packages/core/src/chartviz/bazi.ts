@@ -45,6 +45,7 @@ import {
   type TextNode,
 } from './scene.js';
 import { type ChartStyle, layoutOf, styled, withLabels } from './style.js';
+import { bodyTermProp, termProp } from './terms.js';
 import type { Tone } from './tones.js';
 
 export type BaziStrings = {
@@ -187,6 +188,7 @@ type TextExtra = {
   label?: string;
   title?: string;
   links?: readonly string[];
+  term?: string | undefined;
 };
 const text = (
   key: string,
@@ -212,7 +214,7 @@ const group = (
   key: string,
   role: Role,
   children: SceneNode[],
-  extra: Pick<GroupNode, 'label' | 'title' | 'links'> = {},
+  extra: Pick<GroupNode, 'label' | 'title' | 'links' | 'term'> = {},
 ): GroupNode => ({ type: 'g', key, role, children, ...extra });
 const background = (key: string, w: number, h: number): SceneNode => ({
   type: 'rect',
@@ -234,6 +236,15 @@ const uniq = (seen: Set<string>, key: string) => {
 };
 
 const POSITIONS = ['year', 'month', 'day', 'hour'] as const;
+/** The word each row head of the pillars picture is (the term `bazi-concept:<word>`). */
+const ROW_CONCEPT: Readonly<Record<string, string>> = {
+  god: '十神',
+  stem: '天干',
+  branch: '地支',
+  hidden: '藏干',
+  nayin: '纳音',
+  twelve_stage: '十二长生',
+};
 type Position = (typeof POSITIONS)[number];
 /** The luck strip holds at most this many cycles (two rows of five); the provider gives ten. */
 const MAX_CYCLES = 10;
@@ -369,7 +380,7 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
               },
             ),
           ),
-          { label: lines[0] as string, links: [key] },
+          { label: lines[0] as string, links: [key], ...termProp('bazi-ten-god', p.ten_god_stem) },
         ),
       );
     }
@@ -390,9 +401,14 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
             text(`${pk}.element`, elementText(el, lang), cx, top + 56, 12, toneOf(el), {
               anchor: 'middle',
               role: 'name',
+              ...termProp('bazi-element', el),
             }),
           ],
-          { label: zh(ch, lang), links: [key] },
+          {
+            label: zh(ch, lang),
+            links: [key],
+            ...termProp(part === 'stem' ? 'bazi-stem' : 'bazi-branch', ch),
+          },
         ),
       );
     }
@@ -424,12 +440,16 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
                         n === 0 ? 'ink' : 'muted',
                       ),
                     ),
-                    { label: g[0] as string, links: [hk] },
+                    { label: g[0] as string, links: [hk], ...termProp('bazi-ten-god', god) },
                   ),
                 ]
               : []),
           ],
-          { label: zh(h, lang), links: [key, ...(g.length ? [gk] : [])] },
+          {
+            label: zh(h, lang),
+            links: [key, ...(g.length ? [gk] : [])],
+            ...termProp('bazi-stem', h),
+          },
         ),
       );
     });
@@ -440,6 +460,7 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
           text(`${key}.${field}`, zh(v, lang), cx, (extraTop[i] as number) + 14, 12, 'muted', {
             anchor: 'middle',
             role: 'name',
+            ...termProp(field === 'nayin' ? 'bazi-nayin' : 'bazi-stage', v),
           }),
         );
     });
@@ -448,12 +469,16 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
         label: `${name} ${zh(p.ganzhi, lang)}`,
         title: `${name} ${zh(p.ganzhi, lang)} ${godLines(p.ten_god_stem, lang).join(' ')}`,
         links: [...partKeys, keys[k].god],
+        ...termProp('bazi-pillar', k),
       }),
     );
   });
   if (!plain) {
     const labelAt = (id: string, s: string, top: number, dy: number) =>
-      text(`bazi.row.${id}`, s, MARGIN, top + dy, 11, 'muted', { role: 'name' });
+      text(`bazi.row.${id}`, s, MARGIN, top + dy, 11, 'muted', {
+        role: 'name',
+        ...termProp('bazi-concept', ROW_CONCEPT[id]),
+      });
     pillarNodes.push(
       ...[
         godN ? labelAt('god', strings.rowTenGod, godTop, 18) : null,
@@ -480,7 +505,7 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
       cycleTop - 12,
       13,
       'ink',
-      { weight: 'bold', role: 'name' },
+      { weight: 'bold', role: 'name', ...termProp('bazi-concept', '大运') },
     ),
   ];
   cycles.forEach((c, i) => {
@@ -528,7 +553,11 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
               },
             ),
           ),
-          { label: lines[0] as string, links: [key] },
+          {
+            label: lines[0] as string,
+            links: [key],
+            ...termProp('bazi-ten-god', c.ten_god_stem),
+          },
         ),
       );
       ly += (lines.length - 1) * 13;
@@ -565,6 +594,7 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
           .filter(Boolean)
           .join(' · '),
         links: [...(cycleGodKeys[i] ? [cycleGodKeys[i] as string] : []), 'bazi.pillar.day.stem'],
+        ...termProp('bazi-concept', '大运'),
       }),
     );
   });
@@ -581,6 +611,7 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
     text('bazi.elements.caption', strings.elements, MARGIN, barTop - 12, 13, 'ink', {
       weight: 'bold',
       role: 'name',
+      ...termProp('bazi-concept', '五行'),
     }),
   ];
   (Object.keys(BAZI_ELEMENT_KEY) as Element[]).forEach((e, i) => {
@@ -640,6 +671,7 @@ function buildPillars(payload: BaziPayload, options: BaziSceneOptions): Scene | 
         {
           label: elementText(e, lang),
           title: `${elementText(e, lang)} ${n} (${withHidden[e] ?? 0})`,
+          ...termProp('bazi-element', e),
         },
       ),
     );
@@ -792,6 +824,7 @@ function buildSky(
         {
           label: branch,
           links: rows.filter((r) => r.sector === k).map((r) => bodyKey(r.body)),
+          ...termProp('bazi-branch', branch),
         },
       );
     }),
@@ -840,6 +873,7 @@ function buildSky(
       {
         label: termText(name),
         links: rows.filter((r) => r.term === k).map((r) => bodyKey(r.body)),
+        ...termProp('bazi-solar-term', name),
       },
     );
   });
@@ -924,6 +958,7 @@ function buildSky(
       label: name,
       title: `${name} ${r.lon.toFixed(2)}° ${zh(r.branch, lang)} ${termText(r.termName)}`,
       links: [branchKey(r.branch), termKey(r.termName)],
+      ...bodyTermProp(r.body),
     });
   });
 

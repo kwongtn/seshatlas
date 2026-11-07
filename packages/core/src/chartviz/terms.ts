@@ -1,0 +1,353 @@
+// The glossary terms a chart picture can carry (ADR-0083, plan m8-beginner-mode.md 3.6): the CLOSED set of term ids, per chart, that a
+// scene builder may put on a node (`node.term`), and the helpers the builders and the interactive renderer share. A term id NAMES a thing
+// (`planet:mars`, `ziwei-palace:命宫`, `bazi-ten-god:正官`); the guide pack defines the word (SPEC 6.10). Nothing here says what a placement
+// means (P2): the house SUBJECT MATTER, the "nature" of a star or a ten god and the strength of a placement are interpretation and have no
+// term. An id never depends on the language, the birth place or a privacy gate: it comes from the payload's language independent keys,
+// and a mark that has no such key (an older payload, a name a pack replaced) simply has no term. docs/CHART-TERMS.md prints this list for
+// the people who write the guides; a test holds the two together.
+import { type Scene, TERM_ID, walkNodes } from './scene.js';
+
+export const CHART_TERM_KINDS = ['western', 'ziwei', 'bazi-pillars', 'bazi-sky'] as const;
+export type ChartTermKind = (typeof CHART_TERM_KINDS)[number];
+
+export type ChartTerm = {
+  /** `<namespace>:<name>`. */
+  readonly id: string;
+  /** What the id names, in plain English. */
+  readonly names: string;
+  /** The scene node that carries it (the key pattern of the node or the group). */
+  readonly node: string;
+};
+
+type Space = {
+  ns: string;
+  /** `{}` is the name. */
+  what: string;
+  node: string;
+  names: readonly string[];
+};
+
+const PLANETS = [
+  'sun',
+  'moon',
+  'mercury',
+  'venus',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'pluto',
+] as const;
+const SIGNS = [
+  'aries',
+  'taurus',
+  'gemini',
+  'cancer',
+  'leo',
+  'virgo',
+  'libra',
+  'scorpio',
+  'sagittarius',
+  'capricorn',
+  'aquarius',
+  'pisces',
+] as const;
+
+/** The twelve palace roles as the calculation names them (zh-CN, the payload's `key`), then the two marks drawn on a palace. */
+const ZIWEI_ROLES = [
+  '命宫',
+  '兄弟',
+  '夫妻',
+  '子女',
+  '财帛',
+  '疾厄',
+  '迁移',
+  '仆役',
+  '官禄',
+  '田宅',
+  '福德',
+  '父母',
+] as const;
+const ZIWEI_MARKS = ['身宫', '来因宫'] as const;
+/** 主星 (the fourteen), 辅星 and 杂曜 of the default placement (iztro 2.6.4); a star a pack adds has no term until it is listed here. */
+const ZIWEI_STARS = [
+  ...'紫微 天机 太阳 武曲 天同 廉贞 天府 太阴 贪狼 巨门 天相 天梁 七杀 破军'.split(' '),
+  ...'左辅 右弼 文昌 文曲 天魁 天钺 禄存 天马 地空 地劫 火星 铃星 擎羊 陀罗'.split(' '),
+  ...'红鸾 天喜 天姚 咸池 解神 三台 八座 恩光 天贵 龙池 凤阁 天才 天寿 台辅 封诰 天巫 华盖 天官 天福 天厨 天月 天德 月德 天空 旬空 截路 空亡 孤辰 寡宿 蜚廉 破碎 天刑 阴煞 天哭 天虚 天使 天伤 年解'.split(
+    ' ',
+  ),
+];
+/** The 四化 as drawn on a star and as a 飞化 line. */
+export const ZIWEI_HUA = { lu: '化禄', quan: '化权', ke: '化科', ji: '化忌' } as const;
+
+const STEMS = [...'甲乙丙丁戊己庚辛壬癸'];
+const BRANCHES = [...'子丑寅卯辰巳午未申酉戌亥'];
+const TEN_GODS = [...'比肩 劫财 食神 伤官 偏财 正财 七杀 正官 偏印 正印'.split(' '), '日主'];
+const ELEMENTS = [...'木火土金水'];
+const NAYIN =
+  '海中金 炉中火 大林木 路旁土 剑锋金 山头火 涧下水 城头土 白蜡金 杨柳木 泉中水 屋上土 霹雳火 松柏木 长流水 沙中金 山下火 平地木 壁上土 金箔金 覆灯火 天河水 大驿土 钗钏金 桑柘木 大溪水 沙中土 天上火 石榴木 大海水'.split(
+    ' ',
+  );
+const STAGES = [...'长生 沐浴 冠带 临官 帝旺 衰 病 死 墓 绝 胎 养'.split(' ')];
+/** The words of the row heads and strip captions of the 八字 picture. */
+const BAZI_CONCEPTS = ['十神', '天干', '地支', '藏干', '纳音', '十二长生', '大运', '五行'];
+const SOLAR_TERMS = [
+  ...'立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒'.split(
+    ' ',
+  ),
+];
+const SKY_BODIES = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
+
+const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
+  western: [
+    {
+      ns: 'planet',
+      what: 'the planet or luminary {}',
+      node: '`western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups)',
+      names: PLANETS,
+    },
+    {
+      ns: 'point',
+      what: 'the calculated point {}',
+      node: '`western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups)',
+      names: ['north-node', 'south-node', 'lilith'],
+    },
+    {
+      ns: 'asteroid',
+      what: 'the minor body {}',
+      node: '`western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups)',
+      names: ['chiron', 'ceres', 'pallas', 'juno', 'vesta'],
+    },
+    {
+      ns: 'angle',
+      what: 'the chart angle {}',
+      node: '`western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>`',
+      names: ['ascendant', 'midheaven', 'descendant', 'imum-coeli'],
+    },
+    {
+      ns: 'sign',
+      what: 'the zodiac sign {}',
+      node: '`western.sign.<id>` (group)',
+      names: SIGNS,
+    },
+    {
+      ns: 'aspect',
+      what: 'the aspect {}',
+      node: '`western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups)',
+      names: [
+        'conjunction',
+        'semi-sextile',
+        'semi-square',
+        'sextile',
+        'quintile',
+        'square',
+        'trine',
+        'sesquiquadrate',
+        'biquintile',
+        'quincunx',
+        'opposition',
+      ],
+    },
+    {
+      ns: 'house-system',
+      what: 'the house system {} that divided the chart (only when houses are drawn)',
+      node: '`western.house.<n>` (the house groups)',
+      names: [
+        'placidus',
+        'koch',
+        'whole-sign',
+        'equal',
+        'porphyry',
+        'regiomontanus',
+        'campanus',
+        'topocentric',
+      ],
+    },
+    {
+      ns: 'motion',
+      what: 'the apparent motion {}',
+      node: '`western.body.<id>.retro` and `western.transit.body.<id>.retro` (the mark)',
+      names: ['retrograde'],
+    },
+  ],
+  ziwei: [
+    {
+      ns: 'ziwei-palace',
+      what: 'the palace role {} (the role the palace has in the period shown)',
+      node: '`ziwei.palace.<branch>` (the palace group)',
+      names: ZIWEI_ROLES,
+    },
+    {
+      ns: 'ziwei-palace',
+      what: 'the palace mark {}',
+      node: '`ziwei.palace.<branch>.mark.soul` (命宫, with the role above), `.mark.body` (身宫), `.mark.original` (来因宫)',
+      names: ZIWEI_MARKS,
+    },
+    {
+      ns: 'ziwei-star',
+      what: 'the star named {} (as a name: 主星, 辅星 or 杂曜)',
+      node: '`ziwei.star.<name>` (the star group)',
+      names: ZIWEI_STARS,
+    },
+    {
+      ns: 'ziwei-hua',
+      what: 'the 四化 transformation {}',
+      node: '`ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line)',
+      names: Object.values(ZIWEI_HUA),
+    },
+  ],
+  'bazi-pillars': [
+    {
+      ns: 'bazi-pillar',
+      what: 'the {} pillar',
+      node: '`bazi.pillar.<year|month|day|hour>` (the pillar column)',
+      names: ['year', 'month', 'day', 'hour'],
+    },
+    {
+      ns: 'bazi-stem',
+      what: 'the heavenly stem {}',
+      node: '`bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干)',
+      names: STEMS,
+    },
+    {
+      ns: 'bazi-branch',
+      what: 'the earthly branch {}',
+      node: '`bazi.pillar.<p>.branch`',
+      names: BRANCHES,
+    },
+    {
+      ns: 'bazi-ten-god',
+      what: 'the ten-god row entry {} (日主 is the day stem itself)',
+      node: '`bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运)',
+      names: TEN_GODS,
+    },
+    {
+      ns: 'bazi-element',
+      what: 'the element {}',
+      node: '`bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars)',
+      names: ELEMENTS,
+    },
+    {
+      ns: 'bazi-nayin',
+      what: 'the 纳音 name {}',
+      node: '`bazi.pillar.<p>.nayin` (only when the chart shows 纳音)',
+      names: NAYIN,
+    },
+    {
+      ns: 'bazi-stage',
+      what: 'the 十二长生 stage {}',
+      node: '`bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages)',
+      names: STAGES,
+    },
+    {
+      ns: 'bazi-concept',
+      what: 'the word {} of a row head or a caption',
+      node: '`bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行)',
+      names: BAZI_CONCEPTS,
+    },
+  ],
+  'bazi-sky': [
+    {
+      ns: 'bazi-branch',
+      what: 'the month branch {}',
+      node: '`bazi.sky.branch.<branch>` (the sector group)',
+      names: BRANCHES,
+    },
+    {
+      ns: 'bazi-solar-term',
+      what: 'the solar term {}',
+      node: '`bazi.sky.term.<name>` (the 节气 group)',
+      names: SOLAR_TERMS,
+    },
+    {
+      ns: 'planet',
+      what: 'the planet or luminary {} (the same id as in the Western chart)',
+      node: '`bazi.sky.body.<id>` (the body group)',
+      names: SKY_BODIES,
+    },
+  ],
+};
+
+const fill = (what: string, name: string) => what.replace('{}', name);
+
+/** The closed set of term ids per chart, with what each names and which node carries it. One place; docs/CHART-TERMS.md prints it. */
+export const CHART_TERMS: Readonly<Record<ChartTermKind, readonly ChartTerm[]>> = Object.freeze(
+  Object.fromEntries(
+    CHART_TERM_KINDS.map((kind) => [
+      kind,
+      Object.freeze(
+        SPACES[kind].flatMap((s) =>
+          s.names.map((name) => ({
+            id: `${s.ns}:${name}`,
+            names: fill(s.what, name),
+            node: s.node,
+          })),
+        ),
+      ),
+    ]),
+  ) as Record<ChartTermKind, readonly ChartTerm[]>,
+);
+
+const ALL_IDS: ReadonlySet<string> = new Set(
+  Object.values(CHART_TERMS).flatMap((list) => list.map((t) => t.id)),
+);
+
+/** The namespaces of all charts in the order a legend groups them. A guide that serves a chart lists the ones it defines in `namespaces`. */
+export const CHART_TERM_NAMESPACES: readonly string[] = [
+  ...new Set(CHART_TERM_KINDS.flatMap((kind) => SPACES[kind].map((s) => s.ns))),
+];
+
+/** Is this id one a chart picture can carry? */
+export const isChartTerm = (id: string): boolean => ALL_IDS.has(id);
+
+/** `<namespace>:<name>` when the closed set has it, else undefined (so a builder can never put a stray id in a scene). */
+export function chartTerm(namespace: string, name: string | undefined): string | undefined {
+  if (name === undefined) return undefined;
+  const id = `${namespace}:${name}`;
+  return ALL_IDS.has(id) && TERM_ID.test(id) ? id : undefined;
+}
+
+/** `{ term }` for a node's extras, or nothing: spread it where a node is made. */
+export function termProp(namespace: string, name: string | undefined): { term?: string } {
+  const term = chartTerm(namespace, name);
+  return term === undefined ? {} : { term };
+}
+
+/** A Western body, point or angle id of the payload (`north_node`, `asc`) as [namespace, name]. */
+const BODY_TERM: Readonly<Record<string, readonly [string, string]>> = {
+  ...Object.fromEntries(PLANETS.map((p) => [p, ['planet', p] as const])),
+  north_node: ['point', 'north-node'],
+  south_node: ['point', 'south-node'],
+  lilith: ['point', 'lilith'],
+  ...Object.fromEntries(
+    ['chiron', 'ceres', 'pallas', 'juno', 'vesta'].map((p) => [p, ['asteroid', p] as const]),
+  ),
+  asc: ['angle', 'ascendant'],
+  mc: ['angle', 'midheaven'],
+  dsc: ['angle', 'descendant'],
+  ic: ['angle', 'imum-coeli'],
+};
+
+/** The term of a Western body id (`sun`, `north_node`, `asc`), as extras for the node that draws it. */
+export function bodyTermProp(body: string): { term?: string } {
+  const pair = Object.hasOwn(BODY_TERM, body) ? BODY_TERM[body] : undefined;
+  return pair ? termProp(pair[0], pair[1]) : {};
+}
+
+/** The distinct terms a scene carries, in the order the nodes are drawn (the order of the chart itself, never sorted by anything else). */
+export function sceneTerms(scene: Pick<Scene, 'layers'>): string[] {
+  const seen = new Set<string>();
+  for (const n of walkNodes(scene.layers)) if (n.term !== undefined) seen.add(n.term);
+  return [...seen];
+}
+
+/** Node key -> term, for the nodes that have one. */
+export function termsByKey(scene: Pick<Scene, 'layers'>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const n of walkNodes(scene.layers)) if (n.term !== undefined) out.set(n.key, n.term);
+  return out;
+}
+
+/** The namespace of a term id (`ziwei-star` of `ziwei-star:紫微`). */
+export const termNamespace = (id: string): string => id.slice(0, id.indexOf(':'));

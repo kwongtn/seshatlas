@@ -8,6 +8,7 @@ import type { WesternPayload } from '../providers/western.js';
 import { type AspectKind, aspectKind, shortName } from './geometry.js';
 import { hasGlyph } from './glyphs.js';
 import { makeScene, type Scene, type SceneNode } from './scene.js';
+import { bodyTermProp, termProp } from './terms.js';
 import {
   ASPECT_STYLE,
   applyLinks,
@@ -173,7 +174,7 @@ export function gridNodes(
             script: 'latin',
           },
         ],
-        { role: 'cell', label: text, title: text },
+        { role: 'cell', label: text, title: text, ...termProp('aspect', c.aspect) },
       ),
     );
     for (const id of [c.a, c.b]) {
@@ -206,7 +207,7 @@ export function gridNodes(
               script: scriptOf(name),
             },
           ];
-    nodes.push(group(key, kids, { role: 'cell', label: name }));
+    nodes.push(group(key, kids, { role: 'cell', label: name, ...bodyTermProp(id) }));
     relate(rel, key, `western.body.${id}`);
   });
   return nodes;

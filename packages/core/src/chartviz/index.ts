@@ -76,6 +76,7 @@ export {
   type SceneErrorCode,
   type SceneNode,
   sceneKeys,
+  TERM_ID,
   type TextNode,
   walkNodes,
 } from './scene.js';
@@ -114,6 +115,20 @@ export {
   sceneToSvg,
   type TextOutliner,
 } from './svg.js';
+export {
+  bodyTermProp,
+  CHART_TERM_KINDS,
+  CHART_TERM_NAMESPACES,
+  CHART_TERMS,
+  type ChartTerm,
+  type ChartTermKind,
+  chartTerm,
+  isChartTerm,
+  sceneTerms,
+  termNamespace,
+  termProp,
+  termsByKey,
+} from './terms.js';
 export { isTone, THEMES, type Theme, TONE_PALETTE, TONE_VAR, TONES, type Tone } from './tones.js';
 export {
   ASPECT_STYLE,

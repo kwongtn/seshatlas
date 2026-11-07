@@ -27,6 +27,8 @@ export type Extra = {
   label?: string;
   title?: string;
   links?: readonly string[];
+  /** A glossary term id (ADR-0083); build it with `termProp`. */
+  term?: string;
   fill?: Tone;
   dash?: readonly number[];
   cap?: 'round' | 'butt';

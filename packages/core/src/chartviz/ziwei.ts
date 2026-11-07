@@ -21,6 +21,7 @@ import {
   type TextNode,
 } from './scene.js';
 import { type ChartStyle, layoutOf, styled, withLabels } from './style.js';
+import { termProp, ZIWEI_HUA } from './terms.js';
 import type { Tone } from './tones.js';
 
 export const ZIWEI_PERIODS = [
@@ -237,6 +238,7 @@ type TextExtra = {
   rotate?: number;
   label?: string;
   role?: Role;
+  term?: string | undefined;
 };
 const text = (
   key: string,
@@ -262,7 +264,7 @@ const group = (
   key: string,
   children: SceneNode[],
   role: Role,
-  extra: Pick<GroupNode, 'label' | 'title' | 'links'> = {},
+  extra: Pick<GroupNode, 'label' | 'title' | 'links' | 'term'> = {},
 ): GroupNode => ({ type: 'g', key, role, children, ...extra });
 
 /** One thing to place in a cell: its box and how to draw it at a corner. */
@@ -330,7 +332,12 @@ function starItem(c: Ctx, s: ZiweiStar, k: StarKind, inPalace: string): Item {
     .filter(Boolean)
     .join(' ');
   const wrapNode = (children: SceneNode[]) =>
-    group(key, children, 'star', { label: s.name, title, links: [inPalace] });
+    group(key, children, 'star', {
+      label: s.name,
+      title,
+      links: [inPalace],
+      ...termProp('ziwei-star', s.key),
+    });
   const markNode = (x: number, y: number, anchor: 'start' | 'middle') =>
     kind
       ? [
@@ -339,6 +346,7 @@ function starItem(c: Ctx, s: ZiweiStar, k: StarKind, inPalace: string): Item {
             weight: 'bold',
             role: 'mark',
             label: c.strings.mutagenName[kind],
+            ...termProp('ziwei-hua', ZIWEI_HUA[kind]),
           }),
         ]
       : [];
@@ -479,16 +487,18 @@ function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene 
         }),
       );
     }
-    const tags: [string, string][] = [];
-    if (p.earthlyBranch === a.earthlyBranchOfSoulPalace) tags.push(['soul', strings.soulMark]);
-    if (p.isBodyPalace) tags.push(['body', strings.bodyMark]);
-    if (p.isOriginalPalace) tags.push(['original', strings.originalMark]);
+    const tags: [string, string, string][] = [];
+    if (p.earthlyBranch === a.earthlyBranchOfSoulPalace)
+      tags.push(['soul', strings.soulMark, '命宫']);
+    if (p.isBodyPalace) tags.push(['body', strings.bodyMark, '身宫']);
+    if (p.isOriginalPalace) tags.push(['original', strings.originalMark, '来因宫']);
     let tx = x0 + 6;
-    for (const [id, label] of tags) {
+    for (const [id, label, name] of tags) {
       texts.push(
         text(`${pk}.mark.${id}`, label, tx, y0 + ZIWEI_CELL_H - 30, 10, 'ink', {
           weight: 'bold',
           role: 'mark',
+          ...termProp('ziwei-palace', name),
         }),
       );
       tx += advance(label, 10) + 8;
@@ -540,6 +550,8 @@ function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene 
         label: `${role} ${ganzhi}`,
         title: `${role} ${ganzhi}${majors ? `: ${majors}` : ''}`,
         links: others,
+        // The role the palace has in the period shown, by its language independent key (an older payload has none).
+        ...termProp('ziwei-palace', per ? per.palaceKeys?.[i] : p.key),
       }),
     );
   });
@@ -714,6 +726,7 @@ function buildPalaces(payload: ZiweiPayload, options: ZiweiSceneOptions): Scene 
           {
             label: strings.mutagenName[f.kind],
             links: [palaceKey(options.flyFrom as number), palaceKey(f.palace)],
+            ...termProp('ziwei-hua', ZIWEI_HUA[f.kind]),
           },
         ),
       );
