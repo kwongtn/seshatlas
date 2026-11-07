@@ -178,3 +178,14 @@ not built.
 Questions for the owner (round 3): (1) MRE order: the plan's question 12 default says "beside M7 for the engine, release before M9", while the brief for this round says the plan
 recommends after M8.5; the table row says only that you set it. Which is it? (2) The `reliability` descriptions are my own words for `XX` ("date doubtful") and for the rest, because
 Rodden definitions differ between sites (plan section 5); confirm or give the wording you want. (3) 14.3 names no schema id for a case file; add a `rectification-case` schema to Appendix A when MRE.0 starts?
+
+## Round 4 (2026-11-08): the guide pack kind for M8
+
+Authorised by the owner (answer "Apply all 15 edits", 2026-11-08). The text is `docs/handoffs/m8-spec-guide-proposal.md`, edits E1 to E15, applied
+to SPEC.md by copying the copy that the drafting agent had validated (no retyping): 11 lines changed, 428 added, nothing else touched. The header
+`Revisions` line was NOT changed (the version and date are the owner's to set). `validate_spec_blocks.py` (not an owner file) got the 3-line change
+from the proposal so that it validates the guide examples.
+
+Checks: `validate_spec_blocks.py SPEC.md` in the scratchpad venv: `problems: 0`, with the guide, guide-terms and guide-background examples validated.
+`corepack pnpm schemas:sync` wrote 13 schemas (the 10 existing ones byte-identical, three new: `guide.v1.json`, `guideterms.v1.json`,
+`guidebackground.v1.json`); `schemas:check` clean. The guide validator in code, the generated types and `PACK_KINDS` come with M8.1.

@@ -6,7 +6,7 @@ Be kind to the next person (or agent) who reads your work.
 ## Files you must not damage
 - `SPEC.md` and `README.md` belong to the owner. Never modify them unless your brief says the owner authorised it.
   Authorisation is per round and lists the exact edits (2026-11-06, round 1: the build catch-up, commit `3c314b2`; round 2:
-  the edits listed in decision 27; round 3: the edits listed in decision 28; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
+  the edits listed in decision 27; round 3: the edits listed in decision 28; round 4: decision 29; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
   search-and-replace over `*.md` or `*.yaml` outside your own area (Biome skips them on purpose).
 - Commits: work is committed as you go, with the procedure in "Commit as you go" below and nothing else. No other
   state-changing git commands (stash, checkout, reset, rebase, clean, `--amend`), and no push unless the owner asks.
@@ -167,6 +167,11 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
        sentence in the numbering note; the `rectification` adapter and `questionnaire` input kind in 6.6 and Appendix A.9; the
        `cases/` area in 14.3; an optional `reliability` enum on `EntityBirth` (5.9 and Appendix A.10). MRE's place in the order
        relative to M9 is still open (the owner sets it).
+29. (2026-11-08) The owner said "proceed with M8" (all plan defaults stand, see decision 28 for the numbering of its slices) and
+    authorised the guide pack kind edit round: all fifteen edits E1 to E15 of `docs/handoffs/m8-spec-guide-proposal.md`, applied exactly
+    as drafted (new SPEC section 6.10, Appendix A.12 to A.14, settings fields, the mirror `guides/` line, the M8 row and numbering note,
+    vocabulary), logged in `docs/handoffs/spec-edit-log.md`. Nothing else in SPEC.md or README.md is authorised. The M7 amendments A1
+    to A10 asked for in the M8.5 plan were raised with the owner: decided later, when M8.5 starts.
 Not decided yet (keep current behaviour): mirror and trashed readings, deselecting predictions at paste time.
 
 ## Sub-agents and models
