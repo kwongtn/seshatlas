@@ -196,4 +196,22 @@ export default {
     'A copy of your diary as ordinary Markdown and YAML files in the data folder, written on request and by the nightly job. You can read it without Seshatlas.',
   'help.app.mirror.body':
     'It can rebuild the database, but it is not a backup archive: backups are separate files, can be encrypted, and do not contain the mirror.\n\nThe mirror files are plain text, so anyone who can open the data folder can read them.',
+
+  'help.app.search-words.term': 'How search matches',
+  'help.app.search-words.short':
+    'Every word you type has to appear in the reading, in any order. Part of a word is enough, and there is no special syntax.',
+  'help.app.search-words.body':
+    'Words are split at spaces, and the first 16 are used. Quote marks, OR, * and similar are searched as typed, not as operators.\n\nSearch looks at questions, notes, tags, card names, the interpretations you kept and the people and things named in a reading. Interpretations still waiting for you are not searched.',
+
+  'help.app.tags.term': 'Tags',
+  'help.app.tags.short':
+    'Short labels you put on a reading so you can find it again. Type one and press Enter or a comma.',
+  'help.app.tags.body':
+    'Tags are lowercase, and spaces become dashes, so “Work trip” is saved as work-trip. Search finds tags, the timeline can filter by them, and statistics count readings per tag.',
+
+  'help.app.saved-filter.term': 'Saved filter',
+  'help.app.saved-filter.short':
+    'A set of timeline filters you saved under a name. It appears above the timeline, and choosing it applies the same filters again.',
+  'help.app.saved-filter.body':
+    'Save one with “Save filter” while filters are on. Remove it with its close button here, or in Settings, Saved filters. Removing a saved filter does not touch any reading.',
 };

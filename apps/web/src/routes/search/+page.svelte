@@ -69,6 +69,7 @@
       {oninput}
       type="search"
       label={t('browse.search.label')}
+      help="app:search-words"
       hint={t('browse.search.hint')}
       maxlength={200}
       autocomplete="off"

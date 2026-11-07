@@ -385,13 +385,13 @@
 
   <Section title={t('stats.quality.title')} lead={t('stats.quality.lead')} sample={t('stats.quality.sample', { count: q.accepted })}>
     <p class="judgement"><Icon name="info" size={18} /><strong>{t('stats.quality.judgement')}</strong></p>
-    {#each [{ id: 'author', groups: q.by_author, label: authorLabel }, { id: 'prompt', groups: q.by_prompt, label: promptLabel }] as dim (dim.id)}
+    {#each [{ id: 'author', groups: q.by_author, label: authorLabel }, { id: 'prompt', groups: q.by_prompt, label: promptLabel }] as dim, di (dim.id)}
       {@const title = t('stats.quality.by', { by: dim.id })}
       <div class="block">
         <h3>{title}</h3>
         {#if dim.groups.length}
           <div class="grid">
-            {#each dim.groups as g (g.key)}
+            {#each dim.groups as g, gi (g.key)}
               <article class="group">
                 <h4>{dim.label(g.key)}</h4>
                 <p class="meta">
@@ -411,7 +411,7 @@
                 {:else}
                   <p class="meta">{t('stats.quality.noRatings')}</p>
                 {/if}
-                <p class="sub">{t('stats.quality.outcomes')}</p>
+                <p class="sub">{t('stats.quality.outcomes')}{#if di === 0 && gi === 0} <Hint term="app:follow-up" />{/if}</p>
                 {#if g.followups}
                   <BarList
                     title={t('stats.quality.outcomesOf', { group: dim.label(g.key) })}

@@ -18,7 +18,7 @@ that grows with each group.
 | 4 | The LLM loop: export, composer, paste, write, compare, predictions, open loops | committed (tokens, template, trailer, open loop, calendar feed, follow-up written; export page 5 (i), paste 1, open loops 2). `follow-up` is placed with group 7 |
 | 5 | Connected apps, consent, permissions, pending, audit | committed (mcp, redirect address, risk level; scope and pending placed; audit log has no (i)) |
 | 6 | Backups, data, packs, trash, sessions, ICS, Settings | committed (age encryption, mirror, calendar feed and token size limit on Settings = 6 (i) with the two of M8.0; Settings > Packs and trash have none) |
-| 7 | Shell, search, timeline | todo |
+| 7 | Shell, search, timeline | committed (search matching, tags, saved filter; `follow-up` placed on the statistics quality section; Home and About have none) |
 
 ## Counts
 
@@ -44,6 +44,8 @@ Filled in at the end (terms written, placements, dropped).
   `rate limit`, `clients`, `how people appear` (each has its hint), `tool call` and the audit log (`mcp.audit.lead` and `mcp.audit.noContent` say what is and is not recorded).
 - Backups and data: `backup` (the lead says what is in one and to keep another copy), `trash` and `purge` (the lead and the purge dialog say what stays and what goes; nothing leaves the trash on its own),
   `sessions` (the lead), `nightly job`, `pack import` and the import report (Settings > Packs is M8.1b's), `share_pack` (an export policy field of a pack, not shown on any screen).
+- Shell, search, timeline: `offline` (the banner says what still works and what needs a connection), `heatmap` (its hint line and Fewer/More legend), `open loop` (placed on Open loops), `streak` (a setting with a hint),
+  Home and About (every line is a plain sentence).
 - `private` pack badge: what a private pack changes could not be verified in the code, so it has no text.
 
 ## Not verified

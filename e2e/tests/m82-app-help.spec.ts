@@ -4,7 +4,6 @@
 // With the mode OFF nothing is drawn or fetched: that is m80-beginner-hint.spec.ts, which keeps passing.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
 import { type Diary, expect, test } from '../fixtures.js';
 import { horseshoeBody } from '../harness/data.js';
 import { seedPeople, seedStatsReadings } from '../harness/m3.js';
@@ -41,6 +40,9 @@ async function seed(diary: Diary): Promise<Seeded> {
   });
   const trashed = await diary.createReading(horseshoeBody({ question: 'Trashed' }));
   await diary.send('DELETE', `/api/readings/${trashed.reading.id}`);
+  await diary.updateSettings({
+    saved_filters: [{ name: 'Work readings', filter: { tags: ['work'] } }],
+  });
   const { alex, clara } = await seedPeople(diary);
   await seedStatsReadings(diary);
   return { reading: reading.id, alex: alex.id, clara: clara.id };
@@ -59,6 +61,10 @@ const routes = (s: Seeded): Route[] => [
     },
   ],
   ['reading', `/readings/${s.reading}`],
+  ['home', '/'],
+  ['timeline', '/timeline'],
+  ['search', '/search?q=lighthouse'],
+  ['about', '/about'],
   ['library', '/library'],
   ['library methods', '/library?tab=methods'],
   [

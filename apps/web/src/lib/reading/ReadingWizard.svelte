@@ -1178,7 +1178,7 @@
               <MentionText label={t('wizard.question')} bind:value={draft.question} bind:mentions={draft.mentions} rows={2} maxlength={2000} error={errors.get('question')} />
               <div class="two-col">
                 <TextInput label={t('wizard.category')} optional bind:value={draft.question_category} maxlength={64} />
-                <TagInput label={t('wizard.tags')} bind:tags={draft.tags} />
+                <TagInput label={t('wizard.tags')} help="app:tags" bind:tags={draft.tags} />
               </div>
               <MentionChips label={t('wizard.mentions')} bind:mentions={draft.mentions} texts={[draft.question, draft.context_notes]} />
               {#if errors.get('mentions')}<p class="row-error">{errors.get('mentions')}</p>{/if}

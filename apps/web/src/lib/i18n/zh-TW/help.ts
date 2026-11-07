@@ -157,4 +157,18 @@ export default {
     '把你的日記存成資料目錄裡普通的 Markdown 和 YAML 檔案，按需寫出，夜間任務也會寫。不用 Seshatlas 也能讀。',
   'help.app.mirror.body':
     '它可以用來重建資料庫，但它不是備份壓縮檔：備份是另外的檔案，可以加密，而且不包含鏡像。\n\n鏡像檔案是明文，所以任何能開啟資料目錄的人都能讀到。',
+  'help.app.search-words.term': '搜尋如何匹配',
+  'help.app.search-words.short':
+    '你輸入的每個詞都必須出現在這次占卜裡，順序不限。詞的一部分也算匹配，沒有任何特殊語法。',
+  'help.app.search-words.body':
+    '輸入會按空格拆成詞，只取前 16 個。引號、OR、* 之類的符號按你輸入的原樣去搜，不當作運算子。\n\n搜尋範圍包括問題、筆記、標籤、牌名、你留下的解讀，以及占卜裡提到的人物和事物。仍在等你確認的解讀不會被搜尋。',
+  'help.app.tags.term': '標籤',
+  'help.app.tags.short': '你給一次占卜貼上的簡短標記，方便以後找到它。輸入後按回車或逗號即可新增。',
+  'help.app.tags.body':
+    '標籤一律小寫，空格會變成短橫線，所以「Work trip」會存成 work-trip。搜尋能找到標籤，時間線能按標籤篩選，統計也會按標籤計數。',
+  'help.app.saved-filter.term': '已存篩選',
+  'help.app.saved-filter.short':
+    '你用一個名字儲存下來的一組時間線篩選條件。它出現在時間線上方，點一下就能再次套用同樣的條件。',
+  'help.app.saved-filter.body':
+    '篩選條件生效時，用「儲存篩選」存下它。可以點這裡的關閉按鈕刪除，也可以到「設定 → 已存篩選」裡刪除。刪除已存篩選不會影響任何占卜。',
 } satisfies Record<string, string>;

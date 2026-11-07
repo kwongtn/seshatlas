@@ -9,10 +9,12 @@
     label: string;
     tags: string[];
     hint?: string | undefined;
+    /** A Beginner mode term for an (i) beside the label (`Field` help). */
+    help?: string | undefined;
     suggestions?: readonly string[];
     max?: number;
   }
-  let { label, tags = $bindable([]), hint, suggestions = [], max = 50 }: Props = $props();
+  let { label, tags = $bindable([]), hint, help, suggestions = [], max = 50 }: Props = $props();
   let text = $state('');
   const uid = $props.id();
 
@@ -35,7 +37,7 @@
   }
 </script>
 
-<Field {label} {hint}>
+<Field {label} {hint} {help}>
   {#snippet children({ id, describedby })}
     <div class="tags">
       {#if tags.length}

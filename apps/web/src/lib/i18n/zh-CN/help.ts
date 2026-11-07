@@ -189,4 +189,21 @@ export default {
     '把你的日记存成数据文件夹里普通的 Markdown 和 YAML 文件，按需写出，夜间任务也会写。不用 Seshatlas 也能读。',
   'help.app.mirror.body':
     '它可以用来重建数据库，但它不是备份压缩包：备份是另外的文件，可以加密，而且不包含镜像。\n\n镜像文件是明文，所以任何能打开数据文件夹的人都能读到。',
+
+  'help.app.search-words.term': '搜索如何匹配',
+  'help.app.search-words.short':
+    '你输入的每个词都必须出现在这次占卜里，顺序不限。词的一部分也算匹配，没有任何特殊语法。',
+  'help.app.search-words.body':
+    '输入会按空格拆成词，只取前 16 个。引号、OR、* 之类的符号按你输入的原样去搜，不当作运算符。\n\n搜索范围包括问题、笔记、标签、牌名、你留下的解读，以及占卜里提到的人物和事物。仍在等你确认的解读不会被搜索。',
+
+  'help.app.tags.term': '标签',
+  'help.app.tags.short': '你给一次占卜贴上的简短标记，方便以后找到它。输入后按回车或逗号即可添加。',
+  'help.app.tags.body':
+    '标签一律小写，空格会变成短横线，所以“Work trip”会存成 work-trip。搜索能找到标签，时间线能按标签筛选，统计也会按标签计数。',
+
+  'help.app.saved-filter.term': '已存筛选',
+  'help.app.saved-filter.short':
+    '你用一个名字保存下来的一组时间线筛选条件。它出现在时间线上方，点一下就能再次套用同样的条件。',
+  'help.app.saved-filter.body':
+    '筛选条件生效时，用“保存筛选”存下它。可以点这里的关闭按钮删除，也可以到“设置 → 已存筛选”里删除。删除已存筛选不会影响任何占卜。',
 } satisfies Catalog<typeof en>;

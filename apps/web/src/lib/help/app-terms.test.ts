@@ -35,9 +35,7 @@ function placed(): Map<string, string[]> {
 }
 
 /** Terms that exist for the glossary page (M8.1) and are not placed on a screen on purpose, each with the reason. */
-const UNPLACED: Record<string, string> = {
-  'follow-up': 'placed with the timeline group',
-};
+const UNPLACED: Record<string, string> = {};
 
 const en = () => catalogs.en as Record<string, string>;
 const zh = () => catalogs['zh-CN'] as Record<string, string>;

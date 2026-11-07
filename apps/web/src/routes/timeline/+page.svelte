@@ -29,6 +29,7 @@
   import Select from '#lib/components/Select.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import TextInput from '#lib/components/TextInput.svelte';
+  import Titled from '#lib/components/Titled.svelte';
   import { t } from '#lib/i18n/index.svelte.js';
   import { settings } from '#lib/settings.svelte.js';
   import { toasts, toastUndo } from '#lib/toast.svelte.js';
@@ -176,7 +177,9 @@
 
   {#if saved.length}
     <section class="band" aria-labelledby="saved-h">
-      <h2 id="saved-h" class="band-h">{t('browse.saved.title')}</h2>
+      <Titled term="app:saved-filter">
+        <h2 id="saved-h" class="band-h">{t('browse.saved.title')}</h2>
+      </Titled>
       <ul class="cluster plain">
         {#each saved as sf (sf.name)}
           <li class="saved">
