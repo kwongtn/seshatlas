@@ -133,7 +133,7 @@
             {#if e.see.length}
               <p class="meta">
                 {t('glossary.see')}
-                {#each e.see as id, n (id)}{#if n}, {/if}{@const other = byId.get(id)}{#if other}<a href="#{id}" lang={textLang(other.from, i18n.locale)}>{other.term}</a>{:else}<span>{id}</span>{/if}{/each}
+                {#each e.see as id, n (id)}{n ? ', ' : ''}{@const other = byId.get(id)}{#if other}<a href="#{id}" lang={textLang(other.from, i18n.locale)}>{other.term}</a>{:else}<span>{id}</span>{/if}{/each}
               </p>
             {/if}
             {#if e.sources.length}
