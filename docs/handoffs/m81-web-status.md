@@ -32,7 +32,8 @@ M8 as a whole is NOT done: this finishes the M8.1 row (M8.3 to M8.6 remain, M8.2
   zh-TW converted text carries `lang="zh-Hant"`, zh-CN reads; axe on Settings > Packs > Guides (with the (i) open) and on the Glossary (also with no match) in light, dark, 390 px and zh-CN, plus the empty
   Glossary; the Glossary opens with the network off after one online visit (service worker). The m80 toggle-off sweep now also visits Settings > Packs and fails on any `/api/guides` request or any fetch of
   the `guides` catalog chunks. `m80-beginner-hint.spec.ts` (16), `m82-app-help.spec.ts` and `m82-app-help-mcp.spec.ts` (8) pass unchanged otherwise.
-- Whole-repo checks: see the end of this file.
+- Whole repo, 2026-11-08, after everything above: `corepack pnpm check` green (schemas, guard, portability, Biome on everything, `i18n:zh-tw --check`, the typecheck of every package, vitest: 302 files and
+  5288 tests passed, 4 skipped); the full browser suite `corepack pnpm e2e` (Chromium): 306 passed, 23 skipped (the existing fixme and skipped tests), none failed.
 
 ## What I did not do, or could not check
 
