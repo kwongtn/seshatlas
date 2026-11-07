@@ -3,6 +3,7 @@
 import satisfies from 'semver/functions/satisfies.js';
 import validRange from 'semver/ranges/valid.js';
 import { checkDeck } from './check-deck.js';
+import { checkGuide } from './check-guide.js';
 import { checkMethod, checkPrompts } from './check-other.js';
 import { checkOverlay, type Known } from './check-overlay.js';
 import { checkSpread } from './check-spread.js';
@@ -33,6 +34,7 @@ import {
 import type { SchemaName } from './schema.js';
 import {
   type DeckManifest,
+  type GuideManifest,
   type LoadedPack,
   type MethodManifest,
   type OverlayManifest,
@@ -104,6 +106,8 @@ function analyse(files: PackFiles, ctx: PackContext): { issues: PackIssue[]; pac
   const known: Known = {
     decks: [...sameMap, ...installed].filter((m) => m.schema === 'seshatlas/deck/v1'),
     spreads: [...sameMap, ...installed].filter((m) => m.schema === 'seshatlas/spread/v1'),
+    methods: [...sameMap, ...installed].filter((m) => m.schema === 'seshatlas/method/v1'),
+    guides: [...sameMap, ...installed].filter((m) => m.schema === 'seshatlas/guide/v1'),
     complete: ctx.installed !== undefined,
   };
   const packs: LoadedPack[] = [];
@@ -238,7 +242,7 @@ function discover(run: Run): Entry[] | undefined {
     return undefined;
   }
   const yml = [...run.lower.keys()].find((p) =>
-    /^(?:deck|overlay|spread|method|prompts|pack)\.yml$/.test(p),
+    /^(?:deck|overlay|spread|method|prompts|guide|pack)\.yml$/.test(p),
   );
   const nested = [...run.files.keys()].find((p) =>
     MANIFEST_NAMES.has(p.slice(p.lastIndexOf('/') + 1)),
@@ -246,7 +250,7 @@ function discover(run: Run): Entry[] | undefined {
   report(
     run,
     'MANIFEST_MISSING',
-    'No manifest at the pack root (`deck.yaml`, `overlay.yaml`, `spread.yaml`, `method.yaml`, `prompts.yaml` or `pack.yaml`).',
+    'No manifest at the pack root (`deck.yaml`, `overlay.yaml`, `spread.yaml`, `method.yaml`, `prompts.yaml`, `guide.yaml` or `pack.yaml`).',
     {
       hint: yml
         ? `Rename \`${yml}\` to \`${yml.replace(/\.yml$/, '.yaml')}\`.`
@@ -390,6 +394,8 @@ function load(run: Run, entry: Entry, doc: Doc, known: Known): LoadedPack {
       return checkPrompts(run, doc as Doc<PromptsManifest>, entry.base);
     case 'method':
       return checkMethod(run, doc as Doc<MethodManifest>, entry.base);
+    case 'guide':
+      return checkGuide(run, doc as Doc<GuideManifest>, entry.base, known);
   }
 }
 

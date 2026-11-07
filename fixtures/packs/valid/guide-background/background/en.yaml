@@ -1,0 +1,29 @@
+schema: seshatlas/guide-background/v1
+guide: lenormand-background
+locale: en
+entries:
+  - id: name-origin
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "Where the deck's name comes from"
+    kind: provenance
+    certainty: disputed
+    body: |
+      The 36-card pack now called Petit Lenormand goes back to a card game, *Das Spiel der Hoffnung* (the Game of Hope), published in
+      Nuremberg in 1799. Marie Anne Lenormand (1772 to 1843) was a well-known Paris fortune-teller. Her name was attached to the deck
+      later; no source known to the pack author shows that she designed it.
+    sources:
+      - { cite: "Pack ATTRIBUTION.md, petit-lenormand-36 (Hechtel, Nuremberg, 1799)" }
+      - { cite: "German Wikipedia, 'Lenormandkarten'", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-05", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-06" }
+  - id: tableau-term
+    target: { kind: term, id: "lenormand:tableau" }
+    title: "The word tableau"
+    kind: etymology
+    certainty: documented
+    body: |
+      French *tableau* means a picture or a table. Quoting the guide: "a framed layout".
+
+      > A quotation block is allowed, with a [link](https://example.org/tableau).
+    sources:
+      - { cite: "A French dictionary entry for tableau", quote: "tableau: image", quote_license: "public-domain" }
+    review: { status: reviewed, drafted_by: human, checked_by: "Fixture owner", date: "2026-11-08" }

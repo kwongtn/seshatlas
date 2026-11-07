@@ -1,0 +1,26 @@
+schema: seshatlas/guide-terms/v1
+guide: tarot-terms
+locale: en
+terms:
+  tarot:arcana:
+    term: "Arcana"
+    short: "The two groups of a tarot deck: the 22 major arcana and the 56 minor arcana. From the Latin arcanum, a secret or mystery."
+    body: |
+      *Arcana* is the plural of the Latin *arcanum*, a secret or mystery.
+
+      A standard 78-card tarot deck has two groups:
+
+      - the **major arcana**: 22 named cards, numbered 0 to 21;
+      - the **minor arcana**: 56 cards in four suits.
+    aliases: ["arcanum"]
+    see: ["tarot:major-arcana", "tarot:minor-arcana"]
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  tarot:major-arcana:
+    term: "Major arcana"
+    short: "The 22 named and numbered cards of a standard tarot deck, 0 to 21, which belong to no suit."
+    see: ["tarot:arcana"]
+    review: { status: reviewed, drafted_by: agent, checked_by: "Fixture owner", date: "2026-11-08" }
+  tarot:minor-arcana:
+    term: "Minor arcana"
+    short: "The 56 suit cards of a standard tarot deck: four suits, each with ten numbered cards (ace to ten) and four court cards."
+    see: ["tarot:arcana"]

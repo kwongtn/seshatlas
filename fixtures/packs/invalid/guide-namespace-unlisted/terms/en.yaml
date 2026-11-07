@@ -1,0 +1,7 @@
+schema: seshatlas/guide-terms/v1
+guide: fx-guide
+locale: en
+terms:
+  planet:mars:
+    term: "Mars"
+    short: "The fourth planet from the Sun."

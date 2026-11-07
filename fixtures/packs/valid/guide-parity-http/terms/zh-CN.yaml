@@ -1,0 +1,7 @@
+schema: seshatlas/guide-terms/v1
+guide: fx-guide
+locale: zh-CN
+terms:
+  tarot:arcana:
+    term: "阿卡纳"
+    short: "塔罗牌的两大组别。"

@@ -46,6 +46,9 @@ const docs: SpecDoc[] = blocks(spec)
 const kindOf = (d: SpecDoc) => /^seshatlas\/([a-z-]+)\/v1$/.exec(String(d.value.schema))?.[1];
 const packDocs = docs.filter((d) => PACK_KINDS.includes(kindOf(d) as PackKind));
 const meaningDocs = docs.filter((d) => kindOf(d) === 'meanings');
+const guideFileDocs = docs.filter((d) =>
+  ['guide-terms', 'guide-background'].includes(kindOf(d) ?? ''),
+);
 
 const EXCERPT = new Set(['TAROT78_COUNT', 'IMAGE_MISSING', 'FILE_MISSING']);
 
@@ -53,6 +56,8 @@ describe('SPEC.md pack examples', () => {
   test('the spec has the expected examples', () => {
     expect(packDocs.length).toBeGreaterThanOrEqual(15);
     expect(meaningDocs.length).toBeGreaterThanOrEqual(4);
+    expect(packDocs.filter((d) => kindOf(d) === 'guide').length).toBeGreaterThanOrEqual(2);
+    expect(guideFileDocs.length).toBeGreaterThanOrEqual(2);
   });
 
   test.each(
@@ -64,8 +69,15 @@ describe('SPEC.md pack examples', () => {
     for (const m of meaningDocs.filter((m) => kind === 'deck' && m.value.deck === d.value.id)) {
       files.set(`meanings/${String(m.value.locale)}.yaml`, m.source);
     }
-    const { errors } = validatePack(files);
-    expect(errors.filter((e) => !EXCERPT.has(e.code))).toEqual([]);
+    // The §6.10 guide examples travel with their terms and background files, so they are checked whole (no excerpt
+    // tolerance), and they are the model for the built-in guides: no warnings either.
+    for (const g of guideFileDocs.filter((g) => kind === 'guide' && g.value.guide === d.value.id)) {
+      const dir = kindOf(g) === 'guide-terms' ? 'terms' : 'background';
+      files.set(`${dir}/${String(g.value.locale)}.yaml`, g.source);
+    }
+    const { errors, warnings } = validatePack(files);
+    expect(errors.filter((e) => kind === 'guide' || !EXCERPT.has(e.code))).toEqual([]);
+    if (kind === 'guide') expect(warnings).toEqual([]);
   });
 
   test.each(

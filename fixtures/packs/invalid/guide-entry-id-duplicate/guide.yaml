@@ -1,0 +1,9 @@
+schema: seshatlas/guide/v1
+id: fx-guide
+version: 1.0.0
+name: { en: "Fixture guide" }
+license: { spdx: "CC0-1.0" }
+locales: [en]
+scope: lenormand
+targets:
+  - { kind: deck, id: petit-lenormand-36 }

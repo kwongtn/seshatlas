@@ -1,0 +1,18 @@
+schema: seshatlas/guide-terms/v1
+guide: fx-guide
+locale: en
+terms:
+  tarot:arcana:
+    term: "Arcana"
+    short: "The cards you draw from the deck are the arcana."
+  tarot:major-arcana:
+    term: "Major arcana"
+    short: "A set of cards that will always be 22."
+  tarot:minor-arcana:
+    term: "Minor arcana"
+    short: "The lucky half of the deck."
+  tarot:suit:
+    term: "Suit"
+    short: "One of four groups of cards, each with the same sign."
+    body: |
+      A [link](https://example.org/you) does not count as speech to the reader.

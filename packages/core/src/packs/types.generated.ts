@@ -10,6 +10,33 @@ export type Requires = {
   id: string;
   range: string;
 }[];
+export type GuideEntryTarget =
+  | {
+      kind: "deck";
+      id: string;
+    }
+  | {
+      kind: "card";
+      deck: string;
+      key: string;
+    }
+  | {
+      kind: "spread";
+      id: string;
+    }
+  | {
+      kind: "position";
+      spread: string;
+      key: string;
+    }
+  | {
+      kind: "method";
+      id: string;
+    }
+  | {
+      kind: "term";
+      id: string;
+    };
 
 export interface PackDocuments {
   deck?: DeckManifest;
@@ -18,6 +45,9 @@ export interface PackDocuments {
   spread?: SpreadManifest;
   method?: MethodManifest;
   prompts?: PromptsManifest;
+  guide?: GuideManifest;
+  guideterms?: GuideTermsFile;
+  guidebackground?: GuideBackgroundFile;
 }
 export interface DeckManifest {
   schema: "seshatlas/deck/v1";
@@ -284,4 +314,97 @@ export interface PromptTemplate {
   variables?: {
     [k: string]: string;
   };
+}
+export interface GuideManifest {
+  schema: "seshatlas/guide/v1";
+  id: string;
+  version: string;
+  name: I18N;
+  description?: I18N;
+  publisher?: string;
+  authors?: string[];
+  homepage?: string;
+  license: License;
+  private?: boolean;
+  export_policy?: ExportPolicy;
+  requires?: Requires;
+  scope: string;
+  /**
+   * @minItems 1
+   * @maxItems 64
+   */
+  namespaces?: string[];
+  /**
+   * @minItems 1
+   */
+  locales: string[];
+  targets?: GuidePackTarget[];
+}
+export interface GuidePackTarget {
+  kind: "deck" | "spread" | "method";
+  id: string;
+  range?: string;
+}
+export interface GuideTermsFile {
+  schema: "seshatlas/guide-terms/v1";
+  guide: string;
+  locale: string;
+  terms: {
+    [k: string]: GuideTerm;
+  };
+}
+export interface GuideTerm {
+  term: string;
+  short: string;
+  body?: string;
+  /**
+   * @maxItems 20
+   */
+  aliases?: string[];
+  /**
+   * @maxItems 20
+   */
+  see?: string[];
+  /**
+   * @maxItems 12
+   */
+  sources?: GuideSource[];
+  review?: GuideReview;
+}
+export interface GuideSource {
+  cite: string;
+  url?: string;
+  accessed?: string;
+  quote?: string;
+  quote_license?: string;
+  reports_dispute?: boolean;
+}
+export interface GuideReview {
+  status: "draft" | "reviewed";
+  drafted_by: "agent" | "human";
+  checked_by?: string;
+  date: string;
+}
+export interface GuideBackgroundFile {
+  schema: "seshatlas/guide-background/v1";
+  guide: string;
+  locale: string;
+  /**
+   * @minItems 1
+   */
+  entries: GuideEntry[];
+}
+export interface GuideEntry {
+  id: string;
+  target: GuideEntryTarget;
+  title: string;
+  kind: "history" | "provenance" | "culture" | "iconography" | "etymology" | "method";
+  certainty: "documented" | "traditional" | "disputed" | "unknown";
+  body: string;
+  /**
+   * @minItems 1
+   * @maxItems 12
+   */
+  sources: GuideSource[];
+  review?: GuideReview;
 }

@@ -2,6 +2,9 @@
 // this file adds the loaded-pack shapes returned by `parsePack`.
 import type {
   DeckManifest,
+  GuideBackgroundFile,
+  GuideManifest,
+  GuideTermsFile,
   MeaningsFile,
   MethodManifest,
   OverlayManifest,
@@ -16,6 +19,15 @@ export type {
   DeckManifest,
   DeckStructure,
   ExportPolicy,
+  GuideBackgroundFile,
+  GuideEntry,
+  GuideEntryTarget,
+  GuideManifest,
+  GuidePackTarget,
+  GuideReview,
+  GuideSource,
+  GuideTerm,
+  GuideTermsFile,
   I18N,
   License,
   MeaningsFile,
@@ -46,9 +58,16 @@ export type Lenient<T> = T extends readonly (infer U)[]
     ? { [K in keyof T]: undefined extends T[K] ? Lenient<T[K]> | undefined : Lenient<T[K]> }
     : T;
 
-export type PackKind = 'deck' | 'overlay' | 'spread' | 'method' | 'prompts';
+export type PackKind = 'deck' | 'overlay' | 'spread' | 'method' | 'prompts' | 'guide';
 
-export const PACK_KINDS: readonly PackKind[] = ['deck', 'overlay', 'spread', 'method', 'prompts'];
+export const PACK_KINDS: readonly PackKind[] = [
+  'deck',
+  'overlay',
+  'spread',
+  'method',
+  'prompts',
+  'guide',
+];
 
 /** `{ x, y, w, h }` in pixels of the atlas image. */
 export interface AtlasRect {
@@ -101,4 +120,18 @@ export interface LoadedMethod extends LoadedBase {
   bundle_template?: string;
 }
 
-export type LoadedPack = LoadedDeck | LoadedOverlay | LoadedSpread | LoadedPrompts | LoadedMethod;
+/** A guide pack (SPEC §6.10): the validated `terms/<locale>.yaml` and `background/<locale>.yaml` files, in `locales` order. */
+export interface LoadedGuide extends LoadedBase {
+  kind: 'guide';
+  manifest: GuideManifest;
+  terms: GuideTermsFile[];
+  background: GuideBackgroundFile[];
+}
+
+export type LoadedPack =
+  | LoadedDeck
+  | LoadedOverlay
+  | LoadedSpread
+  | LoadedPrompts
+  | LoadedMethod
+  | LoadedGuide;

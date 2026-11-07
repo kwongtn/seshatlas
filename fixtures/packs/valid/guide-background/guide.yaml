@@ -1,0 +1,10 @@
+schema: seshatlas/guide/v1
+id: lenormand-background
+version: 1.0.0
+name: { en: "Petit Lenormand: history and sources" }
+license: { spdx: "CC0-1.0", note: "Own words; short quotations only." }
+scope: lenormand
+locales: [en]
+targets:
+  - { kind: deck, id: petit-lenormand-36, range: ">=1.0.0" }
+  - { kind: spread, id: grand-tableau }

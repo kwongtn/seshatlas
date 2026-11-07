@@ -2,6 +2,7 @@ import { adapterIds } from '../methods/ids.js';
 import type { PackLimits } from './files.js';
 import type {
   DeckManifest,
+  GuideManifest,
   MethodManifest,
   OverlayManifest,
   PromptsManifest,
@@ -13,7 +14,8 @@ export type PackManifest =
   | OverlayManifest
   | SpreadManifest
   | MethodManifest
-  | PromptsManifest;
+  | PromptsManifest
+  | GuideManifest;
 
 /** Method adapters with code in this build (SPEC §6.6). */
 export const BUILTIN_ADAPTERS: readonly string[] = [

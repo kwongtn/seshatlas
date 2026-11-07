@@ -1,0 +1,13 @@
+schema: seshatlas/guide-background/v1
+guide: fx-guide
+locale: en
+entries:
+  - id: deck-name
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "Where the name comes from"
+    kind: provenance
+    certainty: disputed
+    body: |
+      The 36-card pack goes back to a card game published in Nuremberg in 1799.
+    sources:
+      - { cite: "Pack ATTRIBUTION.md, petit-lenormand-36" }

@@ -4,6 +4,7 @@ export * from './api/index.js';
 export * from './bundle/index.js';
 export * from './domain/index.js';
 export * from './errors.js';
+export * from './guides/index.js';
 export * from './horizon/index.js';
 export * from './i18n/index.js';
 export * from './ids.js';

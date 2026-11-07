@@ -107,6 +107,68 @@ export const PACK_ISSUE_CODES = {
     'warning',
     'A ziwei chart-data table names a star the built-in lists do not know (a rule for it adds the star).',
   ],
+  // Guide packs (SPEC §6.10)
+  GUIDE_ID_MISMATCH: [
+    'error',
+    'A terms or background file names another guide than the manifest `id`.',
+  ],
+  GUIDE_LOCALE_MISMATCH: [
+    'error',
+    'A terms or background file says a locale other than its file name.',
+  ],
+  GUIDE_LOCALE_UNLISTED: [
+    'error',
+    'A terms or background file exists for a locale `guide.yaml` does not list.',
+  ],
+  GUIDE_ENTRY_ID_DUPLICATE: ['error', 'Two background entries share an `id`.'],
+  GUIDE_NAMESPACE_UNLISTED: [
+    'error',
+    'A term id has a namespace that the guide does not list in `namespaces` (default: its scope).',
+  ],
+  GUIDE_SEE_UNRESOLVED: ['error', 'A `see` id is not a term of the same file.'],
+  GUIDE_TERM_TARGET_UNRESOLVED: [
+    'error',
+    'A `term` target is not a term of the terms file of the same locale.',
+  ],
+  GUIDE_TARGET_UNLISTED: [
+    'error',
+    'A background entry is about a pack that the guide does not list in `targets`.',
+  ],
+  GUIDE_MARKDOWN_HTML: ['error', 'A body has raw HTML or an autolink (a `<` that starts a tag).'],
+  GUIDE_MARKDOWN_UNSUPPORTED: [
+    'error',
+    'A body uses a heading, image, table, code, rule or reference link; only paragraphs, emphasis, lists, quotes and links are allowed.',
+  ],
+  GUIDE_LINK_SCHEME: [
+    'error',
+    'A link in a body is not `https` (or `http`): no `mailto:`, no other scheme, no relative link.',
+  ],
+  GUIDE_TARGET_DORMANT: [
+    'warning',
+    'A pack named in `targets` is not installed; the guide stays dormant for it.',
+  ],
+  GUIDE_TARGET_RANGE: ['warning', 'No installed version of a target pack is in its `range`.'],
+  GUIDE_TARGET_KEY_UNKNOWN: [
+    'warning',
+    'A `card` or `position` target names a key that the installed pack does not have.',
+  ],
+  GUIDE_LOCALE_PARITY: [
+    'warning',
+    'An id is in one locale of the guide and missing from another (a `zh-TW` file may be partial).',
+  ],
+  GUIDE_LINK_HTTP: ['warning', 'A link in a body is plain `http`; use `https`.'],
+  GUIDE_NAMESPACE_SHARED: [
+    'warning',
+    'A namespace is listed by guides of two scopes; the built-in guide wins.',
+  ],
+  GUIDE_RESERVED_FOLDER: [
+    'warning',
+    'A file in `lessons/` or `sandbox/`, which are reserved for a later milestone and ignored.',
+  ],
+  GUIDE_P2_LINT: [
+    'warning',
+    'A term, short text, title or body may be interpretation: second person, a prediction or a value word (a heuristic).',
+  ],
 } as const satisfies Record<string, readonly [PackIssueSeverity, string]>;
 
 export type PackIssueCode = keyof typeof PACK_ISSUE_CODES;

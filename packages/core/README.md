@@ -21,12 +21,12 @@ SPEC; inputs accept JSON or Zod-inferred shapes (`Lenient<T>`: optional fields m
 | `validatePack(files, ctx?) -> PackValidationResult` | JSON Schema (Appendix A, precompiled Ajv, no `eval`) plus every semantic check of §6.8. `files` is `ReadonlyMap<string, Uint8Array \| string>` (relative POSIX paths). Returns `{ errors, warnings }`; errors block install. |
 | `parsePack(files, ctx?) -> ParsePackResult` | Same checks, plus the loaded data: `{ ok: true, packs: LoadedPack[], warnings }` or `{ ok: false, errors, warnings }`. |
 | `PackContext` | `{ installed?: PackManifest[]; adapters?: string[]; limits?: Partial<PackLimits> }`. With `installed`, `requires`, overlay targets, overlay card keys and position keys are checked against the installation; without it only packs in the same file map are known and those checks are skipped (the CLI case). |
-| `LoadedPack` | Union by `kind`: `LoadedDeck { manifest, meanings: MeaningsFile[] (locales order), images: Record<card_key, path>, back?, atlas?: { image, map } }`, `LoadedOverlay`, `LoadedSpread`, `LoadedPrompts { manifest }`, `LoadedMethod { manifest, data: Record<ref, unknown>, cast_schema?, bundle_template? }`. Every one has `path` (manifest) and `base` (directory its references resolve against). |
+| `LoadedPack` | Union by `kind`: `LoadedDeck { manifest, meanings: MeaningsFile[] (locales order), images: Record<card_key, path>, back?, atlas?: { image, map } }`, `LoadedOverlay`, `LoadedSpread`, `LoadedPrompts { manifest }`, `LoadedMethod { manifest, data: Record<ref, unknown>, cast_schema?, bundle_template? }`, `LoadedGuide { manifest, terms: GuideTermsFile[], background: GuideBackgroundFile[] }` (locales order). Every one has `path` (manifest) and `base` (directory its references resolve against). |
 | `readPackZip(bytes, limits?) -> Map<string, Uint8Array>` | Safe zip reader (zip-slip, symlinks, Zip64, encryption, overlapping entries, declared and actual size, ratio and CRC checks; limits checked before inflating). Strips a single top folder. Throws `PackReadError`. Also on `/node`. |
 | `PackReadError` | `Error` with `issues: PackIssue[]`, thrown by the readers when input must be refused as a whole. |
 | `isValidCanonicalKey(method, key)` | §5.5 registry for `tarot`, `lenormand`, `runes`, `playing-cards`, `iching`; `oracle` has none; other method ids own `<method>:...`. Decks are checked with `canonical_system ?? system`. |
 | `orientationModelIssues(model) -> PackIssue[]` | Band checks for one model (for the band editor); pointers relative to the model. |
-| `schemaIssues(name, value, file?, locate?)` | JSON Schema check only (`deck`, `meanings`, `overlay`, `spread`, `method`, `prompts`, `orientationModel`). |
+| `schemaIssues(name, value, file?, locate?)` | JSON Schema check only (`deck`, `meanings`, `overlay`, `spread`, `method`, `prompts`, `guide`, `guideterms`, `guidebackground`, `orientationModel`). |
 | `parseSafeYaml(text, file)` | The pack YAML parser: 1.2 core schema, no tags, unique keys, scalar keys, one document, at most 100 alias expansions. |
 | `DEFAULT_PACK_LIMITS`, `PackLimits`, `normalizePackPath`, `packFileKind`, `isIgnoredPackPath` | File-map conventions shared by the readers. |
 | Types | `DeckManifest`, `DeckCard`, `MeaningsFile`, `CardMeaning`, `OverlayManifest`, `OverlayCardPatch`, `SpreadManifest`, `SpreadPosition`, `MethodManifest`, `PromptsManifest`, `PromptBlock`, `PromptTemplate`, `PackManifest`, `PACK_KINDS`, `Lenient<T>`; all generated shapes as `PackSchema.*` (e.g. `PackSchema.OrientationModel`, which `../domain` also exports as a Zod type). |
@@ -127,6 +127,39 @@ where. Codes are stable (`PACK_ISSUE_CODES` in `src/packs/issues.ts` holds sever
 | `PROMPT_TEMPLATE_UNKNOWN_BLOCK` | warning | Template lists a block this pack does not define. |
 | `METHOD_ADAPTER_UNKNOWN` | error | Method pack names an unregistered adapter. |
 | `METHOD_DATA_UNKNOWN_STAR` | warning | A `ziwei` chart-data table names a star the built-in lists do not know (a placement rule for it adds the star). |
+| `GUIDE_ID_MISMATCH` | error | A `terms/` or `background/` file names another guide than the manifest `id`. |
+| `GUIDE_LOCALE_MISMATCH` | error | A guide file says a `locale` other than its file name. |
+| `GUIDE_LOCALE_UNLISTED` | error | A `terms/<locale>.yaml` or `background/<locale>.yaml` for a locale `guide.yaml` does not list. (A listed locale with neither file is `FILE_MISSING`.) |
+| `GUIDE_ENTRY_ID_DUPLICATE` | error | Two background entries of one file share an `id`. (Two terms with one id are a duplicate YAML key, `YAML_PARSE`.) |
+| `GUIDE_NAMESPACE_UNLISTED` | error | A term id's namespace is not in the guide's `namespaces` (default: its scope). |
+| `GUIDE_SEE_UNRESOLVED` | error | A `see` id is not a term of the same file. |
+| `GUIDE_TERM_TARGET_UNRESOLVED` | error | A `term` target is not a term of the terms file of the same locale. |
+| `GUIDE_TARGET_UNLISTED` | error | A background entry names a deck, spread or method that the guide's `targets` does not list. |
+| `GUIDE_MARKDOWN_HTML` | error | A body has raw HTML or an autolink (a `<` that starts a tag). |
+| `GUIDE_MARKDOWN_UNSUPPORTED` | error | A body has a heading, image, table, code, rule or reference link. |
+| `GUIDE_LINK_SCHEME` | error | A body link is not `https`/`http` (`mailto:`, another scheme, a relative link). |
+| `GUIDE_TARGET_DORMANT` | warning | A pack in `targets` is not installed (only with `ctx.installed`). |
+| `GUIDE_TARGET_RANGE` | warning | No installed version of a target pack is in its `range`. |
+| `GUIDE_TARGET_KEY_UNKNOWN` | warning | A `card` or `position` target names a key the installed pack lacks. |
+| `GUIDE_LOCALE_PARITY` | warning | An id of one locale is missing from another (`zh-TW` may be partial). |
+| `GUIDE_LINK_HTTP` | warning | A body link is plain `http`. |
+| `GUIDE_NAMESPACE_SHARED` | warning | A namespace is listed by guides of two scopes. |
+| `GUIDE_RESERVED_FOLDER` | warning | A file in `lessons/` or `sandbox/` (reserved, ignored). |
+| `GUIDE_P2_LINT` | warning | The P2 lint: second person, predictive modal or value word in `term`, `short`, `title` or `body`. |
+
+### Guides (`src/guides`)
+
+Guide packs (SPEC §6.10, ADR-0079) carry words about a tradition. The pack validator (`src/packs/check-guide.ts`) uses `markdownFindings` and `p2Findings`; the server uses the rest.
+
+| Export | Semantics |
+|---|---|
+| `markdownFindings(text)` | The Markdown subset of a guide body: paragraphs, emphasis, strong, lists, blockquotes and links. Finds raw HTML and autolinks, headings, code, rules, tables, images, reference links, non-`https` links (`http` is a separate, softer finding). A line scanner, not a parser. |
+| `p2Findings(text, locale)` | The P2 lint: second person, predictive modals, value words. The word lists are plain data in `p2-words.ts` (`P2_LANGUAGES`, keyed by language; a language without a list is not linted). A heuristic that warns, never blocks. |
+| `defaultGuide`, `activeGuide`, `answeringGuides` | Which guide answers a scope: the person's choice, else the built-in, else the first enabled; the answering list is the active guide then the built-in. |
+| `mergeGuides(guides, chain)` | The scope-merged view: per term id and per entry target the first answering guide supplies it, in its best locale of the chain; Simplified text is converted for zh-TW readers. |
+| `guideReviewCounts`, `guideDrafts` | Draft, reviewed and unmarked counts, and the drafts per file (`seshatctl pack validate` lists them). |
+
+Guide text is reference content, not the record: nothing under `bundle/`, `redaction/`, `trailer/` or the server's MCP, export and bundle code may import this folder (a test checks it).
 
 ### Orientation (`src/orientation`)
 

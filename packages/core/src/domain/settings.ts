@@ -297,6 +297,14 @@ const settingsFields = {
   method_packs: z
     .strictObject({ active: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), PackId) })
     .optional(),
+  /**
+   * Guide packs (ADR-0079): `active` maps a guide scope (`tarot`) to the id of the guide pack whose words are shown for it.
+   * Absent or without the scope: the built-in guide of the scope. Only the person sets it; importing or updating a guide
+   * never changes it, and MCP has no write path to it.
+   */
+  guide_packs: z
+    .strictObject({ active: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), PackId) })
+    .optional(),
   /** Chart settings (ADR-0047). Absent means the defaults of `ChartSettings`; `GET/PATCH /api/settings/charts` read and merge. */
   charts: ChartSettingsInput.optional(),
   /**

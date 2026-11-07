@@ -1,0 +1,18 @@
+schema: seshatlas/guide-terms/v1
+guide: tarot-terms
+locale: zh-CN
+terms:
+  tarot:arcana:
+    term: "阿卡纳"
+    short: "塔罗牌的两大组别：22 张大阿卡纳与 56 张小阿卡纳。词源是拉丁语 arcanum，意为秘密或奥秘。"
+    aliases: ["秘仪"]
+    see: ["tarot:major-arcana", "tarot:minor-arcana"]
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+  tarot:major-arcana:
+    term: "大阿卡纳"
+    short: "标准塔罗牌中 22 张有名称和编号（0 至 21）的牌，不属于任何花色。"
+    see: ["tarot:arcana"]
+  tarot:minor-arcana:
+    term: "小阿卡纳"
+    short: "标准塔罗牌中 56 张花色牌：四个花色，各有十张数字牌（王牌至十）和四张宫廷牌。"
+    see: ["tarot:arcana"]

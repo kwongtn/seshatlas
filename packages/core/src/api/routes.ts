@@ -79,6 +79,15 @@ import {
 } from './views/entities.js';
 import { EphemerisStatus } from './views/ephemeris.js';
 import {
+  GuideBackgroundView,
+  GuideFileParams,
+  GuideList,
+  GuideScopeParams,
+  GuideScopeQuery,
+  GuideScopeView,
+  GuideTermsView,
+} from './views/guides.js';
+import {
   BundleRender,
   CreatedInterpretation,
   ExportBody,
@@ -294,6 +303,35 @@ export const routes = {
     response: SpreadDetail,
   },
   'GET /api/packs': { summary: 'Every installed pack.', ...read, response: z.array(InstalledPack) },
+  // Guide packs (SPEC §6.10, ADR-0079). Reference text: read-only here, no write path, none in MCP.
+  'GET /api/guides': {
+    summary:
+      'Installed guide packs with their scope, locales and review counts, and the active guide per scope.',
+    ...read,
+    response: GuideList,
+  },
+  'GET /api/guides/scopes/:scope': {
+    summary:
+      "The words for one scope in the reader's language, merged: per term id and entry target the active guide answers first, then the built-in guide. ETag.",
+    ...read,
+    params: GuideScopeParams,
+    query: GuideScopeQuery,
+    response: GuideScopeView,
+  },
+  'GET /api/guides/:id/:version/terms/:locale': {
+    summary:
+      'The validated terms file of one guide in one locale, as installed. ETag per pack and version.',
+    ...read,
+    params: GuideFileParams,
+    response: GuideTermsView,
+  },
+  'GET /api/guides/:id/:version/background/:locale': {
+    summary:
+      'The validated background file of one guide in one locale, as installed. ETag per pack and version.',
+    ...read,
+    params: GuideFileParams,
+    response: GuideBackgroundView,
+  },
   'POST /api/packs/import': {
     summary: 'Upload a pack zip: validate, then install atomically.',
     ...write,

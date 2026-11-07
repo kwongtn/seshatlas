@@ -1,0 +1,9 @@
+schema: seshatlas/guide-terms/v1
+guide: fx-guide
+locale: en
+terms:
+  tarot:arcana:
+    term: "Arcana"
+    short: "The two groups of a tarot deck: the major and the minor arcana."
+    body: |
+      An image: ![alt](https://example.org/a.png)

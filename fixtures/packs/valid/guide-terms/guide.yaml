@@ -1,0 +1,8 @@
+schema: seshatlas/guide/v1
+id: tarot-terms
+version: 1.0.0
+name: { en: "Tarot terms", zh-CN: "塔罗术语" }
+description: { en: "What the words of the tarot are. Not what a card means." }
+license: { spdx: "CC0-1.0" }
+scope: tarot
+locales: [en, zh-CN]

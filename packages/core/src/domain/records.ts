@@ -64,7 +64,7 @@ export const AuditEvent = z.object({
 export type AuditEvent = z.infer<typeof AuditEvent>;
 
 /** Same union as the engine's `PACK_KINDS` (../packs/types.ts); the public name lives here. */
-export const PackKind = z.enum(['deck', 'overlay', 'spread', 'method', 'prompts']);
+export const PackKind = z.enum(['deck', 'overlay', 'spread', 'method', 'prompts', 'guide']);
 export type PackKind = z.infer<typeof PackKind>;
 
 export const PackInstall = z.object({

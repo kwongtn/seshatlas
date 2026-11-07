@@ -28,7 +28,18 @@ test('every pattern in the pack schemas has a plain-language description', () =>
       else walk(v);
     }
   };
-  for (const f of ['common', 'deck', 'meanings', 'overlay', 'spread', 'method', 'prompts']) {
+  for (const f of [
+    'common',
+    'deck',
+    'meanings',
+    'overlay',
+    'spread',
+    'method',
+    'prompts',
+    'guide',
+    'guideterms',
+    'guidebackground',
+  ]) {
     walk(JSON.parse(readFileSync(join(repo, 'schemas', `${f}.v1.json`), 'utf8')));
   }
   expect([...patterns].filter((p) => !(p in PATTERN_DESCRIPTIONS))).toEqual([]);

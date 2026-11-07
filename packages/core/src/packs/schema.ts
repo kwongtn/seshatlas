@@ -11,6 +11,9 @@ export type SchemaName =
   | 'spread'
   | 'method'
   | 'prompts'
+  | 'guide'
+  | 'guideterms'
+  | 'guidebackground'
   | 'orientationModel';
 
 interface AjvError {
@@ -43,7 +46,12 @@ export const PATTERN_DESCRIPTIONS: Record<string, string> = {
   '^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$':
     'a semantic version (e.g. `1.0.0`)',
   '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$': 'a BCP 47 locale (e.g. `en`, `zh-CN`)',
-  '^[a-z][a-z0-9-]*$': 'a method id: lowercase letters, digits and `-` (e.g. `tarot`)',
+  '^[a-z][a-z0-9-]*$':
+    'a lowercase id: letters, digits and `-`, starting with a letter (a method id, guide scope or term namespace, e.g. `tarot`)',
+  '^[a-z][a-z0-9-]*:[^\\s:/?#]{1,80}$':
+    'a term id `<namespace>:<name>`, the name without spaces, `:`, `/`, `?` or `#` (e.g. `tarot:arcana`, `ziwei-star:紫微`)',
+  '^https://[^\\s]+$': 'a web address that starts with `https://`',
+  '^[^\\r\\n]+$': 'text on one line',
   '^(persona|method|context|question|output|guardrail)\\.[a-z0-9][a-z0-9-]*$':
     'a block id `<category>.<name>` (e.g. `persona.reflective-reader`)',
   '^tpl\\.[a-z0-9][a-z0-9-]*$': 'a template id `tpl.<name>` (e.g. `tpl.standard-tarot`)',
@@ -90,6 +98,9 @@ function collapse(errors: AjvError[]): AjvError[] {
   const drop = new Set<AjvError>();
   for (const e of errors) {
     if (e.keyword === 'if' || e.keyword === 'propertyNames') drop.add(e);
+    // The items that failed a `contains` are noise next to "none of them matched".
+    if (e.keyword === 'contains')
+      for (const c of errors) if (c.schemaPath.startsWith(`${e.schemaPath}/`)) drop.add(c);
     if (e.keyword !== 'oneOf' && e.keyword !== 'anyOf') continue;
     const prefix = `${e.schemaPath}/`;
     const children = errors.filter(
@@ -235,7 +246,33 @@ function describe(e: AjvError): Humane {
     case 'format':
       return {
         pointer: e.instancePath,
-        message: `${at} must be a URL such as \`https://example.org\`, found ${show(e.data)}.`,
+        message:
+          p.format === 'date'
+            ? `${at} must be a date written \`"YYYY-MM-DD"\`, found ${show(e.data)}.`
+            : `${at} must be a URL such as \`https://example.org\`, found ${show(e.data)}.`,
+      };
+    case 'maxLength':
+    case 'minLength':
+      return {
+        pointer: e.instancePath,
+        message: `${at} must be ${e.keyword === 'maxLength' ? 'at most' : 'at least'} ${String(p.limit)} characters, found ${[...String(e.data)].length}.`,
+      };
+    case 'maxItems':
+      return {
+        pointer: e.instancePath,
+        message: `${at} may have at most ${String(p.limit)} entries.`,
+      };
+    case 'uniqueItems':
+      return { pointer: e.instancePath, message: `${at} lists the same value twice.` };
+    case 'dependentRequired':
+      return {
+        pointer: e.instancePath,
+        message: `${at} has \`${String(p.property)}\`, which needs \`${String(p.missingProperty)}\` too.`,
+      };
+    case 'contains':
+      return {
+        pointer: e.instancePath,
+        message: `${at} needs at least one source with \`reports_dispute: true\`: a disputed entry names who disagrees.`,
       };
     case 'oneOf':
     case 'anyOf': {

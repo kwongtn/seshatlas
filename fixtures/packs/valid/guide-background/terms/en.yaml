@@ -1,0 +1,7 @@
+schema: seshatlas/guide-terms/v1
+guide: lenormand-background
+locale: en
+terms:
+  lenormand:tableau:
+    term: "Tableau"
+    short: "A layout that lays out all the cards of the deck at once, in rows."

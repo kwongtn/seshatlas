@@ -5,11 +5,20 @@ import validRange from 'semver/ranges/valid.js';
 import { expandSpread } from '../spreads/expand.js';
 import { orientationKeyIssues, unknownKeyHint } from './check-deck.js';
 import { type Doc, esc, type Run, reportAt } from './run.js';
-import type { DeckManifest, LoadedOverlay, OverlayManifest, SpreadManifest } from './types.js';
+import type {
+  DeckManifest,
+  GuideManifest,
+  LoadedOverlay,
+  MethodManifest,
+  OverlayManifest,
+  SpreadManifest,
+} from './types.js';
 
 export interface Known {
   decks: DeckManifest[];
   spreads: SpreadManifest[];
+  methods: MethodManifest[];
+  guides: GuideManifest[];
   /** False when no installation context was given: absence then proves nothing. */
   complete: boolean;
 }
@@ -99,7 +108,7 @@ export function checkOverlay(
   return loaded;
 }
 
-function positionKeys(spread: SpreadManifest): Set<string> | undefined {
+export function positionKeys(spread: SpreadManifest): Set<string> | undefined {
   try {
     return new Set(expandSpread(spread).map((p) => p.key));
   } catch {
