@@ -298,6 +298,15 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     it a link by setting `PROJECT_REPO_URL` (an https address) in `apps/web/src/lib/about/project.ts`. Look at it at 390 px and in
     the other two languages.
 
+35. **Beginner mode (M8.0):** off unless you ask. On a fresh install, the last step of setup asks "Are you new to divination or to this
+    app?" with two equal buttons; an install that already exists is never asked. Switch it any time in Settings, **Help and learning**, or
+    with the light-bulb button in the header (it announces "Beginner mode on" or "off"). While it is on, Settings shows two small (i)
+    buttons, **Bundle** and **Redaction**: click, tap or press Enter or Space on one and a small box explains the word (hover and focus do not
+    open it; Esc, a click outside or its own Close button closes it; only one is open at a time). **More** opens a longer text. Try it at
+    390 px (the box is pinned to the bottom edge), in dark mode, and in 简体中文 and 繁體中文. Switch the mode off and no (i) is drawn anywhere and the
+    texts are not even downloaded (browser dev tools, Network). The boxes say what a word in the app means, never what a card means; only five app
+    terms exist so far (bundle, redaction, scope, pending, export record) and only these two are placed on a screen; the rest of M8 follows.
+
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).
 
