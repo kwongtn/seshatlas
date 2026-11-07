@@ -15,6 +15,8 @@
     error?: string | undefined;
     optional?: boolean;
     hideLabel?: boolean;
+    /** A Beginner mode term for an (i) beside the label (`Field` help). */
+    help?: string | undefined;
     placeholder?: string;
   }
 
@@ -26,12 +28,13 @@
     error,
     optional,
     hideLabel,
+    help,
     placeholder,
     ...rest
   }: Props = $props();
 </script>
 
-<Field {label} {hint} {error} {optional} {hideLabel}>
+<Field {label} {hint} {error} {optional} {hideLabel} {help}>
   {#snippet children({ id, describedby, invalid })}
     <select
       class="control"

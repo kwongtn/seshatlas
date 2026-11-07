@@ -1,32 +1,46 @@
 <script lang="ts">
+  import Hint from '../help/Hint.svelte';
+
   interface Props {
     label: string;
     checked?: boolean;
     hint?: string;
+    /** A Beginner mode term (`app:...`): an (i) after the switch, outside the button (ADR-0080). */
+    help?: string;
     disabled?: boolean;
     onchange?: (checked: boolean) => void;
   }
 
   const uid = $props.id();
-  let { label, checked = $bindable(false), hint, disabled = false, onchange }: Props = $props();
+  let {
+    label,
+    checked = $bindable(false),
+    hint,
+    help,
+    disabled = false,
+    onchange,
+  }: Props = $props();
 </script>
 
 <div class="switch">
-  <button
-    type="button"
-    role="switch"
-    id="sw-{uid}"
-    aria-checked={checked}
-    aria-describedby={hint ? `sw-${uid}-hint` : undefined}
-    {disabled}
-    onclick={() => {
-      checked = !checked;
-      onchange?.(checked);
-    }}
-  >
-    <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-    <span class="text">{label}</span>
-  </button>
+  <div class="line">
+    <button
+      type="button"
+      role="switch"
+      id="sw-{uid}"
+      aria-checked={checked}
+      aria-describedby={hint ? `sw-${uid}-hint` : undefined}
+      {disabled}
+      onclick={() => {
+        checked = !checked;
+        onchange?.(checked);
+      }}
+    >
+      <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+      <span class="text">{label}</span>
+    </button>
+    {#if help}<Hint term={help} />{/if}
+  </div>
   {#if hint}<p class="hint" id="sw-{uid}-hint">{hint}</p>{/if}
 </div>
 
@@ -35,6 +49,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-1);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
   }
   button {
     display: inline-flex;

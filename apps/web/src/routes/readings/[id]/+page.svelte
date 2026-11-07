@@ -24,6 +24,7 @@
   import SkyPanel from '#lib/context/SkyPanel.svelte';
   import type { Snapshot } from '#lib/context/sky.js';
   import { errorCode, errorMessage } from '#lib/errors.js';
+  import Hint from '#lib/help/Hint.svelte';
   import { formatWhen, type MessageKey, t } from '#lib/i18n/index.svelte.js';
   import ExportActions from '#lib/llm/ExportActions.svelte';
   import InterpretationList from '#lib/llm/InterpretationList.svelte';
@@ -387,7 +388,7 @@
     {/if}
 
     {#if snapshots.length || !reading.deleted_at}
-      <SkyPanel {snapshots} tz={reading.tz} onrecompute={reading.deleted_at ? undefined : recompute} />
+      <SkyPanel {snapshots} tz={reading.tz} help="app:calendar-context" onrecompute={reading.deleted_at ? undefined : recompute} />
     {/if}
 
     {#if d.attachments.length}
@@ -411,6 +412,7 @@
       <div class="section-head">
         <div class="with-note">
           <h2 id="h-interp">{t('detail.interpretations')}</h2>
+          <Hint term="app:interpretation" />
           {#key reading.id}<PendingNote readingId={reading.id} />{/key}
         </div>
         {#if !reading.deleted_at && d.interpretations.length}<ExportActions readingId={reading.id} />{/if}
@@ -420,17 +422,23 @@
 
     {#if d.predictions.length || d.followups.length}
       <section aria-labelledby="h-pred">
-        <h2 id="h-pred">{t('detail.predictions')}</h2>
+        <div class="with-note">
+          <h2 id="h-pred">{t('detail.predictions')}</h2>
+          <Hint term="app:prediction" />
+        </div>
         <PredictionList detail={d} onreload={detail.retry} />
       </section>
     {/if}
 
     <section aria-labelledby="h-history">
+      <div class="with-note">
       <h2 id="h-history" class="small-h">
         <button type="button" class="disclose" aria-expanded={showHistory} aria-controls="history" onclick={loadRevisions}>
           <Icon name="history" size={18} /> {t('detail.history', { count: d.revision_count })}
         </button>
       </h2>
+      <Hint term="app:revision" />
+      </div>
       <div id="history" hidden={!showHistory}>
         {#if revisionsError}
           <ErrorState error={revisionsError} compact />

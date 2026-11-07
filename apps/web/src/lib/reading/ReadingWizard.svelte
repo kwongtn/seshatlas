@@ -1084,6 +1084,7 @@
             {#if canChooseMethod}
               <Select
                 label={t('wizard.method')}
+                help="app:method"
                 value={draft.method}
                 onchange={(e) => changeMethod(e.currentTarget.value)}
                 options={methodChoices.map((m) => ({ value: m, label: t('wizard.method.name', { method: m }) }))}

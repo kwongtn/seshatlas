@@ -13,6 +13,7 @@
     snapRotation,
   } from '@seshatlas/core';
   import Switch from '../components/Switch.svelte';
+  import Hint from '../help/Hint.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import { settings } from '../settings.svelte.js';
 
@@ -213,32 +214,35 @@
 </script>
 
 {#if model.type === 'binary'}
-  <button
-    bind:this={control}
-    type="button"
-    class="flip"
-    class:reversed={value === 180}
-    aria-pressed={value === 180}
-    aria-label={cardName ? t('dial.reversedFor', { card: cardName }) : t('dial.reversed')}
-    onclick={() => set(value === 180 ? 0 : 180)}
-    onkeydown={(e) => {
-      if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        e.stopPropagation();
-        set(value === 180 ? 0 : 180);
-      } else if (e.key === 'Enter' && oncommit && !e.repeat) {
-        // Enter confirms the card as it is; Space toggles.
-        e.preventDefault();
-        oncommit();
-      }
-    }}
-  >
-    <svg class="mini" viewBox="0 0 20 28" aria-hidden="true">
-      <rect x="1" y="1" width="18" height="26" rx="2.5" />
-      <path d="M10 6v9M6.5 9.5 10 6l3.5 3.5" />
-    </svg>
-    <span>{labelFor('reversed')}</span>
-  </button>
+  <span class="flipline">
+    <button
+      bind:this={control}
+      type="button"
+      class="flip"
+      class:reversed={value === 180}
+      aria-pressed={value === 180}
+      aria-label={cardName ? t('dial.reversedFor', { card: cardName }) : t('dial.reversed')}
+      onclick={() => set(value === 180 ? 0 : 180)}
+      onkeydown={(e) => {
+        if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          set(value === 180 ? 0 : 180);
+        } else if (e.key === 'Enter' && oncommit && !e.repeat) {
+          // Enter confirms the card as it is; Space toggles.
+          e.preventDefault();
+          oncommit();
+        }
+      }}
+    >
+      <svg class="mini" viewBox="0 0 20 28" aria-hidden="true">
+        <rect x="1" y="1" width="18" height="26" rx="2.5" />
+        <path d="M10 6v9M6.5 9.5 10 6l3.5 3.5" />
+      </svg>
+      <span>{labelFor('reversed')}</span>
+    </button>
+    <Hint term="app:orientation" />
+  </span>
 {:else if model.type === 'banded' || model.type === 'continuous'}
   <div class="dial" class:compact>
     <svg
@@ -307,7 +311,7 @@
         <span aria-hidden="true">°</span>
       </label>
       {#if model.type === 'banded'}
-        <Switch label={t('dial.snap')} bind:checked={snap} />
+        <Switch label={t('dial.snap')} bind:checked={snap} help="app:orientation" />
       {/if}
     </div>
     <p class="visually-hidden" id="dial-{uid}-help">{t('dial.help')}</p>
@@ -315,6 +319,11 @@
 {/if}
 
 <style>
+  .flipline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+  }
   .flip {
     display: inline-flex;
     align-items: center;

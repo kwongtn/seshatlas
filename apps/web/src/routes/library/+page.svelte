@@ -45,7 +45,7 @@
   }
 </script>
 
-<Page title={t('browse.library.title')} lead={t('browse.library.lead')}>
+<Page title={t('browse.library.title')} lead={t('browse.library.lead')} help={tab === 'methods' ? 'app:method' : 'app:pack'}>
   <p class="review-link">
     <a href={resolve('/library/review')}>{t('annotations.library.link')}</a>
     <span class="meta">{t('annotations.library.sentence')}{#if flagged.data !== undefined} {t('annotations.library.count', { count: flagged.data })}{/if}</span>

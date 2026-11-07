@@ -42,4 +42,60 @@ export default {
     'A note the app keeps each time you copy or save a bundle: when, where it went and which redaction was used.',
   'help.app.export-record.body':
     'The record is how you can see what left the app, and a pasted-back answer can point to the export it answers. It is kept with the reading.',
+
+  'help.app.orientation.term': 'Orientation',
+  'help.app.orientation.short':
+    'How a card lay when you drew it, kept as a turn in degrees. The deck decides which turns get a name, such as upright.',
+  'help.app.orientation.body':
+    'Seshatlas records the turn as you set it. 0° is the card standing upright, and the angle grows clockwise.\n\nSome decks only tell upright from reversed, some have no orientation at all. Others divide the circle into **bands**: each is a range of degrees with its own name, drawn as an arc on the dial. With **Snap to band centres** on, the card jumps to the middle of a band instead of an exact angle. You can also type the degrees.\n\nThe name is worked out from the degrees, so the degrees stay the record.',
+
+  'help.app.method.term': 'Method',
+  'help.app.method.short':
+    'The kind of reading you record, such as tarot, Lenormand, playing cards, runes or I Ching. Each has its own way of entering cards or a cast.',
+  'help.app.method.body':
+    'Each method comes from a **method pack** that tells Seshatlas how that kind of reading is entered and shown. The pack names an *adapter*, the part of the app that handles it.\n\nSeveral packs can exist for one method. New readings use the one you choose in Settings, Packs; readings you already saved keep the pack they were saved with.',
+
+  'help.app.revision.term': 'Revision',
+  'help.app.revision.short':
+    'A numbered earlier version of a reading’s record. One is kept when you change its time, place, question, deck, spread, cards or cast.',
+  'help.app.revision.body':
+    'Notes, tags and photos can change without making a revision. The History section of a reading lists them, with the reason you gave if you gave one.\n\nAn interpretation remembers the revision it answered, so you can see when it was written about an earlier version of the draw.',
+
+  'help.app.interpretation.term': 'Interpretation',
+  'help.app.interpretation.short':
+    'Text that answers a reading: one you wrote, a reply you pasted from an AI assistant, or one an app proposed. Each keeps its author.',
+  'help.app.interpretation.body':
+    'A reading can hold several, and you can compare them side by side. Replies from a model stay as pasted; only the ones you wrote yourself can be edited.\n\nText an app proposes is **pending** until you accept it.',
+
+  'help.app.prediction.term': 'Prediction',
+  'help.app.prediction.short':
+    'A statement, with an optional time frame, that you or an AI assistant wrote down so it can be checked later. Seshatlas never makes one.',
+  'help.app.prediction.body':
+    'It comes from an interpretation you saved, or you add one by hand. Its **check-in date** puts it in Open loops, and in your calendar feed if you turned that on.\n\nWhen the time comes, you record what happened in your own words. Only you judge how it turned out.',
+
+  'help.app.calendar-context.term': 'Calendar and sky',
+  'help.app.calendar-context.short':
+    'Facts worked out from the time of a reading, such as the Chinese calendar date and the Moon’s phase. They are calculations, not interpretations.',
+  'help.app.calendar-context.body':
+    'They are saved with the reading, and Recompute works them out again. Which providers run is chosen by whoever runs the server, not in Settings.',
+
+  'help.app.meaning-layers.term': 'Where a meaning comes from',
+  'help.app.meaning-layers.short':
+    'A card’s meaning is built from layers: the deck’s own text, any overlay pack, and your own notes. Each part says which layer it came from.',
+  'help.app.meaning-layers.body':
+    'Later layers sit over earlier ones: the deck first, then **overlay packs** (meanings someone else wrote to lay over a deck), then **your own meaning**, which you can write on this page.\n\nNothing you write changes the deck. Remove it and the deck’s text is back.',
+
+  'help.app.pack.term': 'Pack',
+  'help.app.pack.short':
+    'A bundle of files that adds content to the app: a deck, a spread, meanings, prompts or a method. Several come built in.',
+  'help.app.pack.body':
+    'A pack is a folder or .zip of YAML files and images. Seshatlas checks all of it before it installs anything. You add your own in Settings, Packs.\n\n- **Deck**: the cards.\n- **Spread**: the positions and their layout.\n- **Meaning overlay**: meanings laid over a deck.\n- **Prompts**: blocks of instruction for the text you give a model.\n- **Method**: the data for one kind of reading.',
+
+  'help.app.licence.term': 'Licence',
+  'help.app.licence.short':
+    'The terms the pack’s author gives for using its files, written as a short SPDX code such as MIT or CC0-1.0. Seshatlas shows what the pack declares.',
+
+  'help.app.position-stack.term': 'Can stack',
+  'help.app.position-stack.short':
+    'Whether more than one card may be laid in the same position of the spread.',
 };

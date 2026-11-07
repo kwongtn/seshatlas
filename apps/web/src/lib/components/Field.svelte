@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Hint from '../help/Hint.svelte';
   import { t } from '../i18n/index.svelte.js';
 
   export interface ControlProps {
@@ -20,6 +21,8 @@
     children: Snippet<[ControlProps]>;
     /** Right-aligned extra in the label row (a counter, a link). */
     aside?: Snippet | undefined;
+    /** A Beginner mode term (`app:...`): an (i) beside the label, never inside it (ADR-0080). Not drawn for a hidden label. */
+    help?: string | undefined;
   }
 
   const uid = $props.id();
@@ -33,6 +36,7 @@
     id = `f-${uid}`,
     children,
     aside,
+    help,
   }: Props = $props();
 
   const hintId = $derived(`${id}-hint`);
@@ -57,7 +61,10 @@
 {:else}
   <div class="field">
     <div class="row" class:visually-hidden={hideLabel}>
-      <label class="label" for={id}>{@render head()}</label>
+      <span class="lead">
+        <label class="label" for={id}>{@render head()}</label>
+        {#if help && !hideLabel}<Hint term={help} />{/if}
+      </span>
       {#if aside}<span class="aside">{@render aside()}</span>{/if}
     </div>
     {@render children({ id, describedby, invalid: !!error })}
@@ -81,6 +88,12 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--sp-3);
+  }
+  .lead {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-width: 0;
   }
   .label {
     font-weight: var(--fw-medium);

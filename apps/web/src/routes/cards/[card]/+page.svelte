@@ -23,6 +23,7 @@
   import Page from '#lib/components/Page.svelte';
   import Segmented from '#lib/components/Segmented.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
+  import Hint from '#lib/help/Hint.svelte';
   import { t } from '#lib/i18n/index.svelte.js';
   import CardFace from '#lib/reading/CardFace.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -95,7 +96,10 @@
       </div>
 
       <section class="meaning" aria-labelledby="meaning-h">
-        <h2 id="meaning-h" class="section-h">{t('browse.meaning.title')}</h2>
+        <div class="meaning-head">
+          <h2 id="meaning-h" class="section-h">{t('browse.meaning.title')}</h2>
+          <Hint term="app:meaning-layers" />
+        </div>
         {#if data.orientations.length > 1}
           <Segmented
             label={t('browse.card.orientation')}
@@ -256,6 +260,11 @@
   }
   .section-h {
     font-size: var(--fs-lg);
+  }
+  .meaning-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
   }
   .part-h {
     font-family: var(--font-sans);

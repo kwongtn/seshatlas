@@ -10,6 +10,8 @@
     error?: string | undefined;
     optional?: boolean;
     hideLabel?: boolean;
+    /** A Beginner mode term for an (i) beside the label (`Field` help). */
+    help?: string | undefined;
     aside?: Snippet;
     element?: HTMLTextAreaElement | undefined;
   }
@@ -21,6 +23,7 @@
     error,
     optional,
     hideLabel,
+    help,
     aside,
     element = $bindable(),
     rows = 4,
@@ -28,7 +31,7 @@
   }: Props = $props();
 </script>
 
-<Field {label} {hint} {error} {optional} {hideLabel} {aside}>
+<Field {label} {hint} {error} {optional} {hideLabel} {aside} {help}>
   {#snippet children({ id, describedby, invalid })}
     <textarea
       bind:this={element}

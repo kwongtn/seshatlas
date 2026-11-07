@@ -10,6 +10,8 @@
     error?: string | undefined;
     optional?: boolean;
     hideLabel?: boolean;
+    /** A Beginner mode term for an (i) beside the label (`Field` help). */
+    help?: string | undefined;
     aside?: Snippet;
     element?: HTMLInputElement | undefined;
   }
@@ -21,13 +23,14 @@
     error,
     optional,
     hideLabel,
+    help,
     aside,
     element = $bindable(),
     ...rest
   }: Props = $props();
 </script>
 
-<Field {label} {hint} {error} {optional} {hideLabel} {aside}>
+<Field {label} {hint} {error} {optional} {hideLabel} {aside} {help}>
   {#snippet children({ id, describedby, invalid })}
     <input
       bind:this={element}

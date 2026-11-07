@@ -7,6 +7,7 @@
   import { westernPayload } from '../charts/payload.js';
   import Button from '../components/Button.svelte';
   import { errorMessage } from '../errors.js';
+  import Hint from '../help/Hint.svelte';
   import {
     formatWhen,
     i18n,
@@ -31,13 +32,15 @@
     /** Zone the times are shown in (the reading's, or the birth's). */
     tz: string;
     title?: string;
+    /** A Beginner mode term (`app:...`) for an (i) beside the heading. */
+    help?: string;
     /** Heading level of the title. */
     level?: 2 | 3;
     id?: string;
     onrecompute?: (() => Promise<unknown>) | undefined;
   }
   const uid = $props.id();
-  let { snapshots, tz, title, level = 2, id = `sky-${uid}`, onrecompute }: Props = $props();
+  let { snapshots, tz, title, help, level = 2, id = `sky-${uid}`, onrecompute }: Props = $props();
 
   let busy = $state(false);
   let failure = $state.raw<unknown>(null);
@@ -78,7 +81,10 @@
 
 <section class="sky surface" aria-labelledby="{id}-h" {id}>
   <div class="head">
-    <svelte:element this={`h${level}`} id="{id}-h" class="title">{title ?? t('sky.title')}</svelte:element>
+    <div class="heading">
+      <svelte:element this={`h${level}`} id="{id}-h" class="title">{title ?? t('sky.title')}</svelte:element>
+      {#if help}<Hint term={help} />{/if}
+    </div>
     {#if onrecompute}
       <Button size="sm" variant="ghost" icon="loop" loading={busy} onclick={recompute}>{t('sky.recompute')}</Button>
     {/if}
@@ -159,6 +165,11 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
   }
   .title {
     font-size: var(--fs-lg);

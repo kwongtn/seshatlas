@@ -1,12 +1,15 @@
 <script lang="ts">
   // Page frame: document title, one h1, optional lead and actions, and a readable width.
   import type { Snippet } from 'svelte';
+  import Hint from '../help/Hint.svelte';
 
   interface Props {
     title: string;
     /** Shown above the title (a date, a breadcrumb). */
     eyebrow?: string | undefined;
     lead?: string | undefined;
+    /** A Beginner mode term (`app:...`) for an (i) at the end of the lead (ADR-0080). Needs a lead. */
+    help?: string | undefined;
     width?: 'narrow' | 'normal' | 'wide';
     /** Visually hide the h1 (it stays the page's heading for screen readers). */
     hideTitle?: boolean;
@@ -17,6 +20,7 @@
     title,
     eyebrow,
     lead,
+    help,
     width = 'normal',
     hideTitle = false,
     actions,
@@ -31,7 +35,7 @@
     <div class="titles">
       {#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
       <h1>{title}</h1>
-      {#if lead}<p class="lead">{lead}</p>{/if}
+      {#if lead}<p class="lead">{lead}{#if help} <Hint term={help} />{/if}</p>{/if}
     </div>
     {#if actions}<div class="actions">{@render actions()}</div>{/if}
   </header>

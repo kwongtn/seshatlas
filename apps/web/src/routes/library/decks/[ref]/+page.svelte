@@ -12,6 +12,7 @@
   import ErrorState from '#lib/components/ErrorState.svelte';
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
+  import Hint from '#lib/help/Hint.svelte';
   import { t } from '#lib/i18n/index.svelte.js';
   import CardFace from '#lib/reading/CardFace.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -66,7 +67,7 @@
         <dd>{d.card_count}</dd>
       </div>
       <div>
-        <dt>{t('browse.deck.orientation')}</dt>
+        <dt>{t('browse.deck.orientation')} <Hint term="app:orientation" /></dt>
         <dd>
           {t('browse.orientationType', { type: d.orientation_model.type })}
           {#if d.orientation_model.type === 'binary'}
@@ -75,7 +76,7 @@
         </dd>
       </div>
       <div>
-        <dt>{t('browse.deck.licence')}</dt>
+        <dt>{t('browse.deck.licence')} <Hint term="app:licence" /></dt>
         <dd><code>{d.license_spdx}</code></dd>
       </div>
       <div>

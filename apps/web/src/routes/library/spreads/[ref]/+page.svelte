@@ -9,6 +9,7 @@
   import ErrorState from '#lib/components/ErrorState.svelte';
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
+  import Hint from '#lib/help/Hint.svelte';
   import { t } from '#lib/i18n/index.svelte.js';
   import SpreadLayout from '#lib/reading/SpreadLayout.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -70,7 +71,7 @@
           <th scope="col">{t('browse.spread.position')}</th>
           <th scope="col">{t('browse.spread.meaning')}</th>
           <th scope="col">{t('browse.spread.optional')}</th>
-          <th scope="col">{t('browse.spread.stack')}</th>
+          <th scope="col">{t('browse.spread.stack')} <Hint term="app:position-stack" /></th>
           <th scope="col">{t('annotations.col.own')}</th>
         </tr>
       </thead>
