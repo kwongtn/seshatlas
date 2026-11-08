@@ -133,15 +133,6 @@ describe('with Beginner mode on', () => {
     expect(region.getAllByRole('button', { name: /^Use /i })).toHaveLength(1); // My tarot only (the built-in answers; Lenormand's is alone)
   });
 
-  it('shows one real (i), the first term of the first scope that has any', async () => {
-    await server([builtin, mine, lenormand]);
-    render(GuidePacks);
-    const region = within(await screen.findByRole('region', { name: 'Guides' }));
-    expect(await region.findByRole('button', { name: 'About Arcana' })).toBeInTheDocument();
-    expect(region.getByText('Try one:')).toBeInTheDocument();
-    expect(document.querySelectorAll('[data-hint]'), 'one, not one per scope').toHaveLength(1);
-  });
-
   it('chooses a guide, saves it, moves the marker and puts focus on the row', async () => {
     const api = await server();
     render(GuidePacks);
@@ -271,8 +262,8 @@ describe('with Beginner mode on', () => {
   it('has no axe violations, in English and Chinese', async () => {
     await server([builtin, mine, lenormand]);
     const { unmount } = render(GuidePacks);
-    await screen.findByRole('region', { name: 'Guides' });
-    await screen.findByRole('button', { name: 'About Arcana' });
+    const guides = within(await screen.findByRole('region', { name: 'Guides' }));
+    await guides.findByRole('heading', { level: 4, name: 'My tarot' });
     expect(await axeViolations()).toEqual([]);
     unmount();
     await setUiLocale('zh-CN');

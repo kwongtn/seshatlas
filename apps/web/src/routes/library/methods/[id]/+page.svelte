@@ -12,6 +12,8 @@
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import TextInput from '#lib/components/TextInput.svelte';
+  import Titled from '#lib/components/Titled.svelte';
+  import Hint from '#lib/help/Hint.svelte';
   import { i18n, t, zhLang } from '#lib/i18n/index.svelte.js';
   import { loadMethodData, resetMethodCache } from '#lib/methods/api.js';
   import HexagramFigure from '#lib/methods/HexagramFigure.svelte';
@@ -136,6 +138,7 @@
   title={d?.name ?? t('library.hex.title')}
   eyebrow={d ? t('library.version', { version: d.version }) : undefined}
   lead={d ? t('library.hex.lead') : undefined}
+  help="iching:hexagram"
   width="wide"
 >
   <p class="back"><a href={resolve('/library?tab=methods')}>{t('library.back')}</a></p>
@@ -181,7 +184,7 @@
               <th scope="col">{t('library.hex.col.figure')}</th>
               <th scope="col">{t('library.hex.col.name')}</th>
               <th scope="col">{t('library.hex.col.gloss')}</th>
-              <th scope="col">{t('hexagram.upper')}</th>
+              <th scope="col">{t('hexagram.upper')} <Hint term="iching:lower-upper-trigram" /></th>
               <th scope="col">{t('hexagram.lower')}</th>
             </tr>
           </thead>
@@ -223,7 +226,7 @@
     {/if}
     {#if trigramList.length}
       <section class="trigrams" aria-labelledby="tri-h">
-        <h2 id="tri-h">{t('annotations.trigrams')}</h2>
+        <Titled term="iching:trigram"><h2 id="tri-h">{t('annotations.trigrams')}</h2></Titled>
         <ul>
           {#each trigramList as x (x.key)}
             <li>

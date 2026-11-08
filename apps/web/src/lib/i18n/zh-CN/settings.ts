@@ -123,7 +123,6 @@ export default {
   'settings.packs.guides.review': '已审核 {reviewed} / 草稿 {draft}',
   'settings.packs.guides.draftNote':
     '草稿在显示其文字的每个地方都带有“草稿，尚未审核”的标签。你自己写的指南不带标签。',
-  'settings.packs.guides.try': '试一个：',
   'settings.packs.guides.scope.app': '本应用',
   'settings.packs.guides.scope.tarot': '塔罗',
   'settings.packs.guides.scope.lenormand': '雷诺曼',

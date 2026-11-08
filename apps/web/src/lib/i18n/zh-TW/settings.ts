@@ -117,7 +117,6 @@ export default {
   'settings.packs.guides.review': '已稽核 {reviewed} / 草稿 {draft}',
   'settings.packs.guides.draftNote':
     '草稿在顯示其文字的每個地方都帶有「草稿，尚未稽核」的標籤。你自己寫的指南不帶標籤。',
-  'settings.packs.guides.try': '試一個：',
   'settings.packs.guides.scope.app': '本應用',
   'settings.packs.guides.scope.tarot': '塔羅',
   'settings.packs.guides.scope.lenormand': '雷諾曼',

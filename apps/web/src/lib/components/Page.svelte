@@ -8,7 +8,7 @@
     /** Shown above the title (a date, a breadcrumb). */
     eyebrow?: string | undefined;
     lead?: string | undefined;
-    /** A Beginner mode term (`app:...`) for an (i) at the end of the lead (ADR-0080). Needs a lead. */
+    /** A Beginner mode term for an (i) at the end of the lead (ADR-0080), or beside the title when there is no lead (ADR-0084). */
     help?: string | undefined;
     width?: 'narrow' | 'normal' | 'wide';
     /** Visually hide the h1 (it stays the page's heading for screen readers). */
@@ -34,7 +34,11 @@
   <header class="head" class:visually-hidden={hideTitle}>
     <div class="titles">
       {#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
-      <h1>{title}</h1>
+      {#if help && !lead}
+        <div class="h1row"><h1>{title}</h1><Hint term={help} /></div>
+      {:else}
+        <h1>{title}</h1>
+      {/if}
       {#if lead}<p class="lead">{lead}{#if help} <Hint term={help} />{/if}</p>{/if}
     </div>
     {#if actions}<div class="actions">{@render actions()}</div>{/if}
@@ -87,6 +91,12 @@
     h1 {
       font-size: var(--fs-2xl);
     }
+  }
+  .h1row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--sp-1);
   }
   .lead {
     margin-top: var(--sp-2);

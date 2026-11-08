@@ -4,11 +4,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseSafeYaml } from '@seshatlas/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { catalogs } from '../i18n/catalogs.js';
 import { loadArea } from '../i18n/index.svelte.js';
 
 const SRC = fileURLToPath(new URL('../../', import.meta.url));
+const GUIDES = fileURLToPath(new URL('../../../../../packages/packs/guides/', import.meta.url));
 
 function sources(dir: string, found: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -101,6 +103,65 @@ describe('the app terms', () => {
         .map((p) => en()[`help.app.${id}.${p}`] ?? '')
         .join(' ');
       expect(text, id).not.toMatch(forbidden);
+    }
+  });
+});
+
+// The tradition terms of M8.3b (ADR-0084): `<Hint term="tarot:arcana">` and the closed tables of `tradition.ts` name a term of a BUILT-IN guide.
+// The ids are read from the guides' YAML here, so a placed id that no guide holds (a typo, a term renamed in a guide) is a failing test and not a
+// dead (i) on a screen. The chart guides (ziwei, bazi, western) are placed by the chart pictures' own hook, not by a source string.
+const TRADITION = ['tarot', 'lenormand', 'runes', 'playing-cards', 'iching', 'spreads'];
+
+/** Every `<namespace>:<slug>` of a tradition written as a string in the application sources. */
+function placedTradition(): Map<string, string[]> {
+  const used = new Map<string, string[]>();
+  const word = new RegExp(`['"\`](?:${TRADITION.join('|')}):[a-z][a-z0-9-]*['"\`]`, 'g');
+  for (const file of sources(SRC)) {
+    if (file.includes(join('lib', 'i18n')) || file.includes(join('lib', 'design'))) continue;
+    if (file.startsWith(join(SRC, 'test'))) continue; // fixtures of the tests are not screens
+    for (const m of readFileSync(file, 'utf8').matchAll(word)) {
+      const id = m[0].slice(1, -1);
+      used.set(id, [...(used.get(id) ?? []), file.slice(SRC.length)]);
+    }
+  }
+  return used;
+}
+
+interface GuideTerm {
+  term?: unknown;
+  short?: unknown;
+}
+/** `terms/<locale>.yaml` of every built-in guide, merged: id to the term as written. */
+function builtinTerms(locale: string): Map<string, GuideTerm> {
+  const out = new Map<string, GuideTerm>();
+  for (const dir of readdirSync(GUIDES, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    const file = join(GUIDES, dir.name, 'terms', `${locale}.yaml`);
+    const parsed = parseSafeYaml(readFileSync(file, 'utf8'), file);
+    if (!parsed.ok) throw new Error(`${file} does not parse`);
+    const terms = (parsed.value as { terms?: Record<string, GuideTerm> }).terms ?? {};
+    for (const [id, term] of Object.entries(terms)) out.set(id, term);
+  }
+  return out;
+}
+
+describe('the tradition terms placed on screens', () => {
+  it('finds the placements (so that an empty scan cannot pass)', () => {
+    expect(placedTradition().size).toBeGreaterThanOrEqual(20);
+  });
+
+  it('names only terms a built-in guide holds, with English and Chinese text (no dead (i))', () => {
+    const used = placedTradition();
+    for (const locale of ['en', 'zh-CN']) {
+      const held = builtinTerms(locale);
+      for (const [id, files] of used) {
+        const term = held.get(id);
+        expect(
+          term,
+          `${id} (placed in ${files[0]}) is not in a built-in guide in ${locale}`,
+        ).toBeTruthy();
+        expect(String(term?.term ?? '').length, `${id} ${locale} term`).toBeGreaterThan(0);
+        expect(String(term?.short ?? '').length, `${id} ${locale} short`).toBeGreaterThan(0);
+      }
     }
   });
 });

@@ -10,6 +10,7 @@
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import Hint from '#lib/help/Hint.svelte';
+  import { SPREAD_TERMS } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
   import SpreadLayout from '#lib/reading/SpreadLayout.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -37,6 +38,7 @@
   title={s?.name ?? t('browse.spread.title')}
   eyebrow={s ? t('browse.spread.eyebrow', { count: s.position_count, version: s.version }) : undefined}
   lead={s?.description ?? undefined}
+  help={SPREAD_TERMS[spreadId]}
 >
   <p class="back"><a href={resolve('/library?tab=spreads')}>{t('browse.library.back')}</a></p>
   {#if r.error}
@@ -68,7 +70,7 @@
       <thead>
         <tr>
           <th scope="col">{t('browse.spread.order')}</th>
-          <th scope="col">{t('browse.spread.position')}</th>
+          <th scope="col">{t('browse.spread.position')} <Hint term="spreads:position" /></th>
           <th scope="col">{t('browse.spread.meaning')}</th>
           <th scope="col">{t('browse.spread.optional')}</th>
           <th scope="col">{t('browse.spread.stack')} <Hint term="app:position-stack" /></th>

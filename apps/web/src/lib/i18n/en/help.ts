@@ -14,6 +14,13 @@ export default {
   'help.footer': 'Explains a term, not a reading of your cards.',
   'help.footer.chart': 'Explains a term, not a reading of your chart.',
 
+  // The pack author's own words about a spread or a deck, shown in Beginner mode where the screen has not shown them yet (ADR-0084).
+  // They are the author's text, never the app's (P2), and the pack is named.
+  'help.pack.spread': 'About this spread',
+  'help.pack.deck': 'About this deck',
+  'help.pack.from': 'From the pack: {name}',
+  'help.pack.written': 'Written by the pack’s author and shown as written, not by Seshatlas.',
+
   // The symbols of a chart picture (ADR-0083): one button under the picture opens the list of the terms it uses. Group names say what
   // KIND of thing a term is. They never say what a placement means (P2).
   'help.chart.legend': 'What do these symbols mean?',

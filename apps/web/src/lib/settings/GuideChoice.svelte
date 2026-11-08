@@ -11,11 +11,9 @@
   import EmptyState from '../components/EmptyState.svelte';
   import ErrorState from '../components/ErrorState.svelte';
   import Skeleton from '../components/Skeleton.svelte';
-  import { beginner } from '../help/beginner.svelte.js';
   import { guides } from '../help/guides.svelte.js';
-  import Hint from '../help/Hint.svelte';
   import { scopeName } from '../help/scopes.js';
-  import { compareText, i18n, t } from '../i18n/index.svelte.js';
+  import { compareText, t } from '../i18n/index.svelte.js';
   import { languageName } from '../llm/labels.js';
   import { settings } from '../settings.svelte.js';
   import { sectionSave } from './save.svelte.js';
@@ -44,28 +42,6 @@
     })),
   );
   const rowId = (g: GuideSummary) => `guide-pack-${g.id.replace(/[^a-z0-9-]/g, '-')}`;
-
-  // One real (i) so the person sees what the words of a guide look like: the first term of the first scope that has any, in the
-  // file's order (nothing is picked, and one (i) keeps the page inside the density budget). Only with Beginner mode on, where a Hint draws.
-  let sample = $state<{ id: string; name: string }>();
-  $effect(() => {
-    if (!beginner.on) return;
-    void guides.stamp;
-    const locale = i18n.locale;
-    const scopes = groups.map((g) => g.scope);
-    void (async () => {
-      for (const scope of scopes) {
-        await guides.loadScope(scope, locale);
-        const terms = guides.view(scope, locale)?.terms ?? {};
-        const id = Object.keys(terms)[0];
-        if (id) {
-          sample = { id, name: terms[id]?.term ?? id };
-          return;
-        }
-      }
-      sample = undefined;
-    })().catch(() => {});
-  });
 
   async function choose(g: GuideSummary) {
     choosing = g.id;
@@ -99,9 +75,6 @@
 {:else if !list.data?.items.length}
   <EmptyState compact icon="library" title={t('settings.packs.guides.emptyTitle')} body={t('settings.packs.guides.emptyBody')} />
 {:else}
-  {#if beginner.on && sample}
-    <p class="note try">{t('settings.packs.guides.try')} <span>{sample.name}</span> <Hint term={sample.id} /></p>
-  {/if}
   {#each groups as group (group.scope)}
     <div class="group">
       <h3>{scopeName(group.scope)}</h3>
@@ -212,9 +185,6 @@
     margin: var(--sp-4) 0 0;
     font-size: var(--fs-sm);
     color: var(--c-ink-muted);
-  }
-  .try {
-    margin: 0 0 var(--sp-3);
   }
   .badges {
     display: flex;

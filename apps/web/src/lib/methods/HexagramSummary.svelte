@@ -2,6 +2,7 @@
   // One hexagram from `describeCast`: figure, number, Chinese name, pinyin, English gloss and its
   // two trigrams. Names come from the method pack; nothing here is the app's own wording (P2).
   import { effectiveLocaleChain, type HexagramRef, type TrigramRef } from '@seshatlas/core';
+  import Hint from '../help/Hint.svelte';
   import { i18n, t, zhLang } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
   import { type FigureLine, hexagramInfo, nameParts } from './iching.js';
@@ -14,10 +15,12 @@
     methodData: Readonly<Record<string, unknown>> | null;
     localeChain?: readonly string[] | undefined;
     heading?: 'h3' | 'p';
+    /** A glossary term for an (i) beside the title (Beginner mode, ADR-0084). The title element stays alone. */
+    help?: string | undefined;
   }
 
   const uid = $props.id();
-  let { hex, title, figure, methodData, localeChain, heading = 'p' }: Props = $props();
+  let { hex, title, figure, methodData, localeChain, heading = 'p', help }: Props = $props();
 
   const chain = $derived(localeChain ?? effectiveLocaleChain({ ui_locale: i18n.locale }));
   const info = $derived(hexagramInfo(methodData, hex.number));
@@ -33,7 +36,10 @@
 <div class="hex" role="group" aria-labelledby="hex-{uid}">
   <HexagramFigure lines={drawn} size="md" decorative />
   <div class="body">
-    <svelte:element this={heading} class="title" id="hex-{uid}">{title}</svelte:element>
+    <div class="titlerow">
+      <svelte:element this={heading} class="title" id="hex-{uid}">{title}</svelte:element>
+      {#if help}<Hint term={help} />{/if}
+    </div>
     {#if hex.number === null}
       <p class="quiet">{t('hexagram.unknown')}</p>
     {:else}
@@ -73,6 +79,12 @@
     flex-direction: column;
     gap: var(--sp-2);
     min-width: 0;
+  }
+  .titlerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--sp-1);
   }
   .title {
     margin: 0;

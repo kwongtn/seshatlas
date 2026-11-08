@@ -24,6 +24,8 @@
   import Segmented from '#lib/components/Segmented.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import Titled from '#lib/components/Titled.svelte';
+  import Hint from '#lib/help/Hint.svelte';
+  import { TAROT_ORIENTATION_TERMS } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
   import CardFace from '#lib/reading/CardFace.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -56,6 +58,13 @@
         meaning.notes.length > 0),
   );
 
+  // Tradition terms (ADR-0084): the words of a tarot card's orientation heading. Another deck's labels are its own words.
+  const orientationTerm = $derived(
+    data?.card.canonical?.startsWith('tarot:')
+      ? TAROT_ORIENTATION_TERMS[shownOrientation]
+      : undefined,
+  );
+
   let editing = $state(false);
   const deckId = $derived(data ? packId(data.deck.ref) : '');
   const flags = resource((signal) =>
@@ -74,6 +83,14 @@
 </script>
 
 {#snippet flaggedBadge()}<ReviewBadge />{/snippet}
+
+<!-- A part's heading with an optional (i) beside it, in a row that takes the heading's own place (the mode off changes nothing). -->
+{#snippet partHead(text: string, term?: string)}
+  <div class="part-head">
+    <h3 class="part-h">{text}</h3>
+    {#if term}<Hint {term} />{/if}
+  </div>
+{/snippet}
 
 <Page
   title={data?.card.name ?? t('browse.card.title')}
@@ -122,7 +139,7 @@
 
         {#if meaning.keywords.length}
           <div class="part">
-            <h3 class="part-h">{t('browse.meaning.keywords')}</h3>
+            {@render partHead(t('browse.meaning.keywords'), 'tarot:keywords')}
             <ul class="keywords">
               {#each meaning.keywords as k (k)}<li><Badge>{k}</Badge></li>{/each}
             </ul>
@@ -138,7 +155,7 @@
         {/if}
         {#if meaning.orientation_text}
           <div class="part">
-            <h3 class="part-h">{labelOf(shownOrientation)}</h3>
+            {@render partHead(labelOf(shownOrientation), orientationTerm)}
             <p class="prose">{meaning.orientation_text}</p>
             <Provenance {meaning} field="orientation_text" />
           </div>
@@ -261,6 +278,15 @@
     font-size: var(--fs-lg);
   }
 
+  .part-head {
+    display: flex;
+    align-items: center;
+    column-gap: var(--sp-1);
+    margin-bottom: var(--sp-1);
+  }
+  .part-head .part-h {
+    margin: 0;
+  }
   .part-h {
     font-family: var(--font-sans);
     font-size: var(--fs-sm);

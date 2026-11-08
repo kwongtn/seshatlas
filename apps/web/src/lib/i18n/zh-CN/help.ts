@@ -12,6 +12,11 @@ export default {
   'help.footer': '这里只解释词语，不解读你的牌。',
   'help.footer.chart': '这里只解释词语，不解读你的命盘。',
 
+  'help.pack.spread': '关于这个牌阵',
+  'help.pack.deck': '关于这个牌组',
+  'help.pack.from': '来自卡包：{name}',
+  'help.pack.written': '由卡包作者撰写，原文照录，不是 Seshatlas 写的。',
+
   'help.chart.legend': '这些符号是什么意思？',
   'help.chart.group.planet': '行星与日月',
   'help.chart.group.point': '计算点',

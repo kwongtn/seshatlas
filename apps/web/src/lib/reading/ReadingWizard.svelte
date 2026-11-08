@@ -40,6 +40,9 @@
   import SkyLine from '../context/SkyLine.svelte';
   import type { Snapshot } from '../context/sky.js';
   import { errorMessage, fieldErrors } from '../errors.js';
+  import Hint from '../help/Hint.svelte';
+  import PackNote from '../help/PackNote.svelte';
+  import { TAROT_ROLE_TERMS } from '../help/tradition.js';
   import { formatWhen, type MessageKey, t } from '../i18n/index.svelte.js';
   import { isPlainKey, isSaveShortcut, isTypingTarget, saveModifier } from '../keys.js';
   import EntityPicker from '../mentions/EntityPicker.svelte';
@@ -1098,6 +1101,7 @@
                 options={deckChoices.map((d) => ({ value: d.ref, label: `${d.name} · ${d.version}` }))}
                 error={errors.get('deck_ref')}
               />
+              {#if deck}<PackNote kind="deck" name={deck.name} texts={[deck.reading_conventions.notes]} />{/if}
             {/if}
           </div>
         </Step>
@@ -1112,6 +1116,7 @@
           <div class="stack">
             <Select
               label={t('wizard.spread')}
+              help="spreads:spread"
               value={draft.spread_ref ?? ''}
               onchange={(e) => changeSpread(e.currentTarget.value)}
               options={[
@@ -1136,6 +1141,8 @@
               />
             {/if}
             {#if spread?.instructions}<p class="meta">{spread.instructions}</p>{/if}
+            <!-- The instructions above are shown to everyone; the description is the part the mode adds. -->
+            {#if spread}<PackNote kind="spread" name={spread.name} texts={[spread.description]} />{/if}
           </div>
         </Step>
         {/if}
@@ -1280,6 +1287,9 @@
               <div class="cluster">
                 {#each extraRoles as role (role)}
                   <Button size="sm" icon="plus" onclick={() => startExtra(role)}>{t(`wizard.addRole.${role}`)}</Button>
+                  <!-- Tradition words of the tarot (ADR-0084): the (i) sits beside the button that names the word. -->
+                  {@const term = draft.method === 'tarot' ? TAROT_ROLE_TERMS[role] : undefined}
+                  {#if term}<Hint {term} />{/if}
                 {/each}
               </div>
               {#if extras.length}

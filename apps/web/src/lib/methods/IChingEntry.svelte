@@ -10,6 +10,7 @@
   import { CAST_TECHNIQUES, describeCast, effectiveLocaleChain } from '@seshatlas/core';
   import Field from '../components/Field.svelte';
   import TextInput from '../components/TextInput.svelte';
+  import Hint from '../help/Hint.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
   import HexagramSummary from './HexagramSummary.svelte';
@@ -174,7 +175,7 @@
     <HexagramFigure lines={six} size="lg" />
     <p class="status">{t('iching.left', { left })}</p>
     {#if facts}
-      <p class="changing">{t('iching.changing', { count: facts.changing.length, lines: changingList })}</p>
+      <p class="changing">{t('iching.changing', { count: facts.changing.length, lines: changingList })} <Hint term="iching:changing-line" /></p>
       {#if methodData}
         <HexagramSummary
           hex={facts.primary}
@@ -182,6 +183,7 @@
           figure={six}
           {methodData}
           localeChain={chain}
+          help="iching:primary-hexagram"
         />
         {#if facts.changing.length}
           <HexagramSummary
@@ -189,6 +191,7 @@
             title={t('hexagram.relating')}
             {methodData}
             localeChain={chain}
+            help="iching:relating-hexagram"
           />
         {/if}
       {:else}

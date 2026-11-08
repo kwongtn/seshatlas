@@ -85,6 +85,14 @@ describe('the other places that carry an (i)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Open loops' })).toBeInTheDocument();
   });
 
+  it('Page: with no lead the (i) sits beside the title, which keeps its own name (ADR-0084)', async () => {
+    render(Page, { title: 'Horseshoe (7)', help: 'app:bundle', children: body('<p>x</p>') });
+    const button = await screen.findByRole('button', { name: 'About Bundle' });
+    const heading = screen.getByRole('heading', { level: 1, name: 'Horseshoe (7)' });
+    expect(heading.contains(button)).toBe(false);
+    expect(button.closest('p.lead')).toBeNull();
+  });
+
   it('Titled: beside the heading, which keeps its own name', async () => {
     render(Titled, { term: 'app:redaction', children: body('<h2>Privacy</h2>') });
     const button = await screen.findByRole('button', { name: 'About Redaction' });

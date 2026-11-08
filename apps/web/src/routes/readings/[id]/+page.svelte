@@ -26,6 +26,7 @@
   import type { Snapshot } from '#lib/context/sky.js';
   import { errorCode, errorMessage } from '#lib/errors.js';
   import Hint from '#lib/help/Hint.svelte';
+  import { DECK_TERMS, wordTerm } from '#lib/help/tradition.js';
   import { formatWhen, type MessageKey, t } from '#lib/i18n/index.svelte.js';
   import ExportActions from '#lib/llm/ExportActions.svelte';
   import InterpretationList from '#lib/llm/InterpretationList.svelte';
@@ -124,6 +125,15 @@
   });
   const positions = $derived(detail.data?.placements.filter((p) => p.role === 'position') ?? []);
   const extras = $derived(detail.data?.placements.filter((p) => p.role !== 'position') ?? []);
+  // The first rune laid reversed carries the (i) for the word merkstave, once per screen (ADR-0084). A deck's label is its own word.
+  const merkstave = DECK_TERMS.runes?.reversed;
+  const merkstaveId = $derived(
+    reading?.method === 'runes'
+      ? [...positions, ...extras].find(
+          (p) => p.orientation_key === 'reversed' && wordTerm(merkstave, p.orientation_label),
+        )?.id
+      : undefined,
+  );
   const laid = $derived.by(() => {
     const out: Record<string, LaidCard> = {};
     for (const p of positions) {
@@ -346,7 +356,7 @@
                   {#if p.card}<a href={cardHref(p.card.canonical ?? p.card_ref, { deck: p.deck_ref })}>{p.card.name}</a>{:else}{p.card_ref} <Badge tone="warning">{t('detail.keyMissing')}</Badge>{/if}
                 </p>
                 <p class="meta orient">
-                  {#if p.orientation_label && p.orientation_key !== 'upright'}{p.orientation_label}{:else if p.orientation_label}{p.orientation_label}{/if}
+                  {#if p.orientation_label && p.orientation_key !== 'upright'}{p.orientation_label}{:else if p.orientation_label}{p.orientation_label}{/if}{#if merkstave && p.id === merkstaveId} <Hint term={merkstave.term} />{/if}
                   {#if p.card?.orientation_model.type === 'banded' || p.card?.orientation_model.type === 'continuous'} · {p.rotation_deg}°{/if}
                   {#if p.face_down} · {t('layout.faceDown')}{/if}
                   {#if p.deck_override} · {p.deck_override}{/if}

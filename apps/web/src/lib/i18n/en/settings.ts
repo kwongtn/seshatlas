@@ -131,7 +131,6 @@ export default {
   'settings.packs.guides.review': '{reviewed} reviewed / {draft} draft',
   'settings.packs.guides.draftNote':
     'A draft carries the label “Draft, not yet reviewed” wherever its text is shown. A guide you wrote yourself carries no label.',
-  'settings.packs.guides.try': 'Try one:',
   'settings.packs.guides.scope.app': 'This app',
   'settings.packs.guides.scope.tarot': 'Tarot',
   'settings.packs.guides.scope.lenormand': 'Lenormand',

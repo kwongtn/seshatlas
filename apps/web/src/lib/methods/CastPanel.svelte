@@ -4,6 +4,7 @@
   // never as the app's words, P2) and the facts worked out from the line values. The caller adds
   // no heading. Nothing is shown for a missing or unusable cast.
   import { castLinesValid, describeCast, effectiveLocaleChain } from '@seshatlas/core';
+  import Hint from '../help/Hint.svelte';
   import { i18n, t, zhLang } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
   import HexagramSummary from './HexagramSummary.svelte';
@@ -83,6 +84,7 @@
           {methodData}
           localeChain={chain}
           heading="h3"
+          help="iching:primary-hexagram"
         />
         {#if facts.changing.length}
           <HexagramSummary
@@ -132,7 +134,7 @@
               <td>{trigramText(facts.primary.upper)}</td>
             </tr>
             <tr>
-              <th scope="row">{t('hexagram.changingLines')}</th>
+              <th scope="row">{t('hexagram.changingLines')} <Hint term="iching:changing-line" /></th>
               <td>{facts.changing.length ? facts.changing.join(', ') : t('hexagram.noChanging')}</td>
             </tr>
             <tr>

@@ -12,7 +12,9 @@
   import ErrorState from '#lib/components/ErrorState.svelte';
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
+  import Titled from '#lib/components/Titled.svelte';
   import Hint from '#lib/help/Hint.svelte';
+  import { DECK_TERMS, wordTerm } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
   import CardFace from '#lib/reading/CardFace.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -45,6 +47,15 @@
     return [...out].map(([id, g]) => ({ id, ...g }));
   });
   const label = (key: string) => d?.orientation_labels[key] ?? key;
+
+  // Tradition terms (ADR-0084), by the deck's system: only where the screen shows the word. The suit group headings are suit names, and the
+  // (i) sits on the first of them.
+  const words = $derived(d ? DECK_TERMS[d.system] : undefined);
+  const leadTerm = $derived(wordTerm(words?.lead, d?.description));
+  const reversedTerm = $derived(wordTerm(words?.reversed, label('reversed')));
+  const firstSuit = $derived(groups.find((g) => g.id.startsWith('suit:'))?.id);
+  const groupTerm = (id: string) =>
+    id === 'major' ? words?.major : id === firstSuit ? words?.suit : undefined;
 </script>
 
 {#snippet flaggedBadge()}<ReviewBadge />{/snippet}
@@ -54,6 +65,7 @@
   title={d?.name ?? t('browse.deck.title')}
   eyebrow={d ? t('browse.deck.eyebrow', { version: d.version, system: d.system }) : undefined}
   lead={d?.description ?? undefined}
+  help={leadTerm}
 >
   <p class="back"><a href={resolve('/library')}>{t('browse.library.back')}</a></p>
   {#if r.error}
@@ -71,7 +83,7 @@
         <dd>
           {t('browse.orientationType', { type: d.orientation_model.type })}
           {#if d.orientation_model.type === 'binary'}
-            <span class="meta">({label('upright')} / {label('reversed')})</span>
+            <span class="meta">({label('upright')} / {label('reversed')})</span>{#if reversedTerm} <Hint term={reversedTerm} />{/if}
           {/if}
         </dd>
       </div>
@@ -133,8 +145,16 @@
       <EmptyState title={t('browse.deck.noCards')} />
     {/if}
     {#each groups as g (g.id)}
+      {@const term = groupTerm(g.id)}
       <section class="group" aria-labelledby="g-{g.id}">
-        <h2 id="g-{g.id}" class="section-h">{g.title} <span class="meta">{g.cards.length}</span></h2>
+        {#snippet heading()}
+          <h2 id="g-{g.id}" class="section-h">{g.title} <span class="meta">{g.cards.length}</span></h2>
+        {/snippet}
+        {#if term}
+          <Titled {term}>{@render heading()}</Titled>
+        {:else}
+          {@render heading()}
+        {/if}
         <ul class="cards">
           {#each g.cards as c (c.key)}
             <li>

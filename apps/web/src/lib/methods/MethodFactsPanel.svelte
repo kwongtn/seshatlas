@@ -5,6 +5,7 @@
   // panel (CastPanel), tarot facts are not shown here, and an unknown adapter shows nothing.
   // The object comes from the server, so every field is read leniently.
   import { type DeckDetail, effectiveLocaleChain, resolveI18nDisplay } from '@seshatlas/core';
+  import Hint from '../help/Hint.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import { isPlayingSuit, suitWord } from '../reading/card-text.js';
   import ScrollRegion from './ScrollRegion.svelte';
@@ -16,10 +17,12 @@
   }
 
   type Cell = string | number;
+  /** A column head; with `help` it carries the (i) of a glossary term beside it (Beginner mode, ADR-0084). */
+  type Head = string | { label: string; help: string };
   interface Tbl {
     id: string;
     caption: string;
-    head: string[];
+    head: Head[];
     rows: Cell[][];
     note?: string;
   }
@@ -159,10 +162,10 @@
         id: 'houses',
         caption: t('facts.cap.houses'),
         head: [
-          t('facts.col.house'),
+          { label: t('facts.col.house'), help: 'lenormand:house' },
           t('facts.col.card'),
           t('facts.col.number'),
-          t('facts.col.ownHouse'),
+          { label: t('facts.col.ownHouse'), help: 'lenormand:own-house' },
         ],
         rows: houses,
       });
@@ -188,7 +191,7 @@
     head: [t('facts.col.orientation'), t('facts.col.count')],
     rows: counts(f.orientations, 'key', orientationName),
   });
-  const keyed = (id: string, caption: string, head: string, rows: Cell[][]): Tbl => ({
+  const keyed = (id: string, caption: string, head: Head, rows: Cell[][]): Tbl => ({
     id,
     caption,
     head: [head, t('facts.col.count')],
@@ -221,7 +224,7 @@
             keyed(
               'suits',
               t('facts.cap.suits'),
-              t('facts.col.suit'),
+              { label: t('facts.col.suit'), help: 'playing-cards:suit' },
               counts(f.suits, 'suit', suitName),
             ),
             keyed(
@@ -234,7 +237,7 @@
               id: 'repeated',
               caption: t('facts.cap.repeated'),
               head: [
-                t('facts.col.rank'),
+                { label: t('facts.col.rank'), help: 'playing-cards:rank' },
                 t('facts.col.kind'),
                 t('facts.col.count'),
                 t('facts.col.suits'),
@@ -266,7 +269,7 @@
             keyed(
               'aetts',
               t('facts.cap.aetts'),
-              t('facts.col.aett'),
+              { label: t('facts.col.aett'), help: 'runes:aett' },
               counts(f.aetts, 'aett', aettName),
             ),
             {
@@ -314,7 +317,7 @@
       <caption class:visually-hidden={folded}>{tb.caption}</caption>
       <thead>
         <tr>
-          {#each tb.head as h, i (i)}<th scope="col">{h}</th>{/each}
+          {#each tb.head as h, i (i)}<th scope="col">{typeof h === 'string' ? h : h.label}{#if typeof h !== 'string'} <Hint term={h.help} />{/if}</th>{/each}
         </tr>
       </thead>
       <tbody>
