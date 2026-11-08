@@ -32,7 +32,7 @@ Decision record: [ADR-0084](../adr/0084-tradition-hints.md) (the placements as a
 2. **`e2e/tests/m81-guides.spec.ts` was red before this slice**, for a reason outside it: its Glossary counts (`article` = 31) assumed one built-in guide, and there are nine now. I changed the counts to the tarot section
    (`section[aria-labelledby="scope-tarot"]`), along with the "Try one: Arcana" removal. `m84-chart-terms.spec.ts` has uncommitted edits of another agent in the tree; I did not touch or commit it.
 3. **A bug fixed on the way** (in the same commit): `routes/library/methods/[id]/+page.ts` loaded the `methods` catalog area only, so the hexagram table opened directly showed "annotations.toggle" in the wording panel.
-4. **The full e2e** was not run as one batch: the machine was busy (load 8 to 12) with other agents. The M8 and M7 specs listed in the brief were run together and are green.
+4. **The full e2e** was run once when the machine was quiet (after all commits above): 334 passed, 23 skipped (skips that were there before), 0 failed, 8.8 minutes, Chromium only.
 5. **`docs/IMPLEMENTATION.md` and `docs/WORDING-REVIEW.md` were not edited** (yours). The Chinese of the new strings (关于这个牌阵, 关于这个牌组, 来自卡包：{name}, 由卡包作者撰写，原文照录，不是 Seshatlas 写的。) is new for the
    wording review; zh-TW is generated from it.
 
