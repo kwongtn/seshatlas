@@ -1,0 +1,647 @@
+# English glossary of 八字 (Bazi) terms, scope bazi. Each entry says what a word is or how it is counted, never what a stem, branch, element, ten god, stage or cycle means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: bazi-glossary
+locale: en
+terms:
+  "bazi-concept:四柱":
+    term: "Sizhu (Four Pillars)"
+    aliases: [ "四柱", "八字", "Bazi", "BaZi", "Four Pillars", "eight characters", "sìzhù", "bāzì", "四柱推命", "子平八字" ]
+    short: "The year, month, day and hour of a birth, each written as a stem-branch pair. Four pairs make eight characters, which is why the chart is also called Bazi (八字)."
+    body: |
+      A pillar (柱) is one pair of a heavenly stem and an earthly branch, written for one unit of time: the year, the month, the day and the double hour. Four pillars hold eight characters, hence 八字, "eight characters".
+
+      The Hong Kong Observatory notes that months and double hours were first paired only with the twelve branches, and that month stems were later fixed from the year stem and hour stems from the day stem. Joining the pairs of year, month, day and hour gives the eight characters.
+
+      Chinese Wikipedia lists *四柱推命*, *子平法* and *子平八字* as other names of the method; they are names for it, not separate things.
+    see: [ "bazi-pillar:year", "bazi-pillar:month", "bazi-pillar:day", "bazi-pillar:hour", "bazi-concept:干支" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: months and hours first paired only with the branches; month stems from the year stem and hour stems from the day stem; the four pairs make the eight characters", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '八字命学' (a pointer for alternative names only; it cites a 2019 book that was not opened): the other names 四柱推命, 子平法, 子平八字 (names only; nothing else taken)", url: "https://zh.wikipedia.org/wiki/%E5%85%AB%E5%AD%97%E5%91%BD%E5%AD%A6", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the chart title and the word 四柱 in the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:干支":
+    term: "Ganzhi (stem-branch pair)"
+    aliases: [ "干支", "ganzhi", "gānzhī", "sexagenary cycle", "六十甲子", "六十干支", "stem and branch" ]
+    short: "One heavenly stem joined to one earthly branch, like 甲子. Taken in order, the stems (10) and branches (12) give sixty different pairs, and the cycle then starts again at 甲子."
+    body: |
+      The pairs run 甲子, 乙丑, 丙寅 ... 癸酉; then the stems start again with 甲戌, 乙亥 and so on, until 癸亥 is followed by 甲子. That is a cycle of sixty pairs, listed in the Hong Kong Observatory's table. Only half of the 120 possible combinations occur: a yang stem is always joined to a yang branch and a yin stem to a yin branch.
+
+      The same cycle names years, months, days and double hours. Cai Yong's *Duduan*, as quoted in the 协纪辨方书, glosses 干 as 幹 (a trunk) and 支 as 枝 (a branch).
+    see: [ "bazi-concept:天干", "bazi-concept:地支", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the sixty-pair table starting at 甲子, with the stems and branches in order", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: Cai Yong's 独断 as quoted: 干 = 幹, 支 = 枝, with the ten stems and twelve branches listed", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "干幹也其名有十甲乙丙丁戊己庚辛壬癸是也支枝也其名一十有二子丑寅卯辰巳午未申酉戌亥是也", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): the pairing of stem and branch indexes (the 60-entry JIA_ZI table)", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:天干":
+    term: "Tiangan (heavenly stems)"
+    aliases: [ "天干", "十天干", "stems", "heavenly stems", "tiāngān", "十干" ]
+    short: "The ten stems in fixed order: 甲 乙 丙 丁 戊 己 庚 辛 壬 癸. They alternate yang and yin, and each pair of neighbours shares an element: 甲乙 wood, 丙丁 fire, 戊己 earth, 庚辛 metal, 壬癸 water."
+    body: |
+      This is the system's classification table for the stems. It lists membership and nothing else.
+
+      - 甲 yang, wood
+      - 乙 yin, wood
+      - 丙 yang, fire
+      - 丁 yin, fire
+      - 戊 yang, earth
+      - 己 yin, earth
+      - 庚 yang, metal
+      - 辛 yin, metal
+      - 壬 yang, water
+      - 癸 yin, water
+
+      The 协纪辨方书 gives the same grouping of stems by element. The 三命通会 calls the ten stems five yang and five yin. The chart prints the stem of each pillar in a row of its own.
+    see: [ "bazi-concept:地支", "bazi-concept:五行", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the grouping of the stems under the five elements", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "天干則甲乙屬木丙丁屬火戊己屬土庚辛屬金壬癸屬水", quote_license: public-domain }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): 'the ten stems are five yang and five yin'; 甲 called yang wood and 乙 yin wood in the section on yin and yang of the stems", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "十干五阳五阴", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): WU_XING_GAN, the library's element of each stem; yin and yang taken from the stem's place in the order", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the ten stems in order", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:地支":
+    term: "Dizhi (earthly branches)"
+    aliases: [ "地支", "十二地支", "branches", "earthly branches", "dìzhī", "十二辰" ]
+    short: "The twelve branches in fixed order: 子 丑 寅 卯 辰 巳 午 未 申 酉 戌 亥. They alternate yang and yin. This app's table puts 寅卯 under wood, 巳午 fire, 申酉 metal, 亥子 water, 辰戌丑未 earth."
+    body: |
+      This is the classification used by the app's calculation. It lists membership and nothing else.
+
+      - 子 yang, water
+      - 丑 yin, earth
+      - 寅 yang, wood
+      - 卯 yin, wood
+      - 辰 yang, earth
+      - 巳 yin, fire
+      - 午 yang, fire
+      - 未 yin, earth
+      - 申 yang, metal
+      - 酉 yin, metal
+      - 戌 yang, earth
+      - 亥 yin, water
+
+      Another grouping is reported in the 协纪辨方书: by seasons, with 寅卯辰 under wood, 巳午未 fire, 申酉戌 metal, 亥子丑 water, and earth "lodged" in the four months 辰戌丑未. The two groupings are both in the sources; the chart uses the first.
+    see: [ "bazi-concept:天干", "bazi-concept:五行", "bazi-concept:时辰" ]
+    sources:
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): WU_XING_ZHI, the library's element of each branch", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the seasonal grouping of the branches with earth lodged in 辰戌丑未; and the yang and yin branches (子寅辰午申戌 yang, 丑卯巳未酉亥 yin) under '六辰'", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the twelve branches in order", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:阴阳":
+    term: "Yinyang (polarity)"
+    aliases: [ "阴阳", "陰陽", "yīnyáng", "yin and yang", "polarity", "阳干", "阴干" ]
+    short: "Two classes, yang (阳) and yin (阴), applied to every stem and branch. In the fixed order they alternate and start with yang: 甲 is yang, 乙 yin; 子 is yang, 丑 yin."
+    body: |
+      Yang stems: 甲 丙 戊 庚 壬. Yin stems: 乙 丁 己 辛 癸.
+
+      Yang branches: 子 寅 辰 午 申 戌. Yin branches: 丑 卯 巳 未 酉 亥.
+
+      In this system the polarity of a stem or branch is a fact of its place in the order, so it is the same for every chart. The chart prints the day master with its element and polarity, and the ten-god names depend on whether two stems have the same polarity or opposite polarities.
+    see: [ "bazi-concept:天干", "bazi-concept:地支", "bazi-concept:十神", "bazi-ten-god:日主" ]
+    sources:
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the ten stems are five yang and five yin; 甲 and 乙 named yang and yin wood", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "十干五阳五阴", quote_license: public-domain }
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the yang and yin branches under '六辰'", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): the day master's yin_yang in the app is taken from the stem's place in the order (providers/bazi.ts)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:五行":
+    term: "Wuxing (five elements)"
+    aliases: [ "五行", "wǔxíng", "five phases", "five elements", "木火土金水", "wood fire earth metal water" ]
+    short: "The five elements 木 火 土 金 水 (wood, fire, earth, metal, water). Every stem and branch is sorted under one, and the five stand in two cycles: generating (相生) and overcoming (相克)."
+    body: |
+      The app lists the elements in the order 木 火 土 金 水.
+
+      - Generating: 木 → 火 → 土 → 金 → 水 → 木.
+      - Overcoming: 木 → 土 → 水 → 火 → 金 → 木.
+
+      Texts order the five differently: the 协纪辨方书 notes that the 洪范 gives 水火木金土, the 月令 gives 木火土金水 and the 大禹谟 gives 水火金木土.
+
+      The element row and the bars in the chart count how many of the eight characters belong to each element, and a second count adds the hidden stems.
+    see: [ "bazi-concept:天干", "bazi-concept:地支", "bazi-concept:十神" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the generating order from the 河图", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "北方水生東方木東方木生南方火南方火生中央土中央土生西方金西方金生北方水", quote_license: public-domain }
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the overcoming order from the 洛书; and the three different orders of the elements in the 洪范, 月令 and 大禹谟", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "一六水尅二七火二七火尅四九金四九金尅三八木三八木尅五中土五中土尅一六水", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《三命通会》 vol. 1 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section on generating and overcoming of the five elements", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): the element counts of the payload (visible and with hidden stems)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:十神":
+    term: "Shishen (ten gods)"
+    aliases: [ "十神", "shíshén", "ten gods", "十星宿" ]
+    short: "Ten names for how a stem stands to the day master, fixed by two facts: the element relation (same, generating, generated, overcoming, overcome) and whether the polarity is the same or opposite."
+    body: |
+      Seen from the day master:
+
+      - Same element: 比肩 (same polarity), 劫财 (opposite).
+      - An element the day master generates: 食神 (same), 伤官 (opposite).
+      - An element the day master overcomes: 偏财 (same), 正财 (opposite).
+      - An element that overcomes the day master: 七杀 (same), 正官 (opposite).
+      - An element that generates the day master: 偏印 (same), 正印 (opposite).
+
+      The chart prints the ten god above each stem, beside each hidden stem, and for the stem of each luck cycle. The day master itself is shown as 日主. Texts and packs use more than one name for some of the ten; the app can show 偏官 for 七杀 and 枭神 for 偏印.
+    see: [ "bazi-ten-god:日主", "bazi-concept:五行", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论日为主' groups the relations as 官/杀, 财, 印绶/倒食, 食神/伤官, 劫财 (read against 甲乙 meeting 庚辛, 戊己, 壬癸, 丙丁, 甲乙)", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "一曰官，分之阴阳，曰官、曰杀，甲乙见庚辛也；二曰财，分之阴阳，曰正财、偏财，甲乙见戊己也", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table of the ten gods for every pair of stems (the rule above reproduces all 100 pairs)", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml: the common names and the 'classic' table with 偏官 for 七杀 and 枭神 for 偏印; where the chart prints a ten god" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:藏干":
+    term: "Canggan (hidden stems)"
+    aliases: [ "藏干", "cánggān", "hidden stems", "地支藏干", "人元", "暗藏" ]
+    short: "The stems listed under each earthly branch in a table, the principal one first. 寅 holds 甲 丙 戊, for example. The chart prints those of each pillar's branch under it."
+    body: |
+      The app's table (the order is principal, middle, residual):
+
+      - 子 癸; 丑 己 癸 辛; 寅 甲 丙 戊; 卯 乙
+      - 辰 戊 乙 癸; 巳 丙 庚 戊; 午 丁 己; 未 己 丁 乙
+      - 申 庚 壬 戊; 酉 辛; 戌 戊 辛 丁; 亥 壬 甲
+
+      The 渊海子平 has a verse (地支藏遁歌) listing the same stems for each branch. The tables are not the same in every text: the 三命通会 lists, for each month branch, the stems that hold sway and for how many days, and gives two stems under 卯 (甲 and 乙) where this table has one. A chart-data pack can replace the table.
+    see: [ "bazi-concept:地支", "bazi-concept:天干", "bazi-concept:十神" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the verse on the hidden stems of the twelve branches (same members as the app's table)", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "子宫癸水在其中，丑癸辛金己土同；寅宫甲木兼丙戊，卯宫乙木独相逢", quote_license: public-domain }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论人元司事' lists the stems that hold sway in each month branch with days; it differs from the table, for example 卯 has 甲 and 乙", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "二月建卯，卯中有甲木用事七日，乙木二十三日", quote_license: public-domain, reports_dispute: true }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): ZHI_HIDE_GAN, the library's table (principal first)", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): hidden-stems.yaml, default table; a pack may replace it" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:纳音":
+    term: "Nayin (sound element)"
+    aliases: [ "纳音", "納音", "nàyīn", "sound element", "六十甲子纳音" ]
+    short: "A table that gives each pair of neighbouring pillars in the sixty-cycle one of thirty names, such as 海中金 for 甲子 and 乙丑. The last character of a name is an element."
+    body: |
+      The sixty pairs are taken two at a time (甲子 乙丑, 丙寅 丁卯 ...), and the two of a couple share one name, so there are thirty names. Each name ends in 金, 木, 水, 火 or 土. The elements of the thirty names, in order, are 金 火 木 土 金 火 水 土 金 木 水 土 火 木 水, and then the same fifteen again.
+
+      The 协纪辨方书 reports two derivations of the table, one from the twelve pitch-pipes (律吕) and one from numbers given to the stems and branches, and describes the table as built from the elements taken in the order 金, 火, 木, 水, 土, each for three couples of pillars (上元, 中元, 下元). This entry does not repeat the derivations.
+
+      The chart prints a pillar's nayin only when "Show 纳音" is on in the chart settings.
+    see: [ "bazi-concept:干支", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the order of the five elements in 纳音 (金, 火, 木, 水, 土) and the two derivations, from pitch-pipes and from numbers", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "納音五行始金次火次木次水次土", quote_license: public-domain }
+      - { cite: "《三命通会》 vol. 1 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '总论纳音' on the pitch-pipe derivation (同类娶妻，隔八生子)", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): nayin.yaml: the 60 entries and the 30 names in the common table" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the 'Show 纳音' setting" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:十二长生":
+    term: "Shi'er changsheng (twelve stages)"
+    aliases: [ "十二长生", "十二長生", "shí'èr chángshēng", "twelve stages", "十二宫", "寄生十二宫" ]
+    short: "Twelve stage names in fixed order: 长生 沐浴 冠带 临官 帝旺 衰 病 死 墓 绝 胎 养. A table sets them on the branches for each stem; the chart shows each pillar's branch against the day master."
+    body: |
+      The app starts each stem at its 长生 branch and runs through the branches in order: forward for a yang stem, backward for a yin stem (阳顺阴逆).
+
+      - 长生 branch: 甲 亥; 乙 午; 丙 寅; 丁 酉; 戊 寅; 己 酉; 庚 巳; 辛 子; 壬 申; 癸 卯.
+
+      Texts do not agree on every stem. The 协纪辨方书 reports that the writers on the 洪范 put the 长生 of earth at 申 while the 阴阳选择 writers put it at 寅, and it adds the yang-forward, yin-backward rule as a further saying (说). This app puts 戊 at 寅 and 己 at 酉, following 丙 and 丁.
+
+      The 三命通会 lists the same twelve names, in the same order, as the "twelve palaces" of an element's life. The chart shows the stages only when "Show 十二长生" is on.
+    see: [ "bazi-concept:五行", "bazi-concept:天干", "bazi-concept:地支" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the 长生 branches of the elements, the twelve names in order, the yang-forward yin-backward saying, and the two placements of earth (申 or 寅)", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "外此又有陽死隂生陽順隂逆之說", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section on the five elements 'lodged' in the twelve palaces lists the twelve names in the same order", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "长生、沐浴、冠带、临官、帝旺、衰、病、死、墓、绝、胎、养", quote_license: public-domain }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): twelve-stages.yaml: the rule (forward for yang, backward for yin from the 长生 branch) and the table" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the 'Show 十二长生' setting: the stage of each pillar against the day master" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:大运":
+    term: "Dayun (luck cycles)"
+    aliases: [ "大运", "大運", "dàyùn", "luck cycles", "luck pillars", "10-year cycles", "运" ]
+    short: "A run of ten-year periods, each named by one stem-branch pair taken in order from the month pillar, forward or backward. The chart lists ten of them with the nominal ages and years each covers."
+    body: |
+      The first cycle's pair is the one after the month pillar in the sixty-cycle when the cycles run forward, and the one before it when they run backward; each later cycle takes the next pair in the same direction. Each cycle covers ten years of nominal age (虚岁). The 三命通会 says the ancients gave one 辰 ten years (一辰十岁).
+
+      The direction is fixed by the year stem and the gender used for the chart: forward for a yang year stem with male or a yin year stem with female, backward in the other two cases. The 三命通会 states the same rule as 阳男阴女 and 阴男阳女.
+
+      The chart prints the direction, the age and year range of each cycle, and the ten god of each cycle's stem. When the cycles begin is the 起运.
+    see: [ "bazi-concept:起运", "bazi-concept:流年", "bazi-concept:十神" ]
+    sources:
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论大运': ten years to one step, the direction rule by yang or yin and gender (阳男阴女 forward, 阴男阳女 backward)", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "阳男阴女，大运以生日后未来节气日时为数，顺而行之；阴男阳女，大运以生日前过去节气日时为数，逆而行之。", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): class DaYun: the pair is the month pillar's index plus or minus the step; Yun: forward = yang year stem with male, or yin year stem with female", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): the payload's da_yun (forward, cycles with start and end age and year, ten god of the stem)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:起运":
+    term: "Qiyun (luck start)"
+    aliases: [ "起运", "起運", "qǐyùn", "luck start", "start of the first luck cycle", "折除" ]
+    short: "When the first luck cycle begins. The time from birth to the nearest 节 (the next if the cycles run forward, else the last) is turned into years: three days to a year, one day to four months."
+    body: |
+      The interval from birth to a 节 is counted as follows (the library's first method, which the app's settings call the classic way and use by default): three days make a year, one day makes four months, and one double hour (时辰) makes ten days. The 三命通会 states the first of these as "折除以三日为年" and counts from the birth to the coming 节 for the forward cycles and from the last 节 back to the birth for the backward ones.
+
+      The app has a second setting that counts the same ratio to the minute instead of the double hour, so the start can differ by a few days. Schools differ in how finely the interval is counted; neither setting changes the ratio.
+
+      The chart gives the nominal age at which the first cycle starts and the date it falls on.
+    see: [ "bazi-concept:大运", "bazi-concept:节", "bazi-concept:时辰" ]
+    sources:
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): '折除以三日为年' and the counting from birth to the coming or the last solar term, by direction", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "折除以三日为年", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): class Yun: sect 1 (3 days = 1 year, 1 day = 4 months, one double hour = 10 days) and sect 2 (the same ratio to the minute); forward uses the next 节, backward the last", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the setting 'Start of the first luck cycle (起运)' and its hint" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): the schools 'Luck start to the minute' in schools.yaml" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:流年":
+    term: "Liunian (yearly pillar)"
+    aliases: [ "流年", "liúnián", "yearly pillar", "annual pillar", "flowing year" ]
+    short: "The stem-branch pair of a given calendar year, counted from 立春. For the reading year the chart shows it with its ten god, the nominal age and the luck cycle the year falls in."
+    body: |
+      The pair follows the same sixty-cycle as the year pillar and changes at 立春 in the same way: at the exact moment of the term, or from 0:00 of the 立春 day if the 节 boundary is set to the whole day.
+
+      The chart gives the year number, the pair, the ten god of its stem against the day master, the nominal age (虚岁) in that year, and the number of the luck cycle that contains it, or "before the first cycle".
+
+      This entry rests on the app's own calculation and the library; no classical text was read that defines 流年 as a term.
+    see: [ "bazi-pillar:year", "bazi-concept:大运", "bazi-solar-term:立春" ]
+    sources:
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): the payload's liu_nian (year, ganzhi, ten god of the stem, nominal age, index of the luck cycle) and the year boundary it uses" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): year pair by the exact moment of 立春 (getYearInGanZhiExact) or by the 立春 day (getYearInGanZhiByLiChun)", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the table caption and value format 'yearly (流年)'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:节":
+    term: "Jie (month-opening term)"
+    aliases: [ "节", "節", "jié", "月节", "节令", "jie boundary" ]
+    short: "One of the twelve solar terms that open a month in the Bazi count: 立春, 惊蛰, 清明, 立夏, 芒种, 小暑, 立秋, 白露, 寒露, 立冬, 大雪, 小寒. The other twelve of the 24 are the 中气."
+    body: |
+      The 24 solar terms alternate between 节 and 中气 at every 15 degrees of the Sun's longitude. The twelve 节 are at 15, 45, 75 ... 345 degrees: 清明 15, 立夏 45, 芒种 75, 小暑 105, 立秋 135, 白露 165, 寒露 195, 立冬 225, 大雪 255, 小寒 285, 立春 315, 惊蛰 345.
+
+      The month pillar changes at a 节, not at the new moon or at a calendar month: 立春 to 惊蛰 is the 寅 month, 惊蛰 to 清明 the 卯 month, and so on round to 小寒 to 立春, the 丑 month. The 三命通会 marks the term of a month as its 节 and the other as its 中, for example "六月节小暑, 六月中大暑".
+
+      A setting decides the moment of change: "At the exact moment of the 节" (the usual one) or "From 0:00 of the 节 day".
+    see: [ "bazi-concept:节气", "bazi-pillar:month", "bazi-solar-term:立春" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '二十四节气' (the 24 solar terms), simplified-character view: the 24 terms are 12 中气 and 12 节气 in turn, 15 degrees of ecliptic longitude apart, 春分 at 0 degrees; the table of longitudes", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论四时节气' marks months with their 节 and 中", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "六月节小暑，六月中大暑", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): the month pair is read from the 节 table (every second term from 立春); the exact or whole-day boundary", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '干支' (a pointer only; it cites a 2008 book and a 1992 almanac that were not opened): the statement that the 八字 count divides months at the twelve 节 and not the 中气, with 子 month between 大雪 and 小寒 (a pointer; the books it cites were not opened)", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the setting 'Where a month starts (节 boundary)'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:节气":
+    term: "Jieqi (24 solar terms)"
+    aliases: [ "节气", "節氣", "jiéqì", "24 solar terms", "二十四节气", "solar terms" ]
+    short: "The 24 points of the year where the Sun's ecliptic longitude is a multiple of 15 degrees, counted from 春分 at 0. They alternate between 12 节 and 12 中气. The sky ring of the chart draws them."
+    body: |
+      In order from 立春 (longitude in degrees): 立春 315, 雨水 330, 惊蛰 345, 春分 0, 清明 15, 谷雨 30, 立夏 45, 小满 60, 芒种 75, 夏至 90, 小暑 105, 大暑 120, 立秋 135, 处暑 150, 白露 165, 秋分 180, 寒露 195, 霜降 210, 立冬 225, 小雪 240, 大雪 255, 冬至 270, 小寒 285, 大寒 300.
+
+      In the narrow sense 节气 names the twelve 节 only; in the wide sense, as here, it names all 24. The terms are fixed by the Sun's longitude.
+
+      The sky ring draws the 24 terms on its outer ring and the twelve month branches on its inner ring.
+    see: [ "bazi-concept:节", "bazi-solar-term:立春" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '二十四节气' (the 24 solar terms), simplified-character view: the definition (12 中气 and 12 节气 alternating, 15 degrees apart, 春分 at 0) and the table of longitudes", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论四时节气' names the terms month by month", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the sky-picture caption: outer ring of 24 solar terms, inner ring of 12 month branches" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-solar-term:立春":
+    term: "Lichun (Start of Spring)"
+    aliases: [ "立春", "lìchūn", "Start of Spring", "Beginning of Spring" ]
+    short: "The solar term at 315 degrees of the Sun's longitude, a 节 that opens the 寅 month. In the Bazi count the year pillar changes at 立春, not at the lunar new year."
+    body: |
+      立春 is the first of the 24 terms when they are listed from the start of the Bazi year. The year pillar changes at the moment of 立春 (or from 0:00 of its day, if the 节 boundary is set to the whole day). The pillars of two births on either side of that moment can therefore differ in the year even within one calendar year.
+
+      The lunar new year is not used for this: the lunar calendar starts its year at the first day of the first month, which is a different point.
+    see: [ "bazi-concept:节气", "bazi-concept:节", "bazi-pillar:year" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '二十四节气' (the 24 solar terms), simplified-character view: 立春 at 315 degrees of longitude and its place in the series of 24 terms", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): the year pair is read from the exact moment of 立春 (getYearInGanZhiExact); the month table starts at 立春 with the 寅 month", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): providers/bazi.ts: the year and month pillars follow the 节 (立春 starts the year, not the lunar new year)" }
+      - { cite: "Chinese Wikipedia, '干支' (a pointer only; it cites a 2008 book and a 1992 almanac that were not opened): the statement that the lunar calendar begins its year on the first day of the first month while the 干支 calendar of 八字 begins it at 立春 (a pointer; the sources it cites were not opened)", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:时辰":
+    term: "Shichen (double hour)"
+    aliases: [ "时辰", "時辰", "shíchen", "double hour", "Chinese hour", "十二辰", "时" ]
+    short: "One of twelve two-hour periods named by the earthly branches, from 子 (23:00 to 01:00) to 亥 (21:00 to 23:00). The branch of the hour pillar is the double hour of the birth."
+    body: |
+      - 子 23:00-01:00; 丑 01:00-03:00; 寅 03:00-05:00; 卯 05:00-07:00
+      - 辰 07:00-09:00; 巳 09:00-11:00; 午 11:00-13:00; 未 13:00-15:00
+      - 申 15:00-17:00; 酉 17:00-19:00; 戌 19:00-21:00; 亥 21:00-23:00
+
+      These hours are on the clock the day and hour pillars read: the civil clock of the birth place, or true solar time if that option is on. The 子 double hour spans midnight, which raises the question of the late 子 hour.
+    see: [ "bazi-pillar:hour", "bazi-concept:晚子时", "bazi-concept:真太阳时" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the table of the twelve 时辰 against the clock (子时 23时至01时 and the rest)", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '子 (地支)' (a pointer to the usage; it cites Siku texts and no book that was opened): that the 子 double hour is 23:00 to 01:00 and spans two days (a pointer)", url: "https://zh.wikipedia.org/wiki/%E5%AD%90_(%E5%9C%B0%E6%94%AF)", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): providers/bazi.ts: the day and hour pillars read the local clock, or the clock shifted for true solar time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:真太阳时":
+    term: "Zhen taiyang shi (true solar time)"
+    aliases: [ "真太阳时", "真太陽時", "zhēn tàiyáng shí", "true solar time", "apparent solar time", "视太阳时" ]
+    short: "Time read from the Sun's actual position, so that 12:00 is when the Sun crosses the local meridian. It differs from the clock by the longitude of the place and by the equation of time."
+    body: |
+      Mean time runs evenly; apparent (true) solar time follows the Sun's own motion, so the two differ by the equation of time. The app's setting text says the clock time is shifted by the longitude of the birth place.
+
+      When the option is on, the app computes the Sun's hour angle at the birth longitude for the birth instant and adds 12 hours. It moves the birth clock to that time before the day and hour pillars are chosen; the 节 stay at their exact moments. The shift depends on the instant and the longitude alone, not on the time zone or on daylight saving. It needs a birth place with coordinates.
+
+      Whether to use it is a setting. The provider's default is off.
+    see: [ "bazi-concept:时辰", "bazi-concept:晚子时", "bazi-concept:节" ]
+    sources:
+      - { cite: "astronomy-engine 2.1.19 (Don Cross, MIT), the library the app uses, read in its installed type documentation (astronomy.d.ts): HourAngle: the hour angle of a body is 0 when it culminates; it is the number of hours since" }
+      - { cite: "Chinese Wikipedia, '均时差' (equation of time; a pointer to the definition of apparent and mean solar time): apparent solar time follows the Sun's motion and can be read from the Sun's hour angle; mean solar time moves evenly; they differ by the equation of time (a pointer)", url: "https://zh.wikipedia.org/wiki/%E5%9D%87%E6%99%82%E5%B7%AE", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): providers/bazi.ts and ziwei.ts trueSolarShiftSeconds: hour angle plus 12 h, from the instant and longitude alone; the 节 stay absolute; the default is off" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the setting 'True solar time (真太阳时) for the day and hour pillars' and its hint" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:晚子时":
+    term: "Wan zishi (late Zi hour)"
+    aliases: [ "晚子时", "晚子時", "夜子时", "wǎn zǐshí", "late Zi hour", "late 子 hour", "早子时", "子初换日", "子正换日" ]
+    short: "The 子 hour from 23:00 to 24:00, the first half of the 子 double hour. Whether the day pillar changes at 23:00 or at 00:00 is a convention on which schools differ; the app has a setting for it."
+    body: |
+      Two practices are reported:
+
+      - The day changes at 23:00 (子初换日). The late 子 hour belongs to the next day, and the day pillar is the next day's.
+      - The day changes at 00:00 (子正换日). The late 子 hour (23:00-24:00) keeps the day pillar of its calendar day, and the early 子 hour (00:00-01:00) takes the new day's.
+
+      Chinese Wikipedia reports that astrologers split between the two. A calendar treatise, the *大统历志*, counts its day cycle from the start of 子正 (midnight) to the end of the late 子 hour (夜子).
+
+      In this app the setting is "Count the late 子 hour (23:00-23:59) as the next day", in Settings under Calendar and sky. For 23:00 to 23:59 the hour pillar is a 子 pillar whose stem is found from the following day's stem, whichever convention is set.
+    see: [ "bazi-concept:时辰", "bazi-pillar:day", "bazi-pillar:hour", "bazi-concept:流派" ]
+    sources:
+      - { cite: "Chinese Wikipedia, '子 (地支)' (a pointer to the usage; it cites Siku texts and no book that was opened): the two practices, 子初换日 and 子正换日, and that practitioners are split (a pointer; reports the dispute)", url: "https://zh.wikipedia.org/wiki/%E5%AD%90_(%E5%9C%B0%E6%94%AF)", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《大统历志》 (Ming, 钦定四库全书 text) vol. 6, as transcribed on Chinese Wikisource: the day cycle runs from 子正初刻 to 夜子初四刻 in the Ming calendar treatise", url: "https://zh.wikisource.org/wiki/%E5%A4%A7%E7%B5%B1%E5%8E%AF%E5%BF%97_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B76", accessed: "2026-11-08", quote: "按自子正初刻至夜子初四刻有此分", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): getDayInGanZhiExact (next day from 23:00) against getDayInGanZhiExact2 (the calendar day); the hour stem is always computed from the next day's stem", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the Settings entry 'Count the late 子 hour (23:00-23:59) as the next day' and its hint that schools differ" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:流派":
+    term: "Liupai (school)"
+    aliases: [ "流派", "school", "school preset", "通行", "子初换日", "传统十神名" ]
+    short: "In the chart settings a school is a named preset of tables and conventions in the chart-data pack. The built-in 八字 pack names six of them, and an option set on the page overrides a school."
+    body: |
+      These names refer to settings of the app's calculation, not to named historical schools. In the built-in pack *bazi-default*:
+
+      - **Common (通行):** the late 子 hour keeps its calendar day; the luck start is counted to the double hour; a 节 changes the month at its exact moment.
+      - **Day changes at 23:00 (子初换日):** the late 子 hour takes the next day pillar.
+      - **Luck start to the minute (起运精确到分):** the same ratio, counted to the minute.
+      - **Boundaries by day (节令按日):** the year and month pillars change from 0:00 of the 节 day.
+      - **Classical ten god names (传统十神名):** 七杀 is shown as 偏官 and 偏印 as 枭神.
+      - **Show 纳音 and 十二长生:** adds those two rows to the chart.
+
+      No school is ranked. A pack can define others.
+    see: [ "bazi-concept:晚子时", "bazi-concept:起运", "bazi-concept:节", "bazi-concept:十神" ]
+    sources:
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): schools.yaml of bazi-default: the six schools, what each sets, and that they are presets of options the library exposes" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the school selector and its hint: a school is a ready-made set of tables and conventions; any option set below overrides it" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): the options these presets switch (EightChar sect, Yun sect, the 节 boundary)", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:year":
+    term: "Year pillar (niánzhù)"
+    aliases: [ "年柱", "niánzhù", "year pillar", "年" ]
+    short: "The pillar of the birth year: the stem-branch pair of the year. In this app the year changes at the exact moment of 立春, not at the lunar new year."
+    body: |
+      Years follow one another through the sixty-cycle, one pair a year. The year is the Bazi year, which begins at 立春, so a birth before that moment in a calendar year belongs to the previous year's pair.
+
+      A school option moves the change to 0:00 of the 立春 day. The year's stem also fixes the stem of the first month, and the year stem's polarity, with the gender used, sets the direction of the luck cycles.
+    see: [ "bazi-solar-term:立春", "bazi-concept:干支", "bazi-concept:大运" ]
+    sources:
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): getYearInGanZhiExact (by the exact moment of 立春) and getYearInGanZhiByLiChun (by the 立春 day)", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): providers/bazi.ts: 立春 starts the year, not the lunar new year; jie_boundary day option" }
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the sixty-pair cycle and the table of month stems from the year stem", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论大运' states the direction by yang or yin (of the year) and gender", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:month":
+    term: "Month pillar (yuèzhù)"
+    aliases: [ "月柱", "yuèzhù", "month pillar", "月" ]
+    short: "The pillar of the birth month. A month runs from one 节 to the next, and its branch is set by the 节 that came last: 立春 to 惊蛰 is the 寅 month. The stem follows from the year stem."
+    body: |
+      Branch by 节: 立春 寅, 惊蛰 卯, 清明 辰, 立夏 巳, 芒种 午, 小暑 未, 立秋 申, 白露 酉, 寒露 戌, 立冬 亥, 大雪 子, 小寒 丑.
+
+      Stem of the first (寅) month by the year stem: 甲 or 己 gives 丙; 乙 or 庚 gives 戊; 丙 or 辛 gives 庚; 丁 or 壬 gives 壬; 戊 or 癸 gives 甲. The later months take the following stems in order. The 协纪辨方书 gives the rule as a verse of the same five lines.
+
+      The month is therefore not a lunar or calendar month. The change falls at the exact moment of the 节, or from 0:00 of its day if the school option is set so.
+    see: [ "bazi-concept:节", "bazi-pillar:year", "bazi-concept:节气" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the table of month stems from the year stem (寅月 stems 丙 戊 庚 壬 甲)", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the verse of the month stem from the year stem", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "甲己年正月起丙寅乙庚年正月起戊寅丙辛年正月起庚寅丁壬年正月起壬寅戊癸年正月起甲寅", quote_license: public-domain }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论遁月时' gives the same rule as a verse; '论四时节气' marks the 节 of each month", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): getMonthInGanZhiExact and getMonthInGanZhi: the month pair read from the 节 table starting at 立春", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '干支' (a pointer only; it cites a 2008 book and a 1992 almanac that were not opened): 子 month between 大雪 and 小寒 and 丑 month between 小寒 and 立春 (a pointer)", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:day":
+    term: "Day pillar (rìzhù)"
+    aliases: [ "日柱", "rìzhù", "day pillar", "日" ]
+    short: "The pillar of the birth day: the stem-branch pair of the day, one new pair a day through the sixty-cycle without a break. Its stem is the day master. Where the day changes at 子 is a convention."
+    body: |
+      The pair of a day comes from the count of days, not from the calendar's months or years, so the sixty-cycle does not restart at a month or at a year; it moves one pair every day.
+
+      The stem of this pillar is the 日主, the reference point of the chart. The day changes at midnight in the usual count, or at 23:00 if the late 子 hour is set to count as the next day.
+    see: [ "bazi-ten-god:日主", "bazi-concept:晚子时", "bazi-concept:干支" ]
+    sources:
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): _computeDay: the day pair from the Julian day number (offset mod 10 and mod 12), with no restart; the late 子 hour variants", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the sixty-pair cycle; day stems used to fix hour stems", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论日为主' takes the day stem as the master (主)", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the chart settings and chart wording (apps/web/src/lib/i18n/en/charts.ts, zh-CN/charts.ts, en/settings.ts): the Settings entry for the late 子 hour" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:hour":
+    term: "Hour pillar (shízhù)"
+    aliases: [ "时柱", "shízhù", "hour pillar", "时" ]
+    short: "The pillar of the birth double hour (时辰). Its branch is the double hour, 子 for 23:00 to 01:00, 丑 for 01:00 to 03:00 and so on; its stem follows from the day stem."
+    body: |
+      Stem of the 子 hour by the day stem: 甲 or 己 gives 甲; 乙 or 庚 gives 丙; 丙 or 辛 gives 戊; 丁 or 壬 gives 庚; 戊 or 癸 gives 壬. The later hours take the following stems in order.
+
+      The 协纪辨方书 and the 三命通会 both give this rule as a verse.
+
+      For 23:00 to 23:59 the app takes the hour stem from the following day's stem, even when the day pillar keeps the calendar day (see the late 子 hour). If true solar time is on, the double hour is read from the shifted clock.
+    see: [ "bazi-concept:时辰", "bazi-concept:晚子时", "bazi-concept:真太阳时", "bazi-pillar:day" ]
+    sources:
+      - { cite: "Hong Kong Observatory, '天干和地支' (heavenly stems and earthly branches), simplified-character view: the table of hour stems from the day stem (子时 stems 甲 丙 戊 庚 壬)", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》 (Qing, 钦定四库全书 text) vol. 1 '本原', as transcribed on Chinese Wikisource: the verse of the hour stem from the day stem", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "甲己日起甲子時乙庚日起丙子時丙辛日起戊子時丁壬日起庚子時戊癸日起壬子時", quote_license: public-domain }
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论遁月时' gives the same rule as a verse", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): _computeTime: the hour stem comes from dayGanIndexExact, which is the next day's stem from 23:00", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): providers/bazi.ts: the hour stem is always the next day's for the 子 hour; the clock may be shifted for true solar time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:比肩":
+    term: "Bijian (Friend)"
+    aliases: [ "比肩", "bǐjiān", "Friend" ]
+    short: "A ten god: the stem has the same element as the day master and the same polarity. For a 甲 day master it is 甲; for a 乙 day master, 乙."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the same element as the day master and the same polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 甲, and for a 乙 day master it is 乙.
+
+      "Friend" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 比肩", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:劫财":
+    term: "Jiecai (Rob Wealth)"
+    aliases: [ "劫财", "劫財", "败财", "jiécái", "Rob Wealth" ]
+    short: "A ten god: the stem has the same element as the day master and the opposite polarity. For a 甲 day master it is 乙; for a 乙 day master, 甲."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the same element as the day master and the opposite polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 乙, and for a 乙 day master it is 甲.
+
+      The 渊海子平 also gives 败财 as a name for it. "Rob Wealth" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 劫财", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:食神":
+    term: "Shishen (Eating God)"
+    aliases: [ "食神", "shíshén", "Eating God" ]
+    short: "A ten god: the stem has the element the day master generates and the same polarity. For a 甲 day master it is 丙; for a 乙 day master, 丁."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element the day master generates and the same polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 丙, and for a 乙 day master it is 丁.
+
+      "Eating God" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 食神", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:伤官":
+    term: "Shangguan (Hurting Officer)"
+    aliases: [ "伤官", "傷官", "shāngguān", "Hurting Officer" ]
+    short: "A ten god: the stem has the element the day master generates and the opposite polarity. For a 甲 day master it is 丁; for a 乙 day master, 丙."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element the day master generates and the opposite polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 丁, and for a 乙 day master it is 丙.
+
+      "Hurting Officer" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 伤官", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:偏财":
+    term: "Piancai (Indirect Wealth)"
+    aliases: [ "偏财", "偏財", "piāncái", "Indirect Wealth" ]
+    short: "A ten god: the stem has the element the day master overcomes and the same polarity. For a 甲 day master it is 戊; for a 乙 day master, 己."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element the day master overcomes and the same polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 戊, and for a 乙 day master it is 己.
+
+      "Indirect Wealth" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 偏财", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:正财":
+    term: "Zhengcai (Direct Wealth)"
+    aliases: [ "正财", "正財", "zhèngcái", "Direct Wealth" ]
+    short: "A ten god: the stem has the element the day master overcomes and the opposite polarity. For a 甲 day master it is 己; for a 乙 day master, 戊."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element the day master overcomes and the opposite polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 己, and for a 乙 day master it is 戊.
+
+      "Direct Wealth" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 正财", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:七杀":
+    term: "Qisha (Seven Killings)"
+    aliases: [ "七杀", "七殺", "偏官", "qīshā", "Seven Killings" ]
+    short: "A ten god: the stem has the element that overcomes the day master and the same polarity. For a 甲 day master it is 庚; for a 乙 day master, 辛."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element that overcomes the day master and the same polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 庚, and for a 乙 day master it is 辛.
+
+      The older texts and the app's 'classical names' school write 偏官 for it. "Seven Killings" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 七杀", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:正官":
+    term: "Zhengguan (Direct Officer)"
+    aliases: [ "正官", "zhèngguān", "Direct Officer" ]
+    short: "A ten god: the stem has the element that overcomes the day master and the opposite polarity. For a 甲 day master it is 辛; for a 乙 day master, 庚."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element that overcomes the day master and the opposite polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 辛, and for a 乙 day master it is 庚.
+
+      "Direct Officer" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 正官", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:偏印":
+    term: "Pianyin (Indirect Resource)"
+    aliases: [ "偏印", "枭神", "梟神", "倒食", "piānyìn", "Indirect Resource" ]
+    short: "A ten god: the stem has the element that generates the day master and the same polarity. For a 甲 day master it is 壬; for a 乙 day master, 癸."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element that generates the day master and the same polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 壬, and for a 乙 day master it is 癸.
+
+      The older texts write 枭神 or 倒食 for it, and the app's 'classical names' school shows 枭神. "Indirect Resource" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 偏印", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:正印":
+    term: "Zhengyin (Direct Resource)"
+    aliases: [ "正印", "印绶", "印綬", "zhèngyìn", "Direct Resource" ]
+    short: "A ten god: the stem has the element that generates the day master and the opposite polarity. For a 甲 day master it is 癸; for a 乙 day master, 壬."
+    body: |
+      A stem is this ten god when, seen from the day master, it has the element that generates the day master and the opposite polarity. The two facts decide the name; nothing else about the stem or the chart does.
+
+      For a 甲 day master the stem is 癸, and for a 乙 day master it is 壬.
+
+      The 渊海子平 writes 印绶 for it. "Direct Resource" is the app's own English gloss; the Chinese name is the tradition's.
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the opening table of the work names the stems seen from 甲 and from 乙, including 正印", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6 (6tail, MIT), the library the app uses, read in its installed source (dist/index.mjs): SHI_SHEN, the library's table for every pair of stems", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): ten-gods.yaml (common and classical names) and the English glosses of the chart wording" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:日主":
+    term: "Rizhu (day master)"
+    aliases: [ "日主", "日元", "日干", "rìzhǔ", "day master", "命主", "Day Master" ]
+    short: "The heavenly stem of the day pillar, taken as the chart's reference point: the ten gods are counted from it. Using the day stem as the reference is a convention of the method."
+    body: |
+      The day master is the stem of the day pillar and nothing more; the chart prints it with its element and polarity (for example 甲, wood, yang). Every ten god is the relation of another stem to it.
+
+      Chinese Wikipedia gives 日元 and 命主 as other names. Which pillar serves as the reference is a convention of the method: the 三命通会 says the earlier practice looked from the year and the 子平 practice from the day, and the 渊海子平 describes the 子平 method as taking the day stem as the master (主).
+    see: [ "bazi-pillar:day", "bazi-concept:十神", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "《三命通会》 vol. 2 (Ming; Chinese Wikisource gives the author as 万民英), as transcribed on Chinese Wikisource (the page serves simplified characters): '遁月从年…遁时从日…古法以年看，子平以日看' in the section '论年月日时'", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "遁月从年，则以年为本，遁时从日，则以日为主。古法以年看，子平以日看", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《渊海子平》 (Ming edition; Chinese Wikisource gives 杨淙 as author), as transcribed on Chinese Wikisource (the page serves simplified characters): the section '论日为主': the 子平 method takes the day stem as master", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "取日干为主，以年为根，以月为苗，以日为花，以时为果", quote_license: public-domain }
+      - { cite: "Chinese Wikipedia, '八字命学' (a pointer for alternative names only; it cites a 2019 book that was not opened): the other names 日元 and 命主 for the day master (names only; nothing else taken)", url: "https://zh.wikipedia.org/wiki/%E5%85%AB%E5%AD%97%E5%91%BD%E5%AD%A6", accessed: "2026-11-08" }
+      - { cite: "Seshatlas: the built-in method pack methods/bazi-default and the 八字 provider (packages/core/src/providers/bazi.ts): the payload's day_master (stem, element, yin_yang) and the ten-god row, where the day stem is labelled 日主" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

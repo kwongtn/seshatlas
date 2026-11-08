@@ -1,0 +1,648 @@
+# 八字术语表（简体中文）。每一条只说一个词指什么、怎么数出来，不说任何干支、五行、十神、长生阶段或大运的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草，先用中文来源（古籍、香港天文台），再用应用自己的界面用语，不是英文逐字翻译。全部为草稿，待人工审定。
+# 译法尚未统一的词，已列入 docs/handoffs/m84b-bazi-status.md，供合并进 docs/WORDING-REVIEW.md。
+schema: seshatlas/guide-terms/v1
+guide: bazi-glossary
+locale: zh-CN
+terms:
+  "bazi-concept:四柱":
+    term: "四柱"
+    aliases: [ "八字", "四柱八字", "四柱推命", "子平八字" ]
+    short: "一个人出生的年、月、日、时，各写成一对干支。四对共八个字，所以这种命盘也叫“八字”。"
+    body: |
+      “柱”是一对天干加地支，写的是一个时间单位：年、月、日、时辰。四柱合起来是八个字，故称“八字”。
+
+      香港天文台指出：月份和时辰本来只与十二地支相配，后来才由年干定月干、由日干定时干；把年、月、日、时的干支合起来，就成了八字。
+
+      中文维基百科把“四柱推命”“子平法”“子平八字”列为这套方法的别名；它们是同一方法的名称，不是另外的东西。
+    see: [ "bazi-pillar:year", "bazi-pillar:month", "bazi-pillar:day", "bazi-pillar:hour", "bazi-concept:干支" ]
+    sources:
+      - { cite: "香港天文台《天干和地支》（简体视图）: 月份和时辰起初只配地支，月干由年干定、时干由日干定，四对干支合成八字", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「八字命学」（仅作别名线索；其所引2019年书籍未能打开）: 别名“四柱推命”“子平法”“子平八字”（仅取名称，别无采用）", url: "https://zh.wikipedia.org/wiki/%E5%85%AB%E5%AD%97%E5%91%BD%E5%AD%A6", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: 图表标题与“四柱”一词的用法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:干支":
+    term: "干支"
+    aliases: [ "六十甲子", "六十干支", "花甲子", "天干地支" ]
+    short: "一个天干配一个地支，如“甲子”。天干（10）与地支（12）依序相配，得六十对各不相同的干支，之后又从甲子重新开始。"
+    body: |
+      干支依次是甲子、乙丑、丙寅……癸酉；天干用尽后再从甲戌、乙亥接着排，直到癸亥，其后又是甲子，共六十对，香港天文台有完整的表。一百二十种可能的搭配里只出现一半：阳干只配阳支，阴干只配阴支。
+
+      年、月、日、时辰都用这同一个循环来称呼。蔡邕《独断》（据《协纪辨方书》所引）说：干是“幹”（树干），支是“枝”（树枝）。
+    see: [ "bazi-concept:天干", "bazi-concept:地支", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "香港天文台《天干和地支》（简体视图）: 以甲子为首的六十干支表，天干地支依序相配", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 所引蔡邕《独断》：干为幹、支为枝，并列出十干十二支", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "干幹也其名有十甲乙丙丁戊己庚辛壬癸是也支枝也其名一十有二子丑寅卯辰巳午未申酉戌亥是也", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 干支以序号相配的六十项表 JIA_ZI", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:天干":
+    term: "天干"
+    aliases: [ "十天干", "十干", "天干十位" ]
+    short: "十个天干，顺序固定：甲乙丙丁戊己庚辛壬癸。阴阳相间，相邻两个同属一行：甲乙木，丙丁火，戊己土，庚辛金，壬癸水。"
+    body: |
+      这是体系里天干的分类表，只列归属，别无他意。
+
+      - 甲：阳，木
+      - 乙：阴，木
+      - 丙：阳，火
+      - 丁：阴，火
+      - 戊：阳，土
+      - 己：阴，土
+      - 庚：阳，金
+      - 辛：阴，金
+      - 壬：阳，水
+      - 癸：阴，水
+
+      《协纪辨方书》给出同样的天干五行分组；明代一部命理书称十干为五阳五阴。盘中每个柱的天干单独排成一行。
+    see: [ "bazi-concept:地支", "bazi-concept:五行", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 十干按五行分组", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "天干則甲乙屬木丙丁屬火戊己屬土庚辛屬金壬癸屬水", quote_license: public-domain }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: “十干五阳五阴”；该节称甲为阳木、乙为阴木", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "十干五阳五阴", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中各干的五行表 WU_XING_GAN；阴阳取自天干在序列中的位置", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "香港天文台《天干和地支》（简体视图）: 十天干的顺序", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:地支":
+    term: "地支"
+    aliases: [ "十二地支", "十二辰" ]
+    short: "十二个地支，顺序固定：子丑寅卯辰巳午未申酉戌亥。阴阳相间。本应用的表把寅卯归木，巳午归火，申酉归金，亥子归水，辰戌丑未归土。"
+    body: |
+      这是本应用计算所用的分类，只列归属，别无他意。
+
+      - 子：阳，水
+      - 丑：阴，土
+      - 寅：阳，木
+      - 卯：阴，木
+      - 辰：阳，土
+      - 巳：阴，火
+      - 午：阳，火
+      - 未：阴，土
+      - 申：阳，金
+      - 酉：阴，金
+      - 戌：阳，土
+      - 亥：阴，水
+
+      《协纪辨方书》还记载了另一种按季节的分法：寅卯辰属木，巳午未属火，申酉戌属金，亥子丑属水，土则“寄”于辰戌丑未四个月。两种分法在文献里都有，盘中用的是前一种。
+    see: [ "bazi-concept:天干", "bazi-concept:五行", "bazi-concept:时辰" ]
+    sources:
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中各支的五行表 WU_XING_ZHI", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 按季节的地支五行分法与土寄旺于辰戌丑未；以及“六辰”下的阳支（子寅辰午申戌）与阴支（丑卯巳未酉亥）", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "香港天文台《天干和地支》（简体视图）: 十二地支的顺序", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:阴阳":
+    term: "阴阳"
+    aliases: [ "阳干", "阴干", "阳支", "阴支" ]
+    short: "分给每个天干和地支的两个类别：阳和阴。按固定顺序，阴阳相间，由阳开始：甲为阳、乙为阴；子为阳、丑为阴。"
+    body: |
+      阳干：甲、丙、戊、庚、壬。阴干：乙、丁、己、辛、癸。
+
+      阳支：子、寅、辰、午、申、戌。阴支：丑、卯、巳、未、酉、亥。
+
+      在这套体系里，干支的阴阳由它在顺序中的位置决定，所以每张盘都一样。盘中的日主写明五行和阴阳；十神的名称取决于两个天干阴阳相同还是相异。
+    see: [ "bazi-concept:天干", "bazi-concept:地支", "bazi-concept:十神", "bazi-ten-god:日主" ]
+    sources:
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 十干五阳五阴；甲为阳木、乙为阴木", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "十干五阳五阴", quote_license: public-domain }
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: “六辰”下的阳支与阴支", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: 应用据天干在顺序中的位置得出日主阴阳（providers/bazi.ts）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:五行":
+    term: "五行"
+    aliases: [ "木火土金水", "五行相生相克" ]
+    short: "木、火、土、金、水五行。每个天干、地支都归入其中一行，五行之间有两条循环：相生与相克。"
+    body: |
+      本应用依“木火土金水”的次序排列。
+
+      - 相生：木生火，火生土，土生金，金生水，水生木。
+      - 相克：木克土，土克水，水克火，火克金，金克木。
+
+      不同文献排列的次序不同：《协纪辨方书》指出，《洪范》作水火木金土，《月令》作木火土金水，《大禹谟》作水火金木土。
+
+      盘中的五行统计与各条柱状图，数的是八个字里各属哪一行；另一组数字再加上藏干。
+    see: [ "bazi-concept:天干", "bazi-concept:地支", "bazi-concept:十神" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 河图所示相生之序", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "北方水生東方木東方木生南方火南方火生中央土中央土生西方金西方金生北方水", quote_license: public-domain }
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 洛书所示相克之序；以及《洪范》《月令》《大禹谟》三种不同的排列", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "一六水尅二七火二七火尅四九金四九金尅三八木三八木尅五中土五中土尅一六水", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《三命通会》卷一（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 论五行生克一节", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: 八字结果里的五行计数（可见与含藏干）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:十神":
+    term: "十神"
+    aliases: [ "十星宿" ]
+    short: "十个名称，说明另一个天干与日主的关系，由两件事决定：五行关系（同、生它、被它生、克它、被它克）和阴阳相同或相异。"
+    body: |
+      从日主看：
+
+      - 同一行：比肩（阴阳相同）、劫财（相异）。
+      - 日主所生之行：食神（相同）、伤官（相异）。
+      - 日主所克之行：偏财（相同）、正财（相异）。
+      - 克日主之行：七杀（相同）、正官（相异）。
+      - 生日主之行：偏印（相同）、正印（相异）。
+
+      盘中在每个天干之上、每个藏干旁以及每步大运的天干处，都标出十神；日主本身标为“日主”。有的十神，文献和资料包里不止一个名称；应用可以把七杀显示为偏官，把偏印显示为枭神。
+    see: [ "bazi-ten-god:日主", "bazi-concept:五行", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 《论日为主》一节把关系分为官/杀、财、印绶/倒食、食神/伤官、劫财（以甲乙遇庚辛、戊己、壬癸、丙丁、甲乙为例）", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "一曰官，分之阴阳，曰官、曰杀，甲乙见庚辛也；二曰财，分之阴阳，曰正财、偏财，甲乙见戊己也", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，覆盖全部天干两两组合（上述规则可复现全部100对）", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml：通行名与“传统”名（偏官、枭神）；盘中标注十神的位置" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:藏干":
+    term: "藏干"
+    aliases: [ "地支藏干", "人元", "暗藏" ]
+    short: "按表列在每个地支之下的天干，本气居首。例如寅藏甲、丙、戊。盘中把每个柱的地支所藏天干排在它的下面。"
+    body: |
+      本应用的表（顺序为本气、中气、余气）：
+
+      - 子：癸；丑：己、癸、辛；寅：甲、丙、戊；卯：乙
+      - 辰：戊、乙、癸；巳：丙、庚、戊；午：丁、己；未：己、丁、乙
+      - 申：庚、壬、戊；酉：辛；戌：戊、辛、丁；亥：壬、甲
+
+      《渊海子平》有一首《地支藏遁歌》，列出的各支所藏之干与此相同。各书的表并不一致：明代一部命理书按月支列出当令之干及其日数，卯下有甲、乙两干，而本表只有乙。资料包可以替换这张表。
+    see: [ "bazi-concept:地支", "bazi-concept:天干", "bazi-concept:十神" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 地支藏遁歌所列十二支所藏之干（与应用的表成员相同）", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "子宫癸水在其中，丑癸辛金己土同；寅宫甲木兼丙戊，卯宫乙木独相逢", quote_license: public-domain }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论人元司事》按月支列出当令之干及日数，与本表不同，例如卯有甲、乙", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "二月建卯，卯中有甲木用事七日，乙木二十三日", quote_license: public-domain, reports_dispute: true }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中藏干表 ZHI_HIDE_GAN（本气居首）", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: hidden-stems.yaml 的通行表；资料包可以替换" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:纳音":
+    term: "纳音"
+    aliases: [ "納音", "六十甲子纳音", "纳音五行" ]
+    short: "一张表：六十干支每相邻两对共用一个名称，共三十个，如甲子、乙丑为“海中金”。名称的最后一个字是五行之一。"
+    body: |
+      六十干支两两为一组（甲子乙丑、丙寅丁卯……），同组两对共用一个名称，所以共有三十个名称。每个名称都以金、木、水、火、土之一结尾。三十个名称的五行依次是：金火木土金火水土金木水土火木水，之后同样的十五个再来一遍。
+
+      《协纪辨方书》记载了此表的两种推导：一种由十二律吕而来，一种由配给干支的数而来；并说此表依金、火、木、水、土的次序，每一行各占三对（上元、中元、下元）。本条不重述推导。
+
+      只有在图表设置里打开“显示纳音”，盘中才标出每个柱的纳音。
+    see: [ "bazi-concept:干支", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 纳音五行的次序（金、火、木、水、土）与律吕、数两种推导", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "納音五行始金次火次木次水次土", quote_license: public-domain }
+      - { cite: "《三命通会》卷一（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《总论纳音》论律吕之法（同类娶妻，隔八生子）", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: nayin.yaml 中的六十项与三十个名称" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: “显示纳音”设置" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:十二长生":
+    term: "十二长生"
+    aliases: [ "十二宫", "寄生十二宫" ]
+    short: "十二个阶段名，次序固定：长生、沐浴、冠带、临官、帝旺、衰、病、死、墓、绝、胎、养。一张表为每个天干把它们排到十二地支上；盘中标出每个柱的地支相对日主的阶段。"
+    body: |
+      本应用从各天干的长生之支起，依地支次序排下去：阳干顺行，阴干逆行（阳顺阴逆）。
+
+      - 长生之支：甲亥；乙午；丙寅；丁酉；戊寅；己酉；庚巳；辛子；壬申；癸卯。
+
+      文献对个别天干说法不一。《协纪辨方书》记载：土的长生，洪范家定在申，阴阳选择诸家定在寅；又另有“阳顺阴逆”之说。本应用把戊定在寅、己定在酉，随丙、丁。
+
+      另一部明代命理书以同样的十二个名称、同样的次序，列为五行“寄生十二宫”。只有打开“显示十二长生”，盘中才标出各柱的阶段。
+    see: [ "bazi-concept:五行", "bazi-concept:天干", "bazi-concept:地支" ]
+    sources:
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 各行的长生之支、十二名称的次序、阳顺阴逆之说，以及土的两种定位（申或寅）", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "外此又有陽死隂生陽順隂逆之說", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 论五行寄生十二宫一节所列十二名及其次序", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "长生、沐浴、冠带、临官、帝旺、衰、病、死、墓、绝、胎、养", quote_license: public-domain }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: twelve-stages.yaml：自长生之支起，阳顺阴逆的规则与表" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: “显示十二长生”设置：各柱相对日主的阶段" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:大运":
+    term: "大运"
+    aliases: [ "大運", "运", "十年大运" ]
+    short: "一串十年一段的时期，每段以一个干支命名，从月柱起依序顺数或逆数。盘中列出十步大运，并写明每步所含的虚岁和年份。"
+    body: |
+      大运顺行时，第一步取月柱之后的那一对干支，逆行时取月柱之前的那一对；以后每一步沿同一方向取下一对。每步管十年虚岁。明代一部命理书说古人以大运“一辰十岁”。
+
+      顺逆由年干和用于排盘的性别决定：阳年干配男、阴年干配女为顺行，另外两种情形为逆行。该书把同一规则写作“阳男阴女”“阴男阳女”。
+
+      盘中标出顺逆、每步的年龄与年份范围，以及每步天干的十神。大运从何时开始，是起运的事。
+    see: [ "bazi-concept:起运", "bazi-concept:流年", "bazi-concept:十神" ]
+    sources:
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论大运》一节：一辰十岁，依阴阳与男女定顺逆（阳男阴女顺，阴男阳女逆）", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "阳男阴女，大运以生日后未来节气日时为数，顺而行之；阴男阳女，大运以生日前过去节气日时为数，逆而行之。", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: DaYun 类：以月柱序号加或减步数得干支；Yun 类：阳年干配男或阴年干配女为顺行", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: 八字结果里的 da_yun（顺逆、各步起止年龄与年份、天干十神）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:起运":
+    term: "起运"
+    aliases: [ "起運", "起运岁数", "折除", "起运时间" ]
+    short: "第一步大运开始的时间。从出生到最近的一个“节”（顺行取下一个，逆行取上一个）的间隔，按三天折一年、一天折四个月换算。"
+    body: |
+      出生到节的间隔这样换算（历法库的第一种方法，应用的设置称之为传统算法，默认使用）：三天折一年，一天折四个月，一个时辰折十天。明代那部命理书把第一条写作“折除以三日为年”，并说顺行大运数到将来的节，逆行大运数过去的节。
+
+      应用另有一个设置，同样的比例改为数到分钟，而不是数到时辰，所以起运可以相差几天。各家数得多细并不相同；两个设置的比例都不变。
+
+      盘中写出第一步大运开始时的虚岁，以及起运的日期。
+    see: [ "bazi-concept:大运", "bazi-concept:节", "bazi-concept:时辰" ]
+    sources:
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: “折除以三日为年”，以及按顺逆数到将来或过去的节气", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "折除以三日为年", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: Yun 类：方法一（三天一年、一天四月、一个时辰十天）与方法二（同比例数到分钟）；顺行用下一个节，逆行用上一个节", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: “起运的算法”设置及其提示" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: schools.yaml 里的“起运精确到分”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:流年":
+    term: "流年"
+    aliases: [ "流年干支", "岁运" ]
+    short: "某一公历年的干支，以立春为界。对读取年份，盘中标出它的干支、十神、虚岁，以及这一年落在哪一步大运里。"
+    body: |
+      流年干支沿用年柱的六十循环，也在立春换年：在节气的精确时刻换，若“换月的界线”设为按日，则从立春当天零点起换。
+
+      盘中给出年份、干支、天干相对日主的十神、该年的虚岁，以及它所在的大运序号；若在第一步大运之前，则标为“尚未起运”。
+
+      本条依据应用自身的计算和历法库；没有读到把“流年”作为术语加以定义的古籍。
+    see: [ "bazi-pillar:year", "bazi-concept:大运", "bazi-solar-term:立春" ]
+    sources:
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: 八字结果里的 liu_nian（年份、干支、天干十神、虚岁、所在大运序号）及其换年界线" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 按立春精确时刻（getYearInGanZhiExact）或立春当日（getYearInGanZhiByLiChun）取年干支", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: 表中“流年”的标题与取值格式" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:节":
+    term: "节"
+    aliases: [ "節", "月节", "节令", "换月的界线" ]
+    short: "八字推算里开启一个月的十二个节气之一：立春、惊蛰、清明、立夏、芒种、小暑、立秋、白露、寒露、立冬、大雪、小寒。二十四节气里另外十二个是中气。"
+    body: |
+      二十四节气在太阳黄经每隔15度处，节与中气相间。十二节在黄经15、45、75……345度：清明15、立夏45、芒种75、小暑105、立秋135、白露165、寒露195、立冬225、大雪255、小寒285、立春315、惊蛰345。
+
+      月柱在“节”换，不在朔日换，也不在公历月初换：立春到惊蛰是寅月，惊蛰到清明是卯月，依此类推，小寒到立春是丑月。明代一部命理书把一个月的两个节气分别标为节和中，例如“六月节小暑，六月中大暑”。
+
+      应用里有设置决定换月的时刻：“节的精确时刻”（通常的做法）或“节当天0:00起”。
+    see: [ "bazi-concept:节气", "bazi-pillar:month", "bazi-solar-term:立春" ]
+    sources:
+      - { cite: "香港天文台《二十四节气》（简体视图）: 二十四节气由十二中气与十二节气相间组成，黄经相隔15度，春分为0度；及黄经表", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论四时节气》以节、中标示各月", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "六月节小暑，六月中大暑", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 月干支取自节表（自立春起每隔一个节气）；精确时刻或整日的界线", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「干支」（仅作线索；其所引2008年专著与1992年历书未能打开）: 八字以十二节而非中气分月，大雪至小寒为子月（仅作线索；所引书籍未能打开）", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: “换月的界线（节）”设置" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:节气":
+    term: "节气"
+    aliases: [ "節氣", "二十四节气" ]
+    short: "一年里太阳黄经为15度整数倍的24个时刻，自春分的0度起数。它们在十二节与十二中气之间相间排列。盘中的天体图画出这些节气。"
+    body: |
+      自立春起依次是（括号内为黄经度数）：立春315、雨水330、惊蛰345、春分0、清明15、谷雨30、立夏45、小满60、芒种75、夏至90、小暑105、大暑120、立秋135、处暑150、白露165、秋分180、寒露195、霜降210、立冬225、小雪240、大雪255、冬至270、小寒285、大寒300。
+
+      狭义的“节气”只指十二个节；广义的指全部二十四个，这里取广义。节气由太阳黄经定出。
+
+      天体图的外圈画二十四节气，内圈画十二月支。
+    see: [ "bazi-concept:节", "bazi-solar-term:立春" ]
+    sources:
+      - { cite: "香港天文台《二十四节气》（简体视图）: 二十四节气的定义（十二中气与十二节气相间、相隔15度、春分为0度）与黄经表", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论四时节气》逐月列出节气", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: 天体图说明：外圈二十四节气，内圈十二月支" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-solar-term:立春":
+    term: "立春"
+    aliases: [ "立春节", "Start of Spring" ]
+    short: "太阳黄经315度的节气，是开启寅月的一个“节”。八字推算里，年柱在立春换，不在农历新年换。"
+    body: |
+      从八字之年的开头数起，立春是二十四节气里的第一个。年柱在立春那一刻换（若“换月的界线”设为按日，则从立春当天零点起换）。所以立春前后出生的两个人，即使在同一公历年内，年柱也可以不同。
+
+      这里不用农历新年：农历的年从正月初一开始，那是另一个时间点。
+    see: [ "bazi-concept:节气", "bazi-concept:节", "bazi-pillar:year" ]
+    sources:
+      - { cite: "香港天文台《二十四节气》（简体视图）: 立春在黄经315度及其在二十四节气中的位置", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 年干支取自立春精确时刻（getYearInGanZhiExact）；月表自立春的寅月起", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: providers/bazi.ts：年柱、月柱依节（立春起年，非农历初一）" }
+      - { cite: "中文维基百科「干支」（仅作线索；其所引2008年专著与1992年历书未能打开）: 农历以正月初一为岁首，而八字的干支历以立春为岁首（仅作线索；所引来源未能打开）", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:时辰":
+    term: "时辰"
+    aliases: [ "時辰", "十二辰", "十二时辰", "时" ]
+    short: "用地支命名的十二个两小时时段，从子时（23时至01时）到亥时（21时至23时）。时柱的地支就是出生那一刻所在的时辰。"
+    body: |
+      - 子 23:00-01:00；丑 01:00-03:00；寅 03:00-05:00；卯 05:00-07:00
+      - 辰 07:00-09:00；巳 09:00-11:00；午 11:00-13:00；未 13:00-15:00
+      - 申 15:00-17:00；酉 17:00-19:00；戌 19:00-21:00；亥 21:00-23:00
+
+      这里的钟点指日柱、时柱所读的钟：出生地的民用时间；若打开了真太阳时，则指真太阳时。子时横跨午夜，由此有了晚子时的问题。
+    see: [ "bazi-pillar:hour", "bazi-concept:晚子时", "bazi-concept:真太阳时" ]
+    sources:
+      - { cite: "香港天文台《天干和地支》（简体视图）: 十二时辰与钟点的对照表（子时23时至01时等）", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「子 (地支)」（仅作用法参考；其所引四库文献之一见本条另一来源）: 子时为23时至01时、横跨两日（仅作线索）", url: "https://zh.wikipedia.org/wiki/%E5%AD%90_(%E5%9C%B0%E6%94%AF)", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: providers/bazi.ts：日柱、时柱读当地钟，或为真太阳时修正后的钟" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:真太阳时":
+    term: "真太阳时"
+    aliases: [ "真太陽時", "视太阳时", "地方真太阳时" ]
+    short: "按太阳实际位置读的时间：太阳经过当地子午线时是12:00。它与钟表时间的差，来自所在地的经度和均时差。"
+    body: |
+      平太阳时匀速流逝；视太阳时（真太阳时）跟着太阳自己的运动走，二者相差一个均时差。应用的设置说明里说，钟表时间要按出生地的经度来修正。
+
+      打开该选项后，应用对出生那一刻算出太阳在出生地经度上的时角，再加12小时，把出生时钟改到这个时间，然后才定日柱和时柱；节仍按它们的精确时刻。这个修正量只取决于时刻和经度，与时区、夏令时无关。需要带坐标的出生地。
+
+      用不用真太阳时是一个设置，计算模块的默认值是关闭。
+    see: [ "bazi-concept:时辰", "bazi-concept:晚子时", "bazi-concept:节" ]
+    sources:
+      - { cite: "astronomy-engine 2.1.19（Don Cross，MIT），应用所用的天文库，读其已安装的类型文档（astronomy.d.ts）: HourAngle：天体中天时时角为0，此后按小时递增" }
+      - { cite: "中文维基百科「均时差」（仅作视太阳时与平太阳时之定义的线索）: 视太阳时直接跟踪太阳运动，可由太阳时角得出；平太阳时匀速；二者之差为均时差（仅作线索）", url: "https://zh.wikipedia.org/wiki/%E5%9D%87%E6%99%82%E5%B7%AE", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: providers/bazi.ts 与 ziwei.ts 的 trueSolarShiftSeconds：时角加12小时，只取决于时刻与经度；节保持绝对时刻；默认关闭" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: “日柱和时柱用真太阳时”设置及其提示" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:晚子时":
+    term: "晚子时"
+    aliases: [ "晚子時", "夜子时", "早子时", "子初换日", "子正换日", "晚子" ]
+    short: "子时里23点到24点的一半，即子时的前半。日柱在23点换还是在0点换，是各家不同的约定；应用里有设置。"
+    body: |
+      有两种做法见于记载：
+
+      - 子初换日：23点换日。晚子时属次日，日柱取次日的干支。
+      - 子正换日：0点换日。晚子时（23:00-24:00）仍用当天的日柱，早子时（00:00-01:00）取新一日的日柱。
+
+      中文维基百科记载，术数界对此分成两派。《大统历志》计日周之分，从子正初刻起，到夜子初四刻止。
+
+      本应用的设置是“晚子时（23:00-23:59）算次日”，位于设置的“历法与星空”。23:00至23:59的时柱地支是子，时干按次日的日干取，不论设置哪一种。
+    see: [ "bazi-concept:时辰", "bazi-pillar:day", "bazi-pillar:hour", "bazi-concept:流派" ]
+    sources:
+      - { cite: "中文维基百科「子 (地支)」（仅作用法参考；其所引四库文献之一见本条另一来源）: 子初换日与子正换日两种做法，术数界意见分歧（仅作线索；记载了分歧）", url: "https://zh.wikipedia.org/wiki/%E5%AD%90_(%E5%9C%B0%E6%94%AF)", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《大统历志》（明，钦定四库全书本）卷六，中文维基文库转录: 明代历志所计的日周，自子正初刻至夜子初四刻", url: "https://zh.wikisource.org/wiki/%E5%A4%A7%E7%B5%B1%E5%8E%AF%E5%BF%97_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B76", accessed: "2026-11-08", quote: "按自子正初刻至夜子初四刻有此分", quote_license: public-domain }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: getDayInGanZhiExact（23点起算次日）与 getDayInGanZhiExact2（当日）；时干总由次日日干推出", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: 设置里的“晚子时（23:00-23:59）算次日”及“各家不同”的提示" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-concept:流派":
+    term: "流派"
+    aliases: [ "通行", "子初换日", "传统十神名", "流派预设" ]
+    short: "图表设置里的“流派”，是资料包里一组命名的表与约定的预设。内置八字资料包列出六种；页面上单独设置的选项优先于流派。"
+    body: |
+      这些名称指的是本应用计算的设置，不是历史上有名号的门派。内置资料包 *bazi-default* 里有：
+
+      - **通行：** 晚子时仍用当天的日柱；起运数到时辰；节在精确时刻换月。
+      - **子初换日：** 晚子时取次日日柱。
+      - **起运精确到分：** 比例不变，数到分钟。
+      - **节令按日：** 年柱、月柱从节当天零点起换。
+      - **传统十神名：** 七杀显示为偏官，偏印显示为枭神。
+      - **列出纳音与十二长生：** 在盘中加这两行。
+
+      各流派不分高下。资料包可以另定义别的流派。
+    see: [ "bazi-concept:晚子时", "bazi-concept:起运", "bazi-concept:节", "bazi-concept:十神" ]
+    sources:
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: bazi-default 的 schools.yaml：六种流派各自的设置，以及它们是库所提供选项的预设" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: 流派选择器及其提示：流派是现成的一套表与约定，下面单独设置的选项会覆盖它" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 这些预设所切换的选项（EightChar 的 sect、Yun 的 sect、节的界线）", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:year":
+    term: "年柱"
+    aliases: [ "年干支", "年" ]
+    short: "出生那一年的柱：该年的干支。本应用的年柱在立春那一刻换，不在农历新年换。"
+    body: |
+      年份在六十循环里一年接一年，每年一对。这里的“年”是八字之年，从立春开始，所以一个公历年里立春之前出生的人，用的是上一年的干支。
+
+      流派里有一个选项，把换年移到立春当天零点。年干还决定第一个月的月干；年干的阴阳加上所用性别，决定大运的顺逆。
+    see: [ "bazi-solar-term:立春", "bazi-concept:干支", "bazi-concept:大运" ]
+    sources:
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: getYearInGanZhiExact（按立春精确时刻）与 getYearInGanZhiByLiChun（按立春当日）", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: providers/bazi.ts：立春起年，不是农历初一；jie_boundary 的按日选项" }
+      - { cite: "香港天文台《天干和地支》（简体视图）: 六十干支循环与由年干定月干的表", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论大运》依年的阴阳与男女定顺逆", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:month":
+    term: "月柱"
+    aliases: [ "月干支", "月" ]
+    short: "出生那个月的柱。一个月从一个“节”走到下一个“节”，月支由最近过去的节决定：立春到惊蛰是寅月。月干由年干推出。"
+    body: |
+      按节定月支：立春寅，惊蛰卯，清明辰，立夏巳，芒种午，小暑未，立秋申，白露酉，寒露戌，立冬亥，大雪子，小寒丑。
+
+      由年干定第一个月（寅月）的月干：甲或己年起丙；乙或庚年起戊；丙或辛年起庚；丁或壬年起壬；戊或癸年起甲。以后各月依序取下面的天干。《协纪辨方书》把这条规则写成同样五句的口诀。
+
+      所以这个月不是农历月，也不是公历月。换月的时刻是节的精确时刻；若流派选项这样设置，则从节当天零点起换。
+    see: [ "bazi-concept:节", "bazi-pillar:year", "bazi-concept:节气" ]
+    sources:
+      - { cite: "香港天文台《天干和地支》（简体视图）: 由年干定月干的表（寅月为丙、戊、庚、壬、甲）", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 由年干定月干的口诀", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "甲己年正月起丙寅乙庚年正月起戊寅丙辛年正月起庚寅丁壬年正月起壬寅戊癸年正月起甲寅", quote_license: public-domain }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论遁月时》以口诀给出同一规则；《论四时节气》标出各月之节", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: getMonthInGanZhiExact 与 getMonthInGanZhi：取自自立春起的节表", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「干支」（仅作线索；其所引2008年专著与1992年历书未能打开）: 大雪至小寒为子月、小寒至立春为丑月（仅作线索）", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:day":
+    term: "日柱"
+    aliases: [ "日干支", "日" ]
+    short: "出生那一天的柱：该日的干支，在六十循环里每天走一对，从不间断。它的天干就是日主。子时那里在何处换日，是一种约定。"
+    body: |
+      一天的干支按日数推出，与公历的月、年无关，所以六十循环不在月初或年初重新开始，而是每天前进一对。
+
+      这一柱的天干就是日主，是整张盘的参照点。通常的算法在午夜换日；若设置了“晚子时算次日”，则在23点换日。
+    see: [ "bazi-ten-god:日主", "bazi-concept:晚子时", "bazi-concept:干支" ]
+    sources:
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: _computeDay：由儒略日数取模得日干支（对10、12取余），不重新起算；及晚子时的两种取法", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "香港天文台《天干和地支》（简体视图）: 六十干支循环；由日干定时干", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 《论日为主》以日干为主", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：图表设置与图表用语（apps/web/src/lib/i18n 下 en/charts.ts、zh-CN/charts.ts、en/settings.ts）: 设置里的晚子时条目" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-pillar:hour":
+    term: "时柱"
+    aliases: [ "时干支", "时" ]
+    short: "出生那一个时辰的柱。地支是所在的时辰：23时至01时为子，01时至03时为丑，依此类推；天干由日干推出。"
+    body: |
+      由日干定子时的时干：甲或己日起甲；乙或庚日起丙；丙或辛日起戊；丁或壬日起庚；戊或癸日起壬。以后各时依序取下面的天干。
+
+      《协纪辨方书》和一部明代命理书都把这条规则写成口诀。
+
+      23:00至23:59，应用的时干取次日的日干，即使日柱仍用当天（见晚子时）。若打开了真太阳时，时辰按修正后的钟读。
+    see: [ "bazi-concept:时辰", "bazi-concept:晚子时", "bazi-concept:真太阳时", "bazi-pillar:day" ]
+    sources:
+      - { cite: "香港天文台《天干和地支》（简体视图）: 由日干定时干的表（子时为甲、丙、戊、庚、壬）", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《钦定协纪辨方书》（钦定四库全书本）卷一《本原》，中文维基文库转录: 由日干定时干的口诀", url: "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8D%94%E7%B4%80%E8%BE%A8%E6%96%B9%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "甲己日起甲子時乙庚日起丙子時丙辛日起戊子時丁壬日起庚子時戊癸日起壬子時", quote_license: public-domain }
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论遁月时》以口诀给出同一规则", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: _computeTime：时干取自 dayGanIndexExact，23点起即次日之干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: providers/bazi.ts：子时的时干总取次日；钟可为真太阳时而修正" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:比肩":
+    term: "比肩"
+    aliases: [ "Friend" ]
+    short: "一种十神：这个天干与日主五行相同，阴阳也相同。日主为甲时是甲；日主为乙时是乙。"
+    body: |
+      从日主看，一个天干与日主五行相同，阴阳也相同，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是甲，日主为乙时是乙。
+
+      英文“Friend”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有比肩", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:劫财":
+    term: "劫财"
+    aliases: [ "劫財", "败财", "Rob Wealth" ]
+    short: "一种十神：这个天干与日主五行相同，阴阳相异。日主为甲时是乙；日主为乙时是甲。"
+    body: |
+      从日主看，一个天干与日主五行相同，阴阳相异，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是乙，日主为乙时是甲。
+
+      《渊海子平》另有“败财”一名。 英文“Rob Wealth”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有劫财", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:食神":
+    term: "食神"
+    aliases: [ "Eating God" ]
+    short: "一种十神：这个天干属日主所生之行，阴阳相同。日主为甲时是丙；日主为乙时是丁。"
+    body: |
+      从日主看，一个天干属日主所生之行，阴阳相同，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是丙，日主为乙时是丁。
+
+      英文“Eating God”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有食神", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:伤官":
+    term: "伤官"
+    aliases: [ "傷官", "Hurting Officer" ]
+    short: "一种十神：这个天干属日主所生之行，阴阳相异。日主为甲时是丁；日主为乙时是丙。"
+    body: |
+      从日主看，一个天干属日主所生之行，阴阳相异，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是丁，日主为乙时是丙。
+
+      英文“Hurting Officer”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有伤官", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:偏财":
+    term: "偏财"
+    aliases: [ "偏財", "Indirect Wealth" ]
+    short: "一种十神：这个天干属日主所克之行，阴阳相同。日主为甲时是戊；日主为乙时是己。"
+    body: |
+      从日主看，一个天干属日主所克之行，阴阳相同，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是戊，日主为乙时是己。
+
+      英文“Indirect Wealth”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有偏财", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:正财":
+    term: "正财"
+    aliases: [ "正財", "Direct Wealth" ]
+    short: "一种十神：这个天干属日主所克之行，阴阳相异。日主为甲时是己；日主为乙时是戊。"
+    body: |
+      从日主看，一个天干属日主所克之行，阴阳相异，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是己，日主为乙时是戊。
+
+      英文“Direct Wealth”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有正财", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:七杀":
+    term: "七杀"
+    aliases: [ "七殺", "偏官", "Seven Killings" ]
+    short: "一种十神：这个天干属克日主之行，阴阳相同。日主为甲时是庚；日主为乙时是辛。"
+    body: |
+      从日主看，一个天干属克日主之行，阴阳相同，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是庚，日主为乙时是辛。
+
+      较早的文献和应用的“传统十神名”流派把它写作“偏官”。 英文“Seven Killings”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有七杀", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:正官":
+    term: "正官"
+    aliases: [ "Direct Officer" ]
+    short: "一种十神：这个天干属克日主之行，阴阳相异。日主为甲时是辛；日主为乙时是庚。"
+    body: |
+      从日主看，一个天干属克日主之行，阴阳相异，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是辛，日主为乙时是庚。
+
+      英文“Direct Officer”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有正官", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:偏印":
+    term: "偏印"
+    aliases: [ "枭神", "梟神", "倒食", "Indirect Resource" ]
+    short: "一种十神：这个天干属生日主之行，阴阳相同。日主为甲时是壬；日主为乙时是癸。"
+    body: |
+      从日主看，一个天干属生日主之行，阴阳相同，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是壬，日主为乙时是癸。
+
+      较早的文献写作“枭神”或“倒食”，应用的“传统十神名”流派显示为“枭神”。 英文“Indirect Resource”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有偏印", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:正印":
+    term: "正印"
+    aliases: [ "印绶", "印綬", "Direct Resource" ]
+    short: "一种十神：这个天干属生日主之行，阴阳相异。日主为甲时是癸；日主为乙时是壬。"
+    body: |
+      从日主看，一个天干属生日主之行，阴阳相异，它就是这个十神。名称只由这两件事决定，天干和命盘的其他方面都不起作用。
+
+      日主为甲时是癸，日主为乙时是壬。
+
+      《渊海子平》写作“印绶”。 英文“Direct Resource”是本应用自己的译法，中文名称出自传统。
+    see: [ "bazi-concept:十神", "bazi-ten-god:日主", "bazi-concept:五行" ]
+    sources:
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 该书开篇的表列出甲、乙所见各干之名，其中有正印", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08" }
+      - { cite: "lunar-typescript 1.8.6（6tail，MIT），应用所用的历法库，读其已安装的源码（dist/index.mjs）: 库中十神表 SHI_SHEN，涵盖每一对天干", url: "https://github.com/6tail/lunar-typescript", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: ten-gods.yaml（通行名与传统名）与图表用语中的英文译法" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "bazi-ten-god:日主":
+    term: "日主"
+    aliases: [ "日元", "日干", "命主" ]
+    short: "日柱的天干，被当作整张盘的参照点：十神都从它数起。以日干为参照，是这套方法的一种约定。"
+    body: |
+      日主就是日柱的天干，别无他义；盘中写出它的五行和阴阳（例如甲，木，阳）。每个十神都是另一个天干与它的关系。
+
+      中文维基百科列出“日元”“命主”为别名。以哪一柱为参照，是方法上的约定：明代一部命理书说古法从年看，子平从日看；《渊海子平》说子平之法取日干为主。
+    see: [ "bazi-pillar:day", "bazi-concept:十神", "bazi-concept:阴阳" ]
+    sources:
+      - { cite: "《三命通会》卷二（明；中文维基文库署名万民英），中文维基文库转录（页面为简体字）: 《论年月日时》：“古法以年看，子平以日看”", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "遁月从年，则以年为本，遁时从日，则以日为主。古法以年看，子平以日看", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《渊海子平》（明刻本；中文维基文库署名杨淙），中文维基文库转录（页面为简体字）: 《论日为主》：子平之法取日干为主", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "取日干为主，以年为根，以月为苗，以日为花，以时为果", quote_license: public-domain }
+      - { cite: "中文维基百科「八字命学」（仅作别名线索；其所引2019年书籍未能打开）: 日主的别名“日元”“命主”（仅取名称，别无采用）", url: "https://zh.wikipedia.org/wiki/%E5%85%AB%E5%AD%97%E5%91%BD%E5%AD%A6", accessed: "2026-11-08" }
+      - { cite: "Seshatlas：内置方法包 methods/bazi-default 与八字计算模块（packages/core/src/providers/bazi.ts）: 八字结果里的 day_master（天干、五行、阴阳）与十神行中标为“日主”的日干" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
