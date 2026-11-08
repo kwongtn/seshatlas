@@ -306,16 +306,26 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     390 px (the box is pinned to the bottom edge), in dark mode, and in 简体中文 and 繁體中文. Switch the mode off and no (i) is drawn anywhere and the
     texts are not even downloaded (browser dev tools, Network). The boxes say what a word in the app means, never what a card means; only five app
     terms exist so far (bundle, redaction, scope, pending, export record) and only these two are placed on a screen; the rest of M8 follows.
-36. **Guides and the Glossary (M8.1b):** there is no built-in guide yet, so install the fixture one: zip the folder `fixtures/packs/valid/guide-terms`
+36. **Guides and the Glossary (M8.1b):** to try swapping a guide, install the fixture one (the built-in glossaries are item 37): zip the folder `fixtures/packs/valid/guide-terms`
     (`cd fixtures/packs/valid/guide-terms && zip -r ../../../../tarot-guide.zip .`, files at the archive root) and import it in Settings, **Packs**
     ("Check and install"). A second guide for the same tradition is the same folder with another `id` in `guide.yaml` and in the `guide:` line of each
     `terms/*.yaml` (and different wording). With Beginner mode **on**, the **Guides** section lists each guide with its version, "N reviewed / M draft" and
-    "Explains this tradition", and shows one (i), **Arcana**: its box says "From the guide: Tarot terms. Explains a term, not a reading of your cards.", and
-    has a **Glossary** link to the entry. Press **Use this guide** on the other one: the toast says so and the (i)'s words change; **Use the built-in guide**
-    clears the choice. With the mode **off** that section waits ("Nothing is loaded here until you ask", **Show guides**), and the network tab shows no
+    "Explains this tradition" (it has no (i) of its own). Press **Use this guide** on the other one: the toast says so. Open the deck page of Rider-Waite-Smith
+    (Decks & spreads) and press the (i) beside **Major arcana**: its box says "From the guide: Tarot terms. Explains a term, not a reading of your cards." and
+    has a **Glossary** link to the entry; choose the other guide and its words change. **Use the built-in guide** clears the choice. With the mode **off** that section waits ("Nothing is loaded here until you ask", **Show guides**), and the network tab shows no
     `/api/guides` request on any ordinary page. The Glossary (Library, **Glossary**; or `/library/glossary`) always works: terms grouped by tradition, a
     filter box, a link like `#tarot:arcana` that scrolls to and focuses the entry, and 繁體中文 shows the Simplified terms converted. Open it once online,
     go offline in the browser, reload: it still opens. A draft term carries "Draft, not yet reviewed".
+37. **Tradition hints on the screens (M8.3b):** with Beginner mode on, the built-in glossaries (tarot, Lenormand, runes, playing cards, I Ching, spreads) put an (i)
+    beside a word where you meet it. Try: **New reading**, step **Spread** (the (i) beside the field name) and step **Extra cards** (one beside **Add a clarifier**
+    and one beside **Add a significator**); choose the method **I Ching** and enter six lines (the preview has an (i) on **Changing lines**, **Primary hexagram**
+    and **Relating hexagram**). **Decks & spreads**: the Rider-Waite-Smith deck (the (i) on **Major arcana** and on the first suit), the runes deck (**aett**, **merkstave**),
+    a card page (**Keywords**, and the orientation heading of a tarot card), a spread page (its name and the **Position** column; the **Celtic Cross** page explains the
+    Celtic Cross), and **Methods**, **I Ching**, **Browse the 64 hexagrams**. On a reading: the I Ching cast, a Lenormand reading's **House** column, a runes reading's
+    **Aett** column and a playing-card reading's **Suit** column. Each box says "From the guide: ..." with the guide's own name, and links to the Glossary. A word the
+    screen does not show gets no (i): the wizard says "Who is it for", so "querent" has none there. In the wizard, choose the spread **Three cards**: a closed
+    **About this spread** shows the spread pack's description "From the pack: Three cards", and the method **Runes** shows **About this deck** with the pack's note
+    about the nine runes that cannot be reversed. The pack's words are shown as written; with the mode off neither the (i) nor these notes are drawn or downloaded.
 
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).
