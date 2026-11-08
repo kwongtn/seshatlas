@@ -114,7 +114,9 @@ describe('chart term coverage by the built-in guides', () => {
           return '| Term id | Text | What it names | Scene node |';
         if (line === '| --- | --- | --- |' || line === '| --- | --- | --- | --- |')
           return '| --- | --- | --- | --- |';
-        const row = /^\| (`([^`:]+:[^`]+)`) \| (?:(?:own|none|group: `[^`]+`) \| )?(.*)$/.exec(line);
+        const row = /^\| (`([^`:]+:[^`]+)`) \| (?:(?:own|none|group: `[^`]+`) \| )?(.*)$/.exec(
+          line,
+        );
         return row ? `| ${row[1]} | ${cell(verdict(row[2] as string))} | ${row[3]}` : line;
       })
       .join('\n');
