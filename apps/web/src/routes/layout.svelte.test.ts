@@ -259,6 +259,12 @@ describe('the Beginner mode toggle in the header', () => {
   });
 });
 
+/**
+ * What a Pending link shows. The sidebar link holds its counts; the phone bar draws them on the icon, beside the link in `.pending`,
+ * so that two numbers are not the link's visible label (WCAG 2.5.3, ADR-0087).
+ */
+const shown = (link: HTMLElement) => link.closest('.pending') ?? link;
+
 describe('pending queue in the navigation', () => {
   const shell = (count?: number, locale: 'en' | 'zh-CN' = 'en') =>
     installFakeApi({
@@ -279,10 +285,23 @@ describe('pending queue in the navigation', () => {
     expect(links).toHaveLength(2);
     for (const l of links) {
       expect(l).toHaveAttribute('href', '/pending');
-      expect(l).toHaveTextContent('3');
+      expect(shown(l)).toHaveTextContent('3');
     }
     expect(screen.getByRole('link', { name: 'Pending, 3 waiting' })).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
+  });
+
+  it('on the phone bar the link is the icon alone, named in words; the counts sit beside it, hidden from readers', async () => {
+    shell(1);
+    render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    const phone = document.querySelector('.topbar .pending-link') as HTMLElement;
+    expect(phone).toHaveAccessibleName('Pending, 1 waiting');
+    expect(phone).toHaveTextContent('');
+    const counts = (phone.closest('.pending') as HTMLElement).querySelectorAll('.count');
+    expect(counts).toHaveLength(1);
+    expect(counts[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(phone.contains(counts[0] as Node)).toBe(false);
   });
 
   it('says nothing about it when nothing waits', async () => {
@@ -335,8 +354,8 @@ describe('apps asking for more access, in the navigation', () => {
     expect(links).toHaveLength(2);
     for (const l of links) {
       expect(l).toHaveAttribute('href', '/pending');
-      expect(l).toHaveTextContent('3');
-      expect(l).toHaveTextContent('2');
+      expect(shown(l)).toHaveTextContent('3');
+      expect(shown(l)).toHaveTextContent('2');
     }
     expect(
       screen.getByRole('link', { name: 'Pending, 3 waiting, 2 apps are asking for more access' }),

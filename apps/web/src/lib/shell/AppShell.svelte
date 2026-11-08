@@ -173,18 +173,23 @@
     <a class="home" href={resolve('/')}><Brand size={24} /></a>
     <div class="cluster">
       {#if waiting}
-        <a
-          class="pending-link"
-          href={pendingHref}
-          aria-current={path.startsWith('/pending') ? 'page' : undefined}
-          aria-label={pendingLabel}
-        >
-          <Icon name="inbox" size={20} />
+        <!-- The link is the icon, named by aria-label (which says the counts in words). The counts are drawn ON the icon, outside the
+             link, so that the digits are not the link's visible label: two of them ("1" and "1") cannot be one contiguous run of its
+             name (WCAG 2.5.3, axe label-content-name-mismatch), and a label that is only an icon has no visible text to match. -->
+        <span class="pending">
+          <a
+            class="pending-link"
+            href={pendingHref}
+            aria-current={path.startsWith('/pending') ? 'page' : undefined}
+            aria-label={pendingLabel}
+          >
+            <Icon name="inbox" size={20} />
+          </a>
           {#if session.pendingCount > 0}<span class="count" aria-hidden="true">{session.pendingCount}</span>{/if}
           {#if session.requestCount > 0}
             <span class="count ask" aria-hidden="true"><Icon name="shield" size={12} strokeWidth={2} />{session.requestCount}</span>
           {/if}
-        </a>
+        </span>
       {/if}
       <IconButton icon="search" label={t('nav.search')} href={resolve('/search')} />
       <IconButton icon="lightbulb" label={t('beginner.label')} pressed={beginner.on} onclick={() => beginner.set(!beginner.on)} />
@@ -258,8 +263,11 @@
     font-weight: var(--fw-semibold);
     line-height: 1;
   }
-  .pending-link {
+  .pending {
     position: relative;
+    display: inline-grid;
+  }
+  .pending-link {
     display: inline-grid;
     place-items: center;
     width: var(--tap);
@@ -272,10 +280,11 @@
     background: var(--c-paper-sunken);
     color: var(--c-ink);
   }
-  .pending-link .count {
+  .pending .count {
     position: absolute;
     top: 4px;
     inset-inline-end: 2px;
+    pointer-events: none; /* a tap on the number is a tap on the link under it */
   }
   /* Next to the proposals' count, never instead of it: a second, differently coloured mark. */
   .marks {
@@ -291,7 +300,7 @@
     background: var(--c-warning-soft);
     color: var(--c-warning);
   }
-  .pending-link .count.ask {
+  .pending .count.ask {
     top: auto;
     bottom: 2px;
     inset-inline-end: 0;

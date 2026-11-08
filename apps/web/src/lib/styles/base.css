@@ -16,12 +16,20 @@ html {
   scrollbar-color: var(--c-line-strong) transparent;
   accent-color: var(--c-accent);
   scroll-padding-top: var(--sp-6);
-  /* Keep focused fields clear of the bottom tab bar and sticky save bar on phones. */
-  scroll-padding-bottom: 180px;
+  /* Keep focused fields clear of the bottom tab bar and sticky save bar on phones: the tab bar (64px and the safe area) and the
+     wizard's save bar (up to about 135px when its text wraps on a 320px screen) together are taller than 180px (WCAG 2.4.11). */
+  scroll-padding-bottom: calc(200px + env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 64rem) {
   html {
     scroll-padding-bottom: 120px;
+  }
+}
+/* Below 64rem the top bar is sticky (AppShell: 56px, taller by the safe area): a control that takes focus, or a link to an id, must
+   scroll clear of it and not stop half under it (WCAG 2.4.11). Past 64rem there is no top bar and the 2rem above stays. */
+@media (max-width: 63.999rem) {
+  html {
+    scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 64px);
   }
 }
 
