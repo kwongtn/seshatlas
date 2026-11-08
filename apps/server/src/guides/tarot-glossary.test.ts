@@ -21,20 +21,24 @@ describe('the built-in tarot glossary', () => {
     const list = await c.ok<GuideList>(c.get('/api/guides'));
     const g = list.items.find((x) => x.id === 'tarot-glossary');
     expect(g).toMatchObject({
-      ref: 'tarot-glossary@1.0.0',
+      ref: expect.stringMatching(/^tarot-glossary@1\./),
       builtin: true,
       source: 'builtin',
       scope: 'tarot',
       namespaces: ['tarot'],
       locales: ['en', 'zh-CN'],
-      has: { terms: ['en', 'zh-CN'], background: [] },
-      counts: { terms: 31, entries: 0 },
-      review: { draft: 62, reviewed: 0, unmarked: 0 },
+      has: { terms: ['en', 'zh-CN'], background: ['en', 'zh-CN'] },
+      counts: { terms: 31, entries: expect.any(Number) },
       active: true,
       default: true,
       license_spdx: 'CC0-1.0',
       targets: [{ kind: 'deck', id: 'rws-1909' }],
     });
+    expect(g?.review).toEqual({
+      draft: 2 * (31 + (g?.counts.entries ?? 0)),
+      reviewed: 0,
+      unmarked: 0,
+    }); // every item of both languages is a draft
     expect(list.scopes).toContain('tarot'); // other built-in guides add their own scopes
     expect(list.active).toEqual({});
   });
@@ -45,7 +49,7 @@ describe('the built-in tarot glossary', () => {
       expect.objectContaining({ id: 'tarot-glossary', builtin: true, active: true }),
     ]);
     expect(Object.keys(en.terms)).toHaveLength(31);
-    expect(en.background).toEqual([]);
+    expect(en.background.length).toBeGreaterThan(0); // the background entries of rws-1909 (tranche 1)
     expect(en.terms['tarot:arcana']).toMatchObject({
       term: 'Arcana',
       from: { guide: 'tarot-glossary', builtin: true, locale: 'en' },
