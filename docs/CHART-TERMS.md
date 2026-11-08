@@ -15,6 +15,12 @@ small (i) as the rest of the app, **when Beginner mode is on and a guide defines
    (SPEC 6.10). **A guide for a chart scope must therefore list the namespaces below in `guide.yaml`**; the default `namespaces: [<scope>]` covers none of them. The person's chosen guide of the scope
    answers first, then the built-in one, per term id, as for every other term.
 
+4. **A mark with no text of its own falls back to its group term** ([ADR-0085](adr/0085-chart-term-fallback.md), `chartTermFallback` in `terms.ts`): `bazi-stem:甲` is explained by `bazi-concept:天干`, `bazi-branch:*` by
+   `bazi-concept:地支`, `bazi-element:*` by `bazi-concept:五行`, `bazi-nayin:*` by `bazi-concept:纳音`, `bazi-stage:*` by `bazi-concept:十二长生`, `bazi-solar-term:*` by `bazi-concept:节气`,
+   `ziwei-star:<辅星>` by `ziwei:辅星`, `ziwei-star:<杂曜>` by `ziwei:杂曜`, and `planet:*` by `western-astrology:planet`. A text of the id's own always wins. The **Text** column below says, per id,
+   `own` (a built-in guide defines it), `group` (the group term has text) or `none` (that mark draws no (i)); a test in `packages/packs` keeps the column identical to what the built-in guides hold
+   (`UPDATE_CHART_TERMS_DOC=1 corepack pnpm --filter @seshatlas/packs exec vitest run chart-terms-coverage.test.ts` rewrites it after a guide changes).
+
 | Scope | Namespaces the guide lists |
 | --- | --- |
 | `western-astrology` | `planet`, `point`, `asteroid`, `angle`, `sign`, `aspect`, `house-system`, `motion` |
@@ -48,299 +54,299 @@ A new id is added in `terms.ts`, here and in the guide, together; the test fails
 
 54 term ids.
 
-| Term id | What it names | Scene node |
-| --- | --- | --- |
-| `planet:sun` | the planet or luminary sun | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:moon` | the planet or luminary moon | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:mercury` | the planet or luminary mercury | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:venus` | the planet or luminary venus | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:mars` | the planet or luminary mars | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:jupiter` | the planet or luminary jupiter | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:saturn` | the planet or luminary saturn | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:uranus` | the planet or luminary uranus | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:neptune` | the planet or luminary neptune | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `planet:pluto` | the planet or luminary pluto | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `point:north-node` | the calculated point north-node | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `point:south-node` | the calculated point south-node | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `point:lilith` | the calculated point lilith | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `asteroid:chiron` | the minor body chiron | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `asteroid:ceres` | the minor body ceres | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `asteroid:pallas` | the minor body pallas | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `asteroid:juno` | the minor body juno | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `asteroid:vesta` | the minor body vesta | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
-| `angle:ascendant` | the chart angle ascendant | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
-| `angle:midheaven` | the chart angle midheaven | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
-| `angle:descendant` | the chart angle descendant | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
-| `angle:imum-coeli` | the chart angle imum-coeli | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
-| `sign:aries` | the zodiac sign aries | `western.sign.<id>` (group) |
-| `sign:taurus` | the zodiac sign taurus | `western.sign.<id>` (group) |
-| `sign:gemini` | the zodiac sign gemini | `western.sign.<id>` (group) |
-| `sign:cancer` | the zodiac sign cancer | `western.sign.<id>` (group) |
-| `sign:leo` | the zodiac sign leo | `western.sign.<id>` (group) |
-| `sign:virgo` | the zodiac sign virgo | `western.sign.<id>` (group) |
-| `sign:libra` | the zodiac sign libra | `western.sign.<id>` (group) |
-| `sign:scorpio` | the zodiac sign scorpio | `western.sign.<id>` (group) |
-| `sign:sagittarius` | the zodiac sign sagittarius | `western.sign.<id>` (group) |
-| `sign:capricorn` | the zodiac sign capricorn | `western.sign.<id>` (group) |
-| `sign:aquarius` | the zodiac sign aquarius | `western.sign.<id>` (group) |
-| `sign:pisces` | the zodiac sign pisces | `western.sign.<id>` (group) |
-| `aspect:conjunction` | the aspect conjunction | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:semi-sextile` | the aspect semi-sextile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:semi-square` | the aspect semi-square | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:sextile` | the aspect sextile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:quintile` | the aspect quintile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:square` | the aspect square | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:trine` | the aspect trine | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:sesquiquadrate` | the aspect sesquiquadrate | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:biquintile` | the aspect biquintile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:quincunx` | the aspect quincunx | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `aspect:opposition` | the aspect opposition | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
-| `house-system:placidus` | the house system placidus that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `house-system:koch` | the house system koch that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `house-system:whole-sign` | the house system whole-sign that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `house-system:equal` | the house system equal that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `house-system:porphyry` | the house system porphyry that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `house-system:regiomontanus` | the house system regiomontanus that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `house-system:campanus` | the house system campanus that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `house-system:topocentric` | the house system topocentric that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
-| `motion:retrograde` | the apparent motion retrograde | `western.body.<id>.retro` and `western.transit.body.<id>.retro` (the mark) |
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `planet:sun` | own | the planet or luminary sun | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:moon` | own | the planet or luminary moon | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:uranus` | group: `western-astrology:planet` | the planet or luminary uranus | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:neptune` | group: `western-astrology:planet` | the planet or luminary neptune | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `planet:pluto` | own | the planet or luminary pluto | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `point:north-node` | own | the calculated point north-node | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `point:south-node` | own | the calculated point south-node | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `point:lilith` | own | the calculated point lilith | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `asteroid:chiron` | own | the minor body chiron | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `asteroid:ceres` | own | the minor body ceres | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `asteroid:pallas` | own | the minor body pallas | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `asteroid:juno` | own | the minor body juno | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `asteroid:vesta` | own | the minor body vesta | `western.body.<id>`, `western.transit.body.<id>`, `western.grid.body.<id>` (groups) |
+| `angle:ascendant` | own | the chart angle ascendant | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
+| `angle:midheaven` | own | the chart angle midheaven | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
+| `angle:descendant` | own | the chart angle descendant | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
+| `angle:imum-coeli` | own | the chart angle imum-coeli | `western.angle.<id>` (spoke), and for ascendant and midheaven also `western.body.<id>`, `western.grid.body.<id>` |
+| `sign:aries` | own | the zodiac sign aries | `western.sign.<id>` (group) |
+| `sign:taurus` | own | the zodiac sign taurus | `western.sign.<id>` (group) |
+| `sign:gemini` | own | the zodiac sign gemini | `western.sign.<id>` (group) |
+| `sign:cancer` | own | the zodiac sign cancer | `western.sign.<id>` (group) |
+| `sign:leo` | own | the zodiac sign leo | `western.sign.<id>` (group) |
+| `sign:virgo` | own | the zodiac sign virgo | `western.sign.<id>` (group) |
+| `sign:libra` | own | the zodiac sign libra | `western.sign.<id>` (group) |
+| `sign:scorpio` | own | the zodiac sign scorpio | `western.sign.<id>` (group) |
+| `sign:sagittarius` | own | the zodiac sign sagittarius | `western.sign.<id>` (group) |
+| `sign:capricorn` | own | the zodiac sign capricorn | `western.sign.<id>` (group) |
+| `sign:aquarius` | own | the zodiac sign aquarius | `western.sign.<id>` (group) |
+| `sign:pisces` | own | the zodiac sign pisces | `western.sign.<id>` (group) |
+| `aspect:conjunction` | own | the aspect conjunction | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:semi-sextile` | own | the aspect semi-sextile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:semi-square` | own | the aspect semi-square | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:sextile` | own | the aspect sextile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:quintile` | own | the aspect quintile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:square` | own | the aspect square | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:trine` | own | the aspect trine | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:sesquiquadrate` | own | the aspect sesquiquadrate | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:biquintile` | own | the aspect biquintile | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:quincunx` | own | the aspect quincunx | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `aspect:opposition` | own | the aspect opposition | `western.aspect.<a>.<id>.<b>` (line or ring), `western.transit.aspect.<a>.<id>.<b>`, `western.grid.<a>.<b>` (the grid cell groups) |
+| `house-system:placidus` | own | the house system placidus that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `house-system:koch` | own | the house system koch that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `house-system:whole-sign` | own | the house system whole-sign that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `house-system:equal` | own | the house system equal that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `house-system:porphyry` | own | the house system porphyry that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `house-system:regiomontanus` | own | the house system regiomontanus that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `house-system:campanus` | own | the house system campanus that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `house-system:topocentric` | own | the house system topocentric that divided the chart (only when houses are drawn) | `western.house.<n>` (the house groups) |
+| `motion:retrograde` | own | the apparent motion retrograde | `western.body.<id>.retro` and `western.transit.body.<id>.retro` (the mark) |
 
 ## 紫微 chart (`ziwei`)
 
 84 term ids.
 
-| Term id | What it names | Scene node |
-| --- | --- | --- |
-| `ziwei-palace:命宫` | the palace role 命宫 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:兄弟` | the palace role 兄弟 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:夫妻` | the palace role 夫妻 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:子女` | the palace role 子女 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:财帛` | the palace role 财帛 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:疾厄` | the palace role 疾厄 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:迁移` | the palace role 迁移 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:仆役` | the palace role 仆役 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:官禄` | the palace role 官禄 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:田宅` | the palace role 田宅 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:福德` | the palace role 福德 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:父母` | the palace role 父母 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
-| `ziwei-palace:身宫` | the palace mark 身宫 | `ziwei.palace.<branch>.mark.soul` (命宫, with the role above), `.mark.body` (身宫), `.mark.original` (来因宫) |
-| `ziwei-palace:来因宫` | the palace mark 来因宫 | `ziwei.palace.<branch>.mark.soul` (命宫, with the role above), `.mark.body` (身宫), `.mark.original` (来因宫) |
-| `ziwei-star:紫微` | the star named 紫微 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天机` | the star named 天机 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:太阳` | the star named 太阳 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:武曲` | the star named 武曲 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天同` | the star named 天同 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:廉贞` | the star named 廉贞 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天府` | the star named 天府 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:太阴` | the star named 太阴 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:贪狼` | the star named 贪狼 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:巨门` | the star named 巨门 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天相` | the star named 天相 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天梁` | the star named 天梁 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:七杀` | the star named 七杀 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:破军` | the star named 破军 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:左辅` | the star named 左辅 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:右弼` | the star named 右弼 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:文昌` | the star named 文昌 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:文曲` | the star named 文曲 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天魁` | the star named 天魁 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天钺` | the star named 天钺 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:禄存` | the star named 禄存 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天马` | the star named 天马 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:地空` | the star named 地空 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:地劫` | the star named 地劫 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:火星` | the star named 火星 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:铃星` | the star named 铃星 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:擎羊` | the star named 擎羊 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:陀罗` | the star named 陀罗 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:红鸾` | the star named 红鸾 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天喜` | the star named 天喜 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天姚` | the star named 天姚 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:咸池` | the star named 咸池 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:解神` | the star named 解神 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:三台` | the star named 三台 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:八座` | the star named 八座 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:恩光` | the star named 恩光 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天贵` | the star named 天贵 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:龙池` | the star named 龙池 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:凤阁` | the star named 凤阁 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天才` | the star named 天才 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天寿` | the star named 天寿 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:台辅` | the star named 台辅 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:封诰` | the star named 封诰 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天巫` | the star named 天巫 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:华盖` | the star named 华盖 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天官` | the star named 天官 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天福` | the star named 天福 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天厨` | the star named 天厨 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天月` | the star named 天月 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天德` | the star named 天德 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:月德` | the star named 月德 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天空` | the star named 天空 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:旬空` | the star named 旬空 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:截路` | the star named 截路 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:空亡` | the star named 空亡 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:孤辰` | the star named 孤辰 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:寡宿` | the star named 寡宿 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:蜚廉` | the star named 蜚廉 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:破碎` | the star named 破碎 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天刑` | the star named 天刑 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:阴煞` | the star named 阴煞 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天哭` | the star named 天哭 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天虚` | the star named 天虚 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天使` | the star named 天使 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:天伤` | the star named 天伤 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-star:年解` | the star named 年解 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
-| `ziwei-hua:化禄` | the 四化 transformation 化禄 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
-| `ziwei-hua:化权` | the 四化 transformation 化权 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
-| `ziwei-hua:化科` | the 四化 transformation 化科 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
-| `ziwei-hua:化忌` | the 四化 transformation 化忌 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `ziwei-palace:命宫` | own | the palace role 命宫 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:兄弟` | own | the palace role 兄弟 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:夫妻` | own | the palace role 夫妻 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:子女` | own | the palace role 子女 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:财帛` | own | the palace role 财帛 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:疾厄` | own | the palace role 疾厄 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:迁移` | own | the palace role 迁移 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:仆役` | own | the palace role 仆役 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:官禄` | own | the palace role 官禄 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:田宅` | own | the palace role 田宅 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:福德` | own | the palace role 福德 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:父母` | own | the palace role 父母 (the role the palace has in the period shown) | `ziwei.palace.<branch>` (the palace group) |
+| `ziwei-palace:身宫` | own | the palace mark 身宫 | `ziwei.palace.<branch>.mark.soul` (命宫, with the role above), `.mark.body` (身宫), `.mark.original` (来因宫) |
+| `ziwei-palace:来因宫` | own | the palace mark 来因宫 | `ziwei.palace.<branch>.mark.soul` (命宫, with the role above), `.mark.body` (身宫), `.mark.original` (来因宫) |
+| `ziwei-star:紫微` | own | the star named 紫微 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天机` | own | the star named 天机 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:太阳` | own | the star named 太阳 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:武曲` | own | the star named 武曲 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天同` | own | the star named 天同 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:廉贞` | own | the star named 廉贞 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天府` | own | the star named 天府 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:太阴` | own | the star named 太阴 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:贪狼` | own | the star named 贪狼 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:巨门` | own | the star named 巨门 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天相` | own | the star named 天相 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天梁` | own | the star named 天梁 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:七杀` | own | the star named 七杀 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:破军` | own | the star named 破军 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:左辅` | group: `ziwei:辅星` | the star named 左辅 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:右弼` | group: `ziwei:辅星` | the star named 右弼 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:文昌` | group: `ziwei:辅星` | the star named 文昌 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:文曲` | group: `ziwei:辅星` | the star named 文曲 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天魁` | group: `ziwei:辅星` | the star named 天魁 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天钺` | group: `ziwei:辅星` | the star named 天钺 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:禄存` | group: `ziwei:辅星` | the star named 禄存 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天马` | group: `ziwei:辅星` | the star named 天马 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:地空` | group: `ziwei:辅星` | the star named 地空 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:地劫` | group: `ziwei:辅星` | the star named 地劫 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:火星` | group: `ziwei:辅星` | the star named 火星 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:铃星` | group: `ziwei:辅星` | the star named 铃星 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:擎羊` | group: `ziwei:辅星` | the star named 擎羊 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:陀罗` | group: `ziwei:辅星` | the star named 陀罗 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:红鸾` | group: `ziwei:杂曜` | the star named 红鸾 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天喜` | group: `ziwei:杂曜` | the star named 天喜 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天姚` | group: `ziwei:杂曜` | the star named 天姚 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:咸池` | group: `ziwei:杂曜` | the star named 咸池 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:解神` | group: `ziwei:杂曜` | the star named 解神 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:三台` | group: `ziwei:杂曜` | the star named 三台 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:八座` | group: `ziwei:杂曜` | the star named 八座 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:恩光` | group: `ziwei:杂曜` | the star named 恩光 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天贵` | group: `ziwei:杂曜` | the star named 天贵 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:龙池` | group: `ziwei:杂曜` | the star named 龙池 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:凤阁` | group: `ziwei:杂曜` | the star named 凤阁 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天才` | group: `ziwei:杂曜` | the star named 天才 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天寿` | group: `ziwei:杂曜` | the star named 天寿 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:台辅` | group: `ziwei:杂曜` | the star named 台辅 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:封诰` | group: `ziwei:杂曜` | the star named 封诰 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天巫` | group: `ziwei:杂曜` | the star named 天巫 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:华盖` | group: `ziwei:杂曜` | the star named 华盖 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天官` | group: `ziwei:杂曜` | the star named 天官 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天福` | group: `ziwei:杂曜` | the star named 天福 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天厨` | group: `ziwei:杂曜` | the star named 天厨 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天月` | group: `ziwei:杂曜` | the star named 天月 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天德` | group: `ziwei:杂曜` | the star named 天德 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:月德` | group: `ziwei:杂曜` | the star named 月德 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天空` | group: `ziwei:杂曜` | the star named 天空 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:旬空` | group: `ziwei:杂曜` | the star named 旬空 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:截路` | group: `ziwei:杂曜` | the star named 截路 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:空亡` | group: `ziwei:杂曜` | the star named 空亡 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:孤辰` | group: `ziwei:杂曜` | the star named 孤辰 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:寡宿` | group: `ziwei:杂曜` | the star named 寡宿 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:蜚廉` | group: `ziwei:杂曜` | the star named 蜚廉 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:破碎` | group: `ziwei:杂曜` | the star named 破碎 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天刑` | group: `ziwei:杂曜` | the star named 天刑 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:阴煞` | group: `ziwei:杂曜` | the star named 阴煞 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天哭` | group: `ziwei:杂曜` | the star named 天哭 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天虚` | group: `ziwei:杂曜` | the star named 天虚 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天使` | group: `ziwei:杂曜` | the star named 天使 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:天伤` | group: `ziwei:杂曜` | the star named 天伤 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-star:年解` | group: `ziwei:杂曜` | the star named 年解 (as a name: 主星, 辅星 or 杂曜) | `ziwei.star.<name>` (the star group) |
+| `ziwei-hua:化禄` | own | the 四化 transformation 化禄 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
+| `ziwei-hua:化权` | own | the 四化 transformation 化权 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
+| `ziwei-hua:化科` | own | the 四化 transformation 化科 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
+| `ziwei-hua:化忌` | own | the 四化 transformation 化忌 | `ziwei.mutagen.<lu|quan|ke|ji>` (the mark on a star) and `ziwei.flying.<lu|quan|ke|ji>` (a 飞化 line) |
 
 ## 八字 pillars (`bazi-pillars`)
 
 92 term ids.
 
-| Term id | What it names | Scene node |
-| --- | --- | --- |
-| `bazi-pillar:year` | the year pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
-| `bazi-pillar:month` | the month pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
-| `bazi-pillar:day` | the day pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
-| `bazi-pillar:hour` | the hour pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
-| `bazi-stem:甲` | the heavenly stem 甲 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:乙` | the heavenly stem 乙 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:丙` | the heavenly stem 丙 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:丁` | the heavenly stem 丁 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:戊` | the heavenly stem 戊 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:己` | the heavenly stem 己 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:庚` | the heavenly stem 庚 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:辛` | the heavenly stem 辛 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:壬` | the heavenly stem 壬 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-stem:癸` | the heavenly stem 癸 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
-| `bazi-branch:子` | the earthly branch 子 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:丑` | the earthly branch 丑 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:寅` | the earthly branch 寅 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:卯` | the earthly branch 卯 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:辰` | the earthly branch 辰 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:巳` | the earthly branch 巳 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:午` | the earthly branch 午 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:未` | the earthly branch 未 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:申` | the earthly branch 申 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:酉` | the earthly branch 酉 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:戌` | the earthly branch 戌 | `bazi.pillar.<p>.branch` |
-| `bazi-branch:亥` | the earthly branch 亥 | `bazi.pillar.<p>.branch` |
-| `bazi-ten-god:比肩` | the ten-god row entry 比肩 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:劫财` | the ten-god row entry 劫财 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:食神` | the ten-god row entry 食神 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:伤官` | the ten-god row entry 伤官 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:偏财` | the ten-god row entry 偏财 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:正财` | the ten-god row entry 正财 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:七杀` | the ten-god row entry 七杀 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:正官` | the ten-god row entry 正官 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:偏印` | the ten-god row entry 偏印 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:正印` | the ten-god row entry 正印 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-ten-god:日主` | the ten-god row entry 日主 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
-| `bazi-element:木` | the element 木 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
-| `bazi-element:火` | the element 火 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
-| `bazi-element:土` | the element 土 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
-| `bazi-element:金` | the element 金 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
-| `bazi-element:水` | the element 水 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
-| `bazi-nayin:海中金` | the 纳音 name 海中金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:炉中火` | the 纳音 name 炉中火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:大林木` | the 纳音 name 大林木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:路旁土` | the 纳音 name 路旁土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:剑锋金` | the 纳音 name 剑锋金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:山头火` | the 纳音 name 山头火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:涧下水` | the 纳音 name 涧下水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:城头土` | the 纳音 name 城头土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:白蜡金` | the 纳音 name 白蜡金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:杨柳木` | the 纳音 name 杨柳木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:泉中水` | the 纳音 name 泉中水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:屋上土` | the 纳音 name 屋上土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:霹雳火` | the 纳音 name 霹雳火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:松柏木` | the 纳音 name 松柏木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:长流水` | the 纳音 name 长流水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:沙中金` | the 纳音 name 沙中金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:山下火` | the 纳音 name 山下火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:平地木` | the 纳音 name 平地木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:壁上土` | the 纳音 name 壁上土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:金箔金` | the 纳音 name 金箔金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:覆灯火` | the 纳音 name 覆灯火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:天河水` | the 纳音 name 天河水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:大驿土` | the 纳音 name 大驿土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:钗钏金` | the 纳音 name 钗钏金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:桑柘木` | the 纳音 name 桑柘木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:大溪水` | the 纳音 name 大溪水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:沙中土` | the 纳音 name 沙中土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:天上火` | the 纳音 name 天上火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:石榴木` | the 纳音 name 石榴木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-nayin:大海水` | the 纳音 name 大海水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
-| `bazi-stage:长生` | the 十二长生 stage 长生 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:沐浴` | the 十二长生 stage 沐浴 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:冠带` | the 十二长生 stage 冠带 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:临官` | the 十二长生 stage 临官 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:帝旺` | the 十二长生 stage 帝旺 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:衰` | the 十二长生 stage 衰 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:病` | the 十二长生 stage 病 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:死` | the 十二长生 stage 死 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:墓` | the 十二长生 stage 墓 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:绝` | the 十二长生 stage 绝 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:胎` | the 十二长生 stage 胎 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-stage:养` | the 十二长生 stage 养 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
-| `bazi-concept:十神` | the word 十神 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
-| `bazi-concept:天干` | the word 天干 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
-| `bazi-concept:地支` | the word 地支 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
-| `bazi-concept:藏干` | the word 藏干 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
-| `bazi-concept:纳音` | the word 纳音 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
-| `bazi-concept:十二长生` | the word 十二长生 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
-| `bazi-concept:大运` | the word 大运 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
-| `bazi-concept:五行` | the word 五行 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `bazi-pillar:year` | own | the year pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
+| `bazi-pillar:month` | own | the month pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
+| `bazi-pillar:day` | own | the day pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
+| `bazi-pillar:hour` | own | the hour pillar | `bazi.pillar.<year|month|day|hour>` (the pillar column) |
+| `bazi-stem:甲` | group: `bazi-concept:天干` | the heavenly stem 甲 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:乙` | group: `bazi-concept:天干` | the heavenly stem 乙 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:丙` | group: `bazi-concept:天干` | the heavenly stem 丙 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:丁` | group: `bazi-concept:天干` | the heavenly stem 丁 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:戊` | group: `bazi-concept:天干` | the heavenly stem 戊 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:己` | group: `bazi-concept:天干` | the heavenly stem 己 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:庚` | group: `bazi-concept:天干` | the heavenly stem 庚 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:辛` | group: `bazi-concept:天干` | the heavenly stem 辛 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:壬` | group: `bazi-concept:天干` | the heavenly stem 壬 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-stem:癸` | group: `bazi-concept:天干` | the heavenly stem 癸 | `bazi.pillar.<p>.stem`, `bazi.pillar.<p>.hidden.<i>` (藏干) |
+| `bazi-branch:子` | group: `bazi-concept:地支` | the earthly branch 子 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:丑` | group: `bazi-concept:地支` | the earthly branch 丑 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:寅` | group: `bazi-concept:地支` | the earthly branch 寅 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:卯` | group: `bazi-concept:地支` | the earthly branch 卯 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:辰` | group: `bazi-concept:地支` | the earthly branch 辰 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:巳` | group: `bazi-concept:地支` | the earthly branch 巳 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:午` | group: `bazi-concept:地支` | the earthly branch 午 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:未` | group: `bazi-concept:地支` | the earthly branch 未 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:申` | group: `bazi-concept:地支` | the earthly branch 申 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:酉` | group: `bazi-concept:地支` | the earthly branch 酉 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:戌` | group: `bazi-concept:地支` | the earthly branch 戌 | `bazi.pillar.<p>.branch` |
+| `bazi-branch:亥` | group: `bazi-concept:地支` | the earthly branch 亥 | `bazi.pillar.<p>.branch` |
+| `bazi-ten-god:比肩` | own | the ten-god row entry 比肩 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:劫财` | own | the ten-god row entry 劫财 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:食神` | own | the ten-god row entry 食神 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:伤官` | own | the ten-god row entry 伤官 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:偏财` | own | the ten-god row entry 偏财 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:正财` | own | the ten-god row entry 正财 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:七杀` | own | the ten-god row entry 七杀 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:正官` | own | the ten-god row entry 正官 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:偏印` | own | the ten-god row entry 偏印 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:正印` | own | the ten-god row entry 正印 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-ten-god:日主` | own | the ten-god row entry 日主 (日主 is the day stem itself) | `bazi.god.<name>` (the ten god of a stem, a hidden stem or a 大运) |
+| `bazi-element:木` | group: `bazi-concept:五行` | the element 木 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
+| `bazi-element:火` | group: `bazi-concept:五行` | the element 火 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
+| `bazi-element:土` | group: `bazi-concept:五行` | the element 土 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
+| `bazi-element:金` | group: `bazi-concept:五行` | the element 金 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
+| `bazi-element:水` | group: `bazi-concept:五行` | the element 水 | `bazi.pillar.<p>.stem.element`, `bazi.pillar.<p>.branch.element`, `bazi.element.<wood|fire|earth|metal|water>` (the bars) |
+| `bazi-nayin:海中金` | group: `bazi-concept:纳音` | the 纳音 name 海中金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:炉中火` | group: `bazi-concept:纳音` | the 纳音 name 炉中火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:大林木` | group: `bazi-concept:纳音` | the 纳音 name 大林木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:路旁土` | group: `bazi-concept:纳音` | the 纳音 name 路旁土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:剑锋金` | group: `bazi-concept:纳音` | the 纳音 name 剑锋金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:山头火` | group: `bazi-concept:纳音` | the 纳音 name 山头火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:涧下水` | group: `bazi-concept:纳音` | the 纳音 name 涧下水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:城头土` | group: `bazi-concept:纳音` | the 纳音 name 城头土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:白蜡金` | group: `bazi-concept:纳音` | the 纳音 name 白蜡金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:杨柳木` | group: `bazi-concept:纳音` | the 纳音 name 杨柳木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:泉中水` | group: `bazi-concept:纳音` | the 纳音 name 泉中水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:屋上土` | group: `bazi-concept:纳音` | the 纳音 name 屋上土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:霹雳火` | group: `bazi-concept:纳音` | the 纳音 name 霹雳火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:松柏木` | group: `bazi-concept:纳音` | the 纳音 name 松柏木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:长流水` | group: `bazi-concept:纳音` | the 纳音 name 长流水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:沙中金` | group: `bazi-concept:纳音` | the 纳音 name 沙中金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:山下火` | group: `bazi-concept:纳音` | the 纳音 name 山下火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:平地木` | group: `bazi-concept:纳音` | the 纳音 name 平地木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:壁上土` | group: `bazi-concept:纳音` | the 纳音 name 壁上土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:金箔金` | group: `bazi-concept:纳音` | the 纳音 name 金箔金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:覆灯火` | group: `bazi-concept:纳音` | the 纳音 name 覆灯火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:天河水` | group: `bazi-concept:纳音` | the 纳音 name 天河水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:大驿土` | group: `bazi-concept:纳音` | the 纳音 name 大驿土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:钗钏金` | group: `bazi-concept:纳音` | the 纳音 name 钗钏金 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:桑柘木` | group: `bazi-concept:纳音` | the 纳音 name 桑柘木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:大溪水` | group: `bazi-concept:纳音` | the 纳音 name 大溪水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:沙中土` | group: `bazi-concept:纳音` | the 纳音 name 沙中土 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:天上火` | group: `bazi-concept:纳音` | the 纳音 name 天上火 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:石榴木` | group: `bazi-concept:纳音` | the 纳音 name 石榴木 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-nayin:大海水` | group: `bazi-concept:纳音` | the 纳音 name 大海水 | `bazi.pillar.<p>.nayin` (only when the chart shows 纳音) |
+| `bazi-stage:长生` | group: `bazi-concept:十二长生` | the 十二长生 stage 长生 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:沐浴` | group: `bazi-concept:十二长生` | the 十二长生 stage 沐浴 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:冠带` | group: `bazi-concept:十二长生` | the 十二长生 stage 冠带 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:临官` | group: `bazi-concept:十二长生` | the 十二长生 stage 临官 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:帝旺` | group: `bazi-concept:十二长生` | the 十二长生 stage 帝旺 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:衰` | group: `bazi-concept:十二长生` | the 十二长生 stage 衰 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:病` | group: `bazi-concept:十二长生` | the 十二长生 stage 病 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:死` | group: `bazi-concept:十二长生` | the 十二长生 stage 死 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:墓` | group: `bazi-concept:十二长生` | the 十二长生 stage 墓 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:绝` | group: `bazi-concept:十二长生` | the 十二长生 stage 绝 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:胎` | group: `bazi-concept:十二长生` | the 十二长生 stage 胎 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-stage:养` | group: `bazi-concept:十二长生` | the 十二长生 stage 养 | `bazi.pillar.<p>.twelve_stage` (only when the chart shows the stages) |
+| `bazi-concept:十神` | own | the word 十神 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| `bazi-concept:天干` | own | the word 天干 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| `bazi-concept:地支` | own | the word 地支 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| `bazi-concept:藏干` | own | the word 藏干 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| `bazi-concept:纳音` | own | the word 纳音 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| `bazi-concept:十二长生` | own | the word 十二长生 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| `bazi-concept:大运` | own | the word 大运 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
+| `bazi-concept:五行` | own | the word 五行 of a row head or a caption | `bazi.row.<god|stem|branch|hidden|nayin|twelve_stage>` (row heads), `bazi.dayun.caption` and `bazi.dayun.<i>` (大运), `bazi.elements.caption` (五行) |
 
 ## 八字 sky ring (`bazi-sky`)
 
 43 term ids.
 
-| Term id | What it names | Scene node |
-| --- | --- | --- |
-| `bazi-branch:子` | the month branch 子 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:丑` | the month branch 丑 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:寅` | the month branch 寅 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:卯` | the month branch 卯 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:辰` | the month branch 辰 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:巳` | the month branch 巳 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:午` | the month branch 午 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:未` | the month branch 未 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:申` | the month branch 申 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:酉` | the month branch 酉 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:戌` | the month branch 戌 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-branch:亥` | the month branch 亥 | `bazi.sky.branch.<branch>` (the sector group) |
-| `bazi-solar-term:立春` | the solar term 立春 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:雨水` | the solar term 雨水 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:惊蛰` | the solar term 惊蛰 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:春分` | the solar term 春分 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:清明` | the solar term 清明 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:谷雨` | the solar term 谷雨 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:立夏` | the solar term 立夏 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:小满` | the solar term 小满 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:芒种` | the solar term 芒种 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:夏至` | the solar term 夏至 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:小暑` | the solar term 小暑 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:大暑` | the solar term 大暑 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:立秋` | the solar term 立秋 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:处暑` | the solar term 处暑 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:白露` | the solar term 白露 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:秋分` | the solar term 秋分 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:寒露` | the solar term 寒露 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:霜降` | the solar term 霜降 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:立冬` | the solar term 立冬 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:小雪` | the solar term 小雪 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:大雪` | the solar term 大雪 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:冬至` | the solar term 冬至 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:小寒` | the solar term 小寒 | `bazi.sky.term.<name>` (the 节气 group) |
-| `bazi-solar-term:大寒` | the solar term 大寒 | `bazi.sky.term.<name>` (the 节气 group) |
-| `planet:sun` | the planet or luminary sun (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
-| `planet:moon` | the planet or luminary moon (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
-| `planet:mercury` | the planet or luminary mercury (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
-| `planet:venus` | the planet or luminary venus (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
-| `planet:mars` | the planet or luminary mars (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
-| `planet:jupiter` | the planet or luminary jupiter (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
-| `planet:saturn` | the planet or luminary saturn (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `bazi-branch:子` | group: `bazi-concept:地支` | the month branch 子 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:丑` | group: `bazi-concept:地支` | the month branch 丑 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:寅` | group: `bazi-concept:地支` | the month branch 寅 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:卯` | group: `bazi-concept:地支` | the month branch 卯 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:辰` | group: `bazi-concept:地支` | the month branch 辰 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:巳` | group: `bazi-concept:地支` | the month branch 巳 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:午` | group: `bazi-concept:地支` | the month branch 午 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:未` | group: `bazi-concept:地支` | the month branch 未 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:申` | group: `bazi-concept:地支` | the month branch 申 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:酉` | group: `bazi-concept:地支` | the month branch 酉 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:戌` | group: `bazi-concept:地支` | the month branch 戌 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-branch:亥` | group: `bazi-concept:地支` | the month branch 亥 | `bazi.sky.branch.<branch>` (the sector group) |
+| `bazi-solar-term:立春` | own | the solar term 立春 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:雨水` | group: `bazi-concept:节气` | the solar term 雨水 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:惊蛰` | group: `bazi-concept:节气` | the solar term 惊蛰 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:春分` | group: `bazi-concept:节气` | the solar term 春分 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:清明` | group: `bazi-concept:节气` | the solar term 清明 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:谷雨` | group: `bazi-concept:节气` | the solar term 谷雨 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:立夏` | group: `bazi-concept:节气` | the solar term 立夏 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:小满` | group: `bazi-concept:节气` | the solar term 小满 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:芒种` | group: `bazi-concept:节气` | the solar term 芒种 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:夏至` | group: `bazi-concept:节气` | the solar term 夏至 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:小暑` | group: `bazi-concept:节气` | the solar term 小暑 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:大暑` | group: `bazi-concept:节气` | the solar term 大暑 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:立秋` | group: `bazi-concept:节气` | the solar term 立秋 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:处暑` | group: `bazi-concept:节气` | the solar term 处暑 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:白露` | group: `bazi-concept:节气` | the solar term 白露 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:秋分` | group: `bazi-concept:节气` | the solar term 秋分 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:寒露` | group: `bazi-concept:节气` | the solar term 寒露 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:霜降` | group: `bazi-concept:节气` | the solar term 霜降 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:立冬` | group: `bazi-concept:节气` | the solar term 立冬 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:小雪` | group: `bazi-concept:节气` | the solar term 小雪 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:大雪` | group: `bazi-concept:节气` | the solar term 大雪 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:冬至` | group: `bazi-concept:节气` | the solar term 冬至 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:小寒` | group: `bazi-concept:节气` | the solar term 小寒 | `bazi.sky.term.<name>` (the 节气 group) |
+| `bazi-solar-term:大寒` | group: `bazi-concept:节气` | the solar term 大寒 | `bazi.sky.term.<name>` (the 节气 group) |
+| `planet:sun` | own | the planet or luminary sun (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+| `planet:moon` | own | the planet or luminary moon (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
