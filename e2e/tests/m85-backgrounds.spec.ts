@@ -217,9 +217,10 @@ test.describe('with the mode on', () => {
     await expect(entry(page, 'school').getByRole('heading', { level: 4 })).toHaveText(
       TEXT.chartTitle,
     );
-    // The other tabs have no entry for their method: no Background there.
+    // Another tab shows the entries of ITS method only (the built-in 八字 guide has some), never the 紫微 ones.
     await charts.getByRole('tab', { name: /八字/ }).click();
-    await expect(charts.locator('[data-background]')).toHaveCount(0);
+    await expect(charts.locator('[data-background]')).toHaveCount(1);
+    await expect(entry(page, 'school')).toHaveCount(0);
   });
 
   test('the Meaning panel of the card page is the same with the mode on and off, and holds no Background', async ({
