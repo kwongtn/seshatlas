@@ -1,0 +1,1318 @@
+# English glossary of the words the 紫微斗数 chart picture, its table and its settings use (scope ziwei).
+# Each entry says what a word is or how it is placed or counted, never what a star, palace, brightness grade, transformation or period means (SPEC 6.10, P2).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+# GENERATED once from a scratch script on 2026-11-08; edit this file by hand from now on.
+schema: seshatlas/guide-terms/v1
+guide: ziwei-glossary
+locale: en
+terms:
+  "ziwei-palace:命宫":
+    term: "命宫 (Ming Gong, life palace)"
+    aliases: [ "命宮", "Ming Gong", "life palace", "soul palace", "Ming palace" ]
+    short: "The first of the twelve palace names; the other eleven are counted from it. Its place comes from the lunar birth month and the birth hour: forward from 寅 to the month, then backward by the hour."
+    body: |
+      命宫 is number one of the twelve palace names. The other eleven follow it, going backward through the branches (寅, 丑, 子 …).
+
+      How it is placed is set out in 《紫微斗数全书》, "安身命例": start at the palace 寅 as month one and count forward to the lunar birth month; call the palace reached the 子 hour and count backward to the birth hour. That palace is the 命宫. The text's own example: born in the first month at the 子 hour, the 命宫 is at 寅.
+
+      Literally, 命 is life (the dictionary: the faculty by which a living thing lives) and 宫 is a dwelling or palace. The chart library's English word is "soul", the app's English chart shows "Life".
+
+      In a period view (大限, 流年 …) the twelve names are counted again from that period's own 命宫, so one name falls on different palaces in different views.
+
+      This entry covers the name and the counting only, not what the tradition says the palace is about.
+    see: [ "ziwei-palace:身宫", "ziwei:十二宫", "ziwei:运限" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安身命例\": how 命宫 and 身宫 are placed, with the worked case of a first-month birth at the 子 hour landing in 寅", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "大抵人命俱从寅上起正月，顺数至本生月止，又自人生月起子时逆至本生时安命，顺至本生时安身", quote_license: public-domain }
+      - { cite: "iztro documentation (紫微研习社), \"基础扫盲\" (basics and terms): the 命宫 as the start of the first 大限 and of the period views", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): character entries 命 and 宫" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the chart picture shows \"Life\"; the chart library's English name is \"soul\"" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:身宫":
+    term: "身宫 (Shen Gong, body palace)"
+    aliases: [ "身宮", "Shen Gong", "body palace" ]
+    short: "A second palace found from the same starting point as the 命宫: forward from 寅 to the birth month, then forward by the hour. It is a mark on a palace, not one of the twelve names."
+    body: |
+      身宫 is not one of the twelve palace names; it is a mark placed on one of the palaces.
+
+      《紫微斗数全书》, "安身命例", gives the count. It starts the same way as the 命宫 (from 寅 as month one forward to the birth month, then that palace is the 子 hour), and ends at the birth hour; the 命宫 is found by counting backward and the 身宫 by counting forward. The text's examples: born in the first month at the 子 hour, both are at 寅; at the 丑 hour the 命宫 turns back to 丑 and the 身宫 goes on to 卯.
+
+      The iztro documentation lists six palace names the 身宫 can fall in: 命宫, 夫妻, 财帛, 迁移, 官禄 and 福德.
+
+      Literally, 身 is the body (dictionary: the body as a whole).
+
+      This entry covers the name and the counting only, not what the tradition says the 身宫 stands for.
+    see: [ "ziwei-palace:命宫", "ziwei:身主" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安身命例\": the 身宫 is counted forward and the 命宫 backward, with the worked cases", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "大抵人命俱从寅上起正月，顺数至本生月止，又自人生月起子时逆至本生时安命，顺至本生时安身", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): section on the special palaces: the body palace appears in only six palaces", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): character entry 身: the body as a whole" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 1,200 sample charts computed with iztro 2.6.4, years 1950 to 2009: in 1,200 charts the body palace fell only in names from that list (the sample showed 命宫, 夫妻 and 官禄)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:来因宫":
+    term: "来因宫 (Lai Yin Gong, origin palace)"
+    aliases: [ "來因宮", "来因", "Lai Yin Gong", "origin palace" ]
+    short: "Another mark on the chart: the palace whose stem equals the stem of the birth year. The 子 and 丑 palaces are skipped, and the 寅 or 卯 palace with the same stem is taken instead."
+    body: |
+      The 来因宫 is a mark on one palace, not one of the twelve palace names.
+
+      How it is found: each of the twelve palaces carries a heavenly stem (see 宫干). The palace whose stem equals the stem of the birth year is the 来因宫. The iztro documentation adds that the 子 and 丑 palaces are not used for it; when the year's stem matches theirs, the 寅 and 卯 palaces carry the same stems and are taken instead. The iztro source (2.6.4) does the same: it leaves out the 子 and 丑 palaces and marks the palace whose stem equals the birth-year stem.
+
+      Literally, 来因 is "origin, cause" (dictionary: the reason something came about). The chart library's English word is "origin".
+
+      The only sources for this term are the iztro documentation and code. It does not occur in the Wikisource text of 《紫微斗数全书》, so there is no classical source for it here.
+    see: [ "ziwei:宫干", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): \"来因宫如何找？\": the palace holding the birth-year stem; 子 and 丑 are not used", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/astro/astro.ts (MIT): in bySolar(), isOriginalPalace excludes the 子 and 丑 palaces and requires the palace stem to equal the birth-year stem", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 来因: the reason, the cause" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 1,200 sample charts computed with iztro 2.6.4, years 1950 to 2009: in 1,200 charts every chart had exactly one origin palace" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:兄弟":
+    term: "兄弟 (Xiongdi, siblings)"
+    aliases: [ "兄弟宫", "Xiongdi" ]
+    short: "One of the twelve palace names, number 2 in the order; literally \"brothers\". English charts show \"siblings\"."
+    body: |
+      兄弟 is number 2 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "brothers", elder and younger (the Ministry of Education dictionary).
+
+      The chart library shows "siblings" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 兄弟: of male siblings, the one born first is 兄, the one born later 弟" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:夫妻":
+    term: "夫妻 (Fuqi, spouse)"
+    aliases: [ "夫妻宫", "Fuqi", "妻妾" ]
+    short: "One of the twelve palace names, number 3 in the order; literally \"husband and wife\". English charts show \"spouse\"."
+    body: |
+      夫妻 is number 3 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "husband and wife" (the Ministry of Education dictionary, Wiktionary).
+
+      The Wikisource text of 《紫微斗數全書》 writes 妻妾 here, which Wiktionary glosses as the wives and concubines of a man.
+
+      The chart library shows "spouse" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 夫妻: the two sides of a marriage" }
+      - { cite: "English Wiktionary: entries 夫妻 and 妻妾" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:子女":
+    term: "子女 (Zinv, children)"
+    aliases: [ "子女宫", "Zinv" ]
+    short: "One of the twelve palace names, number 4 in the order; literally \"sons and daughters\". English charts show \"children\"."
+    body: |
+      子女 is number 4 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "sons and daughters", that is, children (the Ministry of Education dictionary).
+
+      The chart library shows "children" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 子女: sons and daughters" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:财帛":
+    term: "财帛 (Caibo, wealth)"
+    aliases: [ "财帛宫", "Caibo" ]
+    short: "One of the twelve palace names, number 5 in the order; literally \"wealth, money\". English charts show \"wealth\"."
+    body: |
+      财帛 is number 5 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "wealth and cloth", used for money and wealth in general; 帛 is cloth, which Wiktionary says was once used as currency.
+
+      The chart library shows "wealth" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "English Wiktionary: entry 財帛: wealth, money; etymology from the ancient use of cloth as currency" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 財帛: money and cloth, in general wealth" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:疾厄":
+    term: "疾厄 (Ji'e, health)"
+    aliases: [ "疾厄宫", "Ji'e" ]
+    short: "One of the twelve palace names, number 6 in the order; literally \"illness and hardship\". English charts show \"health\"."
+    body: |
+      疾厄 is number 6 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "illness and hardship": 疾 is illness and 厄 is calamity or difficulty (looked up character by character in the Ministry of Education dictionary; no entry for the compound was found).
+
+      The chart library shows "health" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): character entries 疾 (illness) and 厄 (calamity, difficulty); no entry for the compound" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:迁移":
+    term: "迁移 (Qianyi, surface)"
+    aliases: [ "迁移宫", "Qianyi" ]
+    short: "One of the twelve palace names, number 7 in the order; literally \"to move, to relocate\". English charts show \"surface\"."
+    body: |
+      迁移 is number 7 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "to move, to relocate" (Wiktionary, the Ministry of Education dictionary).
+
+      The chart library shows "surface" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "English Wiktionary: entry 遷移: to move; to relocate" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 遷移: to shift or move" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:仆役":
+    term: "仆役 (Puyi, friends)"
+    aliases: [ "仆役宫", "Puyi", "奴仆", "交友" ]
+    short: "One of the twelve palace names, number 8 in the order; literally \"servant\". English charts show \"friends\"."
+    body: |
+      仆役 is number 8 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "servant" (Wiktionary, the Ministry of Education dictionary).
+
+      The Wikisource text of 《紫微斗數全書》 writes 奴僕; the Chinese Wikipedia article also lists 交友宫 as another name.
+
+      The chart library shows "friends" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "English Wiktionary: entries 僕役 and 奴僕: servant, lackey" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 僕役: a servant" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): section on the twelve palaces: 奴僕宮, also called 僕役宮 and 交友宮", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:官禄":
+    term: "官禄 (Guanlu, career)"
+    aliases: [ "官禄宫", "Guanlu", "事业" ]
+    short: "One of the twelve palace names, number 9 in the order; literally \"official position and salary\". English charts show \"career\"."
+    body: |
+      官禄 is number 9 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "official position and salary" (Wiktionary, the Ministry of Education dictionary).
+
+      The Chinese Wikipedia article lists 事业宫 as another name.
+
+      The chart library shows "career" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "English Wiktionary: entry 官祿: position and salary" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 官祿: an official's pay" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): section on the twelve palaces: 官祿宮, also called 事業宮", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:田宅":
+    term: "田宅 (Tianzhai, property)"
+    aliases: [ "田宅宫", "Tianzhai" ]
+    short: "One of the twelve palace names, number 10 in the order; literally \"fields and dwellings\". English charts show \"property\"."
+    body: |
+      田宅 is number 10 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "fields and dwellings": 田 is land and 宅 is a residence (looked up character by character in the Ministry of Education dictionary; no entry for the compound was found).
+
+      The chart library shows "property" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): character entries 田 (land) and 宅 (dwelling); no entry for the compound" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:福德":
+    term: "福德 (Fude, spirit)"
+    aliases: [ "福德宫", "Fude", "福寿" ]
+    short: "One of the twelve palace names, number 11 in the order; literally \"fortune and merit\". English charts show \"spirit\"."
+    body: |
+      福德 is number 11 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "fortune and merit": the dictionary says it first meant good fortune and meritorious acts, and in Buddhist texts the benefit gained from good deeds; Wiktionary glosses it "merit; virtue".
+
+      The Chinese Wikipedia article lists 福寿宫 as another name.
+
+      The chart library shows "spirit" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 福德" }
+      - { cite: "English Wiktionary: entry 福德: merit; virtue" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): section on the twelve palaces: 福德宮, also called 福壽宮", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:父母":
+    term: "父母 (Fumu, parents)"
+    aliases: [ "父母宫", "Fumu", "相貌" ]
+    short: "One of the twelve palace names, number 12 in the order; literally \"father and mother\". English charts show \"parents\"."
+    body: |
+      父母 is number 12 of the twelve palace names. Counting starts at the 命宫 and runs backward through the branches (寅, 丑, 子 …): 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. On the chart the word 宫 is usually left off.
+
+      The characters mean "father and mother" (the Ministry of Education dictionary).
+
+      The Chinese Wikipedia article lists 相貌宫 as another name.
+
+      The chart library shows "parents" in English charts. That is a free translation; the Chinese name is the standard one.
+
+      This entry glosses the name only. What the tradition says the palace is about is interpretation and is not given here.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\" lists the twelve names in order and says all charts, male or female, are laid out backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the twelve palaces sit on fixed branch positions while the names move with the person; all names but 命宫 are usually written without 宫", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 父母: father and mother" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): section on the twelve palaces: 父母宮, also called 相貌宮", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the English palace words are the chart library's free translation (iztro 2.6.4, en-US palace names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化禄":
+    term: "化禄 (Hua Lu)"
+    aliases: [ "禄", "化禄", "Hua Lu", "Hua Lu (A)" ]
+    short: "One of the four 四化 labels, number 1 in the fixed order 禄, 权, 科, 忌. It is a mark set on one star; which star carries it comes from a table keyed by a heavenly stem."
+    body: |
+      化禄, short form 禄, is number 1 of the four 四化 names. Their fixed order is 化禄, 化权, 化科, 化忌.
+
+      It is a mark that sits on a star; it takes no palace of its own. Which star carries it is looked up in the 四化 table by a heavenly stem: the stem of the birth year, of a period (大限, 流年 …) or of a palace. In this app the table is data in the built-in chart-data pack, and schools do not all agree on it; see 四化.
+
+      In English charts the four marks are written A, B, C and D (A = 化禄, B = 化权, C = 化科, D = 化忌). "Hua Lu" is the pinyin the app's catalog uses.
+
+      This entry covers the name and the order only, not what the mark means.
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro documentation, \"四化\" (the four transformations): the section on 化禄: it is called 禄 for short and attaches to another star", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安禄权科忌四星变化诀\": the four stars are fixed by the birth-year stem", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): transformations.yaml is keyed by stem and lists the four stars in the order 禄, 权, 科, 忌" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the catalog entry charts.zw.legend: the English marks A to D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化权":
+    term: "化权 (Hua Quan)"
+    aliases: [ "权", "化权", "Hua Quan", "Hua Quan (B)" ]
+    short: "One of the four 四化 labels, number 2 in the fixed order 禄, 权, 科, 忌. It is a mark set on one star; which star carries it comes from a table keyed by a heavenly stem."
+    body: |
+      化权, short form 权, is number 2 of the four 四化 names. Their fixed order is 化禄, 化权, 化科, 化忌.
+
+      It is a mark that sits on a star; it takes no palace of its own. Which star carries it is looked up in the 四化 table by a heavenly stem: the stem of the birth year, of a period (大限, 流年 …) or of a palace. In this app the table is data in the built-in chart-data pack, and schools do not all agree on it; see 四化.
+
+      In English charts the four marks are written A, B, C and D (A = 化禄, B = 化权, C = 化科, D = 化忌). "Hua Quan" is the pinyin the app's catalog uses.
+
+      This entry covers the name and the order only, not what the mark means.
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro documentation, \"四化\" (the four transformations): the section on 化权: it is called 权 for short and attaches to another star", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安禄权科忌四星变化诀\": the four stars are fixed by the birth-year stem", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): transformations.yaml is keyed by stem and lists the four stars in the order 禄, 权, 科, 忌" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the catalog entry charts.zw.legend: the English marks A to D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化科":
+    term: "化科 (Hua Ke)"
+    aliases: [ "科", "化科", "Hua Ke", "Hua Ke (C)" ]
+    short: "One of the four 四化 labels, number 3 in the fixed order 禄, 权, 科, 忌. It is a mark set on one star; which star carries it comes from a table keyed by a heavenly stem."
+    body: |
+      化科, short form 科, is number 3 of the four 四化 names. Their fixed order is 化禄, 化权, 化科, 化忌.
+
+      It is a mark that sits on a star; it takes no palace of its own. Which star carries it is looked up in the 四化 table by a heavenly stem: the stem of the birth year, of a period (大限, 流年 …) or of a palace. In this app the table is data in the built-in chart-data pack, and schools do not all agree on it; see 四化.
+
+      In English charts the four marks are written A, B, C and D (A = 化禄, B = 化权, C = 化科, D = 化忌). "Hua Ke" is the pinyin the app's catalog uses.
+
+      This entry covers the name and the order only, not what the mark means.
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro documentation, \"四化\" (the four transformations): the section on 化科: it is called 科 for short and attaches to another star", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安禄权科忌四星变化诀\": the four stars are fixed by the birth-year stem", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): transformations.yaml is keyed by stem and lists the four stars in the order 禄, 权, 科, 忌" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the catalog entry charts.zw.legend: the English marks A to D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化忌":
+    term: "化忌 (Hua Ji)"
+    aliases: [ "忌", "化忌", "Hua Ji", "Hua Ji (D)" ]
+    short: "One of the four 四化 labels, number 4 in the fixed order 禄, 权, 科, 忌. It is a mark set on one star; which star carries it comes from a table keyed by a heavenly stem."
+    body: |
+      化忌, short form 忌, is number 4 of the four 四化 names. Their fixed order is 化禄, 化权, 化科, 化忌.
+
+      It is a mark that sits on a star; it takes no palace of its own. Which star carries it is looked up in the 四化 table by a heavenly stem: the stem of the birth year, of a period (大限, 流年 …) or of a palace. In this app the table is data in the built-in chart-data pack, and schools do not all agree on it; see 四化.
+
+      In English charts the four marks are written A, B, C and D (A = 化禄, B = 化权, C = 化科, D = 化忌). "Hua Ji" is the pinyin the app's catalog uses.
+
+      This entry covers the name and the order only, not what the mark means.
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro documentation, \"四化\" (the four transformations): the section on 化忌: it is called 忌 for short and attaches to another star", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安禄权科忌四星变化诀\": the four stars are fixed by the birth-year stem", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): transformations.yaml is keyed by stem and lists the four stars in the order 禄, 权, 科, 忌" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the catalog entry charts.zw.legend: the English marks A to D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:十二宫":
+    term: "十二宫 (Shi Er Gong, the twelve palaces)"
+    aliases: [ "十二宮", "十二垣", "twelve palaces", "Shi Er Gong" ]
+    short: "The twelve cells around the chart, fixed to the twelve branches. Cell positions are the same for everyone; the names are counted from the 命宫, so a name lands on a different cell in each chart."
+    body: |
+      Around the chart there are twelve cells, the twelve palaces. Each cell is tied to one earthly branch, so its place is fixed: in the iztro documentation's diagram 巳, 午, 未 and 申 run along the top, 寅, 丑, 子 and 亥 along the bottom, 辰 and 卯 sit on the left and 酉 and 戌 on the right. The large cell in the middle is the 中宫, where a summary is written.
+
+      A palace can be called in two ways: by branch ("the 卯 palace"), which is the same place in every chart, or by name ("the 财帛 palace"), which moves from chart to chart.
+
+      The twelve names, in order, are 命宫, 兄弟, 夫妻, 子女, 财帛, 疾厄, 迁移, 仆役, 官禄, 田宅, 福德, 父母. 《紫微斗数全书》, "安十二宫例", says the palaces are laid out backward for everyone, male or female, from the 命宫 to the 父母. Apart from 命宫, the word 宫 is often dropped from the name.
+
+      In a period view the names are counted again from that period's own 命宫; the twelve cells stay the same.
+
+      This entry covers the cells and the order of the names, not what each palace is traditionally about.
+    see: [ "ziwei-palace:命宫", "ziwei:宫干", "ziwei:三方四正" ]
+    sources:
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the opening sections: the layout diagram and the two ways of naming a palace", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"星盘介绍\" (the chart): \"认识星盘\": the twelve cells around the edge, and the 中宫 in the middle", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安十二宫例\": the order of the twelve names, laid out backward for all", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "男女俱从逆转切忌莫顺去", quote_license: public-domain }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the list of palace names in the section on the twelve palaces", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:宫干":
+    term: "宫干 (Gong Gan, palace stem)"
+    aliases: [ "宮干", "palace stem", "Gong Gan" ]
+    short: "The heavenly stem each palace carries. The 寅 palace's stem comes from the birth-year stem, then one stem is added per palace going forward. The origin palace and 飞化 use it."
+    body: |
+      Each of the twelve palaces carries a heavenly stem, and with its branch this makes the palace's own stem-branch pair.
+
+      The rule is the "起五行寅例" (the old books also call it the verse for fixing the 寅 head): for birth years 甲 and 己 the 寅 palace is 丙寅; for 乙 and 庚 it is 戊寅; for 丙 and 辛 it is 庚寅; for 丁 and 壬 it is 壬寅; for 戊 and 癸 it is 甲寅. After that the stem advances one place per palace: 丙寅 is followed by 丁卯, 戊辰 and so on, to the 子 and 丑 palaces.
+
+      The palace stem has two uses: finding the origin palace (the palace whose stem equals the birth-year stem) and 飞化 (looking up the 四化 table with a palace's stem).
+
+      This entry covers how the stem is obtained only.
+    see: [ "ziwei-palace:来因宫", "ziwei:飞化", "ziwei:干支" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"起五行寅例\" and the worked example in \"安身命例\" (a 甲-year birth: 丙寅, 丁卯 …)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲己之岁起丙寅，乙庚之岁起戊寅，丙辛之岁起庚寅，丁壬之岁起壬寅，戊癸之岁起甲寅。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"1. 定寅首诀\"", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation (紫微研习社), \"基础扫盲\" (basics and terms): the term \"宫干: the heavenly stem of a palace\"", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/astro/astro.ts (MIT): in bySolar() each palace stem advances by one from the 寅 palace", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:三方四正":
+    term: "三方四正 (San Fang Si Zheng, the surrounding palaces)"
+    aliases: [ "三方四正", "San Fang Si Zheng", "对宫", "三合位", "四正位", "本宫", "opposite palace", "trine palaces" ]
+    short: "A palace together with the three palaces in a fixed geometric relation to it: the palace itself, the one directly opposite, and the two palaces four steps away on either side."
+    body: |
+      三方四正 names four palaces:
+
+      - the 本宫: the palace being looked at, any of the twelve;
+      - the 对宫 (also 四正位): the palace six steps away, directly opposite on the chart, whose branch clashes with the 本宫's; the 对宫 of 寅 is 申;
+      - the 三合宫 (also 三方位): the two palaces reached by counting four steps either way from the 本宫; their branches belong to the same three-branch group as the 本宫's (申子辰, 亥卯未, 寅午戌, 巳酉丑); the 三合宫 of 申 are 子 and 辰.
+
+      Counted by name it comes out the same: for the 命宫 the 对宫 is the 迁移 and the two 三合宫 are the 财帛 and the 官禄 (as the iztro documentation lists them).
+
+      The phrase 三方四正 already occurs several times in the Wikisource text of 《紫微斗数全书》; the geometry above is the iztro documentation's explanation, and the old text gives no definition of it.
+
+      This entry covers the positions only, not how the palaces are said to affect one another.
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "iztro documentation (紫微研习社), \"基础扫盲\" (basics and terms): the terms 本宫, 对宫, 三合位, 四正位 and 三方四正", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"宫位知识\" (the palaces): the section \"三方四正\": 本宫, 对宫 (the branch clash), 三合宫 (the three-branch group), with the examples 寅–申 and 申–子/辰", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"星盘介绍\" (the chart): \"看三方四正\": for the 命宫 they are 迁移, 官禄 and 财帛", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 1 (Chinese Wikisource transcription, public domain): the phrase 三方四正 occurs in several places in vol. 1 (a line using it carries value words, so it is not quoted here)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:主星":
+    term: "主星 (Zhu Xing, major stars)"
+    aliases: [ "主星", "十四主星", "正曜", "十四正曜", "major stars", "Zhu Xing", "main stars" ]
+    short: "One of the three kinds of star on the chart: fourteen stars in two groups, six in the 紫微 chain and eight in the 天府 chain. Each chain starts at a lead star and the others follow at fixed intervals."
+    body: |
+      The 主星 are one of the three kinds of star on the chart (the other two are the 辅星 and the 杂曜). There are fourteen, also called the 十四正曜.
+
+      They form two chains:
+      - the 紫微 chain, six stars: 紫微, 天机, 太阳, 武曲, 天同, 廉贞;
+      - the 天府 chain, eight stars: 天府, 太阴, 贪狼, 巨门, 天相, 天梁, 七杀, 破军.
+
+      Each chain hangs from a lead star. First 紫微's palace is found from the 五行局 and the lunar birth day; 天府 sits in the palace opposite it across the line from 寅 to 申. The other five 紫微-chain stars then follow 紫微 going backward through the branches, and the other seven 天府-chain stars follow 天府 going forward, at fixed gaps (given in each star's entry). 《紫微斗数全书》, "安南北斗诸星诀", records the layout as a rhyme.
+
+      A palace may hold no 主星 (it is then called a 空宫), or one, or several.
+
+      This entry covers the category and the placing only, not the nature of any star.
+    see: [ "ziwei:辅星", "ziwei:杂曜", "ziwei:五行局", "ziwei-star:紫微", "ziwei-star:天府" ]
+    sources:
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: also called 十四正曜; six in the 紫微 team, eight in the 天府 team", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the placing rhyme for both chains", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 2.6.4 source, src/star/location.ts (MIT): getStartIndex(): 紫微 from the 五行局 and the lunar day; the comment says 天府 is opposite 紫微 and its index is 12 minus 紫微's", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the lists in the section on the major stars and the layout in the section on placing them", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gaps of both chains held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:辅星":
+    term: "辅星 (Fu Xing, auxiliary stars)"
+    aliases: [ "輔星", "十四辅星", "minor stars", "auxiliary stars", "Fu Xing" ]
+    short: "One of the three kinds of star on the chart; the app's list has fourteen. Each is placed from a fixed start and direction using the lunar birth month, the birth hour, or the birth-year stem or branch."
+    body: |
+      The 辅星 are one of the three kinds of star on the chart. The app's fourteen: 左辅, 右弼, 文昌, 文曲, 天魁, 天钺, 禄存, 天马, 擎羊, 陀罗, 火星, 铃星, 地空, 地劫.
+
+      How they are placed (each is a fixed starting palace plus one counted quantity; "forward" and "backward" follow the branch order 子 丑 寅 …):
+      - 左辅: from 辰 as month one, forward to the birth month. 右弼: from 戌 as month one, backward.
+      - 文曲: from 辰 as the 子 hour, forward to the birth hour. 文昌: from 戌 as the 子 hour, backward.
+      - 天魁, 天钺 and 禄存: a fixed table keyed by the birth-year stem gives the palace.
+      - 擎羊: one palace after 禄存; 陀罗: one palace before it.
+      - 天马: from the three-branch group of the birth-year branch (寅午戌, 申子辰, 巳酉丑, 亥卯未).
+      - 火星 and 铃星: the birth-year branch's group gives a starting palace, then count forward from the 子 hour to the birth hour.
+      - 地劫: from 亥 as the 子 hour, forward to the birth hour. 地空: from 亥, backward.
+
+      The 全书 calls 地空 by the name 天空 ("天空地劫诀"); iztro says 地空 to keep it apart from the 杂曜 天空.
+
+      The sources do not agree in every table. For 天魁 and 天钺 in 丙 and 丁 years, the Wikisource text of the 全书 reads "丙丁猪狗位" while iztro's verse reads "丙丁之年亥酉". This entry covers the category and the placing only, not the nature of any star.
+    see: [ "ziwei:主星", "ziwei:杂曜", "ziwei:亮度" ]
+    sources:
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): auxiliary-stars.yaml: fourteen placement rules (start, counted quantity, direction, stem tables)" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): the placing verses for 文昌文曲, 左辅右弼, 天魁天钺, 禄存, 擎羊陀罗, 火铃, 天空地劫 and 天马", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "左辅正月起于辰，顺逢生月是贵方，右弼正月宫寻戌，逆至正月便调停。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): verses 13 to 17 (辅弼, 昌曲, 空劫, 魁钺, 禄羊陀, 天马, 火铃)", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/star/location.ts (MIT): the verse comments of location.ts for each of these stars", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安天魁天钺诀\": 丙丁 reads \"猪狗位\", unlike iztro's verse \"丙丁之年亥酉\"", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲戊庚牛羊，乙己鼠猴乡，六辛逢虎马，壬癸免蛇藏，丙丁猪狗位", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the list of fourteen in the section on the 輔星 is the same", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:杂曜":
+    term: "杂曜 (Za Yao, other stars)"
+    aliases: [ "雜曜", "杂星", "other stars", "minor stars", "Za Yao" ]
+    short: "The third kind of star on the chart: numerous, each with its own placing rule from the birth month, day, hour, or year stem or branch. Sources list different sets."
+    body: |
+      The 杂曜 are one of the three kinds of star on the chart: most stars that are neither 主星 nor 辅星 are filed here.
+
+      The app's default placement has 38 of them, among them 红鸾, 天喜, 天姚, 咸池, 解神, 三台, 八座, 天刑, 阴煞, 孤辰 and 寡宿. Each has its own rule, built from the lunar month, the lunar day, the hour, the birth-year stem, the birth-year branch or the stem-branch pair, or from the palace of the 命宫, the 身宫 or another star, plus or minus a few palaces. The built-in pack file minor-stars.yaml writes every rule as data.
+
+      The sources do not agree on the set. The iztro documentation counts 37 杂曜 (and treats 年解, the yearly form of 解神, as a moving star); the Chinese Wikipedia article lists 34 names; the app's default placement has 38.
+
+      This entry covers the category and what the placing rests on, not the nature of any star.
+    see: [ "ziwei:主星", "ziwei:辅星", "ziwei:流曜" ]
+    sources:
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): minor-stars.yaml: 38 rules and their starts (命宫, 身宫, month, day, hour, year stem, year branch, year pair, another star)" }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the 37 杂曜, and the section on 流曜 that explains 年解", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on the 雜曜 lists 34 names", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): verses 18 to 40 (红鸾天喜, 三台八座, 天刑天姚, 孤辰寡宿 and others)", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:五行局":
+    term: "五行局 (Wu Xing Ju, five-element class)"
+    aliases: [ "五行局", "局", "水二局", "木三局", "金四局", "土五局", "火六局", "five-element class", "Wu Xing Ju" ]
+    short: "One of five classes: 水二局, 木三局, 金四局, 土五局, 火六局. It comes from the stem and branch of the 命宫 through the 纳音 table; the number is the age at which the first 大限 begins and is also used to find 紫微."
+    body: |
+      There are five 五行局: 水二局, 木三局, 金四局, 土五局 and 火六局. Each name is an element followed by a number.
+
+      How it is found: take the heavenly stem and earthly branch of the 命宫 and look the pair up in the 纳音 table of the sixty stem-branch pairs (every two consecutive pairs share one 纳音 element). That element is the class's element. 《紫微斗数全书》, "安身命例", works a case: a birth in a 甲 year with the 命宫 at 寅 gives the pair 丙寅; 丙寅 and 丁卯 are 炉中火, so the class is the fire class.
+
+      The number has two uses:
+      - It is the nominal age at which the first 大限 begins. The class tables for placing 紫微 in 《紫微斗数全书》 carry lines such as "坎水宫中二岁行 … 生逢木宫三岁起"; in the app a 水二局 chart's first 大限 starts at age 2, 木三局 at 3, 金四局 at 4, 土五局 at 5 and 火六局 at 6.
+      - With the lunar birth day it decides which palace 紫微 sits in (the book has a table by day for each class).
+
+      This entry covers the name and where it comes from, not what a class means.
+    see: [ "ziwei:大限", "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安身命例\": the worked case ending in \"丙寅丁卯炉中火 … 火局\"; the verses before the class tables", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "如甲生人安命在寅却起甲己之年丙为首，是丙寅丁卯炉中火，却去火局寻某日生期起紫微帝王", quote_license: public-domain }
+      - { cite: "iztro documentation (紫微研习社), \"基础扫盲\" (basics and terms): the section on the 五行局: the five names and the first-decade age", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"12. 定五行局诀\"", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/star/location.ts (MIT): getStartIndex(): the class number divides the lunar day to place 紫微", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 1,200 sample charts computed with iztro 2.6.4, years 1950 to 2009: in 1,200 charts the five classes started the first 大限 at ages 2, 3, 4, 5 and 6" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:命主":
+    term: "命主 (Ming Zhu, soul star)"
+    aliases: [ "命主星", "soul star", "Ming Zhu" ]
+    short: "A star name shown in the chart summary, found by looking up the branch of the 命宫 in a fixed table: 子 贪狼, 丑 and 亥 巨门, 寅 and 戌 禄存, 卯 and 酉 文曲, 辰 and 申 廉贞, 巳 and 未 武曲, 午 破军."
+    body: |
+      命主 is a star name shown in the chart summary. It is not read from where a star sits; it comes from a fixed table keyed by an earthly branch:
+
+      - 子: 贪狼; 丑 and 亥: 巨门; 寅 and 戌: 禄存; 卯 and 酉: 文曲; 辰 and 申: 廉贞; 巳 and 未: 武曲; 午: 破军.
+
+      Which branch is looked up depends on the school. The app's default (the common school) uses the branch of the palace that holds the 命宫; with the Zhongzhou algorithm it uses the birth-year branch instead (as the iztro documentation says). The table appears in 《紫微斗数全书》 under "安命主" and in iztro's "安命主诀", and the two agree.
+
+      This entry covers how the star name is found, not what the 命主 means.
+    see: [ "ziwei:身主", "ziwei:中州派" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安命主\": the star for each branch", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "贪狼子宫，巨门丑亥宫，禄存寅戌宫，文曲卯酉宫，廉真申辰宫，武曲巳未宫，破军午宫", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"6. 安命主诀\" and its note: the 命宫 branch by default, the birth-year branch for Zhongzhou", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/astro/astro.ts (MIT): bySolar(): the soul star is taken from the 命宫 branch (the year branch for the zhongzhou algorithm)", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 1,200 sample charts computed with iztro 2.6.4, years 1950 to 2009: in 1,200 charts the pairing of 命宫 branch and soul star matched the table every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:身主":
+    term: "身主 (Shen Zhu, body star)"
+    aliases: [ "身主星", "body star", "Shen Zhu" ]
+    short: "The second star name in the chart summary, found by looking up the birth-year branch in a fixed table: 子 and 午 火星, 丑 and 未 天相, 寅 and 申 天梁, 卯 and 酉 天同, 辰 and 戌 文昌, 巳 and 亥 天机."
+    body: |
+      身主 is the second star name shown in the chart summary. It also comes from a fixed table keyed by an earthly branch, here the branch of the birth year:
+
+      - 子 and 午: 火星; 丑 and 未: 天相; 寅 and 申: 天梁; 卯 and 酉: 天同; 辰 and 戌: 文昌; 巳 and 亥: 天机.
+
+      For 子 and 午 the old text reads "火玲星", which could mean 火星 alone or 火星 and 铃星. The iztro documentation says the verse differs between sources and that the library sets the body star of 子 and 午 years to 火星; the app follows the library.
+
+      The table appears in 《紫微斗数全书》 under "安身主" and in iztro's "安身主诀".
+
+      This entry covers how the star name is found, not what the 身主 means.
+    see: [ "ziwei:命主", "ziwei-palace:身宫" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安身主\": the star for each branch; 子 and 午 read \"火玲星\"", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "子午人火玲星，丑未人天相星，寅申人天梁星，卯酉人天同星，辰戌人文昌星，巳亥人天机星", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"7. 安身主诀\" and its note: the verse differs between sources, 子 and 午 are both set to 火星", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro 2.6.4 source, src/astro/astro.ts (MIT): bySolar(): the body star is taken from the birth-year branch", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 1,200 sample charts computed with iztro 2.6.4, years 1950 to 2009: in 1,200 charts the pairing of year branch and body star matched the table every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:亮度":
+    term: "亮度 (Liang Du, brightness)"
+    aliases: [ "庙旺", "庙旺得利平不陷", "星曜亮度", "brightness", "Liang Du" ]
+    short: "A label beside some stars in some palaces. The app uses seven words, bright to dim: 庙, 旺, 得, 利, 平, 不, 陷. It is looked up in a table, and schools' tables differ."
+    body: |
+      亮度 is a word set beside some stars. The app uses seven words, in order from bright to dim: 庙, 旺, 得, 利, 平, 不, 陷. The iztro documentation says 庙 is the brightest and 陷 the dimmest.
+
+      Which word is shown comes from a table of star by palace: one row per star and one cell for each of the twelve palaces. The built-in pack file brightness.yaml has 20 rows: the fourteen 主星 plus 文昌, 文曲, 火星, 铃星, 擎羊 and 陀罗 (擎羊 and 陀罗 have no label in some palaces). Other stars carry no brightness.
+
+      There is no single table. The iztro documentation says schools define brightness differently: some use four grades (庙, 旺, 利, 陷), others the seven above. The Wikisource text of 《紫微斗数全书》, in its passages that go star by star through the palaces, uses phrases such as 入庙, 旺地, 得地 and 陷地; no single seven-grade table appears in the volumes read. The app lets a chart-data pack replace the table.
+
+      This entry covers the words and how the table is built, not what any grade implies for a star.
+    see: [ "ziwei:主星", "ziwei:辅星", "ziwei:流派" ]
+    sources:
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on brightness: 庙 brightest, 陷 dimmest; four grades in some schools, seven in others; and the table", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): brightness.yaml: 20 star rows by 12 palaces with the seven labels; a tilde means none" }
+      - { cite: "iztro documentation, \"配置和插件\" (configuration): the opening: schools differ somewhat in 四化 and brightness; a config can replace the brightness table", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《紫微斗數全書》 vol. 1 (Chinese Wikisource transcription, public domain): the vol. 1 passages that go star by star use 入庙, 旺地, 得地 and 陷地; no seven-grade table was found", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08", quote: "要看得垣失垣，專論入廟失廟。", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:四化":
+    term: "四化 (Si Hua, the four transformations)"
+    aliases: [ "四化星", "化曜", "禄权科忌", "four transformations", "Si Hua", "four mutagens" ]
+    short: "Four marks in a fixed order: 化禄, 化权, 化科, 化忌, each set on one star. Which star carries which mark is looked up by heavenly stem. The table is pack data and schools do not all agree on it."
+    body: |
+      四化 is four marks: 化禄, 化权, 化科 and 化忌, short forms 禄, 权, 科 and 忌. They are not four new stars; they are marks set on stars already on the chart.
+
+      Which star carries which mark is looked up in a "四化 table" by heavenly stem: one row per stem, giving in order the four stars that take 禄, 权, 科 and 忌. The stem can be one of three kinds:
+      - the stem of the birth year (the birth-year 四化);
+      - the stem of a period (大限, 流年, 流月, 流日 and 流时 each have a set);
+      - the stem of a palace (the palace 四化, which is 飞化).
+
+      In the app the table is data in the built-in pack file transformations.yaml and another pack can replace it. The built-in one is the table iztro implements; the iztro documentation says it follows 《紫微斗数全书》, calls it the southern school's table, and says that schools differ on a few stems. The difference is real. For example, the verse for 壬 in the Wikisource text of the 全书 reads "壬梁紫府武宿是", with 府 in the third place, while the app's table has 左辅 in the third place (化科) for 壬; the comparison table in the Chinese Wikipedia article likewise shows 《紫微斗数全集》 and the 全书 written differently at 庚 and 壬.
+
+      This entry covers how the marks are built and where the table comes from, not what the 四化 mean.
+    see: [ "ziwei-hua:化禄", "ziwei-hua:化权", "ziwei-hua:化科", "ziwei-hua:化忌", "ziwei:飞化", "ziwei:流派" ]
+    sources:
+      - { cite: "iztro documentation, \"四化\" (the four transformations): the opening and the stem table: the marks attach to other stars; period and palace kinds; schools differ; the table is the southern one", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安禄权科忌四星变化诀\": the four stars by birth-year stem; the line for 壬 reads 梁紫府武", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "壬梁紫府武宿是，癸破巨阴贪狼停。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the comparison table in the section on placing the 四化: 《紫微斗數全集》 and 《紫微斗數全書》 differ on the 庚 and 壬 rows (a pointer only)", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): transformations.yaml, its source note (\"Other schools differ in a few stems\"), and docs/CHART-DATA-PACKS.md", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:飞化":
+    term: "飞化 (Fei Hua, flying transformations)"
+    aliases: [ "飛化", "宫干飞化", "飞星", "flying transformations", "Fei Hua", "flying stars" ]
+    short: "Looking up the 四化 table with a palace's stem to get four stars, then finding the palace each star sits in: the 化禄, 化权, 化科 and 化忌 of that palace \"fly\" to those palaces."
+    body: |
+      飞化 is a way of using palace stems to work out the 四化:
+
+      1. take a palace's stem (see 宫干);
+      2. look that stem up in the 四化 table, which gives the four stars that take 禄, 权, 科 and 忌;
+      3. each of those four stars sits in some palace; when palace A's stem puts 化禄 on a star in palace B, one says A's 化禄 "flies" to B.
+
+      In the chart picture, once a palace is pinned, four lines are drawn from it to those four palaces.
+
+      飞化 uses the same 四化 table, so the differences between schools' tables apply to it as well. The Chinese Wikipedia article lists the approach built on palace-stem transformations as a system of its own (the flying-star or flying-palace system), says it is not found in the old books, and names the Liang school of 梁若瑜 as one representative.
+
+      This entry covers how the connecting lines are worked out, not what they mean.
+    see: [ "ziwei:四化", "ziwei:宫干" ]
+    sources:
+      - { cite: "iztro documentation, \"四化\" (the four transformations): the section on the flying-star system: palace A's stem makes a star in palace B take a mark, and A \"flies\" it to B", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on schools, the flying-star system: built on palace-stem transformation, not found in old books, represented by 梁若瑜's Liang school", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the catalog entry charts.zw.fly: the lines from the pinned palace" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:运限":
+    term: "运限 (Yun Xian, periods)"
+    aliases: [ "運限", "本命", "流年", "periods", "Yun Xian", "horoscope periods" ]
+    short: "The time layers laid over the birth chart: 大限, 小限, 流年, 流月, 流日, 流时. Each layer counts the twelve palace names again for its stretch of time and brings its own moving stars and 四化."
+    body: |
+      运限 are the time layers laid over the birth chart. The app offers:
+      - 大限: a ten-year stretch;
+      - 小限: one palace per year, counted by nominal age;
+      - 流年: one year;
+      - 流月: one month;
+      - 流日: one day;
+      - 流时: one double hour.
+
+      The iztro documentation says the tradition has still finer layers (流分, 流秒) but that the library offers none beyond 流时; the app is the same.
+
+      Each layer takes one palace among the twelve cells of the birth chart as its own 命宫 and counts the twelve palace names again from there. Apart from 小限, each layer also brings its own moving stars and 四化 (the 小限 has no moving stars of its own; its 四化 is worked out from the stem of the palace it sits in).
+
+      How 流日 and 流时 are laid out: 流日 starts at the palace of the 流月's start, counting the first day there and going forward one palace a day to the end of the month; 流时 starts at the palace of the day, counts the 子 hour there, and goes forward one palace per double hour.
+
+      This entry covers the names and the counting only, not what any stretch of time means.
+    see: [ "ziwei:大限", "ziwei:小限", "ziwei:流年", "ziwei:流月", "ziwei:流曜" ]
+    sources:
+      - { cite: "iztro documentation, \"运限\" (developer reference): the preface: 大限, 小限, 流年, 流月, 流日 and 流时 are offered; the 小限 has no moving stars and takes its 四化 from the palace stem", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"运限\" (the periods): \"运限的分类\": the layers, and the finer ones the tradition has", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"46. 定流日\" and \"47. 定流时\"", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the chart catalog: the period shown (natal, 大限, 小限, 流年, 流月, 流日, 流时)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:大限":
+    term: "大限 (Da Xian, decadal period)"
+    aliases: [ "大運", "十年大限", "decadal period", "major period", "Da Xian", "ten-year period" ]
+    short: "A ten-year period. The first starts in the 命宫 at the nominal age of the 五行局 number, then one palace per ten years; direction follows the year stem's yin or yang and sex."
+    body: |
+      A 大限 is a ten-year period, and each one falls on one palace of the birth chart.
+
+      How it is laid out (following the iztro documentation): the first 大限 is in the 命宫 and begins at the nominal age equal to the number of the 五行局 (age 2 for 水二局, 3 for 木三局, … 6 for 火六局); each lasts ten years, and the second is in the next palace, and so on. The direction depends on "阳男阴女" or "阴男阳女": 阳男阴女 goes forward, 阴男阳女 backward.
+
+      The age is the nominal age (虚岁): birth counts as one and one is added at each lunar new year; a setting can make it go up on the lunar birthday instead.
+
+      The table column "大限" lists each palace's age range.
+
+      The two sources do not word the rule alike. The iztro page gives "大限由命宫起，阳男阴女顺行 …每十年过一宫限" as a summary of 《紫微斗数全书》, while the Wikisource text of the 全书, in "安大限诀", reads "阳男阴女从命前一宫起顺行，是父母宫；阴男阳女从命后一宫起逆行，是兄弟宫", which states the starting point differently. The app follows iztro.
+
+      This entry covers how the periods are cut, not what any period means.
+    see: [ "ziwei:五行局", "ziwei:阴阳男女", "ziwei:运限", "ziwei:小限" ]
+    sources:
+      - { cite: "iztro documentation, \"运限\" (the periods): \"运限的分类\": 大限 starts at the 命宫, direction by 阳男阴女 and 阴男阳女, first age from the 五行局; the page gives this as a summary of the 全书", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安大限诀\": the original names the palace before or after the 命宫 as the start, unlike iztro's summary", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "阳男阴女从命前一宫起顺行是父母宫。阴男阳女从命后一宫起逆行是兄弟宫", quote_license: public-domain, reports_dispute: true }
+      - { cite: "iztro documentation, \"运限\" (developer reference): \"虚岁与宫位索引\": traditional nominal age; the ageDivide option; the 水二局 example 2–11, 12–21", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"4. 起大限诀\"", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 1,200 sample charts computed with iztro 2.6.4, years 1950 to 2009: in 1,200 charts the 命宫's first decade began at the class number" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:小限":
+    term: "小限 (Xiao Xian, minor period)"
+    aliases: [ "小運", "minor period", "Xiao Xian", "yearly period by age" ]
+    short: "A period of one palace per year, run by nominal age. The start comes from the three-branch group of the birth-year branch (寅午戌 at 辰, 申子辰 at 戌, 巳酉丑 at 未, 亥卯未 at 丑); men go forward, women backward."
+    body: |
+      A 小限 is a period that moves one palace each year, counted by nominal age, so it goes round the twelve palaces every twelve years.
+
+      Start: it comes from the three-branch group of the birth-year branch. Births in 寅, 午 or 戌 years start at the 辰 palace; 申, 子 or 辰 years at 戌; 巳, 酉 or 丑 years at 未; 亥, 卯 or 未 years at 丑. Direction: men forward, women backward, whatever the yin or yang of the year. 《紫微斗数全书》, "安小限诀", and iztro's "起小限诀" agree.
+
+      On the chart each palace's cell shows the nominal ages at which the 小限 reaches it (for example 3, 15, 27 …, twelve apart).
+
+      The 小限 has no moving stars of its own; its 四化 is worked out from the stem of the palace it sits in.
+
+      This entry covers the counting only, not what a 小限 means.
+    see: [ "ziwei:运限", "ziwei:大限", "ziwei:阴阳男女" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安小限诀\": the start by branch group, men forward and women backward", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "寅午戌人起辰宫，申子辰人自戌宫，巳酉丑人起未宫，亥卯未人起丑宫。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"5. 起小限诀\"", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"星盘介绍\" (the chart): \"小限\": the numbers 3 15 27 39 … under a cell are the nominal ages at which the 小限 reaches it", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"运限\" (developer reference): the preface: the 小限 has no moving stars and takes its 四化 from the palace stem", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流年":
+    term: "流年 (Liu Nian, yearly period)"
+    aliases: [ "流年盤", "太岁", "yearly period", "Liu Nian", "annual period" ]
+    short: "The one-year period: the palace of the year's branch is the 流年 命宫, and it moves forward one palace each year. It brings its own moving stars and 四化."
+    body: |
+      A 流年 is a one-year period. The palace that holds the year's branch (the 太岁) is that year's 命宫; the next year it moves forward to the neighbouring palace, so it goes round in twelve years. The twelve palace names are counted again from it.
+
+      The 流年 brings its own moving stars (named with a 流 in front, such as 流昌 and 流禄) and its own 四化 (the 四化 table looked up with the year's stem).
+
+      Where the year turns is a setting, "where the year of a period turns": at the lunar new year (正月初一) or at 立春.
+
+      This entry covers the counting only, not what a year means.
+    see: [ "ziwei:运限", "ziwei:流曜", "ziwei:四化" ]
+    sources:
+      - { cite: "iztro documentation, \"运限\" (the periods): \"运限的分类\": the 流年 命宫 falls on the year's branch and moves forward a palace a year; it brings that year's moving stars and 四化", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"配置和插件\" (configuration): the config table, horoscopeDivide: where the year and month stems turn, normal at the lunar new year, exact at 立春", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the chart setting \"where the year of a period turns\" (charts.set.horoscopeDivide)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流月":
+    term: "流月 (Liu Yue, monthly period)"
+    aliases: [ "流月盤", "斗君", "monthly period", "Liu Yue", "Dou Jun" ]
+    short: "The one-month period. Its first month is fixed by the 斗君, counted from the year's palace back to the birth month and forward by the hour; later months go forward."
+    body: |
+      A 流月 is a one-month period, and the twelve months take one palace each.
+
+      Which palace holds the first month is fixed by the 斗君, and it differs by person and by year: start at the year's palace (the 太岁 palace) as month one, count backward to the lunar birth month, then take the palace reached as the 子 hour and count forward to the birth hour. The palace reached at the end is that year's first month. 《紫微斗数全书》, "安斗君诀", and iztro's "安子斗诀" both say this. The second month, the third and so on follow, forward, one palace each.
+
+      A 流月 brings its own moving stars and 四化; how its 四化 is taken differs between schools: some fly it straight from the palace stem, others first work out the stem with the 五虎遁 rule (the iztro note).
+
+      This entry covers the counting only, not what any month means.
+    see: [ "ziwei:运限", "ziwei:流年", "ziwei:流曜" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安斗君诀\": from the 太岁 palace count the first month backward to the birth month, then forward by the hour", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "于流年太岁宫起正月逆至本生月，又从本生月起子顺数至本生时安斗君。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"45. 安子斗诀\" and its note: later months go clockwise; the monthly 四化 differs by school", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro documentation, \"运限\" (the periods): \"运限的分类\": the 流月 splits the year into months", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流曜":
+    term: "流曜 (Liu Yao, moving stars)"
+    aliases: [ "流耀", "运曜", "moving stars", "Liu Yao", "period stars" ]
+    short: "Stars that change with the period: their places are worked out again from the stem or branch of the 大限 or 流年, and their names take a 运 (for a 大限) or 流 (for a 流年) in front, such as 运马 and 流昌."
+    body: |
+      流曜 are the stars that change with the period. They carry names of stars already on the birth chart, but their places are counted again from the stem or branch of that period.
+
+      The iztro documentation lists: 天魁, 天钺, 文昌, 文曲, 红鸾, 天喜, 禄存, 擎羊, 陀罗, 天马, 解神, and the 四化. To tell them from the birth chart's stars, a 大限's moving star takes a 运 in front (the 大限 天马 is called 运马) and a 流年's takes a 流 (the 流年 天马 is 流马); the 流年 form of 解神 is called 年解.
+
+      The documentation adds that traditional readings mostly use the moving stars of the 大限 and 流年, that those of the 流月, 流日 and 流时 are used less, and that the library has offered them since v2.4.4. The 小限 has none of its own.
+
+      This entry covers the names and the naming rule only, not what these stars mean.
+    see: [ "ziwei:运限", "ziwei:大限", "ziwei:流年" ]
+    sources:
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on 流曜: stars that change with time, the 运 and 流 prefixes, 年解, and the names listed", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): verses 48 and 49 and their notes: 运马, 流马; the 流月, 流日 and 流时 stars from v2.4.4", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"运限\" (developer reference): the preface: the 小限 has no moving stars", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:神煞":
+    term: "神煞 (Shen Sha, the gods)"
+    aliases: [ "神煞", "四十八神煞", "十二神", "gods", "Shen Sha" ]
+    short: "The small rows of text in the corner of each palace: four groups of twelve names, the 长生, 博士, 将前 and 岁前 twelve. Each group fills the twelve palaces from a fixed start."
+    body: |
+      In the app 神煞 means the small rows of text in the corner of each palace. There are four groups of twelve names, 48 in all:
+
+      - 长生十二神: 长生, 沐浴, 冠带, 临官, 帝旺, 衰, 病, 死, 墓, 绝, 胎, 养;
+      - 博士十二神: 博士, 力士, 青龙, 小耗, 将军, 奏书, 飞廉, 喜神, 病符, 大耗, 伏兵, 官府;
+      - 将前十二神: 将星, 攀鞍, 岁驿, 息神, 华盖, 劫煞, 灾煞, 天煞, 指背, 咸池, 月煞, 亡神;
+      - 岁前十二神: 岁建, 晦气, 丧门, 贯索, 官符, 小耗, 大耗, 龙德, 白虎, 天德, 吊客, 病符.
+
+      Each group puts its twelve names one to a palace from a fixed start and in a fixed direction (see each group's entry). The iztro documentation sorts the first two groups as fixed at birth and the last two as following the year.
+
+      The group name 神煞 does not occur in the Wikisource text of 《紫微斗数全书》; the names appear there scattered through the star-placing verses. The Chinese Wikipedia article and the iztro documentation both list them as one kind.
+
+      This entry covers the names and the placing only, not what any name means.
+    see: [ "ziwei:长生十二神", "ziwei:博士十二神", "ziwei:将前十二神", "ziwei:岁前十二神" ]
+    sources:
+      - { cite: "iztro documentation, \"48神煞\" (the 48 gods): the opening and four headings: 48 gods in two kinds, 长生 and 博士 fixed, 将前 and 岁前 following the year; the four name lists", url: "https://docs.iztro.com/learn/dec-star.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"星盘介绍\" (the chart): \"神煞\": the corner entries 长生, 官府, 指背 and 白虎 belong to the four groups", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on the 神煞 lists the 长生, 博士, 岁前 and 将前 groups (and a 太岁 group the app does not use)", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the table column heads \"长生十二神\" and \"神煞 (博士, 将前, 岁前)\"" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:长生十二神":
+    term: "长生十二神 (Chang Sheng, the twelve life-stage gods)"
+    aliases: [ "長生十二神", "长生十二宫", "十二长生", "twelve life stages", "Chang Sheng" ]
+    short: "A group of twelve names: 长生, 沐浴, 冠带, 临官, 帝旺, 衰, 病, 死, 墓, 绝, 胎, 养. The start is set by the 五行局 (水二局 and 土五局 at 申, 木三局 at 亥, 金四局 at 巳, 火六局 at 寅); 阳男阴女 go forward, 阴男阳女 backward."
+    body: |
+      The 长生十二神 are one group among the 神煞. Its twelve names, in order, are 长生, 沐浴, 冠带, 临官, 帝旺, 衰, 病, 死, 墓, 绝, 胎 and 养.
+
+      Placing: the 五行局 fixes the palace that holds 长生 — 水二局 and 土五局 at 申, 木三局 at 亥, 金四局 at 巳, 火六局 at 寅. Then 阳男阴女 go forward and 阴男阳女 backward, one name per palace, round all twelve.
+
+      The two sources word the direction differently: iztro's verse says "阳男阴女顺行，阴男阳女逆行", while the Wikisource text of 《紫微斗数全书》 has "男命顺数、女命逆数" in its heading. The app follows iztro.
+
+      On the chart this group is written in the corner of each palace; the table column is headed "长生十二神".
+
+      The 八字 has a set of the same name (十二长生); that is a different set, and this entry is about the group on the 紫微 chart only.
+
+      This entry covers the names and the placing only, not what any name means.
+    see: [ "ziwei:神煞", "ziwei:五行局", "ziwei:阴阳男女" ]
+    sources:
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"41. 安长生十二神\": the start for each class and the direction rule", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): the 长生 verse: \"男命顺数、女命逆数\", and the starts by class", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "男命顺数、女命逆数", quote_license: public-domain, reports_dispute: true }
+      - { cite: "iztro 2.6.4 source, src/star/decorativeStar.ts (MIT): the source comment: 阳男阴女 forward, 阴男阳女 backward, started by the class", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 104 sample charts computed with iztro 2.6.4, years 1960 to 2011, male and female: in 104 charts the start for each class and the direction rule held every time" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the 八字 table row \"十二长生\" (charts.bz.stage) is a separate set of the same name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:博士十二神":
+    term: "博士十二神 (Bo Shi, the twelve Bo Shi gods)"
+    aliases: [ "博士十二星", "博士12神", "Bo Shi twelve" ]
+    short: "A group of twelve names: 博士, 力士, 青龙, 小耗, 将军, 奏书, 飞廉, 喜神, 病符, 大耗, 伏兵, 官府. It starts at the palace of 禄存; 阳男阴女 go forward, 阴男阳女 backward."
+    body: |
+      The 博士十二神 are one group among the 神煞. Its twelve names, in order, are 博士, 力士, 青龙, 小耗, 将军, 奏书, 飞廉, 喜神, 病符, 大耗, 伏兵 and 官府.
+
+      Placing: 博士 sits in the palace that holds 禄存; then 阳男阴女 go forward and 阴男阳女 backward, one name per palace, round all twelve. 《紫微斗数全书》 puts it as "要知不论男女命寻禄存星起，阳男阴女顺推轮，阴男阳女逆流行". The old text writes 蜚廉 for 飞廉, and 天耗 and 宫府 where the chart library has 大耗 and 官府, so some names are spelled differently.
+
+      On the chart this group is written in the palace corner together with the 将前 and 岁前 groups; the table column is headed "神煞 (博士, 将前, 岁前)".
+
+      This entry covers the names and the placing only, not what any name means.
+    see: [ "ziwei:神煞", "ziwei:阴阳男女", "ziwei:辅星" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): the verse \"安十二宫太岁杀禄诀\": the twelve names and the start at 禄存 with the direction rule", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "要知不论男女命寻禄存星起，阳男阴女顺推轮，阴男阳女逆流行。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"42. 安博士十二神\"", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/star/decorativeStar.ts (MIT): the source comment: from 禄存, 阳男阴女 forward, 阴男阳女 backward", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 104 sample charts computed with iztro 2.6.4, years 1960 to 2011, male and female: in 104 charts 博士 was always in the palace of 禄存 and the direction matched" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:将前十二神":
+    term: "将前十二神 (Jiang Qian, the twelve Jiang Qian gods)"
+    aliases: [ "將前十二神", "将前十二星", "将前12神", "Jiang Qian twelve" ]
+    short: "A group of twelve names: 将星, 攀鞍, 岁驿, 息神, 华盖, 劫煞, 灾煞, 天煞, 指背, 咸池, 月煞, 亡神. 将星 is placed by the three-branch group of the year's branch; the rest follow forward."
+    body: |
+      The 将前十二神 are one group among the 神煞. Its twelve names, in order, are 将星, 攀鞍, 岁驿, 息神, 华盖, 劫煞, 灾煞, 天煞, 指背, 咸池, 月煞 and 亡神.
+
+      Placing (from iztro's verse): the three-branch group of the year's branch gives the palace of 将星 — 寅, 午 or 戌 years at 午; 申, 子 or 辰 years at 子; 巳, 酉 or 丑 years at 酉; 亥, 卯 or 未 years at 卯. The other eleven names follow from 将星 going forward, one per palace.
+
+      This group follows a year: in the birth chart the birth year is used, and for a 流年 the branch of that year.
+
+      This group comes from the iztro documentation and code and from the Chinese Wikipedia list of names; the Wikisource text of 《紫微斗数全书》 gives no rule for these names, so the placing has a single source.
+
+      This entry covers the names and the placing only, not what any name means.
+    see: [ "ziwei:神煞", "ziwei:岁前十二神" ]
+    sources:
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"44. 安流年将前十二神\": 将星 by the year's group", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/star/decorativeStar.ts (MIT): the source: getYearly12() produces the 将前 names, the start set by the year's branch", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the list of the 將前十二星 in the section on the 神煞", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 104 sample charts computed with iztro 2.6.4, years 1960 to 2011, male and female: in 104 charts the palace of 将星 matched the year-branch group every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:岁前十二神":
+    term: "岁前十二神 (Sui Qian, the twelve Sui Qian gods)"
+    aliases: [ "歲前十二神", "岁前十二星", "岁前12神", "Sui Qian twelve" ]
+    short: "A group of twelve names: 岁建, 晦气, 丧门, 贯索, 官符, 小耗, 大耗, 龙德, 白虎, 天德, 吊客, 病符. 岁建 sits in the palace of the year's branch and the rest follow forward."
+    body: |
+      The 岁前十二神 are one group among the 神煞. Its twelve names, in order, are 岁建, 晦气, 丧门, 贯索, 官符, 小耗, 大耗, 龙德, 白虎, 天德, 吊客 and 病符.
+
+      Placing (from iztro's verse "流年地支起岁建，岁前首先是晦气"): 岁建 sits in the palace of the year's branch; the other eleven names follow from it going forward, one per palace.
+
+      This group follows a year: in the birth chart the birth year is used, and for a 流年 the branch of that year.
+
+      The full list comes from the iztro documentation and code and from the Chinese Wikipedia list. The Wikisource text of 《紫微斗数全书》 has just a few of these names (such as 丧门, 白虎 and 吊客), in a different verse, "安丧门白虎吊客官府四飞星诀", with a different placing from this one.
+
+      This entry covers the names and the placing only, not what any name means.
+    see: [ "ziwei:神煞", "ziwei:将前十二神" ]
+    sources:
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): \"43. 安流年岁前十二神\": 岁建 at the year's branch, then 晦气 …", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/star/decorativeStar.ts (MIT): the source: getYearly12() produces the 岁前 names", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the list of the 歲前十二星 in the section on the 神煞", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): the verse \"安丧门白虎吊客官府四飞星诀\" (a different placing)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "流年太岁前二位是丧门，后二位是吊客，丧门对照安白虎，吊客对照安官府。", quote_license: public-domain }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 104 sample charts computed with iztro 2.6.4, years 1960 to 2011, male and female: in 104 charts 岁建 was always in the palace of the year's branch" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:真太阳时":
+    term: "真太阳时 (Zhen Tai Yang Shi, true solar time)"
+    aliases: [ "真太陽時", "视太阳时", "視太陽時", "true solar time", "apparent solar time", "Zhen Tai Yang Shi" ]
+    short: "Time by the actual position of the Sun (apparent solar time). With the setting on, the clock time is shifted by the birth place's longitude before the double hour is chosen."
+    body: |
+      真太阳时 is time kept by the actual position of the Sun in the sky, in English apparent solar time or true solar time. One day is the interval between two successive returns of the Sun to the local meridian, and a sundial measures it roughly (English Wikipedia, "Solar time").
+
+      Its difference from the mean solar time that clocks follow (a day fixed at 24 hours) is the equation of time, up to about 16 minutes in the course of a year (same article; the Chinese Wikipedia article on solar time also gives about 16 minutes early at most and about 14 minutes late).
+
+      How the app does it: with "True solar time (真太阳时)" turned on in the chart settings, the Sun's hour angle at the birth place's longitude at the birth instant gives the number of seconds to add to the clock time, and the shifted time then decides the double hour. So a birth place with coordinates is needed; the time zone and daylight saving make no difference. With the setting off, the clock time as recorded is used.
+
+      This entry covers how the time is calculated, not what it changes in a chart.
+    see: [ "ziwei:晚子时", "ziwei:干支" ]
+    sources:
+      - { cite: "English Wikipedia, article \"Solar time\": the section \"Apparent solar time\": apparent or true solar time, the day between two returns of the Sun to the local meridian, the equation of time, up to about 16 minutes", url: "https://en.wikipedia.org/wiki/Solar_time", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 太阳时 (solar time): the section on the mean solar day: the difference between mean and apparent solar time is the equation of time; up to about 16 minutes early and 14 late", url: "https://zh.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E6%99%82", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): trueSolarShiftSeconds() in ziwei.ts (from the instant and longitude, independent of zone and daylight saving) and charts.set.trueSolarHint" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:干支":
+    term: "干支 (Gan Zhi, stems and branches)"
+    aliases: [ "天干地支", "干支", "十天干", "十二地支", "stems and branches", "Gan Zhi", "sexagenary cycle" ]
+    short: "Ten heavenly stems (甲乙丙丁戊己庚辛壬癸) and twelve earthly branches (子丑寅卯辰巳午未申酉戌亥) paired into sixty pairs that repeat. Each palace has its own pair."
+    body: |
+      干支 is the joint name for the ten heavenly stems and the twelve earthly branches.
+
+      - The ten stems: 甲, 乙, 丙, 丁, 戊, 己, 庚, 辛, 壬, 癸.
+      - The twelve branches: 子, 丑, 寅, 卯, 辰, 巳, 午, 未, 申, 酉, 戌, 亥.
+
+      Stems and branches are paired in order into sixty pairs, the 六十甲子, and the cycle starts over after one round (Chinese Wikipedia, article 干支).
+
+      On the 紫微 chart:
+      - the twelve palace positions are the twelve branches, fixed; each palace also carries a stem, and the two make the palace's own pair (see 宫干);
+      - the birth year and hour are recorded with them (the double hour by a branch);
+      - the table column "干支" lists each palace's pair.
+
+      Each stem is yin or yang: 甲, 丙, 戊, 庚 and 壬 are yang; 乙, 丁, 己, 辛 and 癸 are yin (the iztro table).
+
+      This entry covers the symbols and how the chart uses them, not what any pair means.
+    see: [ "ziwei:宫干", "ziwei:阴阳男女", "ziwei:十二宫" ]
+    sources:
+      - { cite: "Chinese Wikipedia, article 干支 (stems and branches): the opening: the sixty pairs of ten stems and twelve branches arranged as one cycle", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+      - { cite: "iztro documentation (紫微研习社), \"基础扫盲\" (basics and terms): the section on stems and branches: the yin-yang and element table of the stems and the branch positions of the twelve palaces", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the table column 干支 (charts.col.ganzhi) and the heavenlyStem and earthlyBranch fields of a palace" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:阴阳男女":
+    term: "阴阳男女 (yin or yang by sex)"
+    aliases: [ "阳男阴女", "阴男阳女", "陰陽男女", "顺行", "逆行", "yin yang and sex", "Yin Yang Nan Nv" ]
+    short: "The yin or yang of the birth-year stem plus sex gives four combinations. Yang male and yin female run forward; yin male and yang female run backward."
+    body: |
+      The birth year's stem is yin or yang (甲, 丙, 戊, 庚, 壬 are yang; 乙, 丁, 己, 辛, 癸 are yin). Together with sex (male or female) this gives four combinations: yang male, yang female, yin male and yin female.
+
+      The combination sets the direction of some sequences: yang male and yin female run "forward" (顺行), yin male and yang female "backward" (逆行). The iztro documentation says the yin or yang of the year's stem and the sex affect the order in which some results are laid out. The 大限, the 长生十二神 and the 博士十二神 are affected. Forward means along the branch order (子 → 丑 → 寅 …, clockwise on the chart) and backward the other way (the iztro explanation).
+
+      The app's calculation defines only a female and a male chart. For a person whose sex is recorded as "other", the chart settings offer a choice of which of the two is calculated; with no choice no chart is calculated.
+
+      This entry covers the words and the direction they set, not what any combination means.
+    see: [ "ziwei:大限", "ziwei:长生十二神", "ziwei:博士十二神", "ziwei:干支" ]
+    sources:
+      - { cite: "iztro documentation (紫微研习社), \"基础扫盲\" (basics and terms): the sections on sex and yin-yang and on forward and backward: the four combinations; clockwise and anticlockwise; the stem table", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/star/decorativeStar.ts (MIT): source comments on the 长生 and 博士 groups", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): the verse for the 博士 group: \"阳男阴女顺推轮，阴男阳女逆流行\"", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "阳男阴女顺推轮，阴男阳女逆流行。", quote_license: public-domain }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the chart setting for people whose sex is \"other\" (charts.set.genderOther)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流派":
+    term: "流派 (Liu Pai, school)"
+    aliases: [ "流派", "派别", "派別", "school", "Liu Pai" ]
+    short: "In the chart settings, a ready-made set of star tables and conventions in the pack. Built in: Common, Zhongzhou, Year starts at 立春, Late 子 hour keeps the day. Options set on their own override it."
+    body: |
+      In the chart settings a "school" is a ready-made set of star tables and conventions in a chart-data pack. The built-in pack (ziwei-default) has four:
+
+      - Common (通行): iztro's default way;
+      - Zhongzhou (中州派): iztro's zhongzhou algorithm, in which some 杂曜, the 命主 and the twelve-god groups differ from the common way;
+      - Year starts at 立春: the birth year and the period years turn at 立春 instead of at the lunar new year;
+      - Late 子 hour keeps the day: 23:00–23:59 stays on the same day; the default moves it to the next.
+
+      An option set on its own in the settings overrides the school; only "unset" leaves it to the school.
+
+      "School" here is a preset in a pack, not the same thing as the historical schools of 紫微斗数. The Chinese Wikipedia article sorts the approaches of the late 20th century into four systems: 三合 (also called the southern school), flying-star, self-transformation, and Zhongzhou. The built-in pack has no tables for 三合 or flying-star, only the Zhongzhou placing; its notes say why: they differ in how a chart is read, not placed, and no table could be cited.
+
+      This entry compares no schools and ranks none.
+    see: [ "ziwei:中州派", "ziwei:四化", "ziwei:亮度" ]
+    sources:
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): the four schools of schools.yaml with their source notes; ATTRIBUTION.md on why 三合派 and 飞星派 are not shipped" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the settings text on schools (charts.set.schoolHint) and on explicit options (charts.set.explicitNote); docs/CHART-DATA-PACKS.md" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on schools: the 三合 (southern), flying-star, self-transformation and Zhongzhou systems", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro documentation, \"配置和插件\" (configuration): the opening and config table: many schools, differing somewhat in 四化 and brightness; the algorithm values default and zhongzhou", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:中州派":
+    term: "中州派 (Zhong Zhou Pai, Zhongzhou school)"
+    aliases: [ "中州派", "中州", "Zhongzhou school", "Zhong Zhou Pai" ]
+    short: "A \"School of star placement\" option meaning iztro's zhongzhou algorithm: some 杂曜, the 命主 and the twelve-god groups are placed differently, and the moving star 流曲 exists. One chart is shown."
+    body: |
+      In the app 中州派 is an option of the setting "School of star placement" and stands for iztro's zhongzhou algorithm. According to the pack and the iztro documentation it differs from the common way in that some 杂曜 are placed differently, the 命主 is looked up by the birth-year branch, and the twelve-god groups are placed differently; of the moving stars, 流曲 exists only in this school.
+
+      The Chinese Wikipedia article says the school is traditionally said to originate in Luoyang and that it was made public in modern times by 王亭之 (谈锡永), with greater influence in Hong Kong and Macau. 相传 ("traditionally said") is that article's wording and the app takes no position.
+
+      The Zhongzhou school also has a division into sky, earth and human charts (the iztro documentation notes that choosing among the three only applies under the zhongzhou algorithm); the app does not offer them and shows a single chart.
+
+      This entry says what the name refers to; it compares nothing and ranks nothing.
+    see: [ "ziwei:流派", "ziwei:命主", "ziwei:神煞" ]
+    sources:
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): the zhongzhou entry in schools.yaml (\"some 杂曜, the 命主 and the 十二神 differ\") and the note that the sky and human charts are not offered" }
+      - { cite: "iztro documentation, \"配置和插件\" (configuration): the config table, algorithm: default is the common version, zhongzhou the Zhongzhou version", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"星盘\" (developer reference): the chart-type parameter: used to choose the sky, earth or human chart only when the algorithm is zhongzhou", url: "https://docs.iztro.com/posts/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): the notes: only the Zhongzhou school has 流曲; the 命主 is looked up by the year branch under it", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on the Zhongzhou school: traditionally said to originate in Luoyang, made public by 王亭之 (谈锡永), more influential in Hong Kong and Macau", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:闰月":
+    term: "闰月 (Run Yue, leap month)"
+    aliases: [ "閏月", "闰月处理", "leap month", "Run Yue" ]
+    short: "A month the lunar calendar adds in some years. With the setting on, a birth in a leap month counts in the earlier month for days 1 to 15 and in the later month from day 16."
+    body: |
+      A 闰月 is a month the lunar calendar adds in some years: a lunar year is about ten days shorter than the tropical year, so a leap month has to be added every few years, usually the month between two new moons that has no principal solar term (the Ministry of Education dictionary).
+
+      For a birth in a leap month a rule is needed for which lunar month number to use. With "Leap months (闰月)" on in the chart settings (the default), the first half of the leap month, days 1 to 15, counts in the earlier month and the second half, from day 16, in the later month; with it off the leap month keeps its own month number (the settings text). The iztro note says the same. The pack's notes state that no mode is offered that moves the whole leap month to the next month.
+
+      This entry covers the rule only, not its effect on a chart.
+    see: [ "ziwei:晚子时", "ziwei:流派" ]
+    sources:
+      - { cite: "Ministry of Education (Taiwan), Revised Concise Dictionary of Mandarin (read through moedict.tw): entry 閏月: a leap month is added every few years, usually the month between two new moons with no principal solar term" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the setting \"闰月处理\" and its text (charts.set.fixLeap, charts.set.fixLeapHint)" }
+      - { cite: "iztro 2.6.4 source, src/astro/astro.ts (MIT): the fixLeap comment of bySolar(): the first half of a leap month counts in the previous month, the second half in the next", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"运限\" (developer reference): monthlyList: with fixLeap on, a leap month is split into days 1–15 and 16 to month end", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): docs/CHART-DATA-PACKS.md, \"What is not offered\": no mode that moves the whole leap month to the next" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:晚子时":
+    term: "晚子时 (Wan Zi Shi, late Zi hour)"
+    aliases: [ "晚子時", "夜子时", "早子时", "late Zi hour", "Wan Zi Shi" ]
+    short: "The 子 hour runs across midnight; 23:00–23:59 is the 晚子时, 00:00–00:59 the 早子时. Whether the 晚子时 belongs to the same day or the next is a choice made in the settings."
+    body: |
+      The 子 double hour of the twelve 时辰 runs from 23:00 to 01:00 the next day, across midnight, so it is split in two: 00:00–01:00 is the 早子时 (early) and 23:00–24:00 the 晚子时 (late) (the iztro documentation; the Chinese Wikipedia article on 紫微斗数).
+
+      How the 晚子时 is assigned to a day is done in two ways: one counts it in the same day, the other in the next day. The Chinese Wikipedia article gives the reasoning for both and says the "overnight" way (counting it in the next day) is now the main one; the app's default also counts it in the next day.
+
+      The setting can be changed to count it in the same day in the app's "Calendar and sky" settings; the built-in school "Late 子 hour keeps the day" sets it so. The setting applies to both 紫微 and 八字.
+
+      This entry covers the convention only, not its effect on a chart.
+    see: [ "ziwei:真太阳时", "ziwei:流派" ]
+    sources:
+      - { cite: "iztro documentation (紫微研习社), \"基础扫盲\" (basics and terms): the section on the twelve double hours: the 子 hour spans midnight and is split into early and late", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on the 晚子時: two views, the same day or the next, the next-day way now the main one", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro documentation, \"配置和插件\" (configuration): the config table, dayDivide: forward counts it in the next day, current in the same day; the default is forward", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas built-in pack methods/ziwei-default (brightness.yaml, auxiliary-stars.yaml, minor-stars.yaml, transformations.yaml, schools.yaml and its ATTRIBUTION.md): the zi-same-day school in schools.yaml: late_zi_next_day false" }
+      - { cite: "Seshatlas itself: packages/core/src/providers/ziwei.ts and the chart catalogs (apps/web/src/lib/i18n/{zh-CN,en}/charts.ts): the head comment of ziwei.ts: the late 子 hour counts as the next day by default (late_zi_next_day); and charts.set.lateZi" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:紫微":
+    term: "紫微 (Zi Wei)"
+    aliases: [ "紫微星", "Zi Wei", "Ziwei" ]
+    short: "One of the fourteen 主星 and lead star of the 紫微 chain. Its palace comes from the 五行局 and the lunar birth day; the other five stars of the chain follow it at fixed gaps."
+    body: |
+      紫微 is one of the fourteen 主星 and the lead star of the six-star 紫微 chain (紫微, 天机, 太阳, 武曲, 天同, 廉贞).
+
+      How its palace is found: first the 五行局, then the lunar birth day. iztro's verse reads "局数除日数，商数宫前走；若见数无余，便要起虎口，日数小于局，还直宫中守". The steps (from the iztro source): divide the lunar day by the class number; if it does not divide exactly, add the smallest whole number that makes it divide, and take the quotient (reduced modulo 12 if above 12); start at 寅 and advance the quotient minus one palaces; then, if the added number is even, go forward by it, and if odd, go backward by it. The source's own example: born on the 27th, 木三局: 27 divided by 3 is 9 with nothing added, so advance 9 from 寅, and 紫微 is at 戌. 《紫微斗数全书》 gives a ready table by date for each class instead.
+
+      The other five stars of the chain follow 紫微 going backward through the branches (if 紫微 is at 午, 天机 is at 巳): 天机 is 1 palace on, 太阳 3, 武曲 4, 天同 5 and 廉贞 8; 12 on is back at 紫微.
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei:五行局", "ziwei-star:天府" ]
+    sources:
+      - { cite: "iztro 2.6.4 source, src/star/location.ts (MIT): the comment of getStartIndex() (the verse and three worked cases) and its code", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): the per-class date tables for placing 紫微, and the rhyme \"安南北斗诸星诀\"", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): verses 8 and 10", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: two teams of six and eight led by 紫微 and 天府", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gaps of the five chain stars from 紫微 held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天府":
+    term: "天府 (Tian Fu)"
+    aliases: [ "天府星", "Tian Fu", "Tianfu" ]
+    short: "One of the fourteen 主星 and the lead star of the 天府 chain. Its palace is the mirror image of 紫微's across the line from 寅 to 申; the other seven stars of the chain follow it at fixed gaps."
+    body: |
+      天府 is one of the fourteen 主星 and the lead star of the eight-star 天府 chain (天府, 太阴, 贪狼, 巨门, 天相, 天梁, 七杀, 破军).
+
+      Its palace follows from 紫微's: the two stars are mirror images across the line joining the 寅 and 申 palaces. With 紫微 at 子, 天府 is at 辰; 紫微 at 丑, 天府 at 卯; 紫微 at 午, 天府 at 戌; 紫微 at 寅 or 申, 天府 shares its palace. iztro's verse reads "天府南斗令，常对紫微宫，丑卯相更迭，未酉互为根，往来午与戌，蹀躞子和辰，巳亥交驰骋，同位在寅申", and its source comment says "天府星位置与紫微星相对" (the position of 天府 is opposite 紫微's).
+
+      The other seven stars of the chain follow 天府 going forward through the branches (if 天府 is at 戌, 太阴 is at 亥): 太阴 is 1 palace on, 贪狼 2, 巨门 3, 天相 4, 天梁 5, 七杀 6 and 破军 10.
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "iztro documentation, \"安星诀\" (the star-placing verses): verses 9 and 11", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 source, src/star/location.ts (MIT): getStartIndex(): the 天府 index is 12 minus 紫微's (counted from 寅); the comment \"天府星位置与紫微星相对\"", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\" (the 天府 chain: 天府太阴与贪狼 … 七杀空三破军位)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the branch numbers of 紫微 and 天府 (子 = 0) always added to 4 modulo 12, that is, mirrored across the 寅–申 line" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天机":
+    term: "天机 (Tian Ji)"
+    aliases: [ "天机星", "Tian Ji", "TianJi" ]
+    short: "One of the fourteen 主星, in the 紫微 chain: placed 1 palace after 紫微, going backward through the branches."
+    body: |
+      天机 is one of the fourteen 主星 and belongs to the 紫微 chain.
+
+      Placing: in the 紫微 chain the lead star 紫微 is placed first and the rest follow at fixed gaps. 天机 is 1 palace after 紫微, going backward through the branches. For example, with 紫微 at 午, 天机 is at 巳. Where 紫微 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 紫微系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:太阳":
+    term: "太阳 (Tai Yang)"
+    aliases: [ "太阳星", "Tai Yang", "TaiYang" ]
+    short: "One of the fourteen 主星, in the 紫微 chain: placed 3 palaces after 紫微, going backward through the branches."
+    body: |
+      太阳 is one of the fourteen 主星 and belongs to the 紫微 chain.
+
+      Placing: in the 紫微 chain the lead star 紫微 is placed first and the rest follow at fixed gaps. 太阳 is 3 palaces after 紫微, going backward through the branches. For example, with 紫微 at 午, 太阳 is at 卯. Where 紫微 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 紫微系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:武曲":
+    term: "武曲 (Wu Qu)"
+    aliases: [ "武曲星", "Wu Qu", "WuQu" ]
+    short: "One of the fourteen 主星, in the 紫微 chain: placed 4 palaces after 紫微, going backward through the branches."
+    body: |
+      武曲 is one of the fourteen 主星 and belongs to the 紫微 chain.
+
+      Placing: in the 紫微 chain the lead star 紫微 is placed first and the rest follow at fixed gaps. 武曲 is 4 palaces after 紫微, going backward through the branches. For example, with 紫微 at 午, 武曲 is at 寅. Where 紫微 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 紫微系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天同":
+    term: "天同 (Tian Tong)"
+    aliases: [ "天同星", "Tian Tong", "TianTong" ]
+    short: "One of the fourteen 主星, in the 紫微 chain: placed 5 palaces after 紫微, going backward through the branches."
+    body: |
+      天同 is one of the fourteen 主星 and belongs to the 紫微 chain.
+
+      Placing: in the 紫微 chain the lead star 紫微 is placed first and the rest follow at fixed gaps. 天同 is 5 palaces after 紫微, going backward through the branches. For example, with 紫微 at 午, 天同 is at 丑. Where 紫微 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 紫微系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:廉贞":
+    term: "廉贞 (Lian Zhen)"
+    aliases: [ "廉贞星", "Lian Zhen", "LianZhen" ]
+    short: "One of the fourteen 主星, in the 紫微 chain: placed 8 palaces after 紫微, going backward through the branches."
+    body: |
+      廉贞 is one of the fourteen 主星 and belongs to the 紫微 chain.
+
+      Placing: in the 紫微 chain the lead star 紫微 is placed first and the rest follow at fixed gaps. 廉贞 is 8 palaces after 紫微, going backward through the branches. For example, with 紫微 at 午, 廉贞 is at 戌. Where 紫微 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 紫微系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:太阴":
+    term: "太阴 (Tai Yin)"
+    aliases: [ "太阴星", "Tai Yin", "TaiYin" ]
+    short: "One of the fourteen 主星, in the 天府 chain: placed 1 palace after 天府, going forward through the branches."
+    body: |
+      太阴 is one of the fourteen 主星 and belongs to the 天府 chain.
+
+      Placing: in the 天府 chain the lead star 天府 is placed first and the rest follow at fixed gaps. 太阴 is 1 palace after 天府, going forward through the branches. For example, with 天府 at 午, 太阴 is at 未. Where 天府 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 天府系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:贪狼":
+    term: "贪狼 (Tan Lang)"
+    aliases: [ "贪狼星", "Tan Lang", "TanLang" ]
+    short: "One of the fourteen 主星, in the 天府 chain: placed 2 palaces after 天府, going forward through the branches."
+    body: |
+      贪狼 is one of the fourteen 主星 and belongs to the 天府 chain.
+
+      Placing: in the 天府 chain the lead star 天府 is placed first and the rest follow at fixed gaps. 贪狼 is 2 palaces after 天府, going forward through the branches. For example, with 天府 at 午, 贪狼 is at 申. Where 天府 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 天府系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:巨门":
+    term: "巨门 (Ju Men)"
+    aliases: [ "巨门星", "Ju Men", "JuMen" ]
+    short: "One of the fourteen 主星, in the 天府 chain: placed 3 palaces after 天府, going forward through the branches."
+    body: |
+      巨门 is one of the fourteen 主星 and belongs to the 天府 chain.
+
+      Placing: in the 天府 chain the lead star 天府 is placed first and the rest follow at fixed gaps. 巨门 is 3 palaces after 天府, going forward through the branches. For example, with 天府 at 午, 巨门 is at 酉. Where 天府 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 天府系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天相":
+    term: "天相 (Tian Xiang)"
+    aliases: [ "天相星", "Tian Xiang", "TianXiang" ]
+    short: "One of the fourteen 主星, in the 天府 chain: placed 4 palaces after 天府, going forward through the branches."
+    body: |
+      天相 is one of the fourteen 主星 and belongs to the 天府 chain.
+
+      Placing: in the 天府 chain the lead star 天府 is placed first and the rest follow at fixed gaps. 天相 is 4 palaces after 天府, going forward through the branches. For example, with 天府 at 午, 天相 is at 戌. Where 天府 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 天府系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天梁":
+    term: "天梁 (Tian Liang)"
+    aliases: [ "天梁星", "Tian Liang", "TianLiang" ]
+    short: "One of the fourteen 主星, in the 天府 chain: placed 5 palaces after 天府, going forward through the branches."
+    body: |
+      天梁 is one of the fourteen 主星 and belongs to the 天府 chain.
+
+      Placing: in the 天府 chain the lead star 天府 is placed first and the rest follow at fixed gaps. 天梁 is 5 palaces after 天府, going forward through the branches. For example, with 天府 at 午, 天梁 is at 亥. Where 天府 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 天府系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:七杀":
+    term: "七杀 (Qi Sha)"
+    aliases: [ "七杀星", "Qi Sha", "QiSha" ]
+    short: "One of the fourteen 主星, in the 天府 chain: placed 6 palaces after 天府, going forward through the branches."
+    body: |
+      七杀 is one of the fourteen 主星 and belongs to the 天府 chain.
+
+      Placing: in the 天府 chain the lead star 天府 is placed first and the rest follow at fixed gaps. 七杀 is 6 palaces after 天府, going forward through the branches. For example, with 天府 at 午, 七杀 is at 子. Where 天府 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 天府系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:破军":
+    term: "破军 (Po Jun)"
+    aliases: [ "破军星", "Po Jun", "PoJun" ]
+    short: "One of the fourteen 主星, in the 天府 chain: placed 10 palaces after 天府, going forward through the branches."
+    body: |
+      破军 is one of the fourteen 主星 and belongs to the 天府 chain.
+
+      Placing: in the 天府 chain the lead star 天府 is placed first and the rest follow at fixed gaps. 破军 is 10 palaces after 天府, going forward through the branches. For example, with 天府 at 午, 破军 is at 辰. Where 天府 itself goes is in its own entry. 《紫微斗数全书》, "安南北斗诸星诀", records the gaps as 隔一, 隔二 and 空三 ("skip one", "skip two", "leave three empty").
+
+      This entry covers the category and the placing only, not the nature of the star.
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗數全書》 vol. 2 (Chinese Wikisource transcription of the Qing-dynasty text, public domain): \"安南北斗诸星诀\": the rhyme that lays out the fourteen stars (隔一, 隔二, 空三 are the gaps)", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro documentation, \"星曜知识\" (the stars): the section on the fourteen major stars: the members of the 天府系 chain", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, article 紫微斗数 (revision of 2026-11-05; a pointer, not a primary source): the section on placing the major stars: counterclockwise from 紫微 for 天机, skip one for 太阳 …; clockwise from 天府 for 太阴 …", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Local check, 2026-11-08 (one-off script, not committed): 32 sample charts computed with iztro 2.6.4, the library the app uses: in 32 sample charts the gap from the lead star held every time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

@@ -1,0 +1,1317 @@
+# 紫微斗数术语表（简体中文）：命盘图、排盘表和排盘设置里出现的词。每一条只说一个词指什么、怎样排或怎样数，不说星、宫、亮度、四化或运限的含义（SPEC 6.10，P2）。
+# 由 AI 助手依据各条所列来源起草，用词取自中文资料（《紫微斗数全书》、iztro 文档等）和 Seshatlas 界面已用的词，不是英文逐字翻译。全部为草稿，待人工审定。
+# 译法尚未统一的词，已记入状态文件 docs/handoffs/m84b-ziwei-status.md，由统筹合并到 docs/WORDING-REVIEW.md。
+schema: seshatlas/guide-terms/v1
+guide: ziwei-glossary
+locale: zh-CN
+terms:
+  "ziwei-palace:命宫":
+    term: "命宫"
+    aliases: [ "命宮", "Ming Gong", "life palace", "命" ]
+    short: "十二宫名的第一个，其余十一个名称从它起逆行排列。位置由农历生月和生时算出：自寅宫起正月顺数到生月，再从该宫起子时逆数到生时。"
+    body: |
+      命宫是十二宫名里排第一的那个。其余十一个名称紧随其后，沿地支倒序（寅、丑、子……）逐宫排开。
+
+      位置的算法见《紫微斗数全书》“安身命例”：先从寅宫算正月，顺数到出生的农历月；再把所到的宫当作子时，逆数到出生的时辰，停在哪里，命宫就在哪里。书中的例子：正月生、子时，命宫在寅宫。
+
+      字面上，“命”是生命（《重编国语辞典》：生物生存的机能），“宫”是居所、宫室。
+
+      大限、流年等运限盘里，十二宫名从该运限自己的命宫重新排起，所以同一个名称在不同的运限盘里落在不同的宫。
+
+      此处只解释名称和排法，不讲命宫在传统里管什么。
+    see: [ "ziwei-palace:身宫", "ziwei:十二宫", "ziwei:运限" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安身命例”：命宫与身宫的起法，并有“正月生子时就在寅宫安身命”的算例", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "大抵人命俱从寅上起正月，顺数至本生月止，又自人生月起子时逆至本生时安命，顺至本生时安身", quote_license: public-domain }
+      - { cite: "iztro 文档（紫微研习社）“基础扫盲”：“命宫”出现在大限、流年的说明中，第一大限从命宫起", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：单字词条“命”“宫”" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面显示“Life”；排盘库的英文名为“soul”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:身宫":
+    term: "身宫"
+    aliases: [ "身宮", "Shen Gong", "body palace" ]
+    short: "与命宫同一起点算出的另一个宫位：同样自寅宫起正月顺数到生月，再从该宫起子时顺数到生时。它不是十二宫名之一，而是盘上的一个标记。"
+    body: |
+      身宫不是十二宫名里的一个，而是标在某个宫上的记号。
+
+      排法见《紫微斗数全书》“安身命例”：与命宫共用一个起点（自寅宫起正月顺数到生月，再把所到的宫当作子时），到生时为止，命宫是逆数、身宫是顺数。书中的例子：正月生、子时，命宫和身宫都在寅宫；丑时，命宫逆转到丑宫，身宫顺去卯宫。
+
+      iztro 的文档列出身宫可能落入的六个宫名：命宫、夫妻、财帛、迁移、官禄、福德。
+
+      字面上，“身”是身体（《重编国语辞典》：躯体的总称）。
+
+      此处只解释名称和排法，不讲身宫在传统里指什么。
+    see: [ "ziwei-palace:命宫", "ziwei:身主" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安身命例”：身宫顺数、命宫逆数，及“丑时逆转丑安命，顺去卯安身”的算例", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "大抵人命俱从寅上起正月，顺数至本生月止，又自人生月起子时逆至本生时安命，顺至本生时安身", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：“特殊宫位”一节：身宫只出现在六个宫位；与命宫的关系", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：单字词条“身”：躯体的总称" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 1,200 张样盘，1950 至 2009 年：1,200 张样盘里，身宫所落的宫名都在这六个之内（抽样所见：命宫、夫妻、官禄）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:来因宫":
+    term: "来因宫"
+    aliases: [ "來因宮", "来因", "Lai Yin Gong", "origin palace" ]
+    short: "盘上的又一个标记：宫干与出生年天干相同的那个宫。子宫和丑宫不算，遇到时改取宫干相同的寅宫或卯宫。"
+    body: |
+      来因宫是标在某个宫上的记号，不是十二宫名之一。
+
+      找法：十二个宫各有一个天干（见“宫干”）；与出生年天干相同的宫，就是来因宫。iztro 的文档特别说明，子宫和丑宫不做来因宫；当出生年天干恰与这两个宫的宫干相同时，寅宫和卯宫的宫干与它们一样，改取寅宫或卯宫。iztro 的源码（2.6.4）也是这样判断：排除子、丑两宫，其余宫的宫干等于出生年天干的，标为来因宫。
+
+      字面上，“来因”是来由、缘由（《重编国语辞典》）。
+
+      这个术语的来源只有 iztro 的文档和代码；它没有出现在维基文库转录的《紫微斗数全书》全文里，所以这里没有古籍出处。
+    see: [ "ziwei:宫干", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "iztro 文档“宫位知识”：“来因宫如何找？”：出生年天干所在的宫位；子丑不做来因", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/astro/astro.ts（MIT）：bySolar() 中 isOriginalPalace：排除子、丑两宫，且宫干等于出生年天干", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“来因”：来由、缘由" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 1,200 张样盘，1950 至 2009 年：1,200 张样盘中，每张都恰有一个来因宫" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:兄弟":
+    term: "兄弟"
+    aliases: [ "兄弟宫" ]
+    short: "十二宫名之一，按顺序排第 2。“兄弟”：兄与弟，指男性的同胞。"
+    body: |
+      “兄弟”是十二宫名里的第 2 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“兄弟”：兄与弟，指男性的同胞（教育部《重编国语辞典》）。
+
+      排盘界面在英文里写作“siblings”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“兄弟”：男子同胞先出生的为兄，后出生的为弟" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:夫妻":
+    term: "夫妻"
+    aliases: [ "夫妻宫", "妻妾" ]
+    short: "十二宫名之一，按顺序排第 3。“夫妻”：丈夫与妻子。"
+    body: |
+      “夫妻”是十二宫名里的第 3 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“夫妻”：丈夫与妻子（教育部《重编国语辞典》、Wiktionary）。
+
+      《紫微斗数全书》的目录和宫名写作“妻妾”（Wiktionary 释为男子的妻与妾）。
+
+      排盘界面在英文里写作“spouse”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“夫妻”：有婚姻关系的双方" }
+      - { cite: "英文维基词典（Wiktionary）：词条 夫妻 与 妻妾" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:子女":
+    term: "子女"
+    aliases: [ "子女宫" ]
+    short: "十二宫名之一，按顺序排第 4。“子女”：儿子与女儿，泛指孩子。"
+    body: |
+      “子女”是十二宫名里的第 4 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“子女”：儿子与女儿，泛指孩子（教育部《重编国语辞典》）。
+
+      排盘界面在英文里写作“children”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“子女”：儿子与女儿" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:财帛":
+    term: "财帛"
+    aliases: [ "财帛宫" ]
+    short: "十二宫名之一，按顺序排第 5。“财帛”：钱财；“帛”原指布帛，古时曾当货币用。"
+    body: |
+      “财帛”是十二宫名里的第 5 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“财帛”：钱财；“帛”原指布帛，古时曾当货币用（Wiktionary、教育部《重编国语辞典》）。
+
+      排盘界面在英文里写作“wealth”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "英文维基词典（Wiktionary）：词条“财帛”：钱财；词源为古代以布帛作货币" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“财帛”：金钱和布帛，泛指钱财" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:疾厄":
+    term: "疾厄"
+    aliases: [ "疾厄宫" ]
+    short: "十二宫名之一，按顺序排第 6。“疾厄”：疾指病，厄指灾难、困难。"
+    body: |
+      “疾厄”是十二宫名里的第 6 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“疾厄”：疾指病，厄指灾难、困难（两字分别查教育部《重编国语辞典》；没有查到整词的词条）。
+
+      排盘界面在英文里写作“health”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：单字词条“疾”（病）与“厄”（灾难、困难）；整词无词条" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:迁移":
+    term: "迁移"
+    aliases: [ "迁移宫" ]
+    short: "十二宫名之一，按顺序排第 7。“迁移”：搬动、转移，迁居。"
+    body: |
+      “迁移”是十二宫名里的第 7 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“迁移”：搬动、转移，迁居（Wiktionary、教育部《重编国语辞典》）。
+
+      排盘界面在英文里写作“surface”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "英文维基词典（Wiktionary）：词条“迁移”：to move; to relocate" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“迁移”：搬动转移" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:仆役":
+    term: "仆役"
+    aliases: [ "仆役宫", "奴仆", "交友" ]
+    short: "十二宫名之一，按顺序排第 8。“仆役”：仆人、仆从。"
+    body: |
+      “仆役”是十二宫名里的第 8 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“仆役”：仆人、仆从（Wiktionary、教育部《重编国语辞典》）。
+
+      《紫微斗数全书》写作“奴仆”；中文维基百科“紫微斗数”条目还列出“交友宫”这一又名。
+
+      排盘界面在英文里写作“friends”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "英文维基词典（Wiktionary）：词条“仆役”与“奴仆”：servant, lackey" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“仆役”：仆人、仆从" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“命身十二宫”一节：奴仆宫，又名仆役宫及交友宫", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:官禄":
+    term: "官禄"
+    aliases: [ "官禄宫", "事业" ]
+    short: "十二宫名之一，按顺序排第 9。“官禄”：官职与俸禄。"
+    body: |
+      “官禄”是十二宫名里的第 9 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“官禄”：官职与俸禄（Wiktionary、教育部《重编国语辞典》）。
+
+      中文维基百科“紫微斗数”条目列出“事业宫”这一又名。
+
+      排盘界面在英文里写作“career”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "英文维基词典（Wiktionary）：词条“官禄”：position and salary" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“官禄”：官俸，作官的酬劳、薪俸" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“命身十二宫”一节：官禄宫，又名事业宫", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:田宅":
+    term: "田宅"
+    aliases: [ "田宅宫" ]
+    short: "十二宫名之一，按顺序排第 10。“田宅”：田指土地，宅指住所。"
+    body: |
+      “田宅”是十二宫名里的第 10 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“田宅”：田指土地，宅指住所（两字分别查教育部《重编国语辞典》；没有查到整词的词条）。
+
+      排盘界面在英文里写作“property”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：单字词条“田”（土地）与“宅”（住所、住处）；整词无词条" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:福德":
+    term: "福德"
+    aliases: [ "福德宫", "福寿" ]
+    short: "十二宫名之一，按顺序排第 11。“福德”：原指福禄功德，佛经里指一切善行所得的福利；英文释作 merit、virtue。"
+    body: |
+      “福德”是十二宫名里的第 11 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“福德”：原指福禄功德，佛经里指一切善行所得的福利；英文释作 merit、virtue（教育部《重编国语辞典》、Wiktionary）。
+
+      中文维基百科“紫微斗数”条目列出“福寿宫”这一又名。
+
+      排盘界面在英文里写作“spirit”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“福德”" }
+      - { cite: "英文维基词典（Wiktionary）：词条“福德”：merit; virtue" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“命身十二宫”一节：福德宫，又名福寿宫", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-palace:父母":
+    term: "父母"
+    aliases: [ "父母宫", "相貌" ]
+    short: "十二宫名之一，按顺序排第 12。“父母”：父亲和母亲。"
+    body: |
+      “父母”是十二宫名里的第 12 个。从命宫起沿地支倒序逐宫排开，十二个名称依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。盘上通常省略“宫”字。
+
+      字面意思：“父母”：父亲和母亲（教育部《重编国语辞典》）。
+
+      中文维基百科“紫微斗数”条目列出“相貌宫”这一又名。
+
+      排盘界面在英文里写作“parents”，那是排盘库的意译，中文名称才是通行的叫法。
+
+      此处只解释名称，不讲这个宫位在传统里管什么；那属于解读，不是词义。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”给出十二宫名的顺序，并写明“男女俱从逆转”（不分男女，都逆行排列）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "一命宫、二兄弟、三妻妾、四子女、五财帛、六疾厄、七迁移、八奴仆、九官禄、十田宅、十一福德、十二父母", quote_license: public-domain }
+      - { cite: "iztro 文档“宫位知识”：十二宫按地支排在盘上，宫名随人而异、地支位置固定；除命宫外，其余十一宫常省略“宫”字", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“父母”：父亲和母亲" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“命身十二宫”一节：父母宫，又名相貌宫", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面的英文宫名取自排盘库的意译（iztro 2.6.4 的 en-US 宫名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化禄":
+    term: "化禄"
+    aliases: [ "禄", "化祿", "Hua Lu" ]
+    short: "四化四个名称之一，按固定顺序“禄、权、科、忌”排第 1。它是标在某一颗星上的记号；哪颗星带它，按天干查表得出。"
+    body: |
+      “化禄”简称“禄”，是四化四个名称里的第 1 个，四个名称的固定顺序是化禄、化权、化科、化忌。
+
+      它是一个附在星上的记号，不单独占宫位。哪颗星带上这个记号，由天干查四化表决定：天干可以是出生年的，也可以是大限、流年等运限的，还可以是某个宫的宫干。在本应用里，这张表是内置资料包的数据，各流派并不完全一致，详见“四化”。
+
+      英文排盘里，四个记号写成 A、B、C、D（A = 化禄，B = 化权，C = 化科，D = 化忌）。
+
+      此处只解释名称和排序，不解释这个记号的含义。
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro 文档“四化”：“化禄”一节：化禄星简称“禄”；四化依附在其他星曜上", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安禄权科忌四星变化诀 论生年干”：按生年天干排出禄、权、科、忌四星", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：transformations.yaml 以天干为键，四个星名依“禄、权、科、忌”顺序排列" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面目录“charts.zw.legend”：英文标记 A 至 D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化权":
+    term: "化权"
+    aliases: [ "权", "化權", "Hua Quan" ]
+    short: "四化四个名称之一，按固定顺序“禄、权、科、忌”排第 2。它是标在某一颗星上的记号；哪颗星带它，按天干查表得出。"
+    body: |
+      “化权”简称“权”，是四化四个名称里的第 2 个，四个名称的固定顺序是化禄、化权、化科、化忌。
+
+      它是一个附在星上的记号，不单独占宫位。哪颗星带上这个记号，由天干查四化表决定：天干可以是出生年的，也可以是大限、流年等运限的，还可以是某个宫的宫干。在本应用里，这张表是内置资料包的数据，各流派并不完全一致，详见“四化”。
+
+      英文排盘里，四个记号写成 A、B、C、D（A = 化禄，B = 化权，C = 化科，D = 化忌）。
+
+      此处只解释名称和排序，不解释这个记号的含义。
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro 文档“四化”：“化权”一节：化权星简称“权”；四化依附在其他星曜上", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安禄权科忌四星变化诀 论生年干”：按生年天干排出禄、权、科、忌四星", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：transformations.yaml 以天干为键，四个星名依“禄、权、科、忌”顺序排列" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面目录“charts.zw.legend”：英文标记 A 至 D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化科":
+    term: "化科"
+    aliases: [ "科", "Hua Ke" ]
+    short: "四化四个名称之一，按固定顺序“禄、权、科、忌”排第 3。它是标在某一颗星上的记号；哪颗星带它，按天干查表得出。"
+    body: |
+      “化科”简称“科”，是四化四个名称里的第 3 个，四个名称的固定顺序是化禄、化权、化科、化忌。
+
+      它是一个附在星上的记号，不单独占宫位。哪颗星带上这个记号，由天干查四化表决定：天干可以是出生年的，也可以是大限、流年等运限的，还可以是某个宫的宫干。在本应用里，这张表是内置资料包的数据，各流派并不完全一致，详见“四化”。
+
+      英文排盘里，四个记号写成 A、B、C、D（A = 化禄，B = 化权，C = 化科，D = 化忌）。
+
+      此处只解释名称和排序，不解释这个记号的含义。
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro 文档“四化”：“化科”一节：化科星简称“科”；四化依附在其他星曜上", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安禄权科忌四星变化诀 论生年干”：按生年天干排出禄、权、科、忌四星", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：transformations.yaml 以天干为键，四个星名依“禄、权、科、忌”顺序排列" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面目录“charts.zw.legend”：英文标记 A 至 D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-hua:化忌":
+    term: "化忌"
+    aliases: [ "忌", "Hua Ji" ]
+    short: "四化四个名称之一，按固定顺序“禄、权、科、忌”排第 4。它是标在某一颗星上的记号；哪颗星带它，按天干查表得出。"
+    body: |
+      “化忌”简称“忌”，是四化四个名称里的第 4 个，四个名称的固定顺序是化禄、化权、化科、化忌。
+
+      它是一个附在星上的记号，不单独占宫位。哪颗星带上这个记号，由天干查四化表决定：天干可以是出生年的，也可以是大限、流年等运限的，还可以是某个宫的宫干。在本应用里，这张表是内置资料包的数据，各流派并不完全一致，详见“四化”。
+
+      英文排盘里，四个记号写成 A、B、C、D（A = 化禄，B = 化权，C = 化科，D = 化忌）。
+
+      此处只解释名称和排序，不解释这个记号的含义。
+    see: [ "ziwei:四化", "ziwei:飞化" ]
+    sources:
+      - { cite: "iztro 文档“四化”：“化忌”一节：化忌星简称“忌”；四化依附在其他星曜上", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安禄权科忌四星变化诀 论生年干”：按生年天干排出禄、权、科、忌四星", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵", quote_license: public-domain }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：transformations.yaml 以天干为键，四个星名依“禄、权、科、忌”顺序排列" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面目录“charts.zw.legend”：英文标记 A 至 D" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:十二宫":
+    term: "十二宫"
+    aliases: [ "十二宮", "十二垣", "twelve palaces", "Shi Er Gong" ]
+    short: "盘周围按地支固定排布的十二个格子。格子的地支位置人人相同；十二个宫名则从命宫起沿地支倒序排开，所以同一个宫名落在谁的盘上，位置就不同。"
+    body: |
+      命盘周围一圈有十二个格子，即十二宫。格子和地支一一对应，位置固定：iztro 文档的示意图把巳、午、未、申排在上边，寅、丑、子、亥排在下边，辰、卯在左，酉、戌在右。中间的大格叫中宫，用来放摘要。
+
+      每个宫有两种叫法：一种按地支，如“卯宫”“戌宫”，位置人人相同；一种按宫名，如“财帛宫”，位置因人而异。
+
+      十二个宫名依次是：命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、仆役、官禄、田宅、福德、父母。《紫微斗数全书》“安十二宫例”写明，十二宫不分男女都是逆行排列，从命宫逆数到父母。除命宫外，宫名后的“宫”字常省略。
+
+      运限盘里，宫名从该运限自己的命宫重新排起，格子仍是同样十二个。
+
+      此处只讲格子和名称的排法，不讲各宫的传统含义。
+    see: [ "ziwei-palace:命宫", "ziwei:宫干", "ziwei:三方四正" ]
+    sources:
+      - { cite: "iztro 文档“宫位知识”：开头两节：十二宫的排列图、地支与宫名两套叫法", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“星盘介绍”：“认识星盘”：周围十二格是十二宫，中间的大格叫中宫", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫例”：十二宫名的顺序，“男女俱从逆转”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "男女俱从逆转切忌莫顺去", quote_license: public-domain }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“命身十二宫”一节的宫名列表", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:宫干":
+    term: "宫干"
+    aliases: [ "宮干", "palace stem", "Gong Gan" ]
+    short: "每个宫位自带的天干。先由出生年天干定寅宫的宫干，再从寅宫起顺着卯、辰……每宫加一个天干。来因宫和宫干四化（飞化）都用到它。"
+    body: |
+      十二个宫各有一个天干，叫宫干，和该宫的地支合成这个宫的干支。
+
+      定法是“起五行寅例”（古籍又称定寅首诀）：甲年和己年出生，寅宫是丙寅；乙、庚年是戊寅；丙、辛年是庚寅；丁、壬年是壬寅；戊、癸年是甲寅。再往后，每过一宫天干顺推一位：丙寅之后是丁卯、戊辰……直到子、丑两宫。
+
+      宫干有两处用途：一是找来因宫（宫干与出生年天干相同的宫），二是飞化（用某宫的宫干去查四化表）。
+
+      此处只讲怎样得到宫干。
+    see: [ "ziwei-palace:来因宫", "ziwei:飞化", "ziwei:干支" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“起五行寅例”与“安身命例”中的算例（甲年生人，寅宫起丙寅、丁卯……）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲己之岁起丙寅，乙庚之岁起戊寅，丙辛之岁起庚寅，丁壬之岁起壬寅，戊癸之岁起甲寅。", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“1. 定寅首诀”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档（紫微研习社）“基础扫盲”：术语“宫干：指宫位的天干”", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/astro/astro.ts（MIT）：bySolar()：每个宫的天干由命宫天干沿宫位序号递推", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:三方四正":
+    term: "三方四正"
+    aliases: [ "San Fang Si Zheng", "对宫", "三合位", "四正位", "本宫" ]
+    short: "一个宫位和与它有固定几何关系的另外三个宫位的合称：本宫、正对面的对宫，以及与本宫相隔四宫的两个三合宫。"
+    body: |
+      三方四正指四个宫位：
+
+      - 本宫：正在看的那个宫位，可以是任何一宫。
+      - 对宫（又叫四正位）：和本宫相隔六个宫、在盘上正对面的宫，地支与本宫相冲，如寅宫的对宫是申宫。
+      - 三合宫（又叫三方位）：本宫往两边各数四宫所到的两个宫，地支与本宫同属一个三合局（申子辰、亥卯未、寅午戌、巳酉丑），如申宫的三合宫是子宫和辰宫。
+
+      按宫名数也一样：对命宫来说，对宫是迁移，两个三合宫是财帛和官禄（iztro 文档所列）。
+
+      “三方四正”一词在《紫微斗数全书》里已出现多次；上面这套几何说明来自 iztro 的文档，古籍里没有这样的定义。
+
+      此处只讲位置关系，不讲各宫之间怎样互相影响。
+    see: [ "ziwei:十二宫", "ziwei-palace:命宫" ]
+    sources:
+      - { cite: "iztro 文档（紫微研习社）“基础扫盲”：术语“本宫、对宫、三合位、四正位、三方四正”", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“宫位知识”：“三方四正”一节：本宫、对宫（地支六冲）、三合宫（地支三合局），寅宫—申宫、申宫—子宫与辰宫的例子", url: "https://docs.iztro.com/learn/palace.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“星盘介绍”：“看三方四正”：命宫的三方四正是迁移、官禄、财帛", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷一（中文维基文库转录，公有领域）：卷一中多处使用“三方四正”，例如“四正吉星定为贵，三方杀拱少为奇”（引文含价值词，此处不引）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:主星":
+    term: "主星"
+    aliases: [ "十四主星", "正曜", "十四正曜", "major stars", "Zhu Xing" ]
+    short: "盘上的一类星，共十四颗，分两组：紫微系六颗、天府系八颗。每组从一颗领头的星起，按固定间隔排出其余几颗。"
+    body: |
+      主星是盘上星曜的三大类之一（另两类是辅星、杂曜），共十四颗，又叫十四正曜。
+
+      它们分成两条链：
+      - 紫微系，六颗：紫微、天机、太阳、武曲、天同、廉贞；
+      - 天府系，八颗：天府、太阴、贪狼、巨门、天相、天梁、七杀、破军。
+
+      每条链都由一颗领头的星带出：先按五行局和农历出生日算出紫微所在的宫，天府的宫与紫微隔着寅申线相对；然后紫微系的其余五颗在紫微之后逆行排出，天府系的其余七颗在天府之后顺行排出，间隔是固定的（见各星条目）。《紫微斗数全书》“安南北斗诸星诀”用口诀记了这一排法。
+
+      一个宫里可以没有主星（叫空宫），也可以有一颗或几颗。
+
+      此处只讲类别和排法，不讲各颗星的性质。
+    see: [ "ziwei:辅星", "ziwei:杂曜", "ziwei:五行局", "ziwei-star:紫微", "ziwei-star:天府" ]
+    sources:
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：十四颗又叫十四正曜；紫微队六颗、天府队八颗", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：紫微系与天府系的排法口诀", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 2.6.4 源码 src/star/location.ts（MIT）：getStartIndex()：由五行局和农历日算出紫微位置；注释“天府星位置与紫微星相对”，天府为 12 减紫微的索引", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“主星”一节列出十四颗；“安主星”一节描述两条链", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，两条链的间隔全部成立" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:辅星":
+    term: "辅星"
+    aliases: [ "輔星", "十四辅星", "minor stars", "auxiliary stars", "Fu Xing" ]
+    short: "盘上的一类星，应用里共十四颗。每颗按出生的农历月、时辰、年干或年支，加上固定的起点和方向排出。"
+    body: |
+      辅星是盘上星曜的三大类之一，应用所用的名单有十四颗：左辅、右弼、文昌、文曲、天魁、天钺、禄存、天马、擎羊、陀罗、火星、铃星、地空、地劫。
+
+      排法（都是口诀里的固定起点加一个计数的量，方向以地支顺序为准）：
+      - 左辅：从辰起正月，顺数到生月；右弼：从戌起正月，逆数到生月。
+      - 文曲：从辰起子时，顺数到生时；文昌：从戌起子时，逆数到生时。
+      - 天魁、天钺、禄存：按出生年天干查固定的表得宫位。
+      - 擎羊：在禄存之后一宫，陀罗：在禄存之前一宫。
+      - 天马：按出生年地支所属的三合局（寅午戌、申子辰、巳酉丑、亥卯未）定宫。
+      - 火星、铃星：先按出生年地支所属的三合局定起点，再从子时起顺数到生时。
+      - 地劫：从亥起子时，顺数到生时；地空：从亥起子时，逆数到生时。
+
+      地空在《紫微斗数全书》里作“天空”（见“天空地劫诀”）；iztro 叫它地空，以别于杂曜里另有的天空。
+
+      资料之间的表并不完全一致，例如天魁、天钺的丙丁两年：维基文库转录的《全书》写“丙丁猪狗位”，iztro 的口诀写“丙丁之年亥酉”。此处只讲类别和排法，不讲各星的性质。
+    see: [ "ziwei:主星", "ziwei:杂曜", "ziwei:亮度" ]
+    sources:
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：auxiliary-stars.yaml：十四条排法（起点、计数的量、方向、年干表）" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安文昌文曲星诀”“安左辅右弼星诀”“安天魁天钺诀”“安禄存星诀”“安擎羊陀罗二星诀”“安火铃二星诀”“天空地劫诀”“安天马星诀”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "左辅正月起于辰，顺逢生月是贵方，右弼正月宫寻戌，逆至正月便调停。", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“13. 安辅弼、昌曲、空劫诀”至“17. 安火铃诀”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/star/location.ts（MIT）：location.ts 中各星的口诀注释（左辅右弼、文昌文曲、地空地劫、火星铃星、魁钺、禄羊陀马）", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安天魁天钺诀 论本生年干”：丙丁写作“猪狗位”，与 iztro 口诀“丙丁之年亥酉”不同", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "甲戊庚牛羊，乙己鼠猴乡，六辛逢虎马，壬癸免蛇藏，丙丁猪狗位", quote_license: public-domain, reports_dispute: true }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“辅星”一节的十四颗名单与此相同", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:杂曜":
+    term: "杂曜"
+    aliases: [ "雜曜", "杂星", "other stars", "minor stars", "Za Yao" ]
+    short: "盘上的一类星，数量多，每颗各有自己的排法：按农历月、日、时，出生年干支，或以命宫、身宫、其他星为起点。各资料给出的名单不同。"
+    body: |
+      杂曜是盘上星曜的三大类之一，除主星、辅星以外的星大多归在这里。
+
+      应用默认的排法里有 38 颗，如红鸾、天喜、天姚、咸池、解神、三台、八座、天刑、阴煞、孤辰、寡宿等。每颗星有自己的排法，用到的量包括：农历月、农历日、时辰、出生年天干、出生年地支、出生年干支，或者以命宫、身宫、别的星所在的宫为起点再加减几宫。内置资料包 minor-stars.yaml 把每一条写成数据。
+
+      各资料的名单并不相同：iztro 的文档页数的是 37 颗杂曜（并把解神在流年里的年解当作流曜）；中文维基百科列了 34 个名称；应用的默认排法是 38 颗。
+
+      此处只讲类别和排法依据，不讲各星的性质。
+    see: [ "ziwei:主星", "ziwei:辅星", "ziwei:流曜" ]
+    sources:
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：minor-stars.yaml：38 条排法及其起点（命宫、身宫、月、日、时、年干、年支、年干支、其他星）" }
+      - { cite: "iztro 文档“星曜知识”：“三十七杂曜”：名称为 37 颗；“流曜”一节说明年解", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“杂曜”一节列出 34 个名称", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro 文档“安星诀”：“18”至“40”各条口诀（红鸾天喜、三台八座、天刑天姚、孤辰寡宿等）", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:五行局":
+    term: "五行局"
+    aliases: [ "局", "水二局", "木三局", "金四局", "土五局", "火六局", "five-element class", "Wu Xing Ju" ]
+    short: "盘上的五种“局”之一：水二局、木三局、金四局、土五局、火六局。由命宫的干支经纳音得出；局数是第一个大限开始的虚岁，也用来找紫微星的位置。"
+    body: |
+      五行局共五种：水二局、木三局、金四局、土五局、火六局。名字由一个五行加一个数字组成。
+
+      怎样得到：取命宫的天干和地支，查六十甲子的纳音（每两个干支共用一个纳音五行），得到的五行就是局的五行。《紫微斗数全书》“安身命例”的例子：甲年生人，命宫在寅，寅宫的干支是丙寅，丙寅、丁卯纳音为炉中火，所以是火局。
+
+      局数有两处用途：
+      - 它是第一个大限开始的虚岁。《紫微斗数全书》的“起紫微”各局表里有“坎水宫中二岁行……生逢木宫三岁起”之句；在应用里，水二局的第一个大限从 2 岁起，木三局从 3 岁起，金四局 4 岁，土五局 5 岁，火六局 6 岁。
+      - 它和农历出生日一起，决定紫微星落在哪一宫（书里每局各有一张按日期排的表）。
+
+      此处只讲局的名称和来源，不讲各局的含义。
+    see: [ "ziwei:大限", "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安身命例”：“甲生人安命在寅……丙寅丁卯炉中火，却去火局寻某日生期起紫微”；“起紫微”各局表前的诗句", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "如甲生人安命在寅却起甲己之年丙为首，是丙寅丁卯炉中火，却去火局寻某日生期起紫微帝王", quote_license: public-domain }
+      - { cite: "iztro 文档（紫微研习社）“基础扫盲”：“五行局”一节：五种局的名称；局数是大限起运的年龄", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“安星诀”：“12. 定五行局诀”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/star/location.ts（MIT）：getStartIndex()：五行局的数值用来除农历日，得出紫微的宫", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 1,200 张样盘，1950 至 2009 年：1,200 张样盘：五种局的第一个大限起始虚岁分别是 2、3、4、5、6" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:命主":
+    term: "命主"
+    aliases: [ "命主星", "soul star", "Ming Zhu" ]
+    short: "排盘摘要里列出的一颗星的名字，按命宫所在的地支查表得到：子贪狼，丑亥巨门，寅戌禄存，卯酉文曲，辰申廉贞，巳未武曲，午破军。"
+    body: |
+      命主是排盘摘要里显示的一颗星。它不是靠这颗星在盘上的位置得到，而是按地支查一张固定的表：
+
+      - 子：贪狼；丑、亥：巨门；寅、戌：禄存；卯、酉：文曲；辰、申：廉贞；巳、未：武曲；午：破军。
+
+      查哪一个地支，各派不同：应用默认（通行流派）按命宫所在宫的地支查；采用中州派算法时，改按出生年的地支（iztro 的说明）。这张表见于《紫微斗数全书》的“安命主”和 iztro 的“安命主诀”，两者所列一致。
+
+      此处只讲怎样得到这颗星的名字，不讲命主的含义。
+    see: [ "ziwei:身主", "ziwei:中州派" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安命主”：各地支对应的星", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "贪狼子宫，巨门丑亥宫，禄存寅戌宫，文曲卯酉宫，廉真申辰宫，武曲巳未宫，破军午宫", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“6. 安命主诀”及其提示：默认按命宫地支，中州派按出生年地支", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/astro/astro.ts（MIT）：bySolar()：命主按命宫所在地支（中州算法时按年支）取表", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 1,200 张样盘，1950 至 2009 年：1,200 张样盘：命宫地支与命主的对应全部符合上表" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:身主":
+    term: "身主"
+    aliases: [ "身主星", "body star", "Shen Zhu" ]
+    short: "排盘摘要里列出的另一颗星的名字，按出生年地支查表得到：子午火星，丑未天相，寅申天梁，卯酉天同，辰戌文昌，巳亥天机。"
+    body: |
+      身主是排盘摘要里显示的第二颗星，同样按地支查一张固定的表，查的是出生年的地支：
+
+      - 子、午：火星；丑、未：天相；寅、申：天梁；卯、酉：天同；辰、戌：文昌；巳、亥：天机。
+
+      古籍对子、午两年的写法是“火玲星”，不能确定指火星还是火星和铃星；iztro 的文档说口诀在不同资料中有差异，该库把子年和午年的身主都定为火星，应用跟随该库。
+
+      这张表见于《紫微斗数全书》的“安身主”和 iztro 的“安身主诀”。
+
+      此处只讲怎样得到这颗星的名字，不讲身主的含义。
+    see: [ "ziwei:命主", "ziwei-palace:身宫" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安身主”：各地支对应的星，子午写作“火玲星”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "子午人火玲星，丑未人天相星，寅申人天梁星，卯酉人天同星，辰戌人文昌星，巳亥人天机星", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“7. 安身主诀”及其提示：口诀在不同资料中有差异，子年和午年均设为火星", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro 2.6.4 源码 src/astro/astro.ts（MIT）：bySolar()：身主按出生年地支取表", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 1,200 张样盘，1950 至 2009 年：1,200 张样盘：出生年地支与身主的对应全部符合上表" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:亮度":
+    term: "亮度"
+    aliases: [ "庙旺", "庙旺得利平不陷", "星曜亮度", "brightness", "Liang Du" ]
+    short: "给部分星在某个宫的标注：应用用七个词，从亮到暗依次是庙、旺、得、利、平、不、陷。哪颗星在哪个宫是什么，查的是一张表，各流派的表并不一致。"
+    body: |
+      亮度是标在部分星旁边的一个词。应用采用七个词，按从亮到暗的次序是：庙、旺、得、利、平、不、陷。iztro 的文档说，庙最亮，陷最暗。
+
+      标哪个词，要查一张“星 × 十二宫”的表：每颗星一行，十二个宫各一格。内置资料包 brightness.yaml 有 20 行：十四主星，加文昌、文曲、火星、铃星、擎羊、陀罗；擎羊和陀罗有的宫没有标注。其余的星不标亮度。
+
+      表不是唯一的。iztro 的文档写道，不同门派定义的亮度有区别：有的分庙、旺、利、陷四级，有的分上述七级。维基文库转录的《紫微斗数全书》里，按星按宫的论述也用“入庙”“旺地”“得地”“陷地”这类说法，所读各卷里没有一张七级的统一表。应用允许资料包换用别的表。
+
+      此处只讲这套词和表的构造，不讲哪一级对星意味着什么。
+    see: [ "ziwei:主星", "ziwei:辅星", "ziwei:流派" ]
+    sources:
+      - { cite: "iztro 文档“星曜知识”：“星曜的亮度”一节：庙最亮、陷最暗；有的门派四级、有的七级；以及亮度表", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：brightness.yaml：20 行星曜 × 12 宫的七级标签表；波浪号“~”表示不标" }
+      - { cite: "iztro 文档“配置和插件”：开头：不同流派的四化以及星曜亮度都会有些许差异；可用配置改写亮度表", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《紫微斗数全书》卷一（中文维基文库转录，公有领域）：卷一“十二宫诸星得地合格诀”等篇按星按宫写“入庙”“旺地”“得地”“陷地”；未见七级总表", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%B8%80", accessed: "2026-11-08", quote: "要看得垣失垣，專論入廟失廟。", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:四化":
+    term: "四化"
+    aliases: [ "四化星", "化曜", "禄权科忌", "four transformations", "Si Hua" ]
+    short: "四个固定顺序的标记：化禄、化权、化科、化忌，各附在一颗星上。哪颗星带哪个标记，按天干查表。表是资料包的数据，各流派并不完全一致。"
+    body: |
+      四化是四个标记：化禄、化权、化科、化忌，简称禄、权、科、忌。它们不是四颗新星，而是附在已有的星上的记号。
+
+      标记落在哪颗星上，按天干查一张“四化表”：每个天干一行，依次给出带禄、权、科、忌的四颗星。天干可以取三种：
+      - 出生年的天干（生年四化）；
+      - 某个运限的天干（大限、流年、流月、流日、流时各有一套）；
+      - 某个宫的宫干（宫位四化，也就是飞化）。
+
+      应用里这张表是内置资料包 transformations.yaml 的数据，可以被别的资料包换掉。内置的是 iztro 实现的那张表；iztro 的文档说它按《紫微斗数全书》，是南派的四化，并说各派的四化表在几个天干上有差异。差异确实存在，例如：维基文库转录的《全书》壬字口诀是“壬梁紫府武宿是”，第三位写作“府”，而应用表里壬的第三位（化科）是左辅；中文维基百科的对照表也显示《紫微斗数全集》和《全书》在庚、壬两个天干上写法不同。
+
+      此处只讲标记的构造和表的来源，不讲四化的含义。
+    see: [ "ziwei-hua:化禄", "ziwei-hua:化权", "ziwei-hua:化科", "ziwei-hua:化忌", "ziwei:飞化", "ziwei:流派" ]
+    sources:
+      - { cite: "iztro 文档“四化”：开头与“十天干四化表”：四化星附在其他星上；运限四化与宫位四化；天干四化每个门派有差异，表为南派", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安禄权科忌四星变化诀 论生年干”：按生年天干排四星；壬字为“梁紫府武”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "壬梁紫府武宿是，癸破巨阴贪狼停。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“安四化星”一节的对照表：《紫微斗数全集》与《紫微斗数全书》在庚、壬两行不同（仅作旁证）", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：transformations.yaml 及其 source 注记“Other schools differ in a few stems”；docs/CHART-DATA-PACKS.md", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:飞化":
+    term: "飞化"
+    aliases: [ "飛化", "宫干飞化", "飞星", "flying transformations", "Fei Hua" ]
+    short: "用某个宫的宫干去查四化表，得到四颗星，再看这四颗星各落在哪个宫：这个宫“飞”出的化禄、化权、化科、化忌，就连到那些宫。"
+    body: |
+      飞化是一种用宫干算四化的做法：
+
+      1. 取一个宫的宫干（见“宫干”）；
+      2. 在四化表里查这个天干，得到带禄、权、科、忌的四颗星；
+      3. 这四颗星各在盘上的某个宫里；A 宫的宫干让 B 宫里的某颗星带上化禄，就说 A 宫的化禄“飞”到了 B 宫。
+
+      排盘界面里，固定一个宫之后，从它画出四条线，通向那四个宫。
+
+      飞化用的是同一张四化表，所以表在各流派之间的差异也适用于它。中文维基百科把以宫干飞化为根本的做法列为一个体系（飞星或飞宫体系），并说这一体系未见于古籍记载，代表之一是梁若瑜的梁派飞星。
+
+      此处只讲怎样算出连线，不讲这些连线的含义。
+    see: [ "ziwei:四化", "ziwei:宫干" ]
+    sources:
+      - { cite: "iztro 文档“四化”：“飞星系统”一节：A 宫的宫干让 B 宫的某颗星产生四化，叫 A 宫“飞”该化到 B 宫", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算派别·飞星（飞宫）体系”：以宫干飞化为根本，未见于古籍记载；代表为梁若瑜创立的梁派飞星", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面目录“charts.zw.fly”：被固定宫位的飞化线" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:运限":
+    term: "运限"
+    aliases: [ "運限", "本命", "流年", "periods", "Yun Xian" ]
+    short: "盘上一层层的时间分段：大限、小限、流年、流月、流日、流时。每一层把十二个宫名按那一段时间重新排一次，并带出自己的流曜和四化。"
+    body: |
+      运限是叠在本命盘上的时间分段，应用里提供：
+      - 大限：十年一段；
+      - 小限：一年一宫，按虚岁算；
+      - 流年：一年；
+      - 流月：一个月；
+      - 流日：一天；
+      - 流时：一个时辰。
+
+      iztro 的文档说，传统里还有流分、流秒等更细的层，但该库只提供到流时，应用同样如此。
+
+      每一层都在本命的十二个格子里取一个宫，把它当作这一层的命宫，十二宫名从那里重新排起；除小限外，每层还带出自己的流曜和四化（小限没有自己的流曜，它的四化按所在宫的宫干算）。
+
+      流日和流时的排法：流日从流月命宫所在的宫起初一，一天顺行一宫，到月底；流时从流日所在的宫起子时，每个时辰顺行一宫。
+
+      此处只讲分段的名称和排法，不讲各段的含义。
+    see: [ "ziwei:大限", "ziwei:小限", "ziwei:流年", "ziwei:流月", "ziwei:流曜" ]
+    sources:
+      - { cite: "iztro 文档“运限”（开发文档）：前言：提供大限、小限、流年、流月、流日、流时；小限没有独立的流曜，其四化按所在宫的宫干算", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“运限”：“运限的分类”：五种运限，流分、流秒可再细分", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“安星诀”：“46. 定流日”“47. 定流时”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘界面目录：显示的运限（本命、大限、小限、流年、流月、流日、流时）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:大限":
+    term: "大限"
+    aliases: [ "大運", "十年大限", "decadal period", "major period", "Da Xian" ]
+    short: "十年一段的运限：从命宫起每十年过一宫，第一个大限从五行局的局数那个虚岁开始。顺行还是逆行，按出生年天干的阴阳加性别定。"
+    body: |
+      大限是十年为一段的运限，每一段落在本命盘的一个宫里。
+
+      排法（据 iztro 的文档）：第一个大限在命宫，从虚岁数等于五行局局数的那一年开始（水二局 2 岁，木三局 3 岁，……火六局 6 岁），十年一段，第二个大限在相邻的下一个宫，依此类推。方向由“阳男阴女”或“阴男阳女”决定：阳男阴女顺行，阴男阳女逆行。
+
+      这里的岁是虚岁：出生记为一岁，每逢农历正月初一加一岁；也可以在设置里改成在农历生日那天加一岁。
+
+      排盘表里的“大限”一栏列出每个宫的起止年龄。
+
+      两本资料的说法有出入：iztro 的文档把“大限由命宫起，阳男阴女顺行……每十年过一宫限”当作《紫微斗数全书》的概括，而维基文库转录的《全书》“安大限诀”原文是“阳男阴女从命前一宫起顺行，是父母宫；阴男阳女从命后一宫起逆行，是兄弟宫”，起点的写法不同。应用跟随 iztro。
+
+      此处只讲怎样分段，不讲各大限的含义。
+    see: [ "ziwei:五行局", "ziwei:阴阳男女", "ziwei:运限", "ziwei:小限" ]
+    sources:
+      - { cite: "iztro 文档“运限”：“运限的分类”：大限由命宫起，阳男阴女顺行、阴男阳女逆行，第一大限从几岁开始由五行局决定；该页将此当作《全书》的概括", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安大限诀”：原文起点写“命前一宫”“命后一宫”，与 iztro 的概括不同", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "阳男阴女从命前一宫起顺行是父母宫。阴男阳女从命后一宫起逆行是兄弟宫", quote_license: public-domain, reports_dispute: true }
+      - { cite: "iztro 文档“运限”（开发文档）：“虚岁与宫位索引”：传统虚岁，出生记一岁、每逢农历正月初一加一岁；ageDivide 可改为按农历生日；水二局例：2–11、12–21 岁", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“安星诀”：“4. 起大限诀”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 1,200 张样盘，1950 至 2009 年：1,200 张样盘：命宫的大限起始岁等于五行局局数" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:小限":
+    term: "小限"
+    aliases: [ "小運", "minor period", "annual period by age", "Xiao Xian" ]
+    short: "一年一宫的运限，按虚岁走：起点按出生年地支所属的三合局定（寅午戌辰宫，申子辰戌宫，巳酉丑未宫，亥卯未丑宫），男顺女逆。"
+    body: |
+      小限是一年走一个宫的运限，用虚岁计算，十二年转一圈。
+
+      起点：按出生年地支所属的三合局定。寅午戌年生人从辰宫起，申子辰年生人从戌宫起，巳酉丑年生人从未宫起，亥卯未年生人从丑宫起。方向：男顺行，女逆行，不分阴阳。《紫微斗数全书》“安小限诀”和 iztro 的“起小限诀”说法一致。
+
+      排盘界面里，每个宫的格子下面写出小限走到这个宫的那几个虚岁（比如 3、15、27……，相差十二）。
+
+      小限没有自己的流曜；它的四化按所在宫的宫干算。
+
+      此处只讲怎样排，不讲小限的含义。
+    see: [ "ziwei:运限", "ziwei:大限", "ziwei:阴阳男女" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安小限诀”：起点按年支三合局，男顺女逆", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "寅午戌人起辰宫，申子辰人自戌宫，巳酉丑人起未宫，亥卯未人起丑宫。", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“5. 起小限诀”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“星盘介绍”：“小限”：格子下面的 3 15 27 39……是小限走到这个宫的虚岁", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“运限”（开发文档）：前言：小限没有独立的流曜，四化按宫干算", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流年":
+    term: "流年"
+    aliases: [ "流年盤", "太岁", "yearly period", "Liu Nian" ]
+    short: "以年为单位的运限：当年的地支所在的宫就是流年命宫，每年顺行一宫。它带出自己的流曜和四化。"
+    body: |
+      流年是一年一段的运限。当年的地支（太岁）所在的宫，就是这一年的流年命宫；第二年顺行到相邻的下一个宫，所以十二年转一圈。十二宫名从流年命宫起重新排。
+
+      流年带出自己的流曜（名字前加“流”字，如流昌、流禄）和流年四化（按当年天干查四化表）。
+
+      哪一天换年，由设置“运限年份的分界”决定：以农历正月初一，或以立春。
+
+      此处只讲怎样排，不讲流年的含义。
+    see: [ "ziwei:运限", "ziwei:流曜", "ziwei:四化" ]
+    sources:
+      - { cite: "iztro 文档“运限”：“运限的分类”：流年命宫按当年地支落宫，每年顺行一宫；产生当年的流曜和流年四化", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“配置和插件”：配置表 horoscopeDivide：运限使用的年、月干支分界，normal 以正月初一、exact 以立春", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘设置“运限年份的分界”（charts.set.horoscopeDivide）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流月":
+    term: "流月"
+    aliases: [ "流月盤", "斗君", "monthly period", "Liu Yue" ]
+    short: "以月为单位的运限。它的正月由“斗君”定：从流年命宫所在的宫起正月，逆数到出生月，再把那一宫当作子时，顺数到出生时辰；以后各月顺行。"
+    body: |
+      流月是一个月一段的运限，十二个月各占一宫。
+
+      正月落在哪个宫，由“斗君”决定，它因人、因年而异：从流年所在的宫（太岁宫）起正月，逆数到出生的农历月，再把所到的宫当作子时，顺数到出生的时辰，停下的宫就是这一年的正月。《紫微斗数全书》的“安斗君诀”和 iztro 的“安子斗诀”都这样说。之后二月、三月……顺行，每月一宫。
+
+      流月带出自己的流曜和四化；四化的取法各流派有别，有的直接按宫干飞化，有的先起五虎遁定天干（iztro 的说明）。
+
+      此处只讲怎样排，不讲各月的含义。
+    see: [ "ziwei:运限", "ziwei:流年", "ziwei:流曜" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安斗君诀”：于流年太岁宫起正月逆至本生月，又从本生月起子顺数至本生时", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "于流年太岁宫起正月逆至本生月，又从本生月起子顺数至本生时安斗君。", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“45. 安子斗诀”及其提示：找到正月以后顺时针排流月；流月四化因派别不同而有差异", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro 文档“运限”：“运限的分类”：流月是把流年再拆到一个月", url: "https://docs.iztro.com/learn/horoscope.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流曜":
+    term: "流曜"
+    aliases: [ "流耀", "运曜", "moving stars", "Liu Yao" ]
+    short: "随运限而变的星：它们的位置按大限或流年的天干、地支另外算，名字前加“运”（大限）或“流”（流年）字，如运马、流昌。"
+    body: |
+      流曜是随运限而变化的星。它们来自本命盘上已有的星名，但位置按那一段运限的天干或地支重新排。
+
+      iztro 的文档列出的有：天魁、天钺、文昌、文曲、红鸾、天喜、禄存、擎羊、陀罗、天马、解神，以及四化。为了和本命的星区别，大限的流曜名字前加“运”字（如大限的天马叫运马），流年的前加“流”字（流年的天马叫流马）；流年的解神叫年解。
+
+      文档说，传统解读通常着重大限和流年的流曜；流月、流日、流时的流曜较少用，该库从 v2.4.4 起也提供。小限没有自己的流曜。
+
+      此处只讲名称和命名规则，不讲这些星的含义。
+    see: [ "ziwei:运限", "ziwei:大限", "ziwei:流年" ]
+    sources:
+      - { cite: "iztro 文档“星曜知识”：“流曜”一节：随时间变化的星，大限前加“运”、流年前加“流”，年解；列出的星名", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“安星诀”：“48. 安流昌流曲诀”“49. 其余流曜”及其注意：运马、流马；流月、流日、流时的流曜自 v2.4.4 提供", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“运限”（开发文档）：前言：小限没有独立的流曜", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:神煞":
+    term: "神煞"
+    aliases: [ "四十八神煞", "十二神", "gods", "Shen Sha" ]
+    short: "盘上每个宫角落里的几排小字，共四组各十二个名字：长生十二神、博士十二神、将前十二神、岁前十二神。每组按固定起点把十二个名字排满十二宫。"
+    body: |
+      神煞在应用里指每个宫角落里的几排小字。它们有四组，每组十二个名字，合共 48 个：
+
+      - 长生十二神：长生、沐浴、冠带、临官、帝旺、衰、病、死、墓、绝、胎、养；
+      - 博士十二神：博士、力士、青龙、小耗、将军、奏书、飞廉、喜神、病符、大耗、伏兵、官府；
+      - 将前十二神：将星、攀鞍、岁驿、息神、华盖、劫煞、灾煞、天煞、指背、咸池、月煞、亡神；
+      - 岁前十二神：岁建、晦气、丧门、贯索、官符、小耗、大耗、龙德、白虎、天德、吊客、病符。
+
+      每组的十二个名字按固定的起点和方向，一宫一个排满十二宫（见各组条目）。iztro 的文档把前两组归为出生时就固定的，后两组归为随流年变动的。
+
+      “神煞”这个归类名没有出现在维基文库转录的《紫微斗数全书》里；该书里这些名字散见于“安星”各诀。中文维基百科和 iztro 的文档则把它们列为一类。
+
+      此处只讲名称和排法，不讲这些名字的含义。
+    see: [ "ziwei:长生十二神", "ziwei:博士十二神", "ziwei:将前十二神", "ziwei:岁前十二神" ]
+    sources:
+      - { cite: "iztro 文档“48神煞”：开头与四个小标题：四十八神煞分两类，长生与博士固定，将前与岁前随流年；四组名称", url: "https://docs.iztro.com/learn/dec-star.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“星盘介绍”：“神煞”：格子角落的长生、官府、指背、白虎分属四组", url: "https://docs.iztro.com/learn/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“神煞”一节列出长生、博士、岁前、将前四组十二个名称（另列太岁十二神，应用未用）", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘表的列名“长生十二神”“神煞（博士、将前、岁前）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:长生十二神":
+    term: "长生十二神"
+    aliases: [ "長生十二神", "长生十二宫", "十二长生", "twelve life stages", "Chang Sheng" ]
+    short: "十二个名字的一组：长生、沐浴、冠带、临官、帝旺、衰、病、死、墓、绝、胎、养。起点按五行局定（水二局、土五局在申，木三局在亥，金四局在巳，火六局在寅），阳男阴女顺行、阴男阳女逆行。"
+    body: |
+      长生十二神是神煞中的一组，十二个名字依次是：长生、沐浴、冠带、临官、帝旺、衰、病、死、墓、绝、胎、养。
+
+      排法：长生所在的宫由五行局决定——水二局和土五局在申，木三局在亥，金四局在巳，火六局在寅；然后阳男阴女顺行、阴男阳女逆行，一宫一个，排满十二宫。
+
+      两本资料在方向上措辞不同：iztro 的口诀写“阳男阴女顺行，阴男阳女逆行”，维基文库转录的《紫微斗数全书》则在标题里写“男命顺数、女命逆数”。应用按 iztro 的写法。
+
+      在盘里，这一组写在每个宫的角上；排盘表的列名是“长生十二神”。
+
+      八字里有一套同名的十二长生，那是另一套，本条只指紫微盘上的这一组。
+
+      此处只讲名称和排法，不讲各名的含义。
+    see: [ "ziwei:神煞", "ziwei:五行局", "ziwei:阴阳男女" ]
+    sources:
+      - { cite: "iztro 文档“安星诀”：“41. 安长生十二神”：各局的起点和阳男阴女顺行、阴男阳女逆行", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安长生、沐浴、冠带……男命顺数、女命逆数”及各局起点（火局寅、木局亥、水局申、金局巳、土局申）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "男命顺数、女命逆数", quote_license: public-domain, reports_dispute: true }
+      - { cite: "iztro 2.6.4 源码 src/star/decorativeStar.ts（MIT）：源码注释：阳男阴女顺行、阴男阳女逆行，按五行局起长生", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 104 张样盘，1960 至 2011 年，男女各一：104 张样盘：各局的长生起点和阳男阴女顺行、阴男阳女逆行的方向全部符合" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：八字表的行名“十二长生”（charts.bz.stage）是另一套同名的序列" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:博士十二神":
+    term: "博士十二神"
+    aliases: [ "博士十二星", "博士12神", "Bo Shi twelve" ]
+    short: "十二个名字的一组：博士、力士、青龙、小耗、将军、奏书、飞廉、喜神、病符、大耗、伏兵、官府。从禄存所在的宫起，阳男阴女顺行、阴男阳女逆行。"
+    body: |
+      博士十二神是神煞中的一组，十二个名字依次是：博士、力士、青龙、小耗、将军、奏书、飞廉、喜神、病符、大耗、伏兵、官府。
+
+      排法：博士落在禄存所在的宫；然后阳男阴女顺行、阴男阳女逆行，一宫一个，排满十二宫。《紫微斗数全书》写作“要知不论男女命寻禄存星起，阳男阴女顺推轮，阴男阳女逆流行”。书中“飞廉”写作“蜚廉”，“官府”处写作“宫府”，“大耗”写作“天耗”，排盘库用字不同。
+
+      在盘里，这一组和将前、岁前两组一起写在宫的角上，排盘表的列名是“神煞（博士、将前、岁前）”。
+
+      此处只讲名称和排法，不讲各名的含义。
+    see: [ "ziwei:神煞", "ziwei:阴阳男女", "ziwei:辅星" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫太岁杀禄诀”：博士力士青龙……宫府；从禄存起，阳男阴女顺、阴男阳女逆", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "要知不论男女命寻禄存星起，阳男阴女顺推轮，阴男阳女逆流行。", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“42. 安博士十二神”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/star/decorativeStar.ts（MIT）：源码注释：从禄存起，阳男阴女顺行、阴男阳女逆行", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 104 张样盘，1960 至 2011 年，男女各一：104 张样盘：博士总在禄存所在的宫，方向符合上述规则" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:将前十二神":
+    term: "将前十二神"
+    aliases: [ "將前十二神", "将前十二星", "将前12神", "Jiang Qian twelve" ]
+    short: "十二个名字的一组：将星、攀鞍、岁驿、息神、华盖、劫煞、灾煞、天煞、指背、咸池、月煞、亡神。将星的位置按年的地支所属三合局定，其余顺行。"
+    body: |
+      将前十二神是神煞中的一组，十二个名字依次是：将星、攀鞍、岁驿、息神、华盖、劫煞、灾煞、天煞、指背、咸池、月煞、亡神。
+
+      排法（据 iztro 的口诀）：按年的地支所属的三合局定将星的宫——寅午戌年在午，申子辰年在子，巳酉丑年在酉，亥卯未年在卯；其余十一个名字从将星起顺行，一宫一个。
+
+      这一组随“年”变动：本命盘里取出生年，看流年时取流年的地支。
+
+      这一组的来源是 iztro 的文档和代码，以及中文维基百科的名单；维基文库转录的《紫微斗数全书》里没有这几个名字的排法，所以排法只有一个来源。
+
+      此处只讲名称和排法，不讲各名的含义。
+    see: [ "ziwei:神煞", "ziwei:岁前十二神" ]
+    sources:
+      - { cite: "iztro 文档“安星诀”：“44. 安流年将前十二神”：寅午戌年将星午，申子辰年子，巳酉丑年酉，亥卯未年卯", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/star/decorativeStar.ts（MIT）：源码：getYearly12() 取出将前十二神，起点由年的地支定", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“神煞”一节的将前十二星名单", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 104 张样盘，1960 至 2011 年，男女各一：104 张样盘：将星所在的宫与年支所属三合局的对应全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:岁前十二神":
+    term: "岁前十二神"
+    aliases: [ "歲前十二神", "岁前十二星", "岁前12神", "Sui Qian twelve" ]
+    short: "十二个名字的一组：岁建、晦气、丧门、贯索、官符、小耗、大耗、龙德、白虎、天德、吊客、病符。岁建落在年的地支所在的宫，其余顺行。"
+    body: |
+      岁前十二神是神煞中的一组，十二个名字依次是：岁建、晦气、丧门、贯索、官符、小耗、大耗、龙德、白虎、天德、吊客、病符。
+
+      排法（据 iztro 的口诀“流年地支起岁建，岁前首先是晦气”）：岁建落在年的地支所在的宫；其余十一个名字从岁建起顺行，一宫一个。
+
+      这一组随“年”变动：本命盘里取出生年，看流年时取流年的地支。
+
+      这一组的完整名单来自 iztro 的文档和代码，以及中文维基百科的名单。维基文库转录的《紫微斗数全书》里只有其中的丧门、白虎、吊客等几个名字，出现在另一套“安丧门白虎吊客官府四飞星诀”里，排法与这里不同。
+
+      此处只讲名称和排法，不讲各名的含义。
+    see: [ "ziwei:神煞", "ziwei:将前十二神" ]
+    sources:
+      - { cite: "iztro 文档“安星诀”：“43. 安流年岁前十二神”：流年地支起岁建，岁前首先是晦气……", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/star/decorativeStar.ts（MIT）：源码：getYearly12() 取出岁前十二神", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“神煞”一节的歲前十二星名单", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安丧门白虎吊客官府四飞星诀”：流年太岁前二位是丧门……（另一套排法）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "流年太岁前二位是丧门，后二位是吊客，丧门对照安白虎，吊客对照安官府。", quote_license: public-domain }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用 iztro 2.6.4 排 104 张样盘，1960 至 2011 年，男女各一：104 张样盘：岁建总在年支所在的宫" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:真太阳时":
+    term: "真太阳时"
+    aliases: [ "真太陽時", "视太阳时", "視太陽時", "true solar time", "apparent solar time", "Zhen Tai Yang Shi" ]
+    short: "按太阳在天空中的实际位置计的时间（视太阳时）。设置里打开后，先按出生地的经度把钟表时刻改成真太阳时，再用它确定时辰。"
+    body: |
+      真太阳时是按太阳在天空中的实际位置计的时间，英文叫 apparent solar time 或 true solar time：它以太阳连续两次回到当地子午线的间隔为一天，用日晷大致能量出来（英文维基百科“Solar time”条）。
+
+      它和钟表上通用的平太阳时（把一天固定为 24 小时）的差，叫均时差，一年中最多约十六分钟（同条目；中文维基百科“太阳时”条也说两者的差最多早约十六分多钟、迟约十四分多钟）。
+
+      本应用的做法：在“排盘设置”里打开“真太阳时”后，用出生那一刻太阳在出生地经度上的时角，算出要加给钟表时刻的秒数，再用修正后的时刻来定时辰。所以需要带坐标的出生地；与时区、夏令时无关。关闭时直接用钟表上记录的时刻。
+
+      此处只讲怎样算出这个时间，不讲它对排盘有什么影响。
+    see: [ "ziwei:晚子时", "ziwei:干支" ]
+    sources:
+      - { cite: "英文维基百科 “Solar time” 条目：“Apparent solar time”一节：apparent solar time 或 true solar time，以太阳两次回到当地子午线的间隔为一天；均时差、与平太阳时最多相差约 16 分钟", url: "https://en.wikipedia.org/wiki/Solar_time", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“太阳时”条目：“平太阳日”一节：平太阳时与视太阳时的差值就是均时差；相邻两天最多短 22 秒或长 29 秒，累计最多提早约十六分、延迟约十四分", url: "https://zh.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E6%99%82", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：ziwei.ts 的 trueSolarShiftSeconds()：由时刻和经度算出，与时区、夏令时无关；charts.set.trueSolarHint" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:干支":
+    term: "干支"
+    aliases: [ "天干地支", "十天干", "十二地支", "stems and branches", "Gan Zhi" ]
+    short: "十个天干（甲乙丙丁戊己庚辛壬癸）与十二个地支（子丑寅卯辰巳午未申酉戌亥）按顺序搭成的六十对，轮转使用。盘上每个宫有自己的干支，出生的年、时也用干支表示。"
+    body: |
+      干支是十天干和十二地支的合称。
+
+      - 十天干：甲、乙、丙、丁、戊、己、庚、辛、壬、癸；
+      - 十二地支：子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。
+
+      天干和地支按顺序两两搭配，成为六十对，叫六十甲子，轮转一周后从头再来（中文维基百科“干支”条）。
+
+      在紫微盘上：
+      - 十二个宫的位置就是十二个地支，位置固定；每个宫另有一个天干，合成这个宫的干支（见“宫干”）；
+      - 出生的年、时用干支记录（如时辰用地支）；
+      - 排盘表的“干支”一栏列出每个宫的干支。
+
+      每个天干有阴阳之分：甲、丙、戊、庚、壬属阳，乙、丁、己、辛、癸属阴（iztro 的对照表）。
+
+      此处只讲这套符号和它们在盘上的用法，不讲各个干支的含义。
+    see: [ "ziwei:宫干", "ziwei:阴阳男女", "ziwei:十二宫" ]
+    sources:
+      - { cite: "中文维基百科“干支”条目：开头：干支是十干与十二支搭配成的六十对组合顺序排成的一个周期", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+      - { cite: "iztro 文档（紫微研习社）“基础扫盲”：“天干地支”一节：十天干的阴阳五行表、十二地支在十二宫的位置", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘表的列名“干支”（charts.col.ganzhi）与 ZiweiPalace 的 heavenlyStem、earthlyBranch 字段" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:阴阳男女":
+    term: "阴阳男女"
+    aliases: [ "阳男阴女", "阴男阳女", "陰陽男女", "顺行", "逆行", "yin yang and sex", "Yin Yang Nan Nv" ]
+    short: "出生年天干的阴阳加性别，得到阳男、阳女、阴男、阴女四种组合。阳男阴女按顺行、阴男阳女按逆行排大限和几组神煞。"
+    body: |
+      出生年的天干属阴或属阳（甲丙戊庚壬为阳，乙丁己辛癸为阴），再加性别（男或女），共有四种组合：阳男、阳女、阴男、阴女。
+
+      这个组合决定某些序列的方向：阳男和阴女“顺行”，阴男和阳女“逆行”（iztro 的文档说，出生年天干的阴阳和性别影响某些结果的排列顺序）。受它影响的有大限，以及长生十二神和博士十二神。顺行指沿地支顺序（子→丑→寅……，盘上顺时针）走，逆行指反方向（iztro 的说明）。
+
+      应用的排盘只定义了女命和男命两种。性别记为“其他”的人，要在排盘设置里选择按女命还是按男命计算；不选就不排盘。
+
+      此处只讲这组词和它决定的方向，不讲阴阳男女各自的含义。
+    see: [ "ziwei:大限", "ziwei:长生十二神", "ziwei:博士十二神", "ziwei:干支" ]
+    sources:
+      - { cite: "iztro 文档（紫微研习社）“基础扫盲”：“性别阴阳”“顺行/逆行”两节：阳男阴女、阴男阳女；顺行为顺时针、逆行为逆时针；十天干阴阳表", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/star/decorativeStar.ts（MIT）：源码注释：长生十二神、博士十二神“阳男阴女顺行，阴男阳女逆行”", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/decorativeStar.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安十二宫太岁杀禄诀”等诀中“阳男阴女顺推轮，阴男阳女逆流行”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "阳男阴女顺推轮，阴男阳女逆流行。", quote_license: public-domain }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘设置“性别为‘其他’时计算的盘”（charts.set.genderOther）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:流派":
+    term: "流派"
+    aliases: [ "派别", "派別", "school", "Liu Pai" ]
+    short: "排盘设置里的“流派”是内置资料包里一套现成的星表和约定。内置四个：通行、中州派、立春为界、早晚子时分。设置里单独设的选项优先于流派。"
+    body: |
+      排盘设置里的“流派”是排盘资料包里一套现成的星表和约定。内置资料包（ziwei-default）有四个：
+
+      - 通行：iztro 的默认做法；
+      - 中州派：iztro 的 zhongzhou 算法，部分杂曜、命主和十二神与通行不同；
+      - 立春为界：出生年和运限的年份以立春而不是正月初一换年；
+      - 早晚子时分：晚子时（23:00—23:59）仍算当日，默认是次日。
+
+      在设置里单独指定的选项优先于流派；留“未设置”，才由流派决定。
+
+      “流派”在这里是资料包里的预设，与历史上的紫微斗数门派不是一回事。中文维基百科把二十世纪末以来的推算派别大致分为三合（又称南派）、飞星、自化、中州派四个体系；内置资料包没有三合派、飞星派的表（资料包说明写明原因：它们与通行做法的差别在解盘而不在排盘，且没有找到可引用的表），只内置了中州派的排法。
+
+      此处不比较各派，也不评价高下。
+    see: [ "ziwei:中州派", "ziwei:四化", "ziwei:亮度" ]
+    sources:
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：schools.yaml 的四个流派及其来源注记；ATTRIBUTION.md 说明三合派、飞星派为何未内置" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘设置的流派说明（charts.set.schoolHint）与“你在这里设置的选项优先于流派”（charts.set.explicitNote）" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算派别”一节：三合系统（南派）、飞星体系、自化系统、中州派四个体系", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro 文档“配置和插件”：开头与配置表：紫微斗数流派众多，四化和亮度都有些许差异；algorithm 的 default 与 zhongzhou", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:中州派":
+    term: "中州派"
+    aliases: [ "中州", "Zhongzhou school", "Zhong Zhou Pai" ]
+    short: "排盘设置里“安星流派”的一个选项，指 iztro 的 zhongzhou 算法：部分杂曜、命主和十二神的排法与通行不同，另有流曜流曲。应用只给一张盘，不分天盘、地盘、人盘。"
+    body: |
+      “中州派”在应用里是“安星流派”的一个选项，对应 iztro 的 zhongzhou 算法。按资料包和 iztro 文档的说法，它与通行做法的差别在于：部分杂曜、命主（改按出生年地支）和十二神的排法不同；流曜里只有这一派有流曲。
+
+      中文维基百科的说法是：这一派相传起源于洛阳，近代由王亭之（谈锡永）公开传播，在港澳地区影响较大。“相传”二字是该条目的用词，应用不作判断。
+
+      中州派另有“天盘、地盘、人盘”之分（iztro 的文档提到，选择这三种盘只在 zhongzhou 算法下有效），应用没有提供，只有一张盘。
+
+      此处只说这个名称指什么，不比较它与别的做法，也不评价高下。
+    see: [ "ziwei:流派", "ziwei:命主", "ziwei:神煞" ]
+    sources:
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：schools.yaml 中 zhongzhou 的说明：“some 杂曜, the 命主 and the 十二神 differ”；资料包说明中“中州 地盘/人盘不提供”" }
+      - { cite: "iztro 文档“配置和插件”：配置表 algorithm：default 为通行版本，zhongzhou 为中州派版本", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“星盘”（开发文档）：星盘类型参数：仅在 algorithm 为 zhongzhou 时用于选择天盘、地盘或人盘", url: "https://docs.iztro.com/posts/astrolabe.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“安星诀”：“注意”：除中州派外，别的派别是没有流曜流曲；“提示”：采用中州派算法时命主改按出生年地支", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算派别·中州派”：相传起源于洛阳，近代由王亭之（谈锡永）公开传播，港澳影响较大", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:闰月":
+    term: "闰月"
+    aliases: [ "閏月", "闰月处理", "leap month", "Run Yue" ]
+    short: "农历在若干年里加进来的一个月。排盘设置“闰月处理”开着时，闰月出生者前半月（初一至十五）算在前一个月，后半月（十六起）算在后一个月。"
+    body: |
+      闰月是农历在若干年里加进的一个月：阴历一年约比回归年少十天，所以每隔几年必须加入一个闰月，通常以两个朔之间没有中气的月份为闰月（教育部《重编国语辞典》）。
+
+      出生在闰月时，农历月份该算哪一个，要有一条约定。排盘设置里的“闰月处理”开着时（默认），闰月的前半月——初一至十五——算在前一个月，后半月——十六日起——算在后一个月；关着时，闰月沿用它自己的月份数（设置说明）。iztro 的说明也是这样。资料包的说明里写明：没有提供“把整个闰月都算到下个月”的模式。
+
+      此处只讲这条约定，不讲它对盘的影响。
+    see: [ "ziwei:晚子时", "ziwei:流派" ]
+    sources:
+      - { cite: "教育部《重编国语辞典修订本》（经 moedict.tw 查阅）：词条“闰月”：每隔几年加入一个闰月，通常以两朔之间没有中气的月为闰月" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：排盘设置“闰月处理”及其说明（charts.set.fixLeap、charts.set.fixLeapHint）" }
+      - { cite: "iztro 2.6.4 源码 src/astro/astro.ts（MIT）：bySolar() 的 fixLeap 注释：调整闰月时，闰月的前半个月算上个月，后半个月算下个月", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/astro/astro.ts", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“运限”（开发文档）：“配置”与 monthlyList：有闰月且 fixLeap=true 时，闰月按初一至十五、十六至月底拆分", url: "https://docs.iztro.com/posts/horoscope.html", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：docs/CHART-DATA-PACKS.md “What is not offered”：不提供把整个闰月移到下月的模式" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei:晚子时":
+    term: "晚子时"
+    aliases: [ "晚子時", "夜子时", "早子时", "late Zi hour", "Wan Zi Shi" ]
+    short: "子时横跨两天（23:00 到次日 01:00），其中 23:00—23:59 叫晚子时，00:00—00:59 叫早子时。晚子时算当日还是次日，有两种做法，设置里可选。"
+    body: |
+      十二时辰里的子时是 23:00 到次日 01:00，横跨午夜，所以分成两半：00:00—01:00 叫早子时，23:00—24:00 叫晚子时（iztro 的文档；中文维基百科“紫微斗数”条）。
+
+      晚子时在“日”上怎么认定，有两种说法：一说仍算当日，一说算下一日。中文维基百科的条目列出两种理由，并说目前以“隔夜”（算次日）排盘为主；应用默认也是算次日。
+
+      在应用的“历法与星空”设置里可以改成算当日；内置的“早晚子时分”流派就是把它设成算当日。该设置对紫微和八字都有效。
+
+      此处只讲这条约定，不讲它对盘的影响。
+    see: [ "ziwei:真太阳时", "ziwei:流派" ]
+    sources:
+      - { cite: "iztro 文档（紫微研习社）“基础扫盲”：“十二时辰”一节：子时 23:00～01:00 跨天，分早子时 00:00～01:00 与晚子时 23:00～00:00", url: "https://docs.iztro.com/learn/basis.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“晚子时”一节：晚子时归当日或次日两种说法，目前以“隔夜晚子时”为主流", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro 文档“配置和插件”：配置表 dayDivide：forward 归入次日，current 归入当日；默认 forward", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置资料包 methods/ziwei-default（brightness.yaml、auxiliary-stars.yaml、minor-stars.yaml、transformations.yaml、schools.yaml 及其 ATTRIBUTION.md）：schools.yaml 的 zi-same-day：late_zi_next_day: false" }
+      - { cite: "Seshatlas 自身：packages/core/src/providers/ziwei.ts 与排盘界面的目录（apps/web/src/lib/i18n/{zh-CN,en}/charts.ts）：ziwei.ts 头注释：晚子时默认算次日（late_zi_next_day）；设置说明 charts.set.lateZi" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:紫微":
+    term: "紫微"
+    aliases: [ "紫微星", "Zi Wei", "Ziwei" ]
+    short: "十四主星之一，紫微系的领头星，也是紫微斗数名称里的那颗星。它的宫由五行局和农历出生日算出，紫微系的其余五颗星按固定间隔排在它之后。"
+    body: |
+      紫微是十四主星之一，紫微系六颗星的领头星（这六颗是紫微、天机、太阳、武曲、天同、廉贞）。
+
+      它所在的宫的算法：先有五行局，再看农历出生日。iztro 的口诀是“局数除日数，商数宫前走；若见数无余，便要起虎口，日数小于局，还直宫中守”。具体步骤（据 iztro 的源码）：用局数去除农历日，除不尽时给日数加上最小的整数，使它能被整除，得商（商大于 12 时先对 12 取余）；从寅宫起，前进“商减一”宫；若加的数是偶数，再顺行这个数，若是奇数，则逆行这个数。源码里的例子：农历二十七日出生、木三局，27 除以 3 得 9，不用加数，从寅宫前进 9 格，紫微在戌宫。《紫微斗数全书》则给出每个局按日期排好的表。
+
+      紫微系其余五颗星排在紫微之后，沿地支倒序（如紫微在午，则天机在巳）：天机在第 1 宫，太阳第 3 宫，武曲第 4 宫，天同第 5 宫，廉贞第 8 宫；再往后第 12 宫回到紫微。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei:五行局", "ziwei-star:天府" ]
+    sources:
+      - { cite: "iztro 2.6.4 源码 src/star/location.ts（MIT）：getStartIndex() 的注释（起紫微星诀与三个算例）及代码", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：各局“起紫微”日期表；“安南北斗诸星诀”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“安星诀”：“8. 起紫微星诀”“10. 安紫微诸星诀”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：紫微队六颗、天府队八颗，两队的队长是紫微和天府", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，紫微系五颗星与紫微的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天府":
+    term: "天府"
+    aliases: [ "天府星", "Tian Fu", "Tianfu" ]
+    short: "十四主星之一，天府系的领头星。它的宫是紫微所在宫隔着寅申线的对称位置，天府系的其余七颗星按固定间隔排在它之后。"
+    body: |
+      天府是十四主星之一，天府系八颗星的领头星（这八颗是天府、太阴、贪狼、巨门、天相、天梁、七杀、破军）。
+
+      它所在的宫由紫微的宫决定：两颗星以寅、申两宫的连线为轴互为镜像——紫微在子，天府在辰；紫微在丑，天府在卯；紫微在午，天府在戌；紫微在寅或申，天府与紫微同宫。iztro 的口诀写作“天府南斗令，常对紫微宫，丑卯相更迭，未酉互为根，往来午与戌，蹀躞子和辰，巳亥交驰骋，同位在寅申”，源码注释也说“天府星位置与紫微星相对”。
+
+      天府系其余七颗星排在天府之后，沿地支顺序（如天府在戌，则太阴在亥）：太阴在第 1 宫，贪狼第 2 宫，巨门第 3 宫，天相第 4 宫，天梁第 5 宫，七杀第 6 宫，破军第 10 宫。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "iztro 文档“安星诀”：“9. 安天府星诀”“11. 安天府诸星诀”", url: "https://docs.iztro.com/learn/setup.html", accessed: "2026-11-08" }
+      - { cite: "iztro 2.6.4 源码 src/star/location.ts（MIT）：getStartIndex()：天府索引 = 12 减紫微索引（从寅宫起数），注释“天府星位置与紫微星相对”", url: "https://github.com/SylarLong/iztro/blob/v2.6.4/src/star/location.ts", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”（天府系：天府太阴与贪狼……七杀空三破军位）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，紫微与天府的宫位和（以子为 0 的地支序号）恒等于 4（模 12），即以寅申线为轴对称" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天机":
+    term: "天机"
+    aliases: [ "天机星", "Tian Ji", "TianJi" ]
+    short: "十四主星之一，属紫微系：排在紫微之后第 1 宫，沿地支倒序（逆行）。"
+    body: |
+      天机是十四主星之一，属紫微系。
+
+      排法：紫微系的星都是先定领头的紫微的宫，再按固定间隔排出。天机在紫微之后第 1 宫，沿地支倒序（逆行）。例如紫微在午宫时，天机在巳宫。紫微自己的位置见“紫微”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：紫微系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:太阳":
+    term: "太阳"
+    aliases: [ "太阳星", "Tai Yang", "TaiYang" ]
+    short: "十四主星之一，属紫微系：排在紫微之后第 3 宫，沿地支倒序（逆行）。"
+    body: |
+      太阳是十四主星之一，属紫微系。
+
+      排法：紫微系的星都是先定领头的紫微的宫，再按固定间隔排出。太阳在紫微之后第 3 宫，沿地支倒序（逆行）。例如紫微在午宫时，太阳在卯宫。紫微自己的位置见“紫微”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：紫微系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:武曲":
+    term: "武曲"
+    aliases: [ "武曲星", "Wu Qu", "WuQu" ]
+    short: "十四主星之一，属紫微系：排在紫微之后第 4 宫，沿地支倒序（逆行）。"
+    body: |
+      武曲是十四主星之一，属紫微系。
+
+      排法：紫微系的星都是先定领头的紫微的宫，再按固定间隔排出。武曲在紫微之后第 4 宫，沿地支倒序（逆行）。例如紫微在午宫时，武曲在寅宫。紫微自己的位置见“紫微”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：紫微系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天同":
+    term: "天同"
+    aliases: [ "天同星", "Tian Tong", "TianTong" ]
+    short: "十四主星之一，属紫微系：排在紫微之后第 5 宫，沿地支倒序（逆行）。"
+    body: |
+      天同是十四主星之一，属紫微系。
+
+      排法：紫微系的星都是先定领头的紫微的宫，再按固定间隔排出。天同在紫微之后第 5 宫，沿地支倒序（逆行）。例如紫微在午宫时，天同在丑宫。紫微自己的位置见“紫微”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：紫微系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:廉贞":
+    term: "廉贞"
+    aliases: [ "廉贞星", "Lian Zhen", "LianZhen" ]
+    short: "十四主星之一，属紫微系：排在紫微之后第 8 宫，沿地支倒序（逆行）。"
+    body: |
+      廉贞是十四主星之一，属紫微系。
+
+      排法：紫微系的星都是先定领头的紫微的宫，再按固定间隔排出。廉贞在紫微之后第 8 宫，沿地支倒序（逆行）。例如紫微在午宫时，廉贞在戌宫。紫微自己的位置见“紫微”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:紫微" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：紫微系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:太阴":
+    term: "太阴"
+    aliases: [ "太阴星", "Tai Yin", "TaiYin" ]
+    short: "十四主星之一，属天府系：排在天府之后第 1 宫，沿地支顺序（顺行）。"
+    body: |
+      太阴是十四主星之一，属天府系。
+
+      排法：天府系的星都是先定领头的天府的宫，再按固定间隔排出。太阴在天府之后第 1 宫，沿地支顺序（顺行）。例如天府在午宫时，太阴在未宫。天府自己的位置见“天府”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：天府系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:贪狼":
+    term: "贪狼"
+    aliases: [ "贪狼星", "Tan Lang", "TanLang" ]
+    short: "十四主星之一，属天府系：排在天府之后第 2 宫，沿地支顺序（顺行）。"
+    body: |
+      贪狼是十四主星之一，属天府系。
+
+      排法：天府系的星都是先定领头的天府的宫，再按固定间隔排出。贪狼在天府之后第 2 宫，沿地支顺序（顺行）。例如天府在午宫时，贪狼在申宫。天府自己的位置见“天府”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：天府系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:巨门":
+    term: "巨门"
+    aliases: [ "巨门星", "Ju Men", "JuMen" ]
+    short: "十四主星之一，属天府系：排在天府之后第 3 宫，沿地支顺序（顺行）。"
+    body: |
+      巨门是十四主星之一，属天府系。
+
+      排法：天府系的星都是先定领头的天府的宫，再按固定间隔排出。巨门在天府之后第 3 宫，沿地支顺序（顺行）。例如天府在午宫时，巨门在酉宫。天府自己的位置见“天府”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：天府系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天相":
+    term: "天相"
+    aliases: [ "天相星", "Tian Xiang", "TianXiang" ]
+    short: "十四主星之一，属天府系：排在天府之后第 4 宫，沿地支顺序（顺行）。"
+    body: |
+      天相是十四主星之一，属天府系。
+
+      排法：天府系的星都是先定领头的天府的宫，再按固定间隔排出。天相在天府之后第 4 宫，沿地支顺序（顺行）。例如天府在午宫时，天相在戌宫。天府自己的位置见“天府”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：天府系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:天梁":
+    term: "天梁"
+    aliases: [ "天梁星", "Tian Liang", "TianLiang" ]
+    short: "十四主星之一，属天府系：排在天府之后第 5 宫，沿地支顺序（顺行）。"
+    body: |
+      天梁是十四主星之一，属天府系。
+
+      排法：天府系的星都是先定领头的天府的宫，再按固定间隔排出。天梁在天府之后第 5 宫，沿地支顺序（顺行）。例如天府在午宫时，天梁在亥宫。天府自己的位置见“天府”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：天府系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:七杀":
+    term: "七杀"
+    aliases: [ "七杀星", "Qi Sha", "QiSha" ]
+    short: "十四主星之一，属天府系：排在天府之后第 6 宫，沿地支顺序（顺行）。"
+    body: |
+      七杀是十四主星之一，属天府系。
+
+      排法：天府系的星都是先定领头的天府的宫，再按固定间隔排出。七杀在天府之后第 6 宫，沿地支顺序（顺行）。例如天府在午宫时，七杀在子宫。天府自己的位置见“天府”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：天府系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  "ziwei-star:破军":
+    term: "破军"
+    aliases: [ "破军星", "Po Jun", "PoJun" ]
+    short: "十四主星之一，属天府系：排在天府之后第 10 宫，沿地支顺序（顺行）。"
+    body: |
+      破军是十四主星之一，属天府系。
+
+      排法：天府系的星都是先定领头的天府的宫，再按固定间隔排出。破军在天府之后第 10 宫，沿地支顺序（顺行）。例如天府在午宫时，破军在辰宫。天府自己的位置见“天府”条。《紫微斗数全书》“安南北斗诸星诀”用“隔一”“隔二”“空三”记这些间隔。
+
+      此处只讲类别和排法，不讲这颗星的性质。
+    see: [ "ziwei:主星", "ziwei-star:天府" ]
+    sources:
+      - { cite: "《紫微斗数全书》卷二（中文维基文库转录，清代刊本，公有领域）：“安南北斗诸星诀”：十四主星的排列口诀（隔一、隔二、空三即间隔的宫数）", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "紫微天机逆行旁，隔一阳武天同当，又隔二位廉贞地，空三复见紫微郎，天府太阴与贪狼，巨门天相及天梁，七杀空三破军位，八星顺数细推详。", quote_license: public-domain }
+      - { cite: "iztro 文档“星曜知识”：“十四主星”一节：天府系的成员名单", url: "https://docs.iztro.com/learn/star.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗数”条目（2026-11-05 修订，仅作旁证）：“推算方法·安主星”一节：自紫微起逆时针一宫安天机、隔一宫安太阳……自天府起顺时针一宫安太阴……", url: "https://zh.wikipedia.org/w/index.php?title=%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0&oldid=95419063", accessed: "2026-11-08" }
+      - { cite: "本地核对（2026-11-08，一次性脚本，未入库）：用应用所用的库 iztro 2.6.4 排 32 张样盘：32 张样盘里，该星与领头星的间隔全部符合" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
