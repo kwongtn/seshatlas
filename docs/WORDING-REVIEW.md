@@ -360,3 +360,173 @@ warning about poor translation). Each row is a rendering that is **not settled**
 | `tarot:rws`, `tarot:page`, `tarot:golden-dawn` and others | 韦特, 莱德, 史密斯 | 韦特 is the deck pack's form; Chinese Wikipedia also writes 伟特, and 莱德 for Rider. The given names Pamela, William, Samuel, Israel and the surnames Westcott, Mathers, Regardie, Gaudet and Court de Gébelin are left in Latin letters because no settled Chinese form was found (克劳利 for Crowley is the Chinese Wikipedia form). | Decide a transliteration policy for names. | pending |
 | `tarot:correspondence` | decan | Left in Latin letters: no settled Chinese form was found for a ten-degree division of a sign. | A Chinese term from the 占星 glossary (M8.4). | pending |
 | `tarot:trump` | 吃墩游戏 | The Chinese for "trick-taking game", natural usage that no source read defines. | Keep. | pending |
+
+## M8 guides and Beginner mode wording (2026-11-08)
+
+Copied word for word from the status files in `docs/handoffs/`; the file's own numbering is kept. Nothing here is translated, judged or merged. The three sections after the guides hold strings that agents wrote and that no person has read.
+
+### Lenormand and playing cards
+
+Source: `docs/handoffs/m83-lenormand-playing-status.md`
+
+Lenormand:
+
+- 1. **雷诺曼** as the headword for the deck is the app's word ("雷诺曼（36张）"). 勒诺曼, 雷诺曼卡 and 雷诺曼牌 are common elsewhere; none was in a source I could read. **Marie Anne Lenormand** and every author named in the text (Riding, Wen, Greer, Labyrinthos, Prisma Visions, McLeod, Decker, Depaulis, Dummett, Hechtel, Bieling, Steinbach) stay in Latin letters.
+- 2. **希望之戏** for *Das Spiel der Hoffnung / Game of Hope* is my rendering; no Chinese source was found. Alternatives: 希望游戏, 希望之局.
+- 3. **扑克牌对应** for *inset* is the app's phrase; the tradition's word is not settled in Chinese. The card chooser says 扑克牌对应; the deck description says 其扑克牌对应.
+- 4. **大牌阵** for *Grand Tableau* is the app's spread name. No Chinese source seen.
+- 5. **宫位** / **第 n 宫** for *house* is the app's word. It is also the word for the houses of Western astrology and the palaces of 紫微斗数; the three guides will use it for three different things. Decide whether the Lenormand houses need a different word (for example 牌位 or 屋).
+- 6. **在自己的宫位** is the app's column name.
+- 7. **代表牌** for *significator / signifier* is the app's word and matches the tarot glossary. Riding's other names (charged card, key card, focus card, theme card, topic card, person card) are left in English. "Charging" is explained, not translated.
+- 8. **牌对**, **相邻牌对**, **对角牌对**, **马步（骑士步）**, **镜像** are the app's captions. "走 L 形" for the shape of the knight's move is my wording. 马步 in Chinese chess is the horse's move; the app's own pairing 马步（骑士步）was kept.
+- 9. **雷诺曼九宫格** for the 3x3 box is the app's spread name; 九宫格 is also used for other nine-cell grids. The centre position's name is left as **Focus** (the spread has no Chinese label for it).
+- 10. **Card names in the text** (骑士, 三叶草, 船, 十字架, 男人, 女人) are the deck pack's; ADR-0038 says only 骑士, 三叶草 and 船 were approved by the owner by name.
+- 11. The **names of the two Wikipedias and the "small" and "large" deck** (“小”/“大”牌组) are my rendering of German Wikipedia's „kleine" and „große".
+
+Playing cards:
+
+- 12. **纸牌占卜** for *cartomancy* is taken from Chinese Wikipedia's list of divination methods and from the deck pack's description. 扑克牌占卜 and 牌卡占卜 are also seen; no source read settles the choice.
+- 13. **花色**, **点数**, **人头牌** are the app's words. The aliases **红桃**, **草花**, **小丑牌**, **百搭牌** are from Chinese Wikipedia (which gives 红心 as the main name and 红桃 as another). The German suit names **栎果, 绿叶, 红心, 铃铛** are Chinese Wikipedia's traditional forms converted to Simplified by me.
+- 14. **K, Q, J** are written as letters because no source read settles 国王 / 王后 (皇后) / 侍从 (杰克) for the playing-card ranks.
+- 15. **鬼牌** (deck card names "鬼牌（红）" and "鬼牌（黑）") against **大小王** (the facts-table row). Chinese Wikipedia says 大王 is the coloured joker and 小王 the single-colour one; the app's jokers are red and black, and the match is not stated anywhere. One word, or both, for the whole app?
+- 16. **法国牌** for *French cards* is Chinese Wikipedia's literal gloss of *jeu de cartes français*.
+- 17. **一对、三张同点、四张同点** as one headword is a list of the app's three words; **超过四张** is the app's “More than four”.
+
+### Runes and spreads
+
+Source: `docs/handoffs/m83-runes-spreads-status.md`
+
+Runes (taken from Chinese Wikipedia 盧恩字母 and 萌娘百科 where a rendering exists there):
+
+- **氏族（aett）** as the headword, **组** as an alias. The catalogs use both (`chooser.aett` says 氏族, `facts.col.aett` says 组); WORDING-REVIEW contradiction 1 already asks the owner to pick one. No Chinese source for the term was found; the word stays in Latin letters beside it.
+- **符文** (headword) with 卢恩, 卢恩字母, 卢恩文字, 如尼文, 路尼字母 as aliases: Chinese Wikipedia lists 盧恩字母, 路尼字母, 如尼字母 and says 盧恩符文 is the usual name in divination and games. The app uses 卢恩符文 (the scope) and 符文 (the method). Which one the owner prefers is open.
+- **弗萨克 / 古弗萨克 / 后弗萨克 / 弗托克**: Chinese Wikipedia writes 弗薩克文, 古弗薩克文, 後弗薩克文, 弗托克文; 萌娘百科 writes 古弗萨克, 后弗萨克. The gcores article uses 早期弗萨克字母 for the Younger Futhark, which is not followed. The alias 老弗萨克 is mine.
+- **逆位（Merkstave）** and **无法逆位的符文**: the app's own interface words (`facts.orientation`, `facts.cap.nonReversible`); the aliases 倒位, 不可逆位的符文 and 对称符文 are mine.
+- **卢恩诗**: Chinese Wikipedia 盧恩詩; the alias 符文诗 is mine.
+- **符文名称** (rune name) and **空白符文** (blank rune): my own renderings; no Chinese source found. The app shows the blank rune only as "Blank (Wyrd)".
+- **构拟** (reconstruct): the usual word in Chinese historical linguistics, but Chinese Wikipedia's 原始日耳曼语 article says 重构. Used 构拟 for the noun and 重建 for the verb.
+- **铭文** (inscription): Chinese Wikipedia's 卢恩石刻 uses 銘文; no rune-specific source. **转写** from Chinese Wikipedia's 字母转写.
+- **Left in Latin letters** because no settled rendering was found in a source: long-branch, short-twig, bind-rune, bracteate, Vadstena, Abecedarium Nordmannicum, Codex Sangallensis, Hickes, Wulfila, Gundarsson, Zoëga, Thorsson, Blum, Runeworker, RunicHub, Franks Casket, Golden Horn, Charnay, Kragehul, Gallehus, dark stave (the gloss of *merkstave*), immutable.
+
+Spreads (all headwords are the zh-CN names in the spread packs; no Chinese source for any of them was found):
+
+- **牌阵 / 牌位 / 宫位**: the app's words; 牌阵 is also Chinese Wikipedia's 牌陣. The alias 方法 for 牌阵 follows the tarot glossary.
+- **单张, 三张, 十字（6张）, 马蹄形（7张）, 凯尔特十字（10张）, 一列, 大牌阵, 雷诺曼九宫格**: the pack names, used with the card count where the pack writes it. A hint may want the shorter form (十字, 马蹄形, 凯尔特十字); those are listed as aliases. 凯尔特法 (alias) comes from the tarot glossary.
+- **大牌阵（9×4）** and **大牌阵（8×4＋4）**: the pack names; the glossary term is 大牌阵 with both as aliases. 九宫格 for the 3x3 box is the pack's.
+- **十字 and 杖** for Labyrinthos's *cross* and *staff* in the Celtic Cross entry: my own renderings, each followed by the English word in brackets; no settled rendering.
+- **Left in Latin letters**: Golden Dawn is written 黄金黎明协会 as in the tarot glossary; Occult Encyclopedia, Florence Farr, Labyrinthos, Ladybug Dawn, Kenner, Carroll, Waite.
+
+### I Ching
+
+Source: `docs/handoffs/m83-iching-status.md`
+
+Columns in the source table: Term id | zh-CN used | Concern or question | Alternatives seen.
+
+- i-ching and zhouyi | 易经 and 周易 | The app uses both: `cast.title` says 易经起卦, the method's name is 周易. Two entries keep them apart (the whole book against the core text). | one entry 易经 with 周易 as alias
+- hexagram | 卦（六十四卦） | The app says only 卦 (第{n}卦, 六十四卦) and 卦象 for the figure. 卦 alone also names a trigram. | 六十四卦; 卦象
+- trigram | 八卦 | The interface has no word for a trigram by itself (only 下卦, 上卦). | 经卦 (Zhouli); 三爻卦
+- lower-upper-trigram | 下卦与上卦 | App words are 下卦 and 上卦; 内卦 and 外卦 are listed as aliases from Legge and the 泰 commentary. | 内卦、外卦 as headword
+- line-position | 爻位 | Not in the app, which says 第{n}爻（最下）. | 爻的位置
+- nine-six | 九与六 | Not an app word. | 爻题 (not found in a source read)
+- hexagram-name | 卦名 | Not an app word; taken from Theobald's 卦名. | 卦的名称
+- image | 象传 | Not an app word. 象传 chosen for the Wing; 象 is both the Wing and the ordinary word. English headword "Image" is the glossary's own and Legge says Symbolism, Theobald appearance. | 象; 大象、小象
+- ten-wings | 十翼 | Not an app word. | 易传
+- king-wen-sequence | 文王序 | The app writes 文王序 in the library caption. | 通行本卦序
+- yarrow-stalk-method | 蓍草法 | The app's technique label is 蓍草; 法 added. | 蓍草; 筮法
+- three-coin-method | 三枚铜钱 | The app's label is 三枚铜钱; sources say 以钱代蓍 and 钱卜. | 铜钱法 (not found in a source read)
+- changing-line | 变爻 | App word; 动爻 listed from the Huozhulin. | 动爻
+- primary-hexagram, relating-hexagram, nuclear-hexagram | 本卦, 变卦, 互卦 | App words. English "primary / relating / nuclear" are the app's and are not attested in a source read. | 之卦 (alias of 变卦); 互体
+- old-yin, old-yang, young-yin, young-yang | 老阴, 老阳, 少阴, 少阳 | App words; 太阳 and 太阴 listed from the Huozhulin. | 太阳、太阴
+- judgment | 卦辞 | App word. "Judgment" is the app's English word; no translator's English book was opened. | 彖辞
+- yong-jiu-yong-liu | 用九、用六 | App wording. |
+- nuclear-hexagram (body) | Zhong Hui in Latin letters | The Chinese name contains 会, which the P2 lint flags in a body. The name is in `sources[].quote`. Rephrasing keeps it from being silenced. | 钟会
+- every body | Tze-Ki Hon, Ulrich Theobald, James Legge in Latin letters | No transliteration policy yet (the pilot's question 3). | 韩子奇 and others, none found in a source
+- three-coin-method | "两背一面为拆 ... 三枚皆面为交" | The terms 背 (back) and 面 (face) of a coin follow Zhao Yi; which side is which differs between writers, and the entry says so. |
+- changing-line | "老的到了极处就变，少的守着常态" | My paraphrase of Zhu Xi's 老极而变，少守其常; the line itself is in `sources`. | 老极而变，少守其常
+
+### Western astrology
+
+Source: `docs/handoffs/m84b-western-status.md`
+
+Headword = the app's own interface word; the other forms are aliases.
+
+- 1. **黄道 / 黄道带 (zodiac).** The app writes 黄道 for the Zodiac setting (and 回归黄道, 恒星黄道); astronomy and Chinese Wikipedia use 黄道带 for the zodiac and 黄道 for the ecliptic. The glossary uses 黄道 for `ecliptic`, 黄道带 for `zodiac`, and says so in the entry.
+- 2. **岁差值（ayanamsa）.** The app's word; Chinese Wikipedia transliterates 阿亚纳姆萨; 岁差 alone already means precession. The ayanamsa entry carries a note on all three.
+- 3. **天顶 / 中天 / 上中天 (Midheaven).** The app and one Chinese Wikipedia article say 天顶 (or 上中天); another says 中天 (Medium Coeli); astronomy's 天顶 is the zenith. The headword is the app's 天顶 with a note. 天底 for the IC is shared by both sources.
+- 4. **宫头 (cusp).** The app's word; no Chinese source read uses it (the sources say 宫位 and 宫位系统).
+- 5. **过运 / 行运 (transit).** 过运 is the app's word; no Chinese source on it was read. 行运 is listed as an alias on common usage only.
+- 6. **半容许度 and 利利 (moiety, Lilly).** The app writes 利利半容许度. No Chinese source on moieties was read; the Chinese text restates Lilly's own words and the pack.
+- 7. **十二分之五相 (quincunx).** The app's literal fraction; Chinese Wikipedia has 梅花相位 and 补十二分相. **双五分相 (biquintile)** is the app's, Chinese Wikipedia says 倍五分相. **补八分相, 半六分相, 半四分相, 五分相** agree with it.
+- 8. **House system names.** The app's 普拉西德制, 科赫制, 整宫制, 等宫制, 波菲利制, 雷格蒙塔努斯制, 坎帕努斯制, 站心制 against Chinese Wikipedia's 普拉西德宫位制, 科赫宫位制, 整宫制, 均分制, 阿卡比特司宫位制, 芮吉欧蒙塔那司宫位制. The app's 雷格蒙塔努斯 is not what the Chinese article prints. 波菲利, 坎帕努斯 and 站心 (alias 波利奇-佩奇) were not found in any Chinese source read.
+- 9. **Lunar nodes.** The app's 北交点 and 南交点; Chinese Wikipedia says 升交点 and 降交点. Both are aliases.
+- 10. **The ayanamsa names in Chinese**: 拉希里, 法根-布拉德利, 拉曼, 克里希那穆提 are the app's transliterations; no Chinese source for any of the six was read, and 角宿一 for Spica is from general usage (the Swiss docs say Spica/Citra).
+- 11. **Sign names.** The headwords are the app's 白羊座 ... 双鱼座 (`sky.sign.*`). Chinese Wikipedia's 宫 forms are aliases, with 室女宫 and 人马宫 as it prints them (the app says 处女 and 射手).
+- 12. **The IAU and the committee** are written in Latin letters (IAU, ICRC, "Indian Calendar Reform Committee") because the P2 lint flags 会 inside 联合会 and 委员会. A person who reads the Chinese may prefer the full Chinese names; this needs a lint exception in `packages/core/src/guides/p2-words.ts` (not touched here).
+- 13. **Names of people and places** (Walter Koch, Cyril Fagan, Donald Bradley, B. V. Raman, K. S. Krishnamurti, N. C. Lahiri, Placidus de Titis, Johannes Müller, Giovanni di Campani, William Lilly) stay in Latin letters, as in the pilot.
+- 14. **黑月莉莉丝 / 暗月 / 莉莉丝.** The app's long form against Chinese Wikipedia's 暗月 and 莉莉丝; all three are used.
+
+### Ziwei
+
+Source: `docs/handoffs/m84b-ziwei-status.md`
+
+Chinese (zh-CN):
+
+- All Chinese is Simplified and uses the key words the chart's own payload and the app's catalogs use. Variant spellings are listed as aliases only: 命宮, 來因宮, 閏月, 晚子時 ... (the app converts for zh-TW).
+- 夫妻 and 仆役 are the app's names; the 全书 text writes 妻妾 and 奴仆, Chinese Wikipedia also lists 交友, 事业, 福寿, 相貌 as other names. They are aliases, not headwords.
+- **紫微系 / 天府系**: the iztro docs say 紫微队 and 天府队 (a team); Chinese Wikipedia says 紫微系 and 天府系. I used 系 ("chain" in English).
+- **岁**: the glossary says 虚岁 once (大限) and "岁" elsewhere in the age sense; the app's catalog says 虚岁.
+- **福德**'s literal gloss quotes the dictionary ("福禄功德", "福利"); the owner may prefer a gloss without 福.
+- Quotation script: the Wikisource transcription of the 全书 is mostly Simplified, so the quotations are Simplified (spelled as the transcription has them), not Traditional as the brief expected. No zh-TW file was written.
+
+English:
+
+- **Term format** `汉字 (Pinyin, gloss)` for the palace and star entries, `汉字 (Pinyin, gloss)` or `汉字 (gloss)` for the others: the app's catalog writes `汉字 · gloss` (`命主 · soul star`) and `Hua Lu`; I put pinyin without tone marks in the headword so a reader of English charts who sees only Chinese characters can find it. Pinyin without ü: **Zinv** (子女), **Ji'e** (疾厄).
+- Glosses of the palace names are the dictionary's literal senses; the library's English charts say something else for several (疾厄 "health", 迁移 "surface", 仆役 "friends", 福德 "spirit", 官禄 "career"). The entries report both and say the library's word is a free translation.
+- **命宫**: three English words are in use: "Life" (the picture), "soul" (the library), "life palace" (the headword). 命主 is "soul star" in the app's catalog while 命宫 is "soul" in the library.
+- 财帛 "wealth and cloth", 田宅 "fields and dwellings", 疾厄 "illness and hardship" are my renderings of the dictionary's senses.
+- "chain" for 紫微系 and 天府系; "twelve-god groups" for the 神煞 groups; "moving stars" for 流曜 (the library says period stars or horoscope stars); "surrounding palaces" in the 三方四正 headword; "flying transformations" for 飞化; "decadal period" for 大限 (the app's word); "nominal age" for 虚岁 (the app's word).
+- 四化 is "four transformations" (the app's catalog) although the library's identifiers say "mutagen".
+- 斗君 and 五虎遁 are left in Chinese.
+
+### BaZi
+
+Source: `docs/handoffs/m84b-bazi-status.md`
+
+- 1. **English `term` convention.** The brief asks for pinyin plus gloss with the Chinese in `aliases`. I wrote `Sizhu (Four Pillars)`, `Zhengguan (Direct Officer)`, `Nayin (sound element)`, with the Chinese and the tone-marked pinyin in `aliases`. The app's own English chart words are mixed (`四柱 · the four pillars` in rows, `Nayin`, `Luck Cycles (大运)`, `Seven Killings`). The owner should confirm the convention before the other chart guides copy it.
+- 2. **Ten-god English glosses** (Friend, Rob Wealth, Eating God, Hurting Officer, Indirect Wealth, Direct Wealth, Seven Killings, Direct Officer, Indirect Resource, Direct Resource) are the app's own (`bazi-render.ts`), not a standard; other English books use other names (Companion, Output, Power, Resource ...). Not verified in any book.
+- 3. **偏印 / 枭神 / 倒食, 七杀 / 偏官, 正印 / 印绶, 劫财 / 败财**: the entries use the app's default names and list the others as aliases, with the 渊海子平 table as the source for the older ones. Whether 偏印 or 枭神 should be the headword is the owner's call.
+- 4. **"明代一部命理书" in the zh bodies** stands for the 《三命通会》, only because the P2 lint's `会` rule hits the title (a false hit that cannot be silenced). The title is in the `sources`. A person may prefer another way, such as a footnote style.
+- 5. **Tone-marked pinyin** is mine (for example `shíchen` for 时辰, `shí'èr chángshēng`). Not checked against a dictionary I opened.
+- 6. **日元** (alias of 日主) and **命主**: from the Chinese Wikipedia article 八字命学, which cites a 2019 book I could not open.
+- 7. **十二宫 and 寄生十二宫** as aliases of 十二长生: the 三命通会 calls the twelve names "五行寄生十二宫"; the word "十二宫" alone is also used for the 紫微 palaces, so the alias may confuse. Candidate to drop.
+- 8. **"传统" for the second ten-god table** is the app's `classic` table, shown as "Classical ten god names" in the English settings; the 渊海子平 is the source of the older names, not of the label.
+- 9. **流派** for "school": the app's own Chinese word for a school preset. The built-in presets are not historical schools, and the entry says so; the owner may want a different Chinese word.
+- 10. **晚子时 / 子初换日 / 子正换日 / 夜子时 / 早子时** are the names the sources use (Chinese Wikipedia; 大统历志 for 夜子); which of 晚子时 and 夜子时 the app's catalogs prefer is mixed (`晚子时` in the settings).
+
+### Guides in Settings and the Glossary (M8.1b)
+
+- 术语表
+- 指南
+- 草稿，尚未审核
+- 审核人
+
+### Tradition hints (M8.3b)
+
+- 关于这个牌阵
+- 关于这个牌组
+- 来自卡包：{name}
+- 由卡包作者撰写，原文照录，不是 Seshatlas 写的
+
+### Chart symbol legend (M8.4a and M8.4c)
+
+Source: `docs/handoffs/m84a-status.md` and `docs/handoffs/m84c-status.md`.
+
+- 这些符号是什么意思？
+- 行星与日月
+- 轴点
+- 视运动
+- About {mark} (see {group})
+
+M8.4a lists those four strings and then "...", so the other legend strings and the 20 group names are not written out there. M8.4c gives `About {mark} (see {group})` as the name of the (i) in English and lists no zh-CN wording for "see {group}".
+
+Every guide item above is an agent draft; `docs/handoffs/m8-citation-check.md` (when it exists) lists the citation findings.
