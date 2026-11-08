@@ -326,6 +326,13 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     screen does not show gets no (i): the wizard says "Who is it for", so "querent" has none there. In the wizard, choose the spread **Three cards**: a closed
     **About this spread** shows the spread pack's description "From the pack: Three cards", and the method **Runes** shows **About this deck** with the pack's note
     about the nine runes that cannot be reversed. The pack's words are shown as written; with the mode off neither the (i) nor these notes are drawn or downloaded.
+38. **Backgrounds (M8.5, the screens; the built-in entries come from the guides themselves):** with Beginner mode on, a guide that carries background entries adds a closed section
+    **Background** ("History and sources. Not a reading of your cards.") under the Meaning on a **card page**, on a **deck page**, a **spread page**, the **I Ching** page in
+    **Library > Methods**, in the **card panel of the reading wizard** and under a **chart** on the person page. Press Enter or Space on the line to open it: each entry shows its kind,
+    how certain it is ("Well documented", "Traditional account", "Disputed", "Origin unknown", always as words with an icon), the guide's own text, its sources (an address is a link),
+    "Draft, not yet reviewed" until the owner signs it off, and "From the guide: ...". Nothing is shown for a thing no guide has an entry for, and nothing with the mode off. To try it before the
+    built-in entries exist, zip a guide with a `background/en.yaml` (the shape is in `docs/GUIDE-PACKS.md`; `fixtures/packs/valid/guide-background` is a valid one for Lenormand), import it in
+    Settings > Packs, choose it under Guides, and open the page its `target` names (its deck `id` must be an installed deck, for example `rws-1909`).
 
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).
