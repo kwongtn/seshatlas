@@ -1,0 +1,134 @@
+# English background entries (history and sources) for the runes, scope runes. Tranche 1: the Elder Futhark, its three groups, the Younger Futhark, the rune poems, divination then and now, and one entry on political symbols.
+# Each entry says where a thing comes from, with sources; none says what a rune means (SPEC 6.10, P2). Drafted by an AI assistant from the sources listed in each entry;
+# every entry is a draft until a person signs it off. A "disputed" entry gives each position and who holds it, and no verdict. The names of the 24 Elder Futhark runes are scholars' reconstructions (entry rune-poems).
+schema: seshatlas/guide-background/v1
+guide: runes-glossary
+locale: en
+entries:
+  - id: elder-futhark
+    target: { kind: deck, id: elder-futhark }
+    title: "The Elder Futhark: 24 runes and the oldest inscriptions"
+    kind: history
+    certainty: documented
+    body: |
+      The Elder Futhark is the oldest known form of the runic alphabet, a row of 24 runes. Dickins (1915) calls it the original form of the Runic alphabet, the Unicode Standard calls it the old futhark, and other writers say Older Futhark. Its evidence is inscriptions, not manuscripts. English Wikipedia counts about 350 of them, most from Scandinavia, on jewellery, tools, weapons and stones.
+
+      The dates depend on the source. Dickins wrote that the earliest records go back at least to the fourth century, and dated the early bog finds of Schleswig and Funen from the third or fourth to the sixth century. The Unicode Standard says the runic script, in its various forms, was used from the first century. English Wikipedia, citing Ilkjær and Looijenga, gives about 160 for the oldest dated inscription, on the Vimose comb from Funen, and about 400 for the Kylver stone from Gotland, the earliest known listing of the whole row in order. The Swedish National Heritage Board writes that stones with the Proto-Norse row are often hard to date and guesses that they were raised between 400 and 700.
+
+      Where the script itself comes from is debated. Dickins names three theories: a Thracian Greek alphabet (Taylor), the Latin alphabet (Wimmer) and a mixture of the two (von Friesen). English Wikipedia says an origin in the Old Italic scripts or in Latin is commonly believed, and that a Greek origin has been ruled out since the Vimose finds were dated to the second century.
+
+      English Wikipedia adds that the knowledge of how to read the Elder Futhark was lost until the Norwegian scholar Sophus Bugge deciphered it in 1865.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction pp. 1 to 3: the original 24 letters, the earliest records, the early bog finds, the three theories of origin", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "In its original form the Runic alphabet consisted of 24 letters", quote_license: public-domain, reports_dispute: true }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): use of the script 'from the first century to the nineteenth century'; the original old futhark of 24 runes", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): about 350 inscriptions; the Vimose comb c. 160 and the Kylver stone c. 400; the Old Italic origin; Greek derivation ruled out; deciphered by Bugge in 1865", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Riksantikvarieämbetet (Swedish National Heritage Board), 'Runstenar': stones with the Proto-Norse row ('urnordiska runraden') are often hard to date; a guess of 400 to 700", url: "https://www.raa.se/kulturarv/runor-och-runstenar/runskolan/runstenar/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: three-aett
+    target: { kind: term, id: "runes:aett" }
+    title: "The three groups of eight, the aettir"
+    kind: history
+    certainty: disputed
+    body: |
+      The Elder Futhark is often set out as three rows of eight runes, each row an ætt (plural ættir). The division is old. The Vadstena and Mariedamm bracteates, both of the sixth century, carry the row broken into three groups of eight (English Wikipedia), and Dickins holds that the three-part division goes back to the original alphabet.
+
+      What the groups were called, and what the word means, is where authors differ. Dickins writes that the three sets were later styled in Icelandic Freys ætt, Hagals ætt and Tys ætt, from their first letters F, H and T. The names were understood as Frey's family and so on, he adds, but it is more probable that ætt comes from átta, eight, and so first meant a set of eight. Zoëga's dictionary of Old Icelandic gives ætt as family, extraction or pedigree, and in another sense a quarter of the heaven, a direction. English Wikipedia says that what the groups were originally called remains unknown. Blum, the author of a modern rune oracle, writes of three families of eight runes named for the gods Freyr, Hagal and Tyr.
+
+      The deck pack of this app uses the names freyr, hagal and tyr for the groups, after the first rune of each.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 2: the three sets styled Freys ætt, Hagals ætt and Tys ætt from F, H, T; ætt probably from átta, 'eight'; the sixth-century Vadstena bracteate", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "tripartite division certainly goes back to the original alphabet", quote_license: public-domain, reports_dispute: true }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): three groups of eight; 'what the groups were originally called remains unknown'; the Vadstena and Mariedamm bracteates of the sixth century", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Geir T. Zoëga, A Concise Dictionary of Old Icelandic (Oxford, 1910; public domain), entry ætt (rough OCR text, read not quoted): quarter of the heaven, direction; family, extraction, pedigree", url: "https://archive.org/details/zoegaaconcisedictionaryofold", accessed: "2026-11-08" }
+      - { cite: "Ralph Blum, The Book of Runes (St Martin's Press), read in the Internet Archive scan titled 'The New Book of Runes' (copyright 1990/1991 in the scan's notes), chapter 'The Oracle of the Self' (paraphrased): three families of eight runes, the aettir, named for the gods Freyr, Hagal and Tyr", url: "https://archive.org/stream/andrew.chumbleyazoetia/The%20New%20Book%20of%20Runes_djvu.txt", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark, deck.yaml: correspondences.aett freyr, hagal, tyr" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: elder-and-younger-futhark
+    target: { kind: deck, id: elder-futhark }
+    title: "The Elder and the Younger Futhark"
+    kind: history
+    certainty: documented
+    body: |
+      From the sixth century the runic alphabet developed along different lines in Scandinavia and in England, Dickins writes. The English added to the 24 runes, six eventually and perhaps a seventh; the Unicode Standard says seven runes were added in England and Friesland between the fifth and the ninth century. In Scandinavia the number was cut down. Dickins writes that by the ninth century no more than sixteen were left, and gives the Abecedarium Nordmannicum, in a ninth-century manuscript (Codex Sangallensis 878), as the earliest example of the sixteen-letter alphabet of the Viking Age. The Unicode Standard dates the simplified younger futhark to the eighth century, with only 16 runes, nine of them in two forms, called long-branch and short-twig; English Wikipedia says the simplification began in the late eighth century.
+
+      The two rows overlapped for a time. English Wikipedia reports that on the Rök runestone, of the early ninth century, the runemaster used both. The Swedish National Heritage Board writes that the Swedish memorial stones raised from the end of the 900s to the early 1100s use the runes of the Viking Age, and that the stones carved with the Proto-Norse row are older.
+
+      The built-in deck is the Elder Futhark only. The Younger Futhark and the Anglo-Saxon runes are not in it (the deck's ATTRIBUTION).
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 4 and Appendix p. 34: different development in Scandinavia and England; sixteen letters by the ninth century; the Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "containing the earliest example of the sixteen letter alphabet of the Viking Age", quote_license: public-domain }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): seven runes added in England and Friesland from the fifth to the ninth century; the simplified younger futhark of 16 runes in the eighth century; long-branch and short-twig forms for 9 of the 16", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): in Scandinavia, beginning in the late 8th century, the script simplified to the Younger Futhark; the Rök runestone uses both rows", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08" }
+      - { cite: "Riksantikvarieämbetet (Swedish National Heritage Board), 'Runstenar': memorial stones raised in Sweden from the end of the 900s to the early 1100s use the Viking Age runes; older stones carry the Proto-Norse row", url: "https://www.raa.se/kulturarv/runor-och-runstenar/runskolan/runstenar/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark, ATTRIBUTION.md, 'Known gaps': the Younger Futhark and Anglo-Saxon runes are not included" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: rune-poems
+    target: { kind: term, id: "runes:rune-poem" }
+    title: "The rune poems, and why the Elder Futhark names are reconstructions"
+    kind: provenance
+    certainty: documented
+    body: |
+      The rune poems are medieval poems that go through a runic alphabet one rune at a time, with the name of the rune and a stanza or couplet for each. Dickins edited three in 1915. The Anglo-Saxon poem has 29 stanzas. It survives through a printed copy by Hickes of 1705, because the manuscript, Cotton Otho B x, burned in 1731. The Norwegian poem, in couplets, was first printed by Ole Worm in 1636 from a manuscript that burned in 1728; Dickins ascribes it to a Norwegian author of the end of the thirteenth century. The Icelandic poem, in sixteen stanzas, is supposed to date from the fifteenth century, and English Wikipedia gives about 1500 for its oldest manuscript. English Wikipedia names a fourth, Swedish, poem, which was not read for this entry.
+
+      The poems cover other alphabets than the Elder Futhark. The Anglo-Saxon poem goes through the English row of 29 runes, and the Norwegian and Icelandic poems through the sixteen runes of the Younger Futhark. There is no rune poem of the Elder Futhark.
+
+      The names in common use for the 24 Elder Futhark runes, such as fehu, uruz and thurisaz, are therefore scholars' reconstructions. English Wikipedia, citing R. I. Page (2005), says that names in Common Germanic can be reconstructed for most runes from the later records, that an asterisk marks such a form as unattested, and that two runes, thurisaz and algiz, are exceptions. The deck pack of this app says that its names are the reconstructed names in common use.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction pp. 6 to 8: the Anglo-Saxon, Norwegian and Icelandic poems, their manuscripts and printings", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "It consists of short stanzas, 29 in all", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): four surviving poems; Icelandic and Norwegian list 16 Younger Futhark runes, Anglo-Saxon 29; the oldest Icelandic manuscript about 1500", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Elder Futhark', section 'Rune names' (a pointer, citing R. I. Page, 2005): reconstructed Common Germanic names; the asterisk for unattested forms; thurisaz and algiz as exceptions", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark, ATTRIBUTION.md: the rune names are the reconstructed Proto-Germanic names in common use" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: rune-divination-then
+    target: { kind: deck, id: elder-futhark }
+    title: "Were runes used for divination in the period?"
+    kind: history
+    certainty: disputed
+    body: |
+      The source people most often point to is Tacitus. In chapter 10 of the *Germania*, written about the year 98, he describes how the Germans consulted lots: they cut a twig from a fruit tree and divided it into small pieces, which were marked and thrown on a white cloth; a priest, or the head of the family in a private matter, prayed to the gods, picked up three pieces one at a time and read them by their marks. Tacitus's Latin word for the marks is *notae*. He does not call them runes.
+
+      Whether they were runes is where authors differ. English Wikipedia, citing Symons (2020), reports the argument that if the marks were letters they would necessarily have been runes, since no other writing system was available to the Germanic tribes then. English Wikipedia, citing J. B. Rives, reports that it is often debated whether the signs were runes or other marks, and that Tacitus gives too little detail to decide. Its article on runes adds two later accounts, in the *Ynglinga saga* and in Rimbert's *Life of Ansgar*, which speak of chips and lots and may or may not mean runes; it also says that Norse literature, full of references to runes, nowhere gives instructions for divination, and that there is no direct evidence that runes were used this way. The Runeworker blog, written by a practitioner, says something close: historically it is not known how runes were used for divination, or whether they were used directly. Blum, the author of a modern rune oracle, reads the Tacitus passage as the most explicit surviving description of rune casting.
+
+      What the sources do show is a link with magic: Dickins writes that the runic alphabet was always connected more or less with magical practices. Magic and divination are not the same, and this entry gives no verdict.
+    sources:
+      - { cite: "Tacitus, Germany, chapter 10, in the Oxford translation revised (Project Gutenberg #7524; public domain): the lots cut from a fruit tree, marked and thrown on a white garment", url: "https://www.gutenberg.org/cache/epub/7524/pg7524.txt", accessed: "2026-11-08", quote: "from a fruit-tree, and divide it into small pieces, which, distinguished by certain marks, are thrown promiscuously upon a white garment", quote_license: public-domain }
+      - { cite: "Tacitus, De origine et situ Germanorum, chapter 10, Latin text on Latin Wikisource: 'notis quibusdam discretos'", url: "https://la.wikisource.org/wiki/De_origine_et_situ_Germanorum_(Germania)", accessed: "2026-11-08", quote: "eosque notis quibusdam discretos super candidam vestem temere ac fortuito spargunt", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Runes', sections on Tacitus and on magical or divinatory use (a pointer, citing Symons 2020, p. 5, and Foote and Wilson 1970): the argument that the marks would be runes; no direct evidence of runic divination; three vague sources", url: "https://en.wikipedia.org/wiki/Runes", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Runic magic' (a pointer, citing J. B. Rives, Germania, OUP, p. 166): it is often debated whether the signs were runes or other marks; both readings plausible", url: "https://en.wikipedia.org/wiki/Runic_magic", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Runeworker blog, 'Runes and Reversals' (24 January 2010; a practitioner): historically it is not known how runes were used for divination, or if they were used directly", url: "https://blottytinesrunemagic.blogspot.com/2010/01/runes-and-reversals.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Ralph Blum, The Book of Runes, in the Internet Archive scan titled 'The New Book of Runes' (copyright 1990/1991 in the scan's notes), chapter 'The Oracle of the Self' (paraphrased): runes served from the beginning for casting lots; Tacitus the most explicit description", url: "https://archive.org/stream/andrew.chumbleyazoetia/The%20New%20Book%20of%20Runes_djvu.txt", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 5: the Runic alphabet always connected more or less with magical practices", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "always connected more or less with magical practices", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: modern-rune-divination
+    target: { kind: deck, id: elder-futhark }
+    title: "Rune divination as a modern practice"
+    kind: history
+    certainty: documented
+    body: |
+      Casting or drawing runes to answer a question, as a published practice with its own sets and books, comes from the twentieth century. English Wikipedia says the first book on runic divination was Ralph Blum's *The Book of Runes*, which it dates to 1982, and lists later systems by Stephen Flowers (from 1984), Stephan Grundy (1990) and Nigel Pennick (1995). The Gale reference text on Encyclopedia.com names Blum's *The Book of Runes* (1984) and *Rune Play* (1985), each issued with a set of ceramic counters. The two sources differ on the year of the book and agree that it belongs to the 1980s.
+
+      Blum tells in his book how he came to it. He thanks Murray Hope for introducing him to the runes as a contemporary oracle, in Redhill, Surrey, and Allan W. Anderson for a course on oracles in which the I Ching was taught. The first rune set he handled came from a maker in England with two photocopied sheets giving each glyph an English meaning, upright or reversed, and no instructions; when he wrote his own interpretations he sometimes asked the I Ching for a hexagram. The Gale entry says the counters are cast rather in the manner of a simplified I Ching system, and English Wikipedia says modern systems of runic divination are based on Hermeticism, classical occultism and the I Ching.
+
+      The Runeworker blog adds that reversed meanings are a contemporary technique, common in systems of sortilege and above all in tarot.
+    sources:
+      - { cite: "English Wikipedia, 'Runes' (a pointer): runic divination systems published since the 1980s, Blum (1982), Flowers (1984 onward), Grundy (1990), Pennick (1995); 'Runic magic': the first book on runic divination, Blum 1982; systems based on Hermeticism, classical occultism and the I Ching", url: "https://en.wikipedia.org/wiki/Runic_magic", accessed: "2026-11-08" }
+      - { cite: "Encyclopedia.com, 'Runes' (a Gale reference text): Ralph Blum has adapted runes for divination; The Book of Runes (St. Martin's Press, 1984) and Rune Play (1985), with ceramic counters cast in the manner of a simplified I Ching system", url: "https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/runes", accessed: "2026-11-08" }
+      - { cite: "Ralph Blum, The Book of Runes, Internet Archive scan titled 'The New Book of Runes' (1990/1991), acknowledgements and chapter 'The Emergence of the Runes' (paraphrased): Murray Hope; Allan W. Anderson; the I Ching; the first set with sheets of upright and reversed meanings", url: "https://archive.org/stream/andrew.chumbleyazoetia/The%20New%20Book%20of%20Runes_djvu.txt", accessed: "2026-11-08" }
+      - { cite: "Runeworker blog, 'Runes and Reversals' (24 January 2010; a practitioner): reversed meanings are a common technique of contemporary systems of sortilege, especially tarot", url: "https://blottytinesrunemagic.blogspot.com/2010/01/runes-and-reversals.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: runes-in-political-symbols
+    target: { kind: deck, id: elder-futhark }
+    title: "Runes in twentieth-century political symbols"
+    kind: history
+    certainty: documented
+    body: |
+      In the twentieth century some runic signs were taken up as emblems by political movements. The Schutzstaffel (SS) of Nazi Germany used a pair of sig runes as its emblem. The Anti-Defamation League's database says the symbol derives from the sowilo ("sun") rune, and English Wikipedia says the SS used a set of such pseudo-runes from the 1920s to 1945. After the war neo-Nazi and white-supremacist groups took the signs up (these sources, and Chinese Wikipedia, say so). The database adds that a symbol has to be judged in the context in which it appears.
+    sources:
+      - { cite: "Anti-Defamation League, Hate Symbols Database, 'SS Bolts': the SS symbol derived from the sowilo ('sun') rune; adopted by white supremacists and neo-Nazis after World War II; symbols must be judged in context", url: "https://www.adl.org/resources/hate-symbol/ss-bolts", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'SS runes' (a pointer): pseudo-runes used by the SS from the 1920s to 1945; the double sig rune as the SS emblem; continued use by neo-Nazi groups", url: "https://en.wikipedia.org/wiki/SS_runes", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '盧恩字母', lead (a pointer): the Nazi SS made up mystical runes from the runic alphabet, still popular with neo-Nazi groups", url: "https://zh.wikipedia.org/wiki/%E7%9B%A7%E6%81%A9%E5%AD%97%E6%AF%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

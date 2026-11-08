@@ -1,17 +1,17 @@
-# Built-in guide: the words of the runes (M8.3). Terms only, no background entries yet.
-# Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
+# Built-in guide: the words of the runes (M8.3) and, from 1.1.0, their history and sources (M8.5, tranche 1: the Elder Futhark, its groups, the Younger Futhark, the rune poems, divination then and now, and political symbols).
+# Hand-maintained and agent-drafted from cited sources: every term and entry carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 schema: seshatlas/guide/v1
 id: runes-glossary
-version: 1.0.0
+version: 1.1.0
 name: { en: Runes glossary, zh-CN: 符文术语 }
 description:
-  en: What the words of the runes are, in the way the tradition and the rune scholars use them. It says what a word names and never what a rune means.
-  zh-CN: 符文里的词指什么，按传统和卢恩研究者的用法来讲。只讲词是什么，不讲符文的含义。
+  en: What the words of the runes are, in the way the tradition and the rune scholars use them, and where the Elder Futhark, its groups, the rune poems and rune divination come from. It says what a word names and where a thing comes from, and never what a rune means.
+  zh-CN: 符文里的词指什么，按传统和卢恩研究者的用法来讲；也讲古弗萨克、它的分组、卢恩诗和符文占卜的来历。只讲词是什么、事物从哪里来，不讲符文的含义。
 publisher: builtin
 authors:
   - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
-license: { spdx: CC0-1.0, note: "Own wording. Short quotations from public-domain texts (Bruce Dickins, 1915) sit only in the sources of single terms; see ATTRIBUTION.md." }
+license: { spdx: CC0-1.0, note: "Own wording. Short quotations from public-domain texts (Bruce Dickins, 1915; Tacitus, Germania, in the Oxford translation and in Latin) sit only in the sources of single terms and entries; see ATTRIBUTION.md." }
 scope: runes
 locales: [ en, zh-CN ]
 targets:

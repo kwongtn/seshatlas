@@ -1,0 +1,136 @@
+# 符文背景条目（简体中文），范围 runes。第一批：古弗萨克、它的三组符文、后弗萨克、卢恩诗、古时与现代的符文占卜，以及一条关于政治符号的条目。
+# 每条只讲一样东西从哪里来，并附出处；没有一条讲符文的含义（SPEC 6.10，P2）。由 AI 助手依据各条所列来源起草，用词参考了符文术语表和中文维基百科，不是英文逐字翻译。
+# 人名、书名和找不到通行译法的地名保留拉丁字母。全部为草稿，待人工审定。“有争议”的条目写出各家的看法和持此看法的人，不下结论。古弗萨克 24 个符文的通行名称是学者的构拟（见 rune-poems 一条）。
+schema: seshatlas/guide-background/v1
+guide: runes-glossary
+locale: zh-CN
+entries:
+  - id: elder-futhark
+    target: { kind: deck, id: elder-futhark }
+    title: "古弗萨克：24 个符文与最早的铭文"
+    kind: history
+    certainty: documented
+    body: |
+      古弗萨克是已知最早的卢恩字母，一行共 24 个符文。迪金斯（1915）称它是卢恩字母的原初形态，Unicode 标准称之为 old futhark（老弗萨克），其他作者也写作 Older Futhark。它的证据是铭文，不是手稿：英文维基百科统计约有 350 件，多数出自斯堪的纳维亚，刻在首饰、工具、武器和石头上。
+
+      年代因资料而异。迪金斯写道，最早的记录至少可以追溯到四世纪，并把 Schleswig 和 Funen 沼泽出土的早期文物定在三四世纪到六世纪之间。Unicode 标准说，卢恩文字以各种形式使用，始于一世纪。英文维基百科引用 Ilkjær 和 Looijenga，把年代可考的最早铭文定在约 160 年，即 Funen 的 Vimose 梳子；把整行符文按次序排出的最早例子定在约 400 年，即 Gotland 的 Kylver 石碑。瑞典国家文物局写道，刻有原始北欧语符文行的石碑往往难以断代，只能推测立于 400 年至 700 年之间。
+
+      这套文字本身从哪里来，也有争论。迪金斯列出三种说法：来自色雷斯的希腊字母（Taylor）、来自拉丁字母（Wimmer）、来自两者的混合（von Friesen）。英文维基百科说，通行的看法是它源自古意大利字母或拉丁字母，并且自从 Vimose 的发现被定在二世纪之后，希腊字母起源说已被排除。
+
+      英文维基百科还写道，古弗萨克后来无人能读，直到 1865 年挪威学者 Sophus Bugge 将它破译。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言第 1 至 3 页：最初的 24 个字母、最早的记录、早期沼泽出土物、三种起源说", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "In its original form the Runic alphabet consisted of 24 letters", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Unicode 标准 15.0，第 8.7 节“Runic”（第 353 至 355 页）：卢恩文字“from the first century to the nineteenth century”；原初的 old futhark 有 24 个符文", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：约 350 件铭文；Vimose 梳子约 160 年，Kylver 石碑约 400 年；古意大利字母起源说；希腊字母起源说已被排除；1865 年由 Bugge 破译", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Riksantikvarieämbetet（瑞典国家文物局）“Runstenar”：刻有原始北欧语符文行（urnordiska runraden）的石碑往往难以断代，推测在 400 年至 700 年之间", url: "https://www.raa.se/kulturarv/runor-och-runstenar/runskolan/runstenar/", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“盧恩字母”（仅作用词参考，不作事实依据；该条目带有改进警告）：盧恩字母、古弗薩克文等叫法", url: "https://zh.wikipedia.org/wiki/%E7%9B%A7%E6%81%A9%E5%AD%97%E6%AF%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: three-aett
+    target: { kind: term, id: "runes:aett" }
+    title: "三个八符文的组：氏族（aett）"
+    kind: history
+    certainty: disputed
+    body: |
+      古弗萨克常被排成三行，每行八个符文，每一行叫一个 aett（古诺尔斯语 ætt，复数 aettir）。这种分法很古老：瑞典的 Vadstena 和 Mariedamm 两枚六世纪的 bracteate 上，符文行被分成三组，每组八个（英文维基百科），迪金斯则认为三分的做法可以追溯到最初的字母表。
+
+      各组叫什么、这个词是什么意思，各家说法不同。迪金斯写道，三组后来在冰岛语里叫 Freys ætt、Hagals ætt 和 Tys ætt，取自各组的首个字母 F、H、T；这些名称曾被理解为“弗雷的家族”之类，但他认为 ætt 更可能出自 átta（“八”），本义是一组八个。Zoëga 的古冰岛语词典把 ætt 释为家族、出身、世系，另一个义项是天的一方、方向。英文维基百科说，各组最初叫什么，已不可考。写过一套符文占卜书的 Blum 说，三组各八个符文，是三个“家族”，以神 Freyr、Hagal 和 Tyr 命名。
+
+      Seshatlas 的牌组包按各组的首个符文，把三组称为 freyr、hagal 和 tyr。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言第 2 页：三组在冰岛语里称 Freys ætt、Hagals ætt、Tys ætt，取自首个字母 F、H、T；ætt 很可能出自 átta，“八”；六世纪 Vadstena 的 bracteate", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "tripartite division certainly goes back to the original alphabet", quote_license: public-domain, reports_dispute: true }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：三组各八个符文；“各组最初叫什么，仍然不明”；六世纪的 Vadstena 与 Mariedamm bracteates", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Geir T. Zoëga，A Concise Dictionary of Old Icelandic（牛津，1910 年，公有领域），词条 ætt（读的是粗糙的 OCR 文本，未引原文）：天的一方、方向；家族、出身、世系", url: "https://archive.org/details/zoegaaconcisedictionaryofold", accessed: "2026-11-08" }
+      - { cite: "Ralph Blum，The Book of Runes（St Martin's Press），读的是互联网档案馆题为《The New Book of Runes》的扫描件（1990/1991 年），第一章“The Oracle of the Self”（转述）：三个八符文的“家族”，aettir，以神 Freyr、Hagal、Tyr 命名", url: "https://archive.org/stream/andrew.chumbleyazoetia/The%20New%20Book%20of%20Runes_djvu.txt", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置牌组包 decks/elder-futhark 的 deck.yaml：correspondences.aett 为 freyr、hagal、tyr" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: elder-and-younger-futhark
+    target: { kind: deck, id: elder-futhark }
+    title: "古弗萨克与后弗萨克"
+    kind: history
+    certainty: documented
+    body: |
+      迪金斯写道，从六世纪起，卢恩字母在斯堪的纳维亚和英格兰走上了不同的路。英格兰人在 24 个符文之外最终添了六个，也许是七个；Unicode 标准说，五世纪到九世纪之间，英格兰和 Friesland 添了七个符文。斯堪的纳维亚则不断减少：迪金斯写道，到九世纪只剩十六个，并把九世纪手稿 Codex Sangallensis 878 中的 Abecedarium Nordmannicum 列为维京时代十六符文字母表最早的例子。Unicode 标准把简化的后弗萨克放在八世纪，只有 16 个符文，其中九个有 long-branch 和 short-twig 两种写法；英文维基百科说，简化始于八世纪末。
+
+      两套符文行曾并存一段时间。英文维基百科记载，九世纪初的 Rök 符文石上，刻字者两种都用了。瑞典国家文物局写道，瑞典在 10 世纪末到 12 世纪初竖立的纪念石用的是维京时代的符文，刻有原始北欧语符文行的石碑更早。
+
+      内置牌组只有古弗萨克，不含后弗萨克和盎格鲁-撒克逊符文（见牌组的 ATTRIBUTION）。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言第 4 页与附录第 34 页：斯堪的纳维亚与英格兰的不同发展；九世纪只剩十六个字母；Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "containing the earliest example of the sixteen letter alphabet of the Viking Age", quote_license: public-domain }
+      - { cite: "Unicode 标准 15.0，第 8.7 节“Runic”（第 353 至 355 页）：五至九世纪英格兰与 Friesland 添了七个符文；八世纪出现简化的 16 符文后弗萨克；16 个中有 9 个有 long-branch 和 short-twig 两种形式", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：斯堪的纳维亚自八世纪末起简化为后弗萨克；Rök 符文石两种都用", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08" }
+      - { cite: "Riksantikvarieämbetet（瑞典国家文物局）“Runstenar”：瑞典 10 世纪末到 12 世纪初的纪念石用维京时代的符文；更早的石碑用原始北欧语符文行", url: "https://www.raa.se/kulturarv/runor-och-runstenar/runskolan/runstenar/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/elder-futhark 的 ATTRIBUTION.md，“Known gaps”：不含后弗萨克和盎格鲁-撒克逊符文" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: rune-poems
+    target: { kind: term, id: "runes:rune-poem" }
+    title: "卢恩诗，以及古弗萨克的符文名称为何是构拟"
+    kind: provenance
+    certainty: documented
+    body: |
+      卢恩诗是中世纪的诗，把某种卢恩字母表逐个符文讲一遍，每个符文一节或一副对句，并写出符文的名称。迪金斯在 1915 年编订了三首。盎格鲁-撒克逊卢恩诗共 29 节，靠 Hickes 1705 年的印本流传，因为手稿 Cotton Otho B x 在 1731 年的大火中烧毁。挪威卢恩诗用对句写成，1636 年由 Ole Worm 首次印行，所据的手稿在 1728 年烧毁；迪金斯认为作者是十三世纪末的一位挪威人。冰岛卢恩诗共十六节，据说作于十五世纪，英文维基百科给出的最早手稿约在 1500 年。英文维基百科还提到第四首瑞典卢恩诗，本条没有依据它。
+
+      这些诗讲的都不是古弗萨克。盎格鲁-撒克逊卢恩诗讲英格兰的 29 个符文，挪威和冰岛卢恩诗讲后弗萨克的十六个符文；古弗萨克没有自己的卢恩诗。
+
+      所以通行的古弗萨克 24 个符文名称，如 fehu、uruz、thurisaz，是学者的构拟。英文维基百科引用 R. I. Page（2005）说，大多数符文可以根据后来的记录拟出原始日耳曼语（Common Germanic）的名称，带星号的形式是未见于文献的构拟，只有 thurisaz 和 algiz 两个例外。Seshatlas 的牌组包说明，其中的名称是通行的构拟名称。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言第 6 至 8 页：盎格鲁-撒克逊、挪威、冰岛三首卢恩诗及其手稿与印本", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "It consists of short stanzas, 29 in all", quote_license: public-domain }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：现存四首；冰岛与挪威的列出 16 个后弗萨克符文，盎格鲁-撒克逊的列出 29 个；冰岛诗最早的手稿约 1500 年", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-08" }
+      - { cite: "英文维基百科“Elder Futhark”，“Rune names”一节（仅作线索，引 R. I. Page，2005）：拟出的共同日耳曼语名称；星号表示未见于文献的形式；thurisaz 与 algiz 为例外", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置牌组包 decks/elder-futhark 的 ATTRIBUTION.md：符文名称是通行的构拟的原始日耳曼语名称" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: rune-divination-then
+    target: { kind: deck, id: elder-futhark }
+    title: "古时的人用符文占卜吗？"
+    kind: history
+    certainty: disputed
+    body: |
+      人们最常提到的资料是塔西佗。他在《日耳曼尼亚志》第十章（约成于公元 98 年）里记述日耳曼人怎样用签占卜：从果树上砍下一根枝条，截成小块，在小块上做记号，撒在一块白布上；由祭司，私事则由家长，向神祈祷，一次拾起三块，按块上的记号解读。塔西佗用来指记号的拉丁词是 notae，他没有称之为卢恩，也没有提到任何一个符文。
+
+      这些记号是不是符文，各家看法不一。英文维基百科引用 Symons（2020）转述一种论证：如果这些记号是文字，那就必然是符文，因为当时日耳曼部落没有别的文字系统。英文维基百科引用 J. B. Rives 又说，这些记号究竟是符文还是别的标记，常有争论，塔西佗给出的细节不足以断定。它的“Runes”条目还提到两份较晚的记载，《Ynglinga saga》和 Rimbert 的《Life of Ansgar》，里面讲到木片和抽签，可能指符文，也可能不是；该条目还说，北欧文献里处处提到符文，却没有一处给出占卜的做法，也没有直接证据表明符文曾这样使用。符文实践者的博客 Runeworker 的说法相近：历史上并不知道符文是怎样用于占卜的，甚至不知道是否直接用来占卜。写过一套符文占卜书的 Blum 则把塔西佗这一段看作留存下来的关于掷符文的最明确的描述。
+
+      资料能够证明的，是符文与魔法的联系：迪金斯写道，卢恩字母始终或多或少与魔法有关。魔法与占卜不是一回事，本条不下结论。
+    sources:
+      - { cite: "塔西佗《日耳曼尼亚志》（Germany）第十章，Oxford 英译修订本（古腾堡计划 #7524，公有领域）：从果树上取枝，做记号，撒在白布上", url: "https://www.gutenberg.org/cache/epub/7524/pg7524.txt", accessed: "2026-11-08", quote: "from a fruit-tree, and divide it into small pieces, which, distinguished by certain marks, are thrown promiscuously upon a white garment", quote_license: public-domain }
+      - { cite: "塔西佗 De origine et situ Germanorum 第十章拉丁文本（拉丁文维基文库）：“notis quibusdam discretos”", url: "https://la.wikisource.org/wiki/De_origine_et_situ_Germanorum_(Germania)", accessed: "2026-11-08", quote: "eosque notis quibusdam discretos super candidam vestem temere ac fortuito spargunt", quote_license: public-domain }
+      - { cite: "英文维基百科“Runes”，塔西佗与魔法或占卜用途两节（仅作线索，引 Symons 2020 第 5 页与 Foote、Wilson 1970）：记号必然是符文的论证；没有符文占卜的直接证据；三份含糊的资料", url: "https://en.wikipedia.org/wiki/Runes", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科“Runic magic”（仅作线索，引 J. B. Rives，Germania，牛津大学出版社，第 166 页）：这些记号是符文还是别的标记，常有争论；两种读法都说得通", url: "https://en.wikipedia.org/wiki/Runic_magic", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Runeworker 博客《Runes and Reversals》（2010 年 1 月 24 日；实践者）：历史上并不知道符文如何用于占卜，也不知道是否直接用来占卜", url: "https://blottytinesrunemagic.blogspot.com/2010/01/runes-and-reversals.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Ralph Blum，The Book of Runes，互联网档案馆题为《The New Book of Runes》的扫描件（1990/1991 年），第一章“The Oracle of the Self”（转述）：符文从一开始就用于掷签；塔西佗是最明确的描述", url: "https://archive.org/stream/andrew.chumbleyazoetia/The%20New%20Book%20of%20Runes_djvu.txt", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言第 5 页：卢恩字母始终或多或少与魔法有关", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "always connected more or less with magical practices", quote_license: public-domain }
+      - { cite: "中文维基百科“塔西佗”“日耳曼尼亞志”（仅作用词参考）：塔西佗，《日耳曼尼亚志》，成书于公元 98 年", url: "https://zh.wikipedia.org/wiki/%E6%97%A5%E8%80%B3%E6%9B%BC%E5%B0%BC%E4%BA%9A%E5%BF%97", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: modern-rune-divination
+    target: { kind: deck, id: elder-futhark }
+    title: "符文占卜是现代的做法"
+    kind: history
+    certainty: documented
+    body: |
+      通过掷出或抽取符文来回答问题，作为一种有自己的符文套装和书籍的做法，出现在二十世纪。英文维基百科说，第一本讲符文占卜的书是 Ralph Blum 的《The Book of Runes》，把它的年份定为 1982 年，并列出后来 Stephen Flowers（1984 年起）、Stephan Grundy（1990）和 Nigel Pennick（1995）的体系。Encyclopedia.com 上的 Gale 参考文本则把 Blum 的《The Book of Runes》写作 1984 年、《Rune Play》写作 1985 年，两书都附一套陶制的符文片。两份资料对这本书的年份说法不同，但都把它放在 1980 年代。
+
+      Blum 在书里讲了自己怎样接触符文。他感谢 Murray Hope 在英格兰 Surrey 的 Redhill 把符文作为一种当代的神谕介绍给他，也感谢 Allan W. Anderson 开的一门讲神谕的课，课上讲《易经》。他最先拿到的那套符文石来自英格兰的一位制作者，附有两页复印的纸，给每个符文写了英文含义，分正位和逆位，没有使用说明；他自己写解读时，有时请《易经》给出一卦。Gale 条目说，这些符文片的掷法类似简化的《易经》；英文维基百科说，现代符文占卜的体系以 Hermeticism、古典神秘学和《易经》为基础。
+
+      Runeworker 博客补充说，逆位含义是当代的做法，常见于各种抽签占卜，尤其是塔罗。
+    sources:
+      - { cite: "英文维基百科“Runic magic”（仅作线索）：第一本符文占卜书，Blum，1982 年；以 Hermeticism、古典神秘学和《易经》为基础。“Runes”条目：1980 年代以来出版的符文占卜体系，Blum（1982）、Flowers（1984 年起）、Grundy（1990）、Pennick（1995）", url: "https://en.wikipedia.org/wiki/Runic_magic", accessed: "2026-11-08" }
+      - { cite: "Encyclopedia.com“Runes”（Gale 参考文本）：Ralph Blum 把符文改作占卜之用；《The Book of Runes》（St. Martin's Press，1984）与《Rune Play》（1985），附陶制符文片，掷法类似简化的《易经》", url: "https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/runes", accessed: "2026-11-08" }
+      - { cite: "Ralph Blum，The Book of Runes，互联网档案馆题为《The New Book of Runes》的扫描件（1990/1991 年），致谢与第二章“The Emergence of the Runes”（转述）：Murray Hope；Allan W. Anderson；《易经》；附有正位与逆位含义的最初那套符文", url: "https://archive.org/stream/andrew.chumbleyazoetia/The%20New%20Book%20of%20Runes_djvu.txt", accessed: "2026-11-08" }
+      - { cite: "Runeworker 博客《Runes and Reversals》（2010 年 1 月 24 日；实践者）：逆位含义是当代抽签占卜的常见做法，尤其是塔罗", url: "https://blottytinesrunemagic.blogspot.com/2010/01/runes-and-reversals.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: runes-in-political-symbols
+    target: { kind: deck, id: elder-futhark }
+    title: "二十世纪政治符号里的符文"
+    kind: history
+    certainty: documented
+    body: |
+      二十世纪，一些符文式的符号被政治运动用作标志。纳粹德国的党卫队（Schutzstaffel，SS）用一对 sig 符文作标志。Anti-Defamation League 的数据库说，这个符号源自 sowilo（“太阳”）符文；英文维基百科说，党卫队从 1920 年代到 1945 年使用过一批这样的伪符文。战后，新纳粹和白人至上主义团体沿用了这些符号（这几份资料都这么说）。该数据库还写道，评判一个符号，要看它出现的语境。
+    sources:
+      - { cite: "Anti-Defamation League，Hate Symbols Database，“SS Bolts”：党卫队的符号源自 sowilo（“太阳”）符文；二战后被白人至上主义者和新纳粹采用；符号须结合语境评判", url: "https://www.adl.org/resources/hate-symbol/ss-bolts", accessed: "2026-11-08" }
+      - { cite: "英文维基百科“SS runes”（仅作线索）：党卫队 1920 年代到 1945 年使用的伪符文；作为党卫队标志的双 sig 符文；新纳粹团体继续使用", url: "https://en.wikipedia.org/wiki/SS_runes", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“盧恩字母”导语（仅作线索）：纳粹德国党卫队曾根据卢恩字母编造神秘符文，至今在新纳粹团体中流行", url: "https://zh.wikipedia.org/wiki/%E7%9B%A7%E6%81%A9%E5%AD%97%E6%AF%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
