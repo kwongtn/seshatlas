@@ -1,0 +1,175 @@
+# English glossary of spread terms, scope spreads. Each entry says what a word names and how a layout is counted, never what a position means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: spreads-glossary
+locale: en
+terms:
+  spreads:spread:
+    term: "Spread"
+    aliases: [ "method" ]
+    short: "A plan for laying cards out for a reading: how many, in which places and in what order. The word is used across tarot, Lenormand, playing cards, runes and oracle decks."
+    body: |
+      A spread fixes how many cards are laid, where each one goes and the order in which they are turned up. Waite's *Pictorial Key* calls such plans methods and gives three; the first is the ten-card method described under Celtic Cross.
+
+      A spread pack in this app holds the plan as data: a layout type (free placement, a grid of rows and columns, or none), the positions with their keys, order numbers and labels, and the methods the spread is meant for. The ten built-in spreads range from a single card to a grid of 36 cards, and include the I Ching cast, which has no layout at all.
+
+      The methods a spread lists are advice only: the app warns when they do not match, but does not block. This glossary defines the names of the spreads and says nothing about what a position stands for in a reading.
+    see: [ spreads:position, spreads:celtic-cross ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, sections 7 to 9: the three 'methods' and their card counts", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md, section 6.5 (spread pack: layout, positions, order, houses, min_cards and max_cards)" }
+      - { cite: "Seshatlas packages/packs README (the ten built-in spreads) and the spread packs spreads/iching-cast (layout type none) and spreads/grand-tableau-9x4 (36 places)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:position:
+    term: "Position"
+    aliases: [ "place" ]
+    short: "A numbered place in a spread where a card is laid. The pack gives each position a key, an order and a label, and some a short meaning written by the spread's author."
+    body: |
+      A position is one place in a spread. In Waite's ten-card method each place has a number from 1 to 10 and a short name. In this app a spread pack lists its positions with a key, an order number, a label and a place on the layout; a position may be optional, and may take more than one card.
+
+      Some positions also carry a meaning. That text belongs to the author of the spread pack. This glossary does not give it: the name belongs to the place, not to the card laid there.
+
+      In a grid or a line the positions can be generated. The key r2c3 names row 2, column 3, and a line of cards numbers its places line-1, line-2 and so on.
+    see: [ spreads:spread, spreads:line ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: ten numbered places, each with a name", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Seshatlas SPEC.md, section 6.5 (spread pack: layout, positions, order, houses, min_cards and max_cards)" }
+      - { cite: "Seshatlas built-in spread celtic-cross-10 (spread.yaml): ten positions, each with key, order, label and a place on the layout" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:single-card:
+    term: "Single card"
+    aliases: [ "one-card spread" ]
+    short: "A spread of one card in one position. No source on where the practice or the name comes from was found."
+    body: |
+      In this app a single card is a spread with one position, called The card, near the middle of the layout. Its pack lists tarot, oracle, Lenormand, runes and playing cards as the methods it is meant for. Extra cards are allowed, so more cards can be recorded beside it.
+
+      Labyrinthos names single-card and three-card spreads together as the simple ones, and a book review on Aeclectic Tarot lists one-, two- and three-card readings among the layouts of a tarot guide for writers. Neither says where the practice began, and no source that does was found, so no origin is given.
+    see: [ spreads:three-card, spreads:spread ]
+    sources:
+      - { cite: "Seshatlas built-in spread single-card (spread.yaml): one position, key card; systems tarot, oracle, lenormand, runes, playing-cards; extra cards allowed" }
+      - { cite: "Tina Gong, Labyrinthos, '3 Card Tarot Spreads - A List of 18 Simple Tarot Spreads by Layout': single card spreads and 3 card spreads named as the simple ones for small daily questions", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/3-card-tarot-spreads-simple-tarot-spreads-organized-by-layout", accessed: "2026-11-08" }
+      - { cite: "Aeclectic Tarot, review of Kenner, Tarot for Writers: the layouts covered include one, two and three card readings, the Horseshoe spread and the Celtic Cross spread", url: "https://www.aeclectic.net/tarot/books/for-writers/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:three-card:
+    term: "Three cards"
+    aliases: [ "three-card spread", "3-card spread" ]
+    short: "A spread of three cards in a row. Its positions are named in many ways; the pack lists three sets of labels. No source on where the layout comes from was found."
+    body: |
+      The built-in three-card spread lays three cards in a row, left to right, in positions numbered 1 to 3. Its description lists a default set of labels and two alternative sets, so the same arrangement carries different position names. Which label goes with which place is the pack author's text and is not given here.
+
+      Labyrinthos groups 18 three-card tarot spreads by layout, as linear, balanced, foundational and crossed, which shows how many position names are in use for three cards. For Lenormand, Labyrinthos describes a line of three cards read from left to right. No source for the origin of the three-card layout was found, so none is given.
+    see: [ spreads:single-card, spreads:line ]
+    sources:
+      - { cite: "Seshatlas built-in spread three-card (spread.yaml): three positions p1 to p3 in a row; description with a default and two alternative label sets" }
+      - { cite: "Tina Gong, Labyrinthos, '3 Card Tarot Spreads - A List of 18 Simple Tarot Spreads by Layout': 18 three-card spreads sorted into linear, balanced, foundational and crossed layouts", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/3-card-tarot-spreads-simple-tarot-spreads-organized-by-layout", accessed: "2026-11-08" }
+      - { cite: "Tina Gong, Labyrinthos, 'How to Read Three-Card Lenormand Spreads': a line of three cards read from left to right", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-three-card-lenormand-spreads", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:cross:
+    term: "Cross (six cards)"
+    aliases: [ "six-card cross" ]
+    short: "A spread of six cards: one in the centre, one laid across it, and one each above, below, to the left and to the right. No separate origin source was found."
+    body: |
+      In the built-in cross spread the first card lies in the centre and the second is laid across it, turned a quarter turn. The third is above, the fourth below, the fifth to the left and the sixth to the right.
+
+      These are the same six places as the cross part of the pack's ten-card Celtic Cross. The first four cards go in the same order as in Waite's method: centre, crossing, above, below. Labyrinthos calls those six cards the cross and the other four the staff.
+
+      No source was found for a spread that stops at the six, so no origin is given for it.
+    see: [ spreads:celtic-cross, spreads:horseshoe ]
+    sources:
+      - { cite: "Seshatlas built-in spread cross-6 (spread.yaml): six positions: centre, crossing (rotated 90 degrees), above, below, left, right; compared with the six crossing places of celtic-cross-10" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: the first six cards 'disposed in the form of a cross'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The cards are now disposed in the form of a cross", quote_license: public-domain }
+      - { cite: "Tina Gong, Labyrinthos, 'The Celtic Cross Tarot Spread - Exploring the Classic 10 Card Tarot Spread': the cross of six cards and the staff of four", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/the-celtic-cross-tarot-spread-exploring-the-classic-10-card-tarot-spread", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:horseshoe:
+    term: "Horseshoe"
+    aliases: [ "horseshoe spread" ]
+    short: "A spread of seven cards laid along an arch, left to right, like a horseshoe. No source on where it comes from was found."
+    body: |
+      The built-in horseshoe spread places seven cards along an arch: the first at the lower left, rising to the fourth at the top and falling to the seventh at the lower right, so that the open side is at the bottom. Dictionary.com defines a horseshoe as a U-shaped plate and also as anything U-shaped.
+
+      Two tarot books list a Horseshoe spread among their layouts, according to reviews on Aeclectic Tarot: Kenner's Tarot for Writers and Carroll's 2-Hour Tarot Tutor. Neither review says where the spread comes from, and no source for its origin was found. The names of its seven places are the spread author's and are not given here.
+    see: [ spreads:cross, spreads:three-card ]
+    sources:
+      - { cite: "Seshatlas built-in spread horseshoe-7 (spread.yaml): seven positions along an arch from lower left to lower right" }
+      - { cite: "Aeclectic Tarot, review of Kenner, Tarot for Writers: the layouts include the Horseshoe spread", url: "https://www.aeclectic.net/tarot/books/for-writers/", accessed: "2026-11-08" }
+      - { cite: "Aeclectic Tarot, review of Carroll, The 2-Hour Tarot Tutor: the spreads include the Horseshoe Spread", url: "https://www.aeclectic.net/tarot/books/two-hour-tarot-tutor/", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'horseshoe': a U-shaped plate; something U-shaped", url: "https://www.dictionary.com/browse/horseshoe", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:celtic-cross:
+    term: "Celtic Cross"
+    aliases: [ "Celtic Cross spread", "Ancient Celtic Method" ]
+    short: "A ten-card spread: six cards in a cross, the second laid across the first, and four in a line beside it. Waite called his version an Ancient Celtic Method; where it comes from is not settled."
+    body: |
+      The Celtic Cross has ten cards: six form a cross, the second turned across the first, and four stand in a column beside it. Labyrinthos calls the six the cross and the four the staff.
+
+      In Parts I to III of *The Pictorial Key to the Tarot* Waite does not use the name Celtic Cross. He headed the description An Ancient Celtic Method of Divination and wrote that he offered a short process used privately for many years in England, Scotland and Ireland, which he did not think had been published. No source read for this entry shows that it is ancient or Celtic. Occult Encyclopedia suggests that Waite probably made it himself, and another writer says members of the Golden Dawn used it; these are suggestions without documents, and none is adopted.
+
+      The order of the ten places differs between authors. Waite lays the card above the centre third and the one below fourth; the pack of this app lays the card below third and the one above fifth.
+    see: [ spreads:cross, spreads:spread, spreads:position ]
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 7: the heading 'An Ancient Celtic Method of Divination', the ten cards, six 'disposed in the form of a cross' and four in a line", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The cards are now disposed in the form of a cross", quote_license: public-domain }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part III, section 6: 'a short process which has been used privately for many years past in England, Scotland and Ireland'; Waite does not think it has been published", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "a short process which has been used privately for many years past in England, Scotland and Ireland", quote_license: public-domain }
+      - { cite: "Seshatlas built-in spread celtic-cross-10 (spread.yaml): ten positions in the order present, challenge, below, past, above, future, then four in a column; the second rotated 90 degrees" }
+      - { cite: "Tina Gong, Labyrinthos, 'The Celtic Cross Tarot Spread - Exploring the Classic 10 Card Tarot Spread': the cross of six cards and the staff of four", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/the-celtic-cross-tarot-spread-exploring-the-classic-10-card-tarot-spread", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Occult Encyclopedia, 'Celtic Cross' (a wiki; unsigned): first in print in Waite's book; Waite likely made it himself, or took it from the Golden Dawn", url: "https://www.occult.wiki/index.php?title=Celtic_Cross", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Amber, 'History of the Celtic Cross Tarot Spread' (a tarot reader's blog, 2012): Waite's claim of private use; Golden Dawn use; a theory that Florence Farr used it first", url: "https://tarotamber75.wordpress.com/2012/12/14/history-of-the-celtic-cross-tarot-spread/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:line:
+    term: "Line of cards"
+    aliases: [ "line", "row of cards" ]
+    short: "Cards laid in a single row and read from left to right. In this app a line takes three to nine cards; Lenormand writers speak of a line of three, five or seven."
+    body: |
+      The built-in line of cards takes from three to nine cards in one row. Its places are numbered line-1, line-2 and so on in the order they are laid, and extra cards are not allowed. Its pack lists Lenormand, oracle and tarot as the methods it is meant for.
+
+      Labyrinthos calls a five-card spread a line of five and treats the seven-card spread in the same way; it describes reading a line from left to right. English Wikipedia says that a Lenormand spread is usually 3 or 5 cards laid out left to right. How a line is read is left to its readers; this glossary gives only its shape.
+    see: [ spreads:three-card, spreads:position ]
+    sources:
+      - { cite: "Seshatlas built-in spread lenormand-line (spread.yaml): min_cards 3, max_cards 9, one row; extra cards not allowed; systems lenormand, oracle, tarot" }
+      - { cite: "Seshatlas SPEC.md, section 6.5 (spread pack: layout, positions, order, houses, min_cards and max_cards)" }
+      - { cite: "Tina Gong, Labyrinthos, 'How to Read Five-Card and Seven-Card Lenormand Spreads': the five-card spread as 'a line of five'; the seven-card spread read in the same way", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-five-card-and-seven-card-lenormand-spreads", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Marie Anne Lenormand', section 'Lenormand cards' (a pointer): a spread is usually of 3 or 5 cards laid out left to right", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:grand-tableau:
+    term: "Grand Tableau"
+    aliases: [ "Grande Tableau", "Große Tafel", "Grand Tableau (9x4)", "Grand Tableau (8x4 + 4)" ]
+    short: "A layout of all 36 Lenormand cards at once, in rows. This app has two: four rows of nine, and four rows of eight with a centred row of four below."
+    body: |
+      The Grand Tableau uses the whole 36-card Lenormand pack. Dictionary.com defines tableau as a picture or a striking scene, and English Wikipedia glosses the Grande Tableau as Great Scene.
+
+      The packs of this app have two versions. Grand Tableau (9x4) has four rows of nine places. Grand Tableau (8x4 + 4) has four rows of eight and a fifth row of four places, numbered 33 to 36 and centred under them. Both number their places 1 to 36 along the rows, and the app calls each place a house. English and German Wikipedia describe both shapes, and Labyrinthos the second.
+
+      Writers differ on how the tableau is laid: Ladybug Dawn warns that the spread varies widely between readers and between decks. The Lenormand glossary of this app has the terms for reading it.
+    see: [ spreads:box, spreads:position, spreads:line ]
+    sources:
+      - { cite: "Seshatlas built-in spread grand-tableau-9x4 and grand-tableau-8x4-4 (spread.yaml): a grid of 9 by 4, and 8 by 4 plus four explicit places r5c3 to r5c6 numbered 33 to 36; houses from card numbers" }
+      - { cite: "English Wikipedia, 'Marie Anne Lenormand', section 'Lenormand cards' (a pointer): the Grande Tableau ('Great Scene') as four rows of nine, or four rows of eight and a fifth row of four", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Große Tafel' (a pointer): the layouts 4x9, 4x8 and 4x8 + 4 with the places numbered along the rows", url: "https://de.wikipedia.org/wiki/Gro%C3%9Fe_Tafel", accessed: "2026-11-08" }
+      - { cite: "Tina Gong, Labyrinthos, 'How to Read the Grand Tableau: A 36-Card Lenormand Spread': laying the cards out in lines of 8: four rows of eight, with four cards in the last row, placed in the centre", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-the-grand-tableau-a-36-card-lenormand-spread", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Ladybug Dawn, 'Learn Lenormand - Grand Tableau' (a practitioner's tutorial): the spread varies widely between readers and decks", url: "https://ladybugdawn.neocities.org/grand-tableau", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Dictionary.com, entry 'tableau': a picture, as of a scene; a striking scene", url: "https://www.dictionary.com/browse/tableau", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  spreads:box:
+    term: "Lenormand 3x3 box"
+    aliases: [ "box", "nine-card spread", "portrait spread", "box spread" ]
+    short: "Nine cards in three rows of three. Writers call it the box, the portrait or the nine-card spread. The middle place is row 2, column 2."
+    body: |
+      The box is a grid of three rows and three columns, nine places in all, which the pack names r1c1 to r3c3 (row, then column). Labyrinthos says it is occasionally called the portrait spread or the box spread, and English Wikipedia describes it as a grid of three cards in each of three rows.
+
+      Its middle place, row 2 and column 2, is the one position that the pack gives a label and a group of its own; the other eight are generated from the grid.
+
+      The Lenormand glossary of this app has the terms for reading it.
+    see: [ spreads:grand-tableau, spreads:position ]
+    sources:
+      - { cite: "Seshatlas built-in spread lenormand-box-9 (spread.yaml): grid of 3 by 3; one explicit position r2c2 with its own label and the group centre" }
+      - { cite: "Tina Gong, Labyrinthos, 'How to Read Nine-Card (Portrait, Box or 3x3) Lenormand Spreads': the nine-card spread, occasionally called the portrait spread or the box spread, of three lines of three cards", url: "https://labyrinthos.co/blogs/learn-tarot-with-labyrinthos-academy/how-to-read-nine-card-portrait-box-or-3x3-lenormand-spreads", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Marie Anne Lenormand', section 'Lenormand cards' (a pointer): a grid is usually of three cards in three rows (3x3)", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
