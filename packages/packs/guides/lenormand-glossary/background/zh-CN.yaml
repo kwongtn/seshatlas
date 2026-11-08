@@ -1,0 +1,131 @@
+# 雷诺曼背景条目（简体中文），范围 lenormand。第一批：牌组、扑克牌对应、牌组的名称、固定次序和大牌阵。
+# 每条只讲一样东西从哪里来，并附出处；没有一条讲牌或宫位的含义（SPEC 6.10，P2）。由 AI 助手依据各条所列来源起草。没有找到讲雷诺曼的中文资料（中文维基百科没有这个条目），
+# 所以事实取自与英文条目相同的资料，用词取自 Seshatlas 界面已用的词，不是英文逐字翻译。人名、书名和找不到通行译法的地名保留拉丁字母。全部为草稿，待人工审定。
+# “有争议”的条目写出各家的看法和持此看法的人，不下结论。
+schema: seshatlas/guide-background/v1
+guide: lenormand-glossary
+locale: zh-CN
+entries:
+  - id: game-of-hope
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "希望之戏：牌组背后的纽伦堡牌戏"
+    kind: history
+    certainty: documented
+    body: |
+      雷诺曼牌的 36 幅图和它们的编号，来自一种德国的室内游戏《希望之戏》（*Das Spiel der Hofnung*，今天的德语拼作 Hoffnung），由纽伦堡的 G. P. J. Bieling 出版。大英博物馆藏有一副完整的牌，来自 Lady Charlotte Schreiber 的遗赠：36 张牌装在一个盒子里，盒上印着 Bieling 的纽伦堡地址，盒内附一张德文印刷的说明书（O'Donoghue 1901 年的馆藏目录）。
+
+      制作者一般认为是 Johann Kaspar Hechtel，纽伦堡的商人，生于 1771 年，卒于 1799 年。Riding 在 Bieling 出版的《Humoristische Blätter für Kopf und Herz》（该书标注 1799 年）的出版目录里找到这款游戏，署在 Hechtel 名下；互联网档案馆上扫描件的文字质量不高，但那一行仍然看得出来。年份有两种说法：Riding 和 The Daily Oracle 说是 1799 年；翻译说明书的 Tarot Professionals 把大英博物馆的这一副定为约 1800 年，他们的译文把说明书的标题译为第二版、改进版；德语维基百科引用 Hoffmann 和 Kroppenstedt（1972），也把这个第二版放在约 1800 年。
+
+      说明书讲的是一种竞走游戏。每位玩家先往彩池里放筹码。36 张牌按 1 到 36 的顺序摆成六排，每排六张，玩家掷两枚骰子，沿着牌移动自己的棋子。有些牌要付出筹码、收回筹码，或者把棋子送到另一张牌上：船（3）把棋子送到 12 号牌，6 号牌（说明书称雷云）把棋子送回 2 号牌。35 号牌是锚，说明书称它为“希望之图”，走到这张牌的人赢得彩池。Riding 写道，游戏因这张牌得名，而说明书没有给任何一张牌写占卜含义。
+    sources:
+      - { cite: "F. M. O'Donoghue，《Catalogue of the Collection of Playing Cards Bequeathed ... by the late Lady Charlotte Schreiber》（大英博物馆，1901 年）第 192、193 号：《Das Spiel der Hofnung》，盒上有 Bieling 的地址，附德文印刷说明书", url: "https://archive.org/details/aen4312.0001.001.umich.edu", accessed: "2026-11-08", quote: "and contains also a sheet of printed instructions in German", quote_license: public-domain }
+      - { cite: "S. M. Es-Tragon，大英博物馆藏本（Reg. 1896,0501.495）说明书的英译，Tarot Professionals，2012 年（转述，未引原文）：第二版；筹码、6×6 摆法、两枚骰子、特殊牌、35 号牌获胜；约 1800 年", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Who's your grandaddy?》（博客，2012 年 8 月 30 日）：Bieling 1799 年为 Hechtel 的游戏登的广告；大英博物馆的说明书题为 Das Spiel der Hofnung", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Meet Johann Kaspar Hechtel》（博客，2012 年 5 月 31 日）：《Humoristische Blätter für Kopf und Herz》（Bieling，1799）中的条目；Hechtel 生于 1771 年 5 月 1 日，卒于 1799 年 12 月 20 日", url: "https://lenormanddictionary.blogspot.com/p/meet-johann-kaspar-hechtel.html", accessed: "2026-11-08" }
+      - { cite: "《Humoristische Blätter für Kopf und Herz》（纽伦堡：Bieling，1799 年），互联网档案馆扫描件 bub_gb_kU9CAAAAcAAJ 的 OCR 文本：出版目录里有 Hechtel 的三部著作，其后一行是附 36 张彩绘图牌的游戏；文字太差，不引原文", url: "https://archive.org/details/bub_gb_kU9CAAAAcAAJ", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《This picture of hope》（博客，2012 年 6 月 14 日，2013 年重发）：35 号牌和游戏规则；大英博物馆的原始说明书没有占卜含义", url: "https://lenormanddictionary.blogspot.com/2013/08/this-picture-of-hope.html", accessed: "2026-11-08" }
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索，指向 Hoffmann 与 Kroppenstedt 1972 年的研究）：用两枚骰子的赛跑游戏，牌按 1 到 36 摆开，Bieling 约 1800 年的第二版，由 Hechtel 设计", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "The Daily Oracle，《The Lenormand Grand Tableau I: The Game Of Hope》（文章免费的开头部分）：1799 年由纽伦堡一家出版社发行；Hechtel 也卒于 1799 年", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-i-the", accessed: "2026-11-08" }
+      - { cite: "英语维基百科「Johann Kaspar Hechtel」（仅作线索，指向 Will 与 Nopitsch、Meusel 1805 年的辞书）：1771 年 5 月 1 日生，1799 年 12 月 20 日卒于纽伦堡", url: "https://en.wikipedia.org/wiki/Johann_Kaspar_Hechtel", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: playing-card-insets
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "最早那批牌上的扑克牌对应"
+    kind: provenance
+    certainty: documented
+    body: |
+      《希望之戏》每张牌的上部印着一个顺序号和两张小扑克牌：一张是法式花色，一张是对应的德式花色。1901 年的大英博物馆目录正是这样描述的。说明书（Tarot Professionals 的英译）交代了原因：牌上印出德式和法式扑克牌的图样，是为了让这 36 张牌能用来玩任何用普通德式或法式扑克牌玩的牌戏，需要时把 6 和 7 去掉，同时也便于对照两种牌。
+
+      36 张对应牌是四个花色各自的 6 到 A，也就是 36 张牌的构成：A K Q J 10 9 8 7 6。Pagat 写道，这是俄罗斯玩 Durak 等牌戏的标准牌，瑞士西部玩 Jass 也用同样构成的牌。Pagat 还写道，德式花色的牌常去掉最小的几张，缩成 36 张、32 张或更少，德式牌里的 2（Daus）后来成为最大的牌，人们把它当作 A。
+
+      哪幅图配哪张扑克牌，德语维基百科有一张表（“entspricht im Skatblatt”一栏）。内置牌组包已按这张表核对过全部 36 张。
+
+      Riding 写道，《希望之戏》之后的牌组沿用了它的编号、图案和扑克牌对应，但德式对应牌从后来的牌组里消失了；她还写道，这些对应牌有助于说明各牌的占卜联系。Greer 写道，《希望之戏》的牌上同时画有德式和法式扑克牌。
+    sources:
+      - { cite: "O'Donoghue，《Catalogue of the Collection of Playing Cards Bequeathed ... by the late Lady Charlotte Schreiber》（大英博物馆，1901 年）第 192 号：每张牌的上部是顺序号和两张小扑克牌，分别是法式和德式花色", url: "https://archive.org/details/aen4312.0001.001.umich.edu", accessed: "2026-11-08", quote: "one showing the value in French suitmarks, the other giving the German equivalent", quote_license: public-domain }
+      - { cite: "S. M. Es-Tragon，《Das Spiel der Hofnung》说明书的英译，Tarot Professionals，2012 年（转述，未引原文）：牌上为什么印德式和法式扑克牌的图样", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com，「Games played with French suited cards」（2010 年）：36 张牌 A K Q J 10 9 8 7 6，俄罗斯用于 Durak，瑞士西部用于 Jass", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com，「Games played with German suited cards」：牌常缩成 36 张、32 张或更少；Daus（2）被当作 A", url: "https://pagat.com/class/german.html", accessed: "2026-11-08" }
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索）：每张牌上有一张小扑克牌；36 张对应牌的表", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Who's your grandaddy?》（博客，2012 年 8 月 30 日）：后来的牌组沿用编号、图案和扑克牌对应；德式对应牌消失", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，《Lenormand Playing Card Inserts: Possible Sources》（博客，2013 年 10 月 4 日）：1799 年的《Spiel der Hoffnung》同时画有德式和法式扑克牌", url: "https://marykgreer.com/2013/10/04/lenormand-playing-card-inserts-possible-sources/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/petit-lenormand-36 的 ATTRIBUTION.md：2026-11-05 对照德语维基百科的表核对了全部 36 张对应牌" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: name-lenormand
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "牌组用了谁的名字：Marie Anne Lenormand"
+    kind: provenance
+    certainty: disputed
+    body: |
+      Marie Anne Lenormand（1772—1843）是拿破仑时期巴黎的占卜师，也写书。英语维基百科记载，她自称给许多名人用纸牌做过占卜，她去世之后，她的名字被印到好几种牌组上，其中包括今天叫作 Petit Lenormand 的 36 张牌。
+
+      时间上没有疑问。《希望之戏》1799 年或约 1800 年已在纽伦堡出售，Lenormand 卒于 1843 年。Riding 找到的最早一副带她名字的 36 张牌是 1846 年的：Coblenz 的出版商 Reiff 的一副，在德国的新书目录里列为巴黎著名女占卜师 Lenormand 小姐的纸牌游戏解说，由她的继承人出版。Riding 还引了 1854 年柏林的一则广告，称她用这些牌预言过拿破仑后来的显赫。Greer 同样把第一副占卜牌定在 1846 年。
+
+      这个名字意味着什么，各家看法不同。Riding 写道，这个名字是在她去世几年后才与这副牌联系起来的，牌由 Hechtel 设计，德国的出版商借她的名字来卖牌。Wen 写道，这些牌不是她构想的，而是她去世之后才出现的，可能基于她用过的牌，也可能不是，叫 Lenormand 牌主要是出于营销的考虑。The Daily Oracle 写道，她可能接触过这些牌，也可能没有，但牌不是她创作的。德语维基百科从风格判断，36 张的小牌组是 19 世纪初的产物，又说 54 张的大牌组大概源自 Etteilla 的塔罗牌，而 Lenormand 用过 Etteilla 的牌。
+
+      本条列出各种看法，不下结论。
+    sources:
+      - { cite: "Helen Riding，《Lenormand: A new identity》（博客，2012 年 6 月 8 日）：名字最迟在 1846 年、她去世数年后才用到这副牌上；1846 年的条目（Weigel《Neues Bücher-Lexicon》1848 年，据她的引用）", url: "https://lenormanddictionary.blogspot.com/p/lenormand-new-identity.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Helen Riding，《Who's your grandaddy?》（博客，2012 年 8 月 30 日）：德国出版商借用她的名字；1799 到 1854 年的时间线，含 1846 年 Reiff 的条目和 1854 年柏林的广告", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen，《The Lenormand: Nutshell Summary of the Petite Lenormand, from History to Practice》（2013 年 6 月 10 日）：并非她构想；构想于她去世之后；“营销”", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The Daily Oracle，《The Lenormand Grand Tableau I: The Game Of Hope》（文章免费的开头部分）：牌不是她创作的，也不是在法国创作的；她可能接触过，也可能没有", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-i-the", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索）：小牌组是 19 世纪初的产物；54 张的大牌组大概源自 Etteilla 的塔罗牌；首次出版在她去世之后", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英语维基百科「Marie Anne Lenormand」（仅作线索）：她的生平，1772—1843；自称为名人占卜；她去世后名字被用于牌组", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，《The Petit Lenormand Tradition》（博客，2013 年 7 月 21 日）：牌组 1846 年首次作为占卜牌出版", url: "https://marykgreer.com/2013/07/21/the-petit-lenormand-tradition/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: fixed-order
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "36 张牌为什么有固定的次序"
+    kind: history
+    certainty: documented
+    body: |
+      雷诺曼牌的编号从 1 到 36，骑士是 1，十字架是 36，应用里的牌组包也按这个次序排列。这个次序来自《希望之戏》：在游戏里，牌的编号就是它在赛道上的位置，牌按 1 到 36 的顺序摆开，棋子随骰子沿牌前进（德语维基百科、Riding，以及 Tarot Professionals 的说明书英译），说明书里的特殊规则也是按编号指名牌的。
+
+      Riding 写道，后来的牌组沿用了《希望之戏》的编号、图案和扑克牌对应。不过 1901 年的大英博物馆目录表明，19 世纪的牌并非都是这个次序：目录里有一副 Reutlingen 出版的“Lenormand 小姐的占卜牌”，编号 1 到 36，目录说其中 1 号是太阳，36 号是 processional cross（行进队列中举的十字架）；另有一副图案相同、分配不同的牌，1 号是一位骑马的先生。
+
+      有些牌组另加两张牌，例如第二张男人牌或女人牌；内置牌组包没有收这两张（见其 ATTRIBUTION）。
+    sources:
+      - { cite: "O'Donoghue，《Catalogue of the Collection of Playing Cards Bequeathed ... by Lady Charlotte Schreiber》（大英博物馆，1901 年）第 194、195 号：一副编号 1 到 36、1 号为太阳的牌；另一副图案相同而分配不同，1 号为骑马的先生", url: "https://archive.org/details/aen4312.0001.001.umich.edu", accessed: "2026-11-08", quote: "No. 1 represents the sun, and No. 36 a processional cross.", quote_license: public-domain }
+      - { cite: "S. M. Es-Tragon，《Das Spiel der Hofnung》说明书的英译，Tarot Professionals，2012 年（转述，未引原文）：牌按编号 1 到 36 摆开；规则按牌的编号给出", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《Who's your grandaddy?》（博客，2012 年 8 月 30 日）：后来的牌组与 Hechtel 的牌组有相同的编号、图案和扑克牌对应", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "德语维基百科「Lenormandkarten」（仅作线索，指向 Hoffmann 与 Kroppenstedt 1972 年的研究）：牌按 1 到 36 的顺序摆开、行进；图案和编号与小雷诺曼牌组相同", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "英语维基百科「Marie Anne Lenormand」，「Das Spiel der Hoffnung」一节（仅作线索）：在 6×6 的方阵上进行，从骑士（1）走到锚（35），用两枚骰子行进", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组包 decks/petit-lenormand-36 的 ATTRIBUTION.md：传统的固定次序，1（骑士）到 36（十字架）；有些牌组另加的两张牌没有收入" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: grand-tableau-leaflet
+    target: { kind: spread, id: grand-tableau-8x4-4 }
+    title: "《希望之戏》说明书里的五排摆法"
+    kind: history
+    certainty: documented
+    body: |
+      内置牌阵“大牌阵（8×4＋4）”的摆法，在《希望之戏》的说明书里已经有了。据 Tarot Professionals 对大英博物馆藏四页说明书的英译，说明书末尾为同样的 36 张牌加了一种简短的“占卜游戏”：把牌洗开，请占问的人切牌，再摆成五排，前四排各八张，第五排放剩下的四张。说明书还指定了起始的牌：占问的人是女性，从 29 号牌开始，是男性，从 28 号牌开始，并说要用就近的牌编出一段诙谐的故事。
+
+      译者把这些说明概括为游戏规则加一种简单的讲故事式的占卜；Riding 写道，说明书没有给任何一张牌写占卜含义。英译里没有出现“大牌阵”（Grand Tableau）这个名称。The Daily Oracle 一篇文章的免费开头，提到《希望之戏》的说明书和“最早的大牌阵”。
+    sources:
+      - { cite: "S. M. Es-Tragon，《Das Spiel der Hofnung》说明书（大英博物馆 Reg. 1896,0501.495）的英译，Tarot Professionals，2012 年（转述，未引原文）：末段的占卜游戏；引言中对讲故事式占卜的说明", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Helen Riding，《This picture of hope》（博客，2012 年 6 月 14 日，2013 年重发）：大英博物馆的原始说明书没有每张牌的占卜含义", url: "https://lenormanddictionary.blogspot.com/2013/08/this-picture-of-hope.html", accessed: "2026-11-08" }
+      - { cite: "The Daily Oracle，《The Lenormand Grand Tableau & Game Of Hope: A Reminder Of Its Storytelling History》（2025 年 10 月，只有免费开头可读）：回看《希望之戏》的原始说明书和“最早的大牌阵”", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-and-game", accessed: "2026-11-08" }
+      - { cite: "德语维基百科「Große Tafel」：4x9、4x8 和 4x8＋4 几种摆法", url: "https://de.wikipedia.org/wiki/Gro%C3%9Fe_Tafel", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌阵 grand-tableau-8x4-4：八列四行，33 到 36 号宫位居中放在第五排" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: grand-tableau-9x4-origin
+    target: { kind: spread, id: grand-tableau-9x4 }
+    title: "9×4 摆法的来历不明"
+    kind: history
+    certainty: unknown
+    body: |
+      本指南读过的资料，没有一份说明四排各九张的摆法从哪里来，是谁最先这样摆开 36 张牌，又是什么时候。Riding 把大牌阵写成 9×4 的摆法，沿着每一排把位置编为 1 到 36，没有交代它的来历。Wen 列出三种最常见的摆法：四排九张、四排八张加居中的一排四张、六排六张，对它们的来历同样没有交代。德语维基百科把 4×9、4×8 和 4×8＋4 当作按牌数选用的几种摆法，说它们用于雷诺曼牌、Zigeuner 牌和 Kipper 牌，也用于 Skat 牌。
+
+      有两点是有记载的：《希望之戏》的说明书讲到了五排的摆法，游戏本身则在六排六张的方阵上进行。资料没有说这两者与 9×4 的摆法有没有关系，也没有说“大牌阵”（德语 Große Tafel）这个名称从哪里来。
+    sources:
+      - { cite: "Helen Riding，《Lenormand spreads》（博客）：大牌阵为 9x4 摆法，位置编号 01 到 36；没有讲这种摆法的来历", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "Benebell Wen，《The Lenormand: Nutshell Summary of the Petite Lenormand》（2013 年）：“There are several versions of the Grand Tableau”；4x9、4x8＋4 和 6x6 为最常见的三种", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08" }
+      - { cite: "德语维基百科「Große Tafel」：4x9、4x8 和 4x8＋4 几种摆法；用于雷诺曼、Zigeuner、Kipper 和 Skat 牌", url: "https://de.wikipedia.org/wiki/Gro%C3%9Fe_Tafel", accessed: "2026-11-08" }
+      - { cite: "S. M. Es-Tragon，《Das Spiel der Hofnung》说明书的英译，Tarot Professionals，2012 年（转述，未引原文）：游戏的 6×6 方阵和占卜游戏的五排摆法", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌阵 grand-tableau-9x4：九列四行，宫位 1 到 36 沿每一排编号" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

@@ -1,0 +1,130 @@
+# English background entries (history and sources) for the Petit Lenormand, scope lenormand. Tranche 1: the deck, its playing-card insets, its name, its fixed order and the Grand Tableau.
+# Each entry says where a thing comes from, with sources; none says what a card or a house means (SPEC 6.10, P2). Drafted by an AI assistant from the sources listed in each entry;
+# every entry is a draft until a person signs it off. A "disputed" entry gives each position and who holds it, and no verdict. The Lenormand writers read here are researchers and practitioners, not academic authors.
+schema: seshatlas/guide-background/v1
+guide: lenormand-glossary
+locale: en
+entries:
+  - id: game-of-hope
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "The Game of Hope, the Nuremberg game behind the deck"
+    kind: history
+    certainty: documented
+    body: |
+      The 36 pictures of the Petit Lenormand, and their numbers, come from a German parlour game, *Das Spiel der Hofnung* (the Game of Hope; modern German spells it Hoffnung). It was published in Nuremberg by G. P. J. Bieling. The British Museum holds a complete pack from Lady Charlotte Schreiber's bequest: 36 cards in a case that carries Bieling's Nuremberg address, with a printed instruction sheet in German (O'Donoghue's catalogue of 1901).
+
+      The maker is given as Johann Kaspar Hechtel, a Nuremberg businessman who lived from 1771 to 1799. Riding found the game in a publisher's list in Bieling's *Humoristische Blätter für Kopf und Herz*, a book dated 1799, where it stands under Hechtel's name; the text of the Internet Archive scan of that book is rough but shows the line. The date is given in two ways. Riding and The Daily Oracle say 1799. Tarot Professionals, who translated the leaflet, call the British Museum copy c. 1800, and their translation of the leaflet's heading marks it as a second, improved edition; German Wikipedia, citing Hoffmann and Kroppenstedt (1972), places that second edition about 1800.
+
+      The leaflet describes a race game. Each player puts stakes into a pot. The 36 cards are laid out in order, 1 to 36, in six rows of six, and each player moves a marker along them by throwing two dice. Some cards pay out stakes, take them away or send the marker to another card: the Ship (3) carries it to card 12, the Thundercloud (6) back to card 2. Card 35, the Anchor, is the "picture of hope" of the leaflet, and the player who lands on it wins the pot. Riding writes that the game takes its name from this card, and that the instructions give no fortune-telling meanings for the cards.
+    sources:
+      - { cite: "F. M. O'Donoghue, Catalogue of the Collection of Playing Cards Bequeathed ... by the late Lady Charlotte Schreiber (British Museum, 1901), nos. 192 and 193: Das Spiel der Hofnung, with Bieling's address and printed German instructions", url: "https://archive.org/details/aen4312.0001.001.umich.edu", accessed: "2026-11-08", quote: "and contains also a sheet of printed instructions in German", quote_license: public-domain }
+      - { cite: "S. M. Es-Tragon, English translation of the leaflet of the British Museum copy (Reg. 1896,0501.495), Tarot Professionals, 2012 (paraphrased): second edition; stakes, 6 by 6 layout, two dice, special cards, card 35 wins; c. 1800", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Who's your grandaddy?' (blog, 30 August 2012): Bieling's advertisement of 1799 for Hechtel's game; the British Museum instructions titled Das Spiel der Hofnung", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Meet Johann Kaspar Hechtel' (blog, 31 May 2012): the listing in Humoristische Blätter für Kopf und Herz (Bieling, 1799); Hechtel born 1 May 1771, died 20 December 1799", url: "https://lenormanddictionary.blogspot.com/p/meet-johann-kaspar-hechtel.html", accessed: "2026-11-08" }
+      - { cite: "Humoristische Blätter für Kopf und Herz (Nuremberg: Bieling, 1799), Internet Archive scan bub_gb_kU9CAAAAcAAJ, OCR text: a publisher's list with three works by Hechtel and a line for a game with 36 illuminated figure cards; the text is too rough to quote", url: "https://archive.org/details/bub_gb_kU9CAAAAcAAJ", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'This picture of hope' (blog, 14 June 2012, republished 2013): card 35 and the game rule; the original instructions in the British Museum have no divination meanings", url: "https://lenormanddictionary.blogspot.com/2013/08/this-picture-of-hope.html", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer to Hoffmann and Kroppenstedt, 1972): a race game for two dice, cards laid in the order 1 to 36, second edition about 1800 by Bieling, developed by Hechtel", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "The Daily Oracle, 'The Lenormand Grand Tableau I: The Game Of Hope' (the free opening of a post): released in 1799 by a Nuremberg house; Hechtel also died in 1799", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-i-the", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Johann Kaspar Hechtel' (a pointer to the 1805 lexica of Will and Nopitsch and of Meusel): born 1 May 1771, died 20 December 1799 in Nuremberg", url: "https://en.wikipedia.org/wiki/Johann_Kaspar_Hechtel", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: playing-card-insets
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "The playing-card insets on the first cards"
+    kind: provenance
+    certainty: documented
+    body: |
+      Each card of the Game of Hope has a running number and two miniature playing cards in its upper part, one in French suit marks and one in the German equivalent. The 1901 British Museum catalogue describes them in just those words. The leaflet, as Tarot Professionals translate it, gives the reason: the German and French pictures were put on the cards so that any card game played with ordinary German or French playing cards could be played with these 36 cards, the sixes and sevens being left out when a game needs it, and so that the two kinds of pack are easy to compare.
+
+      The 36 insets are the six to the ace in each of four suits. That is the composition of a 36-card pack, A K Q J 10 9 8 7 6, which Pagat describes as the standard pack in Russia for Durak and other games, and says is also used, with the same composition, in the west of Switzerland for Jass. Pagat adds that German-suited packs were shortened to 36, 32 or fewer cards by leaving out the lowest ones, and that the German deuce (Daus), which became the highest card, is thought of as an ace.
+
+      Which playing card goes with which picture is shown in a table in German Wikipedia (column "entspricht im Skatblatt"). The built-in deck pack was checked against it on all 36 cards.
+
+      Riding writes that the decks which came after the Game of Hope keep its numbering, symbols and playing-card associations, but that the German insets disappear from them, and that the insets help to explain the cartomantic associations of the cards. Greer writes that the Game of Hope cards are illustrated with both German and French playing cards.
+    sources:
+      - { cite: "O'Donoghue, Catalogue of the Collection of Playing Cards Bequeathed ... by the late Lady Charlotte Schreiber (London, 1901), no. 192 (the upper part of each card: a running number and two miniature cards, in French and in German suit marks)", url: "https://archive.org/details/aen4312.0001.001.umich.edu", accessed: "2026-11-08", quote: "one showing the value in French suitmarks, the other giving the German equivalent", quote_license: public-domain }
+      - { cite: "Steph Myriel Es-Tragon, English translation of the leaflet of Das Spiel der Hofnung, Tarot Professionals Ltd, 2012 (paraphrased, not quoted): why the German and French card pictures are on the cards", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2010): the 36-card pack A K Q J 10 9 8 7 6, used in Russia for Durak and in western Switzerland for Jass", url: "https://pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Games played with German suited cards': most games were played with packs shortened to 36, 32 or fewer cards; the deuce (Daus) is thought of as the ace", url: "https://pagat.com/class/german.html", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer): a miniature playing card on each card; the table of the 36 correspondences", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Who's your grandaddy?' (blog, 30 August 2012): later decks keep the numbering, symbols and playing-card associations; the German insets disappear", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'Lenormand Playing Card Inserts: Possible Sources' (blog, 4 October 2013): the 1799 Spiel der Hoffnung illustrated with both German and French playing cards", url: "https://marykgreer.com/2013/10/04/lenormand-playing-card-inserts-possible-sources/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/petit-lenormand-36, ATTRIBUTION.md: the insets checked on 2026-11-05, all 36, against the table in German Wikipedia" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: name-lenormand
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "Whose name the deck carries: Marie Anne Lenormand"
+    kind: provenance
+    certainty: disputed
+    body: |
+      Marie Anne Lenormand (1772 to 1843) was a Paris fortune-teller and writer of the Napoleonic period. English Wikipedia records that she claimed to have given card readings to many famous people, and that after her death her name was used on several decks, among them the 36-card pack now called the Petit Lenormand.
+
+      The dates are not in question. The Game of Hope was on sale in Nuremberg in 1799 or about 1800, and Lenormand died in 1843. The earliest 36-card deck with her name that Riding found is dated 1846, a deck by the publisher Reiff of Coblenz, listed in a German catalogue of new books as an explanation of the card game of the famous fortune-teller Mlle Lenormand in Paris, issued by her heirs. A Berlin advertisement of 1854, which Riding also gives, says that she announced the future greatness of Napoleon with these cards. Greer too dates the first fortune-telling deck to 1846.
+
+      What the name means is where writers differ. Riding writes that the name was first used with the deck a few years after her death, on a deck designed by Hechtel, and that German publishers used it to sell the decks. Wen writes that the cards were not conceived by her, that they came after her death and may or may not be based on cards she used, and that they are called Lenormand cards "pretty much for marketing purposes". The Daily Oracle writes that she may or may not have had access to them but did not create them. German Wikipedia puts the small deck of 36 in the early nineteenth century by its style, and says that the large 54-card deck probably goes back to Etteilla's tarot cards, which Lenormand had used.
+
+      The entry gives each position and no verdict.
+    sources:
+      - { cite: "Helen Riding, 'Lenormand: A new identity' (blog, 8 June 2012): the name first used with the deck no later than 1846, a few years after her death; the listing of 1846 (Weigel, Neues Bücher-Lexicon, 1848, as she quotes it)", url: "https://lenormanddictionary.blogspot.com/p/lenormand-new-identity.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Helen Riding, 'Who's your grandaddy?' (blog, 30 August 2012): German publishers used her name; a timeline from 1799 to 1854, with the Reiff listing of 1846 and a Berlin advertisement of 1854", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary of the Petite Lenormand, from History to Practice' (10 June 2013): not conceived by her; conceived after her death; 'marketing purposes'", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The Daily Oracle, 'The Lenormand Grand Tableau I: The Game Of Hope' (the free opening of a post): not created by her, nor in France; she may or may not have had access to them", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-i-the", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer): the small deck a product of the early 19th century; the large 54-card deck probably descended from Etteilla's tarot; first published after her death", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Marie Anne Lenormand' (a pointer): her life, 1772 to 1843; her claim to have advised famous people; her name used on decks after her death", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'The Petit Lenormand Tradition' (blog, 21 July 2013): the deck first published in 1846 for fortune-telling", url: "https://marykgreer.com/2013/07/21/the-petit-lenormand-tradition/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: fixed-order
+    target: { kind: deck, id: petit-lenormand-36 }
+    title: "Why the 36 cards have a fixed order"
+    kind: history
+    certainty: documented
+    body: |
+      The cards of the Petit Lenormand are numbered 1 to 36, from the Rider (1) to the Cross (36), and the app's deck pack lists them in that order. The order is the one of the Game of Hope. In that game the number of a card is its place on the track: the cards are laid out from 1 to 36 and the marker moves along them with the dice (German Wikipedia; Riding; the leaflet as Tarot Professionals translate it), and the leaflet's special rules name cards by number.
+
+      Riding writes that the decks which followed keep the numbering, the symbols and the playing-card associations of the Game of Hope. The 1901 British Museum catalogue shows that the order was not the same in every nineteenth-century pack. It lists a pack of "Mlle Lenormand's fortune-telling cards", published at Reutlingen and numbered 1 to 36, of which it says that No. 1 is the sun and No. 36 a processional cross, and another pack whose pictures are the same but differently distributed, in which No. 1 is a gentleman riding.
+
+      Some decks add two extra cards, such as a second Man or Woman; the built-in deck pack does not include them (its ATTRIBUTION).
+    sources:
+      - { cite: "O'Donoghue, Catalogue of the Collection of Playing Cards Bequeathed ... by Lady Charlotte Schreiber (British Museum, 1901), nos. 194 and 195: one pack numbered 1 to 36 with No. 1 the sun; another with the same subjects differently distributed, No. 1 a gentleman riding", url: "https://archive.org/details/aen4312.0001.001.umich.edu", accessed: "2026-11-08", quote: "No. 1 represents the sun, and No. 36 a processional cross.", quote_license: public-domain }
+      - { cite: "Steph Myriel Es-Tragon, English translation of the leaflet of Das Spiel der Hofnung, Tarot Professionals Ltd, 2012 (paraphrased, not quoted): the cards laid out by number, 1 to 36; rules by card number", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'Who's your grandaddy?' (blog, 30 August 2012): later decks contain the same numbering, symbols and playing-card associations as the Hechtel deck", url: "https://lenormanddictionary.blogspot.com/p/whos-your-grandaddy.html", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten' (a pointer to Hoffmann and Kroppenstedt, 1972): the cards laid out and played in the order 1 to 36; symbols and numbers the same as in the small Lenormand deck", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Marie Anne Lenormand', section 'Das Spiel der Hoffnung' (a pointer): played on a 6 by 6 grid from the Rider (1) to the Anchor (35), moved by two dice", url: "https://en.wikipedia.org/wiki/Marie_Anne_Lenormand", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/petit-lenormand-36, ATTRIBUTION.md: the traditional fixed order, 1 (Rider) to 36 (Cross); the two extra cards of some decks are not included" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: grand-tableau-leaflet
+    target: { kind: spread, id: grand-tableau-8x4-4 }
+    title: "A five-row layout in the Game of Hope leaflet"
+    kind: history
+    certainty: documented
+    body: |
+      The layout of the built-in spread "Grand Tableau (8x4 + 4)" is described in the instructions of the Game of Hope. In Tarot Professionals' English translation of the four-page leaflet in the British Museum, the sheet ends with a short "game of oracles" for the same 36 cards. The cards are shuffled and cut by the person for whom the oracle is meant, then laid out in five rows, four rows of eight and a fifth row of the four that remain. The leaflet names a card to start from, card 29 if the person is a woman and card 28 if a man, and says that a jocular tale is to be told from the cards near it.
+
+      The translators describe the instructions as offering rules for the game and a simple story-telling means of fortune-telling, and Riding writes that they give no divination meanings for the individual cards. The name Grand Tableau does not appear in the translation. The free opening of a post by The Daily Oracle refers to the Game of Hope instructions and "the first Grand Tableaus".
+    sources:
+      - { cite: "S. M. Es-Tragon, English translation of the leaflet of Das Spiel der Hofnung (British Museum Reg. 1896,0501.495), Tarot Professionals, 2012 (paraphrased): the closing paragraph on the game of oracles; the introduction on story-telling", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Helen Riding, 'This picture of hope' (blog, 14 June 2012, republished 2013): the original instructions in the British Museum contain no explicit divination meanings for each card", url: "https://lenormanddictionary.blogspot.com/2013/08/this-picture-of-hope.html", accessed: "2026-11-08" }
+      - { cite: "The Daily Oracle, 'The Lenormand Grand Tableau & Game Of Hope: A Reminder Of Its Storytelling History' (Oct 2025; only the free opening is open): a look back at the original instructions of the Game of Hope and 'the first Grand Tableaus'", url: "https://oraclecarddaily.substack.com/p/the-lenormand-grand-tableau-and-game", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Große Tafel': the layout variants 4x9, 4x8 and 4x8 + 4", url: "https://de.wikipedia.org/wiki/Gro%C3%9Fe_Tafel", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in spread grand-tableau-8x4-4: eight columns by four rows, with houses 33 to 36 centred in a fifth row" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: grand-tableau-9x4-origin
+    target: { kind: spread, id: grand-tableau-9x4 }
+    title: "Where the 9 by 4 layout comes from is not known"
+    kind: history
+    certainty: unknown
+    body: |
+      None of the sources read for this guide says where the layout of four rows of nine cards comes from, who first laid the 36 cards out so, or when. Riding sets out the Grand Tableau as a 9 by 4 layout and numbers its places 1 to 36 along the rows, without a history for it. Wen lists three layouts as the most popular, four rows of nine, four rows of eight with a centred row of four, and six rows of six, without a history for any of them. German Wikipedia gives the 4x9, 4x8 and 4x8 + 4 forms as variants chosen by the number of cards, for Lenormand, Zigeuner and Kipper cards and for Skat cards alike.
+
+      Two facts are documented. The leaflet of the Game of Hope describes the five-row form, and the game itself is played on a square of six rows of six. The sources do not say whether either has anything to do with the 9 by 4 layout, or where the name Grand Tableau (German: Große Tafel) comes from.
+    sources:
+      - { cite: "Helen Riding, 'Lenormand spreads' (blog): the Grand Tableau as a 9x4 layout, places numbered 01 to 36; no history of the layout", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary of the Petite Lenormand' (2013): 'There are several versions of the Grand Tableau'; 4x9, 4x8 + 4 and 6x6 as the most popular", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Große Tafel': the layout variants 4x9, 4x8 and 4x8 + 4; used for Lenormand, Zigeuner, Kipper and Skat cards", url: "https://de.wikipedia.org/wiki/Gro%C3%9Fe_Tafel", accessed: "2026-11-08" }
+      - { cite: "Steph Myriel Es-Tragon, English translation of the leaflet of Das Spiel der Hofnung, Tarot Professionals Ltd, 2012 (paraphrased, not quoted): the 6 by 6 square of the game and the five-row layout of the oracle game", url: "https://www.tarotassociation.net/lenormand/GameofHope.pdf", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in spread grand-tableau-9x4: nine columns by four rows, houses 1 to 36 along the rows" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
