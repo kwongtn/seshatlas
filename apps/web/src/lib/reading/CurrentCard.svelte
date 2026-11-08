@@ -2,8 +2,10 @@
   // The card in focus: how it lay (flip or dial), face down, a note. Only the person changes these.
   import { type CardView, type DeckDetail, deriveOrientation } from '@seshatlas/core';
   import { MediaQuery } from 'svelte/reactivity';
+  import { packId } from '../browse/links.js';
   import IconButton from '../components/IconButton.svelte';
   import Switch from '../components/Switch.svelte';
+  import Background from '../help/Background.svelte';
   import { t } from '../i18n/index.svelte.js';
   import CardFace from './CardFace.svelte';
   import type { PlacementDraft } from './draft.js';
@@ -89,6 +91,10 @@
         oninput={(e) => onchange({ note: e.currentTarget.value })}
       />
     </label>
+    <!-- Background (ADR-0086): collapsed, Beginner mode only, a section of its own under the controls, never in the Meaning panel. -->
+    {#if card}
+      <Background scope={deck.system} level={3} target={{ kind: 'card', deck: packId(deck.ref), key: card.key }} />
+    {/if}
   </div>
   <div class="remove">
     <IconButton icon="trash" label={t('wizard.removeCard', { card: card?.name ?? placement.card_ref })} onclick={onremove} />

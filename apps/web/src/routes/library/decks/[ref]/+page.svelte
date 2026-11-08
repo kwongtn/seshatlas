@@ -13,6 +13,7 @@
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import Titled from '#lib/components/Titled.svelte';
+  import Background from '#lib/help/Background.svelte';
   import Hint from '#lib/help/Hint.svelte';
   import { DECK_TERMS, wordTerm } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
@@ -56,6 +57,15 @@
   const firstSuit = $derived(groups.find((g) => g.id.startsWith('suit:'))?.id);
   const groupTerm = (id: string) =>
     id === 'major' ? words?.major : id === firstSuit ? words?.suit : undefined;
+  // Background (ADR-0086): entries about the deck, and about the group terms the deck page shows (the major arcana, the suits).
+  const aboutTerms = $derived(
+    [
+      words?.major && groups.some((g) => g.id === 'major') ? words.major : undefined,
+      firstSuit ? words?.suit : undefined,
+    ]
+      .filter((x): x is string => !!x)
+      .map((id) => ({ kind: 'term' as const, id })),
+  );
 </script>
 
 {#snippet flaggedBadge()}<ReviewBadge />{/snippet}
@@ -140,6 +150,8 @@
       }}
     />
     </div>
+
+    <Background scope={d.system} target={[{ kind: 'deck', id: deckId }, ...aboutTerms]} />
 
     {#if groups.length === 0}
       <EmptyState title={t('browse.deck.noCards')} />

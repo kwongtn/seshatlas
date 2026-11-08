@@ -13,6 +13,7 @@
   import Skeleton from '#lib/components/Skeleton.svelte';
   import TextInput from '#lib/components/TextInput.svelte';
   import Titled from '#lib/components/Titled.svelte';
+  import Background from '#lib/help/Background.svelte';
   import Hint from '#lib/help/Hint.svelte';
   import { i18n, t, zhLang } from '#lib/i18n/index.svelte.js';
   import { loadMethodData, resetMethodCache } from '#lib/methods/api.js';
@@ -155,6 +156,7 @@
       {#if flags.data?.isFlagged('method', '-')}<ReviewBadge />{/if}
     </div>
   {/if}
+  {#if d}<Background scope={d.adapter} target={{ kind: 'method', id: d.id }} />{/if}
   {#if r.error}
     <ErrorState error={r.error} onretry={r.retry} />
   {:else if !d}

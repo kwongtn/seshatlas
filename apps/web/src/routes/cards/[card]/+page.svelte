@@ -24,8 +24,9 @@
   import Segmented from '#lib/components/Segmented.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import Titled from '#lib/components/Titled.svelte';
+  import Background from '#lib/help/Background.svelte';
   import Hint from '#lib/help/Hint.svelte';
-  import { TAROT_ORIENTATION_TERMS } from '#lib/help/tradition.js';
+  import { DECK_TERMS, TAROT_ORIENTATION_TERMS } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
   import CardFace from '#lib/reading/CardFace.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -62,6 +63,19 @@
   const orientationTerm = $derived(
     data?.card.canonical?.startsWith('tarot:')
       ? TAROT_ORIENTATION_TERMS[shownOrientation]
+      : undefined,
+  );
+
+  // Background (ADR-0086): the guide scope of a card is its tradition, the prefix of its canonical key (a card with none has no tradition to
+  // ask). The entries are about the card, and about the group it sits in when a guide wrote one for that term (the major arcana, a suit).
+  const scope = $derived(data?.card.canonical?.split(':')[0]);
+  const groupTerm = $derived(
+    scope && data
+      ? data.card.arcana === 'major'
+        ? DECK_TERMS[scope]?.major
+        : data.card.suit
+          ? DECK_TERMS[scope]?.suit
+          : undefined
       : undefined,
   );
 
@@ -184,6 +198,16 @@
         {/if}
       </section>
     </div>
+
+    {#if scope}
+      <Background
+        {scope}
+        target={[
+          { kind: 'card', deck: deckId, key: data.card.key },
+          ...(groupTerm ? [{ kind: 'term' as const, id: groupTerm }] : []),
+        ]}
+      />
+    {/if}
 
     <section class="own" aria-labelledby="own-h">
       <div class="own-head">

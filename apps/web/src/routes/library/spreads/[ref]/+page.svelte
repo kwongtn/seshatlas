@@ -9,6 +9,7 @@
   import ErrorState from '#lib/components/ErrorState.svelte';
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
+  import Background from '#lib/help/Background.svelte';
   import Hint from '#lib/help/Hint.svelte';
   import { SPREAD_TERMS } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
@@ -107,6 +108,16 @@
     {#if s.positions.length === 0}
       <p class="meta">{t('browse.spread.noPositions')}</p>
     {/if}
+
+    <!-- Background (ADR-0086): entries about the spread, and about each of its positions (named above the entry). -->
+    <Background
+      scope="spreads"
+      target={[
+        { kind: 'spread', id: spreadId },
+        ...s.positions.map((p) => ({ kind: 'position' as const, spread: spreadId, key: p.key })),
+      ]}
+      positionName={(key) => s.positions.find((p) => p.key === key)?.label}
+    />
   {/if}
 </Page>
 

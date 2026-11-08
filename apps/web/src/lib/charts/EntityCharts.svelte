@@ -14,6 +14,7 @@
   import { resolve } from '$app/paths';
   import { call } from '../api/client.svelte.js';
   import { resource } from '../api/resource.svelte.js';
+  import { packId } from '../browse/links.js';
   import Button from '../components/Button.svelte';
   import Dialog from '../components/Dialog.svelte';
   import ErrorState from '../components/ErrorState.svelte';
@@ -23,8 +24,9 @@
   import Tabs from '../components/Tabs.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { errorCode } from '../errors.js';
+  import Background from '../help/Background.svelte';
   import { i18n, loadLocale, t } from '../i18n/index.svelte.js';
-  import { loadMethods } from '../methods/api.js';
+  import { activeMethodRef, loadMethods } from '../methods/api.js';
   import { settings } from '../settings.svelte.js';
   import { toasts } from '../toast.svelte.js';
   import ChartExportButton from './ChartExportButton.svelte';
@@ -274,6 +276,8 @@
         {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
         <div class="body" aria-busy={charts.loading}>
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} />
+          <!-- Background (ADR-0086): the history of the method pack the chart was drawn with (the person's choice, else the built-in), below the chart. -->
+          <Background scope={id} level={3} subject="chart" target={{ kind: 'method', id: packId(activeMethodRef(methods.data ?? [], id)) }} />
           <p><a href={printHref(entity.id, id, charts.data?.as_of)}>{t('charts.print.link')}</a></p>
           <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} onsaved={onrecorded} /></div>
 
