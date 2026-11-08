@@ -64,8 +64,8 @@ entries:
     sources:
       - { cite: "程少轩《马王堆五行类佚籍的独特价值》，中国社会科学报·国家社科基金专刊，2019-02-27（全国哲学社会科学工作办公室网站）: 三号墓出土木牍“十二年二月乙巳朔戊辰”，下葬于汉文帝十二年；墓主身份", url: "https://www.nopss.gov.cn/n1/2019/0227/c373410-30905455.html", accessed: "2026-11-08" }
       - { cite: "中文维基百科“马王堆汉墓”: 三号墓的发掘（1973 年 11 月 19 日至 12 月 13 日）；木牍表明下葬于前 168 年（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E9%A9%AC%E7%8E%8B%E5%A0%86%E6%B1%89%E5%A2%93", accessed: "2026-11-08" }
-      - { cite: "Edward L. Shaughnessy，《A First Reading of the Mawangdui Yijing Manuscript》，Early China 19 (1994)（Cambridge Core 摘要，含中文摘要）: 1973 年 12 月出土；现存最早的《周易》写本（约前 175 年抄）；传文；1993 年才首次公布", url: "https://www.cambridge.org/core/journals/early-china/article/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08" }
-      - { cite: "同上，注 11：刘大钧《帛易初谈》（《文史哲》1985 年第 4 期）论帛书卦序与京房八宫卦序有关；本条据 Cambridge Core 页面上的这条注，未读刘大钧原文", url: "https://www.cambridge.org/core/journals/early-china/article/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Edward L. Shaughnessy，《A First Reading of the Mawangdui Yijing Manuscript》，Early China 19 (1994)（Cambridge Core 摘要，含中文摘要）: 1973 年 12 月出土；现存最早的《周易》写本（约前 175 年抄）；传文；1993 年才首次公布", url: "https://www.cambridge.org/core/journals/early-china/article/abs/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08" }
+      - { cite: "同上，注 11：刘大钧《帛易初谈》（《文史哲》1985 年第 4 期）论帛书卦序与京房八宫卦序有关；本条据 Cambridge Core 页面上的这条注，未读刘大钧原文", url: "https://www.cambridge.org/core/journals/early-china/article/abs/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08", reports_dispute: true }
       - { cite: "Ulrich Theobald，《Yijing 易經 or Zhouyi 周易》，chinaknowledge.de（2010），http://www.chinaknowledge.de/Literature/Classics/yijing.html，2026-11-08 读: 两种卦序传统：通行本；马王堆本自乾至否，终于益" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
 
