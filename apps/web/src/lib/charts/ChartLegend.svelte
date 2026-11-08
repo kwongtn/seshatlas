@@ -13,10 +13,11 @@
   const uid = $props.id();
   let open = $state(false);
 
-  // The kinds in the order of the closed list (the chart's own order inside a kind); a namespace the list does not know goes last.
+  // The kinds in the order of the closed list (the chart's own order inside a kind); a namespace the list does not know goes last. A group
+  // term (ADR-0085) sits under the kind of the first mark that uses it ("Heavenly stems" holds the entry for 天干), once however many marks do.
   const groups = $derived.by(() => {
     const order = [
-      ...new Set([...CHART_TERM_NAMESPACES, ...items.map((i) => termNamespace(i.id))]),
+      ...new Set([...CHART_TERM_NAMESPACES, ...items.map((i) => termNamespace(i.carried))]),
     ];
     return order
       .map((ns) => {
@@ -25,7 +26,7 @@
         return {
           ns,
           label: name === key ? ns : name,
-          items: items.filter((i) => termNamespace(i.id) === ns),
+          items: items.filter((i) => termNamespace(i.carried) === ns),
         };
       })
       .filter((g) => g.items.length > 0);

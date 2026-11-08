@@ -457,6 +457,7 @@ export default {
   'charts.fig.zoom': '缩放',
   'charts.fig.layers': '图层',
   'charts.fig.pinned': '已固定：{name}',
+  'charts.fig.via': '{mark}（见{group}）',
   'charts.fig.cleared': '已取消选择。',
   'charts.fig.scroll': '可左右滑动查看整张图，也可以缩放，或阅读表格。',
   'charts.fig.keys': '键盘：Tab 进入图，方向键移动，Enter 或空格固定，Esc 取消。',

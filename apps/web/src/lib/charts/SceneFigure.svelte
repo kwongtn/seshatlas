@@ -6,11 +6,18 @@
   // forced-colours styles. The caller supplies what only it knows: the scene, the marks with the text of their table
   // row, and `navigate` (where an arrow key leads). Nothing is pinned by default: nothing is chosen for the person
   // (P1, P10). The picture never carries a fact the table twin lacks.
-  import { type LayerName, type Palette, type Scene, termsByKey } from '@seshatlas/core/chartviz';
+  import {
+    type LayerName,
+    type Palette,
+    type Scene,
+    termsByKey,
+    walkNodes,
+  } from '@seshatlas/core/chartviz';
   import type { Snippet } from 'svelte';
   import Button from '../components/Button.svelte';
   import { chartTerms } from '../help/chart-terms.svelte.js';
   import Hint from '../help/Hint.svelte';
+  import { t as ui } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
   import ChartLegend from './ChartLegend.svelte';
   import {
@@ -25,7 +32,7 @@
     type Shape,
     writeStored,
   } from './figure.js';
-  import { chartT } from './language.js';
+  import { chartLang, chartT } from './language.js';
   import { inPrintView } from './print-view.js';
   import SceneSvg from './SceneSvg.svelte';
 
@@ -156,9 +163,12 @@
   /** The mark the (i) speaks about: the pinned one, else the one the keyboard is on. A mark that left the picture has none. */
   const aboutKey = $derived(pinned ?? reached);
   const aboutTerm = $derived(aboutKey === null ? undefined : termOf.get(aboutKey));
-  const about = $derived(
-    aboutTerm === undefined ? undefined : terms.explained.find((e) => e.id === aboutTerm),
-  );
+  /** The text for that term: the guide's own, else its group's (ADR-0085); none draws no (i). */
+  const about = $derived(aboutTerm === undefined ? undefined : terms.of(aboutTerm));
+  /** A group's text explains a kind of mark, so the row names the mark itself: its short accessible name, else its table row. */
+  const nameOf = $derived(new Map(walkNodes(scene.layers).map((n) => [n.key, n.label])));
+  const aboutName = $derived(aboutKey === null ? '' : (nameOf.get(aboutKey) ?? labelOf(aboutKey)));
+  const chartLanguage = chartLang();
 
   function pin(key: string) {
     pinned = pinned === key ? null : key;
@@ -308,10 +318,19 @@
     </div>
   </ScrollRegion>
   {#if about}
+    {@const viaGroup = about.id !== about.carried}
     <!-- One (i), outside the marks' roving tabindex: the picture is still one tab stop; this is the next one, and only while a mark with a term is pinned or reached. -->
     <div class="about" data-about={aboutKey}>
-      <span lang={about.lang}>{about.term}</span>
-      {#key aboutTerm}<Hint term={about.id} subject="chart" />{/key}
+      {#if viaGroup}
+        <span lang={chartLanguage()}>{aboutName}</span>
+      {:else}
+        <span lang={about.lang}>{about.term}</span>
+      {/if}
+      {#key `${aboutKey}\n${about.id}`}<Hint
+          term={about.id}
+          {...viaGroup ? { label: ui('charts.fig.via', { mark: aboutName, group: about.term }) } : {}}
+          subject="chart"
+        />{/key}
     </div>
   {/if}
   {#if below}{@render below(pin)}{/if}

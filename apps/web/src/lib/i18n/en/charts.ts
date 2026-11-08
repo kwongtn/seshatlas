@@ -493,6 +493,8 @@ export default {
   'charts.fig.layers': 'Layers',
   'charts.fig.pinned': 'Pinned: {name}',
   'charts.fig.cleared': 'Selection cleared.',
+  // The name of an (i) whose text is the GROUP's (ADR-0085); it follows "About" in the help words: "About Mercury (see Planet)".
+  'charts.fig.via': '{mark} (see {group})',
   'charts.fig.scroll': 'Scroll sideways to see the whole picture, or zoom, or read the table.',
   'charts.fig.keys':
     'Keyboard: Tab enters the picture, the arrow keys move, Enter or Space pins, Esc clears.',

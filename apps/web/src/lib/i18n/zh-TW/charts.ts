@@ -440,6 +440,7 @@ export default {
   'charts.fig.zoom': '縮放',
   'charts.fig.layers': '圖層',
   'charts.fig.pinned': '已固定：{name}',
+  'charts.fig.via': '{mark}（見{group}）',
   'charts.fig.cleared': '已取消選擇。',
   'charts.fig.scroll': '可左右滑動檢視整張圖，也可以縮放，或閱讀表格。',
   'charts.fig.keys': '鍵盤：Tab 進入圖，方向鍵移動，Enter 或空格固定，Esc 取消。',
