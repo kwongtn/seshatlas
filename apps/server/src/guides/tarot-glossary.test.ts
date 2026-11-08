@@ -35,7 +35,7 @@ describe('the built-in tarot glossary', () => {
       license_spdx: 'CC0-1.0',
       targets: [{ kind: 'deck', id: 'rws-1909' }],
     });
-    expect(list.scopes).toEqual(['tarot']);
+    expect(list.scopes).toContain('tarot'); // other built-in guides add their own scopes
     expect(list.active).toEqual({});
   });
 

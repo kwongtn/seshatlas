@@ -151,7 +151,7 @@ describe('catalog', () => {
       license_spdx: 'CC0-1.0',
       latest: true,
     });
-    expect(list.scopes).toEqual(['tarot']);
+    expect(list.scopes).toContain('tarot'); // other built-in guides add their own scopes
     expect(list.active).toEqual({});
   });
 
@@ -400,11 +400,22 @@ describe('the scope-merged view', () => {
     const v = (await (await view('tarot')).json()) as GuideScopeView;
     expect(v.guides.map((g) => g.id)).toEqual(['tarot-builtin']);
     expect(v.terms['tarot:arcana']?.from.guide).toBe('tarot-builtin');
-    const empty = (await (await view('runes')).json()) as GuideScopeView;
-    expect(empty).toMatchObject({ scope: 'runes', guides: [], terms: {}, background: [] });
+    // A custom scope id: no built-in guide will ever be written for it.
+    const none = 'test-scope-without-guides';
+    const empty = (await (await view(none)).json()) as GuideScopeView;
+    expect(empty).toMatchObject({ scope: none, guides: [], terms: {}, background: [] });
   });
 
   it('entries come from the first guide that has the target', async () => {
+    // The built-in `lenormand-glossary` is the default of the scope and has no background; choose the imported notes.
+    const cur = await c.ok<Record<string, unknown>>(c.get('/api/settings'));
+    for (const k of ['updated_at', 'ics_feed_url', 'providers']) delete cur[k];
+    await c.ok(
+      c.put('/api/settings', {
+        ...cur,
+        guide_packs: { active: { lenormand: 'kwongtn/lenormand-notes' } },
+      }),
+    );
     const v = (await (await view('lenormand')).json()) as GuideScopeView;
     expect(v.background.map((e) => [e.id, e.from.guide])).toEqual([
       ['name-origin', 'kwongtn/lenormand-notes'],
@@ -444,15 +455,19 @@ describe('the mirror and the backup carry the pack', () => {
       const guideDirs = (await readdir(join(dir, 'packs', 'guides'), { recursive: true })).filter(
         (p) => p.endsWith('guide.yaml'),
       );
-      expect(guideDirs.sort()).toEqual([
+      // The imported test guides plus every built-in guide the catalog lists (their number grows).
+      const builtins = (await guides()).items.filter((g) => g.builtin);
+      const expected = new Set([
         'fx-guide@1.0.0/guide.yaml',
         'kwongtn/lenormand-notes@1.0.0/guide.yaml',
         'tarot-builtin@1.0.0/guide.yaml',
-        'tarot-glossary@1.0.0/guide.yaml',
         'tarot-terms-2@1.0.0/guide.yaml',
         'tarot-terms@1.0.0/guide.yaml',
         'tarot-terms@1.1.0/guide.yaml',
+        ...builtins.map((g) => `${g.id}@${g.version}/guide.yaml`),
       ]);
+      expect(builtins.map((g) => g.id)).toContain('tarot-glossary');
+      expect(guideDirs.sort()).toEqual([...expected].sort());
       const index = await readFile(join(dir, 'index.yaml'), 'utf8');
       expect(index).toContain('kind: guide');
       expect(await readFile(join(dir, 'settings.yaml'), 'utf8')).toContain('guide_packs:');
