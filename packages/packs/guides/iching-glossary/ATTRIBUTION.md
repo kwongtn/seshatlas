@@ -1,6 +1,6 @@
 # Attribution: I Ching glossary (guide pack `iching-glossary`)
 
-Built-in guide pack, version 1.0.0, scope `iching`: 27 terms in `en` and `zh-CN`, no background entries yet. Pack licence: `CC0-1.0`.
+Built-in guide pack, version 1.1.0, scope `iching`: 27 terms in `en` and `zh-CN`, plus background entries (see the last section). Pack licence: `CC0-1.0`.
 The wording is the pack author's own. It was drafted by an AI assistant on 2026-11-08 from the sources below, and **every term is a draft**
 (`review.status: draft`, `drafted_by: agent`) until a person signs it off. Nothing here says what a hexagram, trigram or line means (SPEC 6.10, P2).
 The terms define the words of the built-in method pack `iching` and the spread `iching-cast`; the guide has no `targets` entry for them yet, because the repository gate installs only decks (see the status file).
@@ -37,3 +37,34 @@ These were tried and are **not** used for any claim, or are named only as pointe
 ## Terms left out
 
 See `docs/handoffs/m83-iching-status.md`, "Terms I dropped and why".
+
+## Background entries (M8.5, tranche 1: method level), added in version 1.1.0
+
+Eight entries in `background/en.yaml` and `background/zh-CN.yaml`, all targeting the built-in method pack `iching`: how the *Zhouyi* and the Ten Wings became one book, the received (King Wen) order, the Mawangdui manuscript,
+Shao Yong's Earlier Heaven order, Leibniz and Bouvet, Legge's translation, who wrote which layer, and the dating of the yarrow-stalk and coin methods. Every entry is a draft (`review.status: draft`, `drafted_by: agent`).
+They say where a thing comes from and who said so; none says what a hexagram, trigram or line means (P2). Every sentence rests on a text that the drafter fetched and read in full on 2026-11-08, Chinese sources first; the Chinese entries
+were written from the Chinese texts, not translated from the English. Every quotation is a short passage of a public-domain text (classical Chinese, Leibniz in French, Legge in English), kept in `sources[].quote`, and was checked by script to occur in
+the fetched text (whitespace ignored). Where the sources disagree, the entry names who holds which position and gives no verdict (the sources concerned carry `reports_dispute`). No quotation is taken from a copyrighted page.
+
+| Source | What it supports | Licence or status | Read |
+|---|---|---|---|
+| Chinese Wikisource transcriptions of: Ban Gu, *Hanshu* (juan 21, 30, 88); Sima Qian, *Shiji* (juan 4, 47, 130); Chen Shou, *Sanguozhi* (juan 4); Kong Yingda, *Zhouyi zhengyi* (juan 10); Gu Yanwu, *Rizhilu* (juan 1); *Songshi* (juan 427, 435); *Siku quanshu zongmu tiyao* (juan 108); Hu Wei, *Yitu mingbian* (Siku edition, juan 3); Ouyang Xiu, *Yi tongzi wen* (*Ouyang Xiu ji* juan 78); *Zhuzi yulei* (juan 66); *Xici shang* (*Yizhuan*); Zhao Yi, *Gaiyu congkao* (juan 30) | The three sages and the Wings; Fei Zhi; Zheng Xuan and Wang Bi on joining commentary to text; King Wen and the received order; the pairs of the sequence; Shao Yong and the lines of transmission; Ouyang Xiu and Zhu Xi on the Wings; the yarrow-stalk procedure; the coin method | The classical works are in the public domain (authors died more than 100 years ago, works published before 1931). The Wikisource transcription layer is CC BY-SA 4.0; only short quotations are reproduced. | 2026-11-08 |
+| James Legge, *The Yî King*, Sacred Books of the East vol. 16 (Oxford, 1882): title pages, Preface, Introduction chapter I (English Wikisource) | Legge's translation, its history and sources; his views on the Wings | Public domain. | 2026-11-08 |
+| G. W. Leibniz, "Explication de l'arithmétique binaire" (Académie des sciences, 1703), in Gerhardt's *Leibnizens mathematische Schriften* vol. 7, pp. 223-227 (French Wikisource) | Leibniz on 0 and 1, Fohy's figures and Bouvet's letter | Public domain. | 2026-11-08 |
+| Bouvet to Leibniz, 4 November 1701, English translation with notes, Leibniz–Bouvet correspondence project, Swarthmore College (PDF), notes 3 and 4 | Bouvet's three requests; where the diagrams come from (ascribed to Shao Yong, absent from his original writings, first printed in Zhu Xi's *Benyi*) | Copyright the project and its translators. Facts and the editors' notes restated in own words; nothing quoted. | 2026-11-08 |
+| Marie-Julie Maitre, "Is the Fuxi liushisi gua fangwei diagram attributed to Shao Yong binary?", *Science in Context* 36 (2023), online 15 August 2025 (Cambridge Core abstract) | The two positions on whether the diagram is binary | Copyright the author and Cambridge University Press. Abstract only; nothing quoted. | 2026-11-08 |
+| Edward L. Shaughnessy, "A First Reading of the Mawangdui Yijing Manuscript", *Early China* 19 (1994) (Cambridge Core abstract and page, including note 11) | Discovery in December 1973; the copy of about 175 BCE; the commentaries; publication in 1993; Liu Dajun on the order | Copyright the author and Cambridge University Press. Abstract and one note only; nothing quoted. The paper itself was not opened. | 2026-11-08 |
+| Cheng Shaoxuan, "Mawangdui wuxinglei yiji de dute jiazhi", *Zhongguo shehui kexue bao*, 27 February 2019 (nopss.gov.cn) | The tablet of tomb 3 and the burial in the twelfth year of Emperor Wen of Han | Copyright the author and the publisher. Facts restated; nothing quoted. | 2026-11-08 |
+| Tze-Ki Hon, "Chinese Philosophy of Change (Yijing)", [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/chinese-change/) (2019, rev. 2023); Ulrich Theobald, "Yijing 易經 or Zhouyi 周易", chinaknowledge.de (2010) | The layers and their dates; the combination by 135 BCE; the received and Mawangdui orders; the positions on authorship | Copyright the authors. Scholarly sources used for facts only, attributed in the text; nothing quoted. | 2026-11-08 |
+| Chinese Wikipedia, 马王堆汉墓, 二进制, 理雅各 (each a pointer, not an independent source) | The excavation dates of tomb 3 and the 168 BCE date; the Chinese title of Leibniz's article; Legge's dates and the years of the *Sacred Books of China* | CC BY-SA 4.0. Facts restated, attributed in the text. | 2026-11-08 |
+
+## Sources for the background entries that could not be opened, or were not used
+
+- Edward Shaughnessy's paper itself, Liu Dajun's "Bo Yi chutan", and the Mawangdui manuscript's images and transcription: not opened. The order of the silk text rests on Theobald; the note on Liu Dajun was read as note 11 on the Cambridge Core page.
+- The Chinese translation or text of Leibniz's 1703 article and Chinese scholarship on the reception of the diagrams (the essays on aisixiang.com were read and not used: popular essays that disagree with each other).
+- Wikipedia on the hexagram order of the manuscripts from Fuyang and the Shanghai Museum: not used. A Chinese monograph on the history of the yarrow and coin methods was not found; the entry rests on Zhao Yi's note and on Zhu Xi's recorded sayings, and read no Han text.
+- ctext.org (forbids scraping): not used. The Chinese Wikipedia article 数字卦 gave an error and was not used.
+
+## Entries left out
+
+See `docs/handoffs/m85-bg-chinese-status.md`.

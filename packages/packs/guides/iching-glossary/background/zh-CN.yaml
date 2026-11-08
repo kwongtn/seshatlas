@@ -1,0 +1,180 @@
+# 易经背景（简体中文）：历史与来源。每条只讲出处与经过，不讲卦、爻的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草；先看中文古籍与中文论述，不是英文逐字翻译。全部为草稿，待人工审定。
+schema: seshatlas/guide-background/v1
+guide: iching-glossary
+locale: zh-CN
+entries:
+
+  - id: layers-and-wings
+    target: { kind: method, id: iching }
+    title: "《周易》与十翼怎样合成一部书"
+    kind: history
+    certainty: documented
+    body: |
+      今传的《易经》由两部分合成。核心是《周易》：六十四卦，各有卦名、卦辞和爻辞。另一部分是称为“十翼”的解释文字：彖、象、系辞各分上下两篇，另有文言、说卦、序卦、杂卦各一篇（顾炎武《日知录》的列法）。Tze-Ki Hon（斯坦福哲学百科）说，到公元前 135 年，核心文本与十翼已合为一书，并在这一年被立为经典。
+
+      两部分怎样排到一起，古书有几处记载。班固《汉书·艺文志》著录“易经十二篇”，并说：伏羲作八卦，文王重易六爻、作上下篇，孔氏作彖、象、系辞、文言、序卦之类十篇，所以说“人更三圣，世历三古”。《汉书·儒林传》说费直治《易》，没有章句，只用彖、象、系辞和文言解说上下经。
+
+      《三国志·魏书》记高贵乡公到太学，问易博士淳于俊：孔子作彖、象，郑玄作注，彖、象本不与经文相连，注却把它们连起来，为什么？淳于俊答：郑玄把彖、象合于经，是想让学者容易查看。顾炎武《日知录》引孔颖达《周易正义》，说王弼把象辞分附到各爻之下；又合上面两段，认为经传相连既不始于王弼，也不始于郑玄。他还写到，朱熹《周易本义》依古本把经与传分开，明永乐年间编《大全》时又改动了编次。
+
+      所以通行的版本排法不一。Legge（1882）说，通行本把附录一、二、四（彖、象、文言）中与各卦有关的部分穿插在该卦之下，而 1715 年的御纂本把经文与附录分开排。各层由谁、在何时写成，见“谁写了哪一层”一条。
+    sources:
+      - { cite: "班固《汉书》卷三十《艺文志》（中文维基文库）: 六艺略“易”类的总说：伏羲、文王、孔氏三层，“人更三圣，世历三古”", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "於是重易六爻，作上下篇。孔氏為之彖、象、繫辭、文言、序卦之屬十篇。故曰易道深矣，人更三聖，世歷三古。", quote_license: public-domain }
+      - { cite: "班固《汉书》卷八十八《儒林传》（中文维基文库）: 费直条：治《易》，亡章句，以彖、象、系辞、文言解说上下经", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7088", accessed: "2026-11-08", quote: "長於卦筮，亡章句，徒以《彖》、《象》、《系辭》十篇文言解說上下經。", quote_license: public-domain }
+      - { cite: "陈寿《三国志》卷四《魏书·三少帝纪》高贵乡公条（中文维基文库）: 高贵乡公问淳于俊，郑玄把彖、象合于经文", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B704", accessed: "2026-11-08", quote: "帝又問曰：「孔子作彖、象，鄭玄作注，雖聖賢不同，其所釋經義一也。今彖、象不與經文相連，而注連之，何也？」俊對曰；「鄭玄合彖、象於經者，欲使學者尋省易了也。」", quote_license: public-domain }
+      - { cite: "顾炎武《日知录》卷一“朱子周易本义”条（中文维基文库）: 引孔颖达《周易正义》与《魏志》《汉书》，论经传相连不始于王弼；十翼十篇的列法", url: "https://zh.wikisource.org/wiki/%E6%97%A5%E7%9F%A5%E9%8C%84/%E5%8D%B701", accessed: "2026-11-08", quote: "是則康成之書已先合之，不自輔嗣始矣。乃漢書儒林傳云，費直治易無章句，徒以彖象繫辭文言解說上下經，則以傳附經又不自康成始。", quote_license: public-domain }
+      - { cite: "Tze-Ki Hon，《Chinese Philosophy of Change (Yijing)》，斯坦福哲学百科（2019 年首发，2023 年修订）: 导言：三个层次；十翼为七种著作分十段；公元前 135 年核心文本与十翼合为一书", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+      - { cite: "James Legge，《The Yî King》（东方圣书第 16 卷，牛津 1882），序言（英文维基文库）: 通行本把附录各部分穿插在各卦之下；1715 年御纂本经、传分开", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "the imperial edition of 1715, with all its critical apparatus, keeps the Text and the Appendixes separate", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: king-wen-sequence
+    target: { kind: method, id: iching }
+    title: "文王序：通行卦序与它的名称"
+    kind: history
+    certainty: traditional
+    body: |
+      Seshatlas 的卦序是通行本《周易》的次序：乾为第一，未济为第六十四，分上下两篇，上篇三十卦，下篇三十四卦（Theobald）。“文王序”这个名称把这一次序归给周文王，是传统的说法；本条读到的古书里，没有一处写明文王排定了怎样的次序。
+
+      古书的说法有几种。班固《汉书·艺文志》说文王“重易六爻，作上下篇”。司马迁《史记·周本纪》说文王被囚羑里，“盖益易之八卦为六十四卦”，用的是“盖”字，是推测的口气。Theobald 概述传统说法时说，文王把八卦推演为六十四卦，并最先把它们排成一定的次序。顾炎武《日知录》“重卦不始文王”条则据《左传》襄公九年穆姜筮得“艮之随”的记载，认为重八卦为六十四卦不始于文王；这说的是重卦，不是卦序，但可见文王与六十四卦的关系本身就有不同的说法。
+
+      十翼中的《序卦》逐卦说明前后相接的缘由。孔颖达《周易正义》验过六十四卦，说它们两两成对，“非覆即变”：覆是表里（倒过来）看成为两卦，变是倒过来仍是原卦的那些卦（乾、坤、坎、离、大过、颐、中孚、小过之类），就以阴阳互变的一卦与它相配。
+
+      通行本之外还有别的次序：马王堆帛书《周易》以乾开头，接着是否，结尾是益（Theobald）；邵雍一系传下的先天卦序，后来被归给伏羲。两者各有一条。
+    sources:
+      - { cite: "班固《汉书》卷三十《艺文志》（中文维基文库）: “易”类总说：文王重易六爻，作上下篇", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "天人之占可得而效，於是重易六爻，作上下篇。孔氏為之彖、象、繫辭、文言、序卦之屬十篇。", quote_license: public-domain }
+      - { cite: "司马迁《史记》卷四《周本纪》（中文维基文库）: 西伯囚羑里，“盖益易之八卦为六十四卦”", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7004", accessed: "2026-11-08", quote: "西伯蓋即位五十年。其囚羑里，蓋益易之八卦為六十四卦。", quote_license: public-domain }
+      - { cite: "顾炎武《日知录》卷一“重卦不始文王”条（中文维基文库）: 据《周礼》《左传》襄公九年论重卦的年代", url: "https://zh.wikisource.org/wiki/%E6%97%A5%E7%9F%A5%E9%8C%84/%E5%8D%B701", accessed: "2026-11-08", quote: "大卜掌三易之法，其經卦皆八，其別皆六十有四。考之左傳襄公九年，穆姜遷于東宮。筮之遇艮之隨。姜曰是于周易。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "孔颖达《周易正义》卷十（中文维基文库）: 序卦疏：六十四卦两两相耦，非覆即变", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/10", accessed: "2026-11-08", quote: "今驗六十四卦，二二相耦，非覆即變。覆者，表裏視之，遂成兩卦，", quote_license: public-domain }
+      - { cite: "Ulrich Theobald，《Yijing 易經 or Zhouyi 周易》，chinaknowledge.de（2010），http://www.chinaknowledge.de/Literature/Classics/yijing.html，2026-11-08 读: 上下篇三十卦与三十四卦；“History of the Text”：文王最先排序的传统说法；两种卦序；后世另有归给伏羲的次序", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: mawangdui-manuscript
+    target: { kind: method, id: iching }
+    title: "马王堆帛书《周易》"
+    kind: provenance
+    certainty: documented
+    body: |
+      1973 年 12 月，长沙马王堆汉墓出土一批帛书，其中有《周易》的一个抄本。Edward Shaughnessy 称它是现存最早的《周易》写本，抄写年代约在公元前 175 年；同出的还有几种传文：《系辞》早已流传，《二三子问》《易之义》《要》则是此前从未见过的。
+
+      墓葬的年代有墓中文字为证。程少轩说，三号墓出土的遣册木牍写有“十二年二月乙巳朔戊辰”，据此可推算该墓下葬于汉文帝十二年；中文维基百科和英文维基百科把它写作公元前 168 年。
+
+      帛书《周易》的卦序与通行本不同。Theobald 说，它同样以乾开头，接着是否，结尾是益。刘大钧曾论证这一卦序与京房的八宫卦序有关，因此属于一个很长的传统（据 Shaughnessy 述评的注）。帛书直到 1993 年才首次公布，而且并不完整（Shaughnessy）。
+
+      本条没有读到帛书的图版或释文，卦序一句依 Theobald，抄写年代依 Shaughnessy，下葬年代依上面三处；对于哪种卦序更早，本条不作判断。
+    sources:
+      - { cite: "程少轩《马王堆五行类佚籍的独特价值》，中国社会科学报·国家社科基金专刊，2019-02-27（全国哲学社会科学工作办公室网站）: 三号墓出土木牍“十二年二月乙巳朔戊辰”，下葬于汉文帝十二年；墓主身份", url: "https://www.nopss.gov.cn/n1/2019/0227/c373410-30905455.html", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“马王堆汉墓”: 三号墓的发掘（1973 年 11 月 19 日至 12 月 13 日）；木牍表明下葬于前 168 年（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E9%A9%AC%E7%8E%8B%E5%A0%86%E6%B1%89%E5%A2%93", accessed: "2026-11-08" }
+      - { cite: "Edward L. Shaughnessy，《A First Reading of the Mawangdui Yijing Manuscript》，Early China 19 (1994)（Cambridge Core 摘要，含中文摘要）: 1973 年 12 月出土；现存最早的《周易》写本（约前 175 年抄）；传文；1993 年才首次公布", url: "https://www.cambridge.org/core/journals/early-china/article/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08" }
+      - { cite: "同上，注 11：刘大钧《帛易初谈》（《文史哲》1985 年第 4 期）论帛书卦序与京房八宫卦序有关；本条据 Cambridge Core 页面上的这条注，未读刘大钧原文", url: "https://www.cambridge.org/core/journals/early-china/article/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Ulrich Theobald，《Yijing 易經 or Zhouyi 周易》，chinaknowledge.de（2010），http://www.chinaknowledge.de/Literature/Classics/yijing.html，2026-11-08 读: 两种卦序传统：通行本；马王堆本自乾至否，终于益" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: shao-yong-arrangement
+    target: { kind: method, id: iching }
+    title: "邵雍与先天卦序"
+    kind: provenance
+    certainty: disputed
+    body: |
+      通行本之外，还有一种把六十四卦排成圆图和方图的次序，旧称先天卦序，传统上归于伏羲，通常又归在邵雍名下。《宋史·邵雍传》说，他从李之才那里受《河图》《洛书》和“宓义八卦六十四卦图像”，又“衍宓羲先天之旨，著书十余万言行于世”；传里记他卒于熙宁十年，年六十七。
+
+      这些图是不是邵雍自己画的，说法不一。《四库全书总目》记晁说之所作《李之才传》：邵雍的数学本于李之才，李之才本于穆修，穆修本于种放，种放本于陈抟，“其术本自道家而来”。《宋史·朱震传》引朱震《汉上易解》，说陈抟把《先天图》传给种放，再传穆修、李之才，至于邵雍。这是传承的一种说法。《总目》又说，据王湜《易学》，《皇极经世书》并不全出邵雍之手，清代的黄宗炎、朱彝尊对该书攻击尤力。胡渭《易图明辨》接受邵雍之学出于陈抟的说法，并说这个先天图是丹家修炼的口诀，取《参同契》的月体纳甲之说与九宫八卦合而为一。
+
+      校注莱布尼茨与白晋通信的学者（Swarthmore 学院）指出：这些图几乎一律被归给邵雍；邵雍自己的著作只用“一分为二，二分为四”的说法描述这一过程，在保存原貌的版本中没有这些图；图最早见于印刷，是朱熹的《周易本义》，在那里注明出自邵雍；图被归给伏羲，没有文本证据。
+
+      本条只记各家的说法，不判断这些图出自谁手。
+    sources:
+      - { cite: "《宋史》卷四百二十七《道学一·邵雍》（中文维基文库）: 邵雍受图像于李之才", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7427", accessed: "2026-11-08", quote: "乃事之才，受《河圖》、《洛書》、《宓義》八卦六十四卦圖像。", quote_license: public-domain }
+      - { cite: "《宋史》卷四百二十七《邵雍》（中文维基文库）: 衍宓羲先天之旨；熙宁十年卒，年六十七", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7427", accessed: "2026-11-08", quote: "遂衍宓羲先天之旨，著書十余萬言行於世，然世之知其道者鮮矣。", quote_license: public-domain }
+      - { cite: "《宋史》卷四百三十五《朱震传》（中文维基文库）: 引朱震《汉上易解》：陈抟以先天图传种放，……传邵雍", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7435", accessed: "2026-11-08", quote: "陳摶以《先天圖》傳种放，放傳穆修，穆修傳李之才，之才傳邵雍。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《四库全书总目提要》卷一百八《皇极经世书》条（中文维基文库）: 据晁说之《李之才传》的传承；据王湜《易学》，此书不尽出邵子；黄宗炎、朱彝尊的批评", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7108", accessed: "2026-11-08", quote: "據晁說之所作《李之才傳》，邵子數學本於之才，之才本於穆修，修本於種放，放本陳摶。蓋其術本自道家而來", quote_license: public-domain, reports_dispute: true }
+      - { cite: "胡渭《易图明辨》卷三（四库全书本，中文维基文库）: 引朱震之说，邵雍之学出于陈抟；先天图是丹家修炼之诀，取《参同契》月体纳甲", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%9C%97%E6%98%8E%E8%BE%A8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B703", accessed: "2026-11-08", quote: "朱子發云陳摶以先天圗授种放三傳而至邵雍則康節之學實出於希夷", quote_license: public-domain }
+      - { cite: "白晋致莱布尼茨，1701 年 11 月 4 日（Swarthmore 学院莱布尼茨—白晋通信项目的英译与注，PDF），注 4: 图几乎一律归给邵雍；《皇极经世书》原本无图；朱熹《周易本义》最早印出", url: "https://archive.swarthmore.edu/leibniz-bouvet/wp-content/uploads/2016/11/Letter-I-4-Nov.-1701-with-FOOTNOTES.web_2.pdf?__raw=1", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: leibniz-binary
+    target: { kind: method, id: iching }
+    title: "莱布尼茨、白晋与二进制"
+    kind: history
+    certainty: documented
+    body: |
+      这是一段西方接受史，不是《易经》本身的历史。莱布尼茨 1703 年在巴黎科学院的出版物上发表《二进制算术阐释》（法文题 Explication de l'arithmétique binaire），文中说，只用 0 和 1 的算术里包含着古代国王兼哲学家伏羲的线条之谜，并把八卦写成二进制数：整线为 1，断线为 0。
+
+      他在文中交代了缘由：两年多前，他把自己用 0 和 1 计数的办法寄给在北京的法国传教士白晋（Joachim Bouvet），白晋认出它就是伏羲诸图的钥匙，并在来信中寄来伏羲的六十四卦大图。白晋那封信现存，写于 1701 年 11 月 4 日（莱布尼茨文中写作 14 日）；信里请莱布尼茨把自己的数表续到 63，把 0 换成断线，再把表折成圆弧，与随信寄去的圆图对照。
+
+      信的校注者指出，这个卦序和图其实并不很古：它们出自一向归于邵雍的图，详见“邵雍与先天卦序”一条。
+
+      后人对“先天图是不是二进制”有不同看法。Marie-Julie Maitre（2025）转述，有学者因两种体系的构造不同，且莱布尼茨与白晋读图的方向与中国相反，主张邵雍名下的图不是二进制；她本人把莱布尼茨的二进制表与该图的推演表叠合，论证该图是二进制。本条不作评判。
+    sources:
+      - { cite: "莱布尼茨《二进制算术阐释》（Explication de l'arithmétique binaire），法国科学院 1703 年；Gerhardt 编《莱布尼茨数学著作集》卷七第 223 至 227 页，法文维基文库转录: 伏羲诸图与 0、1；白晋 1701 年的来信", url: "https://fr.wikisource.org/wiki/Leibniz-en.francais-Gerhardt.Math.1a7.djvu/Num%C3%A9ration.binaire", accessed: "2026-11-08", quote: "Ce qu’il y a de surprenant dans ce calcul, c’est que cette Arithmétique par 0 et 1 se trouve contenir le mystère des lignes d’un ancien Roi et Philosophe nommé Fohy", quote_license: public-domain }
+      - { cite: "同上: 莱布尼茨寄给白晋的计数办法，白晋认出是伏羲诸图的钥匙", url: "https://fr.wikisource.org/wiki/Leibniz-en.francais-Gerhardt.Math.1a7.djvu/Num%C3%A9ration.binaire", accessed: "2026-11-08", quote: "il n’en fallut pas davantage pour lui faire reconnaître que c’est la clef des figures de Fohy", quote_license: public-domain }
+      - { cite: "白晋致莱布尼茨，1701 年 11 月 4 日（Swarthmore 学院莱布尼茨—白晋通信项目的英译与注，PDF）: 请莱布尼茨把数表续到 63、把 0 换成断线、折成圆弧，与圆图对照；注 4 论图的来历", url: "https://archive.swarthmore.edu/leibniz-bouvet/wp-content/uploads/2016/11/Letter-I-4-Nov.-1701-with-FOOTNOTES.web_2.pdf?__raw=1", accessed: "2026-11-08" }
+      - { cite: "Marie-Julie Maitre，《Is the Fuxi liushisi gua fangwei diagram attributed to Shao Yong binary?》，Science in Context 36 (2023)，2025 年网络发表（Cambridge Core 摘要）: 学界两种看法与作者的论证", url: "https://www.cambridge.org/core/journals/science-in-context/article/abs/is-the-fuxi-liushisi-gua-fangwei-diagram-attributed-to-shao-yong-binary-clarifying-a-consequence-of-its-analogy-with-the-binary-arithmetic-of-leibniz/9BA1DB9CFF13D5BEADCAF8FF954108AC", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "中文维基百科“戈特弗里德·莱布尼茨”“二进制”: 1703 年发表的文章题目的中译（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E4%BA%8C%E8%BF%9B%E5%88%B6", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: legge-translation
+    target: { kind: method, id: iching }
+    title: "理雅各的《易经》英译本（1882）"
+    kind: history
+    certainty: documented
+    body: |
+      James Legge（理雅各，1815—1897）的《易经》英译本题为 The Yî King，1882 年由牛津克拉伦登出版社印行，是 F. Max Müller 主编的《东方圣书》第 16 卷，扉页另题“中国圣书·儒教文献·第二部”。译本包括经文（卦辞、爻辞）和全部附录（十翼）。据中文维基百科，他的《中国经典》（The Sacred Books of China）各卷在 1879 至 1891 年间陆续出版，其中有《易经》。
+
+      Legge 在序言里写道：他在 1854 至 1855 年已译过一遍，当时对全书的范围和方法所知甚少；1870 年译稿在红海浸水，1874 年他才开始长时间专心研读，自称这时“才得到线索”，发现二十年前的工夫派不上用场。他说，使他早年看不清全书性质的，是通行本把附录中与各卦有关的部分穿插在该卦之下；于是他先把经文单独当作一部完整的书来读，并参用 1715 年的御纂本（经、传分开）。
+
+      序言还提到当时已有的西文译本：雷孝思（P. Regis）等人的拉丁文译本（Mohl 于 1834 年校刊）、McClatchie 1876 年的上海译本，以及 Zottoli 1880 年《中华文学教程》第三卷中的部分。Legge 说，早年他仿雷孝思的办法，译得极简省，结果几乎读不懂；后来他的译文把原文省去的意思放进括号，并说逐字对译是徒劳的。
+
+      Legge 的译本是 19 世纪的作品，已属公有领域。书中对各层作者与年代的判断是他本人的，见“谁写了哪一层”一条。
+    sources:
+      - { cite: "James Legge，《The Yî King》（东方圣书第 16 卷，牛津 1882），扉页与序言（英文维基文库）: 1854 至 1855 年的初译；1870 年浸水；1874 年重新研读", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "I wrote out a translation of the Yî King, embracing both the Text and the Appendixes, in 1854 and 1855", quote_license: public-domain }
+      - { cite: "同上，序言: 先前的译本（Regis、McClatchie、Zottoli）；括号里的补充；逐字对译", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "found that my toil of twenty years before was of no service at all", quote_license: public-domain }
+      - { cite: "同上，卷首扉页（英文维基文库）: 东方圣书第 16 卷，F. Max Müller 主编，牛津克拉伦登出版社，1882；《中国圣书·儒教文献》第二部", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“理雅各”: 生卒年；《中国圣书》各卷 1879 至 1891 年间出版（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E7%90%86%E9%9B%85%E5%90%84", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: authorship-of-the-layers
+    target: { kind: method, id: iching }
+    title: "谁写了哪一层"
+    kind: history
+    certainty: disputed
+    body: |
+      传统说法把《易经》的各层归给不同的人。班固《汉书·艺文志》说：伏羲始作八卦；文王重易六爻、作上下篇；孔氏作彖、象、系辞、文言、序卦之类十篇，所以说“人更三圣，世历三古”。司马迁《史记·太史公自序》说“昔西伯拘羑里，演周易”，《孔子世家》说孔子“晚而喜《易》，序彖、系、象、说卦、文言”。后世常把爻辞归给周公：Theobald 记马融和孔颖达认为卦辞出于文王、爻辞出于其子周公。
+
+      对十翼出于孔子的说法，宋代就有人怀疑。欧阳修《易童子问》说，不只《系辞》，从《文言》《说卦》以下“皆非圣人之作”，而且众说淆乱，不是一个人的话。朱熹不同意：《朱子语类》（弟子所记）记他说欧阳修以为《系辞》不是孔子所作是不对的，因为欧阳修没有看懂“立象以尽意”一句。
+
+      近人的看法也不一致。Theobald 说上述传统说法“不可置信”，只能肯定全书是许多人在很长的时间里陆续编成的，早期部分编于西周后期，定形在战国；Hon 说卦辞和爻辞据说出于文王和周公，约在公元前 11 世纪，而十翼是公元前 5 至 2 世纪的七种著作；Legge（1882）则相信经文出于文王和周公，认为十翼大部分并非孔子所作，也找不到其中哪一部分出于孔子的证据，成书约在公元前 450 至 350 年之间。
+
+      这几家的说法不能拼成一个结论，本条不作裁断。
+    sources:
+      - { cite: "班固《汉书》卷三十《艺文志》（中文维基文库）: 伏羲、文王、孔氏三层；“人更三圣，世历三古”", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "於是重易六爻，作上下篇。孔氏為之彖、象、繫辭、文言、序卦之屬十篇。故曰易道深矣，人更三聖，世歷三古。", quote_license: public-domain }
+      - { cite: "司马迁《史记》卷四十七《孔子世家》（中文维基文库）: 孔子晚年喜《易》，序彖、系、象、说卦、文言", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7047", accessed: "2026-11-08", quote: "孔子晚而喜《易》，序彖、繫、象、說卦、文言。讀易，韋編三絕。", quote_license: public-domain }
+      - { cite: "司马迁《史记》卷一百三十《太史公自序》（中文维基文库）: 西伯拘羑里，演周易", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7130", accessed: "2026-11-08", quote: "昔西伯拘羑里，演周易；孔子戹陳蔡，作春秋；屈原放逐，著離騷；左丘失明，厥有國語；", quote_license: public-domain }
+      - { cite: "欧阳修《易童子问》卷三（《欧阳修集》卷七十八，中文维基文库）: 《系辞》《文言》《说卦》以下非圣人之作", url: "https://zh.wikisource.org/wiki/%E6%AD%90%E9%99%BD%E4%BF%AE%E9%9B%86/%E5%8D%B7078", accessed: "2026-11-08", quote: "何獨《繫辭》焉，《文言》、《說卦》而下，皆非聖人之作，而眾說淆亂，亦非一人之言也。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《朱子语类》卷六十六（中文维基文库）: 朱熹对欧阳修之说的回应，弟子所记", url: "https://zh.wikisource.org/wiki/%E6%9C%B1%E5%AD%90%E8%AA%9E%E9%A1%9E/066", accessed: "2026-11-08", quote: "歐公卻說繫辭不是孔子作，所謂「書不盡信，言不盡意」者非。蓋他不會看「立象以盡意」一句。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Ulrich Theobald，《Yijing 易經 or Zhouyi 周易》，chinaknowledge.de（2010），http://www.chinaknowledge.de/Literature/Classics/yijing.html，2026-11-08 读: “History of the Text”：传统归属；马融、孔颖达；“不可置信”与分期", reports_dispute: true }
+      - { cite: "Tze-Ki Hon，《Chinese Philosophy of Change (Yijing)》，斯坦福哲学百科（2019 年首发，2023 年修订）: 导言：卦辞爻辞“据说”出于文王与周公；十翼的年代", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "James Legge，《The Yî King》（1882），序言（英文维基文库）: 十翼没有出于孔子的证据；经文归文王与周公", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "we had sufficient evidence that the greater part of them was not from Confucius, we had no evidence that any part was his", quote_license: public-domain, reports_dispute: true }
+      - { cite: "James Legge，《The Yî King》（1882），导论第一章第 4 节（英文维基文库）: 十翼约成于公元前 450 至 350 年", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_1", accessed: "2026-11-08", quote: "I do not doubt, however, that they belong to what may be called the Confucian period, and were produced some time after his death, probably between B.C. 450 and 350.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: yarrow-and-coin-dating
+    target: { kind: method, id: iching }
+    title: "蓍草法与铜钱法的年代"
+    kind: method
+    certainty: disputed
+    body: |
+      两种起卦办法，古书都没有给出确切的开始年代。
+
+      蓍草法：《系辞上》第九章描述了“大衍之数五十，其用四十有九”的做法。《系辞》属于十翼，年代说法不一（见“谁写了哪一层”）；Hon 说它的这一段讲的是用五十根蓍草起卦。所以蓍草法最早能追到哪个时代，取决于怎样断定《系辞》的年代。
+
+      铜钱法：赵翼所引的《辍耕录》说“今人卜卦，以钱代蓍，便于用也。然不详所始”。赵翼《陔余丛考》“以钱代蓍”条先引贾公彦《仪礼疏》的话（“古者用木画地，今则用钱”），把三少为重钱、三多为交钱等对应九、六、七、八，认为唐人已用；又引《耳目记》王庭凑召道士占卜、“掷卦三钱皆舞”，作为唐代钱卜之证。再往前，赵翼引《朱子语类》，说钱卜始于汉代京房；《朱子语类》卷六十六确有这样的话：“今人以三钱当揲蓍……纳甲乃汉焦赣京房之学”，又有“卜易卦以钱掷，以甲子起卦，始于京房”。赵翼据此以及项平甫“火珠林即其遗法”之说，断为钱卜始于京房。
+
+      于是有三种说法：不详所始（《辍耕录》）；始于汉代京房（朱熹，赵翼从之）；至迟唐代已用（赵翼读贾公彦疏）。本条没有读到汉代的原始文本，对三种说法都不作裁断。
+    sources:
+      - { cite: "《易传·系辞上》第九章（中文维基文库）: 大衍之数五十、其用四十有九；分二、挂一、揲四、归奇", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E7%B9%AB%E8%BE%AD%E4%B8%8A", accessed: "2026-11-08", quote: "大衍之數五十，其用四十有九，分而為二以象兩，掛一以象三，揲之以四以象四時，歸奇於扐以象閏，五歲再閏，故再扐而後掛。", quote_license: public-domain }
+      - { cite: "《朱子语类》卷六十六（中文维基文库）: 以三钱当揲蓍，纳甲乃汉焦赣京房之学（可学所记）", url: "https://zh.wikisource.org/wiki/%E6%9C%B1%E5%AD%90%E8%AA%9E%E9%A1%9E/066", accessed: "2026-11-08", quote: "今人以三錢當揲蓍，不能極其變，此只是以納甲附六爻。納甲乃漢焦贛京房之學。", quote_license: public-domain }
+      - { cite: "同上: “卜易卦以钱掷，以甲子起卦，始于京房”（璘所记）", url: "https://zh.wikisource.org/wiki/%E6%9C%B1%E5%AD%90%E8%AA%9E%E9%A1%9E/066", accessed: "2026-11-08", quote: "南軒家有真蓍，云：「破宿州時得之。」又曰：「卜易卦以錢擲，以甲子起卦，始於京房。」", quote_license: public-domain }
+      - { cite: "赵翼《陔余丛考》卷三十“以钱代蓍”条（中文维基文库）: 引《辍耕录》“不详所始”；引贾公彦《仪礼疏》；引《耳目记》；引《朱子语类》、项平甫", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "《輟耕錄》云：今人卜卦，以錢代蓍，便於用也。然不詳所始。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "同上: 赵翼引贾公彦《仪礼疏》与《耳目记》", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "按賈公彥《儀禮疏》云：古者用木畫地，今則用錢，以三少為重錢，重錢則九也；三多為交錢，交錢則六也；", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Tze-Ki Hon，《Chinese Philosophy of Change (Yijing)》，斯坦福哲学百科（2019 年首发，2023 年修订）: 《系辞》第 1.8 节讲用五十根蓍草起卦；十翼的年代", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

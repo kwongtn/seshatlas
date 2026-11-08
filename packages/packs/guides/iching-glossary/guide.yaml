@@ -1,9 +1,9 @@
-# Built-in guide: the words of the I Ching (M8.3). Terms only, no background entries yet.
+# Built-in guide: the words of the I Ching (M8.3). Terms (M8.3/M8.4b) and background entries (M8.5, tranche 1: method level).
 # Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 schema: seshatlas/guide/v1
 id: iching-glossary
-version: 1.0.0
+version: 1.1.0
 name: { en: I Ching glossary, zh-CN: 易经术语 }
 description:
   en: What the words of the I Ching are, in the way the tradition uses them. It says what a word names and how a thing is cast or counted, never what a hexagram, trigram or line means.

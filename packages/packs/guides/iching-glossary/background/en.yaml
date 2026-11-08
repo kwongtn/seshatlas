@@ -1,0 +1,180 @@
+# I Ching background: history and sources. Each entry says where a thing comes from and who said so, never what a hexagram, trigram or line means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed on each entry (Chinese sources first); every entry is a draft until a person signs it off.
+schema: seshatlas/guide-background/v1
+guide: iching-glossary
+locale: en
+entries:
+
+  - id: layers-and-wings
+    target: { kind: method, id: iching }
+    title: "How the Zhouyi and the Ten Wings came to be one book"
+    kind: history
+    certainty: documented
+    body: |
+      The received *Yijing* is made of two parts. The core is the *Zhouyi*: the sixty-four hexagrams, each with a name, a Judgment and line texts. The other part is the Ten Wings (十翼), commentary in ten sections: the 彖, 象 and 繫辭 each in two parts, and the 文言, 說卦, 序卦 and 雜卦 once each (the list in Gu Yanwu's *Rizhilu*). Tze-Ki Hon reports that by 135 BCE the core text and the Wings had been combined into one book, and that the book was canonised in that year.
+
+      Several old texts record how the two came together. The *Hanshu* catalogue (Ban Gu) lists a *Yijing* in twelve pian and says that Fu Xi made the eight trigrams, that King Wen doubled the six lines and made the upper and lower books, and that Confucius' school made ten pieces, the 彖, 象, 繫辭, 文言, 序卦 and the like, hence "three sages over three ages". The *Hanshu* chapter on the Confucian scholars says Fei Zhi taught the Changes without a running commentary and explained the upper and lower books with the 彖, 象, 繫辭 and 文言.
+
+      The *Sanguozhi* records a Wei emperor asking the Changes scholar Chunyu Jun why the 彖 and 象 are not joined to the text, while Zheng Xuan's commentary joins them; Chunyu answers that Zheng Xuan joined them so that students could look things up easily. Gu Yanwu, citing Kong Yingda's *Zhouyi zhengyi*, says Wang Bi set the 象 texts under the individual lines; reading that beside the two passages above, he argues that joining commentary to text began neither with Wang Bi nor with Zheng Xuan. He adds that Zhu Xi's *Benyi* put text and commentary apart again, and that the Ming *Daquan* altered its arrangement.
+
+      So editions differ. Legge (1882) says the usual editions place the parts of Appendixes I, II and IV (the 彖, 象 and 文言) that concern a hexagram under it, while the imperial edition of 1715 prints the Text and the Appendixes apart. Who wrote each layer, and when, is the subject of the entry "Who wrote which layer".
+    sources:
+      - { cite: "Ban Gu, Hanshu, juan 30, 'Yiwenzhi' (Chinese Wikisource): the note on the Changes: Fu Xi, King Wen, Confucius' school; 'three sages over three ages'", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "於是重易六爻，作上下篇。孔氏為之彖、象、繫辭、文言、序卦之屬十篇。故曰易道深矣，人更三聖，世歷三古。", quote_license: public-domain }
+      - { cite: "Ban Gu, Hanshu, juan 88, 'Rulin zhuan' (Chinese Wikisource): Fei Zhi explained the upper and lower books with the 彖, 象, 繫辭 and 文言", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7088", accessed: "2026-11-08", quote: "長於卦筮，亡章句，徒以《彖》、《象》、《系辭》十篇文言解說上下經。", quote_license: public-domain }
+      - { cite: "Chen Shou, Sanguozhi, juan 4, Wei shu, 'Gaoguixiang Gong' (Chinese Wikisource): the emperor's question to Chunyu Jun and his answer about Zheng Xuan", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B704", accessed: "2026-11-08", quote: "帝又問曰：「孔子作彖、象，鄭玄作注，雖聖賢不同，其所釋經義一也。今彖、象不與經文相連，而注連之，何也？」俊對曰；「鄭玄合彖、象於經者，欲使學者尋省易了也。」", quote_license: public-domain }
+      - { cite: "Gu Yanwu, Rizhilu, juan 1, entry 'Zhuzi Zhouyi benyi' (Chinese Wikisource): Kong Yingda on Wang Bi; the Sanguozhi and Hanshu passages; the list of the Ten Wings", url: "https://zh.wikisource.org/wiki/%E6%97%A5%E7%9F%A5%E9%8C%84/%E5%8D%B701", accessed: "2026-11-08", quote: "是則康成之書已先合之，不自輔嗣始矣。乃漢書儒林傳云，費直治易無章句，徒以彖象繫辭文言解說上下經，則以傳附經又不自康成始。", quote_license: public-domain }
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): the introduction: three layers; seven writings in ten segments; core text and Ten Wings combined by 135 BCE", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+      - { cite: "James Legge, The Yî King (Sacred Books of the East 16, Oxford 1882), Preface (English Wikisource): the usual editions intersperse the Appendixes; the imperial edition of 1715 keeps them apart", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "the imperial edition of 1715, with all its critical apparatus, keeps the Text and the Appendixes separate", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: king-wen-sequence
+    target: { kind: method, id: iching }
+    title: "The King Wen sequence: the received order and its name"
+    kind: history
+    certainty: traditional
+    body: |
+      Seshatlas numbers the hexagrams in the order of the received *Zhouyi*: 乾 is first, 未濟 is sixty-fourth, and the book falls into two sections, thirty hexagrams and thirty-four (Theobald). The name "King Wen sequence" (文王序) gives this order to King Wen of Zhou. That is the tradition; none of the old texts read for this entry says what order King Wen set.
+
+      The old texts say different things. The *Hanshu* catalogue says King Wen "doubled the six lines and made the upper and lower books". Sima Qian's *Shiji* says that while he was held at Youli King Wen "perhaps" raised the eight trigrams to sixty-four, and the word he uses (蓋) marks a guess. Theobald, summing up the tradition, says King Wen is said to have permuted the trigrams into hexagrams and to have been the first to arrange them in a sequence. Gu Yanwu, in the *Rizhilu* entry "Doubling did not begin with King Wen", argues from a divination recorded in the *Zuozhuan* (Xiang 9) that the doubling of the trigrams did not begin with him; that concerns the doubling, not the order, but it shows that even the link between King Wen and the sixty-four was told in more than one way.
+
+      One of the Ten Wings, the *Xugua*, gives a reason for each step in the order. Kong Yingda's *Zhouyi zhengyi* says that on testing the sixty-four it finds them in pairs, each pair either "turned over" (覆) or "changed" (變): the first are hexagrams that give another hexagram when seen from the other side, the second are those that stay the same when turned over, such as 乾, 坤, 坎, 離, 大過, 頤, 中孚 and 小過, which are paired by changing their lines.
+
+      Other orders exist: the Mawangdui manuscript runs from 乾 to 否 and ends with 益 (Theobald), and the order that came to be ascribed to Fu Xi comes through Shao Yong's school. Each has its own entry.
+    sources:
+      - { cite: "Ban Gu, Hanshu, juan 30, 'Yiwenzhi' (Chinese Wikisource): the note on the Changes: King Wen doubled the six lines and made the upper and lower books", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "天人之占可得而效，於是重易六爻，作上下篇。孔氏為之彖、象、繫辭、文言、序卦之屬十篇。", quote_license: public-domain }
+      - { cite: "Sima Qian, Shiji, juan 4, 'Zhou benji' (Chinese Wikisource): Xibo held at Youli, 'perhaps' raised the eight trigrams to sixty-four", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7004", accessed: "2026-11-08", quote: "西伯蓋即位五十年。其囚羑里，蓋益易之八卦為六十四卦。", quote_license: public-domain }
+      - { cite: "Gu Yanwu, Rizhilu, juan 1, entry 'Chonggua bu shi Wenwang' (Chinese Wikisource): the Zhouli and the Zuozhuan (Xiang 9) on the age of the sixty-four hexagrams", url: "https://zh.wikisource.org/wiki/%E6%97%A5%E7%9F%A5%E9%8C%84/%E5%8D%B701", accessed: "2026-11-08", quote: "大卜掌三易之法，其經卦皆八，其別皆六十有四。考之左傳襄公九年，穆姜遷于東宮。筮之遇艮之隨。姜曰是于周易。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Kong Yingda, Zhouyi zhengyi, juan 10 (Chinese Wikisource): on the Xugua: the sixty-four stand in pairs, 'turned over' or 'changed'", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/10", accessed: "2026-11-08", quote: "今驗六十四卦，二二相耦，非覆即變。覆者，表裏視之，遂成兩卦，", quote_license: public-domain }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: sections of 30 and 34 hexagrams; 'History of the Text': King Wen said to have arranged them first; two sequences; a later sequence ascribed to Fu Xi", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: mawangdui-manuscript
+    target: { kind: method, id: iching }
+    title: "The Mawangdui silk manuscript of the Zhouyi"
+    kind: provenance
+    certainty: documented
+    body: |
+      In December 1973 a group of silk manuscripts was found in a Han tomb at Mawangdui, Changsha, and among them was a copy of the *Zhouyi*. Edward Shaughnessy calls it by far the earliest manuscript of the *Zhouyi*, copied about 175 BCE. With it came several commentary texts: the *Xici* was already known, while the *Ersanzi wen*, the *Yi zhi yi* and the *Yao* were not known before.
+
+      The date of the tomb rests on writing found in it. Cheng Shaoxuan reports that the wooden tablet listing the grave goods of tomb 3 carries the date "twelfth year, second month, day yisi new moon, day wuchen", from which the burial is worked out as the twelfth year of Emperor Wen of Han; English and Chinese Wikipedia write that as 168 BCE.
+
+      The order of the hexagrams in the silk text differs from the received one. Theobald says it also begins with 乾 but then goes on to 否, and ends with 益. Liu Dajun has argued that this order is related to Jing Fang's Eight Palaces order and so belongs to a long tradition (as reported in a note to Shaughnessy's survey). The manuscript was first published only in 1993, and then incompletely (Shaughnessy).
+
+      This entry did not read the manuscript's images or transcription: the order rests on Theobald, the copying date on Shaughnessy, and the burial date on the three sources above. It takes no side on which order is older.
+    sources:
+      - { cite: "Cheng Shaoxuan, 'Mawangdui wuxinglei yiji de duteh jiazhi', Zhongguo shehui kexue bao, 2019-02-27 (nopss.gov.cn): the tablet from tomb 3 dated 'twelfth year, second month, yisi, wuchen'; the burial in the twelfth year of Emperor Wen of Han", url: "https://www.nopss.gov.cn/n1/2019/0227/c373410-30905455.html", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, 'Mawangdui Han tombs' (馬王堆漢墓): the excavation of tomb 3 (19 November to 13 December 1973); the tablet dates the burial to 168 BCE (a pointer, not an independent source)", url: "https://zh.wikipedia.org/wiki/%E9%A9%AC%E7%8E%8B%E5%A0%86%E6%B1%89%E5%A2%93", accessed: "2026-11-08" }
+      - { cite: "Edward L. Shaughnessy, 'A First Reading of the Mawangdui Yijing Manuscript', Early China 19 (1994) (Cambridge Core abstract): found December 1973; by far the earliest Zhouyi manuscript (copied about 175 BCE); the commentaries; first published in 1993", url: "https://www.cambridge.org/core/journals/early-china/article/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08" }
+      - { cite: "Same page, note 11: Liu Dajun, 'Bo Yi chutan' (Wenshizhe 1985) on the relation of the silk order to Jing Fang's Eight Palaces order; read only as this note on the Cambridge Core page, not Liu's paper", url: "https://www.cambridge.org/core/journals/early-china/article/first-reading-of-the-mawangdui-yijing-manuscript/8AF18025AAF4EDD7B0C56DA8A8DC4A8F", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: two traditions of the order: the received text; the Mawangdui text, from 乾 through 否 to 益" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: shao-yong-arrangement
+    target: { kind: method, id: iching }
+    title: "Shao Yong and the Earlier Heaven order"
+    kind: provenance
+    certainty: disputed
+    body: |
+      Besides the received order there is another that lays the sixty-four hexagrams out as a circle and a square, called the Earlier Heaven (先天) order, traditionally ascribed to Fu Xi and usually named with Shao Yong. The *Songshi* says that Shao received from Li Zhicai the Hetu, the Luoshu and "the images of the eight trigrams and sixty-four hexagrams of Fu Xi", and that he "expounded the Earlier Heaven idea of Fu Xi" in more than a hundred thousand words; it records that he died in the Xining era at sixty-seven.
+
+      Whether Shao drew these diagrams himself is told in different ways. The *Siku quanshu zongmu* reports the line of teaching in Chao Shuozhi's life of Li Zhicai: Shao's number-learning came from Li Zhicai, Li from Mu Xiu, Mu from Chong Fang, and Chong from Chen Tuan, so that "the art came from the Daoists". The *Songshi* life of Zhu Zhen quotes Zhu's *Hanshang yijie* to the same effect and says Chen Tuan handed the Earlier Heaven diagram to Chong Fang. That is one account of the transmission. The *Zongmu* adds that, going by Wang Shi's *Yixue*, the *Huangji jingshi shu* is not all Shao's, and that the Qing scholars Huang Zongyan and Zhu Yizun attacked the book strongly. Hu Wei's *Yitu mingbian* accepts that Shao's learning came from Chen Tuan, and says this diagram is a Daoist adept's formula that takes the "moon body and najia" scheme of the *Cantong qi* and joins it with the nine palaces and eight trigrams.
+
+      The editors who annotated the Leibniz–Bouvet correspondence (Swarthmore College) note that the diagrams are almost universally ascribed to Shao Yong; that Shao's own writings describe the process only as "one divides into two, two into four" and that the diagrams are absent from editions preserving his original writing; that the first printing is in Zhu Xi's *Zhouyi benyi*, which credits Shao; and that there is no textual evidence for the ascription to Fu Xi.
+
+      This entry records the accounts and does not decide who drew the diagrams.
+    sources:
+      - { cite: "Songshi, juan 427, 'Shao Yong' (Chinese Wikisource): Shao received the diagrams from Li Zhicai", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7427", accessed: "2026-11-08", quote: "乃事之才，受《河圖》、《洛書》、《宓義》八卦六十四卦圖像。", quote_license: public-domain }
+      - { cite: "Songshi, juan 427, 'Shao Yong' (Chinese Wikisource): he expounded the Fu Xi Earlier Heaven idea; died in the tenth year of Xining at 67", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7427", accessed: "2026-11-08", quote: "遂衍宓羲先天之旨，著書十余萬言行於世，然世之知其道者鮮矣。", quote_license: public-domain }
+      - { cite: "Songshi, juan 435, 'Zhu Zhen' (Chinese Wikisource): Zhu Zhen's Hanshang yijie on the line from Chen Tuan to Shao Yong", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7435", accessed: "2026-11-08", quote: "陳摶以《先天圖》傳种放，放傳穆修，穆修傳李之才，之才傳邵雍。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Siku quanshu zongmu tiyao, juan 108, 'Huangji jingshi shu' (Chinese Wikisource): the line of teaching from Chao Shuozhi's life of Li Zhicai; Wang Shi on the book; Huang Zongyan and Zhu Yizun", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7108", accessed: "2026-11-08", quote: "據晁說之所作《李之才傳》，邵子數學本於之才，之才本於穆修，修本於種放，放本陳摶。蓋其術本自道家而來", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Hu Wei, Yitu mingbian, juan 3 (Siku quanshu edition; Chinese Wikisource): quotes Zhu Zhen; the Earlier Heaven diagram as a Daoist adept's formula", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%9C%97%E6%98%8E%E8%BE%A8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B703", accessed: "2026-11-08", quote: "朱子發云陳摶以先天圗授种放三傳而至邵雍則康節之學實出於希夷", quote_license: public-domain }
+      - { cite: "Bouvet to Leibniz, 4 November 1701 (English translation with notes, Leibniz–Bouvet correspondence project, Swarthmore College, PDF), note 4: the diagrams ascribed to Shao Yong; absent from his original writings; first printed in Zhu Xi's Benyi", url: "https://archive.swarthmore.edu/leibniz-bouvet/wp-content/uploads/2016/11/Letter-I-4-Nov.-1701-with-FOOTNOTES.web_2.pdf?__raw=1", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: leibniz-binary
+    target: { kind: method, id: iching }
+    title: "Leibniz, Bouvet and binary arithmetic"
+    kind: history
+    certainty: documented
+    body: |
+      This is a history of how the Changes were received in Europe, not of the Changes themselves. In 1703 Leibniz published "Explication de l'arithmétique binaire" in the volume of the Paris Academy of Sciences. He says that arithmetic with only 0 and 1 contains the mystery of the lines of an ancient king and philosopher called Fohy (Fu Xi), and he writes the eight trigrams as binary numbers, a whole line for 1 and a broken line for 0.
+
+      He explains how that came about. A little over two years earlier he had sent his way of counting with 0 and 1 to the French Jesuit Joachim Bouvet in Beijing, and Bouvet recognised it as the key to Fohy's figures and sent the large figure of the sixty-four hexagrams. Bouvet's letter survives; it is dated 4 November 1701 (Leibniz writes the 14th). In it Bouvet asks Leibniz to carry his table to 63, turn every 0 into a broken line, bend the table into arcs, and compare it with the circular diagram enclosed.
+
+      The annotators of that letter note that this order and these diagrams are not so ancient: they come from diagrams ascribed to Shao Yong (see "Shao Yong and the Earlier Heaven order").
+
+      Later writers disagree on whether the diagram is binary. Marie-Julie Maitre (2025) reports that some scholars deny it, because the two systems are built differently and Bouvet and Leibniz read the diagram in a direction opposite to the Chinese one; she herself lays Leibniz's binary table over the diagram's derivation table and argues that the diagram is binary. This entry gives no verdict.
+    sources:
+      - { cite: "Leibniz, 'Explication de l'arithmétique binaire' (Académie des sciences, Paris, 1703); Gerhardt, Leibnizens mathematische Schriften, vol. 7, pp. 223-227 (French Wikisource): Fohy's lines and 0 and 1; Bouvet's letter of 1701", url: "https://fr.wikisource.org/wiki/Leibniz-en.francais-Gerhardt.Math.1a7.djvu/Num%C3%A9ration.binaire", accessed: "2026-11-08", quote: "Ce qu’il y a de surprenant dans ce calcul, c’est que cette Arithmétique par 0 et 1 se trouve contenir le mystère des lignes d’un ancien Roi et Philosophe nommé Fohy", quote_license: public-domain }
+      - { cite: "Same text: Leibniz's way of counting sent to Bouvet, who recognised the key to Fohy's figures", url: "https://fr.wikisource.org/wiki/Leibniz-en.francais-Gerhardt.Math.1a7.djvu/Num%C3%A9ration.binaire", accessed: "2026-11-08", quote: "il n’en fallut pas davantage pour lui faire reconnaître que c’est la clef des figures de Fohy", quote_license: public-domain }
+      - { cite: "Bouvet to Leibniz, 4 November 1701 (English translation with notes, Leibniz–Bouvet correspondence project, Swarthmore College, PDF): the three requests to Leibniz; note 4 on where the diagrams come from", url: "https://archive.swarthmore.edu/leibniz-bouvet/wp-content/uploads/2016/11/Letter-I-4-Nov.-1701-with-FOOTNOTES.web_2.pdf?__raw=1", accessed: "2026-11-08" }
+      - { cite: "Marie-Julie Maitre, 'Is the Fuxi liushisi gua fangwei diagram attributed to Shao Yong binary?', Science in Context 36 (2023), online 2025 (Cambridge Core abstract): the two views and the author's argument", url: "https://www.cambridge.org/core/journals/science-in-context/article/abs/is-the-fuxi-liushisi-gua-fangwei-diagram-attributed-to-shao-yong-binary-clarifying-a-consequence-of-its-analogy-with-the-binary-arithmetic-of-leibniz/9BA1DB9CFF13D5BEADCAF8FF954108AC", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Chinese Wikipedia, 'Binary' (二進制): the Chinese rendering of the title of the 1703 article (a pointer, not an independent source)", url: "https://zh.wikipedia.org/wiki/%E4%BA%8C%E8%BF%9B%E5%88%B6", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: legge-translation
+    target: { kind: method, id: iching }
+    title: "Legge's English translation of the Yî King (1882)"
+    kind: history
+    certainty: documented
+    body: |
+      James Legge's English translation, *The Yî King*, was published in 1882 by the Clarendon Press, Oxford, as volume 16 of the *Sacred Books of the East* edited by F. Max Müller; its title page also reads "The Sacred Books of China, the Texts of Confucianism, Part II". It translates the Text (the Judgments and line texts) and all the Appendixes (the Ten Wings). According to Chinese Wikipedia, Legge's *Sacred Books of China* appeared between 1879 and 1891 and include the *Yijing*.
+
+      In his Preface Legge writes that he first wrote out a translation in 1854 and 1855, knowing very little of the scope and method of the book; that in 1870 the manuscript was soaked for a month in the water of the Red Sea; and that in 1874 he began to give the book the long attention it needed and, he believed, found the clue, so that the toil of twenty years before was of no service. What had hidden the nature of the book from him, he says, was that the usual editions place the relevant parts of the Appendixes under each hexagram; he therefore studied the Text by itself, as complete in itself, using the imperial edition of 1715, which keeps it apart.
+
+      The Preface also names the translations that existed: the Latin version of P. Regis and his colleagues (edited by Mohl in 1834), Canon McClatchie's Shanghai version of 1876, and part of the third volume of Zottoli's *Cursus Litteraturae Sinicae* (1880). Legge says he had first followed Regis in being as concise as the Chinese, and that the result was unintelligible; in his own version words that the author's mind supplied are put in parentheses, because a literal rendering is vain.
+
+      Legge's translation is a 19th-century work and in the public domain. His judgments about who wrote each layer and when are his own; see "Who wrote which layer".
+    sources:
+      - { cite: "James Legge, The Yî King (Sacred Books of the East 16, Oxford 1882), Preface (English Wikisource): the translation of 1854 and 1855; the soaking of 1870; the study from 1874", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "I wrote out a translation of the Yî King, embracing both the Text and the Appendixes, in 1854 and 1855", quote_license: public-domain }
+      - { cite: "Same Preface: the earlier translations (Regis, McClatchie, Zottoli); the parentheses; a literal version is vain", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "found that my toil of twenty years before was of no service at all", quote_license: public-domain }
+      - { cite: "Same volume, title pages (English Wikisource): Sacred Books of the East, vol. 16, ed. F. Max Müller, Clarendon Press 1882; 'The Sacred Books of China, the Texts of Confucianism, Part II, the Yî King'", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, 'James Legge' (理雅各): his dates; the volumes of the Sacred Books of China, 1879 to 1891 (a pointer, not an independent source)", url: "https://zh.wikipedia.org/wiki/%E7%90%86%E9%9B%85%E5%90%84", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: authorship-of-the-layers
+    target: { kind: method, id: iching }
+    title: "Who wrote which layer"
+    kind: history
+    certainty: disputed
+    body: |
+      Tradition gives the layers of the *Yijing* to different people. The *Hanshu* catalogue (Ban Gu) says that Fu Xi first made the eight trigrams; that King Wen doubled the six lines and made the upper and lower books; and that Confucius' school made the ten pieces, 彖, 象, 繫辭, 文言, 序卦 and the like, "three sages over three ages". Sima Qian's *Shiji* says in its postface that "Xibo, held at Youli, expounded the Zhouyi" and in the chapter on Confucius that Confucius, late in life, loved the Changes and "put in order the 彖, 繫, 象, 說卦 and 文言". The line texts are commonly given to the Duke of Zhou: Theobald records that Ma Rong and Kong Yingda held the Judgments to be King Wen's and the line texts his son's.
+
+      Doubt about Confucius and the Wings is old. Ouyang Xiu, in the *Yi tongzi wen*, says that not only the *Xici* but everything from the *Wenyan* and *Shuogua* on is "not the work of a sage", and that the many voices in it are not one man's. Zhu Xi disagreed: the *Zhuzi yulei*, a record kept by his pupils, has him say that Ouyang was wrong to hold that the *Xici* is not Confucius' work, because Ouyang had not understood the phrase "set up images to exhaust the meaning".
+
+      Modern scholars differ too. Theobald calls these traditional statements unbelievable and says only that the book was put together over a long time by different groups, the early parts in the late Western Zhou and the final shape in the Warring States. Hon says the Judgments and line texts are allegedly by King Wen and the Duke of Zhou in the 11th century BCE, and that the Wings are seven writings of the 5th to 2nd centuries BCE. Legge (1882) accepts the Text as King Wen's and the Duke of Zhou's, holds that most of the Wings are not Confucius' and finds no evidence that any part is, and dates the Wings probably between 450 and 350 BCE.
+
+      These accounts cannot be joined into one, and this entry gives no verdict.
+    sources:
+      - { cite: "Ban Gu, Hanshu, juan 30, 'Yiwenzhi' (Chinese Wikisource): Fu Xi, King Wen, Confucius' school; 'three sages over three ages'", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "於是重易六爻，作上下篇。孔氏為之彖、象、繫辭、文言、序卦之屬十篇。故曰易道深矣，人更三聖，世歷三古。", quote_license: public-domain }
+      - { cite: "Sima Qian, Shiji, juan 47, 'Kongzi shijia' (Chinese Wikisource): Confucius late in life loved the Changes", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7047", accessed: "2026-11-08", quote: "孔子晚而喜《易》，序彖、繫、象、說卦、文言。讀易，韋編三絕。", quote_license: public-domain }
+      - { cite: "Sima Qian, Shiji, juan 130, 'Taishigong zixu' (Chinese Wikisource): Xibo held at Youli expounded the Zhouyi", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7130", accessed: "2026-11-08", quote: "昔西伯拘羑里，演周易；孔子戹陳蔡，作春秋；屈原放逐，著離騷；左丘失明，厥有國語；", quote_license: public-domain }
+      - { cite: "Ouyang Xiu, Yi tongzi wen, juan 3 (Ouyang Xiu ji, juan 78; Chinese Wikisource): the Xici, Wenyan and Shuogua are not the work of a sage", url: "https://zh.wikisource.org/wiki/%E6%AD%90%E9%99%BD%E4%BF%AE%E9%9B%86/%E5%8D%B7078", accessed: "2026-11-08", quote: "何獨《繫辭》焉，《文言》、《說卦》而下，皆非聖人之作，而眾說淆亂，亦非一人之言也。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Zhuzi yulei, juan 66 (Chinese Wikisource): Zhu Xi's reply to Ouyang Xiu, as recorded by a pupil", url: "https://zh.wikisource.org/wiki/%E6%9C%B1%E5%AD%90%E8%AA%9E%E9%A1%9E/066", accessed: "2026-11-08", quote: "歐公卻說繫辭不是孔子作，所謂「書不盡信，言不盡意」者非。蓋他不會看「立象以盡意」一句。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: 'History of the Text': the traditional ascriptions; Ma Rong and Kong Yingda; 'unbelievable' and the long compilation", reports_dispute: true }
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): the introduction: the statements 'allegedly' by King Wen and the Duke of Zhou; the dates of the Wings", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "James Legge, The Yî King (1882), Preface (English Wikisource): no evidence that any part of the Appendixes is Confucius'; the Text ascribed to King Wen and the Duke of Zhou", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "we had sufficient evidence that the greater part of them was not from Confucius, we had no evidence that any part was his", quote_license: public-domain, reports_dispute: true }
+      - { cite: "James Legge, The Yî King (1882), Introduction, chapter I, section 4 (English Wikisource): the Appendixes probably written between 450 and 350 BCE", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_1", accessed: "2026-11-08", quote: "I do not doubt, however, that they belong to what may be called the Confucian period, and were produced some time after his death, probably between B.C. 450 and 350.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: yarrow-and-coin-dating
+    target: { kind: method, id: iching }
+    title: "When the yarrow-stalk and coin methods began"
+    kind: method
+    certainty: disputed
+    body: |
+      The old texts give no firm date for either way of casting.
+
+      Yarrow stalks: chapter 9 of the *Xici shang* describes the procedure that begins "the number of the great expansion is fifty, of which forty-nine are used". The *Xici* belongs to the Ten Wings, whose date is disputed (see "Who wrote which layer"); Hon notes that this passage is about casting with fifty yarrow stalks. How far back the stalk method can be traced therefore depends on how the *Xici* is dated.
+
+      Coins: the *Chuogeng lu*, as Zhao Yi quotes it, says that people now cast "with coins in place of stalks, for ease of use", but that the beginning "is not known". Zhao Yi, in the *Gaiyu congkao* entry "Coins in place of stalks", first quotes Jia Gongyan's Tang commentary on the *Yili* ("in ancient times they drew on the ground with wood, now they use coins"), which pairs coin patterns with 9, 6, 7 and 8, and concludes that the Tang already used coins. He also quotes the *Ermu ji* on Wang Tingcou summoning a Daoist to divine, where "three coins" are thrown, as a Tang proof. Going back further, Zhao cites the *Zhuzi yulei*, and the Zhu Xi record does say: "people now use three coins in place of counting stalks ... the najia is the learning of Jiao Gan and Jing Fang of the Han", and also "to cast the Changes by throwing coins, setting the hexagram by the sexagenary day, began with Jing Fang". Zhao adds Xiang Pingfu's remark that the *Huozhulin* is Jing Fang's surviving method, and concludes that coin casting began with Jing Fang.
+
+      So there are three positions: the beginning is not known (*Chuogeng lu*); it began with Jing Fang in the Han (Zhu Xi, followed by Zhao Yi); and it was in use by the Tang at the latest (Zhao Yi, reading Jia Gongyan). This entry did not read any Han text itself and gives no verdict on the three.
+    sources:
+      - { cite: "Xici shang, chapter 9 (Chinese Wikisource, Yizhuan): fifty stalks, forty-nine used; dividing, hanging one, counting by fours, the remainders", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E7%B9%AB%E8%BE%AD%E4%B8%8A", accessed: "2026-11-08", quote: "大衍之數五十，其用四十有九，分而為二以象兩，掛一以象三，揲之以四以象四時，歸奇於扐以象閏，五歲再閏，故再扐而後掛。", quote_license: public-domain }
+      - { cite: "Zhuzi yulei, juan 66 (Chinese Wikisource): coins in place of stalks; najia as the learning of Jiao Gan and Jing Fang (recorded by Kexue)", url: "https://zh.wikisource.org/wiki/%E6%9C%B1%E5%AD%90%E8%AA%9E%E9%A1%9E/066", accessed: "2026-11-08", quote: "今人以三錢當揲蓍，不能極其變，此只是以納甲附六爻。納甲乃漢焦贛京房之學。", quote_license: public-domain }
+      - { cite: "Same: 'to cast the Changes by throwing coins ... began with Jing Fang' (recorded by Lin)", url: "https://zh.wikisource.org/wiki/%E6%9C%B1%E5%AD%90%E8%AA%9E%E9%A1%9E/066", accessed: "2026-11-08", quote: "南軒家有真蓍，云：「破宿州時得之。」又曰：「卜易卦以錢擲，以甲子起卦，始於京房。」", quote_license: public-domain }
+      - { cite: "Zhao Yi, Gaiyu congkao, juan 30, entry 'Yi qian dai shi' (Chinese Wikisource): the Chuogeng lu: 'the beginning is not known'; Jia Gongyan; the Ermu ji; the Zhuzi yulei; Xiang Pingfu", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "《輟耕錄》云：今人卜卦，以錢代蓍，便於用也。然不詳所始。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Same entry: Zhao Yi quotes Jia Gongyan's commentary on the Yili and the Ermu ji", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "按賈公彥《儀禮疏》云：古者用木畫地，今則用錢，以三少為重錢，重錢則九也；三多為交錢，交錢則六也；", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): Xici 1.8 on casting with fifty yarrow stalks; the dates of the Wings", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
