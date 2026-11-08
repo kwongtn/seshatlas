@@ -1,0 +1,222 @@
+# English glossary of rune terms, scope runes. Each entry says what a word names, never what a rune means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: runes-glossary
+locale: en
+terms:
+  runes:rune:
+    term: "Rune"
+    aliases: [ "runic letter", "runic character" ]
+    short: "A letter of the runic alphabets, the script Germanic-language speakers used for centuries. The English word comes from Old Norse rún, which meant a secret and also writing."
+    body: |
+      A rune is a character of one of the runic alphabets, the script used to write Germanic languages, especially in Scandinavia and Britain. Each rune is a letter with a sound and a traditional name. A runic alphabet as a whole is called a futhark; the best known are the Elder Futhark, with 24 runes, and the Younger Futhark, with 16.
+
+      Dictionary.com traces the English word to Old Norse *rún*, recorded there as "secret, writing, runic character".
+
+      The deck pack of this app, *elder-futhark*, holds the 24 runes of the Elder Futhark in three groups of eight, plus an optional blank rune.
+    see: [ runes:futhark, runes:elder-futhark, runes:rune-name, runes:aett ]
+    sources:
+      - { cite: "Dictionary.com, entry 'rune' (Random House Unabridged and Collins English Dictionary text): the characters of the ancient Germanic alphabets; the derivation from Old Norse rún, 'secret, writing, runic character'", url: "https://www.dictionary.com/browse/rune", accessed: "2026-11-08" }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): the Runic script as the writing of the Germanic, Scandinavian and Anglo-Saxon areas; the futhark with 24 runes and the younger futhark with 16", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 1: the Runic alphabet as the native script of the Teutonic peoples, in its original form of 24 letters", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "In its original form the Runic alphabet consisted of 24 letters", quote_license: public-domain }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: deck.yaml (24 runes in three aettir plus the optional blank rune)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:futhark:
+    term: "Futhark"
+    aliases: [ "fuþark", "futharc" ]
+    short: "The name of the runic alphabet, made from the sounds of its first six runes: f, u, th, a, r, k. The Elder Futhark, the Younger Futhark and the English futhorc are three such alphabets."
+    body: |
+      The word is put together from the sound values of the first six runes in their usual order, ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ, written f, u, þ, a, r, k. The Unicode Standard explains the name in the same way.
+
+      The English row is called the futhorc. Dictionary.com gives the fourth of the first six letters of the Old English and Scandinavian rows as a or o, and describes the futhorc as the variant used by speakers of Old English and Old Frisian.
+
+      Spellings vary: futhark, fuþark, futharc.
+    see: [ runes:elder-futhark, runes:younger-futhark, runes:rune ]
+    sources:
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): the runic alphabet is known as the futhark from the name of its first six letters", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'futhark' (Random House Unabridged and Collins English Dictionary text): so called from the first six letters of the Old English and Scandinavian runic alphabets (f, u, th, a or o, r, k); the explanation section names the older and younger futhark and the futhorc", url: "https://www.dictionary.com/browse/futhark", accessed: "2026-11-08" }
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), figure 'The Runic Alphabet' before the Introduction: the rows of the earliest inscriptions, of the Anglo-Saxon poem and of the Scandinavian poems", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:elder-futhark:
+    term: "Elder Futhark"
+    aliases: [ "Older Futhark", "Old Futhark", "Elder Fuþark" ]
+    short: "The original runic alphabet, of 24 runes in a fixed order. It is often counted off in three groups of eight, the aettir. This app's built-in rune deck is the Elder Futhark."
+    body: |
+      The Elder Futhark is the 24-rune row that Dickins (1915) calls the original form of the runic alphabet. The Unicode Standard calls it the old futhark, and other writers say Older Futhark. "Elder" is the word of this app and of Dictionary.com, which sets it against the Younger Futhark.
+
+      Its runes have a fixed order. In the pack of this app they are numbered 1 to 24 in that order and grouped in three aettir of eight. The rune names in common use today are reconstructions (see Rune name).
+
+      Its evidence is inscriptions, not manuscripts (see Inscription). No date is given here.
+    see: [ runes:futhark, runes:younger-futhark, runes:aett, runes:rune-name, runes:inscription ]
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 1: in its original form the Runic alphabet had 24 letters", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "In its original form the Runic alphabet consisted of 24 letters", quote_license: public-domain }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): the original old futhark of 24 runes, usually transliterated in the futhark order", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'futhark' (Random House Unabridged and Collins English Dictionary text): the explanation section: 'two versions of the futhark: the older and the younger'; the Elder Futhark named as such", url: "https://www.dictionary.com/browse/futhark", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Elder Futhark': the alternative names Older Futhark, Old Futhark and Pan-Germanic Futhark; 24 runes, often in three groups of eight (a pointer, read as wikitext)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: deck.yaml (name, 24 numbered runes, aett of each rune)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:younger-futhark:
+    term: "Younger Futhark"
+    aliases: [ "Younger Fuþark" ]
+    short: "The shorter runic alphabet of Scandinavia, with 16 runes, developed from the 24-rune Elder Futhark. The rune deck of this app does not include it."
+    body: |
+      In Scandinavia the 24 runes were reduced to 16. Dickins writes that by the ninth century no more than sixteen were left, and gives a ninth-century manuscript, the Abecedarium Nordmannicum (Codex Sangallensis 878), as the earliest example of the sixteen-letter alphabet. The Unicode Standard says that nine of the 16 runes exist in two forms, called long-branch and short-twig, and that an inscription as a rule uses only one of them.
+
+      The Norwegian and Icelandic rune poems go through these 16 runes (see Rune poem). The division into aettir was kept in Scandinavia even after the row no longer held three sets of eight (Gundarsson).
+    see: [ runes:futhark, runes:elder-futhark, runes:rune-poem, runes:aett ]
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 4 and Appendix p. 34: the Scandinavian alphabet cut to sixteen letters by the ninth century; the Abecedarium Nordmannicum (Codex Sangallensis 878) as the earliest example", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08" }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): the simplified younger futhark of only 16 runes; long-branch and short-twig forms for 9 of the 16", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Kveldulf Gundarsson, Teutonic Magic (St. Paul: Llewellyn, 1990), read in the 2002 electronic edition, p. 96: the division of the futhark into aettir kept after it was reduced to the Younger form" }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: ATTRIBUTION.md, 'Known gaps': the Younger Futhark and Anglo-Saxon runes are not included" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:aett:
+    term: "Aett"
+    aliases: [ "ætt", "aettir", "ættir" ]
+    short: "One of the three groups of eight runes into which the Elder Futhark is divided; the plural is aettir. This app names them after the first rune of each: Freyr's, Hagal's and Tyr's aett."
+    body: |
+      The Elder Futhark is counted off in three rows of eight runes, and each row is an aett (Old Norse ætt; plural aettir). In this app's deck pack the first aett, freyr, runs from Fehu to Wunjo (runes 1 to 8), the second, hagal, from Hagalaz to Sowilo (9 to 16), and the third, tyr, from Tiwaz to Othala (17 to 24). The blank rune belongs to none.
+
+      Dickins gives the Icelandic names Freys ætt, Hagals ætt and Tys ætt, taken from the first letter of each group. Gundarsson also names the groups after their first rune, but calls the first Freyja's aett and lists Heimdall's aett beside Hagal's. What the groups were first called is not known (English Wikipedia).
+
+      The word itself is disputed. Zoëga gives ætt as family. Dickins says the names were understood as Frey's family but thinks it more probable that ætt comes from átta, eight, so that it first meant a set of eight; Gundarsson writes that it may mean either eights or families. A sixth-century bracteate from Vadstena shows the three-part division (Dickins; English Wikipedia).
+    see: [ runes:elder-futhark, runes:younger-futhark, runes:blank-rune ]
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 2: the three sets styled in Icelandic Freys ætt, Hagals ætt and Tys ætt from their initial letters F, H, T; ætt probably from átta, 'eight'; the Vadstena bracteate", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "The alphabet was divided into three sets", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Kveldulf Gundarsson, Teutonic Magic (St. Paul: Llewellyn, 1990), read in the 2002 electronic edition, pp. 14 and 96 to 97: aettir as 'eights' or 'families'; Freyja's aett, Hagal's or Heimdall's aett, the aett of Tiwaz", reports_dispute: true }
+      - { cite: "Geir T. Zoëga, A Concise Dictionary of Old Icelandic (Oxford: Clarendon Press, 1910; public domain), entry ætt (read as scanned text): family, extraction", url: "https://archive.org/details/zoegaaconcisedictionaryofold", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Elder Futhark': three groups of eight, each called an ætt; 'what the groups were originally called remains unknown'; the Vadstena and Mariedamm bracteates (a pointer, read as wikitext)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: deck.yaml (correspondences.aett: freyr, hagal, tyr) and the web catalog (chooser.aett)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:merkstave:
+    term: "Merkstave"
+    aliases: [ "murkstave", "reversed rune" ]
+    short: "The label this app uses for a rune laid reversed. It is a modern word of rune-casting. The sources read call upright and reversed reading a modern practice, and writers disagree about it."
+    body: |
+      In rune-casting a rune that lies upside down is called merkstave, and one that lies the right way up is upright. The Elder Futhark deck of this app labels the two orientations Upright and Merkstave.
+
+      The site RunicHub says that practitioners use the word in two ways: for a rune that appears upside down, and more widely for any rune, including runes that look the same turned over. It explains the word as dark stave, from Old Norse myrkr, dark, and stafr, stave or letter; Zoëga lists both words. No dictionary or scholarly source for the word itself was found.
+
+      The practice is modern. The Runeworker blog writes that how runes were used for divination is not known historically. Gundarsson (1990) holds that reversal means nothing in itself: runes were written right to left, left to right and back and forth, and reversal with a meaning would make bind-runes hard to make. The Unicode Standard notes that characters in inscriptions are sometimes mirrored or upside down.
+    see: [ runes:non-reversible, runes:inscription ]
+    sources:
+      - { cite: "RunicHub, 'Reversed Runes: Merkstave Meanings and How to Read Them' (a commercial practitioner site): merkstave as a modern term for a reversed rune, also used more widely; reading upright and reversed as a modern practice", url: "https://www.runichub.com/post/reversed-runes-meaning", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Kveldulf Gundarsson, Teutonic Magic (St. Paul: Llewellyn, 1990), read in the 2002 electronic edition, pp. 69 to 70 (section on sowilo): reversal does not change a rune's being; the old rune-workers wrote in both directions; bind-runes would be hard to make if reversal had a meaning", reports_dispute: true }
+      - { cite: "Runeworker blog, 'Runes and Reversals' (24 January 2010; a practitioner): historically it is not known how runes were used for divination; reversed meanings are a contemporary technique", url: "https://blottytinesrunemagic.blogspot.com/2010/01/runes-and-reversals.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): direction of writing; characters appearing in mirror image or upside down in inscriptions", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Geir T. Zoëga, A Concise Dictionary of Old Icelandic (Oxford, 1910; public domain), entries myrkr ('dark') and stafr ('written letter, stave')", url: "https://archive.org/details/zoegaaconcisedictionaryofold", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: deck.yaml (orientation_model labels upright and reversed: Upright, Merkstave) and SPEC 7.5" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:non-reversible:
+    term: "Runes that cannot be reversed"
+    aliases: [ "non-reversible rune", "symmetric rune", "immutable rune" ]
+    short: "Runes whose shape looks the same turned half a turn, so they have no reversed form. Nine of the 24 in this deck: Gebo, Hagalaz, Nauthiz, Isa, Jera, Eihwaz, Sowilo, Ingwaz and Dagaz."
+    body: |
+      In this app's deck pack nine runes are marked as not reversible: Gebo, Hagalaz, Nauthiz, Isa, Jera, Eihwaz, Sowilo, Ingwaz and Dagaz. Each looks the same turned half a turn, so the app offers no reversed position for it. Othala looks different upside down and stays reversible.
+
+      The Runeworker blog names the same nine and says that Edred Thorsson treats them as the immutable runes; it adds that the count is higher when Anglo-Saxon runes are included. Another site says that only 15 of the 24 Elder Futhark runes can be reversed.
+    see: [ runes:merkstave, runes:elder-futhark ]
+    sources:
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: deck.yaml (reversible: false on nine runes) and ATTRIBUTION.md; SPEC 7.5; web catalog wizard.notReversible" }
+      - { cite: "Runeworker blog, 'Runes and Reversals' (24 January 2010; a practitioner): runes that look the same turned 180 degrees; the nine 'immutable' runes in Thorsson's work; more when Anglo-Saxon runes are added", url: "https://blottytinesrunemagic.blogspot.com/2010/01/runes-and-reversals.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "RunicHub, 'Reversed Runes' (a commercial practitioner site): only 15 of the 24 Elder Futhark runes can be reversed; the other nine look the same either way up", url: "https://www.runichub.com/post/reversed-runes-meaning", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:rune-poem:
+    term: "Rune poem"
+    aliases: [ "runic poem", "rune poems" ]
+    short: "A medieval poem that goes through a runic alphabet one rune at a time, a stanza each. Dickins edits three: Anglo-Saxon, Norwegian and Icelandic. None is about the Elder Futhark."
+    body: |
+      The Anglo-Saxon poem has 29 stanzas, one for each rune of the English alphabet, with the rune and its name at the head of the stanza. It survives through a printed copy by Hickes of 1705, because the manuscript burned in 1731. The Norwegian poem, in short couplets, and the Icelandic poem, in sixteen stanzas, go through the sixteen runes of the Scandinavian alphabet, the Younger Futhark. English Wikipedia names a fourth, a Swedish poem; it was not read for this entry.
+
+      None of them is about the Elder Futhark, which has no rune poem of its own. They matter to it because they record rune names, centuries after the Elder Futhark inscriptions (see Rune name).
+    see: [ runes:younger-futhark, runes:rune-name ]
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction pp. 6 to 8: the Anglo-Saxon poem of 29 stanzas (Hickes, 1705; manuscript burned 1731), the Norwegian poem in couplets, the Icelandic poem of sixteen stanzas", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08", quote: "It consists of short stanzas, 29 in all", quote_license: public-domain }
+      - { cite: "Bruce Dickins, translation of the Norwegian rune poem, on English Wikisource ('Rune poems', 1915 translation): sixteen runes, one couplet each", url: "https://en.wikisource.org/wiki/Rune_poems", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Rune poem': the four surviving poems (Anglo-Saxon, Norwegian, Icelandic, Swedish); Icelandic and Norwegian list 16 Younger Futhark runes, the Anglo-Saxon 29 (a pointer, read as wikitext)", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:rune-name:
+    term: "Rune name"
+    aliases: [ "rune names", "reconstructed names" ]
+    short: "The name a rune carries, such as Fehu for ᚠ. The Elder Futhark names in common use are scholars' reconstructions, worked back from names recorded in later sources."
+    body: |
+      Each rune most probably had a name, and the sound of a rune is in most cases the first sound of its name: Fehu begins with f (English Wikipedia). The names recorded in the sources read for this entry come from later texts: the Anglo-Saxon rune poem for the English row, the Norwegian and Icelandic poems for the Scandinavian one, and a list of Scandinavian names in a ninth-century manuscript (Dickins).
+
+      The forms printed for the 24 Elder Futhark runes, such as fehu, uruz and thurisaz, are therefore reconstructions: linguists work out the Proto-Germanic form from the later names. Scholarly books mark such forms with an asterisk to show that they are not attested. For two runes, thurisaz and algiz, even the reconstruction is uncertain.
+
+      The deck pack of this app says that its names are the reconstructed Proto-Germanic names in common use. Spellings of one name differ between books.
+    see: [ runes:proto-germanic, runes:rune-poem, runes:elder-futhark ]
+    sources:
+      - { cite: "English Wikipedia, 'Elder Futhark', 'Rune names': each rune probably had a name; the Old English poem keeps the names of 24 runes; reconstructed Common Germanic names; thurisaz and algiz excepted; the asterisk marks unattested forms (citing R. I. Page, 2005) (a pointer, read as wikitext)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction pp. 6 to 8 and the Appendix (p. 34): rune names in the Anglo-Saxon, Norwegian and Icelandic poems and in the ninth-century Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08" }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): character names based on the 'sometimes several traditional names' of each rune", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: ATTRIBUTION.md: the rune names are the reconstructed Proto-Germanic names in common use" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:inscription:
+    term: "Inscription"
+    aliases: [ "runic inscription" ]
+    short: "Writing cut into a hard surface such as stone, metal or wood. The Unicode Standard counts some 6,000 known runic inscriptions."
+    body: |
+      A dictionary defines an inscription as a record cut, impressed, painted or written on stone, brick, metal or another hard surface. Runic inscriptions are texts in runes. Dickins names a brooch from Charnay, a lance-shaft from Kragehul, the Golden Horn of Gallehus, coins and the Franks Casket, besides memorial stones.
+
+      The Unicode Standard says that some 6,000 runic inscriptions are known and that they are an indispensable source of information about the development of the Germanic languages. It adds that runes were written left to right, right to left, back and forth, or following the outline of the object, and that characters sometimes appear in mirror image or upside down.
+    see: [ runes:elder-futhark, runes:merkstave ]
+    sources:
+      - { cite: "Dictionary.com, entry 'inscription' (Random House Unabridged and Collins English Dictionary text): a record cut, impressed, painted or written on stone, brick, metal or other hard surface", url: "https://www.dictionary.com/browse/inscription", accessed: "2026-11-08" }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): some 6,000 known runic inscriptions as an indispensable source for the Germanic languages; runes written in either direction, following the object, mirrored or upside down", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction pp. 1 to 4: examples of early inscriptions (the Charnay brooch, the Kragehul lance-shaft, the Golden Horn of Gallehus, coins, the Franks Casket, memorial stones)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:proto-germanic:
+    term: "Proto-Germanic"
+    aliases: [ "Common Germanic" ]
+    short: "The unrecorded language from which the Germanic languages descend. Its words are rebuilt from later languages, and the Elder Futhark rune names are given in reconstructed forms of it."
+    body: |
+      Proto-Germanic was spoken before anything was written in it. Dictionary.com calls it the unattested prehistoric parent language of the Germanic languages. Because no text survives, its words are rebuilt from the later languages and are printed with an asterisk.
+
+      Dickins describes the language of the early runic inscriptions as the common ancestor of English and Scandinavian; it still keeps the full inflections and is more primitive than the Gothic of Wulfila. English Wikipedia uses the name Common Germanic when it lists the reconstructed rune names.
+    see: [ runes:rune-name, runes:elder-futhark ]
+    sources:
+      - { cite: "Dictionary.com, entry 'Proto-Germanic' (Random House Unabridged and Collins English Dictionary text): the unattested prehistoric parent language of the Germanic languages; the prehistoric unrecorded language that was the ancestor of all Germanic languages", url: "https://www.dictionary.com/browse/proto-germanic", accessed: "2026-11-08" }
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), Introduction p. 2: the language of the earliest inscriptions as the common ancestor of English and Scandinavian, more primitive than Gothic", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Elder Futhark', section 'Rune names': reconstructed names in Common Germanic; an asterisk marks unattested reconstructions (a pointer, read as wikitext)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:transliteration:
+    term: "Transliteration"
+    aliases: [ "transliterated sound", "rune letter" ]
+    short: "Writing a rune as a Latin letter. The deck pack gives each rune one (ᚠ is f); three use special letters: þ for Thurisaz, ï for Eihwaz and ŋ for Ingwaz."
+    body: |
+      Scholars write runic texts in Latin letters so that they can be read and printed. The Unicode Standard says that the 24 Elder Futhark runes are usually transliterated in one way, a letter each, in the futhark order; the deck pack of this app has the same letters in its sound column.
+
+      Most are plain Latin letters. Three are not: þ (thorn) for Thurisaz, ï for Eihwaz and ŋ for Ingwaz. Algiz is written z in the pack; English Wikipedia gives z or ʀ for it. A letter is not the sound itself: English Wikipedia lists the transliteration and the phoneme in separate rows, and gives þ the values θ or ð. The rune chooser of the app accepts a name, a glyph or one of these letters.
+    see: [ runes:elder-futhark, runes:rune-name ]
+    sources:
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): the original 24 runes 'are usually transliterated in this way', in the futhark order", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Elder Futhark': the table of runes with their common transliteration and phoneme; z or ʀ for algiz; þ as θ or ð (a pointer, read as wikitext)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: deck.yaml (correspondences.sound) and ATTRIBUTION.md (checked against the transliteration row of English Wikipedia); web catalog chooser.placeholder.runes" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  runes:blank-rune:
+    term: "Blank rune"
+    aliases: [ "Blank (Wyrd)", "Wyrd" ]
+    short: "A rune with nothing cut on it, found in some modern rune sets. It is not part of the historical alphabet. The app's deck lists it as an optional extra, without a number."
+    body: |
+      The historical Elder Futhark has 24 runes (Dickins; the Unicode Standard). A blank rune is not one of them. English Wikipedia says that modern authors such as Ralph Blum sometimes include one in their sets, and that some were made to stand in for a lost rune.
+
+      In this app's deck pack the blank rune, labelled Blank (Wyrd), is tagged optional. It has no number, no glyph and no sound, and is listed among the deck's extras. The pack's attribution notes call it a modern addition found in many commercial rune sets.
+    see: [ runes:elder-futhark, runes:aett ]
+    sources:
+      - { cite: "English Wikipedia, 'Runic magic': modern authors such as Ralph Blum sometimes include a blank rune in their sets; some were made to replace a lost rune (citing Blum, 2000, pp. 133 to 134) (a pointer, read as wikitext)", url: "https://en.wikipedia.org/wiki/Runic_magic", accessed: "2026-11-08" }
+      - { cite: "The Unicode Standard 15.0, section 8.7 'Runic' (pp. 353 to 355): the original old futhark contained 24 runes", url: "https://www.unicode.org/versions/Unicode15.0.0/ch08.pdf", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark: ATTRIBUTION.md ('The blank rune' is optional and not part of the historic alphabet) and deck.yaml (structure.extras, tags: optional)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
