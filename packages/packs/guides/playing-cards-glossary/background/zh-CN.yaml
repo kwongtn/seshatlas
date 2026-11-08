@@ -1,0 +1,155 @@
+# 扑克牌背景（简体中文）：历史与来源。每条只讲出处与经过，不讲牌或花色的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草，先看中文古籍与中文资料，不是英文逐字翻译；没有找到中文来源的地方，西文人名、书名和机构名保留原文。全部为草稿，待人工审定。
+schema: seshatlas/guide-background/v1
+guide: playing-cards-glossary
+locale: zh-CN
+entries:
+
+  - id: arrival-in-europe
+    target: { kind: deck, id: playing-cards-52 }
+    title: "扑克牌最早在欧洲什么时候出现"
+    kind: history
+    certainty: documented
+    body: |
+      扑克牌在欧洲的文字记录从 14 世纪 70 年代开始。The World of Playing Cards 是一个藏家网站，列出了它的资料来源；它说，大约 1370 到 1380 年间，库存清单、法令、城市编年史和账簿中同时出现一批提到纸牌的记载，主要在比利时、德国、西班牙和意大利，随后很快就有了禁令和管理规定。牌戏史学者 Thierry Depaulis 写道，纸牌是在 14 世纪下半叶传到欧洲的。那份综述里有两件特别突出：一件是 1371 年的一部加泰罗尼亚语押韵词典，里面有 *naip* 一词，这个词只指纸牌；另一件是一位名叫 John 的多明我派（Dominican）修士 1377 年在巴塞尔写的论文，别的作者称他 John of Rheinfelden。这是已知最早的纸牌描述。它说的牌组共 52 张：四位国王，每位带两名元帅，每个花色另有十张数字牌。同一份文本还提到有王后的牌组，或有五、六位国王的牌组；综述转述 Michael Dummett 的看法，认为这些部分可能是后来的抄写者加上的。
+
+      更早的来路是重建出来的，不是文献。综述和国际扑克牌协会（IPCS）都说，纸牌是从伊斯兰世界传到南欧的；意大利语的 *naibi* 和西班牙语的 *naipes* 被联系到阿拉伯语的 *na'ib*，那是马穆鲁克牌上出现的一个宫廷头衔。IPCS 把传入时间定在大约 1350 年；读过的其他来源，没有一份指出 1370 年代以前的文件，综述还提到 Petrarch、Boccaccio 和 Chaucer 都没有写到纸牌。各来源给佛罗伦萨禁止 *naibbe* 游戏的那份法令的日期也不一样（一处是 1375 年 3 月 23 日，另一处是 1376 年），所以这里不给日期。
+    sources:
+      - { cite: "The World of Playing Cards，“Early History of Playing Cards & Timeline”（1996，2025 年更新）：1370 至 1380 年前后的一批记载；1371 年的加泰罗尼亚语 “naip”；1377 年巴塞尔和所描述的牌组；Dummett 关于后来抄写者的说法；没有写到纸牌的作家", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: Introduction into Europe”：伊斯兰纸牌约 1350 年传入南欧；约 1377 年的瑞士记载", url: "https://i-p-c-s.org/faq/history_3.php", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Thierry Depaulis，“Cartomancie”，《Encyclopaedia Universalis》（免费开头）：纸牌 14 世纪下半叶传到欧洲", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "René Alleau，“Cartes à jouer”，《Encyclopaedia Universalis》（免费开头）：法国文献自 1370 年起提到纸牌；佛罗伦萨执政团 1375 年 3 月 23 日的法令", url: "https://www.universalis.fr/encyclopedie/cartes-a-jouer/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: suits-by-region
+    target: { kind: deck, id: playing-cards-52 }
+    title: "花色符号及其在各地的变化"
+    kind: history
+    certainty: documented
+    body: |
+      各地的花色符号不同，如今国际通行的这四种出现得相当晚。现存最古老的一副牌藏在伊斯坦布尔的 Topkapi 博物馆，来自马穆鲁克王朝的埃及，国际扑克牌协会（IPCS）把它定在 1500 年以前。牌分四个花色：钱币、杯、剑和马球棍，每个花色十张数字牌、三张宫廷牌，宫廷牌上是写着等级的花色符号，不是人像。纸牌传到南欧时，这四种符号保留下来，欧洲人不熟悉的马球棍被改成权杖、短棒或棍棒（IPCS）。这就是意大利和西班牙牌的拉丁花色。德国的制牌者另造了自己的花色，最后定为绿叶、红心、栎果和铃铛（IPCS）；Pagat 还提到一种瑞士体系。
+
+      红心、方块、梅花、黑桃是法国制牌者引入的：IPCS 说在 1470 年前后，Pagat 说在 15 世纪后期。法国人称这四个符号为矛头、心、三叶草和方块（IPCS）。Pagat 认为，IPCS 也认同，印刷简便是它们流行的原因：这些符号是黑红两色的平面图形，可以用镂空模板刷印，而较早的符号要刻木版。国际通行的标准牌用的是英国图样，英国图样又来自鲁昂的图样（Pagat；IPCS）；在仍通行其他花色体系的地方，这四种花色的牌被称为“法国牌”（Pagat）。
+    sources:
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: Early Middle East Cards”：Topkapi 牌组，来自 1500 年以前的马穆鲁克埃及；钱币、杯、剑、马球棍；十张数字牌和三张宫廷牌", url: "https://i-p-c-s.org/faq/history_2.php", accessed: "2026-11-08" }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: Introduction into Europe”：马球棍改为权杖、短棒或棍棒", url: "https://i-p-c-s.org/faq/history_3.php", accessed: "2026-11-08" }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: German cards”：绿叶、红心、栎果、铃铛", url: "https://i-p-c-s.org/faq/history_4.php", accessed: "2026-11-08" }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: French cards”：约 1470 年创出的黑桃、红心、梅花、方块；法语名称；模板刷印；鲁昂", url: "https://i-p-c-s.org/faq/history_6.php", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com，“Games played with French suited cards”（2000，2010）：法国花色于 15 世纪后期引入；比拉丁、德式和瑞士体系更易印刷；国际通行牌采用英国图样，英国图样来自鲁昂", url: "https://www.pagat.com/class/french.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: joker-from-euchre
+    target: { kind: deck, id: playing-cards-52 }
+    title: "鬼牌：美国人加进牌组的一张牌"
+    kind: history
+    certainty: documented
+    body: |
+      鬼牌不是欧洲人的发明。Pagat.com 的 John McLeod 写道，它是 19 世纪中叶在美国发明的，作为 Euchre 一种玩法里最大的王牌，即“best bower”；后来被 poker、rummy 等游戏借去，当作可以替代任何牌的百搭牌。国际扑克牌协会（IPCS）讲的是同一个故事：美国人在 Euchre 的牌组里加了一张比两张 bower 都大的牌，叫 Imperial Bower 或 Best Bower。*bower* 一词来自德语 *Bauer*，意思是农夫，也是 J 的一个叫法（Pagat；The World of Playing Cards）。
+
+      各来源对年代说法不一。Pagat 的 Euchre 页面说鬼牌是 19 世纪 50 年代加进去的。The World of Playing Cards 说，美国的 Euchre 玩家在 19 世纪 60 年代的某个时候加了这张额外的王牌，1863 年前后首次出现在美国的牌组里，1880 年前后传到英国的牌组；一家英国厂商在 19 世纪 70 年代已在为美国市场生产带鬼牌的牌组。
+
+      名称的来历没有得到证明。IPCS 转述一种新近的说法：Best Bower 又叫“Euchre card”，被误读成“Juker card”，再变成“Joker”；同时指出，带前两种标签的牌都没有找到。IPCS 还说，过去有人以为鬼牌源自塔罗的愚者，但鬼牌出现时塔罗还没有传到美国；The World of Playing Cards 转述 Matt Probert 也不同意这种联系。
+    sources:
+      - { cite: "John McLeod，Pagat.com，“Games played with French suited cards”（2000，2010）“The joker”一节：19 世纪中叶在美国发明，为 Euchre 的“best bower”；后来成为百搭牌", url: "https://www.pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com，“Euchre”（2026 年更新）：Euchre 19 世纪初传到美国，鬼牌于 19 世纪 50 年代为它而加入牌组；“Bower”来自德语 “Bauer”", url: "https://www.pagat.com/euchre/euchre.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "国际扑克牌协会（IPCS），“Joker”：Euchre 的 Best Bower 或 Imperial Bower；“Euchre card”与“Juker card”的说法；不是欧洲的发明", url: "https://www.i-p-c-s.org/wp/joker/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: Other improvements”：过去以为鬼牌源自塔罗的愚者；鬼牌出现时塔罗尚未传入美国", url: "https://i-p-c-s.org/faq/history_9.php", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards，“The Joker Card”：19 世纪 60 年代美国 Euchre 玩家所创；1863 年前后见于美国牌组，1880 年前后见于英国牌组；Matt Probert 论塔罗愚者", url: "https://www.wopc.co.uk/playing-cards/the-joker-card/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: cartomancy-eighteenth-century
+    target: { kind: deck, id: playing-cards-52 }
+    title: "用普通扑克牌占卜：18 世纪"
+    kind: history
+    certainty: documented
+    body: |
+      牌戏史学者 Thierry Depaulis 在《Encyclopaedia Universalis》里写道，纸牌占卜并不古老：18 世纪下半叶以前几乎找不到它的踪迹，不过这并不排除它出现得稍早一些。他提到 17 世纪末已有供众人聚在一起玩的一问一答式牌戏，多半以爱情为题，看起来像是为后来的占问铺路。最早的明确证词是 Casanova 的，日期是 1765 年，不过他的回忆录是很久以后才写的。Mary K. Greer 是塔罗史学者，她引了这段话：一位年轻女子每天看牌，把牌摆成二十五张的方阵。一幅注明 1770 年的法国版画画的是一位妇人在占卜者的房间里，桌上摊着一副牌；同一年，巴黎出版了第一部用牌占卜的实用论著（见 Etteilla 一条）。
+
+      Depaulis 说，当时用的牌有三类：32 张或 52 张的普通牌、专为占卜设计的牌，以及塔罗。Greer 则列出更早的一些把纸牌和命运联系起来的用法：1505 年一本用到纸牌的德语抽签书，1540 年威尼斯的一本神谕书，1729 至 1750 年一本英国的命运书（书中有“新发明”的用牌法），以及 1791 至 1793 年一本小册子，其中有一章“Card Tossing”，附一个摆成六行、每行九张、末行七张的示例。各来源对纸牌占卜能追溯多远看法不同：Depaulis 认为 18 世纪下半叶以前几乎没有踪迹，Greer 则把这些更早的用法也算了进去。
+    sources:
+      - { cite: "Thierry Depaulis，“Cartomancie”，《Encyclopaedia Universalis》（只读到免费的开头）：18 世纪下半叶以前几乎没有踪迹；一问一答的牌戏；Casanova 1765 年；1770 年的版画；1770 年的 Etteilla；三类牌", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，“Origins of Cartomancy (Playing Card Divination)”（博客，2008，持续更新）：1505 至 1793 年的年表；Casanova 的 25 张方阵（1765）；1791/1793 年的小册子", url: "https://marykgreer.com/2008/04/01/origins-of-divination-with-playing-cards/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: etteilla-1770
+    target: { kind: deck, id: playing-cards-52 }
+    title: "Etteilla 与第一本讲牌占的书"
+    kind: provenance
+    certainty: documented
+    body: |
+      Etteilla 是 Jean-Baptiste Alliette（1738 至 1791）的笔名，他是巴黎的一名版画商。他的《Etteilla, ou manière de se récréer avec un jeu de cartes》（阿姆斯特丹与巴黎，1770）按 Thierry Depaulis 在《Encyclopaedia Universalis》里的说法，是西方最早的纸牌占卜论著，也使 Etteilla 成为已知最早的职业看牌人。书里讲的是普通扑克牌。Depaulis 说，Etteilla 自称用扇形摆法革新了这门技艺；他还说自己很早就掌握了这门技艺：Depaulis 记的是 1757 年，Greer 记的是 1750 年前后，向三位看牌人学的，其中一位来自皮埃蒙特。两个年份都出自 Etteilla 自己的说法。Greer 还指出，他不是最早写这个题目的人，并举出 1769 年一部涉及纸牌占卜的德语著作。
+
+      1781 年，Court de Gébelin 的《Le Monde primitif》第八卷有一章讲塔罗。Etteilla 随后转向塔罗：Depaulis 列出他 1783 至 1786 年的几部书，其中有《Manière de se récréer avec le jeu de cartes nommées tarots》，以及 1789 年为他自己设计、雕版印制的一副塔罗取得的特许。他于 1791 年 12 月 12 日在巴黎去世。国际扑克牌协会（IPCS）则说，占卜者用塔罗的现代做法始于 18 世纪 80 年代，那时法国学者把塔罗的符号解读为古埃及的象形文字。
+    sources:
+      - { cite: "Thierry Depaulis，“Etteilla”，《Encyclopaedia Universalis》（免费开头）：Alliette 的生平；1770 年的论著；1757 年；Court de Gébelin 1781 年；1783 至 1786 年的书；1789 年的塔罗特许；1791 年去世", url: "https://www.universalis.fr/encyclopedie/etteilla/", accessed: "2026-11-08" }
+      - { cite: "Thierry Depaulis，“Cartomancie”，《Encyclopaedia Universalis》（只读到免费的开头）：1770 年的论著；Etteilla 自称发明扇形摆法", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，“Origins of Cartomancy (Playing Card Divination)”（博客，2008，持续更新）：Etteilla 1750 年前后与 1770 年的书；1769 年的德语著作；Court de Gébelin 1781 年与 Etteilla 1783 年的塔罗书", url: "https://marykgreer.com/2008/04/01/origins-of-divination-with-playing-cards/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: Tarocco”：占卜者用塔罗的现代做法始于 18 世纪 80 年代", url: "https://i-p-c-s.org/faq/history_5.php", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: calendar-numerology-claims
+    target: { kind: deck, id: playing-cards-52 }
+    title: "52 张牌对应 52 个星期：一个故事，不是出处"
+    kind: culture
+    certainty: documented
+    body: |
+      民间常说：52 张牌代表一年的 52 个星期，四个花色代表四季，一个花色的 13 张牌代表一个季节的 13 个星期，12 张人头牌代表 12 个月，全部点数代表 365 天。这是套在一副早已存在的牌上的数字说法；读过的来源都没有把它当作牌组这样构成的原因。
+
+      就来源所示，这类说法最早都是笑话。Chatto（1848）收了一本小册子《The Perpetual Almanack; or Gentleman-soldier's Prayer Book》：一名士兵在教堂里被发现拿着纸牌，对市长说，一副牌的点数、张数和墩数分别是 365、52 和 13，“如同一年的天数、星期数和月数”；他还收了另一本小册子，其中一名仆人说四个花色对应一年的四个季度。国际扑克牌协会（IPCS）把士兵的故事追到一则抄自纽卡斯尔报纸的记载（1776 年 8 月 10 日）和 1778 年布鲁塞尔的一份印刷品。IPCS 还指出，52 张牌上的点数加起来是 232，不是 365，而且印出来的小册子里士兵自己承认了这个错误。
+
+      52 张的牌组比这些故事早得多：1377 年巴塞尔的一篇论文就描述了它，同时还描述了其他张数的牌组；各花色也各有自己的来历（见花色一条）。中文维基百科重复了这些日历对应，并把鬼牌说成闰年多出的日子，没有写明出处。
+    sources:
+      - { cite: "W. A. Chatto, Facts and Speculations on the Origin and History of Playing Cards（伦敦，1848）第五章 “The Morality of Card-Playing”：士兵的小册子（Perpetual Almanack），追到 1778 年布鲁塞尔的一份小册子", url: "https://www.gutenberg.org/cache/epub/45584/pg45584.txt", accessed: "2026-11-08", quote: "When I count how many cards there are in a pack, I find there are fifty-two; there are so many weeks in a year.", quote_license: public-domain }
+      - { cite: "W. A. Chatto, Facts and Speculations（1848）第五章：小册子 “A New Game at Cards, between a Nobleman in London and one of his Servants”", url: "https://www.gutenberg.org/cache/epub/45584/pg45584.txt", accessed: "2026-11-08", quote: "The four suits answer to the four quarters of the year; there are thirteen cards in each suit, and thirteen weeks in each quarter", quote_license: public-domain }
+      - { cite: "国际扑克牌协会（IPCS），“Connecting a deck of cards with the Bible”：IPCS 所知最早的来源（达勒姆大学图书馆手稿，抄自 1776 年 8 月 10 日的纽卡斯尔报纸）；点数的计算；小册子对错误的承认", url: "https://www.i-p-c-s.org/wp/connecting-a-deck-of-cards-with-the-bible/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards，“Early History of Playing Cards & Timeline”：1377 年巴塞尔的论文及其 52 张的牌组，另有多至 60 张的变体", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“扑克牌”条“象徵”一节（仅作线索，wikitext）：日历对应的说法，没有出处", url: "https://zh.wikipedia.org/wiki/%E6%89%91%E5%85%8B%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: chinese-origin-claims
+    target: { kind: deck, id: playing-cards-52 }
+    title: "扑克牌起源于中国吗？各来源说法不一"
+    kind: history
+    certainty: disputed
+    body: |
+      有的来源认为纸牌起源于中国；就读过的来源看，早期中文文献说明了什么，各家看法不同。
+
+      先看中文文献。欧阳修（1007 至 1072）在《归田录》里说，叶子格从唐代中期以后就有，唐人藏书原用卷轴，后来出现了“叶子”，样子像今天的册子；骰子格本是供查检用的，所以也写在叶子上，因而得名。照这段话，叶子格是一种骰子格，是一份查检骰点的图表，写在折叠成页的册子上。《辽史·穆宗本纪》记应历十九年春正月，甲午日，穆宗“与群臣为叶格戏”；英文资料把这件事说成发生在除夕，辽史这段文字只写了正月和日期。赵翼《陔餘丛考》则认为唐代的叶子格就是纸牌：“则纸牌之戏，唐已有之”。
+
+      再看西方的说法。国际扑克牌协会（IPCS）说，文献表明公元 1000 年以前中国已有纸牌，是像骨牌一样的窄纸条，也有以铜钱为花色的“钱牌”。The World of Playing Cards 引了 Thomas F. Carter（1931）的话：几乎可以肯定纸牌和骨牌都起源于中国，并把《辽史》的这条记载（969 年）算作中国纸牌最早的确切日期；但同一份综述也指出，早期文献里的“叶子”显然指的是骨牌或类似骨牌的牌。Chatto（1848）记了 1678 年出版的一部中文字书，他拼作 *Ching-tsze-tung*（中文书名没有核对），书中说点子牌（他拼作 Teen-tsze-pae）创于 Seun-ho 在位时的 1120 年。另有看法把目光投向别处：Chatto 引了 Leber，认为中国人更可能是从印度得到最早的牌；一篇转述 Michael Dummett 的网页则认为，马穆鲁克牌来自印度的 ganjifa。
+    sources:
+      - { cite: "欧阳修《归田录》卷二（四库全书本，中文维基文库）：叶子格自唐中世以后有之；叶子的样子像册子；骰子格写在叶子上", url: "https://zh.wikisource.org/wiki/%E6%AD%B8%E7%94%B0%E9%8C%B2_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "唐人藏書皆作卷軸其後有葉子其制似今策子…骰子格本備檢用故亦以葉子寫之因以為名爾", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《辽史》卷七《穆宗本纪下》应历十九年（中文维基文库）：正月甲午，穆宗与群臣为叶格戏", url: "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B77", accessed: "2026-11-08", quote: "十九年春正月乙卯朔，宴宮中，不受賀。己丑，立春，被酒，命殿前都點檢夷臘葛代行擊土牛禮。甲午，與群臣為葉格戲。", quote_license: public-domain }
+      - { cite: "赵翼《陔餘丛考》卷三十三“叶子戏”（中文维基文库）：把唐代的叶子格看作纸牌", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/33", accessed: "2026-11-08", quote: "李後主妃周氏又編金葉子格。即今之紙牌也。《遼史》稱為葉格，見第三卷。則紙牌之戲，唐已有之。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: Origins”：公元 1000 年以前中国已有纸牌的文献证据；骨牌与钱牌", url: "https://i-p-c-s.org/faq/history_1.php", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards，“Early History of Playing Cards & Timeline”，c.750-800 与 969 年（中国）两条：转引 Carter（1931）；《归田录》被引来说明唐代；“ye zi”指骨牌；辽史的记载", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "W. A. Chatto, Facts and Speculations on the Origin and History of Playing Cards（伦敦，1848）第一章：Ching-tsze-tung（1678）、Remusat 与 Leber 的看法", url: "https://www.gutenberg.org/cache/epub/45584/pg45584.txt", accessed: "2026-11-08", quote: "Playing Cards appear to have been known from an early period in China.", quote_license: public-domain, reports_dispute: true }
+      - { cite: "“The Introduction of Playing-Cards to Europe”（jducoeur.org 的牌戏史网页，未署名，称依据 David Parlett 与 Michael Dummett）：穆宗 969 年的牌；Dummett 论 ganjifa", url: "https://jducoeur.org/game-hist/seaan-cardhist.html", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: court-card-figures
+    target: { kind: deck, id: playing-cards-52 }
+    title: "人头牌画的是谁：法国牌上有名字，英国牌上没有"
+    kind: iconography
+    certainty: documented
+    body: |
+      据国际扑克牌协会（IPCS）说，标准英国（国际通行）图样的国王、王后和 J 都没有名字，也不认为画的是哪个人。法国巴黎图样的人头牌则印有名字。IPCS 列出的国王是 Charles、David、Caesar 和 Alexander，王后是 Judith、Pallas、Rachel 和 Argine，J 是 La Hire、Ogier、Hector 和 Judah Maccabee（又作 Judas Maccabeus）。这些名字在巴黎图样和鲁昂图样里配的花色不同，英国的牌是从鲁昂图样传下来的。
+
+      IPCS 说，这些人像不是肖像：有的人，例如特洛伊的 Hector，不可能有留下来的肖像；名字和人像之间的联系，在于其中一些人像所带的纹章。它用“有可能”的口气提出，最初的制牌者受到古代来源中传说人物的启发：犹太传统的 David、Judith 和 Judah Maccabee；希腊的 Alexander、Argeia 和 Hector；罗马的 Caesar、Pallas 和 Aulus Hirtius；基督教的 Charlemagne、Ragnel 和 Ogier。它还补充说，画上的不是英国女王伊丽莎白一世，因为人头牌设计在先，她出生在后；人像手里拿的东西只表示等级，只有 Charlemagne 的球体例外，它表明他是皇帝。
+    sources:
+      - { cite: "国际扑克牌协会（IPCS），“Who are the people shown on cards?”：巴黎图样的名字；鲁昂图样；不是肖像；可能的传说来源；伊丽莎白一世；所持物件", url: "https://www.i-p-c-s.org/wp/who-are-the-people-shown-on-cards/", accessed: "2026-11-08" }
+      - { cite: "国际扑克牌协会（IPCS），常见问题“Playing-card History: Who are the court figures?”：国王、王后、J 的法国图样出现在 1450 至 1470 年前后；巴黎与鲁昂图样", url: "https://i-p-c-s.org/faq/history_12.php", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: why-jack
+    target: { kind: deck, id: playing-cards-52 }
+    title: "J 为什么叫 jack"
+    kind: etymology
+    certainty: documented
+    body: |
+      欧洲最早的纸牌，人头牌全是男性：一位坐着的国王、一位骑马的骑士和一名步行的仆人或士兵。15 世纪，法国的制牌者用王后取代了骑士，原因不明（国际扑克牌协会，IPCS）。在英国，人头牌起初叫 king、queen 和 knave，*knave* 是如今已废弃的词，指男仆；牌戏书直到 19 世纪第三个二十五年仍写 knave。
+
+      *Jack* 来自 All Fours 这种牌戏：赢得含有王牌花色 knave 的一墩，得到的那一分叫 jack，于是这个词成了那张牌的名字；IPCS 引了 Cotton 的《Compleat Gamester》（1674 至 1680），并引 Martin 的英语词典（1749）说明它也用于任何 knave。*Jack* 还有“普通人”的意思。19 世纪中叶牌角加印标记时，国王用 K、王后用 Q，knave 本该用 Kn，容易与 K 混淆，于是用这张牌的另一个叫法 jack，得到毫不含糊的 J。起初人们认为 jack 是下层人的用词；IPCS 引了狄更斯《远大前程》（1861）里 Estella 讥笑 Pip 把 knave 叫成 jack 的那句话。
+    sources:
+      - { cite: "国际扑克牌协会（IPCS），“Why is the jack called a jack?”：最早的欧洲人头牌；法国的王后；knave；All Fours；Cotton 1674 至 1680；Martin 1749；索引 K、Q、Kn 与 J；狄更斯 1861", url: "https://www.i-p-c-s.org/wp/why-is-the-jack-called-a-jack/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

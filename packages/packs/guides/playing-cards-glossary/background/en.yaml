@@ -1,0 +1,157 @@
+# Playing-card background: history and sources. Each entry says where a thing comes from and who said so, never what a card or suit means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed on each entry; every entry is a draft until a person signs it off.
+schema: seshatlas/guide-background/v1
+guide: playing-cards-glossary
+locale: en
+entries:
+
+  - id: arrival-in-europe
+    target: { kind: deck, id: playing-cards-52 }
+    title: "When playing cards first appear in Europe"
+    kind: history
+    certainty: documented
+    body: |
+      The written record of playing cards in Europe begins in the 1370s. The World of Playing Cards, a collectors' site that lists its sources, describes a cluster of references in inventories, edicts, city chronicles and account books around 1370 to 1380, mostly in Belgium, Germany, Spain and Italy, soon followed by bans and rules; the historian Thierry Depaulis writes that the cards reached Europe in the second half of the fourteenth century. Two items stand out in that survey: a Catalan rhyming dictionary of 1371 that has the word *naip*, which means only a playing card, and a treatise written in Basle in 1377 by a Dominican friar named John, whom other writers call John of Rheinfelden. It is the oldest known description of the cards. The pack it describes has 52 cards: four kings, each with two marshals, and ten numbered cards in each suit. The same text mentions packs with queens, or with five or six kings; Michael Dummett suggested, as the survey reports, that a later scribe added those parts.
+
+      Where the cards came from before that is a reconstruction, not a document. The survey and the International Playing-Card Society (IPCS) say that they reached southern Europe from the Islamic world, and the Italian *naibi* and the Spanish *naipes* are linked to the Arabic *na'ib*, a court title that appears on Mamluk cards. The IPCS dates the introduction to about 1350. The other sources read name no document before the 1370s, and the survey notes that Petrarch, Boccaccio and Chaucer never mention playing cards. The sources also give different dates for the Florence decree against the game of *naibbe* (23 March 1375 in one, 1376 in another), so none is given here.
+    sources:
+      - { cite: "The World of Playing Cards, 'Early History of Playing Cards & Timeline' (1996, updated 2025): the cluster of references around 1370-1380; the Catalan 'naip' of 1371; Basle 1377 and the pack described; Dummett's remark on a later scribe; the writers who do not mention cards", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: Introduction into Europe': Islamic cards introduced into southern Europe about 1350; an early Swiss report, c. 1377", url: "https://i-p-c-s.org/faq/history_3.php", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Thierry Depaulis, 'Cartomancie', Encyclopaedia Universalis (free opening): playing cards arrived in Europe in the second half of the 14th century", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "René Alleau, 'Cartes à jouer', Encyclopaedia Universalis (free opening): French texts name cards from 1370, a decree of the Priors of Florence of 23 March 1375", url: "https://www.universalis.fr/encyclopedie/cartes-a-jouer/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: suits-by-region
+    target: { kind: deck, id: playing-cards-52 }
+    title: "The suit signs and how they changed from region to region"
+    kind: history
+    certainty: documented
+    body: |
+      The suit signs differ by region, and the four now on the international pack are comparatively late. The oldest surviving pack, kept in the Topkapi Museum in Istanbul, comes from Mamluk Egypt and is dated before 1500 by the International Playing-Card Society (IPCS). It has four suits of coins, cups, swords and polo-sticks, each with ten numbered cards and three court cards that are labelled suit signs, not figures. When cards were taken up in southern Europe the same four signs were kept, with the polo-sticks, unfamiliar to Europeans, changed to sceptres, batons or cudgels (IPCS). These are the Latin suits of Italian and Spanish cards. German cardmakers made suits of their own, which settled as leaves, hearts, acorns and hawk bells (IPCS), and Pagat adds a Swiss system.
+
+      Hearts, diamonds, clubs and spades were brought in by French cardmakers: about 1470 according to the IPCS, in the late fifteenth century according to Pagat. Their French names are spearheads, hearts, trefoils and squares (IPCS). Pagat suggests, and the IPCS agrees, that simpler printing explains their success: the signs are flat shapes in black and red that can be stencilled, where the older signs needed carved woodblocks. The standard international pack follows English designs, which follow those made at Rouen (Pagat; IPCS), and where another suit system is in common use the French suits are called French cards (Pagat).
+    sources:
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: Early Middle East Cards': the Topkapi pack from Mamluk Egypt before 1500; coins, cups, swords and polo-sticks; ten numeral and three court cards", url: "https://i-p-c-s.org/faq/history_2.php", accessed: "2026-11-08" }
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: Introduction into Europe': the polo-sticks changed to sceptres, batons or cudgels", url: "https://i-p-c-s.org/faq/history_3.php", accessed: "2026-11-08" }
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: German cards': leaves, hearts, acorns and hawk bells", url: "https://i-p-c-s.org/faq/history_4.php", accessed: "2026-11-08" }
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: French cards': spades, hearts, clubs and diamonds invented c. 1470; the French names; stencils; Rouen", url: "https://i-p-c-s.org/faq/history_6.php", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2000, 2010): French suits introduced in the late fifteenth century; simpler to print than the Latin, German and Swiss systems; the international pack based on English designs, which follow Rouen", url: "https://www.pagat.com/class/french.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: joker-from-euchre
+    target: { kind: deck, id: playing-cards-52 }
+    title: "The joker: an American addition to the pack"
+    kind: history
+    certainty: documented
+    body: |
+      The joker is not a European invention. John McLeod of Pagat.com writes that it was invented in America in the middle of the nineteenth century to serve as the highest trump, the "best bower", in a form of Euchre, and was later taken into poker, rummy and other games as a wild card. The International Playing-Card Society (IPCS) tells the same story: Americans added to the Euchre pack a card above the two bowers, called the Imperial Bower or the Best Bower. The word *bower* comes from the German *Bauer*, farmer or peasant, a word for the jack (Pagat; The World of Playing Cards).
+
+      The sources do not agree on a date. Pagat's Euchre page says the joker was introduced in the 1850s. The World of Playing Cards says American players added the extra trump sometime during the 1860s, that it first appeared in American packs around 1863 and reached English packs around 1880, and that a British maker was already making packs with jokers for the American market in the 1870s.
+
+      Where the name comes from is not shown. The IPCS reports a recent theory that the Best Bower was called the "Euchre card", misheard as "Juker card" and then "Joker", and notes that no card has been found with either of the first two labels. It also says that the joker was once thought to descend from the Fool of the Tarot, but that the Tarot had not yet reached the United States when the joker appeared; The World of Playing Cards reports that Matt Probert disputes the link as well.
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Games played with French suited cards' (2000, 2010), section 'The joker': invented in the mid nineteenth century in America as the 'best bower' of Euchre; later a wild card", url: "https://www.pagat.com/class/french.html", accessed: "2026-11-08" }
+      - { cite: "John McLeod, Pagat.com, 'Euchre' (updated 2026): Euchre reached the USA in the early nineteenth century and was the original game for which the joker was introduced, in the 1850s; 'Bower' from German 'Bauer'", url: "https://www.pagat.com/euchre/euchre.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "International Playing-Card Society, 'Joker': the Best Bower or Imperial Bower of Euchre; the 'Euchre card' and 'Juker card' theory; not a European invention", url: "https://www.i-p-c-s.org/wp/joker/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: Other improvements': the joker was once thought to descend from the Tarot Fool; the Tarot had not yet entered the U.S. when the joker appeared", url: "https://i-p-c-s.org/faq/history_9.php", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards, 'The Joker Card': invented by American Euchre players in the 1860s; American packs around 1863, English packs around 1880; Matt Probert on the Tarot Fool", url: "https://www.wopc.co.uk/playing-cards/the-joker-card/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: cartomancy-eighteenth-century
+    target: { kind: deck, id: playing-cards-52 }
+    title: "Reading ordinary playing cards: the eighteenth century"
+    kind: history
+    certainty: documented
+    body: |
+      Thierry Depaulis, a historian of playing cards, writes in the Encyclopaedia Universalis that cartomancy is not very old: there is hardly a trace of it before the second half of the eighteenth century, though that does not rule out an earlier start. He notes question-and-answer games for company from the end of the seventeenth century, most often on a theme of love, that seem to prepare the ground. The oldest precise testimony is Casanova's, under the date 1765, although his memoirs were written long afterwards. Mary K. Greer, a tarot historian, quotes it: a young woman who read the cards every day laid them out in a square of twenty-five. A French engraving dated 1770 shows a woman in a fortune-teller's room with a pack spread on a table, and in the same year the first practical treatise on divination with cards appeared in Paris (see the entry on Etteilla).
+
+      Depaulis says that three kinds of pack were used: ordinary packs of 32 or 52 cards, packs designed for fortune-telling, and the tarot. Greer lists older uses of playing cards beside fortune: a German lot-book of 1505 that used cards, a Venetian book of oracles of 1540, an English fortune-book of 1729 to 1750 with a "new-invented method" of using a pack, and a chapbook of 1791 to 1793 with a chapter on "Card Tossing" and a sample reading laid out in six rows of nine cards with seven in the last. The sources differ on how far back cartomancy goes: Depaulis finds hardly a trace before the second half of the eighteenth century, while Greer counts these earlier uses.
+    sources:
+      - { cite: "Thierry Depaulis, 'Cartomancie', Encyclopaedia Universalis (free opening only): little trace before the second half of the 18th century; question-and-answer games; Casanova 1765; the engraving of 1770; Etteilla 1770; the three kinds of pack", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'Origins of Cartomancy (Playing Card Divination)' (blog, 2008, updated): the timeline from 1505 to 1793; Casanova's 25-card square (1765); the 1791/1793 chapbook", url: "https://marykgreer.com/2008/04/01/origins-of-divination-with-playing-cards/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: etteilla-1770
+    target: { kind: deck, id: playing-cards-52 }
+    title: "Etteilla and the first book on card reading"
+    kind: provenance
+    certainty: documented
+    body: |
+      Etteilla was the pen name of Jean-Baptiste Alliette (1738 to 1791), a Paris print seller. His *Etteilla, ou manière de se récréer avec un jeu de cartes* (Amsterdam and Paris, 1770) is, in Thierry Depaulis's words in the Encyclopaedia Universalis, the oldest treatise on cartomancy in the West, and makes Etteilla the first professional card reader known. It dealt with ordinary playing cards. Depaulis reports that Etteilla claimed to have revolutionised the art with a fan-shaped layout; Etteilla also said that he had learned the art long before, in 1757 according to Depaulis, around 1750 from three card readers, one of them from Piedmont, according to Greer. Both dates are Etteilla's own account. Greer adds that he was not the first to write on the subject and names a German text of 1769 that covers cartomancy.
+
+      In 1781 the eighth volume of Court de Gébelin's *Le Monde primitif* carried a chapter on the tarot. Etteilla then turned to the tarot, and Depaulis lists his books of 1783 to 1786, among them *Manière de se récréer avec le jeu de cartes nommées tarots*, and a privilege of 1789 for a tarot of his own, engraved. He died in Paris on 12 December 1791. The International Playing-Card Society (IPCS) dates the modern use of the tarot by fortune-tellers to the 1780s, after French scholars read its symbols as Egyptian.
+    sources:
+      - { cite: "Thierry Depaulis, 'Etteilla', Encyclopaedia Universalis (free opening): Alliette's life; the treatise of 1770; 1757; Court de Gébelin 1781; the books of 1783 to 1786; the tarot privilege of 1789; death in 1791", url: "https://www.universalis.fr/encyclopedie/etteilla/", accessed: "2026-11-08" }
+      - { cite: "Thierry Depaulis, 'Cartomancie', Encyclopaedia Universalis (free opening only): the 1770 treatise; Etteilla's claim to the fan layout", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'Origins of Cartomancy (Playing Card Divination)' (blog, 2008, updated): Etteilla around 1750 and the book of 1770; the German text of 1769; Court de Gébelin 1781 and Etteilla's tarot book of 1783", url: "https://marykgreer.com/2008/04/01/origins-of-divination-with-playing-cards/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: Tarocco': the tarot did not acquire its modern use by fortune tellers until the 1780s", url: "https://i-p-c-s.org/faq/history_5.php", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: calendar-numerology-claims
+    target: { kind: deck, id: playing-cards-52 }
+    title: "52 cards for 52 weeks: a story, not a source"
+    kind: culture
+    certainty: documented
+    body: |
+      Popular accounts say that the 52 cards stand for the 52 weeks of the year, the four suits for the four seasons, the thirteen cards of a suit for the thirteen weeks of a season, the twelve court cards for the twelve months and the spots for the 365 days. This is numerology laid on a pack that already existed, and the sources read do not offer it as the reason for the pack's make-up.
+
+      The earliest forms the sources show are jokes. Chatto (1848) prints a chapbook, *The Perpetual Almanack; or Gentleman-soldier's Prayer Book*, in which a soldier found with cards in church tells the mayor that the spots, the cards and the tricks of a pack are 365, 52 and 13, "so many weeks in a year", and a second chapbook in which a servant says that the four suits answer to the four quarters of the year. The International Playing-Card Society (IPCS) traces the soldier's story to an account copied from a Newcastle newspaper of 10 August 1776 and a Brussels print of 1778. It adds that the spots on a pack of 52 come to 232, not 365, and that the printed tract has the soldier admit the mistake.
+
+      The pack of 52 is older than these stories. A treatise written in Basle in 1377 describes it, together with packs of other sizes, and the suits have histories of their own (see the entry on the suits). Chinese Wikipedia repeats the calendar correspondences, adding the jokers as leap-year days, without naming a source.
+    sources:
+      - { cite: "W. A. Chatto, Facts and Speculations on the Origin and History of Playing Cards (London, 1848), chapter V 'The Morality of Card-Playing': the soldier's chapbook (Perpetual Almanack), traced to a Brussels tract of 1778", url: "https://www.gutenberg.org/cache/epub/45584/pg45584.txt", accessed: "2026-11-08", quote: "When I count how many cards there are in a pack, I find there are fifty-two; there are so many weeks in a year.", quote_license: public-domain }
+      - { cite: "W. A. Chatto, Facts and Speculations (1848), chapter V: the chapbook 'A New Game at Cards, between a Nobleman in London and one of his Servants'", url: "https://www.gutenberg.org/cache/epub/45584/pg45584.txt", accessed: "2026-11-08", quote: "The four suits answer to the four quarters of the year; there are thirteen cards in each suit, and thirteen weeks in each quarter", quote_license: public-domain }
+      - { cite: "International Playing-Card Society, 'Connecting a deck of cards with the Bible': the earliest source known to the IPCS (a Durham University Library manuscript copying a Newcastle newspaper of 10 August 1776); the count of the spots; the tract's admission of the mistake", url: "https://www.i-p-c-s.org/wp/connecting-a-deck-of-cards-with-the-bible/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards, 'Early History of Playing Cards & Timeline': the Basle treatise of 1377 and its 52-card pack, with variants of up to 60", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '扑克牌', section '象徵' (a pointer, wikitext): the calendar correspondences stated without a source", url: "https://zh.wikipedia.org/wiki/%E6%89%91%E5%85%8B%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: chinese-origin-claims
+    target: { kind: deck, id: playing-cards-52 }
+    title: "Did playing cards begin in China? The sources differ"
+    kind: history
+    certainty: disputed
+    body: |
+      Several sources hold that playing cards began in China; the sources read differ on what the early Chinese texts show.
+
+      For an early Chinese origin: the International Playing-Card Society (IPCS) says that literary evidence suggests cards existed in China before the year 1000, as narrow paper slips like dominoes and as "money cards" with coin suits. The World of Playing Cards quotes Thomas F. Carter (1931) that there is little doubt cards and dominoes began in China, and counts as the earliest certain date an entry in the *Liao shi* saying that Emperor Muzong played cards in 969. Chatto (1848) reports a Chinese dictionary of 1678, the *Ching-tsze-tung*, which says dotted cards were invented in 1120.
+
+      Against: the survey itself notes that the Chinese word in the early references, *ye zi*, apparently meant dominoes or domino cards. Ouyang Xiu (1007 to 1072), in the *Guitian lu*, describes the *ye zi ge* of the Tang as a dice game, a chart for consulting the throws, that was written out on "leaves", the folded booklet form that replaced scrolls. The *Liao shi* passage says only that in the first month of the nineteenth year of Yingli the emperor "played the game *ye ge*" with his ministers; the English sources put it on New Year's Eve. Zhao Yi (Qing) nevertheless took the Tang *ye zi ge* for paper cards: "the game of paper cards already existed in the Tang".
+
+      Others look elsewhere. Chatto quotes M. Leber, who thought the Chinese more likely got their first cards from Hindustan, and a summary of Michael Dummett's work proposes that the Mamluk cards came from the Indian game of ganjifa.
+    sources:
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: Origins': literary evidence for cards in China before 1000 AD; domino and money cards", url: "https://i-p-c-s.org/faq/history_1.php", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards, 'Early History of Playing Cards & Timeline', entries c.750-800 and 969 CHINA: Carter (1931) as quoted; the Guitian lu cited for the Tang; 'ye zi' implying dominoes; the Liao shi entry", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "W. A. Chatto, Facts and Speculations on the Origin and History of Playing Cards (London, 1848), chapter I: the Ching-tsze-tung (1678), Remusat, and Leber's view", url: "https://www.gutenberg.org/cache/epub/45584/pg45584.txt", accessed: "2026-11-08", quote: "Playing Cards appear to have been known from an early period in China.", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Ouyang Xiu, Guitian lu, juan 2 (Siku quanshu edition, Chinese Wikisource): the Tang ye zi ge as a dice game written on 'leaves'", url: "https://zh.wikisource.org/wiki/%E6%AD%B8%E7%94%B0%E9%8C%B2_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "唐人藏書皆作卷軸其後有葉子其制似今策子…骰子格本備檢用故亦以葉子寫之因以為名爾", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Liao shi, juan 7, 'Muzong ji' xia, nineteenth year of Yingli (Chinese Wikisource): the emperor and his ministers play ye ge in the first month", url: "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B77", accessed: "2026-11-08", quote: "十九年春正月乙卯朔，宴宮中，不受賀。己丑，立春，被酒，命殿前都點檢夷臘葛代行擊土牛禮。甲午，與群臣為葉格戲。", quote_license: public-domain }
+      - { cite: "Zhao Yi, Gaiyu congkao, juan 33, 'Yezi xi' (Chinese Wikisource): the Tang ye zi ge taken for paper cards", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/33", accessed: "2026-11-08", quote: "李後主妃周氏又編金葉子格。即今之紙牌也。《遼史》稱為葉格，見第三卷。則紙牌之戲，唐已有之。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "'The Introduction of Playing-Cards to Europe' (jducoeur.org, game-history pages; an unsigned paper that says it relies on David Parlett and Michael Dummett): Mu-tsung's cards in 969; Dummett on ganjifa", url: "https://jducoeur.org/game-hist/seaan-cardhist.html", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: court-card-figures
+    target: { kind: deck, id: playing-cards-52 }
+    title: "Who the court cards show: names on French cards, none on English"
+    kind: iconography
+    certainty: documented
+    body: |
+      The kings, queens and jacks of the standard English, or international, pattern carry no names and are not thought to represent anyone, according to the International Playing-Card Society (IPCS). The court cards of the French Paris pattern do carry names. The IPCS lists the kings as Charles, David, Caesar and Alexander, the queens as Judith, Pallas, Rachel and Argine, and the jacks as La Hire, Ogier, Hector and Judah Maccabee (or Judas Maccabeus). The names go with different suits in the Paris pattern and in the Rouen pattern from which the English cards descend.
+
+      The IPCS says these figures are not portraits: for some of the persons, Hector of Troy for one, no portrait can have existed, and the link between name and figure lies in the heraldry that some of them show. It suggests, with a "possible", that legendary figures from ancient sources inspired the first cardmakers: David, Judith and Judah Maccabee from the Jewish tradition; Alexander, Argeia and Hector from the Greek; Caesar, Pallas and Aulus Hirtius from the Roman; Charlemagne, Ragnel and Ogier from the Christian. It adds that Queen Elizabeth I is not shown, since the courts were designed before her birth, and that the objects the figures carry only mark rank, except the globe of Charlemagne, which marks an emperor.
+    sources:
+      - { cite: "International Playing-Card Society, 'Who are the people shown on cards?': the Paris pattern names; the Rouen pattern; not portraits; the possible legendary sources; Elizabeth I; the objects carried", url: "https://www.i-p-c-s.org/wp/who-are-the-people-shown-on-cards/", accessed: "2026-11-08" }
+      - { cite: "International Playing-Card Society, FAQ 'Playing-card History: Who are the court figures?': the French pattern of kings, queens and jacks arose c. 1450-1470; the Paris and Rouen patterns", url: "https://i-p-c-s.org/faq/history_12.php", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: why-jack
+    target: { kind: deck, id: playing-cards-52 }
+    title: "Why the jack is called a jack"
+    kind: etymology
+    certainty: documented
+    body: |
+      The first European cards had all-male court cards: a seated king, a cavalier on a horse and a foot servant or soldier. In the fifteenth century French cardmakers put a queen in place of the cavalier, for a reason that is not known (International Playing-Card Society, IPCS). In England the court cards were at first called king, queen and knave, *knave* being the now-defunct word for a male servant, and card-game books still said knave in the third quarter of the nineteenth century.
+
+      *Jack* came from the game of All Fours, where it was the name of the point awarded for winning a trick that held the knave of trumps, and so became a name for that card; the IPCS cites Cotton's *Compleat Gamester* of 1674 to 1680, and Martin's English Dictionary of 1749 for its use for any knave. *Jack* also meant a common man. When corner indices were added in the middle of the nineteenth century, K for king and Q for queen would have been joined by Kn for knave, which was confusing, and the other word for the card, jack, gave an unambiguous J. At first it was thought a lower-class word; the IPCS cites Estella's mocking remark in Dickens's *Great Expectations* (1861) about Pip calling knaves jacks.
+    sources:
+      - { cite: "International Playing-Card Society, 'Why is the jack called a jack?': the first European courts; the French queen; knave; All Fours; Cotton 1674-80; Martin 1749; the indices K, Q, Kn and J; Dickens 1861", url: "https://www.i-p-c-s.org/wp/why-is-the-jack-called-a-jack/", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
