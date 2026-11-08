@@ -1,0 +1,209 @@
+# English background entries (history and sources) for the tarot, scope tarot. Tranche 1: the deck, the groups of cards, the early game and the disputed claims.
+# Each entry says where a thing comes from, with sources; none says what a card means (SPEC 6.10, P2). Drafted by an AI assistant from the sources listed in each entry;
+# every entry is a draft until a person signs it off. A "disputed" entry gives each position and who holds it, and no verdict.
+schema: seshatlas/guide-background/v1
+guide: tarot-glossary
+locale: en
+entries:
+  - id: rws-deck
+    target: { kind: deck, id: rws-1909 }
+    title: "Who made the Rider–Waite–Smith deck, and when"
+    kind: provenance
+    certainty: documented
+    body: |
+      A. E. Waite, an English writer and mystic, supervised the deck, and Pamela Colman Smith drew it. William Rider & Son of London published it. The title page of the 1922 printing of Waite's *Pictorial Key to the Tarot* credits the 78 plates to designs by Smith, and Waite's preface says the cards were prepared under his supervision by an artist.
+
+      Sources give the date as late 1909 or 1910. The World of Playing Cards reports a first issue in December 1909, sold until April 1910 with a Roses and Lilies card back and a small book by Waite, *The Key to the Tarot*. Tarot Heritage also says 1909. The Victoria and Albert Museum catalogues a card of the deck as first printed in 1910.
+
+      Two things are reported as new. Waite wrote that the minor cards were the first in modern times, though not in all times, to carry pictures. The V&A's catalogue note adds that Waite gave Smith detailed instructions for the major arcana and that she alone designed the minor ones. Tarot Heritage says she was paid a flat fee and that the publisher's name, not hers, went on the deck. The deck was long called Rider–Waite, and Smith's name is now often added.
+
+      The built-in deck rws-1909 is made from scans of an original 1909 copy with the Roses and Lilies back.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (London: William Rider & Son Limited, 1922 printing, English Wikisource), Preface: the three parts, and the cards prepared under Waite's supervision by an artist", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Preface", accessed: "2026-11-08", quote: "They have been prepared under my supervision—in respect of the attributions and meanings—by a lady who has high claims as an artist.", quote_license: public-domain }
+      - { cite: "Same edition, title page: 'With 78 Plates, illustrating the Greater and Lesser Arcana, from designs by Pamela Colman Smith. London, William Rider & Son Limited'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot", accessed: "2026-11-08" }
+      - { cite: "Same edition, Part II, section 3 (Conclusion as to the Greater Keys): the minor cards as the first in modern times to be accompanied by pictures", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "they are the first in modern but not in all times to be accompanied by pictures", quote_license: public-domain }
+      - { cite: "The World of Playing Cards, 'Rider-Waite Tarot': first published by William Rider & Sons in December 1909; the first edition issued from December 1909 till April 1910 with a Roses and Lilies back; Waite's book The Key to the Tarot dated 1910", url: "https://www.wopc.co.uk/tarot/rider-waite/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'The Rider Waite Smith Deck': 1909, Waite paid Smith a flat fee, the publisher's name was put on the deck instead of hers", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "Victoria and Albert Museum, catalogue record E.482-1934 (Ten of Pentacles, Rider-Waite-Smith deck): first printed 1910, reprinted 1916; the catalogue note on Smith's design of the minor arcana", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, ATTRIBUTION.md: 78 scans of an original 1909 Roses and Lilies deck; published in London by William Rider & Son in 1909" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-game-origin
+    target: { kind: deck, id: rws-1909 }
+    title: "Tarot began as a card game in 15th-century Italy"
+    kind: history
+    certainty: documented
+    body: |
+      Sources agree that the tarot pack began as a game. John McLeod of Pagat.com writes that tarot games arose in Italy in the early 15th century, that they were among the first games to use trumps, and that almost every later trick-taking game with trumps took the idea from them. The new feature was a permanent series of picture cards added to the usual four suits.
+
+      The record is thin. Tarot Heritage reports a lost pack commissioned before 1425 by Duke Filippo Maria Visconti of Milan and known from a book by his secretary Martiano da Tortona. The earliest written mention of *carte da trionfi*, "triumph cards", comes from the early 1440s. Tarot Heritage names the account books of Ferrara for 1442; English Wikipedia, citing the researcher Franco Pratesi, names a record from Florence in 1440. The sources cited here do not agree which is first.
+
+      The oldest surviving cards are hand-painted packs made in the mid-15th century for the Visconti and Sforza families of Milan; about fifteen such decks survive in whole or in part. The trumps of the best preserved, now divided between Bergamo and New York, carry no name or number. The oldest known rules, for a French game, are dated 1637 (trionfi.com; English Wikipedia, citing Dummett and McLeod).
+
+      The use of the cards for fortune-telling is later. Pagat dates it to the late 18th century.
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games' (page updated 19 October 2025): origin in Italy in the early 15th century; one of the earliest games with trumps; the Abbé de Marolles Tarot of France, 1637, in the list of games; occult use since the late 18th century", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'Early Tarot 1420-1475': the lost Visconti pack and Martiano da Tortona's book; carte da trionfi in the Ferrara account book of 1442; the Visconti-Sforza decks; about 15 painted decks surviving; Pierpont Morgan Bergamo trumps without name or number", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Tarot' (a pointer to Pratesi, The Playing-Card 41:2, 2012, p. 100, and Dummett and McLeod, 2004, pp. 17-21): trionfi documented in Florence in 1440; Visconti-Sforza decks of the mid-15th century; earliest complete rules, a French game, 1637", url: "https://en.wikipedia.org/wiki/Tarot", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "trionfi.com (research site, Wayback Machine copy of Dec 2023), 'Tarot as a Game': 'The rules of 1637 are the oldest Tarot rules, that we know'", url: "https://web.archive.org/web/20231217020813/http://trionfi.com/0/p/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards, 'Perspectives on the History of Tarot': tarot as a game invented in the 15th century whose main innovation was a permanent set of trump cards", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-suits
+    target: { kind: deck, id: rws-1909 }
+    title: "Where the four suit signs come from"
+    kind: history
+    certainty: documented
+    body: |
+      The suit signs of tarot packs are those of ordinary playing cards in southern Europe. Pagat lists the Italian signs used on tarot packs as cups, coins, batons and swords; some tarot packs use the French signs instead.
+
+      Historians connect the Italian signs to the oldest playing cards known near Europe. The Topkapı Palace Museum in Istanbul holds a 15th-century pack of the Mamluk sultanate of Egypt whose suits are coins, cups, swords and polo sticks. Tarot Heritage and the World of Playing Cards say that playing cards reached Spain and Italy from the Islamic world in the later 14th century, and Tarot Heritage says the Islamic signs were modified into the Italian swords, batons, cups and coins. The cited pages describe the likeness of the signs. They do not name a document that shows the step from polo sticks to batons.
+
+      Waite's *Pictorial Key to the Tarot* lists the suits as Wands or Sceptres, Cups, Swords and Pentacles, the last also called Deniers and Money. His deck uses Wands, Cups, Swords and Pentacles. Waite's pairing of these suits with the suits of modern playing cards is given in the glossary entry on suits.
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games': Italian suits (cups, coins, batons, swords) or French suits on tarot packs", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards, 'Mamluk Playing Cards': a 15th-century pack in the Topkapı Sarayı Museum with suits of coins, cups, swords and polo sticks; early Italian and Spanish packs show similar signs", url: "https://www.wopc.co.uk/egypt/mamluk-playing-cards", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'Before Tarot 1375-1420': Mamluk suits of scimitars, polo sticks, cups and coins; cards brought to Spanish and Italian ports shortly before 1370; the Islamic signs modified into the Italian suits", url: "https://tarot-heritage.com/history-4/before-tarot-1375-1420/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards, 'Early History of Playing Cards': playing cards reaching Europe through the Italian and Iberian peninsulas in the second half of the 14th century", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: the four suits and their names", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "and, finally, Pentacles—called also Deniers and Money—which are the prototypes of Spades.", quote_license: public-domain }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (structure.suit_names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-major-arcana
+    target: { kind: deck, id: rws-1909 }
+    title: "The trump series, and the name Greater Arcana"
+    kind: history
+    certainty: documented
+    body: |
+      In the 15th-century games the trumps were a fixed series of picture cards added to the four suits. Pagat describes a tarot pack as four suits, 21 special cards that serve as trumps, and a fool. Waite counted 22 Trumps Major, the Fool among them.
+
+      The earliest surviving trumps carry no names or numbers. Tarot Heritage says this of the Pierpont Morgan Bergamo trumps of the mid-15th century, and the World of Playing Cards says it of an uncut Milanese sheet of about 1500 at Yale. The World of Playing Cards adds that both the order and the pictures of the trumps vary a good deal in the earliest decks. Tarot Heritage says that by the late 15th century packs had settled on the set of 22 images that is familiar now, and that the order and the names were not printed on the cards.
+
+      The words *major arcana* and *minor arcana* are later. The V&A's catalogue note puts their use in the occult circles of the 1850s. Waite's 1910 book calls the trumps the *Trumps Major* and the *Greater Arcana*, and he writes that the true arrangement of the cards has never come to light.
+    sources:
+      - { cite: "John McLeod, Pagat.com, 'Card Games: Tarot Games': a tarot pack as four suits, 21 special trump cards and the fool", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'Early Tarot 1420-1475': the Pierpont Morgan Bergamo (Visconti-Sforza) deck, trumps without name or number", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'Italian Tarot in the 15th Century': by the late 15th century the structure of 22 trumps and four suits of fourteen; trumps without printed numbers or names, so their order is uncertain", url: "https://tarot-heritage.com/history-4/italian-tarot-in-the-15th-century/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards, 'Perspectives on the History of Tarot': in the earliest surviving decks the order of the trumps and their iconography vary considerably; the Cary uncut sheet untitled and unnumbered", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
+      - { cite: "Victoria and Albert Museum, catalogue record E.482-1934: by the 1850s the trump cards became known as the major arcana and the pip cards as the minor arcana", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2: the 22 Trumps Major and the place of the Fool", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "The truth is that the real arrangement of the cards has never transpired.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-court-ranks
+    target: { kind: deck, id: rws-1909 }
+    title: "The four court ranks"
+    kind: history
+    certainty: documented
+    body: |
+      The oldest playing cards known near Europe, a Mamluk pack of the 15th century, have three court cards in each suit: a king and two deputies (World of Playing Cards; Tarot Heritage). A Dominican friar writing in Basel in 1377 describes the earliest European pack he knew as four kings, each with two marshals, and ten numbered cards; he also mentions variant packs with queens. In Western packs the court cards show people, where the Islamic packs gave names only.
+
+      The tarot pack has four court cards in each suit. Tarot Heritage says that by the late 15th century they were king, queen, knight and page, and that some Milanese packs had more: the Cary-Yale deck has two extra court cards in each suit. Waite described the tarot courts as a knight added to the king, queen and knave of ordinary cards, and wrote that the knave is a page or esquire. He mentions rare sets in which the page is a maid of honour.
+
+      The names changed over time. Tarot Heritage reports that the Golden Dawn renamed the court cards, the king becoming a prince and the pages princesses, and that Crowley's Thoth deck keeps those names. The deck rws-1909 uses Page, Knight, Queen and King.
+    sources:
+      - { cite: "The World of Playing Cards, 'Mamluk Playing Cards': 13 cards per suit, the numbers 1 to 10 plus three court cards, the King, the Lieutenant and the Second Lieutenant", url: "https://www.wopc.co.uk/egypt/mamluk-playing-cards", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'Before Tarot 1375-1420': the Mamluk court cards King, Viceroy and Second Viceroy; European court cards redesigned to depict people; the Dominican priest in Basel in 1377", url: "https://tarot-heritage.com/history-4/before-tarot-1375-1420/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards, 'Early History of Playing Cards', entry 1377 Basle: the pack described by the Dominican friar John (four kings, two marschalli each, pips one to ten) and his variant packs with queens; Western cards carry images of real people on the court cards", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'Italian Tarot in the 15th Century': four court cards, king, queen, knight and page, by the late 15th century", url: "https://tarot-heritage.com/history-4/italian-tarot-in-the-15th-century/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'Early Tarot 1420-1475': the Cary-Yale deck with two extra court cards in each suit", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 3: the four court cards of each suit; the knave as page, valet or esquire; rare sets with a maid of honour", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "in the Tarot there are four Court Cards allocated to each suit, or a Knight in addition to King, Queen and Knave.", quote_license: public-domain }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'English Occult Tarot 1880-1940': the Golden Dawn's renaming of the court cards; the Thoth deck keeps the Golden Dawn's court cards", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (structure.court_names)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: pictorial-key
+    target: { kind: deck, id: rws-1909 }
+    title: "Waite's Pictorial Key to the Tarot"
+    kind: provenance
+    certainty: documented
+    body: |
+      The *Pictorial Key to the Tarot* is A. E. Waite's book on the tarot, published in London by William Rider & Son with plates after Pamela Colman Smith's designs. The imprint page of the 1922 printing gives "First Published 1910" and "Reprinted 1922". The text is in the public domain and is cited here from English Wikisource.
+
+      Waite's preface describes three parts. The first deals with the antiquities of the subject, the second with the symbolism and with the "rectified" tarot whose designs are added in black and white, and the third with divination, for which he drew a harmony of the meanings attached to the cards in published sources. He also wrote that the book is not a contribution to the history of playing cards, which he says he knew and cared nothing about. It is addressed, he says, to a certain school of occultism, especially in France, and to what that school has written about the history of the cards. In part one he writes that he is not an expert in the history of games of chance.
+
+      A passage in part two says that the coloured cards were issued with a small edition, the *Key to the Tarot*, and that the book in hand is the enlarged edition with the designs reproduced for reference. The World of Playing Cards and the V&A both date the small book to 1910.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (London: William Rider & Son Limited, 1922 printing, English Wikisource), title page and imprint: 'First Published 1910, Reprinted 1922'; the table of contents with the three parts", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot", accessed: "2026-11-08" }
+      - { cite: "Same edition, Preface: the plan of the three parts; not a contribution to the history of playing cards; the divinatory part as a harmony of meanings from published sources", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Preface", accessed: "2026-11-08" }
+      - { cite: "Same edition, Part II, section 3: the cards issued with the small edition, the Key to the Tarot, drawn and coloured by Pamela Colman Smith", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "have been drawn and coloured by Miss Pamela Colman Smith", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): Waite on his own expertise", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "I am not an expert in the history of games of chance", quote_license: public-domain }
+      - { cite: "The World of Playing Cards, 'Rider-Waite Tarot': the date of the accompanying book The Key to the Tarot is 1910; the illustrated Pictorial Key published later", url: "https://www.wopc.co.uk/tarot/rider-waite/", accessed: "2026-11-08" }
+      - { cite: "Victoria and Albert Museum, catalogue record E.482-1934: the first edition of the pack appeared in 1910, illustrating Waite's The Key to the Tarot", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: strength-justice
+    target: { kind: deck, id: rws-1909 }
+    title: "Strength and Justice change places in Waite's deck"
+    kind: history
+    certainty: documented
+    body: |
+      In the older Marseille-type order Justice is the eighth trump and Strength the eleventh. In Waite's deck Strength is VIII and Justice XI (World of Playing Cards; the V&A's catalogue note).
+
+      Waite noted the change where he describes the Strength card. He wrote that he had interchanged the two cards for reasons that satisfied himself, that Justice is usually numbered eight, and that, since the variation carried nothing the reader needed, there was no cause for explanation. His book gives no other reason.
+
+      Tarot Heritage reports an earlier switch: the Golden Dawn exchanged Strength and Justice to make its correspondences more plausible, and Crowley's Thoth deck later put the two cards back in the Marseille order. English Wikipedia, citing K. Frank Jensen in *The Playing-Card* (2005), says that Waite made his change to fit the Golden Dawn's astrological correspondences. Waite does not say so, and the cited sources show no document of his reasons.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part II, section 2, card VIII 'Strength, or Fortitude': the interchange with Justice", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "For reasons which satisfy myself, this card has been interchanged with that of Justice, which is usually numbered eight. As the variation carries nothing with it which will signify to the reader, there is no cause for explanation.", quote_license: public-domain }
+      - { cite: "The World of Playing Cards, 'Rider-Waite Tarot': the order of the majors altered from the standard Marseille pattern by switching Justice and Strength", url: "https://www.wopc.co.uk/tarot/rider-waite/", accessed: "2026-11-08" }
+      - { cite: "Victoria and Albert Museum, catalogue record E.482-1934: the order of the cards changed, Justice becoming the eleventh card and Strength the eighth", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'English Occult Tarot 1880-1940': the Golden Dawn switched Strength and Justice; Crowley switched them back to the Marseille order", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Rider-Waite Tarot' (raw text; a pointer to K. Frank Jensen, 'The Early Waite-Smith Tarot Editions', The Playing-Card 34:1, 2005, pp. 26-50, which was not opened): Waite's switch said to fit the Golden Dawn's astrological correspondences", url: "https://en.wikipedia.org/wiki/Rider%E2%80%93Waite_Tarot", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: egyptian-origin
+    target: { kind: deck, id: rws-1909 }
+    title: "Claims that the tarot came from ancient Egypt"
+    kind: history
+    certainty: disputed
+    body: |
+      Antoine Court de Gébelin, in volume 8 of *Le Monde primitif* (1781), held that the tarot was the remnant of an Egyptian book. Waite lists ten of his points, among them a derivation of the word *Tarot* from supposed Egyptian words for "road" and "royal". Jean-Baptiste Alliette, who wrote as Etteilla from 1783, went further and called the tarot the Book of Thoth, written by seventeen magi near Memphis (Waite's summary). Éliphas Lévi, writing in 1856, described the cards as restored to their original Egyptian form (Tarot Heritage).
+
+      Others rejected the claim. W. A. Chatto, in 1848, rejected the Egyptian hypothesis (Waite). Waite himself went through Court de Gébelin's ten points in 1910 and argued that they do not support the thesis, noting that the derivation was offered before the Egyptian language could be read. Historians of playing cards, such as those the World of Playing Cards reports, describe the tarot as a game invented in 15th-century Italy, and English Wikipedia, citing Decker, Depaulis and Dummett (1996), calls the claims made about its history in the late 18th century unsubstantiated.
+
+      The earliest surviving tarot cards are 15th-century Italian packs (see the entry on the card game). This entry gives the positions and who holds them.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 4 (The Tarot in History): Court de Gébelin's thesis and its ten points, Etteilla, Chatto's rejection in 1848, and Waite's reply", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "These, therefore, are ten pillars which support the edifice of the thesis, and the same are pillars of sand.", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'French Occult Tarot': Court de Gébelin's essay of 1781 on an Egyptian origin; Etteilla; Lévi's Dogma and Ritual of Transcendental Magic (1856) and the Egyptian descriptions of the cards", url: "https://tarot-heritage.com/history-4/french-occult-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards, 'Perspectives on the History of Tarot': according to playing-card historians, tarot was originally a card game invented in the 15th century", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Tarot' (raw text; a pointer to Decker, Depaulis and Dummett, A Wicked Pack of Cards, 1996, p. ix, which was not opened): custom divination decks followed elaborate but unsubstantiated claims by French occultists in the late 18th century", url: "https://en.wikipedia.org/wiki/Tarot", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: sola-busca-link
+    target: { kind: deck, id: rws-1909 }
+    title: "The Sola Busca deck and Smith's minor arcana"
+    kind: provenance
+    certainty: disputed
+    body: |
+      The Sola Busca is a set of 78 engraved tarot cards of the late 15th century; the World of Playing Cards dates it to 1491. Its numbered cards carry pictured scenes, as the Rider–Waite–Smith minor cards do. Robert M. Place calls it the only Renaissance deck with complete scenes on the numbered cards. Whether Smith drew on it, and how, is reported in different ways.
+
+      Tarot Heritage (Sherryl E. Smith) says Smith did research at the British Museum and took some images straight from the Sola Busca, naming the Three of Swords and the Ten of Wands. Place writes that many observers see many of her minor cards as modelled on it, that photographs of the Sola Busca reached the British Museum two years before Smith's commission, and that Waite possibly recommended it to her; he also points to her own earlier paintings as models for other figures. Giordano Berti dates the arrival of the photographs to 1907 and writes that Waite probably saw them there and likely invited Smith to look.
+
+      The World of Playing Cards gives another route: that Waite was shown the deck in 1909 by Professor Luigi Speranza. None of these accounts cites a letter or a museum record that shows Smith seeing the deck. Place notes that the *Occult Review* of December 1909 said Smith had done extensive research of historic tarot decks.
+    sources:
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'The Rider Waite Smith Deck': Smith's research in the British Museum; the Three of Swords and Ten of Wands taken from the Sola Busca", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Robert M. Place, 'Pamela Colman Smith's Tarot' (blog, 18 January 2015): many observers on the Sola Busca; photographs at the British Museum two years before the commission; Smith's independence; the Occult Review of December 1909", url: "https://robertmplacetarot.com/2015/01/18/pamela-colman-smiths-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Giordano Berti, 'Sola-Busca & Waite-Smith Tarot' (Sola-Busca Tarot Mayer 1998 site, 2013): photographs given to the British Museum in 1907 and displayed; Waite probably saw them; four card comparisons and a reference to Kaplan's Encyclopedia of Tarot", url: "https://solabuscatarot1998mayer.wordpress.com/sola-busca-waite-smith-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards, 'The Sola-Busca Tarot': the deck completed in 1491; Waite shown the deck in 1909 by Professor Luigi Speranza", url: "https://www.wopc.co.uk/tarot/sola-busca-tarocchi", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Victoria and Albert Museum, catalogue record E.482-1934: Smith entirely responsible for the design of the minor arcana (the note does not mention the Sola Busca)", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: golden-dawn-correspondences
+    target: { kind: deck, id: rws-1909 }
+    title: "Where the Golden Dawn's card correspondences come from"
+    kind: history
+    certainty: disputed
+    body: |
+      The Hermetic Order of the Golden Dawn, founded in London in 1888, taught a set of correspondences between the trumps, the Hebrew alphabet, the paths of the Tree of Life and astrology. The set is recorded in a manuscript called *Book T*, which Israel Regardie published in the 1930s (Tarot Heritage). Waite and Smith were both members of the Order. This entry gives the accounts of where the set came from.
+
+      The Order's founders told one story. William Wynn Westcott said he received a ciphered manuscript through a colleague, and that it led him to a German adept, Anna Sprengel (English Wikipedia, *Cipher Manuscripts*). Tarot Heritage calls the manuscript supposedly ancient and traces the Order's tarot teaching to Kenneth Mackenzie, who visited Éliphas Lévi in 1861. It says Lévi matched each trump with a Hebrew letter, that Court de Gébelin's essay of 1781 is the first document to do so, and that the Order altered Lévi's scheme by giving the first letter to the Fool.
+
+      Ronald Decker and Michael Dummett (2019), as reported by English Wikipedia, argue that the page naming Sprengel was almost certainly not part of the original manuscript and that Westcott invented her to link the Order to ancient wisdom. The same article lists several other proposed origins and says that none is conclusively shown.
+
+      Waite wrote in 1910 that the cards had in later times been attributed to the letters of the Hebrew alphabet, and that the real arrangement of the cards had never come to light.
+    sources:
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'English Occult Tarot 1880-1940': Mackenzie's visit to Lévi in 1861; the Cipher Manuscript and Book T; the Golden Dawn launched in 1888; the correspondences; Regardie's publication in the 1930s", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'French Occult Tarot': Court de Gébelin's essay of 1781 as the first document matching each trump with a Hebrew letter; Lévi's Hebrew-letter correspondences", url: "https://tarot-heritage.com/history-4/french-occult-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Sherryl E. Smith, Tarot Heritage, 'The Rider Waite Smith Deck': Waite and Smith both members of the Golden Dawn", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Cipher Manuscripts' (a pointer to Decker and Dummett, A History of the Occult Tarot, 2019, pp. 76, 87-88, not opened): Westcott's account of the manuscript and of Sprengel; the argument that he invented her; proposed origins; no conclusive evidence", url: "https://en.wikipedia.org/wiki/Cipher_Manuscripts", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, card 0 (the Fool): the attribution of the cards to Hebrew letters in later times", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "It has been abandoned because in later times the cards have been attributed to the letters of the Hebrew alphabet", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

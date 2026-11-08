@@ -1,0 +1,216 @@
+# 塔罗背景条目（简体中文），范围 tarot。第一批：牌组、成组的牌、早期牌戏，以及有争议的说法。
+# 每条只讲一样东西从哪里来，并附出处；没有一条讲牌的含义（SPEC 6.10，P2）。由 AI 助手依据各条所列来源起草，用词参考了中文资料和 Seshatlas 界面已用的词，不是英文逐字翻译。
+# 全部为草稿，待人工审定。标为“有争议”的条目只列出各方的说法和持说者，不下结论。译法尚未统一的词，已记入状态文件供主人审阅。
+schema: seshatlas/guide-background/v1
+guide: tarot-glossary
+locale: zh-CN
+entries:
+  - id: rws-deck
+    target: { kind: deck, id: rws-1909 }
+    title: "韦特塔罗是谁做的，什么时候出的"
+    kind: provenance
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）是英国作家，也是神秘主义者，他监制了这套牌；牌面由帕梅拉·科尔曼·史密斯（Pamela Colman Smith）绘制；出版者是伦敦的威廉·莱德父子公司（William Rider & Son）。韦特的书 *The Pictorial Key to the Tarot*（1922 年印本）的扉页写明，78 幅插图依史密斯的设计；序言里韦特说，这些牌是在他的监督下由一位画家制作的。
+
+      出版时间各家说法不一，在 1909 年底到 1910 年之间。The World of Playing Cards 记载，首次发行在 1909 年 12 月，发售到 1910 年 4 月，牌背是玫瑰与百合图案，随牌附有韦特的小册子 *The Key to the Tarot*。Tarot Heritage 同样写作 1909 年。V&A（维多利亚和阿尔伯特博物馆）的馆藏目录把其中一张牌记为 1910 年首次印刷。
+
+      有两点被记为新做法。韦特写道，这套小阿卡纳是现代第一次配有图画的（以前的时代并非没有）。V&A 目录说明里补充：韦特对大阿卡纳给了详细的指示，小阿卡纳则完全由史密斯设计。Tarot Heritage 说，史密斯只拿了一笔固定的稿酬，牌上印的是出版社的名字而不是她的名字。这套牌因此长期叫“莱德-韦特”，如今常把史密斯的名字加上去。
+
+      Seshatlas 的内置牌组 rws-1909，用的是一副 1909 年玫瑰与百合牌背原版的扫描图。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（伦敦 William Rider & Son Limited，1922 年印本，英文维基文库）序言：全书分三部分；牌是在韦特监督下由一位画家制作的", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Preface", accessed: "2026-11-08", quote: "They have been prepared under my supervision—in respect of the attributions and meanings—by a lady who has high claims as an artist.", quote_license: public-domain }
+      - { cite: "同一版本的扉页：“78 幅插图，依 Pamela Colman Smith 的设计”，伦敦 William Rider & Son Limited", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot", accessed: "2026-11-08" }
+      - { cite: "同一版本第二部分第 3 节：小阿卡纳是现代第一次配有图画", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "they are the first in modern but not in all times to be accompanied by pictures", quote_license: public-domain }
+      - { cite: "The World of Playing Cards《Rider-Waite Tarot》：1909 年 12 月由 William Rider & Sons 首次出版；首版发行于 1909 年 12 月至 1910 年 4 月，牌背为玫瑰与百合；随牌小册子 The Key to the Tarot 为 1910 年", url: "https://www.wopc.co.uk/tarot/rider-waite/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《The Rider Waite Smith Deck》：1909 年；韦特付给史密斯固定稿酬；牌上印的是出版社的名字", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "V&A 馆藏记录 E.482-1934（Rider-Waite-Smith 牌组的“Ten of Pentacles”）：1910 年首次印刷，1916 年重印；目录说明谈到史密斯对小阿卡纳的设计", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「韋特塔羅牌」（简体视图）：威廉·莱德父子公司、帕梅拉·科尔曼·史密斯、1909 年 12 月出版；该条目由英文条目翻译而来，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E9%9F%8B%E7%89%B9%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 ATTRIBUTION.md：78 张 1909 年玫瑰与百合牌背原版的扫描图；1909 年由 William Rider & Son 在伦敦出版" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-game-origin
+    target: { kind: deck, id: rws-1909 }
+    title: "塔罗起初是 15 世纪意大利的纸牌游戏"
+    kind: history
+    certainty: documented
+    body: |
+      各家都说，塔罗牌最初是用来玩的。Pagat.com 的 John McLeod 写道：塔罗游戏 15 世纪初出现在意大利，是最早使用王牌（trumps）的游戏之一，后来几乎所有带王牌的吃墩游戏，都是从它那里学来这个做法的。新添的东西，是在通常的四个花色之外固定加上一组带图的牌。
+
+      留下的记录很少。Tarot Heritage 记述，米兰公爵菲利波·马里亚·维斯孔蒂（Filippo Maria Visconti）在 1425 年之前订制过一副已经失传的牌，这副牌见于他的秘书 Martiano da Tortona 写的一本书。目前能找到的最早提到 *carte da trionfi*（“胜利牌”）的文字，出自 1440 年代初：Tarot Heritage 指的是费拉拉 1442 年的账簿；英文维基百科引用研究者 Franco Pratesi，指的是 1440 年佛罗伦萨的一份记录。这里引用的资料没有说清哪一条在先。
+
+      现存最早的牌，是 15 世纪中叶为米兰的维斯孔蒂和斯福尔扎两个家族手绘的牌，全部或部分留存下来的约有十五副。其中保存最好的一副，如今分藏在贝加莫和纽约，它的王牌上没有名称也没有编号。已知最早的规则，是一种法国玩法的规则，年代是 1637 年（trionfi.com；英文维基百科，引用 Dummett 与 McLeod）。
+
+      拿这些牌占卜是后来的事。Pagat 把神秘学用途定在 18 世纪后期。
+    sources:
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》（2025 年 10 月 19 日更新）：起于 15 世纪初的意大利；最早的带王牌游戏之一；游戏列表中的 Abbé de Marolles Tarot（法国，1637）；18 世纪后期起用于神秘学", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Early Tarot 1420-1475》：已失传的维斯孔蒂牌与 Martiano da Tortona 的书；1442 年费拉拉账簿中的 carte da trionfi；维斯孔蒂-斯福尔扎牌；至少 15 副手绘牌存世；Pierpont Morgan Bergamo 牌的王牌无名称无编号", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科《Tarot》（原始文本；指向 Franco Pratesi，The Playing-Card 41:2，2012，第 100 页，以及 Dummett 与 McLeod，2004，第 17–21 页）：1440 年佛罗伦萨的 trionfi 记录；现存最早的牌是 15 世纪中叶的维斯孔蒂-斯福尔扎牌；已知最早完整的规则是 1637 年的法国玩法", url: "https://en.wikipedia.org/wiki/Tarot", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "trionfi.com（研究者网站，互联网档案馆 2023 年 12 月存档）《Tarot as a Game》：“The rules of 1637 are the oldest Tarot rules, that we know”", url: "https://web.archive.org/web/20231217020813/http://trionfi.com/0/p/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards《Perspectives on the History of Tarot》：塔罗是 15 世纪发明的牌戏，主要的新意是一组固定的王牌", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「塔羅牌」（简体视图）：塔罗牌游戏与王牌的中文用词；该条目译文质量欠佳，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-suits
+    target: { kind: deck, id: rws-1909 }
+    title: "四个花色的符号从哪里来"
+    kind: history
+    certainty: documented
+    body: |
+      塔罗牌的花色符号，用的是南欧普通纸牌的符号。Pagat 列出塔罗牌上的意大利式符号：圣杯、钱币、棍棒、宝剑；也有塔罗牌用法式符号。
+
+      历史学者把意大利式符号和欧洲附近已知最早的纸牌联系起来。伊斯坦布尔的 Topkapı Palace Museum 藏有一副 15 世纪埃及马穆鲁克王朝的牌，花色是钱币、圣杯、宝剑和马球杖（polo sticks）。Tarot Heritage 和 The World of Playing Cards 都说，14 世纪后期纸牌从伊斯兰世界传到西班牙和意大利；Tarot Heritage 还说，伊斯兰的花色符号在欧洲被改成了意大利式的宝剑、棍棒、圣杯和钱币。这些页面讲的是符号相像，没有指出哪份文献证明了从马球杖到棍棒的这一步。
+
+      韦特的 *Pictorial Key to the Tarot* 把花色列为 Wands（也叫 Sceptres）、Cups、Swords 和 Pentacles，最后一种又叫 Deniers 和 Money。他的牌组用的是 Wands、Cups、Swords、Pentacles，中文牌组名写作权杖、圣杯、宝剑、星币。韦特把这些花色同现代扑克花色相配的说法，见术语表里“花色”一条。
+    sources:
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：塔罗牌上的意大利式花色（cups、coins、batons、swords）或法式花色", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards《Mamluk Playing Cards》：Topkapı Sarayı 博物馆藏 15 世纪牌，花色为 coins、cups、swords、polo-sticks；早期意大利与西班牙的牌符号相似", url: "https://www.wopc.co.uk/egypt/mamluk-playing-cards", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Before Tarot 1375-1420》：马穆鲁克花色为弯刀、马球杖、圣杯、钱币；1370 年前不久纸牌被带到西班牙和意大利港口；伊斯兰符号改成意大利式花色", url: "https://tarot-heritage.com/history-4/before-tarot-1375-1420/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards《Early History of Playing Cards》：14 世纪后半叶纸牌经意大利半岛和伊比利亚半岛进入欧洲", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：四个花色及其名称", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "and, finally, Pentacles—called also Deniers and Money—which are the prototypes of Spades.", quote_license: public-domain }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（structure.suit_names，含中文牌组名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-major-arcana
+    target: { kind: deck, id: rws-1909 }
+    title: "王牌系列，以及“大阿卡纳”这个名称"
+    kind: history
+    certainty: documented
+    body: |
+      在 15 世纪的牌戏里，王牌是加在四个花色之外的一组固定的带图牌。Pagat 把一副塔罗牌描述为：四个花色、21 张充当王牌的特别牌，外加一张愚者。韦特则把 22 张牌算作 Trumps Major，愚者也在其中。
+
+      现存最早的王牌上没有名称，也没有编号。Tarot Heritage 说 15 世纪中叶的 Pierpont Morgan Bergamo 牌是这样；The World of Playing Cards 说耶鲁大学藏的一张约 1500 年的米兰未裁切牌页也是这样。The World of Playing Cards 还补充说，最早的那些牌组里，王牌的顺序和图画都相当不同。Tarot Heritage 则说，到 15 世纪末，牌组已经定为今天熟悉的 22 张图，牌上没有印顺序和名称。
+
+      “大阿卡纳”“小阿卡纳”这两个名称是后来的。V&A 的目录说明把它们的使用放在 1850 年代的神秘学圈子里。韦特 1910 年的书把这些牌称作 *Trumps Major* 和 *Greater Arcana*，并且写道，这些牌真正的排列顺序从来没有显露过。
+    sources:
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：塔罗牌由四个花色、21 张特别的王牌和愚者组成", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Early Tarot 1420-1475》：Pierpont Morgan Bergamo（维斯孔蒂-斯福尔扎）牌，王牌无名称无编号", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Italian Tarot in the 15th Century》：15 世纪末已定为 22 张王牌加四个各 14 张的花色；王牌没有印编号和名称，顺序无从确定", url: "https://tarot-heritage.com/history-4/italian-tarot-in-the-15th-century/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards《Perspectives on the History of Tarot》：最早存世的牌组里王牌的顺序和图像相当不同；Cary 未裁切牌页的图无标题无编号", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
+      - { cite: "V&A 馆藏记录 E.482-1934：到 1850 年代，王牌被称为 major arcana，数字牌被称为 minor arcana", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节：22 张 Trumps Major 与愚者的位置", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "The truth is that the real arrangement of the cards has never transpired.", quote_license: public-domain }
+      - { cite: "中文维基百科「塔羅牌」（简体视图）：大阿尔克那、小阿尔克那、王牌的中文用词；该条目译文质量欠佳，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tarot-court-ranks
+    target: { kind: deck, id: rws-1909 }
+    title: "四个宫廷牌等级"
+    kind: history
+    certainty: documented
+    body: |
+      欧洲附近已知最早的纸牌，是 15 世纪的一副马穆鲁克牌，每个花色有三张宫廷牌：一位国王和两位副手（The World of Playing Cards；Tarot Heritage）。1377 年一位在巴塞尔写作的 Dominican 修士，把他所知的欧洲最早的牌描述为四位国王、每位带两名侍卫（marshals），外加一到十的数字牌；他还提到有带王后的变体牌。西方的纸牌在宫廷牌上画人物，伊斯兰的牌只写名称。
+
+      塔罗牌每个花色有四张宫廷牌。Tarot Heritage 说，到 15 世纪末它们是国王、王后、骑士和侍从，米兰的有些牌组还要多：Cary-Yale 牌组每个花色多两张宫廷牌。韦特把塔罗的宫廷牌描述为：在普通纸牌的国王、王后和 knave 之外多一个骑士；他写道，knave 就是侍从（page）或扈从（esquire）；他还提到少数牌组里侍从是一位侍女。
+
+      名称也有变化。Tarot Heritage 记述，黄金黎明协会给宫廷牌改了名，国王改称王子，侍从改称公主，Crowley 的托特牌沿用了这些名称。牌组 rws-1909 用的是侍从、骑士、王后、国王。
+    sources:
+      - { cite: "The World of Playing Cards《Mamluk Playing Cards》：每个花色 13 张，1 至 10 加三张宫廷牌：King、Lieutenant、Second Lieutenant", url: "https://www.wopc.co.uk/egypt/mamluk-playing-cards", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Before Tarot 1375-1420》：马穆鲁克牌的宫廷牌为 King、Viceroy、Second Viceroy；欧洲的宫廷牌改画人物；1377 年巴塞尔的多明我会教士", url: "https://tarot-heritage.com/history-4/before-tarot-1375-1420/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards《Early History of Playing Cards》1377 年巴塞尔条：修士 John 描述的牌（四位国王，各带两名 marschalli，数字牌一到十）和带王后的变体牌；西方的牌在宫廷牌上画真人", url: "https://www.wopc.co.uk/the-history-of-playing-cards/early-history-of-playing-cards", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Italian Tarot in the 15th Century》：15 世纪末已有四张宫廷牌：国王、王后、骑士、侍从", url: "https://tarot-heritage.com/history-4/italian-tarot-in-the-15th-century/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Early Tarot 1420-1475》：Cary-Yale 牌组每个花色多两张宫廷牌", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 3 节：每个花色四张宫廷牌；knave 即 page、valet 或 esquire；少数牌组里的侍女", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "in the Tarot there are four Court Cards allocated to each suit, or a Knight in addition to King, Queen and Knave.", quote_license: public-domain }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：黄金黎明协会给宫廷牌改名；托特牌沿用黄金黎明的宫廷牌", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（structure.court_names，含中文等级名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: pictorial-key
+    target: { kind: deck, id: rws-1909 }
+    title: "韦特的《塔罗图解关键》"
+    kind: provenance
+    certainty: documented
+    body: |
+      *The Pictorial Key to the Tarot*（常译作《塔罗图解关键》）是 A. E. 韦特谈塔罗的书，由伦敦的威廉·莱德父子公司出版，书中的插图依帕梅拉·科尔曼·史密斯的设计。1922 年印本的版权页写着“First Published 1910”和“Reprinted 1922”。全书已进入公有领域，这里引用的是英文维基文库的转录本。
+
+      韦特在序言里说明全书分三部分：第一部分讲这个题目的古物考证；第二部分讲象征，并介绍“校正过的”塔罗，牌的图样以黑白图收在书里；第三部分讲占卜，他从已发表的资料里，把赋予各张牌的含义汇成了一份“和谐的整体”。他还写道，这本书不是对纸牌史的贡献，他说自己对纸牌史既不了解也不关心；这本书写给的是某一派神秘学人士，尤其是法国的那一派，以及这一派就牌的历史写下的东西。第一部分里他写道，自己不是赌戏史的专家。
+
+      第二部分有一段说，彩色的牌是随一个小版本《The Key to the Tarot》一起发行的，手上这本是扩充版，把牌的图样收进来供对照。The World of Playing Cards 和 V&A 都把这本小册子记在 1910 年。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（伦敦 William Rider & Son Limited，1922 年印本，英文维基文库）扉页与版权页：“First Published 1910, Reprinted 1922”；目录中的三个部分", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot", accessed: "2026-11-08" }
+      - { cite: "同一版本的序言：三个部分的安排；不是对纸牌史的贡献；占卜部分是从已发表资料中汇编的含义", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Preface", accessed: "2026-11-08" }
+      - { cite: "同一版本第二部分第 3 节：牌随小版本 The Key to the Tarot 发行，由史密斯绘制并上色", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "have been drawn and coloured by Miss Pamela Colman Smith", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：韦特谈自己的专长", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "I am not an expert in the history of games of chance", quote_license: public-domain }
+      - { cite: "The World of Playing Cards《Rider-Waite Tarot》：随牌的书 The Key to the Tarot 为 1910 年；带插图的 Pictorial Key 出版更晚", url: "https://www.wopc.co.uk/tarot/rider-waite/", accessed: "2026-11-08" }
+      - { cite: "V&A 馆藏记录 E.482-1934：这副牌的首版出现在 1910 年，配韦特的 The Key to the Tarot", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: strength-justice
+    target: { kind: deck, id: rws-1909 }
+    title: "韦特牌组里力量与正义换了位置"
+    kind: history
+    certainty: documented
+    body: |
+      在较早的马赛式顺序里，正义是第 8 张王牌，力量是第 11 张。韦特的牌组里，力量是第 VIII 张，正义是第 XI 张（The World of Playing Cards；V&A 的目录说明）。
+
+      韦特在描述力量这张牌时提到了这一改动。他写道，出于使他自己满意的理由，这张牌和通常编为第八的正义互换了；这个变动对读者没有什么需要交代的，所以无须解释。书里没有给出别的理由。
+
+      Tarot Heritage 记述了更早的一次对调：黄金黎明协会为了让自己的对应关系更说得通，把力量和正义换了位置；后来 Crowley 的托特牌又把这两张换回了马赛式的顺序。英文维基百科引用 K. Frank Jensen 发表在 *The Playing-Card*（2005）上的文章，说韦特作这一改动是为了配合黄金黎明的占星对应。韦特本人没有这样说，这里引用的资料也没有给出他的理由的任何文件。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第二部分第 2 节第 VIII 张“Strength, or Fortitude”：与正义互换", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08", quote: "For reasons which satisfy myself, this card has been interchanged with that of Justice, which is usually numbered eight. As the variation carries nothing with it which will signify to the reader, there is no cause for explanation.", quote_license: public-domain }
+      - { cite: "The World of Playing Cards《Rider-Waite Tarot》：大阿卡纳的顺序较标准的马赛式排列有改动，正义与力量对调", url: "https://www.wopc.co.uk/tarot/rider-waite/", accessed: "2026-11-08" }
+      - { cite: "V&A 馆藏记录 E.482-1934：牌的顺序有改变，正义成为第十一张，力量成为第八张", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：黄金黎明对调了力量与正义；Crowley 又把它们换回马赛式顺序", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科《Rider-Waite Tarot》（原始文本；指向 K. Frank Jensen，《The Early Waite-Smith Tarot Editions》，The Playing-Card 34:1，2005，第 26–50 页，该文未能打开）：韦特的对调据说是为了配合黄金黎明的占星对应", url: "https://en.wikipedia.org/wiki/Rider%E2%80%93Waite_Tarot", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（力量、正义的中文牌名）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: egyptian-origin
+    target: { kind: deck, id: rws-1909 }
+    title: "塔罗源自古埃及的说法"
+    kind: history
+    certainty: disputed
+    body: |
+      Antoine Court de Gébelin 在 *Le Monde primitif* 第 8 卷（1781 年）里主张，塔罗是一部埃及书的残本。韦特列出了他的十条理由，其中一条是把 *Tarot* 一词解释为想象中的埃及词，意为“路”和“王”。自 1783 年起以 Etteilla 为笔名写作的 Jean-Baptiste Alliette 走得更远，称塔罗就是透特之书（Book of Thoth），由十七位祭司在孟菲斯附近写成（韦特的转述）。Éliphas Lévi 在 1856 年写道，这些牌的图样已恢复为原来的埃及面貌（Tarot Heritage）。
+
+      也有人否定这一说法。W. A. Chatto 在 1848 年否定了埃及假说（韦特的转述）。韦特本人在 1910 年逐条检查了 Court de Gébelin 的十条理由，论证它们撑不起这个论点，并指出那个词源是在人们还读不懂埃及文字的时候提出的。纸牌史研究者，如 The World of Playing Cards 所转述的那些人，把塔罗描述为 15 世纪意大利发明的牌戏；英文维基百科引用 Decker、Depaulis 和 Dummett（1996），称 18 世纪后期关于塔罗历史的种种说法缺乏依据。
+
+      现存最早的塔罗牌是 15 世纪意大利的牌组（见“早期牌戏”一条）。这一条只列出各方的说法和持说者。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 4 节（The Tarot in History）：Court de Gébelin 的论点和十条理由、Etteilla、Chatto 1848 年的否定，以及韦特的回应", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "These, therefore, are ten pillars which support the edifice of the thesis, and the same are pillars of sand.", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《French Occult Tarot》：Court de Gébelin 1781 年论埃及起源的文章；Etteilla；Lévi 的《Dogma and Ritual of Transcendental Magic》（1856）与牌的埃及式描述", url: "https://tarot-heritage.com/history-4/french-occult-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards《Perspectives on the History of Tarot》：据纸牌史学者，塔罗最初是 15 世纪发明的牌戏", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科《Tarot》（原始文本；指向 Decker、Depaulis 与 Dummett，A Wicked Pack of Cards，1996，第 ix 页，该书未能打开）：占卜用牌出现于法国神秘学者在 18 世纪后期提出的精心编造而无依据的说法之后", url: "https://en.wikipedia.org/wiki/Tarot", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "中文维基百科「塔羅牌」（简体视图）：Court de Gébelin、Etteilla 的中文写法（安托万·考特、让-巴蒂斯特·阿利埃特）；该条目译文质量欠佳，故正文保留拉丁字母", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: sola-busca-link
+    target: { kind: deck, id: rws-1909 }
+    title: "索拉·布斯卡牌与史密斯的小阿卡纳"
+    kind: provenance
+    certainty: disputed
+    body: |
+      索拉·布斯卡（Sola Busca）塔罗是一套 15 世纪后期的雕版牌，共 78 张；The World of Playing Cards 把它定在 1491 年。它的数字牌画的是场景，韦特塔罗的小阿卡纳也是。Robert M. Place 称它是文艺复兴时期唯一在数字牌上画完整场景的牌组。史密斯是否参考过它、怎样参考的，各家说法不同。
+
+      Tarot Heritage（Sherryl E. Smith）说，史密斯在大英博物馆做过研究，并且把索拉·布斯卡里的一些图直接搬了过来，点名的是宝剑三和权杖十。Place 写道，许多观察者认为她的许多小阿卡纳以它为蓝本；索拉·布斯卡的照片在史密斯受托的两年前就已送到大英博物馆；韦特有可能向她推荐过这副牌。他还指出，其他几个人物是以她自己更早的画作为蓝本的。Giordano Berti 把照片到达的时间定在 1907 年，写道韦特多半在那里见过，并且很可能请史密斯去看。
+
+      The World of Playing Cards 给出另一条路径：1909 年 Luigi Speranza 教授把这副牌拿给韦特看。这几种说法都没有引用能证明史密斯看过这副牌的信件或馆藏记录。Place 提到，1909 年 12 月的 *Occult Review* 说史密斯对历史上的塔罗牌做过大量研究。
+    sources:
+      - { cite: "Sherryl E. Smith，Tarot Heritage《The Rider Waite Smith Deck》：史密斯在大英博物馆的研究；宝剑三与权杖十取自索拉·布斯卡", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Robert M. Place，《Pamela Colman Smith's Tarot》（博客，2015 年 1 月 18 日）：许多观察者对索拉·布斯卡的看法；大英博物馆在受托两年前收到照片；史密斯的独立性；1909 年 12 月的 Occult Review", url: "https://robertmplacetarot.com/2015/01/18/pamela-colman-smiths-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Giordano Berti，《Sola-Busca & Waite-Smith Tarot》（Sola-Busca Tarot Mayer 1998 网站，2013）：1907 年送给大英博物馆并展出的照片；韦特多半见过；四组牌的对照以及对 Kaplan《Encyclopedia of Tarot》的提示", url: "https://solabuscatarot1998mayer.wordpress.com/sola-busca-waite-smith-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "The World of Playing Cards《The Sola-Busca Tarot》：这副牌完成于 1491 年；1909 年 Luigi Speranza 教授把牌给韦特看", url: "https://www.wopc.co.uk/tarot/sola-busca-tarocchi", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "V&A 馆藏记录 E.482-1934：小阿卡纳的设计完全出自史密斯（该说明没有提到索拉·布斯卡）", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「韋特塔羅牌」（简体视图）：“索拉·布斯卡塔罗牌”的中文写法；该条目由英文条目翻译而来，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E9%9F%8B%E7%89%B9%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: golden-dawn-correspondences
+    target: { kind: deck, id: rws-1909 }
+    title: "黄金黎明协会的牌与对应从哪里来"
+    kind: history
+    certainty: disputed
+    body: |
+      赫密斯派黄金黎明协会（Hermetic Order of the Golden Dawn）1888 年创立于伦敦，教授一套对应：塔罗的王牌与希伯来字母、生命之树的路径以及占星之间的对应。这套对应记录在一份名为 *Book T* 的手稿里，Israel Regardie 在 20 世纪 30 年代把它公开出版（Tarot Heritage）。韦特和史密斯都是该协会的成员。这一条列出各家对这套对应来源的说法。
+
+      协会创办人讲的是一种说法。William Wynn Westcott 说，他经一位同事得到一份用密码写成的手稿，由此联系上一位德国的高阶人士 Anna Sprengel（英文维基百科《Cipher Manuscripts》）。Tarot Heritage 称这份手稿“据说很古老”，并把协会的塔罗教义追溯到 Kenneth Mackenzie——他 1861 年去拜访过 Éliphas Lévi。它说，Lévi 把每张王牌配上一个希伯来字母，Court de Gébelin 1781 年的文章是最早这样做的文献，协会改动了 Lévi 的方案，把第一个字母给了愚者。
+
+      Ronald Decker 和 Michael Dummett（2019）——英文维基百科转述——论证，手稿里提到 Sprengel 的那一页几乎可以肯定不属于原稿，是 Westcott 编出了她，好让协会同古老的智慧挂上钩。同一篇条目还列出另外几种关于来源的推测，并说没有一种得到确证。
+
+      韦特 1910 年写道，这些牌在后来的时代被配到希伯来字母上，而牌真正的排列顺序从来没有显露过。
+    sources:
+      - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：Mackenzie 1861 年拜访 Lévi；Cipher Manuscript 与 Book T；1888 年创立的黄金黎明协会；对应表；Regardie 在 20 世纪 30 年代出版", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《French Occult Tarot》：Court de Gébelin 1781 年的文章是最早把每张王牌配上希伯来字母的文献；Lévi 的希伯来字母对应", url: "https://tarot-heritage.com/history-4/french-occult-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《The Rider Waite Smith Deck》：韦特与史密斯都是黄金黎明协会成员", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
+      - { cite: "英文维基百科《Cipher Manuscripts》（原始文本；指向 Decker 与 Dummett，A History of the Occult Tarot，2019，第 76 页与第 87–88 页，该书未能打开）：Westcott 对手稿和 Anna Sprengel 的说法；Westcott 编造了 Sprengel 的论点；对来源的各种推测；没有确凿证据", url: "https://en.wikipedia.org/wiki/Cipher_Manuscripts", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节第 0 张（愚者）：后来的时代把牌配到希伯来字母", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "It has been abandoned because in later times the cards have been attributed to the letters of the Hebrew alphabet", quote_license: public-domain }
+      - { cite: "中文维基百科「黃金黎明協會」（简体视图）：协会中文名“黄金黎明协会”，其他译名赫密斯派黄金黎明协会、金色黎明；1888 年于伦敦创立", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%87%91%E9%BB%8E%E6%98%8E%E5%8D%94%E6%9C%83", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
