@@ -94,11 +94,14 @@ test.describe('the Western wheel', () => {
     await charts(page).getByRole('tab').first().focus();
     await expect(fig.locator('[data-hint]')).toHaveCount(0);
 
-    // A sign has its term; a mark without a term in the fixture guide (Venus is not defined) has no (i), no dead end.
+    // A sign has its term. Venus is not defined by the fixture guide, but the planet entry (its group, ADR-0085) is defined by the built-in
+    // guide that the chain falls back to, so its (i) shows that entry (see m84c for the built-in guides alone).
     await pin(fig, 'western.sign.aries');
     await expect(fig.getByRole('button', { name: 'About Aries' })).toBeVisible();
     await pin(fig, 'western.body.venus');
-    await expect(fig.locator('[data-hint]')).toHaveCount(0);
+    await expect(
+      fig.getByRole('button', { name: 'About Venus (see Planet (in a chart))' }),
+    ).toBeVisible();
     if (houses) {
       await pin(fig, 'western.house.1');
       await expect(fig.getByRole('button', { name: 'About Placidus' })).toBeVisible();
