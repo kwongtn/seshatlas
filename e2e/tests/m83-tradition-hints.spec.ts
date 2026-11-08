@@ -360,7 +360,10 @@ test.describe('with the mode off', () => {
     for (const [name, path] of routes(s)) {
       await openApp(page, path);
       await page.waitForLoadState('networkidle');
-      expect(await page.locator('[data-hint]').count(), `${name}: no (i)`).toBe(0);
+      expect(
+        await page.locator('[data-hint], [data-background]').count(),
+        `${name}: no (i), no Background`,
+      ).toBe(0);
       expect(await page.locator('[data-pack-note]').count(), `${name}: no pack note`).toBe(0);
     }
     expect(requested, 'nothing of the help catalog or the guides was fetched').toEqual([]);

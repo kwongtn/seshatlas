@@ -206,7 +206,10 @@ test.describe('with Beginner mode off', () => {
     for (const route of routes) {
       await openApp(page, route);
       await page.waitForLoadState('networkidle');
-      expect(await page.locator('[data-hint]').count(), `${route}: no (i)`).toBe(0);
+      expect(
+        await page.locator('[data-hint], [data-background]').count(),
+        `${route}: no (i), no Background`,
+      ).toBe(0);
     }
     // M8.4a: the chart pictures are routes too. A person with a birth has the three chart tabs; none of them asks for a guide, draws
     // an (i) or a legend, with the mode off.
@@ -214,7 +217,10 @@ test.describe('with Beginner mode off', () => {
     for (const tab of ['western', 'ziwei', 'bazi'] as const) {
       await openChart(page, born.id, tab);
       await page.waitForLoadState('networkidle');
-      expect(await page.locator('[data-hint]').count(), `chart ${tab}: no (i)`).toBe(0);
+      expect(
+        await page.locator('[data-hint], [data-background]').count(),
+        `chart ${tab}: no (i), no Background`,
+      ).toBe(0);
       expect(
         await page.getByRole('button', { name: 'What do these symbols mean?' }).count(),
         `chart ${tab}: no legend`,
