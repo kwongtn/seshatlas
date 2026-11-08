@@ -13,6 +13,7 @@
   import Hint from '#lib/help/Hint.svelte';
   import { SPREAD_TERMS } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
+  import ScrollRegion from '#lib/methods/ScrollRegion.svelte';
   import SpreadLayout from '#lib/reading/SpreadLayout.svelte';
   import { settings } from '#lib/settings.svelte.js';
   import { resolve } from '$app/paths';
@@ -66,45 +67,48 @@
       </div>
     {/if}
 
-    <table>
-      <caption>{t('browse.spread.positions')}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t('browse.spread.order')}</th>
-          <th scope="col">{t('browse.spread.position')} <Hint term="spreads:position" /></th>
-          <th scope="col">{t('browse.spread.meaning')}</th>
-          <th scope="col">{t('browse.spread.optional')}</th>
-          <th scope="col">{t('browse.spread.stack')} <Hint term="app:position-stack" /></th>
-          <th scope="col">{t('annotations.col.own')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each s.positions as p (p.key)}
+    <!-- Six columns do not fit a phone: the table scrolls inside its own labelled region, not the page (WCAG 1.4.10). -->
+    <ScrollRegion label={t('browse.spread.positions')} hint={t('layout.scrollHint', { cols: 6 })}>
+      <table>
+        <caption>{t('browse.spread.positions')}</caption>
+        <thead>
           <tr>
-            <td>{p.order}</td>
-            <th scope="row" class="serif">
-              {p.label}
-              {#if flags.data?.isFlagged('position', p.key)}<ReviewBadge />{/if}
-            </th>
-            <td>{p.meaning ?? '—'}</td>
-            <td>{p.optional ? t('common.yes') : t('common.no')}</td>
-            <td>{p.allow_stack ? t('common.yes') : t('common.no')}</td>
-            <td>
-              <AnnotationPanel
-                compact
-                kind="position"
-                packId={spreadId}
-                refKey={p.key}
-                label={p.label}
-                locales={[]}
-                contentLocale={contentLocale()}
-                onchange={reload}
-              />
-            </td>
+            <th scope="col">{t('browse.spread.order')}</th>
+            <th scope="col">{t('browse.spread.position')} <Hint term="spreads:position" /></th>
+            <th scope="col">{t('browse.spread.meaning')}</th>
+            <th scope="col">{t('browse.spread.optional')}</th>
+            <th scope="col">{t('browse.spread.stack')} <Hint term="app:position-stack" /></th>
+            <th scope="col">{t('annotations.col.own')}</th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {#each s.positions as p (p.key)}
+            <tr>
+              <td>{p.order}</td>
+              <th scope="row" class="serif">
+                {p.label}
+                {#if flags.data?.isFlagged('position', p.key)}<ReviewBadge />{/if}
+              </th>
+              <td>{p.meaning ?? '—'}</td>
+              <td>{p.optional ? t('common.yes') : t('common.no')}</td>
+              <td>{p.allow_stack ? t('common.yes') : t('common.no')}</td>
+              <td>
+                <AnnotationPanel
+                  compact
+                  kind="position"
+                  packId={spreadId}
+                  refKey={p.key}
+                  label={p.label}
+                  locales={[]}
+                  contentLocale={contentLocale()}
+                  onchange={reload}
+                />
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </ScrollRegion>
     {#if s.positions.length === 0}
       <p class="meta">{t('browse.spread.noPositions')}</p>
     {/if}

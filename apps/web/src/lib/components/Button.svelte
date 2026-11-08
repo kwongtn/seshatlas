@@ -70,11 +70,12 @@
   .btn {
     position: relative;
     display: inline-flex;
+    max-width: 100%;
     align-items: center;
     justify-content: center;
     gap: var(--sp-2);
     min-height: var(--tap);
-    padding: 0 var(--sp-4);
+    padding: var(--sp-1) var(--sp-4);
     border: 1px solid transparent;
     border-radius: var(--r-md);
     font-weight: var(--fw-medium);
@@ -109,7 +110,7 @@
 
   .sm {
     min-height: 36px;
-    padding: 0 var(--sp-3);
+    padding-inline: var(--sp-3);
     font-size: var(--fs-sm);
     border-radius: var(--r-sm);
   }
@@ -121,7 +122,7 @@
   }
   .lg {
     min-height: 52px;
-    padding: 0 var(--sp-5);
+    padding-inline: var(--sp-5);
     font-size: var(--fs-md);
   }
 
@@ -165,9 +166,13 @@
     color: var(--c-danger);
   }
 
+  /* A label wraps when it does not fit the line (200% text, a narrow phone) instead of overflowing the page or being cut
+     short with an ellipsis (WCAG 1.4.4 and 1.4.10); the button grows taller and the label stays whole. */
   .label {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+    white-space: normal;
   }
 
   .spinner {

@@ -227,6 +227,12 @@
     margin-top: 1px;
     color: var(--c-success);
   }
+  /* The how-to names an environment variable of 29 unbroken characters: the text has to give way (it may break anywhere) or it
+     pushes the (i) off a 320 px screen (WCAG 1.4.10). */
+  .status > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   /* Neutral, not alarming: the icon is muted and the how-to sits on its own line. */
   .status.plain > :global(svg) {
     color: var(--c-ink-muted);

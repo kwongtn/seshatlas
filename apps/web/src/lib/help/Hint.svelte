@@ -163,6 +163,10 @@
 
 <style>
   .hint {
+    /* The hidden status region is absolutely positioned: its containing block must be this span. Otherwise, in a table inside a
+       scrolling region (whose box is not positioned), it keeps its place in the table, escapes the region's clip and makes the
+       whole page scroll sideways (WCAG 1.4.10; the I Ching hexagram table at 390 px). */
+    position: relative;
     display: inline-flex;
     align-items: center;
     vertical-align: middle;

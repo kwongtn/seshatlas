@@ -183,4 +183,8 @@
     flex-wrap: wrap;
     gap: var(--sp-1);
   }
+  /* A badge is one line until it cannot be: "In use for new readings" at 200% text is wider than a phone's row (WCAG 1.4.4, 1.4.10). */
+  .badges :global(.badge) {
+    white-space: normal;
+  }
 </style>
