@@ -1,0 +1,18 @@
+# Built-in guide: the words of the I Ching (M8.3). Terms only, no background entries yet.
+# Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
+# Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
+schema: seshatlas/guide/v1
+id: iching-glossary
+version: 1.0.0
+name: { en: I Ching glossary, zh-CN: 易经术语 }
+description:
+  en: What the words of the I Ching are, in the way the tradition uses them. It says what a word names and how a thing is cast or counted, never what a hexagram, trigram or line means.
+  zh-CN: 易经里的词指什么，按传统的用法来讲，包括怎样起卦、怎样数爻。只讲词是什么，不讲卦、爻的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. Short quotations from classical Chinese texts (public domain) sit only in the sources of single terms; see ATTRIBUTION.md." }
+scope: iching
+locales: [ en, zh-CN ]
+# No `targets` yet: the gate in packages/packs/guides.test.ts installs only the decks, so a method or spread target would warn as dormant.
+# Once the gate installs methods and spreads too, add: { kind: method, id: iching, range: "^1.0.0" } and { kind: spread, id: iching-cast, range: "^1.0.0" }.

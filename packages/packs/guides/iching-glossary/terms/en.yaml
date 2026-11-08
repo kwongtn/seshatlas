@@ -1,0 +1,473 @@
+# English glossary of the I Ching, scope iching. Each entry says what a word names, never what a hexagram, trigram or line means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: iching-glossary
+locale: en
+terms:
+
+  iching:i-ching:
+    term: "I Ching (Yijing)"
+    aliases: [ Yijing, Yi Jing, Book of Changes, Classic of Changes, 易經 ]
+    short: "The Chinese classic of 64 six-line figures with short texts and commentaries, used for divination and read as a book. Yijing (易經) means Classic of Changes."
+    body: |
+      *I Ching* is an older English spelling of *Yijing* (易經), "Classic of Changes". The name covers the book as it was handed down: the core text, the *Zhouyi*, together with the commentaries called the Ten Wings. Tze-Ki Hon describes the book as a text of several layers and writes that by 135 BCE the core text and the Ten Wings had been combined. A work titled 易經 already stands in the catalogue of the Han imperial library in the *Hanshu*.
+
+      Who wrote each layer, and when, is disputed. The entries on the Judgment, the line texts and the Ten Wings give the positions.
+    see: [ "iching:zhouyi", "iching:ten-wings", "iching:hexagram" ]
+    sources:
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): the introduction: the layers of the text, and that by 135 BCE the core text and the Ten Wings were combined", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: the names Zhouyi, Yijing and Yi; the received book as the classic Zhouyi plus a series of comments" }
+      - { cite: "Ban Gu, Hanshu, juan 30, 'Yiwenzhi' (Chinese Wikisource): the catalogue's Six Arts section lists a work titled 易經 in twelve sections", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "易經十二篇，施、孟、梁丘三家。", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:zhouyi:
+    term: "Zhouyi"
+    aliases: [ Zhou Yi, Changes of the Zhou, 周易 ]
+    short: "The core text of the I Ching: the 64 hexagrams, each with a name, a Judgment and line texts, without the Ten Wings. The name means Changes of the Zhou."
+    body: |
+      The *Zhouyi* (周易), "Changes of the Zhou", is the core of the I Ching without the commentaries: the 64 hexagrams in two sections, 30 in the first and 34 in the second, each with a name, a Judgment and line texts (Theobald).
+
+      The *Zhouli* lists 周易 as the third of three systems of "Changes", after 連山 and 歸藏, and says that in each of them the primary figures were eight and the branches 64. The first two are lost except for a few fragments (Theobald).
+
+      Whether the 周 in the title names the Zhou dynasty is disputed: Theobald reports the view that it means a "circle" taking in all 64 hexagrams.
+
+      The built-in method pack *iching* holds this core text only; its attribution file says that 彖, 象 and 文言 are not taken.
+    see: [ "iching:i-ching", "iching:hexagram", "iching:ten-wings" ]
+    sources:
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: structure (two parts, 30 and 34 hexagrams; four parts to the text on each hexagram); the three Changes; 周 as a circle", reports_dispute: true }
+      - { cite: "Zhouli 周禮, 'Chunguan zongbo', the offices of the Grand Diviner 大卜 and the stalk-diviner 筮人 (Chinese Wikisource): the Grand Diviner keeps the rules of the three Changes; in each the primary figures are eight and the branches 64", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E7%A6%AE/%E6%98%A5%E5%AE%98%E5%AE%97%E4%BC%AF", accessed: "2026-11-08", quote: "掌三易之法，一曰「連山」，二曰「歸藏」，三曰「周易」。其經卦皆八，其別皆六十有四。", quote_license: public-domain }
+      - { cite: "James Legge, The Yî King (Sacred Books of the East 16, Oxford 1882), Introduction, Chapter I (English Wikisource): section 4, the Yî of Kâu in the Official Book of Kâu", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_1", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/iching (method.yaml, hexagrams.yaml, trigrams.yaml, cast.schema.json, ATTRIBUTION.md): ATTRIBUTION.md: only the base text is taken; 彖, 象 and 文言 are not" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:hexagram:
+    term: "Hexagram"
+    aliases: [ 六十四卦, 卦, gua ]
+    short: "A figure of six stacked lines, each solid or broken. There are 64, numbered in the King Wen order. In Chinese a hexagram is a 卦 (gua)."
+    body: |
+      A hexagram is a figure of six lines, built and read from the bottom up. Each line is solid (yang) or broken (yin), which allows 2 × 2 × 2 × 2 × 2 × 2 = 64 figures, and the tradition counts all 64: the *Zhouli* says of the three Changes it lists that the primary figures were eight and the branches (別) 64. The *Shuogua* says that six strokes make a hexagram.
+
+      Every hexagram is made of a lower and an upper trigram and has a number, a name, a Judgment and six line texts. The *Shuowen* dictionary glosses the word 卦 as 筮, divination with stalks.
+
+      Seshatlas lists the 64 in the Library in the King Wen order and draws the hexagram of a cast from the six values entered.
+    see: [ "iching:trigram", "iching:line", "iching:king-wen-sequence", "iching:hexagram-name" ]
+    sources:
+      - { cite: "Shuogua 說卦, one of the Ten Wings (Chinese Wikisource, 易傳): chapter 2: six strokes make a hexagram", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E8%AA%AA%E5%8D%A6", accessed: "2026-11-08", quote: "兼三才而兩之，故易六畫而成卦。", quote_license: public-domain }
+      - { cite: "Zhouli 周禮, 'Chunguan zongbo', the offices of the Grand Diviner 大卜 and the stalk-diviner 筮人 (Chinese Wikisource): the Grand Diviner: eight primary figures and 64 branches", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E7%A6%AE/%E6%98%A5%E5%AE%98%E5%AE%97%E4%BC%AF", accessed: "2026-11-08", quote: "其經卦皆八，其別皆六十有四。", quote_license: public-domain }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: the 64 hexagrams are each composed of two trigrams; hexagrams are built from bottom to top" }
+      - { cite: "Shuowen jiezi 說文解字, juan 3, entries 卦 and 爻 (Chinese Wikisource): the entry 卦", url: "https://zh.wikisource.org/wiki/%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97/03", accessed: "2026-11-08", quote: "卦：筮也。从卜圭聲。", quote_license: public-domain }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): library.hex.* ('The 64 hexagrams, in King Wen order') and hexagram.figure" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:trigram:
+    term: "Trigram"
+    aliases: [ bagua, 八卦, 經卦 ]
+    short: "A figure of three lines. There are eight (the bagua, 八卦). A hexagram is made of two trigrams, one below and one above."
+    body: |
+      Three lines, each solid or broken, give eight trigrams. The built-in method pack names them in Chinese and English: ☰ 乾 Heaven, ☱ 兑 Lake, ☲ 离 Fire, ☳ 震 Thunder, ☴ 巽 Wind, ☵ 坎 Water, ☶ 艮 Mountain, ☷ 坤 Earth.
+
+      The *Shuogua* names a natural thing for each trigram: in chapter 11 the first thing listed is heaven for 乾, earth for 坤, thunder for 震, wood and wind for 巽, water for 坎, fire for 離, mountain for 艮 and lake for 兌. The English names above are the pack's words for these things. The *Zhouli* calls the eight the primary figures (經卦).
+
+      A trigram is also the lower or upper half of a hexagram (see Lower and upper trigram).
+    see: [ "iching:hexagram", "iching:lower-upper-trigram", "iching:line" ]
+    sources:
+      - { cite: "Shuogua 說卦, one of the Ten Wings (Chinese Wikisource, 易傳): chapter 3 pairs heaven and earth, mountain and lake, thunder and wind, water and fire; chapter 11 gives for each trigram the thing it stands for", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E8%AA%AA%E5%8D%A6", accessed: "2026-11-08", quote: "天地定位，山澤通氣，雷風相薄，水火不相射。八卦相錯", quote_license: public-domain }
+      - { cite: "Zhouli 周禮, 'Chunguan zongbo', the offices of the Grand Diviner 大卜 and the stalk-diviner 筮人 (Chinese Wikisource): primary figures (經卦) of each system are eight", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E7%A6%AE/%E6%98%A5%E5%AE%98%E5%AE%97%E4%BC%AF", accessed: "2026-11-08", quote: "其經卦皆八，其別皆六十有四。", quote_license: public-domain }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter II (English Wikisource): section 2: the eight figures of three lines, their names and the natural things they stand for", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_2", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/iching (method.yaml, hexagrams.yaml, trigrams.yaml, cast.schema.json, ATTRIBUTION.md): trigrams.yaml (names zh and en, symbols)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:line:
+    term: "Line"
+    aliases: [ yao, 爻 ]
+    short: "One stroke of a trigram or hexagram, solid or broken. A hexagram has six, counted from the bottom. The Chinese word is 爻 (yao)."
+    body: |
+      A line (爻 yao) is one stroke of a figure. The *Shuowen* glosses 爻 as 交, "to cross", and says the graph pictures the crossed ends of the six lines of the Changes. The *Xici* explains the word in its own way: lines are what imitates the movements under heaven.
+
+      A hexagram has six lines, so the 64 hexagrams have 64 × 6 = 384; the Chinese Wikisource front page of the *Zhouyi* gives the same count.
+
+      A line is yang (solid) or yin (broken); see Yang line and yin line. In a cast every line also has a value from 6 to 9 (see Old yin, Young yang, Young yin and Old yang).
+    see: [ "iching:yang-yin-line", "iching:line-position", "iching:line-texts" ]
+    sources:
+      - { cite: "Shuowen jiezi 說文解字, juan 3, entries 卦 and 爻 (Chinese Wikisource): the entry 爻", url: "https://zh.wikisource.org/wiki/%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97/03", accessed: "2026-11-08", quote: "交也。象《易》六爻頭交也。", quote_license: public-domain }
+      - { cite: "Xici xia 繫辭下, one of the Ten Wings (Chinese Wikisource, 易傳): chapter 3", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E7%B9%AB%E8%BE%AD%E4%B8%8B", accessed: "2026-11-08", quote: "爻也者，效天下之動者也。", quote_license: public-domain }
+      - { cite: "Zhouyi, the work's front page on Chinese Wikisource (an editors' summary, used as a pointer only): the count of 64 hexagrams and 384 lines", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93", accessed: "2026-11-08", quote: "卦有六十四，爻有三百八十四", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:yang-yin-line:
+    term: "Yang line and yin line"
+    aliases: [ yang line, yin line, 陽爻, 陰爻 ]
+    short: "A solid line is a yang line (陽爻); a line broken in the middle is a yin line (陰爻). The text of the book calls them nine (九) and six (六)."
+    body: |
+      Every line of a trigram or hexagram is one of two kinds. The yang line (陽爻 yangyao) is a single unbroken stroke, and the yin line (陰爻 yinyao) is a stroke broken in two. Hon and Theobald both describe them this way. In the line titles of the *Zhouyi* a yang line is called 九, "nine", and a yin line 六, "six" (see Nine and six).
+
+      Legge noted that in the Appendixes before the *Xici* the two kinds of line are named 剛 and 柔, "hard" and "soft", and that the names yin and yang for lines first appear in the *Xici*.
+    see: [ "iching:line", "iching:nine-six" ]
+    sources:
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): section 1.1: yin as a broken line, yang as a straight line; trigrams and hexagrams formed from them", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: 'Structure of the Text': solid lines (yangyao) represented by nine, divided lines (yinyao) by six" }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter III (English Wikisource): on the names kang and zâu (剛 and 柔) before the Xici, and yin and yang first in the Xici (the third Appendix)", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_3", accessed: "2026-11-08" }
+      - { cite: "Shuogua 說卦, one of the Ten Wings (Chinese Wikisource, 易傳): chapter 2 names the pairs yin and yang, soft and hard", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E8%AA%AA%E5%8D%A6", accessed: "2026-11-08", quote: "立天之道，曰陰與陽；立地之道，曰柔與剛", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:line-position:
+    term: "Line position"
+    aliases: [ place, 爻位, bottom line, top line ]
+    short: "The six places of a hexagram, counted from the bottom: first (初), second, third, fourth, fifth and top (上). A cast is entered bottom line first."
+    body: |
+      Lines are counted from the bottom. Legge writes that they are numbered one to six commencing with the lowest, and Theobald that hexagrams are built from bottom to top. In the Chinese line titles the first place is 初 ("beginning") and the last is 上 ("top"); the four between are 二, 三, 四 and 五. A title joins the place to the kind of line, nine or six: 初九 is a yang line in the first place, 六二 a yin line in the second, 上六 a yin line in the top place. The *Shuogua* speaks of six places (六位) that make up a hexagram.
+
+      The entry form of Seshatlas follows this order: it asks for line 1 (bottom) first and ends with line 6 (top). The lower trigram is lines 1 to 3 and the upper trigram lines 4 to 6.
+    see: [ "iching:line", "iching:nine-six", "iching:lower-upper-trigram" ]
+    sources:
+      - { cite: "James Legge, The Yî King (1882), the Text, Section I, I (hexagram 1), the translator’s note on the Text (English Wikisource): the note on the Text: lines numbered from one to six commencing with the lowest; 'commencing' and 'topmost' for the first and sixth", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Hexagram_1", accessed: "2026-11-08" }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: quotation 1: the title sequence 初六、九二、九三、九四、六五、上六 for hexagram 恒, counted from bottom to top" }
+      - { cite: "Shuogua 說卦, one of the Ten Wings (Chinese Wikisource, 易傳): chapter 2: six places make up the pattern", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E8%AA%AA%E5%8D%A6", accessed: "2026-11-08", quote: "分陰分陽，迭用柔剛，故易六位而成章。", quote_license: public-domain }
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): section 1.1: the lower trigram is lines 1 to 3 and the upper trigram lines 4 to 6", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas source: packages/core/src/methods/iching.ts (describeCast) and apps/web/src/lib/methods (CastPanel, IChingEntry): the line labels of hexagrams.yaml follow this pattern (checked by script for all 64 hexagrams); IChingEntry asks for line 1 first" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:nine-six:
+    term: "Nine and six"
+    aliases: [ 九, 六 ]
+    short: "In a line title, 九 (nine) marks a yang line and 六 (six) a yin line, as in 初九 or 六二. The same numbers are the values of an old yang and an old yin line in a cast."
+    body: |
+      In the *Zhouyi* every line text opens with a title made of a place and a number: 九 for a yang line, 六 for a yin line (Theobald). The numbers are not 7 and 8, which are the values of the young lines.
+
+      Legge reports two explanations of why the numbers are nine and six. One counts strokes: the trigram 乾 has three and 坤 six, the yang contains the yin, so the yang number is 3 + 6 = 9 and the yin keeps six; Legge says this explanation has been abandoned. The other starts from the old yang (9) and the old yin (6), the two kinds of line that change when stalks are counted, and so supply the names; Legge writes that this one is now accepted (as of 1882).
+
+      Hu Fangping quotes a passage by 歐陽子 that gives the second reason: the Changes consult the change, so lines are named by the numbers consulted.
+    see: [ "iching:yang-yin-line", "iching:old-yang", "iching:old-yin", "iching:line-position" ]
+    sources:
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: 'Structure of the Text': yang lines are represented by the number nine, yin lines by six" }
+      - { cite: "James Legge, The Yî King (1882), the Text, Section I, I (hexagram 1), the translator’s note on the Text (English Wikisource): the note on the Text: the nomenclature of nine and six and the two explanations", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Hexagram_1", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): the rule that yang lines are called nine and not seven, and yin lines six and not eight", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "言凡陽爻皆用九而不用七隂爻皆用六而不用八", quote_license: public-domain }
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): a passage quoted from 歐陽子 on why lines are named for the numbers consulted", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "易道占其變故以其所占者名爻", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:lower-upper-trigram:
+    term: "Lower and upper trigram"
+    aliases: [ lower trigram, upper trigram, inner trigram, outer trigram, 下卦, 上卦, 內卦, 外卦 ]
+    short: "The lower trigram is the bottom three lines of a hexagram (lines 1 to 3); the upper trigram is the top three (lines 4 to 6). Chinese texts also say inner (內卦) and outer (外卦)."
+    body: |
+      Each hexagram divides into two trigrams. Hon describes the lower trigram as lines 1 to 3 and the upper trigram as lines 4 to 6. The Chinese Wikisource text of the *Zhouyi* heads each hexagram with the pair, lower first: 乾下坤上 for hexagram 11 means 乾 below and 坤 above.
+
+      Legge adds that the lower trigram is called "the inner" and the upper one "the outer", and the commentary on hexagram 11 uses the words inner (內) and outer (外).
+
+      The hexagram summary in Seshatlas gives the name of the lower and of the upper trigram.
+    see: [ "iching:trigram", "iching:hexagram", "iching:line-position" ]
+    sources:
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): section 1.1: the lower trigram (lines 1 to 3) and the upper trigram (lines 4 to 6)", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
+      - { cite: "Zhouyi, hexagram 11 泰 (Chinese Wikisource): the heading under the name of hexagram 11", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93/%E6%B3%B0", accessed: "2026-11-08", quote: "乾下坤上", quote_license: public-domain }
+      - { cite: "Zhouyi, hexagram 11 泰 (Chinese Wikisource): the commentary on the Judgment of hexagram 11 uses 內 and 外", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93/%E6%B3%B0", accessed: "2026-11-08", quote: "內陽而外陰", quote_license: public-domain }
+      - { cite: "James Legge, The Yî King (1882), the Text, Section I, I (hexagram 1), the translator’s note on the Text (English Wikisource): the note on the Text: the lower trigram 'the inner', the one above 'the outer'", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Hexagram_1", accessed: "2026-11-08" }
+      - { cite: "Seshatlas source: packages/core/src/methods/iching.ts (describeCast) and apps/web/src/lib/methods (CastPanel, IChingEntry): CastPanel rows hexagram.lower and hexagram.upper" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:hexagram-name:
+    term: "Hexagram name"
+    aliases: [ 卦名, gua name ]
+    short: "Each hexagram has a short Chinese name, such as 乾 or 需. English names differ from book to book; the English names in this app are short labels written by the pack author."
+    body: |
+      Theobald lists the name (卦名) as one of the four parts of the text on each hexagram: the figure, the name, the Judgment and the line texts. The 64 Chinese names are traditional, and Seshatlas shows them (乾, 坤, 屯 ... 既济, 未济; the pack writes them in simplified characters).
+
+      English names are not part of the tradition; each translator chooses. For hexagram 7, Legge writes that King Wen named it Sze (in modern spelling shi, 師), meaning Hosts; the method pack's label is "The army; a host led". The pack's attribution file says its English labels are original short glosses made from the meaning of each Chinese name, for finding a hexagram and not for interpreting it, and that they are flagged for review.
+    see: [ "iching:hexagram", "iching:judgment", "iching:king-wen-sequence" ]
+    sources:
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: the text on each hexagram in four parts: figure (卦象), name (卦名), dictum (卦辭), line explanations (爻辭)" }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter II (English Wikisource): section 4: the seventh hexagram, which king Wăn named Sze, meaning Hosts", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_2", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/iching (method.yaml, hexagrams.yaml, trigrams.yaml, cast.schema.json, ATTRIBUTION.md): hexagrams.yaml (name.zh, name.en, pinyin) and ATTRIBUTION.md on the English glosses" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:changing-line:
+    term: "Changing line"
+    aliases: [ moving line, changing lines, 变爻, 动爻 ]
+    short: "A line cast as 6 (old yin) or 9 (old yang). In the relating hexagram it is replaced by the opposite kind of line. Lines cast as 7 and 8 do not change."
+    body: |
+      In a cast, a line valued 6 or 9 is a changing line (变爻); texts also say moving line (动爻). A line valued 7 or 8 is not. Hu Fangping, in his commentary on Zhu Xi, states the rule: an old yang changes into a young yin and an old yin into a young yang, and the young lines do not change. On the figure this means each changing line is replaced by the opposite kind, yang by yin and yin by yang, which gives the relating hexagram. Zhu Xi's verse on counting the stalks says it in two short lines: the old ones change at their extreme, the young ones keep their usual state.
+
+      Seshatlas marks the changing lines of a cast, lists them by number from 1 (bottom) to 6 (top), and shows the line texts of the primary hexagram for those lines.
+    see: [ "iching:relating-hexagram", "iching:old-yang", "iching:old-yin", "iching:primary-hexagram" ]
+    sources:
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): the rule on 用九 and 用六: old yang changes into young yin, old yin into young yang, young lines do not change", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "用九故老陽變為少隂用六故老隂變為少陽不用七八故少陽少隂不變", quote_license: public-domain }
+      - { cite: "Zhu Xi (Song), 'Zhouyi wu zan' 周易五贊, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 1 (Chinese Wikisource): the verse 'Ming shi' (explaining the stalks)", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8A", accessed: "2026-11-08", quote: "老極而變少守其常", quote_license: public-domain }
+      - { cite: "Huozhulin 火珠林, attributed to Mayi daozhe (Song), text in simplified characters (Chinese Wikisource): uses 动爻 for a line that moves", url: "https://zh.wikisource.org/wiki/%E7%81%AB%E7%8F%A0%E6%9E%97", accessed: "2026-11-08", quote: "亦不要动爻克害刑冲", quote_license: public-domain }
+      - { cite: "Seshatlas source: packages/core/src/methods/iching.ts (describeCast) and apps/web/src/lib/methods (CastPanel, IChingEntry): IChingEntry ('Changing lines: ...') and CastPanel (hexagram.changingLines, cast.lineText)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:primary-hexagram:
+    term: "Primary hexagram"
+    aliases: [ 本卦 ]
+    short: "The hexagram drawn from the six cast values as they stand: 7 and 9 make yang lines, 6 and 8 yin lines. Chinese 本卦. Its Judgment is the one the cast panel shows."
+    body: |
+      The primary hexagram is the hexagram formed by the cast itself. Each value is read as yang if it is 7 or 9 and as yin if it is 6 or 8, bottom line first. So a 9 is a yang line and a 6 a yin line in the primary hexagram, even though both are changing lines. The hexagram that results once the changing lines are turned into their opposites is the relating hexagram.
+
+      Chinese texts call the first hexagram 本卦 and the one it changes into 之卦 or 变卦; Hu Fangping's commentary on Zhu Xi uses 本卦 and 之卦 for the pair. "Primary hexagram" is the word this app uses for 本卦.
+    see: [ "iching:relating-hexagram", "iching:changing-line", "iching:judgment" ]
+    sources:
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): uses 本卦 and 之卦 as a pair for the hexagram obtained and the one it changes into", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "三爻變則占本卦及之卦之彖辭", quote_license: public-domain }
+      - { cite: "Seshatlas source: packages/core/src/methods/iching.ts (describeCast) and apps/web/src/lib/methods (CastPanel, IChingEntry): describeCast in packages/core/src/methods/iching.ts: yang for 7 and 9, yin for 6 and 8; CastPanel shows the Judgment of the primary hexagram (cast.judgment)" }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): hexagram.primary and iching.announceHex" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:relating-hexagram:
+    term: "Relating hexagram"
+    aliases: [ 变卦, 之卦, 變卦 ]
+    short: "The hexagram obtained by turning every changing line of the primary hexagram into the opposite kind. It is shown only when the cast has at least one changing line."
+    body: |
+      Take the primary hexagram and replace each changing line (6 or 9) with the other kind: a yin line becomes yang and a yang line becomes yin. The six lines then form the relating hexagram, 变卦 in Chinese. Hu Fangping's commentary on Zhu Xi names it both 之卦 and 变卦. Lines cast as 7 and 8 stay as they are, so a cast with no changing line has no relating hexagram, and Seshatlas shows none. When all six lines change, 乾 turns into 坤 and 坤 into 乾.
+
+      "Relating hexagram" is the word this app uses for 变卦.
+    see: [ "iching:primary-hexagram", "iching:changing-line", "iching:yong-jiu-yong-liu" ]
+    sources:
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): uses 之卦 and 變卦 for the hexagram reached by the changes; six changing lines turn 乾 into 坤", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "六爻變則乾坤占二用餘卦占之卦彖辭蔡墨曰乾之坤曰見羣龍无首", quote_license: public-domain }
+      - { cite: "Seshatlas source: packages/core/src/methods/iching.ts (describeCast) and apps/web/src/lib/methods (CastPanel, IChingEntry): describeCast (relating = primary with the changing lines flipped) and the two panels that show it only when changing lines exist" }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): hexagram.relating" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:nuclear-hexagram:
+    term: "Nuclear hexagram"
+    aliases: [ 互卦, 互體, 互体 ]
+    short: "A hexagram built from the middle lines of the primary hexagram: lines 2 to 4 form its lower trigram and lines 3 to 5 its upper. Chinese 互卦 (also 互体). Writers differ on its use."
+    body: |
+      Seshatlas builds the nuclear hexagram from the primary hexagram: lines 2, 3 and 4 become the lower trigram and lines 3, 4 and 5 the upper, so lines 3 and 4 are used twice. Huang Zongxi defines 互卦 the same way, as the two trigrams got from lines 2-3-4 and 3-4-5 of a hexagram.
+
+      He traces the practice, called 互体, to a divination in the Zuozhuan (Duke Zhuang, year 22) and a note by Du Yu, writes that Han and Jin scholars kept to it, and records that Wang Bi set it aside and that Zhong Hui said the Changes has no 互体. Huang himself argues for it. This entry gives the positions and does not decide between them.
+    see: [ "iching:primary-hexagram", "iching:lower-upper-trigram", "iching:line-position" ]
+    sources:
+      - { cite: "Huang Zongxi, Yixue xiangshu lun 易學象數論, juan 2, entry 'Hugua' 互卦 (Chinese Wikisource): the definition of 互卦", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E8%B1%A1%E6%95%B8%E8%AB%96/%E4%BA%92%E5%8D%A6", accessed: "2026-11-08", quote: "互卦者，取卦中二、三、四及三、四、五，又得經卦二也。", quote_license: public-domain }
+      - { cite: "Huang Zongxi, Yixue xiangshu lun 易學象數論, juan 2, entry 'Hugua' 互卦 (Chinese Wikisource): who followed 互體 and who set it aside", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E8%B1%A1%E6%95%B8%E8%AB%96/%E4%BA%92%E5%8D%A6", accessed: "2026-11-08", quote: "王輔嗣黜而不用，鍾會亦言易無互體，荀凱難之", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Zuozhuan 左傳, Duke Zhuang, year 22 (Chinese Wikisource): the divination of Duke Zhuang year 22 that Huang Zongxi cites", url: "https://zh.wikisource.org/wiki/%E6%98%A5%E7%A7%8B%E5%B7%A6%E6%B0%8F%E5%82%B3/%E8%8E%8A%E5%85%AC", accessed: "2026-11-08", quote: "風爲天於土上，山也", quote_license: public-domain }
+      - { cite: "Seshatlas source: packages/core/src/methods/iching.ts (describeCast) and apps/web/src/lib/methods (CastPanel, IChingEntry): describeCast: nuclear = lines 2,3,4 then 3,4,5; CastPanel shows it as hexagram.nuclear" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:judgment:
+    term: "Judgment"
+    aliases: [ hexagram text, hexagram statement, dictum, guaci, Thwan, 卦辭, 彖辭 ]
+    short: "The short text attached to a hexagram as a whole (卦辭). Tradition ascribes it to King Wen; scholars dispute who wrote it and when. Not the same as the commentary called 彖."
+    body: |
+      Each hexagram has one short text about the figure as a whole: the Judgment (卦辭 guaci). Each line has its own text; see Line texts.
+
+      Who wrote it is told in different ways. Sima Qian writes that King Wen, held at Youli, expanded the Zhou Changes, and elsewhere that he perhaps raised the eight trigrams to sixty-four. The *Hanshu* catalogue says King Wen doubled the six lines and made the upper and lower books. Ma Rong and Kong Yingda held the Judgments to be King Wen's and the line texts the Duke of Zhou's (Theobald), and Legge accepts this. Theobald calls such statements unbelievable and dates the early parts to the late Western Zhou; Hon says the texts are "allegedly" by King Wen and the Duke of Zhou in the 11th century BCE.
+
+      English books name the text differently: Legge heads it "Explanation of the entire figure by king Wăn" and calls it the Thwan; Theobald says dictum; this app says Judgment. 彖 is also the name of one of the Ten Wings.
+    see: [ "iching:line-texts", "iching:hexagram-name", "iching:ten-wings", "iching:image" ]
+    sources:
+      - { cite: "Sima Qian, Shiji, juan 130, 'Taishigong zixu' (Chinese Wikisource): Sima Qian: King Wen, held at Youli, expanded the Zhou Changes", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7130", accessed: "2026-11-08", quote: "昔西伯拘羑里，演周易", quote_license: public-domain }
+      - { cite: "Sima Qian, Shiji, juan 4, 'Zhou benji' (Chinese Wikisource): Sima Qian: his imprisonment at Youli, perhaps raising the eight trigrams to 64", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7004", accessed: "2026-11-08", quote: "其囚羑里，蓋益易之八卦為六十四卦", quote_license: public-domain }
+      - { cite: "Ban Gu, Hanshu, juan 30, 'Yiwenzhi' (Chinese Wikisource): the Yiwenzhi on King Wen and the upper and lower books", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "於是重易六爻，作上下篇", quote_license: public-domain }
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: 'History of the Text': Ma Rong and Kong Yingda on guaci and yaoci; the statements called unbelievable; the early parts in the late Western Zhou", reports_dispute: true }
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): the introduction: hexagram and line statements allegedly composed by King Wen and the Duke of Zhou in the 11th century BCE", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter III (English Wikisource): chapter III, section 1 (the Text ascribed 'without dissentient voice' to King Wăn and the duke of Kâu) and section 4 (the Thwan)", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "James Legge, The Yî King (1882), the Text, Section I, I (hexagram 1), the translator’s note on the Text (English Wikisource): the heading 'Explanation of the entire figure by king Wăn'", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Hexagram_1", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:line-texts:
+    term: "Line texts"
+    aliases: [ line statements, yaoci, 爻辭 ]
+    short: "The short text attached to each single line of a hexagram (爻辭): six to a hexagram, 384 in all, and a seventh under 乾 and 坤. Tradition ascribes them to the Duke of Zhou; scholars dispute this."
+    body: |
+      Every line of a hexagram has its own text (爻辭 yaoci), opening with the line's title, such as 初九 (see Nine and six). With six lines to each of 64 hexagrams there are 384, and 乾 and 坤 each have a seventh (see Use of nine, use of six). When a cast has changing lines, the cast panel shows those lines' texts from the primary hexagram.
+
+      Tradition ascribes the line texts to the Duke of Zhou, King Wen's son. Ma Rong and Kong Yingda held this (Theobald) and Legge accepts it; Theobald calls such statements unbelievable and dates the early parts to the late Western Zhou; Hon says the texts are "allegedly" by King Wen and the Duke of Zhou. The ascription rests on tradition, and the dating of the text is not settled.
+    see: [ "iching:judgment", "iching:nine-six", "iching:yong-jiu-yong-liu" ]
+    sources:
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: 'History of the Text': Ma Rong and Kong Yingda on the yaoci; the early parts in the late Western Zhou", reports_dispute: true }
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): the introduction: line statements allegedly composed by the Duke of Zhou", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter III (English Wikisource): chapter III, section 1: the Text ascribed to king Wăn and his son the duke of Kâu", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Zhouyi, the work's front page on Chinese Wikisource (an editors' summary, used as a pointer only): the count of 384 lines", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93", accessed: "2026-11-08", quote: "卦有六十四，爻有三百八十四", quote_license: public-domain }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): cast.lineText ('Changing line {n} (爻辞)')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:yong-jiu-yong-liu:
+    term: "Use of nine, use of six"
+    aliases: [ 用九, 用六, extra line text ]
+    short: "A seventh line text found only under 乾 (用九) and 坤 (用六). Seshatlas shows it when all six lines of a cast are changing."
+    body: |
+      Only two hexagrams have a text after the six line texts: 乾 (hexagram 1, six yang lines) has 用九, "use of nine", and 坤 (hexagram 2, six yin lines) has 用六, "use of six".
+
+      Legge, noting that the last paragraph under 乾 is introduced by the use of the number nine, takes it as showing that the lines of that hexagram are all yang. Hu Fangping, commenting on Zhu Xi, treats 用九 and 用六 as the rule for lines that change: a yang line is counted as nine and not seven, a yin line as six and not eight.
+
+      In Seshatlas the text is shown only when the cast has all six lines changing and the primary hexagram has such a text.
+    see: [ "iching:line-texts", "iching:nine-six", "iching:relating-hexagram" ]
+    sources:
+      - { cite: "Zhouyi, hexagram 1 乾 (Chinese Wikisource): the text of hexagram 1 ends with a line titled 用九", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93/%E4%B9%BE", accessed: "2026-11-08", quote: "用九：見羣龍无首，吉。", quote_license: public-domain }
+      - { cite: "James Legge, The Yî King (1882), the Text, Section I, I (hexagram 1), the translator’s note on the Text (English Wikisource): the Text paragraph 7: 'the use of the number nine'", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Hexagram_1", accessed: "2026-11-08" }
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): the rule: yang lines use nine and not seven, yin lines use six and not eight", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "言凡陽爻皆用九而不用七隂爻皆用六而不用八", quote_license: public-domain }
+      - { cite: "Seshatlas source: packages/core/src/methods/iching.ts (describeCast) and apps/web/src/lib/methods (CastPanel, IChingEntry): CastPanel: shown when facts.changing.length is 6 and the hexagram has extra_line_zh" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:image:
+    term: "Image"
+    aliases: [ Symbolism, Appearance, Xiang, 象, 象傳, 大象, 小象 ]
+    short: "The commentary called 象 (Xiang), one of the Ten Wings: one passage on each hexagram (大象) and one on each line (小象). Legge calls it the Symbolism."
+    body: |
+      象 names one of the Ten Wings. Theobald divides it into the greater (大象) and the lesser (小象) xiang. Legge describes the greater as the paragraph that always precedes the six paragraphs on the lines and treats the two trigrams that make up the hexagram; he titles the whole commentary the Treatise on the Symbols (the Symbolism). Theobald glosses 象 as "appearance".
+
+      The Chinese Wikisource text of the *Zhouyi* prints it after the Judgment and the line texts, introduced by 象曰: first one passage on the whole hexagram, then one for each line.
+
+      "Image" is this glossary's word; the entry covers the commentary and not what its passages say.
+    see: [ "iching:ten-wings", "iching:judgment", "iching:line-texts" ]
+    sources:
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: the xiang commentary divided into the lesser and the greater (Table 3 and the paragraph after it)" }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter III (English Wikisource): chapter III, section 5: the second Appendix 'Hsiang Kwan', and the paragraph called the Great Symbolism", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_3", accessed: "2026-11-08" }
+      - { cite: "Zhouyi, hexagram 1 乾 (Chinese Wikisource): the layout of hexagram 1: 象曰, one passage on the hexagram, then one for each line", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93/%E4%B9%BE", accessed: "2026-11-08", quote: "象曰：", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:ten-wings:
+    term: "Ten Wings"
+    aliases: [ 十翼, Yizhuan, 易傳, shiyi ]
+    short: "The ten sections of commentary printed with the Zhouyi: seven works, three of them in two parts. Tradition ascribes them to Confucius; scholars have disputed this since the Song dynasty."
+    body: |
+      The Ten Wings (十翼 shiyi) are commentaries on the *Zhouyi*. Theobald lists seven works, the first three divided in two to make ten: 彖, 象 and 繫辭 (two parts each), then 文言, 說卦, 序卦 and 雜卦. Hon dates these writings to the 5th to 2nd centuries BCE; Theobald says they were composed over time, the 彖 being the oldest and the 序卦 and 雜卦 the youngest. Zhu Xi's verse uses the name: 孔聖贊之，是為十翼.
+
+      Tradition names Confucius. Sima Qian writes that in late life Confucius was fond of the Changes and put in order the 彖, 繫, 象, 說卦 and 文言. The *Hanshu* catalogue gives "ten pieces" made by Confucius, of the kind of 彖, 象, 繫辭, 文言 and 序卦. Theobald says Ouyang Xiu (1007-1072) was the first to doubt this. Legge concluded that Confucius had nothing to do with the *Xici* and *Wenyan* and that the Wings were probably written between 450 and 350 BCE. The sources differ and no verdict is given here.
+    see: [ "iching:i-ching", "iching:zhouyi", "iching:image" ]
+    sources:
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: Table 3 and the text after it: seven works, ten wings; ascribed to Confucius, first doubted by Ouyang Xiu; the order of composition", reports_dispute: true }
+      - { cite: "Tze-Ki Hon, 'Chinese Philosophy of Change (Yijing)', Stanford Encyclopedia of Philosophy (first published 2019, revised 2023): the introduction: seven writings of the 5th to 2nd centuries BCE in ten segments (the name Ten Wings)", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Sima Qian, Shiji, juan 47, 'Kongzi shijia' (Chinese Wikisource): Sima Qian on Confucius and the Changes", url: "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7047", accessed: "2026-11-08", quote: "孔子晚而喜《易》，序彖、繫、象、說卦、文言。", quote_license: public-domain }
+      - { cite: "Ban Gu, Hanshu, juan 30, 'Yiwenzhi' (Chinese Wikisource): the Yiwenzhi on the ten pieces by Confucius", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7030", accessed: "2026-11-08", quote: "孔氏為之彖、象、繫辭、文言、序卦之屬十篇", quote_license: public-domain }
+      - { cite: "Zhu Xi (Song), 'Zhouyi wu zan' 周易五贊, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 1 (Chinese Wikisource): Zhu Xi, Yuanxiang: the name 十翼", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8A", accessed: "2026-11-08", quote: "命曰周易孔聖贊之是為十翼", quote_license: public-domain }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter III (English Wikisource): chapter III, sections 2 and 3: the Ten Wings; no superscription of Confucius; the third and fourth Appendixes (Xici, Wenyan) not his", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_3", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "James Legge, The Yî King (Sacred Books of the East 16, Oxford 1882), Introduction, Chapter I (English Wikisource): section 4: the Appendixes probably written between 450 and 350 BCE", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_1", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:king-wen-sequence:
+    term: "King Wen sequence"
+    aliases: [ King Wen order, received order, 文王序, 文王卦序 ]
+    short: "The order of the 64 hexagrams in the received text, numbered 1 (乾) to 64 (未济) and named for King Wen, to whom tradition ascribes it. Other orders exist."
+    body: |
+      The hexagram numbers in Seshatlas follow the order of the received text of the *Zhouyi*, which begins 乾, 坤 and ends 既济, 未济. The text is in two sections, hexagrams 1 to 30 and 31 to 64 (Theobald). Tradition credits King Wen with arranging the hexagrams in a pattern or sequence (Theobald); Legge thought King Wen took them in an order determined by the contrast in the lines of each pair of figures.
+
+      The 64 stand in 32 pairs. Kong Yingda (Tang) writes that each pair is either an upside-down turn (覆) or a change of all lines (變). In the method pack's data 28 pairs are turned over and four are changed line for line: 乾 and 坤, 頤 and 大過, 坎 and 離, 中孚 and 小過.
+
+      Other sequences exist. The Mawangdui manuscript of the *Zhouyi* goes from 乾 to 否 and ends with 益 (Theobald), and a different order was later ascribed to Fu Xi. The *Xugua*, one of the Ten Wings, gives reasons for the received order.
+    see: [ "iching:hexagram", "iching:hexagram-name", "iching:ten-wings" ]
+    sources:
+      - { cite: "Ulrich Theobald, 'Yijing 易經 or Zhouyi 周易', chinaknowledge.de (2010), http://www.chinaknowledge.de/Literature/Classics/yijing.html, read 2026-11-08: two sections of 30 and 34 hexagrams; King Wen said to have arranged them; the Mawangdui order; a sequence later ascribed to Fu Xi", reports_dispute: true }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter II (English Wikisource): section 1: king Wăn takes the figures in the order that suits himself, determined by the contrast in the lines of each pair", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_2", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Kong Yingda (Tang), commentary on the Xugua in the Zhouyi zhengyi 周易正義, juan 10 (Chinese Wikisource): Kong Yingda on the Xugua: the 64 stand in pairs, each either turned over or changed", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/10", accessed: "2026-11-08", quote: "今驗六十四卦，二二相耦，非覆即變", quote_license: public-domain }
+      - { cite: "Seshatlas built-in method pack methods/iching (method.yaml, hexagrams.yaml, trigrams.yaml, cast.schema.json, ATTRIBUTION.md): hexagrams.yaml (numbers 1 to 64; pairs checked by script: 28 turned over, 4 changed line for line)" }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): library.hex.caption ('The 64 hexagrams, in King Wen order')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:cast:
+    term: "Cast"
+    aliases: [ casting, 起卦, 筮 ]
+    short: "To produce the six line values of a hexagram by a procedure such as counting yarrow stalks or throwing coins. Seshatlas records a cast the person made; it casts nothing."
+    body: |
+      A cast gives six values, each 6, 7, 8 or 9, bottom line first (the method's cast schema). The older Chinese word is 筮, divining with stalks: the *Zhouli* has an official, the 筮人, in charge of the three Changes, and the *Shuowen* dictionary glosses 卦 as 筮. The modern phrase 起卦, "to set up a hexagram", is used for any method that produces one; the *Meihua yishu* uses it of a hexagram set up from the numbers of the year, month, day and hour added to the number of things observed.
+
+      In the entry form of Seshatlas the person names how they cast (three coins, yarrow stalks, marbles, dice or other) for their own record.
+    see: [ "iching:yarrow-stalk-method", "iching:three-coin-method", "iching:primary-hexagram" ]
+    sources:
+      - { cite: "Seshatlas built-in method pack methods/iching (method.yaml, hexagrams.yaml, trigrams.yaml, cast.schema.json, ATTRIBUTION.md): cast.schema.json (six values 6 to 9, bottom line first; technique) and method.yaml (nothing is cast by the app)" }
+      - { cite: "Zhouli 周禮, 'Chunguan zongbo', the offices of the Grand Diviner 大卜 and the stalk-diviner 筮人 (Chinese Wikisource): the stalk-diviner 筮人 is in charge of the three Changes", url: "https://zh.wikisource.org/wiki/%E5%91%A8%E7%A6%AE/%E6%98%A5%E5%AE%98%E5%AE%97%E4%BC%AF", accessed: "2026-11-08", quote: "筮人：掌三易以辨九筮之名", quote_license: public-domain }
+      - { cite: "Shuowen jiezi 說文解字, juan 3, entries 卦 and 爻 (Chinese Wikisource): the entry 卦", url: "https://zh.wikisource.org/wiki/%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97/03", accessed: "2026-11-08", quote: "卦：筮也。从卜圭聲。", quote_license: public-domain }
+      - { cite: "Meihua yishu 梅花易數, juan 3 (Chinese Wikisource): uses 起卦 for setting up a hexagram from numbers", url: "https://zh.wikisource.org/wiki/%E6%A2%85%E8%8A%B1%E6%98%93%E6%95%B8/%E5%8D%B7%E4%B8%89", accessed: "2026-11-08", quote: "俱以年月日時加事物之數而起卦", quote_license: public-domain }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): iching.technique and iching.technique.hint ('For your record only. Cast the lines yourself ...')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:yarrow-stalk-method:
+    term: "Yarrow-stalk method"
+    aliases: [ yarrow stalks, 蓍草, 筮法, 筮儀 ]
+    short: "A way of casting by counting 50 yarrow stalks: 18 rounds of dividing and counting by fours give the six lines. The Xici outlines it and Zhu Xi sets out the steps."
+    body: |
+      Fifty yarrow stalks are taken and 49 are used (*Xici*: 大衍之數五十，其用四十有九). Zhu Xi's *Shiyi* gives the steps. One stalk is put back in its case; the 49 are divided into two heaps; one stalk from the right heap is hung between the fingers of the left hand; each heap is counted off in fours and the remainder is kept between the fingers. One such round is a change (變). Three changes make a line, so a hexagram takes 18 (*Xici*: 十有八變而成卦).
+
+      The stalks hung and kept over after the three changes total 13, 17, 21 or 25. That leaves 36, 32, 28 or 24 counted off, and divided by four these are 9, 8, 7 and 6: old yang, young yin, young yang and old yin.
+
+      The *Xici* gives only the outline; Zhu Xi ties each step to its phrases. The steps above are Zhu Xi's version.
+    see: [ "iching:cast", "iching:old-yang", "iching:old-yin", "iching:young-yang", "iching:young-yin" ]
+    sources:
+      - { cite: "Xici shang 繫辭上, one of the Ten Wings (Chinese Wikisource, 易傳): chapter 9: the fifty stalks, the forty-nine used, dividing, hanging one, counting by fours, the remainders", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E7%B9%AB%E8%BE%AD%E4%B8%8A", accessed: "2026-11-08", quote: "大衍之數五十，其用四十有九，分而為二以象兩，掛一以象三，揲之以四以象四時，歸奇於扐以象閏", quote_license: public-domain }
+      - { cite: "Xici shang 繫辭上, one of the Ten Wings (Chinese Wikisource, 易傳): chapter 9: four operations make a change; eighteen changes make a hexagram", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%82%B3/%E7%B9%AB%E8%BE%AD%E4%B8%8A", accessed: "2026-11-08", quote: "是故四營而成易，十有八變而成卦", quote_license: public-domain }
+      - { cite: "Zhu Xi (Song), 'Shiyi' 筮儀, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 2 (Chinese Wikisource): the Shiyi: the steps of the procedure, and the stalks left after three changes (36, 32, 28, 24) for each of the four lines", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8B", accessed: "2026-11-08", quote: "凡十有八變而成卦", quote_license: public-domain }
+      - { cite: "James Legge, The Yî King (1882), Introduction, Chapter III (English Wikisource): section 6: forty-nine stalks, three manipulations for each line, eighteen for a hexagram", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Introduction/Chapter_3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:three-coin-method:
+    term: "Three-coin method"
+    aliases: [ three coins, coin method, 以錢代蓍, 錢卜 ]
+    short: "A way of casting by throwing three coins for each line, in place of yarrow stalks. The faces give 6, 7, 8 or 9. Writers differ on which face counts as yang and on when the method began."
+    body: |
+      Three coins are thrown for each line, and the pattern of faces gives one of the four values of the stalk method. Zhao Yi cites a Tang commentary on the *Yili* by Jia Gongyan, in which coins stand for the four kinds of line: 重錢 is nine, 交錢 six, 單錢 seven, 拆錢 eight. He also quotes Chen Jiru, who explains the names by the faces: two backs and a face give 拆 (8), two faces and a back 單 (7), three faces 交 (6), three backs 重 (9). Giving one face 3 and the other 2 and adding the three coins comes to the same four numbers.
+
+      Writers differ on which face is yang. Zhao reports that Chu Yong took the side with characters as yin, while Zhu Xi took it as the face and so as yang. They also differ on when the method began. Tao Zongyi wrote that the beginning is not known; Zhao himself concludes, from Zhu Xi and Xiang Pingfu, that it began with Jing Fang in the Han, and he reads Jia Gongyan as showing it was in use by the Tang. This entry gives no verdict.
+    see: [ "iching:cast", "iching:yarrow-stalk-method", "iching:old-yang", "iching:old-yin" ]
+    sources:
+      - { cite: "Zhao Yi, Gaiyu congkao 陔餘叢考, juan 30, entry 'Yi qian dai shi' 以錢代蓍 (Chinese Wikisource): Zhao Yi on Jia Gongyan: coins named for the four values", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "按賈公彥《儀禮疏》云：古者用木畫地，今則用錢，以三少為重錢，重錢則九也；三多為交錢，交錢則六也；兩多一少為單錢，單錢則七也；兩少一多為拆錢，拆錢則八也。", quote_license: public-domain }
+      - { cite: "Zhao Yi, Gaiyu congkao 陔餘叢考, juan 30, entry 'Yi qian dai shi' 以錢代蓍 (Chinese Wikisource): Chen Jiru on the faces, as quoted by Zhao Yi", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "謂兩背一面為拆，兩面一背為單，俱面為交，俱背為重", quote_license: public-domain }
+      - { cite: "Zhao Yi, Gaiyu congkao 陔餘叢考, juan 30, entry 'Yi qian dai shi' 以錢代蓍 (Chinese Wikisource): which face is yin: Chu Yong against Zhu Xi", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "儲泳又謂：自昔以錢之有字者為陰，無字者為陽，朱子則以有字者為面，無字者為背。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Zhao Yi, Gaiyu congkao 陔餘叢考, juan 30, entry 'Yi qian dai shi' 以錢代蓍 (Chinese Wikisource): when the method began: Tao Zongyi, then Zhao Yi on Zhu Xi and Xiang Pingfu", url: "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/30", accessed: "2026-11-08", quote: "今人卜卦，以錢代蓍，便於用也。然不詳所始。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Jia Gongyan, commentary on the Yili, 'Shi guan li' (Yili zhushu, Siku quanshu edition, juan 1; Chinese Wikisource): Jia Gongyan's commentary itself, the passage on the four kinds of line (checked against the text)", url: "https://zh.wikisource.org/wiki/%E5%84%80%E7%A6%AE%E6%B3%A8%E7%96%8F_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701", accessed: "2026-11-08", quote: "今則用錢以三少為重錢重錢則九也三多為交錢交錢則六也兩多一少為單錢單錢則七也兩少一多為拆錢拆錢則八也", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:old-yang:
+    term: "Old yang"
+    aliases: [ 老陽, 太陽 ]
+    short: "A yang line cast as 9. It is a changing line: in the relating hexagram it becomes a yin line. Chinese 老陽 (also 太陽)."
+    body: |
+      Old yang (老陽) is the value 9. It is a yang line, so it is drawn solid in the primary hexagram, and it is a changing line: Hu Fangping writes that an old yang changes into a young yin. In Zhu Xi's yarrow-stalk procedure it is the result when 36 stalks, nine fours, are left after the three changes of a line; his verse calls this three "small" counts (三少) giving nine, and his *Shiyi* names the mark for it 重. The *Huozhulin* uses 重 for the same line and gives 太陽 as another name.
+
+      Seshatlas offers the value as "Old yang (changing)".
+    see: [ "iching:changing-line", "iching:yang-yin-line", "iching:young-yin", "iching:nine-six" ]
+    sources:
+      - { cite: "Zhu Xi (Song), 'Shiyi' 筮儀, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 2 (Chinese Wikisource): the Shiyi: 13 hung and kept over, 36 counted off, old yang, the mark 重", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8B", accessed: "2026-11-08", quote: "掛扐三竒合十三䇿則過揲三十六䇿而為老陽其畫為口所謂重也", quote_license: public-domain }
+      - { cite: "Zhu Xi (Song), 'Zhouyi wu zan' 周易五贊, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 1 (Chinese Wikisource): the verse 'Ming shi': three small counts give nine, called old yang", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8A", accessed: "2026-11-08", quote: "四五為少八九為多三少為九是曰老陽三多為六老隂是當一少兩多少陽之七孰八少隂少兩多一", quote_license: public-domain }
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): old yang changes into young yin", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "用九故老陽變為少隂用六故老隂變為少陽不用七八故少陽少隂不變", quote_license: public-domain }
+      - { cite: "Huozhulin 火珠林, attributed to Mayi daozhe (Song), text in simplified characters (Chinese Wikisource): 重 for the old yang and 太阳 as its other name", url: "https://zh.wikisource.org/wiki/%E7%81%AB%E7%8F%A0%E6%9E%97", accessed: "2026-11-08", quote: "鬼动以单为少阳，拆为少阴，重为太阳，交为太阴", quote_license: public-domain }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): iching.value ('Old yang (changing)')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:old-yin:
+    term: "Old yin"
+    aliases: [ 老陰, 太陰 ]
+    short: "A yin line cast as 6. It is a changing line: in the relating hexagram it becomes a yang line. Chinese 老陰 (also 太陰)."
+    body: |
+      Old yin (老陰) is the value 6. It is a yin line, so it is drawn broken in the primary hexagram, and it is a changing line: Hu Fangping writes that an old yin changes into a young yang. In Zhu Xi's yarrow-stalk procedure it is the result when 24 stalks, six fours, are left after the three changes of a line; his verse calls this three "large" counts (三多) giving six, and his *Shiyi* names the mark for it 交. The *Huozhulin* uses 交 for the same line and gives 太陰 as another name.
+
+      Seshatlas offers the value as "Old yin (changing)".
+    see: [ "iching:changing-line", "iching:yang-yin-line", "iching:young-yang", "iching:nine-six" ]
+    sources:
+      - { cite: "Zhu Xi (Song), 'Shiyi' 筮儀, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 2 (Chinese Wikisource): the Shiyi: 25 hung and kept over, 24 counted off, old yin, the mark 交", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8B", accessed: "2026-11-08", quote: "掛扐三偶合二十五䇿則過揲二十四䇿而為老隂其畫為乂所謂交也", quote_license: public-domain }
+      - { cite: "Zhu Xi (Song), 'Zhouyi wu zan' 周易五贊, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 1 (Chinese Wikisource): the verse 'Ming shi': three large counts give six, called old yin", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8A", accessed: "2026-11-08", quote: "四五為少八九為多三少為九是曰老陽三多為六老隂是當一少兩多少陽之七孰八少隂少兩多一", quote_license: public-domain }
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): old yin changes into young yang", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "用九故老陽變為少隂用六故老隂變為少陽不用七八故少陽少隂不變", quote_license: public-domain }
+      - { cite: "Huozhulin 火珠林, attributed to Mayi daozhe (Song), text in simplified characters (Chinese Wikisource): 交 for the old yin and 太阴 as its other name", url: "https://zh.wikisource.org/wiki/%E7%81%AB%E7%8F%A0%E6%9E%97", accessed: "2026-11-08", quote: "鬼动以单为少阳，拆为少阴，重为太阳，交为太阴", quote_license: public-domain }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): iching.value ('Old yin (changing)')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:young-yang:
+    term: "Young yang"
+    aliases: [ 少陽 ]
+    short: "A yang line cast as 7. It does not change, so it stays yang in the relating hexagram. Chinese 少陽."
+    body: |
+      Young yang (少陽) is the value 7. It is a yang line, drawn solid, and it is not a changing line: Hu Fangping writes that the young yang and young yin do not change. In Zhu Xi's yarrow-stalk procedure it is the result when 28 stalks, seven fours, are left after the three changes of a line, one "small" and two "large" counts (一少兩多 in his verse); his *Shiyi* names the mark for it 單. The *Huozhulin* uses 單 for the same line.
+
+      Seshatlas offers the value as "Young yang".
+    see: [ "iching:changing-line", "iching:yang-yin-line", "iching:old-yin", "iching:nine-six" ]
+    sources:
+      - { cite: "Zhu Xi (Song), 'Shiyi' 筮儀, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 2 (Chinese Wikisource): the Shiyi: 21 hung and kept over, 28 counted off, young yang, the mark 單", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8B", accessed: "2026-11-08", quote: "掛扐两偶一竒合二十一䇿則過揲二十八䇿所謂少陽其畵為一所謂單也", quote_license: public-domain }
+      - { cite: "Zhu Xi (Song), 'Zhouyi wu zan' 周易五贊, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 1 (Chinese Wikisource): the verse 'Ming shi': one small and two large counts give the young yang, seven", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8A", accessed: "2026-11-08", quote: "四五為少八九為多三少為九是曰老陽三多為六老隂是當一少兩多少陽之七孰八少隂少兩多一", quote_license: public-domain }
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): the young lines do not change", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "用九故老陽變為少隂用六故老隂變為少陽不用七八故少陽少隂不變", quote_license: public-domain }
+      - { cite: "Huozhulin 火珠林, attributed to Mayi daozhe (Song), text in simplified characters (Chinese Wikisource): 單 for the young yang", url: "https://zh.wikisource.org/wiki/%E7%81%AB%E7%8F%A0%E6%9E%97", accessed: "2026-11-08", quote: "鬼动以单为少阳，拆为少阴，重为太阳，交为太阴", quote_license: public-domain }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): iching.value ('Young yang')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  iching:young-yin:
+    term: "Young yin"
+    aliases: [ 少陰 ]
+    short: "A yin line cast as 8. It does not change, so it stays yin in the relating hexagram. Chinese 少陰."
+    body: |
+      Young yin (少陰) is the value 8. It is a yin line, drawn broken, and it is not a changing line: Hu Fangping writes that the young yang and young yin do not change. In Zhu Xi's yarrow-stalk procedure it is the result when 32 stalks, eight fours, are left after the three changes of a line, two "small" and one "large" count (少兩多一 in his verse); his *Shiyi* names the mark for it 拆. The *Huozhulin* uses 拆 for the same line.
+
+      Seshatlas offers the value as "Young yin".
+    see: [ "iching:changing-line", "iching:yang-yin-line", "iching:old-yang", "iching:nine-six" ]
+    sources:
+      - { cite: "Zhu Xi (Song), 'Shiyi' 筮儀, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 2 (Chinese Wikisource): the Shiyi: 17 hung and kept over, 32 counted off, young yin, the mark 拆", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8B", accessed: "2026-11-08", quote: "掛扐两竒一偶合十七䇿則過揲三十二䇿而為少隂其畫為一所謂拆也", quote_license: public-domain }
+      - { cite: "Zhu Xi (Song), 'Zhouyi wu zan' 周易五贊, appended to the Zhouyi benyi 原本周易本義 (Siku quanshu edition), last volume, part 1 (Chinese Wikisource): the verse 'Ming shi': two small and one large count give the young yin, eight", url: "https://zh.wikisource.org/wiki/%E5%8E%9F%E6%9C%AC%E5%91%A8%E6%98%93%E6%9C%AC%E7%BE%A9_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E6%9C%AB%E4%B8%8A", accessed: "2026-11-08", quote: "四五為少八九為多三少為九是曰老陽三多為六老隂是當一少兩多少陽之七孰八少隂少兩多一", quote_license: public-domain }
+      - { cite: "Hu Fangping (Song), Yixue qimeng tongshi 易學啟蒙通釋, juan 2 (Siku quanshu edition), a commentary that sets out Zhu Xi's Yixue qimeng (Chinese Wikisource): the young lines do not change", url: "https://zh.wikisource.org/wiki/%E6%98%93%E5%AD%B8%E5%95%9F%E8%92%99%E9%80%9A%E9%87%8B_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7%E4%B8%8B", accessed: "2026-11-08", quote: "用九故老陽變為少隂用六故老隂變為少陽不用七八故少陽少隂不變", quote_license: public-domain }
+      - { cite: "Huozhulin 火珠林, attributed to Mayi daozhe (Song), text in simplified characters (Chinese Wikisource): 拆 for the young yin", url: "https://zh.wikisource.org/wiki/%E7%81%AB%E7%8F%A0%E6%9E%97", accessed: "2026-11-08", quote: "鬼动以单为少阳，拆为少阴，重为太阳，交为太阴", quote_license: public-domain }
+      - { cite: "Seshatlas web catalogs apps/web/src/lib/i18n/en/methods.ts and zh-CN/methods.ts (the words the interface shows): iching.value ('Young yin')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
