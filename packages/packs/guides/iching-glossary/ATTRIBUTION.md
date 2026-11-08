@@ -3,7 +3,7 @@
 Built-in guide pack, version 1.1.0, scope `iching`: 27 terms in `en` and `zh-CN`, plus background entries (see the last section). Pack licence: `CC0-1.0`.
 The wording is the pack author's own. It was drafted by an AI assistant on 2026-11-08 from the sources below, and **every term is a draft**
 (`review.status: draft`, `drafted_by: agent`) until a person signs it off. Nothing here says what a hexagram, trigram or line means (SPEC 6.10, P2).
-The terms define the words of the built-in method pack `iching` and the spread `iching-cast`; the guide has no `targets` entry for them yet, because the repository gate installs only decks (see the status file).
+The terms define the words of the built-in method pack `iching` and the spread `iching-cast`; the guide lists both in its `targets`.
 
 ## How the sources are used
 
