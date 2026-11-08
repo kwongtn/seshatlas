@@ -53,12 +53,36 @@ export const scopeView = (
   scope: string,
   terms: Record<string, Term>,
   locale_chain: string[] = ['en'],
+  background: GuideScopeView['background'] = [],
 ): GuideScopeView => ({
   scope,
   locale_chain,
   guides: [],
   terms,
-  background: [],
+  background,
+});
+
+/** A background entry of the merged view (the server has already chosen the guide and the language). */
+export const entry = (
+  id: string,
+  target: GuideScopeView['background'][number]['target'],
+  over: Partial<GuideScopeView['background'][number]> = {},
+): GuideScopeView['background'][number] => ({
+  id,
+  target,
+  title: `Title of ${id}`,
+  kind: 'history',
+  certainty: 'documented',
+  body: `Body of ${id}.`,
+  sources: [{ cite: `Source of ${id}, p. 1` }],
+  from: {
+    guide: 'tarot-background',
+    version: '1.0.0',
+    name: 'Tarot history',
+    builtin: true,
+    locale: 'en',
+  },
+  ...over,
 });
 
 export const ARCANA = term(
