@@ -124,6 +124,11 @@ test.describe('with the mode off', () => {
       '/settings/packs',
       '/about',
       '/readings/new',
+      // M8.3b: a deck, a card, a spread and the hexagram table carry tradition terms with the mode on (ADR-0084).
+      '/library/decks/rws-1909%401.0.0',
+      '/cards/tarot%3Amajor%3A18?deck=rws-1909%401.0.0',
+      '/library/spreads/horseshoe-7%401.0.0',
+      '/library/methods/iching',
     ];
     for (const route of routes) {
       await openApp(page, route);
@@ -177,6 +182,11 @@ test.describe('with the mode on', () => {
       '/settings',
       '/about',
       '/readings/new',
+      // M8.3b: a deck, a card, a spread and the hexagram table carry tradition terms with the mode on (ADR-0084).
+      '/library/decks/rws-1909%401.0.0',
+      '/cards/tarot%3Amajor%3A18?deck=rws-1909%401.0.0',
+      '/library/spreads/horseshoe-7%401.0.0',
+      '/library/methods/iching',
     ];
     for (const [width, budget] of [
       [1280, 8],
