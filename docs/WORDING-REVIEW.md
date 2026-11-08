@@ -530,3 +530,120 @@ Source: `docs/handoffs/m84a-status.md` and `docs/handoffs/m84c-status.md`.
 M8.4a lists those four strings and then "...", so the other legend strings and the 20 group names are not written out there. M8.4c gives `About {mark} (see {group})` as the name of the (i) in English and lists no zh-CN wording for "see {group}".
 
 Every guide item above is an agent draft; `docs/handoffs/m8-citation-check.md` (when it exists) lists the citation findings.
+
+## M8 first batch of backgrounds and the Background section (2026-11-08)
+
+Copied from the status files of the four content agents and the Background section, under each source's heading. The wording is the agents' own; nothing here is translated or judged. Table rows are written as bullets, cell by cell.
+
+### Tarot and Western astrology
+
+Source: `docs/handoffs/m85-bg-tarot-western-status.md`.
+
+- **Names of people left in Latin letters:** Antoine Court de Gébelin (Chinese Wikipedia prints 安托万·考特), Etteilla (Chinese Wikipedia: 让-巴蒂斯特·阿利埃特, which is the name Alliette), Éliphas Lévi, William Wynn Westcott, Kenneth Mackenzie, Anna Sprengel, Israel Regardie, Franco Pratesi, Robert M. Place, Giordano Berti, Sherryl E. Smith, John McLeod, Cyril Fagan, Donald Bradley, N. C. Lahiri, M. N. Saha, S. B. Dixit, Dieter Koch, Alois Treindl, Steve Moshier, Placidus de Titis, Johannes Müller (Regiomontanus), Giovanni di Campani, Walter Koch, Friedrich Zanzinger, Heinz Specht, Wendel Polich, A. P. Nelson Page, John P. Britton, Holden, J. D. North, Filippo Maria Visconti.
+- **Names used in Chinese because a source prints them:** 喜帕恰斯 (Hipparchus), 托勒密 (Ptolemy), 《天文学大成》 (the Almagest), 帕梅拉·科尔曼·史密斯 appears only as 史密斯 plus Latin letters, 威廉·莱德父子公司 (Chinese Wikipedia; the first-tranche term says 莱德), 索拉·布斯卡 (Chinese Wikipedia), 维斯孔蒂 (Chinese Wikipedia prints both 维斯孔蒂 and 维斯康蒂) and 斯福扎 (Chinese Wikipedia prints 斯福扎; I first wrote 斯福尔扎).
+- **Standard Chinese names not found in any source read:** 马穆鲁克, 佛罗伦萨, 贝加莫, 巴塞尔, 孟菲斯, 迦勒底人, 赫尔墨斯, 旬星 (decan), 角宿一 (Spica), 马球杖 (polo sticks), 塞琉古, 柯尼斯堡, 措利孔 (Zollikon).
+- **Terms of art:** 主牌 (not 王牌) for trumps, to match the headword `tarot:trump`; 吃墩游戏 (trick-taking game); 入宫图 for ingress charts (my rendering; no source read); 角秒 for arcseconds; 二十七宿 for the nakshatras (the report's Sanskrit term is in Latin letters in the English text); 释述本 for the Greek paraphrase of Proclus.
+- **Institutions in Latin letters because the lint refuses 会:** Calendar Reform Committee, Council of Scientific and Industrial Research (the same decision as the Western pilot's IAU and ICRC; a lint exception for 委员会, 理事会 and 联合会 would let the full names stand). 多明我会 is written Dominican for the same reason.
+- **Titles of works in Latin letters:** *Le Monde primitif*, *Tetrabiblos*, *Suryasiddhanta*, *Indian Astronomical Ephemeris*, *Occult Review*. 《塔罗图解关键》 is offered as the usual rendering of *The Pictorial Key to the Tarot* in `pictorial-key` (no source read prints it).
+- **岁差值 / 阿亚纳姆萨:** the entries use the app's 岁差值 and the first tranche's 拉希里岁差值; Chinese Wikipedia's 阿亚纳姆萨 is cited for the usage only.
+
+### Chinese traditions (iching, ziwei, bazi)
+
+Source: `docs/handoffs/m85-bg-chinese-status.md`.
+
+- **Where:** iching `shao-yong-arrangement` · **zh-CN used:** 先天卦序 · **Concern:** The English headword "Earlier Heaven order" is mine; the sources say 先天图 or 先天卦序, Bouvet's editors say "Preceding Heaven". · **Alternatives:** 先天图, 伏羲六十四卦次序
+- **Where:** iching `king-wen-sequence` · **zh-CN used:** 文王序 · **Concern:** The app's caption word; the sources do not use it. Entry title: "文王序：通行卦序与它的名称". · **Alternatives:** 通行本卦序
+- **Where:** iching `leibniz-binary` · **zh-CN used:** 《二进制算术阐释》 · **Concern:** My short rendering of "Explication de l'arithmétique binaire"; Chinese Wikipedia has a longer one ("论只使用符号0和1的二进制算术，兼论其用途及它赋予伏羲所使用的古老图形的意义"). · **Alternatives:** the long form
+- **Where:** iching, several · **zh-CN used:** Western names and titles in Latin letters: Hon, Theobald, Shaughnessy, Maitre, Legge (the Chinese name 理雅各 is from Chinese Wikipedia), Regis, McClatchie, Zottoli, Mohl, F. Max Müller, Clarendon Press, Sacred Books of the East · **Concern:** No transliteration policy yet (the pilot's question 3). Left in Latin letters where no source read gives a Chinese form. · **Alternatives:** 雷孝思, 东方圣书, 克拉伦登出版社 (not found in a source read)
+- **Where:** iching `leibniz-binary` · **zh-CN used:** 白晋, 莱布尼茨 · **Concern:** Chinese forms read in Chinese Wikipedia (二进制, 戈特弗里德·莱布尼茨).
+- **Where:** iching `leibniz-binary`, `shao-yong-arrangement` · **zh-CN used:** "Swarthmore 学院莱布尼茨—白晋通信项目" · **Concern:** My rendering of the project's English name.
+- **Where:** iching `mawangdui-manuscript` · **zh-CN used:** 《二三子问》《易之义》《要》, 刘大钧《帛易初谈》 · **Concern:** The first three are the names in the Chinese abstract of Shaughnessy's paper (《二三子問》《易之義》《要》); the fourth is read from the note's pinyin and Chinese title 帛易初談.
+- **Where:** iching `authorship-of-the-layers` · **zh-CN used:** 易博士 (in `layers-and-wings`: 淳于俊) · **Concern:** Office name as in the *Sanguozhi*.
+- **Where:** iching, English · **zh-CN used:** Chong Fang (种放), Chao Shuozhi (晁说之), Hanshang yijie (汉上易解), Zhu Zhen, Wang Shi (王湜), Huang Zongyan, Zhu Yizun, Hempen-Robe Daoist (麻衣道者), Xu Yansheng (徐彥升 in the Siku, 徐彦昇 in the *Xushi bijing*), Zuixingzi (醉醒子) · **Concern:** Pinyin without tone marks by me; two written forms of Xu Yansheng's name exist and the entries keep the one in each source.
+- **Where:** ziwei `schools-the-app-offers` · **zh-CN used:** 流派预设 · **Concern:** The app's catalog word is 流派; "预设" for preset is mine. · **Alternatives:** 流派选项
+- **Where:** ziwei, English · **zh-CN used:** Sanhe, Flying Stars, Self-transformation (三合, 飞星, 自化) · **Concern:** My renderings of Chinese Wikipedia's four systems.
+- **Where:** ziwei `texts-as-books` (English) · **zh-CN used:** "the order of work" for 论次序; "write the transformations (化曜)"; "write the 喜忌 (xi ji)" · **Concern:** Mine; 化曜 and 喜忌 are the text's own words, left in Chinese where a gloss would take a side.
+- **Where:** bazi, zh bodies · **zh-CN used:** 明代一部命理书 · **Concern:** Stands for the 《三命通会》 only because the P2 lint hits 会 in the title (as in the M8.4b status, item 4). The Siku abstract names the author as Wan Minying (万民英).
+- **Where:** bazi, English · **zh-CN used:** "five-phases class" for 五行类; "fixed terms" for 定气; "Yixing the Chan master" · **Concern:** Mine.
+- **Where:** bazi `day-master-convention` · **zh-CN used:** 日主 for the day master; 年柱, 月柱 as in the app · **Concern:** App words.
+- **Where:** all three · **zh-CN used:** Section names of books ("论日为主" and the like) · **Concern:** Given in Chinese in the zh cites and in pinyin in the English cites.
+
+### Lenormand and runes
+
+Source: `docs/handoffs/m85-bg-lenormand-runes-status.md`.
+
+Lenormand (no Chinese source behind any of it):
+
+- **希望之戏** for *Das Spiel der Hoffnung* is carried from the first-tranche term (my rendering; alternatives 希望游戏, 希望之局). **纽伦堡** for Nuremberg and **大英博物馆** for the British Museum are the usual Chinese names (the first is already in the term); **拿破仑** for Napoleon is the usual name and is in no source I read.
+- **雷云** for the leaflet's *Thundercloud* (card 6); the deck pack's Chinese name for card 6 is 云.
+- **彩池**, **筹码**, **棋子** for the pot, the stakes (*marks*) and the marker of the leaflet's race game; **竞走游戏** for race game; **占卜游戏** for the leaflet's *game of oracles*. All mine.
+- **processional cross** is left in English with my gloss 行进队列中举的十字架 (the catalogue's words; no settled Chinese).
+- **Left in Latin letters** because no settled rendering is in a source: Marie Anne Lenormand (as in the terms), Johann Kaspar Hechtel, Bieling, Reiff, Coblenz, Reutlingen, Lady Charlotte Schreiber, O'Donoghue, Riding, Wen, Greer, McLeod, Etteilla, the German pack words *Daus*, *Skat*, *Zigeuner* and *Kipper*, and the German phrase *entspricht im Skatblatt*.
+- **扑克牌对应** (inset), **大牌阵** (Grand Tableau), **宫位** (house) are the app's words, as in the terms (the open question about 宫位 is already in the first-tranche notes).
+
+Runes:
+
+- **古弗萨克 / 后弗萨克 / 氏族（aett）** are the glossary's words; **氏族 or 组** is still the owner's open choice (WORDING-REVIEW contradiction 1). **构拟** for *reconstruction* and **卢恩诗** follow the glossary.
+- **塔西佗** and **《日耳曼尼亚志》** (Chinese Wikipedia; the article's canonical title is the simplified 日耳曼尼亚志); **notae** is left in Latin.
+- **原始北欧语** for *urnordisk* / Proto-Norse (the Swedish heritage board's word; my rendering), **瑞典国家文物局** for the Riksantikvarieämbetet (my rendering), **色雷斯** for Thracian (not in any source), **古意大利字母** for Old Italic (Chinese Wikipedia's infobox), **伪符文** for *pseudo-runes* (my rendering), **符文石** / **符文片** for rune stones / ceramic counters, **神谕** for *oracle*, **掷符文** for rune casting, **正位 / 逆位** as the app's words.
+- **党卫队**, **新纳粹**, **白人至上主义** are the usual Chinese terms (the first two are in Chinese Wikipedia's 盧恩字母 lead); **Anti-Defamation League** and **Schutzstaffel** stay in Latin letters beside 党卫队.
+
+### Spreads and playing cards
+
+Source: `docs/handoffs/m85-bg-spreads-cards-status.md`.
+
+Spreads:
+
+- **古老的凯尔特占法** for Waite's *An Ancient Celtic Method of Divination*: my rendering, marked as such in the text. The glossary and the pack use 凯尔特十字. **代表牌** for *Significator* follows the tarot glossary.
+- **塔罗读牌人** (a tarot reader, for Amber's blog) and **牌戏史学者** (a historian of playing cards, for Depaulis): my wording. **黄金黎明协会** follows the tarot glossary.
+- Left in Latin letters: Waite, Etteilla, Florence Farr, Occult Encyclopedia, Cameron M. Bailey, Amber, Helen Riding, Benebell Wen, Mary K. Greer, Corrine Kenner, Wilma Carroll, Llewellyn, Berkley, Mystic Ryst, Tarotoo, Aeclectic Tarot, John Melton and *Astrologaster*, Thierry Depaulis.
+
+Playing cards:
+
+- **马穆鲁克** (Mamluk), **多明我派** (Dominican; avoids the lint word 会), **加泰罗尼亚语**, **巴塞尔**, **佛罗伦萨**, **皮埃蒙特**, **伊斯坦布尔**, **纽卡斯尔**, **达勒姆**, **布鲁塞尔**, **阿姆斯特丹**: usual Chinese forms, none from a source read.
+- **Suit names of the early packs:** 钱币、杯、剑、马球棍 (Mamluk and Latin) and 权杖、短棒、棍棒 (sceptre, baton, cudgel) are my renderings of the IPCS words; the tarot glossary uses 星币, 圣杯, 宝剑 for the tarot suits, so the two guides now use different words for coins, cups and swords. Decide one family.
+- **栎果、绿叶、红心、铃铛** (German suits) come from Chinese Wikipedia via the earlier term; the IPCS says *hawk bells* and the text writes 铃铛. **矛头、心、三叶草、方块** are my rendering of the IPCS's *spearheads, hearts, trefoils, squares*.
+- **鲁昂图样** (the Rouen pattern) is Chinese Wikipedia's 魯昂圖樣; **巴黎图样** is mine. **国际扑克牌协会** is the form in a Chinese Wikipedia reference. **鬼牌** is the app's word; **百搭牌** (wild card) follows the earlier term.
+- **点子牌** for *Teen-tsze-pae* (dotted cards), **钱牌** (money cards, the title of a Chinese Wikipedia category) and **骨牌** (dominoes): the first is mine. Chatto's *Ching-tsze-tung* and *Seun-ho* are left in his spelling because the Chinese title and reign name were not checked (they may be the 《正字通》 and 宣和 of 1119 to 1125; not claimed).
+- **特许** (a royal *privilège*), **版画商** (print seller), **职业看牌人**, **小册子** (chapbook), **抽签书** (a lot-book), **神谕书**, **命运书**: my renderings. **墩** (a trick) is the usual card-game word.
+- **最大的王牌** (the highest trump) for the best bower; *Best Bower*, *Imperial Bower*, *Euchre*, *bower*, *poker*, *rummy* are left in Latin letters. **J** is written as a letter for the jack, as in the earlier terms.
+- Left in Latin letters: Thierry Depaulis, René Alleau, Mary K. Greer, John McLeod, Pagat, The World of Playing Cards, Michael Dummett, Thomas F. Carter, Casanova, Etteilla and Jean-Baptiste Alliette, Court de Gébelin, Chatto, Petrarch, Boccaccio, Chaucer, Topkapi, all the names on the court cards (Charles, David, Caesar, Alexander, Judith, Pallas, Rachel, Argine, La Hire, Ogier, Hector, Judah Maccabee, Charlemagne, Ragnel, Aulus Hirtius, Argeia), *naibi*, *naipes*, *naibbe*, *naip*, *na'ib*, *ganjifa*, *Perpetual Almanack*.
+
+### Background section (UI strings)
+
+Source: `docs/handoffs/m85-background-ui-status.md`.
+
+- `background.title` · **en:** Background · **zh-CN:** 背景
+- `background.lead.cards` · **en:** History and sources. Not a reading of your cards. · **zh-CN:** 历史与出处，不是对你的牌的解读。
+- `background.lead.chart` · **en:** History and sources. Not a reading of your chart. · **zh-CN:** 历史与出处，不是对你的命盘的解读。
+- `background.position` · **en:** Position: {name} · **zh-CN:** 位置：{name}
+- `background.kind.history` · **en:** History · **zh-CN:** 历史
+- `background.kind.provenance` · **en:** Provenance · **zh-CN:** 来历
+- `background.kind.culture` · **en:** Culture · **zh-CN:** 文化
+- `background.kind.iconography` · **en:** Iconography · **zh-CN:** 图像 (zh-TW override: 圖像)
+- `background.kind.etymology` · **en:** Etymology · **zh-CN:** 词源
+- `background.kind.method` · **en:** Method · **zh-CN:** 方法
+- `background.certainty.documented` · **en:** Well documented · **zh-CN:** 文献确凿
+- `background.certainty.traditional` · **en:** Traditional account · **zh-CN:** 传统说法
+- `background.certainty.disputed` · **en:** Disputed · **zh-CN:** 有争议
+- `background.certainty.unknown` · **en:** Origin unknown · **zh-CN:** 来源不明
+- `background.accessed` · **en:** accessed {date} · **zh-CN:** 查阅于 {date}
+- `background.quote` · **en:** Quotation (licence: {license}) · **zh-CN:** 引文（许可：{license}）
+- Reused from the Glossary (already in the review list): `glossary.review.draft`, `glossary.review.reviewed`, `glossary.sources`, `glossary.from`.
+- Worth a native reader's eye: 文献确凿 for "Well documented" and 来历 for "Provenance".
+
+### Questions that need the owner's eye (from the content agents)
+
+- tarot/Western: whether sola-busca-link is 'disputed' or 'unknown'
+- tarot/Western: whether to strike the Westcott/Sprengel invention claim
+- tarot/Western: whether egyptian-origin reads as a verdict
+- tarot/Western: whether to add 委员会, 理事会, 联合会 and 多明我会 to the Chinese lint exceptions
+- Lenormand/runes: keep or strike runes-in-political-symbols
+- Lenormand/runes: whether the leaflet's start-card rule (card 29 for a woman, 28 for a man) in grand-tableau-leaflet reads as history or as a significator rule
+- spreads/cards: chinese-origin-claims (the Liao shi date conflict and the reading of Ouyang Xiu is the agent's own, needs someone who reads classical Chinese)
+- spreads/cards: the title 'a story, not a source' on calendar-numerology-claims may be too strong
+- spreads/cards: the tarot glossary uses 星币/圣杯/宝剑 while the playing-card entries use 钱币/杯/剑 (pick one family)
+- spreads/cards: whether The World of Playing Cards (a collectors' site) is acceptable as the survey source for arrival-in-europe
+- Chinese: the I Ching has no spread-level entry for iching-cast (no source found)
+
+Every entry of these guides is an agent draft (checked_by empty). docs/handoffs/m8-citation-check.md lists the mechanical citation findings.
