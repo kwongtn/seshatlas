@@ -24,7 +24,7 @@ entries:
       - { cite: "陈寿《三国志》卷四《魏书·三少帝纪》高贵乡公条（中文维基文库）: 高贵乡公问淳于俊，郑玄把彖、象合于经文", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B704", accessed: "2026-11-08", quote: "帝又問曰：「孔子作彖、象，鄭玄作注，雖聖賢不同，其所釋經義一也。今彖、象不與經文相連，而注連之，何也？」俊對曰；「鄭玄合彖、象於經者，欲使學者尋省易了也。」", quote_license: public-domain }
       - { cite: "顾炎武《日知录》卷一“朱子周易本义”条（中文维基文库）: 引孔颖达《周易正义》与《魏志》《汉书》，论经传相连不始于王弼；十翼十篇的列法", url: "https://zh.wikisource.org/wiki/%E6%97%A5%E7%9F%A5%E9%8C%84/%E5%8D%B701", accessed: "2026-11-08", quote: "是則康成之書已先合之，不自輔嗣始矣。乃漢書儒林傳云，費直治易無章句，徒以彖象繫辭文言解說上下經，則以傳附經又不自康成始。", quote_license: public-domain }
       - { cite: "Tze-Ki Hon，《Chinese Philosophy of Change (Yijing)》，斯坦福哲学百科（2019 年首发，2023 年修订）: 导言：三个层次；十翼为七种著作分十段；公元前 135 年核心文本与十翼合为一书", url: "https://plato.stanford.edu/entries/chinese-change/", accessed: "2026-11-08" }
-      - { cite: "James Legge，《The Yî King》（东方圣书第 16 卷，牛津 1882），序言（英文维基文库）: 通行本把附录各部分穿插在各卦之下；1715 年御纂本经、传分开", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "the imperial edition of 1715, with all its critical apparatus, keeps the Text and the Appendixes separate", quote_license: public-domain }
+      - { cite: "James Legge，《The Yî King》（Sacred Books of the East 第 16 卷，牛津 1882），序言（英文维基文库）: 通行本把附录各部分穿插在各卦之下；1715 年御纂本经、传分开", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "the imperial edition of 1715, with all its critical apparatus, keeps the Text and the Appendixes separate", quote_license: public-domain }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
 
   - id: king-wen-sequence
@@ -118,18 +118,18 @@ entries:
     kind: history
     certainty: documented
     body: |
-      James Legge（理雅各，1815—1897）的《易经》英译本题为 The Yî King，1882 年由牛津克拉伦登出版社印行，是 F. Max Müller 主编的《东方圣书》第 16 卷，扉页另题“中国圣书·儒教文献·第二部”。译本包括经文（卦辞、爻辞）和全部附录（十翼）。据中文维基百科，他的《中国经典》（The Sacred Books of China）各卷在 1879 至 1891 年间陆续出版，其中有《易经》。
+      James Legge（理雅各，1815—1897）的《易经》英译本题为 The Yî King，1882 年由牛津的 Clarendon Press 印行，是 F. Max Müller 主编的 Sacred Books of the East 第 16 卷，扉页另题 The Sacred Books of China, The Texts of Confucianism, Part II。译本包括经文（卦辞、爻辞）和全部附录（十翼）。据中文维基百科，他的《中国经典》（The Sacred Books of China）各卷在 1879 至 1891 年间陆续出版，其中有《易经》。
 
       Legge 在序言里写道：他在 1854 至 1855 年已译过一遍，当时对全书的范围和方法所知甚少；1870 年译稿在红海浸水，1874 年他才开始长时间专心研读，自称这时“才得到线索”，发现二十年前的工夫派不上用场。他说，使他早年看不清全书性质的，是通行本把附录中与各卦有关的部分穿插在该卦之下；于是他先把经文单独当作一部完整的书来读，并参用 1715 年的御纂本（经、传分开）。
 
-      序言还提到当时已有的西文译本：雷孝思（P. Regis）等人的拉丁文译本（Mohl 于 1834 年校刊）、McClatchie 1876 年的上海译本，以及 Zottoli 1880 年《中华文学教程》第三卷中的部分。Legge 说，早年他仿雷孝思的办法，译得极简省，结果几乎读不懂；后来他的译文把原文省去的意思放进括号，并说逐字对译是徒劳的。
+      序言还提到当时已有的西文译本：P. Regis 等人的拉丁文译本（Mohl 于 1834 年校刊）、McClatchie 1876 年的上海译本，以及 Zottoli 1880 年《中华文学教程》第三卷中的部分。Legge 说，早年他仿P. Regis的办法，译得极简省，结果几乎读不懂；后来他的译文把原文省去的意思放进括号，并说逐字对译是徒劳的。
 
       Legge 的译本是 19 世纪的作品，已属公有领域。书中对各层作者与年代的判断是他本人的，见“谁写了哪一层”一条。
     sources:
-      - { cite: "James Legge，《The Yî King》（东方圣书第 16 卷，牛津 1882），扉页与序言（英文维基文库）: 1854 至 1855 年的初译；1870 年浸水；1874 年重新研读", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "I wrote out a translation of the Yî King, embracing both the Text and the Appendixes, in 1854 and 1855", quote_license: public-domain }
+      - { cite: "James Legge，《The Yî King》（Sacred Books of the East 第 16 卷，牛津 1882），扉页与序言（英文维基文库）: 1854 至 1855 年的初译；1870 年浸水；1874 年重新研读", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "I wrote out a translation of the Yî King, embracing both the Text and the Appendixes, in 1854 and 1855", quote_license: public-domain }
       - { cite: "同上，序言: 先前的译本（Regis、McClatchie、Zottoli）；括号里的补充；逐字对译", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16/Preface", accessed: "2026-11-08", quote: "found that my toil of twenty years before was of no service at all", quote_license: public-domain }
-      - { cite: "同上，卷首扉页（英文维基文库）: 东方圣书第 16 卷，F. Max Müller 主编，牛津克拉伦登出版社，1882；《中国圣书·儒教文献》第二部", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16", accessed: "2026-11-08" }
-      - { cite: "中文维基百科“理雅各”: 生卒年；《中国圣书》各卷 1879 至 1891 年间出版（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E7%90%86%E9%9B%85%E5%90%84", accessed: "2026-11-08" }
+      - { cite: "同上，卷首扉页（英文维基文库）: Sacred Books of the East 第 16 卷，F. Max Müller 主编，牛津 Clarendon Press，1882；扉页另题 The Sacred Books of China, The Texts of Confucianism, Part II", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_16", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“理雅各”: 生卒年；《中国经典》（The Sacred Books of China）各卷 1879 至 1891 年间陆续出版（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E7%90%86%E9%9B%85%E5%90%84", accessed: "2026-11-08" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
 
   - id: authorship-of-the-layers
