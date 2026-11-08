@@ -35,19 +35,19 @@ entries:
     kind: history
     certainty: documented
     body: |
-      各家都说，塔罗牌最初是用来玩的。Pagat.com 的 John McLeod 写道：塔罗游戏 15 世纪初出现在意大利，是最早使用王牌（trumps）的游戏之一，后来几乎所有带王牌的吃墩游戏，都是从它那里学来这个做法的。新添的东西，是在通常的四个花色之外固定加上一组带图的牌。
+      各家都说，塔罗牌最初是用来玩的。Pagat.com 的 John McLeod 写道：塔罗游戏 15 世纪初出现在意大利，是最早使用主牌（trumps）的游戏之一，后来几乎所有带主牌的吃墩游戏，都是从它那里学来这个做法的。新添的东西，是在通常的四个花色之外固定加上一组带图的牌。
 
-      留下的记录很少。Tarot Heritage 记述，米兰公爵菲利波·马里亚·维斯孔蒂（Filippo Maria Visconti）在 1425 年之前订制过一副已经失传的牌，这副牌见于他的秘书 Martiano da Tortona 写的一本书。目前能找到的最早提到 *carte da trionfi*（“胜利牌”）的文字，出自 1440 年代初：Tarot Heritage 指的是费拉拉 1442 年的账簿；英文维基百科引用研究者 Franco Pratesi，指的是 1440 年佛罗伦萨的一份记录。这里引用的资料没有说清哪一条在先。
+      留下的记录很少。Tarot Heritage 记述，米兰公爵 Filippo Maria Visconti在 1425 年之前订制过一副已经失传的牌，这副牌见于他的秘书 Martiano da Tortona 写的一本书。目前能找到的最早提到 *carte da trionfi*（“胜利牌”）的文字，出自 1440 年代初：Tarot Heritage 指的是费拉拉 1442 年的账簿；英文维基百科引用研究者 Franco Pratesi，指的是 1440 年佛罗伦萨的一份记录。这里引用的资料没有说清哪一条在先。
 
-      现存最早的牌，是 15 世纪中叶为米兰的维斯孔蒂和斯福尔扎两个家族手绘的牌，全部或部分留存下来的约有十五副。其中保存最好的一副，如今分藏在贝加莫和纽约，它的王牌上没有名称也没有编号。已知最早的规则，是一种法国玩法的规则，年代是 1637 年（trionfi.com；英文维基百科，引用 Dummett 与 McLeod）。
+      现存最早的牌，是 15 世纪中叶为米兰的维斯孔蒂和斯福扎两个家族手绘的牌，全部或部分留存下来的约有十五副。其中保存最好的一副，如今分藏在贝加莫和纽约，它的主牌上没有名称也没有编号。已知最早的规则，是一种法国玩法的规则，年代是 1637 年（trionfi.com；英文维基百科，引用 Dummett 与 McLeod）。
 
       拿这些牌占卜是后来的事。Pagat 把神秘学用途定在 18 世纪后期。
     sources:
-      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》（2025 年 10 月 19 日更新）：起于 15 世纪初的意大利；最早的带王牌游戏之一；游戏列表中的 Abbé de Marolles Tarot（法国，1637）；18 世纪后期起用于神秘学", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
-      - { cite: "Sherryl E. Smith，Tarot Heritage《Early Tarot 1420-1475》：已失传的维斯孔蒂牌与 Martiano da Tortona 的书；1442 年费拉拉账簿中的 carte da trionfi；维斯孔蒂-斯福尔扎牌；至少 15 副手绘牌存世；Pierpont Morgan Bergamo 牌的王牌无名称无编号", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08", reports_dispute: true }
-      - { cite: "英文维基百科《Tarot》（原始文本；指向 Franco Pratesi，The Playing-Card 41:2，2012，第 100 页，以及 Dummett 与 McLeod，2004，第 17–21 页）：1440 年佛罗伦萨的 trionfi 记录；现存最早的牌是 15 世纪中叶的维斯孔蒂-斯福尔扎牌；已知最早完整的规则是 1637 年的法国玩法", url: "https://en.wikipedia.org/wiki/Tarot", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》（2025 年 10 月 19 日更新）：起于 15 世纪初的意大利；最早的带主牌游戏之一；游戏列表中的 Abbé de Marolles Tarot（法国，1637）；18 世纪后期起用于神秘学", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Early Tarot 1420-1475》：已失传的维斯孔蒂牌与 Martiano da Tortona 的书；1442 年费拉拉账簿中的 carte da trionfi；维斯孔蒂-斯福扎牌；至少 15 副手绘牌存世；Pierpont Morgan Bergamo 牌的主牌无名称无编号", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科《Tarot》（原始文本；指向 Franco Pratesi，The Playing-Card 41:2，2012，第 100 页，以及 Dummett 与 McLeod，2004，第 17–21 页）：1440 年佛罗伦萨的 trionfi 记录；现存最早的牌是 15 世纪中叶的维斯孔蒂-斯福扎牌；已知最早完整的规则是 1637 年的法国玩法", url: "https://en.wikipedia.org/wiki/Tarot", accessed: "2026-11-08", reports_dispute: true }
       - { cite: "trionfi.com（研究者网站，互联网档案馆 2023 年 12 月存档）《Tarot as a Game》：“The rules of 1637 are the oldest Tarot rules, that we know”", url: "https://web.archive.org/web/20231217020813/http://trionfi.com/0/p/", accessed: "2026-11-08" }
-      - { cite: "The World of Playing Cards《Perspectives on the History of Tarot》：塔罗是 15 世纪发明的牌戏，主要的新意是一组固定的王牌", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards《Perspectives on the History of Tarot》：塔罗是 15 世纪发明的牌戏，主要的新意是一组固定的主牌", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
       - { cite: "中文维基百科「塔羅牌」（简体视图）：塔罗牌游戏与王牌的中文用词；该条目译文质量欠佳，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
 
@@ -73,21 +73,21 @@ entries:
 
   - id: tarot-major-arcana
     target: { kind: deck, id: rws-1909 }
-    title: "王牌系列，以及“大阿卡纳”这个名称"
+    title: "主牌系列，以及“大阿卡纳”这个名称"
     kind: history
     certainty: documented
     body: |
-      在 15 世纪的牌戏里，王牌是加在四个花色之外的一组固定的带图牌。Pagat 把一副塔罗牌描述为：四个花色、21 张充当王牌的特别牌，外加一张愚者。韦特则把 22 张牌算作 Trumps Major，愚者也在其中。
+      在 15 世纪的牌戏里，主牌是加在四个花色之外的一组固定的带图牌。Pagat 把一副塔罗牌描述为：四个花色、21 张充当主牌的特别牌，外加一张愚者。韦特则把 22 张牌算作 Trumps Major，愚者也在其中。
 
-      现存最早的王牌上没有名称，也没有编号。Tarot Heritage 说 15 世纪中叶的 Pierpont Morgan Bergamo 牌是这样；The World of Playing Cards 说耶鲁大学藏的一张约 1500 年的米兰未裁切牌页也是这样。The World of Playing Cards 还补充说，最早的那些牌组里，王牌的顺序和图画都相当不同。Tarot Heritage 则说，到 15 世纪末，牌组已经定为今天熟悉的 22 张图，牌上没有印顺序和名称。
+      现存最早的主牌上没有名称，也没有编号。Tarot Heritage 说 15 世纪中叶的 Pierpont Morgan Bergamo 牌是这样；The World of Playing Cards 说耶鲁大学藏的一张约 1500 年的米兰未裁切牌页也是这样。The World of Playing Cards 还补充说，最早的那些牌组里，主牌的顺序和图画都相当不同。Tarot Heritage 则说，到 15 世纪末，牌组已经定为今天熟悉的 22 张图，牌上没有印顺序和名称。
 
       “大阿卡纳”“小阿卡纳”这两个名称是后来的。V&A 的目录说明把它们的使用放在 1850 年代的神秘学圈子里。韦特 1910 年的书把这些牌称作 *Trumps Major* 和 *Greater Arcana*，并且写道，这些牌真正的排列顺序从来没有显露过。
     sources:
-      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：塔罗牌由四个花色、21 张特别的王牌和愚者组成", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
-      - { cite: "Sherryl E. Smith，Tarot Heritage《Early Tarot 1420-1475》：Pierpont Morgan Bergamo（维斯孔蒂-斯福尔扎）牌，王牌无名称无编号", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08" }
-      - { cite: "Sherryl E. Smith，Tarot Heritage《Italian Tarot in the 15th Century》：15 世纪末已定为 22 张王牌加四个各 14 张的花色；王牌没有印编号和名称，顺序无从确定", url: "https://tarot-heritage.com/history-4/italian-tarot-in-the-15th-century/", accessed: "2026-11-08" }
-      - { cite: "The World of Playing Cards《Perspectives on the History of Tarot》：最早存世的牌组里王牌的顺序和图像相当不同；Cary 未裁切牌页的图无标题无编号", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
-      - { cite: "V&A 馆藏记录 E.482-1934：到 1850 年代，王牌被称为 major arcana，数字牌被称为 minor arcana", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
+      - { cite: "John McLeod，Pagat.com《Card Games: Tarot Games》：塔罗牌由四个花色、21 张特别的主牌和愚者组成", url: "https://www.pagat.com/tarot/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Early Tarot 1420-1475》：Pierpont Morgan Bergamo（维斯孔蒂-斯福扎）牌，主牌无名称无编号", url: "https://tarot-heritage.com/history-4/early-tarot-1420-1475/", accessed: "2026-11-08" }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《Italian Tarot in the 15th Century》：15 世纪末已定为 22 张主牌加四个各 14 张的花色；主牌没有印编号和名称，顺序无从确定", url: "https://tarot-heritage.com/history-4/italian-tarot-in-the-15th-century/", accessed: "2026-11-08" }
+      - { cite: "The World of Playing Cards《Perspectives on the History of Tarot》：最早存世的牌组里主牌的顺序和图像相当不同；Cary 未裁切牌页的图无标题无编号", url: "https://www.wopc.co.uk/tarot/perspectives-on-the-history-of-tarot", accessed: "2026-11-08" }
+      - { cite: "V&A 馆藏记录 E.482-1934：到 1850 年代，主牌被称为 major arcana，数字牌被称为 minor arcana", url: "https://collections.vam.ac.uk/item/O1028154", accessed: "2026-11-08" }
       - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节：22 张 Trumps Major 与愚者的位置", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "The truth is that the real arrangement of the cards has never transpired.", quote_license: public-domain }
       - { cite: "中文维基百科「塔羅牌」（简体视图）：大阿尔克那、小阿尔克那、王牌的中文用词；该条目译文质量欠佳，仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%A1%94%E7%BE%85%E7%89%8C", accessed: "2026-11-08" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
@@ -140,7 +140,7 @@ entries:
     kind: history
     certainty: documented
     body: |
-      在较早的马赛式顺序里，正义是第 8 张王牌，力量是第 11 张。韦特的牌组里，力量是第 VIII 张，正义是第 XI 张（The World of Playing Cards；V&A 的目录说明）。
+      在较早的马赛式顺序里，正义是第 8 张主牌，力量是第 11 张。韦特的牌组里，力量是第 VIII 张，正义是第 XI 张（The World of Playing Cards；V&A 的目录说明）。
 
       韦特在描述力量这张牌时提到了这一改动。他写道，出于使他自己满意的理由，这张牌和通常编为第八的正义互换了；这个变动对读者没有什么需要交代的，所以无须解释。书里没有给出别的理由。
 
@@ -199,16 +199,16 @@ entries:
     kind: history
     certainty: disputed
     body: |
-      赫密斯派黄金黎明协会（Hermetic Order of the Golden Dawn）1888 年创立于伦敦，教授一套对应：塔罗的王牌与希伯来字母、生命之树的路径以及占星之间的对应。这套对应记录在一份名为 *Book T* 的手稿里，Israel Regardie 在 20 世纪 30 年代把它公开出版（Tarot Heritage）。韦特和史密斯都是该协会的成员。这一条列出各家对这套对应来源的说法。
+      赫密斯派黄金黎明协会（Hermetic Order of the Golden Dawn）1888 年创立于伦敦，教授一套对应：塔罗的主牌与希伯来字母、生命之树的路径以及占星之间的对应。这套对应记录在一份名为 *Book T* 的手稿里，Israel Regardie 在 20 世纪 30 年代把它公开出版（Tarot Heritage）。韦特和史密斯都是该协会的成员。这一条列出各家对这套对应来源的说法。
 
-      协会创办人讲的是一种说法。William Wynn Westcott 说，他经一位同事得到一份用密码写成的手稿，由此联系上一位德国的高阶人士 Anna Sprengel（英文维基百科《Cipher Manuscripts》）。Tarot Heritage 称这份手稿“据说很古老”，并把协会的塔罗教义追溯到 Kenneth Mackenzie——他 1861 年去拜访过 Éliphas Lévi。它说，Lévi 把每张王牌配上一个希伯来字母，Court de Gébelin 1781 年的文章是最早这样做的文献，协会改动了 Lévi 的方案，把第一个字母给了愚者。
+      协会创办人讲的是一种说法。William Wynn Westcott 说，他经一位同事得到一份用密码写成的手稿，由此联系上一位德国的高阶人士 Anna Sprengel（英文维基百科《Cipher Manuscripts》）。Tarot Heritage 称这份手稿“据说很古老”，并把协会的塔罗教义追溯到 Kenneth Mackenzie——他 1861 年去拜访过 Éliphas Lévi。它说，Lévi 把每张主牌配上一个希伯来字母，Court de Gébelin 1781 年的文章是最早这样做的文献，协会改动了 Lévi 的方案，把第一个字母给了愚者。
 
       Ronald Decker 和 Michael Dummett（2019）——英文维基百科转述——论证，手稿里提到 Sprengel 的那一页几乎可以肯定不属于原稿，是 Westcott 编出了她，好让协会同古老的智慧挂上钩。同一篇条目还列出另外几种关于来源的推测，并说没有一种得到确证。
 
       韦特 1910 年写道，这些牌在后来的时代被配到希伯来字母上，而牌真正的排列顺序从来没有显露过。
     sources:
       - { cite: "Sherryl E. Smith，Tarot Heritage《English Occult Tarot 1880-1940》：Mackenzie 1861 年拜访 Lévi；Cipher Manuscript 与 Book T；1888 年创立的黄金黎明协会；对应表；Regardie 在 20 世纪 30 年代出版", url: "https://tarot-heritage.com/history-4/english-occult-tarot-1880-1940/", accessed: "2026-11-08", reports_dispute: true }
-      - { cite: "Sherryl E. Smith，Tarot Heritage《French Occult Tarot》：Court de Gébelin 1781 年的文章是最早把每张王牌配上希伯来字母的文献；Lévi 的希伯来字母对应", url: "https://tarot-heritage.com/history-4/french-occult-tarot/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Sherryl E. Smith，Tarot Heritage《French Occult Tarot》：Court de Gébelin 1781 年的文章是最早把每张主牌配上希伯来字母的文献；Lévi 的希伯来字母对应", url: "https://tarot-heritage.com/history-4/french-occult-tarot/", accessed: "2026-11-08", reports_dispute: true }
       - { cite: "Sherryl E. Smith，Tarot Heritage《The Rider Waite Smith Deck》：韦特与史密斯都是黄金黎明协会成员", url: "https://tarot-heritage.com/history-4/the-rider-waite-smith-deck/", accessed: "2026-11-08" }
       - { cite: "英文维基百科《Cipher Manuscripts》（原始文本；指向 Decker 与 Dummett，A History of the Occult Tarot，2019，第 76 页与第 87–88 页，该书未能打开）：Westcott 对手稿和 Anna Sprengel 的说法；Westcott 编造了 Sprengel 的论点；对来源的各种推测；没有确凿证据", url: "https://en.wikipedia.org/wiki/Cipher_Manuscripts", accessed: "2026-11-08", reports_dispute: true }
       - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节第 0 张（愚者）：后来的时代把牌配到希伯来字母", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "It has been abandoned because in later times the cards have been attributed to the letters of the Hebrew alphabet", quote_license: public-domain }
