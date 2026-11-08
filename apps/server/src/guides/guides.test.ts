@@ -417,10 +417,12 @@ describe('the scope-merged view', () => {
       }),
     );
     const v = (await (await view('lenormand')).json()) as GuideScopeView;
-    expect(v.background.map((e) => [e.id, e.from.guide])).toEqual([
+    // The chosen guide answers first; the built-in guide only adds entries for targets the chosen one lacks.
+    expect(v.background.slice(0, 2).map((e) => [e.id, e.from.guide])).toEqual([
       ['name-origin', 'kwongtn/lenormand-notes'],
       ['tableau-term', 'kwongtn/lenormand-notes'],
     ]);
+    expect(v.background.slice(2).every((e) => e.from.builtin)).toBe(true);
     expect(v.background[0]).toMatchObject({
       target: { kind: 'deck', id: 'petit-lenormand-36' },
       certainty: 'disputed',
