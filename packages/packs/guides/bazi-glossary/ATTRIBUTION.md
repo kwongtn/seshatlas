@@ -1,6 +1,6 @@
 # Attribution: Bazi glossary (guide pack `bazi-glossary`)
 
-Built-in guide pack, version 1.0.0, scope `bazi`: 35 terms in `en` and `zh-CN`, no background entries yet. Pack licence: `CC0-1.0`.
+Built-in guide pack, version 1.1.0, scope `bazi`: 35 terms in `en` and `zh-CN`, plus background entries (see the last section). Pack licence: `CC0-1.0`.
 The wording is the pack author's own. It was drafted by an AI assistant on 2026-11-08 from the sources below, and **every term is a draft**
 (`review.status: draft`, `drafted_by: agent`) until a person signs it off. Nothing here says what a stem, branch, element, ten god, stage or cycle
 means (SPEC 6.10, P2): a term says what a word is, or how a thing is counted.
@@ -46,3 +46,30 @@ These are **not** used for any claim.
 ## Terms left out
 
 See `docs/handoffs/m84b-bazi-status.md`, "Terms I dropped and why".
+
+## Background entries (M8.5, tranche 1: method level), added in version 1.1.0
+
+Five entries in `background/en.yaml` and `background/zh-CN.yaml`, all targeting the built-in method pack `bazi-default`: the name Ziping and the books that carry it, the day-master convention, the history of the solar-term calendar,
+the ascription to Li Xuzhong and Xu Ziping, and the use of the sexagenary cycle for years, months, days and hours. Every entry is a draft (`review.status: draft`, `drafted_by: agent`). They say where a thing comes from and who said so;
+none says what a stem, branch, element or ten god means (P2). Every sentence rests on a text that the drafter fetched and read on 2026-11-08, Chinese classical texts first; the Chinese entries were written from the Chinese texts, not translated
+from the English. A Ming book on destiny whose title contains the character 会 is called "明代一部命理书" in the Chinese bodies (the P2 lint would hit the title) and is named in `sources`; the Siku editors ascribe it to Wan Minying.
+Quotations are short passages of public-domain classical texts, kept in `sources[].quote` and checked by script to occur in the fetched text (whitespace ignored). Where the sources disagree, the entry names who holds which position and gives no verdict.
+
+| Source | What it supports | Licence or status | Read |
+|---|---|---|---|
+| Chinese Wikisource transcriptions of: Han Yu, epitaph of Li Xuzhong (*Dongyatang Han Changli ji zhu*, Siku edition, juan 28); *Siku quanshu zongmu tiyao* juan 109 and the abstracts of the *Li Xuzhong mingshu*, the Ming book on destiny in 12 juan and the *Xingxue dacheng* (Siku edition); Huang Yuji, *Qianqingtang shumu* juan 13; Xu Bo, *Xushi bijing* juan 8 (Siku edition); the Ming book on destiny in 12 juan, juan 2; *Huainanzi* "Tianwen xun"; Ban Gu, *Hanshu* juan 21; *Qingshigao* juan 45; *Chunqiu jing*, Yingong | Li Xuzhong's life and method; the doubts about the book under his name; "Ziping's deeds cannot be traced" and the accounts of Xu Ziping; the catalogue titles; the day as master and the old year-based practice; the twenty-four terms and the rule of leap months; the Shixian calendar and the fixed terms; the month branches and the hour-stem verse; the eclipse on a named day | The classical works are in the public domain (authors died more than 100 years ago, works published before 1931). The Wikisource transcription layer is CC BY-SA 4.0; only short quotations are reproduced. | 2026-11-08 |
+| 《渊海子平》, Chinese Wikisource transcription (credited to Yang Cong, Ming; the page says its source is unverified) | The chapter "On the day as master"; the note naming the earlier masters | Public domain text; the transcription layer is CC BY-SA 4.0. Used only as the text that it prints, with that caveat stated in the entries. | 2026-11-08 |
+| Hong Kong Observatory, [二十四节气](https://www.hko.gov.hk/sc/gts/time/24solarterms.htm) and [天干和地支](https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm) (simplified view) | The order in which the terms were fixed; the 15-degree spacing; leap months without a middle term; the dates of use of the cycle for years and days; month and hour stems from the year and day stems | Copyright the Hong Kong Observatory. Facts restated; nothing quoted. | 2026-11-08 |
+| Chinese Wikipedia, 干支 (a pointer, not an independent source) | The oracle bone of the time of Di Yi; year naming from the Western Han and the order of the second year of Yuanhe | CC BY-SA 4.0. Facts restated and attributed in the text. | 2026-11-08 |
+| Seshatlas itself: `packages/packs/methods/bazi-default/schools.yaml` | The "Boundaries by day" preset | Same licence as the project. | 2026-11-08 |
+
+## Sources for the background entries that could not be opened, or were not used
+
+- The Han and Eastern Han records of year naming by stem and branch, and the oracle-bone publications: not opened; those two statements are Chinese Wikipedia's and are called reports in the text.
+- The books cited by Chinese Wikipedia (张培瑜 and others, 林啓元, 黄四明) and the national standard GB/T 33661-2017: not available. 《滴天髓》, 《子平真诠》 and 《穷通宝鉴》: not read; the textual line stops at the Ming.
+- 《渊海子平》 in a printed edition: not available; the Wikisource page's own warning about its source is repeated in the entries. The Siku catalogue has no abstract for it among the pages read.
+- ctext.org: not used. 6tail.cn did not resolve.
+
+## Entries left out
+
+See `docs/handoffs/m85-bg-chinese-status.md`.

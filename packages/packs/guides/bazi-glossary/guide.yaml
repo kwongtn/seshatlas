@@ -1,9 +1,9 @@
-# Built-in guide: the words of the 八字 pictures, table and settings (M8.4b). Terms only, no background entries yet.
+# Built-in guide: the words of the 八字 pictures, table and settings (M8.4b). Terms (M8.3/M8.4b) and background entries (M8.5, tranche 1: method level).
 # Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md, docs/adr/0082-built-in-guides.md and docs/CHART-TERMS.md.
 schema: seshatlas/guide/v1
 id: bazi-glossary
-version: 1.0.0
+version: 1.1.0
 name: { en: Bazi glossary, zh-CN: 八字术语 }
 description:
   en: What the words of the Four Pillars chart are and how they are counted. It says what a word names and never what a stem, branch, element, ten god or cycle means.

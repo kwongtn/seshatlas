@@ -1,0 +1,123 @@
+# 八字背景（简体中文）：历史与来源。每条只讲出处与经过，不讲天干、地支、十神的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草；先看中文古籍，不是英文逐字翻译。全部为草稿，待人工审定。
+# 书名里带“会”字的明代命理书（见各条 sources），正文里一律写作“明代一部命理书”，以免 P2 检查把书名误当作预测用语。
+schema: seshatlas/guide-background/v1
+guide: bazi-glossary
+locale: zh-CN
+entries:
+
+  - id: ziping-line-of-texts
+    target: { kind: method, id: bazi-default }
+    title: "子平之名与传世的几部书"
+    kind: provenance
+    certainty: documented
+    body: |
+      今天说的“推八字”，旧称“子平”。《四库全书总目》在《珞琭子三命消息赋注》条下说：“子平事迹无可考，独命学为世所宗，今称推八字者为子平，盖因其名。”
+
+      明清书目里与子平有关的书名不少。黄虞稷《千顷堂书目》的五行类连着著录《雷鸣夏子平管见》二卷、《李钦渊海子平大全》六卷和一部十二卷的明代命理书，后面还有《果老子平大成》三卷、《子平渊海大全》五卷，补遗部分在“宋”下另有《徐大昇子平三命通变》三卷。同是“渊海子平”一类的书，书目里的题名和卷数并不一样。维基文库上的《渊海子平》抄本题作杨淙撰、明代，页面注明来源未经查证；其中《论日为主》一篇说，唐人李虚中已论命，“至于宋时，方有子平之说”，取日干为主。
+
+      那部明代命理书，《四库全书总目》说原本不著撰人，卷首只题“育吾山人著”；《明史·艺文志》把撰人误作万民育，实际是万民英——《星学大成》的撰人，嘉靖庚戌进士。总目又说，这部书“专论子平”，“自明以来二百余年谈星命者皆以此本为总汇”，并说它阐发了子平的遗法。
+
+      所以，子平这个名称和这条书的线索（李虚中、《渊海子平》、明代这部命理书）都有记录，但名称所指的人物没有可靠的事迹，见“李虚中与徐子平的归属”一条。
+    sources:
+      - { cite: "《四库全书总目提要》卷一百九《珞琭子三命消息赋注》条（中文维基文库）:“子平事迹无可考”；今称推八字者为子平", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7109", accessed: "2026-11-08", quote: "子平事蹟無可考，獨命學為世所宗，今稱推八字者為子平，蓋因其名。", quote_license: public-domain }
+      - { cite: "黄虞稷《千顷堂书目》卷十三（四库全书本，中文维基文库）: 五行类的子平诸书", url: "https://zh.wikisource.org/wiki/%E5%8D%83%E9%A0%83%E5%A0%82%E6%9B%B8%E7%9B%AE_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B713", accessed: "2026-11-08", quote: "雷鳴夏子平管見二卷\n李欽淵海子平大全六卷\n萬民育三命會通十二卷", quote_license: public-domain }
+      - { cite: "《渊海子平》（中文维基文库抄本，页面注明来源未经查证）:《论日为主》一篇", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "予尝观唐书所载，有李虚中者，取人所生年月日时干支生剋，论命之贵贱寿夭之说，已详之矣！至于宋时，方有子平之说；取日干为主，以年为根，以月为苗，以日为花，以时为果；", quote_license: public-domain }
+      - { cite: "《四库全书总目提要》《三命通会》条（四库全书本，中文维基文库）: 原本不著撰人，题“育吾山人”；《明史·艺文志》的误记；“专论子平”", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "三命通會十二巻原本不著撰人姓名巻首但題育吾山人著明史藝文志有萬民育三命會通十二巻與此本卷數相合", quote_license: public-domain }
+      - { cite: "《四库全书总目提要》《星学大成》条（四库全书本，中文维基文库）: 万民英，字育吾，嘉靖庚戌进士", url: "https://zh.wikisource.org/wiki/%E6%98%9F%E5%AD%B8%E5%A4%A7%E6%88%90_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "星學大成三十卷明萬民英撰民英字育吾大寧都司人嘉靖庚戌進士", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: day-master-convention
+    target: { kind: method, id: bazi-default }
+    title: "日主的做法从哪里来"
+    kind: history
+    certainty: disputed
+    body: |
+      “日主”，指排八字时以日柱的天干为中心。古书对这个做法的来历，说法不一。
+
+      《渊海子平》的《论日为主》（维基文库抄本，页面注明来源未经查证）说：唐人李虚中取生人的年月日时干支来论命，到宋代才有子平之说，取日干为主，年、月、日、时分别比作根、苗、花、果。
+
+      一部明代命理书（书名见 sources）在《论年月日时》里把两种做法并列：四柱排成之后，“遁月从年，则以年为本，遁时从日，则以日为主。古法以年看，子平以日看，本此”。同书又说：“唐李虚中独以日干为主，却以年月时合看生克制化……此发前贤所未发，故今术家宗之。”这样，它既把以日干为主追到李虚中，又把“古法以年看”与“子平以日看”分成两种。
+
+      但韩愈为李虚中写的墓志铭只说他以“人之始生年月日所直日辰支干”推算，没有提时辰，也没有说以日为主。《四库全书总目》在《珞琭子三命消息赋注》条下进一步说：“禄命之说，至唐李虚中尚仅以年月日起算，未有所谓八字者。”《李虚中命书》的提要则说，此书前半的体例与墓志所言相合，后半“乃多称四柱”，其说起于宋。
+
+      三处并读：《渊海子平》说李虚中已取年月日时、宋代子平才取日干为主；那部明代书说李虚中已独以日干为主；清代馆臣说李虚中只用年月日。各说互相不合，本条不作裁断。
+    sources:
+      - { cite: "《渊海子平》（中文维基文库抄本，页面注明来源未经查证）:《论日为主》", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "予尝观唐书所载，有李虚中者，取人所生年月日时干支生剋，论命之贵贱寿夭之说，已详之矣！至于宋时，方有子平之说；取日干为主，以年为根，以月为苗，以日为花，以时为果；", quote_license: public-domain, reports_dispute: true }
+      - { cite: "明代命理书（《四库全书总目》署万民英撰）卷二《论年月日时》（中文维基文库）:“古法以年看，子平以日看”", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "凡论人命，年月日时排成四柱，遁月从年，则以年为本，遁时从日，则以日为主。古法以年看，子平以日看，本此。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "同上: 李虚中独以日干为主", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "唐李虚中独以日干为主，却以年月时合看生克制化，旺相休囚，取立格局。此发前贤所未发，故今术家宗之。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "韩愈《殿中侍御史李君墓志铭》（东雅堂韩昌黎集注，四库全书本，中文维基文库）: 李虚中推算所用的“年月日所直日辰支干”", url: "https://zh.wikisource.org/wiki/%E6%9D%B1%E9%9B%85%E5%A0%82%E9%9F%93%E6%98%8C%E9%BB%8E%E9%9B%86%E8%A8%BB_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B728", accessed: "2026-11-08", quote: "以人之始生年月日所直日辰支干相生勝衰死王相", quote_license: public-domain }
+      - { cite: "《四库全书总目提要》卷一百九《珞琭子三命消息赋注》条（中文维基文库）: 李虚中尚仅以年月日起算，未有所谓八字", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7109", accessed: "2026-11-08", quote: "然祿命之說，至唐李虛中尚僅以年月日起算，未有所謂八字者，弘景之時，又安有是說乎？", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《李虚中命书》提要（四库全书本，中文维基文库）: 前半合于墓志，后半多称四柱，其说起于宋", url: "https://zh.wikisource.org/wiki/%E6%9D%8E%E8%99%9B%E4%B8%AD%E5%91%BD%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "詳勘書中義例首論六十甲子不及生人時刻干支其法頗與韓愈墓誌所言始生年月日者相合而後半乃多稱四柱其説實起於宋與前文殊相繆戾", quote_license: public-domain, reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: calendar-and-solar-terms
+    target: { kind: method, id: bazi-default }
+    title: "节气历法的来历"
+    kind: history
+    certainty: documented
+    body: |
+      八字的年柱和月柱按节气换，所以要说一说节气的来历。
+
+      二十四节气里，春分、秋分、夏至、冬至是古人最初确立的，其后加入立春、立夏、立秋、立冬，其余各节气按那一段时间常见的天气或农事命名（香港天文台）。《淮南子·天文训》已按顺序列出全部二十四个名称——冬至、小寒、大寒、立春、雨水、惊蛰、春分……——并说“十五日为一节，以生二十四时之变”，每个节气相隔十五日。
+
+      《汉书·律历志》所载的历法里，二十四气是用等间隔推出来的（“求二十四气，三其小余，加大余十五，小余千一十”），并有“中气在朔若二日，则前月闰也”这样以中气定闰月的规则；香港天文台也说，农历规定每个月必有一个中气，没有中气的月成为前一个月的闰月。这样按时间等分的节气，同今天按太阳黄经每 15 度划分的节气，划法不同。
+
+      清初，汤若望修正历法，顺治元年七月定名《时宪历》，十月颁行顺治二年的时宪书；他奏言“敬授人时，全以节气交宫与太阳出入昼刻为重”，请把节气的日时刻分刊入时宪书。梅文鼎论中西历法的异同时说，西历“节气之以日躔过宫”，就是中法的“定气”，“定气里差，中历原有其法，但不以法历耳”（《清史稿·时宪志》）。
+
+      Seshatlas 的方法包 bazi-default 有“节令按日”预设：年柱与月柱自节令当天零点起换，而不是交节的时刻（schools.yaml）。
+    sources:
+      - { cite: "香港天文台《二十四节气》（简体版）: 中气与节气各十二个；每个气相差黄经 15 度；春分、秋分、夏至、冬至最先确立；没有中气的月为闰月", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "《淮南子·天文训》（中文维基文库）: 十五日为一节；斗指子则冬至……二十四个名称依序列出", url: "https://zh.wikisource.org/wiki/%E6%B7%AE%E5%8D%97%E5%AD%90/%E5%A4%A9%E6%96%87%E8%A8%93", accessed: "2026-11-08", quote: "十五日為一節，以生二十四時之變。斗指子則冬至，音比黃鐘；加十五日指癸則小寒，音比應鐘；加十五日指丑則大寒，音比無射；", quote_license: public-domain }
+      - { cite: "班固《汉书》卷二十一《律历志》（中文维基文库）: 求二十四气的算法", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7021", accessed: "2026-11-08", quote: "求八節，加大餘四十五，小餘千一百。求二十四氣，三其小餘，加大餘十五，小餘千一十。", quote_license: public-domain }
+      - { cite: "同上: 以中气定闰月的规则", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7021", accessed: "2026-11-08", quote: "推閏餘所在，以十二乘閏餘，加十得一。盈章中，數所得，起冬至，算外，則中至終閏盈。中氣在朔若二日，則前月閏也。", quote_license: public-domain }
+      - { cite: "《清史稿》卷四十五《时宪志》“推步因革”（中文维基文库）: 顺治元年定名时宪；汤若望的奏言", url: "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B745", accessed: "2026-11-08", quote: "十月，頒順治二年時憲書。若望又言：「敬授人時，全以節氣交宮與太陽出入晝刻為重。今節氣之日時刻分與太陽出入晝夜時刻，俱照道里遠近推算，請刊入時憲書。」從之。", quote_license: public-domain }
+      - { cite: "同上: 梅文鼎论“定气”", url: "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B745", accessed: "2026-11-08", quote: "若夫定氣裏差，中曆原有其法，但不以法曆耳，非古無而今始有也。", quote_license: public-domain }
+      - { cite: "Seshatlas 内置方法包 methods/bazi-default/schools.yaml:“节令按日”预设（day-boundary）及其 description" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: li-xuzhong-xu-ziping
+    target: { kind: method, id: bazi-default }
+    title: "李虚中与徐子平的归属"
+    kind: provenance
+    certainty: disputed
+    body: |
+      八字这门学问的创始，旧说归到两个人：唐代的李虚中，以及一位称“子平”的徐姓人物。两人的材料性质很不同。
+
+      李虚中是有史可查的人。韩愈所作《殿中侍御史李君墓志铭》说他字常容，最深于五行书，进士及第，元和八年官殿中侍御史时去世，年五十二；他以人的生年月日所值的日辰支干推算，“学者就传其法”。墓志没有说他著过书。《四库全书总目》说，后世传星命之学的人都奉他为祖，但《唐书·艺文志》没有《李虚中命书》之名，要到宋代书目才著录；今本题为鬼谷子撰、李虚中注，馆臣判断其中有唐人旧文，也有宋人附益，“真伪杂出，莫可究诘”。
+
+      “子平”则事迹不明。《四库全书总目》说：“子平事迹无可考”，并引明人刘玉《已疟编》：相传宋有徐子平，精于星学，名居易，五代人，与麻衣道者、陈图南、吕洞宾同隐华山；总目的评语是“其说不知何所本”。刘玉又说，今日推子平的是宋末的徐彦升，不是子平。《徐氏笔精》有类似的记述。《渊海子平》末附的一篇说明列出的前人是“唐李虚中一行禅师、宋徐升东斋、明王诠醉醒子”，把宋代的徐升和明代的王诠并列。《千顷堂书目》的补遗部分在“宋”下另著录有《徐大昇子平三命通变》三卷。
+
+      合起来：李虚中确有其人，但他与今本《命书》的关系有疑；“子平”其人，与徐升、徐彦升、徐大昇之间的关系，各书说法不一。本条不作裁断。
+    sources:
+      - { cite: "韩愈《殿中侍御史李君墓志铭》（东雅堂韩昌黎集注，四库全书本，中文维基文库）: 李虚中的字、功名、卒年与所用的推算", url: "https://zh.wikisource.org/wiki/%E6%9D%B1%E9%9B%85%E5%A0%82%E9%9F%93%E6%98%8C%E9%BB%8E%E9%9B%86%E8%A8%BB_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B728", accessed: "2026-11-08", quote: "殿中侍御史李君名虚中字常容其十一世祖冲貴顯拓拔世", quote_license: public-domain }
+      - { cite: "《李虚中命书》提要（四库全书本，中文维基文库）: 墓志不言著书；《唐书·艺文志》无此书；真伪杂出", url: "https://zh.wikisource.org/wiki/%E6%9D%8E%E8%99%9B%E4%B8%AD%E5%91%BD%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "然愈但極稱其説之汪洋奧羙萬端千緒而不言有所著書唐書藝文志亦無是書之名至宋志始有李虛中命書格局二卷", quote_license: public-domain, reports_dispute: true }
+      - { cite: "同上: 今本的成分", url: "https://zh.wikisource.org/wiki/%E6%9D%8E%E8%99%9B%E4%B8%AD%E5%91%BD%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "真偽雜出莫可究詰疑唐代本有此書宋時談星學者以説闌入其間托名於虚中之注鬼谷以自神其術耳", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《四库全书总目提要》卷一百九《珞琭子三命消息赋注》条（中文维基文库）: 子平事迹无可考；刘玉《已疟编》的说法；徐彦升", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7109", accessed: "2026-11-08", quote: "相傳宋有徐子平者，精於星學，後世術士宗之，故稱子平。又云，子平名居易，五季人。與麻衣道者、陳圖南、呂洞賓俱隱華山，蓋異人也。今之推子平者，宋末徐彥升，非子平也云云。其說不知何所本。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《徐氏笔精》卷八“子平”条（四库全书本，中文维基文库）: 子平名居易，五季人；今之推子平者祖宋末徐彦昇", url: "https://zh.wikisource.org/wiki/%E5%BE%90%E6%B0%8F%E7%AD%86%E7%B2%BE_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78", accessed: "2026-11-08", quote: "宋有徐子平精星學術士宗之但稱曰子平子平名居易五季人與麻衣道者同隠華山今之推子平者祖宋末徐彦昇實非子平也", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《渊海子平》（中文维基文库抄本，页面注明来源未经查证）: 末附说明所列的前人", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "自唐李虚中一行禪师、宋徐升东斋、明王詮醉醒子诸公，登觉【渊海】【渊源】，其理雷同", quote_license: public-domain }
+      - { cite: "黄虞稷《千顷堂书目》卷十三（四库全书本，中文维基文库）: 著录《徐大昇子平三命通变》三卷", url: "https://zh.wikisource.org/wiki/%E5%8D%83%E9%A0%83%E5%A0%82%E6%9B%B8%E7%9B%AE_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B713", accessed: "2026-11-08", quote: "補\n宋\n徐大昇子平三命通變三卷\n張子微玉髓真經五十卷\n蔡牧堂發微論一卷", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: ganzhi-for-years-months-days-hours
+    target: { kind: method, id: bazi-default }
+    title: "干支用于年、月、日、时的经过"
+    kind: history
+    certainty: documented
+    body: |
+      八字用的六十干支，本来不是为命理设计的符号，用在年、月、日、时上的年代各不相同。香港天文台说，历史上以干支纪年、纪月、纪日和纪时的起始年代各不相同；纪年和纪日已使用了二三千年；月份和时辰本来只与十二地支相配，后来人们根据年干订定月干，又根据日干订定时干，把年、月、日、时的干支合成八字。
+
+      日：《春秋》记鲁隐公三年“春，王二月，己巳，日有食之”，是用干支标日的确切记录。中文维基百科还提到，商代后期帝乙时期的一块甲骨上刻有完整的六十甲子（指引，本条没有读到甲骨的著录）。
+
+      月：月份最初只配十二地支。《淮南子·天文训》说“斗杓为小岁，正月建寅，月从左行十二辰”，即正月配寅，依次往后。月干是后来按年干订出的。
+
+      时：时辰同样本来只配十二地支，时干是后来按日干订出的。一部明代命理书里留有这两条推法的歌诀，并概括为“遁月从年，……遁时从日”；其中时干的歌诀开头是“甲己还加甲，乙庚丙作初”。
+
+      年：干支纪年的开始较晚。中文维基百科（引多种资料）说它萌芽于西汉，东汉章帝元和二年（公元 85 年）下令在全国推行四分历和干支纪年，通行于东汉后期。本条没有读到汉代原始记载，这一句只当作转述。
+    sources:
+      - { cite: "香港天文台《天干和地支》（简体版）: 纪年、纪日已用二三千年；月、时本来只配地支，后来按年干定月干、按日干定时干", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "《春秋经·隐公》（中文维基文库）: 三年二月己巳日食", url: "https://zh.wikisource.org/wiki/%E6%98%A5%E7%A7%8B%E7%B6%93/%E9%9A%B1%E5%85%AC", accessed: "2026-11-08", quote: "三年，春，王二月，己巳，日有食之。三月，庚戌，天王崩。夏，四月，辛卯，君氏卒。", quote_license: public-domain }
+      - { cite: "《淮南子·天文训》（中文维基文库）: 正月建寅，月从左行十二辰", url: "https://zh.wikisource.org/wiki/%E6%B7%AE%E5%8D%97%E5%AD%90/%E5%A4%A9%E6%96%87%E8%A8%93", accessed: "2026-11-08", quote: "斗杓為小歲，正月建寅，月從左行十二辰。咸池為太歲，二月建卯，月從右行四仲，終而復始。", quote_license: public-domain }
+      - { cite: "明代命理书（《四库全书总目》署万民英撰）卷二《论遁月时》（中文维基文库）: 遁月从年、遁时从日的歌诀", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "古歌曰：甲己还加甲，乙庚丙作初，丙辛从戊起，丁壬庚子居，戊癸何方发？壬子是直途。", quote_license: public-domain }
+      - { cite: "中文维基百科“干支”，“歷史”与“干支纪年”各节: 帝乙时的甲骨；干支纪年萌芽于西汉、东汉元和二年下令推行（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

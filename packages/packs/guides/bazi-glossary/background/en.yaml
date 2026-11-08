@@ -1,0 +1,122 @@
+# Bazi background: history and sources. Each entry says where a thing comes from and who said so, never what a stem, branch, element or ten god means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed on each entry (Chinese classical texts first); every entry is a draft until a person signs it off.
+schema: seshatlas/guide-background/v1
+guide: bazi-glossary
+locale: en
+entries:
+
+  - id: ziping-line-of-texts
+    target: { kind: method, id: bazi-default }
+    title: "The name Ziping and the books that carry it"
+    kind: provenance
+    certainty: documented
+    body: |
+      What is now called casting the eight characters (八字) was long called "Ziping". The *Siku quanshu zongmu* says, in its entry on the *Luluzi sanming xiaoxi fu zhu*: "Ziping's deeds cannot be traced, yet his learning of destiny is the one the world follows; today people who work out the eight characters are called Ziping, after his name."
+
+      Ming and Qing catalogues list a good many books with Ziping in the title. Huang Yuji's *Qianqingtang shumu* lists in its five-phases class, one after another, the *Lei Mingxia Ziping guanjian* (2 juan), the *Li Qin Yuanhai Ziping daquan* (6 juan) and a Ming book on destiny in 12 juan, and further on the *Guolao Ziping dacheng* (3 juan) and the *Ziping Yuanhai daquan* (5 juan); its supplement lists under "Song" Xu Dasheng's *Ziping sanming biantong* (3 juan). For the *Yuanhai Ziping* kind of book, the catalogue entries differ in title and in number of juan. The Wikisource transcription of the *Yuanhai Ziping* names Yang Cong (Ming) as author, and its page says the source edition has not been verified. A chapter in it, "On the day as master", says that the Tang man Li Xuzhong already discussed destiny, but that only "in Song times was there the Ziping teaching", which takes the day stem as master.
+
+      The Ming book on destiny is, according to the *Zongmu*, anonymous in its original form, with only "Yuwu shanren" at the head of the first juan; the *Mingshi* bibliography wrongly gives the author as Wan Minyu, while he was Wan Minying, who also wrote the *Xingxue dacheng* and was a jinshi of Jiajing gengxu. The *Zongmu* says that this book "deals only with Ziping", that for two hundred years since the Ming people who spoke of destiny took it as their compendium, and that it sets out the legacy of the Ziping method.
+
+      So the name and the line of books (Li Xuzhong, the *Yuanhai Ziping*, this Ming book) are recorded, but the person the name points to has no reliable record; see "Li Xuzhong and Xu Ziping".
+    sources:
+      - { cite: "Siku quanshu zongmu tiyao, juan 109, 'Luluzi sanming xiaoxi fu zhu' (Chinese Wikisource): 'Ziping's deeds cannot be traced'; the people who work out the eight characters are called Ziping", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7109", accessed: "2026-11-08", quote: "子平事蹟無可考，獨命學為世所宗，今稱推八字者為子平，蓋因其名。", quote_license: public-domain }
+      - { cite: "Huang Yuji, Qianqingtang shumu, juan 13 (Siku quanshu edition; Chinese Wikisource): the Ziping titles in the five-phases class", url: "https://zh.wikisource.org/wiki/%E5%8D%83%E9%A0%83%E5%A0%82%E6%9B%B8%E7%9B%AE_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B713", accessed: "2026-11-08", quote: "雷鳴夏子平管見二卷\n李欽淵海子平大全六卷\n萬民育三命會通十二卷", quote_license: public-domain }
+      - { cite: "Yuanhai Ziping (Chinese Wikisource transcription; the page says its source is unverified): the chapter 'Lun ri wei zhu'", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "予尝观唐书所载，有李虚中者，取人所生年月日时干支生剋，论命之贵贱寿夭之说，已详之矣！至于宋时，方有子平之说；取日干为主，以年为根，以月为苗，以日为花，以时为果；", quote_license: public-domain }
+      - { cite: "Siku quanshu zongmu tiyao, entry on the Ming book on destiny in 12 juan (Siku edition; Chinese Wikisource): no author named; 'Yuwu shanren'; the Mingshi's error; 'deals only with Ziping'", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "三命通會十二巻原本不著撰人姓名巻首但題育吾山人著明史藝文志有萬民育三命會通十二巻與此本卷數相合", quote_license: public-domain }
+      - { cite: "Siku quanshu zongmu tiyao, entry on the Xingxue dacheng (Siku edition; Chinese Wikisource): Wan Minying, courtesy name Yuwu, jinshi of Jiajing gengxu", url: "https://zh.wikisource.org/wiki/%E6%98%9F%E5%AD%B8%E5%A4%A7%E6%88%90_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "星學大成三十卷明萬民英撰民英字育吾大寧都司人嘉靖庚戌進士", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: day-master-convention
+    target: { kind: method, id: bazi-default }
+    title: "Where the day-master convention comes from"
+    kind: history
+    certainty: disputed
+    body: |
+      The "day master" (日主) is the heavenly stem of the day pillar taken as the centre of a chart. The old books tell the origin of this convention in different ways.
+
+      The *Yuanhai Ziping* chapter "On the day as master" (a Wikisource transcription whose page says its source is unverified) says that Li Xuzhong of the Tang took the stems and branches of a person's year, month, day and hour of birth to discuss destiny, and that only in Song times came the Ziping teaching, which takes the day stem as master and likens year, month, day and hour to root, sprout, flower and fruit.
+
+      A Ming book on destiny (named in the sources) sets two practices side by side: once the four pillars are laid out, "the month is derived from the year, so the year is the root, and the hour from the day, so the day is the master. The old method looked from the year, the Ziping method looks from the day." It also says that "Li Xuzhong of the Tang alone took the day stem as master ... so the practitioners of today take him as their model", tracing the practice to Li.
+
+      But Han Yu's epitaph for Li Xuzhong says only that he worked from "the day-stem-and-branch ruling a person's year, month and day of birth", with no hour and no day master. The *Siku quanshu zongmu* says that Li "still reckoned only from year, month and day, and had no 'eight characters'", and its note on the *Li Xuzhong mingshu* says that the first half of that book fits the epitaph while the second half "mostly speaks of the four pillars", a way of speaking that arose in the Song.
+
+      So the *Yuanhai Ziping* says Li used year, month, day and hour and that the Song Ziping teaching took the day stem as master; the Ming book says Li already did; the Qing editors say Li used year, month and day only. The accounts do not agree and this entry takes no side.
+    sources:
+      - { cite: "Yuanhai Ziping (Chinese Wikisource transcription; the page says its source is unverified): 'Lun ri wei zhu'", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "予尝观唐书所载，有李虚中者，取人所生年月日时干支生剋，论命之贵贱寿夭之说，已详之矣！至于宋时，方有子平之说；取日干为主，以年为根，以月为苗，以日为花，以时为果；", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Ming book on destiny in 12 juan (ascribed by the Siku editors to Wan Minying), juan 2, 'Lun nian yue ri shi' (Chinese Wikisource): 'the old method looked from the year, Ziping from the day'", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "凡论人命，年月日时排成四柱，遁月从年，则以年为本，遁时从日，则以日为主。古法以年看，子平以日看，本此。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Same: Li Xuzhong alone took the day stem as master", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "唐李虚中独以日干为主，却以年月时合看生克制化，旺相休囚，取立格局。此发前贤所未发，故今术家宗之。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Han Yu, epitaph of Li Xuzhong (Dongyatang Han Changli ji zhu, Siku edition; Chinese Wikisource): the 'day-stem-and-branch ruling a person's year, month and day of birth'", url: "https://zh.wikisource.org/wiki/%E6%9D%B1%E9%9B%85%E5%A0%82%E9%9F%93%E6%98%8C%E9%BB%8E%E9%9B%86%E8%A8%BB_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B728", accessed: "2026-11-08", quote: "以人之始生年月日所直日辰支干相生勝衰死王相", quote_license: public-domain }
+      - { cite: "Siku quanshu zongmu tiyao, juan 109, entry on the Luluzi sanming xiaoxi fu zhu (Chinese Wikisource): Li Xuzhong still reckoned only from year, month and day", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7109", accessed: "2026-11-08", quote: "然祿命之說，至唐李虛中尚僅以年月日起算，未有所謂八字者，弘景之時，又安有是說乎？", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Siku quanshu tiyao on the Li Xuzhong mingshu (Siku edition; Chinese Wikisource): the first half fits the epitaph, the second half speaks of the four pillars, which arose in the Song", url: "https://zh.wikisource.org/wiki/%E6%9D%8E%E8%99%9B%E4%B8%AD%E5%91%BD%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "詳勘書中義例首論六十甲子不及生人時刻干支其法頗與韓愈墓誌所言始生年月日者相合而後半乃多稱四柱其説實起於宋與前文殊相繆戾", quote_license: public-domain, reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: calendar-and-solar-terms
+    target: { kind: method, id: bazi-default }
+    title: "The history of the solar-term calendar"
+    kind: history
+    certainty: documented
+    body: |
+      The year and month pillars of a chart turn at solar terms, so the terms need a short history.
+
+      The equinoxes and solstices were the first terms fixed; the beginnings of the four seasons were added later, and the rest are named for the weather or farm work of the time (Hong Kong Observatory). The *Huainanzi*, in its chapter on the heavens, names all twenty-four in order, from 冬至, 小寒, 大寒, 立春, 雨水 and 驚蟄 on, and says that "fifteen days make a node, to give rise to the changes of the twenty-four seasons".
+
+      The calendar in the *Hanshu* treatise on harmony and calendar computes the twenty-four terms by equal steps ("triple the small remainder and add fifteen to the large remainder ...") and fixes leap months by the "middle terms" ("if a middle term falls on the new moon or two days after, the previous month is the leap one"); the Observatory likewise says that a month with no middle term becomes a leap month. Terms spread over equal times are laid out differently from the modern definition, one term for every 15 degrees of the sun's longitude.
+
+      In the early Qing, Adam Schall (Tang Ruowang) revised the calendar; the name *Shixian* was chosen in the seventh month of Shunzhi 1, and the *Shixian shu* for the second year of Shunzhi was issued in the tenth. His memorial said that "in giving people the seasons, what matters is the passing of the terms into the signs and the day length", and asked that the day and time of each term be printed. Mei Wending said that the Western "terms by the sun's passing through the signs" are the Chinese "fixed terms" (定氣), and that the Chinese calendar "had a method for the fixed terms but did not use it to regulate the calendar" (*Qingshigao*).
+
+      The method pack bazi-default has a preset "Boundaries by day": the year and month pillars turn from 0:00 of the day of the term instead of at the exact moment (schools.yaml).
+    sources:
+      - { cite: "Hong Kong Observatory, 'The twenty-four solar terms' (simplified view): twelve middle terms and twelve nodal terms; 15 degrees of longitude apart; the equinoxes and solstices first; a month without a middle term is a leap month", url: "https://www.hko.gov.hk/sc/gts/time/24solarterms.htm", accessed: "2026-11-08" }
+      - { cite: "Huainanzi, 'Tianwen xun' (Chinese Wikisource): fifteen days to a node; the twenty-four terms in order", url: "https://zh.wikisource.org/wiki/%E6%B7%AE%E5%8D%97%E5%AD%90/%E5%A4%A9%E6%96%87%E8%A8%93", accessed: "2026-11-08", quote: "十五日為一節，以生二十四時之變。斗指子則冬至，音比黃鐘；加十五日指癸則小寒，音比應鐘；加十五日指丑則大寒，音比無射；", quote_license: public-domain }
+      - { cite: "Ban Gu, Hanshu, juan 21, 'Lüli zhi' (Chinese Wikisource): the rule for the twenty-four terms", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7021", accessed: "2026-11-08", quote: "求八節，加大餘四十五，小餘千一百。求二十四氣，三其小餘，加大餘十五，小餘千一十。", quote_license: public-domain }
+      - { cite: "Same: leap months by the middle term", url: "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7021", accessed: "2026-11-08", quote: "推閏餘所在，以十二乘閏餘，加十得一。盈章中，數所得，起冬至，算外，則中至終閏盈。中氣在朔若二日，則前月閏也。", quote_license: public-domain }
+      - { cite: "Qingshigao, juan 45, 'Shixian zhi', 'Tuibu yinge' (Chinese Wikisource): the name Shixian in Shunzhi 1; Tang Ruowang's memorial", url: "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B745", accessed: "2026-11-08", quote: "十月，頒順治二年時憲書。若望又言：「敬授人時，全以節氣交宮與太陽出入晝刻為重。今節氣之日時刻分與太陽出入晝夜時刻，俱照道里遠近推算，請刊入時憲書。」從之。", quote_license: public-domain }
+      - { cite: "Same: Mei Wending on the fixed terms", url: "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B745", accessed: "2026-11-08", quote: "若夫定氣裏差，中曆原有其法，但不以法曆耳，非古無而今始有也。", quote_license: public-domain }
+      - { cite: "Seshatlas built-in method pack methods/bazi-default/schools.yaml: the preset 'day-boundary' and its description" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: li-xuzhong-xu-ziping
+    target: { kind: method, id: bazi-default }
+    title: "Li Xuzhong and Xu Ziping"
+    kind: provenance
+    certainty: disputed
+    body: |
+      The founding of the eight-characters art is told in two names: Li Xuzhong of the Tang, and a man named Xu called "Ziping". The evidence for the two is of different kinds.
+
+      Li Xuzhong is on record. Han Yu's epitaph for him gives his courtesy name, Changrong, says he was "deepest in the books of the five phases", passed the jinshi, and died as a censor in the eighth year of Yuanhe at fifty-two; he worked from the day-stem-and-branch ruling a person's year, month and day of birth, and "scholars came and learned his method". It does not say he wrote a book. The *Siku quanshu zongmu* says that later transmitters of the star-and-destiny learning take him as their ancestor, but the Tang bibliography has no *Li Xuzhong mingshu* and Song catalogues are the first to list it; the book now in circulation is headed as by Guiguzi with Li's notes, and the editors judge that it holds Tang material and Song additions, "true and false mixed, which cannot be pursued".
+
+      "Ziping" has no record. The *Zongmu* says "Ziping's deeds cannot be traced", and quotes the Ming writer Liu Yu: it is told that a Song man Xu Ziping, named Juyi, of the Five Dynasties, lived in seclusion on Mount Hua with the Hempen-Robe Daoist, Chen Tunan and Lü Dongbin; the editors' comment is "it is not known where this comes from". Liu adds that the one now followed as Ziping is Xu Yansheng of the late Song, "not Ziping"; the *Xushi bijing* has a similar note. A note appended to the *Yuanhai Ziping* lists as predecessors "Li Xuzhong, Yixing the Chan master of the Tang, Xu Sheng Dongzhai of the Song, Wang Quan Zuixingzi of the Ming", and the *Qianqingtang shumu* lists a Xu Dasheng book under "Song".
+
+      Together: Li Xuzhong was a real man, but his relation to the book under his name is in doubt; how "Ziping" relates to Xu Sheng, Xu Yansheng and Xu Dasheng is told differently by each book. This entry takes no side.
+    sources:
+      - { cite: "Han Yu, epitaph of Li Xuzhong (Dongyatang Han Changli ji zhu, Siku edition; Chinese Wikisource): his courtesy name, career, death and method", url: "https://zh.wikisource.org/wiki/%E6%9D%B1%E9%9B%85%E5%A0%82%E9%9F%93%E6%98%8C%E9%BB%8E%E9%9B%86%E8%A8%BB_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B728", accessed: "2026-11-08", quote: "殿中侍御史李君名虚中字常容其十一世祖冲貴顯拓拔世", quote_license: public-domain }
+      - { cite: "Siku quanshu tiyao on the Li Xuzhong mingshu (Siku edition; Chinese Wikisource): the epitaph names no book; the Tang bibliography lacks it; true and false mixed", url: "https://zh.wikisource.org/wiki/%E6%9D%8E%E8%99%9B%E4%B8%AD%E5%91%BD%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "然愈但極稱其説之汪洋奧羙萬端千緒而不言有所著書唐書藝文志亦無是書之名至宋志始有李虛中命書格局二卷", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Same: what the text now in circulation contains", url: "https://zh.wikisource.org/wiki/%E6%9D%8E%E8%99%9B%E4%B8%AD%E5%91%BD%E6%9B%B8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)", accessed: "2026-11-08", quote: "真偽雜出莫可究詰疑唐代本有此書宋時談星學者以説闌入其間托名於虚中之注鬼谷以自神其術耳", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Siku quanshu zongmu tiyao, juan 109, entry on the Luluzi sanming xiaoxi fu zhu (Chinese Wikisource): Ziping's deeds cannot be traced; Liu Yu's Yi nüe bian; Xu Yansheng", url: "https://zh.wikisource.org/wiki/%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E7%B8%BD%E7%9B%AE%E6%8F%90%E8%A6%81/%E5%8D%B7109", accessed: "2026-11-08", quote: "相傳宋有徐子平者，精於星學，後世術士宗之，故稱子平。又云，子平名居易，五季人。與麻衣道者、陳圖南、呂洞賓俱隱華山，蓋異人也。今之推子平者，宋末徐彥升，非子平也云云。其說不知何所本。", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Xushi bijing, juan 8, entry 'Ziping' (Siku edition; Chinese Wikisource): Ziping named Juyi, of the Five Dynasties; the Ziping followed today derives from Xu Yansheng of the late Song", url: "https://zh.wikisource.org/wiki/%E5%BE%90%E6%B0%8F%E7%AD%86%E7%B2%BE_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78", accessed: "2026-11-08", quote: "宋有徐子平精星學術士宗之但稱曰子平子平名居易五季人與麻衣道者同隠華山今之推子平者祖宋末徐彦昇實非子平也", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Yuanhai Ziping (Chinese Wikisource transcription; the page says its source is unverified): the note appended at the end, naming the earlier masters", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3", accessed: "2026-11-08", quote: "自唐李虚中一行禪师、宋徐升东斋、明王詮醉醒子诸公，登觉【渊海】【渊源】，其理雷同", quote_license: public-domain }
+      - { cite: "Huang Yuji, Qianqingtang shumu, juan 13 (Siku edition; Chinese Wikisource): lists Xu Dasheng's Ziping sanming biantong in 3 juan", url: "https://zh.wikisource.org/wiki/%E5%8D%83%E9%A0%83%E5%A0%82%E6%9B%B8%E7%9B%AE_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B713", accessed: "2026-11-08", quote: "補\n宋\n徐大昇子平三命通變三卷\n張子微玉髓真經五十卷\n蔡牧堂發微論一卷", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: ganzhi-for-years-months-days-hours
+    target: { kind: method, id: bazi-default }
+    title: "How the sexagenary cycle came to count years, months, days and hours"
+    kind: history
+    certainty: documented
+    body: |
+      The sixty stem-and-branch pairs of the eight characters were not made for destiny reckoning, and they came to name years, months, days and hours at different times. The Hong Kong Observatory says that the dates at which they began to name years, months, days and hours differ; that years and days have been named this way for two or three thousand years; that months and double-hours were at first paired only with the twelve branches; and that the month stem was later fixed from the year stem and the hour stem from the day stem, so that the four pairs make the eight characters.
+
+      Days: the *Chunqiu* records, for the third year of Duke Yin of Lu, "spring, the king's second month, jisi, the sun was eclipsed", a sure record of a day named by stem and branch. Chinese Wikipedia adds that an oracle bone of the late Shang, from the time of Di Yi, bears all sixty pairs (a pointer; the oracle-bone publication was not read).
+
+      Months: the *Huainanzi* chapter on the heavens says "the handle of the Dipper is the small year; in the first month it sets up yin, and the months move on to the left through the twelve branches": the first month goes with 寅 and the rest follow.
+
+      Hours: a Ming book on destiny (named in the sources) keeps the verses for both derived stems, summed up as "derive the month from the year ... derive the hour from the day"; the verse for the hour stem begins "Jia and ji add jia again; yi and geng, start from bing".
+
+      Years: Chinese Wikipedia, citing several works, says that naming years by stem and branch began in the Western Han, that in the second year of Yuanhe of Emperor Zhang of the Eastern Han (85 CE) the court ordered the Sifen calendar and year naming by stem and branch to be used throughout the empire, and that the practice became general in the late Eastern Han. This entry read no Han record, so that sentence is a report.
+    sources:
+      - { cite: "Hong Kong Observatory, 'Heavenly stems and earthly branches' (simplified view): years and days named for two or three thousand years; months and hours first only with branches; month stem from year stem, hour stem from day stem", url: "https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm", accessed: "2026-11-08" }
+      - { cite: "Chunqiu jing, Yingong (Chinese Wikisource): the third year, the eclipse on jisi", url: "https://zh.wikisource.org/wiki/%E6%98%A5%E7%A7%8B%E7%B6%93/%E9%9A%B1%E5%85%AC", accessed: "2026-11-08", quote: "三年，春，王二月，己巳，日有食之。三月，庚戌，天王崩。夏，四月，辛卯，君氏卒。", quote_license: public-domain }
+      - { cite: "Huainanzi, 'Tianwen xun' (Chinese Wikisource): the first month sets up yin; the months move through the twelve branches", url: "https://zh.wikisource.org/wiki/%E6%B7%AE%E5%8D%97%E5%AD%90/%E5%A4%A9%E6%96%87%E8%A8%93", accessed: "2026-11-08", quote: "斗杓為小歲，正月建寅，月從左行十二辰。咸池為太歲，二月建卯，月從右行四仲，終而復始。", quote_license: public-domain }
+      - { cite: "Ming book on destiny in 12 juan (ascribed by the Siku editors to Wan Minying), juan 2, 'Lun dun yue shi' (Chinese Wikisource): the verse for the hour stem", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C", accessed: "2026-11-08", quote: "古歌曰：甲己还加甲，乙庚丙作初，丙辛从戊起，丁壬庚子居，戊癸何方发？壬子是直途。", quote_license: public-domain }
+      - { cite: "Chinese Wikipedia, 'Ganzhi' (干支), sections 'History' and 'Year naming': the oracle bone of Di Yi's time; year naming from the Western Han; the order of the second year of Yuanhe (a pointer, not an independent source)", url: "https://zh.wikipedia.org/wiki/%E5%B9%B2%E6%94%AF", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
