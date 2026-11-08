@@ -1,0 +1,113 @@
+# 西方占星背景条目（简体中文），范围 western-astrology。第一批：两种黄道、岁差值、宫位制、计算依据，以及有争议的起源。
+# 每条只讲一样东西从哪里来，并附出处；没有一条讲行星、星座、宫位或相位的含义，也没有一条声称占星有效（SPEC 6.10，P2）。
+# 由 AI 助手依据各条所列来源起草，用词参考了中文资料和 Seshatlas 界面已用的词，不是英文逐字翻译。全部为草稿，待人工审定。标为“有争议”的条目只列出各方的说法和持说者，不下结论。
+schema: seshatlas/guide-background/v1
+guide: western-astrology-glossary
+locale: zh-CN
+entries:
+  - id: precession-two-zodiacs
+    target: { kind: method, id: western-astrology }
+    title: "岁差：两种黄道为什么越离越远"
+    kind: history
+    certainty: documented
+    body: |
+      岁差是地球自转轴的方向缓慢变化，使春分点、秋分点沿黄道向西移动的现象。人们通常把它的发现归于公元前 2 世纪的希腊天文学家喜帕恰斯（Hipparchus）。他的著作几乎全部失传（英文维基百科），关于他工作的了解，多半来自托勒密的《天文学大成》（MacTutor）。MacTutor 说，大约三个世纪后托勒密得到的数值是每年 36 角秒，也就是一百年一度；英文维基百科转引了《天文学大成》里的一段话，同样是约一百年一度。Swiss Ephemeris 的文档给出的速率是 71.6 年一度。
+
+      这个速率决定了两种黄道偏离了多远。回归黄道从春分点起算，随春分点一起移动；恒星黄道的起点则固定在相对于恒星的某个位置。Swiss Ephemeris 的文档说，大约 1500 到 2000 年前两者几乎重合，如今相差超过 20 度，而且差距还在加大。某个日期上这个差距的大小，就是岁差值（ayanamsa，见“岁差值与拉希里值”一条）。
+    sources:
+      - { cite: "John J. O'Connor 与 Edmund F. Robertson，MacTutor History of Mathematics《Hipparchus of Rhodes》（圣安德鲁斯大学）：喜帕恰斯发现了分点岁差；对他工作的了解多半来自托勒密的《天文学大成》；托勒密的数值为每年 36 角秒", url: "https://mathshistory.st-andrews.ac.uk/Biographies/Hipparchus/", accessed: "2026-11-08" }
+      - { cite: "英文维基百科《Axial precession》（原始文本；仅作指引）：通常把岁差的发现归于喜帕恰斯；他论岁差的著作已失传；《天文学大成》中一段给出约一百年一度的话", url: "https://en.wikipedia.org/wiki/Axial_precession", accessed: "2026-11-08" }
+      - { cite: "Astrodienst，Swiss Ephemeris 文档（swisseph.htm，2.10.03 版）第 2.8.1 节：分点岁差 71.6 年一度；两种黄道 1500 至 2000 年前几乎重合，如今相差超过 20 度", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「歲差」（简体视图）：喜帕恰斯首先发现春分点在黄道上的移动，“分点岁差”一词；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E6%AD%B2%E5%B7%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tropical-sidereal-traditions
+    target: { kind: method, id: western-astrology }
+    title: "回归黄道与恒星黄道两个传统"
+    kind: history
+    certainty: documented
+    body: |
+      回归式的星座划分，在托勒密的 *Tetrabiblos*（2 世纪）里已经有了。在 J. M. Ashmand 据一份希腊文释述本译成的英译本里，各宫是从二至点和二分点量起的：白羊是春分后的头三十度，巨蟹是夏至后的头三十度，天秤是秋分后的头三十度，摩羯是冬至后的头三十度。Swiss Ephemeris 的文档说，西方占星术多半用回归黄道，占星家对它的定义没有异议。
+
+      恒星黄道把起点定在相对于恒星的位置，同一份文档点出两个传统。印度占星家和追随他们的西方人多半用拉希里岁差值（见“岁差值与拉希里值”一条）。文档说，西方的恒星传统始于 1950 年前后：Cyril Fagan 重新引入他所认为的古巴比伦黄道，把角宿一（Spica）放在室女座 29 度附近；Donald Bradley 随后根据日、月入宫图的研究确定了角宿一的位置，两人的岁差值因此叫 Fagan/Bradley。
+
+      文档还补充说，恒星占星家对起点该放在哪里意见不一，所以列出了四十多种岁差值；本应用提供其中六种。
+    sources:
+      - { cite: "Claudius Ptolemy，Tetrabiblos，J. M. Ashmand 英译（伦敦 W. Foulsham，新版；初版 1822 年；译自 Proclus 的希腊文释述本）第 1 卷第 14 章“Tropical, equinoctial, fixed, and bicorporeal signs”", url: "https://archive.org/details/ptolemystetrabib00ptol", accessed: "2026-11-08", quote: "the first thirty degrees after the summer solstice, which compose the sign of Cancer", quote_license: public-domain }
+      - { cite: "Astrodienst，Swiss Ephemeris 文档（swisseph.htm，2.10.03 版）第 2.8.1 节：回归黄道与恒星黄道；印度与西方的恒星传统；四十多种岁差值", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "同一文档第 2.8.2 节“The Babylonian tradition and the Fagan/Bradley ayanamsha”：1950 年前后的 Fagan，角宿一在室女座 29 度附近；Bradley 对入宫图的研究，角宿一在室女座 29°06′05″", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「黃道帶」与「印度占星術」（简体视图）：回归黄道、恒星黄道、阿亚纳姆萨（岁差值）的中文用词；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%B8%B6", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md 与网页目录 charts.ts（本应用提供六种岁差值）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: ayanamsa-lahiri
+    target: { kind: method, id: western-astrology }
+    title: "岁差值，以及拉希里值怎样成为印度的标准"
+    kind: history
+    certainty: documented
+    body: |
+      Swiss Ephemeris 的文档把梵文 *ayanāṃśa* 拆成 *ayanam*（太阳的行程，半年）加 *aṃśa*（一部分）。实际用法里，它是某个日期上两种黄道之间的夹角：恒星位置等于回归位置减去岁差值。
+
+      拉希里值出自印度的历法改革。印度政府成立了 Calendar Reform Committee，主席是加尔各答核物理研究所所长 M. N. Saha，它的报告（Council of Scientific and Industrial Research，新德里出版）的序言署期为 1955 年 11 月 10 日。对宗教历，委员们建议太阳月从比春分点“向前” 23°15′ 的位置起算（报告原文 ahead of the vernal equinoctial point），并说这与大多数历书编者的做法一致。对二十七宿的划分，他们定了一个变动的岁差值：1956 年 3 月 21 日为 23°15′0″，此后每年约增加 50.27″。这个 Committee 的秘书是加尔各答的 N. C. Lahiri，他一直在续编一份孟加拉文历书。
+
+      Swiss Ephemeris 的文档说，以角宿一（梵文 Citra）为基准的这个岁差值，后来以他的名字称作拉希里岁差值，此后在印度同时用于占星、星历和历法。报告本身没有用这个名称。文档还说，把黄道对准角宿一的想法更早：S. B. Dixit 在 1896 年提出，*Suryasiddhanta* 也把角宿一放在 180 度。它还记录，Lahiri 本人 1940 年发表过另一个数值，而这个库的标准拉希里值采用的是 1985 年修订的《Indian Astronomical Ephemeris》，初值改为 23°15′00″.658。
+    sources:
+      - { cite: "Report of the Calendar Reform Committee（印度政府科学与工业研究理事会，新德里；序言署期 1955 年 11 月 10 日；互联网档案馆扫描件，已读 OCR 文本）：委员名单，M. N. Saha 任主席、N. C. Lahiri 任秘书；关于 23°15′ 岁差值及其 1956 年 3 月 21 日数值的决议与建议", url: "https://archive.org/details/calendar_reform_comittee_report", accessed: "2026-11-08" }
+      - { cite: "Astrodienst，Swiss Ephemeris 文档（swisseph.htm，2.10.03 版）第 2.8.5 节“The Spica/Citra tradition and the Lahiri ayanamsha”：1955 年的 Calendar Reform Committee、N. C. Lahiri（1906–1980）、Dixit 1896、Suryasiddhanta、1940 年的数值、1985 年的修订", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "同一文档第 2.8.1 节：梵文 ayanāṃśaḥ，ayanam“（太阳的）行程，半年”加 aṃśaḥ“一部分”；恒星位置 = 回归位置 − 岁差值", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「印度占星術」（简体视图）：阿亚纳姆萨（Ayanāṃśa）的中文写法与释义；本应用界面用“岁差值”；仅作用词参考", url: "https://zh.wikipedia.org/wiki/%E5%8D%B0%E5%BA%A6%E5%8D%A0%E6%98%9F%E8%A1%93", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: house-system-names
+    target: { kind: method, id: western-astrology }
+    title: "各宫位制是以谁命名的"
+    kind: etymology
+    certainty: documented
+    body: |
+      Swiss Ephemeris 的文档是本应用宫位计算的依据，它对这些名称有如下说明。普拉西德制得名于意大利修士 Placidus de Titis（1590–1668）。雷格蒙塔努斯制得名于柯尼斯堡人 Johannes Müller（1436–1476），人称 Regiomontanus。坎帕努斯制得名于 Giovanni di Campani（1233–1296）。科赫制得名于德国占星家 Walter Koch（1895–1970）；文档补充说，它其实是 Friedrich Zanzinger 和 Heinz Specht 发明的，由 Koch 推广开来。站心制也叫 Polich-Page 制，得名于 Wendel Polich 和 A. P. Nelson Page。
+
+      英文维基百科在第一点上说法不同：它写的是 Koch 提出了自己的体系；它还引用 J. D. North（1986）补充说，坎帕努斯的方法在他之前就已有人使用。名称记录的是这套方法以谁命名，不一定是谁最先设计出来的。
+
+      有两种制不以人命名。文档按构造描述等宫制和波菲利制：等宫制是从选定的一点起每三十度一宫，波菲利制是把每个象限分成三等份。整宫制，即每一宫恰好是一个整星座，文档说它用于希腊化时代的占星术，印度占星术至今还在用，英文维基百科也这样说。两份资料都没有给出其中任何一种制的首次发表年代。
+    sources:
+      - { cite: "Astrodienst，Swiss Ephemeris 文档（swisseph.htm，2.10.03 版）第 6.2 节“Astrological House Systems”：6.2.1 Placidus、6.2.2 Koch/GOH、6.2.3 Regiomontanus、6.2.4 Campanus、6.2.5 Equal 与 Whole Sign、6.2.6 Porphyry、6.2.10 Polich-Page", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科《House (astrology)》（原始文本；指向 J. D. North，Horoscopes and History，1986，第 175–176 页，该书未能打开）：Koch 制归于 Walter Koch；坎帕努斯的方法在他之前已被使用；整宫制属希腊化与印度传统", url: "https://en.wikipedia.org/wiki/House_(astrology)", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md 与 packages/core/src/providers/western.ts：本应用提供的宫位制由 Swiss Ephemeris 计算；界面里的中文制名" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: swiss-ephemeris
+    target: { kind: method, id: western-astrology }
+    title: "Swiss Ephemeris：本应用的计算依据"
+    kind: provenance
+    certainty: documented
+    body: |
+      Seshatlas 用 Swiss Ephemeris 计算西方星盘。这是一个供占星软件开发者使用的程序库，作者是 Dieter Koch 和 Alois Treindl，由苏黎世附近措利孔（Zollikon）的 Astrodienst AG 发布，文档的年代从 1997 年起。最初的版本基于 JPL 的星历 DE405 和 DE406，Astrodienst 对它做了压缩（手册说 200 MB 压成了 18 MB）。从 2014 年的 2.00 版起，核心是对 JPL 的 DE431 的压缩；手册说压缩后的文件与 JPL 的数值相差不超过 0.001 角秒，并把 2.8 GB 缩成了 99 MB。另有一种由 Steve Moshier 编写的模式，不需要数据文件，手册说它对行星的偏差小于 1 角秒。
+
+      Astrodienst 现在的介绍页说，从 2026 年 5 月起，它基于 JPL 的 DE441；本应用附带的数据文件，文件头写着“based on JPL Ephemeris DE441”（ADR-0057）。本应用通过 *sweph* 包使用这个库，版本 2.10.3-8，即 Swiss Ephemeris 2.10.03，并附带 1800 至 2399 年的标准数据文件，范围之外用 Moshier 模式。
+
+      Astrodienst 以 GNU AGPL 或付费的专业许可证两种方式授权这个库，Seshatlas 用的是 AGPL 这一种。
+    sources:
+      - { cite: "Astrodienst，Swiss Ephemeris 文档（swisseph.htm，2.10.03 版）：作者 Dieter Koch 与 Alois Treindl，© 1997–2022 Astrodienst AG；第 2.1.1 节（三种星历：由 DE431 压缩而成的 Swiss Ephemeris，此前为 DE406；Moshier 模式）；第 1.1 节（授权，双重许可）", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst，“Swiss Ephemeris”介绍页：由 Astrodienst 开发，主要基于 NASA JPL 的 DExxx 星历；1997 年的版本基于 DE405/406；2014 年 2 月的 2.00 版起基于 DE431；2026 年 5 月起基于 DE441；AGPL 与专业许可证", url: "https://www.astro.com/swisseph/swephinfo_e.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md（库 sweph 2.10.3-8，按 AGPL 选项使用）与 docs/adr/0057-bundled-swiss-ephemeris-data.md（附带的 sepl_18、semo_18、seas_18 文件，1800 至 2399 年，文件头“based on JPL Ephemeris DE441”）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: babylonian-hellenistic
+    target: { kind: method, id: western-astrology }
+    title: "黄道与星盘的巴比伦根源和希腊化根源"
+    kind: history
+    certainty: disputed
+    body: |
+      这里有两个问题：由十二个等分星座构成的黄道从哪里来，以及星盘（为某个出生时刻排出的行星和角点的图）从哪里来。
+
+      黄道方面，英文维基百科引用 John P. Britton（2010）说，巴比伦天文学家在公元前 400 年前后引入了三十度一座的十二星座，并且是把黄道对准恒星，而不是对准春分点。
+
+      星盘方面，Internet Encyclopedia of Philosophy 说，个人星盘的占星起于巴比伦，现存最早的个人星盘的年代是公元前 410 年，但已知的晚期巴比伦星盘泥板只有大约 28 块，不足以对背后的想法下可靠的结论。它还说，用希腊文写的排盘手册，年代最早在公元前 2 世纪后期；希腊化时代的占星家以巴比伦的传统为基础，在较小程度上也用埃及的传统；亚历山大城很可能是重大发展发生的地方。
+
+      各家对谁的功劳说法不一。希腊化时代的作者把最早的占星著作归于埃及人物，如法老 Nechepso 和祭司 Petosiris，或者归于传说中的赫尔墨斯，也有人指向巴比伦的迦勒底人；该百科条目认为，塞琉古与托勒密两个王国的竞争，可能是这些归属不一的背后原因。英文维基百科引用 Holden（1996），写道星盘占星术是在埃及的亚历山大城，由巴比伦占星术和埃及的旬星（decan）体系混合而成。这里引用的资料没有定下各占多少。
+    sources:
+      - { cite: "Internet Encyclopedia of Philosophy《Hellenistic Astrology》“Babylonian Astrology in the Hellenized World”一节：公元前 410 年的星盘；约 28 块泥板；公元前 2 世纪后期的希腊文技术手册；亚历山大城；Nechepso、Petosiris 与赫尔墨斯；埃及与迦勒底的归属", url: "https://iep.utm.edu/hellenistic-astrology/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科《Hellenistic astrology》（原始文本；指向 Holden，1996，第 11–13 页，该书未能打开）：巴比伦占星术在亚历山大城与埃及的旬星占星术混合；Firmicus Maternus 论 Nechepso 与 Petosiris", url: "https://en.wikipedia.org/wiki/Hellenistic_astrology", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "英文维基百科《Zodiac》（原始文本；指向 J. P. Britton，《Studies in Babylonian lunar theory: part III. The introduction of the uniform zodiac》，Archive for History of Exact Sciences 64，2010，该文未能打开）：十二个等分星座约在公元前 400 年引入；巴比伦黄道对准恒星", url: "https://en.wikipedia.org/wiki/Zodiac", accessed: "2026-11-08" }
+      - { cite: "Astrodienst，Swiss Ephemeris 文档（swisseph.htm，2.10.03 版）第 2.8.2 节：根据楔形文字泥板推算巴比伦黄道零点的各种尝试，包括 John P. Britton 2010 年的研究", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

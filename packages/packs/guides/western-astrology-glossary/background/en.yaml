@@ -1,0 +1,110 @@
+# English background entries (history and sources) for Western astrology, scope western-astrology. Tranche 1: the zodiacs, the ayanamsa, the house systems, the calculation source and the disputed origins.
+# Each entry says where a thing comes from, with sources; none says what a planet, sign, house or aspect means, and none makes a claim that astrology works (SPEC 6.10, P2).
+# Drafted by an AI assistant from the sources listed in each entry; every entry is a draft until a person signs it off. A "disputed" entry gives each position and who holds it, and no verdict.
+schema: seshatlas/guide-background/v1
+guide: western-astrology-glossary
+locale: en
+entries:
+  - id: precession-two-zodiacs
+    target: { kind: method, id: western-astrology }
+    title: "Precession: why the two zodiacs drifted apart"
+    kind: history
+    certainty: documented
+    body: |
+      Precession of the equinoxes is the slow change in the direction of Earth's axis that carries the equinox points westward along the ecliptic. Its discovery is usually credited to the Greek astronomer Hipparchus, who lived in the 2nd century BC. Virtually all of his writings are lost (English Wikipedia), and most of what is known of his work comes from Ptolemy's *Almagest* (MacTutor). MacTutor says that Ptolemy, nearly three centuries later, found 36 arcseconds a year, which is one degree in a hundred years, and English Wikipedia reproduces a passage of the *Almagest* that gives about a hundred years for one degree. The Swiss Ephemeris documentation gives the rate as one degree in 71.6 years.
+
+      That rate decides how far the two zodiacs have drifted apart. The tropical zodiac starts at the March equinox and moves with it. The sidereal zodiac starts at a point fixed relative to the stars. The Swiss Ephemeris documentation says that the two almost agreed some 1,500 to 2,000 years ago and now differ by more than 20 degrees, and that the gap is still growing. The size of the gap on a given date is the ayanamsa (see the entry on the ayanamsa and the Lahiri value).
+    sources:
+      - { cite: "John J. O'Connor and Edmund F. Robertson, MacTutor History of Mathematics, 'Hipparchus of Rhodes' (University of St Andrews): Hipparchus discovered the precession of the equinoxes; most of what is known of his work comes from Ptolemy's Almagest; Ptolemy's value of 36 arcseconds a year", url: "https://mathshistory.st-andrews.ac.uk/Biographies/Hipparchus/", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Axial precession' (raw text; a pointer, not a primary source): the discovery usually attributed to Hipparchus; his writings on it lost; a passage of the Almagest giving 1 degree in approximately 100 years", url: "https://en.wikipedia.org/wiki/Axial_precession", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm, version 2.10.03), section 2.8.1: precession of the equinox, 1 degree in 71.6 years; the zodiacs agreed 1,500 to 2,000 years ago and now differ by more than 20 degrees", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: tropical-sidereal-traditions
+    target: { kind: method, id: western-astrology }
+    title: "The tropical and the sidereal traditions"
+    kind: history
+    certainty: documented
+    body: |
+      The tropical definition of the signs is already in Ptolemy's *Tetrabiblos* (2nd century AD). In the English translation by J. M. Ashmand, made from a Greek paraphrase, the signs are marked from the solstices and equinoxes: Aries is the first thirty degrees after the spring equinox, Cancer the first thirty after the summer solstice, Libra the first after the autumn equinox and Capricorn the first after the winter solstice. The Swiss Ephemeris documentation says that Western astrology mostly uses this tropical zodiac and that astrologers do not question its definition.
+
+      The sidereal zodiac fixes the start relative to the stars, and the same documentation names two traditions. Hindu astrologers and their Western followers mostly use the Lahiri ayanamsa (see the entry on the ayanamsa and the Lahiri value). The Western sidereal tradition began around 1950, the documentation says, when Cyril Fagan reintroduced what he took to be the old Babylonian zodiac, placing the star Spica near 29 degrees of Virgo. Donald Bradley then fixed Spica's position from a study of solar and lunar ingress charts, and their ayanamsa is called Fagan/Bradley.
+
+      The documentation adds that sidereal astrologers disagree about where the starting point belongs, which is why it lists more than forty ayanamsas; the app offers six.
+    sources:
+      - { cite: "Claudius Ptolemy, Tetrabiblos, translated by J. M. Ashmand (London: W. Foulsham, new edition; first published 1822; translated from the Greek paraphrase of Proclus), Book I, chapter XIV 'Tropical, equinoctial, fixed, and bicorporeal signs'", url: "https://archive.org/details/ptolemystetrabib00ptol", accessed: "2026-11-08", quote: "the first thirty degrees after the summer solstice, which compose the sign of Cancer", quote_license: public-domain }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm, version 2.10.03), section 2.8.1: tropical and sidereal zodiacs; the Hindu and Western sidereal traditions; more than forty ayanamshas", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Same documentation, section 2.8.2 'The Babylonian tradition and the Fagan/Bradley ayanamsha': Fagan around 1950, Spica near 29 Virgo; Bradley's ingress-chart study and Spica at 29 Virgo 06'05\"", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md and the web catalog charts.ts (the app offers six ayanamsas)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: ayanamsa-lahiri
+    target: { kind: method, id: western-astrology }
+    title: "The ayanamsa, and how the Lahiri value became India's standard"
+    kind: history
+    certainty: documented
+    body: |
+      The Swiss Ephemeris documentation reads the Sanskrit word *ayanāṃśa* as *ayanam*, the course of the Sun or half-year, plus *aṃśa*, a part. In use it is the angle between the two zodiacs on a date: the sidereal position is the tropical position minus the ayanamsa.
+
+      The Lahiri value comes from India's calendar reform. The Government of India set up a Calendar Reform Committee chaired by M. N. Saha, director of the Institute of Nuclear Physics in Calcutta, whose report (Council of Scientific and Industrial Research, New Delhi) carries a preface dated 10 November 1955. For the religious calendar the committee recommended that the solar months start 23°15′ ahead of the vernal equinox, which it says tallies with the practice of most almanac makers. For the nakshatra divisions it set a variable ayanamsa of 23°15′0″ on 21 March 1956, growing afterwards by about 50.27″ a year. The committee's secretary was N. C. Lahiri of Calcutta, who had been continuing a Bengali almanac.
+
+      The Swiss Ephemeris documentation says that the ayanamsa based on the star Spica (Citra in Sanskrit) became known as the Lahiri ayanamsa, after him, and was used from then on in India for astrology as well as for ephemerides and calendars. The report itself does not use that name. The documentation also says that the idea of orienting the zodiac to Spica is older: S. B. Dixit proposed it in 1896, and the *Suryasiddhanta* places Spica at 180 degrees. It records that Lahiri himself published a different value in 1940, and that the library's standard Lahiri value follows the 1985 revision of the Indian Astronomical Ephemeris, which changed the initial value to 23°15′00″.658.
+    sources:
+      - { cite: "Report of the Calendar Reform Committee (Government of India, CSIR, New Delhi; preface dated 10 November 1955; Internet Archive scan, OCR text read): members, M. N. Saha chairman, N. C. Lahiri secretary; the resolutions on the 23°15′ ayanamsa and its value on 21 March 1956", url: "https://archive.org/details/calendar_reform_comittee_report", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm, version 2.10.03), section 2.8.5 'The Spica/Citra tradition and the Lahiri ayanamsha': the committee of 1955, N. C. Lahiri (1906-1980), Dixit 1896, the Suryasiddhanta, the 1940 value, the 1985 revision", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Same documentation, section 2.8.1: the Sanskrit word ayanāṃśaḥ, ayanam 'course (of the Sun), half-year' plus aṃśaḥ 'part'; sidereal position = tropical position minus the ayanamsha", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: house-system-names
+    target: { kind: method, id: western-astrology }
+    title: "Who the house systems are named after"
+    kind: etymology
+    certainty: documented
+    body: |
+      The Swiss Ephemeris documentation, the source of the app's house calculations, says the following about the names. Placidus is named after the Italian monk Placidus de Titis (1590–1668). Regiomontanus is named after Johannes Müller of Königsberg (1436–1476), called Regiomontanus. Campanus is named after Giovanni di Campani (1233–1296). Koch is named after the German astrologer Walter Koch (1895–1970); the documentation adds that it was actually invented by Friedrich Zanzinger and Heinz Specht and made known by Koch. The topocentric system is also called Polich-Page, after Wendel Polich and A. P. Nelson Page.
+
+      English Wikipedia differs on the first of these. It writes that Koch developed his system, and it adds, citing J. D. North (1986), that the Campanus method is known to have been used before Campanus. A name records who a method is named for, not necessarily who first devised it.
+
+      Two systems are not named for a person. Equal houses and Porphyry houses are described in the documentation by how they are built: thirty degrees from a chosen point, and each quadrant divided into three equal parts. Whole-sign houses, in which each house is one complete sign, are said by the documentation to have been used in Hellenistic astrology and to be still used in Hindu astrology, and English Wikipedia says the same. Neither source gives a first-publication date for any of these systems.
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm, version 2.10.03), section 6.2 'Astrological House Systems': 6.2.1 Placidus, 6.2.2 Koch/GOH, 6.2.3 Regiomontanus, 6.2.4 Campanus, 6.2.5 Equal systems and Whole Sign houses, 6.2.6 Porphyry, 6.2.10 Polich-Page", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'House (astrology)' (raw text; a pointer to J. D. North, Horoscopes and History, 1986, pp. 175-176, not opened): Koch attributed to Walter Koch; Campanus's method used before his time; whole-sign houses in the Hellenistic and Indian traditions", url: "https://en.wikipedia.org/wiki/House_(astrology)", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md and packages/core/src/providers/western.ts: the house systems the app offers are computed by the Swiss Ephemeris" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: swiss-ephemeris
+    target: { kind: method, id: western-astrology }
+    title: "The Swiss Ephemeris, the app's calculation source"
+    kind: provenance
+    certainty: documented
+    body: |
+      Seshatlas computes Western charts with the Swiss Ephemeris, a library for developers of astrological software written by Dieter Koch and Alois Treindl and published by Astrodienst AG of Zollikon, near Zürich. Its documentation dates from 1997. The first release was based on the JPL ephemerides DE405 and DE406, which Astrodienst compressed (the manual says 200 MB became 18 MB). Since version 2.00, in 2014, its core has been a compression of JPL's DE431; the manual says the compressed files agree with JPL to 0.001 arcsecond and shrink 2.8 GB to 99 MB. A second mode, written by Steve Moshier, needs no data files and, the manual says, deviates from JPL by less than 1 arcsecond for the planets.
+
+      Astrodienst's information page now says the library is based on JPL's DE441 since May 2026, and the data files bundled with the app carry a header that reads "based on JPL Ephemeris DE441" (ADR-0057). The app itself uses the library through the *sweph* package, version 2.10.3-8, which is Swiss Ephemeris 2.10.03. It ships the standard data files for the years 1800 to 2399 and uses the Moshier mode outside them.
+
+      Astrodienst licenses the library under the GNU AGPL or under a paid professional licence. Seshatlas uses it under the AGPL option.
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm, version 2.10.03): authors Dieter Koch and Alois Treindl, © 1997-2022 Astrodienst AG; section 2.1.1 (the three ephemerides: the Swiss Ephemeris compressed from DE431, formerly DE406; the Moshier mode); section 1.1 (licensing, dual licence)", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, 'Swiss Ephemeris' information page: developed by Astrodienst, largely based on the DExxx ephemerides of NASA's JPL; the 1997 release on DE405/406; DE431 since release 2.00 in February 2014; DE441 since May 2026; the AGPL and professional licences", url: "https://www.astro.com/swisseph/swephinfo_e.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md (library sweph 2.10.3-8, used under the AGPL option) and docs/adr/0057-bundled-swiss-ephemeris-data.md (bundled sepl_18, semo_18 and seas_18 files, 1800 to 2399, header 'based on JPL Ephemeris DE441')" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: babylonian-hellenistic
+    target: { kind: method, id: western-astrology }
+    title: "Babylonian and Hellenistic roots of the zodiac and the horoscope"
+    kind: history
+    certainty: disputed
+    body: |
+      Two things are at issue: where the zodiac of twelve equal signs comes from, and where the horoscope, the chart of planets and angles for a moment of birth, comes from.
+
+      On the zodiac, English Wikipedia, citing John P. Britton (2010), reports that Babylonian astronomers introduced the twelve signs of thirty degrees around 400 BC, and that they fixed the zodiac to stars, not to the equinox.
+
+      On the horoscope, the Internet Encyclopedia of Philosophy says that natal astrology started in Babylon, where the earliest surviving horoscope of an individual is dated 410 BC, but that only about 28 late Babylonian horoscope tablets are known, too few for firm conclusions about the thinking behind them. It says that Greek manuals for casting charts date from the late 2nd century BC, that Hellenistic astrologers built on Babylonian traditions and to a lesser extent Egyptian ones, and that Alexandria is a likely place for major developments.
+
+      The accounts differ on credit. Hellenistic authors attributed the first astrological writings to Egyptian figures, such as the pharaoh Nechepso and the priest Petosiris, or to the legendary Hermes, while others pointed to the Chaldaeans of Babylon; the Encyclopedia suggests that the rivalry of the Seleucid and Ptolemaic kingdoms may lie behind the varying attributions. English Wikipedia, citing Holden (1996), writes that horoscopic astrology arose in Alexandrian Egypt by mixing Babylonian astrology with the Egyptian system of decans. The cited sources do not settle how much belongs to each.
+    sources:
+      - { cite: "Internet Encyclopedia of Philosophy, 'Hellenistic Astrology', section 'Babylonian Astrology in the Hellenized World': the 410 BC horoscope; about 28 tablets; Greek technical manuals from the late 2nd century BC; Alexandria; Nechepso, Petosiris and Hermes; Egyptian and Chaldaean attributions", url: "https://iep.utm.edu/hellenistic-astrology/", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Hellenistic astrology' (raw text; a pointer to Holden, 1996, pp. 11-13, not opened): Babylonian astrology mixed with Egyptian decanic astrology in Alexandria; Firmicus Maternus on Nechepso and Petosiris", url: "https://en.wikipedia.org/wiki/Hellenistic_astrology", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Zodiac' (raw text; a pointer to J. P. Britton, 'Studies in Babylonian lunar theory: part III. The introduction of the uniform zodiac', Archive for History of Exact Sciences 64, 2010, not opened): the twelve equal signs introduced about 400 BC; the Babylonian zodiac fixed to stars", url: "https://en.wikipedia.org/wiki/Zodiac", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm, version 2.10.03), section 2.8.2: attempts to calculate the zero point of the Babylonian ecliptic from cuneiform tablets, including John P. Britton's investigation of 2010", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

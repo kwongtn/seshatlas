@@ -1,15 +1,15 @@
-# Built-in guide: the words of the Western natal chart (M8.4b). Terms only, no background entries yet.
-# Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
+# Built-in guide: the words of the Western natal chart (M8.4b) and, from 1.1.0, its history and sources (M8.5, tranche 1: the zodiacs, the ayanamsa, the house systems, the calculation source and the disputed origins).
+# Hand-maintained and agent-drafted from cited sources: every term and entry carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 # The namespaces are the closed list the Western chart marks carry (docs/CHART-TERMS.md) plus the scope's own, for the words
 # of Settings > Charts that no mark carries (zodiac, ayanamsa, orb, ...).
 schema: seshatlas/guide/v1
 id: western-astrology-glossary
-version: 1.0.0
+version: 1.1.0
 name: { en: Western astrology glossary, zh-CN: 西方占星术语 }
 description:
-  en: What the words of the Western natal chart and its settings are, and how they are calculated or counted. It says what a word names and never what a planet, sign, house or aspect means.
-  zh-CN: 西方星盘及其设置里的词指什么、怎样计算或计数。只讲词是什么，不讲行星、星座、宫位或相位的含义。
+  en: What the words of the Western natal chart and its settings are, how they are calculated or counted, and where the zodiacs, the ayanamsa, the house systems and the calculation source come from. It says what a word names and where a thing comes from, never what a planet, sign, house or aspect means.
+  zh-CN: 西方星盘及其设置里的词指什么、怎样计算或计数；也讲两种黄道、岁差值、宫位制和计算依据的来历。只讲词是什么、事物从哪里来，不讲行星、星座、宫位或相位的含义。
 publisher: builtin
 authors:
   - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
