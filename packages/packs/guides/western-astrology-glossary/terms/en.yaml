@@ -1,0 +1,1056 @@
+# English glossary of Western astrology terms, scope western-astrology. Each entry says what a word is or how it is calculated, never what a sign, planet, house or aspect means (SPEC 6.10, P2).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: western-astrology-glossary
+locale: en
+terms:
+  western-astrology:natal-chart:
+    term: "Natal chart"
+    aliases: [ birth chart, horoscope, chart ]
+    short: "A diagram of the positions of the Sun, Moon, planets and signs of the zodiac for the moment and place of a birth. Here it is calculated from the recorded birth data; it is not a reading."
+    body: |
+      *Natal* means "of or relating to birth". Dictionaries define a horoscope, in this sense, as a diagram of the heavens showing the positions of the planets and the signs of the zodiac at a particular time and place. A natal chart is one made for the moment and place of a birth.
+
+      Houses and angles also need the birth place with its coordinates, and the chart as a whole needs a known birth time. The app says so when either is missing and never guesses one.
+    see: [ western-astrology:house, western-astrology:transit, western-astrology:ephemeris ]
+    sources:
+      - { cite: "Dictionary.com, entry 'horoscope' (Collins and Random House text): a horoscope as a diagram of the heavens showing the positions of the planets and signs of the zodiac, 'a diagram showing the positions of the planets, sun, moon, etc, at a particular time and place'", url: "https://www.dictionary.com/browse/horoscope", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'natal' (Collins and Random House text): natal: of or relating to birth", url: "https://www.dictionary.com/browse/natal", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: 'The natal chart needs a known birth time'; houses need the birth place with coordinates; the app 'never guesses' a birth time" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ecliptic:
+    term: "Ecliptic"
+    aliases: [ ecliptic plane ]
+    short: "The great circle on the sky along which the Sun appears to travel in a year: the plane of Earth's orbit seen against the stars. Signs and ecliptic longitude are measured along it."
+    body: |
+      The ecliptic is inclined at about 23.45 degrees to the celestial equator. The Moon and the planets keep close to it, which is why the zodiac is described as a belt extending about 8 degrees on each side of it.
+
+      In a Western chart the outer ring is the ecliptic. The twelve signs are laid along it, and house cusps are points on it (see *house system*).
+    see: [ western-astrology:zodiac, western-astrology:ecliptic-longitude, western-astrology:house-system ]
+    sources:
+      - { cite: "Dictionary.com, entry 'ecliptic' (Collins and Random House text): the great circle of the Sun's apparent annual path; inclined 23.45 degrees to the celestial equator; the ecliptic is where the 12 houses and signs of the zodiac are located", url: "https://www.dictionary.com/browse/ecliptic", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): the zodiac as a belt extending about 8 degrees either side of the ecliptic, within which the Moon and planets move", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): the outermost circle of the chart can be regarded as the projection of the ecliptic, which is divided into twelve houses", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ecliptic-longitude:
+    term: "Ecliptic longitude"
+    aliases: [ celestial longitude, longitude ]
+    short: "A position along the ecliptic in degrees from 0 to 360, counted eastward from the March equinox point. A chart writes it as a sign and the degrees into that sign."
+    body: |
+      Celestial longitude is measured eastward along the ecliptic from the vernal equinox (0 degrees) to the foot of the great circle through the body and the ecliptic poles.
+
+      A sign is 30 degrees wide, so a longitude of 95 degrees is 5 degrees into the fourth sign, Cancer, which starts at 90 degrees. That is what the "Degrees in the sign" column of the chart tables holds. In a sidereal chart the ayanamsa is first subtracted from the tropical longitude.
+    see: [ western-astrology:equinox, western-astrology:sign, western-astrology:ayanamsa ]
+    sources:
+      - { cite: "Dictionary.com, entry 'celestial-longitude' (Collins and Random House text): celestial longitude, also called ecliptic longitude: measured in degrees eastward from the vernal equinox (0°) along the ecliptic", url: "https://www.dictionary.com/browse/celestial-longitude", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts: BodyPosition: 'ecliptic longitude of date (tropical, or sidereal when chosen), degrees [0, 360)' and 'degrees into the sign, [0, 30)'" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.1, 'sidereal_position = tropical_position – ayanamsha(t)'", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:equinox:
+    term: "March equinox"
+    aliases: [ vernal equinox, spring equinox, vernal point, first point of Aries ]
+    short: "The point of the ecliptic where the Sun crosses the celestial equator going north, near 21 March. The tropical zodiac counts 0 degrees Aries from this point."
+    body: |
+      At an equinox day and night are of about equal length everywhere on Earth. There are two each year, near 21 March and 22 September. The Swiss Ephemeris documentation calls the March one the vernal point, the point where the Sun stands at the spring equinox, and says that the tropical zodiac fixes 0 degrees Aries there.
+
+      Because of precession the point moves slowly against the stars.
+    see: [ western-astrology:tropical, western-astrology:precession, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'equinox' (Collins and Random House text): equinox: the Sun crosses the plane of Earth's equator, day and night nearly equal, about March 21 and September 22", url: "https://www.dictionary.com/browse/equinox", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'ecliptic' (Collins and Random House text): scientific entry: the ecliptic crosses the celestial equator at the points of vernal and autumnal equinox", url: "https://www.dictionary.com/browse/ecliptic", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.1: the vernal point is where the Sun stands at the spring equinox; in the tropical zodiac 0° Aries is fixed there", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '春分点' (simplified view; usage only): the March equinox point, also called the first point of Aries, is where the Sun moving along the ecliptic passes from south to north of the celestial equator; the other crossing is 180 degrees away", url: "https://zh.wikipedia.org/wiki/%E6%98%A5%E5%88%86%E7%82%B9", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:precession:
+    term: "Precession of the equinoxes"
+    aliases: [ precession, axial precession ]
+    short: "The slow westward drift of the equinox points along the ecliptic as Earth's axis slowly changes direction: about 1 degree in 71.6 years. It is why the tropical and sidereal zodiacs drift apart."
+    body: |
+      The Swiss Ephemeris documentation gives the rate as one degree in 71.6 years and says that the tropical and sidereal zodiacs almost agreed about 1,500 to 2,000 years ago and now differ by more than 20 degrees.
+
+      Chinese Wikipedia gives the full cycle as about 25,722 years.
+    see: [ western-astrology:tropical, western-astrology:sidereal, western-astrology:ayanamsa ]
+    sources:
+      - { cite: "Dictionary.com, entry 'precession' (Collins and Random House text): precession of the equinoxes: the slow westward shift of the vernal and autumnal equinoxes along the ecliptic, from precession of Earth's axis", url: "https://www.dictionary.com/browse/precession", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.1: 'precession of the equinox (1° in 71.6 years)'; the zodiacs agreed 1,500 to 2,000 years ago and now differ by more than 20°", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '岁差' (simplified view; usage only): the precession cycle is about 25,722 years; the equinox moves west about 51 arcseconds a year", url: "https://zh.wikipedia.org/wiki/%E5%B2%81%E5%B7%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:zodiac:
+    term: "Zodiac"
+    aliases: [ zodiac belt ]
+    short: "The belt of sky extending about 8 degrees either side of the ecliptic, in which the Sun, Moon and planets are seen to move. Astrology divides it into twelve equal parts, the signs."
+    body: |
+      The word comes through Latin from Greek *zodiakos kyklos*, a circle of animals, according to Chinese Wikipedia.
+
+      In astronomy the zodiac is a band of the sky; in astrology it is the ring of twelve signs counted along the ecliptic. The app offers two ways to fix where that ring starts: the tropical zodiac and the sidereal zodiac.
+    see: [ western-astrology:sign, western-astrology:tropical, western-astrology:sidereal, western-astrology:ecliptic ]
+    sources:
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): an imaginary belt extending about 8° either side of the ecliptic, divided in astrology into 12 equal parts called signs", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: the Zodiac setting offers 'Tropical' and 'Sidereal'" }
+      - { cite: "Chinese Wikipedia, '黄道带' (simplified view; usage only): zodiac from Greek zōdiakos kyklos, 'circle of animals'", url: "https://zh.wikipedia.org/wiki/%E9%BB%84%E9%81%93%E5%B8%A6", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:sign:
+    term: "Sign (of the zodiac)"
+    aliases: [ zodiac sign, star sign ]
+    short: "One of the twelve equal 30-degree divisions of the zodiac, counted from 0 degrees Aries. A sign is a stretch of the ecliptic, not the constellation of the same name."
+    body: |
+      The twelve signs are Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius and Pisces, in that order. Signs are named after the constellations that once lay in them. Because of the precession of the equinoxes, the constellation that now lies in a division is the one to the west of the one it was named for.
+
+      In the tropical zodiac the count starts at the March equinox. A cusp is the line between two signs.
+    see: [ western-astrology:zodiac, western-astrology:tropical, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs, each named after the constellation that once lay in it; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; whole-sign houses cover a complete sign", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:tropical:
+    term: "Tropical zodiac"
+    aliases: [ tropical, 回归黄道 ]
+    short: "The zodiac whose start, 0 degrees Aries, is fixed to the March equinox, so the signs stay tied to the seasons. It is the usual zodiac of Western astrology and the app's default."
+    body: |
+      The Swiss Ephemeris documentation says that Western astrology mostly uses the tropical zodiac and that, unlike the starting point of the sidereal zodiac, its definition is not disputed among astrologers. Sidereal astrology has a Western and an Eastern tradition.
+
+      Because the equinox moves against the stars, the signs of the tropical zodiac drift away from the star groups they were named for.
+    see: [ western-astrology:sidereal, western-astrology:equinox, western-astrology:precession, western-astrology:ayanamsa ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.1: 'Western astrology mostly uses the tropical zodiac, in which 0° Aries is fixed at the vernal point'; its definition is never questioned by astrologers", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: 'Tropical (回归黄道)': the signs are tied to the seasons, the usual Western zodiac" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md: option table: zodiac 'tropical' is the default" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:sidereal:
+    term: "Sidereal zodiac"
+    aliases: [ sidereal, 恒星黄道 ]
+    short: "A zodiac whose start is fixed relative to the stars, not the equinox. A sidereal position is the tropical one minus the ayanamsa, so the two differ by more than 20 degrees today."
+    body: |
+      Sidereal astrology has a Western and an Eastern tradition. The Swiss Ephemeris documentation says that sidereal astrologers disagree about where the starting point is to be placed, which is why there are many ayanamsas, and that Hindu astrologers mostly use the Lahiri ayanamsa and the Western sidereal tradition mostly the Fagan/Bradley one.
+
+      The sidereal zodiac needs the Swiss Ephemeris in this app. When it is not running the chart is not shown rather than drawn tropical under a sidereal label.
+    see: [ western-astrology:tropical, western-astrology:ayanamsa, western-astrology:ayanamsa-lahiri, western-astrology:ayanamsa-fagan-bradley ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.1: sidereal positions are derived from tropical ones by subtracting the ayanamsha; the zodiacs now differ by more than 20°; sidereal astrologers disagree on the start", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: 'Sidereal (恒星黄道)' needs the Swiss Ephemeris; 'never draws a tropical chart under a sidereal label'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa:
+    term: "Ayanamsa"
+    aliases: [ ayanamsha, ayanamsa value, ayanāṃśa, 岁差值 ]
+    short: "The angle subtracted from a tropical ecliptic longitude to get the sidereal one: the offset between the two zodiacs at a date. Several definitions exist, and the app offers six."
+    body: |
+      The Swiss Ephemeris documentation writes the rule as *sidereal position = tropical position - ayanamsha(t)* and explains the Sanskrit word as *ayanam* (the Sun's course, a half-year) plus *amsa* (a part). It lists more than forty definitions.
+
+      The value grows slowly with the date, at the rate of precession. The choices differ in where they put the sidereal zero point, so positions, and sometimes signs, change from one to another. A sidereal chart records the ayanamsa subtracted at birth.
+    see: [ western-astrology:sidereal, western-astrology:precession, western-astrology:ayanamsa-lahiri, western-astrology:ayanamsa-fagan-bradley ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.1: formula 'sidereal_position = tropical_position – ayanamsha(t)'; the Sanskrit word ayanāṃśaḥ is ayanam, 'course (of the Sun), half-year', plus aṃśaḥ, 'part'; more than forty ayanamshas", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: ayanamsa 'fixes where the sidereal zodiac starts'; a chart's details list '{ayanamsa}, {degrees}° subtracted at birth'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-lahiri:
+    term: "Lahiri (Chitrapaksha)"
+    aliases: [ Lahiri, Chitrapaksha, Citrapaksha, Lahiri ayanamsa ]
+    short: "An ayanamsa that ties the sidereal zero point to the star Spica (Citra), set by the Indian Calendar Reform Committee at 23°15′ on 21 March 1956. The app's default when the sidereal zodiac is chosen."
+    body: |
+      According to the Swiss Ephemeris documentation the committee declared the value 23°15′ for 21 March 1956 and made the Spica-based ayanamsa the Indian standard. The name honours the Calcutta astronomer and astrologer Nirmala Chandra Lahiri, a member of the committee. The documentation lists several slightly different Lahiri definitions; the app uses the library's standard one.
+
+      It says Hindu astrologers and their Western followers mostly use this ayanamsa.
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal, western-astrology:ayanamsa-true-citra ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.5, 'Spica/Citra tradition and the Lahiri ayanamsha': ICRC value 23°15′ on 21 March 1956; named after N. C. Lahiri; several variants; section 2.8.1: mostly used by Hindu astrologers", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts: options: 'ayanamsa: oneOf(..., AYANAMSAS, \"lahiri\")', so Lahiri is the default" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts lists 'Lahiri (Chitrapaksha)' among the ayanamsas" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-fagan-bradley:
+    term: "Fagan-Bradley"
+    aliases: [ Fagan/Bradley, Fagan Bradley, synetic vernal point ]
+    short: "The ayanamsa of the Western sidereal tradition, defined as 24°02′31.36″ for 1 January 1950 with Spica at 29°06′05″ Virgo. Named for Cyril Fagan and Donald Bradley."
+    body: |
+      According to the Swiss Ephemeris documentation, Cyril Fagan placed the star Spica near 29 degrees Virgo in the old Babylonian zodiac, and Donald Bradley decided that the sidereal longitude of the vernal point is to be computed from Spica at 29°06′05″ Virgo. The two defined the result as their *synetic vernal point*.
+
+      The documentation adds that the Western sidereal tradition mostly uses this ayanamsa.
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal, western-astrology:ayanamsa-lahiri ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.2, 'Babylonian tradition and the Fagan/Bradley ayanamsha': 24°02′31.36″ for 1 Jan 1950 with Spica at 29 Virgo 06′05″; section 2.8.1: mostly used by the Western sidereal tradition", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts lists 'Fagan-Bradley' among the ayanamsas" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-raman:
+    term: "Raman"
+    aliases: [ B. V. Raman, Raman ayanamsa ]
+    short: "An ayanamsa named after the Indian astrologer B. V. Raman, who gave 389 CE as the year in which it is zero. The Swiss Ephemeris documentation also reports a second derivation, from Bhaskara II."
+    body: |
+      The Swiss Ephemeris documentation says the ayanamsa was used by Bangalore Venkata Raman and that Raman named 389 CE as the year of zero ayanamsa in his book *Hindu Predictive Astrology*.
+
+      It also reports another derivation, from a statement of the medieval astronomer Bhaskara II of an ayanamsa of 11 degrees in the year 1183, given by Chandra Hari without a source. The two accounts are reported side by side and the documentation does not choose between them.
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.9, '3) Raman Ayanamsha': used by B. V. Raman, who mentions the year 389 CE as the year of zero ayanamsha; an alternative derivation of 11° in 1183 (Bhaskara II) via Chandra Hari, without a source", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts lists 'Raman' among the ayanamsas" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-krishnamurti:
+    term: "Krishnamurti (KP)"
+    aliases: [ Krishnamurti, KP, KP ayanamsa ]
+    short: "An ayanamsa named after the Indian astrologer K. S. Krishnamurti, only 4 to 5 arcminutes from Lahiri's. The library's version is taken from his published table: 22.363889 degrees on 1 January 1900."
+    body: |
+      The Swiss Ephemeris documentation offers two Krishnamurti ayanamsas. One is derived from his statement that the ayanamsa was zero in 291 CE; the other, which this app uses, represents the table of values he published. The documentation says it was provided by Graham Dawson for the program Solar Fire, who had it from Robert Hand's program Nova, and that its origin is not known.
+
+      Krishnamurti described his own ayanamsa only loosely, according to the documentation.
+    see: [ western-astrology:ayanamsa, western-astrology:ayanamsa-lahiri, western-astrology:sidereal ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.6, 'Krishnamurti ayanamshas': two variants; '5) Krishnamurti ayanamsha (derived from his ayanamsha table)': 22.363889 at 1 Jan 1900; 4 to 5 arcminutes from Lahiri's", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md: decision table: Krishnamurti is Swiss SE_SIDM_KRISHNAMURTI (5)" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts lists 'Krishnamurti (KP)' among the ayanamsas" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-j2000:
+    term: "J2000"
+    aliases: [ J2000.0, equinox of 2000 ]
+    short: "Not a traditional zodiac but a fixed reference: positions are given against the equinox of 1 January 2000, 12:00 TT, instead of the equinox of the date. Astronomical data are often stated this way."
+    body: |
+      The Swiss Ephemeris documentation lists J2000 among predefined sidereal modes for standard equinoxes (the others are J1900 and B1950). It explains that positions can be referred to any equinox, which is useful when astrological data are compared with astronomical data stated for a standard equinox.
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal, western-astrology:precession ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.13: positions can be referred to any equinox; predefined sidereal modes '18) J2000', '19) J1900', '20) B1950'; J2000 is 1 Jan 2000, 12:00 TT", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts lists 'J2000' among the ayanamsas" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-true-citra:
+    term: "True Citra (Spica at 0° Libra)"
+    aliases: [ True Chitrapaksha, True Citra, Spica at 0° Libra ]
+    short: "An ayanamsa that keeps the star Spica (Citra) exactly at 0 degrees Libra on every date, by subtracting Spica's own tropical position, instead of using a fixed starting value."
+    body: |
+      The Swiss Ephemeris documentation explains why this differs from the usual way. An ayanamsa is normally an offset fixed at one epoch, but Spica has a proper motion, so no fixed offset keeps it at exactly 180 degrees. Here the tropical position of Spica for the date is calculated and subtracted from the tropical position of the body.
+    see: [ western-astrology:ayanamsa, western-astrology:ayanamsa-lahiri, western-astrology:sidereal ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.5, '27) True Chitrapaksha ayanamsha': Spica always exactly at 180° (0° Libra) in ecliptic longitude; computed by subtracting the date's tropical position of Spica", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts lists 'True Citra (Spica at 0° Libra)' among the ayanamsas" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:house:
+    term: "House"
+    aliases: [ astrological house ]
+    short: "One of the twelve divisions of the sky in a chart, numbered 1 to 12 counter-clockwise from the first cusp. A house system decides where the twelve boundaries, the cusps, fall."
+    body: |
+      Dictionaries define an astrological house as one of twelve divisions of the zodiac. Chinese Wikipedia describes the ecliptic as divided into twelve houses, counted counter-clockwise from the Ascendant, each about 30 degrees wide at moderate latitudes.
+
+      The signs and the positions of the bodies do not change with the house system; only the boundaries do. Houses need the birth place with its coordinates and, in this app, the Swiss Ephemeris.
+    see: [ western-astrology:house-system, western-astrology:cusp, angle:ascendant ]
+    sources:
+      - { cite: "Dictionary.com, entry 'house' (Collins and Random House text): house: 'any of the 12 divisions of the zodiac' (Collins, astrology)", url: "https://www.dictionary.com/browse/house", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris programmer's documentation (swephprg.htm), section 16 on swe_house_pos: house cusps are numbered counter-clockwise by every system except Gauquelin sectors", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: house systems differ in where the twelve boundaries (cusps) fall, planets and signs do not change; houses need the birth place with coordinates and the Swiss Ephemeris" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): the ecliptic is divided into twelve houses, counted counter-clockwise from the Ascendant, about 30 degrees each at moderate latitudes", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:cusp:
+    term: "Cusp (of a house)"
+    aliases: [ house cusp, cusp ]
+    short: "The line where a house begins, given as a point on the ecliptic. A chart has twelve house cusps. The word also names the point where one sign ends and the next begins."
+    body: |
+      Dictionaries define a cusp, in astrology, as any division between houses or signs of the zodiac.
+
+      Which point the first cusp is depends on the system. In Equal houses from the Ascendant it is the Ascendant itself; in Whole Sign houses it is the start of the sign that holds the Ascendant. The chart tables give the sign and the degrees in the sign of each cusp.
+    see: [ western-astrology:house, western-astrology:house-system, angle:ascendant ]
+    sources:
+      - { cite: "Dictionary.com, entry 'cusp' (Collins and Random House text): cusp (astrology): any division between houses or signs of the zodiac", url: "https://www.dictionary.com/browse/cusp", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5: Equal houses start from the Ascendant; whole-sign houses: 'the first house starts at the beginning of the zodiac sign in which the ascendant is'", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: chart tables: 'Cusp sign' and 'Cusp degrees in the sign'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:house-system:
+    term: "House system"
+    aliases: [ house division, system of houses ]
+    short: "A method of dividing the sky into twelve houses by choosing where the twelve cusps lie. The app offers eight: Placidus, Koch, Whole Sign, Equal, Porphyry, Regiomontanus, Campanus and Topocentric."
+    body: |
+      Systems differ in what they divide. Equal, Whole Sign and Porphyry work along the ecliptic; Regiomontanus divides the celestial equator into twelve equal parts, and Campanus the vertical circle running east to west. Placidus and Koch are based on the time that points of the ecliptic take to cross the sky.
+
+      Placidus and Koch cannot be calculated beyond the polar circle. Then the Swiss Ephemeris gives Porphyry houses, and the chart says so.
+    see: [ house-system:placidus, house-system:whole-sign, house-system:equal, western-astrology:house ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2 'Astrological House Systems': Placidus by semi-arcs; Koch by horizon lines at different times; Regiomontanus divides the equator; Campanus the vertical circle from east to west; Equal, Whole Sign and Porphyry along the ecliptic", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris programmer's documentation (swephprg.htm), section 15: Placidus and Koch cusps cannot be computed beyond the polar circle; swe_houses() then switches to Porphyry houses", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts offers Placidus, Koch, Whole Sign, Equal, Porphyry, Regiomontanus, Campanus and Topocentric; the chart notes a polar fallback to Porphyry" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:orb:
+    term: "Orb"
+    aliases: [ orb of influence, allowed orb ]
+    short: "How many degrees the angle between two bodies may differ from an aspect's exact angle and still count as that aspect. In this app an orb is set between 0 and 30 degrees."
+    body: |
+      For example, a square is exactly 90 degrees. With an orb of 7 degrees, bodies from 83 to 97 degrees apart form a square. Wider orbs find more aspects. Collins gives 8 degrees as the orb allowed for a conjunction, for example.
+
+      Settings, Charts has three orb presets from the chart-data pack: Modern (one orb for each aspect, the same for every body), Traditional (a full orb for each body, combined as moieties) and Tight. A single orb can be changed.
+    see: [ western-astrology:aspect, western-astrology:moiety ]
+    sources:
+      - { cite: "Dictionary.com, entry 'orb' (Collins and Random House text): orb (astrology): 'the number of degrees from exactness within which an aspect operates'", url: "https://www.dictionary.com/browse/orb", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'conjunction' (Collins and Random House text): Collins: conjunction, an exact aspect of 0° 'an orb of 8° being allowed'", url: "https://www.dictionary.com/browse/conjunction", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: orbs 'from 0 to 30', three presets Modern, Traditional (Lilly moieties) and Tight" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, orbs.yaml, preset modern: square 7, conjunction, opposition and trine 8, sextile 5" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:moiety:
+    term: "Moiety (of an orb)"
+    aliases: [ moiety, half orb, moieties ]
+    short: "Half of an orb. In the traditional method two bodies are in aspect when their distance from the exact angle is no more than half the orb of one plus half the orb of the other."
+    body: |
+      William Lilly's *Christian Astrology* (1647) states that a body is allowed half its own orb and half the orb of the other body. His example adds half the Sun's orb, 7 degrees 30 minutes, to half the Moon's, 6 degrees, for 13 degrees 30 minutes.
+
+      The Traditional preset of this app follows the orbs of Lilly's table: a full orb for each body, for example 15 degrees for the Sun and 12 for the Moon, and 5 for bodies the table does not list.
+    see: [ western-astrology:orb, western-astrology:aspect ]
+    sources:
+      - { cite: "Dictionary.com, entry 'moiety' (Collins and Random House text): moiety: a half", url: "https://www.dictionary.com/browse/moiety", accessed: "2026-11-08" }
+      - { cite: "William Lilly, Christian Astrology (London, 1647), Internet Archive scan: pp. 107 and 110 (Of Platick aspects; of separation): each applying planet 'is allowed halfe his owne orbs and halfe the orbs of that Planet'; the Sun's and Moon's halves, 7°30′ and 6°, make 13°30′", url: "https://archive.org/details/bim_early-english-books-1641-1700_christian-astrology-_lilly-william_1647", accessed: "2026-11-08", quote: "halfe his owne orbs and halfe the orbs of that Planet from whom", quote_license: public-domain }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, orbs.yaml, preset traditional: body orbs Sun 15, Moon 12, Saturn 9, Jupiter 9, Mars 7, Venus 7, Mercury 7, default 5, combined as moieties 'after Lilly'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:transit:
+    term: "Transit"
+    aliases: [ transiting planet, planets on a date ]
+    short: "The passage of a planet across a point of the zodiac, in astrology typically the position a body held in a birth chart. The transit view sets the sky of a chosen date against the natal chart."
+    body: |
+      Dictionaries define an astrological transit as the passage of a planet through one of the twelve houses, or across the position held by another planet in a person's birth chart.
+
+      In the app, the transit tables list the planets of a chosen date and the aspects the transiting bodies make to the natal bodies. A transiting body also gets the natal house it stands in, when the natal houses were calculated.
+    see: [ western-astrology:natal-chart, western-astrology:aspect, western-astrology:house ]
+    sources:
+      - { cite: "Dictionary.com, entry 'transit' (Collins and Random House text): transit (astrology): 'the passage of a planet through one of the twelve houses or divisions of the celestial sphere or across the position held by another planet in a person's birth chart'", url: "https://www.dictionary.com/browse/transit", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.8.13: 'An astrological transit is defined as the passage of a planet over the position in your birth chart'", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: chart headings 'Planets on {date}' and 'Transiting planets against the natal chart'; the provider gives a transiting body its natal_house" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ephemeris:
+    term: "Ephemeris"
+    aliases: [ Swiss Ephemeris, ephemerides ]
+    short: "A table of the positions of celestial bodies on a series of dates. The app calculates the Western chart with the Swiss Ephemeris, and with a simpler built-in library when that is not running."
+    body: |
+      The Swiss Ephemeris, from Astrodienst, is a function package of astronomical calculations for astrologers. Its core is a compression of the JPL ephemeris DE431. Its data files for the years 1800 to 2399 ship with this server.
+
+      With it the chart can have houses, lunar nodes, Lilith, Chiron and the sidereal zodiac. The built-in astronomy library gives planets only, without houses or a sidereal zodiac. The chart says which was used.
+    see: [ western-astrology:sidereal, western-astrology:house-system, point:lilith ]
+    sources:
+      - { cite: "Dictionary.com, entry 'ephemeris' (Collins and Random House text): ephemeris: a table showing the positions of a heavenly body on a number of dates in a regular sequence", url: "https://www.dictionary.com/browse/ephemeris", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 1, Introduction, and 2.1.1: Swiss Ephemeris is a function package of astronomical calculations serving astrologers; its core compresses the JPL Ephemeris DE431", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: chart settings: the 1800 to 2399 files ship with the server; without the Swiss Ephemeris the built-in library gives 'planets only, no houses, no sidereal zodiac'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:planet:
+    term: "Planet (in a chart)"
+    aliases: [ planet, classical planet ]
+    short: "In astrology, one of the main bodies of a chart: the Sun, the Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto. Astronomy does not call the Sun, Moon or Pluto planets."
+    body: |
+      A dictionary gives the astrological sense of *planet* as any of the planets of the solar system except the Earth, but including the Sun and the Moon. The app's body list puts these ten in its "planet" group, apart from the lunar points, the minor planets and the angles.
+
+      NASA counts eight planets in the solar system: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune.
+    see: [ planet:sun, planet:moon, planet:pluto ]
+    sources:
+      - { cite: "Dictionary.com, entry 'planet' (Collins and Random House text): planet (astrology): any of the planets of the solar system, excluding the earth but including the sun and moon (Collins)", url: "https://www.dictionary.com/browse/planet", accessed: "2026-11-08" }
+      - { cite: "NASA Science, 'Planets and Dwarf Planets': the solar system has eight planets; five officially recognised dwarf planets; the IAU adopted a planet definition in 2006", url: "https://science.nasa.gov/solar-system/planets/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, bodies.yaml: sun, moon, mercury, venus, mars, jupiter, saturn, uranus, neptune, pluto have group 'planet'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:aspect:
+    term: "Aspect"
+    aliases: [ aspects ]
+    short: "The angular distance between two bodies, or a body and an angle, along the ecliptic, when it is within an orb of one of a set of named angles such as 0, 60, 90, 120 or 180 degrees."
+    body: |
+      Collins defines an aspect, in astrology, as any of several specific angular distances between two planets, or between a planet and the Ascendant or Midheaven, measured from Earth in degrees along the ecliptic.
+
+      The built-in aspect list has five major aspects: conjunction 0, sextile 60, square 90, trine 120 and opposition 180 degrees, also called the Ptolemaic aspects. It also has six minor ones: semi-sextile 30, semi-square 45, quintile 72, sesquiquadrate 135, biquintile 144 and quincunx 150 degrees. Minor aspects are used only when Settings, Charts has them switched on.
+    see: [ western-astrology:orb, aspect:conjunction, aspect:trine, aspect:opposition ]
+    sources:
+      - { cite: "Dictionary.com, entry 'aspect' (Collins and Random House text): aspect (astrology, Collins): any of several specific angular distances between two planets or a planet and the Ascendant or Midheaven, measured from the earth in degrees along the ecliptic", url: "https://www.dictionary.com/browse/aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: eleven aspects with angle and kind; five major, six minor; the minor ones are used only when the person turns them on" }
+      - { cite: "English Wikipedia, 'Astrological aspect' (a pointer to the literature, not a source of fact on its own): the five aspects of 0, 60, 90, 120 and 180 degrees are called the Ptolemaic aspects", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  planet:sun:
+    term: "Sun"
+    aliases: [ Sol, luminary ]
+    short: "The star at the centre of the solar system; its apparent yearly path through the sky is the ecliptic. A chart places it where it is seen on the ecliptic and counts it among the planets and luminaries."
+    body: |
+      Astrology calls the Sun and the Moon the luminaries. A chart uses apparent positions, where the body is seen, not the true ones. The Swiss Ephemeris documentation says the difference is below one arcminute.
+
+      The Sun is never marked retrograde.
+    see: [ western-astrology:ecliptic, planet:moon, western-astrology:planet ]
+    sources:
+      - { cite: "Dictionary.com, entry 'sun' (Collins and Random House text): sun: the star that is the central body of the solar system", url: "https://www.dictionary.com/browse/sun", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'ecliptic' (Collins and Random House text): the ecliptic is the apparent annual path of the sun in the heavens", url: "https://www.dictionary.com/browse/ecliptic", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 3, 'Apparent versus true planetary positions': traditional astrology works with apparent positions; the effect is below 1 arcminute", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts: BodyPosition.retrograde: 'The Sun and Moon never are'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  planet:moon:
+    term: "Moon"
+    aliases: [ Luna, luminary ]
+    short: "The Earth's natural satellite. A chart places it where it is seen on the ecliptic and counts it among the planets and, with the Sun, the luminaries. Its orbit gives the lunar nodes and Lilith."
+    body: |
+      The lunar nodes are the points where the Moon's orbit crosses the ecliptic, and the astrological Lilith is tied to the farthest point of that orbit.
+
+      The Moon is never marked retrograde.
+    see: [ planet:sun, point:north-node, point:lilith ]
+    sources:
+      - { cite: "Dictionary.com, entry 'moon' (Collins and Random House text): moon: the earth's natural satellite", url: "https://www.dictionary.com/browse/moon", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.2: lunar nodes and the apogee are derived from the Moon's orbit", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts: BodyPosition.retrograde: 'The Sun and Moon never are'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  planet:pluto:
+    term: "Pluto"
+    aliases: [ 134340 Pluto ]
+    short: "A dwarf planet beyond Neptune in the Kuiper Belt. Astronomers counted it as the ninth planet until the IAU reclassified it in 2006. Charts still list it with the planets."
+    body: |
+      NASA says Pluto lies in the Kuiper Belt, a distant region beyond Neptune, and that the International Astronomical Union reclassified it as a dwarf planet in 2006. The app's body list keeps Pluto in its planet group.
+    see: [ western-astrology:planet ]
+    sources:
+      - { cite: "NASA Science, 'Pluto': Pluto is a dwarf planet in the Kuiper Belt beyond Neptune; reclassified by the IAU in 2006", url: "https://science.nasa.gov/dwarf-planets/pluto/", accessed: "2026-11-08" }
+      - { cite: "NASA Science, 'Planets and Dwarf Planets': the IAU's 2006 planet definition reduced the planets from nine to eight; Pluto is one of five recognised dwarf planets", url: "https://science.nasa.gov/solar-system/planets/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, bodies.yaml: pluto has group 'planet'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  point:north-node:
+    term: "North Node"
+    aliases: [ ascending node, lunar node, true node, mean node ]
+    short: "The point where the Moon's orbit crosses the ecliptic going north, one of the two lunar nodes. The app can calculate it as a mean node or a true node; the South Node is always opposite."
+    body: |
+      A node is a point where the orbit of a body crosses the plane of the ecliptic. The one where the Moon passes from south to north is the ascending, or north, node.
+
+      The Swiss Ephemeris documentation describes two versions. The **mean** node moves smoothly. The **true** node is the line where the Moon's momentary orbital plane meets the ecliptic, so it swings around the mean one, by up to about 1.5 degrees in the app's note.
+    see: [ point:south-node, western-astrology:ecliptic, planet:moon ]
+    sources:
+      - { cite: "Dictionary.com, entry 'node' (Collins and Random House text): node: either of the two points at which the orbit of a body crosses the ecliptic; crossing from south to north it passes the ascending node", url: "https://www.dictionary.com/browse/node", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), sections 2.2.1 and 2.2.2: the mean node and the true (osculating) node of the lunar orbit", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts 'Lunar nodes': the true node swings around the mean by up to about 1.5°; the South Node is always opposite the North Node" }
+      - { cite: "English Wikipedia, 'Lunar node' (a pointer to the literature, not a source of fact on its own): the ascending or north node is where the Moon moves into the northern ecliptic hemisphere", url: "https://en.wikipedia.org/wiki/Lunar_node", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  point:south-node:
+    term: "South Node"
+    aliases: [ descending node, lunar node ]
+    short: "The point where the Moon's orbit crosses the ecliptic going south, directly opposite the North Node. In this app it is always 180 degrees from the North Node."
+    body: |
+      The two nodes are the two intersections of the Moon's orbit with the ecliptic, so they are always opposite each other. The Moon passes the descending, or south, node when it moves from the north side of the ecliptic to the south side.
+
+      The app keeps the South Node out of aspects.
+    see: [ point:north-node ]
+    sources:
+      - { cite: "Dictionary.com, entry 'node' (Collins and Random House text): node: crossing from the north to the south side of the ecliptic, the body passes the descending node", url: "https://www.dictionary.com/browse/node", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: 'The South Node is always opposite the North Node'" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, bodies.yaml: south_node has aspects: false" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  point:lilith:
+    term: "Black Moon Lilith"
+    aliases: [ Lilith, Dark Moon, Black Moon, lunar apogee ]
+    short: "A calculated point on the Moon's orbit, usually the apogee (the point farthest from Earth); some define it as the orbit's empty focus. Mean and true versions differ. Off by default."
+    body: |
+      The Swiss Ephemeris documentation says astrological Lilith, or the Dark Moon, is either the apogee of the lunar orbital ellipse or, according to some, its empty focal point. Seen from Earth's centre the two lie in the same direction.
+
+      The **mean** apogee is the smoothed position. The **true**, or osculating, apogee is the position at the moment and swings around the mean by as much as 30 degrees each month; the documentation calls this largely an artefact of treating the Moon's orbit as a two-body problem.
+
+      The same documentation says the name Dark Moon first meant a hypothetical second body circling the Earth, which modern celestial mechanics excludes.
+    see: [ planet:moon, point:north-node ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), sections 2.2.1 to 2.2.3: Lilith is the lunar apogee or, according to some, the orbit's empty focus; mean and osculating apogee; the osculating one swings +/- 30 degrees; 'Dark Moon' first meant a hypothetical second body", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Dictionary.com, entry 'apogee' (Collins and Random House text): apogee: the point in the orbit of a heavenly body, especially the moon, at which it is farthest from the earth", url: "https://www.dictionary.com/browse/apogee", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts 'Black Moon Lilith': 'The point of the Moon's orbit farthest from the Earth'; mean or true (osculating); not shown by default" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:chiron:
+    term: "Chiron"
+    aliases: [ 2060 Chiron, (2060) Chiron ]
+    short: "A minor planet, number 2060, that JPL classes as a centaur: its orbit lies between those of Saturn and Uranus and takes about 50 years. It needs an optional Swiss Ephemeris data file."
+    body: |
+      JPL gives its orbit a semi-major axis of 13.7 astronomical units, one unit being the distance from the Earth to the Sun, and a period of about 50 years. Dictionaries describe it as an asteroid or minor planet between the orbits of Saturn and Uranus. The name is that of a wise centaur of Greek myth, teacher of Achilles and others.
+
+      The Swiss Ephemeris documentation says Chiron's positions can be calculated reliably only for about 700 to 4650 CE, because of close encounters with Saturn.
+    see: [ asteroid:ceres ]
+    sources:
+      - { cite: "NASA/JPL Small-Body Database, record 2060 (API): 2060 Chiron (1977 UB): orbit class Centaur; semi-major axis 13.7 au; period 18,500 days", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2060", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'chiron' (Collins and Random House text): Chiron: a minor planet or asteroid between the orbits of Saturn and Uranus; the wise centaur of Greek myth, teacher of Achilles", url: "https://www.dictionary.com/browse/chiron", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 2.3.4, Chiron: positions are reliable for about 700 CE to 4650 CE because of close encounters with Saturn", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts 'More bodies': Chiron and four asteroids need the optional data file seas_18.se1" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:ceres:
+    term: "Ceres"
+    aliases: [ 1 Ceres ]
+    short: "A dwarf planet and the largest object in the asteroid belt between Mars and Jupiter, number 1. The name is that of the Roman goddess of agriculture."
+    body: |
+      NASA calls Ceres the largest object in the asteroid belt and the only dwarf planet in the inner solar system. JPL lists it as a main-belt asteroid, number 1, with a period of about 1,680 days.
+
+      Like Chiron, it needs the optional Swiss Ephemeris data file seas_18.se1 and is off by default.
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA Science, 'Ceres': Ceres is the largest object in the asteroid belt between Mars and Jupiter and the only dwarf planet in the inner solar system", url: "https://science.nasa.gov/dwarf-planets/ceres/", accessed: "2026-11-08" }
+      - { cite: "NASA/JPL Small-Body Database, record 1 (API): 1 Ceres: orbit class main-belt asteroid; period 1,680 days", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'ceres' (Collins and Random House text): Ceres: the Roman goddess of agriculture; the largest asteroid, also classified as a dwarf planet", url: "https://www.dictionary.com/browse/ceres", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts 'More bodies': Chiron and four asteroids need the optional data file seas_18.se1; off by default" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:pallas:
+    term: "Pallas"
+    aliases: [ 2 Pallas ]
+    short: "A main-belt asteroid, number 2. Its name is Pallas, an epithet of the Greek goddess Athena."
+    body: |
+      JPL lists it as a main-belt asteroid, number 2, with a period of about 1,680 days. A dictionary gives its name as the epithet of the goddess Athena.
+
+      Like Chiron, it needs the optional Swiss Ephemeris data file seas_18.se1 and is off by default.
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA/JPL Small-Body Database, record 2 (API): 2 Pallas: orbit class main-belt asteroid; period 1,680 days", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'pallas' (Collins and Random House text): Pallas: from Greek Pallas, an epithet of the goddess Athena; the second largest asteroid", url: "https://www.dictionary.com/browse/pallas", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts 'More bodies': Chiron and four asteroids need the optional data file seas_18.se1; off by default" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:juno:
+    term: "Juno"
+    aliases: [ 3 Juno ]
+    short: "A main-belt asteroid, number 3. The name is that of the Roman goddess Juno, the Roman name of Hera."
+    body: |
+      JPL lists it as a main-belt asteroid, number 3, with a period of about 1,590 days.
+
+      Like Chiron, it needs the optional Swiss Ephemeris data file seas_18.se1 and is off by default.
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA/JPL Small-Body Database, record 3 (API): 3 Juno: orbit class main-belt asteroid; period 1,590 days", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=3", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'juno' (Collins and Random House text): Juno: the Roman name of Hera, wife of Jupiter; an asteroid", url: "https://www.dictionary.com/browse/juno", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts 'More bodies': Chiron and four asteroids need the optional data file seas_18.se1; off by default" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:vesta:
+    term: "Vesta"
+    aliases: [ 4 Vesta ]
+    short: "A main-belt asteroid, number 4. The name is that of the Roman goddess of the hearth."
+    body: |
+      JPL lists it as a main-belt asteroid, number 4, with a period of about 1,330 days.
+
+      Like Chiron, it needs the optional Swiss Ephemeris data file seas_18.se1 and is off by default.
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA/JPL Small-Body Database, record 4 (API): 4 Vesta: orbit class main-belt asteroid; period 1,330 days", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'vesta' (Collins and Random House text): Vesta: the ancient Roman goddess of the hearth", url: "https://www.dictionary.com/browse/vesta", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts 'More bodies': Chiron and four asteroids need the optional data file seas_18.se1; off by default" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:ascendant:
+    term: "Ascendant"
+    aliases: [ ASC, Asc, rising sign, rising degree ]
+    short: "The point of the ecliptic that is rising on the eastern horizon at the moment and place of the chart. It keeps moving as the Earth turns, so it needs an exact birth time and the birth place."
+    body: |
+      Dictionaries also use the word for the sign of the zodiac that contains this point. The Ascendant and the Descendant, the point setting on the western horizon, are the two points where the ecliptic meets the horizon.
+
+      In Equal houses from the Ascendant it is the first cusp. In Whole Sign houses the first house starts at the beginning of the Ascendant's sign. The angles are only calculated when the birth place is known.
+    see: [ angle:descendant, angle:midheaven, western-astrology:cusp ]
+    sources:
+      - { cite: "Dictionary.com, entry 'ascendant' (Collins and Random House text): ascendant (astrology): the point of the ecliptic rising above the eastern horizon at the time of a birth or event; Collins adds that it changes as the earth rotates, and also names the sign containing the point", url: "https://www.dictionary.com/browse/ascendant", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5: Equal houses from the Ascendant; whole-sign houses start at the beginning of the sign holding the Ascendant", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts: angles (Ascendant, Midheaven, Descendant, IC) are computed whenever the houses are; empty when the houses are unavailable" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): the horizontal axis is the local horizon; its ends are where the horizon meets the ecliptic on the east and west: the Ascendant and the Descendant", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:descendant:
+    term: "Descendant"
+    aliases: [ DSC, Dsc, DC ]
+    short: "The point of the ecliptic that is setting on the western horizon at the moment and place of the chart: the point directly opposite the Ascendant."
+    body: |
+      Dictionaries define it as the point of the ecliptic lying directly opposite the Ascendant. The app keeps the Descendant out of aspects, because it is always 180 degrees from the Ascendant.
+    see: [ angle:ascendant, angle:imum-coeli ]
+    sources:
+      - { cite: "Dictionary.com, entry 'descendant' (Collins and Random House text): descendant (astrology): 'the point on the ecliptic lying directly opposite the Ascendant'; the point of the ecliptic setting below the western horizon", url: "https://www.dictionary.com/browse/descendant", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, bodies.yaml: dsc has aspects: false" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:midheaven:
+    term: "Midheaven (MC)"
+    aliases: [ MC, Medium Coeli, Midheaven ]
+    short: "The point of the ecliptic that crosses the meridian, the north-south line through the zenith, above the horizon at the moment and place of the chart. MC stands for Medium Coeli."
+    body: |
+      Collins defines the Midheaven as the point on the ecliptic that crosses the meridian of a particular place at a particular time. Another dictionary calls it the point of a horoscope corresponding to the zenith.
+
+      The Imum Coeli is the point opposite it. Like the Ascendant, it moves as the Earth turns and needs the birth time and place.
+    see: [ angle:imum-coeli, angle:ascendant ]
+    sources:
+      - { cite: "Dictionary.com, entry 'midheaven' (Collins and Random House text): midheaven: 'the point on the ecliptic ... that crosses the meridian of a particular place at a particular time' (Collins); the point of a horoscope corresponding to the zenith (Random House)", url: "https://www.dictionary.com/browse/midheaven", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): the two ends of the vertical axis are the Medium Coeli and the Imum Coeli, where the local meridian meets the ecliptic above and below the horizon", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:imum-coeli:
+    term: "Imum Coeli (IC)"
+    aliases: [ IC, Imum Coeli, Nadir ]
+    short: "The point of the ecliptic that crosses the meridian below the horizon at the moment and place of the chart: the point directly opposite the Midheaven. IC stands for Imum Coeli."
+    body: |
+      The Imum Coeli and the Midheaven are the two points where the local meridian meets the ecliptic. The app keeps the IC out of aspects, because it is always 180 degrees from the Midheaven.
+    see: [ angle:midheaven, angle:descendant ]
+    sources:
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, bodies.yaml: ic is an angle with aspects: false" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): the Imum Coeli is where the local meridian meets the ecliptic below the horizon", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  motion:retrograde:
+    term: "Retrograde"
+    aliases: [ Rx, retrograde motion ]
+    short: "A planet's apparent backward motion along the ecliptic, from east to west as seen from Earth. The app marks a body retrograde when its speed in ecliptic longitude is below zero."
+    body: |
+      Retrograde is how the motion looks from Earth: the position of a planet among the stars runs westward for a time instead of eastward. The Sun and the Moon never are, and neither are the angles. A retrograde body carries the mark Rx in the picture and the word "retrograde" in the tables.
+    see: [ motion:direct, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'retrograde' (Collins and Random House text): retrograde in astronomy: a planet like Mercury 'appears to be moving backwards'", url: "https://www.dictionary.com/browse/retrograde", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts: BodyPosition.retrograde: apparent westward motion (speed below 0); 'The Sun and Moon never are; angles are not'" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: the wheel mark 'Rx' and the table words 'retrograde' and 'direct'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  motion:direct:
+    term: "Direct"
+    aliases: [ prograde, direct motion ]
+    short: "A planet's usual motion along the ecliptic, eastward against the stars; the opposite of retrograde. The chart tables show direct or retrograde for each body."
+    body: |
+      Astronomers use *direct* as the traditional word, and *prograde* is a later one. Seen from Earth, the planets move eastward among the stars most of the time and westward only while they are retrograde.
+    see: [ motion:retrograde ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/western.ts: BodyPosition.retrograde is true only when speed is below 0" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: chart table column 'Motion' with 'direct' and 'retrograde'" }
+      - { cite: "Chinese Wikipedia, '順行和逆行' (simplified view; usage only): 'direct' is the traditional astronomical word and 'prograde' appeared later; a planet moving east against the stars is direct", url: "https://zh.wikipedia.org/wiki/%E9%A0%86%E8%A1%8C%E5%92%8C%E9%80%86%E8%A1%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:aries:
+    term: "Aries"
+    aliases: [ the Ram ]
+    short: "The first sign of the zodiac: ecliptic longitude 0 to 30 degrees. Traditionally called the Ram. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Aries covers ecliptic longitudes 0 to 30 degrees, the first of the twelve signs. The dictionary gives the name as the Latin word for a ram. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'aries' (Collins and Random House text): Aries, also called the Ram; the first sign of the zodiac; origin: the Latin word for a ram", url: "https://www.dictionary.com/browse/aries", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.aries is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:taurus:
+    term: "Taurus"
+    aliases: [ the Bull ]
+    short: "The second sign of the zodiac: ecliptic longitude 30 to 60 degrees. Traditionally called the Bull. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Taurus covers ecliptic longitudes 30 to 60 degrees, the second of the twelve signs. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'taurus' (Collins and Random House text): Taurus, also called the Bull; the second sign of the zodiac", url: "https://www.dictionary.com/browse/taurus", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.taurus is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:gemini:
+    term: "Gemini"
+    aliases: [ the Twins ]
+    short: "The third sign of the zodiac: ecliptic longitude 60 to 90 degrees. Traditionally called the Twins. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Gemini covers ecliptic longitudes 60 to 90 degrees, the third of the twelve signs. The dictionary gives the name as Latin *gemini*, the plural of *geminus*, twin. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'gemini' (Collins and Random House text): Gemini, also called the Twins; the third sign of the zodiac; origin: Latin gemini, the plural of geminus, twin", url: "https://www.dictionary.com/browse/gemini", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.gemini is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:cancer:
+    term: "Cancer"
+    aliases: [ the Crab ]
+    short: "The fourth sign of the zodiac: ecliptic longitude 90 to 120 degrees. Traditionally called the Crab. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Cancer covers ecliptic longitudes 90 to 120 degrees, the fourth of the twelve signs. The dictionary gives the name as the Latin word for a crab. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'cancer' (Collins and Random House text): Cancer, also called the Crab; the fourth sign of the zodiac; origin: the Latin word for a crab", url: "https://www.dictionary.com/browse/cancer", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.cancer is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:leo:
+    term: "Leo"
+    aliases: [ the Lion ]
+    short: "The fifth sign of the zodiac: ecliptic longitude 120 to 150 degrees. Traditionally called the Lion. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Leo covers ecliptic longitudes 120 to 150 degrees, the fifth of the twelve signs. The dictionary gives the name as the Latin word for a lion. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'leo' (Collins and Random House text): Leo, also called the Lion; the fifth sign of the zodiac; origin: the Latin word for a lion", url: "https://www.dictionary.com/browse/leo", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.leo is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:virgo:
+    term: "Virgo"
+    aliases: [ the Virgin ]
+    short: "The sixth sign of the zodiac: ecliptic longitude 150 to 180 degrees. Traditionally called the Virgin. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Virgo covers ecliptic longitudes 150 to 180 degrees, the sixth of the twelve signs. The dictionary gives the name as Latin *Virgo*, maiden or virgin. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'virgo' (Collins and Random House text): Virgo, also called the Virgin; the sixth sign of the zodiac; origin: Latin Virgo, maiden or virgin", url: "https://www.dictionary.com/browse/virgo", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.virgo is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:libra:
+    term: "Libra"
+    aliases: [ the Balance or the Scales ]
+    short: "The seventh sign of the zodiac: ecliptic longitude 180 to 210 degrees. Traditionally called the Balance or the Scales. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Libra covers ecliptic longitudes 180 to 210 degrees, the seventh of the twelve signs. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'libra' (Collins and Random House text): Libra, also called the Balance or the Scales; the seventh sign of the zodiac", url: "https://www.dictionary.com/browse/libra", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.libra is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:scorpio:
+    term: "Scorpio"
+    aliases: [ the Scorpion ]
+    short: "The eighth sign of the zodiac: ecliptic longitude 210 to 240 degrees. Traditionally called the Scorpion. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Scorpio covers ecliptic longitudes 210 to 240 degrees, the eighth of the twelve signs. The dictionary gives the name as Latin *Scorpio*, scorpion. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'scorpio' (Collins and Random House text): Scorpio, also called the Scorpion; the eighth sign of the zodiac; origin: Latin Scorpio, scorpion", url: "https://www.dictionary.com/browse/scorpio", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.scorpio is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:sagittarius:
+    term: "Sagittarius"
+    aliases: [ the Archer ]
+    short: "The ninth sign of the zodiac: ecliptic longitude 240 to 270 degrees. Traditionally called the Archer. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Sagittarius covers ecliptic longitudes 240 to 270 degrees, the ninth of the twelve signs. The dictionary gives the name as Latin *sagittarius*, archer. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'sagittarius' (Collins and Random House text): Sagittarius, also called the Archer; the ninth sign of the zodiac; origin: Latin sagittarius, archer", url: "https://www.dictionary.com/browse/sagittarius", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.sagittarius is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:capricorn:
+    term: "Capricorn"
+    aliases: [ the Goat ]
+    short: "The tenth sign of the zodiac: ecliptic longitude 270 to 300 degrees. Traditionally called the Goat. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Capricorn covers ecliptic longitudes 270 to 300 degrees, the tenth of the twelve signs. The dictionary gives the name as Latin *Capricornus*, a translation of the Greek for goat-horned. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'capricorn' (Collins and Random House text): Capricorn, also called the Goat; the tenth sign of the zodiac; origin: Latin Capricornus, a translation of the Greek for goat-horned", url: "https://www.dictionary.com/browse/capricorn", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.capricorn is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:aquarius:
+    term: "Aquarius"
+    aliases: [ the Water Bearer or Water Carrier ]
+    short: "The eleventh sign of the zodiac: ecliptic longitude 300 to 330 degrees. Traditionally called the Water Bearer or Water Carrier. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Aquarius covers ecliptic longitudes 300 to 330 degrees, the eleventh of the twelve signs. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'aquarius' (Collins and Random House text): Aquarius, also called the Water Bearer or Water Carrier; the eleventh sign of the zodiac", url: "https://www.dictionary.com/browse/aquarius", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.aquarius is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:pisces:
+    term: "Pisces"
+    aliases: [ the Fishes ]
+    short: "The twelfth sign of the zodiac: ecliptic longitude 330 to 360 degrees. Traditionally called the Fishes. In the tropical zodiac it is counted from the March equinox."
+    body: |
+      Pisces covers ecliptic longitudes 330 to 360 degrees, the twelfth of the twelve signs. The dictionary gives the name as Latin *pisces*, the plural of *piscis*, fish. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
+
+      A sign is a stretch of the ecliptic. It is not the constellation of the same name: because of the precession of the equinoxes, each division now holds the constellation west of the one it was named for.
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com, entry 'pisces' (Collins and Random House text): Pisces, also called the Fishes; the twelfth sign of the zodiac; origin: Latin pisces, the plural of piscis, fish", url: "https://www.dictionary.com/browse/pisces", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, equal houses: the zodiac is divided into 12 houses of 30 degrees each; section 2.8.1: in the tropical zodiac 0° Aries is fixed at the vernal point", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'zodiac' (Collins and Random House text): twelve divisions called signs; because of the precession of the equinoxes each division now contains the constellation west of the one it was named for", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.pisces is the app's own sign name" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:conjunction:
+    term: "Conjunction"
+    aliases: [ conjunct ]
+    short: "An aspect of 0 degrees: two bodies at the same ecliptic longitude, within the orb."
+    body: |
+      Conjunction is 0 degrees, the two bodies stand at the same ecliptic longitude. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 8 degrees. It is one of the five major aspects, also called the Ptolemaic aspects.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com, entry 'conjunction' (Collins and Random House text): Random House: bodies at the same celestial longitude; Collins: an exact aspect of 0° 'an orb of 8° being allowed'", url: "https://www.dictionary.com/browse/conjunction", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id conjunction, angle 0, kind major; orbs.yaml modern preset: orb 8" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:semi-sextile:
+    term: "Semi-sextile"
+    aliases: [ semisextile, duodecile ]
+    short: "An aspect of 30 degrees between two bodies along the ecliptic: a twelfth of the circle, half a sextile."
+    body: |
+      Semi-sextile is 30 degrees, a twelfth of the circle, half a sextile. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 2 degrees. It is a minor aspect, used only when Settings, Charts has Minor aspects switched on.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Wiktionary, entry 'semisextile': an aspect of planets a twelfth of a circle, thirty degrees, apart", url: "https://en.wiktionary.org/wiki/semisextile", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Astrological aspect' (a pointer to the literature, not a source of fact on its own): semisextile, or duodecile: 30 degrees, 1/12 of the ecliptic, half a sextile", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id semi-sextile, angle 30, kind minor; orbs.yaml modern preset: orb 2" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:semi-square:
+    term: "Semi-square"
+    aliases: [ semisquare, octile ]
+    short: "An aspect of 45 degrees between two bodies along the ecliptic: an eighth of the circle, half a square."
+    body: |
+      Semi-square is 45 degrees, an eighth of the circle, half a square. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 2 degrees. It is a minor aspect, used only when Settings, Charts has Minor aspects switched on.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Wiktionary, entry 'semisquare': an aspect made by two planets 45 degrees apart", url: "https://en.wiktionary.org/wiki/semisquare", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Astrological aspect' (a pointer to the literature, not a source of fact on its own): semisquare, or octile: 45 degrees, 1/8 of the ecliptic", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id semi-square, angle 45, kind minor; orbs.yaml modern preset: orb 2" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:sextile:
+    term: "Sextile"
+    aliases: [ sextil ]
+    short: "An aspect of 60 degrees between two bodies along the ecliptic: a sixth of the circle."
+    body: |
+      Sextile is 60 degrees, a sixth of the circle. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 5 degrees. It is one of the five major aspects, also called the Ptolemaic aspects.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com, entry 'sextile' (Collins and Random House text): sextile: the aspect or position of two heavenly bodies 60° distant from each other", url: "https://www.dictionary.com/browse/sextile", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id sextile, angle 60, kind major; orbs.yaml modern preset: orb 5" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:quintile:
+    term: "Quintile"
+    short: "An aspect of 72 degrees between two bodies along the ecliptic: a fifth of the circle."
+    body: |
+      Quintile is 72 degrees, a fifth of the circle. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 2 degrees. It is a minor aspect, used only when Settings, Charts has Minor aspects switched on.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com, entry 'quintile' (Collins and Random House text): quintile: two heavenly bodies one fifth of the zodiac, or 72°, apart", url: "https://www.dictionary.com/browse/quintile", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id quintile, angle 72, kind minor; orbs.yaml modern preset: orb 2" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:square:
+    term: "Square"
+    aliases: [ quartile ]
+    short: "An aspect of 90 degrees between two bodies along the ecliptic: a quarter of the circle."
+    body: |
+      Square is 90 degrees, a quarter of the circle. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 7 degrees. It is one of the five major aspects, also called the Ptolemaic aspects.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com, entry 'square' (Collins and Random House text): square (astrology): two heavenly bodies whose celestial longitudes differ by 90 degrees; Collins: an aspect of about 90°", url: "https://www.dictionary.com/browse/square", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Astrological aspect' (a pointer to the literature, not a source of fact on its own): the square, or quartile, is 90 degrees", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id square, angle 90, kind major; orbs.yaml modern preset: orb 7" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:trine:
+    term: "Trine"
+    aliases: [ trigon ]
+    short: "An aspect of 120 degrees between two bodies along the ecliptic: a third of the circle."
+    body: |
+      Trine is 120 degrees, a third of the circle. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 8 degrees. It is one of the five major aspects, also called the Ptolemaic aspects.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com, entry 'trine' (Collins and Random House text): trine: two planets distant 120° from each other, the third part of the zodiac; Collins: 'an orb of 8° being allowed'", url: "https://www.dictionary.com/browse/trine", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id trine, angle 120, kind major; orbs.yaml modern preset: orb 8" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:sesquiquadrate:
+    term: "Sesquiquadrate"
+    aliases: [ sesquisquare, trioctile ]
+    short: "An aspect of 135 degrees between two bodies along the ecliptic: three eighths of the circle, a square plus a semi-square."
+    body: |
+      Sesquiquadrate is 135 degrees, three eighths of the circle, a square plus a semi-square. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 2 degrees. It is a minor aspect, used only when Settings, Charts has Minor aspects switched on.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Wiktionary, entry 'sesquiquadrate': the aspect of two celestial bodies separated by 135°: a square (90°) plus a semisquare (45°)", url: "https://en.wiktionary.org/wiki/sesquiquadrate", accessed: "2026-11-08" }
+      - { cite: "English Wikipedia, 'Astrological aspect' (a pointer to the literature, not a source of fact on its own): sesquiquadrate, or trioctile: 3/8 of the ecliptic, 135 degrees", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id sesquiquadrate, angle 135, kind minor; orbs.yaml modern preset: orb 2" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:biquintile:
+    term: "Biquintile"
+    short: "An aspect of 144 degrees between two bodies along the ecliptic: two fifths of the circle, twice a quintile."
+    body: |
+      Biquintile is 144 degrees, two fifths of the circle, twice a quintile. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 2 degrees. It is a minor aspect, used only when Settings, Charts has Minor aspects switched on.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "English Wikipedia, 'Astrological aspect' (a pointer to the literature, not a source of fact on its own): biquintile: 2/5 of the ecliptic, 144 degrees", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com, entry 'quintile' (Collins and Random House text): quintile is 72°, one fifth of the zodiac; the biquintile is twice that", url: "https://www.dictionary.com/browse/quintile", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id biquintile, angle 144, kind minor; orbs.yaml modern preset: orb 2" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:quincunx:
+    term: "Quincunx"
+    aliases: [ inconjunct, quinduodecile ]
+    short: "An aspect of 150 degrees between two bodies along the ecliptic: five twelfths of the circle."
+    body: |
+      Quincunx is 150 degrees, five twelfths of the circle. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 3 degrees. It is a minor aspect, used only when Settings, Charts has Minor aspects switched on.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com, entry 'quincunx' (Collins and Random House text): Collins: 'an aspect of 150° between two planets'", url: "https://www.dictionary.com/browse/quincunx", accessed: "2026-11-08" }
+      - { cite: "Wiktionary, entry 'quincunx': an angle of five-twelfths of a circle, or 150°, between two objects", url: "https://en.wiktionary.org/wiki/quincunx", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id quincunx, angle 150, kind minor; orbs.yaml modern preset: orb 3" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:opposition:
+    term: "Opposition"
+    short: "An aspect of 180 degrees between two bodies along the ecliptic: half the circle, the bodies on opposite sides of the ecliptic."
+    body: |
+      Opposition is 180 degrees, half the circle, the bodies on opposite sides of the ecliptic. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 8 degrees. It is one of the five major aspects, also called the Ptolemaic aspects.
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com, entry 'opposition' (Collins and Random House text): Random House: two heavenly bodies whose celestial longitudes differ by 180°; Collins: 'an orb of 8° being allowed'", url: "https://www.dictionary.com/browse/opposition", accessed: "2026-11-08" }
+      - { cite: "Seshatlas built-in method pack methods/western-astrology 1.0.0, aspects.yaml: id opposition, angle 180, kind major; orbs.yaml modern preset: orb 8" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:placidus:
+    term: "Placidus"
+    aliases: [ Placidus houses, Placidus de Titis ]
+    short: "A house system whose cusps divide the arcs that points of the ecliptic travel between rising and culminating: the 11th and 12th cusps stand at two thirds and one third of that arc. The app's default."
+    body: |
+      The Swiss Ephemeris documentation says the system is named after the Italian monk Placidus de Titis, and that its cusps are defined by divisions of the semidiurnal and seminocturnal arcs. The 11th cusp is the point of the ecliptic that has completed 2/3 of its semidiurnal arc and the 12th the point that has completed 1/3. The 2nd cusp has completed 2/3 of its seminocturnal arc and the 3rd 1/3.
+
+      Chinese Wikipedia calls it the most widely used system in present Western astrology. It cannot be calculated beyond the polar circle; the app then shows Porphyry houses.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:koch, house-system:porphyry ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.1, Placidus: named after Placidus de Titis; cusps by divisions of semidiurnal and seminocturnal arcs; 11th cusp at 2/3 and 12th at 1/3 of the semidiurnal arc, 2nd at 2/3 and 3rd at 1/3 of the seminocturnal arc", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris programmer's documentation (swephprg.htm), section 15: Placidus cusps cannot be computed beyond the polar circle; Porphyry houses are returned", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md: option table: house_system placidus is the default; inside the polar circle (|latitude| above about 66.56) the library answers Porphyry" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): Placidus is the most widely used system in present Western astrology, assigned by time, valid between 66 degrees north and south", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:koch:
+    term: "Koch"
+    aliases: [ Koch houses, Geburtsorthäusersystem, GOH, birth place house system ]
+    short: "A house system named after the astrologer Walter Koch, built on horizon lines at different times: the time the Midheaven degree takes to reach the meridian is split in three."
+    body: |
+      The Swiss Ephemeris documentation says the system is called after the German astrologer Walter Koch, and that in German-speaking countries it is also called the *Geburtsorthäusersystem*, the birth place house system.
+
+      On its description, the cusps are horizon lines at different times: to find cusps 11 and 12, take the time the Midheaven degree needed to move from the horizon to the meridian, divide it into three, and see which ecliptic degree was on the horizon at each third.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:placidus, house-system:porphyry ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.2, Koch/GOH: named after Walter Koch; Geburtsorthäusersystem; cusps are horizon lines at different times (cusps 11 and 12 by thirds of the MC's rise)", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris programmer's documentation (swephprg.htm), section 15: Koch cusps cannot be computed beyond the polar circle; Porphyry houses are returned", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: Koch 'falls back to Porphyry inside the polar circle'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:whole-sign:
+    term: "Whole Sign"
+    aliases: [ Whole Sign houses, whole-sign ]
+    short: "A house system in which each house is one complete sign. The first house starts at the beginning of the sign that holds the Ascendant, so every cusp falls on 0 degrees of a sign."
+    body: |
+      The Swiss Ephemeris documentation says the method was used in Hellenistic astrology and is still used in Hindu astrology. Chinese Wikipedia calls it the oldest system. Because the houses follow the signs, Whole Sign cusps are multiples of 30 degrees, and the Ascendant lies somewhere inside the first house.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:equal ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, Whole Sign houses: the first house starts at the beginning of the sign of the Ascendant, each house covers a complete sign; used in Hellenistic astrology and still in Hindu astrology", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md: relations tested: Whole Sign cusp 1 = 0° of the Ascendant's sign, all cusps multiples of 30" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): Whole Sign: each sign corresponds to one house; the oldest system", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:equal:
+    term: "Equal"
+    aliases: [ Equal houses, Equal House System ]
+    short: "A house system of twelve houses of 30 degrees each, counted from the exact degree of the Ascendant. The first cusp is the Ascendant itself."
+    body: |
+      The Swiss Ephemeris documentation lists several equal systems. The one in this app is Equal houses from the Ascendant: the zodiac is divided into 12 houses of 30 degrees starting from the Ascendant. Other equal systems start from the Midheaven plus 90 degrees, centre the first house on the Ascendant, or start at 0 degrees Aries.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:whole-sign ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.5, Equal Systems: '1. Equal houses from Ascendant': the zodiac is divided into 12 houses of 30 degrees each starting from the Ascendant; the other equal variants", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md: option table: equal (from the Ascendant); relation tested: Equal = Asc + 30k" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:porphyry:
+    term: "Porphyry"
+    aliases: [ Porphyry houses, Porphyrius ]
+    short: "A house system that cuts each quarter of the ecliptic, between the Ascendant, Midheaven, Descendant and IC, into three equal parts. It also stands in when Placidus or Koch cannot be calculated."
+    body: |
+      The Swiss Ephemeris documentation describes it as a trisection of each quadrant into three equal parts on the ecliptic. Houses therefore differ in size when the quadrants do.
+
+      Inside the polar circle the Swiss Ephemeris returns Porphyry cusps in place of Placidus or Koch, and the chart notes that Porphyry was used.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:placidus, house-system:koch ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.6, '1. Porphyry Houses': each quadrant is trisected in three equal parts on the ecliptic", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst, Swiss Ephemeris programmer's documentation (swephprg.htm), section 15: beyond the polar circle swe_houses() switches to Porphyry houses, each quadrant divided into three equal parts", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: Porphyry; 'Porphyry houses are shown instead' inside the polar circle" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:regiomontanus:
+    term: "Regiomontanus"
+    aliases: [ Regiomontanus houses, Johannes Müller ]
+    short: "A house system that divides the celestial equator into twelve equal arcs and carries the divisions to the ecliptic along great circles through the north and south points of the horizon."
+    body: |
+      The Swiss Ephemeris documentation says the equator is divided into 12 equal parts and great circles are drawn through these divisions and the north and south points on the horizon; where these circles meet the ecliptic are the house cusps. It says the system is named after Johannes Müller, called Regiomontanus after his home town, Königsberg.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:campanus ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.3, Regiomontanus: named after Johannes Müller of Königsberg; the equator divided into 12 equal parts, great circles through the divisions and the north and south points of the horizon", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: Regiomontanus 'cuts the celestial equator into twelve equal arcs and projects them onto the ecliptic'" }
+      - { cite: "Chinese Wikipedia, '天宫图' (simplified view; usage only): Regiomontanus: the celestial equator is divided into 12 and projected onto the ecliptic with the north and south horizon points as axis", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:campanus:
+    term: "Campanus"
+    aliases: [ Campanus houses, Giovanni di Campani ]
+    short: "A house system that divides the vertical circle from east to west into twelve equal arcs and carries the divisions to the ecliptic along great circles through the horizon's north and south points."
+    body: |
+      The Swiss Ephemeris documentation says the vertical great circle from east to west is divided into 12 equal parts and great circles are drawn through these divisions and the north and south points on the horizon; their intersections with the ecliptic are the house cusps. It says the system is named after Giovanni di Campani.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:regiomontanus ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.4, Campanus: named after Giovanni di Campani; the vertical great circle from east to west divided into 12 equal parts; great circles through the divisions and the north and south points of the horizon", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: Campanus cuts the prime vertical (the circle through east, west and the zenith) into twelve equal arcs and projects them onto the ecliptic" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:topocentric:
+    term: "Topocentric"
+    aliases: [ Polich-Page, Polich/Page, Topocentric houses ]
+    short: "A house system, also called Polich-Page, close to Placidus except at high latitudes: the tangent of the polar height of the 11th cusp is the tangent of the latitude over three."
+    body: |
+      The Swiss Ephemeris documentation gives the construction: the tangent of the polar height of the 11th house is the tangent of the geographic latitude divided by 3, and two thirds of that is taken for the 12th house cusp. It adds that the cusps are close to Placidus except at high latitudes, and that the system also works beyond the polar circles. The name Topocentric is the one used in the app's list; the documentation notes the system is not more tied to the birth place than the others.
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:placidus ]
+    sources:
+      - { cite: "Astrodienst, Swiss Ephemeris documentation (swisseph.htm), section 6.2.10, the Polich-Page ('topocentric') system: tangent of the 11th house's polar height is tangent of latitude / 3 (2/3 of it for the 12th); close to Placidus except at high latitudes; works beyond the polar circles", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts: Settings, Charts: 'Polich-Page: a time-based system close to Placidus that uses the birth place on the Earth's surface rather than the Earth's centre'" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

@@ -1,0 +1,1116 @@
+# 西方占星术语表（简体中文）。每一条只说一个词指什么、怎样计算，不说星座、行星、宫位或相位的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草，用词参考中文资料和 Seshatlas 界面已用的词，不是英文逐字翻译。全部为草稿，待人工审定。
+# 译法尚未统一的词，已记入 docs/WORDING-REVIEW.md 供主人审阅（见 docs/handoffs/m84b-western-status.md）。
+schema: seshatlas/guide-terms/v1
+guide: western-astrology-glossary
+locale: zh-CN
+terms:
+  western-astrology:natal-chart:
+    term: "本命盘"
+    aliases: [ 出生星盘, 星盘, 天宫图, natal chart, birth chart ]
+    short: "按出生的时刻和地点，画出太阳、月亮、行星和黄道十二星座位置的图。这里由记录下来的出生资料计算而成，不是解读。"
+    body: |
+      中文维基百科把天宫图的计算说成：先按地点的经纬度把时间换算成恒星时，查得天体与星座的位置，换算成该地所见的相对天空位置，最后用某一种宫位系统划分十二宫。界面里说“本命盘”，指按出生资料算出的这样一张盘。
+
+      宫位和四轴还需要带坐标的出生地，整张盘需要已知的出生时间。缺少任何一项，Seshatlas 都明说，也不替人猜一个。
+    see: [ western-astrology:house, western-astrology:transit, western-astrology:ephemeris ]
+    sources:
+      - { cite: "Dictionary.com 词条 horoscope（含 Collins 与 Random House 文字）：horoscope 的星图义：显示行星与黄道十二宫位置的天象图，即某一时间和地点的行星、太阳、月亮等位置图", url: "https://www.dictionary.com/browse/horoscope", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 natal（含 Collins 与 Random House 文字）：natal：与出生有关的", url: "https://www.dictionary.com/browse/natal", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：“本命盘需要已知的出生时间”；宫位需要带坐标的出生地；Seshatlas 不替人猜出生时间" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：把时间换算成恒星时、查得天体与星座位置、再用宫位系统划分十二宫的计算顺序", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ecliptic:
+    term: "黄道"
+    aliases: [ ecliptic, 黄道面 ]
+    short: "太阳在一年中相对恒星背景的视路径，这个大圆就是地球轨道面与天球相交的圆。星座和黄经都沿着它量度。"
+    body: |
+      黄道与天球赤道的夹角约为 23.45°（中文维基百科写作约 23.5°）。月亮和行星都在黄道附近运行，所以黄道带是在黄道两侧各约 8° 的范围内划出的。
+
+      西方星盘的最外圈就是黄道，十二星座依次排在上面，宫头也是黄道上的点（见“宫位制”）。
+    see: [ western-astrology:zodiac, western-astrology:ecliptic-longitude, western-astrology:house-system ]
+    sources:
+      - { cite: "Dictionary.com 词条 ecliptic（含 Collins 与 Random House 文字）：太阳一年视路径所在的大圆；与天球赤道夹角 23.45°；十二宫和十二星座沿黄道排列", url: "https://www.dictionary.com/browse/ecliptic", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：黄道带是黄道两侧各约 8° 的带，月亮和行星在其中运行", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「黄道」（简体视图；仅作用词参考）：黄道是太阳在天球上的视路径，也是地球轨道面；黄赤交角约 23.5°", url: "https://zh.wikipedia.org/wiki/%E9%BB%84%E9%81%93", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：星盘最外面的圆圈可认为是黄道在天球上的投影；黄道投影被人为分成十二宫位", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ecliptic-longitude:
+    term: "黄经"
+    aliases: [ ecliptic longitude, celestial longitude ]
+    short: "沿黄道量度的位置，单位是度，从 0° 到 360°，由春分点起向东计。星盘把它写成“某星座的几度”。"
+    body: |
+      黄经由春分点起由西向东量度，范围是 0° 至 360°。
+
+      一个星座占 30°，所以黄经 95° 就是第四个星座巨蟹座的 5°（巨蟹座从 90° 起）。星盘表格里的“在星座内的度数”就是这个数。恒星黄道的盘先要从回归黄经里减去岁差值。
+    see: [ western-astrology:equinox, western-astrology:sign, western-astrology:ayanamsa ]
+    sources:
+      - { cite: "Dictionary.com 词条 celestial-longitude（含 Collins 与 Random House 文字）：celestial longitude（黄经），也称 ecliptic longitude：沿黄道由春分点（0°）向东量度，单位是度", url: "https://www.dictionary.com/browse/celestial-longitude", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts：BodyPosition：黄经取当日黄道（回归，选恒星时为恒星），范围 [0, 360)；星座内度数范围 [0, 30)" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.1 节：恒星位置 = 回归位置 − 岁差值（ayanamsha）", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「黄道坐标系」（简体视图；仅作用词参考）：黄经：由春分点起由西向东量度，0° 至 360°", url: "https://zh.wikipedia.org/wiki/%E9%BB%84%E9%81%93%E5%9D%90%E6%A0%87%E7%B3%BB", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:equinox:
+    term: "春分点"
+    aliases: [ 三月分点, 白羊宫第一点, vernal equinox, vernal point ]
+    short: "太阳沿黄道由南向北穿过天球赤道的那一点，约在 3 月 21 日前后。回归黄道的 0° 白羊座从这里起算。"
+    body: |
+      春分点也叫白羊宫第一点，在天球坐标系里用作参考点。黄道与天球赤道有两个交点，另一个是秋分点，与它相距 180°。
+
+      由于岁差，春分点相对恒星缓慢移动，所以现在春分点已不在白羊座的星群里。
+    see: [ western-astrology:tropical, western-astrology:precession, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 equinox（含 Collins 与 Random House 文字）：equinox（分点）：太阳穿过地球赤道面，昼夜约等长，约在 3 月 21 日和 9 月 22 日", url: "https://www.dictionary.com/browse/equinox", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 ecliptic（含 Collins 与 Random House 文字）：科学释义：黄道在春分点和秋分点穿过天球赤道", url: "https://www.dictionary.com/browse/ecliptic", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.1 节：春分点是太阳在春分时的位置；回归黄道把 0° 白羊座固定在这里", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「春分点」（简体视图；仅作用词参考）：春分点又称白羊宫第一点，是天球赤道穿过黄道的两个点之一，用作天球坐标的参考点；另一个点与它相距 180°", url: "https://zh.wikipedia.org/wiki/%E6%98%A5%E5%88%86%E7%82%B9", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:precession:
+    term: "岁差"
+    aliases: [ 分点岁差, precession, 地轴进动 ]
+    short: "地球自转轴指向的缓慢变化，使春分点沿黄道每年向西移约 50 角秒，即约 71.6 年移 1°。回归黄道与恒星黄道因此逐渐分开。"
+    body: |
+      中文维基百科写道，地球岁差的周期约 25,722 年，春分点每年约向西移 51 角秒；“岁差”一词出自《宋书》“冬至所在，岁岁微差”。
+
+      Swiss Ephemeris 的文档给出每 71.6 年 1°，并说约 1500 至 2000 年前两种黄道几乎重合，如今相差已超过 20°。
+
+      注意：界面里的“岁差值”指的是 ayanamsa，即两种黄道的差值，见该条。
+    see: [ western-astrology:tropical, western-astrology:sidereal, western-astrology:ayanamsa ]
+    sources:
+      - { cite: "Dictionary.com 词条 precession（含 Collins 与 Random House 文字）：岁差（分点岁差）：春分点和秋分点沿黄道的缓慢西移，源于地轴的进动", url: "https://www.dictionary.com/browse/precession", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.1 节：岁差每 71.6 年 1°；两种黄道约 1500 至 2000 年前几乎重合，如今相差超过 20°", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「岁差」（简体视图；仅作用词参考）：岁差周期约 25,722 年，春分点每年约西移 51″；名称出自《宋书·历下》", url: "https://zh.wikipedia.org/wiki/%E5%B2%81%E5%B7%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:zodiac:
+    term: "黄道带"
+    aliases: [ zodiac, 黄道, 黄道十二宫 ]
+    short: "黄道两侧各约 8° 的天空带，太阳、月亮和行星都在其中运行。占星把它等分成十二段，就是黄道十二星座。"
+    body: |
+      中文维基百科说，zodiac 一词源自拉丁语，又来自希腊语 ζῳδιακὸς κύκλος，原意是“动物圈”。
+
+      在天文学里，黄道带是一条天空带；在占星里，它是沿黄道排列的十二星座。界面的“黄道”设置有两种取法，决定这一圈从哪里起算：回归黄道和恒星黄道。
+
+      注意：Seshatlas 的设置项把 Zodiac 写作“黄道”，但严格说它指的是黄道带。
+    see: [ western-astrology:sign, western-astrology:tropical, western-astrology:sidereal, western-astrology:ecliptic ]
+    sources:
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：沿黄道两侧各约 8° 的假想带，占星把它等分为十二段，称为星座（sign）", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：“黄道”设置提供“回归黄道”和“恒星黄道”两项" }
+      - { cite: "中文维基百科「黄道带」（简体视图；仅作用词参考）：黄道带是占星把黄道划分出的十二个均等区域；zodiac 源自希腊语 ζῳδιακὸς κύκλος，意为“动物圈”", url: "https://zh.wikipedia.org/wiki/%E9%BB%84%E9%81%93%E5%B8%A6", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:sign:
+    term: "星座"
+    aliases: [ 黄道十二宫, 黄道十二星座, sign, zodiac sign ]
+    short: "黄道带的十二等份之一，每份 30°，由白羊座 0° 起依序计数。星座是黄道上的一段，不是同名的那片星群。"
+    body: |
+      十二星座依序是：白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、水瓶、双鱼。各星座以曾经位于其中的星群命名；由于岁差，如今落在各段里的星群已是它西边的那一个。
+
+      回归黄道从春分点起数。
+    see: [ western-astrology:zodiac, western-astrology:tropical, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座（sign），各以曾位于其中的星群命名；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每宫 30° 的十二宫；整宫制每宫覆盖一个完整的星座", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道带上人为划分的十二个均等区域，以数学方式分为十二个 30° 的扇区，从春分点开始", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:tropical:
+    term: "回归黄道"
+    aliases: [ tropical zodiac, tropical, 回归黄道带 ]
+    short: "把起点 0° 白羊座固定在春分点上的黄道，星座因此与季节相连。这是西方占星通常用的黄道，也是 Seshatlas 的默认。"
+    body: |
+      Swiss Ephemeris 的文档说，西方占星多用回归黄道，而且与恒星黄道的起点不同，它的定义在占星师中没有争议。中文维基百科说，印度占星术用恒星黄道。
+
+      春分点相对恒星移动，所以回归黄道的星座逐渐偏离它们得名的星群。
+    see: [ western-astrology:sidereal, western-astrology:equinox, western-astrology:precession, western-astrology:ayanamsa ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.1 节：西方占星多用回归黄道，把 0° 白羊座固定在春分点；这个定义在占星师中无人质疑", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：“回归黄道”：星座与季节相连，通常的西方黄道" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md：选项表：zodiac 默认 tropical" }
+      - { cite: "中文维基百科「印度占星術」（简体视图；仅作用词参考）：现代西洋占星术沿用“回归黄道”（Tropical Zodiac），印度占星术用“恒星黄道”", url: "https://zh.wikipedia.org/wiki/%E5%8D%B0%E5%BA%A6%E5%8D%A0%E6%98%9F%E8%A1%93", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：十二个 30° 的扇区从春分点开始", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:sidereal:
+    term: "恒星黄道"
+    aliases: [ sidereal zodiac, sidereal, 恒星黄道带 ]
+    short: "起点相对恒星固定、而不是固定在春分点的黄道。恒星位置等于回归位置减去岁差值，所以如今两者相差超过 20°。"
+    body: |
+      Swiss Ephemeris 的文档说，恒星占星有西方和东方两个传统；占星师对起点应在天空何处意见不一，因此有许多种岁差值（ayanamsa）。印度占星师多用拉希里，西方恒星传统多用法根-布拉德利。
+
+      在 Seshatlas 里，恒星黄道需要瑞士星历。瑞士星历没有运行时，这张盘不显示，而不是用回归黄道冒充。
+    see: [ western-astrology:tropical, western-astrology:ayanamsa, western-astrology:ayanamsa-lahiri, western-astrology:ayanamsa-fagan-bradley ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.1 节：恒星位置由回归位置减去岁差值（ayanamsha）得出；两种黄道如今相差超过 20°；恒星占星师对起点意见不一", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：“恒星黄道”需要瑞士星历，“绝不会用回归黄道的盘冒充恒星黄道”" }
+      - { cite: "中文维基百科「印度占星術」（简体视图；仅作用词参考）：印度占星术采用“恒星黄道”（Sidereal Zodiac）", url: "https://zh.wikipedia.org/wiki/%E5%8D%B0%E5%BA%A6%E5%8D%A0%E6%98%9F%E8%A1%93", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa:
+    term: "岁差值（ayanamsa）"
+    aliases: [ ayanamsa, ayanamsha, 岁差值, 阿亚纳姆萨, 阿亚纳姆沙 ]
+    short: "算恒星黄经时从回归黄经里减去的角度，即两种黄道在某个日期的差值。有多种定义，Seshatlas 提供六种。"
+    body: |
+      Swiss Ephemeris 的文档把规则写成：恒星位置 = 回归位置 − 岁差值，并说该梵文词由 ayanam（太阳的行程、半年）和 amsa（部分）合成。它列出四十多种定义。
+
+      数值随日期缓慢增长，速度即岁差的速率。各种定义的差别在于把恒星黄道的零点放在哪里，所以位置乃至星座都可能随之不同。恒星盘记下出生时减去的岁差值。
+
+      注意：Seshatlas 界面把 ayanamsa 译作“岁差值”；中文维基百科音译为“阿亚纳姆萨”。汉语里的“岁差”另指地轴进动（见“岁差”）。
+    see: [ western-astrology:sidereal, western-astrology:precession, western-astrology:ayanamsa-lahiri, western-astrology:ayanamsa-fagan-bradley ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.1 节：公式 恒星位置 = 回归位置 − 岁差值；梵文 ayanāṃśaḥ 由 ayanam（太阳的行程、半年）和 aṃśaḥ（部分）合成；共四十多种", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：岁差值“决定恒星黄道从哪里起算”；星盘细节写明“出生时减去 …°”" }
+      - { cite: "中文维基百科「黄道带」（简体视图；仅作用词参考）：恒星坐标系考虑了阿亚纳姆萨（梵语 Ayanāṃśa，即岁差），ayana 意为“过境”或“运动”，amsa 意为“小部分”", url: "https://zh.wikipedia.org/wiki/%E9%BB%84%E9%81%93%E5%B8%A6", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-lahiri:
+    term: "拉希里（Lahiri，Chitrapaksha）"
+    aliases: [ 拉希里, Lahiri, Chitrapaksha, 拉希里岁差值 ]
+    short: "把恒星黄道的零点同角宿一（Spica，梵文 Citra）联系起来的岁差值，由 Indian Calendar Reform Committee（ICRC）定为 1956 年 3 月 21 日 23°15′。选恒星黄道时，Seshatlas 默认用它。"
+    body: |
+      据 Swiss Ephemeris 的文档，ICRC 宣布 1956 年 3 月 21 日的值为 23°15′，并把以角宿一为基准的岁差值定为印度标准。名称来自加尔各答的天文学家兼占星师 Nirmala Chandra Lahiri，他是 ICRC 的成员。文档列出几种略有差别的拉希里定义，Seshatlas 用的是该库的标准一种。
+
+      文档还说，印度占星师及其西方追随者多用这种岁差值。
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal, western-astrology:ayanamsa-true-citra ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.5 节“角宿一传统与拉希里岁差值”：历法改革委员会定的值为 1956 年 3 月 21 日 23°15′；以 N. C. Lahiri 命名；有几种变体；第 2.8.1 节：印度占星师多用", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts：选项解析：ayanamsa 默认值为 lahiri" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘的岁差值列表含“拉希里（Lahiri，Chitrapaksha）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-fagan-bradley:
+    term: "法根-布拉德利（Fagan-Bradley）"
+    aliases: [ 法根-布拉德利, Fagan-Bradley, Fagan/Bradley ]
+    short: "西方恒星传统用的岁差值：1950 年 1 月 1 日为 24°02′31.36″，此时角宿一在处女座 29°06′05″。以 Cyril Fagan 和 Donald Bradley 命名。"
+    body: |
+      据 Swiss Ephemeris 的文档，Cyril Fagan 把角宿一放在古巴比伦黄道的处女座 29° 附近，Donald Bradley 则认定春分点的恒星经度应按角宿一在处女座 29°06′05″ 来算。二人把结果定义为“synetic vernal point”。
+
+      文档还说，西方恒星传统多用这种岁差值。
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal, western-astrology:ayanamsa-lahiri ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.2 节“巴比伦传统与 Fagan/Bradley 岁差值”：1950 年 1 月 1 日 24°02′31.36″，角宿一在处女座 29°06′05″；第 2.8.1 节：西方恒星传统多用", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘的岁差值列表含“法根-布拉德利（Fagan-Bradley）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-raman:
+    term: "拉曼（Raman）"
+    aliases: [ 拉曼, Raman, B. V. Raman ]
+    short: "以印度占星师 B. V. Raman 命名的岁差值。Raman 自己说它在公元 389 年为零。Swiss Ephemeris 的文档还转述了另一种推导，来自 Bhaskara II。"
+    body: |
+      据 Swiss Ephemeris 的文档，这种岁差值为 Bangalore Venkata Raman 所用，他在《Hindu Predictive Astrology》里提到岁差值为零的年份是公元 389 年。
+
+      文档还转述了另一种推导：据 Chandra Hari 所说（未给出出处），中世纪天文学家 Bhaskara II 曾设 1183 年的岁差值为 11°。两种说法并列，文档没有取舍。
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.9 节“3) Raman 岁差值”：B. V. Raman 所用，他提到零岁差值之年为公元 389 年；另一种推导是经 Chandra Hari 转述的 1183 年 11°（Bhaskara II），未给出出处", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘的岁差值列表含“拉曼（Raman）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-krishnamurti:
+    term: "克里希那穆提（KP）"
+    aliases: [ 克里希那穆提, KP, Krishnamurti, KP 岁差值 ]
+    short: "以印度占星师 K. S. Krishnamurti 命名的岁差值，与拉希里只差 4 至 5 角分。瑞士星历库里的这一种取自他发表的数表：1900 年 1 月 1 日为 22.363889°。"
+    body: |
+      Swiss Ephemeris 的文档提供两种克里希那穆提岁差值：一种由他所说的“公元 291 年岁差值为零”推出；另一种是他发表的数表所对应的值，Seshatlas 用的是后者。文档说它由 Graham Dawson 为 Solar Fire 提供，他又是从 Robert Hand 的 Nova 程序得来，更早的出处不详。
+
+      文档还指出，Krishnamurti 对自己的岁差值定义得并不精确。
+    see: [ western-astrology:ayanamsa, western-astrology:ayanamsa-lahiri, western-astrology:sidereal ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.6 节“Krishnamurti 岁差值”：两种变体；“5)”取自其数表，1900 年 1 月 1 日 22.363889；与拉希里相差 4 至 5 角分", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md：选项表：克里希那穆提对应 Swiss 的 SE_SIDM_KRISHNAMURTI（5）" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘的岁差值列表含“克里希那穆提（KP）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-j2000:
+    term: "J2000"
+    aliases: [ J2000.0, 2000 年春分点 ]
+    short: "不是传统的黄道，而是一个固定的参考：位置按 2000 年 1 月 1 日 12:00（TT）的春分点来表示，而不是按当日的春分点。天文数据常这样给出。"
+    body: |
+      Swiss Ephemeris 的文档把 J2000 列为预定义的恒星模式之一，用于标准分点（另外两个是 J1900 和 B1950）。文档说明位置可以按任何一个分点来表示，把占星数据同按标准分点给出的天文数据对照时很有用。
+    see: [ western-astrology:ayanamsa, western-astrology:sidereal, western-astrology:precession ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.13 节：位置可按任一分点表示；预定义恒星模式 18) J2000、19) J1900、20) B1950；J2000 即 2000 年 1 月 1 日 12:00（TT）", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘的岁差值列表含 J2000" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ayanamsa-true-citra:
+    term: "真角宿一（True Citra，角宿一在天秤 0°）"
+    aliases: [ 真角宿一, True Citra, True Chitrapaksha ]
+    short: "让角宿一（Spica，梵文 Citra）在每个日期都恰好位于天秤座 0° 的岁差值：不用固定的起始值，而是减去角宿一自己的回归位置。"
+    body: |
+      Swiss Ephemeris 的文档解释了它与通常做法的不同。岁差值通常是定在某一历元的固定差值，但角宿一有自行，任何固定差值都不能让它恰好停在 180°。这里改为算出该日期角宿一的回归位置，再从天体的回归位置里减去它。
+    see: [ western-astrology:ayanamsa, western-astrology:ayanamsa-lahiri, western-astrology:sidereal ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.5 节“27) True Chitrapaksha 岁差值”：角宿一始终恰在黄经 180°（天秤 0°）；方法是减去该日期角宿一的回归位置", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘的岁差值列表含“真角宿一（True Citra，角宿一在天秤 0°）”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:house:
+    term: "宫位"
+    aliases: [ 宫, 十二宫, house ]
+    short: "星盘里天空的十二个分区之一，从第一宫头起按逆时针编为 1 至 12 宫。十二条分界线（宫头）落在哪里，由宫位制决定。"
+    body: |
+      中文维基百科说，黄道投影被人为分成十二宫位，从上升点逆时针方向为第一宫；在纬度不太高的地区，每宫一般占 30° 左右。
+
+      星座和天体的位置不随宫位制改变，改变的只是分界线。宫位需要带坐标的出生地，在 Seshatlas 里还需要瑞士星历。
+    see: [ western-astrology:house-system, western-astrology:cusp, angle:ascendant ]
+    sources:
+      - { cite: "Dictionary.com 词条 house（含 Collins 与 Random House 文字）：house（占星义）：黄道的十二个分区之一（Collins）", url: "https://www.dictionary.com/browse/house", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 程序员文档》(swephprg.htm)，第 16 节 swe_house_pos：除高克兰扇区外，各宫位制的宫头都按逆时针编号", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：各宫位制的差别在于十二宫分界（宫头）的位置，行星和星座不变；宫位需要带坐标的出生地和瑞士星历" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：黄道投影被人为分成十二宫位，从上升点逆时针方向为第一宫；纬度不太高的地区每宫一般占 30 度左右", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:cusp:
+    term: "宫头"
+    aliases: [ 宫位分界, cusp, house cusp ]
+    short: "一个宫位开始的那条分界线，用黄道上的一点表示。一张盘有十二个宫头。这个词也指一个星座结束、下一个星座开始的那一点。"
+    body: |
+      词典把占星里的 cusp 定义为宫位之间或黄道星座之间的任何分界。
+
+      第一个宫头落在哪里，取决于所用的宫位制：等宫制从上升点算起，第一宫头就是上升点；整宫制的第一宫头是上升点所在星座的起点。星盘表格给出每个宫头所在的星座和星座内的度数。
+    see: [ western-astrology:house, western-astrology:house-system, angle:ascendant ]
+    sources:
+      - { cite: "Dictionary.com 词条 cusp（含 Collins 与 Random House 文字）：cusp（占星义）：宫位之间或黄道星座之间的任何分界", url: "https://www.dictionary.com/browse/cusp", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：等宫制从上升点起算；整宫制第一宫从上升点所在星座的起点开始", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：星盘表格的“宫头星座”和“宫头在星座内的度数”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:house-system:
+    term: "宫位制"
+    aliases: [ 宫位系统, 分宫制, house system ]
+    short: "把天空分成十二个宫位的方法，即决定十二个宫头落在哪里。Seshatlas 提供八种：普拉西德、科赫、整宫、等宫、波菲利、雷格蒙塔努斯、坎帕努斯和站心。"
+    body: |
+      各制划分的对象不同：等宫、整宫和波菲利沿黄道划分；雷格蒙塔努斯把天球赤道平分为十二份，坎帕努斯平分东西向的垂直圈；普拉西德和科赫以黄道上各点穿越天空所需的时间为基础。
+
+      普拉西德和科赫在极圈内无法计算，此时瑞士星历给出波菲利宫位，星盘也注明。
+    see: [ house-system:placidus, house-system:whole-sign, house-system:equal, western-astrology:house ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2 节“占星宫位制”：普拉西德按半弧；科赫按不同时刻的地平线；雷格蒙塔努斯平分赤道；坎帕努斯平分东西向垂直圈；等宫、整宫、波菲利沿黄道", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 程序员文档》(swephprg.htm)，第 15 节：普拉西德和科赫宫头在极圈以外无法计算，swe_houses() 改用波菲利宫位", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘提供八种宫位制；极圈内改用波菲利时，星盘会注明" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：宫位制有多种分法：整宫制、均分制、阿卡比特司、雷格蒙塔努斯、普拉西德、科赫；普拉西德适用于南北纬 66 度之间", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:orb:
+    term: "容许度"
+    aliases: [ 容许度（orb）, 容限, orb ]
+    short: "两个天体之间的角度与某个相位的精确角度最多可以相差多少度，仍算作这个相位。Seshatlas 的容许度范围是 0° 至 30°。"
+    body: |
+      例如四分相的精确角度是 90°。容许度为 7° 时，相距 83° 到 97° 的两个天体就构成四分相。容许度越大，找到的相位越多。Collins 词典例如给出合相的容许度为 8°。
+
+      设置·星盘里有三个来自排盘资料包的容许度预设：现代（每种相位一个容许度，对所有天体相同）、传统（每个天体一个完整容许度，按半容许度合算）和紧密。单个容许度也可以改。
+    see: [ western-astrology:aspect, western-astrology:moiety ]
+    sources:
+      - { cite: "Dictionary.com 词条 orb（含 Collins 与 Random House 文字）：orb（占星义）：相位在偏离精确角度多少度之内仍然有效", url: "https://www.dictionary.com/browse/orb", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 conjunction（含 Collins 与 Random House 文字）：Collins：合相，精确相位 0°，允许容许度 8°", url: "https://www.dictionary.com/browse/conjunction", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：容许度范围 0 至 30；预设为现代、传统（利利半容许度）、紧密" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，orbs.yaml 的现代预设：四分相 7，合相、对分相、三分相 8，六分相 5" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：容许度（orb）：与精确相位基准的偏移值，例如 92° 的火星与金星构成容许度 2° 的四分相", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:moiety:
+    term: "半容许度"
+    aliases: [ 半容许度（moiety）, moiety, 利利半容许度 ]
+    short: "一个容许度的一半。按传统做法，两个天体距精确角度不超过各自容许度的一半之和，就构成相位。"
+    body: |
+      William Lilly 的《Christian Astrology》（1647）写道，一个天体可得到自己容许度的一半，再加上对方容许度的一半。他的例子是把太阳容许度的一半 7°30′ 同月亮的一半 6° 相加，得 13°30′。
+
+      Seshatlas 的“传统”预设依照利利的容许度表：每个天体有一个完整的容许度，例如太阳 15°、月亮 12°，表中没有列出的天体取 5°。
+    see: [ western-astrology:orb, western-astrology:aspect ]
+    sources:
+      - { cite: "Dictionary.com 词条 moiety（含 Collins 与 Random House 文字）：moiety：一半", url: "https://www.dictionary.com/browse/moiety", accessed: "2026-11-08" }
+      - { cite: "William Lilly《Christian Astrology》（伦敦，1647 年，Internet Archive 扫描本）：第 107、110 页（论泛相位与分离）：每个入相位的行星可得自己容许度的一半和对方容许度的一半；日月的一半 7°30′ 与 6° 合 13°30′", url: "https://archive.org/details/bim_early-english-books-1641-1700_christian-astrology-_lilly-william_1647", accessed: "2026-11-08", quote: "halfe his owne orbs and halfe the orbs of that Planet from whom", quote_license: public-domain }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，orbs.yaml 的传统预设：太阳 15、月亮 12、土星 9、木星 9、火星 7、金星 7、水星 7，其余 5，按利利的半容许度合算" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:transit:
+    term: "过运"
+    aliases: [ 行运, transit, 过运行星 ]
+    short: "一颗行星经过黄道上某一点，占星里通常指经过出生盘中某个天体所在的位置。Seshatlas 的过运视图把某一天的天空同本命盘对照。"
+    body: |
+      词典把占星里的 transit 定义为行星经过十二宫之一，或经过他人出生盘中另一颗行星所在的位置。
+
+      在 Seshatlas 里，过运表格列出所选日期的行星，以及过运天体与本命天体形成的相位。已算出本命宫位时，过运天体也标出所在的本命宫。
+    see: [ western-astrology:natal-chart, western-astrology:aspect, western-astrology:house ]
+    sources:
+      - { cite: "Dictionary.com 词条 transit（含 Collins 与 Random House 文字）：transit（占星义）：行星经过十二宫之一，或经过他人出生盘中另一颗行星所在的位置", url: "https://www.dictionary.com/browse/transit", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.8.13 节：占星里的行运是行星经过出生盘中某个位置", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：星盘标题“{date} 的行星位置”和“行星过运与本命盘的相位”；排盘代码给过运天体 natal_house" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:ephemeris:
+    term: "星历"
+    aliases: [ 星历表, 瑞士星历, Swiss Ephemeris, ephemeris ]
+    short: "记录天体在一系列日期的位置的表。Seshatlas 用瑞士星历计算西方星盘；瑞士星历没有运行时，改用功能较少的内置天文库。"
+    body: |
+      瑞士星历（Swiss Ephemeris）由 Astrodienst 提供，是一套为占星师等人准备的天文计算函数，核心是对 JPL 星历 DE431 的压缩。1800 至 2399 年的数据文件随服务器一起提供。
+
+      有了它，星盘才能有宫位、月交点、黑月莉莉丝、凯龙星和恒星黄道。内置的天文库只有行星，没有宫位，也没有恒星黄道。星盘写明用的是哪一个。
+    see: [ western-astrology:sidereal, western-astrology:house-system, point:lilith ]
+    sources:
+      - { cite: "Dictionary.com 词条 ephemeris（含 Collins 与 Random House 文字）：ephemeris：按规则间隔列出天体在一系列日期的位置的表", url: "https://www.dictionary.com/browse/ephemeris", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 1 节引言与第 2.1.1 节：Swiss Ephemeris 是服务占星师等人的天文计算函数包，核心是压缩的 JPL 星历 DE431", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：星盘设置：1800 至 2399 年的文件随服务器提供；没有瑞士星历时，内置库“只有行星，没有宫位和恒星黄道”" }
+      - { cite: "中文维基百科「星历表」（简体视图；仅作用词参考）：星历表即天体位置推算表，刊载一个或多个天体每天特定时刻的位置", url: "https://zh.wikipedia.org/wiki/%E6%98%9F%E5%8E%86%E8%A1%A8", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:planet:
+    term: "行星（星盘中）"
+    aliases: [ 行星, planet ]
+    short: "占星里星盘的主要天体：太阳和月亮，加上水星、金星、火星、木星、土星、天王星、海王星和冥王星。天文学不把太阳、月亮和冥王星称为行星。"
+    body: |
+      词典给出 planet 的占星义：太阳系内除地球之外的行星，但包括太阳和月亮。Seshatlas 的天体清单把这十个归在“行星”一组，与月亮的点、小行星和四轴分开。
+
+      NASA 认为太阳系有八颗行星：水星、金星、地球、火星、木星、土星、天王星和海王星。
+    see: [ planet:sun, planet:moon, planet:pluto ]
+    sources:
+      - { cite: "Dictionary.com 词条 planet（含 Collins 与 Random House 文字）：planet（占星义）：太阳系内除地球外的行星，但包括太阳和月亮（Collins）", url: "https://www.dictionary.com/browse/planet", accessed: "2026-11-08" }
+      - { cite: "NASA Science「Planets and Dwarf Planets」：太阳系有八颗行星，五颗官方认定的矮行星；国际天文学联合会 2006 年通过了行星的定义", url: "https://science.nasa.gov/solar-system/planets/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，bodies.yaml：太阳至冥王星十个天体的 group 为 planet" }
+      - { cite: "中文维基百科「行星 (占星術)」（简体视图；仅作用词参考）：太阳与月亮有时被称为“曜星”或“发光体”（luminaries）；七大古典行星是太阳、月亮、水星、金星、火星、木星、土星", url: "https://zh.wikipedia.org/wiki/%E8%A1%8C%E6%98%9F_%28%E5%8D%A0%E6%98%9F%E8%A1%93%29", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  western-astrology:aspect:
+    term: "相位"
+    aliases: [ aspect, 主要相位, 次要相位 ]
+    short: "两个天体之间，或一个天体与一个轴点之间，在黄道上的角距离，落在某个指定角度（如 0°、60°、90°、120°、180°）的容许度之内时，就算一个相位。"
+    body: |
+      中文维基百科说，相位是星盘中行星彼此形成的角度，也包括四轴；从地球上看，是两个行星在黄道上度数和分钟的角距离。
+
+      内置的相位清单有五个主要相位：合相 0°、六分相 60°、四分相 90°、三分相 120°、对分相 180°，也称托勒密相位；还有六个次要相位：半六分相 30°、半四分相 45°、五分相 72°、补八分相 135°、双五分相 144°和十二分之五相 150°。只有在设置·星盘里打开“次要相位”，才使用次要相位。
+    see: [ western-astrology:orb, aspect:conjunction, aspect:trine, aspect:opposition ]
+    sources:
+      - { cite: "Dictionary.com 词条 aspect（含 Collins 与 Random House 文字）：aspect（占星义，Collins）：两颗行星之间，或行星与上升点或天顶之间，从地球上沿黄道量得的几种特定角距离", url: "https://www.dictionary.com/browse/aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：十一个相位的角度和类别，五个主要、六个次要；次要相位仅在使用者打开时使用" }
+      - { cite: "英文维基百科「Astrological aspect」（仅作文献线索，不单独作为事实依据）：0°、60°、90°、120°、180° 这五个相位称为托勒密相位", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位是星盘中行星彼此之间所形成的角度，也包括四大尖轴；从地球上看是两个行星在黄道上度数与分钟的角距离；传统主要相位称托勒密相位", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  planet:sun:
+    term: "太阳"
+    aliases: [ 日, Sun, 发光体 ]
+    short: "太阳系中心的恒星，它一年中在天空里的视路径就是黄道。星盘把它放在人们看到它所在的黄道位置，并把它算作行星，也算作发光体之一。"
+    body: |
+      占星把太阳和月亮合称发光体（luminaries，也叫曜星）。星盘用视位置，也就是人们看到天体的位置，而不是真位置；Swiss Ephemeris 的文档说两者相差不到一角分。
+
+      太阳从不被标为逆行。
+    see: [ western-astrology:ecliptic, planet:moon, western-astrology:planet ]
+    sources:
+      - { cite: "Dictionary.com 词条 sun（含 Collins 与 Random House 文字）：sun：太阳系的中心天体，一颗恒星", url: "https://www.dictionary.com/browse/sun", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 ecliptic（含 Collins 与 Random House 文字）：黄道是太阳在天球上的视年路径", url: "https://www.dictionary.com/browse/ecliptic", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 3 节“视位置与真位置”：传统占星用视位置；差异小于 1 角分", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts：BodyPosition.retrograde：太阳和月亮从不逆行" }
+      - { cite: "中文维基百科「行星 (占星術)」（简体视图；仅作用词参考）：太阳与月亮有时被称为“曜星”或“发光体”（luminaries）", url: "https://zh.wikipedia.org/wiki/%E8%A1%8C%E6%98%9F_%28%E5%8D%A0%E6%98%9F%E8%A1%93%29", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  planet:moon:
+    term: "月亮"
+    aliases: [ 月, Moon, 发光体 ]
+    short: "地球的天然卫星。星盘把它放在人们看到它所在的黄道位置，并把它算作行星，与太阳一起算作发光体。月交点和黑月莉莉丝都由它的轨道得出。"
+    body: |
+      月交点是月亮轨道穿过黄道的点，占星里的莉莉丝则与这条轨道上最远的点相关。
+
+      月亮从不被标为逆行。
+    see: [ planet:sun, point:north-node, point:lilith ]
+    sources:
+      - { cite: "Dictionary.com 词条 moon（含 Collins 与 Random House 文字）：moon：地球的天然卫星", url: "https://www.dictionary.com/browse/moon", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.2 节：月交点和远地点由月球轨道得出", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts：BodyPosition.retrograde：太阳和月亮从不逆行" }
+      - { cite: "中文维基百科「行星 (占星術)」（简体视图；仅作用词参考）：太阳与月亮有时被称为“曜星”或“发光体”（luminaries）", url: "https://zh.wikipedia.org/wiki/%E8%A1%8C%E6%98%9F_%28%E5%8D%A0%E6%98%9F%E8%A1%93%29", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  planet:pluto:
+    term: "冥王星"
+    aliases: [ Pluto, 134340 冥王星 ]
+    short: "海王星外柯伊伯带中的一颗矮行星。天文学家曾把它算作第九颗行星，直到 IAU 在 2006 年把它重新分类。星盘仍把它列在行星里。"
+    body: |
+      NASA 说，冥王星位于海王星之外遥远的柯伊伯带，IAU 在 2006 年把它重新分类为矮行星。Seshatlas 的天体清单仍把冥王星放在“行星”一组。
+    see: [ western-astrology:planet ]
+    sources:
+      - { cite: "NASA Science「Pluto」：冥王星是海王星外柯伊伯带中的一颗矮行星，国际天文学联合会 2006 年重新分类", url: "https://science.nasa.gov/dwarf-planets/pluto/", accessed: "2026-11-08" }
+      - { cite: "NASA Science「Planets and Dwarf Planets」：2006 年的行星定义使行星从九颗减为八颗；冥王星是五颗矮行星之一", url: "https://science.nasa.gov/solar-system/planets/", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，bodies.yaml：冥王星的 group 为 planet" }
+      - { cite: "中文维基百科「冥王星」（简体视图；仅作用词参考）：冥王星是柯伊伯带中的一颗矮行星；2006 年国际天文学联合会重新定义“行星”，排除了冥王星", url: "https://zh.wikipedia.org/wiki/%E5%86%A5%E7%8E%8B%E6%98%9F", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  point:north-node:
+    term: "北交点"
+    aliases: [ 升交点, 月交点, 真交点, 平均交点, North Node ]
+    short: "月亮轨道由南向北穿过黄道的那一点，是两个月交点之一。Seshatlas 可以按平均交点或真交点来算；南交点总在它的对面。"
+    body: |
+      交点是天体轨道穿过黄道面的点。月亮由南向北穿过的那个叫升交点，也就是北交点。
+
+      Swiss Ephemeris 的文档区分两种：**平均**交点平稳移动；**真**交点由月亮此刻的轨道平面与黄道相交而得，所以在平均交点前后摆动，界面说明最多约 1.5°。
+    see: [ point:south-node, western-astrology:ecliptic, planet:moon ]
+    sources:
+      - { cite: "Dictionary.com 词条 node（含 Collins 与 Random House 文字）：node（交点）：天体轨道穿过黄道的两个点之一；由南向北穿过的是升交点", url: "https://www.dictionary.com/browse/node", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.2.1 与 2.2.2 节：月球轨道的平均交点与真（密切）交点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘“月交点”：真交点在平均交点前后摆动最多约 1.5°；南交点总在北交点对面" }
+      - { cite: "英文维基百科「Lunar node」（仅作文献线索，不单独作为事实依据）：升交点或北交点是月亮进入黄道北侧的位置", url: "https://en.wikipedia.org/wiki/Lunar_node", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「月球交點」（简体视图；仅作用词参考）：升交点是月球穿越黄道进入北方的点，降交点是穿越黄道进入南方的点", url: "https://zh.wikipedia.org/wiki/%E6%9C%88%E7%90%83%E4%BA%A4%E9%BB%9E", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  point:south-node:
+    term: "南交点"
+    aliases: [ 降交点, 月交点, South Node ]
+    short: "月亮轨道由北向南穿过黄道的那一点，正对着北交点。在 Seshatlas 里，它总与北交点相距 180°。"
+    body: |
+      两个交点是月亮轨道同黄道的两个相交点，所以总是互相对着。月亮由黄道北侧移到南侧时，经过降交点，也就是南交点。
+
+      Seshatlas 不让南交点参与相位。
+    see: [ point:north-node ]
+    sources:
+      - { cite: "Dictionary.com 词条 node（含 Collins 与 Random House 文字）：node（交点）：由北向南穿过黄道时经过降交点", url: "https://www.dictionary.com/browse/node", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：“南交点总在北交点的对面”" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，bodies.yaml：south_node 的 aspects 为 false" }
+      - { cite: "中文维基百科「月球交點」（简体视图；仅作用词参考）：降交点是月球穿越黄道进入南方的点", url: "https://zh.wikipedia.org/wiki/%E6%9C%88%E7%90%83%E4%BA%A4%E9%BB%9E", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  point:lilith:
+    term: "黑月莉莉丝"
+    aliases: [ 莉莉丝, 暗月, 黑月, 月球远地点, Lilith, Black Moon ]
+    short: "月亮轨道上的一个计算点。占星里通常指远地点，即离地球最远的一点；也有人把它定义为轨道的空焦点。平均与真两种算法不同，默认不显示。"
+    body: |
+      Swiss Ephemeris 的文档说，占星里的莉莉丝（暗月）要么是月球轨道椭圆的远地点，要么按一些人的说法是它的空焦点；从地心看，两者方向相同。
+
+      **平均**远地点是平滑后的位置；**真**（密切）远地点是此刻的位置，每月围绕平均位置摆动最多 30°，文档称这主要是把月亮轨道当作二体问题而产生的假象。
+
+      中文维基百科说，有占星师曾提出地球有一颗看不见的“暗月”莉莉丝，而同一名称现在更常用来指月亮轨道的轴心。
+    see: [ planet:moon, point:north-node ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.2.1 至 2.2.3 节：占星的莉莉丝是月球轨道椭圆的远地点，或按一些人所说是其空焦点；平均与密切远地点；密切远地点摆动 ±30°；“暗月”起初指假想的第二天体", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Dictionary.com 词条 apogee（含 Collins 与 Random House 文字）：apogee（远地点）：天体轨道上，尤其是月亮轨道上，离地球最远的点", url: "https://www.dictionary.com/browse/apogee", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘“黑月莉莉丝”：月亮轨道上离地球最远的点；平均或真（密切）；默认不显示" }
+      - { cite: "中文维基百科「行星 (占星術)」（简体视图；仅作用词参考）：占星术家 1918 年提出地球的“暗月”莉莉丝存在；同名也常用于指实际的月亮轨道轴心", url: "https://zh.wikipedia.org/wiki/%E8%A1%8C%E6%98%9F_%28%E5%8D%A0%E6%98%9F%E8%A1%93%29", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:chiron:
+    term: "凯龙星"
+    aliases: [ 喀戎, 2060 凯龙, Chiron ]
+    short: "编号 2060 的小行星，JPL 把它归为半人马小行星：轨道在土星和天王星之间，绕太阳一周约 50 年。需要可选的瑞士星历数据文件。"
+    body: |
+      JPL 给出它轨道的半长轴为 13.7 天文单位（1 天文单位是地球到太阳的距离），周期约 50 年。词典把它描述为轨道在土星与天王星之间的小行星。名称取自希腊神话里那位智慧的半人马，他教导过阿喀琉斯等人。
+
+      Swiss Ephemeris 的文档说，由于同土星的近距离相遇，凯龙星的位置只能在约公元 700 年至 4650 年之间可靠算出。
+    see: [ asteroid:ceres ]
+    sources:
+      - { cite: "NASA/JPL 小天体数据库，天体 2060 的记录（API）：2060 Chiron (1977 UB)：轨道类别半人马；半长轴 13.7 au；周期 18,500 天", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2060", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 chiron（含 Collins 与 Random House 文字）：Chiron：轨道在土星与天王星之间的小行星；希腊神话里智慧的半人马，阿喀琉斯的老师", url: "https://www.dictionary.com/browse/chiron", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 2.3.4 节凯龙星：因与土星近距离交会，位置在约公元 700 年至 4650 年间可靠", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘“更多天体”：凯龙星和四颗小行星需要可选数据文件 seas_18.se1" }
+      - { cite: "中文维基百科「小行星2060」（简体视图；仅作用词参考）：凯龙是第一颗被发现轨道在土星和天王星之间的半人马小行星；名称取自希腊神话中的半人马喀戎", url: "https://zh.wikipedia.org/wiki/%E5%B0%8F%E8%A1%8C%E6%98%9F2060", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:ceres:
+    term: "谷神星"
+    aliases: [ 1 谷神星, Ceres ]
+    short: "位于火星与木星之间小行星带的矮行星，是带中最大的天体，编号 1。名称取自罗马的农业女神。"
+    body: |
+      NASA 称谷神星是小行星带中最大的天体，也是内太阳系唯一的矮行星。JPL 把它列为主带小行星，编号 1，周期约 1,680 天。
+
+      同凯龙星一样，它需要可选的瑞士星历数据文件 seas_18.se1，默认关闭。
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA Science「Ceres」：谷神星是火星与木星之间小行星带中最大的天体，也是内太阳系唯一的矮行星", url: "https://science.nasa.gov/dwarf-planets/ceres/", accessed: "2026-11-08" }
+      - { cite: "NASA/JPL 小天体数据库，天体 1 的记录（API）：1 Ceres：轨道类别主带小行星；周期 1,680 天", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 ceres（含 Collins 与 Random House 文字）：Ceres：罗马的农业女神；最大的小行星，也被归为矮行星", url: "https://www.dictionary.com/browse/ceres", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘“更多天体”：凯龙星和四颗小行星需要可选数据文件 seas_18.se1，默认关闭" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:pallas:
+    term: "智神星"
+    aliases: [ 2 智神星, Pallas ]
+    short: "主带小行星，编号 2。名称 Pallas 是希腊女神雅典娜的别称。"
+    body: |
+      JPL 把它列为主带小行星，编号 2，周期约 1,680 天。词典说其名称是女神雅典娜的别称。
+
+      同凯龙星一样，它需要可选的瑞士星历数据文件 seas_18.se1，默认关闭。
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA/JPL 小天体数据库，天体 2 的记录（API）：2 Pallas：轨道类别主带小行星；周期 1,680 天", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 pallas（含 Collins 与 Random House 文字）：Pallas：源自希腊语 Pallas，女神雅典娜的别称；第二大小行星", url: "https://www.dictionary.com/browse/pallas", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘“更多天体”：凯龙星和四颗小行星需要可选数据文件 seas_18.se1，默认关闭" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:juno:
+    term: "婚神星"
+    aliases: [ 3 婚神星, Juno ]
+    short: "主带小行星，编号 3。名称取自罗马女神朱诺，即赫拉的罗马名。"
+    body: |
+      JPL 把它列为主带小行星，编号 3，周期约 1,590 天。
+
+      同凯龙星一样，它需要可选的瑞士星历数据文件 seas_18.se1，默认关闭。
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA/JPL 小天体数据库，天体 3 的记录（API）：3 Juno：轨道类别主带小行星；周期 1,590 天", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=3", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 juno（含 Collins 与 Random House 文字）：Juno：赫拉的罗马名，朱庇特之妻；一颗小行星", url: "https://www.dictionary.com/browse/juno", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘“更多天体”：凯龙星和四颗小行星需要可选数据文件 seas_18.se1，默认关闭" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  asteroid:vesta:
+    term: "灶神星"
+    aliases: [ 4 灶神星, Vesta ]
+    short: "主带小行星，编号 4。名称取自罗马的灶神（炉灶女神）。"
+    body: |
+      JPL 把它列为主带小行星，编号 4，周期约 1,330 天。
+
+      同凯龙星一样，它需要可选的瑞士星历数据文件 seas_18.se1，默认关闭。
+    see: [ asteroid:chiron ]
+    sources:
+      - { cite: "NASA/JPL 小天体数据库，天体 4 的记录（API）：4 Vesta：轨道类别主带小行星；周期 1,330 天", url: "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 vesta（含 Collins 与 Random House 文字）：Vesta：古罗马的灶神", url: "https://www.dictionary.com/browse/vesta", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘“更多天体”：凯龙星和四颗小行星需要可选数据文件 seas_18.se1，默认关闭" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:ascendant:
+    term: "上升点"
+    aliases: [ 上升, 上升星座, ASC, Ascendant ]
+    short: "在星盘的时刻和地点，正在东方地平线升起的那一个黄道点。地球转动时它不断移动，所以需要精确的出生时间和出生地。"
+    body: |
+      词典里这个词也指包含该点的黄道星座。上升点和下降点（在西方地平线落下的点）是黄道与地平线相交的两个点。
+
+      在从上升点起算的等宫制里，它就是第一宫头；整宫制的第一宫则从上升点所在星座的起点开始。只有出生地已知时，才计算四轴。
+    see: [ angle:descendant, angle:midheaven, western-astrology:cusp ]
+    sources:
+      - { cite: "Dictionary.com 词条 ascendant（含 Collins 与 Random House 文字）：ascendant（占星义）：出生或事件发生时从东方地平线升起的黄道点；Collins 补充说它随地球自转而变化，也指包含该点的星座", url: "https://www.dictionary.com/browse/ascendant", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：从上升点起算的等宫制；整宫制从上升点所在星座的起点开始", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts：四轴在宫位可算时才计算；宫位不可用时为空" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：横轴为所在地水平线，左右端各为东西方地平线和黄道带的交点，称为上升点和下降点", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:descendant:
+    term: "下降点"
+    aliases: [ DSC, Descendant ]
+    short: "在星盘的时刻和地点，正在西方地平线落下的那一个黄道点，正对着上升点。"
+    body: |
+      词典把它定义为黄道上正对上升点的点。Seshatlas 不让下降点参与相位，因为它总与上升点相距 180°。
+    see: [ angle:ascendant, angle:imum-coeli ]
+    sources:
+      - { cite: "Dictionary.com 词条 descendant（含 Collins 与 Random House 文字）：descendant（占星义）：黄道上正对上升点的点；在西方地平线落下的黄道点", url: "https://www.dictionary.com/browse/descendant", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，bodies.yaml：dsc 的 aspects 为 false" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：上升点和下降点是东西方地平线与黄道带的交点", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:midheaven:
+    term: "天顶"
+    aliases: [ 中天, 上中天, MC, Medium Coeli, Midheaven ]
+    short: "在星盘的时刻和地点，黄道上位于地平线之上、穿过子午线的那一点。MC 是拉丁语 Medium Coeli 的缩写。"
+    body: |
+      Collins 词典把它定义为黄道上在特定地点和时间穿过子午线的点。中文维基百科把这个点称为“中天”（Medium Coeli），把它的对点称为“天底”（Imum Coeli）。
+
+      注意：天文学里的“天顶”指头顶正上方的点（zenith），与这里的 MC 不是同一个点；Seshatlas 的界面用“天顶”指 MC，中文占星资料里也有“天顶（或曰上中天）”的说法。
+    see: [ angle:imum-coeli, angle:ascendant ]
+    sources:
+      - { cite: "Dictionary.com 词条 midheaven（含 Collins 与 Random House 文字）：midheaven：黄道上在特定地点和时间穿过子午线的点（Collins）；星盘上对应天顶的点（Random House）", url: "https://www.dictionary.com/browse/midheaven", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：纵轴的上下两端为中天（Medium Coeli）和天底（Imum Coeli），是所在地子午线和黄道在地上和地下的交点", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「行星 (占星術)」（简体视图；仅作用词参考）：四大尖轴：上升点、天顶（或曰上中天）、下降点以及天底（或曰下中天）", url: "https://zh.wikipedia.org/wiki/%E8%A1%8C%E6%98%9F_%28%E5%8D%A0%E6%98%9F%E8%A1%93%29", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「天顶」（简体视图；仅作用词参考）：天顶（zenith）是地平坐标系统中直接位于特定位置正上方的在天球上的假想点", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E9%A1%B6", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  angle:imum-coeli:
+    term: "天底"
+    aliases: [ 下中天, IC, Imum Coeli ]
+    short: "在星盘的时刻和地点，黄道上位于地平线之下、穿过子午线的那一点，正对着天顶（MC）。IC 是拉丁语 Imum Coeli 的缩写。"
+    body: |
+      天底和天顶是当地子午线与黄道相交的两个点。Seshatlas 不让天底参与相位，因为它总与天顶相距 180°。
+    see: [ angle:midheaven, angle:descendant ]
+    sources:
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，bodies.yaml：ic 是四轴之一，aspects 为 false" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：天底（Imum Coeli）是所在地子午线和黄道在地下的交点", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：四大尖轴：上升点、天顶、下降点、天底（Imum coeli）", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  motion:retrograde:
+    term: "逆行"
+    aliases: [ Rx, 视逆行 ]
+    short: "从地球看，行星沿黄道向后退的视运动，即相对恒星由东向西移动。黄经方向的速度小于零时，Seshatlas 就把这个天体标为逆行。"
+    body: |
+      逆行是从地球看到的样子：行星在群星之间的位置有一段时间向西而不是向东移动。太阳和月亮从不逆行，四轴也不逆行。逆行的天体在图上带“逆”字，在表格里写“逆行”。
+    see: [ motion:direct, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 retrograde（含 Collins 与 Random House 文字）：retrograde（天文义）：行星看上去在向后移动", url: "https://www.dictionary.com/browse/retrograde", accessed: "2026-11-08" }
+      - { cite: "Seshatlas packages/core/src/providers/western.ts：BodyPosition.retrograde：视运动向西（速度小于 0）；太阳和月亮从不逆行，四轴也不" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：星盘图上的标记（中文为“逆”）和表格里的“逆行”“顺行”" }
+      - { cite: "中文维基百科「順行和逆行」（简体视图；仅作用词参考）：行星在天空中相对于恒星向东的运动称为顺行，向西的运动称为逆行；这个说法从托勒密时代起沿用至今", url: "https://zh.wikipedia.org/wiki/%E9%A0%86%E8%A1%8C%E5%92%8C%E9%80%86%E8%A1%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  motion:direct:
+    term: "顺行"
+    aliases: [ direct, prograde ]
+    short: "行星沿黄道的通常运动，相对恒星向东；与逆行相反。星盘表格为每个天体写明顺行或逆行。"
+    body: |
+      英文里 *direct* 是天文学的传统用词，*prograde* 是较晚才出现的。从地球上看，行星大部分时间在群星之间向东移动，只有逆行期间才向西。
+    see: [ motion:retrograde ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/western.ts：BodyPosition.retrograde 仅在速度小于 0 时为真" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：星盘表格“运行”一列的“顺行”和“逆行”" }
+      - { cite: "中文维基百科「順行和逆行」（简体视图；仅作用词参考）：“顺行”的英文为 direct 或 prograde；前者是天文学传统的名词，后者较晚出现；行星相对恒星向东的运动称为顺行", url: "https://zh.wikipedia.org/wiki/%E9%A0%86%E8%A1%8C%E5%92%8C%E9%80%86%E8%A1%8C", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:aries:
+    term: "白羊座"
+    aliases: [ 白羊宫, 牡羊座, Aries ]
+    short: "黄道十二星座的第一个：黄经 0° 至 30° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      白羊座占黄经 0° 至 30°，是黄道十二星座中的第一个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 aries（含 Collins 与 Random House 文字）：白羊座，又称“the Ram”；黄道十二星座的第一个", url: "https://www.dictionary.com/browse/aries", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.aries（白羊座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:taurus:
+    term: "金牛座"
+    aliases: [ 金牛宫, Taurus ]
+    short: "黄道十二星座的第二个：黄经 30° 至 60° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      金牛座占黄经 30° 至 60°，是黄道十二星座中的第二个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 taurus（含 Collins 与 Random House 文字）：金牛座，又称“the Bull”；黄道十二星座的第二个", url: "https://www.dictionary.com/browse/taurus", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.taurus（金牛座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:gemini:
+    term: "双子座"
+    aliases: [ 双子宫, Gemini ]
+    short: "黄道十二星座的第三个：黄经 60° 至 90° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      双子座占黄经 60° 至 90°，是黄道十二星座中的第三个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 gemini（含 Collins 与 Random House 文字）：双子座，又称“the Twins”；黄道十二星座的第三个", url: "https://www.dictionary.com/browse/gemini", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.gemini（双子座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:cancer:
+    term: "巨蟹座"
+    aliases: [ 巨蟹宫, Cancer ]
+    short: "黄道十二星座的第四个：黄经 90° 至 120° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      巨蟹座占黄经 90° 至 120°，是黄道十二星座中的第四个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 cancer（含 Collins 与 Random House 文字）：巨蟹座，又称“the Crab”；黄道十二星座的第四个", url: "https://www.dictionary.com/browse/cancer", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.cancer（巨蟹座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:leo:
+    term: "狮子座"
+    aliases: [ 狮子宫, Leo ]
+    short: "黄道十二星座的第五个：黄经 120° 至 150° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      狮子座占黄经 120° 至 150°，是黄道十二星座中的第五个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 leo（含 Collins 与 Random House 文字）：狮子座，又称“the Lion”；黄道十二星座的第五个", url: "https://www.dictionary.com/browse/leo", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.leo（狮子座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:virgo:
+    term: "处女座"
+    aliases: [ 处女宫, Virgo ]
+    short: "黄道十二星座的第六个：黄经 150° 至 180° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      处女座占黄经 150° 至 180°，是黄道十二星座中的第六个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 virgo（含 Collins 与 Random House 文字）：处女座，又称“the Virgin”；黄道十二星座的第六个", url: "https://www.dictionary.com/browse/virgo", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.virgo（处女座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:libra:
+    term: "天秤座"
+    aliases: [ 天秤宫, 天平座, Libra ]
+    short: "黄道十二星座的第七个：黄经 180° 至 210° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      天秤座占黄经 180° 至 210°，是黄道十二星座中的第七个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 libra（含 Collins 与 Random House 文字）：天秤座，又称“the Balance or the Scales”；黄道十二星座的第七个", url: "https://www.dictionary.com/browse/libra", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.libra（天秤座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:scorpio:
+    term: "天蝎座"
+    aliases: [ 天蝎宫, 天蠍座, Scorpio ]
+    short: "黄道十二星座的第八个：黄经 210° 至 240° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      天蝎座占黄经 210° 至 240°，是黄道十二星座中的第八个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 scorpio（含 Collins 与 Random House 文字）：天蝎座，又称“the Scorpion”；黄道十二星座的第八个", url: "https://www.dictionary.com/browse/scorpio", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.scorpio（天蝎座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:sagittarius:
+    term: "射手座"
+    aliases: [ 射手宫, Sagittarius ]
+    short: "黄道十二星座的第九个：黄经 240° 至 270° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      射手座占黄经 240° 至 270°，是黄道十二星座中的第九个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 sagittarius（含 Collins 与 Random House 文字）：射手座，又称“the Archer”；黄道十二星座的第九个", url: "https://www.dictionary.com/browse/sagittarius", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.sagittarius（射手座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:capricorn:
+    term: "摩羯座"
+    aliases: [ 摩羯宫, 山羊座, Capricorn ]
+    short: "黄道十二星座的第十个：黄经 270° 至 300° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      摩羯座占黄经 270° 至 300°，是黄道十二星座中的第十个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 capricorn（含 Collins 与 Random House 文字）：摩羯座，又称“the Goat”；黄道十二星座的第十个", url: "https://www.dictionary.com/browse/capricorn", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.capricorn（摩羯座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:aquarius:
+    term: "水瓶座"
+    aliases: [ 宝瓶宫, 宝瓶座, Aquarius ]
+    short: "黄道十二星座的第十一个：黄经 300° 至 330° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      水瓶座占黄经 300° 至 330°，是黄道十二星座中的第十一个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 aquarius（含 Collins 与 Random House 文字）：水瓶座，又称“the Water Bearer or Water Carrier”；黄道十二星座的第十一个", url: "https://www.dictionary.com/browse/aquarius", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.aquarius（水瓶座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  sign:pisces:
+    term: "双鱼座"
+    aliases: [ 双鱼宫, Pisces ]
+    short: "黄道十二星座的第十二个：黄经 330° 至 360° 的 30° 一段。回归黄道从春分点起数。"
+    body: |
+      双鱼座占黄经 330° 至 360°，是黄道十二星座中的第十二个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
+
+      星座是黄道上的一段，不是同名的那片星群：由于岁差，各段如今含有的是它西边的那片星群。
+    see: [ western-astrology:sign, western-astrology:zodiac, western-astrology:ecliptic-longitude ]
+    sources:
+      - { cite: "Dictionary.com 词条 pisces（含 Collins 与 Random House 文字）：双鱼座，又称“the Fishes”；黄道十二星座的第十二个", url: "https://www.dictionary.com/browse/pisces", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节：黄道均分为每份 30° 的十二份；第 2.8.1 节：回归黄道把 0° 白羊座固定在春分点", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 zodiac（含 Collins 与 Random House 文字）：十二段称星座；由于岁差，各段现在含有它西边的星群", url: "https://www.dictionary.com/browse/zodiac", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/reading.ts：界面的星座名 sky.sign.pisces（双鱼座）" }
+      - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:conjunction:
+    term: "合相"
+    aliases: [ 合, conjunction ]
+    short: "两个天体在黄道上相距 0° 的相位：处在同一黄经上，且在容许度之内。"
+    body: |
+      合相是 0°，两个天体处在同一黄经上。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 8°。它是五个主要相位之一，也称托勒密相位。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com 词条 conjunction（含 Collins 与 Random House 文字）：Random House：天体处在同一黄经；Collins：精确相位 0°，允许容许度 8°", url: "https://www.dictionary.com/browse/conjunction", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：conjunction，角度 0°，类别主要；orbs.yaml 现代预设：容许度 8°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:semi-sextile:
+    term: "半六分相"
+    aliases: [ 十二分相, 半六合, semisextile ]
+    short: "两个天体在黄道上相距 30° 的相位：圆周的十二分之一，即六分相的一半。"
+    body: |
+      半六分相是 30°，圆周的十二分之一，即六分相的一半。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 2°。它是次要相位，只有在设置·星盘里打开“次要相位”才使用。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Wiktionary 词条 semisextile：两颗行星相距圆周的十二分之一，即三十度的相位", url: "https://en.wiktionary.org/wiki/semisextile", accessed: "2026-11-08" }
+      - { cite: "英文维基百科「Astrological aspect」（仅作文献线索，不单独作为事实依据）：半六分相（duodecile）：30°，黄道的 1/12，六分相的一半", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：semi-sextile，角度 30°，类别次要；orbs.yaml 现代预设：容许度 2°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:semi-square:
+    term: "半四分相"
+    aliases: [ 八分相, semisquare ]
+    short: "两个天体在黄道上相距 45° 的相位：圆周的八分之一，即四分相的一半。"
+    body: |
+      半四分相是 45°，圆周的八分之一，即四分相的一半。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 2°。它是次要相位，只有在设置·星盘里打开“次要相位”才使用。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Wiktionary 词条 semisquare：两颗行星相距 45 度所成的相位", url: "https://en.wiktionary.org/wiki/semisquare", accessed: "2026-11-08" }
+      - { cite: "英文维基百科「Astrological aspect」（仅作文献线索，不单独作为事实依据）：半四分相（octile）：45°，黄道的 1/8", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：semi-square，角度 45°，类别次要；orbs.yaml 现代预设：容许度 2°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:sextile:
+    term: "六分相"
+    aliases: [ 六合, sextile ]
+    short: "两个天体在黄道上相距 60° 的相位：圆周的六分之一。"
+    body: |
+      六分相是 60°，圆周的六分之一。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 5°。它是五个主要相位之一，也称托勒密相位。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com 词条 sextile（含 Collins 与 Random House 文字）：sextile：两个天体相距 60° 的相位或位置", url: "https://www.dictionary.com/browse/sextile", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：sextile，角度 60°，类别主要；orbs.yaml 现代预设：容许度 5°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:quintile:
+    term: "五分相"
+    aliases: [ quintile ]
+    short: "两个天体在黄道上相距 72° 的相位：圆周的五分之一。"
+    body: |
+      五分相是 72°，圆周的五分之一。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 2°。它是次要相位，只有在设置·星盘里打开“次要相位”才使用。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com 词条 quintile（含 Collins 与 Random House 文字）：quintile：两个天体相距黄道的五分之一，即 72°", url: "https://www.dictionary.com/browse/quintile", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：quintile，角度 72°，类别次要；orbs.yaml 现代预设：容许度 2°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:square:
+    term: "四分相"
+    aliases: [ 刑, square ]
+    short: "两个天体在黄道上相距 90° 的相位：圆周的四分之一。"
+    body: |
+      四分相是 90°，圆周的四分之一。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 7°。它是五个主要相位之一，也称托勒密相位。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com 词条 square（含 Collins 与 Random House 文字）：square（占星义）：两个天体的黄经相差 90°；Collins：约 90° 的相位", url: "https://www.dictionary.com/browse/square", accessed: "2026-11-08" }
+      - { cite: "英文维基百科「Astrological aspect」（仅作文献线索，不单独作为事实依据）：四分相（quartile）为 90°", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：square，角度 90°，类别主要；orbs.yaml 现代预设：容许度 7°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:trine:
+    term: "三分相"
+    aliases: [ 拱, 三合, trine ]
+    short: "两个天体在黄道上相距 120° 的相位：圆周的三分之一。"
+    body: |
+      三分相是 120°，圆周的三分之一。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 8°。它是五个主要相位之一，也称托勒密相位。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com 词条 trine（含 Collins 与 Random House 文字）：trine：两颗行星相距 120°，即黄道的三分之一；Collins：允许容许度 8°", url: "https://www.dictionary.com/browse/trine", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：trine，角度 120°，类别主要；orbs.yaml 现代预设：容许度 8°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:sesquiquadrate:
+    term: "补八分相"
+    aliases: [ sesquiquadrate ]
+    short: "两个天体在黄道上相距 135° 的相位：圆周的八分之三，即四分相加半四分相。"
+    body: |
+      补八分相是 135°，圆周的八分之三，即四分相加半四分相。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 2°。它是次要相位，只有在设置·星盘里打开“次要相位”才使用。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Wiktionary 词条 sesquiquadrate：两个天体相隔 135° 的相位：四分相（90°）加半四分相（45°）", url: "https://en.wiktionary.org/wiki/sesquiquadrate", accessed: "2026-11-08" }
+      - { cite: "英文维基百科「Astrological aspect」（仅作文献线索，不单独作为事实依据）：补八分相（trioctile）：黄道的 3/8，135°", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：sesquiquadrate，角度 135°，类别次要；orbs.yaml 现代预设：容许度 2°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:biquintile:
+    term: "双五分相"
+    aliases: [ 倍五分相, biquintile ]
+    short: "两个天体在黄道上相距 144° 的相位：圆周的五分之二，即五分相的两倍。"
+    body: |
+      双五分相是 144°，圆周的五分之二，即五分相的两倍。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 2°。它是次要相位，只有在设置·星盘里打开“次要相位”才使用。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "英文维基百科「Astrological aspect」（仅作文献线索，不单独作为事实依据）：双五分相（biquintile）：黄道的 2/5，144°", url: "https://en.wikipedia.org/wiki/Astrological_aspect", accessed: "2026-11-08" }
+      - { cite: "Dictionary.com 词条 quintile（含 Collins 与 Random House 文字）：quintile 为 72°，即黄道的五分之一；biquintile 是它的两倍", url: "https://www.dictionary.com/browse/quintile", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：biquintile，角度 144°，类别次要；orbs.yaml 现代预设：容许度 2°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:quincunx:
+    term: "十二分之五相"
+    aliases: [ 梅花相位, 补十二分相, quincunx ]
+    short: "两个天体在黄道上相距 150° 的相位：圆周的十二分之五。"
+    body: |
+      十二分之五相是 150°，圆周的十二分之五。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 3°。它是次要相位，只有在设置·星盘里打开“次要相位”才使用。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com 词条 quincunx（含 Collins 与 Random House 文字）：Collins：两颗行星之间 150° 的相位", url: "https://www.dictionary.com/browse/quincunx", accessed: "2026-11-08" }
+      - { cite: "Wiktionary 词条 quincunx：两个天体之间圆周十二分之五即 150° 的夹角", url: "https://en.wiktionary.org/wiki/quincunx", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：quincunx，角度 150°，类别次要；orbs.yaml 现代预设：容许度 3°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  aspect:opposition:
+    term: "对分相"
+    aliases: [ 冲, 对冲, opposition ]
+    short: "两个天体在黄道上相距 180° 的相位：圆周的一半，两个天体在黄道的两对面。"
+    body: |
+      对分相是 180°，圆周的一半，两个天体在黄道的两对面。两个天体的实际距离在这个角度的容许度之内，才算这个相位；内置的“现代”预设允许 8°。它是五个主要相位之一，也称托勒密相位。
+    see: [ western-astrology:aspect, western-astrology:orb ]
+    sources:
+      - { cite: "Dictionary.com 词条 opposition（含 Collins 与 Random House 文字）：Random House：两个天体黄经相差 180°；Collins：允许容许度 8°", url: "https://www.dictionary.com/browse/opposition", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 内置方法包 methods/western-astrology 1.0.0，aspects.yaml：opposition，角度 180°，类别主要；orbs.yaml 现代预设：容许度 8°" }
+      - { cite: "中文维基百科「占星相位」（简体视图；仅作用词参考）：相位的名称和角度表：合相 0°、半六分相 30°、半四分相 45°、六分相 60°、五分相 72°、四分相 90°、三分相 120°、补八分相 135°、倍五分相 144°、150°、对分相 180°", url: "https://zh.wikipedia.org/wiki/%E5%8D%A0%E6%98%9F%E7%9B%B8%E4%BD%8D", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:placidus:
+    term: "普拉西德制（Placidus）"
+    aliases: [ 普拉西德, 普拉西德宫位制, Placidus ]
+    short: "宫头按黄道上各点在升起与中天之间所走弧段来划分的宫位制：第 11、12 宫头分别在该弧的三分之二和三分之一处。Seshatlas 的默认宫位制。"
+    body: |
+      Swiss Ephemeris 的文档说，这个制以意大利修士 Placidus de Titis 命名，宫头由日弧和夜弧的等分来定：第 11 宫头是黄道上走完日弧三分之二的点，第 12 宫头走完三分之一；第 2 宫头走完夜弧的三分之二，第 3 宫头走完三分之一。
+
+      中文维基百科称它是当前西方占星术最通用的系统，只适用于南北纬 66 度之间。极圈内无法计算，此时 Seshatlas 改用波菲利宫位。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:koch, house-system:porphyry ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.1 节普拉西德：以 Placidus de Titis 命名；宫头由日弧和夜弧的等分定出；第 11 宫头在日弧 2/3、第 12 宫头在 1/3，第 2 宫头在夜弧 2/3、第 3 宫头在 1/3", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 程序员文档》(swephprg.htm)，第 15 节：普拉西德宫头在极圈以外无法计算，改给波菲利宫位", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md：选项表：house_system 默认 placidus；极圈内（|纬度| 大于约 66.56）库改答波菲利" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：普拉西德宫位制：当前西方占星术最通用的系统，按时间而不是空间分配，只适用于南北纬 66 度之间", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:koch:
+    term: "科赫制（Koch）"
+    aliases: [ 科赫, 科赫宫位制, Koch ]
+    short: "以占星师 Walter Koch 命名的宫位制，以不同时刻的地平线来划分：天顶度数从地平线升到子午线所需的时间分成三份。极圈内改用波菲利制。"
+    body: |
+      Swiss Ephemeris 的文档说，这个制以德国占星师 Walter Koch 命名；在德语区它也叫 Geburtsorthäusersystem，即“出生地宫位制”。
+
+      按文档的描述，宫头是不同时刻的地平线：求第 11、12 宫头时，取天顶度数从地平线移到子午线所用的时间，分成三份，看每一份时刻是黄道上哪一度在地平线上。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:placidus, house-system:porphyry ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.2 节 Koch/GOH：以 Walter Koch 命名；Geburtsorthäusersystem；宫头是不同时刻的地平线（第 11、12 宫头按天顶上升时间三等分）", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 程序员文档》(swephprg.htm)，第 15 节：科赫宫头在极圈以外无法计算，改给波菲利宫位", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：科赫制“在极圈内会改用波菲利制”" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：科赫宫位制是普拉西德系统的延伸", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:whole-sign:
+    term: "整宫制（Whole Sign）"
+    aliases: [ 整宫制, 整宫, 星座宫位制, Whole Sign ]
+    short: "每一宫就是整整一个星座的宫位制。第一宫从上升点所在星座的起点开始，所以每个宫头都落在某个星座的 0°。"
+    body: |
+      Swiss Ephemeris 的文档说，这个方法用于希腊化占星，印度占星至今仍在使用；中文维基百科称它为最古老的系统。因为宫位随星座划分，整宫制的宫头都是 30° 的整数倍，上升点则落在第一宫之内的某处。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:equal ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节整宫制：第一宫从上升点所在星座的起点开始，每宫覆盖一个完整星座；用于希腊化占星，印度占星仍在使用", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md：已测关系：整宫制第 1 宫头 = 上升点所在星座的 0°，所有宫头都是 30 的倍数" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：整宫制：每星座正对一宫，此为最古老的系统", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:equal:
+    term: "等宫制（Equal）"
+    aliases: [ 等宫制, 均分制, Equal ]
+    short: "十二宫各 30°、从上升点的精确度数起算的宫位制。第一宫头就是上升点本身。"
+    body: |
+      Swiss Ephemeris 的文档列出了几种等宫系统。Seshatlas 用的是从上升点起算的等宫制：黄道从上升点起均分为每宫 30° 的十二宫。其他等宫系统有从天顶加 90° 起算的、把上升点放在第一宫正中的，以及从 0° 白羊座起算的。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:whole-sign ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.5 节等宫系统：“从上升点起的等宫”将黄道分为每宫 30° 的十二宫；其他等宫变体", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas docs/adr/0051-swiss-ephemeris-and-western-options.md：选项表：equal（从上升点）；已测关系：等宫 = 上升点 + 30k" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：均分制（Equal House System）：从上升点开始每 30 度一宫", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:porphyry:
+    term: "波菲利制（Porphyry）"
+    aliases: [ 波菲利, 波菲利宫位制, Porphyry ]
+    short: "把黄道上上升点、天顶、下降点和天底之间的四个四分之一各平分为三份的宫位制。普拉西德制或科赫制无法计算时，Seshatlas 也改用它。"
+    body: |
+      Swiss Ephemeris 的文档把它描述为：每个象限在黄道上三等分。所以象限大小不同时，各宫大小也不同。
+
+      在极圈内，瑞士星历用波菲利宫头代替普拉西德或科赫，星盘也注明用的是波菲利制。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:placidus, house-system:koch ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.6 节“1. Porphyry”：每个象限在黄道上三等分", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Astrodienst《Swiss Ephemeris 程序员文档》(swephprg.htm)，第 15 节：在极圈以外 swe_houses() 改用波菲利宫位，每个象限分为三等份", url: "https://www.astro.com/swisseph/swephprg.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：波菲利制；极圈内“改为显示波菲利宫位”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:regiomontanus:
+    term: "雷格蒙塔努斯制（Regiomontanus）"
+    aliases: [ 雷格蒙塔努斯, 芮吉欧蒙塔那司宫位制, Regiomontanus ]
+    short: "把天球赤道平分为十二段弧，再沿经过地平线南北两点的大圆把分点带到黄道上的宫位制。"
+    body: |
+      Swiss Ephemeris 的文档说，赤道被平分为 12 份，过这些分点和地平线南北两点画大圆，这些大圆与黄道的交点就是宫头。文档还说这个制以 Johannes Müller 命名，他因家乡柯尼斯堡而被称为 Regiomontanus。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:campanus ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.3 节 Regiomontanus：以柯尼斯堡的 Johannes Müller 命名；赤道平分十二份，过分点和地平线南北点画大圆", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：雷格蒙塔努斯制“把天球赤道平分为十二段弧，再投影到黄道上”" }
+      - { cite: "中文维基百科「天宫图」（简体视图；仅作用词参考）：芮吉欧蒙塔那司宫位制：天赤道均分 12 份，以地平南北为轴点投影到黄道上", url: "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%AB%E5%9B%BE", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:campanus:
+    term: "坎帕努斯制（Campanus）"
+    aliases: [ 坎帕努斯, 卯酉圈宫位制, Campanus ]
+    short: "把东西向的垂直圈（卯酉圈）平分为十二段弧，再沿经过地平线南北两点的大圆把分点带到黄道上的宫位制。"
+    body: |
+      Swiss Ephemeris 的文档说，从东到西的垂直大圆被平分为 12 份，过这些分点和地平线南北两点画大圆，它们与黄道的交点就是宫头。文档还说这个制以 Giovanni di Campani 命名。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:regiomontanus ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.4 节 Campanus：以 Giovanni di Campani 命名；东西向垂直大圆平分十二份；过分点和地平线南北点画大圆", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：坎帕努斯制把卯酉圈（经过正东、正西和天顶的圆）平分为十二段弧，再投影到黄道上" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  house-system:topocentric:
+    term: "站心制（Topocentric）"
+    aliases: [ 站心, 波利奇-佩奇, Polich-Page, Topocentric ]
+    short: "又称波利奇-佩奇制，宫头与普拉西德制相近，高纬度地区除外。第 11 宫的“极高”之正切等于纬度正切的三分之一；极圈内也能算。"
+    body: |
+      Swiss Ephemeris 的文档给出了作法：第 11 宫的“极高”（polar height）的正切等于地理纬度的正切除以 3，第 12 宫头取其三分之二。文档补充说，宫头与普拉西德制相近，高纬度地区除外，极圈以外也能计算。界面列出的名称是“站心制”；文档指出，这个制并不比别的制更贴近出生地。
+    see: [ western-astrology:house-system, western-astrology:house, western-astrology:cusp, house-system:placidus ]
+    sources:
+      - { cite: "Astrodienst《Swiss Ephemeris 文档》(swisseph.htm)，第 6.2.10 节地平系统与 Polich/Page（“站心”）：第 11 宫极高的正切为纬度正切除以 3（第 12 宫取其 2/3）；除高纬度外与普拉西德相近；极圈以外也能算", url: "https://www.astro.com/swisseph/swisseph.htm", accessed: "2026-11-08" }
+      - { cite: "Seshatlas 界面词条 apps/web/src/lib/i18n/zh-CN/charts.ts：设置·星盘：“波利奇-佩奇：与普拉西德制相近、以时间为基础的宫位制，用出生地在地表的位置，而不是地心”" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
