@@ -16,3 +16,6 @@ scope: lenormand
 locales: [ en, zh-CN ]
 targets:
   - { kind: deck, id: petit-lenormand-36, range: "^1.0.0" }
+  - { kind: spread, id: grand-tableau-9x4, range: "^1.0.0" }
+  - { kind: spread, id: grand-tableau-8x4-4, range: "^1.0.0" }
+  - { kind: spread, id: lenormand-box-9, range: "^1.0.0" }

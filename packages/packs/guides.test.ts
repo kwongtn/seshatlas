@@ -7,7 +7,7 @@ import { type PackManifest, parsePack, validatePack } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { decksDir, guidesDir, spreadsDir } from './index';
+import { decksDir, guidesDir, methodsDir, spreadsDir } from './index';
 
 interface Item {
   sources?: unknown[];
@@ -23,10 +23,10 @@ const guides = readdirSync(guidesDir)
   .filter((d) => statSync(join(guidesDir, d)).isDirectory())
   .sort();
 
-// The decks and spreads the guides name in `targets`, so the install-time checks (dormant, range, card keys) run here too.
+// The decks, spreads and methods the guides name in `targets`, so the install-time checks (dormant, range, card keys) run here too.
 async function installedDecks(): Promise<PackManifest[]> {
   const out: PackManifest[] = [];
-  for (const root of [decksDir, spreadsDir]) {
+  for (const root of [decksDir, spreadsDir, methodsDir]) {
     for (const d of readdirSync(root)) {
       const parsed = parsePack(await readPackDir(join(root, d)));
       if (parsed.ok) out.push(...parsed.packs.map((p) => p.manifest));

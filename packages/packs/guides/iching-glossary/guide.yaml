@@ -14,5 +14,6 @@ authors:
 license: { spdx: CC0-1.0, note: "Own wording. Short quotations from classical Chinese texts (public domain) sit only in the sources of single terms; see ATTRIBUTION.md." }
 scope: iching
 locales: [ en, zh-CN ]
-# No `targets` yet: the gate in packages/packs/guides.test.ts installs only the decks, so a method or spread target would warn as dormant.
-# Once the gate installs methods and spreads too, add: { kind: method, id: iching, range: "^1.0.0" } and { kind: spread, id: iching-cast, range: "^1.0.0" }.
+targets:
+  - { kind: method, id: iching, range: "^1.0.0" }
+  - { kind: spread, id: iching-cast, range: "^1.0.0" }
