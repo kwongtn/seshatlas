@@ -7,7 +7,7 @@ locale: zh-CN
 terms:
   western-astrology:natal-chart:
     term: "本命盘"
-    aliases: [ 出生星盘, 星盘, 天宫图, natal chart, birth chart ]
+    aliases: [ 星盘, 天宫图, natal chart, birth chart ]
     short: "按出生的时刻和地点，画出太阳、月亮、行星和黄道十二星座位置的图。这里由记录下来的出生资料计算而成，不是解读。"
     body: |
       中文维基百科把天宫图的计算说成：先按地点的经纬度把时间换算成恒星时，查得天体与星座的位置，换算成该地所见的相对天空位置，最后用某一种宫位系统划分十二宫。界面里说“本命盘”，指按出生资料算出的这样一张盘。
@@ -152,7 +152,7 @@ terms:
 
   western-astrology:ayanamsa:
     term: "岁差值（ayanamsa）"
-    aliases: [ ayanamsa, ayanamsha, 岁差值, 阿亚纳姆萨, 阿亚纳姆沙 ]
+    aliases: [ ayanamsa, ayanamsha, 岁差值, 阿亚纳姆萨 ]
     short: "算恒星黄经时从回归黄经里减去的角度，即两种黄道在某个日期的差值。有多种定义，Seshatlas 提供六种。"
     body: |
       Swiss Ephemeris 的文档把规则写成：恒星位置 = 回归位置 − 岁差值，并说该梵文词由 ayanam（太阳的行程、半年）和 amsa（部分）合成。它列出四十多种定义。
@@ -267,7 +267,7 @@ terms:
 
   western-astrology:cusp:
     term: "宫头"
-    aliases: [ 宫位分界, cusp, house cusp ]
+    aliases: [ cusp, house cusp ]
     short: "一个宫位开始的那条分界线，用黄道上的一点表示。一张盘有十二个宫头。这个词也指一个星座结束、下一个星座开始的那一点。"
     body: |
       词典把占星里的 cusp 定义为宫位之间或黄道星座之间的任何分界。
@@ -282,7 +282,7 @@ terms:
 
   western-astrology:house-system:
     term: "宫位制"
-    aliases: [ 宫位系统, 分宫制, house system ]
+    aliases: [ 宫位系统, house system ]
     short: "把天空分成十二个宫位的方法，即决定十二个宫头落在哪里。Seshatlas 提供八种：普拉西德、科赫、整宫、等宫、波菲利、雷格蒙塔努斯、坎帕努斯和站心。"
     body: |
       各制划分的对象不同：等宫、整宫和波菲利沿黄道划分；雷格蒙塔努斯把天球赤道平分为十二份，坎帕努斯平分东西向的垂直圈；普拉西德和科赫以黄道上各点穿越天空所需的时间为基础。
@@ -298,7 +298,7 @@ terms:
 
   western-astrology:orb:
     term: "容许度"
-    aliases: [ 容许度（orb）, 容限, orb ]
+    aliases: [ 容许度（orb）, orb ]
     short: "两个天体之间的角度与某个相位的精确角度最多可以相差多少度，仍算作这个相位。Seshatlas 的容许度范围是 0° 至 30°。"
     body: |
       例如四分相的精确角度是 90°。容许度为 7° 时，相距 83° 到 97° 的两个天体就构成四分相。容许度越大，找到的相位越多。Collins 词典例如给出合相的容许度为 8°。
@@ -330,7 +330,7 @@ terms:
 
   western-astrology:transit:
     term: "过运"
-    aliases: [ 行运, transit, 过运行星 ]
+    aliases: [ 行运, transit ]
     short: "一颗行星经过黄道上某一点，占星里通常指经过出生盘中某个天体所在的位置。Seshatlas 的过运视图把某一天的天空同本命盘对照。"
     body: |
       词典把占星里的 transit 定义为行星经过十二宫之一，或经过他人出生盘中另一颗行星所在的位置。
@@ -473,7 +473,7 @@ terms:
 
   point:lilith:
     term: "黑月莉莉丝"
-    aliases: [ 莉莉丝, 暗月, 黑月, 月球远地点, Lilith, Black Moon ]
+    aliases: [ 莉莉丝, 暗月, 黑月, Lilith, Black Moon ]
     short: "月亮轨道上的一个计算点。占星里通常指远地点，即离地球最远的一点；也有人把它定义为轨道的空焦点。平均与真两种算法不同，默认不显示。"
     body: |
       Swiss Ephemeris 的文档说，占星里的莉莉丝（暗月）要么是月球轨道椭圆的远地点，要么按一些人的说法是它的空焦点；从地心看，两者方向相同。
@@ -569,7 +569,7 @@ terms:
 
   angle:ascendant:
     term: "上升点"
-    aliases: [ 上升, 上升星座, ASC, Ascendant ]
+    aliases: [ ASC, Ascendant ]
     short: "在星盘的时刻和地点，正在东方地平线升起的那一个黄道点。地球转动时它不断移动，所以需要精确的出生时间和出生地。"
     body: |
       词典里这个词也指包含该点的黄道星座。上升点和下降点（在西方地平线落下的点）是黄道与地平线相交的两个点。
@@ -654,7 +654,7 @@ terms:
 
   sign:aries:
     term: "白羊座"
-    aliases: [ 白羊宫, 牡羊座, Aries ]
+    aliases: [ 白羊宫, Aries ]
     short: "黄道十二星座的第一个：黄经 0° 至 30° 的 30° 一段。回归黄道从春分点起数。"
     body: |
       白羊座占黄经 0° 至 30°，是黄道十二星座中的第一个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
@@ -739,7 +739,7 @@ terms:
 
   sign:virgo:
     term: "处女座"
-    aliases: [ 处女宫, Virgo ]
+    aliases: [ 室女宫, Virgo ]
     short: "黄道十二星座的第六个：黄经 150° 至 180° 的 30° 一段。回归黄道从春分点起数。"
     body: |
       处女座占黄经 150° 至 180°，是黄道十二星座中的第六个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
@@ -756,7 +756,7 @@ terms:
 
   sign:libra:
     term: "天秤座"
-    aliases: [ 天秤宫, 天平座, Libra ]
+    aliases: [ 天秤宫, Libra ]
     short: "黄道十二星座的第七个：黄经 180° 至 210° 的 30° 一段。回归黄道从春分点起数。"
     body: |
       天秤座占黄经 180° 至 210°，是黄道十二星座中的第七个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
@@ -773,7 +773,7 @@ terms:
 
   sign:scorpio:
     term: "天蝎座"
-    aliases: [ 天蝎宫, 天蠍座, Scorpio ]
+    aliases: [ 天蝎宫, Scorpio ]
     short: "黄道十二星座的第八个：黄经 210° 至 240° 的 30° 一段。回归黄道从春分点起数。"
     body: |
       天蝎座占黄经 210° 至 240°，是黄道十二星座中的第八个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
@@ -790,7 +790,7 @@ terms:
 
   sign:sagittarius:
     term: "射手座"
-    aliases: [ 射手宫, Sagittarius ]
+    aliases: [ 人马宫, Sagittarius ]
     short: "黄道十二星座的第九个：黄经 240° 至 270° 的 30° 一段。回归黄道从春分点起数。"
     body: |
       射手座占黄经 240° 至 270°，是黄道十二星座中的第九个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
@@ -807,7 +807,7 @@ terms:
 
   sign:capricorn:
     term: "摩羯座"
-    aliases: [ 摩羯宫, 山羊座, Capricorn ]
+    aliases: [ 摩羯宫, Capricorn ]
     short: "黄道十二星座的第十个：黄经 270° 至 300° 的 30° 一段。回归黄道从春分点起数。"
     body: |
       摩羯座占黄经 270° 至 300°，是黄道十二星座中的第十个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
@@ -824,7 +824,7 @@ terms:
 
   sign:aquarius:
     term: "水瓶座"
-    aliases: [ 宝瓶宫, 宝瓶座, Aquarius ]
+    aliases: [ 宝瓶宫, Aquarius ]
     short: "黄道十二星座的第十一个：黄经 300° 至 330° 的 30° 一段。回归黄道从春分点起数。"
     body: |
       水瓶座占黄经 300° 至 330°，是黄道十二星座中的第十一个。回归黄道从春分点起数；恒星盘里同样的 30° 分段则从恒星黄道的零点起数。
@@ -1039,7 +1039,7 @@ terms:
 
   house-system:whole-sign:
     term: "整宫制（Whole Sign）"
-    aliases: [ 整宫制, 整宫, 星座宫位制, Whole Sign ]
+    aliases: [ 整宫制, 整宫, Whole Sign ]
     short: "每一宫就是整整一个星座的宫位制。第一宫从上升点所在星座的起点开始，所以每个宫头都落在某个星座的 0°。"
     body: |
       Swiss Ephemeris 的文档说，这个方法用于希腊化占星，印度占星至今仍在使用；中文维基百科称它为最古老的系统。因为宫位随星座划分，整宫制的宫头都是 30° 的整数倍，上升点则落在第一宫之内的某处。
@@ -1093,7 +1093,7 @@ terms:
 
   house-system:campanus:
     term: "坎帕努斯制（Campanus）"
-    aliases: [ 坎帕努斯, 卯酉圈宫位制, Campanus ]
+    aliases: [ 坎帕努斯, Campanus ]
     short: "把东西向的垂直圈（卯酉圈）平分为十二段弧，再沿经过地平线南北两点的大圆把分点带到黄道上的宫位制。"
     body: |
       Swiss Ephemeris 的文档说，从东到西的垂直大圆被平分为 12 份，过这些分点和地平线南北两点画大圆，它们与黄道的交点就是宫头。文档还说这个制以 Giovanni di Campani 命名。

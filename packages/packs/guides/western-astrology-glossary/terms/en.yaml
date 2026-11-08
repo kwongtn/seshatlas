@@ -36,7 +36,7 @@ terms:
 
   western-astrology:ecliptic-longitude:
     term: "Ecliptic longitude"
-    aliases: [ celestial longitude, longitude ]
+    aliases: [ celestial longitude ]
     short: "A position along the ecliptic in degrees from 0 to 360, counted eastward from the March equinox point. A chart writes it as a sign and the degrees into that sign."
     body: |
       Celestial longitude is measured eastward along the ecliptic from the vernal equinox (0 degrees) to the foot of the great circle through the body and the ecliptic poles.
@@ -97,7 +97,7 @@ terms:
 
   western-astrology:sign:
     term: "Sign (of the zodiac)"
-    aliases: [ zodiac sign, star sign ]
+    aliases: [ zodiac sign ]
     short: "One of the twelve equal 30-degree divisions of the zodiac, counted from 0 degrees Aries. A sign is a stretch of the ecliptic, not the constellation of the same name."
     body: |
       The twelve signs are Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius and Pisces, in that order. Signs are named after the constellations that once lay in them. Because of the precession of the equinoxes, the constellation that now lies in a division is the one to the west of the one it was named for.
@@ -140,7 +140,7 @@ terms:
 
   western-astrology:ayanamsa:
     term: "Ayanamsa"
-    aliases: [ ayanamsha, ayanamsa value, ayanāṃśa, 岁差值 ]
+    aliases: [ ayanamsha, ayanāṃśa, 岁差值 ]
     short: "The angle subtracted from a tropical ecliptic longitude to get the sidereal one: the offset between the two zodiacs at a date. Several definitions exist, and the app offers six."
     body: |
       The Swiss Ephemeris documentation writes the rule as *sidereal position = tropical position - ayanamsha(t)* and explains the Sanskrit word as *ayanam* (the Sun's course, a half-year) plus *amsa* (a part). It lists more than forty definitions.
@@ -154,7 +154,7 @@ terms:
 
   western-astrology:ayanamsa-lahiri:
     term: "Lahiri (Chitrapaksha)"
-    aliases: [ Lahiri, Chitrapaksha, Citrapaksha, Lahiri ayanamsa ]
+    aliases: [ Lahiri, Chitrapaksha, Lahiri ayanamsa ]
     short: "An ayanamsa that ties the sidereal zero point to the star Spica (Citra), set by the Indian Calendar Reform Committee at 23°15′ on 21 March 1956. The app's default when the sidereal zodiac is chosen."
     body: |
       According to the Swiss Ephemeris documentation the committee declared the value 23°15′ for 21 March 1956 and made the Spica-based ayanamsa the Indian standard. The name honours the Calcutta astronomer and astrologer Nirmala Chandra Lahiri, a member of the committee. The documentation lists several slightly different Lahiri definitions; the app uses the library's standard one.
@@ -267,7 +267,6 @@ terms:
 
   western-astrology:house-system:
     term: "House system"
-    aliases: [ house division, system of houses ]
     short: "A method of dividing the sky into twelve houses by choosing where the twelve cusps lie. The app offers eight: Placidus, Koch, Whole Sign, Equal, Porphyry, Regiomontanus, Campanus and Topocentric."
     body: |
       Systems differ in what they divide. Equal, Whole Sign and Porphyry work along the ecliptic; Regiomontanus divides the celestial equator into twelve equal parts, and Campanus the vertical circle running east to west. Placidus and Koch are based on the time that points of the ecliptic take to cross the sky.
@@ -282,7 +281,6 @@ terms:
 
   western-astrology:orb:
     term: "Orb"
-    aliases: [ orb of influence, allowed orb ]
     short: "How many degrees the angle between two bodies may differ from an aspect's exact angle and still count as that aspect. In this app an orb is set between 0 and 30 degrees."
     body: |
       For example, a square is exactly 90 degrees. With an orb of 7 degrees, bodies from 83 to 97 degrees apart form a square. Wider orbs find more aspects. Collins gives 8 degrees as the orb allowed for a conjunction, for example.
@@ -313,7 +311,7 @@ terms:
 
   western-astrology:transit:
     term: "Transit"
-    aliases: [ transiting planet, planets on a date ]
+    aliases: [ transiting planet ]
     short: "The passage of a planet across a point of the zodiac, in astrology typically the position a body held in a birth chart. The transit view sets the sky of a chosen date against the natal chart."
     body: |
       Dictionaries define an astrological transit as the passage of a planet through one of the twelve houses, or across the position held by another planet in a person's birth chart.
@@ -343,7 +341,7 @@ terms:
 
   western-astrology:planet:
     term: "Planet (in a chart)"
-    aliases: [ planet, classical planet ]
+    aliases: [ planet ]
     short: "In astrology, one of the main bodies of a chart: the Sun, the Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto. Astronomy does not call the Sun, Moon or Pluto planets."
     body: |
       A dictionary gives the astrological sense of *planet* as any of the planets of the solar system except the Earth, but including the Sun and the Moon. The app's body list puts these ten in its "planet" group, apart from the lunar points, the minor planets and the angles.
@@ -373,7 +371,7 @@ terms:
 
   planet:sun:
     term: "Sun"
-    aliases: [ Sol, luminary ]
+    aliases: [ luminary ]
     short: "The star at the centre of the solar system; its apparent yearly path through the sky is the ecliptic. A chart places it where it is seen on the ecliptic and counts it among the planets and luminaries."
     body: |
       Astrology calls the Sun and the Moon the luminaries. A chart uses apparent positions, where the body is seen, not the true ones. The Swiss Ephemeris documentation says the difference is below one arcminute.
@@ -389,7 +387,7 @@ terms:
 
   planet:moon:
     term: "Moon"
-    aliases: [ Luna, luminary ]
+    aliases: [ luminary ]
     short: "The Earth's natural satellite. A chart places it where it is seen on the ecliptic and counts it among the planets and, with the Sun, the luminaries. Its orbit gives the lunar nodes and Lilith."
     body: |
       The lunar nodes are the points where the Moon's orbit crosses the ecliptic, and the astrological Lilith is tied to the farthest point of that orbit.
@@ -542,7 +540,7 @@ terms:
 
   angle:ascendant:
     term: "Ascendant"
-    aliases: [ ASC, Asc, rising sign, rising degree ]
+    aliases: [ ASC, Asc ]
     short: "The point of the ecliptic that is rising on the eastern horizon at the moment and place of the chart. It keeps moving as the Earth turns, so it needs an exact birth time and the birth place."
     body: |
       Dictionaries also use the word for the sign of the zodiac that contains this point. The Ascendant and the Descendant, the point setting on the western horizon, are the two points where the ecliptic meets the horizon.
@@ -558,7 +556,7 @@ terms:
 
   angle:descendant:
     term: "Descendant"
-    aliases: [ DSC, Dsc, DC ]
+    aliases: [ DSC, Dsc ]
     short: "The point of the ecliptic that is setting on the western horizon at the moment and place of the chart: the point directly opposite the Ascendant."
     body: |
       Dictionaries define it as the point of the ecliptic lying directly opposite the Ascendant. The app keeps the Descendant out of aspects, because it is always 180 degrees from the Ascendant.
@@ -584,7 +582,7 @@ terms:
 
   angle:imum-coeli:
     term: "Imum Coeli (IC)"
-    aliases: [ IC, Imum Coeli, Nadir ]
+    aliases: [ IC, Imum Coeli ]
     short: "The point of the ecliptic that crosses the meridian below the horizon at the moment and place of the chart: the point directly opposite the Midheaven. IC stands for Imum Coeli."
     body: |
       The Imum Coeli and the Midheaven are the two points where the local meridian meets the ecliptic. The app keeps the IC out of aspects, because it is always 180 degrees from the Midheaven.
@@ -718,7 +716,7 @@ terms:
 
   sign:libra:
     term: "Libra"
-    aliases: [ the Balance or the Scales ]
+    aliases: [ the Balance, the Scales ]
     short: "The seventh sign of the zodiac: ecliptic longitude 180 to 210 degrees. Traditionally called the Balance or the Scales. In the tropical zodiac it is counted from the March equinox."
     body: |
       Libra covers ecliptic longitudes 180 to 210 degrees, the seventh of the twelve signs. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
@@ -782,7 +780,7 @@ terms:
 
   sign:aquarius:
     term: "Aquarius"
-    aliases: [ the Water Bearer or Water Carrier ]
+    aliases: [ the Water Bearer, Water Carrier ]
     short: "The eleventh sign of the zodiac: ecliptic longitude 300 to 330 degrees. Traditionally called the Water Bearer or Water Carrier. In the tropical zodiac it is counted from the March equinox."
     body: |
       Aquarius covers ecliptic longitudes 300 to 330 degrees, the eleventh of the twelve signs. In the tropical zodiac the count starts at the March equinox; in a sidereal chart the same 30-degree divisions are counted from the sidereal zero point.
@@ -852,7 +850,6 @@ terms:
 
   aspect:sextile:
     term: "Sextile"
-    aliases: [ sextil ]
     short: "An aspect of 60 degrees between two bodies along the ecliptic: a sixth of the circle."
     body: |
       Sextile is 60 degrees, a sixth of the circle. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 5 degrees. It is one of the five major aspects, also called the Ptolemaic aspects.
@@ -900,7 +897,7 @@ terms:
 
   aspect:sesquiquadrate:
     term: "Sesquiquadrate"
-    aliases: [ sesquisquare, trioctile ]
+    aliases: [ trioctile ]
     short: "An aspect of 135 degrees between two bodies along the ecliptic: three eighths of the circle, a square plus a semi-square."
     body: |
       Sesquiquadrate is 135 degrees, three eighths of the circle, a square plus a semi-square. It counts when the real distance between the two bodies is within the orb of that angle; the built-in Modern preset allows 2 degrees. It is a minor aspect, used only when Settings, Charts has Minor aspects switched on.
@@ -965,7 +962,7 @@ terms:
 
   house-system:koch:
     term: "Koch"
-    aliases: [ Koch houses, Geburtsorthäusersystem, GOH, birth place house system ]
+    aliases: [ Koch houses, Geburtsorthäusersystem, GOHS, birth place house system ]
     short: "A house system named after the astrologer Walter Koch, built on horizon lines at different times: the time the Midheaven degree takes to reach the meridian is split in three."
     body: |
       The Swiss Ephemeris documentation says the system is called after the German astrologer Walter Koch, and that in German-speaking countries it is also called the *Geburtsorthäusersystem*, the birth place house system.
