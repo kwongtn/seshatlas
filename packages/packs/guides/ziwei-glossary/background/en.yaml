@@ -1,0 +1,87 @@
+# Zi Wei Dou Shu background: history and sources. Each entry says where a thing comes from and who said so, never what a star, palace or transformation means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed on each entry (Chinese sources first); every entry is a draft until a person signs it off.
+schema: seshatlas/guide-background/v1
+guide: ziwei-glossary
+locale: en
+entries:
+
+  - id: texts-as-books
+    target: { kind: method, id: ziwei-default }
+    title: "The books that carry Zi Wei Dou Shu"
+    kind: provenance
+    certainty: documented
+    body: |
+      Few old books of Zi Wei Dou Shu survive. Chinese Wikipedia says that only three printed titles are known: *Ziwei doushu quanji*, *Ziwei doushu quanshu* and *Ziwei doushu jielan*; that the editions most in circulation are a late-Qing woodblock reprint of the *Quanji* and a Republican lithograph of the *Quanshu*; and that the *Jielan* was compiled in the ninth year of Wanli (1581), the earliest year in which the name "Ziwei doushu" can be shown to occur. Those dates are the encyclopaedia's report; this entry did not read the *Jielan*.
+
+      The *Ziwei doushu quanshu* is on Chinese Wikisource in full, filed as a Qing work, in three volumes: volume 1 holds poems, essays and the "Questions and answers on the stars"; volume 2 begins with the rules for setting the life and body palaces and goes on to a chapter for each palace; volume 3 holds essays on stars and on reading a chart. Volume 1 opens with a preface signed Luo Hongxian (see "The ascription to Chen Tuan"). The verse of the four transformations is in this book too (see "Where the four transformations come from").
+
+      A book of the same name is a different book. The Wanli *Xu Daozang* (supplement to the Daoist canon) holds a *Ziwei doushu* in three juan; its Wikisource page says it is the one handed down in that canon, different from the Qing *Quanshu*, and names Chen Tuan as author. Its opening "order of work" has ten steps; the first nine are: fix the time, cast the eight characters (八字), set the pattern, arrange the stars, set the life palace, the great periods and the decades, write the transformations (化曜), and write the 喜忌 (xi ji). Chinese Wikipedia says its star names and chart layout differ from the Zi Wei Dou Shu now in circulation; this entry confirmed only the list of steps.
+
+      So the name covers at least two books. The star tables of Seshatlas follow the commonly circulated line; their sources are in the method pack's ATTRIBUTION.
+    sources:
+      - { cite: "Ziwei doushu quanshu, table of contents (Chinese Wikisource): filed as a Qing work; the titles of volumes 1 to 3", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8", accessed: "2026-11-08" }
+      - { cite: "Ziwei doushu quanshu, full text (Chinese Wikisource): the Luo preface at the head of volume 1; the verse 'An lu quan ke ji sixing bianhua jue'", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%85%A8%E8%A6%BD", accessed: "2026-11-08", quote: "行抵華山下，詢知希夷公，曾得道於茲矣。因陟其巔，謁其祠，將返，見一道者，年須弱冠，態度老誠，遂進禮。承出書示予，予問之，曰︰「希夷公紫微斗數集也。」", quote_license: public-domain }
+      - { cite: "Ziwei doushu in three juan (Wanli Xu Daozang; Chinese Wikisource): the note at the head of the page; the list 'Lun cixu'", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8", accessed: "2026-11-08", quote: "一定時刻，二起八字，三立格局，四排星辰，五立坐命，六起大運，七起大限，八書化曜，九書喜忌，", quote_license: public-domain }
+      - { cite: "Wanli Xu Daozang, table of contents (Chinese Wikisource): lists the Ziwei doushu in three juan", url: "https://zh.wikisource.org/wiki/%E8%90%AC%E6%9B%86%E7%BA%8C%E9%81%93%E8%97%8F", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, 'Ziwei doushu' (紫微斗數), section 'History': three printed titles; the most widespread editions; the year of the Jielan; the Xu Daozang text differs (a pointer, not an independent source; the article carries a 'needs sources' banner)", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: schools-the-app-offers
+    target: { kind: method, id: ziwei-default }
+    title: "The school presets of the method pack, and the Zhongzhou school"
+    kind: history
+    certainty: traditional
+    body: |
+      The method pack ziwei-default offers four "school" presets: Common, Zhongzhou, Year starts at 立春, and Late 子 hour keeps the day. Strictly, only Zhongzhou is named for a school. Each of the other three changes a single convention (whether the year turns at 立春 or at the first day of the first month, and whether the late 子 hour counts for the same day or the next), and "Common" is the default of the charting library iztro. All of this is written in the pack's own schools.yaml, where the Zhongzhou preset corresponds to iztro's zhongzhou algorithm and the file notes that the Zhongzhou "earth" and "human" charts are not offered.
+
+      Where the Zhongzhou school comes from, this entry found only two reports, and neither is a primary source. Chinese Wikipedia says it is "said to originate in Luoyang" and was made public in modern times by Wang Tingzhi (Tam Shek-wing), with wide influence in Hong Kong and Macao; the Wikipedia article on Wang Tingzhi says he was a Hong Kong man who studied Zi Wei Dou Shu under Liu Huicang, described as a modern holder of the Zhongzhou school, and founded a Zi Wei Dou Shu society. Neither gives a source that can be checked, and this entry did not read anything by Wang Tingzhi himself or any early text of the school, so the school's origin is recorded only as "said".
+
+      Chinese Wikipedia also says that in the course of its spread through the mainland, Hong Kong and Taiwan in the late 20th century Zi Wei Dou Shu split into several lines of reckoning, in four main systems: Sanhe (also called the southern school), Flying Stars, Self-transformation and Zhongzhou. The presets of the method pack do not match those four one to one. The iztro documentation says that there are many schools and that their four transformations and star brightness differ a little; its algorithm option has two values, default and zhongzhou.
+    sources:
+      - { cite: "Seshatlas built-in method pack methods/ziwei-default/schools.yaml (the four school presets, with their description and source fields): common, Zhongzhou, year starts at 立春, late 子 hour keeps the day" }
+      - { cite: "Chinese Wikipedia, 'Ziwei doushu' (紫微斗數), section 'Schools of reckoning': the four systems of the late 20th century; Zhongzhou said to originate in Luoyang and spread by Wang Tingzhi (a pointer, not an independent source)", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08" }
+      - { cite: "Chinese Wikipedia, 'Wang Tingzhi' (王亭之): real name Tam Shek-wing; studied under Liu Huicang, a modern holder of the Zhongzhou school; founded a society (a pointer, not an independent source)", url: "https://zh.wikipedia.org/wiki/%E7%8E%8B%E4%BA%AD%E4%B9%8B", accessed: "2026-11-08" }
+      - { cite: "iztro documentation, 'Configuration and plugins' (docs.iztro.com): many schools, small differences in transformations and brightness; the algorithm options default and zhongzhou", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: chen-tuan-ascription
+    target: { kind: method, id: ziwei-default }
+    title: "The ascription to Chen Tuan"
+    kind: provenance
+    certainty: traditional
+    body: |
+      Zi Wei Dou Shu is said to have been devised by Chen Tuan (Xiyi xiansheng), who lived at the end of the Five Dynasties and the start of the Song. In the material read for this entry the thing that ties the art to Chen Tuan is the preface at the head of the *Ziwei doushu quanshu*, and later writing that repeats the claim.
+
+      Volume 1 of the *Quanshu* begins with a preface signed Luo Hongxian and dated "the third month, Jiajing gengxu". It tells how the author met a young Daoist at the foot of Mount Hua, who showed him a book and called it "the Ziwei doushu collection of Lord Xiyi". That is the book's own account. Whether Luo Hongxian wrote the preface, and whether the date is the year it was written, this entry found no independent proof. Chinese Wikipedia says that the preface is earlier than the *Jielan* of 1581 but that the surviving printings of the *Quanshu* are later than the *Jielan*, so the matter "needs further study".
+
+      Chen Tuan himself appears in the *Songshi* chapter on recluses: courtesy name Tunan, from Zhenyuan in Bozhou; summoned in the time of Emperor Shizong of the Later Zhou; given the title "Xiyi xiansheng" by Emperor Taizong of the Song. The biography says he loved to read the Changes and wrote the *Zhixuan pian* in eighty-one chapters, besides the *Sanfeng yuyan*, the *Gaoyang ji*, the *Diaotan ji* and more than six hundred poems. It names no book on the stars. Chinese Wikipedia gives his dates as 872 to 989.
+
+      Chen Tuan's name also appears in a different line of transmission: the *Songshi* life of Zhu Zhen and Hu Wei's *Yitu mingbian* trace the Earlier Heaven diagram to him (see "Shao Yong and the Earlier Heaven order" in the I Ching guide). That is a separate matter.
+
+      This entry records what was read and does not judge whether Zi Wei Dou Shu comes from Chen Tuan.
+    sources:
+      - { cite: "Ziwei doushu quanshu, volume 1, Luo preface (Chinese Wikisource): the encounter at Mount Hua; the date line 'jiajing gengxu chun sanyue jiwang'", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%85%A8%E8%A6%BD", accessed: "2026-11-08", quote: "行抵華山下，詢知希夷公，曾得道於茲矣。因陟其巔，謁其祠，將返，見一道者，年須弱冠，態度老誠，遂進禮。承出書示予，予問之，曰︰「希夷公紫微斗數集也。」", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Songshi, juan 457, 'Yinyi zhuan shang, Chen Tuan' (Chinese Wikisource): courtesy name, title, love of the Changes, writings", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7457", accessed: "2026-11-08", quote: "摶好讀《易》，手不釋卷。常自號「扶搖子」，著《指玄篇》八十一章，言導養及還丹之事。宰相王溥亦著八十一章以箋其指。摶又有《三峰寓言》及《高陽集》、《釣潭集》，詩六百餘首。", quote_license: public-domain }
+      - { cite: "Same: Emperor Taizong confers the title 'Xiyi xiansheng'", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7457", accessed: "2026-11-08", quote: "上益重之，下詔賜號「希夷先生」，仍賜紫衣一襲，留摶闕下，令有司增葺所止雲臺觀。", quote_license: public-domain }
+      - { cite: "Chinese Wikipedia, 'Ziwei doushu' (紫微斗數), section 'History': said to be devised by Chen Tuan; the year of the Jielan; the preface's date 'needs further study' (a pointer, not an independent source; the article carries a 'needs sources' banner)", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: si-hua-origin
+    target: { kind: method, id: ziwei-default }
+    title: "Where the four transformations come from"
+    kind: history
+    certainty: unknown
+    body: |
+      The four transformations (四化) are the names Hua Lu, Hua Quan, Hua Ke and Hua Ji, which four stars take according to the heavenly stem of the birth year. Who set up the system, and when, the material read for this entry does not say.
+
+      What can be confirmed is that the *Ziwei doushu quanshu* holds a verse, "An lu quan ke ji sixing bianhua jue", which gives four stars for each of the ten stems ("jia: Lian, Po, Wu, Yang ... gui: Po, Ju, Yin, Tan") with the example "for a person born in a jia year, Lianzhen becomes Hua Lu, Pojun Hua Quan, Wuqu Hua Ke and Taiyang Hua Ji". The tables of the *Quanshu* and the *Quanji* are not identical: Chinese Wikipedia sets the two side by side and at the ren stem the *Quanji* reads Zuo (左, "Left Assistant") where the *Quanshu* as transcribed on Wikisource reads Fu (府, Tianfu). The iztro documentation says the stem tables "differ a little in every school", that its library follows the *Quanshu*, and that readers are invited to add the tables of other schools.
+
+      The *Xu Daozang* *Ziwei doushu* has the step "write the transformations" (書化曜) in its list at the start, but that is a different book (see "The books that carry Zi Wei Dou Shu"), and this entry did not match it with the four transformations. Chinese Wikipedia also says that the Flying Stars and Self-transformation systems are "not found in the old books"; that is about later practice, not the four transformations themselves.
+
+      No source read says who made this table or when, so the entry gives no origin.
+    sources:
+      - { cite: "Ziwei doushu quanshu (Chinese Wikisource): the verse 'An lu quan ke ji sixing bianhua jue, lun shengnian gan' and its example", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%85%A8%E8%A6%BD", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵，丙同机昌廉贞位，丁月同机巨门寻，戊贪月弼机为主，己武贪梁曲最平，庚日武阴同为首，辛巨阳曲昌至临，壬梁紫府武宿是，癸破巨阴贪狼停。", quote_license: public-domain }
+      - { cite: "Chinese Wikipedia, 'Ziwei doushu' (紫微斗數), section 'Placing the four transformations': the tables of the Quanji and the Quanshu side by side; section 'Schools of reckoning': Flying Stars and Self-transformation 'not found in the old books' (a pointer, not an independent source)", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro documentation, 'The four transformations' (docs.iztro.com): the stem tables differ in every school; the library follows the Ziwei doushu quanshu", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Ziwei doushu in three juan (Wanli Xu Daozang; Chinese Wikisource): the step 'shu huayao' in the opening list", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8", accessed: "2026-11-08", quote: "一定時刻，二起八字，三立格局，四排星辰，五立坐命，六起大運，七起大限，八書化曜，九書喜忌，", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

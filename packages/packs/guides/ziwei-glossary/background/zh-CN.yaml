@@ -1,0 +1,87 @@
+# 紫微斗数背景（简体中文）：历史与来源。每条只讲出处与经过，不讲星、宫、四化的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草；先看中文古籍与中文论述，不是英文逐字翻译。全部为草稿，待人工审定。
+schema: seshatlas/guide-background/v1
+guide: ziwei-glossary
+locale: zh-CN
+entries:
+
+  - id: texts-as-books
+    target: { kind: method, id: ziwei-default }
+    title: "紫微斗数传世的几部书"
+    kind: provenance
+    certainty: documented
+    body: |
+      紫微斗数留下的古书不多。中文维基百科说，刻本只有《紫微斗数全集》《紫微斗数全书》《紫微斗数捷览》三种；流传最广的是晚清木刻翻刻的《全集》和民国石印的《全书》；《捷览》成书于万历九年（1581 年），是目前可考的“紫微斗数”这个名称出现最早的年份。这些年份是该百科的转述，本条没有读到《捷览》本身。
+
+      《紫微斗数全书》在维基文库上有全文，列为清朝作品，分三卷：卷一收赋、论和“诸星问答论”等篇，卷二从“安身命例”起，依次是十二宫各章，卷三是谈星、论命的各篇。卷一开头有一篇署名罗洪先的序，叙述作者得到这部书的经过（见“陈抟的归属”一条）。书中星曜排法的口诀，如四化的“安禄权科忌四星变化诀”，也在这部书里（见“四化的来历”一条）。
+
+      另有一部同名的书，不是同一本。《万历续道藏》收有《紫微斗数》三卷，维基文库的页面注明它是续道藏所传的那一部，与清代的《紫微斗数全书》不同，并标作者为陈抟。它开头的“论次序”列出十个步骤，前九项依次是：定时刻，起八字，立格局，排星辰，立坐命，起大运，起大限，书化曜，书喜忌。中文维基百科说，这部书的星曜名称和排盘方式都与现今通行的紫微斗数不同；本条只确认了它的这份步骤清单，没有逐星核对。
+
+      所以，“紫微斗数”一名下至少有两部内容不同的古书；Seshatlas 的星曜表和排盘规则依的是通行的一路，其来源见方法包的 ATTRIBUTION。
+    sources:
+      - { cite: "《紫微斗数全书》目录（中文维基文库）: 列为清朝作品；卷一至卷三的篇目", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8", accessed: "2026-11-08" }
+      - { cite: "《紫微斗数全书》全文（中文维基文库）: 卷一《罗序》的叙述；四化的“安禄权科忌四星变化诀”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%85%A8%E8%A6%BD", accessed: "2026-11-08", quote: "行抵華山下，詢知希夷公，曾得道於茲矣。因陟其巔，謁其祠，將返，見一道者，年須弱冠，態度老誠，遂進禮。承出書示予，予問之，曰︰「希夷公紫微斗數集也。」", quote_license: public-domain }
+      - { cite: "《紫微斗数》三卷（《万历续道藏》本，中文维基文库）: 页首的说明；“论次序”的十个步骤", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8", accessed: "2026-11-08", quote: "一定時刻，二起八字，三立格局，四排星辰，五立坐命，六起大運，七起大限，八書化曜，九書喜忌，", quote_license: public-domain }
+      - { cite: "《万历续道藏》目录（中文维基文库）: 列有《紫微斗数》三卷", url: "https://zh.wikisource.org/wiki/%E8%90%AC%E6%9B%86%E7%BA%8C%E9%81%93%E8%97%8F", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“紫微斗數”，“歷史”一节: 三种刻本；流传最广的版本；《捷览》的年份；续道藏本的内容不同（指引，非独立来源；条目带有“待补充来源”的标记）", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: schools-the-app-offers
+    target: { kind: method, id: ziwei-default }
+    title: "方法包提供的流派预设与中州派"
+    kind: history
+    certainty: traditional
+    body: |
+      Seshatlas 的方法包 ziwei-default 提供四个“流派”预设：通行、中州派、立春为界、早晚子时分。严格说，只有“中州派”是以一个派别命名的。其余三项各自只改一条约定：年在立春还是正月初一换，晚子时算当日还是次日；“通行”则是排盘库 iztro 的默认值。这些都写在方法包自己的 schools.yaml 里：中州派一项对应 iztro 的 zhongzhou 算法，该文件注明方法包不提供中州派的地盘、人盘。
+
+      中州派的来历，本条只读到两处转述，都不是原始材料。中文维基百科说它“相传起源于洛阳”，近代由王亭之（谈锡永）公开传播，在港澳影响较大；该百科“王亭之”条说王亭之是香港人，随中州派近代传人刘惠苍学习紫微斗数，并成立紫微斗数学会。两处都没有给出可核对的出处，本条也没有读到王亭之本人的说明或该派的早期文献，所以中州派的出身只当作“相传”。
+
+      中文维基百科还说，20 世纪末紫微斗数在中港台流传的过程中形成不同的推算派别，大致分为四个系统：三合（又称南派）、飞星、自化和中州派。方法包的预设与这四个系统并不一一对应。iztro 的文档说“紫微斗数流派众多，不同的流派的四化以及星曜亮度都会有些许差异”，它的 algorithm 选项有 default（通行版本）和 zhongzhou（中州派版本）两种。
+    sources:
+      - { cite: "Seshatlas 内置方法包 methods/ziwei-default/schools.yaml（四个流派预设及其 description、source 字段）: 通行、中州派、立春为界、早晚子时分" }
+      - { cite: "中文维基百科“紫微斗數”，“推算派別”一节: 20 世纪末形成的四个系统；中州派相传起源于洛阳、由王亭之公开传播（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08" }
+      - { cite: "中文维基百科“王亭之”: 本名谈锡永；随中州派近代传人刘惠苍学习紫微斗数；成立紫微斗数学会（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E7%8E%8B%E4%BA%AD%E4%B9%8B", accessed: "2026-11-08" }
+      - { cite: "iztro 文档“配置和插件”（docs.iztro.com）: 流派众多、四化与亮度略有差异；algorithm 选项 default 与 zhongzhou", url: "https://docs.iztro.com/posts/config-n-plugin.html", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: chen-tuan-ascription
+    target: { kind: method, id: ziwei-default }
+    title: "陈抟的归属"
+    kind: provenance
+    certainty: traditional
+    body: |
+      紫微斗数相传是五代到宋初的陈抟（希夷先生）所创。本条读到的材料里，把这门术数与陈抟联系起来的，是《紫微斗数全书》卷首的序，以及后来转述这一说法的文字。
+
+      《全书》卷一开头有一篇署名罗洪先、落款“嘉靖庚戌春三月既望”的序，叙述作者在华山下遇见一位年轻道人，对方拿出一部书，说是“希夷公紫微斗数集”。这是书自己的说法。序是不是罗洪先所作、落款的年份是否就是此序成文之年，本条没有读到独立的证明。中文维基百科说，这篇序比 1581 年的《捷览》早，但《全书》现存的刻本晚于《捷览》，“须再考究”。
+
+      陈抟本人见于《宋史·隐逸传》：字图南，亳州真源人，周世宗时被召，宋太宗赐号“希夷先生”；传里说他好读《易》，著《指玄篇》八十一章，另有《三峰寓言》《高阳集》《钓潭集》和诗六百余首，没有提到星命的书。中文维基百科把他的生卒年写作 872 年至 989 年。
+
+      陈抟的名字还出现在另一个传承里：《宋史·朱震传》和胡渭《易图明辨》把先天图的传承追到他（见“邵雍与先天卦序”一条），那是另一件事。
+
+      本条只记所读到的说法，不判断紫微斗数是否出于陈抟。
+    sources:
+      - { cite: "《紫微斗数全书》卷一《罗序》（中文维基文库）: 华山下的叙述；落款“嘉靖庚戌春三月既望”", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%85%A8%E8%A6%BD", accessed: "2026-11-08", quote: "行抵華山下，詢知希夷公，曾得道於茲矣。因陟其巔，謁其祠，將返，見一道者，年須弱冠，態度老誠，遂進禮。承出書示予，予問之，曰︰「希夷公紫微斗數集也。」", quote_license: public-domain, reports_dispute: true }
+      - { cite: "《宋史》卷四百五十七《隐逸传上·陈抟》（中文维基文库）: 字图南；赐号希夷先生；好读《易》；著作", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7457", accessed: "2026-11-08", quote: "摶好讀《易》，手不釋卷。常自號「扶搖子」，著《指玄篇》八十一章，言導養及還丹之事。宰相王溥亦著八十一章以箋其指。摶又有《三峰寓言》及《高陽集》、《釣潭集》，詩六百餘首。", quote_license: public-domain }
+      - { cite: "同上: 宋太宗赐号“希夷先生”", url: "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7457", accessed: "2026-11-08", quote: "上益重之，下詔賜號「希夷先生」，仍賜紫衣一襲，留摶闕下，令有司增葺所止雲臺觀。", quote_license: public-domain }
+      - { cite: "中文维基百科“紫微斗數”，“歷史”一节: 相传陈抟所创；《捷览》的年份；《全书》序的年份“须再考究”（指引，非独立来源；条目带有“待补充来源”的标记）", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: si-hua-origin
+    target: { kind: method, id: ziwei-default }
+    title: "四化的来历"
+    kind: history
+    certainty: unknown
+    body: |
+      四化，是按生年天干，让四颗星分别带上化禄、化权、化科、化忌的名称。它是谁创立、什么时候出现的，本条读到的材料没有答案。
+
+      能确认的是《紫微斗数全书》里有一首“安禄权科忌四星变化诀”，按十个天干列出四颗星（“甲廉破武阳为伴……癸破巨阴贪狼停”），并举例：“如甲生人廉贞化禄、破军化权、武曲化科、太阳化忌是也”。《全书》与《全集》的表并不完全相同：中文维基百科并列两本，在壬干一行，《全集》写“左”，维基文库上的《全书》写“府”。iztro 的文档说各门派的天干四化“都有些差异”，它自己以《全书》为准，其他门派的表则请读者补充。
+
+      《万历续道藏》本《紫微斗数》开头的步骤清单里有“书化曜”一项，但那是另一部书（见“紫微斗数传世的几部书”一条），本条没有把它同四化对上号。中文维基百科还说飞星和自化两个系统“未见于古籍记载”，那说的是后来的用法，不是四化本身。
+
+      没有读到任何材料说明这张表出自谁、始于何时，所以本条不给出来历。
+    sources:
+      - { cite: "《紫微斗数全书》（中文维基文库）:“安禄权科忌四星变化诀 论生年干”的歌诀与举例", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%85%A8%E8%A6%BD", accessed: "2026-11-08", quote: "甲廉破武阳为伴，乙机梁紫月交侵，丙同机昌廉贞位，丁月同机巨门寻，戊贪月弼机为主，己武贪梁曲最平，庚日武阴同为首，辛巨阳曲昌至临，壬梁紫府武宿是，癸破巨阴贪狼停。", quote_license: public-domain }
+      - { cite: "中文维基百科“紫微斗數”，“安四化星”一节: 《全集》与《全书》的十天干四化表并列；“推算派別”一节: 飞星、自化“未见于古籍记载”（指引，非独立来源）", url: "https://zh.wikipedia.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "iztro 文档“四化”（docs.iztro.com）: 天干四化每个门派都有些差异；本库以《紫微斗数全书》为准", url: "https://docs.iztro.com/learn/mutagen.html", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "《紫微斗数》三卷（《万历续道藏》本，中文维基文库）:“论次序”中的“书化曜”一项", url: "https://zh.wikisource.org/wiki/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8", accessed: "2026-11-08", quote: "一定時刻，二起八字，三立格局，四排星辰，五立坐命，六起大運，七起大限，八書化曜，九書喜忌，", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

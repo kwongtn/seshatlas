@@ -1,10 +1,10 @@
-# Built-in guide: the words of the 紫微斗数 chart (M8.4b). Terms only, no background entries yet.
+# Built-in guide: the words of the 紫微斗数 chart (M8.4b). Terms (M8.3/M8.4b) and background entries (M8.5, tranche 1: method level).
 # Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 # The namespaces are the ones the chart picture's marks carry (docs/CHART-TERMS.md); `ziwei` holds the concept words of the table and the settings.
 schema: seshatlas/guide/v1
 id: ziwei-glossary
-version: 1.0.0
+version: 1.1.0
 name: { en: Zi Wei Dou Shu glossary, zh-CN: 紫微斗数术语 }
 description:
   en: What the words of the 紫微斗数 chart, its table and its settings are, and how a star or period is placed or counted. It says what a word names and never what a star, palace or period means.

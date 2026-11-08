@@ -1,6 +1,6 @@
 # Attribution: 紫微斗数 glossary (guide pack `ziwei-glossary`)
 
-Built-in guide pack, version 1.0.0, scope `ziwei`: 62 terms in `en` and `zh-CN`, no background entries yet. Pack licence: `CC0-1.0`.
+Built-in guide pack, version 1.1.0, scope `ziwei`: 62 terms in `en` and `zh-CN`, plus background entries (see the last section). Pack licence: `CC0-1.0`.
 The wording is the pack author's own. It was drafted by an AI assistant on 2026-11-08 from the sources below, and **every term is a draft**
 (`review.status: draft`, `drafted_by: agent`) until a person signs it off. Nothing here says what a star, palace, brightness grade,
 transformation or period means (SPEC 6.10, P2): a term says what a word is, or how it is placed or counted.
@@ -42,3 +42,30 @@ These were tried and are **not** used for any claim.
 ## Terms left out
 
 See `docs/handoffs/m84b-ziwei-status.md`, "Terms I dropped and why".
+
+## Background entries (M8.5, tranche 1: method level), added in version 1.1.0
+
+Four entries in `background/en.yaml` and `background/zh-CN.yaml`, all targeting the built-in method pack `ziwei-default`: the books that carry Zi Wei Dou Shu, the school presets of the method pack and the Zhongzhou school,
+the ascription to Chen Tuan, and where the four transformations come from. Every entry is a draft (`review.status: draft`, `drafted_by: agent`). They say where a thing comes from and who said so; none says what a star, palace or transformation
+means (P2). Every sentence rests on a text that the drafter fetched and read on 2026-11-08, Chinese sources first; the Chinese entries were written from the Chinese texts, not translated from the English. Quotations are short passages of
+public-domain texts (the *Ziwei doushu quanshu*, the Xu Daozang *Ziwei doushu*, the *Songshi*) kept in `sources[].quote` and checked by script to occur in the fetched text (whitespace ignored). Where the sources disagree or say nothing, the entry says so
+(`traditional` for a told origin, `unknown` for the four transformations) and gives no verdict.
+
+| Source | What it supports | Licence or status | Read |
+|---|---|---|---|
+| 《紫微斗數全書》 and 《紫微斗數》 (Wanli *Xu Daozang*), Chinese Wikisource (full text of the first; page of the second; table of contents of 《萬曆續道藏》) | The three volumes of the *Quanshu* and the Luo preface; the verse of the four transformations with the example; the Xu Daozang text as a different book and its opening list of steps | The *Quanshu* is a Qing work and the Xu Daozang text a Ming work, both public domain. The Wikisource transcription layer is CC BY-SA 4.0; only short quotations are reproduced. | 2026-11-08 |
+| 《宋史》 juan 457, "Yinyi zhuan shang", Chinese Wikisource | Chen Tuan's biography: courtesy name, title, love of the Changes, writings | Public domain (Yuan work). Transcription layer CC BY-SA 4.0. | 2026-11-08 |
+| Chinese Wikipedia, 紫微斗数 and 王亭之 (pointers, not independent sources; the first carries "needs sources" banners) | The printed titles; the year 1581 for the *Jielan*; the *Xu Daozang* text differs; the four systems of the late 20th century; the Zhongzhou school "said to originate in Luoyang"; Wang Tingzhi's studies under Liu Huicang; Chen Tuan's dates | CC BY-SA 4.0. Facts restated and attributed in the text. | 2026-11-08 |
+| iztro documentation, [docs.iztro.com](https://docs.iztro.com/) ("配置和插件", "四化") | Many schools with small differences in the four transformations and brightness; the `algorithm` option (default, zhongzhou); the library follows the *Quanshu* | © iztro.com. Facts restated; nothing quoted. | 2026-11-08 |
+| Seshatlas itself: `packages/packs/methods/ziwei-default/schools.yaml` | What the four school presets are and what the Zhongzhou preset covers | Same licence as the project. | 2026-11-08 |
+
+## Sources for the background entries that could not be opened, or were not used
+
+- 《紫微斗數捷覽》 and 《紫微斗數全集》 (no Wikisource page) and any printed edition: not opened. The year 1581 and the other dates of the editions are Chinese Wikipedia's.
+- 林以斌's thesis (Fu Jen Catholic University, 2007), 林庚凡's book and the books of 王亭之 and 梁若瑜: not available. The facts about the Zhongzhou school and Wang Tingzhi rest on Chinese Wikipedia alone, and are called "said".
+- The development of Zi Wei Dou Shu in Taiwan and Hong Kong in the 20th century: **no entry**, because the only material found was Chinese Wikipedia, blog posts and bibliography lists that could not be checked (see the status file).
+- English Wikipedia "Ziwei doushu": not used. Baidu Baike, bilibili posts and commercial charting sites turned up by search: not used.
+
+## Entries left out
+
+See `docs/handoffs/m85-bg-chinese-status.md`.
