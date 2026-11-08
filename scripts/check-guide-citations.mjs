@@ -23,7 +23,9 @@ const GUIDES_DIR = join(ROOT, 'packages/packs/guides');
 const HANDOFFS_DIR = join(ROOT, 'docs/handoffs');
 const TIMEOUT_MS = 20_000;
 const PER_HOST_MS = 1000;
-const MAX_TEXT = 4_000_000;
+const MAX_TEXT = 12_000_000;
+// Chinese is denser: four characters are a quotation, four Latin letters are not.
+const isShortQuote = (q) => [...q].length < (/[\u3400-\u9fff]/.test(q) ? 4 : 8);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Reading the guides
@@ -81,6 +83,12 @@ export function collectSources(dir, only) {
     }
   }
   return { guides, sources };
+}
+
+/** An archive.org item page holds metadata only; the book's text is the _djvu.txt file of the item. */
+export function textUrlFor(url) {
+  const m = /^https:\/\/archive\.org\/details\/([^/?#]+)/i.exec(url);
+  return m ? `https://archive.org/download/${m[1]}/${m[1]}_djvu.txt` : null;
 }
 
 /** One fetch per page: a URL without its #fragment, which no server sees. */
@@ -284,7 +292,7 @@ export function isMaterialRedirect(orig, final) {
       try {
         p = decodeURIComponent(p);
       } catch {}
-      return p.toLowerCase().replace(/\/(?:index\.(?:html?|php))?$/, '');
+      return p.toLowerCase().replace(/(?:\/index)?\.(?:html?|php)$|\/$/, '');
     };
     return host(a) !== host(b) || path(a) !== path(b);
   } catch {
@@ -334,15 +342,17 @@ export function classifyFetch(e) {
         textOk: false,
       };
     }
-    const thin = e.text.length < 200;
-    const base = { textOk: !thin, thin };
-    if (e.finalUrl && isMaterialRedirect(e.url, e.finalUrl))
-      return { ...base, verdict: 'redirected', detail: `HTTP ${s} after redirect` };
-    return {
-      ...base,
-      verdict: 'ok',
-      detail: thin ? `HTTP ${s}, almost no text (script-rendered?)` : `HTTP ${s}`,
-    };
+    if (e.text.length < 200) {
+      return {
+        verdict: 'blocked',
+        detail: `HTTP ${s}, almost no text (script-rendered or an interstitial)`,
+        textOk: false,
+      };
+    }
+    if (e.finalUrl && isMaterialRedirect(e.url, e.finalUrl)) {
+      return { verdict: 'redirected', detail: `HTTP ${s} after redirect`, textOk: true };
+    }
+    return { verdict: 'ok', detail: `HTTP ${s}`, textOk: true };
   }
   if (s === 404 || s === 410) return { verdict: 'broken', detail: `HTTP ${s}`, textOk: false };
   if (s === 401 || s === 403 || s === 429)
@@ -486,15 +496,22 @@ export function judgeSources(sources, entries) {
     r.urlVerdict = c.verdict;
     r.urlDetail = c.detail;
     if (e?.finalUrl && c.verdict === 'redirected') r.finalUrl = e.finalUrl;
+    const alt = s.quote ? textUrlFor(key) : null;
+    const altEntry = alt ? entries.get(alt) : null;
+    const altOk = altEntry && verdicts.get(alt)?.textOk;
     if (!s.quote) {
       r.quoteVerdict = 'none';
-    } else if (!c.textOk || e?.text === undefined) {
+    } else if (alt && !altOk) {
+      r.quoteVerdict = 'unverifiable';
+      r.quoteReason = 'archive.org item page has no text and its full text file could not be read';
+    } else if (!alt && (!c.textOk || e?.text === undefined)) {
       r.quoteVerdict = 'unverifiable';
       r.quoteReason =
         c.verdict === 'ok' || c.verdict === 'redirected' ? c.detail : `url ${c.verdict}`;
     } else {
-      const q = findQuote(e.text, s.quote);
+      const q = findQuote(altOk ? altEntry.text : e.text, s.quote);
       r.quoteVerdict = q.verdict;
+      if (alt) r.quoteVia = alt;
       if (q.match) r.quoteMatch = q.match;
       if (q.verdict === 'not-found') r.window = q.window;
       if (q.reason) r.quoteReason = q.reason;
@@ -513,7 +530,9 @@ const STATUS_GUIDES = {
   'm84b-ziwei': ['ziwei-glossary'],
   'm84b-western': ['western-astrology-glossary'],
 };
-const THIN_RE = /thin(?:nest)?\b|one source|single source|look (?:first|at these first)/i;
+const THIN_RE = /thin(?:nest)?\b|look (?:first|at these first)/i;
+// "one source" in a table row is a verdict on that row's term; in prose it is usually an account of a fix.
+const ROW_THIN_RE = /^\|.*(?:one source|single source)/i;
 
 export function thinFlags(files, termIds) {
   // files: [{name, text}]; termIds: Map<guide, Set<termId>>
@@ -524,7 +543,7 @@ export function thinFlags(files, termIds) {
     let inThinSection = false;
     f.text.split('\n').forEach((line, i) => {
       if (/^#{1,6}\s/.test(line)) inThinSection = THIN_RE.test(line);
-      if (!inThinSection && !THIN_RE.test(line)) return;
+      if (!inThinSection && !THIN_RE.test(line) && !ROW_THIN_RE.test(line)) return;
       // backticked and bold words may hold several words; a table's first cell only lists ids (so "A date for the joker" is no id)
       const words = new Set();
       const addWords = (t, re) => {
@@ -565,6 +584,7 @@ const WEIGHTS = {
   single: 3,
   referenceOnly: 3,
   thin: 3,
+  noQuote: 1,
   blocked: 1,
   timeout: 1,
   redirected: 1,
@@ -636,11 +656,28 @@ export function summariseTerms(judged, thin = []) {
         WEIGHTS.referenceOnly,
         `only encyclopaedia or dictionary sources (${referenceLocales.join(', ')})`,
       );
-    if (thinHits.length)
+    if (thinHits.length) {
+      const lines = [
+        ...new Set(thinHits.map((h) => `${h.file.replace(/-status\.md$/, '')}:${h.line}`)),
+      ];
+      // named again in a second place (a table row and the open questions) is a stronger call
       add(
-        WEIGHTS.thin,
-        `flagged thin by its drafter (${[...new Set(thinHits.map((h) => h.file))].join(', ')})`,
+        WEIGHTS.thin + Math.min(2, lines.length - 1),
+        `flagged thin by its drafter (${lines.join(', ')})`,
       );
+    }
+    const resolving = Math.min(
+      ...[...t.locales.values()].map(
+        (ss) =>
+          new Set(
+            ss
+              .filter((s) => s.urlVerdict === 'ok' || s.urlVerdict === 'redirected')
+              .map((s) => fetchKey(s.url)),
+          ).size,
+      ),
+    );
+    if (!all.some((s) => s.quoteVerdict === 'found'))
+      add(WEIGHTS.noQuote, 'no quotation on a page to check');
     if (blockedUrls.size)
       add(
         Math.min(3, WEIGHTS.blocked * blockedUrls.size),
@@ -661,12 +698,16 @@ export function summariseTerms(judged, thin = []) {
       notFound: notFound.length,
       thin: thinHits.map((h) => `${h.file}:${h.line}`),
       score,
+      resolving,
       reasons,
     });
   }
   return terms.sort(
     (a, b) =>
-      b.score - a.score || a.guide.localeCompare(b.guide) || a.termId.localeCompare(b.termId),
+      b.score - a.score ||
+      a.resolving - b.resolving ||
+      a.guide.localeCompare(b.guide) ||
+      a.termId.localeCompare(b.termId),
   );
 }
 
@@ -702,7 +743,7 @@ export function renderReport({ judged, terms, guides, generated, options }) {
   };
   L.push('# Guide citation check (M8)', '');
   L.push(
-    `Generated ${generated} by \`scripts/check-guide-citations.mjs\`${options.guide ? ` (guide ${options.guide} only)` : ''}. Plan: docs/ideas/m8-beginner-mode.md section 5.2, rule 6.`,
+    `Generated ${generated} by \`scripts/check-guide-citations.mjs\`${options.guide ? ` (guide ${options.guide} only)` : ''}. Plan: docs/ideas/m8-beginner-mode.md section 5.2, rule 6. Rerun: \`node scripts/check-guide-citations.mjs --out docs/handoffs/m8-citation-check.md --json <file> [--cache <dir>] [--retry-unverified]\` (needs the network; the cache keeps a rerun from refetching).`,
     'This is the mechanical half of the independent pass. It says whether a URL answers and whether a quotation occurs on its page. It does **not** say that a page supports the sentence that cites it: that is the judgement pass, started from the ranked list below.',
     '',
   );
@@ -745,7 +786,6 @@ export function renderReport({ judged, terms, guides, generated, options }) {
     totals.sources += r.sources;
     totals.none += r.none;
     for (const u of urls.keys()) totals.urls.add(u);
-    for (const x of VERDICTS) totals.v[x] += v[x];
     totals.q += r.q;
     totals.f += r.f;
     totals.nf += r.nf;
@@ -754,10 +794,13 @@ export function renderReport({ judged, terms, guides, generated, options }) {
       `| ${g} | ${r.terms} | ${r.sources} | ${r.none} | ${r.urls} | ${v.ok} | ${v.broken} | ${v.blocked} | ${v.timeout} | ${v.redirected} | ${r.q} | ${r.f} | ${r.nf} | ${r.u} |`,
     );
   }
+  for (const ss2 of urlsOf(judged).values()) totals.v[ss2[0].urlVerdict]++;
   L.push(
     `| **all** | ${totals.terms} | ${totals.sources} | ${totals.none} | ${totals.urls.size} (distinct overall) | ${totals.v.ok} | ${totals.v.broken} | ${totals.v.blocked} | ${totals.v.timeout} | ${totals.v.redirected} | ${totals.q} | ${totals.f} | ${totals.nf} | ${totals.u} |`,
   );
   L.push(
+    '',
+    `**Result.** ${totals.urls.size} distinct URLs: ${totals.v.ok} ok, ${totals.v.redirected} redirected, ${totals.v.broken} broken, ${totals.v.blocked} blocked, ${totals.v.timeout} timed out. ${totals.q} quotations: ${totals.f} found, ${totals.nf} not found, ${totals.u} unverifiable. ${totals.sources - totals.none} of ${totals.sources} sources have a URL; the other ${totals.none} are books or the app's own files.`,
     '',
     '"sources" counts every `sources` item in `terms/*.yaml` and `background/*.yaml` of the guide, both locales (the zh-CN file repeats most English URLs). "distinct URLs" is per guide; the "all" row counts each page once. "Terms" counts distinct term ids.',
     '"no URL" sources (a book, the pack\'s own files) cannot be checked here. Verdicts: **ok** 2xx with text; **broken** 404, 410, DNS, TLS, connection failure or a soft 404; **blocked** 401, 403, 429, other 4xx, 5xx or a bot-check page (unverifiable, not a failure); **timeout** 20 s; **redirected** 2xx but the final host or path is a different page.',
@@ -766,7 +809,7 @@ export function renderReport({ judged, terms, guides, generated, options }) {
 
   L.push('## Ranked: the 25 terms most in need of a human or judgement pass', '');
   L.push(
-    `Score weights: broken URL ${WEIGHTS.broken} (each, max 15), quote not found ${WEIGHTS.notFound} (each), no URL resolves ${WEIGHTS.unverifiedOnly}, single source ${WEIGHTS.single}, only encyclopaedia or dictionary sources ${WEIGHTS.referenceOnly}, drafter's own thin flag ${WEIGHTS.thin}, blocked URL ${WEIGHTS.blocked} (each, max 3), timeout, redirect, missing \`accessed\` or non-https ${WEIGHTS.hygiene}. Ties by guide and id. A heuristic to order the work, not a verdict.`,
+    `Score weights: broken URL ${WEIGHTS.broken} (each, max 15), quote not found ${WEIGHTS.notFound} (each), no URL resolves ${WEIGHTS.unverifiedOnly}, single source ${WEIGHTS.single}, only encyclopaedia or dictionary sources ${WEIGHTS.referenceOnly}, drafter's own thin flag ${WEIGHTS.thin} (+1 for each further place it is named, max +2), no quotation to check ${WEIGHTS.noQuote}, blocked URL ${WEIGHTS.blocked} (each, max 3), timeout, redirect, missing \`accessed\` or non-https ${WEIGHTS.hygiene}. Ties: fewer resolving URLs first, then guide and id. A heuristic to order the work, not a verdict.`,
     '',
     '| # | term | score | why |',
     '|---:|---|---:|---|',
@@ -774,6 +817,14 @@ export function renderReport({ judged, terms, guides, generated, options }) {
   for (const [i, t] of terms.slice(0, 25).entries()) {
     L.push(
       `| ${i + 1} | \`${t.guide.replace(/-glossary$/, '')}\` \`${t.termId}\` | ${t.score} | ${cell(t.reasons.join('; '))} |`,
+    );
+  }
+  const rest = terms.slice(25).filter((t) => t.score >= 3);
+  const low = terms.slice(25).filter((t) => t.score > 0 && t.score < 3).length;
+  if (rest.length || low) {
+    L.push('');
+    L.push(
+      `Next, with a score of 3 or more (${rest.length}): ${rest.map((t) => `\`${t.termId}\` (${t.score})`).join(', ')}.${low ? ` ${low} more terms score 1 or 2 (a redirect, or no quotation to check); the per-term scores are in the JSON.` : ''}`,
     );
   }
   L.push('');
@@ -826,12 +877,30 @@ export function renderReport({ judged, terms, guides, generated, options }) {
         : 'None.',
       '',
     );
+    const byUrl = (list) => {
+      const m = new Map();
+      for (const x of list) m.set(x.url, [...(m.get(x.url) ?? []), x]);
+      return [...m];
+    };
     const loosely = ss.filter((s) => s.quoteMatch === 'loose');
     if (loosely.length) {
       L.push(
-        '### Quotes found only after ignoring punctuation',
+        '### Quotes found only after ignoring punctuation and spacing',
         '',
-        ...loosely.map((s) => `- \`${s.termId}\` [${s.locale}] ${s.url}`),
+        'Same characters, different punctuation (a classical text printed with or without commas, a line break, a footnote mark). Worth one look, probably fine.',
+        '',
+        ...byUrl(loosely).map(([u, x]) => `- ${u}: ${citedBy(x)}`),
+        '',
+      );
+    }
+    const shortQ = ss.filter((s) => s.quoteVerdict === 'found' && isShortQuote(s.quote));
+    if (shortQ.length) {
+      L.push(
+        '### Quotes found but very short (under 8 letters or 4 Chinese characters; weak evidence)',
+        '',
+        'A very short string can occur on any page of the same subject; finding it proves little.',
+        '',
+        ...shortQ.map((s) => `- \`${s.termId}\` [${s.locale}] "${s.quote}" ${s.url}`),
         '',
       );
     }
@@ -878,6 +947,11 @@ export function renderReport({ judged, terms, guides, generated, options }) {
       blocked.set(fetchKey(s.url), hostOf(s.url));
   const hosts = {};
   for (const h of blocked.values()) hosts[h] = (hosts[h] ?? 0) + 1;
+  const unreadable = new Map();
+  for (const s of judged) {
+    if (s.url && s.urlVerdict === 'ok' && /not text/.test(s.urlDetail ?? ''))
+      unreadable.set(fetchKey(s.url), s.urlDetail);
+  }
   L.push('## Not checked', '');
   L.push(
     `- Blocked or timed-out pages: ${blocked.size} distinct URLs${
@@ -888,9 +962,11 @@ export function renderReport({ judged, terms, guides, generated, options }) {
             .join(', ')})`
         : ''
     }. Their quotes are "unverifiable", not failures; a person must open them.`,
+    `- Pages that answer but are not text (nothing to search): ${unreadable.size ? [...unreadable].map(([u, d]) => `${u} (${d})`).join('; ') : 'none'}.`,
+    "- archive.org item pages hold no book text: a quote cited to one is searched in the item's full-text file (`_djvu.txt`, OCR, so old spellings and line-break hyphens can differ from the quote).",
     '- A page that answers is not a page that supports the sentence. Only sources with a `quote` were compared with the page text; every other source needs the judgement pass.',
     '- A quote that is found occurs on the page, but this does not check that it sits in the passage the `cite` names.',
-    '- Sources without a URL (books, the app\'s own pack files and code) are not reachable here. Pages that are not text (a PDF) and pages with almost no text (script-rendered) are "ok" but their quotes are unverifiable.',
+    '- Sources without a URL (books, the app\'s own pack files and code) are not reachable here. A page that is not text (a PDF) is "ok" but its quotes are unverifiable; a page with almost no text (script-rendered, an interstitial) counts as blocked.',
     '- Quotes are compared as written: width, quote marks, dashes, whitespace and case are normalised, Simplified and Traditional characters are not converted.',
     '- Rate: one request start per second per host, four requests at a time. A 429 or 5xx was not retried; run again with `--retry-unverified` to retry blocked and timed-out pages.',
     '',
@@ -943,7 +1019,9 @@ export async function main(argv) {
   }
   mkdirSync(cacheDir, { recursive: true });
   const log = (m) => process.stderr.write(`${m}\n`);
-  const entries = await fetchAll([...distinctUrls(sources).keys()], {
+  const wanted = new Set(distinctUrls(sources).keys());
+  for (const x of sources) if (x.quote && x.url && textUrlFor(x.url)) wanted.add(textUrlFor(x.url));
+  const entries = await fetchAll([...wanted], {
     cacheDir,
     concurrency,
     retryUnverified: v['retry-unverified'],

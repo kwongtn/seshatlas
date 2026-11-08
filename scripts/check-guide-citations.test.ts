@@ -15,6 +15,7 @@ import {
   normalise,
   parseGuideFile,
   summariseTerms,
+  textUrlFor,
   thinFlags,
   // @ts-expect-error plain .mjs without types
 } from './check-guide-citations.mjs';
@@ -169,6 +170,9 @@ describe('verdict classification', () => {
     expect(isMaterialRedirect('http://a.org/x', 'https://www.a.org/X/')).toBe(false);
     expect(isMaterialRedirect('https://a.org/x?q=1', 'https://a.org/x')).toBe(false);
     expect(isMaterialRedirect('https://a.org/dir/', 'https://a.org/dir/index.html')).toBe(false);
+    expect(isMaterialRedirect('https://a.org/learn/star.html', 'https://a.org/learn/star')).toBe(
+      false,
+    );
   });
 
   it('a page without text cannot check a quote', () => {
@@ -176,7 +180,14 @@ describe('verdict classification', () => {
       verdict: 'ok',
       textOk: false,
     });
-    expect(classifyFetch(page({ text: 'tiny' }))).toMatchObject({ verdict: 'ok', textOk: false });
+    expect(classifyFetch(page({ text: 'tiny' }))).toMatchObject({
+      verdict: 'blocked',
+      textOk: false,
+    });
+    expect(textUrlFor('https://archive.org/details/abc_def')).toBe(
+      'https://archive.org/download/abc_def/abc_def_djvu.txt',
+    );
+    expect(textUrlFor('https://a.org/details/abc')).toBeNull();
   });
 });
 
@@ -261,7 +272,7 @@ describe('per source and per term', () => {
       [
         {
           name: 'other-status.md',
-          text: '## Questions\n1. Look first at `demo:beta` and the rest.\n| demo:alpha | y | fine |\n',
+          text: '## Questions\n1. Look first at `demo:beta` and the rest.\n| demo:alpha | y | fine |\nA fix: the entry for `demo:alpha` named one source, removed.\n',
         },
       ],
       new Map([['demo', new Set(['demo:alpha', 'demo:beta'])]]),
