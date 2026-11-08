@@ -1,0 +1,128 @@
+# 牌阵背景（简体中文）：历史与来源。每条只讲出处与经过，不讲牌位的含义（SPEC 6.10）。
+# 由 AI 助手依据各条所列来源起草，不是英文逐字翻译；没有找到中文来源的地方，名称沿用牌阵包和界面的用词，西文人名与书名保留原文。全部为草稿，待人工审定。
+schema: seshatlas/guide-background/v1
+guide: spreads-glossary
+locale: zh-CN
+entries:
+
+  - id: waite-celtic-method
+    target: { kind: spread, id: celtic-cross-10 }
+    title: "Waite 对十张牌摆法的描述"
+    kind: method
+    certainty: documented
+    body: |
+      Waite 在《The Pictorial Key to the Tarot》第三部分描述了这个牌阵，标题是 *An Ancient Celtic Method of Divination*（维基文库把此书标为 1910/1922 年，这里读的是该版本）。就读过的来源而言，这是十张牌摆法最早的印刷描述。术语表把这个牌阵叫作凯尔特十字，Waite 自己没有用过这个名字。
+
+      照他的写法，占卜者先选一张牌代表所问的人或事，称为 Significator（代表牌），正面朝上放好，再把其余的牌洗开、切三次。然后依次翻牌：第一张盖在代表牌上，第二张横放在第一张上，第三张放在上方，第四张放在下方，第五张放在代表牌所朝向的相反一侧，也就是它的身后，第六张放在它所朝向的一侧。Waite 写道，此时牌已摆成“十字的形状”。后面四张牌在十字右侧一张叠在另一张之上排成一列，他把它们编为第七到第十张。他的示意图里，代表牌朝向左边。
+
+      Waite 给十个牌位各配了一句要念出的话和一小段说明，本条不重复这些：牌位的含义属于牌阵包的作者。他还写到，如果第十张牌留下的问题仍不清楚，可以把这张牌当作代表牌，把整套步骤再做一遍。同一部分另有两种摆法，一种用 42 张牌，一种用 35 张牌。
+    sources:
+      - { cite: "A. E. Waite，《The Pictorial Key to the Tarot》（1910/1922）第三部分第 7 节 “An Ancient Celtic Method of Divination”（英文维基文库，页面 “The Pictorial Key to the Tarot/Part 3”）：代表牌、六张牌的十字、四张牌的一列、示意图", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The cards are now disposed in the form of a cross, the Significator—covered by the First Card—being in the centre.", quote_license: public-domain }
+      - { cite: "A. E. Waite，同书第三部分第 7 节：十字右侧的一列四张牌", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The next four cards are turned up in succession and placed one above the other in a line, on the right hand side of the cross.", quote_license: public-domain }
+      - { cite: "A. E. Waite，同书第三部分第 7 节：示意图，以及以第十张牌为代表牌重做一遍", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "I here append a diagram of the cards as laid out in this mode of divination. The Significator is here facing to the left.", quote_license: public-domain }
+      - { cite: "A. E. Waite，同书第三部分第 8、9 节：另外两种摆法，分别用 42 张和 35 张牌", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: celtic-and-ancient-labels
+    target: { kind: spread, id: celtic-cross-10 }
+    title: "“凯尔特”和“古老”两个词从哪里来：没有定论"
+    kind: etymology
+    certainty: disputed
+    body: |
+      就读过的来源而言，这个牌阵最早同时带上这两个词，是 Waite 自己写的标题：*An Ancient Celtic Method of Divination*（《The Pictorial Key to the Tarot》第三部分），意思是“一种古老的凯尔特占法”（这个中文译法是本条所拟）。Waite 说他提供的是“多年来在英格兰、苏格兰和爱尔兰私下使用的一种简短做法”，并且认为它没有发表过，“至少没有和塔罗牌联系在一起发表过”。这两点他都没有指出文献。第一到第三部分里也没有出现过“凯尔特十字”这个名字。
+
+      后来的作者说法不一。Occult Encyclopedia 是一个没有署名作者的维基，它说 Waite 很可能是自己创出了这个牌阵，再给它加上“古老的凯尔特”这一出身，让它显得可信，同时也承认他可能是从黄金黎明协会（Hermetic Order of the Golden Dawn）那里接触到的。Substack 上的一位作者认为“古老”是夸大，Waite 多半是向别人学来的，最有可能是在黄金黎明协会里，并说早期黄金黎明协会的文件把十字和那一列摆在相反的两侧，但没有指出是哪些文件。塔罗读牌人 Amber 的博客则重复黄金黎明协会成员用过它，另加一种说法：Florence Farr 最先用，方法与 Waite 不同。
+
+      这三处都没有指出比 Waite 的书更早的文件，也都没有解释“凯尔特”一词。它们不是学术来源，写这一条时也没有找到关于 Waite 与黄金黎明协会的学术著作，所以这两个词的来历没有定论。
+    sources:
+      - { cite: "A. E. Waite，《The Pictorial Key to the Tarot》（1910/1922）第三部分第 6 节：“多年来在英格兰、苏格兰和爱尔兰私下使用的一种简短做法”；Waite 认为它没有发表过", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "I offer in the first place a short process which has been used privately for many years past in England, Scotland and Ireland. I do not think that it has been published—certainly not in connexion with Tarot cards", quote_license: public-domain }
+      - { cite: "A. E. Waite，《The Pictorial Key to the Tarot》第一、二部分（英文维基文库）：搜索 “Celtic”，没有出现", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08" }
+      - { cite: "Occult Encyclopedia，“Celtic Cross”（维基，未署名）：最早见于 Waite 的印刷描述；Waite 很可能自己创出并赋予“古老的凯尔特”出身，或得自黄金黎明协会", url: "https://www.occult.wiki/index.php?title=Celtic_Cross", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Cameron M. Bailey，“The Celtic Cross”，The Keystone（Substack）：“古老”是夸大；Waite 多半在黄金黎明协会学到；未指明的早期文件把十字和一列摆在相反位置", url: "https://thekeystone.substack.com/p/the-celtic-cross", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Amber，“History of the Celtic Cross Tarot Spread”（塔罗读牌人的博客，2012）：Waite 称私下使用过；黄金黎明协会成员用过；Florence Farr 最先使用而方法不同的说法", url: "https://tarotamber75.wordpress.com/2012/12/14/history-of-the-celtic-cross-tarot-spread/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: lenormand-line
+    target: { kind: spread, id: lenormand-line }
+    title: "雷诺曼牌的“一列”摆法"
+    kind: method
+    certainty: documented
+    body: |
+      谈雷诺曼牌的作者都写到把少数几张牌摆成一行，读过的来源提到的是三张一行和五张一行。Helen Riding 有一个研究雷诺曼牌的博客，她在自己偏好的牌阵里列了三张一行和五张一行，说用哪种牌阵由各人自己决定，并写道阅读的次序是从左到右、从上到下。德语维基百科的“Lenormandkarten”条在适合这副牌的摆法中列出了表示过去、现在、未来的三张牌阵。Benebell Wen 是写塔罗和雷诺曼的作者，她举了两张、三张和四张牌的简单牌阵为例。
+
+      这些说法讲的都是现今的做法。它们和读过的其他来源都没有给出第一次把牌摆成一行的人或年代，也没有说过一行是这副牌最初的摆法。这种做法从哪里开始，不清楚。
+    sources:
+      - { cite: "Helen Riding，“Lenormand dictionary: Lenormand spreads”（博客页面）：三张一行、五张一行和九宫格是她偏好的牌阵；顺序从左到右、从上到下；“每个人都要自己决定偏好”", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "德语维基百科“Lenormandkarten”条“Legesysteme”一节（仅作线索）：适合这副牌的摆法，其中有过去、现在、未来三张牌阵", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Benebell Wen，“The Lenormand: Nutshell Summary of the Petite Lenormand, from History to Practice”（2013）“Simple Spreads”一节：两张、三张、四张牌的例子", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: single-card-no-origin
+    target: { kind: spread, id: single-card }
+    title: "单张牌：没有找到起源"
+    kind: history
+    certainty: unknown
+    body: |
+      读过的来源都没有说单张牌这种做法从哪里开始，也没有说是谁最先把它当作一种牌阵。Waite 的《Pictorial Key》第三部分讲了 10 张、42 张和 35 张三种摆法，没有只抽一张的做法；第一、二部分也查过，同样没有。
+
+      关于更早的做法，找到的唯一说法是 Etteilla 自己的，由玩牌史学者 Thierry Depaulis 在《Encyclopaedia Universalis》里转述：Etteilla 说，到十八世纪中叶为止，人们只是一张一张地抽牌，每张直接解读，而他自称用扇形的摆法改变了这门技艺。这篇文章只读到免费的开头，其中没有指出更早做法的文献。德语维基百科把一天、一周或一个月抽一张牌列为雷诺曼牌的摆法，没有写年代。
+
+      所以单张牌的起源不清楚，这里不给年代和作者。
+    sources:
+      - { cite: "A. E. Waite，《The Pictorial Key to the Tarot》（1910/1922）第一至第三部分（英文维基文库）：三种摆法：十张牌的、42 张的和 35 张的；没有单张牌的做法", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Thierry Depaulis，“Cartomancie”，《Encyclopaedia Universalis》（只读到免费的开头）：据 Etteilla 的说法，十八世纪中叶以前是一张一张抽牌并直接解读；Etteilla 自称发明了扇形摆法", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "德语维基百科“Lenormandkarten”条“Legesysteme”一节（仅作线索）：一天、一周或一个月抽一张牌，没有年代", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: three-card-no-origin
+    target: { kind: spread, id: three-card }
+    title: "三张牌：没有找到起源"
+    kind: history
+    certainty: unknown
+    body: |
+      读过的来源都没有说是谁、在什么时候最先把三张牌摆成一种牌阵。Waite 的《Pictorial Key》里没有三张牌的摆法。德语维基百科把三张牌的摆法列为雷诺曼牌的摆法，没有写年代；商业网站 Mystic Ryst 说，三张牌阵在二十世纪中叶越来越流行，是凯尔特十字之外更简单的选择，但没有给出来源。
+
+      找到的最早一处“抽三张牌、一张接一张翻看”的记载是个故事。Mary K. Greer 引了 John Melton 的《Astrologaster》（1620），书中有人被告知从一副牌里抽三张，再一张接一张地拿起来。她指出，故事把这件事放在 1581 年前后，它可能并没有发生过，文中也没有一个有名字的摆法。它只说明，到 1620 年，英国已经知道用牌占卜。
+
+      三个牌位的名称因作者而异，牌阵包里列了三套。三张牌阵的起源不清楚。
+    sources:
+      - { cite: "A. E. Waite，《The Pictorial Key to the Tarot》（1910/1922）第三部分（英文维基文库）：10 张、42 张、35 张的摆法；没有三张牌的摆法", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer，“Origins of Cartomancy (Playing Card Divination)”（博客，2008，持续更新）“1620 - Henry Cuffe and the Three Knaves”一节：引 Melton 的《Astrologaster》；事件定在 1581 年前后；英国此时已知用牌占卜", url: "https://marykgreer.com/2008/04/01/origins-of-divination-with-playing-cards/", accessed: "2026-11-08" }
+      - { cite: "德语维基百科“Lenormandkarten”条“Legesysteme”一节（仅作线索）：过去、现在、未来三张牌阵，没有年代", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Mystic Ryst，“The History of Tarot Spreads: How Layouts Evolved Over 200 Years”（商业博客）：三张牌阵在二十世纪中叶流行起来；没有给出来源", url: "https://mysticryst.com/blogs/the-mystic-journal/the-history-of-tarot-spreads-how-layouts-evolved-over-200-years", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: horseshoe-no-origin
+    target: { kind: spread, id: horseshoe-7 }
+    title: "马蹄形：没有找到起源"
+    kind: history
+    certainty: unknown
+    body: |
+      读过的来源都没有说是谁、在什么时候最先把牌摆成马蹄形。Waite 的《Pictorial Key》里没有马蹄形的摆法。Aeclectic Tarot 上的书评说，有两本现代塔罗书把 Horseshoe 牌阵收在它们的摆法里：Corrine Kenner 的《Tarot for Writers》（Llewellyn）和 Wilma Carroll 的《The 2-Hour Tarot Tutor》（Berkley）。书评没有给出这个摆法的来源，也没有说哪位作者是它的创立者；这两本书本身没有读到。
+
+      商业网站 Mystic Ryst 把 Horseshoe 列在如今通行的牌阵里，没有写年代。为查这个牌阵的历史试过的页面中，包括 Tarotoo 讲马蹄形的一页，都没有打开。
+
+      马蹄形的起源不清楚；它七个牌位的名称是牌阵包作者的，这里不给出。
+    sources:
+      - { cite: "A. E. Waite，《The Pictorial Key to the Tarot》（1910/1922）第三部分（英文维基文库）：10 张、42 张、35 张的摆法；没有马蹄形摆法", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Aeclectic Tarot，“Tarot for Writers Book Review”（Bonnie Cehovet）：书中的摆法包括一张、两张、三张牌的占卜，Horseshoe 牌阵和 Celtic Cross 牌阵", url: "https://www.aeclectic.net/tarot/books/for-writers/", accessed: "2026-11-08" }
+      - { cite: "Aeclectic Tarot，“The 2-Hour Tarot Tutor Book Review”（Bonnie Cehovet）：书中的牌阵包括 Horseshoe Spread", url: "https://www.aeclectic.net/tarot/books/two-hour-tarot-tutor/", accessed: "2026-11-08" }
+      - { cite: "Mystic Ryst，“The History of Tarot Spreads: How Layouts Evolved Over 200 Years”（商业博客）：把 Horseshoe 列在通行的牌阵里，没有年代和来源", url: "https://mysticryst.com/blogs/the-mystic-journal/the-history-of-tarot-spreads-how-layouts-evolved-over-200-years", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: cross-no-origin
+    target: { kind: spread, id: cross-6 }
+    title: "六张牌的十字：没有找到单独的起源"
+    kind: history
+    certainty: unknown
+    body: |
+      读过的来源都没有把六张牌的十字描述为一种独立的牌阵，也没有说是谁最先这样摆。最接近的文献是 Waite 的十张牌摆法（见“Waite 对十张牌摆法的描述”一条）：它的前六张牌连同代表牌，先摆成“十字的形状”，之后才在一旁加上一列四张。六张的十字是取自这个摆法，还是这个摆法取自更早的十字，没有来源说明。
+
+      塔罗读牌人 Amber 的博客写道，凯尔特十字据信是对更早的十字形牌阵的改动，但没有说出是哪些。德语维基百科把四张牌的十字列为雷诺曼牌的摆法，没有写年代；那也不是六张牌的十字。
+
+      六张牌的十字的起源不清楚。
+    sources:
+      - { cite: "A. E. Waite，《The Pictorial Key to the Tarot》（1910/1922）第三部分第 7 节（英文维基文库）：前六张牌“摆成十字的形状”", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The cards are now disposed in the form of a cross, the Significator—covered by the First Card—being in the centre.", quote_license: public-domain }
+      - { cite: "Amber，“History of the Celtic Cross Tarot Spread”（塔罗读牌人的博客，2012）：凯尔特十字据信是对更早的十字形牌阵的改动；没有说出是哪些", url: "https://tarotamber75.wordpress.com/2012/12/14/history-of-the-celtic-cross-tarot-spread/", accessed: "2026-11-08" }
+      - { cite: "德语维基百科“Lenormandkarten”条“Legesysteme”一节（仅作线索）：四张牌的十字，没有年代", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

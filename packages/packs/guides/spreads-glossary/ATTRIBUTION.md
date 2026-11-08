@@ -1,6 +1,6 @@
 # Attribution: Spreads glossary (guide pack `spreads-glossary`)
 
-Built-in guide pack, version 1.0.0, scope `spreads`: 10 terms in `en` and `zh-CN`, no background entries yet. Pack licence: `CC0-1.0`.
+Built-in guide pack, version 1.1.0, scope `spreads`: 10 terms and 7 background entries in `en` and `zh-CN`. Pack licence: `CC0-1.0`.
 The wording is the pack author's own. It was drafted by an AI assistant on 2026-11-08 from the sources below, and **every term is a draft**
 (`review.status: draft`, `drafted_by: agent`) until a person signs it off. Nothing here says what a position means (SPEC 6.10, P2): the terms
 say what a spread is called, how many cards it has, where they lie and in what order they are counted. The meaning of a position is the spread
@@ -40,3 +40,30 @@ These were tried and are **not** used for any claim. A person who signs the term
 ## Terms left out
 
 See `docs/handoffs/m83-runes-spreads-status.md`, "Terms I dropped and why".
+
+## Background entries (M8.5, tranche 1)
+
+Seven entries in `background/en.yaml` and `background/zh-CN.yaml`, drafted by an AI assistant on 2026-11-08 and every one a draft. Each entry says where a layout comes from or what a named author wrote about it, with the
+source on the entry (`sources`, with `accessed`), and never what a position means. Four entries (single card, three cards, horseshoe, six-card cross) say plainly that **no origin was found** and describe the search. The two
+labels of the Celtic Cross are `disputed`: the entry states Waite's own claim and the writers who differ, with no verdict. Every quotation (ten, all of A. E. Waite, public domain) was checked by script against the text that was fetched.
+The Chinese entries were written from the same sources (no Chinese source on these layouts was found), with the app's own names for the spreads; they are not sentence-by-sentence translations.
+The Grand Tableau and the Game of Hope leaflet are the subject of two entries of the `lenormand-glossary` guide (which holds the primary source), so this guide has none on them.
+
+| Source | What it supports | Licence or status | Read |
+|---|---|---|---|
+| A. E. Waite, *The Pictorial Key to the Tarot* (1910/1922), Parts I to III, [English Wikisource](https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3) | The heading *An Ancient Celtic Method of Divination*; the order of the ten cards; Waite's claim of private use in England, Scotland and Ireland and that it had not been published; the other two methods (42 and 35 cards); that the methods contain no single-card, three-card or horseshoe layout; that Parts I and II never use the word Celtic | Public domain. Short quotations with `quote_license: public-domain`. | 2026-11-08 |
+| Thierry Depaulis, "Cartomancie", [Encyclopaedia Universalis](https://www.universalis.fr/encyclopedie/cartomancie/) (free opening only) | Etteilla's claim that cards were drawn one by one before the mid-18th century and that he introduced a fan layout | Copyright Encyclopaedia Universalis. Restated, not quoted. | 2026-11-08 |
+| Mary K. Greer, ["Origins of Cartomancy (Playing Card Divination)"](https://marykgreer.com/2008/04/01/origins-of-divination-with-playing-cards/) | The 1620 tale of three cards drawn by Henry Cuffe (Melton, *Astrologaster*) | Copyright the author. A tarot historian and practitioner; used for a reported tale only. | 2026-11-08 |
+| Helen Riding, ["Lenormand dictionary: Lenormand spreads"](https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html); Benebell Wen, ["The Lenormand: Nutshell Summary"](https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice) | Which row layouts these authors describe (lines of three and five; simple spreads of two to four cards) | Copyright the authors. A hobby researcher and a tarot writer; their interpretation text is not used. | 2026-11-08 |
+| German Wikipedia, [Lenormandkarten](https://de.wikipedia.org/wiki/Lenormandkarten) (wikitext) | Pointer only: the list of layouts for the Lenormand cards (a card for a day, a week or a month; three cards; a cross of four) | CC BY-SA 4.0. No sentence is copied. | 2026-11-08 |
+| [Occult Encyclopedia, "Celtic Cross"](https://www.occult.wiki/index.php?title=Celtic_Cross); Cameron M. Bailey, ["The Celtic Cross"](https://thekeystone.substack.com/p/the-celtic-cross); Amber, ["History of the Celtic Cross Tarot Spread"](https://tarotamber75.wordpress.com/2012/12/14/history-of-the-celtic-cross-tarot-spread/) | What three weak sources say about where the Celtic Cross, "Celtic" and "ancient" come from (Waite's own invention; the Golden Dawn; Florence Farr), reported as opinions, none adopted | An unsigned wiki, a newsletter and a tarot reader's blog. Used only to show that the origin is not settled. | 2026-11-08 |
+| Aeclectic Tarot book reviews: [Tarot for Writers](https://www.aeclectic.net/tarot/books/for-writers/); [The 2-Hour Tarot Tutor](https://www.aeclectic.net/tarot/books/two-hour-tarot-tutor/); Mystic Ryst, ["The History of Tarot Spreads"](https://mysticryst.com/blogs/the-mystic-journal/the-history-of-tarot-spreads-how-layouts-evolved-over-200-years) | That two tarot books list a Horseshoe spread; that a commercial blog calls the three-card spread popular in the mid-20th century, without a source | Copyright the reviewers and the site. Reviews and a commercial blog; the books were not read. | 2026-11-08 |
+
+### Background sources that could not be opened
+
+- Tarotoo's page on the horseshoe spread (HTTP 404), and further Labyrinthos pages on the three-, five-, seven- and nine-card Lenormand spreads and the Celtic Cross (HTTP 403 when tried again for this tranche; the earlier term entries cite them from the first read).
+- The rest of Depaulis's "Cartomancie" article (paywall).
+- The printed works that could carry a history of these layouts: Decker and Dummett, *A History of the Occult Tarot* (2002); Decker, Depaulis and Dummett, *A Wicked Pack of Cards* (1996); Kaplan, *Encyclopedia of Tarot*; Kenner, *Tarot for Writers*; Carroll, *The 2-Hour Tarot Tutor*. Whether any of them dates or explains the Celtic Cross, the single-card, three-card, horseshoe or six-card cross layouts is therefore not known.
+- No Chinese source on these layouts was found.
+
+Status file with the self-check of every entry: `docs/handoffs/m85-bg-spreads-cards-status.md`.

@@ -1,0 +1,128 @@
+# Spreads background: history and sources. Each entry says where a thing comes from and who said so, never what a position means (SPEC 6.10).
+# Drafted by an AI assistant from the sources listed on each entry; every entry is a draft until a person signs it off.
+schema: seshatlas/guide-background/v1
+guide: spreads-glossary
+locale: en
+entries:
+
+  - id: waite-celtic-method
+    target: { kind: spread, id: celtic-cross-10 }
+    title: "Waite's description of the ten-card method"
+    kind: method
+    certainty: documented
+    body: |
+      Waite describes the layout in Part III of *The Pictorial Key to the Tarot* (Wikisource dates the book 1910/1922; the text read here is that edition), under the heading *An Ancient Celtic Method of Divination*. It is the earliest printed description of the ten-card layout that the sources read show. The glossary calls the layout the Celtic Cross; Waite never uses that name.
+
+      In his account the diviner first chooses a card to stand for the person or matter asked about, the Significator, and lays it face up, then shuffles the rest and cuts them three times. Cards are turned up in order: the first covers the Significator, the second is laid across the first, the third goes above, the fourth below, the fifth on the side from which the Significator is looking and the sixth on the side it faces. Waite writes that the cards are now "disposed in the form of a cross". The next four cards are placed one above another in a line on the right of the cross, and he numbers them seven to ten. His diagram shows the Significator facing left.
+
+      Waite gives each of the ten places a spoken phrase and a short description. This entry does not repeat them: what a position means belongs to the author of a spread pack. He adds that if the tenth card leaves the matter unsettled, the operation may be repeated with that card as Significator. The same part describes two other methods, one of 42 cards and one of 35.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1910/1922), Part III, section 7, 'An Ancient Celtic Method of Divination' (English Wikisource, page 'The Pictorial Key to the Tarot/Part 3'): the Significator, the cross of six cards, the line of four, the diagram", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The cards are now disposed in the form of a cross, the Significator—covered by the First Card—being in the centre.", quote_license: public-domain }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot, Part III, section 7: the four cards in a line on the right hand side of the cross", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The next four cards are turned up in succession and placed one above the other in a line, on the right hand side of the cross.", quote_license: public-domain }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot, Part III, section 7: the diagram and the repeat with the tenth card as Significator", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "I here append a diagram of the cards as laid out in this mode of divination. The Significator is here facing to the left.", quote_license: public-domain }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot, Part III, sections 8 and 9: the other two methods, of 42 and of 35 cards", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: celtic-and-ancient-labels
+    target: { kind: spread, id: celtic-cross-10 }
+    title: "Where \"Celtic\" and \"ancient\" come from: not settled"
+    kind: etymology
+    certainty: disputed
+    body: |
+      The earliest use of both words for this layout that the sources read show is Waite's own heading, *An Ancient Celtic Method of Divination* (*The Pictorial Key to the Tarot*, Part III). Waite says he offers "a short process which has been used privately for many years past in England, Scotland and Ireland", and that he does not think it has been published, "certainly not in connexion with Tarot cards". He names no document for either claim, and Parts I to III never use the name "Celtic Cross".
+
+      Later writers differ. Occult Encyclopedia, a wiki without named authors, says Waite probably made the layout himself and gave it an "ancient Celtic" pedigree to lend it credibility, and allows that he may have met it through the Hermetic Order of the Golden Dawn. A Substack writer calls "ancient" an exaggeration, thinks Waite learned the layout from someone else, most likely in the Golden Dawn, and says early Golden Dawn documents show the cross and the column on opposite sides, naming none. Amber, a tarot reader's blog, repeats that Golden Dawn members used it and adds a theory that Florence Farr used it first, with a method of her own.
+
+      None of the three names a document older than Waite's book, and none explains the word "Celtic". They are not scholarly sources, and no scholarly work on Waite and the Golden Dawn could be read for this entry, so where the two labels come from is not settled.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1910/1922), Part III, section 6: 'a short process which has been used privately for many years past in England, Scotland and Ireland'; Waite does not think it has been published", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "I offer in the first place a short process which has been used privately for many years past in England, Scotland and Ireland. I do not think that it has been published—certainly not in connexion with Tarot cards", quote_license: public-domain }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot, Parts I and II (English Wikisource): searched for 'Celtic'; the word does not occur", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-08" }
+      - { cite: "Occult Encyclopedia, 'Celtic Cross' (a wiki; unsigned): first mentioned in print by Waite; Waite likely created it and gave it an 'ancient Celtic' pedigree, or found it through the Golden Dawn", url: "https://www.occult.wiki/index.php?title=Celtic_Cross", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Cameron M. Bailey, 'The Celtic Cross', The Keystone (Substack): 'ancient' an exaggeration; Waite likely learned it in the Golden Dawn; unnamed early Golden Dawn documents show the cross and the column in opposite positions", url: "https://thekeystone.substack.com/p/the-celtic-cross", accessed: "2026-11-08", reports_dispute: true }
+      - { cite: "Amber, 'History of the Celtic Cross Tarot Spread' (a tarot reader's blog, 2012): Waite's claim of private use; use by Golden Dawn members; a theory that Florence Farr used it first with a different method", url: "https://tarotamber75.wordpress.com/2012/12/14/history-of-the-celtic-cross-tarot-spread/", accessed: "2026-11-08", reports_dispute: true }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: lenormand-line
+    target: { kind: spread, id: lenormand-line }
+    title: "Lines of cards in Lenormand writing"
+    kind: method
+    certainty: documented
+    body: |
+      Writers on the Petit Lenormand describe laying a few cards in a single row, and the sources read name rows of three and five. Helen Riding, who keeps a Lenormand research blog, lists a line of three and a line of five among the spreads she prefers, says the choice of spread is each reader's own, and writes that the order of reading flows from left to right and from top to bottom. German Wikipedia's article on the cards lists a past, present and future spread of three cards among the layouts that suit them. Benebell Wen, a tarot and Lenormand writer, gives examples of simple spreads of two, three and four cards.
+
+      These accounts describe present practice. None of them, and no other source read, names an author or a date for the first line of cards, or says that a row was the original way to lay the cards. Where the practice began is not known.
+    sources:
+      - { cite: "Helen Riding, 'Lenormand dictionary: Lenormand spreads' (blog page): line of three, line of five and square of nine among her preferred spreads; order flows left to right, top to bottom; 'everyone needs to decide their own preferences'", url: "https://lenormanddictionary.blogspot.com/p/lenormand-spreads.html", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten', section 'Legesysteme' (a pointer): the layouts that suit the cards, among them the three-card past, present and future", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Benebell Wen, 'The Lenormand: Nutshell Summary of the Petite Lenormand, from History to Practice' (2013), section 'Simple Spreads': examples with two, three and four cards", url: "https://benebellwen.com/2013/06/10/the-lenormand-nutshell-summary-of-the-petite-lenormand-from-history-to-practice", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: single-card-no-origin
+    target: { kind: spread, id: single-card }
+    title: "The single card: no origin found"
+    kind: history
+    certainty: unknown
+    body: |
+      No source read says where the practice of laying a single card began, or who first named it as a spread. Waite's *Pictorial Key* describes three methods of 10, 42 and 35 cards in Part III and no single-card draw; Parts I and II were searched for one and have none.
+
+      The one statement about earlier practice that was found is Etteilla's own, reported by Thierry Depaulis, a historian of playing cards, in the Encyclopaedia Universalis: Etteilla said that until the middle of the eighteenth century people simply drew cards one by one and read each directly, and he claimed to have changed the art with a fan-shaped layout. Only the opening of that article could be read, and it names no document for the earlier practice. German Wikipedia lists a card drawn for a day, a week or a month among the layouts of the Lenormand cards, without a date.
+
+      So the origin of the single card is not known, and no date or author is given here.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1910/1922), Parts I to III (English Wikisource): the methods are the ten-card method and the methods of 42 and 35 cards; no single-card draw", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Thierry Depaulis, 'Cartomancie', Encyclopaedia Universalis (only the free opening was read): until the mid-18th century, by Etteilla's account, cards were drawn one by one and read directly; Etteilla claims the fan layout", url: "https://www.universalis.fr/encyclopedie/cartomancie/", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten', section 'Legesysteme' (a pointer): a card drawn for a day, week or month, without a date", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: three-card-no-origin
+    target: { kind: spread, id: three-card }
+    title: "The three-card spread: no origin found"
+    kind: history
+    certainty: unknown
+    body: |
+      No source read says who first laid three cards as a spread, or when. Waite's *Pictorial Key* has no three-card method. German Wikipedia lists a three-card layout for the Lenormand cards without a date, and Mystic Ryst, a commercial site, says the three-card spread grew more popular in the middle of the twentieth century as a simpler alternative to the Celtic Cross, without a source.
+
+      The earliest mention of three cards drawn and looked at one after another that was found is a story. Mary K. Greer quotes John Melton's *Astrologaster* (1620), in which a man is told to draw three cards from a pack and to take them up one after another. She notes that the event is placed around 1581, that it may not have happened, and that the account has no named layout. It shows only that fortune-telling with cards was known in England by 1620.
+
+      The names given to the three places differ from one author to another, and the pack lists three sets. The origin of the three-card spread is not known.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1910/1922), Part III (English Wikisource): the methods of 10, 42 and 35 cards; no three-card method", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Mary K. Greer, 'Origins of Cartomancy (Playing Card Divination)' (blog, 2008, updated), section '1620 - Henry Cuffe and the Three Knaves': quotes Melton's Astrologaster; the event placed around 1581; cards known for fortune-telling in England by then", url: "https://marykgreer.com/2008/04/01/origins-of-divination-with-playing-cards/", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten', section 'Legesysteme' (a pointer): a three-card past, present and future layout, without a date", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+      - { cite: "Mystic Ryst, 'The History of Tarot Spreads: How Layouts Evolved Over 200 Years' (a commercial blog): the three-card spread grew popular in the mid-20th century; no source given", url: "https://mysticryst.com/blogs/the-mystic-journal/the-history-of-tarot-spreads-how-layouts-evolved-over-200-years", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: horseshoe-no-origin
+    target: { kind: spread, id: horseshoe-7 }
+    title: "The horseshoe: no origin found"
+    kind: history
+    certainty: unknown
+    body: |
+      No source read says who first laid cards in a horseshoe, or when. Waite's *Pictorial Key* has no horseshoe method. Two modern tarot books are said, in reviews on Aeclectic Tarot, to include a Horseshoe spread among their layouts: Corrine Kenner's *Tarot for Writers* (Llewellyn) and Wilma Carroll's *The 2-Hour Tarot Tutor* (Berkley). The reviews give no source for the layout and do not say that either author invented it; the books themselves were not read.
+
+      Mystic Ryst, a commercial site, names the Horseshoe among the spreads in use today and does not date it. Pages that were tried for a history of the spread, among them Tarotoo's page on the horseshoe, did not open.
+
+      The origin of the horseshoe is not known, and the names of its seven places are the pack author's and are not given here.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1910/1922), Part III (English Wikisource): the methods of 10, 42 and 35 cards; no horseshoe method", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08" }
+      - { cite: "Aeclectic Tarot, 'Tarot for Writers Book Review' (Bonnie Cehovet): the layouts covered include one, two and three card readings, the Horseshoe spread and the Celtic Cross spread", url: "https://www.aeclectic.net/tarot/books/for-writers/", accessed: "2026-11-08" }
+      - { cite: "Aeclectic Tarot, 'The 2-Hour Tarot Tutor Book Review' (Bonnie Cehovet): the spreads include the Horseshoe Spread", url: "https://www.aeclectic.net/tarot/books/two-hour-tarot-tutor/", accessed: "2026-11-08" }
+      - { cite: "Mystic Ryst, 'The History of Tarot Spreads: How Layouts Evolved Over 200 Years' (a commercial blog): lists the Horseshoe among spreads in use; no date or source", url: "https://mysticryst.com/blogs/the-mystic-journal/the-history-of-tarot-spreads-how-layouts-evolved-over-200-years", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  - id: cross-no-origin
+    target: { kind: spread, id: cross-6 }
+    title: "The six-card cross: no separate origin found"
+    kind: history
+    certainty: unknown
+    body: |
+      No source read describes a six-card cross as a spread of its own, or says who first laid one. The nearest document is Waite's ten-card method (see the entry on Waite's description), whose first six cards, with the Significator, are "disposed in the form of a cross" before four more are added in a line. Whether the six-card cross was taken from that method, or the method from an older cross, no source says.
+
+      Amber, a tarot reader's blog, writes that the Celtic Cross is believed to be a modification of earlier spreads laid in the form of a cross and names none. German Wikipedia lists a cross of four cards among layouts for the Lenormand cards, without a date. Neither is the six-card cross.
+
+      The origin of the six-card cross is not known.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1910/1922), Part III, section 7 (English Wikisource): the first six cards 'disposed in the form of a cross'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3", accessed: "2026-11-08", quote: "The cards are now disposed in the form of a cross, the Significator—covered by the First Card—being in the centre.", quote_license: public-domain }
+      - { cite: "Amber, 'History of the Celtic Cross Tarot Spread' (a tarot reader's blog, 2012): the Celtic Cross believed to be a modification of earlier spreads laid in the form of a cross; none named", url: "https://tarotamber75.wordpress.com/2012/12/14/history-of-the-celtic-cross-tarot-spread/", accessed: "2026-11-08" }
+      - { cite: "German Wikipedia, 'Lenormandkarten', section 'Legesysteme' (a pointer): a cross of four cards for the Lenormand cards, without a date", url: "https://de.wikipedia.org/wiki/Lenormandkarten", accessed: "2026-11-08" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-08" }

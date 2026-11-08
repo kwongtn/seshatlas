@@ -1,9 +1,9 @@
-# Built-in guide: the words of the spreads (M8.3). Terms only, no background entries yet.
+# Built-in guide: the words of the spreads (M8.3). Terms (M8.3) and background entries (M8.5, tranche 1).
 # Hand-maintained and agent-drafted from cited sources: every term carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 schema: seshatlas/guide/v1
 id: spreads-glossary
-version: 1.0.0
+version: 1.1.0
 name: { en: Spreads glossary, zh-CN: 牌阵术语 }
 description:
   en: What the names of the spreads are, how a spread is laid and counted. It says what a word names and never what a position means.
@@ -11,7 +11,7 @@ description:
 publisher: builtin
 authors:
   - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
-license: { spdx: CC0-1.0, note: "Own wording. Short quotations from A. E. Waite's Pictorial Key to the Tarot (public domain) sit only in the sources of single terms; see ATTRIBUTION.md." }
+license: { spdx: CC0-1.0, note: "Own wording. Short quotations from A. E. Waite's Pictorial Key to the Tarot (public domain) sit only in the sources of single terms and entries; see ATTRIBUTION.md." }
 scope: spreads
 locales: [ en, zh-CN ]
 targets:
