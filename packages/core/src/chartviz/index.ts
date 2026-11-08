@@ -123,6 +123,7 @@ export {
   type ChartTerm,
   type ChartTermKind,
   chartTerm,
+  chartTermFallback,
   isChartTerm,
   sceneTerms,
   termNamespace,

@@ -70,14 +70,21 @@ const ZIWEI_ROLES = [
   '父母',
 ] as const;
 const ZIWEI_MARKS = ['身宫', '来因宫'] as const;
-/** 主星 (the fourteen), 辅星 and 杂曜 of the default placement (iztro 2.6.4); a star a pack adds has no term until it is listed here. */
-const ZIWEI_STARS = [
-  ...'紫微 天机 太阳 武曲 天同 廉贞 天府 太阴 贪狼 巨门 天相 天梁 七杀 破军'.split(' '),
-  ...'左辅 右弼 文昌 文曲 天魁 天钺 禄存 天马 地空 地劫 火星 铃星 擎羊 陀罗'.split(' '),
-  ...'红鸾 天喜 天姚 咸池 解神 三台 八座 恩光 天贵 龙池 凤阁 天才 天寿 台辅 封诰 天巫 华盖 天官 天福 天厨 天月 天德 月德 天空 旬空 截路 空亡 孤辰 寡宿 蜚廉 破碎 天刑 阴煞 天哭 天虚 天使 天伤 年解'.split(
+/**
+ * The stars of the default placement (iztro 2.6.4), in the three lists the provider files them under: `majorStars` (the 14 主星),
+ * `minorStars` (the 14 辅星) and `adjectiveStars` (the 38 杂曜). A star a pack adds has no term until it is listed here.
+ */
+const ZIWEI_MAJOR = '紫微 天机 太阳 武曲 天同 廉贞 天府 太阴 贪狼 巨门 天相 天梁 七杀 破军'.split(
+  ' ',
+);
+const ZIWEI_AUX = '左辅 右弼 文昌 文曲 天魁 天钺 禄存 天马 地空 地劫 火星 铃星 擎羊 陀罗'.split(
+  ' ',
+);
+const ZIWEI_MISC =
+  '红鸾 天喜 天姚 咸池 解神 三台 八座 恩光 天贵 龙池 凤阁 天才 天寿 台辅 封诰 天巫 华盖 天官 天福 天厨 天月 天德 月德 天空 旬空 截路 空亡 孤辰 寡宿 蜚廉 破碎 天刑 阴煞 天哭 天虚 天使 天伤 年解'.split(
     ' ',
-  ),
-];
+  );
+const ZIWEI_STARS = [...ZIWEI_MAJOR, ...ZIWEI_AUX, ...ZIWEI_MISC];
 /** The 四化 as drawn on a star and as a 飞化 line. */
 export const ZIWEI_HUA = { lu: '化禄', quan: '化权', ke: '化科', ji: '化忌' } as const;
 
@@ -351,3 +358,33 @@ export function termsByKey(scene: Pick<Scene, 'layers'>): Map<string, string> {
 
 /** The namespace of a term id (`ziwei-star` of `ziwei-star:紫微`). */
 export const termNamespace = (id: string): string => id.slice(0, id.indexOf(':'));
+
+/** The group term that explains a whole kind of mark (ADR-0085): not in the closed list above (no mark carries it), but an id of the same guide. */
+const GROUP_OF_NAMESPACE: ReadonlyMap<string, string> = new Map([
+  ['planet', 'western-astrology:planet'],
+  ['bazi-stem', 'bazi-concept:天干'],
+  ['bazi-branch', 'bazi-concept:地支'],
+  ['bazi-element', 'bazi-concept:五行'],
+  ['bazi-nayin', 'bazi-concept:纳音'],
+  ['bazi-stage', 'bazi-concept:十二长生'],
+  ['bazi-solar-term', 'bazi-concept:节气'],
+]);
+/** A star's group follows the provider's own three lists, not a second hand-typed table. */
+const GROUP_OF_STAR: ReadonlyMap<string, string> = new Map([
+  ...ZIWEI_MAJOR.map((name) => [name, 'ziwei:主星'] as const),
+  ...ZIWEI_AUX.map((name) => [name, 'ziwei:辅星'] as const),
+  ...ZIWEI_MISC.map((name) => [name, 'ziwei:杂曜'] as const),
+]);
+
+/**
+ * The glossary id whose text explains `id` when no guide defines `id` itself (ADR-0085): `bazi-stem:甲` is explained by
+ * `bazi-concept:天干`, `ziwei-star:左辅` by `ziwei:辅星`, `planet:mercury` by `western-astrology:planet`. Pure and fixed: an id outside the
+ * closed list, or one with no group, has none. A fallback never points at another fallback. The web looks it up; no scene carries it.
+ */
+export function chartTermFallback(id: string): string | undefined {
+  if (!ALL_IDS.has(id)) return undefined;
+  const namespace = termNamespace(id);
+  return namespace === 'ziwei-star'
+    ? GROUP_OF_STAR.get(id.slice(namespace.length + 1))
+    : GROUP_OF_NAMESPACE.get(namespace);
+}

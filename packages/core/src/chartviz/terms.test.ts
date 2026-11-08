@@ -17,6 +17,7 @@ import {
   CHART_TERMS,
   type ChartTermKind,
   chartTerm,
+  chartTermFallback,
   isChartTerm,
   sceneTerms,
   termNamespace,
@@ -490,5 +491,102 @@ describe('the 八字 pictures', () => {
         for (const term of sceneTerms(s)) expect(out, term).not.toContain(term);
       }
     }
+  });
+});
+
+describe('the group-term fallback (ADR-0085)', () => {
+  const every = CHART_TERM_KINDS.flatMap(ids);
+  const withGroup = every.filter((id) => chartTermFallback(id) !== undefined);
+
+  it('points every rule at a well-formed id that is not itself in need of a fallback', () => {
+    expect(withGroup.length).toBeGreaterThan(0);
+    for (const id of withGroup) {
+      const group = chartTermFallback(id) as string;
+      expect(group, id).toMatch(TERM_ID);
+      expect(group, id).not.toBe(id);
+      // No chain and no cycle: a group id is never itself a closed-list id that has a group.
+      expect(chartTermFallback(group), `${id} -> ${group}`).toBeUndefined();
+    }
+  });
+
+  it('is deterministic, and knows only the ids of the closed list', () => {
+    expect(every.map(chartTermFallback)).toEqual(every.map(chartTermFallback));
+    for (const id of [
+      '',
+      'planet',
+      'planet:vulcan',
+      'ziwei-star:未知',
+      'house:7',
+      'constructor:x',
+      '__proto__:x',
+      'ziwei-star:__proto__',
+    ])
+      expect(chartTermFallback(id), id).toBeUndefined();
+    // The group id itself is not a closed-list id, so it has no fallback of its own.
+    expect(chartTermFallback('bazi-concept:天干')).toBeUndefined();
+    expect(chartTermFallback('western-astrology:planet')).toBeUndefined();
+  });
+
+  it('names the group of each kind of mark the guides group', () => {
+    const group = (ns: string) => [
+      ...new Set(every.filter((id) => termNamespace(id) === ns).map(chartTermFallback)),
+    ];
+    expect(group('planet')).toEqual(['western-astrology:planet']);
+    expect(group('bazi-stem')).toEqual(['bazi-concept:天干']);
+    expect(group('bazi-branch')).toEqual(['bazi-concept:地支']);
+    expect(group('bazi-element')).toEqual(['bazi-concept:五行']);
+    expect(group('bazi-nayin')).toEqual(['bazi-concept:纳音']);
+    expect(group('bazi-stage')).toEqual(['bazi-concept:十二长生']);
+    expect(group('bazi-solar-term')).toEqual(['bazi-concept:节气']);
+    // Marks that need no group because a guide defines each one, or that no group could explain (a sign, an aspect, a palace).
+    for (const ns of [
+      'sign',
+      'aspect',
+      'angle',
+      'point',
+      'asteroid',
+      'motion',
+      'house-system',
+      'ziwei-palace',
+      'ziwei-hua',
+      'bazi-pillar',
+      'bazi-ten-god',
+      'bazi-concept',
+    ])
+      expect(group(ns), ns).toEqual([undefined]);
+  });
+
+  it('splits the stars 14 / 14 / 38 exactly as the provider files them (majorStars, minorStars, adjectiveStars)', async () => {
+    const stars = every.filter((id) => termNamespace(id) === 'ziwei-star');
+    const count = (g: string) => stars.filter((id) => chartTermFallback(id) === g).length;
+    expect([count('ziwei:主星'), count('ziwei:辅星'), count('ziwei:杂曜')]).toEqual([14, 14, 38]);
+    const wrong: string[] = [];
+    let seen = 0;
+    for (let d = 0; d < 360; d += 11) {
+      const date = new Date(Date.UTC(1984, 0, 1 + d));
+      const iso = `${date.toISOString().slice(0, 10)}T${String(((d / 11) % 12) * 2).padStart(2, '0')}:20:00+08:00`;
+      const p = await ziweiFacts(
+        {
+          occurred_at: '2024-06-15T10:00:00+08:00',
+          tz: 'Asia/Shanghai',
+          birth: { datetime: iso, tz: 'Asia/Shanghai', time_known: 'exact' },
+          gender: 'female',
+        },
+        { language: 'zh-CN' },
+      );
+      for (const pal of p.astrolabe.palaces)
+        for (const [list, group] of [
+          ['majorStars', 'ziwei:主星'],
+          ['minorStars', 'ziwei:辅星'],
+          ['adjectiveStars', 'ziwei:杂曜'],
+        ] as const)
+          for (const st of pal[list]) {
+            seen++;
+            const got = chartTermFallback(`ziwei-star:${st.key}`);
+            if (got !== group) wrong.push(`${list}:${st.key} -> ${got}`);
+          }
+    }
+    expect(seen).toBeGreaterThan(500);
+    expect(wrong).toEqual([]);
   });
 });
