@@ -211,8 +211,9 @@
     top: var(--hint-y, 0);
     left: var(--hint-x, 0);
     box-sizing: border-box;
-    width: min(22rem, calc(100vw - 2rem));
-    max-height: min(70dvh, 30rem);
+    width: min(44rem, calc(100vw - 2rem));
+    /* Taller than the expanded body (.body) plus its text, so the body, not the sheet, is what scrolls. */
+    max-height: min(90dvh, 60rem);
     margin: 0;
     padding: var(--sp-3) var(--sp-4);
     overflow: auto;
@@ -277,7 +278,7 @@
     text-underline-offset: 0.2em;
   }
   .body {
-    max-height: min(40dvh, 14rem);
+    max-height: min(80dvh, 28rem);
     margin-top: var(--sp-2);
     padding-inline-end: var(--sp-1);
     overflow: auto;
