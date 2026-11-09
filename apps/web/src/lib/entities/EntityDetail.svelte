@@ -351,7 +351,7 @@
 
 <style>
   .page {
-    max-width: 56rem;
+    max-width: 72rem;
     margin: 0 auto;
     padding: var(--sp-5) var(--gutter) var(--sp-7);
     display: flex;

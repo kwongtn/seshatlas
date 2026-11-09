@@ -53,10 +53,10 @@
     padding: var(--sp-5) var(--gutter) 0;
   }
   .narrow {
-    max-width: 40rem;
+    max-width: 48rem;
   }
   .normal {
-    max-width: 56rem;
+    max-width: 72rem;
   }
   .wide {
     max-width: 78rem;
