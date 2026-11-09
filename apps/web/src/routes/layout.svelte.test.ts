@@ -259,6 +259,67 @@ describe('the Beginner mode toggle in the header', () => {
   });
 });
 
+describe('the language toggle in the sidebar', () => {
+  it('saves the interface language as the Settings control does, and the whole app follows it', async () => {
+    let stored = settings();
+    const fake = installFakeApi({
+      'GET /api/session': () => loggedIn,
+      'GET /api/settings': () => stored,
+      'PUT /api/settings': ({ body }) => {
+        stored = settings({ ui_locale: body.ui_locale });
+        return stored;
+      },
+      'GET /api/pending/count': () => ({ count: 0 }),
+    });
+    render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    const language = within(screen.getByRole('group', { name: 'Language' }));
+    expect(language.getByRole('radio', { name: 'English' })).toBeChecked();
+
+    await userEvent.click(language.getByRole('radio', { name: '中文' }));
+    await waitFor(() => expect(settingsStore.current?.ui_locale).toBe('zh-CN'));
+    expect(fake.callsTo('PUT /api/settings').at(-1)?.input).toMatchObject({
+      body: { ui_locale: 'zh-CN' },
+    });
+    await waitFor(() =>
+      expect(screen.getAllByRole('link', { name: '时间线' }).length).toBeGreaterThan(0),
+    );
+    expect(document.documentElement.lang).toBe('zh-CN');
+    expect(
+      within(screen.getByRole('group', { name: '语言' })).getByRole('radio', { name: '中文' }),
+    ).toBeChecked();
+    expect(await axeViolations()).toEqual([]);
+
+    await userEvent.click(
+      within(screen.getByRole('group', { name: '语言' })).getByRole('radio', { name: 'English' }),
+    );
+    await waitFor(() => expect(settingsStore.current?.ui_locale).toBe('en'));
+    expect(screen.getAllByRole('link', { name: 'Timeline' }).length).toBeGreaterThan(0);
+  });
+
+  it('a failed save puts the old language back and says why', async () => {
+    installFakeApi({
+      'GET /api/session': () => loggedIn,
+      'GET /api/settings': () => settings(),
+      'PUT /api/settings': () =>
+        new Response(
+          JSON.stringify({ type: 'about:blank', title: 'x', status: 500, code: 'INTERNAL' }),
+          { status: 500, headers: { 'content-type': 'application/problem+json' } },
+        ),
+      'GET /api/pending/count': () => ({ count: 0 }),
+    });
+    render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    const language = within(screen.getByRole('group', { name: 'Language' }));
+    await userEvent.click(language.getByRole('radio', { name: '中文' }));
+    expect(
+      await screen.findByText('The server had a problem. Try again in a moment.'),
+    ).toBeInTheDocument();
+    expect(i18n.locale).toBe('en');
+    expect(language.getByRole('radio', { name: 'English' })).toBeChecked();
+  });
+});
+
 /**
  * What a Pending link shows. The sidebar link holds its counts; the phone bar draws them on the icon, beside the link in `.pending`,
  * so that two numbers are not the link's visible label (WCAG 2.5.3, ADR-0087).

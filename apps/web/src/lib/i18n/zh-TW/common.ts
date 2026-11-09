@@ -107,6 +107,7 @@ export default {
   'locale.en': 'English',
   'locale.zh-CN': '简体中文',
   'locale.zh-TW': '繁體中文',
+  'locale.zh': '中文',
   'llm.badge': '由模型撰寫',
   'llm.badgeNamed': '由 {model} 撰寫',
   'human.badge': '由你撰寫',

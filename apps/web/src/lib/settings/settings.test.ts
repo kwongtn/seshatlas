@@ -6,14 +6,14 @@ import {
   type Settings,
   shortId,
 } from '@seshatlas/core';
-import { render, screen, within } from '@testing-library/svelte';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import SettingsPage from '../../routes/settings/+page.svelte';
 import { axeViolations } from '../../test/axe.js';
 import { installFakeApi } from '../../test/fake-api.js';
 import * as fx from '../../test/fixtures.js';
-import { i18n } from '../i18n/index.svelte.js';
+import { i18n, setUiLocale } from '../i18n/index.svelte.js';
 import { settings } from '../settings.svelte.js';
 import { toasts } from '../toast.svelte.js';
 import CardLanguageSection from './CardLanguageSection.svelte';
@@ -96,6 +96,18 @@ describe('Profile section', () => {
     expect(put?.input).toMatchObject({ body: { ...settings.toInput(initial), name: 'Mei Lin' } });
     expect(Object.keys(bodyOf(put)).sort()).toEqual(Object.keys(settings.toInput(initial)).sort());
     expect(settings.current?.name).toBe('Mei Lin');
+  });
+
+  it('follows the interface language when the sidebar toggle changes it', async () => {
+    await withSettings(fx.settings());
+    render(ProfileSection);
+    const control = screen.getByRole('group', { name: 'App language' });
+    expect(within(control).getByRole('radio', { name: 'English' })).toBeChecked();
+
+    await setUiLocale('zh-CN');
+    await waitFor(() =>
+      expect(within(control).getByRole('radio', { name: '简体中文' })).toBeChecked(),
+    );
   });
 
   it('shows a VALIDATION_FAILED finding at its field and focuses it', async () => {

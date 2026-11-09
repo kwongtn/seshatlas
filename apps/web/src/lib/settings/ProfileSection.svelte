@@ -18,6 +18,10 @@
   let uiLocale = $state<UiLocale>(initial.ui_locale);
   let themeChoice = $state<ThemeChoice>(theme.choice);
   let submitted = $state(false);
+  // The language toggle in the sidebar changes this same setting: follow it, so this control never shows another one.
+  $effect(() => {
+    uiLocale = i18n.locale as UiLocale;
+  });
 
   const nameError = $derived(
     submitted && !name.trim() ? t('settings.profile.nameRequired') : saver.field('name'),

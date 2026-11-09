@@ -5,10 +5,14 @@
   import { logOutWithNotice, session } from '../api/client.svelte.js';
   import Icon, { type IconName } from '../components/Icon.svelte';
   import IconButton from '../components/IconButton.svelte';
+  import Segmented from '../components/Segmented.svelte';
+  import { errorMessage } from '../errors.js';
   import { beginner } from '../help/beginner.svelte.js';
-  import { t } from '../i18n/index.svelte.js';
+  import { i18n, t } from '../i18n/index.svelte.js';
   import { network } from '../online.svelte.js';
+  import { saveSettings } from '../settings/save.svelte.js';
   import { type ThemeChoice, theme } from '../theme.svelte.js';
+  import { toasts } from '../toast.svelte.js';
   import Brand from './Brand.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -119,6 +123,21 @@
     theme.choice === 'auto' ? 'auto' : theme.choice === 'light' ? 'sun' : 'moon',
   );
   const themeLabel = $derived(`${t('theme.label')}: ${t(`theme.${theme.choice}`)}`);
+
+  // The /settings language control's setter (ProfileSection): the same setting, saved the same way. 中文 is Simplified
+  // unless Traditional is already on; Traditional is picked on /settings.
+  const lang = $derived<'en' | 'zh'>(i18n.locale === 'en' ? 'en' : 'zh');
+  async function chooseLanguage(v: 'en' | 'zh') {
+    const next = v === 'en' ? 'en' : 'zh-CN';
+    const previous = i18n.locale;
+    i18n.locale = next;
+    try {
+      await saveSettings({ ui_locale: next });
+    } catch (e) {
+      i18n.locale = previous;
+      toasts.show(errorMessage(e), { tone: 'error' });
+    }
+  }
 </script>
 
 {#snippet badge(item: Item)}
@@ -160,6 +179,17 @@
       <a class="about" href={resolve('/about')} aria-current={path === '/about' ? 'page' : undefined}>
         <Icon name="info" size={18} /> {t('nav.about')}
       </a>
+      <Segmented
+        size="sm"
+        label={t('locale.label')}
+        hideLabel
+        options={[
+          { value: 'en', label: t('locale.en') },
+          { value: 'zh', label: t('locale.zh') },
+        ]}
+        value={lang}
+        onchange={chooseLanguage}
+      />
       <div class="cluster">
         <IconButton icon="lightbulb" label={t('beginner.label')} pressed={beginner.on} onclick={() => beginner.set(!beginner.on)} />
         <IconButton icon={themeIcon} label={themeLabel} onclick={() => (theme.choice = NEXT[theme.choice])} />

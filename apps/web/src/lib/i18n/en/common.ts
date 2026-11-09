@@ -119,6 +119,7 @@ export default {
   'locale.en': 'English',
   'locale.zh-CN': '简体中文',
   'locale.zh-TW': '繁體中文',
+  'locale.zh': '中文',
 
   'llm.badge': 'Written by a model',
   'llm.badgeNamed': 'Written by {model}',
