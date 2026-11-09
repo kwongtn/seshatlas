@@ -50,3 +50,24 @@ test('turning on the calendar feed shows a private address, and turning it off r
   await expect(feed.getByRole('button', { name: 'Turn on the feed' })).toBeVisible();
   expect((await page.context().request.get(url)).ok(), 'the old address stops working').toBe(false);
 });
+
+test('the Settings index marks the section on screen, the clicked one, and the last one at the bottom', async ({
+  page,
+  diary,
+}) => {
+  void diary;
+  await openApp(page, '/settings');
+  const index = page.getByRole('navigation', { name: 'Settings sections' });
+  const current = index.locator('a[aria-current="true"]');
+  await expect(current).toHaveText('Profile');
+  await index.getByRole('link', { name: 'Packs' }).click();
+  await expect(current).toHaveText('Packs');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(current).toHaveText('More');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(current).toHaveText('Profile');
+  // The chart sections mount after the page loads; the index follows them too.
+  await expect(page.locator('#chart-appearance')).toBeAttached();
+  await page.evaluate(() => document.getElementById('chart-appearance')?.scrollIntoView());
+  await expect(current).toHaveText('Appearance');
+});

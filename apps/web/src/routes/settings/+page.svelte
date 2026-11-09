@@ -50,6 +50,65 @@
     { id: 'trash', label: t('settings.trash.title') },
     { id: 'more', label: t('settings.more.title') },
   ]);
+
+  // Scroll-spy for the index: the section at the top of the screen is current, and the last one at the bottom of the page.
+  // The chart sections mount after this page, so a MutationObserver adds them as they appear.
+  let active = $state('');
+  let sectionsEl = $state<HTMLElement>();
+  $effect(() => {
+    if (!sectionsEl || typeof IntersectionObserver === 'undefined') return;
+    const els = new Map<string, HTMLElement>();
+    const visible = new Set<Element>();
+    let atEnd = false;
+    const pick = () => {
+      const hit = toc.find((s) => {
+        const el = els.get(s.id);
+        return el !== undefined && visible.has(el);
+      });
+      active = atEnd ? (toc.at(-1)?.id ?? active) : (hit?.id ?? active);
+    };
+    // An anchor lands a section's top at scroll-padding-top plus its scroll-margin-top: the band starts there and ends at 60%.
+    const sample = document.getElementById(toc[0]?.id ?? '');
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const margin = sample ? parseFloat(getComputedStyle(sample).scrollMarginTop) || 0 : 0;
+    const band = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target);
+          else visible.delete(e.target);
+        }
+        pick();
+      },
+      { rootMargin: `-${pad + margin}px 0px -60% 0px` },
+    );
+    // A short last section can never reach the band at the bottom of the page, so it counts once fully on screen.
+    const end = new IntersectionObserver(
+      (entries) => {
+        atEnd = entries.some((e) => e.isIntersecting);
+        pick();
+      },
+      { threshold: 1 },
+    );
+    const watch = () => {
+      for (const s of toc) {
+        const el = document.getElementById(s.id);
+        if (el && el !== els.get(s.id)) {
+          els.set(s.id, el);
+          band.observe(el);
+        }
+      }
+    };
+    watch();
+    const lastEl = els.get(toc.at(-1)?.id ?? '');
+    if (lastEl) end.observe(lastEl);
+    const mo = new MutationObserver(watch);
+    mo.observe(sectionsEl, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      band.disconnect();
+      end.disconnect();
+    };
+  });
 </script>
 
 <Page title={t('settings.title')} lead={t('settings.lead')} width="wide">
@@ -61,10 +120,14 @@
     <div class="layout">
       <nav class="toc" aria-label={t('settings.nav')}>
         <ul>
-          {#each toc as s (s.id)}<li><a href="#{s.id}">{s.label}</a></li>{/each}
+          {#each toc as s (s.id)}
+            <li>
+              <a href="#{s.id}" aria-current={active === s.id ? 'true' : undefined} onclick={() => (active = s.id)}>{s.label}</a>
+            </li>
+          {/each}
         </ul>
       </nav>
-      <div class="sections">
+      <div class="sections" bind:this={sectionsEl}>
         <ProfileSection />
         <CardLanguageSection />
         <HelpSection />
@@ -157,5 +220,9 @@
   .toc a:hover {
     color: var(--c-ink);
     border-inline-start-color: var(--c-line-strong);
+  }
+  .toc a[aria-current='true'] {
+    color: var(--c-ink);
+    border-inline-start-color: var(--c-accent);
   }
 </style>
