@@ -1,4 +1,10 @@
-import { type ReadingDetail, type ReadingSummary, type Revision, shortId } from '@seshatlas/core';
+import {
+  compareIds,
+  type ReadingDetail,
+  type ReadingSummary,
+  type Revision,
+  shortId,
+} from '@seshatlas/core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
@@ -46,6 +52,15 @@ describe('create', () => {
     const revs = await c.ok<Revision[]>(c.get(`/api/readings/${d.reading.id}/revisions`));
     expect(revs.map((r) => r.revision)).toEqual([1]);
     expect(revs[0]?.snapshot.placements).toHaveLength(3);
+  });
+
+  it('gives each new reading a UUIDv7 id, so later readings sort after earlier ones', async () => {
+    const first = await create();
+    const second = await create();
+    const v7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    expect(first.reading.id).toMatch(v7);
+    expect(second.reading.id).toMatch(v7);
+    expect(compareIds(first.reading.id, second.reading.id)).toBeLessThan(0);
   });
 
   it('never accepts orientation_key from the client', async () => {
