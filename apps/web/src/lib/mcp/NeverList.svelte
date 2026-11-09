@@ -89,8 +89,9 @@
     background: var(--c-ink-muted);
   }
   .text {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
     gap: 0 var(--sp-3);
     min-width: 0;
   }
@@ -98,15 +99,18 @@
     font-weight: var(--fw-medium);
     overflow-wrap: anywhere;
   }
+  /* At the end of its row (the left in RTL), also when it wraps onto a line of its own. */
   .denied {
     align-self: center;
+    margin-inline-start: auto;
+    text-align: end;
     font-size: var(--fs-xs);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--c-ink-muted);
   }
   .real {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -117,7 +121,7 @@
     font-size: var(--fs-sm);
   }
   .line {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
     font-size: var(--fs-sm);
     color: var(--c-ink-muted);
   }

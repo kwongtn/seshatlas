@@ -52,6 +52,34 @@ test.describe('things no app may ever do', () => {
     expect(sent).toEqual([]);
   });
 
+  test('its always-denied chips sit at the right edge of their row, and nothing overflows on a phone', async ({
+    page,
+    diary,
+  }) => {
+    await diary.send('POST', '/api/connected-apps/local-tokens', { name: 'Some Bridge' });
+    await openApp(page, '/settings/permissions');
+    const never = page.getByRole('region', { name: 'Things no app may ever do' });
+    await expect(never.getByText('Always denied')).toHaveCount(7);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const gaps = await never
+        .locator('li')
+        .evaluateAll((rows) =>
+          rows.map(
+            (li) =>
+              li.getBoundingClientRect().right -
+              (li.querySelector('.denied')?.getBoundingClientRect().right ?? 0),
+          ),
+        );
+      for (const gap of gaps) expect(Math.abs(gap)).toBeLessThan(1);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
+    }
+  });
+
   test('is in the page only: a permission the server never heard of is refused if anyone tries', async ({
     diary,
   }) => {
