@@ -29,7 +29,7 @@ keyboard, touch and screen reader. Hover and focus do not open it. There is no `
   explicitly and kept in step from the popover's `toggle` event. Focus stays on the button; Tab goes on into the popover (Close, More, the text region and any link), Esc from inside
   returns to the button. Opening is an overlay: nothing moves (the e2e compares the button's box and the page height before and after).
 - **Placement is computed**, not CSS anchor positioning (not baseline everywhere we support): below the button, flipped above when there is no room, clamped to the viewport, and it follows
-  the button on scroll and resize. Below 40rem it is pinned to the bottom edge (`inset-inline: 1rem`, safe-area padding, `min(22rem, 100vw - 2rem)`), and the page is scrolled so the sheet
+  the button on scroll and resize. Below 40rem it is pinned to the bottom edge (`inset-inline: 1rem`, safe-area padding, `width: auto`, so the window less 2rem; see ADR-0088), and the page is scrolled so the sheet
   never covers its own button (WCAG 2.4.11). It stays invisible until placed, then fades in (fade only, none under `prefers-reduced-motion`).
 - **Screen readers:** the name is "About {term}" (`help.open`); a visually hidden `role="status"` region next to the button receives "{term}. {short}" when the popover opens and is
   emptied when it closes, because focus does not move. **This is not verified with a screen reader** (no VoiceOver, NVDA or TalkBack was available); axe cannot judge it. See the status file.

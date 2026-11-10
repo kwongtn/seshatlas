@@ -94,6 +94,7 @@ SPEC 14.2/14.8 update for `SESHATLAS_DATABASE_*` and "Postgres optional" is the 
 | G-15 | Reminder channels: ICS only, or email and push too? | None stated. | Answered 2026-11-05: keep in view, not now (ICS only for now). | SPEC.md section 17, question 12; ADR-0007 |
 | G-16 | Trusted-client mode: may one named client's interpretations skip the pending queue? | No (v1 says no). | Open: the owner will respond later. | SPEC.md section 17, question 14 |
 | G-17 | Not verified, and it needs your hardware or accounts: a real phone, a Linux host, real hosted LLM clients, and a hosted client doing the step-up flow. | None given. | Open. | TRYING-IT-OUT.md section 5; security-review.md, M4.1 residual risk 8 |
+| G-18 | Sidebar language toggle: three fixed options (English, 简体中文, 繁體中文). **Revisit when UI language options expand**: a three-segment control will not fit more, so a menu or select is then needed, and the phone gap too. | Keep the three fixed options. | Answered 2026-11-10 (owner): three fixed options are the design for now, with no plan for more UI languages. | ADR-0088, "Revisit when"; `AppShell.svelte` `shortcut:` comment |
 
 ## M6 (charts) and the SPEC edits that are yours to make (2026-11-05)
 

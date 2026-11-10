@@ -90,7 +90,7 @@ One Svelte component, one place for the accessibility work. Props: `term` (names
   height, scrolls inside) and a "Glossary" link to the entry on the glossary page. Footer in small print: "From the guide: {name}. This
   explains a term. It is not a reading of your cards." (`help.footer`).
 - **Mobile (below 40rem):** the popover is pinned to the bottom edge (`inset-inline: 1rem`, safe-area padding), not anchored to a tiny target
-  that may sit under the keyboard or off screen. Width `min(22rem, 100vw - 2rem)`; `overflow-wrap: anywhere`; no horizontal scroll at 320 px
+  that may sit under the keyboard or off screen. Width `auto` between those insets, the window less 2rem (ADR-0088); `overflow-wrap: anywhere`; no horizontal scroll at 320 px
   (1.4.10) or with increased text spacing (1.4.12).
 - **Target size (2.5.8):** 24 x 24 CSS px minimum, 44 px on `pointer: coarse` (the app's own rule). Visible glyph about 18 px; the hit
   area is padding, not a bigger icon, so it does not push text around. Contrast 3:1 for the glyph (1.4.11); `currentColor` plus a visible
