@@ -333,6 +333,14 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     "Draft, not yet reviewed" until the owner signs it off, and "From the guide: ...". Nothing is shown for a thing no guide has an entry for, and nothing with the mode off. To try it before the
     built-in entries exist, zip a guide with a `background/en.yaml` (the shape is in `docs/GUIDE-PACKS.md`; `fixtures/packs/valid/guide-background` is a valid one for Lenormand), import it in
     Settings > Packs, choose it under Guides, and open the page its `target` names (its deck `id` must be an installed deck, for example `rws-1909`).
+39. **Learn (M8.5, the section shell):** **Learn** is in the sidebar (on a phone: Settings, **More**). It is a sandbox where you move values and watch a chart change; the paragraph on top says
+    nothing is saved, that nothing leaves your device except the calculations your own server does, and that it explains how a chart is worked out and never what it means. The sandbox person ("Sample
+    person", born in the invented town Sampleton) is fictional. The **Overview** and the three labs are links in the row under it (Tab to a link, Enter): **Western lab** (date, time, zone, place, house system, the ghost chart),
+    **紫微 time stack** and **八字 time stack** (the layers 大限 to 流时 and the unit scrubbers). Try **Use a person's chart**: choose someone with a birth recorded (**People & things**); a framed banner names whose data is
+    on screen, the lab opens on their birth (the Western lab at the birth instant, set by hand), and anything the record does not know is said in words (no time: planets only, or no 紫微 chart; no gender: no 紫微 or 八字
+    chart). The address stays free of the birth (look at the fragment while you move a slider), **Hide the name** replaces the name in the banner and the tab title, and **Back to the sandbox person** (or leaving the section, or a
+    reload) forgets it; nothing is saved to the record. Switch Beginner mode on: the labs' own words (the ghost, interpolated and exact numbers, following the clock, the layers) get an (i); with the mode off none is drawn. Stop
+    the server (or go offline) and move to a date far away: "This section needs your server" appears and the last chart stays readable. Look at it at 390 px and in 简体中文.
 
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).

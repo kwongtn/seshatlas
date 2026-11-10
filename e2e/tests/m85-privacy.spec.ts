@@ -55,7 +55,7 @@ async function usePerson(page: Page, name = SOLE.name) {
   await expect(dialog).toBeHidden();
   await expect(banner(page)).toBeVisible();
 }
-const banner = (page: Page, name = SOLE.name) =>
+const banner = (page: Page, name: string = SOLE.name) =>
   page.getByRole('status').filter({ hasText: `Showing the birth data of ${name}` });
 const heading1 = (page: Page) => page.getByRole('heading', { level: 1 });
 const labs = (page: Page) => page.getByRole('navigation', { name: 'Labs' });
@@ -300,7 +300,7 @@ test.describe('the person is forgotten', () => {
     await expect(page.getByLabel('Birth date')).toHaveValue('1987-11-17');
     await page.getByRole('button', { name: 'Back to the sandbox person' }).click();
     await expect(page.getByLabel('Birth date')).toHaveValue('1990-03-15');
-    expect(seen(await page.locator('body').innerText(), SECRETS)).toEqual([]);
+    expect(seen((await page.locator('body').textContent()) ?? '', SECRETS)).toEqual([]);
     expect(seen(page.url(), SECRETS)).toEqual([]);
   });
 });
@@ -319,7 +319,7 @@ test.describe('hiding the name', () => {
       page.evaluate(
         (needles) => {
           const hits: string[] = [];
-          const text = document.body.innerText + ' ' + document.title;
+          const text = `${document.body.textContent} ${document.title}`;
           for (const n of needles) if (text.includes(n)) hits.push(`text ${n}`);
           for (const el of document.querySelectorAll('*'))
             for (const a of el.getAttributeNames()) {
