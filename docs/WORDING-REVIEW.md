@@ -647,3 +647,34 @@ Source: `docs/handoffs/m85-background-ui-status.md`.
 - Chinese: the I Ching has no spread-level entry for iching-cast (no source found)
 
 Every entry of these guides is an agent draft (checked_by empty). docs/handoffs/m8-citation-check.md lists the mechanical citation findings.
+
+## M8 second batch of backgrounds, the 22 major arcana and the 24 runes (2026-11-10)
+
+### Tarot major arcana (docs/handoffs/m86-bg2-tarot-status.md)
+
+- 教皇琼 (Pope Joan, title of the High Priestess entry; 女教皇 is also used for the card in some decks).
+- 嘉布遣修士 (the Capuchin, chosen without 会 to pass the lint).
+- 斯芬克斯 (sphinx), 丘比特 (Cupid), 亚当和夏娃, 以西结 (Ezekiel), 巴别塔, 启示录, 鹰身女妖 (harpy), 博洛尼亚 (Bologna).
+- 金星 and 水星 for "the symbol of Venus" and "the sign of Mercury" (glyph or goddess is not clear in Waite).
+- 带环十字 (Crux ansata), 日轮十字 (solar cross), 宗主教区的十字 (the cross of the patriarchal see), 卍字形 (fylfot), 凯旋战车 (currus triumphalis), 信标灯 (beacon), 生命符号 (the symbol of life), 生命之水 (Water of Life), 神秘的玫瑰 (Mystic Rose), 生命树 and 知识善恶树, 审慎 (Prudence), 希望之星 (the Star of Hope), "慈悲的一侧" (the side of mercy), 大阿卡纳 for "Trumps Major" with the English given once.
+- Kept in Latin letters because I found no settled Chinese: septenary, Tora, Shin, Jod, Simulacrum fidei, Hierophant.
+
+### Runes (docs/handoffs/m86-bg2-runes-status.md)
+
+- 哥特语表 (the Gothic list of the Salzburg Codex); *Salzburg Codex*, *Abecedarium Nordmannicum*, *Bituale of Durham*, *Ingaevones*, *Ingwine*, *AM 687 d 4°* left in Latin letters.
+- 词符 (grammalogue, a sign written for a whole word); 始祖名 (eponym); 速记符号 (shorthand sign); 肯特方言 (Kentish); 《贝奥武甫》 (Beowulf); 塔西佗 (as tranche 1).
+- Chinese glosses added in brackets after single-word English glosses, chosen by me: 牲畜, 财富, 原牛, 巨人, 怪物, 神, 骑行、旅程, 疖 (boil), 溃疡 (ulcer), 礼物, 慷慨, 喜悦, 极乐 (bliss), 冰雹, 需要, 苦难, 烦难 (trouble), 冰, 年, 收成, 夏, 紫杉 (yew), 麋鹿, 麋鹿莎草, 灯芯草, 太阳, 桦树, 杨树, 马, 男人, 人, 水, 液体, 日、白天, 继承物, 家业, 田产, 大洋, 海, 荆棘, 火炬, 棋子, 卒子. Multi-word glosses ("livestock, loose wealth, gold", "need, distress, constraint", "giant, troll, demon") are left in English.
+- "Hole 符文石", "Kylver 石碑" (as tranche 1), "Salzburg Codex 里的 fech" (the Latin-letter name in a Chinese sentence); "原始日耳曼语", "构拟", "转写", "音值" follow tranche 1 and the terms file.
+
+### Questions that need the owner's eye (from the consolidators)
+
+- (1) the Paris-cards/Gringonneur sentence appears in 16 of the 22 tarot entries and the Baldini sentence in 7: keep on every card or move to one group entry;
+- (2) the High Priestess entry is labelled disputed (Court de Gébelin against Waite, both reported with holders, no verdict): keep or make documented;
+- (3) thin tarot entries: The Empress, The Magician, The Tower (Waite gives no picture text for it), The Hermit, Justice;
+- (4) the 24 reconstructed Proto-Germanic rune names all rest on one English Wikipedia table cell with no reference of its own (Barnes 2012 and Page 2005 were not opened);
+- (5) the rune entries cite the Unicode character names with quote_license 'Unicode-3.0': confirm that licence identifier;
+- (6) algiz and ingwaz are labelled disputed, perthro unknown;
+- (7) in the deck pack the keys of kenaz, nauthiz, eihwaz and berkano differ from the table's reconstructed names, and each entry says so;
+- (8) the zh-CN texts keep rune names in Latin letters.
+
+Every entry of these guides is an agent draft (checked_by empty). docs/handoffs/m8-citation-check.md lists the mechanical citation findings; the batch 2 consolidators ran the same script and found no missing quotation.
