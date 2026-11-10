@@ -32,7 +32,7 @@ applied at once); the lab's own switch in both directions (on with no system set
 (nothing while a key is held, ONE message after it is released and never repeated, nothing for ten minutes of Western ticks, one message per 时辰 edge and at least a minute apart for both stacks, nothing for thirty
 minutes of 流分 or two of 流秒, one message for a stepped unit, "Read the current state" speaks every time it is pressed).
 
-**What was added to the existing specs.** A starting instant for the clock (decision 4); the four `color-contrast` exemptions in forced colours removed (the Western lab, the two stacks, the Backgrounds spec; decision 3); the filter of the 1 px skip links widened from
+**What was added to the existing specs.** A starting instant for the clock (decision 4); two tests that waited for the network's quiet now wait for their request (`m85-privacy`), and one that pressed a key on a frozen clock now lets the clock run for 500 ms (`m85-timestack-bazi`, a flake of the test, not of the lab); the four `color-contrast` exemptions in forced colours removed (the Western lab, the two stacks, the Backgrounds spec; decision 3); the filter of the 1 px skip links widened from
 `a.skip-link` to `a.skip` (the shell's link is hidden the same way); the Western phone tests read the readout through its tab. No assertion was weakened.
 
 ## Findings and fixes
@@ -94,9 +94,10 @@ more; (d) at a phone width axe's `target-size` is run without the controls that 
 
 ### 6. Performance is measured, not argued
 
-The held-key frame test of the Western wheel (4x CPU, 120 frames) and the date hold, and the discrete-step bursts of both stacks, were run again after the fixes, alone, one worker. The wheel had no margin in L5 and has
-none today: on the machine as it was (other sessions running, load 2 to 4), the old code and the new gave the same median (47.6 fps both, ghost drawn while held; bar 50), measured back to back; L8a recorded 59.9 on
-a quieter day. The numbers and the runs are in the status file. No bar was changed.
+The held-key frame test of the Western wheel (4x CPU, 120 frames), the date hold and the discrete-step bursts of both stacks were run again after the fixes, alone, one worker. The stacks' bursts pass with room (p50 16 to 17 ms,
+max 22 to 32 ms, nothing over 50 ms, three runs each). The wheel had no margin in L5 and has none: on the machine as it was (other sessions running, load 3 to 7) it makes a median of 43.5 to 47.6 fps with the ghost drawn while
+held (bar 50), and **the code before this slice made the same 47.6 fps median in a back-to-back run of five**; L8a recorded 59.9 on a quieter day. The first form of the marked-cell fix (every cell positioned) looked 2 ms slower in
+the same A/B, so only the marked cells are positioned. No bar was changed; the status file has the numbers and the open question.
 
 ### 7. Pause: what "always on screen" is taken to mean
 

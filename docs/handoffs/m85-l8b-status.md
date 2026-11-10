@@ -42,7 +42,46 @@ Test-side exemptions, each with its reason in the code (ADR-0100 decision 5): th
 
 ## Numbers
 
-TO_BE_FILLED
+### Tests
+
+- Root `corepack pnpm check` (2026-11-11, with every app change of this slice in the tree): the schemas, the P1 guard, the SQL-portability guard, Biome over the repository, `i18n:zh-tw --check` and every typecheck passed;
+  367 test files passed and 1 skipped; **6,341 tests passed, 4 skipped, 0 failed**. New unit test: `learn-catalog.test.ts` "no string of the whole section contains a value word or a prediction" (en, zh-CN, zh-TW; the `learn` area, the
+  eight `help.app.learn-*` terms, `nav.learn`, `offline.learn`).
+- Browser (Chromium, real server), one run of the 18 files below with one retry, load average 11 to 14: **387 passed, 3 flaky (passed on the retry), 2 failed, 4 skipped** (the skips are `m61-a11y`'s own). The two failures are the
+  stacks' frame-budget bursts, which are timing tests: run alone (one worker, three times each) they pass, see below. The three flaky ones were `m85-privacy` twice (fixed, see "Tests changed") and one matrix test
+  (`every state: en dark 1280 > the Western lab`; 20 of 20 pass at three workers).
+
+| File | Passed | Note |
+|---|---|---|
+| `m85-a11y` | 119 | new: 60 matrix tests (12 modes x 5), 3 reflow with marked cells, 2 forced-colours contrast, 8 focus under the bar, 8 targets, 3 drags, 9 text spacing, 5 names/roles, 2 for 1.4.13, 4 for 3.1.2, 8 headings and skip link, 3 person flow, 2 Beginner mode, 2 offline |
+| `m85-motion` | 33 | new |
+| `m85-western` 33, `m85-timestack-ziwei` 27 (+1 timing), `m85-timestack-bazi` 28 (+1 timing), `m85-shell` 23, `m85-privacy` 7, `m85-ghost` 13, `m85-learn-controls` 23, `m85-backgrounds` 19 | | |
+| `m71`, `m73`, `m75`, `m76b`, `m7r`, `m61-a11y`, `m80`, `m82` | 9, 2, 9, 3, 5, 16 (+4 skipped), 16, 5 | the M7 chart specs and the Beginner-mode specs that count the learn routes |
+
+### Performance (plan 12; `m85-perf`, alone, one worker, 4x CPU through CDP, 120 frames)
+
+The machine was shared with other sessions (load average 3 to 7 during these runs, 11 to 14 during the full browser run), and the bar of the plan was **not met by the Western wheel today, by the code before this slice and by the code after it alike**.
+
+| Run | Held key, ghost drawn | Held key, ghost off | Date hold (bar here: 25 fps, worst frame 50.2) | 1x, for the record |
+|---|---|---|---|---|
+| After this slice, `m85-perf` alone, 2 repeats | median 43.5 fps in 4 of 4 attempts (worst frame 41 to 86 ms) | 45.5, 50 and 52.6 | 35.7 to 38.5 fps (worst 44 to 66 ms; 2 of 5 attempts over 50.2) | 62.5 fps, worst 33 to 34 ms |
+| Back to back, ghost drawn, 5 attempts each: code before this slice | median 47.6 fps (range 40 to 50) | | | |
+| Same, code after this slice | median 47.6 fps (range 45.5 to 52.6) | | | |
+
+Requests in those runs: a held key 0 windows and 0 exact requests, never more than 1 in flight; the date hold 2 windows, 0 exact, 1 in flight. So the wheel had no margin in L5 and has none; L8a recorded 59.9 fps on a quieter day.
+An A/B showed the first form of the marked-cell fix (every cell positioned) at about 2 ms more per frame; only the marked cells are positioned now, and the back-to-back medians are equal. **No bar was weakened.** What is certain is that this slice did not
+move the number beyond what the machine's state does; what is not certain is the number on a quiet machine (open question 2).
+
+The discrete-step bursts of the stacks (a step per frame, 120 frames, 4x CPU, `frame budget` tests), alone, one worker, 3 runs each, all pass: 八字 p50 17 ms, p95 18 to 19, max 22 to 25, 0 frames over 50 ms; 紫微 p50 16 to 17 ms, p95 19 to 22, max 25 to 32,
+0 over 50 ms; no long task, no request. In the full parallel run (load 11 to 14) both failed with 4 and 5 frames over 50 ms.
+
+### Tests changed (each with its reason)
+
+- Every learn spec starts its page clock at one instant (`e2e/harness/m85-clock.ts`); a test that installs its own clock is left alone (read from the spec's source: an early install changes how a stepping test's `pauseAt` plays out).
+- `m85-timestack-bazi` "every unit steps": it pressed a key on a frozen clock and waited for a frame loop that does not run on a frozen clock; it failed about one run in ten, with or without this slice (checked: 1 of 10 with the harness line removed). It now runs the clock 500 ms after the key (16 of 16 pass).
+- `m85-privacy` (two tests): "network idle" is already true after an in-app move to another lab, so the tests read the request list and the server log before the lab's request was made. They wait for the request now (42 of 42 pass at two workers).
+- The forced-colours `color-contrast` exemptions of the Western lab, both stacks and the Backgrounds spec are removed. The 1 px clip filter reads `a.skip`. The Western 200% text and axe tests read both tabs of the phone layout.
+
 
 ## Not verified
 
