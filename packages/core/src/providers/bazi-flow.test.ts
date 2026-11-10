@@ -72,20 +72,19 @@ function flowAll(p: Person, ats: string[], opts: BaziFlowOptions = p.opts): Bazi
 }
 
 /**
- * The pillars of a person born at the instant, with the options the flow reads on, on the clock the flow reads: the civil clock of
- * `tz`, or with 真太阳时 the birth zone's (the apparent solar clock does not depend on the read zone; the birth zone agrees with the longitude).
+ * The pillars of a person born at the instant, on the clock the flow reads: the civil clock of `tz`. The as-of layers never read
+ * 真太阳时 (ADR-0098, which supersedes ADR-0090 convention 4), so the reference is built without it.
  */
 function bornAt(p: Person, instant: string, tz: string, opts: BaziFlowOptions = p.opts) {
-  const location = p.chart.birth?.location;
-  const zone = opts.bazi_true_solar_time ? must(p.chart.birth).tz : tz;
+  const { bazi_true_solar_time: _solar, ...civil } = opts;
   return baziFacts(
     {
       occurred_at: instant,
-      tz: zone,
-      birth: { datetime: instant, tz: zone, time_known: 'exact', ...(location && { location }) },
+      tz,
+      birth: { datetime: instant, tz, time_known: 'exact' },
       gender: p.chart.gender,
     },
-    opts,
+    civil,
   ).pillars;
 }
 
@@ -463,41 +462,56 @@ describe('unit boundaries', () => {
     }
   });
 
-  it('真太阳时 moves the 时辰 edges with the longitude, and the 节 stay absolute', () => {
-    const p = must(PEOPLE[2]); // Kuala Lumpur, 101.69 E
-    const item = must(baziFlow(p.chart, ['2024-06-15T12:00:00+08:00'], p.opts).items[0]);
-    const shift = must(item.true_solar_shift_seconds);
-    expect(shift).toBeLessThan(-1800); // 101.69 E is about 31 minutes west of the 120 E meridian of UTC+8 ... plus the equation of time
-    expect(item.true_solar_clock).toBe(
-      new Date(Date.parse(`${item.clock}Z`) + shift * 1000).toISOString().slice(0, 19),
-    );
-    // the 时辰 edge sits `shift` seconds earlier on the civil clock than on a chart without 真太阳时
-    const plain = must(baziFlow(p.chart, ['2024-06-15T12:00:00+08:00']).items[0]);
-    expect(epochMs(item.liu_shi.to) - epochMs(plain.liu_shi.to)).not.toBe(0);
-    expect(item.liu_nian.from).toBe(plain.liu_nian.from);
-    expect(item.liu_yue.to).toBe(plain.liu_yue.to);
+  it('真太阳时 is natal only: the as-of layers read the civil clock of the zone they are read on, with the option on or off (ADR-0098)', () => {
+    const p = must(PEOPLE[2]); // Kuala Lumpur, 101.69 E, 真太阳时 on
+    const ats = instants(5, 64).map((m) => at(m, KL));
+    const on = baziFlow(p.chart, ats, p.opts);
+    const off = baziFlow(p.chart, ats, { ...p.opts, bazi_true_solar_time: false });
+    // the clock, the pillars and every span of the four layers are the same (the 十神 can differ: the natal day master does with 真太阳时)
+    const shape = (f: BaziFlow) =>
+      f.items.map((i) => [
+        i.clock,
+        ...LAYERS.map((l) => [i[l].ganzhi, i[l].from, i[l].to]),
+        i.da_yun.from,
+        i.da_yun.to,
+      ]);
+    expect(shape(on)).toEqual(shape(off));
+    // and no item carries a solar clock any more
+    for (const item of on.items) {
+      expect(item).not.toHaveProperty('true_solar_clock');
+      expect(item).not.toHaveProperty('true_solar_shift_seconds');
+    }
+    // the natal part still does: the birth records the shift, and the option is printed
+    expect(on.birth.true_solar_shift_seconds).not.toBeUndefined();
+    expect(off.birth.true_solar_shift_seconds).toBeUndefined();
+    expect(on.options.true_solar_time).toBe(true);
+    // the 时辰 edge is the civil one: a whole odd hour on the clock of the zone
+    const noon = must(baziFlow(p.chart, ['2024-06-15T12:00:00+08:00'], p.opts).items[0]);
+    expect(noon.liu_shi.from).toBe('2024-06-15T11:00:00+08:00');
+    expect(noon.liu_shi.to).toBe('2024-06-15T13:00:00+08:00');
   });
 
-  it("with 真太阳时 the layers read the birthplace's solar clock, whatever zone the instant is read on", () => {
-    const p = must(PEOPLE[6]); // born in Chicago (87.6 W); read in Shanghai by default
+  it('the layers follow the zone they are read on, also with 真太阳时 on', () => {
+    const p = must(PEOPLE[6]); // born in Chicago (87.6 W), 真太阳时 on, late 子; read in Shanghai by default
     const ats = instants(7, 64).map((m) => at(m, SH));
     const spans = (f: BaziFlow) =>
       f.items.map((i) =>
         [i.liu_ri, i.liu_shi].map((l) => [l.ganzhi, epochMs(l.from), epochMs(l.to)]),
       );
     const base = spans(baziFlow(p.chart, ats, p.opts));
-    for (const tz of ['America/Chicago', 'Pacific/Auckland', 'UTC'])
-      expect(spans(baziFlow(p.chart, ats, { ...p.opts, as_of_tz: tz })), tz).toEqual(base);
-    // and the date is the birthplace's: 12:00 UTC is 06:09 on the same date there, although it is already 20:00 in Shanghai
+    expect(spans(baziFlow(p.chart, ats, { ...p.opts, as_of_tz: 'America/Chicago' }))).not.toEqual(
+      base,
+    );
+    // the date is the one the clock of the read zone shows: 12:00 UTC is 20:00 in Shanghai, and with late 子 the day began at 23:00 the day before
     const noon = must(baziFlow(p.chart, ['2024-06-15T12:00:00Z'], p.opts).items[0]);
     expect(noon.clock).toBe('2024-06-15T20:00:00');
-    expect(noon.true_solar_clock?.slice(0, 13)).toBe('2024-06-15T06');
-    // read on the civil clock instead, the same instant is another date
-    const civil = must(
-      baziFlow(p.chart, ['2024-06-15T12:00:00Z'], { ...p.opts, bazi_true_solar_time: false })
+    expect(noon.liu_ri.from).toBe('2024-06-14T23:00:00+08:00');
+    const chicago = must(
+      baziFlow(p.chart, ['2024-06-15T12:00:00Z'], { ...p.opts, as_of_tz: 'America/Chicago' })
         .items[0],
     );
-    expect(civil.liu_ri.from).toBe('2024-06-14T23:00:00+08:00'); // late 子: the day starts at 23:00
+    expect(chicago.clock).toBe('2024-06-15T07:00:00');
+    expect(chicago.liu_ri.from).toBe('2024-06-14T23:00:00-05:00');
   });
 
   it('Asia/Kuala_Lumpur, 1982-01-01: the clock jumped from 23:30 (UTC+7:30) to 00:00 (UTC+8)', () => {

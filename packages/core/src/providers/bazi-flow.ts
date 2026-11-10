@@ -4,9 +4,9 @@
 // Conventions are `baziFacts`' (ADR-0046, ADR-0052), read from the same options and tables:
 //   - 流年 and 流月: the absolute instant against the 节, read on the UTC+8 clock the library computes 节气 on;
 //     `jie_boundary: day` moves both from 0:00 of the 节 day. 立春 starts the year (八字 has no 正月初一 year);
-//   - 流日 and 流时: the civil clock of the zone the layers are READ on (`as_of_tz`, default the chart's zone), shifted to
-//     真太阳时 at the birth longitude when `bazi_true_solar_time` is on; the day changes at 00:00, or at 23:00 with
-//     `late_zi_next_day`; the 时辰 change at the odd hours (23:00, 01:00, ...);
+//   - 流日 and 流时: the civil clock of the zone the layers are READ on (`as_of_tz`, default the chart's zone), never shifted
+//     to 真太阳时 (that option is natal only, ADR-0098, which supersedes ADR-0090 convention 4); the day changes at 00:00, or
+//     at 23:00 with `late_zi_next_day`; the 时辰 change at the odd hours (23:00, 01:00, ...);
 //   - 大运: the cycle is found by the 流年 number, exactly as `baziFacts` does (`liu_nian.da_yun_index`), so its span is a
 //     run of whole 流年 spans, not the 起运 anniversary.
 // Month and year edges come from the library's 节 table (a Lunar costs about half a millisecond, so no search over it); the
@@ -37,7 +37,6 @@ import { ChartError } from './chart.js';
 import { lunarOf } from './lunar.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
 import { utcMs, type Wall, wallParts } from './wall.js';
-import { trueSolarShiftSeconds } from './ziwei.js';
 
 /** The most instants one call reads. */
 export const MAX_BAZI_FLOW_INSTANTS = 64;
@@ -63,9 +62,6 @@ export type BaziFlowItem = {
   at: string;
   /** The civil clock of the read zone, `YYYY-MM-DDTHH:mm:ss`. */
   clock: string;
-  /** The clock the 流日 and 流时 read, only with 真太阳时. */
-  true_solar_clock?: string;
-  true_solar_shift_seconds?: number;
   da_yun: BaziFlowDaYun;
   /** Null without a birth time (no 时柱 to count from) or before the birth year. */
   xiao_yun: (FlowPillar & { age: number }) | null;
@@ -226,7 +222,6 @@ export function baziFlow(
   const { forward, cycles } = payload.da_yun;
   const hourGz = natal.none ? null : payload.pillars.hour.ganzhi;
   const birthYear = Number(payload.birth.local.split('-')[0]);
-  const lon = o.true_solar_time ? chart.birth?.location?.lon : undefined;
 
   // Birth fields of the payload that only mean something for a known time are dropped for a date-only birth.
   const { as_of: _asOf, ...options } = payload.options;
@@ -246,26 +241,11 @@ export function baziFlow(
   const fmtOpt = (s: number | null) => (s === null ? null : fmt(s));
   const wallOfSec = (s: number) => wallOfMs(s * 1000);
   const civil = (s: number) => wallOfMs((s + tzOffsetMinutes(readTz, s * 1000) * 60) * 1000);
-  /**
-   * The clock the 流日 and 流时 read at second `s`: the civil clock of the read zone, or with 真太阳时 the apparent solar clock of
-   * the birth longitude. That clock does not depend on the read zone, so its reference is the longitude's own mean solar time
-   * (never the read zone's, whose date could differ by a day). `baziFacts` gets the same seconds from the birth zone's clock.
-   */
-  const clockAt = (s: number) => {
-    const c = civil(s);
-    if (lon === undefined) return { c, used: c, shift: undefined };
-    const mean = s + Math.round(lon * 240);
-    const m = wallOfSec(mean);
-    const used = wallOfSec(
-      mean + trueSolarShiftSeconds(s * 1000, lon, m.h + m.mi / 60 + m.s / 3600),
-    );
-    return { c, used, shift: Math.round((utcMs(used) - utcMs(c)) / 1000) };
-  };
   const dayNo = (u: Wall) => Math.floor(Solar.fromYmdHms(u.y, u.mo, u.d, 12, 0, 0).getJulianDay());
   /** Identity of the 日柱 and of the 时柱 at a second (only compared with itself nearby). */
   const dayKey = (s: number) => {
     try {
-      const u = clockAt(s).used;
+      const u = civil(s);
       return dayNo(u) + (late && u.h === 23 ? 1 : 0);
     } catch {
       return NONE;
@@ -274,7 +254,7 @@ export function baziFlow(
   const hourKey = (s: number) => {
     try {
       // 23:00-23:59 counts as hour 12 of its own date, which is hour 0 of the next: one 子 hour, one 时柱
-      const u = clockAt(s).used;
+      const u = civil(s);
       return dayNo(u) * 12 + ((u.h + 1) >> 1);
     } catch {
       return NONE;
@@ -321,7 +301,7 @@ export function baziFlow(
     let d = find(days, s);
     let h = find(hours, s);
     if (!d || !h) {
-      const l = lunarOf(clockAt(s).used);
+      const l = lunarOf(civil(s));
       if (!d) {
         d = {
           from: edge(dayKey, s, -1, 21600),
@@ -361,7 +341,7 @@ export function baziFlow(
 
   const items = calendar(() =>
     secs.map((s, n): BaziFlowItem => {
-      const { c, used, shift } = clockAt(s);
+      const c = civil(s);
       const { y, m } = chinaLayers(s);
       const { d, h } = clockLayers(s);
       const flowYear = cycleName(c.y) === y.ganzhi ? c.y : c.y - 1;
@@ -402,10 +382,6 @@ export function baziFlow(
       return {
         at: at[n] as string,
         clock: wallStr(c),
-        ...(shift !== undefined && {
-          true_solar_clock: wallStr(used),
-          true_solar_shift_seconds: shift,
-        }),
         da_yun: daYun,
         xiao_yun: xiao,
         liu_nian: {
