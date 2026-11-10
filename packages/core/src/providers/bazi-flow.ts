@@ -153,7 +153,7 @@ function liChunOf(y: number): [number, number] {
   if (!hit) {
     if (y < 1 || y > 9999)
       throw new RangeError('The Chinese calendar library reads the years 1 to 9999.');
-    const sol = lunarOf({ y, mo: 6, d: 15, h: 12, mi: 0, s: 0 }).getJieQiTable()['立春'];
+    const sol = lunarOf({ y, mo: 6, d: 15, h: 12, mi: 0, s: 0 }).getJieQiTable().立春;
     if (!sol) throw new RangeError('The Chinese calendar library has no 立春 for this year.');
     hit = [jieSec(sol, false), jieSec(sol, true)];
     LI_CHUN.set(y, hit);
