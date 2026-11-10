@@ -170,9 +170,13 @@ describe('with Beginner mode on', () => {
     await waitFor(() => expect(body.querySelector('em')).toHaveTextContent('printed'));
     expect(body.querySelectorAll('li')).toHaveLength(2);
     expect(container.querySelector('script')).toBeNull(); // no raw HTML ever
-    const list = within(
-      container.querySelector('[data-background-entry]') as HTMLElement,
-    ).getByRole('list', { name: 'Sources', hidden: true });
+    // Sources is closed until its own summary is opened; the list is read only after that.
+    const entryEl = container.querySelector('[data-background-entry]') as HTMLElement;
+    const sources = entryEl.querySelector('details') as HTMLDetailsElement;
+    expect(sources.open).toBe(false);
+    await user.click(sources.querySelector('summary') as HTMLElement);
+    expect(sources.open).toBe(true);
+    const list = within(entryEl).getByRole('list', { name: 'Sources' });
     expect(list.querySelectorAll('li')).toHaveLength(4);
     expect(list).toHaveTextContent('Waite, The Pictorial Key (1911), p. 5');
     const link = within(list).getByRole('link', { name: 'https://example.org/page' });
@@ -287,7 +291,7 @@ describe('with Beginner mode on', () => {
     expect(first).toHaveTextContent('来源：指南“塔罗史”。');
   });
 
-  it('has no axe violations, closed and open', async () => {
+  it('has no axe violations, closed, open, and with the Sources open too', async () => {
     const user = userEvent.setup({ delay: null });
     server(true, [
       entry('a', DECK, {
@@ -300,12 +304,14 @@ describe('with Beginner mode on', () => {
       }),
     ]);
     await settings.load(true);
-    render(Background, { props: { scope: 'tarot', target: DECK } });
+    const { container } = render(Background, { props: { scope: 'tarot', target: DECK } });
     const summary = (await screen.findByText(lead, {}, { timeout: 5000 })).closest(
       'summary',
     ) as HTMLElement;
     expect(await axeViolations()).toEqual([]);
     await user.click(summary);
+    expect(await axeViolations()).toEqual([]);
+    await user.click(container.querySelector('[data-background-entry] summary') as HTMLElement);
     expect(await axeViolations()).toEqual([]);
   });
 });

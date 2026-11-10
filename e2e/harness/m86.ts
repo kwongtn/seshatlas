@@ -210,13 +210,24 @@ export function zoomProblems(page: Page): Promise<string[]> {
         .join(
           '',
         )} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 32)}" in ${el.parentElement?.tagName.toLowerCase()}.${[...(el.parentElement?.classList ?? [])].filter((c) => !c.startsWith('svelte-')).join('.')}`;
+    // A closed <details> still lays out its content (a zero-height box), so a link in a closed disclosure has a box that sits on what
+    // is below. Only its summary is on screen; the content is not, and it is not checked here.
+    const folded = (el: Element) => {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        if (p.tagName === 'DETAILS' && !(p as HTMLDetailsElement).open)
+          if (!(el.tagName === 'SUMMARY' && el.parentElement === p)) return true;
+      }
+      return false;
+    };
     const controls = [
       ...document.querySelectorAll<HTMLElement>(
         'main a[href], main button, main summary, main input:not([type=hidden]), main select, main textarea, main [role=tab], main [role=button]',
       ),
     ].filter((el) => {
       const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+      return (
+        r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && !folded(el)
+      );
     });
 
     for (const el of controls) {

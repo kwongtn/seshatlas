@@ -7,6 +7,7 @@
   import { resource } from '#lib/api/resource.svelte.js';
   import Badge from '#lib/components/Badge.svelte';
   import Button from '#lib/components/Button.svelte';
+  import Disclosure from '#lib/components/Disclosure.svelte';
   import EmptyState from '#lib/components/EmptyState.svelte';
   import ErrorState from '#lib/components/ErrorState.svelte';
   import Page from '#lib/components/Page.svelte';
@@ -142,17 +143,18 @@
             {/if}
             {#if e.sources.length}
               <div class="meta">
-                <span class="label">{t('glossary.sources')}</span>
-                <ul>
-                  {#each e.sources as src, n (n)}
-                    <li>
-                      {src.cite}
-                      {#if src.url && isWeb(src.url)}
-                        <a href={src.url} rel="noopener noreferrer" target="_blank">{src.url}</a>
-                      {/if}
-                    </li>
-                  {/each}
-                </ul>
+                <Disclosure id="{e.id}-sources" label={t('glossary.sources')}>
+                  <ul aria-labelledby="{e.id}-sources">
+                    {#each e.sources as src, n (n)}
+                      <li>
+                        {src.cite}
+                        {#if src.url && isWeb(src.url)}
+                          <a href={src.url} rel="noopener noreferrer" target="_blank">{src.url}</a>
+                        {/if}
+                      </li>
+                    {/each}
+                  </ul>
+                </Disclosure>
               </div>
             {/if}
             <p class="foot">{t('glossary.from', { name: e.from.name })} {t('glossary.footer')}</p>
@@ -214,9 +216,6 @@
   }
   .foot {
     font-size: var(--fs-xs);
-  }
-  .label {
-    display: block;
   }
   .meta ul {
     display: block;

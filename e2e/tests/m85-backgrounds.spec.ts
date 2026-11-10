@@ -4,7 +4,7 @@
 // keyboard and shows kind, certainty, the guide's text, sources, links and the review badge. With the mode off it is absent and no guide
 // is requested. It reads in the three interface languages with the right `lang`, is axe-clean open and closed (light, dark, a phone, forced
 // colours) and never sits inside the Meaning panel.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
 import { serious } from '../harness/m5.js';
 import { person } from '../harness/m6.js';
@@ -13,9 +13,11 @@ import { installBackgroundGuides, ROUTES, RWS, TEXT } from '../harness/m85.js';
 import { animationsDone } from '../harness/ui.js';
 
 const section = (page: Page) => page.locator('[data-background]');
-const disclosure = (page: Page) => section(page).locator('details');
-const summary = (page: Page) => section(page).locator('summary');
+// The first details and summary are the Background's own; each entry's Sources is a later, closed one.
+const disclosure = (page: Page) => section(page).locator('details').first();
+const summary = (page: Page) => section(page).locator('summary').first();
 const entry = (page: Page, id: string) => page.locator(`[data-background-entry="${id}"]`);
+const sourcesSummary = (e: Locator) => e.locator('summary', { hasText: 'Sources' });
 const header = (page: Page) => page.getByRole('button', { name: 'Beginner mode' });
 
 const guideRequests = (page: Page) => {
@@ -97,6 +99,7 @@ test.describe('with the mode on', () => {
     await expect(e.locator('.body em')).toHaveText('printed');
     await expect(e.locator('.body li')).toHaveCount(2);
 
+    await sourcesSummary(e).click();
     const sources = e.getByRole('list', { name: 'Sources' });
     await expect(sources.getByRole('listitem')).toHaveCount(3);
     await expect(sources).toContainText('Fixture book, p. 5');
@@ -127,6 +130,7 @@ test.describe('with the mode on', () => {
     await expect(e.locator('.kind')).toHaveText('Iconography');
     await expect(e.locator('.badge', { hasText: 'Traditional account' })).toBeVisible();
     await expect(e.locator('.badge', { hasText: 'Reviewed by Fixture owner' })).toBeVisible();
+    await sourcesSummary(e).click();
     await expect(e.getByRole('list', { name: 'Sources' })).toContainText('Fixture book, plate 18');
     await expect(entry(page, 'suit-word')).toHaveCount(0); // a major arcana card has no suit
     await expect(entry(page, 'deck-origin')).toHaveCount(0); // the deck's entry is on the deck page
@@ -204,15 +208,15 @@ test.describe('with the mode on', () => {
     const bg = charts.locator('[data-background]');
     await expect(bg).toHaveCount(1);
     await expect(bg.getByRole('heading', { level: 3, name: 'Background' })).toBeVisible();
-    await expect(bg.locator('summary')).toHaveText(
+    await expect(bg.locator('summary').first()).toHaveText(
       'History and sources. Not a reading of your chart.',
     );
-    await expect(bg.locator('details')).not.toHaveAttribute('open', '');
+    await expect(bg.locator('details').first()).not.toHaveAttribute('open', '');
     // Below the picture.
     const figure = await charts.locator('figure').first().boundingBox();
     const below = await bg.boundingBox();
     expect(below?.y ?? 0).toBeGreaterThan((figure?.y ?? 0) + (figure?.height ?? 0) - 1);
-    await bg.locator('summary').focus();
+    await bg.locator('summary').first().focus();
     await page.keyboard.press('Enter');
     await expect(entry(page, 'school').getByRole('heading', { level: 4 })).toHaveText(
       TEXT.chartTitle,
@@ -321,7 +325,7 @@ for (const [locale, words] of [
     await expect(page.locator('html')).toHaveAttribute('lang', words.html);
     const bg = page.getByRole('region', { name: words.region, exact: true });
     await expect(bg.getByRole('heading', { level: 2, name: words.region })).toBeVisible();
-    await expect(bg.locator('summary')).toHaveText(words.lead);
+    await expect(bg.locator('summary').first()).toHaveText(words.lead);
     await open(page);
     const e = entry(page, 'deck-origin');
     await expect(e.locator('.badge', { hasText: words.certainty })).toBeVisible();
@@ -354,7 +358,12 @@ for (const mode of ['light', 'dark', 'phone', 'forced'] as const) {
     const check = async (label: string) => {
       await expect(section(page)).toHaveCount(1);
       for (const state of ['closed', 'open'] as const) {
-        if (state === 'open') await open(page);
+        if (state === 'open') {
+          await open(page);
+          // Each entry's Sources too: an open list is a state of its own.
+          const sources = section(page).locator('details details > summary');
+          for (let i = 0; i < (await sources.count()); i++) await sources.nth(i).click();
+        }
         await animationsDone(page);
         // Forced colours replace every colour with a system one, which axe cannot measure: the rule is judged in light and dark.
         const found = await serious(page, mode === 'forced' ? ['color-contrast'] : []);

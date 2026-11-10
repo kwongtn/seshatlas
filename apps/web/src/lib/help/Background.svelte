@@ -8,6 +8,7 @@
   // <summary> is flattened by some screen readers; the summary's text is the line that says what is inside.
   import { type MergedEntry, targetKey } from '@seshatlas/core';
   import Badge from '../components/Badge.svelte';
+  import Disclosure from '../components/Disclosure.svelte';
   import Icon, { type IconName } from '../components/Icon.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import { beginner } from './beginner.svelte.js';
@@ -88,24 +89,27 @@
                 {/if}
               </p>
               <div class="body" {lang}>{#if Body}<Body source={e.body} />{/if}</div>
-              <p class="label" id="{uid}-{e.id}-s">{t('glossary.sources')}</p>
-              <ul class="sources" aria-labelledby="{uid}-{e.id}-s">
-                {#each e.sources as src, n (n)}
-                  <li>
-                    <span {lang}>{src.cite}</span>
-                    {#if isWeb(src.url)}
-                      <a href={src.url} rel="noopener noreferrer" target="_blank">{src.url}</a>
-                      {#if src.accessed}<span class="accessed">({t('background.accessed', { date: src.accessed })})</span>{/if}
-                    {/if}
-                    {#if src.quote}
-                      <blockquote {lang}>
-                        {src.quote}
-                        <footer>{t('background.quote', { license: src.quote_license ?? '' })}</footer>
-                      </blockquote>
-                    {/if}
-                  </li>
-                {/each}
-              </ul>
+              <div class="cites">
+                <Disclosure id="{uid}-{e.id}-s" label={t('glossary.sources')}>
+                  <ul class="sources" aria-labelledby="{uid}-{e.id}-s">
+                    {#each e.sources as src, n (n)}
+                      <li>
+                        <span {lang}>{src.cite}</span>
+                        {#if isWeb(src.url)}
+                          <a href={src.url} rel="noopener noreferrer" target="_blank">{src.url}</a>
+                          {#if src.accessed}<span class="accessed">({t('background.accessed', { date: src.accessed })})</span>{/if}
+                        {/if}
+                        {#if src.quote}
+                          <blockquote {lang}>
+                            {src.quote}
+                            <footer>{t('background.quote', { license: src.quote_license ?? '' })}</footer>
+                          </blockquote>
+                        {/if}
+                      </li>
+                    {/each}
+                  </ul>
+                </Disclosure>
+              </div>
               <p class="foot">{t('glossary.from', { name: e.from.name })}</p>
             </li>
           {/each}
@@ -163,15 +167,13 @@
     overflow-wrap: anywhere;
   }
   .where,
-  .label,
   .foot {
     margin: 0;
     color: var(--c-ink-muted);
     font-size: var(--fs-xs);
   }
-  .label {
+  .cites {
     margin-top: var(--sp-3);
-    font-weight: var(--fw-medium);
   }
   .foot {
     margin-top: var(--sp-2);
