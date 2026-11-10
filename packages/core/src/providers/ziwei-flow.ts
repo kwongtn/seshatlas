@@ -245,9 +245,6 @@ type Run = { a: number; b: number; openA: boolean; openB: boolean };
 type Span = Run & { from: string | null; to: string | null };
 
 type Natal = {
-  payload: ZiweiPayload;
-  o: ZiweiOptions;
-  readTz: string;
   birthLy: number;
   /** Index of the natal 命宫 palace, and the twelve roles from it (localized and zh-CN keys). */
   soul: number;
@@ -284,9 +281,6 @@ async function prepare(chart: ZiweiFlowChart, opts: ZiweiFlowOptions) {
   const roles = Array.from({ length: 12 }, (_, k) => palaces[(soul + k) % 12]?.name ?? '');
   const roleKeys = Array.from({ length: 12 }, (_, k) => palaces[(soul + k) % 12]?.key ?? '');
   const natal: Natal = {
-    payload,
-    o,
-    readTz,
     birthLy: raw.lunarDate.lunarYear,
     soul,
     roles,
@@ -425,6 +419,20 @@ async function prepare(chart: ZiweiFlowChart, opts: ZiweiFlowOptions) {
     return memo.get(k);
   };
 
+  /** The civil day number of the lunar date (`year`, `month`, `day`); a negative month is a 闰月. */
+  const lunarDn = (year: number, month: number, day: number) => {
+    let sol: Solar | undefined;
+    try {
+      sol = Lunar.fromYmd(year, month, day).getSolar();
+    } catch {
+      // reported below
+    }
+    if (!sol || year < 1 || year > 9999) throw outOfRange();
+    return dnOfYmd(sol.getYear(), sol.getMonth(), sol.getDay());
+  };
+  /** First cell of the iztro day of civil day `dn`: with `late_zi_next_day` the day starts with the late 子 cell of the evening before. */
+  const dayStart = (dn: number) => (forward ? (dn - 1) * CELLS + 12 : dn * CELLS);
+
   /** The maximal run of cells around `c` over which the layer's key is the same (a gallop, then a bisection, over cells). */
   const runOf = (layer: FlowLayerName, c: number): Run => {
     const key = (x: number) => keysOf(x)?.[layer].key;
@@ -448,7 +456,32 @@ async function prepare(chart: ZiweiFlowChart, opts: ZiweiFlowOptions) {
     };
     const up = walk(1);
     const down = walk(-1);
-    return { a: down.at + 1, b: up.at, openA: down.open, openB: up.open };
+    const run = { a: down.at + 1, b: up.at, openA: down.open, openB: up.open };
+    return layer === 'age' || layer === 'decadal' ? withoutDips(layer, c, run) : run;
+  };
+  /**
+   * iztro's `age_divide: birthday` compares the lunar month NUMBER with the birthday's and ignores `isLeap`, so in a lunar year whose 闰月
+   * has the birth month's number the early days of that 闰月 read one year younger than the days before them. The gallop above can jump
+   * over such a stretch; this cuts the run at it (days of that 闰月 whose key differs), so a span never holds two different ages.
+   */
+  const withoutDips = (layer: FlowLayerName, c: number, run: Run): Run => {
+    const k0 = keysOf(c)?.[layer];
+    if (o.age_divide !== 'birthday' || !k0 || k0.index === null) return run;
+    let { a, b } = run;
+    const [y0] = ymdOf(dnOf(a));
+    const [y1] = ymdOf(dnOf(b - 1));
+    for (let y = Math.max(1, y0 - 1); y <= Math.min(9999, y1); y++) {
+      if (LunarYear.fromYear(y).getLeapMonth() !== bm) continue;
+      const first = lunarDn(y, -bm, 1);
+      const days = LunarYear.fromYear(y).getMonth(-bm)?.getDayCount() ?? 0;
+      for (let dn = first; dn < first + days; dn++) {
+        const mid = dn * CELLS + 6;
+        if (mid < a || mid >= b || keysOf(mid)?.[layer].key === k0.key) continue;
+        if (mid > c) b = Math.min(b, dayStart(dn));
+        else a = Math.max(a, dayStart(dn + 1));
+      }
+    }
+    return { ...run, a, b };
   };
   const spans = new Map<FlowLayerName, Span[]>();
   /** The span of a layer around cell `c`, read from the instant `s0` that lies in it. Memoised per run. */
@@ -482,6 +515,8 @@ async function prepare(chart: ZiweiFlowChart, opts: ZiweiFlowOptions) {
     dateOf,
     dnOfYmd,
     noonOf,
+    lunarDn,
+    dayStart,
     keysOf,
     spanOf,
     fmt,
@@ -702,16 +737,7 @@ async function axisOf(
   const base = { library: payload.library, options: { ...o, as_of_tz: cx.readTz } };
   const palaces = payload.astrolabe.palaces;
   const ly = natal.birthLy;
-  const lunarDn = (year: number, month: number, day: number) => {
-    let sol: Solar | undefined;
-    try {
-      sol = Lunar.fromYmd(year, month, day).getSolar();
-    } catch {
-      // reported below
-    }
-    if (!sol || year < 1 || year > 9999) throw outOfRange();
-    return cx.dnOfYmd(sol.getYear(), sol.getMonth(), sol.getDay());
-  };
+  const lunarDn = cx.lunarDn;
   /** A midday cell of the day that is lunar (`year`, `month`, `day`). */
   const cellOnLunar = (year: number, month: number, day: number) =>
     lunarDn(year, month, day) * CELLS + 6;
@@ -798,7 +824,7 @@ async function axisOf(
   }
 
   // Days and months: units are runs of iztro-days. A civil day `dn` starts at 23:00 of the evening before with `late_zi_next_day`.
-  const dayStart = (dn: number) => (cx.forward ? (dn - 1) * CELLS + 12 : dn * CELLS);
+  const dayStart = cx.dayStart;
   const startOf = (dn: number) => cx.fmt(cx.cellStart(dayStart(dn), cx.noonOf(dn)));
   const yearOf = (year: unknown) => {
     if (!Number.isInteger(year)) throw bad('The year is a whole number.');

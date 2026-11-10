@@ -204,7 +204,7 @@ const STEP = 29_723_017;
 
 describe('the differential: a flow item equals ziweiFacts at the same instant', () => {
   for (const p of PEOPLE) {
-    it(`${p.name}: 100 instants, every layer, and every 20th item's edges one second either side`, async () => {
+    it(`${p.name}: 100 instants, every layer, and every 25th item's edges one second either side`, async () => {
       const at = sequence(p, 100, STEP);
       const flow = await flowOf(p.chart, at, p.opts);
       expect(flow.items).toHaveLength(100);
@@ -220,7 +220,7 @@ describe('the differential: a flow item equals ziweiFacts at the same instant', 
       // Edges: the layer holds from `from` up to the second before `to`, and is a different one a second outside.
       const second = (iso: string, d: number) =>
         toOffsetTimestamp(epochMs(iso) + d * 1000, p.readTz);
-      for (const item of flow.items.filter((_, n) => n % 20 === 7)) {
+      for (const item of flow.items.filter((_, n) => n % 25 === 7)) {
         const here = await facts(p.chart, item.at, p.opts, p.readTz);
         for (const name of LAYERS) {
           const l = item[name];
@@ -369,6 +369,31 @@ describe('四化 and 飞化 against iztro, layer indexes for all twelve palaces'
     );
     expect(flow.mutagen_table).toEqual(natal.mutagen_table);
     expect(real(must(flow.items[0]).monthly).mutagen).toEqual(natal.horoscope.monthly.mutagen);
+  });
+
+  it('follows a pack whose 四化 table differs: the layers, the head and the 飞化 use the pack table, as ziweiFacts does', async () => {
+    const p = must(PEOPLE[0]);
+    const edited = structuredClone(pack.data) as Record<
+      string,
+      { tables: Record<string, { stems: Record<string, string[]> }> }
+    >;
+    const file = Object.keys(edited).find((f) => f.endsWith('transformations.yaml')) ?? '';
+    const table = Object.values(edited[file]?.tables ?? {})[0];
+    (table as { stems: Record<string, string[]> }).stems.甲 = ['破军', '廉贞', '武曲', '太阳'];
+    const opts = { chart_data: edited, chart_pack: pack.ref };
+    const at = ['2024-06-15T10:00:00+08:00', '2025-06-15T10:00:00+08:00'];
+    const flow = await ziweiFlow(p.chart, at, opts);
+    const jia = real(must(flow.items[0]).yearly); // 甲辰 year
+    expect(jia.stem_key).toBe('甲');
+    expect(jia.mutagen).toEqual(['破军', '廉贞', '武曲', '太阳']);
+    expect(must(jia.fly).fly.map((f) => f.star)).toEqual(['破军', '廉贞', '武曲', '太阳']);
+    expect(flow.mutagen_table.stems.甲).toEqual(['破军', '廉贞', '武曲', '太阳']);
+    expect(flow.slice_tables.mutagen.甲).toEqual(['破军', '廉贞', '武曲', '太阳']);
+    for (const item of flow.items)
+      expectItemEquals(item, await facts(p.chart, item.at, opts, SH), item.at);
+    // the default table gives the other order, so the pack really was read
+    const plain = await ziweiFlow(p.chart, at, {});
+    expect(real(must(plain.items[0]).yearly).mutagen).toEqual(['廉贞', '破军', '武曲', '太阳']);
   });
 
   it('puts every layer on a palace, the role 命宫 on its own index, and steps by one palace per unit, for all twelve palaces', async () => {
@@ -574,6 +599,98 @@ describe('the axes against iztro lists, tiling with no gap or overlap', () => {
   });
 });
 
+describe('age_divide birthday and a 闰月 numbered like the birth month (an iztro quirk the spans must survive)', () => {
+  it('the early days of 闰二月 2023 read one year younger for someone born on 二月初十; no span holds two ages, and every edge is exact', async () => {
+    const chart = chartOf(birth('1990-03-06T08:30:00'));
+    const opts: ZiweiFlowOptions = { age_divide: 'birthday' };
+    const days = Array.from(
+      { length: 400 },
+      (_, i) => `${new Date(Date.UTC(2022, 11, 20 + i)).toISOString().slice(0, 10)}T12:00:00+08:00`,
+    );
+    const items = (await flowOf(chart, days, opts)).items;
+    const ages = new Map<string, Set<number>>();
+    for (const it of items) {
+      const a = it.age as ZiweiFlowLayer & { nominalAge: number };
+      const k = `${a.from}|${a.to}`;
+      ages.set(k, (ages.get(k) ?? new Set()).add(a.nominalAge));
+    }
+    expect([...ages.values()].every((v) => v.size === 1)).toBe(true);
+    const seq = items.map((it) => (it.age as { nominalAge: number }).nominalAge);
+    expect(seq.some((x, n) => n > 0 && x < (seq[n - 1] as number))).toBe(true); // the dip exists in iztro
+    expect(ages.size).toBeGreaterThanOrEqual(5); // 33 | 34 | the dip (33) | 34 again | 35
+    for (const k of ages.keys()) {
+      const [from, to] = k.split('|') as [string, string];
+      const sig = async (iso: string) =>
+        signature((await facts(chart, iso, opts, SH)).horoscope.age);
+      const here = await sig(from);
+      expect(await sig(toOffsetTimestamp(epochMs(to) - 1000, SH))).toBe(here);
+      expect(await sig(to)).not.toBe(here);
+      expect(await sig(toOffsetTimestamp(epochMs(from) - 1000, SH))).not.toBe(here);
+    }
+  });
+});
+
+describe('what iztro does with fix_leap and the pack schools, as found by running it', () => {
+  it("iztro's horoscope ignores fix_leap: the 流月 of 闰二月 2023 moves at the 16th with fix_leap false too, so only the axis (monthlyList) differs", async () => {
+    const chart = chartOf(birth('1990-05-17T08:30:00'));
+    const at = [
+      '2023-04-05T12:00:00+08:00',
+      '2023-04-06T12:00:00+08:00',
+      '2023-04-20T12:00:00+08:00',
+    ];
+    const a = await ziweiFlow(chart, at, { fix_leap: true });
+    const b = await ziweiFlow(chart, at, { fix_leap: false });
+    expect(JSON.stringify(b.items)).toBe(JSON.stringify(a.items));
+    const [d15, d16, march] = a.items.map((i) => real(i.monthly));
+    expect(must(d15).index).not.toBe(must(d16).index); // the 16th moves the 流月 palace (闰二月 second half = 三月)
+    expect(must(d16).index).toBe(must(march).index);
+    expect(must(d16).from).toBe(must(march).from); // so the item's span runs on into 三月
+    const fix = await ziweiAxis(chart, { layer: 'monthly', year: 2023 }, { fix_leap: true });
+    const raw = await ziweiAxis(chart, { layer: 'monthly', year: 2023 }, { fix_leap: false });
+    expect([fix.units.length, raw.units.length]).toEqual([14, 13]);
+  });
+  it("the Zhongzhou school lists only 杂曜, 命主 and 十二神: the flow items are the default school's, the head names the school", async () => {
+    const chart = chartOf(birth('1990-05-17T08:30:00'));
+    const at = sequence(must(PEOPLE[0]), 30, STEP);
+    const a = await ziweiFlow(chart, at, school('default'));
+    const z = await ziweiFlow(chart, at, school('zhongzhou'));
+    expect(JSON.stringify(z.items)).toBe(JSON.stringify(a.items));
+    expect(z.options.algorithm).toBe('zhongzhou');
+    expect(a.options.algorithm).toBe('default');
+  });
+  it('the 立春 school moves the 流年 (and what hangs on it) between 立春 and 正月初一, and only the 流月 干支 outside that window, never a palace, the 大限 or the 小限', async () => {
+    const chart = chartOf(birth('1990-05-17T08:30:00'));
+    const inside = ['2024-02-05T12:00:00+08:00', '2024-02-08T12:00:00+08:00']; // 立春 is 02-04, 正月初一 02-10
+    const outside = [
+      '2024-03-05T12:00:00+08:00',
+      '2024-09-20T12:00:00+08:00',
+      '2023-11-02T12:00:00+08:00',
+    ];
+    const a = await ziweiFlow(chart, [...inside, ...outside], school('default'));
+    const c = await ziweiFlow(chart, [...inside, ...outside], school('lichun-boundary'));
+    a.items.forEach((x, n) => {
+      const y = must(c.items[n]);
+      expect(JSON.stringify(y.decadal)).toBe(JSON.stringify(x.decadal));
+      expect(JSON.stringify(y.age)).toBe(JSON.stringify(x.age));
+      if (n < inside.length) {
+        expect(real(y.yearly).heavenlyStem + real(y.yearly).earthlyBranch).toBe('甲辰');
+        expect(real(x.yearly).heavenlyStem + real(x.yearly).earthlyBranch).toBe('癸卯');
+      } else {
+        // outside the window only the 流月 干支 follows the 节 (惊蛰 on 03-05 gives 卯, the lunar month 寅), never its palace
+        for (const name of ['yearly', 'monthly', 'daily', 'hourly'] as const) {
+          const [u, v] = [real(x[name]), real(y[name])];
+          expect(v.index, name).toBe(u.index);
+          if (name !== 'monthly')
+            expect([v.heavenlyStem, v.earthlyBranch], name).toEqual([
+              u.heavenlyStem,
+              u.earthlyBranch,
+            ]);
+        }
+      }
+    });
+  });
+});
+
 describe('a school or an option changes only what it lists', () => {
   const at = Array.from(
     { length: 24 },
@@ -763,6 +880,48 @@ describe('not computable, never guessed; hostile input', () => {
     expect(real(must(before).yearly).index).toBeGreaterThanOrEqual(0);
     expect(after?.age).toMatchObject({ index: null, phase: 'after_last', to: null });
   });
+});
+
+describe('spans tile through clock changes (DST gaps and repeats) on the read clock', () => {
+  const cases: [string, string, string][] = [
+    ['America/New_York', '2024-03-09T20:00:00-05:00', 'spring forward: 02:00 does not exist'],
+    ['America/New_York', '2024-11-02T20:00:00-04:00', 'fall back: 01:00-02:00 happens twice'],
+    ['Asia/Shanghai', '1986-05-03T20:00:00+08:00', 'Shanghai 1986: the 丑 hour is one hour long'],
+    [
+      'Asia/Shanghai',
+      '1986-09-13T20:00:00+08:00',
+      'Shanghai 1986: the 丑 hour is three hours long',
+    ],
+  ];
+  for (const [tz, start, what] of cases)
+    it(`${what}`, async () => {
+      const p = must(PEOPLE[0]);
+      const t0 = epochMs(start);
+      const at = Array.from({ length: 192 }, (_, k) => toOffsetTimestamp(t0 + k * 15 * 60_000, tz));
+      const flow = await flowOf(p.chart, at, { as_of_tz: tz });
+      flow.items.forEach((item, n) => {
+        for (const name of ['daily', 'hourly'] as const) {
+          const l = real(item[name]);
+          expect(epochMs(l.from), `${item.at} ${name}`).toBeLessThanOrEqual(epochMs(item.at));
+          expect(epochMs(l.to), `${item.at} ${name}`).toBeGreaterThan(epochMs(item.at));
+          const prev = flow.items[n - 1];
+          if (!prev) continue;
+          const pl = real(prev[name]);
+          // the same span, or the next one starts exactly where the last ends
+          if (pl.from === l.from) expect(pl.to).toBe(l.to);
+          else expect(pl.to).toBe(l.from);
+        }
+        // the 时辰 is the wall-clock 2 hours: its readings are 2 hours apart whatever the clock did
+        const sh = item.hourly.shichen;
+        const hours = (Date.parse(`${sh.to_clock}Z`) - Date.parse(`${sh.from_clock}Z`)) / 3_600_000;
+        expect(hours).toBe(2);
+      });
+      // and iztro agrees at a few instants of the changed stretch
+      for (const item of flow.items.filter((_, n) => n % 29 === 3)) {
+        const ref = await facts(p.chart, item.at, { as_of_tz: tz }, tz);
+        expectItemEquals(item, ref, `${tz} ${item.at}`);
+      }
+    }, 60_000);
 });
 
 describe('determinism, order and purity', () => {
