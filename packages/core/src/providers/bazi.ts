@@ -124,7 +124,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const elementOf = (c: string) => (LunarUtil.WU_XING_GAN[c] ?? LunarUtil.WU_XING_ZHI[c]) as Element;
 const emptyCounts = (): Record<Element, number> => ({ 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 });
 const STEMS = '甲乙丙丁戊己庚辛壬癸';
-const cycleName = (year: number) => LunarUtil.JIA_ZI[(((year - 4) % 60) + 60) % 60] ?? '';
+export const cycleName = (year: number) => LunarUtil.JIA_ZI[(((year - 4) % 60) + 60) % 60] ?? '';
 
 /** 十神 of stem `other` against 日主 `master` (lunar-typescript's table). */
 export const tenGod = (master: string, other: string) => LunarUtil.SHI_SHEN[master + other] ?? '';
@@ -197,7 +197,7 @@ export function baziDataKey(opts: ProviderOptions) {
 }
 
 /** The tables a school selects; a name or value a table lacks keeps the library's. */
-function tablesOf(opts: ProviderOptions) {
+export function tablesOf(opts: ProviderOptions) {
   const picked = baziSchool(opts);
   if (picked && picked.school === undefined)
     throw new ChartError('SCHOOL_UNKNOWN', 'The chart-data pack has no school with that id.');
@@ -236,10 +236,10 @@ function tablesOf(opts: ProviderOptions) {
     },
   };
 }
-type Tables = ReturnType<typeof tablesOf>;
+export type Tables = ReturnType<typeof tablesOf>;
 const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
 
-function pillar(
+export function pillar(
   ganzhi: string,
   master: string,
   isDay: boolean,
@@ -264,7 +264,7 @@ function pillar(
 }
 
 /** The library throws plain errors for a date it cannot read; a chart refuses that date in a typed way. */
-function calendar<T>(read: () => T): T {
+export function calendar<T>(read: () => T): T {
   try {
     return read();
   } catch (e) {
@@ -277,7 +277,7 @@ function calendar<T>(read: () => T): T {
 }
 
 /** A wall clock read from milliseconds taken as UTC (the shifted birth clock for 真太阳时). */
-function wallOfMs(ms: number): Wall {
+export function wallOfMs(ms: number): Wall {
   const [y = 0, mo = 0, d = 0, h = 0, mi = 0, s = 0] = new Date(ms)
     .toISOString()
     .slice(0, 19)

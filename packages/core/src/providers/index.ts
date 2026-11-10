@@ -17,6 +17,16 @@ export {
   tenGod,
 } from './bazi.js';
 export {
+  type BaziFlow,
+  type BaziFlowChart,
+  type BaziFlowDaYun,
+  type BaziFlowItem,
+  type BaziFlowOptions,
+  baziFlow,
+  type FlowPillar,
+  MAX_BAZI_FLOW_INSTANTS,
+} from './bazi-flow.js';
+export {
   type BaziVariables,
   baziVariables,
   elementIn,
