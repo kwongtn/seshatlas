@@ -67,6 +67,11 @@ Consequences and caveats:
 - A reading with another UUID keeps its id. The `Id` schema accepts any RFC 9562 UUID, so a mirror file can carry one. Order stays total, because ids are unique and compared in lowercase.
 - `ORDER BY id` cannot replace the timeline. Lists order by `occurred_ms`, then `id` (`apps/server/src/readings/list.ts`). The reading date (`occurred_at`) is set by the user and can be back-dated; the id records when the row was made.
 
+### 7. Sources lists are bulleted and collapsed (2a96a30, ee27b16)
+
+- The Sources of a Glossary term and of a Background entry are bulleted and closed by default behind a `>` disclosure, the summary "Sources" (`lib/components/Disclosure.svelte`). The chevron turns down when open.
+- Both places use that one component, so the row, the focus ring and the reduced-motion rule are the same in each.
+
 ## Revisit when
 
 - **The sidebar language toggle.** Owner decision, 2026-11-10: three fixed options (English, 简体中文, 繁體中文) are the design for now, and there is no plan for more UI languages. **Revisit when UI language options expand.** A three-segment control will not fit more languages, so a menu or a select will be needed then. The phone gap (no toggle below 64rem) must be decided too. The code has the matching `shortcut:` comment in `AppShell.svelte`.
