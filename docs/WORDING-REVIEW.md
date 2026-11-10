@@ -678,3 +678,52 @@ Every entry of these guides is an agent draft (checked_by empty). docs/handoffs/
 - (8) the zh-CN texts keep rune names in Latin letters.
 
 Every entry of these guides is an agent draft (checked_by empty). docs/handoffs/m8-citation-check.md lists the mechanical citation findings; the batch 2 consolidators ran the same script and found no missing quotation.
+
+## M8.5 first wave: controls kit wording and open questions (2026-11-10)
+
+Copied from `docs/handoffs/m85-l4-status.md` (the wording flags), and merged from the open questions of the five first-wave status files (L0, L2a, L3a, L4 and A1). Nothing here is translated or judged. Table rows are written as bullets, cell by cell, as in the sections above. A question that two files raise is listed once.
+
+### Wording flags (M8.5 L4, controls kit)
+
+Source: `docs/handoffs/m85-l4-status.md`, "Wording flags for the owner's review". The file lists these rows as "not obviously neutral". Where it gives no reason for a row, the row says "none given".
+
+- `learn.gran.extensionNote` (required wording) · **English:** Not in common use: an extension by analogy, with no classical source. It shows how the rule repeats; it is not a claim that it is valid or invalid. · **简体中文:** 并非通行做法：这是按类比做出的延伸，没有古典出处。它只演示这条规则如何重复，并不表示它成立或不成立。 · **Why flagged:** none given (the key is marked "required wording")
+- `learn.gran.extension` · **English:** Show 流分 and 流秒 · **简体中文:** 显示流分和流秒 · **Why flagged:** none given
+- `learn.reason.birthTimeUnknown` · **English:** A 紫微 chart needs the birth double-hour (时辰). None is guessed: enter a birth time or choose a double-hour. · **简体中文:** 紫微命盘需要出生时辰。不做猜测：请输入出生时间，或选择一个时辰。 · **Why flagged:** none given
+- `learn.reason.baziNoSlices` · **English:** 八字 stops at the hour pillar: this app defines nothing finer for it. · **简体中文:** 八字到时柱为止：本应用没有为它定义更细的层。 · **Why flagged:** none given
+- `learn.reason.planetsGeocentric` · **English:** Planets are measured from the centre of the Earth, so the place changes nothing here. · **简体中文:** 行星以地球中心为基准测算，所以这里地点不起作用。 · **Why flagged:** none given
+- `learn.unit.shichen` · **English:** Double-hour (时辰) · **简体中文:** 时辰（2 小时） · **Why flagged:** the existing chart catalog says "时辰 · hour"; "double-hour" is the kit's gloss, please confirm
+- `learn.unit.slice10m`, `learn.unit.slice50s` · **English:** 10-minute slice (流分), 50-second slice (流秒) · **简体中文:** 10 分钟段（流分）, 50 秒段（流秒） · **Why flagged:** none given
+- `learn.fact.gender` (in "This view needs: a gender.") · **English:** a gender · **简体中文:** 性别 · **Why flagged:** none given
+- `learn.live.freezeHint` · **English:** Turns the live time into a fixed time, so a shared link opens at this moment. · **简体中文:** 把实时时间变成固定时间，分享的链接就停在此刻。 · **Why flagged:** none given
+- `learn.motion.hint` · **English:** Changes apply at once, with no sweeps or fades. This switch overrides the system setting in either direction. · **简体中文:** 变化立即生效，没有扫动或渐变。此开关优先于系统设置，两个方向都一样。 · **Why flagged:** none given
+
+### Questions for the owner
+
+Source: the open-question sections of `docs/handoffs/m85-l4-status.md`, `m85-l2a-status.md`, `m85-l3a-status.md`, `m85-l0-status.md` and `m85-a1-status.md`. Each line gives the slice that raised it and the default the file gives, if any.
+
+1. Is "Double-hour" the right English gloss of 时辰 in the unit labels? The existing chart catalog says "时辰 · hour". [L4] Default: none given; the file asks for confirmation.
+2. Should the Reduce motion switch be remembered on the device, or keep resetting on reload? [L4, for L8] Default: none given.
+3. Should `baziFacts` stop refusing a birth without a time, so the natal chart and the flow agree, or stay as ADR-0026 says? [L2a] Default: none given; the flow does not wait for the answer.
+4. Should the lab move the 大运 change to the 起运 anniversary (the exact 交运 date) instead of the library's year-based change? It would differ from `baziFacts`' `da_yun_index`. [L2a] Default: none given.
+5. Should 紫微 apply 真太阳时 to its as-of 时辰 as 八字 does (this changes `ziweiFacts`), or should 八字 follow 紫微? [L2a and L3a] Default: none given; the flow matches `ziweiFacts` for now.
+6. When `fix_leap` is false, is it acceptable that `horoscope()` still moves the 流月 at the 16th of a 闰月, or does the owner want a 流月 override (new code)? [L3a] Default: none given.
+7. Under `late_zi_next_day: false`, should the 流分 walk count across midnight, as the plan's table says, or restart at each 流时 span (12 slices of 5 minutes)? [L3a] Default: the plan's table, as implemented.
+8. Does the L6 scrubber want the 童限 years and the twelve 大限 as units (flagged by `kind`)? [L3a] Default: none given.
+9. Should the lab show 飞化 from the layer stem, from the natal palace stem, or both? [L3a] Default: none given; the flow gives the layer stem's.
+10. Should a pack file for the slice rule (`slices.yaml`) be added? It waits for the owner's SPEC edit. [L3a] Default: none given; the `SliceRule` type is the shape it would take.
+11. Which M7 amendments, A1 to A6, are adopted? [L0] Default: A1 (recommended; the A1 status says the owner adopted it as decision 30). A2, A3 and A4 are not worth their days; A6's overlay skip only if cheap.
+12. Should the window response tag each node with `used` and `mode` so the client calls `findBreaks`, or send break flags? [L0] Default: none given; "either works with the core module".
+13. Should L1 return raw, unrounded numbers for the exact tick, since a payload rounds to 0.01 degrees? [L0] Default: yes, L1 returns them unrounded (the file's recommendation).
+14. Should the ghost's learner words ("committed chart", "moved +3 deg 12 min") get glossary terms in M8.4's list? [A1] Default: none given; the file leaves it to L5 and L7.
+
+### Plan facts that turned out different
+
+Source: `docs/ideas/m8-5-learners-section.md`, checked against the ADR named on each line.
+
+- The plan's 4-minute house step is too coarse at high latitude. The step is 4 minutes up to 60 degrees of absolute latitude, 2 minutes from 60 to 66, and 1 minute above 66 (ADR-0089, decision 2).
+- The plan's cap of about 60,000 numbers stays as a response limit, and a cap of 6,000 Swiss calls per request is added (ADR-0089, decision 3). L0's open question 2 says the 6,000-call cap replaces the 60,000-number cap; the ADR keeps both.
+- Edge (a) of plan 5.4 is true only on an ordinary day. The plan says the walk skips one palace at 00:00 under `current`. On iztro the 流时 palace jumps by the 流日 step at 00:00: 1 on an ordinary day, 8 or 9 at some month ends, 2 at 闰二月 15 to 16 (ADR-0091). The plan also calls `current` the default; ADR-0091 calls `late_zi_next_day` the default.
+- The decadal axis lists the 童限 years first, then the twelve 大限 that iztro lists, one per palace. The plan said ten (ADR-0091, decision 7).
+
+Nothing in this section is decided. Each question waits for the owner.
