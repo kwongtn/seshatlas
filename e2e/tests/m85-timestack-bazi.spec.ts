@@ -322,6 +322,9 @@ test.describe('scrubbers: one per unit, edges from the server, a lower list insi
       const before = await column(i);
       await slider(page, new RegExp(`^${name.replace(/[()]/g, '\\$&')}`)).focus();
       await page.keyboard.press('ArrowRight');
+      // the clock is frozen: a step is applied by the lab's frame loop and its settle timer, which run only when the clock does (L8b: without this
+      // the test failed about one run in ten, on a lab that was working)
+      await page.clock.runFor(500);
       await expect.poll(() => column(i)).not.toBe(before);
     }
     // Page Up on the double-hour scrubber moves the day above it
