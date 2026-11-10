@@ -26,7 +26,7 @@
   import Titled from '#lib/components/Titled.svelte';
   import Background from '#lib/help/Background.svelte';
   import Hint from '#lib/help/Hint.svelte';
-  import { DECK_TERMS, TAROT_ORIENTATION_TERMS } from '#lib/help/tradition.js';
+  import { CANONICAL_SCOPE, DECK_TERMS, TAROT_ORIENTATION_TERMS } from '#lib/help/tradition.js';
   import { t } from '#lib/i18n/index.svelte.js';
   import CardFace from '#lib/reading/CardFace.svelte';
   import { settings } from '#lib/settings.svelte.js';
@@ -66,9 +66,10 @@
       : undefined,
   );
 
-  // Background (ADR-0086): the guide scope of a card is its tradition, the prefix of its canonical key (a card with none has no tradition to
-  // ask). The entries are about the card, and about the group it sits in when a guide wrote one for that term (the major arcana, a suit).
-  const scope = $derived(data?.card.canonical?.split(':')[0]);
+  // Background (ADR-0086): the guide scope of a card is its tradition, which the canonical key's prefix names (`rune`, `playing`: not always the
+  // scope itself, see CANONICAL_SCOPE; a card with no canonical key has no tradition to ask). The entries are about the card, and about the group
+  // it sits in when a guide wrote one for that term (the major arcana, a suit).
+  const scope = $derived(CANONICAL_SCOPE[data?.card.canonical?.split(':')[0] ?? '']);
   const groupTerm = $derived(
     scope && data
       ? data.card.arcana === 'major'

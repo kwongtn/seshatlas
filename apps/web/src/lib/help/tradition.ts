@@ -33,6 +33,14 @@ export const DECK_TERMS: Readonly<Record<string, DeckTerms>> = {
   },
 };
 
+/** The guide scope of a card by the prefix of its canonical key; the prefix is the scope except for runes and playing cards. */
+export const CANONICAL_SCOPE: Readonly<Record<string, string>> = {
+  tarot: 'tarot',
+  lenormand: 'lenormand',
+  rune: 'runes',
+  playing: 'playing-cards',
+};
+
 /** The term for a spread's own name, by the spread pack's id. A spread with no entry has no (i) on its name. */
 export const SPREAD_TERMS: Readonly<Record<string, string>> = {
   'single-card': 'spreads:single-card',
