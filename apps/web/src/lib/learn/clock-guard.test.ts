@@ -96,6 +96,17 @@ describe('the kit reads the time through the clock service only', () => {
   });
 });
 
+describe('the test-only harness cannot reach the app', () => {
+  it('nothing outside the harness folder refers to it (the e2e spec also scans the production build for its marker)', () => {
+    const src = join(DIR, '../..');
+    const refs = files(src)
+      .filter((f) => !f.startsWith(join(DIR, 'harness')) && !f.endsWith(SELF))
+      .filter((f) => /learn\/harness|from\s+['"]\.\/harness\//.test(readFileSync(f, 'utf8')))
+      .map((f) => f.slice(src.length + 1));
+    expect(refs).toEqual([]);
+  });
+});
+
 describe('nothing in the kit leaves the machine or draws a chart', () => {
   for (const { name, re } of ELSEWHERE) {
     it(`no ${name}`, () => {

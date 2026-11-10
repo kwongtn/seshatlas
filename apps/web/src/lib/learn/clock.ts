@@ -22,9 +22,13 @@ export const realClock: Clock = {
  * anywhere (P7). There is no geolocation API in this section, ever.
  */
 export function viewerZone(): string | undefined {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
-  } catch {
-    return undefined;
+  if (!read) {
+    try {
+      read = { zone: Intl.DateTimeFormat().resolvedOptions().timeZone || undefined };
+    } catch {
+      read = { zone: undefined };
+    }
   }
+  return read.zone;
 }
+let read: { zone: string | undefined } | undefined;

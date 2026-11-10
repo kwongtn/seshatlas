@@ -3,6 +3,7 @@
 // had; `followNow` returns to live; `pause` holds it. Ticks are scheduled to the NEXT boundary computed from the clock (not a
 // drifting interval), are re-synced after a sleep or a clock change, and do not run while the tab is hidden (one jump to now on
 // return, no catch-up). The browser's zone never enters: the value is an instant (epoch ms).
+import { untrack } from 'svelte';
 import type { Clock } from './clock.js';
 import { CADENCE_MS, type Cadence, cadenceOf, type Unit } from './granularity.js';
 import { documentVisibility, type Visibility } from './visibility.js';
@@ -65,49 +66,62 @@ export class SceneTime {
 
   /** The person took hold of a time control (slider, twin field, step, play, lesson step): manual, at the value it has. */
   grab(): void {
-    if (this.mode === 'manual') return;
-    this.#disarm();
-    this.mode = 'manual';
+    untrack(() => {
+      if (this.mode === 'manual') return;
+      this.#disarm();
+      this.mode = 'manual';
+    });
   }
 
   /** A time control set a value: grab, then apply it. */
   set(value: number): void {
     this.grab();
-    this.value = value;
+    untrack(() => {
+      this.value = value;
+    });
   }
 
   /** Back to live: jump to now and follow the clock. */
   followNow(): void {
-    this.mode = 'live';
-    this.#jump('follow');
-    this.#arm();
+    untrack(() => {
+      this.mode = 'live';
+      this.#jump('follow');
+      this.#arm();
+    });
   }
 
   /** Hold the value. The same button comes back as Follow now. */
   pause(): void {
-    if (this.mode !== 'live') return;
-    this.#disarm();
-    this.mode = 'paused';
+    untrack(() => {
+      if (this.mode !== 'live') return;
+      this.#disarm();
+      this.mode = 'paused';
+    });
   }
 
   /** Freeze this moment: live becomes a fixed instant (the value it has) before it is shared. Returns the instant. */
   freeze(): number {
-    if (this.mode === 'live') this.#jump('follow');
-    this.grab();
-    return this.value;
+    return untrack(() => {
+      if (this.mode === 'live') this.#jump('follow');
+      this.grab();
+      return this.value;
+    });
   }
 
   /** The layers shown changed (a unit, a time of day): the cadence follows. Live restarts from the clock. */
   configure(layers: LiveLayers): void {
-    this.layers = { ...layers };
-    if (this.mode !== 'live') return;
-    this.#disarm();
-    this.#jump('configure');
-    this.#arm();
+    // Untracked: a lab calls this from an `$effect`, and reading the value it then writes would loop.
+    untrack(() => {
+      this.layers = { ...layers };
+      if (this.mode !== 'live') return;
+      this.#disarm();
+      this.#jump('configure');
+      this.#arm();
+    });
   }
 
   destroy(): void {
-    this.#disarm();
+    untrack(() => this.#disarm());
     this.#unsubscribe();
   }
 
