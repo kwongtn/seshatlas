@@ -9,9 +9,21 @@
   import { learnLink } from '../link.svelte.js';
   import LabSwitcher from './LabSwitcher.svelte';
   import PersonControls from './PersonControls.svelte';
+
+  // The shell sits above the page's one h1 (ADR-0100): a keyboard or screen-reader user meets it on every page of the section, so the first
+  // stop is a link past it, to the heading of the page (the focus goes to the h1 itself, which a screen reader then reads).
+  function toHeading(e: MouseEvent) {
+    const h1 = document.querySelector<HTMLElement>('main h1');
+    if (!h1) return;
+    e.preventDefault();
+    h1.tabIndex = -1;
+    h1.focus();
+    h1.scrollIntoView?.({ block: 'start' });
+  }
 </script>
 
 <div class="top">
+  <a class="skip" href="#main" onclick={toHeading}>{t('learn.shell.skip')}</a>
   <section class="intro" aria-label={t('nav.learn')}>
     <p>
       {t('learn.shell.intro')}
@@ -43,6 +55,22 @@
     .top {
       padding: var(--sp-6) var(--sp-6) 0;
     }
+  }
+  /* Out of sight until it has the focus, then in the flow (it hides nothing). */
+  .skip:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  .skip:focus {
+    align-self: flex-start;
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-md);
+    background: var(--c-accent);
+    color: var(--c-on-accent);
   }
   .intro {
     display: flex;

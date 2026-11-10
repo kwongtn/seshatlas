@@ -72,6 +72,10 @@ export default {
   'learn.west.h.chart': '星盘',
   'learn.west.h.readout': '读数',
   'learn.west.h.notes': '关于这张星盘的说明',
+  // 手机上的西方实验室：读数是第二个标签页（M8.5 L8b）。
+  'learn.west.tabs.label': '星盘或读数',
+  'learn.west.tabs.chart': '星盘与控件',
+  'learn.west.tabs.readout': '读数',
 
   'learn.west.clock.place': '{place}（{zone}，{offset}）：{time}',
   'learn.west.clock.placeWhatIf': '{place}（固定偏移 {offset}）：{time}',
@@ -495,6 +499,7 @@ export default {
   // 只讲机制和本页的事实；这里没有任何一句说明星盘意味着什么（P2）。
   'learn.shell.nav.label': '实验室',
   'learn.shell.nav.index': '概览',
+  'learn.shell.skip': '跳到页面标题',
   'learn.shell.intro':
     '这一部分是一个沙盒，用来改动数值、观察星盘变化。这里做的一切都不保存；除了本应用自己的服务器所做的计算，没有任何内容离开本设备。它只讲解星盘是怎样算出来的，从不说明任何结果意味着什么。',
   'learn.shell.sample':

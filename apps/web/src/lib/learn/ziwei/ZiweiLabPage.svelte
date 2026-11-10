@@ -164,7 +164,7 @@
         <h2 id="{uid}-units">{t('learn.zw.h.units')}</h2>
         <p class="line" id={keysId}>{t('learn.zw.keys')}</p>
         <Segmented
-          size="sm"
+          size="lg"
           label={t('learn.zw.speed')}
           options={speeds}
           bind:value={speed}
@@ -189,17 +189,17 @@
     <h2 id="{uid}-notes">{t('learn.zw.h.notes')}</h2>
     <ul>
       {#if lab.error}
-        <li role="status" data-testid="error">
+        <li data-testid="error"><span role="status">
           {errorText(lab.error)}
           {#if lab.error.kind !== 'rate_limited'}
             <Button size="sm" variant="secondary" onclick={() => lab.retry()}>{t('learn.zw.err.retry')}</Button>
-          {/if}
+          {/if}</span>
         </li>
       {/if}
       {#if lab.outside}
-        <li role="status">{t(lab.outside === 'before' ? 'learn.zw.outside.before' : 'learn.zw.outside.after')}</li>
+        <li><span role="status">{t(lab.outside === 'before' ? 'learn.zw.outside.before' : 'learn.zw.outside.after')}</span></li>
       {/if}
-      {#if lab.stale || (lab.busy && !lab.view)}<li role="status">{t('learn.zw.loading')}</li>{/if}
+      {#if lab.stale || (lab.busy && !lab.view)}<li><span role="status">{t('learn.zw.loading')}</span></li>{/if}
     </ul>
     {#if options}
       <p class="line" data-testid="options-in-use">

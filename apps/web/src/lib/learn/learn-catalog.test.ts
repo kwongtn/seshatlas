@@ -2,10 +2,16 @@
 // string passes the P2 lint (no second person, no prediction, no value words), and the required wording is exact.
 import { p2Findings } from '@seshatlas/core';
 import { afterAll, describe, expect, it, vi } from 'vitest';
+import enHelp from '../i18n/en/help.js';
 import enLearn from '../i18n/en/learn.js';
+import enShell from '../i18n/en/shell.js';
 import { messageArgs } from '../i18n/format.js';
+import zhCNHelp from '../i18n/zh-CN/help.js';
 import zhCNLearn from '../i18n/zh-CN/learn.js';
+import zhCNShell from '../i18n/zh-CN/shell.js';
+import zhTWHelp from '../i18n/zh-TW/help.js';
 import zhTWLearn from '../i18n/zh-TW/learn.js';
+import zhTWShell from '../i18n/zh-TW/shell.js';
 
 const fresh = async () => {
   vi.resetModules();
@@ -50,6 +56,46 @@ describe('the learn catalogs', () => {
         p2Findings(v, 'zh-TW').map((f) => `zh-TW ${k}: ${f.category} ${f.word}`),
       ),
     ];
+    expect(found).toEqual([]);
+  });
+
+  // M8.5 L8b (plan 12, "P2"): every word the section shows, wherever its catalog area is: the `learn` area, the section's eight terms in the `help`
+  // area (the (i) of Beginner mode) and the two strings of the `shell` area (the navigation item, the offline message). No value word (lucky,
+  // favourable, 吉, 凶 and the like) and no prediction ("will", "should") in any of the three languages. The second person is the learn area's
+  // rule above (`offline.learn` says "your server" and sits in the shell area for that reason: it is about the app, not about a chart).
+  it('no string of the whole section contains a value word or a prediction', () => {
+    const section = (learn: object, help: object, shell: object) =>
+      ({
+        ...learn,
+        ...Object.fromEntries(
+          Object.entries(help).filter(([k]) => k.startsWith('help.app.learn-')),
+        ),
+        ...Object.fromEntries(
+          Object.entries(shell).filter(([k]) => k === 'nav.learn' || k === 'offline.learn'),
+        ),
+      }) as Record<string, string>;
+    const all = {
+      en: section(enLearn, enHelp, enShell),
+      'zh-CN': section(zhCNLearn, zhCNHelp, zhCNShell),
+      'zh-TW': section(zhTWLearn, zhTWHelp, zhTWShell),
+    };
+    // the section's words are all there: the learn area, eight terms of three parts each (term, short, body), the two shell strings
+    for (const [locale, catalog] of Object.entries(all)) {
+      const keys = Object.keys(catalog);
+      expect(
+        keys.filter((k) => k.startsWith('help.app.learn-')).length,
+        locale,
+      ).toBeGreaterThanOrEqual(16);
+      expect(keys, locale).toContain('nav.learn');
+      expect(keys, locale).toContain('offline.learn');
+    }
+    const found = Object.entries(all).flatMap(([locale, catalog]) =>
+      entries(catalog).flatMap(([k, v]) =>
+        p2Findings(v, locale)
+          .filter((f) => f.category === 'value' || f.category === 'predictive')
+          .map((f) => `${locale} ${k}: ${f.category} ${f.word}`),
+      ),
+    );
     expect(found).toEqual([]);
   });
 

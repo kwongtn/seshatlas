@@ -65,6 +65,9 @@ export default {
   'learn.west.h.chart': '星盤',
   'learn.west.h.readout': '讀數',
   'learn.west.h.notes': '關於這張星盤的說明',
+  'learn.west.tabs.label': '星盤或讀數',
+  'learn.west.tabs.chart': '星盤與控制元件',
+  'learn.west.tabs.readout': '讀數',
   'learn.west.clock.place': '{place}（{zone}，{offset}）：{time}',
   'learn.west.clock.placeWhatIf': '{place}（固定偏移 {offset}）：{time}',
   'learn.west.clock.viewer': '本裝置時鐘（{zone}，{offset}）：{time}',
@@ -457,6 +460,7 @@ export default {
   'learn.bz.say.loading': '正在載入各層。',
   'learn.shell.nav.label': '實驗室',
   'learn.shell.nav.index': '概覽',
+  'learn.shell.skip': '跳到頁面標題',
   'learn.shell.intro':
     '這一部分是一個沙盒，用來改動數值、觀察星盤變化。這裡做的一切都不儲存；除了本應用自己的伺服器所做的計算，沒有任何內容離開本裝置。它只講解星盤是怎樣算出來的，從不說明任何結果意味著什麼。',
   'learn.shell.sample':

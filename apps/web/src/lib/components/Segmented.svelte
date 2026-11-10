@@ -13,7 +13,8 @@
     options: readonly Option[];
     value: V;
     onchange?: (value: V) => void;
-    size?: 'sm' | 'md';
+    /** `lg` is the 44 px target of the learners' kit (WCAG 2.5.8 asks 24; the section's rule is 44). */
+    size?: 'sm' | 'md' | 'lg';
   }
 
   const uid = $props.id();
@@ -90,6 +91,9 @@
   }
   .sm label {
     min-height: 32px;
+  }
+  .lg label {
+    min-height: var(--tap);
   }
   label:hover {
     color: var(--c-ink);

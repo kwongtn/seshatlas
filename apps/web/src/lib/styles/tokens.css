@@ -153,3 +153,12 @@
     --dur-3: 0.01ms;
   }
 }
+
+/* Forced colours: the browser paints text in its system colours, but getComputedStyle still reports the author's colour for
+   -webkit-text-fill-color (the one axe reads), so text on a filled accent read as a pale colour on the system canvas (1.1:1 in axe,
+   black on white as painted). Naming a system colour makes the reported colour the painted one, in both schemes. */
+@media (forced-colors: active) {
+  :root {
+    --c-on-accent: ButtonText;
+  }
+}

@@ -83,6 +83,10 @@ export default {
   'learn.west.h.chart': 'Chart',
   'learn.west.h.readout': 'Readout',
   'learn.west.h.notes': 'Notes on this chart',
+  // The Western lab on a phone: the readout is the second tab (M8.5 L8b).
+  'learn.west.tabs.label': 'Chart or readout',
+  'learn.west.tabs.chart': 'Chart and controls',
+  'learn.west.tabs.readout': 'Readout',
 
   // Clocks.
   'learn.west.clock.place': '{time} at {place}, {zone} ({offset})',
@@ -544,6 +548,7 @@ export default {
   // message and the index. Mechanics and facts about this page only; nothing here says what a chart means (P2).
   'learn.shell.nav.label': 'Labs',
   'learn.shell.nav.index': 'Overview',
+  'learn.shell.skip': 'Skip to the page heading',
   'learn.shell.intro':
     'A sandbox for moving values and watching a chart change. Nothing here is saved, and nothing leaves this device except the calculations that this app’s own server does. It explains how a chart is worked out. It never says what anything means.',
   'learn.shell.sample':
