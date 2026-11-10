@@ -194,6 +194,11 @@ export class WesternLab {
   tweening = $state(false);
   /** The readout shows the numbers of the exact request (otherwise interpolated ones). */
   isExact = $state(false);
+  /**
+   * The browser's tz data and the server's give another UTC offset for the place's zone at the instant on screen (both in seconds), read
+   * from the server's exact answer. The instant was worked out with the browser's data; the sky is the server's for that instant.
+   */
+  zoneClash = $state.raw<{ browser: number; server: number } | undefined>();
   /** Waiting for a window that covers the instant: the chart shown is the last one that could be drawn. */
   loading = $state(false);
   error = $state.raw<FetchError | undefined>();
@@ -649,6 +654,7 @@ export class WesternLab {
   #after(frame: Frame): void {
     this.isExact =
       this.windows.slots.exact?.isFor(julianDay(this.instant), this.#place(), this.system) ?? false;
+    this.#checkZone();
     const now = this.#clock.now();
     if (this.held) {
       // While a control is held the tables follow ten times a second, not at the frame rate.
@@ -672,6 +678,22 @@ export class WesternLab {
       // The first chart is on screen: a link taken now opens at this state (live is a flag, so it follows the recipient's clock).
       this.#writeFragment();
     }
+  }
+
+  /** Compares the browser's UTC offset of the zone with the server's, once the server's exact answer is for the instant on screen. */
+  #checkZone(): void {
+    const exact = this.isExact ? this.windows.slots.exact : undefined;
+    const server = exact?.w.offsets[0]?.utc_offset_s;
+    const browser = offsetAt(this.rule, this.instant);
+    const differs =
+      exact !== undefined &&
+      server !== undefined &&
+      this.rule.kind === 'iana' &&
+      exact.w.tz === this.rule.id &&
+      browser !== server;
+    const next = differs ? { browser, server } : undefined;
+    if (next?.browser !== this.zoneClash?.browser || next?.server !== this.zoneClash?.server)
+      this.zoneClash = next;
   }
 
   #publish(frame: Frame): void {
@@ -782,9 +804,11 @@ export class WesternLab {
     const series: ('bodies' | 'houses')[] = place ? ['bodies', 'houses'] : ['bodies'];
     const placed = place ? { place } : {};
     if (kind === 'exact') {
+      // The zone rides along on the exact request only: its answer's UTC offset is what the browser's own is checked against (`zoneClash`).
+      const tz = this.rule.kind === 'iana' ? { tz: this.rule.id } : {};
       this.windows.request(
         'exact',
-        { from: isoUtc(ms), exact: true, series, ...placed, options },
+        { from: isoUtc(ms), exact: true, series, ...placed, ...tz, options },
         ms,
       );
     } else if (kind === 'latitude') {

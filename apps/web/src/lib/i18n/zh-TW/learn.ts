@@ -145,6 +145,8 @@ export default {
   'learn.west.note.polar': '{asked}在這個緯度無定義，改顯示{used}。',
   'learn.west.note.houseBreak':
     '上升點或宮位制在這一刻附近發生跳變。實驗室不在跳變處插值；控制元件停下、精確數值到達後，宮位隨即恢復。',
+  'learn.west.note.zoneClash':
+    '瀏覽器與伺服器對{zone}此刻的 UTC 偏移看法不一致：瀏覽器是{browser}，伺服器是{server}。上方的時刻按瀏覽器的偏移算出；天空是伺服器針對該時刻算出的。',
   'learn.west.note.break':
     '{name}：這裡有資料集的更換。實驗室不在此處插值；控制元件停下後位置隨即恢復。',
   'learn.west.note.unavailable': '{name}：{reason}',

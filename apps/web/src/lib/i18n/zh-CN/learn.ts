@@ -157,6 +157,8 @@ export default {
   'learn.west.note.polar': '{asked}在这个纬度无定义，改显示{used}。',
   'learn.west.note.houseBreak':
     '上升点或宫位制在这一刻附近发生跳变。实验室不在跳变处插值；控件停下、精确数值到达后，宫位随即恢复。',
+  'learn.west.note.zoneClash':
+    '浏览器与服务器对{zone}此刻的 UTC 偏移看法不一致：浏览器是{browser}，服务器是{server}。上方的时刻按浏览器的偏移算出；天空是服务器针对该时刻算出的。',
   'learn.west.note.break':
     '{name}：这里有数据集的更换。实验室不在此处插值；控件停下后位置随即恢复。',
   'learn.west.note.unavailable': '{name}：{reason}',

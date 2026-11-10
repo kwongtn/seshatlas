@@ -4,7 +4,7 @@ import { dayNumber } from '../axis-format.js';
 import { DATE_MAX } from '../sandbox.js';
 import { decodeScene } from '../scene-fragment.js';
 import { BOUNDS, type WesternLab } from './lab.svelte.js';
-import { flush, makeLab, NOON } from './lab-harness.js';
+import { exactAnswer, flush, makeLab, NOON } from './lab-harness.js';
 import { fixture } from './test-fixtures.js';
 import type { FetchResult, WindowFetcher } from './window-client.js';
 
@@ -562,5 +562,58 @@ describe('a loaded person (the shell reads a stored birth into memory)', () => {
   it('a latitude beyond the slider is moved to the nearest end, not refused', async () => {
     const { lab } = await start({ birth: { ...BIRTH, place: { lat: 89.9, lon: -179.99 } } });
     expect([lab.lat, lab.lon]).toEqual([89, -179.99]);
+  });
+});
+
+describe('the browser and the server on the offset of the zone', () => {
+  // March 1st in Berlin is UTC+1 (3600 s). The exact answer says what the server's own tz data gives at the instant.
+  const serverSays =
+    (utc_offset_s: number, tz = 'Europe/Berlin') =>
+    (req: SkyWindowRequest): FetchResult | undefined =>
+      req.exact
+        ? {
+            ok: true,
+            window: { ...exactAnswer(req), tz, offsets: [{ from_jd: 0, utc_offset_s }] },
+          }
+        : undefined;
+
+  it('the exact request carries the zone of the place, and no other request does', async () => {
+    const { server } = await start({
+      answer: serverSays(3600),
+      hash: `#s=1&lab=western&at=${NOON}`,
+    });
+    expect(server.sent.filter(({ req }) => req.exact).map(({ req }) => req.tz)).toEqual([
+      'Europe/Berlin',
+    ]);
+    expect(
+      server.sent.filter(({ req }) => !req.exact).every(({ req }) => req.tz === undefined),
+    ).toBe(true);
+  });
+
+  it('the same offset is no note', async () => {
+    const { lab } = await start({ answer: serverSays(3600), hash: `#s=1&lab=western&at=${NOON}` });
+    expect(lab.isExact).toBe(true);
+    expect(lab.zoneClash).toBeUndefined();
+  });
+
+  it('another offset from the server is one note with both numbers, and it goes when the clock is a fixed offset', async () => {
+    const { lab, settleAll } = await start({
+      answer: serverSays(7200),
+      hash: `#s=1&lab=western&at=${NOON}`,
+    });
+    expect(lab.isExact).toBe(true);
+    expect(lab.zoneClash).toEqual({ browser: 3600, server: 7200 });
+    lab.setWhatIf(true);
+    await settleAll();
+    expect(lab.zoneClash).toBeUndefined();
+  });
+
+  it('an answer for another zone is not compared with this one', async () => {
+    const { lab } = await start({
+      answer: serverSays(7200, 'Asia/Tokyo'),
+      hash: `#s=1&lab=western&at=${NOON}`,
+    });
+    expect(lab.isExact).toBe(true);
+    expect(lab.zoneClash).toBeUndefined();
   });
 });

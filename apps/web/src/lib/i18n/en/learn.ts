@@ -178,6 +178,8 @@ export default {
   'learn.west.note.polar': '{asked} is not defined at this latitude: {used} is shown.',
   'learn.west.note.houseBreak':
     'The Ascendant or the house system jumps near this moment. The lab does not interpolate across a jump; the houses return when the controls stop and the exact numbers arrive.',
+  'learn.west.note.zoneClash':
+    'The browser and the server disagree about the UTC offset of {zone} at this moment: the browser says {browser}, the server says {server}. The instant above was worked out with the browser’s offset; the sky is the server’s for that instant.',
   'learn.west.note.break':
     '{name}: a change of data set sits here. The lab does not interpolate across it; the position returns when the controls stop.',
   'learn.west.note.unavailable': '{name}: {reason}',

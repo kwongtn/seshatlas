@@ -210,6 +210,15 @@
             </li>
           {/if}
           {#if lab.view?.houseBreak}<li>{t('learn.west.note.houseBreak')}</li>{/if}
+          {#if lab.zoneClash}
+            <li>
+              {t('learn.west.note.zoneClash', {
+                zone: lab.zoneId,
+                browser: offsetText(lab.zoneClash.browser),
+                server: offsetText(lab.zoneClash.server),
+              })}
+            </li>
+          {/if}
           {#each unavailable as u (u.id)}
             <li>
               {u.reason === 'break'
