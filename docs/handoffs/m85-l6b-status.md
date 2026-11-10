@@ -70,7 +70,7 @@ zh-TW generated, `corepack pnpm guard` green.
 - Core: `bazi-flow.test.ts` 52 (two replaced), differential green. Server learn routes: 91 green.
 - e2e `m85-timestack-bazi.spec.ts`: 29 passed against the real server (route and privacy 2, bundle 1, pictures and layer bar 3, scrubbers 6 including the 节 month day and the 立春 year, inputs 6 including no gender, no time and late 子,
   reduced motion 1, live follow 3, fragment 1, keyboard 1, axe in light, dark, Chinese, 390 px and forced colours per layer 5, 200% text 1, the 120-frame burst 1).
-- Root `corepack pnpm check`: see the end of this file.
+- Root `corepack pnpm check` green at the end: schemas, the P1 guard, SQL portability, Biome over the repo, `i18n:zh-tw --check`, every typecheck, and 362 test files (6,274 tests passed, 4 skipped).
 
 ## What the browser run found (all fixed; each has a test)
 
