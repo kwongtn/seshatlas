@@ -195,8 +195,8 @@
   }
   .sources {
     margin: 0;
-    padding: 0;
-    list-style: none;
+    padding-inline-start: var(--sp-5);
+    list-style: disc;
     color: var(--c-ink-muted);
   }
   .sources li + li {
