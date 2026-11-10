@@ -390,4 +390,150 @@ export default {
     'Local sidereal time {time}; right ascension of the Midheaven (RAMC) {angle} degrees. The houses turn with it.',
   'learn.west.moonBand':
     'With only the date known, the Moon moves from {from} to {to} over the day ({span} degrees).',
+
+  // The 八字 time stack (M8.5 L6b, ADR-0098). Mechanics only: names, 干支, 十神, spans. Nothing says what a pillar, a 十神 or a cycle means for a person.
+  'learn.bz.title': '八字 time stack',
+  'learn.bz.lead':
+    'Step through the layers of a 八字 chart (大运, 流年, 流月, 流日, 流时) and see which pillar each layer adds under the four natal pillars, with its 十神. This shows how the calculation works. It says nothing about what any of it means for a person.',
+  'learn.bz.sandbox':
+    'Sandbox: an invented person born in an invented place ({place}). Nothing here is a real person. What is typed here is sent only to this app’s own server, to be calculated, and is stored nowhere.',
+  'learn.bz.sample.name': 'Sample person',
+  'learn.bz.sample.place': 'Sampleton',
+  'learn.bz.sample.note':
+    'A fixed, fictional person born in {place}. Change any field to try another birth. A missing gender blocks the view; a missing birth time is said in words and never guessed.',
+  'learn.bz.h.birth': 'Birth',
+  'learn.bz.h.clock': 'Scene clock',
+  'learn.bz.h.step': 'Step size',
+  'learn.bz.h.layers': 'Layer',
+  'learn.bz.h.units': 'Units',
+  'learn.bz.h.chart': 'Pillars',
+  'learn.bz.h.table': 'The same facts as tables',
+  'learn.bz.h.notes': 'Notes',
+
+  'learn.bz.birth.legend': 'Birth of the {name}',
+  'learn.bz.birth.date': 'Birth date',
+  'learn.bz.birth.dateRange': 'Enter a date from {from} to {to}.',
+  'learn.bz.birth.time': 'Birth time (optional)',
+  'learn.bz.birth.timeHint':
+    'Leave empty when not known: the hour pillar is then not shown and the start of the first 大运 is approximate.',
+  'learn.bz.birth.unknown': 'Not known',
+  'learn.bz.birth.gender': 'Gender used for the calculation',
+  'learn.bz.birth.female': 'Female',
+  'learn.bz.birth.male': 'Male',
+  'learn.bz.birth.zone': 'Time zone of the birth clock',
+  'learn.bz.birth.lat': 'Birth place: latitude',
+  'learn.bz.birth.lon': 'Birth place: longitude',
+  'learn.bz.birth.placeHint':
+    'Used only when the true solar time option is on, and then only for the birth pillars.',
+  'learn.bz.asof.label': 'Clock the layers are read on',
+  'learn.bz.asof.viewer': 'This device’s clock ({zone})',
+  'learn.bz.asof.birth': 'Clock of the birth zone ({zone})',
+  'learn.bz.live.note':
+    'The stack opens at day steps and follows the clock from the double-hour step, until a control is taken hold of. Freeze keeps this moment in the link.',
+  'learn.bz.fine.none':
+    '八字 stops at the hour pillar (流时): this app defines no 流分 or 流秒 for it.',
+
+  // The layer bar. The Chinese name leads; the gloss in words is literal.
+  'learn.bz.bar.label': 'Layer of the chart',
+  'learn.bz.bar.help':
+    'Left and Right choose the previous or next layer. Home and End go to the first and the last. A layer adds its pillar under the natal four; the layers above it stay.',
+  'learn.bz.layer.dayun': '大运 (10-year cycle)',
+  'learn.bz.layer.xiaoyun': '小运 (by age)',
+  'learn.bz.layer.liunian': '流年 (year)',
+  'learn.bz.layer.liuyue': '流月 (month)',
+  'learn.bz.layer.liuri': '流日 (day)',
+  'learn.bz.layer.liushi': '流时 (double-hour)',
+  'learn.bz.col.xiaoyun': '小运 (age)',
+  'learn.bz.col.liunian': '流年 (year)',
+  'learn.bz.col.liuyue': '流月 (month)',
+  'learn.bz.col.liuri': '流日 (day)',
+  'learn.bz.col.liushi': '流时 (hour)',
+
+  // The scrubbers.
+  'learn.bz.scrub.group': 'Unit scrubbers',
+  'learn.bz.scrub.dayun': '大运 (by cycle)',
+  'learn.bz.scrub.liunian': '流年 (by year)',
+  'learn.bz.scrub.liuyue': '流月 (by 节 month)',
+  'learn.bz.scrub.liuri': '流日 (by day)',
+  'learn.bz.scrub.liushi': '流时 (by double-hour)',
+  'learn.bz.step.dayun': '1 cycle',
+  'learn.bz.step.liunian': '1 year',
+  'learn.bz.step.liuyue': '1 month',
+  'learn.bz.step.liuri': '1 day',
+  'learn.bz.step.liushi': '1 double-hour',
+  'learn.bz.page': 'the unit one list up',
+  'learn.bz.keys':
+    'Left and Right move one unit. Page Up and Page Down move the unit one list up (the next or previous year while stepping months). Home and End go to the ends of the list. Play steps forward and stops at the end. The edges of every unit are the ones the calculation gives: a 节 month is not 30 days, and the year turns at 立春.',
+  'learn.bz.speed': 'Play speed',
+  'learn.bz.unit.before': 'Before the first 大运, from the birth on {date}',
+  'learn.bz.unit.dayun': '大运 {n}, ages {from} to {to}, {ganzhi}',
+  'learn.bz.unit.liunian': 'Year {year}, age {age}, {ganzhi}',
+  'learn.bz.unit.liuyue': 'Month {ganzhi}, from {from}',
+  'learn.bz.unit.liuri': 'Day {date}, {ganzhi}',
+  'learn.bz.unit.liushi': 'Double-hour {ganzhi}, {from} to {to}',
+
+  // The pictures and their twin.
+  'learn.bz.fig.natalCaption': 'Natal pillars and the 大运 strip',
+  'learn.bz.fig.flowCaption': 'Flowing pillars of the layer chosen',
+  'learn.bz.fig.natalTitle': 'Natal four pillars and 大运',
+  'learn.bz.fig.natalDesc':
+    'The natal pillars with their ten gods and hidden stems, and the 大运 strip with the cycle that holds this moment marked.',
+  'learn.bz.fig.flowTitle': 'Flowing pillars',
+  'learn.bz.fig.flowDesc':
+    'The flowing pillars of the layer chosen, with their ten gods and hidden stems.',
+  'learn.bz.fig.note':
+    'Calculation only: the picture shows which pillar and 十神 each position holds. It does not say what any of it means.',
+  'learn.bz.table.flow': 'Flowing pillars of the layer chosen',
+  'learn.bz.table.spans':
+    'A pillar holds from the first moment to just before the second. The edges are the ones the calculation library gives, on the clock of the zone the layers are read on.',
+  'learn.bz.table.dayunOnly':
+    'The 大运 layer adds no flowing pillar: the strip marks the cycle that holds this moment.',
+  'learn.bz.row.from': 'From',
+  'learn.bz.row.to': 'Until (not included)',
+  'learn.bz.noTime':
+    'No birth time: the hour pillar is not shown, and the start of the first 大运 is approximate (read at 12:00 on the birth date). Nothing is guessed.',
+  'learn.bz.vary': 'Pillars that depend on the missing time: {pillars}.',
+  'learn.bz.noXiaoyun':
+    'There is no 小运 at this moment (it needs a birth time, and a year from the birth year on).',
+  'learn.bz.yun':
+    '起运: counted {direction}, from age {age}. The first 大运 comes {years} years, {months} months, {days} days and {hours} hours after the birth (on {date}).',
+  'learn.bz.yun.forward': 'forward',
+  'learn.bz.yun.backward': 'backward',
+  'learn.bz.yun.approximate': 'Approximate: no birth time is known.',
+  'learn.bz.yun.run':
+    'Per the calendar library, a 大运 is a run of whole 流年, from one 立春 to another, so it changes at a 立春 and not on the day of the 起运.',
+  'learn.bz.cycleSpan': 'The 大运 holding this moment runs from {from} until {to} (not included).',
+  'learn.bz.outside.before': 'This moment is before the first 大运 starts: the strip marks none.',
+  'learn.bz.outside.after': 'This moment is after the last 大运 in the list: the strip marks none.',
+  'learn.bz.loading': 'Loading the layers.',
+
+  // Errors and options.
+  'learn.bz.err.offline':
+    'The server could not be reached. The stack needs it to calculate; nothing is stored here.',
+  'learn.bz.err.rate': 'Too many requests. Waiting {seconds} seconds.',
+  'learn.bz.err.retry': 'Try again',
+  'learn.bz.err.other': 'The server could not answer ({code}).',
+  'learn.bz.err.GENDER_REQUIRED': 'A gender is needed for the calculation. None is guessed.',
+  'learn.bz.err.GENDER_UNSUPPORTED': 'The calculation reads only a female or a male gender.',
+  'learn.bz.err.DATE_OUT_OF_RANGE': 'The calculation cannot read this date.',
+  'learn.bz.err.BIRTH_REQUIRED': 'A birth date is needed for the calculation.',
+  'learn.bz.err.LONGITUDE_REQUIRED':
+    'The true solar time option is on: enter the birth place (latitude and longitude).',
+  'learn.bz.err.OPTION_INVALID': 'The request was not understood.',
+  'learn.bz.options.label': 'Options in use',
+  'learn.bz.options.line':
+    'school {school}; chart-data pack {pack}; 起运 counted {method}; a month starts {jie}; the late 子 hour counts as the next day: {lateZi}; 纳音 shown: {nayin}; 十二长生 shown: {stages}; layers read on the clock of {zone}.',
+  'learn.bz.options.builtIn': 'built in',
+  'learn.bz.options.solar':
+    'True solar time: {state}. It applies to the birth pillars only; the flowing layers read the civil clock of {zone}.',
+  'learn.bz.options.yunNote':
+    'The 大运 changes with the 流年 (the calendar library’s rule), not on the anniversary of the 起运.',
+
+  // The sentence of a stop or a live change (one per stop; at most one a minute while live).
+  'learn.bz.say.stack': '{layer}: 大运 {cycle}. Flowing pillars: {columns}.',
+  'learn.bz.say.column': '{name} {ganzhi}, 十神 {god}',
+  'learn.bz.say.cycle': '{n}, {ganzhi}, 十神 {god}',
+  'learn.bz.say.noCycle': 'none at this moment',
+  'learn.bz.say.none': 'none',
+  'learn.bz.say.loading': 'The layers are loading.',
 } satisfies Record<string, string>;
