@@ -120,9 +120,13 @@
             <header>
               <h3 id="{e.id}--term" {lang}>{e.term}</h3>
               {#if e.review?.status === 'draft'}
-                <Badge tone="warning" icon="eye">{t('glossary.review.draft')}</Badge>
+                <span class="review">
+                  <Badge tone="warning" icon="eye">{t('glossary.review.draft')}</Badge>
+                </span>
               {:else if e.review?.status === 'reviewed'}
-                <Badge tone="success" icon="check">{t('glossary.review.reviewed', { name: e.review.checked_by ?? '' })}</Badge>
+                <span class="review">
+                  <Badge tone="success" icon="check">{t('glossary.review.reviewed', { name: e.review.checked_by ?? '' })}</Badge>
+                </span>
               {/if}
             </header>
             {#if e.aliases.length}
@@ -138,7 +142,7 @@
             {/if}
             {#if e.sources.length}
               <div class="meta">
-                <span>{t('glossary.sources')}</span>
+                <span class="label">{t('glossary.sources')}</span>
                 <ul>
                   {#each e.sources as src, n (n)}
                     <li>
@@ -211,14 +215,27 @@
   .foot {
     font-size: var(--fs-xs);
   }
+  .label {
+    display: block;
+  }
   .meta ul {
-    display: inline;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    display: block;
+    margin: var(--sp-1) 0 0;
+    padding-inline-start: var(--sp-5);
+    list-style: disc;
   }
   .meta li {
-    display: block;
+    display: list-item;
+    overflow-wrap: anywhere;
+  }
+  .review {
+    display: flex;
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+  }
+  /* The chip wraps inside a narrow row instead of pushing past the viewport. */
+  .review :global(.badge) {
+    white-space: normal;
     overflow-wrap: anywhere;
   }
 </style>
