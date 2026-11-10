@@ -241,4 +241,153 @@ export default {
   'learn.west.say.aspects':
     '{formed, plural, one {# aspect} other {# aspects}} formed, {lost} lost',
   'learn.west.say.more': 'and {count} more',
+
+  // The 紫微 time stack (M8.5 L6a, ADR-0097). Mechanics only: names, indexes, 干支, which star flies where. Nothing says what a palace, a star or a layer means for a person.
+  'learn.zw.title': '紫微 time stack',
+  'learn.zw.lead':
+    'Step through the layers of a 紫微 chart (大限, 小限, 流年, 流月, 流日, 流时) and see how the palaces are re-labelled and where each 四化 arrow goes. This shows how the calculation works. It says nothing about what any of it means for a person.',
+  'learn.zw.sandbox':
+    'Sandbox: an invented person born in an invented place ({place}). Nothing here is a real person. What is typed here is sent only to this app’s own server, to be calculated, and is stored nowhere.',
+  'learn.zw.sample.name': 'Sample person',
+  'learn.zw.sample.place': 'Sampleton',
+  'learn.zw.sample.note':
+    'A fixed, fictional person born in {place}. Change any field to try another birth. A missing field blocks the view; nothing is guessed.',
+  'learn.zw.h.birth': 'Birth',
+  'learn.zw.h.clock': 'Scene clock',
+  'learn.zw.h.step': 'Step size',
+  'learn.zw.h.layers': 'Layer',
+  'learn.zw.h.units': 'Units',
+  'learn.zw.h.chart': 'Palaces',
+  'learn.zw.h.table': 'The same facts as a table',
+  'learn.zw.h.notes': 'Notes',
+
+  'learn.zw.birth.legend': 'Birth of the {name}',
+  'learn.zw.birth.date': 'Birth date',
+  'learn.zw.birth.dateRange': 'Enter a date from {from} to {to}.',
+  'learn.zw.birth.shichen': 'Birth double-hour (时辰)',
+  'learn.zw.birth.unknown': 'Not known',
+  'learn.zw.birth.gender': 'Gender used for the calculation',
+  'learn.zw.birth.female': 'Female',
+  'learn.zw.birth.male': 'Male',
+  'learn.zw.birth.zone': 'Time zone of the birth clock',
+  'learn.zw.birth.lat': 'Birth place: latitude',
+  'learn.zw.birth.lon': 'Birth place: longitude',
+  'learn.zw.birth.placeHint': 'Used only when the true solar time option is on.',
+  'learn.zw.asof.label': 'Clock the layers are read on',
+  'learn.zw.asof.viewer': 'This device’s clock ({zone})',
+  'learn.zw.asof.birth': 'Clock of the birth zone ({zone})',
+  'learn.zw.live.note':
+    'The stack opens at day steps and follows the clock from the double-hour step down, until a control is taken hold of. Freeze keeps this moment in the link.',
+  'learn.zw.fine.clockOnly':
+    'These two layers read the civil clock only: no sunrise, sunset or latitude enters, and the true solar time option is not applied to them.',
+  'learn.zw.fine.finer': '流秒 is finer than any recorded birth minute.',
+
+  // The layer bar. The Chinese name leads; the gloss in words is literal.
+  'learn.zw.bar.label': 'Layer of the chart',
+  'learn.zw.bar.help':
+    'Left and Right choose the previous or next layer. Home and End go to the first and the last.',
+  'learn.zw.layer.decadal': '大限 (decade)',
+  'learn.zw.layer.age': '小限 (age)',
+  'learn.zw.layer.yearly': '流年 (year)',
+  'learn.zw.layer.monthly': '流月 (month)',
+  'learn.zw.layer.daily': '流日 (day)',
+  'learn.zw.layer.hourly': '流时 (double-hour)',
+  'learn.zw.layer.liu_fen': '流分 (10-minute slice)',
+  'learn.zw.layer.liu_miao': '流秒 (50-second slice)',
+  'learn.zw.layer.liu_fen.name': '流分',
+  'learn.zw.layer.liu_miao.name': '流秒',
+
+  // The scrubbers.
+  'learn.zw.scrub.group': 'Unit scrubbers',
+  'learn.zw.scrub.decadal': '大限 (by age range)',
+  'learn.zw.scrub.yearly': '流年 (by lunar year)',
+  'learn.zw.scrub.monthly': '流月 (by lunar month)',
+  'learn.zw.scrub.daily': '流日 (by day)',
+  'learn.zw.scrub.hourly': '流时 (by double-hour)',
+  'learn.zw.step.decadal': '1 decade',
+  'learn.zw.step.yearly': '1 year',
+  'learn.zw.step.monthly': '1 month',
+  'learn.zw.step.daily': '1 day',
+  'learn.zw.step.hourly': '1 double-hour',
+  'learn.zw.step.slice': '1 slice',
+  'learn.zw.page': 'the unit one list up',
+  'learn.zw.keys':
+    'Left and Right move one unit. Page Up and Page Down move the unit one list up (the next or previous year while stepping months). Home and End go to the ends of the list. Play steps forward and stops at the end.',
+  'learn.zw.speed': 'Play speed',
+  'learn.zw.unit.childhood': '童限, age {age}, {ganzhi}',
+  'learn.zw.unit.decadal': '大限, ages {from} to {to}, {ganzhi}',
+  'learn.zw.unit.yearly': 'Year {year}, age {age}, {ganzhi}',
+  'learn.zw.unit.monthly': 'Month {month}, {ganzhi}{part}',
+  'learn.zw.unit.monthlyLeap': 'Leap month {month}, {ganzhi}{part}',
+  'learn.zw.unit.first': ' (first part, days {from} to {to})',
+  'learn.zw.unit.second': ' (second part, days {from} to {to})',
+  'learn.zw.unit.daily': 'Day {day}, {date}, {ganzhi}',
+  'learn.zw.unit.hourly': 'Double-hour {branch}, {ganzhi}',
+  'learn.zw.unit.hourlyLate': 'Late double-hour {branch}, {ganzhi}',
+  'learn.zw.unit.slice': 'Slice {n} of {count}, {branch}, from {from} to {to}',
+
+  // The picture and its twin.
+  'learn.zw.none': 'none',
+  'learn.zw.mark':
+    '{role}, {ganzhi} (natal {natal}). Stars: {stars}. Flowing stars: {flowing}. 四化: {hua}.',
+  'learn.zw.fig.caption': 'Palaces of the layer chosen',
+  'learn.zw.fig.note':
+    'Calculation only: the picture shows which role, star and 四化 each palace holds in this layer. It does not say what any of it means.',
+  'learn.zw.table.head': 'Layer {layer}: {name}, {ganzhi}. Its 命宫 is the palace {palace}.',
+  'learn.zw.table.palaces': 'Palaces in the layer',
+  'learn.zw.table.arrows': 'The four 四化 arrows, in order',
+  'learn.zw.table.origin': '(命宫 of the layer)',
+  'learn.zw.table.place': '{ganzhi} ({role})',
+  'learn.zw.table.absent': 'the chart has no such star',
+  'learn.zw.table.self': 'the same palace ({place})',
+  'learn.zw.col.role': 'Role in this layer',
+  'learn.zw.col.palace': 'Palace',
+  'learn.zw.col.natal': 'Natal role',
+  'learn.zw.col.stars': 'Stars',
+  'learn.zw.col.flowing': 'Flowing stars (流耀)',
+  'learn.zw.col.hua': '四化 landing here',
+  'learn.zw.col.n': 'No.',
+  'learn.zw.col.kind': '四化',
+  'learn.zw.col.star': 'Star',
+  'learn.zw.col.from': 'From',
+  'learn.zw.col.to': 'To',
+  'learn.zw.outside': '{layer} does not exist at this moment.',
+  'learn.zw.outside.before': 'The clock is before the birth: the stack starts at the first unit.',
+  'learn.zw.outside.after':
+    'The clock is after the last year of the chart: the stack starts at the last unit.',
+  'learn.zw.loading': 'Loading the layers.',
+
+  // Errors and options.
+  'learn.zw.err.offline':
+    'The server could not be reached. The stack needs it to calculate; nothing is stored here.',
+  'learn.zw.err.rate': 'Too many requests. Waiting {seconds} seconds.',
+  'learn.zw.err.retry': 'Try again',
+  'learn.zw.err.other': 'The server could not answer ({code}).',
+  'learn.zw.err.BIRTH_TIME_UNKNOWN': 'A 紫微 chart needs the birth double-hour. None is guessed.',
+  'learn.zw.err.DATE_OUT_OF_RANGE': 'The calculation cannot read this date.',
+  'learn.zw.err.GENDER_REQUIRED': 'A gender is needed for the calculation.',
+  'learn.zw.err.LONGITUDE_REQUIRED':
+    'The true solar time option is on: enter the birth place (latitude and longitude).',
+  'learn.zw.err.OPTION_INVALID': 'The request was not understood.',
+  'learn.zw.options.label': 'Options in use',
+  'learn.zw.options.line':
+    'school {school}; 四化 table {table}; brightness table {brightness}; chart-data pack {pack}; layers read on the clock of {zone}',
+  'learn.zw.options.builtIn': 'built in',
+  'learn.zw.options.libraryTable': 'the library’s own',
+  'learn.zw.options.libraryBrightness': 'the library’s own',
+  'learn.zw.options.fixLeap':
+    'The leap-month option follows the calculation library: it changes the natal chart and the month list, while the 流月 moves at the 16th of a leap month either way.',
+
+  // The sentence of a stop or a live change (one per stop; at most one a minute while live).
+  'learn.zw.say.layer': '{layer}: {ganzhi}; its 命宫 is the palace {palace}. 四化 stars: {hua}.',
+  'learn.zw.say.loading': 'The layers are loading.',
+  'learn.zw.say.outside': '{layer} does not exist at this moment.',
+  // SHOULD rows: the strip of what changed, the sidereal time, the Moon's range when only the date is known.
+  'learn.west.strip': 'Since the last stop: {text}.',
+  'learn.west.strip.none':
+    'Since the last stop: no body changed sign or house, and no aspect formed or was lost.',
+  'learn.west.ramc':
+    'Local sidereal time {time}; right ascension of the Midheaven (RAMC) {angle} degrees. The houses turn with it.',
+  'learn.west.moonBand':
+    'With only the date known, the Moon moves from {from} to {to} over the day ({span} degrees).',
 } satisfies Record<string, string>;
