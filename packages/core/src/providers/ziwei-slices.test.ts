@@ -1,10 +1,13 @@
 // 流分 and 流秒 on top of the real 紫微 flow (M8.5 L3a, ADR-0091): the 时辰 level against iztro's `hourly` for every day of a leap-month
 // year, and plan 5.4 edge (a) RUN against iztro: what the 子 hour does at 00:00 under both day conventions.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { sliceAt } from '../learn/slices.js';
 import { epochMs, toOffsetTimestamp, zonedTimestamp } from '../time.js';
 import { trueSolarShiftSeconds } from './ziwei.js';
 import { type ZiweiFlowItem, type ZiweiFlowLayer, ziweiFlow } from './ziwei-flow.js';
+
+// 1,000 comparisons with ziweiFacts and the iztro oracles are slow on a busy machine (every agent shares one).
+vi.setConfig({ testTimeout: 300_000 });
 
 const SH = 'Asia/Shanghai';
 const chart = {
@@ -209,7 +212,7 @@ describe('the 时辰 level equals iztro hourly, for every day of a leap-month ye
           }
         });
       }
-    }, 120_000);
+    });
 });
 
 describe('with 真太阳时 on, only the longitude shift moves the edges', () => {

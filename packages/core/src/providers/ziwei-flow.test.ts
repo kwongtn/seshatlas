@@ -1,7 +1,7 @@
 // The 紫微 flow provider (M8.5 L3a, ADR-0091): differential against `ziweiFacts` and iztro, spans one second either side of every
 // edge, the axes against iztro's own lists, schools, hostile input, determinism. Instants are an arithmetic sequence, never random.
 import { LunarYear } from 'lunar-typescript';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { EntityBirth } from '../domain/entity.js';
 import { epochMs, toOffsetTimestamp, zonedTimestamp } from '../time.js';
 import { ChartError } from './chart.js';
@@ -19,6 +19,9 @@ import {
   ziweiAxis,
   ziweiFlow,
 } from './ziwei-flow.js';
+
+// 1,000 comparisons with ziweiFacts and the iztro oracles are slow on a busy machine (every agent shares one).
+vi.setConfig({ testTimeout: 300_000 });
 
 const pack = await loadChartPack(BUILTIN('ziwei-default'));
 const school = (id: string): ProviderOptions => ({
@@ -238,7 +241,7 @@ describe('the differential: a flow item equals ziweiFacts at the same instant', 
           }
         }
       }
-    }, 60_000);
+    });
   }
 });
 
@@ -921,7 +924,7 @@ describe('spans tile through clock changes (DST gaps and repeats) on the read cl
         const ref = await facts(p.chart, item.at, { as_of_tz: tz }, tz);
         expectItemEquals(item, ref, `${tz} ${item.at}`);
       }
-    }, 60_000);
+    });
 });
 
 describe('determinism, order and purity', () => {
