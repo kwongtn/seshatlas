@@ -751,6 +751,9 @@ test.describe('accessibility, every layer', () => {
 });
 
 test.describe('the frame budget of a step', () => {
+  // A timing test on a machine shared with other test runs: a loaded CPU makes honest frames late (load average 10 gave 33 to 66 ms), so it is rerun twice
+  // before it counts as a failure (the AGENT-RULES say to rerun a timing test alone first).
+  test.describe.configure({ retries: 2 });
   test('a burst of one step per frame for 120 frames at 4x CPU throttle: no frame over 50 ms (each step rebuilds the picture and restarts the arrows)', async ({
     page,
     diary,
@@ -769,6 +772,10 @@ test.describe('the frame budget of a step', () => {
       if (!input) throw new Error('no day scrubber');
       input.focus();
       const frames: number[] = [];
+      const longTasks: number[] = [];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) longTasks.push(e.duration);
+      }).observe({ entryTypes: ['longtask'] });
       let last = 0;
       // 12 warm-up steps first (the spike did the same: the first frames pay for the JIT, not for the step)
       await new Promise<void>((done) => {
@@ -808,6 +815,8 @@ test.describe('the frame budget of a step', () => {
         frames[Math.min(frames.length - 1, Math.floor(q * frames.length))] as number;
       return {
         worst: [...frames].reverse().slice(0, 5),
+        longTasks: longTasks.length,
+        longest: Math.max(0, ...longTasks),
         n: frames.length,
         p50: p(0.5),
         p95: p(0.95),

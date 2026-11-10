@@ -69,7 +69,7 @@ export const spanMs = (u: { from: string; to: string }) => ({
  * The index of the unit holding the instant `ms`; the first or the last unit when it lies before or after the whole list (a month of a
  * year that begins a little after the 流年 does); -1 for an empty list. The lists tile their parent, so at most one holds it.
  */
-export function pick(units: readonly { from: string; to: string }[], ms: number): number {
+export function unitHolding(units: readonly { from: string; to: string }[], ms: number): number {
   if (units.length === 0) return -1;
   const at = units.findIndex((u) => {
     const s = spanMs(u);

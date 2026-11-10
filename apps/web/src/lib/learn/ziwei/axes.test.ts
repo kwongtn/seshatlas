@@ -14,9 +14,9 @@ import {
   depthOf,
   LEVEL_UNIT,
   LEVELS,
-  pick,
   specFor,
   unitFromKey,
+  unitHolding,
   unitKey,
   within,
 } from './axes.js';
@@ -29,7 +29,7 @@ describe('the lists tile their parent and the instant is in exactly one unit', (
   it('years of a decade, months of a lunar year with the 闰月, days of a month, 时辰 of a day', async () => {
     const decadal = await ziweiAxis(chart, { layer: 'decadal' }, opts);
     const at = epochMs('2023-04-01T12:00:00+08:00');
-    const di = pick(decadal.units, at);
+    const di = unitHolding(decadal.units, at);
     const decade = decadal.units[di];
     expect(decade && covers(decadal.units, at)).toBe(true);
     const yearly = await ziweiAxis(
@@ -37,7 +37,7 @@ describe('the lists tile their parent and the instant is in exactly one unit', (
       specFor('yearly', decade as AnyUnit) as { layer: 'yearly'; decadal: number },
       opts,
     );
-    const yi = pick(yearly.units, at);
+    const yi = unitHolding(yearly.units, at);
     const year = yearly.units[yi] as YearlyUnit;
     expect(year.year).toBe(2023);
     const monthly = await ziweiAxis(
@@ -47,7 +47,7 @@ describe('the lists tile their parent and the instant is in exactly one unit', (
     );
     expect(monthly.units).toHaveLength(14);
     const first = monthly.units.findIndex((m) => m.is_leap && m.part === 'first');
-    expect(pick(monthly.units, epochMs(monthly.units[first]?.from as string))).toBe(first);
+    expect(unitHolding(monthly.units, epochMs(monthly.units[first]?.from as string))).toBe(first);
     // each instant is inside exactly one unit: the list tiles
     for (const list of [decadal.units, yearly.units, monthly.units] as {
       from: string;
@@ -79,12 +79,12 @@ describe('the lists tile their parent and the instant is in exactly one unit', (
   it('before and after the whole list: the nearest end (never -1), and `covers` says it is outside', async () => {
     const decadal = await ziweiAxis(chart, { layer: 'decadal' }, opts);
     const first = epochMs(decadal.units[0]?.from as string);
-    expect(pick(decadal.units, first - 1)).toBe(0);
-    expect(pick(decadal.units, epochMs('2300-01-01T00:00:00+08:00'))).toBe(
+    expect(unitHolding(decadal.units, first - 1)).toBe(0);
+    expect(unitHolding(decadal.units, epochMs('2300-01-01T00:00:00+08:00'))).toBe(
       decadal.units.length - 1,
     );
     expect(covers(decadal.units, first - 1)).toBe(false);
-    expect(pick([], 5)).toBe(-1);
+    expect(unitHolding([], 5)).toBe(-1);
   }, 60_000);
 });
 

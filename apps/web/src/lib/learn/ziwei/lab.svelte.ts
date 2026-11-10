@@ -45,10 +45,10 @@ import {
   LEVELS,
   type Level,
   type Lists,
-  pick,
   spanMs,
   specFor,
   specKey,
+  unitHolding,
   within,
 } from './axes.js';
 import { type LayerFacts, layerFacts } from './facts.js';
@@ -270,13 +270,13 @@ export class ZiweiLab {
             const kept = this.#lastLists[rest];
             if (!kept) break;
             lists[rest] = kept;
-            selected[rest] = pick(kept, ms);
+            selected[rest] = unitHolding(kept, ms);
           }
           return { lists: lists as Lists, selected, missing: spec };
         }
         const all = (axis as { units: AnyUnit[] }).units;
         const units = level === 'daily' && parent ? within(all as never[], parent) : all;
-        const at = pick(units, ms);
+        const at = unitHolding(units, ms);
         lists[level] = units;
         selected[level] = at;
         parent = units[at];

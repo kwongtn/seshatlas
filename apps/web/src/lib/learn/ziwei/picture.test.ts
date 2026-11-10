@@ -18,9 +18,10 @@ import {
   ZIWEI_STRINGS_EN,
 } from '@seshatlas/core/chartviz';
 import { describe, expect, it } from 'vitest';
+import en from '../../i18n/en/learn.js';
 import { arrowShapes, arrowsSvg } from './arrows.js';
 import { layerFacts } from './facts.js';
-import { FLOW_LAYERS, type LayerId, PERIOD_OF } from './layers.js';
+import { FLOW_LAYERS, isSliceLayer, type LayerId, PERIOD_OF } from './layers.js';
 import { type ResolvedLayer, resolveLayer, scenePayload } from './payload.js';
 import { realFlow } from './test-data.js';
 
@@ -152,10 +153,28 @@ describe('golden files: each layer at a fixed state, with the four arrows whole 
       expect(stack(id).scene).toEqual(scene);
     });
   }
-  it('the sub-layers say, in their own caption, that they are an extension by analogy (the note travels with the rule)', () => {
-    expect(sliceName('liu_fen')).toBe('流分');
-    const rule = slices.map((s) => s.layer);
-    expect(rule).toEqual(['liu_fen', 'liu_miao']);
+  for (const id of ALL) {
+    it(`${id}: the table twin as text, with the note on the sub-layers`, async () => {
+      const { facts, layer } = stack(id);
+      const lines = [
+        `layer ${id}: ${layer.name} ${layer.heavenlyStem}${layer.earthlyBranch}, 命宫 in palace ${layer.index}`,
+        ...(isSliceLayer(id) ? [`note: ${en['learn.gran.extensionNote']}`] : []),
+        ...facts.palaces.map(
+          (p) =>
+            `${p.role}${p.origin ? ' *' : ''} | ${p.ganzhi} | ${p.natalRole} | ${p.stars.join('、')} | ${p.flowing.join('、')} | ${p.hua.map((h) => `${h.n} ${h.kind} ${h.star}`).join('; ')}`,
+        ),
+        ...facts.arrows.map(
+          (a) =>
+            `${a.n} ${a.kind} ${a.star}: ${a.from.ganzhi} -> ${a.to ? a.to.ganzhi : 'absent'}${a.self ? ' (self)' : ''}`,
+        ),
+      ];
+      await expect(`${lines.join('\n')}\n`).toMatchFileSnapshot(
+        join(GOLDEN, `m85-ziwei-${id}.table.txt`),
+      );
+    });
+  }
+  it('the sub-layers are the two slices of sliceAt', () => {
+    expect(slices.map((s) => s.layer)).toEqual(['liu_fen', 'liu_miao']);
   });
 });
 
