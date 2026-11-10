@@ -909,6 +909,8 @@ describe('flow: the items are what the providers return, through the route', () 
       );
       const item = res.flow.items[n];
       const hs = want.horoscope;
+      // The natal chart travels with the layers (ADR-0097): the astrolabe of the same ziweiFacts call, whatever the instant.
+      expect(res.flow.natal, `natal at ${at}`).toEqual(want.astrolabe);
       for (const layer of ['decadal', 'yearly', 'monthly', 'daily', 'hourly'] as const) {
         const got = item?.[layer];
         const ref = hs?.[layer];
@@ -1081,6 +1083,20 @@ describe('determinism and the cache', () => {
     } finally {
       await other.close();
     }
+  });
+
+  it('a 紫微 flow, natal chart included, is the same bytes from the cache, and the strict response accepts it', async () => {
+    const body = {
+      chart: 'ziwei',
+      birth: { date: '1990-05-17', time: '09:30', tz: 'Asia/Kuala_Lumpur' },
+      gender: 'female',
+      at: ['2024-02-10T20:15:00+08:00'],
+    };
+    const first = await c.post(FLOW, body);
+    const text = await first.text();
+    expect(LearnFlow.safeParse(JSON.parse(text)).success).toBe(true);
+    expect(JSON.parse(text).flow.natal.palaces).toHaveLength(12);
+    expect(await (await c.post(FLOW, body)).text()).toBe(text);
   });
 
   it('a repeat is answered from the LRU without asking the ephemeris again', async () => {

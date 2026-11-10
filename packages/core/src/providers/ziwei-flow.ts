@@ -129,6 +129,12 @@ export type ZiweiFlow = {
   mutagen_table: NonNullable<ZiweiPayload['mutagen_table']>;
   /** What the pure 流分/流秒 function (`sliceAt`, `learn/slices.ts`) needs: the role names, the 四化 per stem, the natal 命宫. */
   slice_tables: Required<SliceTables>;
+  /**
+   * The natal chart the items are layers of: the `astrolabe` of the `ziweiFacts` payload at the birth, unchanged. With `options`,
+   * `birth`, `gender_used`, `mutagen_table` and `chart_data` of this object and one item's layer as `horoscope[layer]`, it is the
+   * payload the 紫微 picture draws (M8.5 L6a, ADR-0097); the browser has no iztro to make it.
+   */
+  natal: ZiweiPayload['astrolabe'];
   items: ZiweiFlowItem[];
   chart_data?: ZiweiPayload['chart_data'];
 };
@@ -703,6 +709,7 @@ export async function ziweiFlow(
     gender_used: payload.gender_used,
     mutagen_table: table,
     slice_tables: { roles: natal.roles, mutagen, natal_ming: natal.soul },
+    natal: payload.astrolabe,
     items,
     ...(payload.chart_data && { chart_data: payload.chart_data }),
   };

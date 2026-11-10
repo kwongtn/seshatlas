@@ -2,6 +2,7 @@
 // edge, the axes against iztro's own lists, schools, hostile input, determinism. Instants are an arithmetic sequence, never random.
 import { LunarYear } from 'lunar-typescript';
 import { describe, expect, it, vi } from 'vitest';
+import { buildZiweiScene, ZIWEI_PERIODS, ZIWEI_STRINGS_EN } from '../chartviz/ziwei.js';
 import type { EntityBirth } from '../domain/entity.js';
 import { epochMs, toOffsetTimestamp, zonedTimestamp } from '../time.js';
 import { ChartError } from './chart.js';
@@ -257,6 +258,7 @@ describe('the item at an instant, field by field', () => {
         'items',
         'library',
         'mutagen_table',
+        'natal',
         'options',
         'slice_tables',
       ].sort(),
@@ -925,6 +927,60 @@ describe('spans tile through clock changes (DST gaps and repeats) on the read cl
         expectItemEquals(item, ref, `${tz} ${item.at}`);
       }
     });
+});
+
+describe('the natal chart the layers belong to (M8.5 L6a, ADR-0097)', () => {
+  for (const p of PEOPLE) {
+    it(`${p.name}: \`natal\` is the astrolabe of ziweiFacts, whatever the instants and the read zone`, async () => {
+      const at = sequence(p, 3, STEP);
+      const flow = await ziweiFlow(p.chart, at, p.opts);
+      const first = must(at[0]);
+      const reference = (await facts(p.chart, first, p.opts, p.readTz)).astrolabe;
+      expect(flow.natal).toEqual(reference);
+      // The astrolabe does not depend on the instants asked for (nor on the zone they are read in): same bytes for other ones.
+      const other = await ziweiFlow(p.chart, [must(at[2])], { ...p.opts, as_of_tz: NY });
+      expect(JSON.stringify(other.natal)).toBe(JSON.stringify(flow.natal));
+      expect(JSON.parse(JSON.stringify(flow.natal))).toEqual(flow.natal);
+    });
+  }
+
+  it('is all the picture needs: the flow head, the natal chart and one item make the scene ziweiFacts makes, for every period', async () => {
+    for (const p of [must(PEOPLE[0]), must(PEOPLE[1]), must(PEOPLE[5]), must(PEOPLE[7])]) {
+      const at = sequence(p, 4, STEP);
+      const flow = await ziweiFlow(p.chart, at, p.opts);
+      for (const item of flow.items) {
+        const reference = await facts(p.chart, item.at, p.opts, p.readTz);
+        const { as_of_tz: _zone, ...options } = flow.options;
+        const assembled = {
+          library: flow.library,
+          options,
+          as_of: reference.as_of,
+          birth: flow.birth,
+          gender_used: flow.gender_used,
+          astrolabe: flow.natal,
+          horoscope: {
+            lunarDate: item.lunarDate,
+            solarDate: item.solarDate,
+            decadal: item.decadal,
+            age: item.age,
+            yearly: item.yearly,
+            monthly: item.monthly,
+            daily: item.daily,
+            hourly: item.hourly,
+          },
+          mutagen_table: flow.mutagen_table,
+          ...(flow.chart_data && { chart_data: flow.chart_data }),
+        } as unknown as ZiweiPayload;
+        for (const period of ZIWEI_PERIODS) {
+          const build = (payload: ZiweiPayload) =>
+            buildZiweiScene(payload, { strings: ZIWEI_STRINGS_EN, period });
+          expect(JSON.stringify(build(assembled)), `${p.name} ${item.at} ${period}`).toBe(
+            JSON.stringify(build(reference)),
+          );
+        }
+      }
+    }
+  });
 });
 
 describe('determinism, order and purity', () => {
