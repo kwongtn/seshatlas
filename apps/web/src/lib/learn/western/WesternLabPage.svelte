@@ -8,6 +8,7 @@
   import { chartLang, chartT } from '../../charts/language.js';
   import Button from '../../components/Button.svelte';
   import Page from '../../components/Page.svelte';
+  import Hint from '../../help/Hint.svelte';
   import { type MessageKey, t } from '../../i18n/index.svelte.js';
   import ClockReadout from '../ClockReadout.svelte';
   import { type Clock, realClock } from '../clock.js';
@@ -15,12 +16,13 @@
   import LiveControls from '../LiveControls.svelte';
   import LiveRegion from '../LiveRegion.svelte';
   import ReduceMotionSwitch from '../ReduceMotionSwitch.svelte';
+  import { SAMPLE_PLACE } from '../sandbox.js';
+  import type { WesternBirth } from '../shell/person.js';
   import type { Visibility } from '../visibility.js';
   import LabControls from './LabControls.svelte';
   import LabWheel from './LabWheel.svelte';
   import { type ChartSettings, WesternLab } from './lab.svelte.js';
   import ReadoutTables from './ReadoutTables.svelte';
-  import { SAMPLE_PLACE } from './sandbox.js';
   import { type FetchError, fetchWindow, type WindowFetcher } from './window-client.js';
   import { clockText, offsetAt, offsetText } from './zone.js';
 
@@ -36,6 +38,10 @@
     visibility?: Visibility;
     viewerZone?: string | undefined;
     chartSettings?: () => ChartSettings | undefined;
+    /** A loaded person's birth in place of the sandbox (the shell reads it into memory); the lab reads it once, at open. */
+    birth?: WesternBirth | undefined;
+    /** The tab title when it is not the lab's name (the shell names a loaded person there unless the name is hidden). */
+    docTitle?: string | undefined;
   }
   let {
     hash = '',
@@ -46,6 +52,8 @@
     visibility,
     viewerZone: viewer,
     chartSettings,
+    birth,
+    docTitle,
   }: Props = $props();
 
   const uid = $props.id();
@@ -65,6 +73,7 @@
         ...(visibility ? { visibility } : {}),
         ...(viewer !== undefined ? { viewerZone: viewer } : {}),
         ...(chartSettings ? { chartSettings } : {}),
+        ...(birth ? { birth } : {}),
       }),
   );
 
@@ -108,7 +117,7 @@
   });
 
   // ---- clocks
-  const placeName = SAMPLE_PLACE.name;
+  const placeName = $derived(birth ? t('learn.shell.person.placeLabel') : SAMPLE_PLACE.name);
   const placeClock = $derived(
     t(lab.whatIf ? 'learn.west.clock.placeWhatIf' : 'learn.west.clock.place', {
       time: clockText(lab.rule, lab.scene.value),
@@ -150,8 +159,10 @@
   const unavailable = $derived(lab.view?.unavailable ?? []);
 </script>
 
-<Page title={t('learn.west.title')} lead={t('learn.west.lead')} width="wide">
-  <p class="sandbox" role="note">{t('learn.west.sandbox', { place: placeName })}</p>
+<Page title={t('learn.west.title')} {docTitle} lead={t('learn.west.lead')} width="wide">
+  <p class="sandbox" role="note">
+    {birth ? t('learn.shell.person.labNote') : t('learn.west.sandbox', { place: placeName })}
+  </p>
 
   <section class="block" aria-labelledby="{uid}-clocks">
     <h2 id="{uid}-clocks">{t('learn.west.h.clocks')}</h2>
@@ -167,7 +178,7 @@
       scene={lab.scene}
       onfreeze={() => undefined /* the page learns of the mode from the scene (below) and writes the fragment */}
       onread={() => { const s = lab.summary(); if (s) lab.announcer.read(s); }} />
-    <p class="line">{t('learn.west.live.note')}</p>
+    <p class="line">{t('learn.west.live.note')} <Hint term="app:learn-live" subject="chart" /></p>
     <ReduceMotionSwitch motion={lab.motion} />
   </section>
 

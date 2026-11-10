@@ -4,12 +4,16 @@
   import type { Snippet } from 'svelte';
   import Hint from '../help/Hint.svelte';
 
-  let { term, children }: { term: string; children: Snippet } = $props();
+  let {
+    term,
+    subject,
+    children,
+  }: { term: string; subject?: 'cards' | 'chart' | undefined; children: Snippet } = $props();
 </script>
 
 <div class="titled">
   {@render children()}
-  <Hint {term} />
+  <Hint {term} {subject} />
 </div>
 
 <style>

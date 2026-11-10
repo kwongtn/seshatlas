@@ -6,6 +6,7 @@ import { epochMs } from '@seshatlas/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadArea } from '../../i18n/index.svelte.js';
 import { FakeClock } from '../fake-clock.js';
+import type { BaziBirth } from '../sandbox.js';
 import { manualVisibility } from '../visibility.js';
 import { AHEAD_MS, BaziLab } from './lab.svelte.js';
 import type { Level, Unit } from './spans.js';
@@ -26,6 +27,7 @@ function open(
     viewer?: string | undefined;
     server?: ReturnType<typeof fakeServer>;
     write?: (h: string) => void;
+    birth?: BaziBirth;
   } = {},
 ) {
   const clock = new FakeClock(opts.start ?? T0);
@@ -38,6 +40,7 @@ function open(
     viewerZone: 'viewer' in opts ? opts.viewer : 'Asia/Shanghai',
     hash: opts.hash ?? '',
     ...(opts.write ? { writeFragment: opts.write } : {}),
+    ...(opts.birth ? { birth: opts.birth } : {}),
   });
   return { clock, server, visibility, lab };
 }
@@ -534,5 +537,58 @@ describe('the fragment', () => {
     expect(lab.unit).toBe('day');
     const b = open({ hash: '#garbage' });
     expect(b.lab.unit).toBe('day');
+  });
+});
+
+describe('a loaded person (the shell reads a stored birth into memory)', () => {
+  const BIRTH: BaziBirth = {
+    date: '1987-11-17',
+    time: '05:43',
+    gender: 'male',
+    tz: 'Asia/Shanghai',
+    place: { lat: 13.4567, lon: 101.7654 },
+  };
+
+  it('asks about the stored birth', async () => {
+    const { lab, server } = open({ birth: BIRTH });
+    await lab.whenIdle();
+    expect(lab.error).toBeUndefined();
+    expect(server.log[0]).toMatchObject({
+      chart: 'bazi',
+      birth: { date: '1987-11-17', time: '05:43', tz: 'Asia/Shanghai' },
+      gender: 'male',
+    });
+  });
+
+  it('the birth is not in the fragment, however it is edited, and a fragment in the address is not read as a birth', async () => {
+    const written: string[] = [];
+    const { lab } = open({
+      birth: BIRTH,
+      write: (h) => written.push(h),
+      hash: '#s=1&lab=bazi&c.bd=7378&c.bt=510&c.bg=0&c.blat=30&c.blon=120&zone=Asia/Shanghai',
+    });
+    expect(lab.birth.date).toBe('1987-11-17');
+    expect(lab.birth.time).toBe('05:43');
+    await lab.whenIdle();
+    lab.setBirth({ time: '06:10' });
+    lab.setBirth({ gender: 'female' });
+    lab.scene.pause();
+    lab.modeChanged();
+    expect(written.length).toBeGreaterThan(0);
+    for (const h of written) {
+      expect(h, h).toMatch(/^#s=1&lab=bazi/);
+      expect(h).not.toMatch(/c\.|zone|at=|13\.4567|101\.7654|1987|05:43|06:10/);
+    }
+  });
+
+  it('no time means no hour pillar, said in words; no gender blocks the view and asks nothing', async () => {
+    const noTime = open({ birth: { ...BIRTH, time: null } });
+    await noTime.lab.whenIdle();
+    expect(noTime.lab.known.time).toBe(false);
+    expect(noTime.server.log[0]?.birth).not.toHaveProperty('time');
+    const noGender = open({ birth: { ...BIRTH, gender: null } });
+    await noGender.lab.whenIdle();
+    expect(noGender.lab.blocked).toBeTruthy();
+    expect(noGender.server.log).toEqual([]);
   });
 });

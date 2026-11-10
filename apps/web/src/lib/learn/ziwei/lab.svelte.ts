@@ -29,6 +29,15 @@ import {
 } from '../granularity.js';
 import { type Motion, motion as sharedMotion } from '../motion.svelte.js';
 import {
+  BIRTH_YEAR_MAX,
+  BIRTH_YEAR_MIN,
+  type ZiweiBirth as BirthInput,
+  type Gender,
+  SHICHEN_TIME,
+  sampleZiweiBirth as sampleBirth,
+  timeOk,
+} from '../sandbox.js';
+import {
   type ControlBounds,
   createFragmentWriter,
   decodeScene,
@@ -62,14 +71,6 @@ import {
   UNIT_OF_LAYER,
 } from './layers.js';
 import { type Resolution, type ResolvedLayer, resolveLayer, scenePayload } from './payload.js';
-import {
-  BIRTH_YEAR_MAX,
-  BIRTH_YEAR_MIN,
-  type BirthInput,
-  type Gender,
-  SHICHEN_TIME,
-  sampleBirth,
-} from './sample.js';
 import { clockOf, slicesAt, startOfSlice } from './slices.js';
 
 const HOUR_MS = 3_600_000;
@@ -127,6 +128,8 @@ export interface ZiweiLabDeps {
   hash?: string;
   /** Writes the fragment without a navigation (SvelteKit's `replaceState`). */
   writeFragment?: (hash: string) => void;
+  /** A loaded person's birth in place of the sandbox person's (the shell reads it into memory; plan 8). The fragment then carries no birth. */
+  birth?: BirthInput | undefined;
 }
 
 interface Entry {
@@ -202,7 +205,9 @@ export class ZiweiLab {
 
     const state = decodeScene(deps.hash ?? '', BOUNDS);
     const mine = state?.lab === 'ziwei' ? state : undefined;
-    if (mine) this.#restore(mine);
+    if (deps.birth)
+      this.birth = { ...deps.birth, place: deps.birth.place ? { ...deps.birth.place } : null };
+    if (mine) this.#restore(mine, deps.birth !== undefined);
     this.scene = new SceneTime({
       clock: deps.clock,
       ...(deps.visibility ? { visibility: deps.visibility } : {}),
@@ -443,7 +448,12 @@ export class ZiweiLab {
   }
 
   setBirth(patch: Partial<BirthInput>): void {
-    this.birth = { ...this.birth, ...patch };
+    // A new 时辰 replaces the clock time a loaded person came with.
+    this.birth = {
+      ...this.birth,
+      ...patch,
+      ...('shichen' in patch && !('time' in patch) ? { time: null } : {}),
+    };
     this.#reset();
     this.#changed();
   }
@@ -561,13 +571,15 @@ export class ZiweiLab {
     this.playing = undefined;
   }
 
-  #restore(s: SceneState): void {
+  #restore(s: SceneState, personLoaded = false): void {
     if (s.unit) this.unit = s.unit;
     if (s.extension) this.extension = true;
     this.unit = fallbackUnit(this.unit, this.extension);
     this.layerId = isLayerId(s.layer)
       ? layerFallback(s.layer, this.extension)
       : LAYER_OF_UNIT[this.unit];
+    // A loaded person's birth is never read back from a link.
+    if (personLoaded) return;
     const c = s.controls ?? {};
     const date = typeof c.bd === 'number' ? formatIsoDate(c.bd) : undefined;
     if (date && /^\d{4}-/.test(date)) this.birth.date = date;
@@ -590,15 +602,19 @@ export class ZiweiLab {
       controls.blat = b.place.lat;
       controls.blon = b.place.lon;
     }
-    this.#writer.update({
-      lab: 'ziwei',
-      time: this.scene.mode === 'live' ? { kind: 'live' } : { kind: 'fixed', at: this.scene.value },
-      unit: this.unit,
-      extension: this.extension,
-      zone: this.asOfTz,
-      layer: this.layerId,
-      controls,
-    });
+    this.#writer.update(
+      {
+        lab: 'ziwei',
+        time:
+          this.scene.mode === 'live' ? { kind: 'live' } : { kind: 'fixed', at: this.scene.value },
+        unit: this.unit,
+        extension: this.extension,
+        zone: this.asOfTz,
+        layer: this.layerId,
+        controls,
+      },
+      { personLoaded: this.#deps.birth !== undefined },
+    );
   }
 
   /** Called by the page after Freeze this moment. */
@@ -621,7 +637,7 @@ export class ZiweiLab {
       chart: 'ziwei',
       birth: {
         date: b.date,
-        time: SHICHEN_TIME[b.shichen] ?? '00:00',
+        time: b.time && timeOk(b.time) ? b.time : (SHICHEN_TIME[b.shichen] ?? '00:00'),
         tz: b.tz,
         ...(b.place ? { place: b.place } : {}),
       },

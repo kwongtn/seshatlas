@@ -100,6 +100,12 @@
       match: (p) => p.startsWith('/library') || p.startsWith('/cards'),
     },
     {
+      href: resolve('/learn'),
+      label: t('nav.learn'),
+      icon: 'dial',
+      match: (p) => p.startsWith('/learn'),
+    },
+    {
       href: resolve('/settings'),
       label: t('nav.settings'),
       icon: 'sliders',

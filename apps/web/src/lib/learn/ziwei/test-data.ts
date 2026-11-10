@@ -11,8 +11,8 @@ import {
   ziweiFlow,
   zonedTimestamp,
 } from '@seshatlas/core';
+import { SHICHEN_TIME } from '../sandbox.js';
 import type { FlowFetcher } from './flow-client.js';
-import { SHICHEN_TIME } from './sample.js';
 
 /** The zone the fake server uses as the person's own (`chart.tz`); the lab always sends `as_of_tz` explicitly. */
 export const OWNER_TZ = 'Asia/Shanghai';

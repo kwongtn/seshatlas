@@ -5,6 +5,7 @@ import { epochMs, sliceAt, toOffsetTimestamp } from '@seshatlas/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadArea } from '../../i18n/index.svelte.js';
 import { FakeClock } from '../fake-clock.js';
+import type { ZiweiBirth } from '../sandbox.js';
 import { manualVisibility } from '../visibility.js';
 import { type AnyUnit, type LEVELS, spanMs } from './axes.js';
 import { AHEAD_MS, ZiweiLab } from './lab.svelte.js';
@@ -25,6 +26,7 @@ function open(
     viewer?: string;
     server?: ReturnType<typeof fakeServer>;
     write?: (h: string) => void;
+    birth?: ZiweiBirth;
   } = {},
 ) {
   const clock = new FakeClock(opts.start ?? T0);
@@ -37,6 +39,7 @@ function open(
     viewerZone: opts.viewer ?? 'Asia/Shanghai',
     hash: opts.hash ?? '',
     ...(opts.write ? { writeFragment: opts.write } : {}),
+    ...(opts.birth ? { birth: opts.birth } : {}),
   });
   return { clock, server, visibility, lab };
 }
@@ -608,3 +611,62 @@ describe('summary and announcements', () => {
 });
 
 void sampleBody;
+
+describe('a loaded person (the shell reads a stored birth into memory)', () => {
+  const BIRTH: ZiweiBirth = {
+    date: '1987-11-17',
+    shichen: 0,
+    time: '23:30',
+    gender: 'male',
+    tz: 'Asia/Shanghai',
+    place: { lat: 13.4567, lon: 101.7654 },
+  };
+
+  it('asks about the stored birth, with the clock time as stored: a late 子 keeps its own day', async () => {
+    const { lab, server } = open({ birth: BIRTH });
+    await lab.whenIdle();
+    expect(lab.error).toBeUndefined();
+    const sent = server.log.find((b) => b.chart === 'ziwei');
+    expect(sent?.birth).toMatchObject({ date: '1987-11-17', time: '23:30', tz: 'Asia/Shanghai' });
+    expect(sent?.gender).toBe('male');
+    expect(lab.birth.date).toBe('1987-11-17');
+  });
+
+  it('editing the 时辰 replaces the stored clock time with that 时辰, as the sandbox does', async () => {
+    const { lab, server } = open({ birth: BIRTH });
+    await lab.whenIdle();
+    lab.setBirth({ shichen: 6 });
+    await lab.whenIdle();
+    const last = [...server.log].reverse().find((b) => b.chart === 'ziwei');
+    expect(last?.birth).toMatchObject({ date: '1987-11-17', time: '12:00' });
+  });
+
+  it('the birth is not in the fragment, however it is edited, and a fragment in the address is not read as a birth', async () => {
+    const written: string[] = [];
+    const { lab } = open({
+      birth: BIRTH,
+      write: (h) => written.push(h),
+      hash: '#s=1&lab=ziwei&c.bd=7378&c.bs=4&c.bg=0&c.blat=30&c.blon=120&zone=Asia/Shanghai',
+    });
+    expect(lab.birth.date).toBe('1987-11-17');
+    expect(lab.birth.place).toEqual({ lat: 13.4567, lon: 101.7654 });
+    await lab.whenIdle();
+    lab.setBirth({ date: '1990-01-02' });
+    lab.setBirth({ gender: 'female' });
+    lab.setLayer('yearly');
+    lab.scene.pause();
+    lab.modeChanged();
+    expect(written.length).toBeGreaterThan(0);
+    for (const h of written) {
+      expect(h, h).toMatch(/^#s=1&lab=ziwei/);
+      expect(h).not.toMatch(/c\.|zone|at=|13\.4567|101\.7654|1987|1990/);
+    }
+  });
+
+  it('a date only has no 时辰: the view is blocked in words, and nothing is asked of the server', async () => {
+    const { lab, server } = open({ birth: { ...BIRTH, shichen: null, time: null } });
+    await lab.whenIdle();
+    expect(lab.blocked).toBeTruthy();
+    expect(server.log).toEqual([]);
+  });
+});

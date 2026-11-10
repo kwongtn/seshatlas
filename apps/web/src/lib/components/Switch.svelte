@@ -6,7 +6,9 @@
     checked?: boolean;
     hint?: string;
     /** A Beginner mode term (`app:...`): an (i) after the switch, outside the button (ADR-0080). */
-    help?: string;
+    help?: string | undefined;
+    /** What the (i)'s footer says it is not a reading of: the cards of a reading (default) or a chart. */
+    helpSubject?: 'cards' | 'chart' | undefined;
     disabled?: boolean;
     onchange?: (checked: boolean) => void;
   }
@@ -17,6 +19,7 @@
     checked = $bindable(false),
     hint,
     help,
+    helpSubject,
     disabled = false,
     onchange,
   }: Props = $props();
@@ -39,7 +42,7 @@
       <span class="track" aria-hidden="true"><span class="thumb"></span></span>
       <span class="text">{label}</span>
     </button>
-    {#if help}<Hint term={help} />{/if}
+    {#if help}<Hint term={help} subject={helpSubject} />{/if}
   </div>
   {#if hint}<p class="hint" id="sw-{uid}-hint">{hint}</p>{/if}
 </div>

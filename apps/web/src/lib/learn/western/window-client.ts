@@ -3,6 +3,7 @@
 // CSRF token is sent; a stale token is refreshed once. Failures come back as data, in the four kinds the lab can say in words.
 import { CSRF_HEADER, SkyWindow, type SkyWindowRequest } from '@seshatlas/core';
 import { session } from '../../api/client.svelte.js';
+import { learnLink } from '../link.svelte.js';
 
 export type FetchError =
   /** The server could not be reached (no network, the server is down). */
@@ -47,6 +48,7 @@ export const fetchWindow: WindowFetcher = async (req, signal) => {
       await session.refresh();
       res = await post(req, signal);
     }
+    learnLink.heard(true);
     if (res.status === 429) {
       const wait = Number(res.headers.get('retry-after'));
       return {
@@ -68,6 +70,7 @@ export const fetchWindow: WindowFetcher = async (req, signal) => {
       : { ok: false, error: { kind: 'server', status: res.status } };
   } catch (e) {
     if (signal.aborted) throw e;
+    learnLink.heard(false);
     return { ok: false, error: { kind: 'offline' } };
   }
 };

@@ -246,4 +246,54 @@ export default {
     'A set of timeline filters you saved under a name. It appears above the timeline, and choosing it applies the same filters again.',
   'help.app.saved-filter.body':
     'Save one with “Save filter” while filters are on. Remove it with its close button here, or in Settings, Saved filters. Removing a saved filter does not touch any reading.',
+
+  // The learners' section (M8.5 L8a, ADR-0099): words of the labs, defined as words of the app. They say what a lab word is, never what a
+  // placement, a layer or a relation means (P2). The Chinese layer names are glossed word for word.
+  'help.app.learn-sandbox.term': 'Sandbox',
+  'help.app.learn-sandbox.short':
+    'A place to move values and watch a chart change. The sample person is invented, nothing here is saved, and the numbers come from your own server.',
+  'help.app.learn-sandbox.body':
+    'The **sandbox person** and the place called Sampleton are invented. Nobody real is behind them.\n\nTyped values are sent only to your own server, to be calculated. They are not stored, not exported and not part of your record.\n\nThe labs show how a chart is worked out. They never say what a placement or a layer means.',
+
+  'help.app.learn-live.term': 'Following the clock',
+  'help.app.learn-live.short':
+    'While a lab follows the clock, its scene time moves with the real time on this device. Taking hold of any control stops that, and Follow now brings it back.',
+  'help.app.learn-live.body':
+    '“Now” is read from this device’s clock and time zone. A wrong device clock gives a wrong now.\n\nA live scene does not ask the server for every tick. It reads the numbers it already holds and asks for more only when it nears the end of them.\n\nA link to a live scene opens live at the moment it is opened. Freeze this moment fixes the scene to the instant it shows.',
+
+  'help.app.learn-ghost.term': 'Ghost chart',
+  'help.app.learn-ghost.short':
+    'The chart as it was when you committed it, drawn faintly under the live one, with a short line from each old position to its new one.',
+  'help.app.learn-ghost.body':
+    'The first chart drawn is committed for you. “Commit this chart as the ghost” makes the chart on screen the new ghost.\n\nIn the positions table a column gives how far each body has moved since the ghost, in degrees, minutes and seconds. It is a comparison of two charts from the same calculation.',
+
+  'help.app.learn-settle.term': 'Interpolated and exact numbers',
+  'help.app.learn-settle.short':
+    'While a control moves, the numbers are read between points the server calculated. A quarter of a second after it stops, the server’s own exact numbers replace them.',
+  'help.app.learn-settle.body':
+    'The server calculates the sky at fixed steps and the browser reads between them, so the chart can move smoothly. Against the server’s own numbers the difference is under a thousandth of a degree for bodies and under two thousandths for the angles and house cusps.\n\nThe tag above the tables says which kind is shown.',
+
+  'help.app.learn-what-if-offset.term': 'What-if UTC offset',
+  'help.app.learn-what-if-offset.short':
+    'A teaching mode that replaces the time zone with a fixed offset from UTC, so you can see how the same clock reading becomes a different moment.',
+  'help.app.learn-what-if-offset.body':
+    'A real time zone has a history: its offset has changed over the years and may change with daylight saving. The what-if offset is one fixed number of hours from UTC, with no history. It is not a place.',
+
+  'help.app.learn-ziwei-layers.term': 'Layers (大限 to 流时)',
+  'help.app.learn-ziwei-layers.short':
+    'Each layer is a period counted from the birth chart: 大限 (decade limit), 小限 (small limit, by age), 流年 (flowing year), 流月 (flowing month), 流日 (flowing day), 流时 (flowing double-hour).',
+  'help.app.learn-ziwei-layers.body':
+    'Choosing a layer re-labels the twelve palaces from that layer’s own starting palace and shows its four 四化. The names are word-for-word glosses: 流 is flowing, 限 is limit.\n\nThe month, day and double-hour units are lists the server writes, so a leap month or a 节 month needs no calendar arithmetic here.\n\nThe lab shows which palace and which star each step lands on. It does not say what they mean.',
+
+  'help.app.learn-bazi-layers.term': 'Layers (大运 to 流时)',
+  'help.app.learn-bazi-layers.short':
+    '大运 (decade luck cycle), 小运 (by age), 流年 (flowing year), 流月 (flowing month), 流日 (flowing day) and 流时 (flowing double-hour) each add a pillar under the four natal pillars.',
+  'help.app.learn-bazi-layers.body':
+    'Each layer’s pillar is a stem and a branch taken from the calendar for that period. Its 十神 names how its stem relates to the day master. A 节 month is not 30 days and the year turns at 立春; the server’s lists carry the exact edges.\n\nThe lab shows the pillars and their names. It does not say what they mean.',
+
+  'help.app.learn-extension-layers.term': '流分 and 流秒',
+  'help.app.learn-extension-layers.short':
+    'Finer layers made by analogy: a double-hour split into 12 slices of 10 minutes (流分), and each of those into 12 of 50 seconds (流秒). Not in common use, and with no classical source.',
+  'help.app.learn-extension-layers.body':
+    'They repeat the rule that makes the 流时: a parent period is split into twelve children, one per palace, counted from the parent’s palace. They are off by default.\n\nThe rule uses the clock only: no sunrise and no latitude. 流秒 is finer than any birth time is recorded. This shows how the layering rule repeats; it is not a claim that the layers are valid or invalid.',
 };

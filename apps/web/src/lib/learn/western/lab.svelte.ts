@@ -13,9 +13,22 @@ import {
 } from '@seshatlas/core';
 import { ghostDisplacements } from '@seshatlas/core/chartviz';
 import { Announcer } from '../announcer.svelte.js';
+import { parseIsoDate } from '../axis-format.js';
 import { type Clock, viewerZone } from '../clock.js';
 import { createFrameLoop, type FrameHost, type FrameLoop } from '../frame-loop.js';
 import { type Motion, motion as sharedMotion } from '../motion.svelte.js';
+import {
+  DATE_MAX,
+  DATE_MIN,
+  LAT_MAX,
+  LAT_MIN,
+  LON_MAX,
+  LON_MIN,
+  NOON_MINUTES,
+  OFFSET_MAX_H,
+  OFFSET_MIN_H,
+  SAMPLE_PLACE,
+} from '../sandbox.js';
 import {
   type ControlBounds,
   createFragmentWriter,
@@ -24,6 +37,7 @@ import {
 } from '../scene-fragment.js';
 import { SceneTime } from '../scene-time.svelte.js';
 import { createSettle, type Settle } from '../settle.js';
+import type { WesternBirth } from '../shell/person.js';
 import { makeTween, type Tween } from '../tween.js';
 import type { Visibility } from '../visibility.js';
 import { arc, type Dms, dms, type SignedArc, signedArc } from './format.js';
@@ -36,18 +50,6 @@ import {
   type Readout,
   ramc,
 } from './readout.js';
-import {
-  DATE_MAX,
-  DATE_MIN,
-  LAT_MAX,
-  LAT_MIN,
-  LON_MAX,
-  LON_MIN,
-  NOON_MINUTES,
-  OFFSET_MAX_H,
-  OFFSET_MIN_H,
-  SAMPLE_PLACE,
-} from './sandbox.js';
 import {
   assemble,
   backendName,
@@ -117,6 +119,12 @@ export interface LabDeps {
   /** Writes the fragment without a navigation (SvelteKit's `replaceState`). */
   writeFragment?: (hash: string) => void;
   chartSettings?: () => ChartSettings | undefined;
+  /**
+   * A loaded person's birth (the shell reads it into memory; plan 8). The scene opens manual at the birth instant with the person's
+   * zone and place; a date alone is read at noon with no place (plan 5.3); no place means planets only. Such a lab writes no control,
+   * no zone and no instant into the URL.
+   */
+  birth?: WesternBirth | undefined;
 }
 
 export interface Committed {
@@ -169,6 +177,8 @@ export class WesternLab {
   system = $state<HouseSystem>('placidus');
   /** False: only the date is known; the chart is read at noon with no place, so it has planets and no houses. */
   timeKnown = $state(true);
+  /** False: a loaded person has no birth place with coordinates; the time is read as it is, and the chart has planets and no houses. */
+  placeKnown = $state(true);
   ghostOn = $state(true);
 
   // ---- what is shown
@@ -262,12 +272,17 @@ export class WesternLab {
     const mine = fragment?.lab === 'western' ? fragment : undefined;
     const person = deps.chartSettings?.();
     if (person?.house_system) this.system = person.house_system;
-    if (mine) this.#restore(mine);
+    if (mine && !deps.birth) this.#restore(mine);
+    const born = deps.birth ? this.#adoptBirth(deps.birth) : undefined;
     this.scene = new SceneTime({
       clock: deps.clock,
       layers: { timeOfDay: this.timeKnown },
       ...(deps.visibility ? { visibility: deps.visibility } : {}),
-      ...(mine?.time?.kind === 'fixed' ? { mode: 'manual' as const, value: mine.time.at } : {}),
+      ...(born !== undefined
+        ? { mode: 'manual' as const, value: born }
+        : mine?.time?.kind === 'fixed' && !deps.birth
+          ? { mode: 'manual' as const, value: mine.time.at }
+          : {}),
       onTick: () => {
         this.#dirty = true;
         this.#loop?.wake();
@@ -442,6 +457,20 @@ export class WesternLab {
 
   // ---- the fragment
 
+  /** A loaded person's birth: the zone, the place and what is known, and the instant the scene opens at (undefined: the date cannot be read). */
+  #adoptBirth(b: WesternBirth): number | undefined {
+    const day = parseIsoDate(b.date);
+    if (day === undefined) return undefined;
+    this.zoneId = b.zone;
+    this.timeKnown = b.minutes !== null;
+    this.placeKnown = b.place !== null;
+    if (b.place) {
+      this.lat = Math.min(LAT_MAX, Math.max(LAT_MIN, b.place.lat));
+      this.lon = Math.min(LON_MAX, Math.max(LON_MIN, b.place.lon));
+    }
+    return instantOf({ kind: 'iana', id: b.zone }, day, b.minutes ?? NOON_MINUTES).ms;
+  }
+
   #restore(s: SceneState): void {
     const c = s.controls ?? {};
     if (s.zone) this.zoneId = s.zone;
@@ -476,7 +505,7 @@ export class WesternLab {
   }
 
   #writeFragment(): void {
-    this.#writer.update(this.fragment());
+    this.#writer.update(this.fragment(), { personLoaded: this.#deps.birth !== undefined });
   }
 
   /** A link may carry an instant outside the years the sky is computed for: it goes to the nearest allowed day, and the lab says so. */
@@ -492,7 +521,7 @@ export class WesternLab {
   // ---- options
 
   #place(): { lat: number; lon: number } | undefined {
-    return this.timeKnown ? { lat: this.lat, lon: this.lon } : undefined;
+    return this.timeKnown && this.placeKnown ? { lat: this.lat, lon: this.lon } : undefined;
   }
 
   /** The options of `westernFacts`: what the server resolved from the person's settings and pack, the house system chosen here, and the orbs. */
@@ -664,7 +693,7 @@ export class WesternLab {
       })),
       houseBreak: frame.misses.get('houses') === 'break',
       breaks: [...frame.misses].filter(([, m]) => m === 'break').map(([name]) => name),
-      ramc: this.timeKnown ? ramc(julianDay(this.instant), this.lon) : undefined,
+      ramc: this.#place() ? ramc(julianDay(this.instant), this.lon) : undefined,
       moonBand: this.timeKnown ? undefined : this.#moonBand(),
     };
   }

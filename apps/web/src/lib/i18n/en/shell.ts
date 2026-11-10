@@ -14,6 +14,7 @@ export default {
   'nav.entities': 'People & things',
   'nav.stats': 'Statistics',
   'nav.library': 'Decks & spreads',
+  'nav.learn': 'Learn',
   'nav.settings': 'Settings',
   'nav.pending': 'Pending',
   'nav.pendingWith': 'Pending, {count} waiting',
@@ -37,6 +38,8 @@ export default {
   'offline.banner':
     'You are offline. Saved readings from the last 90 days can still be read; changes need a connection.',
   'offline.back': 'Back online.',
+  'offline.learn':
+    'This section needs your server: the charts are calculated there. The last chart stays readable.',
   'offline.write': 'You are offline. Saving needs a connection; your draft is kept on this device.',
 
   'disclaimer.title': 'Before you begin',

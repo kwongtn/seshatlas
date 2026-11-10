@@ -488,4 +488,53 @@ export default {
   'learn.bz.say.noCycle': '此刻没有',
   'learn.bz.say.none': '无',
   'learn.bz.say.loading': '正在载入各层。',
+
+  // 学习部分的外壳（M8.5 L8a，ADR-0099）：每个学习页面顶部的文字、实验室切换、人物流程、离线提示和首页。
+  // 只讲机制和本页的事实；这里没有任何一句说明星盘意味着什么（P2）。
+  'learn.shell.nav.label': '实验室',
+  'learn.shell.nav.index': '概览',
+  'learn.shell.intro':
+    '这一部分是一个沙盒，用来改动数值、观察星盘变化。这里做的一切都不保存；除了本应用自己的服务器所做的计算，没有任何内容离开本设备。它只讲解星盘是怎样算出来的，从不说明任何结果意味着什么。',
+  'learn.shell.sample':
+    '沙盒从一位虚构的人物和一个虚构的地点（Sampleton）出发，与任何真实的人无关。',
+  'learn.shell.elsewhere': '已记录人物的命盘，以及影响命盘的设置，在这些地方：',
+  'learn.shell.index.title': '学习',
+  'learn.shell.index.lead': '三个实验室，同一套控件。选一个，拖动数值，看星盘怎样变化。',
+  'learn.shell.lab.western': '改变日期、时间、时区、地点或宫位制，看星盘轮、位置和相位怎样变化。',
+  'learn.shell.lab.ziwei': '逐层走过紫微命盘的各个层次，看宫位如何重新命名、四化箭头如何移动。',
+  'learn.shell.lab.bazi': '逐层走过八字命盘的各个层次，看每一层在四个本命柱之下加上哪一柱。',
+
+  'learn.shell.person.region': '正在显示谁的命盘',
+  'learn.shell.person.sandbox': '当前显示：沙盒人物（虚构）。',
+  'learn.shell.person.use': '使用某位人物的命盘',
+  'learn.shell.person.dialog.title': '使用某位人物的命盘',
+  'learn.shell.person.dialog.text':
+    '这一步把某位人物已存的出生日期、时间、地点和性别读入本标签页的内存，让实验室画出他的命盘。不保存、不更改任何内容。出生信息只发往本应用自己的服务器用于计算。离开这一部分或关闭标签页，它就被忘记。',
+  'learn.shell.person.pick': '人物',
+  'learn.shell.person.pick.hint': '按姓名或别名搜索。',
+  'learn.shell.person.loading': '正在读取已存的出生信息…',
+  'learn.shell.person.err.no_birth': '这位人物没有存出生信息，没有可画的内容。',
+  'learn.shell.person.err.bad_zone': '这条出生信息所存的时区，本浏览器不认识。',
+  'learn.shell.person.err.unreadable': '无法读取已存的出生信息。',
+  'learn.shell.person.err.offline': '无法连接服务器。',
+  'learn.shell.person.err.failed': '无法读取这位人物。',
+  'learn.shell.person.banner':
+    '正在显示{name}的出生数据，读自已有的记录。它只保存在本标签页的内存中：不保存，不在网址里，只发往本应用自己的服务器用于计算。',
+  'learn.shell.person.hidden': '已载入的人物',
+  'learn.shell.person.hide': '隐藏姓名',
+  'learn.shell.person.hide.hint': '在此横幅和页面标题里用“已载入的人物”代替姓名，方便共享屏幕。',
+  'learn.shell.person.back': '回到沙盒人物',
+  'learn.shell.person.note.approximate': '出生时间记录为大约时间。实验室按所存的时间使用。',
+  'learn.shell.person.note.noTime':
+    '没有记录出生时间。实验室只显示仅凭日期能算出的内容，不做猜测。',
+  'learn.shell.person.note.noPlace': '没有记录带坐标的出生地点：不画宫位和轴点。',
+  'learn.shell.person.note.noGender': '没有记录女或男的性别：紫微和八字命盘需要它，这里不做猜测。',
+  'learn.shell.person.note.otherGender':
+    '记录的性别不是女或男，而紫微和八字的计算只读这两种。这里不做猜测。',
+  'learn.shell.person.labNote':
+    '星盘按上方横幅所示人物的已存出生信息绘制。在这里改动控件只改变本页：不保存，记录也不被改动。',
+  'learn.shell.person.birthLegend': '已载入人物的出生信息',
+  'learn.shell.person.birthNote':
+    '读自已存的出生信息。可以改动任一字段来试另一种出生情形；记录不被改动。',
+  'learn.shell.person.placeLabel': '出生地',
 } satisfies Catalog<typeof en>;

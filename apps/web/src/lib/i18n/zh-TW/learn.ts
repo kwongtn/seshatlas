@@ -453,4 +453,49 @@ export default {
   'learn.bz.say.noCycle': '此刻沒有',
   'learn.bz.say.none': '無',
   'learn.bz.say.loading': '正在載入各層。',
+  'learn.shell.nav.label': '實驗室',
+  'learn.shell.nav.index': '概覽',
+  'learn.shell.intro':
+    '這一部分是一個沙盒，用來改動數值、觀察星盤變化。這裡做的一切都不儲存；除了本應用自己的伺服器所做的計算，沒有任何內容離開本裝置。它只講解星盤是怎樣算出來的，從不說明任何結果意味著什麼。',
+  'learn.shell.sample':
+    '沙盒從一位虛構的人物和一個虛構的地點（Sampleton）出發，與任何真實的人無關。',
+  'learn.shell.elsewhere': '已記錄人物的命盤，以及影響命盤的設定，在這些地方：',
+  'learn.shell.index.title': '學習',
+  'learn.shell.index.lead': '三個實驗室，同一套控制元件。選一個，拖動數值，看星盤怎樣變化。',
+  'learn.shell.lab.western': '改變日期、時間、時區、地點或宮位制，看星盤輪、位置和相位怎樣變化。',
+  'learn.shell.lab.ziwei': '逐層走過紫微命盤的各個層次，看宮位如何重新命名、四化箭頭如何移動。',
+  'learn.shell.lab.bazi': '逐層走過八字命盤的各個層次，看每一層在四個本命柱之下加上哪一柱。',
+  'learn.shell.person.region': '正在顯示誰的命盤',
+  'learn.shell.person.sandbox': '目前顯示：沙盒人物（虛構）。',
+  'learn.shell.person.use': '使用某位人物的命盤',
+  'learn.shell.person.dialog.title': '使用某位人物的命盤',
+  'learn.shell.person.dialog.text':
+    '這一步把某位人物已存的出生日期、時間、地點和性別讀入本標籤頁的記憶體，讓實驗室畫出他的命盤。不儲存、不更改任何內容。出生資訊只發往本應用自己的伺服器用於計算。離開這一部分或關閉標籤頁，它就被忘記。',
+  'learn.shell.person.pick': '人物',
+  'learn.shell.person.pick.hint': '按姓名或別名搜尋。',
+  'learn.shell.person.loading': '正在讀取已存的出生資訊…',
+  'learn.shell.person.err.no_birth': '這位人物沒有存出生資訊，沒有可畫的內容。',
+  'learn.shell.person.err.bad_zone': '這條出生資訊所存的時區，本瀏覽器不認識。',
+  'learn.shell.person.err.unreadable': '無法讀取已存的出生資訊。',
+  'learn.shell.person.err.offline': '無法連線伺服器。',
+  'learn.shell.person.err.failed': '無法讀取這位人物。',
+  'learn.shell.person.banner':
+    '正在顯示{name}的出生資料，讀自已有的記錄。它只儲存在本標籤頁的記憶體中：不儲存，不在網址裡，只發往本應用自己的伺服器用於計算。',
+  'learn.shell.person.hidden': '已載入的人物',
+  'learn.shell.person.hide': '隱藏姓名',
+  'learn.shell.person.hide.hint': '在此橫幅和頁面標題裡用「已載入的人物」代替姓名，方便共享螢幕。',
+  'learn.shell.person.back': '回到沙盒人物',
+  'learn.shell.person.note.approximate': '出生時間記錄為大約時間。實驗室按所存的時間使用。',
+  'learn.shell.person.note.noTime':
+    '沒有記錄出生時間。實驗室只顯示僅憑日期能算出的內容，不做猜測。',
+  'learn.shell.person.note.noPlace': '沒有記錄帶座標的出生地點：不畫宮位和軸點。',
+  'learn.shell.person.note.noGender': '沒有記錄女或男的性別：紫微和八字命盤需要它，這裡不做猜測。',
+  'learn.shell.person.note.otherGender':
+    '記錄的性別不是女或男，而紫微和八字的計算只讀這兩種。這裡不做猜測。',
+  'learn.shell.person.labNote':
+    '星盤按上方橫幅所示人物的已存出生資訊繪製。在這裡改動控制元件只改變本頁：不儲存，記錄也不被改動。',
+  'learn.shell.person.birthLegend': '已載入人物的出生資訊',
+  'learn.shell.person.birthNote':
+    '讀自已存的出生資訊。可以改動任一欄位來試另一種出生情形；記錄不被改動。',
+  'learn.shell.person.placeLabel': '出生地',
 } satisfies Record<string, string>;

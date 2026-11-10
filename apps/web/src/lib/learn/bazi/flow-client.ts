@@ -4,6 +4,7 @@
 // for anything finer than a 时辰 (plan 5.4: 八字 stops at the hour pillar).
 import { type BaziFlow, CSRF_HEADER, LearnFlow, type LearnFlowBody } from '@seshatlas/core';
 import { session } from '../../api/client.svelte.js';
+import { learnLink } from '../link.svelte.js';
 
 export type FetchError =
   /** The server could not be reached (no network, the server is down). */
@@ -48,6 +49,7 @@ export const fetchFlow: FlowFetcher = async (body, signal) => {
       await session.refresh();
       res = await post(body, signal);
     }
+    learnLink.heard(true);
     if (res.status === 429) {
       const wait = Number(res.headers.get('retry-after'));
       return {
@@ -69,6 +71,7 @@ export const fetchFlow: FlowFetcher = async (body, signal) => {
       : { ok: false, error: { kind: 'server', status: res.status } };
   } catch (e) {
     if (signal.aborted) throw e;
+    learnLink.heard(false);
     return { ok: false, error: { kind: 'offline' } };
   }
 };

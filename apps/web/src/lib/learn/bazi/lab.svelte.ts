@@ -27,6 +27,15 @@ import {
 } from '../granularity.js';
 import { type Motion, motion as sharedMotion } from '../motion.svelte.js';
 import {
+  BIRTH_YEAR_MAX,
+  BIRTH_YEAR_MIN,
+  type BaziBirth as BirthInput,
+  dateOk,
+  type Gender,
+  sampleBaziBirth as sampleBirth,
+  timeOk,
+} from '../sandbox.js';
+import {
   type ControlBounds,
   createFragmentWriter,
   decodeScene,
@@ -47,15 +56,6 @@ import {
   UNIT_OF_LAYER,
 } from './layers.js';
 import { pillarOf } from './picture.js';
-import {
-  BIRTH_YEAR_MAX,
-  BIRTH_YEAR_MIN,
-  type BirthInput,
-  dateOk,
-  type Gender,
-  sampleBirth,
-  timeOk,
-} from './sample.js';
 import {
   type Cell,
   cellOf,
@@ -121,6 +121,8 @@ export interface BaziLabDeps {
   hash?: string;
   /** Writes the fragment without a navigation (SvelteKit's `replaceState`). */
   writeFragment?: (hash: string) => void;
+  /** A loaded person's birth in place of the sandbox person's (the shell reads it into memory; plan 8). The fragment then carries no birth. */
+  birth?: BirthInput | undefined;
 }
 
 type Need =
@@ -181,7 +183,9 @@ export class BaziLab {
 
     const state = decodeScene(deps.hash ?? '', BOUNDS);
     const mine = state?.lab === 'bazi' ? state : undefined;
-    if (mine) this.#restore(mine);
+    if (deps.birth)
+      this.birth = { ...deps.birth, place: deps.birth.place ? { ...deps.birth.place } : null };
+    if (mine) this.#restore(mine, deps.birth !== undefined);
     this.scene = new SceneTime({
       clock: deps.clock,
       ...(deps.visibility ? { visibility: deps.visibility } : {}),
@@ -482,9 +486,11 @@ export class BaziLab {
     this.playing = undefined;
   }
 
-  #restore(s: SceneState): void {
+  #restore(s: SceneState, personLoaded = false): void {
     if (s.unit) this.unit = isExtensionUnit(s.unit) ? fallbackUnit(s.unit, false) : s.unit;
     this.layerId = isLayerId(s.layer) ? s.layer : (LAYER_OF_UNIT[this.unit] ?? this.layerId);
+    // A loaded person's birth is never read back from a link.
+    if (personLoaded) return;
     const c = s.controls ?? {};
     const date = typeof c.bd === 'number' ? formatIsoDate(c.bd) : undefined;
     if (date && /^\d{4}-/.test(date)) this.birth.date = date;
@@ -514,14 +520,18 @@ export class BaziLab {
       controls.blat = b.place.lat;
       controls.blon = b.place.lon;
     }
-    this.#writer.update({
-      lab: 'bazi',
-      time: this.scene.mode === 'live' ? { kind: 'live' } : { kind: 'fixed', at: this.scene.value },
-      unit: this.unit,
-      zone: this.asOfTz,
-      layer: this.layerId,
-      controls,
-    });
+    this.#writer.update(
+      {
+        lab: 'bazi',
+        time:
+          this.scene.mode === 'live' ? { kind: 'live' } : { kind: 'fixed', at: this.scene.value },
+        unit: this.unit,
+        zone: this.asOfTz,
+        layer: this.layerId,
+        controls,
+      },
+      { personLoaded: this.#deps.birth !== undefined },
+    );
   }
 
   /** Called by the page after Freeze this moment. */

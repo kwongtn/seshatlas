@@ -16,6 +16,7 @@ export default {
   'nav.entities': '人物与事物',
   'nav.stats': '统计',
   'nav.library': '牌组与牌阵',
+  'nav.learn': '学习',
   'nav.settings': '设置',
   'nav.pending': '待确认',
   'nav.pendingWith': '待确认，{count} 条等你确认',
@@ -35,6 +36,7 @@ export default {
 
   'offline.banner': '当前处于离线状态。最近 90 天保存的占卜仍可查看；修改需要联网。',
   'offline.back': '已恢复联网。',
+  'offline.learn': '这一部分需要你的服务器：星盘在那里计算。上一张星盘仍可阅读。',
   'offline.write': '当前处于离线状态。保存需要联网；草稿已保留在本设备上。',
 
   'disclaimer.title': '开始之前',

@@ -101,6 +101,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
+  // A request the page marks `no-store` is left alone: no copy of its answer is kept (the learners' section reads a stored birth this way).
+  if (request.cache === 'no-store') return;
 
   if (shellSet.has(path) && path !== ROOT) {
     event.respondWith(

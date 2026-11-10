@@ -1,11 +1,17 @@
 <script lang="ts">
-  // The Western lab of the learners' section (M8.5 L5). An UNLINKED route: no navigation entry, no palette or search entry; the
-  // section shell, its menu and the sandbox / person flow belong to L8. The scene lives in the URL fragment, written on a stop.
+  // The Western lab of the learners' section (M8.5 L5, linked by the shell in L8a). The scene lives in the URL fragment, written on a stop.
+  // With a person loaded from the shell the lab opens on their birth and the fragment is left alone: the layout builds this page again
+  // when the person changes, so the inputs are read once, here.
+  import { t } from '#lib/i18n/index.svelte.js';
+  import { toWesternBirth } from '#lib/learn/shell/person.js';
+  import { learnPerson } from '#lib/learn/shell/person.svelte.js';
   import WesternLabPage from '#lib/learn/western/WesternLabPage.svelte';
   import { settings } from '#lib/settings.svelte.js';
   import { replaceState } from '$app/navigation';
 
-  const hash = location.hash;
+  const loaded = learnPerson.birth;
+  const birth = loaded ? toWesternBirth(loaded) : undefined;
+  const hash = loaded ? '' : location.hash;
   const writeFragment = (next: string) => replaceState(new URL(next, location.href), {});
   // What the windows do not carry: the person's own orb preset, minor-aspect switch and orb overrides, and their house system to start from.
   const chartSettings = () => {
@@ -26,4 +32,9 @@
   };
 </script>
 
-<WesternLabPage {hash} {writeFragment} {chartSettings} />
+<WesternLabPage
+  {hash}
+  {writeFragment}
+  {chartSettings}
+  docTitle={learnPerson.titled(t('learn.west.title'))}
+  {birth} />

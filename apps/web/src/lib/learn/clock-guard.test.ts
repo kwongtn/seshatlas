@@ -42,7 +42,15 @@ const ELSEWHERE = [
 
 /** The one file of a lab that may do what the rule forbids elsewhere (the Western lab's window client is the lab's only network file). */
 const ALLOWED: Record<string, readonly string[]> = {
-  'a network call': ['western/window-client.ts', 'ziwei/flow-client.ts', 'bazi/flow-client.ts'],
+  'a network call': [
+    'western/window-client.ts',
+    'ziwei/flow-client.ts',
+    'bazi/flow-client.ts',
+    // The shell reads a stored birth with one GET (`cache: 'no-store'`), through the typed client (see shell/shell-guard.test.ts).
+    'shell/person.svelte.ts',
+  ],
+  // The two tests that PROVE the shell keeps nothing have to name the places where a thing could be kept.
+  'browser storage': ['shell/person.svelte.test.ts', 'shell/shell-guard.test.ts'],
 };
 
 function files(dir = DIR): string[] {

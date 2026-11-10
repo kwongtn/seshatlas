@@ -9,6 +9,8 @@
   import Button from '../../components/Button.svelte';
   import Page from '../../components/Page.svelte';
   import Segmented from '../../components/Segmented.svelte';
+  import Titled from '../../components/Titled.svelte';
+  import Hint from '../../help/Hint.svelte';
   import { type MessageKey, t } from '../../i18n/index.svelte.js';
   import ClockReadout from '../ClockReadout.svelte';
   import { type Clock, realClock } from '../clock.js';
@@ -17,6 +19,7 @@
   import LiveControls from '../LiveControls.svelte';
   import LiveRegion from '../LiveRegion.svelte';
   import ReduceMotionSwitch from '../ReduceMotionSwitch.svelte';
+  import type { ZiweiBirth } from '../sandbox.js';
   import type { Visibility } from '../visibility.js';
   import BirthForm from './BirthForm.svelte';
   import { type FetchError, type FlowFetcher, fetchFlow } from './flow-client.js';
@@ -38,6 +41,10 @@
     frameHost?: FrameHost;
     visibility?: Visibility;
     viewerZone?: string | undefined;
+    /** A loaded person's birth in place of the sandbox person (the shell reads it into memory); read once, at open. */
+    birth?: ZiweiBirth | undefined;
+    /** The tab title when it is not the stack's name (the shell names a loaded person there unless the name is hidden). */
+    docTitle?: string | undefined;
   }
   let {
     hash = '',
@@ -47,6 +54,8 @@
     frameHost,
     visibility,
     viewerZone: viewer,
+    birth,
+    docTitle,
   }: Props = $props();
 
   const uid = $props.id();
@@ -63,6 +72,7 @@
         ...(writeFragment ? { writeFragment } : {}),
         ...(visibility ? { visibility } : {}),
         ...(viewer !== undefined ? { viewerZone: viewer } : {}),
+        ...(birth ? { birth } : {}),
       }),
   );
   onDestroy(() => lab.destroy());
@@ -99,12 +109,14 @@
   let speed = $state<'1' | '2' | '4'>('1');
 </script>
 
-<Page title={t('learn.zw.title')} lead={t('learn.zw.lead')} width="wide">
-  <p class="sandbox" role="note">{t('learn.zw.sandbox', { place: t('learn.zw.sample.place') })}</p>
+<Page title={t('learn.zw.title')} {docTitle} lead={t('learn.zw.lead')} width="wide">
+  <p class="sandbox" role="note">
+    {birth ? t('learn.shell.person.labNote') : t('learn.zw.sandbox', { place: t('learn.zw.sample.place') })}
+  </p>
 
   <section class="block" aria-labelledby="{uid}-birth">
     <h2 id="{uid}-birth">{t('learn.zw.h.birth')}</h2>
-    <BirthForm {lab} />
+    <BirthForm {lab} loaded={birth !== undefined} />
   </section>
 
   <section class="block" aria-labelledby="{uid}-clock">
@@ -115,7 +127,7 @@
       onfreeze={() => lab.froze()}
       onread={() => lab.announcer.read(lab.summary())}
     />
-    <p class="line">{t('learn.zw.live.note')}</p>
+    <p class="line">{t('learn.zw.live.note')} <Hint term="app:learn-live" subject="chart" /></p>
     <ReduceMotionSwitch motion={lab.motion} />
   </section>
 
@@ -125,6 +137,7 @@
       plan={lab.plan}
       value={lab.unit}
       extension={lab.extension}
+      extensionHelp="app:learn-extension-layers"
       onchange={(u) => lab.setUnit(u)}
       onextensionchange={(on) => lab.setExtension(on)}
     />
@@ -138,7 +151,7 @@
     <p class="blocked" role="status" data-testid="blocked">{lab.blockedText()}</p>
   {:else}
     <section class="block" aria-labelledby="{uid}-layers">
-      <h2 id="{uid}-layers">{t('learn.zw.h.layers')}</h2>
+      <Titled term="app:learn-ziwei-layers" subject="chart"><h2 id="{uid}-layers">{t('learn.zw.h.layers')}</h2></Titled>
       <LayerBar
         layers={layersShown(lab.extension)}
         value={lab.layerId}

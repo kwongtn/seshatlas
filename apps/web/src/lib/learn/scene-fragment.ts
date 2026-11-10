@@ -3,8 +3,8 @@
 // keys dropped), never an exception.
 //
 // What is NOT here, on purpose: a loaded real person's birth data. `SceneState` has no field for it, `encodeScene` copies
-// only the known fields, and `personLoaded` leaves out every control value, because the kit cannot tell which of them
-// came from the person. Live is a FLAG, not an instant: a shared link opens live at the recipient's now. Manual mode writes
+// only the known fields, and `personLoaded` leaves out every control value, the zone and a fixed instant, because the kit
+// cannot tell which of them came from the person (a lab may sit at the birth instant itself). Live is a FLAG, not an instant: a shared link opens live at the recipient's now. Manual mode writes
 // the instant. The URL is never rewritten per tick (`createFragmentWriter` skips an unchanged fragment).
 import { isUnit, type Unit } from './granularity.js';
 
@@ -65,7 +65,8 @@ export function encodeScene(state: SceneState, opts: { personLoaded?: boolean } 
   const lesson = state.lesson && ID.test(state.lesson) ? state.lesson : undefined;
   // Lessons are fixed instants, never live.
   if (state.time?.kind === 'live' && !lesson) p.set('live', '1');
-  else if (state.time?.kind === 'fixed' && Number.isInteger(state.time.at))
+  // A loaded person's scene may sit AT the birth instant (the Western lab opens there): a fixed instant is never written for one.
+  else if (state.time?.kind === 'fixed' && Number.isInteger(state.time.at) && !opts.personLoaded)
     p.set('at', String(state.time.at));
   put('u', state.unit && isUnit(state.unit) ? state.unit : undefined);
   if (state.extension) p.set('x', '1');

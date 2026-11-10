@@ -3,14 +3,15 @@
   // a gender, the zone of the birth clock and, only when the person's 真太阳时 option is on (natal only), a place. Every field is optional:
   // a missing one blocks the view with its reason, or is said in words, and nothing is guessed. The clock the as-of layers are read on is
   // chosen here too.
+  import { untrack } from 'svelte';
   import Select from '../../components/Select.svelte';
   import TextInput from '../../components/TextInput.svelte';
   import TimeZoneField from '../../components/TimeZoneField.svelte';
   import { t } from '../../i18n/index.svelte.js';
+  import { BIRTH_YEAR_MAX, BIRTH_YEAR_MIN, type Gender } from '../sandbox.js';
   import type { BaziLab } from './lab.svelte.js';
-  import { BIRTH_YEAR_MAX, BIRTH_YEAR_MIN, type Gender, SAMPLE_PERSON } from './sample.js';
 
-  let { lab }: { lab: BaziLab } = $props();
+  let { lab, loaded = false }: { lab: BaziLab; loaded?: boolean } = $props();
   const uid = $props.id();
 
   const solar = $derived(lab.head?.options.true_solar_time === true);
@@ -28,8 +29,8 @@
       : []),
     { value: 'birth', label: t('learn.bz.asof.birth', { zone: lab.birth.tz }) },
   ]);
-  let latText = $state(String(SAMPLE_PERSON.birth.place.lat));
-  let lonText = $state(String(SAMPLE_PERSON.birth.place.lon));
+  let latText = $state(String(untrack(() => lab.birth.place?.lat ?? '')));
+  let lonText = $state(String(untrack(() => lab.birth.place?.lon ?? '')));
   const num = (text: string, min: number, max: number) => {
     const n = Number(text.trim());
     return text.trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : undefined;
@@ -47,8 +48,12 @@
 </script>
 
 <fieldset class="birth" aria-describedby="{uid}-note">
-  <legend>{t('learn.bz.birth.legend', { name: t('learn.bz.sample.name') })}</legend>
-  <p class="note" id="{uid}-note">{t('learn.bz.sample.note', { place: t('learn.bz.sample.place') })}</p>
+  <legend>
+    {loaded ? t('learn.shell.person.birthLegend') : t('learn.bz.birth.legend', { name: t('learn.bz.sample.name') })}
+  </legend>
+  <p class="note" id="{uid}-note">
+    {loaded ? t('learn.shell.person.birthNote') : t('learn.bz.sample.note', { place: t('learn.bz.sample.place') })}
+  </p>
   <div class="grid">
     <TextInput
       label={t('learn.bz.birth.date')}

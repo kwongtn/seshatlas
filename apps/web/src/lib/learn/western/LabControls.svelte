@@ -10,7 +10,6 @@
   import AxisSlider from '../AxisSlider.svelte';
   import { formatIsoDate, formatTimeOfDay, parseIsoDate, parseTimeOfDay } from '../axis-format.js';
   import { planView } from '../granularity.js';
-  import type { WesternLab } from './lab.svelte.js';
   import {
     DATE_MAX,
     DATE_MIN,
@@ -21,7 +20,8 @@
     OFFSET_MAX_H,
     OFFSET_MIN_H,
     POLAR_CIRCLE,
-  } from './sandbox.js';
+  } from '../sandbox.js';
+  import type { WesternLab } from './lab.svelte.js';
   import { offsetText } from './zone.js';
 
   let { lab }: { lab: WesternLab } = $props();
@@ -29,10 +29,11 @@
   const keysId = `${uid}-keys`;
 
   // Which controls this view can use, and why one is off, comes from the kit's table of plan 5.3.
+  const placed = $derived(lab.timeKnown && lab.placeKnown);
   const plan = $derived(
     planView(
-      lab.timeKnown ? 'western-houses' : 'western-planets',
-      { date: true, time: lab.timeKnown, place: lab.timeKnown, zone: lab.timeKnown },
+      placed ? 'western-houses' : 'western-planets',
+      { date: true, time: lab.timeKnown, place: placed, zone: lab.timeKnown },
       false,
     ),
   );
@@ -117,6 +118,8 @@
     <Switch
       label={t('learn.west.whatIf')}
       hint={t('learn.west.whatIf.hint')}
+      help="app:learn-what-if-offset"
+      helpSubject="chart"
       checked={lab.whatIf}
       onchange={(on) => lab.setWhatIf(on)}
     />
@@ -163,13 +166,13 @@
         })}
       help={false}
       describedby={keysId}
-      disabled={!lab.timeKnown}
+      disabled={!placed}
       onchange={(v) => lab.setLat(v)}
       ongrab={() => lab.grab('lat')}
     />
     <div class="scale" aria-hidden="true"><span class="polar south"></span><span class="polar north"></span></div>
     <p class="hint">{t('learn.west.lat.polar', { limit: POLAR_CIRCLE })}</p>
-    {#if reason('place') && !lab.timeKnown}<p class="hint">{reason('place')}</p>{/if}
+    {#if reason('place') && !placed}<p class="hint">{reason('place')}</p>{/if}
   </div>
 
   <div class="group">
@@ -190,7 +193,7 @@
         })}
       help={false}
       describedby={keysId}
-      disabled={!lab.timeKnown}
+      disabled={!placed}
       onchange={(v) => lab.setLon(v)}
       ongrab={() => lab.grab('lon')}
     />
@@ -202,12 +205,14 @@
       label={t('learn.west.system')}
       options={systems}
       value={lab.system}
-      disabled={!lab.timeKnown}
+      disabled={!placed}
       onchange={(e: Event) => lab.setSystem((e.currentTarget as HTMLSelectElement).value as (typeof HOUSE_SYSTEMS)[number])}
     />
     <Switch
       label={t('learn.west.ghost')}
       hint={t('learn.west.ghost.hint')}
+      help="app:learn-ghost"
+      helpSubject="chart"
       checked={lab.ghostOn}
       onchange={(on) => lab.setGhost(on)}
     />

@@ -537,4 +537,65 @@ export default {
   'learn.bz.say.noCycle': 'none at this moment',
   'learn.bz.say.none': 'none',
   'learn.bz.say.loading': 'The layers are loading.',
+
+  // The section shell (M8.5 L8a, ADR-0099): the words on top of every learn page, the lab switcher, the person flow, the offline
+  // message and the index. Mechanics and facts about this page only; nothing here says what a chart means (P2).
+  'learn.shell.nav.label': 'Labs',
+  'learn.shell.nav.index': 'Overview',
+  'learn.shell.intro':
+    'A sandbox for moving values and watching a chart change. Nothing here is saved, and nothing leaves this device except the calculations that this app’s own server does. It explains how a chart is worked out. It never says what anything means.',
+  'learn.shell.sample':
+    'The sandbox starts from a fictional person and an invented place, called Sampleton. Nobody real.',
+  'learn.shell.elsewhere':
+    'The charts of recorded people, and the settings that shape them, are elsewhere:',
+  'learn.shell.index.title': 'Learn',
+  'learn.shell.index.lead':
+    'Three labs, one set of controls. Pick one, move a value and watch the chart change.',
+  'learn.shell.lab.western':
+    'Move the date, the time, the time zone, the place or the house system and watch the wheel, the positions and the aspects change.',
+  'learn.shell.lab.ziwei':
+    'Step through the layers of a 紫微 chart and watch the palaces re-label and the 四化 arrows move.',
+  'learn.shell.lab.bazi':
+    'Step through the layers of a 八字 chart and see which pillar each layer adds under the four natal pillars.',
+
+  // The person flow: one explicit button, a banner that names whose data is on screen, and a way back.
+  'learn.shell.person.region': 'Whose chart is shown',
+  'learn.shell.person.sandbox': 'Showing the sandbox person (fictional).',
+  'learn.shell.person.use': 'Use a person’s chart',
+  'learn.shell.person.dialog.title': 'Use a person’s chart',
+  'learn.shell.person.dialog.text':
+    'This reads the birth date, time, place and gender stored for a person into this tab’s memory, so the labs can draw their chart. Nothing is saved or changed. The birth is sent only to this app’s own server, to be calculated. Leaving this section, or closing the tab, forgets it.',
+  'learn.shell.person.pick': 'Person',
+  'learn.shell.person.pick.hint': 'Search by name or alias.',
+  'learn.shell.person.loading': 'Reading the stored birth…',
+  'learn.shell.person.err.no_birth':
+    'This person has no birth stored, so there is nothing to draw.',
+  'learn.shell.person.err.bad_zone':
+    'The time zone stored for this birth is not one this browser knows.',
+  'learn.shell.person.err.unreadable': 'The stored birth could not be read.',
+  'learn.shell.person.err.offline': 'The server could not be reached.',
+  'learn.shell.person.err.failed': 'The person could not be read.',
+  'learn.shell.person.banner':
+    'Showing the birth data of {name}, read from the records. It is held in this tab’s memory only: not saved, not in the address, and sent only to this app’s own server to be calculated.',
+  'learn.shell.person.hidden': 'the loaded person',
+  'learn.shell.person.hide': 'Hide the name',
+  'learn.shell.person.hide.hint':
+    'Replaces the name in this banner and in the page title, for sharing the screen.',
+  'learn.shell.person.back': 'Back to the sandbox person',
+  'learn.shell.person.note.approximate':
+    'The birth time is recorded as approximate. The labs use it as stored.',
+  'learn.shell.person.note.noTime':
+    'No birth time is recorded. The labs show what the date alone allows and guess nothing.',
+  'learn.shell.person.note.noPlace':
+    'No birth place with coordinates is recorded: houses and angles are not drawn.',
+  'learn.shell.person.note.noGender':
+    'No gender of female or male is recorded: the 紫微 and 八字 charts need one, and none is guessed.',
+  'learn.shell.person.note.otherGender':
+    'The recorded gender is not female or male, which are the only two the 紫微 and 八字 calculations read. None is guessed.',
+  'learn.shell.person.labNote':
+    'The chart is drawn for the person named in the banner above, from the stored birth. Changing a control here changes this page only: nothing is saved and the record is not touched.',
+  'learn.shell.person.birthLegend': 'Birth of the loaded person',
+  'learn.shell.person.birthNote':
+    'Read from the stored birth. Change any field to try another birth; the record is not touched.',
+  'learn.shell.person.placeLabel': 'the birth place',
 } satisfies Record<string, string>;

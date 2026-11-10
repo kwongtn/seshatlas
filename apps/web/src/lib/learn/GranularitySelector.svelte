@@ -10,6 +10,8 @@
     value: Unit;
     /** The extension toggle: the 10-minute and 50-second slices. Off by default. */
     extension?: boolean;
+    /** A Beginner mode term for an (i) after the extension toggle (the 紫微 stack passes one). */
+    extensionHelp?: string;
     onchange?: (unit: Unit) => void;
     onextensionchange?: (on: boolean) => void;
   }
@@ -19,6 +21,7 @@
     plan,
     value = $bindable(),
     extension = $bindable(false),
+    extensionHelp,
     onchange,
     onextensionchange,
   }: Props = $props();
@@ -89,6 +92,8 @@
       label={t('learn.gran.extension')}
       bind:checked={extension}
       hint={t('learn.gran.extensionNote')}
+      help={extensionHelp}
+      helpSubject="chart"
       onchange={toggle}
     />
   {/if}

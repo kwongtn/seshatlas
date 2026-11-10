@@ -15,6 +15,7 @@ export default {
   'nav.entities': '人物與事物',
   'nav.stats': '統計',
   'nav.library': '牌組與牌陣',
+  'nav.learn': '學習',
   'nav.settings': '設定',
   'nav.pending': '待確認',
   'nav.pendingWith': '待確認，{count} 條等你確認',
@@ -33,6 +34,7 @@ export default {
   'nav.loggedOut': '你已登出。',
   'offline.banner': '目前處於離線狀態。最近 90 天儲存的占卜仍可檢視；修改需要聯網。',
   'offline.back': '已恢復聯網。',
+  'offline.learn': '這一部分需要你的伺服器：星盤在那裡計算。上一張星盤仍可閱讀。',
   'offline.write': '目前處於離線狀態。儲存需要聯網；草稿已保留在本裝置上。',
   'disclaimer.title': '開始之前',
   'disclaimer.body':

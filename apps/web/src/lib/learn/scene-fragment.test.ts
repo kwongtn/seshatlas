@@ -119,9 +119,15 @@ describe('a real person is never encodable', () => {
     expect(hash).not.toMatch(/1990|08|Springfield|Alex|e-123|birth|name|entity/);
   });
 
-  it('with a person loaded no control value and no zone is written', () => {
+  it('with a person loaded no control value, no zone and no fixed instant is written', () => {
     const hash = encodeScene(MANUAL, { personLoaded: true });
-    expect(hash).not.toMatch(/c\.|lat|lon|zone|Kuala/);
+    expect(hash).not.toMatch(/c\.|lat|lon|zone|Kuala|at=|1700000000000/);
+    expect(decodeScene(hash)?.time).toBeUndefined();
+    // a live scene keeps its flag: it names no instant
+    expect(
+      decodeScene(encodeScene({ lab: 'western', time: { kind: 'live' } }, { personLoaded: true }))
+        ?.time,
+    ).toEqual({ kind: 'live' });
     expect(decodeScene(hash)?.controls).toBeUndefined();
     expect(decodeScene(hash)?.zone).toBeUndefined();
     expect(decodeScene(hash)?.lab).toBe('ziwei');

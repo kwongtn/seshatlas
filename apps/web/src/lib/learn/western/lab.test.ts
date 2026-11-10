@@ -1,10 +1,10 @@
 import type { SkyWindowRequest } from '@seshatlas/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { dayNumber } from '../axis-format.js';
+import { DATE_MAX } from '../sandbox.js';
 import { decodeScene } from '../scene-fragment.js';
 import { BOUNDS, type WesternLab } from './lab.svelte.js';
 import { flush, makeLab, NOON } from './lab-harness.js';
-import { DATE_MAX } from './sandbox.js';
 import { fixture } from './test-fixtures.js';
 import type { FetchResult, WindowFetcher } from './window-client.js';
 
@@ -488,5 +488,79 @@ describe('changed cells', () => {
     expect(lab.changed.size).toBeGreaterThan(0);
     clock.advance(5000);
     expect(lab.changed.size).toBeGreaterThan(0);
+  });
+});
+
+describe('a loaded person (the shell reads a stored birth into memory)', () => {
+  // 13:00 on the Berlin clock is the instant of the recorded windows, so the fixtures answer.
+  const BIRTH = {
+    date: '2026-03-01',
+    minutes: 13 * 60,
+    zone: 'Europe/Berlin',
+    place: { lat: 49, lon: 12 },
+  };
+
+  it('opens manual at the birth instant, on the birth clock and place, and asks the server for the exact numbers once', async () => {
+    const { lab, server } = await start({ birth: BIRTH });
+    expect(lab.scene.mode).toBe('manual');
+    expect(lab.scene.value).toBe(NOON);
+    expect(lab.zoneId).toBe('Europe/Berlin');
+    expect([lab.civil.hour, lab.civil.minute]).toEqual([13, 0]);
+    expect(lab.timeKnown).toBe(true);
+    expect(lab.placeKnown).toBe(true);
+    expect([lab.lat, lab.lon]).toEqual([49, 12]);
+    expect(server.count('exact')).toBe(1);
+    expect(lab.isExact).toBe(true);
+    expect(lab.wheel?.payload.natal?.status).toBe('ok');
+  });
+
+  it('the fragment carries no instant, no control and no zone: the birth is nowhere in the URL', async () => {
+    const written: string[] = [];
+    const { lab, settleAll } = await start({
+      birth: { ...BIRTH, place: { lat: 13.4567, lon: 101.7654 } },
+      writeFragment: (h) => written.push(h),
+    });
+    lab.setLat(14.25);
+    lab.setZone('Asia/Tokyo');
+    lab.setGhost(false);
+    await settleAll();
+    expect(written.length).toBeGreaterThan(0);
+    for (const h of written) {
+      expect(h, h).toBe(`#s=1&lab=western&mode=chart`);
+      expect(h).not.toMatch(/at=|c\.|zone|13\.4567|101\.7654|1772/);
+    }
+  });
+
+  it('a link in the address is not read back when a person is loaded', async () => {
+    const hash =
+      '#s=1&lab=western&mode=chart&at=1000000000000&zone=Asia/Tokyo&c.lat=10&c.lon=20&c.known=0';
+    const { lab } = await start({ birth: BIRTH, hash });
+    expect(lab.zoneId).toBe('Europe/Berlin');
+    expect([lab.lat, lab.lon]).toEqual([49, 12]);
+    expect(lab.timeKnown).toBe(true);
+    expect(lab.scene.value).toBe(NOON);
+  });
+
+  it('a date only is read at noon on the birth clock with no place: planets only, and the request says so', async () => {
+    const { lab, server } = await start({ birth: { ...BIRTH, minutes: null } });
+    expect(lab.timeKnown).toBe(false);
+    expect(lab.civil.day).toBe(dayNumber(2026, 3, 1));
+    expect(server.sent.every(({ req }) => !req.series.includes('houses') && !req.place)).toBe(true);
+    expect(lab.wheel?.payload.natal?.status).toBe('ok');
+  });
+
+  it('a time without a place keeps the time and draws planets only: no houses are asked for', async () => {
+    const { lab, server } = await start({ birth: { ...BIRTH, place: null } });
+    expect(lab.timeKnown).toBe(true);
+    expect(lab.placeKnown).toBe(false);
+    expect([lab.civil.hour, lab.civil.minute]).toEqual([13, 0]);
+    expect(server.sent.length).toBeGreaterThan(0);
+    expect(server.sent.every(({ req }) => !req.series.includes('houses') && !req.place)).toBe(true);
+    expect(lab.view?.ramc).toBeUndefined();
+  });
+
+  it('a latitude beyond the slider is moved to the nearest end, not refused', async () => {
+    const { lab } = await start({ birth: { ...BIRTH, place: { lat: 89.9, lon: -179.99 } } });
+    expect([lab.lat, lab.lon]).toEqual([89, -179.99]);
   });
 });

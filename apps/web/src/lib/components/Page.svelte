@@ -5,6 +5,8 @@
 
   interface Props {
     title: string;
+    /** The document (tab) title when it is not the heading: a learn page names the loaded person there, unless the name is hidden. */
+    docTitle?: string | undefined;
     /** Shown above the title (a date, a breadcrumb). */
     eyebrow?: string | undefined;
     lead?: string | undefined;
@@ -18,6 +20,7 @@
   }
   let {
     title,
+    docTitle,
     eyebrow,
     lead,
     help,
@@ -28,7 +31,7 @@
   }: Props = $props();
 </script>
 
-<svelte:head><title>{title} · Seshatlas</title></svelte:head>
+<svelte:head><title>{docTitle ?? title} · Seshatlas</title></svelte:head>
 
 <div class="page {width}">
   <header class="head" class:visually-hidden={hideTitle}>

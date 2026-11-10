@@ -7,6 +7,7 @@
 
   import { aspectName, bodyName } from '../../charts/labels.js';
   import { chartLang, chartT } from '../../charts/language.js';
+  import Hint from '../../help/Hint.svelte';
   import type { MessageKey } from '../../i18n/index.svelte.js';
   import { t } from '../../i18n/index.svelte.js';
   import ScrollRegion from '../../methods/ScrollRegion.svelte';
@@ -63,6 +64,7 @@
       })}
     </span>
     <span class="note">{t('learn.west.tag.note')}</span>
+    <Hint term="app:learn-settle" subject="chart" />
   </p>
   {#if view}
     <ScrollRegion label={t('learn.west.table.positions')}>

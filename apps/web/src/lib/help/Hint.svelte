@@ -19,7 +19,7 @@
     /** Where the popover prefers to sit; it flips when there is no room. Below 40rem it is pinned to the bottom edge. */
     placement?: 'auto' | 'above' | 'below';
     /** What the footer says this is not a reading of: the cards of a reading (default) or a chart. */
-    subject?: 'cards' | 'chart';
+    subject?: 'cards' | 'chart' | undefined;
   }
   let { term, label, placement = 'auto', subject = 'cards' }: Props = $props();
 
