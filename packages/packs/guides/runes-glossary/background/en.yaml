@@ -132,3 +132,406 @@ entries:
       - { cite: "English Wikipedia, 'SS runes' (a pointer): pseudo-runes used by the SS from the 1920s to 1945; the double sig rune as the SS emblem; continued use by neo-Nazi groups", url: "https://en.wikipedia.org/wiki/SS_runes", accessed: "2026-11-08" }
       - { cite: "Chinese Wikipedia, '盧恩字母', lead (a pointer): the Nazi SS made up mystical runes from the runic alphabet, still popular with neo-Nazi groups", url: "https://zh.wikipedia.org/wiki/%E7%9B%A7%E6%81%A9%E5%AD%97%E6%AF%8D", accessed: "2026-11-08" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  # 1.2.0 (history and sources, batch 2): one entry per Elder Futhark rune, kind etymology, about its names and the glosses of those names as the sources print them.
+  # The target is the card of the built-in deck elder-futhark. No entry says what a rune means in a reading; reconstructed names carry an asterisk and are said to be reconstructions.
+
+  - id: rune-fehu
+    target: { kind: card, deck: elder-futhark, key: fehu }
+    title: "ᚠ Fehu: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*fehu as the reconstructed Proto-Germanic name of ᚠ (the asterisk marks a form that is not itself attested). The table transliterates the rune as f, lists the sounds /ɸ/ and /f/, and in its Meaning column, citing Barnes (2012), glosses the name as "cattle" and "wealth". The Unicode name of the character (U+16A0) is RUNIC LETTER FEHU FEOH FE F.
+
+      Dickins (1915) prints the Anglo-Saxon name as Feoh and translates it "wealth", citing the forms fech and, in the Gothic list, fe from the Salzburg Codex. The Old Norwegian and Old Icelandic poems also open with a stanza of this rune, and English Wikipedia, citing Dickins, prints the Icelandic name as Fé, glossed "livestock, loose wealth, gold". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Feu.
+
+      For its early use, English Wikipedia says that ᚠ, ᚢ and ᚦ, the first three letters of the row, are also found on the Hole runestone from Norway (citing Solheim and others, 2025), which it calls the oldest known runestone. It also says that in the row on the Kylver stone, dated about 400, ᚠ is only partly inscribed but widely authenticated.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Feoh), the Norwegian and Icelandic poems, and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "F. (wealth)", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005); the Hole runestone (citing Solheim and others 2025); the Kylver row", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 1, Fé", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16A0", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER FEHU FEOH FE F", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-uruz
+    target: { kind: card, deck: elder-futhark, key: uruz }
+    title: "ᚢ Uruz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives ?\*ūruz as the reconstructed Proto-Germanic name of ᚢ (the asterisk marks a form that is not itself attested; the table puts a question mark before it and does not say why). It transliterates the rune as u with the sound /u(ː)/, and its Meaning column, citing Barnes (2012), glosses the name as "aurochs". The Unicode name (U+16A2) is RUNIC LETTER URUZ UR U.
+
+      Dickins (1915) prints the Anglo-Saxon name as Ur and translates it "the aurochs", the wild ox bos taurus primigenius, comparing Old Norse urr and Old High German urohso. The Old Norwegian and Old Icelandic poems also have a stanza of this name. In a note on the Norwegian poem Dickins cites Jón Ólafsson for the remark that people in the south of Iceland called ur what northerners called slag, the refuse from a smith's furnace; English Wikipedia's table of the Icelandic poem, citing Dickins, glosses Úr as a kind of precipitation. The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Ur.
+
+      English Wikipedia, citing Solheim and others (2025), says that ᚠ, ᚢ and ᚦ, the first three letters of the row, are also found on the Hole runestone from Norway, which it calls the oldest known runestone.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Ur), the note on the Norwegian poem (stanza 2) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "bos taurus primigenius, the aurochs or buffalo", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005); the Hole runestone (citing Solheim and others 2025)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 2, Úr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16A2", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER URUZ UR U", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-thurisaz
+    target: { kind: card, deck: elder-futhark, key: thurisaz }
+    title: "ᚦ Thurisaz: a rune with different names in different traditions"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives ?\*þurisaz as the reconstructed Proto-Germanic name of ᚦ (the asterisk marks a form that is not itself attested; the table puts a question mark before it and does not say why). It transliterates the rune as þ with the sounds /θ/ and /ð/, and its Meaning column, citing Barnes (2012), glosses the name as "giant" and "monster". The Unicode name (U+16A6) is RUNIC LETTER THURISAZ THURS THORN.
+
+      This is one of the two runes whose names are hard to reconstruct: English Wikipedia, citing R. I. Page (2005), says the rune is given different names in the Anglo-Saxon, Gothic and Scandinavian traditions. Dickins (1915) prints the Anglo-Saxon name as þorn, "the thorn", found in all the Anglo-Saxon runic alphabets, and writes that the letter was adopted into the Anglo-Saxon book-hand. The Scandinavian alphabets, he writes, have þurs (compare the Anglo-Saxon þyrs, "a giant"), and the Gothic list of the Salzburg Codex has thyth; he adds that these two names have no connection with each other or with þorn. He gives thuris, in the Abecedarium Nordmannicum, as the earliest form of þurs. English Wikipedia's table of the Icelandic poem, citing Dickins, glosses Þurs as "giant, troll, demon".
+
+      English Wikipedia, citing Solheim and others (2025), says that ᚠ, ᚢ and ᚦ, the first three letters of the row, are also found on the Hole runestone from Norway, which it calls the oldest known runestone.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (note on the thorn stanza) and the note on the Norwegian poem (stanza 3)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "the earliest form of this word is the thuris of Hrabanus Maurus' Abecedarium", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22); the paragraph citing R. I. Page 2005, which names thurisaz and algiz as exceptions; the Hole runestone (citing Solheim and others 2025)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 3, Þurs", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16A6", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER THURISAZ THURS THORN", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-ansuz
+    target: { kind: card, deck: elder-futhark, key: ansuz }
+    title: "ᚨ Ansuz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*ansuz as the reconstructed Proto-Germanic name of ᚨ (the asterisk marks a form that is not itself attested). It transliterates the rune as a with the sound /a(ː)/, and its Meaning column, citing Barnes (2012), glosses the name as "god". The Unicode name (U+16A8) is RUNIC LETTER ANSUZ A.
+
+      Dickins (1915) prints the Anglo-Saxon name as Os, derives it from \*ansuz (his asterisk), glosses it "a god" and calls it the name of A in the original alphabet. Of the Icelandic poem he writes that its oss likewise goes back to original \*ansuz. His translation of the Anglo-Saxon stanza leaves the English gloss as a query, and in his note he judges it preferable to take the stanza to be about the Latin os, "mouth". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Os. English Wikipedia's table of the Icelandic poem, citing Dickins, prints the name there as Óss, glossed "Æsir".
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Os) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "the name of A in the original alphabet", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 4, Óss", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16A8", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER ANSUZ A", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-raidho
+    target: { kind: card, deck: elder-futhark, key: raidho }
+    title: "ᚱ Raidho: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*raidō as the reconstructed Proto-Germanic name of ᚱ (the asterisk marks a form that is not itself attested). It transliterates the rune as r with the sound /r/, and its Meaning column, citing Barnes (2012), glosses the name as "ride, journey". The Unicode name (U+16B1) is RUNIC LETTER RAIDO RAD REID R.
+
+      Dickins (1915) prints the Anglo-Saxon name as Rad (rada in the Salzburg Codex). He finds it most satisfactory on the whole to take rad as "riding", comparing the names in the Old Norwegian and Old Icelandic poems, although his own translation of the stanza marks the English gloss with a query. He passes on Chadwick's suggestion that the proper name is the Salzburg Codex's rada, matching an Old Norse word for the tackle of a ship or a harness, hence "equipment" generally. English Wikipedia's table of the Icelandic poem, citing Dickins, prints the name there as Reið, glossed "ride, riding". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Rat.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Rad) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "It is most satisfactory on the whole to take rad as", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 5, Reið", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16B1", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER RAIDO RAD REID R", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-kenaz
+    target: { kind: card, deck: elder-futhark, key: kenaz }
+    title: "ᚲ Kenaz: names that differ between the traditions"
+    kind: etymology
+    certainty: documented
+    body: |
+      The Seshatlas deck calls ᚲ kenaz; none of the other sources read for this entry gives that name. English Wikipedia's rune table gives ?\*kauną as the reconstructed Proto-Germanic name (the asterisk marks a form that is not itself attested; the table puts a question mark before it and does not say why). It transliterates the rune as k (c) with the sound /k/, and its Meaning column, citing Barnes (2012), glosses the name as "boil". The Unicode name (U+16B2) is RUNIC LETTER KAUNA.
+
+      Dickins (1915) prints the Anglo-Saxon name as Cen, found only as the name of this runic letter, and translates it "the torch"; he links it to an Old High German word for resinous pine-wood, hence torch. The Old Norwegian and Old Icelandic poems name the rune Kaun, which English Wikipedia's table of the Icelandic poem, citing Dickins, glosses "ulcer". Dickins writes that, like the Old Norse K (kaun), the Old English letter is descended from the K of the earliest inscriptions.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Cen)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Like the ON. K (kaun), it is descended from the K", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 6, Kaun", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16B2", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER KAUNA", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark, deck.yaml: the card key kenaz" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-gebo
+    target: { kind: card, deck: elder-futhark, key: gebo }
+    title: "ᚷ Gebo: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*gebō as the reconstructed Proto-Germanic name of ᚷ (the asterisk marks a form that is not itself attested) and links it to the Old English name Gyfu. It transliterates the rune as g with the sound /ɡ/, and its Meaning column, citing Barnes (2012), glosses the name as "gift". The Unicode name (U+16B7) is RUNIC LETTER GEBO GYFU G.
+
+      Dickins (1915) prints the Anglo-Saxon name as Gyfu (geofu, and geuua in the Gothic list, in the Salzburg Codex), calls it an abstract noun and translates it "generosity". The Old Norwegian and Old Icelandic poems have sixteen stanzas each, for the sixteen runes of the Younger Futhark, and none of the stanza names Dickins prints is this one.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Gyfu); the Norwegian and Icelandic poems (the sixteen stanza names)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "G. (generosity)", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the Icelandic and Norwegian poems list 16 Younger Futhark runes; the table of the Icelandic poem after Dickins (1915, pp. 28 to 33)", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16B7", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER GEBO GYFU G", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-wunjo
+    target: { kind: card, deck: elder-futhark, key: wunjo }
+    title: "ᚹ Wunjo: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*wunjō as the reconstructed Proto-Germanic name of ᚹ (the asterisk marks a form that is not itself attested). It transliterates the rune as w with the sound /w/, and its Meaning column, citing Barnes (2012), glosses the name as "joy". The Unicode name (U+16B9) is RUNIC LETTER WUNJO WYNN W.
+
+      Dickins (1915) prints the first word of the Anglo-Saxon stanza as Wenne, which he calls a Kentish form of the wyn of the Salzburg Codex, and translates the name "bliss". He writes that wyn suits as the name of the runic W, and that the letter wyn, like þorn, was adopted from the runic alphabet into Anglo-Saxon script. The Old Norwegian and Old Icelandic poems have sixteen stanzas each, for the sixteen runes of the Younger Futhark, and none of the stanza names Dickins prints is this one.
+
+      English Wikipedia says that in the row on the Kylver stone, dated about 400, ᚹ is only partly inscribed but widely authenticated.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Wenne); the Norwegian and Icelandic poems (the sixteen stanza names)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "was adopted into AS. script", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005); the Kylver row", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the Icelandic and Norwegian poems list 16 Younger Futhark runes", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16B9", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER WUNJO WYNN W", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-hagalaz
+    target: { kind: card, deck: elder-futhark, key: hagalaz }
+    title: "ᚺ Hagalaz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*hagalaz as the reconstructed Proto-Germanic name of ᚺ (the asterisk marks a form that is not itself attested). It transliterates the rune as h with the sound /h/, and its Meaning column, citing Barnes (2012), glosses the name as "hail". The Unicode name of the character (U+16BA) spells the name HAGLAZ: RUNIC LETTER HAGLAZ H.
+
+      Dickins (1915) prints the Anglo-Saxon name as Hægl (haegil in the Salzburg Codex), translates it "hail" and refers the reader to Hagall in the Old Norwegian and Old Icelandic poems. English Wikipedia's table of the Icelandic poem, citing Dickins, prints Hagall with the gloss "hail". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Hagal.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Hægl), the Norwegian and Icelandic poems (stanza 7) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Cf. Hagall in the Norwegian and Icelandic poems", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 7, Hagall", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16BA", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER HAGLAZ H", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-nauthiz
+    target: { kind: card, deck: elder-futhark, key: nauthiz }
+    title: "ᚾ Nauthiz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      The Seshatlas deck spells the name nauthiz. English Wikipedia's rune table gives \*naudiz as the reconstructed Proto-Germanic name of ᚾ (the asterisk marks a form that is not itself attested). It transliterates the rune as n with the sound /n/, and its Meaning column, citing Barnes (2012), glosses the name as "need" and "affliction". The Unicode name (U+16BE) is RUNIC LETTER NAUDIZ NYD NAUD N.
+
+      Dickins (1915) prints the Anglo-Saxon name as Nyd (naed in the Salzburg Codex) and translates it "trouble". The Old Norwegian poem names the rune Nauðr and the Old Icelandic poem Nauð. English Wikipedia's table of the Icelandic poem, citing Dickins, glosses Nauð as "need, distress, constraint", and English Wikipedia adds, in a passage on R. I. Page's 1999 study of the poem, that the manuscript AM 687 d 4°, the oldest of that poem, is damaged and that the reading of Nauð is among those affected.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Nyd) and the Norwegian and Icelandic poems (stanza 8)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "N. (trouble)", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 8, Nauð; the damaged manuscript AM 687 d 4° (in a passage on R. I. Page, The Icelandic Rune Poem, 1999)", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16BE", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER NAUDIZ NYD NAUD N", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark, deck.yaml: the card key nauthiz" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-isa
+    target: { kind: card, deck: elder-futhark, key: isa }
+    title: "ᛁ Isa: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*īsaz as the reconstructed Proto-Germanic name of ᛁ (the asterisk marks a form that is not itself attested). It transliterates the rune as i with the sound /i(ː)/, and its Meaning column, citing Barnes (2012), glosses the name as "ice". The Unicode name (U+16C1) is RUNIC LETTER ISAZ IS ISS I.
+
+      Dickins (1915) prints the Anglo-Saxon name as Is and translates it "ice". He prints the Old Norwegian poem's name as Is and the Old Icelandic poem's as Iss; English Wikipedia's table of the Icelandic poem, citing Dickins, prints Íss with the gloss "ice". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Is.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza on Is), the Norwegian and Icelandic poems (stanza 9) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "I. (ice)", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 9, Íss", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16C1", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER ISAZ IS ISS I", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-jera
+    target: { kind: card, deck: elder-futhark, key: jera }
+    title: "ᛃ Jera: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*jēra- as the reconstructed Proto-Germanic name of ᛃ (the asterisk marks a form that is not itself attested). It transliterates the rune as j with the sound /j/, and its Meaning column, citing Barnes (2012), glosses the name as "year" and "harvest", among others. The Unicode name (U+16C3) is RUNIC LETTER JERAN J.
+
+      Dickins (1915) prints the Anglo-Saxon name as Ger (gaer in the Salzburg Codex) and glosses it "summer"; he writes that in the older alphabet the letter was used for j, and that gear first meant the warm part of the year and later the whole year. The Old Norwegian poem's name is Ár, which he says descends, like the Anglo-Saxon gear, from the old j letter; he gives it the senses "year", "summer", what summer brings (harvest) and prosperity. English Wikipedia's table of the Icelandic poem, citing Dickins, glosses Ár as "year = yearly harvest", and English Wikipedia adds, in a passage on R. I. Page's 1999 study of the poem, that the damaged manuscript AM 687 d 4° affects the reading of Ár. The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Ar.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Ger), the note on the Norwegian poem (stanza 10) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "It means (1) year, (2) summer", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 10, Ár; the damaged manuscript AM 687 d 4° (in a passage on R. I. Page, The Icelandic Rune Poem, 1999)", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16C3", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER JERAN J", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-eihwaz
+    target: { kind: card, deck: elder-futhark, key: eihwaz }
+    title: "ᛇ Eihwaz: its names, and what is not known about it"
+    kind: etymology
+    certainty: documented
+    body: |
+      The Seshatlas deck spells the name eihwaz. English Wikipedia's rune table gives ?\*ī(h)waz as the reconstructed Proto-Germanic name of ᛇ (the asterisk marks a form that is not itself attested; the table puts a question mark before it and does not say why) and gives the gloss "yew-tree" in its Meaning column, citing Barnes (2012). It transliterates the rune as ï (æ) and lists several possible sounds: /æː/ (with a question mark), /ɨ(ː)/, /ç/ and /ji(ː)/. The Unicode name (U+16C7) is RUNIC LETTER IWAZ EOH.
+
+      Dickins (1915) prints the Anglo-Saxon name as Eoh and translates it "the yew". He writes that outside the runic alphabets the word is spelled iw and that the original form may have been \*ihwiz (his asterisk). He also writes that the value of the letter in the original alphabet is quite unknown: the Salzburg Codex gives it the values i and h, which agrees with the only intelligible inscriptions in England in which the letter occurs, where it is used for i at Dover and Thornhill and for h at Ruthwell. The Old Norwegian and Old Icelandic poems have no stanza of this name.
+
+      English Wikipedia says that ï, p and ŋ are unattested in the earliest inscriptions, those of about 175 to 400; the sentence cites no source.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Eoh)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "The value of the letter in the original alphabet is quite unknown", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22); the sentence on ï, p and ŋ in the earliest inscriptions of about 175 to 400 (no citation on that sentence)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16C7", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER IWAZ EOH", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark, deck.yaml: the card key eihwaz" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-perthro
+    target: { kind: card, deck: elder-futhark, key: perthro }
+    title: "ᛈ Perthro: its names, and what is not known about it"
+    kind: etymology
+    certainty: unknown
+    body: |
+      The sources read give no settled gloss for the name of ᛈ. English Wikipedia's rune table gives ?\*perþō as the reconstructed Proto-Germanic name (the asterisk marks a form that is not itself attested; the table puts a question mark before it and does not say why) and marks its Meaning column "unknown". The table transliterates the rune as p with the sound /p/. The Unicode name (U+16C8) is RUNIC LETTER PERTHO PEORTH P.
+
+      Dickins (1915) prints the Anglo-Saxon name as Peorð (peord in the Salzburg Codex, pertra in its Gothic list). His translation reads "the chessman ?", with his own query. He writes that the name is never found except as the name of the letter, that no stress can be laid on any of the suggested meanings, and that W. Grimm compared the Icelandic pelf, "a pawn in chess", a suggestion H. J. R. Murray does not regard with much favour. He also writes that p was a rare sound in the parent language, that the letter is absent from the earliest Northern inscriptions, and that in England it is found only in manuscript lists of runic characters and on coins. The Old Norwegian and Old Icelandic poems have no stanza of this name.
+
+      English Wikipedia says that p is unattested in the earliest inscriptions, those of about 175 to 400 (the sentence cites no source), and a footnote reports Looijenga's speculation (1997) that it is a variant of berkanan, the rune b.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Peorð)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "no stress can be laid on any of the suggested meanings", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22, which reads 'unknown' for this rune); the sentence on ï, p and ŋ in the earliest inscriptions (no citation on that sentence); the footnote citing Looijenga 1997", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16C8", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER PERTHO PEORTH P", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-algiz
+    target: { kind: card, deck: elder-futhark, key: algiz }
+    title: "ᛉ Algiz: a rune whose original name is unknown"
+    kind: etymology
+    certainty: disputed
+    body: |
+      English Wikipedia, citing R. I. Page (2005), says that the original name of the z rune is unknown and survives only in a corrupted form from the Old English tradition. Its rune table nevertheless prints ?\*algiz as a reconstructed Proto-Germanic name (the asterisk marks a form that is not itself attested; the table puts a question mark before it and does not say why) and gives the gloss "elk" in its Meaning column, citing Barnes (2012). The table transliterates the rune as z with the sound /z/, and English Wikipedia says that it and ingwaz are the two runes whose sound is not the first sound of their name. The Unicode name (U+16C9) is RUNIC LETTER ALGIZ EOLHX.
+
+      The gloss is where the sources part. Dickins (1915) prints the Anglo-Saxon name as Eolh-secg; his translation reads "the ? -sedge", with his own query. Grimm, Grein and Rieger, he reports, each emend the first line to a reading that is rendered "the elk-sedge". Dickins himself writes that an earlier glossary form of the name cannot be connected with the word for elk, that the letter is a fossil found only in runic alphabets, and that the subject of the stanza is "some rush, species unknown". The sources read do not settle the matter.
+
+      Dickins also writes that the character named Yr in the Old Norwegian poem is apparently descended from this letter, the fifteenth of the old alphabet; English Wikipedia's table of the Icelandic poem, citing Dickins, glosses Ýr as "yew". Neither poem has a stanza called Eolh or Algiz.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Eolh-secg) and the note on the Norwegian poem (stanza 16, Yr)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "The subject of this stanza is therefore some rush, species unknown.", quote_license: public-domain, reports_dispute: true }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the paragraph citing R. I. Page 2005 (the original name of the z rune is unknown); the rune table (meaning column citing Barnes 2012, p. 22); the sentence on the runes whose sound is not the first sound of their name", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10", reports_dispute: true }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 16, Ýr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16C9", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER ALGIZ EOLHX", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-sowilo
+    target: { kind: card, deck: elder-futhark, key: sowilo }
+    title: "ᛊ Sowilo: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*sōwilō as the reconstructed Proto-Germanic name of ᛊ (the asterisk marks a form that is not itself attested). It transliterates the rune as s with the sound /s/, and its Meaning column, citing Barnes (2012), glosses the name as "sun". The Unicode name (U+16CA) is RUNIC LETTER SOWILO S.
+
+      Dickins (1915) prints the Anglo-Saxon name as Sigel (sygil in the Salzburg Codex, sugil in its Gothic list), translates it "the sun" and refers the reader to the Old Norse sol. The Old Norwegian and Old Icelandic poems name the rune Sól; English Wikipedia's table of the Icelandic poem, citing Dickins, glosses it "sun". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Sol.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Sigel), the Norwegian and Icelandic poems (stanza 11) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Cf. Norwegian and Icelandic sol", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 11, Sól", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16CA", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER SOWILO S", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-tiwaz
+    target: { kind: card, deck: elder-futhark, key: tiwaz }
+    title: "ᛏ Tiwaz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*tīwaz as the reconstructed Proto-Germanic name of ᛏ (the asterisk marks a form that is not itself attested). It transliterates the rune as t with the sound /t/. Its Meaning column, citing Barnes (2012), reads Tiwaz, with a link to the article on Tyr, which is a name rather than an English gloss. The Unicode name (U+16CF) is RUNIC LETTER TIWAZ TIR TYR T.
+
+      Dickins (1915) prints the Anglo-Saxon name as Tir (Ti in the Salzburg Codex, Tyz in its Gothic list). He writes that there can be no doubt that the original name of the letter was Ti (Tiw), from \*Tiwaz (his asterisk), and cites glosses in which the word renders the Latin Martis, "of Mars"; he finds it natural to suppose that Tir is a misreading for Tiw. His translation of the Anglo-Saxon stanza leaves the English gloss as a query. In the Old Norwegian and Old Icelandic poems the name is Týr, which Dickins says was originally "the god".
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Tir) and the note on the Norwegian poem (stanza 12, Týr)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "It is natural therefore to suppose that Tir is a misreading for Tiw.", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 12, Týr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16CF", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER TIWAZ TIR TYR T", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-berkano
+    target: { kind: card, deck: elder-futhark, key: berkano }
+    title: "ᛒ Berkano: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      The Seshatlas deck spells the name berkano. English Wikipedia's rune table gives \*berkanan as the reconstructed Proto-Germanic name of ᛒ (the asterisk marks a form that is not itself attested). It transliterates the rune as b with the sound /b/, and its Meaning column, citing Barnes (2012), glosses the name as "birch". The Unicode name (U+16D2) is RUNIC LETTER BERKANAN BEORC BJARKAN B.
+
+      Dickins (1915) prints the Anglo-Saxon name as Beorc (berc in the Salzburg Codex, bercna in its Gothic list, compared with the Old Norse bjarkan) and translates it "the poplar". He writes that the customary sense "birch" is unsuitable in that poem but that, according to the glossaries, the word can have the sense "poplar" too. In a note on the Norwegian poem he glosses Bjarkan as bjork, "birch", found only as the name of this letter; English Wikipedia's table of the Icelandic poem, citing Dickins, glosses Bjarkan "birch". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the form Brica.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Beorc), the note on the Norwegian poem (stanza 13, Bjarkan) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "B. (the poplar)", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 13, Bjarkan", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16D2", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER BERKANAN BEORC BJARKAN B", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas built-in pack decks/elder-futhark, deck.yaml: the card key berkano" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-ehwaz
+    target: { kind: card, deck: elder-futhark, key: ehwaz }
+    title: "ᛖ Ehwaz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*ehwaz as the reconstructed Proto-Germanic name of ᛖ (the asterisk marks a form that is not itself attested). It transliterates the rune as e with the sound /e(ː)/, and its Meaning column, citing Barnes (2012), glosses the name as "horse". The Unicode name (U+16D6) is RUNIC LETTER EHWAZ EH E.
+
+      Dickins (1915) prints the Anglo-Saxon name as Eh, as in the Salzburg Codex, and translates it "the horse"; he compares Gothic aihwatundi and Latin equus, and writes that the value of the letter was e in the original alphabet and in Anglo-Saxon. He adds that in Scandinavian the word changed and the letter disappeared, e being written with i. The Old Norwegian and Old Icelandic poems have no stanza of this name.
+
+      English Wikipedia says that in the earliest inscriptions, those of about 175 to 400, ᛖ mostly takes a Π-shape, and that the M-shape gains ground only from the 5th century; the sentence cites no source.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Eh)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "E. (the horse)", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22); the sentence on the Π-shape and the M-shape of e (no citation on that sentence)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16D6", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER EHWAZ EH E", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-mannaz
+    target: { kind: card, deck: elder-futhark, key: mannaz }
+    title: "ᛗ Mannaz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*mannaz as the reconstructed Proto-Germanic name of ᛗ (the asterisk marks a form that is not itself attested). It transliterates the rune as m with the sound /m/, and its Meaning column, citing Barnes (2012), glosses the name as "man" and "human". The Unicode name (U+16D7) is RUNIC LETTER MANNAZ MAN M.
+
+      Dickins (1915) prints the Anglo-Saxon name as Man (mon in the Salzburg Codex, manna in its Gothic list), translates it "man" and refers the reader to the Old Icelandic poem. The Old Norwegian and Old Icelandic poems name the rune Maðr, which English Wikipedia's table of the Icelandic poem, citing Dickins, glosses "man". The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Man. In his introduction Dickins lists man, with eðel and dæg, among the runes that were occasionally used as shorthand in manuscripts.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Introduction (on the runes used as shorthand in manuscripts), the Anglo-Saxon Runic Poem (stanza and note on Man) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "which were occasionally used as shorthand in the MSS", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 14, Maðr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16D7", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER MANNAZ MAN M", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-laguz
+    target: { kind: card, deck: elder-futhark, key: laguz }
+    title: "ᛚ Laguz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives ?\*laguz as the reconstructed Proto-Germanic name of ᛚ (the asterisk marks a form that is not itself attested; the table puts a question mark before it and does not say why). It transliterates the rune as l with the sound /l/, and its Meaning column, citing Barnes (2012), glosses the name as "water" and "liquid". The Unicode name (U+16DA) begins with a different name, LAUKAZ: RUNIC LETTER LAUKAZ LAGU LOGR L. The sources read do not say how laukaz and laguz are related.
+
+      Dickins (1915) prints the Anglo-Saxon name as Lagu (lagu in the Salzburg Codex, laaz in its Gothic list), glosses it "sea", translates it "the ocean" and compares Old Saxon lagu- in compounds. The Old Norwegian and Old Icelandic poems name the rune Lögr; English Wikipedia's table of the Icelandic poem, citing Dickins, glosses it as a body of water. The Abecedarium Nordmannicum, a ninth-century list that Dickins prints in his appendix, has the name Lago.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Lagu) and the Appendix (Abecedarium Nordmannicum)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Lagu, sea, cf. OS. lagu- in compounds", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "English Wikipedia, 'Rune poem' (a pointer, read as wikitext): the table of the Icelandic poem after Dickins (1915, pp. 28 to 33), row 15, Lögr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16DA", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER LAUKAZ LAGU LOGR L", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-ingwaz
+    target: { kind: card, deck: elder-futhark, key: ingwaz }
+    title: "ᛜ Ingwaz: its names, and a question about its early use"
+    kind: etymology
+    certainty: disputed
+    body: |
+      English Wikipedia's rune table gives \*ingwaz as the reconstructed Proto-Germanic name of ᛜ (the asterisk marks a form that is not itself attested). It transliterates the rune as ŋ with the sound /ŋ/. Its Meaning column, citing Barnes (2012), reads Ing, with a link to the article on Yngvi, which is a name rather than an English gloss, and English Wikipedia says that this rune and algiz are the two whose sound is not the first sound of their name. The Unicode name (U+16DC) is RUNIC LETTER INGWAZ.
+
+      Dickins (1915) prints the Anglo-Saxon name as Ing (Ing in the Salzburg Codex, Enguz in its Gothic list), calls it the letter for ng in the original alphabet, and writes that Ing is doubtless the eponym of the Ingwine, a name applied to the Danes in Beowulf; the earliest reference to Ing, he adds, is in the Ingaevones named by Tacitus. His translation reads "NG. (Ing)", with no English gloss. The Old Norwegian and Old Icelandic poems have no stanza of this name.
+
+      On its early use, scholars differ. English Wikipedia says that ŋ is unattested in the earliest inscriptions, those of about 175 to 400 (the sentence cites no source), and a footnote adds that Westergaard (1981) postulates it in two inscriptions, Vimose 34 and Letcani 23, which Odenstedt (1990, p. 118) rejects.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Anglo-Saxon Runic Poem (stanza and note on Ing)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Ing is doubtless the eponym of the Ingwine", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22); the sentence on ï, p and ŋ in the earliest inscriptions (uncited) and its footnote on Westergaard 1981 and Odenstedt 1990; the sentence on Ingwaz and Algiz", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10", reports_dispute: true }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16DC", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER INGWAZ", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-dagaz
+    target: { kind: card, deck: elder-futhark, key: dagaz }
+    title: "ᛞ Dagaz: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*dagaz as the reconstructed Proto-Germanic name of ᛞ (the asterisk marks a form that is not itself attested). It transliterates the rune as d with the sound /d/, and its Meaning column, citing Barnes (2012), glosses the name as "day". The Unicode name (U+16DE) is RUNIC LETTER DAGAZ DAEG D.
+
+      Dickins (1915) prints the Anglo-Saxon name as Dæg (daeg in the Salzburg Codex, daaz in its Gothic list) and translates it "day". He writes that the runic letter D is regularly found as a grammalogue, a written sign for a whole word, for dæg in the Bituale of Durham, and in his introduction lists dæg, with eðel and man, among the runes occasionally used as shorthand in manuscripts. The Old Norwegian and Old Icelandic poems have no stanza of this name.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Introduction (on the runes used as shorthand in manuscripts) and the Anglo-Saxon Runic Poem (stanza and note on Dæg)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "The Runic letter D is regularly found as a grammalogue for", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16DE", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER DAGAZ DAEG D", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-othala
+    target: { kind: card, deck: elder-futhark, key: othala }
+    title: "ᛟ Othala: its names and glosses"
+    kind: etymology
+    certainty: documented
+    body: |
+      English Wikipedia's rune table gives \*ōþala- as the reconstructed Proto-Germanic name of ᛟ (the asterisk marks a form that is not itself attested). It transliterates the rune as o with the sound /o(ː)/, and its Meaning column, citing Barnes (2012), glosses the name as "inheritance" and "household". The Unicode name (U+16DF) is RUNIC LETTER OTHALAN ETHEL O.
+
+      Dickins (1915) prints the Anglo-Saxon name as Eþel (oedil in the Salzburg Codex, utal in its Gothic list), translates it "an estate" and calls it the name of the O letter in the original alphabet. He writes that in Anglo-Saxon the name changed and the letter changed its value. In his introduction he lists eðel, with dæg and man, among the runes occasionally used as shorthand in manuscripts. The Old Norwegian and Old Icelandic poems have no stanza of this name.
+    sources:
+      - { cite: "Bruce Dickins, Runic and Heroic Poems of the Old Teutonic Peoples (Cambridge UP, 1915; public domain), the Introduction (on the runes used as shorthand in manuscripts) and the Anglo-Saxon Runic Poem (stanza and note on Eþel)", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "(an estate)", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'Elder Futhark' (a pointer, read as wikitext): the rune table (meaning column citing Barnes 2012, p. 22; the paragraph above it citing R. I. Page 2005)", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "The Unicode Character Database, UnicodeData.txt: the name of U+16DF", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER OTHALAN ETHEL O", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }

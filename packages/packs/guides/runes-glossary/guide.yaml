@@ -1,9 +1,10 @@
 # Built-in guide: the words of the runes (M8.3) and, from 1.1.0, their history and sources (M8.5, tranche 1: the Elder Futhark, its groups, the Younger Futhark, the rune poems, divination then and now, and political symbols).
+# From 1.2.0, one history-and-sources entry per Elder Futhark rune (M8.6, batch 2): its names and the glosses of those names, from Dickins (1915), English Wikipedia's rune table and the Unicode names.
 # Hand-maintained and agent-drafted from cited sources: every term and entry carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 schema: seshatlas/guide/v1
 id: runes-glossary
-version: 1.1.0
+version: 1.2.0
 name: { en: Runes glossary, zh-CN: 符文术语 }
 description:
   en: What the words of the runes are, in the way the tradition and the rune scholars use them, and where the Elder Futhark, its groups, the rune poems and rune divination come from. It says what a word names and where a thing comes from, and never what a rune means.

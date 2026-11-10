@@ -134,3 +134,406 @@ entries:
       - { cite: "英文维基百科“SS runes”（仅作线索）：党卫队 1920 年代到 1945 年使用的伪符文；作为党卫队标志的双 sig 符文；新纳粹团体继续使用", url: "https://en.wikipedia.org/wiki/SS_runes", accessed: "2026-11-08" }
       - { cite: "中文维基百科“盧恩字母”导语（仅作线索）：纳粹德国党卫队曾根据卢恩字母编造神秘符文，至今在新纳粹团体中流行", url: "https://zh.wikipedia.org/wiki/%E7%9B%A7%E6%81%A9%E5%AD%97%E6%AF%8D", accessed: "2026-11-08" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  # 1.2.0（历史与来源，第二批）：每个古弗萨克符文一条，类型 etymology，讲它的名称，以及各来源对这些名称的释义。
+  # 目标是内置牌组 elder-futhark 的卡牌。没有哪一条讲符文在占卜中的含义；构拟的名称带星号，并说明是构拟。
+
+  - id: rune-fehu
+    target: { kind: card, deck: elder-futhark, key: fehu }
+    title: "ᚠ Fehu：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*fehu 作为 ᚠ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 f，音值为 /ɸ/ 和 /f/；“含义”一栏引用 Barnes（2012），给出的释义是 “cattle”（牲畜）和 “wealth”（财富）。Unicode 给这个字符（U+16A0）的名称是 RUNIC LETTER FEHU FEOH FE F。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Feoh，译为 “wealth”（财富），并引了 Salzburg Codex 里的 fech 和哥特语表中的 fe。挪威卢恩诗和冰岛卢恩诗也都以这个符文的一节开头；英文维基百科引用迪金斯，把冰岛卢恩诗中的名称印作 Fé，释为 “livestock, loose wealth, gold”。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Feu。
+
+      关于早期的使用，英文维基百科说，符文行的头三个字母 ᚠ、ᚢ、ᚦ 也见于挪威的 Hole 符文石（引用 Solheim 等人，2025），并称这是已知最早的符文石；又说在约 400 年的 Kylver 石碑的符文行上，ᚠ 只刻出了一部分，但被广泛认可为真。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Feoh 一节及其注释、挪威和冰岛卢恩诗、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "F. (wealth)", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）；Hole 符文石（引用 Solheim 等人 2025）；Kylver 石碑的符文行", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 1 行 Fé", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16A0 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER FEHU FEOH FE F", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-uruz
+    target: { kind: card, deck: elder-futhark, key: uruz }
+    title: "ᚢ Uruz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 ?\*ūruz 作为 ᚢ 的原始日耳曼语构拟名称（星号表示未见于文献的形式；表中星号前另有问号，没有说明原因）。表中把它转写为 u，音值为 /u(ː)/；“含义”一栏引用 Barnes（2012），给出的释义是 “aurochs”（原牛）。Unicode 给这个字符（U+16A2）的名称是 RUNIC LETTER URUZ UR U。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Ur，译为 “the aurochs”（原牛），即野牛 bos taurus primigenius，并拿古诺尔斯语的 urr 和古高地德语的 urohso 相比。挪威卢恩诗和冰岛卢恩诗也都有这个名称的一节。迪金斯在挪威卢恩诗的注释里引 Jón Ólafsson 的话：冰岛南部的人把北部人叫作炉渣（铁匠炉里的废渣）的东西叫作 ur；英文维基百科引用迪金斯的冰岛卢恩诗表，把 Úr 释为一种降水。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Ur。
+
+      英文维基百科（引用 Solheim 等人，2025）说，符文行的头三个字母 ᚠ、ᚢ、ᚦ 也见于挪威的 Hole 符文石，并称这是已知最早的符文石。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Ur 一节及其注释、挪威卢恩诗第 2 节的注释、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "bos taurus primigenius, the aurochs or buffalo", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）；Hole 符文石（引用 Solheim 等人 2025）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 2 行 Úr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16A2 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER URUZ UR U", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-thurisaz
+    target: { kind: card, deck: elder-futhark, key: thurisaz }
+    title: "ᚦ Thurisaz：各传统里名称不同的符文"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 ?\*þurisaz 作为 ᚦ 的原始日耳曼语构拟名称（星号表示未见于文献的形式；表中星号前另有问号，没有说明原因）。表中把它转写为 þ，音值为 /θ/ 和 /ð/；“含义”一栏引用 Barnes（2012），给出的释义是 “giant”（巨人）和 “monster”（怪物）。Unicode 给这个字符（U+16A6）的名称是 RUNIC LETTER THURISAZ THURS THORN。
+
+      这是名称很难构拟的两个符文之一：英文维基百科引用 R. I. Page（2005）说，这个符文在盎格鲁-撒克逊、哥特和斯堪的纳维亚的传统里有不同的名称。迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 þorn，“the thorn”（荆棘），盎格鲁-撒克逊的各种卢恩字母表里都是这个名称，并写道这个字母后来被收入盎格鲁-撒克逊的书写字体。他写道，斯堪的纳维亚的字母表用的是 þurs（可比盎格鲁-撒克逊的 þyrs，“a giant”），Salzburg Codex 的哥特语表则是 thyth；他还说这两个名称彼此无关，也与 þorn 无关。他把 Abecedarium Nordmannicum 中的 thuris 列为 þurs 最早的形式。英文维基百科引用迪金斯的冰岛卢恩诗表，把 Þurs 释为 “giant, troll, demon”。
+
+      英文维基百科（引用 Solheim 等人，2025）说，符文行的头三个字母 ᚠ、ᚢ、ᚦ 也见于挪威的 Hole 符文石，并称这是已知最早的符文石。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 þorn 一节的注释、挪威卢恩诗第 3 节的注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "the earliest form of this word is the thuris of Hrabanus Maurus' Abecedarium", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页）；引用 R. I. Page 2005 的一段，把 thurisaz 和 algiz 列为例外；Hole 符文石（引用 Solheim 等人 2025）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 3 行 Þurs", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16A6 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER THURISAZ THURS THORN", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-ansuz
+    target: { kind: card, deck: elder-futhark, key: ansuz }
+    title: "ᚨ Ansuz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*ansuz 作为 ᚨ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 a，音值为 /a(ː)/；“含义”一栏引用 Barnes（2012），给出的释义是 “god”（神）。Unicode 给这个字符（U+16A8）的名称是 RUNIC LETTER ANSUZ A。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Os，说它出自 \*ansuz（星号是他自己加的），释为 “a god”（一位神），并称它是原始字母表里 A 的名称。关于冰岛卢恩诗，他写道其中的 oss 同样是原来的 \*ansuz。他对盎格鲁-撒克逊那一节的译文把英文释义留作问号，并在注释里认为，把这一节理解为讲拉丁语 os（“嘴”）更可取。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Os。英文维基百科引用迪金斯的冰岛卢恩诗表，把那里的名称印作 Óss，释为 “Æsir”。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Os 一节及其注释、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "the name of A in the original alphabet", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 4 行 Óss", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16A8 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER ANSUZ A", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-raidho
+    target: { kind: card, deck: elder-futhark, key: raidho }
+    title: "ᚱ Raidho：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*raidō 作为 ᚱ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 r，音值为 /r/；“含义”一栏引用 Barnes（2012），给出的释义是 “ride, journey”（骑行、旅程）。Unicode 给这个字符（U+16B1）的名称是 RUNIC LETTER RAIDO RAD REID R。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Rad（Salzburg Codex 作 rada）。他认为总体上把 rad 理解为 “riding”（骑行）最合适，并拿挪威和冰岛卢恩诗里的名称相比，不过他自己对这一节的译文把英文释义标成了问号。他转述了 Chadwick 的看法：这个字母的本名是 Salzburg Codex 里的 rada，对应古诺尔斯语中指船的索具或马具的一个词，进而泛指 “equipment”（装备）。英文维基百科引用迪金斯的冰岛卢恩诗表，把那里的名称印作 Reið，释为 “ride, riding”。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Rat。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Rad 一节及其注释、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "It is most satisfactory on the whole to take rad as", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 5 行 Reið", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16B1 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER RAIDO RAD REID R", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-kenaz
+    target: { kind: card, deck: elder-futhark, key: kenaz }
+    title: "ᚲ Kenaz：各传统里不同的名称"
+    kind: etymology
+    certainty: documented
+    body: |
+      Seshatlas 的牌组把 ᚲ 称为 kenaz；为本条读过的其他来源都没有给出这个名称。英文维基百科的符文表给出 ?\*kauną 作为原始日耳曼语构拟名称（星号表示未见于文献的形式；表中星号前另有问号，没有说明原因）。表中把它转写为 k（c），音值为 /k/；“含义”一栏引用 Barnes（2012），给出的释义是 “boil”（疖）。Unicode 给这个字符（U+16B2）的名称是 RUNIC LETTER KAUNA。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Cen，说它只作这个卢恩字母的名称出现，并译为 “the torch”（火炬）；他把它与古高地德语中指含树脂的松木、进而指火炬的一个词联系起来。挪威卢恩诗和冰岛卢恩诗把这个符文叫作 Kaun，英文维基百科引用迪金斯的冰岛卢恩诗表，把它释为 “ulcer”（溃疡）。迪金斯写道，和古诺尔斯语的 K（kaun）一样，古英语的这个字母也出自最早铭文中的 K。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Cen 一节及其注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Like the ON. K (kaun), it is descended from the K", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 6 行 Kaun", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16B2 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER KAUNA", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas 内置牌组包 decks/elder-futhark 的 deck.yaml：卡牌键 kenaz" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-gebo
+    target: { kind: card, deck: elder-futhark, key: gebo }
+    title: "ᚷ Gebo：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*gebō 作为 ᚷ 的原始日耳曼语构拟名称（星号表示未见于文献的形式），并把它与古英语的名称 Gyfu 联系起来。表中把它转写为 g，音值为 /ɡ/；“含义”一栏引用 Barnes（2012），给出的释义是 “gift”（礼物）。Unicode 给这个字符（U+16B7）的名称是 RUNIC LETTER GEBO GYFU G。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Gyfu（Salzburg Codex 作 geofu，哥特语表作 geuua），称它是抽象名词，译为 “generosity”（慷慨）。挪威卢恩诗和冰岛卢恩诗各有十六节，对应后弗萨克的十六个符文；迪金斯印出的各节名称里没有这一个。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Gyfu 一节及其注释；挪威和冰岛卢恩诗（十六节的名称）", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "G. (generosity)", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：冰岛和挪威卢恩诗各列出后弗萨克的 16 个符文；据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16B7 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER GEBO GYFU G", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-wunjo
+    target: { kind: card, deck: elder-futhark, key: wunjo }
+    title: "ᚹ Wunjo：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*wunjō 作为 ᚹ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 w，音值为 /w/；“含义”一栏引用 Barnes（2012），给出的释义是 “joy”（喜悦）。Unicode 给这个字符（U+16B9）的名称是 RUNIC LETTER WUNJO WYNN W。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗那一节的首词印作 Wenne，称它是 Salzburg Codex 里 wyn 的肯特方言形式，并把这个名称译为 “bliss”（极乐）。他写道，wyn 作卢恩字母 W 的名称很合适，并且 wyn 这个字母和 þorn 一样，从卢恩字母表进入了盎格鲁-撒克逊的书写字体。挪威卢恩诗和冰岛卢恩诗各有十六节，对应后弗萨克的十六个符文；迪金斯印出的各节名称里没有这一个。
+
+      英文维基百科说，在约 400 年的 Kylver 石碑的符文行上，ᚹ 只刻出了一部分，但被广泛认可为真。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Wenne 一节及其注释；挪威和冰岛卢恩诗（十六节的名称）", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "was adopted into AS. script", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）；Kylver 石碑的符文行", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：冰岛和挪威卢恩诗各列出后弗萨克的 16 个符文", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16B9 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER WUNJO WYNN W", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-hagalaz
+    target: { kind: card, deck: elder-futhark, key: hagalaz }
+    title: "ᚺ Hagalaz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*hagalaz 作为 ᚺ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 h，音值为 /h/；“含义”一栏引用 Barnes（2012），给出的释义是 “hail”（冰雹）。Unicode 给这个字符（U+16BA）的名称拼作 HAGLAZ：RUNIC LETTER HAGLAZ H。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Hægl（Salzburg Codex 作 haegil），译为 “hail”（冰雹），并请读者参看挪威和冰岛卢恩诗中的 Hagall。英文维基百科引用迪金斯的冰岛卢恩诗表，印出 Hagall，释为 “hail”。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Hagal。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Hægl 一节及其注释、挪威和冰岛卢恩诗第 7 节、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Cf. Hagall in the Norwegian and Icelandic poems", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 7 行 Hagall", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16BA 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER HAGLAZ H", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-nauthiz
+    target: { kind: card, deck: elder-futhark, key: nauthiz }
+    title: "ᚾ Nauthiz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      Seshatlas 的牌组把这个名称拼作 nauthiz。英文维基百科的符文表给出 \*naudiz 作为 ᚾ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 n，音值为 /n/；“含义”一栏引用 Barnes（2012），给出的释义是 “need”（需要）和 “affliction”（苦难）。Unicode 给这个字符（U+16BE）的名称是 RUNIC LETTER NAUDIZ NYD NAUD N。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Nyd（Salzburg Codex 作 naed），译为 “trouble”（烦难）。挪威卢恩诗把这个符文叫作 Nauðr，冰岛卢恩诗叫作 Nauð。英文维基百科引用迪金斯的冰岛卢恩诗表，把 Nauð 释为 “need, distress, constraint”，并在谈到 R. I. Page 1999 年对这首诗的研究时补充说，冰岛卢恩诗最古老的手稿 AM 687 d 4° 有残损，Nauð 的读法也在受影响之列。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Nyd 一节及其注释、挪威和冰岛卢恩诗第 8 节", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "N. (trouble)", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 8 行 Nauð；有残损的手稿 AM 687 d 4°（所在段落谈到 R. I. Page，The Icelandic Rune Poem，1999）", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16BE 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER NAUDIZ NYD NAUD N", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas 内置牌组包 decks/elder-futhark 的 deck.yaml：卡牌键 nauthiz" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-isa
+    target: { kind: card, deck: elder-futhark, key: isa }
+    title: "ᛁ Isa：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*īsaz 作为 ᛁ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 i，音值为 /i(ː)/；“含义”一栏引用 Barnes（2012），给出的释义是 “ice”（冰）。Unicode 给这个字符（U+16C1）的名称是 RUNIC LETTER ISAZ IS ISS I。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Is，译为 “ice”（冰）。他印出的挪威卢恩诗名称是 Is，冰岛卢恩诗是 Iss；英文维基百科引用迪金斯的冰岛卢恩诗表，印出 Íss，释为 “ice”。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Is。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Is 一节、挪威和冰岛卢恩诗第 9 节、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "I. (ice)", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 9 行 Íss", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16C1 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER ISAZ IS ISS I", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-jera
+    target: { kind: card, deck: elder-futhark, key: jera }
+    title: "ᛃ Jera：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*jēra- 作为 ᛃ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 j，音值为 /j/；“含义”一栏引用 Barnes（2012），所列释义中有 “year”（年）和 “harvest”（收成）。Unicode 给这个字符（U+16C3）的名称是 RUNIC LETTER JERAN J。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Ger（Salzburg Codex 作 gaer），释为 “summer”（夏）；他写道，在较早的字母表里这个字母用来写 j，而 gear 起初指一年中温暖的那一段，后来才指整年。挪威卢恩诗里的名称是 Ár，他说它和盎格鲁-撒克逊的 gear 一样，出自古老的 j 字母；他写道它有 “year”（年）、“summer”（夏）、夏天的出产（收成）和繁荣等义项。英文维基百科引用迪金斯的冰岛卢恩诗表，把 Ár 释为 “year = yearly harvest”，并在谈到 R. I. Page 1999 年对这首诗的研究时补充说，手稿 AM 687 d 4° 有残损，Ár 的读法受到影响。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Ar。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Ger 一节及其注释、挪威卢恩诗第 10 节的注释、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "It means (1) year, (2) summer", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 10 行 Ár；有残损的手稿 AM 687 d 4°（所在段落谈到 R. I. Page，The Icelandic Rune Poem，1999）", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16C3 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER JERAN J", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-eihwaz
+    target: { kind: card, deck: elder-futhark, key: eihwaz }
+    title: "ᛇ Eihwaz：名称，以及尚不清楚之处"
+    kind: etymology
+    certainty: documented
+    body: |
+      Seshatlas 的牌组把这个名称拼作 eihwaz。英文维基百科的符文表给出 ?\*ī(h)waz 作为 ᛇ 的原始日耳曼语构拟名称（星号表示未见于文献的形式；表中星号前另有问号，没有说明原因），“含义”一栏引用 Barnes（2012），给出的释义是 “yew-tree”（紫杉）。表中把它转写为 ï（æ），并列出几种可能的音值：/æː/（带问号）、/ɨ(ː)/、/ç/ 和 /ji(ː)/。Unicode 给这个字符（U+16C7）的名称是 RUNIC LETTER IWAZ EOH。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Eoh，译为 “the yew”（紫杉）。他写道，卢恩字母表之外这个词拼作 iw，原来的形式也许是 \*ihwiz（星号是他自己加的）。他还写道，这个字母在原始字母表里的音值完全不明：Salzburg Codex 给它的音值是 i 和 h，这与英格兰唯一出现这个字母、又能读通的几处铭文相符：在 Dover 和 Thornhill 的铭文里它用来写 i，在 Ruthwell 的铭文里用来写 h。挪威卢恩诗和冰岛卢恩诗没有这个名称的一节。
+
+      英文维基百科说，ï、p、ŋ 三个字母不见于约 175 至 400 年的最早铭文；这句话没有引用来源。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Eoh 一节及其注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "The value of the letter in the original alphabet is quite unknown", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页）；关于 ï、p、ŋ 不见于约 175 至 400 年最早铭文的一句（该句没有引用）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16C7 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER IWAZ EOH", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas 内置牌组包 decks/elder-futhark 的 deck.yaml：卡牌键 eihwaz" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-perthro
+    target: { kind: card, deck: elder-futhark, key: perthro }
+    title: "ᛈ Perthro：名称，以及尚不清楚之处"
+    kind: etymology
+    certainty: unknown
+    body: |
+      读过的来源对 ᛈ 的名称都没有给出公认的释义。英文维基百科的符文表给出 ?\*perþō 作为原始日耳曼语构拟名称（星号表示未见于文献的形式；表中星号前另有问号，没有说明原因），并在“含义”一栏标为“未知”。表中把它转写为 p，音值为 /p/。Unicode 给这个字符（U+16C8）的名称是 RUNIC LETTER PERTHO PEORTH P。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Peorð（Salzburg Codex 作 peord，哥特语表作 pertra）。他的译文写作 “the chessman ?”（棋子？），问号是他自己加的。他写道，这个名称只作这个字母的名称出现，对已提出的各种解释都不能看得太重；W. Grimm 曾拿冰岛语的 pelf（“棋中的一枚卒子”）相比，H. J. R. Murray 对此不以为然。他还写道，p 在母语里是个少见的音，这个字母不见于最早的北方铭文，在英格兰只见于手稿里的卢恩字母表和钱币。挪威卢恩诗和冰岛卢恩诗没有这个名称的一节。
+
+      英文维基百科说，p 不见于约 175 至 400 年的最早铭文（这句话没有引用来源），并在脚注里转述了 Looijenga（1997）的推测：它是 berkanan，即符文 b 的变体。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Peorð 一节及其注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "no stress can be laid on any of the suggested meanings", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页，此符文的一格为“未知”）；关于 ï、p、ŋ 不见于最早铭文的一句（该句没有引用）；引用 Looijenga 1997 的脚注", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16C8 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER PERTHO PEORTH P", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-algiz
+    target: { kind: card, deck: elder-futhark, key: algiz }
+    title: "ᛉ Algiz：原名不明的符文"
+    kind: etymology
+    certainty: disputed
+    body: |
+      英文维基百科引用 R. I. Page（2005）说，z 符文的原名不明，只以讹变的形式保存在古英语传统里。它的符文表仍然印出 ?\*algiz 作为原始日耳曼语构拟名称（星号表示未见于文献的形式；表中星号前另有问号，没有说明原因），“含义”一栏引用 Barnes（2012），给出的释义是 “elk”（麋鹿）。表中把它转写为 z，音值为 /z/；英文维基百科说，它和 ingwaz 是仅有的两个音值不取自名称首音的符文。Unicode 给这个字符（U+16C9）的名称是 RUNIC LETTER ALGIZ EOLHX。
+
+      释义这一点上，各来源说法不同。迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Eolh-secg，译文写作 “the ? -sedge”，问号是他自己加的。他转述说，Grimm、Grein 和 Rieger 各自校改了第一行，改后的读法被译为 “the elk-sedge”（麋鹿莎草）。迪金斯本人则写道，这个名称较早的一个词表形式无法与 “麋鹿” 一词联系起来，这个字母是只见于卢恩字母表的“化石”，那一节讲的是 “some rush, species unknown”（某种灯芯草，种类不详）。读过的来源没有定论。
+
+      迪金斯还写道，挪威卢恩诗里叫 Yr 的那个字符，显然出自这个字母，即古老字母表中的第十五个；英文维基百科引用迪金斯的冰岛卢恩诗表，把 Ýr 释为 “yew”（紫杉）。两首诗里都没有名叫 Eolh 或 Algiz 的一节。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Eolh-secg 一节及其注释、挪威卢恩诗第 16 节（Yr）的注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "The subject of this stanza is therefore some rush, species unknown.", quote_license: public-domain, reports_dispute: true }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：引用 R. I. Page 2005 的一段（z 符文的原名不明）；符文表（“含义”一栏引用 Barnes 2012，第 22 页）；关于音值不取自名称首音的符文的一句", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10", reports_dispute: true }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 16 行 Ýr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16C9 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER ALGIZ EOLHX", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-sowilo
+    target: { kind: card, deck: elder-futhark, key: sowilo }
+    title: "ᛊ Sowilo：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*sōwilō 作为 ᛊ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 s，音值为 /s/；“含义”一栏引用 Barnes（2012），给出的释义是 “sun”（太阳）。Unicode 给这个字符（U+16CA）的名称是 RUNIC LETTER SOWILO S。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Sigel（Salzburg Codex 作 sygil，哥特语表作 sugil），译为 “the sun”（太阳），并请读者参看古诺尔斯语的 sol。挪威卢恩诗和冰岛卢恩诗把这个符文叫作 Sól；英文维基百科引用迪金斯的冰岛卢恩诗表，把它释为 “sun”。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Sol。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Sigel 一节及其注释、挪威和冰岛卢恩诗第 11 节、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Cf. Norwegian and Icelandic sol", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 11 行 Sól", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16CA 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER SOWILO S", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-tiwaz
+    target: { kind: card, deck: elder-futhark, key: tiwaz }
+    title: "ᛏ Tiwaz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*tīwaz 作为 ᛏ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 t，音值为 /t/。“含义”一栏引用 Barnes（2012），填的是 Tiwaz，并链接到 Tyr 的条目，这是一个名字，不是英文释义。Unicode 给这个字符（U+16CF）的名称是 RUNIC LETTER TIWAZ TIR TYR T。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Tir（Salzburg Codex 作 Ti，哥特语表作 Tyz）。他写道，这个字母的原名无疑是 Ti（Tiw），出自 \*Tiwaz（星号是他自己加的），并举了该词在词表中对应拉丁语 Martis（“火星神的”）的例子；他认为 Tir 很自然地可以看作 Tiw 的误读。他对盎格鲁-撒克逊那一节的译文把英文释义留作问号。挪威卢恩诗和冰岛卢恩诗里的名称是 Týr，迪金斯说它起初指 “the god”（神）。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Tir 一节及其注释、挪威卢恩诗第 12 节（Týr）的注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "It is natural therefore to suppose that Tir is a misreading for Tiw.", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 12 行 Týr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16CF 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER TIWAZ TIR TYR T", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-berkano
+    target: { kind: card, deck: elder-futhark, key: berkano }
+    title: "ᛒ Berkano：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      Seshatlas 的牌组把这个名称拼作 berkano。英文维基百科的符文表给出 \*berkanan 作为 ᛒ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 b，音值为 /b/；“含义”一栏引用 Barnes（2012），给出的释义是 “birch”（桦树）。Unicode 给这个字符（U+16D2）的名称是 RUNIC LETTER BERKANAN BEORC BJARKAN B。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Beorc（Salzburg Codex 作 berc，哥特语表作 bercna，并与古诺尔斯语的 bjarkan 相比），译为 “the poplar”（杨树）。他写道，通常的释义 “birch”（桦树）在那首诗里不合适，但按词表，这个词也可以指杨树。他在挪威卢恩诗的注释里把 Bjarkan 释为 bjork，即 “birch”（桦树），并说它只作这个字母的名称出现；英文维基百科引用迪金斯的冰岛卢恩诗表，把 Bjarkan 释为 “birch”。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，写作 Brica。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Beorc 一节及其注释、挪威卢恩诗第 13 节（Bjarkan）的注释、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "B. (the poplar)", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 13 行 Bjarkan", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16D2 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER BERKANAN BEORC BJARKAN B", quote_license: Unicode-3.0 }
+      - { cite: "Seshatlas 内置牌组包 decks/elder-futhark 的 deck.yaml：卡牌键 berkano" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-ehwaz
+    target: { kind: card, deck: elder-futhark, key: ehwaz }
+    title: "ᛖ Ehwaz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*ehwaz 作为 ᛖ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 e，音值为 /e(ː)/；“含义”一栏引用 Barnes（2012），给出的释义是 “horse”（马）。Unicode 给这个字符（U+16D6）的名称是 RUNIC LETTER EHWAZ EH E。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Eh，与 Salzburg Codex 相同，译为 “the horse”（马）；他拿哥特语的 aihwatundi 和拉丁语的 equus 相比，并写道这个字母在原始字母表和盎格鲁-撒克逊字母表里的音值都是 e。他还说，在斯堪的纳维亚，这个词变了形，这个字母消失了，e 改用 i 来写。挪威卢恩诗和冰岛卢恩诗没有这个名称的一节。
+
+      英文维基百科说，在约 175 至 400 年的最早铭文里，ᛖ 多半写成 Π 形，M 形要到五世纪以后才逐渐通行；这句话没有引用来源。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Eh 一节及其注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "E. (the horse)", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页）；关于 e 的 Π 形和 M 形的一句（该句没有引用）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16D6 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER EHWAZ EH E", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-mannaz
+    target: { kind: card, deck: elder-futhark, key: mannaz }
+    title: "ᛗ Mannaz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*mannaz 作为 ᛗ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 m，音值为 /m/；“含义”一栏引用 Barnes（2012），给出的释义是 “man”（男人）和 “human”（人）。Unicode 给这个字符（U+16D7）的名称是 RUNIC LETTER MANNAZ MAN M。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Man（Salzburg Codex 作 mon，哥特语表作 manna），译为 “man”（人），并请读者参看冰岛卢恩诗。挪威卢恩诗和冰岛卢恩诗把这个符文叫作 Maðr，英文维基百科引用迪金斯的冰岛卢恩诗表，把它释为 “man”。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Man。迪金斯在导言里列出 man、eðel 和 dæg，说它们是偶尔在手稿里用作速记符号的几个符文。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言（手稿中用作速记的符文）、盎格鲁-撒克逊卢恩诗中 Man 一节及其注释、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "which were occasionally used as shorthand in the MSS", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 14 行 Maðr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16D7 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER MANNAZ MAN M", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-laguz
+    target: { kind: card, deck: elder-futhark, key: laguz }
+    title: "ᛚ Laguz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 ?\*laguz 作为 ᛚ 的原始日耳曼语构拟名称（星号表示未见于文献的形式；表中星号前另有问号，没有说明原因）。表中把它转写为 l，音值为 /l/；“含义”一栏引用 Barnes（2012），给出的释义是 “water”（水）和 “liquid”（液体）。Unicode 给这个字符（U+16DA）的名称却以另一个名称 LAUKAZ 开头：RUNIC LETTER LAUKAZ LAGU LOGR L。读过的来源没有说明 laukaz 和 laguz 是什么关系。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Lagu（Salzburg Codex 作 lagu，哥特语表作 laaz），释为 “sea”（海），译为 “the ocean”（大洋），并与古撒克逊语复合词中的 lagu- 相比。挪威卢恩诗和冰岛卢恩诗把这个符文叫作 Lögr；英文维基百科引用迪金斯的冰岛卢恩诗表，把它释为一片水域。迪金斯在附录里印出的九世纪名称表 Abecedarium Nordmannicum 中，它叫 Lago。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Lagu 一节及其注释、附录中的 Abecedarium Nordmannicum", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Lagu, sea, cf. OS. lagu- in compounds", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "英文维基百科“Rune poem”（仅作线索，读的是 wikitext 原文）：据迪金斯（1915，第 28 至 33 页）列出的冰岛卢恩诗表，第 15 行 Lögr", url: "https://en.wikipedia.org/wiki/Rune_poem", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16DA 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER LAUKAZ LAGU LOGR L", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-ingwaz
+    target: { kind: card, deck: elder-futhark, key: ingwaz }
+    title: "ᛜ Ingwaz：名称，以及早期使用的一个争议"
+    kind: etymology
+    certainty: disputed
+    body: |
+      英文维基百科的符文表给出 \*ingwaz 作为 ᛜ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 ŋ，音值为 /ŋ/。“含义”一栏引用 Barnes（2012），填的是 Ing，并链接到 Yngvi 的条目，这是一个名字，不是英文释义；英文维基百科还说，这个符文和 algiz 是仅有的两个音值不取自名称首音的符文。Unicode 给这个字符（U+16DC）的名称是 RUNIC LETTER INGWAZ。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Ing（Salzburg Codex 作 Ing，哥特语表作 Enguz），称它是原始字母表里表示 ng 的字母，并写道 Ing 无疑是 Ingwine 的始祖名；Ingwine 在《贝奥武甫》里用来称丹麦人。他补充说，关于 Ing 最早的记载见于塔西佗提到的 Ingaevones。他的译文写作 “NG. (Ing)”，没有英文释义。挪威卢恩诗和冰岛卢恩诗没有这个名称的一节。
+
+      关于它的早期使用，学者们看法不同。英文维基百科说，ŋ 不见于约 175 至 400 年的最早铭文（这句话没有引用来源），脚注又说，Westergaard（1981）推定它出现在两件铭文中，即 Vimose 34 和 Letcani 23，Odenstedt（1990，第 118 页）则不接受这一推定。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），盎格鲁-撒克逊卢恩诗中 Ing 一节及其注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "Ing is doubtless the eponym of the Ingwine", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页）；关于 ï、p、ŋ 不见于最早铭文的一句（该句没有引用）及其关于 Westergaard 1981 和 Odenstedt 1990 第 118 页的脚注；关于 Ingwaz 和 Algiz 的一句", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10", reports_dispute: true }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16DC 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER INGWAZ", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-dagaz
+    target: { kind: card, deck: elder-futhark, key: dagaz }
+    title: "ᛞ Dagaz：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*dagaz 作为 ᛞ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 d，音值为 /d/；“含义”一栏引用 Barnes（2012），给出的释义是 “day”（日、白天）。Unicode 给这个字符（U+16DE）的名称是 RUNIC LETTER DAGAZ DAEG D。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Dæg（Salzburg Codex 作 daeg，哥特语表作 daaz），译为 “day”（日）。他写道，在 Durham 的 Bituale 里，卢恩字母 D 经常用作 dæg 一词的词符，也就是用一个符号写出整个词；他在导言里还列出 dæg、eðel 和 man，说它们是偶尔在手稿里用作速记符号的几个符文。挪威卢恩诗和冰岛卢恩诗没有这个名称的一节。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言（手稿中用作速记的符文）、盎格鲁-撒克逊卢恩诗中 Dæg 一节及其注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "The Runic letter D is regularly found as a grammalogue for", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16DE 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER DAGAZ DAEG D", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: rune-othala
+    target: { kind: card, deck: elder-futhark, key: othala }
+    title: "ᛟ Othala：名称与释义"
+    kind: etymology
+    certainty: documented
+    body: |
+      英文维基百科的符文表给出 \*ōþala- 作为 ᛟ 的原始日耳曼语构拟名称（星号表示未见于文献的形式）。表中把它转写为 o，音值为 /o(ː)/；“含义”一栏引用 Barnes（2012），给出的释义是 “inheritance”（继承物）和 “household”（家业）。Unicode 给这个字符（U+16DF）的名称是 RUNIC LETTER OTHALAN ETHEL O。
+
+      迪金斯（1915）把盎格鲁-撒克逊卢恩诗中的名称印作 Eþel（Salzburg Codex 作 oedil，哥特语表作 utal），译为 “an estate”（田产），并称它是原始字母表里 O 字母的名称。他写道，在盎格鲁-撒克逊语里，这个名称变了形，这个字母的音值也变了。他在导言里列出 eðel、dæg 和 man，说它们是偶尔在手稿里用作速记符号的几个符文。挪威卢恩诗和冰岛卢恩诗没有这个名称的一节。
+    sources:
+      - { cite: "Bruce Dickins，Runic and Heroic Poems of the Old Teutonic Peoples（剑桥大学出版社，1915 年，公有领域），导言（手稿中用作速记的符文）、盎格鲁-撒克逊卢恩诗中 Eþel 一节及其注释", url: "https://archive.org/details/runicandheroicpo00dickuoft", accessed: "2026-11-10", quote: "(an estate)", quote_license: public-domain }
+      - { cite: "英文维基百科“Elder Futhark”（仅作线索，读的是 wikitext 原文）：符文表（“含义”一栏引用 Barnes 2012，第 22 页；表上方一段引用 R. I. Page 2005）", url: "https://en.wikipedia.org/wiki/Elder_Futhark", accessed: "2026-11-10" }
+      - { cite: "Unicode 字符数据库 UnicodeData.txt：U+16DF 的字符名称", url: "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt", accessed: "2026-11-10", quote: "RUNIC LETTER OTHALAN ETHEL O", quote_license: Unicode-3.0 }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
