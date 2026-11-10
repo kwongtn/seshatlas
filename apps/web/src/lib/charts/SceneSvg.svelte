@@ -84,7 +84,8 @@
   const num = (x: number) => Math.round(x * 100) / 100 + 0;
 
   function emphasis(key: string): string[] {
-    if (activeKey == null) return [];
+    // The reference layer (ADR-0093) is a steady backdrop: it never lights or dims with a pinned mark, so it keeps its contrast.
+    if (activeKey == null || key.startsWith('ghost:')) return [];
     return key === activeKey || linked.has(key) ? ['lit'] : ['dim'];
   }
   const common = (n: SceneNode) => ({
@@ -174,6 +175,7 @@
       <g
         id="{uid}-layer-{layer.name}"
         data-layer={layer.name}
+        aria-hidden={layer.name === 'ghost' ? 'true' : undefined}
         {...hide(off)}
       >
         {#each layer.nodes as n (n.key)}{@render node(n)}{/each}

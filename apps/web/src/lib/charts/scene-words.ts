@@ -64,6 +64,8 @@ export function westernScene(
   density: Density,
   layers: Record<WesternLayer, boolean>,
   style?: ChartStyle,
+  /** A second payload (the committed chart) drawn under this one as a muted ghost (ADR-0093). Only the learners' lab passes one. */
+  reference?: WesternPayload,
 ): Scene | null {
   const natal = payload.natal?.status === 'ok' ? payload.natal : null;
   if (!natal) return null;
@@ -82,7 +84,14 @@ export function westernScene(
   );
   return buildWesternScene(
     { ...payload, labels: { ...payload.labels, bodies, aspects } },
-    { strings: westernStrings(t), density, language: l, layers, ...(style ? { style } : {}) },
+    {
+      strings: westernStrings(t),
+      density,
+      language: l,
+      layers,
+      ...(style ? { style } : {}),
+      ...(reference ? { reference } : {}),
+    },
   );
 }
 

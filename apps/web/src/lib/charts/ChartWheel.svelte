@@ -6,6 +6,9 @@
   // touch. Every mark is named with the text of its table row, and the picture only shows calculations: the tables hold every
   // number. Without houses (no birth place) it is a planets-only wheel, with the reason in the picture and on the page.
   // `minimal` is the scene's `glyphs` density: symbols instead of names; the geometry and the label layout stay the same.
+  // `reference` (ADR-0093, for the learners' lab) is a second payload, the committed chart, drawn under the live one as a muted dashed
+  // ghost with a thin arc to each live position. It is decoration: `aria-hidden`, no mark, not in the name, and the tables are the
+  // live chart's alone. `showGhost` hides it (it is on whenever a reference is given). No export, print or card passes one.
   import type { WesternPayload } from '@seshatlas/core';
   import {
     ASPECT_STYLE,
@@ -41,11 +44,17 @@
     payload,
     minimal = false,
     tableId,
+    reference,
+    showGhost = true,
   }: {
     payload: WesternPayload;
     minimal?: boolean;
     /** The id of the block holding the tables (the skip link leads there). */
     tableId: string;
+    /** The committed chart, drawn as a ghost under `payload`. Absent: the wheel as it always was. */
+    reference?: WesternPayload | undefined;
+    /** Draw the ghost (default). Only matters with a `reference`. */
+    showGhost?: boolean;
   } = $props();
   const uid = $props.id();
   const t = chartT();
@@ -122,6 +131,7 @@
         boolean
       >,
       style,
+      showGhost ? reference : undefined,
     ),
   );
 
