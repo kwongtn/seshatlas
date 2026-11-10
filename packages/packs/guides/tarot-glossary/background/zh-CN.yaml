@@ -214,3 +214,371 @@ entries:
       - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节第 0 张（愚者）：后来的时代把牌配到希伯来字母", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "It has been abandoned because in later times the cards have been attributed to the letters of the Hebrew alphabet", quote_license: public-domain }
       - { cite: "中文维基百科「黃金黎明協會」（简体视图）：协会中文名“黄金黎明协会”，其他译名赫密斯派黄金黎明协会、金色黎明；1888 年于伦敦创立", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%87%91%E9%BB%8E%E6%98%8E%E5%8D%94%E6%9C%83", accessed: "2026-11-08" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  # 第二批（1.2.0）：每张大阿卡纳一条，目标是内置牌组 rws-1909 的这张牌（该牌的页面显示它）。
+  # 每条只讲韦特的 Pictorial Key（1910）印出的牌名、编号和画面，或有记载的早期牌组怎样画；没有一条讲牌的含义。
+  - id: major-00-the-fool
+    target: { kind: card, deck: rws-1909, key: major-00 }
+    title: "愚者：不编号的牌，各家放在不同的位置"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分列出传统的大阿卡纳（Trumps Major），把这张牌写作 “The Fool, Mate, or Unwise Man”，编为第 21 号，并注明在多数排法里它是“数字为零的牌”（the cipher card, number nothing）。韦特转述，Court de Gébelin 把这张牌放在整个序列的最前面，当作零；后来人们把牌分配给希伯来字母，这种放法就被放弃了。他写道，这张牌如今被分配的字母是 Shin，对应数字 200。
+
+      第二部分里，这张牌的标题是 “0” 和 “ZERO”，位置在 XX 和 XXI 之间。韦特写道，第一部分里零号牌被分配到相当于 21 号的位置，而且它总是如此。他说，Etteilla 把它挪到通常属于星币王牌（Ace of Pentacles）的位置，也就是整副牌的最后，Papus 在 *Le Tarot Divinatoire* 里沿用了这个排法。韦特说他没有尝试纠正各牌之间的位置，所以零号出现在 20 号之后；他还写道，不论它该放在哪里，它都是一张不编号的牌。
+
+      第一部分描写的是传统的牌：一个人带着行囊，回头张望，站在悬崖边上，有一只狗或别的动物（有人说是老虎）从背后扑来；Etteilla 另给了一个宫廷小丑，戴着帽子、系着铃铛、穿杂色衣服。对于他自己的牌，韦特写的是：一个衣着华丽的年轻人在悬崖边上停步；一手拿着玫瑰，一手拿着一根贵重的杖（wand），杖上垂下一只绣工精细的行囊，搭在右肩上；他的狗还在蹦跳。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：愚者编为 21，“数字为零的牌”，名为 The Fool, Mate, or Unwise Man；Court de Gébelin 的零；Shin；传统画面；Etteilla 的宫廷小丑", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "21—which, however, in most of the arrangements is the cipher card, number nothing—The Fool, Mate, or Unwise Man.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 2 节：放在序列最前面的做法因希伯来字母而被放弃", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "It has been abandoned because in later times the cards have been attributed to the letters of the Hebrew alphabet", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 1 节末尾（The Tarot and Secret Tradition）：零号牌被放在相当于 21 的位置；Etteilla 和 Papus 把它放在星币王牌通常所在的位置", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the zero card of the Fool is allocated, as it always is, to the place which makes it equivalent to the number twenty-one", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 3 节（Conclusion as to the Greater Keys）：零号出现在 20 号之后；零号是不编号的牌", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Wherever it ought to be put, the Zero is an unnumbered card.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，愚者：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "a young man in gorgeous vestments pauses at the brink of a precipice among the great heights of the world", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-01-the-magician
+    target: { kind: card, deck: rws-1909, key: major-01 }
+    title: "魔术师：韦特对这张牌的称呼和他画的样子"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分列出传统的大阿卡纳，把第一张牌写作 “The Magus, Magician, or Juggler, the caster of the dice and mountebank”。韦特自己那副牌把它印作 I，“The Magician”。
+
+      第二部分描述他那副牌的画面：一个穿魔术师长袍的年轻人；右手举着杖，指向天空，左手指向大地；头顶有一个像无尽绳索的符号，横放成 8 字形；腰间系着蛇形的腰带，蛇像是在吞自己的尾巴。他面前的桌上摆着塔罗四个花色的符号，桌下是玫瑰和百合。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第一张牌的名称", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Magus, Magician, or Juggler, the caster of the dice and mountebank", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 I（The Magician）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "In the Magician's right hand is a wand raised towards heaven, while the left hand is pointing to the earth.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 I：头顶的符号和蛇形腰带", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "About his waist is a serpent-cincture, the serpent appearing to devour its own tail.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-02-the-high-priestess
+    target: { kind: card, deck: rws-1909, key: major-02 }
+    title: "女祭司：教皇琼、Isis，以及韦特画的样子"
+    kind: history
+    certainty: disputed
+    body: |
+      韦特在 *Pictorial Key to the Tarot*（1910）第一部分列传统大阿卡纳时，把这张牌称作 “The High Priestess, the Pope Joan, or Female Pontiff”，又说早期的解说者曾想把它叫作“母亲”或“教皇之妻”（the Mother, or Pope's Wife）。
+
+      这个形象的来历，各家说法不同。Court de Gébelin 主张塔罗源自埃及，韦特把他的论据概括为十条，其中两条是：如果这些牌出自近代，大阿卡纳里就不可能有女祭司；这个形象头上戴着 Isis 的角。韦特回应说，大阿卡纳里有一位女祭司，用某种民间迷信的遗存来解释更容易；他举的例子是对 Diana 的崇拜，Leland 曾追查它在近代意大利的延续；他还指出，角在每一种宗教崇拜里都有。这一条只列出两种说法，不下结论。
+
+      对于他自己的牌，韦特描述：她脚下是新月，头上是带角的头冠，冠中央有一个圆球，胸前有一个大的日轮十字。她手中的卷轴上写着 Tora 一词，一部分被斗篷遮住。她坐在黑白两根柱子（J. 和 B.）之间，身后的帷幕上绣着棕榈和石榴。他还写到，有人把她称作“圣所门槛上的神秘学”（Occult Science on the threshold of the Sanctuary of Isis）。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第二张牌的名称，以及“母亲”“教皇之妻”这两个称呼", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The High Priestess, the Pope Joan, or Female Pontiff", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Court de Gébelin 十条论据中的第 3、4 条", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "(3) if the cards were modern, no High Priestess would be included among the Greater Arcana; (4) the figure in question bears the horns of Isis", quote_license: public-domain, reports_dispute: true }
+      - { cite: "同一版本第一部分第 4 节：韦特对女祭司、Diana 和角的回应", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The presence of a High Priestess among the Trumps Major is more easily explained as the memorial of some popular superstition", quote_license: public-domain, reports_dispute: true }
+      - { cite: "同一版本第二部分第 2 节，牌 II（The High Priestess）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "She has the lunar crescent at her feet, a horned diadem on her head, with a globe in the middle place, and a large solar cross on her breast.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-03-the-empress
+    target: { kind: card, deck: rws-1909, key: major-03 }
+    title: "皇后：韦特画的样子"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分列出传统的大阿卡纳，只把这张牌写作 “The Empress”，并指出她有时画成正面，而与她相配的皇帝（Emperor）画成侧面。
+
+      对于他自己的牌，第二部分描述：一个端庄的坐像，衣着华贵，神态高贵；头冠由十二颗星聚成一簇；身旁的盾上有金星（Venus）的符号；她面前是一片正在成熟的麦田（a field of corn），远处是一道瀑布；她手持的权杖顶端是这个世界的圆球。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第三张牌，正面与侧面", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "who is sometimes represented with full face, while her correspondence, the Emperor, is in profile", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 III（The Empress）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Her diadem is of twelve stars, gathered in a cluster. The symbol of Venus is on the shield which rests near her.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 III：麦田、瀑布和权杖", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "A field of corn is ripening in front of her, and beyond there is a fall of water.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-04-the-emperor
+    target: { kind: card, deck: rws-1909, key: major-04 }
+    title: "皇帝：三重十字，以及韦特画的样子"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里写道：“The Emperor, by imputation the spouse of the former”（皇帝，按推定是前一张牌的配偶）。他指出，皇帝有时被画成除了本人的徽记，还佩戴某个骑士团的星章或绶带，并借此说明这些牌是新旧符号的混合。他还写道，皇帝是 Mantegna 牌组与任何塔罗大阿卡纳共有的牌之一：Baldini 牌组（韦特说它的年代推测在 1470 年前后）以皇帝为第 9 张，下一张是教皇。他又把皇帝列在巴黎十七张未编号牌的大阿卡纳之中；这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），韦特写道，这个说法早在 1848 年就有人提出异议。
+
+      Court de Gébelin 主张塔罗源自埃及，他的十条论据里，第五条是：被称作皇帝的那张牌，权杖顶端是三重十字。韦特回应说，三重十字是宗主教区的十字（the cross of the patriarchal see），希腊教会和拉丁教会都用。
+
+      对于他自己的牌，第二部分描述：一位戴冠的君王，威严地坐在宝座上，宝座扶手的前端是公羊头。他的权杖是 Crux ansata（带环十字）的一种样式，左手拿着一个圆球。韦特还写到，这个人物有时被画成坐在一块立方体石头上。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第四张牌，骑士团的星章，新旧符号的混合", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "He is occasionally represented as wearing, in addition to his personal insignia, the stars or ribbons of some order of chivalry", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Baldini 牌组（皇帝为第 9 张，约 1470 年）与大阿卡纳共有的牌；巴黎十七张牌与对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节：Court de Gébelin 十条论据中的第 5 条，以及韦特对三重十字的回应", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "(5) the card which is called the Emperor has a sceptre terminating in a triple cross", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 IV（The Emperor）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "He is a crowned monarch—commanding, stately, seated on a throne, the arms of which are fronted by rams' heads.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-05-the-hierophant
+    target: { kind: card, deck: rws-1909, key: major-05 }
+    title: "教皇：又称 Hierophant，以及韦特画的样子"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分，在传统大阿卡纳名单里这样称呼这张牌：“The High Priest or Hierophant, called also Spiritual Father, and more commonly and obviously the Pope”。韦特说，它似乎还曾被叫作“修道院长”（the Abbot），与之相配的女祭司则是“女修道院长”（the Abbess），他把这两个名称都称为任意起的名称。他提出自己的看法：这张牌在最初的形态里并不是指罗马教宗。第二部分里他写道，这个人物通常被叫作教皇（the Pope）。他还写到，Baldini 牌组（韦特说它的年代推测在 1470 年前后）以教皇为第 10 张；并把教皇列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），韦特写道，这个说法早在 1848 年就有人提出异议。
+
+      英文维基百科引用 Decker、Depaulis 和 Dummett 的 *A Wicked Pack of Cards*（Duckworth，2002，第 44 页；本条未能打开该书），称神秘学圈子里更常见的现代名称 “Hierophant” 出自 Court de Gébelin，目的是去掉马赛塔罗（Tarot de Marseille）这副法国标准牌的基督教色彩。
+
+      对于他自己的牌，韦特描述：这个人物戴着三重冠，坐在两根柱子之间，但那不是女祭司所守护的圣殿的柱子。他左手拿着顶端是三重十字的权杖，右手做出那个著名的教会手势；脚边是交叉的钥匙，两位穿长白衣（alb）的教士跪在他面前。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第五张牌的名称，以及韦特对其最初形态的看法", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The High Priest or Hierophant, called also Spiritual Father, and more commonly and obviously the Pope.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Baldini 牌组（教皇为第 10 张，约 1470 年）；巴黎十七张牌里列有教皇，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 V（The Hierophant）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "At his feet are the crossed keys, and two priestly ministers in albs kneel before him.", quote_license: public-domain }
+      - { cite: "英文维基百科《The Hierophant (Tarot card)》（原始文本；指向 Decker、Depaulis 与 Dummett，A Wicked Pack of Cards，Duckworth 2002，第 44 页，该书未能打开）：Hierophant 这一名称出自 Court de Gébelin", url: "https://en.wikipedia.org/wiki/The_Hierophant_(Tarot_card)", accessed: "2026-11-10" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-06-the-lovers
+    target: { kind: card, deck: rws-1909, key: major-06 }
+    title: "恋人：较早的婚姻牌，以及韦特画的样子"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分列出传统的大阿卡纳，把这张牌写作 “The Lovers or Marriage”。韦特写道，这个图样“经历过许多变化”。他描述 18 世纪的样式：它其实是一张婚姻生活的牌，画着父亲和母亲，孩子站在两人之间，上方是异教的丘比特（Cupid），正在射出他的箭；他还写道，据说这张牌曾题名 Simulacrum fidei。他把恋人列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），韦特写道，这个说法早在 1848 年就有人提出异议。
+
+      第二部分里，韦特写道，他自己那副牌里的这张牌，追溯到最初的原则，取代了旧的婚姻牌，也取代了后来那些把人画在恶习与美德之间的做法。他描述：太阳在天顶照耀，下方是一个展开双臂的有翼大形象；前景是一男一女两个人，彼此坦然相对，他把这两人比作亚当和夏娃。男人身后是生命树，结着十二个果实；女人身后是知识善恶树，蛇缠绕在树上。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第六张牌的名称、18 世纪的样式和题名 Simulacrum fidei", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "In the eighteenth century form, by which it first became known to the world of archæological research, it is really a card of married life", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：巴黎十七张牌里列有恋人，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 VI（The Lovers）：他那副牌里的这张牌取代了什么", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "It replaces, by recourse to first principles, the old card of marriage, which I have described previously, and the later follies which depicted man between vice and virtue.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 VI：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Behind the man is the Tree of Life, bearing twelve fruits, and the Tree of the Knowledge of Good and Evil is behind the woman; the serpent is twining round it.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-07-the-chariot
+    target: { kind: card, deck: rws-1909, key: major-07 }
+    title: "战车：马、斯芬克斯，以及韦特的取舍"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分列出传统的大阿卡纳，把这张牌写作 “The Chariot”。韦特写道，在一些现存的抄本里，战车由两只斯芬克斯（sphinx）拉着，但不要以为那是它最初的样子；这个变体是为了支持某种历史假说而造出来的。他说 18 世纪是白马拉车；还有别的动物也被用来拉凯旋战车（currus triumphalis），例如一头狮子和一头豹。他转述，Court de Gébelin 说这张牌是“凯旋的 Osiris”（Osiris Triumphing）。韦特把战车列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      对于他自己的牌，第二部分描述：一个挺立、有王者气度的人物，手持出鞘的剑。韦特写道：他采用了 Éliphas Lévi 的变体，两只斯芬克斯拉着他的战车。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第七张牌、斯芬克斯、白马、其他拉车的动物、Court de Gébelin 的 Osiris", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "it must not be supposed that such was its original form; the variation was invented to support a particular historical hypothesis", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：巴黎十七张牌里列有战车，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 VII（The Chariot）：韦特对人物的描述，以及他为自己那副牌采用的变体", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "I have accepted the variation of Éliphas Lévi; two sphinxes thus draw his chariot.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-08-strength
+    target: { kind: card, deck: rws-1909, key: major-08 }
+    title: "力量，又名 Fortitude：韦特书中的名称和画面"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里，把第八张牌写作 “Fortitude”；他列出的巴黎牌（十七张未编号牌，曾被认为是画家 Charles Gringonneur 在 1393 年所作，韦特写道，这个说法早在 1848 年就有人提出异议）里，这张牌也叫 Fortitude。第二部分里，VIII 的标题是 “Strength, or Fortitude”。韦特说，力量（Strength）是 Mantegna 牌组与任何塔罗大阿卡纳共有的牌之一：Baldini 牌组（韦特说它的年代推测在 1470 年前后）以 Strength 为第 36 张。
+
+      韦特那副牌把力量放在 VIII。他在那里写道，出于使他自己满意的理由，这张牌和通常编为第八的正义互换了，这个变动没有什么需要解释的。本指南的牌组条目“韦特牌组里力量与正义换了位置”记有其他的说法。
+
+      第一部分说，那个女性形象通常被画成合上狮子的嘴，而在 Court de Gebelin 刊印的较早样式里，她显然是在掰开狮嘴。对于他自己的牌，韦特描述：一个女人，头顶上方悬着与教皇牌上相同的生命符号，正合拢一头狮子的双颌。他说这个图样与传统画法只有一处不同，就是狮子已经被制服，由一条花链牵着。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第八张牌（Fortitude），狮嘴是合上还是掰开", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "In the earlier form which is printed by Court de Gebelin, she is obviously opening it.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Baldini 牌组（Strength 为第 36 张，约 1470 年）；巴黎十七张牌里列有 Fortitude，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 VIII（Strength, or Fortitude）：与正义互换，以及韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "For reasons which satisfy myself, this card has been interchanged with that of Justice, which is usually numbered eight.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 VIII：画面", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "is closing the jaws of a lion", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-09-the-hermit
+    target: { kind: card, deck: rws-1909, key: major-09 }
+    title: "隐士：称呼、两种较早的说法，以及韦特画的样子"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里说，这张牌，如俗话所称的“隐士”（The Hermit），也是“嘉布遣修士”（the Capuchin），用更有哲理的话来说是“智者”（the Sage）。韦特转述，Éliphas Lévi 把这张牌分配给了审慎（Prudence）。第二部分里他写道，隐士并不是 Court de Gebelin 所解释的那种寻求真理与正义的智者。韦特把隐士列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      对于他自己的牌，第二部分说，它与传统样式的差别只在于：灯没有被提灯人的斗篷部分裹住。灯笼里发光的是一颗星；这个人物站在高处，举起他的信标灯。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第九张牌的称呼，以及 Lévi 把它分配给审慎", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "he is also the Capuchin, and in more philosophical language the Sage", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：巴黎十七张牌里列有隐士，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 IX（The Hermit）：Court de Gébelin 的解释，以及韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The variation from the conventional models in this card is only that the lamp is not enveloped partially in the mantle of its bearer", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-10-wheel-of-fortune
+    target: { kind: card, deck: rws-1909, key: major-10 }
+    title: "命运之轮：旧时的轮、Lévi 的重构，以及韦特画的样子"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里写作 “The Wheel of Fortune”，并指出这个说法同时也是大阿卡纳之一的名称。他描述较早的样式：轮子有七根辐条；18 世纪，上升和下降的动物其实说不清是什么动物，其中一只长着人头；顶端是另一只怪物，身体像一头说不清的野兽，肩上有翅膀，头上戴着冠，爪里握着两根杖。他还提到“一种带推测性的重构”（one hypothetical reconstruction），其中这些形象被换成：Hermanubis 随轮上升，顶端卧着一只斯芬克斯，下降的一侧是 Typhon。韦特把命运之轮列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      对于他自己的牌，第二部分写道：这个符号他又一次采用了 Éliphas Lévi 的重构，Lévi 给出过好几种变体。韦特说，他把 Typhon 画成蛇的样子；以西结（Ezekiel）所见的四个活物占据了牌的四角；轮上刻着把 Taro 转写为 Rota 的字样，并与神名的字母交错排列。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十张牌、旧时的轮子和带推测性的重构", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The wheel has seven radii; in the eighteenth century the ascending and descending animals were really of nondescript character, one of them having a human head.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：巴黎十七张牌里列有命运之轮，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 X（Wheel of Fortune）：采用 Lévi 的重构；Typhon；四个活物", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "In this symbol I have again followed the reconstruction of Éliphas Lévi, who has furnished several variants.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 X：轮上的字样", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The transliteration of Taro as Rota is inscribed on the wheel, counterchanged with the letters of the Divine Name", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-11-justice
+    target: { kind: card, deck: rws-1909, key: major-11 }
+    title: "正义：Astræa，以及韦特把它挪到的号码"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里，把 “Justice” 列为第十一张牌，第二部分的标题是 XI。韦特在第二部分写道，力量这张牌和“通常编为第八的正义”互换了。第一部分说，第十一张牌上的女性形象据说是 Astræa，她是同一种美德的化身，持有同样的标志。韦特说，正义是 Mantegna 牌组与任何塔罗大阿卡纳共有的牌之一：Baldini 牌组（韦特说它的年代推测在 1470 年前后）以 Justice 为第 37 张。他又把正义列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      对于他自己那副牌里的画面，第二部分说，这张牌沿用传统的图样，除第一部分里收集的几点之外几乎没有什么可说；并写道，这个人物像女祭司一样，坐在两根柱子之间。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十一张牌与 Astræa", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The female figure of the eleventh card is said to be Astræa, who personified the same virtue and is represented by the same symbols.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Baldini 牌组（Justice 为第 37 张，约 1470 年）；巴黎十七张牌里列有正义，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 VIII（Strength, or Fortitude）：与正义互换", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "this card has been interchanged with that of Justice, which is usually numbered eight", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XI（Justice）：沿用传统图样，人物坐在两根柱子之间", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the figure is seated between pillars, like the High Priestess", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-12-the-hanged-man
+    target: { kind: card, deck: rws-1909, key: major-12 }
+    title: "倒吊人：较早的画面，以及韦特画的样子"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里描述这张牌：一个男人头朝下吊在绞架上，一只脚踝系着绳子；双臂反缚在身后，一条腿交叠在另一条腿上。韦特还写道，18 世纪流传塔罗的占卜者画的是一个带女性气质的年轻人，穿着紧身短上衣，单脚直立，松松地系在一根插入地面的短桩上。他把倒吊人列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      对于他自己的牌，第二部分说，吊着他的绞架构成一个 Tau 字形十字，而人物的两腿交叉，构成一个 fylfot 十字（卍字形）；头部有光轮。韦特还指出，那棵树是有叶子的活木，人物的脸上是深深的入神，而不是痛苦。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十二张牌、它的画面，以及 18 世纪占卜者的样式", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The figure of a man is suspended head-downwards from a gibbet, to which he is attached by a rope about one of his ankles.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：巴黎十七张牌里列有倒吊人，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XII（The Hanged Man）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The gallows from which he is suspended forms a Tau cross, while the figure—from the position of the legs—forms a fylfot cross.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-13-death
+    target: { kind: card, deck: rws-1909, key: major-13 }
+    title: "死神：收割的骷髅，以及韦特那副牌里的骑士"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里说，这张牌的画法几乎一成不变。场景是“生命的田野”（the field of life）：在寻常的繁茂草木之间，有活人的手臂和头颅从地里伸出来；其中一颗头戴着冠，一具拿着大镰刀的骷髅正在收割它。韦特把这张牌列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      第二部分里，韦特写道，在他“修正过的塔罗”（rectified Tarot）里，这张牌用的是启示录里的一个异象，而不是收割的骷髅。他描述：神秘的骑士缓缓前行，举着一面黑旗，旗上绣着神秘的玫瑰；地平线边缘两根柱子之间，升着太阳。骑士不带可见的武器，国王、孩子和少女却在他面前倒下，一位双手合十的主教等候着自己的终点。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十三张牌及其通常的画法", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "One of the heads is crowned, and a skeleton with a great scythe is in the act of mowing it.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：巴黎十七张牌里列有死神，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XIII（Death）：“修正过的塔罗”，以及韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The horseman carries no visible weapon, but king and child and maiden fall before him, while a prelate with clasped hands awaits his end.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-14-temperance
+    target: { kind: card, deck: rws-1909, key: major-14 }
+    title: "节制：倒水的人物，以及韦特画的天使"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里，把这张牌描述为一个有翼的女性形象，把液体从一只罐倒进另一只罐。韦特写道，Papus 在他最近关于塔罗的著作里放弃了传统的样式，画了一个戴埃及头饰的女人。韦特认为整个图样与“节制”（Temperance）并没有特别的联系，同时指出，这个称呼一直用在这张牌上。他还说，节制是 Mantegna 牌组与任何塔罗大阿卡纳共有的牌之一：Baldini 牌组（韦特说它的年代推测在 1470 年前后）以 Temperance 为第 34 张。他又把节制列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      对于他自己的牌，第二部分描述：一位有翼的天使，额头上有太阳的标记，胸前有 septenary 的方形与三角形；韦特说这个形象既非男性也非女性。它一只脚踏在地上，一只脚踏在水里，据说是在把生命的精华从一只杯倒进另一只杯。一条笔直的路通向地平线边缘的高处，高处有一大片光，光中隐约可见一顶冠。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十四张牌、倒水的人物、Papus 的样式，以及“节制”这一称呼", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "In his last work on the Tarot, Dr. Papus abandons the traditional form and depicts a woman wearing an Egyptian head-dress.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Baldini 牌组（Temperance 为第 34 张，约 1470 年）；巴黎十七张牌里列有节制，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XIV（Temperance）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "A winged angel, with the sign of the sun upon his forehead and on his breast the square and triangle of the septenary.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-15-the-devil
+    target: { kind: card, deck: rws-1909, key: major-15 }
+    title: "恶魔：18 世纪的牌、Lévi 的形象、韦特的设计"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里描述 18 世纪的这张牌：除了一顶奇异的头饰，主要的人物浑身赤裸；有蝙蝠似的翅膀，手和脚是鸟爪。他写道，这个形象没有尾巴，而说那些爪子是鹰身女妖（harpy）之爪的评论者，是在信口乱说。两个小魔鬼，据推测一男一女，用系在项圈上的绳子拴在人物所站的底座上；它们有尾巴，没有翅膀。
+
+      韦特把一次变化记在 1856 年：自 1856 年起，Éliphas Lévi 及其神秘学说的影响改变了这张牌的面貌，它如今成了一个伪 Baphomet 式的形象，长着山羊头，两角之间有一支大火炬。他还写到，在 Papus 的 *Le Tarot Divinatoire* 里，两个小魔鬼换成了赤裸的人，一男一女，只被彼此套在同一个轭上。
+
+      对于他自己的牌，第二部分说，这个设计是第一部分所提到的几种动机之间的折中。画面是站在祭坛上的 Horned Goat of Mendes，长着蝙蝠似的翅膀；左手握着一支倒向地面的大火炬，额头上有一个倒置的五角星，腹部有水星（Mercury）的符号。祭坛前有一个环，两条链子从环上伸向一男一女两个人物的脖子，这两个人物有尾巴。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十五张牌、18 世纪的画面、1856 年起的变化，以及 Papus 的样式", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Except for a fantastic head-dress, the chief figure is entirely naked; it has bat-like wings, and the hands and feet are represented by the claws of a bird.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 2 节，第十五张牌：Lévi 的影响与 Papus 的样式", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Since 1856 the influence of Éliphas Lévi and his doctrine of occultism has changed the face of this card", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XV（The Devil）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The design is an accommodation, mean or harmony, between several motives mentioned in the first part. The Horned Goat of Mendes, with wings like those of a bat, is standing on an altar.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-16-the-tower
+    target: { kind: card, deck: rws-1909, key: major-16 }
+    title: "高塔：它的其他名称，以及韦特的 Maison Dieu"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分把这张牌写作 “The Tower struck by Lightning”（遭雷击的塔），并写道，它的其他名称有：Castle of Plutus、God's House 和 the Tower of Babel（巴别塔）。韦特补充，若取最后一个名称，从塔上坠落的人物据说是 Nimrod 和他的大臣。他说，这个图样大体上与这些名称中的任何一个相符，只有 Maison Dieu 除外。第二部分里，这张牌的标题是 XVI，“The Tower”，并有一处称它为 “the Tower or Maison Dieu”。
+
+      韦特把高塔列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。
+
+      英文维基百科引用 Bill Butler 的 *Dictionary of the Tarot*（Schocken，1975；本条未能打开该书），称一些较早的手绘牌组，例如 Visconti-Sforza 牌组，没有这张牌。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十六张牌的标题和其他名称，以及 Maison Dieu", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Its alternative titles are: Castle of Plutus, God's House and the Tower of Babel.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：巴黎十七张牌里列有高塔，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 1 节：这张牌被称作 “the Tower or Maison Dieu”", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the Tower or Maison Dieu", quote_license: public-domain }
+      - { cite: "英文维基百科《The Tower (Tarot card)》（原始文本；指向 Bill Butler，Dictionary of the Tarot，Schocken 1975，该书未能打开）：一些较早的手绘牌组，如 Visconti-Sforza 牌组，没有这张牌", url: "https://en.wikipedia.org/wiki/The_Tower_(Tarot_card)", accessed: "2026-11-10" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-17-the-star
+    target: { kind: card, deck: rws-1909, key: major-17 }
+    title: "星星：天狼星、旧时的画面，以及韦特画的样子"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里写作 “The Star, Dog-Star, or Sirius, also called fantastically the Star of the Magi”，并补充说，这颗星也曾被叫作希望之星（that of Hope）。他描述旧时的牌：星的周围聚着七颗较小的发光体，下方是一个赤裸的女性，左膝跪在地上，右脚踩在水里，正从两只容器里倒出液体；附近的树上栖着一只鸟，在一些较晚的牌里，这只鸟换成了玫瑰上的一只蝴蝶。
+
+      Court de Gébelin 主张塔罗源自埃及，他的十条论据里，第七条是：第十七张牌，即星星，是天狼星（Sirius），它奉献给 Isis。韦特回答说，它是天狼星还是别的星，全凭个人的倾向。
+
+      对于他自己的牌，第二部分描述：一颗八道光芒的大星，周围是七颗较小的星，同样各有八道光芒。前景的女性形象全身赤裸，左膝在陆地上，右脚踩在水上；她从两只大水罐里倒出“生命之水”（Water of Life），浇灌海与陆。她身后是隆起的地面，右边有一丛灌木或一棵树，树上落着一只鸟。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十七张牌的名称和旧时的画面", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Star, Dog-Star, or Sirius, also called fantastically the Star of the Magi.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Court de Gébelin 十条论据中的第 7 条，以及韦特的回应", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "(7) the seventeenth card, or Star, is the dog-star, Sirius, which was consecrated to Isis and symbolized the opening of the year", quote_license: public-domain, reports_dispute: true }
+      - { cite: "同一版本第二部分第 2 节，牌 XVII（The Star）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "A great, radiant, star of eight rays, surrounded by seven lesser stars—also of eight rays.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XVII：人物、水罐和鸟", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Behind her is rising ground and on the right a shrub or tree, whereon a bird alights.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-18-the-moon
+    target: { kind: card, deck: rws-1909, key: major-18 }
+    title: "月亮：渐亏与渐盈、露水与眼泪，以及韦特画的样子"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里说，18 世纪的一些牌把月亮画在渐亏的一侧；Etteilla 的版本画的是夜里的满月，悬在布满星星的天空中；近年来则画成渐盈的一侧。他又写道，几乎所有的画法里，月亮都明亮地照耀着，大滴大滴地洒下使大地丰饶的露水。下方有两座塔，一条小路在塔间蜿蜒到地平线边缘；两条狗，或者一只狼和一条狗，对着月亮吠叫，前景有水，一只小龙虾从水里爬向陆地。
+
+      Court de Gébelin 主张塔罗源自埃及，他的十条论据里，第六条是：那些水滴是 Isis 的眼泪。韦特略过了这一点，并指出其他神秘学作者曾说那是希伯来字母 Jod（yod）。他把月亮列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），并说月亮是 Mantegna 牌组与任何塔罗大阿卡纳共有的牌之一：Baldini 牌组（韦特说它的年代推测在 1470 年前后）以 Moon 为第 41 张。
+
+      对于他自己的牌，第二部分说，它与某些传统样式的区别在于：月亮在渐盈的一侧，即所谓“慈悲”的一侧，在观看者的右边。月亮有十六道主光线和十六道次光线。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十八张牌，渐亏与渐盈的月亮，塔、狗和小龙虾", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Two dogs, or alternatively a wolf and dog, are baying at the moon, and in the foreground there is water, through which a crayfish moves towards the land.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Court de Gébelin 十条论据中的第 6 条，以及韦特对 Isis 的眼泪与希伯来字母 Jod 的回应", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "I pass over the idle allusion to the tears of Isis, because other occult writers have told us that they are Hebrew Jods", quote_license: public-domain, reports_dispute: true }
+      - { cite: "同一版本第一部分第 4 节：Baldini 牌组（Moon 为第 41 张，约 1470 年）；巴黎十七张牌里列有月亮，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XVIII（The Moon）：渐盈的一侧和光线", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "It has sixteen chief and sixteen secondary rays.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-19-the-sun
+    target: { kind: card, deck: rws-1909, key: major-19 }
+    title: "太阳：围墙花园、骑马的孩子，以及韦特的取舍"
+    kind: iconography
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里说，较早的牌上，太阳的特点是主光线一道波状、一道直射，交替排列，另有次一级的直射光线。下方有一堵墙，像是一个围起来的空间，或许是一座围墙花园，里面有两个孩子，赤身或轻衣，面对着水，嬉戏或手拉手奔跑。韦特转述，Éliphas Lévi 说这两个孩子有时被换成一个纺线的人，抽出一条条命运之线，另一种换法，是一个赤身的孩子骑在白马上，举着猩红色的旗帜。韦特把太阳列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），并说太阳是 Mantegna 牌组与任何塔罗大阿卡纳共有的牌之一：Baldini 牌组（韦特说它的年代推测在 1470 年前后）以 Sun 为第 44 张。
+
+      第二部分在谈这张牌时，一开头就是那个赤身的孩子骑在白马上、举着红旗的形象，并说它在第一部分里已经提到过。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第十九张牌，较早的光线、围墙花园和 Lévi 所说的骑白马的孩子", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The luminary is distinguished in older cards by chief rays that are waved and salient alternately and by secondary salient rays.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：Baldini 牌组（Sun 为第 44 张，约 1470 年）；巴黎十七张牌里列有太阳，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XIX（The Sun）：骑白马、举红旗的孩子", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The naked child mounted on a white horse and displaying a red standard", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-20-judgement
+    target: { kind: card, deck: rws-1909, key: major-20 }
+    title: "审判：韦特写作 Last Judgment，以及博洛尼亚的次序"
+    kind: history
+    certainty: documented
+    body: |
+      内置牌组 rws-1909 的这张牌，英文名是 Judgement。A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）印的是 “The Last Judgment”：第一部分的名单里它是第 20 张，第二部分的标题是 XX。
+
+      第一部分说，这张牌的样式“基本不变，连 Etteilla 的那套也是如此”：一位天使对着各处的坟墓吹响号角，死者起身。韦特指出，Etteilla 省去了天使，Papus 则在那个位置换了另一个形象。他把这张牌列在巴黎十七张未编号牌的大阿卡纳之中，这些牌曾被认为出自画家 Charles Gringonneur 之手（1393 年），他写道，这个说法早在 1848 年就有人提出异议。关于博洛尼亚（Bologna）的塔罗，他写道，大阿卡纳是齐全的，但 20 号和 21 号的位置对调了，序列在那里以最后审判收尾。
+
+      对于他自己的牌，第二部分描述：巨大的天使被云围绕，吹着系有旗帜的号角，旗上照例是十字。死者从坟墓里起身：右边是一个女人，左边是一个男人，两人之间是他们的孩子，背对着观看者。韦特补充说，这张牌里被复活的不止三个人，他认为值得做出这个改动。
+    sources:
+      - { cite: "Seshatlas 内置牌组 decks/rws-1909 的 deck.yaml（这张牌在牌组里的英文名）" }
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：第二十张牌 “The Last Judgment”；天使与死者；Etteilla 和 Papus 的样式", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "An angel sounds his trumpet per sepulchra regionum, and the dead arise.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 4 节（The Tarot in History）：博洛尼亚塔罗，20 号和 21 号对调，以最后审判收尾；巴黎十七张牌里列有最后审判，对 Gringonneur 的归属，1848 年即有异议", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "having the Trumps Major complete, but numbers 20 and 21 are transposed", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XX（The Last Judgment）：韦特对自己那副牌的画面的描述", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The dead are rising from their tombs—a woman on the right, a man on the left hand, and between them their child, whose back is turned.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-21-the-world
+    target: { kind: card, deck: rws-1909, key: major-21 }
+    title: "世界：一份名单里是 22，另一处是 XXI"
+    kind: history
+    certainty: documented
+    body: |
+      A. E. 韦特（Waite）的 *Pictorial Key to the Tarot*（1910）第一部分在传统大阿卡纳名单里，把这张牌编为 22 号，写作 “The World, the Universe, or Time”，而把 21 号给了愚者。第二部分把它印作 XXI，“The World”，愚者则是它前面的 0。韦特在那里写道：零号出现在 20 号之后，但他特别留意，没有把世界（World，即 Universe）编成 21 以外的号码。他还写道，它曾被称作 “the Crown of the Magi”。
+
+      第一部分描述旧时的牌：启示录和以西结（Ezekiel）的异象里的四个活物，在基督教象征里归于四位福音书作者，围着一个椭圆形的花环；花环中有一个女人，风把一条轻纱缠在她的腰间，那就是她全部的衣着；她在跳舞，两手各拿一根杖。花环的四个方位上，各有一朵特别标出的花。韦特转述，Éliphas Lévi 把花环叫作冠，P. Christian 的看法是，花环由玫瑰编成。
+
+      对于他自己那副牌里的这张牌，第二部分说，这张牌的图样没有改变，也不可能改变。
+    sources:
+      - { cite: "A. E. Waite，The Pictorial Key to the Tarot（1922 年印本，英文维基文库）第一部分第 2 节，大阿卡纳名单：这张牌编为 22，愚者编为 21", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The World, the Universe, or Time.", quote_license: public-domain }
+      - { cite: "同一版本第一部分第 2 节：旧时这张牌的画面", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "She is in the act of dancing, and has a wand in either hand.", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 3 节（Conclusion as to the Greater Keys）：世界编为 21，零号出现在 20 号之后", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the Zero therefore appears after No. 20, but I have taken care not to number the World or Universe otherwise than as 21", quote_license: public-domain }
+      - { cite: "同一版本第二部分第 2 节，牌 XXI（The World）：图样没有改变；“Crown of the Magi”这一称呼", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "As this final message of the Major Trumps is unchanged—and indeed unchangeable—in respect of its design", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }

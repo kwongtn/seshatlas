@@ -1,13 +1,13 @@
-# Built-in guide: the words of the tarot (M8.3 pilot) and, from 1.1.0, its history and sources (M8.5, tranche 1: the deck, the groups of cards, the early game and the disputed claims).
+# Built-in guide: the words of the tarot (M8.3 pilot) and, from 1.1.0, its history and sources (M8.5, tranche 1: the deck, the groups of cards, the early game and the disputed claims; from 1.2.0, tranche 2: one entry for each card of the major arcana).
 # Hand-maintained and agent-drafted from cited sources: every term and entry carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 schema: seshatlas/guide/v1
 id: tarot-glossary
-version: 1.1.0
+version: 1.2.0
 name: { en: Tarot glossary, zh-CN: 塔罗术语 }
 description:
-  en: What the words of the tarot are, in the way the tradition uses them, and where the deck, its groups of cards and the early game come from. It says what a word names and where a thing comes from, never what a card means.
-  zh-CN: 塔罗里的词指什么，按传统的用法来讲；也讲牌组、成组的牌和早期牌戏的来历。只讲词是什么、事物从哪里来，不讲牌的含义。
+  en: What the words of the tarot are, in the way the tradition uses them, and where the deck, its groups of cards, the early game and the 22 cards of the major arcana come from. It says what a word names and where a thing comes from, never what a card means.
+  zh-CN: 塔罗里的词指什么，按传统的用法来讲；也讲牌组、成组的牌、早期牌戏和 22 张大阿卡纳牌的来历。只讲词是什么、事物从哪里来，不讲牌的含义。
 publisher: builtin
 authors:
   - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person

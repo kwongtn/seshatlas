@@ -207,3 +207,371 @@ entries:
       - { cite: "English Wikipedia, 'Cipher Manuscripts' (a pointer to Decker and Dummett, A History of the Occult Tarot, 2019, pp. 76, 87-88, not opened): Westcott's account of the manuscript and of Sprengel; the argument that he invented her; proposed origins; no conclusive evidence", url: "https://en.wikipedia.org/wiki/Cipher_Manuscripts", accessed: "2026-11-08", reports_dispute: true }
       - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, card 0 (the Fool): the attribution of the cards to Hebrew letters in later times", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-08", quote: "It has been abandoned because in later times the cards have been attributed to the letters of the Hebrew alphabet", quote_license: public-domain }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
+
+  # Tranche 2 (1.2.0): one entry per major arcana card, target the card of the built-in deck rws-1909 (the page of that card shows it).
+  # Each entry reports what Waite's Pictorial Key (1910) prints about the card's names, number and picture, or what older decks are documented to show; none says what a card means.
+  - id: major-00-the-fool
+    target: { kind: card, deck: rws-1909, key: major-00 }
+    title: "The Fool: unnumbered, and placed in different places"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives this card as "The Fool, Mate, or Unwise Man". The list enters it under the number 21 and adds that in most arrangements it is "the cipher card, number nothing". Waite reports that Court de Gébelin put the card at the head of the whole series, as the zero, and that this was given up when the cards were attributed to the letters of the Hebrew alphabet; he names Shin, which corresponds to 200, as the letter now given to it.
+
+      In the second part the card is headed "0" and "ZERO" and stands between XX and XXI. Waite writes that the zero card is "allocated, as it always is, to the place which makes it equivalent to the number twenty-one". Etteilla, he says, moved it to the place usually held by the Ace of Pentacles, last of the whole series, and Papus followed him in *Le Tarot Divinatoire*. Waite writes that he has not attempted to rectify the position of the cards, so the Zero appears after No. 20, and that, wherever it is put, the Zero is "an unnumbered card".
+
+      The first part describes the old card: a figure with a wallet, looking over his shoulder at the brink of a precipice, with a dog or other animal, "some call it a tiger", attacking from behind. Etteilla gave a court jester "with cap, bells and motley garb". For his own pack Waite describes "a young man in gorgeous vestments" who "pauses at the brink of a precipice", with "a rose in one hand and in the other a costly wand, from which depends over his right shoulder a wallet curiously embroidered", and a dog that is "still bounding".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the Fool entered as 21, 'the cipher card, number nothing', named 'The Fool, Mate, or Unwise Man'; Court de Gébelin's zero; Shin; the old picture; Etteilla's court jester", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "21—which, however, in most of the arrangements is the cipher card, number nothing—The Fool, Mate, or Unwise Man.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 2: the placing at the head of the series given up because of the Hebrew letters", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "It has been abandoned because in later times the cards have been attributed to the letters of the Hebrew alphabet", quote_license: public-domain }
+      - { cite: "Same edition, Part II, end of section 1 ('The Tarot and Secret Tradition'): the zero card allocated to the place of the number twenty-one; Etteilla and Papus place it where the Ace of Pentacles usually is", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the zero card of the Fool is allocated, as it always is, to the place which makes it equivalent to the number twenty-one", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 3 (Conclusion as to the Greater Keys): the Zero appears after No. 20; the Zero is an unnumbered card", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Wherever it ought to be put, the Zero is an unnumbered card.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card 0 (the Fool): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "a young man in gorgeous vestments pauses at the brink of a precipice among the great heights of the world", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-01-the-magician
+    target: { kind: card, deck: rws-1909, key: major-01 }
+    title: "The Magician: Waite's names for the card and his picture"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives this card as "The Magus, Magician, or Juggler, the caster of the dice and mountebank". Waite's own pack prints it as I, "The Magician".
+
+      For that pack the second part describes "a youthful figure in the robe of a magician". The right hand holds "a wand raised towards heaven", and the left hand "is pointing to the earth". Above the head is a sign "like an endless cord, forming the figure 8 in a horizontal position", and about the waist is a girdle in the form of a serpent, "the serpent appearing to devour its own tail". On the table in front of the figure are "the symbols of the four Tarot suits", and "beneath are roses and lilies".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the names of the first card", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Magus, Magician, or Juggler, the caster of the dice and mountebank", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card I (The Magician): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "In the Magician's right hand is a wand raised towards heaven, while the left hand is pointing to the earth.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card I: the sign above the head and the serpent girdle", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "About his waist is a serpent-cincture, the serpent appearing to devour its own tail.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-02-the-high-priestess
+    target: { kind: card, deck: rws-1909, key: major-02 }
+    title: "The High Priestess: Pope Joan, Isis, and Waite's picture"
+    kind: history
+    certainty: disputed
+    body: |
+      Waite's list of the old Trumps Major, in the first part of the *Pictorial Key to the Tarot* (1910), names the card "The High Priestess, the Pope Joan, or Female Pontiff". He adds that "early expositors have sought to term this card the Mother, or Pope's Wife".
+
+      Writers differ on where the figure comes from. Court de Gébelin, whose case for an Egyptian origin Waite sums up in ten points, held that no High Priestess would be among the cards if they were modern, and that the figure "bears the horns of Isis". Waite replies that "the presence of a High Priestess among the Trumps Major is more easily explained as the memorial of some popular superstition". His example is the worship of Diana, which Leland traced in modern Italy, and he points to "the universality of horns in every cultus". This entry gives both positions and no verdict.
+
+      For his own pack Waite describes "the lunar crescent at her feet, a horned diadem on her head, with a globe in the middle place, and a large solar cross on her breast". The scroll in her hands "is inscribed with the word Tora" and is partly covered by her mantle. She is seated between the white and black pillars, J. and B., and the veil behind her "is embroidered with palms and pomegranates". She has been called, he adds, "Occult Science on the threshold of the Sanctuary of Isis".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the names of the second card; the names 'the Mother, or Pope's Wife'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The High Priestess, the Pope Joan, or Female Pontiff", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): points 3 and 4 of Court de Gébelin's ten", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "(3) if the cards were modern, no High Priestess would be included among the Greater Arcana; (4) the figure in question bears the horns of Isis", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Same edition, Part I, section 4: Waite's reply on the High Priestess, Diana and horns", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The presence of a High Priestess among the Trumps Major is more easily explained as the memorial of some popular superstition", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Same edition, Part II, section 2, card II (The High Priestess): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "She has the lunar crescent at her feet, a horned diadem on her head, with a globe in the middle place, and a large solar cross on her breast.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-03-the-empress
+    target: { kind: card, deck: rws-1909, key: major-03 }
+    title: "The Empress: Waite's picture of her"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives the card only as "The Empress". Waite notes that she "is sometimes represented with full face, while her correspondence, the Emperor, is in profile".
+
+      For his own pack the second part describes "a stately figure, seated, having rich vestments and royal aspect". Her diadem "is of twelve stars, gathered in a cluster". "The symbol of Venus is on the shield which rests near her." "A field of corn is ripening in front of her, and beyond there is a fall of water." The sceptre she bears "is surmounted by the globe of this world".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the third card, full face and profile", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "who is sometimes represented with full face, while her correspondence, the Emperor, is in profile", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card III (The Empress): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Her diadem is of twelve stars, gathered in a cluster. The symbol of Venus is on the shield which rests near her.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card III: the corn, the water and the sceptre", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "A field of corn is ripening in front of her, and beyond there is a fall of water.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-04-the-emperor
+    target: { kind: card, deck: rws-1909, key: major-04 }
+    title: "The Emperor: the triple cross, and Waite's picture"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives "The Emperor, by imputation the spouse of the former". Waite notes that he is "occasionally represented as wearing, in addition to his personal insignia, the stars or ribbons of some order of chivalry", and cites this to show that "the cards are a medley of old and new emblems". He writes that the Emperor is one of the cards "common to the Mantegna and Trumps Major of any Tarot pack": the Baldini set, whose date he gives as "supposed to be about 1470", has an Emperor as its ninth card, before a Pope. He also lists the Emperor among the Trumps Major of seventeen unnumbered cards in Paris, which had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      The fifth of Court de Gébelin's ten points for an Egyptian origin is that "the card which is called the Emperor has a sceptre terminating in a triple cross". Waite replies that the triple cross "is the cross of the patriarchal see, both Greek and Latin".
+
+      For his own pack the second part describes "a crowned monarch—commanding, stately, seated on a throne, the arms of which are fronted by rams' heads". He "has a form of the Crux ansata for his sceptre and a globe in his left hand", and Waite adds that the figure is "occasionally represented as seated on a cubic stone".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the fourth card, its insignia, and the medley of old and new emblems", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "He is occasionally represented as wearing, in addition to his personal insignia, the stars or ribbons of some order of chivalry", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the Baldini set (the Emperor as card 9, about 1470) and the cards common to it and the Trumps Major; the seventeen cards at Paris and the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4: point 5 of Court de Gébelin's ten, and Waite's reply on the triple cross", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "(5) the card which is called the Emperor has a sceptre terminating in a triple cross", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card IV (The Emperor): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "He is a crowned monarch—commanding, stately, seated on a throne, the arms of which are fronted by rams' heads.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-05-the-hierophant
+    target: { kind: card, deck: rws-1909, key: major-05 }
+    title: "The Hierophant: also called the Pope, and Waite's picture"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major names the card "The High Priest or Hierophant, called also Spiritual Father, and more commonly and obviously the Pope". Waite adds that it "seems even to have been named the Abbot", with the High Priestess as the Abbess, and calls both names arbitrary. He gives it as his own view that "in its primitive form this card did not represent the Roman Pontiff". In the second part he writes that the figure "has been usually called the Pope". Waite also notes that the Baldini set, whose date he gives as "supposed to be about 1470", has a Pope as its tenth card, and he lists the Pope among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      English Wikipedia, citing Decker, Depaulis and Dummett's *A Wicked Pack of Cards* (Duckworth, 2002, p. 44; the book was not opened here), says that the modern name Hierophant, found in occult circles, is due to Court de Gébelin and was an attempt to dechristianise the standard French pack, the Tarot de Marseille.
+
+      For his own pack Waite describes a figure who "wears the triple crown and is seated between two pillars", though "they are not those of the Temple". In the left hand is "a sceptre terminating in the triple cross", and with the right hand he gives "the well-known ecclesiastical sign". "At his feet are the crossed keys, and two priestly ministers in albs kneel before him."
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the fifth card, its names, and Waite's view of its primitive form", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The High Priest or Hierophant, called also Spiritual Father, and more commonly and obviously the Pope.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the Baldini set (the Pope as card 10, about 1470); the seventeen cards at Paris with the Pope among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card V (The Hierophant): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "At his feet are the crossed keys, and two priestly ministers in albs kneel before him.", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'The Hierophant (Tarot card)' (raw text; a pointer to Decker, Depaulis and Dummett, A Wicked Pack of Cards, Duckworth 2002, p. 44, which was not opened): the name Hierophant due to Court de Gébelin", url: "https://en.wikipedia.org/wiki/The_Hierophant_(Tarot_card)", accessed: "2026-11-10" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-06-the-lovers
+    target: { kind: card, deck: rws-1909, key: major-06 }
+    title: "The Lovers: the older card of marriage, and Waite's picture"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives the card as "The Lovers or Marriage". Waite writes that the symbol "has undergone many variations". He describes the eighteenth-century form as "really a card of married life, shewing father and mother, with their child placed between them", with "the pagan Cupid above, in the act of flying his shaft", and writes that the card "is said to have been entitled Simulacrum fidei". He lists the Lovers among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      In the second part Waite writes that the card of his own pack "replaces, by recourse to first principles, the old card of marriage", and also "the later follies which depicted man between vice and virtue". He describes the sun shining in the zenith and, beneath it, "a great winged figure with arms extended". In the foreground are "two human figures, male and female, unveiled before each other", which he compares to Adam and Eve. "Behind the man is the Tree of Life, bearing twelve fruits, and the Tree of the Knowledge of Good and Evil is behind the woman; the serpent is twining round it."
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the sixth card, its name, the eighteenth-century form and the title Simulacrum fidei", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "In the eighteenth century form, by which it first became known to the world of archæological research, it is really a card of married life", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the seventeen cards at Paris with the Lovers among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card VI (The Lovers): what the card of his own pack replaces", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "It replaces, by recourse to first principles, the old card of marriage, which I have described previously, and the later follies which depicted man between vice and virtue.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card VI: Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Behind the man is the Tree of Life, bearing twelve fruits, and the Tree of the Knowledge of Good and Evil is behind the woman; the serpent is twining round it.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-07-the-chariot
+    target: { kind: card, deck: rws-1909, key: major-07 }
+    title: "The Chariot: horses, sphinxes, and Waite's choice"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives "The Chariot". Waite writes that the car "is represented in some extant codices as being drawn by two sphinxes", but that "it must not be supposed that such was its original form; the variation was invented to support a particular historical hypothesis". In the eighteenth century, he says, "white horses were yoked to the car", and "other animals than horses have also been used to draw the currus triumphalis, as, for example, a lion and a leopard". Court de Gébelin, Waite reports, "said that it was Osiris Triumphing". Waite lists the Chariot among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      For his own pack the second part describes "an erect and princely figure carrying a drawn sword". Waite writes: "I have accepted the variation of Éliphas Lévi; two sphinxes thus draw his chariot."
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the seventh card, the sphinxes, the white horses, other draught animals, Court de Gébelin's Osiris", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "it must not be supposed that such was its original form; the variation was invented to support a particular historical hypothesis", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the seventeen cards at Paris with the Chariot among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card VII (The Chariot): Waite's description of the figure and the variation he accepted for his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "I have accepted the variation of Éliphas Lévi; two sphinxes thus draw his chariot.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-08-strength
+    target: { kind: card, deck: rws-1909, key: major-08 }
+    title: "Strength, or Fortitude: the name and the picture in Waite's book"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives the eighth card as "Fortitude", and the Paris cards he lists (seventeen unnumbered cards ascribed to the painter Charles Gringonneur in 1393, an ascription he says was disputed as early as 1848) also name it Fortitude. In the second part the heading for VIII reads "Strength, or Fortitude". Waite says Strength is one of the cards "common to the Mantegna and Trumps Major of any Tarot pack": the Baldini set, whose date he gives as "supposed to be about 1470", has a Strength as its thirty-sixth card.
+
+      Waite's pack puts Strength at VIII. He writes there that "for reasons which satisfy myself, this card has been interchanged with that of Justice, which is usually numbered eight", and that there is "no cause for explanation". The deck entry "Strength and Justice change places in Waite's deck" gives the other accounts.
+
+      The first part says that the female figure "is usually represented as closing the mouth of a lion", while "in the earlier form which is printed by Court de Gebelin, she is obviously opening it". For his own pack Waite describes "a woman, over whose head there broods the same symbol of life which we have seen in the card of the Hierophant", who "is closing the jaws of a lion". He says the design differs from the conventional presentations only in that the lion is already subdued and "is being led by a chain of flowers".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the eighth card (Fortitude), the lion closed or opened", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "In the earlier form which is printed by Court de Gebelin, she is obviously opening it.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the Baldini set (Strength as card 36, about 1470); the seventeen cards at Paris with Fortitude among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card VIII (Strength, or Fortitude): the interchange with Justice and Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "For reasons which satisfy myself, this card has been interchanged with that of Justice, which is usually numbered eight.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card VIII: the picture", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "is closing the jaws of a lion", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-09-the-hermit
+    target: { kind: card, deck: rws-1909, key: major-09 }
+    title: "The Hermit: names, two older accounts, and Waite's picture"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major says that the card, "as he is termed in common parlance", "is also the Capuchin, and in more philosophical language the Sage". Waite reports that Éliphas Lévi "has allocated this card to Prudence". In the second part he writes that the Hermit is not, "as Court de Gebelin explained, a wise man in search of truth and justice". Waite lists the Hermit among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      For his own pack the second part says that the variation from the conventional models "is only that the lamp is not enveloped partially in the mantle of its bearer". "It is a star which shines in the lantern", and "the figure is seen holding up his beacon on an eminence".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the ninth card, its names, and Lévi's allocation to Prudence", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "he is also the Capuchin, and in more philosophical language the Sage", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the seventeen cards at Paris with the Hermit among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card IX (The Hermit): Court de Gébelin's explanation, and Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The variation from the conventional models in this card is only that the lamp is not enveloped partially in the mantle of its bearer", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-10-wheel-of-fortune
+    target: { kind: card, deck: rws-1909, key: major-10 }
+    title: "Wheel of Fortune: the old wheel, Lévi's reconstruction, Waite's picture"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives "The Wheel of Fortune", and Waite notes that the phrase "is also the title of one of the Trumps Major". He describes the older design: "the wheel has seven radii", and in the eighteenth century "the ascending and descending animals were really of nondescript character, one of them having a human head", with at the summit "another monster with the body of an indeterminate beast, wings on shoulders and a crown on head", carrying two wands in its claws. He mentions "one hypothetical reconstruction" in which these are replaced by "a Hermanubis rising with the wheel, a Sphinx couchant at the summit and a Typhon on the descending side". Waite lists the Wheel of Fortune among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      For his own pack the second part says: "In this symbol I have again followed the reconstruction of Éliphas Lévi, who has furnished several variants." Waite writes that he has "presented Typhon in his serpent form", that "the four Living Creatures of Ezekiel occupy the angles of the card", and that "the transliteration of Taro as Rota is inscribed on the wheel, counterchanged with the letters of the Divine Name".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the tenth card, the older wheel and the hypothetical reconstruction", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The wheel has seven radii; in the eighteenth century the ascending and descending animals were really of nondescript character, one of them having a human head.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the seventeen cards at Paris with the Wheel of Fortune among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card X (Wheel of Fortune): Lévi's reconstruction followed; Typhon; the four Living Creatures", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "In this symbol I have again followed the reconstruction of Éliphas Lévi, who has furnished several variants.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card X: the lettering of the wheel", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The transliteration of Taro as Rota is inscribed on the wheel, counterchanged with the letters of the Divine Name", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-11-justice
+    target: { kind: card, deck: rws-1909, key: major-11 }
+    title: "Justice: Astræa, and the number Waite moved it to"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives "Justice" as the eleventh card, and the second part heads it XI. Waite writes in the second part that Strength "has been interchanged with that of Justice, which is usually numbered eight". The first part says that "the female figure of the eleventh card is said to be Astræa, who personified the same virtue and is represented by the same symbols". Waite says Justice is one of the cards "common to the Mantegna and Trumps Major of any Tarot pack": the Baldini set, whose date he gives as "supposed to be about 1470", has a Justice as its thirty-seventh card. He also lists Justice among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      Of the picture in his own pack the second part says that "this card follows the traditional symbolism", that "there is little to say regarding it outside the few considerations collected in the first part", and that "the figure is seated between pillars, like the High Priestess".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the eleventh card and Astræa", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The female figure of the eleventh card is said to be Astræa, who personified the same virtue and is represented by the same symbols.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the Baldini set (Justice as card 37, about 1470); the seventeen cards at Paris with Justice among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card VIII (Strength, or Fortitude): the interchange with Justice", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "this card has been interchanged with that of Justice, which is usually numbered eight", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XI (Justice): the traditional symbolism, and the figure seated between pillars", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the figure is seated between pillars, like the High Priestess", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-12-the-hanged-man
+    target: { kind: card, deck: rws-1909, key: major-12 }
+    title: "The Hanged Man: the older picture, and Waite's"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major describes the card: "The figure of a man is suspended head-downwards from a gibbet, to which he is attached by a rope about one of his ankles. The arms are bound behind him, and one leg is crossed over the other." Waite adds that "the fortune-tellers of the eighteenth century who circulated Tarots, depict a semi-feminine youth in jerkin, poised erect on one foot and loosely attached to a short stake driven into the ground". He lists the Hanged Man among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      For his own pack the second part says that "the gallows from which he is suspended forms a Tau cross, while the figure—from the position of the legs—forms a fylfot cross", and that "there is a nimbus about the head". Waite notes that the tree "is living wood, with leaves thereon" and that "the face expresses deep entrancement, not suffering".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the twelfth card, its picture, and the eighteenth-century fortune-tellers' version", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The figure of a man is suspended head-downwards from a gibbet, to which he is attached by a rope about one of his ankles.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the seventeen cards at Paris with the Hanged Man among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XII (The Hanged Man): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The gallows from which he is suspended forms a Tau cross, while the figure—from the position of the legs—forms a fylfot cross.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-13-death
+    target: { kind: card, deck: rws-1909, key: major-13 }
+    title: "Death: the reaping skeleton, and the horseman in Waite's pack"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major says of this card that "the method of presentation is almost invariable". The scene is "the field of life", where "amidst ordinary rank vegetation there are living arms and heads protruding from the ground. One of the heads is crowned, and a skeleton with a great scythe is in the act of mowing it." Waite lists Death among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      In the second part Waite writes that his "rectified Tarot" uses one of the apocalyptic visions for this card rather than the reaping skeleton. He describes "the mysterious horseman" who "moves slowly, bearing a black banner emblazoned with the Mystic Rose", and "between two pillars on the verge of the horizon there shines the sun". "The horseman carries no visible weapon, but king and child and maiden fall before him, while a prelate with clasped hands awaits his end."
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the thirteenth card and its usual presentation", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "One of the heads is crowned, and a skeleton with a great scythe is in the act of mowing it.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the seventeen cards at Paris with Death among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XIII (Death): the 'rectified Tarot' and Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The horseman carries no visible weapon, but king and child and maiden fall before him, while a prelate with clasped hands awaits his end.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-14-temperance
+    target: { kind: card, deck: rws-1909, key: major-14 }
+    title: "Temperance: the pouring figure, and Waite's angel"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major describes the card as a winged figure of a female "pouring liquid from one pitcher to another". Waite writes that in his last work on the Tarot Papus "abandons the traditional form and depicts a woman wearing an Egyptian head-dress". He holds that "the entire symbol has no especial connexion with Temperance", and notes "the fact that this designation has always obtained for the card". He also says Temperance is one of the cards "common to the Mantegna and Trumps Major of any Tarot pack": the Baldini set, whose date he gives as "supposed to be about 1470", has a Temperance as its thirty-fourth card. He lists Temperance among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      For his own pack the second part describes "a winged angel, with the sign of the sun upon his forehead and on his breast the square and triangle of the septenary", a figure that is "neither male nor female". "It has one foot upon the earth and one upon waters", and "it is held to be pouring the essences of life from chalice to chalice". "A direct path goes up to certain heights on the verge of the horizon, and above there is a great light, through which a crown is seen vaguely."
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the fourteenth card, the pouring figure, Papus's version, and the designation Temperance", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "In his last work on the Tarot, Dr. Papus abandons the traditional form and depicts a woman wearing an Egyptian head-dress.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the Baldini set (Temperance as card 34, about 1470); the seventeen cards at Paris with Temperance among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XIV (Temperance): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "A winged angel, with the sign of the sun upon his forehead and on his breast the square and triangle of the septenary.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-15-the-devil
+    target: { kind: card, deck: rws-1909, key: major-15 }
+    title: "The Devil: the eighteenth-century card, Lévi's figure, Waite's design"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major describes the eighteenth-century card: "Except for a fantastic head-dress, the chief figure is entirely naked; it has bat-like wings, and the hands and feet are represented by the claws of a bird." The figure "has no tail", and "the commentators who have said that the claws are those of a harpy have spoken at random". Two small demons, "presumably male and female", are "attached, by a cord depending from their collars, to the pedestal on which the figure is mounted"; they are "tailed, but not winged".
+
+      Waite dates a change to 1856: "Since 1856 the influence of Éliphas Lévi and his doctrine of occultism has changed the face of this card, and it now appears as a pseudo-Baphometic figure with the head of a goat and a great torch between the horns". In *Le Tarot Divinatoire* of Papus, he adds, "the small demons are replaced by naked human beings, male and female, who are yoked only to each other".
+
+      For his own pack the second part says that "the design is an accommodation, mean or harmony, between several motives mentioned in the first part". It describes "the Horned Goat of Mendes, with wings like those of a bat", standing on an altar, with "a great flaming torch, inverted towards the earth" in the left hand, "a reversed pentagram" on the forehead and "the sign of Mercury" at the pit of the stomach. "There is a ring in front of the altar, from which two chains are carried to the necks of two figures, male and female", and these figures are tailed.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the fifteenth card, the eighteenth-century picture, the change since 1856, Papus's version", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Except for a fantastic head-dress, the chief figure is entirely naked; it has bat-like wings, and the hands and feet are represented by the claws of a bird.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 2, fifteenth card: Lévi's influence and Papus's version", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Since 1856 the influence of Éliphas Lévi and his doctrine of occultism has changed the face of this card", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XV (The Devil): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The design is an accommodation, mean or harmony, between several motives mentioned in the first part. The Horned Goat of Mendes, with wings like those of a bat, is standing on an altar.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-16-the-tower
+    target: { kind: card, deck: rws-1909, key: major-16 }
+    title: "The Tower: its other titles, and Waite's Maison Dieu"
+    kind: history
+    certainty: documented
+    body: |
+      The first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) lists the card as "The Tower struck by Lightning" and writes: "Its alternative titles are: Castle of Plutus, God's House and the Tower of Babel." In the last case, Waite adds, "the figures falling therefrom are held to be Nimrod and his minister". He says that "the design corresponds, broadly speaking, to any of the designations except Maison Dieu". The second part heads the card XVI, "The Tower", and once calls it "the Tower or Maison Dieu".
+
+      Waite lists the Tower among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848.
+
+      English Wikipedia, citing Bill Butler's *Dictionary of the Tarot* (Schocken, 1975; the book was not opened here), says that some early painted decks, such as the Visconti-Sforza, do not contain this card.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the sixteenth card, its title and alternative titles, Maison Dieu", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Its alternative titles are: Castle of Plutus, God's House and the Tower of Babel.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the seventeen cards at Paris with the Tower among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "the list of which is as follows: Fool, Emperor, Pope, Lovers, Wheel of Fortune, Temperance, Fortitude, Justice, Moon, Sun, Chariot, Hermit, Hanged Man, Death, Tower and Last Judgment.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 1: the card named 'the Tower or Maison Dieu'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the Tower or Maison Dieu", quote_license: public-domain }
+      - { cite: "English Wikipedia, 'The Tower (Tarot card)' (raw text; a pointer to Bill Butler, Dictionary of the Tarot, Schocken 1975, which was not opened): some early painted decks such as the Visconti-Sforza do not contain the card", url: "https://en.wikipedia.org/wiki/The_Tower_(Tarot_card)", accessed: "2026-11-10" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-17-the-star
+    target: { kind: card, deck: rws-1909, key: major-17 }
+    title: "The Star: Sirius, the old picture, and Waite's"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major gives "The Star, Dog-Star, or Sirius, also called fantastically the Star of the Magi", and adds that "the Star has been called that of Hope". Waite describes the old card: "Grouped about it are seven minor luminaries, and beneath it is a naked female figure, with her left knee upon the earth and her right foot upon the water. She is in the act of pouring fluids from two vessels. A bird is perched on a tree near her; for this a butterfly on a rose has been substituted in some later cards."
+
+      The seventh of Court de Gébelin's ten points for an Egyptian origin is that "the seventeenth card, or Star, is the dog-star, Sirius, which was consecrated to Isis". Waite answers that "it is the star Sirius or another, as predisposition pleases".
+
+      For his own pack the second part describes "a great, radiant, star of eight rays, surrounded by seven lesser stars—also of eight rays". The female figure "is entirely naked", her left knee on the land and her right foot upon the water; "she pours Water of Life from two great ewers, irrigating sea and land". "Behind her is rising ground and on the right a shrub or tree, whereon a bird alights."
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the seventeenth card, its titles and the old picture", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Star, Dog-Star, or Sirius, also called fantastically the Star of the Magi.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): point 7 of Court de Gébelin's ten, and Waite's reply", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "(7) the seventeenth card, or Star, is the dog-star, Sirius, which was consecrated to Isis and symbolized the opening of the year", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Same edition, Part II, section 2, card XVII (The Star): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "A great, radiant, star of eight rays, surrounded by seven lesser stars—also of eight rays.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XVII: the figure, the ewers and the bird", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "Behind her is rising ground and on the right a shrub or tree, whereon a bird alights.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-18-the-moon
+    target: { kind: card, deck: rws-1909, key: major-18 }
+    title: "The Moon: waning and waxing, dew and tears, and Waite's picture"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major says that "some eighteenth-century cards shew the luminary on its waning side", that Etteilla's edition shows the moon at night in her fullness, set in a heaven of stars, and that "of recent years the moon is shewn on the side of her increase". "In nearly all presentations she is shining brightly and shedding the moisture of fertilizing dew in great drops." Beneath are "two towers, between which a path winds to the verge of the horizon"; "two dogs, or alternatively a wolf and dog, are baying at the moon, and in the foreground there is water, through which a crayfish moves towards the land".
+
+      The sixth of Court de Gébelin's ten points for an Egyptian origin is that the drops are the tears of Isis. Waite passes over the point, noting that "other occult writers have told us that they are Hebrew Jods". He lists the Moon among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393), and says it is one of the cards "common to the Mantegna and Trumps Major of any Tarot pack": the Baldini set, whose date he gives as "supposed to be about 1470", has a Moon as its forty-first card.
+
+      For his own pack the second part says the design differs from some conventional types in that "the moon is increasing on what is called the side of mercy, to the right of the observer". "It has sixteen chief and sixteen secondary rays."
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the eighteenth card, the waning and waxing moon, the towers, dogs and crayfish", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "Two dogs, or alternatively a wolf and dog, are baying at the moon, and in the foreground there is water, through which a crayfish moves towards the land.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): point 6 of Court de Gébelin's ten, and Waite's reply on the tears of Isis and the Hebrew Jods", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "I pass over the idle allusion to the tears of Isis, because other occult writers have told us that they are Hebrew Jods", quote_license: public-domain, reports_dispute: true }
+      - { cite: "Same edition, Part I, section 4: the Baldini set (the Moon as card 41, about 1470); the seventeen cards at Paris with the Moon among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XVIII (The Moon): the side of the increase and the rays", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "It has sixteen chief and sixteen secondary rays.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-19-the-sun
+    target: { kind: card, deck: rws-1909, key: major-19 }
+    title: "The Sun: the walled garden, the child on a horse, Waite's choice"
+    kind: iconography
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major says that "the luminary is distinguished in older cards by chief rays that are waved and salient alternately and by secondary salient rays". Below, he writes, "there is a wall suggesting an enclosure—as it might be, a walled garden—wherein are two children, either naked or lightly clothed, facing a water, and gambolling, or running hand in hand". Waite reports that Éliphas Lévi says these are sometimes replaced by a spinner unwinding destinies, and otherwise by "a naked child mounted on a white horse and displaying a scarlet standard". Waite lists the Sun among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393), and says it is one of the cards "common to the Mantegna and Trumps Major of any Tarot pack": the Baldini set, whose date he gives as "supposed to be about 1470", has a Sun as its forty-fourth card.
+
+      The second part opens its note on the card with "the naked child mounted on a white horse and displaying a red standard", which, it says, "has been mentioned already" in the first part.
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the nineteenth card, the older rays, the walled garden and Lévi's child on a white horse", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The luminary is distinguished in older cards by chief rays that are waved and salient alternately and by secondary salient rays.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the Baldini set (the Sun as card 44, about 1470); the seventeen cards at Paris with the Sun among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The Emperor, Pope, Temperance, Strength, Justice, Moon and Sun are common to the Mantegna and Trumps Major of any Tarot pack.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XIX (The Sun): the child on a white horse with a red standard", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The naked child mounted on a white horse and displaying a red standard", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-20-judgement
+    target: { kind: card, deck: rws-1909, key: major-20 }
+    title: "Judgement: Waite's Last Judgment, and the Bolognese order"
+    kind: history
+    certainty: documented
+    body: |
+      The built-in deck rws-1909 names this card Judgement. A. E. Waite's *Pictorial Key to the Tarot* (1910) prints "The Last Judgment", both in the list of the first part, where it is the twentieth card, and in the heading XX of the second part.
+
+      The first part says that the form of the card "is essentially invariable, even in the Etteilla set": "An angel sounds his trumpet per sepulchra regionum, and the dead arise." Waite notes that Etteilla omits the angel and that Papus puts another figure in its place. He lists the Last Judgment among the Trumps Major of seventeen unnumbered cards in Paris that had been ascribed to the painter Charles Gringonneur (1393); he writes that this ascription was disputed as early as 1848. Of the Bolognese Tarot he writes that the Trumps Major are complete "but numbers 20 and 21 are transposed", and that the series there ends with the Last Judgment.
+
+      For his own pack the second part describes "the great angel", "encompassed by clouds", who "blows his bannered trumpet", with the cross on the banner. "The dead are rising from their tombs—a woman on the right, a man on the left hand, and between them their child, whose back is turned." Waite adds that "in this card there are more than three who are restored", and that it "has been thought worth while to make this variation".
+    sources:
+      - { cite: "Seshatlas built-in pack decks/rws-1909, deck.yaml (the English name of the card in the deck)" }
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the twentieth card, 'The Last Judgment'; the angel and the dead; Etteilla's and Papus's versions", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "An angel sounds his trumpet per sepulchra regionum, and the dead arise.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 4 (The Tarot in History): the Bolognese Tarot, numbers 20 and 21 transposed, ending with the Last Judgment; the seventeen cards at Paris with the Last Judgment among the Trumps Major, the ascription to Gringonneur, disputed by 1848", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "having the Trumps Major complete, but numbers 20 and 21 are transposed", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XX (The Last Judgment): Waite's description of the picture of his own pack", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "The dead are rising from their tombs—a woman on the right, a man on the left hand, and between them their child, whose back is turned.", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
+
+  - id: major-21-the-world
+    target: { kind: card, deck: rws-1909, key: major-21 }
+    title: "The World: numbered 22 in one list and XXI in another"
+    kind: history
+    certainty: documented
+    body: |
+      In the first part of A. E. Waite's *Pictorial Key to the Tarot* (1910) the list of the old Trumps Major enters this card as 22, "The World, the Universe, or Time", and gives the number 21 to the Fool. The second part prints it as XXI, "The World", with the Fool as 0 before it. Waite writes there: "the Zero therefore appears after No. 20, but I have taken care not to number the World or Universe otherwise than as 21." Waite adds that "it has been called the Crown of the Magi".
+
+      The first part describes the old card: "The four living creatures of the Apocalypse and Ezekiel's vision, attributed to the evangelists in Christian symbolism, are grouped about an elliptic garland". Within it is "the figure of a woman, whom the wind has girt about the loins with a light scarf". "She is in the act of dancing, and has a wand in either hand." "In the four quarters of the garland there are four flowers distinctively marked." Waite reports that Éliphas Lévi calls the garland a crown, and that P. Christian specifies roses for the garland.
+
+      Of the card in his own pack the second part says that it "is unchanged—and indeed unchangeable—in respect of its design".
+    sources:
+      - { cite: "A. E. Waite, The Pictorial Key to the Tarot (1922 printing, English Wikisource), Part I, section 2, the Trumps Major list: the card entered as 22 and the Fool as 21", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "The World, the Universe, or Time.", quote_license: public-domain }
+      - { cite: "Same edition, Part I, section 2: the old picture of the card", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_1", accessed: "2026-11-10", quote: "She is in the act of dancing, and has a wand in either hand.", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 3 (Conclusion as to the Greater Keys): the World numbered 21 and the Zero after No. 20", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "the Zero therefore appears after No. 20, but I have taken care not to number the World or Universe otherwise than as 21", quote_license: public-domain }
+      - { cite: "Same edition, Part II, section 2, card XXI (The World): the design unchanged; the name 'Crown of the Magi'", url: "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_2", accessed: "2026-11-10", quote: "As this final message of the Major Trumps is unchanged—and indeed unchangeable—in respect of its design", quote_license: public-domain }
+    review: { status: draft, drafted_by: agent, date: "2026-11-10" }
