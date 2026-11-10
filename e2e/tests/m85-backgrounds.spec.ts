@@ -365,8 +365,8 @@ for (const mode of ['light', 'dark', 'phone', 'forced'] as const) {
           for (let i = 0; i < (await sources.count()); i++) await sources.nth(i).click();
         }
         await animationsDone(page);
-        // Forced colours replace every colour with a system one, which axe cannot measure: the rule is judged in light and dark.
-        const found = await serious(page, mode === 'forced' ? ['color-contrast'] : []);
+        // Forced colours too: text on a filled accent reports the colour it is painted with (`--c-on-accent` is a system colour there, ADR-0100).
+        const found = await serious(page, []);
         expect.soft(found, `${label} ${state}, ${mode}`).toEqual([]);
         // The section itself stays inside the screen. (The spread page and, with the mode on, the hexagram table already scroll the
         // whole page sideways at 390 px without any Background: that is those pages', see the status file.)
