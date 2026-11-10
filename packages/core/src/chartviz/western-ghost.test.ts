@@ -501,7 +501,7 @@ describe('invariants', () => {
 
   describe('(e) no chance and no clock', () => {
     afterEach(() => vi.restoreAllMocks());
-    it('does not call Math.random, Date.now or new Date while it builds', () => {
+    it('draws on no chance and no clock while it builds and serialises', () => {
       const random = vi.spyOn(Math, 'random');
       const now = vi.spyOn(Date, 'now');
       const s = build(moved(natal, { sun: 3.2 }, 2), { reference: natal });
