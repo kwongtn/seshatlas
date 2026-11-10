@@ -71,14 +71,18 @@ function flowAll(p: Person, ats: string[], opts: BaziFlowOptions = p.opts): Bazi
   return { ...must(head), items };
 }
 
-/** The pillars of a person born at the instant, in the zone and with the options the flow reads on. */
+/**
+ * The pillars of a person born at the instant, with the options the flow reads on, on the clock the flow reads: the civil clock of
+ * `tz`, or with 真太阳时 the birth zone's (the apparent solar clock does not depend on the read zone; the birth zone agrees with the longitude).
+ */
 function bornAt(p: Person, instant: string, tz: string, opts: BaziFlowOptions = p.opts) {
   const location = p.chart.birth?.location;
+  const zone = opts.bazi_true_solar_time ? must(p.chart.birth).tz : tz;
   return baziFacts(
     {
       occurred_at: instant,
-      tz,
-      birth: { datetime: instant, tz, time_known: 'exact', ...(location && { location }) },
+      tz: zone,
+      birth: { datetime: instant, tz: zone, time_known: 'exact', ...(location && { location }) },
       gender: p.chart.gender,
     },
     opts,
@@ -474,6 +478,28 @@ describe('unit boundaries', () => {
     expect(item.liu_yue.to).toBe(plain.liu_yue.to);
   });
 
+  it("with 真太阳时 the layers read the birthplace's solar clock, whatever zone the instant is read on", () => {
+    const p = must(PEOPLE[6]); // born in Chicago (87.6 W); read in Shanghai by default
+    const ats = instants(7, 64).map((m) => at(m, SH));
+    const spans = (f: BaziFlow) =>
+      f.items.map((i) =>
+        [i.liu_ri, i.liu_shi].map((l) => [l.ganzhi, epochMs(l.from), epochMs(l.to)]),
+      );
+    const base = spans(baziFlow(p.chart, ats, p.opts));
+    for (const tz of ['America/Chicago', 'Pacific/Auckland', 'UTC'])
+      expect(spans(baziFlow(p.chart, ats, { ...p.opts, as_of_tz: tz })), tz).toEqual(base);
+    // and the date is the birthplace's: 12:00 UTC is 06:09 on the same date there, although it is already 20:00 in Shanghai
+    const noon = must(baziFlow(p.chart, ['2024-06-15T12:00:00Z'], p.opts).items[0]);
+    expect(noon.clock).toBe('2024-06-15T20:00:00');
+    expect(noon.true_solar_clock?.slice(0, 13)).toBe('2024-06-15T06');
+    // read on the civil clock instead, the same instant is another date
+    const civil = must(
+      baziFlow(p.chart, ['2024-06-15T12:00:00Z'], { ...p.opts, bazi_true_solar_time: false })
+        .items[0],
+    );
+    expect(civil.liu_ri.from).toBe('2024-06-14T23:00:00+08:00'); // late 子: the day starts at 23:00
+  });
+
   it('Asia/Kuala_Lumpur, 1982-01-01: the clock jumped from 23:30 (UTC+7:30) to 00:00 (UTC+8)', () => {
     const p = person('kl-1982', '1990-01-01T12:00:00+08:00', KL, 'male');
     const jump = Date.UTC(1981, 11, 31, 16, 0, 0);
@@ -748,6 +774,29 @@ describe('小运', () => {
     }
   });
 
+  it('counts from the 时柱 the chart shows, forward or backward with the 大运, in any birth zone', () => {
+    const stem = '甲乙丙丁戊己庚辛壬癸';
+    const jiaZi = (i: number) => `${stem[((i % 60) + 60) % 10]}${BRANCH[((i % 60) + 60) % 12]}`;
+    const indexOf = (gz: string) =>
+      Array.from({ length: 60 }, (_, i) => i).find((i) => jiaZi(i) === gz) ?? -1;
+    for (const k of [0, 2, 3, 6]) {
+      const p = must(PEOPLE[k]);
+      const first = must(baziFlow(p.chart, ['2000-07-01T00:00:00Z'], p.opts).items[0]);
+      const hour = must(baziFlow(p.chart, [first.at], p.opts).pillars.hour).ganzhi;
+      const forward = baziFlow(p.chart, [first.at], p.opts).da_yun.forward;
+      const birthYear = Number(must(p.chart.birth).datetime.slice(0, 4));
+      for (const age of [1, 2, 9, 10, 31, 60, 99]) {
+        const item = must(
+          baziFlow(p.chart, [`${birthYear + age - 1}-07-01T12:00:00Z`], p.opts).items[0],
+        );
+        expect(item.xiao_yun?.age, `${p.name} ${age}`).toBe(age);
+        expect(item.xiao_yun?.ganzhi, `${p.name} ${age}`).toBe(
+          jiaZi(indexOf(hour) + (forward ? age : -age)),
+        );
+      }
+    }
+  });
+
   it('is withheld without a birth time, and before the birth year', () => {
     const none = person(
       'xy-none',
@@ -788,6 +837,22 @@ describe('missing birth data is typed, never guessed', () => {
     expect(
       codeOf(() => baziFlow(base.chart, ats, { chart_data: { 'ten-gods': 1 } as never })),
     ).not.toBe('no error');
+  });
+
+  it('a date-only birth still needs a gender and a longitude for 真太阳时', () => {
+    const none = person(
+      'none',
+      '2000-01-02T00:00:00+08:00',
+      SH,
+      'male',
+      {},
+      { time_known: 'date_only' },
+    );
+    expect(codeOf(() => baziFlow({ ...none.chart, gender: null }, ats))).toBe('GENDER_REQUIRED');
+    expect(codeOf(() => baziFlow({ ...none.chart, birth: null }, ats))).toBe('BIRTH_REQUIRED');
+    expect(codeOf(() => baziFlow(none.chart, ats, { bazi_true_solar_time: true }))).toBe(
+      'LONGITUDE_REQUIRED',
+    );
   });
 
   it('an approximate time is computed and flagged, as baziFacts does', () => {
@@ -1044,6 +1109,17 @@ describe('determinism and purity', () => {
     // one instant alone equals the same instant among others
     const solo = baziFlow(p.chart, [must(ats[40])], p.opts).items[0];
     expect(JSON.stringify(solo)).toBe(JSON.stringify(baziFlow(p.chart, ats, p.opts).items[40]));
+  });
+  it('is plain JSON (no undefined, NaN or Date) and ignores as_of', () => {
+    const p = must(PEOPLE[3]);
+    const f = baziFlow(p.chart, ['2024-06-15T12:00:00Z', '1950-01-01T00:00:00Z'], p.opts);
+    expect(JSON.parse(JSON.stringify(f))).toEqual(f);
+    expect(
+      JSON.stringify(
+        baziFlow(p.chart, ['2024-06-15T12:00:00Z'], { ...p.opts, as_of: '1900-01-01T00:00:00Z' })
+          .items,
+      ),
+    ).toBe(JSON.stringify(baziFlow(p.chart, ['2024-06-15T12:00:00Z'], p.opts).items));
   });
   it('does not change its input', () => {
     const p = must(PEOPLE[6]);

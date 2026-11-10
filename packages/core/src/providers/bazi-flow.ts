@@ -243,12 +243,20 @@ export function baziFlow(
   const fmtOpt = (s: number | null) => (s === null ? null : fmt(s));
   const wallOfSec = (s: number) => wallOfMs(s * 1000);
   const civil = (s: number) => wallOfMs((s + tzOffsetMinutes(readTz, s * 1000) * 60) * 1000);
-  /** The clock the 流日 and 流时 read at second `s`: the civil clock, shifted to 真太阳时 when that option is on. */
+  /**
+   * The clock the 流日 and 流时 read at second `s`: the civil clock of the read zone, or with 真太阳时 the apparent solar clock of
+   * the birth longitude. That clock does not depend on the read zone, so its reference is the longitude's own mean solar time
+   * (never the read zone's, whose date could differ by a day). `baziFacts` gets the same seconds from the birth zone's clock.
+   */
   const clockAt = (s: number) => {
     const c = civil(s);
     if (lon === undefined) return { c, used: c, shift: undefined };
-    const shift = trueSolarShiftSeconds(s * 1000, lon, c.h + c.mi / 60 + c.s / 3600);
-    return { c, used: wallOfMs(utcMs(c) + shift * 1000), shift };
+    const mean = s + Math.round(lon * 240);
+    const m = wallOfSec(mean);
+    const used = wallOfSec(
+      mean + trueSolarShiftSeconds(s * 1000, lon, m.h + m.mi / 60 + m.s / 3600),
+    );
+    return { c, used, shift: Math.round((utcMs(used) - utcMs(c)) / 1000) };
   };
   const dayNo = (u: Wall) => Math.floor(Solar.fromYmdHms(u.y, u.mo, u.d, 12, 0, 0).getJulianDay());
   /** Identity of the 日柱 and of the 时柱 at a second (only compared with itself nearby). */
