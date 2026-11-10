@@ -40,11 +40,11 @@ export function unitText(t: T, level: Level, u: Unit, tz: string): string {
   }
 }
 
-/** The typed twin of a unit: the year number, the date of a day, the 干支 of the rest. */
-export function unitKey(level: Level, u: Unit, tz: string): string {
+/** The typed twin of a unit: the year number, the date of a day, the 干支 of the rest; `before` names the stretch before the first 大运. */
+export function unitKey(level: Level, u: Unit, tz: string, before = '-'): string {
   if (level === 'liunian') return String(u.year ?? '');
   if (level === 'liuri') return clockOf(u.from, tz).slice(0, 10);
-  return u.index === null ? '-' : u.ganzhi;
+  return u.index === null ? before : u.ganzhi;
 }
 
 /** The index of the unit a typed twin text names; undefined when none does. */
@@ -53,8 +53,9 @@ export function unitFromKey(
   units: readonly Unit[],
   text: string,
   tz: string,
+  before = '-',
 ): number | undefined {
   const want = text.trim();
-  const at = units.findIndex((u) => unitKey(level, u, tz) === want);
+  const at = units.findIndex((u) => unitKey(level, u, tz, before) === want);
   return at < 0 ? undefined : at;
 }

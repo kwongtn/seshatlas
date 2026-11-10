@@ -63,9 +63,9 @@
           pageText={t('learn.bz.page')}
           format={(v) => {
             const u = units[v];
-            return u ? unitKey(level, u, tz) : '';
+            return u ? unitKey(level, u, tz, t('learn.bz.unit.beforeKey')) : '';
           }}
-          parse={(text) => unitFromKey(level, units, text, tz)}
+          parse={(text) => unitFromKey(level, units, text, tz, t('learn.bz.unit.beforeKey'))}
           valueText={(v) => {
             const u = units[v];
             return u ? unitText(t, level, u, tz) : '';

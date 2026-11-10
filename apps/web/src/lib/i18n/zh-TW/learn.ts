@@ -396,6 +396,7 @@ export default {
     '左右鍵移動一個單位。Page Up 和 Page Down 移動上一級列表中的單位（按月步進時即下一年或上一年）。Home 和 End 跳到列表兩端。播放向前步進，到列表末尾自動停止。每個單位的起止時刻都由計算給出：節月不是 30 天，年在立春換。',
   'learn.bz.speed': '播放速度',
   'learn.bz.unit.before': '第一步大運之前，自 {date} 出生起',
+  'learn.bz.unit.beforeKey': '起運前',
   'learn.bz.unit.dayun': '第 {n} 步大運，{from} 至 {to} 歲，{ganzhi}',
   'learn.bz.unit.liunian': '{year} 年，{age} 歲，{ganzhi}',
   'learn.bz.unit.liuyue': '{ganzhi} 月，自 {from} 起',

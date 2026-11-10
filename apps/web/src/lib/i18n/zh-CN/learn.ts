@@ -425,6 +425,7 @@ export default {
     '左右键移动一个单位。Page Up 和 Page Down 移动上一级列表中的单位（按月步进时即下一年或上一年）。Home 和 End 跳到列表两端。播放向前步进，到列表末尾自动停止。每个单位的起止时刻都由计算给出：节月不是 30 天，年在立春换。',
   'learn.bz.speed': '播放速度',
   'learn.bz.unit.before': '第一步大运之前，自 {date} 出生起',
+  'learn.bz.unit.beforeKey': '起运前',
   'learn.bz.unit.dayun': '第 {n} 步大运，{from} 至 {to} 岁，{ganzhi}',
   'learn.bz.unit.liunian': '{year} 年，{age} 岁，{ganzhi}',
   'learn.bz.unit.liuyue': '{ganzhi} 月，自 {from} 起',

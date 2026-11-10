@@ -466,6 +466,7 @@ export default {
     'Left and Right move one unit. Page Up and Page Down move the unit one list up (the next or previous year while stepping months). Home and End go to the ends of the list. Play steps forward and stops at the end. The edges of every unit are the ones the calculation gives: a 节 month is not 30 days, and the year turns at 立春.',
   'learn.bz.speed': 'Play speed',
   'learn.bz.unit.before': 'Before the first 大运, from the birth on {date}',
+  'learn.bz.unit.beforeKey': 'before',
   'learn.bz.unit.dayun': '大运 {n}, ages {from} to {to}, {ganzhi}',
   'learn.bz.unit.liunian': 'Year {year}, age {age}, {ganzhi}',
   'learn.bz.unit.liuyue': 'Month {ganzhi}, from {from}',
