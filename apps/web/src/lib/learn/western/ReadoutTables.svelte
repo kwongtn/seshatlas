@@ -229,11 +229,10 @@
     margin-inline-end: var(--sp-1);
   }
   /* The hidden "(changed)" in a marked cell is absolutely positioned: its box must be the cell's, inside the scrolling table, or a cell far to
-     the right makes the whole page scroll sideways (WCAG 1.4.10; the same cause as ADR-0087 finding 2). */
-  .cell {
-    position: relative;
-  }
+     the right makes the whole page scroll sideways (WCAG 1.4.10; the same cause as ADR-0087 finding 2). Only a marked cell has the word, so
+     only a marked cell is positioned (the readout has about a hundred cells and is redrawn every frame of a drag). */
   .cell.changed {
+    position: relative;
     background: var(--c-accent-soft, color-mix(in srgb, var(--c-accent) 18%, transparent));
     box-shadow: inset 3px 0 0 var(--c-accent);
     animation: lab-flash 900ms ease-out;
