@@ -108,3 +108,5 @@ type BaziFlowDaYun =
 1. Should `baziFacts` also stop refusing a birth without a time (so the natal chart and the flow agree), or stay as ADR-0026 says? The flow does not wait for the answer.
 2. Should the lab show the 大运 change on the 起运 anniversary (the exact 交运 date) instead of the library's year-based change? It would differ from `baziFacts`' `da_yun_index`.
 3. `ziwei` reads its as-of 时辰 on the civil clock without 真太阳时; the flow applies it. L3a should decide which way 紫微 goes.
+
+> Update (2026-11-10): the solar-clock statements above are superseded by ADR-0098 (as-of 流日/流时 read the civil clock of `as_of_tz`; the items no longer carry `true_solar_clock` or `true_solar_shift_seconds`).

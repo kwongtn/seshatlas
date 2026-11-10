@@ -107,3 +107,5 @@ already-computed span reuse it. A call with 64 instants takes 10 to 40 ms on the
 - L1 (route) can pass `{ tz, birth, gender }`, up to 64 instants and the person's options, and return the result as is. L6 (time stack) reads `from` and `to` for its units.
 - Relations (合冲刑害) stay out until the SPEC touch point for `relations.yaml` is authorised. M7 amendment A9 (八字 `flow` rows) is not adopted; the flow items are the data it would draw.
 - Nothing here writes interpretation (P2): pillars, 十神 names and numbers only. No new dependency.
+
+> Superseded in part (2026-11-10): convention 4 (真太阳时 applied to the as-of 流日/流时) was replaced in ADR-0098: the as-of layers now read the civil clock of `as_of_tz`, and 真太阳时 stays natal-only, like 紫微.
