@@ -143,8 +143,8 @@
       </div>
       <p class="short" lang={found.lang}>{found.short}</p>
       {#if found.body}
-        <button type="button" class="more" aria-expanded={more} aria-controls="{id}-body" onclick={toggleMore}>
-          {more ? t('help.less') : t('help.more')}
+        <button type="button" class="more" aria-expanded={more} aria-controls="{id}-body" aria-label={more ? t('help.less') : undefined} onclick={toggleMore}>
+          {more ? '' : t('help.more')}
         </button>
         {#if more}
 <!-- A region that scrolls must take the keyboard focus (WCAG 2.1.1), so it has a tabindex. -->
@@ -277,6 +277,25 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  /* Open, the text goes and the button is a divider; the name ("Less") is its aria-label. */
+  .more[aria-expanded='true'] {
+    position: relative;
+    display: block;
+    width: 100%;
+    text-decoration: none;
+  }
+  .more[aria-expanded='true']::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--c-line);
+  }
+  .more[aria-expanded='true']:hover::before,
+  .more[aria-expanded='true']:focus-visible::before {
+    background: var(--c-accent);
+  }
   .body {
     max-height: min(80dvh, 28rem);
     margin-top: var(--sp-2);
@@ -323,6 +342,11 @@
   @media (forced-colors: active) {
     .btn[aria-expanded='true'] {
       border-color: Highlight;
+    }
+    .more[aria-expanded='true']::before,
+    .more[aria-expanded='true']:hover::before,
+    .more[aria-expanded='true']:focus-visible::before {
+      background: CanvasText;
     }
     .pop {
       border-color: CanvasText;

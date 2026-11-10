@@ -165,7 +165,8 @@ describe('with Beginner mode on', () => {
     expect(more).toHaveAttribute('aria-expanded', 'false');
     await user.click(more);
     expect(more).toHaveAttribute('aria-expanded', 'true');
-    expect(more).toHaveTextContent('Less');
+    expect(more).toHaveAccessibleName('Less');
+    expect(more.textContent?.trim()).toBe(''); // open, it is a divider with no visible text
     const body = screen.getByRole('region', { name: 'More about Bundle' });
     expect(body).toHaveAttribute('tabindex', '0'); // a region that scrolls is reachable by keyboard
     // The Markdown reader is fetched when a body is first opened.
@@ -173,6 +174,9 @@ describe('with Beginner mode on', () => {
       expect(body.querySelector('strong')).toHaveTextContent('each export is recorded'),
     );
     expect(button).toHaveAttribute('aria-expanded', 'true'); // still open
+    await user.click(screen.getByRole('button', { name: 'Less' }));
+    expect(more).toHaveAccessibleName('More');
+    expect(screen.queryByRole('region', { name: 'More about Bundle' })).toBeNull();
   });
 
   it('the Close button hides it', async () => {
