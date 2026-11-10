@@ -727,3 +727,96 @@ Source: `docs/ideas/m8-5-learners-section.md`, checked against the ADR named on 
 - The decadal axis lists the 童限 years first, then the twelve 大限 that iztro lists, one per palace. The plan said ten (ADR-0091, decision 7).
 
 Nothing in this section is decided. Each question waits for the owner.
+
+## M8.5 second wave: labs, stacks, shell and the accessibility sweep (2026-11-11)
+
+Copied from the five second-wave status files: `docs/handoffs/m85-l5-status.md`, `m85-l6a-status.md`, `m85-l6b-status.md`, `m85-l8a-status.md` and `m85-l8b-status.md`. Nothing here is translated or judged. Left out: the L4 controls kit flags, and anything the first wave already lists (where a slice changes a first-wave question, the question says so). A question that two files raise is listed once. A bracket gives the agent's own default or as-built choice, and only where its handoff states one.
+
+### Wording flags (by slice)
+
+- **L5 Western lab** (`m85-l5-status.md`, en | zh-CN, zh-TW is machine converted; the handoff gives a reason only where shown)
+  - `tag.interpolated` / `tag.exact` · **English:** interpolated / exact · **简体中文:** 插值 / 精确
+  - `band.tight`, `band.medium`, `band.wide` (an orb as a fraction of its limit) · **English:** tight, medium, wide · **简体中文:** 紧, 中, 宽 · **Why flagged:** please confirm; a single character each
+  - `motion.applying`, `motion.separating` · **English:** applying, separating · **简体中文:** 入相, 离相 · **Why flagged:** the usual terms are 入相位 / 出相位; please confirm
+  - `ghost`, `commit` · **English:** Show the committed chart (ghost); Commit this chart as the ghost · **简体中文:** 显示固定下来的星盘（幽灵层）; 把当前星盘设为幽灵层
+  - `sandbox` · **English:** A sandbox: Sampleton is an invented place and the chart belongs to nobody. · **简体中文:** 沙盒：...是虚构的地点，星盘不属于任何人。
+  - `known.off` · **English:** With only the date, the chart is read at 12:00 on the place's clock and has no place: planets only, no houses or angles. · **简体中文:** 只有日期时，星盘按地点钟面 12:00 读取且没有地点：只有行星，没有宫位和轴点。
+  - `lat.polar` · **English:** Beyond 66.56 degrees north or south, Placidus and Koch are not defined and Porphyry is shown. · **简体中文:** 南北纬 66.56 度以外，Placidus 和 Koch 宫位制无定义，改显示 Porphyry。
+  - `note.houseBreak`, `note.break` · **English:** The lab does not interpolate across a jump / a change of data set ... · **简体中文:** 实验室不在跳变处插值 ...
+  - `options.packNote` · **English:** The lab reads aspects, orbs and names from the built-in data; the active pack's own lists are not loaded here. · **简体中文:** (see the open questions) · **Note:** the handoff's zh-CN cell is only this pointer
+  - `say.*` · **English:** Ascendant 12 deg Cancer 34 min; Moon now in house 5; 2 aspects formed, 1 lost · **简体中文:** 上升点 巨蟹12度34分；月亮进入第 5 宫；形成 2 个相位，失去 1 个
+  - `ramc`, `moonBand` · **English:** Local sidereal time ...; right ascension of the Midheaven (RAMC) ... degrees. The houses turn with it. / With only the date known, the Moon moves from ... to ... over the day · **简体中文:** 地方恒星时 ...; 中天赤经（RAMC）... 度。宫位随它转动。 / 只知道日期时，月亮在这一天里从...移动到...
+- **L6a 紫微 stack** (`m85-l6a-status.md`, en | zh-CN, zh-TW is machine converted from zh-CN; the handoff gives no reasons)
+  - `learn.zw.layer.*` (the glosses are literal) · **English:** 大限 (decade), 小限 (age), 流年 (year), 流月 (month), 流日 (day), 流时 (double-hour), 流分 (10-minute slice), 流秒 (50-second slice) · **简体中文:** 大限（十年）, 小限（岁）, 流年（年）, 流月（月）, 流日（日）, 流时（时辰）, 流分（10 分钟段）, 流秒（50 秒段）
+  - `learn.zw.fine.clockOnly` · **English:** These two layers read the civil clock only: no sunrise, sunset or latitude enters, and the true solar time option is not applied to them. · **简体中文:** 这两层只读取民用时钟：不涉及日出、日落或纬度，真太阳时选项也不应用于它们。
+  - `learn.zw.fine.finer` · **English:** 流秒 is finer than any recorded birth minute. · **简体中文:** 流秒比任何记录下来的出生分钟都更细。
+  - `learn.zw.sandbox` · **English:** Sandbox: an invented person born in an invented place ({place}). Nothing here is a real person. What is typed here is sent only to this app’s own server, to be calculated, and is stored nowhere. · **简体中文:** 沙盒：一个虚构的人，出生在虚构的地方（{place}）。这里没有真实的人。此处输入的内容只发送给本应用自己的服务器用于计算，不保存在任何地方。
+  - `learn.zw.options.fixLeap` · **English:** The leap-month option follows the calculation library: it changes the natal chart and the month list, while the 流月 moves at the 16th of a leap month either way. · **简体中文:** 闰月选项遵循计算库：它改变本命盘和月份列表，而流月无论如何都在闰月十六日移动。
+  - `learn.zw.unit.childhood` · **English:** 童限, age {age}, {ganzhi} · **简体中文:** 童限，{age} 岁，{ganzhi}
+  - `learn.zw.col.flowing` · **English:** Flowing stars (流耀) · **简体中文:** 流耀
+  - `learn.zw.table.origin` · **English:** (命宫 of the layer) · **简体中文:** （本层命宫）
+  - `learn.zw.live.note` · **English:** The stack opens at day steps and follows the clock from the double-hour step down, until a control is taken hold of. Freeze keeps this moment in the link. · **简体中文:** 时间层以“日”为步长打开；从时辰步长起跟随时钟，直到某个控件被操作。“固定此刻”把此刻写入链接。
+  - `learn.zw.asof.viewer`, `learn.zw.asof.birth` · **English:** This device’s clock ({zone}) / Clock of the birth zone ({zone}) · **简体中文:** 本机时钟（{zone}）/ 出生地时区的时钟（{zone}）
+  - `learn.zw.err.BIRTH_TIME_UNKNOWN` · **English:** A 紫微 chart needs the birth double-hour. None is guessed. · **简体中文:** 紫微命盘需要出生时辰。不做猜测。
+- **L6b 八字 stack** (`m85-l6b-status.md`, "Wording flags"; the handoff quotes English only, plus the zh-CN terms below; left out: "Double-hour (时辰)", first wave `learn.unit.shichen`)
+  - **Layer names:** "大运 (10-year cycle)", "小运 (by age)", "流年 (year)", "流月 (month)", "流日 (day)", "流时 (double-hour)"; column heads "小运 (age)" and so on. **Note:** literal glosses; "cycle" for 运 (the charts catalog says "luck cycles").
+  - "起运: counted backward / forward, from age 4": 逆 and 顺 as "backward" and "forward" (the chart tab says the same).
+  - "Per the calendar library, a 大运 is a run of whole 流年, from one 立春 to another, so it changes at a 立春 and not on the day of the 起运." and "The 大运 changes with the 流年 (the calendar library's rule), not on the anniversary of the 起运." **Note:** a stated convention (ADR-0090 convention 2, owner question 8 of ADR-0096), not a claim about practice. The convention itself is first-wave question 4.
+  - "A 节 month is not 30 days, and the year turns at 立春" (the keys line) · **Note:** a fact about the calendar, said once.
+  - "True solar time: off. It applies to the birth pillars only; the flowing layers read the civil clock of {zone}." · **Note:** the superseded convention 4 in words (see question 8).
+  - "八字 stops at the hour pillar (流时): this app defines no 流分 or 流秒 for it." and the kit's reason on the two disabled slices · **Note:** an owner decision, said plainly; first-wave `learn.reason.baziNoSlices` says the same idea in other words.
+  - "No birth time: the hour pillar is not shown, and the start of the first 大运 is approximate (read at 12:00 on the birth date). Nothing is guessed."
+  - **zh-CN terms:** 命理数据包 for "chart-data pack", 流派 for "school", 起运算法, 盘 for "chart", 单位滑块 for "unit scrubbers", 第一步大运 for "the first 大运". **Note:** the P2 lint caught two uses of 会 and they were rewritten.
+  - **Sandbox:** "an invented person born in an invented place (Sampleton)", copied in shape from the 紫微 stack.
+- **L8a shell and person flow** (`m85-l8a-status.md`, en | zh-CN, zh-TW is machine converted; the P2 lint refuses the second person in the `learn` area, hence "this device" and "this app's own server"; the handoff gives no reasons)
+  - `nav.learn` · **English:** Learn · **简体中文:** 学习
+  - `learn.shell.intro` · **English:** A sandbox for moving values and watching a chart change. Nothing here is saved, and nothing leaves this device except the calculations that this app's own server does. It explains how a chart is worked out. It never says what anything means. · **简体中文:** 这一部分是一个沙盒，用来改动数值、观察星盘变化。这里做的一切都不保存；除了本应用自己的服务器所做的计算，没有任何内容离开本设备。它只讲解星盘是怎样算出来的，从不说明任何结果意味着什么。
+  - `learn.shell.sample` · **English:** The sandbox starts from a fictional person and an invented place, called Sampleton. Nobody real. · **简体中文:** 沙盒从一位虚构的人物和一个虚构的地点（Sampleton）出发，与任何真实的人无关。
+  - `learn.shell.person.banner` · **English:** Showing the birth data of {name}, read from the records. It is held in this tab's memory only: not saved, not in the address, and sent only to this app's own server to be calculated. · **简体中文:** 正在显示{name}的出生数据，读自已有的记录。它只保存在本标签页的内存中：不保存，不在网址里，只发往本应用自己的服务器用于计算。
+  - `learn.shell.person.hidden` · **English:** the loaded person · **简体中文:** 已载入的人物
+  - `learn.shell.person.note.*` · **English:** No birth time is recorded. The labs show what the date alone allows and guess nothing. / No gender of female or male is recorded: the 紫微 and 八字 charts need one, and none is guessed. / The recorded gender is not female or male, which are the only two the 紫微 and 八字 calculations read. None is guessed. · **简体中文:** 没有记录出生时间。实验室只显示仅凭日期能算出的内容，不做猜测。/ 没有记录女或男的性别：紫微和八字命盘需要它，这里不做猜测。 / 记录的性别不是女或男，而紫微和八字的计算只读这两种。这里不做猜测。
+  - `offline.learn` (in the eager shell area) · **English:** This section needs your server: the charts are calculated there. The last chart stays readable. · **简体中文:** 这一部分需要你的服务器：星盘在那里计算。上一张星盘仍可阅读。
+  - `learn.west.note.zoneClash` · **English:** The browser and the server disagree about the UTC offset of {zone} at this moment: the browser says {browser}, the server says {server}. The instant above was worked out with the browser's offset; the sky is the server's for that instant. · **简体中文:** 浏览器与服务器对{zone}此刻的 UTC 偏移看法不一致：浏览器是{browser}，服务器是{server}。上方的时刻按浏览器的偏移算出；天空是服务器针对该时刻算出的。
+  - `help.app.learn-*` (8 terms, titles) · **English:** Sandbox; Following the clock; Ghost chart; Interpolated and exact numbers; What-if UTC offset; Layers (大限 to 流时); Layers (大运 to 流时); 流分 and 流秒 · **简体中文:** 沙盒；跟随时钟；幽灵层；插值与精确数字；假设的 UTC 偏移；层（大限至流时）；层（大运至流时）；流分与流秒
+  - `help.app.learn-settle.body` · **English:** ... the difference is under a thousandth of a degree for bodies and under two thousandths for the angles and house cusps. · **简体中文:** ... 天体的差异小于千分之一度，轴点和宫头小于千分之二度。
+  - `help.app.learn-bazi-layers.body` · **English:** ... Its 十神 names how its stem relates to the day master. A 节 month is not 30 days and the year turns at 立春 ... · **简体中文:** ... 它的十神说明它的天干与日主之间的关系。按节划分的月份不是 30 天，年在立春更替 ...
+- **L8b sweep:** none flagged. The handoff adds four strings without quoting them (the skip link and the three tab words): `learn.shell.skip`, `learn.west.tabs.label`, `.chart`, `.readout`. Their wording is not in the handoff.
+
+### Questions for the owner
+
+1. Should a route return the active pack's bodies, orbs and aspects to the Western lab, as the plan asks ("bodies, orbs, aspects follow the person's packs")? Until then the lab uses the built-in lists. (`m85-l5-status.md`, open question 1; `m85-l8a-status.md`, follow-up c, skipped as "more than half a day")
+2. Keep the browser's `Intl` conversion for the Western lab's civil clock, or move the conversion to the server (a route that takes a civil reading)? The consistency note is built (`zoneClash`). (`m85-l5-status.md`, open question 2; `m85-l8a-status.md`, follow-up b)
+3. A link that opens on a fixed instant asks for the exact numbers once, so the first screen already says "exact". Right? [agent's default: asks once, as built] (`m85-l5-status.md`, open question 4)
+4. Should the Western readout be a second tab below 40rem? L8b built it as its decision 2, with the skip link opening the readout tab. Confirm? [as built: tabs below 40rem] (`m85-l5-status.md`, open question 3; `m85-l8b-status.md`, finding 4)
+5. Confirm the words "interpolated" and "exact", 紧/中/宽 and 入相/离相 (the handoff says the usual terms are 入相位 / 出相位). (`m85-l5-status.md`, open question 5)
+6. Should the Western lab draw an arc for the Moon's range, and build the three skipped SHOULD rows: the "Move the sky" mode, the house-system compare and the planet trails with retrograde loops? (`m85-l5-status.md`, open question 6 and "Skipped")
+7. Confirm "birth zone" as the second option of the as-of selector. The plan says "the chart's zone", and the route's default is the owner's configured zone, which the learner cannot choose; so the selector offers the viewer's zone and the birth's zone. [as built: the viewer's zone and the birth's zone] (`m85-l6a-status.md`, open item 2)
+8. 八字 now reads the civil clock on the as-of layers, as 紫微 does (ADR-0098 supersedes ADR-0090 convention 4). Does this settle 真太阳时 on the as-of clock (first-wave question 5; ADR-0091 question 1, still open in `m85-l6a-status.md`)? [as built: civil clock for both] (`m85-l6b-status.md`, top section; `m85-l6a-status.md`, open item 3)
+9. The kit's `AxisSlider` keeps its own Page Up and Page Down on the top (大限) list, so "one list up" has nothing above it; the keys line says so. Accept? (`m85-l6a-status.md`, open item 5)
+10. A held Page Up through months waits about 450 ms for the request bucket, and the lab shows the wait and retries once. Accept? If it bites, the numbers of ADR-0094 section 8 are one constant. (`m85-l6a-status.md`, open item 4)
+11. Should 小运 be its own layer, alone under the natal four, or a fifth column beside 流年 (which needs a wider scene)? [as built: its own layer] (`m85-l6b-status.md`, open question 1)
+12. After the last 大运 (about age 104) and before the first (the stretch before 起运), the strip marks no cycle and says so. Is that enough, or should the last cycle stay marked? [as built: marks none] (`m85-l6b-status.md`, open question 2)
+13. The 八字 natal figure leaves out the M7.3 element bars and foot lines, and the options are printed in words. Keep them out, or put them back? [as built: left out] (`m85-l6b-status.md`, open question 3)
+14. `m85-l2a-status.md` and ADR-0090 still describe the solar clock on the as-of layers. Should a one-line pointer to ADR-0098 be added there, or is `m85-l6b-status.md` enough? (`m85-l6b-status.md`, open question 5)
+15. Sampleton names two invented places (Western: 49 N 12 E, Berlin; stacks: 30 N 120 E, Shanghai). Merge them (this changes the stacks' sample chart and goldens), or leave it? (`m85-l8a-status.md`, open question 1)
+16. The tab title carries the person's name unless it is hidden, and so does the browser history on the device. Hide by default, or keep the owner's one switch? (`m85-l8a-status.md`, open question 2)
+17. Rebuilding a lab when a person is loaded or dropped resets its state (live, the default layer). Keep the layer and the step across the change? (`m85-l8a-status.md`, open question 3)
+18. `GET /api/entities/:id` computes the person's derived charts on the server as a side effect of reading the birth. A lighter read of the birth alone would be a new endpoint: wanted? (`m85-l8a-status.md`, open question 4)
+19. A place name without coordinates (the record says "Kuala Lumpur" but has no lat/lon) leaves the Western lab planets-only. Should the shell offer to type the coordinates for this page only? (`m85-l8a-status.md`, open question 5)
+20. Pause in the 紫微 and 八字 labs sits below the birth form (987 and 1,104 px down at 1280 px; 1,561 and 1,609 px at 390 px). Keep it there, move the clock block above the form (this changes the Tab order of two labs and some tests), or add a sticky bar (a new control; it costs height on a 320 px window)? (`m85-l8b-status.md`, open question 1)
+21. The Western wheel's frame bar (median 50 fps at 4x CPU) is missed on a busy machine by the old code and the new alike (47.6 fps both). Keep the plan's bar, or measure it on a stated quiet machine? (`m85-l8b-status.md`, open question 2)
+22. The chart's mark tooltip (M7, every figure) cannot be hovered (`pointer-events: none`). Make it hoverable (a small change in `SceneFigure`, with a test), or leave it? (`m85-l8b-status.md`, open question 3)
+
+### Needs a human
+
+- **Screen readers** (VoiceOver, NVDA, TalkBack; L8b also names JAWS): none of the five slices ran one. Names, roles, live regions and the banner were checked by attribute, axe and the keyboard in Chromium; L8b checked the announcements as DOM text, not as speech. Checklist: `docs/handoffs/m85-screen-reader-checklist.md`.
+- **Real phone and touch** (L5, L6a, L6b, L8b): no touch device in any slice. Not tried: the drag by touch and the native date and time pickers on a phone (L5); the native range, the date field and the 44 px targets, checked in Chromium only, and no slow phone (L6a); the range thumb at 4-minute resolution with a finger, and the OS reduce-motion setting, which the test emulates (L8b). The 八字 phone layout has not been looked at by a person (L6b).
+- **Firefox and WebKit** (L5, L6a, L6b, L8a, L8b): Chromium only. L8b: a WebKit project exists in the config and was not run; `light-dark()`, `:has()` and the `popover` attribute are assumed from the browsers' tables. L8a: Safari and Firefox "should expose `Request.cache` in a service worker too, but that was not run."
+- **Native Chinese read of zh-CN and zh-TW** (L5, L6a, L6b, L8a, L8b): zh-TW is machine converted or generated and was read by nobody (L8b, finding 13). L6b: the en and zh-CN catalogs were read by its agent only. L8b: the Chinese terms were not heard with a Chinese voice.
+- **Browser zoom and Windows High Contrast** (L8b): page zoom is emulated (a 640 px window for 200%, 320 px for 400%, a root font size of 200%); the browser's own zoom was not driven. Forced colours is Chromium's media query, not Windows High Contrast.
+- **Other unverified runs a person can do:**
+  - L5: the lab at 390 px and in dark mode has not been reviewed by the owner; the browser's `Intl` zone data against the server's, checked only for Berlin in 1500 and Kuala Lumpur before 1900; the sidereal zodiac against a real sidereal window; a real network round trip (all loopback).
+  - L6a: a person with 真太阳时 on (the place fields and `LONGITUDE_REQUIRED`) was not run in the browser.
+  - L6b: the 八字 picture was looked at once, in a 1280 px screenshot; 390 px was checked by axe, the overflow check and 200% text only.
+  - L8a: stored births before 1901 or after 2100 were not run with a stored record; a stored birth with a repeated or skipped clock time at the birth moment was not run.
+  - Frame bars (L5, L6a, L8b): measured on shared machines. L6a's step budget is met on a quiet machine and missed on a loaded one; L8b's wheel bar was missed on the day (question 21).
