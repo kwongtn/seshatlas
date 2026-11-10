@@ -98,17 +98,21 @@ describe('Profile section', () => {
     expect(settings.current?.name).toBe('Mei Lin');
   });
 
-  it('follows the interface language when the sidebar toggle changes it', async () => {
-    await withSettings(fx.settings());
-    render(ProfileSection);
-    const control = screen.getByRole('group', { name: 'App language' });
-    expect(within(control).getByRole('radio', { name: 'English' })).toBeChecked();
+  it.each([
+    ['zh-CN', '简体中文'],
+    ['zh-TW', '繁體中文'],
+  ] as const)(
+    'follows the interface language when the sidebar toggle sets %s',
+    async (locale, name) => {
+      await withSettings(fx.settings());
+      render(ProfileSection);
+      const control = screen.getByRole('group', { name: 'App language' });
+      expect(within(control).getByRole('radio', { name: 'English' })).toBeChecked();
 
-    await setUiLocale('zh-CN');
-    await waitFor(() =>
-      expect(within(control).getByRole('radio', { name: '简体中文' })).toBeChecked(),
-    );
-  });
+      await setUiLocale(locale);
+      await waitFor(() => expect(within(control).getByRole('radio', { name })).toBeChecked());
+    },
+  );
 
   it('shows a VALIDATION_FAILED finding at its field and focuses it', async () => {
     const user = userEvent.setup();

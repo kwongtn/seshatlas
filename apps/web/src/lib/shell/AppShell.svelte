@@ -8,7 +8,7 @@
   import Segmented from '../components/Segmented.svelte';
   import { errorMessage } from '../errors.js';
   import { beginner } from '../help/beginner.svelte.js';
-  import { i18n, t } from '../i18n/index.svelte.js';
+  import { i18n, t, type UiLocale } from '../i18n/index.svelte.js';
   import { network } from '../online.svelte.js';
   import { saveSettings } from '../settings/save.svelte.js';
   import { type ThemeChoice, theme } from '../theme.svelte.js';
@@ -124,16 +124,25 @@
   );
   const themeLabel = $derived(`${t('theme.label')}: ${t(`theme.${theme.choice}`)}`);
 
-  // The /settings language control's setter (ProfileSection): the same setting, saved the same way. 中文 is Simplified
-  // unless Traditional is already on; Traditional is picked on /settings.
-  const lang = $derived<'en' | 'zh'>(i18n.locale === 'en' ? 'en' : 'zh');
-  async function chooseLanguage(v: 'en' | 'zh') {
-    const next = v === 'en' ? 'en' : 'zh-CN';
-    const previous = i18n.locale;
+  // shortcut: three fixed options, revisit (a menu or select) when more UI languages are added
+  const languages = $derived<{ value: UiLocale; label: string }[]>([
+    { value: 'en', label: t('locale.en') },
+    { value: 'zh-CN', label: t('locale.zh-CN') },
+    { value: 'zh-TW', label: t('locale.zh-TW') },
+  ]);
+  // The /settings language control's setter (ProfileSection): the same setting, saved the same way. Traditional
+  // arrives after a moment, so the shown choice follows i18n.locale and is put back by hand when a save fails.
+  let lang = $state<UiLocale>(i18n.locale as UiLocale);
+  $effect(() => {
+    lang = i18n.locale as UiLocale;
+  });
+  async function chooseLanguage(next: UiLocale) {
+    const previous = i18n.locale as UiLocale;
     i18n.locale = next;
     try {
       await saveSettings({ ui_locale: next });
     } catch (e) {
+      lang = previous;
       i18n.locale = previous;
       toasts.show(errorMessage(e), { tone: 'error' });
     }
@@ -183,11 +192,8 @@
         size="sm"
         label={t('locale.label')}
         hideLabel
-        options={[
-          { value: 'en', label: t('locale.en') },
-          { value: 'zh', label: t('locale.zh') },
-        ]}
-        value={lang}
+        options={languages}
+        bind:value={lang}
         onchange={chooseLanguage}
       />
       <div class="cluster">
@@ -498,6 +504,9 @@
       display: flex;
       flex-direction: column;
       gap: var(--sp-2);
+    }
+    .foot :global(.seg label) {
+      padding: 0 var(--sp-2);
     }
     .who {
       padding: 0 var(--sp-3);

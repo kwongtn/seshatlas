@@ -276,7 +276,7 @@ describe('the language toggle in the sidebar', () => {
     const language = within(screen.getByRole('group', { name: 'Language' }));
     expect(language.getByRole('radio', { name: 'English' })).toBeChecked();
 
-    await userEvent.click(language.getByRole('radio', { name: '中文' }));
+    await userEvent.click(language.getByRole('radio', { name: '简体中文' }));
     await waitFor(() => expect(settingsStore.current?.ui_locale).toBe('zh-CN'));
     expect(fake.callsTo('PUT /api/settings').at(-1)?.input).toMatchObject({
       body: { ui_locale: 'zh-CN' },
@@ -286,12 +286,25 @@ describe('the language toggle in the sidebar', () => {
     );
     expect(document.documentElement.lang).toBe('zh-CN');
     expect(
-      within(screen.getByRole('group', { name: '语言' })).getByRole('radio', { name: '中文' }),
+      within(screen.getByRole('group', { name: '语言' })).getByRole('radio', { name: '简体中文' }),
     ).toBeChecked();
     expect(await axeViolations()).toEqual([]);
 
     await userEvent.click(
-      within(screen.getByRole('group', { name: '语言' })).getByRole('radio', { name: 'English' }),
+      within(screen.getByRole('group', { name: '语言' })).getByRole('radio', { name: '繁體中文' }),
+    );
+    await waitFor(() => expect(settingsStore.current?.ui_locale).toBe('zh-TW'));
+    await waitFor(() => expect(document.documentElement.lang).toBe('zh-TW'));
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('group', { name: '語言' })).getByRole('radio', {
+          name: '繁體中文',
+        }),
+      ).toBeChecked(),
+    );
+
+    await userEvent.click(
+      within(screen.getByRole('group', { name: '語言' })).getByRole('radio', { name: 'English' }),
     );
     await waitFor(() => expect(settingsStore.current?.ui_locale).toBe('en'));
     expect(screen.getAllByRole('link', { name: 'Timeline' }).length).toBeGreaterThan(0);
@@ -311,7 +324,7 @@ describe('the language toggle in the sidebar', () => {
     render(Layout, { children });
     expect(await screen.findByText('the app')).toBeInTheDocument();
     const language = within(screen.getByRole('group', { name: 'Language' }));
-    await userEvent.click(language.getByRole('radio', { name: '中文' }));
+    await userEvent.click(language.getByRole('radio', { name: '繁體中文' }));
     expect(
       await screen.findByText('The server had a problem. Try again in a moment.'),
     ).toBeInTheDocument();
