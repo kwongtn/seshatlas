@@ -54,6 +54,8 @@ const MiB = 1024 * 1024;
 /** Request size limits the server enforces before parsing, and the UI shows. */
 export const LIMITS = Object.freeze({
   json_body_bytes: 2 * MiB,
+  /** The learners' routes (ADR-0094): a window or 64 instants fit in a fraction of this. */
+  learn_body_bytes: 16 * 1024,
   attachment_bytes: 25 * MiB,
   pack_zip_bytes: 128 * MiB,
   page_size_default: 30,

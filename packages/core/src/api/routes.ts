@@ -87,6 +87,7 @@ import {
   GuideScopeView,
   GuideTermsView,
 } from './views/guides.js';
+import { LearnFlow, LearnFlowBody, SkyWindow, SkyWindowRequest } from './views/learn.js';
 import {
   BundleRender,
   CreatedInterpretation,
@@ -923,6 +924,22 @@ export const routes = {
     ...read,
     query: LunarToSolarQuery,
     response: LunarToSolar,
+  },
+
+  // The learners' section (M8.5, ADR-0094): typed values, nothing stored. POST so that Cache Storage never holds the body.
+  'POST /api/learn/sky-window': {
+    summary:
+      'Ephemeris nodes for a time window (bodies, houses) or one exact instant, from typed values; nothing is stored.',
+    ...write,
+    body: SkyWindowRequest,
+    response: SkyWindow,
+  },
+  'POST /api/learn/flow': {
+    summary:
+      'The 紫微 or 八字 layers (大限 to 流时) for up to 64 instants, or the unit lists of 紫微, from typed birth data; nothing is stored.',
+    ...write,
+    body: LearnFlowBody,
+    response: LearnFlow,
   },
   ...mcpRoutes,
 } as const satisfies Record<RouteKeyPattern, RouteSpec>;

@@ -568,6 +568,8 @@ export async function ziweiFlow(
   chart: ZiweiFlowChart,
   at: readonly string[],
   opts: ZiweiFlowOptions = {},
+  /** Awaited after each item, so a server can give the event loop a turn (one iztro cell costs about 9 ms). Changes nothing in the result. */
+  pace?: () => Promise<void>,
 ): Promise<ZiweiFlow> {
   const secs = checkInstants(at);
   const cx = await prepare(chart, opts);
@@ -617,7 +619,7 @@ export async function ziweiFlow(
     return h;
   };
 
-  const items = secs.map((s, n): ZiweiFlowItem => {
+  const itemAt = (s: number, n: number): ZiweiFlowItem => {
     const c = cx.cellOf(s);
     const keys = cx.keysOf(c);
     if (!keys) throw outOfRange();
@@ -678,7 +680,12 @@ export async function ziweiFlow(
       daily: layer('daily') as ZiweiFlowLayer,
       hourly: { ...(layer('hourly') as ZiweiFlowLayer), late_zi: t === 12, shichen },
     };
-  });
+  };
+  const items: ZiweiFlowItem[] = [];
+  for (const [n, s] of secs.entries()) {
+    items.push(itemAt(s, n));
+    await pace?.();
+  }
 
   // 四化 names to show per stem: the table holds zh-CN star names; the natal chart knows each star's name in the payload language.
   const local = new Map<string, string>();

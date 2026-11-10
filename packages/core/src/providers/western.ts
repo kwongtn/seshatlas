@@ -363,6 +363,8 @@ function aspectsAmong(
 const SPAN_FROM = Date.UTC(1000, 0, 1);
 const SPAN_TO = Date.UTC(3001, 0, 1);
 const inSpan = (ms: number) => ms >= SPAN_FROM && ms < SPAN_TO;
+/** The years the Western sky is computed for, as epoch milliseconds, `from` included and `to` excluded (the learners' windows refuse outside them). */
+export const WESTERN_SPAN_MS = { from: SPAN_FROM, to: SPAN_TO } as const;
 const outOfSpan = () =>
   new ChartError(
     'DATE_OUT_OF_RANGE',
@@ -381,7 +383,7 @@ const missing = (ctx: Ctx, reason: UnavailableReason): Missing =>
   reason === 'unsupported' && ctx.backend.degraded ? 'ephemeris_not_loaded' : reason;
 
 /** The rows to compute: shown by default or asked for, lilith by its option, angles apart. */
-function shownRows(ctx: Ctx): { points: BodyDef[]; angles: BodyDef[] } {
+function shownRows(ctx: Pick<Ctx, 'o' | 'data'>): { points: BodyDef[]; angles: BodyDef[] } {
   const { o, data } = ctx;
   const shown = (b: BodyDef) =>
     b.id === 'lilith' ? o.lilith !== 'none' : b.default || o.extra_bodies.includes(b.id);
@@ -407,6 +409,13 @@ function backendBody(id: string, o: WesternOptions): BackendBody {
   if (id === 'north_node' || id === 'south_node') return `${o.node}_node`;
   if (id === 'lilith') return `${o.lilith === 'mean' ? 'mean' : 'true'}_lilith`;
   return id as BackendBody;
+}
+
+/** The backend bodies a chart with these options asks for, once each (the north and south node share one): what a sky window must cover. */
+export function westernBackendBodies(opts: ProviderOptions): BackendBody[] {
+  const data = parseWesternData(opts.chart_data);
+  const o = resolveWesternOptions(opts, data);
+  return [...new Set(shownRows({ o, data }).points.map((b) => backendBody(b.id, o)))];
 }
 
 function skyAt(ctx: Ctx, ms: number, ayanamsa: Ayanamsa | null) {
