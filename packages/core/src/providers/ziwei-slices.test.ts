@@ -2,7 +2,8 @@
 // year, and plan 5.4 edge (a) RUN against iztro: what the 子 hour does at 00:00 under both day conventions.
 import { describe, expect, it } from 'vitest';
 import { sliceAt } from '../learn/slices.js';
-import { toOffsetTimestamp, zonedTimestamp } from '../time.js';
+import { epochMs, toOffsetTimestamp, zonedTimestamp } from '../time.js';
+import { trueSolarShiftSeconds } from './ziwei.js';
 import { type ZiweiFlowItem, type ZiweiFlowLayer, ziweiFlow } from './ziwei-flow.js';
 
 const SH = 'Asia/Shanghai';
@@ -209,4 +210,59 @@ describe('the 时辰 level equals iztro hourly, for every day of a leap-month ye
         });
       }
     }, 120_000);
+});
+
+describe('with 真太阳时 on, only the longitude shift moves the edges', () => {
+  it('the slice edges of the shifted clock are the plain edges minus the shift, at the birth longitude of Kuala Lumpur', async () => {
+    const KL = 'Asia/Kuala_Lumpur';
+    const lon = 101.69;
+    const klChart = {
+      tz: KL,
+      gender: 'female' as const,
+      birth: {
+        datetime: zonedTimestamp('2001-08-09T14:20:00', KL),
+        tz: KL,
+        time_known: 'exact' as const,
+        location: { lat: 3.14, lon },
+      },
+    };
+    for (const civil of [
+      '2024-03-06T10:07:13+08:00',
+      '2024-09-21T23:41:02+08:00',
+      '2025-01-02T00:30:44+08:00',
+    ]) {
+      const ms = epochMs(civil);
+      const clockHours = (h: number, m: number, sec: number) => h + m / 60 + sec / 3600;
+      const c = new Date(ms + 8 * 3600_000);
+      const shift = trueSolarShiftSeconds(
+        ms,
+        lon,
+        clockHours(c.getUTCHours(), c.getUTCMinutes(), c.getUTCSeconds()),
+      );
+      expect(Math.abs(shift)).toBeGreaterThan(600); // a real shift, more than one 流分
+      const used = (iso: string) => toOffsetTimestamp(epochMs(iso) + shift * 1000, KL);
+      const at = async (iso: string) => {
+        const f = await ziweiFlow(klChart, [used(iso)], { true_solar_time: true });
+        const item = must(f.items[0]);
+        const h = item.hourly;
+        return {
+          item,
+          s: sliceAt(
+            { clock: item.clock, start: h.shichen.from_clock, index: h.index, stem: h.stem_key },
+            f.slice_tables,
+          ),
+        };
+      };
+      const here = await at(civil);
+      const miao = must(here.s[1]);
+      // seconds from the moment to the end of its 50-second slice, on the used clock: the same on the civil clock
+      const left = (Date.parse(`${miao.to}Z`) - Date.parse(`${here.item.clock}Z`)) / 1000;
+      const edge = toOffsetTimestamp(ms + left * 1000, KL);
+      const before = await at(toOffsetTimestamp(epochMs(edge) - 1000, KL));
+      const after = await at(edge);
+      expect(must(before.s[1]).ordinal).toBe(miao.ordinal);
+      expect(must(after.s[1]).ordinal).toBe((miao.ordinal + 1) % 12);
+      expect(must(after.s[1]).from).toBe(miao.to);
+    }
+  });
 });
