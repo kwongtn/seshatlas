@@ -5,6 +5,7 @@
 // if it is missed, the lab cuts cost in a fixed order (ghost off while held, bare picture while held, fewer overlay marks while held).
 import type { Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
+import { fixedDate } from '../harness/m85-clock.js';
 
 // Playwright's own trace takes a DOM snapshot of the page at every action, inside the page, and at 4x throttle that work shows as long frames
 // (a CPU profile of a date hold was 70% the tracer's `visitNode`): the frames of the lab are measured with tracing and screenshots off.
@@ -14,6 +15,8 @@ test.use({ trace: 'off', screenshot: 'off' });
 // other agents and other specs, so a failing run is repeated once (and alone, with `--workers=1`, before it is believed).
 const BAR_MS = 50.2;
 test.describe.configure({ retries: 1 });
+// The lab opens live, and what a live scene shows depends on the hour: Date is fixed (the timers and the frames stay real: they are what is measured).
+test.beforeEach(({ page }) => fixedDate(page));
 
 const FRAMES = 120;
 const AT = Date.UTC(2026, 2, 1, 4, 0);

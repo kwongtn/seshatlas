@@ -5,8 +5,12 @@
 // fade; a live scene follows a fake clock without asking the server; the fragment round-trips; nothing is stored; axe is clean.
 import type { Page, Request } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
+import { startClock } from '../harness/m85-clock.js';
 import { axeScan, overflowOffenders, zoomProblems } from '../harness/m86.js';
 import { animationsDone } from '../harness/ui.js';
+
+// No test depends on the hour it runs at (e2e/harness/m85-clock.ts); a test that steps a clock by hand installs its own after this.
+test.beforeEach(({ page }, info) => startClock(page, info));
 
 const ROUTE = '/learn/western';
 
@@ -741,6 +745,14 @@ test.describe('accessibility', () => {
       await expect(moving(page)).toBeVisible();
       await animationsDone(page);
       expect((await axeScan(page)).lines, 'while held').toEqual([]);
+      // on a phone the readout is the second tab, with the tables
+      if (mode.width < 500) {
+        await page.getByRole('tab').nth(1).click();
+        await expect(positions(page)).toBeVisible();
+        await animationsDone(page);
+        expect((await axeScan(page)).lines, 'the readout tab').toEqual([]);
+        expect(await overflowOffenders(page), 'the readout tab: no sideways scrolling').toEqual([]);
+      }
     });
 
   test('forced colours', async ({ page, diary }) => {
@@ -748,8 +760,7 @@ test.describe('accessibility', () => {
     await page.emulateMedia({ forcedColors: 'active' });
     await openLab(page, `#s=1&lab=western&at=${Date.UTC(2026, 2, 1, 4, 0)}`);
     await animationsDone(page);
-    // the known contrast report of the figure's zoom button in forced colours is not the lab's (see m85-a1-status); it is left out of THIS scan
-    const lines = (await axeScan(page)).lines.filter((l) => !l.startsWith('color-contrast'));
+    const lines = (await axeScan(page)).lines;
     expect(lines).toEqual([]);
     const edge = await page
       .getByRole('button', { name: /Pause|Follow now/ })
@@ -764,19 +775,25 @@ test.describe('accessibility', () => {
   }) => {
     void diary;
     await page.setViewportSize({ width: 390, height: 844 });
-    await openLab(page, `#s=1&lab=western&at=${Date.UTC(2026, 2, 1, 4, 0)}`);
+    // On a phone the readout is the second tab (L8b): the tables are not in view until it is chosen, so the lab is opened by its figure.
+    await openApp(page, `${ROUTE}#s=1&lab=western&at=${Date.UTC(2026, 2, 1, 4, 0)}`);
+    await expect(page.getByRole('figure').first()).toBeVisible();
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
-    expect(await overflowOffenders(page)).toEqual([]);
-    // The picture's marks are `role=button` groups that overlap where bodies are close, and its "Skip to the table" link is a 1 px clip until
-    // it is focused; the figure has its own review (M7.1b, M8.6).
-    const problems = (await zoomProblems(page)).filter(
-      (p) => !/^g[.#" ]/.test(p) && !p.startsWith('a.skip-link'),
-    );
-    expect(problems.slice(0, 6)).toEqual([]);
-    await animationsDone(page);
-    expect((await axeScan(page)).lines).toEqual([]);
+    // both tabs of the phone layout: the chart with its controls, then the readout
+    for (const tab of [0, 1]) {
+      await page.getByRole('tab').nth(tab).click();
+      expect(await overflowOffenders(page), `tab ${tab + 1}`).toEqual([]);
+      // The picture's marks are `role=button` groups that overlap where bodies are close, and its "Skip to the table" link and the shell's
+      // "Skip to the page heading" are a 1 px clip until they are focused; the figure has its own review (M7.1b, M8.6).
+      const problems = (await zoomProblems(page)).filter(
+        (p) => !/^g[.#" ]/.test(p) && !p.startsWith('a.skip'),
+      );
+      expect(problems.slice(0, 6), `tab ${tab + 1}`).toEqual([]);
+      await animationsDone(page);
+      expect((await axeScan(page)).lines, `tab ${tab + 1}`).toEqual([]);
+    }
   });
 
   test('keyboard: Tab reaches every control in reading order, each slider has a typed field and step buttons, and a held key is one stop', async ({

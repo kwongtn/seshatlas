@@ -6,12 +6,16 @@
 // 200% text; and a burst of one step per frame at 4x CPU throttle never makes a frame over 50 ms.
 import type { Page, Request } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
+import { FIXED_NOW, startClock } from '../harness/m85-clock.js';
 import { axeScan, overflowOffenders, zoomProblems } from '../harness/m86.js';
 import { animationsDone } from '../harness/ui.js';
 
+// No test depends on the hour it runs at (e2e/harness/m85-clock.ts); a test that steps a clock by hand installs its own after this.
+test.beforeEach(({ page }, info) => startClock(page, info));
+
 const ROUTE = '/learn/ziwei';
 /** 2026-11-10 20:15 in Kuala Lumpur (the browser's zone in this suite) and in Shanghai (the sample's birth zone). */
-const NOW = new Date('2026-11-10T12:15:00Z');
+const NOW = FIXED_NOW;
 
 interface Asked {
   path: string;
@@ -717,8 +721,7 @@ test.describe('accessibility, every layer', () => {
     await page.emulateMedia({ forcedColors: 'active' });
     await openStack(page, '#s=1&lab=ziwei&x=1');
     await eachLayer(page, true, async (label) => {
-      // the figure's zoom button has a known contrast report in forced colours that is not the stack's (see m85-a1-status)
-      const lines = (await axeScan(page)).lines.filter((l) => !l.startsWith('color-contrast'));
+      const lines = (await axeScan(page)).lines;
       expect(lines, label).toEqual([]);
     });
     const stroke = await page
@@ -742,7 +745,7 @@ test.describe('accessibility, every layer', () => {
     await eachLayer(page, true, async (label) => {
       expect(await overflowOffenders(page), label).toEqual([]);
       const problems = (await zoomProblems(page)).filter(
-        (p) => !/^g[.#" ]/.test(p) && !p.startsWith('a.skip-link'),
+        (p) => !/^g[.#" ]/.test(p) && !p.startsWith('a.skip'),
       );
       expect(problems.slice(0, 6), label).toEqual([]);
       expect((await axeScan(page)).lines, label).toEqual([]);

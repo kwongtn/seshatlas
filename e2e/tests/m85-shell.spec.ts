@@ -10,9 +10,13 @@ import type { Page, Request } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
 import { BORN, person } from '../harness/m6.js';
 import { checkAxe, checkBudget, checkOpens, type Route } from '../harness/m82.js';
+import { startClock } from '../harness/m85-clock.js';
 import { axeScan, overflowOffenders } from '../harness/m86.js';
 import { WEB_BUILD } from '../harness/paths.js';
 import { animationsDone } from '../harness/ui.js';
+
+// No test depends on the hour it runs at (e2e/harness/m85-clock.ts); a test that steps a clock by hand installs its own after this.
+test.beforeEach(({ page }, info) => startClock(page, info));
 
 const LABS = [
   { path: '/learn/western', title: 'Western lab' },

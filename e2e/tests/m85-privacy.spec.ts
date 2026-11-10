@@ -6,6 +6,10 @@
 import type { Page, Request } from '@playwright/test';
 import { type Diary, expect, openApp, test } from '../fixtures.js';
 import { person } from '../harness/m6.js';
+import { startClock } from '../harness/m85-clock.js';
+
+// No test depends on the hour it runs at (e2e/harness/m85-clock.ts); a test that steps a clock by hand installs its own after this.
+test.beforeEach(({ page }, info) => startClock(page, info));
 
 const SOLE = {
   name: 'Zeno Quillfeather',

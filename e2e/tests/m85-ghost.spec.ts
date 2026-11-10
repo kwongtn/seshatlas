@@ -10,9 +10,13 @@ import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
+import { startClock } from '../harness/m85-clock.js';
 import { axeScan, overflowOffenders } from '../harness/m86.js';
 import { REPO, WEB_BUILD } from '../harness/paths.js';
 import { animationsDone } from '../harness/ui.js';
+
+// No test depends on the hour it runs at (e2e/harness/m85-clock.ts); a test that steps a clock by hand installs its own after this.
+test.beforeEach(({ page }, info) => startClock(page, info));
 
 const MARKER = 'GHOST-HARNESS-ONLY';
 const TYPES: Record<string, string> = {
