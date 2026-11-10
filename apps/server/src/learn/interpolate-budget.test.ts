@@ -13,7 +13,10 @@ import {
   type HouseSystem,
   julianDay,
   makeAngleSeries,
+  msOfJulianDay,
   sampleAngleSeries,
+  setEphemerisBackend,
+  westernFacts,
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bundledEphemerisDir } from '../ephemeris/files.js';
@@ -58,7 +61,7 @@ interface BodyNode {
 function bodyWindow(body: BackendBody, j0: number, days: number, stepH: number) {
   const step = stepH / 24;
   const nodes: BodyNode[] = [];
-  for (let k = 0; k * step <= days + 1e-9; k++) {
+  for (let k = 0; k === 0 || (k - 1) * step < days - 1e-9; k++) {
     const t = j0 + k * step;
     const r = sw.body({ body, jd: t, ayanamsa: null });
     if (!r.ok) throw new Error(`${body} unavailable: ${r.reason}`);
@@ -230,7 +233,7 @@ function houseWindow(
 ) {
   const step = stepMin / 1440;
   const nodes: HouseNode[] = [];
-  for (let k = 0; k * step <= days + 1e-9; k++) {
+  for (let k = 0; k === 0 || (k - 1) * step < days - 1e-9; k++) {
     const t = j0 + k * step;
     const r = sw.houses({ jd: t, lat, lon, system, ayanamsa: null });
     if (!r.ok) throw new Error(`houses unavailable: ${r.reason}`);
@@ -441,5 +444,170 @@ describe('a latitude axis: the house system actually used changes at the polar c
     expect(sampleAngleSeries(made.series, between)).toMatchObject({ ok: false, reason: 'break' });
     expect(sampleAngleSeries(made.series, 64.55).ok).toBe(true);
     expect(sampleAngleSeries(made.series, 67.55).ok).toBe(true);
+  });
+  it('the latitude slider can be served from a window along latitude: 0.5 degree nodes, 60 S to 60 N, inside the budget', () => {
+    let worst = 0;
+    let refused = 0;
+    let total = 0;
+    for (const j of [D0 + 0.2, D0 + 0.55, D0 + 0.9]) {
+      const lats = Array.from({ length: 241 }, (_, k) => -60 + k * 0.5);
+      const rows = lats.map((lat) => {
+        const r = sw.houses({ jd: j, lat, lon: 20, system: 'placidus', ayanamsa: null });
+        if (!r.ok) throw new Error('houses');
+        return houseRow(r);
+      });
+      const series = SERIES.map((_, c) => {
+        const lons = rows.map((r) => r[c] as number);
+        const made = makeAngleSeries({
+          t: lats,
+          lon: lons,
+          breaks: findBreaks(lons, { maxCurve: HOUSE_CURVE_LIMIT }),
+        });
+        if (!made.ok) throw new Error(made.reason);
+        return made.series;
+      });
+      for (const lat of instants(-60, 120, 200)) {
+        const want = sw.houses({ jd: j, lat, lon: 20, system: 'placidus', ayanamsa: null });
+        if (!want.ok) throw new Error('houses');
+        const row = houseRow(want);
+        series.forEach((s, c) => {
+          total++;
+          const got = sampleAngleSeries(s, lat);
+          if (!got.ok) refused++;
+          else worst = Math.max(worst, diff(got.lon, row[c] as number));
+        });
+      }
+    }
+    report.push(
+      `latitude axis -60..60 by 0.5 deg, 3 instants            worst ${worst.toExponential(2)} deg  (budget ${ANGLE_BUDGET})  refused ${((100 * refused) / total).toFixed(2)}%`,
+    );
+    expect(worst).toBeLessThanOrEqual(ANGLE_BUDGET);
+    expect(refused / total).toBeLessThan(0.02);
+  });
+});
+
+// ---------- the whole pipeline ----------
+describe('a window served as a backend feeds the western provider unchanged (no change to the M7 builders)', () => {
+  it('westernFacts through a window agrees with westernFacts through Swiss at 25 instants (payload longitudes are rounded to 0.01)', () => {
+    const ids: BackendBody[] = [
+      'sun',
+      'moon',
+      'mercury',
+      'venus',
+      'mars',
+      'jupiter',
+      'saturn',
+      'uranus',
+      'neptune',
+      'pluto',
+      'true_node',
+      'true_lilith',
+      'chiron',
+    ];
+    const FAST = new Set<BackendBody>(['moon', 'true_node', 'true_lilith']);
+    const j0 = jd('2025-03-01T08:00:00Z');
+    const bodies = new Map(
+      ids.map((id) => [
+        id,
+        bodyWindow(id, j0 - 2 / 24, 1.5, FAST.has(id) ? FAST_H : SLOW_H).series,
+      ]),
+    );
+    const lat = 51.5;
+    const lon = -0.1;
+    const houses = houseWindow(lat, lon, j0 - 2 / 24, 1.5, 4).series;
+    const windowBackend: EphemerisBackend = {
+      id: 'window',
+      version: '1',
+      data: 'window',
+      body: ({ body, jd: x }) => {
+        const s = bodies.get(body);
+        const r = s && sampleAngleSeries(s, x);
+        return r?.ok
+          ? { ok: true, lon: r.lon, lat: 0, speed: r.speed, mode: 'window' }
+          : { ok: false, reason: 'out_of_range' };
+      },
+      houses: ({ jd: x }) => {
+        const v = houses.map((s) => sampleAngleSeries(s, x));
+        if (v.some((r) => !r.ok)) return { ok: false, reason: 'error' };
+        const L = v.map((r) => (r.ok ? r.lon : 0));
+        return {
+          ok: true,
+          used: 'placidus',
+          asc: L[0] as number,
+          mc: L[1] as number,
+          vertex: L[2] as number,
+          cusps: L.slice(3),
+          mode: 'window',
+        };
+      },
+      ayanamsa: () => null,
+    };
+    const opts = { lilith: 'true', extra_bodies: ['chiron'] } as const;
+    // Every longitude of a payload with the budget that applies to it, and its sign (bodies, angles and cusps).
+    const flat = (p: ReturnType<typeof westernFacts>) => {
+      const n = p.natal;
+      if (n?.status !== 'ok' || n.houses.status !== 'ok')
+        throw new Error('no natal chart with houses');
+      return [
+        ...n.bodies.map((b) => ({
+          name: b.body,
+          lon: b.longitude,
+          sign: b.sign,
+          budget: BODY_BUDGET,
+        })),
+        ...n.angles.map((b) => ({
+          name: b.body,
+          lon: b.longitude,
+          sign: b.sign,
+          budget: ANGLE_BUDGET,
+        })),
+        ...n.houses.cusps.map((c) => ({
+          name: `cusp${c.house}`,
+          lon: c.longitude,
+          sign: c.sign,
+          budget: ANGLE_BUDGET,
+        })),
+      ];
+    };
+    let worst = 0;
+    let checked = 0;
+    let equal = 0;
+    for (const x of instants(j0, 1, 25)) {
+      const input = {
+        occurred_at: '2025-03-01T08:00:00Z',
+        tz: 'UTC',
+        birth: {
+          datetime: new Date(msOfJulianDay(x)).toISOString(),
+          tz: 'UTC',
+          time_known: 'exact' as const,
+          location: { lat, lon },
+        },
+      };
+      setEphemerisBackend(sw);
+      const want = flat(westernFacts(input, opts));
+      setEphemerisBackend(windowBackend);
+      const gotPayload = westernFacts(input, opts);
+      setEphemerisBackend(null);
+      expect(gotPayload.library.name).toBe('window'); // the window really was the source
+      const got = flat(gotPayload);
+      expect(got.map((g) => g.name)).toEqual(want.map((w) => w.name));
+      want.forEach((w, i) => {
+        const g = got[i] as (typeof got)[number];
+        const e = diff(w.lon, g.lon);
+        worst = Math.max(worst, e);
+        // The payload rounds a longitude to 0.01 degrees, so this proves the wiring; the budget itself is proved above.
+        expect(e, w.name).toBeLessThanOrEqual(0.0101);
+        if (e === 0) equal++;
+        // the sign agrees unless the point sits within a hair of a sign edge
+        if (w.sign !== g.sign)
+          expect(Math.min(w.lon % 30, 30 - (w.lon % 30)), w.name).toBeLessThan(2e-3);
+        checked++;
+      });
+    }
+    report.push(
+      `westernFacts via window backend, London, 25 instants   worst ${worst.toExponential(2)} deg  values compared ${checked}`,
+    );
+    expect(checked).toBeGreaterThan(25 * 20);
+    expect(equal / checked).toBeGreaterThan(0.97); // the same rounded number almost everywhere
   });
 });
