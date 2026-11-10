@@ -192,7 +192,10 @@ test.describe('nothing of the birth is kept, shown in the address or logged', ()
       'the stacks sent the birth to the server, in the POST body',
     ).toBeGreaterThan(0);
 
-    // the server's log: the paths, never the birth or the name
+    // the server's log: the paths, never the birth or the name (the log lines of the last request may be a moment behind the page)
+    await expect
+      .poll(() => server.logs.join('\n'), { timeout: 10_000 })
+      .toContain('"path":"/api/learn/flow"');
     const log = server.logs.join('\n');
     expect(log).toContain('"path":"/api/learn/sky-window"');
     expect(log).toContain('"path":"/api/learn/flow"');
@@ -223,6 +226,11 @@ test.describe('nothing of the birth is kept, shown in the address or logged', ()
     await labs(page).getByRole('link', { name: 'Western lab' }).click();
     await expect(heading1(page)).toHaveText('Western lab');
     await page.waitForLoadState('networkidle');
+    // a move to another lab inside the app is no page load: "network idle" is already true and says nothing about the lab that just opened, so
+    // wait for the sky it asks for (L8b: without this the test failed about two runs in five, once the page ran on an emulated clock)
+    await expect
+      .poll(() => requests.some((r) => r.path === '/api/learn/sky-window'), { timeout: 10_000 })
+      .toBe(true);
     const api = requests.filter((r) => r.path.startsWith('/api/'));
     const writes = api.filter((r) => r.method !== 'GET').map((r) => `${r.method} ${r.path}`);
     expect([...new Set(writes)].sort()).toEqual([
