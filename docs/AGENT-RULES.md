@@ -172,6 +172,12 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
     as drafted (new SPEC section 6.10, Appendix A.12 to A.14, settings fields, the mirror `guides/` line, the M8 row and numbering note,
     vocabulary), logged in `docs/handoffs/spec-edit-log.md`. Nothing else in SPEC.md or README.md is authorised. The M7 amendments A1
     to A10 asked for in the M8.5 plan were raised with the owner: decided later, when M8.5 starts.
+30. (2026-11-10) The owner said "proceed with M8.5" and, after the L0 measurements (ADR-0089), "defaults ok" to the orchestrator's
+    table for the M7 amendments: ADOPT A1 (the wheel takes a reference layer drawn as a ghost; additive, keys prefixed); do NOT adopt
+    A2 (numeric nodes and rotate group), A3 (`diffScenes`), A4 (payload from samples) or A5 (stable label layout; revisit if label
+    swaps bother the owner); A6 is done lab-side (a bare `SceneSvg` while scrubbing), not as an M7 amendment; A7 to A10 are decided when
+    L6 (the time stack) starts, with its own numbers. The plan's open questions take their recommended defaults. The SPEC edit round for
+    `relations.yaml` and `slices.yaml` (12.8) and the `lessons` and `sandbox` files of the guide kind is NOT authorised yet.
 Not decided yet (keep current behaviour): mirror and trashed readings, deselecting predictions at paste time.
 
 ## Sub-agents and models
