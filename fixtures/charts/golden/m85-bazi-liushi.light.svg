@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 332" role="img" aria-labelledby="s70757932-title s70757932-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s70757932-title">Flowing pillars</title>
+<desc id="s70757932-desc">The flowing pillars of the layer chosen, with their ten gods and hidden stems. 流年 (year) 丙午, 流月 (month) 己亥, 流日 (day) 戊子, 流时 (hour) 壬戌.</desc>
+<g id="background">
+<rect x="0" y="0" width="652" height="332" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="pillars">
+<rect x="100" y="40" width="128" height="276" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="164" y="28" text-anchor="middle" font-size="14" fill="#5b5147">流年 (year)</text>
+<text x="164" y="68" text-anchor="middle" font-size="14" fill="#2a2420">正印</text>
+<text x="164" y="110" text-anchor="middle" font-size="38" fill="#9a3223">丙</text>
+<text x="164" y="128" text-anchor="middle" font-size="12" fill="#9a3223">火</text>
+<text x="164" y="174" text-anchor="middle" font-size="38" fill="#9a3223">午</text>
+<text x="164" y="192" text-anchor="middle" font-size="12" fill="#9a3223">火</text>
+<text x="110" y="216" text-anchor="start" font-size="16" fill="#2a2420">丁</text>
+<text x="132" y="216" text-anchor="start" font-size="12" fill="#2a2420">偏印</text>
+<text x="110" y="238" text-anchor="start" font-size="16" fill="#2a2420">己</text>
+<text x="132" y="238" text-anchor="start" font-size="12" fill="#2a2420">比肩</text>
+<text x="164" y="284" text-anchor="middle" font-size="12" fill="#5b5147">天河水</text>
+<text x="164" y="304" text-anchor="middle" font-size="12" fill="#5b5147">临官</text>
+<rect x="236" y="40" width="128" height="276" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="300" y="28" text-anchor="middle" font-size="14" fill="#5b5147">流月 (month)</text>
+<text x="300" y="68" text-anchor="middle" font-size="14" fill="#2a2420">比肩</text>
+<text x="300" y="110" text-anchor="middle" font-size="38" fill="#7d5112">己</text>
+<text x="300" y="128" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="300" y="174" text-anchor="middle" font-size="38" fill="#34508a">亥</text>
+<text x="300" y="192" text-anchor="middle" font-size="12" fill="#34508a">水</text>
+<text x="246" y="216" text-anchor="start" font-size="16" fill="#2a2420">壬</text>
+<text x="268" y="216" text-anchor="start" font-size="12" fill="#2a2420">正财</text>
+<text x="246" y="238" text-anchor="start" font-size="16" fill="#2a2420">甲</text>
+<text x="268" y="238" text-anchor="start" font-size="12" fill="#2a2420">正官</text>
+<text x="300" y="284" text-anchor="middle" font-size="12" fill="#5b5147">平地木</text>
+<text x="300" y="304" text-anchor="middle" font-size="12" fill="#5b5147">胎</text>
+<rect x="372" y="40" width="128" height="276" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="436" y="28" text-anchor="middle" font-size="14" fill="#5b5147">流日 (day)</text>
+<text x="436" y="68" text-anchor="middle" font-size="14" fill="#2a2420">劫财</text>
+<text x="436" y="110" text-anchor="middle" font-size="38" fill="#7d5112">戊</text>
+<text x="436" y="128" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="436" y="174" text-anchor="middle" font-size="38" fill="#34508a">子</text>
+<text x="436" y="192" text-anchor="middle" font-size="12" fill="#34508a">水</text>
+<text x="382" y="216" text-anchor="start" font-size="16" fill="#2a2420">癸</text>
+<text x="404" y="216" text-anchor="start" font-size="12" fill="#2a2420">偏财</text>
+<text x="436" y="284" text-anchor="middle" font-size="12" fill="#5b5147">霹雳火</text>
+<text x="436" y="304" text-anchor="middle" font-size="12" fill="#5b5147">绝</text>
+<rect x="508" y="40" width="128" height="276" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="572" y="28" text-anchor="middle" font-size="14" fill="#5b5147">流时 (hour)</text>
+<text x="572" y="68" text-anchor="middle" font-size="14" fill="#2a2420">正财</text>
+<text x="572" y="110" text-anchor="middle" font-size="38" fill="#34508a">壬</text>
+<text x="572" y="128" text-anchor="middle" font-size="12" fill="#34508a">水</text>
+<text x="572" y="174" text-anchor="middle" font-size="38" fill="#7d5112">戌</text>
+<text x="572" y="192" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="518" y="216" text-anchor="start" font-size="16" fill="#2a2420">戊</text>
+<text x="540" y="216" text-anchor="start" font-size="12" fill="#2a2420">劫财</text>
+<text x="518" y="238" text-anchor="start" font-size="16" fill="#2a2420">辛</text>
+<text x="540" y="238" text-anchor="start" font-size="12" fill="#2a2420">食神</text>
+<text x="518" y="260" text-anchor="start" font-size="16" fill="#2a2420">丁</text>
+<text x="540" y="260" text-anchor="start" font-size="12" fill="#2a2420">偏印</text>
+<text x="572" y="284" text-anchor="middle" font-size="12" fill="#5b5147">大海水</text>
+<text x="572" y="304" text-anchor="middle" font-size="12" fill="#5b5147">养</text>
+<text x="16" y="68" text-anchor="start" font-size="11" fill="#5b5147">Ten god</text>
+<text x="16" y="110" text-anchor="start" font-size="11" fill="#5b5147">Stem</text>
+<text x="16" y="174" text-anchor="start" font-size="11" fill="#5b5147">Branch</text>
+<text x="16" y="216" text-anchor="start" font-size="11" fill="#5b5147">Hidden</text>
+<text x="16" y="284" text-anchor="start" font-size="11" fill="#5b5147">Nayin</text>
+<text x="16" y="304" text-anchor="start" font-size="11" fill="#5b5147">Stage</text>
+</g>
+</svg>

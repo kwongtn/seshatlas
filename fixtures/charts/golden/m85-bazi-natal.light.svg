@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 588" role="img" aria-labelledby="sba85778f-title sba85778f-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="sba85778f-title">Natal four pillars and 大运</title>
+<desc id="sba85778f-desc">The natal pillars with their ten gods and hidden stems, and the 大运 strip with the cycle that holds this moment marked. Year 庚午, Month 己卯, Day 己卯, Hour 戊辰. Luck cycles (大运): 戊寅, 丁丑, 丙子, 乙亥, 甲戌, 癸酉, 壬申, 辛未, 庚午, 己巳.</desc>
+<g id="background">
+<rect x="0" y="0" width="652" height="588" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="pillars">
+<rect x="100" y="40" width="128" height="276" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="164" y="28" text-anchor="middle" font-size="14" fill="#5b5147">Year</text>
+<text x="164" y="68" text-anchor="middle" font-size="14" fill="#2a2420">伤官</text>
+<text x="164" y="110" text-anchor="middle" font-size="38" fill="#5b5147">庚</text>
+<text x="164" y="128" text-anchor="middle" font-size="12" fill="#5b5147">金</text>
+<text x="164" y="174" text-anchor="middle" font-size="38" fill="#9a3223">午</text>
+<text x="164" y="192" text-anchor="middle" font-size="12" fill="#9a3223">火</text>
+<text x="110" y="216" text-anchor="start" font-size="16" fill="#2a2420">丁</text>
+<text x="132" y="216" text-anchor="start" font-size="12" fill="#2a2420">偏印</text>
+<text x="110" y="238" text-anchor="start" font-size="16" fill="#2a2420">己</text>
+<text x="132" y="238" text-anchor="start" font-size="12" fill="#2a2420">比肩</text>
+<text x="164" y="284" text-anchor="middle" font-size="12" fill="#5b5147">路旁土</text>
+<text x="164" y="304" text-anchor="middle" font-size="12" fill="#5b5147">临官</text>
+<rect x="236" y="40" width="128" height="276" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="300" y="28" text-anchor="middle" font-size="14" fill="#5b5147">Month</text>
+<text x="300" y="68" text-anchor="middle" font-size="14" fill="#2a2420">比肩</text>
+<text x="300" y="110" text-anchor="middle" font-size="38" fill="#7d5112">己</text>
+<text x="300" y="128" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="300" y="174" text-anchor="middle" font-size="38" fill="#3b6233">卯</text>
+<text x="300" y="192" text-anchor="middle" font-size="12" fill="#3b6233">木</text>
+<text x="246" y="216" text-anchor="start" font-size="16" fill="#2a2420">乙</text>
+<text x="268" y="216" text-anchor="start" font-size="12" fill="#2a2420">七杀</text>
+<text x="300" y="284" text-anchor="middle" font-size="12" fill="#5b5147">城头土</text>
+<text x="300" y="304" text-anchor="middle" font-size="12" fill="#5b5147">病</text>
+<rect x="372" y="40" width="128" height="276" fill="#ebe1d0" stroke="#2a2420" stroke-width="3"/>
+<text x="436" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a2420">Day</text>
+<text x="436" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a2420">日主</text>
+<text x="436" y="110" text-anchor="middle" font-size="38" fill="#7d5112">己</text>
+<text x="436" y="128" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="436" y="174" text-anchor="middle" font-size="38" fill="#3b6233">卯</text>
+<text x="436" y="192" text-anchor="middle" font-size="12" fill="#3b6233">木</text>
+<text x="382" y="216" text-anchor="start" font-size="16" fill="#2a2420">乙</text>
+<text x="404" y="216" text-anchor="start" font-size="12" fill="#2a2420">七杀</text>
+<text x="436" y="284" text-anchor="middle" font-size="12" fill="#5b5147">城头土</text>
+<text x="436" y="304" text-anchor="middle" font-size="12" fill="#5b5147">病</text>
+<rect x="508" y="40" width="128" height="276" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="572" y="28" text-anchor="middle" font-size="14" fill="#5b5147">Hour</text>
+<text x="572" y="68" text-anchor="middle" font-size="14" fill="#2a2420">劫财</text>
+<text x="572" y="110" text-anchor="middle" font-size="38" fill="#7d5112">戊</text>
+<text x="572" y="128" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="572" y="174" text-anchor="middle" font-size="38" fill="#7d5112">辰</text>
+<text x="572" y="192" text-anchor="middle" font-size="12" fill="#7d5112">土</text>
+<text x="518" y="216" text-anchor="start" font-size="16" fill="#2a2420">戊</text>
+<text x="540" y="216" text-anchor="start" font-size="12" fill="#2a2420">劫财</text>
+<text x="518" y="238" text-anchor="start" font-size="16" fill="#2a2420">乙</text>
+<text x="540" y="238" text-anchor="start" font-size="12" fill="#2a2420">七杀</text>
+<text x="518" y="260" text-anchor="start" font-size="16" fill="#2a2420">癸</text>
+<text x="540" y="260" text-anchor="start" font-size="12" fill="#2a2420">偏财</text>
+<text x="572" y="284" text-anchor="middle" font-size="12" fill="#5b5147">大林木</text>
+<text x="572" y="304" text-anchor="middle" font-size="12" fill="#5b5147">衰</text>
+<text x="16" y="68" text-anchor="start" font-size="11" fill="#5b5147">Ten god</text>
+<text x="16" y="110" text-anchor="start" font-size="11" fill="#5b5147">Stem</text>
+<text x="16" y="174" text-anchor="start" font-size="11" fill="#5b5147">Branch</text>
+<text x="16" y="216" text-anchor="start" font-size="11" fill="#5b5147">Hidden</text>
+<text x="16" y="284" text-anchor="start" font-size="11" fill="#5b5147">Nayin</text>
+<text x="16" y="304" text-anchor="start" font-size="11" fill="#5b5147">Stage</text>
+</g>
+<g id="cycles">
+<text x="16" y="338" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">Luck cycles (大运) · backward · start age 4</text>
+<rect x="16" y="350" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="74" y="378" text-anchor="middle" font-size="22" fill="#2a2420">戊寅</text>
+<text x="74" y="396" text-anchor="middle" font-size="13" fill="#2a2420">劫财</text>
+<text x="74" y="413" text-anchor="middle" font-size="12" fill="#5b5147">Age 4–13</text>
+<text x="74" y="428" text-anchor="middle" font-size="12" fill="#5b5147">1993–2002</text>
+<rect x="142" y="350" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="200" y="378" text-anchor="middle" font-size="22" fill="#2a2420">丁丑</text>
+<text x="200" y="396" text-anchor="middle" font-size="13" fill="#2a2420">偏印</text>
+<text x="200" y="413" text-anchor="middle" font-size="12" fill="#5b5147">Age 14–23</text>
+<text x="200" y="428" text-anchor="middle" font-size="12" fill="#5b5147">2003–2012</text>
+<rect x="268" y="350" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="326" y="378" text-anchor="middle" font-size="22" fill="#2a2420">丙子</text>
+<text x="326" y="396" text-anchor="middle" font-size="13" fill="#2a2420">正印</text>
+<text x="326" y="413" text-anchor="middle" font-size="12" fill="#5b5147">Age 24–33</text>
+<text x="326" y="428" text-anchor="middle" font-size="12" fill="#5b5147">2013–2022</text>
+<rect x="394" y="350" width="116" height="106" fill="#ebe1d0" stroke="#2a2420" stroke-width="3"/>
+<text x="452" y="378" text-anchor="middle" font-size="22" fill="#2a2420">乙亥</text>
+<text x="452" y="396" text-anchor="middle" font-size="13" fill="#2a2420">七杀</text>
+<text x="452" y="413" text-anchor="middle" font-size="12" fill="#5b5147">Age 34–43</text>
+<text x="452" y="428" text-anchor="middle" font-size="12" fill="#5b5147">2023–2032</text>
+<text x="452" y="446" text-anchor="middle" font-size="12" font-weight="bold" fill="#2a2420">Current</text>
+<rect x="520" y="350" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="578" y="378" text-anchor="middle" font-size="22" fill="#2a2420">甲戌</text>
+<text x="578" y="396" text-anchor="middle" font-size="13" fill="#2a2420">正官</text>
+<text x="578" y="413" text-anchor="middle" font-size="12" fill="#5b5147">Age 44–53</text>
+<text x="578" y="428" text-anchor="middle" font-size="12" fill="#5b5147">2033–2042</text>
+<rect x="16" y="466" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="74" y="494" text-anchor="middle" font-size="22" fill="#2a2420">癸酉</text>
+<text x="74" y="512" text-anchor="middle" font-size="13" fill="#2a2420">偏财</text>
+<text x="74" y="529" text-anchor="middle" font-size="12" fill="#5b5147">Age 54–63</text>
+<text x="74" y="544" text-anchor="middle" font-size="12" fill="#5b5147">2043–2052</text>
+<rect x="142" y="466" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="200" y="494" text-anchor="middle" font-size="22" fill="#2a2420">壬申</text>
+<text x="200" y="512" text-anchor="middle" font-size="13" fill="#2a2420">正财</text>
+<text x="200" y="529" text-anchor="middle" font-size="12" fill="#5b5147">Age 64–73</text>
+<text x="200" y="544" text-anchor="middle" font-size="12" fill="#5b5147">2053–2062</text>
+<rect x="268" y="466" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="326" y="494" text-anchor="middle" font-size="22" fill="#2a2420">辛未</text>
+<text x="326" y="512" text-anchor="middle" font-size="13" fill="#2a2420">食神</text>
+<text x="326" y="529" text-anchor="middle" font-size="12" fill="#5b5147">Age 74–83</text>
+<text x="326" y="544" text-anchor="middle" font-size="12" fill="#5b5147">2063–2072</text>
+<rect x="394" y="466" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="452" y="494" text-anchor="middle" font-size="22" fill="#2a2420">庚午</text>
+<text x="452" y="512" text-anchor="middle" font-size="13" fill="#2a2420">伤官</text>
+<text x="452" y="529" text-anchor="middle" font-size="12" fill="#5b5147">Age 84–93</text>
+<text x="452" y="544" text-anchor="middle" font-size="12" fill="#5b5147">2073–2082</text>
+<rect x="520" y="466" width="116" height="106" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="578" y="494" text-anchor="middle" font-size="22" fill="#2a2420">己巳</text>
+<text x="578" y="512" text-anchor="middle" font-size="13" fill="#2a2420">比肩</text>
+<text x="578" y="529" text-anchor="middle" font-size="12" fill="#5b5147">Age 94–103</text>
+<text x="578" y="544" text-anchor="middle" font-size="12" fill="#5b5147">2083–2092</text>
+</g>
+</svg>

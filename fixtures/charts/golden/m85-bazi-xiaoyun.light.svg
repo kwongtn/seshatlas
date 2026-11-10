@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 288" role="img" aria-labelledby="s8053f256-title s8053f256-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s8053f256-title">Flowing pillars</title>
+<desc id="s8053f256-desc">The flowing pillars of the layer chosen, with their ten gods and hidden stems. 小运 (age) 辛卯.</desc>
+<g id="background">
+<rect x="0" y="0" width="652" height="288" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="pillars">
+<rect x="100" y="40" width="128" height="232" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="164" y="28" text-anchor="middle" font-size="14" fill="#5b5147">小运 (age)</text>
+<text x="164" y="68" text-anchor="middle" font-size="14" fill="#2a2420">食神</text>
+<text x="164" y="110" text-anchor="middle" font-size="38" fill="#5b5147">辛</text>
+<text x="164" y="128" text-anchor="middle" font-size="12" fill="#5b5147">金</text>
+<text x="164" y="174" text-anchor="middle" font-size="38" fill="#3b6233">卯</text>
+<text x="164" y="192" text-anchor="middle" font-size="12" fill="#3b6233">木</text>
+<text x="110" y="216" text-anchor="start" font-size="16" fill="#2a2420">乙</text>
+<text x="132" y="216" text-anchor="start" font-size="12" fill="#2a2420">七杀</text>
+<text x="164" y="240" text-anchor="middle" font-size="12" fill="#5b5147">松柏木</text>
+<text x="164" y="260" text-anchor="middle" font-size="12" fill="#5b5147">病</text>
+<text x="16" y="68" text-anchor="start" font-size="11" fill="#5b5147">Ten god</text>
+<text x="16" y="110" text-anchor="start" font-size="11" fill="#5b5147">Stem</text>
+<text x="16" y="174" text-anchor="start" font-size="11" fill="#5b5147">Branch</text>
+<text x="16" y="216" text-anchor="start" font-size="11" fill="#5b5147">Hidden</text>
+<text x="16" y="240" text-anchor="start" font-size="11" fill="#5b5147">Nayin</text>
+<text x="16" y="260" text-anchor="start" font-size="11" fill="#5b5147">Stage</text>
+</g>
+</svg>

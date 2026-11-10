@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 310" role="img" aria-labelledby="s0d23147e-title s0d23147e-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s0d23147e-title">Flowing pillars</title>
+<desc id="s0d23147e-desc">The flowing pillars of the layer chosen, with their ten gods and hidden stems. 流年 (year) 丙午.</desc>
+<g id="background">
+<rect x="0" y="0" width="652" height="310" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="pillars">
+<rect x="100" y="40" width="128" height="254" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="164" y="28" text-anchor="middle" font-size="14" fill="#5b5147">流年 (year)</text>
+<text x="164" y="68" text-anchor="middle" font-size="14" fill="#2a2420">正印</text>
+<text x="164" y="110" text-anchor="middle" font-size="38" fill="#9a3223">丙</text>
+<text x="164" y="128" text-anchor="middle" font-size="12" fill="#9a3223">火</text>
+<text x="164" y="174" text-anchor="middle" font-size="38" fill="#9a3223">午</text>
+<text x="164" y="192" text-anchor="middle" font-size="12" fill="#9a3223">火</text>
+<text x="110" y="216" text-anchor="start" font-size="16" fill="#2a2420">丁</text>
+<text x="132" y="216" text-anchor="start" font-size="12" fill="#2a2420">偏印</text>
+<text x="110" y="238" text-anchor="start" font-size="16" fill="#2a2420">己</text>
+<text x="132" y="238" text-anchor="start" font-size="12" fill="#2a2420">比肩</text>
+<text x="164" y="262" text-anchor="middle" font-size="12" fill="#5b5147">天河水</text>
+<text x="164" y="282" text-anchor="middle" font-size="12" fill="#5b5147">临官</text>
+<text x="16" y="68" text-anchor="start" font-size="11" fill="#5b5147">Ten god</text>
+<text x="16" y="110" text-anchor="start" font-size="11" fill="#5b5147">Stem</text>
+<text x="16" y="174" text-anchor="start" font-size="11" fill="#5b5147">Branch</text>
+<text x="16" y="216" text-anchor="start" font-size="11" fill="#5b5147">Hidden</text>
+<text x="16" y="262" text-anchor="start" font-size="11" fill="#5b5147">Nayin</text>
+<text x="16" y="282" text-anchor="start" font-size="11" fill="#5b5147">Stage</text>
+</g>
+</svg>

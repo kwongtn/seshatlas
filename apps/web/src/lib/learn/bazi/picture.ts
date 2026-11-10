@@ -75,13 +75,19 @@ function payloadOf(
   };
 }
 
-/** The nodes of a layer, children included, rebuilt through `f` (return null to drop one). */
-function mapNodes(nodes: readonly SceneNode[], f: (n: SceneNode) => SceneNode | null): SceneNode[] {
+type Visit = (n: SceneNode, above: readonly string[]) => SceneNode | null;
+
+/** The nodes of a layer, children included, rebuilt through `f` (return null to drop one); `above` holds the keys of the groups around a node. */
+function mapNodes(
+  nodes: readonly SceneNode[],
+  f: Visit,
+  above: readonly string[] = [],
+): SceneNode[] {
   const out: SceneNode[] = [];
   for (const n of nodes) {
-    const m = f(n);
+    const m = f(n, above);
     if (!m) continue;
-    out.push(m.type === 'g' ? { ...m, children: mapNodes(m.children, f) } : m);
+    out.push(m.type === 'g' ? { ...m, children: mapNodes(m.children, f, [...above, n.key]) } : m);
   }
   return out;
 }
@@ -97,7 +103,7 @@ function bottomOf(layers: readonly Layer[]): number {
 function assemble(
   built: Scene,
   keep: readonly string[],
-  f: (n: SceneNode) => SceneNode | null,
+  f: Visit,
   text: { title: string; desc: string },
 ): Scene {
   const layers: Layer[] = built.layers
@@ -188,14 +194,13 @@ export function flowScene(
     }
     return key.replace(/^bazi\./, 'learn.bz.flow.');
   };
-  const inDay = (key: string) => key === 'bazi.pillar.day' || key.startsWith('bazi.pillar.day.');
-  const f = (n: SceneNode): SceneNode | null => {
+  const f: Visit = (n, above) => {
     if (n.key.startsWith('bazi.foot.')) return null;
     const m = /^bazi\.pillar\.(year|month|day|hour)(?:\.|$)/.exec(n.key);
     if (m && !columnOf(m[1] as string)) return null;
     // The third slot is the builder's 日主 column: a heavy frame, a bold head. A flow column is not one.
     let out: SceneNode = n;
-    if (inDay(n.key)) {
+    if (n.key === 'bazi.pillar.day' || above.includes('bazi.pillar.day')) {
       if (out.type === 'rect' && out.key === 'bazi.pillar.day.frame')
         out = { ...out, tone: 'line.strong', fill: 'face', width: 1 };
       else if (out.type === 'text') {
