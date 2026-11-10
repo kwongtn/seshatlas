@@ -51,22 +51,14 @@
     { id: 'more', label: t('settings.more.title') },
   ]);
 
-  // Scroll-spy for the index: the section at the top of the screen is current, and the last one at the bottom of the page.
-  // The chart sections mount after this page, so a MutationObserver adds them as they appear.
+  // Scroll-spy for the index: the section at the top of the screen is current. The page scrolls past its end (.sections),
+  // so the last section can get to the top too. The chart sections mount after this page, so a MutationObserver adds them.
   let active = $state('');
   let sectionsEl = $state<HTMLElement>();
   $effect(() => {
     if (!sectionsEl || typeof IntersectionObserver === 'undefined') return;
     const els = new Map<string, HTMLElement>();
     const visible = new Set<Element>();
-    let atEnd = false;
-    const pick = () => {
-      const hit = toc.find((s) => {
-        const el = els.get(s.id);
-        return el !== undefined && visible.has(el);
-      });
-      active = atEnd ? (toc.at(-1)?.id ?? active) : (hit?.id ?? active);
-    };
     // An anchor lands a section's top at scroll-padding-top plus its scroll-margin-top: the band starts there and ends at 60%.
     const sample = document.getElementById(toc[0]?.id ?? '');
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
@@ -77,17 +69,13 @@
           if (e.isIntersecting) visible.add(e.target);
           else visible.delete(e.target);
         }
-        pick();
+        const hit = toc.find((s) => {
+          const el = els.get(s.id);
+          return el !== undefined && visible.has(el);
+        });
+        active = hit?.id ?? active;
       },
       { rootMargin: `-${pad + margin}px 0px -60% 0px` },
-    );
-    // A short last section can never reach the band at the bottom of the page, so it counts once fully on screen.
-    const end = new IntersectionObserver(
-      (entries) => {
-        atEnd = entries.some((e) => e.isIntersecting);
-        pick();
-      },
-      { threshold: 1 },
     );
     const watch = () => {
       for (const s of toc) {
@@ -99,14 +87,11 @@
       }
     };
     watch();
-    const lastEl = els.get(toc.at(-1)?.id ?? '');
-    if (lastEl) end.observe(lastEl);
     const mo = new MutationObserver(watch);
     mo.observe(sectionsEl, { childList: true, subtree: true });
     return () => {
       mo.disconnect();
       band.disconnect();
-      end.disconnect();
     };
   });
 </script>
@@ -199,6 +184,12 @@
       display: block;
       position: sticky;
       top: var(--sp-6);
+    }
+    /* Scroll past the end, like a code editor: scrolled to the bottom, the last section's heading sits at the anchor landing line
+       (4rem: scroll-padding-top plus scroll-margin-top). shortcut: 14rem assumes the app shell's 3rem bottom padding and a last
+       section about 8.5rem tall (measured at 1280 and 1440 wide); a much shorter last section leaves the index on the one above. */
+    .sections {
+      padding-block-end: calc(100dvh - 14rem);
     }
   }
   .toc ul {

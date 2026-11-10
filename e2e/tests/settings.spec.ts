@@ -62,12 +62,19 @@ test('the Settings index marks the section on screen, the clicked one, and the l
   await expect(current).toHaveText('Profile');
   await index.getByRole('link', { name: 'Packs' }).click();
   await expect(current).toHaveText('Packs');
+  // The chart sections mount after the page loads; the index follows them too (and they must be in place before the page is scrolled).
+  await expect(page.locator('#chart-appearance')).toBeAttached();
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(current).toHaveText('More');
+  // The page scrolls past its end: the last section's top reaches the top of the window, with empty space below it.
+  const more = await page.locator('#more').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, viewport: innerHeight };
+  });
+  expect(more.top, 'the last section reaches the top of the window').toBeLessThan(96);
+  expect(more.bottom, 'empty space below the last section').toBeLessThan(more.viewport / 2);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(current).toHaveText('Profile');
-  // The chart sections mount after the page loads; the index follows them too.
-  await expect(page.locator('#chart-appearance')).toBeAttached();
   await page.evaluate(() => document.getElementById('chart-appearance')?.scrollIntoView());
   await expect(current).toHaveText('Appearance');
 });
