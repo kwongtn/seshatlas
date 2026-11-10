@@ -290,7 +290,7 @@
     inset-inline: 0;
     top: 50%;
     height: 1px;
-    background: var(--c-line);
+    background: var(--c-line-strong);
   }
   .more[aria-expanded='true']:hover::before,
   .more[aria-expanded='true']:focus-visible::before {
