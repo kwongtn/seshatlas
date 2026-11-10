@@ -13,6 +13,7 @@
   import { dmsText, speedText } from './format.js';
   import type { WesternLab } from './lab.svelte.js';
   import type { Band } from './readout.js';
+  import { siderealClock } from './readout.js';
 
   let { lab, id }: { lab: WesternLab; id: string } = $props();
   const tc = chartT();
@@ -31,6 +32,8 @@
     wide: { w: 1, dash: '6 4' },
   };
   const num = (n: number) => n.toFixed(2);
+  const clock = (h: { hours: number; minutes: number; seconds: number }) =>
+    [h.hours, h.minutes, h.seconds].map((x) => String(x).padStart(2, '0')).join(':');
 
   function movedText(m: NonNullable<ReturnType<typeof moved.get>>): string {
     if (m.presence === 'reference_only') return t('learn.west.moved.refOnly');
@@ -52,8 +55,8 @@
   </td>
 {/snippet}
 
-<div class="readout" class:still={lab.motion.reduced} {id}>
-  <p class="tag" role="status" aria-live="off">
+<div class="readout" class:still={lab.motion.reduced} aria-busy={lab.held ? 'true' : 'false'} data-testid="readout" {id}>
+  <p class="tag">
     <span class="pill" data-source={lab.isExact ? 'exact' : 'interpolated'}>
       {t('learn.west.tag.label', {
         tag: lab.isExact ? t('learn.west.tag.exact') : t('learn.west.tag.interpolated'),
@@ -152,6 +155,20 @@
           </tbody>
         </table>
       </ScrollRegion>
+    {/if}
+    {#if view.ramc !== undefined}
+      <p class="note" data-testid="ramc">
+        {t('learn.west.ramc', { time: clock(siderealClock(view.ramc)), angle: view.ramc.toFixed(2) })}
+      </p>
+    {/if}
+    {#if view.moonBand}
+      <p class="note" data-testid="moon-band">
+        {t('learn.west.moonBand', {
+          from: `${sign(view.moonBand.from.sign)} ${dmsText(view.moonBand.from)}`,
+          to: `${sign(view.moonBand.to.sign)} ${dmsText(view.moonBand.to)}`,
+          span: view.moonBand.span.toFixed(1),
+        })}
+      </p>
     {/if}
     {#if lab.changes?.lost.length}
       <div class="lost">

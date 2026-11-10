@@ -175,6 +175,36 @@ describe('the page', () => {
   });
 });
 
+describe('the clock controls and the strip', () => {
+  it('Pause holds the chart and asks for the exact numbers once; Follow now returns; Freeze turns live into a fixed instant', async () => {
+    const { user, clock, settle, server } = await open();
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    await settle();
+    expect(screen.getByRole('timer')).toHaveTextContent('Paused');
+    expect(server.count('exact')).toBe(1);
+    await user.click(screen.getByRole('button', { name: 'Follow now' }));
+    await settle();
+    expect(screen.getByRole('timer')).toHaveTextContent('Following the clock');
+    await user.click(screen.getByRole('button', { name: 'Freeze this moment' }));
+    await settle();
+    expect(screen.getByRole('timer')).toHaveTextContent('Set by hand');
+    void clock;
+  });
+
+  it('after a stop the strip says what changed in the words of the catalog, and the sidereal time is under the tables', async () => {
+    const { user, clock, settle } = await open();
+    const time = screen.getByRole('slider', { name: /Time of day/ });
+    time.focus();
+    await user.keyboard('{PageUp}');
+    clock.advance(300);
+    await settle();
+    expect(screen.getByTestId('strip')).toHaveTextContent(
+      /^Since the last stop: Ascendant \d+ deg \w+ \d+ min/,
+    );
+    expect(screen.getByTestId('ramc')).toHaveTextContent(/Local sidereal time \d\d:\d\d:\d\d/);
+  });
+});
+
 describe('accessibility', () => {
   it('has no axe violation at rest, while a control is held, and in Chinese', async () => {
     const { user, clock, settle } = await open();

@@ -155,6 +155,26 @@ describe('moving a control', () => {
   });
 });
 
+describe("the person's own chart settings", () => {
+  it('start the house system, and the orb preset and the minor aspects reach the chart', async () => {
+    const { lab, server } = await start({
+      chartSettings: () => ({ house_system: 'koch', minor_aspects: true }),
+    });
+    expect(lab.system).toBe('koch');
+    expect(server.sent[0]?.req.options).toEqual({ house_system: 'koch' });
+    expect(lab.wheel?.payload.options.minor_aspects).toBe(true);
+    expect(lab.wheel?.payload.options.houses).toBe('koch');
+  });
+
+  it('a preset the built-in data does not have is left out, not an error', async () => {
+    const { lab } = await start({
+      chartSettings: () => ({ orb_preset: 'from-a-pack', orbs: { nonsense: 3 } }),
+    });
+    expect(lab.failure).toBeUndefined();
+    expect(lab.wheel?.payload.natal?.status).toBe('ok');
+  });
+});
+
 describe('the other controls', () => {
   it('the latitude slider is served by a latitude window up to 60 degrees, and by the exact route beyond', async () => {
     const { lab, clock, server, settleAll } = await start();
@@ -206,6 +226,19 @@ describe('the other controls', () => {
     expect(lab.civil.minutes).toBe(13 * 60); // the scene time is kept; the chart is read at noon of its day
     expect(lab.instant).toBe(Date.UTC(2026, 2, 1, 11));
     expect(server.sent.at(-1)?.req.place).toBeUndefined();
+  });
+
+  it('only the date known: the Moon is given as a range over the civil day, and no sidereal time without a place', async () => {
+    const { lab, settleAll } = await start();
+    expect(lab.view?.ramc).toBeGreaterThan(0); // a place: the sidereal time is shown
+    expect(lab.view?.moonBand).toBeUndefined();
+    lab.setZone('UTC'); // the recorded window starts at 00:00 UTC: the whole civil day of the scene is inside it
+    lab.setTimeKnown(false);
+    await settleAll();
+    expect(lab.view?.ramc).toBeUndefined();
+    const band = lab.view?.moonBand;
+    expect(band?.span).toBeGreaterThan(11); // the Moon moves about 12 to 15 degrees in a day
+    expect(band?.span).toBeLessThan(16);
   });
 
   it('a new zone keeps the clock reading and moves the instant; a what-if offset does too', async () => {

@@ -26,7 +26,7 @@ import { SceneTime } from '../scene-time.svelte.js';
 import { createSettle, type Settle } from '../settle.js';
 import { makeTween, type Tween } from '../tween.js';
 import type { Visibility } from '../visibility.js';
-import { arc, type SignedArc, signedArc } from './format.js';
+import { arc, type Dms, dms, type SignedArc, signedArc } from './format.js';
 import {
   buildReadout,
   type Changes,
@@ -34,6 +34,7 @@ import {
   changedCells,
   changesBetween,
   type Readout,
+  ramc,
 } from './readout.js';
 import {
   DATE_MAX,
@@ -47,7 +48,14 @@ import {
   OFFSET_MIN_H,
   SAMPLE_PLACE,
 } from './sandbox.js';
-import { assemble, backendName, type Frame, SIDEREAL_DEG_PER_DAY, type WindowSky } from './sky.js';
+import {
+  assemble,
+  backendName,
+  type Frame,
+  SIDEREAL_DEG_PER_DAY,
+  SkyReader,
+  type WindowSky,
+} from './sky.js';
 import type { FetchError, WindowFetcher } from './window-client.js';
 import { type Kind, SkyWindows } from './windows.js';
 import { type ClockIssue, civilOf, instantOf, isoUtc, offsetAt, type ZoneRule } from './zone.js';
@@ -63,6 +71,8 @@ const BIAS_H = { forward: 6, backward: 30, still: 18 } as const;
 const LAT_AXIS = 60;
 /** Date-axis windows are half a year: far from the cap of 6,000 Swiss calls, even with the extra bodies. */
 const DATE_SPAN_DAYS = 180;
+/** How many days before the cursor a date window starts, by the direction of travel (the 75% rule then leaves about 100 days of room). */
+const DATE_BIAS_DAYS = { forward: 30, backward: 150, still: 90 } as const;
 /** The sky is computed from 1000-01-01 to 3001-01-01 (SPEC 12.4); a window that would cross either end is slid back inside. */
 const SKY_FROM_MS = Date.UTC(1000, 0, 1);
 const SKY_TO_MS = Date.UTC(3001, 0, 1) - 86_400_000;
@@ -112,6 +122,8 @@ export interface LabDeps {
 export interface Committed {
   frame: Frame;
   ms: number;
+  /** The numbers are the server's own (the exact request), not read between nodes. */
+  exact: boolean;
 }
 
 /** One line of the text twin of the ghost. */
@@ -132,6 +144,10 @@ export interface View {
   unavailable: { id: string; reason: string }[];
   houseBreak: boolean;
   breaks: string[];
+  /** Local sidereal time as an angle (the RAMC), when the chart has a place. */
+  ramc: number | undefined;
+  /** With only the date known: where the Moon is at the start and at the end of the civil day (a range, mechanically). */
+  moonBand: { from: Dms; to: Dms; span: number } | undefined;
 }
 
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -259,6 +275,8 @@ export class WesternLab {
     });
     this.#mode = this.scene.mode;
     this.#dir = this.scene.mode === 'live' ? 'forward' : 'still';
+    // A link that opens on a fixed instant shows the server's own numbers, not an interpolation of them.
+    this.#wantExact = this.scene.mode !== 'live';
     this.#clampDate();
     this.windows = new SkyWindows(deps.fetch, deps.clock, () => {
       this.#adoptOptions();
@@ -404,7 +422,9 @@ export class WesternLab {
   /** Make the chart on screen the committed one: the ghost stays where this chart is. */
   commit(): void {
     const f = this.#frame;
-    if (f?.payload.natal?.status === 'ok') this.committed = { frame: f, ms: this.instant };
+    if (f?.payload.natal?.status !== 'ok') return;
+    this.committed = { frame: f, ms: this.instant, exact: this.isExact };
+    this.#loop.wake();
   }
 
   /** Ask again after a failure (the "Try again" button). */
@@ -614,7 +634,15 @@ export class WesternLab {
       this.#dirty = false;
       this.#commitReadout();
     }
-    if (!this.committed) this.commit();
+    const c = this.committed;
+    // The committed chart is the one on screen and its exact numbers have arrived: the ghost reads from them too (no noise below an arc second).
+    if (c && !c.exact && this.isExact && c.ms === this.instant)
+      this.committed = { frame, ms: c.ms, exact: true };
+    if (!this.committed) {
+      this.commit();
+      // The first chart is on screen: a link taken now opens at this state (live is a flag, so it follows the recipient's clock).
+      this.#writeFragment();
+    }
   }
 
   #publish(frame: Frame): void {
@@ -636,7 +664,23 @@ export class WesternLab {
       })),
       houseBreak: frame.misses.get('houses') === 'break',
       breaks: [...frame.misses].filter(([, m]) => m === 'break').map(([name]) => name),
+      ramc: this.timeKnown ? ramc(julianDay(this.instant), this.lon) : undefined,
+      moonBand: this.timeKnown ? undefined : this.#moonBand(),
     };
+  }
+
+  /** The Moon at the start and at the end of the civil day of the scene, read from the windows (the Moon only ever moves forward). */
+  #moonBand(): View['moonBand'] {
+    const day = this.civil.day;
+    const reader = new SkyReader(this.#sources());
+    const at = (minutes: number) => {
+      const r = reader.body('moon', julianDay(instantOf(this.rule, day, minutes).ms));
+      return r.ok ? r.lon : undefined;
+    };
+    const a = at(0);
+    const b = at(24 * 60 - 1);
+    if (a === undefined || b === undefined) return undefined;
+    return { from: dms(a), to: dms(b), span: (b - a + 360) % 360 };
   }
 
   /** What moved since the committed chart: from the unrounded longitudes where both are known (to the second), else from the payloads. */
@@ -729,7 +773,8 @@ export class WesternLab {
     } else if (kind === 'date') {
       // The nodes sit at the local clock time of `from`: the window starts on the scene's own clock time.
       const span = DATE_SPAN_DAYS * 86_400_000;
-      const start = this.#sameClock(inside(Math.round((ms - span / 2) / HOUR_MS) * HOUR_MS, span));
+      const back = DATE_BIAS_DAYS[this.#dir] * 86_400_000;
+      const start = this.#sameClock(inside(Math.round((ms - back) / HOUR_MS) * HOUR_MS, span));
       this.windows.request(
         'date',
         {
@@ -744,8 +789,10 @@ export class WesternLab {
         start,
       );
     } else {
+      // With only the date known the chart is read at noon and the Moon's range is the whole civil day: centre the window on it.
+      const bias = this.timeKnown ? BIAS_H[this.#dir] : BIAS_H.still;
       const start = inside(
-        Math.floor((ms - BIAS_H[this.#dir] * HOUR_MS) / HOUR_MS) * HOUR_MS,
+        Math.floor((ms - bias * HOUR_MS) / HOUR_MS) * HOUR_MS,
         WINDOW_HOURS * HOUR_MS,
       );
       this.windows.request(

@@ -184,3 +184,25 @@ export function changedCells(
   for (const [k, v] of next) if (prev.get(k) !== v) out.add(k);
   return out;
 }
+
+/**
+ * Local sidereal time as an angle, degrees [0, 360): the right ascension of the Midheaven (RAMC). Greenwich mean sidereal time by the
+ * IAU 1982 formula from the Julian day (UT), plus the longitude east. The geometry behind "why the Ascendant moves": the houses turn with it.
+ */
+export function ramc(jd: number, lon: number): number {
+  const d = jd - 2_451_545;
+  const t = d / 36_525;
+  const gmst =
+    280.460_618_37 + 360.985_647_366_29 * d + 0.000_387_933 * t * t - (t * t * t) / 38_710_000;
+  return (((gmst + lon) % 360) + 360) % 360;
+}
+
+/** Hours, minutes and seconds of an angle of sidereal time (15 degrees an hour). */
+export function siderealClock(angle: number): { hours: number; minutes: number; seconds: number } {
+  const total = Math.round((angle / 15) * 3600) % 86_400;
+  return {
+    hours: Math.floor(total / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+  };
+}

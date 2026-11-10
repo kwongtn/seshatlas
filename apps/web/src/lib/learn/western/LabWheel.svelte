@@ -26,7 +26,14 @@
   const lang = chartLang();
 
   const payload = $derived(lab.wheel?.payload);
-  const reference = $derived(lab.ghostOn ? lab.committed?.frame.payload : undefined);
+  /**
+   * The ghost costs 56 more scene nodes a frame (ADR-0093). Whether it is drawn WHILE a control is held is decided by measurement, not
+   * by feeling (`e2e/tests/m85-perf.spec.ts`, 4x CPU, 120 frames, ADR-0095): true when the bar is met with it on.
+   */
+  const GHOST_WHILE_HELD = true;
+  const reference = $derived(
+    lab.ghostOn && (GHOST_WHILE_HELD || !lab.moving) ? lab.committed?.frame.payload : undefined,
+  );
   const style = $derived(chartStyle('western', lang()));
   // The layers the person switched on the full figure (remembered on this device) are the layers of the bare picture too.
   const chosen = readLayerChoice('western');

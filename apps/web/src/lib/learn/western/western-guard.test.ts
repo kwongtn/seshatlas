@@ -45,7 +45,7 @@ describe('the Western lab talks to one route and imports only browser-safe code'
   it('draws no randomness and sends no beacon', () => {
     // (the words are split so that the repository's own P1 scan does not read this test as a call)
     const re = new RegExp(
-      ['Math\\.ran' + 'dom', 'crypto\\.getRandom' + 'Values', 'sendBeacon'].join('|'),
+      ['Math\\.ran' + 'dom', 'crypto\\.getRandom' + 'Values', 'send' + 'Beacon'].join('|'),
     );
     const found = prod.filter((s) => re.test(code(s.text))).map((s) => s.name);
     expect(found).toEqual([]);

@@ -1,3 +1,4 @@
+import { julianDay } from '@seshatlas/core';
 import { describe, expect, it } from 'vitest';
 import { arc, arcText, dms, dmsText, signedArc, speedText } from './format.js';
 import {
@@ -7,6 +8,8 @@ import {
   changedCells,
   changesBetween,
   motionOf,
+  ramc,
+  siderealClock,
 } from './readout.js';
 import { assemble } from './sky.js';
 import { at, sky } from './test-fixtures.js';
@@ -94,5 +97,31 @@ describe('what changed between two readouts', () => {
     expect(changesBetween(a, a)).toMatchObject({ formed: [], lost: [], signs: [], houses: [] });
     expect(changedCells(cellTexts(a), cellTexts(a)).size).toBe(0);
     expect(changesBetween(undefined, a).formed).toEqual([]);
+  });
+});
+
+describe('the sidereal time behind the houses', () => {
+  it('the Midheaven of the server follows from it: tan MC = tan RAMC / cos(obliquity)', () => {
+    const e = assemble([sky('sandbox-exact')], {
+      ms: at('2026-03-01T12:00:00Z'),
+      tz: 'UTC',
+      place: { lat: 49, lon: 12 },
+      opts,
+    });
+    const mc = e.exact.get('mc')?.lon as number;
+    const r = (ramc(julianDay(at('2026-03-01T12:00:00Z')), 12) * Math.PI) / 180;
+    const eps = (23.4366 * Math.PI) / 180;
+    const lon =
+      ((Math.atan2(Math.sin(r), Math.cos(r) * Math.cos(eps)) * 180) / Math.PI + 360) % 360;
+    expect(Math.abs(((lon - mc + 540) % 360) - 180)).toBeLessThan(0.01);
+  });
+  it('is 15 degrees an hour, and a sidereal day is 4 minutes shorter than a solar one', () => {
+    const a = ramc(julianDay(at('2026-03-01T12:00:00Z')), 0);
+    const b = ramc(julianDay(at('2026-03-02T12:00:00Z')), 0);
+    expect((b - a + 360) % 360).toBeCloseTo(0.98564736629, 5);
+    expect(ramc(julianDay(at('2026-03-01T12:00:00Z')), 15)).toBeCloseTo((a + 15) % 360, 9);
+    expect(siderealClock(15)).toEqual({ hours: 1, minutes: 0, seconds: 0 });
+    expect(siderealClock(359.9)).toMatchObject({ hours: 23, minutes: 59 });
+    expect(siderealClock(359.9999)).toMatchObject({ hours: 0 }); // rounds up to the next day
   });
 });

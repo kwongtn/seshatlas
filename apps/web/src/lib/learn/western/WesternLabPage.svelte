@@ -146,6 +146,7 @@
     return text === key ? reason : text;
   };
   const options = $derived(lab.optionsInUse);
+  const strip = $derived(lab.changes && lab.view ? lab.say?.(lab.changes) : undefined);
   const unavailable = $derived(lab.view?.unavailable ?? []);
 </script>
 
@@ -162,7 +163,10 @@
         {t(lab.clockIssue === 'gap' ? 'learn.west.clock.gap' : 'learn.west.clock.overlap')}
       </p>
     {/if}
-    <LiveControls scene={lab.scene} onread={() => { const s = lab.summary(); if (s) lab.announcer.read(s); }} />
+    <LiveControls
+      scene={lab.scene}
+      onfreeze={() => undefined /* the page learns of the mode from the scene (below) and writes the fragment */}
+      onread={() => { const s = lab.summary(); if (s) lab.announcer.read(s); }} />
     <p class="line">{t('learn.west.live.note')}</p>
     <ReduceMotionSwitch motion={lab.motion} />
   </section>
@@ -171,6 +175,11 @@
     <section class="block chart" aria-labelledby="{uid}-chart">
       <h2 id="{uid}-chart">{t('learn.west.h.chart')}</h2>
       <LabWheel {lab} {tableId} />
+      {#if lab.changes && lab.view}
+        <p class="line strip" data-testid="strip">
+          {strip ? t('learn.west.strip', { text: strip }) : t('learn.west.strip.none')}
+        </p>
+      {/if}
       <div class="notes" aria-labelledby="{uid}-notes-h">
         <h3 id="{uid}-notes-h">{t('learn.west.h.notes')}</h3>
         <ul>
@@ -211,7 +220,7 @@
               backend: options.backend,
               data: options.data,
             })}
-            {#if options.pack}{t('learn.west.options.packNote')}{/if}
+            {#if options.pack && !options.pack.startsWith('western-astrology@')}{t('learn.west.options.packNote')}{/if}
             {#if options.dropped.length}{t('learn.west.options.dropped', { ids: options.dropped.join(', ') })}{/if}
           </p>
         {/if}
