@@ -8,6 +8,7 @@ export * from './guides/index.js';
 export * from './horizon/index.js';
 export * from './i18n/index.js';
 export * from './ids.js';
+export * from './learn/index.js';
 export * from './meanings/index.js';
 export * from './methods/index.js';
 export * from './orientation/index.js';
