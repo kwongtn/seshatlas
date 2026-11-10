@@ -267,7 +267,10 @@ test.describe('the real keyboard', () => {
 
   test('Tab order follows the picture: minus, slider, plus, typed value, play', async ({
     page,
+    browserName,
   }) => {
+    // Safari does not Tab to buttons unless the OS setting for full keyboard access is on (as on every page).
+    test.skip(browserName === 'webkit', 'WebKit skips buttons when Tabbing by default');
     const watch = await open(page);
     await page.getByRole('button', { name: /^Decrease Latitude/ }).focus();
     const names: string[] = [];
@@ -328,6 +331,7 @@ test.describe('granularity', () => {
     await expect(page.getByRole('radio', { name: /流秒/ })).toHaveCount(0);
     // The group is one tab stop; the arrows move through it.
     await page.getByRole('radio', { name: 'Day' }).check();
+    await page.getByRole('radio', { name: 'Day' }).focus(); // Safari does not focus a radio on click
     await page.keyboard.press('ArrowLeft');
     await expect(out(page, 'unit-out')).toHaveText('month');
     watch.done();
