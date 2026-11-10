@@ -66,6 +66,11 @@
       }),
   );
   onDestroy(() => lab.destroy());
+  // Pause, Follow now and Freeze belong to the kit's LiveControls, which talk to the scene; the lab learns of the mode from here.
+  $effect(() => {
+    void lab.scene.mode;
+    untrack(() => lab.modeChanged());
+  });
 
   const errorText = (e: FetchError): string => {
     if (e.kind === 'offline') return t('learn.zw.err.offline');
@@ -193,7 +198,7 @@
           pack: options.pack ?? t('learn.zw.options.builtIn'),
           zone: options.options.as_of_tz,
         })}
-        {CHOSEN.map((k) => optionLine(k, options.options[k])).join('; ')}.
+        ; {CHOSEN.map((k) => optionLine(k, options.options[k])).join('; ')}.
         {t('learn.zw.options.fixLeap')}
       </p>
     {/if}
@@ -223,18 +228,10 @@
     font-size: var(--fs-sm);
   }
   .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: var(--sp-4);
-  }
-  @media (min-width: 62rem) {
-    .layout {
-      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-      align-items: start;
-    }
-    .twin {
-      grid-column: 1 / -1;
-    }
+    min-width: 0;
   }
   ul {
     margin: 0;

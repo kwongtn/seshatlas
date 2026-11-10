@@ -86,6 +86,8 @@ const NEAR_AHEAD = 3;
 const MAX_AT = 64;
 /** Items older than this behind the instant are dropped (a long live session). */
 const KEEP_MS = 3 * 24 * HOUR_MS;
+/** The most items held at once (5.6 KB each): far more than a month of days or two days of 时辰. */
+const MAX_HELD = 400;
 
 /** Bounds of the controls the fragment may carry (sandbox values only). */
 export const BOUNDS: ControlBounds = {
@@ -174,6 +176,10 @@ export class ZiweiLab {
   requests = $state({ items: 0, axis: 0 });
   #version = $state(0);
   #entries: Entry[] = [];
+  /** Instants already asked for since the last reset: an item that never covers its instant is not asked for again and again. */
+  readonly #asked = new Set<number>();
+  /** The latest list of each level, kept while the list of a new parent is on its way (the scrubbers stay, and so does the focus in them). */
+  readonly #lastLists: Partial<Record<Level, readonly AnyUnit[]>> = {};
   #axes = new Map<string, ZiweiAxis>();
 
   readonly #deps: ZiweiLabDeps;
@@ -258,7 +264,16 @@ export class ZiweiLab {
         const spec = specFor(level, parent);
         if (!spec) break;
         const axis = this.#axes.get(specKey(spec));
-        if (!axis) return { lists: lists as Lists, selected, missing: spec };
+        if (!axis) {
+          // Not here yet: the previous lists of this level and the ones below stand in until it comes.
+          for (const rest of LEVELS.slice(LEVELS.indexOf(level), depth)) {
+            const kept = this.#lastLists[rest];
+            if (!kept) break;
+            lists[rest] = kept;
+            selected[rest] = pick(kept, ms);
+          }
+          return { lists: lists as Lists, selected, missing: spec };
+        }
         const all = (axis as { units: AnyUnit[] }).units;
         const units = level === 'daily' && parent ? within(all as never[], parent) : all;
         const at = pick(units, ms);
@@ -536,6 +551,8 @@ export class ZiweiLab {
     this.#ctl.abort();
     this.#ctl = new AbortController();
     this.#entries = [];
+    this.#asked.clear();
+    for (const k of Object.keys(this.#lastLists)) delete this.#lastLists[k as Level];
     this.#axes.clear();
     this.head = undefined;
     this.error = undefined;
@@ -589,6 +606,12 @@ export class ZiweiLab {
     this.#writeFragment();
   }
 
+  /** The scene went live, was paused or was taken hold of (Pause, Follow now, Freeze, any control): the link says so, and a live clock is covered again. */
+  modeChanged(): void {
+    this.#writeFragment();
+    this.#pump();
+  }
+
   // ---- loading ----
 
   #birthBody(): Pick<LearnFlowBody, 'chart' | 'birth' | 'gender' | 'as_of_tz'> | undefined {
@@ -622,15 +645,23 @@ export class ZiweiLab {
     return this.#entries.some((e) => e.from <= ms && ms < e.to);
   }
 
-  /** The twelve 时辰 from an instant, two hours apart: a day of live time. */
+  /**
+   * The twelve 时辰 from an instant, two hours apart: a day of live time. Where the 子 hour is two spans (the person's settings may count the
+   * late 子 as the same day: 23:00 to 00:00 and 00:00 to 01:00), two hours apart would skip one of them; the instant an hour after any that
+   * reads 22 or 23 is asked too, so that the window has no hole under either convention (one more item of a day, never more).
+   */
   #window(from: number): number[] {
-    return Array.from({ length: WINDOW_SHICHEN }, (_, k) => from + k * 2 * HOUR_MS);
+    const at = Array.from({ length: WINDOW_SHICHEN }, (_, k) => from + k * 2 * HOUR_MS);
+    const extra = at
+      .filter((m) => /^2[23]$/.test(clockOf(m, this.asOfTz).slice(11, 13)))
+      .map((m) => m + HOUR_MS);
+    return [...at, ...extra].sort((a, b) => a - b);
   }
 
   /** What is missing, in the order it is wanted; undefined when nothing is. */
   #nextNeed(): { at: number[] } | { axis: ZiweiAxisSpec } | undefined {
     const ms = this.scene.value;
-    if (!this.#covered(ms)) return { at: this.#window(ms) };
+    if (!this.#covered(ms) && !this.#asked.has(ms)) return { at: this.#window(ms) };
     const chain = this.chain;
     if (chain.missing) return { axis: chain.missing };
     // The items of the units around the selection, so that stepping never waits for the network. Asked for in a chunk, and only when
@@ -646,8 +677,10 @@ export class ZiweiLab {
         list
           .slice(Math.max(0, from), Math.max(0, to) + 1)
           .map((u) => spanMs(u).from)
-          .filter((m) => !this.#covered(m));
-      if (!live && missing(at - NEAR_BEHIND, at + NEAR_AHEAD).length > 0) {
+          .filter((m) => !this.#covered(m) && !this.#asked.has(m));
+      // The slices step inside one 时辰, which a held item already covers: they need no neighbours (the next 时辰 is asked for when reached).
+      const slices = this.unit === 'slice10m' || this.unit === 'slice50s';
+      if (!live && !slices && missing(at - NEAR_BEHIND, at + NEAR_AHEAD).length > 0) {
         const want = missing(at - BEHIND, at + AHEAD);
         if (want.length) return { at: want.slice(0, MAX_AT) };
       }
@@ -655,7 +688,7 @@ export class ZiweiLab {
     // Live: renew the window while the held items still cover the next four hours.
     if (this.scene.mode === 'live' && this.scene.cadence !== 'none') {
       const end = this.#reach(ms);
-      if (end - ms < AHEAD_MS) return { at: this.#window(end) };
+      if (end - ms < AHEAD_MS && !this.#asked.has(end)) return { at: this.#window(end) };
     }
     return undefined;
   }
@@ -691,8 +724,10 @@ export class ZiweiLab {
           'at' in need
             ? { ...base, at: need.at.map((m) => toOffsetTimestamp(m, this.asOfTz)) }
             : { ...base, axis: need.axis };
-        if ('at' in need) this.requests.items++;
-        else this.requests.axis++;
+        if ('at' in need) {
+          this.requests.items++;
+          for (const m of need.at) this.#asked.add(m);
+        } else this.requests.axis++;
         let result: Awaited<ReturnType<FlowFetcher>>;
         try {
           result = await this.#deps.send(body, signal);
@@ -712,6 +747,8 @@ export class ZiweiLab {
 
   #fail(error: FetchError): void {
     this.error = error;
+    // What was asked and not answered may be asked again after a retry.
+    this.#asked.clear();
     if (error.kind === 'rate_limited') {
       // Wait as told, once, then try again; a second refusal is shown and waits for the person.
       const cancel = this.#deps.clock.after(error.retryAfterS * 1000, () => {
@@ -731,14 +768,22 @@ export class ZiweiLab {
       if (this.#entries.some((e) => e.from === from)) continue;
       this.#entries.push({ from, to: epochMs(item.hourly.to), item });
     }
-    this.#entries = this.#entries
-      .filter((e) => e.to > ms - KEEP_MS)
-      .sort((a, b) => a.from - b.from);
+    this.#entries.sort((a, b) => a.from - b.from);
+    // A long live session drops what is far behind the clock; a hand on the controls keeps what it asked for (the units around the
+    // selection are asked for once and never again), up to a cap that drops the entries farthest from the instant.
+    if (this.scene.mode === 'live')
+      this.#entries = this.#entries.filter((e) => e.to > ms - KEEP_MS);
+    if (this.#entries.length > MAX_HELD) {
+      const near = [...this.#entries].sort((a, b) => Math.abs(a.from - ms) - Math.abs(b.from - ms));
+      this.#entries = near.slice(0, MAX_HELD).sort((a, b) => a.from - b.from);
+      for (const gone of near.slice(MAX_HELD)) this.#asked.delete(gone.from);
+    }
     this.#version++;
   }
 
   #takeAxis(need: { axis: ZiweiAxisSpec }, axis: ZiweiAxis): void {
     this.#axes.set(specKey(need.axis), axis);
+    this.#lastLists[axis.layer as Level] = axis.units as readonly AnyUnit[];
     this.#version++;
     this.#checkRange();
   }

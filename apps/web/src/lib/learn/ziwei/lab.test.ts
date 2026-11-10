@@ -59,9 +59,12 @@ describe('opening: day steps, the clock at now, every level holding the instant'
     expect(lab.error).toBeUndefined();
     // The window: twelve 时辰 from now, two hours apart.
     const first = server.atCalls[0] ?? [];
-    expect(first).toHaveLength(12);
+    // twelve 时辰 two hours apart, and the hour after the one that reads 22 or 23 (the 子 hour may be two spans)
+    expect(first.length).toBeGreaterThanOrEqual(12);
+    expect(first.length).toBeLessThanOrEqual(13);
     expect(first[0]).toBe(T0);
-    expect(first.map((m, i) => m - (first[0] ?? 0) - i * 2 * HOUR)).toEqual(Array(12).fill(0));
+    const regular = first.filter((m) => (m - T0) % (2 * HOUR) === 0);
+    expect(regular).toHaveLength(12);
     // Then the lists down to the day, each from the unit above it.
     expect(server.log.filter((b) => b.axis).map((b) => b.axis?.layer)).toEqual([
       'decadal',
@@ -353,6 +356,22 @@ describe('the extension: 流分 and 流秒, derived with sliceAt', () => {
     await lab.whenIdle();
     expect(lab.slices?.find((x) => x.layer === 'liu_miao')?.ordinal).toBe(7);
     expect(lab.slices?.find((x) => x.layer === 'liu_fen')?.ordinal).toBe(11);
+  });
+});
+
+describe('an item is asked for at most once per instant', () => {
+  it('a unit far from now (a leap-month year) is fetched and kept: no instant is asked twice, and nothing loops', async () => {
+    const { lab, server } = open({ start: epochMs('2023-04-01T12:00:00+08:00') });
+    await lab.whenIdle();
+    lab.setUnit('month');
+    await lab.whenIdle();
+    lab.select('monthly', 3);
+    await lab.whenIdle();
+    const flat = server.atCalls.flat();
+    expect(new Set(flat).size).toBe(flat.length);
+    expect(server.log.length).toBeLessThan(25);
+    expect(lab.view).toBeDefined();
+    expect(lab.stale).toBe(false);
   });
 });
 

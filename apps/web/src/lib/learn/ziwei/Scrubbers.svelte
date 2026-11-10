@@ -54,7 +54,12 @@
   const clockPart = (reading: string) => reading.slice(11, 19);
 </script>
 
-<div class="scrubbers" role="group" aria-label={t('learn.zw.scrub.group')}>
+<div
+  class="scrubbers"
+  role="group"
+  aria-label={t('learn.zw.scrub.group')}
+  aria-busy={chain.missing !== undefined}
+>
   {#each shown as level (level)}
     {@const units = unitsOf(level)}
     {@const at = chain.selected[level] ?? 0}
@@ -130,9 +135,9 @@
 
 <style>
   .scrubbers {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-3);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--sp-3) var(--sp-5);
     min-width: 0;
   }
   .scrub {

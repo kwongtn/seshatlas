@@ -17,7 +17,7 @@ export function unitText(t: T, level: Level, u: AnyUnit): string {
     }
     case 'yearly': {
       const y = u as YearlyUnit;
-      return t('learn.zw.unit.yearly', { year: y.year, age: y.age, ganzhi: gz(y) });
+      return t('learn.zw.unit.yearly', { year: String(y.year), age: y.age, ganzhi: gz(y) });
     }
     case 'monthly': {
       const m = u as MonthlyUnit;

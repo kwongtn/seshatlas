@@ -52,7 +52,7 @@
   }
   const dateBad = $derived(
     lab.birth.date !== '' && !lab.known.date
-      ? t('learn.zw.birth.dateRange', { from: BIRTH_YEAR_MIN, to: BIRTH_YEAR_MAX })
+      ? t('learn.zw.birth.dateRange', { from: String(BIRTH_YEAR_MIN), to: String(BIRTH_YEAR_MAX) })
       : undefined,
   );
 </script>
@@ -125,7 +125,7 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: var(--sp-3);
   }
 </style>
