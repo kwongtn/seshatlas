@@ -69,6 +69,8 @@
     below?: Snippet<[(key: string) => void]>;
     /** The caller's own controls (period, layout ...), above the picture. */
     toolbar?: Snippet;
+    /** Drawn over the picture inside its box (the learners' 四化 arrows, M8.5 L6a): same corner, same size, `pointer-events: none`, never read by assistive technology. */
+    overlay?: Snippet;
     /** A plain line under the figure, e.g. "calculation, not an interpretation". */
     note?: string;
     /** Beginner mode (ADR-0083): the (i) of a focused or pinned mark and the symbol legend. Off for a picture that is not for reading on screen. */
@@ -91,6 +93,7 @@
     help,
     below,
     toolbar,
+    overlay,
     note,
     explain = true,
   }: Props = $props();
@@ -305,6 +308,7 @@
         onmarkkeydown={keydown}
         onbackground={clear}
       />
+      {#if overlay}{@render overlay()}{/if}
       {#if tip && tipAt}
         <div
           class="tip {tipAt.side}"

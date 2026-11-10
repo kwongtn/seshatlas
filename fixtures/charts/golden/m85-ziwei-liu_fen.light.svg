@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 832" role="img" aria-labelledby="sfde4ac44-title sfde4ac44-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="sfde4ac44-title">Zi Wei Dou Shu chart</title>
+<desc id="sfde4ac44-desc">Zi Wei Dou Shu chart: twelve palaces with their stars and the summary in the centre; A, B, C and D mark Hua Lu, Hua Quan, Hua Ke and Hua Ji. Soul star: 巨门; Body star: 火星; 福德 戊寅: 贪狼; 田宅 己卯: 天机, 巨门; 官禄 庚辰: 紫微, 天相; 仆役 辛巳: 天梁; 迁移 壬午: 七杀; 疾厄 癸未: none; 财帛 甲申: 廉贞; 子女 乙酉: none; 夫妻 丙戌: 破军; 兄弟 丁亥: 天同; 命宫 戊子: 武曲, 天府; 父母 己丑: 太阳, 太阴. A calculation, not an interpretation.</desc>
+<g id="background">
+<rect x="0" y="0" width="704" height="832" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="0" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="0" y="416" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="0" y="208" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="0" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="176" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="352" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="0" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="208" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="416" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="528" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="352" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<rect x="176" y="624" width="176" height="208" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+</g>
+<g id="palaces">
+<text x="6" y="638" text-anchor="start" font-size="10" fill="#5b5147">95-104</text>
+<text x="170" y="638" text-anchor="end" font-size="10" fill="#5b5147">病</text>
+<text x="6" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">福德</text>
+<text x="170" y="824" text-anchor="end" font-size="13" fill="#2a2420">戊寅</text>
+<text x="6" y="430" text-anchor="start" font-size="10" fill="#5b5147">85-94</text>
+<text x="170" y="430" text-anchor="end" font-size="10" fill="#5b5147">衰</text>
+<text x="6" y="616" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">田宅</text>
+<text x="170" y="616" text-anchor="end" font-size="13" fill="#2a2420">己卯</text>
+<text x="6" y="222" text-anchor="start" font-size="10" fill="#5b5147">75-84</text>
+<text x="170" y="222" text-anchor="end" font-size="10" fill="#5b5147">帝旺</text>
+<text x="6" y="386" text-anchor="start" font-size="10" font-weight="bold" fill="#2a2420">Origin</text>
+<text x="6" y="408" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">官禄</text>
+<text x="170" y="408" text-anchor="end" font-size="13" fill="#2a2420">庚辰</text>
+<text x="6" y="14" text-anchor="start" font-size="10" fill="#5b5147">65-74</text>
+<text x="170" y="14" text-anchor="end" font-size="10" fill="#5b5147">临官</text>
+<text x="6" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">仆役</text>
+<text x="170" y="200" text-anchor="end" font-size="13" fill="#2a2420">辛巳</text>
+<text x="182" y="14" text-anchor="start" font-size="10" fill="#5b5147">55-64</text>
+<text x="346" y="14" text-anchor="end" font-size="10" fill="#5b5147">冠带</text>
+<text x="182" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">迁移</text>
+<text x="346" y="200" text-anchor="end" font-size="13" fill="#2a2420">壬午</text>
+<text x="358" y="14" text-anchor="start" font-size="10" fill="#5b5147">45-54</text>
+<text x="522" y="14" text-anchor="end" font-size="10" fill="#5b5147">沐浴</text>
+<text x="358" y="178" text-anchor="start" font-size="10" font-weight="bold" fill="#2a2420">Body</text>
+<text x="358" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">疾厄</text>
+<text x="522" y="200" text-anchor="end" font-size="13" fill="#2a2420">癸未</text>
+<text x="534" y="14" text-anchor="start" font-size="10" fill="#5b5147">35-44</text>
+<text x="698" y="14" text-anchor="end" font-size="10" fill="#5b5147">长生</text>
+<text x="534" y="200" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">财帛</text>
+<text x="698" y="200" text-anchor="end" font-size="13" fill="#2a2420">甲申</text>
+<text x="534" y="222" text-anchor="start" font-size="10" fill="#5b5147">25-34</text>
+<text x="698" y="222" text-anchor="end" font-size="10" fill="#5b5147">养</text>
+<text x="534" y="408" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">子女</text>
+<text x="698" y="408" text-anchor="end" font-size="13" fill="#2a2420">乙酉</text>
+<text x="534" y="430" text-anchor="start" font-size="10" fill="#5b5147">15-24</text>
+<text x="698" y="430" text-anchor="end" font-size="10" fill="#5b5147">胎</text>
+<text x="534" y="616" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">夫妻</text>
+<text x="698" y="616" text-anchor="end" font-size="13" fill="#2a2420">丙戌</text>
+<text x="534" y="638" text-anchor="start" font-size="10" fill="#5b5147">5-14</text>
+<text x="698" y="638" text-anchor="end" font-size="10" fill="#5b5147">绝</text>
+<text x="534" y="802" text-anchor="start" font-size="10" font-weight="bold" fill="#2a2420">Life</text>
+<text x="534" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">兄弟</text>
+<text x="698" y="824" text-anchor="end" font-size="13" fill="#2a2420">丁亥</text>
+<text x="358" y="638" text-anchor="start" font-size="10" fill="#5b5147">115-124</text>
+<text x="522" y="638" text-anchor="end" font-size="10" fill="#5b5147">墓</text>
+<text x="358" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">命宫</text>
+<text x="522" y="824" text-anchor="end" font-size="13" fill="#2a2420">戊子</text>
+<text x="182" y="638" text-anchor="start" font-size="10" fill="#5b5147">105-114</text>
+<text x="346" y="638" text-anchor="end" font-size="10" fill="#5b5147">死</text>
+<text x="182" y="824" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">父母</text>
+<text x="346" y="824" text-anchor="end" font-size="13" fill="#2a2420">己丑</text>
+</g>
+<g id="stars">
+<text x="6" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">贪狼</text>
+<text x="38" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">平</text>
+<text x="6" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">天姚</text>
+<text x="33" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">天厨</text>
+<text x="60" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">蜚廉</text>
+<text x="6" y="450.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">天机</text>
+<text x="38" y="450.75" text-anchor="start" font-size="9" fill="#5b5147">旺</text>
+<text x="49" y="450.75" text-anchor="start" font-size="12" font-weight="bold" fill="#3b6233">C</text>
+<text x="63.2" y="450.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">巨门</text>
+<text x="95.2" y="450.75" text-anchor="start" font-size="9" fill="#5b5147">庙</text>
+<text x="106.2" y="450.75" text-anchor="start" font-size="12" font-weight="bold" fill="#2a2420">D</text>
+<text x="6" y="469.2" text-anchor="start" font-size="12" fill="#2a2420">地劫</text>
+<text x="6" y="485.5" text-anchor="start" font-size="10" fill="#5b5147">天喜</text>
+<text x="33" y="485.5" text-anchor="start" font-size="10" fill="#5b5147">咸池</text>
+<text x="60" y="485.5" text-anchor="start" font-size="10" fill="#5b5147">八座</text>
+<text x="87" y="485.5" text-anchor="start" font-size="10" fill="#5b5147">天德</text>
+<text x="6" y="242.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">紫微</text>
+<text x="38" y="242.75" text-anchor="start" font-size="9" fill="#5b5147">得</text>
+<text x="54" y="242.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">天相</text>
+<text x="86" y="242.75" text-anchor="start" font-size="9" fill="#5b5147">得</text>
+<text x="6" y="262.5" text-anchor="start" font-size="10" fill="#5b5147">凤阁</text>
+<text x="33" y="262.5" text-anchor="start" font-size="10" fill="#5b5147">寡宿</text>
+<text x="60" y="262.5" text-anchor="start" font-size="10" fill="#5b5147">天伤</text>
+<text x="87" y="262.5" text-anchor="start" font-size="10" fill="#5b5147">年解</text>
+<text x="6" y="34.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">天梁</text>
+<text x="38" y="34.75" text-anchor="start" font-size="9" fill="#5b5147">陷</text>
+<text x="6" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">左辅</text>
+<text x="37" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">火星</text>
+<text x="63" y="53.2" text-anchor="start" font-size="8" fill="#5b5147">得</text>
+<text x="6" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">天才</text>
+<text x="33" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">天月</text>
+<text x="60" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">破碎</text>
+<text x="182" y="34.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">七杀</text>
+<text x="214" y="34.75" text-anchor="start" font-size="9" fill="#5b5147">旺</text>
+<text x="182" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">文昌</text>
+<text x="208" y="53.2" text-anchor="start" font-size="8" fill="#5b5147">陷</text>
+<text x="182" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">封诰</text>
+<text x="209" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">天福</text>
+<text x="236" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">截路</text>
+<text x="263" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">天使</text>
+<text x="358" y="35.2" text-anchor="start" font-size="12" fill="#2a2420">天钺</text>
+<text x="389" y="35.2" text-anchor="start" font-size="12" fill="#2a2420">地空</text>
+<text x="420" y="35.2" text-anchor="start" font-size="12" fill="#2a2420">铃星</text>
+<text x="446" y="35.2" text-anchor="start" font-size="8" fill="#5b5147">利</text>
+<text x="461" y="35.2" text-anchor="start" font-size="12" fill="#2a2420">陀罗</text>
+<text x="487" y="35.2" text-anchor="start" font-size="8" fill="#5b5147">庙</text>
+<text x="358" y="51.5" text-anchor="start" font-size="10" fill="#5b5147">天空</text>
+<text x="385" y="51.5" text-anchor="start" font-size="10" fill="#5b5147">空亡</text>
+<text x="534" y="34.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">廉贞</text>
+<text x="566" y="34.75" text-anchor="start" font-size="9" fill="#5b5147">庙</text>
+<text x="534" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">文曲</text>
+<text x="560" y="53.2" text-anchor="start" font-size="8" fill="#5b5147">得</text>
+<text x="575" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">禄存</text>
+<text x="606" y="53.2" text-anchor="start" font-size="12" fill="#2a2420">天马</text>
+<text x="534" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">解神</text>
+<text x="561" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">天巫</text>
+<text x="588" y="69.5" text-anchor="start" font-size="10" fill="#5b5147">孤辰</text>
+<text x="534" y="243.2" text-anchor="start" font-size="12" fill="#2a2420">右弼</text>
+<text x="565" y="243.2" text-anchor="start" font-size="12" fill="#2a2420">擎羊</text>
+<text x="591" y="243.2" text-anchor="start" font-size="8" fill="#5b5147">陷</text>
+<text x="534" y="259.5" text-anchor="start" font-size="10" fill="#5b5147">红鸾</text>
+<text x="534" y="450.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">破军</text>
+<text x="566" y="450.75" text-anchor="start" font-size="9" fill="#5b5147">旺</text>
+<text x="534" y="470.5" text-anchor="start" font-size="10" fill="#5b5147">龙池</text>
+<text x="561" y="470.5" text-anchor="start" font-size="10" fill="#5b5147">台辅</text>
+<text x="588" y="470.5" text-anchor="start" font-size="10" fill="#5b5147">华盖</text>
+<text x="615" y="470.5" text-anchor="start" font-size="10" fill="#5b5147">旬空</text>
+<text x="642" y="470.5" text-anchor="start" font-size="10" fill="#5b5147">天刑</text>
+<text x="534" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">天同</text>
+<text x="566" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">庙</text>
+<text x="577" y="658.75" text-anchor="start" font-size="12" font-weight="bold" fill="#34508a">B</text>
+<text x="534" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">三台</text>
+<text x="561" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">恩光</text>
+<text x="588" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">天官</text>
+<text x="615" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">月德</text>
+<text x="358" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">武曲</text>
+<text x="390" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">旺</text>
+<text x="406" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">天府</text>
+<text x="438" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">庙</text>
+<text x="358" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">阴煞</text>
+<text x="385" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">天哭</text>
+<text x="412" y="678.5" text-anchor="start" font-size="10" fill="#5b5147">天虚</text>
+<text x="182" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">太阳</text>
+<text x="214" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">不</text>
+<text x="230" y="658.75" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">太阴</text>
+<text x="262" y="658.75" text-anchor="start" font-size="9" fill="#5b5147">庙</text>
+<text x="273" y="658.75" text-anchor="start" font-size="12" font-weight="bold" fill="#9a3223">A</text>
+<text x="182" y="677.2" text-anchor="start" font-size="12" fill="#2a2420">天魁</text>
+<text x="182" y="693.5" text-anchor="start" font-size="10" fill="#5b5147">天贵</text>
+<text x="209" y="693.5" text-anchor="start" font-size="10" fill="#5b5147">天寿</text>
+</g>
+<g id="centre">
+<rect x="176" y="208" width="352" height="416" fill="#fbf7f0" stroke="#837462" stroke-width="1"/>
+<text x="190" y="236" text-anchor="start" font-size="15" font-weight="bold" fill="#2a2420">Zi Wei Dou Shu chart</text>
+<text x="190" y="256" text-anchor="start" font-size="12" fill="#5b5147">流分 丁未</text>
+<text x="190" y="284" text-anchor="start" font-size="12" fill="#2a2420">Soul star: 巨门</text>
+<text x="190" y="302" text-anchor="start" font-size="12" fill="#2a2420">Body star: 火星</text>
+<text x="190" y="320" text-anchor="start" font-size="12" fill="#2a2420">Five-element class: 土五局</text>
+<text x="190" y="338" text-anchor="start" font-size="12" fill="#2a2420">Yin/yang and sex: Yang female</text>
+<text x="190" y="356" text-anchor="start" font-size="12" fill="#2a2420">Lunar: 一九九〇年二月十九</text>
+<text x="190" y="374" text-anchor="start" font-size="12" fill="#2a2420">Solar: 1990-3-15</text>
+<text x="190" y="392" text-anchor="start" font-size="12" fill="#2a2420">Hour: 辰时 07:00~09:00</text>
+<text x="190" y="410" text-anchor="start" font-size="12" fill="#2a2420">Four pillars: 庚午 己卯 己卯 戊辰</text>
+<text x="190" y="445" text-anchor="start" font-size="9" font-weight="bold" fill="#5b5147">Options</text>
+<text x="190" y="459" text-anchor="start" font-size="9" fill="#5b5147">fix_leap: yes</text>
+<text x="270.2" y="459" text-anchor="start" font-size="9" fill="#5b5147">algorithm: default</text>
+<text x="377.4" y="459" text-anchor="start" font-size="9" fill="#5b5147">true_solar_time: no</text>
+<text x="190" y="473" text-anchor="start" font-size="9" fill="#5b5147">language: zh-CN</text>
+<text x="281" y="473" text-anchor="start" font-size="9" fill="#5b5147">year_divide: normal</text>
+<text x="190" y="487" text-anchor="start" font-size="9" fill="#5b5147">horoscope_divide: normal</text>
+<text x="329.6" y="487" text-anchor="start" font-size="9" fill="#5b5147">age_divide: normal</text>
+<text x="190" y="501" text-anchor="start" font-size="9" fill="#5b5147">late_zi_next_day: yes</text>
+<text x="313.4" y="501" text-anchor="start" font-size="9" fill="#5b5147">gender_other_as: none</text>
+<text x="190" y="612" text-anchor="start" font-size="9" fill="#5b5147">A calculation, not an interpretation.</text>
+</g>
+<g data-layer="learn-arrows" aria-hidden="true">
+<g data-arrow="1" data-kind="lu">
+<line x1="440" y1="728" x2="255.97" y2="715.39" stroke="#9a3223" stroke-width="2"/>
+<polygon points="243,714.5 256.31,710.4 255.63,720.38" fill="#9a3223" stroke="#9a3223"/>
+<circle cx="384.84" cy="724.22" r="9" fill="#ffffff" stroke="#9a3223" stroke-width="1.5"/>
+<text x="384.84" y="728.42" text-anchor="middle" font-size="12" font-weight="700">1</text>
+<text x="239.01" y="710.23" text-anchor="end" font-size="13" font-weight="700">1 禄</text>
+</g>
+<g data-arrow="2" data-kind="quan">
+<line x1="440" y1="728" x2="596" y2="723.85" stroke="#34508a" stroke-width="2" stroke-dasharray="9 4"/>
+<polygon points="609,723.5 596.14,728.84 595.87,718.85" fill="#34508a" stroke="#34508a"/>
+<circle cx="504.22" cy="726.29" r="9" fill="#ffffff" stroke="#34508a" stroke-width="1.5"/>
+<text x="504.22" y="730.49" text-anchor="middle" font-size="12" font-weight="700">2</text>
+<text x="613" y="719.39" text-anchor="start" font-size="13" font-weight="700">2 权</text>
+</g>
+<g data-arrow="3" data-kind="ke">
+<line x1="440" y1="728" x2="106.2" y2="531.1" stroke="#3b6233" stroke-width="2" stroke-dasharray="2 4"/>
+<polygon points="95,524.5 108.74,526.8 103.66,535.41" fill="#3b6233" stroke="#3b6233"/>
+<circle cx="274.4" cy="630.32" r="9" fill="#ffffff" stroke="#3b6233" stroke-width="1.5"/>
+<text x="274.4" y="634.52" text-anchor="middle" font-size="12" font-weight="700">3</text>
+<text x="91.55" y="518.47" text-anchor="end" font-size="13" font-weight="700">3 科</text>
+</g>
+<g data-arrow="4" data-kind="ji">
+<line x1="440" y1="728" x2="120.21" y2="540.09" stroke="#2a2420" stroke-width="3.5"/>
+<polygon points="109,533.5 122.74,535.78 117.68,544.4" fill="#2a2420" stroke="#2a2420"/>
+<circle cx="248.02" cy="615.19" r="9" fill="#ffffff" stroke="#2a2420" stroke-width="1.5"/>
+<text x="248.02" y="619.39" text-anchor="middle" font-size="12" font-weight="700">4</text>
+<text x="105.55" y="527.47" text-anchor="end" font-size="13" font-weight="700">4 忌</text>
+</g>
+</g>
+</svg>

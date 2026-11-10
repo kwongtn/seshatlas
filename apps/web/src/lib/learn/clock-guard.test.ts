@@ -42,7 +42,7 @@ const ELSEWHERE = [
 
 /** The one file of a lab that may do what the rule forbids elsewhere (the Western lab's window client is the lab's only network file). */
 const ALLOWED: Record<string, readonly string[]> = {
-  'a network call': ['western/window-client.ts'],
+  'a network call': ['western/window-client.ts', 'ziwei/flow-client.ts'],
 };
 
 function files(dir = DIR): string[] {
