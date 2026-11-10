@@ -24,6 +24,12 @@ const MULTIPART_LIMIT: Partial<Record<RouteKey, number>> = {
   'POST /api/packs/import': LIMITS.pack_zip_bytes + 64 * 1024,
 };
 
+/** Smaller JSON limits per route. */
+const JSON_LIMIT: Partial<Record<RouteKey, number>> = {
+  'POST /api/learn/sky-window': LIMITS.learn_body_bytes,
+  'POST /api/learn/flow': LIMITS.learn_body_bytes,
+};
+
 export function problemResponse(e: AppError, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(e.toProblem()), {
     status: e.status,
@@ -67,7 +73,7 @@ export function createDispatcher(app: AppContext, handlers: Handlers) {
           body =
             spec.bodyType === 'multipart'
               ? await readMultipart(c.req.raw, MULTIPART_LIMIT[key] ?? LIMITS.json_body_bytes)
-              : await readJson(c.req.raw, LIMITS.json_body_bytes);
+              : await readJson(c.req.raw, JSON_LIMIT[key] ?? LIMITS.json_body_bytes);
         req.rawBody = body;
         const input = parseRequest(key, {
           params: match.params,

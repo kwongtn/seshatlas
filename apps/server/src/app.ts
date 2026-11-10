@@ -19,6 +19,7 @@ import { requestFacts } from './http/request.js';
 import { applySecurityHeaders } from './http/security.js';
 import { serveWeb } from './http/static.js';
 import { jobHandlers } from './jobs/routes.js';
+import { learnHandlers } from './learn/routes.js';
 import { llmHandlers } from './llm/routes.js';
 import { lookupHandlers } from './lookup/routes.js';
 import { mountMcp } from './mcp/http.js';
@@ -54,6 +55,7 @@ export const handlers: Handlers = {
   ...contextHandlers,
   ...chartStyleHandlers,
   ...ephemerisHandlers,
+  ...learnHandlers,
   ...oauthApiHandlers,
   ...queueHandlers,
 };

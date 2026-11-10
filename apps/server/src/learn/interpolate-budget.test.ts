@@ -8,12 +8,15 @@ import {
   type AngleSeries,
   type BackendBody,
   type EphemerisBackend,
+  FAST_STEP_HOURS,
   findBreaks,
   HOUSE_CURVE_LIMIT,
   type HouseSystem,
+  houseStepMinutes,
   julianDay,
   makeAngleSeries,
   msOfJulianDay,
+  SLOW_STEP_HOURS,
   sampleAngleSeries,
   setEphemerisBackend,
   westernFacts,
@@ -21,13 +24,14 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bundledEphemerisDir } from '../ephemeris/files.js';
 import { createSwissBackend } from '../ephemeris/swiss.js';
+import { bodyBreaks, houseBreaks, sampleBody, sampleHouses } from './window.js';
 
 const BODY_BUDGET = 0.001;
 const ANGLE_BUDGET = 0.002;
-/** Step tiers (ADR-0089): the fast bodies every 6 hours, the planets every day; houses by latitude band. */
-const FAST_H = 6;
-const SLOW_H = 24;
-const houseStepMin = (lat: number) => (Math.abs(lat) <= 60 ? 4 : Math.abs(lat) <= 66 ? 2 : 1);
+/** Step tiers (ADR-0089), the constants the route serves: the fast bodies every 6 hours, the planets every day; houses by latitude band. */
+const FAST_H = FAST_STEP_HOURS;
+const SLOW_H = SLOW_STEP_HOURS;
+const houseStepMin = houseStepMinutes;
 
 let sw: EphemerisBackend;
 beforeAll(async () => {
@@ -60,22 +64,25 @@ interface BodyNode {
 }
 function bodyWindow(body: BackendBody, j0: number, days: number, stepH: number) {
   const step = stepH / 24;
-  const nodes: BodyNode[] = [];
-  for (let k = 0; k === 0 || (k - 1) * step < days - 1e-9; k++) {
-    const t = j0 + k * step;
-    const r = sw.body({ body, jd: t, ayanamsa: null });
-    if (!r.ok) throw new Error(`${body} unavailable: ${r.reason}`);
-    nodes.push({ t, lon: r.lon, speed: r.speed, mode: r.mode });
-  }
+  const t = Array.from(
+    { length: Math.max(2, Math.ceil(days / step - 1e-9) + 1) },
+    (_, k) => j0 + k * step,
+  );
+  // The sampler and the break rule are the route's own (window.ts): what is proved here is what is served.
+  const got = sampleBody(sw, body, t, null);
+  if (!got.ok) throw new Error(`${body} unavailable: ${got.reason}`);
+  const nodes: BodyNode[] = t.map((x, k) => ({
+    t: x,
+    lon: got.lon[k] as number,
+    speed: got.speed[k] as number,
+    mode: got.mode[k] as string,
+  }));
   const made = makeAngleSeries({
-    t: nodes.map((n) => n.t),
-    lon: nodes.map((n) => n.lon),
-    speed: nodes.map((n) => n.speed),
+    t,
+    lon: got.lon,
+    speed: got.speed,
     // A change of data mode (Swiss files to Moshier at the edge of the files) is a break.
-    breaks: findBreaks(
-      nodes.map((n) => n.lon),
-      { tags: [nodes.map((n) => n.mode)] },
-    ),
+    breaks: bodyBreaks(got.lon, got.mode),
   });
   if (!made.ok) throw new Error(made.reason);
   return { nodes, series: made.series, step, end: nodes[nodes.length - 1]?.t as number };
@@ -232,20 +239,27 @@ function houseWindow(
   system: HouseSystem = 'placidus',
 ) {
   const step = stepMin / 1440;
-  const nodes: HouseNode[] = [];
-  for (let k = 0; k === 0 || (k - 1) * step < days - 1e-9; k++) {
-    const t = j0 + k * step;
-    const r = sw.houses({ jd: t, lat, lon, system, ayanamsa: null });
-    if (!r.ok) throw new Error(`houses unavailable: ${r.reason}`);
-    nodes.push({ t, used: r.used, cols: houseRow(r) });
-  }
-  const used = nodes.map((n) => n.used);
+  const t = Array.from(
+    { length: Math.max(2, Math.ceil(days / step - 1e-9) + 1) },
+    (_, k) => j0 + k * step,
+  );
+  const got = sampleHouses(
+    sw,
+    t.map((x) => ({ jd: x, lat, lon })),
+    system,
+    null,
+  );
+  if (!got.ok) throw new Error(`houses unavailable: ${got.reason}`);
+  const nodes: HouseNode[] = t.map((x, k) => ({
+    t: x,
+    used: got.used[k] as HouseSystem,
+    cols: got.cols.map((col) => col[k] as number),
+  }));
   const series = SERIES.map((_, c) => {
-    const lons = nodes.map((n) => n.cols[c] as number);
     const made = makeAngleSeries({
-      t: nodes.map((n) => n.t),
-      lon: lons,
-      breaks: findBreaks(lons, { tags: [used], maxCurve: HOUSE_CURVE_LIMIT }),
+      t,
+      lon: got.cols[c] as number[],
+      breaks: houseBreaks(got.cols[c] as number[], got.used, got.mode),
     });
     if (!made.ok) throw new Error(made.reason);
     return made.series;

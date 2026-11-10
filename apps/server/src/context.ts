@@ -1,6 +1,7 @@
 // Everything a handler needs, built once at boot (createContext) and passed down explicitly.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type BucketPolicy, DEFAULT_LEARN_BUCKET, TokenBucket } from './auth/bucket.js';
 import { randomToken } from './auth/crypto.js';
 import { type ArgonCost, DEFAULT_ARGON_COST } from './auth/passphrase.js';
 import { DEFAULT_THROTTLE, LoginThrottle, type ThrottlePolicy } from './auth/throttle.js';
@@ -33,6 +34,8 @@ export interface AppContext {
   packs: PackRegistry;
   argon: ArgonCost;
   throttle: LoginThrottle;
+  /** The learners' routes (ADR-0094): one bucket per session, in estimated milliseconds of compute. */
+  learnLimit: TokenBucket;
   /** One-time first-run setup code while nobody has set up (auth/setup.ts); null otherwise. */
   setupCode: string | null;
 }
@@ -64,6 +67,7 @@ export interface ContextOverrides {
   clock?: () => number;
   argon?: ArgonCost;
   throttle?: ThrottlePolicy;
+  learnLimit?: BucketPolicy;
   /** Use `:memory:` instead of the data dir database (tests). */
   dbFile?: string;
 }
@@ -85,6 +89,7 @@ export function createContext(config: Config, o: ContextOverrides = {}): AppCont
     packs: new PackRegistry(db),
     argon: o.argon ?? DEFAULT_ARGON_COST,
     throttle: new LoginThrottle(o.throttle ?? DEFAULT_THROTTLE),
+    learnLimit: new TokenBucket(o.learnLimit ?? DEFAULT_LEARN_BUCKET),
     setupCode: null,
   };
 }
