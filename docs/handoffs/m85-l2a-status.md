@@ -90,7 +90,7 @@ type BaziFlowDaYun =
 
 ## Verified
 
-- `corepack pnpm exec vitest run packages/core/src/providers/bazi-flow.test.ts`: 52 passed. Whole `packages/core`: 82 files passed before the last increment; root `corepack pnpm check` result is at the end of this file.
+- `corepack pnpm exec vitest run packages/core/src/providers/bazi-flow.test.ts`: 52 passed. root `corepack pnpm check` was green (315 test files, 5,519 tests passed, 4 skipped) after the 真太阳时 fix; the last commit (zone checks) changed 9 lines and was verified by the focused tests, Biome and the core typecheck only.
 - The differential covers 2,100 instants and ten people (see ADR-0090); edges are probed one second inside and outside against `baziFacts`; a deliberate breakage of the implementation (the day key ignoring `late_zi_next_day`) made seven tests fail.
 - `scripts/check-no-randomness.mjs` passes; Biome clean on the four paths; `corepack pnpm --filter @seshatlas/core typecheck` clean.
 
