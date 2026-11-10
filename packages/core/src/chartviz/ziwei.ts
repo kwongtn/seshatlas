@@ -99,8 +99,19 @@ export type Flying = {
  */
 export function flyingTransformations(payload: ZiweiPayload, palaceIndex: number): Flying | null {
   const stem = payload.astrolabe.palaces[palaceIndex]?.heavenlyStemKey;
-  const row = stem === undefined ? undefined : payload.mutagen_table?.stems[stem];
-  if (stem === undefined || !row) return null;
+  return stem === undefined ? null : flyingFromStem(payload, stem, palaceIndex);
+}
+/**
+ * The same table logic for a stem that is not the palace's own: a 流年, 流月, 流日 or 流时 stem sends its four 四化 to the
+ * natal palaces holding those stars, and `self` is relative to `palaceIndex` (the layer's 命宫). The learners' flow uses it.
+ */
+export function flyingFromStem(
+  payload: ZiweiPayload,
+  stem: string,
+  palaceIndex: number,
+): Flying | null {
+  const row = payload.mutagen_table?.stems[stem];
+  if (!row) return null;
   const where = starIndex(payload);
   return {
     stem,

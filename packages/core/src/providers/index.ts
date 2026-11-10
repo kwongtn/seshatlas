@@ -204,4 +204,28 @@ export {
   ziweiSchool,
 } from './ziwei.js';
 export type { PlacementChange } from './ziwei-apply.js';
+export {
+  type AgeUnit,
+  type DailyUnit,
+  type DecadalUnit,
+  type FlowLayerName,
+  type FlowStar,
+  type FlowStarScope,
+  type FlowStarType,
+  type HourlyUnit,
+  MAX_ZIWEI_FLOW_INSTANTS,
+  type MonthlyUnit,
+  type YearlyUnit,
+  type ZiweiAxis,
+  type ZiweiAxisOf,
+  type ZiweiAxisSpec,
+  type ZiweiFlow,
+  type ZiweiFlowChart,
+  type ZiweiFlowItem,
+  type ZiweiFlowLayer,
+  type ZiweiFlowOptions,
+  type ZiweiFlowOutside,
+  ziweiAxis,
+  ziweiFlow,
+} from './ziwei-flow.js';
 export { renderZiweiBody, type ZiweiVariables, ziweiVariables } from './ziwei-render.js';
