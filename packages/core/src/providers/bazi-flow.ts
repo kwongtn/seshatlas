@@ -202,8 +202,11 @@ export function baziFlow(
   if (at.length > MAX_BAZI_FLOW_INSTANTS)
     throw bad(`At most ${MAX_BAZI_FLOW_INSTANTS} instants at a time; got ${at.length}.`);
   const readTz = opts.as_of_tz ?? chart.tz;
-  if (!isValidTimeZone(readTz)) throw bad('as_of_tz is not a known IANA time zone.');
-  if (!isValidTimeZone(chart.tz)) throw bad('The chart time zone is not a known IANA time zone.');
+  const zone = (z: unknown) => typeof z === 'string' && isValidTimeZone(z);
+  if (!zone(readTz)) throw bad('as_of_tz is not a known IANA time zone.');
+  if (!zone(chart.tz)) throw bad('The chart time zone is not a known IANA time zone.');
+  if (chart.birth && !zone(chart.birth.tz))
+    throw bad('The birth time zone is not a known IANA time zone.');
   const secs = at.map((t, i) => {
     const p = typeof t === 'string' ? parseTimestamp(t) : undefined;
     if (!p) throw bad(`Instant ${i + 1} is not an RFC 3339 timestamp with an offset.`);

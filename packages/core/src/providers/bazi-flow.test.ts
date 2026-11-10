@@ -751,6 +751,10 @@ describe('as_of_tz: the zone the instants are read on', () => {
     expect(codeOf(() => baziFlow({ ...sh.chart, tz: 'Nowhere' }, [instant]))).toBe(
       'OPTION_INVALID',
     );
+    const noTz = { ...sh.chart, tz: undefined as unknown as string };
+    expect(codeOf(() => baziFlow(noTz, [instant]))).toBe('OPTION_INVALID');
+    const badBirth = { ...sh.chart, birth: { ...must(sh.chart.birth), tz: 'Nowhere' } };
+    expect(codeOf(() => baziFlow(badBirth, [instant]))).toBe('OPTION_INVALID');
   });
 });
 
