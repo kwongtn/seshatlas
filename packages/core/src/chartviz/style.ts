@@ -183,6 +183,7 @@ const LINE_TONES: Tone[] = [
   ...ASPECTS,
   ...MUTAGENS,
   'transit',
+  'ghost',
   ...ELEMENTS,
 ];
 
@@ -231,7 +232,8 @@ function readPalette(v: unknown): { value?: Palette; problems: string[] } {
     if (!(TONES as readonly string[]).includes(k)) problems.push(`Unknown tone ${tick(k)}.`);
   const out: Record<string, Record<string, string>> = {};
   for (const tone of TONES) {
-    const row = v[tone];
+    // `ghost` (ADR-0093) came after the pack format: a pack without it draws the reference chart in its `faint` colours.
+    const row = v[tone] ?? (tone === 'ghost' ? v.faint : undefined);
     if (row === undefined) {
       problems.push(`Missing tone \`${tone}\`: every tone needs light, dark and print.`);
       continue;

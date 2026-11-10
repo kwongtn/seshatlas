@@ -34,6 +34,7 @@ import {
 } from './scene.js';
 import { aspectLook, type ChartStyle, layoutOf, ringsOf, styled, withLabels } from './style.js';
 import { bodyTermProp, termProp } from './terms.js';
+import { ghostNodes } from './western-ghost.js';
 import { gridNodes, gridSize, westernAspectGrid } from './western-grid.js';
 import {
   CANVAS_LAYERS,
@@ -94,6 +95,12 @@ export type WesternSceneOptions = {
   hiddenLayers?: 'omit' | 'keep';
   /** The look (ADR-0075): palette is for the serialiser; this takes its glyphs, layout and labels. Never changes a calculation. */
   style?: ChartStyle;
+  /**
+   * A second Western payload (the committed chart) drawn under the live one as a muted "ghost" layer (ADR-0093): its bodies at their own
+   * longitudes, its house cusps and angles where it has them (and neither chart has a withheld place), and a thin arc along the ring
+   * from each ghost position to the live one. Absent (always, for an export or a print): the scene is exactly what it was without it.
+   */
+  reference?: WesternPayload;
 };
 
 /** The degree label of a body (ADR-0066): whole degrees, or with minutes and the sign's symbol in the full density. */
@@ -471,6 +478,19 @@ function buildWheel(payload: WesternPayload, options: WesternSceneOptions): Scen
         { name: 'aspects', nodes: [aspectRing, ...drawnAspects.map((x) => x.node)] },
         { name: 'bodies', nodes: bodyNodes },
       ];
+  // The reference chart sits right above the sign ring and under the houses, angles, aspects and bodies of the live chart.
+  if (options.reference)
+    wheelLayers.splice(1, 0, {
+      name: 'ghost',
+      nodes: ghostNodes({
+        reference: options.reference,
+        live: payload,
+        ang,
+        R,
+        houses: on.houses,
+        angles: on.angles,
+      }),
+    });
   const transitLayer: Layer[] = hasTransit
     ? [tag('transit', transitNodes({ payload, S, ang, where, bodyName, fact, rel, R }))]
     : [];

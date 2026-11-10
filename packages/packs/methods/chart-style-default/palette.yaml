@@ -25,3 +25,4 @@ tones:
   element.metal: { light: "#5b5147", dark: "#b8ac9b", print: "#333333" }
   element.water: { light: "#34508a", dark: "#a3b8e6", print: "#1f1f1f" }
   transit: { light: "#263d6d", dark: "#c2d1f0", print: "#4d4d4d" }
+  ghost: { light: "#6b7a90", dark: "#7a89a1", print: "#7a7a7a" }

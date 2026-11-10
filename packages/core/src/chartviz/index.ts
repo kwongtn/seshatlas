@@ -149,6 +149,16 @@ export {
   westernModalityKey,
 } from './western-counts.js';
 export {
+  GHOST_PREFIX,
+  type GhostDisplacement,
+  type GhostPresence,
+  ghostDisplacements,
+  ghostMayShowHouses,
+  ghostNodes,
+  placeWithheld,
+  shortestArc,
+} from './western-ghost.js';
+export {
   type AspectGrid,
   type AspectGridOptions,
   buildAspectGridScene,

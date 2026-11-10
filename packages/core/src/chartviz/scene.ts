@@ -31,7 +31,9 @@ export type Role =
   | 'pillar'
   | 'cycle'
   | 'bar'
-  | 'term';
+  | 'term'
+  // The reference chart drawn under the wheel (ADR-0093): decorative, never a mark.
+  | 'ghost';
 
 type Common = {
   /** Stable, language independent, unique in the scene: `western.body.sun`, `western.aspect.sun.trine.moon`. */
@@ -49,6 +51,11 @@ type Common = {
    * interactive renderer reads it: no serialiser prints it, and it is not part of `key` or of `scene.id`.
    */
   term?: string;
+  /**
+   * Numbers this node stands for, so the app can write the text twin of a picture without doing the maths (the signed degrees of
+   * a ghost tick, ADR-0093). Finite numbers only. No serialiser prints it, and it is not part of `key` or `scene.id`.
+   */
+  data?: Readonly<Record<string, number>>;
 };
 
 type Shape = Common & {
@@ -113,6 +120,8 @@ export const LAYER_NAMES = [
   'retrograde',
   'aspect-grid',
   'transit',
+  // The reference chart under the live wheel (ADR-0093): only when the caller passes a `reference`; no export does.
+  'ghost',
   // An exported file (ADR-0071): the header lines above the picture, added by `withHeader`.
   'header',
   // An exported file (ADR-0075): the one small line under the picture that names the style, added by `withFooter`.
@@ -183,6 +192,9 @@ export function makeScene(input: Omit<Scene, 'id' | 'viewBox'>): Scene {
   for (const n of walkNodes(layers))
     if (n.term !== undefined && !TERM_ID.test(n.term))
       throw new SceneError('bad_node', 'a term is not a namespaced id');
+  for (const n of walkNodes(layers))
+    if (n.data && !Object.values(n.data).every(Number.isFinite))
+      throw new SceneError('bad_number', 'a node holds a number that is not finite');
   const id = `s${bytesToHex(sha256(utf8ToBytes(keys.join('\n')))).slice(0, 8)}`;
   return { ...input, layers, id, viewBox: `0 0 ${input.width} ${input.height}` };
 }

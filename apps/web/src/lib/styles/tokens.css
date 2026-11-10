@@ -28,6 +28,9 @@
   --c-accent-soft: light-dark(#e1e5ee, #29303f);
   --c-on-accent: light-dark(#fbf7f0, #141210);
 
+  /* The reference ("ghost") chart under a wheel: a cool grey, 3:1 or more on the paper and the wheel face in both themes. */
+  --c-ghost: light-dark(#6b7a90, #7a89a1);
+
   /* Status */
   --c-danger: light-dark(#9a3223, #f0a492);
   --c-danger-soft: light-dark(#f4ddd6, #3b211c);
