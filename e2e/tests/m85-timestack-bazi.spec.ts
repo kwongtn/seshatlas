@@ -1,4 +1,4 @@
-// M8.5 L6b, the 八字 time stack in a real browser against the real server (ADR-0098): the route is unlinked and asks the server for nothing until
+// M8.5 L6b, the 八字 time stack in a real browser against the real server (ADR-0098): the route asks the server for nothing until
 // it is opened; every unit has a scrubber with a typed twin and its edges come from the server (a 节 month that starts in the middle of a day,
 // a year that turns at 立春); a lower list lies inside the unit above; the step ladder ends at the double-hour with its reason in plain sight;
 // a late 子; no birth time and no gender are said in words, never guessed; play and pause; reduced motion; a live scene follows a fake clock

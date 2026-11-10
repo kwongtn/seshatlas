@@ -82,6 +82,11 @@ const routes = (s: Seeded): Route[] => [
   ['statistics', '/stats'],
   ['person', `/entities/${s.alex}`],
   ['people', '/entities'],
+  // The learners' section (M8.5 L8a, ADR-0099): the shell and the three labs carry the lab words as app terms.
+  ['learn', '/learn'],
+  ['learn western', '/learn/western'],
+  ['learn ziwei', '/learn/ziwei'],
+  ['learn bazi', '/learn/bazi'],
 ];
 
 test.describe('app help on every main route', () => {

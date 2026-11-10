@@ -1,4 +1,4 @@
-// M8.5 L6a, the 紫微 time stack in a real browser against the real server (ADR-0097): the route is unlinked and asks the server for nothing
+// M8.5 L6a, the 紫微 time stack in a real browser against the real server (ADR-0097): the route asks the server for nothing
 // until it is opened; every unit has a scrubber with a typed twin and the lists come from the server (leap months included); a lower list lies
 // inside the unit above; play and pause; the extension (流分, 流秒) is off by default and always carries its note; reduced motion shows all four
 // 四化 arrows at once, numbered and labelled; a live scene follows a fake clock and asks the server about once a day; no 时辰 is a message,

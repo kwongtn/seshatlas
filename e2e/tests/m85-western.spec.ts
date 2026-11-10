@@ -1,4 +1,4 @@
-// M8.5 L5, the Western lab in a real browser against the real server (ADR-0095): the route is unlinked and asks the server for nothing
+// M8.5 L5, the Western lab in a real browser against the real server (ADR-0095): the route asks the server for nothing
 // until it is opened; the lab opens live and makes one window request; every control can be dragged, stepped and typed; a stop sends
 // ONE exact request and the readout says "exact"; the committed chart stays as a ghost with a text twin; the polar fallback, the range
 // of the years, a body outside the data files and a server that cannot be reached are said in words; reduced motion has no tween and no
@@ -98,12 +98,19 @@ test.describe('the route and the first window', () => {
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   });
 
-  test('is not in the navigation, the command palette or the search', async ({ page, diary }) => {
+  test('is linked from the navigation and from the section (L8a), and the search page links nothing of it', async ({
+    page,
+    diary,
+  }) => {
     void diary;
     await openApp(page, '/');
-    await expect(page.locator('a[href*="/learn"]')).toHaveCount(0);
+    await expect(page.locator('a[href="/learn"]').first()).toBeVisible();
+    await openLab(page);
+    await expect(
+      page.getByRole('navigation', { name: 'Labs' }).getByRole('link', { name: 'Western lab' }),
+    ).toHaveAttribute('aria-current', 'page');
     await page.goto('/search?q=Western+lab');
-    await expect(page.locator('a[href*="/learn"]')).toHaveCount(0);
+    await expect(page.locator('a[href*="/learn/"]')).toHaveCount(0);
   });
 
   test('the sandbox is said, with an invented place and two clocks', async ({ page, diary }) => {
