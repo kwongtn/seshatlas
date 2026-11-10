@@ -40,6 +40,11 @@ const ELSEWHERE = [
   },
 ];
 
+/** The one file of a lab that may do what the rule forbids elsewhere (the Western lab's window client is the lab's only network file). */
+const ALLOWED: Record<string, readonly string[]> = {
+  'a network call': ['western/window-client.ts'],
+};
+
 function files(dir = DIR): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory()
@@ -111,15 +116,15 @@ describe('nothing in the kit leaves the machine or draws a chart', () => {
   for (const { name, re } of ELSEWHERE) {
     it(`no ${name}`, () => {
       const found = sources
-        .filter((s) => s.name !== SELF && re.test(code(s.text)))
+        .filter((s) => s.name !== SELF && !ALLOWED[name]?.includes(s.name) && re.test(code(s.text)))
         .map((s) => s.name);
       expect(found).toEqual([]);
     });
   }
 
-  it("imports from core, if any, are type-only (the kit's own sources; a test may use the P2 lint)", () => {
+  it("imports from core, if any, are type-only (the kit's own sources, at the top of the folder; a test may use the P2 lint; each lab has its own folder and guard)", () => {
     const value = sources
-      .filter((s) => !/\.test\.ts$/.test(s.name))
+      .filter((s) => !/\.test\.ts$/.test(s.name) && !s.name.includes('/'))
       .filter((s) => /import\s+(?!type\b)[^;]*from\s+['"]@seshatlas\/core/.test(code(s.text)))
       .map((s) => s.name);
     expect(value).toEqual([]);

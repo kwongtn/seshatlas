@@ -1,0 +1,137 @@
+{
+  "request": {
+    "from": "2026-03-01T12:00:00Z",
+    "exact": true,
+    "series": ["bodies", "houses"],
+    "place": { "lat": 49, "lon": 12 },
+    "options": { "house_system": "placidus" }
+  },
+  "window": {
+    "backend": { "id": "swisseph", "version": "2.10.03", "data": "swieph+seas" },
+    "options": {
+      "house_system": "placidus",
+      "node": "true",
+      "lilith": "none",
+      "zodiac": "tropical",
+      "ayanamsa": null,
+      "extra_bodies": [],
+      "pack": "western-astrology@1.0.0",
+      "bodies": [
+        "sun",
+        "moon",
+        "mercury",
+        "venus",
+        "mars",
+        "jupiter",
+        "saturn",
+        "uranus",
+        "neptune",
+        "pluto",
+        "true_node"
+      ]
+    },
+    "tz": "Asia/Kuala_Lumpur",
+    "axis": "time",
+    "exact": true,
+    "offsets": [{ "from_jd": 2461101, "utc_offset_s": 28800 }],
+    "bodies": {
+      "blocks": [
+        {
+          "t": [2461101],
+          "series": {
+            "sun": {
+              "lon": [340.90777381823517],
+              "speed": [1.0034120434520746],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "moon": {
+              "lon": [136.02448185659946],
+              "speed": [13.766530624005117],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "mercury": {
+              "lon": [351.7411630106854],
+              "speed": [-0.49995062667625795],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "venus": {
+              "lon": [353.8376766883575],
+              "speed": [1.2463731044719009],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "mars": {
+              "lon": [329.1377351827337],
+              "speed": [0.787947886692829],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "jupiter": {
+              "lon": [105.23941900293566],
+              "speed": [-0.03146511720711256],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "saturn": {
+              "lon": [1.7837468909584322],
+              "speed": [0.11940539401543941],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "uranus": {
+              "lon": [57.74322131675173],
+              "speed": [0.022002494591511157],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "neptune": {
+              "lon": [1.0620156358315544],
+              "speed": [0.03601781999785353],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "pluto": {
+              "lon": [304.54695699993323],
+              "speed": [0.026903179873010722],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            },
+            "true_node": {
+              "lon": [338.9814905431502],
+              "speed": [0.002598754997386584],
+              "breaks": [],
+              "modes": [{ "from": 0, "mode": "swieph" }]
+            }
+          }
+        }
+      ],
+      "unavailable": []
+    },
+    "houses": {
+      "status": "ok",
+      "t": [2461101],
+      "snap": false,
+      "series": {
+        "asc": { "lon": [107.88158260902925], "breaks": [] },
+        "mc": { "lon": [350.54065865703905], "breaks": [] },
+        "vertex": { "lon": [243.89335582151958], "breaks": [] },
+        "cusp1": { "lon": [107.88158260902925], "breaks": [] },
+        "cusp2": { "lon": [124.62444217446775], "breaks": [] },
+        "cusp3": { "lon": [144.3142564553315], "breaks": [] },
+        "cusp4": { "lon": [170.5406586570391], "breaks": [] },
+        "cusp5": { "lon": [207.39578393451154], "breaks": [] },
+        "cusp6": { "lon": [251.4691717407049], "breaks": [] },
+        "cusp7": { "lon": [287.88158260902924], "breaks": [] },
+        "cusp8": { "lon": [304.62444217446773], "breaks": [] },
+        "cusp9": { "lon": [324.3142564553315], "breaks": [] },
+        "cusp10": { "lon": [350.54065865703905], "breaks": [] },
+        "cusp11": { "lon": [27.395783934511552], "breaks": [] },
+        "cusp12": { "lon": [71.4691717407049], "breaks": [] }
+      },
+      "used": [{ "from": 0, "system": "placidus" }]
+    }
+  }
+}

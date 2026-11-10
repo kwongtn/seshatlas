@@ -22,6 +22,7 @@
     hasGlyph,
     layoutOf,
     MAJOR_ASPECTS,
+    type Scene,
     TONE_VAR,
     toneProp,
     WESTERN_LAYERS,
@@ -46,6 +47,7 @@
     tableId,
     reference,
     showGhost = true,
+    transformScene,
   }: {
     payload: WesternPayload;
     minimal?: boolean;
@@ -55,6 +57,8 @@
     reference?: WesternPayload | undefined;
     /** Draw the ghost (default). Only matters with a `reference`. */
     showGhost?: boolean;
+    /** The learners' lab only: a copy of the finished scene with the same keys (aspect lines drawn by their tightness). */
+    transformScene?: ((scene: Scene) => Scene) | undefined;
   } = $props();
   const uid = $props.id();
   const t = chartT();
@@ -120,7 +124,7 @@
     const palette = style?.palette;
     if (el && palette) return setPalette(el, palette);
   });
-  const scene = $derived(
+  const built = $derived(
     westernScene(
       payload,
       t,
@@ -134,6 +138,7 @@
       showGhost ? reference : undefined,
     ),
   );
+  const scene = $derived(built && transformScene ? transformScene(built) : built);
 
   // ---- marks: the text of a mark is the text of its table row ----
   const word = (key: string) => t(key as MessageKey);

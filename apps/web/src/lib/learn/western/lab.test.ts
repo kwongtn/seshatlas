@@ -1,0 +1,423 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { dayNumber } from '../axis-format.js';
+import { decodeScene } from '../scene-fragment.js';
+import { BOUNDS, type WesternLab } from './lab.svelte.js';
+import { makeLab, NOON } from './lab-harness.js';
+import { DATE_MAX } from './sandbox.js';
+
+const open: WesternLab[] = [];
+const start = async (over: Parameters<typeof makeLab>[0] = {}) => {
+  const h = makeLab(over);
+  open.push(h.lab);
+  h.lab.start();
+  await h.settleAll();
+  return h;
+};
+afterEach(() => {
+  for (const l of open.splice(0)) l.destroy();
+});
+
+describe('opening the lab', () => {
+  it('opens live at now, asks for ONE time window, and draws the chart from it', async () => {
+    const { lab, server } = await start();
+    expect(lab.scene.mode).toBe('live');
+    expect(lab.scene.value).toBe(NOON);
+    expect(server.count('time')).toBe(1);
+    expect(server.count('exact')).toBe(0);
+    expect(lab.wheel?.payload.natal?.status).toBe('ok');
+    expect(lab.committed?.ms).toBe(NOON); // the committed chart is the one the lab opened on
+    expect(lab.isExact).toBe(false);
+    expect(lab.loading).toBe(false);
+    // the request is what the plan says: bodies and houses, the place, the person's house system, no steps
+    const req = server.sent[0]?.req;
+    expect(req).toMatchObject({
+      series: ['bodies', 'houses'],
+      place: { lat: 49, lon: 12 },
+      span_s: 36 * 3600,
+    });
+    expect(Object.keys(req ?? {})).not.toContain('step_s');
+    expect(Object.keys(req ?? {})).not.toContain('tz');
+  });
+
+  it('the clock of the place is derived from the instant: Berlin is an hour ahead in March', async () => {
+    const { lab } = await start();
+    expect([lab.civil.hour, lab.civil.minute]).toEqual([13, 0]);
+    expect(lab.day).toBe(dayNumber(2026, 3, 1));
+  });
+});
+
+describe('live ticks make no server call', () => {
+  it('one hour of minute ticks: one window, no exact request, no latitude or date window', async () => {
+    const { lab, clock, server, settleAll } = await start();
+    const before = lab.view?.readout.bodies.find((b) => b.id === 'asc')?.lon;
+    for (let i = 0; i < 60; i++) {
+      clock.advance(60_000);
+      await settleAll(2);
+    }
+    expect(lab.scene.value).toBe(NOON + 3_600_000);
+    expect(server.sent.length).toBeLessThanOrEqual(2);
+    expect(server.count('exact')).toBe(0);
+    expect(server.count('latitude')).toBe(0);
+    expect(server.count('date')).toBe(0);
+    const after = lab.view?.readout.bodies.find((b) => b.id === 'asc')?.lon as number;
+    expect(Math.abs(((after - (before as number) + 540) % 360) - 180)).toBeGreaterThan(10); // the Ascendant swept about 15 degrees
+    expect(lab.isExact).toBe(false); // the readout says "interpolated"
+  });
+
+  it('a hidden tab ticks nothing and asks for nothing', async () => {
+    const { lab, clock, visibility, server, settleAll } = await start();
+    visibility.set(true);
+    clock.advance(10 * 60_000);
+    await settleAll();
+    expect(lab.scene.value).toBe(NOON);
+    expect(server.sent.length).toBe(1);
+  });
+});
+
+describe('moving a control', () => {
+  it('grabbing makes the scene manual at the value it has, holds the wheel bare, and settles 250 ms after the last move', async () => {
+    const { lab, clock, settleAll } = await start();
+    lab.grab('time');
+    lab.setMinutes(lab.minutes + 10);
+    expect(lab.scene.mode).toBe('manual');
+    expect(lab.held).toBe(true);
+    expect(lab.moving).toBe(true);
+    await settleAll();
+    expect(lab.scene.value).toBe(NOON + 600_000);
+    clock.advance(200);
+    expect(lab.held).toBe(true);
+    clock.advance(60);
+    expect(lab.held).toBe(false);
+  });
+
+  it('on settle ONE exact request replaces the interpolated numbers (an exact tick) and nothing else is sent meanwhile', async () => {
+    const { lab, clock, server, settleAll } = await start();
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 10);
+    lab.setMinutes(13 * 60 + 11);
+    lab.setMinutes(13 * 60); // back to the instant of the recorded exact answer
+    await settleAll();
+    expect(server.count('exact')).toBe(0);
+    clock.advance(260);
+    await settleAll();
+    expect(server.count('exact')).toBe(1);
+    expect(server.sent.at(-1)?.req).toMatchObject({ exact: true, place: { lat: 49, lon: 12 } });
+    expect(lab.isExact).toBe(true);
+    // the numbers of the readout are now the server's own, to the second
+    const asc = lab.view?.readout.bodies.find((b) => b.id === 'asc');
+    expect(asc?.dms.seconds).toBeGreaterThanOrEqual(0);
+  });
+
+  it('a hold that goes on keeps the wheel bare and sends no exact request', async () => {
+    const { lab, clock, server, settleAll } = await start();
+    lab.grab('time');
+    for (let i = 1; i <= 40; i++) {
+      lab.setMinutes(13 * 60 + i);
+      clock.advance(30);
+      await settleAll(1);
+    }
+    expect(lab.held).toBe(true);
+    expect(server.count('exact')).toBe(0);
+    clock.advance(260);
+    await settleAll();
+    expect(lab.held).toBe(false);
+    expect(server.count('exact')).toBe(1);
+  });
+
+  it('the text twin of the ghost reads to the second from the unrounded longitudes', async () => {
+    const { lab, clock, settleAll } = await start();
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 30);
+    clock.advance(260);
+    await settleAll();
+    const sun = lab.view?.moved.find((m) => m.body === 'sun');
+    expect(sun?.exactSeconds).toBe(true);
+    expect(sun?.arc?.sign).toBe(1); // the Sun moves forward
+    const asc = lab.view?.moved.find((m) => m.body === 'asc');
+    expect((asc?.arc?.degrees ?? 0) + (asc?.arc?.minutes ?? 0) / 60).toBeGreaterThan(5); // half an hour is about 7 degrees of Ascendant
+    lab.setGhost(false);
+    clock.advance(260);
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 31);
+    await settleAll();
+    expect(lab.view?.moved).toEqual([]);
+  });
+
+  it('committing a chart moves the ghost to it', async () => {
+    const { lab, clock, settleAll } = await start();
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 30);
+    clock.advance(260);
+    await settleAll();
+    expect(lab.committed?.ms).toBe(NOON);
+    lab.commit();
+    expect(lab.committed?.ms).toBe(NOON + 30 * 60_000);
+  });
+});
+
+describe('the other controls', () => {
+  it('the latitude slider is served by a latitude window up to 60 degrees, and by the exact route beyond', async () => {
+    const { lab, clock, server, settleAll } = await start();
+    lab.grab('lat');
+    lab.setLat(55);
+    await settleAll();
+    expect(server.count('latitude')).toBe(1);
+    expect(lab.loading).toBe(false);
+    expect(lab.wheel?.payload.natal?.status === 'ok' && lab.wheel.payload.natal.houses.status).toBe(
+      'ok',
+    );
+    lab.setLat(55.5);
+    lab.setLat(56);
+    await settleAll();
+    expect(server.count('latitude')).toBe(1); // inside the same window: no new request
+    lab.setLat(70);
+    await settleAll();
+    expect(server.sent.at(-1)?.req.exact).toBe(true);
+    clock.advance(300);
+    await settleAll();
+  });
+
+  it('a place change that the held window cannot serve asks for another time window once the control is released', async () => {
+    const { lab, clock, server, settleAll } = await start();
+    lab.grab('lat');
+    lab.setLat(52);
+    clock.advance(300);
+    await settleAll(10);
+    expect(
+      server.sent.some(
+        ({ req }) => !req.exact && (req.axis ?? 'time') === 'time' && req.place?.lat === 52,
+      ),
+    ).toBe(true);
+  });
+
+  it('the house system is a new window (the numbers of another system are not an interpolation of this one)', async () => {
+    const { lab, server, settleAll } = await start();
+    lab.setSystem('koch');
+    await settleAll();
+    expect(server.sent.at(-1)?.req.options).toEqual({ house_system: 'koch' });
+  });
+
+  it('only the date known: noon, no place, no houses, and the request has no place', async () => {
+    const { lab, server, settleAll } = await start();
+    lab.setTimeKnown(false);
+    await settleAll();
+    const n = lab.wheel?.payload.natal;
+    expect(n?.status === 'ok' && n.houses.status).toBe('unavailable');
+    expect(lab.civil.minutes).toBe(13 * 60); // the scene time is kept; the chart is read at noon of its day
+    expect(lab.instant).toBe(Date.UTC(2026, 2, 1, 11));
+    expect(server.sent.at(-1)?.req.place).toBeUndefined();
+  });
+
+  it('a new zone keeps the clock reading and moves the instant; a what-if offset does too', async () => {
+    const { lab } = await start();
+    const clockReading = [lab.civil.day, lab.civil.minutes];
+    lab.setZone('Asia/Kuala_Lumpur');
+    expect([lab.civil.day, lab.civil.minutes]).toEqual(clockReading);
+    expect(lab.scene.value).toBe(Date.UTC(2026, 2, 1, 5));
+    lab.setWhatIf(true);
+    expect(lab.offsetH).toBe(8);
+    expect(lab.scene.value).toBe(Date.UTC(2026, 2, 1, 5)); // switching on moves nothing
+    lab.setOffsetH(0);
+    expect([lab.civil.day, lab.civil.minutes]).toEqual(clockReading);
+    expect(lab.scene.value).toBe(Date.UTC(2026, 2, 1, 13));
+  });
+
+  it('a gap in the clock is read after the gap, and the lab says so', async () => {
+    const { lab } = await start();
+    lab.setDay(dayNumber(2026, 3, 29));
+    lab.setMinutes(2 * 60 + 30);
+    expect(lab.clockIssue).toBe('gap');
+    expect(lab.civil.minutes).toBe(3 * 60 + 30);
+  });
+});
+
+describe('failures are said in words and the last chart stays', () => {
+  it('offline: the exact request fails and is said so, the interpolated chart stays, nothing is sent in a loop', async () => {
+    let down = false;
+    const { lab, clock, server, settleAll } = await start({
+      answer: () => (down ? { ok: false, error: { kind: 'offline' } } : undefined),
+    });
+    down = true;
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 5);
+    clock.advance(260);
+    await settleAll();
+    expect(lab.error).toEqual({ kind: 'offline' });
+    expect(lab.wheel?.payload.natal?.status).toBe('ok');
+    expect(lab.isExact).toBe(false);
+    const n = server.sent.length;
+    await settleAll(8);
+    clock.advance(1000);
+    await settleAll(8);
+    expect(server.sent.length).toBe(n); // the same refusal is not sent again for a while
+    down = false;
+    lab.retry();
+    await settleAll();
+    expect(lab.error).toBeUndefined();
+    expect(lab.isExact).toBe(true);
+  });
+
+  it('a date the lab has no window for while offline keeps the last chart on screen and says why', async () => {
+    let down = false;
+    const { lab, clock, settleAll } = await start({
+      answer: () => (down ? { ok: false, error: { kind: 'offline' } } : undefined),
+    });
+    const drawn = lab.wheel?.payload.as_of;
+    down = true;
+    lab.grab('date');
+    lab.setDay(lab.day + 400);
+    clock.advance(300);
+    await settleAll();
+    expect(lab.error).toEqual({ kind: 'offline' });
+    expect(lab.wheel?.payload.as_of).toBe(drawn);
+    expect(lab.loading).toBe(true);
+  });
+
+  it('429: waits as long as the server said, then asks once more', async () => {
+    let limited = true;
+    const { lab, clock, server, settleAll } = await start({
+      start: NOON,
+      answer: (req) =>
+        req.exact && limited
+          ? { ok: false, error: { kind: 'rate_limited', retryAfterS: 3 } }
+          : undefined,
+    });
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 5);
+    clock.advance(260);
+    await settleAll();
+    expect(lab.error).toEqual({ kind: 'rate_limited', retryAfterS: 3 });
+    const sent = server.count('exact');
+    clock.advance(2900);
+    await settleAll();
+    expect(server.count('exact')).toBe(sent);
+    limited = false;
+    clock.advance(200);
+    await settleAll();
+    expect(server.count('exact')).toBe(sent + 1);
+  });
+
+  it('a request that is no longer needed is aborted (one in flight)', async () => {
+    const { lab, frames, server, settleAll } = await start();
+    lab.grab('date');
+    lab.setDay(lab.day + 400);
+    frames.run(2);
+    expect(server.sent.at(-1)?.req.axis).toBe('date');
+    const first = server.sent.at(-1);
+    lab.setDay(lab.day + 4000);
+    frames.run(2);
+    expect(first?.signal.aborted).toBe(true);
+    await settleAll(1);
+    expect(server.sent.filter((s) => !s.signal.aborted).length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('the scene in the URL fragment', () => {
+  it('a live scene writes the live flag, once; a stop writes the instant after Follow now is left', async () => {
+    const written: string[] = [];
+    const { lab, clock, settleAll } = await start({ writeFragment: (h) => written.push(h) });
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 5);
+    clock.advance(260);
+    await settleAll();
+    const s = decodeScene(written.at(-1) ?? '', BOUNDS);
+    expect(s).toMatchObject({
+      lab: 'western',
+      time: { kind: 'fixed', at: NOON + 300_000 },
+      zone: 'Europe/Berlin',
+    });
+    expect(s?.controls).toMatchObject({ lat: 49, lon: 12, hs: 0 });
+    expect(written.at(-1)).not.toMatch(/place|birth|name|geo/);
+  });
+
+  it('opens from a fragment: the instant, the zone, the controls and the ghost switch', async () => {
+    const hash =
+      '#s=1&lab=western&mode=chart&at=1772366400000&zone=Asia%2FTokyo&c.lat=35.5&c.lon=139&c.hs=2&c.ghost=0';
+    const { lab } = await start({ hash });
+    expect(lab.scene.mode).toBe('manual');
+    expect(lab.scene.value).toBe(1772366400000);
+    expect([lab.zoneId, lab.lat, lab.lon, lab.system, lab.ghostOn]).toEqual([
+      'Asia/Tokyo',
+      35.5,
+      139,
+      'whole-sign',
+      false,
+    ]);
+  });
+
+  it('an instant outside the days that are computed is moved to the nearest one, and says so', async () => {
+    const hash = `#s=1&lab=western&at=${Date.UTC(3000, 11, 31, 20)}`;
+    const { lab, server } = await start({ hash });
+    expect(lab.clamped).toBe(true);
+    expect(lab.day).toBe(DATE_MAX);
+    expect(
+      server.sent.every(
+        ({ req }) => Date.parse(req.from) + (req.span_s ?? 0) * 1000 < Date.UTC(3001, 0, 1),
+      ),
+    ).toBe(true);
+  });
+
+  it('a fragment of another lab, or none, leaves the sandbox defaults', async () => {
+    for (const hash of ['', '#s=1&lab=ziwei&c.lat=10', '#nonsense']) {
+      const { lab } = await start({ hash });
+      expect([lab.lat, lab.lon, lab.scene.mode]).toEqual([49, 12, 'live']);
+    }
+  });
+});
+
+describe('one polite message per stop, never per frame or per tick', () => {
+  it('a stop speaks once; live minute ticks never speak', async () => {
+    const { lab, clock, settleAll } = await start();
+    lab.say = (c) => `asc ${c.asc?.degrees}`;
+    for (let i = 0; i < 5; i++) {
+      clock.advance(60_000);
+      await settleAll(2);
+    }
+    expect(lab.announcer.spoken.settle + lab.announcer.spoken.live).toBe(0);
+    lab.grab('time');
+    for (let i = 1; i <= 20; i++) {
+      lab.setMinutes(13 * 60 + i);
+      clock.advance(20);
+      await settleAll(1);
+    }
+    expect(lab.announcer.spoken.settle).toBe(0);
+    clock.advance(260);
+    await settleAll();
+    expect(lab.announcer.spoken.settle).toBe(1);
+  });
+});
+
+describe('changed cells', () => {
+  it('are marked on a stop and fade away; above two a second they are not marked', async () => {
+    const { lab, clock, settleAll } = await start();
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 60);
+    clock.advance(260);
+    await settleAll();
+    expect(lab.changed.size).toBeGreaterThan(0);
+    clock.advance(1000);
+    expect(lab.changed.size).toBe(0);
+    // four stops in about a second: at most two are marked
+    let marks = 0;
+    for (let i = 0; i < 4; i++) {
+      const before = lab.changed;
+      lab.grab('time');
+      lab.setMinutes(15 * 60 + i * 60);
+      clock.advance(260);
+      await settleAll();
+      if (lab.changed !== before && lab.changed.size) marks++;
+    }
+    expect(marks).toBeLessThanOrEqual(2);
+  });
+
+  it('stay marked under reduced motion (no fade) until the next stop', async () => {
+    const { lab, clock, settleAll } = await start({ motion: { reduced: true } as never });
+    lab.grab('time');
+    lab.setMinutes(13 * 60 + 60);
+    clock.advance(260);
+    await settleAll();
+    expect(lab.changed.size).toBeGreaterThan(0);
+    clock.advance(5000);
+    expect(lab.changed.size).toBeGreaterThan(0);
+  });
+});
