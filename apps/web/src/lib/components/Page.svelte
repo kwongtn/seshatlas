@@ -55,9 +55,7 @@
   .narrow {
     max-width: 48rem;
   }
-  .normal {
-    max-width: 72rem;
-  }
+  .normal,
   .wide {
     max-width: 78rem;
   }
