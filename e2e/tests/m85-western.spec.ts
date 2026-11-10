@@ -45,7 +45,7 @@ const row = (page: Page, body: string) =>
   positions(page).getByRole('row', { name: new RegExp(`^${body}`) });
 /** Sign, degrees and minutes of a body's row (the seconds differ between an interpolated number and the server's own). */
 const place = async (page: Page, body: string) => {
-  const text = await row(page, body).innerText();
+  const text = (await row(page, body).textContent()) ?? '';
   const m = /([A-Za-z]+)\s+(\d+)°\s+(\d+)′/.exec(text);
   return m ? `${m[1]} ${m[2]} ${m[3]}` : text;
 };
@@ -402,9 +402,9 @@ test.describe('settle, ghost and what changed', () => {
     for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
     await expect(polite).toHaveText('');
     await expect(polite).toHaveText(/^Ascendant \d+ deg [A-Z][a-z]+ \d+ min/);
-    const first = await polite.innerText();
+    const first = await polite.textContent();
     await page.waitForTimeout(600);
-    expect(await polite.innerText()).toBe(first);
+    expect(await polite.textContent()).toBe(first);
   });
 });
 
