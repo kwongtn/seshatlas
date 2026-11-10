@@ -860,7 +860,11 @@ export class WesternLab {
     }
     const w = this.windows.slots[want];
     if (!this.#fits(w, want, jd)) {
-      this.#request(ms, want);
+      // A held key moves the cursor faster than a window comes back: a request already on its way for the same kind that will cover the
+      // cursor is waited for, not replaced (a new one would start the wait again, and nothing would ever land while the key is held).
+      const f = flying;
+      if (!(f && f.kind === want && want !== 'latitude' && ms >= f.fromMs && ms <= f.toMs))
+        this.#request(ms, want);
       return;
     }
     // A window that fits but did not answer: ask the exact route rather than wait for ever.
@@ -871,7 +875,9 @@ export class WesternLab {
     if (want === 'latitude' || !w.span) return;
     // The 75% rule, in the direction of travel.
     const at = (jd - w.span.from) / (w.span.to - w.span.from);
-    if ((this.#dir === 'forward' && at > 0.75) || (this.#dir === 'backward' && at < 0.25))
-      this.#request(ms, want);
+    const pastEdge =
+      (this.#dir === 'forward' && at > 0.75) || (this.#dir === 'backward' && at < 0.25);
+    const onItsWay = flying?.kind === want && ms >= flying.fromMs && ms <= flying.toMs;
+    if (pastEdge && !onItsWay) this.#request(ms, want);
   }
 }

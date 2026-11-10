@@ -18,7 +18,9 @@ export class SkyWindows {
   error: FetchError | undefined;
   /** Requests sent (a memo hit is not one). A test reads these. */
   sent: { kind: Kind; req: SkyWindowRequest }[] = [];
-  private flying: { key: string; kind: Kind; controller: AbortController } | undefined;
+  private flying:
+    | { key: string; kind: Kind; controller: AbortController; fromMs: number; toMs: number }
+    | undefined;
   private readonly memo = new Map<string, WindowSky>();
   private readonly failed = new Map<string, number>();
   private cancelRetry: (() => void) | undefined;
@@ -32,9 +34,10 @@ export class SkyWindows {
   get busy(): boolean {
     return this.flying !== undefined;
   }
-  /** What is on its way, if anything. */
-  get inFlight(): { kind: Kind; key: string } | undefined {
-    return this.flying && { kind: this.flying.kind, key: this.flying.key };
+  /** What is on its way, if anything, and the instants it will cover (a window along time or dates; one instant for the rest). */
+  get inFlight(): { kind: Kind; key: string; fromMs: number; toMs: number } | undefined {
+    const f = this.flying;
+    return f && { kind: f.kind, key: f.key, fromMs: f.fromMs, toMs: f.toMs };
   }
 
   /** The windows of these kinds that exist, in this order. */
@@ -64,7 +67,13 @@ export class SkyWindows {
     if (last !== undefined && this.clock.now() - last < RETRY_AFTER_FAILURE_MS) return;
     this.cancel();
     const controller = new AbortController();
-    this.flying = { key, kind, controller };
+    this.flying = {
+      key,
+      kind,
+      controller,
+      fromMs,
+      toMs: fromMs + (req.span_s ?? 0) * 1000,
+    };
     this.sent.push({ kind, req });
     this.changed();
     void this.fetchIt(req, controller.signal).then(

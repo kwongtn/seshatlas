@@ -1,9 +1,12 @@
+import type { SkyWindowRequest } from '@seshatlas/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { dayNumber } from '../axis-format.js';
 import { decodeScene } from '../scene-fragment.js';
 import { BOUNDS, type WesternLab } from './lab.svelte.js';
-import { makeLab, NOON } from './lab-harness.js';
+import { flush, makeLab, NOON } from './lab-harness.js';
 import { DATE_MAX } from './sandbox.js';
+import { fixture } from './test-fixtures.js';
+import type { FetchResult, WindowFetcher } from './window-client.js';
 
 const open: WesternLab[] = [];
 const start = async (over: Parameters<typeof makeLab>[0] = {}) => {
@@ -342,6 +345,39 @@ describe('failures are said in words and the last chart stays', () => {
     expect(first?.signal.aborted).toBe(true);
     await settleAll(1);
     expect(server.sent.filter((s) => !s.signal.aborted).length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('a held key that outruns the server', () => {
+  it('keeps the request on its way while the cursor stays inside it: nothing is aborted and asked again at every press', async () => {
+    const pending: {
+      req: SkyWindowRequest;
+      signal: AbortSignal;
+      resolve: (r: FetchResult) => void;
+    }[] = [];
+    const fetcher: WindowFetcher = (req, signal) =>
+      new Promise((resolve) => pending.push({ req, signal, resolve }));
+    const { lab, frames, settleAll } = makeLab({ fetch: fetcher });
+    open.push(lab);
+    lab.start();
+    frames.run();
+    await flush();
+    pending[0]?.resolve({ ok: true, window: fixture('sandbox-time').window });
+    await settleAll();
+    lab.grab('date');
+    for (let i = 0; i < 30; i++) {
+      lab.setDay(lab.day + 1);
+      frames.run(2);
+      await flush();
+    }
+    const dates = pending.filter((p) => p.req.axis === 'date');
+    expect(dates).toHaveLength(1);
+    expect(dates[0]?.signal.aborted).toBe(false);
+    expect(pending.filter((p) => p.signal.aborted)).toHaveLength(0);
+    // when it lands, the chart is drawn from it
+    dates[0]?.resolve({ ok: true, window: fixture('sandbox-date').window });
+    await settleAll();
+    expect(lab.loading).toBe(false);
   });
 });
 
