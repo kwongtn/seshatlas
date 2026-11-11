@@ -219,7 +219,7 @@ describe('Reverse engineer: Start', () => {
     const user = userEvent.setup();
     const api = setup('/rectify', [summary(), summary({ id: cid(2), title: 'Other' })]);
     await screen.findByRole('link', { name: 'My grandmother' });
-    await user.click(screen.getByRole('button', { name: 'Move My grandmother to the trash' }));
+    await user.click(screen.getByRole('button', { name: 'Move to trash: My grandmother' }));
     await waitFor(() => expect(screen.queryByRole('link', { name: 'My grandmother' })).toBeNull());
     expect(api.callsTo('DELETE /api/rectify/cases/:id')[0]?.input).toMatchObject({
       params: { id: cid(1) },
@@ -246,7 +246,7 @@ describe('Reverse engineer: Start', () => {
       query: { deleted: 'only' },
     });
     expect(screen.getByText('A case in the trash can be restored.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Restore My grandmother' }));
+    await user.click(screen.getByRole('button', { name: 'Restore: My grandmother' }));
     expect(await screen.findByText('The trash is empty')).toBeInTheDocument();
     expect(api.callsTo('POST /api/rectify/cases/:id/restore')[0]?.input).toMatchObject({
       params: { id: cid(1) },

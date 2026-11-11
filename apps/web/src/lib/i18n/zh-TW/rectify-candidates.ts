@@ -34,7 +34,7 @@ export default {
   'rectify.cand.conflict.ignore': '忽略',
   'rectify.cand.conflict.ignoreOf': '忽略這個回答：{answer}',
   'rectify.cand.conflict.useAgain': '重新採用',
-  'rectify.cand.conflict.useAgainOf': '重新採用這個回答：{answer}',
+  'rectify.cand.conflict.useAgainOf': '重新採用：{answer}',
   'rectify.cand.conflict.ignored': '已忽略',
   'rectify.cand.conflict.causes': '搜尋能夠檢驗的原因：{list}。',
   'rectify.cand.cause.memory': '某個憑記憶給出的回答',

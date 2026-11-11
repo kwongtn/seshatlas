@@ -43,7 +43,7 @@ export default {
   'rectify.cand.conflict.ignore': 'Ignore',
   'rectify.cand.conflict.ignoreOf': 'Ignore the answer: {answer}',
   'rectify.cand.conflict.useAgain': 'Use again',
-  'rectify.cand.conflict.useAgainOf': 'Use the answer again: {answer}',
+  'rectify.cand.conflict.useAgainOf': 'Use again: {answer}',
   'rectify.cand.conflict.ignored': 'Ignored',
   'rectify.cand.conflict.causes': 'Causes the search could test: {list}.',
   'rectify.cand.cause.memory': 'a remembered answer',

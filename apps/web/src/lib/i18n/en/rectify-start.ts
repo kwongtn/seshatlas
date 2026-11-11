@@ -38,8 +38,8 @@ export default {
   'rectify.start.row.deleted': 'Moved to the trash {when}',
   'rectify.start.row.person': 'For {name}',
   'rectify.start.row.trash': 'Move to trash',
-  'rectify.start.row.trashNamed': 'Move {title} to the trash',
-  'rectify.start.row.restoreNamed': 'Restore {title}',
+  'rectify.start.row.trashNamed': 'Move to trash: {title}',
+  'rectify.start.row.restoreNamed': 'Restore: {title}',
   'rectify.start.row.trashed': 'Case moved to the trash',
   'rectify.start.row.restored': 'Case restored',
   'rectify.start.status.adopted': 'Adopted',
@@ -67,7 +67,7 @@ export default {
 
   // Delete a trashed case for good.
   'rectify.start.row.purge': 'Delete permanently',
-  'rectify.start.row.purgeNamed': 'Delete {title} permanently',
+  'rectify.start.row.purgeNamed': 'Delete permanently: {title}',
   'rectify.start.purge.title': 'Delete permanently',
   'rectify.start.purge.lead': 'This case is removed for good. It cannot be undone.',
   'rectify.start.purge.removesTitle': 'What is removed',

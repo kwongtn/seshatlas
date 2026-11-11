@@ -198,9 +198,11 @@ describe('the trash view', () => {
     const row = (await screen.findByRole('link', { name: 'My grandmother' })).closest(
       'li',
     ) as HTMLElement;
-    expect(within(row).getByRole('button', { name: 'Restore My grandmother' })).toBeInTheDocument();
     expect(
-      within(row).getByRole('button', { name: 'Delete My grandmother permanently' }),
+      within(row).getByRole('button', { name: 'Restore: My grandmother' }),
+    ).toBeInTheDocument();
+    expect(
+      within(row).getByRole('button', { name: 'Delete permanently: My grandmother' }),
     ).toBeInTheDocument();
     cleanup();
     appSettings.reset();
@@ -219,7 +221,7 @@ describe('the trash view', () => {
     const user = userEvent.setup();
     const api = trashPage();
     await user.click(
-      await screen.findByRole('button', { name: 'Delete My grandmother permanently' }),
+      await screen.findByRole('button', { name: 'Delete permanently: My grandmother' }),
     );
     const d = within(dialog());
     expect(api.callsTo('GET /api/rectify/cases/:id/revisions')[0]?.input).toMatchObject({
@@ -239,7 +241,7 @@ describe('the trash view', () => {
     const user = userEvent.setup();
     const api = trashPage();
     await user.click(
-      await screen.findByRole('button', { name: 'Delete My grandmother permanently' }),
+      await screen.findByRole('button', { name: 'Delete permanently: My grandmother' }),
     );
     await user.click(within(dialog()).getByRole('button', { name: 'Cancel' }));
     expect(api.callsTo('POST /api/rectify/cases/:id/purge')).toHaveLength(0);

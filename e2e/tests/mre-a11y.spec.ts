@@ -316,11 +316,6 @@ const GROUPS: Record<string, (t: Walk) => Promise<void>> = {
  * nothing is filtered out of a group that runs. Remove an entry when its fix lands; the group then has to pass.
  */
 const KNOWN: Record<string, { modes: 'all' | string[]; finding: string }> = {
-  'the list of cases': {
-    modes: 'all',
-    finding:
-      'finding 4: the Move to trash, Restore and Delete permanently buttons have an accessible name that does not contain their visible text (WCAG 2.5.3)',
-  },
   'two windows compared': {
     modes: 'all',
     finding:

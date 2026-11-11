@@ -335,7 +335,7 @@ describe('answers that disagree', () => {
     expect(client.patch.mock.calls[0]?.[1]?.settings?.ignored_answers).toEqual(['year_pillar']);
     expect(section.getByText('Ignored')).toBeInTheDocument();
 
-    await user.click(section.getByRole('button', { name: 'Use the answer again: Year pillar' }));
+    await user.click(section.getByRole('button', { name: 'Use again: Year pillar' }));
     await store.flush();
     expect(client.patch.mock.calls[1]?.[1]?.settings?.ignored_answers).toEqual([]);
   });

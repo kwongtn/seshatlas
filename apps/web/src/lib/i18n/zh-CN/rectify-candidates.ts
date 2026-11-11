@@ -37,7 +37,7 @@ export default {
   'rectify.cand.conflict.ignore': '忽略',
   'rectify.cand.conflict.ignoreOf': '忽略这个回答：{answer}',
   'rectify.cand.conflict.useAgain': '重新采用',
-  'rectify.cand.conflict.useAgainOf': '重新采用这个回答：{answer}',
+  'rectify.cand.conflict.useAgainOf': '重新采用：{answer}',
   'rectify.cand.conflict.ignored': '已忽略',
   'rectify.cand.conflict.causes': '搜索能够检验的原因：{list}。',
   'rectify.cand.cause.memory': '某个凭记忆给出的回答',
