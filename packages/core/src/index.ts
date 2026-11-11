@@ -15,6 +15,7 @@ export * from './orientation/index.js';
 export * from './packs/index.js';
 export * from './prompts/index.js';
 export * from './providers/index.js';
+export * from './rectify/index.js';
 export * from './redaction/index.js';
 export * from './spreads/index.js';
 export * from './stats/index.js';
