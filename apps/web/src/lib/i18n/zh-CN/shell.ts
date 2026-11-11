@@ -17,6 +17,7 @@ export default {
   'nav.stats': '统计',
   'nav.library': '牌组与牌阵',
   'nav.learn': '学习',
+  'nav.rectify': '反推出生时间',
   'nav.settings': '设置',
   'nav.pending': '待确认',
   'nav.pendingWith': '待确认，{count} 条等你确认',

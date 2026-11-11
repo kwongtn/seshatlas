@@ -15,6 +15,7 @@ export default {
   'nav.stats': 'Statistics',
   'nav.library': 'Decks & spreads',
   'nav.learn': 'Learn',
+  'nav.rectify': 'Reverse engineer',
   'nav.settings': 'Settings',
   'nav.pending': 'Pending',
   'nav.pendingWith': 'Pending, {count} waiting',

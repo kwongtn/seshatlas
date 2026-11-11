@@ -7,7 +7,7 @@ import { version } from '$app/env';
 import { assets, immutable } from '$app/manifest';
 import { resolve } from '$app/paths';
 import { self } from '$app/service-worker';
-import { API_CACHE, CLEAR_CACHES, IMAGE_CACHE } from '../lib/sw-shared.js';
+import { API_CACHE, CLEAR_CACHES, IMAGE_CACHE, isCachedApi } from '../lib/sw-shared.js';
 
 const SHELL = `seshatlas-shell-${version}`;
 const ROOT: string = resolve('/');
@@ -40,8 +40,6 @@ self.addEventListener('activate', (event) => {
 });
 
 const isImage = (p: string) => /^\/api\/decks\/[^/]+\/(cards\/[^/]+\/image|back-image)$/.test(p);
-const isApi = (p: string) =>
-  p.startsWith('/api/') && !p.startsWith('/api/feeds/') && !/^\/api\/attachments\/[^/]+$/.test(p);
 
 // Bumped whenever the session ends; a response fetched under an older session is not stored.
 let session = 0;
@@ -117,7 +115,7 @@ self.addEventListener('fetch', (event) => {
     );
   } else if (isImage(path)) {
     event.respondWith(cacheFirst(request, IMAGE_CACHE));
-  } else if (isApi(path)) {
+  } else if (isCachedApi(path)) {
     event.respondWith(networkFirst(request, API_CACHE));
   } else if (path.startsWith('/api/attachments/')) {
     // Full-size photos are never kept offline, and never shown from the browser cache unchecked.

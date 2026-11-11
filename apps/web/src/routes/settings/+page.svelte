@@ -152,6 +152,7 @@
             <Button href={resolve('/stats')} icon="chart">{t('nav.stats')}</Button>
             <Button href={resolve('/library')} icon="library">{t('nav.library')}</Button>
             <Button href={resolve('/learn')} icon="dial">{t('nav.learn')}</Button>
+            <Button href={resolve('/rectify')} icon="history">{t('nav.rectify')}</Button>
             <Button href={resolve('/about')} icon="info">{t('nav.about')}</Button>
             <Button icon="logout" onclick={logOutWithNotice}>{t('nav.logout')}</Button>
           </div>

@@ -106,6 +106,12 @@
       match: (p) => p.startsWith('/learn'),
     },
     {
+      href: resolve('/rectify'),
+      label: t('nav.rectify'),
+      icon: 'history',
+      match: (p) => p.startsWith('/rectify'),
+    },
+    {
       href: resolve('/settings'),
       label: t('nav.settings'),
       icon: 'sliders',

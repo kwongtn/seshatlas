@@ -17,6 +17,15 @@ import type enMcp from './en/mcp.js';
 import type enMethods from './en/methods.js';
 import enOps from './en/ops.js';
 import enReading from './en/reading.js';
+import type enRectify from './en/rectify.js';
+import type enRectifyAdopt from './en/rectify-adopt.js';
+import type enRectifyCandidates from './en/rectify-candidates.js';
+import type enRectifyQuestions from './en/rectify-questions.js';
+import type enRectifyReview from './en/rectify-review.js';
+import type enRectifyRun from './en/rectify-run.js';
+import type enRectifySetup from './en/rectify-setup.js';
+import type enRectifySoft from './en/rectify-soft.js';
+import type enRectifyStart from './en/rectify-start.js';
 import enSettings from './en/settings.js';
 import enShell from './en/shell.js';
 import type enStats from './en/stats.js';
@@ -47,7 +56,16 @@ export type MessageKey =
   | keyof typeof enCharts
   | keyof typeof enHelp
   | keyof typeof enGuides
-  | keyof typeof enLearn;
+  | keyof typeof enLearn
+  | keyof typeof enRectify
+  | keyof typeof enRectifyStart
+  | keyof typeof enRectifySetup
+  | keyof typeof enRectifyRun
+  | keyof typeof enRectifyQuestions
+  | keyof typeof enRectifyCandidates
+  | keyof typeof enRectifyReview
+  | keyof typeof enRectifyAdopt
+  | keyof typeof enRectifySoft;
 
 const zhCN: Record<keyof typeof en, string> = {
   ...zhCommon,
@@ -73,6 +91,23 @@ export const LAZY_AREAS = {
   guides: () => Promise.all([import('./en/guides.js'), import('./zh-CN/guides.js')]),
   // The learners' section's controls kit (M8.5 L4, ADR-0092): fetched only where the section is used.
   learn: () => Promise.all([import('./en/learn.js'), import('./zh-CN/learn.js')]),
+  // Reverse engineer (MRE, docs/handoffs/mre-contracts.md section 9): one area per screen group, fetched only with its route.
+  rectify: () => Promise.all([import('./en/rectify.js'), import('./zh-CN/rectify.js')]),
+  rectifyStart: () =>
+    Promise.all([import('./en/rectify-start.js'), import('./zh-CN/rectify-start.js')]),
+  rectifySetup: () =>
+    Promise.all([import('./en/rectify-setup.js'), import('./zh-CN/rectify-setup.js')]),
+  rectifyRun: () => Promise.all([import('./en/rectify-run.js'), import('./zh-CN/rectify-run.js')]),
+  rectifyQuestions: () =>
+    Promise.all([import('./en/rectify-questions.js'), import('./zh-CN/rectify-questions.js')]),
+  rectifyCandidates: () =>
+    Promise.all([import('./en/rectify-candidates.js'), import('./zh-CN/rectify-candidates.js')]),
+  rectifyReview: () =>
+    Promise.all([import('./en/rectify-review.js'), import('./zh-CN/rectify-review.js')]),
+  rectifyAdopt: () =>
+    Promise.all([import('./en/rectify-adopt.js'), import('./zh-CN/rectify-adopt.js')]),
+  rectifySoft: () =>
+    Promise.all([import('./en/rectify-soft.js'), import('./zh-CN/rectify-soft.js')]),
 };
 export type LazyArea = keyof typeof LAZY_AREAS;
 
@@ -87,6 +122,15 @@ const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
     '!./zh-TW/help.ts',
     '!./zh-TW/guides.ts',
     '!./zh-TW/learn.ts',
+    '!./zh-TW/rectify.ts',
+    '!./zh-TW/rectify-start.ts',
+    '!./zh-TW/rectify-setup.ts',
+    '!./zh-TW/rectify-run.ts',
+    '!./zh-TW/rectify-questions.ts',
+    '!./zh-TW/rectify-candidates.ts',
+    '!./zh-TW/rectify-review.ts',
+    '!./zh-TW/rectify-adopt.ts',
+    '!./zh-TW/rectify-soft.ts',
   ],
   {
     import: 'default',
@@ -103,6 +147,15 @@ export const LAZY_ZH_TW: Partial<
   help: () => import('./zh-TW/help.js'),
   guides: () => import('./zh-TW/guides.js'),
   learn: () => import('./zh-TW/learn.js'),
+  rectify: () => import('./zh-TW/rectify.js'),
+  rectifyStart: () => import('./zh-TW/rectify-start.js'),
+  rectifySetup: () => import('./zh-TW/rectify-setup.js'),
+  rectifyRun: () => import('./zh-TW/rectify-run.js'),
+  rectifyQuestions: () => import('./zh-TW/rectify-questions.js'),
+  rectifyCandidates: () => import('./zh-TW/rectify-candidates.js'),
+  rectifyReview: () => import('./zh-TW/rectify-review.js'),
+  rectifyAdopt: () => import('./zh-TW/rectify-adopt.js'),
+  rectifySoft: () => import('./zh-TW/rectify-soft.js'),
 };
 export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
 
