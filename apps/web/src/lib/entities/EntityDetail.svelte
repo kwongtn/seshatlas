@@ -24,6 +24,7 @@
   import { destinationLabel, isToolCall } from '../llm/labels.js';
   import Markdown from '../llm/Markdown.svelte';
   import ReadingRow from '../reading/ReadingRow.svelte';
+  import Provenance from '../rectify/adopt/Provenance.svelte';
   import { settings } from '../settings.svelte.js';
   import { toasts, toastUndo } from '../toast.svelte.js';
   import BirthDates from './BirthDates.svelte';
@@ -226,6 +227,7 @@
           {#if entity.birth.source}
             <div><dt>{t('entities.birth.source')}</dt><dd>{entity.birth.source}</dd></div>
           {/if}
+          <Provenance reliability={entity.birth.reliability} source={entity.birth.source} />
         {/if}
         {#if entity.gender}
           <div><dt>{t('entities.form.gender')}</dt><dd>{t('entities.gender', { gender: entity.gender })}</dd></div>

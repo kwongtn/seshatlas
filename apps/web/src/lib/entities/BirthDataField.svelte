@@ -13,6 +13,7 @@
   import TimeZoneField from '../components/TimeZoneField.svelte';
   import { t, zhText as zh, zhLang } from '../i18n/index.svelte.js';
   import { formatDate } from '../llm/labels.js';
+  import Provenance from '../rectify/adopt/Provenance.svelte';
   import BirthDates from './BirthDates.svelte';
   import ChoiceList from './ChoiceList.svelte';
   import {
@@ -205,6 +206,7 @@
     </fieldset>
 
     <TextInput label={t('entities.birth.source')} optional hint={t('entities.birth.sourceHint')} maxlength={500} bind:value={value.source} error={err('birth/source')} />
+    <Provenance reliability={value.reliability} source={value.source} layout="note" />
   {/if}
 
   {#if stored?.birth}

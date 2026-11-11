@@ -2,6 +2,7 @@
 // bodies, the 农历 → 公历 search over the server's lunar provider (no calendar library in the
 // browser), server findings mapped to fields, and labels for 农历 dates and consent.
 import {
+  type BirthReliability,
   type ConsentStatus,
   type ContextPreview,
   type CreateEntity,
@@ -153,6 +154,8 @@ export interface BirthDraft {
   lat: number | null;
   lon: number | null;
   source: string;
+  /** Not editable here; kept so a save does not drop the grade an Adopt (MRE) wrote. */
+  reliability: BirthReliability | '';
 }
 
 type Stored = Pick<EntityView, 'birth' | 'birth_lunar'>;
@@ -173,6 +176,7 @@ export function birthDraft(e: Stored | null, tz: string): BirthDraft {
     lat: null,
     lon: null,
     source: '',
+    reliability: '',
   };
   const b = e?.birth;
   if (!b) return blank;
@@ -193,6 +197,7 @@ export function birthDraft(e: Stored | null, tz: string): BirthDraft {
     lat: b.location?.lat ?? null,
     lon: b.location?.lon ?? null,
     source: b.source ?? '',
+    reliability: b.reliability ?? '',
   };
 }
 
@@ -229,6 +234,7 @@ export function birthBody(d: BirthDraft): { birth: BirthBody | null; errors: Fin
     time_known: d.time_known,
     ...(location ? { location } : {}),
     ...(source ? { source } : {}),
+    ...(d.reliability ? { reliability: d.reliability } : {}),
   };
   if (d.calendar === 'solar') {
     const validDate = /^\d{4}-\d{2}-\d{2}$/.test(d.date);

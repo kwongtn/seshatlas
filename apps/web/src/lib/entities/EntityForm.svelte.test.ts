@@ -266,6 +266,41 @@ describe('EntityForm: edit', () => {
     });
   });
 
+  it('keeps the grade and the source of an Adopt in the PATCH body when another birth field changes', async () => {
+    const user = userEvent.setup();
+    const rectified = entityView({
+      birth: {
+        datetime: '2025-07-25T09:30:00+08:00',
+        tz: TZ,
+        time_known: 'approximate',
+        calendar: 'solar',
+        source: 'rectified (MRE case c1, window 1-2, 2026-11-12)',
+        reliability: 'C',
+      },
+      birth_lunar: null,
+    });
+    const fake = api({ 'PATCH /api/entities/:id': () => rectified });
+    render(EntityForm, { entity: rectified });
+    // Read only: shown with its words, not an input.
+    expect(await screen.findByText('Reliability grade')).toBeInTheDocument();
+    expect(screen.getByText(/Editing the birth data keeps this grade/)).toBeInTheDocument();
+    expect(screen.getByText(/Written by Reverse engineer/)).toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: /Place name/ }), 'Kuala Lumpur');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(fake.callsTo('PATCH /api/entities/:id')).toHaveLength(1));
+    expect(fake.callsTo('PATCH /api/entities/:id')[0]?.input).toMatchObject({
+      body: {
+        birth: {
+          reliability: 'C',
+          source: 'rectified (MRE case c1, window 1-2, 2026-11-12)',
+          time_known: 'approximate',
+          location: { name: 'Kuala Lumpur' },
+        },
+      },
+    });
+  });
+
   it('refuses an empty pseudonym on edit', async () => {
     const user = userEvent.setup();
     const fake = api();

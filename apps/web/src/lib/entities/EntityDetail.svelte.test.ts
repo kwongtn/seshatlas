@@ -521,6 +521,34 @@ describe('EntityDetail', () => {
     expect(goto).toHaveBeenCalledWith('/entities');
   });
 
+  it('shows the reliability grade and where a rectified time came from, and nothing without a grade', async () => {
+    const rectified = entityView({
+      birth: {
+        datetime: '2025-07-25T09:30:00+08:00',
+        tz: TZ,
+        time_known: 'approximate',
+        calendar: 'solar',
+        source: 'rectified (MRE case c1, window 1-2, 2026-11-12)',
+        reliability: 'C',
+      },
+      birth_lunar: null,
+    });
+    api(() => entityDetail(rectified));
+    const view = render(EntityDetail, { id: ID });
+    const grade = (await screen.findByText('Reliability grade')).parentElement as HTMLElement;
+    expect(grade).toHaveTextContent('C');
+    expect(grade).toHaveTextContent('this is also the grade of a time found by Reverse engineer');
+    expect(grade).toHaveTextContent('Written by Reverse engineer: a time chosen inside a window');
+    expect(screen.getByText('rectified (MRE case c1, window 1-2, 2026-11-12)')).toBeInTheDocument();
+    expect(await axeViolations()).toEqual([]);
+    view.unmount();
+
+    api(() => fullDetail());
+    render(EntityDetail, { id: ID });
+    await screen.findAllByText('Alex Tan');
+    expect(screen.queryByText('Reliability grade')).toBeNull();
+  }, 20_000);
+
   it('adds the birth charts below the calendar, once the server lists the chart states', async () => {
     const charts = await chartsFixture('zh-CN');
     api(() => ({ ...fullDetail(), chart_states: allOk() }), {

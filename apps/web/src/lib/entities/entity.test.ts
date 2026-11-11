@@ -109,6 +109,34 @@ describe('birth data', () => {
       date: '2025-07-25',
     });
   });
+
+  it('keeps the reliability grade and the source of an Adopt when another birth field is saved', () => {
+    const stored = entityView({
+      birth: {
+        datetime: '2025-07-25T09:30:00+08:00',
+        tz: TZ,
+        time_known: 'approximate',
+        calendar: 'solar',
+        source: 'rectified (MRE case c1, window 1-2, 2026-11-12)',
+        reliability: 'C',
+      },
+      birth_lunar: null,
+    });
+    const before = entityBody(entityDraft(stored, TZ), true).body;
+    const d = entityDraft(stored, TZ);
+    d.birth.place = 'Kuala Lumpur';
+    const changes = changedFields(entityBody(d, true).body, before);
+    expect(changes.birth).toMatchObject({
+      reliability: 'C',
+      source: 'rectified (MRE case c1, window 1-2, 2026-11-12)',
+      location: { name: 'Kuala Lumpur' },
+    });
+    // Nothing changed: nothing is sent, and a birth without a grade sends none.
+    expect(changedFields(entityBody(entityDraft(stored, TZ), true).body, before)).toEqual({});
+    expect(
+      birthBody({ ...base, calendar: 'solar', date: '2025-07-25', time: '09:30' }).birth,
+    ).not.toHaveProperty('reliability');
+  });
 });
 
 describe('the entity form', () => {
