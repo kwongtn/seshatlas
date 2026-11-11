@@ -52,4 +52,7 @@ export default {
     'At most {n, plural, one {# search} other {# searches}} at once.',
   'rectify.compute.privacy':
     'A search in the browser sends nothing about itself to the server’s compute path or its logs. The saved case, with your answers and notes, lives on the server either way.',
+  // Settings: the questions come from a method pack, chosen in Method packs (U8, ComputeSection).
+  'rectify.packs.pointer':
+    'The questions come from the rectification pack. Choose the pack in use under Method packs.',
 } as const;

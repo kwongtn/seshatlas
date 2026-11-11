@@ -7,6 +7,7 @@
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import { t } from '#lib/i18n/index.svelte.js';
+  import ComputeSection from '#lib/rectify/settings/ComputeSection.svelte';
   import BackupsSection from '#lib/settings/BackupsSection.svelte';
   import CardLanguageSection from '#lib/settings/CardLanguageSection.svelte';
   import ChartsSection from '#lib/settings/ChartsSection.svelte';
@@ -127,6 +128,7 @@
             <Button href={resolve('/settings/packs')} icon="library" iconEnd="chevron-right">{t('settings.packs.open')}</Button>
           </div>
         </SettingsSection>
+        <ComputeSection />
         <IcsSection />
         <SettingsSection id="apps" title={t('settings.apps.title')} lead={t('settings.apps.lead')}>
           <div class="cluster">

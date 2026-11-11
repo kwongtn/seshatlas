@@ -41,4 +41,5 @@ export default {
   'rectify.compute.limit.concurrent': '同一時間最多 {n} 次搜尋。',
   'rectify.compute.privacy':
     '在瀏覽器中搜索時，搜尋本身的內容不傳送到伺服器的計算通道或其日誌。已儲存的案例（含你的回答和備註）無論如何都存放在伺服器上。',
+  'rectify.packs.pointer': '問題來自反推出生時間的方法包。請在「方法包」中選擇目前使用的包。',
 } satisfies Record<string, string>;

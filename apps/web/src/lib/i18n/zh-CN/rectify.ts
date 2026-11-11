@@ -44,4 +44,5 @@ export default {
   'rectify.compute.limit.concurrent': '同一时间最多 {n} 次搜索。',
   'rectify.compute.privacy':
     '在浏览器中搜索时，搜索本身的内容不发送到服务器的计算通道或其日志。已保存的案例（含你的回答和备注）无论如何都存放在服务器上。',
+  'rectify.packs.pointer': '问题来自反推出生时间的方法包。请在“方法包”中选择目前使用的包。',
 } satisfies Catalog<typeof en>;
