@@ -886,6 +886,8 @@ export const DeriveResult = z.strictObject({
   audit: z.array(AuditRow),
   conflicts: z.array(Conflict),
   next_questions: z.array(NextQuestion),
+  /** True when some questions wait for a smaller range (U4). Absent means not trimmed. */
+  questions_trimmed: z.boolean().optional(),
   /** Document questions, ordered by gain: "what would settle it". */
   settle: z.array(QuestionId).max(10),
   unavailable: z.array(Unavailable),
