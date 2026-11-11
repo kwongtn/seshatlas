@@ -1,14 +1,13 @@
 <script lang="ts">
   // The chart page's own pictures of one window, each behind its own disclosure so a phone does not draw six charts at once. The 紫微 chart is
-  // the flow's natal chart (the learners' lab draws it the same way: `scenePayload` with no layer); the Western chart is the payload the
+  // the flow's natal chart with its six periods (`ziweiPayload`, as the server's payload has them); the Western chart is the payload the
   // window-backed backend assembled. A chart the builder refuses leaves a plain line, not a broken page.
-  import type { ZiweiFlow, ZiweiPayload } from '@seshatlas/core';
   import WesternChart from '../../charts/WesternChart.svelte';
   import ZiweiChart from '../../charts/ZiweiChart.svelte';
   import Disclosure from '../../components/Disclosure.svelte';
   import { t } from '../../i18n/index.svelte.js';
-  import { scenePayload } from '../../learn/ziwei/payload.js';
   import type { Charts } from './load.js';
+  import { ziweiPayload } from './ziwei-payload.js';
 
   interface Props {
     /** 1-based, as the column heads number the windows. */
@@ -20,11 +19,7 @@
   let { n, charts, asOf }: Props = $props();
   const uid = $props.id();
 
-  function natal(flow: ZiweiFlow): ZiweiPayload | null {
-    const item = flow.items[0];
-    return item ? scenePayload(flow, item, null, false) : null;
-  }
-  const zw = $derived(charts.ziwei.ok ? natal(charts.ziwei.value) : null);
+  const zw = $derived(charts.ziwei.ok ? ziweiPayload(charts.ziwei.value) : null);
   const we = $derived(charts.western.ok ? charts.western.value : null);
 </script>
 

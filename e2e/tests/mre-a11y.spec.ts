@@ -316,11 +316,6 @@ const GROUPS: Record<string, (t: Walk) => Promise<void>> = {
  * nothing is filtered out of a group that runs. Remove an entry when its fix lands; the group then has to pass.
  */
 const KNOWN: Record<string, { modes: 'all' | string[]; finding: string }> = {
-  'two windows compared': {
-    modes: 'all',
-    finding:
-      'finding 5: the chart pictures of the compare view throw "Cannot read properties of undefined (reading \'index\')" when the 紫微 chart mounts',
-  },
   'set-up': {
     modes: ['en 200% text 390'],
     finding:

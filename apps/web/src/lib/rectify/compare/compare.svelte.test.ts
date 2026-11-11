@@ -3,7 +3,7 @@
 import { CaseSettings, type TimeWindow } from '@seshatlas/core';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../../test/axe.js';
 import { i18n, loadArea } from '../../i18n/index.svelte.js';
 import { fakeServer as baziServer } from '../../learn/bazi/test-data.js';
@@ -232,6 +232,23 @@ describe('ChartCompare', () => {
       expect(open).toHaveLength(3);
     }
     expect(container.querySelectorAll('.pictures figure svg').length).toBeGreaterThanOrEqual(6);
+  }, 30_000);
+
+  it('two windows ticked draw the 紫微 chart without an error (the flow carries all six periods)', async () => {
+    const h = harness();
+    const errors: unknown[][] = [];
+    const spy = vi.spyOn(console, 'error').mockImplementation((...a) => void errors.push(a));
+    const { container } = render(ChartCompare, { windows: W.slice(0, 2), settings, deps: h.deps });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('ready'), {
+      timeout: 20_000,
+    });
+    spy.mockRestore();
+    expect(errors).toEqual([]);
+    // The boundary's fallback is the lone "n/a" line of a picture that threw: none of the four pictures shows it.
+    expect(container.querySelectorAll('.pictures details > p')).toHaveLength(0);
+    // The chart's own periods table is there, with the five period rows, in each 紫微 picture.
+    expect(container.querySelectorAll('.pictures details').length).toBe(4);
+    expect(container.querySelectorAll('.pictures table').length).toBeGreaterThanOrEqual(4);
   }, 30_000);
 
   it('charts only the windows given, at most three, and says so', async () => {
