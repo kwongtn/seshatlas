@@ -29,3 +29,23 @@ Estimate vs the real derive (`reference.test.ts`, E7 block; measured / low / poi
 - The stopgap `budget.ts` is now far too careful (a 20-year case with 2+ variants drops four pillar questions that cost about 50 ms each). Changing it changes results, and `budget.test.ts` pins it: the orchestrator's call.
 - Not done: ASC/MC/Moon from half the calls (even signs direct, odd signs as the gaps); it would save about 0.7 s when the bound cannot skip them.
 - B2 (browser parity) not run here; it runs the same code.
+
+## F5: the question budget follows the measured costs (2026-11-12)
+`engine/budget.ts` now prices each question by what the E7 code spends and keeps questions cheapest first while each price fits what is left of `QUESTION_BUDGET_MS` (8,000 ms of measured laptop time; the old 15,000 was table units that ran about twice the measured time). Still a pure function of the pack, the hull, the group count and the settings (civil rules, places, schools, gender): no clock, no benchmark, byte-identical per `DeriveInput`.
+- Prices (ms, Apple M5, Node 24, one question alone then in groups): pillar 1.9 per year and group once its walk is cached (walk 0.3 per year plain, 41 with 真太阳时), 时辰 0.6, clock 1, 农历 30 + 5 per year, 起运 10 + 2.2 per year (variable part per gender), 生肖 0.6 (41 with 真太阳时, its own walk), Sun 39, ASC 35, MC 17, Moon 12 per year and (civil rule, place), Moon per civil rule. All linear within 10% from 2 to 60 years and in the groups.
+- The one non-linear thing is the cache: 400,000 weight holds four 20-year walks, one 60-year walk. Past that every pillar question walks every group again (5 solar groups, 20 years: 4.2 s for one question, 21 s for five), and the model charges the walk to each question then, once per group otherwise.
+- The dear four are priced in full though the planner's bound usually skips them: the bound depends on ranks the budget cannot know, and the cap has to hold without it.
+- `questionBudget(...)` returns `{ pack, skipped: [{ id, cost_ms, left_ms }], kept_ms }`; `affordablePack` is its `.pack`. `derive` sets the existing `questions_trimmed` flag (never set before) when something was left out. The ids and costs stay in `questionBudget` (tests, logs): `DeriveResult` has no field for a list.
+Wall time of the whole derive, no answers, golden pack, M5 with other agents running (best of 2; 24-group rows one run), seconds before (old budget) -> after:
+| Case (groups) | Before | After | Left out after |
+|---|---|---|---|
+| 20 y (1) | 0.41 | 0.47 | none |
+| 20 y, 3 schools (3) | 1.99 | 1.18 | none (the old budget dropped the pillar questions) |
+| 20 y, 2 civil x 3 schools (6) | 1.67 | 2.54 | none |
+| 20 y, 4 civil x 3 schools (12) | 2.93 | 4.96 | asc_sign, sun_state |
+| 20 y 真太阳时 (1) / 2 schools (2) | 1.44 / 1.66 | 1.93 / 3.99 | none |
+| 20 y 真太阳时, 5 places (5) | 2.98 | 6.38 | the five pillar questions |
+| 60 y (1) / 3 schools (3) | 4.34 / 2.04 | 1.11 / 3.37 | none / sun_state |
+| 60 y, 24 groups (4 shapes, one 真太阳时, one gender unknown) | 2.1 to 2.3 | 5.9 to 8.2 | nine: pillar x 4, yun_age, lunar_date, MC, ASC, Sun (4 civil x 3 schools x 2 places) |
+The old budget was cheaper in the large cases only because it asked 2 questions where the new asks 5; it was slower at 60 y x 1 because dropping the pillar questions made the dear ones scored. The worst case now ends at about the budget (model 6.6 s kept, measured 7.6 to 8.2 s: the model is 15 to 20% low there). Unbudgeted 60 y x 24 was not run (about 40 s non-solar by the prices, minutes with 真太阳时).
+Checks: whole core rectify suite green (one estimate test pinned the old skipped list and was rewritten, see mre-F5-status.md); B2 derive parity 6 of 6 in Chromium (its cases never reach the budget, so no result byte can differ there); Biome and `tsc` clean.

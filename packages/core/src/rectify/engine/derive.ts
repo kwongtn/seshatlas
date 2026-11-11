@@ -443,6 +443,8 @@ export async function derive(
     conflicts,
     next_questions: next.next,
     settle: next.settle,
+    // The budget (budget.ts) left questions out: say so, so the screen can tell the person more come back with a smaller range.
+    ...(asked === inp.pack ? {} : { questions_trimmed: true }),
     unavailable,
     low_input: lowInput({ input: inp, items, cover, rangeDays: meter(0).days }),
     charts: { made: 0, skipped: 0 },

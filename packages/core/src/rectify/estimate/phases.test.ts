@@ -155,7 +155,7 @@ describe('countUnits: the question phase', () => {
     expect(u.question_angle_solves).toBe(12 * 7305);
   });
 
-  it('three schools over 20 years exceed the question budget: the pillar questions are not counted, as the derive leaves them out', () => {
+  it('three schools over 20 years fit the question budget: the pillar questions are counted (F5, budget.ts follows the E7 costs)', () => {
     const golden = { pack: goldenPack() };
     const schools = [
       school('a'),
@@ -164,15 +164,19 @@ describe('countUnits: the question phase', () => {
     ];
     const three = countUnits(args({ schools }, {}, golden));
     const one = countUnits(args({}, {}, golden));
-    // Three groups would triple the cheap work; the budget dropped the four pillar questions, so it is clearly less.
-    expect((three.question_segments as number) / (one.question_segments as number)).toBeLessThan(2);
-    // Over two years everything fits the budget again and the work is three times as much.
-    const short = { range: range('2005-01-01', '2006-12-31') };
-    const shortThree = countUnits(args({ ...short, schools }, {}, golden));
-    const shortOne = countUnits(args(short, {}, golden));
-    expect(
-      (shortThree.question_segments as number) / (shortOne.question_segments as number),
-    ).toBeGreaterThan(2.7);
+    // Every question fits, so three groups are three times the cheap work.
+    expect((three.question_segments as number) / (one.question_segments as number)).toBeGreaterThan(
+      2.7,
+    );
+  });
+
+  it('five 真太阳时 schools over 20 years exceed the question budget: the pillar questions are not counted, as the derive leaves them out', () => {
+    // Five walks of 95,000 segments do not fit the kernel cache, so each pillar question would walk every group again (budget.ts).
+    const golden = { pack: goldenPack() };
+    const solar = (id: string) => school(id, { true_solar_time: true });
+    const five = countUnits(args({ schools: ['a', 'b', 'c', 'd', 'e'].map(solar) }, {}, golden));
+    const one = countUnits(args({ schools: [solar('a')] }, {}, golden));
+    expect((five.question_segments as number) / (one.question_segments as number)).toBeLessThan(4);
   });
 
   it('the soft stage and a case with no range have no question phase', () => {
