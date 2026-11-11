@@ -73,6 +73,7 @@
   });
 
   const changes = $derived(preview?.changes);
+  const casesDetached = $derived(preview?.removed.cases_detached ?? 0);
   // With nothing to replace there is nothing to choose; the API still wants the field.
   const needsChoice = $derived(!!changes && changes.as_querent + changes.as_reader > 0);
   const replaceWith = $derived<'placeholder' | 'anonymous' | null>(
@@ -175,6 +176,12 @@
                 <li>{t('entities.purge.otherEntries', { count: changes.other_entities, stories: changes.stories })}</li>
               {/if}
               {#if changes.captions}<li>{t('entities.purge.captions', { count: changes.captions })}</li>{/if}
+              {#if casesDetached}
+                <li>
+                  {t('entities.purge.cases', { count: casesDetached })}
+                  {#if rewrites}{t('entities.purge.casesScrub')}{/if}
+                </li>
+              {/if}
             </ul>
             {#if changes.skipped_terms}
               <p class="meta">{t('entities.purge.skipped', { count: changes.skipped_terms })}</p>

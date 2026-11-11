@@ -291,6 +291,9 @@ export default {
   'entities.purge.otherEntries':
     '{count, plural, other {# 個其他條目}}會被修改（其中含{stories, plural, other {# 個故事}}）。',
   'entities.purge.captions': '{count, plural, other {# 條照片說明}}會被修改。',
+  'entities.purge.cases':
+    '{count, plural, other {# 個「反推出生時間」案例}}會保留，但不再關聯此人；其中儲存的舊出生記錄會被刪除。',
+  'entities.purge.casesScrub': '它們的標題、備註和事件備註也會被改寫。',
   'entities.purge.skipped': '{count, plural, other {# 個名字或別名}}也被其他條目使用，不會被改寫。',
   'entities.purge.replaceLegend': '當{name}是問卜者或占卜者時，顯示為',
   'entities.purge.placeholder': '佔位代碼：{code}',

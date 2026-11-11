@@ -311,6 +311,9 @@ export default {
   'entities.purge.otherEntries':
     '{count, plural, other {# 个其他条目}}会被修改（其中含{stories, plural, other {# 个故事}}）。',
   'entities.purge.captions': '{count, plural, other {# 条照片说明}}会被修改。',
+  'entities.purge.cases':
+    '{count, plural, other {# 个“反推出生时间”案例}}会保留，但不再关联此人；其中保存的旧出生记录会被删除。',
+  'entities.purge.casesScrub': '它们的标题、备注和事件备注也会被改写。',
   'entities.purge.skipped': '{count, plural, other {# 个名字或别名}}也被其他条目使用，不会被改写。',
   'entities.purge.replaceLegend': '当{name}是问卜者或占卜者时，显示为',
   'entities.purge.placeholder': '占位代码：{code}',

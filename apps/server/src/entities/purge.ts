@@ -45,6 +45,7 @@ import {
 } from '../db/schema.js';
 import type { Req } from '../http/request.js';
 import { reindexReading } from '../readings/store.js';
+import { applyCasePurge, type CasePurgePlan, planCasePurge } from '../rectify/purge.js';
 import { serverNow } from '../time.js';
 import { type TextScrubber, textScrubber } from './scrub.js';
 import { type EntityRow, ownEntity, reindexEntity } from './store.js';
@@ -81,6 +82,8 @@ interface Plan {
   reindexReadings: Set<string>;
   reindexEntities: Set<string>;
   files: { sha: string; ext: string }[];
+  /** MRE cases of the person: detached, and their own words scrubbed with the rest. */
+  cases: CasePurgePlan;
 }
 
 function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeScrub): Plan {
@@ -146,6 +149,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     reindexReadings: new Set(),
     reindexEntities: new Set(),
     files: [],
+    cases: planCasePurge(db, user, id, fix),
   };
   const mine = db.select({ id: readings.id }).from(readings).where(eq(readings.user_id, user));
   const touched = new Set<string>();
@@ -372,6 +376,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
         .where(and(eq(contextSnapshots.owner_type, 'entity'), eq(contextSnapshots.owner_id, id)))
         .get()?.n ?? 0,
     attachments: out.files.length,
+    cases_detached: out.cases.detached,
   };
   return out;
 }
@@ -447,6 +452,7 @@ export async function purgeEntity(
     deleteSnapshots(tx, { type: 'entity', id: row.id });
     clearChartCache(); // computed charts kept in memory hold the birth data too (ADR-0047)
     tx.delete(attachments).where(owned).run();
+    applyCasePurge(tx, p.cases); // before the row goes, so the link is cut by us and not only by ON DELETE SET NULL
     tx.run(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`); // rowid = entities.seq
     // Stories, aliases, links (both directions) and consent records go with the row (ON DELETE CASCADE).
     tx.delete(entities)

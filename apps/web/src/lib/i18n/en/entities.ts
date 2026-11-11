@@ -333,6 +333,9 @@ export default {
     '{count, plural, one {# other entry is} other {# other entries are}} edited ({stories, plural, one {# story} other {# stories}} among them).',
   'entities.purge.captions':
     '{count, plural, one {# photo caption is} other {# photo captions are}} edited.',
+  'entities.purge.cases':
+    '{count, plural, one {# Reverse engineer case is} other {# Reverse engineer cases are}} kept, but no longer linked to this person; a saved earlier birth record in them is dropped.',
+  'entities.purge.casesScrub': 'Their titles, notes and event notes are rewritten too.',
   'entities.purge.skipped':
     '{count, plural, one {# name or alias is} other {# names or aliases are}} also used by another entry and will not be rewritten.',
   'entities.purge.replaceLegend': 'Where {name} is the querent or reader, show them as',

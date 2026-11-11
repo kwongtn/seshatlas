@@ -247,6 +247,8 @@ const PurgeRemoved = z.object({
   consent_records: z.int().min(0),
   snapshots: z.int().min(0),
   attachments: z.int().min(0),
+  /** MRE cases kept but no longer linked to the person (live and trashed). Absent from older servers: read it as 0. */
+  cases_detached: z.int().min(0).optional(),
 });
 
 export const EntityPurgePreview = z.object({

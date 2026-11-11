@@ -227,6 +227,32 @@ describe('EntityPurgeDialog', () => {
     });
   });
 
+  it('says how many Reverse engineer cases are kept but detached, and that the scrub reaches them', async () => {
+    const user = userEvent.setup();
+    setup({
+      'POST /api/entities/:id/purge-preview': () => ({
+        ...preview(),
+        removed: { ...preview().removed, cases_detached: 2 },
+      }),
+    });
+    const d = within(dialog());
+    expect(
+      await d.findByText(/2 Reverse engineer cases are kept, but no longer linked to this person/),
+    ).toBeInTheDocument();
+    expect(
+      d.getByText(/Their titles, notes and event notes are rewritten too/),
+    ).toBeInTheDocument();
+    await user.click(d.getByRole('checkbox', { name: /Replace “@Alex Tan”/ }));
+    expect(d.queryByText(/Their titles, notes and event notes/)).not.toBeInTheDocument();
+  });
+
+  it('shows no row about cases when the field is absent or zero', async () => {
+    setup();
+    const d = within(dialog());
+    await d.findByText(/This will change/);
+    expect(d.queryByText(/Reverse engineer/)).not.toBeInTheDocument();
+  });
+
   it('shows a wrong id on the field and a restored entry as such', async () => {
     const user = userEvent.setup();
     let attempt = 0;
