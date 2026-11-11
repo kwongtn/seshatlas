@@ -9,7 +9,7 @@
 import { ASC_MAX_ABS_LAT, moonSignIntervals, signIntervals } from '../angles/index.js';
 import { lunarDateIntervals, yunAgeIntervals } from '../calendar/index.js';
 import { clockIntervals, variantSegments, weekdayIntervals } from '../civil/index.js';
-import { intersect, normalize, widen } from '../interval/index.js';
+import { complement, intersect, normalize, subtract, widen } from '../interval/index.js';
 import {
   hourBranchIntervals,
   pillarIntervals,
@@ -19,10 +19,11 @@ import {
 import { sunStateIntervals } from '../sun/index.js';
 import {
   type AnswerValue,
-  type HardPredicateFn,
+  type HardEvaluation,
   type HardPredicateSpec,
   type Interval,
   type IntervalSet,
+  type PillarSegment,
   PREDICATE_REQUIRES,
   PREDICATE_VALUE_KINDS,
   type Precision,
@@ -31,6 +32,7 @@ import {
   SUN_STATE_OPTIONS,
   type TzSegment,
 } from '../types.js';
+import type { KernelCache } from './cache.js';
 
 const MIN = 60_000;
 const DAY = 86_400_000;
@@ -174,14 +176,51 @@ function hull(space: IntervalSet): Interval | null {
 const refused = (spec: HardPredicateSpec, value: AnswerValue) =>
   new PredicateError('value_refused', `${spec.kind} does not take a ${value.kind} value`);
 
+const intervalWeight = (set: IntervalSet): number => Math.ceil(set.length / 4);
+const schoolKey = (s: SchoolConventions): string =>
+  `${s.late_zi_next_day ? 1 : 0}${s.true_solar_time ? 1 : 0}${s.year_divide}`;
+
+/**
+ * The Sun's state through the two thresholds it is made of. `light` is the time above `light_above_deg`, `dark` the time below
+ * `dark_below_deg`, `dawn_or_dusk` the time above the dark threshold and not above the light one (sun.ts), so the three states of a
+ * question cost two threshold searches instead of four. The pieces are the kernel's own results for `light` and `dark` with no
+ * margin; the last line is the kernel's last line. Tested equal to `sunStateIntervals` for every state, margin and latitude.
+ */
+function sunStateShared(
+  a: Parameters<typeof sunStateIntervals>[0],
+  cache: KernelCache,
+): IntervalSet {
+  const { range } = a;
+  if (range.end <= range.start) return [];
+  const piece = (state: 'light' | 'dark') =>
+    cache.memo(
+      `sun|${a.lat}|${a.lon}|${range.start}|${range.end}|${state}|${state === 'light' ? a.light_above_deg : a.dark_below_deg}`,
+      intervalWeight,
+      () => sunStateIntervals({ ...a, state, marginMin: 0 }),
+    );
+  let exact: IntervalSet;
+  if (a.state === 'light') exact = piece('light');
+  else if (a.state === 'dark') exact = piece('dark');
+  else exact = subtract(complement(piece('dark'), range), piece('light'));
+  return intersect(widen(exact, a.marginMin * 60_000), [range]);
+}
+
 /**
  * The instants of `ctx.space` where one answer holds. `ctx.margin` is already resolved (`resolveMargin`: 0 for `certain`, the pack
  * margin for `think_so`; a `guess` is never evaluated) and is in the unit of `MARGIN_UNITS[kind]`; the stated precision widens a
  * clock or date answer by half its width on each side, on top. Throws `PredicateError` for a value the predicate does not take, a
  * capability the context lacks, or a variant `inertReason` names; kernel `RangeError`s (a place whose zone has no segments, an
  * unreadable date) pass through.
+ *
+ * `cache` (E7) is the per-derive `KernelCache`: a pillar walk or a sun threshold already made for the same variant and range is
+ * reused. It never changes the result, only how often the kernels run; without one every call computes everything, as before.
  */
-export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
+export function evaluateHard(
+  value: AnswerValue,
+  spec: HardPredicateSpec,
+  ctx: PredicateContext,
+  cache?: KernelCache,
+): HardEvaluation {
   if (!acceptsValue(spec, value)) throw refused(spec, value);
   for (const need of PREDICATE_REQUIRES[spec.kind])
     if (!ctx.capabilities.has(need))
@@ -193,13 +232,20 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
   if (!range) return { kind: 'hard', intervals: [] };
   const { margin, place } = ctx;
   const civil = () => variantSegments(ctx.civil, place, ctx.segments, range);
-  const walk = (school: SchoolConventions = ctx.school) =>
-    pillarSegments({
-      range,
-      segs: civil(),
-      school,
-      ...(place ? { lon: place.lon } : {}),
-    });
+  const walkWeight = (w: readonly PillarSegment[]) => w.length;
+  // The key holds everything the walk reads: the civil rule, the place (its zone data and its longitude, which 真太阳时 reads),
+  // the school's three conventions and the range. The gender of the variant is not in it: a walk does not depend on it.
+  const walk = (school: SchoolConventions = ctx.school): readonly PillarSegment[] => {
+    const make = () =>
+      pillarSegments({ range, segs: civil(), school, ...(place ? { lon: place.lon } : {}) });
+    return cache
+      ? cache.memo(
+          `walk|${JSON.stringify(ctx.civil)}|${place?.id ?? '-'}|${place?.lon ?? '-'}|${ctx.segments.length}|${schoolKey(school)}|${range.start}|${range.end}`,
+          walkWeight,
+          make,
+        )
+      : make();
+  };
 
   let raw: IntervalSet;
   switch (spec.kind) {
@@ -225,9 +271,15 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
     }
     case 'yun_age': {
       if (!is(value, 'yun_age')) throw refused(spec, value);
-      const utc8: TzSegment[] = [{ from: range.start, to: range.end, offset_s: CHINA_S }];
+      const makeWalk = () => {
+        const utc8: TzSegment[] = [{ from: range.start, to: range.end, offset_s: CHINA_S }];
+        return pillarSegments({ range, segs: utc8, school: YUN_SCHOOL });
+      };
       raw = yunAgeIntervals({
-        segments: pillarSegments({ range, segs: utc8, school: YUN_SCHOOL }),
+        // The 节 walk of 起运 reads the range only (no civil rule, no place, no gender): every variant shares it.
+        segments: cache
+          ? cache.memo(`yun|${range.start}|${range.end}`, walkWeight, makeWalk)
+          : makeWalk(),
         gender: ctx.variant.gender,
         sect: spec.sect,
         years: value.years,
@@ -241,7 +293,7 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
       if (!is(value, 'choice') || !place) throw refused(spec, value);
       const state = SUN_STATE_OPTIONS.find((o) => o === value.option);
       if (!state) throw refused(spec, value);
-      raw = sunStateIntervals({
+      const sun = {
         lat: place.lat,
         lon: place.lon,
         range,
@@ -249,7 +301,8 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
         dark_below_deg: spec.dark_below_deg,
         light_above_deg: spec.light_above_deg,
         marginMin: margin,
-      });
+      };
+      raw = cache ? sunStateShared(sun, cache) : sunStateIntervals(sun);
       break;
     }
     case 'weekday': {
@@ -272,20 +325,35 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
     }
     case 'moon_sign': {
       if (!is(value, 'sign')) throw refused(spec, value);
-      raw = moonSignIntervals({ sign: value.sign, range, marginDeg: margin });
+      const moon = { sign: value.sign, range, marginDeg: margin };
+      raw = cache
+        ? cache.memo(
+            `moon|${moon.sign}|${range.start}|${range.end}|${margin}`,
+            intervalWeight,
+            () => moonSignIntervals(moon),
+          )
+        : moonSignIntervals(moon);
       break;
     }
     case 'asc_sign':
     case 'mc_sign': {
       if (!is(value, 'sign') || !place) throw refused(spec, value);
-      raw = signIntervals({
+      const angle = {
         body: spec.kind === 'asc_sign' ? 'asc' : 'mc',
         sign: value.sign,
         lat: place.lat,
         lon: place.lon,
         range,
         marginDeg: margin,
-      });
+      } as const;
+      // The angles do not read the civil rule or the school: variants of one place share the result.
+      raw = cache
+        ? cache.memo(
+            `${angle.body}|${angle.sign}|${angle.lat}|${angle.lon}|${range.start}|${range.end}|${margin}`,
+            intervalWeight,
+            () => signIntervals(angle),
+          )
+        : signIntervals(angle);
       break;
     }
     case 'clock_between': {
@@ -311,4 +379,4 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
     }
   }
   return { kind: 'hard', intervals: intersect(raw, ctx.space) };
-};
+}

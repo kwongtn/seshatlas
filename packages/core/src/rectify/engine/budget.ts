@@ -35,7 +35,11 @@ const probesOf = (spec: HardPredicateSpec, hullDays: number): number =>
  * The pack to hand to the question selector: the same pack when the phase fits `QUESTION_BUDGET_MS`, else without the dearest
  * questions (cost descending, ties by pack order) until it does. `variants` = (civil rule x school x place) groups still alive.
  */
-export function affordablePack(input: DeriveInput, hullMs: number, variants: number): QuestionPack {
+export function affordablePack(
+  input: Pick<DeriveInput, 'pack' | 'settings'>,
+  hullMs: number,
+  variants: number,
+): QuestionPack {
   const days = hullMs / DAY;
   const genders = input.settings.gender === 'unknown' ? 2 : 1;
   // The dearest school of the case decides: E3 evaluates every live variant.

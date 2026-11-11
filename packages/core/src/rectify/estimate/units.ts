@@ -12,9 +12,9 @@ import {
   PREDICATE_REQUIRES,
   type QuestionPack,
   RECTIFY_LIMITS,
-  type SUN_STATE_OPTIONS,
-  type UnitCounts,
 } from '../types.js';
+import { ascMcSolves, moonSolves, sunDayUnits, walkSegments } from './formulas.js';
+import { phaseUnits, type UnitCountsWithPhases } from './phases.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -24,9 +24,6 @@ const RANGE_PAD_MS = 26 * HOUR;
 /** Variants above this number get the `many_variants` note (contracts 7.3). */
 const MANY_VARIANTS = 12;
 
-/** Pillar boundaries of one walk: the day boundary and twelve 时辰 per day (13), twelve 节 and twelve 中气 per year (24, as the contract; the 中气 change no pillar). */
-const SEGMENTS_PER_DAY = 13;
-const SEGMENTS_PER_YEAR = 24;
 /**
  * A 真太阳时 boundary costs about this many ASC solves (K2a: three `HourAngle` readings, 11 to 14 us a segment against 3.5 us a
  * solve; both are astronomy-engine work, so the ratio moves less across devices than one to the closed-form civil walk, 190x).
@@ -35,20 +32,7 @@ const SEGMENTS_PER_YEAR = 24;
  */
 export const TRUE_SOLAR_SOLVES_PER_SEGMENT = 3;
 
-/** Pillar segments of one civil-clock walk over `days` days: 95,445 for 20 years (plan 6.3: "about 95,000"). */
-export const walkSegments = (days: number): number =>
-  Math.round(days * SEGMENTS_PER_DAY + (days / YEAR_DAYS) * SEGMENTS_PER_YEAR);
-
-/** Sun-state work in day units: `dawn_or_dusk` searches two thresholds (K0: about twice `light` or `dark`). */
-export const sunDayUnits = (days: number, state: (typeof SUN_STATE_OPTIONS)[number]): number =>
-  days * (state === 'dawn_or_dusk' ? 2 : 1);
-/** ASC or MC sign intervals: two edges a day, per place. */
-export const ascMcSolves = (days: number): number => days * 2;
-/**
- * Moon sign intervals: one solve a day. The contract counts half a solve a day (about the edges of one sign), but a Moon edge costs
- * about twice an ASC solve (K3: 28 ms for 268 bands in 20 years), so a day count keeps one `angle_solve_us` for all three kinds.
- */
-export const moonSolves = (days: number): number => days;
+export { ascMcSolves, moonSolves, sunDayUnits, walkSegments };
 
 export type CountArgs = {
   settings: CaseSettings;
@@ -137,26 +121,32 @@ function softUnits(a: CountArgs, notes: Set<string>) {
 
 type Note = Estimate['notes'][number];
 
-function analyse(a: CountArgs): { units: UnitCounts; notes: Note[] } {
+function analyse(a: CountArgs): { units: UnitCountsWithPhases; notes: Note[] } {
   const variants = variantsOf(a.settings); // throws RectifyRangeError VARIANTS_TOO_MANY
   const notes = new Set<string>();
   if (variants.length > MANY_VARIANTS) notes.add('many_variants');
   const hard = a.stage === 'hard' ? hardUnits(a, variants, notes) : HARD_ZERO;
   const soft = a.stage === 'soft' ? softUnits(a, notes) : { charts: 0, soft_units: 0 };
   return {
-    units: { ...hard, variants: Math.max(1, variants.length), ...soft },
+    units: {
+      ...hard,
+      variants: Math.max(1, variants.length),
+      ...soft,
+      ...phaseUnits(a, hard.days, variants),
+    },
     notes: EstimateNote.options.filter((n) => notes.has(n)),
   };
 }
 
 /**
- * Exact counts from the case (contracts 7.3), no kernel run. `days` is the civil days of the effective range (not multiplied by
+ * Exact counts from the case (contracts 7.3), no kernel run. The object also carries the optional counts of the question phase and
+ * the contradiction search (`PhaseUnits`, phases.ts, E7): `estimate` prices them, and strips them again from the `Estimate` it returns. `days` is the civil days of the effective range (not multiplied by
  * variants); `segments` is walks x segments per walk, and 0 when no answer needs the pillar kernel; `sun_days` counts day units of
  * the sun-state searches over all places; `angle_solves` counts the ASC, MC and Moon searches plus the hour-angle readings of 真太阳时
  * walks (`TRUE_SOLAR_SOLVES_PER_SEGMENT`); the soft stage re-runs none of the hard work.
  * Throws `RectifyRangeError` (`RANGE_OUT_OF_SPAN`, `VARIANTS_TOO_MANY`) like `effectiveRange` and `variantsOf`.
  */
-export function countUnits(a: CountArgs): UnitCounts {
+export function countUnits(a: CountArgs): UnitCountsWithPhases {
   return analyse(a).units;
 }
 

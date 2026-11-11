@@ -3,7 +3,7 @@
 // range it is given, so each chunk is evaluated over the chunk plus a pad (the reach of the margin, the stated precision and the kernel's
 // own look-around) and the result is cut back to the chunk. Chunk sizes come from a fixed cost table, never from a clock.
 import { intersect, normalize } from '../interval/index.js';
-import { evaluateHard } from '../predicates/index.js';
+import { evaluateHard, type KernelCache } from '../predicates/index.js';
 import {
   type AnswerValue,
   type HardPredicateKind,
@@ -113,10 +113,12 @@ export async function evaluateOver(a: {
   spec: HardPredicateSpec;
   ctx: PredicateContext;
   pace: Pacer;
+  /** The derive's shared kernel pieces (E7); the result is the same with or without it. */
+  cache?: KernelCache;
   /** Tests only: a smaller chunk than the cost table gives. */
   chunkDays?: number;
 }): Promise<IntervalSet> {
-  const { value, spec, ctx, pace } = a;
+  const { value, spec, ctx, pace, cache } = a;
   const space = ctx.space;
   const hull = hullOf(space);
   if (!hull) return [];
@@ -150,7 +152,7 @@ export async function evaluateOver(a: {
     };
     try {
       out.push(
-        ...intersect(evaluateHard(value, spec, { ...ctx, space: [cover] }).intervals, piece),
+        ...intersect(evaluateHard(value, spec, { ...ctx, space: [cover] }, cache).intervals, piece),
       );
     } catch (e) {
       if (e instanceof RangeError) throw new DeriveError('INPUT_INVALID', 'range');

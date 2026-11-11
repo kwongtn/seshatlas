@@ -2,7 +2,7 @@
 // evaluated alone over the start space of a variant (and cached), so a subset is a plain intersection. The finder may ask a few
 // thousand times; the kernels run once per (variant, answer, search range).
 import { intersect } from '../interval/index.js';
-import { inertReason } from '../predicates/index.js';
+import { inertReason, type KernelCache } from '../predicates/index.js';
 import type {
   AnswerKey,
   AnswersMap,
@@ -34,6 +34,8 @@ export class Feasibility {
     /** The margin an item prunes with in a variant (one rule, in the pipeline). */
     private readonly marginOf: (it: Item, c: Combo) => number,
     private readonly pace: Pacer,
+    /** The derive's shared kernel pieces (E7): the answers evaluated alone over the same start space share their walks. */
+    private readonly cache?: KernelCache,
   ) {}
 
   /** The variants a `widen` request tries on top of the case's own: the other civil rules, or every school preset of the pack. */
@@ -84,6 +86,7 @@ export class Feasibility {
       spec: it.spec,
       ctx: ctxOf(c, space, new Set(this.input.capabilities), margin, it.entry.precision),
       pace: this.pace,
+      ...(this.cache ? { cache: this.cache } : {}),
     });
     this.alone.set(key, out);
     return out;

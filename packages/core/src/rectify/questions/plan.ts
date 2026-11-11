@@ -6,10 +6,11 @@
 import { variantSegments } from '../civil/index.js';
 import { variantKey, variantsOf } from '../engine/variants.js';
 import { measure, union } from '../interval/index.js';
-import { evaluateHard, inertReason } from '../predicates/index.js';
+import { evaluateHard, inertReason, type KernelCache } from '../predicates/index.js';
 import {
   type DeriveInput,
   GAIN_EPSILON_BITS,
+  type HardPredicateSpec,
   type Interval,
   type IntervalSet,
   type IntervalSetByVariant,
@@ -20,6 +21,7 @@ import {
   type Question,
   type QuestionId,
   type RunHooks,
+  SUN_STATE_OPTIONS,
   type VariantKey,
 } from '../types.js';
 import { answerCounts, appliesNow, rangeKnown } from './applies.js';
@@ -38,6 +40,47 @@ export interface QuestionArgs {
   input: DeriveInput;
   /** The feasible instants of each variant after the hard answers, keyed by `variantKey` (a missing key is an empty set). */
   feasible: IntervalSetByVariant;
+  /** The derive's shared kernel pieces (E7): the 60 probes of a pillar question walk the pillars once. The lists are the same without it. */
+  cache?: KernelCache;
+  /** Tests only: score every question, even one that cannot enter the first `n` (see `maxGainBits`). The lists are the same either way. */
+  exhaustive?: boolean;
+}
+
+/** What `analyse` is asked for: the next questions need no document question, the settle list needs nothing else. */
+interface Want {
+  /** How many next questions the caller keeps (the bound below prunes against the n-th best), or 0 when it keeps none. */
+  n: number;
+  next: boolean;
+  settle: boolean;
+}
+
+/** The questions whose probes make a search dear (the Sun, the angles, the Moon): scored last, and skipped when they cannot enter the first `n`. */
+const DEAR: ReadonlySet<string> = new Set(['sun_state', 'asc_sign', 'mc_sign', 'moon_sign']);
+/**
+ * Allowance on the bound, in bits (and, as a rank difference, in the comparison): kernel edges are whole milliseconds, so the cells of
+ * a partition can leave a gap of a few ms, and `Math.log2` may differ in the last digit. 0.05 bits is the smallest gain the engine
+ * reports (`GAIN_EPSILON_BITS`), far above both and about 3% of missing time.
+ */
+const BOUND_SLACK = GAIN_EPSILON_BITS;
+
+/**
+ * An upper bound on the information gain of a question, in bits, from the number of its probes alone, or null when there is none.
+ * The probes of these kinds cut the time of every variant into cells that together cover it (the twelve signs of a circle, the three
+ * Sun states, whatever the thresholds), so the cell sizes add up to at least |F| and the gain `log2|F| - sum p_o log2|F_o|` is at most
+ * the entropy of the cells, log2 of their number. A question with fewer probes than states (a pack that offers only some Sun states)
+ * has no such bound. The bound is only used to leave out a question that cannot be among the first `n` anyway.
+ */
+function maxGainBits(spec: HardPredicateSpec, probes: number): number | null {
+  switch (spec.kind) {
+    case 'sun_state':
+      return probes === SUN_STATE_OPTIONS.length ? Math.log2(probes) : null;
+    case 'asc_sign':
+    case 'mc_sign':
+    case 'moon_sign':
+      return Math.log2(probes);
+    default:
+      return null;
+  }
 }
 
 interface Scored {
@@ -60,10 +103,14 @@ interface Analysis {
 }
 
 /**
- * Scores every hard question that can be asked now. A generator that yields after each probe, so a runner can give the event loop
- * a turn between predicate calls (`planQuestions`); `selectNext` and `settleList` simply run it to the end.
+ * Scores the hard questions that can be asked now (`want` says which lists the caller keeps). A generator that yields after each
+ * predicate call, so a runner can give the event loop a turn between calls (`planQuestions`); `selectNext` and `settleList` simply run
+ * it to the end. Cheap questions are scored first; a dear one (`DEAR`) that cannot reach the n-th best rank is not scored at all.
  */
-function* analyse({ input, feasible }: QuestionArgs): Generator<void, Analysis> {
+function* analyse(
+  { input, feasible, cache, exhaustive }: QuestionArgs,
+  want: Want,
+): Generator<void, Analysis> {
   const { settings, answers, pack } = input;
   const view = { settings, answers };
   const sets = variantsOf(settings).map((v) => ({ v, set: feasible.get(variantKey(v)) ?? [] }));
@@ -105,16 +152,9 @@ function* analyse({ input, feasible }: QuestionArgs): Generator<void, Analysis> 
   const known = rangeKnown(view);
   const hard: Scored[] = [];
   const soft: Question[] = [];
-  for (const [index, q] of pack.questions.entries()) {
-    if ((counts.get(q.id) ?? 0) >= (q.repeat ?? 1) || !appliesNow(q, view)) continue;
-    const spec = q.predicate;
-    if (spec.kind === 'technique_rule') {
-      soft.push(q);
-      continue;
-    }
-    if (!PREDICATE_REQUIRES[spec.kind].every((c) => caps.has(c))) continue;
+  const scoredOf = (q: Question, index: number) => {
     const documents = q.category === 'documents';
-    const scored = (gain: number, rank: number, expected: Measure): Scored => ({
+    return (gain: number, rank: number, expected: Measure): Scored => ({
       id: q.id,
       index,
       documents,
@@ -124,14 +164,50 @@ function* analyse({ input, feasible }: QuestionArgs): Generator<void, Analysis> 
       effort: q.effort,
       expected,
     });
+  };
+  const todo: { q: Question; index: number; spec: HardPredicateSpec; documents: boolean }[] = [];
+  for (const [index, q] of pack.questions.entries()) {
+    if ((counts.get(q.id) ?? 0) >= (q.repeat ?? 1) || !appliesNow(q, view)) continue;
+    const spec = q.predicate;
+    if (spec.kind === 'technique_rule') {
+      soft.push(q);
+      continue;
+    }
+    if (!PREDICATE_REQUIRES[spec.kind].every((c) => caps.has(c))) continue;
+    const documents = q.category === 'documents';
+    if (documents ? !want.settle : !want.next) continue;
     if (!known) {
       // No range, so no feasible time to cut: only a date question helps, cheapest first. The gain is not defined, so it
       // says 0 and the rank is the plain `reliability / effort`.
-      if (spec.kind === 'date_between') hard.push(scored(0, q.reliability / q.effort, from));
+      if (spec.kind === 'date_between')
+        hard.push(scoredOf(q, index)(0, q.reliability / q.effort, from));
       continue;
     }
     if (!hull) continue;
+    todo.push({ q, index, spec, documents });
+  }
+  // Cheap questions first, so the n-th best rank is known before the dear ones are reached (each group in pack order).
+  const dear = (t: (typeof todo)[number]) => DEAR.has(t.spec.kind);
+  const ordered = [...todo.filter((t) => !dear(t)), ...todo.filter(dear)];
 
+  /** The n-th best rank among the next-question candidates scored so far, or -Infinity while fewer than n are known. */
+  const nthRank = (): number => {
+    const n = Math.floor(want.n);
+    if (!(n >= 1)) return Number.NEGATIVE_INFINITY;
+    const ranks = hard.filter((h) => !h.documents).map((h) => h.rank);
+    return ranks.length < n
+      ? Number.NEGATIVE_INFINITY
+      : (ranks.sort((x, y) => y - x)[n - 1] as number);
+  };
+
+  for (const { q, index, spec, documents } of ordered) {
+    const probes = probesOf(q, spec, hull as Interval);
+    if (!exhaustive && !documents && dear({ q, index, spec, documents })) {
+      const bits = maxGainBits(spec, probes.length);
+      // Strictly below the n-th best rank even at the bound plus `BOUND_SLACK`: it cannot be among the first n, and a non-document
+      // question affects nothing else (`pickSettle` reads documents only, `pickNext` reads the first n of a non-empty list).
+      if (bits !== null && (q.reliability * (bits + BOUND_SLACK)) / q.effort < nthRank()) continue;
+    }
     const live: { set: IntervalSet; ctx: PredicateContext; inert: boolean; v: VariantKey }[] = [];
     for (const s of sets) {
       const ctx = s.set.length > 0 ? contextOf(s.v, s.set) : null;
@@ -146,14 +222,22 @@ function* analyse({ input, feasible }: QuestionArgs): Generator<void, Analysis> 
         live.push({ set: s.set, ctx, inert: inertReason(spec, ctx) !== null, v: s.v });
     }
     if (live.every((l) => l.inert)) continue;
+    // One variant at a time, so the pillar walk of a variant is made once for all its probes and the next questions reuse it.
+    // A variant the answer cannot prune (no place, polar Ascendant) keeps all of its time in every cell.
+    const results: IntervalSet[][] = [];
+    for (const l of live) {
+      const row: IntervalSet[] = [];
+      for (const value of probes) {
+        row.push(l.inert ? l.set : evaluateHard(value, spec, l.ctx, cache).intervals);
+        yield;
+      }
+      results.push(row);
+    }
     const cells: { size: number; m: Measure }[] = [];
-    for (const value of probesOf(q, spec, hull)) {
+    for (let p = 0; p < probes.length; p++) {
       let cell: IntervalSet = [];
-      // A variant the answer cannot prune (no place, polar Ascendant) keeps all of its time in every cell.
-      for (const l of live)
-        cell = union(cell, l.inert ? l.set : evaluateHard(value, spec, l.ctx).intervals);
+      for (const row of results) cell = union(cell, row[p] as IntervalSet);
       if (cell.length > 0) cells.push({ size: measure(cell), m: measureOf(cell, offsetAt) });
-      yield;
     }
     const sizes = cells.map((c) => c.size);
     const gain = informationGain(sizes, measure(all));
@@ -169,7 +253,7 @@ function* analyse({ input, feasible }: QuestionArgs): Generator<void, Analysis> 
     }
     const d = total > 0 ? Math.max(1, Math.round(days)) : 0;
     hard.push(
-      scored(gain, (q.reliability * gain) / q.effort, {
+      scoredOf(q, index)(gain, (q.reliability * gain) / q.effort, {
         total_ms: Math.round(total),
         windows: Math.round(windows),
         days: d,
@@ -225,10 +309,15 @@ const drain = <T>(g: Generator<void, T>): T => {
 
 /** The questions to ask next, best first: `rank = reliability x gain / effort`, ties by pack order. Documents never appear here. */
 export const selectNext = (a: QuestionArgs & { n: number }): NextQuestion[] =>
-  pickNext(drain(analyse(a)), a.n, a.input.settings.soft.enabled);
+  pickNext(
+    drain(analyse(a, { n: a.n, next: true, settle: false })),
+    a.n,
+    a.input.settings.soft.enabled,
+  );
 
 /** Document questions that would cut the feasible time (at least `GAIN_EPSILON_BITS`), best first: "what would settle it". */
-export const settleList = (a: QuestionArgs): QuestionId[] => pickSettle(drain(analyse(a)));
+export const settleList = (a: QuestionArgs): QuestionId[] =>
+  pickSettle(drain(analyse(a, { n: 0, next: false, settle: true })));
 
 /**
  * `selectNext` and `settleList` in one pass (one evaluation of every probe instead of two), giving the event loop a turn through
@@ -238,7 +327,8 @@ export async function planQuestions(
   a: QuestionArgs & { n?: number },
   hooks?: Pick<RunHooks, 'checkpoint'>,
 ): Promise<{ next: NextQuestion[]; settle: QuestionId[] }> {
-  const g = analyse(a);
+  const n = a.n ?? a.input.limits.next_questions;
+  const g = analyse(a, { n, next: true, settle: true });
   for (;;) {
     const r = g.next();
     if (r.done)

@@ -8,6 +8,15 @@ export {
 export { measureChartMs } from './chart-benchmark.js';
 export { estimate, levelOf } from './estimate.js';
 export {
+  ANSWERED_HULL_SHARE,
+  baseUnitsOf,
+  LUNAR_FIXED_SEGMENTS,
+  type PhaseUnits,
+  QUESTION_WALKS,
+  type UnitCountsWithPhases,
+  YUN_FIXED_SEGMENTS,
+} from './phases.js';
+export {
   type CountArgs,
   countUnits,
   estimateNotes,

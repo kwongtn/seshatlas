@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answered, clock, settingsOf, testPack, yearPillar } from '../engine/e2a.fixtures.js';
 import { RectifyRangeError } from '../engine/limits.js';
 import { type AnswerEntry, UnitCounts } from '../types.js';
+import { baseUnitsOf } from './phases.js';
 import { type CountArgs, countUnits, estimateNotes } from './units.js';
 
 const range = (from: string, to: string) => ({ from, to, entered_as: 'solar' as const });
@@ -32,7 +33,8 @@ const TEN_YEARS = { days: 3653, segments: 47_729 };
 describe('countUnits, the hard stage', () => {
   it('counts a pillar walk of the range: about 95,000 segments for 20 years (plan 6.3)', () => {
     const u = countUnits(args({}, { year_pillar: answered(yearPillar) }));
-    expect(u).toEqual({
+    // The hard-stage counts are exact; the object also carries the optional question-phase counts (phases.test.ts).
+    expect(baseUnitsOf(u)).toEqual({
       ...TEN_YEARS,
       variants: 1,
       sun_days: 0,
@@ -45,7 +47,7 @@ describe('countUnits, the hard stage', () => {
     );
     expect(twenty.days).toBe(7305);
     expect(twenty.segments).toBe(95_445);
-    expect(UnitCounts.parse(twenty)).toEqual(twenty);
+    expect(UnitCounts.parse(baseUnitsOf(twenty))).toEqual(baseUnitsOf(twenty));
   });
 
   it('walks only when an answer needs the pillar kernel', () => {

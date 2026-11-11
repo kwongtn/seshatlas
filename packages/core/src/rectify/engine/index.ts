@@ -5,7 +5,7 @@ export {
   liveAnswers,
   requiredCapabilities,
 } from './capabilities.js';
-export { derive } from './derive.js';
+export { type DeriveOptions, derive } from './derive.js';
 export { DeriveError } from './error.js';
 export { canonicalJson, deriveInputHash } from './hash.js';
 export { buildDeriveInput } from './input.js';

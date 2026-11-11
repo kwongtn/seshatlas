@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { moonSignIntervals, signIntervals } from '../angles/index.js';
 import { buildTzSegments, variantSegments } from '../civil/index.js';
 import { activeHardQuestions } from '../engine/capabilities.js';
+import { derive } from '../engine/derive.js';
 import {
   answered,
   hardQuestion,
@@ -12,14 +13,22 @@ import {
   testPack,
   yearPillar,
 } from '../engine/e2a.fixtures.js';
+import { buildDeriveInput } from '../engine/input.js';
 import { effectiveRange } from '../engine/range.js';
 import { variantsOf } from '../engine/variants.js';
 import { pillarSegments } from '../pillars/index.js';
 import { sunStateIntervals } from '../sun/index.js';
 import {
+  degrade,
+  falseFact,
+  type GoldenPerson,
+  goldenPack,
+  goldenPeople,
+} from '../testing/golden.js';
+import {
   type AnswersMap,
   type Benchmark,
-  type CaseSettings,
+  CaseSettings,
   type Place,
   PREDICATE_REQUIRES,
   type SchoolVariant,
@@ -27,6 +36,7 @@ import {
 } from '../types.js';
 import { runBenchmark } from './benchmark.js';
 import { estimate } from './estimate.js';
+import { baseUnitsOf } from './phases.js';
 import { countUnits, TRUE_SOLAR_SOLVES_PER_SEGMENT } from './units.js';
 
 const now = () => performance.now();
@@ -240,7 +250,9 @@ describe('the estimator bars on 20 reference cases', { retry: 2, timeout: 120_00
   it('measured time lies inside [low, high] for at least 90% of them and always within 3x of the range', () => {
     const rows = CASES.map((c) => {
       const { settings, run } = prepare(c);
-      const units = countUnits({ settings, answers: c.answers, pack, stage: 'hard' });
+      // The hard stage only: what is measured here is the kernel workload of the answers. The question phase and the contradiction
+      // search that `countUnits` also counts (E7) are measured against the real derive in phases.test.ts.
+      const units = baseUnitsOf(countUnits({ settings, answers: c.answers, pack, stage: 'hard' }));
       const e = estimate({ units, bench });
       const measured = Math.min(time(run), time(run), time(run));
       return { name: c.name, measured, low: e.low_ms, point: e.point_ms, high: e.high_ms };
@@ -276,5 +288,130 @@ describe('the estimator bars on 20 reference cases', { retry: 2, timeout: 120_00
     const ratio = extra / (count(solar).angle_solves * bench.costs.angle_solve_us);
     expect(ratio).toBeGreaterThan(0.5);
     expect(ratio).toBeLessThan(2);
+  });
+});
+
+// ---- E7: the whole derive (question phase and contradiction search included) against the estimate -----------------------------------
+// R3's bars above time the kernels the answers need. A derive also asks "what next" and, when nothing survives, searches for the
+// contradiction; the 20-year case with no answers took 5 s and was estimated at 14 ms. These cases run the real `derive` and hold
+// the estimate to the bars of contracts 7.3: the measured time within a factor of 3 of [low, high], and inside it where the case is
+// the usual one. Same machine, same process, same warm kernels as the benchmark.
+describe('E7: the estimate counts the question phase and the contradiction search', {
+  retry: 2,
+  timeout: 120_000,
+}, () => {
+  const people = goldenPeople(6);
+  const person = people[1] as GoldenPerson; // Shanghai
+  const golden = goldenPack();
+  const tzOf = (p: GoldenPerson) => ({
+    source: { kind: 'server' as const },
+    places: { p1: buildTzSegments(p.place.tz, Date.UTC(1899, 11, 1), Date.UTC(2031, 5, 1)) },
+  });
+  const make = (
+    from: string,
+    to: string,
+    keys: readonly string[],
+    over: Record<string, unknown> = {},
+    wrongWeekday = false,
+  ) => {
+    const answers = degrade(person, keys);
+    if (wrongWeekday) {
+      const f = falseFact(person);
+      answers[f.key] = f.entry;
+    }
+    const settings = CaseSettings.parse({
+      range: { from, to, entered_as: 'solar' },
+      places: [person.place],
+      gender: person.gender,
+      ...over,
+    });
+    return {
+      settings,
+      answers,
+      input: buildDeriveInput({
+        stage: 'hard',
+        runner: 'browser-worker',
+        settings,
+        answers,
+        pack: golden,
+        tz: tzOf(person),
+      }),
+    };
+  };
+  const THREE_SCHOOLS = [
+    { id: 'a', late_zi_next_day: true, true_solar_time: false, year_divide: 'lichun' },
+    { id: 'b', late_zi_next_day: false, true_solar_time: false, year_divide: 'lunar_new_year' },
+    { id: 'c', late_zi_next_day: true, true_solar_time: false, year_divide: 'lichun' },
+  ];
+  const REFERENCE = [
+    {
+      name: '20 years, no answers (5 s before E7)',
+      ...make('1990-01-01', '2009-12-31', []),
+    },
+    {
+      name: '10 years, a Sun and a Moon answer (the hull stays whole)',
+      ...make('1985-01-01', '1994-12-31', ['sun_state', 'moon_sign']),
+    },
+    {
+      name: '20 years, five answers and a wrong weekday (the contradiction search runs)',
+      ...make(
+        '1980-01-01',
+        '1999-12-31',
+        ['pillar_year', 'pillar_month', 'pillar_day', 'hour_branch', 'sun_state'],
+        {},
+        true,
+      ),
+    },
+    {
+      name: '20 years, three schools, no answers (the budget leaves the pillar questions out)',
+      ...make('1990-01-01', '2009-12-31', [], { schools: THREE_SCHOOLS }),
+    },
+    {
+      name: '5 years, a pillar answer (the hull shrinks to a year)',
+      ...make('1985-01-01', '1989-12-31', ['pillar_year']),
+    },
+  ];
+
+  it('the measured derive lies within a factor of 3 of [low, high] for the reference cases', async () => {
+    const b = runBenchmark({ runner: 'browser-worker', now });
+    const bench: Benchmark = { ...b, costs: { ...b.costs, startup_ms: 0 } };
+    const rows: { name: string; measured: number; low: number; point: number; high: number }[] = [];
+    for (const c of REFERENCE) {
+      await derive(c.input); // warm: the benchmark above is warm too
+      let measured = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < 2; i++) {
+        const t0 = now();
+        await derive(c.input);
+        measured = Math.min(measured, now() - t0);
+      }
+      const e = estimate({
+        units: countUnits({
+          settings: c.settings,
+          answers: c.answers,
+          pack: golden,
+          stage: 'hard',
+        }),
+        bench,
+      });
+      rows.push({ name: c.name, measured, low: e.low_ms, point: e.point_ms, high: e.high_ms });
+    }
+    console.table(
+      rows.map((r) => ({
+        name: r.name.slice(0, 48),
+        measured: +r.measured.toFixed(0),
+        low: +r.low.toFixed(0),
+        point: +r.point.toFixed(0),
+        high: +r.high.toFixed(0),
+        'measured/point': +(r.measured / r.point).toFixed(2),
+      })),
+    );
+    for (const r of rows) {
+      expect(r.measured, r.name).toBeGreaterThanOrEqual(r.low / 3);
+      expect(r.measured, r.name).toBeLessThanOrEqual(r.high * 3);
+    }
+    // The case the brief names: 5 s of question phase must not be estimated at tens of milliseconds any more.
+    const first = rows[0] as (typeof rows)[number];
+    expect(first.high).toBeGreaterThan(first.measured);
+    expect(first.point).toBeGreaterThan(first.measured / 3);
   });
 });

@@ -11,7 +11,7 @@ import {
   type SchoolConventions,
   type UnitCosts,
 } from '../types.js';
-import { ascMcSolves, moonSolves, sunDayUnits, walkSegments } from './units.js';
+import { ascMcSolves, moonSolves, sunDayUnits, walkSegments } from './formulas.js';
 
 /**
  * A soft unit (one technique, one event, one window) costs this many angle solves. shortcut: a guess until Z3 measures the real

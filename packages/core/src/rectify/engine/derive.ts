@@ -5,7 +5,13 @@
 import { variantSegments } from '../civil/index.js';
 import { findConflicts } from '../conflicts/index.js';
 import { normalize } from '../interval/index.js';
-import { acceptsValue, evaluateHard, inertReason, resolveMargin } from '../predicates/index.js';
+import {
+  acceptsValue,
+  evaluateHard,
+  inertReason,
+  KernelCache,
+  resolveMargin,
+} from '../predicates/index.js';
 import { planQuestions } from '../questions/index.js';
 import { measureOf, offsetAtFn } from '../questions/measure.js';
 import {
@@ -174,6 +180,14 @@ function skipOf(it: Item): Skip | null {
 }
 
 /**
+ * Tests only. `uncached` runs every kernel call alone (no `KernelCache`) and scores every question (no bound): the slow way, which
+ * must give the same bytes as the default. No runner passes it.
+ */
+export interface DeriveOptions {
+  uncached?: boolean;
+}
+
+/**
  * The derive. Throws `DeriveError` (`INPUT_INVALID` for an input that fails the schema, a range outside the span, too many variants
  * or zone data that does not cover the range); anything `hooks.checkpoint()` throws, such as `CANCELLED`, passes through unchanged.
  * `hooks.checkpoint()` is awaited at the start, at every phase boundary and at least every `CHECKPOINT_COST_MS` of estimated work.
@@ -181,6 +195,7 @@ function skipOf(it: Item): Skip | null {
 export async function derive(
   input: DeriveInput,
   hooks: RunHooks = NO_HOOKS,
+  options: DeriveOptions = {},
 ): Promise<DeriveResult> {
   const parsed = DeriveInput.safeParse(input);
   if (!parsed.success) throw new DeriveError('INPUT_INVALID', 'schema');
@@ -189,6 +204,9 @@ export async function derive(
   await pace.begin('prepare', 1);
 
   const caps = new Set(inp.capabilities);
+  // One cache for this derive and no other: the pillar walks and sun thresholds that several calls share (E7). It dies with the call.
+  const cache = options.uncached ? undefined : new KernelCache();
+  const shared = cache ? { cache } : { exhaustive: true };
   const combos = guarded(() => combosOf(inp.settings, inp.tz));
   // Only a mean-time rule and no place: there is no variant to search.
   if (combos.length === 0) throw new DeriveError('INPUT_INVALID', 'no_variants');
@@ -246,7 +264,7 @@ export async function derive(
         : [];
     });
     await pace.begin('questions', 1);
-    const planned = await planQuestions({ input: inp, feasible: new Map() }, hooks);
+    const planned = await planQuestions({ input: inp, feasible: new Map(), ...shared }, hooks);
     await pace.end();
     return {
       stage: 'hard',
@@ -341,6 +359,7 @@ export async function derive(
           spec: it.spec,
           ctx: ctxOf(c, space, caps, marginOf(it, c), it.entry.precision),
           pace,
+          ...(cache ? { cache } : {}),
         });
         spaces[ci] = out;
         twins.set(twinKey, { input: space, out });
@@ -381,7 +400,7 @@ export async function derive(
     rows.some((r) => r.answer === it.key && r.role === 'pruned'),
   );
   if (raw.length === 0 && pruning.length > 0) {
-    const feas = new Feasibility(inp, pruning, combos, startSpace, marginOf, pace);
+    const feas = new Feasibility(inp, pruning, combos, startSpace, marginOf, pace, cache);
     conflicts = await findConflicts(
       { answers: pruning.map((p) => p.key), feasible: (keys, widen) => feas.feasible(keys, widen) },
       hooks,
@@ -401,7 +420,7 @@ export async function derive(
     new Set(combos.map((c) => `${c.v.civil}|${c.v.school}|${c.v.place ?? '-'}`)).size,
   );
   const next = await planQuestions(
-    { input: asked === inp.pack ? inp : { ...inp, pack: asked }, feasible },
+    { input: asked === inp.pack ? inp : { ...inp, pack: asked }, feasible, ...shared },
     hooks,
   );
   await pace.end();
