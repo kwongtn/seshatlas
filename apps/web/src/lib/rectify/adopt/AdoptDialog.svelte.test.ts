@@ -262,6 +262,30 @@ describe('AdoptDialog', () => {
     expect(fake.callsTo('POST /api/rectify/cases/:id/adopt/undo')).toHaveLength(1);
   });
 
+  it('keeps the result and the typed code when the case props are set again (a case reload)', async () => {
+    const user = userEvent.setup();
+    const fake = api(exact);
+    const { rerender } = open();
+    await waitFor(() => expect(field('Time')).toHaveValue('11:00'));
+    const box = field('Type the code to replace the documented value');
+    await user.type(box, shortId(PERSON).slice(0, 4));
+    // The case store hands over a new view: the same id, read again.
+    await rerender({ entityId: PERSON });
+    expect(field('Type the code to replace the documented value')).toHaveValue(
+      shortId(PERSON).slice(0, 4),
+    );
+    await user.type(box, shortId(PERSON).slice(4));
+    await user.click(
+      within(dialog()).getByRole('button', { name: 'Replace the documented value' }),
+    );
+    expect(await within(dialog()).findByText(/^Adopted\./)).toBeInTheDocument();
+    await rerender({ entityId: PERSON });
+    await rerender({ entityId: PERSON, places: [KL] });
+    expect(within(dialog()).getByText(/^Adopted\./)).toBeInTheDocument();
+    expect(within(dialog()).queryByLabelText('Date')).toBeNull();
+    expect(fake.callsTo('GET /api/entities/:id')).toHaveLength(1);
+  });
+
   it('says when nothing is left to restore', async () => {
     const user = userEvent.setup();
     api(null, {

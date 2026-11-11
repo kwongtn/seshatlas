@@ -71,11 +71,18 @@
 
   let adoptOpen = $state(false);
   let adoptSpan = $state({ start: 0, end: 0 });
+  // The case is `open` again once restored, which would unmount the Restore part and its "Restored." line: keep it until the next Adopt.
+  let restored = $state(false);
   function adopt(w: TimeWindow) {
+    restored = false;
     adoptSpan = { start: w.start, end: w.end };
     adoptOpen = true;
   }
   const reload = () => void store.load();
+  function onrestored() {
+    restored = true;
+    reload();
+  }
 
   const dur = (ms: number) =>
     durationParts(ms)
@@ -174,10 +181,10 @@
         </p>
       {/if}
 
-      {#if c.status === 'adopted' && !adoptOpen}
-        <section class="part" aria-labelledby="done-h">
-          <h2 id="done-h">{t('rectify.cand.adopted.title')}</h2>
-          <AdoptRestore caseId={c.id} onrestored={reload} />
+      {#if (c.status === 'adopted' && !adoptOpen) || restored}
+        <section class="part" aria-labelledby={restored ? undefined : 'done-h'}>
+          {#if !restored}<h2 id="done-h">{t('rectify.cand.adopted.title')}</h2>{/if}
+          <AdoptRestore caseId={c.id} {onrestored} />
         </section>
       {/if}
 

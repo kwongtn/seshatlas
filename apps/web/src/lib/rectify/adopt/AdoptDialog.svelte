@@ -57,6 +57,9 @@
   const formId = `adopt-form-${uid}`;
   const wStart = $derived(span.start);
   const wEnd = $derived(span.end);
+  // `entityId` is a getter over the case: read directly in the open effect, every reload of the case would re-run it and wipe the
+  // result view. A derived only notifies when the id itself changes.
+  const entity = $derived(entityId);
 
   let ready = $state(false);
   void loadArea('rectifyAdopt').finally(() => (ready = true));
@@ -90,7 +93,7 @@
   // Every opening starts clean and reads the person again.
   $effect(() => {
     if (!open) return;
-    const id = entityId;
+    const id = entity;
     void wStart;
     void wEnd;
     untrack(() => {

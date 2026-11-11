@@ -145,7 +145,7 @@ interface Options {
 async function opened(o: Options = {}) {
   let selection = o.selection ?? null;
   let settings = o.settings ?? SETTINGS;
-  const status = o.status ?? 'open';
+  let status = o.status ?? 'open';
   const view = () =>
     caseView({
       settings,
@@ -181,6 +181,10 @@ async function opened(o: Options = {}) {
       },
       restore_revision: 1,
     }),
+    'POST /api/rectify/cases/:id/adopt/undo': () => {
+      status = 'open';
+      return { case: view(), entity_id: o.entity ?? eid(1), birth: null };
+    },
   });
   const store = new CaseStore(client, ID, { debounceMs: 0 });
   await store.load();
@@ -448,10 +452,35 @@ describe('adopt', () => {
     });
   });
 
+  it('keeps the dialog’s result view when the reload hands the screen a new case', async () => {
+    const user = userEvent.setup();
+    const { client } = await opened({ entity: eid(1) });
+    await user.click(rowOf(0).getByRole('button', { name: 'Adopt this window' }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(within(dialog).getByLabelText('Time')).toHaveValue('10:25'));
+    await user.click(within(dialog).getByRole('button', { name: 'Adopt this time' }));
+    await waitFor(() => expect(client.get).toHaveBeenCalledTimes(2));
+    expect(await within(dialog).findByText(/^Adopted\./)).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Time')).toBeNull();
+  });
+
   it('shows Restore for a case that is already adopted', async () => {
     await opened({ status: 'adopted', entity: eid(1) });
     expect(screen.getByRole('heading', { level: 2, name: 'Adopted' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Restore/ })).toBeInTheDocument();
+  });
+});
+
+describe('restore', () => {
+  it('keeps "Restored." on the screen after the reload makes the case open again', async () => {
+    const user = userEvent.setup();
+    const { client } = await opened({ status: 'adopted', entity: eid(1) });
+    await user.click(screen.getByRole('button', { name: 'Restore the previous value' }));
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    await waitFor(() => expect(client.get).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText(/^Restored\./)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Adopted' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Restore the previous value' })).toBeNull();
   });
 });
 

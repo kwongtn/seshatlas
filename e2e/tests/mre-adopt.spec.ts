@@ -21,7 +21,7 @@ const openDialog = async (page: Page) => {
   await page.getByRole('button', { name: 'Adopt this window' }).first().click();
   return dialogOf(page);
 };
-/** Waits for the write the server made (the screen's own confirmation is covered by the fixme below). */
+/** Waits for the write the server made. */
 const adoptedBirth = (diary: Diary, id: string) =>
   expect.poll(async () => (await readPerson(diary, id)).birth?.reliability).toBe('C');
 
@@ -149,8 +149,9 @@ test('Restore is a second step, and puts the documented value back as it was', a
 
   await restore.click();
   await page.getByRole('button', { name: 'Restore', exact: true }).click();
-  // the case is open again, so the Restore offer goes (its own "Restored." line goes with it: status finding 2)
+  // the case is open again, so the Restore offer goes; the confirmation stays on the screen
   await expect(restore).toBeHidden();
+  await expect(page.getByText(/^Restored\./)).toBeVisible();
   await expect.poll(async () => (await readPerson(diary, who.id)).birth?.time_known).toBe('exact');
   const back = (await readPerson(diary, who.id)).birth as NonNullable<PersonView['birth']>;
   expect(back).toMatchObject({ time_known: 'exact', datetime: DOCUMENTED.datetime });
@@ -158,11 +159,8 @@ test('Restore is a second step, and puts the documented value back as it was', a
   expect(back.source).toBeUndefined();
 });
 
-// KNOWN BUG, found by this spec (docs/handoffs/mre-T2-status.md, finding 1): after the adoption the case is reloaded, and AdoptDialog's
-// open effect reads the `entityId` prop (a getter over the case) directly, so it runs again: the person is read again and the result view
-// ("Adopted." with its own Restore) is wiped back to the form. The same happens when the run store records the civil-time source while the
-// dialog is open. Enable this test when AdoptDialog reads `entityId` through a `$derived`.
-test.fixme('the dialog shows the result of the adoption, with its own Restore', async ({
+// The result of the adoption stays in the dialog when the case is reloaded after it (T2 finding 1, fixed in F1).
+test('the dialog shows the result of the adoption, with its own Restore', async ({
   page,
   diary,
 }) => {
