@@ -193,11 +193,11 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
   if (!range) return { kind: 'hard', intervals: [] };
   const { margin, place } = ctx;
   const civil = () => variantSegments(ctx.civil, place, ctx.segments, range);
-  const walk = () =>
+  const walk = (school: SchoolConventions = ctx.school) =>
     pillarSegments({
       range,
       segs: civil(),
-      school: ctx.school,
+      school,
       ...(place ? { lon: place.lon } : {}),
     });
 
@@ -215,7 +215,12 @@ export const evaluateHard: HardPredicateFn = (value, spec, ctx) => {
     }
     case 'zodiac_animal': {
       if (!is(value, 'branch')) throw refused(spec, value);
-      raw = zodiacIntervals(walk(), value.branch, margin);
+      // A person says "I am a Dragon" by the 农历 year (正月初一 to the next), whatever the school's 年柱 divide.
+      raw = zodiacIntervals(
+        walk({ ...ctx.school, year_divide: 'lunar_new_year' }),
+        value.branch,
+        margin,
+      );
       break;
     }
     case 'yun_age': {

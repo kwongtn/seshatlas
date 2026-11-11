@@ -13,6 +13,7 @@ import { ascMc } from '../angles/index.js';
 import { buildTzSegments } from '../civil/index.js';
 import { contains, intersect, measure, subtract, union } from '../interval/index.js';
 import { BRANCHES, referencePillars, STEMS } from '../pillars/pillars.fixtures.js';
+import { goldenPeople } from '../testing/golden.js';
 import { intIn, mulberry32 } from '../testing/prng.js';
 import {
   type AnswerValue,
@@ -238,13 +239,16 @@ describe('hour_branch_in', () => {
 });
 
 describe('zodiac_animal', () => {
-  for (const s of [COMMON, NEW_YEAR])
-    it(`school ${s.id}: the branch of the production year pillar`, () => {
+  // The 生肖 is read on the 农历 year whatever the school's 年柱 divide, so the truth is the year pillar of the lunar_new_year reading.
+  const animalAt = (t: number, p: Spot, s: SchoolVariant) =>
+    ganzhi(pillarsAt(t, p, { ...s, year_divide: 'lunar_new_year' })[0] ?? '').branch;
+  for (const s of [COMMON, NEW_YEAR, SOLAR])
+    it(`school ${s.id}: the branch of the 农历 year`, () => {
       const [p, span] = WITH_SPAN[1] as [Spot, Interval];
       const next = mulberry32(3000);
       const ts = probes(next, span, 60);
       for (const branch of [0, 3, 7, 11, 5]) {
-        const holds = (t: number) => ganzhi(pillarsAt(t, p, s)[0] ?? '').branch === branch;
+        const holds = (t: number) => animalAt(t, p, s) === branch;
         const set = evalAt({ kind: 'branch', branch }, spec('zodiac_animal'), {
           place: p,
           span,
@@ -254,6 +258,47 @@ describe('zodiac_animal', () => {
         edgesTurn(set, holds, span);
       }
     });
+
+  it('between 立春 and 正月初一 the common school still gets the 农历-year animal', () => {
+    // 1988: 立春 is 4 February and 正月初一 is 17 February. The 年柱 is 戊辰 (Dragon) from 立春; the 农历 year is 丁卯 (Rabbit) until 17 Feb.
+    const [p, span] = WITH_SPAN[1] as [Spot, Interval];
+    const o = { place: p, span, school: COMMON };
+    const inGap = utc('1988-02-10T12:00:00+08:00');
+    expect(pillarsAt(inGap, p, COMMON)[0]).toBe('戊辰');
+    const rabbit = evalAt({ kind: 'branch', branch: 3 }, spec('zodiac_animal'), o);
+    const dragon = evalAt({ kind: 'branch', branch: 4 }, spec('zodiac_animal'), o);
+    expect(contains(rabbit, inGap)).toBe(true);
+    expect(contains(dragon, inGap)).toBe(false);
+    const eve = utc('1988-02-16T23:59:59+08:00');
+    const newYear = utc('1988-02-17T00:00:00+08:00');
+    expect(contains(rabbit, eve)).toBe(true);
+    expect(contains(rabbit, newYear)).toBe(false);
+    expect(contains(dragon, eve)).toBe(false);
+    expect(contains(dragon, newYear)).toBe(true);
+    // The year pillar itself keeps the school's 立春 divide.
+    const pillar = evalAt(
+      { kind: 'ganzhi', ganzhi: ganzhi('戊辰') },
+      spec('pillar_equals', { pillar: 'year' }),
+      o,
+    );
+    expect(contains(pillar, inGap)).toBe(true);
+  });
+
+  it('a golden person born in the gap: the true instant is in the interval of their own fact', () => {
+    const gap = goldenPeople(240).filter((g) => g.zodiac_gap);
+    expect(gap.length).toBeGreaterThanOrEqual(3);
+    for (const g of gap)
+      for (const s of [COMMON, NEW_YEAR]) {
+        const span: Interval = { start: g.instant - 45 * DAY, end: g.instant + 45 * DAY };
+        const p = { ...g.place, id: 'p1', name: g.place.name ?? g.label };
+        const set = evalAt(g.facts.zodiac_animal as AnswerValue, spec('zodiac_animal'), {
+          place: p,
+          span,
+          school: s,
+        });
+        expect(contains(set, g.instant), `${g.label} ${s.id}`).toBe(true);
+      }
+  });
 });
 
 // ------------------------------------------------------------------------------------------------ the civil clock
