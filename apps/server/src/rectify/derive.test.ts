@@ -18,7 +18,7 @@ import { type TestClient, type TestServer, testServer } from '../test/harness.js
 import { jobsOf } from './jobs.js';
 import { inputFor, people } from './runner.fixtures.js';
 
-const h = vi.hoisted(() => ({ fake: null as number | null }));
+const h = vi.hoisted(() => ({ fake: null as number | null, manySegments: false }));
 vi.mock('./estimate.js', async (orig) => {
   const real = await orig<typeof import('./estimate.js')>();
   return {
@@ -28,6 +28,22 @@ vi.mock('./estimate.js', async (orig) => {
         ? e
         : { ...e, point_ms: h.fake, low_ms: h.fake * 0.6, high_ms: h.fake * 2.5, level: 'run' };
     },
+  };
+});
+
+vi.mock('@seshatlas/core', async (orig) => {
+  const real = await orig<typeof import('@seshatlas/core')>();
+  return {
+    ...real,
+    // One zone name that has more offset changes than a route may return (no real zone does), for the bound of 2000.
+    buildTzSegments: (tz: string, from: number, to: number) =>
+      h.manySegments && tz === 'Test/Many'
+        ? Array.from({ length: 2001 }, (_, i) => ({
+            from: from + i,
+            to: from + i + 1,
+            offset_s: 0,
+          }))
+        : real.buildTzSegments(tz, from, to),
   };
 });
 
@@ -58,6 +74,7 @@ async function setup(env: Record<string, string> = {}) {
 }
 afterEach(() => {
   h.fake = null;
+  h.manySegments = false;
 });
 afterAll(async () => {
   while (servers.length) await servers.pop()?.close();
@@ -457,28 +474,34 @@ describe('time-zone segments', () => {
     expect(tz.data_version === null || tz.data_version.length <= 40).toBe(true);
   });
 
-  it('allows the padding past the measured span the browser asks for, and refuses more, a reversed range, an unknown zone', async () => {
+  it('allows the padded span the browser asks for (the whole-span search included), and refuses one day more, a reversed range, an unknown zone', async () => {
     const s = await setup();
     const c = s.client;
+    const q = (v: string) => c.get(`/api/rectify/tz-segments?${v}`);
     await c.ok<TzSegmentsView>(
       c.get('/api/rectify/tz-segments?tz=UTC&from=1899-03-01&to=1900-02-01'),
     );
     await c.ok<TzSegmentsView>(
       c.get('/api/rectify/tz-segments?tz=UTC&from=2030-06-01&to=2031-12-31'),
     );
-    const q = (v: string) => c.get(`/api/rectify/tz-segments?${v}`);
-    await problem(
-      await q('tz=UTC&from=1890-01-01&to=1900-02-01'),
-      422,
-      'VALIDATION_FAILED',
-      'RANGE_OUT_OF_SPAN',
-    );
-    await problem(
-      await q('tz=UTC&from=2030-01-01&to=2033-01-01'),
-      422,
-      'VALIDATION_FAILED',
-      'RANGE_OUT_OF_SPAN',
-    );
+    // The browser's request for the whole span 1900-01-01 to 2030-12-31: the search range is 14 h before and 12 h after it, and the
+    // zone data is asked for 400 days beyond that (T2 finding 3). Both edges are the last dates served.
+    const lo = '1898-11-26';
+    const hi = '2032-02-05';
+    const whole = await c.ok<TzSegmentsView>(q(`tz=America/New_York&from=${lo}&to=${hi}`));
+    expect(whole.segments.length).toBeGreaterThan(100);
+    expect(whole.segments.length).toBeLessThanOrEqual(2000);
+    expect(whole.segments[0]?.from).toBe(Date.parse(`${lo}T00:00:00Z`));
+    expect(whole.segments.at(-1)?.to).toBe(Date.parse(`${hi}T00:00:00Z`) + 86_400_000);
+    await c.ok<TzSegmentsView>(q(`tz=UTC&from=${lo}&to=${lo}`));
+    await c.ok<TzSegmentsView>(q(`tz=UTC&from=${hi}&to=${hi}`));
+    for (const v of [
+      'tz=UTC&from=1898-11-25&to=1900-02-01',
+      'tz=UTC&from=1890-01-01&to=1900-02-01',
+      'tz=UTC&from=2030-06-01&to=2032-02-06',
+      'tz=UTC&from=2030-01-01&to=2033-01-01',
+    ])
+      await problem(await q(v), 422, 'VALIDATION_FAILED', 'RANGE_OUT_OF_SPAN');
     await problem(
       await q('tz=UTC&from=1990-02-01&to=1990-01-01'),
       422,
@@ -491,6 +514,37 @@ describe('time-zone segments', () => {
       'VALIDATION_FAILED',
       'TZ_UNKNOWN',
     );
+    // dates only: a time of day is not a date
+    expect((await q('tz=UTC&from=1990-01-01T00:00:00Z&to=1990-02-01')).status).toBe(422);
+  });
+
+  it('keeps the bound of 2000 segments', async () => {
+    const s = await setup();
+    const c = s.client;
+    h.manySegments = true;
+    await problem(
+      await c.get('/api/rectify/tz-segments?tz=Test/Many&from=1990-01-01&to=1990-02-01'),
+      422,
+      'VALIDATION_FAILED',
+      'TOO_MANY_SEGMENTS',
+    );
+  });
+
+  it('the server runner’s own zone data reaches the first day of the span (a search that starts on 1900-01-01)', async () => {
+    const s = await setup();
+    const c = s.client;
+    const made = await create(c, {
+      title: 'Edge',
+      settings: {
+        range: { from: '1900-01-01', to: '1900-01-20', entered_as: 'solar' },
+        places: [PLACE],
+        gender: 'female',
+      },
+      answers: { weekday: weekday(3) },
+    });
+    const out = await c.ok<DeriveResponse>(derive(c, made.id));
+    if (out.mode !== 'inline') throw new Error(`expected inline, got ${out.mode}`);
+    expect(out.result.windows.length).toBeGreaterThan(0);
   });
 
   it('needs a session', async () => {

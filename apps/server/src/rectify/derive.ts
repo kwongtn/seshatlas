@@ -13,6 +13,7 @@ import {
   RECTIFY_LIMITS,
   RectifyRangeError,
   type TimeWindow,
+  TZ_PAD_DAYS,
   toOffsetTimestamp,
 } from '@seshatlas/core';
 import { and, count, eq, gte, isNull, lt } from 'drizzle-orm';
@@ -31,10 +32,15 @@ import { type CaseRow, caseRow, ownCase } from './store.js';
 import { serverDeriveInput, tzDataVersion } from './tz.js';
 
 const DAY = 86_400_000;
-/** The zone data may reach this far past the measured span: the web asks for the search range +- 400 days (R1, `TZ_PAD_DAYS`). */
-const TZ_PAD_DAYS = 400;
-const SPAN_LO = Date.parse(RECTIFY_LIMITS.span.from) - TZ_PAD_DAYS * DAY;
-const SPAN_HI = Date.parse(RECTIFY_LIMITS.span.to) + (TZ_PAD_DAYS + 1) * DAY;
+/**
+ * The zone data may reach this far past the measured span, on both sides: the browser asks for the search range +- `TZ_PAD_DAYS`, and the
+ * search range itself reaches up to 14 h before and 12 h after the span (`effectiveRange`), into the next civil day: one more day. So the
+ * whole-span search (1900-01-01 to 2030-12-31) asks for 1898-11-26 to 2032-02-05 and is served; one day further is `RANGE_OUT_OF_SPAN`.
+ */
+const TZ_PAD = (TZ_PAD_DAYS + 1) * DAY;
+/** First date served, and the end (exclusive) of the last date served: the instants the zone data may cover. */
+const SPAN_LO = Date.parse(RECTIFY_LIMITS.span.from) - TZ_PAD;
+const SPAN_HI = Date.parse(RECTIFY_LIMITS.span.to) + TZ_PAD + DAY;
 const MAX_TZ_SEGMENTS = 2000;
 /** What `Retry-After` says for the concurrency limits (a search is seconds long). */
 const RETRY_S = 5;

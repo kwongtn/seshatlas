@@ -218,6 +218,44 @@ test.describe('before a search', () => {
   });
 });
 
+test.describe('the whole span', () => {
+  test('the offer on Set-up runs to the end on the server’s zone data, 400 days past both edges (T2 finding 3)', async ({
+    page,
+    diary,
+  }) => {
+    test.setTimeout(120_000);
+    const made = await createCase(diary, {
+      title: 'Whole span offer',
+      settings: JANUARY,
+      answers: GOLDEN.darkOrLight,
+    });
+    const zone: string[] = [];
+    page.on('response', (r) => {
+      if (r.url().includes('/api/rectify/tz-segments')) {
+        const q = new URL(r.url()).searchParams;
+        zone.push(`${r.status()} ${q.get('from')} ${q.get('to')}`);
+      }
+    });
+    await openCase(page, made.id, 'setup');
+    await page
+      .getByRole('button', { name: 'Use the whole span, 1900-01-01 to 2030-12-31' })
+      .click();
+    await panel(page).getByRole('button', { name: 'Run it anyway' }).click();
+    await status(page, 'done', 90_000);
+
+    // The search range reaches 14 h before and 12 h after the span, and the data is asked for 400 days beyond that: the last dates
+    // the route serves. A 422 here used to send the browser to its own ICU (a "browser" source) for the very search it was offered.
+    expect(zone).toContain('200 1898-11-26 2032-02-05');
+    expect(zone.filter((z) => !z.startsWith('200 '))).toEqual([]);
+    await expect
+      .poll(async () => (await readCase(diary, made.id)).settings.tz_source?.kind)
+      .toBe('server');
+    await expect(
+      panel(page).getByText('The result is up to date (in this browser).'),
+    ).toBeVisible();
+  });
+});
+
 test.describe('while a search runs', () => {
   test('Cancel stops it, the earlier result stays and nothing is written', async ({
     page,

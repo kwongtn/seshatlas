@@ -19,6 +19,13 @@ const DAY = 24 * HOUR;
 const EAST_PAD = 14 * HOUR;
 const WEST_PAD = 12 * HOUR;
 
+/**
+ * How far beyond the search range the zone data is asked for (the browser runner's `tz-source.ts` and the server's `tz-segments` route
+ * share this one number). The engine clips its kernels' look-around (the widest is a 起运 walk, 45 days, plus a year-precision answer,
+ * 183 days, plus its margin) to the zone data it was given, so data that stops at the range would make the windows at its edge less exact.
+ */
+export const TZ_PAD_DAYS = 400;
+
 const dayMs = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
 
 /** The same month and day `years` earlier; 29 February becomes 28 February where that year has none. */

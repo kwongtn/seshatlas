@@ -10,6 +10,6 @@ export { DeriveError } from './error.js';
 export { canonicalJson, deriveInputHash } from './hash.js';
 export { buildDeriveInput } from './input.js';
 export { limitsOf, RectifyRangeError } from './limits.js';
-export { effectiveRange } from './range.js';
+export { effectiveRange, TZ_PAD_DAYS } from './range.js';
 export { runSoftStage, type SoftStageResult } from './soft-stage.js';
 export { variantKey, variantsOf } from './variants.js';

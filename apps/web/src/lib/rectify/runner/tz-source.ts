@@ -4,6 +4,7 @@ import {
   buildTzSegments,
   type CaseSettings,
   type Interval,
+  TZ_PAD_DAYS,
   type TzSegment,
   type TzSet,
   type TzSource,
@@ -12,12 +13,10 @@ import {
 import { call } from '../../api/client.svelte.js';
 
 const DAY = 86_400_000;
-/**
- * The zone data is requested this far beyond the search range. The engine clips its kernels' look-around (the widest is a 起运 walk,
- * 45 days, plus a year-precision answer, 183 days, plus its margin) to the zone data it was given, so data that stops at the range
- * would make the windows at the range's edge less exact. 400 days covers it.
- */
-export const TZ_PAD_DAYS = 400;
+
+/** The zone data is requested this far beyond the search range: the one number lives in core, where the server route reads it too. */
+export { TZ_PAD_DAYS };
+
 const SESSION_ENTRIES = 40;
 
 export type TzQuery = { tz: string; from: string; to: string };
