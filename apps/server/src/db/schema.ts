@@ -4,7 +4,13 @@
 // The FTS5 tables live in hand-written migrations (drizzle/0001_fts.sql, 0003_entities_fts.sql), since
 // Drizzle has no virtual tables.
 import type {
+  AnswersMap,
   Author,
+  CasePacks,
+  CaseRevisionSnapshot,
+  CaseSelection,
+  CaseSettings,
+  CaseSummaryCache,
   ChartRef,
   ContextSnapshot,
   EntityBirth,
@@ -786,4 +792,55 @@ export const oauthTokens = sqliteTable(
     revoked_ms: integer('revoked_ms'),
   },
   (t) => [index('oauth_tokens_client').on(t.client_id), index('oauth_tokens_grant').on(t.grant_id)],
+);
+
+// ---- MRE: reverse-engineer cases (docs/handoffs/mre-contracts.md section 5; migration 0012) ----
+
+export const rectificationCases = sqliteTable(
+  'rectification_cases',
+  {
+    id: text('id').primaryKey(),
+    user_id: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    /** Set null when the person is purged; the case is detached and its notes scrubbed (D4). */
+    entity_id: text('entity_id').references(() => entities.id, { onDelete: 'set null' }),
+    title: text('title').notNull(),
+    answers: json<AnswersMap>('answers').notNull(),
+    settings: json<CaseSettings>('settings').notNull(),
+    engine_version: text('engine_version').notNull(),
+    packs: json<CasePacks>('packs').notNull(),
+    selection: json<CaseSelection>('selection'),
+    notes: text('notes').notNull(),
+    status: text('status', { enum: ['open', 'adopted', 'archived'] }).notNull(),
+    summary: json<CaseSummaryCache>('summary'),
+    input_hash: text('input_hash'),
+    /** The newest revision number written for this case (0 = none). */
+    revision: integer('revision').notNull(),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+    /** Epoch ms of updated_at: the list order (RFC 3339 text with offsets does not sort by instant). */
+    updated_ms: integer('updated_ms').notNull(),
+    deleted_at: text('deleted_at'),
+  },
+  (t) => [
+    index('rectification_cases_user').on(t.user_id, t.updated_ms, t.id),
+    index('rectification_cases_entity').on(t.entity_id),
+    index('rectification_cases_deleted').on(t.deleted_at),
+  ],
+);
+
+export const rectificationCaseRevisions = sqliteTable(
+  'rectification_case_revisions',
+  {
+    id: text('id').primaryKey(),
+    case_id: text('case_id')
+      .notNull()
+      .references(() => rectificationCases.id, { onDelete: 'cascade' }),
+    revision: integer('revision').notNull(),
+    snapshot: json<CaseRevisionSnapshot>('snapshot').notNull(),
+    reason: text('reason', { enum: ['leave', 'manual', 'upgrade', 'adopt', 'before_restore'] }),
+    created_at: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('rectification_case_revisions_case').on(t.case_id, t.revision)],
 );
