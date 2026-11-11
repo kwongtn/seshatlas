@@ -164,6 +164,7 @@ export const TzSegmentsView = z.strictObject({
   /** The server's tz data version, if known. */
   data_version: z.string().max(40).nullable(),
 });
+export type TzSegmentsView = z.infer<typeof TzSegmentsView>;
 
 // ---- derive on the server
 
