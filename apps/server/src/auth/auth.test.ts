@@ -309,6 +309,9 @@ describe('every session route', () => {
       scope: 'tarot',
       version: '1.0.0',
       locale: 'en',
+      key: 'events#1',
+      revision: '1',
+      job: '0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e',
     };
     const checked: string[] = [];
     for (const r of routeEntries) {
