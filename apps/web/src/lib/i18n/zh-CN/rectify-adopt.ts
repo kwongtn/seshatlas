@@ -4,7 +4,7 @@ import type en from '../en/rectify-adopt.js';
 export default {
   'rectify.adopt.title': '采用这个时间段',
   'rectify.adopt.intro':
-    '这会把一个出生时间写入{name}的出生资料。按下底部的按钮之前，什么都不会写入。',
+    '此步骤把一个出生时间写入{name}的出生资料。按下底部的按钮之前，什么都不写入。',
   'rectify.adopt.loading': '正在读取这个人的出生资料…',
   'rectify.adopt.loadFailed': '无法读取这个人。请关闭后重试。',
   'rectify.adopt.noPerson':
@@ -20,7 +20,7 @@ export default {
   'rectify.adopt.timeOutside': '请选择时间段内的时间：从 {from} 到 {to}（不含）。',
 
   'rectify.adopt.placeTitle': '时区和地点',
-  'rectify.adopt.noPlace': '这个案例没有地点，所以不会写入时区或地点。',
+  'rectify.adopt.noPlace': '这个案例没有地点，所以不写入时区或地点。',
   'rectify.adopt.placePick': '案例中的地点',
   'rectify.adopt.placeUnnamed': '地点 {n}',
   'rectify.adopt.writeTz': '同时写入时区 {tz}',
@@ -28,11 +28,11 @@ export default {
   'rectify.adopt.writeLocation': '同时写入地点',
   'rectify.adopt.writeLocationHint': '写入它的名称和坐标。不勾选时，这个人的地点保持不变。',
 
-  'rectify.adopt.writes': '将要写入的内容',
+  'rectify.adopt.writes': '写入的内容',
   'rectify.adopt.w.datetime': '出生时间：{when}',
-  'rectify.adopt.w.tz.place': '时区：{tz}（来自你勾选的地点）',
+  'rectify.adopt.w.tz.place': '时区：{tz}（来自已勾选的地点）',
   'rectify.adopt.w.tz.kept': '时区：{tz}（这个人已有的时区）',
-  'rectify.adopt.w.tz.owner': '时区：{tz}（设置里你自己的时区，因为这个人还没有出生资料）',
+  'rectify.adopt.w.tz.owner': '时区：{tz}（设置里的时区，因为这个人还没有出生资料）',
   'rectify.adopt.w.location.place': '地点：{place}',
   'rectify.adopt.w.location.kept': '地点：不变（{place}）',
   'rectify.adopt.w.location.none': '地点：不写入',
@@ -40,16 +40,16 @@ export default {
   'rectify.adopt.w.reliability': '可靠度等级：C',
   'rectify.adopt.w.source': '来源：{source}',
   'rectify.adopt.current': '现有的内容',
-  'rectify.adopt.currentNone': '这个人没有出生资料，没有东西会被替换。',
+  'rectify.adopt.currentNone': '这个人没有出生资料，所以不替换任何东西。',
   'rectify.adopt.currentValue': '{when}，时间确定程度：{known}',
   'rectify.adopt.currentGrade': '等级 {grade}',
-  'rectify.adopt.kept': '原来的值会和这个案例一起保存，你可以恢复它。',
+  'rectify.adopt.kept': '原来的值与这个案例一起保存，可以恢复。',
   'rectify.adopt.tk.exact': '精确',
   'rectify.adopt.tk.approximate': '大约',
   'rectify.adopt.tk.date_only': '只有日期',
   'rectify.adopt.tk.unknown': '未知',
 
-  'rectify.adopt.documented': '这个人的出生资料有凭据，所以采用会替换一个有凭据的值。',
+  'rectify.adopt.documented': '这个人的出生资料有凭据，所以采用即替换一个有凭据的值。',
   'rectify.adopt.documentedExact': '时间被标记为精确。',
   'rectify.adopt.documentedGrade': '资料的等级是 {grade}。',
   'rectify.adopt.codeLead': '要继续，请输入这个代码：',
@@ -62,7 +62,7 @@ export default {
   'rectify.adopt.doneSource': '已写入的来源：{source}',
   'rectify.adopt.restore.button': '恢复原来的值',
   'rectify.adopt.restore.confirm':
-    '这会把这个人在采用之前的出生资料放回去。自那以后对出生资料所做的任何修改也会被覆盖。',
+    '此步骤把这个人在采用之前的出生资料放回去。自那以后对出生资料所做的任何修改也被覆盖。',
   'rectify.adopt.restore.yes': '恢复',
   'rectify.adopt.restore.no': '保留已采用的时间',
   'rectify.adopt.restore.done': '已恢复。这个人的出生资料回到了采用之前的样子。',
@@ -80,5 +80,5 @@ export default {
   'rectify.adopt.grade.XX': '日期存疑',
   'rectify.adopt.grade.rectified':
     '由“反推出生时间”写入：这是在时间段内选定的时间，不是实测的时间。',
-  'rectify.adopt.grade.kept': '修改出生资料时会保留这个等级和上面的来源。',
+  'rectify.adopt.grade.kept': '修改出生资料时，这个等级和上面的来源保持不变。',
 } satisfies Catalog<typeof en>;

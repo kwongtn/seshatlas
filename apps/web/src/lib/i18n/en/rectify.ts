@@ -5,7 +5,7 @@ export default {
   // Autosave status (SavedStatus). "Saving" is shown but not announced; "Saved" and the failure are.
   'rectify.saved.saving': 'Saving…',
   'rectify.saved.saved': 'Saved',
-  'rectify.saved.failed': 'Not saved. What you typed is still on this page.',
+  'rectify.saved.failed': 'Not saved. What was typed is still on this page.',
   'rectify.saved.retry': 'Try again',
 
   // The remaining-uncertainty meter (Meter).
@@ -26,14 +26,14 @@ export default {
   // What a result is and is not (CaveatNote).
   'rectify.caveat.title': 'What this can and cannot do',
   'rectify.caveat.windows':
-    'It narrows the possible birth times from the facts you give and lists windows of time, never one certain minute.',
+    'It narrows the possible birth times from the facts given and lists windows of time, never one certain minute.',
   'rectify.caveat.more': 'More about the limits',
   'rectify.caveat.place':
-    'It cannot find where someone was born. The place is something you enter, and it only narrows the search.',
+    'It cannot find where someone was born. The place is typed in, and it only narrows the search.',
   'rectify.caveat.memory':
     'A result is only as reliable as the answers. A wrong answer can remove the true time, so answers that cannot all be true together are named.',
   'rectify.caveat.civil':
-    'Clock rules of the past differ by place and year. You can try several, and each window says which one it assumes.',
+    'Clock rules of the past differ by place and year. Several can be tried, and each window says which one it assumes.',
 
   // The compute switch (U8 mounts it in Settings). Honest about what stays on the server.
   'rectify.compute.title': 'Heavy searches',
@@ -43,7 +43,7 @@ export default {
   'rectify.compute.available': 'Server compute is available.',
   'rectify.compute.unavailable': 'Server compute is not available here.',
   'rectify.compute.locked':
-    'The operator of this server has turned server compute off. Your choice is kept, but it has no effect until the operator turns it on.',
+    'The operator of this server has turned server compute off. The choice is kept, but it has no effect until the operator turns it on.',
   'rectify.compute.limit.seconds':
     'Each search may run up to {n, plural, one {# second} other {# seconds}} on the server.',
   'rectify.compute.limit.perDay':
@@ -51,7 +51,7 @@ export default {
   'rectify.compute.limit.concurrent':
     'At most {n, plural, one {# search} other {# searches}} at once.',
   'rectify.compute.privacy':
-    'A search in the browser sends nothing about itself to the server’s compute path or its logs. The saved case, with your answers and notes, lives on the server either way.',
+    'A search in the browser sends nothing about itself to the server’s compute path or its logs. The saved case, with its answers and notes, lives on the server either way.',
   // Settings: the questions come from a method pack, chosen in Method packs (U8, ComputeSection).
   'rectify.packs.pointer':
     'The questions come from the rectification pack. Choose the pack in use under Method packs.',

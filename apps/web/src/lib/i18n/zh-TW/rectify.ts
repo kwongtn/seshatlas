@@ -4,7 +4,7 @@
 export default {
   'rectify.saved.saving': '正在儲存…',
   'rectify.saved.saved': '已儲存',
-  'rectify.saved.failed': '未能儲存。你輸入的內容仍保留在此頁面。',
+  'rectify.saved.failed': '未能儲存。輸入的內容仍保留在此頁面。',
   'rectify.saved.retry': '重試',
   'rectify.meter.title': '可行時間',
   'rectify.meter.before': '之前',
@@ -21,13 +21,13 @@ export default {
   'rectify.meter.summaryOnly': '{windows}、{days}、{hours}。',
   'rectify.caveat.title': '它能做什麼，不能做什麼',
   'rectify.caveat.windows':
-    '它根據你提供的事實縮小可能的出生時間，列出的是時間窗，絕不是唯一確定的某一分鐘。',
+    '它根據所提供的事實縮小可能的出生時間，列出的是時間窗，絕不是唯一確定的某一分鐘。',
   'rectify.caveat.more': '更多關於侷限',
-  'rectify.caveat.place': '它無法找出一個人出生在哪裡。出生地由你填寫，只用來縮小搜尋範圍。',
+  'rectify.caveat.place': '它無法找出一個人出生在哪裡。出生地需自行填寫，只用來縮小搜尋範圍。',
   'rectify.caveat.memory':
     '結果只和回答一樣可靠。一個錯誤的回答可能把真正的時間排除掉，所以應用把無法同時成立的回答指出來。',
   'rectify.caveat.civil':
-    '各地、各年代的歷史時鐘規則並不相同。你可以試幾種，每個時間窗都會註明它採用哪一種。',
+    '各地、各年代的歷史時鐘規則並不相同。可以試幾種，每個時間窗都會註明它採用哪一種。',
   'rectify.compute.title': '大型搜尋',
   'rectify.compute.switch': '在伺服器上執行大型搜尋',
   'rectify.compute.hint':
@@ -35,12 +35,12 @@ export default {
   'rectify.compute.available': '此處可使用伺服器計算。',
   'rectify.compute.unavailable': '此處無法使用伺服器計算。',
   'rectify.compute.locked':
-    '這臺伺服器的運營者已關閉伺服器計算。你的選擇仍被保留，但在運營者重新開啟之前不起作用。',
+    '這臺伺服器的運營者已關閉伺服器計算。所作的選擇仍被保留，但在運營者重新開啟之前不起作用。',
   'rectify.compute.limit.seconds': '每次搜尋在伺服器上最長執行 {n} 秒。',
   'rectify.compute.limit.perDay': '每天最多 {n} 次伺服器搜尋。',
   'rectify.compute.limit.concurrent': '同一時間最多 {n} 次搜尋。',
   'rectify.compute.privacy':
-    '在瀏覽器中搜索時，搜尋本身的內容不傳送到伺服器的計算通道或其日誌。已儲存的案例（含你的回答和備註）無論如何都存放在伺服器上。',
+    '在瀏覽器中搜索時，搜尋本身的內容不傳送到伺服器的計算通道或其日誌。已儲存的案例（含回答和備註）無論如何都存放在伺服器上。',
   'rectify.packs.pointer': '問題來自反推出生時間的方法包。請在「方法包」中選擇目前使用的包。',
   'rectify.shell.back': '全部案例',
   'rectify.shell.tabs': '本案例的步驟',

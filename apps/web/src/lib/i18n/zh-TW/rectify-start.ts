@@ -3,7 +3,7 @@
 
 export default {
   'rectify.start.intro':
-    '出生時間反推是倒著算的。你提供手頭已有的事實，例如已排好的八字或紫微命盤、某份檔案、某一天、大概的時間或出生地，它會排除所有不可能符合這些事實的時間，剩下的以時間窗的形式列出。它無法找出一個人出生在哪裡：出生地由你填寫，只用來縮小搜尋範圍。它也無法給出唯一確定的某一分鐘。八字或紫微命盤只能分辨兩小時的時段，西方上升點大約分辨一到四小時；要更精細就需要更準確的事實，而精確到分鐘只有出生證明之類的檔案才能確定。所有回答都是可選的。',
+    '出生時間反推是倒著算的。它以手頭已有的事實為依據，例如已排好的八字或紫微命盤、某份檔案、某一天、大概的時間或出生地，排除所有不可能符合這些事實的時間，剩下的以時間窗的形式列出。它無法找出一個人出生在哪裡：出生地需自行填寫，只用來縮小搜尋範圍。它也無法給出唯一確定的某一分鐘。八字或紫微命盤只能分辨兩小時的時段，西方上升點大約分辨一到四小時；要更精細就需要更準確的事實，而精確到分鐘只有出生證明之類的檔案才能確定。所有回答都是可選的。',
   'rectify.start.new.title': '新建案例',
   'rectify.start.new.lead': '案例只需要一個標題，其餘都是可選的，之後可以再補充。',
   'rectify.start.new.titleLabel': '標題',
@@ -11,7 +11,7 @@ export default {
   'rectify.start.new.titleRequired': '請給案例起一個標題。',
   'rectify.start.new.person': '人物（可選）',
   'rectify.start.new.personHint':
-    '把案例關聯到你有記錄的某個人。除非你之後採用某個時間並確認，否則他的記錄不會被改動。',
+    '把案例關聯到有記錄的某個人。除非之後採用某個時間並確認，否則他的記錄不被改動。',
   'rectify.start.new.personChosen': '已關聯的人物',
   'rectify.start.new.submit': '建立案例',
   'rectify.start.list.title': '已儲存的案例',
@@ -22,7 +22,7 @@ export default {
   'rectify.start.list.trashResults': '垃圾桶中的案例',
   'rectify.start.list.count': '{count} 個案例',
   'rectify.start.list.emptyTitle': '還沒有案例',
-  'rectify.start.list.emptyBody': '在上方建立一個案例即可開始。內容會隨填隨存。',
+  'rectify.start.list.emptyBody': '在上方建立一個案例即可開始。內容隨填隨存。',
   'rectify.start.list.trashEmpty': '垃圾桶是空的',
   'rectify.start.list.trashEmptyBody': '移入垃圾桶的案例會留在這裡，可以還原。',
   'rectify.start.list.trashNote': '垃圾桶裡的案例可以還原。',

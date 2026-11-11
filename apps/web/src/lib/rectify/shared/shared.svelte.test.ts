@@ -52,7 +52,7 @@ describe('SavedStatus', () => {
       onretry,
     });
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent('Not saved. What you typed is still on this page.');
+    expect(alert).toHaveTextContent('Not saved. What was typed is still on this page.');
     expect(await axeViolations(container)).toEqual([]);
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(onretry).toHaveBeenCalledTimes(1);

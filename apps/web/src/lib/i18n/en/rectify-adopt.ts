@@ -4,7 +4,7 @@
 export default {
   'rectify.adopt.title': 'Adopt this window',
   'rectify.adopt.intro':
-    'This writes one birth time into the birth data of {name}. Nothing is written until you press the button at the bottom.',
+    'This writes one birth time into the birth data of {name}. Nothing is written until the button at the bottom is pressed.',
   'rectify.adopt.loading': 'Reading the birth data of the person…',
   'rectify.adopt.loadFailed': 'The person could not be read. Close this and try again.',
   'rectify.adopt.noPerson':
@@ -33,12 +33,12 @@ export default {
     'Its name and coordinates. Without the tick the place of the person stays as it is.',
 
   // What will be written, and what it replaces
-  'rectify.adopt.writes': 'What will be written',
+  'rectify.adopt.writes': 'What is written',
   'rectify.adopt.w.datetime': 'Birth time: {when}',
-  'rectify.adopt.w.tz.place': 'Time zone: {tz} (from the place you ticked)',
+  'rectify.adopt.w.tz.place': 'Time zone: {tz} (from the ticked place)',
   'rectify.adopt.w.tz.kept': 'Time zone: {tz} (the one the person already has)',
   'rectify.adopt.w.tz.owner':
-    'Time zone: {tz} (your own zone from Settings, because the person has no birth data yet)',
+    'Time zone: {tz} (the zone set in Settings, because the person has no birth data yet)',
   'rectify.adopt.w.location.place': 'Place: {place}',
   'rectify.adopt.w.location.kept': 'Place: unchanged ({place})',
   'rectify.adopt.w.location.none': 'Place: none written',
@@ -49,7 +49,7 @@ export default {
   'rectify.adopt.currentNone': 'The person has no birth data. Nothing is replaced.',
   'rectify.adopt.currentValue': '{when}, time known: {known}',
   'rectify.adopt.currentGrade': 'grade {grade}',
-  'rectify.adopt.kept': 'The previous value is kept with this case. You can restore it.',
+  'rectify.adopt.kept': 'The previous value is kept with this case and can be restored.',
   'rectify.adopt.tk.exact': 'exact',
   'rectify.adopt.tk.approximate': 'approximate',
   'rectify.adopt.tk.date_only': 'date only',

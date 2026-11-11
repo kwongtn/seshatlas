@@ -115,9 +115,9 @@ describe('AdoptDialog', () => {
     await waitFor(() => expect(field('Time')).toHaveValue('11:00'));
     expect(field('Date')).toHaveValue('2020-03-10');
     expect(field('Date')).toHaveFocus();
-    const writes = within(dialog()).getByRole('region', { name: 'What will be written' });
+    const writes = within(dialog()).getByRole('region', { name: 'What is written' });
     expect(writes).toHaveTextContent('Birth time: 2020-03-10T11:00:00+08:00');
-    expect(writes).toHaveTextContent('your own zone from Settings');
+    expect(writes).toHaveTextContent('the zone set in Settings');
     expect(writes).toHaveTextContent('approximate (never exact)');
     expect(writes).toHaveTextContent('Reliability grade: C');
     expect(writes).toHaveTextContent(
@@ -151,7 +151,7 @@ describe('AdoptDialog', () => {
     const fake = api({ ...approx, location: { name: 'Singapore', lat: 1.35, lon: 103.82 } });
     open([KL, MUMBAI]);
     await waitFor(() => expect(field('Time')).toHaveValue('11:00'));
-    const writes = () => within(dialog()).getByRole('region', { name: 'What will be written' });
+    const writes = () => within(dialog()).getByRole('region', { name: 'What is written' });
     expect(writes()).toHaveTextContent(
       'Time zone: Asia/Singapore (the one the person already has)',
     );
@@ -162,7 +162,7 @@ describe('AdoptDialog', () => {
     // The same instant, shown in the zone that will be written.
     await waitFor(() => expect(field('Time')).toHaveValue('08:30'));
     expect(writes()).toHaveTextContent('Birth time: 2020-03-10T08:30:00+05:30');
-    expect(writes()).toHaveTextContent('Time zone: Asia/Kolkata (from the place you ticked)');
+    expect(writes()).toHaveTextContent('Time zone: Asia/Kolkata (from the ticked place)');
     await user.click(within(dialog()).getByLabelText(/Also write the place/));
     expect(writes()).toHaveTextContent('Place: Mumbai (19.076, 72.8777)');
 

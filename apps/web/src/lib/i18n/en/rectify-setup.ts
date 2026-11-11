@@ -3,7 +3,7 @@
 export default {
   'rectify.setup.title': 'Set-up',
   'rectify.setup.lead':
-    'Everything on this page is optional. Each setting changes what is searched, and nothing is looked up for you.',
+    'Everything on this page is optional. Each setting changes what is searched, and nothing is looked up on its own.',
   'rectify.setup.loadFailed': 'This case could not be loaded.',
 
   // Date range
@@ -37,12 +37,12 @@ export default {
   'rectify.setup.range.over20':
     'This range is over {years} years. A longer range takes longer to search; the estimate is shown before anything runs.',
   'rectify.setup.range.over60':
-    'This range is over {years} years. The four pillars repeat about every 60 years, so one set of pillars can fit two different days. A search this long asks you to confirm first, whatever the estimate says.',
+    'This range is over {years} years. The four pillars repeat about every 60 years, so one set of pillars can fit two different days. A search this long asks for a confirmation first, whatever the estimate says.',
 
   // Places
   'rectify.setup.places.title': 'Places',
   'rectify.setup.places.lead':
-    'Up to {n} places where the birth may have happened. You type them: nothing is looked up from a name. A place matters only for answers about the sun and the angles, and for local mean time.',
+    'Up to {n} places where the birth may have happened. They are typed in: nothing is looked up from a name. A place matters only for answers about the sun and the angles, and for local mean time.',
   'rectify.setup.places.none':
     'No place is set. Clocks are then read as UTC+8, and questions about the sun and the angles are left out.',
   'rectify.setup.places.item': 'Place {n}',
@@ -74,7 +74,7 @@ export default {
   // Clock rules
   'rectify.setup.civil.title': 'Clock rules to try',
   'rectify.setup.civil.lead':
-    'The clock people read in the past may not match today’s time-zone data. Each rule you tick is searched, and every window says which one it assumes.',
+    'The clock people read in the past may not match today’s time-zone data. Each rule that is ticked is searched, and every window says which one it assumes.',
   'rectify.setup.civil.tz': 'The time-zone rule of the place on that date',
   'rectify.setup.civil.lmt': 'Local mean time (longitude × 4 minutes)',
   'rectify.setup.civil.lmtNeedsPlace':
@@ -90,7 +90,7 @@ export default {
   // Pillar conventions
   'rectify.setup.schools.title': 'Pillar conventions to try',
   'rectify.setup.schools.lead':
-    'Schools differ on a few points of the four pillars. Each convention you tick is searched, and every window says which one fits.',
+    'Schools differ on a few points of the four pillars. Each convention that is ticked is searched, and every window says which one fits.',
   'rectify.setup.schools.zi.next': 'late 子时 (23:00 to 24:00) belongs to the next day',
   'rectify.setup.schools.zi.same': 'late 子时 belongs to the same day',
   'rectify.setup.schools.solar.true': 'true solar time',
@@ -118,5 +118,5 @@ export default {
   'rectify.setup.runner.server': 'The server only',
   'rectify.setup.runner.offOperator':
     'Server compute is switched off by the operator of this server.',
-  'rectify.setup.runner.offPerson': 'Server compute is switched off in your Settings.',
+  'rectify.setup.runner.offPerson': 'Server compute is switched off in Settings.',
 } as const;

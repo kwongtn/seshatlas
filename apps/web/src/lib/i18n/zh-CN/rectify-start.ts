@@ -3,7 +3,7 @@ import type en from '../en/rectify-start.js';
 
 export default {
   'rectify.start.intro':
-    '出生时间反推是倒着算的。你提供手头已有的事实，例如已排好的八字或紫微命盘、某份文件、某一天、大概的时间或出生地，它会排除所有不可能符合这些事实的时间，剩下的以时间窗的形式列出。它无法找出一个人出生在哪里：出生地由你填写，只用来缩小搜索范围。它也无法给出唯一确定的某一分钟。八字或紫微命盘只能分辨两小时的时段，西方上升点大约分辨一到四小时；要更精细就需要更准确的事实，而精确到分钟只有出生证明之类的文件才能确定。所有回答都是可选的。',
+    '出生时间反推是倒着算的。它以手头已有的事实为依据，例如已排好的八字或紫微命盘、某份文件、某一天、大概的时间或出生地，排除所有不可能符合这些事实的时间，剩下的以时间窗的形式列出。它无法找出一个人出生在哪里：出生地需自行填写，只用来缩小搜索范围。它也无法给出唯一确定的某一分钟。八字或紫微命盘只能分辨两小时的时段，西方上升点大约分辨一到四小时；要更精细就需要更准确的事实，而精确到分钟只有出生证明之类的文件才能确定。所有回答都是可选的。',
 
   'rectify.start.new.title': '新建案例',
   'rectify.start.new.lead': '案例只需要一个标题，其余都是可选的，之后可以再补充。',
@@ -12,7 +12,7 @@ export default {
   'rectify.start.new.titleRequired': '请给案例起一个标题。',
   'rectify.start.new.person': '人物（可选）',
   'rectify.start.new.personHint':
-    '把案例关联到你有记录的某个人。除非你之后采用某个时间并确认，否则他的记录不会被改动。',
+    '把案例关联到有记录的某个人。除非之后采用某个时间并确认，否则他的记录不被改动。',
   'rectify.start.new.personChosen': '已关联的人物',
   'rectify.start.new.submit': '创建案例',
 
@@ -24,7 +24,7 @@ export default {
   'rectify.start.list.trashResults': '回收站中的案例',
   'rectify.start.list.count': '{count} 个案例',
   'rectify.start.list.emptyTitle': '还没有案例',
-  'rectify.start.list.emptyBody': '在上方创建一个案例即可开始。内容会随填随存。',
+  'rectify.start.list.emptyBody': '在上方创建一个案例即可开始。内容随填随存。',
   'rectify.start.list.trashEmpty': '回收站是空的',
   'rectify.start.list.trashEmptyBody': '移入回收站的案例会留在这里，可以还原。',
   'rectify.start.list.trashNote': '回收站里的案例可以还原。',

@@ -2,7 +2,7 @@
 // does not do, what a saved case holds, where its numbers came from. Nothing here says what a fact about a birth means.
 export default {
   'rectify.start.intro':
-    'Birth-time rectification works backwards. You give the facts you have, such as a printed 八字 or 紫微 chart, a document, a day, a rough time or a place, and it removes every time that cannot fit them. What is left is shown as windows of time. It cannot find where someone was born: the place is something you enter, and it only narrows the search. It cannot give one certain minute either. A 八字 or 紫微 chart tells apart spans of two hours and a Western Ascendant about one to four hours; finer than that needs more exact facts, and a minute is certain only from a document such as a birth certificate. Every answer is optional.',
+    'Birth-time rectification works backwards. It takes the facts at hand, such as a printed 八字 or 紫微 chart, a document, a day, a rough time or a place, and removes every time that cannot fit them. What is left is shown as windows of time. It cannot find where someone was born: the place is typed in, and it only narrows the search. It cannot give one certain minute either. A 八字 or 紫微 chart tells apart spans of two hours and a Western Ascendant about one to four hours; finer than that needs more exact facts, and a minute is certain only from a document such as a birth certificate. Every answer is optional.',
 
   // The new case form.
   'rectify.start.new.title': 'New case',
@@ -13,7 +13,7 @@ export default {
   'rectify.start.new.titleRequired': 'Give the case a title.',
   'rectify.start.new.person': 'Person (optional)',
   'rectify.start.new.personHint':
-    'Link the case to someone you keep a record of. Their record is not changed unless you adopt a time later and confirm it.',
+    'Link the case to a person who has a record. The record is not changed unless a time is adopted later and confirmed.',
   'rectify.start.new.personChosen': 'Linked person',
   'rectify.start.new.submit': 'Create case',
 
@@ -26,10 +26,10 @@ export default {
   'rectify.start.list.trashResults': 'Cases in the trash',
   'rectify.start.list.count': '{count, plural, one {# case} other {# cases}}',
   'rectify.start.list.emptyTitle': 'No cases yet',
-  'rectify.start.list.emptyBody': 'Create a case above to start. It is saved as you go.',
+  'rectify.start.list.emptyBody':
+    'Create a case above to start. Changes are saved as they are made.',
   'rectify.start.list.trashEmpty': 'The trash is empty',
-  'rectify.start.list.trashEmptyBody':
-    'A case you move to the trash waits here, and can be restored.',
+  'rectify.start.list.trashEmptyBody': 'A case moved to the trash waits here, and can be restored.',
   'rectify.start.list.trashNote': 'A case in the trash can be restored.',
 
   // One row.

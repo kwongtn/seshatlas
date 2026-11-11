@@ -109,7 +109,7 @@ describe('ComputeSection', () => {
     const toggle = await screen.findByRole('switch', { name: SWITCH });
     await user.click(toggle);
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Not saved. What you typed is still on this page.');
+    expect(alert).toHaveTextContent('Not saved. What was typed is still on this page.');
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     expect(settings.current?.compute).toBeUndefined();
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));

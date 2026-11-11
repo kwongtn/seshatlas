@@ -16,7 +16,7 @@ import { type CaseClient, CaseStore } from '../case/store.svelte.js';
 import SetupScreen from './SetupScreen.svelte';
 
 beforeAll(async () => {
-  await Promise.all([loadArea('rectify'), loadArea('rectifySetup')]);
+  await Promise.all([loadArea('rectify'), loadArea('rectifySetup'), loadArea('rectifySoft')]);
 });
 afterEach(() => {
   i18n.locale = 'en';
@@ -137,6 +137,8 @@ const saved = async (store: CaseStore) => {
   await store.flush();
   return store.case?.settings as CaseSettings;
 };
+// The soft switch also shows notes (the test pack has no techniques), so the range's own note is looked for inside its section.
+const rangeSection = () => within(screen.getByRole('region', { name: 'Date range' }));
 const setDate = (label: string, value: string) =>
   fireEvent.input(screen.getByLabelText(label), { target: { value } });
 
@@ -155,7 +157,7 @@ describe('the Set-up screen', () => {
       expect(screen.getByRole('heading', { level: 2, name: h })).toBeInTheDocument();
     expect(screen.getByLabelText('Latitude')).toHaveValue(3.139);
     expect(screen.getByRole('radio', { name: 'Female' })).toBeChecked();
-    expect(container.querySelector('[data-stub="soft-toggle"]')).not.toBeNull();
+    expect(screen.getByRole('group', { name: 'Soft techniques' })).toBeInTheDocument();
     expect(screen.getByText('No range is set.')).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 400)); // past every debounce
     expect(client.patch).not.toHaveBeenCalled();
@@ -192,16 +194,16 @@ describe('the date range', () => {
     expect(
       screen.getByText(/Searching .* \(solar dates\): 7,?305 days, about 20 years/),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('note')).toBeNull();
+    expect(rangeSection().queryByRole('note')).toBeNull();
   });
 
   it('warns over 20 and over 60 years without refusing', async () => {
     const { store } = await opened();
     await setDate('From', '1950-01-01');
     await setDate('To', '1975-01-01');
-    expect(screen.getByRole('note')).toHaveTextContent('over 20 years');
+    expect(rangeSection().getByRole('note')).toHaveTextContent('over 20 years');
     await setDate('To', '2015-01-01');
-    expect(screen.getByRole('note')).toHaveTextContent('over 60 years');
+    expect(rangeSection().getByRole('note')).toHaveTextContent('over 60 years');
     expect((await saved(store)).range?.to).toBe('2015-01-01');
   });
 
@@ -239,7 +241,7 @@ describe('the date range', () => {
       to: '2030-12-31',
       entered_as: 'solar',
     });
-    expect(screen.getByRole('note')).toHaveTextContent('over 60 years');
+    expect(rangeSection().getByRole('note')).toHaveTextContent('over 60 years');
     await userEvent.click(screen.getByRole('button', { name: 'Remove the range' }));
     expect((await saved(store)).range).toBeNull();
     expect(screen.getByLabelText('From')).toHaveValue('');
@@ -434,14 +436,14 @@ describe('where searches run', () => {
       capabilities: caps({ available: false, person_enabled: false }),
     });
     expect(
-      await screen.findByText('Server compute is switched off in your Settings.'),
+      await screen.findByText('Server compute is switched off in Settings.'),
     ).toBeInTheDocument();
     unmount();
     await opened({
       settings: { runner_order: ['browser-worker'] },
       capabilities: caps({ available: false, operator_enabled: false }),
     });
-    expect(screen.queryByText(/switched off (by the operator|in your Settings)/)).toBeNull();
+    expect(screen.queryByText(/switched off (by the operator|in Settings)/)).toBeNull();
   });
 });
 
