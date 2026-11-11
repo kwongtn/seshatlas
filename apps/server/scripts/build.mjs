@@ -26,6 +26,8 @@ const { metafile } = await build({
   entryPoints: {
     main: join(root, 'src/main.ts'),
     ...(existsSync(join(root, 'src/lib.ts')) ? { lib: join(root, 'src/lib.ts') } : {}),
+    // The Reverse engineer's job worker (worker_threads): runner.ts starts `rectify-worker.js` next to the bundle it runs in (ADR-0107).
+    'rectify-worker': join(root, 'src/rectify/worker.ts'),
   },
   outdir: dist,
   bundle: true,
