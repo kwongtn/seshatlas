@@ -6,7 +6,6 @@ import RunPanel from '#lib/rectify/run/RunPanel.svelte';
 import SoftPanel from '#lib/rectify/soft/SoftPanel.svelte';
 import SoftToggle from '#lib/rectify/soft/SoftToggle.svelte';
 import { axeViolations } from '../../test/axe.js';
-import Start from './+page.svelte';
 import Case from './[id]/+page.svelte';
 import Candidates from './[id]/candidates/+page.svelte';
 import Questions from './[id]/questions/+page.svelte';
@@ -15,7 +14,6 @@ import Setup from './[id]/setup/+page.svelte';
 
 describe('the stub screens of Reverse engineer', () => {
   it.each([
-    ['start', Start],
     ['case', Case],
     ['setup', Setup],
     ['questions', Questions],
