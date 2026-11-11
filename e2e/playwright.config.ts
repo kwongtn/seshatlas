@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Each test starts its own server on a free port with its own data dir (fixtures.ts), so tests run
 // fully in parallel. Global setup builds the web app once (skipped when E2E_SKIP_BUILD=1).
 const webkit = process.env.E2E_WEBKIT === '1';
+// Firefox is not part of the default run; MRE kernel parity (tests/mre-parity.spec.ts) is its one user: `E2E_FIREFOX=1 ... --project=firefox`.
+const firefox = process.env.E2E_FIREFOX === '1';
 
 export default defineConfig({
   testDir: './tests',
@@ -33,6 +35,14 @@ export default defineConfig({
           {
             name: 'webkit',
             use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 900 } },
+          },
+        ]
+      : []),
+    ...(firefox
+      ? [
+          {
+            name: 'firefox',
+            use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 900 } },
           },
         ]
       : []),
