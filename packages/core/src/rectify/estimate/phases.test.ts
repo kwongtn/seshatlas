@@ -89,7 +89,19 @@ describe('countUnits: the question phase', () => {
   it('the base counts are the same as before, and the extra fields are optional on a plain UnitCounts', () => {
     const u = countUnits(args({}, { year_pillar: answered(yearPillar) }));
     expect(UnitCounts.parse(baseUnitsOf(u)).segments).toBe(95_445);
-    expect(Object.keys(baseUnitsOf(u)).sort()).toEqual(Object.keys(UnitCounts.shape).sort());
+    // the base keys exactly; the five optional phase fields (ce0988f put them on UnitCounts) are stripped by baseUnitsOf
+    expect(Object.keys(baseUnitsOf(u)).sort()).toEqual([
+      'angle_solves',
+      'charts',
+      'days',
+      'segments',
+      'soft_units',
+      'sun_days',
+      'variants',
+    ]);
+    expect(Object.keys(UnitCounts.shape)).toEqual(
+      expect.arrayContaining(['question_segments', 'question_share', 'search_factor']),
+    );
   });
 
   it('a pruning answer shrinks the expected hull and brings the search; a guess, an ignored or a skipped answer does not', () => {
