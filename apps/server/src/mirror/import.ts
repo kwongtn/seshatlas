@@ -75,6 +75,7 @@ import { exists, safeJoin } from '../fs.js';
 import { installPackFiles } from '../packs/install.js';
 import { derivePlacement } from '../readings/adapter.js';
 import { entityRefs, reindexReading } from '../readings/store.js';
+import { type ParsedCase, parseCases, writeCases } from '../rectify/mirror.js';
 import { parseEntityFile } from './entity-file.js';
 import { fromYaml, MIRROR_SCHEMA, MirrorError, parseReadingFile } from './format.js';
 
@@ -198,6 +199,10 @@ export interface MirrorImportResult {
   entities: number;
   packs: { installed: string[]; unchanged: string[] };
   attachments: number;
+  /** MRE cases (ADR-0104). */
+  cases: number;
+  /** Things imported with a change, named by short id only (never a title). */
+  warnings: string[];
 }
 
 interface ParsedEntity {
@@ -303,10 +308,23 @@ export async function importMirror(app: AppContext, dir: string): Promise<Mirror
     }))
       if (!known.has(id))
         throw new MirrorError(`${r.file}: names entity ${id}, which is not in the mirror`);
+  const { cases, warnings } = parseCases(
+    await Promise.all(
+      (await markdownFiles(dir, 'cases')).map(async (file) => ({
+        file,
+        text: await readFile(join(dir, file), 'utf8'),
+      })),
+    ),
+    { purged, people: known },
+  );
   const user = prefs.user;
   if (
     !user &&
-    (parsed.length || people.length || records.attachments.length || records.export_records.length)
+    (parsed.length ||
+      people.length ||
+      cases.length ||
+      records.attachments.length ||
+      records.export_records.length)
   )
     throw new MirrorError('settings.yaml: records exist but there is no user');
 
@@ -397,7 +415,7 @@ export async function importMirror(app: AppContext, dir: string): Promise<Mirror
         ).snapshots,
       );
     }
-    writeRows(app, index, prefs, records, parsed, people, snapshots);
+    writeRows(app, index, prefs, records, parsed, people, snapshots, cases);
   } catch (e) {
     for (const path of created) await rm(path, { force: true });
     throw e;
@@ -408,6 +426,8 @@ export async function importMirror(app: AppContext, dir: string): Promise<Mirror
     entities: people.length,
     packs: { installed, unchanged },
     attachments: allAttachments.length,
+    cases: cases.length,
+    warnings,
   };
   app.log.info(result, 'mirror imported');
   return result;
@@ -522,6 +542,7 @@ function writeRows(
   parsed: ParsedReading[],
   people: ParsedEntity[],
   snapshots: ReadonlyMap<string, ContextSnapshot[]>,
+  cases: readonly ParsedCase[],
 ): void {
   app.db.transaction((tx) => {
     assertEmpty(tx); // again: setup may have run while files were read
@@ -566,6 +587,7 @@ function writeRows(
         { type: 'entity', id: e.front.id },
         snapshots.get(`entity:${e.front.id}`) ?? [],
       );
+    writeCases(tx, userId, cases); // after the entities: a case points at one
 
     for (const r of parsed) {
       const f = r.front;

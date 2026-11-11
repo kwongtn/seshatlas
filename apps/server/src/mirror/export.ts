@@ -42,6 +42,7 @@ import {
   users,
 } from '../db/schema.js';
 import { toReading } from '../readings/store.js';
+import { renderCaseFiles } from '../rectify/mirror.js';
 import { serverNow } from '../time.js';
 import {
   type EntityParts,
@@ -343,6 +344,7 @@ function render(app: AppContext, exportedAt: string): Rendered {
       `${paths.get(d.row.id)}.md`,
       renderEntityFile(entityFront(d.row, d.parts), d.parts, paths),
     );
+  for (const [path, text] of renderCaseFiles(app, paths)) files.set(path, text); // MRE cases (ADR-0104)
 
   const packRows = app.packs.all();
   const packList = packRows.map((r) => {
