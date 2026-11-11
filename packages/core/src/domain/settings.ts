@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { CARD_LANGUAGE_AUTO, DEFAULT_LOCALE_CHAIN } from '../i18n/i18n.js';
 import { AYANAMSAS, HOUSE_SYSTEMS } from '../providers/ephemeris.js';
+import { ComputePerson } from '../rectify/types.js';
 import { IanaTz, Locale, PackId, TemplateId, Timestamp } from './common.js';
 import { RedactionProfile } from './export.js';
 import { ReadingFilter } from './filter.js';
@@ -323,6 +324,11 @@ const settingsFields = {
   beginner_mode: z.boolean().optional(),
   /** When the first-run question about Beginner mode was answered; present means it is never asked again. */
   help_asked_at: Timestamp.optional(),
+  /**
+   * Server-side compute for the Reverse engineer (MRE contract section 8). Absent means `DEFAULT_COMPUTE_PERSON` (on); it is
+   * only effective while the operator allows it (`SESHATLAS_COMPUTE_SERVER_ENABLED`). Only the person sets it.
+   */
+  compute: ComputePerson.optional(),
 };
 
 /** `PUT /api/settings` (whole document). */

@@ -166,3 +166,19 @@ Then: open the site, run first-time setup (the setup code is in the container lo
 `SESHATLAS_SETUP_TOKEN_FILE`), check **About** (licence and source link), restart the container and confirm the data is
 still there, run "Back up now" and copy the archive off the host. If MCP is on, `docs/MCP-CLIENTS.md` has the connector
 checks.
+
+## Server-side compute for the Reverse engineer
+
+The Reverse engineer (birth-time rectification) computes in the browser by default. It can also run a search on the server,
+in one worker thread, which matters for a hosted service. These five variables bound that; unset means the default. A value
+that is not a number in range (or not `true`/`false`/`1`/`0`) stops the server at boot with the variable named.
+
+| Variable | Default | What |
+|---|---|---|
+| `SESHATLAS_COMPUTE_SERVER_ENABLED` | `true` | `false` switches server-side compute off for everyone. The person's own switch in Settings cannot turn it back on |
+| `SESHATLAS_COMPUTE_SERVER_MAX_JOB_SECONDS` | `60` | a search longer than this is refused up front or stopped (1 to 3600) |
+| `SESHATLAS_COMPUTE_SERVER_MAX_CONCURRENT` | `1` | searches running at once in the whole process (1 to 16) |
+| `SESHATLAS_COMPUTE_SERVER_PER_USER_CONCURRENT` | `1` | searches running at once for one person (1 to 8) |
+| `SESHATLAS_COMPUTE_SERVER_JOBS_PER_DAY` | `50` | searches one person may start per day (1 to 100000) |
+
+With the server switched off the browser runner still works; cases, packs and everything else are unaffected.

@@ -3,6 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  COMPUTE_ENV,
+  type ComputeOperator,
+  DEFAULT_COMPUTE_OPERATOR,
   DEFAULT_LOCALE_CHAIN,
   isValidTimeZone,
   Locale,
@@ -46,6 +49,8 @@ export interface Config {
   backupAgeRecipients: string[];
   /** Where the source of this running version is offered (`SESHATLAS_SOURCE_URL`, https; AGPL section 13); null = unset. */
   sourceUrl: string | null;
+  /** Server-side compute for the Reverse engineer (`SESHATLAS_COMPUTE_SERVER_*`, MRE contract section 8). */
+  compute: ComputeOperator;
 }
 
 export class ConfigError extends Error {
@@ -88,6 +93,12 @@ const SourceUrl = z
     }
   }, 'must not contain a user or password')
   .transform((s) => new URL(s).href);
+const Flag = z
+  .string()
+  .transform((v) => v.trim().toLowerCase())
+  .pipe(z.enum(['true', 'false', '1', '0']))
+  .transform((v) => v === 'true' || v === '1');
+const level = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 const Level = z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']);
 
 export function loadConfig(env: Source = process.env): Config {
@@ -178,6 +189,37 @@ export function loadConfig(env: Source = process.env): Config {
 
   const mcp = parseMcpConfig(env, problems);
 
+  const d = DEFAULT_COMPUTE_OPERATOR;
+  const compute: ComputeOperator = {
+    enabled: check(COMPUTE_ENV.enabled, Flag, env[COMPUTE_ENV.enabled], d.enabled),
+    max_job_seconds: check(
+      COMPUTE_ENV.max_job_seconds,
+      level(1, 3600),
+      env[COMPUTE_ENV.max_job_seconds],
+      d.max_job_seconds,
+    ),
+    max_concurrent: check(
+      COMPUTE_ENV.max_concurrent,
+      level(1, 16),
+      env[COMPUTE_ENV.max_concurrent],
+      d.max_concurrent,
+    ),
+    per_user: {
+      concurrent: check(
+        COMPUTE_ENV.per_user_concurrent,
+        level(1, 8),
+        env[COMPUTE_ENV.per_user_concurrent],
+        d.per_user.concurrent,
+      ),
+      jobs_per_day: check(
+        COMPUTE_ENV.jobs_per_day,
+        level(1, 100_000),
+        env[COMPUTE_ENV.jobs_per_day],
+        d.per_user.jobs_per_day,
+      ),
+    },
+  };
+
   if (problems.length) throw new ConfigError(`Invalid configuration:\n  ${problems.join('\n  ')}`);
   return {
     env: kind,
@@ -199,5 +241,6 @@ export function loadConfig(env: Source = process.env): Config {
     mcp,
     backupAgeRecipients,
     sourceUrl,
+    compute,
   };
 }
