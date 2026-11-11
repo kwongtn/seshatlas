@@ -176,6 +176,7 @@ export const DeriveRequest = z.strictObject({
   /** Offset segments resolved by the caller; the server resolves its own (`source: server`) when absent. */
   tz: TzSet.optional(),
 });
+export type DeriveRequest = z.input<typeof DeriveRequest>;
 export const JobView = z.strictObject({
   id: Id,
   case_id: Id,
@@ -203,6 +204,7 @@ export const EstimateQuery = z.strictObject({
   stage: DeriveStage.default('hard'),
   windows: z.coerce.number().int().min(0).max(RECTIFY_LIMITS.max_listed_windows).default(0),
 });
+export type EstimateQuery = z.input<typeof EstimateQuery>;
 
 // ---- the pack
 
@@ -212,6 +214,7 @@ export const RectifyPackView = z.strictObject({
   pack: QuestionPack.nullable(),
   installed: z.array(z.strictObject({ ref: PackRef, active: z.boolean() })),
 });
+export type RectifyPackView = z.infer<typeof RectifyPackView>;
 
 // ---- adopt
 
