@@ -160,7 +160,8 @@ describe('GET /api/rectify/capabilities', () => {
       'browser-worker': [...RUNNER_PROVIDES['browser-worker']],
       server: [...RUNNER_PROVIDES.server],
     });
-    expect(out.active_pack).toBeNull();
+    // E6 wired the pack in: the built-in question bank is the active one until the person picks another.
+    expect(out.active_pack).toBe('rectification-default@1.0.0');
   });
 
   it('drops the server runner when the person switches it off, and says who did', async () => {
