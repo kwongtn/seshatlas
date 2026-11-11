@@ -61,4 +61,8 @@ export default {
   'error.JOB_RUNNING': '已有備份正在進行，請等它完成。',
   'error.BACKUP_FAILED': '無法寫入備份。請檢查資料目錄的剩餘空間和權限。',
   'error.SESSION_CURRENT': '這是你正在使用的裝置。請改用選單裡的「登出」。',
+  'error.COMPUTE_DISABLED': '這裡已關閉伺服器端計算。請改在瀏覽器中執行這次搜尋。',
+  'error.COMPUTE_TOO_LARGE': '這次搜尋對伺服器來說太大。請縮小範圍，或在瀏覽器中執行。',
+  'error.COMPUTE_BUSY': '伺服器正忙於另一次搜尋。請稍後再試。',
+  'error.ADOPT_REPLACES_DOCUMENTED': '此人的出生資料有檔案依據。請通過輸入確認來替換。',
 } satisfies Record<string, string>;

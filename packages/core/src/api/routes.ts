@@ -40,6 +40,7 @@ import {
   PersonalTemplateInput,
 } from '../prompts/personal.js';
 import { mcpRoutes } from './routes-mcp.js';
+import { rectifyRoutes } from './routes-rectify.js';
 import type { RouteKeyPattern, RouteSpec } from './spec.js';
 import { AboutInfo } from './views/about.js';
 import {
@@ -942,6 +943,7 @@ export const routes = {
     response: LearnFlow,
   },
   ...mcpRoutes,
+  ...rectifyRoutes,
 } as const satisfies Record<RouteKeyPattern, RouteSpec>;
 
 export type Routes = typeof routes;

@@ -65,4 +65,11 @@ export default {
   'error.BACKUP_FAILED':
     'The backup could not be written. Check the free space and permissions of the data folder.',
   'error.SESSION_CURRENT': 'This is the device you are using. Use “Log out” in the menu instead.',
+  'error.COMPUTE_DISABLED':
+    'Server-side compute is switched off here. Run the search in your browser instead.',
+  'error.COMPUTE_TOO_LARGE':
+    'This search is too large for the server. Narrow it or run it in your browser.',
+  'error.COMPUTE_BUSY': 'The server is busy with another search. Try again in a moment.',
+  'error.ADOPT_REPLACES_DOCUMENTED':
+    'This person’s birth data is documented. Confirm the replacement by typing.',
 } as const;

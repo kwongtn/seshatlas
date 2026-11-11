@@ -9,6 +9,7 @@ export const ERRORS = {
   AUTH_FAILED: [401, 'The passphrase was not accepted.'],
   SETUP_CODE_INVALID: [401, 'The setup code was not accepted.'],
   CSRF_FAILED: [403, 'The request failed the cross-site request check.'],
+  COMPUTE_DISABLED: [403, 'Server-side compute is switched off here.'],
   NOT_FOUND: [404, 'Not found.'],
   METHOD_NOT_ALLOWED: [405, 'This method is not allowed here.'],
   SETUP_REQUIRED: [409, 'Set up Seshatlas first.'],
@@ -36,6 +37,10 @@ export const ERRORS = {
     'The server operator set SESHATLAS_MCP_ENABLED; it cannot be changed here.',
   ],
   JOB_RUNNING: [409, 'A backup is already running; wait for it to finish.'],
+  ADOPT_REPLACES_DOCUMENTED: [
+    409,
+    "This person's birth data is documented. Confirm the replacement by typing.",
+  ],
   SESSION_CURRENT: [409, 'This is the session you are using; log out instead.'],
   PAYLOAD_TOO_LARGE: [413, 'The upload is too large.'],
   UNSUPPORTED_MEDIA_TYPE: [415, 'This file type is not supported.'],
@@ -44,7 +49,12 @@ export const ERRORS = {
   REFERENCE_INVALID: [422, 'A referenced record does not exist or belongs to another record.'],
   PURGE_CONFIRMATION_MISMATCH: [422, 'The confirmation text does not match.'],
   PACK_INVALID: [422, 'The pack did not pass validation.'],
+  COMPUTE_TOO_LARGE: [
+    422,
+    'This search is too large for the server. Narrow it or run it in your browser.',
+  ],
   RATE_LIMITED: [429, 'Too many attempts. Wait a moment and try again.'],
+  COMPUTE_BUSY: [429, 'The server is busy with another search. Try again in a moment.'],
   INTERNAL: [500, 'Something went wrong on the server.'],
   BACKUP_FAILED: [500, 'The backup could not be written.'],
   // Raised by the API client, never sent by the server.

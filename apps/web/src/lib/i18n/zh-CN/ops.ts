@@ -65,4 +65,8 @@ export default {
   'error.JOB_RUNNING': '已有备份正在进行，请等它完成。',
   'error.BACKUP_FAILED': '无法写入备份。请检查数据文件夹的剩余空间和权限。',
   'error.SESSION_CURRENT': '这是你正在使用的设备。请改用菜单里的“退出登录”。',
+  'error.COMPUTE_DISABLED': '这里已关闭服务器端计算。请改在浏览器中运行这次搜索。',
+  'error.COMPUTE_TOO_LARGE': '这次搜索对服务器来说太大。请缩小范围，或在浏览器中运行。',
+  'error.COMPUTE_BUSY': '服务器正忙于另一次搜索。请稍后再试。',
+  'error.ADOPT_REPLACES_DOCUMENTED': '此人的出生资料有文件依据。请通过输入确认来替换。',
 } satisfies Record<keyof typeof en, string>;

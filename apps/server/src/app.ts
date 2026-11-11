@@ -30,6 +30,7 @@ import { mountOAuth } from './oauth/routes.js';
 import { personalPromptHandlers } from './packs/personal-prompts.js';
 import { packHandlers } from './packs/routes.js';
 import { readingHandlers } from './readings/routes.js';
+import { rectifyHandlers } from './rectify/routes.js';
 import { searchHandlers } from './search/routes.js';
 import { settingsHandlers } from './settings/routes.js';
 import { statsHandlers } from './stats/routes.js';
@@ -58,6 +59,7 @@ export const handlers: Handlers = {
   ...learnHandlers,
   ...oauthApiHandlers,
   ...queueHandlers,
+  ...rectifyHandlers,
 };
 
 export function createApp(app: AppContext): Hono {

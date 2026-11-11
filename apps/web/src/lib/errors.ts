@@ -36,6 +36,10 @@ const KNOWN = new Set<string>([
   'INTERPRETATION_NOT_PENDING',
   'PERMISSION_REQUEST_CLOSED',
   'MCP_LOCKED_BY_OPERATOR',
+  'COMPUTE_DISABLED',
+  'COMPUTE_TOO_LARGE',
+  'COMPUTE_BUSY',
+  'ADOPT_REPLACES_DOCUMENTED',
 ]);
 
 export function errorCode(e: unknown): string | undefined {
