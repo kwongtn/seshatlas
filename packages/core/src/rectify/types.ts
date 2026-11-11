@@ -888,6 +888,11 @@ export const DeriveResult = z.strictObject({
   next_questions: z.array(NextQuestion),
   /** True when some questions wait for a smaller range (U4). Absent means not trimmed. */
   questions_trimmed: z.boolean().optional(),
+  /** Questions the time budget left out, with what each costs and what was left (F5). Absent means none were skipped. */
+  questions_skipped: z
+    .array(z.strictObject({ id: QuestionId, cost_ms: z.int().min(0), left_ms: z.int().min(0) }))
+    .max(40)
+    .optional(),
   /** Document questions, ordered by gain: "what would settle it". */
   settle: z.array(QuestionId).max(10),
   unavailable: z.array(Unavailable),

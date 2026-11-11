@@ -7,6 +7,7 @@ import {
   AnswerValue,
   CaseSettings,
   DeriveInput,
+  DeriveResult,
   HARD_PREDICATE_KINDS,
   type HardEvaluation,
   IntervalSet,
@@ -156,5 +157,15 @@ describe('rectify types', () => {
     expect(Math.min(...xs)).toBeGreaterThanOrEqual(3);
     expect(Math.max(...xs)).toBeLessThanOrEqual(9);
     expect(new Set(xs).size).toBeGreaterThan(3);
+  });
+
+  it('questions_skipped is optional, lists prices, and refuses a negative price or a bad id', () => {
+    const skipped = DeriveResult.shape.questions_skipped;
+    expect(skipped.safeParse(undefined).success).toBe(true);
+    expect(skipped.safeParse([{ id: 'pillar_year', cost_ms: 900, left_ms: 120 }]).success).toBe(
+      true,
+    );
+    expect(skipped.safeParse([{ id: 'pillar_year', cost_ms: -1, left_ms: 0 }]).success).toBe(false);
+    expect(skipped.safeParse([{ id: 'Bad Id', cost_ms: 1, left_ms: 0 }]).success).toBe(false);
   });
 });
