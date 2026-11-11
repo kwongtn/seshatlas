@@ -56,6 +56,8 @@ export default defineConfig({
   },
   preview: { port: 4173, proxy: { '/api': { target: API } } },
   build: { target: 'es2022', sourcemap: false },
+  // The MRE derive worker is a module worker with code splitting: `iztro` must stay a lazy chunk (the default `iife` inlines it, 1 MB).
+  worker: { format: 'es' },
   test: {
     name: 'web',
     environment: 'jsdom',
