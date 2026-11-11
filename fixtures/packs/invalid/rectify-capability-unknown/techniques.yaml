@@ -1,0 +1,10 @@
+techniques:
+  - id: tech_a
+    kind: western.transit_to_angle
+    tradition: western
+    name: { en: "Fixture technique" }
+    enabled_default: false
+    requires: [kernel.root]
+    orb_by_precision: { day: 1, month: 3, year: 5 }
+    rules: []
+    source: "Test fixture"

@@ -1,0 +1,10 @@
+# Fixture: a second rectification pack ("documents and dates only"); it coexists with rectify-mini.
+schema: seshatlas/method/v1
+id: rectify-strict
+version: 1.0.0
+name: { en: "Strict fixture" }
+license: { spdx: "CC0-1.0" }
+adapter: rectification
+input_kind: questionnaire
+data:
+  - ./questions.yaml

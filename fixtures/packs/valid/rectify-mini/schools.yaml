@@ -1,0 +1,10 @@
+default: common
+margins: { clock_between: 15 }
+schools:
+  common:
+    name: { en: "Common", zh-CN: "通行", zh-TW: "通行" }
+    conventions: { late_zi_next_day: true, true_solar_time: false, year_divide: lichun }
+  solar:
+    name: { en: "Solar time", zh-CN: "真太阳时", zh-TW: "真太陽時" }
+    conventions: { late_zi_next_day: false, true_solar_time: true, year_divide: lunar_new_year }
+    margins: { clock_between: 30 }

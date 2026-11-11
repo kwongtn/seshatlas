@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: rectify-input-kind
+version: 1.0.0
+name: { en: "rectify-input-kind" }
+license: { spdx: "CC0-1.0" }
+adapter: rectification
+input_kind: chart
+data:
+  - ./questions.yaml

@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: rectify-option-outside
+version: 1.0.0
+name: { en: "rectify-option-outside" }
+license: { spdx: "CC0-1.0" }
+adapter: rectification
+input_kind: questionnaire
+data:
+  - ./questions.yaml

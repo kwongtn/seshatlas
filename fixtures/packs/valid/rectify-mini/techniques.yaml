@@ -1,0 +1,17 @@
+techniques:
+  - id: tech_a
+    kind: western.transit_to_angle
+    tradition: western
+    name: { en: "Fixture technique", zh-CN: "夹具技术", zh-TW: "夾具技術" }
+    enabled_default: false
+    requires: [ephemeris.astronomy]
+    accepts:
+      - { capability: ephemeris.swiss, error_budget_deg: 0.02 }
+    orb_by_precision: { day: 1, month: 3, year: 5 }
+    rules:
+      - id: rule_a
+        event: marriage
+        significators: [sig:a]
+        label: { en: "Fixture rule A", zh-CN: "夹具规则甲", zh-TW: "夾具規則甲" }
+        source: "Test fixture, not a real table"
+    source: "Test fixture, not a real table"

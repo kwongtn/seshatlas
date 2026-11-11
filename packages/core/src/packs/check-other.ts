@@ -5,6 +5,7 @@ import { ichingDataProblems } from '../methods/iching-data.js';
 import { baziDataIssues } from '../providers/chart-data-bazi.js';
 import { ziweiDataIssues } from '../providers/chart-data-ziwei.js';
 import { westernDataProblems } from '../providers/western-data.js';
+import { rectifyDataIssues } from '../rectify/pack/parse.js';
 import { BUILTIN_ADAPTERS } from './context.js';
 import { packFileKind } from './files.js';
 import {
@@ -142,6 +143,20 @@ export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): L
     if (method.input_kind !== 'chart')
       reportAt(run, doc, '/input_kind', 'SCHEMA', 'A chart-style pack has `input_kind: chart`.');
     for (const p of chartStyleProblems(loaded.data))
+      report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+  }
+  // rectification packs (ADR-0105): questions, techniques and schools are checked in code; a pack cannot ship code. Warnings
+  // (wording missing in a language, a soft question without its rule) travel in `QuestionPack.warnings` and are not pack issues.
+  if (method.adapter === 'rectification') {
+    if (method.input_kind !== 'questionnaire')
+      reportAt(
+        run,
+        doc,
+        '/input_kind',
+        'SCHEMA',
+        'A rectification pack has `input_kind: questionnaire`.',
+      );
+    for (const p of rectifyDataIssues(loaded.data).problems)
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
   }
   // ziwei / bazi chart-data packs (ADR-0052): invalid tables are refused; star names the lists do not know are only warned about.

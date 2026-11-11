@@ -1,0 +1,12 @@
+# Fixture: a small rectification pack with all three data files (questions, techniques, schools).
+schema: seshatlas/method/v1
+id: rectify-mini
+version: 1.0.0
+name: { en: "Rectification fixture" }
+license: { spdx: "CC0-1.0" }
+adapter: rectification
+input_kind: questionnaire
+data:
+  - ./questions.yaml
+  - ./techniques.yaml
+  - ./schools.yaml

@@ -1,0 +1,9 @@
+questions:
+  - id: weekday
+    category: date
+    strength: hard
+    predicate: { kind: weekday }
+    reliability: 0.8
+    effort: 1
+    text: { en: "Fixture text", zh-CN: "夹具文字", zh-TW: "夾具文字" }
+    why: { en: "Fixture text", zh-CN: "夹具文字", zh-TW: "夾具文字" }
