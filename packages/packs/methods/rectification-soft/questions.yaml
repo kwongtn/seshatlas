@@ -1,0 +1,568 @@
+# The soft pack's question bank: a COPY of the seventeen hard questions of `rectification-default` (the engine takes one pack, so this pack
+# carries them; a test keeps the copy identical) plus ten event questions at the end. The hard questions cut the feasible time by arithmetic;
+# the event questions only re-rank what is left. `why` states arithmetic; no text here says what anything means (P2). No personality question.
+# en and zh-CN are hand-written; the zh-TW lines were converted from zh-CN once (OpenCC s2twp) and are machine converted and unreviewed.
+# Wording is impersonal on purpose: the case may be about the owner or about someone else.
+questions:
+  # ---- documents: what would settle it ----
+  - id: doc_birth_clock
+    category: documents
+    strength: hard
+    predicate: { kind: clock_between }
+    reliability: 0.95
+    effort: 5
+    text:
+      en: "Birth time written on a document (certificate, hospital record, baby book)"
+      zh-CN: "文件上记载的出生时刻（出生证明、医院记录、成长册）"
+      zh-TW: "檔案上記載的出生時刻（出生證明、醫院記錄、成長冊）"
+    why:
+      en: "A written time keeps only the minutes around it, so the feasible time of day shrinks to that span on every day of the range."
+      zh-CN: "文件上的时刻只保留其前后的几分钟，因此范围内每一天的可行时间都缩到这一小段。"
+      zh-TW: "檔案上的時刻只保留其前後的幾分鐘，因此範圍內每一天的可行時間都縮到這一小段。"
+    help:
+      en: "Enter the clock time as printed. If only a span is written, enter both ends. The stated precision says how exact the document is."
+      zh-CN: "按文件所印填写钟表时间；若只写了一段，请填两端。所选精度表示文件有多精确。"
+      zh-TW: "按檔案所印填寫鐘錶時間；若只寫了一段，請填兩端。所選精度表示檔案有多精確。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: doc_birth_date
+    category: documents
+    strength: hard
+    predicate: { kind: date_between }
+    reliability: 0.98
+    effort: 4
+    text:
+      en: "Birth date written on a document"
+      zh-CN: "文件上记载的出生日期"
+      zh-TW: "檔案上記載的出生日期"
+    why:
+      en: "A written date limits the search to that day, or to the span the document gives."
+      zh-CN: "文件上的日期把搜索限制在那一天，或文件给出的区间内。"
+      zh-TW: "檔案上的日期把搜尋限制在那一天，或檔案給出的區間內。"
+    help:
+      en: "A single day is entered as a range from that day to the same day."
+      zh-CN: "单独一天，请填从该日到同一日的区间。"
+      zh-TW: "單獨一天，請填從該日到同一日的區間。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  # ---- date ----
+  - id: birth_period
+    category: date
+    strength: hard
+    predicate: { kind: date_between }
+    reliability: 0.9
+    effort: 1
+    text:
+      en: "Dates or years the birth fell in"
+      zh-CN: "出生所在的日期或年份范围"
+      zh-TW: "出生所在的日期或年份範圍"
+    why:
+      en: "A narrower range cuts the number of days searched: one year is 365 days, ten years about 3,650."
+      zh-CN: "范围越窄，搜索的天数越少：一年为 365 天，十年约 3,650 天。"
+      zh-TW: "範圍越窄，搜尋的天數越少：一年為 365 天，十年約 3,650 天。"
+    help:
+      en: "Enter a date range, a range of years, or an age on a given day."
+      zh-CN: "可填日期区间、年份区间，或某一天的年龄。"
+      zh-TW: "可填日期區間、年份區間，或某一天的年齡。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: weekday
+    category: date
+    strength: hard
+    predicate: { kind: weekday }
+    reliability: 0.7
+    effort: 2
+    text:
+      en: "Day of the week of the birth"
+      zh-CN: "出生那天是星期几"
+      zh-TW: "出生那天是星期幾"
+    why:
+      en: "A weekday repeats every 7 days, so it keeps one day in seven of the range."
+      zh-CN: "星期每 7 天重复一次，因此只保留范围内七分之一的日子。"
+      zh-TW: "星期每 7 天重複一次，因此只保留範圍內七分之一的日子。"
+    help:
+      en: "The local civil date counts, not the date in another time zone."
+      zh-CN: "按当地的民用日期计，而非其他时区的日期。"
+      zh-TW: "按當地的民用日期計，而非其他時區的日期。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: lunar_birthday
+    category: date
+    strength: hard
+    predicate: { kind: lunar_date }
+    reliability: 0.85
+    effort: 2
+    text:
+      en: "Birthday in the Chinese lunar calendar (month and day)"
+      zh-CN: "农历生日（月和日）"
+      zh-TW: "農曆生日（月和日）"
+    why:
+      en: "A lunar month and day comes round once a year, so it keeps about one day in each year of the range."
+      zh-CN: "农历的月和日每年出现一次，因此范围内每年只保留约一天。"
+      zh-TW: "農曆的月和日每年出現一次，因此範圍內每年只保留約一天。"
+    help:
+      en: "A leap month is marked separately. The lunar year may be left out."
+      zh-CN: "闰月须单独标明；农历年份可以不填。"
+      zh-TW: "閏月須單獨標明；農曆年份可以不填。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: zodiac_animal
+    category: date
+    strength: hard
+    predicate: { kind: zodiac_animal }
+    reliability: 0.95
+    effort: 1
+    text:
+      en: "Chinese zodiac animal of the birth year"
+      zh-CN: "出生年的生肖"
+      zh-TW: "出生年的生肖"
+    why:
+      en: "The twelve animals repeat every 12 years, so one animal keeps one year in twelve."
+      zh-CN: "十二生肖每 12 年轮一次，每种生肖保留十二分之一的年份。"
+      zh-TW: "十二生肖每 12 年輪一次，每種生肖保留十二分之一的年份。"
+    help:
+      en: "The day the year changes depends on the school chosen: the start of spring, or lunar new year."
+      zh-CN: "新的一年从哪天算起取决于所选流派：立春或农历新年。"
+      zh-TW: "新的一年從哪天算起取決於所選流派：立春或農曆新年。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  # ---- time of day ----
+  - id: birth_hour_branch
+    category: time_of_day
+    strength: hard
+    predicate: { kind: hour_branch_in }
+    reliability: 0.7
+    effort: 2
+    text:
+      en: "Two-hour period (时辰) of the birth; several may be chosen"
+      zh-CN: "出生的时辰（可多选）"
+      zh-TW: "出生的時辰（可多選）"
+    why:
+      en: "One two-hour period is 2 of the 24 hours of a day, so a single period keeps one hour in twelve."
+      zh-CN: "一个时辰占一天 24 小时中的 2 小时，因此单选一个时辰只保留十二分之一的时间。"
+      zh-TW: "一個時辰佔一天 24 小時中的 2 小時，因此單選一個時辰只保留十二分之一的時間。"
+    help:
+      en: "Choose every period that might fit. The late 子 hour (23:00 to 24:00) follows the school chosen."
+      zh-CN: "把可能的时辰都选上。晚子时（23:00 至 24:00）按所选流派处理。"
+      zh-TW: "把可能的時辰都選上。晚子時（23:00 至 24:00）按所選流派處理。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: birth_clock_rough
+    category: time_of_day
+    strength: hard
+    predicate: { kind: clock_between }
+    reliability: 0.6
+    effort: 1
+    text:
+      en: "Clock time of the birth, as exact as it is known"
+      zh-CN: "出生的钟表时间，按所知的精度填写"
+      zh-TW: "出生的鐘表時間，按所知的精度填寫"
+    why:
+      en: "A span of the day keeps only that span: from 06:00 to 12:00 keeps a quarter of each day."
+      zh-CN: "一段时间只保留这一段：6:00 至 12:00 保留每天的四分之一。"
+      zh-TW: "一段時間只保留這一段：6:00 至 12:00 保留每天的四分之一。"
+    help:
+      en: "Enter a single time, or both ends of a span. A span across midnight is two answers."
+      zh-CN: "可填单个时刻，或一段的两端。跨午夜的时段要分成两个答案。"
+      zh-TW: "可填單個時刻，或一段的兩端。跨午夜的時段要分成兩個答案。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  # ---- circumstances ----
+  - id: dark_or_light
+    category: circumstances
+    strength: hard
+    predicate: { kind: sun_state, dark_below_deg: -6, light_above_deg: -0.833 }
+    options: [dark, light, dawn_or_dusk]
+    applies_when: { place: known }
+    reliability: 0.7
+    effort: 1
+    text:
+      en: "Dark or light outside at the birth"
+      zh-CN: "出生时外面是天黑还是天亮"
+      zh-TW: "出生時外面是天黑還是天亮"
+    why:
+      en: "Sunrise and sunset at the birthplace split the day into two parts, with twilight between them."
+      zh-CN: "出生地的日出和日落把一天分成两段，两段之间是晨昏蒙影。"
+      zh-TW: "出生地的日出和日落把一天分成兩段，兩段之間是晨昏蒙影。"
+    help:
+      en: "Dark: the sun was more than 6 degrees below the horizon. Light: the sun had risen. Dawn or dusk: in between."
+      zh-CN: "天黑：太阳在地平线下 6 度以上；天亮：太阳已升起；晨昏：介于两者之间。"
+      zh-TW: "天黑：太陽在地平線下 6 度以上；天亮：太陽已升起；晨昏：介於兩者之間。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  # ---- chart facts: the four pillars ----
+  - id: year_pillar
+    category: chart_facts
+    strength: hard
+    predicate: { kind: pillar_equals, pillar: year }
+    reliability: 0.9
+    effort: 3
+    text:
+      en: "Year pillar (年柱) of the birth"
+      zh-CN: "出生的年柱"
+      zh-TW: "出生的年柱"
+    why:
+      en: "A year pillar repeats every 60 years, so it keeps one year in sixty."
+      zh-CN: "年柱每 60 年重复一次，因此保留六十分之一的年份。"
+      zh-TW: "年柱每 60 年重複一次，因此保留六十分之一的年份。"
+    help:
+      en: "Given as stem and branch, such as 甲子. The year changes at the start of spring or at lunar new year, depending on the school."
+      zh-CN: "以天干地支表示，如甲子。新的一年从立春还是农历新年算起，取决于所选流派。"
+      zh-TW: "以天干地支表示，如甲子。新的一年從立春還是農曆新年算起，取決於所選流派。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: month_pillar
+    category: chart_facts
+    strength: hard
+    predicate: { kind: pillar_equals, pillar: month }
+    reliability: 0.9
+    effort: 3
+    text:
+      en: "Month pillar (月柱) of the birth"
+      zh-CN: "出生的月柱"
+      zh-TW: "出生的月柱"
+    why:
+      en: "A month pillar lasts about 30 days and repeats every 5 years, so it keeps about one day in sixty."
+      zh-CN: "月柱持续约 30 天，每 5 年重复一次，因此保留约六十分之一的日子。"
+      zh-TW: "月柱持續約 30 天，每 5 年重複一次，因此保留約六十分之一的日子。"
+    help:
+      en: "Months change at the twelve 节 (solar terms), not on the first day of the lunar month."
+      zh-CN: "月份在十二个节（节气）交替，而不是农历初一。"
+      zh-TW: "月份在十二個節（節氣）交替，而不是農曆初一。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: day_pillar
+    category: chart_facts
+    strength: hard
+    predicate: { kind: pillar_equals, pillar: day }
+    reliability: 0.9
+    effort: 3
+    text:
+      en: "Day pillar (日柱) of the birth"
+      zh-CN: "出生的日柱"
+      zh-TW: "出生的日柱"
+    why:
+      en: "A day pillar repeats every 60 days, so it keeps one day in sixty."
+      zh-CN: "日柱每 60 天重复一次，因此保留六十分之一的日子。"
+      zh-TW: "日柱每 60 天重複一次，因此保留六十分之一的日子。"
+    help:
+      en: "The day changes at midnight or at 23:00 (the late 子 hour), depending on the school."
+      zh-CN: "日柱在午夜或 23:00（晚子时）更换，取决于所选流派。"
+      zh-TW: "日柱在午夜或 23:00（晚子時）更換，取決於所選流派。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: hour_pillar
+    category: chart_facts
+    strength: hard
+    predicate: { kind: pillar_equals, pillar: hour }
+    reliability: 0.9
+    effort: 3
+    text:
+      en: "Hour pillar (时柱) of the birth"
+      zh-CN: "出生的时柱"
+      zh-TW: "出生的時柱"
+    why:
+      en: "An hour pillar lasts 2 hours and repeats every 5 days, so it keeps 2 hours in each 5 days."
+      zh-CN: "时柱持续 2 小时，每 5 天重复一次，因此在每 5 天中保留 2 小时。"
+      zh-TW: "時柱持續 2 小時，每 5 天重複一次，因此在每 5 天中保留 2 小時。"
+    help:
+      en: "The stem of the hour follows from the stem of the day, so the two pillars are checked together."
+      zh-CN: "时干由日干推出，所以日柱与时柱是一并核对的。"
+      zh-TW: "時幹由日干推出，所以日柱與時柱是一併核對的。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  # ---- chart facts: the sky ----
+  - id: moon_sign
+    category: chart_facts
+    strength: hard
+    predicate: { kind: moon_sign }
+    reliability: 0.85
+    effort: 3
+    text:
+      en: "Moon sign (tropical zodiac) at the birth"
+      zh-CN: "出生时的月亮星座（回归黄道）"
+      zh-TW: "出生時的月亮星座（回歸黃道）"
+    why:
+      en: "The Moon spends about 2.3 days in each of the twelve signs, so a sign keeps about one day in twelve."
+      zh-CN: "月亮在每个星座停留约 2.3 天，因此一个星座保留约十二分之一的时间。"
+      zh-TW: "月亮在每個星座停留約 2.3 天，因此一個星座保留約十二分之一的時間。"
+    help:
+      en: "Signs of the tropical zodiac, Aries to Pisces. No birthplace is needed."
+      zh-CN: "回归黄道的十二星座，从白羊到双鱼；无需出生地。"
+      zh-TW: "回歸黃道的十二星座，從白羊到雙魚；無需出生地。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: rising_sign
+    category: chart_facts
+    strength: hard
+    predicate: { kind: asc_sign }
+    applies_when: { place: known }
+    reliability: 0.85
+    effort: 3
+    text:
+      en: "Rising sign (Ascendant) at the birth"
+      zh-CN: "出生时的上升星座"
+      zh-TW: "出生時的上升星座"
+    why:
+      en: "The rising sign passes through all twelve signs in a day, so one sign keeps about two hours of each day."
+      zh-CN: "上升星座一天内轮过十二个星座，因此一个星座每天保留约两小时。"
+      zh-TW: "上升星座一天內輪過十二個星座，因此一個星座每天保留約兩小時。"
+    help:
+      en: "Signs of the tropical zodiac. The birthplace is needed; the hours a sign keeps vary with latitude."
+      zh-CN: "回归黄道星座。需要出生地；一个星座占的时间随纬度而变。"
+      zh-TW: "回歸黃道星座。需要出生地；一個星座佔的時間隨緯度而變。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: midheaven_sign
+    category: chart_facts
+    strength: hard
+    predicate: { kind: mc_sign }
+    applies_when: { place: known }
+    reliability: 0.8
+    effort: 3
+    text:
+      en: "Midheaven (MC) sign at the birth"
+      zh-CN: "出生时的中天（MC）星座"
+      zh-TW: "出生時的中天（MC）星座"
+    why:
+      en: "The midheaven passes through all twelve signs in a day, so one sign keeps about two hours of each day."
+      zh-CN: "中天一天内轮过十二个星座，因此一个星座每天保留约两小时。"
+      zh-TW: "中天一天內輪過十二個星座，因此一個星座每天保留約兩小時。"
+    help:
+      en: "Signs of the tropical zodiac. The birthplace is needed, for its longitude."
+      zh-CN: "回归黄道星座。需要出生地的经度。"
+      zh-TW: "回歸黃道星座。需要出生地的經度。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: yun_age
+    category: chart_facts
+    strength: hard
+    predicate: { kind: yun_age, sect: 1 }
+    reliability: 0.9
+    effort: 3
+    text:
+      en: "Age at the start of the luck cycle (起运) as printed"
+      zh-CN: "排盘所印的起运年龄"
+      zh-TW: "排盤所印的起運年齡"
+    why:
+      en: "A printed start age is exact to the day, and one day of it matches about 12 minutes of birth time, counted from the nearest 节."
+      zh-CN: "所印的起运年龄精确到日，其一天约对应出生时间的 12 分钟，自最近的节起算。"
+      zh-TW: "所印的起運年齡精確到日，其一天約對應出生時間的 12 分鐘，自最近的節起算。"
+    help:
+      en: "Enter years, months and days as printed. The result depends on the method the source used."
+      zh-CN: "按所印填写年、月、日。结果取决于来源所用的起运算法。"
+      zh-TW: "按所印填寫年、月、日。結果取決於來源所用的起運演算法。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  # ---- events: dated life events, asked once and read by every technique the person selects (soft: they only re-rank) ----
+  # The predicate names the pack's first technique as the question's home; the soft stage runs EVERY selected technique on EVERY event
+  # answer, matching a rule by the answer's category (ADR-0110). No question here asks for a meaning, and none is personality.
+  - id: marriage
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 3
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a marriage"
+      zh-CN: "一次结婚的日期"
+      zh-TW: "一次結婚的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: divorce
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 3
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a divorce"
+      zh-CN: "一次离婚的日期"
+      zh-TW: "一次離婚的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: child_birth
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of the birth of a child"
+      zh-CN: "一个孩子出生的日期"
+      zh-TW: "一個孩子出生的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: bereavement
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of the death of a close relative"
+      zh-CN: "一位近亲去世的日期"
+      zh-TW: "一位近親去世的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: relocation
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a move to another city or country"
+      zh-CN: "迁往另一座城市或另一个国家的日期"
+      zh-TW: "遷往另一座城市或另一個國家的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: education
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 4
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of starting or finishing a course of study"
+      zh-CN: "开始或完成一段学业的日期"
+      zh-TW: "開始或完成一段學業的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: career_start
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 3
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of starting a first job or a business"
+      zh-CN: "开始第一份工作或创业的日期"
+      zh-TW: "開始第一份工作或創業的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: career_change
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a change of job or career"
+      zh-CN: "换工作或转行的日期"
+      zh-TW: "換工作或轉行的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: illness_or_accident
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a serious illness or an accident"
+      zh-CN: "一次重病或意外的日期"
+      zh-TW: "一次重病或意外的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: windfall_or_loss
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a large gain or loss of money"
+      zh-CN: "一笔大额钱财收入或损失的日期"
+      zh-TW: "一筆大額錢財收入或損失的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."

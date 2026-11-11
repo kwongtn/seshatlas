@@ -20,6 +20,8 @@ import { type TestClient, type TestServer, testServer } from '../test/harness.js
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs/valid');
 const DEFAULT_REF = 'rectification-default@1.0.0';
+// The second built-in (the soft pack, MRE.6 SO1) installs next to the default and is never active by itself.
+const SOFT_REF = 'rectification-soft@1.0.0';
 const STRICT = 'rectify-strict';
 const STRICT_REF = `${STRICT}@1.0.0`;
 
@@ -62,7 +64,10 @@ describe('the built-in pack', () => {
     expect(s.ctx.packs.byRef(DEFAULT_REF)).toMatchObject({ kind: 'method', source: 'builtin' });
     const view = await pack();
     expect(view.pack?.ref).toBe(DEFAULT_REF);
-    expect(view.installed).toEqual([{ ref: DEFAULT_REF, active: true }]);
+    expect(view.installed).toEqual([
+      { ref: DEFAULT_REF, active: true },
+      { ref: SOFT_REF, active: false },
+    ]);
     const made = await create();
     expect(made.packs).toEqual({ rectification: { ref: DEFAULT_REF, hash: view.pack?.hash } });
     expect(made.engine_version).toBe(RECTIFY_ENGINE_VERSION);
@@ -112,6 +117,7 @@ describe('several packs', () => {
     expect(view.pack?.ref).toBe(DEFAULT_REF);
     expect(view.installed).toEqual([
       { ref: DEFAULT_REF, active: true },
+      { ref: SOFT_REF, active: false },
       { ref: STRICT_REF, active: false },
     ]);
   });
@@ -133,6 +139,7 @@ describe('several packs', () => {
     expect(ids(view.pack)).toEqual(['weekday', 'year_range']);
     expect(view.installed.map((p) => [p.ref, p.active])).toEqual([
       [DEFAULT_REF, false],
+      [SOFT_REF, false],
       [STRICT_REF, true],
     ]);
     strictCase = await create({ title: 'Made with the strict bank' });
@@ -147,7 +154,7 @@ describe('several packs', () => {
     const old = await pack(oldCase.packs.rectification?.ref);
     expect(old.pack?.ref).toBe(DEFAULT_REF);
     expect(old.pack?.hash).toBe(oldCase.packs.rectification?.hash);
-    expect(old.installed).toHaveLength(2);
+    expect(old.installed).toHaveLength(3);
     expect((await pack('fixture/nothing@1.0.0')).pack).toBeNull();
     const garbled = await c.get('/api/rectify/pack?ref=not-a-ref');
     expect(garbled.status).toBe(422);

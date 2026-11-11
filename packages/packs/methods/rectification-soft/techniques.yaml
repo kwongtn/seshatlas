@@ -1,0 +1,464 @@
+# Technique tables of the soft pack: the rules a person may switch on, each with a source. Nothing here is validated: the research this
+# feature rests on found timing techniques no better than chance (docs/ideas/mre-reverse-engineer.md section 3.5), and every screen that shows a
+# rule says "rule of pack X, source Y; techniques not validated". Soft rules only re-rank candidate windows; they never remove one. A rule lists
+# opaque ids (a planet, an angle, a palace, a 十神); the app compares and counts, and says nothing about what any of them mean (P2).
+# Every source below is named from memory and has not been checked against the text; the owner approves the rows before a release offers them.
+# Generated once, then maintained by hand. The zh-TW lines are machine converted from zh-CN and unreviewed. To change a rule, copy this pack.
+techniques:
+  - id: western_transit_angles
+    kind: western.transit_to_angle
+    tradition: western
+    name: { en: "Transits to the angles", zh-CN: "行运与轴点", zh-TW: "行運與軸點" }
+    enabled_default: false
+    requires: [kernel.angles, ephemeris.astronomy]
+    orb_by_precision: { day: 1, month: 1.5, year: 2 }
+    source: "Robert Hand, Planets in Transit (1976), on transits to the angles; Ptolemy, Tetrabiblos, Book IV, on the times of events. Named from memory, not checked. The planet and angle lists per event are the pack author's reading of Tetrabiblos, Book III, and are shared by the three Western techniques. Orbs are degrees: the pack author's starting values. The zh-TW lines were converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+    rules:
+      - id: marriage
+        event: marriage
+        significators: [planet:venus, planet:jupiter, planet:saturn, angle:dsc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Marriage: transiting Venus, Jupiter or Saturn at a conjunction or an opposition to the natal Descendant or Ascendant"
+          zh-CN: "结婚：行运金星、木星或土星与本命下降点或上升点成合相或冲相"
+          zh-TW: "結婚：行運金星、木星或土星與本命下降點或上升點成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of marriage (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: divorce
+        event: divorce
+        significators: [planet:saturn, planet:uranus, planet:pluto, angle:dsc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Divorce: transiting Saturn, Uranus or Pluto at a conjunction or an opposition to the natal Descendant or Ascendant"
+          zh-CN: "离婚：行运土星、天王星或冥王星与本命下降点或上升点成合相或冲相"
+          zh-TW: "離婚：行運土星、天王星或冥王星與本命下降點或上升點成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of marriage (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: child_birth
+        event: child_birth
+        significators: [planet:jupiter, planet:moon, planet:venus, angle:ic, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Birth of a child: transiting Jupiter, the Moon or Venus at a conjunction or an opposition to the natal Imum Coeli or Ascendant"
+          zh-CN: "子女出生：行运木星、月亮或金星与本命天底或上升点成合相或冲相"
+          zh-TW: "子女出生：行運木星、月亮或金星與本命天底或上升點成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of children (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: bereavement
+        event: bereavement
+        significators: [planet:saturn, planet:pluto, planet:neptune, angle:ic, angle:mc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Death of a close relative: transiting Saturn, Pluto or Neptune at a conjunction or an opposition to the natal Imum Coeli or Midheaven"
+          zh-CN: "近亲去世：行运土星、冥王星或海王星与本命天底或天顶成合相或冲相"
+          zh-TW: "近親去世：行運土星、冥王星或海王星與本命天底或天頂成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of parents and relatives (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: relocation
+        event: relocation
+        significators: [planet:uranus, planet:jupiter, planet:mars, angle:ic, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Move: transiting Uranus, Jupiter or Mars at a conjunction or an opposition to the natal Imum Coeli or Ascendant"
+          zh-CN: "迁居：行运天王星、木星或火星与本命天底或上升点成合相或冲相"
+          zh-TW: "遷居：行運天王星、木星或火星與本命天底或上升點成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of foreign travel (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: education
+        event: education
+        significators: [planet:mercury, planet:jupiter, planet:saturn, angle:mc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Study: transiting Mercury, Jupiter or Saturn at a conjunction or an opposition to the natal Midheaven or Ascendant"
+          zh-CN: "求学：行运水星、木星或土星与本命天顶或上升点成合相或冲相"
+          zh-TW: "求學：行運水星、木星或土星與本命天頂或上升點成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of the quality of the soul (learning) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: career_start
+        event: career_start
+        significators: [planet:saturn, planet:jupiter, planet:sun, angle:mc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Start of work: transiting Saturn, Jupiter or the Sun at a conjunction or an opposition to the natal Midheaven"
+          zh-CN: "开始工作：行运土星、木星或太阳与本命天顶成合相或冲相"
+          zh-TW: "開始工作：行運土星、木星或太陽與本命天頂成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of quality of action (occupation) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: career_change
+        event: career_change
+        significators: [planet:uranus, planet:saturn, planet:pluto, angle:mc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Change of work: transiting Uranus, Saturn or Pluto at a conjunction or an opposition to the natal Midheaven or Ascendant"
+          zh-CN: "职业变动：行运天王星、土星或冥王星与本命天顶或上升点成合相或冲相"
+          zh-TW: "職業變動：行運天王星、土星或冥王星與本命天頂或上升點成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of quality of action (occupation) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: illness_or_accident
+        event: illness_or_accident
+        significators: [planet:mars, planet:saturn, planet:uranus, planet:neptune, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Illness or accident: transiting Mars, Saturn, Uranus or Neptune at a conjunction or an opposition to the natal Ascendant"
+          zh-CN: "疾病或意外：行运火星、土星、天王星或海王星与本命上升点成合相或冲相"
+          zh-TW: "疾病或意外：行運火星、土星、天王星或海王星與本命上升點成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of diseases and accidents of the body (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: windfall_or_loss
+        event: windfall_or_loss
+        significators: [planet:jupiter, planet:saturn, planet:neptune, planet:pluto, angle:mc, angle:ic, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Gain or loss of money: transiting Jupiter, Saturn, Neptune or Pluto at a conjunction or an opposition to the natal Midheaven or Imum Coeli"
+          zh-CN: "钱财得失：行运木星、土星、海王星或冥王星与本命天顶或天底成合相或冲相"
+          zh-TW: "錢財得失：行運木星、土星、海王星或冥王星與本命天頂或天底成合相或衝相"
+        source: "Robert Hand, Planets in Transit (1976), on transits to the angles; subject: the topic of material fortune (wealth) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+
+  - id: western_secondary_progression
+    kind: western.secondary_progression
+    tradition: western
+    name: { en: "Secondary progressions with the angles", zh-CN: "次限推运与轴点", zh-TW: "次限推運與軸點" }
+    enabled_default: false
+    requires: [kernel.angles, ephemeris.astronomy]
+    orb_by_precision: { day: 0.5, month: 1, year: 1.5 }
+    source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991). Named from memory, not checked. The planet and angle lists per event are the pack author's reading of Tetrabiblos, Book III, shared by the three Western techniques. Orbs are degrees: the pack author's starting values. The zh-TW lines were converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+    rules:
+      - id: marriage
+        event: marriage
+        significators: [planet:venus, planet:jupiter, planet:saturn, angle:dsc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Marriage: progressed Venus, Jupiter or Saturn at a conjunction or an opposition to the natal Descendant or Ascendant"
+          zh-CN: "结婚：推运金星、木星或土星与本命下降点或上升点成合相或冲相"
+          zh-TW: "結婚：推運金星、木星或土星與本命下降點或上升點成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of marriage (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: divorce
+        event: divorce
+        significators: [planet:saturn, planet:uranus, planet:pluto, angle:dsc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Divorce: progressed Saturn, Uranus or Pluto at a conjunction or an opposition to the natal Descendant or Ascendant"
+          zh-CN: "离婚：推运土星、天王星或冥王星与本命下降点或上升点成合相或冲相"
+          zh-TW: "離婚：推運土星、天王星或冥王星與本命下降點或上升點成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of marriage (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: child_birth
+        event: child_birth
+        significators: [planet:jupiter, planet:moon, planet:venus, angle:ic, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Birth of a child: progressed Jupiter, the Moon or Venus at a conjunction or an opposition to the natal Imum Coeli or Ascendant"
+          zh-CN: "子女出生：推运木星、月亮或金星与本命天底或上升点成合相或冲相"
+          zh-TW: "子女出生：推運木星、月亮或金星與本命天底或上升點成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of children (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: bereavement
+        event: bereavement
+        significators: [planet:saturn, planet:pluto, planet:neptune, angle:ic, angle:mc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Death of a close relative: progressed Saturn, Pluto or Neptune at a conjunction or an opposition to the natal Imum Coeli or Midheaven"
+          zh-CN: "近亲去世：推运土星、冥王星或海王星与本命天底或天顶成合相或冲相"
+          zh-TW: "近親去世：推運土星、冥王星或海王星與本命天底或天頂成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of parents and relatives (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: relocation
+        event: relocation
+        significators: [planet:uranus, planet:jupiter, planet:mars, angle:ic, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Move: progressed Uranus, Jupiter or Mars at a conjunction or an opposition to the natal Imum Coeli or Ascendant"
+          zh-CN: "迁居：推运天王星、木星或火星与本命天底或上升点成合相或冲相"
+          zh-TW: "遷居：推運天王星、木星或火星與本命天底或上升點成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of foreign travel (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: education
+        event: education
+        significators: [planet:mercury, planet:jupiter, planet:saturn, angle:mc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Study: progressed Mercury, Jupiter or Saturn at a conjunction or an opposition to the natal Midheaven or Ascendant"
+          zh-CN: "求学：推运水星、木星或土星与本命天顶或上升点成合相或冲相"
+          zh-TW: "求學：推運水星、木星或土星與本命天頂或上升點成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of the quality of the soul (learning) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: career_start
+        event: career_start
+        significators: [planet:saturn, planet:jupiter, planet:sun, angle:mc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Start of work: progressed Saturn, Jupiter or the Sun at a conjunction or an opposition to the natal Midheaven"
+          zh-CN: "开始工作：推运土星、木星或太阳与本命天顶成合相或冲相"
+          zh-TW: "開始工作：推運土星、木星或太陽與本命天頂成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of quality of action (occupation) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: career_change
+        event: career_change
+        significators: [planet:uranus, planet:saturn, planet:pluto, angle:mc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Change of work: progressed Uranus, Saturn or Pluto at a conjunction or an opposition to the natal Midheaven or Ascendant"
+          zh-CN: "职业变动：推运天王星、土星或冥王星与本命天顶或上升点成合相或冲相"
+          zh-TW: "職業變動：推運天王星、土星或冥王星與本命天頂或上升點成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of quality of action (occupation) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: illness_or_accident
+        event: illness_or_accident
+        significators: [planet:mars, planet:saturn, planet:uranus, planet:neptune, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Illness or accident: progressed Mars, Saturn, Uranus or Neptune at a conjunction or an opposition to the natal Ascendant"
+          zh-CN: "疾病或意外：推运火星、土星、天王星或海王星与本命上升点成合相或冲相"
+          zh-TW: "疾病或意外：推運火星、土星、天王星或海王星與本命上升點成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of diseases and accidents of the body (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: windfall_or_loss
+        event: windfall_or_loss
+        significators: [planet:jupiter, planet:saturn, planet:neptune, planet:pluto, angle:mc, angle:ic, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Gain or loss of money: progressed Jupiter, Saturn, Neptune or Pluto at a conjunction or an opposition to the natal Midheaven or Imum Coeli"
+          zh-CN: "钱财得失：推运木星、土星、海王星或冥王星与本命天顶或天底成合相或冲相"
+          zh-TW: "錢財得失：推運木星、土星、海王星或冥王星與本命天頂或天底成合相或衝相"
+        source: "Alan Leo, The Progressed Horoscope (1905); Noel Tyl, Prediction in Astrology (1991); subject: the topic of material fortune (wealth) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+
+  - id: western_solar_arc
+    kind: western.solar_arc
+    tradition: western
+    name: { en: "Solar arc directions with the angles", zh-CN: "太阳弧推运与轴点", zh-TW: "太陽弧推運與軸點" }
+    enabled_default: false
+    requires: [kernel.angles, ephemeris.astronomy]
+    orb_by_precision: { day: 0.5, month: 1, year: 1.5 }
+    source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001). Named from memory, not checked. The planet and angle lists per event are the pack author's reading of Tetrabiblos, Book III, shared by the three Western techniques. Orbs are degrees: the pack author's starting values. The zh-TW lines were converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+    rules:
+      - id: marriage
+        event: marriage
+        significators: [planet:venus, planet:jupiter, planet:saturn, angle:dsc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Marriage: solar-arc directed Venus, Jupiter or Saturn at a conjunction or an opposition to the natal Descendant or Ascendant"
+          zh-CN: "结婚：太阳弧推运的金星、木星或土星与本命下降点或上升点成合相或冲相"
+          zh-TW: "結婚：太陽弧推運的金星、木星或土星與本命下降點或上升點成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of marriage (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: divorce
+        event: divorce
+        significators: [planet:saturn, planet:uranus, planet:pluto, angle:dsc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Divorce: solar-arc directed Saturn, Uranus or Pluto at a conjunction or an opposition to the natal Descendant or Ascendant"
+          zh-CN: "离婚：太阳弧推运的土星、天王星或冥王星与本命下降点或上升点成合相或冲相"
+          zh-TW: "離婚：太陽弧推運的土星、天王星或冥王星與本命下降點或上升點成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of marriage (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: child_birth
+        event: child_birth
+        significators: [planet:jupiter, planet:moon, planet:venus, angle:ic, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Birth of a child: solar-arc directed Jupiter, the Moon or Venus at a conjunction or an opposition to the natal Imum Coeli or Ascendant"
+          zh-CN: "子女出生：太阳弧推运的木星、月亮或金星与本命天底或上升点成合相或冲相"
+          zh-TW: "子女出生：太陽弧推運的木星、月亮或金星與本命天底或上升點成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of children (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: bereavement
+        event: bereavement
+        significators: [planet:saturn, planet:pluto, planet:neptune, angle:ic, angle:mc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Death of a close relative: solar-arc directed Saturn, Pluto or Neptune at a conjunction or an opposition to the natal Imum Coeli or Midheaven"
+          zh-CN: "近亲去世：太阳弧推运的土星、冥王星或海王星与本命天底或天顶成合相或冲相"
+          zh-TW: "近親去世：太陽弧推運的土星、冥王星或海王星與本命天底或天頂成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of parents and relatives (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: relocation
+        event: relocation
+        significators: [planet:uranus, planet:jupiter, planet:mars, angle:ic, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Move: solar-arc directed Uranus, Jupiter or Mars at a conjunction or an opposition to the natal Imum Coeli or Ascendant"
+          zh-CN: "迁居：太阳弧推运的天王星、木星或火星与本命天底或上升点成合相或冲相"
+          zh-TW: "遷居：太陽弧推運的天王星、木星或火星與本命天底或上升點成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of foreign travel (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: education
+        event: education
+        significators: [planet:mercury, planet:jupiter, planet:saturn, angle:mc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Study: solar-arc directed Mercury, Jupiter or Saturn at a conjunction or an opposition to the natal Midheaven or Ascendant"
+          zh-CN: "求学：太阳弧推运的水星、木星或土星与本命天顶或上升点成合相或冲相"
+          zh-TW: "求學：太陽弧推運的水星、木星或土星與本命天頂或上升點成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of the quality of the soul (learning) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: career_start
+        event: career_start
+        significators: [planet:saturn, planet:jupiter, planet:sun, angle:mc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Start of work: solar-arc directed Saturn, Jupiter or the Sun at a conjunction or an opposition to the natal Midheaven"
+          zh-CN: "开始工作：太阳弧推运的土星、木星或太阳与本命天顶成合相或冲相"
+          zh-TW: "開始工作：太陽弧推運的土星、木星或太陽與本命天頂成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of quality of action (occupation) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: career_change
+        event: career_change
+        significators: [planet:uranus, planet:saturn, planet:pluto, angle:mc, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Change of work: solar-arc directed Uranus, Saturn or Pluto at a conjunction or an opposition to the natal Midheaven or Ascendant"
+          zh-CN: "职业变动：太阳弧推运的天王星、土星或冥王星与本命天顶或上升点成合相或冲相"
+          zh-TW: "職業變動：太陽弧推運的天王星、土星或冥王星與本命天頂或上升點成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of quality of action (occupation) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: illness_or_accident
+        event: illness_or_accident
+        significators: [planet:mars, planet:saturn, planet:uranus, planet:neptune, angle:asc, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Illness or accident: solar-arc directed Mars, Saturn, Uranus or Neptune at a conjunction or an opposition to the natal Ascendant"
+          zh-CN: "疾病或意外：太阳弧推运的火星、土星、天王星或海王星与本命上升点成合相或冲相"
+          zh-TW: "疾病或意外：太陽弧推運的火星、土星、天王星或海王星與本命上升點成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of diseases and accidents of the body (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+      - id: windfall_or_loss
+        event: windfall_or_loss
+        significators: [planet:jupiter, planet:saturn, planet:neptune, planet:pluto, angle:mc, angle:ic, aspect:conjunction, aspect:opposition]
+        label:
+          en: "Gain or loss of money: solar-arc directed Jupiter, Saturn, Neptune or Pluto at a conjunction or an opposition to the natal Midheaven or Imum Coeli"
+          zh-CN: "钱财得失：太阳弧推运的木星、土星、海王星或冥王星与本命天顶或天底成合相或冲相"
+          zh-TW: "錢財得失：太陽弧推運的木星、土星、海王星或冥王星與本命天頂或天底成合相或衝相"
+        source: "Noel Tyl, Solar Arcs: Astrology's Most Successful Predictive System (2001); subject: the topic of material fortune (wealth) (Ptolemy, Tetrabiblos, Book III). The lists are the pack author's reading. Named from memory, not checked."
+
+  - id: ziwei_liunian_sihua
+    kind: ziwei.liunian_sihua
+    tradition: ziwei
+    name: { en: "Flow-year 四化 in the palaces", zh-CN: "流年四化入宫", zh-TW: "流年四化入宮" }
+    enabled_default: false
+    requires: [chart.ziwei]
+    orb_by_precision: { day: 1, month: 3, year: 7 }
+    source: "紫微斗数全书 (the twelve palaces and the 四化 of the stems); 王亭之 谈星 (flow-year 四化). Named from memory, not checked. The orb is days: the event span is widened by that many days each side before the flow years it touches are tried. Starting values of the pack author. The zh-TW lines were converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+    rules:
+      - id: marriage
+        event: marriage
+        significators: [palace:spouse]
+        label:
+          en: "Marriage: a 四化 transformation of the flow year lands in the spouse palace"
+          zh-CN: "结婚：流年四化落入夫妻宫"
+          zh-TW: "結婚：流年四化落入夫妻宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: divorce
+        event: divorce
+        significators: [palace:spouse]
+        label:
+          en: "Divorce: a 四化 transformation of the flow year lands in the spouse palace"
+          zh-CN: "离婚：流年四化落入夫妻宫"
+          zh-TW: "離婚：流年四化落入夫妻宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: child_birth
+        event: child_birth
+        significators: [palace:children]
+        label:
+          en: "Birth of a child: a 四化 transformation of the flow year lands in the children palace"
+          zh-CN: "子女出生：流年四化落入子女宫"
+          zh-TW: "子女出生：流年四化落入子女宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: bereavement
+        event: bereavement
+        significators: [palace:parents, palace:siblings, palace:spouse, palace:children]
+        label:
+          en: "Death of a close relative: a 四化 transformation of the flow year lands in a palace of parents, siblings, spouse or children"
+          zh-CN: "近亲去世：流年四化落入父母宫、兄弟宫、夫妻宫或子女宫"
+          zh-TW: "近親去世：流年四化落入父母宮、兄弟宮、夫妻宮或子女宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: relocation
+        event: relocation
+        significators: [palace:travel]
+        label:
+          en: "Move: a 四化 transformation of the flow year lands in the travel palace"
+          zh-CN: "迁居：流年四化落入迁移宫"
+          zh-TW: "遷居：流年四化落入遷移宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: education
+        event: education
+        significators: [palace:parents]
+        label:
+          en: "Study: a 四化 transformation of the flow year lands in the parents palace"
+          zh-CN: "求学：流年四化落入父母宫"
+          zh-TW: "求學：流年四化落入父母宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: career_start
+        event: career_start
+        significators: [palace:career]
+        label:
+          en: "Start of work: a 四化 transformation of the flow year lands in the career palace"
+          zh-CN: "开始工作：流年四化落入官禄宫"
+          zh-TW: "開始工作：流年四化落入官祿宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: career_change
+        event: career_change
+        significators: [palace:career]
+        label:
+          en: "Change of work: a 四化 transformation of the flow year lands in the career palace"
+          zh-CN: "职业变动：流年四化落入官禄宫"
+          zh-TW: "職業變動：流年四化落入官祿宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: illness_or_accident
+        event: illness_or_accident
+        significators: [palace:health]
+        label:
+          en: "Illness or accident: a 四化 transformation of the flow year lands in the health palace"
+          zh-CN: "疾病或意外：流年四化落入疾厄宫"
+          zh-TW: "疾病或意外：流年四化落入疾厄宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+      - id: windfall_or_loss
+        event: windfall_or_loss
+        significators: [palace:wealth]
+        label:
+          en: "Gain or loss of money: a 四化 transformation of the flow year lands in the wealth palace"
+          zh-CN: "钱财得失：流年四化落入财帛宫"
+          zh-TW: "錢財得失：流年四化落入財帛宮"
+        source: "紫微斗数全书, the twelve palaces (the palace named for the topic); flow-year 四化 after 王亭之 谈星. The palace per event is the pack author's reading. Named from memory, not checked."
+
+  - id: bazi_dayun_liunian
+    kind: bazi.dayun_liunian
+    tradition: bazi
+    name: { en: "Luck-period and flow-year stems", zh-CN: "大运与流年天干", zh-TW: "大運與流年天干" }
+    enabled_default: false
+    requires: [kernel.pillars]
+    orb_by_precision: { day: 1, month: 3, year: 7 }
+    source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. Named from memory, not checked. The orb is days: the event span is widened by that many days each side before the luck periods and flow years it touches are tried. Starting values of the pack author. The zh-TW lines were converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+    rules:
+      - id: marriage_male
+        event: marriage
+        significators: [ten_god:direct_wealth, ten_god:indirect_wealth, gender:male]
+        label:
+          en: "Marriage (male): the ten-god of the flow-year or luck-period stem is direct wealth or indirect wealth"
+          zh-CN: "结婚（男）：流年或大运天干的十神为正财或偏财"
+          zh-TW: "結婚（男）：流年或大運天干的十神為正財或偏財"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: marriage_female
+        event: marriage
+        significators: [ten_god:direct_officer, ten_god:seven_killings, gender:female]
+        label:
+          en: "Marriage (female): the ten-god of the flow-year or luck-period stem is direct officer or seven killings"
+          zh-CN: "结婚（女）：流年或大运天干的十神为正官或七杀"
+          zh-TW: "結婚（女）：流年或大運天干的十神為正官或七殺"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: divorce_male
+        event: divorce
+        significators: [ten_god:direct_wealth, ten_god:indirect_wealth, gender:male]
+        label:
+          en: "Divorce (male): the ten-god of the flow-year or luck-period stem is direct wealth or indirect wealth"
+          zh-CN: "离婚（男）：流年或大运天干的十神为正财或偏财"
+          zh-TW: "離婚（男）：流年或大運天干的十神為正財或偏財"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: divorce_female
+        event: divorce
+        significators: [ten_god:direct_officer, ten_god:seven_killings, gender:female]
+        label:
+          en: "Divorce (female): the ten-god of the flow-year or luck-period stem is direct officer or seven killings"
+          zh-CN: "离婚（女）：流年或大运天干的十神为正官或七杀"
+          zh-TW: "離婚（女）：流年或大運天干的十神為正官或七殺"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: child_birth_male
+        event: child_birth
+        significators: [ten_god:direct_officer, ten_god:seven_killings, gender:male]
+        label:
+          en: "Birth of a child (male): the ten-god of the flow-year or luck-period stem is direct officer or seven killings"
+          zh-CN: "子女出生（男）：流年或大运天干的十神为正官或七杀"
+          zh-TW: "子女出生（男）：流年或大運天干的十神為正官或七殺"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: child_birth_female
+        event: child_birth
+        significators: [ten_god:eating_god, ten_god:hurting_officer, gender:female]
+        label:
+          en: "Birth of a child (female): the ten-god of the flow-year or luck-period stem is eating god or hurting officer"
+          zh-CN: "子女出生（女）：流年或大运天干的十神为食神或伤官"
+          zh-TW: "子女出生（女）：流年或大運天干的十神為食神或傷官"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: bereavement
+        event: bereavement
+        significators: [ten_god:direct_seal, ten_god:indirect_wealth]
+        label:
+          en: "Death of a close relative: the ten-god of the flow-year or luck-period stem is direct seal or indirect wealth"
+          zh-CN: "近亲去世：流年或大运天干的十神为正印或偏财"
+          zh-TW: "近親去世：流年或大運天干的十神為正印或偏財"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: education
+        event: education
+        significators: [ten_god:direct_seal, ten_god:indirect_seal]
+        label:
+          en: "Study: the ten-god of the flow-year or luck-period stem is direct seal or indirect seal"
+          zh-CN: "求学：流年或大运天干的十神为正印或偏印"
+          zh-TW: "求學：流年或大運天干的十神為正印或偏印"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: career_start
+        event: career_start
+        significators: [ten_god:direct_officer, ten_god:seven_killings]
+        label:
+          en: "Start of work: the ten-god of the flow-year or luck-period stem is direct officer or seven killings"
+          zh-CN: "开始工作：流年或大运天干的十神为正官或七杀"
+          zh-TW: "開始工作：流年或大運天干的十神為正官或七殺"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: career_change
+        event: career_change
+        significators: [ten_god:direct_officer, ten_god:seven_killings, ten_god:hurting_officer]
+        label:
+          en: "Change of work: the ten-god of the flow-year or luck-period stem is direct officer, seven killings or hurting officer"
+          zh-CN: "职业变动：流年或大运天干的十神为正官、七杀或伤官"
+          zh-TW: "職業變動：流年或大運天干的十神為正官、七殺或傷官"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."
+      - id: windfall_or_loss
+        event: windfall_or_loss
+        significators: [ten_god:direct_wealth, ten_god:indirect_wealth, ten_god:rob_wealth]
+        label:
+          en: "Gain or loss of money: the ten-god of the flow-year or luck-period stem is direct wealth, indirect wealth or rob wealth"
+          zh-CN: "钱财得失：流年或大运天干的十神为正财、偏财或劫财"
+          zh-TW: "錢財得失：流年或大運天干的十神為正財、偏財或劫財"
+        source: "子平真诠 (沈孝瞻), the chapters on relatives and on 行运; 渊海子平. The 十神 listed for this kind of event are the pack author's reading. Named from memory, not checked."

@@ -1,0 +1,20 @@
+# The soft pack of "Reverse engineer" (MRE): the seventeen hard questions of `rectification-default` (copied: the engine takes one pack),
+# ten life-event questions, and technique tables for five soft techniques. Choose it in Settings > Packs > Method packs to get soft
+# techniques. Even then nothing is on until a case ticks "soft techniques" and picks techniques; soft rules only re-rank, never remove a
+# window. Every rule carries a source named from memory and unchecked; the screens say "rule of pack X, source Y; techniques not validated".
+# To change a rule, copy this folder and give the copy its own id.
+schema: seshatlas/method/v1
+id: rectification-soft
+version: 1.0.0
+name: { en: "Reverse engineer: with soft techniques", zh-CN: "反推出生时间：含软性技法" }
+description: { en: "The default questions plus ten dated life-event questions and five technique tables (transits, secondary progressions and solar arc against the angles; flow-year 四化 in the palaces; luck-period and flow-year stems). Rules only re-rank candidate windows and are shown with their source; the techniques are not validated and nothing is interpreted.", zh-CN: "默认问题，加上十个带日期的人生事件问题和五份技法表（行运、次限推运与太阳弧对轴点；流年四化入宫；大运与流年天干）。规则只对候选时间窗重新排序，并附出处；这些技法未经验证，也不作任何解读。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "The question wording is original to Seshatlas. The technique tables are the pack author's reading of the texts each rule names, written from memory and not checked against them; no passage of any text is reproduced."
+adapter: rectification
+input_kind: questionnaire
+data:
+  - ./questions.yaml
+  - ./techniques.yaml
+  - ./schools.yaml

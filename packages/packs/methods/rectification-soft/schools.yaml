@@ -1,0 +1,36 @@
+# A copy of the school presets of `rectification-default` (the engine takes one pack; a test keeps the copy identical).
+# School presets: the three conventions the engine reads for pillars (late 子 hour, true solar time, where the year changes) and how far
+# a "think so" answer widens, in the unit of each kind (days, minutes, degrees, 起运 days). The numbers are the pack author's starting
+# values, not measurements; change them in a copy of this pack. A kind left out of both tables uses the engine's own default.
+default: common
+margins:
+  pillar_equals: 1
+  hour_branch_in: 30
+  sun_state: 20
+  weekday: 1
+  lunar_date: 1
+  zodiac_animal: 15
+  yun_age: 3
+  moon_sign: 1
+  asc_sign: 2
+  mc_sign: 2
+  clock_between: 15
+  date_between: 1
+schools:
+  common:
+    name: { en: "Common", zh-CN: "通行", zh-TW: "通行" }
+    source: "Common 八字 practice as the pack author understands it: the year changes at 立春, the late 子 hour (23:00 to 24:00) counts to the next day, clocks are civil time. Not checked against a printed edition. zh-TW machine converted from zh-CN, not reviewed."
+    conventions: { late_zi_next_day: true, true_solar_time: false, year_divide: lichun }
+  late_zi_same_day:
+    name: { en: "Late 子 hour keeps the day", zh-CN: "晚子时不换日", zh-TW: "晚子時不換日" }
+    source: "The variant in which 23:00 to 24:00 stays on the same day. Not checked against a printed edition. zh-TW machine converted from zh-CN, not reviewed."
+    conventions: { late_zi_next_day: false, true_solar_time: false, year_divide: lichun }
+  lunar_new_year:
+    name: { en: "Year changes at lunar new year", zh-CN: "以农历新年换年", zh-TW: "以農曆新年換年" }
+    source: "The variant in which the year changes on the first day of the first lunar month (the usual folk reckoning of the zodiac animal). Not checked against a printed edition. zh-TW machine converted from zh-CN, not reviewed."
+    conventions: { late_zi_next_day: true, true_solar_time: false, year_divide: lunar_new_year }
+  true_solar:
+    name: { en: "True solar time", zh-CN: "真太阳时", zh-TW: "真太陽時" }
+    source: "Clock times are shifted by the longitude of the place before pillars are read, so clock and hour answers carry a wider margin. Not checked against a printed edition. zh-TW machine converted from zh-CN, not reviewed."
+    conventions: { late_zi_next_day: true, true_solar_time: true, year_divide: lichun }
+    margins: { clock_between: 30, hour_branch_in: 45 }
