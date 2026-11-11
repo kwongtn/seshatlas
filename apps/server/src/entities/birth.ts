@@ -80,6 +80,7 @@ export function storedBirth(input: BirthInput): { birth: EntityBirth; lunar: Lun
     time_known: input.time_known,
     calendar: input.calendar,
     ...(input.source ? { source: input.source } : {}),
+    ...(input.reliability ? { reliability: input.reliability } : {}),
   };
   let lunar: LunarDate;
   try {

@@ -51,4 +51,16 @@ describe('lunar birth input', () => {
         ),
       ).toThrow(/validation/);
   });
+
+  it('keeps the reliability grade, and leaves it out when none is given', () => {
+    const input = {
+      datetime: '2000-01-01T08:00:00+08:00',
+      tz: 'Asia/Kuala_Lumpur',
+      time_known: 'approximate',
+    };
+    expect(storedBirth(BirthInput.parse({ ...input, reliability: 'C' })).birth.reliability).toBe(
+      'C',
+    );
+    expect('reliability' in storedBirth(BirthInput.parse(input)).birth).toBe(false);
+  });
 });
