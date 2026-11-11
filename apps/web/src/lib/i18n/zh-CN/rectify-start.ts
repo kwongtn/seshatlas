@@ -58,4 +58,25 @@ export default {
   'rectify.start.width.minutes': '{n} 分钟',
   'rectify.start.width.hours': '{n} 小时',
   'rectify.start.width.days': '{n} 天',
+
+  'rectify.start.row.purge': '永久删除',
+  'rectify.start.row.purgeNamed': '永久删除“{title}”',
+  'rectify.start.purge.title': '永久删除',
+  'rectify.start.purge.lead': '这个案例被彻底移除，无法撤销。',
+  'rectify.start.purge.removesTitle': '移除的内容',
+  'rectify.start.purge.removesCase': '案例本身：标题、备注和设置。',
+  'rectify.start.purge.removesAnswers': '它的 {n} 个回答。',
+  'rectify.start.purge.removesVersions': '它的 {n} 个已保存版本。',
+  'rectify.start.purge.counting': '正在统计已保存的版本……',
+  'rectify.start.purge.kept':
+    '人物的出生数据不被改动，无论案例是否关联了人物。只留下一条“某个案例已被删除”的记录，附已移除的版本数量。',
+  'rectify.start.purge.adoptedNote':
+    '这个案例曾为某个人物采用过一个时间。之前的出生数据保存在已保存的版本里，所以删除之后无法再撤销那次采用。',
+  'rectify.start.purge.codeLead': '请输入案例的短 ID 以确认：',
+  'rectify.start.purge.input': '短 ID',
+  'rectify.start.purge.confirm': '永久删除',
+  'rectify.start.purge.done': '案例已永久删除。',
+  'rectify.start.purge.doneVersions': '同时移除了 {n} 个已保存版本。',
+  'rectify.start.purge.notDeleted':
+    '这个案例已不在回收站中（已在别处还原）。只有回收站里的案例才能永久删除。',
 } satisfies Catalog<typeof en>;

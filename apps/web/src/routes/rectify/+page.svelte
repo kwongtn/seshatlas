@@ -1,6 +1,7 @@
 <script lang="ts">
   // Reverse engineer, Start (MRE.3 U1): what the tool can and cannot do in one paragraph, a form for a new case, and the saved cases with
-  // a trash view (`?deleted=only`, like People). Moving a case to the trash is reversible (Undo, Restore); nothing here deletes for good.
+  // a trash view (`?deleted=only`, like People). Moving a case to the trash is reversible (Undo, Restore); only the trash view can delete for
+  // good, through a dialog that asks for the case's short id (U1b).
 
   import type { CaseSummary } from '@seshatlas/core';
   import { untrack } from 'svelte';
@@ -17,6 +18,7 @@
   import { entityNames } from '#lib/mentions/names.svelte.js';
   import CaseRow from '#lib/rectify/start/CaseRow.svelte';
   import NewCaseForm from '#lib/rectify/start/NewCaseForm.svelte';
+  import PurgeCaseDialog from '#lib/rectify/start/PurgeCaseDialog.svelte';
   import { settings } from '#lib/settings.svelte.js';
   import { toasts, toastUndo } from '#lib/toast.svelte.js';
   import { goto } from '$app/navigation';
@@ -47,6 +49,7 @@
   let more = $state(false);
   let moreError = $state.raw<unknown>(null);
   let working = $state<string | null>(null);
+  let purging = $state.raw<CaseSummary | null>(null);
 
   // The names of the linked people, in one request for the whole page.
   $effect(() => {
@@ -153,6 +156,7 @@
               person={c.entity_id ? entityNames.get(c.entity_id)?.name : undefined}
               busy={working === c.id}
               onaction={() => act(c)}
+              onpurge={() => (purging = c)}
             />
           {/each}
         </ul>
@@ -164,6 +168,20 @@
     </section>
   </div>
 </Page>
+
+{#if purging}
+  <PurgeCaseDialog
+    item={purging}
+    ongone={() => {
+      if (purging) moved = [...moved, purging.id];
+    }}
+    onrestored={list.retry}
+    onclose={() => {
+      purging = null;
+      document.getElementById('rectify-results')?.focus();
+    }}
+  />
+{/if}
 
 <style>
   .intro {

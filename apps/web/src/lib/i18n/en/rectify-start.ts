@@ -64,4 +64,28 @@ export default {
   'rectify.start.width.minutes': '{n} min',
   'rectify.start.width.hours': '{n} h',
   'rectify.start.width.days': '{n, plural, one {# day} other {# days}}',
+
+  // Delete a trashed case for good.
+  'rectify.start.row.purge': 'Delete permanently',
+  'rectify.start.row.purgeNamed': 'Delete {title} permanently',
+  'rectify.start.purge.title': 'Delete permanently',
+  'rectify.start.purge.lead': 'This case is removed for good. It cannot be undone.',
+  'rectify.start.purge.removesTitle': 'What is removed',
+  'rectify.start.purge.removesCase': 'The case itself: its title, notes and settings.',
+  'rectify.start.purge.removesAnswers': 'Its {n, plural, one {# answer} other {# answers}}.',
+  'rectify.start.purge.removesVersions':
+    'Its {n, plural, one {# saved version} other {# saved versions}}.',
+  'rectify.start.purge.counting': 'Counting the saved versions…',
+  'rectify.start.purge.kept':
+    'The birth data of a person, linked or not, is not touched. Only a note that a case was deleted stays, with the number of saved versions removed.',
+  'rectify.start.purge.adoptedNote':
+    'This case adopted a time for a person. The earlier birth data is held in the saved versions, so undoing that adoption is no longer possible after the deletion.',
+  'rectify.start.purge.codeLead': 'To confirm, type the short id of the case:',
+  'rectify.start.purge.input': 'Short id',
+  'rectify.start.purge.confirm': 'Delete permanently',
+  'rectify.start.purge.done': 'The case was deleted permanently.',
+  'rectify.start.purge.doneVersions':
+    '{n, plural, one {# saved version was removed with it.} other {# saved versions were removed with it.}}',
+  'rectify.start.purge.notDeleted':
+    'This case is no longer in the trash (it was restored elsewhere). Only a case in the trash can be deleted permanently.',
 } as const;

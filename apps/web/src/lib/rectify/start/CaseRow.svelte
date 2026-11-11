@@ -16,8 +16,10 @@
     trash: boolean;
     busy?: boolean;
     onaction: () => void;
+    /** In the trash view: opens the delete-for-good dialog. */
+    onpurge?: () => void;
   }
-  let { item, tz, person, trash, busy = false, onaction }: Props = $props();
+  let { item, tz, person, trash, busy = false, onaction, onpurge }: Props = $props();
 
   const HOUR = 3_600_000;
   /** Rounds up, so a narrow window is never reported narrower than it is. */
@@ -114,6 +116,17 @@
     >
       {trash ? t('common.restore') : t('rectify.start.row.trash')}
     </Button>
+    {#if trash && onpurge}
+      <Button
+        size="sm"
+        variant="danger"
+        icon="trash"
+        aria-label={t('rectify.start.row.purgeNamed', { title: item.title })}
+        onclick={onpurge}
+      >
+        {t('rectify.start.row.purge')}
+      </Button>
+    {/if}
   </div>
 </li>
 

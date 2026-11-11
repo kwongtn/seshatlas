@@ -54,4 +54,24 @@ export default {
   'rectify.start.width.minutes': '{n} 分鐘',
   'rectify.start.width.hours': '{n} 小時',
   'rectify.start.width.days': '{n} 天',
+  'rectify.start.row.purge': '永久刪除',
+  'rectify.start.row.purgeNamed': '永久刪除「{title}」',
+  'rectify.start.purge.title': '永久刪除',
+  'rectify.start.purge.lead': '這個案例被徹底移除，無法撤銷。',
+  'rectify.start.purge.removesTitle': '移除的內容',
+  'rectify.start.purge.removesCase': '案例本身：標題、備註和設定。',
+  'rectify.start.purge.removesAnswers': '它的 {n} 個回答。',
+  'rectify.start.purge.removesVersions': '它的 {n} 個已儲存版本。',
+  'rectify.start.purge.counting': '正在統計已儲存的版本……',
+  'rectify.start.purge.kept':
+    '人物的出生資料不被改動，無論案例是否關聯了人物。只留下一條「某個案例已被刪除」的記錄，附已移除的版本數量。',
+  'rectify.start.purge.adoptedNote':
+    '這個案例曾為某個人物採用過一個時間。之前的出生資料儲存在已儲存的版本里，所以刪除之後無法再撤銷那次採用。',
+  'rectify.start.purge.codeLead': '請輸入案例的短 ID 以確認：',
+  'rectify.start.purge.input': '短 ID',
+  'rectify.start.purge.confirm': '永久刪除',
+  'rectify.start.purge.done': '案例已永久刪除。',
+  'rectify.start.purge.doneVersions': '同時移除了 {n} 個已儲存版本。',
+  'rectify.start.purge.notDeleted':
+    '這個案例已不在垃圾桶中（已在別處還原）。只有垃圾桶裡的案例才能永久刪除。',
 } satisfies Record<string, string>;
