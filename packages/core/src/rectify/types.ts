@@ -407,6 +407,22 @@ export const TzSet = z.strictObject({
 });
 export type TzSet = z.infer<typeof TzSet>;
 
+/**
+ * The pillars in force on [start, end) (UTC epoch ms, end exclusive) for one (civil variant, place, school) walk; the segments of
+ * a walk cover its range without gaps. Produced by `pillars/` (K2a), read by `predicates/`, `calendar/` and `engine/`.
+ */
+export interface PillarSegment {
+  readonly start: number;
+  readonly end: number;
+  readonly year: GanZhi;
+  readonly month: GanZhi;
+  readonly day: GanZhi;
+  readonly hour: GanZhi;
+}
+
+/** The feasible instants of each variant, keyed by `variantKey(v)` (`interval/`, K0): the engine hands it to the question selector. */
+export type IntervalSetByVariant = ReadonlyMap<string, IntervalSet>;
+
 // ------------------------------------------------------------------------------------------------ predicates (hard returns intervals, soft returns a score)
 
 export const HARD_PREDICATE_KINDS = [
@@ -815,7 +831,7 @@ export const Unavailable = z.strictObject({
 });
 export type Unavailable = z.infer<typeof Unavailable>;
 
-/** The six states of 6.2: how much the engine could do with what it was given. */
+/** The five states of 6.2 (mapping in contracts E2b): how much the engine could do with what it was given. */
 export const LowInput = z.strictObject({
   state: z.enum(['nothing', 'time_axis_only', 'date_axis_only', 'no_range', 'ok']),
   /** Plain codes the web words ("a date range", "a place"). */

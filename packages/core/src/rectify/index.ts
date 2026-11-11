@@ -2,6 +2,7 @@
 export * from './adopt/index.js';
 export * from './angles/index.js';
 export * from './api.js';
+export * from './calendar/index.js';
 export * from './civil/index.js';
 export * from './conflicts/index.js';
 export * from './engine/index.js';

@@ -21,11 +21,11 @@ their recommended defaults (`docs/handoffs/mre-contracts.md` section 1). This AD
 5. **The compute setting is a deviation from SPEC 14.8 and 5.13 until the owner decides.** Operator level: five environment variables, `SESHATLAS_COMPUTE_SERVER_ENABLED` (default `true`), `..._MAX_JOB_SECONDS` (60),
    `..._MAX_CONCURRENT` (1), `..._PER_USER_CONCURRENT` (1), `..._JOBS_PER_DAY` (50). Person level: `settings.compute.server` (default on, effective only while the operator allows it), an optional group of the settings document
    like `beginner_mode` (ADR-0078). The server enforces the AND: every server derive or estimate answers `COMPUTE_DISABLED` (403) when either is off. The state is reported by a route of its own,
-   `GET /api/rectify/capabilities`, not by a field of the session response (the session shape is shared and hot). The exact SPEC text for the owner is `docs/handoffs/mre-spec-proposal.md` (S1 to S6). The same was done for
+   `GET /api/rectify/capabilities`, not by a field of the session response (the session shape is shared and hot). The exact SPEC text for the owner is `docs/handoffs/mre-spec-proposal.md` (SE1 to SE6). The same was done for
    `method_packs` in ADR-0045 before SPEC listed it.
-6. **Storage.** Two tables, `rectification_cases` and `rectification_case_revisions`, migration 0012, portable subset only, `user_id` on cases (decision 27 d), `entity_id` set null on person purge (D3 also scrubs and counts it in the
+6. **Storage.** Two tables, `rectification_cases` and `rectification_case_revisions`, migration 0012, portable subset only, `user_id` on cases (decision 27 d), `entity_id` set null on person purge (D4 also scrubs and counts it in the
    preview), soft delete with the entity-style trash, `updated_ms` for ordering. Autosave keeps each answer's last five previous states instead of a revision per keystroke; revisions are written on leaving, "save a version", upgrade,
-   Adopt and before a restore. They travel in the mirror as marker blocks so that a restored mirror can still undo an Adopt (a small extension of the 14.3 sentence; proposal S6).
+   Adopt and before a restore. They travel in the mirror as marker blocks so that a restored mirror can still undo an Adopt (a small extension of the 14.3 sentence; proposal SE6).
 7. **Adopt is explicit.** It writes `time_known: approximate` and `reliability: C` itself (the body cannot ask for more), a time chosen inside the window, `tz` and `location` only if ticked, a `source` line naming the case, window
    and support, and keeps the previous birth in an `adopt` revision for Restore. A current `exact` or documented birth needs the typed confirmation (`shortId` of the entity), like a purge.
 8. **No egress in v1.** No MCP tool, no bundle, no composer, no clipboard or file export, no LLM help; routes are cookie-session only. The service worker does not cache `/api/rectify/*` (life events stay off the device's cache
@@ -42,7 +42,7 @@ their recommended defaults (`docs/handoffs/mre-contracts.md` section 1). This AD
 ## Risks and shortcuts
 
 - The estimator band (0.6 to 2.5 of the point estimate) and the 20 / 60 year thresholds are first guesses; R3 and Z3 measure them.
-- A `worker_threads` worker inside the Docker image and under `tsx` is the least certain piece of the server runner (R2 proves it in vitest, tsx and the image).
-- Last write wins on autosave (single owner; revisit with multi-user). The daily server-job quota is counted from audit rows and can be an hour off across a DST change.
+- A `worker_threads` worker inside the Docker image and under `tsx` is the least certain piece of the server runner (R2a proves it in vitest, tsx and the image).
+- Last write wins on autosave (single owner; revisit with multi-user). The daily server-job quota is counted from audit rows by the wall-time prefix of `created_at` (an unindexed scan; fine for one owner).
 - Firefox is not installed in this environment; the parity battery reports it as not run until it is.
 - Reserved ADR numbers: 0102 kernels, 0103 storage and routes, 0104 mirror and purge, 0105 pack adapter, 0106 engine and questions, 0107 runners and estimate, 0108 adopt, 0109 web, 0110 soft, 0111 compare, 0112 review.

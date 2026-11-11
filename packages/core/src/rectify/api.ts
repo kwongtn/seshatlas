@@ -194,7 +194,14 @@ export const DeriveResponse = z.discriminatedUnion('mode', [
 ]);
 export type DeriveResponse = z.infer<typeof DeriveResponse>;
 export const JobParams = z.strictObject({ id: Id, job: Id });
-export const EstimateQuery = z.strictObject({ runner: RunnerKind.default('server') });
+/**
+ * The server's own estimate (the browser estimates on its device with its own benchmark, so there is no runner parameter).
+ * `windows` is the number of survivors a soft stage would score (0 for the hard stage).
+ */
+export const EstimateQuery = z.strictObject({
+  stage: DeriveStage.default('hard'),
+  windows: z.coerce.number().int().min(0).max(RECTIFY_LIMITS.max_listed_windows).default(0),
+});
 
 // ---- the pack
 

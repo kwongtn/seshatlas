@@ -4,7 +4,7 @@ Status: proposal for the owner, drafted 2026-11-12. **Nothing here is applied.**
 Source: `docs/ideas/mre-reverse-engineer.md` sections 6.5.3, 6.8 and 11 ("SPEC touch points still NOT authorised"), question 14 (the owner's "implement MRE" took the default: accept the shape of 6.5.3), and
 `docs/handoffs/mre-contracts.md` section 8 (the names). The code is built to this proposal and works without the SPEC change; the decision is recorded in ADR-0101.
 The four points the plan listed as not authorised are: (1) the compute key and Settings switch, (2) any new pack kind (none is proposed), (3) SPEC data-model entries for the two case tables, (4) a capabilities field.
-The words "implement MRE" are not an authorisation to edit SPEC.md. Edits S1 to S6 are the text for the owner to approve, apply or change; they are independent of each other.
+The words "implement MRE" are not an authorisation to edit SPEC.md. Edits SE1 to SE6 ("SPEC edit"; not to be confused with the build briefs S1 to S4 of the contract) are the text for the owner to approve, apply or change; they are independent of each other.
 
 How to use this file: each edit says **where** and gives the **exact text**. Every `old` string occurs exactly once in the current SPEC.md (checked 2026-11-12 with `grep -c`). The fences use four backticks. Paste only what is inside them.
 
@@ -12,18 +12,18 @@ How to use this file: each edit says **where** and gives the **exact text**. Eve
 
 | Edit | Where | What | Needed? |
 |---|---|---|---|
-| S1 | 14.8 Configuration | Five `SESHATLAS_COMPUTE_SERVER_*` variables | Needed for the operator key (plan question 14) |
-| S2 | 14.8, after the table | The rule of the switch and where capabilities are reported (`GET /api/rectify/capabilities`) | Needed with S1 |
-| S3 | 5.13 Settings row | `compute.server` joins the settings groups | Needed with S1 |
-| S4 | 5.13 table | Two records: `RectificationCase`, `RectificationCaseRevision` | The data-model entry (plan point 3) |
-| S5 | 14.2 Storage | The two tables in the list of tables added while building | Needed with S4 |
-| S6 | 14.3 Mirror | One clause: the saved versions of a case travel as marker blocks | Recommended (the code does it; the current text is silent) |
+| SE1 | 14.8 Configuration | Five `SESHATLAS_COMPUTE_SERVER_*` variables | Needed for the operator key (plan question 14) |
+| SE2 | 14.8, after the table | The rule of the switch and where capabilities are reported (`GET /api/rectify/capabilities`) | Needed with SE1 |
+| SE3 | 5.13 Settings row | `compute.server` joins the settings groups | Needed with SE1 |
+| SE4 | 5.13 table | Two records: `RectificationCase`, `RectificationCaseRevision` | The data-model entry (plan point 3) |
+| SE5 | 14.2 Storage | The two tables in the list of tables added while building | Needed with SE4 |
+| SE6 | 14.3 Mirror | One clause: the saved versions of a case travel as marker blocks | Recommended (the code does it; the current text is silent) |
 
 Not changed, on purpose: the MRE row of section 16 (it already says "every input optional" and names the runners and the setting); 6.6 and Appendix A.9 (the `rectification` adapter and `questionnaire` are already there; the data
 files are checked in code, as the chart-data packs are, so no JSON Schema file is needed); 5.9 and A.10 (`reliability` is already there); section 17 (no new open question); section 11 (MCP exposes nothing of MRE, and the
 contract keeps it that way).
 
-## S1. Section 14.8: the operator variables
+## SE1. Section 14.8: the operator variables
 
 **Where:** the table of 14.8, after the row of `SESHATLAS_OAUTH_LOOPBACK_ANY_PORT`.
 
@@ -44,7 +44,7 @@ contract keeps it that way).
 | `SESHATLAS_COMPUTE_SERVER_JOBS_PER_DAY` | `50` | Server derives one user may start per local day (the owner's zone); the next answers `COMPUTE_BUSY` |
 ````
 
-## S2. Section 14.8: the person's switch and the capabilities report
+## SE2. Section 14.8: the person's switch and the capabilities report
 
 **Where:** a new paragraph after the table of 14.8 and before the heading "14.9 Licence and source offer". Insert after the table's last row (`SESHATLAS_LOG_LEVEL`).
 
@@ -66,7 +66,7 @@ contract keeps it that way).
 ### 14.9 Licence and source offer
 ````
 
-## S3. Section 5.13: the Settings row
+## SE3. Section 5.13: the Settings row
 
 **Where:** the Settings row of 5.13 (the last clause before the MCP switch).
 
@@ -82,7 +82,7 @@ the active guide pack per scope (`guide_packs`, §6.10), the MCP switch (default
 the active guide pack per scope (`guide_packs`, §6.10), whether the server may run the heavy searches of the Reverse engineer section for this person (`compute.server`, default on, §14.8), the MCP switch (default off, §11.1), MCP clients and their scopes. |
 ````
 
-## S4. Section 5.13: the two case records
+## SE4. Section 5.13: the two case records
 
 **Where:** the table of 5.13, after the `PersonalAnnotation` row.
 
@@ -100,7 +100,7 @@ The person's private marginalia on pack content (§6.4); one per `(kind, pack_id
 | **RectificationCaseRevision** | `id, case_id, revision, snapshot (JSON: answers, settings, packs, engine_version, selection, and for an Adopt the person's previous birth data), reason (leave\|manual\|upgrade\|adopt\|before_restore), created_at`. Written on leaving the case, "save a version", an engine or pack upgrade, and Adopt; the previous birth data of an Adopt is restored from here. |
 ````
 
-## S5. Section 14.2: the tables list
+## SE5. Section 14.2: the tables list
 
 **Where:** the sentence "Added while building" in 14.2.
 
@@ -116,7 +116,7 @@ The person's private marginalia on pack content (§6.4); one per `(kind, pack_id
 `permission_requests` and `client_scope_usage` (step-up permission requests and per-scope use, §11.1), `rectification_cases` and `rectification_case_revisions` (the Reverse engineer section's saved cases and their versions, §5.13). Both tables are in the backup like every other table.
 ````
 
-## S6. Section 14.3: the saved versions of a case in the mirror
+## SE6. Section 14.3: the saved versions of a case in the mirror
 
 **Where:** the sentence about `cases/` in 14.3.
 
