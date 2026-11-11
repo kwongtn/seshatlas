@@ -243,3 +243,4 @@ export const AdoptUndoResult = z.strictObject({
   entity_id: Id,
   birth: EntityBirth.nullable(),
 });
+export type AdoptUndoResult = z.infer<typeof AdoptUndoResult>;

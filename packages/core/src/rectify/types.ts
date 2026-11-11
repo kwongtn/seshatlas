@@ -981,6 +981,7 @@ export const EstimateNote = z.enum([
   'soft_on',
   'no_range',
 ]);
+export type EstimateNote = z.infer<typeof EstimateNote>;
 export const Estimate = z.strictObject({
   runner: RunnerKind,
   units: UnitCounts,
