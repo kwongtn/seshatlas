@@ -82,7 +82,7 @@ describe('the frame of a case', () => {
     expect(await screen.findByText('A case')).toBeVisible();
     expect(screen.getByRole('heading', { name: 'The step' })).toBeVisible();
     expect(screen.getByRole('note')).toHaveTextContent('What this can and cannot do');
-    expect(container.querySelector('[data-stub="run-panel"]')).not.toBeNull();
+    expect(container.querySelector('[data-run-panel]')).not.toBeNull();
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
