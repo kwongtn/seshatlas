@@ -168,3 +168,31 @@ Recorded in AGENT-RULES decision 27 b.
 | D-7 | Birth charts have their own language setting, independent of the interface language. | Decided (with the owner's request). |
 | D-8 | The About page carries a "vibe-coded, may contain discrepancies, pull requests and issues welcome" disclaimer. | Decided. |
 | D-9 | The GitHub address in that disclaimer is a placeholder. | Open: the owner gives the real address. |
+
+## MRE (Reverse engineer), 2026-11-12
+
+Collected by brief DOC from `docs/handoffs/mre-contracts.md` section 12 (MRE-1 to MRE-13) and from the owner questions the MRE status files raise (MRE-14 to MRE-20). Each line gives the source. "Default in force" means the build follows the default until the owner objects. The feature is built to the end of MRE.7 (W9 e2e and W10 to W11 review are not done); the plan is `docs/ideas/mre-reverse-engineer.md`, the contract `docs/handoffs/mre-contracts.md`, the index `docs/handoffs/mre-status.md`. Wording questions are in `docs/WORDING-REVIEW.md` (MRE section), not here.
+
+| # | Item | Status |
+|---|---|---|
+| MRE-1 | SPEC edits SE1 to SE6 (`docs/handoffs/mre-spec-proposal.md`): the five compute variables, the person switch, the two case records, the 14.2 list, the 14.3 clause. Also: may the capabilities report stay its own route, or move into the session response (SE2)? ADR-0101 records the deviation from SPEC 14.8 and 5.13 until then. | Open. SPEC.md is not edited. |
+| MRE-2 | D-OFFLINE: `/api/rectify/*` is not cached by the service worker, so life events stay off the device. Reverse it if "open my case offline" matters more. | Default in force (ADR-0101). |
+| MRE-3 | Wording: zh-CN and zh-TW of the whole section, and the pack question wording, go to `docs/WORDING-REVIEW.md`. zh-TW is machine converted and nobody has read it. | Open: the owner reads. |
+| MRE-4 | Sources of the soft tables: each significator rule needs a citable source. The owner, or a practitioner the owner trusts, approves the `rectification-soft` rows before soft techniques are offered in a release. The research of plan 3.5 says they may be noise; the UI says "techniques not validated". | Open: blocks any release that offers soft techniques. |
+| MRE-5 | Hardware and engines: Firefox is not installed here (B1 tried; "not run"). A real phone (slowdown, battery, a killed worker) and real WebKit or Firefox screen-reader checks are manual; `docs/handoffs/m85-screen-reader-checklist.md` is the pattern. | Open: manual. |
+| MRE-6 | Pilot case: the plan asks for a pilot on the owner's own case before UI polish (plan section 12). Z3 writes the steps. | Open (Z3 not started). |
+| MRE-7 | Defaults the architect chose: `jobs_per_day` 50, server `max_job_seconds` 60, estimate band 0.6 to 2.5, `COMPUTE_DISABLED` as HTTP 403, auto-run threshold 1 s at the high end, window cap 500, no revision per keystroke (five-deep history), last write wins on autosave. | Default in force. |
+| MRE-8 | Legal prompt, not advice: storing other people's birth and life-event data (family, clients) is a normal use here. Whether a hosted service needs anything more is the owner's call before any hosting. | Open: before any hosting. |
+| MRE-9 | Order: the plan's question 12 default was "after M7 and M8". Both are built, so MRE ships before M9 and MU, as the plan recommends. Say if it should wait. | Default in force; the owner may change it. |
+| MRE-10 | The soft pack is a full second pack, because the engine takes one pack: `rectification-soft` carries a copy of the default questions plus the event questions and the technique table. The alternative folds `techniques.yaml` into `rectification-default`, which changes that pack's hash and makes every case stale. Which do you prefer? | Default in force (second pack, SO1). Preference open. |
+| MRE-11 | Operator variables live in `docs/DEPLOY.md` until SPEC 14.8 is edited (S4). The SPEC row of section 16 still says "a date range". | Default in force. |
+| MRE-12 | Reliability after a manual edit: editing the birth form after an Adopt keeps `reliability: C` and the `rectified (...)` source. Clearing them on a manual edit is a one-line change in `BirthDataField.svelte`. | Default in force (U7). |
+| MRE-13 | No place means UTC+8 clocks: a case with no place shows and searches civil clocks as UTC+8, the clock the year and month pillars use. The alternative requires a time zone in the set-up even with no place. | Default in force (contract 4.2). |
+| MRE-14 | Second person and predictive words in app mechanics: strict (the P2 test as built) or allowed where the text speaks about the app. This decides the 会 strings in WORDING-REVIEW item 4 (X1 status, U7 status). | Open. |
+| MRE-15 | Approve or reword `rectify.soft.caveat.test`, which states a study's result as fact on screen (SO6 status; WORDING-REVIEW item 2). | Open. |
+| MRE-16 | Default confidence for a remembered fact: "I think so" (as built, for every question but a record) or "certain". A wrong "certain" can remove the true time (U4 status). One line in `defaultsOf`. | Default in force. |
+| MRE-17 | Soft rule labels that pair an event with a condition (Western and 八字 labels), and the 11 bazi source rows that are still unchecked (SO4 status). Approve, reword or drop them. | Open, with MRE-4 (WORDING-REVIEW item 3). |
+| MRE-18 | A date answer of "I think so" alone gives no bounding range (`no_range`), because only certain answers bound the search (E2b status). Should a "think so" date use the pack margin to bound it (`effectiveRange` would take a margin)? | Open. |
+| MRE-19 | Charts in the compare view follow the person's chart settings (school, house system), not the school variant a search tried; the view says so (C1 status). Keep this, or draw the variant the search tried? | Open. |
+| MRE-20 | Name: "Reverse engineer" in the nav (en), 反推出生时间 (zh-CN, unverified). Plan question 13 default (a). | Default in force; zh-CN name to confirm (WORDING-REVIEW item 1). |
+
