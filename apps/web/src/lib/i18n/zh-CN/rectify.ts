@@ -45,4 +45,33 @@ export default {
   'rectify.compute.privacy':
     '在浏览器中搜索时，搜索本身的内容不发送到服务器的计算通道或其日志。已保存的案例（含你的回答和备注）无论如何都存放在服务器上。',
   'rectify.packs.pointer': '问题来自反推出生时间的方法包。请在“方法包”中选择目前使用的包。',
+
+  // 案例外壳（U0b）：返回的路径、案例的各个步骤，以及案例无法打开时的提示。
+  'rectify.shell.back': '全部案例',
+  'rectify.shell.tabs': '本案例的步骤',
+  'rectify.shell.skip': '跳到本步骤的标题',
+  'rectify.shell.loadFailed': '无法打开此案例。',
+  'rectify.tab.setup': '设置',
+  'rectify.tab.questions': '问题',
+  'rectify.tab.candidates': '候选时间窗',
+  'rectify.tab.review': '复核',
+
+  // 一行预计耗时（EstimateBox）：搜索在哪里运行、大约需要多久。只是算术。
+  'rectify.estimate.none': '暂无预计耗时。',
+  'rectify.estimate.line': '预计耗时（{where}）：{range}。',
+  'rectify.estimate.where.browser-worker': '在此浏览器',
+  'rectify.estimate.where.server': '在服务器',
+  'rectify.estimate.under': '不到 1 秒',
+  'rectify.estimate.range': '约 {low} 到 {high} {unit}',
+  'rectify.estimate.about': '约 {high} {unit}',
+  'rectify.estimate.unit.seconds': '秒',
+  'rectify.estimate.unit.minutes': '分钟',
+  'rectify.estimate.unit.hours': '小时',
+  'rectify.estimate.note.range_over_default': '日期范围超过 20 年。',
+  'rectify.estimate.note.range_over_confirm': '日期范围超过 60 年，同样的四柱在其中重复出现多次。',
+  'rectify.estimate.note.many_variants': '要尝试的时钟规则、惯例、出生地和性别的组合很多。',
+  'rectify.estimate.note.charts_capped': '命盘数量设有上限，超出的部分计为已跳过。',
+  'rectify.estimate.note.soft_on': '软性证据已开启，所以填写的事件也一并计分。',
+  'rectify.estimate.note.no_range':
+    '还没有可搜索的日期范围，所以不进行搜索。填写范围或日期回答后即可开始。',
 } satisfies Catalog<typeof en>;

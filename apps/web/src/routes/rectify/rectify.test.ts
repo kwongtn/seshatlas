@@ -4,14 +4,12 @@ import { describe, expect, it } from 'vitest';
 import ChartCompare from '#lib/rectify/compare/ChartCompare.svelte';
 import RunPanel from '#lib/rectify/run/RunPanel.svelte';
 import { axeViolations } from '../../test/axe.js';
-import Case from './[id]/+page.svelte';
 import Candidates from './[id]/candidates/+page.svelte';
 import Questions from './[id]/questions/+page.svelte';
 import Review from './[id]/review/+page.svelte';
 
 describe('the stub screens of Reverse engineer', () => {
   it.each([
-    ['case', Case],
     ['questions', Questions],
     ['candidates', Candidates],
     ['review', Review],
@@ -29,10 +27,10 @@ describe('the stub components later briefs replace whole', () => {
   });
 
   // SoftToggle and SoftPanel are real now (SO6); their tests are beside them in lib/rectify/soft.
+  // ChartCompare is real now (C1); its tests are beside it in lib/rectify/compare. It still takes the two fixed props.
   it('ChartCompare accepts the fixed props and renders', () => {
-    // The shapes only matter to the type checker; the stub reads none of them.
     const settings = CaseSettings.parse({});
     const compare = render(ChartCompare, { windows: [], settings });
-    expect(compare.container.querySelector('[data-stub="chart-compare"]')).not.toBeNull();
+    expect(compare.container.querySelector('[data-compare]')).not.toBeNull();
   });
 });

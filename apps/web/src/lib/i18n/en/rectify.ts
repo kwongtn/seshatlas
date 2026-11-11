@@ -55,4 +55,36 @@ export default {
   // Settings: the questions come from a method pack, chosen in Method packs (U8, ComputeSection).
   'rectify.packs.pointer':
     'The questions come from the rectification pack. Choose the pack in use under Method packs.',
+
+  // The case shell (U0b): the way back, the steps of a case, and what the layout says when a case cannot be opened.
+  'rectify.shell.back': 'All cases',
+  'rectify.shell.tabs': 'Steps of this case',
+  'rectify.shell.skip': 'Skip to the heading of this step',
+  'rectify.shell.loadFailed': 'This case could not be opened.',
+  'rectify.tab.setup': 'Set-up',
+  'rectify.tab.questions': 'Questions',
+  'rectify.tab.candidates': 'Candidates',
+  'rectify.tab.review': 'Review',
+
+  // The one-line estimate (EstimateBox): where a search runs and how long it may take. Arithmetic only.
+  'rectify.estimate.none': 'No estimate yet.',
+  'rectify.estimate.line': 'Estimated time {where}: {range}.',
+  'rectify.estimate.where.browser-worker': 'in this browser',
+  'rectify.estimate.where.server': 'on the server',
+  'rectify.estimate.under': 'under a second',
+  'rectify.estimate.range': 'about {low} to {high} {unit}',
+  'rectify.estimate.about': 'about {high} {unit}',
+  'rectify.estimate.unit.seconds': '{n, plural, one {second} other {seconds}}',
+  'rectify.estimate.unit.minutes': '{n, plural, one {minute} other {minutes}}',
+  'rectify.estimate.unit.hours': '{n, plural, one {hour} other {hours}}',
+  'rectify.estimate.note.range_over_default': 'The date range is longer than 20 years.',
+  'rectify.estimate.note.range_over_confirm':
+    'The date range is longer than 60 years, so the same four pillars come back several times inside it.',
+  'rectify.estimate.note.many_variants':
+    'Many combinations of clock rule, convention, place and gender are tried.',
+  'rectify.estimate.note.charts_capped':
+    'The number of charts is capped. The ones left out are counted as skipped.',
+  'rectify.estimate.note.soft_on': 'Soft evidence is on, so the events entered are scored as well.',
+  'rectify.estimate.note.no_range':
+    'There is no date range to search yet, so nothing is searched. A range or a date answer starts the search.',
 } as const;
