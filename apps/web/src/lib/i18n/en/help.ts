@@ -296,4 +296,18 @@ export default {
     'Finer layers made by analogy: a double-hour split into 12 slices of 10 minutes (流分), and each of those into 12 of 50 seconds (流秒). Not in common use, and with no classical source.',
   'help.app.learn-extension-layers.body':
     'They repeat the rule that makes the 流时: a parent period is split into twelve children, one per palace, counted from the parent’s palace. They are off by default.\n\nThe rule uses the clock only: no sunrise and no latitude. 流秒 is finer than any birth time is recorded. This shows how the layering rule repeats; it is not a claim that the layers are valid or invalid.',
+
+  // Reverse engineer (MRE, U0a): the terms of its shared pieces. They name what the app computes, never what a time means.
+  'help.app.rectify-rectification.term': 'Birth-time rectification',
+  'help.app.rectify-rectification.short':
+    'Narrowing a doubtful or unknown birth time from facts you can give, such as documents, dates and what you remember. The result is a list of time windows.',
+  'help.app.rectify-window.term': 'Time window',
+  'help.app.rectify-window.short':
+    'A stretch of time, with a start and an end, in which every fact you gave can hold at once. It is a range, not one minute.',
+  'help.app.rectify-feasible.term': 'Feasible time',
+  'help.app.rectify-feasible.short':
+    'The total length of time that still fits all your answers. Each answer can shrink it. A wrong answer can remove the true time.',
+  'help.app.rectify-civil-time.term': 'Civil-time rule',
+  'help.app.rectify-civil-time.short':
+    'The rule that turns a clock reading into a moment: the time zone, daylight saving and, before standard time, local mean time. Past rules differ by place and year.',
 };

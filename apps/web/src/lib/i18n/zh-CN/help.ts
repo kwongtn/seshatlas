@@ -283,4 +283,17 @@ export default {
     '按类比做出的更细的层：把一个时辰分成 12 段、每段 10 分钟（流分），再把每段分成 12 小段、每段 50 秒（流秒）。并非通行做法，也没有古典出处。',
   'help.app.learn-extension-layers.body':
     '它们重复生成流时的那条规则：一个上层时段分成十二个下层时段，每个对应一个宫，从上层所在的宫数起。默认关闭。\n\n这条规则只用钟面时间：不看日出，也不看纬度。流秒比任何记录下来的出生时间都更细。这里只演示分层规则怎样重复，并不表示这些层成立或不成立。',
+
+  'help.app.rectify-rectification.term': '出生时间反推',
+  'help.app.rectify-rectification.short':
+    '根据你能提供的事实（证件、日期、你记得的事）缩小存疑或未知的出生时间。结果是一组时间窗。',
+  'help.app.rectify-window.term': '时间窗',
+  'help.app.rectify-window.short':
+    '一段有起点和终点的时间，你提供的所有事实在其中可以同时成立。它是一个范围，不是某一分钟。',
+  'help.app.rectify-feasible.term': '可行时间',
+  'help.app.rectify-feasible.short':
+    '仍然符合你全部回答的时间总长。每个回答都可能使它缩短；错误的回答可能把真正的时间排除掉。',
+  'help.app.rectify-civil-time.term': '民用时间规则',
+  'help.app.rectify-civil-time.short':
+    '把钟面读数换算成确切时刻的规则：时区、夏令时，以及标准时间出现之前的地方平时。过去的规则因地因年而异。',
 } satisfies Catalog<typeof en>;
