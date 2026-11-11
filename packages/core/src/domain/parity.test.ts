@@ -11,7 +11,7 @@ import type { StatsResult } from '../api/views/stats.js';
 import type { ResolvedMeaning } from '../meanings/resolve.js';
 import type { OrientationModel } from '../packs/types.js';
 import type { StatsReport } from '../stats/report.js';
-import { Entity } from './entity.js';
+import { BirthInput, Entity } from './entity.js';
 import { OrientationModel as OrientationModelZod } from './orientation-model.js';
 import { Reading } from './reading.js';
 import { ReadingFile, toReadingFile } from './reading-file.js';
@@ -314,8 +314,20 @@ describe('entity storage form: schemas/entity.v1.json vs Entity', () => {
     expect(validateEntity(alex), JSON.stringify(validateEntity.errors)).toBe(true);
     expect(zodCodes(Entity, alex)).toEqual([]);
   });
+  it.each(['AA', 'A', 'B', 'C', 'DD', 'X', 'XX'])(
+    'accepts birth reliability %s in both',
+    (grade) => {
+      const value = { ...alex, birth: { ...alex.birth, reliability: grade } };
+      expect(validateEntity(value), JSON.stringify(validateEntity.errors)).toBe(true);
+      expect(zodCodes(Entity, value)).toEqual([]);
+    },
+  );
   const invalid: [string, Record<string, unknown>][] = [
     ['unknown key', { ...alex, mood: 'x' }],
+    [
+      'birth reliability outside the grades',
+      { ...alex, birth: { ...alex.birth, reliability: 'Z' } },
+    ],
     ['empty name', { ...alex, name: '' }],
     ['unknown type', { ...alex, type: 'robot' }],
     ['consent without llm_export', { ...alex, consent: { redaction_min: 'strip' } }],
@@ -327,5 +339,23 @@ describe('entity storage form: schemas/entity.v1.json vs Entity', () => {
   it.each(invalid)('rejects in both: %s', (_name, value) => {
     expect(validateEntity(value)).toBe(false);
     expect(zodCodes(Entity, value)).not.toEqual([]);
+  });
+});
+
+// The write form (BirthInput, the person routes) takes the same grade; it stays strict about every other key.
+describe('BirthInput write form: reliability (MRE A1)', () => {
+  const input = {
+    datetime: '1995-03-02T09:40:00+08:00',
+    tz: 'Asia/Kuala_Lumpur',
+    time_known: 'approximate',
+  };
+  it('accepts a grade', () => {
+    expect(BirthInput.safeParse({ ...input, reliability: 'C' }).success).toBe(true);
+  });
+  it('refuses a grade outside the list', () => {
+    expect(BirthInput.safeParse({ ...input, reliability: 'Z' }).success).toBe(false);
+  });
+  it('still refuses an unknown key', () => {
+    expect(BirthInput.safeParse({ ...input, grade: 'C' }).success).toBe(false);
   });
 });

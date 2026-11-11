@@ -29,6 +29,9 @@ export type EntityType = z.infer<typeof EntityType>;
 export const PrivacyClass = z.enum(['private', 'client', 'public_figure']);
 export const Gender = z.enum(['female', 'male', 'other']);
 export const TimeKnown = z.enum(['exact', 'approximate', 'date_only', 'unknown']);
+/** Rodden-style grade of birth data (SPEC 5.9, A.10); a time found by MRE is graded C. */
+export const BirthReliability = z.enum(['AA', 'A', 'B', 'C', 'DD', 'X', 'XX']);
+export type BirthReliability = z.infer<typeof BirthReliability>;
 
 export const EntityBirth = z.strictObject({
   datetime: Timestamp,
@@ -37,6 +40,7 @@ export const EntityBirth = z.strictObject({
   time_known: TimeKnown,
   calendar: z.enum(['solar', 'lunar']).optional(),
   source: z.string().optional(),
+  reliability: BirthReliability.optional(),
 });
 export type EntityBirth = z.infer<typeof EntityBirth>;
 
@@ -132,6 +136,7 @@ export const BirthInput = z
     location: Location.optional(),
     time_known: TimeKnown,
     source: z.string().trim().min(1).max(500).optional(),
+    reliability: BirthReliability.optional(),
   })
   .superRefine((b, ctx) => {
     if (b.calendar === 'solar') {
