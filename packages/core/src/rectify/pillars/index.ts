@@ -1,2 +1,3 @@
-// MRE pillars/: owned by brief K2 (docs/handoffs/mre-contracts.md section 2). Replace this line with the exports of the folder.
-export {};
+// MRE pillars/: owned by brief K2a (docs/handoffs/mre-contracts.md section 2).
+export * from './intervals.js';
+export * from './segment.js';
