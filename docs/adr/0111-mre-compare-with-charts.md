@@ -1,0 +1,19 @@
+# ADR-0111: MRE compare with charts (MRE.7, brief C1)
+
+Status: accepted, 2026-11-12. Brief C1 of the MRE build ([contract](../handoffs/mre-contracts.md) sections 2.3, 9, 10 W7; plan 6.7; [ADR-0101](0101-mre-contract.md)). `SPEC.md`, `README.md`, `schemas/` and the two frozen core files were NOT touched.
+
+## Decisions
+
+1. **A window is drawn as one approximate birth: its middle minute.** `defaultAdoptTime` (A1) picks the instant, cut to the minute of the wall clock because the routes take `HH:mm`. This is the same instant Adopt would offer, so the picture and the adopted birth agree. The view says in words that the middle is only where the charts are drawn.
+2. **No new route and no stored row.** The charts come from the learners' routes of M8.5 (`POST /api/learn/flow` for 八字 and 紫微, `POST /api/learn/sky-window` with `exact: true` for the Western sky), through the learners' own clients and the `WindowSky`/`assemble` path of the Western lab. They take typed values and store nothing (ADR-0094), so a compared window leaves no snapshot, export record or cache entry. The cost is that the charts follow the person's own chart settings (school, house system), not the school variant the search tried; the view says so in one line.
+3. **Which variant is drawn.** The first variant of the window that a typed birth can name: the place's own IANA zone for a `tz_rule` clock, a whole-hour `Etc/GMT` zone for a fixed offset or for a case with no place (UTC+8, contract 4.2). Local mean time has no IANA name, so a window that fits only it is not drawn and the view says why (it still sits in the table with "Not available"). The gender is the variant's.
+4. **What is compared is a table, the pictures are on request.** One table per section (the birth drawn, four pillars, a 紫微 summary of the 命宫, the 身宫 and the 五行局, and the Ascendant and Midheaven at the window's two ends), windows as columns, inside the app's scroll region so a phone does not scroll the page. The chart page's own `ZiweiChart` and `WesternChart` follow, one disclosure per window, closed. A chart the builder refuses leaves "Not available", not a broken page (`svelte:boundary`). No 八字 picture: the flow carries no element counts, so the chart page's 八字 block would show zeros; the pillars table is the 八字 view.
+5. **The angles at the window ends come from the MRE kernel** (`ascMc`, K3), not from the network: they are the numbers that made the window end where it does, tropical, and they need no request. The view says they are tropical and that the pictures follow the chart settings.
+6. **Each chart fails on its own.** A refused or unreachable chart is named (chart, window, reason in words) with one Try again; the others stay. A cancelled request is not an error. Windows are asked one after another (the learners' routes keep a per-session budget); at most three windows, the rest named as not compared.
+7. **Mechanics only (P2).** The strings say what was drawn, on which clock, and what could not be had. The 命宫 and 身宫 rows show the calculation's own palace names and 主星; nothing says what they mean. Terms are explained by links to the three labs of the Learn section, which exists (M8.5).
+8. **Its own catalog area.** The contract's nine areas had none for the compare view, so `rectifyCompare` (prefix `rectify.compare.`) was added: three additive hunks in `catalogs.ts` (type import, `LAZY_AREAS`, the zh-TW exclusion and `LAZY_ZH_TW`), loaded by the component. Reported as a contract change.
+
+## Consequences
+- U5 mounts `<ChartCompare {windows} {settings} />` with the two fixed props; the optional `deps` prop exists for tests.
+- A case with no place compares pillars and 紫微 on the UTC+8 clock, and the Western sky without houses.
+- The Learn section's clients record whether the server answered (`learnLink`); a compare counts as that traffic. Harmless, noted.
