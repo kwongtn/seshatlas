@@ -1,2 +1,2 @@
-// MRE soft/bazi/: the 八字 technique. An empty stub by brief SO1; its owner (SO4) replaces this file whole (docs/handoffs/mre-contracts.md rule 11.17).
-export {};
+// MRE soft/bazi/: the 八字 technique (brief SO4, ADR-0110). SO5 dispatches a technique of kind `bazi.dayun_liunian` to `evaluateBaziSoft`.
+export { evaluateBaziSoft } from './evaluate.js';
