@@ -953,6 +953,12 @@ export const UnitCounts = z.strictObject({
   angle_solves: z.int().min(0),
   charts: z.int().min(0),
   soft_units: z.int().min(0),
+  /** Optional question-phase counts (E7); absent means zero. Meaning as `PhaseUnits` in estimate/phases.ts. */
+  question_segments: z.int().min(0).exactOptional(),
+  question_share: z.number().min(0).max(1).exactOptional(),
+  question_sun_days: z.int().min(0).exactOptional(),
+  question_angle_solves: z.int().min(0).exactOptional(),
+  search_factor: z.number().min(0).exactOptional(),
 });
 export type UnitCounts = z.infer<typeof UnitCounts>;
 /** Benchmarked costs of one unit on THIS device: microseconds, except `chart_ms` and `startup_ms`. */

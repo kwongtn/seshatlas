@@ -126,6 +126,7 @@ export const CasePurgeResult = z.object({
   id: Id,
   purged: z.object({ revisions: z.int().min(0) }),
 });
+export type CasePurgeResult = z.infer<typeof CasePurgeResult>;
 
 // ---- revisions
 

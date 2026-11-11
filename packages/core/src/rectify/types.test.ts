@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { CasePurgeResult } from './api.js';
 import { intIn, mulberry32 } from './testing/prng.js';
 import {
   AnswerEntry,
@@ -15,6 +16,7 @@ import {
   Question,
   RUNNER_PROVIDES,
   type SoftEvaluation,
+  UnitCounts,
   WorkerEvent,
 } from './types.js';
 
@@ -125,6 +127,25 @@ describe('rectify types', () => {
     const bad: PruneInput = [soft];
     expect([ok.length, bad.length]).toEqual([1, 1]);
     expectTypeOf<HardEvaluation>().not.toMatchTypeOf<SoftEvaluation>();
+  });
+
+  it('the estimate counts take the optional question-phase fields; the rest stay strict', () => {
+    const base = {
+      days: 1,
+      segments: 1,
+      variants: 1,
+      sun_days: 0,
+      angle_solves: 0,
+      charts: 0,
+      soft_units: 0,
+    };
+    expect(
+      UnitCounts.safeParse({ ...base, question_segments: 5, question_share: 0.3, search_factor: 1 })
+        .success,
+    ).toBe(true);
+    expect(UnitCounts.safeParse({ ...base, question_share: 1.5 }).success).toBe(false);
+    expect(UnitCounts.safeParse({ ...base, bogus: 1 }).success).toBe(false);
+    expectTypeOf<CasePurgeResult['purged']['revisions']>().toEqualTypeOf<number>();
   });
 
   it('the seeded generator is deterministic and stays in range', () => {
