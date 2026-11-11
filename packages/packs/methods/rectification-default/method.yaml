@@ -1,0 +1,17 @@
+# The built-in question bank of "Reverse engineer" (MRE): only what the twelve hard predicate kinds can do. No technique table, no
+# event or personality question. Questions, wording and school presets are data; the engine reads them through the adapter
+# `rectification` (docs/RECTIFICATION-PACKS.md). To change a question, copy this folder and give the copy its own id.
+schema: seshatlas/method/v1
+id: rectification-default
+version: 1.0.0
+name: { en: "Reverse engineer: default questions", zh-CN: "反推出生时间：默认问题" }
+description: { en: "Seventeen questions about a birth (documents, dates, the time of day, the sky at the birthplace, chart facts) that each cut the feasible time by arithmetic, and four named school presets. No life-event questions and no technique rules; nothing is interpreted.", zh-CN: "关于出生的十七个问题（文件、日期、时刻、出生地的天色、排盘事实），每个都靠算术缩小可行时间；另有四个命名的流派预设。没有人生事件问题，也没有技法规则；不作任何解读。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Original wording written for Seshatlas. No third-party text or table is included."
+adapter: rectification
+input_kind: questionnaire
+data:
+  - ./questions.yaml
+  - ./schools.yaml
