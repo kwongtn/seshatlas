@@ -10,12 +10,10 @@ import Case from './[id]/+page.svelte';
 import Candidates from './[id]/candidates/+page.svelte';
 import Questions from './[id]/questions/+page.svelte';
 import Review from './[id]/review/+page.svelte';
-import Setup from './[id]/setup/+page.svelte';
 
 describe('the stub screens of Reverse engineer', () => {
   it.each([
     ['case', Case],
-    ['setup', Setup],
     ['questions', Questions],
     ['candidates', Candidates],
     ['review', Review],
