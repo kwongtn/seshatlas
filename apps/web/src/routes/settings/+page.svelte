@@ -41,6 +41,7 @@
     { id: 'chart-appearance', label: t('charts.style.title') },
     { id: 'filters', label: t('settings.filters.title') },
     { id: 'packs', label: t('settings.packs.title') },
+    { id: 'compute', label: t('rectify.compute.title') },
     { id: 'calendar', label: t('settings.ics.title') },
     { id: 'apps', label: t('settings.apps.title') },
     { id: 'passphrase', label: t('settings.passphrase.title') },

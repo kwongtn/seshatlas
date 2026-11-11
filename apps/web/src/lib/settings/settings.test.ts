@@ -3,6 +3,7 @@ import {
   type InstalledPack,
   LIMITS,
   type PromptCatalog,
+  RECTIFY_ENGINE_VERSION,
   type Settings,
   shortId,
 } from '@seshatlas/core';
@@ -417,6 +418,37 @@ describe('Settings page', () => {
     await user.click(screen.getByRole('button', { name: 'Save: Card language' }));
     expect(api.callsTo('PUT /api/settings')[0]?.input).toMatchObject({ body: { name: 'Mei' } });
     expect(screen.getByRole('textbox', { name: 'Your name' })).toHaveValue('Mei (draft)');
+  });
+
+  it('lists Heavy searches in the in-page index, between Packs and the calendar feed (MRE U8b)', async () => {
+    installFakeApi({
+      'GET /api/settings': () => fx.settings(),
+      'GET /api/rectify/capabilities': () => ({
+        engine_version: RECTIFY_ENGINE_VERSION,
+        compute: {
+          server: {
+            available: true,
+            operator_enabled: true,
+            person_enabled: true,
+            max_job_seconds: 60,
+            per_user_concurrent: 1,
+            jobs_per_day: 50,
+          },
+        },
+        runners: { 'browser-worker': [] },
+        active_pack: null,
+      }),
+      ...catalog,
+    });
+    render(SettingsPage);
+    const index = await screen.findByRole('navigation', { name: 'Settings sections' });
+    const heavy = await within(index).findByRole('link', { name: 'Heavy searches' });
+    expect(heavy).toHaveAttribute('href', '#compute');
+    const labels = within(index)
+      .getAllByRole('link')
+      .map((a) => a.textContent);
+    expect(labels.indexOf('Heavy searches')).toBe(labels.indexOf('Packs') + 1);
+    expect(labels[labels.indexOf('Heavy searches') + 1]).toBe('Calendar feed');
   });
 
   for (const ui_locale of ['en', 'zh-CN'] as const) {
