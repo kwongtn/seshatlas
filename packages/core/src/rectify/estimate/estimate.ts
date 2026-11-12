@@ -16,15 +16,27 @@ export function levelOf(high_ms: number): EstimateLevel {
 }
 
 /**
+ * How far above the point the high end counts the cheap questions' cost that the point does not expect (the hull stays the whole range
+ * after an answer that prunes little: a day pillar repeats every 60 days, an hour branch every day). That cost is a fitted, measured
+ * upper edge already (`QUESTION_WALKS` are fitted at the whole range), so the band is not applied to it again. This factor is the
+ * slack above it: EF measured the first derive of 105 narrow cases (3 months to 2 years, one place, up to three variants, no or one
+ * pruning answer) against the modelled time with the hull whole (point + remainder): at most 0.91 of it, and 1.25 for the cases with
+ * 真太阳时, which the model counts low. It was the band, 2.5, which put three variants over two years above the auto line.
+ */
+export const HULL_REMAINDER_FACTOR = 1.25;
+
+/**
  * `point_ms = startup + (segments x pillar + sun_days x sun + angle_solves x angle + soft_units x soft) / 1000 + charts x chart_ms`,
  * bracketed by `ESTIMATE_BAND`. A range over `confirm_range_years` (note `range_over_confirm`) is always `confirm`, whatever the
  * time (contracts section 1, question 6).
  *
  * The question phase and the contradiction search (E7, `PhaseUnits`) are priced from the optional counts on `units`, absent = zero:
- * - the cheap questions go into the point at their `question_share` (the hull shrinks after an answer) and into the high end whole;
+ * - the cheap questions go into the point at their `question_share` (the hull shrinks after an answer); the rest of them, as if the hull
+ *   had not shrunk, goes into the high end at `HULL_REMAINDER_FACTOR`;
  * - the dear questions (Sun, angles, Moon) and the search run only in some cases (the bound leaves the dear ones out; the search
- *   needs a contradiction), so they widen the high end alone, outside the band: `high = band.high x (point + hull not expected) +
- *   dear + search`. The measured time lies below that whatever the case does, and the point stays what the usual case takes.
+ *   needs a contradiction), so they widen the high end alone, outside the band: `high = band.high x point + HULL_REMAINDER_FACTOR x
+ *   (hull not expected) + dear + search`. The measured time lies below that whatever the case does, and the point stays what the
+ *   usual case takes. (`countUnits` leaves the dear counts out when the planner would not reach them, phases.ts.)
  * The `Estimate` returned carries the plain `UnitCounts` of the HTTP contract, without the extra fields.
  */
 export function estimate(a: {
@@ -53,7 +65,11 @@ export function estimate(a: {
     questionMs * share +
     u.charts * c.chart_ms;
   const low_ms = point_ms * ESTIMATE_BAND.low;
-  const high_ms = (point_ms + questionMs * (1 - share)) * ESTIMATE_BAND.high + dearMs + searchMs;
+  const high_ms =
+    point_ms * ESTIMATE_BAND.high +
+    questionMs * (1 - share) * HULL_REMAINDER_FACTOR +
+    dearMs +
+    searchMs;
   const notes = a.notes ?? [];
   return {
     runner: bench.runner,

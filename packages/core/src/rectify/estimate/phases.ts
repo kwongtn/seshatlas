@@ -16,8 +16,11 @@
 //   which is the cost the hard stage was counted at: `search_factor` times the hard kernel cost, again the high end only. The first
 //   answer the hard stage evaluates sees that same space, so its walks and thresholds are already in the cache: a single pruning
 //   answer adds nothing, two or more add the cost of the rest (counted whole).
+// - the dear questions are counted only when the planner can reach them (EF): it scores them last and leaves one out once `next_questions`
+//   cheap questions give it a rank to beat, so with that many cheap questions asked a dear one is not counted (see `DEAR_KINDS`).
 import { affordablePack } from '../engine/budget.js';
 import { activeHardQuestions } from '../engine/capabilities.js';
+import { limitsOf } from '../engine/limits.js';
 import type { variantsOf } from '../engine/variants.js';
 import { answerCounts, appliesNow } from '../questions/applies.js';
 import type { UnitCounts } from '../types.js';
@@ -81,6 +84,14 @@ export const LUNAR_FIXED_SEGMENTS = 1_000_000;
 export const YUN_FIXED_SEGMENTS = 350_000;
 /** After a pruning answer the hull the questions are asked over is expected to be this share of the range (a pillar answer: a year or less). */
 export const ANSWERED_HULL_SHARE = 0.3;
+/**
+ * The questions the planner scores last and skips when they cannot enter the first `next_questions` (questions/plan.ts, `DEAR`). Their
+ * bound is `reliability x (log2 probes + 0.05) / effort`, about 1.0 to 1.1 in the built-in pack, against the ranks of eleven cheap questions.
+ * shortcut: the cheap questions are assumed to outrank the bound. EF measured 105 narrow cases (3 months to 2 years, one place, up to three
+ * variants, no or one pruning answer) on the built-in pack and no dear question was scored in any; a pack whose cheap questions all rank
+ * below its dear ones would be under-estimated here. Revisit when a pack's reliability or effort values change.
+ */
+const DEAR_KINDS: readonly string[] = ['sun_state', 'asc_sign', 'mc_sign', 'moon_sign'];
 /** Probes of an angle question (the twelve signs), as `questions/probes.ts`. */
 const SIGN_PROBES = 12;
 
@@ -137,10 +148,15 @@ export function phaseUnits(a: CountArgs, days: number, variants: Variants): Phas
     walks * w + lunars * LUNAR_FIXED_SEGMENTS * groups + yuns * YUN_FIXED_SEGMENTS * groups,
   );
 
-  // Dear questions, whichever the budget keeps: the bound usually leaves them out, so they only widen the high end.
-  const sun = places > 0 ? n(['sun_state']) : 0;
-  const rising = places > 0 ? n(['asc_sign', 'mc_sign']) : 0;
-  const moon = n(['moon_sign']);
+  // Dear questions, whichever the budget keeps, when fewer than `next_questions` cheap ones give the planner a rank to beat; the bound
+  // leaves them out otherwise, and when it does not they only widen the high end.
+  const cheapAsked = asked.filter(
+    (q) => !DEAR_KINDS.includes(q.predicate.kind) && q.category !== 'documents',
+  ).length;
+  const reachable = cheapAsked < limitsOf(a.settings).next_questions;
+  const sun = reachable && places > 0 ? n(['sun_state']) : 0;
+  const rising = reachable && places > 0 ? n(['asc_sign', 'mc_sign']) : 0;
+  const moon = reachable ? n(['moon_sign']) : 0;
   const question_sun_days = Math.round(sun * sunDayUnits(days, 'dawn_or_dusk') * places);
   const question_angle_solves = Math.round(
     rising * SIGN_PROBES * ascMcSolves(days) * places + moon * SIGN_PROBES * moonSolves(days),

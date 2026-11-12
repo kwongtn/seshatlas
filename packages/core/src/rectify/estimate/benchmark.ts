@@ -1,5 +1,5 @@
-// MRE estimate/ (R3): the on-device benchmark (contracts 7.3). It times the real kernels for about BENCHMARK_BUDGET_MS and returns
-// unit costs. The clock is an argument (`now`): this file never reads one, so a test can inject a fake and a worker its own.
+// MRE estimate/ (R3, EF): the on-device benchmark (contracts 7.3). It times the real kernels for about BENCHMARK_BUDGET_MS (never more
+// than twice that) and returns unit costs. The clock is an argument (`now`): this file never reads one, so a test can inject a fake and a worker its own.
 import { moonSignIntervals, signIntervals } from '../angles/index.js';
 import { pillarSegments } from '../pillars/index.js';
 import { sunStateIntervals } from '../sun/index.js';
@@ -21,9 +21,12 @@ import { ascMcSolves, moonSolves, sunDayUnits, walkSegments } from './formulas.j
 export const SOFT_UNIT_FACTOR = 10;
 /** Milliseconds of one 紫微 chart when none was measured: `ziweiFacts` took 10 to 26 ms on the development laptop (plan 6.3, ADR-0046). */
 export const DEFAULT_CHART_MS = 20;
-/** A clock that never advances must still end the loops. */
+/** Timed passes per unit; the unit cost is the median of them, so one pass that met a busy moment does not move it. */
+const PASSES = 3;
+/** Runs in a warm-up or a pass at most: a clock that never advances (or reads 0 ms for a fast kernel) must still end the loops. */
 const MAX_REPS = 50;
-const MIN_WARM_REPS = 2;
+/** The benchmark stops taking passes at this many budgets (about 400 ms): a slow or busy device must not wait for a benchmark. */
+const CAP_BUDGETS = 2;
 
 const DAY = 86_400_000;
 const COMMON: SchoolConventions = {
@@ -38,24 +41,66 @@ const at = (days: number): Interval => ({
   end: Date.UTC(2000, 0, 1) + days * DAY,
 });
 
+/** One kernel being timed: what its cold run and warm-up showed, and the passes taken so far. */
+interface Probe {
+  work: () => unknown;
+  units: number;
+  cap: number;
+  cold: number;
+  /** Mean ms of a run in the warm-up. */
+  each: number;
+  /** Runs in a pass, so that a pass fills its slot. */
+  reps: number;
+  /** ms used so far, against `cap`. */
+  used: number;
+  passes: number[];
+}
+
 /**
- * Run `work` once cold, then warm until `share` ms are used (at least twice). The per-unit cost is the warm mean; the cold run's
- * excess over it is the one-off warm-up of the library tables and the JIT (`startup_ms`, zero when something already warmed them).
+ * One cold run, then a warm-up pass. The unit's `share` ms are cut into `PASSES + 1` slots, one for the warm-up and one for each pass.
+ * The warm-up repeats the work for its slot so the JIT has tiered up before anything is timed, and its time is not a unit cost; the
+ * passes (`pass`) repeat the work as often as the warm-up showed fits a slot.
  */
-function probe(now: () => number, share: number, units: number, work: () => unknown) {
+function warmUp(
+  now: () => number,
+  share: number,
+  cap: number,
+  units: number,
+  work: () => unknown,
+): Probe {
+  const slot = share / (PASSES + 1);
   const t0 = now();
   work();
   const cold = now() - t0;
-  let warm = 0;
-  let reps = 0;
-  while (reps < MAX_REPS && (reps < MIN_WARM_REPS || cold + warm < share)) {
-    const s = now();
+  const w0 = now();
+  let runs = 0;
+  do {
     work();
-    warm += now() - s;
-    reps++;
-  }
-  const per = warm / reps;
-  return { us: (per * 1000) / units, startup_ms: Math.max(0, cold - per) };
+    runs++;
+  } while (runs < MAX_REPS && now() - w0 < slot);
+  const warm = now() - w0;
+  const each = warm / runs;
+  const reps = each > 0 ? Math.min(MAX_REPS, Math.max(1, Math.floor(slot / each))) : 1;
+  return { work, units, cap, cold, each, reps, used: cold + warm, passes: [] };
+}
+
+/** One timed pass, unless it would take the unit past its `cap` (a slow device): then the warm-up's mean stands in. */
+function pass(now: () => number, p: Probe): void {
+  if (p.passes.length >= PASSES || p.used + p.reps * p.each > p.cap) return;
+  const s = now();
+  for (let i = 0; i < p.reps; i++) p.work();
+  const took = now() - s;
+  p.used += took;
+  p.passes.push(took / p.reps);
+}
+
+/** The median pass (the lower one when the cap left two), microseconds per unit, and the cold run's excess over it. */
+function costOf(p: Probe) {
+  const per =
+    p.passes.length > 0
+      ? ([...p.passes].sort((x, y) => x - y)[(p.passes.length - 1) >> 1] as number)
+      : p.each;
+  return { us: (per * 1000) / p.units, startup_ms: Math.max(0, p.cold - per) };
 }
 
 export type BenchmarkArgs = {
@@ -68,37 +113,44 @@ export type BenchmarkArgs = {
 
 /**
  * Times the pillar segmenter, the sun-state search and the angle kernels (ASC, MC, Moon sign) on small fixed ranges and returns
- * microseconds per unit as `countUnits` counts them. The 紫微 chart (a lazy `import('iztro')`) is not here: this function is
+ * microseconds per unit as `countUnits` counts them. Each unit is a cold run, a discarded warm-up and the median of three timed
+ * passes (`probe`), about `BENCHMARK_BUDGET_MS` in all and never more than twice that, so one busy moment does not decide it. The 紫微 chart (a lazy `import('iztro')`) is not here: this function is
  * synchronous so the first-load bundle of a browser worker stays free of iztro; time one with `measureChartMs`
  * (chart-benchmark.ts) when a 紫微 technique is chosen and pass it as `chart_ms`.
  */
 export function runBenchmark(a: BenchmarkArgs): Benchmark {
   const { now } = a;
   const budget = a.budgetMs ?? BENCHMARK_BUDGET_MS;
+  const cap = CAP_BUDGETS * budget;
   const t0 = now();
 
   const pillarRange = at(731);
   const pillarSegs = [{ from: pillarRange.start, to: pillarRange.end, offset_s: 8 * 3600 }];
-  const pillar = probe(now, budget * 0.25, walkSegments(731), () =>
-    pillarSegments({ range: pillarRange, segs: pillarSegs, school: COMMON }),
-  );
   const sunRange = at(120);
-  const sun = probe(now, budget * 0.4, sunDayUnits(120, 'dawn_or_dusk'), () =>
-    sunStateIntervals({
-      ...PLACE,
-      range: sunRange,
-      state: 'dawn_or_dusk',
-      dark_below_deg: -6,
-      light_above_deg: -0.833,
-      marginMin: 0,
-    }),
-  );
   const angleRange = at(120);
-  const angle = probe(now, budget * 0.35, 2 * ascMcSolves(120) + moonSolves(120), () => {
-    for (const body of ['asc', 'mc'] as const)
-      signIntervals({ body, sign: 3, ...PLACE, range: angleRange, marginDeg: 0 });
-    moonSignIntervals({ sign: 3, range: angleRange, marginDeg: 0 });
-  });
+  const probes = [
+    warmUp(now, budget * 0.25, cap * 0.25, walkSegments(731), () =>
+      pillarSegments({ range: pillarRange, segs: pillarSegs, school: COMMON }),
+    ),
+    warmUp(now, budget * 0.4, cap * 0.4, sunDayUnits(120, 'dawn_or_dusk'), () =>
+      sunStateIntervals({
+        ...PLACE,
+        range: sunRange,
+        state: 'dawn_or_dusk',
+        dark_below_deg: -6,
+        light_above_deg: -0.833,
+        marginMin: 0,
+      }),
+    ),
+    warmUp(now, budget * 0.35, cap * 0.35, 2 * ascMcSolves(120) + moonSolves(120), () => {
+      for (const body of ['asc', 'mc'] as const)
+        signIntervals({ body, sign: 3, ...PLACE, range: angleRange, marginDeg: 0 });
+      moonSignIntervals({ sign: 3, range: angleRange, marginDeg: 0 });
+    }),
+  ] as const;
+  // One pass of each kernel in turn, three times over: a busy spell then lands on one pass of a kernel, not on all three.
+  for (let i = 0; i < PASSES; i++) for (const p of probes) pass(now, p);
+  const [pillar, sun, angle] = [costOf(probes[0]), costOf(probes[1]), costOf(probes[2])];
 
   const costs: UnitCosts = {
     pillar_segment_us: pillar.us,

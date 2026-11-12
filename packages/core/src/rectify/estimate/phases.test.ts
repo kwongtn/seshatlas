@@ -19,7 +19,7 @@ import {
   type QuestionPack,
   UnitCounts,
 } from '../types.js';
-import { estimate } from './estimate.js';
+import { estimate, HULL_REMAINDER_FACTOR } from './estimate.js';
 import { ANSWERED_HULL_SHARE, baseUnitsOf } from './phases.js';
 import { type CountArgs, countUnits } from './units.js';
 
@@ -48,6 +48,16 @@ const pack: QuestionPack = (() => {
     ],
   };
 })();
+/**
+ * The same pack with fewer than five cheap questions (`next_questions`): the planner has no bar to beat, so it may score the dear ones
+ * and `countUnits` counts them. `pack` above has seven cheap ones, so it does not (EF).
+ */
+const fewCheap: QuestionPack = {
+  ...pack,
+  questions: pack.questions.filter((q) =>
+    ['year_pillar', 'hour', 'dark', 'moon', 'asc', 'mc'].includes(q.id),
+  ),
+};
 const args = (
   over: Parameters<typeof settingsOf>[0] = {},
   answers: Record<string, AnswerEntry> = {},
@@ -76,9 +86,9 @@ const bench = (over: Partial<Benchmark['costs']> = {}): Benchmark => ({
 
 describe('countUnits: the question phase', () => {
   it('the 20-year case with no answers has questions to ask: cheap work, dear work, and no search', () => {
-    const u = countUnits(args());
+    const u = countUnits(args({}, {}, { pack: fewCheap }));
     expect(baseUnitsOf(u)).toMatchObject({ days: 7305, segments: 0, sun_days: 0, angle_solves: 0 });
-    expect(u.question_segments).toBeGreaterThan(5_000_000);
+    expect(u.question_segments).toBeGreaterThan(1_000_000);
     expect(u.question_share).toBeUndefined(); // nothing prunes: the hull is the range
     expect(u.question_sun_days).toBe(2 * 7305); // the two thresholds of the Sun questions, one place
     // ASC and MC: 12 probes x 2 edges a day; the Moon: 12 probes x a solve a day
@@ -124,35 +134,53 @@ describe('countUnits: the question phase', () => {
   });
 
   it('an answered question is not asked again: its cost leaves the question phase', () => {
-    const none = countUnits(args());
-    const sun = countUnits(args({}, { dark: answered({ kind: 'choice', option: 'dark' }) }));
+    const none = countUnits(args({}, {}, { pack: fewCheap }));
+    const sun = countUnits(
+      args({}, { dark: answered({ kind: 'choice', option: 'dark' }) }, { pack: fewCheap }),
+    );
     expect(sun.question_sun_days).toBeUndefined();
     expect(none.question_sun_days).toBe(2 * 7305);
-    const pillars = countUnits(args({}, { year_pillar: answered(yearPillar) }));
+    const pillars = countUnits(args({}, { year_pillar: answered(yearPillar) }, { pack: fewCheap }));
     expect(pillars.question_segments).toBeLessThan(none.question_segments as number);
   });
 
   it('the cost grows with the range and with the variant groups, and the Sun and the angles are not multiplied by schools', () => {
-    const ten = countUnits(args({ range: range('2000-01-01', '2009-12-31') }));
-    const twenty = countUnits(args());
+    const few = { pack: fewCheap };
+    const ten = countUnits(args({ range: range('2000-01-01', '2009-12-31') }, {}, few));
+    const twenty = countUnits(args({}, {}, few));
     expect(twenty.question_segments as number).toBeGreaterThan(ten.question_segments as number);
     expect(twenty.question_sun_days as number).toBeGreaterThan(ten.question_sun_days as number);
     const two = countUnits(
-      args({ schools: [school('a'), school('b', { late_zi_next_day: false })] }),
+      args({ schools: [school('a'), school('b', { late_zi_next_day: false })] }, {}, few),
     );
     expect(two.question_segments as number).toBeGreaterThan(
       1.7 * (twenty.question_segments as number),
     );
     expect(two.question_sun_days).toBe(twenty.question_sun_days);
     expect(two.question_angle_solves).toBe(twenty.question_angle_solves);
-    const places = countUnits(args({ places: [place('p1'), place('p2')] }));
+    const places = countUnits(args({ places: [place('p1'), place('p2')] }, {}, few));
     expect(places.question_sun_days).toBe(2 * (twenty.question_sun_days as number));
   });
 
   it('no place: no Sun and no angle work, the Moon stays', () => {
-    const u = countUnits(args({ places: [] }));
+    const u = countUnits(args({ places: [] }, {}, { pack: fewCheap }));
     expect(u.question_sun_days).toBeUndefined();
     expect(u.question_angle_solves).toBe(12 * 7305);
+  });
+
+  it('with five cheap questions asked the planner has a rank to beat, so the dear questions are not counted (EF)', () => {
+    const many = countUnits(args()); // seven cheap questions in `pack`
+    expect(many.question_segments).toBeGreaterThan(5_000_000);
+    expect(many.question_sun_days).toBeUndefined();
+    expect(many.question_angle_solves).toBeUndefined();
+    // Four are not enough: the same pack with the cheap questions answered down to four counts them again.
+    const four = countUnits(
+      args({}, { lunar: answered({ kind: 'lunar_date', month: 5, day: 5 }) }, { pack: fewCheap }),
+    );
+    expect(four.question_sun_days).toBe(2 * 7305);
+    expect(four.question_angle_solves).toBeGreaterThan(0);
+    const real = { pack: goldenPack() };
+    expect(countUnits(args({}, {}, real)).question_sun_days).toBeUndefined(); // the built-in shape: eleven cheap
   });
 
   it('three schools over 20 years fit the question budget: the pillar questions are counted (F5, budget.ts follows the E7 costs)', () => {
@@ -212,16 +240,24 @@ describe('estimate: pricing the phases', () => {
     expect(search.high_ms - hard.high_ms).toBeCloseTo((5000 * 60) / 1000, 6); // once more the hard kernel cost
   });
 
-  it('after an answer the point takes the share of the cheap work, the high end all of it', () => {
+  it('after an answer the point takes the share of the cheap work, the high end the rest at HULL_REMAINDER_FACTOR', () => {
     const whole = bare({ ...base, question_segments: 10_000_000 });
     const shared = bare({ ...base, question_segments: 10_000_000, question_share: 0.25 });
     expect(shared.point_ms).toBeCloseTo(whole.point_ms * 0.25, 6);
-    expect(shared.high_ms).toBeCloseTo(whole.high_ms, 6);
+    const q = (10_000_000 * 0.04) / 1000; // the cheap questions over the whole range, 400 ms
+    expect(shared.high_ms).toBeCloseTo(
+      ESTIMATE_BAND.high * shared.point_ms + HULL_REMAINDER_FACTOR * 0.75 * q,
+      6,
+    );
+    // Whatever the share, the high end still covers a hull that did not shrink at all.
+    expect(shared.high_ms).toBeGreaterThan(q);
+    expect(whole.high_ms).toBeCloseTo(ESTIMATE_BAND.high * q, 6);
   });
 
   it('the Estimate it returns is the contract shape, and the level follows the high end', () => {
     const u = countUnits(args());
-    const e = estimate({ units: u, bench: bench() });
+    // 0.07 us a pillar segment is what the benchmark measures on the development laptop (Z3, EF); `bench()` uses a faster guess.
+    const e = estimate({ units: u, bench: bench({ pillar_segment_us: 0.07 }) });
     expect(Estimate.parse(e)).toEqual(e);
     expect(e.units).toEqual(baseUnitsOf(u));
     // 20 years with no answers: about half a second to expect, several seconds at the worst: the person presses Run.

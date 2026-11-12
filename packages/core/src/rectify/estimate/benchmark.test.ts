@@ -44,8 +44,10 @@ describe('runBenchmark', () => {
 
   it('on the real clock takes about the budget and gives plausible unit costs', () => {
     const b = runBenchmark({ runner: 'browser-worker', now: () => performance.now() });
+    // About the budget; the cap (two budgets) bounds it whatever the load, with a run of slack for a busy machine (benchmark.noise.test.ts
+    // holds the exact bound on a virtual clock).
     expect(b.duration_ms).toBeGreaterThan(BENCHMARK_BUDGET_MS * 0.5);
-    expect(b.duration_ms).toBeLessThan(BENCHMARK_BUDGET_MS * 5);
+    expect(b.duration_ms).toBeLessThan(BENCHMARK_BUDGET_MS * 3);
     const c = b.costs;
     // K0, K2a, K3 measured 0.06-0.5 us a segment, 75-200 us a sun day, 2-30 us a solve on a laptop; a slow device is some times that.
     expect(c.pillar_segment_us).toBeGreaterThan(0.01);
