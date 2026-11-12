@@ -1,7 +1,9 @@
 // MRE.6 SW: the soft stage in the Run flow. After a finished hard search the run store prices and runs the soft stage on the windows that
 // search left, at the same three levels, and the Candidates screen shows the counts. The soft stage never prunes: the windows are the
 // same ones with soft off and on. A technique no runner here can run is listed with its plain reason, never dropped.
-// Real server (production mode, `tsx src/main.ts`), real built web app, a real module Web Worker, the real `rectification-soft` pack.
+// Real server (production mode, `tsx src/main.ts`), real built web app, a real module Web Worker, the one built-in pack
+// `rectification-default` (it carries the event questions and the technique tables since MRE PK, 2026-11-12).
+// MRE.6 B2: the ranking turns on by itself once a dated life event exists and stays under the person's switch.
 // The estimate level is the machine's own benchmark, so a Run button is pressed when it shows (a busy machine puts a small case at
 // `run`); nothing here reads "now".
 import { join } from 'node:path';
@@ -9,12 +11,20 @@ import type { Page } from '@playwright/test';
 import type { AnswerInput, CaseSettingsInput } from '../../packages/core/src/rectify/types.js';
 import { expect, test } from '../fixtures.js';
 import { zipDir } from '../harness/data.js';
-import { COMPUTE_SERVER_OFF, createCase, KL, readCase } from '../harness/mre.js';
+import { COMPUTE_SERVER_OFF, createCase, KL, patchCase, readCase } from '../harness/mre.js';
 import { API_ANSWERS, YEAR_1990 } from '../harness/mre-flow.js';
 import { REPO } from '../harness/paths.js';
 
-const SOFT_PACK = join(REPO, 'packages/packs/methods/rectification-soft');
+const PACK_DIR = join(REPO, 'packages/packs/methods/rectification-default');
 const TECHNIQUES = ['western_transit_angles', 'bazi_dayun_liunian'];
+/** Every technique of the pack, in its order: what the automatic rule ticks. */
+const ALL_TECHNIQUES = [
+  'western_transit_angles',
+  'western_secondary_progression',
+  'western_solar_arc',
+  'ziwei_liunian_sihua',
+  'bazi_dayun_liunian',
+];
 
 /** Born in Kuala Lumpur in 1990; the month and day pillars leave one day, and one dated event is given for the soft stage. */
 const BASE = {
@@ -28,7 +38,15 @@ const MARRIAGE: AnswerInput = {
   precision: 'month',
   confidence: 'certain',
 };
+const DIVORCE: AnswerInput = {
+  state: 'answered',
+  value: { kind: 'event', category: 'divorce', date: '2019-03' },
+  precision: 'month',
+  confidence: 'certain',
+};
 const ANSWERS = { ...API_ANSWERS, marriage: MARRIAGE };
+const SWITCH = 'Rank windows with life events';
+const events = (page: Page) => panel(page).locator('[data-run-events]');
 
 const panel = (page: Page) => page.locator('[data-run-panel]');
 const softPart = (page: Page) => page.locator('[data-soft-status]');
@@ -73,14 +91,20 @@ test('counts the rules of the pack on the windows the search left, and moves non
   page,
   diary,
 }) => {
-  await diary.updateSettings({ method_packs: { active: { rectification: 'rectification-soft' } } });
-  const off = await createCase(diary, { title: 'Soft off', settings: BASE, answers: ANSWERS });
+  // Off with the techniques kept is the person's own "off": a dated event does not switch it on again.
+  const off = await createCase(diary, {
+    title: 'Soft off',
+    settings: { ...BASE, soft: { enabled: false, techniques: TECHNIQUES } },
+    answers: ANSWERS,
+  });
   const on = await createCase(diary, {
     title: 'Soft on',
     settings: { ...BASE, soft: { enabled: true, techniques: TECHNIQUES } },
     answers: ANSWERS,
   });
-  expect((await readCase(diary, on.id)).packs.rectification?.ref).toMatch(/^rectification-soft@/);
+  expect((await readCase(diary, on.id)).packs.rectification?.ref).toMatch(
+    /^rectification-default@/,
+  );
   const requests: string[] = [];
   page.on('request', (r) => {
     if (/\/api\/rectify\/cases\/[^/]+\/derive/.test(r.url())) requests.push(r.method());
@@ -111,7 +135,7 @@ test('counts the rules of the pack on the windows the search left, and moves non
   await expect(counts.getByText(/Soft techniques are not validated\./)).toBeVisible();
   await expect(
     counts.getByText(
-      'Rule of pack “Reverse engineer: with soft techniques”. Techniques not validated.',
+      'Rule of pack “Reverse engineer: default questions”. Techniques not validated.',
     ),
   ).toBeVisible();
   // Each rule names its source (a disclosure), and each window shows the rules held out of the rules tried.
@@ -134,8 +158,11 @@ test('turning soft on in Set-up counts the rules on the same windows without a n
   page,
   diary,
 }) => {
-  await diary.updateSettings({ method_packs: { active: { rectification: 'rectification-soft' } } });
-  const made = await createCase(diary, { title: 'Set-up', settings: BASE, answers: ANSWERS });
+  const made = await createCase(diary, {
+    title: 'Set-up',
+    settings: { ...BASE, soft: { enabled: false, techniques: ['western_transit_angles'] } },
+    answers: ANSWERS,
+  });
   await openCase(page, made.id);
   await untilHard(page);
   const baseline = await hardWindows(page);
@@ -145,10 +172,11 @@ test('turning soft on in Set-up counts the rules on the same windows without a n
     .getByRole('navigation', { name: 'Steps of this case' })
     .getByRole('link', { name: 'Set-up' })
     .click();
-  const toggle = page.getByRole('switch', { name: 'Rank windows with soft techniques' });
+  const toggle = page.getByRole('switch', { name: SWITCH });
+  await expect(page.getByTestId('dated-events')).toHaveText('1 dated event');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('checkbox', { name: /^Transits to the angles/ }).check();
+  await expect(page.getByRole('checkbox', { name: /^Transits to the angles/ })).toBeChecked();
   await page
     .getByRole('navigation', { name: 'Steps of this case' })
     .getByRole('link', { name: 'Candidates' })
@@ -166,7 +194,7 @@ test('turning soft on in Set-up counts the rules on the same windows without a n
     .getByRole('navigation', { name: 'Steps of this case' })
     .getByRole('link', { name: 'Set-up' })
     .click();
-  const off = page.getByRole('switch', { name: 'Rank windows with soft techniques' });
+  const off = page.getByRole('switch', { name: SWITCH });
   await off.click();
   await expect(off).toHaveAttribute('aria-checked', 'false');
   await page
@@ -178,11 +206,78 @@ test('turning soft on in Set-up counts the rules on the same windows without a n
   expect(await hardWindows(page)).toEqual(baseline);
 });
 
+test('the first dated event turns the ranking on without Set-up, and switching it off keeps it off', async ({
+  page,
+  diary,
+}) => {
+  // The switch is untouched (off, no technique recorded) and the case holds no life event yet.
+  const made = await createCase(diary, { title: 'Auto', settings: BASE, answers: API_ANSWERS });
+  await openCase(page, made.id);
+  await untilHard(page);
+  const baseline = await hardWindows(page);
+  expect(baseline.length).toBeGreaterThan(0);
+  await expect(events(page)).toHaveText(
+    'Life events: none entered yet. Events can be added on the Life events tab.',
+  );
+  await expect(softPart(page)).toHaveCount(0);
+  expect((await readCase(diary, made.id)).settings.soft).toEqual({
+    enabled: false,
+    techniques: [],
+  });
+
+  // The first dated event is saved through the case API; the page that reads the case next switches the ranking on by itself.
+  await patchCase(diary, made.id, { answers: { marriage: MARRIAGE } });
+  await openCase(page, made.id);
+  await expect
+    .poll(async () => (await readCase(diary, made.id)).settings.soft, { timeout: 15_000 })
+    .toEqual({ enabled: true, techniques: ALL_TECHNIQUES });
+  await expect(events(page)).toHaveText(
+    'Life events: 1 entered; 5 techniques ranking the windows.',
+  );
+  await untilHard(page);
+  await untilSoft(page);
+  // The windows are the same ones: events re-order and never remove.
+  expect(await hardWindows(page)).toEqual(baseline);
+  await expect(
+    softPanel(page)
+      .getByText(/^Rules held: \d+ of [1-9]\d* tried$/)
+      .first(),
+  ).toBeVisible();
+
+  // The person switches it off in Set-up: the count of dated events is there, and the switch is on.
+  await page
+    .getByRole('navigation', { name: 'Steps of this case' })
+    .getByRole('link', { name: 'Set-up' })
+    .click();
+  const toggle = page.getByRole('switch', { name: SWITCH });
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('dated-events')).toHaveText('1 dated event');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect
+    .poll(async () => (await readCase(diary, made.id)).settings.soft, { timeout: 15_000 })
+    .toEqual({ enabled: false, techniques: ALL_TECHNIQUES });
+
+  // Another dated event does not switch it on again: off with the techniques kept is the person's own choice.
+  await patchCase(diary, made.id, { answers: { divorce: DIVORCE } });
+  await openCase(page, made.id);
+  await untilHard(page);
+  await expect(events(page)).toHaveText(
+    'Life events: 2 entered; the ranking is switched off (Set-up).',
+  );
+  await expect(softPart(page)).toHaveCount(0);
+  await expect(softPanel(page)).toHaveCount(0);
+  expect(await hardWindows(page)).toEqual(baseline);
+  expect((await readCase(diary, made.id)).settings.soft).toEqual({
+    enabled: false,
+    techniques: ALL_TECHNIQUES,
+  });
+});
+
 test('on the server the soft stage is a second request with the hard windows and the ticked techniques', async ({
   page,
   diary,
 }) => {
-  await diary.updateSettings({ method_packs: { active: { rectification: 'rectification-soft' } } });
   const made = await createCase(diary, {
     title: 'On the server',
     settings: {
@@ -228,11 +323,11 @@ test.describe('with server compute switched off by the operator', () => {
     page,
     diary,
   }) => {
-    // The built-in soft pack runs everywhere, so a copy under another id asks the first technique for the Swiss ephemeris.
-    const swiss = zipDir(SOFT_PACK, (path, text) => {
+    // The built-in pack runs everywhere, so a copy under another id asks the first technique for the Swiss ephemeris.
+    const swiss = zipDir(PACK_DIR, (path, text) => {
       if (path === 'method.yaml')
         return text
-          .replace('id: rectification-soft\n', 'id: rectification-soft-swiss\n')
+          .replace('id: rectification-default\n', 'id: rectification-default-swiss\n')
           .replace('publisher: builtin', 'publisher: e2e');
       if (path === 'techniques.yaml')
         return text.replace(
@@ -244,7 +339,7 @@ test.describe('with server compute switched off by the operator', () => {
     const imported = await diary.importPack(swiss);
     expect(imported.ok(), await imported.text()).toBe(true);
     await diary.updateSettings({
-      method_packs: { active: { rectification: 'rectification-soft-swiss' } },
+      method_packs: { active: { rectification: 'rectification-default-swiss' } },
     });
     const made = await createCase(diary, {
       title: 'Server off',
