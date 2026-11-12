@@ -60,8 +60,8 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
     async (page) => {
       await page.goto('/settings/packs');
       await expect(page.locator('#methods')).toBeVisible();
-      // Five chart-data packs, since M7.7 the three built-in chart styles (default, print, high contrast) and, since MRE, the two Reverse engineer packs.
-      await expect(page.locator('#methods li')).toHaveCount(10);
+      // Five chart-data packs, since M7.7 the three built-in chart styles (default, print, high contrast) and, since MRE, the one Reverse engineer pack (9, not 10: the soft pack was folded into the default).
+      await expect(page.locator('#methods li')).toHaveCount(9);
     },
   ],
   ['western tab, details', (page, s) => western(page, s.id, true)],

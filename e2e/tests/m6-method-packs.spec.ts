@@ -30,8 +30,7 @@ test('import a second I Ching pack, choose it, cast with its names; the old read
       has: page.getByRole('heading', { level: 4, name, exact: true }),
     });
   await expect(row('I Ching')).toContainText('In use for new readings');
-  // Scoped to the I Ching row: since MRE the Reverse engineer adapter has two built-in packs, so its soft pack offers "Use this one".
-  await expect(row('I Ching').getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
+  await expect(methods.getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
 
   // Import the second pack: it appears next to the built-in and replaces nothing.
   await page.getByLabel('Pack file (.zip)').setInputFiles({
