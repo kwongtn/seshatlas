@@ -21,3 +21,6 @@ None.
 
 ## Open questions
 None for the owner.
+
+## Z2b (2026-11-12): W1 and W2 closed
+Details in `docs/handoffs/mre-Z2b-status.md`. W2: `Dialog.svelte` gives side padding back below 30rem (the Adopt date field shows its last digit at 200% text, 390 px). W1: `ScrollRegion.svelte` runs its check in the next animation frame (the 200% "ResizeObserver loop" is gone), and `animationsDone` skips animations that are already `finished` (WebKit never resolves their `finished` promise for a transition on `::after`). The WebKit skip of 'two windows compared' is removed: it passes in all four modes that run in WebKit. The 36 px small buttons are unchanged (owner question).
