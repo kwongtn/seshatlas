@@ -195,10 +195,11 @@ describe('the rules of one window', () => {
       pack,
       chain,
     });
+    // In the pack's question order (marriage, child_birth, divorce), as the Life events step lists them, not by the answer key.
     expect(groups.map((g) => [g.key, g.label, g.date, g.items.length])).toEqual([
-      ['divorce', 'Date of divorce', '2020', 1],
       ['marriage', 'Date of marriage', '2015-06', 2],
       ['marriage#2', 'Date of marriage #2', '2019', 2],
+      ['divorce', 'Date of divorce', '2020', 1],
     ]);
     const m = groups.find((g) => g.key === 'marriage');
     expect(m?.items.map((i) => [i.technique, i.rule, i.source, i.gender])).toEqual([

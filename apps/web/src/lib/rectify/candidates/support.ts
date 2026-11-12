@@ -124,33 +124,37 @@ export function ruleGroups(a: {
   const { pack, chain } = a;
   if (!pack) return [];
   const techniques = chosenTechniques(pack, a.settings.soft.techniques);
-  return datedEvents(a).flatMap((ev) => {
-    const value = a.answers[ev.key]?.value;
-    const items = techniques.flatMap((t) =>
-      rulesForEvent(t, ev.category).map(
-        (r): RuleItem => ({
-          technique: resolveI18n(t.name, chain) ?? t.id,
-          rule: resolveI18n(r.label, chain) ?? r.id,
-          source: r.source ?? t.source,
-          gender: r.significators.includes('gender:male')
-            ? 'male'
-            : r.significators.includes('gender:female')
-              ? 'female'
-              : null,
-        }),
-      ),
-    );
-    return items.length === 0
-      ? []
-      : [
-          {
-            key: ev.key,
-            label: answerLabel(pack, ev.key, chain),
-            date: value?.kind === 'event' ? value.date : ev.from,
-            items,
-          },
-        ];
-  });
+  // The pack's own order, as the Life events step lists the kinds (the sort is stable: entries of one kind keep their numbers' order).
+  const rank = (key: string) => pack.questions.findIndex((q) => q.id === key.split('#')[0]);
+  return [...datedEvents(a)]
+    .sort((x, y) => rank(x.key) - rank(y.key))
+    .flatMap((ev) => {
+      const value = a.answers[ev.key]?.value;
+      const items = techniques.flatMap((t) =>
+        rulesForEvent(t, ev.category).map(
+          (r): RuleItem => ({
+            technique: resolveI18n(t.name, chain) ?? t.id,
+            rule: resolveI18n(r.label, chain) ?? r.id,
+            source: r.source ?? t.source,
+            gender: r.significators.includes('gender:male')
+              ? 'male'
+              : r.significators.includes('gender:female')
+                ? 'female'
+                : null,
+          }),
+        ),
+      );
+      return items.length === 0
+        ? []
+        : [
+            {
+              key: ev.key,
+              label: answerLabel(pack, ev.key, chain),
+              date: value?.kind === 'event' ? value.date : ev.from,
+              items,
+            },
+          ];
+    });
 }
 
 /** The groups as one window tries them: a rule that names a gender only where a variant of the window has it; an empty group is dropped. */
