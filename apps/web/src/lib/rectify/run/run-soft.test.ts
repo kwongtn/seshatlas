@@ -332,6 +332,20 @@ describe('what cannot run is listed, never dropped', () => {
     ]);
   });
 
+  it('switching the soft stage on after a hard run does not claim that no technique can run before it is planned again', async () => {
+    const { s, cases, jobs } = open(
+      caseView({
+        answers: { ...PILLAR, ...EVENT },
+        settings: { soft: soft(['astro_tech'], false) },
+      }),
+    );
+    await ranHard(s, jobs);
+    expect(s.softStatus).toBe('off');
+    // The ranking turns on by itself (MRE B2): the plan held now was made with the stage off and lists nothing to run.
+    cases.case = SOFT_ON(['astro_tech']);
+    expect(s.softStatus).toBe('waiting');
+  });
+
   it('techniques served by two runners run once on each and the counts add', async () => {
     const client = fakeClient({
       derive: vi.fn(async (_id: string, _tz: TzSet, softPart?: { windows: unknown[] }) => ({

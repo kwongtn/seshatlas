@@ -253,6 +253,8 @@ export class RunStore {
 
   #prepared = $state.raw<Prepared | null>(null);
   #plan = $state.raw<DerivePlan | null>(null);
+  /** The soft settings the plan was made for: a plan with nothing to run is "none" only while they are today's. */
+  #planSoft = $state('');
   #preparing = $state(false);
   #blocked = $state.raw<BlockedBy | null>(null);
   #running = $state.raw<Running | null>(null);
@@ -391,7 +393,8 @@ export class RunStore {
       return 'off';
     if (!this.resultCurrent) return 'waiting';
     if (this.#running?.stage === 'soft') return 'running';
-    if (this.#plan && this.#plan.soft.length === 0) return 'none';
+    if (this.#plan && this.#plan.soft.length === 0)
+      return this.#planSoft === JSON.stringify(soft) ? 'none' : 'waiting';
     const s = this.#soft;
     if (this.#softFailure && (!s || this.#softFailure.key === s.key)) return 'failed';
     if (s) return this.#softRanHash === s.hash ? 'done' : 'ready';
@@ -592,6 +595,7 @@ export class RunStore {
     for (let attempt = 0; attempt < 4; attempt++) {
       const plan = this.#planOf(c, pack);
       this.#plan = plan;
+      this.#planSoft = JSON.stringify(c.settings.soft);
       const runner = plan.hard;
       if (runner === null) {
         this.#prepared = null;
