@@ -75,4 +75,41 @@ export default {
   'rectify.cand.unused.title': '这次搜索没有用到的回答',
   'rectify.cand.unused.row': '{name}：{reason}需要{need}。',
   'rectify.cand.soft.title': '软证据',
+
+  // 按支持度排序（MRE.6 B3）。成立的规则数除以检验的规则数，不是概率；两种顺序列出同样的时间窗。
+  'rectify.cand.sort.label': '时间窗的顺序',
+  'rectify.cand.sort.support': '按支持度',
+  'rectify.cand.sort.time': '按时间',
+  'rectify.cand.support.headline':
+    '{n} 个时间窗。支持度最高：{label}，检验 {tried} 条规则，成立 {held} 条；宽度相同、以 20 分钟为步长平移的时间窗，成立数在 {low} 与 {high} 之间。',
+  'rectify.cand.support.headlineAlone':
+    '{n} 个时间窗。支持度最高：{label}，检验 {tried} 条规则，成立 {held} 条；宽度相同的平移时间窗无法计数。',
+  'rectify.cand.support.same':
+    '{n} 个时间窗。有计数的 {counted} 个时间窗成立的规则占比相同，所以没有支持度最高的时间窗，按支持度的顺序就是按时间的顺序。',
+  'rectify.cand.support.tied': '另有 {n} 个时间窗的占比相同。',
+  'rectify.cand.support.heldOf': '{tried} 条中的 {held} 条',
+  'rectify.cand.support.above': '高于对照：在全部 {counted} 个平移时间窗中，成立的规则占比都更小。',
+  'rectify.cand.support.notAbove':
+    '不高于对照：在 {counted} 个平移时间窗中，有 {asOften} 个成立的规则至少一样多。',
+  'rectify.cand.support.badge': '支持度最高',
+  'rectify.cand.support.held': '成立的规则：检验 {tried} 条，成立 {held} 条',
+  'rectify.cand.support.noneTried': '这个时间窗没有检验任何规则。',
+  'rectify.cand.support.older': '这些计数是按更早的设置或回答得出的；下次计数后，顺序可能改变。',
+
+  'rectify.cand.rules.title': '这个时间窗的规则',
+  'rectify.cand.rules.event': '{label}：{date}',
+  'rectify.cand.rules.item': '{technique}，{rule}',
+  'rectify.cand.rules.line': '规则包“{pack}”的规则（出处：{source}）：{state}',
+  'rectify.cand.rules.held': '成立',
+  'rectify.cand.rules.notHeld': '不成立',
+  'rectify.cand.rules.counted': '已计入',
+  'rectify.cand.rules.countedNote':
+    '搜索结果只给出这个时间窗的一个计数：检验 {tried} 条，成立 {held} 条。下面哪几条成立，结果里没有，所以每一行都写“已计入”。',
+  'rectify.cand.rules.noneTried': '这个时间窗没有检验任何规则，没有可列的行。',
+
+  'rectify.cand.events.none':
+    '还没有填写带日期的事件。有了带日期的事件，时间窗才能按支持度排序；支持度是规则包中成立的规则数。',
+  'rectify.cand.events.link': '打开生活事件',
+  'rectify.cand.events.off':
+    '这个案例没有开启软技法。开启后，带日期的事件可用来按支持度排序时间窗。',
 } satisfies Catalog<typeof en>;

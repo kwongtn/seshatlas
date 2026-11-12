@@ -68,4 +68,37 @@ export default {
   'rectify.cand.unused.title': '這次搜尋沒有用到的回答',
   'rectify.cand.unused.row': '{name}：{reason}需要{need}。',
   'rectify.cand.soft.title': '軟證據',
+  'rectify.cand.sort.label': '時間窗的順序',
+  'rectify.cand.sort.support': '按支援度',
+  'rectify.cand.sort.time': '按時間',
+  'rectify.cand.support.headline':
+    '{n} 個時間窗。支援度最高：{label}，檢驗 {tried} 條規則，成立 {held} 條；寬度相同、以 20 分鐘為步長平移的時間窗，成立數在 {low} 與 {high} 之間。',
+  'rectify.cand.support.headlineAlone':
+    '{n} 個時間窗。支援度最高：{label}，檢驗 {tried} 條規則，成立 {held} 條；寬度相同的平移時間窗無法計數。',
+  'rectify.cand.support.same':
+    '{n} 個時間窗。有計數的 {counted} 個時間窗成立的規則佔比相同，所以沒有支援度最高的時間窗，按支援度的順序就是按時間的順序。',
+  'rectify.cand.support.tied': '另有 {n} 個時間窗的佔比相同。',
+  'rectify.cand.support.heldOf': '{tried} 條中的 {held} 條',
+  'rectify.cand.support.above': '高於對照：在全部 {counted} 個平移時間窗中，成立的規則佔比都更小。',
+  'rectify.cand.support.notAbove':
+    '不高於對照：在 {counted} 個平移時間窗中，有 {asOften} 個成立的規則至少一樣多。',
+  'rectify.cand.support.badge': '支援度最高',
+  'rectify.cand.support.held': '成立的規則：檢驗 {tried} 條，成立 {held} 條',
+  'rectify.cand.support.noneTried': '這個時間窗沒有檢驗任何規則。',
+  'rectify.cand.support.older': '這些計數是按更早的設定或回答得出的；下次計數後，順序可能改變。',
+  'rectify.cand.rules.title': '這個時間窗的規則',
+  'rectify.cand.rules.event': '{label}：{date}',
+  'rectify.cand.rules.item': '{technique}，{rule}',
+  'rectify.cand.rules.line': '規則包「{pack}」的規則（出處：{source}）：{state}',
+  'rectify.cand.rules.held': '成立',
+  'rectify.cand.rules.notHeld': '不成立',
+  'rectify.cand.rules.counted': '已計入',
+  'rectify.cand.rules.countedNote':
+    '搜尋結果只給出這個時間窗的一個計數：檢驗 {tried} 條，成立 {held} 條。下面哪幾條成立，結果裡沒有，所以每一行都寫「已計入」。',
+  'rectify.cand.rules.noneTried': '這個時間窗沒有檢驗任何規則，沒有可列的行。',
+  'rectify.cand.events.none':
+    '還沒有填寫帶日期的事件。有了帶日期的事件，時間窗才能按支援度排序；支援度是規則包中成立的規則數。',
+  'rectify.cand.events.link': '開啟生活事件',
+  'rectify.cand.events.off':
+    '這個案例沒有開啟軟技法。開啟後，帶日期的事件可用來按支援度排序時間窗。',
 } satisfies Record<string, string>;

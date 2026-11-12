@@ -85,4 +85,46 @@ export default {
   'rectify.cand.unused.title': 'Answers not used by this search',
   'rectify.cand.unused.row': '{name}: {reason} It needs {need}.',
   'rectify.cand.soft.title': 'Soft evidence',
+
+  // Order by support (MRE.6 B3). A count of rules held out of rules tried, never a probability; the same windows in either order.
+  'rectify.cand.sort.label': 'Order of the windows',
+  'rectify.cand.sort.support': 'By support',
+  'rectify.cand.sort.time': 'By time',
+  'rectify.cand.support.headline':
+    '{n, plural, one {# window} other {# windows}}. Highest support: {label}, rules held {held} of {tried} tried; windows of the same width shifted in steps of 20 minutes held between {low} and {high}.',
+  'rectify.cand.support.headlineAlone':
+    '{n, plural, one {# window} other {# windows}}. Highest support: {label}, rules held {held} of {tried} tried; no shifted window of the same width could be counted.',
+  'rectify.cand.support.same':
+    '{n, plural, one {# window} other {# windows}}. The {counted} windows with a count held the same share of the rules tried, so no window has the highest support and the order by support is the order by time.',
+  'rectify.cand.support.tied':
+    '{n, plural, one {# other window held the same share.} other {# other windows held the same share.}}',
+  'rectify.cand.support.heldOf': '{held} of {tried}',
+  'rectify.cand.support.above':
+    'Above the control: the shifted windows held a smaller share of the rules in all {counted} cases.',
+  'rectify.cand.support.notAbove':
+    'Not above the control: the shifted windows held the same rules at least as often in {asOften} of {counted} cases.',
+  'rectify.cand.support.badge': 'Highest support',
+  'rectify.cand.support.held': 'Rules held: {held} of {tried} tried',
+  'rectify.cand.support.noneTried': 'No rule was tried for this window.',
+  'rectify.cand.support.older':
+    'These counts were made for earlier settings or answers; the order can change after the next count.',
+
+  // Rules for one window: the pack, the source and the outcome, worded from pack data (P2).
+  'rectify.cand.rules.title': 'Rules for this window',
+  'rectify.cand.rules.event': '{label}: {date}',
+  'rectify.cand.rules.item': '{technique}, {rule}',
+  'rectify.cand.rules.line': 'Rule of pack “{pack}” (source {source}): {state}',
+  'rectify.cand.rules.held': 'held',
+  'rectify.cand.rules.notHeld': 'not held',
+  'rectify.cand.rules.counted': 'counted',
+  'rectify.cand.rules.countedNote':
+    'The search result holds one count for this window, {held} of {tried}. Which of the rules below held is not in it, so each line says counted.',
+  'rectify.cand.rules.noneTried': 'No rule was tried for this window, so there is no line to list.',
+
+  // No count yet: why, and where dated events are entered.
+  'rectify.cand.events.none':
+    'No dated event has been entered. Dated events let the windows be ordered by support, a count of the rules of the pack that held.',
+  'rectify.cand.events.link': 'Open Life events',
+  'rectify.cand.events.off':
+    'Soft techniques are off for this case. With them on, dated events let the windows be ordered by support.',
 } as const;

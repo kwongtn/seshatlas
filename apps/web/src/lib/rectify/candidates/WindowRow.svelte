@@ -3,9 +3,11 @@
   // conventions and genders that fit it, and the answers that held across it. Mechanics only (P2): nothing says what a time implies.
   // The three controls are select, adopt and "compare"; select and adopt are off while the list is older than the answers.
   import type { CaseSettings, QuestionPack, TimeWindow } from '@seshatlas/core';
+  import Badge from '../../components/Badge.svelte';
   import Button from '../../components/Button.svelte';
   import Disclosure from '../../components/Disclosure.svelte';
   import { formatNumber, t } from '../../i18n/index.svelte.js';
+  import RuleLines from '../soft/RuleLines.svelte';
   import {
     answerLabel,
     civilOf,
@@ -15,6 +17,7 @@
     schoolNames,
     spanText,
   } from './candidates.js';
+  import type { RuleGroup } from './support.js';
 
   interface Props {
     w: TimeWindow;
@@ -30,6 +33,11 @@
     onselect: (w: TimeWindow) => void;
     onadopt: (w: TimeWindow) => void;
     oncompare: (w: TimeWindow, on: boolean) => void;
+    /** The window is (one of) the highest by support: a text badge. */
+    highest?: boolean;
+    /** The dated events and the pack's rules for them; with a count on the window they become "Rules for this window". */
+    groups?: readonly RuleGroup[];
+    packName?: string;
   }
   let {
     w,
@@ -43,6 +51,9 @@
     onselect,
     onadopt,
     oncompare,
+    highest = false,
+    groups = [],
+    packName = '',
   }: Props = $props();
 
   const uid = $props.id();
@@ -72,6 +83,7 @@
   <div class="head">
     <h3 id="win-{uid}">{t('rectify.cand.row.head', { date, width })}</h3>
     {#if selected}<span class="tag">{t('rectify.cand.row.selected')}</span>{/if}
+    {#if highest}<Badge tone="accent">{t('rectify.cand.support.badge')}</Badge>{/if}
   </div>
 
   <ul class="clocks" aria-label={t('rectify.cand.row.clocks')}>
@@ -107,6 +119,15 @@
         {/each}
       </ul>
     </Disclosure>
+  {/if}
+
+  {#if w.support}
+    <p class="support">
+      {w.support.tried === 0
+        ? t('rectify.cand.support.noneTried')
+        : t('rectify.cand.support.held', { held: w.support.held, tried: w.support.tried })}
+    </p>
+    {#if groups.length > 0}<RuleLines variants={w.variants} support={w.support} {groups} {packName} />{/if}
   {/if}
 
   <div class="actions">
@@ -196,6 +217,9 @@
   .meta {
     font-size: var(--fs-sm);
     color: var(--c-ink-muted);
+  }
+  .support {
+    font-weight: var(--fw-medium);
   }
   .actions {
     display: flex;
