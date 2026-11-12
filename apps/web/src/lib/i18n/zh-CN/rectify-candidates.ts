@@ -102,9 +102,10 @@ export default {
   'rectify.cand.rules.line': '规则包“{pack}”的规则（出处：{source}）：{state}',
   'rectify.cand.rules.held': '成立',
   'rectify.cand.rules.notHeld': '不成立',
+  'rectify.cand.rules.some': '在 {tried} 个变体中的 {held} 个成立',
   'rectify.cand.rules.counted': '已计入',
   'rectify.cand.rules.countedNote':
-    '搜索结果只给出这个时间窗的一个计数：检验 {tried} 条，成立 {held} 条。下面哪几条成立，结果里没有，所以每一行都写“已计入”。',
+    '这个结果生成时还不列出成立的规则。它只给出这个时间窗的一个计数：检验 {tried} 条，成立 {held} 条，所以每一行都写“已计入”。',
   'rectify.cand.rules.noneTried': '这个时间窗没有检验任何规则，没有可列的行。',
 
   'rectify.cand.events.none':

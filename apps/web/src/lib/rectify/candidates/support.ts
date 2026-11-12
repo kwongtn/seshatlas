@@ -7,7 +7,9 @@ import {
   type CaseSettings,
   chosenTechniques,
   type QuestionPack,
+  type RuleRef,
   resolveI18n,
+  ruleCounts,
   rulesForEvent,
   type SoftScore,
   softEvents,
@@ -187,4 +189,60 @@ export function ruleState(
   );
   if (tried !== expected) return 'counted';
   return held === 0 ? 'not_held' : held === tried ? 'held' : 'counted';
+}
+
+// ---- the exact lines: which rule held in this window (the result's rule table, MRE.6 D)
+
+export interface RuleLine {
+  technique: string;
+  rule: string;
+  source: string;
+  /** In how many variants of the window the rule held, and in how many it was tried (never 0). */
+  held: number;
+  tried: number;
+}
+export interface RuleLineGroup {
+  key: string;
+  label: string;
+  date: string;
+  lines: RuleLine[];
+}
+
+/** `held` in every variant it was tried, `not_held` in none, `some` in between (a window that fits several variants). */
+export const lineState = (l: Pick<RuleLine, 'held' | 'tried'>): 'held' | 'not_held' | 'some' =>
+  l.held === 0 ? 'not_held' : l.held === l.tried ? 'held' : 'some';
+
+/**
+ * Per dated event of `groups`, one line for each rule the result's table lists for that event and that was tried in this window, with
+ * the pack's names and sources. Null where the window carries no per-rule data (a result made before it): the caller then falls back to
+ * the counts. A rule the table names but the pack no longer has (the pack changed since the run) is left out.
+ */
+export function ruleLines(a: {
+  window: TimeWindow;
+  rules: readonly RuleRef[] | undefined;
+  groups: readonly RuleGroup[];
+  pack: QuestionPack | null;
+  chain: readonly string[];
+}): RuleLineGroup[] | null {
+  const counts = a.rules && a.pack ? ruleCounts(a.rules, a.window) : null;
+  if (!a.rules || !a.pack || !counts) return null;
+  const { rules, pack, chain } = a;
+  return a.groups.flatMap((g): RuleLineGroup[] => {
+    const lines = rules.flatMap((ref, i): RuleLine[] => {
+      const c = counts[i];
+      const t = pack.techniques.find((x) => x.id === ref.technique);
+      const r = t?.rules.find((x) => x.id === ref.rule);
+      if (ref.answer !== g.key || !c || c.tried === 0 || !t || !r) return [];
+      return [
+        {
+          technique: resolveI18n(t.name, chain) ?? t.id,
+          rule: resolveI18n(r.label, chain) ?? r.id,
+          source: r.source ?? t.source,
+          held: c.held,
+          tried: c.tried,
+        },
+      ];
+    });
+    return lines.length === 0 ? [] : [{ key: g.key, label: g.label, date: g.date, lines }];
+  });
 }

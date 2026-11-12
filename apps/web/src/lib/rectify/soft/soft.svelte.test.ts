@@ -346,7 +346,7 @@ describe('SoftPanel', () => {
     expect(screen.getByText('Source text of b_ziwei, named from memory.')).toBeVisible();
   });
 
-  it('shows counts as held of tried, with the control beside it, never a percentage', () => {
+  it("shows the shifted-copy control as a sentence and a table, never a percentage, and leaves the window's own count to the list", () => {
     const { container } = render(SoftPanel, {
       result: result([
         win(1, 3, 4, [
@@ -358,7 +358,7 @@ describe('SoftPanel', () => {
       settings: ON,
       pack: WITH,
     });
-    expect(screen.getByText('Rules held: 3 of 4 tried')).toBeVisible();
+    expect(screen.queryByText(/Rules held/)).toBeNull();
     expect(
       screen.getByText(
         'Shifted copies of this window: the same rules held at least as often in 1 of 3.',
@@ -375,29 +375,26 @@ describe('SoftPanel', () => {
     expect(within(rows[3] as HTMLElement).getByRole('cell')).toHaveTextContent('3 of 4');
   });
 
-  it('words the three hold-out results', () => {
+  it('leaves the hold-out check to the Candidates list, which names it once for the best window', () => {
     render(SoftPanel, {
       result: result([win(1, 1, 1, [], true), win(2, 0, 1, [], false), win(3, 0, 1, [], null)]),
       settings: ON,
       pack: WITH,
     });
-    expect(screen.getAllByText(/did not change whether this window is at the front/)).toHaveLength(
-      1,
-    );
-    expect(screen.getAllByText(/events changed whether this window is at the front/)).toHaveLength(
-      1,
-    );
-    expect(screen.getByText(/Not tested: too few dated events/)).toBeVisible();
+    expect(screen.queryByText(/Hold-out check/)).toBeNull();
+    expect(screen.queryByText(/whether this window is at the front/)).toBeNull();
+    expect(screen.queryByText(/Not tested: too few dated events/)).toBeNull();
   });
 
-  it('lists the windows best share first and shows the first ten with a way to show all', async () => {
+  it('lists the windows in time order, not ranked again, and shows the first ten with a way to show all', async () => {
     const windows = Array.from({ length: 12 }, (_, i) => win(i + 1, i === 11 ? 4 : 1, 4));
     render(SoftPanel, { result: result(windows), settings: ON, pack: WITH });
     const first = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('data-window'));
     expect(first).toHaveLength(10);
-    // Window 12 has the best share and is on top; the rest tie and keep their time order.
-    expect(first[0]).toHaveAttribute('data-window', `12-${12 + HOUR}`);
-    expect(first[1]).toHaveAttribute('data-window', `1-${1 + HOUR}`);
+    // Window 12 has the best share, but the order by support is the Candidates list's: here the windows keep their time order.
+    expect(first.map((li) => li.getAttribute('data-window'))).toEqual(
+      windows.slice(0, 10).map((w) => w.id),
+    );
     expect(screen.getByText('Showing 10 of 12 windows with a count.')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Show all 12' }));
     expect(
@@ -463,7 +460,7 @@ describe('SoftPanel', () => {
     });
     expect(screen.getByText('关于软性证据')).toBeVisible();
     expect(screen.getByText('规则来自包“软性测试包”。技法未经验证。')).toBeVisible();
-    expect(screen.getByText('符合的规则：2 / 3（已尝试）')).toBeVisible();
+    expect(screen.getByText('各时间窗的平移副本')).toBeVisible();
     expect(screen.getByText(/时间窗太多，无法逐一排盘/)).toBeVisible();
     expect(await axeViolations(container)).toEqual([]);
   });

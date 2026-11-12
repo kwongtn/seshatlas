@@ -4,6 +4,7 @@ import { load as loadSection } from './+layout.js';
 import { load as loadStart } from './+page.js';
 import { load as loadCase } from './[id]/+layout.js';
 import { load as loadCandidates } from './[id]/candidates/+page.js';
+import { load as loadEvents } from './[id]/events/+page.js';
 import { load as loadQuestions } from './[id]/questions/+page.js';
 import { load as loadReview } from './[id]/review/+page.js';
 import { load as loadSetup } from './[id]/setup/+page.js';
@@ -18,7 +19,8 @@ describe('the words of Reverse engineer arrive with the route that needs them', 
     ['Start', loadStart, ['rectifyStart']],
     ['a case page', loadCase, ['rectifyRun']],
     ['Set-up', loadSetup, ['rectifySetup']],
-    ['Questions', loadQuestions, ['rectifyQuestions']],
+    ['Questions', loadQuestions, ['rectifyQuestions', 'rectifyEvents']],
+    ['Life events', loadEvents, ['rectifyEvents']],
     ['Candidates', loadCandidates, ['rectifyCandidates']],
     ['Review', loadReview, ['rectifyReview']],
   ] as const)('%s loads %j and nothing else', async (_name, load, areas) => {

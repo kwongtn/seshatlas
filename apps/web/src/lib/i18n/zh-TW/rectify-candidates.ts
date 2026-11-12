@@ -92,9 +92,10 @@ export default {
   'rectify.cand.rules.line': '規則包「{pack}」的規則（出處：{source}）：{state}',
   'rectify.cand.rules.held': '成立',
   'rectify.cand.rules.notHeld': '不成立',
+  'rectify.cand.rules.some': '在 {tried} 個變體中的 {held} 個成立',
   'rectify.cand.rules.counted': '已計入',
   'rectify.cand.rules.countedNote':
-    '搜尋結果只給出這個時間窗的一個計數：檢驗 {tried} 條，成立 {held} 條。下面哪幾條成立，結果裡沒有，所以每一行都寫「已計入」。',
+    '這個結果生成時還不列出成立的規則。它只給出這個時間窗的一個計數：檢驗 {tried} 條，成立 {held} 條，所以每一行都寫「已計入」。',
   'rectify.cand.rules.noneTried': '這個時間窗沒有檢驗任何規則，沒有可列的行。',
   'rectify.cand.events.none':
     '還沒有填寫帶日期的事件。有了帶日期的事件，時間窗才能按支援度排序；支援度是規則包中成立的規則數。',

@@ -63,15 +63,13 @@ export default {
   'rectify.soft.state.nothing':
     '没有任何计数。原因是没有给出带日期的人生事件，或所勾选的技法在此处都无法运行。',
 
-  // 时间窗，按“符合数占尝试数”的比例排序。
-  'rectify.soft.windows.title': '各时间窗的支持',
+  // 时间窗按时间顺序，各带平移副本的对照；按支持度的顺序和各时间窗的计数在时间窗列表里。
+  'rectify.soft.windows.title': '各时间窗的平移副本',
   'rectify.soft.windows.lead':
-    '时间窗按“符合的规则数占尝试数”的比例排列。这只是排序，没有剔除任何时间窗。',
+    '同样的规则也对每个时间窗向两侧平移后的副本做了计数，按时间顺序列出。按支持度的顺序和成立的规则在时间窗列表里。没有剔除任何时间窗。',
   'rectify.soft.windows.partial': '共 {total} 个时间窗，只对前 {listed} 个做了计数。',
   'rectify.soft.windows.range': '{from} 至 {to}',
   'rectify.soft.windows.more': '另有 {n} 个其他变体的钟表时间',
-  'rectify.soft.windows.held': '符合的规则：{held} / {tried}（已尝试）',
-  'rectify.soft.windows.noneTried': '这个时间窗没有可尝试的规则。',
   'rectify.soft.windows.shown': '共 {total} 个有计数的时间窗，当前列出 {shown} 个。',
   'rectify.soft.windows.showAll': '列出全部 {total} 个',
   'rectify.soft.windows.showFewer': '只列出前 {shown} 个',

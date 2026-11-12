@@ -116,9 +116,10 @@ export default {
   'rectify.cand.rules.line': 'Rule of pack “{pack}” (source {source}): {state}',
   'rectify.cand.rules.held': 'held',
   'rectify.cand.rules.notHeld': 'not held',
+  'rectify.cand.rules.some': 'held in {held} of {tried} variants',
   'rectify.cand.rules.counted': 'counted',
   'rectify.cand.rules.countedNote':
-    'The search result holds one count for this window, {held} of {tried}. Which of the rules below held is not in it, so each line says counted.',
+    'This result was made before it listed the rules that held. It holds one count for this window, {held} of {tried}, so each line says counted.',
   'rectify.cand.rules.noneTried': 'No rule was tried for this window, so there is no line to list.',
 
   // No count yet: why, and where dated events are entered.

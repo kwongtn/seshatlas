@@ -9,6 +9,7 @@ import {
   type Estimate,
   levelOf,
   RUNNER_KINDS,
+  type RuleRef,
   type RunnerKind,
   type TimeWindow,
 } from '@seshatlas/core';
@@ -43,6 +44,53 @@ export function combineEstimates(steps: readonly Estimate[]): Estimate | null {
   };
 }
 
+const byIndex = (a: number, b: number) => a - b;
+
+/**
+ * The tables of the runs as one: the rules of all, each once (a rule in two tables is one entry), and for each run where its
+ * entries went. Null when a run has no per-rule data (a result made before it): the lists of all are then dropped, because a list that
+ * covers only some runs would not add up to the count (the lines then say "counted").
+ */
+function mergeRules(
+  results: readonly DeriveResult[],
+): { rules: RuleRef[]; maps: number[][] } | null {
+  const rules: RuleRef[] = [];
+  const at = new Map<string, number>();
+  const maps: number[][] = [];
+  for (const r of results) {
+    if (!r.rules) {
+      // A run that counted nothing has no lists to move; one that counted without per-rule data spoils the sum.
+      if (r.windows.some((w) => w.support)) return null;
+      maps.push([]);
+      continue;
+    }
+    maps.push(
+      r.rules.map((ref) => {
+        const key = JSON.stringify([ref.answer, ref.technique, ref.rule]);
+        const known = at.get(key);
+        if (known !== undefined) return known;
+        at.set(key, rules.length);
+        rules.push(ref);
+        return rules.length - 1;
+      }),
+    );
+  }
+  return { rules, maps };
+}
+
+/** A support with its rule lists moved into the merged table (or without them when there is no merged table). */
+function reindex(s: Support | undefined, map: readonly number[] | undefined): Support | undefined {
+  if (!s) return s;
+  const { held_rules, untried_rules, ...rest } = s;
+  if (!map || !held_rules) return rest;
+  const to = (xs: readonly number[]) => xs.map((i) => map[i] ?? i).sort(byIndex);
+  return {
+    ...rest,
+    held_rules: to(held_rules),
+    ...(untried_rules ? { untried_rules: to(untried_rules) } : {}),
+  };
+}
+
 function addSupport(a: Support | undefined, b: Support | undefined): Support | undefined {
   if (!a || !b) return a ?? b;
   const shifts = new Map<number, { held: number; tried: number }>();
@@ -50,6 +98,8 @@ function addSupport(a: Support | undefined, b: Support | undefined): Support | u
     const x = shifts.get(c.shift_min);
     shifts.set(c.shift_min, { held: (x?.held ?? 0) + c.held, tried: (x?.tried ?? 0) + c.tried });
   }
+  // Counts add and so do the lists: the runs serve different techniques, so an index is in one run's lists only.
+  const untried = [...(a.untried_rules ?? []), ...(b.untried_rules ?? [])].sort(byIndex);
   return {
     held: a.held + b.held,
     tried: a.tried + b.tried,
@@ -57,20 +107,36 @@ function addSupport(a: Support | undefined, b: Support | undefined): Support | u
       .map(([shift_min, c]) => ({ shift_min, ...c }))
       .sort((x, y) => x.shift_min - y.shift_min),
     holdout_stable: null,
+    ...(a.held_rules && b.held_rules
+      ? {
+          held_rules: [...a.held_rules, ...b.held_rules].sort(byIndex),
+          ...(untried.length > 0 ? { untried_rules: untried } : {}),
+        }
+      : {}),
   };
 }
 
-/** The results of the soft runs of one hard result as one result: the windows of the first, with the counts of all added. */
+/**
+ * The results of the soft runs of one hard result as one result: the windows of the first, with the counts of all added and the
+ * rule tables put together (the hold-out is not additive and reads "not tested").
+ */
 export function mergeSoft(results: readonly DeriveResult[]): DeriveResult {
   const [first, ...rest] = results;
   if (!first) throw new RangeError('no soft result to merge');
   if (rest.length === 0) return first;
-  const others = rest.map((r) => new Map(r.windows.map((w) => [w.id, w.support])));
+  const table = mergeRules(results);
+  const others = rest.map(
+    (r, n) => new Map(r.windows.map((w) => [w.id, reindex(w.support, table?.maps[n + 1])])),
+  );
+  const { rules: _own, ...head } = first;
   return {
-    ...first,
+    ...head,
     capabilities_used: [...new Set(results.flatMap((r) => r.capabilities_used))].sort(),
     windows: first.windows.map((w) => {
-      const support = others.reduce((s, m) => addSupport(s, m.get(w.id)), w.support);
+      const support = others.reduce(
+        (s, m) => addSupport(s, m.get(w.id)),
+        reindex(w.support, table?.maps[0]),
+      );
       return support ? { ...w, support } : w;
     }),
     audit: results.flatMap((r) => r.audit),
@@ -79,5 +145,6 @@ export function mergeSoft(results: readonly DeriveResult[]): DeriveResult {
       made: results.reduce((n, r) => n + r.charts.made, 0),
       skipped: results.reduce((n, r) => n + r.charts.skipped, 0),
     },
+    ...(table ? { rules: table.rules } : {}),
   };
 }

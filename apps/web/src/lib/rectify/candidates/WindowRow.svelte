@@ -2,7 +2,7 @@
   // One window of the Candidates list: its date and width, the local clock of each (clock rule, place) it fits with the offset used, the
   // conventions and genders that fit it, and the answers that held across it. Mechanics only (P2): nothing says what a time implies.
   // The three controls are select, adopt and "compare"; select and adopt are off while the list is older than the answers.
-  import type { CaseSettings, QuestionPack, TimeWindow } from '@seshatlas/core';
+  import type { CaseSettings, QuestionPack, RuleRef, TimeWindow } from '@seshatlas/core';
   import Badge from '../../components/Badge.svelte';
   import Button from '../../components/Button.svelte';
   import Disclosure from '../../components/Disclosure.svelte';
@@ -38,6 +38,8 @@
     /** The dated events and the pack's rules for them; with a count on the window they become "Rules for this window". */
     groups?: readonly RuleGroup[];
     packName?: string;
+    /** The soft result's table of rules tried: with it a line says which rule held; without it (an older result) a line says counted. */
+    rules?: readonly RuleRef[] | undefined;
   }
   let {
     w,
@@ -54,6 +56,7 @@
     highest = false,
     groups = [],
     packName = '',
+    rules,
   }: Props = $props();
 
   const uid = $props.id();
@@ -127,7 +130,7 @@
         ? t('rectify.cand.support.noneTried')
         : t('rectify.cand.support.held', { held: w.support.held, tried: w.support.tried })}
     </p>
-    {#if groups.length > 0}<RuleLines variants={w.variants} support={w.support} {groups} {packName} />{/if}
+    {#if groups.length > 0}<RuleLines {w} support={w.support} {groups} {packName} {rules} {pack} {chain} />{/if}
   {/if}
 
   <div class="actions">

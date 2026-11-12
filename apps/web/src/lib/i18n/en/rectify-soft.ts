@@ -64,16 +64,14 @@ export default {
   'rectify.soft.state.nothing':
     'Nothing was counted. Either no dated life event was given, or no ticked technique could run here.',
 
-  // The windows, ranked by the share of rules held out of rules tried.
-  'rectify.soft.windows.title': 'Support by window',
+  // The windows in time order, each with its shifted-copy control; the order by support and each window's count are on the Candidates list.
+  'rectify.soft.windows.title': 'Shifted copies by window',
   'rectify.soft.windows.lead':
-    'Windows in order of the share of rules held out of rules tried. This is a ranking only: no window was removed.',
+    'The same rules counted for copies of each window moved either side, in time order. The order by support and the rules that held are on the list of windows. No window was removed.',
   'rectify.soft.windows.partial': 'Only the first {listed} of {total} windows were counted.',
   'rectify.soft.windows.range': '{from} to {to}',
   'rectify.soft.windows.more':
     '{n, plural, one {and # more clock of another variant} other {and # more clocks of other variants}}',
-  'rectify.soft.windows.held': 'Rules held: {held} of {tried} tried',
-  'rectify.soft.windows.noneTried': 'No rule was tried for this window.',
   'rectify.soft.windows.shown': 'Showing {shown} of {total} windows with a count.',
   'rectify.soft.windows.showAll': 'Show all {total}',
   'rectify.soft.windows.showFewer': 'Show the first {shown} only',

@@ -284,7 +284,12 @@ describe('the soft panel is fed from the run store', () => {
     expect(
       within(container).getByText(/Rule of pack “x”\. Techniques not validated\./),
     ).toBeVisible();
-    expect(within(container).getByText('Rules held: 3 of 4 tried')).toBeVisible();
+    // The window's own count is the Candidates list's; the panel carries the control, made from the same store's counts (0 of 2 copies).
+    expect(
+      within(container).getByText(
+        'Shifted copies of this window: the same rules held at least as often in 0 of 2.',
+      ),
+    ).toBeVisible();
     expect(within(container).queryByText(/the soft stage has not run/)).toBeNull();
   });
 

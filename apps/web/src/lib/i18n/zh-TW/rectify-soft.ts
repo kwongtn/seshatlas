@@ -51,14 +51,12 @@ export default {
   'rectify.soft.state.notRun': '尚無計數：這些時間窗還沒有執行軟性階段。',
   'rectify.soft.state.nothing':
     '沒有任何計數。原因是沒有給出帶日期的人生事件，或所勾選的技法在此處都無法執行。',
-  'rectify.soft.windows.title': '各時間窗的支援',
+  'rectify.soft.windows.title': '各時間窗的平移副本',
   'rectify.soft.windows.lead':
-    '時間窗按「符合的規則數佔嘗試數」的比例排列。這只是排序，沒有剔除任何時間窗。',
+    '同樣的規則也對每個時間窗向兩側平移後的副本做了計數，按時間順序列出。按支援度的順序和成立的規則在時間窗列表裡。沒有剔除任何時間窗。',
   'rectify.soft.windows.partial': '共 {total} 個時間窗，只對前 {listed} 個做了計數。',
   'rectify.soft.windows.range': '{from} 至 {to}',
   'rectify.soft.windows.more': '另有 {n} 個其他變體的鐘表時間',
-  'rectify.soft.windows.held': '符合的規則：{held} / {tried}（已嘗試）',
-  'rectify.soft.windows.noneTried': '這個時間窗沒有可嘗試的規則。',
   'rectify.soft.windows.shown': '共 {total} 個有計數的時間窗，目前列出 {shown} 個。',
   'rectify.soft.windows.showAll': '列出全部 {total} 個',
   'rectify.soft.windows.showFewer': '只列出前 {shown} 個',

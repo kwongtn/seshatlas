@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   applicable,
   datedEvents,
+  lineState,
   type RuleGroup,
   ruleGroups,
+  ruleLines,
   ruleState,
   sortWindows,
   standing,
@@ -16,7 +18,7 @@ const V = { civil: 'tz', school: 'common', gender: 'female' as const, place: 'p1
 type Support = NonNullable<TimeWindow['support']>;
 const copy = (shift_min: number, held: number, tried = 3) => ({ shift_min, held, tried });
 
-function win(day: number, support?: Partial<Support>, variants = [V]) {
+function win(day: number, support?: Partial<Support>, variants: TimeWindow['variants'] = [V]) {
   const start = Date.UTC(1990, 4, day, 2, 0);
   const end = start + 30 * MIN;
   return TimeWindow.parse({
@@ -271,5 +273,64 @@ describe('the rules of one window', () => {
     // fewer tried than listed (a rule was not testable): no line may claim an outcome
     expect(ruleState(both, { held: 0, tried: 2 }, groups)).toBe('counted');
     expect(ruleState(fem, { held: 0, tried: 0 }, groups)).toBe('none');
+  });
+  // ---- the exact lines (MRE.6 D)
+  const REFS = [
+    { answer: 'marriage', technique: 'ta', rule: 'm1' },
+    { answer: 'marriage', technique: 'ta', rule: 'm2' },
+    { answer: 'marriage#2', technique: 'ta', rule: 'm1' },
+    { answer: 'marriage#2', technique: 'ta', rule: 'm2' },
+  ];
+  const dated = () =>
+    ruleGroups({
+      answers: { marriage: ev('marriage', '2015-06'), 'marriage#2': ev('marriage', '2019') },
+      settings: settings(),
+      pack,
+      chain,
+    });
+
+  it("words, per dated event, each rule that was tried as held or not held, from the result's own lists", () => {
+    const w = win(1, { held: 2, tried: 3, held_rules: [0, 3], untried_rules: [2] });
+    const lines = ruleLines({ window: w, rules: REFS, groups: dated(), pack, chain });
+    expect(lines?.map((g) => [g.key, g.label, g.date])).toEqual([
+      ['marriage', 'Date of marriage', '2015-06'],
+      ['marriage#2', 'Date of marriage #2', '2019'],
+    ]);
+    // marriage: m1 held, m2 did not; marriage#2: m1 was not tried (left out), m2 held
+    expect(lines?.[0]?.lines.map((l) => [l.rule, l.source, lineState(l)])).toEqual([
+      ['Rule m1', 'Source of ta', 'held'],
+      ['Rule m2', 'Own source of m2', 'not_held'],
+    ]);
+    expect(lines?.[1]?.lines.map((l) => [l.rule, lineState(l)])).toEqual([['Rule m2', 'held']]);
+  });
+
+  it('says held in some variants where a window fits two genders and the rule held in one', () => {
+    const w = win(1, { held: 1, tried: 4, held_rules: [0] }, [V, { ...V, gender: 'male' }]);
+    const lines = ruleLines({ window: w, rules: REFS.slice(0, 2), groups: dated(), pack, chain });
+    const m1 = lines?.[0]?.lines[0];
+    expect(m1).toMatchObject({ held: 1, tried: 2 });
+    expect(lineState(m1 as NonNullable<typeof m1>)).toBe('some');
+    expect(lines?.[0]?.lines[1]).toMatchObject({ held: 0, tried: 2 });
+  });
+
+  it('is null where the window or the result has no rule data, so the counts are worded instead', () => {
+    const counted = win(1, { held: 1, tried: 3 });
+    expect(ruleLines({ window: counted, rules: REFS, groups: dated(), pack, chain })).toBeNull();
+    const listed = win(1, { held: 0, tried: 3, held_rules: [] });
+    expect(
+      ruleLines({ window: listed, rules: undefined, groups: dated(), pack, chain }),
+    ).toBeNull();
+    expect(ruleLines({ window: win(1), rules: REFS, groups: dated(), pack, chain })).toBeNull();
+  });
+
+  it('leaves out a rule the pack no longer has and an event the table does not list', () => {
+    const w = win(1, { held: 2, tried: 2, held_rules: [0, 1] });
+    const gone = [
+      { answer: 'marriage', technique: 'gone', rule: 'm1' },
+      REFS[1] as (typeof REFS)[number],
+    ];
+    const lines = ruleLines({ window: w, rules: gone, groups: dated(), pack, chain });
+    expect(lines?.map((g) => g.key)).toEqual(['marriage']);
+    expect(lines?.[0]?.lines.map((l) => l.rule)).toEqual(['Rule m2']);
   });
 });

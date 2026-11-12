@@ -1,7 +1,8 @@
 <script lang="ts">
-  // One window's soft support (MRE SO6): the rules held out of the rules tried, the same count for the windows shifted either side
-  // (the control), and the hold-out check. Counts as the engine made them (SO5); no probability, no sum across windows. The control
-  // table is the text twin of the sentence above it, so nothing is carried by a colour or a picture.
+  // One window's shifted-copy control (MRE SO6, shrunk in MRE.6 D): the same rules counted for copies of the window moved either side,
+  // as a sentence and as a table. The window's own count, its place in the order and the hold-out check are on the Candidates list, so
+  // this panel does not rank the windows a second time. Counts as the engine made them (SO5); no probability, no sum across windows.
+  // The table is the text twin of the sentence above it, so nothing is carried by a colour or a picture.
   import Disclosure from '../../components/Disclosure.svelte';
   import { t } from '../../i18n/index.svelte.js';
   import { controlTally, type ScoredWindow, windowClock } from './soft.js';
@@ -19,11 +20,6 @@
   <p class="range">
     <strong>{t('rectify.soft.windows.range', { from: clock.from, to: clock.to })}</strong>
     {#if clock.more > 0}<span class="meta">{t('rectify.soft.windows.more', { n: clock.more })}</span>{/if}
-  </p>
-  <p>
-    {s.tried === 0
-      ? t('rectify.soft.windows.noneTried')
-      : t('rectify.soft.windows.held', { held: s.held, tried: s.tried })}
   </p>
   <p class="meta">
     {tally
@@ -54,12 +50,6 @@
       </table>
     </Disclosure>
   {/if}
-  <p class="meta">
-    <strong>{t('rectify.soft.holdout.label')}.</strong>
-    {s.holdout_stable === null
-      ? t('rectify.soft.holdout.unknown')
-      : t(s.holdout_stable ? 'rectify.soft.holdout.stable' : 'rectify.soft.holdout.unstable')}
-  </p>
 </li>
 
 <style>

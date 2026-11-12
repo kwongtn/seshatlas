@@ -301,6 +301,7 @@
                 highest={standings?.badge.has(w.id) ?? false}
                 {groups}
                 {packName}
+                rules={run.softResult?.rules}
                 onselect={choose}
                 onadopt={adopt}
                 oncompare={compare}

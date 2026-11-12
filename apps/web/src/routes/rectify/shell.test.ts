@@ -56,7 +56,7 @@ afterEach(() => {
 });
 
 describe('the frame of a case', () => {
-  it('shows the way back, the name, the four steps with the current one marked, and the note on limits', async () => {
+  it('shows the way back, the name, the five steps with the current one marked, and the note on limits', async () => {
     api();
     const { container } = render(Layout, { children });
     expect(screen.getByRole('link', { name: 'All cases' })).toHaveAttribute('href', '/rectify');
@@ -65,12 +65,14 @@ describe('the frame of a case', () => {
     expect(links.map((l) => l.textContent)).toEqual([
       'Set-up',
       'Questions',
+      'Life events',
       'Candidates',
       'Review',
     ]);
     expect(links.map((l) => l.getAttribute('href'))).toEqual([
       `/rectify/${ID}/setup`,
       `/rectify/${ID}/questions`,
+      `/rectify/${ID}/events`,
       `/rectify/${ID}/candidates`,
       `/rectify/${ID}/review`,
     ]);

@@ -1,9 +1,10 @@
 <script lang="ts">
   // The soft evidence of a result (MRE SO6, plan 3.5, contracts 10 SO6). It always opens with the caveat. Then: the rules in use, each
   // "rule of pack X" with its source and "techniques not validated"; the techniques that cannot run here with the plain reason; the
-  // "too many windows to chart" note when the 紫微 chart limit was reached; and the windows in order of the share of rules held out of
-  // rules tried, each with its shifted-copy control and hold-out check. Soft evidence only ranks: no window is removed, nothing is a
-  // probability, and the words say what was counted and never what any event or rule means (P2).
+  // "too many windows to chart" note when the 紫微 chart limit was reached; and, for each window in time order, its shifted-copy control
+  // (the order by support and each window's count are the Candidates list's, so the windows are not ranked a second time here). Soft
+  // evidence only ranks: no window is removed, nothing is a probability, and the words say what was counted and never what any event
+  // or rule means (P2).
   import {
     type CaseSettings,
     chosenTechniques,
@@ -16,7 +17,7 @@
   import Disclosure from '../../components/Disclosure.svelte';
   import { i18n, loadArea, t } from '../../i18n/index.svelte.js';
   import { tryRunStore } from '../run/run.svelte.js';
-  import { CAPABILITY_KEY, hasCounts, rankWindows, SHOWN_FIRST } from './soft.js';
+  import { CAPABILITY_KEY, hasCounts, type ScoredWindow, SHOWN_FIRST } from './soft.js';
   import WindowSupport from './WindowSupport.svelte';
 
   interface Props {
@@ -43,7 +44,8 @@
     const x = pack?.techniques.find((y) => y.id === id);
     return x ? (resolveI18n(x.name, chain) ?? id) : id;
   };
-  const ranked = $derived(rankWindows(result.windows));
+  // Time order, as the engine lists them: the panel carries the control tables, the Candidates list carries the order by support.
+  const ranked = $derived(result.windows.filter((w): w is ScoredWindow => w.support !== undefined));
   let showAll = $state(false);
   const shown = $derived(showAll ? ranked : ranked.slice(0, SHOWN_FIRST));
   const cannotRun = $derived(result.unavailable.filter((u) => u.what === 'technique'));

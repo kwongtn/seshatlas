@@ -6,6 +6,7 @@ import {
   type DeriveResult,
   type EventCategory,
   QuestionPack,
+  type RuleRef,
   type TimeWindow,
   TimeWindow as TimeWindowSchema,
 } from '@seshatlas/core';
@@ -139,6 +140,8 @@ interface Options {
   settings?: CaseSettings;
   answers?: typeof ANSWERS | Record<string, never>;
   soft?: TimeWindow[] | null;
+  /** The soft result's table of rules tried; absent like in a result made before it. */
+  rules?: RuleRef[];
   hard?: TimeWindow[];
   softCurrent?: boolean;
 }
@@ -166,7 +169,12 @@ async function opened(o: Options = {}) {
     plan: null,
     unavailable: [],
     softResult: soft
-      ? (resultOf({ stage: 'soft', windows: soft, windows_total: soft.length }) as DeriveResult)
+      ? (resultOf({
+          stage: 'soft',
+          windows: soft,
+          windows_total: soft.length,
+          ...(o.rules ? { rules: o.rules } : {}),
+        }) as DeriveResult)
       : null,
     softCurrent: o.softCurrent ?? soft !== null,
   };
@@ -349,6 +357,93 @@ describe('Rules for this window', () => {
   it('is offered only for a window with a count', async () => {
     await opened({ settings: SOFT_OFF, soft: null });
     expect(screen.queryByText('Rules for this window')).toBeNull();
+  });
+});
+
+describe('Rules for this window: the exact lines', () => {
+  // The result names the rules: marriage m1 and m2, child_birth c1. Every window tried all three (one variant).
+  const RULES: RuleRef[] = [
+    { answer: 'marriage', technique: 'ta', rule: 'm1' },
+    { answer: 'marriage', technique: 'ta', rule: 'm2' },
+    { answer: 'child_birth', technique: 'ta', rule: 'c1' },
+  ];
+  const WITH_LISTS = (over: Record<number, Partial<Support>> = {}) =>
+    COUNTED({
+      0: { held_rules: [1], ...over[0] },
+      1: { held_rules: [0, 1, 2], ...over[1] },
+      2: { held_rules: [], ...over[2] },
+      3: { held_rules: [0, 2], ...over[3] },
+    });
+  const LINE = 'Rule of pack “Support pack” (source Source of the transits table)';
+  const lineOf = (row: ReturnType<typeof rowOf>, name: string) =>
+    (row.getByText(name).closest('li') as HTMLElement).textContent ?? '';
+
+  it('says held or not held for each rule, where the count alone (2 of 3) could not', async () => {
+    const user = userEvent.setup();
+    await opened({ soft: WITH_LISTS(), rules: RULES });
+    await user.click(rowOf(1).getByText('Rules for this window')); // W4: m1 and c1 held, m2 did not
+    const lines = within(rowOf(1).getByTestId('rule-lines'));
+    expect(lines.queryByText(/holds one count|counted/)).toBeNull();
+    expect(lineOf(lines, 'Transits, Rule m1')).toContain(`${LINE}: held`);
+    expect(lineOf(lines, 'Transits, Rule m2')).toContain(`${LINE}: not held`);
+    expect(lineOf(lines, 'Transits, Rule c1')).toContain(`${LINE}: held`);
+    expect(lines.getAllByText(`${LINE}: held`)).toHaveLength(2);
+    expect(lines.getAllByText(`${LINE}: not held`)).toHaveLength(1);
+  });
+
+  it('lists the lines of every window from its own lists: all held, none held', async () => {
+    const user = userEvent.setup();
+    await opened({ soft: WITH_LISTS(), rules: RULES });
+    await user.click(rowOf(0).getByText('Rules for this window')); // W2: 3 of 3
+    await user.click(rowOf(3).getByText('Rules for this window')); // W3: 0 of 3
+    expect(within(rowOf(0).getByTestId('rule-lines')).getAllByText(`${LINE}: held`)).toHaveLength(
+      3,
+    );
+    expect(
+      within(rowOf(3).getByTestId('rule-lines')).getAllByText(`${LINE}: not held`),
+    ).toHaveLength(3);
+  });
+
+  it('leaves out a rule that was not tried for the window', async () => {
+    const user = userEvent.setup();
+    await opened({
+      soft: WITH_LISTS({ 0: { held_rules: [0], untried_rules: [2], tried: 2 } }),
+      rules: RULES,
+    });
+    await user.click(rowOf(2).getByText('Rules for this window')); // W1
+    const lines = within(rowOf(2).getByTestId('rule-lines'));
+    expect(lines.getAllByText(/\): (held|not held)$/)).toHaveLength(2);
+    expect(lines.queryByText('Transits, Rule c1')).toBeNull();
+    expect(
+      lines.queryByRole('heading', { level: 4, name: 'Date of child_birth: 2018' }),
+    ).toBeNull();
+  });
+
+  it('falls back to counted for a result that has the counts but not the lists', async () => {
+    const user = userEvent.setup();
+    await opened({ soft: WITH_LISTS() });
+    await user.click(rowOf(1).getByText('Rules for this window'));
+    const lines = within(rowOf(1).getByTestId('rule-lines'));
+    expect(lines.getByText(/made before it listed the rules that held/)).toBeInTheDocument();
+    expect(lines.getAllByText(/\): counted$/)).toHaveLength(3);
+  });
+
+  it('keeps the strict wording: no second person, no prediction, no meaning', async () => {
+    const user = userEvent.setup();
+    const { container } = await opened({ soft: WITH_LISTS(), rules: RULES });
+    await user.click(rowOf(1).getByText('Rules for this window'));
+    const text = rowOf(1).getByTestId('rule-lines').textContent ?? '';
+    expect(text).not.toMatch(/\b(you|your|will|means?|indicat|predict)/i);
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('reads in zh-CN', async () => {
+    i18n.locale = 'zh-CN';
+    await opened({ soft: WITH_LISTS(), rules: RULES });
+    await loadArea('rectifyCandidates');
+    const lines = rowOf(1).getByTestId('rule-lines');
+    expect(lines.textContent).toMatch(/的规则（出处：Source of the transits table）：成立/);
+    expect(lines.textContent).toMatch(/的规则（出处：Source of the transits table）：不成立/);
   });
 });
 
