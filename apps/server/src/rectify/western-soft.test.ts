@@ -1,5 +1,5 @@
 // MRE SO2: the Western soft techniques (packages/core/src/rectify/soft/western) against what only the server has: the built-in
-// rectification-soft pack read from disk, and the Swiss Ephemeris (server-only, so this test lives here as angles-swiss.test.ts does).
+// rectification-default pack (events and techniques included) read from disk, and the Swiss Ephemeris (server-only, so this test lives here as angles-swiss.test.ts does).
 // The "error budget" of a technique that accepts astronomy-engine in place of Swiss is measured, not assumed. Seeds are fixed (mulberry32 rule: a
 // fixed arithmetic sequence), no random source. Set WESTERN_REPORT=1 to print the measured differences.
 import { readFileSync } from 'node:fs';
@@ -71,13 +71,13 @@ const ctx = (t: Technique, birth: number, capabilities: ReadonlySet<Capability>)
 
 afterEach(() => setEphemerisBackend(null));
 
-describe('the built-in rectification-soft pack through the Western techniques', () => {
+describe('the built-in rectification-default pack through the Western techniques', () => {
   const read = (name: string) =>
-    parse(readFileSync(join(methodsDir, 'rectification-soft', name), 'utf8')) as Record<
+    parse(readFileSync(join(methodsDir, 'rectification-default', name), 'utf8')) as Record<
       string,
       unknown
     >;
-  const pack = buildQuestionPack('rectification-soft@1.0.0', {
+  const pack = buildQuestionPack('rectification-default@1.0.0', {
     'questions.yaml': read('questions.yaml'),
     'techniques.yaml': read('techniques.yaml'),
     'schools.yaml': read('schools.yaml'),

@@ -13,15 +13,18 @@ import {
 } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
 import { methodsDir } from '@seshatlas/packs';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
+import { rectificationCases, settings } from '../db/schema.js';
 import { installPackFiles } from '../packs/install.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs/valid');
 const DEFAULT_REF = 'rectification-default@1.0.0';
-// The second built-in (the soft pack, MRE.6 SO1) installs next to the default and is never active by itself.
-const SOFT_REF = 'rectification-soft@1.0.0';
+// The soft pack was folded into the default on 2026-11-12 (ADR-0114). Cases and settings that still name it must not break.
+const RETIRED = 'rectification-soft';
+const RETIRED_REF = `${RETIRED}@1.0.0`;
 const STRICT = 'rectify-strict';
 const STRICT_REF = `${STRICT}@1.0.0`;
 
@@ -64,15 +67,19 @@ describe('the built-in pack', () => {
     expect(s.ctx.packs.byRef(DEFAULT_REF)).toMatchObject({ kind: 'method', source: 'builtin' });
     const view = await pack();
     expect(view.pack?.ref).toBe(DEFAULT_REF);
-    expect(view.installed).toEqual([
-      { ref: DEFAULT_REF, active: true },
-      { ref: SOFT_REF, active: false },
-    ]);
+    expect(view.installed).toEqual([{ ref: DEFAULT_REF, active: true }]);
     const made = await create();
     expect(made.packs).toEqual({ rectification: { ref: DEFAULT_REF, hash: view.pack?.hash } });
     expect(made.engine_version).toBe(RECTIFY_ENGINE_VERSION);
     const caps = await c.ok<RectifyCapabilities>(c.get('/api/rectify/capabilities'));
     expect(caps.active_pack).toBe(DEFAULT_REF);
+  });
+
+  it('carries the event questions and the technique tables, so one pack is all there is', async () => {
+    const served = (await pack()).pack;
+    expect(served?.questions.filter((q) => q.category === 'events')).toHaveLength(10);
+    expect(served?.techniques.length).toBe(5);
+    expect(s.ctx.packs.byRef(RETIRED_REF)).toBeUndefined();
   });
 
   it('serves exactly the questions of its file', async () => {
@@ -117,7 +124,6 @@ describe('several packs', () => {
     expect(view.pack?.ref).toBe(DEFAULT_REF);
     expect(view.installed).toEqual([
       { ref: DEFAULT_REF, active: true },
-      { ref: SOFT_REF, active: false },
       { ref: STRICT_REF, active: false },
     ]);
   });
@@ -139,7 +145,6 @@ describe('several packs', () => {
     expect(ids(view.pack)).toEqual(['weekday', 'year_range']);
     expect(view.installed.map((p) => [p.ref, p.active])).toEqual([
       [DEFAULT_REF, false],
-      [SOFT_REF, false],
       [STRICT_REF, true],
     ]);
     strictCase = await create({ title: 'Made with the strict bank' });
@@ -154,7 +159,7 @@ describe('several packs', () => {
     const old = await pack(oldCase.packs.rectification?.ref);
     expect(old.pack?.ref).toBe(DEFAULT_REF);
     expect(old.pack?.hash).toBe(oldCase.packs.rectification?.hash);
-    expect(old.installed).toHaveLength(3);
+    expect(old.installed).toHaveLength(2);
     expect((await pack('fixture/nothing@1.0.0')).pack).toBeNull();
     const garbled = await c.get('/api/rectify/pack?ref=not-a-ref');
     expect(garbled.status).toBe(422);
@@ -200,5 +205,70 @@ describe('access', () => {
   it('needs a session: the pack route refuses a logged-out request', async () => {
     const res = await s.newClient().get('/api/rectify/pack');
     expect(res.status).toBe(401);
+  });
+});
+
+// ADR-0114: `rectification-soft` is gone. A person who chose it keeps working on the default, and a case that recorded it is stale, not broken.
+describe('the retired soft pack', () => {
+  // The stored settings an older version left behind: the choice is checked when it is made, so this reaches the table the way it was left.
+  const leaveChoice = () => {
+    const row = s.ctx.db.select().from(settings).get();
+    if (!row) throw new Error('no settings row');
+    s.ctx.db
+      .update(settings)
+      .set({ data: { ...row.data, method_packs: { active: { rectification: RETIRED } } } })
+      .where(eq(settings.user_id, row.user_id))
+      .run();
+  };
+
+  it('a saved choice of it falls back to the default for new cases, for the pack route and for the capabilities', async () => {
+    leaveChoice();
+    const view = await pack();
+    expect(view.pack?.ref).toBe(DEFAULT_REF);
+    expect(view.installed).toEqual([
+      { ref: DEFAULT_REF, active: true },
+      { ref: STRICT_REF, active: false },
+    ]);
+    const made = await create({ title: 'After the fold' });
+    expect(made.packs.rectification?.ref).toBe(DEFAULT_REF);
+    const caps = await c.ok<RectifyCapabilities>(c.get('/api/rectify/capabilities'));
+    expect(caps.active_pack).toBe(DEFAULT_REF);
+  });
+
+  it('settings that still name it save unchanged, and it cannot be chosen anew', async () => {
+    leaveChoice();
+    const cur = await c.ok<Record<string, unknown>>(c.get('/api/settings'));
+    expect((cur.method_packs as { active: Record<string, string> }).active.rectification).toBe(
+      RETIRED,
+    );
+    for (const k of ['updated_at', 'ics_feed_url', 'providers']) delete cur[k];
+    expect((await c.put('/api/settings', cur)).status).toBe(200);
+    expect((await choose(null)).status).toBe(200);
+    const again = await choose(RETIRED);
+    const body = (await again.json()) as { code: string; errors?: { code: string }[] };
+    expect([again.status, body.code, body.errors?.[0]?.code]).toEqual([
+      422,
+      'VALIDATION_FAILED',
+      'METHOD_PACK_UNKNOWN',
+    ]);
+  });
+
+  it('a case that recorded it is stale, not broken: it reads, and its next edit moves it to the active pack', async () => {
+    const made = await create({ title: 'Made with the soft pack' });
+    s.ctx.db
+      .update(rectificationCases)
+      .set({ packs: { rectification: { ref: RETIRED_REF, hash: '0123456789abcdef' } } })
+      .where(eq(rectificationCases.id, made.id))
+      .run();
+    const before = await caseOf(made.id);
+    expect(before.packs.rectification?.ref).toBe(RETIRED_REF);
+    expect(before.stale).toContain('pack');
+    const edited = await c.ok<CaseView>(c.patch(`/api/rectify/cases/${made.id}`, { notes: 'x' }));
+    expect(edited.packs.rectification).toEqual({
+      ref: DEFAULT_REF,
+      hash: (await pack()).pack?.hash,
+    });
+    expect(edited.stale).not.toContain('pack');
+    expect(edited.revision).toBe(1);
   });
 });

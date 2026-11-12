@@ -210,20 +210,9 @@ describe('a search on the server', () => {
   it('runs the soft stage on the windows it is given, and scores without moving an edge', async () => {
     const s = await setup();
     const c = s.client;
-    const cur = await c.ok<Record<string, unknown>>(c.get('/api/settings'));
-    const doc = Object.fromEntries(
-      Object.keys(SettingsInput.shape)
-        .map((k) => [k, cur[k]])
-        .filter(([, v]) => v !== undefined),
-    );
-    await c.ok(
-      c.put('/api/settings', {
-        ...doc,
-        method_packs: { active: { rectification: 'rectification-soft' } },
-      }),
-    );
     const made = await small(c);
-    expect(made.packs.rectification?.ref).toContain('rectification-soft');
+    // the one built-in pack carries the techniques (ADR-0114): no pack to choose first
+    expect(made.packs.rectification?.ref).toContain('rectification-default');
     const hard = await c.ok<DeriveResponse>(derive(c, made.id));
     if (hard.mode !== 'inline') throw new Error('expected inline');
     const body = {
@@ -240,6 +229,26 @@ describe('a search on the server', () => {
     // only the hard stage writes the summary
     expect((await c.ok<CaseView>(c.get(`${BASE}/${made.id}`))).summary?.stage).toBe('hard');
   }, 60_000);
+
+  it('searches a case that recorded the retired soft pack with the active pack, and leaves the record as it was', async () => {
+    const s = await setup();
+    const c = s.client;
+    const made = await small(c);
+    const retired = {
+      rectification: { ref: 'rectification-soft@1.0.0', hash: '0123456789abcdef' },
+    };
+    s.ctx.db
+      .update(rectificationCases)
+      .set({ packs: retired })
+      .where(eq(rectificationCases.id, made.id))
+      .run();
+    const out = await c.ok<DeriveResponse>(derive(c, made.id));
+    if (out.mode !== 'inline') throw new Error(`expected inline, got ${out.mode}`);
+    expect(out.result.windows.length).toBeGreaterThan(0);
+    const got = await c.ok<CaseView>(c.get(`${BASE}/${made.id}`));
+    expect(got.packs).toEqual(retired);
+    expect(got.stale).toContain('pack');
+  }, 30_000);
 
   it('refuses a stage request that does not fit: windows on a hard stage, a soft stage without windows, an unknown technique, a far window', async () => {
     const s = await setup();

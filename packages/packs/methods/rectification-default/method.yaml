@@ -1,17 +1,21 @@
-# The built-in question bank of "Reverse engineer" (MRE): only what the twelve hard predicate kinds can do. No technique table, no
-# event or personality question. Questions, wording and school presets are data; the engine reads them through the adapter
-# `rectification` (docs/RECTIFICATION-PACKS.md). To change a question, copy this folder and give the copy its own id.
+# The built-in pack of "Reverse engineer" (MRE), the only one: seventeen hard questions (each cuts the feasible time by arithmetic), ten dated
+# life-event questions, four named school presets, and technique tables for five soft techniques. Owner decision of 2026-11-12: life events
+# are first-class, and they stay rank-only (they re-order candidate windows and never remove one). Nothing soft is on until a case ticks
+# "soft techniques" and picks techniques. Every technique rule carries a source named from memory and not checked; the screens say "rule of
+# pack X, source Y; techniques not validated". Data only; the engine reads it through the adapter `rectification` (docs/RECTIFICATION-PACKS.md).
+# To change a question or a rule, copy this folder and give the copy its own id. A copy may leave `techniques.yaml` out.
 schema: seshatlas/method/v1
 id: rectification-default
 version: 1.0.0
 name: { en: "Reverse engineer: default questions", zh-CN: "反推出生时间：默认问题" }
-description: { en: "Seventeen questions about a birth (documents, dates, the time of day, the sky at the birthplace, chart facts) that each cut the feasible time by arithmetic, and four named school presets. No life-event questions and no technique rules; nothing is interpreted.", zh-CN: "关于出生的十七个问题（文件、日期、时刻、出生地的天色、排盘事实），每个都靠算术缩小可行时间；另有四个命名的流派预设。没有人生事件问题，也没有技法规则；不作任何解读。" }
+description: { en: "Seventeen questions about a birth (documents, dates, the time of day, the sky at the birthplace, chart facts) that each cut the feasible time by arithmetic, ten dated life-event questions, four named school presets, and five technique tables (transits, secondary progressions and solar arc against the angles; flow-year 四化 in the palaces; luck-period and flow-year stems). Event answers and technique rules only re-rank candidate windows and are shown with their source; the technique sources are named from memory and not checked, the techniques are not validated, and nothing is interpreted.", zh-CN: "关于出生的十七个问题（文件、日期、时刻、出生地的天色、排盘事实），每个都靠算术缩小可行时间；另有十个带日期的人生事件问题、四个命名的流派预设和五份技法表（行运、次限推运与太阳弧对轴点；流年四化入宫；大运与流年天干）。事件答案和技法规则只对候选时间窗重新排序，并附出处；技法的出处凭记忆列出、未经核对，这些技法未经验证，也不作任何解读。" }
 publisher: builtin
 license:
   spdx: "CC0-1.0"
-  note: "Original wording written for Seshatlas. No third-party text or table is included."
+  note: "The question wording is original to Seshatlas. The technique tables are the pack author's reading of the texts each rule names, written from memory and not checked against them; no passage of any text is reproduced."
 adapter: rectification
 input_kind: questionnaire
 data:
   - ./questions.yaml
+  - ./techniques.yaml
   - ./schools.yaml

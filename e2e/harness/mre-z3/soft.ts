@@ -1,4 +1,4 @@
-// MRE Z3: the soft stage against its estimate. The real `rectification-soft` pack, the first golden person, `hour_branch` as the one hard
+// MRE Z3: the soft stage against its estimate. The real `rectification-default` pack (events and techniques included since 2026-11-12), the first golden person, `hour_branch` as the one hard
 // answer so that a range of N days leaves about N windows (one 时辰 each), and dated marriage events. Each row is the warm best of two
 // soft derives; the estimate is `countUnits` + `estimate` with the benchmark and the measured 紫微 chart time of this process.
 
@@ -40,7 +40,7 @@ const SHAPES: [number, number][] = [
 const SKIP_WIDE = new Set(['ziwei', 'all five']);
 
 export async function softTable(): Promise<void> {
-  const pack = await loadPack('rectification-soft', 'rectification-soft@1.0.0');
+  const pack = await loadPack('rectification-default', 'rectification-default@1.0.0');
   const p = person();
   const day0 = Date.parse(`${p.local.slice(0, 10)}T00:00:00Z`);
   const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);

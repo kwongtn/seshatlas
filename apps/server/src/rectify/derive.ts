@@ -27,7 +27,7 @@ import { ownerTz, serverNow } from '../time.js';
 import { computeAvailable } from './capabilities.js';
 import { serverEstimate } from './estimate.js';
 import { type JobRecord, jobsOf, type RectifyJobs } from './jobs.js';
-import { loadQuestionPack } from './pack.js';
+import { isRetiredRef, loadQuestionPack } from './pack.js';
 import { activePackRef } from './pack-choice.js';
 import { type CaseRow, caseRow, ownCase } from './store.js';
 import { serverDeriveInput, tzDataVersion } from './tz.js';
@@ -87,10 +87,14 @@ function gate(app: AppContext, userId: string): void {
   });
 }
 
-/** The pack the case was made with (a case keeps it); a case with none uses the active one. Never a silent swap for another pack. */
+/**
+ * The pack the case was made with (a case keeps it); a case with none, or one that recorded a retired built-in (ADR-0114: the question ids
+ * are the same in the active pack), uses the active one. Never a silent swap for another pack otherwise.
+ */
 function packOf(app: AppContext, userId: string, row: CaseRow): QuestionPack {
   const recorded = row.packs.rectification;
-  const ref = recorded ? recorded.ref : activePackRef(app, userId)?.ref;
+  const ref =
+    recorded && !isRetiredRef(recorded.ref) ? recorded.ref : activePackRef(app, userId)?.ref;
   const pack = ref ? loadQuestionPack(app, ref) : null;
   if (!pack)
     throw invalid(finding('PACK_UNAVAILABLE', 'The question pack of this case is not installed'));

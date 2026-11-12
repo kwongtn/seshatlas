@@ -18,6 +18,7 @@ import { settings } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
+import { isRetiredPackId } from '../rectify/pack.js';
 import { serverNow } from '../time.js';
 import { loadSettings, type SettingsDoc, settingsView } from './store.js';
 
@@ -47,7 +48,10 @@ function setFeed(req: Req, feedId: string | null) {
   return { url: icsUrl(req, feedId) };
 }
 
-/** A newly chosen active method pack must be an installed, enabled pack of that adapter (ADR-0045). */
+/**
+ * A newly chosen active method pack must be an installed, enabled pack of that adapter (ADR-0045), and not a retired built-in (ADR-0114).
+ * Only a CHANGED choice is checked, so a saved `rectification-soft` that a client sends back unchanged still saves (and reads as the default).
+ */
 function checkActiveMethodPacks(
   req: Req,
   before: Record<string, string>,
@@ -57,6 +61,7 @@ function checkActiveMethodPacks(
     .filter(([adapter, id]) => before[adapter] !== id)
     .filter(
       ([adapter, id]) =>
+        isRetiredPackId(id) ||
         !req.app.packs
           .ofKind('method')
           .some((p) => p.enabled && p.pack_id === id && p.loaded.manifest.adapter === adapter),

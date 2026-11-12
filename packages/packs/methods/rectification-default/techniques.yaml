@@ -1,4 +1,4 @@
-# Technique tables of the soft pack: the rules a person may switch on, each with a source. Nothing here is validated: the research this
+# Technique tables of the built-in pack: the rules a person may switch on, each with a source. Nothing here is validated: the research this
 # feature rests on found timing techniques no better than chance (docs/ideas/mre-reverse-engineer.md section 3.5), and every screen that shows a
 # rule says "rule of pack X, source Y; techniques not validated". Soft rules only re-rank candidate windows; they never remove one. A rule lists
 # opaque ids (a planet, an angle, a palace, a 十神); the app compares and counts, and says nothing about what any of them mean (P2).

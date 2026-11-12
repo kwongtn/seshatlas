@@ -443,7 +443,7 @@ describe('engine pack validator', () => {
     ...readdirSync(promptsDir).map((d) => join(promptsDir, d)),
   ];
   it('finds the packs to validate', () => {
-    expect(dirs).toHaveLength(24);
+    expect(dirs).toHaveLength(23); // 24 until the soft rectification pack was folded into the default (MRE PK)
   });
   for (const dir of dirs) {
     it(`accepts ${dir.slice(packsDir.length + 1)}`, async () => {

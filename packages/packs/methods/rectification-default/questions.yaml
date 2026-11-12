@@ -1,7 +1,8 @@
-# The default question bank: every question maps to one of the twelve hard predicate kinds, so each answer cuts the feasible time by
-# arithmetic and nothing else. `why` states that arithmetic; no text here says what anything means (P2). No life-event, family or
-# personality question. en and zh-CN are hand-written; the zh-TW lines were converted from zh-CN once (OpenCC s2twp) and are
-# machine converted and unreviewed. Wording is impersonal on purpose: the case may be about the owner or about someone else.
+# The built-in question bank of "Reverse engineer" (MRE): seventeen hard questions, then ten dated life-event questions (owner decision of
+# 2026-11-12: one pack carries both). Every hard question maps to one of the twelve hard predicate kinds, so its answer cuts the feasible time
+# by arithmetic. The event questions only re-rank what is left and never remove a window. `why` states arithmetic; no text here says what
+# anything means (P2). No personality question. en and zh-CN are hand-written; the zh-TW lines were converted from zh-CN once (OpenCC s2twp)
+# and are machine converted and unreviewed. Wording is impersonal on purpose: the case may be about the owner or about someone else.
 questions:
   # ---- documents: what would settle it ----
   - id: doc_birth_clock
@@ -351,4 +352,217 @@ questions:
       en: "Enter years, months and days as printed. The result depends on the method the source used."
       zh-CN: "按所印填写年、月、日。结果取决于来源所用的起运算法。"
       zh-TW: "按所印填寫年、月、日。結果取決於來源所用的起運演算法。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  # ---- events: dated life events, asked once and read by every technique the person selects (soft: they only re-rank) ----
+  # The predicate names the pack's first technique as the question's home; the soft stage runs EVERY selected technique on EVERY event
+  # answer, matching a rule by the answer's category (ADR-0110). No question here asks for a meaning, and none is personality.
+  - id: marriage
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 3
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a marriage"
+      zh-CN: "一次结婚的日期"
+      zh-TW: "一次結婚的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: divorce
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 3
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a divorce"
+      zh-CN: "一次离婚的日期"
+      zh-TW: "一次離婚的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: child_birth
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of the birth of a child"
+      zh-CN: "一个孩子出生的日期"
+      zh-TW: "一個孩子出生的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: bereavement
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of the death of a close relative"
+      zh-CN: "一位近亲去世的日期"
+      zh-TW: "一位近親去世的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: relocation
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a move to another city or country"
+      zh-CN: "迁往另一座城市或另一个国家的日期"
+      zh-TW: "遷往另一座城市或另一個國家的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: education
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 4
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of starting or finishing a course of study"
+      zh-CN: "开始或完成一段学业的日期"
+      zh-TW: "開始或完成一段學業的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: career_start
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 3
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of starting a first job or a business"
+      zh-CN: "开始第一份工作或创业的日期"
+      zh-TW: "開始第一份工作或創業的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: career_change
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a change of job or career"
+      zh-CN: "换工作或转行的日期"
+      zh-TW: "換工作或轉行的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: illness_or_accident
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a serious illness or an accident"
+      zh-CN: "一次重病或意外的日期"
+      zh-TW: "一次重病或意外的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
+    source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."
+
+  - id: windfall_or_loss
+    category: events
+    strength: soft
+    predicate: { kind: technique_rule, technique: western_transit_angles }
+    repeat: 6
+    reliability: 0.6
+    effort: 3
+    text:
+      en: "Date of a large gain or loss of money"
+      zh-CN: "一笔大额钱财收入或损失的日期"
+      zh-TW: "一筆大額錢財收入或損失的日期"
+    why:
+      en: "Each rule of the chosen techniques that lists this kind of event is tried in every candidate window. The count of rules that hold is shown beside the same count for windows shifted in time."
+      zh-CN: "所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。"
+      zh-TW: "所選技法中列有此類事件的每條規則，都在每個候選時間窗內逐一檢驗。成立的規則數，與平移後的時間窗的同一計數並列顯示。"
+    help:
+      en: "Enter the year, the month or the day, as exactly as it is known. A less exact date is given a wider tolerance, as the pack states for each technique."
+      zh-CN: "按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。"
+      zh-TW: "按所知的精確程度填寫年、月或日。日期越不精確，容許範圍越寬，數值由規則包為各技法給出。"
     source: "Original wording for Seshatlas (CC0). zh-TW converted from zh-CN by OpenCC s2twp: machine converted, not reviewed."

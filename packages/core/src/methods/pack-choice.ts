@@ -39,6 +39,7 @@ const idOfRef = (ref: string) => ref.slice(0, ref.lastIndexOf('@'));
 export const BUILTIN_PACK_ID: Readonly<Record<string, string>> = {
   ziwei: 'ziwei-default',
   bazi: 'bazi-default',
+  rectification: 'rectification-default',
 };
 
 /**

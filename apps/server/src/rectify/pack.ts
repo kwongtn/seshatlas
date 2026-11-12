@@ -13,16 +13,31 @@ type Row = Installed<LoadedMethod>;
 /** The id of the built-in pack (P2): the default while the person has chosen nothing else. */
 const BUILTIN_ID = 'rectification-default';
 
+/**
+ * Built-in packs that no longer ship (ADR-0114: `rectification-soft` was folded into the default). A data folder from before may still hold
+ * the row; it is never offered, never active, and a case that recorded one is stale (see `isRetiredRef`).
+ */
+const RETIRED_IDS: readonly string[] = ['rectification-soft'];
+
+/** True for the id of a retired built-in pack. */
+export const isRetiredPackId = (id: string): boolean => RETIRED_IDS.includes(id);
+
+/** True when a case's recorded pack ref names a retired built-in: the case is stale and moves to the active pack on its next write. */
+export const isRetiredRef = (ref: string): boolean =>
+  isRetiredPackId(ref.slice(0, ref.lastIndexOf('@')));
+
 // Keyed on the loaded pack, which is a new object after every install (`PackRegistry.reload`), so an updated pack is rebuilt and a stale one never served.
 const built = new WeakMap<object, QuestionPack | null>();
 
 /** Installed `rectification` packs in registry order (id ascending, newest version first). */
 const rectificationRows = (app: AppContext): Row[] =>
-  app.packs.ofKind('method').filter((r) => r.loaded.manifest.adapter === 'rectification');
+  app.packs
+    .ofKind('method')
+    .filter((r) => r.loaded.manifest.adapter === 'rectification' && !isRetiredPackId(r.pack_id));
 
 /**
  * The pack new cases use: the person's choice (`method_packs.active.rectification`) if installed and enabled, else the built-in
- * `rectification-default`, else the first enabled pack (ADR-0045; core's `BUILTIN_PACK_ID` has no entry for this adapter, so the rule is spelled here).
+ * `rectification-default`, else the first enabled pack (ADR-0045). A saved choice that is gone or retired (`rectification-soft`) falls back the same way.
  */
 export function activePackRow(app: AppContext, userId: string): Row | undefined {
   const rows = rectificationRows(app).filter((r) => r.enabled);

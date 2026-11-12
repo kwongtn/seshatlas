@@ -36,7 +36,7 @@ import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
 import { serverNow } from '../time.js';
-import { currentPackHash, loadQuestionPack } from './pack.js';
+import { currentPackHash, isRetiredRef, loadQuestionPack } from './pack.js';
 import { activePackRef } from './pack-choice.js';
 
 export type CaseRow = typeof rectificationCases.$inferSelect;
@@ -76,7 +76,7 @@ export const answerCount = (answers: AnswersMap): number =>
 
 /**
  * Why the cached summary no longer describes the case, computed on read and never trusted from the cache (contracts 4.3). The pack counts
- * only when it is installed and its hash differs from the recorded one.
+ * only when it is installed and its hash differs from the recorded one, or when the recorded pack is a retired built-in (ADR-0114).
  */
 export function staleOf(
   app: AppContext,
@@ -86,7 +86,7 @@ export function staleOf(
   if (row.engine_version !== RECTIFY_ENGINE_VERSION) out.push('engine');
   const rec = row.packs.rectification;
   const now = rec ? currentPackHash(app, rec.ref) : null;
-  if (rec && now !== null && now !== rec.hash) out.push('pack');
+  if (rec && ((now !== null && now !== rec.hash) || isRetiredRef(rec.ref))) out.push('pack');
   if (!row.summary) out.push('no_summary');
   return out;
 }
@@ -308,12 +308,19 @@ export function writeRevision(
 /**
  * The first write after the engine version or the recorded pack's hash changed keeps the old state as an `upgrade` revision, then the case
  * takes today's versions and loses its summary (it described the old ones). Persists those fields and returns the updated row; the caller
- * does the rest of its write. A GET never calls this (contracts 6.1). A pack that is no longer installed leaves the record as it was.
+ * does the rest of its write. A GET never calls this (contracts 6.1). A pack that is no longer installed leaves the record as it was, except a
+ * retired built-in, which moves to the active pack (ADR-0114).
  */
 export function ensureUpgradeRevision(app: AppContext, tx: Exec, row: CaseRow): CaseRow {
   const rec = row.packs.rectification;
   const hash = rec ? currentPackHash(app, rec.ref) : null;
-  const moved = rec && hash && hash !== rec.hash ? { ref: rec.ref, hash } : null;
+  // A retired built-in moves to the person's active pack (the answers keep their question ids); null while none is usable.
+  const moved =
+    rec && isRetiredRef(rec.ref)
+      ? activePackRef(app, row.user_id)
+      : rec && hash && hash !== rec.hash
+        ? { ref: rec.ref, hash }
+        : null;
   if (row.engine_version === RECTIFY_ENGINE_VERSION && !moved) return row;
   const revision = writeRevision(app, tx, row, 'upgrade');
   const packs: CasePacks = moved ? { rectification: moved } : row.packs;
