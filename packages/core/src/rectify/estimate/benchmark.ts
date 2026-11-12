@@ -14,10 +14,11 @@ import {
 import { ascMcSolves, moonSolves, sunDayUnits, walkSegments } from './formulas.js';
 
 /**
- * A soft unit (one technique, one event, one window) costs this many angle solves. shortcut: a guess until Z3 measures the real
- * soft work (SO2 to SO4); retune here if Z3 finds the estimate off by more than 2x.
+ * A soft unit costs this many angle solves; a technique counts as `SOFT_KIND_UNITS[kind]` of them for each event and window
+ * (formulas.ts). Measured by Z3 (docs/handoffs/mre-Z3-status.md): the guess was 50 for all five techniques, and the five really
+ * differ from 20 to 1,100 angle solves a unit, so one factor was off by 0.3x to 20x.
  */
-export const SOFT_UNIT_FACTOR = 50;
+export const SOFT_UNIT_FACTOR = 10;
 /** Milliseconds of one 紫微 chart when none was measured: `ziweiFacts` took 10 to 26 ms on the development laptop (plan 6.3, ADR-0046). */
 export const DEFAULT_CHART_MS = 20;
 /** A clock that never advances must still end the loops. */

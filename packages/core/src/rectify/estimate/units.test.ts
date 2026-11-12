@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { answered, clock, settingsOf, testPack, yearPillar } from '../engine/e2a.fixtures.js';
 import { RectifyRangeError } from '../engine/limits.js';
-import { type AnswerEntry, UnitCounts } from '../types.js';
+import { type AnswerEntry, SOFT_TECHNIQUE_KINDS, UnitCounts } from '../types.js';
+import { CHARTS_PER_WINDOW, SOFT_KIND_UNITS } from './formulas.js';
 import { baseUnitsOf } from './phases.js';
 import { type CountArgs, countUnits, estimateNotes } from './units.js';
 
@@ -199,20 +200,38 @@ describe('countUnits, the soft stage', () => {
     expect(u).toMatchObject({ days: 0, segments: 0, sun_days: 0, angle_solves: 0 });
   });
 
-  it('soft units are techniques x events x windows; the worst case without a result', () => {
+  it('soft units are the weight of each technique x events x windows; the worst case without a result', () => {
+    // 'transit' and 'swiss_only' are both western.transit_to_angle (2 units); 'ziwei_flow' is ziwei.liunian_sihua (60).
     expect(countUnits(soft(['transit', 'swiss_only'], { listed_windows: 30 }))).toMatchObject({
-      soft_units: 2 * 2 * 30,
+      soft_units: (2 + 2) * 2 * 30,
       charts: 0,
     });
-    expect(countUnits(soft(['transit'])).soft_units).toBe(2 * 500);
+    expect(countUnits(soft(['transit'])).soft_units).toBe(2 * 2 * 500);
+    expect(countUnits(soft(['ziwei_flow'], { listed_windows: 10 })).soft_units).toBe(60 * 2 * 10);
     expect(estimateNotes(soft(['transit']))).toEqual(['soft_on']);
   });
 
-  it('a 紫微 technique makes charts, capped by max_charts', () => {
-    expect(countUnits(soft(['ziwei_flow'], { listed_windows: 40 })).charts).toBe(40);
-    expect(estimateNotes(soft(['ziwei_flow'], { listed_windows: 40 }))).toEqual(['soft_on']);
+  it('every technique kind has a weight, and the dearer traditions weigh more than the western ones', () => {
+    const kinds = Object.keys(SOFT_KIND_UNITS);
+    expect(kinds.sort()).toEqual([...SOFT_TECHNIQUE_KINDS].sort());
+    for (const w of Object.values(SOFT_KIND_UNITS)) expect(w).toBeGreaterThan(0);
+    expect(SOFT_KIND_UNITS['bazi.dayun_liunian']).toBeGreaterThan(
+      SOFT_KIND_UNITS['western.solar_arc'],
+    );
+  });
+
+  it('a 紫微 technique makes CHARTS_PER_WINDOW charts a window, capped by max_charts', () => {
+    expect(countUnits(soft(['ziwei_flow'], { listed_windows: 20 })).charts).toBe(
+      20 * CHARTS_PER_WINDOW,
+    );
+    expect(estimateNotes(soft(['ziwei_flow'], { listed_windows: 20 }))).toEqual(['soft_on']);
     expect(countUnits(soft(['ziwei_flow'], { listed_windows: 400 })).charts).toBe(100);
     expect(estimateNotes(soft(['ziwei_flow'], { listed_windows: 400 }))).toEqual([
+      'charts_capped',
+      'soft_on',
+    ]);
+    // 30 windows want 120 charts: over the cap of 100, so the note is raised though fewer windows than charts are listed.
+    expect(estimateNotes(soft(['ziwei_flow'], { listed_windows: 30 }))).toEqual([
       'charts_capped',
       'soft_on',
     ]);

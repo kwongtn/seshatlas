@@ -13,7 +13,14 @@ import {
   type QuestionPack,
   RECTIFY_LIMITS,
 } from '../types.js';
-import { ascMcSolves, moonSolves, sunDayUnits, walkSegments } from './formulas.js';
+import {
+  ascMcSolves,
+  CHARTS_PER_WINDOW,
+  moonSolves,
+  SOFT_KIND_UNITS,
+  sunDayUnits,
+  walkSegments,
+} from './formulas.js';
 import { phaseUnits, type UnitCountsWithPhases } from './phases.js';
 
 const HOUR = 3_600_000;
@@ -111,11 +118,12 @@ function softUnits(a: CountArgs, notes: Set<string>) {
   const windows = a.listed_windows ?? RECTIFY_LIMITS.max_listed_windows;
   const events = liveAnswers(a).filter(([, e]) => e.value?.kind === 'event').length;
   const ziwei = chosen.some((t) => t.tradition === 'ziwei');
-  if (ziwei && a.listed_windows !== undefined && a.listed_windows > a.settings.max_charts)
+  const wanted = windows * CHARTS_PER_WINDOW;
+  if (ziwei && a.listed_windows !== undefined && wanted > a.settings.max_charts)
     notes.add('charts_capped');
   return {
-    charts: ziwei ? Math.min(a.settings.max_charts, windows) : 0,
-    soft_units: chosen.length * events * windows,
+    charts: ziwei ? Math.min(a.settings.max_charts, wanted) : 0,
+    soft_units: chosen.reduce((n, t) => n + SOFT_KIND_UNITS[t.kind], 0) * events * windows,
   };
 }
 
