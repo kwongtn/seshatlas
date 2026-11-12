@@ -19,6 +19,7 @@ import {
 import { and, count, eq, gte, isNull, lt } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
 import { auditEvents, rectificationCases } from '../db/schema.js';
+import { rateLimited } from '../http/dispatch.js';
 import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
@@ -42,6 +43,11 @@ const TZ_PAD = (TZ_PAD_DAYS + 1) * DAY;
 const SPAN_LO = Date.parse(RECTIFY_LIMITS.span.from) - TZ_PAD;
 const SPAN_HI = Date.parse(RECTIFY_LIMITS.span.to) + TZ_PAD + DAY;
 const MAX_TZ_SEGMENTS = 2000;
+/**
+ * What a day of zone data costs the session's compute allowance (`learnLimit`, ADR-0094), in milliseconds: the route holds the event loop for
+ * about 0.9 ms a year of range, so the padded span is about 120 ms and charged 150. Stated from the request alone, like the learners' routes.
+ */
+const TZ_MS_PER_DAY = 0.003;
 /** What `Retry-After` says for the concurrency limits (a search is seconds long). */
 const RETRY_S = 5;
 const ACTION = 'rectify.derive';
@@ -271,7 +277,7 @@ function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: 
 
 export const deriveHandlers = {
   // The server's own ICU, for both runners (one data set = parity). Cheap, so it works while compute is switched off.
-  'GET /api/rectify/tz-segments': ({ query }) => {
+  'GET /api/rectify/tz-segments': ({ query }, req) => {
     const from = Date.parse(query.from);
     const to = Date.parse(query.to) + DAY; // `to` is a date, included
     if (!(from < to))
@@ -284,6 +290,12 @@ export const deriveHandlers = {
           '/query/from',
         ),
       );
+    const wait = req.app.learnLimit.take(
+      req.session?.tokenHash ?? '',
+      Math.max(2, Math.ceil(((to - from) / DAY) * TZ_MS_PER_DAY)),
+      req.app.clock(),
+    );
+    if (wait > 0) throw rateLimited(wait);
     let segments: ReturnType<typeof buildTzSegments>;
     try {
       segments = buildTzSegments(query.tz, from, to);
@@ -346,6 +358,8 @@ export const deriveHandlers = {
         ...soft,
       }),
     );
+    // The awaits above let a second request of this person past the first check: take the count again, with no await before `start`.
+    checkQuotas(app, userId, jobs);
     const { rec, finished } = jobs.start({ userId, caseId: row.id, input, estimate });
     const settled = finished.then((r) => settle(app, row, body.stage, r));
     if (estimate.point_ms < ESTIMATE_THRESHOLDS.server_inline_ms) {

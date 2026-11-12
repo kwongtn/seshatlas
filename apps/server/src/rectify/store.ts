@@ -228,7 +228,8 @@ function mergeAnswers(
   const next: AnswersMap = { ...answers };
   const changed: AnswerKey[] = [];
   for (const [key, input] of Object.entries(patch)) {
-    const old = answers[key];
+    // Own keys only: `constructor` is a legal answer key, and on a plain object it is also a function every object inherits.
+    const old = Object.hasOwn(answers, key) ? answers[key] : undefined;
     if (old && sameFields(old, input)) continue;
     const snap: AnswerSnapshot[] = old
       ? [{ ...fieldsOf(old), answered_at: old.answered_at }, ...old.history]
