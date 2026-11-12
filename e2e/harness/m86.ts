@@ -219,6 +219,21 @@ export function zoomProblems(page: Page): Promise<string[]> {
       }
       return false;
     };
+    // Not on screen for a person: the page behind an open modal dialog (inert), and a control scrolled out of view inside its own
+    // scrolling box (a dialog body). Their boxes still sit where layout put them, on top of whatever lies there.
+    const modal = document.querySelector('dialog:modal');
+    const unseen = (el: Element) => {
+      if (modal && !modal.contains(el)) return true;
+      const r = el.getBoundingClientRect();
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (!/auto|scroll|hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+        const b = p.getBoundingClientRect();
+        if (r.bottom <= b.top || r.top >= b.bottom || r.right <= b.left || r.left >= b.right)
+          return true;
+      }
+      return false;
+    };
     const controls = [
       ...document.querySelectorAll<HTMLElement>(
         'main a[href], main button, main summary, main input:not([type=hidden]), main select, main textarea, main [role=tab], main [role=button]',
@@ -226,7 +241,11 @@ export function zoomProblems(page: Page): Promise<string[]> {
     ].filter((el) => {
       const r = el.getBoundingClientRect();
       return (
-        r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && !folded(el)
+        r.width > 0 &&
+        r.height > 0 &&
+        getComputedStyle(el).visibility !== 'hidden' &&
+        !folded(el) &&
+        !unseen(el)
       );
     });
 

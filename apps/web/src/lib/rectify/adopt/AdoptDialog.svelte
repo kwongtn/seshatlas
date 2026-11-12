@@ -368,7 +368,7 @@
   .row {
     display: grid;
     gap: var(--sp-3);
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   }
   .group {
     display: flex;
@@ -384,6 +384,17 @@
     padding: 0 var(--sp-2);
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
+  }
+  /* Narrow: the nested box gives its width back to the fields (200% text), and a long zone name wraps instead of running off. */
+  @media (max-width: 30rem) {
+    .group {
+      padding-inline: 0;
+      border-inline: 0;
+      border-radius: 0;
+    }
+  }
+  form {
+    overflow-wrap: anywhere;
   }
   .panel {
     display: flex;
@@ -403,7 +414,7 @@
   }
   .check {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     column-gap: var(--sp-3);
     row-gap: var(--sp-1);
     align-items: start;

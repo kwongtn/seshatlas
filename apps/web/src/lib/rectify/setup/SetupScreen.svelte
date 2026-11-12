@@ -156,6 +156,11 @@
     border-radius: var(--r-md);
     background: var(--c-paper-raised);
   }
+  @media (max-width: 30rem) {
+    .part {
+      padding-inline: var(--sp-2);
+    }
+  }
   h2 {
     margin: 0;
     font-size: var(--fs-lg, 1.125rem);

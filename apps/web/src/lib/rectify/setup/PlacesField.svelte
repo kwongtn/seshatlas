@@ -143,10 +143,18 @@
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
   }
+  /* Narrow: nested boxes give their width back (a time zone name at 200% text is about 320 px wide). */
+  @media (max-width: 30rem) {
+    .group {
+      padding-inline: 0;
+      border-inline: 0;
+      border-radius: 0;
+    }
+  }
   .pair {
     display: grid;
     gap: var(--sp-3);
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   }
   .pending {
     padding: var(--sp-2) var(--sp-3);

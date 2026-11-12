@@ -253,7 +253,7 @@
   .ends {
     display: grid;
     gap: var(--sp-3);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   }
   .group {
     display: flex;
@@ -269,6 +269,14 @@
     padding: 0 var(--sp-2);
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
+  }
+  /* Narrow: the nested box gives its width back to the fields (200% text). */
+  @media (max-width: 30rem) {
+    .group {
+      padding-inline: 0;
+      border-inline: 0;
+      border-radius: 0;
+    }
   }
   .actions {
     display: flex;

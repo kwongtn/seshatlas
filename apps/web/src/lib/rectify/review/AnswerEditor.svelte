@@ -251,7 +251,7 @@
   .fields {
     display: grid;
     gap: var(--sp-3);
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
     align-items: start;
   }
   .checks {

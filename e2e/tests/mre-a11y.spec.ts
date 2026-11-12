@@ -311,26 +311,6 @@ const GROUPS: Record<string, (t: Walk) => Promise<void>> = {
   },
 };
 
-/**
- * Findings this spec made that are not fixed yet (docs/handoffs/mre-T2-status.md). The group is skipped, visibly, in the modes named:
- * nothing is filtered out of a group that runs. Remove an entry when its fix lands; the group then has to pass.
- */
-const KNOWN: Record<string, { modes: 'all' | string[]; finding: string }> = {
-  'set-up': {
-    modes: ['en 200% text 390'],
-    finding:
-      'finding 6: at 200% text the range fields make the page scroll sideways and clip their value',
-  },
-  review: {
-    modes: ['en 200% text 390'],
-    finding: 'finding 6: at 200% text the answer editor makes the page scroll sideways',
-  },
-  'the Adopt dialog': {
-    modes: ['en 200% text 390'],
-    finding: 'finding 6: at 200% text the date field of the dialog overlaps the Cancel button',
-  },
-};
-
 for (const mode of FIVE)
   test.describe(`every state: ${mode.name}`, () => {
     for (const [name, states] of Object.entries(GROUPS))
@@ -340,10 +320,11 @@ for (const mode of FIVE)
           browserName === 'webkit' && !!mode.forced,
           'forced colours: Chromium and Firefox',
         );
-        const known = KNOWN[name];
+        // Found by Z2 (docs/handoffs/mre-Z2-status.md, W1): in WebKit the compare view's wide scroll regions never settle (their edge shadow
+        // fades for ever at 1280 px, and at 200% text a ResizeObserver loop is reported). Chromium passes the same group in every mode.
         test.fixme(
-          !!known && (known.modes === 'all' || known.modes.includes(mode.name)),
-          known?.finding,
+          browserName === 'webkit' && name === 'two windows compared',
+          'W1: WebKit never settles the compare view (ScrollRegion), see the Z2 status',
         );
         await walk(page, diary, mode, states);
       });
