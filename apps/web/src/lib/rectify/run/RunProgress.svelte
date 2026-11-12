@@ -13,8 +13,10 @@
     remainingMs: number | null;
     runner: RunnerKind | null;
     oncancel: () => void;
+    /** The soft stage is counting (it has its own title). */
+    soft?: boolean;
   }
-  let { progress, remainingMs, runner, oncancel }: Props = $props();
+  let { progress, remainingMs, runner, oncancel, soft = false }: Props = $props();
 
   const where = $derived(t(`rectify.run.where.${runner ?? 'browser-worker'}`));
   const left = $derived.by(() => {
@@ -25,7 +27,11 @@
 </script>
 
 <div class="progress" data-testid="run-progress">
-  <p class="head"><strong>{t('rectify.run.progress.title', { where })}</strong></p>
+  <p class="head">
+    <strong>
+      {soft ? t('rectify.run.soft.progress.title', { where }) : t('rectify.run.progress.title', { where })}
+    </strong>
+  </p>
   {#if progress}
     <p class="meta">{t(`rectify.run.phase.${progress.phase}`)}</p>
     {#if progress.total > 0}

@@ -128,4 +128,29 @@ export default {
   'rectify.run.cap.ziwei': 'the 紫微 chart calculator',
   'rectify.run.cap.astronomy': 'the astronomy-engine ephemeris',
   'rectify.run.cap.swiss': 'the Swiss Ephemeris, which only the server has',
+
+  // The soft stage (MRE.6 SW): the rules of the pack counted on the windows the search left. It re-orders the windows and never removes
+  // one. Mechanics only: where it runs, what it costs, how far it has got, why it ended.
+  'rectify.run.soft.title': 'Soft rules',
+  'rectify.run.soft.auto': 'This count is short, so it runs by itself after each search.',
+  'rectify.run.soft.run': 'Count the soft rules',
+  'rectify.run.soft.warn.title': 'Before the soft rules are counted',
+  'rectify.run.soft.confirm.title': 'This count is large',
+  'rectify.run.soft.confirm.narrow': 'Fewer techniques, or fewer windows, make it faster:',
+  'rectify.run.soft.confirm.toSetup': 'Tick fewer techniques (Set-up)',
+  'rectify.run.soft.confirm.toQuestions': 'Answer a question that narrows the windows (Questions)',
+  'rectify.run.soft.confirm.go': 'Count anyway',
+  'rectify.run.soft.progress.title': 'Counting soft rules {where}',
+  'rectify.run.soft.preparing': 'Preparing the count of soft rules…',
+  'rectify.run.soft.none':
+    'No ticked technique can run here, so nothing is counted. The list “Cannot run here” says why.',
+  'rectify.run.soft.done':
+    'The soft count is up to date ({where}). It re-orders the windows and none was removed.',
+  'rectify.run.soft.earlier':
+    'The soft count shown is from earlier techniques or settings. It stays until the new count finishes.',
+  'rectify.run.soft.fail.title': 'The soft count did not finish',
+  'rectify.run.soft.fail.kept': 'The windows from the search are unchanged.',
+  'rectify.run.soft.live.running': 'Soft count started.',
+  'rectify.run.soft.live.done': 'Soft count finished.',
+  'rectify.run.soft.live.stopped': 'Soft count stopped.',
 } as const;

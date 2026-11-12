@@ -15,7 +15,7 @@
   import EstimateWarning from './EstimateWarning.svelte';
   import { failureKey, mergeUnavailable } from './panel.js';
   import RunProgress from './RunProgress.svelte';
-  import { type RunStatus, useRunStore } from './run.svelte.js';
+  import { type RunStatus, type SoftStatus, useRunStore } from './run.svelte.js';
   import UnavailableList from './UnavailableList.svelte';
 
   const run = useRunStore();
@@ -37,6 +37,12 @@
     mergeUnavailable(run.unavailable, run.resultCurrent ? (run.result?.unavailable ?? []) : []),
   );
 
+  // The soft stage (MRE.6 SW) is counted after the search, on the windows it left; it has its own estimate, warning and progress.
+  const softStatus = $derived(run.softStatus);
+  const softEstimate = $derived(run.softEstimate);
+  const softFailure = $derived(run.softFailure);
+  const softShown = $derived(softStatus !== 'off' && softStatus !== 'waiting');
+
   // A stopped search does not start again by itself at the `auto` level, so Run is shown for it.
   let cancelled = $state(false);
   $effect(() => {
@@ -52,7 +58,7 @@
   }
 
   // The status line says that a search of any length started and how it ended; a short `auto` search stays quiet, because it runs
-  // at every answer. A failure is announced by its own alert.
+  // at every answer. A failure is announced by its own alert. The soft count is told the same way.
   let announce = $state('');
   let before: RunStatus | null = null;
   let loud = false;
@@ -71,6 +77,25 @@
               : t('rectify.run.live.stopped');
       }
       before = s;
+    });
+  });
+  let softBefore: SoftStatus | null = null;
+  let softLoud = false;
+  $effect(() => {
+    const s = run.softStatus;
+    untrack(() => {
+      if (s === 'running') {
+        softLoud = run.softLevel !== 'auto';
+        if (softLoud) announce = t('rectify.run.soft.live.running');
+      } else if (softBefore === 'running' && softLoud) {
+        announce =
+          s === 'done'
+            ? t('rectify.run.soft.live.done')
+            : s === 'failed'
+              ? ''
+              : t('rectify.run.soft.live.stopped');
+      }
+      softBefore = s;
     });
   });
 </script>
@@ -147,6 +172,52 @@
 
   {/if}
 
+  {#if softShown}
+    <div class="soft" data-soft-status={softStatus}>
+      {#if softStatus === 'running'}
+        <RunProgress
+          soft
+          progress={run.progress}
+          remainingMs={run.remainingMs}
+          runner={softEstimate?.runner ?? null}
+          oncancel={() => run.cancel()}
+        />
+      {:else if softStatus === 'none'}
+        <p class="meta">{t('rectify.run.soft.none')}</p>
+      {:else if softStatus === 'preparing'}
+        <p class="meta" aria-busy="true">{t('rectify.run.soft.preparing')}</p>
+      {:else if softEstimate}
+        <p class="meta"><strong>{t('rectify.run.soft.title')}</strong></p>
+        {#if softFailure}
+          <div class="note fail" role="alert">
+            <p><strong>{t('rectify.run.soft.fail.title')}</strong></p>
+            <p>{t(failureKey(softFailure))}</p>
+            <p>{t('rectify.run.soft.fail.kept')}</p>
+          </div>
+        {/if}
+        <EstimateBox estimate={softEstimate} />
+        {#if softStatus === 'done'}
+          <p class="meta">
+            {t('rectify.run.soft.done', { where: t(`rectify.run.where.${softEstimate.runner}`) })}
+          </p>
+        {:else}
+          {#if run.softResult && !run.softCurrent}<p class="meta">{t('rectify.run.soft.earlier')}</p>{/if}
+          <EstimateWarning
+            soft
+            estimate={softEstimate}
+            showRun={run.softCancelled || softStatus === 'failed'}
+            retry={softFailure !== null}
+            serverOffer={serverOn && softEstimate.runner !== 'server'}
+            {setupHref}
+            {questionsHref}
+            onrun={(confirmed) => void run.runSoft({ confirmed })}
+            onserver={() => run.use('server')}
+          />
+        {/if}
+      {/if}
+    </div>
+  {/if}
+
   {#if run.offline}
     <div class="note" role="note">
       <p>{t('rectify.run.offline')}</p>
@@ -162,6 +233,12 @@
 
 <style>
   .run {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .soft {
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);

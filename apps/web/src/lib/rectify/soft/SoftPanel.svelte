@@ -15,6 +15,7 @@
   import Button from '../../components/Button.svelte';
   import Disclosure from '../../components/Disclosure.svelte';
   import { i18n, loadArea, t } from '../../i18n/index.svelte.js';
+  import { tryRunStore } from '../run/run.svelte.js';
   import { CAPABILITY_KEY, hasCounts, rankWindows, SHOWN_FIRST } from './soft.js';
   import WindowSupport from './WindowSupport.svelte';
 
@@ -23,7 +24,14 @@
     settings: CaseSettings;
     pack: QuestionPack | null;
   }
-  let { result, settings, pack }: Props = $props();
+  let { result: given, settings, pack }: Props = $props();
+
+  // The counts of the soft stage come from the run store of the case frame when it has them for these very windows (the windows of
+  // `given` with `support`); the plain reasons a technique cannot run stay the screen's. Without a store the props are all there is.
+  const run = tryRunStore();
+  const result = $derived(
+    run?.softResult ? { ...run.softResult, unavailable: given.unavailable } : given,
+  );
 
   void loadArea('rectifySoft');
 

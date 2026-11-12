@@ -112,4 +112,26 @@ export default {
   'rectify.run.cap.ziwei': '紫微命盘计算器',
   'rectify.run.cap.astronomy': 'astronomy-engine 星历',
   'rectify.run.cap.swiss': '瑞士星历表（只有服务器具备）',
+
+  // 软性阶段（MRE.6 SW）：把规则包的规则，对搜索留下的时间窗逐一计数。它只重新排序，不删除任何时间窗。只写机制：在哪里运行、耗时多少、进行到哪一步、为何结束。
+  'rectify.run.soft.title': '软性规则',
+  'rectify.run.soft.auto': '这次计数很短，每次搜索之后自动运行。',
+  'rectify.run.soft.run': '计数软性规则',
+  'rectify.run.soft.warn.title': '软性规则计数开始之前',
+  'rectify.run.soft.confirm.title': '这次计数较大',
+  'rectify.run.soft.confirm.narrow': '减少技法，或减少时间窗，可以更快：',
+  'rectify.run.soft.confirm.toSetup': '少勾选几项技法（设置）',
+  'rectify.run.soft.confirm.toQuestions': '回答一个能缩小时间窗的问题（问题）',
+  'rectify.run.soft.confirm.go': '仍然计数',
+  'rectify.run.soft.progress.title': '软性规则计数进行中（{where}）',
+  'rectify.run.soft.preparing': '正在准备软性规则的计数…',
+  'rectify.run.soft.none':
+    '已勾选的技法在此处都无法运行，所以没有计数。“此处无法运行”的列表写明了原因。',
+  'rectify.run.soft.done': '软性计数已是最新（{where}）。它只重新排序，没有删除任何时间窗。',
+  'rectify.run.soft.earlier': '所显示的软性计数来自之前的技法或设置，在新的计数完成之前保持不变。',
+  'rectify.run.soft.fail.title': '软性计数没有完成',
+  'rectify.run.soft.fail.kept': '搜索得出的时间窗保持不变。',
+  'rectify.run.soft.live.running': '软性计数已开始。',
+  'rectify.run.soft.live.done': '软性计数已完成。',
+  'rectify.run.soft.live.stopped': '软性计数已停止。',
 } satisfies Catalog<typeof en>;

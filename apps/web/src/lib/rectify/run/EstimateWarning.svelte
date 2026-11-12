@@ -20,6 +20,8 @@
     questionsHref: string;
     onrun: (confirmed: boolean) => void;
     onserver: () => void;
+    /** The warning is for the soft stage (counting the rules of the pack on the windows): its own words for the title, the button and the narrowing. */
+    soft?: boolean;
   }
   let {
     estimate,
@@ -30,15 +32,18 @@
     questionsHref,
     onrun,
     onserver,
+    soft = false,
   }: Props = $props();
 
   const uid = $props.id();
   const strong = $derived(estimate.level === 'confirm');
-  const label = $derived(retry ? t('rectify.run.retry') : t('rectify.run.run'));
+  const label = $derived(
+    retry ? t('rectify.run.retry') : soft ? t('rectify.run.soft.run') : t('rectify.run.run'),
+  );
 </script>
 
 {#if estimate.level === 'auto'}
-  <p class="meta">{t('rectify.run.auto')}</p>
+  <p class="meta">{soft ? t('rectify.run.soft.auto') : t('rectify.run.auto')}</p>
   {#if showRun}
     <div class="actions">
       <Button onclick={() => onrun(false)}>{label}</Button>
@@ -48,7 +53,13 @@
   <div class="warn" class:strong role="note" aria-labelledby="warn-{uid}" data-level={estimate.level}>
     <p>
       <strong id="warn-{uid}">
-        {strong ? t('rectify.run.confirm.title') : t('rectify.run.warn.title')}
+        {strong
+          ? soft
+            ? t('rectify.run.soft.confirm.title')
+            : t('rectify.run.confirm.title')
+          : soft
+            ? t('rectify.run.soft.warn.title')
+            : t('rectify.run.warn.title')}
       </strong>
     </p>
     <ul>
@@ -59,10 +70,18 @@
     {#if strong}
       <!-- The estimate again, at the point of decision. -->
       <div id="est-{uid}"><EstimateBox {estimate} /></div>
-      <p>{t('rectify.run.confirm.narrow')}</p>
+      <p>{soft ? t('rectify.run.soft.confirm.narrow') : t('rectify.run.confirm.narrow')}</p>
       <ul>
-        <li><a href={setupHref}>{t('rectify.run.confirm.toSetup')}</a></li>
-        <li><a href={questionsHref}>{t('rectify.run.confirm.toQuestions')}</a></li>
+        <li>
+          <a href={setupHref}>
+            {soft ? t('rectify.run.soft.confirm.toSetup') : t('rectify.run.confirm.toSetup')}
+          </a>
+        </li>
+        <li>
+          <a href={questionsHref}>
+            {soft ? t('rectify.run.soft.confirm.toQuestions') : t('rectify.run.confirm.toQuestions')}
+          </a>
+        </li>
       </ul>
     {/if}
     <div class="actions">
@@ -71,7 +90,7 @@
         aria-describedby={strong ? `est-${uid}` : undefined}
         onclick={() => onrun(strong)}
       >
-        {strong ? t('rectify.run.confirm.go') : label}
+        {strong ? (soft ? t('rectify.run.soft.confirm.go') : t('rectify.run.confirm.go')) : label}
       </Button>
       {#if strong && serverOffer}
         <Button onclick={onserver}>{t('rectify.run.confirm.server')}</Button>
