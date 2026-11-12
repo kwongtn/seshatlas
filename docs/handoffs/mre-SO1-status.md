@@ -5,7 +5,7 @@ Done 2026-11-12. ADR: `docs/adr/0110-mre-soft-techniques.md`. Accept met: soft a
 ## What exists
 - `packages/core/src/rectify/soft/techniques/` (18 tests): `vocabulary.ts` (`SIGNIFICATOR_VOCABULARY`, `parseSignificator`, `techniqueIssues`), `tables.ts` (`chosenTechniques`, `defaultTechniqueIds`, `rulesForEvent`, `ruleSpecs`, `orbFor`, `eventWhen`, `ruleCitation`), `scoring.ts` (`SoftEvent`, `softEvents`, `NO_SCORE`, `sumSoftScores`), barrel.
 - `soft/index.ts` exports the barrel and the four stub barrels `soft/{western,ziwei,bazi,support}/index.ts` (`export {};`); SO2 to SO5 replace their own whole.
-- `packages/packs/methods/rectification-soft/` (`method.yaml`, `questions.yaml`, `techniques.yaml`, `schools.yaml`, `ATTRIBUTION.md`) and `packages/packs/rectification-soft.test.ts` (14 tests): 27 questions (a copy of the default's 17 + 10 soft event questions, one per category), 5 techniques, 51 rules, all in en, zh-CN, zh-TW (the last machine converted).
+- `packages/packs/methods/rectification-soft/` (`method.yaml`, `questions.yaml`, `techniques.yaml`, `schools.yaml`, `ATTRIBUTION.md`) and `packages/packs/rectification-soft.test.ts` (14 tests): 27 questions (a copy of the default's 17 + 10 soft event questions, one per category), 5 techniques, 51 rules, all in en, zh-CN, zh-TW (the last machine converted). [2026-11-12: `rectification-soft` was folded into `rectification-default`, ADR-0114.]
 - The pack test proves: zero validator errors and warnings; non-event questions, schools and margins equal the default's; every rule id readable by `techniqueIssues`; `requires` per technique (Western: `kernel.angles` + `ephemeris.astronomy`, no Swiss, no `accepts`; 紫微 `chart.ziwei`; 八字 `kernel.pillars`); no technique on by default; P2 word lint clean for every shown string and source; no meaning verb; an unknown key is refused.
 
 ## Sources: every row is "named from memory, not checked" (for the owner, contracts 12.4)
@@ -20,7 +20,7 @@ The planet, angle, palace and 十神 lists per event are the pack author's readi
 
 ## Edits outside my paths (necessary, additive)
 - `packages/packs/packs.test.ts`: built-in count 23 to 24. `packages/packs/README.md`: one table row.
-- `apps/server/src/rectify/pack.test.ts` (E6's): the installed-pack lists gain `rectification-soft@1.0.0` (a second built-in changes them).
+- `apps/server/src/rectify/pack.test.ts` (E6's): the installed-pack lists gain `rectification-soft@1.0.0` (a second built-in changes them). [2026-11-12: `rectification-soft` was folded into `rectification-default`, ADR-0114.]
 
 ## Contract changes needed
 None to `types.ts` or `api.ts`. Conventions fixed in the ADR that the contract text does not say: the event question names the first technique as its "home" and every selected technique reads every event (item 2); the unit of `orb_by_precision` is degrees (Western) or days (紫微, 八字); a `gender:` id in a 八字 rule is a condition, not a star.

@@ -29,4 +29,4 @@ Ranking cost for SO5: about 0.7 ms per window instant, plus microseconds per (ev
 None.
 
 ## Open for the owner
-The 11 bazi rows of `rectification-soft` are still "named from memory, not checked" (SO1's list).
+The 11 bazi rows of `rectification-soft` are still "named from memory, not checked" (SO1's list). [2026-11-12: `rectification-soft` was folded into `rectification-default`, ADR-0114.]

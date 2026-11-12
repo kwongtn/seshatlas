@@ -1,6 +1,6 @@
 # ADR-0110: The soft techniques: technique tables, the soft pack and the scoring helpers (MRE.6, brief SO1)
 
-Status: accepted, 2026-11-12. Brief SO1 of the MRE build ([contract](../handoffs/mre-contracts.md) sections 2, 3, 10 and 12.4; plan 3.5 and 7; [ADR-0101](0101-mre-contract.md), [ADR-0105](0105-mre-question-pack-adapter.md)).
+Status: accepted, 2026-11-12. **Decision 1 is superseded by [ADR-0114](0114-mre-one-pack-events-and-techniques.md): the soft pack was folded into `rectification-default` the same day.** Brief SO1 of the MRE build ([contract](../handoffs/mre-contracts.md) sections 2, 3, 10 and 12.4; plan 3.5 and 7; [ADR-0101](0101-mre-contract.md), [ADR-0105](0105-mre-question-pack-adapter.md)).
 `SPEC.md`, `README.md` and `schemas/` were NOT touched. The techniques themselves are SO2 (Western), SO3 (紫微), SO4 (八字); the support, control and hold-out are SO5.
 
 ## Decisions

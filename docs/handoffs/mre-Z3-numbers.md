@@ -77,7 +77,7 @@ The estimate never came out below the real time (0 of 96 above `high` over the t
 
 ## 2. Soft stage: cost of one (technique, event, window), and the estimate before and after
 
-Method (`harness/mre-z3/soft.ts`): the REAL `rectification-soft` pack, `hour_branch` as the one hard answer so a range of N days leaves about N two-hour windows, dated marriage events, a warm best of two soft derives, the benchmark and a measured 紫微 chart time (16.6 ms) of the same process.
+Method (`harness/mre-z3/soft.ts`): the REAL `rectification-soft` pack, `hour_branch` as the one hard answer so a range of N days leaves about N two-hour windows, dated marriage events, a warm best of two soft derives, the benchmark and a measured 紫微 chart time (16.6 ms) of the same process. [2026-11-12: `rectification-soft` was folded into `rectification-default`, ADR-0114.]
 
 | Technique | Cost of one unit, in angle solves (about 3 us each) | Note |
 |---|---|---|

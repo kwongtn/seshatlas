@@ -17,7 +17,7 @@ Done 2026-11-12 (Z3 finding 4 closed). No ADR (the brief names none). Commit sco
 
 ## Deviations and notes
 - The brief's line "rule of pack ..., source ...: held / not held" is what SO6 built as: "Rule of pack “X”. Techniques not validated.", the source of each technique in a disclosure, and per window "Rules held: n of m tried" with the control. The spec asserts that, not per-rule lines.
-- The built-in `rectification-soft` pack has no technique that needs `ephemeris.swiss` (a pack test says so), so the unavailable e2e imports a copy under another id whose first technique does.
+- The built-in `rectification-soft` pack has no technique that needs `ephemeris.swiss` (a pack test says so), so the unavailable e2e imports a copy under another id whose first technique does. [2026-11-12: `rectification-soft` was folded into `rectification-default`, ADR-0114.]
 - A dated event answer is part of the hard `input_hash` (contract 4.9 lists every answered key), so adding one reruns the hard search; its windows are identical. Not changed (frozen).
 - Not run: WebKit, Firefox, a real 紫微 count in a browser (the e2e techniques are Western transits and 八字), soft on a phone width.
 

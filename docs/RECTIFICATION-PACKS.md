@@ -9,8 +9,18 @@ the questions and wording, never the engine. Design: `docs/ideas/mre-reverse-eng
 expression, regex, path, URL that is fetched, or script; an unknown key is refused. There is no JSON Schema for the three data files (like the
 chart-data packs, ADR-0052); the check is in code and reports one line per problem (at most 40), naming the file and the place.
 
-The built-in `rectification-default` (`packages/packs/methods/rectification-default/`) holds only what the twelve hard predicate kinds can do. **Do not edit
-it.** Copy the folder, give the copy its own `id`, and change the copy.
+There is **one** built-in pack, `rectification-default` (`packages/packs/methods/rectification-default/`; since 2026-11-12 the former second pack
+`rectification-soft` is folded into it, ADR-0114). It carries the seventeen hard questions (what the twelve hard predicate kinds can do), the ten
+dated life-event questions (marriage, divorce, child birth, bereavement, relocation, education, career start, career change, illness or accident,
+windfall or loss: soft, so they only re-rank candidate windows and never remove one), the four school presets, and `techniques.yaml` (five soft
+techniques, 51 rules). The technique sources are named from memory and not checked; that is said in the pack's source text, its `ATTRIBUTION.md` and
+on the screens ("techniques not validated"). No technique is on by default. **Do not edit it.** Copy the folder, give the copy its own `id`, and change
+the copy.
+
+**A copy may leave techniques out.** `techniques.yaml` is optional. A pack without it (or with an empty list) loads with zero errors and no
+technique: its event questions are still asked and kept in the case, the soft stage has nothing to rank with, and the screens say the pack in use has
+no techniques. A soft question that names a technique the pack lacks is a warning, not a refusal (see "What the loader refuses"). A pack may also drop
+the event questions and keep only hard ones.
 
 ## Files
 
@@ -18,7 +28,7 @@ it.** Copy the folder, give the copy its own `id`, and change the copy.
 |---|---|---|
 | `method.yaml` | `adapter: rectification`, `input_kind: questionnaire`, `data:` listing the files | yes |
 | `questions.yaml` | `questions:` a list, at most 400 | no (a pack may ship any subset) |
-| `techniques.yaml` | `techniques:` a list, at most 40, with at most 200 rules in all: the soft rules (events against chart techniques) | no; the default pack has none |
+| `techniques.yaml` | `techniques:` a list, at most 40, with at most 200 rules in all: the soft rules (events against chart techniques) | no; the default pack has five techniques, a copy may have none |
 | `schools.yaml` | `default:`, `margins:` and `schools:` (a map by id) | no |
 
 Files are found by name in any folder. Strings: at most 1,000 characters each; control, direction and line-separator characters are refused (a newline and a tab are fine).

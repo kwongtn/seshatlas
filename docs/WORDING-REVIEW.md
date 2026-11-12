@@ -829,7 +829,7 @@ Copied once by brief DOC from the finished catalogs and pack files (`apps/web/sr
 
 1. **`nav.rectify`** (shell area, `apps/web/src/lib/i18n/zh-CN/shell.ts`) · **English:** Reverse engineer · **简体中文:** 反推出生时间 · **Why flagged:** the plan's name default (a) is "Reverse engineer" in the nav, with zh-CN 反推出生时间 marked unverified (plan section 13, question 13; S3 status). Owner: confirm the name.
 2. **`rectify.soft.caveat.test`** · **English:** The one published test of such timing techniques that was found has not been peer reviewed, and it found these techniques do no better than chance. · **简体中文:** 已找到的、对这类推运技法的唯一公开检验未经同行评审，其结果是这些技法并不比随机更好。 · **Why flagged:** it states a study's result as fact on screen. SO6 asks the owner to approve it or reword it (SO6 status). The study is not checked (plan 3.5; the source list in SO1 status).
-3. **Soft rule labels** (`packages/packs/methods/rectification-soft/techniques.yaml`, 51 labels, listed below). Some labels name an event and a condition: the Western `marriage` label ("结婚：行运金星、木星或土星与本命下降点或上升点成合相或冲相") and the 八字 `education` label ("求学：流年或大运天干的十神为正印或偏印"). The P2 lint lists 十神 as a subject word but finds no meaning verb, so it passes. Each label still reads as a claim that the event follows the condition. Owner: keep the labels as rule text under "rule of pack X (source Y): held / not held", or name the geometry only. Also: every source row is "named from memory, not checked" (SO1, contract 12.4), and the 11 bazi rows are still unchecked (SO4 status).
+3. **Soft rule labels** (`packages/packs/methods/rectification-default/techniques.yaml`, 51 labels, listed below). Some labels name an event and a condition: the Western `marriage` label ("结婚：行运金星、木星或土星与本命下降点或上升点成合相或冲相") and the 八字 `education` label ("求学：流年或大运天干的十神为正印或偏印"). The P2 lint lists 十神 as a subject word but finds no meaning verb, so it passes. Each label still reads as a claim that the event follows the condition. Owner: keep the labels as rule text under "rule of pack X (source Y): held / not held", or name the geometry only. Also: every source row is "named from memory, not checked" (SO1, contract 12.4), and the 11 bazi rows are still unchecked (SO4 status).
 4. **会 in app mechanics.** The P2 word list (`packages/core/src/guides/p2-words.ts`) treats 会 as predictive. The check passes these three strings, which say what the app will do: `rectify.setup.gender.hint` "它只影响四柱中的起运一步。不确定时，两种都会尝试。"; `rectify.start.list.trashEmptyBody` "移入回收站的案例会留在这里，可以还原。"; `rectify.caveat.civil` "……每个时间窗都会注明它采用哪一种。". Owner: allow 会 for what the app does, or reword (for example 并尝试两种). The X1 status raised the same rule for second person (item 5).
 5. **Second person and predictive words in mechanics** (X1 owner question). The committed catalogs were reworded to avoid 你, 您 and 会 (commit 4717e5b). The rule is strict in the learn area too. Owner: decide the rule once for every rectify area (item 4 depends on it). The test follows the decision.
 6. **`rectify.packs.pointer`** (`rectify.ts`) · **简体中文:** 问题来自反推出生时间的方法包。请在“方法包”中选择目前使用的包。 · **Why flagged:** added by U8 to the shared `rectify` catalog; U8 status asks that its wording come here.
@@ -838,7 +838,7 @@ Copied once by brief DOC from the finished catalogs and pack files (`apps/web/sr
 
 ### Pack wording (zh-CN as the person reads it)
 
-Generated from the pack files on 2026-11-12: the 17 default questions, the 10 event questions of the soft pack (its other 17 questions copy the default bank), and the 5 soft techniques with their 51 rule labels. Each question line gives `text`, `why` (the arithmetic only, P2) and `help`. The zh-TW lines in the pack files are machine converted (OpenCC) and unreviewed. The pack file is the source; change it by editing the YAML and running `corepack pnpm i18n:zh-tw`.
+Generated from the pack files on 2026-11-12: the 17 hard questions, the 10 event questions (all 27 questions are in `rectification-default` since the fold of 2026-11-12, ADR-0114), and the 5 soft techniques with their 51 rule labels. Each question line gives `text`, `why` (the arithmetic only, P2) and `help`. The zh-TW lines in the pack files are machine converted (OpenCC) and unreviewed. The pack file is the source; change it by editing the YAML and running `corepack pnpm i18n:zh-tw`.
 
 #### Default question bank (`rectification-default`, 17 questions)
 
@@ -860,7 +860,7 @@ Generated from the pack files on 2026-11-12: the 17 default questions, the 10 ev
 - `midheaven_sign` (chart_facts) · **Text:** 出生时的中天（MC）星座 · **Why asked:** 中天一天内轮过十二个星座，因此一个星座每天保留约两小时。 · **Help:** 回归黄道星座。需要出生地的经度。
 - `yun_age` (chart_facts) · **Text:** 排盘所印的起运年龄 · **Why asked:** 所印的起运年龄精确到日，其一天约对应出生时间的 12 分钟，自最近的节起算。 · **Help:** 按所印填写年、月、日。结果取决于来源所用的起运算法。
 
-#### Soft pack event questions (`rectification-soft`, 10 of its 27 questions; the rest copy the default bank)
+#### Event questions (`rectification-default`, 10 of its 27 questions; the rest are the hard bank)
 
 - `marriage` (events) · **Text:** 一次结婚的日期 · **Why asked:** 所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。 · **Help:** 按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。
 - `divorce` (events) · **Text:** 一次离婚的日期 · **Why asked:** 所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。 · **Help:** 按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。
@@ -873,7 +873,7 @@ Generated from the pack files on 2026-11-12: the 17 default questions, the 10 ev
 - `illness_or_accident` (events) · **Text:** 一次重病或意外的日期 · **Why asked:** 所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。 · **Help:** 按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。
 - `windfall_or_loss` (events) · **Text:** 一笔大额钱财收入或损失的日期 · **Why asked:** 所选技法中列有此类事件的每条规则，都在每个候选时间窗内逐一检验。成立的规则数，与平移后的时间窗的同一计数并列显示。 · **Help:** 按所知的精确程度填写年、月或日。日期越不精确，容许范围越宽，数值由规则包为各技法给出。
 
-#### Soft technique tables (`rectification-soft/techniques.yaml`, 5 techniques)
+#### Soft technique tables (`rectification-default/techniques.yaml`, 5 techniques)
 
 - `western_transit_angles` · **Name:** 行运与轴点
   - `marriage` · **Label:** 结婚：行运金星、木星或土星与本命下降点或上升点成合相或冲相
