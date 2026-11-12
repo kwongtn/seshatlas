@@ -931,3 +931,97 @@ Generated from the pack files on 2026-11-12: the 17 hard questions, the 10 event
   - `career_start` · **Label:** 开始工作：流年或大运天干的十神为正官或七杀
   - `career_change` · **Label:** 职业变动：流年或大运天干的十神为正官、七杀或伤官
   - `windfall_or_loss` · **Label:** 钱财得失：流年或大运天干的十神为正财、偏财或劫财
+
+### Life events first-class: Life events step and Candidates by support (added by INT, 2026-11-12)
+
+After the owner's decision of 2026-11-12 (life events first-class, rank-only; ADR-0114) the Reverse engineer has a Life events step (`rectifyEvents`, brief B1), a Candidates list ordered by support with a headline, a badge and per-rule lines (B3, D), and a run-panel line for the events (B2). The strings of the first two are listed in full below, as the section above asks, so a native reader can read them in one place; zh-TW is generated and unread. INT already made two terms agree (人生事件 for Life events on the Candidates note, 软性技法 for soft techniques there); the points below are for a native reader.
+
+#### For a native reader
+
+1. **支持度** for "support" (`rectify.cand.support.*`, `rectify.cand.sort.support`). It is a count (rules held out of rules tried), not a probability, and the screens say so in numbers. 支持度 can read as statistical support or likelihood. Alternatives: 成立率, 吻合度. Owner: keep or choose.
+2. **成立 / 不成立** for held / not held, and **已计入** for the old "counted" line (`rectify.cand.rules.*`). 符合 / 不符合 is the other usual pair.
+3. **对照** for the control ("高于对照", `rectify.cand.support.above`): the shifted windows. Does 对照 alone read as the shifted-window comparison, or does it need 对照组 or 平移对照?
+4. **打包** in `rectify.ev.how.private` ("不出现在任何导出、打包、剪贴板复制或 MCP 工具里"): elsewhere the app words "bundle" as 导出内容 (`help.app.bundle.term`, `settings.help.tryBundle`). Owner: one word.
+5. **猜的** and **我想是这样** (`rectify.ev.confidence`) for "A guess" and "I think so": casual but short, and the same words as the Questions step (checked). Owner: confirm the register.
+6. **人生事件** is the name everywhere (tab, step, run panel, Candidates note, the toggle); 生活事件 was one stray and is fixed.
+7. The rule lines print the pack's own sentences (technique, rule, source) in the pack's language, so a zh-CN screen mixes in English source titles in places (pack data, MRE-4 and MRE-17).
+
+#### Life events step (`rectifyEvents`, `rectify.ev.*`, all 47 keys)
+
+- `rectify.ev.title` · **English:** Life events · **简体中文:** 人生事件
+- `rectify.ev.lead` · **English:** Dated events from the life of the person the case is about can be entered here, several of each kind. Every kind and every entry is optional. · **简体中文:** 这里可以录入案例所涉之人的带日期的人生事件，每一类可录入多条。每一类、每一条都是可选的。
+- `rectify.ev.loadFailed` · **English:** This case could not be opened. · **简体中文:** 无法打开这个案例。
+- `rectify.ev.noPack` · **English:** No rectification question pack is installed, so there are no kinds of event to list. A pack is chosen under Method packs in Settings. · **简体中文:** 尚未安装反推出生时间的问题包，因此没有可列出的事件类别。问题包在“设置”的“方法包”中选择。
+- `rectify.ev.noKinds` · **English:** The pack in use has no event questions, so there is nothing to enter here. · **简体中文:** 当前使用的问题包没有事件类问题，这里没有可录入的内容。
+- `rectify.ev.how.title` · **English:** How entries are used · **简体中文:** 录入的内容如何使用
+- `rectify.ev.how.arithmetic` · **English:** Each dated event is compared with the pack’s rules for each candidate window, and the count of rules that hold is shown. Events only re-order the windows and never remove one. The techniques are not validated. · **简体中文:** 每个带日期的事件，都在每个候选时间窗内与规则包中对应的规则逐条比对，并给出成立的规则数。事件只调整时间窗的次序，不剔除任何一个。这些技法未经验证。
+- `rectify.ev.how.guess` · **English:** An entry marked as a guess is kept in the case but is not compared. · **简体中文:** 标为“猜的”的条目保存在案例中，但不参与比对。
+- `rectify.ev.how.private` · **English:** Life events are sensitive. They stay on this server, in its database. They appear in no export, bundle, clipboard copy or MCP tool, and deleting the case permanently deletes them. · **简体中文:** 人生事件属于敏感信息。它们只保存在本服务器的数据库中，不出现在任何导出、打包、剪贴板复制或 MCP 工具里；永久删除案例时一并删除。
+- `rectify.ev.how.leave` · **English:** Skip, I don’t know and Prefer not to say have the same effect: nothing is compared for that kind. · **简体中文:** “跳过”“不知道”“不想说”的效果相同：这一类不参与比对。
+- `rectify.ev.softOff` · **English:** Soft techniques are off for this case, so entries are saved but not compared yet. They are switched on in Set-up. · **简体中文:** 本案例未开启软性技法，因此条目只保存、暂不比对。软性技法在“设置”步骤中开启。
+- `rectify.ev.softOffLink` · **English:** Open Set-up · **简体中文:** 打开“设置”步骤
+- `rectify.ev.count` · **English:** {n, plural, one {# event entered} other {# events entered}} · **简体中文:** {n, plural, other {已录入 # 个事件}}
+- `rectify.ev.removed` · **English:** Entry removed. · **简体中文:** 已移除一条。
+- `rectify.ev.undo` · **English:** Undo · **简体中文:** 撤销
+- `rectify.ev.add` · **English:** Add an entry · **简体中文:** 添加一条
+- `rectify.ev.addNamed` · **English:** Add an entry: {what} · **简体中文:** 添加一条：{what}
+- `rectify.ev.edit` · **English:** Edit · **简体中文:** 编辑
+- `rectify.ev.editNamed` · **English:** Edit entry {n}: {what} · **简体中文:** 编辑第 {n} 条：{what}
+- `rectify.ev.remove` · **English:** Remove · **简体中文:** 移除
+- `rectify.ev.removeNamed` · **English:** Remove entry {n}: {what} · **简体中文:** 移除第 {n} 条：{what}
+- `rectify.ev.full` · **English:** {n, plural, one {At most # entry for this kind.} other {At most # entries for this kind.}} · **简体中文:** {n, plural, other {这一类最多 # 条。}}
+- `rectify.ev.entry` · **English:** {date} · {exact} · {sure} · **简体中文:** {date} · {exact} · {sure}
+- `rectify.ev.leaveNamed` · **English:** {state, select, skipped {Skip} unknown {I don’t know} declined {Prefer not to say} other {{state}}}: {what} · **简体中文:** {state, select, skipped {跳过} unknown {不知道} declined {不想说} other {{state}}}：{what}
+- `rectify.ev.leave.skipped` · **English:** Skip · **简体中文:** 跳过
+- `rectify.ev.leave.unknown` · **English:** I don’t know · **简体中文:** 不知道
+- `rectify.ev.leave.declined` · **English:** Prefer not to say · **简体中文:** 不想说
+- `rectify.ev.left` · **English:** {state, select, skipped {Skipped.} unknown {Marked “I don’t know”.} declined {Marked “Prefer not to say”.} other {{state}}} Nothing is compared for this kind. · **简体中文:** {state, select, skipped {已跳过。} unknown {已标为“不知道”。} declined {已标为“不想说”。} other {{state}}}这一类不参与比对。
+- `rectify.ev.reopen` · **English:** Enter dates after all · **简体中文:** 还是录入日期
+- `rectify.ev.reopenNamed` · **English:** Enter dates after all: {what} · **简体中文:** 还是录入日期：{what}
+- `rectify.ev.form.new` · **English:** New entry · **简体中文:** 新的一条
+- `rectify.ev.form.edit` · **English:** Entry {n} · **简体中文:** 第 {n} 条
+- `rectify.ev.field.precision` · **English:** How exact is the date · **简体中文:** 日期精确到什么程度
+- `rectify.ev.precision` · **English:** {id, select, year {To the year} month {To the month} day {To the day} unsure {Not sure} other {{id}}} · **简体中文:** {id, select, year {精确到年} month {精确到月} day {精确到日} unsure {不确定} other {{id}}}
+- `rectify.ev.precisionHint` · **English:** Year, month and day compare the date to that length. Not sure compares it to the year, whatever else is typed. · **简体中文:** “年”“月”“日”按所选的长度比对日期。“不确定”无论还填了什么，都只按年比对。
+- `rectify.ev.field.year` · **English:** Year · **简体中文:** 年
+- `rectify.ev.field.month` · **English:** Month (1 to 12) · **简体中文:** 月（1 到 12）
+- `rectify.ev.field.day` · **English:** Day · **简体中文:** 日
+- `rectify.ev.field.confidence` · **English:** How sure is the date · **简体中文:** 这个日期有多确定
+- `rectify.ev.confidence` · **English:** {id, select, certain {Certain} think_so {I think so} guess {A guess} other {{id}}} · **简体中文:** {id, select, certain {确定} think_so {我想是这样} guess {猜的} other {{id}}}
+- `rectify.ev.confidenceHint` · **English:** A guess is kept in the case but is not compared. · **简体中文:** “猜的”保存在案例中，但不参与比对。
+- `rectify.ev.field.note` · **English:** Note · **简体中文:** 备注
+- `rectify.ev.noteHint` · **English:** Optional, up to 200 characters. No names are needed. · **简体中文:** 可不填，最多 200 个字符。不必写姓名。
+- `rectify.ev.save` · **English:** Save entry · **简体中文:** 保存这一条
+- `rectify.ev.cancel` · **English:** Cancel · **简体中文:** 取消
+- `rectify.ev.invalid` · **English:** This date is incomplete or cannot exist. The year is from 1850 to 2100. Check the fields above. · **简体中文:** 这个日期不完整，或根本不存在。年份范围是 1850 到 2100。请检查上面的各项。
+- `rectify.ev.link` · **English:** Add life events · **简体中文:** 添加人生事件
+
+#### Candidates by support and the rule lines (`rectifyCandidates`, the new keys `rectify.cand.sort|support|rules|events.*`)
+
+- `rectify.cand.sort.label` · **English:** Order of the windows · **简体中文:** 时间窗的顺序
+- `rectify.cand.sort.support` · **English:** By support · **简体中文:** 按支持度
+- `rectify.cand.sort.time` · **English:** By time · **简体中文:** 按时间
+- `rectify.cand.support.headline` · **English:** {n, plural, one {# window} other {# windows}}. Highest support: {label}, rules held {held} of {tried} tried; windows of the same width shifted in steps of 20 minutes held between {low} and {high}. · **简体中文:** {n} 个时间窗。支持度最高：{label}，检验 {tried} 条规则，成立 {held} 条；宽度相同、以 20 分钟为步长平移的时间窗，成立数在 {low} 与 {high} 之间。
+- `rectify.cand.support.headlineAlone` · **English:** {n, plural, one {# window} other {# windows}}. Highest support: {label}, rules held {held} of {tried} tried; no shifted window of the same width could be counted. · **简体中文:** {n} 个时间窗。支持度最高：{label}，检验 {tried} 条规则，成立 {held} 条；宽度相同的平移时间窗无法计数。
+- `rectify.cand.support.same` · **English:** {n, plural, one {# window} other {# windows}}. The {counted} windows with a count held the same share of the rules tried, so no window has the highest support and the order by support is the order by time. · **简体中文:** {n} 个时间窗。有计数的 {counted} 个时间窗成立的规则占比相同，所以没有支持度最高的时间窗，按支持度的顺序就是按时间的顺序。
+- `rectify.cand.support.tied` · **English:** {n, plural, one {# other window held the same share.} other {# other windows held the same share.}} · **简体中文:** 另有 {n} 个时间窗的占比相同。
+- `rectify.cand.support.heldOf` · **English:** {held} of {tried} · **简体中文:** {tried} 条中的 {held} 条
+- `rectify.cand.support.above` · **English:** Above the control: the shifted windows held a smaller share of the rules in all {counted} cases. · **简体中文:** 高于对照：在全部 {counted} 个平移时间窗中，成立的规则占比都更小。
+- `rectify.cand.support.notAbove` · **English:** Not above the control: the shifted windows held the same rules at least as often in {asOften} of {counted} cases. · **简体中文:** 不高于对照：在 {counted} 个平移时间窗中，有 {asOften} 个成立的规则至少一样多。
+- `rectify.cand.support.badge` · **English:** Highest support · **简体中文:** 支持度最高
+- `rectify.cand.support.held` · **English:** Rules held: {held} of {tried} tried · **简体中文:** 成立的规则：检验 {tried} 条，成立 {held} 条
+- `rectify.cand.support.noneTried` · **English:** No rule was tried for this window. · **简体中文:** 这个时间窗没有检验任何规则。
+- `rectify.cand.support.older` · **English:** These counts were made for earlier settings or answers; the order can change after the next count. · **简体中文:** 这些计数是按更早的设置或回答得出的；下次计数后，顺序可能改变。
+- `rectify.cand.rules.title` · **English:** Rules for this window · **简体中文:** 这个时间窗的规则
+- `rectify.cand.rules.event` · **English:** {label}: {date} · **简体中文:** {label}：{date}
+- `rectify.cand.rules.item` · **English:** {technique}, {rule} · **简体中文:** {technique}，{rule}
+- `rectify.cand.rules.line` · **English:** Rule of pack “{pack}” (source {source}): {state} · **简体中文:** 规则包“{pack}”的规则（出处：{source}）：{state}
+- `rectify.cand.rules.held` · **English:** held · **简体中文:** 成立
+- `rectify.cand.rules.notHeld` · **English:** not held · **简体中文:** 不成立
+- `rectify.cand.rules.some` · **English:** held in {held} of {tried} variants · **简体中文:** 在 {tried} 个变体中的 {held} 个成立
+- `rectify.cand.rules.counted` · **English:** counted · **简体中文:** 已计入
+- `rectify.cand.rules.countedNote` · **English:** This result was made before it listed the rules that held. It holds one count for this window, {held} of {tried}, so each line says counted. · **简体中文:** 这个结果生成时还不列出成立的规则。它只给出这个时间窗的一个计数：检验 {tried} 条，成立 {held} 条，所以每一行都写“已计入”。
+- `rectify.cand.rules.noneTried` · **English:** No rule was tried for this window, so there is no line to list. · **简体中文:** 这个时间窗没有检验任何规则，没有可列的行。
+- `rectify.cand.events.none` · **English:** No dated event has been entered. Dated events let the windows be ordered by support, a count of the rules of the pack that held. · **简体中文:** 还没有填写带日期的事件。有了带日期的事件，时间窗才能按支持度排序；支持度是规则包中成立的规则数。
+- `rectify.cand.events.link` · **English:** Open Life events · **简体中文:** 打开人生事件
+- `rectify.cand.events.off` · **English:** Soft techniques are off for this case. With them on, dated events let the windows be ordered by support. · **简体中文:** 这个案例没有开启软性技法。开启后，带日期的事件可用来按支持度排序时间窗。

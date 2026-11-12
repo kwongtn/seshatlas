@@ -4,9 +4,11 @@ Index only. Each brief's facts (what exists, what is deferred, numbers, open que
 
 **Updated by DOC2, 2026-11-12:** rows for SW, EF and RG (section "After the close") and the open items they leave. The soft stage is started from the Run panel (SW), and the e2e flake of Z3 finding 1 is fixed (EF).
 
+**Updated by INT, 2026-11-12:** the section "Life events first-class (owner decision of 2026-11-12)": rows for PK, B1, B2, B3, D and INT, and open questions MRE-36 to MRE-42. Read it after the closing notes: it changes what is on the default path (one pack, ranking on by itself once dated events exist).
+
 **Read first:** the plan `docs/ideas/mre-reverse-engineer.md`; the contract `docs/handoffs/mre-contracts.md` (binding; section 15 holds the decisions after W3 and W7); the ADRs `docs/adr/0101-mre-contract.md` to `0113-*` (0112 is Z1's security review; 0113 is E7's question-phase cache); the SPEC change proposal `docs/handoffs/mre-spec-proposal.md` (not applied: SPEC.md and README.md are not edited for MRE).
 
-**Owner questions (final list at close):** `docs/OPEN-QUESTIONS.md`, section "MRE (Reverse engineer)", MRE-1 to MRE-35 (MRE-32 to MRE-35 added by DOC2 from the SW, EF and RG status files). **Wording:** `docs/WORDING-REVIEW.md`, section "MRE (Reverse engineer)".
+**Owner questions (final list at close):** `docs/OPEN-QUESTIONS.md`, section "MRE (Reverse engineer)", MRE-1 to MRE-42 (MRE-32 to MRE-35 added by DOC2 from the SW, EF and RG status files; MRE-36 to MRE-42 by INT). **Wording:** `docs/WORDING-REVIEW.md`, section "MRE (Reverse engineer)".
 
 ## Briefs and their status files
 
@@ -138,6 +140,17 @@ Status = landed (code committed, status file present) unless noted.
 | EF | benchmark steadier, so narrow cases start by themselves; specs press Run when asked (closes Z3 finding 1) | [mre-EF-status.md](mre-EF-status.md) | 176bd5f, 66501a7, 0259f6f |
 | RG | regression sweep of the older e2e specs: 14 stale expectations updated for MRE, 7 load or timing failures listed untouched | [mre-RG-status.md](mre-RG-status.md) | 9b68dbc, fd895f0 |
 | DOC2 | this index, open questions MRE-32 to MRE-35, the Z3 updates | [mre-DOC2-status.md](mre-DOC2-status.md) | this commit |
+
+### Life events first-class (owner decision of 2026-11-12; indexed by INT)
+Life events are first-class and stay rank-only: one built-in pack, a Life events step, the ranking on by itself once a dated event exists, Candidates ordered by support, and the exact rule that held. [ADR-0114](../adr/0114-mre-one-pack-events-and-techniques.md); contract section 16. The status file of B1 is `mre-B1-events-status.md`, of B2 `mre-B2-rank-status.md` (the older `mre-B1-status.md` and `mre-B2-status.md` are MRE.0 and MRE.2b briefs of the same letter).
+| Brief | Scope | Status file | Code commit |
+|---|---|---|---|
+| PK | one built-in pack `rectification-default` with the hard questions, 10 event questions and 5 techniques; `rectification-soft` retired | [mre-PK-status.md](mre-PK-status.md) | a4748dc (tests 64f961b, docs 0d36169) |
+| B1 | Life events step: a tab, entries per kind, Undo, the page's copy | [mre-B1-events-status.md](mre-B1-events-status.md) | 3fb896c |
+| B2 | the ranking turns on by itself once dated events exist; Set-up toggle and run-panel line follow | [mre-B2-rank-status.md](mre-B2-rank-status.md) | 6ed830c (e2e afa72cd) |
+| B3 | Candidates ordered by support: headline in counts, badge, control, order control | [mre-B3-status.md](mre-B3-status.md) | b4a4eb3 |
+| D | which rule held in which window: per-rule outcomes in the soft result, exact held / not held lines | [mre-D-rules-status.md](mre-D-rules-status.md) | 1c48b83, fde8757 (e2e e91d215, docs 91ab17e) |
+| INT | integration: full gate, the e2e specs, the owner's journey run once for real with screenshots; fixes; open questions MRE-36 to MRE-42 | [mre-INT-status.md](mre-INT-status.md) | 25f2717, c58fd76, 8730a84, d94cf31 (journey spec b1085d0); docs: this commit |
 
 ## Routes for the MU matrix (22)
 
