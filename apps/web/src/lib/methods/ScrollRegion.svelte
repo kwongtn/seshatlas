@@ -27,13 +27,19 @@
       scrolls = node.scrollWidth > node.clientWidth;
       more = scrolls && Math.abs(node.scrollLeft) + node.clientWidth < node.scrollWidth - 1;
     };
-    // The region's own width changes with the window; its content's width with the rows shown.
-    const ro = new ResizeObserver(check);
+    // The region's own width changes with the window; its content's width with the rows shown. The hint line it prints changes the layout,
+    // so the check runs in the next frame, not in the observer's own pass (WebKit reports "ResizeObserver loop completed" otherwise).
+    let frame = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(check);
+    });
     ro.observe(node);
     if (node.firstElementChild) ro.observe(node.firstElementChild);
     node.addEventListener('scroll', check, { passive: true });
     check();
     return () => {
+      cancelAnimationFrame(frame);
       ro.disconnect();
       node.removeEventListener('scroll', check);
     };

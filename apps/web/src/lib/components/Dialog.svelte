@@ -138,6 +138,16 @@
     border-top: 1px solid var(--c-line);
     background: var(--c-paper-raised);
   }
+  /* A phone at 200% text: 1.5rem a side is 96 px of a 390 px window, and a native date field cut its last digit. */
+  @media (max-width: 30rem) {
+    header {
+      padding-left: var(--sp-3);
+    }
+    .body,
+    footer {
+      padding-inline: var(--sp-3);
+    }
+  }
 
   /* Centred modal */
   .modal {
