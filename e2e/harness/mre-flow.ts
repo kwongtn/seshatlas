@@ -171,10 +171,10 @@ export const caseIdOf = (page: Page): string => {
  * A search that is large enough to want a button (the estimate is about the machine it runs on, so which searches start by themselves
  * depends on how busy the machine is) is started the way a person would: by pressing Run. Does nothing in any other state.
  */
-async function pressRunIfAsked(page: Page): Promise<void> {
+export async function pressRunIfAsked(page: Page, label = 'Run the search'): Promise<void> {
   if ((await runPanel(page).getAttribute('data-status')) !== 'ready') return;
   await page
-    .getByRole('button', { name: 'Run the search', exact: true })
+    .getByRole('button', { name: label, exact: true })
     .click({ timeout: 2_000 })
     .catch(() => {});
 }

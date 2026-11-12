@@ -24,6 +24,7 @@ import { startClock } from '../harness/m85-clock.js';
 import { applyMode, MODES, type Mode, sweep, zoomIn } from '../harness/m85-learn.js';
 import { AXE_TAGS, markCoveredByChrome } from '../harness/m86.js';
 import { KL } from '../harness/mre.js';
+import { pressRunIfAsked } from '../harness/mre-flow.js';
 import {
   DOCUMENTED,
   makePerson,
@@ -59,9 +60,25 @@ const FIVE = MODE_NAMES.map((n) => {
 const SETTLED = /^(done|failed|blocked|ready)$/;
 /** The run panel has made up its mind: a result, a failure, a reason, or a warning that waits for the person. */
 const searched = (page: Page, status: RegExp | string = SETTLED) =>
-  expect(page.locator('[data-run-panel]')).toHaveAttribute('data-status', status, {
-    timeout: 30_000,
-  });
+  expect
+    .poll(
+      async () => {
+        // A search that waits for a press is started the way a person would, unless that wait is what the state looks for.
+        if (status === SETTLED || status === 'done')
+          await pressRunIfAsked(page, await runLabel(page));
+        return page.locator('[data-run-panel]').getAttribute('data-status');
+      },
+      { timeout: 30_000, message: `the run panel is ${status}` },
+    )
+    .toMatch(typeof status === 'string' ? new RegExp(`^${status}$`) : status);
+/** The Run button in the language the page is in (the walk covers zh-CN and zh-TW). */
+const runLabel = async (page: Page): Promise<string> => {
+  const words: Record<string, string> = {
+    'zh-CN': zhCNRun['rectify.run.run'],
+    'zh-TW': zhTWRun['rectify.run.run'],
+  };
+  return words[(await page.locator('html').getAttribute('lang')) ?? ''] ?? enRun['rectify.run.run'];
+};
 
 const oneDay = NARROW_ANSWERS;
 const twoDays = {

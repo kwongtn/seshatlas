@@ -9,6 +9,7 @@ import {
   API_ANSWERS,
   answerFirstKnown,
   answerNext,
+  pressRunIfAsked,
   quiet,
   reach,
   reader,
@@ -101,7 +102,15 @@ test('leaving a case writes a saved version, the list opens it where it was left
   expect((await read()).summary?.measure.total_ms).toBe(total);
   await step(page, 'Review').click();
   await expect(page.locator(`[data-answer="${given.id}"]`)).toBeVisible();
-  expect(await readMeter(page)).toMatchObject({ before: { days: 365 } });
+  await expect
+    .poll(
+      async () => {
+        await pressRunIfAsked(page);
+        return readMeter(page);
+      },
+      { message: 'the meter of the reloaded case' },
+    )
+    .toMatchObject({ before: { days: 365 } });
 });
 
 test.describe('a search that does not finish', () => {

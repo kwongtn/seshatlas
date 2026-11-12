@@ -4,7 +4,15 @@
 // Cases are made through the API with the person of harness/mre-flow.ts (born 1990-05-15 14:30, Kuala Lumpur); the edits are the page's.
 import { expect, openApp, test } from '../fixtures.js';
 import { createCase, installClock, patchCase } from '../harness/mre.js';
-import { API_ANSWERS, quiet, reader, readMeter, step, WRONG_WEEKDAY } from '../harness/mre-flow.js';
+import {
+  API_ANSWERS,
+  pressRunIfAsked,
+  quiet,
+  reader,
+  readMeter,
+  step,
+  WRONG_WEEKDAY,
+} from '../harness/mre-flow.js';
 
 test.beforeEach(({ page }, info) => installClock(page, info));
 
@@ -43,9 +51,13 @@ test('editing an answer on Review shows what it did to the feasible time, and Un
     '1990-05-01 to 1990-05-31',
   );
   await expect
-    .poll(async () => (await readMeter(page))?.before.days, {
-      message: 'the diff starts from the old result',
-    })
+    .poll(
+      async () => {
+        await pressRunIfAsked(page);
+        return (await readMeter(page))?.before.days;
+      },
+      { message: 'the diff starts from the old result' },
+    )
     .toBe(standing?.after.days);
   const diff = await readMeter(page);
   expect(diff?.after.days).toBeLessThan(diff?.before.days ?? 0);
@@ -59,7 +71,13 @@ test('editing an answer on Review shows what it did to the feasible time, and Un
     '1990-01-01 to 1990-12-31',
   );
   await expect
-    .poll(async () => (await readMeter(page))?.after.days, { message: 'the diff runs back up' })
+    .poll(
+      async () => {
+        await pressRunIfAsked(page);
+        return (await readMeter(page))?.after.days;
+      },
+      { message: 'the diff runs back up' },
+    )
     .toBe(standing?.after.days);
   expect((await readMeter(page))?.before.days).toBe(diff?.after.days);
 });
@@ -99,9 +117,13 @@ test('a deliberately wrong answer is named as a conflict, and ignoring it brings
 
   // Nothing fits any more, and the page says so before the next screen does.
   await expect
-    .poll(async () => (await readMeter(page))?.after.windows, {
-      message: 'the wrong answer empties the result',
-    })
+    .poll(
+      async () => {
+        await pressRunIfAsked(page);
+        return (await readMeter(page))?.after.windows;
+      },
+      { message: 'the wrong answer empties the result' },
+    )
     .toBe(0);
   await expect(
     page.getByText('No time is left that fits all these answers.').first(),

@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 import type { CaseView } from '../../packages/core/src/rectify/api.js';
 import { type Diary, expect, openApp } from '../fixtures.js';
 import { KL } from './mre.js';
+import { pressRunIfAsked } from './mre-flow.js';
 
 /** A birth the owner marked exact: a documented value, so adopting over it needs the typed code. */
 export const DOCUMENTED = {
@@ -92,7 +93,16 @@ export async function openCandidates(page: Page, caseId: string, adopt = 'Adopt 
     )
     .catch(() => null);
   await openApp(page, `/rectify/${caseId}/candidates`);
-  await expect(page.getByRole('button', { name: adopt }).first()).toBeVisible({ timeout: 30_000 });
+  // A search that waits for a press (the estimate follows how busy the machine is) is started the way a person would.
+  await expect
+    .poll(
+      async () => {
+        await pressRunIfAsked(page);
+        return page.getByRole('button', { name: adopt }).first().isVisible();
+      },
+      { timeout: 30_000, message: 'a window with its Adopt button' },
+    )
+    .toBe(true);
   await recorded;
   await expect(page.getByRole('button', { name: adopt }).first()).toBeVisible();
 }
