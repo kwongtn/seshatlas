@@ -147,7 +147,7 @@ test('lists the windows by support with a headline in counts, and the same windo
   expect(await ids(page)).toEqual(bySupport);
 });
 
-test('a window opens its rules: the pack, the source and the outcome the counts allow', async ({
+test('a window opens its rules: the pack, the source and, for each rule, held or not held', async ({
   page,
   diary,
 }) => {
@@ -158,7 +158,10 @@ test('a window opens its rules: the pack, the source and the outcome the counts 
   });
   await openCase(page, made.id);
   await untilHard(page);
+  const hardCount = await list(page).count();
   await untilSoft(page);
+  // The count only adds lines: the same windows are listed.
+  expect(await list(page).count()).toBe(hardCount);
 
   const first = list(page).first();
   await first.locator('summary', { hasText: 'Rules for this window' }).click();
@@ -169,15 +172,34 @@ test('a window opens its rules: the pack, the source and the outcome the counts 
   await expect(
     lines.getByRole('heading', { name: 'Date of a move to another city or country: 2012' }),
   ).toBeVisible();
-  // Every line names the pack and a source, and ends with held, not held or counted.
-  const rows = lines.locator('li .line');
-  expect(await rows.count()).toBeGreaterThan(3);
-  for (const text of await rows.allInnerTexts())
-    expect(text).toMatch(
-      new RegExp(`^Rule of pack “${PACK_NAME}” \\(source .+\\): (held|not held|counted)$`),
-    );
-  // A technique and a rule of the pack are named on the line above it.
+  // A technique and a rule of the pack are named on the line above each outcome.
   await expect(lines.getByText(/^Transits to the angles, /).first()).toBeVisible();
+
+  // Every line names the pack and a source and says exactly held or not held (the result names the rules; nothing is only "counted").
+  const outcome = new RegExp(`^Rule of pack “${PACK_NAME}” \\(source .+\\): (held|not held)$`);
+  const seen: string[] = [];
+  for (const row of await list(page).all()) {
+    const summary = row.locator('summary', { hasText: 'Rules for this window' });
+    if (!(await row.getByTestId('rule-lines').isVisible())) await summary.click();
+    const texts = await row.locator('[data-testid="rule-lines"] li .line').allInnerTexts();
+    expect(texts.length).toBeGreaterThan(0);
+    for (const text of texts) {
+      expect(text).toMatch(outcome);
+      seen.push(text.replace(/^.*\): /, ''));
+    }
+  }
+  expect(seen).toContain('held');
+  expect(seen).toContain('not held');
+  await expect(page.getByText(/: counted$/)).toHaveCount(0);
+  // The lines agree with the count of their window: the number of lines that held is the "held" of "Rules held: n of m tried".
+  for (const row of await list(page).all()) {
+    const texts = await row.locator('li .line').allInnerTexts();
+    const m = (await row.getByText(/^Rules held: \d+ of \d+ tried$/).textContent())?.match(
+      /^Rules held: (\d+) of (\d+) tried$/,
+    );
+    expect(texts.filter((x) => x.endsWith(': held')).length).toBe(Number(m?.[1]));
+    expect(texts.length).toBe(Number(m?.[2]));
+  }
 });
 
 test('without a dated event the screen says what they are for and links to Life events', async ({

@@ -51,6 +51,8 @@ const events = (page: Page) => panel(page).locator('[data-run-events]');
 const panel = (page: Page) => page.locator('[data-run-panel]');
 const softPart = (page: Page) => page.locator('[data-soft-status]');
 const softPanel = (page: Page) => page.getByTestId('soft-panel');
+/** The Candidates list: the count of each window (rules held out of rules tried) is there; the soft panel carries the shifted-copy control. */
+const windowList = (page: Page) => page.locator('ol.rows');
 
 /** The windows of the hard list: the soft panel lists the same windows again, so it is left out. */
 const hardWindows = (page: Page) =>
@@ -141,7 +143,7 @@ test('counts the rules of the pack on the windows the search left, and moves non
   // Each rule names its source (a disclosure), and each window shows the rules held out of the rules tried.
   await counts.locator('summary', { hasText: 'Source of Transits to the angles' }).click();
   await expect(counts.getByText(/Robert Hand, Planets in Transit \(1976\)/)).toBeVisible();
-  const held = counts.getByText(/^Rules held: \d+ of [1-9]\d* tried$/);
+  const held = windowList(page).getByText(/^Rules held: \d+ of [1-9]\d* tried$/);
   await expect(held.first()).toBeVisible();
   // The soft panel scores the very windows of the hard list, and no other.
   const scored = await counts
@@ -184,7 +186,7 @@ test('turning soft on in Set-up counts the rules on the same windows without a n
   await untilSoft(page);
   expect(await hardWindows(page)).toEqual(baseline);
   await expect(
-    softPanel(page)
+    windowList(page)
       .getByText(/^Rules held: \d+ of [1-9]\d* tried$/)
       .first(),
   ).toBeVisible();
@@ -239,7 +241,7 @@ test('the first dated event turns the ranking on without Set-up, and switching i
   // The windows are the same ones: events re-order and never remove.
   expect(await hardWindows(page)).toEqual(baseline);
   await expect(
-    softPanel(page)
+    windowList(page)
       .getByText(/^Rules held: \d+ of [1-9]\d* tried$/)
       .first(),
   ).toBeVisible();
@@ -310,7 +312,7 @@ test('on the server the soft stage is a second request with the hard windows and
   expect(posts[1]?.technique_ids).toEqual([...TECHNIQUES].sort());
   expect(estimates).toEqual(['?stage=hard', `?stage=soft&windows=${windows.length}`]);
   await expect(
-    softPanel(page)
+    windowList(page)
       .getByText(/^Rules held: \d+ of [1-9]\d* tried$/)
       .first(),
   ).toBeVisible();
@@ -369,7 +371,11 @@ test.describe('with server compute switched off by the operator', () => {
       ),
     ).toBeVisible();
     // The technique that can run did, and the one that cannot is not counted as if it had.
-    await expect(counts.getByText(/^Rules held: \d+ of [1-9]\d* tried$/).first()).toBeVisible();
+    await expect(
+      windowList(page)
+        .getByText(/^Rules held: \d+ of [1-9]\d* tried$/)
+        .first(),
+    ).toBeVisible();
     await expect(
       counts.locator('summary', { hasText: 'Source of Luck-period and flow-year stems' }),
     ).toBeVisible();
