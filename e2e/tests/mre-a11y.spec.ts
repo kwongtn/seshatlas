@@ -320,12 +320,6 @@ for (const mode of FIVE)
           browserName === 'webkit' && !!mode.forced,
           'forced colours: Chromium and Firefox',
         );
-        // Found by Z2 (docs/handoffs/mre-Z2-status.md, W1): in WebKit the compare view's wide scroll regions never settle (their edge shadow
-        // fades for ever at 1280 px, and at 200% text a ResizeObserver loop is reported). Chromium passes the same group in every mode.
-        test.fixme(
-          browserName === 'webkit' && name === 'two windows compared',
-          'W1: WebKit never settles the compare view (ScrollRegion), see the Z2 status',
-        );
         await walk(page, diary, mode, states);
       });
   });

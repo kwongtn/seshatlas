@@ -29,5 +29,12 @@ export async function answerFirstRun(page: Page, beginner = false) {
 /** Every CSS transition and animation has run to its end, so that axe measures the colours a person ends up seeing. */
 export const animationsDone = (page: Page) =>
   page.evaluate(async () => {
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    // A finished animation is not waited for: in WebKit the `finished` promise of a transition on a pseudo-element (the edge shadow of
+    // ScrollRegion) never settles, even after the transition has run to its end (found by MRE Z2).
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.playState !== 'finished')
+        .map((a) => a.finished.catch(() => undefined)),
+    );
   });
