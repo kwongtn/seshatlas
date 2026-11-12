@@ -34,6 +34,12 @@ const COMMON: SchoolConventions = {
   true_solar_time: false,
   year_divide: 'lichun',
 };
+/**
+ * The pillar probe walks ten years (47,716 segments). A segment costs more on a long walk than on a short one (hot, Apple M5, Node 24:
+ * 0.04 us on two years, 0.05 on ten, 0.08 on twenty: the long walk allocates and collects more), and the question-phase constants
+ * (`QUESTION_WALKS`, phases.ts) were fitted against a figure of about 0.055, which ten years reproduces and two years does not.
+ */
+const PILLAR_DAYS = 3652;
 /** Where the probes run: a middle latitude, since the cost of a sun search moves with it (a day at 3 N costs up to twice one at 50 N). */
 const PLACE = { lat: 25, lon: 101.69 };
 const at = (days: number): Interval => ({
@@ -57,9 +63,9 @@ interface Probe {
 }
 
 /**
- * One cold run, then a warm-up pass. The unit's `share` ms are cut into `PASSES + 1` slots, one for the warm-up and one for each pass.
- * The warm-up repeats the work for its slot so the JIT has tiered up before anything is timed, and its time is not a unit cost; the
- * passes (`pass`) repeat the work as often as the warm-up showed fits a slot.
+ * One cold run, then a warm-up pass of half the unit's `share` ms. The warm-up repeats the work so the JIT has tiered up before anything
+ * is timed (a pass in the middle of the tier-up reads 40% apart from the next), and its time is not a unit cost. The other half is cut
+ * into `PASSES` slots, one per timed pass (`pass`), which repeat the work as often as the warm-up showed fits a slot.
  */
 function warmUp(
   now: () => number,
@@ -68,7 +74,7 @@ function warmUp(
   units: number,
   work: () => unknown,
 ): Probe {
-  const slot = share / (PASSES + 1);
+  const slot = share / 2 / PASSES;
   const t0 = now();
   work();
   const cold = now() - t0;
@@ -77,16 +83,17 @@ function warmUp(
   do {
     work();
     runs++;
-  } while (runs < MAX_REPS && now() - w0 < slot);
+  } while (runs < MAX_REPS && now() - w0 < share / 2);
   const warm = now() - w0;
   const each = warm / runs;
   const reps = each > 0 ? Math.min(MAX_REPS, Math.max(1, Math.floor(slot / each))) : 1;
   return { work, units, cap, cold, each, reps, used: cold + warm, passes: [] };
 }
 
-/** One timed pass, unless it would take the unit past its `cap` (a slow device): then the warm-up's mean stands in. */
+/** One timed pass; after the first, only if it would not take the unit past its `cap` (a slow device). */
 function pass(now: () => number, p: Probe): void {
-  if (p.passes.length >= PASSES || p.used + p.reps * p.each > p.cap) return;
+  if (p.passes.length >= PASSES) return;
+  if (p.passes.length > 0 && p.used + p.reps * p.each > p.cap) return;
   const s = now();
   for (let i = 0; i < p.reps; i++) p.work();
   const took = now() - s;
@@ -124,15 +131,15 @@ export function runBenchmark(a: BenchmarkArgs): Benchmark {
   const cap = CAP_BUDGETS * budget;
   const t0 = now();
 
-  const pillarRange = at(731);
+  const pillarRange = at(PILLAR_DAYS);
   const pillarSegs = [{ from: pillarRange.start, to: pillarRange.end, offset_s: 8 * 3600 }];
   const sunRange = at(120);
   const angleRange = at(120);
   const probes = [
-    warmUp(now, budget * 0.25, cap * 0.25, walkSegments(731), () =>
+    warmUp(now, budget * 0.35, cap * 0.35, walkSegments(PILLAR_DAYS), () =>
       pillarSegments({ range: pillarRange, segs: pillarSegs, school: COMMON }),
     ),
-    warmUp(now, budget * 0.4, cap * 0.4, sunDayUnits(120, 'dawn_or_dusk'), () =>
+    warmUp(now, budget * 0.35, cap * 0.35, sunDayUnits(120, 'dawn_or_dusk'), () =>
       sunStateIntervals({
         ...PLACE,
         range: sunRange,
@@ -142,7 +149,7 @@ export function runBenchmark(a: BenchmarkArgs): Benchmark {
         marginMin: 0,
       }),
     ),
-    warmUp(now, budget * 0.35, cap * 0.35, 2 * ascMcSolves(120) + moonSolves(120), () => {
+    warmUp(now, budget * 0.3, cap * 0.3, 2 * ascMcSolves(120) + moonSolves(120), () => {
       for (const body of ['asc', 'mc'] as const)
         signIntervals({ body, sign: 3, ...PLACE, range: angleRange, marginDeg: 0 });
       moonSignIntervals({ sign: 3, range: angleRange, marginDeg: 0 });

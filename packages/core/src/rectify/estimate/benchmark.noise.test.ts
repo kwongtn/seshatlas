@@ -23,8 +23,8 @@ const sim = vi.hoisted(() => ({
   slow: 1,
   spells: [] as { from: number; to: number; factor: number }[],
   jitter: (): number => 1,
-  cost: { pillar: 0.5, sun: 14, angle: 0.6 } as Record<string, number>,
-  cold: { pillar: 3, sun: 9, angle: 6 } as Record<string, number>,
+  cost: { pillar: 2.6, sun: 14, angle: 0.6 } as Record<string, number>,
+  cold: { pillar: 9, sun: 9, angle: 6 } as Record<string, number>,
   call(kind: string): never[] {
     const first = !sim.seen.has(kind);
     sim.seen.add(kind);
@@ -96,11 +96,11 @@ describe('runBenchmark on a noisy machine (virtual clock, seeded busy spells)', 
   const keys = ['pillar_segment_us', 'sun_day_us', 'angle_solve_us'] as const;
 
   it('leaves the cold start out of the unit costs and reports it as startup_ms', () => {
-    // Per-call costs 0.5 / 14 / 3 x 0.6 ms: the cost of a unit is the warm run, never the cold one that also built the tables.
-    expect(clean.costs.pillar_segment_us).toBeCloseTo((0.5 * 1000) / 9551, 2);
+    // Per-call costs 2.6 / 14 / 3 x 0.6 ms: the cost of a unit is the warm run, never the cold one that also built the tables.
+    expect(clean.costs.pillar_segment_us).toBeCloseTo((2.6 * 1000) / 47_716, 2);
     expect(clean.costs.sun_day_us).toBeCloseTo((14 * 1000) / 240, 0);
     expect(clean.costs.angle_solve_us).toBeCloseTo((3 * 0.6 * 1000) / 600, 0);
-    expect(clean.costs.startup_ms).toBeCloseTo(3 + 9 + 6, 0);
+    expect(clean.costs.startup_ms).toBeCloseTo(9 + 9 + 6, 0);
   });
 
   it('stays within a quarter of the quiet costs in at least 19 of 20 noisy runs, and the narrow case stays auto', () => {
@@ -123,7 +123,7 @@ describe('runBenchmark on a noisy machine (virtual clock, seeded busy spells)', 
       expect(d).toBeGreaterThan(BENCHMARK_BUDGET_MS * 0.5);
       expect(d).toBeLessThan(2.2 * BENCHMARK_BUDGET_MS);
     }
-    // Slow: the cap stops the passes, so the wait grows by a run or two, not six times.
-    expect(bench(null, 6).duration_ms).toBeLessThan(2.4 * BENCHMARK_BUDGET_MS);
+    // Slow: the cap stops the passes after the first, so the wait grows by a run or two, not six times.
+    expect(bench(null, 6).duration_ms).toBeLessThan(2.8 * BENCHMARK_BUDGET_MS);
   });
 });
