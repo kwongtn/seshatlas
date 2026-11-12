@@ -21,6 +21,7 @@ import type enRectify from './en/rectify.js';
 import type enRectifyAdopt from './en/rectify-adopt.js';
 import type enRectifyCandidates from './en/rectify-candidates.js';
 import type enRectifyCompare from './en/rectify-compare.js';
+import type enRectifyEvents from './en/rectify-events.js';
 import type enRectifyQuestions from './en/rectify-questions.js';
 import type enRectifyReview from './en/rectify-review.js';
 import type enRectifyRun from './en/rectify-run.js';
@@ -67,6 +68,7 @@ export type MessageKey =
   | keyof typeof enRectifyReview
   | keyof typeof enRectifyAdopt
   | keyof typeof enRectifyCompare
+  | keyof typeof enRectifyEvents
   | keyof typeof enRectifySoft;
 
 const zhCN: Record<keyof typeof en, string> = {
@@ -113,6 +115,9 @@ export const LAZY_AREAS = {
   // Added by C1 (MRE.7): the compare view's own area, loaded by the component (the contract's nine areas had no room for it).
   rectifyCompare: () =>
     Promise.all([import('./en/rectify-compare.js'), import('./zh-CN/rectify-compare.js')]),
+  // Added by B1 (MRE.6): the Life events step, loaded by its route and by the Questions step (its link).
+  rectifyEvents: () =>
+    Promise.all([import('./en/rectify-events.js'), import('./zh-CN/rectify-events.js')]),
 };
 export type LazyArea = keyof typeof LAZY_AREAS;
 
@@ -137,6 +142,7 @@ const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
     '!./zh-TW/rectify-adopt.ts',
     '!./zh-TW/rectify-soft.ts',
     '!./zh-TW/rectify-compare.ts',
+    '!./zh-TW/rectify-events.ts',
   ],
   {
     import: 'default',
@@ -163,6 +169,7 @@ export const LAZY_ZH_TW: Partial<
   rectifyAdopt: () => import('./zh-TW/rectify-adopt.js'),
   rectifySoft: () => import('./zh-TW/rectify-soft.js'),
   rectifyCompare: () => import('./zh-TW/rectify-compare.js'),
+  rectifyEvents: () => import('./zh-TW/rectify-events.js'),
 };
 export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
 

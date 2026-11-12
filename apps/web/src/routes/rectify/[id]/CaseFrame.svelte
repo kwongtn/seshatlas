@@ -49,6 +49,7 @@
   const ROUTES = {
     setup: '/rectify/[id]/setup',
     questions: '/rectify/[id]/questions',
+    events: '/rectify/[id]/events',
     candidates: '/rectify/[id]/candidates',
     review: '/rectify/[id]/review',
   } as const;

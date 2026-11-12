@@ -63,6 +63,7 @@ export default {
   'rectify.shell.loadFailed': 'This case could not be opened.',
   'rectify.tab.setup': 'Set-up',
   'rectify.tab.questions': 'Questions',
+  'rectify.tab.events': 'Life events',
   'rectify.tab.candidates': 'Candidates',
   'rectify.tab.review': 'Review',
 

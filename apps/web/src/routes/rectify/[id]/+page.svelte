@@ -24,9 +24,11 @@
         ? resolve('/rectify/[id]/setup', { id })
         : screen === 'questions'
           ? resolve('/rectify/[id]/questions', { id })
-          : screen === 'candidates'
-            ? resolve('/rectify/[id]/candidates', { id })
-            : resolve('/rectify/[id]/review', { id });
+          : screen === 'events'
+            ? resolve('/rectify/[id]/events', { id })
+            : screen === 'candidates'
+              ? resolve('/rectify/[id]/candidates', { id })
+              : resolve('/rectify/[id]/review', { id });
     void goto(to, { replaceState: true });
   });
 </script>

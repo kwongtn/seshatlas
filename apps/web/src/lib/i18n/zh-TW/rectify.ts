@@ -48,6 +48,7 @@ export default {
   'rectify.shell.loadFailed': '無法開啟此案例。',
   'rectify.tab.setup': '設定',
   'rectify.tab.questions': '問題',
+  'rectify.tab.events': '人生事件',
   'rectify.tab.candidates': '候選時間窗',
   'rectify.tab.review': '複核',
   'rectify.estimate.none': '暫無預計耗時。',

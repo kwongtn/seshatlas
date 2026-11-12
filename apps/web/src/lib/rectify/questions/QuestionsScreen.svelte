@@ -15,6 +15,7 @@
   import Skeleton from '../../components/Skeleton.svelte';
   import { i18n, t } from '../../i18n/index.svelte.js';
   import { type CaseStore, useCaseStore } from '../case/store.svelte.js';
+  import { eventKindsOf } from '../events/events.js';
   import { type RunStore, useRunStore } from '../run/run.svelte.js';
   import Meter from '../shared/Meter.svelte';
   import LowInputNote from './LowInputNote.svelte';
@@ -170,6 +171,10 @@
         </section>
       {/if}
 
+      {#if eventKindsOf(pack).length > 0}
+        <p><a class="link" href={resolve('/rectify/[id]/events', { id: store.id })}>{t('rectify.ev.link')}</a></p>
+      {/if}
+
       {#if documents.length > 0}
         <section class="part" aria-labelledby="records-h">
           <h2 id="records-h" tabindex="-1" bind:this={records}>{t('rectify.q.records.title')}</h2>
@@ -226,5 +231,9 @@
     text-align: start;
     text-decoration: underline;
     cursor: pointer;
+  }
+  a.link {
+    display: inline-flex;
+    align-items: center;
   }
 </style>

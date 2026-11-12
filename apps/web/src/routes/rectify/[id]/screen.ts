@@ -3,7 +3,7 @@
 // which sign-out already clears.
 import { readJson, writeJson } from '#lib/storage.js';
 
-export const SCREENS = ['setup', 'questions', 'candidates', 'review'] as const;
+export const SCREENS = ['setup', 'questions', 'events', 'candidates', 'review'] as const;
 export type Screen = (typeof SCREENS)[number];
 
 const key = (id: string) => `recent:rectify-screen:${id}`;

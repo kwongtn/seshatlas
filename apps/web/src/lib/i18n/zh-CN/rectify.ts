@@ -53,6 +53,7 @@ export default {
   'rectify.shell.loadFailed': '无法打开此案例。',
   'rectify.tab.setup': '设置',
   'rectify.tab.questions': '问题',
+  'rectify.tab.events': '人生事件',
   'rectify.tab.candidates': '候选时间窗',
   'rectify.tab.review': '复核',
 
