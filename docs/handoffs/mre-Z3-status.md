@@ -16,9 +16,13 @@ Done 2026-11-12 (Z3 started it and died twice on API 502; Z3b judged its tree, f
 
 ## Findings for others (no contract change)
 1. e2e flake, T1 and T2: the auto level needs `high_ms < 1000`; the benchmark is taken once and cold, and under load the narrow e2e cases came out at 1 to 2 s, so the run waits for a press and specs that do not press time out. Fix in the specs: call `pressRunIfAsked` (`harness/mre-flow.ts`) in `openCandidates` (`harness/mre-t2.ts:95`), the meter polls of `mre-review.spec.ts` (line 105), `mre-resume.spec.ts` and `searched` in `mre-a11y.spec.ts`. For the owner: the same happens to a person on a phone or a busy laptop, who then presses Run for a case that takes tens of milliseconds; `high` is 8 to 13x the point for such cases (the question phase's upper bound), which is why the line is crossed so easily. A decision for E7 and the owner, not made here.
+
+   Update (DOC2, 2026-11-12): fixed by EF. The four specs call `pressRunIfAsked` (`0259f6f`), and the benchmark is steadier, so narrow cases come out `auto` (`176bd5f`, `66501a7`). The auto threshold itself is still the owner's (MRE-27).
 2. The hard estimate is 2 to 4 times too high after a pruning answer: `phases.ts` `ANSWERED_HULL_SHARE` 0.3, the real hull after a year pillar is about one year (5% of 20 y, 1.7% of 60 y). Safe side, but it is why 5 to 7 of 16 cases fall under `low`. E7's constant; not changed.
 3. The whole span with no answers takes 8 to 17 s (plan aimed at under 10 s); the `confirm` level and its warning already apply.
 4. No screen starts the soft stage (`run.svelte.ts` prices and runs stage `hard` only; `SoftToggle` and `SoftPanel` are mounted). The pilot below is hard-fact narrowing only. The server route and the engine do run it.
+
+   Update (DOC2, 2026-11-12): fixed by SW (`5145c58`). The run store plans, prices and runs the soft stage after the hard stage, with its own Run and Cancel, and `SoftPanel` reads that result. The pilot still asks for hard-fact narrowing only.
 5. 八字 soft cost per unit grows with the window count (534, 692, 1129 solves at 6, 31, 121 windows): SO4 may want a look; the estimate uses 1100.
 
 ## Pilot on your own case (hard-fact narrowing)

@@ -2,9 +2,11 @@
 
 Index only. Each brief's facts (what exists, what is deferred, numbers, open questions) are in its own status file, not repeated here. Written 2026-11-12 by brief DOC (`docs/handoffs/mre-contracts.md` section 10, W9); **closing docs by brief Z4, 2026-11-12** (waves W10 and W11 landed; the one open gate is a green `corepack pnpm check` on a quiet machine, see Open items). Commit hashes are the code commit of each brief; see `git log --grep MRE` for the rest.
 
+**Updated by DOC2, 2026-11-12:** rows for SW, EF and RG (section "After the close") and the open items they leave. The soft stage is started from the Run panel (SW), and the e2e flake of Z3 finding 1 is fixed (EF).
+
 **Read first:** the plan `docs/ideas/mre-reverse-engineer.md`; the contract `docs/handoffs/mre-contracts.md` (binding; section 15 holds the decisions after W3 and W7); the ADRs `docs/adr/0101-mre-contract.md` to `0113-*` (0112 is Z1's security review; 0113 is E7's question-phase cache); the SPEC change proposal `docs/handoffs/mre-spec-proposal.md` (not applied: SPEC.md and README.md are not edited for MRE).
 
-**Owner questions (final list at close):** `docs/OPEN-QUESTIONS.md`, section "MRE (Reverse engineer)", MRE-1 to MRE-31. **Wording:** `docs/WORDING-REVIEW.md`, section "MRE (Reverse engineer)".
+**Owner questions (final list at close):** `docs/OPEN-QUESTIONS.md`, section "MRE (Reverse engineer)", MRE-1 to MRE-35 (MRE-32 to MRE-35 added by DOC2 from the SW, EF and RG status files). **Wording:** `docs/WORDING-REVIEW.md`, section "MRE (Reverse engineer)".
 
 ## Briefs and their status files
 
@@ -129,6 +131,14 @@ Status = landed (code committed, status file present) unless noted.
 | Z3b | finish and verify Z3 after two API failures | [mre-Z3b-status.md](mre-Z3b-status.md) | bfb9394, c384550 |
 | Z4 | close: X1 status, DS1 committed, this index and the owner list | [mre-Z4-status.md](mre-Z4-status.md) | this commit |
 
+### After the close: SW, EF, RG (indexed by DOC2)
+| Brief | Scope | Status file | Code commit |
+|---|---|---|---|
+| SW | soft stage in the Run flow: planned, priced and run after the hard stage, with its own Run and Cancel (closes Z3 finding 4) | [mre-SW-status.md](mre-SW-status.md) | 5145c58 |
+| EF | benchmark steadier, so narrow cases start by themselves; specs press Run when asked (closes Z3 finding 1) | [mre-EF-status.md](mre-EF-status.md) | 176bd5f, 66501a7, 0259f6f |
+| RG | regression sweep of the older e2e specs: 14 stale expectations updated for MRE, 7 load or timing failures listed untouched | [mre-RG-status.md](mre-RG-status.md) | 9b68dbc, fd895f0 |
+| DOC2 | this index, open questions MRE-32 to MRE-35, the Z3 updates | [mre-DOC2-status.md](mre-DOC2-status.md) | this commit |
+
 ## Routes for the MU matrix (22)
 
 Multi-user (MU) comes after M9 (decision 27 d). Every route below is in `apps/server/src/rectify/*.ts`, spread into the app by `rectify/routes.ts` (`rectifyHandlers`, `app.ts`). All are cookie session only (`auth: 'session'`); none is reachable with a bearer token or through MCP (X1 test P10 keeps that true). Routes that touch a person's data take `uid(req)`; `tz-segments` takes no user data. Case routes read cases only through `ownCase` (`user_id = ?`, `NOT_FOUND` otherwise). Job ids are scoped the same way. Routes marked "no case" do not read a case.
@@ -168,11 +178,11 @@ Shared tables (`rectification_cases`, `rectification_case_revisions`, migration 
 - **Commit trailer (MRE-29).** The contract (11.13, 15.3) says `Co-Authored-By: Claude Code`; AGENT-RULES says the line of the agent's own attribution instructions. Most MRE commits carry Claude Code; some carry Claude Haiku 5.5 or Claude Sonnet 5.5 (`git log --format='%h %(trailers:key=Co-Authored-By,valueonly)'`). Commits are not amended. The owner decides the rule for later work.
 - **Contract changes from the status files** that DOC could check: `UnitCounts` question fields (E7), `AdoptUndoResult` type (A2), `planDerive` `serves` (R4) and `worker: { format: 'es' }` in `apps/web/vite.config.ts` (R1) are all in the code. The section 3 and 7 wording notes of E1, E2b, E3, K0, K3 and Z3 are in the contract. Still missing: contract section 10 has no E1b entry (DS1 open point; E1b is in `60bfcce`).
 - **Measured (Z3):** hard phase, estimator bars and the soft-unit costs are in `mre-Z3-numbers.md`, from one Apple M5 under load. Not run: Firefox (MRE-5), a real phone, the Docker image smoke, a screen reader.
-- **e2e flake, not fixed (Z3 finding 1).** The run panel waits for a press when the estimate's high end is over 1 s; only `e2e/harness/mre-flow.ts` calls `pressRunIfAsked`. The specs named in `mre-Z3-status.md` (`mre-t2.ts` `openCandidates`, the meter polls of `mre-review.spec.ts`, `mre-resume.spec.ts`, `searched` in `mre-a11y.spec.ts`) still do not press. Fix by an e2e owner; it is not in `corepack pnpm check`.
+- **e2e flake, fixed by EF (Z3 finding 1).** The run panel waits for a press when the estimate's high end is over 1 s; before EF only `e2e/harness/mre-flow.ts` called `pressRunIfAsked`. The specs named in `mre-Z3-status.md` (`mre-t2.ts` `openCandidates`, the meter polls of `mre-review.spec.ts`, `mre-resume.spec.ts`, `searched` in `mre-a11y.spec.ts`) did not press before EF (`0259f6f`), which made them press when asked. The auto threshold stays open (MRE-27). The e2e run is not part of `corepack pnpm check`.
 - **ADR-0107 wording (F6).** It may still say the server zone cover is exactly `effectiveRange`; the code (`tz.ts`, F6) covers the padded span like the browser. Doc fix, not made here.
 - **Cast kept in M7 code (F4).** `apps/web/src/lib/charts/payload.ts` still casts `as unknown as ZiweiPayload` (and two more). The compare path now builds the full payload, so the flow gap is closed, but the cast would hide a new gap again.
 - **Z1 findings not fixed (ADR-0112 has the reasons).** Soft windows are bounded in count and span, not in width (contained by the worker heap and `max_job_seconds`). The request log holds the answer key of an undo (fix in the shared logger). The mirror export reads all users' cases: MU must scope it. The learners' route cache (MRE-22).
-- **Z3 estimator notes.** `ANSWERED_HULL_SHARE` (E7) makes the hard estimate 2 to 4 times too high after a pruning answer (safe side). The 八字 soft cost grows with the window count (SO4). No screen starts the soft stage yet; the pilot is hard-fact narrowing only.
+- **Z3 estimator notes.** `ANSWERED_HULL_SHARE` (E7) makes the hard estimate 2 to 4 times too high after a pruning answer (safe side). The 八字 soft cost grows with the window count (SO4). The soft stage is started from the Run panel after the hard stage (SW, `5145c58`); the pilot is still hard-fact narrowing only.
 - **Closed by F6:** F2's open point (the server's zone set covered only `effectiveRange`).
 - **Owner-only checks still open:** the pilot in `mre-Z3-status.md` (MRE-6), SPEC edits SE1 to SE6 (MRE-1), the wording review (MRE-3).
 - **SO3 conventions** (one chart per 时辰, the cap counts new charts, flow year on the 农历 or 立春 school) are in `mre-SO3-status.md` and not in ADR-0110. Read that file before changing soft scoring.
