@@ -14,7 +14,9 @@ port?.on('message', async (m: { type: string; job: string; input?: { mode?: stri
       break;
     case 'hog': {
       const keep: number[][] = [];
-      for (;;) keep.push(Array.from({ length: 1_000_000 }, (_, i) => i));
+      // No JS callback per element: a hot callback gets a concurrent Maglev compile, and when that background thread allocates at the
+      // heap limit V8 aborts the whole process (SIGABRT, seen once in `check`) instead of ending just this worker.
+      for (;;) keep.push(new Array<number>(1_000_000).fill(0));
     }
     case 'exit':
       process.exit(3);
