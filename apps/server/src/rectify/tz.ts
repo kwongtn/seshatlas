@@ -8,9 +8,13 @@ import {
   type CaseSettings,
   type DeriveInput,
   effectiveRange,
+  TZ_PAD_DAYS,
   type TzSet,
   tzSetHash,
 } from '@seshatlas/core';
+
+const DAY = 86_400_000;
+const isoDay = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
 /** `TzSource.data_version`: the ICU and tz database versions of this process, or null when Node does not say (at most 40 characters). */
 export function tzDataVersion(): string | null {
@@ -20,15 +24,20 @@ export function tzDataVersion(): string | null {
 }
 
 /**
- * The zone data of every place of the case, over the padded search range `effectiveRange` returns: the engine refuses zone data that
- * does not cover it (`INPUT_INVALID`, `tz_coverage`), so the cover is exactly that range, not the bare case range. No search range (or no
- * place) gives empty places and nothing to cover. Throws `RectifyRangeError` for a range outside the span, like `effectiveRange`.
+ * The zone data of every place of the case, padded like the browser runner pads it (`resolveTz`): whole days from `TZ_PAD_DAYS` before the
+ * search range `effectiveRange` returns to `TZ_PAD_DAYS` after it, which is also what `GET /api/rectify/tz-segments` serves for those dates. A
+ * window near the edge of the range then gets the same civil-time variants on both runners. The engine refuses zone data that does not cover
+ * the range (`INPUT_INVALID`, `tz_coverage`); the pad only adds look-around. No search range (or no place) gives empty places and nothing
+ * to cover. Throws `RectifyRangeError` for a range outside the span, like `effectiveRange`.
  */
 export function serverTzSet(settings: CaseSettings, answers: AnswersMap): TzSet {
   const cover = effectiveRange(settings, answers);
   const places: TzSet['places'] = {};
-  if (cover && cover.end > cover.start)
-    for (const p of settings.places) places[p.id] = buildTzSegments(p.tz, cover.start, cover.end);
+  if (cover && cover.end > cover.start) {
+    const from = Date.parse(isoDay(cover.start - TZ_PAD_DAYS * DAY));
+    const to = Date.parse(isoDay(cover.end + TZ_PAD_DAYS * DAY)) + DAY; // the last date is included
+    for (const p of settings.places) places[p.id] = buildTzSegments(p.tz, from, to);
+  }
   const data_version = tzDataVersion();
   return {
     source: { kind: 'server', ...(data_version ? { data_version } : {}), hash: tzSetHash(places) },
