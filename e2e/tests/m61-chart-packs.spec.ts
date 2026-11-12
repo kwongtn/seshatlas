@@ -64,6 +64,7 @@ test('Settings > Packs: the chart adapters are listed with their schools and pre
     BAZI,
     'Appearance', // the chart styles (M7.7): chosen per picture family in Settings > Charts, so no "Use this one"
     'I Ching',
+    'Reverse engineer: default questions', // MRE: two built-in packs under one adapter, titled by the first
     WESTERN,
     ZIWEI,
   ]);
@@ -80,7 +81,11 @@ test('Settings > Packs: the chart adapters are listed with their schools and pre
   // Languages are names, not codes; built-ins have nothing to choose.
   await expect(row(page, ZIWEI)).toContainText(/Languages: .*Chinese/);
   await expect(row(page, ZIWEI)).not.toContainText('zh-CN');
-  await expect(list.getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
+  // Since MRE the two built-in Reverse engineer packs are the one thing to choose: the default is in use, the soft pack offers the button.
+  await expect(list.getByRole('button', { name: /^Use this one/ })).toHaveCount(1);
+  await expect(
+    list.getByRole('button', { name: 'Use this one: Reverse engineer: with soft techniques' }),
+  ).toHaveCount(1);
   await expect(list).toContainText(
     'Chart data packs let you replace star tables, schools, aspects and orbs',
   );
@@ -293,9 +298,10 @@ test.describe('a hostile chart-data pack', () => {
         '/api/packs',
       );
       expect(JSON.stringify(installed)).not.toContain(folder.replace('-data-', '-'));
-      await expect(methods(page).getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
-      // I Ching, 紫微, 八字 and western, and the three built-in chart styles (M7.7).
-      await expect(methods(page).getByRole('listitem')).toHaveCount(7);
+      // Only the soft Reverse engineer pack (MRE) offers a choice; the refused pack added none.
+      await expect(methods(page).getByRole('button', { name: /^Use this one/ })).toHaveCount(1);
+      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7) and the two Reverse engineer packs (MRE).
+      await expect(methods(page).getByRole('listitem')).toHaveCount(9);
     });
   }
 });
