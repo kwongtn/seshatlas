@@ -1,10 +1,10 @@
 # MRE status index (Reverse engineer, MRE.0 to MRE.7)
 
-Index only. Each brief's facts (what exists, what is deferred, numbers, open questions) are in its own status file, not repeated here. Written 2026-11-12 by brief DOC (`docs/handoffs/mre-contracts.md` section 10, W9). Commit hashes are the code commit of each brief; see `git log --grep MRE` for the rest.
+Index only. Each brief's facts (what exists, what is deferred, numbers, open questions) are in its own status file, not repeated here. Written 2026-11-12 by brief DOC (`docs/handoffs/mre-contracts.md` section 10, W9); **closing docs by brief Z4, 2026-11-12** (waves W10 and W11 landed; the one open gate is a green `corepack pnpm check` on a quiet machine, see Open items). Commit hashes are the code commit of each brief; see `git log --grep MRE` for the rest.
 
-**Read first:** the plan `docs/ideas/mre-reverse-engineer.md`; the contract `docs/handoffs/mre-contracts.md` (binding; section 15 holds the decisions after W3 and W7); the ADRs `docs/adr/0101-mre-contract.md` to `0113-*` (0112 is Z1's, not written yet); the SPEC change proposal `docs/handoffs/mre-spec-proposal.md` (not applied: SPEC.md and README.md are not edited for MRE).
+**Read first:** the plan `docs/ideas/mre-reverse-engineer.md`; the contract `docs/handoffs/mre-contracts.md` (binding; section 15 holds the decisions after W3 and W7); the ADRs `docs/adr/0101-mre-contract.md` to `0113-*` (0112 is Z1's security review; 0113 is E7's question-phase cache); the SPEC change proposal `docs/handoffs/mre-spec-proposal.md` (not applied: SPEC.md and README.md are not edited for MRE).
 
-**Owner questions:** `docs/OPEN-QUESTIONS.md`, section "MRE (Reverse engineer)". **Wording:** `docs/WORDING-REVIEW.md`, section "MRE (Reverse engineer)".
+**Owner questions (final list at close):** `docs/OPEN-QUESTIONS.md`, section "MRE (Reverse engineer)", MRE-1 to MRE-31. **Wording:** `docs/WORDING-REVIEW.md`, section "MRE (Reverse engineer)".
 
 ## Briefs and their status files
 
@@ -32,7 +32,7 @@ Status = landed (code committed, status file present) unless noted.
 | E5a | seeded golden synthetic people | [mre-E5a-status.md](mre-E5a-status.md) | 463c49f |
 | E5b | golden-case property tests | [mre-E5b-status.md](mre-E5b-status.md) | 657c8af |
 | E7 | question-phase cache; estimate counts it (ADR-0113) | [mre-E7-status.md](mre-E7-status.md) | e7ae833 |
-| X1 | boundary rules as tests (isomorphic, P1, P2, P7, P10) | [mre-X1-status.md](mre-X1-status.md) (**stale**, see below) | 774b1d3, wording fix 4717e5b |
+| X1 | boundary rules as tests (isomorphic, P1, P2, P7, P10); 11 of 11 green at close | [mre-X1-status.md](mre-X1-status.md) | 774b1d3, wording fix 4717e5b |
 
 ### MRE.2 Cases and storage
 | Brief | Scope | Status file | Code commit |
@@ -71,7 +71,9 @@ Status = landed (code committed, status file present) unless noted.
 | U4 | Questions screen | [mre-U4-status.md](mre-U4-status.md) | de6ce19 |
 | U5 | Candidates screen | [mre-U5-status.md](mre-U5-status.md) | c9550da |
 | U6 | Review screen (answers, live diff, audit column) | [mre-U6-status.md](mre-U6-status.md) | 5a47098 |
-| T1, T1b, T2 | e2e flow, runners, adopt, privacy, accessibility | **not landed** (W9 siblings of DOC; only scratch specs in `e2e/tests/`) | - |
+| T1 | e2e flow, review, resume | [mre-T1-status.md](mre-T1-status.md) | 8fa4cce |
+| T1b | e2e runners (warning, cancel, compute switch, lost worker, parity) | [mre-T1b-status.md](mre-T1b-status.md) | 3014fce |
+| T2 | e2e adopt, privacy, accessibility (WebKit added later) | [mre-T2-status.md](mre-T2-status.md) | 9b6ecb5, 6d2d75b |
 
 ### MRE.4 Question packs
 | Brief | Scope | Status file | Code commit |
@@ -107,11 +109,25 @@ Status = landed (code committed, status file present) unless noted.
 |---|---|---|
 | Architect: contract, SPEC proposal, shared types, ADR-0101 | `mre-contracts.md`, `mre-spec-proposal.md` (no brief file) | ef51eca, f8916a3, 1c2d2c3 |
 | Contract additions to `types.ts` and `api.ts` between waves (W3, W5, W6, W7, W8) | section 15 of the contract | 7c8306c, 4a00345, 902a6c1, 25f306c, ce0988f |
-| DS1 (docs sync after W3) | [mre-DS1-status.md](mre-DS1-status.md) (**not committed**) | 2f8f0c1 |
+| DS1 (docs sync after W3) | [mre-DS1-status.md](mre-DS1-status.md) (committed by Z4) | 2f8f0c1 (contract), Z4 close (status) |
 | DS2 (contract wording after W7) | [mre-DS2-status.md](mre-DS2-status.md) | 0b3df24, ec6a5c8 |
-| DOC (this index, wording review, open questions) | [mre-DOC-status.md](mre-DOC-status.md) | this commit |
+| DOC (this index, wording review, open questions) | [mre-DOC-status.md](mre-DOC-status.md) | 28ccb28 |
 
-Not started: Z1 (security and privacy review, ADR-0112), Z2 (accessibility sweep), Z3 (measured numbers), Z4 (closing status). Waves W10 and W11 of the contract.
+### Fixes after W9, and waves W10 and W11 (closing)
+| Brief | Scope | Status file | Code commit |
+|---|---|---|---|
+| F1 | Adopt result survives a case reload (T2 findings 1, 2) | [mre-F1-status.md](mre-F1-status.md) | 55d5bc9 |
+| F2 | tz-segments accepts the padded span (whole-span search) | [mre-F2-status.md](mre-F2-status.md) | 5174551 |
+| F3 | accessible names contain the visible text (T2 finding 4) | [mre-F3-status.md](mre-F3-status.md) | db1594c |
+| F4 | compare view builds the chart flow (T2 finding 5) | [mre-F4-status.md](mre-F4-status.md) | e00ac06 |
+| F5 | question budget follows the measured costs (`QUESTION_BUDGET_MS`) | [mre-F5-status.md](mre-F5-status.md) | d94e8bb |
+| F6 | server zone data padded like the browser (closes F2's open point) | [mre-F6-status.md](mre-F6-status.md) | 623fc02 |
+| Z1 | security and privacy review; three fixes; ADR-0112 | [mre-Z1-status.md](mre-Z1-status.md) | 88a075f |
+| Z2 | accessibility sweep of `/rectify` (reflow, focus, names) | [mre-Z2-status.md](mre-Z2-status.md) | 37e8bdc |
+| Z2b | retry of Z2: shared Dialog and ScrollRegion at narrow width; a11y matrix | [mre-Z2b-status.md](mre-Z2b-status.md) | 4c1f5fd, 8c06cb6 |
+| Z3 | pilot instructions and measured numbers (no ADR) | [mre-Z3-status.md](mre-Z3-status.md), [mre-Z3-numbers.md](mre-Z3-numbers.md) | bfb9394 (estimate retune), c384550 (numbers) |
+| Z3b | finish and verify Z3 after two API failures | [mre-Z3b-status.md](mre-Z3b-status.md) | bfb9394, c384550 |
+| Z4 | close: X1 status, DS1 committed, this index and the owner list | [mre-Z4-status.md](mre-Z4-status.md) | this commit |
 
 ## Routes for the MU matrix (22)
 
@@ -146,9 +162,17 @@ Shared tables (`rectification_cases`, `rectification_case_revisions`, migration 
 
 ## Open items in the status files (for the orchestrator)
 
-- **X1 status is stale.** It says "BLOCKED: not committed" and 59 P2 findings. The test is committed (774b1d3), the wording was fixed (4717e5b), and `packages/core/src/rectify/boundary.test.ts` passes 11 of 11 as checked by DOC on 2026-11-12. Its owner should update the file.
-- **Commit trailer.** The contract (section 11.13, decision 15.3) says `Co-Authored-By: Claude Code <noreply@anthropic.com>`. AGENT-RULES says to use the line of the agent's own attribution instructions, and U8 raised the same question. Commits differ across briefs; the orchestrator decides.
-- **DS1 status file is not committed** (`docs/handoffs/mre-DS1-status.md`, untracked). Its contract edit is in 2f8f0c1.
-- **Contract changes from the status files** that DOC could check: `UnitCounts` question fields (E7), `AdoptUndoResult` type (A2), `planDerive` `serves` (R4) and `worker: { format: 'es' }` in `apps/web/vite.config.ts` (R1) are all in the code. The section 3 and 7 wording notes of E1, E2b, E3, K0 and K3 are in the contract.
-- **Not measured yet:** the real hard-phase time at 20 and 60 years, and the soft-unit cost (Z3). The constants in `estimate/` and `E7`'s question cost are one machine's (E7 status).
+- **`corepack pnpm check` is not green on a busy machine (Z4).** Three full runs failed on different timing-sensitive tests (MRE: `rectify/derive` gates, `rectify/mirror` timeout, `rectify/estimate/reference` 90% bar; and M5 `composer.test.ts`, server `attachments`, `auth`, `mirror/import`, `oauth/review-k`). Each file passes alone. The owners of R2b, R3, D3 should make the timing tests load-proof (no default 20 s timeout on real work, no assumption that a cold benchmark is fast). No test was weakened.
+- **X1 resolved.** Committed (774b1d3, 4717e5b); 11 of 11 at close. Its status file is updated.
+- **DS1 committed** by the Z4 close (its contract edit is 2f8f0c1).
+- **Commit trailer (MRE-29).** The contract (11.13, 15.3) says `Co-Authored-By: Claude Code`; AGENT-RULES says the line of the agent's own attribution instructions. Most MRE commits carry Claude Code; some carry Claude Haiku 5.5 or Claude Sonnet 5.5 (`git log --format='%h %(trailers:key=Co-Authored-By,valueonly)'`). Commits are not amended. The owner decides the rule for later work.
+- **Contract changes from the status files** that DOC could check: `UnitCounts` question fields (E7), `AdoptUndoResult` type (A2), `planDerive` `serves` (R4) and `worker: { format: 'es' }` in `apps/web/vite.config.ts` (R1) are all in the code. The section 3 and 7 wording notes of E1, E2b, E3, K0, K3 and Z3 are in the contract. Still missing: contract section 10 has no E1b entry (DS1 open point; E1b is in `60bfcce`).
+- **Measured (Z3):** hard phase, estimator bars and the soft-unit costs are in `mre-Z3-numbers.md`, from one Apple M5 under load. Not run: Firefox (MRE-5), a real phone, the Docker image smoke, a screen reader.
+- **e2e flake, not fixed (Z3 finding 1).** The run panel waits for a press when the estimate's high end is over 1 s; only `e2e/harness/mre-flow.ts` calls `pressRunIfAsked`. The specs named in `mre-Z3-status.md` (`mre-t2.ts` `openCandidates`, the meter polls of `mre-review.spec.ts`, `mre-resume.spec.ts`, `searched` in `mre-a11y.spec.ts`) still do not press. Fix by an e2e owner; it is not in `corepack pnpm check`.
+- **ADR-0107 wording (F6).** It may still say the server zone cover is exactly `effectiveRange`; the code (`tz.ts`, F6) covers the padded span like the browser. Doc fix, not made here.
+- **Cast kept in M7 code (F4).** `apps/web/src/lib/charts/payload.ts` still casts `as unknown as ZiweiPayload` (and two more). The compare path now builds the full payload, so the flow gap is closed, but the cast would hide a new gap again.
+- **Z1 findings not fixed (ADR-0112 has the reasons).** Soft windows are bounded in count and span, not in width (contained by the worker heap and `max_job_seconds`). The request log holds the answer key of an undo (fix in the shared logger). The mirror export reads all users' cases: MU must scope it. The learners' route cache (MRE-22).
+- **Z3 estimator notes.** `ANSWERED_HULL_SHARE` (E7) makes the hard estimate 2 to 4 times too high after a pruning answer (safe side). The 八字 soft cost grows with the window count (SO4). No screen starts the soft stage yet; the pilot is hard-fact narrowing only.
+- **Closed by F6:** F2's open point (the server's zone set covered only `effectiveRange`).
+- **Owner-only checks still open:** the pilot in `mre-Z3-status.md` (MRE-6), SPEC edits SE1 to SE6 (MRE-1), the wording review (MRE-3).
 - **SO3 conventions** (one chart per 时辰, the cap counts new charts, flow year on the 农历 or 立春 school) are in `mre-SO3-status.md` and not in ADR-0110. Read that file before changing soft scoring.
