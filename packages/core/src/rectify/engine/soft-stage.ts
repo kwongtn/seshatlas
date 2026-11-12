@@ -11,7 +11,9 @@ import { normalize } from '../interval/index.js';
 import { measureOf, offsetAtFn } from '../questions/measure.js';
 import {
   CONTROL_SHIFTS_MIN,
+  foldOutcomes,
   holdoutStable,
+  type RuleOutcome,
   type ScoredEvent,
   type ScoreEnv,
   scoreWindow,
@@ -31,6 +33,7 @@ import type {
   AuditRow,
   DeriveInput,
   Interval,
+  RuleRef,
   RunHooks,
   SoftScore,
   TimeWindow,
@@ -44,6 +47,8 @@ export interface SoftStageResult {
   windows: TimeWindow[];
   audit: AuditRow[];
   charts: { made: number; skipped: number };
+  /** The rules tried in some window (`TimeWindow.support.held_rules` indexes it); absent when nothing was scored. */
+  rules?: RuleRef[];
 }
 
 type Support = NonNullable<TimeWindow['support']>;
@@ -99,7 +104,7 @@ export async function runSoftStage(
       : [];
   });
 
-  let result: Pick<SoftStageResult, 'windows' | 'charts'> = {
+  let result: Pick<SoftStageResult, 'windows' | 'charts' | 'rules'> = {
     windows: [...windows],
     charts: { made: 0, skipped: 0 },
   };
@@ -161,9 +166,12 @@ export async function runSoftStage(
     const pace = new Pacer(hooks);
     await pace.begin('soft', windows.length + copies.length);
     const supports: Support[] = [];
+    const outcomes: { variants: number; outcomes: RuleOutcome[] }[] = [];
     for (const [i, w] of windows.entries()) {
       const mine = own[i] ?? [];
-      const at = scoreWindow(env, w, mine);
+      const made: RuleOutcome[] = [];
+      outcomes.push({ variants: w.variants.length, outcomes: made });
+      const at = scoreWindow(env, w, mine, made);
       cells.push(at.cells);
       for (const [e, words] of at.inert.entries()) for (const word of words) inert[e]?.add(word);
       await pace.work(at.evaluations * RULE_COST_MS);
@@ -179,12 +187,18 @@ export async function runSoftStage(
     }
     await pace.begin('rank', 1);
     const stable = holdoutStable(cells);
+    const folded = foldOutcomes(env, outcomes);
     result = {
       windows: windows.map((w, i) => ({
         ...w,
-        support: { ...(supports[i] as Support), holdout_stable: stable[i] ?? null },
+        support: {
+          ...(supports[i] as Support),
+          holdout_stable: stable[i] ?? null,
+          ...(folded.windows[i] as (typeof folded.windows)[number]),
+        },
       })),
       charts,
+      rules: folded.rules,
     };
     await pace.end();
   }

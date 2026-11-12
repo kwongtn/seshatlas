@@ -247,6 +247,7 @@ export async function derive(
         offer_whole_span: false,
       },
       charts: out.charts,
+      ...(out.rules ? { rules: out.rules } : {}),
     };
   }
 

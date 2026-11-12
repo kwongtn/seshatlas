@@ -8,7 +8,9 @@ export {
   shiftedWindow,
 } from './control.js';
 export { HOLDOUT_DROP, HOLDOUT_MIN_EVENTS, holdoutStable } from './holdout.js';
+export { type FoldedRules, foldOutcomes, type RuleCount, ruleCounts } from './outcome.js';
 export {
+  type RuleOutcome,
   type ScoredEvent,
   type ScoreEnv,
   scoreWindow,

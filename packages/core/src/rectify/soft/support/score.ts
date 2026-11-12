@@ -65,6 +65,14 @@ export function softPredicates(
   return out;
 }
 
+/** What one rule did under one variant: the event (its place in the env), the technique and rule ids, and the count it gave. */
+export interface RuleOutcome {
+  readonly event: number;
+  readonly technique: string;
+  readonly rule: string;
+  readonly score: SoftScore;
+}
+
 export interface WindowScore {
   /** One count per event of the env, in its order. */
   readonly cells: SoftScore[];
@@ -77,11 +85,13 @@ export interface WindowScore {
 /**
  * The counts of every event over one window under the given variants. `window` need not be one the hard stage listed (the control
  * calls it with shifted copies). Throws `RangeError` where a kernel has no zone data for the window; the caller decides what that means.
+ * `outcomes`, when given, receives what each rule did under each variant (the by-product of the evaluation, nothing is solved twice).
  */
 export function scoreWindow(
   env: ScoreEnv,
   window: Interval,
   combos: readonly Combo[],
+  outcomes?: RuleOutcome[],
 ): WindowScore {
   const cells = env.events.map((): SoftScore => NO_SCORE);
   const inert = env.events.map(() => new Set<string>());
@@ -102,13 +112,27 @@ export function scoreWindow(
           const why = rule && t.tradition === 'western' ? westernInertReason(rule, ctx) : null;
           if (why) {
             inert[i]?.add(why);
+            outcomes?.push({
+              event: i,
+              technique: t.id,
+              rule: spec.rule as string,
+              score: NO_SCORE,
+            });
             continue;
           }
           try {
-            cells[i] = sumSoftScores([cells[i] ?? NO_SCORE, fn(ev.value, spec, ctx).score]);
+            const score = fn(ev.value, spec, ctx).score;
+            cells[i] = sumSoftScores([cells[i] ?? NO_SCORE, score]);
+            outcomes?.push({ event: i, technique: t.id, rule: spec.rule as string, score });
           } catch (e) {
             if (!(e instanceof PredicateError)) throw e;
             inert[i]?.add(e.code);
+            outcomes?.push({
+              event: i,
+              technique: t.id,
+              rule: spec.rule as string,
+              score: NO_SCORE,
+            });
           }
         }
       }

@@ -16,7 +16,9 @@ import {
   type PruneInput,
   Question,
   RUNNER_PROVIDES,
+  RuleRef,
   type SoftEvaluation,
+  TimeWindow,
   UnitCounts,
   WorkerEvent,
 } from './types.js';
@@ -167,5 +169,30 @@ describe('rectify types', () => {
     );
     expect(skipped.safeParse([{ id: 'pillar_year', cost_ms: -1, left_ms: 0 }]).success).toBe(false);
     expect(skipped.safeParse([{ id: 'Bad Id', cost_ms: 1, left_ms: 0 }]).success).toBe(false);
+  });
+  it('the per-rule outcome is optional and strict: older results parse, a stray field or a negative index does not (MRE.6 D)', () => {
+    const win = {
+      id: '1-2000',
+      start: 1,
+      end: 2000,
+      variants: [{ civil: 'tz', school: 'common', gender: 'female', place: null }],
+      local: [],
+      supported_by: [],
+    };
+    const support = { held: 1, tried: 2, control: [], holdout_stable: null };
+    const ok = (extra: object) =>
+      TimeWindow.safeParse({ ...win, support: { ...support, ...extra } }).success;
+    expect(ok({})).toBe(true);
+    expect(ok({ held_rules: [3], untried_rules: [0, 1] })).toBe(true);
+    expect(ok({ held_rules: [-1] })).toBe(false);
+    expect(ok({ untried_rules: [1.5] })).toBe(false);
+    expect(ok({ held: 1 })).toBe(true);
+    expect(ok({ bogus: 1 })).toBe(false);
+    const ref = { answer: 'marriage#2', technique: 'western_transit_angles', rule: 'r1' };
+    expect(RuleRef.safeParse(ref).success).toBe(true);
+    expect(RuleRef.safeParse({ ...ref, extra: 1 }).success).toBe(false);
+    expect(RuleRef.safeParse({ ...ref, rule: 'Bad Rule' }).success).toBe(false);
+    expect(DeriveResult.shape.rules.safeParse(undefined).success).toBe(true);
+    expect(DeriveResult.shape.rules.safeParse([ref]).success).toBe(true);
   });
 });

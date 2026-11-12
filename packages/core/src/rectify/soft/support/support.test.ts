@@ -5,14 +5,17 @@ import { buildTzSegments } from '../../civil/index.js';
 import { derive } from '../../engine/derive.js';
 import { DeriveError } from '../../engine/error.js';
 import { buildDeriveInput } from '../../engine/input.js';
+import { combosOf } from '../../engine/plan.js';
 import { runSoftStage } from '../../engine/soft-stage.js';
 import { degrade, goldenPack, goldenPeople } from '../../testing/golden.js';
+import { mulberry32 } from '../../testing/prng.js';
 import {
   type AnswerEntry,
   type AnswersMap,
   CaseSettings,
   type DeriveInput,
   DeriveResult,
+  EVENT_CATEGORIES,
   type Place,
   type Progress,
   type PruneInput,
@@ -21,10 +24,22 @@ import {
   type RunnerKind,
   type SoftEvaluation,
   type Technique,
-  type TimeWindow,
+  TimeWindow,
   type VariantKey,
 } from '../../types.js';
-import { CONTROL_SHIFTS_MIN, HOLDOUT_MIN_EVENTS, holdoutStable } from './index.js';
+import { NO_CHARTS } from '../ziwei/index.js';
+import {
+  CONTROL_SHIFTS_MIN,
+  foldOutcomes,
+  HOLDOUT_MIN_EVENTS,
+  holdoutStable,
+  type RuleOutcome,
+  ruleCounts,
+  type ScoreEnv,
+  scoreWindow,
+  shiftedWindow,
+  softPredicates,
+} from './index.js';
 
 const DAY = 86_400_000;
 const MIN = 60_000;
@@ -601,5 +616,239 @@ describe('hard and soft by type', () => {
     // @ts-expect-error a count cannot be handed to the prune path
     const prune: PruneInput = [soft];
     expect(prune).toHaveLength(1);
+  });
+});
+
+// ------------------------------------------------------------------------------------------------ which rules held (brief D)
+
+describe('the soft stage: which rules held', () => {
+  const rule = (id: string, angle: string) => ({
+    id,
+    event: 'marriage' as const,
+    significators: ['planet:saturn', `angle:${angle}`, 'aspect:conjunction'],
+    label: words,
+  });
+  // Saturn on the Ascendant holds at the window built for it; Saturn on the Descendant (the opposite point) does not.
+  const TWO = technique({ rules: [rule('r_asc', 'asc'), rule('r_dsc', 'dsc')] });
+  const dates = [iso(EVENT_DAY), iso(EVENT_DAY)];
+  const run = (windows: TimeWindow[] = [HIT, MISS]) =>
+    stage(inputOf({ techniques: [TWO], answers: events(...dates), windows }));
+  const REF = (answer: string, rule: string) => ({ answer, technique: 'tech_w', rule });
+
+  /** The invariants of the brief: the lists add up to the counts, per window. */
+  const adds = (r: Awaited<ReturnType<typeof run>>) => {
+    expect(r.rules).toBeDefined();
+    for (const w of r.windows) {
+      const counts = ruleCounts(r.rules ?? [], w);
+      expect(counts).not.toBeNull();
+      expect(w.support?.held_rules?.length).toBe(w.support?.held);
+      expect(counts?.reduce((n, c) => n + c.held, 0)).toBe(w.support?.held);
+      expect(counts?.reduce((n, c) => n + c.tried, 0)).toBe(w.support?.tried);
+    }
+  };
+
+  it('names the rule that held: one table, and per window the indices that held', async () => {
+    const r = await run();
+    expect(r.rules).toEqual([
+      REF('marriage', 'r_asc'),
+      REF('marriage', 'r_dsc'),
+      REF('marriage#2', 'r_asc'),
+      REF('marriage#2', 'r_dsc'),
+    ]);
+    const [hit, miss] = r.windows;
+    expect(hit?.support).toMatchObject({ held: 2, tried: 4, held_rules: [0, 2] });
+    expect(hit?.support?.untried_rules).toBeUndefined();
+    expect(miss?.support).toMatchObject({ held: 0, tried: 4, held_rules: [] });
+    adds(r);
+  });
+
+  it('the control copies carry counts only, and scoring with the record gives the very same counts', async () => {
+    const r = await run();
+    for (const w of r.windows)
+      for (const c of w.support?.control ?? [])
+        expect(Object.keys(c)).toEqual(['shift_min', 'held', 'tried']);
+    const i = inputOf({ techniques: [TWO], answers: events(...dates), windows: [HIT, MISS] });
+    const env: ScoreEnv = {
+      events: [EVENT_DAY, EVENT_DAY].map((d, n) => ({
+        key: n === 0 ? 'marriage' : `marriage#${n + 1}`,
+        category: 'marriage' as const,
+        value: { kind: 'event' as const, category: 'marriage' as const, date: iso(d) },
+        precision: undefined,
+      })),
+      techniques: [TWO],
+      predicates: softPredicates([TWO], NO_CHARTS(i.pack.hash)),
+      capabilities: new Set(i.capabilities),
+    };
+    const combos = combosOf(i.settings, i.tz);
+    const at = shiftedWindow(HIT, CONTROL_SHIFTS_MIN[0] as number);
+    const made: RuleOutcome[] = [];
+    const [plain, recorded] = [scoreWindow(env, at, combos), scoreWindow(env, at, combos, made)];
+    expect(recorded).toEqual(plain);
+    expect(made).toHaveLength(plain.evaluations);
+    // The copies of the result are the counts scoreWindow gives for each shift.
+    const control = r.windows[0]?.support?.control.find(
+      (c) => c.shift_min === CONTROL_SHIFTS_MIN[0],
+    );
+    expect({ held: control?.held, tried: control?.tried }).toEqual({
+      held: plain.cells.reduce((n, c) => n + c.held, 0),
+      tried: plain.cells.reduce((n, c) => n + c.tried, 0),
+    });
+  });
+
+  it('lists a rule that was not tried in some window, and leaves out a rule tried nowhere', async () => {
+    // 2010 is after the event: nothing to test the event against, so nothing is tried there (SO3).
+    const later = win(Date.UTC(2010, 0, 1, 3), Date.UTC(2010, 0, 1, 4));
+    const r = await run([HIT, later]);
+    const [hit, after] = r.windows;
+    expect(hit?.support).toMatchObject({ held: 2, tried: 4 });
+    expect(after?.support).toMatchObject({ held: 0, tried: 0, held_rules: [] });
+    expect(after?.support?.untried_rules).toEqual([0, 1, 2, 3]);
+    adds(r);
+
+    const noPlace = await stage(
+      inputOf({
+        techniques: [TWO],
+        answers: events(iso(EVENT_DAY)),
+        windows: [win(HIT.start, HIT.end, [{ ...V, place: null }])],
+        settings: { places: [] },
+      }),
+    );
+    expect(noPlace.rules).toEqual([]);
+    expect(noPlace.windows[0]?.support).toMatchObject({ held: 0, tried: 0, held_rules: [] });
+  });
+
+  it('a window that fits two variants lists an index once per variant it held in', async () => {
+    const f = { ...V, gender: 'female' as const };
+    const m = { ...V, gender: 'male' as const };
+    const both = win(HIT.start, HIT.end, [f, m]);
+    const r = await stage(
+      inputOf({
+        techniques: [TWO],
+        answers: events(iso(EVENT_DAY)),
+        windows: [both],
+        settings: { gender: 'unknown' },
+      }),
+    );
+    expect(r.windows[0]?.support).toMatchObject({ held: 2, tried: 4, held_rules: [0, 0] });
+    adds(r);
+    expect(ruleCounts(r.rules ?? [], r.windows[0] as TimeWindow)).toEqual([
+      { held: 2, tried: 2 },
+      { held: 0, tried: 2 },
+    ]);
+  });
+
+  it('gives no rule data when no event can be scored, and the same bytes for the same input', async () => {
+    const none = await stage(
+      inputOf({
+        techniques: [TWO],
+        answers: { marriage: marriage(iso(EVENT_DAY), { confidence: 'guess' }) },
+        windows: [HIT],
+      }),
+    );
+    expect(none.rules).toBeUndefined();
+    expect(ruleCounts([], none.windows[0] as TimeWindow)).toBeNull();
+    expect(JSON.stringify(await run())).toBe(JSON.stringify(await run()));
+  });
+
+  it('parses as part of a result, and a result without the fields still parses', async () => {
+    const r = await run();
+    const w = r.windows[0] as TimeWindow;
+    const {
+      held_rules: _h,
+      untried_rules: _u,
+      ...old
+    } = w.support as NonNullable<typeof w.support>;
+    expect(DeriveResult.shape.rules.safeParse(r.rules).success).toBe(true);
+    expect(TimeWindow.safeParse({ ...w, support: old }).success).toBe(true);
+    expect(TimeWindow.safeParse(w).success).toBe(true);
+    expect(TimeWindow.safeParse({ ...w, support: { ...old, held_rules: [-1] } }).success).toBe(
+      false,
+    );
+    expect(TimeWindow.safeParse({ ...w, support: { ...old, extra: 1 } }).success).toBe(false);
+  });
+
+  it('through derive: the table and the lists add up for every technique kind, on either runner', async () => {
+    const hard = await throughDerive({ stage: 'hard', runner: 'browser-worker' });
+    const soft = await throughDerive({
+      stage: 'soft',
+      runner: 'server',
+      windows: hard.windows,
+      techniques: ['w0', 'w1', 'w2', 'tech_z', 'tech_b'],
+      answers: EVENTS,
+    });
+    expect(DeriveResult.safeParse(soft).success).toBe(true);
+    expect(soft.rules?.length).toBeGreaterThan(0);
+    for (const w of soft.windows) {
+      const counts = ruleCounts(soft.rules ?? [], w);
+      expect(counts?.reduce((n, c) => n + c.held, 0)).toBe(w.support?.held);
+      expect(counts?.reduce((n, c) => n + c.tried, 0)).toBe(w.support?.tried);
+    }
+  });
+});
+
+describe('the size of the per-rule outcome', () => {
+  // The default pack: 51 rules over ten kinds of event (4 to 6 rules for each), five techniques. 30 dated entries, 500 windows.
+  const PER_KIND = [5, 5, 5, 6, 6, 5, 4, 6, 4, 5];
+  const techniques: Technique[] = Array.from({ length: 5 }, (_, t) =>
+    technique({
+      id: `t${t}`,
+      rules: EVENT_CATEGORIES.flatMap((event, k) =>
+        Array.from({ length: PER_KIND[k] as number }, (_, n) => n)
+          .filter((n) => n % 5 === t)
+          .map((n) => ({
+            id: `r${k}_${n}`,
+            event,
+            significators: ['planet:saturn'],
+            label: words,
+          })),
+      ),
+    }),
+  );
+  const env: ScoreEnv = {
+    events: Array.from({ length: 30 }, (_, i) => ({
+      key: i === 0 ? 'marriage' : `marriage#${i + 1}`,
+      category: EVENT_CATEGORIES[i % EVENT_CATEGORIES.length] as (typeof EVENT_CATEGORIES)[number],
+      value: { kind: 'event' as const, category: 'marriage' as const, date: '2005-03-14' },
+      precision: undefined,
+    })),
+    techniques,
+    predicates: new Map(),
+    capabilities: new Set(),
+  };
+  const extra = (heldIf: (w: number, k: number) => boolean, variants = 1) => {
+    const next = mulberry32(7);
+    const perWindow = Array.from({ length: 500 }, (_, w) => ({
+      variants,
+      outcomes: env.events.flatMap((ev, e) =>
+        env.techniques.flatMap((t) =>
+          t.rules
+            .filter((r) => r.event === ev.category)
+            .flatMap((r, k) =>
+              Array.from({ length: variants }, (): RuleOutcome => {
+                const held = heldIf(w, k + Math.floor(next() * 3)) ? 1 : 0;
+                return { event: e, technique: t.id, rule: r.id, score: { held, tried: 1 } };
+              }),
+            ),
+        ),
+      ),
+    }));
+    const folded = foldOutcomes(env, perWindow);
+    const windows = folded.windows.map((w) => ({ support: w }));
+    return { folded, json: JSON.stringify({ rules: folded.rules, windows }).length };
+  };
+
+  it('holds 51 rules over the ten kinds: about 150 table entries for 30 entries', () => {
+    expect(techniques.flatMap((t) => t.rules)).toHaveLength(51);
+    expect(extra(() => false).folded.rules.length).toBeGreaterThan(120);
+  });
+
+  it('adds under 300 KB at 500 windows and 30 entries, a quarter of the rules held', () => {
+    const { json } = extra((w, k) => (w * 7 + k * 13) % 4 === 0);
+    expect(json).toBeLessThan(300_000);
+  });
+
+  it('adds under 300 KB even when every rule held in every window', () => {
+    const { json } = extra(() => true);
+    expect(json).toBeLessThan(300_000);
   });
 });

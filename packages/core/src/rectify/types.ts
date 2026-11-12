@@ -752,6 +752,10 @@ export const Measure = z.strictObject({
 });
 export type Measure = z.infer<typeof Measure>;
 
+/** Caps of the per-rule outcome (`RuleRef` table and the index lists of a window); generous, they only stop a corrupt result. */
+const MAX_RULE_REFS = 5000;
+const MAX_RULE_INDICES = 100_000;
+
 export const TimeWindow = z.strictObject({
   /** Deterministic: `<start>-<end>`. */
   id: z.string().min(3).max(40),
@@ -782,10 +786,26 @@ export const TimeWindow = z.strictObject({
         .array(z.strictObject({ shift_min: z.int(), held: z.int().min(0), tried: z.int().min(0) }))
         .max(12),
       holdout_stable: z.boolean().nullable(),
+      /**
+       * Which rules held (MRE.6 D, additive and optional: absent in results made before it). Indices into `DeriveResult.rules`,
+       * ascending, one per variant of the window in which that rule held, so the length is `held`. Present on every window of a
+       * result that carries `rules`.
+       */
+      held_rules: z.array(z.int().min(0)).max(MAX_RULE_INDICES).optional(),
+      /**
+       * Only where a listed rule was not tried: its index, once per variant of the window in which it was not tried (no place, no
+       * chart, an event before the window). Absent means every listed rule was tried in every variant, so the tried count is
+       * `rules.length x variants.length` less the length of this list, and `tried` says so.
+       */
+      untried_rules: z.array(z.int().min(0)).max(MAX_RULE_INDICES).optional(),
     })
     .optional(),
 });
 export type TimeWindow = z.infer<typeof TimeWindow>;
+
+/** One rule of one dated entry that was tried in at least one window: the answer key, the technique id and the rule id. */
+export const RuleRef = z.strictObject({ answer: AnswerKey, technique: TechniqueId, rule: RuleId });
+export type RuleRef = z.infer<typeof RuleRef>;
 
 export const AuditRole = z.enum(['pruned', 'ranked', 'ignored', 'inert', 'unavailable']);
 export type AuditRole = z.infer<typeof AuditRole>;
@@ -899,6 +919,11 @@ export const DeriveResult = z.strictObject({
   low_input: LowInput,
   /** 紫微 charts made / skipped over `max_charts` (never silently skipped: the web says so). */
   charts: z.strictObject({ made: z.int().min(0), skipped: z.int().min(0) }),
+  /**
+   * Soft stage (MRE.6 D, additive and optional): the rules tried in at least one window, in a fixed order (answer key, technique in
+   * pack order, rule in pack order). `TimeWindow.support.held_rules` and `untried_rules` index into it. Absent: no per-rule data.
+   */
+  rules: z.array(RuleRef).max(MAX_RULE_REFS).optional(),
 });
 export type DeriveResult = z.infer<typeof DeriveResult>;
 
