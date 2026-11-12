@@ -1,6 +1,6 @@
 // MRE R2a: the job registry (jobs.ts) and the server's estimate (estimate.ts). The fixture worker stands in wherever a job must hang,
 // fail or hog memory; one test runs the real worker end to end.
-import { CaseSettings, DEFAULT_COMPUTE_OPERATOR, Estimate } from '@seshatlas/core';
+import { CaseSettings, DEFAULT_COMPUTE_OPERATOR, Estimate, levelOf } from '@seshatlas/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { goldenPack } from '../../../../packages/core/src/rectify/testing/golden.js';
 import { type TestServer, testServer } from '../test/harness.js';
@@ -152,6 +152,8 @@ describe('the server estimate', () => {
     expect(e.units.days).toBeGreaterThan(0);
     expect(e.low_ms).toBeLessThan(e.point_ms);
     expect(e.point_ms).toBeLessThan(e.high_ms);
-    expect(e.level).toBe('auto');
+    // The level is the ladder on the HIGH end of a benchmark measured on this machine, so a busy CI box can leave 'auto' behind.
+    expect(e.level).toBe(levelOf(e.high_ms));
+    expect(e.notes).not.toContain('range_over_confirm');
   });
 });
