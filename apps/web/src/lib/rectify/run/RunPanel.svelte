@@ -10,10 +10,11 @@
   import { resolve } from '$app/paths';
   import Button from '../../components/Button.svelte';
   import { t } from '../../i18n/index.svelte.js';
+  import { datedEvents } from '../case/events.js';
   import { useCaseStore } from '../case/store.svelte.js';
   import EstimateBox from '../shared/EstimateBox.svelte';
   import EstimateWarning from './EstimateWarning.svelte';
-  import { failureKey, mergeUnavailable } from './panel.js';
+  import { eventsLine, failureKey, mergeUnavailable } from './panel.js';
   import RunProgress from './RunProgress.svelte';
   import { type RunStatus, type SoftStatus, useRunStore } from './run.svelte.js';
   import UnavailableList from './UnavailableList.svelte';
@@ -42,6 +43,28 @@
   const softEstimate = $derived(run.softEstimate);
   const softFailure = $derived(run.softFailure);
   const softShown = $derived(softStatus !== 'off' && softStatus !== 'waiting');
+
+  // The one line on the life events (MRE.6 B2): how many were entered, and what ranks the windows with them, or why nothing does.
+  const events = $derived.by(() => {
+    const pack = run.pack;
+    const c = cases.case;
+    if (!pack || !c) return null;
+    const line = eventsLine({
+      events: datedEvents(c.answers, pack, c.settings.ignored_answers).length,
+      soft: c.settings.soft,
+      pack,
+      plan: run.plan,
+    });
+    return {
+      key: line.key,
+      values: {
+        n: line.n ?? 0,
+        m: line.m ?? 0,
+        k: line.k ?? 0,
+        reason: line.reason ? t(line.reason) : '',
+      },
+    };
+  });
 
   // A stopped search does not start again by itself at the `auto` level, so Run is shown for it.
   let cancelled = $state(false);
@@ -171,6 +194,8 @@
     {/if}
 
   {/if}
+
+  {#if events}<p class="meta" data-run-events>{t(events.key, events.values)}</p>{/if}
 
   {#if softShown}
     <div class="soft" data-soft-status={softStatus}>

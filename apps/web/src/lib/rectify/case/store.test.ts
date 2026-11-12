@@ -1,5 +1,6 @@
 import { AppError, CaseSettings, type CaseView } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MARRIAGE, PACK_SOFT } from '../run/run.fakes.js';
 import { type CaseClient, CaseStore } from './store.svelte.js';
 
 const ID = 'c'.repeat(26);
@@ -343,5 +344,114 @@ describe('leave', () => {
     client.saveVersion.mockRejectedValue(new AppError('NETWORK_ERROR'));
     store.setAnswer('k', choice('1'));
     await expect(store.leave()).resolves.toBeUndefined();
+  });
+});
+
+// MRE.6 B2: the ranking turns on by itself once a dated life event is saved, and only while the switch is untouched.
+describe('life events switch the soft ranking on', () => {
+  const ALL = ['astro_tech', 'bazi_tech', 'swiss_only'];
+  const soft = (enabled: boolean, techniques: string[]) => ({
+    ...caseView(),
+    settings: CaseSettings.parse({ soft: { enabled, techniques } }),
+  });
+  const event = { state: 'answered', value: MARRIAGE.value } as const;
+
+  /** A fake server: it keeps what is patched into it and answers with the whole case, as the real one does. */
+  function server(initial: CaseView) {
+    let now = initial;
+    const client = fakeClient(initial);
+    client.get.mockImplementation(async () => now);
+    client.patch.mockImplementation(async (_id, body) => {
+      const answers = Object.fromEntries(
+        Object.entries(body.answers ?? {}).map(([k, a]) => [
+          k,
+          { ...a, answered_at: MARRIAGE.answered_at, history: [] },
+        ]),
+      );
+      now = {
+        ...now,
+        answers: { ...now.answers, ...answers },
+        settings: body.settings ? CaseSettings.parse(body.settings) : now.settings,
+      };
+      return now;
+    });
+    return client;
+  }
+  const settle = () => vi.advanceTimersByTimeAsync(DEBOUNCE + 1);
+
+  it('saves the first dated event, then the ranking on with every technique of the pack', async () => {
+    const { store, client } = await opened(server(caseView()));
+    store.setPack(PACK_SOFT);
+    store.setAnswer('marriage#1', event);
+    await settle();
+    expect(client.patch).toHaveBeenCalledTimes(2);
+    expect(client.patch.mock.calls[0]?.[1].answers).toHaveProperty('marriage#1');
+    expect(client.patch.mock.calls[1]?.[1].settings?.soft).toEqual({
+      enabled: true,
+      techniques: ALL,
+    });
+    expect(store.settings?.soft).toEqual({ enabled: true, techniques: ALL });
+    expect(store.case?.settings.soft.enabled).toBe(true);
+  });
+
+  it('does nothing before the pack is known, then turns on when it arrives', async () => {
+    const withEvent = { ...caseView(), answers: { 'marriage#1': MARRIAGE } };
+    const { store, client } = await opened(server(withEvent));
+    await settle();
+    expect(client.patch).not.toHaveBeenCalled();
+    store.setPack(PACK_SOFT);
+    await settle();
+    expect(client.patch).toHaveBeenCalledTimes(1);
+    expect(store.settings?.soft.enabled).toBe(true);
+  });
+
+  it('counts only dated events: a skipped answer or an ignored one does not switch it on', async () => {
+    const { store, client } = await opened(server(caseView()));
+    store.setPack(PACK_SOFT);
+    store.setAnswer('marriage#1', { state: 'skipped' });
+    store.setAnswer('year_pillar', choice('x'));
+    await settle();
+    expect(client.patch).toHaveBeenCalledTimes(1);
+    expect(store.settings?.soft.enabled).toBe(false);
+  });
+
+  it('keeps it off once the person switched it off (techniques kept), however many events follow', async () => {
+    const { store, client } = await opened(server(caseView()));
+    store.setPack(PACK_SOFT);
+    store.setAnswer('marriage#1', event);
+    await settle();
+    expect(store.settings?.soft.enabled).toBe(true);
+
+    store.patchSettings({ soft: { enabled: false, techniques: ALL } });
+    await settle();
+    store.setAnswer('marriage#2', event);
+    await settle();
+    store.setPack(PACK_SOFT);
+    await settle();
+    expect(store.case?.settings.soft).toEqual({ enabled: false, techniques: ALL });
+    expect(Object.keys(store.case?.answers ?? {})).toEqual(['marriage#1', 'marriage#2']);
+    expect(client.patch.mock.calls.filter(([, b]) => b.settings)).toHaveLength(2); // the automatic one, the person's
+  });
+
+  it('leaves a case alone whose switch was off with techniques kept before the event arrived', async () => {
+    const { store, client } = await opened(server(soft(false, ['bazi_tech'])));
+    store.setPack(PACK_SOFT);
+    store.setAnswer('marriage#1', event);
+    await settle();
+    expect(client.patch).toHaveBeenCalledTimes(1);
+    expect(store.case?.settings.soft).toEqual({ enabled: false, techniques: ['bazi_tech'] });
+  });
+
+  it('does not switch it off when the last dated event is removed', async () => {
+    const fake = server(caseView());
+    const { store, client } = await opened(fake);
+    store.setPack(PACK_SOFT);
+    store.setAnswer('marriage#1', event);
+    await settle();
+    store.setAnswer('marriage#1', { state: 'cleared' });
+    await settle();
+    expect(store.case?.answers['marriage#1']?.state).toBe('cleared');
+    expect(store.case?.settings.soft).toEqual({ enabled: true, techniques: ALL });
+    expect(client.patch).toHaveBeenCalledTimes(3);
   });
 });

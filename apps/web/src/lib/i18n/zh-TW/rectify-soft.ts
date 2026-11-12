@@ -3,13 +3,12 @@
 
 export default {
   'rectify.soft.toggle.title': '軟性技法',
-  'rectify.soft.toggle.switch': '用軟性技法為時間窗排序',
+  'rectify.soft.toggle.switch': '用人生事件為時間窗排序',
   'rectify.soft.toggle.hint':
-    '規則包中的規則與帶日期的人生事件逐條比對。它們只調整時間窗的次序，不剔除任何一個。這些技法未經驗證。',
+    '錄入帶日期的人生事件後，排序自動開啟，也可在此關閉。規則包中的規則與帶日期的事件逐條比對。它們只調整時間窗的次序，不剔除任何一個。這些技法未經驗證。',
+  'rectify.soft.toggle.events': '{n} 個帶日期的事件',
   'rectify.soft.toggle.noPack': '問題包尚未載入，因此無法列出技法。',
-  'rectify.soft.toggle.noTechniques':
-    '目前使用的包沒有技法。請在「方法包」中選用「反推出生時間：含軟性技法」（rectification-soft）。',
-  'rectify.soft.toggle.packs': '開啟方法包',
+  'rectify.soft.toggle.noTechniques': '此包未列出任何技法。',
   'rectify.soft.toggle.list': '要比對的技法',
   'rectify.soft.toggle.rules': '{n} 條規則',
   'rectify.soft.toggle.none': '沒有勾選任何技法，因此不計數。',

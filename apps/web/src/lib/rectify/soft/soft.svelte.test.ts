@@ -60,13 +60,13 @@ describe('SoftToggle', () => {
       pack: WITH,
       onchange: vi.fn(),
     });
-    const sw = screen.getByRole('switch', { name: 'Rank windows with soft techniques' });
+    const sw = screen.getByRole('switch', { name: 'Rank windows with life events' });
     expect(sw).toHaveAttribute('aria-checked', 'false');
     expect(sw).toBeEnabled();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
-  it('turning it on keeps the pack defaults (none here) and asks for the change', async () => {
+  it('turning it on with nothing ticked ticks every technique of the pack, as the automatic rule does', async () => {
     const onchange = vi.fn();
     render(SoftToggle, {
       settings: settings({ enabled: false, techniques: [] }),
@@ -74,7 +74,31 @@ describe('SoftToggle', () => {
       onchange,
     });
     await userEvent.click(screen.getByRole('switch'));
-    expect(onchange).toHaveBeenCalledWith({ enabled: true, techniques: [] });
+    expect(onchange).toHaveBeenCalledWith({ enabled: true, techniques: ['a_transit', 'b_ziwei'] });
+  });
+
+  it('says the ranking is on by itself once dated events exist, that it can be switched off, and counts the events', () => {
+    render(SoftToggle, {
+      settings: settings({ enabled: true, techniques: ['a_transit'] }),
+      pack: WITH,
+      dated: 3,
+      onchange: vi.fn(),
+    });
+    const sw = screen.getByRole('switch', { name: 'Rank windows with life events' });
+    expect(sw).toHaveAccessibleDescription(
+      /switches on by itself once a dated life event is entered/,
+    );
+    expect(sw).toHaveAccessibleDescription(/can be switched off here/);
+    expect(screen.getByText('3 dated events')).toBeVisible();
+  });
+
+  it('shows no count when the caller does not know it', () => {
+    render(SoftToggle, {
+      settings: settings({ enabled: false, techniques: [] }),
+      pack: WITH,
+      onchange: vi.fn(),
+    });
+    expect(screen.queryByTestId('dated-events')).toBeNull();
   });
 
   it('turning it on ticks the techniques the pack marks as default', async () => {
@@ -125,7 +149,7 @@ describe('SoftToggle', () => {
     expect(screen.getByText('No technique is ticked, so nothing is counted.')).toBeVisible();
   });
 
-  it('cannot be turned on when the pack has no techniques, says why and names the pack to choose', async () => {
+  it('cannot be turned on when the pack has no techniques, and says so neutrally', async () => {
     const onchange = vi.fn();
     const { container } = render(SoftToggle, {
       settings: settings({ enabled: false, techniques: [] }),
@@ -134,13 +158,9 @@ describe('SoftToggle', () => {
     });
     const sw = screen.getByRole('switch');
     expect(sw).toBeDisabled();
-    const note = screen.getByText(/The pack in use has no techniques/);
-    expect(note).toHaveTextContent('rectification-soft');
-    expect(note).toHaveTextContent('Reverse engineer: with soft techniques');
-    expect(within(note).getByRole('link', { name: 'Open Method packs' })).toHaveAttribute(
-      'href',
-      expect.stringContaining('/settings/packs#methods'),
-    );
+    const note = screen.getByText('This pack lists no techniques.');
+    expect(note).not.toHaveTextContent('rectification-soft');
+    expect(within(note).queryByRole('link')).toBeNull();
     await userEvent.click(sw);
     expect(onchange).not.toHaveBeenCalled();
     expect(await axeViolations(container)).toEqual([]);
@@ -196,7 +216,7 @@ describe('SoftToggle', () => {
       pack: WITH,
       onchange: vi.fn(),
     });
-    expect(screen.getByRole('switch', { name: '用软性技法为时间窗排序' })).toBeVisible();
+    expect(screen.getByRole('switch', { name: '用人生事件为时间窗排序' })).toBeVisible();
     expect(screen.getByRole('checkbox', { name: /技法 a_transit/ })).toBeChecked();
     expect(await axeViolations(container)).toEqual([]);
   });

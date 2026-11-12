@@ -186,6 +186,87 @@ describe('what cannot run', () => {
   });
 });
 
+describe('the life events line (MRE.6 B2)', () => {
+  const line = () => document.querySelector<HTMLElement>('[data-run-events]')?.textContent?.trim();
+  const noServer = {
+    capabilities: vi.fn(async () => caps({ available: false, person_enabled: false })),
+  };
+
+  it('tells how many events were entered and how many techniques rank the windows with them', async () => {
+    await opened(view(['astro_tech', 'bazi_tech']));
+    await waitFor(() =>
+      expect(line()).toBe('Life events: 1 entered; 2 techniques ranking the windows.'),
+    );
+  });
+
+  it('counts the techniques that cannot run here, and names the plain reason when none can', async () => {
+    await opened(view(['astro_tech', 'swiss_only']), { client: noServer });
+    await waitFor(() =>
+      expect(line()).toBe(
+        'Life events: 1 entered; 1 technique ranking the windows, 1 not able to run here (listed below).',
+      ),
+    );
+    document.body.innerHTML = '';
+    await opened(view(['swiss_only']), { client: noServer });
+    await waitFor(() =>
+      expect(line()).toBe(
+        'Life events: 1 entered; no ticked technique can run here, so nothing ranks the windows. Server compute is switched off in Settings, and no other runner here provides it.',
+      ),
+    );
+  });
+
+  it('says events can be added on the Life events tab when none exists', async () => {
+    await opened(caseView({ answers: PILLAR, settings: { soft: soft(['astro_tech']) } }));
+    await waitFor(() =>
+      expect(line()).toBe(
+        'Life events: none entered yet. Events can be added on the Life events tab.',
+      ),
+    );
+  });
+
+  it('says the ranking is off when the person switched it off, and that no technique is ticked when none is', async () => {
+    await opened(
+      caseView({
+        answers: { ...PILLAR, ...EVENT },
+        settings: { soft: soft(['astro_tech'], false) },
+      }),
+    );
+    await waitFor(() =>
+      expect(line()).toBe('Life events: 1 entered; the ranking is switched off (Set-up).'),
+    );
+    document.body.innerHTML = '';
+    await opened(
+      caseView({ answers: { ...PILLAR, ...EVENT }, settings: { soft: soft([], true) } }),
+    );
+    await waitFor(() =>
+      expect(line()).toBe(
+        'Life events: 1 entered; no technique is ticked (Set-up), so nothing ranks the windows.',
+      ),
+    );
+  });
+
+  it('the run store hands the pack to the case store, which then switches an untouched ranking on', async () => {
+    const { cases, run } = await opened(caseView({ answers: { ...PILLAR, ...EVENT } }));
+    await waitFor(() => expect(cases.settings?.soft.enabled).toBe(true));
+    expect(cases.settings?.soft.techniques).toEqual(['astro_tech', 'bazi_tech', 'swiss_only']);
+    await cases.flush();
+    await run.refresh(); // the frame does this when a saved copy arrives
+    await waitFor(() =>
+      expect(line()).toMatch(/^Life events: 1 entered; \d techniques? ranking the windows/),
+    );
+  });
+
+  it('is in zh-CN, without an axe violation', async () => {
+    await loadArea('rectifyRun');
+    i18n.locale = 'zh-CN';
+    await loadArea('rectify');
+    await loadArea('rectifyRun');
+    await opened(view(['astro_tech', 'bazi_tech']));
+    await waitFor(() => expect(line()).toBe('人生事件：已录入 1 条；2 项技法正在为时间窗排序。'));
+    expect(await axeViolations(document.body)).toEqual([]);
+  });
+});
+
 describe('the soft panel is fed from the run store', () => {
   const pack = QuestionPack.parse(PACK_SOFT);
 

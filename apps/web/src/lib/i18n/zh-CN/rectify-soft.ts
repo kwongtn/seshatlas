@@ -4,13 +4,12 @@ import type en from '../en/rectify-soft.js';
 export default {
   // 开关与技法列表（SoftToggle）。
   'rectify.soft.toggle.title': '软性技法',
-  'rectify.soft.toggle.switch': '用软性技法为时间窗排序',
+  'rectify.soft.toggle.switch': '用人生事件为时间窗排序',
   'rectify.soft.toggle.hint':
-    '规则包中的规则与带日期的人生事件逐条比对。它们只调整时间窗的次序，不剔除任何一个。这些技法未经验证。',
+    '录入带日期的人生事件后，排序自动开启，也可在此关闭。规则包中的规则与带日期的事件逐条比对。它们只调整时间窗的次序，不剔除任何一个。这些技法未经验证。',
+  'rectify.soft.toggle.events': '{n} 个带日期的事件',
   'rectify.soft.toggle.noPack': '问题包尚未载入，因此无法列出技法。',
-  'rectify.soft.toggle.noTechniques':
-    '当前使用的包没有技法。请在“方法包”中选用“反推出生时间：含软性技法”（rectification-soft）。',
-  'rectify.soft.toggle.packs': '打开方法包',
+  'rectify.soft.toggle.noTechniques': '此包未列出任何技法。',
   'rectify.soft.toggle.list': '要比对的技法',
   'rectify.soft.toggle.rules': '{n} 条规则',
   'rectify.soft.toggle.none': '没有勾选任何技法，因此不计数。',

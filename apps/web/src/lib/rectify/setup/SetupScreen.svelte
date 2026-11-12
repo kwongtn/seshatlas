@@ -11,6 +11,7 @@
   import Select from '../../components/Select.svelte';
   import Skeleton from '../../components/Skeleton.svelte';
   import { t } from '../../i18n/index.svelte.js';
+  import { datedEvents } from '../case/events.js';
   import { type CaseStore, useCaseStore } from '../case/store.svelte.js';
   import SoftToggle from '../soft/SoftToggle.svelte';
   import CivilField from './CivilField.svelte';
@@ -134,7 +135,14 @@
       </section>
 
       <div class="part">
-        <SoftToggle {settings} {pack} onchange={(soft) => store.patchSettings({ soft })} />
+        <SoftToggle
+          {settings}
+          {pack}
+          dated={pack && store.case
+            ? datedEvents(store.case.answers, pack, settings.ignored_answers).length
+            : undefined}
+          onchange={(soft) => store.patchSettings({ soft })}
+        />
       </div>
     {/if}
   </div>

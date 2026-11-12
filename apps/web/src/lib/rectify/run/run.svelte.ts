@@ -52,6 +52,8 @@ export interface CaseSource {
   readonly unsaved?: boolean;
   flush(): Promise<boolean>;
   patchSettings(change: Partial<CaseSettings>): void;
+  /** Tells the case store which pack the case reads (it turns the soft ranking on by itself once a dated event exists). */
+  setPack?(pack: QuestionPack | null): void;
 }
 
 /** The part of `BrowserRunner` (R1) the store uses; tests pass a fake. */
@@ -680,6 +682,7 @@ export class RunStore {
     const view = await this.#client.pack(ref || undefined);
     this.#packAsked = ref;
     this.#pack = view.pack;
+    this.#cases.setPack?.(view.pack);
     return view.pack;
   }
 

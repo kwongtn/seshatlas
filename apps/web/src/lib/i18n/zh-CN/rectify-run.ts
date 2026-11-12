@@ -134,4 +134,16 @@ export default {
   'rectify.run.soft.live.running': '软性计数已开始。',
   'rectify.run.soft.live.done': '软性计数已完成。',
   'rectify.run.soft.live.stopped': '软性计数已停止。',
+
+  // 搜索旁的人生事件（RunPanel）：已录入几条，以及是否用于时间窗排序。事件只重新排序，不删除时间窗。
+  'rectify.run.events.none': '人生事件：尚未录入。可在“人生事件”页添加。',
+  'rectify.run.events.off': '人生事件：已录入 {n} 条；排序已关闭（设置）。',
+  'rectify.run.events.noTechniques': '人生事件：已录入 {n} 条；此包未列出任何技法，因此没有排序。',
+  'rectify.run.events.noneTicked': '人生事件：已录入 {n} 条；没有勾选技法（设置），因此没有排序。',
+  'rectify.run.events.preparing': '人生事件：已录入 {n} 条；正在确认哪些技法可在此处运行…',
+  'rectify.run.events.blocked':
+    '人生事件：已录入 {n} 条；已勾选的技法在此处都无法运行，因此没有排序。{reason}',
+  'rectify.run.events.ranking': '人生事件：已录入 {n} 条；{m} 项技法正在为时间窗排序。',
+  'rectify.run.events.rankingSome':
+    '人生事件：已录入 {n} 条；{m} 项技法正在为时间窗排序，{k} 项在此处无法运行（见下方列表）。',
 } satisfies Catalog<typeof en>;

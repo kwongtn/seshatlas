@@ -1,6 +1,12 @@
 // Pure helpers of the run panel (MRE.3 U3): the words a number or a code turns into, apart from the markup so they can be tested
 // without a browser. Nothing here reads a clock or decides anything about a search; the run store does that.
-import type { Capability, Unavailable } from '@seshatlas/core';
+import type {
+  Capability,
+  CaseSettings,
+  DerivePlan,
+  QuestionPack,
+  Unavailable,
+} from '@seshatlas/core';
 import type { MessageKey } from '../../i18n/index.svelte.js';
 import type { RunFailure } from './run.svelte.js';
 
@@ -69,3 +75,49 @@ export const CAPABILITY_KEY: Readonly<Record<Capability, MessageKey>> = {
   'ephemeris.astronomy': 'rectify.run.cap.astronomy',
   'ephemeris.swiss': 'rectify.run.cap.swiss',
 };
+
+/** The catalog key and values of the one-line state of the life events beside the search: how many, and whether they rank the windows. */
+export type EventsLine = {
+  key: MessageKey;
+  n?: number;
+  /** Techniques ranking, and how many ticked ones cannot run here. */
+  m?: number;
+  k?: number;
+  /** The plain reason of the first technique that cannot run, when none can. */
+  reason?: MessageKey;
+};
+
+/**
+ * "Life events: N entered; M techniques ranking the windows", or why nothing ranks them: no events, the ranking switched off, a pack with
+ * no techniques, none ticked, or none able to run here (with the plain reason). `plan` is null until the run store has priced the case.
+ * Mechanics only (P2).
+ */
+export function eventsLine(a: {
+  events: number;
+  soft: CaseSettings['soft'];
+  pack: Pick<QuestionPack, 'techniques'>;
+  plan: DerivePlan | null;
+}): EventsLine {
+  const n = a.events;
+  if (n === 0) return { key: 'rectify.run.events.none' };
+  if (!a.soft.enabled) return { key: 'rectify.run.events.off', n };
+  if (a.pack.techniques.length === 0) return { key: 'rectify.run.events.noTechniques', n };
+  if (!a.pack.techniques.some((x) => a.soft.techniques.includes(x.id)))
+    return { key: 'rectify.run.events.noneTicked', n };
+  if (!a.plan) return { key: 'rectify.run.events.preparing', n };
+  const m = a.plan.soft.length;
+  const cannot = a.plan.unavailable.filter((u) => u.what === 'technique');
+  if (m === 0) {
+    const first = cannot[0];
+    return first
+      ? {
+          key: 'rectify.run.events.blocked',
+          n,
+          reason: `rectify.run.unavail.reason.${first.reason}`,
+        }
+      : { key: 'rectify.run.events.preparing', n }; // the plan is older than the settings
+  }
+  return cannot.length > 0
+    ? { key: 'rectify.run.events.rankingSome', n, m, k: cannot.length }
+    : { key: 'rectify.run.events.ranking', n, m };
+}

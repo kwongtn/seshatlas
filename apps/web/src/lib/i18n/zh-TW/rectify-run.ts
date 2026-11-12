@@ -118,4 +118,14 @@ export default {
   'rectify.run.soft.live.running': '軟性計數已開始。',
   'rectify.run.soft.live.done': '軟性計數已完成。',
   'rectify.run.soft.live.stopped': '軟性計數已停止。',
+  'rectify.run.events.none': '人生事件：尚未錄入。可在「人生事件」頁新增。',
+  'rectify.run.events.off': '人生事件：已錄入 {n} 條；排序已關閉（設定）。',
+  'rectify.run.events.noTechniques': '人生事件：已錄入 {n} 條；此包未列出任何技法，因此沒有排序。',
+  'rectify.run.events.noneTicked': '人生事件：已錄入 {n} 條；沒有勾選技法（設定），因此沒有排序。',
+  'rectify.run.events.preparing': '人生事件：已錄入 {n} 條；正在確認哪些技法可在此處執行…',
+  'rectify.run.events.blocked':
+    '人生事件：已錄入 {n} 條；已勾選的技法在此處都無法執行，因此沒有排序。{reason}',
+  'rectify.run.events.ranking': '人生事件：已錄入 {n} 條；{m} 項技法正在為時間窗排序。',
+  'rectify.run.events.rankingSome':
+    '人生事件：已錄入 {n} 條；{m} 項技法正在為時間窗排序，{k} 項在此處無法執行（見下方列表）。',
 } satisfies Record<string, string>;

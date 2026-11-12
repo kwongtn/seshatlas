@@ -1,6 +1,6 @@
 import type { Unavailable } from '@seshatlas/core';
 import { describe, expect, it } from 'vitest';
-import { browserCouldTry, failureKey, leftIn, mergeUnavailable } from './panel.js';
+import { browserCouldTry, eventsLine, failureKey, leftIn, mergeUnavailable } from './panel.js';
 
 describe('leftIn', () => {
   it('counts whole seconds up to 90 s, minutes up to 90 min, then hours, and never less than 1', () => {
@@ -74,5 +74,68 @@ describe('mergeUnavailable', () => {
   it('a question and a technique with the same id are two parts', () => {
     const q: Unavailable = { ...swiss, what: 'question' };
     expect(mergeUnavailable([swiss], [q])).toEqual([swiss, q]);
+  });
+});
+
+describe('eventsLine', () => {
+  const pack = { techniques: [{ id: 'a' }, { id: 'b' }] } as Parameters<
+    typeof eventsLine
+  >[0]['pack'];
+  const on = { enabled: true, techniques: ['a', 'b'] };
+  const plan = (soft: string[], unavailable: Unavailable[] = []) => ({
+    hard: 'browser-worker' as const,
+    soft: soft.map((technique) => ({ technique, runner: 'browser-worker' as const, serves: [] })),
+    unavailable,
+  });
+  const cannot = (id: string, reason: Unavailable['reason']): Unavailable => ({
+    what: 'technique',
+    id,
+    requires: 'ephemeris.swiss',
+    reason,
+  });
+  const line = (events: number, soft: typeof on, p: ReturnType<typeof plan> | null, k = pack) =>
+    eventsLine({ events, soft, pack: k, plan: p });
+
+  it('words each state: none, off, no techniques, none ticked, checking, ranking', () => {
+    expect(line(0, on, plan(['a', 'b']))).toEqual({ key: 'rectify.run.events.none' });
+    expect(line(2, { ...on, enabled: false }, null)).toEqual({
+      key: 'rectify.run.events.off',
+      n: 2,
+    });
+    expect(line(2, on, null, { techniques: [] } as never)).toEqual({
+      key: 'rectify.run.events.noTechniques',
+      n: 2,
+    });
+    expect(line(2, { enabled: true, techniques: ['gone'] }, plan([]))).toEqual({
+      key: 'rectify.run.events.noneTicked',
+      n: 2,
+    });
+    expect(line(2, on, null)).toEqual({ key: 'rectify.run.events.preparing', n: 2 });
+    expect(line(2, on, plan([]))).toEqual({ key: 'rectify.run.events.preparing', n: 2 }); // a plan made before the switch was on
+    expect(line(2, on, plan(['a', 'b']))).toEqual({
+      key: 'rectify.run.events.ranking',
+      n: 2,
+      m: 2,
+    });
+  });
+
+  it('counts the techniques that cannot run, and gives the plain reason when none can', () => {
+    expect(line(1, on, plan(['a'], [cannot('b', 'no_runner_provides')]))).toEqual({
+      key: 'rectify.run.events.rankingSome',
+      n: 1,
+      m: 1,
+      k: 1,
+    });
+    expect(
+      line(
+        1,
+        on,
+        plan([], [cannot('a', 'server_disabled_by_operator'), cannot('b', 'no_runner_provides')]),
+      ),
+    ).toEqual({
+      key: 'rectify.run.events.blocked',
+      n: 1,
+      reason: 'rectify.run.unavail.reason.server_disabled_by_operator',
+    });
   });
 });

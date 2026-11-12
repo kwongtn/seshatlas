@@ -153,4 +153,21 @@ export default {
   'rectify.run.soft.live.running': 'Soft count started.',
   'rectify.run.soft.live.done': 'Soft count finished.',
   'rectify.run.soft.live.stopped': 'Soft count stopped.',
+
+  // The life events beside the search (RunPanel): how many were entered and whether they rank the windows. Events only re-order windows.
+  'rectify.run.events.none':
+    'Life events: none entered yet. Events can be added on the Life events tab.',
+  'rectify.run.events.off': 'Life events: {n} entered; the ranking is switched off (Set-up).',
+  'rectify.run.events.noTechniques':
+    'Life events: {n} entered; this pack lists no techniques, so nothing ranks the windows.',
+  'rectify.run.events.noneTicked':
+    'Life events: {n} entered; no technique is ticked (Set-up), so nothing ranks the windows.',
+  'rectify.run.events.preparing':
+    'Life events: {n} entered; checking which techniques can run here…',
+  'rectify.run.events.blocked':
+    'Life events: {n} entered; no ticked technique can run here, so nothing ranks the windows. {reason}',
+  'rectify.run.events.ranking':
+    'Life events: {n} entered; {m, plural, one {# technique} other {# techniques}} ranking the windows.',
+  'rectify.run.events.rankingSome':
+    'Life events: {n} entered; {m, plural, one {# technique} other {# techniques}} ranking the windows, {k} not able to run here (listed below).',
 } as const;

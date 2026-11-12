@@ -1,33 +1,34 @@
 <script lang="ts">
-  // The switch for soft techniques and the techniques of the pack in use (MRE SO6, plan 3.5). Off by default. When the pack has no
-  // techniques the switch cannot be turned on, says why in plain words and names the pack to choose. Ticking is the person's choice;
-  // the pack's own `enabled_default` marks are used when the switch is first turned on (the built-in packs set none). Nothing here
-  // says what a technique means (P2): a name, a rule count, and where the sources are.
+  // The switch for soft techniques and the techniques of the pack in use (MRE SO6, plan 3.5; B2). The case store turns it on by itself
+  // once a dated life event exists and the switch is untouched; it can be switched off here and then stays off. When the pack has no
+  // techniques the switch cannot be turned on and a neutral note says so. Ticking is the person's choice; turning the switch on with
+  // nothing ticked ticks what the store would (`autoTechniqueIds`). Nothing here says what a technique means (P2): a name, a rule
+  // count, and the number of dated events.
   import {
     type CaseSettings,
-    defaultTechniqueIds,
     effectiveLocaleChain,
     type QuestionPack,
     resolveI18n,
   } from '@seshatlas/core';
-  import { resolve } from '$app/paths';
   import Switch from '../../components/Switch.svelte';
   import { i18n, loadArea, t } from '../../i18n/index.svelte.js';
+  import { autoTechniqueIds } from '../case/events.js';
   import { SOFT_TECHNIQUES_MAX } from './soft.js';
 
   interface Props {
     settings: CaseSettings;
     /** null until it arrives, or when none is installed. */
     pack: QuestionPack | null;
+    /** Dated life events of the case (`datedEvents`); the line is left out when the caller does not know. */
+    dated?: number | undefined;
     onchange: (soft: CaseSettings['soft']) => void;
   }
-  let { settings, pack, onchange }: Props = $props();
+  let { settings, pack, dated, onchange }: Props = $props();
 
   // Idempotent; the candidates route loads the area too, and the strings of a screen that mounts this early arrive here.
   void loadArea('rectifySoft');
 
   const uid = $props.id();
-  const packsHref = `${resolve('/settings/packs')}#methods`;
   const chain = $derived(effectiveLocaleChain({ ui_locale: i18n.locale }));
   const techniques = $derived(pack?.techniques ?? []);
   const ticked = $derived(new Set(settings.soft.techniques));
@@ -43,7 +44,7 @@
     const chosen = settings.soft.techniques;
     onchange({
       enabled: on,
-      techniques: on && chosen.length === 0 && pack ? defaultTechniqueIds(pack) : chosen,
+      techniques: on && chosen.length === 0 && pack ? autoTechniqueIds(pack) : chosen,
     });
   }
 
@@ -61,14 +62,14 @@
     disabled={cannotEnable}
     bind:checked={() => settings.soft.enabled, setEnabled}
   />
+  {#if dated !== undefined}
+    <p class="meta" data-testid="dated-events">{t('rectify.soft.toggle.events', { n: dated })}</p>
+  {/if}
 
   {#if !pack}
     <p class="meta" role="note">{t('rectify.soft.toggle.noPack')}</p>
   {:else if techniques.length === 0}
-    <p class="meta" role="note">
-      {t('rectify.soft.toggle.noTechniques')}
-      <a href={packsHref}>{t('rectify.soft.toggle.packs')}</a>
-    </p>
+    <p class="meta" role="note">{t('rectify.soft.toggle.noTechniques')}</p>
   {/if}
 
   {#if settings.soft.enabled && techniques.length > 0}

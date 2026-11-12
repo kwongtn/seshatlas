@@ -4,13 +4,12 @@
 export default {
   // The switch and the technique list (SoftToggle).
   'rectify.soft.toggle.title': 'Soft techniques',
-  'rectify.soft.toggle.switch': 'Rank windows with soft techniques',
+  'rectify.soft.toggle.switch': 'Rank windows with life events',
   'rectify.soft.toggle.hint':
-    'Rules of the pack are tried against the dated life events. They only re-order the windows and none removes one. The techniques are not validated.',
+    'The ranking switches on by itself once a dated life event is entered, and it can be switched off here. Rules of the pack are tried against the dated events. They only re-order the windows and none removes one. The techniques are not validated.',
+  'rectify.soft.toggle.events': '{n, plural, one {# dated event} other {# dated events}}',
   'rectify.soft.toggle.noPack': 'The question pack is not loaded, so no techniques can be listed.',
-  'rectify.soft.toggle.noTechniques':
-    'The pack in use has no techniques. Choose the pack “Reverse engineer: with soft techniques” (rectification-soft) under Method packs to get them.',
-  'rectify.soft.toggle.packs': 'Open Method packs',
+  'rectify.soft.toggle.noTechniques': 'This pack lists no techniques.',
   'rectify.soft.toggle.list': 'Techniques to try',
   'rectify.soft.toggle.rules': '{n, plural, one {# rule} other {# rules}}',
   'rectify.soft.toggle.none': 'No technique is ticked, so nothing is counted.',

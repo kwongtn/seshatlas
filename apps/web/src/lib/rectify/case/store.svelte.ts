@@ -5,9 +5,19 @@
 //  - A save that fails keeps the draft, so what the person typed stays on screen. The next edit or `flush()` sends it again.
 //  - `flush()` resolves when nothing is waiting. The run store awaits it before it reads `case`, so a derive never runs on a stale copy.
 //  - `leave()` flushes and writes one `leave` revision, only if something was saved in this visit (contracts 6.1).
-import type { AnswerEntry, AnswerInput, CaseSettings, CaseView, PatchCase } from '@seshatlas/core';
+//  - Life events (MRE.6 B2): once the pack is known (`setPack`, the run store passes it) and the server's copy holds a dated event while
+//    the soft switch is untouched, the store saves the switch on with the pack's techniques. Only the untouched switch: see `autoSoft`.
+import type {
+  AnswerEntry,
+  AnswerInput,
+  CaseSettings,
+  CaseView,
+  PatchCase,
+  QuestionPack,
+} from '@seshatlas/core';
 import { getContext, setContext } from 'svelte';
 import { call } from '../../api/client.svelte.js';
+import { autoSoft } from './events.js';
 
 /** The four calls the store makes. The app uses `apiCaseClient`; tests pass a fake. */
 export interface CaseClient {
@@ -57,6 +67,7 @@ export class CaseStore {
   #error = $state.raw<unknown>(null);
   #loading = $state(true);
   #loadError = $state.raw<unknown>(null);
+  #pack = $state.raw<QuestionPack | null>(null);
   #timer: ReturnType<typeof setTimeout> | undefined;
   #running: Promise<void> | null = null;
   /** Something reached the server in this visit, so leaving is worth a revision. */
@@ -72,7 +83,7 @@ export class CaseStore {
     this.#loading = true;
     this.#loadError = null;
     try {
-      this.#server = await this.#client.get(this.id);
+      this.#adopt(await this.#client.get(this.id));
     } catch (e) {
       this.#loadError = e;
     } finally {
@@ -85,6 +96,15 @@ export class CaseStore {
   }
   get loadError(): unknown {
     return this.#loadError;
+  }
+  /** The pack of the case, once a screen that loaded it has said so (`setPack`). */
+  get pack(): QuestionPack | null {
+    return this.#pack;
+  }
+  /** Tells the store which pack the case reads, so it can tell a life event from any other answer. */
+  setPack(pack: QuestionPack | null): void {
+    this.#pack = pack;
+    this.#autoSoft();
   }
   /** The server's copy, as of the last response. Answers carry their history. Unsent edits are not in it. */
   get case(): CaseView | null {
@@ -168,7 +188,7 @@ export class CaseStore {
   async undo(key: string): Promise<boolean> {
     if (!(await this.flush())) return false;
     try {
-      this.#server = await this.#client.undo(this.id, key);
+      this.#adopt(await this.#client.undo(this.id, key));
       this.#phase = 'saved';
       this.#saved = true;
       return true;
@@ -192,6 +212,19 @@ export class CaseStore {
     clearTimeout(this.#timer);
   }
 
+  /** A copy from the server replaces the held one; then the life-event rule looks at it. */
+  #adopt(copy: CaseView): void {
+    this.#server = copy;
+    this.#autoSoft();
+  }
+
+  /** First dated event and the switch untouched: save it on (an ordinary edit, so it is sent in order with the rest). */
+  #autoSoft(): void {
+    const view = this.view;
+    const soft = view && this.#server && autoSoft(this.#server.answers, view.settings, this.#pack);
+    if (soft) this.patchSettings({ soft });
+  }
+
   /** One request at a time; the loop in `#drain` picks up edits made while a request was out. */
   #pump(): Promise<void> {
     if (this.#running) return this.#running;
@@ -209,10 +242,11 @@ export class CaseStore {
       this.#inflight = body;
       this.#draft = null;
       try {
-        this.#server = await this.#client.patch(this.id, body);
+        const copy = await this.#client.patch(this.id, body);
         this.#inflight = null;
         this.#phase = 'saved';
         this.#saved = true;
+        this.#adopt(copy);
       } catch (e) {
         // Keep what was typed; an edit made meanwhile is newer and wins per key.
         this.#draft = merge(body, this.#draft ?? {});
