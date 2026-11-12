@@ -112,5 +112,5 @@ export default {
     '还没有填写带日期的事件。有了带日期的事件，时间窗才能按支持度排序；支持度是规则包中成立的规则数。',
   'rectify.cand.events.link': '打开人生事件',
   'rectify.cand.events.off':
-    '这个案例没有开启软技法。开启后，带日期的事件可用来按支持度排序时间窗。',
+    '这个案例没有开启软性技法。开启后，带日期的事件可用来按支持度排序时间窗。',
 } satisfies Catalog<typeof en>;

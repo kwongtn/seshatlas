@@ -101,5 +101,5 @@ export default {
     '還沒有填寫帶日期的事件。有了帶日期的事件，時間窗才能按支援度排序；支援度是規則包中成立的規則數。',
   'rectify.cand.events.link': '開啟人生事件',
   'rectify.cand.events.off':
-    '這個案例沒有開啟軟技法。開啟後，帶日期的事件可用來按支援度排序時間窗。',
+    '這個案例沒有開啟軟性技法。開啟後，帶日期的事件可用來按支援度排序時間窗。',
 } satisfies Record<string, string>;
