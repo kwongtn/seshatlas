@@ -875,6 +875,10 @@
     return out;
   }
 
+  /** The fields of the question step (the person, or for a session the client and the session details), so a refusal can reopen it. */
+  const inQuestionStep = (key: string) =>
+    key === 'question' || key.startsWith('querent') || key.startsWith('session');
+
   async function save() {
     // An I Ching cast is saved once all six lines and the technique are set (nothing is assumed).
     if (!draft || !body || saving || castBlocked) return;
@@ -882,7 +886,7 @@
     failure = null;
     serverErrors = new Map();
     if (!savedId && localErrors.size) {
-      if (localErrors.has('question')) open.question = true;
+      if ([...localErrors.keys()].some(inQuestionStep)) open.question = true;
       if ([...localErrors.keys()].some((k) => k.startsWith('location'))) open.context = true;
       await tick();
       document.querySelector<HTMLElement>('[aria-invalid="true"], .placed-btn.invalid')?.focus();
@@ -935,6 +939,7 @@
     } catch (e) {
       failure = e;
       serverErrors = issueTexts(e);
+      if ([...serverErrors.keys()].some(inQuestionStep)) open.question = true;
       await tick();
       document.querySelector<HTMLElement>('[aria-invalid="true"], .placed-btn.invalid')?.focus();
     } finally {

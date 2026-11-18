@@ -278,6 +278,44 @@ describe('saving a session', () => {
     ).toBeNull();
   });
 
+  it('a refusal reopens a collapsed question step and puts focus on the field', async () => {
+    const user = userEvent.setup({ delay: null });
+    const fake = api();
+    render(ReadingWizard, { mode: 'new' });
+    await ready();
+    await choose(user);
+    const step = screen.getByRole('button', { name: /^Question/ });
+    await user.click(step);
+    expect(step).toHaveAttribute('aria-expanded', 'false');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const box = await screen.findByRole('combobox', { name: 'Find a client' });
+    expect(step).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(box).toHaveFocus());
+    expect(fake.callsTo('POST /api/readings')).toHaveLength(0);
+  });
+
+  it('a client who is gone (the reference check) is said at the client field', async () => {
+    const user = userEvent.setup({ delay: null });
+    api({
+      'POST /api/readings': () => {
+        throw new AppError('REFERENCE_INVALID', {
+          errors: [
+            { code: 'REFERENCE_INVALID', detail: 'No such entity', pointer: '/body/querent/id' },
+          ],
+        });
+      },
+    });
+    render(ReadingWizard, { mode: 'new' });
+    await ready();
+    await choose(user);
+    await pickClient(user);
+    await user.type(screen.getByRole('textbox', { name: 'The question you asked' }), 'Her move');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const box = await screen.findByRole('combobox', { name: 'Find a client' });
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    expect(box).toHaveAccessibleDescription(/No such entity/);
+  });
+
   it('shows a server finding on a session field in our words', async () => {
     const user = userEvent.setup({ delay: null });
     api({

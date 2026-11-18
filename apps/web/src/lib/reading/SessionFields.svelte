@@ -67,7 +67,8 @@
     const known = entityNames.get(clientId);
     return known === null ? t('detail.entityGone') : (known?.name ?? '…');
   });
-  const clientError = $derived(errors.get('querent'));
+  // `querent`: not a client or none chosen; `querent/id`: the entity is gone (the server's reference check).
+  const clientError = $derived(errors.get('querent') ?? errors.get('querent/id'));
   // A refusal puts the picker back in view, so the message sits on a field that can take focus.
   const picking = $derived(!clientId || changing || !!clientError);
 
