@@ -1634,3 +1634,201 @@ The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they a
    export is the client's copy? Default: keep.
 4. **M9-16 (G9).** Run the monthly retention check even when backups are switched off? Default: no, it follows the backup switch and slot (the live list is always available).
 5. **M9-17 (G7).** Add a `v2` field envelope that binds the ciphertext to its entity id (AAD) and a `seshatctl` re-key command? Default: not now.
+
+# MU.0 triage (M0-1 to M0-5)
+
+Date: 2026-11-19. Slice MU.0a of the multi-user milestone (`docs/handoffs/mu-contracts.md` sections 3.2 and 6; plan `docs/ideas/multi-user.md` section 5.1). The new static guard `scripts/check-user-scope.mjs`
+(in `corepack pnpm guard` and `corepack pnpm check`) parses every non-test `.ts` file under `apps/server/src` with the TypeScript compiler and fails on a statement that reads or writes a table
+with a `user_id` column (18 today, found by reading `db/schema.ts`) without naming the user, unless the line above it says `// scope: <reason>`. **244 statements** touch such a table. When the guard first
+ran **107 named the user and 137 did not**. This section is the decision for each of the 137: **3 statements fixed (2 holes), 104 annotated as safe for the reason written next to them, 30 deferred to the slice that rewrites them**
+(`MU.1` 3, `MU.3` 1, `MU.4` 13, `MU.5` 13). A one-person instance behaves as before; the only behaviour change is that rows of another account are no longer shown or touched in the two places below.
+The crude scan of the plan flagged 71 of 228; the AST scan flags more because it needs the user in the statement itself, not within 12 lines (a `where[]` array built above, or an id taken from a checked
+row, is now an annotation that says so). Tests: `apps/server/src/entities/mu0-left-system.test.ts` (3), `scripts/check-user-scope.test.ts` (14), `packages/core/src/api/access.test.ts` (4).
+SPEC.md, README.md, `schemas/`, `docs/AGENT-RULES.md` and `docs/OPEN-QUESTIONS.md` were not touched. Line numbers are those of the commit that added them.
+
+## Findings
+
+| ID | Sev | Title | Status | Proof |
+| --- | --- | --- | --- | --- |
+| M0-1 | LOW | **The person page's "left the system" lists were not filtered by owner.** `entities/page.ts` `leftSystem` selected `export_records` by entity id and `audit_events` (`entity.export`) by target id with no `user_id`, so a row of another account naming the id (the G10 of the M9 review) showed on this person's page. No API call can write such a row (an export names only the caller's own entities), so it needs a hand-edited mirror import or a database write; the first account to be added makes it matter. | **fixed** (`leftSystem(db, userId, id)` filters both by `user_id`) | `entities/mu0-left-system.test.ts` "shows no export record of another user" and "shows no entity.export audit row of another user"; both fail without the filter |
+| M0-2 | LOW | **A purge rewrote the export records of every account.** `purgeEntity` removed the purged id from `export_records.entity_ids` with `UPDATE export_records ... WHERE EXISTS (json_each ...)` and no owner, so a record of another account naming the id was edited too (same reachability as M0-1). | **fixed** (`WHERE user_id = ${row.user_id}`; the `json_each` use is unchanged, so the portability baseline is too) | `entities/mu0-left-system.test.ts` "does not rewrite a foreign record that names the purged id"; fails without the filter |
+| M0-3 | INFO | **Per-entity and subject exports build file names from every account's entities.** `entityPaths(docs.map(d => d.row))` in `entities/export.ts` (and the subject export) numbers `entities/<slug>` over all entities in the database, so an entity of another account with the same name turns this person's file into `<slug>-<short id>` and every `[[entities/...]]` link with it. No content crosses, but the file layout of one person's export depends on the others' data, and `entityDocs()` reads every row of every account (M9 G13). | deferred to MU.5 (annotated at `mirror/export.ts`, which the mirror, the per-entity export and the subject export share) | read: `entities/export.ts:27-31`, `mirror/entity-file.ts:75-88`; MU.5's canary test ("the export of A holds no byte of B") covers it |
+| M0-4 | INFO | **The guard judges a statement where it is written, not where a helper is called.** By-id helpers (`readingRow`, `loadReading`, `entityRow`, `caseRow`, `clientById`, `redactableEntities`, `liveEntityNames`) are annotated "every caller compares the owner". I read every call site (see Verified OK); a future caller that forgets the compare is not seen by the guard, only by the cross-user matrix (MU.0b). | accepted | read |
+| M0-5 | INFO | **`currentUser()` callers are not flagged.** The guard sees the one `limit(1)` inside `currentUser`; the 12 call sites (`main.ts`, `auth/routes.ts`, `mcp/cli.ts`, `auth/setup.ts`, `jobs/scheduler.ts`, `jobs/run.ts`) are plain function calls. They go with the function in MU.1. | deferred to MU.1 | `node scripts/check-user-scope.mjs --list` lists the annotated `MU.<n>` sites |
+
+## Decisions, one row per flagged statement (137)
+
+`file:line` is under `apps/server/src/` and is the line of the `.from`, `.update`, `.delete`, `.insert` or `sql` (or `.limit(1)`) that the guard names; the `// scope:` comment sits on the line above its statement. "deferred" rows are
+the contract's single-user assumptions (section 2), annotated and not rewritten here. Regression tests: none for the annotated and deferred rows (they change no behaviour); the fixed rows name theirs.
+
+| Site | Verdict | Regression test |
+| --- | --- | --- |
+| `entities/page.ts:129` (`leftSystem`, export records) | fixed: owner filter added (M0-1) | `entities/mu0-left-system.test.ts` |
+| `entities/page.ts:142` (`leftSystem`, `entity.export` audit rows) | fixed: owner filter added (M0-1) | `entities/mu0-left-system.test.ts` |
+| `entities/purge.ts:532` (`UPDATE export_records` in the purge) | fixed: owner filter added (M0-2) | `entities/mu0-left-system.test.ts` |
+| `annotations/routes.ts:97` `.update(userAnnotations)` | annotated: by id of the row own(req, id) just returned | - |
+| `annotations/routes.ts:110` `.update(userAnnotations)` | annotated: by id of the row own(req, id, true) just returned | - |
+| `annotations/store.ts:100` `.update(userAnnotations)` | annotated: by id of the row selected with sameTarget(userId, d) above | - |
+| `attachments/files.ts:50` `.from(attachments)` | annotated: content-addressed files: any row of any user keeps the shared file alive (deliberate) | - |
+| `attachments/routes.ts:136` `.update(readings)` | annotated: by id; every caller ran ownReading or ownAttachment first | - |
+| `attachments/routes.ts:148` `.update(attachments)` | annotated: by id after ownAttachment(req, id, true) | - |
+| `attachments/routes.ts:208` `.insert(attachments)` | annotated: row is built above with user_id: uid(req) | - |
+| `auth/routes.ts:57` `.limit(1) on users` | deferred to MU.1: setup claims the sole users row | - |
+| `auth/session.ts:40` `.from(sessions)` | annotated: session lookup by token hash before the user is known | - |
+| `auth/session.ts:45` `.delete(sessions)` | annotated: drops the expired session found by its own token hash | - |
+| `auth/session.ts:51` `.update(sessions)` | annotated: touches the session found by its own token hash | - |
+| `auth/session.ts:89` `.delete(sessions)` | annotated: ends the session of the request, by its own token hash | - |
+| `auth/session.ts:135` `.limit(1) on users` | deferred to MU.1: currentUser reads the only users row | - |
+| `auth/sessions.ts:29` `.delete(sessions)` | annotated: global expiry prune: removes every user's expired sessions, by design | - |
+| `context/charts-copy.ts:97` `.insert(exportRecords)` | annotated: record is built above with user_id: userId | - |
+| `context/charts.ts:420` `.from(entities)` | annotated: by id: purge-race check of the entity the caller just computed charts for | - |
+| `entities/list.ts:67` `sql FROM entities` | annotated: where[] starts with e.user_id = userId (built above) | - |
+| `entities/list.ts:77` `.from(entities)` | annotated: ids come from the user-filtered key query above | - |
+| `entities/page.ts:102` `.from(entities)` | annotated: ids are the link targets of an entity the caller owns | - |
+| `entities/purge.ts:425` `.from(attachments)` | annotated: owner_id is the entity ownEntity returned for the caller | - |
+| `entities/purge.ts:482` `.update(readings)` | annotated: by id; plan() selected these rows with user_id above | - |
+| `entities/purge.ts:501` `.update(attachments)` | annotated: by id; plan() selected these captions with attachments.user_id above | - |
+| `entities/purge.ts:504` `.update(entities)` | annotated: by id; plan() selected these entities with entities.user_id above | - |
+| `entities/purge.ts:514` `.update(reports)` | annotated: by id; plan() selected these reports with reports.user_id above | - |
+| `entities/purge.ts:540` `.delete(attachments)` | annotated: owner_id is the entity ownEntity returned for the caller | - |
+| `entities/purge.ts:548` `.delete(entities)` | annotated: by id of the entity ownEntity returned for the caller | - |
+| `entities/routes.ts:55` `.update(entities)` | annotated: by id after ownEntity(req, id) | - |
+| `entities/routes.ts:231` `.update(entities)` | annotated: by id of the row liveRow(req, id) returned | - |
+| `entities/routes.ts:275` `.update(entities)` | annotated: by id of the row liveRow(req, id) returned | - |
+| `entities/store.ts:46` `.from(entities)` | annotated: by-id helper; every caller compares row.user_id (ownEntity, visibleEntity, personOf) | - |
+| `entities/store.ts:207` `.from(entities)` | annotated: ids come from the caller's own readings, entities and bundles | - |
+| `entities/store.ts:282` `sql FROM readings` | annotated: readings naming an entity the caller owns; mentions are checked at write time | - |
+| `entities/store.ts:451` `.update(entities)` | annotated: by id of the caller's entity (row.user_id is used just above) | - |
+| `entities/store.ts:508` `sql FROM readings` | annotated: by ids of entities the caller owns | - |
+| `jobs/run.ts:167` `.from(auditEvents)` | deferred to MU.5: job audit rows of the whole instance, not one user | - |
+| `llm/bundle.ts:185` `sql FROM readings` | annotated: where[] is filterConditions(userId, ...) built above | - |
+| `llm/bundle.ts:312` `.from(attachments)` | annotated: by id of the caller's reading r | - |
+| `llm/loops.ts:116` `.from(settings)` | annotated: feed-token lookup before the user is known; the owner found by it scopes every later read | - |
+| `llm/records.ts:24` `.from(readings)` | annotated: by id; the owner is compared on the next line | - |
+| `llm/routes.ts:111` `.insert(exportRecords)` | annotated: row is built above with user_id: userId | - |
+| `llm/routes.ts:146` `.from(exportRecords)` | annotated: by reading id after liveReadingOf(req, id) | - |
+| `llm/routes.ts:196` `.from(exportRecords)` | annotated: by id; the next lines require exportRow.reading_id to be the caller's reading | - |
+| `mcp/queue.ts:51` `.from(oauthClients)` | annotated: client of the caller's own pending interpretation (author.client_id) | - |
+| `mcp/queue.ts:249` `.from(auditEvents)` | annotated: where[] starts with eq(auditEvents.user_id, userId) (built above) | - |
+| `mcp/tools-readings.ts:126` `sql FROM readings` | annotated: where[] is filterConditions(ctx.userId, ...) built above | - |
+| `mcp/tools-readings.ts:499` `.from(exportRecords)` | annotated: by id of the caller's reading and this client's own destination | - |
+| `mirror/export.ts:161` `.from(readings)` | deferred to MU.5: reads every reading; the mirror refuses a second user | - |
+| `mirror/export.ts:169` `.from(attachments)` | deferred to MU.5: reads every attachment row | - |
+| `mirror/export.ts:209` `.from(exportRecords)` | deferred to MU.5: reads every export record | - |
+| `mirror/export.ts:292` `.from(entities)` | deferred to MU.5: reads every entity | - |
+| `mirror/export.ts:346` `.from(settings)` | deferred to MU.5: the mirror holds one settings row | - |
+| `mirror/export.ts:403` `.from(userPrompts)` | deferred to MU.5: reads every personal prompt row | - |
+| `mirror/export.ts:410` `.from(userAnnotations)` | deferred to MU.5: reads every annotation | - |
+| `mirror/export.ts:428` `.from(consentTexts)` | deferred to MU.5: reads every consent text | - |
+| `mirror/export.ts:440` `.from(tags), .from(packOverlays), .from(pseudonymCounters)` | deferred to MU.5: reads every tag, overlay and pseudonym counter | - |
+| `mirror/export.ts:473` `.from(auditEvents)` | deferred to MU.5: reads every audit event | - |
+| `mirror/import.ts:701` `.insert(auditEvents)` | deferred to MU.5: audit rows keep the user_id of records.yaml; import --as sets it | - |
+| `oauth/api.ts:160` `.from(oauthClients)` | deferred to MU.4: lists every client, not the caller's apps | - |
+| `oauth/api.ts:188` `.update(oauthClients)` | deferred to MU.4: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4) | - |
+| `oauth/api.ts:216` `.update(oauthClients)` | deferred to MU.4: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4) | - |
+| `oauth/api.ts:248` `.delete(oauthClients)` | deferred to MU.4: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4) | - |
+| `oauth/clients.ts:104` `.delete(oauthTokens)` | annotated: global expiry prune of spent OAuth tokens, every user's | - |
+| `oauth/clients.ts:109` `.delete(oauthClients)` | annotated: global expiry prune of unapproved registrations (they have no user yet) | - |
+| `oauth/clients.ts:119` `.from(oauthClients)` | deferred to MU.4: pendingClientCount counts every pending client | - |
+| `oauth/clients.ts:187` `.insert(oauthClients)` | annotated: anonymous dynamic registration: user_id stays null until the first approval (RFC 7591) | - |
+| `oauth/clients.ts:193` `.from(oauthClients)` | deferred to MU.4: lookup by the public client_id; the owner is bound at first approval (MU.4 enforces it) | - |
+| `oauth/clients.ts:210` `.from(oauthTokens)` | deferred to MU.4: tokens of the one client c being shown; which clients are listed is MU.4's (see GET /api/connected-apps) | - |
+| `oauth/permissions.ts:48` `.from(oauthClients)` | deferred to MU.4: by client id of a verified principal or of an authorization request; not user data until approved (MU.4) | - |
+| `oauth/permissions.ts:55` `.update(oauthClients)` | deferred to MU.4: by client id of a verified principal or of an authorization request; not user data until approved (MU.4) | - |
+| `oauth/permissions.ts:283` `.from(oauthClients)` | deferred to MU.4: by client id; callers: own() in the app routes, the permission grant, approveRequest (MU.4) | - |
+| `oauth/permissions.ts:290` `.update(oauthClients)` | deferred to MU.4: by client id; callers: own() in the app routes, the permission grant, approveRequest (MU.4) | - |
+| `oauth/permissions.ts:297` `.from(oauthTokens)` | annotated: tokens of the client scopes are being changed for | - |
+| `oauth/permissions.ts:307` `.update(oauthTokens)` | annotated: tokens of the client scopes are being changed for | - |
+| `oauth/permissions.ts:314` `.from(oauthGrants)` | annotated: grants of the client scopes are being changed for | - |
+| `oauth/permissions.ts:317` `.update(oauthGrants)` | annotated: grants of the client scopes are being changed for | - |
+| `oauth/store.ts:122` `.from(oauthClients)` | deferred to MU.4: approval takes the client by id, whoever registered it | - |
+| `oauth/store.ts:131` `.update(oauthClients)` | deferred to MU.4: every approval rewrites user_id, scopes and redaction of the client (T8) | - |
+| `oauth/store.ts:228` `.insert(oauthTokens)` | annotated: base is built above with user_id: grant.user_id | - |
+| `oauth/store.ts:251` `.update(oauthGrants)` | annotated: by grant id taken from a presented code or refresh token | - |
+| `oauth/store.ts:256` `.update(oauthTokens)` | annotated: tokens of the grant id taken from a presented code or refresh token | - |
+| `oauth/store.ts:266` `.update(oauthGrants)` | annotated: by client id after own(clientById, userId) in the revoke and delete routes | - |
+| `oauth/store.ts:271` `.update(oauthTokens)` | annotated: by client id after own(clientById, userId) in the revoke and delete routes | - |
+| `oauth/store.ts:334` `.from(oauthGrants)` | annotated: grant of the authorization code being exchanged; the code row is bound to its user | - |
+| `oauth/store.ts:370` `.from(oauthTokens)` | annotated: refresh-token lookup by hash before the user is known; the client is compared next | - |
+| `oauth/store.ts:376` `.from(oauthGrants)` | annotated: grant of the refresh token just found | - |
+| `oauth/store.ts:411` `.update(oauthTokens)` | annotated: rotates the refresh token found by its hash above | - |
+| `oauth/store.ts:429` `.from(oauthTokens)` | annotated: token lookup by hash (RFC 7009); the client is compared next | - |
+| `oauth/store.ts:437` `.update(oauthTokens)` | annotated: revokes the token found by its hash above | - |
+| `oauth/store.ts:483` `.from(oauthTokens)` | annotated: bearer lookup by token hash before the user is known | - |
+| `oauth/store.ts:492` `.from(oauthClients)` | annotated: client of the token just found | - |
+| `oauth/store.ts:496` `.from(oauthGrants)` | annotated: grant of the token just found | - |
+| `oauth/store.ts:504` `.update(oauthClients)` | annotated: client of the token just found: stamps last use | - |
+| `professional/consent-texts.ts:59` `.insert(consentTexts)` | annotated: next is built above with user_id: userId | - |
+| `professional/reports.ts:40` `.from(reports)` | annotated: by id; the owner is compared on the next line | - |
+| `professional/reports.ts:215` `.delete(reports)` | annotated: by id after ownReport(app, userId, id) | - |
+| `readings/list.ts:106` `sql FROM attachments` | annotated: correlated to r.id; the outer query carries the user filter in where[] | - |
+| `readings/list.ts:201` `.from(readings)` | annotated: ids come from the page selected with the user filter above | - |
+| `readings/list.ts:218` `sql FROM readings` | annotated: rowid of an item of the caller's own page | - |
+| `readings/routes.ts:40` `.update(readings)` | annotated: by id after ownReading(req, id) | - |
+| `readings/routes.ts:125` `.from(attachments)` | annotated: owned: attachments of the reading ownReading returned | - |
+| `readings/routes.ts:130` `.from(attachments)` | annotated: owned: attachments of the reading ownReading returned | - |
+| `readings/routes.ts:137` `.delete(attachments)` | annotated: owned: attachments of the reading ownReading returned | - |
+| `readings/routes.ts:144` `.delete(readings)` | annotated: by id of the reading ownReading returned | - |
+| `readings/store.ts:55` `.from(readings)` | annotated: by-id helper; every caller compares row.user_id (ownReading, liveReading, queue, bundle) | - |
+| `readings/store.ts:75` `.from(attachments)` | annotated: photos of a reading the caller already loaded | - |
+| `readings/store.ts:190` `.from(entities)` | annotated: names of entity ids of a reading the caller already loaded | - |
+| `readings/store.ts:282` `.insert(readings)` | annotated: values spreads WriteBase, which carries user_id (createReading, patchReading pass the caller's) | - |
+| `readings/store.ts:605` `sql JOIN readings` | annotated: global derived-cache refresh after a deck replace: every user's placements, by design | - |
+| `readings/store.ts:633` `.from(readings)` | annotated: global derived-cache refresh after a method pack install: every user's readings, by design | - |
+| `readings/views.ts:70` `.from(entities)` | annotated: names of entity ids of readings the caller already loaded | - |
+| `readings/views.ts:236` `.from(attachments)` | annotated: photos of a reading the caller already loaded | - |
+| `readings/views.ts:294` `.from(attachments)` | annotated: photos of readings in the caller's own list | - |
+| `rectify/adopt.ts:150` `.update(rectificationCases)` | annotated: by id of the case read inside this transaction and checked for the caller | - |
+| `rectify/adopt.ts:211` `.update(rectificationCases)` | annotated: by id of the case read inside this transaction and checked for the caller | - |
+| `rectify/case-trash.ts:26` `.update(rectificationCases)` | annotated: by id after ownCase(req, id) | - |
+| `rectify/case-trash.ts:67` `.delete(rectificationCases)` | annotated: by id of the case ownCase returned, after its revisions | - |
+| `rectify/derive.ts:271` `.update(rectificationCases)` | annotated: by the case id of a job started through ownCase | - |
+| `rectify/mirror.ts:65` `.from(rectificationCases)` | deferred to MU.5: reads every case | - |
+| `rectify/purge.ts:99` `.update(rectificationCases)` | annotated: by id; the plan selected these cases with user_id and entity_id | - |
+| `rectify/revisions.ts:78` `.update(rectificationCases)` | annotated: by id after ownCase(req, id, { live: true }) | - |
+| `rectify/store.ts:55` `.from(rectificationCases)` | annotated: by-id helper; every caller compares user_id (ownCase, undoAnswer, patchCase) | - |
+| `rectify/store.ts:183` `.from(entities)` | annotated: by id; the owner is compared on the next line | - |
+| `rectify/store.ts:265` `.from(rectificationCases)` | annotated: by id of the case the caller owns (writeRevision) | - |
+| `rectify/store.ts:286` `.update(rectificationCases)` | annotated: by id of the case the caller owns (writeRevision) | - |
+| `rectify/store.ts:338` `.update(rectificationCases)` | annotated: by id of the case row that the owner-checked caller passed in | - |
+| `rectify/store.ts:385` `.from(rectificationCases)` | annotated: where[] starts with eq(cases.user_id, userId) (built above) | - |
+| `rectify/store.ts:437` `.insert(rectificationCases)` | annotated: row is built above with user_id: userId | - |
+| `rectify/store.ts:512` `.update(rectificationCases)` | annotated: by id of the case read in this transaction and compared with userId | - |
+| `rectify/store.ts:557` `.update(rectificationCases)` | annotated: by id of the case read in this transaction and compared with userId | - |
+| `rectify/summary.ts:28` `.update(rectificationCases)` | annotated: by id after ownCase(req, id, { live: true }) | - |
+| `settings/mcp.ts:19` `.from(settings), .limit(1) on settings` | deferred to MU.3: mcpState reads the first settings row | - |
+| `stats/routes.ts:65` `sql FROM readings` | annotated: where is filterConditions(userId, ...) built above | - |
+| `stats/routes.ts:68` `sql FROM readings` | annotated: where is filterConditions(userId, ...) built above | - |
+| `time.ts:10` `.from(settings), .limit(1) on settings` | deferred to MU.1: ownerTz reads the first settings row | - |
+
+## Verified OK (tried and failed to break)
+
+- **By-id helpers and their callers.** `readingRow` / `loadReading` (every route and tool compares `row.user_id` through `ownReading`, `liveReadingOf`, `liveReading(ctx)`, `pendingRow` or `ownReport` before the row is used:
+  `readings/routes.ts`, `llm/routes.ts`, `llm/bundle.ts`, `professional/reports.ts`, `context/routes.ts`, `mcp/tools-readings.ts`, `mcp/queue.ts`), `entityRow` (`ownEntity`, `visibleEntity`, `personOf`,
+  `entityProblems` compare the owner; `rectify/adopt.ts` `refreshCharts` and the reload after a write read an id the same function just checked), `caseRow` (`ownCase`, `undoAnswer`, `patchCase`, `adopt` compare in the same
+  transaction), `clientById` (`own()` in the app routes; the OAuth flows start from a public client id, MU.4).
+- **Body-carried ids.** `llm/routes.ts` `export_record_id` is accepted only when the record's `reading_id` is the caller's live reading; `rectify/store.ts` `entity_id` only when the entity's `user_id` is the caller's;
+  `professional/consent-texts.ts` and `professional/reports.ts` insert rows built with `user_id: userId`.
+- **Search.** The raw `sql` selects in `entities/list.ts`, `llm/bundle.ts`, `mcp/tools-readings.ts` and `stats/routes.ts` take their `where` from a list that starts with the user filter (`e.user_id = ${userId}`,
+  `filterConditions(userId, ...)`); the FTS subquery is one more entry of that list, never a separate query. Whether every other FTS caller joins the same way is the matrix's job (T10).
+- **ICS feed.** `llm/loops.ts` `checkinsFeed` scans every settings row for the one whose feed token matches (constant-time compare per row) and scopes every later read by the owner found; it needs no change for a second account.
+- **Guard behaviour.** It runs in 0.2 s over about 160 source files; a new `sqliteTable` with a `user_id` column is covered the moment it is written (`check-user-scope.test.ts`); a short or empty `// scope:` reason fails;
+  a `// scope:` above an unbraced `for` or `if` covers the statement it controls; reading the column (`select({ user_id })`), writing it (`set({ user_id })`) and dropping it (`({ user_id: _u, ...e }) =>`) do not count as naming the user
+  (these three were found while triaging: they hid `leftSystem`, `checkinsFeed`'s settings scan and `approveRequest`'s rewrite of `oauth_clients.user_id`).
+
+## Residual risks
+
+1. The guard is a tripwire, not a proof: a by-id helper called without an owner check, a table passed as a parameter, a join, and a child table (no `user_id` column: `placements`, `revisions`, `interpretations`, `predictions`,
+   `followups`, `entity_aliases`, ...) are outside it. The cross-user matrix (MU.0b) is the proof for those.
+2. 30 statements are single-user assumptions kept on purpose and rewritten by their slices (`node scripts/check-user-scope.mjs --list | grep 'MU\.'`). Until then a second account must not exist: `SESHATLAS_MAX_USERS` defaults to 1.
+3. M0-3: the layout and link targets of a per-entity or subject export depend on every account's entity names until MU.5.
+
+## Not verified
+
+- A real second account end to end (no second account can be created yet; MU.0b's harness and matrix do that).
+- The `route access` field is declared and tested, not enforced: `admin` routes (`GET /api/backups`, `POST /api/backups/run`, `POST /api/mirror/export`, `POST /api/packs/import`, `PUT /api/mcp/enabled`) are
+  reachable by every session until MU.1 adds the role check to the dispatcher.
+
+## Questions for the owner (MU.0)
+
+None. (The contract's defaults stand; the five instance-level routes above are declared `admin` as the contract section 3.1 says, and MU.3 decides what `PUT /api/mcp/enabled` becomes next to the personal switch.)
