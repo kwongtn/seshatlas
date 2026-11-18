@@ -31,38 +31,7 @@ export interface OAuthHole {
 }
 
 /** Scenarios whose assertions fail today (MU.4 makes OAuth and MCP per user). Keyed by the test name. */
-export const OAUTH_HOLES: Record<string, OAuthHole> = {
-  "1b. B cannot read, change, revoke or delete A's pending client": {
-    slice: 'MU.4',
-    kinds: ['leak', 'mutated', 'status'],
-    reason:
-      "apps/server/src/oauth/api.ts own(): a client with user_id null (a registration nobody has approved yet) is treated as everyone's, so B reads, revokes and deletes A's pending client by id (contract section 2: \"own() treats a null-owner client as everyone's\"; 3.11: pending clients are decidable only from the consent page)",
-  },
-  "2. B cannot read or decide A's open authorization request": {
-    slice: 'MU.4',
-    kinds: ['leak', 'mutated', 'status'],
-    reason:
-      "oauth_requests has no owner (apps/server/src/oauth/store.ts openRequest, api.ts GET and POST /api/oauth/requests/:id): any logged-in account reads A's open request (client name, redirect) and approves or denies it, which binds A's pending client to B (contract section 2 and 3.11: oauth_requests gains user_id once a session opens it)",
-  },
-  '3. B cannot authorise the client A already approved': {
-    slice: 'MU.4',
-    kinds: ['leak', 'mutated', 'not-refused'],
-    reason:
-      'apps/server/src/oauth/store.ts approveRequest rewrites user_id, scopes, redaction_profile and can_see_clients of the client on every approval and mints a code, whoever approves (contract section 2 and 3.11: a client is bound to one user at first approval; another user is refused with APP_FOREIGN_USER)',
-  },
-  "6. B's list of apps and counts hold nothing of A": {
-    slice: 'MU.4',
-    kinds: ['leak'],
-    reason:
-      "GET /api/connected-apps reads every client and pendingClientCount (apps/server/src/oauth/clients.ts) counts every pending client, so B sees A's apps and a count of both accounts (contract section 2)",
-  },
-  '5. A tokens keep working and B tokens never return A data': {
-    slice: 'MU.4',
-    kinds: ['status'],
-    reason:
-      "consequence of scenario 3: B's approval rewrites the scopes of A's client, so A's OAuth token is refused with 403 for a scope A's owner never took away (contract 3.11)",
-  },
-};
+export const OAUTH_HOLES: Record<string, OAuthHole> = {};
 
 const show = (fs: Failure[]) => fs.map((f) => `[${f.kind}/${f.phase}] ${f.message}`).join('\n');
 

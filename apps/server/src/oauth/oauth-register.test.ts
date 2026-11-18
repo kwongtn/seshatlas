@@ -232,10 +232,14 @@ describe('registration metadata', () => {
         'token_endpoint_auth_method',
       ].sort(),
     );
-    const app = await srv.client.ok<Record<string, unknown>>(
-      srv.client.get(`/api/connected-apps/${body.client_id}`),
-    );
-    expect(app).toMatchObject({ status: 'pending', scopes: [], client_uri: null, kind: 'oauth' });
+    // An unapproved registration has no owner: it is not in the owner's apps (MU.4), only its row says what it holds.
+    expect(
+      dbAll(
+        srv,
+        'SELECT status, scopes, client_uri, kind FROM oauth_clients WHERE id = ?',
+        body.client_id,
+      ),
+    ).toEqual([{ status: 'pending', scopes: '[]', client_uri: null, kind: 'oauth' }]);
     const row = JSON.stringify(dbAll(srv, 'SELECT * FROM oauth_clients'));
     expect(row).not.toContain('evil.example');
     expect(row).not.toContain('eyJhbGci');
@@ -245,23 +249,17 @@ describe('registration metadata', () => {
     const ok = (await (
       await register(srv.app, { client_uri: 'https://app.example/about' })
     ).json()) as { client_id: string };
-    expect(
-      (
-        await srv.client.ok<{ client_uri: string }>(
-          srv.client.get(`/api/connected-apps/${ok.client_id}`),
-        )
-      ).client_uri,
-    ).toBe('https://app.example/about');
+    const uri = (id: string) =>
+      dbAll<{ client_uri: string | null }>(
+        srv,
+        'SELECT client_uri FROM oauth_clients WHERE id = ?',
+        id,
+      )[0]?.client_uri;
+    expect(uri(ok.client_id)).toBe('https://app.example/about');
     const http = (await (
       await register(srv.app, { client_uri: 'http://app.example/' })
     ).json()) as { client_id: string };
-    expect(
-      (
-        await srv.client.ok<{ client_uri: string | null }>(
-          srv.client.get(`/api/connected-apps/${http.client_id}`),
-        )
-      ).client_uri,
-    ).toBeNull();
+    expect(uri(http.client_id)).toBeNull();
   });
 
   it.each([

@@ -1,6 +1,7 @@
 // `/mcp`: the Streamable HTTP endpoint (MCP 2026-07-28, with the 2025 revisions served statelessly by
-// the SDK). Order of checks: enabled, Host (DNS rebinding), Origin, size, bearer token (audience,
-// expiry, client status, scopes on every call), rate limit per client, then the SDK.
+// the SDK). Order of checks: enabled (the instance), Host (DNS rebinding), Origin, size, bearer token (audience,
+// expiry, client status, account status, scopes on every call), the account's own switch, rate limit per client and
+// per account, then the SDK.
 import {
   createMcpHandler,
   OAuthError,
@@ -20,6 +21,8 @@ import { mcpState } from '../settings/mcp.js';
 import { buildMcpServer } from './server.js';
 
 const MAX_BODY = 1024 * 1024;
+/** Calls per minute over all of one account's apps (contract 3.16); a single app may still be set higher. */
+export const MCP_USER_LIMIT_PER_MIN = 1200;
 /** The SDK refuses larger JSON-RPC batches. */
 const MAX_BATCH = 100;
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
@@ -137,6 +140,9 @@ export function mountMcp(web: Hono, app: AppContext): void {
     const auth = await gate(c.req.raw);
     if (auth instanceof Response) return auth;
     const p = auth.extra?.principal as Principal;
+    // The account level of the switch, now that the token says whose it is: an account that has not switched MCP on meets
+    // what an off server gives (a plain 404), whatever its tokens still say (ADR-0029, MU.4).
+    if (!mcpState(app, p.userId).enabled) return mcpOffResponse();
 
     // A JSON-RPC batch is up to 100 calls in one request, so each message counts against the limit
     // (M4 independent review I4). The body is read once, bounded, and the SDK gets the same bytes.
@@ -171,6 +177,18 @@ export function mountMcp(web: Hono, app: AppContext): void {
       if (!verdict.ok)
         return rpcError(429, 'Rate limit reached for this connection.', {
           'retry-after': String(Math.max(1, Math.ceil(verdict.retryAfterMs / 1000))),
+        });
+      // One account's apps together: a busy app of one person does not use up what another person's apps may do. The cap
+      // never lowers what a single app was set to (a client set above it keeps its own limit).
+      const mine = oauthState(app).mcp.hit(
+        `mcpuser:${p.userId}`,
+        Math.max(MCP_USER_LIMIT_PER_MIN, p.rateLimitPerMin),
+        60_000,
+        app.clock(),
+      );
+      if (!mine.ok)
+        return rpcError(429, 'Rate limit reached for this account.', {
+          'retry-after': String(Math.max(1, Math.ceil(mine.retryAfterMs / 1000))),
         });
     }
 

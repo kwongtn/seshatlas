@@ -10,6 +10,7 @@ import {
   authorize,
   connect,
   dbAll,
+  decide,
   exchange,
   expectOAuthError,
   grantCode,
@@ -71,7 +72,14 @@ describe('confidential clients', () => {
         ).client_secret,
       ).not.toBe(c.client_secret);
       // No other endpoint shows it again.
+      // The consent page of the app is the only place an unapproved one is shown (MU.4); approve it so the list shows it too.
+      const rid = requestId(
+        await authorize(srv.app, { client_id: c.client_id, challenge: pkce().challenge }),
+      );
+      const asked = await owner().ok(owner().get(`/api/oauth/requests/${rid}`));
+      await owner().ok(decide(owner(), rid));
       const seen = JSON.stringify([
+        asked,
         await owner().ok(owner().get('/api/connected-apps')),
         await owner().ok(owner().get(`/api/connected-apps/${c.client_id}`)),
       ]);

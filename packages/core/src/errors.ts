@@ -11,8 +11,11 @@ export const ERRORS = {
   CSRF_FAILED: [403, 'The request failed the cross-site request check.'],
   // MU accounts and roles (docs/handoffs/mu-contracts.md section 4).
   ADMIN_ONLY: [403, 'Only an administrator of this instance can do this.'],
+  STEP_UP_REQUIRED: [403, 'Enter your passphrase again to confirm this change.'],
   COMPUTE_DISABLED: [403, 'Server-side compute is switched off here.'],
   NOT_FOUND: [404, 'Not found.'],
+  // One answer for an unknown, used, expired or withdrawn invitation or reset link: nothing tells them apart (T2).
+  INVITE_INVALID: [404, 'This link is not valid.'],
   METHOD_NOT_ALLOWED: [405, 'This method is not allowed here.'],
   SETUP_REQUIRED: [409, 'Set up Seshatlas first.'],
   SETUP_ALREADY_DONE: [409, 'Seshatlas is already set up.'],
@@ -34,6 +37,10 @@ export const ERRORS = {
   OAUTH_REQUEST_CLOSED: [409, 'This authorization request has expired or was already decided.'],
   INTERPRETATION_NOT_PENDING: [409, 'This interpretation is not waiting for review.'],
   PERMISSION_REQUEST_CLOSED: [409, 'This permission request was already granted.'],
+  APP_FOREIGN_USER: [
+    409,
+    'This app was set up by another account. Add the app again from your account.',
+  ],
   MCP_LOCKED_BY_OPERATOR: [
     409,
     'The server operator set SESHATLAS_MCP_ENABLED; it cannot be changed here.',
@@ -46,6 +53,11 @@ export const ERRORS = {
   SESSION_CURRENT: [409, 'This is the session you are using; log out instead.'],
   LAST_ADMIN: [409, 'The last active administrator cannot be demoted, disabled or removed.'],
   USERNAME_TAKEN: [409, 'Another account already uses this username.'],
+  MAX_USERS_REACHED: [
+    409,
+    'This server already has as many accounts and open invitations as it allows.',
+  ],
+  INVITE_LIMIT_REACHED: [409, 'Ten invitations are already open. Withdraw one first.'],
   // M9 Professional (docs/handoffs/m9-contracts.md section 3). SESSION_FIELDS_REQUIRED, SESSION_ONLY and
   // DISCLAIMER_DUPLICATE are schema-level rules: they arrive as VALIDATION_FAILED findings, not as codes of their own.
   FIELD_KEY_REQUIRED: [

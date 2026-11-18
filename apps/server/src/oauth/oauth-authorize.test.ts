@@ -146,6 +146,7 @@ describe('authorize: the redirect URI is checked before anything can redirect', 
     await expectErrorPage(srv.app.request(`/oauth/authorize?${q}`), 400);
 
     const revoked = await clientIdOf();
+    await owner().ok(decide(owner(), requestId(await ask(revoked)))); // approved once: a pending app has no owner to revoke it
     await owner().ok(owner().post(`/api/connected-apps/${revoked}/revoke`));
     await expectErrorPage(ask(revoked), 400);
 
@@ -153,7 +154,7 @@ describe('authorize: the redirect URI is checked before anything can redirect', 
       owner().post('/api/connected-apps/local-tokens', {}),
     );
     await expectErrorPage(ask(local.app.id, { redirect_uri: REDIRECT }), 400);
-    expect(count('oauth_requests')).toBe(0);
+    expect(count('oauth_requests')).toBe(1); // only the one that approved the app before it was revoked
   });
 
   it('refuses a repeated parameter with a 400 page', async () => {
@@ -644,13 +645,15 @@ describe('decision', () => {
 
   it('a revoked app cannot be approved through an old request', async () => {
     // Attack: reviving an app the owner revoked, using a consent page that was still open.
+    // (An app nobody has approved yet cannot be revoked from the list: it has no owner. This one was approved once.)
     const id = await clientIdOf();
+    await owner().ok(decide(owner(), requestId(await ask(id))));
     const rid = requestId(await ask(id));
     await owner().ok(owner().post(`/api/connected-apps/${id}/revoke`));
     expect((await owner().get(`/api/oauth/requests/${rid}`)).status).toBe(409);
     const res = await decide(owner(), rid);
     expect(res.status).toBe(409);
-    expect(count('oauth_codes')).toBe(0);
+    expect(count('oauth_codes')).toBe(1); // the one of the first approval
     expect(dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients')[0]?.status).toBe(
       'revoked',
     );

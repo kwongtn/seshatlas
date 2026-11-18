@@ -2,9 +2,12 @@
 // See engine.ts (Recipe), seed.ts (what exists) and matrix.test.ts (how it runs). The apps' own scenarios (a real consent flow,
 // approving an app that another account set up) are in oauth-matrix.test.ts; the MCP tools themselves in mcp-matrix.test.ts.
 import type { Attack, Ctx, Recipe } from './engine.js';
-import type { Area, KnownHole } from './known-holes.js';
+import type { Area } from './known-holes.js';
 
-/** The apps A owns (an approved OAuth app, a personal token) and the one nobody approved yet (no owner row). */
+/**
+ * The apps A owns (an approved OAuth app, a personal token); `all` adds the one nobody approved yet. That one has no owner, so
+ * it is nobody's on these routes (not even A's: the owner control would be a 404): oauth-matrix.test.ts scenario 1b attacks it.
+ */
 const apps = (c: Ctx, kind: 'owned' | 'all' = 'all'): Attack[] =>
   (kind === 'owned'
     ? [c.f.app_oauth, c.f.app_pat]
@@ -22,13 +25,6 @@ const countIsOwn = (res: { json: unknown }, field: string, own: number): string[
     : [`${field} is ${n}, the attacker's own is ${own}: the count mixes accounts`];
 };
 
-const APP_HOLE = (what: string): KnownHole => ({
-  slice: 'MU.4',
-  attacks: [2], // the third attack names the pending app; the two approved apps must be refused already
-  kinds: ['leak', 'status'],
-  reason: `own() treats an app with no owner row (a dynamically registered client nobody approved yet) as everyone's (apps/server/src/oauth/api.ts own(), contract section 2): ${what} B can read the pending app of A`,
-});
-
 export const area: Area = {
   recipes: {
     'GET /api/mcp/status': {
@@ -37,6 +33,13 @@ export const area: Area = {
       note: 'Holds no canary (the endpoint, scopes, a count of pending clients): the count is the cross-account signal.',
       check: (res) => countIsOwn(res, 'pending_clients', 1),
     } satisfies Recipe,
+    'PUT /api/me/mcp': {
+      expect: 'no-canary',
+      status: 409,
+      control: 'none',
+      attack: () => ({ json: { enabled: true } }),
+      note: 'The matrix server is the operator-locked one (SESHATLAS_MCP_ENABLED=true), so the personal switch answers 409 MCP_LOCKED_BY_OPERATOR and changes nothing; the unlocked switch, two accounts, is oauth-user-switch.test.ts.',
+    },
     'PUT /api/mcp/enabled': {
       expect: 'refused:403',
       code: 'ADMIN_ONLY',
@@ -47,19 +50,20 @@ export const area: Area = {
     'GET /api/connected-apps': { expect: 'no-canary' },
     'GET /api/connected-apps/:id': {
       expect: 'same-404-as-unknown',
-      attack: (c) => apps(c),
+      attack: (c) => apps(c, 'owned'),
     },
     'PATCH /api/connected-apps/:id': {
       expect: 'same-404-as-unknown',
-      attack: (c) => withBody(apps(c), { redaction_profile: 'strip', rate_limit_per_min: 7 }),
+      attack: (c) =>
+        withBody(apps(c, 'owned'), { redaction_profile: 'strip', rate_limit_per_min: 7 }),
     },
     'POST /api/connected-apps/:id/revoke': {
       expect: 'same-404-as-unknown',
-      attack: (c) => apps(c),
+      attack: (c) => apps(c, 'owned'),
     },
     'DELETE /api/connected-apps/:id': {
       expect: 'same-404-as-unknown',
-      attack: (c) => apps(c),
+      attack: (c) => apps(c, 'owned'),
     },
     'POST /api/connected-apps/local-tokens': {
       expect: 'no-canary',
@@ -78,6 +82,10 @@ export const area: Area = {
       attack: (c) => ({ params: { id: c.f.oauth_request }, json: { decision: 'deny' } }),
       // an unknown request is "closed", not "not found": that is the refusal the baseline gets
       refusals: ['OAUTH_REQUEST_CLOSED'],
+    },
+    'POST /api/oauth/requests/:id/release': {
+      expect: 'same-404-as-unknown',
+      attack: (c) => ({ params: { id: c.f.oauth_request } }),
     },
     'GET /api/pending': { expect: 'no-canary' },
     'GET /api/pending/count': {
@@ -118,37 +126,5 @@ export const area: Area = {
     'GET /api/permissions/overview': { expect: 'no-canary' },
     'GET /api/audit-events': { expect: 'no-canary' },
   },
-  holes: {
-    'GET /api/mcp/status': {
-      slice: 'MU.4',
-      kinds: ['leak'],
-      reason:
-        'pendingClientCount reads every client (contract section 2): the pending_clients badge of B counts the apps A has not decided yet',
-    },
-    'GET /api/connected-apps': {
-      slice: 'MU.4',
-      kinds: ['leak'],
-      reason:
-        "GET /api/connected-apps reads every client (contract section 2): B lists A's apps, tokens' names and ids",
-    },
-    'GET /api/connected-apps/:id': APP_HOLE('GET'),
-    'PATCH /api/connected-apps/:id': { ...APP_HOLE('PATCH'), kinds: ['leak', 'mutated', 'status'] },
-    'POST /api/connected-apps/:id/revoke': {
-      ...APP_HOLE('revoke'),
-      kinds: ['leak', 'mutated', 'status'],
-    },
-    'DELETE /api/connected-apps/:id': { ...APP_HOLE('delete'), kinds: ['mutated', 'status'] },
-    'GET /api/oauth/requests/:id': {
-      slice: 'MU.4',
-      kinds: ['leak', 'status'],
-      reason:
-        "oauth_requests has no owner column (contract section 2; MU.4 adds user_id once a session opens a request): B opens A's consent request and reads the app's name and id",
-    },
-    'POST /api/oauth/requests/:id/decision': {
-      slice: 'MU.4',
-      kinds: ['mutated', 'status'],
-      reason:
-        "oauth_requests has no owner column (contract section 2): B decides A's authorization request (here a denial; an approval would also bind the app to B)",
-    },
-  },
+  holes: {},
 };

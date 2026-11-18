@@ -11,12 +11,19 @@ import {
   toOffsetTimestamp,
 } from '@seshatlas/core';
 import { desc, eq } from 'drizzle-orm';
+import { activeUserIds } from '../auth/accounts.js';
 import type { Exec } from '../db/open.js';
-import { oauthClients, oauthRequests, permissionRequests } from '../db/schema.js';
+import { oauthClients, permissionRequests } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
-import { mcpState, setStoredMcpEnabled, storedMcpEnabled } from '../settings/mcp.js';
+import { saveInstance } from '../settings/instance.js';
+import {
+  mcpState,
+  setStoredMcpEnabled,
+  storedInstanceMcp,
+  storedMcpEnabled,
+} from '../settings/mcp.js';
 import { reqNow, reqTz } from '../time.js';
 import { recordAudit } from './audit.js';
 import {
@@ -43,9 +50,12 @@ import { isLoopbackHost } from './redirect.js';
 import { knownScopes, riskOf, SCOPE_INFOS, scopeInfos } from './scopes.js';
 import {
   approveRequest,
+  assertClientUsable,
+  claimRequest,
   createLocalToken,
   denyRequest,
-  openRequest,
+  liveRequest,
+  releaseRequest,
   revokeClientTokens,
 } from './store.js';
 
@@ -76,9 +86,12 @@ function scopesAfter(
   return next;
 }
 
+/**
+ * The caller's own app, or the same 404 as for an id that does not exist. An app nobody has approved yet has no owner: it is
+ * not anybody's here, and its consent page (the request that names it) is the only place it can be seen or decided (T8).
+ */
 const own = (client: ClientRow | undefined, userId: string): ClientRow => {
-  // A pending registration is anonymous (no user yet); every other client belongs to the owner.
-  if (!client || (client.user_id !== null && client.user_id !== userId))
+  if (!client || client.user_id !== userId)
     throw new AppError('NOT_FOUND', { detail: 'App not found' });
   return client;
 };
@@ -88,13 +101,19 @@ function redirectParts(uri: string) {
   return { host: u.host, loopback: isLoopbackHost(u.hostname) };
 }
 
-/** What the Connected apps screen shows above the list. */
+/** What the Connected apps screen shows above the list, for the caller: the instance level and the account's own switch. */
 function mcpStatus(req: Req) {
   const { app } = req;
+  const userId = uid(req);
   const eps = oauthEndpoints(app, req.origin);
-  const { enabled, source, locked_by_operator } = mcpState(app);
+  const state = mcpState(app, userId);
+  const { enabled, source, locked_by_operator } = state;
   return {
     enabled,
+    instance_enabled: state.instance,
+    personal_enabled: state.personal,
+    // Only an administrator is told whether the instance is a one-person one; nobody else learns how many accounts there are.
+    ...(req.session?.role === 'admin' ? { only_account: activeUserIds(app).length === 1 } : {}),
     source,
     locked_by_operator,
     default_scopes: [...DEFAULT_OAUTH_SCOPES],
@@ -111,9 +130,20 @@ function mcpStatus(req: Req) {
     scopes: [...SCOPE_INFOS],
     redirect_allow_patterns: app.config.mcp.redirectAllow,
     default_rate_limit_per_min: DEFAULT_RATE_LIMIT_PER_MIN,
-    pending_clients: pendingClientCount(app),
+    pending_clients: pendingClientCount(app, userId),
   };
 }
+
+const lockedByOperator = () =>
+  new AppError('MCP_LOCKED_BY_OPERATOR', {
+    errors: [
+      {
+        code: 'MCP_LOCKED_BY_OPERATOR',
+        detail: 'SESHATLAS_MCP_ENABLED is set',
+        pointer: '/body/enabled',
+      },
+    ],
+  });
 
 export const oauthApiHandlers = {
   'GET /api/mcp/status': (_i, req) => {
@@ -121,23 +151,20 @@ export const oauthApiHandlers = {
     return mcpStatus(req);
   },
 
+  // The instance switch (an administrator's: the dispatcher refuses everybody else). On an instance with one account there is
+  // only one person to ask, so the same click moves that account's own switch too: one switch, as before accounts existed.
   'PUT /api/mcp/enabled': ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    // The operator's variable decides: the owner's switch is read-only while it is set (ADR-0029).
-    if (mcpState(app).locked_by_operator)
-      throw new AppError('MCP_LOCKED_BY_OPERATOR', {
-        errors: [
-          {
-            code: 'MCP_LOCKED_BY_OPERATOR',
-            detail: 'SESHATLAS_MCP_ENABLED is set',
-            pointer: '/body/enabled',
-          },
-        ],
-      });
+    // The operator's variable decides: the switches are read-only while it is set (ADR-0029).
+    if (mcpState(app).locked_by_operator) throw lockedByOperator();
     app.db.transaction((tx) => {
-      if (storedMcpEnabled(app) === body.enabled) return;
-      setStoredMcpEnabled(tx, userId, body.enabled);
+      const alone = activeUserIds(app).length === 1;
+      const instanceChange = storedInstanceMcp(app) !== body.enabled;
+      const ownChange = alone && storedMcpEnabled(app, userId) !== body.enabled;
+      if (!instanceChange && !ownChange) return;
+      if (instanceChange) saveInstance(app, { mcp_available: body.enabled });
+      if (ownChange) setStoredMcpEnabled(tx, userId, body.enabled);
       recordAudit(app, tx, {
         userId,
         actor: 'user',
@@ -150,14 +177,35 @@ export const oauthApiHandlers = {
     return mcpStatus(req);
   },
 
+  // The personal switch: this account's own say, which counts while the instance switch is on.
+  'PUT /api/me/mcp': ({ body }, req) => {
+    const { app } = req;
+    const userId = uid(req);
+    if (mcpState(app).locked_by_operator) throw lockedByOperator();
+    app.db.transaction((tx) => {
+      if (storedMcpEnabled(app, userId) === body.enabled) return;
+      setStoredMcpEnabled(tx, userId, body.enabled);
+      recordAudit(app, tx, {
+        userId,
+        actor: 'user',
+        action: body.enabled ? 'mcp.enabled' : 'mcp.disabled',
+        targetType: 'settings',
+        targetId: userId,
+        details: { enabled: body.enabled, own: true },
+      });
+    });
+    return mcpStatus(req);
+  },
+
   'GET /api/connected-apps': (_i, req) => {
     const { app } = req;
-    uid(req);
+    const userId = uid(req);
     sweepClients(app);
-    // scope: single-user assumption, MU.4: lists every client, not the caller's apps
+    // An app nobody has approved has no owner and is not listed: its consent page is the only place it is shown.
     return app.db
       .select()
       .from(oauthClients)
+      .where(eq(oauthClients.user_id, userId))
       .orderBy(desc(oauthClients.created_ms))
       .all()
       .map((c) => appView(app, c));
@@ -184,7 +232,7 @@ export const oauthApiHandlers = {
       throw new AppError('NOT_FOUND', { detail: 'App not found' });
     app.db.transaction((tx) => {
       if (Object.keys(set).length)
-        // scope: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4)
+        // scope: by id after own(clientById, userId): the client is this account's own
         tx.update(oauthClients).set(set).where(eq(oauthClients.id, c.id)).run();
       // Widening is as explicit as narrowing: the owner picks any grantable scope; tokens follow. A one-click
       // change names only the scope it changes and is applied to what the app holds now, not to what a screen
@@ -212,7 +260,7 @@ export const oauthApiHandlers = {
     const userId = uid(req);
     const c = own(clientById(app.db, params.id), userId);
     app.db.transaction((tx) => {
-      // scope: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4)
+      // scope: by id after own(clientById, userId): the client is this account's own
       tx.update(oauthClients)
         .set({ status: 'revoked', revoked_at: reqNow(req), expires_ms: null })
         .where(eq(oauthClients.id, c.id))
@@ -244,7 +292,7 @@ export const oauthApiHandlers = {
         targetId: c.id,
         details: { name: c.name, kind: c.kind },
       });
-      // scope: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4)
+      // scope: by id after own(clientById, userId): the client is this account's own
       tx.delete(oauthClients).where(eq(oauthClients.id, c.id)).run();
     });
     oauthState(app).mcp.drop(`mcp:${c.id}`);
@@ -267,15 +315,19 @@ export const oauthApiHandlers = {
 
   'GET /api/oauth/requests/:id': ({ params }, req) => {
     const { app } = req;
-    uid(req);
-    const row = app.db.select().from(oauthRequests).where(eq(oauthRequests.id, params.id)).get();
+    const userId = uid(req);
+    // The first account to open a request holds it; any other account (and an unknown id) gets the same 404.
+    const row = claimRequest(app, params.id, userId);
     if (!row) throw new AppError('NOT_FOUND', { detail: 'Authorization request not found' });
-    // MCP was switched off since the app sent the owner here: nothing to approve (ADR-0029).
-    if (!mcpState(app).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
-    const request = openRequest(app, params.id);
+    // MCP was switched off since the app sent the owner here (the instance, or this account's own switch): nothing to
+    // approve (ADR-0029).
+    if (!mcpState(app, userId).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
+    const request = liveRequest(app, row);
     const client = clientById(app.db, row.client_id);
     if (!request || !client || client.status === 'revoked')
       throw new AppError('OAUTH_REQUEST_CLOSED');
+    // An app that another account set up cannot be authorised from this one (T8): say so instead of showing a consent screen.
+    assertClientUsable(client, userId);
     const first = client.status === 'pending';
     const current = first
       ? null
@@ -319,8 +371,10 @@ export const oauthApiHandlers = {
   'POST /api/oauth/requests/:id/decision': ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const request = openRequest(app, params.id);
-    if (!request) throw new AppError('OAUTH_REQUEST_CLOSED');
+    // Another account's request and an unknown id are both "closed": a request id proves nothing to anyone but its holder.
+    const held = claimRequest(app, params.id, userId);
+    const request = held && liveRequest(app, held);
+    if (!request || !mcpState(app, userId).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
     const to = new URL(request.redirect_uri);
     const eps = oauthEndpoints(app, req.origin);
     const iss = 'endpoints' in eps ? eps.endpoints.issuer : null;
@@ -332,6 +386,8 @@ export const oauthApiHandlers = {
       return { redirect_to: to.toString() };
     };
     if (body.decision === 'deny') {
+      const named = clientById(app.db, request.client_id);
+      if (named) assertClientUsable(named, userId);
       if (!denyRequest(app, userId, request)) throw new AppError('OAUTH_REQUEST_CLOSED');
       return finish({ error: 'access_denied', error_description: 'The owner denied the request.' });
     }
@@ -345,6 +401,13 @@ export const oauthApiHandlers = {
     });
     if (!code) throw new AppError('OAUTH_REQUEST_CLOSED');
     return finish({ code });
+  },
+
+  'POST /api/oauth/requests/:id/release': ({ params }, req) => {
+    // "Not you? Switch account": the account that opened the request lets go of it, so the one the person logs in as next can.
+    if (!releaseRequest(req.app, params.id, uid(req)))
+      throw new AppError('NOT_FOUND', { detail: 'Authorization request not found' });
+    return { id: params.id };
   },
 
   'GET /api/permission-requests': ({ query }, req) => ({

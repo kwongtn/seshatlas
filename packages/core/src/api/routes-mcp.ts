@@ -30,6 +30,7 @@ import {
   PermissionRequestView,
   PermissionsOverview,
   RejectedState,
+  ReleasedRequest,
   SetMcpEnabled,
 } from './views/mcp.js';
 
@@ -47,7 +48,7 @@ export const mcpRoutes = {
 
   'PUT /api/mcp/enabled': {
     summary:
-      'Switch MCP on or off (off by default). Read per request, audited. 409 while the operator set SESHATLAS_MCP_ENABLED.',
+      "The instance switch (an administrator's): MCP and OAuth answer on this server at all. Off by default. Read per request, audited. 409 while the operator set SESHATLAS_MCP_ENABLED. On an instance with one account it moves that account's own switch too.",
     ...write,
     access: 'admin',
     body: SetMcpEnabled,
@@ -55,10 +56,19 @@ export const mcpRoutes = {
     errors: ['ADMIN_ONLY', 'MCP_LOCKED_BY_OPERATOR'],
   },
 
+  'PUT /api/me/mcp': {
+    summary:
+      'Switch MCP on or off for your own account (off by default). It counts only while the instance switch is on. Read per request, audited. 409 while the operator set SESHATLAS_MCP_ENABLED.',
+    ...write,
+    body: SetMcpEnabled,
+    response: McpStatus,
+    errors: ['MCP_LOCKED_BY_OPERATOR'],
+  },
+
   // Connected apps
   'GET /api/connected-apps': {
     summary:
-      'Every MCP client (OAuth apps and local tokens), newest first; never-approved ones expire.',
+      'Your MCP clients (OAuth apps and local tokens), newest first. An app nobody has approved yet is shown only on its consent page.',
     ...read,
     response: z.array(ConnectedApp),
   },
@@ -104,7 +114,7 @@ export const mcpRoutes = {
     ...read,
     params: z.strictObject({ id: z.string().min(8).max(100) }),
     response: OAuthRequestView,
-    errors: ['OAUTH_REQUEST_CLOSED'],
+    errors: ['OAUTH_REQUEST_CLOSED', 'APP_FOREIGN_USER'],
   },
   'POST /api/oauth/requests/:id/decision': {
     summary:
@@ -113,7 +123,14 @@ export const mcpRoutes = {
     params: z.strictObject({ id: z.string().min(8).max(100) }),
     body: OAuthDecisionBody,
     response: OAuthDecisionResult,
-    errors: ['OAUTH_REQUEST_CLOSED'],
+    errors: ['OAUTH_REQUEST_CLOSED', 'APP_FOREIGN_USER'],
+  },
+  'POST /api/oauth/requests/:id/release': {
+    summary:
+      'Give up a request this account opened, so the account the person switches to can open it. A request nobody opened, or someone else did, answers like an unknown one.',
+    ...write,
+    params: z.strictObject({ id: z.string().min(8).max(100) }),
+    response: ReleasedRequest,
   },
 
   // Pending queue

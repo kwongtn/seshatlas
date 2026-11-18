@@ -685,6 +685,8 @@ describe('migration 0006 on a populated database', () => {
       'ALTER TABLE consent_records DROP COLUMN text_version', // 0013
       'ALTER TABLE consent_records DROP COLUMN text_hash', // 0013
       'ALTER TABLE consent_records DROP COLUMN channel', // 0013
+      'DROP INDEX oauth_requests_user', // 0015 (MU.4: SQLite cannot drop an indexed column)
+      'ALTER TABLE oauth_requests DROP COLUMN user_id', // 0015
       'DROP TABLE invites', // 0014 (MU.1 accounts and roles)
       'DROP TABLE identities', // 0014
       'DROP TABLE instance_settings', // 0014

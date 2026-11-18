@@ -16,7 +16,7 @@ import { recordAudit } from './audit.js';
 import {
   type ClientRow,
   MAX_PENDING_CLIENTS,
-  pendingClientCount,
+  pendingClientTotal,
   REGISTER_BODY_BYTES,
   REGISTER_PER_HOUR,
   RegistrationBody,
@@ -282,7 +282,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
       if (!body.success)
         return oauthError('invalid_client_metadata', 'The registration metadata is not valid.');
       sweepClients(app);
-      if (pendingClientCount(app) >= MAX_PENDING_CLIENTS)
+      if (pendingClientTotal(app) >= MAX_PENDING_CLIENTS)
         return oauthError(
           'temporarily_unavailable',
           'Too many apps are waiting for approval. Approve or delete some in Seshatlas, then try again.',

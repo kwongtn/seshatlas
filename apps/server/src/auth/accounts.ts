@@ -139,6 +139,8 @@ export function ensureInstanceRow(
     backup_enabled?: boolean;
     backup_time?: string;
     backup_keep?: number;
+    /** MCP was on in the first account's settings before MU.4 split the switch: the instance starts on too (one-person upgrade). */
+    mcp_available?: boolean;
   },
   at: string = serverNow(app, seed.tz),
 ): void {
@@ -150,6 +152,7 @@ export function ensureInstanceRow(
       ...(seed.backup_enabled === undefined ? {} : { backup_enabled: seed.backup_enabled }),
       ...(seed.backup_time === undefined ? {} : { backup_time: seed.backup_time }),
       ...(seed.backup_keep === undefined ? {} : { backup_keep: seed.backup_keep }),
+      ...(seed.mcp_available ? { mcp_available: true } : {}),
       updated_at: at,
     })
     .onConflictDoNothing()
@@ -178,7 +181,7 @@ export function bootAccounts(app: AppContext): void {
       tx.update(users).set({ username, username_key: username }).where(eq(users.id, id)).run();
     }
     const first = tx
-      .select({ data: settings.data })
+      .select({ data: settings.data, mcp: settings.mcp_enabled })
       .from(settings)
       .innerJoin(users, eq(users.id, settings.user_id))
       .orderBy(asc(users.created_at), asc(users.id))
@@ -187,6 +190,7 @@ export function bootAccounts(app: AppContext): void {
       ensureInstanceRow(tx, app, {
         tz: first.data.tz,
         ui_locale: first.data.ui_locale,
+        mcp_available: first.mcp,
         ...(first.data.backup_enabled === undefined
           ? {}
           : { backup_enabled: first.data.backup_enabled }),

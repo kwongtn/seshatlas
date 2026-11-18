@@ -2,12 +2,19 @@
 // Everything secret is stored as a SHA-256 hash. Codes are single use and expire in 60 s; access
 // tokens in 1 hour; refresh tokens rotate on every use and a replayed one revokes the whole grant.
 // Revoking a client, a grant or a token is checked on every call, so it takes effect at once.
-import type { GrantableScope, McpScope } from '@seshatlas/core';
-import { and, eq, gt, isNull, lt } from 'drizzle-orm';
+import { AppError, type GrantableScope, type McpScope } from '@seshatlas/core';
+import { and, eq, gt, isNull, lt, or } from 'drizzle-orm';
 import { safeEqual, sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/open.js';
-import { oauthClients, oauthCodes, oauthGrants, oauthRequests, oauthTokens } from '../db/schema.js';
+import {
+  oauthClients,
+  oauthCodes,
+  oauthGrants,
+  oauthRequests,
+  oauthTokens,
+  users,
+} from '../db/schema.js';
 import { serverNow } from '../time.js';
 import { recordAudit } from './audit.js';
 import type { ClientRow } from './clients.js';
@@ -55,18 +62,27 @@ export interface TokenResponse {
 
 export function createRequest(
   app: AppContext,
-  r: Omit<RequestRow, 'id' | 'created_ms' | 'expires_ms' | 'status'>,
+  r: Omit<RequestRow, 'id' | 'created_ms' | 'expires_ms' | 'status' | 'user_id'>,
 ): string {
   const id = newSecret('request');
   const now = app.clock();
   app.db.transaction((tx) => {
     // Nothing else sweeps between registrations and visits to Connected apps: an app that asks again and again must not
     // grow the table without end (K9). An hour after a request ended it is of no use to anyone.
+    // scope: global expiry prune of requests that ended an hour ago, every account's
     tx.delete(oauthRequests)
       .where(lt(oauthRequests.expires_ms, now - 3_600_000))
       .run();
+    // scope: a new request has no account until a session opens it (claimRequest, MU.4)
     tx.insert(oauthRequests)
-      .values({ ...r, id, created_ms: now, expires_ms: now + REQUEST_TTL_MS, status: 'open' })
+      .values({
+        ...r,
+        id,
+        created_ms: now,
+        expires_ms: now + REQUEST_TTL_MS,
+        status: 'open',
+        user_id: null,
+      })
       .run();
     // Defaults are the server's choice, not something the app asked for.
     if (!r.scope_defaulted) noteRequested(tx, r.client_id, r.scopes);
@@ -74,14 +90,55 @@ export function createRequest(
   return id;
 }
 
-/** An open, unexpired request, or undefined. */
-export function openRequest(app: AppContext, id: string): RequestRow | undefined {
-  const r = app.db.select().from(oauthRequests).where(eq(oauthRequests.id, id)).get();
-  return r && r.status === 'open' && r.expires_ms > app.clock() ? r : undefined;
+/**
+ * The request this account opened: the first session to open a request claims it (`user_id` set once, atomically), and from then
+ * on nobody else can read or decide it. A foreign request and an unknown id are the same answer (undefined), so a request id
+ * proves nothing to another account. Any state of the request is returned (open, decided or expired).
+ */
+export function claimRequest(app: AppContext, id: string, userId: string): RequestRow | undefined {
+  return app.db.transaction((tx) => {
+    tx.update(oauthRequests)
+      .set({ user_id: userId })
+      .where(and(eq(oauthRequests.id, id), isNull(oauthRequests.user_id)))
+      .run();
+    return tx
+      .select()
+      .from(oauthRequests)
+      .where(and(eq(oauthRequests.id, id), eq(oauthRequests.user_id, userId)))
+      .get();
+  });
 }
 
-/** Claims an open request exactly once (a double click or a replay finds it closed). */
-function claimRequest(db: Exec, id: string, status: 'approved' | 'denied', now: number): boolean {
+/** The account that opened a request gives it up (the person switches account); only an open request, only by its holder. */
+export function releaseRequest(app: AppContext, id: string, userId: string): boolean {
+  return (
+    app.db
+      .update(oauthRequests)
+      .set({ user_id: null })
+      .where(
+        and(
+          eq(oauthRequests.id, id),
+          eq(oauthRequests.user_id, userId),
+          eq(oauthRequests.status, 'open'),
+        ),
+      )
+      .run().changes === 1
+  );
+}
+
+/** An open, unexpired request, or undefined. `request` comes from `claimRequest`, so it is this account's own. */
+export function liveRequest(app: AppContext, request: RequestRow): RequestRow | undefined {
+  return request.status === 'open' && request.expires_ms > app.clock() ? request : undefined;
+}
+
+/** Decides an open request once, for the account that opened it (a double click or a replay finds it closed). */
+function decideRequest(
+  db: Exec,
+  id: string,
+  userId: string,
+  status: 'approved' | 'denied',
+  now: number,
+): boolean {
   return (
     db
       .update(oauthRequests)
@@ -89,12 +146,18 @@ function claimRequest(db: Exec, id: string, status: 'approved' | 'denied', now: 
       .where(
         and(
           eq(oauthRequests.id, id),
+          eq(oauthRequests.user_id, userId),
           eq(oauthRequests.status, 'open'),
           gt(oauthRequests.expires_ms, now),
         ),
       )
       .run().changes === 1
   );
+}
+
+/** The client of a request belongs to another account: only its first approver can authorise it again (T8). */
+export function assertClientUsable(client: ClientRow, userId: string): void {
+  if (client.user_id !== null && client.user_id !== userId) throw new AppError('APP_FOREIGN_USER');
 }
 
 export interface Approval {
@@ -116,19 +179,23 @@ export function approveRequest(
 ): string | undefined {
   const now = app.clock();
   return app.db.transaction((tx) => {
-    // scope: single-user assumption, MU.4: approval takes the client by id, whoever registered it
+    // scope: the client the request names; it is bound to its first approver below, and a foreign one is refused (T8)
     const client = tx
       .select()
       .from(oauthClients)
       .where(eq(oauthClients.id, request.client_id))
       .get();
     if (!client || client.status === 'revoked') return undefined;
+    // Before anything is claimed or written: an app set up by another account keeps its owner, scopes and redaction.
+    assertClientUsable(client, userId);
     const first = client.status === 'pending';
     // An unapproved registration past its 24 h is gone, even if the sweep has not run yet.
     if (first && (client.expires_ms ?? 0) <= now) return undefined;
-    if (!claimRequest(tx, request.id, 'approved', now)) return undefined;
-    // scope: single-user assumption, MU.4: every approval rewrites user_id, scopes and redaction of the client (T8)
-    tx.update(oauthClients)
+    if (!decideRequest(tx, request.id, userId, 'approved', now)) return undefined;
+    // The first approver binds the client; the same account approving again keeps today's behaviour. The owner test is in
+    // the statement as well, so a client bound between the read above and here is still not taken over.
+    const bound = tx
+      .update(oauthClients)
       .set({
         status: 'approved',
         user_id: userId,
@@ -137,8 +204,14 @@ export function approveRequest(
         redaction_profile: a.redaction_profile,
         can_see_clients: a.can_see_clients,
       })
-      .where(eq(oauthClients.id, client.id))
+      .where(
+        and(
+          eq(oauthClients.id, client.id),
+          or(isNull(oauthClients.user_id), eq(oauthClients.user_id, userId)),
+        ),
+      )
       .run();
+    if (bound.changes !== 1) throw new AppError('APP_FOREIGN_USER');
     setClientScopes(app, tx, client.id, a.scopes);
     const grantId = newGrantId();
     tx.insert(oauthGrants)
@@ -190,7 +263,7 @@ export function approveRequest(
 
 export function denyRequest(app: AppContext, userId: string, request: RequestRow): boolean {
   return app.db.transaction((tx) => {
-    if (!claimRequest(tx, request.id, 'denied', app.clock())) return false;
+    if (!decideRequest(tx, request.id, userId, 'denied', app.clock())) return false;
     recordAudit(app, tx, {
       userId,
       actor: 'user',
@@ -375,6 +448,8 @@ export function refreshTokens(app: AppContext, x: RefreshExchange): TokenRespons
   // scope: grant of the refresh token just found
   const grant = app.db.select().from(oauthGrants).where(eq(oauthGrants.id, grantId)).get();
   if (!grant || grant.revoked_ms !== null || row.revoked_ms !== null) throw invalid();
+  // A disabled or removed account cannot mint new tokens from an old refresh token.
+  if (!accountActive(app, grant.user_id)) throw invalid();
   // OAuth 2.1 section 4.3.1 / RFC 9700 section 4.14: a rotated token came back, so one copy is stolen.
   const reuse = () => {
     app.db.transaction((tx) => {
@@ -466,6 +541,14 @@ export interface Principal {
 
 const LAST_USED_EVERY_MS = 60_000;
 
+/** The account exists and is active (a disabled account keeps its rows, and none of them works). */
+function accountActive(app: AppContext, userId: string): boolean {
+  return (
+    app.db.select({ status: users.status }).from(users).where(eq(users.id, userId)).get()
+      ?.status === 'active'
+  );
+}
+
 /**
  * The principal behind a bearer token, or undefined. Checked on every call: token known, not revoked,
  * not expired, audience equals this server's resource, grant and client still live.
@@ -491,6 +574,9 @@ export function verifyBearer(
   // scope: client of the token just found
   const client = app.db.select().from(oauthClients).where(eq(oauthClients.id, t.client_id)).get();
   if (client?.status !== 'approved') return undefined;
+  // A disabled or removed account has no live token, even while its rows are still valid (revoking them is the account's
+  // disable, reset and delete; this check is the backstop that makes it hold at once).
+  if (!accountActive(app, t.user_id)) return undefined;
   if (t.grant_id) {
     // scope: grant of the token just found
     const g = app.db.select().from(oauthGrants).where(eq(oauthGrants.id, t.grant_id)).get();

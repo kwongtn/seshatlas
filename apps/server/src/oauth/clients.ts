@@ -6,7 +6,7 @@ import {
   type RedactionProfile,
   toOffsetTimestamp,
 } from '@seshatlas/core';
-import { and, count, eq, isNull, lt, sql } from 'drizzle-orm';
+import { and, count, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
@@ -94,6 +94,7 @@ export type Registration =
 export function sweepClients(app: AppContext, db: Exec = app.db): number {
   const now = app.clock();
   const hour = 3_600_000;
+  // scope: global expiry prune of requests that ended an hour ago, every account's
   db.delete(oauthRequests)
     .where(lt(oauthRequests.expires_ms, now - hour))
     .run();
@@ -111,8 +112,31 @@ export function sweepClients(app: AppContext, db: Exec = app.db): number {
     .run().changes;
 }
 
-export function pendingClientCount(app: AppContext): number {
-  // scope: single-user assumption, MU.4: pendingClientCount counts every pending client
+/**
+ * Registrations waiting for THIS account: an anonymous registration has no owner, so it is counted for the account that opened
+ * its (still open) authorization request, and for nobody else.
+ */
+export function pendingClientCount(app: AppContext, userId: string): number {
+  const rows = app.db
+    .select({ client: oauthRequests.client_id })
+    .from(oauthRequests)
+    .innerJoin(oauthClients, eq(oauthClients.id, oauthRequests.client_id))
+    .where(
+      and(
+        eq(oauthRequests.user_id, userId),
+        eq(oauthRequests.status, 'open'),
+        gt(oauthRequests.expires_ms, app.clock()),
+        eq(oauthClients.status, 'pending'),
+        eq(oauthClients.kind, 'oauth'),
+      ),
+    )
+    .all();
+  return new Set(rows.map((r) => r.client)).size;
+}
+
+/** Every registration nobody has approved yet: the abuse cap of anonymous dynamic registration is one for the whole server. */
+export function pendingClientTotal(app: AppContext): number {
+  // scope: the cap on anonymous registrations (ADR-0021) counts every pending client, whoever may decide it
   return (
     app.db
       .select({ n: count() })
@@ -189,7 +213,7 @@ export function registerClient(
 }
 
 export function clientById(db: Exec, id: string): ClientRow | undefined {
-  // scope: lookup by the public client_id; the owner is bound at first approval (MU.4 enforces it)
+  // scope: lookup by the public client_id; callers compare the owner (own(), assertClientUsable) or are the OAuth endpoints
   return db.select().from(oauthClients).where(eq(oauthClients.id, id)).get();
 }
 

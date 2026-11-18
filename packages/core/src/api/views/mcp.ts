@@ -189,14 +189,26 @@ export type LocalTokenResult = z.infer<typeof LocalTokenResult>;
 export const ConnectedAppId = z.strictObject({ id: z.string().min(1).max(200) });
 export const DeletedApp = z.object({ id: z.string() });
 
-/** `PUT /api/mcp/enabled`: the owner's switch (ADR-0029). Not part of the settings document, so a stale tab cannot flip it. */
+/**
+ * `PUT /api/mcp/enabled` (the instance switch, an administrator's) and `PUT /api/me/mcp` (the personal switch, each account's
+ * own): ADR-0029, MU.4. Not part of the settings document, so a stale tab cannot flip them.
+ */
 export const SetMcpEnabled = z.strictObject({ enabled: z.boolean() });
 export type SetMcpEnabled = z.input<typeof SetMcpEnabled>;
 
 /** `GET /api/mcp/status`: what the Connected apps screen shows above the list. */
 export const McpStatus = z.object({
-  /** What the server does now: `SESHATLAS_MCP_ENABLED` when the operator set it, else the owner's switch. Off by default. */
+  /**
+   * What the server does for THIS account now: `SESHATLAS_MCP_ENABLED` when the operator set it, else the instance switch
+   * and the account's own switch both on. Off by default.
+   */
   enabled: z.boolean(),
+  /** The instance level (the operator's variable, else the administrator's switch): MCP and OAuth answer on this server at all. */
+  instance_enabled: z.boolean().optional(),
+  /** This account's own switch as stored (it counts only while the instance level is on and the operator did not decide). */
+  personal_enabled: z.boolean().optional(),
+  /** Administrators only: this instance has no other active account, so one switch is all there is to show. */
+  only_account: z.boolean().optional(),
   /** Who decides: the owner's switch (`PUT /api/mcp/enabled`), or the operator's environment variable. Always present. */
   source: z.enum(['setting', 'operator']).optional(),
   /** The operator's variable is set: the switch cannot be changed (`PUT /api/mcp/enabled` is `409 MCP_LOCKED_BY_OPERATOR`). Always present. */
@@ -288,6 +300,10 @@ export type OAuthDecisionBody = z.input<typeof OAuthDecisionBody>;
 /** Navigate the browser here (`window.location.assign`): the app's redirect URI with the code or the error. */
 export const OAuthDecisionResult = z.object({ redirect_to: z.string() });
 export type OAuthDecisionResult = z.infer<typeof OAuthDecisionResult>;
+
+/** `POST /api/oauth/requests/:id/release`: the account that opened a request gives it up ("Not you? Switch account"). */
+export const ReleasedRequest = z.object({ id: z.string() });
+export type ReleasedRequest = z.infer<typeof ReleasedRequest>;
 
 // ---- Pending queue (SPEC §8.6) ----
 

@@ -32,7 +32,7 @@ export const REQUEST_TTL_MS = 7 * 86_400_000;
 export const MUTE_MS = 24 * 3_600_000;
 /** Rows (any status) one app may hold: more distinct missing-scope sets than the tools can produce. */
 export const MAX_REQUESTS_PER_CLIENT = 12;
-/** Waiting requests over all apps; beyond this a refusal is still a refusal but queues nothing. */
+/** Waiting requests over all of one account's apps; beyond this a refusal is still a refusal but queues nothing. */
 export const MAX_PENDING_REQUESTS = 100;
 
 type RequestRow = typeof permissionRequests.$inferSelect;
@@ -118,11 +118,20 @@ export function recordPermissionRequest(
           .from(permissionRequests)
           .where(eq(permissionRequests.client_id, clientId))
           .get()?.n ?? 0;
+      // One account's waiting requests: another account's apps cannot use up the room (the cap is per owner).
+      // scope: the owner of the verified principal's client
+      const owner = tx
+        .select({ u: oauthClients.user_id })
+        .from(oauthClients)
+        .where(eq(oauthClients.id, clientId))
+        .get()?.u;
+      if (!owner) return;
       const waiting =
         tx
           .select({ n: count() })
           .from(permissionRequests)
-          .where(eq(permissionRequests.status, 'pending'))
+          .innerJoin(oauthClients, eq(oauthClients.id, permissionRequests.client_id))
+          .where(and(eq(permissionRequests.status, 'pending'), eq(oauthClients.user_id, owner)))
           .get()?.n ?? 0;
       if (mine >= MAX_REQUESTS_PER_CLIENT || waiting >= MAX_PENDING_REQUESTS) return;
       tx.insert(permissionRequests)

@@ -137,9 +137,10 @@ export const settings = sqliteTable('settings', {
     .references(() => users.id, { onDelete: 'cascade' }),
   data: json<SettingsInput>('data').notNull(),
   /**
-   * The owner's MCP switch (ADR-0029). A column of its own, not a key of `data`: `PUT /api/settings` replaces the
-   * whole document, and a stale tab saving its profile must not flip a security switch. Written only by
-   * `PUT /api/mcp/enabled`. Off by default; the operator's `SESHATLAS_MCP_ENABLED` overrides it.
+   * This account's own MCP switch (ADR-0029, MU.4). A column of its own, not a key of `data`: `PUT /api/settings` replaces
+   * the whole document, and a stale tab saving its profile must not flip a security switch. Written only by
+   * `PUT /api/me/mcp` (and, on a one-account instance, `PUT /api/mcp/enabled`). Off by default; it counts while the
+   * instance switch is on, and the operator's `SESHATLAS_MCP_ENABLED` overrides both.
    */
   mcp_enabled: bool('mcp_enabled').notNull().default(false),
   /**
@@ -753,22 +754,32 @@ export const oauthClients = sqliteTable(
 );
 
 /** An authorization request waiting for the owner's decision on the consent screen. */
-export const oauthRequests = sqliteTable('oauth_requests', {
-  id: text('id').primaryKey(),
-  client_id: text('client_id')
-    .notNull()
-    .references(() => oauthClients.id, { onDelete: 'cascade' }),
-  redirect_uri: text('redirect_uri').notNull(),
-  state: text('state'),
-  scopes: json<string[]>('scopes').notNull(),
-  /** The app sent no `scope`: `scopes` are the server's minimal defaults, not something it asked for. */
-  scope_defaulted: bool('scope_defaulted').notNull().default(false),
-  code_challenge: text('code_challenge').notNull(),
-  resource: text('resource').notNull(),
-  created_ms: integer('created_ms').notNull(),
-  expires_ms: integer('expires_ms').notNull(),
-  status: text('status', { enum: ['open', 'approved', 'denied'] }).notNull(),
-});
+export const oauthRequests = sqliteTable(
+  'oauth_requests',
+  {
+    id: text('id').primaryKey(),
+    client_id: text('client_id')
+      .notNull()
+      .references(() => oauthClients.id, { onDelete: 'cascade' }),
+    redirect_uri: text('redirect_uri').notNull(),
+    state: text('state'),
+    scopes: json<string[]>('scopes').notNull(),
+    /** The app sent no `scope`: `scopes` are the server's minimal defaults, not something it asked for. */
+    scope_defaulted: bool('scope_defaulted').notNull().default(false),
+    code_challenge: text('code_challenge').notNull(),
+    resource: text('resource').notNull(),
+    created_ms: integer('created_ms').notNull(),
+    expires_ms: integer('expires_ms').notNull(),
+    status: text('status', { enum: ['open', 'approved', 'denied'] }).notNull(),
+    /**
+     * The account that opened the request in a browser (MU.4): null until then, set by the first session to open it, and the
+     * only account that can read or decide it. Short-lived rows, so there is no backfill. A plain column, no foreign key (the column
+     * could not be dropped again by a previous build's undo); the removal of an account deletes its rows (MU.5).
+     */
+    user_id: text('user_id'),
+  },
+  (t) => [index('oauth_requests_user').on(t.user_id)],
+);
 
 /** One consent: the family of codes and tokens it produced. Revoking the grant kills all of them. */
 export const oauthGrants = sqliteTable(
