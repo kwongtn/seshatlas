@@ -159,6 +159,7 @@ describe('entity purge', () => {
       snapshots: 3, // lunar, moon and the western natal chart (no gender: no 紫微 or 八字)
       attachments: 0,
       cases_detached: 0,
+      reports: 0,
       readings_unlinked: 1,
       replace_with: 'placeholder',
       scrub: { mentions: true, plain_names: true },

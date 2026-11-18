@@ -207,3 +207,120 @@ describe('nightly backup and mirror', () => {
     expect(set).toHaveBeenCalledTimes(2); // stopped: no third timer
   });
 });
+
+// M9: the monthly retention check. It rides on the backup slot of the first day of the month, only reads
+// (a count and ids go to the audit log), and never deletes.
+describe('monthly retention', () => {
+  const clientDue = async (name = 'Retention Rae') => {
+    const e = await s.client.ok<{ id: string }>(
+      s.client.post('/api/entities', { type: 'person', name, is_client: true }),
+      201,
+    );
+    s.ctx.db.$client
+      .prepare(
+        `UPDATE entities SET created_at = '2024-01-01T09:00:00+08:00', client = ? WHERE id = ?`,
+      )
+      .run(
+        JSON.stringify({
+          contact: null,
+          preferred_language: null,
+          intake_notes: null,
+          referral_source: null,
+          purge_after_months: 12,
+        }),
+        e.id,
+      );
+    return e.id;
+  };
+  const entityCount = () =>
+    (s.ctx.db.$client.prepare('SELECT count(*) FROM entities').pluck().get() as number) ?? 0;
+
+  test('records retention.due once per month at the first backup slot, and never deletes', async () => {
+    const id = await clientDue();
+    const before = entityCount();
+    const sch = make();
+    sch.start();
+    await sch.tick();
+    expect(events('retention.due')).toEqual([]); // October's slot was before we started
+
+    s.advance(until0330 - 60_000); // 2026-11-01 03:29
+    await sch.tick();
+    expect(events('retention.due')).toEqual([]);
+    s.advance(60_000); // 03:30
+    await sch.tick();
+    const rows = events('retention.due');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      actor: 'system',
+      trigger: 'schedule',
+      count: 1,
+      entity_ids: [id],
+    });
+    expect(typeof rows[0]?.slot).toBe('number');
+    expect(JSON.stringify(rows)).not.toContain('Retention Rae');
+    expect(entityCount()).toBe(before); // nothing deleted
+    expect(
+      (
+        await s.client.ok<{ entity: { deleted_at: string | null } }>(
+          s.client.get(`/api/entities/${id}`),
+        )
+      ).entity.deleted_at,
+    ).toBeNull();
+
+    // the same month: not again, also after a restart; the backup and the mirror ran as before
+    s.advance(HOUR);
+    await sch.tick();
+    sch.stop();
+    const again = make();
+    again.start();
+    await again.tick();
+    s.advance(24 * HOUR); // 2 Nov: a backup night, not a retention month
+    await again.tick();
+    expect(events('retention.due')).toHaveLength(1);
+    expect(events('backup.created')).toHaveLength(2);
+
+    s.advance(29 * 24 * HOUR); // 1 Dec 03:30 and a little more
+    await again.tick();
+    expect(events('retention.due')).toHaveLength(2);
+    expect(events('backup.created')).toHaveLength(3);
+    // one row per slot: November's and December's differ
+    expect(new Set(events('retention.due').map((e) => e.slot)).size).toBe(2);
+  });
+
+  test('a month with nobody due leaves no row, and the backup is untouched', async () => {
+    const sch = make();
+    sch.start();
+    s.advance(until0330);
+    await sch.tick();
+    expect(events('retention.due')).toEqual([]);
+    expect(events('backup.created')).toHaveLength(1);
+  });
+
+  test('follows the backup switch: no backups, no retention check', async () => {
+    await clientDue('Retention Sol');
+    const sch = make();
+    sch.start();
+    await putSettings({ backup_enabled: false });
+    await sch.tick();
+    s.advance(until0330);
+    await sch.tick();
+    expect(events('retention.due')).toEqual([]);
+  });
+
+  test('a server that was down on the 1st still records it once when it comes back', async () => {
+    await clientDue('Retention Tess');
+    const first = make();
+    first.start();
+    s.advance(until0330);
+    await first.tick();
+    expect(events('retention.due')).toHaveLength(1);
+    first.stop();
+    s.advance(35 * 24 * HOUR); // down for over a month: December's slot passed unseen
+    const second = new Scheduler(s.ctx, { graceMs: 60_000 });
+    second.start();
+    s.advance(61_000);
+    await second.tick();
+    await second.tick();
+    expect(events('retention.due')).toHaveLength(2);
+  });
+});

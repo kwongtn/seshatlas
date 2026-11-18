@@ -1,6 +1,6 @@
-// The nightly jobs and their manual twins: a backup (with retention) and a mirror export. Each runs one
-// at a time per process, records its outcome in the audit log, and never puts personal data in the
-// record or the log (counts, sizes, file names and an error code or message only).
+// The nightly jobs and their manual twins: a backup (with retention) and a mirror export, plus the monthly
+// retention check (M9). Each runs one at a time per process, records its outcome in the audit log, and never
+// puts personal data in the record or the log (counts, sizes, file names, ids and an error code or message only).
 import { basename } from 'node:path';
 import {
   AppError,
@@ -8,6 +8,7 @@ import {
   type BackupStatus,
   type JobRun,
   type MirrorExportResult,
+  newId,
   toOffsetTimestamp,
 } from '@seshatlas/core';
 import { and, desc, inArray, sql } from 'drizzle-orm';
@@ -16,17 +17,20 @@ import { backup, listBackups, pruneBackups } from '../backup/backup.js';
 import type { AppContext } from '../context.js';
 import { auditEvents } from '../db/schema.js';
 import { exportMirror } from '../mirror/export.js';
+import { retentionOf } from '../professional/retention.js';
 import { settingsDoc } from '../settings/store.js';
-import { ownerTz } from '../time.js';
+import { ownerTz, serverNow } from '../time.js';
 import { audit } from './audit.js';
 import { nextSlot } from './schedule.js';
 
 export type Trigger = 'schedule' | 'manual';
-export type JobKind = 'backup' | 'mirror';
+export type JobKind = 'backup' | 'mirror' | 'retention';
 
 const ACTIONS: Record<JobKind, { ok: string; failed: string }> = {
   backup: { ok: 'backup.created', failed: 'backup.failed' },
   mirror: { ok: 'mirror.export', failed: 'mirror.failed' },
+  // Written only when a client is due (a month with nothing due leaves no row).
+  retention: { ok: 'retention.due', failed: 'retention.failed' },
 };
 
 const backupBusy = new WeakSet<AppContext>();
@@ -113,6 +117,42 @@ export async function runMirror(
       target_type: 'mirror',
       details: { error, trigger, ...(slot === undefined ? {} : { slot }) },
     });
+    throw e;
+  }
+}
+
+/**
+ * The monthly retention check (D11): records `retention.due` (a count and the ids of the clients past their policy)
+ * when there are any, nothing otherwise. It only reads: no client, reading or report is ever deleted or edited
+ * here; purging stays the person's typed confirmation. Returns the number of clients due.
+ */
+export function runRetention(app: AppContext, trigger: Trigger, slot?: number): number {
+  const user = currentUser(app);
+  if (!user) return 0;
+  const actor = trigger === 'schedule' ? 'system' : 'user';
+  const slotDetail = slot === undefined ? {} : { slot };
+  const write = (action: string, details: Record<string, unknown>) =>
+    app.db
+      .insert(auditEvents)
+      .values({
+        id: newId(),
+        user_id: user.id,
+        actor,
+        action,
+        target_type: 'retention',
+        target_id: null,
+        details: { ...details, trigger, ...slotDetail },
+        created_at: serverNow(app),
+      })
+      .run();
+  try {
+    const ids = retentionOf(app, user.id).due.map((r) => r.entity_id);
+    if (ids.length) write(ACTIONS.retention.ok, { count: ids.length, entity_ids: ids });
+    return ids.length;
+  } catch (e) {
+    const error = safeError(app, e);
+    app.log.error({ error, trigger }, 'retention check failed');
+    write(ACTIONS.retention.failed, { error });
     throw e;
   }
 }

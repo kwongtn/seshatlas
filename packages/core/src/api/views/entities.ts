@@ -264,6 +264,8 @@ const PurgeRemoved = z.object({
   attachments: z.int().min(0),
   /** MRE cases kept but no longer linked to the person (live and trashed). Absent from older servers: read it as 0. */
   cases_detached: z.int().min(0).optional(),
+  /** M9: reports of the client, deleted with it. Absent from older servers: read it as 0. */
+  reports: z.int().min(0).optional(),
 });
 
 export const EntityPurgePreview = z.object({
@@ -286,6 +288,8 @@ export const EntityPurgeResult = z.object({
     /** Readings whose `mentions` no longer list it (same as `changes.mentioned_in`). */
     readings_unlinked: z.int().min(0),
     attachments: z.int().min(0),
+    /** M9: reports of the client that went with it. Absent from older servers: read it as 0. */
+    reports: z.int().min(0).optional(),
   }),
   changed: PurgeChanges,
 });

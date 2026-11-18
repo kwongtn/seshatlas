@@ -25,3 +25,14 @@ export function nextSlot(now: number, tz: string, time: string): number {
   const slot = slotOn(today, time, tz);
   return slot > now ? slot : slotOn(shiftDay(today, 1), time, tz);
 }
+
+/**
+ * The latest monthly slot at or before `now`: the daily slot `time` on the first day of a month in `tz`
+ * (the retention job, M9). DST needs no special case, it is `slotOn` for a date.
+ */
+export function lastMonthlySlot(now: number, tz: string, time: string): number {
+  const today = wallClock(toOffsetTimestamp(now, tz), tz).slice(0, 10);
+  const first = `${today.slice(0, 8)}01`;
+  const slot = slotOn(first, time, tz);
+  return slot <= now ? slot : slotOn(`${shiftDay(first, -1).slice(0, 8)}01`, time, tz);
+}

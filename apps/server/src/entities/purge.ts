@@ -9,6 +9,10 @@
 // rewrites history, an explicit and irreversible exception to P3 the person confirms by typing; the plan
 // is computed first, so the preview route shows exactly the counts the purge then produces, and every
 // write runs in one transaction (a failure leaves nothing half-purged).
+//
+// A client (M9, D10): every report of the client goes (a frozen report holds the name, whatever the scrub
+// says), and the text of its sessions (`session.client_visible_summary`, `session.booking_ref`) is rewritten
+// like the question and notes of any reading: only while the scrub is on. The tombstone and the audit row stay.
 import {
   AppError,
   type EntityPurgePreview,
@@ -40,6 +44,7 @@ import {
   predictions,
   readingMentions,
   readings,
+  reports,
   revisions,
   tombstones,
 } from '../db/schema.js';
@@ -171,6 +176,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
       category: readings.question_category,
       notes: readings.context_notes,
       cast: readings.cast,
+      session: readings.session,
     })
     .from(readings)
     .where(and(eq(readings.user_id, user), fix.idle ? refers : undefined))
@@ -198,6 +204,16 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     // An I Ching reading's own note about the cast is free text too (M5).
     const cast = scrubCast(r.cast);
     if (JSON.stringify(cast) !== JSON.stringify(r.cast)) set.cast = cast;
+    // A session's own words (M9): the summary the client sees and the booking reference are free text too.
+    if (r.session) {
+      const { client_visible_summary: summary, booking_ref: booking } = r.session;
+      const session = {
+        ...r.session,
+        client_visible_summary: summary === null ? null : text(summary),
+        booking_ref: booking === null ? null : text(booking),
+      };
+      if (JSON.stringify(session) !== JSON.stringify(r.session)) set.session = session;
+    }
     if (Object.keys(set).length) {
       out.readings.push({ id: r.id, set });
       touched.add(r.id);
@@ -369,6 +385,12 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
         .where(or(eq(entityLinks.entity_id, id), eq(entityLinks.target_id, id)))
         .get()?.n ?? 0,
     consent_records: n(consentRecords),
+    reports:
+      db
+        .select({ n: count() })
+        .from(reports)
+        .where(and(eq(reports.entity_id, id), eq(reports.user_id, user)))
+        .get()?.n ?? 0,
     snapshots:
       db
         .select({ n: count() })
@@ -452,6 +474,9 @@ export async function purgeEntity(
     deleteSnapshots(tx, { type: 'entity', id: row.id });
     clearChartCache(); // computed charts kept in memory hold the birth data too (ADR-0047)
     tx.delete(attachments).where(owned).run();
+    tx.delete(reports)
+      .where(and(eq(reports.entity_id, row.id), eq(reports.user_id, row.user_id)))
+      .run();
     applyCasePurge(tx, p.cases); // before the row goes, so the link is cut by us and not only by ON DELETE SET NULL
     tx.run(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`); // rowid = entities.seq
     // Stories, aliases, links (both directions) and consent records go with the row (ON DELETE CASCADE).
