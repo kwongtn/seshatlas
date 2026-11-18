@@ -21,6 +21,7 @@
   import { errorCode } from '../errors.js';
   import Hint from '../help/Hint.svelte';
   import { formatWhen, t } from '../i18n/index.svelte.js';
+  import AccountBanner from './AccountBanner.svelte';
   import AppProvenance from './AppProvenance.svelte';
   import Callout from './Callout.svelte';
   import HighConfirm from './HighConfirm.svelte';
@@ -42,7 +43,7 @@
       : Promise.resolve(null),
   );
 
-  type Phase = 'choose' | 'approved' | 'denied' | 'refused' | 'closed';
+  type Phase = 'choose' | 'approved' | 'denied' | 'refused' | 'closed' | 'foreign';
   let phase = $state<Phase>('choose');
   let busy = $state<'approve' | 'deny' | null>(null);
   let failure = $state.raw<unknown>(null);
@@ -70,21 +71,32 @@
       (request.error !== undefined &&
         ['OAUTH_REQUEST_CLOSED', 'NOT_FOUND'].includes(errorCode(request.error) ?? '')),
   );
+  // The app was set up by another account on this server: this one cannot authorise it (T8).
+  const foreign = $derived(phase === 'foreign' || errorCode(request.error) === 'APP_FOREIGN_USER');
   const missing = $derived(!requestId);
 
-  // The server answers "closed" also when MCP was switched off since the request began: say so honestly.
-  let mcpOff = $state<{ operator: boolean } | null>(null);
+  // The server answers "closed" also when MCP was switched off since the request began (for the whole server, or for this
+  // account alone): say so honestly.
+  let mcpOff = $state<{ operator: boolean; own: boolean } | null>(null);
   let askedStatus = false;
   $effect(() => {
     if (!closed || askedStatus) return;
     askedStatus = true;
     call('GET /api/mcp/status').then(
       (s) => {
-        if (!s.enabled) mcpOff = { operator: s.locked_by_operator === true };
+        if (!s.enabled)
+          mcpOff = {
+            operator: s.locked_by_operator === true,
+            own: s.instance_enabled === true && s.personal_enabled === false,
+          };
       },
       () => {},
     );
   });
+
+  // "Not you? Switch account": give up the request this account opened, so the account the person signs in as next can open it.
+  const release = () =>
+    call('POST /api/oauth/requests/:id/release', { params: { id: requestId } }).then(() => {});
   const name = $derived(
     request.data ? nameOr(request.data.client_name, t('mcp.appName.unknown')) : '',
   );
@@ -125,6 +137,9 @@
     } catch (e) {
       if (errorCode(e) === 'OAUTH_REQUEST_CLOSED') {
         phase = 'closed';
+        await settle();
+      } else if (errorCode(e) === 'APP_FOREIGN_USER') {
+        phase = 'foreign';
         await settle();
       } else failure = e;
     } finally {
@@ -204,10 +219,11 @@
   const newScopes = $derived(request.data?.scopes_new ?? []);
 </script>
 
-{#snippet ended(title: string, body: string)}
+{#snippet ended(title: string, body: string, note?: string)}
   <div class="surface ended stack" role="status">
     <h2 bind:this={heading} tabindex="-1">{title}</h2>
     <p>{body}</p>
+    {#if note}<p class="meta">{note}</p>{/if}
     <div class="cluster">
       <Button href={resolve('/settings/apps')} icon="shield">{t('mcp.consent.apps')}</Button>
     </div>
@@ -220,15 +236,26 @@
   lead={missing || closed ? undefined : t('mcp.consent.lead')}
   width="narrow"
 >
+  {#if !missing}
+    <AccountBanner beforeSwitch={release} />
+  {/if}
   {#if missing}
     {@render ended(t('mcp.consent.missing.title'), t('mcp.consent.missing.body'))}
+  {:else if foreign}
+    {@render ended(t('mcp.consent.foreign.title'), t('mcp.consent.foreign.body'))}
   {:else if closed && mcpOff}
     {@render ended(
       t('mcp.consent.off.title'),
-      t(mcpOff.operator ? 'mcp.consent.off.operator' : 'mcp.consent.off.body'),
+      t(
+        mcpOff.operator
+          ? 'mcp.consent.off.operator'
+          : mcpOff.own
+            ? 'mcp.consent.off.own'
+            : 'mcp.consent.off.body',
+      ),
     )}
   {:else if closed}
-    {@render ended(t('mcp.consent.closed.title'), t('mcp.consent.closed.body'))}
+    {@render ended(t('mcp.consent.closed.title'), t('mcp.consent.closed.body'), t('mcp.consent.closed.account'))}
   {:else if request.loading && !request.data}
     <Skeleton lines={8} />
   {:else if request.error}

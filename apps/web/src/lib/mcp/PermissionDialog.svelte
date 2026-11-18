@@ -23,6 +23,7 @@
   import { errorCode } from '../errors.js';
   import { formatWhen, t } from '../i18n/index.svelte.js';
   import { toasts } from '../toast.svelte.js';
+  import AccountBanner from './AccountBanner.svelte';
   import AppProvenance from './AppProvenance.svelte';
   import Callout from './Callout.svelte';
   import HighConfirm from './HighConfirm.svelte';
@@ -142,6 +143,7 @@
   {#snippet children()}
     {#if request}
       <div class="stack">
+        <AccountBanner />
         <div class="who">
           <p>
             <bdi class="name">{name}</bdi>

@@ -359,6 +359,54 @@ export default {
     'MCP is off. Your apps and tokens are kept, but nothing can use them until you switch it on again.',
   'mcp.switch.refreshed': 'The switch is locked by the operator of this server.',
 
+  // ---- MU.4: two levels of the switch, the account on the consent screen ----
+  'mcp.switch.instance.label': 'Allow apps on this server',
+  'mcp.switch.instance.hint':
+    'Off by default. When it is off, nothing outside this server can connect for anyone here: the MCP address and the sign-in addresses answer as if they did not exist. Turning it on connects nothing by itself: each person also switches MCP on for their own account and approves every app themselves.',
+  'mcp.switch.instance.offHint':
+    'While this is off, no account on this server can connect an app. Each person’s own switch is kept for when you turn it on.',
+  'mcp.switch.instance.confirm.title': 'Allow apps on this server?',
+  'mcp.switch.instance.confirm.reach':
+    'Turning it on opens two doors on this server for every account: the MCP address, where a connected app asks for things, and the sign-in addresses, where a new app can ask to be connected.',
+  'mcp.switch.instance.confirm.safe':
+    'Nothing is shared by turning it on. An account is not connected until its owner switches MCP on for it, and an app reads nothing until that person approves it on a consent screen. Nobody, you included, can approve an app for someone else.',
+  'mcp.switch.instance.confirm.anyone':
+    'While it is on, anyone who can reach this server may register an app and ask to connect; each request waits for the account holder who opens it. You can switch this off again at any time, which turns MCP off for everyone here at once.',
+  'mcp.switch.instance.on.done':
+    'MCP is allowed on this server. Each person still switches it on for their own account.',
+  'mcp.switch.instance.off.done':
+    'MCP is off for the whole server. Everyone’s apps and tokens are kept, but nothing can use them until you allow it again.',
+  'mcp.switch.own.label': 'Let apps connect to my account',
+  'mcp.switch.own.hint':
+    'Off by default, and yours alone: nobody else on this server can switch it for you. While it is off, your apps and tokens are kept but cannot be used, even if the server allows MCP, and turning it on again brings them back as they were.',
+  'mcp.switch.own.instanceOff':
+    'The administrator has not allowed MCP on this server, so nothing can connect yet. Your choice is kept for when they do.',
+  'mcp.switch.own.confirm.title': 'Let apps connect to your account?',
+  'mcp.switch.own.confirm.reach':
+    'Turning it on lets an app that you approve reach your journal through this server’s MCP address. Other accounts are not affected: each account has its own switch and its own apps.',
+  'mcp.switch.own.confirm.waiting':
+    'MCP is not allowed on this server at the moment, so nothing can connect until the administrator allows it. Your choice is kept.',
+  'mcp.switch.own.on.done':
+    'MCP is on for your account. Apps can ask to connect; none can read anything until you approve it.',
+  'mcp.switch.own.off.done':
+    'MCP is off for your account. Your apps and tokens are kept, but nothing can use them until you switch it on again.',
+  'mcp.apps.status.offOwn':
+    'MCP is switched off for your account, so none of your apps can connect. They are kept below, and nothing can use them until you switch it on again.',
+  'mcp.apps.status.offInstance':
+    'The administrator has not switched MCP on for this server, so no app can connect for anyone. Your apps and tokens are kept below.',
+
+  'mcp.account.label': 'Account',
+  'mcp.account.signedIn': 'Signed in as {name} ({username})',
+  'mcp.account.signedInName': 'Signed in as {name}',
+  'mcp.account.switch': 'Not you? Switch account',
+  'mcp.consent.foreign.title': 'This app was set up by another account',
+  'mcp.consent.foreign.body':
+    'An app belongs to the account that first approved it, and only that account can authorise it again. Nothing was shared and nothing about the app changed. To use it with this account, add the app again from this account: start the connection again from the app while you are signed in here. If this is not the account you meant, use “Not you? Switch account” above.',
+  'mcp.consent.closed.account':
+    'A request belongs to the account that opened it. If you expected to answer it here, check the account named above.',
+  'mcp.consent.off.own':
+    'MCP is switched off for your account. This server allows MCP, but your own switch is off, so this request cannot be answered. Nothing was shared. To connect the app, switch MCP on for your account under Connected apps, then start again from the app.',
+
   'mcp.consent.source.default':
     'This app did not say what it needs, so it starts with the minimal set: {list}.',
   'mcp.consent.source.requested': 'This app asks for: {list}.',

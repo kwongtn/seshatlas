@@ -320,6 +320,50 @@ export default {
   'mcp.switch.on.done': 'MCP 已開啟。應用可以請求連線；在你批准之前，沒有哪個能讀到任何內容。',
   'mcp.switch.off.done': 'MCP 已關閉。你的應用和令牌都保留著，但在你重新開啟之前誰也用不了。',
   'mcp.switch.refreshed': '這個開關已被這臺伺服器的運維人員鎖定。',
+  'mcp.switch.instance.label': '允許這臺伺服器上的應用連線',
+  'mcp.switch.instance.hint':
+    '預設關閉。關閉時，這臺伺服器之外的任何程式對這裡的所有人都連不上：MCP 地址和登入地址的反應就像它們根本不存在。開啟它本身不會連線任何東西：每個人還要為自己的賬號開啟 MCP，並親自批准每個應用。',
+  'mcp.switch.instance.offHint':
+    '這個開關關閉時，這臺伺服器上的任何賬號都不能連線應用。每個人自己的開關會保留，等你開啟後再生效。',
+  'mcp.switch.instance.confirm.title': '允許這臺伺服器上的應用連線？',
+  'mcp.switch.instance.confirm.reach':
+    '開啟後，這臺伺服器會為每個賬號開放兩扇門：MCP 地址（已連線的應用在這裡請求內容）和登入地址（新應用在這裡請求連線）。',
+  'mcp.switch.instance.confirm.safe':
+    '開啟本身不會分享任何東西。賬號的主人為自己開啟 MCP 之前，該賬號不會被連線；應用在對應的人於同意頁批准之前，什麼也讀不到。包括你在內，沒有人能替別人批准應用。',
+  'mcp.switch.instance.confirm.anyone':
+    '開啟期間，任何能存取這臺伺服器的人都可以註冊應用並請求連線；每個請求都等著開啟它的賬號主人來決定。你隨時可以再關閉它，這會讓這裡所有人的 MCP 立即一起關閉。',
+  'mcp.switch.instance.on.done': '這臺伺服器已允許 MCP。每個人仍需為自己的賬號開啟它。',
+  'mcp.switch.instance.off.done':
+    '整臺伺服器的 MCP 已關閉。大家的應用和令牌都保留著，但在你重新允許之前誰也用不了。',
+  'mcp.switch.own.label': '允許應用連線我的賬號',
+  'mcp.switch.own.hint':
+    '預設關閉，而且只屬於你：這臺伺服器上沒有別人能替你開啟。關閉時，即使伺服器允許 MCP，你的應用和令牌也只是保留著、無法使用；重新開啟後，它們恢復原樣。',
+  'mcp.switch.own.instanceOff':
+    '管理員還沒有允許這臺伺服器使用 MCP，所以暫時什麼也連不上。你的選擇會保留，等他們允許後生效。',
+  'mcp.switch.own.confirm.title': '允許應用連線你的賬號？',
+  'mcp.switch.own.confirm.reach':
+    '開啟後，你批准的應用可以通過這臺伺服器的 MCP 地址讀取你的日記。其他賬號不受影響：每個賬號有自己的開關和自己的應用。',
+  'mcp.switch.own.confirm.waiting':
+    '這臺伺服器目前不允許使用 MCP，所以在管理員允許之前什麼也連不上。你的選擇會保留。',
+  'mcp.switch.own.on.done':
+    '你的賬號已開啟 MCP。應用可以請求連線；在你批准之前，沒有哪個能讀到任何內容。',
+  'mcp.switch.own.off.done':
+    '你的賬號已關閉 MCP。你的應用和令牌都保留著，但在你重新開啟之前誰也用不了。',
+  'mcp.apps.status.offOwn':
+    '你的賬號已關閉 MCP，所以你的應用都連不上。它們保留在下面，在你重新開啟之前誰也用不了。',
+  'mcp.apps.status.offInstance':
+    '管理員還沒有為這臺伺服器開啟 MCP，所以所有人的應用都連不上。你的應用和令牌保留在下面。',
+  'mcp.account.label': '賬號',
+  'mcp.account.signedIn': '目前登入：{name}（{username}）',
+  'mcp.account.signedInName': '目前登入：{name}',
+  'mcp.account.switch': '不是你？切換賬號',
+  'mcp.consent.foreign.title': '這個應用是由另一個賬號新增的',
+  'mcp.consent.foreign.body':
+    '應用屬於第一個批准它的賬號，只有那個賬號能再次授權它。沒有分享任何內容，應用也沒有任何變化。想在這個賬號下使用它，請從這個賬號重新新增：在這裡登入的狀態下，從應用那邊重新發起連線。如果這不是你要用的賬號，請點上面的「不是你？切換賬號」。',
+  'mcp.consent.closed.account':
+    '請求屬於開啟它的那個賬號。如果你本想在這裡回應它，請看上面寫的賬號對不對。',
+  'mcp.consent.off.own':
+    '你的賬號已關閉 MCP。這臺伺服器允許 MCP，但你自己的開關是關的，所以這個請求無法回應。沒有分享任何內容。要連線這個應用，請先在「已連線的應用」裡為你的賬號開啟 MCP，再從應用那邊重新開始。',
   'mcp.consent.source.default': '這個應用沒有說明它需要什麼，所以只從最小的一組權限開始：{list}。',
   'mcp.consent.source.requested': '這個應用申請：{list}。',
   'mcp.consent.nothing': '沒有任何具體權限',

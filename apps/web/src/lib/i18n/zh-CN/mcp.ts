@@ -335,6 +335,53 @@ export default {
   'mcp.switch.off.done': 'MCP 已关闭。你的应用和令牌都保留着，但在你重新打开之前谁也用不了。',
   'mcp.switch.refreshed': '这个开关已被这台服务器的运维人员锁定。',
 
+  // ---- MU.4：开关分两层，同意页显示当前账号 ----
+  'mcp.switch.instance.label': '允许这台服务器上的应用连接',
+  'mcp.switch.instance.hint':
+    '默认关闭。关闭时，这台服务器之外的任何程序对这里的所有人都连不上：MCP 地址和登录地址的反应就像它们根本不存在。打开它本身不会连接任何东西：每个人还要为自己的账号打开 MCP，并亲自批准每个应用。',
+  'mcp.switch.instance.offHint':
+    '这个开关关闭时，这台服务器上的任何账号都不能连接应用。每个人自己的开关会保留，等你打开后再生效。',
+  'mcp.switch.instance.confirm.title': '允许这台服务器上的应用连接？',
+  'mcp.switch.instance.confirm.reach':
+    '打开后，这台服务器会为每个账号开放两扇门：MCP 地址（已连接的应用在这里请求内容）和登录地址（新应用在这里请求连接）。',
+  'mcp.switch.instance.confirm.safe':
+    '打开本身不会分享任何东西。账号的主人为自己打开 MCP 之前，该账号不会被连接；应用在对应的人于同意页批准之前，什么也读不到。包括你在内，没有人能替别人批准应用。',
+  'mcp.switch.instance.confirm.anyone':
+    '打开期间，任何能访问这台服务器的人都可以注册应用并请求连接；每个请求都等着打开它的账号主人来决定。你随时可以再关闭它，这会让这里所有人的 MCP 立即一起关闭。',
+  'mcp.switch.instance.on.done': '这台服务器已允许 MCP。每个人仍需为自己的账号打开它。',
+  'mcp.switch.instance.off.done':
+    '整台服务器的 MCP 已关闭。大家的应用和令牌都保留着，但在你重新允许之前谁也用不了。',
+  'mcp.switch.own.label': '允许应用连接我的账号',
+  'mcp.switch.own.hint':
+    '默认关闭，而且只属于你：这台服务器上没有别人能替你打开。关闭时，即使服务器允许 MCP，你的应用和令牌也只是保留着、无法使用；重新打开后，它们恢复原样。',
+  'mcp.switch.own.instanceOff':
+    '管理员还没有允许这台服务器使用 MCP，所以暂时什么也连不上。你的选择会保留，等他们允许后生效。',
+  'mcp.switch.own.confirm.title': '允许应用连接你的账号？',
+  'mcp.switch.own.confirm.reach':
+    '打开后，你批准的应用可以通过这台服务器的 MCP 地址读取你的日记。其他账号不受影响：每个账号有自己的开关和自己的应用。',
+  'mcp.switch.own.confirm.waiting':
+    '这台服务器目前不允许使用 MCP，所以在管理员允许之前什么也连不上。你的选择会保留。',
+  'mcp.switch.own.on.done':
+    '你的账号已打开 MCP。应用可以请求连接；在你批准之前，没有哪个能读到任何内容。',
+  'mcp.switch.own.off.done':
+    '你的账号已关闭 MCP。你的应用和令牌都保留着，但在你重新打开之前谁也用不了。',
+  'mcp.apps.status.offOwn':
+    '你的账号已关闭 MCP，所以你的应用都连不上。它们保留在下面，在你重新打开之前谁也用不了。',
+  'mcp.apps.status.offInstance':
+    '管理员还没有为这台服务器打开 MCP，所以所有人的应用都连不上。你的应用和令牌保留在下面。',
+
+  'mcp.account.label': '账号',
+  'mcp.account.signedIn': '当前登录：{name}（{username}）',
+  'mcp.account.signedInName': '当前登录：{name}',
+  'mcp.account.switch': '不是你？切换账号',
+  'mcp.consent.foreign.title': '这个应用是由另一个账号添加的',
+  'mcp.consent.foreign.body':
+    '应用属于第一个批准它的账号，只有那个账号能再次授权它。没有分享任何内容，应用也没有任何变化。想在这个账号下使用它，请从这个账号重新添加：在这里登录的状态下，从应用那边重新发起连接。如果这不是你要用的账号，请点上面的“不是你？切换账号”。',
+  'mcp.consent.closed.account':
+    '请求属于打开它的那个账号。如果你本想在这里回应它，请看上面写的账号对不对。',
+  'mcp.consent.off.own':
+    '你的账号已关闭 MCP。这台服务器允许 MCP，但你自己的开关是关的，所以这个请求无法回应。没有分享任何内容。要连接这个应用，请先在“已连接的应用”里为你的账号打开 MCP，再从应用那边重新开始。',
+
   'mcp.consent.source.default': '这个应用没有说明它需要什么，所以只从最小的一组权限开始：{list}。',
   'mcp.consent.source.requested': '这个应用申请：{list}。',
   'mcp.consent.nothing': '没有任何具体权限',

@@ -154,7 +154,15 @@
         <McpSwitch status={s} onchanged={(next) => status.set(next)} />
         {#if !s.enabled}
           <Callout tone="warning" icon="lock">
-            <p>{s.source === 'operator' ? t('mcp.apps.status.offOperator') : t('mcp.apps.status.off')}</p>
+            <p>
+              {s.source === 'operator'
+                ? t('mcp.apps.status.offOperator')
+                : s.instance_enabled === true && s.personal_enabled === false
+                  ? t('mcp.apps.status.offOwn')
+                  : s.instance_enabled === false && s.only_account !== true && s.personal_enabled !== undefined
+                    ? t('mcp.apps.status.offInstance')
+                    : t('mcp.apps.status.off')}
+            </p>
           </Callout>
         {:else}
           <p>{t('mcp.apps.status.on')}</p>
