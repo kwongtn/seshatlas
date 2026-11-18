@@ -18,6 +18,7 @@
   import IcsSection from '#lib/settings/IcsSection.svelte';
   import MirrorSection from '#lib/settings/MirrorSection.svelte';
   import PassphraseSection from '#lib/settings/PassphraseSection.svelte';
+  import ProfessionalSection from '#lib/settings/ProfessionalSection.svelte';
   import ProfileSection from '#lib/settings/ProfileSection.svelte';
   import RedactionOptionsSection from '#lib/settings/RedactionOptionsSection.svelte';
   import SavedFiltersSection from '#lib/settings/SavedFiltersSection.svelte';
@@ -49,6 +50,7 @@
     { id: 'mirror', label: t('settings.mirror.title') },
     { id: 'backups', label: t('ops.backups.title') },
     { id: 'nightly', label: t('ops.nightly.title') },
+    { id: 'professional', label: t('professionalSettings.title') },
     { id: 'trash', label: t('settings.trash.title') },
     { id: 'more', label: t('settings.more.title') },
   ]);
@@ -143,6 +145,7 @@
         <SessionsSection />
         <MirrorSection />
         <BackupsSection />
+        <ProfessionalSection />
         <SettingsSection id="trash" title={t('settings.trash.title')} lead={t('settings.trash.lead')}>
           <div class="cluster">
             <Button href={resolve('/settings/trash')} icon="trash" iconEnd="chevron-right">{t('settings.trash.open')}</Button>

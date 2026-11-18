@@ -7,8 +7,12 @@ vi.mock('#lib/i18n/index.svelte.js', () => ({ loadArea: vi.fn(() => Promise.reso
 beforeEach(() => vi.mocked(loadArea).mockClear());
 
 describe('Settings loads the words of its index before it renders', () => {
-  it('loads the chart options and the Heavy searches label (rectify)', async () => {
+  it('loads the chart options, the Heavy searches label (rectify) and the Professional section', async () => {
     await load();
-    expect(vi.mocked(loadArea).mock.calls.map(([a]) => a)).toEqual(['charts', 'rectify']);
+    expect(vi.mocked(loadArea).mock.calls.map(([a]) => a)).toEqual([
+      'charts',
+      'rectify',
+      'professionalSettings',
+    ]);
   });
 });
