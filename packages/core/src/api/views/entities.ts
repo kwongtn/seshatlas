@@ -245,7 +245,7 @@ const PurgeChanges = z.object({
   interpretations: z.int().min(0),
   predictions: z.int().min(0),
   followups: z.int().min(0),
-  /** Other entities whose summary, relationship, stories or link notes change. */
+  /** Other entities whose summary, relationship, stories, link notes or client intake text change. */
   other_entities: z.int().min(0),
   /** Stories of other entities that change. */
   stories: z.int().min(0),
@@ -253,6 +253,8 @@ const PurgeChanges = z.object({
   captions: z.int().min(0),
   /** Terms left alone because another entry uses the same name or alias. */
   skipped_terms: z.int().min(0),
+  /** M9: frozen reports of other clients whose text changes. Absent when none: read it as 0. */
+  reports: z.int().min(0).optional(),
 });
 
 /** What goes with the entity itself. */

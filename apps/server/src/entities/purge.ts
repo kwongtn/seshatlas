@@ -13,14 +13,18 @@
 // A client (M9, D10): every report of the client goes (a frozen report holds the name, whatever the scrub
 // says), and the text of its sessions (`session.client_visible_summary`, `session.booking_ref`) is rewritten
 // like the question and notes of any reading: only while the scrub is on. The tombstone and the audit row stay.
+// The same scrub reaches the M9 text of the OTHER people: a client's intake notes and referral source, and the
+// frozen reports of other clients (security review G1). A contact is ciphertext and is never opened here.
 import {
   AppError,
+  type ClientStored,
   type EntityPurgePreview,
   type EntityPurgeResult,
   newId,
   type PurgeReplacement,
   type PurgeScrub,
   type ReadingCore,
+  type ReportContent,
   shortId,
   type Trailer,
 } from '@seshatlas/core';
@@ -80,7 +84,14 @@ interface Plan {
   predictions: { id: string; text: string }[];
   followups: { id: string; text: string }[];
   captions: { id: string; caption: string }[];
-  entities: { id: string; summary: string; relationship: string | null }[];
+  entities: {
+    id: string;
+    summary: string;
+    relationship: string | null;
+    /** Set only when a text of the client block changes. */
+    client?: ClientStored;
+  }[];
+  reports: { id: string; content: ReportContent }[];
   stories: { id: string; text: string }[];
   notesOfLinks: { entity_id: string; target_id: string; relation: string; note: string }[];
   /** Readings whose search row needs rewriting (changed rows, notes and interpretations). */
@@ -149,6 +160,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     followups: [],
     captions: [],
     entities: [],
+    reports: [],
     stories: [],
     notesOfLinks: [],
     reindexReadings: new Set(),
@@ -318,16 +330,52 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     // Other entries: summary, relationship, stories and link notes.
     const changedEntities = new Set<string>();
     for (const e of db
-      .select({ id: entities.id, summary: entities.summary, relationship: entities.relationship })
+      .select({
+        id: entities.id,
+        summary: entities.summary,
+        relationship: entities.relationship,
+        client: entities.client,
+      })
       .from(entities)
       .where(and(eq(entities.user_id, user), ne(entities.id, id)))
       .all()) {
       const summary = text(e.summary);
       const relationship = e.relationship === null ? null : text(e.relationship);
-      if (summary === e.summary && relationship === e.relationship) continue;
-      out.entities.push({ id: e.id, summary, relationship });
+      // A client's free text (M9): who sent them and what they said at intake. `contact` stays as the ciphertext it is.
+      const was = e.client;
+      const client = was && {
+        ...was,
+        intake_notes: was.intake_notes === null ? null : text(was.intake_notes),
+        referral_source: was.referral_source === null ? null : text(was.referral_source),
+      };
+      const clientChanged =
+        was && JSON.stringify(client) !== JSON.stringify(was) ? client : undefined;
+      if (summary === e.summary && relationship === e.relationship && !clientChanged) continue;
+      out.entities.push({
+        id: e.id,
+        summary,
+        relationship,
+        ...(clientChanged ? { client: clientChanged } : {}),
+      });
       changedEntities.add(e.id);
     }
+    // The frozen reports of OTHER clients are text the person wrote or ticked, so a name in them goes too.
+    for (const r of db
+      .select({ id: reports.id, content: reports.content })
+      .from(reports)
+      .where(and(eq(reports.user_id, user), ne(reports.entity_id, id)))
+      .all()) {
+      const c = r.content;
+      const content: ReportContent = {
+        ...c,
+        title: text(c.title),
+        summary: c.summary === null ? null : text(c.summary),
+        interpretations: c.interpretations.map((i) => ({ ...i, body: text(i.body) })),
+        ...(c.followups ? { followups: c.followups.map((f) => ({ text: text(f.text) })) } : {}),
+      };
+      if (JSON.stringify(content) !== JSON.stringify(c)) out.reports.push({ id: r.id, content });
+    }
+    if (out.reports.length) out.changes.reports = out.reports.length;
     for (const s of db
       .select({ id: entityStories.id, entity: entityStories.entity_id, text: entityStories.text })
       .from(entityStories)
@@ -450,8 +498,17 @@ export async function purgeEntity(
       tx.update(attachments).set({ caption: x.caption }).where(eq(attachments.id, x.id)).run();
     for (const x of p.entities)
       tx.update(entities)
-        .set({ summary: x.summary, relationship: x.relationship })
+        .set({
+          summary: x.summary,
+          relationship: x.relationship,
+          ...(x.client ? { client: x.client } : {}),
+        })
         .where(eq(entities.id, x.id))
+        .run();
+    for (const x of p.reports)
+      tx.update(reports)
+        .set({ title: x.content.title, content: x.content })
+        .where(eq(reports.id, x.id))
         .run();
     for (const x of p.stories)
       tx.update(entityStories).set({ text: x.text }).where(eq(entityStories.id, x.id)).run();

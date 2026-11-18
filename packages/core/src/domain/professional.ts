@@ -69,7 +69,8 @@ const Fee = z
   .number()
   .min(0)
   .max(1e9)
-  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, {
+  // `toFixed` rounds the exact binary value, so every amount typed with 2 decimals passes (v * 100 drifts past 1e8).
+  .refine((v) => Number(v.toFixed(2)) === v, {
     message: 'At most 2 decimals',
     params: { code: 'FEE_PRECISION' },
   });

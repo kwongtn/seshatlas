@@ -1504,3 +1504,125 @@ ADR-0050/0056/0064-0075; then attacked through `app.request` on a real server (t
    Default kept.
 2. **O7 (= N9).** Withhold the 紫微 and 八字 pictures when `true_solar_time` is on and `keep_locations` is off? Default: no.
 3. **O5.** Cap the pack `version` (and so the pack ref) at 64 characters in the manifest schema? That is a SPEC.md edit. Default: leave.
+
+# M9 Professional (G1-G13)
+
+Date: 2026-11-19. Reviewer: an independent pass (slice G2) over everything M9 changed since commit `3962820`: clients and the field key, consent texts and the consent
+flow, sessions, reports, retention and its monthly job, subject access, the per-client audit, the purge extension, the ICS feed, the Settings and the web screens as a security
+surface. Method: read `docs/handoffs/m9-contracts.md` (sections 1, 4, 5, 7, 8, 9), ADR-0115 and the eight status files, then every new or changed source (`auth/field-crypto.ts`,
+`config.ts`, `entities/{store,routes,page,purge}.ts`, `professional/*`, `readings/store.ts`, `llm/loops.ts`, `jobs/*`, `mirror/*`, `packages/core/src/domain/professional.ts`,
+`api/routes-professional.ts`, `apps/web/src/lib/{professional,sw-shared,reading,settings}`) with the aim of breaking it, then attacked it through `app.request` on a real server (a
+second `users` row inserted by hand, a server with and without `SESHATLAS_FIELD_KEY`, hostile names and ids, byte scans of the database file, its WAL, a snapshot and a backup).
+The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they are cited below. Tests: `server/src/professional/review-g2-purge.test.ts` (2),
+`review-g2-input.test.ts` (12), `web/src/lib/sw-shared.test.ts` (+2). Decision record: none needed (no owner decision was reversed); open questions M9-13 to M9-17 go to
+`docs/OPEN-QUESTIONS.md` through the orchestrator. SPEC.md, README.md, `schemas/`, `docs/AGENT-RULES.md` and `docs/OPEN-QUESTIONS.md` were not touched.
+
+## Findings
+
+| ID | Sev | Title | Status | Proof |
+| --- | --- | --- | --- | --- |
+| G1 | MEDIUM | **Purging a person left their name in M9 text that is not a reading.** The purge plan rewrote the summary, relationship and stories of OTHER entities but not another client's `intake_notes` and `referral_source` ("Sent by Lin Mei" is the typical referral), and it never touched the frozen `reports` of other clients (title, summary, ticked interpretations, follow-ups). With the scrub on, the person who asked to be erased was still named in the database file and on the print view of a report made for someone else. | fixed (the same `text()` scrub reaches both; `contact` is ciphertext and is never opened; a preview and a result carry `changes.reports`, absent when 0) | `review-g2-purge.test.ts` "G1" (2: scrub on, byte scan of file, WAL and snapshot; scrub off leaves the text as written); fails without the fix |
+| G2 | LOW | A fee typed with two decimals was refused from about 1e8 up. `FEE_PRECISION` compared `v * 100` with `Math.round(v * 100)` to 1e-6, but at 1e10 the float spacing is 2e-6: 8% of valid amounts below the 1e9 cap failed (`625682580.58`). Nothing is accepted that should not be (no false accept in 200,000 tries). | fixed (`Number(v.toFixed(2)) === v`) | `review-g2-input.test.ts` "G2" (2); the first fails with the old tolerance |
+| G3 | MEDIUM | **The subject-access zip of client X carries another client's session when X is only mentioned in it.** Contract section 7 takes every live reading "that has the client as querent or mention" through the mirror renderer. For a reading whose querent is client Y, X's zip gets Y's whole reading file: the question, notes, the `session` block (fee, currency, `booking_ref`, `client_visible_summary`), Y's interpretations and photos. Only names are replaced (Y becomes "person-b"); confidential content about Y, and anything the owner wrote about their own life in a reading that happens to mention X, is not. Run on a scratch server: `readings/<id>.md` of Xavier's zip held Yvonne's `fee: 123.45`, `booking_ref: Y-BOOKING-77` and her private summary. Same family: M9-9 (pending, rejected and trashed interpretations ship with their status). | **open (owner decision M9-13)**: the contract pins the renderer, so no code was changed; recommended default below | read: `subject-export.ts:190-224`, `mirror/export.ts:223-250`; no test pins it until the owner answers |
+| G4 | LOW | The service worker kept authenticated answers about clients for up to 90 days (until logout): `GET /api/reports/:id` and `/api/readings/:id/reports` (the client's name and the text of the session), the retention list and the audit page (client names), the consent texts and, if fetched by script, the subject-access zip with the decrypted contact. W3 found it; the same rule as `/api/rectify/` now applies. | fixed (`isCachedApi` refuses `/api/reports/`, `/api/readings/*/reports`, `/api/clients/`, `/api/entities/*/audit`, `/api/entities/*/subject-export`, `/api/consent-texts`); copies cached before the fix leave at the next logout | `sw-shared.test.ts` "never keeps what is made for a client" and "keeps the neighbours" |
+| G5 | INFO | `GET /api/entities/:id` (the person page, now with the decrypted `contact`) and `GET /api/readings/:id` (a session's fee, booking reference and summary) stay in the offline cache like all diary text. The rule "the owner's own text is kept 90 days" was not changed. | open (owner M9-14) | `sw-shared.test.ts` pins the neighbours as cached |
+| G6 | INFO | The per-entity export (`entities/export.ts`, `entity.yaml` and `entity.md` through `entityFront`) now carries the `client` block: the contact as `enc:v1:` ciphertext (inert without the key, shows only that a contact exists and roughly how long it is) and the intake notes and referral source in plain text. Decision: keep. It is the owner's own export of the owner's own notes (D6); the dedicated route for the client is the subject export, which decrypts the contact and says so. | accepted (owner M9-15 if the owner wants the block dropped there) | read: `mirror/entity-file.ts:52`, `entities/export.ts:37` |
+| G7 | INFO | Field crypto limits, by design and documented: no key rotation (a new key shows every stored contact as locked); the envelope has no AAD, so someone who can already write the database could move one client's ciphertext to another row (the owner would then see the wrong contact: not a read of anything); the ciphertext length shows the contact's length. | accepted (owner M9-17: a `v2` envelope with the entity id as AAD and a `seshatctl` re-key command, when wanted) | read: `auth/field-crypto.ts` |
+| G8 | INFO | Audit rows keep the client's id after a purge: `report.create`, `report.delete` (`details.entity_ids`, `reading_id`) and `retention.due` (`details.entity_ids`). Decision: keep. It is an id, never a name, and the tombstone (`tombstones.record_id`) already holds the same id; `export_records.entity_ids` do lose it (existing rule). | accepted | `purge-client.test.ts` (audit and tombstone stay), `review-g2-purge.test.ts` byte scan |
+| G9 | INFO | Retention (the monthly `retention.due` row) follows `backup_enabled`, `backup_time` and the backup zone: with backups off no row is written, and a month the server was down is skipped (the slot is rebased, not caught up). The list in Settings and on the clients' page is live and always right. It never deletes or edits: `runRetention` only calls `retentionOf` and inserts one audit row. | accepted (owner M9-16: decouple from backups?) | `jobs/scheduler.test.ts` "monthly retention"; `review-g2-input.test.ts` "retention dates" |
+| G10 | INFO | `leftSystem` in `entities/page.ts` (the person page's "left the system" list) and its `entity.export` audit read are not filtered by `user_id`. Unreachable today (an export record can only name its own user's entities; I had to insert a foreign row by hand to see it), and pre-M9, but MU.0's matrix should include it. | open (MU.0) | measured: a second user's `export_records` row naming the id shows on the first user's person page |
+| G11 | LOW | The Docker Compose and Kubernetes files did not pass `SESHATLAS_FIELD_KEY` (slice A's risk), so a container deploy could not save a contact. | fixed (optional: compose passes `SESHATLAS_FIELD_KEY` from `deploy/.env`, empty means no key; Kubernetes has a commented `SESHATLAS_FIELD_KEY_FILE` and `field_key` in the Secret example; `docs/DEPLOY.md` extended, not duplicated) | `docker compose -f deploy/docker-compose.yml config` (empty and set), `kubectl apply --dry-run=client` |
+| G12 | INFO | The ICS feed lists each live session as "Seshatlas session" with its start, length and a link carrying the reading id. A calendar provider that syncs the feed learns the practitioner's schedule (not who, what or how much). By design (D14, M9-7); the user turns the feed on. CRLF and calendar syntax in the name, question, booking reference and summary cannot reach it (only fixed text and ids are written). | accepted | `review-g2-input.test.ts` "keeps line breaks and calendar syntax ... out of the feed" |
+| G13 | INFO | The subject-access zip is built in memory (every photo read whole, the zip kept next to its parts) and the journal loader reads every row of every user once per export. Same as the per-entity export; one owner, own data. Photos are not redacted (a face or a name inside a picture of someone else), and the pending-interpretation question M9-9 stays. | accepted (page it if a journal ever grows past memory) | read: `subject-export.ts` copies loop, `mirror/export.ts:151-175` |
+
+### Fixes in detail
+
+- **G1.** `entities/purge.ts`: the "other entries" loop now selects `client` too and rewrites `intake_notes` and `referral_source` with the scrub's `text()` (a key that does not change
+  is left alone; the update writes `client` only when it changed); a new pass rewrites `title`, `summary`, `interpretations[].body` and `followups[].text` of every report whose
+  `entity_id` is not the purged one (both the `title` column and the frozen `content`). The work is in TypeScript (no new `json_each`/`json_extract`; `corepack pnpm portability` is
+  unchanged). `changes.reports` is optional and only set above 0 (`PurgeChanges`, `packages/core/src/api/views/entities.ts`), so older clients and the existing `toEqual`s are
+  unaffected. The purge dialog does not list the rewritten reports yet (a string round in en, zh-CN and zh-TW): a follow-up, not a leak. Not covered, and listed under residual risks:
+  `consent_records.note` of other people (M3) and the ciphertext `contact` of other clients (it cannot be read).
+- **G2.** `packages/core/src/domain/professional.ts` `Fee`. `toFixed(2)` rounds the exact binary value, so any amount a person types with two decimals round-trips; `0.001`, `1.005`
+  and `10.999` stay refused. The web form has its own parsing (`reading/draft.ts`, text in, number out) and no copy of the tolerance.
+- **G4.** `apps/web/src/lib/sw-shared.ts` (the brief named `src/service-worker/sw-shared.ts`; the file lives in `src/lib/` and the worker imports it). `API_CACHE` was not renamed: `activate`
+  only deletes old `seshatlas-shell-*` caches, so a new name would orphan `seshatlas-api-v1`; copies cached before this fix are removed at the next logout like the rest.
+- **G11.** `deploy/docker-compose.yml` (one `environment` line), `deploy/kubernetes/statefulset.yaml` and `secret.example.yaml` (comments only), `docs/DEPLOY.md` (a table of three ways to
+  pass the key and the no-rotation line in the existing paragraph). The Docker image was not rebuilt (no built-in asset changed).
+
+## Verified OK (tried and failed to break)
+
+- **Cross-user (contract 9).** Every new or changed route answers 404 for a foreign id exactly as for an unknown one, with no canary in any list, audit, export, retention row or
+  feed, checked with a second `users` row inserted by hand: consent texts (`clients.test.ts` "numbers versions per user and shows nobody else's text"), the four report routes
+  (`reports.test.ts` "scoped by the owner"), retention (`lifecycle.test.ts` "answers for the caller only"), the audit including a foreign non-client that must not turn into a 409
+  (`lifecycle.test.ts` "refuses a non-client ... and never answers for another user"), the subject export (`subject-export.test.ts` "holds nothing of another user"), client fields
+  and consent (`clients.test.ts` "404s for another user's client"). New here: a session whose querent is someone else's client answers the same 422 as an unknown id and does not
+  name them; someone else's accepted interpretation cited in my report is the same 422 `INTERPRETATION_NOT_ACCEPTED` as an unknown id and its text is not echoed; someone else's
+  export record naming my client is in neither my client's timeline nor `audit.csv` (`review-g2-input.test.ts` "a second user"). A consent cannot cite another user's text version
+  (`entities/routes.ts:105` filters by `user_id`; the version-9 test above). `reports.entity_id` and `details.entity_ids` are matched only after a `user_id`-scoped query
+  (`client-audit.ts`).
+- **P7 canaries (D6, D14).** `contact`, `intake_notes`, `referral_source`, a consent text, `booking_ref`, `fee`, the summary and a report body appear in no bundle (7 request
+  shapes, 3 formats x 2 destinations), no MCP tool, resource or prompt (14 tool calls and 4 resource and prompt calls with an app that may see clients at profile `none`), no
+  statistic, no search hit, no entity list, no chart export, no log line at trace level, and the contact only as `enc:v1:` in the mirror (`clients-canary.test.ts`,
+  `session-privacy.test.ts`, `mirror/clients.test.ts`, `mirror/sessions.test.ts`; each response must be the expected success so a refusal cannot pass as "no leak"). The 409
+  `FIELD_KEY_REQUIRED` carries the setting's name and not the contact (`review-g2-input.test.ts` "answers 409 without echoing the contact"); validation errors name a pointer and a
+  rule, never the value. `REDACT_PATHS` has `*.contact` (one level) and nothing logs an entity or a body.
+- **The key.** `SESHATLAS_FIELD_KEY` and the plaintext contact are in no database page, no WAL and no (uncompressed) backup; two writes of one contact differ (a fresh 12-byte IV from
+  `node:crypto` each time); the stored value is the envelope (`review-g2-input.test.ts` "is in no database page"). Tampered iv, ciphertext and tag, a truncated value, a plain value, a
+  wrong key and a damaged key all end in `FieldDecryptError` and a locked contact, never a 500 (`field-crypto.test.ts`, `clients.test.ts` "locked"). The tag is the last 16 bytes
+  and `decipher.final()` checks it. A malformed key stops the boot without echoing it (`config.test.ts`).
+- **P10, P1, P2.** A report holds an interpretation only when it is in `readingDetail`'s accepted, live list: pending, rejected, trashed, another reading's, another user's and
+  unknown ids all answer the same 422 (`reports.test.ts` P10 block; `review-g2-input.test.ts` for the foreign id). The title is the client's name and the date; every other word
+  is the person's or a pack's name. Card meanings are not in `ReportPosition`. `corepack pnpm guard` passes; `randomBytes` is used only in `auth/field-crypto.ts`.
+- **Subject export.** Entry names are built from the fixed names, a UUID, a version number or a sha256 and an extension checked by `attachmentPath` (`^[a-z0-9]{1,8}$`); a client called
+  `../../etc/passwd` with aliases `..\..\evil` and `</title><script>` still gives a zip whose every entry matches an allow-list (`review-g2-input.test.ts` "has entry names from ids and
+  hashes alone"). `reports/<id>.html` escapes every value, has the CSP meta and no tag from the data (`report-html.test.ts`, and the same check on the zip). A request marked
+  `Sec-Fetch-Site: cross-site` or `same-site` answers 403 (`subject-export.test.ts`); no session is 401; a bearer token is 401; another user's client and a foreign non-client are 404.
+  A trashed client can be exported, a purged one is 404. Names of unlinked people are replaced in the reading files, `client.yaml`, the reports and the `[[entities/...]]` line.
+- **Purge.** After purging a client: its reports are deleted (even with the scrub off), the sessions' text is rewritten per the scrub rule, no byte of the name is in the database file,
+  its WAL or a snapshot, the tombstone and the audit row stay (`purge-client.test.ts`), and `export_records.entity_ids` lose the id (existing rule). With G1 the same holds for the
+  M9 text of other clients.
+- **Retention.** `addMonths` clamps to the month's last day (31 Jan + 1 = 28 Feb, 29 Feb 2024 + 12 = 28 Feb 2025, + 48 = 29 Feb 2028); "today" and the reference day are the owner's zone's (a
+  client created 00:30 on 1 Jan in Kuala Lumpur, still 31 Dec in UTC, becomes due on 1 Nov at 00:30 local and not before: `review-g2-input.test.ts` "decides today in the owner's
+  zone"). The job writes one row per slot only when a client is due, once per slot across restarts (`scheduler.test.ts`), and never changes data (`retentionOf` is a select).
+- **Crafted input.** `client` is strict (an unknown key and `__proto__`/`constructor` keys answer 422 and `Object.prototype` stays clean); `intake_notes` 5001, `referral_source` 201,
+  `contact` 501, `purge_after_months` 0, 241, 1.5 and "12", a language `<script>` and `en-` are all 422; the edge values 5000 and 240 are accepted. Disclaimers: 11 rows, a duplicate id,
+  `__proto__`, upper case, `a_b`, a 41-character id, a 121-character title, a 2001-character text, a blank title and an unknown key are 422; HTML in a title is stored as typed (it is
+  drawn as text everywhere: the only `{@html}` matches in `apps/web/src` are comments in `Markdown.svelte` and `HintMarkdown.svelte`, the one `innerHTML` is the existing entity decoder on a detached `<textarea>` in `lib/llm/markdown.ts`, and `lib/professional/no-html.test.ts` pins the M9 sources). A consent text
+  of 20001 characters, a blank one and an unknown key are 422. Fees: negative, 1e9 + 0.01, a string, `1e999` (read as Infinity) and sub-cents are 422; currency `usd`, `US`, `USDX`; duration
+  0, 1441, 1.5 and "50"; unknown and `__proto__` keys in `session` (`review-g2-input.test.ts`).
+- **Web.** The print view makes one request, `GET /api/reports/:id`, and draws the frozen snapshot (`ReportPrint.svelte`); `image_ref` is used only when it starts with `/api/`.
+  Session drafts (fee, booking reference, summary, client) live in `localStorage` under `draft:` like every reading draft, and `clearOfflineData({ drafts: true })` removes them at
+  logout. Every JSON answer is `cache-control: no-store`; the zip is `no-store` and `nosniff`.
+
+## Residual risks
+
+1. **M9-13 (G3) is open.** Until the owner decides, a subject-access zip can hold another client's session and the owner's own private notes about a reading that mentions the
+   client. Review the zip before handing it over; the README in it says how many names were replaced, not that other people's content is inside.
+2. The person page (decrypted contact) and the reading page (a session's fee, booking reference, summary) are in the offline cache for 90 days or until logout (G5).
+3. The purge dialog does not list the reports it rewrites (G1) and does not yet say that other clients' intake notes are rewritten; the counts are in the result (`changed.reports`,
+   `changed.other_entities`).
+4. The purge does not scrub `consent_records.note` of other people (M3) or the ciphertext `contact` of other clients; a contact is normally an address or a number, not prose.
+5. Backups and the plain-file mirror carry intake notes, referral sources and sessions in plain text and the contact as ciphertext; encrypt backups with `age` (ADR-0025).
+6. The key is one value for the whole installation, with no rotation (G7); a lost key loses the contacts.
+7. `GET /api/entities/:id/audit` and the subject export build the whole timeline in memory (a client with tens of thousands of events would be slow, not unsafe).
+
+## Not verified
+
+- The e2e specs of slice G1 (a real browser: print layout, `page.pdf()`, axe at 390 px) and a real browser's service worker (the regexes are unit tested; the fetch handler was read).
+- The Docker image (nothing built-in changed) and a boot of the compose stack with a key; only `docker compose config` and `kubectl apply --dry-run=client` were run.
+- PostgreSQL (M11): the new purge code uses only the Drizzle builder.
+- Timing and other side channels (out of scope); the hosted-connector view of MCP (M9 adds no MCP surface, and the existing tests prove it).
+
+## Questions for the owner (M9 review)
+
+1. **M9-13 (G3).** What may a client's subject-access zip hold? The recommended default: only readings where the client is the **querent**; for a reading that merely **mentions**
+   the client, drop it, or keep only the lines that name the client; never another client's `session` block or photos. Pending, rejected and trashed interpretations: see M9-9
+   (the default there is everything, each marked by status; this review leans to accepted and live only for anything handed to a client, as D13 does for reports).
+   Default in force until you answer: the contract's "querent or mention", all interpretations.
+2. **M9-14 (G5).** Keep the person page and the reading page in the offline cache (the diary rule), or leave `GET /api/entities/:id` for clients and `GET /api/readings/:id` for sessions
+   out of it (offline reading of a client then needs the network)? Default: keep.
+3. **M9-15 (G6).** The per-entity export (`entity.yaml`, `entity.md`) now carries the `client` block (ciphertext contact, plain intake notes). Keep, or drop it there because the subject
+   export is the client's copy? Default: keep.
+4. **M9-16 (G9).** Run the monthly retention check even when backups are switched off? Default: no, it follows the backup switch and slot (the live list is always available).
+5. **M9-17 (G7).** Add a `v2` field envelope that binds the ciphertext to its entity id (AAD) and a `seshatctl` re-key command? Default: not now.
