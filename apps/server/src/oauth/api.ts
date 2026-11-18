@@ -17,7 +17,7 @@ import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { mcpState, setStoredMcpEnabled, storedMcpEnabled } from '../settings/mcp.js';
-import { ownerTz, serverNow } from '../time.js';
+import { reqNow, reqTz } from '../time.js';
 import { recordAudit } from './audit.js';
 import {
   appView,
@@ -214,7 +214,7 @@ export const oauthApiHandlers = {
     app.db.transaction((tx) => {
       // scope: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4)
       tx.update(oauthClients)
-        .set({ status: 'revoked', revoked_at: serverNow(app), expires_ms: null })
+        .set({ status: 'revoked', revoked_at: reqNow(req), expires_ms: null })
         .where(eq(oauthClients.id, c.id))
         .run();
       revokeClientTokens(app, tx, c.id);
@@ -310,7 +310,7 @@ export const oauthApiHandlers = {
       rate_limit_per_min: client.rate_limit_per_min,
       current,
       resource: request.resource,
-      expires_at: toOffsetTimestamp(request.expires_ms, ownerTz(app)),
+      expires_at: toOffsetTimestamp(request.expires_ms, reqTz(req)),
       provenance: provenanceOf(client),
     };
     return view;

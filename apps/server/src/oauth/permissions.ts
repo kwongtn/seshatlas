@@ -23,7 +23,7 @@ import {
   oauthTokens,
   permissionRequests,
 } from '../db/schema.js';
-import { ownerTz } from '../time.js';
+import { userTz } from '../time.js';
 import type { ClientRow } from './clients.js';
 import { provenanceOf } from './provenance.js';
 import { highestRisk, isGrantable, knownScopes, riskOf, SCOPE_INFOS } from './scopes.js';
@@ -189,7 +189,7 @@ export function permissionRequestCount(app: AppContext, userId: string): number 
 }
 
 function view(app: AppContext, r: RequestRow, c: ClientRow): PermissionRequestView {
-  const at = (ms: number) => toOffsetTimestamp(ms, ownerTz(app));
+  const at = (ms: number) => toOffsetTimestamp(ms, userTz(app, c.user_id));
   const scopes = sorted(r.scopes);
   return {
     id: r.id,
@@ -362,7 +362,7 @@ export function grantPermissionRequest(
 // ---- the overview ----
 
 export function appPermissions(app: AppContext, c: ClientRow): AppPermission[] {
-  const at = (ms: number) => toOffsetTimestamp(ms, ownerTz(app));
+  const at = (ms: number) => toOffsetTimestamp(ms, userTz(app, c.user_id));
   const now = app.clock();
   const granted = new Set(knownScopes(c.scopes));
   const asked = new Set(knownScopes(c.requested_scopes));

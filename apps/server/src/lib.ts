@@ -1,6 +1,7 @@
 // Programmatic API for seshatctl (packages/cli): open a data directory without the HTTP server, then
 // export or import the plain-file mirror or write a backup. Stop the server before an import.
 import { newId } from '@seshatlas/core';
+import { bootAccounts } from './auth/accounts.js';
 import { loadConfig } from './config.js';
 import { type AppContext, createContext } from './context.js';
 import { createLogger } from './log.js';
@@ -38,6 +39,7 @@ export async function openDataDir(dataDir: string, env: Env = process.env): Prom
   );
   try {
     await installBuiltins(app);
+    bootAccounts(app); // usernames and the instance row, as the server's start does
   } catch (e) {
     closeDataDir(app);
     throw e;

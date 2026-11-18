@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { CSRF_HEADER, newId, type SessionInfo } from '@seshatlas/core';
 import type { Hono } from 'hono';
 import { createApp } from '../app.js';
+import { bootAccounts, freeUsername, hasPassphrase, slugUsername } from '../auth/accounts.js';
 import { sha256Hex } from '../auth/crypto.js';
 import { hashPassphrase } from '../auth/passphrase.js';
 import { cookieNames, SESSION_ABSOLUTE_MS } from '../auth/session.js';
@@ -106,9 +107,13 @@ export class TestClient {
     );
   }
 
-  async login(passphrase = PASSPHRASE): Promise<Response> {
+  /** `username` is needed once two accounts can log in; with one account it may be left out (as the web does). */
+  async login(passphrase = PASSPHRASE, username?: string): Promise<Response> {
     await this.get('/api/session');
-    return this.post('/api/login', { passphrase });
+    return this.post(
+      '/api/login',
+      username === undefined ? { passphrase } : { username, passphrase },
+    );
   }
 }
 
@@ -122,8 +127,8 @@ export interface TestServer {
   newClient(): TestClient;
   /**
    * Inserts another account directly (users, settings and sessions rows, as `createUser` and `startSession` write
-   * them) and returns a client that is logged in as that account. It does not go through `POST /api/login`, which
-   * checks the first account only until MU.1. The first user still comes from `POST /api/setup`.
+   * them) and returns a client that is logged in as that account. It does not go through `POST /api/login`; log in
+   * with `client.login(passphrase, username)`. The first user, an admin, still comes from `POST /api/setup`.
    */
   addUser(o?: AddUserOptions): Promise<TestClient & { readonly userId: string }>;
   /** Another session row for an account (its cookie value is returned): where the account is logged in a second time. */
@@ -134,6 +139,12 @@ export interface TestServer {
 export interface AddUserOptions {
   /** The display name (`settings.name`); default `User <n>`. */
   name?: string;
+  /** The login name; default the slug of the display name (`bea` for "Bea"), made unique. */
+  username?: string;
+  /** Default `member`: the first account is the admin. */
+  role?: 'admin' | 'member';
+  /** Default `active`. */
+  status?: 'active' | 'disabled';
   /** Default `PASSPHRASE`. */
   passphrase?: string;
   tz?: string;
@@ -161,6 +172,7 @@ export async function testServer(
     log: o.log ?? createLogger('silent'),
   });
   await installBuiltins(ctx);
+  bootAccounts(ctx);
   prepareSetup(ctx);
   const app = createApp(ctx);
   let added = 0;
@@ -194,8 +206,8 @@ export async function testServer(
     },
     newClient: () => new TestClient(app),
     addUser: async (o = {}) => {
-      // `currentUser()` is the first row of `users`: an account inserted before `setup()` would be that user.
-      if (!ctx.db.select().from(users).limit(1).get()?.passphrase_hash)
+      // Setup claims an account that has no passphrase, so a row inserted before `setup()` would be taken over by it.
+      if (!hasPassphrase(ctx.db))
         throw new Error('addUser() needs the first account: call client.setup() first');
       added += 1;
       const tz = o.tz ?? 'Asia/Kuala_Lumpur';
@@ -205,8 +217,18 @@ export async function testServer(
       const now = serverNow(ctx, tz);
       const defaultDeck = ctx.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
       ctx.db.transaction((tx) => {
+        const username = o.username ?? freeUsername(tx, slugUsername(name));
         tx.insert(users)
-          .values({ id: userId, passphrase_hash: hash, created_at: now, updated_at: now })
+          .values({
+            id: userId,
+            passphrase_hash: hash,
+            role: o.role ?? 'member',
+            status: o.status ?? 'active',
+            username,
+            username_key: username,
+            created_at: now,
+            updated_at: now,
+          })
           .run();
         tx.insert(settings)
           .values({

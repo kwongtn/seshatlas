@@ -52,7 +52,7 @@ export const mcpRoutes = {
     access: 'admin',
     body: SetMcpEnabled,
     response: McpStatus,
-    errors: ['MCP_LOCKED_BY_OPERATOR'],
+    errors: ['ADMIN_ONLY', 'MCP_LOCKED_BY_OPERATOR'],
   },
 
   // Connected apps

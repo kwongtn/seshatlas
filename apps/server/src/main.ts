@@ -1,8 +1,8 @@
 // Process entry: config (fails closed in production), data dir, migrations, built-in packs, listen.
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
+import { bootAccounts, hasPassphrase } from './auth/accounts.js';
 import { createUser } from './auth/routes.js';
-import { currentUser } from './auth/session.js';
 import { prepareSetup } from './auth/setup.js';
 import { ConfigError, loadConfig } from './config.js';
 import { createContext } from './context.js';
@@ -26,9 +26,15 @@ async function main(): Promise<void> {
   const app = createContext(config);
   await installBuiltins(app);
   await initEphemeris({ dataDir: config.dataDir, log: app.log }); // Swiss Ephemeris, or astronomy-engine with a typed reason
-  if (config.devPassphrase && !currentUser(app)?.passphrase_hash) {
-    await createUser(app, { name: 'Dev', passphrase: config.devPassphrase, tz: config.defaultTz });
-    app.log.warn('development user created from SESHATLAS_DEV_PASSPHRASE');
+  bootAccounts(app);
+  if (config.devPassphrase && !hasPassphrase(app.db)) {
+    await createUser(app, {
+      name: 'Dev',
+      username: 'dev',
+      passphrase: config.devPassphrase,
+      tz: config.defaultTz,
+    });
+    app.log.warn('development admin "dev" created from SESHATLAS_DEV_PASSPHRASE');
   }
   prepareSetup(app);
   const scheduler = new Scheduler(app);

@@ -31,14 +31,29 @@ function cookieOptions(secure: boolean, maxAge?: number) {
   };
 }
 
-/** The valid session behind the request cookie, refreshing its idle timer; null otherwise. */
+/**
+ * The valid session behind the request cookie, refreshing its idle timer; null otherwise. The account's status and role come
+ * from the database on every request (one indexed join, MU.1): a disabled or missing account has no session, whatever the
+ * cookie says, and a role change takes effect on the next request.
+ */
 export function readSession(app: AppContext, c: Context, secure: boolean): SessionRef | null {
   const token = getCookie(c, cookieNames(secure).session);
   if (!token || token.length > 128) return null;
   const tokenHash = sha256Hex(token);
   // scope: session lookup by token hash before the user is known
-  const row = app.db.select().from(sessions).where(eq(sessions.token_hash, tokenHash)).get();
-  if (!row) return null;
+  const row = app.db
+    .select({
+      user_id: sessions.user_id,
+      last_seen_ms: sessions.last_seen_ms,
+      expires_ms: sessions.expires_ms,
+      role: users.role,
+      status: users.status,
+    })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.user_id))
+    .where(eq(sessions.token_hash, tokenHash))
+    .get();
+  if (row?.status !== 'active') return null;
   const now = app.clock();
   if (now >= row.expires_ms || now - row.last_seen_ms >= SESSION_IDLE_MS) {
     // scope: drops the expired session found by its own token hash
@@ -52,11 +67,19 @@ export function readSession(app: AppContext, c: Context, secure: boolean): Sessi
       .set({ last_seen_ms: now })
       .where(eq(sessions.token_hash, tokenHash))
       .run();
-  return { tokenHash, userId: row.user_id };
+  return { tokenHash, userId: row.user_id, role: row.role };
+}
+
+function roleOf(app: AppContext, userId: string): SessionRef['role'] {
+  return (
+    app.db.select({ role: users.role }).from(users).where(eq(users.id, userId)).get()?.role ??
+    'member'
+  );
 }
 
 /** New session for `userId`; sets the cookie and returns its reference. */
 export function startSession(req: Req, userId: string): SessionRef {
+  const role = roleOf(req.app, userId);
   const { app, c } = req;
   const token = randomToken();
   const tokenHash = sha256Hex(token);
@@ -79,7 +102,7 @@ export function startSession(req: Req, userId: string): SessionRef {
     token,
     cookieOptions(req.secure, SESSION_ABSOLUTE_MS / 1000),
   );
-  req.session = { tokenHash, userId };
+  req.session = { tokenHash, userId, role };
   return req.session;
 }
 
@@ -127,10 +150,4 @@ export function csrfValid(req: Req, presented: string, allowPreSession: boolean)
   const pre = allowPreSession ? preSession(req, false) : undefined;
   if (pre) ok = safeEqual(presented, hmac(req.app.secret, `csrf:p:${pre}`)) || ok;
   return ok;
-}
-
-/** The single user's row (v1), or undefined before setup. */
-export function currentUser(app: AppContext) {
-  // scope: single-user assumption, MU.1: currentUser reads the only users row
-  return app.db.select().from(users).limit(1).get();
 }

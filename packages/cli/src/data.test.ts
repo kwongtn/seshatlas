@@ -154,3 +154,41 @@ test('backup honours the age recipient; backup decrypt restores it, and refuses 
   expect(wrong.stderr).not.toContain(identity);
   expect(await readdir(tmp)).not.toContain('never');
 }, 120_000);
+
+test('mcp token acts for the only account, and with two accounts must be told whose with --user', async () => {
+  const data = join(tmp, 'mcp-data');
+  const app = await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
+  const add = app.db.$client.prepare(
+    "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES (?, 'h', 'member', ?, ?, 'now', 'now')",
+  );
+  add.run('u-ada', 'ada', 'ada');
+  closeDataDir(app);
+
+  const one = await seshatctl('mcp', 'token', '--data-dir', data);
+  expect(one).toMatchObject({ code: 0, stdout: expect.stringMatching(/^slp_/) });
+
+  const again = await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
+  again.db.$client
+    .prepare(
+      "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES ('u-bea', 'h', 'member', 'bea', 'bea', 'now', 'now')",
+    )
+    .run();
+  closeDataDir(again);
+
+  const two = await seshatctl('mcp', 'token', '--data-dir', data);
+  expect(two.code).not.toBe(0);
+  expect(two.stderr).toContain('--user');
+  expect(two.stdout).toBe('');
+
+  const named = await seshatctl('mcp', 'token', '--user', 'BEA', '--data-dir', data);
+  expect(named).toMatchObject({ code: 0, stdout: expect.stringMatching(/^slp_/) });
+  const check = await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
+  expect(
+    check.db.$client.prepare('SELECT DISTINCT user_id FROM oauth_clients ORDER BY user_id').all(),
+  ).toEqual([{ user_id: 'u-ada' }, { user_id: 'u-bea' }]);
+  closeDataDir(check);
+
+  const unknown = await seshatctl('mcp', 'token', '--user', 'nobody', '--data-dir', data);
+  expect(unknown.code).not.toBe(0);
+  expect(unknown.stderr).toContain('no active account named nobody');
+}, 120_000);

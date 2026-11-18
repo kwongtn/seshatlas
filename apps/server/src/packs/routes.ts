@@ -20,7 +20,7 @@ import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { activeMethodPacks, mergedDataOf, methodChoices } from '../readings/method-context.js';
 import { localeChain } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { chartDataView } from './chart-choices.js';
 import { deckImage } from './images.js';
 import { installPackFiles, issueToDetail } from './install.js';
@@ -208,7 +208,7 @@ export const packHandlers = {
         errors: errors.map((i) => ({ ...issueToDetail(i), pointer: `/body${i.pointer ?? ''}` })),
       });
     const userId = uid(req);
-    const updated_at = serverNow(app);
+    const updated_at = reqNow(req);
     app.db
       .delete(packOverlays)
       .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, params.deck_id)))

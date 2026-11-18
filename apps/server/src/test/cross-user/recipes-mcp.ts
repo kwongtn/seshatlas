@@ -38,8 +38,11 @@ export const area: Area = {
       check: (res) => countIsOwn(res, 'pending_clients', 1),
     } satisfies Recipe,
     'PUT /api/mcp/enabled': {
-      expect:
-        'exempt:admin: the instance MCP switch is an instance route until MU.1 (read per request from the first settings row)',
+      expect: 'refused:403',
+      code: 'ADMIN_ONLY',
+      control: 'none',
+      attack: () => ({ json: { enabled: true } }),
+      note: 'the instance MCP switch: a member is refused before the handler runs',
     },
     'GET /api/connected-apps': { expect: 'no-canary' },
     'GET /api/connected-apps/:id': {

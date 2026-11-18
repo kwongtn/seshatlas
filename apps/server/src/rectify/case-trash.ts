@@ -11,7 +11,7 @@ import {
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { audit } from '../jobs/audit.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { ownCase } from './store.js';
 
 const cases = rectificationCases;
@@ -20,7 +20,7 @@ const revisions = rectificationCaseRevisions;
 /** Idempotent: trashing a trashed case keeps its first time, restoring a live one changes nothing (and neither is audited twice). */
 async function setTrashed(req: Req, id: string, trashed: boolean) {
   const row = await ownCase(req, id);
-  const deleted_at = trashed ? (row.deleted_at ?? serverNow(req.app)) : null;
+  const deleted_at = trashed ? (row.deleted_at ?? reqNow(req)) : null;
   if (deleted_at !== row.deleted_at) {
     // scope: by id after ownCase(req, id)
     req.app.db.update(cases).set({ deleted_at }).where(eq(cases.id, row.id)).run();
@@ -56,7 +56,7 @@ export const caseTrashHandlers = {
       });
     if (body.confirm.trim().toLowerCase() !== shortId(row.id))
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-    const now = serverNow(app);
+    const now = reqNow(req);
     const purged = app.db.transaction((tx) => {
       const n =
         tx.select({ n: count() }).from(revisions).where(eq(revisions.case_id, row.id)).get()?.n ??

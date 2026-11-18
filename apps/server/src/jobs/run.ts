@@ -12,14 +12,14 @@ import {
   toOffsetTimestamp,
 } from '@seshatlas/core';
 import { and, desc, inArray, sql } from 'drizzle-orm';
-import { currentUser } from '../auth/session.js';
+import { activeUserIds, hasAnyUser } from '../auth/accounts.js';
 import { backup, listBackups, pruneBackups } from '../backup/backup.js';
 import type { AppContext } from '../context.js';
 import { auditEvents } from '../db/schema.js';
 import { exportMirror } from '../mirror/export.js';
 import { retentionOf } from '../professional/retention.js';
-import { settingsDoc } from '../settings/store.js';
-import { ownerTz, serverNow } from '../time.js';
+import { instanceDoc } from '../settings/instance.js';
+import { instanceTz, serverNow } from '../time.js';
 import { audit } from './audit.js';
 import { nextSlot } from './schedule.js';
 
@@ -49,12 +49,13 @@ export async function runBackup(
 ): Promise<BackupRunResult> {
   if (backupBusy.has(app)) throw new AppError('JOB_RUNNING');
   backupBusy.add(app);
-  const userId = currentUser(app)?.id ?? null;
+  // A backup is the instance's: its audit rows belong to no account (MU.1).
+  const userId = null;
   const actor = trigger === 'schedule' ? 'system' : 'user';
   const slotDetail = slot === undefined ? {} : { slot };
   try {
     const r = await backup(app, app.paths.backups);
-    const pruned = await pruneBackups(app.paths.backups, settingsDoc(app, userId).backup_keep);
+    const pruned = await pruneBackups(app.paths.backups, instanceDoc(app).backup_keep);
     const name = basename(r.path);
     audit(app, {
       userId,
@@ -77,7 +78,7 @@ export async function runBackup(
       files: r.files,
       encrypted: r.encrypted,
       pruned,
-      created_at: toOffsetTimestamp(app.clock(), ownerTz(app)),
+      created_at: toOffsetTimestamp(app.clock(), instanceTz(app)),
     };
   } catch (e) {
     const error = safeError(app, e);
@@ -110,13 +111,15 @@ export async function runMirror(
   } catch (e) {
     const error = safeError(app, e);
     app.log.error({ error, trigger }, 'mirror export failed');
-    audit(app, {
-      userId: currentUser(app)?.id ?? null,
-      actor: trigger === 'schedule' ? 'system' : 'user',
-      action: ACTIONS.mirror.failed,
-      target_type: 'mirror',
-      details: { error, trigger, ...(slot === undefined ? {} : { slot }) },
-    });
+    // The mirror is per person (MU.5 splits it); until then every active account is told it failed.
+    for (const userId of activeUserIds(app).length ? activeUserIds(app) : [null])
+      audit(app, {
+        userId,
+        actor: trigger === 'schedule' ? 'system' : 'user',
+        action: ACTIONS.mirror.failed,
+        target_type: 'mirror',
+        details: { error, trigger, ...(slot === undefined ? {} : { slot }) },
+      });
     throw e;
   }
 }
@@ -127,34 +130,39 @@ export async function runMirror(
  * here; purging stays the person's typed confirmation. Returns the number of clients due.
  */
 export function runRetention(app: AppContext, trigger: Trigger, slot?: number): number {
-  const user = currentUser(app);
-  if (!user) return 0;
   const actor = trigger === 'schedule' ? 'system' : 'user';
   const slotDetail = slot === undefined ? {} : { slot };
-  const write = (action: string, details: Record<string, unknown>) =>
-    app.db
-      .insert(auditEvents)
-      .values({
-        id: newId(),
-        user_id: user.id,
-        actor,
-        action,
-        target_type: 'retention',
-        target_id: null,
-        details: { ...details, trigger, ...slotDetail },
-        created_at: serverNow(app),
-      })
-      .run();
-  try {
-    const ids = retentionOf(app, user.id).due.map((r) => r.entity_id);
-    if (ids.length) write(ACTIONS.retention.ok, { count: ids.length, entity_ids: ids });
-    return ids.length;
-  } catch (e) {
-    const error = safeError(app, e);
-    app.log.error({ error, trigger }, 'retention check failed');
-    write(ACTIONS.retention.failed, { error });
-    throw e;
+  let due = 0;
+  let failure: unknown;
+  // One account's failure is recorded for that account and does not stop the others.
+  for (const userId of activeUserIds(app)) {
+    const write = (action: string, details: Record<string, unknown>) =>
+      app.db
+        .insert(auditEvents)
+        .values({
+          id: newId(),
+          user_id: userId,
+          actor,
+          action,
+          target_type: 'retention',
+          target_id: null,
+          details: { ...details, trigger, ...slotDetail },
+          created_at: serverNow(app),
+        })
+        .run();
+    try {
+      const ids = retentionOf(app, userId).due.map((r) => r.entity_id);
+      if (ids.length) write(ACTIONS.retention.ok, { count: ids.length, entity_ids: ids });
+      due += ids.length;
+    } catch (e) {
+      const error = safeError(app, e);
+      app.log.error({ error, trigger }, 'retention check failed');
+      write(ACTIONS.retention.failed, { error });
+      failure ??= e;
+    }
   }
+  if (failure) throw failure;
+  return due;
 }
 
 type Details = { trigger?: Trigger; bytes?: number; error?: string; slot?: number };
@@ -199,9 +207,8 @@ export function lastScheduledSlot(app: AppContext, kind: JobKind): number {
 }
 
 export async function backupStatus(app: AppContext): Promise<BackupStatus> {
-  const user = currentUser(app);
-  const s = settingsDoc(app, user?.id ?? null);
-  const tz = s.tz;
+  const s = instanceDoc(app);
+  const tz = s.default_tz;
   const items = (await listBackups(app.paths.backups)).map((f) => ({
     name: f.name,
     bytes: f.bytes,
@@ -215,7 +222,7 @@ export async function backupStatus(app: AppContext): Promise<BackupStatus> {
     tz,
     encrypted: app.config.backupAgeRecipients.length > 0,
     next_run_at:
-      user && s.backup_enabled
+      hasAnyUser(app.db) && s.backup_enabled
         ? toOffsetTimestamp(nextSlot(app.clock(), tz, s.backup_time), tz)
         : null,
     backup: lastRun(app, 'backup'),

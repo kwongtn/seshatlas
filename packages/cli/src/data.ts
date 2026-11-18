@@ -119,17 +119,24 @@ export function addDataCommands(cli: Command): void {
       '--scopes <list>',
       'scopes to grant, space- or comma-separated (default: the minimal set, context:read)',
     )
-    .action(async (opts: DataOpts & { name: string; days: string; scopes?: string }) => {
-      const out = await withDataDir(opts, true, async (lib, app) =>
-        lib.createLocalMcpToken(app, {
-          name: opts.name,
-          days: Number(opts.days),
-          scopes: opts.scopes,
-        }),
-      );
-      say(out.token);
-      process.stderr.write(
-        'Token shown once. Set SESHATLAS_TOKEN to it for seshatlas-mcp; revoke it in Connected apps. MCP is off until you switch it on in Settings (Connected apps).\n',
-      );
-    });
+    .option(
+      '--user <username>',
+      'whose token it is (required when more than one account can log in)',
+    )
+    .action(
+      async (opts: DataOpts & { name: string; days: string; scopes?: string; user?: string }) => {
+        const out = await withDataDir(opts, true, async (lib, app) =>
+          lib.createLocalMcpToken(app, {
+            name: opts.name,
+            days: Number(opts.days),
+            scopes: opts.scopes,
+            user: opts.user,
+          }),
+        );
+        say(out.token);
+        process.stderr.write(
+          'Token shown once. Set SESHATLAS_TOKEN to it for seshatlas-mcp; revoke it in Connected apps. MCP is off until you switch it on in Settings (Connected apps).\n',
+        );
+      },
+    );
 }

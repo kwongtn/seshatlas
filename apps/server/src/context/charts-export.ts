@@ -47,7 +47,7 @@ import { uid } from '../http/util.js';
 import { nameOnlyEntities } from '../llm/bundle.js';
 import { relevantNameOnly } from '../llm/relevant.js';
 import { redactsUnlinkedNames, settingsDoc } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { chosenStyle, FAMILY_OF } from './chart-style.js';
 import { CHART_IDS, type ChartEntry, chartsAsOf, noonOf, todayOf } from './charts.js';
 import { buildExportScene, type ExportParts, sceneCarriesPlace } from './charts-export-scene.js';
@@ -441,7 +441,7 @@ function record(
     chart: ChartRef;
   },
 ) {
-  const now = serverNow(req.app);
+  const now = reqNow(req);
   const userId = uid(req);
   const bundle_hash = `sha256:${sha256Hex(r.bytes)}`;
   req.app.db.transaction((tx) => {

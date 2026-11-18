@@ -45,7 +45,7 @@ import { collectStrings, relevantNameOnly } from '../llm/relevant.js';
 import { entityFront, entityPaths } from '../mirror/entity-file.js';
 import { renderJournal, slugOf } from '../mirror/export.js';
 import { fromYaml, toYaml } from '../mirror/format.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { auditCsv, clientTimeline } from './client-audit.js';
 import { renderReportHtml } from './report-html.js';
 
@@ -258,7 +258,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   delete front.client; // the client block below carries it (decrypted), never the ciphertext
   const clientDoc = {
     schema: 'seshatlas/subject-export/v1',
-    exported_at: serverNow(app),
+    exported_at: reqNow(req),
     entity: front,
     client: {
       contact_status: contactStatus,
@@ -415,7 +415,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
         bytes: zip.byteLength,
         sha256,
       },
-      created_at: serverNow(app),
+      created_at: reqNow(req),
     })
     .run();
   return new Response(zip, {

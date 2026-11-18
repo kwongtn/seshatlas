@@ -39,6 +39,7 @@ import {
   PersonalTemplate,
   PersonalTemplateInput,
 } from '../prompts/personal.js';
+import { instanceRoutes } from './routes-instance.js';
 import { mcpRoutes } from './routes-mcp.js';
 import { professionalRoutes } from './routes-professional.js';
 import { rectifyRoutes } from './routes-rectify.js';
@@ -349,7 +350,13 @@ export const routes = {
     bodyType: 'multipart',
     response: PackImportResult,
     status: 201,
-    errors: ['PACK_INVALID', 'PACK_CONFLICT', 'PACK_ALREADY_INSTALLED', 'UNSUPPORTED_MEDIA_TYPE'],
+    errors: [
+      'ADMIN_ONLY',
+      'PACK_INVALID',
+      'PACK_CONFLICT',
+      'PACK_ALREADY_INSTALLED',
+      'UNSUPPORTED_MEDIA_TYPE',
+    ],
   },
   'GET /api/prompts': {
     summary: 'Prompt blocks and templates from installed prompt packs.',
@@ -897,6 +904,7 @@ export const routes = {
     ...write,
     access: 'admin',
     response: MirrorExportResult,
+    errors: ['ADMIN_ONLY'],
   },
 
   // Backups and nightly jobs (SPEC §14.2); the scheduler lives in the server process.
@@ -906,6 +914,7 @@ export const routes = {
     ...read,
     access: 'admin',
     response: BackupStatus,
+    errors: ['ADMIN_ONLY'],
   },
   'POST /api/backups/run': {
     summary: 'Write a backup now (and keep only the newest N).',
@@ -913,7 +922,7 @@ export const routes = {
     access: 'admin',
     response: BackupRunResult,
     status: 201,
-    errors: ['JOB_RUNNING', 'BACKUP_FAILED'],
+    errors: ['ADMIN_ONLY', 'JOB_RUNNING', 'BACKUP_FAILED'],
   },
 
   // Sessions: where you are logged in
@@ -969,6 +978,7 @@ export const routes = {
   ...mcpRoutes,
   ...rectifyRoutes,
   ...professionalRoutes,
+  ...instanceRoutes,
 } as const satisfies Record<RouteKeyPattern, RouteSpec>;
 
 export type Routes = typeof routes;

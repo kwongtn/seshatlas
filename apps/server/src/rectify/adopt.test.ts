@@ -22,7 +22,7 @@ import { entityRow } from '../entities/store.js';
 import { audit } from '../jobs/audit.js';
 import { createLogger } from '../log.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
-import { ownerTz } from '../time.js';
+import { instanceTz } from '../time.js';
 
 vi.mock('./pack.js', async (orig) => ({
   ...(await orig<typeof import('./pack.js')>()),
@@ -117,7 +117,7 @@ describe('adopt', () => {
     const p = await person();
     const k = await caseFor(p.id);
     const res = await c.ok<AdoptResult>(adopt(k.id));
-    const tz = ownerTz(s.ctx);
+    const tz = instanceTz(s.ctx);
     expect(res.birth).toEqual({
       datetime: toOffsetTimestamp(W.start + HOUR, tz),
       tz,
@@ -237,7 +237,9 @@ describe('adopt', () => {
     await c.ok(adopt(first.id));
     const second = await caseFor(p.id);
     await c.ok(adopt(second.id, { birth_time: stamp(W.start + 2 * 60_000) })); // no confirm needed
-    expect(birthOf(p.id)?.datetime).toBe(toOffsetTimestamp(W.start + 2 * 60_000, ownerTz(s.ctx)));
+    expect(birthOf(p.id)?.datetime).toBe(
+      toOffsetTimestamp(W.start + 2 * 60_000, instanceTz(s.ctx)),
+    );
   });
 
   it('refuses a case without a person, a trashed person and a place the case lacks', async () => {
@@ -329,7 +331,7 @@ describe('adopt undo', () => {
     await c.ok(adopt(k.id, { birth_time: stamp(W.start + 4 * 60_000) }));
     const back = await c.ok<{ birth: EntityBirth | null }>(undo(k.id));
     expect(back.birth?.time_known).toBe('approximate'); // the second adoption's previous value is the first one's
-    expect(back.birth?.datetime).toBe(toOffsetTimestamp(W.start + 2 * 60_000, ownerTz(s.ctx)));
+    expect(back.birth?.datetime).toBe(toOffsetTimestamp(W.start + 2 * 60_000, instanceTz(s.ctx)));
     expect(one?.reliability).toBe('C');
   });
 

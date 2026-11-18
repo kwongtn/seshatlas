@@ -5,8 +5,8 @@ import { AppError } from '@seshatlas/core';
 import type { AppContext } from '../context.js';
 import { rateLimited } from '../http/dispatch.js';
 import { peerIp, type Req } from '../http/request.js';
+import { hasPassphrase } from './accounts.js';
 import { randomHex, safeEqual } from './crypto.js';
-import { currentUser } from './session.js';
 
 const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/;
 const LOOPBACK_PEER = /^(127(\.\d{1,3}){3}|::1|::ffff:127(\.\d{1,3}){3})$/;
@@ -28,7 +28,7 @@ export function setupCodeRequired(req: Req): boolean {
 
 /** At boot: while nobody has set up, hold a setup code and print a generated one once. */
 export function prepareSetup(app: AppContext): void {
-  if (currentUser(app)?.passphrase_hash) {
+  if (hasPassphrase(app.db)) {
     app.setupCode = null;
     return;
   }

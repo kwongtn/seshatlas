@@ -1,17 +1,45 @@
-// Server-written timestamps use the owner's zone (docs/handoffs/contract.md): RFC 3339 with the
-// offset that zone has now.
+// Server-written timestamps are RFC 3339 with the offset the zone has now. Which zone: the caller's (`reqNow`), a given
+// person's (`userTz`), or the instance's default (`serverNow(app)`, for stamps and jobs that have no caller).
 import { toOffsetTimestamp } from '@seshatlas/core';
+import { eq } from 'drizzle-orm';
 import type { AppContext } from './context.js';
-import { settings } from './db/schema.js';
+import { INSTANCE_ID, instanceSettings, settings } from './db/schema.js';
+import type { Req } from './http/request.js';
 
-export function ownerTz(app: AppContext): string {
-  // scope: single-user assumption, MU.1: ownerTz reads the first settings row
+/** The instance's default zone (`instance_settings.default_tz`), else the operator's `SESHATLAS_DEFAULT_TZ`. */
+export function instanceTz(app: AppContext): string {
   return (
-    app.db.select({ data: settings.data }).from(settings).limit(1).get()?.data.tz ??
-    app.config.defaultTz
+    app.db
+      .select({ tz: instanceSettings.default_tz })
+      .from(instanceSettings)
+      .where(eq(instanceSettings.id, INSTANCE_ID))
+      .get()?.tz ?? app.config.defaultTz
   );
 }
 
-export function serverNow(app: AppContext, tz: string = ownerTz(app)): string {
+/** A person's zone from their settings, else the instance's. */
+export function userTz(app: AppContext, userId: string | null | undefined): string {
+  const row = userId
+    ? app.db
+        .select({ data: settings.data })
+        .from(settings)
+        .where(eq(settings.user_id, userId))
+        .get()
+    : undefined;
+  return row?.data.tz ?? instanceTz(app);
+}
+
+/** The caller's zone, read once per request. */
+export function reqTz(req: Req): string {
+  req.tz ??= userTz(req.app, req.session?.userId);
+  return req.tz;
+}
+
+export function serverNow(app: AppContext, tz: string = instanceTz(app)): string {
   return toOffsetTimestamp(app.clock(), tz);
+}
+
+/** Now, in the caller's zone: what a handler stamps on the record it writes for the caller. */
+export function reqNow(req: Req): string {
+  return serverNow(req.app, reqTz(req));
 }

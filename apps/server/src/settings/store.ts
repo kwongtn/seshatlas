@@ -10,6 +10,7 @@ import { eq } from 'drizzle-orm';
 import type { Config } from '../config.js';
 import type { AppContext } from '../context.js';
 import { settings } from '../db/schema.js';
+import { instanceDoc } from './instance.js';
 
 // Display text that exists only in Simplified Chinese is converted for readers of zh-TW (ADR-0044).
 registerTraditionalizer(toTraditional);
@@ -100,8 +101,13 @@ export function settingsView(
   row: NonNullable<ReturnType<typeof loadSettings>>,
   icsUrl: string | null,
 ): Settings {
+  // `backup_*` belong to the instance since MU.1; the per-person document keeps the fields so clients do not change (shim).
+  const { backup_enabled, backup_time, backup_keep } = instanceDoc(app);
   return {
     ...withDefaults(row.data),
+    backup_enabled,
+    backup_time,
+    backup_keep,
     ics_feed_url: icsUrl,
     providers: app.config.providers,
     updated_at: row.updated_at,

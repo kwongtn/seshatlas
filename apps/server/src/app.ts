@@ -35,6 +35,7 @@ import { reportHandlers } from './professional/reports.js';
 import { readingHandlers } from './readings/routes.js';
 import { rectifyHandlers } from './rectify/routes.js';
 import { searchHandlers } from './search/routes.js';
+import { instanceHandlers } from './settings/instance-routes.js';
 import { settingsHandlers } from './settings/routes.js';
 import { statsHandlers } from './stats/routes.js';
 
@@ -66,6 +67,7 @@ export const handlers: Handlers = {
   ...consentTextHandlers,
   ...reportHandlers,
   ...lifecycleHandlers,
+  ...instanceHandlers,
 };
 
 export function createApp(app: AppContext): Hono {

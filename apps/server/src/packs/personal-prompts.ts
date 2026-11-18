@@ -23,7 +23,7 @@ import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { recordAudit } from '../oauth/audit.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import type { Installed } from './registry.js';
 
 export const EMPTY_PERSONAL: PersonalPrompts = { blocks: [], templates: [] };
@@ -121,7 +121,7 @@ function edit<T>(
 ): T {
   const { app } = req;
   const userId = uid(req);
-  const now = serverNow(app);
+  const now = reqNow(req);
   const doc = structuredClone(loadPersonal(app, userId));
   const out = change(doc, now);
   if (Buffer.byteLength(JSON.stringify(doc), 'utf8') > PersonalLimits.doc_bytes)

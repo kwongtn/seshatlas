@@ -32,16 +32,22 @@ export function digest(srv: TestServer): Digest {
 
 /**
  * Rows that vanished or changed, and rows that appeared, between two digests. `ignoreUser` leaves out every row that carries that
- * `user_id` (the attacker's own rows, which a legitimate write of its own may change).
+ * `user_id`, and the account's own `users` row (the attacker's own rows, which a legitimate write of its own may change).
  */
 export function diff(before: Digest, after: Digest, ignoreUser?: string) {
   const lost: string[] = [];
   const added: string[] = [];
-  const skip = (row: string) => ignoreUser !== undefined && JSON.parse(row).user_id === ignoreUser;
+  const skip = (table: string, row: string) => {
+    if (ignoreUser === undefined) return false;
+    const r = JSON.parse(row) as { user_id?: string; id?: string };
+    return r.user_id === ignoreUser || (table === 'users' && r.id === ignoreUser);
+  };
   for (const [table, rows] of before) {
     const now = after.get(table) ?? new Set<string>();
-    for (const r of rows) if (!now.has(r) && !skip(r)) lost.push(`${table}: ${r.slice(0, 160)}`);
-    for (const r of now) if (!rows.has(r) && !skip(r)) added.push(`${table}: ${r.slice(0, 160)}`);
+    for (const r of rows)
+      if (!now.has(r) && !skip(table, r)) lost.push(`${table}: ${r.slice(0, 160)}`);
+    for (const r of now)
+      if (!rows.has(r) && !skip(table, r)) added.push(`${table}: ${r.slice(0, 160)}`);
   }
   return { lost, added };
 }

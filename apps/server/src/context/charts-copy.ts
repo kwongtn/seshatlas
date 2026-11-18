@@ -19,7 +19,7 @@ import { type EntityRow, redactableEntities } from '../entities/store.js';
 import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { settingsDoc } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { CHART_IDS, chartSource, chartsAsOf, noonOf, todayOf } from './charts.js';
 import { storedSnapshots } from './snapshots.js';
 
@@ -71,7 +71,7 @@ export async function copyEntityChart(
       ],
     });
 
-  const now = serverNow(app);
+  const now = reqNow(req);
   const record = {
     id: newId(),
     user_id: userId,

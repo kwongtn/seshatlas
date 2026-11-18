@@ -33,7 +33,7 @@ import {
   predictionView,
 } from '../readings/views.js';
 import { settingsDoc } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { renderReadingBundle } from './bundle.js';
 import { checkinsFeed, openLoops } from './loops.js';
 import {
@@ -69,7 +69,7 @@ function softDelete(
   id: string,
   deleted: boolean,
 ) {
-  const now = serverNow(req.app);
+  const now = reqNow(req);
   const set = { deleted_at: deleted ? now : null, updated_at: now };
   if (table === 'interpretations')
     req.app.db.update(interpretations).set(set).where(eq(interpretations.id, id)).run();
@@ -90,7 +90,7 @@ export const llmHandlers = {
     const { destination, format, ...options } = body;
     const r = await renderReadingBundle(app, userId, reading, options, destination);
     const out = exportContent(r.render, format);
-    const now = serverNow(app);
+    const now = reqNow(req);
     const row = {
       id: newId(),
       user_id: userId,
@@ -161,7 +161,7 @@ export const llmHandlers = {
     const { app } = req;
     const userId = uid(req);
     const reading = liveReading(req, params.id);
-    const now = serverNow(app);
+    const now = reqNow(req);
     const status = initialInterpretationStatus(body.channel);
     let row: typeof interpretations.$inferInsert;
     if (body.channel === 'manual') {
@@ -266,7 +266,7 @@ export const llmHandlers = {
       ...(body.rating !== undefined ? { rating: body.rating } : {}),
       ...(body.language !== undefined ? { language: body.language } : {}),
       ...(body.body_markdown !== undefined ? { body_markdown: body.body_markdown } : {}),
-      updated_at: serverNow(app),
+      updated_at: reqNow(req),
     };
     app.db.transaction((tx) => {
       tx.update(interpretations).set(set).where(eq(interpretations.id, i.id)).run();
@@ -299,7 +299,7 @@ export const llmHandlers = {
       body.check_in_at === undefined
         ? defaultCheckInAt(horizon, anchorOf(reading))
         : body.check_in_at;
-    const now = serverNow(app);
+    const now = reqNow(req);
     const row = {
       id: newId(),
       interpretation_id: i.id,
@@ -337,7 +337,7 @@ export const llmHandlers = {
       horizon,
       check_in_at,
       check_in_ms: check_in_at === null ? null : epochMs(check_in_at),
-      updated_at: serverNow(app),
+      updated_at: reqNow(req),
     };
     app.db.update(predictions).set(next).where(eq(predictions.id, p.id)).run();
     return predictionView(next);
@@ -347,7 +347,7 @@ export const llmHandlers = {
     const { app } = req;
     const reading = liveReading(req, params.id);
     if (body.prediction_id) assertPredictionOfReading(req, body.prediction_id, reading.id);
-    const now = serverNow(app);
+    const now = reqNow(req);
     const recorded_at = body.recorded_at ?? now;
     const row = {
       id: newId(),
@@ -383,7 +383,7 @@ export const llmHandlers = {
   'PATCH /api/followups/:id': ({ params, body }, req) => {
     const { app } = req;
     const f = ownFollowUp(req, params.id);
-    const now = serverNow(app);
+    const now = reqNow(req);
     const next = {
       ...f,
       ...(body.recorded_at !== undefined
@@ -407,14 +407,14 @@ export const llmHandlers = {
   'DELETE /api/followups/:id': ({ params }, req) => {
     const f = ownFollowUp(req, params.id);
     const out = softDelete(req, 'followups', f.id, true);
-    if (f.prediction_id) syncPredictionStatus(req.app.db, f.prediction_id, serverNow(req.app));
+    if (f.prediction_id) syncPredictionStatus(req.app.db, f.prediction_id, reqNow(req));
     return out;
   },
 
   'POST /api/followups/:id/restore': ({ params }, req) => {
     const f = ownFollowUp(req, params.id, 'trashed');
     const out = softDelete(req, 'followups', f.id, false);
-    if (f.prediction_id) syncPredictionStatus(req.app.db, f.prediction_id, serverNow(req.app));
+    if (f.prediction_id) syncPredictionStatus(req.app.db, f.prediction_id, reqNow(req));
     return out;
   },
 

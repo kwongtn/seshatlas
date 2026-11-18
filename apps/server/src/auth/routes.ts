@@ -1,45 +1,66 @@
-// Session, setup, login, logout and passphrase change (docs/IMPLEMENTATION.md §6).
-import { AppError, newId, type SessionInfo } from '@seshatlas/core';
-import { eq } from 'drizzle-orm';
+// Session, setup, login, logout and passphrase change (docs/IMPLEMENTATION.md §6; accounts and roles: ADR-0116).
+import { AppError, foldUsername, newId, type SessionInfo } from '@seshatlas/core';
+import { asc, eq, isNull } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
 import { auditEvents, settings, users } from '../db/schema.js';
 import { rateLimited } from '../http/dispatch.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
+import { uid } from '../http/util.js';
 import { pendingCount } from '../mcp/queue.js';
 import { permissionRequestCount } from '../oauth/permissions.js';
 import { defaultSettings, settingsDoc } from '../settings/store.js';
-import { serverNow } from '../time.js';
-import { hashPassphrase, verifyPassphrase } from './passphrase.js';
+import { reqNow, serverNow } from '../time.js';
 import {
-  csrfToken,
-  currentUser,
-  endSession,
-  revokeOtherSessions,
-  startSession,
-} from './session.js';
+  checkUsername,
+  ensureInstanceRow,
+  freeUsername,
+  hasPassphrase,
+  loginAccounts,
+  slugUsername,
+} from './accounts.js';
+import { hashPassphrase, verifyDummy, verifyPassphrase } from './passphrase.js';
+import { csrfToken, endSession, revokeOtherSessions, startSession } from './session.js';
 import { checkSetupCode, setupCodeRequired } from './setup.js';
 
 function sessionInfo(req: Req): SessionInfo {
-  const user = currentUser(req.app);
-  if (!user?.passphrase_hash)
+  const { app } = req;
+  if (!hasPassphrase(app.db))
     return {
       state: 'needs_setup',
       csrf_token: csrfToken(req),
       setup_code_required: setupCodeRequired(req),
     };
-  if (!req.session) return { state: 'logged_out', csrf_token: csrfToken(req) };
-  const s = settingsDoc(req.app, req.session.userId);
+  if (!req.session)
+    return {
+      state: 'logged_out',
+      csrf_token: csrfToken(req),
+      username_required: loginAccounts(app).length > 1,
+    };
+  const s = settingsDoc(app, req.session.userId);
+  const username = app.db
+    .select({ username: users.username })
+    .from(users)
+    .where(eq(users.id, req.session.userId))
+    .get()?.username;
   return {
     state: 'logged_in',
     csrf_token: csrfToken(req),
-    user: { name: s.name, ui_locale: s.ui_locale },
-    pending_count: pendingCount(req.app, req.session.userId),
-    permission_request_count: permissionRequestCount(req.app, req.session.userId),
+    user: {
+      name: s.name,
+      ui_locale: s.ui_locale,
+      ...(username ? { username } : {}),
+      role: req.session.role,
+    },
+    pending_count: pendingCount(app, req.session.userId),
+    permission_request_count: permissionRequestCount(app, req.session.userId),
   };
 }
 
-/** Creates the user (or gives an imported one its passphrase) with first-run settings. */
+/**
+ * Creates the first account as an admin (or gives an imported account with no passphrase its passphrase and the admin role)
+ * with first-run settings. Only while no account has a passphrase: after that, people come in by invitation (MU.2).
+ */
 export async function createUser(
   app: AppContext,
   given: {
@@ -48,24 +69,52 @@ export async function createUser(
     tz: string;
     ui_locale?: 'en' | 'zh-CN' | 'zh-TW';
     locale_chain?: string[] | undefined;
+    /** Only the development user names itself; everybody else gets the slug of their name. */
+    username?: string;
   },
 ): Promise<string> {
   const hash = await hashPassphrase(given.passphrase, app.argon);
   const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
   return app.db.transaction((tx) => {
-    // scope: single-user assumption, MU.1: setup claims the sole users row
-    const existing = tx.select().from(users).limit(1).get();
-    if (existing?.passphrase_hash) throw new AppError('SETUP_ALREADY_DONE');
+    if (hasPassphrase(tx)) throw new AppError('SETUP_ALREADY_DONE');
+    // scope: setup claims the account a mirror import left without a passphrase
+    const existing = tx
+      .select()
+      .from(users)
+      .where(isNull(users.passphrase_hash))
+      .orderBy(asc(users.created_at), asc(users.id))
+      .get();
     const now = serverNow(app, given.tz);
     const id = existing?.id ?? newId();
+    const username =
+      existing?.username_key && !given.username
+        ? existing.username_key
+        : given.username
+          ? checkUsername(tx, given.username, existing?.id)
+          : freeUsername(tx, slugUsername(given.name));
     if (existing)
       tx.update(users)
-        .set({ passphrase_hash: hash, updated_at: now })
+        .set({
+          passphrase_hash: hash,
+          role: 'admin',
+          status: 'active',
+          username,
+          username_key: username,
+          updated_at: now,
+        })
         .where(eq(users.id, id))
         .run();
     else
       tx.insert(users)
-        .values({ id, passphrase_hash: hash, created_at: now, updated_at: now })
+        .values({
+          id,
+          passphrase_hash: hash,
+          role: 'admin',
+          username,
+          username_key: username,
+          created_at: now,
+          updated_at: now,
+        })
         .run();
     const doc = defaultSettings(app.config, given, defaultDeck);
     const prior = tx.select().from(settings).where(eq(settings.user_id, id)).get();
@@ -87,6 +136,7 @@ export async function createUser(
       tx.insert(settings)
         .values({ user_id: id, data: doc, ics_feed_id: null, updated_at: now })
         .run();
+    ensureInstanceRow(tx, app, { tz: doc.tz, ui_locale: doc.ui_locale }, now);
     return id;
   });
 }
@@ -95,7 +145,7 @@ export const authHandlers = {
   'GET /api/session': (_i, req) => sessionInfo(req),
 
   'POST /api/setup': async ({ body }, req) => {
-    if (currentUser(req.app)?.passphrase_hash) throw new AppError('SETUP_ALREADY_DONE');
+    if (hasPassphrase(req.app.db)) throw new AppError('SETUP_ALREADY_DONE');
     checkSetupCode(req, body.setup_code);
     const userId = await createUser(req.app, body);
     req.app.setupCode = null; // one use
@@ -107,15 +157,30 @@ export const authHandlers = {
 
   'POST /api/login': async ({ body }, req) => {
     const { app } = req;
-    const wait = app.throttle.attempt(req.ip, app.clock());
+    const accounts = loginAccounts(app);
+    if (!accounts.length && !hasPassphrase(app.db)) throw new AppError('SETUP_REQUIRED');
+    // The username may be left out while exactly one account can log in; with two or more it is required.
+    const given = body.username?.trim() ? foldUsername(body.username) : undefined;
+    const user =
+      given !== undefined
+        ? accounts.find((a) => a.username_key === given)
+        : accounts.length === 1
+          ? accounts[0]
+          : undefined;
+    // An address and an account (or an unknown name) are throttled each; only unknown names feed the global counter (T4).
+    const keys = [req.ip, user ? `acct:${user.id}` : `name:${given ?? ''}`];
+    const wait = app.throttle.attempt(keys, app.clock(), !user);
     if (wait > 0) throw rateLimited(wait);
-    const user = currentUser(app);
-    if (!user?.passphrase_hash) throw new AppError('SETUP_REQUIRED');
-    if (!(await verifyPassphrase(user.passphrase_hash, body.passphrase))) {
+    // An unknown or disabled account gets a dummy verify so the time matches a wrong passphrase (T3).
+    const ok = user?.passphrase_hash
+      ? await verifyPassphrase(user.passphrase_hash, body.passphrase)
+      : await verifyDummy(body.passphrase);
+    if (!user || !ok) {
       app.log.warn('login failed');
       throw new AppError('AUTH_FAILED');
     }
-    app.throttle.succeed(req.ip);
+    app.throttle.succeed(keys, false);
+    app.db.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)).run();
     endSession(req); // rotate: the old cookie dies with the old session
     startSession(req, user.id);
     return sessionInfo(req);
@@ -123,14 +188,16 @@ export const authHandlers = {
 
   'POST /api/session/passphrase': async ({ body }, req) => {
     const { app } = req;
-    const wait = app.throttle.attempt(req.ip, app.clock());
+    const userId = uid(req);
+    const keys = [req.ip, `acct:${userId}`];
+    const wait = app.throttle.attempt(keys, app.clock(), false);
     if (wait > 0) throw rateLimited(wait);
-    const user = currentUser(app);
+    const user = app.db.select().from(users).where(eq(users.id, userId)).get();
     if (!user?.passphrase_hash || !(await verifyPassphrase(user.passphrase_hash, body.current)))
       throw new AppError('AUTH_FAILED');
-    app.throttle.succeed(req.ip);
+    app.throttle.succeed(keys, false);
     const hash = await hashPassphrase(body.passphrase, app.argon);
-    const now = serverNow(app);
+    const now = reqNow(req);
     app.db
       .update(users)
       .set({ passphrase_hash: hash, updated_at: now })

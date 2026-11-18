@@ -9,6 +9,8 @@ export const ERRORS = {
   AUTH_FAILED: [401, 'The passphrase was not accepted.'],
   SETUP_CODE_INVALID: [401, 'The setup code was not accepted.'],
   CSRF_FAILED: [403, 'The request failed the cross-site request check.'],
+  // MU accounts and roles (docs/handoffs/mu-contracts.md section 4).
+  ADMIN_ONLY: [403, 'Only an administrator of this instance can do this.'],
   COMPUTE_DISABLED: [403, 'Server-side compute is switched off here.'],
   NOT_FOUND: [404, 'Not found.'],
   METHOD_NOT_ALLOWED: [405, 'This method is not allowed here.'],
@@ -42,6 +44,8 @@ export const ERRORS = {
     "This person's birth data is documented. Confirm the replacement by typing.",
   ],
   SESSION_CURRENT: [409, 'This is the session you are using; log out instead.'],
+  LAST_ADMIN: [409, 'The last active administrator cannot be demoted, disabled or removed.'],
+  USERNAME_TAKEN: [409, 'Another account already uses this username.'],
   // M9 Professional (docs/handoffs/m9-contracts.md section 3). SESSION_FIELDS_REQUIRED, SESSION_ONLY and
   // DISCLAIMER_DUPLICATE are schema-level rules: they arrive as VALIDATION_FAILED findings, not as codes of their own.
   FIELD_KEY_REQUIRED: [
@@ -60,6 +64,10 @@ export const ERRORS = {
   READING_INVALID: [422, 'The reading does not fit its method, deck or spread.'],
   REFERENCE_INVALID: [422, 'A referenced record does not exist or belongs to another record.'],
   PURGE_CONFIRMATION_MISMATCH: [422, 'The confirmation text does not match.'],
+  USERNAME_INVALID: [
+    422,
+    'A username has 3 to 32 characters: a to z, 0 to 9, dot, dash and underscore.',
+  ],
   CLIENT_REQUIRED: [422, 'Client details can only be saved for a person marked as a client.'],
   SESSION_CLIENT_REQUIRED: [422, 'A session needs a client as its querent.'],
   CONSENT_TEXT_REQUIRED: [

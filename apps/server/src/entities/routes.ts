@@ -17,7 +17,7 @@ import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { settingsDoc } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { exportEntity } from './export.js';
 import { listEntities, suggestEntities } from './list.js';
 import { consentState, entityDetail, storyView } from './page.js';
@@ -48,7 +48,7 @@ function refreshCharts(req: Req, id: string, force = false) {
 
 function setDeleted(req: Req, id: string, deleted: boolean) {
   ownEntity(req, id);
-  const now = serverNow(req.app);
+  const now = reqNow(req);
   const deleted_at = deleted ? now : null;
   req.app.db.transaction((tx) => {
     // scope: by id after ownEntity(req, id)
@@ -75,7 +75,7 @@ function ownStory(req: Req, id: string, state: 'live' | 'trashed' = 'live') {
 
 function setStoryDeleted(req: Req, id: string, deleted: boolean) {
   const s = ownStory(req, id, deleted ? 'live' : 'trashed');
-  const now = serverNow(req.app);
+  const now = reqNow(req);
   const deleted_at = deleted ? now : null;
   req.app.db.transaction((tx) => {
     tx.update(entityStories)
@@ -148,7 +148,7 @@ export const entityHandlers = {
 
   'POST /api/entities/:id/stories': ({ params, body }, req) => {
     liveRow(req, params.id);
-    const now = serverNow(req.app);
+    const now = reqNow(req);
     const row = {
       id: newId(),
       entity_id: params.id,
@@ -168,7 +168,7 @@ export const entityHandlers = {
 
   'PATCH /api/stories/:id': ({ params, body }, req) => {
     const s = ownStory(req, params.id);
-    const now = serverNow(req.app);
+    const now = reqNow(req);
     const next = {
       ...s,
       date: body.date ?? s.date,
@@ -218,7 +218,7 @@ export const entityHandlers = {
           pointer: `/body/links/${i}/entity_id`,
         })),
       });
-    const now = serverNow(req.app);
+    const now = reqNow(req);
     req.app.db.transaction((tx) => {
       tx.delete(entityLinks).where(eq(entityLinks.entity_id, row.id)).run();
       if (links.length)
@@ -253,7 +253,7 @@ export const entityHandlers = {
         ],
       });
     const text = citedText(req, row, body);
-    const now = serverNow(req.app);
+    const now = reqNow(req);
     const recorded_at = body.recorded_at ?? now;
     // The gate reads `entities.consent` (EntityConsent has no text fields): the text and channel live on the record.
     const consent = {

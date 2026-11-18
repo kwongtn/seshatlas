@@ -44,6 +44,7 @@ import {
 } from '../db/schema.js';
 import { toReading } from '../readings/store.js';
 import { renderCaseFiles } from '../rectify/mirror.js';
+import { backupFieldsOf, instanceDoc } from '../settings/instance.js';
 import { serverNow } from '../time.js';
 import {
   type EntityParts,
@@ -436,7 +437,13 @@ function render(app: AppContext, exportedAt: string): Rendered {
     toYaml({
       user: user ? { id: user.id, created_at: user.created_at, updated_at: user.updated_at } : null,
       // Never the ICS feed id (a feed credential) nor the passphrase hash (ADR-0007).
-      settings: settingsRow ? { updated_at: settingsRow.updated_at, data: settingsRow.data } : null,
+      // `backup_*` are the instance's since MU.1; the file keeps carrying them (the stored copy may be stale).
+      settings: settingsRow
+        ? {
+            updated_at: settingsRow.updated_at,
+            data: { ...settingsRow.data, ...backupFieldsOf(instanceDoc(app)) },
+          }
+        : null,
       tags: db
         .select({ name: tags.name, color: tags.color, description: tags.description })
         .from(tags)

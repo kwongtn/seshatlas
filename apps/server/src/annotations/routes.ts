@@ -8,7 +8,7 @@ import { notFound, uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
 import { reindexReading } from '../readings/store.js';
 import { localeChain } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import {
   type AnnotationRow,
   annotationView,
@@ -91,7 +91,7 @@ export const annotationHandlers = {
 
   'DELETE /api/annotations/:id': ({ params }, req) => {
     const row = own(req, params.id, false);
-    const deleted_at = serverNow(req.app);
+    const deleted_at = reqNow(req);
     // scope: by id of the row own(req, id) just returned
     req.app.db
       .update(userAnnotations)

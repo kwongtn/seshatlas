@@ -20,7 +20,7 @@ import { ownReading } from '../readings/routes.js';
 import { loadReading } from '../readings/store.js';
 import { readingDetail } from '../readings/views.js';
 import { localeChain, settingsDoc } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 
 type ReportRow = typeof reports.$inferSelect;
 
@@ -116,7 +116,7 @@ export const reportHandlers = {
         image_ref: deck && imagesInReport(deck) ? (p.card?.image_url ?? null) : null,
       };
     });
-    const now = serverNow(app);
+    const now = reqNow(req);
     const content = ReportContent.parse({
       title: `${client.name} · ${reading.occurred_at.slice(0, 10)}`,
       created_at: now,

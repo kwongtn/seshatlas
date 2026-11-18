@@ -56,7 +56,7 @@ export function syntheticReq(app: AppContext, userId: string): Req {
     app,
     c: undefined as never,
     url: new URL('http://mcp.invalid/'),
-    session: { tokenHash: 'mcp', userId },
+    session: { tokenHash: 'mcp', userId, role: 'member' }, // never an admin: no admin route is reachable by token
     ip: 'mcp',
     secure: true,
     origin: 'http://mcp.invalid',

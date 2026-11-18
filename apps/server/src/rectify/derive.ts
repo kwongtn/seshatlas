@@ -23,7 +23,7 @@ import { rateLimited } from '../http/dispatch.js';
 import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
-import { ownerTz, serverNow } from '../time.js';
+import { serverNow, userTz } from '../time.js';
 import { computeAvailable } from './capabilities.js';
 import { serverEstimate } from './estimate.js';
 import { type JobRecord, jobsOf, type RectifyJobs } from './jobs.js';
@@ -192,7 +192,7 @@ const countedSettings = (row: CaseRow, ids: readonly string[] | undefined): Case
   ids ? { ...row.settings, soft: { enabled: ids.length > 0, techniques: [...ids] } } : row.settings;
 
 function view(app: AppContext, rec: JobRecord): JobView {
-  const tz = ownerTz(app);
+  const tz = userTz(app, rec.userId);
   return {
     id: rec.id,
     case_id: rec.caseId,

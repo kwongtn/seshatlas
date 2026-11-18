@@ -9,7 +9,7 @@ import { sessions } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
-import { ownerTz } from '../time.js';
+import { reqTz } from '../time.js';
 import { hmac } from './crypto.js';
 import { summarizeUserAgent } from './device.js';
 import { revokeOtherSessions, SESSION_IDLE_MS } from './session.js';
@@ -29,7 +29,7 @@ export const sessionHandlers = {
       .delete(sessions)
       .where(or(lte(sessions.expires_ms, now), lte(sessions.last_seen_ms, now - SESSION_IDLE_MS)))
       .run();
-    const tz = ownerTz(app);
+    const tz = reqTz(req);
     const items: SessionView[] = app.db
       .select()
       .from(sessions)

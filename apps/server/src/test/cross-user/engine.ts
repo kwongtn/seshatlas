@@ -72,6 +72,8 @@ export interface Recipe {
   refusals?: string[];
   /** The status the attacker must get (default for `no-canary`: any 2xx). */
   status?: number;
+  /** With `refused:<status>`: the problem code the refusal must carry (an admin route says `ADMIN_ONLY`). */
+  code?: string;
   /** Do not roll the database back around the attack (routes that need `VACUUM`, `PRAGMA`, ...). */
   rollback?: false;
   /** Why the attack is shaped as it is, or why a check is switched off (read by the next person). */

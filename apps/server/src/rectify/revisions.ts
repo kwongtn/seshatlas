@@ -6,7 +6,7 @@ import type { Exec } from '../db/open.js';
 import { rectificationCaseRevisions, rectificationCases } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import { notFound, uid } from '../http/util.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { answerCount, caseRow, caseView, ownCase, writeRevision } from './store.js';
 
 const cases = rectificationCases;
@@ -84,7 +84,7 @@ export const revisionsHandlers = {
           engine_version: snap.engine_version,
           summary: null,
           input_hash: null,
-          updated_at: serverNow(app),
+          updated_at: reqNow(req),
           updated_ms: app.clock(),
         })
         .where(eq(cases.id, row.id))

@@ -6,9 +6,9 @@
 // accumulate: nothing counts elapsed time). Each scheduled attempt is recorded in the audit log with the
 // slot it answered, so a restart neither repeats a slot nor forgets one that was missed while the server
 // was down.
-import { currentUser } from '../auth/session.js';
+import { hasAnyUser } from '../auth/accounts.js';
 import type { AppContext } from '../context.js';
-import { settingsDoc } from '../settings/store.js';
+import { instanceDoc } from '../settings/instance.js';
 import { type JobKind, lastScheduledSlot, runBackup, runMirror, runRetention } from './run.js';
 import { lastMonthlySlot, lastSlot } from './schedule.js';
 
@@ -88,17 +88,17 @@ export class Scheduler {
    * same, so a slot the change itself made is never run retroactively. Null before setup.
    */
   private settle() {
-    const user = currentUser(this.app);
-    if (!user) return null;
-    const s = settingsDoc(this.app, user.id);
+    // The schedule is the instance's (MU.1); it runs once any account exists, as it did once any user row existed.
+    if (!hasAnyUser(this.app.db)) return null;
+    const s = instanceDoc(this.app);
     const now = this.app.clock();
-    const slot = lastSlot(now, s.tz, s.backup_time);
+    const slot = lastSlot(now, s.default_tz, s.backup_time);
     const slots: Record<JobKind, number> = {
       backup: slot,
       mirror: slot,
-      retention: lastMonthlySlot(now, s.tz, s.backup_time),
+      retention: lastMonthlySlot(now, s.default_tz, s.backup_time),
     };
-    const key = `${s.backup_enabled}|${s.backup_time}|${s.tz}`;
+    const key = `${s.backup_enabled}|${s.backup_time}|${s.default_tz}`;
     const changed = this.key !== null && key !== this.key;
     for (const j of JOBS)
       if (changed || this.done[j] === 0) this.done[j] = Math.max(this.done[j], slots[j]);

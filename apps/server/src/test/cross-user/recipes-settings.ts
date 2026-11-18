@@ -1,6 +1,6 @@
 // Cross-user recipes: session, settings, packs, decks, prompts, overlays, annotations, sessions list. See engine.ts, seed.ts and matrix.test.ts.
 import { PASSPHRASE } from '../harness.js';
-import type { Attack, Ctx } from './engine.js';
+import type { Attack, Ctx, Recipe } from './engine.js';
 import type { Area } from './known-holes.js';
 import { B_PASSPHRASE } from './run.js';
 import { canary, type Tag } from './seed.js';
@@ -56,9 +56,17 @@ const template = (blocks: string[]) => ({
   order_mode: 'category',
 });
 
-/** The reason for every admin route: the dispatcher does not enforce `admin` until MU.1, and the route is an instance operation. */
-const ADMIN = (what: string): `exempt:${string}` =>
-  `exempt:admin: ${what} is an instance route until MU.1 (the dispatcher enforces access: 'admin' from MU.1; no per-user data)`;
+/**
+ * An admin route (MU.1): the second account is a member and the dispatcher answers 403 ADMIN_ONLY before the handler runs.
+ * The admin side of the role run (the first account passes) is in `auth/roles.test.ts`: the control is `none` here because
+ * some of these routes write a backup or the mirror.
+ */
+const ADMIN = (what: string): Recipe => ({
+  expect: 'refused:403',
+  code: 'ADMIN_ONLY',
+  control: 'none',
+  note: `${what} is an instance route: a member is refused; no per-user data is reached`,
+});
 
 const OWN_WRITE =
   'the sender writes its OWN rows (legitimate: the digest ignores rows with its user_id and nothing else may change); the request carries no id of another account, so there is nothing else to attack';
@@ -101,8 +109,7 @@ export const area: Area = {
       }),
       control: 'ok',
       digest: 'foreign-only',
-      status: 401,
-      note: 'FUNCTIONAL GAP, not a leak: until MU.1 removes currentUser() the handler verifies `current` against the FIRST account (A), so B own correct passphrase is refused (401 AUTH_FAILED) and nothing changes; when MU.1 lands B gets 200 and `status` becomes 200. The owner (A) is served (control). No row of the other account changes and nothing of it comes back. (If B typed the passphrase of A it would change A and log B in as A: the MU.1 assumption of login, not a separate hole.)',
+      note: 'each account changes its OWN passphrase with its own current one (the handler verifies against the session user, not the first account). No row of the other account changes and nothing of it comes back.',
     },
 
     // ---- settings
@@ -214,7 +221,7 @@ export const area: Area = {
       control: 'none',
       note: 'shared: the installed file of a built-in guide, as written',
     },
-    'POST /api/packs/import': { expect: ADMIN('importing a pack') },
+    'POST /api/packs/import': ADMIN('importing a pack'),
 
     // ---- prompts: the personal pack of the caller joins the catalog
     'GET /api/prompts': { expect: 'no-canary' },
@@ -307,9 +314,14 @@ export const area: Area = {
     },
 
     // ---- instance routes
-    'GET /api/backups': { expect: ADMIN('the backup status') },
-    'POST /api/backups/run': { expect: ADMIN('writing a backup') },
-    'POST /api/mirror/export': { expect: ADMIN('the plain-file mirror writer') },
+    'GET /api/backups': ADMIN('the backup status'),
+    'POST /api/backups/run': ADMIN('writing a backup'),
+    'POST /api/mirror/export': ADMIN('the plain-file mirror writer'),
+    'GET /api/instance-settings': ADMIN('the instance settings'),
+    'PUT /api/instance-settings': {
+      ...ADMIN('changing the instance settings'),
+      attack: () => ({ json: { backup_keep: 3 } }),
+    },
   },
   holes: {},
 };

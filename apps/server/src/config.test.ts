@@ -41,3 +41,27 @@ describe('SESHATLAS_FIELD_KEY (M9)', () => {
     expect(message).not.toContain(bad);
   });
 });
+
+describe('SESHATLAS_MAX_USERS (MU.1)', () => {
+  it('defaults to 1 and treats empty as unset', () => {
+    expect(load({}).maxUsers).toBe(1);
+    expect(load({ SESHATLAS_MAX_USERS: '' }).maxUsers).toBe(1);
+  });
+
+  it('takes a whole number from 1 to 100', () => {
+    expect(load({ SESHATLAS_MAX_USERS: '10' }).maxUsers).toBe(10);
+    expect(load({ SESHATLAS_MAX_USERS: ' 100 ' }).maxUsers).toBe(100);
+    expect(load({ SESHATLAS_MAX_USERS: '1' }).maxUsers).toBe(1);
+  });
+
+  it.each(['0', '101', '-1', '2.5', 'ten', '1e1', '0x10', '+3'])('stops the boot on %s', (v) => {
+    let error: unknown;
+    try {
+      load({ SESHATLAS_MAX_USERS: v });
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(ConfigError);
+    expect((error as ConfigError).message).toContain('SESHATLAS_MAX_USERS');
+  });
+});

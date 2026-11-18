@@ -9,17 +9,18 @@ import {
   resolveChartSettings,
   SettingsInput,
 } from '@seshatlas/core';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import { hmac, randomHex } from '../auth/crypto.js';
 import { changedChoices, chartChoiceProblems, chartPackStatuses } from '../context/chart-packs.js';
 import { styleParts, styleRow } from '../context/chart-style.js';
 import type { AppContext } from '../context.js';
-import { settings } from '../db/schema.js';
+import { settings, users } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { isRetiredPackId } from '../rectify/pack.js';
-import { serverNow } from '../time.js';
+import { reqNow, serverNow } from '../time.js';
+import { BACKUP_FIELDS, instanceDoc, saveInstance } from './instance.js';
 import { loadSettings, type SettingsDoc, settingsView } from './store.js';
 
 export function icsToken(secret: Uint8Array, feedId: string): string {
@@ -32,6 +33,10 @@ function icsUrl(req: Req, feedId: string | null): string | null {
   return `${req.origin}${path}${encodeQuery({ token: icsToken(req.app.secret, feedId) })}`;
 }
 
+/** True when exactly one account exists, whatever its status. */
+const soleAccount = (app: AppContext) =>
+  (app.db.select({ n: count() }).from(users).get()?.n ?? 0) === 1;
+
 function row(req: Req) {
   const r = loadSettings(req.app, uid(req));
   if (!r) throw notFound('Settings');
@@ -39,7 +44,7 @@ function row(req: Req) {
 }
 
 function setFeed(req: Req, feedId: string | null) {
-  const updated_at = serverNow(req.app);
+  const updated_at = reqNow(req);
   req.app.db
     .update(settings)
     .set({ ics_feed_id: feedId, updated_at })
@@ -186,7 +191,16 @@ export const settingsHandlers = {
 
   'PUT /api/settings': ({ body: sent }, req) => {
     const r = row(req);
-    const body = keepAbsentGroups(req.rawBody, sent, r.data as SettingsDoc);
+    // `backup_*` are the instance's (MU.1): the stored copy may be stale, so compare with the instance's values. A field the
+    // body leaves out keeps the instance value; a changed one is an admin's to change.
+    const inst = instanceDoc(req.app);
+    const stored = {
+      ...(r.data as SettingsDoc),
+      ...Object.fromEntries(BACKUP_FIELDS.map((k) => [k, inst[k]])),
+    } as SettingsDoc;
+    const body = keepAbsentGroups(req.rawBody, sent, stored);
+    const changed = BACKUP_FIELDS.filter((k) => body[k] !== inst[k]);
+    if (changed.length && req.session?.role !== 'admin') throw new AppError('ADMIN_ONLY');
     checkActiveMethodPacks(req, r.data.method_packs?.active ?? {}, body.method_packs?.active ?? {});
     checkActiveGuidePacks(req, r.data.guide_packs?.active ?? {}, body.guide_packs?.active ?? {});
     checkChartStyles(req, r.data.chart_styles ?? {}, body.chart_styles ?? {});
@@ -209,6 +223,12 @@ export const settingsHandlers = {
       .set({ data: body, updated_at })
       .where(eq(settings.user_id, uid(req)))
       .run();
+    // A one-person instance keeps one zone: the sole account's zone is also what the nightly slot and server stamps use.
+    const patch = {
+      ...Object.fromEntries(changed.map((k) => [k, body[k]])),
+      ...(body.tz !== r.data.tz && soleAccount(req.app) ? { default_tz: body.tz } : {}),
+    };
+    if (Object.keys(patch).length) saveInstance(req.app, patch);
     return settingsView(req.app, { ...r, data: body, updated_at }, icsUrl(req, r.ics_feed_id));
   },
 

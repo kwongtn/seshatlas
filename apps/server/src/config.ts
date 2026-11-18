@@ -43,6 +43,8 @@ export interface Config {
   devPassphrase: string | null;
   /** Operator-chosen first-run setup code (ADR-0014); null = generate one at boot. */
   setupToken: string | null;
+  /** `SESHATLAS_MAX_USERS` (1 to 100, default 1): how many accounts the instance may hold. Invitations enforce it (MU.2). */
+  maxUsers: number;
   /** Context providers computed at save time (`SESHATLAS_PROVIDERS`, default `lunar,moon`). */
   providers: string[];
   /** MCP server and OAuth authorization server (M4). */
@@ -106,6 +108,13 @@ const Flag = z
   .pipe(z.enum(['true', 'false', '1', '0']))
   .transform((v) => v === 'true' || v === '1');
 const level = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
+/** A whole number written in digits only (`1e1`, `0x10` and `2.5` are refused, not rounded). */
+const count = (min: number, max: number) =>
+  z
+    .string()
+    .regex(/^\d{1,6}$/, 'must be a whole number')
+    .transform(Number)
+    .pipe(z.number().min(min, `must be at least ${min}`).max(max, `must be at most ${max}`));
 const Level = z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']);
 
 export function loadConfig(env: Source = process.env): Config {
@@ -172,6 +181,8 @@ export function loadConfig(env: Source = process.env): Config {
   const setupToken = secret(env, 'SESHATLAS_SETUP_TOKEN') ?? null;
   if (setupToken !== null && setupToken.length < 16)
     problems.push('SESHATLAS_SETUP_TOKEN: use at least 16 characters');
+
+  const maxUsers = check('SESHATLAS_MAX_USERS', count(1, 100), env.SESHATLAS_MAX_USERS?.trim(), 1);
 
   const devPassphrase = env.SESHATLAS_DEV_PASSPHRASE || null;
   if (devPassphrase && kind === 'production')
@@ -252,6 +263,7 @@ export function loadConfig(env: Source = process.env): Config {
     webDir: env.SESHATLAS_WEB_DIR ? resolve(env.SESHATLAS_WEB_DIR) : null,
     devPassphrase,
     setupToken,
+    maxUsers,
     providers,
     mcp,
     backupAgeRecipients,

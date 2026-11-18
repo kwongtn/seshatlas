@@ -5,14 +5,18 @@ import type { AppContext } from '../context.js';
 export interface SessionRef {
   tokenHash: string;
   userId: string;
+  /** Read from the database for this request, never from the cookie (MU.1). */
+  role: 'admin' | 'member';
 }
 
 export interface Req {
   app: AppContext;
   c: Context;
   url: URL;
-  /** A valid, unexpired session, or null. */
+  /** A valid, unexpired session of an active account, or null. */
   session: SessionRef | null;
+  /** The caller's zone, read once by `reqTz` (time.ts). */
+  tz?: string;
   ip: string;
   /** Request is (or the public URL says it arrives as) HTTPS: Secure cookies, HSTS. */
   secure: boolean;

@@ -31,9 +31,14 @@ describe('every route has a cross-user recipe and holds', () => {
         return;
       }
       expect(
-        ['public', 'feed', 'admin'],
-        `${key} is ${accessOf(spec)}: its recipe must be exempt:<reason> (public and feed routes carry no account; admin routes get their role runs in MU.1)`,
+        ['public', 'feed'],
+        `${key} is ${accessOf(spec)}: its recipe must be exempt:<reason> (public and feed routes carry no account)`,
       ).not.toContain(accessOf(spec));
+      if (accessOf(spec) === 'admin')
+        expect(
+          [recipe.expect, recipe.code],
+          `${key} is an admin route: the second account is a member and must be refused with 403 ADMIN_ONLY`,
+        ).toEqual(['refused:403', 'ADMIN_ONLY']);
       const failures = await runRecipe(w, key, recipe);
       const hole = KNOWN_HOLES[key];
       if (!hole) return expect(failures, show(failures)).toEqual([]);

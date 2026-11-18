@@ -546,10 +546,12 @@ export async function seedUser(
   const feed = await c.ok<{ url: string | null }>(c.post('/api/settings/ics-feed'));
   const icsToken = new URL(feed.url ?? '', 'http://localhost').searchParams.get('token') ?? '';
   if (tag === 'A') {
-    // the first account's second session is a real login (login still checks the first account only until MU.1)
+    // the first account's second session is a real login (two accounts exist here, so the username is required)
     const second = srv.newClient();
     await second.get('/api/session');
-    await second.ok<SessionInfo>(second.post('/api/login', { passphrase: PASSPHRASE }));
+    await second.ok<SessionInfo>(
+      second.post('/api/login', { username: 'ada', passphrase: PASSPHRASE }),
+    );
   } else srv.addSession(userId);
   canaries.push(icsToken);
   const sessionList = await c.ok<{ items: { id: string; current: boolean }[] }>(

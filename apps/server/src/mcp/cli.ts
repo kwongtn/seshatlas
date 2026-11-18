@@ -1,7 +1,7 @@
 // `seshatctl mcp token`: a local stdio token without the web UI. Same record as
 // `POST /api/connected-apps/local-tokens` (an approved `local` client plus a hashed `slp_` token).
 import { DEFAULT_CLIENT_SCOPES, type GrantableScope } from '@seshatlas/core';
-import { currentUser } from '../auth/session.js';
+import { resolveAccount } from '../auth/accounts.js';
 import type { AppContext } from '../context.js';
 import { cleanName } from '../oauth/clients.js';
 import { newClientId } from '../oauth/crypto.js';
@@ -10,10 +10,10 @@ import { createLocalToken } from '../oauth/store.js';
 
 export function createLocalMcpToken(
   app: AppContext,
-  o: { name?: string; days?: number; scopes?: string | undefined } = {},
+  o: { name?: string; days?: number; scopes?: string | undefined; user?: string | undefined } = {},
 ): { id: string; token: string } {
-  const user = currentUser(app);
-  if (!user?.passphrase_hash) throw new Error('Set up Seshatlas in the browser first.');
+  // The account named with --user, else the only one that can log in (required once there are several).
+  const user = resolveAccount(app, o.user);
   const days = o.days ?? 90;
   if (!Number.isInteger(days) || days < 1 || days > 365) throw new Error('--days must be 1 to 365');
   // Space- or comma-separated, as --scopes is typed. A typo is refused, never silently dropped.

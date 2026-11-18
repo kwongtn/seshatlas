@@ -12,7 +12,7 @@ import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { entityFront, entityPaths, entityYaml, renderEntityFile } from '../mirror/entity-file.js';
 import { entityDocs, renderJournal } from '../mirror/export.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { ownEntity, readingIdsOf } from './store.js';
 
 /** Fixed, so the same data gives the same zip bytes. */
@@ -59,7 +59,7 @@ export async function exportEntity(req: Req, id: string): Promise<Response> {
         bytes: zip.byteLength,
         sha256,
       },
-      created_at: serverNow(app),
+      created_at: reqNow(req),
     })
     .run();
   return new Response(zip, {

@@ -29,7 +29,7 @@ import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
-import { ownerTz, serverNow } from '../time.js';
+import { reqNow, reqTz } from '../time.js';
 import { caseRow, caseView, ownCase, writeRevision } from './store.js';
 
 const cases = rectificationCases;
@@ -125,7 +125,7 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
       throw new AppError('REFERENCE_INVALID', {
         errors: [finding('PLACE_UNKNOWN', 'Not a place of this case', '/place_id')],
       });
-    const tz = body.write_tz && place ? place.tz : (previous?.tz ?? ownerTz(app));
+    const tz = body.write_tz && place ? place.tz : (previous?.tz ?? reqTz(req));
     const location =
       body.write_location && place
         ? { ...(place.name ? { name: place.name } : {}), lat: place.lat, lon: place.lon }
@@ -139,7 +139,7 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
       source: adoptSource({
         caseId: cur.id,
         window: body.window,
-        date: serverNow(app).slice(0, 10),
+        date: reqNow(req).slice(0, 10),
       }),
       reliability: 'C',
     };
@@ -148,7 +148,7 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
     patchEntity(app, person, { birth });
     // scope: by id of the case read inside this transaction and checked for the caller
     tx.update(cases)
-      .set({ status: 'adopted', updated_at: serverNow(app), updated_ms: app.clock() })
+      .set({ status: 'adopted', updated_at: reqNow(req), updated_ms: app.clock() })
       .where(eq(cases.id, cur.id))
       .run();
     audit(app, {
@@ -209,7 +209,7 @@ async function undo(req: Req, caseId: string): Promise<z.output<typeof AdoptUndo
     patchEntity(app, person, { birth: parsed?.success ? inputOf(parsed.data) : null });
     // scope: by id of the case read inside this transaction and checked for the caller
     tx.update(cases)
-      .set({ status: 'open', updated_at: serverNow(app), updated_ms: app.clock() })
+      .set({ status: 'open', updated_at: reqNow(req), updated_ms: app.clock() })
       .where(eq(cases.id, cur.id))
       .run();
     audit(app, {

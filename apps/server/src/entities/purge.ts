@@ -55,7 +55,7 @@ import {
 import type { Req } from '../http/request.js';
 import { reindexReading } from '../readings/store.js';
 import { applyCasePurge, type CasePurgePlan, planCasePurge } from '../rectify/purge.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { type TextScrubber, textScrubber } from './scrub.js';
 import { type EntityRow, ownEntity, reindexEntity } from './store.js';
 
@@ -475,7 +475,7 @@ export async function purgeEntity(
   if (body.confirm.trim().toLowerCase() !== shortId(row.id))
     throw new AppError('PURGE_CONFIRMATION_MISMATCH');
   const p = plan(req, row, body.replace_with, body.scrub);
-  const now = serverNow(app);
+  const now = reqNow(req);
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, row.id));
   app.db.transaction((tx) => {
     // scope: by id; plan() selected these rows with user_id above

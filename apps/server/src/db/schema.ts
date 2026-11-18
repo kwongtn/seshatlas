@@ -80,6 +80,8 @@ export const users = sqliteTable(
   (t) => [uniqueIndex('users_username_key').on(t.username_key)],
 );
 
+export const INSTANCE_ID = 'instance';
+
 /** The instance's own settings (MU.1, ADR-0116): one row, id `instance`. The row may be absent: readers fall back to the defaults. */
 export const instanceSettings = sqliteTable('instance_settings', {
   id: text('id').primaryKey(),

@@ -7,6 +7,19 @@ import { UiLocale } from '../../domain/settings.js';
  * Every state carries a CSRF token (a pre-session one before login), because setup and login are
  * state-changing too.
  */
+/** The roles of an account (MU, ADR-0116). Read from the database on every request, never from the cookie. */
+export const Role = z.enum(['admin', 'member']);
+export type Role = z.infer<typeof Role>;
+
+/** The rule a username follows, in words (the 422 detail and the form hint). */
+export const USERNAME_RULE = '3 to 32 characters: a to z, 0 to 9, dot, dash and underscore';
+
+/** The form a username is compared in: trimmed, compatibility-normalised, lower case. Usernames are stored in this form. */
+export const foldUsername = (s: string): string => s.trim().normalize('NFKC').toLowerCase();
+
+/** True for a folded username that follows the rule. */
+export const isUsername = (s: string): boolean => /^[a-z0-9._-]{3,32}$/.test(s);
+
 export const SessionInfo = z.discriminatedUnion('state', [
   z.object({
     state: z.literal('needs_setup'),
@@ -14,11 +27,22 @@ export const SessionInfo = z.discriminatedUnion('state', [
     /** Setup needs the one-time code from the server log or SESHATLAS_SETUP_TOKEN (ADR-0014). */
     setup_code_required: z.boolean(),
   }),
-  z.object({ state: z.literal('logged_out'), csrf_token: z.string() }),
+  z.object({
+    state: z.literal('logged_out'),
+    csrf_token: z.string(),
+    /** Two or more accounts can log in, so the login form must ask for the username (MU.1). */
+    username_required: z.boolean().optional(),
+  }),
   z.object({
     state: z.literal('logged_in'),
     csrf_token: z.string(),
-    user: z.object({ name: z.string(), ui_locale: UiLocale }),
+    user: z.object({
+      name: z.string(),
+      ui_locale: UiLocale,
+      /** The login name and the role (MU.1); optional so older fixtures still parse. */
+      username: z.string().optional(),
+      role: Role.optional(),
+    }),
     /** Agent-written interpretations waiting in the pending queue (the badge); M4. */
     pending_count: z.int().min(0).optional(),
     /** Approved apps that were refused for lack of a permission and wait for the owner (ADR-0030). */
@@ -54,8 +78,14 @@ export const SetupBody = z.strictObject({
 });
 export type SetupBody = z.input<typeof SetupBody>;
 
-/** No minimum here: a wrong passphrase gets the same generic AUTH_FAILED as any other. */
-export const LoginBody = z.strictObject({ passphrase: z.string().min(1).max(2048) });
+/**
+ * No minimum here: a wrong passphrase gets the same generic AUTH_FAILED as any other. `username` may be left out while
+ * exactly one account can log in; with two or more it is required (`username_required` in the session state).
+ */
+export const LoginBody = z.strictObject({
+  username: z.string().max(64).optional(),
+  passphrase: z.string().min(1).max(2048),
+});
 export type LoginBody = z.input<typeof LoginBody>;
 
 /** `POST /api/session/passphrase` (server agent, additive): needs the current passphrase. */

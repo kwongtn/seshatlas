@@ -18,7 +18,7 @@ import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { localeChain } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { listReadings } from './list.js';
 import { createReading, loadReading, patchReading, readingRow } from './store.js';
 import { readingDetail, readingSummaries } from './views.js';
@@ -35,7 +35,7 @@ export function ownReading(req: Req, id: string, live = false) {
 
 function setDeleted(req: Req, id: string, deleted: boolean) {
   ownReading(req, id);
-  const deleted_at = deleted ? serverNow(req.app) : null;
+  const deleted_at = deleted ? reqNow(req) : null;
   // scope: by id after ownReading(req, id)
   req.app.db.update(readings).set({ deleted_at }).where(eq(readings.id, id)).run();
   return { id, deleted_at };
@@ -130,7 +130,7 @@ export const readingHandlers = {
       .from(attachments)
       .where(owned)
       .all();
-    const now = serverNow(app);
+    const now = reqNow(req);
     app.db.transaction((tx) => {
       tx.run(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`); // rowid = readings.seq
       // scope: owned: attachments of the reading ownReading returned

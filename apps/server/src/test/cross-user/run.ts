@@ -222,8 +222,12 @@ export async function runRecipe(w: World, key: RouteKey, recipe: Recipe): Promis
       }
     } else if (recipe.expect.startsWith('refused:')) {
       const want = Number(recipe.expect.slice('refused:'.length));
-      if (s.status !== want)
-        fail('not-refused', 'attack', `expected ${want}, got ${s.status} ${code(s) ?? ''}`);
+      if (s.status !== want || (recipe.code !== undefined && code(s) !== recipe.code))
+        fail(
+          'not-refused',
+          'attack',
+          `expected ${want} ${recipe.code ?? ''}, got ${s.status} ${code(s) ?? ''}`,
+        );
     } else if (recipe.expect === 'no-canary') {
       const ok =
         recipe.status !== undefined

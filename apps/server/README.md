@@ -35,7 +35,8 @@ readings): `SESHATLAS_PERF=1 corepack pnpm exec vitest run --project server src/
 | `SESHATLAS_WEB_DIR` | none | adapter-static output to serve (SPA fallback, strict CSP) |
 | `SESHATLAS_DEFAULT_TZ`, `SESHATLAS_LOCALE_CHAIN`, `SESHATLAS_UI_LOCALE` | `Asia/Kuala_Lumpur`, `zh-CN,zh-TW,en`, `en` | first-run defaults |
 | `SESHATLAS_LOG_LEVEL` | `info` | pino; cookies, tokens, passphrases and bodies are never logged |
-| `SESHATLAS_DEV_PASSPHRASE` | none | development only; refused in production |
+| `SESHATLAS_DEV_PASSPHRASE` | none | development only; refused in production; creates the admin `dev` when nobody has set up |
+| `SESHATLAS_MAX_USERS` | `1` | integer 1 to 100: how many accounts this instance may hold (ADR-0116). Read at boot; invitations (MU.2) enforce it, and `1` keeps the app as a one-person diary with no People screen. A malformed value stops the boot |
 | `SESHATLAS_SETUP_TOKEN` / `_FILE` | none (a code is generated and logged at boot) | >= 16 chars; the first-run setup code (ADR-0014) |
 | `SESHATLAS_MIGRATIONS_DIR` | auto | where `drizzle/` lives if not next to the code |
 | `SESHATLAS_PROVIDERS` | `lunar,moon` | context providers computed when a reading is saved; empty = none; an unknown id stops the boot |

@@ -8,7 +8,7 @@ import { consentTexts } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 
 type TextRow = typeof consentTexts.$inferSelect;
 
@@ -53,7 +53,7 @@ export const consentTextHandlers = {
         title: body.title,
         body: body.body,
         text_hash,
-        created_at: serverNow(app),
+        created_at: reqNow(req),
       };
       // scope: next is built above with user_id: userId
       tx.insert(consentTexts).values(next).run();

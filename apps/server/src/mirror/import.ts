@@ -78,6 +78,7 @@ import { installPackFiles } from '../packs/install.js';
 import { derivePlacement } from '../readings/adapter.js';
 import { entityRefs, reindexReading } from '../readings/store.js';
 import { type ParsedCase, parseCases, writeCases } from '../rectify/mirror.js';
+import { saveInstance } from '../settings/instance.js';
 import { parseEntityFile } from './entity-file.js';
 import { fromYaml, MIRROR_SCHEMA, MirrorError, parseReadingFile } from './format.js';
 
@@ -564,6 +565,17 @@ function writeRows(
           updated_at: prefs.settings.updated_at,
         })
         .run();
+    // The nightly schedule and the default zone and language are the instance's (MU.1): the first account's settings seed them.
+    if (prefs.user && prefs.settings) {
+      const d = prefs.settings.data;
+      saveInstance(app, {
+        backup_enabled: d.backup_enabled,
+        backup_time: d.backup_time,
+        backup_keep: d.backup_keep,
+        default_tz: d.tz,
+        default_locale: d.ui_locale,
+      });
+    }
     for (const t of prefs.tags)
       tx.insert(tags)
         .values({ user_id: userId, ...t })

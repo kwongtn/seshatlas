@@ -13,7 +13,7 @@ import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { ownReading } from '../readings/routes.js';
 import { attachmentView } from '../readings/views.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { attachmentPath, thumbPath, withFileLock } from './files.js';
 
 // Caps: 50 MP input (a 48 MP phone photo passes, a pixel bomb does not; checked from the header before
@@ -141,7 +141,7 @@ function touch(db: Exec, readingId: string, now: string) {
 function setDeleted(req: Req, id: string, deleted: boolean) {
   const a = ownAttachment(req, id, true);
   ownReading(req, a.owner_id, true);
-  const now = serverNow(req.app);
+  const now = reqNow(req);
   const deleted_at = deleted ? now : null;
   req.app.db.transaction((tx) => {
     // scope: by id after ownAttachment(req, id, true)
@@ -182,7 +182,7 @@ export const attachmentHandlers = {
     );
     const sha = sha256Hex(data);
     const path = attachmentPath(app, sha, 'webp');
-    const now = serverNow(app);
+    const now = reqNow(req);
     const row = {
       id: newId(),
       user_id: uid(req),

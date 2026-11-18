@@ -18,7 +18,7 @@ import {
   oauthRequests,
   oauthTokens,
 } from '../db/schema.js';
-import { ownerTz, serverNow } from '../time.js';
+import { serverNow, userTz } from '../time.js';
 import { newClientId, newSecret } from './crypto.js';
 import { appPermissions } from './permissions.js';
 import { hostOf } from './provenance.js';
@@ -203,7 +203,7 @@ export function usableClient(app: AppContext, id: string): ClientRow | undefined
 
 export function appView(app: AppContext, c: ClientRow): ConnectedApp {
   const now = app.clock();
-  const at = (ms: number) => toOffsetTimestamp(ms, ownerTz(app));
+  const at = (ms: number) => toOffsetTimestamp(ms, userTz(app, c.user_id));
   // scope: tokens of the one client c being shown; which clients are listed is MU.4's (see GET /api/connected-apps)
   const tokens = app.db
     .select({ expires_ms: oauthTokens.expires_ms, kind: oauthTokens.kind })

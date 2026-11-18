@@ -5,7 +5,7 @@ import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { ownReading } from '../readings/routes.js';
 import { loadReading } from '../readings/store.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 import { computeOrRefuse, ensureSnapshots, providerOptions } from './snapshots.js';
 
 const inputOf = (r: Reading): ProviderInput => ({
@@ -37,7 +37,7 @@ export const contextHandlers = {
   'GET /api/context': async ({ query }, req) => {
     const input = { occurred_at: query.datetime, tz: query.tz, location: null };
     const opts = providerOptions(req.app, uid(req));
-    const now = serverNow(req.app);
+    const now = reqNow(req);
     const snapshots = [];
     for (const id of req.app.config.providers) {
       const p = getProvider(id);

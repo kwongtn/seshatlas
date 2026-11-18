@@ -10,6 +10,7 @@ export * from './views/context.js';
 export * from './views/entities.js';
 export * from './views/ephemeris.js';
 export * from './views/guides.js';
+export * from './views/instance.js';
 export * from './views/learn.js';
 export * from './views/llm.js';
 export * from './views/mcp.js';

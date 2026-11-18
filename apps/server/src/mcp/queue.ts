@@ -17,7 +17,7 @@ import { acceptedPredictionRows } from '../llm/records.js';
 import { recordAudit } from '../oauth/audit.js';
 import { loadReading, reindexReading } from '../readings/store.js';
 import { interpretationView, inventedCards, predictionView } from '../readings/views.js';
-import { serverNow } from '../time.js';
+import { reqNow } from '../time.js';
 
 type Row = typeof interpretations.$inferSelect;
 
@@ -154,7 +154,7 @@ export const queueHandlers = {
     const row = pendingRow(app, userId, params.id);
     const reading = loadReading(app.db, row.reading_id);
     if (!reading) throw new AppError('NOT_FOUND');
-    const now = serverNow(app);
+    const now = reqNow(req);
     // An edited text may carry its own trailer; otherwise the one the person saw in the queue stands.
     let set: Partial<Row> = {};
     let structured = row.structured;
@@ -206,7 +206,7 @@ export const queueHandlers = {
     const { app } = req;
     const userId = uid(req);
     const row = pendingRow(app, userId, params.id);
-    const now = serverNow(app);
+    const now = reqNow(req);
     app.db.transaction((tx) => {
       const claimed = tx
         .update(interpretations)
