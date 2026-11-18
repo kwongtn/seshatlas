@@ -32,7 +32,7 @@ import { listEntities } from '../entities/list.js';
 import { type EntityRow, entityRow, redactableEntities } from '../entities/store.js';
 import { localeChain, settingsDoc } from '../settings/store.js';
 import { statsReadings } from '../stats/routes.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import { blockedByConsent, type Ctx, notFound, profileFor, ToolError } from './ctx.js';
 import { pageVisible } from './cursor.js';
 import type { Outcome } from './disclose.js';
@@ -222,7 +222,7 @@ export async function getAstroContext(ctx: Ctx, a: Args<'get_astro_context'>): P
     );
   const { app } = ctx;
   const src = chartSource(app, ctx.userId);
-  const now = serverNow(app);
+  const now = userNow(app, ctx.userId);
   const snapshots = [];
   // The Western sky is facts about the instant, like the moon: always in, whatever SESHATLAS_PROVIDERS says.
   const ids = [...new Set([...app.config.providers, 'western-astrology'])];

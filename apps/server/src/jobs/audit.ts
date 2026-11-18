@@ -3,7 +3,7 @@
 import { newId } from '@seshatlas/core';
 import type { AppContext } from '../context.js';
 import { auditEvents } from '../db/schema.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 
 export function audit(
   app: AppContext,
@@ -26,7 +26,7 @@ export function audit(
       target_type: e.target_type,
       target_id: e.target_id ?? null,
       details: e.details,
-      created_at: serverNow(app),
+      created_at: userNow(app, e.userId),
     })
     .run();
 }

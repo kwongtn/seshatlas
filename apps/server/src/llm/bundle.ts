@@ -51,7 +51,7 @@ import { entityRefs, readingRow, toReading } from '../readings/store.js';
 import { acceptedInterpretation } from '../readings/views.js';
 import { matchingRowids } from '../search/fts.js';
 import { redactsUnlinkedNames, type SettingsDoc, settingsDoc } from '../settings/store.js';
-import { serverNow } from '../time.js';
+import { serverNow, userNow } from '../time.js';
 import { collectStrings, relevantNameOnly } from './relevant.js';
 
 type Options = z.output<typeof BundleOptions>;
@@ -460,6 +460,8 @@ export async function renderReadingBundle(
         { type: 'reading', id: reading.id },
         { occurred_at: reading.occurred_at, tz: reading.tz, location: reading.location },
         opts,
+        false,
+        userNow(app, userId),
       );
   const querentEntity = querentId ? entityRow(app.db, querentId) : undefined;
   const entityChart = querent && querentEntity ? querentEntity : null;

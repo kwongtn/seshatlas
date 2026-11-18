@@ -19,7 +19,7 @@ import { auditEvents } from '../db/schema.js';
 import { exportMirror } from '../mirror/export.js';
 import { retentionOf } from '../professional/retention.js';
 import { instanceDoc } from '../settings/instance.js';
-import { instanceTz, serverNow } from '../time.js';
+import { instanceTz, userNow } from '../time.js';
 import { audit } from './audit.js';
 import { nextSlot } from './schedule.js';
 
@@ -147,7 +147,7 @@ export function runRetention(app: AppContext, trigger: Trigger, slot?: number): 
           target_type: 'retention',
           target_id: null,
           details: { ...details, trigger, ...slotDetail },
-          created_at: serverNow(app),
+          created_at: userNow(app, userId),
         })
         .run();
     try {

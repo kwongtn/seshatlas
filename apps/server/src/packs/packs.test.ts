@@ -7,11 +7,14 @@ import type {
   SpreadDetail,
 } from '@seshatlas/core';
 import { packChecksum, readPackDir } from '@seshatlas/core/node';
-import { strToU8, zipSync } from 'fflate';
+import { eq } from 'drizzle-orm';
+import { strToU8, unzipSync, zipSync } from 'fflate';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { packs } from '../db/schema.js';
 import { safeJoin } from '../fs.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
+import { installPackFiles } from './install.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs');
 type Rect = { x: number; y: number; w: number; h: number };
@@ -378,7 +381,20 @@ describe('P3: replacing a deck re-derives orientation keys', () => {
       201,
     );
     expect(reading.reading.placements[0]?.orientation_key).toBe('right_tilt');
-    await c.ok(importZip(await zipDir('valid/round-deck', (f) => rename(f, true)), 'replace'), 201);
+    // MU.3: a person's replace of a pack that a reading pins is refused, so the re-derive path is reached only by what
+    // the app ships: a newer build refreshing the content of one of its own built-in packs at boot.
+    const edited = await zipDir('valid/round-deck', (f) => rename(f, true));
+    expect(await codes(await importZip(edited, 'replace'), 409)).toContain('PACK_CONFLICT');
+    s.ctx.db
+      .update(packs)
+      .set({ source: 'builtin' })
+      .where(eq(packs.pack_id, 'kwongtn/p3-round'))
+      .run();
+    s.ctx.packs.reload();
+    await installPackFiles(s.ctx, new Map(Object.entries(unzipSync(edited))), {
+      source: 'builtin',
+      onConflict: 'replace',
+    });
     const after = await c.ok<{
       reading: {
         revision: number;

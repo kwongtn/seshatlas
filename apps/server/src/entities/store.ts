@@ -33,7 +33,7 @@ import {
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { reindexReading } from '../readings/store.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import { storedBirth } from './birth.js';
 import { foldName, type MentionTarget } from './mentions.js';
 
@@ -394,7 +394,7 @@ export function chartInput(row: Pick<EntityRow, 'birth'>): ProviderInput | null 
 
 export function createEntity(app: AppContext, userId: string, body: CreateBody): string {
   const id = newId();
-  const now = serverNow(app);
+  const now = userNow(app, userId);
   const birth = body.birth ? storedBirth(body.birth) : null;
   const client = nextClient(null, body.client, body.is_client, false, app.config.fieldKey) ?? null;
   app.db.transaction((tx) => {
@@ -431,7 +431,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
 }
 
 export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): void {
-  const now = serverNow(app);
+  const now = userNow(app, row.user_id);
   const birth = body.birth === undefined ? undefined : body.birth && storedBirth(body.birth);
   const client = nextClient(
     row.client,

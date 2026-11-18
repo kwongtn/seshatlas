@@ -45,7 +45,7 @@ import {
 import { toReading } from '../readings/store.js';
 import { renderCaseFiles } from '../rectify/mirror.js';
 import { backupFieldsOf, instanceDoc } from '../settings/instance.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import {
   type EntityParts,
   entityFront,
@@ -547,7 +547,9 @@ async function exportNow(
   opts: MirrorRunOptions,
 ): Promise<MirrorExportResult> {
   const exists = await assertReplaceable(dir);
-  const exportedAt = serverNow(app);
+  // The v1 mirror holds one account (MU.5 makes it one per account): its zone stamps the files and the audit row.
+  // scope: single-user assumption, MU.5: the v1 mirror is that of the one account
+  const exportedAt = userNow(app, app.db.select({ id: users.id }).from(users).all()[0]?.id);
   const rendered = render(app, exportedAt);
   const id = newId();
   const tmp = join(dirname(dir), `.${basename(dir)}.tmp-${id}`);

@@ -14,11 +14,11 @@ import {
   parsePack,
 } from '@seshatlas/core';
 import { packChecksum, readPackDir } from '@seshatlas/core/node';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import sharp from 'sharp';
 import { isMap, parseDocument } from 'yaml';
 import type { AppContext } from '../context.js';
-import { auditEvents, packs } from '../db/schema.js';
+import { auditEvents, packs, placements, readings } from '../db/schema.js';
 import { rederivePlacements, reindexMethodReadings } from '../readings/store.js';
 import { serverNow } from '../time.js';
 import { type PackRow, refOf } from './registry.js';
@@ -200,6 +200,33 @@ function publisherOf(manifest: object): string | null {
   return (manifest as { publisher?: string }).publisher ?? null;
 }
 
+/**
+ * True when any reading of ANY account (trashed ones too: they can come back) pins `ref` (id@version) as its deck,
+ * spread or method pack, or one of its placements pins it as a deck override. Replacing such a pack would change
+ * what those readings say. Answers a yes or no only: how many, and whose, is never told to the admin (P7).
+ */
+function pinnedByReadings(app: AppContext, ref: string): boolean {
+  // scope: the replace guard asks about every account's readings on purpose; it returns a boolean, never a row
+  const reading = app.db
+    .select({ id: readings.id })
+    .from(readings)
+    .where(
+      or(eq(readings.deck_ref, ref), eq(readings.spread_ref, ref), eq(readings.method_pack, ref)),
+    )
+    .limit(1)
+    .get();
+  return (
+    !!reading ||
+    // scope: a deck override of any reading, for the same replace guard
+    !!app.db
+      .select({ id: placements.id })
+      .from(placements)
+      .where(eq(placements.deck_override, ref))
+      .limit(1)
+      .get()
+  );
+}
+
 let installing: Promise<unknown> = Promise.resolve();
 
 /** One install at a time: conflict checks and the directory swap must not interleave. */
@@ -273,6 +300,21 @@ async function install(
             : undefined;
     if (conflict && (opts.onConflict !== 'replace' || otherKind)) {
       conflicts.push({ code: 'PACK_CONFLICT', detail: conflict, file: p.path });
+      continue;
+    }
+    // MU.3: a replace may not change what a saved reading of any account pins. Identical content never gets here
+    // (`unchanged` above); a boot-time refresh of a built-in is not a person's replace.
+    if (
+      opts.onConflict === 'replace' &&
+      opts.source !== 'builtin' &&
+      same &&
+      pinnedByReadings(app, ref)
+    ) {
+      conflicts.push({
+        code: 'PACK_CONFLICT',
+        detail: `Saved readings use ${ref}, so it cannot be replaced with different content. Import it as a new version or choose rename.`,
+        file: p.path,
+      });
       continue;
     }
     plans.push({ pack: p, files: map, checksum, replaces: same });

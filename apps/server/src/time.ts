@@ -39,6 +39,14 @@ export function serverNow(app: AppContext, tz: string = instanceTz(app)): string
   return toOffsetTimestamp(app.clock(), tz);
 }
 
+/**
+ * Now, in a given person's zone: what a store or a job stamps on a row it writes for that person when no request is in
+ * hand (`created_at`, `updated_at`, `deleted_at`). A null or unknown id gets the instance's zone.
+ */
+export function userNow(app: AppContext, userId: string | null | undefined): string {
+  return serverNow(app, userTz(app, userId));
+}
+
 /** Now, in the caller's zone: what a handler stamps on the record it writes for the caller. */
 export function reqNow(req: Req): string {
   return serverNow(req.app, reqTz(req));

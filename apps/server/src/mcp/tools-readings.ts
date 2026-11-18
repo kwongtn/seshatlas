@@ -36,7 +36,7 @@ import {
   readingSummaries,
 } from '../readings/views.js';
 import { matchingRowids, tokenize } from '../search/fts.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import { type Ctx, gateReading, notFound, profileFor, readingHidden, ToolError } from './ctx.js';
 import { openedCursor, pageVisible, sealCursor } from './cursor.js';
 import type { Outcome } from './disclose.js';
@@ -506,7 +506,7 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
       )
       .orderBy(desc(exportRecords.created_at))
       .get();
-  const now = serverNow(app);
+  const now = userNow(app, ctx.userId);
   const invented = inventedCards(app, reading, structured);
   const id = newId();
   app.db

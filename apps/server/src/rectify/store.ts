@@ -35,7 +35,7 @@ import { entities, rectificationCaseRevisions, rectificationCases } from '../db/
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import { currentPackHash, isRetiredRef, loadQuestionPack } from './pack.js';
 import { activePackRef } from './pack-choice.js';
 
@@ -279,7 +279,7 @@ export function writeRevision(
       revision: n,
       snapshot,
       reason,
-      created_at: serverNow(app),
+      created_at: userNow(app, row.user_id),
     })
     .run();
   // scope: by id of the case the caller owns (writeRevision)
@@ -410,7 +410,7 @@ export async function createCase(
   const pack = packs.rectification ? loadQuestionPack(app, packs.rectification.ref) : null;
   const patch = body.answers ?? {};
   refused('VALIDATION_FAILED', validateAnswers(patch, pack));
-  const now = serverNow(app);
+  const now = userNow(app, userId);
   const row: CaseRow = {
     id: newId(),
     user_id: userId,
@@ -480,7 +480,7 @@ export async function patchCase(
     const pack = rec ? loadQuestionPack(app, rec.ref) : null;
     const patch = body.answers ?? {};
     refused('VALIDATION_FAILED', validateAnswers(patch, pack));
-    const now = serverNow(app);
+    const now = userNow(app, userId);
     const merged = mergeAnswers(row.answers, patch, now);
     const next: CaseRow = {
       ...row,
@@ -550,7 +550,7 @@ export async function undoAnswer(
       answers: { ...cur.answers, [key]: { ...prev, history: rest } },
       summary: null,
       input_hash: null,
-      updated_at: serverNow(app),
+      updated_at: userNow(app, userId),
       updated_ms: app.clock(),
     };
     // scope: by id of the case read in this transaction and compared with userId

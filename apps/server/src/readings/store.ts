@@ -41,7 +41,7 @@ import {
 } from '../db/schema.js';
 import { parseMentions } from '../entities/mentions.js';
 import { mentionTargets, missingEntities } from '../entities/store.js';
-import { serverNow } from '../time.js';
+import { serverNow, userNow } from '../time.js';
 import { checkReading, type DerivedPlacement, derivePlacement } from './adapter.js';
 import { castSearchText, methodPackToStore } from './method-context.js';
 
@@ -493,6 +493,9 @@ export async function createReading(
     providerInput(draft),
     providerOptions(app, userId),
     [],
+    false,
+    undefined,
+    userNow(app, userId),
   );
   const now = serverNow(app, draft.tz);
   const given = draft.placements.flatMap((p) => (p.id ? [p.id] : []));
@@ -562,6 +565,9 @@ export async function patchReading(
     providerInput(draft),
     providerOptions(app, userId),
     storedSnapshots(app, app.db, owner),
+    false,
+    undefined,
+    userNow(app, userId),
   );
   const now = serverNow(app, draft.tz);
   app.db.transaction((tx) => {

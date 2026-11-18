@@ -4,7 +4,7 @@ import { type JsonObject, newId } from '@seshatlas/core';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/open.js';
 import { auditEvents } from '../db/schema.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 
 export interface AuditInput {
   userId: string | null;
@@ -26,7 +26,7 @@ export function recordAudit(app: AppContext, db: Exec, e: AuditInput): string {
       target_type: e.targetType,
       target_id: e.targetId ?? null,
       details: e.details ?? {},
-      created_at: serverNow(app),
+      created_at: userNow(app, e.userId),
     })
     .run();
   return id;

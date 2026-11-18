@@ -24,6 +24,7 @@ async function readingContext(req: Req, id: string, live: boolean, force: boolea
     inputOf(r),
     providerOptions(req.app, uid(req)),
     force,
+    reqNow(req),
   );
   return { providers: req.app.config.providers, snapshots };
 }

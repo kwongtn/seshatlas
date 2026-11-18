@@ -15,7 +15,7 @@ import {
   oauthTokens,
   users,
 } from '../db/schema.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import { recordAudit } from './audit.js';
 import type { ClientRow } from './clients.js';
 import { newGrantId, newSecret, s256, VERIFIER_RE } from './crypto.js';
@@ -199,7 +199,7 @@ export function approveRequest(
       .set({
         status: 'approved',
         user_id: userId,
-        approved_at: client.approved_at ?? serverNow(app),
+        approved_at: client.approved_at ?? userNow(app, userId),
         expires_ms: null,
         redaction_profile: a.redaction_profile,
         can_see_clients: a.can_see_clients,
@@ -588,7 +588,7 @@ export function verifyBearer(
     // scope: client of the token just found: stamps last use
     app.db
       .update(oauthClients)
-      .set({ last_used_ms: now, last_used_at: serverNow(app) })
+      .set({ last_used_ms: now, last_used_at: userNow(app, t.user_id) })
       .where(eq(oauthClients.id, client.id))
       .run();
   return {
@@ -641,10 +641,10 @@ export function createLocalToken(
         redaction_profile: input.redaction_profile,
         can_see_clients: input.can_see_clients,
         rate_limit_per_min: 60,
-        created_at: serverNow(app),
+        created_at: userNow(app, userId),
         created_ms: now,
         expires_ms: null,
-        approved_at: serverNow(app),
+        approved_at: userNow(app, userId),
         revoked_at: null,
         last_used_at: null,
         last_used_ms: null,

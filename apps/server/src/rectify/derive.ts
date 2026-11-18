@@ -23,7 +23,7 @@ import { rateLimited } from '../http/dispatch.js';
 import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
-import { serverNow, userTz } from '../time.js';
+import { userNow, userTz } from '../time.js';
 import { computeAvailable } from './capabilities.js';
 import { serverEstimate } from './estimate.js';
 import { type JobRecord, jobsOf, type RectifyJobs } from './jobs.js';
@@ -119,7 +119,7 @@ function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): void {
   const running = jobs.running(userId);
   if (running >= q.concurrent)
     throw busy('PER_USER_CONCURRENT', 'You already have a search running', RETRY_S);
-  const now = serverNow(app);
+  const now = userNow(app, userId);
   const today = now.slice(0, 10);
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
   const used =
@@ -259,7 +259,7 @@ function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: 
       stage: 'hard',
       runner: 'server',
       capabilities: r.capabilities_used,
-      computed_at: serverNow(app),
+      computed_at: userNow(app, rec.userId),
       measure: r.measure_after,
       best,
       conflicts: Math.min(r.conflicts.length, 20),

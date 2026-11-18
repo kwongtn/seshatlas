@@ -17,7 +17,7 @@ import {
   spreadSummary,
 } from '../packs/views.js';
 import { mergedDataOf } from '../readings/method-context.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import { rowsOf } from './names.js';
 
 export type AnnotationRow = typeof userAnnotations.$inferSelect;
@@ -91,7 +91,7 @@ const sameTarget = (
 
 /** Create or replace the annotation of one target; a deleted one is revived (its row keeps the unique key). */
 export function saveAnnotation(app: AppContext, userId: string, d: AnnotationData) {
-  const now = serverNow(app);
+  const now = userNow(app, userId);
   const content = { name: d.name, note: d.note, review: d.review, review_note: d.review_note };
   return app.db.transaction((tx) => {
     const old = tx.select().from(userAnnotations).where(sameTarget(userId, d)).get();

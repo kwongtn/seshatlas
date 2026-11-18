@@ -361,6 +361,7 @@ export async function entitySnapshots(
     stored.filter((x) => classicIds.includes(x.provider_id)),
     force,
     classicIds,
+    serverNow(app, s.tz),
   );
   const when = { at: noonOf(todayOf(app, s.tz), s.tz), tz: s.tz };
   const charts = await chartsAsOf(app, s, e, when, { stored, force });

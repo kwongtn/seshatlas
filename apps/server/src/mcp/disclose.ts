@@ -11,7 +11,7 @@ import {
 import { sha256Hex } from '../auth/crypto.js';
 import { exportRecords } from '../db/schema.js';
 import { recordAudit } from '../oauth/audit.js';
-import { serverNow } from '../time.js';
+import { userNow } from '../time.js';
 import type { Ctx } from './ctx.js';
 
 export interface Disclosure {
@@ -53,7 +53,7 @@ export function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): string 
       bundle_hash: d.bundle_hash ?? `sha256:${sha256Hex(text)}`,
       bytes: bytesOf(text),
       prompt_ref: d.prompt_ref ?? null,
-      created_at: serverNow(ctx.app),
+      created_at: userNow(ctx.app, ctx.userId),
     })
     .run();
   return id;

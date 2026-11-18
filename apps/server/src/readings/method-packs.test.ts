@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BundleRender, ReadingDetail } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
+import { eq } from 'drizzle-orm';
 import { zipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { packs } from '../db/schema.js';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { installPackFiles } from '../packs/install.js';
@@ -293,7 +295,16 @@ describe('several I Ching packs', () => {
     expect(res.status).toBe(409);
     const files = await readPackDir(join(FIXTURES, 'iching-alt'));
     text(files, 'hexagrams.yaml', (t) => t.replaceAll('Alt gloss', 'Second gloss'));
-    await installPackFiles(s.ctx, files, { source: 'import', onConflict: 'replace' });
+    // MU.3: a person's replace of a pack a reading pins is refused; only a newer build refreshing its own built-in
+    // content reaches the rebuild, so the pack is marked as shipped with the app for this step.
+    await expect(
+      installPackFiles(s.ctx, files, { source: 'import', onConflict: 'replace' }),
+    ).rejects.toMatchObject({ code: 'PACK_CONFLICT' });
+    s.ctx.db.update(packs).set({ source: 'builtin' }).where(eq(packs.pack_id, ALT)).run();
+    s.ctx.packs.reload();
+    await installPackFiles(s.ctx, files, { source: 'builtin', onConflict: 'replace' });
+    s.ctx.db.update(packs).set({ source: 'import' }).where(eq(packs.pack_id, ALT)).run();
+    s.ctx.packs.reload();
     expect(await ids('Second gloss')).toEqual([newReading.reading.id]);
     expect(await ids('Alt gloss')).toEqual([]);
     expect(primary(await view(newReading.reading.id))).toBe('Second gloss 1');
@@ -303,7 +314,10 @@ describe('several I Ching packs', () => {
       t.replace(ALT, 'iching').replace('publisher: fixture\n', 'publisher: builtin\n'),
     );
     text(builtin, 'hexagrams.yaml', (t) => t.replaceAll('Alt gloss', 'Renamed gloss'));
-    await installPackFiles(s.ctx, builtin, { source: 'import', onConflict: 'replace' });
+    await expect(
+      installPackFiles(s.ctx, builtin, { source: 'import', onConflict: 'replace' }),
+    ).rejects.toMatchObject({ code: 'PACK_CONFLICT' });
+    await installPackFiles(s.ctx, builtin, { source: 'builtin', onConflict: 'replace' });
     expect(await ids('Renamed gloss')).toContain(oldReading.reading.id);
     expect(await ids('Heaven')).not.toContain(oldReading.reading.id);
     // A newer version of the alt pack changes nothing for readings recorded with 1.0.0.
