@@ -129,8 +129,26 @@ export function apiUrl<K extends RouteKey>(key: K, ...args: ArgsTuple<UrlArgs<K>
   return raw.url(key, ...args);
 }
 
-export async function logIn(passphrase: string): Promise<void> {
-  session.set(await call('POST /api/login', { body: { passphrase } }));
+/** `username` only when the login screen asked for one (`username_required`); a one-person diary sends the passphrase alone. */
+export async function logIn(passphrase: string, username?: string): Promise<void> {
+  session.set(
+    await call('POST /api/login', {
+      body: username ? { username, passphrase } : { passphrase },
+    }),
+  );
+}
+
+/**
+ * The UI only hides what the server refuses (`ADMIN_ONLY`). A session without a role (an older server, a one-person fixture)
+ * counts as an administrator, so nothing disappears from a one-person diary.
+ */
+export function isAdmin(): boolean {
+  return info?.state === 'logged_in' && info.user.role !== 'member';
+}
+
+/** The login name of the person, when the server sent one. */
+export function usernameOf(): string | undefined {
+  return info?.state === 'logged_in' ? info.user.username : undefined;
 }
 
 /** Explicit logout also forgets this device's offline copies and unsaved drafts (shared devices). */

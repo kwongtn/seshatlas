@@ -40,6 +40,23 @@ const KNOWN = new Set<string>([
   'COMPUTE_TOO_LARGE',
   'COMPUTE_BUSY',
   'ADOPT_REPLACES_DOCUMENTED',
+  // MU accounts (ADR-0116). The last six are thrown by the People screen, the invitation page and the app consent page.
+  'ADMIN_ONLY',
+  'LAST_ADMIN',
+  'USERNAME_INVALID',
+  'USERNAME_TAKEN',
+  'INVITE_INVALID',
+  'MAX_USERS_REACHED',
+  'STEP_UP_REQUIRED',
+  'APP_FOREIGN_USER',
+  'QUOTA_EXCEEDED',
+  'DISK_LOW',
+  // Codes that fell to the generic text before.
+  'NOT_IMPLEMENTED',
+  'NOT_A_CLIENT',
+  'METHOD_NOT_ALLOWED',
+  'BAD_REQUEST',
+  'SETUP_REQUIRED',
 ]);
 
 export function errorCode(e: unknown): string | undefined {

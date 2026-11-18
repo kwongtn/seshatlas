@@ -83,6 +83,14 @@ export default {
   'login.failed': 'That passphrase did not work.',
   'login.show': 'Show passphrase',
   'login.hide': 'Hide passphrase',
+  // Shown only when two or more accounts can log in (`username_required`); a one-person diary never sees these.
+  'login.username': 'Username',
+  'login.leadUsername': 'Enter your username and passphrase to open your diary.',
+  'login.failedUsername': 'That username or passphrase did not work.',
+  // Profile: the login name, read only (MU.1b). Only when the server sent one.
+  'settings.profile.username': 'Username',
+  'settings.profile.usernameNote':
+    'You sign in with this username. Ask the person who runs this server to change it.',
 
   'boot.loading': 'Opening your diary…',
   'boot.failed': 'The diary could not be opened.',

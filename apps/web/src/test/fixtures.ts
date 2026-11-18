@@ -190,6 +190,19 @@ export const loggedIn: SessionInfo = {
   user: { name: 'Mei', ui_locale: 'en' },
 };
 
+/** A logged-in session of an instance with accounts (MU); `loggedIn` above stays the one-person shape without them. */
+export const loggedInAs = (username: string, role: 'admin' | 'member' = 'member'): SessionInfo => ({
+  ...loggedIn,
+  user: { name: 'Mei', ui_locale: 'en', username, role },
+});
+
+/** The login screen; `usernameRequired` is what the server says once two or more accounts can log in. */
+export const loggedOut = (usernameRequired?: boolean): SessionInfo => ({
+  state: 'logged_out',
+  csrf_token: 'csrf-test-token-0123456789',
+  ...(usernameRequired === undefined ? {} : { username_required: usernameRequired }),
+});
+
 export function settings(overrides: Partial<Settings> = {}): Settings {
   return {
     name: 'Mei',

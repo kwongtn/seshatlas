@@ -81,6 +81,28 @@ export default {
   'error.PERMISSION_REQUEST_CLOSED': 'This permission request was already answered.',
   'error.MCP_LOCKED_BY_OPERATOR':
     'The operator of this server has fixed the MCP switch with SESHATLAS_MCP_ENABLED, so it cannot be changed here.',
+  'error.ADMIN_ONLY': 'Only an administrator can do this.',
+  'error.LAST_ADMIN':
+    'There must always be one active administrator. Make someone else an administrator first.',
+  'error.USERNAME_INVALID':
+    'A username has 3 to 32 characters: a to z, 0 to 9, dot, dash and underscore.',
+  'error.USERNAME_TAKEN': 'Another account already uses this username. Choose a different one.',
+  'error.INVITE_INVALID':
+    'This invitation link is not valid. It may have been used, may have expired, or may have been withdrawn. Ask for a new one.',
+  'error.MAX_USERS_REACHED':
+    'This server already has as many people as it is set up for. The person who runs it can raise the limit.',
+  'error.STEP_UP_REQUIRED': 'Enter your passphrase again to confirm this change.',
+  'error.APP_FOREIGN_USER':
+    'This app was added by another account on this server. Add the app again from your own account.',
+  'error.QUOTA_EXCEEDED':
+    'Your attachment storage is full. Delete some attachments, or ask the person who runs this server for more room.',
+  'error.DISK_LOW':
+    'The server is almost out of disk space, so it is not taking uploads for now. The person who runs it needs to free some space.',
+  'error.NOT_IMPLEMENTED': 'This is not available yet.',
+  'error.NOT_A_CLIENT': 'This is only for people marked as clients.',
+  'error.METHOD_NOT_ALLOWED': 'This is not allowed here. Reload the page and try again.',
+  'error.BAD_REQUEST': 'The server could not read that request. Reload the page and try again.',
+  'error.SETUP_REQUIRED': 'Seshatlas is not set up yet. Reload the page to set it up.',
   'error.code': 'Code: {code}',
 
   // Components

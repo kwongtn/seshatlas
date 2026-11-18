@@ -1,30 +1,41 @@
 <script lang="ts">
-  import { isAppError } from '@seshatlas/core';
-  import { logIn } from '../api/client.svelte.js';
+  import { foldUsername, isAppError } from '@seshatlas/core';
+  import { logIn, session } from '../api/client.svelte.js';
   import Button from '../components/Button.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { errorMessage } from '../errors.js';
   import { t } from '../i18n/index.svelte.js';
   import Brand from './Brand.svelte';
 
+  // Two or more accounts can log in: ask who is coming. With one account the form is the passphrase alone.
+  const askName = $derived(
+    session.info?.state === 'logged_out' && session.info.username_required === true,
+  );
+  let username = $state('');
+  let userInput = $state<HTMLInputElement>();
   let passphrase = $state('');
   let reveal = $state(false);
   let busy = $state(false);
   let message = $state<string | undefined>();
   let input = $state<HTMLInputElement>();
 
-  $effect(() => input?.focus());
+  $effect(() => (userInput ?? input)?.focus());
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
+    const name = askName ? foldUsername(username) : '';
+    if (askName && !name) return userInput?.focus();
     if (!passphrase) return;
     busy = true;
     message = undefined;
     try {
-      await logIn(passphrase);
+      await logIn(passphrase, name);
     } catch (err) {
+      // One text for a wrong username and a wrong passphrase: it never says which.
       message =
-        isAppError(err) && err.code === 'AUTH_FAILED' ? t('login.failed') : errorMessage(err);
+        isAppError(err) && err.code === 'AUTH_FAILED'
+          ? t(askName ? 'login.failedUsername' : 'login.failed')
+          : errorMessage(err);
       passphrase = '';
       input?.focus();
     } finally {
@@ -37,7 +48,18 @@
   <form class="panel surface" onsubmit={submit} novalidate>
     <Brand size={36} />
     <h1>{t('login.title')}</h1>
-    <p class="lead">{t('login.lead')}</p>
+    <p class="lead">{askName ? t('login.leadUsername') : t('login.lead')}</p>
+    {#if askName}
+      <TextInput
+        label={t('login.username')}
+        bind:value={username}
+        bind:element={userInput}
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck={false}
+        maxlength={64}
+      />
+    {/if}
     <TextInput
       label={t('login.passphrase')}
       bind:value={passphrase}

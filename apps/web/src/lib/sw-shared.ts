@@ -14,6 +14,11 @@ export const CLEAR_CACHES = 'clear-session-caches';
 const PROFESSIONAL_UNCACHED =
   /^\/api\/(reports\/|clients\/|consent-texts$|readings\/[^/]+\/reports$|entities\/[^/]+\/(audit|subject-export)$)/;
 /**
+ * MU (ADR-0116): what carries instance data or concerns other accounts is never kept in the browser: the instance settings, the
+ * backup list, the people list with its invitations, and the person's own export and account routes (`/api/me/...`).
+ */
+const ACCOUNT_UNCACHED = /^\/api\/(instance-settings|instance|backups|people|me)(\/|$)/;
+/**
  * Authenticated GET /api paths whose answers the service worker may keep. Not the feeds, not full-size attachments, and not the Reverse
  * engineer section (`/api/rectify/`): its cases hold life events and birth data, so a copy is never kept in the browser (MRE D-OFFLINE).
  */
@@ -22,6 +27,7 @@ export const isCachedApi = (p: string): boolean =>
   !p.startsWith('/api/feeds/') &&
   !p.startsWith('/api/rectify/') &&
   !/^\/api\/attachments\/[^/]+$/.test(p) &&
-  !PROFESSIONAL_UNCACHED.test(p);
+  !PROFESSIONAL_UNCACHED.test(p) &&
+  !ACCOUNT_UNCACHED.test(p);
 /** Readings older than this are not kept offline (SPEC §14.6). */
 export const OFFLINE_DAYS = 90;

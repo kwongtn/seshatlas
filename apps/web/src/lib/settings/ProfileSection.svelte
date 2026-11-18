@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { usernameOf } from '../api/client.svelte.js';
   import Segmented from '../components/Segmented.svelte';
   import TextInput from '../components/TextInput.svelte';
   import TimeZoneField from '../components/TimeZoneField.svelte';
@@ -13,6 +14,7 @@
   const saver = sectionSave();
   const display = sectionSave();
 
+  const username = $derived(usernameOf());
   let name = $state(initial.name);
   let tz = $state(initial.tz);
   let uiLocale = $state<UiLocale>(initial.ui_locale);
@@ -63,6 +65,15 @@
     autocomplete="name"
     maxlength={100}
   />
+  {#if username}
+    <TextInput
+      label={t('settings.profile.username')}
+      hint={t('settings.profile.usernameNote')}
+      value={username}
+      readonly
+      autocomplete="off"
+    />
+  {/if}
   <TimeZoneField
     label={t('settings.profile.tz')}
     hint={t('settings.profile.tzHint')}

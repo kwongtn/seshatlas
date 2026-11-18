@@ -78,6 +78,11 @@ export default {
   'login.failed': '口令不正确。',
   'login.show': '显示口令',
   'login.hide': '隐藏口令',
+  'login.username': '用户名',
+  'login.leadUsername': '输入用户名和口令，打开你的日记。',
+  'login.failedUsername': '用户名或口令不正确。',
+  'settings.profile.username': '用户名',
+  'settings.profile.usernameNote': '你用这个用户名登录。如需更改，请联系运行这台服务器的人。',
 
   'boot.loading': '正在打开你的日记…',
   'boot.failed': '无法打开日记。',

@@ -76,6 +76,23 @@ export default {
   'error.PERMISSION_REQUEST_CLOSED': '这个权限请求已经回应过了。',
   'error.MCP_LOCKED_BY_OPERATOR':
     '这台服务器的运维人员用 SESHATLAS_MCP_ENABLED 固定了 MCP 开关，在这里无法修改。',
+  'error.ADMIN_ONLY': '只有管理员可以这样做。',
+  'error.LAST_ADMIN': '必须始终保留一位在用的管理员。请先让另一个人成为管理员。',
+  'error.USERNAME_INVALID': '用户名为 3 到 32 个字符，可以用 a 到 z、0 到 9、点、短横线和下划线。',
+  'error.USERNAME_TAKEN': '已有另一个账户使用这个用户名，请换一个。',
+  'error.INVITE_INVALID': '这个邀请链接无效。它可能已被使用、已过期，或已被撤回。请再要一个新的。',
+  'error.MAX_USERS_REACHED': '这台服务器上的人数已达到设置的上限。运行服务器的人可以提高这个上限。',
+  'error.STEP_UP_REQUIRED': '请再输入一次你的口令，以确认这项更改。',
+  'error.APP_FOREIGN_USER':
+    '这个应用是由这台服务器上的另一个账户添加的。请在你自己的账户里重新添加。',
+  'error.QUOTA_EXCEEDED':
+    '你的附件存储空间已满。请删除一些附件，或请运行这台服务器的人提供更多空间。',
+  'error.DISK_LOW': '服务器的磁盘空间快满了，暂时不接受上传。运行服务器的人需要先腾出一些空间。',
+  'error.NOT_IMPLEMENTED': '这项功能暂时还不可用。',
+  'error.NOT_A_CLIENT': '这项操作仅限已标为客户的人。',
+  'error.METHOD_NOT_ALLOWED': '这里不允许这样操作。请重新加载页面后再试。',
+  'error.BAD_REQUEST': '服务器无法读懂这个请求。请重新加载页面后再试。',
+  'error.SETUP_REQUIRED': 'Seshatlas 还没有设置。请重新加载页面来完成设置。',
   'error.code': '代码：{code}',
 
   'toast.region': '通知',
