@@ -1,7 +1,7 @@
 // Open loops and the read-only ICS feed (SPEC §8.7). Both read only open predictions of accepted,
 // non-deleted interpretations of live readings (P10).
 import { AppError, epochMs, type OpenLoopsQuery } from '@seshatlas/core';
-import { and, asc, eq, isNotNull, isNull, lte, type SQL, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, isNotNull, isNull, lte, type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { safeEqual } from '../auth/crypto.js';
 import { interpretations, predictions, readings, settings } from '../db/schema.js';
@@ -106,8 +106,8 @@ const utc = (ms: number) =>
     .replace(/\.\d{3}/, '');
 
 /**
- * The check-in feed. Event text stays generic on purpose: calendar apps sync to third parties, so
- * the journal's words stay home (P7); the event links back to the reading.
+ * The check-in feed, and since M9 the sessions. Event text stays generic on purpose: calendar apps sync to
+ * third parties, so the journal's words stay home (P7); the event links back to the reading.
  */
 export function checkinsFeed(req: Req, token: string): Response {
   const rows = req.app.db
@@ -138,6 +138,40 @@ export function checkinsFeed(req: Req, token: string): Response {
       `DESCRIPTION:${icsText(`Record what happened: ${req.origin}/readings/${p.reading_id}`)}`,
       `URL:${req.origin}/readings/${p.reading_id}`,
       'TRANSP:TRANSPARENT',
+      'END:VEVENT',
+    );
+  }
+  // M9 6.1: one event per live session from a week ago on. Nothing of it leaves but the time, the length and a
+  // link back (no name, question, fee or summary: calendar apps sync to third parties, P7).
+  const sessions = req.app.db
+    .select({
+      id: readings.id,
+      ms: readings.occurred_ms,
+      session: readings.session,
+      updated_at: readings.updated_at,
+    })
+    .from(readings)
+    .where(
+      and(
+        eq(readings.user_id, owner.user_id),
+        eq(readings.kind, 'session'),
+        isNull(readings.deleted_at),
+        gte(readings.occurred_ms, req.app.clock() - WEEK_MS),
+      ),
+    )
+    .orderBy(asc(readings.occurred_ms), asc(readings.id))
+    .all();
+  for (const s of sessions) {
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${s.id}@seshatlas-session`,
+      `DTSTAMP:${utc(epochMs(s.updated_at))}`,
+      `DTSTART:${utc(s.ms)}`,
+      `DTEND:${utc(s.ms + (s.session?.duration_min ?? 30) * 60_000)}`,
+      `SUMMARY:${icsText('Seshatlas session')}`,
+      `DESCRIPTION:${icsText(`Open the session: ${req.origin}/readings/${s.id}`)}`,
+      `URL:${req.origin}/readings/${s.id}`,
+      'TRANSP:OPAQUE',
       'END:VEVENT',
     );
   }

@@ -273,7 +273,7 @@ function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPla
     method_pack: draft.method_pack,
     mentions: draft.mentions,
     privacy: draft.privacy,
-    session: null,
+    session: draft.session,
   };
   db.insert(readings).values(values).onConflictDoUpdate({ target: readings.id, set: values }).run();
   db.delete(placements).where(eq(placements.reading_id, base.id)).run();
@@ -431,6 +431,40 @@ function referencedMentions(
   return mentions;
 }
 
+/**
+ * M9 D9: a session needs a client (an entity with `is_client`) as its querent. Checked on create, and on a patch
+ * only when the kind becomes `session` or the querent changes: a purged client leaves an anonymous querent behind,
+ * and that session stays editable. Runs after `referencedMentions`, so an unknown entity answers REFERENCE_INVALID.
+ */
+function assertSessionClient(
+  app: AppContext,
+  userId: string,
+  draft: ReadingDraft,
+  current?: Reading,
+): void {
+  if (draft.kind !== 'session') return;
+  if (current?.kind === 'session' && querentKey(current.querent) === querentKey(draft.querent))
+    return;
+  const q = draft.querent;
+  const isClient =
+    q.type === 'entity' &&
+    app.db
+      .select({ id: entities.id })
+      .from(entities)
+      .where(and(eq(entities.id, q.id), eq(entities.user_id, userId), eq(entities.is_client, true)))
+      .get() !== undefined;
+  if (!isClient)
+    throw new AppError('SESSION_CLIENT_REQUIRED', {
+      errors: [
+        {
+          code: 'SESSION_CLIENT_REQUIRED',
+          detail: 'The querent of a session must be a client',
+          pointer: '/body/querent',
+        },
+      ],
+    });
+}
+
 const providerInput = (d: Pick<ReadingDraft, 'occurred_at' | 'tz' | 'location'>) => ({
   occurred_at: d.occurred_at,
   tz: d.tz,
@@ -447,6 +481,7 @@ export async function createReading(
     mentions: referencedMentions(app, userId, input),
     method_pack: methodPackToStore(app, userId, input),
   };
+  assertSessionClient(app, userId, draft);
   const derived = checkReading(app, draft);
   const id = newId();
   const { snapshots } = await freshSnapshots(
@@ -498,6 +533,7 @@ export async function patchReading(
     mentions: referencedMentions(app, userId, merged.data, current),
     method_pack: methodPackToStore(app, userId, merged.data, current),
   };
+  assertSessionClient(app, userId, draft, current);
   const known = new Set(current.placements.map((p) => p.id));
   const unknown = draft.placements.flatMap((p, i) => (p.id && !known.has(p.id) ? [i] : []));
   if (unknown.length)

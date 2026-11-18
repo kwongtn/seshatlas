@@ -107,6 +107,13 @@ function packBase(
 
 const deckLocale = (d: LoadedDeck) => d.manifest.default_locale ?? d.manifest.locales[0] ?? 'en';
 
+/**
+ * May a report show this deck's card images (M9 D12)? The manifest says so when it can; without it a built-in
+ * deck does, and an imported or user deck does not (the same "no" as `images_in_bundle`, SPEC 6.1).
+ */
+export const imagesInReport = (row: Installed<LoadedDeck>): boolean =>
+  row.loaded.manifest.export_policy?.images_in_report ?? row.source === 'builtin';
+
 export function deckSummary(
   row: Installed<LoadedDeck>,
   reg: PackRegistry,
@@ -126,6 +133,7 @@ export function deckSummary(
     orientation_type: m.orientation_model.type,
     share_pack: m.export_policy?.share_pack ?? true,
     images_in_bundle: m.export_policy?.images_in_bundle ?? false,
+    images_in_report: imagesInReport(row),
     back_image_url: d.back ? buildPath('/api/decks/:ref/back-image', enc(ref)) : null,
     locales: m.locales,
   };

@@ -53,6 +53,8 @@ export const DeckSummary = z.object({
   orientation_type: OrientationType,
   share_pack: z.boolean(),
   images_in_bundle: z.boolean(),
+  /** May a client report show the card images (M9 D12)? Always sent; optional so older copies parse. */
+  images_in_report: z.boolean().optional(),
   back_image_url: z.string().nullable(),
   /** Locales the deck has text in (the card-language select offers them). */
   locales: z.array(Locale).default([]),
