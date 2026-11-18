@@ -23,6 +23,8 @@
   import { formatWhen, i18n, t } from '../i18n/index.svelte.js';
   import { destinationLabel, isToolCall } from '../llm/labels.js';
   import Markdown from '../llm/Markdown.svelte';
+  import ClientAuditCard from '../professional/lifecycle/ClientAuditCard.svelte';
+  import SubjectAccessCard from '../professional/lifecycle/SubjectAccessCard.svelte';
   import ReadingRow from '../reading/ReadingRow.svelte';
   import Provenance from '../rectify/adopt/Provenance.svelte';
   import { settings } from '../settings.svelte.js';
@@ -243,6 +245,11 @@
 
     <ExportsCard {entity} consent={d.consent} {tz} readonly={trashed} onrecorded={detail.retry} />
 
+    {#if entity.is_client}
+      <ClientAuditCard {id} {tz} />
+      <SubjectAccessCard {id} name={entity.name} {trashed} ontrash={trash} onpurge={() => (purgeOpen = true)} />
+    {/if}
+
     <StoryList entityId={id} stories={d.stories} {tz} readonly={trashed} onchange={detail.retry} />
 
     <section aria-labelledby="h-readings">
@@ -344,6 +351,7 @@
       bind:open={purgeOpen}
       {id}
       name={entity.name}
+      client={entity.is_client}
       ongone={() => (gone = true)}
       onrestored={detail.retry}
       onclose={() => {

@@ -15,6 +15,7 @@
   import ConsentBadge from '#lib/entities/ConsentBadge.svelte';
   import { professionalOn } from '#lib/entities/entity.js';
   import { t } from '#lib/i18n/index.svelte.js';
+  import RetentionBanner from '#lib/professional/lifecycle/RetentionBanner.svelte';
   import { settings } from '#lib/settings.svelte.js';
   import { resolve } from '$app/paths';
 
@@ -111,6 +112,7 @@
       {/snippet}
     </EmptyState>
   {:else}
+    <RetentionBanner />
     <h2 id="h-clients" class="visually-hidden">{t('professional.clients.results')}</h2>
     <span class="visually-hidden" role="status">{t('professional.clients.count', { count: items.length })}</span>
     <ul class="rows" aria-labelledby="h-clients">

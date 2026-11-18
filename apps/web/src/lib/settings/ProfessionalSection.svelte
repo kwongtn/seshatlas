@@ -12,6 +12,7 @@
   import TextArea from '../components/TextArea.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { t } from '../i18n/index.svelte.js';
+  import RetentionBanner from '../professional/lifecycle/RetentionBanner.svelte';
   import SettingsSection from './SettingsSection.svelte';
   import { focusNear, loadedSettings, sectionSave } from './save.svelte.js';
 
@@ -206,6 +207,7 @@
     hint={t('professionalSettings.enabledHint')}
     bind:checked={enabled}
   />
+  {#if enabled}<RetentionBanner />{/if}
   <TextInput
     label={t('professionalSettings.practitioner')}
     hint={t('professionalSettings.practitionerHint')}
