@@ -156,6 +156,7 @@ export const rectifyRoutes = {
     summary:
       'UTC offsets in force for one IANA zone over a date range, from this server (one data set for both runners).',
     ...read,
+    access: 'shared',
     query: TzSegmentsQuery,
     response: TzSegmentsView,
   },

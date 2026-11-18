@@ -12,10 +12,23 @@ export type RouteKeyPattern = `${HttpMethod} /api/${string}`;
  */
 export type AuthMode = 'public' | 'session' | 'feed_token';
 
+/**
+ * Whose data a `session` route may touch (MU contract section 3.1, ADR-0116). It is `access`, not `scope`, because
+ * `scope` already means an OAuth grant scope.
+ * - `own` (the default, never written out): the caller's own rows; a foreign id answers the same 404 as an unknown id.
+ * - `admin`: an instance-level route (backups, the mirror's writer, pack import, the instance MCP switch). The
+ *   dispatcher enforces it from MU.1; until then it is declared and read by tests only.
+ * - `shared`: the handler reads no user-owned row at all (no `uid(req)`): global pack files, the ephemeris, calendars.
+ *   A catalog route that merges the caller's locale or personal names stays `own`, so the cross-user matrix attacks it.
+ */
+export type RouteAccess = 'own' | 'admin' | 'shared';
+
 export interface RouteSpec {
   /** One line for docs and the OpenAPI export. */
   readonly summary: string;
   readonly auth: AuthMode;
+  /** Only the exceptions are declared: `session` routes default to `own`; see {@link accessOf}. */
+  readonly access?: RouteAccess;
   /** State-changing routes need the CSRF header plus a same-origin `Origin`/`Sec-Fetch-Site`. */
   readonly csrf: boolean;
   /** Path parameters, already percent-decoded. Keys equal the `:names` in the path. */
@@ -32,6 +45,15 @@ export interface RouteSpec {
   readonly status?: 200 | 201;
   /** Route-specific codes, beyond the ones any route may return (see COMMON_ERRORS). */
   readonly errors?: readonly ErrorCode[];
+}
+
+/** A route's effective access: `public` and `feed_token` routes are exempt from the per-user rules. */
+export type EffectiveAccess = RouteAccess | 'public' | 'feed';
+
+export function accessOf(spec: Pick<RouteSpec, 'auth' | 'access'>): EffectiveAccess {
+  if (spec.auth === 'public') return 'public';
+  if (spec.auth === 'feed_token') return 'feed';
+  return spec.access ?? 'own';
 }
 
 /** Codes any route may return. */

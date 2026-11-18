@@ -49,6 +49,7 @@ export const mcpRoutes = {
     summary:
       'Switch MCP on or off (off by default). Read per request, audited. 409 while the operator set SESHATLAS_MCP_ENABLED.',
     ...write,
+    access: 'admin',
     body: SetMcpEnabled,
     response: McpStatus,
     errors: ['MCP_LOCKED_BY_OPERATOR'],

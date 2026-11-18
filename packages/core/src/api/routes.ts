@@ -237,6 +237,7 @@ export const routes = {
     summary:
       'The ephemeris behind the western chart: backend, Swiss Ephemeris version, whether houses are available, and the optional data files found at boot.',
     ...read,
+    access: 'shared',
     response: EphemerisStatus,
   },
   'POST /api/settings/ics-feed': {
@@ -273,6 +274,7 @@ export const routes = {
   'GET /api/decks/:ref/cards/:card_key/image': {
     summary: 'Card image (re-encoded; atlas slices served as single images).',
     ...read,
+    access: 'shared',
     params: z.strictObject({ ref: PackIdOrRef, card_key: CardKey }),
     query: ImageQuery,
     response: Binary,
@@ -281,6 +283,7 @@ export const routes = {
   'GET /api/decks/:ref/back-image': {
     summary: 'Card back image.',
     ...read,
+    access: 'shared',
     params: ByRef,
     query: ImageQuery,
     response: Binary,
@@ -326,6 +329,7 @@ export const routes = {
     summary:
       'The validated terms file of one guide in one locale, as installed. ETag per pack and version.',
     ...read,
+    access: 'shared',
     params: GuideFileParams,
     response: GuideTermsView,
   },
@@ -333,12 +337,14 @@ export const routes = {
     summary:
       'The validated background file of one guide in one locale, as installed. ETag per pack and version.',
     ...read,
+    access: 'shared',
     params: GuideFileParams,
     response: GuideBackgroundView,
   },
   'POST /api/packs/import': {
     summary: 'Upload a pack zip: validate, then install atomically.',
     ...write,
+    access: 'admin',
     body: PackImportBody,
     bodyType: 'multipart',
     response: PackImportResult,
@@ -889,6 +895,7 @@ export const routes = {
   'POST /api/mirror/export': {
     summary: 'Write the plain-file mirror under the data dir.',
     ...write,
+    access: 'admin',
     response: MirrorExportResult,
   },
 
@@ -897,11 +904,13 @@ export const routes = {
     summary:
       'Backup schedule, the last backup and mirror runs, and the archives in the backups folder.',
     ...read,
+    access: 'admin',
     response: BackupStatus,
   },
   'POST /api/backups/run': {
     summary: 'Write a backup now (and keep only the newest N).',
     ...write,
+    access: 'admin',
     response: BackupRunResult,
     status: 201,
     errors: ['JOB_RUNNING', 'BACKUP_FAILED'],
@@ -937,6 +946,7 @@ export const routes = {
   'GET /api/birth/lunar-to-solar': {
     summary: 'Dry run: the 公历 day of a 农历 date (found: false for a day the calendar lacks).',
     ...read,
+    access: 'shared',
     query: LunarToSolarQuery,
     response: LunarToSolar,
   },
