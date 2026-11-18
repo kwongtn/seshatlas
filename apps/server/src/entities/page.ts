@@ -94,6 +94,7 @@ function related(db: Exec, id: string): EntityDetail['related'] {
     .all();
   const other = (r: (typeof rows)[number]) => (r.source === id ? r.target : r.source);
   const ids = [...new Set(rows.map(other))];
+  // scope: ids are the link targets of an entity the caller owns
   const live = new Map(
     ids.length
       ? db
@@ -119,12 +120,15 @@ function related(db: Exec, id: string): EntityDetail['related'] {
   });
 }
 
-function leftSystem(db: Exec, id: string): EntityDetail['left_system'] {
+function leftSystem(db: Exec, userId: string, id: string): EntityDetail['left_system'] {
   const exports = db
     .select()
     .from(exportRecords)
     .where(
-      sql`EXISTS (SELECT 1 FROM json_each(${exportRecords.entity_ids}) j WHERE j.value = ${id})`,
+      and(
+        eq(exportRecords.user_id, userId),
+        sql`EXISTS (SELECT 1 FROM json_each(${exportRecords.entity_ids}) j WHERE j.value = ${id})`,
+      ),
     )
     .orderBy(desc(exportRecords.created_at), desc(exportRecords.id))
     .limit(EXPORTS_SHOWN)
@@ -135,6 +139,7 @@ function leftSystem(db: Exec, id: string): EntityDetail['left_system'] {
     .from(auditEvents)
     .where(
       and(
+        eq(auditEvents.user_id, userId),
         eq(auditEvents.action, 'entity.export'),
         eq(auditEvents.target_type, 'entity'),
         eq(auditEvents.target_id, id),
@@ -204,6 +209,6 @@ export async function entityDetail(
     related: related(db, row.id),
     derived_charts,
     chart_states,
-    left_system: leftSystem(db, row.id),
+    left_system: leftSystem(db, userId, row.id),
   };
 }

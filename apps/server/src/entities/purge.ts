@@ -419,6 +419,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
   const n = (t: typeof entityStories | typeof consentRecords) =>
     db.select({ n: count() }).from(t).where(eq(t.entity_id, id)).get()?.n ?? 0;
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, id));
+  // scope: owner_id is the entity ownEntity returned for the caller
   out.files = db
     .select({ sha: attachments.sha256, ext: attachments.ext })
     .from(attachments)
@@ -477,6 +478,7 @@ export async function purgeEntity(
   const now = serverNow(app);
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, row.id));
   app.db.transaction((tx) => {
+    // scope: by id; plan() selected these rows with user_id above
     for (const r of p.readings) tx.update(readings).set(r.set).where(eq(readings.id, r.id)).run();
     for (const x of p.notes)
       tx.update(placements).set({ note: x.note }).where(eq(placements.id, x.id)).run();
@@ -494,8 +496,10 @@ export async function purgeEntity(
       tx.update(predictions).set({ text: x.text }).where(eq(predictions.id, x.id)).run();
     for (const x of p.followups)
       tx.update(followups).set({ text: x.text }).where(eq(followups.id, x.id)).run();
+    // scope: by id; plan() selected these captions with attachments.user_id above
     for (const x of p.captions)
       tx.update(attachments).set({ caption: x.caption }).where(eq(attachments.id, x.id)).run();
+    // scope: by id; plan() selected these entities with entities.user_id above
     for (const x of p.entities)
       tx.update(entities)
         .set({
@@ -505,6 +509,7 @@ export async function purgeEntity(
         })
         .where(eq(entities.id, x.id))
         .run();
+    // scope: by id; plan() selected these reports with reports.user_id above
     for (const x of p.reports)
       tx.update(reports)
         .set({ title: x.content.title, content: x.content })
@@ -526,10 +531,12 @@ export async function purgeEntity(
     // The id leaves the export records too: a record naming "entities in this bundle" must not outlive them.
     tx.run(sql`UPDATE export_records
       SET entity_ids = (SELECT json_group_array(j.value) FROM json_each(export_records.entity_ids) j WHERE j.value <> ${row.id})
-      WHERE EXISTS (SELECT 1 FROM json_each(export_records.entity_ids) j WHERE j.value = ${row.id})`);
+      WHERE user_id = ${row.user_id}
+        AND EXISTS (SELECT 1 FROM json_each(export_records.entity_ids) j WHERE j.value = ${row.id})`);
     tx.delete(readingMentions).where(eq(readingMentions.entity_id, row.id)).run();
     deleteSnapshots(tx, { type: 'entity', id: row.id });
     clearChartCache(); // computed charts kept in memory hold the birth data too (ADR-0047)
+    // scope: owner_id is the entity ownEntity returned for the caller
     tx.delete(attachments).where(owned).run();
     tx.delete(reports)
       .where(and(eq(reports.entity_id, row.id), eq(reports.user_id, row.user_id)))
@@ -537,6 +544,7 @@ export async function purgeEntity(
     applyCasePurge(tx, p.cases); // before the row goes, so the link is cut by us and not only by ON DELETE SET NULL
     tx.run(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`); // rowid = entities.seq
     // Stories, aliases, links (both directions) and consent records go with the row (ON DELETE CASCADE).
+    // scope: by id of the entity ownEntity returned for the caller
     tx.delete(entities)
       .where(and(eq(entities.id, row.id), isNotNull(entities.deleted_at)))
       .run();
