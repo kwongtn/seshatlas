@@ -55,13 +55,79 @@ const CONSENT_CHANNELS = [
 ] as const satisfies readonly ConsentChannel[];
 const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
 
-export const users = sqliteTable('users', {
+export const ROLES = ['admin', 'member'] as const;
+export const ACCOUNT_STATUSES = ['active', 'disabled'] as const;
+
+export const users = sqliteTable(
+  'users',
+  {
+    id: text('id').primaryKey(),
+    /** Argon2id PHC string; null after a mirror import until setup sets a passphrase. */
+    passphrase_hash: text('passphrase_hash'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+    /** MU.1 (ADR-0116): the login name as written, lower case `a-z0-9._-`, 3-32. Null only until the boot step fills it. */
+    username: text('username'),
+    /** The folded form (`foldUsername`), unique: uniqueness is enforced in TypeScript-folded form, never with COLLATE. */
+    username_key: text('username_key'),
+    /** Read from the database on every request, never from the cookie. */
+    role: text('role', { enum: ROLES }).notNull().default('member'),
+    status: text('status', { enum: ACCOUNT_STATUSES }).notNull().default('active'),
+    last_login_ms: integer('last_login_ms'),
+    /** Attachment bytes this account may hold; null = the instance default (MU.5). */
+    quota_bytes: integer('quota_bytes'),
+  },
+  (t) => [uniqueIndex('users_username_key').on(t.username_key)],
+);
+
+/** The instance's own settings (MU.1, ADR-0116): one row, id `instance`. The row may be absent: readers fall back to the defaults. */
+export const instanceSettings = sqliteTable('instance_settings', {
   id: text('id').primaryKey(),
-  /** Argon2id PHC string; null after a mirror import until setup sets a passphrase. */
-  passphrase_hash: text('passphrase_hash'),
-  created_at: text('created_at').notNull(),
+  backup_enabled: bool('backup_enabled').notNull().default(true),
+  backup_time: text('backup_time').notNull().default('03:30'),
+  backup_keep: integer('backup_keep').notNull().default(7),
+  default_tz: text('default_tz').notNull(),
+  default_locale: text('default_locale', { enum: ['en', 'zh-CN', 'zh-TW'] })
+    .notNull()
+    .default('en'),
+  /** Null = no default quota (MU.5). */
+  default_quota_bytes: integer('default_quota_bytes'),
+  /** Null = follow the operator's `SESHATLAS_MCP_ENABLED` (MU.3). */
+  mcp_available: bool('mcp_available'),
   updated_at: text('updated_at').notNull(),
 });
+
+/** Invitations (MU.2 writes them): only the SHA-256 of the token is stored. */
+export const invites = sqliteTable(
+  'invites',
+  {
+    id: text('id').primaryKey(),
+    token_hash: text('token_hash').notNull().unique(),
+    role: text('role', { enum: ROLES }).notNull(),
+    created_by: text('created_by')
+      .notNull()
+      .references(() => users.id),
+    created_at: text('created_at').notNull(),
+    expires_ms: integer('expires_ms').notNull(),
+    used_at: text('used_at'),
+    used_by: text('used_by'),
+    revoked_at: text('revoked_at'),
+  },
+  (t) => [index('invites_created_by').on(t.created_by)],
+);
+
+/** The OIDC seam (ADR-0116): created empty, nothing reads or writes it yet. */
+export const identities = sqliteTable(
+  'identities',
+  {
+    user_id: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    subject: text('subject').notNull(),
+  },
+  (t) => [uniqueIndex('identities_provider_subject').on(t.provider, t.subject)],
+);
 
 export const settings = sqliteTable('settings', {
   user_id: text('user_id')
@@ -460,6 +526,8 @@ export const tombstones = sqliteTable(
     record_type: text('record_type').notNull(),
     record_id: text('record_id').notNull(),
     purged_at: text('purged_at').notNull(),
+    /** Whose record was purged (MU.1; null on rows written before it and until MU.5 fills it). No FK: a purged user's rows stay. */
+    user_id: text('user_id'),
   },
   (t) => [index('tombstones_record').on(t.record_type, t.record_id)],
 );

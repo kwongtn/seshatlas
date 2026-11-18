@@ -145,7 +145,13 @@ export const readingHandlers = {
         .where(and(eq(readings.id, row.id), isNotNull(readings.deleted_at)))
         .run();
       tx.insert(tombstones)
-        .values({ id: newId(), record_type: 'reading', record_id: row.id, purged_at: now })
+        .values({
+          id: newId(),
+          record_type: 'reading',
+          record_id: row.id,
+          purged_at: now,
+          user_id: row.user_id,
+        })
         .run();
       tx.insert(auditEvents)
         .values({

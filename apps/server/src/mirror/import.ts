@@ -699,7 +699,10 @@ function writeRows(
         .run();
     // scope: single-user assumption, MU.5: audit rows keep the user_id of records.yaml; import --as sets it
     for (const a of records.audit_events) tx.insert(auditEvents).values(a).run();
-    for (const t of index.tombstones) tx.insert(tombstones).values(t).run();
+    for (const t of index.tombstones)
+      tx.insert(tombstones)
+        .values({ ...t, user_id: prefs.user?.id ?? null })
+        .run();
     for (const p of index.packs) {
       const at = p.ref.lastIndexOf('@');
       tx.update(packs)

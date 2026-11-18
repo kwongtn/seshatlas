@@ -373,11 +373,13 @@ function render(app: AppContext, exportedAt: string): Rendered {
       path,
     };
   });
+  // scope: single-user assumption, MU.5: the mirror lists every tombstone (the file keeps its four columns, not user_id)
   const tombstoneRows = db
     .select()
     .from(tombstones)
     .orderBy(asc(tombstones.purged_at), asc(tombstones.id))
-    .all();
+    .all()
+    .map(({ user_id: _owner, ...t }) => t);
   const counts = {
     readings: journal.readings,
     entities: docs.length,

@@ -551,7 +551,13 @@ export async function purgeEntity(
     for (const e of p.reindexEntities) reindexEntity(tx, e);
     for (const readingId of p.reindexReadings) reindexReading(app, tx, readingId);
     tx.insert(tombstones)
-      .values({ id: newId(), record_type: 'entity', record_id: row.id, purged_at: now })
+      .values({
+        id: newId(),
+        record_type: 'entity',
+        record_id: row.id,
+        purged_at: now,
+        user_id: row.user_id,
+      })
       .run();
     tx.insert(auditEvents)
       .values({

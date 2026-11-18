@@ -685,6 +685,17 @@ describe('migration 0006 on a populated database', () => {
       'ALTER TABLE consent_records DROP COLUMN text_version', // 0013
       'ALTER TABLE consent_records DROP COLUMN text_hash', // 0013
       'ALTER TABLE consent_records DROP COLUMN channel', // 0013
+      'DROP TABLE invites', // 0014 (MU.1 accounts and roles)
+      'DROP TABLE identities', // 0014
+      'DROP TABLE instance_settings', // 0014
+      'DROP INDEX users_username_key', // 0014 (SQLite cannot drop an indexed column)
+      'ALTER TABLE users DROP COLUMN username', // 0014
+      'ALTER TABLE users DROP COLUMN username_key', // 0014
+      'ALTER TABLE users DROP COLUMN role', // 0014
+      'ALTER TABLE users DROP COLUMN status', // 0014
+      'ALTER TABLE users DROP COLUMN last_login_ms', // 0014
+      'ALTER TABLE users DROP COLUMN quota_bytes', // 0014
+      'ALTER TABLE tombstones DROP COLUMN user_id', // 0014
       // every record after 0005 (`when` of 0005_mcp_oauth in drizzle/meta/_journal.json): the migrator only looks at the
       // newest record, so each later migration needs its undo line above, and then they all run again
       'DELETE FROM __drizzle_migrations WHERE created_at > 1793524639829',

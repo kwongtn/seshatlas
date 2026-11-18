@@ -73,6 +73,7 @@ export const caseTrashHandlers = {
           record_type: 'rectification_case',
           record_id: row.id,
           purged_at: now,
+          user_id: row.user_id,
         })
         .run();
       const counts = { revisions: n };
