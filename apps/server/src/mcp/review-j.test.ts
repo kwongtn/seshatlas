@@ -680,6 +680,11 @@ describe('migration 0006 on a populated database', () => {
       'ALTER TABLE export_records DROP COLUMN chart_ref', // 0011 (ADR-0050)
       'DROP TABLE rectification_case_revisions', // 0012 (MRE case tables)
       'DROP TABLE rectification_cases', // 0012
+      'DROP TABLE consent_texts', // 0013 (M9 Professional)
+      'DROP TABLE reports', // 0013
+      'ALTER TABLE consent_records DROP COLUMN text_version', // 0013
+      'ALTER TABLE consent_records DROP COLUMN text_hash', // 0013
+      'ALTER TABLE consent_records DROP COLUMN channel', // 0013
       // every record after 0005 (`when` of 0005_mcp_oauth in drizzle/meta/_journal.json): the migrator only looks at the
       // newest record, so each later migration needs its undo line above, and then they all run again
       'DELETE FROM __drizzle_migrations WHERE created_at > 1793524639829',

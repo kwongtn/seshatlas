@@ -53,7 +53,11 @@ M4 (MCP and OAuth, ADR-0021, ADR-0022; routes and payloads in `docs/handoffs/ser
 | `SESHATLAS_OAUTH_LOOPBACK_ANY_PORT` | `true` | RFC 8252 section 7.3 (ADR-0035): a loopback redirect URI matches on any port; scheme, host (`localhost`, `127.0.0.1` and `[::1]` are three different hosts) and path stay exact, and a host that is not loopback never gets this. `false` = the registered port, exactly |
 | `SESHATLAS_MCP_ALLOWED_HOSTS` | none | extra host names accepted in `Host` at `/mcp` (public host, loopback and IP literals are always accepted) |
 
-`SESHATLAS_FIELD_KEY` (SPEC §14.8) belongs to M9 (professional) and is not read yet.
+M9 (Professional, ADR-0115; the contract is `docs/handoffs/m9-contracts.md`):
+
+| Variable | Default | Notes |
+|---|---|---|
+| `SESHATLAS_FIELD_KEY` / `_FILE` | none | 32 random bytes as base64 (`openssl rand -base64 32`); AES-256-GCM key for a client's contact (SPEC §14.4). Absent is allowed: a contact then cannot be saved (`409 FIELD_KEY_REQUIRED`) and a stored one shows as locked. A value that is not 32 bytes of base64 stops the boot, without echoing it. The key is never logged and never stored in the database, the mirror or a backup (they carry the ciphertext): **lose the key and the contacts are gone**, the rest is unaffected. See `docs/DEPLOY.md` |
 
 ## Layout
 

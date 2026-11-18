@@ -16,6 +16,7 @@ import {
   Timestamp,
 } from './common.js';
 import { PlacementRole, Privacy, ReadingKind, ReadingStatus } from './enums.js';
+import { SessionFields } from './professional.js';
 import { placementRules, Querent, Reader, type Reading, readingRules } from './reading.js';
 
 export const ReadingFilePlacement = z
@@ -60,7 +61,7 @@ export const ReadingFile = z
     /** `sha256:<hex>` of each attachment file under `attachments/` in the mirror. */
     attachments: z.array(z.string()).optional(),
     privacy: Privacy.optional(),
-    session: JsonObject.nullable().optional(),
+    session: SessionFields.nullable().optional(),
     revision: z.int().min(1),
     created_at: Timestamp.optional(),
     updated_at: Timestamp.optional(),

@@ -13,6 +13,7 @@ export const REDACT_PATHS = [
   '*.token',
   '*.csrf_token',
   '*.cookie',
+  '*.contact',
   '*.body',
   'body',
 ];

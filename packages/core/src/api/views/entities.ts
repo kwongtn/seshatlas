@@ -10,6 +10,7 @@ import {
   PrivacyClass,
 } from '../../domain/entity.js';
 import { ExportRecord, RedactionProfile } from '../../domain/export.js';
+import { ClientView, ConsentChannel } from '../../domain/professional.js';
 import { ContextSnapshot } from '../../domain/records.js';
 import { count, flag, many } from '../../domain/wire.js';
 import { Id } from '../../ids.js';
@@ -56,6 +57,12 @@ export const EntityView = z.object({
   birth_lunar: LunarDateView.nullable(),
   /** Outgoing links, in the order saved. */
   links: z.array(EntityLinkView),
+  /**
+   * M9: the client fields, decrypted for the owner; null for an entity without any. Always sent with every key of
+   * `ClientView` (the server builds a `ClientView`). Typed `partial` only so the web's create-body spread into an
+   * `EntityView` fixture (apps/web `EntityForm.svelte.test.ts`) still compiles: tighten to `ClientView` once W1 touches that test.
+   */
+  client: ClientView.partial().nullable().optional(),
   created_at: Timestamp,
   updated_at: Timestamp,
   deleted_at: Timestamp.nullable(),
@@ -124,6 +131,10 @@ export const ConsentRecordView = z.object({
   redaction_min: RedactionProfile.nullable(),
   recorded_at: Timestamp,
   note: z.string().nullable(),
+  /** M9: the consent text version and hash the consent was given against, and how. Null for a consent recorded without them. */
+  text_version: z.int().min(1).nullable().optional(),
+  text_hash: z.string().nullable().optional(),
+  channel: ConsentChannel.nullable().optional(),
   created_at: Timestamp,
 });
 
@@ -135,6 +146,10 @@ export const EntityConsentState = z.object({
   /** The least redaction any bundle including the entity gets. */
   redaction_min: RedactionProfile,
   history: z.array(ConsentRecordView),
+  /** M9: the newest consent text version (null while none is written). Always sent; optional so older fixtures parse. */
+  current_text_version: z.int().min(1).nullable().optional(),
+  /** M9: the current consent cites an older text version than `current_text_version` (D8: it still counts). */
+  text_changed: z.boolean().optional(),
 });
 export type EntityConsentState = z.infer<typeof EntityConsentState>;
 

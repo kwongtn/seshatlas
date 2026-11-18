@@ -15,6 +15,7 @@ export * from './views/llm.js';
 export * from './views/mcp.js';
 export * from './views/ops.js';
 export * from './views/packs.js';
+export * from './views/professional.js';
 export * from './views/readings.js';
 export * from './views/session.js';
 export * from './views/stats.js';

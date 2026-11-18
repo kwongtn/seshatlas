@@ -182,3 +182,14 @@ that is not a number in range (or not `true`/`false`/`1`/`0`) stops the server a
 | `SESHATLAS_COMPUTE_SERVER_JOBS_PER_DAY` | `50` | searches one person may start per day (1 to 100000) |
 
 With the server switched off the browser runner still works; cases, packs and everything else are unaffected.
+
+## Client contacts and the field key (M9 Professional)
+
+With the professional mode on (Settings), a client's contact (phone, email) is stored encrypted (AES-256-GCM) with the key
+in `SESHATLAS_FIELD_KEY`: 32 random bytes as base64, made with `openssl rand -base64 32`. Like the other secrets it can
+come from a mounted file, `SESHATLAS_FIELD_KEY_FILE` (uid 1000 must be able to read it). Without the key the server still
+starts and reads everything else; a contact then cannot be saved (`409 FIELD_KEY_REQUIRED`) and a stored one shows as locked.
+A value that is not 32 bytes of base64 stops the server at boot, and the message never repeats it. The key is never logged
+and never stored in the database, the plain-file mirror or a backup; they carry the encrypted text. Keep a copy of the key
+apart from the backups: **if you lose it, the contacts are lost for good**, and nothing else is affected. Changing the key
+locks every stored contact (it is not re-encrypted for you), so change it only after exporting what you need.

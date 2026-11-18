@@ -7,6 +7,7 @@ export * from './filter.js';
 export * from './interpretation.js';
 export * from './orientation-model.js';
 export * from './prediction.js';
+export * from './professional.js';
 export * from './reading.js';
 export * from './reading-file.js';
 export * from './records.js';

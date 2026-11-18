@@ -42,12 +42,39 @@ export const ERRORS = {
     "This person's birth data is documented. Confirm the replacement by typing.",
   ],
   SESSION_CURRENT: [409, 'This is the session you are using; log out instead.'],
+  // M9 Professional (docs/handoffs/m9-contracts.md section 3). SESSION_FIELDS_REQUIRED, SESSION_ONLY and
+  // DISCLAIMER_DUPLICATE are schema-level rules: they arrive as VALIDATION_FAILED findings, not as codes of their own.
+  FIELD_KEY_REQUIRED: [
+    409,
+    'Set SESHATLAS_FIELD_KEY on the server before saving a client contact; it is never stored in plain text.',
+  ],
+  CLIENT_DATA_PRESENT: [
+    409,
+    'This person still has client details. Clear them (send client: null) before removing the client flag.',
+  ],
+  CONSENT_TEXT_UNCHANGED: [409, 'This is the same text as the newest consent text.'],
+  NOT_A_CLIENT: [409, 'This is only for people marked as clients.'],
   PAYLOAD_TOO_LARGE: [413, 'The upload is too large.'],
   UNSUPPORTED_MEDIA_TYPE: [415, 'This file type is not supported.'],
   VALIDATION_FAILED: [422, 'The request did not pass validation.'],
   READING_INVALID: [422, 'The reading does not fit its method, deck or spread.'],
   REFERENCE_INVALID: [422, 'A referenced record does not exist or belongs to another record.'],
   PURGE_CONFIRMATION_MISMATCH: [422, 'The confirmation text does not match.'],
+  CLIENT_REQUIRED: [422, 'Client details can only be saved for a person marked as a client.'],
+  SESSION_CLIENT_REQUIRED: [422, 'A session needs a client as its querent.'],
+  CONSENT_TEXT_REQUIRED: [
+    422,
+    'Choose the consent text version and how the consent was given to record this consent.',
+  ],
+  REPORT_NOT_SESSION: [422, 'Reports are made for sessions only.'],
+  REPORT_NOTHING_SELECTED: [
+    422,
+    'The report would be empty: add a summary or tick an interpretation.',
+  ],
+  INTERPRETATION_NOT_ACCEPTED: [
+    422,
+    'Only accepted interpretations of this reading can go into a report.',
+  ],
   PACK_INVALID: [422, 'The pack did not pass validation.'],
   COMPUTE_TOO_LARGE: [
     422,
@@ -57,6 +84,7 @@ export const ERRORS = {
   COMPUTE_BUSY: [429, 'The server is busy with another search. Try again in a moment.'],
   INTERNAL: [500, 'Something went wrong on the server.'],
   BACKUP_FAILED: [500, 'The backup could not be written.'],
+  NOT_IMPLEMENTED: [501, 'This is not implemented yet.'],
   // Raised by the API client, never sent by the server.
   RESPONSE_INVALID: [502, 'The server sent a response this app does not understand.'],
   NETWORK_ERROR: [503, 'The server could not be reached.'],

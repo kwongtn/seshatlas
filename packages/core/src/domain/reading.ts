@@ -21,6 +21,7 @@ import {
   Timestamp,
 } from './common.js';
 import { PlacementRole, Privacy, ReadingKind, ReadingStatus } from './enums.js';
+import { SessionFields } from './professional.js';
 import { ContextSnapshot } from './records.js';
 
 const Self = z.strictObject({ type: z.literal('self') });
@@ -62,6 +63,7 @@ export function placementRules(p: PlacementLike, ctx: z.RefinementCtx): void {
 
 interface ReadingLike {
   kind: string;
+  session?: unknown;
   question?: string | undefined;
   occurred_at: string;
   tz: string;
@@ -81,6 +83,12 @@ export function readingRules(r: ReadingLike, ctx: z.RefinementCtx): void {
       'question',
     ]);
   checkOffset(ctx, r.occurred_at, r.tz, ['occurred_at']);
+  // M9: `session` goes with `kind: session` and with nothing else. Whether the querent is a client needs the database.
+  const hasSession = r.session !== undefined && r.session !== null;
+  if (r.kind === 'session' && !hasSession)
+    ruleIssue(ctx, 'SESSION_FIELDS_REQUIRED', 'A session needs its session fields', ['session']);
+  if (r.kind !== 'session' && hasSession)
+    ruleIssue(ctx, 'SESSION_ONLY', 'session fields belong to kind session', ['session']);
   const ids = new Set(r.placements.flatMap((p) => (p.id ? [p.id.toLowerCase()] : [])));
   const seenIds = new Set<string>();
   const seenSeq = new Set<number>();
@@ -183,7 +191,7 @@ export const Reading = z.object({
   attachments: z.array(Id),
   context_snapshots: z.array(ContextSnapshot),
   privacy: Privacy,
-  session: JsonObject.nullable(),
+  session: SessionFields.nullable(),
   revision: z.int().min(1),
   created_at: Timestamp,
   updated_at: Timestamp,
@@ -192,7 +200,7 @@ export const Reading = z.object({
 export type Reading = z.infer<typeof Reading>;
 
 const draftFields = {
-  kind: z.enum(['reading', 'daily_draw']), // `session` is professional (M9)
+  kind: z.enum(['reading', 'daily_draw', 'session']), // `session` is professional (M9)
   status: ReadingStatus,
   method: MethodId,
   occurred_at: Timestamp,
@@ -212,6 +220,8 @@ const draftFields = {
   mentions: z.array(Id).max(100),
   tags: TagList,
   privacy: Privacy,
+  /** Required with `kind: session`, refused otherwise (SESSION_FIELDS_REQUIRED, SESSION_ONLY). */
+  session: SessionFields.nullable(),
 };
 
 /** `POST /api/readings`. The server assigns ids, derives orientation keys and sets revision 1. */
@@ -233,6 +243,7 @@ export const CreateReading = z
     mentions: draftFields.mentions.default([]),
     tags: draftFields.tags.default([]),
     privacy: draftFields.privacy.default('private'),
+    session: draftFields.session.default(null),
   })
   .superRefine(readingRules);
 export type CreateReading = z.input<typeof CreateReading>;
@@ -319,6 +330,7 @@ export function readingToDraft(r: Reading): Omit<CreateReading, 'kind'> & { kind
     mentions: r.mentions,
     tags: r.tags,
     privacy: r.privacy,
+    session: r.session,
   };
 }
 

@@ -1,5 +1,6 @@
 // Environment configuration (SPEC §14.8). Parsed once at boot; production fails closed when a
 // secret is missing or a value is malformed. Secrets may come from `<NAME>_FILE` (mounted files).
+// Every variable is documented in the Environment table of apps/server/README.md (deployment notes: docs/DEPLOY.md).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
@@ -13,6 +14,7 @@ import {
   UiLocale,
 } from '@seshatlas/core';
 import { z } from 'zod';
+import { parseFieldKey } from './auth/field-crypto.js';
 import { parseRecipients } from './backup/age.js';
 import { type McpConfig, parseMcpConfig } from './oauth/config.js';
 
@@ -51,6 +53,11 @@ export interface Config {
   sourceUrl: string | null;
   /** Server-side compute for the Reverse engineer (`SESHATLAS_COMPUTE_SERVER_*`, MRE contract section 8). */
   compute: ComputeOperator;
+  /**
+   * The 32-byte key that encrypts a client's contact (`SESHATLAS_FIELD_KEY[_FILE]`, base64; M9, ADR-0115); null = not set.
+   * Without it a contact cannot be written (409 FIELD_KEY_REQUIRED) and a stored one shows as locked. Never logged.
+   */
+  fieldKey: Buffer | null;
 }
 
 export class ConfigError extends Error {
@@ -187,6 +194,14 @@ export function loadConfig(env: Source = process.env): Config {
   const sourceUrl =
     check('SESHATLAS_SOURCE_URL', SourceUrl, env.SESHATLAS_SOURCE_URL?.trim(), '') || null;
 
+  const rawFieldKey = secret(env, 'SESHATLAS_FIELD_KEY');
+  let fieldKey: Buffer | null = null;
+  try {
+    fieldKey = parseFieldKey(rawFieldKey);
+  } catch (e) {
+    problems.push(`SESHATLAS_FIELD_KEY: ${(e as Error).message}`);
+  }
+
   const mcp = parseMcpConfig(env, problems);
 
   const d = DEFAULT_COMPUTE_OPERATOR;
@@ -242,5 +257,6 @@ export function loadConfig(env: Source = process.env): Config {
     backupAgeRecipients,
     sourceUrl,
     compute,
+    fieldKey,
   };
 }

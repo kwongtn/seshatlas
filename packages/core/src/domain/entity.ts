@@ -6,7 +6,6 @@ import {
   checkOffset,
   IanaTz,
   IsoDate,
-  JsonObject,
   Location,
   Markdown,
   ruleIssue,
@@ -14,6 +13,7 @@ import {
   Timestamp,
 } from './common.js';
 import { RedactionProfile } from './export.js';
+import { ClientStored, ClientWrite, ConsentChannel } from './professional.js';
 import { ContextSnapshot } from './records.js';
 
 export const EntityType = z.enum([
@@ -80,7 +80,7 @@ export const Entity = z.strictObject({
   birth: EntityBirth.nullable().optional(),
   stories: z.array(EntityStory).optional(),
   links: z.array(EntityLink).optional(),
-  client: JsonObject.nullable().optional(),
+  client: ClientStored.nullable().optional(),
   derived_charts: z.array(ContextSnapshot).optional(),
   created_at: Timestamp.optional(),
   updated_at: Timestamp.optional(),
@@ -171,6 +171,8 @@ const entityFields = {
   is_client: z.boolean(),
   gender: Gender.nullable(),
   birth: BirthInput.nullable(),
+  /** Only while `is_client` is true (CLIENT_REQUIRED otherwise); see `ClientWrite` for the key-by-key merge. */
+  client: ClientWrite.nullable(),
 };
 
 /** `POST /api/entities`. Consent is recorded separately (`POST /api/entities/:id/consent`). */
@@ -184,6 +186,7 @@ export const CreateEntity = z.strictObject({
   is_client: entityFields.is_client.default(false),
   gender: entityFields.gender.default(null),
   birth: entityFields.birth.default(null),
+  client: entityFields.client.default(null),
 });
 export type CreateEntity = z.input<typeof CreateEntity>;
 
@@ -236,5 +239,8 @@ export const RecordConsent = z.strictObject({
   redaction_min: RedactionProfile.optional(),
   recorded_at: Timestamp.optional(),
   note: z.string().trim().min(1).max(1000).optional(),
+  /** The consent text version this consent was given against; required for a client who agrees to LLM export while `professional.enabled` is on (D7). */
+  text_version: z.int().min(1).optional(),
+  channel: ConsentChannel.optional(),
 });
 export type RecordConsent = z.input<typeof RecordConsent>;

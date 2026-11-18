@@ -7,6 +7,7 @@ import { ComputePerson } from '../rectify/types.js';
 import { IanaTz, Locale, PackId, TemplateId, Timestamp } from './common.js';
 import { RedactionProfile } from './export.js';
 import { ReadingFilter } from './filter.js';
+import { ProfessionalSettings } from './professional.js';
 
 /**
  * UI locales (content locales are any BCP 47 tag). `zh-TW` (Traditional, Taiwan usage) was added by the
@@ -329,6 +330,11 @@ const settingsFields = {
    * only effective while the operator allows it (`SESHATLAS_COMPUTE_SERVER_ENABLED`). Only the person sets it.
    */
   compute: ComputePerson.optional(),
+  /**
+   * M9 Professional (ADR-0115): the switch, the practitioner's name and the disclaimers library. Absent means
+   * `DEFAULT_PROFESSIONAL` (off), so old documents and clients are unchanged (the same trick as `compute`).
+   */
+  professional: ProfessionalSettings.optional(),
 };
 
 /** `PUT /api/settings` (whole document). */

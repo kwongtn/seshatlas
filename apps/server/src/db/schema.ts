@@ -12,6 +12,8 @@ import type {
   CaseSettings,
   CaseSummaryCache,
   ChartRef,
+  ClientStored,
+  ConsentChannel,
   ContextSnapshot,
   EntityBirth,
   EntityConsent,
@@ -27,6 +29,8 @@ import type {
   Querent,
   Reader,
   ReadingCore,
+  ReportContent,
+  SessionFields,
   SettingsInput,
   Trailer,
 } from '@seshatlas/core';
@@ -42,6 +46,13 @@ import {
 } from 'drizzle-orm/sqlite-core';
 
 const bool = (name: string) => integer(name, { mode: 'boolean' });
+const CONSENT_CHANNELS = [
+  'in_person',
+  'online',
+  'email',
+  'paper',
+  'other',
+] as const satisfies readonly ConsentChannel[];
 const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
 
 export const users = sqliteTable('users', {
@@ -197,7 +208,8 @@ export const readings = sqliteTable(
     method_pack: text('method_pack'),
     mentions: json<string[]>('mentions').notNull(),
     privacy: text('privacy', { enum: ['private', 'client', 'shareable'] }).notNull(),
-    session: json<JsonObject>('session'),
+    /** M9: the fields of a session (`kind = 'session'`); null for every other kind. */
+    session: json<SessionFields>('session'),
     revision: integer('revision').notNull(),
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
@@ -485,8 +497,8 @@ export const entities = sqliteTable(
     birth: json<EntityBirth>('birth'),
     /** The 农历 date of `birth` (entered, or derived from the solar date). */
     birth_lunar: json<LunarDate>('birth_lunar'),
-    /** Professional fields (SPEC §13, M9); unused. */
-    client: json<JsonObject>('client'),
+    /** M9 client fields (SPEC §13); `contact` is stored as `enc:v1:` ciphertext. Null for a non-client. */
+    client: json<ClientStored>('client'),
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
     deleted_at: text('deleted_at'),
@@ -558,6 +570,10 @@ export const consentRecords = sqliteTable(
     redaction_min: text('redaction_min', { enum: ['none', 'pseudonymize', 'strip'] }),
     recorded_at: text('recorded_at').notNull(),
     note: text('note'),
+    /** M9: the consent text (`consent_texts.version` and its hash) this consent was given against, and how. Null before M9. */
+    text_version: integer('text_version'),
+    text_hash: text('text_hash'),
+    channel: text('channel', { enum: CONSENT_CHANNELS }),
     created_at: text('created_at').notNull(),
   },
   (t) => [index('consent_records_entity').on(t.entity_id, t.created_at)],
@@ -843,4 +859,49 @@ export const rectificationCaseRevisions = sqliteTable(
     created_at: text('created_at').notNull(),
   },
   (t) => [uniqueIndex('rectification_case_revisions_case').on(t.case_id, t.revision)],
+);
+
+// ---- M9 Professional (docs/handoffs/m9-contracts.md section 2; migration 0013) ----
+
+/** The practitioner's consent texts: policy, immutable. A new version is a new row; none is updated or deleted. */
+export const consentTexts = sqliteTable(
+  'consent_texts',
+  {
+    id: text('id').primaryKey(),
+    user_id: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    version: integer('version').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    /** SHA-256 hex of `body`. */
+    text_hash: text('text_hash').notNull(),
+    created_at: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('consent_texts_user_version').on(t.user_id, t.version)],
+);
+
+/** A frozen report of a session (D3). `content` is the snapshot; a purge of the client deletes the rows (D10). */
+export const reports = sqliteTable(
+  'reports',
+  {
+    id: text('id').primaryKey(),
+    user_id: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    reading_id: text('reading_id')
+      .notNull()
+      .references(() => readings.id, { onDelete: 'cascade' }),
+    /** The client the report is for. Plain text, no foreign key, so a purge can still find the rows. */
+    entity_id: text('entity_id').notNull(),
+    template_version: integer('template_version').notNull(),
+    title: text('title').notNull(),
+    content: json<ReportContent>('content').notNull(),
+    created_at: text('created_at').notNull(),
+    deleted_at: text('deleted_at'),
+  },
+  (t) => [
+    index('reports_reading').on(t.user_id, t.reading_id),
+    index('reports_entity').on(t.user_id, t.entity_id),
+  ],
 );

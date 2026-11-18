@@ -40,6 +40,7 @@ import {
   PersonalTemplateInput,
 } from '../prompts/personal.js';
 import { mcpRoutes } from './routes-mcp.js';
+import { professionalRoutes } from './routes-professional.js';
 import { rectifyRoutes } from './routes-rectify.js';
 import type { RouteKeyPattern, RouteSpec } from './spec.js';
 import { AboutInfo } from './views/about.js';
@@ -211,6 +212,7 @@ export const routes = {
 
   // Settings
   'GET /api/settings': { summary: 'The user settings.', ...read, response: Settings },
+  // M9: scoped by uid (accepts `professional`)
   'PUT /api/settings': {
     summary: 'Replace the editable settings.',
     ...write,
@@ -454,13 +456,14 @@ export const routes = {
     query: ReadingListQuery,
     response: ReadingPage,
   },
+  // M9: scoped by uid (`kind: session` with `session`)
   'POST /api/readings': {
     summary: 'Record a reading the person drew. Revision 1.',
     ...write,
     body: CreateReading,
     response: ReadingDetail,
     status: 201,
-    errors: ['READING_INVALID', 'REFERENCE_INVALID'],
+    errors: ['READING_INVALID', 'REFERENCE_INVALID', 'SESSION_CLIENT_REQUIRED'],
   },
   'GET /api/readings/:id': {
     summary: 'A reading with resolved placements and its accepted interpretations.',
@@ -468,13 +471,19 @@ export const routes = {
     params: ById,
     response: ReadingDetail,
   },
+  // M9: scoped by uid (`kind: session` with `session`)
   'PATCH /api/readings/:id': {
     summary: 'Edit a reading; a core-field change creates a Revision.',
     ...write,
     params: ById,
     body: PatchReading,
     response: ReadingDetail,
-    errors: ['REVISION_CONFLICT', 'READING_INVALID', 'REFERENCE_INVALID'],
+    errors: [
+      'REVISION_CONFLICT',
+      'READING_INVALID',
+      'REFERENCE_INVALID',
+      'SESSION_CLIENT_REQUIRED',
+    ],
   },
   'DELETE /api/readings/:id': {
     summary: 'Move to the trash (soft delete).',
@@ -672,8 +681,9 @@ export const routes = {
     query: OpenLoopsQuery,
     response: OpenLoopPage,
   },
+  // M9: scoped by uid (adds one VEVENT per live session)
   'GET /api/feeds/checkins.ics': {
-    summary: 'Check-ins as an iCalendar feed (text/calendar) for calendar apps.',
+    summary: 'Check-ins and sessions as an iCalendar feed (text/calendar) for calendar apps.',
     auth: 'feed_token',
     csrf: false,
     query: IcsFeedQuery,
@@ -694,13 +704,14 @@ export const routes = {
     query: EntitySuggestQuery,
     response: z.array(EntitySuggestion),
   },
+  // M9: scoped by uid (accepts `client`)
   'POST /api/entities': {
     summary: 'Create an entity; the pseudonym is auto-assigned unless given.',
     ...write,
     body: CreateEntity,
     response: EntityView,
     status: 201,
-    errors: ['PSEUDONYM_TAKEN'],
+    errors: ['PSEUDONYM_TAKEN', 'CLIENT_REQUIRED', 'FIELD_KEY_REQUIRED'],
   },
   'GET /api/entities/:id': {
     summary:
@@ -710,13 +721,14 @@ export const routes = {
     query: EntityDetailQuery,
     response: EntityDetail,
   },
+  // M9: scoped by uid (accepts `client`)
   'PATCH /api/entities/:id': {
     summary: 'Edit an entity. Renaming does not rewrite text already written.',
     ...write,
     params: ById,
     body: PatchEntity,
     response: EntityView,
-    errors: ['PSEUDONYM_TAKEN'],
+    errors: ['PSEUDONYM_TAKEN', 'CLIENT_REQUIRED', 'CLIENT_DATA_PRESENT', 'FIELD_KEY_REQUIRED'],
   },
   'DELETE /api/entities/:id': {
     summary: 'Move to the trash (soft delete).',
@@ -790,6 +802,7 @@ export const routes = {
     response: EntityView,
     errors: ['REFERENCE_INVALID'],
   },
+  // M9: scoped by uid (cites a consent text version and a channel)
   'POST /api/entities/:id/consent': {
     summary: 'Record consent as the person stated it (adds a history row; becomes current).',
     ...write,
@@ -797,6 +810,7 @@ export const routes = {
     body: RecordConsent,
     response: EntityConsentState,
     status: 201,
+    errors: ['CONSENT_TEXT_REQUIRED'],
   },
   'POST /api/entities/:id/charts/recompute': {
     summary:
@@ -944,6 +958,7 @@ export const routes = {
   },
   ...mcpRoutes,
   ...rectifyRoutes,
+  ...professionalRoutes,
 } as const satisfies Record<RouteKeyPattern, RouteSpec>;
 
 export type Routes = typeof routes;

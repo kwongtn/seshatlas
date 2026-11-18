@@ -106,6 +106,7 @@ export function entityView(db: Exec, row: EntityRow): EntityView {
     birth: row.birth,
     birth_lunar: row.birth_lunar,
     links: links.map((l) => ({ entity_id: l.target_id, relation: l.relation, note: l.note })),
+    client: null, // M9 slice A: neutral; B1 returns the decrypted ClientView of a client
     created_at: row.created_at,
     updated_at: row.updated_at,
     deleted_at: row.deleted_at,

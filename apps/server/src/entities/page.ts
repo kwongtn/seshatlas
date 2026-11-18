@@ -63,6 +63,9 @@ export function consentState(db: Exec, row: EntityRow): EntityConsentState {
       .orderBy(desc(consentRecords.created_at), desc(consentRecords.id))
       .all()
       .map(({ entity_id: _e, ...c }) => c),
+    // M9 slice A: neutral; B1 reads the newest consent text version and compares it with the current consent
+    current_text_version: null,
+    text_changed: false,
   };
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
+import { SessionFields } from './professional.js';
 import {
   CreateReading,
   type CreateReading as CreateReadingInput,
@@ -193,7 +194,7 @@ describe('CreateReading', () => {
     ).toEqual(['invalid_format@occurred_at']);
   });
 
-  it('rejects duplicate sequences, unknown keys, derived fields and the session kind', () => {
+  it('rejects duplicate sequences, unknown keys and derived fields', () => {
     expect(
       issues(
         CreateReading.safeParse(
@@ -211,9 +212,40 @@ describe('CreateReading', () => {
     expect(issues(CreateReading.safeParse({ ...base, revision: 2 }))).toEqual([
       'unrecognized_keys@',
     ]);
+  });
+
+  it('ties `session` to the session kind (M9)', () => {
+    const session = { mode: 'in_person', duration_min: 50, fee: 80, currency: 'MYR' };
     expect(issues(CreateReading.safeParse({ ...base, kind: 'session' }))).toEqual([
-      'invalid_value@kind',
+      'SESSION_FIELDS_REQUIRED@session',
     ]);
+    expect(issues(CreateReading.safeParse({ ...base, kind: 'session', session: null }))).toEqual([
+      'SESSION_FIELDS_REQUIRED@session',
+    ]);
+    expect(issues(CreateReading.safeParse({ ...base, session }))).toEqual(['SESSION_ONLY@session']);
+    const ok = CreateReading.parse({ ...base, kind: 'session', session });
+    expect(ok.session).toEqual({
+      duration_min: 50,
+      mode: 'in_person',
+      fee: 80,
+      currency: 'MYR',
+      booking_ref: null,
+      client_visible_summary: null,
+    });
+    expect(CreateReading.parse(base).session).toBeNull();
+    // The session fields are validated where they are written.
+    expect(
+      issues(CreateReading.safeParse({ ...base, kind: 'session', session: { mode: 'phone' } })),
+    ).toEqual(['invalid_value@session.mode']);
+    expect(
+      issues(
+        CreateReading.safeParse({
+          ...base,
+          kind: 'session',
+          session: { mode: 'online', fee: 1.234 },
+        }),
+      ),
+    ).toEqual(['FEE_PRECISION@session.fee']);
   });
 
   it('normalises tags and validates querent and location', () => {
@@ -285,6 +317,22 @@ describe('PatchReading and revisions', () => {
     expect(kept.success && kept.data.placements.map((p) => p.id)).toEqual(
       stored.placements.map((p) => p.id),
     );
+  });
+
+  it('keeps `session` through a patch and re-checks it (M9)', () => {
+    const session = SessionFields.parse({ mode: 'online' });
+    const sessionReading = Reading.parse({ ...stored, kind: 'session', session });
+    const patch = (p: z.input<typeof PatchReading>) =>
+      mergeReadingPatch(sessionReading, PatchReading.parse(p));
+    const kept = patch({ expected_revision: 1, tags: ['timing'] });
+    expect(kept.success && kept.data.session).toEqual(session);
+    expect(issues(patch({ expected_revision: 1, session: null }))).toEqual([
+      'SESSION_FIELDS_REQUIRED@session',
+    ]);
+    expect(issues(patch({ expected_revision: 1, kind: 'reading' }))).toEqual([
+      'SESSION_ONLY@session',
+    ]);
+    expect(patch({ expected_revision: 1, kind: 'reading', session: null }).success).toBe(true);
   });
 
   it('detects core changes only', () => {
