@@ -1514,7 +1514,7 @@ surface. Method: read `docs/handoffs/m9-contracts.md` (sections 1, 4, 5, 7, 8, 9
 `api/routes-professional.ts`, `apps/web/src/lib/{professional,sw-shared,reading,settings}`) with the aim of breaking it, then attacked it through `app.request` on a real server (a
 second `users` row inserted by hand, a server with and without `SESHATLAS_FIELD_KEY`, hostile names and ids, byte scans of the database file, its WAL, a snapshot and a backup).
 The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they are cited below. Tests: `server/src/professional/review-g2-purge.test.ts` (2),
-`review-g2-input.test.ts` (12), `web/src/lib/sw-shared.test.ts` (+2). Decision record: none needed (no owner decision was reversed); open questions M9-13 to M9-17 go to
+`review-g2-input.test.ts` (12), `review-g2-subject.test.ts` (2), `web/src/lib/sw-shared.test.ts` (+2). Decision record: none needed (no owner decision was reversed); open questions M9-13 to M9-17 go to
 `docs/OPEN-QUESTIONS.md` through the orchestrator. SPEC.md, README.md, `schemas/`, `docs/AGENT-RULES.md` and `docs/OPEN-QUESTIONS.md` were not touched.
 
 ## Findings
@@ -1523,7 +1523,7 @@ The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they a
 | --- | --- | --- | --- | --- |
 | G1 | MEDIUM | **Purging a person left their name in M9 text that is not a reading.** The purge plan rewrote the summary, relationship and stories of OTHER entities but not another client's `intake_notes` and `referral_source` ("Sent by Lin Mei" is the typical referral), and it never touched the frozen `reports` of other clients (title, summary, ticked interpretations, follow-ups). With the scrub on, the person who asked to be erased was still named in the database file and on the print view of a report made for someone else. | fixed (the same `text()` scrub reaches both; `contact` is ciphertext and is never opened; a preview and a result carry `changes.reports`, absent when 0) | `review-g2-purge.test.ts` "G1" (2: scrub on, byte scan of file, WAL and snapshot; scrub off leaves the text as written); fails without the fix |
 | G2 | LOW | A fee typed with two decimals was refused from about 1e8 up. `FEE_PRECISION` compared `v * 100` with `Math.round(v * 100)` to 1e-6, but at 1e10 the float spacing is 2e-6: 8% of valid amounts below the 1e9 cap failed (`625682580.58`). Nothing is accepted that should not be (no false accept in 200,000 tries). | fixed (`Number(v.toFixed(2)) === v`) | `review-g2-input.test.ts` "G2" (2); the first fails with the old tolerance |
-| G3 | MEDIUM | **The subject-access zip of client X carries another client's session when X is only mentioned in it.** Contract section 7 takes every live reading "that has the client as querent or mention" through the mirror renderer. For a reading whose querent is client Y, X's zip gets Y's whole reading file: the question, notes, the `session` block (fee, currency, `booking_ref`, `client_visible_summary`), Y's interpretations and photos. Only names are replaced (Y becomes "person-b"); confidential content about Y, and anything the owner wrote about their own life in a reading that happens to mention X, is not. Run on a scratch server: `readings/<id>.md` of Xavier's zip held Yvonne's `fee: 123.45`, `booking_ref: Y-BOOKING-77` and her private summary. Same family: M9-9 (pending, rejected and trashed interpretations ship with their status). | **open (owner decision M9-13)**: the contract pins the renderer, so no code was changed; recommended default below | read: `subject-export.ts:190-224`, `mirror/export.ts:223-250`; no test pins it until the owner answers |
+| G3 | MEDIUM | **The subject-access zip of client X carries another client's session when X is only mentioned in it.** Contract section 7 takes every live reading "that has the client as querent or mention" through the mirror renderer. For a reading whose querent is client Y, X's zip gets Y's whole reading file: the question, notes, the `session` block (fee, currency, `booking_ref`, `client_visible_summary`), Y's interpretations and photos. Only names are replaced (Y becomes "person-b"); confidential content about Y, and anything the owner wrote about their own life in a reading that happens to mention X, is not. Run on a scratch server: `readings/<id>.md` of Xavier's zip held Yvonne's `fee: 123.45`, `booking_ref: Y-BOOKING-77` and her private summary. Same family: M9-9 (pending, rejected and trashed interpretations ship with their status). | **fixed** (owner approved the narrow fix): for a reading where the client is not the querent, the zip omits the `session` block and the reading's photos; the text stays with other people's names replaced; a reading of the client itself stays complete. The wider question, whether such a reading's text belongs in the zip at all, is M9-13 | `review-g2-subject.test.ts` "G3" (2); fails without the fix |
 | G4 | LOW | The service worker kept authenticated answers about clients for up to 90 days (until logout): `GET /api/reports/:id` and `/api/readings/:id/reports` (the client's name and the text of the session), the retention list and the audit page (client names), the consent texts and, if fetched by script, the subject-access zip with the decrypted contact. W3 found it; the same rule as `/api/rectify/` now applies. | fixed (`isCachedApi` refuses `/api/reports/`, `/api/readings/*/reports`, `/api/clients/`, `/api/entities/*/audit`, `/api/entities/*/subject-export`, `/api/consent-texts`); copies cached before the fix leave at the next logout | `sw-shared.test.ts` "never keeps what is made for a client" and "keeps the neighbours" |
 | G5 | INFO | `GET /api/entities/:id` (the person page, now with the decrypted `contact`) and `GET /api/readings/:id` (a session's fee, booking reference and summary) stay in the offline cache like all diary text. The rule "the owner's own text is kept 90 days" was not changed. | open (owner M9-14) | `sw-shared.test.ts` pins the neighbours as cached |
 | G6 | INFO | The per-entity export (`entities/export.ts`, `entity.yaml` and `entity.md` through `entityFront`) now carries the `client` block: the contact as `enc:v1:` ciphertext (inert without the key, shows only that a contact exists and roughly how long it is) and the intake notes and referral source in plain text. Decision: keep. It is the owner's own export of the owner's own notes (D6); the dedicated route for the client is the subject export, which decrypts the contact and says so. | accepted (owner M9-15 if the owner wants the block dropped there) | read: `mirror/entity-file.ts:52`, `entities/export.ts:37` |
@@ -1537,6 +1537,11 @@ The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they a
 
 ### Fixes in detail
 
+- **G3.** `professional/subject-export.ts` splits the client's readings into those it is the querent of and those that only mention it, and passes the second set to `renderJournal`
+  (`mirror/export.ts`) as `bare`: such a reading is rendered without `session` and with no attachments (neither the `attachments:` list in the file nor the photo copy in
+  `attachments/`). The README in the zip says so. The mirror and the per-entity export call `renderJournal` without `bare` and are unchanged. Residual: the free text of a mention-only
+  reading (question, notes, interpretations, follow-ups) is still in the zip with other people's names replaced; it is the owner's note about the client. Pending, rejected and trashed
+  interpretations are still included with their status (M9-9, unchanged).
 - **G1.** `entities/purge.ts`: the "other entries" loop now selects `client` too and rewrites `intake_notes` and `referral_source` with the scrub's `text()` (a key that does not change
   is left alone; the update writes `client` only when it changed); a new pass rewrites `title`, `summary`, `interpretations[].body` and `followups[].text` of every report whose
   `entity_id` is not the purged one (both the `title` column and the frozen `content`). The work is in TypeScript (no new `json_each`/`json_extract`; `corepack pnpm portability` is
@@ -1597,8 +1602,8 @@ The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they a
 
 ## Residual risks
 
-1. **M9-13 (G3) is open.** Until the owner decides, a subject-access zip can hold another client's session and the owner's own private notes about a reading that mentions the
-   client. Review the zip before handing it over; the README in it says how many names were replaced, not that other people's content is inside.
+1. **M9-13 (G3, residual).** A subject-access zip still holds the text of readings that only mention the client (without session data and photos): the owner's own notes, which may
+   also say things about other people (their names are replaced). Review the zip before handing it over.
 2. The person page (decrypted contact) and the reading page (a session's fee, booking reference, summary) are in the offline cache for 90 days or until logout (G5).
 3. The purge dialog does not list the reports it rewrites (G1) and does not yet say that other clients' intake notes are rewritten; the counts are in the result (`changed.reports`,
    `changed.other_entities`).
@@ -1620,10 +1625,9 @@ The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they a
 
 ## Questions for the owner (M9 review)
 
-1. **M9-13 (G3).** What may a client's subject-access zip hold from a reading that only **mentions** the client? The recommended default: drop it, or keep only the lines that name
-   the client; never another client's `session` block or photos (the narrow fix, ready to apply: strip `session` and photos for readings where the client is not the querent).
-   Pending, rejected and trashed interpretations are the separate question M9-9 (its default stays: everything, each marked by status; this review only leans to accepted and live
-   for anything handed to a client, as D13 does for reports). Default in force until you answer: the contract's "querent or mention".
+1. **M9-13 (G3).** Mention-only readings are included in a client's subject-access zip without session data and photos. Include the reading text at all? The recommended default:
+   keep it (it is the owner's note about the client, with other people's names replaced); the alternative is to drop mention-only readings or keep only the lines that name the client.
+   Pending, rejected and trashed interpretations are the separate question M9-9 (its default stays: everything, each marked by status).
 2. **M9-14 (G5).** Keep the person page and the reading page in the offline cache (the diary rule), or leave `GET /api/entities/:id` for clients and `GET /api/readings/:id` for sessions
    out of it (offline reading of a client then needs the network)? Default: keep.
 3. **M9-15 (G6).** The per-entity export (`entity.yaml`, `entity.md`) now carries the `client` block (ciphertext contact, plain intake notes). Keep, or drop it there because the subject

@@ -187,8 +187,8 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   const others = people.filter((p) => !keeps(p.id));
 
   // ---- the readings: live ones with the client as querent or mention ----
-  const mine = new Set([
-    ...db
+  const asQuerent = new Set(
+    db
       .select({ id: readings.id })
       .from(readings)
       .where(
@@ -200,6 +200,9 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
       )
       .all()
       .map((r) => r.id),
+  );
+  const mine = new Set([
+    ...asQuerent,
     ...db
       .select({ id: readingMentions.reading_id })
       .from(readingMentions)
@@ -221,7 +224,14 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
       (p) => [p.id, `entities/${slugOf(null, p.pseudonym) || `entity-${shortId(p.id)}`}`] as const,
     ),
   ]);
-  const journal = renderJournal(app, paths, (readingId) => mine.has(readingId));
+  // A reading that only mentions the client (its querent is someone else, maybe another client) keeps its text, with
+  // other people's names replaced, but not its `session` block (fee, booking reference, summary) or its photos (G3).
+  const journal = renderJournal(
+    app,
+    paths,
+    (readingId) => mine.has(readingId),
+    (readingId) => !asQuerent.has(readingId),
+  );
   const readingFiles = [...journal.files.values()].map((text) => ({ text, ...frontOf(text) }));
 
   // ---- the client document ----
@@ -369,7 +379,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
       '',
       'client.yaml          your record: the details, the consent you gave (with the version and hash of the text) and your photos',
       `consent-texts/       the consent texts your consent records cite (${texts.length})`,
-      `readings/            the readings and sessions that name you, as a YAML file and a Markdown file each (${readingFiles.length})`,
+      `readings/            the readings and sessions that name you, as a YAML file and a Markdown file each (${readingFiles.length}); where you are only mentioned, session details and photos are left out`,
       `reports/             the reports written for you, as standalone web pages (${reportRows.length})`,
       `attachments/         photos of your record and of those readings (${attachmentCount})`,
       `audit.csv            when your data was exported, read by a connected app, reported on or reviewed (${timeline.length} entries)`,

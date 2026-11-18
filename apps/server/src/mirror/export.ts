@@ -143,12 +143,14 @@ interface Journal {
  * Reading files for the readings `keep` accepts (default all), with their interpretations, follow-ups,
  * predictions, revisions, exports and attachments. Shared by the mirror and the per-entity export.
  * shortcut: loads every related row and filters in memory; fine for one journal, page it if a
- * subject export ever gets slow.
+ * subject export ever gets slow. A `bare` reading keeps its text and loses its `session` block and every photo
+ * (the subject export, for a reading that only mentions the client: security review G3).
  */
 export function renderJournal(
   app: AppContext,
   paths: EntityPathMap,
   keep: (readingId: string) => boolean = () => true,
+  bare: (readingId: string) => boolean = () => false,
 ): Journal {
   const db = app.db;
   const files = new Map<string, string>();
@@ -184,7 +186,7 @@ export function renderJournal(
     return reading !== undefined && readingIds.has(reading) ? reading : null;
   });
   for (const [reading, rows] of attachmentsBy)
-    if (reading !== null) for (const a of rows) copyAttachment(app, copies, a);
+    if (reading !== null && !bare(reading)) for (const a of rows) copyAttachment(app, copies, a);
   const interpretationsBy = groupBy(interpretationRows, (i) => i.reading_id);
   const predictionsBy = groupBy(
     db.select().from(predictions).orderBy(asc(predictions.created_at), asc(predictions.id)).all(),
@@ -219,7 +221,8 @@ export function renderJournal(
 
   const trashed: { id: string; deleted_at: string }[] = [];
   for (const row of readingRows) {
-    const reading = toReading(db, row);
+    const full = toReading(db, row);
+    const reading = bare(row.id) ? { ...full, session: null, attachments: [] } : full;
     const front = toReadingFile(reading, (id) => sha.get(id) ?? '');
     const at = wall(row.occurred_at, row.tz);
     const folder = row.deleted_at ? 'trash' : 'journal';
@@ -244,7 +247,9 @@ export function renderJournal(
       followups: (followupsBy.get(row.id) ?? []).map((f) => without(f, 'recorded_ms')),
       revisions: revisionsBy.get(row.id) ?? [],
       exports: (exportsBy.get(row.id) ?? []).map((e) => without(e, 'user_id')),
-      attachments: (attachmentsBy.get(row.id) ?? []).map((a) => without(a, 'user_id')),
+      attachments: bare(row.id)
+        ? []
+        : (attachmentsBy.get(row.id) ?? []).map((a) => without(a, 'user_id')),
       snapshots: (snapshotsBy.get(row.id) ?? []).map(snapshotView),
     };
     files.set(path, renderReadingFile(front, title, parts, refsLine(reading, paths)));
