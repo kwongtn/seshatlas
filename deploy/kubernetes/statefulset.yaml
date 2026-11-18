@@ -56,6 +56,11 @@ spec:
             # Public age key (age1...) the nightly backups are encrypted to; the private key never goes into the cluster.
             # - name: SESHATLAS_BACKUP_AGE_RECIPIENT
             #   value: age1...
+            # Optional: the key that encrypts a client's contact (M9 Professional; docs/DEPLOY.md). First add `field_key` to the Secret
+            # (secret.example.yaml); the Secret is mounted below, so the key is a file and never an environment value. Lose it and the
+            # contacts are gone; nothing else is affected.
+            # - name: SESHATLAS_FIELD_KEY_FILE
+            #   value: /run/secrets/seshatlas/field_key
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

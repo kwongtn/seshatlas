@@ -41,6 +41,11 @@ services:
       SESHATLAS_SOURCE_URL: ${SESHATLAS_SOURCE_URL:-}
       # Public age key (age1...) the nightly backups are encrypted to; the private key never comes here.
       SESHATLAS_BACKUP_AGE_RECIPIENT: ${SESHATLAS_BACKUP_AGE_RECIPIENT:-}
+      # Optional: the key that encrypts a client's contact (M9 Professional; docs/DEPLOY.md, "Client contacts and the field key").
+      # Make one with `openssl rand -base64 32` and put SESHATLAS_FIELD_KEY=<it> in deploy/.env (never in this file). Empty means
+      # no key: a contact cannot be saved and a stored one shows as locked. Lose the key and the contacts are gone. This is an
+      # environment variable, so it shows in `docker inspect`; DEPLOY.md shows the file form (SESHATLAS_FIELD_KEY_FILE) that avoids that.
+      SESHATLAS_FIELD_KEY: ${SESHATLAS_FIELD_KEY:-}
     secrets:
       - session_secret
     volumes:

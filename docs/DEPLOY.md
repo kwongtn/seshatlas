@@ -193,3 +193,15 @@ A value that is not 32 bytes of base64 stops the server at boot, and the message
 and never stored in the database, the plain-file mirror or a backup; they carry the encrypted text. Keep a copy of the key
 apart from the backups: **if you lose it, the contacts are lost for good**, and nothing else is affected. Changing the key
 locks every stored contact (it is not re-encrypted for you), so change it only after exporting what you need.
+
+Passing the key (it is optional everywhere; leave it out and the server runs as before):
+
+| Where | How |
+|---|---|
+| Docker Compose (`deploy/docker-compose.yml`) | put `SESHATLAS_FIELD_KEY=<the key>` in `deploy/.env`; the compose file passes it on and an empty value means no key. An environment variable shows in `docker inspect`; to avoid that, save the key as `secrets/field_key` (`chmod 600`, and `chown 1000` on Linux), add `field_key` next to `session_secret` under `secrets:` (as a `file:` secret and in the service's list) and set `SESHATLAS_FIELD_KEY_FILE: /run/secrets/field_key` instead of the variable |
+| `docker run` | `-v "$PWD/field_key:/run/secrets/field_key:ro" -e SESHATLAS_FIELD_KEY_FILE=/run/secrets/field_key` |
+| Kubernetes (`deploy/kubernetes/`) | add `field_key` to the Secret (`--from-literal=field_key="$(openssl rand -base64 32)"`), then uncomment `SESHATLAS_FIELD_KEY_FILE` in `statefulset.yaml`; the Secret is already mounted as files |
+
+There is no key rotation: a new key cannot open contacts saved with the old one, and they show as locked until the old key is back.
+Clients' intake notes, referral source and the session fields are not encrypted: they are your own notes, held like the rest of the
+diary text (backups and the plain-file mirror carry them; encrypt backups with `SESHATLAS_BACKUP_AGE_RECIPIENT`).
