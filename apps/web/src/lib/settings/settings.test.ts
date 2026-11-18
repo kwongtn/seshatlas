@@ -300,6 +300,22 @@ describe('Calendar feed', () => {
   const OLD = 'http://localhost:8787/api/feeds/checkins.ics?token=old-token-0123456789';
   const NEW = 'http://localhost:8787/api/feeds/checkins.ics?token=new-token-0123456789';
 
+  it('says what the feed lists: check-ins and sessions, and never a name, question, fee or summary', async () => {
+    await withSettings(fx.settings({ ics_feed_url: OLD }));
+    const { unmount } = render(IcsSection);
+    const section = screen.getByRole('region', { name: 'Calendar feed' });
+    expect(section).toHaveTextContent('when your predictions are due for a check-in');
+    expect(section).toHaveTextContent('Your sessions with clients appear too');
+    expect(section).toHaveTextContent('“Seshatlas session” with a link back');
+    expect(section).toHaveTextContent('never a name, a question, a fee or a summary');
+    unmount();
+    i18n.locale = 'zh-CN';
+    render(IcsSection);
+    const zh = screen.getByRole('region', { name: '日历订阅' });
+    expect(zh).toHaveTextContent('你与客户的咨询也会出现在里面');
+    expect(zh).toHaveTextContent('不含姓名、问题、费用或摘要');
+  });
+
   it('rotates only after confirmation', async () => {
     const user = userEvent.setup();
     const api = await withSettings(fx.settings({ ics_feed_url: OLD }), {

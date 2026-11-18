@@ -10,6 +10,8 @@ import {
   type Reader,
   type Reading,
   readingToDraft,
+  type SessionFields,
+  type SessionMode,
   toOffsetTimestamp,
   wallClock,
   zonedTimestamp,
@@ -31,9 +33,63 @@ export interface PlacementDraft {
   note: string;
 }
 
+/**
+ * The session fields as the person types them (M9, kind `session`). Numbers are kept as text so a half-typed
+ * amount is never turned into another one; `sessionBody` reads them once, when the request is built.
+ */
+export interface SessionDraft {
+  duration_min: string;
+  mode: SessionMode;
+  fee: string;
+  currency: string;
+  booking_ref: string;
+  client_visible_summary: string;
+}
+
+export const emptySession = (): SessionDraft => ({
+  duration_min: '',
+  mode: 'in_person',
+  fee: '',
+  currency: '',
+  booking_ref: '',
+  client_visible_summary: '',
+});
+
+/** A stored session as an editable draft; a reading that is not a session starts empty. */
+export function sessionToDraft(s: SessionFields | null | undefined): SessionDraft {
+  if (!s) return emptySession();
+  return {
+    duration_min: s.duration_min === null ? '' : String(s.duration_min),
+    mode: s.mode,
+    fee: s.fee === null ? '' : String(s.fee),
+    currency: s.currency ?? '',
+    booking_ref: s.booking_ref ?? '',
+    client_visible_summary: s.client_visible_summary ?? '',
+  };
+}
+
+/** A number box's text as a number: empty is null, text that is not a plain amount is NaN (the write schema then refuses it). */
+const amount = (text: string, whole: boolean): number | null => {
+  const v = text.trim().replace(',', '.');
+  if (!v) return null;
+  return (whole ? /^\d+$/ : /^(\d+\.?\d*|\.\d+)$/).test(v) ? Number(v) : Number.NaN;
+};
+
+/** `POST`/`PATCH` body for `session`: empty boxes are null, the currency is upper case (ISO 4217). */
+export function sessionBody(s: SessionDraft): SessionFields {
+  return {
+    duration_min: amount(s.duration_min, true),
+    mode: s.mode,
+    fee: amount(s.fee, false),
+    currency: s.currency.trim().toUpperCase() || null,
+    booking_ref: s.booking_ref.trim() || null,
+    client_visible_summary: s.client_visible_summary.trim() || null,
+  };
+}
+
 export interface ReadingDraft {
   version: 1;
-  kind: 'reading' | 'daily_draw';
+  kind: 'reading' | 'daily_draw' | 'session';
   method: string;
   deck_ref: string | null;
   spread_ref: string | null;
@@ -57,6 +113,8 @@ export interface ReadingDraft {
   location: Location | null;
   /** I Ching: the technique and the six lines the person entered; null for card methods. */
   cast: CastDraft | null;
+  /** The session fields; sent only while `kind` is `session`, kept when the person switches back and forth. */
+  session: SessionDraft;
   /** Editing: the stored timestamp, re-sent unchanged unless `when` changed (P3 keeps offsets). */
   original_occurred_at?: string | undefined;
   updated: number;
@@ -137,6 +195,7 @@ export function emptyDraft(options: {
     mentions: [],
     location: null,
     cast: options.method === 'iching' ? emptyCast(options.technique ?? null) : null,
+    session: emptySession(),
     updated: options.now,
   };
 }
@@ -146,7 +205,7 @@ export function draftFromReading(reading: Reading, now: number): ReadingDraft {
   const d = readingToDraft(reading);
   return {
     version: 1,
-    kind: reading.kind === 'daily_draw' ? 'daily_draw' : 'reading',
+    kind: reading.kind,
     method: reading.method,
     deck_ref: reading.deck_ref,
     spread_ref: reading.spread_ref,
@@ -174,15 +233,16 @@ export function draftFromReading(reading: Reading, now: number): ReadingDraft {
     mentions: [...reading.mentions],
     location: reading.location ? { ...reading.location } : null,
     cast: reading.method === 'iching' ? (castFromStored(reading.cast) ?? emptyCast()) : null,
+    session: sessionToDraft(reading.session),
     original_occurred_at: reading.occurred_at,
     updated: now,
   };
 }
 
-/** A draft saved on this device before mentions, readers and locations existed gets their defaults. */
+/** A draft saved on this device before mentions, readers, locations and sessions existed gets their defaults. */
 export function restoreDraft(
-  saved: Omit<ReadingDraft, 'reader' | 'mentions' | 'location' | 'cast'> &
-    Partial<Pick<ReadingDraft, 'reader' | 'mentions' | 'location' | 'cast'>>,
+  saved: Omit<ReadingDraft, 'reader' | 'mentions' | 'location' | 'cast' | 'session'> &
+    Partial<Pick<ReadingDraft, 'reader' | 'mentions' | 'location' | 'cast' | 'session'>>,
 ): ReadingDraft {
   return {
     ...saved,
@@ -190,8 +250,15 @@ export function restoreDraft(
     mentions: saved.mentions ?? [],
     location: saved.location ?? null,
     cast: saved.cast ?? null,
+    session: { ...emptySession(), ...saved.session },
   };
 }
+
+/** The same querent (a stored one against the one on the form). */
+export const sameQuerent = (a: Querent, b: Querent): boolean =>
+  a.type === b.type &&
+  (a.type === 'entity' ? a.id === (b as typeof a).id : true) &&
+  (a.type === 'anonymous' ? a.label === (b as typeof a).label : true);
 
 /** Position cards by position key. */
 export function byPosition(draft: ReadingDraft): Map<string, PlacementDraft> {
@@ -378,6 +445,8 @@ export function toCreateBody(
     })),
     mentions: draft.mentions,
     tags: draft.tags,
+    // Only a session carries the fields (a create of any other kind has none; the server refuses `session` on them).
+    ...(draft.kind === 'session' ? { session: sessionBody(draft.session) } : {}),
   };
 }
 
@@ -393,5 +462,11 @@ export function toPatchBody(
 ): PatchReading {
   const body = toCreateBody(draft, options);
   const reason = options.reason?.trim();
-  return { ...body, expected_revision: options.expected_revision, ...(reason ? { reason } : {}) };
+  // A patch merges: a session turned back into a reading must clear the stored fields, or the server refuses (SESSION_ONLY).
+  return {
+    session: null,
+    ...body,
+    expected_revision: options.expected_revision,
+    ...(reason ? { reason } : {}),
+  };
 }

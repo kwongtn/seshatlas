@@ -181,7 +181,7 @@ export default {
 
   'settings.ics.title': 'Calendar feed',
   'settings.ics.lead':
-    'Subscribe from a calendar app to see when your predictions are due for a check-in.',
+    'Subscribe from a calendar app to see when your predictions are due for a check-in. Your sessions with clients appear too, each only as “Seshatlas session” with a link back: never a name, a question, a fee or a summary.',
   'settings.ics.url': 'Feed address',
   'settings.ics.secret':
     'Keep this address private: anyone who has it can read the feed. If it was shared by mistake, make a new one.',

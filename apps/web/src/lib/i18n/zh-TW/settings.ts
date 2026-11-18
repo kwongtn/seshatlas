@@ -161,7 +161,8 @@ export default {
   'settings.packs.already': '這個卡包的同一版本已經安裝。',
   'settings.packs.notZip': '這不是卡包 .zip 檔案。',
   'settings.ics.title': '日曆訂閱',
-  'settings.ics.lead': '在日曆應用中訂閱，即可看到各項預測何時需要回顧。',
+  'settings.ics.lead':
+    '在日曆應用中訂閱，即可看到各項預測何時需要回顧。你與客戶的諮詢也會出現在裡面，每條只顯示為「Seshatlas session」並帶有返回連結：不含姓名、問題、費用或摘要。',
   'settings.ics.url': '訂閱地址',
   'settings.ics.secret':
     '請勿公開這個地址：拿到它的人都能讀取訂閱內容。如果不小心分享了，請生成新地址。',

@@ -168,7 +168,8 @@ export default {
   'settings.packs.notZip': '这不是卡包 .zip 文件。',
 
   'settings.ics.title': '日历订阅',
-  'settings.ics.lead': '在日历应用中订阅，即可看到各项预测何时需要回顾。',
+  'settings.ics.lead':
+    '在日历应用中订阅，即可看到各项预测何时需要回顾。你与客户的咨询也会出现在里面，每条只显示为“Seshatlas session”并带有返回链接：不含姓名、问题、费用或摘要。',
   'settings.ics.url': '订阅地址',
   'settings.ics.secret':
     '请勿公开这个地址：拿到它的人都能读取订阅内容。如果不小心分享了，请生成新地址。',

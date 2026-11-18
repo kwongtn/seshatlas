@@ -1,0 +1,46 @@
+# M9 slice W1b status: sessions in the reading screens (web)
+
+Done 2026-11-19. Slice W1b of `docs/handoffs/m9-contracts.md` section 10 (contract D7, D9, sections 2, 3, 6.1; ADR-0115). Consumes B2 as committed (`docs/handoffs/m9-B2-status.md`). `SPEC.md`, `README.md`, `schemas/`, `docs/AGENT-RULES.md`, `docs/OPEN-QUESTIONS.md`, `apps/server` and `packages/*` are untouched. Commit scope `feat(web): M9 sessions in the reading form, page and rows (W1b)`.
+
+## What exists
+- **The choice** (`reading/ReadingWizard.svelte`, question step): a "Kind of entry" choice (Reading / Session) shown only while `settings.professional.enabled` is on, not on a daily card and not when editing one. A one-person diary sees no change. An entry that already is a session keeps its fields block whatever the switch says (the choice itself hides while the switch is off).
+- **Draft** (`reading/draft.ts`): `kind` is `'reading' | 'daily_draw' | 'session'`; `ReadingDraft.session` (`SessionDraft`: duration_min, mode, fee, currency, booking_ref, client_visible_summary, numbers kept as text). `toCreateBody` sends `session` only for `kind: 'session'` (empty boxes are `null`, `80,50` and `80.50` are 80.5, currency upper-cased, a fee of 0 stays 0); `toPatchBody` sends `session: null` for any other kind (a session turned back into a reading clears the stored fields; without it the server answers SESSION_ONLY). `draftFromReading` maps a stored session. `restoreDraft` fills `session` for drafts saved before sessions existed. A session draft is kept on this device even before the question is typed.
+- **Session block** (`reading/SessionFields.svelte`): fieldset "Session details": the client, length (minutes), how it was held (select: in person, online, by email, recorded; defaults to in person), fee, currency (three letters), booking reference or link, and the summary for the client ("your own words ... a report prints it as written; Seshatlas never writes or changes it"). It replaces the "Who is it for" block while the kind is session.
+- **Clients only**: the picker is a combobox over `GET /api/entities?is_client=true` (no `q` when empty; `q` is the server's full-text search, so a typed word can also match a client's stories). No "Myself" or "Anonymous", no `entity-suggestions` call. No client yet: "You have not added a client yet", a link "Add a client" to `/entities/new?client=1` (W1a's flag) and a note that the entry is kept on this device; shown only after a successful empty answer, never after a failed request. A chosen client shows as a chip with "Change client" (focus goes to the picker). A purged client's session (anonymous querent) shows "For <label>" and can be saved unchanged.
+- **Errors**: local, before any request: no client chosen ("Choose the client this session is for."; not asked again when an edit keeps the stored querent), and the schema's findings on duration, fee (more than 2 decimals, negative, not a number) and currency in our words. Server: `SESSION_CLIENT_REQUIRED` (top-level code, matched on `failure.code`) is said at the client picker (it reopens, `aria-invalid`, focus) and in the save bar; `VALIDATION_FAILED` findings with pointer `/body/session/<field>` are shown at their fields in our words (`reading/session-errors.ts`).
+- **Reading page**: a "Session" badge in the header and `reading/SessionCard.svelte` after the header: length, how it was held, fee (formatted in the interface language, "Only you see this. A report includes it only if you choose to."), booking reference (a link only when it is `http(s)://...`), the summary under "Shared with the client in reports", and "Create a report" to `/readings/<id>/report` (hidden for a reading in the trash).
+- **Rows**: `ReadingRow` shows the Session badge (Home, Timeline, Search, Card page, person page). The Filter panel already listed sessions.
+- **Calendar feed copy**: `settings.ics.lead` says sessions appear too, as "Seshatlas session" with a link back and never a name, question, fee or summary. The (i) help (`help.app.ics-feed.short` and `.body`) said "a 30-minute event for each prediction", now false: corrected too (en, zh-CN, generated zh-TW).
+- **i18n**: area `professionalSession` (`i18n/en/professional-session.ts`, `zh-CN/professional-session.ts` typed against en, generated `zh-TW/professional-session.ts`), registered in `catalogs.ts` (type import, `MessageKey`, `LAZY_AREAS`, glob exclusion, `LAZY_ZH_TW`). `routes/readings/new`, `[id]/edit` and `[id]` load it; `ReadingRow` asks for it only when it shows a session. zh-CN wording for review: `docs/handoffs/m9-W1b-wording.md` (not `WORDING-REVIEW.md`).
+
+## Files
+Created: `apps/web/src/lib/reading/{SessionFields.svelte,SessionCard.svelte,session-errors.ts}`; tests `SessionFields.svelte.test.ts`, `SessionCard.svelte.test.ts`, `ReadingRow.session.svelte.test.ts`, `ReadingWizard.session.svelte.test.ts`, `ReadingPage.session.svelte.test.ts`, `draft.session.test.ts`; `apps/web/src/routes/readings/loads.test.ts`; `apps/web/src/lib/i18n/{en,zh-CN,zh-TW}/professional-session.ts`, `i18n/professional-session-area.test.ts`; `docs/handoffs/m9-W1b-wording.md`; this file.
+Edited: `reading/{draft.ts,ReadingWizard.svelte,ReadingRow.svelte}`, `routes/readings/new/+page.ts`, `routes/readings/[id]/+page.svelte`, `+page.ts`, `edit/+page.ts`, `i18n/{en,zh-CN}/{settings,help}.ts` and generated `i18n/zh-TW/{settings,help}.ts` (the feed text), `lib/settings/settings.test.ts` (one test for the feed text).
+In the working tree, not committed (shared, others' hunks): `apps/web/src/lib/i18n/catalogs.ts` (my five touch points sit beside W1a's, W2's and W3's, none of which is committed), `docs/WORDING-REVIEW.md` (not touched by me).
+
+## Deviations
+- The brief said IcsSection's copy only; the copy lives in the catalogs, so `IcsSection.svelte` is unchanged and the text keys changed in place. The help article edit (`help.app.ics-feed.*`) was not in the brief; leaving it would have kept a false sentence.
+- The session choice sits inside the question step, not a step of its own: no step renumbering, no layout jump when it is chosen.
+- The picker uses `GET /api/entities?is_client=true` because `EntitySuggestQuery` has no client filter (and `packages/core` is not mine).
+- A person whose existing (non-session) reading names a non-client entity as querent can switch it to Session: the form keeps the querent and the server refuses (message at the picker). There is no client-side check of "is this entity a client".
+- `mode` starts as "in person" (a visible default; the person can change it).
+
+## What e2e should drive
+1. Professional off (default): `/readings/new` has no "Kind of entry" and the "Who is it for" group as before.
+2. Professional on, one client: "Kind of entry" > Session; "Find a client" > pick; fill length, fee and currency (`eur` is sent as EUR), booking link, summary, question; Save. The reading page shows the Session badge and the card (fee, "Shared with the client in reports", booking link), "Create a report" opens `/readings/<id>/report`. Home and Timeline rows carry the badge; the Filter "Sessions" lists it.
+3. No client: Session > the message and "Add a client" (`/entities/new?client=1`); after adding one and coming back the draft is restored with Session chosen.
+4. Edit the session; switch it back to Reading (the page then shows no card and no badge).
+5. A reading whose person querent is not a client, switched to Session: Save shows the message at the client field and focus there.
+6. Settings > Calendar feed text (and, with the feed on, the feed holds a `Seshatlas session` event after a session is saved).
+7. axe in en and zh-CN at 390 px on `/readings/new` with Session chosen (picker open and with the no-client message), and on a session's page; no horizontal scroll.
+Selectors: radiogroup "Kind of entry" (radios "Reading", "Session"), group "Session details", combobox "Find a client", button "Change client", link "Add a client", labels "Length in minutes", "How it was held", "Fee", "Currency", "Booking reference or link", "Summary for the client", region "Session", link "Create a report".
+
+## Risks
+- **`catalogs.ts` is uncommitted** (all four M9 web areas): HEAD alone does not typecheck (`loadArea('professionalSession')` and the other three have no registration there) until the orchestrator commits it. Also `docs/handoffs/m9-W1b-wording.md` needs merging into `docs/WORDING-REVIEW.md`.
+- `browse.kind` (existing) writes a session as 连场占卜 in zh-CN, every M9 string writes 咨询. Not changed (not my file); listed in the wording note.
+- The client picker's `q` is the server's full-text search (name, aliases, summary, stories), so typing a word from a story lists that client.
+- A client in the trash is not offered; a session of a trashed client still opens and saves unchanged (B2 checks only when the querent changes).
+- zh-TW is machine converted (生成報告 where Taiwan says 產生報告).
+
+## Checked
+`corepack pnpm exec biome check --write` on the owned paths; `corepack pnpm typecheck` (all workspaces, 0 errors); `corepack pnpm i18n:zh-tw --check`; `vitest run apps/web` 215 files, 2640 tests green (the brief's focused set: 42 files, 405 tests). Not run: e2e (slice G), a real browser at 390 px (the layout is a stacked fieldset with a two-column grid only from 40rem; verified by reading the CSS and by axe in jsdom).

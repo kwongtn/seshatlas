@@ -165,9 +165,9 @@ export default {
 
   'help.app.ics-feed.term': 'Calendar feed',
   'help.app.ics-feed.short':
-    'A private web address that your calendar app can subscribe to. It lists a 30-minute event for each prediction that is waiting for its check-in.',
+    'A private web address that your calendar app can subscribe to. It lists a 30-minute event for each prediction that is waiting for its check-in, and an event for each session with a client.',
   'help.app.ics-feed.body':
-    'Each event is titled “Seshatlas check-in” and links to the reading; the prediction’s own text is not in the feed.\n\nThe address holds a secret: anyone who has it can read the feed. Make a new address if it was shared by mistake. Your calendar app must be able to reach this server to subscribe.',
+    'Each check-in event is titled “Seshatlas check-in” and links to the reading; the prediction’s own text is not in the feed. Each session event is titled “Seshatlas session” and links to the session; it lasts as long as the session you recorded (30 minutes when none), and holds no name, question, fee or summary.\n\nThe address holds a secret: anyone who has it can read the feed. Make a new address if it was shared by mistake. Your calendar app must be able to reach this server to subscribe.',
 
   'help.app.follow-up.term': 'Follow-up',
   'help.app.follow-up.short':

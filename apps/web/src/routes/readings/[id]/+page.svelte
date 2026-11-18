@@ -42,6 +42,7 @@
   import { describeLocation } from '#lib/reading/location.js';
   import MeaningPanel from '#lib/reading/MeaningPanel.svelte';
   import { houseNamer, positionWhere } from '#lib/reading/position-label.js';
+  import SessionCard from '#lib/reading/SessionCard.svelte';
   import SpreadLayout, { type LaidCard } from '#lib/reading/SpreadLayout.svelte';
   import { toasts, toastUndo } from '#lib/toast.svelte.js';
   import { resolve } from '$app/paths';
@@ -280,6 +281,7 @@
       <h1 class="serif">{title}</h1>
       <div class="badges">
         {#if reading.kind === 'daily_draw'}<Badge icon="sun">{t('reading.kind.daily_draw')}</Badge>{/if}
+        {#if reading.kind === 'session'}<Badge icon="users">{t('professionalSession.badge')}</Badge>{/if}
         {#if reading.status === 'incomplete'}<Badge tone="warning">{t('reading.incomplete')}</Badge>{/if}
         {#if reading.querent.type === 'anonymous'}<Badge>{t('detail.forSomeone', { label: reading.querent.label })}</Badge>{/if}
         {#if reading.querent.type === 'entity'}<Chip tone="accent" icon="users" label={t('detail.forEntity', { name: d.querent_name ?? t('detail.entityGone') })} href={resolve('/entities/[id]', { id: reading.querent.id })} />{/if}
@@ -316,6 +318,10 @@
         <Button size="sm" icon="undo" onclick={restore}>{t('common.restore')}</Button>
         <Button size="sm" variant="ghost" href={resolve('/settings/trash')}>{t('detail.toTrash')}</Button>
       </div>
+    {/if}
+
+    {#if reading.kind === 'session' && reading.session}
+      <SessionCard readingId={reading.id} session={reading.session} trashed={!!reading.deleted_at} />
     {/if}
 
     {#if d.spread && positions.length}

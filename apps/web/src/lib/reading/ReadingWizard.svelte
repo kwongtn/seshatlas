@@ -73,6 +73,7 @@
     type ReadingDraft,
     removePlacement,
     restoreDraft,
+    sameQuerent,
     setSignificator,
     startingChoice,
     toCreateBody,
@@ -83,7 +84,9 @@
   import PhotoPicker, { type PendingPhoto } from './PhotoPicker.svelte';
   import { houseNamer, positionName, positionWhere } from './position-label.js';
   import { recentCards, rememberCards } from './recent.js';
+  import SessionFields from './SessionFields.svelte';
   import SpreadLayout, { type LaidCard } from './SpreadLayout.svelte';
+  import { sessionIssueText } from './session-errors.js';
 
   interface Props {
     mode: 'new' | 'edit';
@@ -347,6 +350,7 @@
       snapshot.placements.length ||
       snapshot.question.trim() ||
       snapshot.context_notes.trim() ||
+      snapshot.kind === 'session' ||
       snapshot.cast?.lines.some((v) => v !== null);
     if (meaningful || mode === 'edit') writeJson(draftKey, { ...snapshot, updated: Date.now() });
   }
@@ -424,6 +428,19 @@
   }
   const readerName = $derived(
     draft?.reader.type === 'entity' ? (entityNames.get(draft.reader.id)?.name ?? '…') : null,
+  );
+
+  // Sessions (M9): the choice shows only while Professional is on (a one-person diary sees no change); an entry that already is a
+  // session keeps its fields whatever the switch says. A daily card has no session.
+  const isSession = $derived(draft?.kind === 'session');
+  const sessionChoice = $derived(
+    settings.current?.professional?.enabled === true &&
+      kind !== 'daily_draw' &&
+      existing?.reading.kind !== 'daily_draw',
+  );
+  const sessionClientId = $derived(draft?.querent.type === 'entity' ? draft.querent.id : null);
+  const sessionAnonymous = $derived(
+    draft?.querent.type === 'anonymous' ? draft.querent.label : null,
   );
 
   const positions = $derived(spread?.positions ?? []);
@@ -786,13 +803,30 @@
   const localErrors = $derived.by(() => {
     const out = new Map<string, string>(locationProblems);
     if (!body) return out;
+    // A session is for a client, which is an entity (the server says whether it is a client). An edit that keeps the stored
+    // querent is left alone: a purged client leaves an anonymous one (ADR-0024), and the server does not ask again.
+    if (
+      draft?.kind === 'session' &&
+      draft.querent.type !== 'entity' &&
+      !(
+        mode === 'edit' &&
+        existing?.reading.kind === 'session' &&
+        sameQuerent(draft.querent, existing.reading.querent)
+      )
+    )
+      out.set('querent', t('professionalSession.client.required'));
     const parsed = CreateReading.safeParse(body);
     if (parsed.success) return out;
     for (const issue of parsed.error.issues) {
       const key = issue.path.join('/');
       const code = (issue as { params?: { code?: string } }).params?.code;
       if (out.has(key)) continue;
-      out.set(key, code === 'QUESTION_REQUIRED' ? t('wizard.questionRequired') : issue.message);
+      out.set(
+        key,
+        code === 'QUESTION_REQUIRED'
+          ? t('wizard.questionRequired')
+          : (sessionIssueText(key) ?? issue.message),
+      );
     }
     return out;
   });
@@ -832,7 +866,12 @@
       const key = d.pointer?.replace(/^\/(body|query|params)\//, '');
       const text = ISSUE_TEXT[d.code as keyof typeof ISSUE_TEXT];
       if (key && text) out.set(key, t(text));
+      const session = key && sessionIssueText(key);
+      if (session) out.set(key, session);
     }
+    // The querent of a session is not a client (a top-level code; its finding points at the querent).
+    if (e.code === 'SESSION_CLIENT_REQUIRED')
+      out.set('querent', t('professionalSession.client.notClient'));
     return out;
   }
 
@@ -1154,7 +1193,34 @@
           summary={draft.question || undefined}
         >
           <div class="stack">
-            {#if kind !== 'daily_draw' || mode === 'edit'}
+            {#if sessionChoice}
+              <div class="kind">
+                <Segmented
+                  label={t('professionalSession.kind.label')}
+                  size="sm"
+                  options={[
+                    { value: 'reading', label: t('professionalSession.kind.reading') },
+                    { value: 'session', label: t('professionalSession.kind.session') },
+                  ]}
+                  value={isSession ? 'session' : 'reading'}
+                  onchange={(next) => draft && (draft.kind = next)}
+                />
+                {#if isSession}<p class="meta">{t('professionalSession.kind.hint')}</p>{/if}
+              </div>
+            {/if}
+            {#if isSession}
+              <SessionFields
+                bind:session={draft.session}
+                clientId={sessionClientId}
+                anonymous={sessionAnonymous}
+                onclient={(id) => {
+                  if (draft) draft.querent = { type: 'entity', id };
+                  // The refusal was about the client chosen before.
+                  serverErrors = new Map([...serverErrors].filter(([k]) => k !== 'querent'));
+                }}
+                {errors}
+              />
+            {:else if kind !== 'daily_draw' || mode === 'edit'}
               <div class="querent">
                 <div class="querent-row">
                   <Segmented label={t('wizard.querent')} size="sm" options={querentOptions} value={querentKey} onchange={chooseQuerent} />
@@ -1359,7 +1425,7 @@
           {/if}
           {#if failure}
             <div role="alert" class="fail">
-              <p>{savedId ? t('wizard.photoFailed') : errorMessage(failure)}</p>
+              <p>{savedId ? t('wizard.photoFailed') : isAppError(failure) && failure.code === 'SESSION_CLIENT_REQUIRED' ? t('professionalSession.client.notClient') : errorMessage(failure)}</p>
               {#if isAppError(failure) && failure.code === 'REVISION_CONFLICT'}
                 <Button size="sm" onclick={() => location.reload()}>{t('wizard.reload')}</Button>
               {/if}
@@ -1458,6 +1524,7 @@
       grid-template-columns: 1fr 1fr;
     }
   }
+  .kind,
   .querent,
   .reader {
     display: flex;

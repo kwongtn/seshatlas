@@ -4,7 +4,7 @@
   import { resolve } from '$app/paths';
   import Badge from '../components/Badge.svelte';
   import Highlight from '../components/Highlight.svelte';
-  import { formatWhen, t } from '../i18n/index.svelte.js';
+  import { formatWhen, loadArea, t } from '../i18n/index.svelte.js';
 
   interface Props {
     reading: ReadingSummary;
@@ -20,6 +20,10 @@
   const cards = $derived(
     reading.cards.filter((c) => c.role === 'position' || reading.cards.length <= 3),
   );
+  // The Session badge's word lives in its own area; only a list that shows a session asks for it.
+  $effect(() => {
+    if (reading.kind === 'session') void loadArea('professionalSession').catch(() => {});
+  });
 </script>
 
 <article class="row">
@@ -45,6 +49,7 @@
   {/if}
   <div class="badges">
     {#if reading.kind === 'daily_draw'}<Badge icon="sun">{t('reading.kind.daily_draw')}</Badge>{/if}
+    {#if reading.kind === 'session'}<Badge icon="users">{t('professionalSession.badge')}</Badge>{/if}
     {#if reading.method !== 'tarot'}<Badge>{t('wizard.method.name', { method: reading.method })}</Badge>{/if}
     {#if reading.status === 'incomplete'}<Badge tone="warning">{t('reading.incomplete')}</Badge>{/if}
     {#if reading.photo_count}<Badge icon="camera">{t('reading.photos', { count: reading.photo_count })}</Badge>{/if}
