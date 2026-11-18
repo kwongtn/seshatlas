@@ -2,12 +2,14 @@
   // Create or edit a person or thing (SPEC §5.9, §9). One form for both: a create leaves an empty
   // pseudonym to the server ("Person A"); an edit sends only the fields the person changed, so an
   // untouched pseudonym is never re-checked. Server findings land at their fields.
-  import type { EntityView, RedactionProfile } from '@seshatlas/core';
+  import type { ClientWrite, EntityView, RedactionProfile } from '@seshatlas/core';
   import { tick, untrack } from 'svelte';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import { call } from '../api/client.svelte.js';
   import Button from '../components/Button.svelte';
+  import Dialog from '../components/Dialog.svelte';
   import Select from '../components/Select.svelte';
   import Switch from '../components/Switch.svelte';
   import TextInput from '../components/TextInput.svelte';
@@ -19,13 +21,19 @@
   import AliasInput from './AliasInput.svelte';
   import BirthDataField from './BirthDataField.svelte';
   import ChoiceList from './ChoiceList.svelte';
+  import ClientFields from './ClientFields.svelte';
   import ExportsChoice from './ExportsChoice.svelte';
   import {
+    type ClientDraft,
     changedFields,
+    clientDraft,
+    clientHeld,
+    clientWrite,
     ENTITY_TYPES,
     entityBody,
     entityDraft,
     findingAt,
+    professionalOn,
     serverFindings,
     suggestAliases,
   } from './entity.js';
@@ -38,6 +46,24 @@
   const original = untrack(() => entity);
   const editing = original !== null;
   let draft = $state(entityDraft(original, untrack(() => settings.current?.tz) ?? browserTz));
+  // "New client" (the clients list) opens this form with the flag on.
+  if (!original && page.url.searchParams.get('client') === '1') draft.is_client = true;
+  // M9: the client fields. Shown for a client while Professional is on; a save sends only the keys that changed.
+  let clientFields = $state<ClientDraft>(clientDraft(original?.client));
+  const proOn = $derived(professionalOn());
+  const showClient = $derived(draft.is_client && proOn);
+  // What is kept for a client now: turning the flag off removes it, so it is listed first.
+  const kept = clientHeld(original?.client);
+  let removeOpen = $state(false);
+  let removeConfirmed = false;
+  let leaving = false;
+  const REMOVES = {
+    contact: 'contact',
+    preferred_language: 'language',
+    intake_notes: 'intake',
+    referral_source: 'referral',
+    purge_after_months: 'retention',
+  } as const;
   const before = entityBody(entityDraft(original, browserTz), true).body;
 
   // "In exports" (ADR-0024): a new person starts from the Settings default; an edit from what is recorded.
@@ -71,6 +97,12 @@
     'birth/location/lat',
     'birth/location/lon',
     'birth/source',
+    'client',
+    'client/contact',
+    'client/preferred_language',
+    'client/intake_notes',
+    'client/referral_source',
+    'client/purge_after_months',
   ];
   let local = $state.raw(new Map<string, string>());
   let server = $state.raw(new Map<string, string>());
@@ -94,25 +126,62 @@
     (form?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? summaryBox)?.focus();
   }
 
+  async function confirmRemoval() {
+    removeConfirmed = true;
+    leaving = true;
+    removeOpen = false;
+    form?.requestSubmit();
+  }
+
+  // Going back puts focus on the switch, so the flag can be turned on again (the dialog gives it to Save otherwise).
+  function removeClosed() {
+    if (leaving) {
+      leaving = false;
+      return;
+    }
+    void tick().then(() => form?.querySelector<HTMLElement>('.client [role="switch"]')?.focus());
+  }
+
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     if (busy) return;
+    const confirmed = removeConfirmed;
+    removeConfirmed = false;
     const { body, errors: found } = entityBody(draft, editing);
+    // The client keys that changed; null clears them all when the flag goes off while details are kept (the server
+    // refuses the flag off otherwise).
+    const dropping = !!original?.client && !draft.is_client;
+    let client: ClientWrite | null | undefined;
+    if (dropping) client = null;
+    else if (showClient) {
+      const w = clientWrite(clientFields, original?.client);
+      for (const [k, key] of w.errors) found.set(k, key);
+      client = w.write;
+    }
     local = new Map([...found].map(([k, key]) => [k, t(key)]));
     server = new Map();
     failure = null;
     if (found.size) return showProblems();
+    // Say exactly what goes before it goes.
+    if (dropping && kept.length && !confirmed) {
+      removeOpen = true;
+      return;
+    }
     busy = true;
     try {
       let saved: EntityView | null = original;
       if (original) {
-        const changes = changedFields(body, before);
+        const changes = {
+          ...changedFields(body, before),
+          ...(client !== undefined ? { client } : {}),
+        };
         if (Object.keys(changes).length)
           saved = await call('PATCH /api/entities/:id', {
             params: { id: original.id },
             body: changes,
           });
-      } else saved = await call('POST /api/entities', { body });
+      } else
+        saved = await call('POST /api/entities', { body: client ? { ...body, client } : body });
       if (!saved) return;
       // Only a non-client has the choice here; a client's minimum is set with its consent.
       if (!saved.is_client && exportsChoice !== baseline)
@@ -229,6 +298,12 @@
       <Switch label={t('entities.form.isClient')} hint={t('entities.form.isClientHint')} bind:checked={draft.is_client} />
       {#if err('is_client')}<p class="error">{err('is_client')}</p>{/if}
     </div>
+    {#if draft.is_client && settings.current && !proOn}
+      <p class="meta quiet">
+        {t('professional.client.offLead')}
+        <a href="{resolve('/settings')}#professional">{t('professional.client.offLink')}</a>
+      </p>
+    {/if}
     {#if !draft.is_client}
       <ExportsChoice
         bind:value={() => exportsChoice, (v) => (pickedExports = v)}
@@ -247,6 +322,14 @@
     />
   </section>
 
+  {#if showClient}
+    <section class="card" aria-labelledby="ef-client">
+      <h2 id="ef-client">{t('professional.client.title')}</h2>
+      <p class="meta lead">{t('professional.client.lead')}</p>
+      <ClientFields bind:value={clientFields} stored={original?.client} {errors} />
+    </section>
+  {/if}
+
   <div class="actions">
     <Button type="submit" variant="primary" icon="check" loading={busy}>
       {editing ? t('entities.form.saveChanges') : t('entities.form.create')}
@@ -259,6 +342,20 @@
     </Button>
   </div>
 </form>
+
+<Dialog bind:open={removeOpen} title={t('professional.client.removeTitle')} size="sm" onclose={removeClosed}>
+  <div class="stack">
+    <p>{t('professional.client.removeLead', { name: original?.name ?? '' })}</p>
+    <ul>
+      {#each kept as key (key)}<li>{t('professional.client.removes', { item: REMOVES[key] })}</li>{/each}
+    </ul>
+    <p class="warn">{t('professional.client.removeWarn')}</p>
+  </div>
+  {#snippet footer()}
+    <Button variant="ghost" onclick={() => (removeOpen = false)}>{t('professional.client.removeBack')}</Button>
+    <Button variant="danger" icon="trash" onclick={confirmRemoval}>{t('professional.client.removeConfirm')}</Button>
+  {/snippet}
+</Dialog>
 
 <style>
   .form {
@@ -319,5 +416,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-2);
+  }
+  .quiet {
+    max-width: var(--measure);
+  }
+  .warn {
+    font-weight: var(--fw-medium);
   }
 </style>

@@ -28,6 +28,7 @@
   import { settings } from '../settings.svelte.js';
   import { toasts, toastUndo } from '../toast.svelte.js';
   import BirthDates from './BirthDates.svelte';
+  import ClientFacts from './ClientFacts.svelte';
   import ConsentBadge from './ConsentBadge.svelte';
   import EntityPurgeDialog from './EntityPurgeDialog.svelte';
   import ExportsCard from './ExportsCard.svelte';
@@ -235,6 +236,8 @@
       </dl>
       {#if !entity.birth}<p class="meta">{t('entities.page.noBirth')}</p>{/if}
     </section>
+
+    <ClientFacts {entity} />
 
     {#if d.chart_states.length}<ChartCard {entity} states={d.chart_states} readonly={trashed} />{/if}
 

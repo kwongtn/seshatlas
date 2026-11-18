@@ -1,9 +1,13 @@
 import { AppError, lunarFacts } from '@seshatlas/core';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadArea } from '../i18n/index.svelte.js';
 import {
   birthBody,
   birthDraft,
   changedFields,
+  clientDraft,
+  clientHeld,
+  clientWrite,
   entityBody,
   entityDraft,
   listSearch,
@@ -222,5 +226,103 @@ describe('suggestAliases', () => {
   ];
   it.each(cases)('%s', (_label, name, existing, want) => {
     expect(suggestAliases(name, existing)).toEqual(want);
+  });
+});
+
+// M9: the client fields. A write carries only the keys that changed, `null` for an emptied box, and never a locked contact.
+describe('clientWrite', () => {
+  beforeAll(() => loadArea('professional'));
+  const stored = {
+    contact: 'a@example.org',
+    contact_locked: false,
+    preferred_language: 'en',
+    intake_notes: 'Came for a year review.',
+    referral_source: null,
+    purge_after_months: 24,
+  };
+
+  it('sends nothing when nothing changed, and only the changed keys otherwise', () => {
+    expect(clientWrite(clientDraft(stored), stored).write).toBeUndefined();
+    const d = { ...clientDraft(stored), intake_notes: '  A new note  ', purge_after_months: 12 };
+    expect(clientWrite(d, stored).write).toEqual({
+      intake_notes: 'A new note',
+      purge_after_months: 12,
+    });
+  });
+
+  it('sends null for an emptied box and leaves an empty box alone when nothing was stored', () => {
+    const d = {
+      ...clientDraft(stored),
+      contact: '  ',
+      referral_source: '',
+      purge_after_months: null,
+    };
+    expect(clientWrite(d, stored).write).toEqual({ contact: null, purge_after_months: null });
+  });
+
+  it('a new client sends only what was filled in', () => {
+    const d = { ...clientDraft(null), referral_source: 'A friend' };
+    expect(clientWrite(d, null).write).toEqual({ referral_source: 'A friend' });
+    expect(clientWrite(clientDraft(null), null).write).toBeUndefined();
+  });
+
+  it('never sends a contact the server cannot open', () => {
+    const locked = { ...stored, contact: null, contact_locked: true };
+    const d = { ...clientDraft(locked), contact: 'typed anyway', referral_source: 'A friend' };
+    expect(clientWrite(d, locked).write).toEqual({ referral_source: 'A friend' });
+  });
+
+  it('refuses what the server refuses, at the field', () => {
+    const d = {
+      ...clientDraft(null),
+      contact: 'x'.repeat(501),
+      preferred_language: 'English',
+      intake_notes: 'y'.repeat(5001),
+      referral_source: 'z'.repeat(201),
+      purge_after_months: 0,
+    };
+    expect([...clientWrite(d, null).errors.keys()].sort()).toEqual([
+      'client/contact',
+      'client/intake_notes',
+      'client/preferred_language',
+      'client/purge_after_months',
+      'client/referral_source',
+    ]);
+    expect(clientWrite({ ...clientDraft(null), purge_after_months: 241 }, null).errors.size).toBe(
+      1,
+    );
+    expect(clientWrite({ ...clientDraft(null), purge_after_months: 1.5 }, null).errors.size).toBe(
+      1,
+    );
+    expect(
+      clientWrite({ ...clientDraft(null), preferred_language: 'zh-CN' }, null).errors.size,
+    ).toBe(0);
+  });
+
+  it('lists what a client holds, a locked contact included', () => {
+    expect(clientHeld(null)).toEqual([]);
+    expect(
+      clientHeld({ ...stored, contact: null, contact_locked: true, intake_notes: null }),
+    ).toEqual(['contact', 'preferred_language', 'purge_after_months']);
+    expect(
+      clientHeld({
+        contact: null,
+        contact_locked: false,
+        preferred_language: null,
+        intake_notes: null,
+        referral_source: null,
+        purge_after_months: null,
+      }),
+    ).toEqual([]);
+  });
+
+  it('puts the answers of the server at their fields', () => {
+    const e = (code: 'FIELD_KEY_REQUIRED' | 'CLIENT_DATA_PRESENT' | 'CLIENT_REQUIRED') =>
+      new AppError(code);
+    expect(serverFindings(e('FIELD_KEY_REQUIRED')).get('client/contact')).toMatch(
+      /SESHATLAS_FIELD_KEY/,
+    );
+    expect(serverFindings(e('CLIENT_DATA_PRESENT')).has('is_client')).toBe(true);
+    expect(serverFindings(e('CLIENT_REQUIRED')).has('is_client')).toBe(true);
   });
 });

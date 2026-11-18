@@ -21,6 +21,7 @@
     type ListFilter,
     listQuery,
     listSearch,
+    professionalOn,
     readListQuery,
   } from '#lib/entities/entity.js';
   import { errorMessage } from '#lib/errors.js';
@@ -129,6 +130,9 @@
 
 <Page title={t('entities.title')} lead={t('entities.list.lead')} width="normal">
   {#snippet actions()}
+    {#if professionalOn()}
+      <Button icon="users" href={resolve('/clients')}>{t('professional.clients.title')}</Button>
+    {/if}
     <Button variant="primary" icon="plus" href={resolve('/entities/new')}>{t('entities.new')}</Button>
   {/snippet}
 

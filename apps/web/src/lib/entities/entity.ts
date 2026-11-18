@@ -3,18 +3,21 @@
 // browser), server findings mapped to fields, and labels for 农历 dates and consent.
 import {
   type BirthReliability,
+  type ClientWrite,
   type ConsentStatus,
   type ContextPreview,
   type CreateEntity,
   type EntityView,
   isAppError,
   isValidTimeZone,
+  Locale,
   wallClock,
   zonedTimestamp,
 } from '@seshatlas/core';
 import { z } from 'zod';
 import { fieldErrors } from '../errors.js';
 import { type MessageKey, t } from '../i18n/index.svelte.js';
+import { settings } from '../settings.svelte.js';
 
 export const ENTITY_TYPES = [
   'person',
@@ -392,6 +395,11 @@ export function serverFindings(e: unknown): Map<string, string> {
   const out = fieldErrors(e);
   if (!isAppError(e)) return out;
   if (e.code === 'PSEUDONYM_TAKEN') out.set('pseudonym', t('entities.form.pseudonymTaken'));
+  // M9: the client fields (a write that the server refused whole).
+  if (e.code === 'FIELD_KEY_REQUIRED')
+    out.set('client/contact', t('professional.client.keyRequired'));
+  if (e.code === 'CLIENT_REQUIRED') out.set('is_client', t('professional.client.errRequired'));
+  if (e.code === 'CLIENT_DATA_PRESENT') out.set('is_client', t('professional.client.errPresent'));
   for (const d of e.errors) {
     const key = CODE_KEYS[d.code];
     if (d.pointer && key) out.set(d.pointer.replace(/^\/(body|query|params)\//, ''), t(key));
@@ -420,4 +428,95 @@ export function formatBytes(bytes: number, locale: string): string {
         ? [bytes / 1000, 'kilobyte']
         : [bytes, 'byte'];
   return new Intl.NumberFormat(locale, { style: 'unit', unit, maximumFractionDigits: 1 }).format(n);
+}
+
+// ---- Client fields (M9 Professional, docs/handoffs/m9-contracts.md section 2; B1 for the wire rules) ----
+
+/** True while `settings.professional.enabled` is on (off by default: a one-person diary never sees the client fields). */
+export const professionalOn = () => settings.current?.professional?.enabled === true;
+
+/** `EntityView.client` as the server sends it (every key present; typed partial in core). */
+export type StoredClient = EntityView['client'];
+
+export interface ClientDraft {
+  contact: string;
+  preferred_language: string;
+  intake_notes: string;
+  referral_source: string;
+  /** Empty means never. A number input gives `null` when empty. */
+  purge_after_months: number | null;
+}
+
+export const CLIENT_KEYS = [
+  'contact',
+  'preferred_language',
+  'intake_notes',
+  'referral_source',
+  'purge_after_months',
+] as const;
+type ClientKey = (typeof CLIENT_KEYS)[number];
+
+/** A stored contact the server cannot open (no usable `SESHATLAS_FIELD_KEY`): it is never sent back and never edited. */
+export const clientLocked = (c: StoredClient) => c?.contact_locked === true;
+
+export function clientDraft(c: StoredClient): ClientDraft {
+  return {
+    contact: c?.contact ?? '',
+    preferred_language: c?.preferred_language ?? '',
+    intake_notes: c?.intake_notes ?? '',
+    referral_source: c?.referral_source ?? '',
+    purge_after_months: c?.purge_after_months ?? null,
+  };
+}
+
+/** The client keys that hold something, in the form's order (a locked contact holds something). */
+export function clientHeld(c: StoredClient): ClientKey[] {
+  if (!c) return [];
+  return CLIENT_KEYS.filter((k) =>
+    k === 'contact' ? !!c.contact || c.contact_locked === true : c[k] != null,
+  );
+}
+
+const LIMITS = { contact: 500, intake_notes: 5000, referral_source: 200 } as const;
+const LIMIT_KEYS = {
+  contact: 'professional.client.contactTooLong',
+  intake_notes: 'professional.client.intakeTooLong',
+  referral_source: 'professional.client.referralTooLong',
+} as const satisfies Record<keyof typeof LIMITS, MessageKey>;
+
+/**
+ * The `client` of a write: only the keys that differ from what is stored (an absent key keeps its value, so nothing
+ * unchanged is re-sent), an emptied box as `null` (clears it), and never `contact` while it is locked. `write` is
+ * `undefined` when nothing changed. The keys of `errors` are pointers (`client/contact`).
+ */
+export function clientWrite(
+  d: ClientDraft,
+  stored: StoredClient,
+): { write: ClientWrite | undefined; errors: Findings } {
+  const errors: Findings = new Map();
+  const text = (s: string) => s.trim() || null;
+  const next: Record<ClientKey, string | number | null> = {
+    contact: text(d.contact),
+    preferred_language: text(d.preferred_language),
+    intake_notes: text(d.intake_notes),
+    referral_source: text(d.referral_source),
+    purge_after_months: d.purge_after_months,
+  };
+  const locked = clientLocked(stored);
+  for (const k of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
+    const v = next[k] as string | null;
+    if (v !== null && v.length > LIMITS[k] && !(k === 'contact' && locked))
+      errors.set(`client/${k}`, LIMIT_KEYS[k]);
+  }
+  const lang = next.preferred_language as string | null;
+  if (lang !== null && (lang.length > 35 || !Locale.safeParse(lang).success))
+    errors.set('client/preferred_language', 'professional.client.languageInvalid');
+  const months = d.purge_after_months;
+  if (months !== null && !(Number.isInteger(months) && months >= 1 && months <= 240))
+    errors.set('client/purge_after_months', 'professional.client.retentionRange');
+  const changed = CLIENT_KEYS.filter(
+    (k) => !(k === 'contact' && locked) && next[k] !== (stored?.[k] ?? null),
+  );
+  const write = Object.fromEntries(changed.map((k) => [k, next[k]])) as ClientWrite;
+  return { write: changed.length ? write : undefined, errors };
 }

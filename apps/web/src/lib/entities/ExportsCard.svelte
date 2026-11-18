@@ -6,6 +6,8 @@
   // the latest is current, every one is kept). A client is always at least a pseudonym, so only the second.
   // History lists the records, read only.
   import {
+    type ConsentChannel,
+    type ConsentTextView,
     type EntityConsentState,
     type EntityView,
     type RedactionProfile,
@@ -13,9 +15,11 @@
     zonedTimestamp,
   } from '@seshatlas/core';
   import { onMount, tick, untrack } from 'svelte';
+  import { resolve } from '$app/paths';
   import { call } from '../api/client.svelte.js';
   import Badge from '../components/Badge.svelte';
   import Button from '../components/Button.svelte';
+  import Disclosure from '../components/Disclosure.svelte';
   import Select from '../components/Select.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { errorMessage, fieldErrors } from '../errors.js';
@@ -24,6 +28,7 @@
   import ChoiceList from './ChoiceList.svelte';
   import ConsentBadge from './ConsentBadge.svelte';
   import ExportsChoice from './ExportsChoice.svelte';
+  import { professionalOn } from './entity.js';
   import { exportsFloor, recordExportsChoice } from './exports-choice.js';
 
   interface Props {
@@ -49,6 +54,40 @@
   let changePanel = $state<HTMLElement>();
   const blocked = $derived(consent.status === 'missing' || consent.status === 'refused');
 
+  // M9: while Professional is on, a client's agreement cites the consent text version and the channel it was given by.
+  const CHANNELS: ConsentChannel[] = ['in_person', 'online', 'email', 'paper', 'other'];
+  const pro = $derived(entity.is_client && professionalOn());
+  let texts = $state.raw<ConsentTextView[] | null>(null);
+  let textsFailure = $state.raw<unknown>(null);
+  let textsLoading = false;
+  let pickedVersion = $state('');
+  let channel = $state<ConsentChannel | ''>('');
+  // Newest first; the latest is the default.
+  const versionValue = $derived(pickedVersion || String(texts?.[0]?.version ?? ''));
+  const chosenText = $derived(texts?.find((x) => String(x.version) === versionValue));
+  const noText = $derived(pro && texts !== null && texts.length === 0);
+  // The version the newest consent cites and the latest one, when they differ (D8: the old consent still counts).
+  const textChanged = $derived.by(() => {
+    const from = consent.history[0]?.text_version;
+    const to = consent.current_text_version;
+    return pro && consent.text_changed === true && from && to ? { from, to } : null;
+  });
+  async function loadTexts() {
+    if (textsLoading) return;
+    textsLoading = true;
+    textsFailure = null;
+    try {
+      texts = (await call('GET /api/consent-texts')).items;
+    } catch (error) {
+      textsFailure = error;
+    } finally {
+      textsLoading = false;
+    }
+  }
+  $effect(() => {
+    if (pro) untrack(() => void (texts === null && !textsFailure && loadTexts()));
+  });
+
   // How the person appears in exports (not a client).
   const current = $derived(exportsFloor(entity));
   let picked = $state<RedactionProfile | null>(null);
@@ -63,6 +102,8 @@
   let whenEdited = false;
   let note = $state('');
   let errors = $state.raw(new Map<string, string>());
+  // An agreement needs a text to cite: until the list arrives, and while there is none, Record waits (a refusal never does).
+  const waitingForText = $derived(pro && answer === 'yes' && (noText || texts === null));
   let failure = $state.raw<unknown>(null);
   let busy = $state(false);
   let form = $state<HTMLFormElement>();
@@ -82,9 +123,34 @@
 
   async function toggle(next: 'change' | 'history') {
     panel = panel === next ? null : next;
-    if (panel !== 'change') return;
+    if (panel === 'change') await focusChange();
+  }
+
+  async function focusChange() {
     await tick();
     changePanel?.querySelector<HTMLElement>('input[type="radio"]:checked, input, select')?.focus();
+  }
+
+  /** M9: the version, a short fingerprint of the text and the channel a consent was recorded with. */
+  const historyLine = (c: EntityConsentState['history'][number]) =>
+    [
+      c.text_version
+        ? t('professional.consent.historyText', {
+            version: c.text_version,
+            hash: (c.text_hash ?? '').slice(0, 8),
+          })
+        : '',
+      c.channel ? t('professional.consent.channelName', { channel: c.channel }) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+  /** "Record consent again" after the text changed: opens Change on the latest version, agreeing. */
+  async function again() {
+    answer = 'yes';
+    pickedVersion = '';
+    panel = 'change';
+    await focusChange();
   }
 
   /** Closes Change and puts focus back on the button that opened it. */
@@ -100,6 +166,8 @@
     answer = 'yes';
     floor = entity.is_client ? 'pseudonymize' : 'none';
     note = '';
+    pickedVersion = '';
+    channel = '';
     whenEdited = false;
     when = nowWall(tz);
     errors = new Map();
@@ -142,8 +210,14 @@
     } catch {
       recorded_at = null;
     }
-    if (!recorded_at) {
-      errors = new Map([['recorded_at', t('entities.consent.whenRequired')]]);
+    const cites = pro && answer === 'yes';
+    const found = new Map<string, string>();
+    if (!recorded_at) found.set('recorded_at', t('entities.consent.whenRequired'));
+    if (cites && !versionValue)
+      found.set('text_version', t('professional.consent.versionRequired'));
+    if (cites && !channel) found.set('channel', t('professional.consent.channelRequired'));
+    if (found.size || !recorded_at) {
+      errors = found;
       await tick();
       form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       return;
@@ -156,12 +230,17 @@
         body: {
           llm_export: answer === 'yes',
           ...(answer === 'yes' ? { redaction_min: floor } : {}),
+          ...(cites
+            ? { text_version: Number(versionValue), channel: channel as ConsentChannel }
+            : {}),
           recorded_at,
           ...(text ? { note: text } : {}),
         },
       });
       toasts.show(t('entities.consent.recorded', { name: entity.name }), { tone: 'success' });
       note = '';
+      pickedVersion = '';
+      channel = '';
       whenEdited = false;
       when = nowWall(tz);
       onrecorded();
@@ -221,6 +300,16 @@
   {#if blocked}
     <p class="state">{t('entities.consent.explain', { status: consent.status, name: entity.name })}</p>
   {/if}
+  {#if textChanged}
+    <div class="changed" role="status">
+      <p>
+        {t('professional.consent.changed', { name: entity.name, ...textChanged })}
+      </p>
+      {#if !readonly}
+        <Button size="sm" icon="shield" onclick={again}>{t('professional.consent.again')}</Button>
+      {/if}
+    </div>
+  {/if}
 
   {#if !readonly}
     <!-- svelte-ignore a11y_no_static_element_interactions (Esc is a shortcut; Cancel does the same) -->
@@ -260,6 +349,48 @@
             error={errors.get('redaction_min')}
           />
         {/if}
+        {#if pro && answer === 'yes'}
+          {#if noText}
+            <p id="{uid}-notext" class="notice">
+              {t('professional.consent.noText')}
+              <a href={resolve('/settings/consent-texts')}>{t('professional.consent.noTextLink')}</a>
+            </p>
+          {:else if textsFailure}
+            <p id="{uid}-textsfail" class="error" role="alert">
+              {t('professional.consent.textsFailed')}
+              <Button size="sm" variant="ghost" onclick={loadTexts}>{t('professional.consent.textsRetry')}</Button>
+            </p>
+          {:else if texts}
+            <Select
+              label={t('professional.consent.version')}
+              options={texts.map((x, i) => ({
+                value: String(x.version),
+                label: t(i === 0 ? 'professional.consent.versionOptionLatest' : 'professional.consent.versionOption', {
+                  version: x.version,
+                  title: x.title,
+                }),
+              }))}
+              hint={t('professional.consent.versionHint')}
+              bind:value={() => versionValue, (v) => (pickedVersion = v ?? '')}
+              error={errors.get('text_version')}
+            />
+            {#if chosenText}
+              <Disclosure id="{uid}-read" label={t('professional.consent.read')}>
+                <p class="text">{chosenText.body}</p>
+              </Disclosure>
+            {/if}
+          {/if}
+          <Select
+            label={t('professional.consent.channel')}
+            options={[
+              { value: '', label: t('professional.consent.channelChoose') },
+              ...CHANNELS.map((c) => ({ value: c, label: t('professional.consent.channelName', { channel: c }) })),
+            ]}
+            hint={t('professional.consent.channelHint')}
+            bind:value={channel}
+            error={errors.get('channel')}
+          />
+        {/if}
         <TextInput
           type="datetime-local"
           label={t('entities.consent.when')}
@@ -278,7 +409,16 @@
         />
         {#if failure && !errors.size}<p class="error" role="alert" tabindex="-1">{errorMessage(failure)}</p>{/if}
         <div class="cluster">
-          <Button type="submit" variant="primary" icon="shield" loading={busy}>{t('entities.consent.submit')}</Button>
+          <Button
+            type="submit"
+            variant="primary"
+            icon="shield"
+            loading={busy}
+            disabled={waitingForText}
+            aria-describedby={waitingForText ? `${uid}-${noText ? 'notext' : 'textsfail'}` : undefined}
+          >
+            {t('entities.consent.submit')}
+          </Button>
           <Button variant="ghost" onclick={cancel}>{t('common.cancel')}</Button>
         </div>
       </form>
@@ -302,6 +442,7 @@
             {#if c.llm_export && c.redaction_min}
               <p class="meta">{t('entities.consent.floor', { profile: t('llm.redaction', { profile: c.redaction_min }) })}</p>
             {/if}
+            {#if historyLine(c)}<p class="meta">{historyLine(c)}</p>{/if}
             {#if c.note}<p class="note">{c.note}</p>{/if}
           </li>
         {/each}
@@ -384,5 +525,31 @@
     color: var(--c-danger);
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
+  }
+  .changed,
+  .notice {
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    background: var(--c-warning-soft);
+  }
+  .changed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-4);
+  }
+  .changed p {
+    flex: 1 1 18rem;
+    max-width: var(--measure);
+  }
+  /* The consent text as written: line breaks stay, long words wrap. */
+  .text {
+    max-width: var(--measure);
+    margin-top: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    background: var(--c-paper-sunken);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

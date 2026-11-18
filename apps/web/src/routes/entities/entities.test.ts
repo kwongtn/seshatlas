@@ -1,9 +1,9 @@
 import type { EntitySummary } from '@seshatlas/core';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eid, entitySummary } from '#lib/entities/test-fixtures.js';
-import { i18n } from '#lib/i18n/index.svelte.js';
+import { i18n, loadArea } from '#lib/i18n/index.svelte.js';
 import { goto, setPage } from '#lib/llm/test-fixtures.svelte.js';
 import { settings as appSettings } from '#lib/settings.svelte.js';
 import { axeViolations } from '../../test/axe.js';
@@ -163,5 +163,29 @@ describe('People and things', () => {
     expect(await screen.findByRole('link', { name: '新建人物或事物' })).toBeInTheDocument();
     expect(await screen.findByText('未记录同意')).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
+  });
+});
+
+describe('People and things: the clients list (M9)', () => {
+  beforeAll(() => loadArea('professional'));
+
+  it('links the clients list only while Professional is on', async () => {
+    appSettings.reset();
+    installFakeApi({
+      'GET /api/settings': () =>
+        settings({ professional: { enabled: true, practitioner_name: null, disclaimers: [] } }),
+      'GET /api/entities': () => ({ items: ROWS, next_cursor: null }),
+    });
+    setPage('/entities');
+    const view = render(Page);
+    expect(await screen.findByRole('link', { name: 'Clients' })).toHaveAttribute(
+      'href',
+      '/clients',
+    );
+    view.unmount();
+
+    setup();
+    await screen.findByRole('link', { name: 'Alex Tan' });
+    expect(screen.queryByRole('link', { name: 'Clients' })).not.toBeInTheDocument();
   });
 });
