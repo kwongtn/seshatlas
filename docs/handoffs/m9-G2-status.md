@@ -3,6 +3,8 @@
 Done 2026-11-19. Slice G2 of `docs/handoffs/m9-contracts.md` section 10 (review, small fixes, deploy key passthrough). The review is the section "M9 Professional (G1-G13)" at the end of `docs/security-review.md`; this file lists what changed, what was not checked and the owner questions. `SPEC.md`, `README.md`, `schemas/`, `docs/AGENT-RULES.md` and `docs/OPEN-QUESTIONS.md` are untouched. Slice G1 (e2e specs) worked in `e2e/` at the same time; no path overlaps.
 
 ## Findings in one line each
+Finding IDs G1 to G13 belong to this review (`docs/security-review.md`); they are not the e2e slice G1.
+
 - **G3 MEDIUM, OPEN, owner decision M9-13:** the subject-access zip of a client carries the whole reading file of another client's session when the first is only mentioned in it (fee, booking reference, summary, question, photos; only names are replaced). Contract section 7 pins the renderer, so nothing was changed. This is the one thing to read first.
 - **G1 MEDIUM, fixed:** purging a person left their name in other clients' `intake_notes`, `referral_source` and frozen `reports`.
 - **G2 LOW, fixed:** a fee typed with two decimals was refused from about 1e8 up.
@@ -18,7 +20,7 @@ Done 2026-11-19. Slice G2 of `docs/handoffs/m9-contracts.md` section 10 (review,
 ## Owner questions (add to `docs/OPEN-QUESTIONS.md`, section "M9 (Professional)")
 | # | Question | Recommended default | Status |
 |---|---|---|---|
-| M9-13 | What may a client's subject-access zip hold? Only readings where the client is the querent; a reading that only mentions the client dropped (or cut to the lines that name them); never another client's `session` block or photos. Pending, rejected and trashed interpretations: see M9-9 (this review leans to accepted and live only for anything handed to a client). | Querent-only readings, accepted and live interpretations, no other client's session block. | Open: needs the owner (a contract change in section 7). |
+| M9-13 | What may a client's subject-access zip hold from a reading that only MENTIONS the client? Today the whole reading file, including another client's `session` block (fee, booking reference, summary), question, notes and photos; only names are replaced. Pending, rejected and trashed interpretations are a separate question: see M9-9 (its default stays; this review only leans to accepted and live for anything handed to a client, as D13 does for reports). | Mention-only readings dropped (or cut to the lines that name the client); never another client's `session` block or photos. The narrow fix is ready: strip `session` and photos for readings where the client is not the querent. | Open: needs the owner (a contract change in section 7). |
 | M9-14 | Keep `GET /api/entities/:id` (decrypted contact) and `GET /api/readings/:id` (a session's fee, booking reference, summary) in the 90-day offline cache like all diary text, or leave them out for clients and sessions? | Keep (the diary rule). | Default in force. |
 | M9-15 | The per-entity export (`entity.yaml`, `entity.md`) carries the `client` block (ciphertext contact, plain intake notes). Keep, or drop it there because the subject export is the client's copy? | Keep. | Default in force. |
 | M9-16 | Run the monthly retention check when backups are off? Today it follows the backup switch, time and zone. | No. | Default in force. |

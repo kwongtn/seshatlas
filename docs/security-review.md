@@ -1606,6 +1606,10 @@ The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they a
 5. Backups and the plain-file mirror carry intake notes, referral sources and sessions in plain text and the contact as ciphertext; encrypt backups with `age` (ADR-0025).
 6. The key is one value for the whole installation, with no rotation (G7); a lost key loses the contacts.
 7. `GET /api/entities/:id/audit` and the subject export build the whole timeline in memory (a client with tens of thousands of events would be slow, not unsafe).
+8. A purge replaces a name with the placeholder (8 characters) or "anonymous" (9), which can be longer than the name. In a text already at its limit (`referral_source` 200,
+   `intake_notes` 5000, a session's `booking_ref` 500 or summary 5000, and the same pattern in B3's session rewrite) the result can pass the schema maximum, and the mirror importer,
+   which parses `ClientStored` and `SessionFields` strictly, would then refuse that entity or reading file on a restore. Rare; not fixed (the fix is to trim or to loosen the
+   importer's length check).
 
 ## Not verified
 
@@ -1616,10 +1620,10 @@ The existing B1/B2/B3 canary and cross-user tests were read, not rebuilt: they a
 
 ## Questions for the owner (M9 review)
 
-1. **M9-13 (G3).** What may a client's subject-access zip hold? The recommended default: only readings where the client is the **querent**; for a reading that merely **mentions**
-   the client, drop it, or keep only the lines that name the client; never another client's `session` block or photos. Pending, rejected and trashed interpretations: see M9-9
-   (the default there is everything, each marked by status; this review leans to accepted and live only for anything handed to a client, as D13 does for reports).
-   Default in force until you answer: the contract's "querent or mention", all interpretations.
+1. **M9-13 (G3).** What may a client's subject-access zip hold from a reading that only **mentions** the client? The recommended default: drop it, or keep only the lines that name
+   the client; never another client's `session` block or photos (the narrow fix, ready to apply: strip `session` and photos for readings where the client is not the querent).
+   Pending, rejected and trashed interpretations are the separate question M9-9 (its default stays: everything, each marked by status; this review only leans to accepted and live
+   for anything handed to a client, as D13 does for reports). Default in force until you answer: the contract's "querent or mention".
 2. **M9-14 (G5).** Keep the person page and the reading page in the offline cache (the diary rule), or leave `GET /api/entities/:id` for clients and `GET /api/readings/:id` for sessions
    out of it (offline reading of a client then needs the network)? Default: keep.
 3. **M9-15 (G6).** The per-entity export (`entity.yaml`, `entity.md`) now carries the `client` block (ciphertext contact, plain intake notes). Keep, or drop it there because the subject
