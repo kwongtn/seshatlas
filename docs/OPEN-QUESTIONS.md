@@ -217,3 +217,18 @@ Collected by brief DOC from `docs/handoffs/mre-contracts.md` section 12 (MRE-1 t
 | MRE-40 | Wording and layout seen when reading the screenshots (INT): (1) a rule line ends in its outcome (`Rule of pack "X" (source Y, ... Named from memory, not checked.): held`), so the word that matters is last and sometimes alone on a wrapped line, and the "named from memory" note repeats on every line of every window; shorter sources, or the outcome first, would scan better (the line format is fixed by D and its tests). (2) The Candidates lead still says the windows "are not ranked by likelihood" above a list that is now ordered by support; it is true (support is not a likelihood) but may read as a contradiction. (3) `Life events` uses the narrow page width like Questions and Set-up, so on a wide screen it sits indented against the wider Candidates list; kept for readability. | Open: wording, the owner decides. Source: INT status. |
 | MRE-41 | The retired pack `rectification-soft@1.0.0` stays installed in a data folder made before the fold (no uninstall path exists), and the generic `/api/packs` list still shows it; nothing in the Reverse engineer reads it. Add an uninstall path for built-ins that no longer ship, or leave it? | Open. Source: PK status, "Left to others". |
 | MRE-42 | Not run for the new steps (Life events, Candidates by support, the rule lines): WebKit, Firefox, a real phone, a screen reader, and the zh-CN and zh-TW screens by eye (their strings are in `docs/WORDING-REVIEW.md`; the axe matrix of `mre-a11y.spec.ts` does not list the Life events step, `mre-events.spec.ts` covers it at 390 px). Add them to the manual list of MRE-5. | Open: manual. Source: INT status. |
+
+## M9 (Professional)
+
+Written 2026-11-18. The owner said "implement M9 and MU respectively, but in sequence"; every default below is in force until the owner answers (contract: `docs/handoffs/m9-contracts.md`, ADR-0115). MU's questions 1 to 8 of `docs/ideas/multi-user.md` section 7 take their recommended defaults the same way.
+
+| # | Question | Default in force | State |
+|---|---|---|---|
+| M9-1 | PDF: the print view and the browser's "Save as PDF", or a server-made PDF (Chromium or a PDF library in the image)? | Print view; no new image weight. | Default in force; the owner may change it. |
+| M9-2 | Handlebars templates (SPEC 13) or a fixed template with editable disclaimers only? | Fixed template. | Default in force. |
+| M9-3 | Without `SESHATLAS_FIELD_KEY`, a contact cannot be saved (409). Or store it in plain text with a warning, or generate a key file in the data folder? | Refuse; say what to set. | Default in force. |
+| M9-4 | Consent texts are stored plain (policy, no personal data), although SPEC 14.4 lists them for encryption. Encrypt them anyway? | Plain. | Default in force. |
+| M9-5 | `professional.enabled` (off by default) turns on the client consent fields; with it off, today's consent works unchanged. Should the switch be on for everyone? | Off. | Default in force. |
+| M9-6 | Reports are not in the plain-file mirror. Add a `reports/` area? | No. | Default in force. |
+| M9-7 | The ICS feed lists sessions as "Seshatlas session" with a link, with no name or fee. Add the client's initials, or the mode, to the event text? | No (P7). | Default in force. |
+| M9-8 | Wording of the built-in starter disclaimers and of the consent-text prompts is not legal advice; the owner reviews it for their jurisdiction (SPEC 13). | Starter wording in `docs/WORDING-REVIEW.md`. | Open: needs the owner. |
