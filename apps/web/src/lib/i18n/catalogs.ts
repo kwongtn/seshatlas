@@ -16,6 +16,10 @@ import enLlm from './en/llm.js';
 import type enMcp from './en/mcp.js';
 import type enMethods from './en/methods.js';
 import enOps from './en/ops.js';
+import type enProfessional from './en/professional.js';
+import type enProfessionalReport from './en/professional-report.js';
+import type enProfessionalSession from './en/professional-session.js';
+import type enProfessionalSettings from './en/professional-settings.js';
 import enReading from './en/reading.js';
 import type enRectify from './en/rectify.js';
 import type enRectifyAdopt from './en/rectify-adopt.js';
@@ -69,7 +73,11 @@ export type MessageKey =
   | keyof typeof enRectifyAdopt
   | keyof typeof enRectifyCompare
   | keyof typeof enRectifyEvents
-  | keyof typeof enRectifySoft;
+  | keyof typeof enRectifySoft
+  | keyof typeof enProfessional
+  | keyof typeof enProfessionalSettings
+  | keyof typeof enProfessionalReport
+  | keyof typeof enProfessionalSession;
 
 const zhCN: Record<keyof typeof en, string> = {
   ...zhCommon,
@@ -118,6 +126,24 @@ export const LAZY_AREAS = {
   // Added by B1 (MRE.6): the Life events step, loaded by its route and by the Questions step (its link).
   rectifyEvents: () =>
     Promise.all([import('./en/rectify-events.js'), import('./zh-CN/rectify-events.js')]),
+  // M9 Professional, Settings (W2): the section and the consent texts page; loaded by the Settings route and the consent texts route.
+  professionalSettings: () =>
+    Promise.all([
+      import('./en/professional-settings.js'),
+      import('./zh-CN/professional-settings.js'),
+    ]),
+  // M9 Professional, clients and consent (W1a): client fields, the consent flow and the clients list; loaded with the people screens and /clients.
+  professional: () =>
+    Promise.all([import('./en/professional.js'), import('./zh-CN/professional.js')]),
+  // M9 Professional, reports and client lifecycle (W3): the report builder, the print view, the retention banner and the person page's audit and subject access cards.
+  professionalReport: () =>
+    Promise.all([import('./en/professional-report.js'), import('./zh-CN/professional-report.js')]),
+  // M9 Professional, sessions in the reading screens (W1b): the session choice and fields, the session card and the Session badge; loaded by the reading routes and by the row that shows the badge.
+  professionalSession: () =>
+    Promise.all([
+      import('./en/professional-session.js'),
+      import('./zh-CN/professional-session.js'),
+    ]),
 };
 export type LazyArea = keyof typeof LAZY_AREAS;
 
@@ -143,6 +169,10 @@ const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
     '!./zh-TW/rectify-soft.ts',
     '!./zh-TW/rectify-compare.ts',
     '!./zh-TW/rectify-events.ts',
+    '!./zh-TW/professional-settings.ts',
+    '!./zh-TW/professional.ts',
+    '!./zh-TW/professional-report.ts',
+    '!./zh-TW/professional-session.ts',
   ],
   {
     import: 'default',
@@ -170,6 +200,10 @@ export const LAZY_ZH_TW: Partial<
   rectifySoft: () => import('./zh-TW/rectify-soft.js'),
   rectifyCompare: () => import('./zh-TW/rectify-compare.js'),
   rectifyEvents: () => import('./zh-TW/rectify-events.js'),
+  professionalSettings: () => import('./zh-TW/professional-settings.js'),
+  professional: () => import('./zh-TW/professional.js'),
+  professionalReport: () => import('./zh-TW/professional-report.js'),
+  professionalSession: () => import('./zh-TW/professional-session.js'),
 };
 export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
 

@@ -1033,3 +1033,200 @@ New built-in deck `packages/packs/decks/round-tarot-78` (banded orientation, SPE
 - Right tilt is written as the card's energy turned outward (emerging, visible) and left tilt as turned inward (private, receding), from the band hints of SPEC 6.3. Is that the reading you want, and are four bands enough (the tilt bands are 150 degrees wide)?
 - `zh-CN`: only names, band labels (正位, 右倾, 逆位, 左倾 from SPEC 6.3) and the deck name and description (圆形塔罗（倾斜读法）) are Chinese. The meanings are English only, as with `rws-1909`.
 - The court cards keep Page, Knight, Queen and King, not the Daughter, Son, Priestess and Shaman of the SPEC 7.2 example, because that naming comes from a published round deck.
+
+### M9 (Professional): settings (`professionalSettings`, W2, 2026-11-19)
+
+The Professional section of Settings and the consent texts page. Every string is in `en`, `zh-CN` and the generated `zh-TW`. Mechanics only (P2): the app writes no interpretation; the only wording it supplies is the three starter disclaimers, which the person edits and must review for their jurisdiction (SPEC 13, OPEN-QUESTIONS M9-8).
+
+#### Starter disclaimers (editable text, inserted into the draft by "Add the three starter texts")
+
+- `professionalSettings.starter.reflection` · **English:** For reflection and entertainment: "This session is offered for reflection and entertainment only. It does not predict the future, and nothing said in it is certain." · **简体中文:** 仅供反思与娱乐：“本次咨询仅供反思与娱乐之用，不预测未来，其中任何说法都不是确定的。”
+- `professionalSettings.starter.noAdvice` · **English:** No medical, legal or financial advice: "Nothing in this session or report is medical, legal or financial advice. For those matters, please consult a qualified professional." · **简体中文:** 不构成医疗、法律或财务建议：“本次咨询及报告中的任何内容都不构成医疗、法律或财务建议。如涉及这些方面，请咨询有资质的专业人士。”
+- `professionalSettings.starter.adults` · **English:** Adults only: "This session is for adults only. By taking part you confirm that you are an adult where you live." · **简体中文:** 仅限成年人：“本次咨询仅限成年人参加。参加即表示你确认自己在所在地已成年。”
+
+#### Key terms
+
+- Professional (the section) · **简体中文:** 专业功能. "Use the professional features" is 使用专业功能.
+- Disclaimer · **简体中文:** 免责声明 (the machine-converted zh-TW is 免責宣告; Taiwan usage is 免責聲明, which needs a term pair in `zh-TW/overrides.ts`).
+- Client · 客户, as in `entities.*`. Practitioner's name on reports · 报告上的署名.
+- Consent text · 同意文本; version · 版本 ("version 3" is 第 3 版, the badge is v3); "Latest" · 最新; hash · 哈希; "Included in reports by default" · 默认包含在报告中.
+- "Exported for a model" · 导出给模型, as the existing consent strings say it.
+
+#### For a native reader
+
+- Is 咨询 (a session) the right word for a reading done for a client, or would 占卜 or 解读 read better in the starter texts? The strings avoid 占卜师 and 客户 inside the disclaimers because the person's clients read them.
+- The adult wording says "an adult where you live" on purpose, because the age of majority differs by country; the English and Chinese starters do not name 18.
+- `professionalSettings.key` names `SESHATLAS_FIELD_KEY` and `docs/DEPLOY.md` in the UI text. Is a file name in the interface acceptable, or should it say "the server's settings"?
+
+### M9 (Professional): clients and consent (`professional`, W1a, 2026-11-19)
+
+The client fields of a person, the consent flow of a client (text version and channel) and the clients list. Every string is in `en`, `zh-CN` and the generated `zh-TW`. Mechanics only (P2): the app writes no wording of its own that a client reads; the consent text is the practitioner's.
+
+#### Client fields (`professional.client.*`)
+
+- `professional.client.title` · **English:** Client details · **简体中文:** 客户资料
+- `professional.client.lead` · **English:** Kept with this person only. They are never added to what you send to a model, to a connected app or to the statistics. Every field is optional. · **简体中文:** 只保存在这个人名下。它们绝不会加入你交给模型的内容、已连接的应用或统计。所有项目都是可选的。
+- `professional.client.contact` · **English:** Contact · **简体中文:** 联系方式
+- `professional.client.contactHint` · **English:** An email, a phone number or an address, up to 500 characters. Stored encrypted with the server’s field key. Empty the box to remove it. · **简体中文:** 邮箱、电话或地址，最多 500 个字符。用服务器的字段密钥加密保存。清空输入框即可删除。
+- `professional.client.contactLocked` · **English:** Locked: this server has no usable SESHATLAS_FIELD_KEY · **简体中文:** 已锁定：这台服务器没有可用的 SESHATLAS_FIELD_KEY
+- `professional.client.contactLockedHelp` · **English:** A contact is saved for this person but cannot be opened. Set SESHATLAS_FIELD_KEY to the key it was saved with and restart the server (see “Client contacts and the field key” in docs/DEPLOY.md). Until then it stays as it is and cannot be edited here. · **简体中文:** 这个人已保存了联系方式，但无法打开。请把 SESHATLAS_FIELD_KEY 设为保存时所用的密钥，然后重启服务器（见 docs/DEPLOY.md 中的“Client contacts and the field key”）。在此之前它保持原样，也不能在这里编辑。
+- `professional.client.contactTooLong` · **English:** A contact can be up to 500 characters. · **简体中文:** 联系方式最多 500 个字符。
+- `professional.client.keyRequired` · **English:** To save a contact, the server needs SESHATLAS_FIELD_KEY (see “Client contacts and the field key” in docs/DEPLOY.md). Nothing was saved. Empty this box to save the rest. · **简体中文:** 要保存联系方式，服务器需要 SESHATLAS_FIELD_KEY（见 docs/DEPLOY.md 中的“Client contacts and the field key”）。没有保存任何内容。清空此框即可保存其余内容。
+- `professional.client.language` · **English:** Preferred language · **简体中文:** 偏好语言
+- `professional.client.languageHint` · **English:** A language tag such as en, zh-CN or ms: the language to write to them in. · **简体中文:** 语言标签，例如 en、zh-CN 或 ms：用哪种语言与对方交流。
+- `professional.client.languageInvalid` · **English:** Use a language tag such as en or zh-CN. · **简体中文:** 请使用 en 或 zh-CN 这样的语言标签。
+- `professional.client.intake` · **English:** Intake notes · **简体中文:** 初访记录
+- `professional.client.intakeHint` · **English:** What you learned at the start. Up to 5,000 characters. · **简体中文:** 起初了解到的情况。最多 5000 个字符。
+- `professional.client.intakeTooLong` · **English:** Intake notes can be up to 5,000 characters. · **简体中文:** 初访记录最多 5000 个字符。
+- `professional.client.referral` · **English:** Referral source · **简体中文:** 转介来源
+- `professional.client.referralHint` · **English:** Who or what sent them to you. Up to 200 characters. · **简体中文:** 谁或什么把对方介绍给你。最多 200 个字符。
+- `professional.client.referralTooLong` · **English:** A referral source can be up to 200 characters. · **简体中文:** 转介来源最多 200 个字符。
+- `professional.client.retention` · **English:** Review after (months) · **简体中文:** 复查期限（月）
+- `professional.client.retentionHint` · **English:** How many months after the last contact they are listed as due for review, from 1 to 240. Empty means never. The list only shows who is due; nothing is ever deleted for you. · **简体中文:** 最后一次联系之后过多少个月，把对方列入待复查名单，取值 1 到 240。留空表示永不。名单只显示谁到期了，不会替你删除任何内容。
+- `professional.client.retentionRange` · **English:** Enter a whole number of months from 1 to 240, or leave it empty. · **简体中文:** 请填写 1 到 240 之间的整数月数，或留空。
+- `professional.client.errRequired` · **English:** Client details need “This is a client” to be on. · **简体中文:** 填写客户资料需要打开“这是客户”。
+- `professional.client.errPresent` · **English:** Client details were added to this person elsewhere. Reload the page to see them, then turn this off. · **简体中文:** 这个人的客户资料在别处被添加了。请刷新页面查看，再关闭这个开关。
+- `professional.client.empty` · **English:** Nothing is recorded yet. Add details with Edit. · **简体中文:** 还没有记录。点“编辑”添加。
+- `professional.client.locked` · **English:** Locked (no usable SESHATLAS_FIELD_KEY) · **简体中文:** 已锁定（没有可用的 SESHATLAS_FIELD_KEY）
+- `professional.client.retentionValue` · **English:** {months, plural, one {# month after the last contact} other {# months after the last contact}} · **简体中文:** 最后一次联系后 {months} 个月
+- `professional.client.offLead` · **English:** Client details are hidden while Professional is off. · **简体中文:** 专业功能关闭时，客户资料不显示。
+- `professional.client.offLink` · **English:** Open Settings > Professional · **简体中文:** 打开“设置 > 专业功能”
+- `professional.client.removeTitle` · **English:** Remove the client details? · **简体中文:** 删除客户资料？
+- `professional.client.removeLead` · **English:** {name} will no longer be a client. Saving removes what is kept for them as a client: · **简体中文:** {name}将不再是客户。保存后，作为客户保存的以下内容会被删除：
+- `professional.client.removes` · **English:** {item, select, contact {The contact} language {The preferred language} intake {The intake notes} referral {The referral source} retention {The retention policy} other {}} · **简体中文:** {item, select, contact {联系方式} language {偏好语言} intake {初访记录} referral {转介来源} retention {复查期限} other {}}
+- `professional.client.removeWarn` · **English:** This cannot be undone. Nothing else about them changes. · **简体中文:** 此操作无法撤销。对方的其他内容不会改变。
+- `professional.client.removeConfirm` · **English:** Remove the details and save · **简体中文:** 删除资料并保存
+- `professional.client.removeBack` · **English:** Go back · **简体中文:** 返回
+
+#### Consent flow (`professional.consent.*`)
+
+- `professional.consent.version` · **English:** Consent text version · **简体中文:** 同意文本版本
+- `professional.consent.versionHint` · **English:** The text they agreed to. The latest is chosen; pick an earlier one if that is what they were shown. · **简体中文:** 对方同意的文本。默认选最新版；如果对方看到的是更早的版本，请改选那一版。
+- `professional.consent.versionOption` · **English:** Version {version}: {title} · **简体中文:** 第 {version} 版：{title}
+- `professional.consent.versionOptionLatest` · **English:** Version {version} (latest): {title} · **简体中文:** 第 {version} 版（最新）：{title}
+- `professional.consent.read` · **English:** Read this version · **简体中文:** 查看这一版
+- `professional.consent.noText` · **English:** No consent text is written yet. Write one first, then record their agreement against it. · **简体中文:** 还没有写同意文本。请先写一份，再据此记录对方的同意。
+- `professional.consent.noTextLink` · **English:** Write the consent text · **简体中文:** 撰写同意文本
+- `professional.consent.textsFailed` · **English:** The consent texts could not be loaded. · **简体中文:** 无法载入同意文本。
+- `professional.consent.textsRetry` · **English:** Try again · **简体中文:** 重试
+- `professional.consent.versionRequired` · **English:** Choose the consent text they agreed to. · **简体中文:** 请选择对方同意的同意文本版本。
+- `professional.consent.channel` · **English:** How it was given · **简体中文:** 同意的方式
+- `professional.consent.channelHint` · **English:** Where they said it. · **简体中文:** 对方是在哪里表态的。
+- `professional.consent.channelChoose` · **English:** Choose… · **简体中文:** 请选择…
+- `professional.consent.channelRequired` · **English:** Choose how the consent was given. · **简体中文:** 请选择同意是以什么方式给出的。
+- `professional.consent.channelName` · **English:** {channel, select, in_person {In person} online {Online} email {By email} paper {On paper} other {Other}} · **简体中文:** {channel, select, in_person {当面} online {线上} email {邮件} paper {纸质} other {其他}}
+- `professional.consent.changed` · **English:** The consent text changed since {name} accepted version {from} (now version {to}). Their consent still counts; record it again if they should agree to the new text. · **简体中文:** 自{name}接受第 {from} 版以来，同意文本已更新（现为第 {to} 版）。其同意仍然有效；如果对方应同意新版，请再记录一次。
+- `professional.consent.again` · **English:** Record consent again · **简体中文:** 再次记录同意
+- `professional.consent.historyText` · **English:** Consent text version {version} · {hash} · **简体中文:** 同意文本第 {version} 版 · {hash}
+
+#### Clients list (`professional.clients.*`)
+
+- `professional.clients.title` · **English:** Clients · **简体中文:** 客户
+- `professional.clients.lead` · **English:** The people you read for professionally, and where their consent stands. · **简体中文:** 你为其做专业解读的人，以及他们的同意情况。
+- `professional.clients.new` · **English:** New client · **简体中文:** 新建客户
+- `professional.clients.results` · **English:** Clients · **简体中文:** 客户
+- `professional.clients.count` · **English:** {count, plural, one {# client} other {# clients}} · **简体中文:** {count} 位客户
+- `professional.clients.emptyTitle` · **English:** No clients yet · **简体中文:** 还没有客户
+- `professional.clients.emptyBody` · **English:** A client is a person you read for professionally. Add one to keep their consent and details together. · **简体中文:** 客户是你为其做专业解读的人。添加后，其同意和资料会放在一起。
+- `professional.clients.textChanged` · **English:** Consent text changed · **简体中文:** 同意文本已更新
+- `professional.clients.textChangedMeta` · **English:** Accepted version {from}; the latest is version {to}. · **简体中文:** 对方接受的是第 {from} 版；最新是第 {to} 版。
+- `professional.clients.offTitle` · **English:** Professional is off · **简体中文:** 专业功能已关闭
+- `professional.clients.offBody` · **English:** Turn it on in Settings to keep client details and consent texts. Until then this list stays empty. · **简体中文:** 在设置中打开后，才能保存客户资料和同意文本。在此之前这个列表保持为空。
+- `professional.clients.offLink` · **English:** Open Settings > Professional · **简体中文:** 打开“设置 > 专业功能”
+
+#### For a native reader
+
+- 联系方式, 初访记录 (intake notes), 转介来源 (referral source), 复查期限（月） (review after, in months) and 偏好语言: are these the words a practitioner would use? 复查期限 is meant as "when the client is listed for review", not "when the data is deleted"; nothing is deleted by it.
+- 同意文本 (consent text) and 第 N 版 (version N) follow `professionalSettings`; the channel names are 当面, 线上, 邮件, 纸质, 其他.
+- `professional.client.contactLocked`, `professional.client.contactLockedHelp` and `professional.client.keyRequired` name `SESHATLAS_FIELD_KEY` and `docs/DEPLOY.md` in the UI text, as `professionalSettings.key` does. Same question: is a file name in the interface acceptable?
+- `professional.client.keyRequired` says "Nothing was saved" (English) / 没有保存任何内容 because the server refuses the whole request when the key is missing (B1); an earlier draft said "Everything else is saved", which would have been untrue.
+
+### M9 (Professional): reports and client lifecycle (`professionalReport`, W3, 2026-11-19)
+
+The report builder, the print view, the retention banner and the audit and subject access cards of a client's page. Every string is in `en`, `zh-CN` and the generated `zh-TW`. Mechanics only (P2): a report holds the person's own words, and the app adds only fixed headings (摘要, 解读, 跟进计划, 免责声明) and the labels of the session facts.
+
+#### Key terms
+
+- Session (咨询) and report (报告) follow `professionalSettings`; Summary · 摘要 (the session's `client_visible_summary`); Interpretation · 解读; Follow-up plan · 跟进计划; Disclaimer · 免责声明; Template version · 模板版本.
+- Format of a session (the `mode` field): 面对面 (in person), 线上 (online), 邮件 (by email), 录制 (recorded). "Prepared by" the practitioner · 出具人.
+- Retention: 保留期限 (the period), 待复核的客户 (clients to review), 已到期 (due now), 60 天内到期 (due within 60 days), 复核 (review). "Delete forever" is 永久删除 as in `entities.page.purge`; the trash is 回收站.
+- Subject access · 查阅个人资料; "everything about this person" · 关于这个人的全部内容.
+- `professionalReport.audit.*` are the fixed sentences of a client's activity list (the app writes them from a code; no reading text is ever shown there). Actors: 你, Seshatlas, 已连接的应用.
+
+#### For a native reader
+
+- 出具人 for "Prepared by" is printed on the report the client reads. Is 出具人 right, or would 制作人 or 咨询师 read better?
+- Orientation is written 正位 and 逆位 for every deck; any other orientation (for example a rune's) is shown as the deck's own key, in English, because the frozen report keeps only that key.
+- `professionalReport.subject.download.body` says the contact is written "in clear text" (明文) and that other people's names are replaced by pseudonyms (化名). Does 明文 read as plain as the English?
+- `professionalReport.retention.lead` says Seshatlas "never deletes anything by itself" (绝不会自己删除任何内容). It is a promise the code keeps (D11); is the tone calm enough for a banner?
+- `professionalReport.builder.followups.hint` reads "会按时间从早到晚打印 {count} 条有文字的跟进记录": the English has singular and plural forms, the Chinese does not.
+
+### M9 (Professional): sessions in the reading screens (`professionalSession`, W1b, 2026-11-19)
+
+
+#### Badge and the choice in the reading form
+
+- `professionalSession.badge` · **English:** Session · **简体中文:** 咨询
+- `professionalSession.kind.label` · **English:** Kind of entry · **简体中文:** 记录类型
+- `professionalSession.kind.reading` · **English:** Reading · **简体中文:** 占卜
+- `professionalSession.kind.session` · **English:** Session · **简体中文:** 咨询
+- `professionalSession.kind.hint` · **English:** A session is a reading you did for a client. It also records the length, the fee and a summary your client may read in a report. Reports are made later, from the saved session; nothing is sent anywhere. · **简体中文:** 咨询是你为客户做的一次占卜。它还会记录时长、费用，以及客户可以在报告里读到的摘要。报告以后再从保存好的咨询生成；不会向任何地方发送内容。
+
+#### Session fields (new and edit reading form)
+
+- `professionalSession.fields.legend` · **English:** Session details · **简体中文:** 咨询详情
+- `professionalSession.client.label` · **English:** Client · **简体中文:** 客户
+- `professionalSession.client.find` · **English:** Find a client · **简体中文:** 查找客户
+- `professionalSession.client.findHint` · **English:** Only people marked as clients are listed. · **简体中文:** 只列出已标为客户的人。
+- `professionalSession.client.change` · **English:** Change client · **简体中文:** 更换客户
+- `professionalSession.client.none` · **English:** You have not added a client yet. A session is always for a client. · **简体中文:** 你还没有添加客户。咨询总是为某位客户而做。
+- `professionalSession.client.add` · **English:** Add a client · **简体中文:** 添加客户
+- `professionalSession.client.addNote` · **English:** What you have entered here is kept on this device while you do. · **简体中文:** 你在这里已填的内容会留在本设备上。
+- `professionalSession.client.required` · **English:** Choose the client this session is for. · **简体中文:** 请选择这次咨询的客户。
+- `professionalSession.client.notClient` · **English:** This person is not marked as a client. Choose a client, or mark them as a client on their own page first. · **简体中文:** 这个人没有被标为客户。请选择一位客户，或先在他的页面上把他标为客户。
+- `professionalSession.duration.label` · **English:** Length in minutes · **简体中文:** 时长（分钟）
+- `professionalSession.duration.hint` · **English:** Optional. Whole minutes, from 1 to 1440. · **简体中文:** 可选。整数分钟，1 到 1440。
+- `professionalSession.duration.error` · **English:** Enter whole minutes from 1 to 1440, or leave it empty. · **简体中文:** 请输入 1 到 1440 的整数分钟，或留空。
+- `professionalSession.mode.label` · **English:** How it was held · **简体中文:** 进行方式
+- `professionalSession.mode` · **English:** {mode, select, in_person {In person} online {Online} email {By email} recorded {Recorded} other {{mode}}} · **简体中文:** {mode, select, in_person {当面} online {线上} email {电子邮件} recorded {录制} other {{mode}}}
+- `professionalSession.fee.label` · **English:** Fee · **简体中文:** 费用
+- `professionalSession.fee.hint` · **English:** Optional. You see it here; a report shows it only if you include it. · **简体中文:** 可选。你在这里能看到费用；报告只有在你选择包含时才会显示。
+- `professionalSession.fee.error` · **English:** Enter an amount of 0 or more with at most two decimals, or leave it empty. · **简体中文:** 请输入不小于 0、最多两位小数的金额，或留空。
+- `professionalSession.currency.label` · **English:** Currency · **简体中文:** 币种
+- `professionalSession.currency.hint` · **English:** Three letters, such as EUR or MYR. · **简体中文:** 三个字母，例如 EUR 或 MYR。
+- `professionalSession.currency.error` · **English:** Use a three-letter currency code, such as EUR. · **简体中文:** 请使用三个字母的币种代码，例如 EUR。
+- `professionalSession.booking.label` · **English:** Booking reference or link · **简体中文:** 预约编号或链接
+- `professionalSession.booking.hint` · **English:** Optional. Free text or a web link, for example to your booking tool. Seshatlas only keeps it. · **简体中文:** 可选。可以是文字，也可以是网页链接，例如你的预约工具。Seshatlas 只负责保存。
+- `professionalSession.summary.label` · **English:** Summary for the client · **简体中文:** 给客户的摘要
+- `professionalSession.summary.hint` · **English:** Optional. Your own words, as you want your client to read them. A report for this client prints this text as written; Seshatlas never writes or changes it. · **简体中文:** 可选。用你自己的话，按你希望客户读到的方式来写。这位客户的报告会按原样打印这段文字；Seshatlas 不会撰写或修改它。
+
+#### Session card (reading page)
+
+- `professionalSession.card.title` · **English:** Session · **简体中文:** 咨询
+- `professionalSession.card.duration` · **English:** Length · **简体中文:** 时长
+- `professionalSession.card.minutes` · **English:** {count, plural, one {# minute} other {# minutes}} · **简体中文:** {count, plural, other {# 分钟}}
+- `professionalSession.card.mode` · **English:** Held · **简体中文:** 进行方式
+- `professionalSession.card.fee` · **English:** Fee · **简体中文:** 费用
+- `professionalSession.card.feeNote` · **English:** Only you see this. A report includes it only if you choose to. · **简体中文:** 只有你能看到。报告只有在你选择时才会包含它。
+- `professionalSession.card.booking` · **English:** Booking reference · **简体中文:** 预约编号
+- `professionalSession.card.summary` · **English:** Shared with the client in reports · **简体中文:** 报告中会与客户分享
+- `professionalSession.card.summaryEmpty` · **English:** No summary written yet. · **简体中文:** 还没有写摘要。
+- `professionalSession.card.report` · **English:** Create a report · **简体中文:** 生成报告
+#### Existing strings whose text changed (the calendar feed now lists sessions)
+
+- `settings.ics.lead` · **English:** Subscribe from a calendar app to see when your predictions are due for a check-in. Your sessions with clients appear too, each only as “Seshatlas session” with a link back: never a name, a question, a fee or a summary. · **简体中文:** 在日历应用中订阅，即可看到各项预测何时需要回顾。你与客户的咨询也会出现在里面，每条只显示为“Seshatlas session”并带有返回链接：不含姓名、问题、费用或摘要。
+- `help.app.ics-feed.short` · **English:** … It lists a 30-minute event for each prediction that is waiting for its check-in, and an event for each session with a client. · **简体中文:** …每条等待回顾的预测，在里面都是一个 30 分钟的日程；与客户的每次咨询也是一个日程。
+- `help.app.ics-feed.body` · **English:** Each check-in event is titled “Seshatlas check-in” and links to the reading; the prediction’s own text is not in the feed. Each session event is titled “Seshatlas session” and links to the session; it lasts as long as the session you recorded (30 minutes when none), and holds no name, question, fee or summary. … · **简体中文:** 每个回顾日程的标题都是“Seshatlas check-in”，并带有指向那次占卜的链接；预测的文字本身不在订阅内容里。每个咨询日程的标题是“Seshatlas session”，带有指向那次咨询的链接，时长与你记录的一致（没记录时为 30 分钟），里面没有姓名、问题、费用或摘要。…
+
+#### Key terms
+
+- Session · **简体中文:** 咨询 (as `professionalSettings` and `professionalReport` already write it). Client · 客户. Report · 报告 (the link "Create a report" is 生成报告).
+- How it was held · 进行方式; in person 当面, online 线上, by email 电子邮件, recorded 录制.
+- Booking reference · 预约编号; "Shared with the client in reports" · 报告中会与客户分享.
+
+#### For a native reader
+
+- `browse.kind` (the Filter panel, existing) writes a session as 连场占卜, while every M9 string writes 咨询. Should the filter word follow 咨询? (Not changed: `browse.ts` is not W1b's.)
+- Is 进行方式 the natural label for "how it was held" (in person, online, by email, recorded), or would 形式 read better?
+- The feed text keeps the title “Seshatlas session” in English on purpose: it is the literal event title the server writes and a calendar app shows.
+- zh-TW is machine converted: 生成報告 would be 產生報告 in Taiwan usage, 諮詢 is right as converted. A term pair in `zh-TW/overrides.ts` (not W1b's file) would fix the first.
