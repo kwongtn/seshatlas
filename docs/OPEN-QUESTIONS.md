@@ -241,3 +241,18 @@ Written 2026-11-18. The owner said "implement M9 and MU respectively, but in seq
 | M9-15 | The per-entity export (`entity.yaml`, `entity.md`) carries the `client` block (ciphertext contact, plain intake notes). Keep, or drop it there because the subject export is the client's copy? | Keep. | Default in force. |
 | M9-16 | Run the monthly retention check when backups are off? Today it follows the backup switch, time and zone. | No. | Default in force. |
 | M9-17 | A `v2` field envelope that binds the ciphertext to its entity id (AAD) and a `seshatctl` re-key command? Today: no rotation, no AAD. | Not now. | Default in force. |
+
+## MU (Multi-user)
+
+Written 2026-11-19. The owner said "implement M9 and MU respectively, but in sequence"; the defaults of `docs/ideas/multi-user.md` section 7 are in force until the owner answers (contract: `docs/handoffs/mu-contracts.md`, ADR-0116). Everything ships behind `SESHATLAS_MAX_USERS`, default 1, until MU.6.
+
+| # | Question | Default in force | State |
+|---|---|---|---|
+| MU-1 | Target: a few trusted people with private journals (a), or staff sharing one client book (b)? | a | Default in force; (b) is a separate workspace design. |
+| MU-2 | Admin passphrase reset: a reset link (the admin could take the account over) or the member's recovery code (a lost code locks the data)? | Reset link. | Default in force. |
+| MU-3 | May members import packs themselves? | No, admin only. | Default in force. |
+| MU-4 | Login by username or by email address? | Username. | Default in force. |
+| MU-5 | Default `SESHATLAS_MAX_USERS` after MU.6: 10 with the People section visible, or 1 until the operator raises it? | 10 after MU.6 passes. | Default in force. |
+| MU-6 | Per-person storage quota default? | None, with a free-disk guard (refuse uploads under 1 GiB free). | Default in force. |
+| MU-7 | Removing a person: disable first, then an explicit purge, or one step? | Two steps. | Default in force. |
+| MU-8 | Confirm P7 as designed: the admin sees only metadata, and the UI says the operator can still read the files. | Yes. | Default in force. |
