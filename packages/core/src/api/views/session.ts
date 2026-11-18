@@ -37,6 +37,8 @@ export const SessionInfo = z.discriminatedUnion('state', [
     state: z.literal('logged_in'),
     csrf_token: z.string(),
     user: z.object({
+      /** The account id: the browser namespaces its personal keys with it and clears them when it changes (MU.3). Optional so older fixtures parse. */
+      id: z.string().optional(),
       name: z.string(),
       ui_locale: UiLocale,
       /** The login name and the role (MU.1); optional so older fixtures still parse. */

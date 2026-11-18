@@ -47,6 +47,7 @@ function sessionInfo(req: Req): SessionInfo {
     state: 'logged_in',
     csrf_token: csrfToken(req),
     user: {
+      id: req.session.userId,
       name: s.name,
       ui_locale: s.ui_locale,
       ...(username ? { username } : {}),

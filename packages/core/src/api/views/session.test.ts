@@ -63,6 +63,18 @@ describe('SessionInfo', () => {
   });
 });
 
+describe('the account id (MU.3)', () => {
+  it('is optional on the session user, so older fixtures still parse, and a string when present', () => {
+    const user = { name: 'Ada', ui_locale: 'en' };
+    const logged = { state: 'logged_in', csrf_token: 'c' };
+    expect(SessionInfo.safeParse({ ...logged, user }).success).toBe(true);
+    expect(SessionInfo.parse({ ...logged, user: { ...user, id: 'u1' } })).toMatchObject({
+      user: { id: 'u1' },
+    });
+    expect(SessionInfo.safeParse({ ...logged, user: { ...user, id: 7 } }).success).toBe(false);
+  });
+});
+
 describe('error codes of MU.1', () => {
   it.each([
     ['ADMIN_ONLY', 403],
