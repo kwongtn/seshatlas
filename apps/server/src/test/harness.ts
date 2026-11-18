@@ -3,14 +3,20 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CSRF_HEADER, type SessionInfo } from '@seshatlas/core';
+import { CSRF_HEADER, newId, type SessionInfo } from '@seshatlas/core';
 import type { Hono } from 'hono';
 import { createApp } from '../app.js';
+import { sha256Hex } from '../auth/crypto.js';
+import { hashPassphrase } from '../auth/passphrase.js';
+import { cookieNames, SESSION_ABSOLUTE_MS } from '../auth/session.js';
 import { prepareSetup } from '../auth/setup.js';
 import { type Config, loadConfig } from '../config.js';
 import { type AppContext, createContext } from '../context.js';
+import { sessions, settings, users } from '../db/schema.js';
 import { createLogger, type Logger } from '../log.js';
 import { installBuiltins } from '../packs/builtin.js';
+import { defaultSettings } from '../settings/store.js';
+import { serverNow } from '../time.js';
 
 export const PASSPHRASE = 'correct horse battery staple';
 export const ORIGIN = 'http://localhost';
@@ -28,6 +34,8 @@ export interface Sent {
 export class TestClient {
   readonly cookies = new Map<string, string>();
   csrf: string | undefined;
+  /** Set on the clients `addUser()` returns; the first user's client does not know its id. */
+  userId: string | undefined;
 
   constructor(readonly app: Hono) {}
 
@@ -112,7 +120,23 @@ export interface TestServer {
   /** Moves the clock. */
   advance(ms: number): void;
   newClient(): TestClient;
+  /**
+   * Inserts another account directly (users, settings and sessions rows, as `createUser` and `startSession` write
+   * them) and returns a client that is logged in as that account. It does not go through `POST /api/login`, which
+   * checks the first account only until MU.1. The first user still comes from `POST /api/setup`.
+   */
+  addUser(o?: AddUserOptions): Promise<TestClient & { readonly userId: string }>;
+  /** Another session row for an account (its cookie value is returned): where the account is logged in a second time. */
+  addSession(userId: string): string;
   close(): Promise<void>;
+}
+
+export interface AddUserOptions {
+  /** The display name (`settings.name`); default `User <n>`. */
+  name?: string;
+  /** Default `PASSPHRASE`. */
+  passphrase?: string;
+  tz?: string;
 }
 
 export async function testServer(
@@ -139,6 +163,27 @@ export async function testServer(
   await installBuiltins(ctx);
   prepareSetup(ctx);
   const app = createApp(ctx);
+  let added = 0;
+  let sessionCount = 0;
+  const insertSession = (userId: string, n: number) => {
+    // A fixed literal, not a random token (the randomness guard scans tests): the cookie only has to be unguessable
+    // to the other test client, and the row stores its SHA-256 as `startSession` does.
+    const token = sha256Hex(`test-session:${dir}:${n}`);
+    const at = ctx.clock();
+    ctx.db
+      .insert(sessions)
+      .values({
+        token_hash: sha256Hex(token),
+        user_id: userId,
+        created_ms: at,
+        last_seen_ms: at,
+        expires_ms: at + SESSION_ABSOLUTE_MS,
+        user_agent: 'seshatlas-test',
+        ip_coarse: null,
+      })
+      .run();
+    return token;
+  };
   return {
     ctx,
     app,
@@ -148,6 +193,38 @@ export async function testServer(
       now += ms;
     },
     newClient: () => new TestClient(app),
+    addUser: async (o = {}) => {
+      // `currentUser()` is the first row of `users`: an account inserted before `setup()` would be that user.
+      if (!ctx.db.select().from(users).limit(1).get()?.passphrase_hash)
+        throw new Error('addUser() needs the first account: call client.setup() first');
+      added += 1;
+      const tz = o.tz ?? 'Asia/Kuala_Lumpur';
+      const name = o.name ?? `User ${added + 1}`;
+      const hash = await hashPassphrase(o.passphrase ?? PASSPHRASE, ctx.argon);
+      const userId = newId();
+      const now = serverNow(ctx, tz);
+      const defaultDeck = ctx.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
+      ctx.db.transaction((tx) => {
+        tx.insert(users)
+          .values({ id: userId, passphrase_hash: hash, created_at: now, updated_at: now })
+          .run();
+        tx.insert(settings)
+          .values({
+            user_id: userId,
+            data: defaultSettings(ctx.config, { name, tz }, defaultDeck),
+            ics_feed_id: null,
+            updated_at: now,
+          })
+          .run();
+      });
+      const token = insertSession(userId, added);
+      const client = new TestClient(app) as TestClient & { userId: string };
+      client.userId = userId;
+      client.cookies.set(cookieNames(false).session, token);
+      await client.get('/api/session'); // picks up the CSRF token of this session
+      return client;
+    },
+    addSession: (userId) => insertSession(userId, ++sessionCount + 1000),
     close: async () => {
       ctx.db.$client.close();
       await rm(dir, { recursive: true, force: true });

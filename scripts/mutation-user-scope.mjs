@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Mutation proof of the cross-user matrix (MU.0b, docs/ideas/multi-user.md 5.1.4): remove the user filter from one sampled statement
+// at a time and demand that the suite goes red, on the route it should. Nothing is written to the repository: the statement is
+// rewritten in memory by a vite plugin (scripts/vitest.mutation.config.mjs). Not part of `pnpm check` (about 10 s per mutation).
+//   corepack pnpm mutation:user-scope            run all mutations
+//   corepack pnpm mutation:user-scope readings   run those whose id contains "readings"
+// Exit 0 when the baseline is green and every mutation is caught; 1 otherwise (a surviving mutation, a stale anchor, a red baseline).
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const SERVER = 'apps/server/src/';
+
+/** `find` must occur exactly once in `file`; `catches` are route keys (test titles) that must be among the failures. */
+export const MUTATIONS = [
+  {
+    id: 'readings-list',
+    what: 'the reading list and search filter lose `r.user_id = ?`',
+    file: `${SERVER}readings/list.ts`,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the anchor is source text, not a template
+    find: 'const w: SQL[] = [sql`r.user_id = ${userId}`];',
+    replace: 'const w: SQL[] = [sql`1 = 1`];',
+    catches: ['GET /api/readings'],
+  },
+  {
+    id: 'entity-by-id',
+    what: 'ownEntity() stops comparing the owner',
+    file: `${SERVER}entities/store.ts`,
+    find: 'if (!row || row.user_id !== uid(req) || (live && row.deleted_at !== null))',
+    replace: 'if (!row || (live && row.deleted_at !== null))',
+    catches: ['GET /api/entities/:id'],
+  },
+  {
+    id: 'attachment-by-id',
+    what: 'ownAttachment() looks the attachment up by id alone',
+    file: `${SERVER}attachments/routes.ts`,
+    find: '.where(and(eq(attachments.id, id), eq(attachments.user_id, uid(req))))',
+    replace: '.where(eq(attachments.id, id))',
+    catches: ['GET /api/attachments/:id'],
+  },
+  {
+    id: 'interpretation-accept',
+    what: 'the pending-queue lookup (accept, reject) forgets the reading owner',
+    file: `${SERVER}mcp/queue.ts`,
+    find: '        eq(readings.user_id, userId),\n        isNull(readings.deleted_at),\n      ),\n    )\n    .get()?.i;',
+    replace: '        isNull(readings.deleted_at),\n      ),\n    )\n    .get()?.i;',
+    catches: ['POST /api/interpretations/:id/accept'],
+  },
+  {
+    id: 'permission-requests',
+    what: 'the permission-request list (and grant, deny) loses the owner of the app',
+    file: `${SERVER}oauth/permissions.ts`,
+    find: '        eq(oauthClients.user_id, userId),\n        gt(permissionRequests.expires_ms, now),',
+    replace: '        gt(permissionRequests.expires_ms, now),',
+    catches: ['GET /api/permission-requests'],
+  },
+  {
+    id: 'connected-app-own',
+    what: 'own() of the connected-app routes accepts any approved app (the list itself has no filter to remove: that is the MU.4 known hole)',
+    file: `${SERVER}oauth/api.ts`,
+    find: 'if (!client || (client.user_id !== null && client.user_id !== userId))',
+    replace: 'if (!client)',
+    catches: ['GET /api/connected-apps/:id'],
+  },
+  {
+    id: 'mcp-get-reading',
+    what: 'the MCP reading lookup (get_reading, get_context_bundle, resources) stops comparing the owner',
+    file: `${SERVER}mcp/tools-readings.ts`,
+    find: "if (!row || row.user_id !== ctx.userId || row.deleted_at !== null) throw notFound('Reading');",
+    replace: "if (!row || row.deleted_at !== null) throw notFound('Reading');",
+    catches: ['tool get_reading'],
+  },
+  {
+    id: 'sessions-list',
+    what: "the session list shows every account's sessions",
+    file: `${SERVER}auth/sessions.ts`,
+    find: '.where(eq(sessions.user_id, uid(req)))\n      .orderBy(desc(sessions.last_seen_ms))',
+    replace: '.orderBy(desc(sessions.last_seen_ms))',
+    catches: ['GET /api/sessions'],
+  },
+];
+
+function run(env, outFile) {
+  const r = spawnSync(
+    'corepack',
+    [
+      'pnpm',
+      'exec',
+      'vitest',
+      'run',
+      '--config',
+      'scripts/vitest.mutation.config.mjs',
+      '--reporter=json',
+      `--outputFile=${outFile}`,
+      '--maxWorkers=60%',
+    ],
+    { cwd: root, env: { ...process.env, ...env }, encoding: 'utf8' },
+  );
+  let failed = [];
+  let total = 0;
+  try {
+    const report = JSON.parse(readFileSync(outFile, 'utf8'));
+    total = report.numTotalTests;
+    failed = report.testResults.flatMap((f) =>
+      f.assertionResults.filter((a) => a.status === 'failed').map((a) => a.title),
+    );
+  } catch {
+    /* no report: the run crashed before it could write one */
+  }
+  return { status: r.status, failed, total, log: `${r.stdout ?? ''}${r.stderr ?? ''}` };
+}
+
+const only = process.argv[2];
+const dir = mkdtempSync(join(tmpdir(), 'xu-mutation-'));
+let bad = 0;
+try {
+  const base = run({}, join(dir, 'base.json'));
+  if (base.status !== 0 || base.failed.length) {
+    console.error(
+      `baseline is not green (${base.failed.length} failed of ${base.total}): fix the suite before a mutation means anything`,
+    );
+    console.error(base.failed.slice(0, 10).join('\n') || base.log.slice(-1500));
+    process.exit(1);
+  }
+  console.log(`baseline: green, ${base.total} tests`);
+  for (const m of MUTATIONS.filter((x) => !only || x.id.includes(only))) {
+    const r = run(
+      {
+        XU_MUTATE_FILE: m.file.slice(SERVER.length),
+        XU_MUTATE_FIND: m.find,
+        XU_MUTATE_REPLACE: m.replace,
+      },
+      join(dir, `${m.id}.json`),
+    );
+    const anchor = /mutation anchor matches (\d+) times/.exec(r.log);
+    const named = m.catches.filter((k) => r.failed.includes(k));
+    let verdict;
+    if (anchor)
+      verdict = `STALE ANCHOR (matches ${anchor[1]} times in ${m.file}); update scripts/mutation-user-scope.mjs`;
+    else if (r.status === 0 || !r.failed.length) verdict = 'SURVIVED: the suite is still green';
+    else if (named.length !== m.catches.length)
+      verdict = `caught, but not on ${m.catches.filter((k) => !named.includes(k)).join(', ')} (failed: ${r.failed.slice(0, 5).join('; ')})`;
+    else verdict = `caught (${r.failed.length} failing tests, incl. ${named.join(', ')})`;
+    const ok = verdict.startsWith('caught (');
+    if (!ok) bad++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${m.id}: ${m.what}\n       ${verdict}`);
+  }
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
+process.exit(bad ? 1 : 0);

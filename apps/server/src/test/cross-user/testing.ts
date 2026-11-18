@@ -1,0 +1,64 @@
+// Raw-database helpers of the cross-user matrix: a digest of every table, and a SAVEPOINT around an attack. They are test support
+// (the portability guard allows raw handles in `testing.ts` files, like mcp/testing.ts); nothing here ships.
+import type { TestServer } from '../harness.js';
+
+// ---- database digest and the savepoint ----
+
+const SKIP_TABLE = /(^sqlite_|_fts|^__drizzle)/;
+/** Columns that change by merely being used. */
+const PROJECT: Record<string, string> = {
+  sessions: 'token_hash, user_id, created_ms, expires_ms',
+};
+
+export type Digest = Map<string, Set<string>>;
+
+export function digest(srv: TestServer): Digest {
+  const raw = srv.ctx.db.$client;
+  const tables = (
+    raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as {
+      name: string;
+    }[]
+  )
+    .map((t) => t.name)
+    .filter((n) => !SKIP_TABLE.test(n));
+  const out: Digest = new Map();
+  for (const t of tables) {
+    const cols = PROJECT[t] ?? '*';
+    const rows = raw.prepare(`SELECT ${cols} FROM "${t}"`).all();
+    out.set(t, new Set(rows.map((r) => JSON.stringify(r))));
+  }
+  return out;
+}
+
+/**
+ * Rows that vanished or changed, and rows that appeared, between two digests. `ignoreUser` leaves out every row that carries that
+ * `user_id` (the attacker's own rows, which a legitimate write of its own may change).
+ */
+export function diff(before: Digest, after: Digest, ignoreUser?: string) {
+  const lost: string[] = [];
+  const added: string[] = [];
+  const skip = (row: string) => ignoreUser !== undefined && JSON.parse(row).user_id === ignoreUser;
+  for (const [table, rows] of before) {
+    const now = after.get(table) ?? new Set<string>();
+    for (const r of rows) if (!now.has(r) && !skip(r)) lost.push(`${table}: ${r.slice(0, 160)}`);
+    for (const r of now) if (!rows.has(r) && !skip(r)) added.push(`${table}: ${r.slice(0, 160)}`);
+  }
+  return { lost, added };
+}
+
+/** Runs `fn` inside a SAVEPOINT and rolls it back: an attack that works leaves nothing behind for the next test. */
+export async function rolledBack<T>(
+  srv: TestServer,
+  on: boolean,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const raw = srv.ctx.db.$client;
+  if (!on) return fn();
+  raw.exec('SAVEPOINT xuser');
+  try {
+    return await fn();
+  } finally {
+    raw.exec('ROLLBACK TO xuser');
+    raw.exec('RELEASE xuser');
+  }
+}
