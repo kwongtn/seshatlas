@@ -49,6 +49,8 @@ export const SessionInfo = z.discriminatedUnion('state', [
     pending_count: z.int().min(0).optional(),
     /** Approved apps that were refused for lack of a permission and wait for the owner (ADR-0030). */
     permission_request_count: z.int().min(0).optional(),
+    /** An administrator reset this passphrase with a link and the person has not dismissed the notice yet (MU.2). */
+    reset_notice: z.object({ at: z.string() }).optional(),
   }),
 ]);
 export type SessionInfo = z.infer<typeof SessionInfo>;

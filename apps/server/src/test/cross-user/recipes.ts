@@ -3,12 +3,21 @@ import type { Recipes } from './engine.js';
 import type { Area, Holes } from './known-holes.js';
 import { area as entities } from './recipes-entities.js';
 import { area as mcp } from './recipes-mcp.js';
+import { area as people } from './recipes-people.js';
 import { area as professional } from './recipes-professional.js';
 import { area as readings } from './recipes-readings.js';
 import { area as rectify } from './recipes-rectify.js';
 import { area as settings } from './recipes-settings.js';
 
-const areas: Record<string, Area> = { readings, settings, entities, professional, rectify, mcp };
+const areas: Record<string, Area> = {
+  readings,
+  settings,
+  entities,
+  professional,
+  rectify,
+  mcp,
+  people,
+};
 
 function merge<T extends Recipes | Holes>(pick: (a: Area) => T): T {
   const out: Record<string, unknown> = {};

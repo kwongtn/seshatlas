@@ -33,7 +33,9 @@ describe('route table', () => {
     for (const { key, method, spec } of routeEntries) {
       expect(spec.csrf, key).toBe(method !== 'GET');
       if (spec.auth === 'public')
-        expect(key).toMatch(/^(GET \/api\/(session|about)|POST \/api\/(setup|login))$/);
+        expect(key).toMatch(
+          /^(GET \/api\/(session|about)|POST \/api\/(setup|login|invites\/accept|reset\/accept))$/,
+        );
       if (spec.auth === 'feed_token') expect(key).toBe('GET /api/feeds/checkins.ics');
       // Binary and text routes are fetched by URL, so GET; one POST makes a file from a body (ADR-0071).
       if (spec.responseType && spec.responseType !== 'json' && key !== FILE_FROM_BODY)

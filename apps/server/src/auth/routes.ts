@@ -9,6 +9,7 @@ import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { pendingCount } from '../mcp/queue.js';
 import { permissionRequestCount } from '../oauth/permissions.js';
+import { resetNotice } from '../people/notice.js';
 import { defaultSettings, settingsDoc } from '../settings/store.js';
 import { reqNow, serverNow } from '../time.js';
 import {
@@ -23,7 +24,7 @@ import { hashPassphrase, verifyDummy, verifyPassphrase } from './passphrase.js';
 import { csrfToken, endSession, revokeOtherSessions, startSession } from './session.js';
 import { checkSetupCode, setupCodeRequired } from './setup.js';
 
-function sessionInfo(req: Req): SessionInfo {
+export function sessionInfo(req: Req): SessionInfo {
   const { app } = req;
   if (!hasPassphrase(app.db))
     return {
@@ -38,6 +39,7 @@ function sessionInfo(req: Req): SessionInfo {
       username_required: loginAccounts(app).length > 1,
     };
   const s = settingsDoc(app, req.session.userId);
+  const reset = resetNotice(app.db, req.session.userId);
   const username = app.db
     .select({ username: users.username })
     .from(users)
@@ -55,6 +57,7 @@ function sessionInfo(req: Req): SessionInfo {
     },
     pending_count: pendingCount(app, req.session.userId),
     permission_request_count: permissionRequestCount(app, req.session.userId),
+    ...(reset ? { reset_notice: reset } : {}),
   };
 }
 

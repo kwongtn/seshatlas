@@ -1,0 +1,211 @@
+// People routes (MU.2, docs/handoffs/mu-contracts.md sections 3.5, 3.6 and 4): invitations, reset links, the account list and the
+// changes an administrator may make to an account. Every `access: 'admin'` route is refused to a member by the dispatcher. No
+// route here reads another account's content, and none may: the cross-user matrix proves it.
+import { AppError, foldUsername, INVITE_TTL_MS, newId, toOffsetTimestamp } from '@seshatlas/core';
+import { desc, eq } from 'drizzle-orm';
+import { assertNotLastAdmin } from '../auth/accounts.js';
+import {
+  acceptInvite,
+  assertInviteSlot,
+  assertRoom,
+  issueLink,
+  kindOf,
+  linkOf,
+} from '../auth/invites.js';
+import { acceptReset, issueReset } from '../auth/reset.js';
+import { sessionInfo } from '../auth/routes.js';
+import { invites, users } from '../db/schema.js';
+import type { Handlers } from '../http/handlers.js';
+import type { Req } from '../http/request.js';
+import { uid } from '../http/util.js';
+import { reqNow, reqTz } from '../time.js';
+import { auditAdminAction, writeAudit } from './audit.js';
+import { accountById, peopleList, personView } from './list.js';
+import { dismissResetNotice } from './notice.js';
+import { purgeAccount } from './purge.js';
+import { revokeAccess } from './revoke.js';
+import { stepUp } from './step-up.js';
+
+const notFound = () => new AppError('NOT_FOUND', { detail: 'Account not found' });
+
+function inviteStatus(r: typeof invites.$inferSelect, nowMs: number) {
+  if (r.used_at) return 'used' as const;
+  if (r.revoked_at) return 'revoked' as const;
+  return r.expires_ms <= nowMs ? ('expired' as const) : ('open' as const);
+}
+
+function inviteView(req: Req, r: typeof invites.$inferSelect) {
+  return {
+    id: r.id,
+    role: r.role,
+    created_at: r.created_at,
+    expires_at: toOffsetTimestamp(r.expires_ms, reqTz(req)),
+    status: inviteStatus(r, req.app.clock()),
+  };
+}
+
+export const peopleHandlers = {
+  'GET /api/people': (_i, req) => peopleList(req, uid(req)),
+
+  'POST /api/people/invites': async ({ body }, req) => {
+    const { app } = req;
+    const adminId = uid(req);
+    const at = reqNow(req);
+    assertRoom(app, app.db); // with SESHATLAS_MAX_USERS=1 the feature is off, whatever else is wrong with the request
+    if (body.role === 'admin') await stepUp(req, body.passphrase);
+    const issued = app.db.transaction((tx) => {
+      assertRoom(app, tx);
+      assertInviteSlot(tx, app.clock());
+      const i = issueLink(tx, {
+        id: newId(),
+        role: body.role,
+        createdBy: adminId,
+        createdAt: at,
+        nowMs: app.clock(),
+        ttlMs: INVITE_TTL_MS,
+      });
+      writeAudit(tx, app, {
+        userId: adminId,
+        action: 'invite.created',
+        targetType: 'invite',
+        targetId: i.id,
+        details: { role: body.role },
+      });
+      return i;
+    });
+    return {
+      id: issued.id,
+      role: body.role,
+      created_at: at,
+      expires_at: toOffsetTimestamp(issued.expires_ms, reqTz(req)),
+      status: 'open' as const,
+      token: issued.token,
+      link: linkOf(req, 'invite', issued.token),
+    };
+  },
+
+  'GET /api/people/invites': (_i, req) => ({
+    items: req.app.db
+      .select()
+      .from(invites)
+      .orderBy(desc(invites.id))
+      .limit(200)
+      .all()
+      .filter((r) => kindOf(r.id) === 'invite')
+      .slice(0, 50)
+      .map((r) => inviteView(req, r)),
+  }),
+
+  'DELETE /api/people/invites/:id': ({ params }, req) => {
+    const { app } = req;
+    const adminId = uid(req);
+    app.db.transaction((tx) => {
+      const r = tx.select().from(invites).where(eq(invites.id, params.id)).get();
+      if (!r || kindOf(r.id) !== 'invite' || r.used_at || r.revoked_at)
+        throw new AppError('NOT_FOUND', { detail: 'Invitation not found' });
+      tx.update(invites)
+        .set({ revoked_at: reqNow(req) })
+        .where(eq(invites.id, r.id))
+        .run();
+      writeAudit(tx, app, {
+        userId: adminId,
+        action: 'invite.revoked',
+        targetType: 'invite',
+        targetId: r.id,
+        details: { role: r.role },
+      });
+    });
+    return { id: params.id };
+  },
+
+  'POST /api/invites/accept': async ({ body }, req) => {
+    await acceptInvite(req, body);
+    return sessionInfo(req);
+  },
+
+  'PATCH /api/people/:id': async ({ params, body }, req) => {
+    const { app } = req;
+    const adminId = uid(req);
+    const before = accountById(app.db, params.id);
+    if (!before) throw notFound();
+    if (body.role !== undefined && body.role !== before.role) await stepUp(req, body.passphrase);
+    app.db.transaction((tx) => {
+      const u = accountById(tx, params.id);
+      if (!u) throw notFound();
+      const role = body.role ?? u.role;
+      const status = body.status ?? u.status;
+      const leaving =
+        u.role === 'admin' && u.status === 'active' && (role !== 'admin' || status !== 'active');
+      if (leaving) assertNotLastAdmin(tx, u.id);
+      if (status === 'active' && u.status === 'disabled') assertRoom(app, tx);
+      if (role === u.role && status === u.status) return;
+      tx.update(users)
+        .set({ role, status, updated_at: reqNow(req) })
+        .where(eq(users.id, u.id))
+        .run();
+      const act = (action: string, details = {}) =>
+        auditAdminAction(tx, app, { adminId, accountId: u.id, action, details });
+      if (role !== u.role) act('account.role_changed', { from: u.role, to: role });
+      if (status !== u.status) {
+        // A disabled account is signed out at once, everywhere, and its connected apps stop working.
+        if (status === 'disabled') {
+          const gone = revokeAccess(app, tx, u.id);
+          act('account.disabled', { sessions: gone.sessions, tokens: gone.tokens });
+        } else act('account.enabled');
+      }
+    });
+    return personView(app, accountById(app.db, params.id) ?? before, adminId);
+  },
+
+  'POST /api/people/:id/reset-link': ({ params }, req) => {
+    const { app } = req;
+    const adminId = uid(req);
+    const target = accountById(app.db, params.id);
+    if (!target) throw notFound();
+    if (target.id === adminId || target.status !== 'active')
+      throw new AppError('VALIDATION_FAILED', {
+        detail: 'A reset link is for another account that is active.',
+      });
+    const issued = app.db.transaction((tx) => {
+      const i = issueReset(tx, req, adminId, target.id);
+      auditAdminAction(tx, app, {
+        adminId,
+        accountId: target.id,
+        action: 'account.reset_issued',
+        details: { link: i.id },
+      });
+      return i;
+    });
+    return {
+      token: issued.token,
+      link: linkOf(req, 'reset', issued.token),
+      expires_at: toOffsetTimestamp(issued.expires_ms, reqTz(req)),
+    };
+  },
+
+  'POST /api/reset/accept': async ({ body }, req) => {
+    await acceptReset(req, body);
+    return sessionInfo(req);
+  },
+
+  'POST /api/reset/dismiss': (_i, req) => {
+    dismissResetNotice(req.app, uid(req));
+    return { dismissed: true as const };
+  },
+
+  'DELETE /api/people/:id': async ({ params, body }, req) => {
+    const { app } = req;
+    const target = accountById(app.db, params.id);
+    if (!target) throw notFound();
+    if (target.status !== 'disabled')
+      throw new AppError('VALIDATION_FAILED', {
+        detail: 'Disable the account before removing it.',
+      });
+    if (foldUsername(body.confirm) !== target.username_key)
+      throw new AppError('PURGE_CONFIRMATION_MISMATCH');
+    await stepUp(req, body.passphrase);
+    assertNotLastAdmin(app.db, target.id);
+    await purgeAccount(app, target.id);
+    return { id: target.id };
+  },
+} satisfies Partial<Handlers>;

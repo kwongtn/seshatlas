@@ -29,6 +29,7 @@ import { oauthApiHandlers } from './oauth/api.js';
 import { mountOAuth } from './oauth/routes.js';
 import { personalPromptHandlers } from './packs/personal-prompts.js';
 import { packHandlers } from './packs/routes.js';
+import { peopleHandlers } from './people/routes.js';
 import { consentTextHandlers } from './professional/consent-texts.js';
 import { lifecycleHandlers } from './professional/lifecycle.js';
 import { reportHandlers } from './professional/reports.js';
@@ -68,6 +69,7 @@ export const handlers: Handlers = {
   ...reportHandlers,
   ...lifecycleHandlers,
   ...instanceHandlers,
+  ...peopleHandlers,
 };
 
 export function createApp(app: AppContext): Hono {

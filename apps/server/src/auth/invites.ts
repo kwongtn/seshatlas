@@ -1,0 +1,189 @@
+// Invitations (MU.2, docs/handoffs/mu-contracts.md section 3.5, ADR-0116) and the machinery reset links share. A token is 256 bits
+// of randomness, handed over once in a link fragment and stored only as its SHA-256. It is used once, and every failure of it
+// (unknown, used, expired, withdrawn, or the other kind of link) is the same INVITE_INVALID.
+//
+// shortcut: `invites` has no kind or target column and MU.2 owns no migration, so a reset link is a row whose id is
+// `reset.<account id>.<uuid>`: the kind and the account it resets live in the id. A later migration can make them columns.
+import { type AcceptInviteBody, AppError, linkFor, MAX_OPEN_INVITES, newId } from '@seshatlas/core';
+import { and, count, eq, gt, isNull } from 'drizzle-orm';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import { invites, settings, users } from '../db/schema.js';
+import { rateLimited } from '../http/dispatch.js';
+import type { Req } from '../http/request.js';
+import { writeAudit } from '../people/audit.js';
+import { instanceDoc } from '../settings/instance.js';
+import { defaultSettings } from '../settings/store.js';
+import { serverNow } from '../time.js';
+import { checkUsername } from './accounts.js';
+import { randomToken, sha256Hex } from './crypto.js';
+import { hashPassphrase } from './passphrase.js';
+import { endSession, startSession } from './session.js';
+
+export type LinkKind = 'invite' | 'reset';
+export type LinkRow = typeof invites.$inferSelect;
+
+const RESET_ID = /^reset\.([0-9a-f-]{36})\.[0-9a-f-]{36}$/;
+export const kindOf = (id: string): LinkKind => (id.startsWith('reset.') ? 'reset' : 'invite');
+/** The account a reset link is for. */
+export const resetTarget = (id: string): string | undefined => RESET_ID.exec(id)?.[1];
+export const newResetId = (accountId: string): string => `reset.${accountId}.${newId()}`;
+
+/** Writes a link row and returns its token: the only time the token exists in readable form. */
+export function issueLink(
+  db: Exec,
+  o: {
+    id: string;
+    role: LinkRow['role'];
+    createdBy: string;
+    createdAt: string;
+    nowMs: number;
+    ttlMs: number;
+  },
+): { id: string; token: string; expires_ms: number } {
+  const token = randomToken();
+  const expires_ms = o.nowMs + o.ttlMs;
+  db.insert(invites)
+    .values({
+      id: o.id,
+      token_hash: sha256Hex(token),
+      role: o.role,
+      created_by: o.createdBy,
+      created_at: o.createdAt,
+      expires_ms,
+    })
+    .run();
+  return { id: o.id, token, expires_ms };
+}
+
+/** The open link of this kind behind a token, else undefined: the one question every accept route asks. */
+export function openLink(
+  db: Exec,
+  token: string,
+  kind: LinkKind,
+  nowMs: number,
+): LinkRow | undefined {
+  const row = db
+    .select()
+    .from(invites)
+    .where(eq(invites.token_hash, sha256Hex(token)))
+    .get();
+  if (!row || kindOf(row.id) !== kind) return undefined;
+  if (row.used_at || row.revoked_at || row.expires_ms <= nowMs) return undefined;
+  return row;
+}
+
+/** Marks a link used; false when somebody got there first (single use holds under concurrent requests). */
+export function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs: number): boolean {
+  return (
+    db
+      .update(invites)
+      .set({ used_at: at, used_by: by })
+      .where(
+        and(
+          eq(invites.id, row.id),
+          isNull(invites.used_at),
+          isNull(invites.revoked_at),
+          gt(invites.expires_ms, nowMs),
+        ),
+      )
+      .run().changes === 1
+  );
+}
+
+/** The invitations that can still be used (reset links are not counted). */
+export const openInvites = (db: Exec, nowMs: number): LinkRow[] =>
+  db
+    .select()
+    .from(invites)
+    .where(and(isNull(invites.used_at), isNull(invites.revoked_at), gt(invites.expires_ms, nowMs)))
+    .all()
+    .filter((r) => kindOf(r.id) === 'invite');
+
+/**
+ * One more account would fit: active accounts plus open invitations plus the new one stay within `SESHATLAS_MAX_USERS`.
+ * `except` is the invitation being accepted, which is already counted as that account. With the default of 1 nothing fits.
+ */
+export function assertRoom(app: AppContext, db: Exec, except?: string): void {
+  const active =
+    db.select({ n: count() }).from(users).where(eq(users.status, 'active')).get()?.n ?? 0;
+  const open = openInvites(db, app.clock()).filter((r) => r.id !== except).length;
+  if (active + open + 1 > app.config.maxUsers) throw new AppError('MAX_USERS_REACHED');
+}
+
+export function assertInviteSlot(db: Exec, nowMs: number): void {
+  if (openInvites(db, nowMs).length >= MAX_OPEN_INVITES) throw new AppError('INVITE_LIMIT_REACHED');
+}
+
+/** The link to hand over, from an origin and a token. */
+export const linkOf = (req: Req, kind: LinkKind, token: string): string =>
+  linkFor(req.origin, kind, token);
+
+/**
+ * Throttles by address and by token hash (T2). Keys are prefixed so a failed invitation never slows a login from the same
+ * address, and the global login counter is untouched. `attempt` counts a failure up front; `succeed` gives it back.
+ */
+export function throttleLink(req: Req, kind: LinkKind, token: string): readonly string[] {
+  const keys = [`${kind}-ip:${req.ip}`, `${kind}-tok:${sha256Hex(token)}`];
+  const wait = req.app.throttle.attempt(keys, req.app.clock(), false);
+  if (wait > 0) throw rateLimited(wait);
+  return keys;
+}
+
+/** What an accepted invitation becomes: the account, its settings, and the audit lines. Returns the new account id. */
+export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<string> {
+  const { app } = req;
+  const keys = throttleLink(req, 'invite', body.token);
+  const row = openLink(app.db, body.token, 'invite', app.clock());
+  if (!row) throw new AppError('INVITE_INVALID');
+  // The token is good: only now is the username looked at, so a bad token learns nothing about names.
+  checkUsername(app.db, body.username);
+  assertRoom(app, app.db, row.id);
+  const hash = await hashPassphrase(body.passphrase, app.argon);
+  const instance = instanceDoc(app);
+  const tz = body.tz ?? instance.default_tz;
+  const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
+  const id = newId();
+  app.db.transaction((tx) => {
+    const nowMs = app.clock();
+    const now = serverNow(app, tz);
+    if (!claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
+    const username = checkUsername(tx, body.username); // the index is the last word: a race is a 409, not a 500
+    assertRoom(app, tx, row.id);
+    tx.insert(users)
+      .values({
+        id,
+        passphrase_hash: hash,
+        role: row.role,
+        status: 'active',
+        username,
+        username_key: username,
+        last_login_ms: nowMs,
+        created_at: now,
+        updated_at: now,
+      })
+      .run();
+    tx.insert(settings)
+      .values({
+        user_id: id,
+        data: defaultSettings(
+          app.config,
+          { name: body.display_name, tz, ui_locale: body.ui_locale ?? instance.default_locale },
+          defaultDeck,
+        ),
+        ics_feed_id: null,
+        updated_at: now,
+      })
+      .run();
+    for (const [userId, action, details] of [
+      [id, 'account.created', { invite: row.id, role: row.role, by: row.created_by }],
+      [row.created_by, 'invite.accepted', { invite: row.id, account: id }],
+    ] as const)
+      writeAudit(tx, app, { userId, action, targetId: id, details });
+  });
+  app.throttle.succeed(keys, false);
+  endSession(req); // rotate: whatever cookie the browser held dies
+  startSession(req, id);
+  app.log.info({ user: id }, 'invitation accepted');
+  return id;
+}

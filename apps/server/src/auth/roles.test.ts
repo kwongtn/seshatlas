@@ -16,11 +16,18 @@ afterEach(() => s.close());
 
 it('the admin routes are the ones the instance owns', () => {
   expect(ADMIN_ROUTES.sort()).toEqual([
+    'DELETE /api/people/:id',
+    'DELETE /api/people/invites/:id',
     'GET /api/backups',
     'GET /api/instance-settings',
+    'GET /api/people',
+    'GET /api/people/invites',
+    'PATCH /api/people/:id',
     'POST /api/backups/run',
     'POST /api/mirror/export',
     'POST /api/packs/import',
+    'POST /api/people/:id/reset-link',
+    'POST /api/people/invites',
     'PUT /api/instance-settings',
     'PUT /api/mcp/enabled',
   ]);

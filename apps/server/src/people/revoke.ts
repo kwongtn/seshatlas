@@ -1,0 +1,30 @@
+// Ending an account's access (MU.2): every session, and every connected app's token and grant. A disable and a passphrase reset
+// both call it; it works on the tables directly, so it needs nothing from the OAuth code (MU.4 reuses it).
+import { and, eq, isNull } from 'drizzle-orm';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import { oauthGrants, oauthTokens, sessions } from '../db/schema.js';
+
+export interface Revoked {
+  sessions: number;
+  tokens: number;
+  grants: number;
+}
+
+/** Deletes the sessions of `userId` and revokes its OAuth and personal tokens and its grants, in the caller's transaction. */
+export function revokeAccess(app: AppContext, db: Exec, userId: string): Revoked {
+  const now = app.clock();
+  return {
+    sessions: db.delete(sessions).where(eq(sessions.user_id, userId)).run().changes,
+    tokens: db
+      .update(oauthTokens)
+      .set({ revoked_ms: now })
+      .where(and(eq(oauthTokens.user_id, userId), isNull(oauthTokens.revoked_ms)))
+      .run().changes,
+    grants: db
+      .update(oauthGrants)
+      .set({ revoked_ms: now })
+      .where(and(eq(oauthGrants.user_id, userId), isNull(oauthGrants.revoked_ms)))
+      .run().changes,
+  };
+}

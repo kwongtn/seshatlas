@@ -1,0 +1,61 @@
+// The People list (MU.2, P7): metadata only. A reading, an entity, a tag, an app or an audit line of another account is never
+// read here; the attachment bytes are the one size an administrator needs (disk, quota).
+import type { PeopleList, Person } from '@seshatlas/core';
+import { and, asc, eq, gt, sum } from 'drizzle-orm';
+import { openInvites } from '../auth/invites.js';
+import { SESSION_IDLE_MS } from '../auth/session.js';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import { attachments, sessions, users } from '../db/schema.js';
+import type { Req } from '../http/request.js';
+import { instanceDoc } from '../settings/instance.js';
+import { settingsDoc } from '../settings/store.js';
+
+type Account = typeof users.$inferSelect;
+
+export function personView(app: AppContext, u: Account, callerId: string): Person {
+  const now = app.clock();
+  const sessionRows = app.db
+    .select({ at: sessions.token_hash })
+    .from(sessions)
+    .where(
+      and(
+        eq(sessions.user_id, u.id),
+        gt(sessions.expires_ms, now),
+        gt(sessions.last_seen_ms, now - SESSION_IDLE_MS),
+      ),
+    )
+    .all();
+  const bytes =
+    app.db
+      .select({ n: sum(attachments.bytes) })
+      .from(attachments)
+      .where(eq(attachments.user_id, u.id))
+      .get()?.n ?? 0;
+  return {
+    id: u.id,
+    username: u.username,
+    display_name: settingsDoc(app, u.id).name,
+    role: u.role,
+    status: u.status,
+    created_at: u.created_at,
+    last_login_ms: u.last_login_ms,
+    sessions: sessionRows.length,
+    attachment_bytes: Number(bytes),
+    quota_bytes: u.quota_bytes ?? instanceDoc(app).default_quota_bytes,
+    you: u.id === callerId,
+  };
+}
+
+export const accountById = (db: Exec, id: string): Account | undefined =>
+  db.select().from(users).where(eq(users.id, id)).get();
+
+export function peopleList(req: Req, callerId: string): PeopleList {
+  const { app } = req;
+  const rows = app.db.select().from(users).orderBy(asc(users.created_at), asc(users.id)).all();
+  return {
+    items: rows.map((u) => personView(app, u, callerId)),
+    max_users: app.config.maxUsers,
+    open_invites: openInvites(app.db, app.clock()).length,
+  };
+}
