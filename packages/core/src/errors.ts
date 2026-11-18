@@ -57,7 +57,6 @@ export const ERRORS = {
     409,
     'This server already has as many accounts and open invitations as it allows.',
   ],
-  INVITE_LIMIT_REACHED: [409, 'Ten invitations are already open. Withdraw one first.'],
   // M9 Professional (docs/handoffs/m9-contracts.md section 3). SESSION_FIELDS_REQUIRED, SESSION_ONLY and
   // DISCLAIMER_DUPLICATE are schema-level rules: they arrive as VALIDATION_FAILED findings, not as codes of their own.
   FIELD_KEY_REQUIRED: [

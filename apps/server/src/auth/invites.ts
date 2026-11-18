@@ -112,7 +112,10 @@ export function assertRoom(app: AppContext, db: Exec, except?: string): void {
 }
 
 export function assertInviteSlot(db: Exec, nowMs: number): void {
-  if (openInvites(db, nowMs).length >= MAX_OPEN_INVITES) throw new AppError('INVITE_LIMIT_REACHED');
+  if (openInvites(db, nowMs).length >= MAX_OPEN_INVITES)
+    throw new AppError('MAX_USERS_REACHED', {
+      detail: 'Ten invitations are already open. Withdraw one first.',
+    });
 }
 
 /** The link to hand over, from an origin and a token. */

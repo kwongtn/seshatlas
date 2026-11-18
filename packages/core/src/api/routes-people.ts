@@ -38,14 +38,7 @@ export const peopleRoutes = {
     body: CreateInvite,
     response: InviteCreated,
     status: 201,
-    errors: [
-      'ADMIN_ONLY',
-      'STEP_UP_REQUIRED',
-      'AUTH_FAILED',
-      'MAX_USERS_REACHED',
-      'INVITE_LIMIT_REACHED',
-      'RATE_LIMITED',
-    ],
+    errors: ['ADMIN_ONLY', 'STEP_UP_REQUIRED', 'AUTH_FAILED', 'MAX_USERS_REACHED', 'RATE_LIMITED'],
   },
   'GET /api/people/invites': {
     summary:

@@ -144,7 +144,10 @@ describe('creating an invitation', () => {
     for (let i = 0; i < 10; i++) made.push(await created(s.client));
     expect(await problem(await invite(s.client))).toEqual({
       status: 409,
-      body: expect.objectContaining({ code: 'INVITE_LIMIT_REACHED' }),
+      body: expect.objectContaining({
+        code: 'MAX_USERS_REACHED',
+        detail: expect.stringContaining('Ten invitations'),
+      }),
     });
     const first = made[0] as InviteCreated;
     await s.client.ok(s.client.delete(`/api/people/invites/${first.id}`));
@@ -467,8 +470,12 @@ describe('changing an account', () => {
     expect(theirs.items.map((e) => e.action)).toEqual(
       expect.arrayContaining(['account.disabled', 'account.enabled']),
     );
+    // Ids and numbers only: every string in the details is an account id, never a username or a name.
     const line = mine.items.find((e) => e.action === 'account.disabled');
-    expect(JSON.stringify(line)).not.toMatch(/ada|bea/i); // ids and codes only: no username, no name
+    const strings = Object.values(line?.details ?? {}).filter((v) => typeof v === 'string');
+    expect(strings.length).toBeGreaterThan(0);
+    for (const v of strings)
+      expect(v).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   });
 
   it('refuses to enable an account when it would exceed the limit', async () => {
