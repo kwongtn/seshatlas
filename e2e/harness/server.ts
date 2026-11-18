@@ -41,6 +41,11 @@ export async function startServer(
     SESHATLAS_SETUP_TOKEN: SETUP_CODE,
     SESHATLAS_WEB_DIR: WEB_BUILD,
     SESHATLAS_LOG_LEVEL: 'info',
+    // M9: the key a client's contact is encrypted with (32 bytes, base64). Throwaway and fixed, built from a literal (no randomness
+    // in tests, scripts/check-no-randomness); a test that needs a server without a key passes `SESHATLAS_FIELD_KEY: ''` via `serverEnv`.
+    SESHATLAS_FIELD_KEY: Buffer.from('seshatlas-e2e-field-key-0001'.padEnd(32, 'x')).toString(
+      'base64',
+    ),
     ...opts.env,
   };
   const child = spawn(process.execPath, [tsxCli, 'src/main.ts'], {
