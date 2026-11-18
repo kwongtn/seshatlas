@@ -289,4 +289,8 @@ export default {
   'settings.help.try': '试一试：',
   'settings.help.tryBundle': '导出内容',
   'settings.help.tryRedaction': '脱敏',
+
+  // 管理员专用页面，被成员直接打开时（MU.3）
+  'settings.adminOnly.title': '只有管理员可以这样做',
+  'settings.adminOnly.body': '这是给运行此服务器的人用的。你自己的日记和设置不受影响。',
 } satisfies Catalog<typeof en>;

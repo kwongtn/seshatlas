@@ -7,6 +7,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
 import { fitsWidth, serious } from '../harness/m5.js';
 import { BORN, CHART, person } from '../harness/m6.js';
+import { setPersonal } from '../harness/ui.js';
 
 const FOOTER = (id: string) =>
   `Computed by ${id} v1. This is a calculation, not an interpretation.`;
@@ -423,7 +424,7 @@ test.describe('on a phone', () => {
     const mira = await person(diary, 'Mira Chart');
     await openApp(page, `/entities/${mira.id}`);
     // A grid chosen on a wide screen earlier does not matter here: the phone shows the blocks.
-    await page.evaluate(() => localStorage.setItem('seshatlas.charts.ziwei.view', 'grid'));
+    await setPersonal(page, 'seshatlas.charts.ziwei.view', 'grid');
     await page.reload();
     const charts = section(page);
     const palaces = charts.getByRole('list', { name: /the twelve palaces/ });

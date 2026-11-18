@@ -7,6 +7,26 @@ export async function openStep(page: Page, name: RegExp | string) {
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
 }
 
+/**
+ * Sets a personal localStorage key the way the app keys it: under the signed-in account (MU.3), which the app records as
+ * `seshatlas:last-user`, so the app must have been opened (logged in) in this page before. `name` is `recent:method`, or a raw
+ * chart key such as `seshatlas.charts.ziwei.view`.
+ */
+export async function setPersonal(page: Page, name: string, value: string) {
+  await page.evaluate(
+    ([n, v]) => {
+      const id = JSON.parse(localStorage.getItem('seshatlas:last-user') ?? 'null') as string | null;
+      const raw = (n as string).startsWith('seshatlas.');
+      const rest = raw ? (n as string).slice('seshatlas.'.length) : (n as string);
+      localStorage.setItem(
+        id ? `seshatlas:u:${id}:${rest}` : raw ? (n as string) : `seshatlas:${rest}`,
+        v as string,
+      );
+    },
+    [name, value],
+  );
+}
+
 /** After Save: waits for the reading page and returns the new reading's id. */
 export async function savedReadingId(page: Page): Promise<string> {
   await expect(page).toHaveURL(/\/readings\/[0-9a-f-]{36}$/);

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { isCachedApi } from './sw-shared.js';
+import { describe, expect, it, vi } from 'vitest';
+import { CLEAR_CACHES, isCachedApi, onClearMessage } from './sw-shared.js';
 
 describe('which API answers the service worker keeps', () => {
   it('keeps the ordinary GET /api JSON', () => {
@@ -71,5 +71,48 @@ describe('which API answers the service worker keeps', () => {
 
   it('does not touch a path outside /api/', () => {
     expect(isCachedApi('/rectify')).toBe(false);
+  });
+});
+
+describe('the worker answers CLEAR_CACHES only when the caches are gone (MU.3)', () => {
+  const event = (data: unknown) => {
+    const port = { postMessage: vi.fn() };
+    const waited: Promise<unknown>[] = [];
+    return {
+      data,
+      ports: [port],
+      port,
+      waited,
+      waitUntil: (p: Promise<unknown>) => waited.push(p),
+    };
+  };
+
+  it('forgets, then answers on the port the page sent, and holds the worker alive meanwhile', async () => {
+    const e = event(CLEAR_CACHES);
+    let release: () => void = () => {};
+    const forget = vi.fn(() => new Promise<void>((r) => (release = r)));
+    onClearMessage(e, forget);
+    expect(forget).toHaveBeenCalledOnce();
+    expect(e.waited).toHaveLength(1);
+    await Promise.resolve();
+    expect(e.port.postMessage).not.toHaveBeenCalled();
+    release();
+    await e.waited[0];
+    expect(e.port.postMessage).toHaveBeenCalledWith('cleared');
+  });
+
+  it('answers even when forgetting failed, so a sign-in is never stuck', async () => {
+    const e = event(CLEAR_CACHES);
+    onClearMessage(e, () => Promise.reject(new Error('no cache storage')));
+    await e.waited[0]?.catch(() => {});
+    expect(e.port.postMessage).toHaveBeenCalledWith('cleared');
+  });
+
+  it('ignores any other message', () => {
+    const e = event('hello');
+    const forget = vi.fn(async () => {});
+    onClearMessage(e, forget);
+    expect(forget).not.toHaveBeenCalled();
+    expect(e.waited).toHaveLength(0);
   });
 });

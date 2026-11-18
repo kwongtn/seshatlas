@@ -10,6 +10,7 @@ import { zipDir } from '../harness/data.js';
 import { fitsWidth, serious, settled } from '../harness/m5.js';
 import { BORN, CHART, person, shotsDir } from '../harness/m6.js';
 import { FIXTURES } from '../harness/paths.js';
+import { setPersonal } from '../harness/ui.js';
 
 const GRID_KEY = 'seshatlas.charts.ziwei.view';
 const CARD = '/cards/rws-1909%2Fmajor-00';
@@ -37,10 +38,7 @@ const tabs = (page: Page) => charts(page).getByRole('tab');
 
 /** The entity page with the chart of the tab at `index` shown (and the palaces as a grid, or not). */
 async function openChart(page: Page, id: string, index: number, grid = false) {
-  await page.evaluate(
-    ([key, view]) => localStorage.setItem(key as string, view as string),
-    [GRID_KEY, grid ? 'grid' : 'table'],
-  );
+  await setPersonal(page, GRID_KEY, grid ? 'grid' : 'table');
   await page.goto(`/entities/${id}`);
   await expect(tabs(page)).toHaveCount(3);
   await tabs(page).nth(index).click();

@@ -14,7 +14,7 @@ import {
 } from '@seshatlas/core';
 import { tick } from 'svelte';
 import { t } from '../i18n/index.svelte.js';
-import { clearOfflineData } from '../offline.js';
+import { clearOfflineData, enterAccount } from '../offline.js';
 import { toasts } from '../toast.svelte.js';
 
 let info = $state.raw<SessionInfo | null>(null);
@@ -63,6 +63,14 @@ export const session = {
     waiting = null;
     asking = null;
   },
+  /**
+   * `set` for a session that came from the server: when another account signed in here last, its leftovers (drafts, recent
+   * cards, the worker's caches) are gone before the screens see this one (MU.3, ADR-0116 decision 13).
+   */
+  async adopt(next: SessionInfo): Promise<void> {
+    if (next.state === 'logged_in') await enterAccount(next.user.id);
+    session.set(next);
+  },
   /** Back to "not known yet" (tests; a fresh boot). */
   reset() {
     info = null;
@@ -95,7 +103,7 @@ export const session = {
   },
   async refresh(): Promise<void> {
     try {
-      session.set(await raw.call('GET /api/session'));
+      await session.adopt(await raw.call('GET /api/session'));
     } catch (e) {
       if (!isAppError(e)) throw e;
       failure = e;
@@ -131,7 +139,7 @@ export function apiUrl<K extends RouteKey>(key: K, ...args: ArgsTuple<UrlArgs<K>
 
 /** `username` only when the login screen asked for one (`username_required`); a one-person diary sends the passphrase alone. */
 export async function logIn(passphrase: string, username?: string): Promise<void> {
-  session.set(
+  await session.adopt(
     await call('POST /api/login', {
       body: username ? { username, passphrase } : { passphrase },
     }),

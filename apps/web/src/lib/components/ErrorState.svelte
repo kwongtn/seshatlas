@@ -2,6 +2,7 @@
   import { errorCode, errorMessage } from '../errors.js';
   import { t } from '../i18n/index.svelte.js';
   import Button from './Button.svelte';
+  import EmptyState from './EmptyState.svelte';
   import Icon from './Icon.svelte';
 
   interface Props {
@@ -14,6 +15,10 @@
   const code = $derived(errorCode(error));
 </script>
 
+<!-- A page only an administrator may use, opened by a member: said calmly, not as a failure (MU.3). -->
+{#if code === 'ADMIN_ONLY'}
+  <EmptyState {compact} icon="lock" title={t('settings.adminOnly.title')} body={t('settings.adminOnly.body')} />
+{:else}
 <div class="err" class:compact role="alert">
   <span class="mark" aria-hidden="true"><Icon name="alert" size={22} /></span>
   <div class="text">
@@ -23,6 +28,7 @@
   </div>
   {#if onretry}<Button size="sm" icon="loop" onclick={onretry}>{t('common.retry')}</Button>{/if}
 </div>
+{/if}
 
 <style>
   .err {

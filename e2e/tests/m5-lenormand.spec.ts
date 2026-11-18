@@ -3,7 +3,7 @@
 // by keyboard under a time budget; the 9x4 grid on a phone.
 import { type Diary, expect, openApp, type ReadingDetail, test } from '../fixtures.js';
 import { fitsWidth, GRAND_TABLEAU, lenormandBody } from '../harness/m5.js';
-import { openStep, savedReadingId } from '../harness/ui.js';
+import { openStep, savedReadingId, setPersonal } from '../harness/ui.js';
 
 const CHAR_MS = 200; // 60 words a minute
 const KEY_MS = 300; // a navigation or command key, decided and pressed
@@ -152,9 +152,7 @@ test.describe('on a phone', () => {
     await expect(page.getByText('Scroll sideways to see all 9 columns').first()).toBeVisible();
 
     // The wizard with the same spread (a new reading starts from the last one's spread, decision 5).
-    await page.addInitScript(() =>
-      localStorage.setItem('seshatlas:recent:method', JSON.stringify('lenormand')),
-    );
+    await setPersonal(page, 'recent:method', JSON.stringify('lenormand'));
     await openApp(page, '/readings/new');
     await expect(page.getByRole('combobox', { name: /^Card for House 1/ })).toBeVisible();
     expect(await fitsWidth(page), 'wizard: no sideways scrolling').toBe(true);

@@ -13,6 +13,7 @@ import { person } from '../harness/m6.js';
 import { answerCallback, mcpCall } from '../harness/m41.js';
 import { ephemeris, SENNA, secondConfirm, shotsDir, still } from '../harness/m61.js';
 import { FIXTURES } from '../harness/paths.js';
+import { setPersonal } from '../harness/ui.js';
 
 const DETAILS_KEY = 'seshatlas.charts.western.details';
 const CHART = { entity_id: '0192f3b2-7c1e-7a00-8000-000000000009' };
@@ -32,10 +33,7 @@ const charts = (page: Page) => page.locator('#birth-charts');
 /** The Western tab (the third), with the written details or with symbols only; waits for the chart, in any language. */
 async function western(page: Page, id: string, details: boolean) {
   await page.goto('/settings'); // any page of the app on this origin: localStorage is per origin
-  await page.evaluate(
-    ([k, v]) => localStorage.setItem(k as string, v as string),
-    [DETAILS_KEY, details ? '1' : '0'],
-  );
+  await setPersonal(page, DETAILS_KEY, details ? '1' : '0');
   await page.goto(`/entities/${id}`);
   await expect(charts(page).getByRole('tab')).toHaveCount(3);
   await charts(page).getByRole('tab').nth(2).click();

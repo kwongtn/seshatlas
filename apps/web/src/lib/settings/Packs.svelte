@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { InstalledPack, PackKind } from '@seshatlas/core';
-  import { call } from '../api/client.svelte.js';
+  import { call, isAdmin } from '../api/client.svelte.js';
   import { resource } from '../api/resource.svelte.js';
   import Badge from '../components/Badge.svelte';
   import EmptyState from '../components/EmptyState.svelte';
@@ -28,15 +28,18 @@
   });
 </script>
 
-<SettingsSection id="import" title={t('settings.packs.import')} lead={t('settings.packs.importLead')}>
-  <PackImport
-    oninstalled={() => {
-      packs.retry();
-      installs++;
-      guides.invalidate(); // a new or updated guide may answer a scope now
-    }}
-  />
-</SettingsSection>
+<!-- Importing a pack changes the whole instance, so the server lets only an administrator do it (MU.3). -->
+{#if isAdmin()}
+  <SettingsSection id="import" title={t('settings.packs.import')} lead={t('settings.packs.importLead')}>
+    <PackImport
+      oninstalled={() => {
+        packs.retry();
+        installs++;
+        guides.invalidate(); // a new or updated guide may answer a scope now
+      }}
+    />
+  </SettingsSection>
+{/if}
 
 <MethodPacks refresh={installs} />
 

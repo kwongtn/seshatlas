@@ -6,6 +6,22 @@ export const API_CACHE = 'seshatlas-api-v1';
 export const IMAGE_CACHE = 'seshatlas-images-v1';
 /** Message from the page: the session ended, forget API answers and images (in flight too). */
 export const CLEAR_CACHES = 'clear-session-caches';
+
+/**
+ * The worker's side of CLEAR_CACHES: forget, then answer on the message port the page sent, so a sign-in can wait until the
+ * previous person's copies are gone (MU.3). `event.waitUntil` keeps the worker alive until both are done.
+ */
+export function onClearMessage(
+  event: {
+    data: unknown;
+    ports: readonly { postMessage(m: unknown): void }[];
+    waitUntil(p: Promise<unknown>): void;
+  },
+  forget: () => Promise<void>,
+): void {
+  if (event.data !== CLEAR_CACHES) return;
+  event.waitUntil(forget().finally(() => event.ports[0]?.postMessage('cleared')));
+}
 /**
  * M9 Professional: what is made for, or says who a client is, is never kept in the browser (security review G4): reports (the
  * client's name and the text of the session), the retention list, the per-client audit, the subject-access zip and the consent

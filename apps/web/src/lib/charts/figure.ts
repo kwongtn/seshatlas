@@ -2,6 +2,7 @@
 // and the per-viewer memory. Pure functions, no DOM, so every chart picture (紫微 now, the Western wheel next) shares them.
 import type { Scene, SceneNode } from '@seshatlas/core/chartviz';
 import { walkNodes } from '@seshatlas/core/chartviz';
+import { userKey } from '../storage.js';
 
 export type Direction = 'Left' | 'Right' | 'Up' | 'Down' | 'Home' | 'End';
 export type Box = { x: number; y: number; w: number; h: number };
@@ -132,7 +133,7 @@ export function readLayerChoice(storageKey: string): Record<string, boolean> {
 /** Reads a remembered choice; storage can be blocked, then there is none. */
 export function readStored(key: string): string | null {
   try {
-    return globalThis.localStorage?.getItem(key) ?? null;
+    return globalThis.localStorage?.getItem(userKey(key)) ?? null;
   } catch {
     return null;
   }
@@ -141,7 +142,7 @@ export function readStored(key: string): string | null {
 /** Remembers a choice on this device; when storage is blocked nothing else depends on it. */
 export function writeStored(key: string, value: string): void {
   try {
-    globalThis.localStorage?.setItem(key, value);
+    globalThis.localStorage?.setItem(userKey(key), value);
   } catch {
     // Not remembered.
   }

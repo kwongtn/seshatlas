@@ -1,12 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { logOutWithNotice } from '#lib/api/client.svelte.js';
+  import { isAdmin, logOutWithNotice } from '#lib/api/client.svelte.js';
   import { resource } from '#lib/api/resource.svelte.js';
   import Button from '#lib/components/Button.svelte';
   import ErrorState from '#lib/components/ErrorState.svelte';
   import Page from '#lib/components/Page.svelte';
   import Skeleton from '#lib/components/Skeleton.svelte';
   import { t } from '#lib/i18n/index.svelte.js';
+  import PeopleLink from '#lib/people/PeopleLink.svelte';
   import ComputeSection from '#lib/rectify/settings/ComputeSection.svelte';
   import BackupsSection from '#lib/settings/BackupsSection.svelte';
   import CardLanguageSection from '#lib/settings/CardLanguageSection.svelte';
@@ -26,6 +27,9 @@
   import SettingsSection from '#lib/settings/SettingsSection.svelte';
   import { settings } from '#lib/settings.svelte.js';
   import { resolve } from '$app/paths';
+
+  // What only an administrator runs (instance backups and the mirror); the server refuses a member with ADMIN_ONLY, this hides it (MU.3).
+  const ADMIN_SECTIONS = new Set(['mirror', 'backups', 'nightly']);
 
   // untrack: load() reads settings.current, and a save must not re-run this (it would remount every section).
   const loaded = resource(() => untrack(() => settings.load()));
@@ -109,7 +113,7 @@
     <div class="layout">
       <nav class="toc" aria-label={t('settings.nav')}>
         <ul>
-          {#each toc as s (s.id)}
+          {#each toc.filter((s) => isAdmin() || !ADMIN_SECTIONS.has(s.id)) as s (s.id)}
             <li>
               <a href="#{s.id}" aria-current={active === s.id ? 'true' : undefined} onclick={() => (active = s.id)}>{s.label}</a>
             </li>
@@ -143,8 +147,11 @@
         </SettingsSection>
         <PassphraseSection />
         <SessionsSection />
-        <MirrorSection />
-        <BackupsSection />
+        <PeopleLink />
+        {#if isAdmin()}
+          <MirrorSection />
+          <BackupsSection />
+        {/if}
         <ProfessionalSection />
         <SettingsSection id="trash" title={t('settings.trash.title')} lead={t('settings.trash.lead')}>
           <div class="cluster">

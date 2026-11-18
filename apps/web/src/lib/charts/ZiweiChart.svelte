@@ -9,6 +9,7 @@
   import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import { userKey } from '../storage.js';
   import { type Direction, readStored, writeStored } from './figure.js';
   import { chartLang, chartT } from './language.js';
   import { neighbour, palacesFromSoul, ziweiText } from './payload.js';
@@ -46,13 +47,13 @@
   let view = $state<View>(print ? 'grid' : 'table');
   // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
   try {
-    if (!print && globalThis.localStorage?.getItem(KEY) === 'grid') view = 'grid';
+    if (!print && globalThis.localStorage?.getItem(userKey(KEY)) === 'grid') view = 'grid';
   } catch {
     // Storage can be blocked; the table is the default.
   }
   function remember(v: View) {
     try {
-      globalThis.localStorage?.setItem(KEY, v);
+      globalThis.localStorage?.setItem(userKey(KEY), v);
     } catch {
       // Not remembered; nothing else depends on it.
     }

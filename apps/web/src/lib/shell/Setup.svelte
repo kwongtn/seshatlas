@@ -70,7 +70,7 @@
     try {
       const next = await call('POST /api/setup', { body });
       firstRun.ask = true; // before the session opens, so the app never flashes between the form and the question
-      session.set(next);
+      await session.adopt(next);
     } catch (err) {
       if (isAppError(err) && err.code === 'SETUP_CODE_INVALID') codeRejected = true;
       else failure = err;

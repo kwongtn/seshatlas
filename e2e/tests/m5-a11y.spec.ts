@@ -17,7 +17,7 @@ import {
   settled,
   shotsDir,
 } from '../harness/m5.js';
-import { savedReadingId } from '../harness/ui.js';
+import { savedReadingId, setPersonal } from '../harness/ui.js';
 
 const CAST = [7, 8, 9, 6, 7, 8];
 const KEY_MS = 150;
@@ -108,11 +108,10 @@ async function castSix(page: Page, keys: string) {
 
 async function openWizard(page: Page, name: string) {
   // The wizard keeps a draft per device: drop the last one, so this method starts clean.
-  await page.evaluate((m) => {
-    for (const k of Object.keys(localStorage))
-      if (k.startsWith('seshatlas:draft:')) localStorage.removeItem(k);
-    localStorage.setItem('seshatlas:recent:method', JSON.stringify(m));
-  }, METHOD_OF[name]);
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) if (k.includes('draft:')) localStorage.removeItem(k);
+  });
+  await setPersonal(page, 'recent:method', JSON.stringify(METHOD_OF[name]));
   await page.goto('/readings/new');
   await settled(page);
   if (METHOD_OF[name] !== 'iching')
@@ -160,9 +159,7 @@ test('a query that matches no card leaves no empty listbox behind (was a critica
 test('the I Ching entry works with the keyboard alone', async ({ page, diary }) => {
   test.setTimeout(90_000);
   await openApp(page);
-  await page.evaluate(() =>
-    localStorage.setItem('seshatlas:recent:method', JSON.stringify('iching')),
-  );
+  await setPersonal(page, 'recent:method', JSON.stringify('iching'));
   await page.goto('/readings/new');
   await settled(page);
   const keys = page.keyboard;

@@ -7,7 +7,7 @@ import { version } from '$app/env';
 import { assets, immutable } from '$app/manifest';
 import { resolve } from '$app/paths';
 import { self } from '$app/service-worker';
-import { API_CACHE, CLEAR_CACHES, IMAGE_CACHE, isCachedApi } from '../lib/sw-shared.js';
+import { API_CACHE, IMAGE_CACHE, isCachedApi, onClearMessage } from '../lib/sw-shared.js';
 
 const SHELL = `seshatlas-shell-${version}`;
 const ROOT: string = resolve('/');
@@ -123,6 +123,4 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data === CLEAR_CACHES) event.waitUntil(forget());
-});
+self.addEventListener('message', (event) => onClearMessage(event, forget));

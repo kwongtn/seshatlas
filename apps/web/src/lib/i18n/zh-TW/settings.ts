@@ -276,4 +276,6 @@ export default {
   'settings.help.try': '試一試：',
   'settings.help.tryBundle': '匯出內容',
   'settings.help.tryRedaction': '遮蔽',
+  'settings.adminOnly.title': '只有管理員可以這樣做',
+  'settings.adminOnly.body': '這是給執行此伺服器的人用的。你自己的日記和設定不受影響。',
 } satisfies Record<string, string>;

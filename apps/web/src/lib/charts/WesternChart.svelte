@@ -8,6 +8,7 @@
   import type { HousesState, WesternPayload } from '@seshatlas/core';
   import Switch from '../components/Switch.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
+  import { userKey } from '../storage.js';
   import AspectsTable from './AspectsTable.svelte';
   import ChartWheel from './ChartWheel.svelte';
   import CountsTable from './CountsTable.svelte';
@@ -35,13 +36,13 @@
   let details = $state(true);
   // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
   try {
-    if (!print && globalThis.localStorage?.getItem(KEY) === '0') details = false;
+    if (!print && globalThis.localStorage?.getItem(userKey(KEY)) === '0') details = false;
   } catch {
     // Storage can be blocked; the details are shown.
   }
   function remember(on: boolean) {
     try {
-      globalThis.localStorage?.setItem(KEY, on ? '1' : '0');
+      globalThis.localStorage?.setItem(userKey(KEY), on ? '1' : '0');
     } catch {
       // Not remembered; nothing else depends on it.
     }

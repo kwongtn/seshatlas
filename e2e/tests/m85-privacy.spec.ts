@@ -170,7 +170,7 @@ test.describe('nothing of the birth is kept, shown in the address or logged', ()
     const keys = (s: string) =>
       (JSON.parse(s) as [string, string][])
         .map(([k]) => k)
-        .filter((k) => !k.startsWith('seshatlas:offline:') && !k.startsWith('sveltekit:'));
+        .filter((k) => !/^seshatlas:(u:[^:]+:)?offline:/.test(k) && !k.startsWith('sveltekit:'));
     expect(keys(after.local as string)).toEqual(keys(before.local as string));
     expect(keys(after.session as string)).toEqual(keys(before.session as string));
     expect(after.databases).toEqual(before.databases);

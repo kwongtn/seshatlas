@@ -308,4 +308,9 @@ export default {
   'settings.help.try': 'Try one:',
   'settings.help.tryBundle': 'Bundle',
   'settings.help.tryRedaction': 'Redaction',
+
+  // A page for administrators, opened by a member (MU.3)
+  'settings.adminOnly.title': 'Only an administrator can do this',
+  'settings.adminOnly.body':
+    'This is for the person who runs this server. Your own diary and settings are not affected.',
 } satisfies Record<string, string>;

@@ -675,8 +675,8 @@ test.describe('privacy', () => {
     await type(page, 'Longitude', '77');
     await settled(page);
     const after = await snapshot();
-    // The shell itself marks that it warmed the offline copies of the readings (`seshatlas:offline:*`) a moment after login; the lab adds no key.
-    const own = (keys: string[]) => keys.filter((k) => !k.startsWith('seshatlas:offline:'));
+    // The shell itself marks that it warmed the offline copies of the readings (`seshatlas:u:<id>:offline:*`) a moment after login; the lab adds no key.
+    const own = (keys: string[]) => keys.filter((k) => !/^seshatlas:(u:[^:]+:)?offline:/.test(k));
     expect(own(after.local)).toEqual(own(before.local));
     // SvelteKit's router keeps its own scroll positions in sessionStorage; the lab adds nothing of its own
     expect(after.session.filter((k) => !k.startsWith('sveltekit:'))).toEqual(
