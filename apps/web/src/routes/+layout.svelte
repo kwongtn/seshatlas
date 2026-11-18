@@ -12,6 +12,10 @@
   import { appNames } from '#lib/mcp/apps.svelte.js';
   import { entityNames } from '#lib/mentions/names.svelte.js';
   import { clearOfflineData, warmOfflineCache } from '#lib/offline.js';
+  import InviteAccept from '#lib/people/InviteAccept.svelte';
+  import { takeLink } from '#lib/people/link.js';
+  import ResetAccept from '#lib/people/ResetAccept.svelte';
+  import ResetNotice from '#lib/people/ResetNotice.svelte';
   import { settings } from '#lib/settings.svelte.js';
   import AppShell from '#lib/shell/AppShell.svelte';
   import Boot from '#lib/shell/Boot.svelte';
@@ -23,6 +27,9 @@
 
   let { children } = $props();
   let help = $state(false);
+
+  // An invitation or reset link (#invite=, #reset=) is read and removed from the address bar before any request (MU.2).
+  let link = $state(takeLink());
 
   i18n.locale = preferredUiLocale();
   void session.refresh();
@@ -74,6 +81,10 @@
   <main class="unreachable" id="main">
     <ErrorState title={t('boot.failed')} error={session.failure} onretry={() => session.refresh()} />
   </main>
+{:else if link && link.kind === 'invite'}
+  <InviteAccept token={link.token} ondone={() => (link = null)} />
+{:else if link}
+  <ResetAccept token={link.token} ondone={() => (link = null)} />
 {:else if firstRun.ask && session.state === 'logged_in'}
   <FirstRunQuestion />
 {:else if session.state === 'needs_setup'}
@@ -93,7 +104,10 @@
   {#if /^\/entities\/[^/]+\/chart\/print$/.test(page.url.pathname) || /^\/readings\/[^/]+\/report\/[^/]+$/.test(page.url.pathname)}
     {@render body()}
   {:else}
-    <AppShell>{@render body()}</AppShell>
+    <AppShell>
+      <ResetNotice />
+      {@render body()}
+    </AppShell>
   {/if}
 {/if}
 

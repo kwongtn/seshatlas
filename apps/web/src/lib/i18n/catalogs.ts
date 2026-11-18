@@ -16,6 +16,7 @@ import enLlm from './en/llm.js';
 import type enMcp from './en/mcp.js';
 import type enMethods from './en/methods.js';
 import enOps from './en/ops.js';
+import type enPeople from './en/people.js';
 import type enProfessional from './en/professional.js';
 import type enProfessionalReport from './en/professional-report.js';
 import type enProfessionalSession from './en/professional-session.js';
@@ -77,7 +78,8 @@ export type MessageKey =
   | keyof typeof enProfessional
   | keyof typeof enProfessionalSettings
   | keyof typeof enProfessionalReport
-  | keyof typeof enProfessionalSession;
+  | keyof typeof enProfessionalSession
+  | keyof typeof enPeople;
 
 const zhCN: Record<keyof typeof en, string> = {
   ...zhCommon,
@@ -144,6 +146,8 @@ export const LAZY_AREAS = {
       import('./en/professional-session.js'),
       import('./zh-CN/professional-session.js'),
     ]),
+  // MU.2 People (ADR-0116): the People screen, the invitation and reset-link screens and the reset notice; loaded by the screens that use them.
+  people: () => Promise.all([import('./en/people.js'), import('./zh-CN/people.js')]),
 };
 export type LazyArea = keyof typeof LAZY_AREAS;
 
@@ -173,6 +177,7 @@ const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
     '!./zh-TW/professional.ts',
     '!./zh-TW/professional-report.ts',
     '!./zh-TW/professional-session.ts',
+    '!./zh-TW/people.ts',
   ],
   {
     import: 'default',
@@ -204,6 +209,7 @@ export const LAZY_ZH_TW: Partial<
   professional: () => import('./zh-TW/professional.js'),
   professionalReport: () => import('./zh-TW/professional-report.js'),
   professionalSession: () => import('./zh-TW/professional-session.js'),
+  people: () => import('./zh-TW/people.js'),
 };
 export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
 
