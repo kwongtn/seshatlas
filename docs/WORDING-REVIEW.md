@@ -1230,3 +1230,230 @@ The report builder, the print view, the retention banner and the audit and subje
 - Is 进行方式 the natural label for "how it was held" (in person, online, by email, recorded), or would 形式 read better?
 - The feed text keeps the title “Seshatlas session” in English on purpose: it is the literal event title the server writes and a calendar app shows.
 - zh-TW is machine converted: 生成報告 would be 產生報告 in Taiwan usage, 諮詢 is right as converted. A term pair in `zh-TW/overrides.ts` (not W1b's file) would fix the first.
+
+### MU (Multi-user): MU.1b: zh-CN wording for review (username login, session user, account error codes) (slice MU.1b, 2026-11-19)
+
+
+Written 2026-11-19 by the MU.1b writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/shell.ts` and `common.ts` (the eager catalogs; no new area), generated `zh-TW/shell.ts` and `zh-TW/common.ts`. The orchestrator merges this file into `docs/WORDING-REVIEW.md` as the subsection "MU (multi-user): login, profile and account errors (MU.1b)". Mechanics only (P2). Terms follow what the catalogs already use: 口令 for passphrase, 账户 for account, 运行这台服务器的人 for the person who runs the server (the MCP lock text says 运维人员; this is the plainer form for a member who has never heard of an operator).
+
+#### Login (shown only when two or more accounts can log in)
+
+- `login.username` · **English:** Username · **简体中文:** 用户名
+- `login.leadUsername` · **English:** Enter your username and passphrase to open your diary. · **简体中文:** 输入用户名和口令，打开你的日记。
+- `login.failedUsername` · **English:** That username or passphrase did not work. · **简体中文:** 用户名或口令不正确。 (Deviation from the brief, which said to reuse `login.failed`: with a username field "That passphrase did not work." would tell the person the username was right. One text for both, never which. The one-person screen keeps `login.failed`.)
+
+#### Profile (read only, only when the server sent a username)
+
+- `settings.profile.username` · **English:** Username · **简体中文:** 用户名
+- `settings.profile.usernameNote` · **English:** You sign in with this username. Ask the person who runs this server to change it. · **简体中文:** 你用这个用户名登录。如需更改，请联系运行这台服务器的人。
+
+#### Error texts (`error.<CODE>`)
+
+- `ADMIN_ONLY` · **English:** Only an administrator can do this. · **简体中文:** 只有管理员可以这样做。
+- `LAST_ADMIN` · **English:** There must always be one active administrator. Make someone else an administrator first. · **简体中文:** 必须始终保留一位在用的管理员。请先让另一个人成为管理员。
+- `USERNAME_INVALID` · **English:** A username has 3 to 32 characters: a to z, 0 to 9, dot, dash and underscore. · **简体中文:** 用户名为 3 到 32 个字符，可以用 a 到 z、0 到 9、点、短横线和下划线。
+- `USERNAME_TAKEN` · **English:** Another account already uses this username. Choose a different one. · **简体中文:** 已有另一个账户使用这个用户名，请换一个。
+- `INVITE_INVALID` · **English:** This invitation link is not valid. It may have been used, may have expired, or may have been withdrawn. Ask for a new one. · **简体中文:** 这个邀请链接无效。它可能已被使用、已过期，或已被撤回。请再要一个新的。 (One text for every failure; it never says which.)
+- `MAX_USERS_REACHED` · **English:** This server already has as many people as it is set up for. The person who runs it can raise the limit. · **简体中文:** 这台服务器上的人数已达到设置的上限。运行服务器的人可以提高这个上限。
+- `STEP_UP_REQUIRED` · **English:** Enter your passphrase again to confirm this change. · **简体中文:** 请再输入一次你的口令，以确认这项更改。
+- `APP_FOREIGN_USER` · **English:** This app was added by another account on this server. Add the app again from your own account. · **简体中文:** 这个应用是由这台服务器上的另一个账户添加的。请在你自己的账户里重新添加。
+- `QUOTA_EXCEEDED` · **English:** Your attachment storage is full. Delete some attachments, or ask the person who runs this server for more room. · **简体中文:** 你的附件存储空间已满。请删除一些附件，或请运行这台服务器的人提供更多空间。
+- `DISK_LOW` · **English:** The server is almost out of disk space, so it is not taking uploads for now. The person who runs it needs to free some space. · **简体中文:** 服务器的磁盘空间快满了，暂时不接受上传。运行服务器的人需要先腾出一些空间。
+
+Codes that fell to the generic "That did not work" before and now have a text:
+
+- `NOT_IMPLEMENTED` · **English:** This is not available yet. · **简体中文:** 这项功能暂时还不可用。
+- `NOT_A_CLIENT` · **English:** This is only for people marked as clients. · **简体中文:** 这项操作仅限已标为客户的人。
+- `METHOD_NOT_ALLOWED` · **English:** This is not allowed here. Reload the page and try again. · **简体中文:** 这里不允许这样操作。请重新加载页面后再试。
+- `BAD_REQUEST` · **English:** The server could not read that request. Reload the page and try again. · **简体中文:** 服务器无法读懂这个请求。请重新加载页面后再试。
+- `SETUP_REQUIRED` · **English:** Seshatlas is not set up yet. Reload the page to set it up. · **简体中文:** Seshatlas 还没有设置。请重新加载页面来完成设置。
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+Things to look at: the converter writes 賬戶 where Taiwan writes 帳戶 (the same as in the existing `rectify.run.fail.busyConcurrent`), 下劃線 where Taiwan writes 底線 (`error.USERNAME_INVALID`), 這臺伺服器 (accepted, 這台 is the usual spelling), 使用者名稱 for the username (the usual Taiwan form) and 開啟你的日記 for 打开你的日记. No override was added, to keep the converter table unchanged.
+
+### MU (Multi-user): MU.2: zh-CN wording for review (People, invitations, reset links) (slice MU.2, 2026-11-19)
+
+
+Written 2026-11-19 by the MU.2 writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/people.ts` (the lazy area `people`), generated `zh-TW/people.ts`. The orchestrator merges this file into `docs/WORDING-REVIEW.md` as the subsection "MU (multi-user): People, invitations and reset links (MU.2)". Mechanics only (P2). Terms follow MU.1b: 口令 for passphrase, 账户 for account, 运行这台服务器的人 for the person who runs the server, 管理员 for administrator; 成员 for member. The sentence `people.honest` is the owner's own wording of the limit (the operator can read the files; a reset lets an administrator take over an account) in the brief; it appears in the invitation dialog, in the reset confirmation, on the People screen and on the invitation page.
+
+Two texts the owner may want to look at first: `people.invalid.title` is the only thing a bad link ever says (one sentence for unknown, used, expired and withdrawn alike), and `people.reset.body` is the confirmation an administrator reads before a reset link exists.
+
+#### The honest sentence
+
+- `people.honest` · **English:** The person who runs this server can technically read the files. In the app, nobody but you can read your journal. Resetting a passphrase lets an administrator take over an account; the member is told and every session and connected app is signed out. · **简体中文:** 运行这台服务器的人在技术上可以读取文件。在应用里，除了你自己，没有人能读你的日记。重置口令会让管理员能接管一个账户；成员会收到通知，所有设备上的登录和已连接的应用都会被登出。
+
+#### Settings entry
+
+- `people.settings.title` · **English:** People · **简体中文:** 成员
+- `people.settings.lead` · **English:** Invite someone, switch an account off, or hand over a link to set a new passphrase. You see who has an account and how much space it uses, never what anyone writes. · **简体中文:** 邀请别人加入、停用某个账户，或交出一个用来设置新口令的链接。你能看到谁有账户、占用多少空间，永远看不到任何人写了什么。
+- `people.settings.open` · **English:** Open People · **简体中文:** 打开成员页面
+
+#### The People screen
+
+- `people.title` · **English:** People · **简体中文:** 成员
+- `people.lead` · **English:** The accounts on this server. Every journal is private to its owner, administrators included. · **简体中文:** 这台服务器上的账户。每个人的日记都只属于自己，管理员也不例外。
+- `people.loadFailed` · **English:** The list of people could not be loaded. · **简体中文:** 无法载入成员列表。
+- `people.limit` · **English:** Accounts and open invitations: {count} of {max}. · **简体中文:** 账户与未使用的邀请：{max} 个名额中已用 {count} 个。
+- `people.full` · **English:** There is no room for another person: accounts and open invitations together are at the limit of {max}. The person who runs the server sets it (SESHATLAS_MAX_USERS). · **简体中文:** 已经没有名额了：账户与未使用的邀请加起来已达上限 {max}。上限由运行服务器的人设置（SESHATLAS_MAX_USERS）。
+- `people.you` · **English:** You · **简体中文:** 你
+- `people.role.admin` · **English:** Administrator · **简体中文:** 管理员
+- `people.role.member` · **English:** Member · **简体中文:** 成员
+- `people.status.active` · **English:** Active · **简体中文:** 正常
+- `people.status.disabled` · **English:** Disabled · **简体中文:** 已停用
+- `people.row.lastLogin` · **English:** Last signed in · **简体中文:** 上次登录
+- `people.row.never` · **English:** Never · **简体中文:** 从未
+- `people.row.sessions` · **English:** Signed in on · **简体中文:** 登录于
+- `people.row.devices` · **English:** {count, plural, one {# device} other {# devices}} · **简体中文:** {count, plural, other {# 台设备}}
+- `people.row.attachments` · **English:** Attachments · **简体中文:** 附件
+- `people.row.quota` · **English:** Space limit · **简体中文:** 空间上限
+- `people.row.noLimit` · **English:** No limit · **简体中文:** 不限
+- `people.row.username` · **English:** Username · **简体中文:** 用户名
+- `people.act.disable` · **English:** Disable · **简体中文:** 停用
+- `people.act.enable` · **English:** Enable · **简体中文:** 启用
+- `people.act.role` · **English:** Change role · **简体中文:** 更改角色
+- `people.act.reset` · **English:** Reset link · **简体中文:** 重置链接
+- `people.act.remove` · **English:** Remove · **简体中文:** 移除
+- `people.act.named` · **English:** {action}: {name} · **简体中文:** {action}：{name}
+
+#### Invitations
+
+- `people.invite.open` · **English:** Invite someone · **简体中文:** 邀请别人
+- `people.invite.title` · **English:** Invite someone · **简体中文:** 邀请别人
+- `people.invite.lead` · **English:** You get a link that works once and for 72 hours. Send it to the person yourself; they choose their own username and passphrase. · **简体中文:** 你会得到一个只能使用一次、72 小时内有效的链接。请你自己把它发给对方；用户名和口令由对方自己选。
+- `people.invite.role` · **English:** Role · **简体中文:** 角色
+- `people.invite.member` · **English:** Member · **简体中文:** 成员
+- `people.invite.admin` · **English:** Administrator · **简体中文:** 管理员
+- `people.invite.roleHintMember` · **English:** A member has a private journal of their own and nothing else. · **简体中文:** 成员只有一本属于自己的私人日记，没有别的权限。
+- `people.invite.roleHintAdmin` · **English:** An administrator can invite and disable people and change this server’s settings. They still cannot read anyone’s journal in the app. · **简体中文:** 管理员可以邀请和停用别人，也可以更改这台服务器的设置。但在应用里仍然不能读任何人的日记。
+- `people.invite.passphrase` · **English:** Your passphrase · **简体中文:** 你的口令
+- `people.invite.passphraseHint` · **English:** Needed to invite an administrator. · **简体中文:** 邀请管理员时需要再输入一次。
+- `people.invite.create` · **English:** Create the link · **简体中文:** 生成链接
+- `people.invite.linkLabel` · **English:** Invitation link · **简体中文:** 邀请链接
+- `people.invite.expires` · **English:** Works once, until {when}. · **简体中文:** 只能使用一次，有效期至 {when}。
+- `people.invite.shownOnce` · **English:** This link is shown only now. Copy it and send it to the person; it cannot be shown again. Until it is used you can withdraw it from the list of open invitations. · **简体中文:** 这个链接只在此刻显示。请复制并发给对方，之后无法再次显示。链接被使用之前，你可以在“未使用的邀请”里把它撤回。
+- `people.invite.tooMany` · **English:** Ten invitations are already open. Withdraw one first. · **简体中文:** 已经有十个邀请尚未使用。请先撤回一个。
+- `people.invites.title` · **English:** Open invitations · **简体中文:** 未使用的邀请
+- `people.invites.empty` · **English:** No invitation is open. · **简体中文:** 没有未使用的邀请。
+- `people.invites.line` · **English:** {role} · expires {when} · **简体中文:** {role} · {when} 到期
+- `people.invites.revoke` · **English:** Withdraw · **简体中文:** 撤回
+- `people.invites.revokeNamed` · **English:** Withdraw the invitation for a {role} that expires {when} · **简体中文:** 撤回给{role}的邀请（{when} 到期）
+
+#### Confirmations (each says exactly what happens)
+
+- `people.disable.title` · **English:** Disable {name}? · **简体中文:** 停用 {name}？
+- `people.disable.body` · **English:** {name} is signed out on every device right now, and their connected apps stop working. Their journal and files stay exactly as they are. Nobody can sign in to this account until you enable it again. · **简体中文:** {name} 会立刻在所有设备上被登出，已连接的应用也会停止工作。日记和文件保持原样。在你重新启用之前，没有人能登录这个账户。
+- `people.disable.confirm` · **English:** Disable the account · **简体中文:** 停用账户
+- `people.enable.title` · **English:** Enable {name}? · **简体中文:** 启用 {name}？
+- `people.enable.body` · **English:** {name} can sign in again with their own passphrase. Devices that were signed out stay signed out, and apps that were connected must be connected again. · **简体中文:** {name} 可以用自己的口令重新登录。之前被登出的设备仍然是登出状态，已连接的应用需要重新连接。
+- `people.enable.confirm` · **English:** Enable the account · **简体中文:** 启用账户
+- `people.role.title` · **English:** Change the role of {name}? · **简体中文:** 更改 {name} 的角色？
+- `people.role.toAdmin` · **English:** {name} becomes an administrator: they can invite and disable people and change this server’s settings. They still cannot read anyone’s journal in the app. · **简体中文:** {name} 会成为管理员：可以邀请和停用别人，也可以更改这台服务器的设置。但在应用里仍然不能读任何人的日记。
+- `people.role.toMember` · **English:** {name} becomes a member: they lose the People screen and this server’s settings. Their journal is untouched. · **简体中文:** {name} 会成为成员：不再能使用成员页面和服务器设置。日记不受影响。
+- `people.role.passphrase` · **English:** Your passphrase · **简体中文:** 你的口令
+- `people.role.passphraseHint` · **English:** Enter it again to confirm the change. · **简体中文:** 请再输入一次口令来确认更改。
+- `people.role.confirm` · **English:** Change the role · **简体中文:** 更改角色
+- `people.reset.title` · **English:** Make a reset link for {name}? · **简体中文:** 给 {name} 生成重置链接？
+- `people.reset.body` · **English:** You get a link that works once, for 24 hours. Whoever opens it can set a new passphrase for this account, and that includes you. When it is used, {name} is signed out on every device, their connected apps stop working, and they see a notice and a line in their own audit. · **简体中文:** 你会得到一个只能使用一次、24 小时内有效的链接。谁打开它，谁就能为这个账户设置新口令，包括你自己。链接被使用后，{name} 会在所有设备上被登出，已连接的应用停止工作，并在自己的记录里看到一条通知。
+- `people.reset.confirm` · **English:** Create the link · **简体中文:** 生成链接
+- `people.reset.linkTitle` · **English:** Reset link for {name} · **简体中文:** {name} 的重置链接
+- `people.reset.linkLabel` · **English:** Reset link · **简体中文:** 重置链接
+- `people.reset.shownOnce` · **English:** This link is shown only now. Copy it and give it to {name}; it cannot be shown again. A newer link replaces this one. · **简体中文:** 这个链接只在此刻显示。请复制并交给 {name}，之后无法再次显示。新生成的链接会让这一个失效。
+- `people.reset.expires` · **English:** Works once, until {when}. · **简体中文:** 只能使用一次，有效期至 {when}。
+- `people.remove.title` · **English:** Remove {name} for good? · **简体中文:** 永久移除 {name}？
+- `people.remove.body` · **English:** This deletes the account and everything in it: readings, people, attachments and settings. It cannot be undone. Backups keep a copy until they rotate out. · **简体中文:** 这会删除账户以及其中的一切：占卜记录、人物、附件和设置，无法恢复。备份会保留一份副本，直到它被轮换掉。
+- `people.remove.type` · **English:** Type the username {username} to confirm · **简体中文:** 输入用户名 {username} 来确认
+- `people.remove.passphrase` · **English:** Your passphrase · **简体中文:** 你的口令
+- `people.remove.confirm` · **English:** Remove for good · **简体中文:** 永久移除
+
+#### The pages a link opens
+
+- `people.invalid.title` · **English:** This link is not valid · **简体中文:** 这个链接无效
+- `people.invalid.back` · **English:** Continue · **简体中文:** 继续
+- `people.accept.title` · **English:** You are invited to Seshatlas · **简体中文:** 你受邀加入 Seshatlas
+- `people.accept.lead` · **English:** Choose a username, say what to call you and set a passphrase. Your journal will be yours alone. · **简体中文:** 选一个用户名，告诉我们怎么称呼你，再设置口令。你的日记只属于你自己。
+- `people.accept.username` · **English:** Username · **简体中文:** 用户名
+- `people.accept.name` · **English:** Your name · **简体中文:** 你的名字
+- `people.accept.nameHint` · **English:** What the app calls you. · **简体中文:** 应用对你的称呼。
+- `people.accept.submit` · **English:** Join · **简体中文:** 加入
+- `people.accept.signedIn` · **English:** This browser is signed in as someone else. Joining signs that account out here. · **简体中文:** 这个浏览器已登录了另一个账户。加入后，该账户会在这里被登出。
+- `people.reset.accept.title` · **English:** Set a new passphrase · **简体中文:** 设置新口令
+- `people.reset.accept.lead` · **English:** An administrator of this server gave you this link. Setting a new passphrase signs this account out on every other device and disconnects its apps. · **简体中文:** 这台服务器的管理员给了你这个链接。设置新口令后，这个账户会在其他所有设备上被登出，已连接的应用也会断开。
+- `people.reset.accept.submit` · **English:** Save the passphrase · **简体中文:** 保存口令
+
+#### The notice after a reset
+
+- `people.notice.title` · **English:** An administrator reset your passphrase · **简体中文:** 管理员重置了你的口令
+- `people.notice.body` · **English:** Your passphrase was reset with a link from an administrator on {when}. Every device and connected app that was signed in was signed out. If you did not expect this, change your passphrase in Settings and tell the person who runs this server. · **简体中文:** 你的口令在 {when} 被管理员用链接重置。之前登录的所有设备和已连接的应用都已被登出。如果你没有预料到这件事，请在设置里再次更改口令，并告诉运行这台服务器的人。
+- `people.notice.dismiss` · **English:** Dismiss · **简体中文:** 关闭通知
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+The converter writes 賬戶 where Taiwan writes 帳戶 and 這臺 where 這台 is usual (the same two spots as the MU.1b note); it writes 使用者名稱 for 用户名, the usual Taiwan form. No override was added, to keep the converter table unchanged.
+
+### MU (Multi-user): MU.3: zh-CN wording for review (a page for administrators, opened by a member) (slice MU.3, 2026-11-19)
+
+
+Written 2026-11-19 by the MU.3 writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/settings.ts` (the eager catalog; no new area), generated `zh-TW/settings.ts`. The orchestrator merges this file into `docs/WORDING-REVIEW.md` next to the MU.1b subsection. Mechanics only (P2). Terms follow MU.1b: 管理员 for administrator, 运行这台服务器的人 is shortened here to 运行此服务器的人 (the sentence is already addressed to the member).
+
+Shown by `ErrorState` when a request answers `ADMIN_ONLY` (a member who opens a page of the administrator directly), as a quiet empty state with a lock icon, not as a red error, with no error code and no Retry button.
+
+- `settings.adminOnly.title` · **English:** Only an administrator can do this · **简体中文:** 只有管理员可以这样做
+- `settings.adminOnly.body` · **English:** This is for the person who runs this server. Your own diary and settings are not affected. · **简体中文:** 这是给运行此服务器的人用的。你自己的日记和设置不受影响。
+
+zh-TW is generated: 只有管理員可以這樣做 / 這是給執行此伺服器的人用的。你自己的日記和設定不受影響。 (the converter writes 執行 for 运行; the owner may prefer 運行.)
+
+What a member does not see, and so has no text for: the Backups and "Nightly backup and mirror" sections, the Plain-file mirror section, their entries in the Settings index, and the "Import a pack" section of the Packs page. Nothing says they are missing; the server refuses them with `ADMIN_ONLY` in any case.
+
+### MU (Multi-user): MU.4: zh-CN wording for review (the account on the consent screen, the two levels of the MCP switch) (slice MU.4, 2026-11-19)
+
+
+Written 2026-11-19 by the MU.4 writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/mcp.ts` (the existing `mcp` area, additive keys only), generated `zh-TW/mcp.ts`. The orchestrator merges this file into `docs/WORDING-REVIEW.md` as the subsection "MU (multi-user): connected apps and the MCP switch (MU.4)". Mechanics only (P2). Terms follow what the `mcp` area already uses: 应用 for app, 令牌 for token, 账号 for account in this area (MU.1b's `common.ts` says 账户 in its error texts: the two spellings now sit in different catalogs; pick one in review), 管理员 for administrator, 同意页 for the consent screen.
+
+#### The account on the consent screen and the permission dialog
+
+- `mcp.account.label` · **English:** Account · **简体中文:** 账号 (the accessible name of the group)
+- `mcp.account.signedIn` · **English:** Signed in as {name} ({username}) · **简体中文:** 当前登录：{name}（{username}）
+- `mcp.account.signedInName` · **English:** Signed in as {name} · **简体中文:** 当前登录：{name} (shown when the server sent no username)
+- `mcp.account.switch` · **English:** Not you? Switch account · **简体中文:** 不是你？切换账号 (ends this session; the login comes back to the same request)
+
+#### An app another account set up (error `APP_FOREIGN_USER`)
+
+- `mcp.consent.foreign.title` · **English:** This app was set up by another account · **简体中文:** 这个应用是由另一个账号添加的
+- `mcp.consent.foreign.body` · **English:** An app belongs to the account that first approved it, and only that account can authorise it again. Nothing was shared and nothing about the app changed. To use it with this account, add the app again from this account: start the connection again from the app while you are signed in here. If this is not the account you meant, use “Not you? Switch account” above. · **简体中文:** 应用属于第一个批准它的账号，只有那个账号能再次授权它。没有分享任何内容，应用也没有任何变化。想在这个账号下使用它，请从这个账号重新添加：在这里登录的状态下，从应用那边重新发起连接。如果这不是你要用的账号，请点上面的“不是你？切换账号”。
+- `mcp.consent.closed.account` · **English:** A request belongs to the account that opened it. If you expected to answer it here, check the account named above. · **简体中文:** 请求属于打开它的那个账号。如果你本想在这里回应它，请看上面写的账号对不对。 (An extra line under "This request has ended": an unknown request and one held by another account look the same on purpose.)
+- `mcp.consent.off.own` · **English:** MCP is switched off for your account. This server allows MCP, but your own switch is off, so this request cannot be answered. Nothing was shared. To connect the app, switch MCP on for your account under Connected apps, then start again from the app. · **简体中文:** 你的账号已关闭 MCP。这台服务器允许 MCP，但你自己的开关是关的，所以这个请求无法回应。没有分享任何内容。要连接这个应用，请先在“已连接的应用”里为你的账号打开 MCP，再从应用那边重新开始。
+
+#### The switch: the instance level (an administrator's)
+
+- `mcp.switch.instance.label` · **English:** Allow apps on this server · **简体中文:** 允许这台服务器上的应用连接
+- `mcp.switch.instance.hint` · **English:** Off by default. When it is off, nothing outside this server can connect for anyone here: the MCP address and the sign-in addresses answer as if they did not exist. Turning it on connects nothing by itself: each person also switches MCP on for their own account and approves every app themselves. · **简体中文:** 默认关闭。关闭时，这台服务器之外的任何程序对这里的所有人都连不上：MCP 地址和登录地址的反应就像它们根本不存在。打开它本身不会连接任何东西：每个人还要为自己的账号打开 MCP，并亲自批准每个应用。
+- `mcp.switch.instance.offHint` · **English:** While this is off, no account on this server can connect an app. Each person’s own switch is kept for when you turn it on. · **简体中文:** 这个开关关闭时，这台服务器上的任何账号都不能连接应用。每个人自己的开关会保留，等你打开后再生效。
+- `mcp.switch.instance.confirm.title` · **English:** Allow apps on this server? · **简体中文:** 允许这台服务器上的应用连接？
+- `mcp.switch.instance.confirm.reach` · **English:** Turning it on opens two doors on this server for every account: the MCP address, where a connected app asks for things, and the sign-in addresses, where a new app can ask to be connected. · **简体中文:** 打开后，这台服务器会为每个账号开放两扇门：MCP 地址（已连接的应用在这里请求内容）和登录地址（新应用在这里请求连接）。
+- `mcp.switch.instance.confirm.safe` · **English:** Nothing is shared by turning it on. An account is not connected until its owner switches MCP on for it, and an app reads nothing until that person approves it on a consent screen. Nobody, you included, can approve an app for someone else. · **简体中文:** 打开本身不会分享任何东西。账号的主人为自己打开 MCP 之前，该账号不会被连接；应用在对应的人于同意页批准之前，什么也读不到。包括你在内，没有人能替别人批准应用。
+- `mcp.switch.instance.confirm.anyone` · **English:** While it is on, anyone who can reach this server may register an app and ask to connect; each request waits for the account holder who opens it. You can switch this off again at any time, which turns MCP off for everyone here at once. · **简体中文:** 打开期间，任何能访问这台服务器的人都可以注册应用并请求连接；每个请求都等着打开它的账号主人来决定。你随时可以再关闭它，这会让这里所有人的 MCP 立即一起关闭。
+- `mcp.switch.instance.on.done` · **English:** MCP is allowed on this server. Each person still switches it on for their own account. · **简体中文:** 这台服务器已允许 MCP。每个人仍需为自己的账号打开它。
+- `mcp.switch.instance.off.done` · **English:** MCP is off for the whole server. Everyone’s apps and tokens are kept, but nothing can use them until you allow it again. · **简体中文:** 整台服务器的 MCP 已关闭。大家的应用和令牌都保留着，但在你重新允许之前谁也用不了。
+
+#### The switch: the personal level (everyone's own)
+
+- `mcp.switch.own.label` · **English:** Let apps connect to my account · **简体中文:** 允许应用连接我的账号
+- `mcp.switch.own.hint` · **English:** Off by default, and yours alone: nobody else on this server can switch it for you. While it is off, your apps and tokens are kept but cannot be used, even if the server allows MCP, and turning it on again brings them back as they were. · **简体中文:** 默认关闭，而且只属于你：这台服务器上没有别人能替你打开。关闭时，即使服务器允许 MCP，你的应用和令牌也只是保留着、无法使用；重新打开后，它们恢复原样。
+- `mcp.switch.own.instanceOff` · **English:** The administrator has not allowed MCP on this server, so nothing can connect yet. Your choice is kept for when they do. · **简体中文:** 管理员还没有允许这台服务器使用 MCP，所以暂时什么也连不上。你的选择会保留，等他们允许后生效。
+- `mcp.switch.own.confirm.title` · **English:** Let apps connect to your account? · **简体中文:** 允许应用连接你的账号？
+- `mcp.switch.own.confirm.reach` · **English:** Turning it on lets an app that you approve reach your journal through this server’s MCP address. Other accounts are not affected: each account has its own switch and its own apps. · **简体中文:** 打开后，你批准的应用可以通过这台服务器的 MCP 地址读取你的日记。其他账号不受影响：每个账号有自己的开关和自己的应用。
+- `mcp.switch.own.confirm.waiting` · **English:** MCP is not allowed on this server at the moment, so nothing can connect until the administrator allows it. Your choice is kept. · **简体中文:** 这台服务器目前不允许使用 MCP，所以在管理员允许之前什么也连不上。你的选择会保留。
+- `mcp.switch.own.on.done` · **English:** MCP is on for your account. Apps can ask to connect; none can read anything until you approve it. · **简体中文:** 你的账号已打开 MCP。应用可以请求连接；在你批准之前，没有哪个能读到任何内容。
+- `mcp.switch.own.off.done` · **English:** MCP is off for your account. Your apps and tokens are kept, but nothing can use them until you switch it on again. · **简体中文:** 你的账号已关闭 MCP。你的应用和令牌都保留着，但在你重新打开之前谁也用不了。
+
+#### Why the Connected apps screen says MCP is off
+
+- `mcp.apps.status.offOwn` · **English:** MCP is switched off for your account, so none of your apps can connect. They are kept below, and nothing can use them until you switch it on again. · **简体中文:** 你的账号已关闭 MCP，所以你的应用都连不上。它们保留在下面，在你重新打开之前谁也用不了。
+- `mcp.apps.status.offInstance` · **English:** The administrator has not switched MCP on for this server, so no app can connect for anyone. Your apps and tokens are kept below. · **简体中文:** 管理员还没有为这台服务器打开 MCP，所以所有人的应用都连不上。你的应用和令牌保留在下面。
+
+Unchanged and still shown: on a one-person instance, an older server and under the operator's lock, the single switch ("Let apps connect", 允许应用连接) and the operator-lock texts of the previous round.
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+No override was added. Things to look at: the converter writes 賬號 for 账号 where Taiwan writes 帳號 (the same as MU.1b's 賬戶), 連線 for 连接 (the area already did), 登入 for 登录, 新增 for 添加, and 目前登入 for 当前登录. The long sentences were converted word by word.

@@ -31,9 +31,9 @@ const PROFESSIONAL_UNCACHED =
   /^\/api\/(reports\/|clients\/|consent-texts$|readings\/[^/]+\/reports$|entities\/[^/]+\/(audit|subject-export)$)/;
 /**
  * MU (ADR-0116): what carries instance data or concerns other accounts is never kept in the browser: the instance settings, the
- * backup list, the people list with its invitations, and the person's own export and account routes (`/api/me/...`).
+ * backup list, the people list with its invitations, the person's own export and account routes (`/api/me/...`) and the MCP status (it carries the person's own switch).
  */
-const ACCOUNT_UNCACHED = /^\/api\/(instance-settings|instance|backups|people|me)(\/|$)/;
+const ACCOUNT_UNCACHED = /^\/api\/(instance-settings|instance|backups|people|me|mcp\/status)(\/|$)/;
 /**
  * Authenticated GET /api paths whose answers the service worker may keep. Not the feeds, not full-size attachments, and not the Reverse
  * engineer section (`/api/rectify/`): its cases hold life events and birth data, so a copy is never kept in the browser (MRE D-OFFLINE).

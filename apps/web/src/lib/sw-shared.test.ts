@@ -60,12 +60,13 @@ describe('which API answers the service worker keeps', () => {
       '/api/me',
       '/api/me/export',
       '/api/me/mcp',
+      '/api/mcp/status',
     ])
       expect(isCachedApi(p), p).toBe(false);
   });
 
-  it('keeps the neighbours of those paths by name: /api/methods and /api/mcp are not /api/me', () => {
-    for (const p of ['/api/methods', '/api/methods/abc/data', '/api/mcp/status', '/api/peoples'])
+  it('keeps the neighbours of those paths by name: /api/methods and /api/mcp/* (but the status) are not /api/me', () => {
+    for (const p of ['/api/methods', '/api/methods/abc/data', '/api/mcp/clients', '/api/peoples'])
       expect(isCachedApi(p), p).toBe(true);
   });
 
