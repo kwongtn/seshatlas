@@ -100,9 +100,11 @@ export function sweepClients(app: AppContext, db: Exec = app.db): number {
   db.delete(oauthCodes)
     .where(lt(oauthCodes.expires_ms, now - hour))
     .run();
+  // scope: global expiry prune of spent OAuth tokens, every user's
   db.delete(oauthTokens)
     .where(lt(oauthTokens.expires_ms, now - 7 * 24 * hour))
     .run();
+  // scope: global expiry prune of unapproved registrations (they have no user yet)
   return db
     .delete(oauthClients)
     .where(and(eq(oauthClients.status, 'pending'), lt(oauthClients.expires_ms, now)))
@@ -110,6 +112,7 @@ export function sweepClients(app: AppContext, db: Exec = app.db): number {
 }
 
 export function pendingClientCount(app: AppContext): number {
+  // scope: single-user assumption, MU.4: pendingClientCount counts every pending client
   return (
     app.db
       .select({ n: count() })
@@ -180,11 +183,13 @@ export function registerClient(
     last_used_at: null,
     last_used_ms: null,
   };
+  // scope: anonymous dynamic registration: user_id stays null until the first approval (RFC 7591)
   app.db.insert(oauthClients).values(row).run();
   return { ok: true, client: row, secret };
 }
 
 export function clientById(db: Exec, id: string): ClientRow | undefined {
+  // scope: lookup by the public client_id; the owner is bound at first approval (MU.4 enforces it)
   return db.select().from(oauthClients).where(eq(oauthClients.id, id)).get();
 }
 
@@ -199,6 +204,7 @@ export function usableClient(app: AppContext, id: string): ClientRow | undefined
 export function appView(app: AppContext, c: ClientRow): ConnectedApp {
   const now = app.clock();
   const at = (ms: number) => toOffsetTimestamp(ms, ownerTz(app));
+  // scope: tokens of the one client c being shown; which clients are listed is MU.4's (see GET /api/connected-apps)
   const tokens = app.db
     .select({ expires_ms: oauthTokens.expires_ms, kind: oauthTokens.kind })
     .from(oauthTokens)

@@ -102,6 +102,7 @@ export function filterConditions(
   if (f.question_category) w.push(sql`r.question_category = ${f.question_category}`);
   if (f.from) w.push(sql`r.occurred_ms >= ${epochMs(f.from)}`);
   if (f.to) w.push(sql`r.occurred_ms < ${epochMs(f.to)}`);
+  // scope: correlated to r.id; the outer query carries the user filter in where[]
   const photo = sql`EXISTS (SELECT 1 FROM attachments a WHERE a.owner_type = 'reading' AND a.owner_id = r.id AND a.deleted_at IS NULL)`;
   if (f.has_photo !== undefined) w.push(f.has_photo ? photo : sql`NOT ${photo}`);
   const followup = sql`EXISTS (SELECT 1 FROM followups fu WHERE fu.reading_id = r.id AND fu.deleted_at IS NULL)`;
@@ -192,6 +193,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
         ? { s: sort, f: hash, o: offset + limit }
         : { s: sort, f: hash, k: [last.occurred_ms, last.id] }
       : undefined;
+  // scope: ids come from the page selected with the user filter above
   const byId = new Map(
     page.length
       ? app.db
@@ -211,6 +213,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
   const snippets = new Map<string, SnippetView>();
   if (filter.q)
     for (const r of items) {
+      // scope: rowid of an item of the caller's own page
       const row = app.db.get<{ b: string | null; e: string | null }>(
         sql`SELECT interpretations AS b, entities AS e FROM readings_fts WHERE rowid = (SELECT seq FROM readings WHERE id = ${r.id})`,
       );

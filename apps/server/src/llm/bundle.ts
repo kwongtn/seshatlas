@@ -179,6 +179,7 @@ function relatedReadings(
     where.push(share);
   }
   if (exclude) where.push(sql`r.id <> ${exclude}`);
+  // scope: where[] is filterConditions(userId, ...) built above
   const ids = app.db
     .all<{ id: string }>(
       sql`SELECT r.id AS id FROM readings r WHERE ${sql.join(where, sql` AND `)}
@@ -305,6 +306,7 @@ function attachmentNames(
   r: Reading,
   coarsen: boolean,
 ): BundleInput['attachments'] {
+  // scope: by id of the caller's reading r
   const rows = app.db
     .select()
     .from(attachments)

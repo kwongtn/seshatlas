@@ -15,6 +15,7 @@ export interface McpState {
 
 /** The owner's switch, whatever the operator says. */
 export function storedMcpEnabled(app: AppContext): boolean {
+  // scope: single-user assumption, MU.3: mcpState reads the first settings row
   return app.db.select({ on: settings.mcp_enabled }).from(settings).limit(1).get()?.on === true;
 }
 

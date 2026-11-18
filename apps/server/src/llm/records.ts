@@ -20,6 +20,7 @@ export type PredictionRow = typeof predictions.$inferSelect;
 export type FollowUpRow = typeof followups.$inferSelect;
 
 export function liveReadingOf(req: Req, readingId: string) {
+  // scope: by id; the owner is compared on the next line
   const r = req.app.db.select().from(readings).where(eq(readings.id, readingId)).get();
   if (!r || r.user_id !== uid(req) || r.deleted_at !== null) throw notFound('Reading');
   return r;

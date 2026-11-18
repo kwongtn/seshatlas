@@ -36,14 +36,17 @@ export function readSession(app: AppContext, c: Context, secure: boolean): Sessi
   const token = getCookie(c, cookieNames(secure).session);
   if (!token || token.length > 128) return null;
   const tokenHash = sha256Hex(token);
+  // scope: session lookup by token hash before the user is known
   const row = app.db.select().from(sessions).where(eq(sessions.token_hash, tokenHash)).get();
   if (!row) return null;
   const now = app.clock();
   if (now >= row.expires_ms || now - row.last_seen_ms >= SESSION_IDLE_MS) {
+    // scope: drops the expired session found by its own token hash
     app.db.delete(sessions).where(eq(sessions.token_hash, tokenHash)).run();
     return null;
   }
   if (now - row.last_seen_ms >= TOUCH_EVERY_MS)
+    // scope: touches the session found by its own token hash
     app.db
       .update(sessions)
       .set({ last_seen_ms: now })
@@ -82,6 +85,7 @@ export function startSession(req: Req, userId: string): SessionRef {
 
 export function endSession(req: Req): void {
   if (req.session)
+    // scope: ends the session of the request, by its own token hash
     req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)).run();
   deleteCookie(req.c, cookieNames(req.secure).session, cookieOptions(req.secure));
   req.session = null;
@@ -127,5 +131,6 @@ export function csrfValid(req: Req, presented: string, allowPreSession: boolean)
 
 /** The single user's row (v1), or undefined before setup. */
 export function currentUser(app: AppContext) {
+  // scope: single-user assumption, MU.1: currentUser reads the only users row
   return app.db.select().from(users).limit(1).get();
 }

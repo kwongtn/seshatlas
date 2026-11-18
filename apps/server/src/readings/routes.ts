@@ -36,6 +36,7 @@ export function ownReading(req: Req, id: string, live = false) {
 function setDeleted(req: Req, id: string, deleted: boolean) {
   ownReading(req, id);
   const deleted_at = deleted ? serverNow(req.app) : null;
+  // scope: by id after ownReading(req, id)
   req.app.db.update(readings).set({ deleted_at }).where(eq(readings.id, id)).run();
   return { id, deleted_at };
 }
@@ -115,6 +116,7 @@ export const readingHandlers = {
         ),
       ),
     );
+    // scope: owned: attachments of the reading ownReading returned
     const purged = {
       revisions: n(revisions),
       interpretations: n(interpretations),
@@ -122,6 +124,7 @@ export const readingHandlers = {
       followups: n(followups),
       attachments: app.db.select({ n: count() }).from(attachments).where(owned).get()?.n ?? 0,
     };
+    // scope: owned: attachments of the reading ownReading returned
     const shas = app.db
       .select({ sha: attachments.sha256, ext: attachments.ext })
       .from(attachments)
@@ -130,12 +133,14 @@ export const readingHandlers = {
     const now = serverNow(app);
     app.db.transaction((tx) => {
       tx.run(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`); // rowid = readings.seq
+      // scope: owned: attachments of the reading ownReading returned
       tx.delete(attachments).where(owned).run();
       deleteSnapshots(tx, { type: 'reading', id: row.id });
       // Tag names are journal text too: drop the ones no other reading uses (mirror, backups).
       tx.run(sql`DELETE FROM tags WHERE user_id = ${row.user_id}
         AND name IN (SELECT name FROM reading_tags WHERE reading_id = ${row.id})
         AND name NOT IN (SELECT name FROM reading_tags WHERE reading_id <> ${row.id})`);
+      // scope: by id of the reading ownReading returned
       tx.delete(readings)
         .where(and(eq(readings.id, row.id), isNotNull(readings.deleted_at)))
         .run();

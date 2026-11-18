@@ -22,6 +22,7 @@ async function setTrashed(req: Req, id: string, trashed: boolean) {
   const row = await ownCase(req, id);
   const deleted_at = trashed ? (row.deleted_at ?? serverNow(req.app)) : null;
   if (deleted_at !== row.deleted_at) {
+    // scope: by id after ownCase(req, id)
     req.app.db.update(cases).set({ deleted_at }).where(eq(cases.id, row.id)).run();
     audit(req.app, {
       userId: row.user_id,
@@ -62,6 +63,7 @@ export const caseTrashHandlers = {
         0;
       // Explicit, though the foreign key cascades: the same code must work on a database without that pragma.
       tx.delete(revisions).where(eq(revisions.case_id, row.id)).run();
+      // scope: by id of the case ownCase returned, after its revisions
       tx.delete(cases)
         .where(and(eq(cases.id, row.id), isNotNull(cases.deleted_at)))
         .run();

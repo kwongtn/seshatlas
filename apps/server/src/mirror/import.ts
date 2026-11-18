@@ -697,6 +697,7 @@ function writeRows(
       tx.insert(attachments)
         .values({ ...a, user_id: userId })
         .run();
+    // scope: single-user assumption, MU.5: audit rows keep the user_id of records.yaml; import --as sets it
     for (const a of records.audit_events) tx.insert(auditEvents).values(a).run();
     for (const t of index.tombstones) tx.insert(tombstones).values(t).run();
     for (const p of index.packs) {

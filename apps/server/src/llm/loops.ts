@@ -110,6 +110,7 @@ const utc = (ms: number) =>
  * third parties, so the journal's words stay home (P7); the event links back to the reading.
  */
 export function checkinsFeed(req: Req, token: string): Response {
+  // scope: feed-token lookup before the user is known; the owner found by it scopes every later read
   const rows = req.app.db
     .select({ user_id: settings.user_id, feed: settings.ics_feed_id })
     .from(settings)

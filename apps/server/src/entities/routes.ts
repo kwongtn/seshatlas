@@ -51,6 +51,7 @@ function setDeleted(req: Req, id: string, deleted: boolean) {
   const now = serverNow(req.app);
   const deleted_at = deleted ? now : null;
   req.app.db.transaction((tx) => {
+    // scope: by id after ownEntity(req, id)
     tx.update(entities).set({ deleted_at, updated_at: now }).where(eq(entities.id, id)).run();
     // A trashed entity's names leave reading search; a restored one's come back.
     reindexReadingsOf(req.app, tx, id);
@@ -226,6 +227,7 @@ export const entityHandlers = {
             })),
           )
           .run();
+      // scope: by id of the row liveRow(req, id) returned
       tx.update(entities).set({ updated_at: now }).where(eq(entities.id, row.id)).run();
     });
     return entityView(req.app.db, reloaded(req, row.id), req.app.config.fieldKey);
@@ -269,6 +271,7 @@ export const entityHandlers = {
           created_at: now,
         })
         .run();
+      // scope: by id of the row liveRow(req, id) returned
       tx.update(entities).set({ consent, updated_at: now }).where(eq(entities.id, row.id)).run();
     });
     return consentState(req.app.db, reloaded(req, row.id));

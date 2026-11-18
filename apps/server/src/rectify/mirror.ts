@@ -59,6 +59,7 @@ export function renderCaseFiles(
   entityPaths: ReadonlyMap<string, string>,
 ): Map<string, string> {
   const db = app.db;
+  // scope: single-user assumption, MU.5: reads every case
   const rows = db
     .select()
     .from(rectificationCases)

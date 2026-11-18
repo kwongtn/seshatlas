@@ -36,6 +36,7 @@ const view = (r: ReportRow): ReportView => ({
 
 /** The caller's report; the same 404 for a foreign and an unknown id. */
 function ownReport(app: AppContext, userId: string, id: string): ReportRow {
+  // scope: by id; the owner is compared on the next line
   const row = app.db.select().from(reports).where(eq(reports.id, id)).get();
   if (!row || row.user_id !== userId || row.deleted_at !== null) throw notFound('Report');
   return row;
@@ -210,6 +211,7 @@ export const reportHandlers = {
     const userId = uid(req);
     const row = ownReport(req.app, userId, params.id);
     req.app.db.transaction((tx) => {
+      // scope: by id after ownReport(app, userId, id)
       tx.delete(reports).where(eq(reports.id, row.id)).run();
       recordAudit(req.app, tx, {
         userId,

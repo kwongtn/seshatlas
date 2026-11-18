@@ -5,6 +5,7 @@ import type { AppContext } from './context.js';
 import { settings } from './db/schema.js';
 
 export function ownerTz(app: AppContext): string {
+  // scope: single-user assumption, MU.1: ownerTz reads the first settings row
   return (
     app.db.select({ data: settings.data }).from(settings).limit(1).get()?.data.tz ??
     app.config.defaultTz

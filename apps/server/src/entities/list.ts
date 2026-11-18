@@ -62,12 +62,14 @@ export function listEntities(
     const [name, id] = decodeCursor(cursor, hash).k;
     where.push(sql`(e.name_key > ${name} OR (e.name_key = ${name} AND e.id > ${id}))`);
   }
+  // scope: where[] starts with e.user_id = userId (built above)
   const keys = app.db.all<{ id: string; name_key: string }>(
     sql`SELECT e.id AS id, e.name_key AS name_key FROM entities e WHERE ${sql.join(where, sql` AND `)}
         ORDER BY e.name_key ASC, e.id ASC LIMIT ${limit + 1}`,
   );
   const last = keys.slice(0, limit).at(-1);
   const ids = keys.slice(0, limit).map((r) => r.id);
+  // scope: ids come from the user-filtered key query above
   const byId = new Map(
     ids.length
       ? app.db

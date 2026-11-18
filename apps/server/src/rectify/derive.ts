@@ -266,6 +266,7 @@ function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: 
     });
     if (!summary.success) return;
     // `updated_at` stays as it is: a cache write is not an edit (as `PUT summary`).
+    // scope: by the case id of a job started through ownCase
     app.db
       .update(rectificationCases)
       .set({ summary: summary.data, input_hash: summary.data.input_hash })

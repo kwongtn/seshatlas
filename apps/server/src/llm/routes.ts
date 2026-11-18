@@ -107,6 +107,7 @@ export const llmHandlers = {
       created_at: now,
     };
     app.db.transaction((tx) => {
+      // scope: row is built above with user_id: userId
       tx.insert(exportRecords).values(row).run();
       tx.insert(auditEvents)
         .values({
@@ -139,6 +140,7 @@ export const llmHandlers = {
 
   'GET /api/readings/:id/exports': ({ params }, req) => {
     liveReadingOf(req, params.id);
+    // scope: by reading id after liveReadingOf(req, id)
     return req.app.db
       .select()
       .from(exportRecords)
@@ -188,6 +190,7 @@ export const llmHandlers = {
       const t = extractTrailer(body.body_markdown);
       let exportRow: typeof exportRecords.$inferSelect | undefined;
       if (body.export_record_id) {
+        // scope: by id; the next lines require exportRow.reading_id to be the caller's reading
         exportRow = app.db
           .select()
           .from(exportRecords)

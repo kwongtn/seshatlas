@@ -74,6 +74,7 @@ export const revisionsHandlers = {
       const snap: CaseRevisionSnapshot = revisionRow(tx, row.id, params.revision).snapshot;
       // The snapshot is read first: keeping the current state may drop the oldest `leave` revision, which could be this one.
       writeRevision(app, tx, liveRow(tx, uid(req), row.id), 'before_restore');
+      // scope: by id after ownCase(req, id, { live: true })
       tx.update(cases)
         .set({
           answers: snap.answers,

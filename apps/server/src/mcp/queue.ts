@@ -46,6 +46,7 @@ function view(app: AppContext, row: Row): PendingItem | undefined {
   const reading = loadReading(app.db, row.reading_id);
   if (!reading || reading.deleted_at !== null) return undefined;
   const clientId = row.author.type === 'llm' ? row.author.client_id : null;
+  // scope: client of the caller's own pending interpretation (author.client_id)
   const client = clientId
     ? app.db.select().from(oauthClients).where(eq(oauthClients.id, clientId)).get()
     : undefined;
@@ -242,6 +243,7 @@ export const queueHandlers = {
       where.push(
         sql`(${auditEvents.created_at} < ${cur.t} OR (${auditEvents.created_at} = ${cur.t} AND ${auditEvents.id} < ${cur.id}))`,
       );
+    // scope: where[] starts with eq(auditEvents.user_id, userId) (built above)
     const rows = app.db
       .select()
       .from(auditEvents)

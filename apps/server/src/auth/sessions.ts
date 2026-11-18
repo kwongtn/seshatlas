@@ -24,6 +24,7 @@ export const sessionHandlers = {
     const { app } = req;
     const now = app.clock();
     // Expired rows linger until someone presents their cookie; do not list them (and sweep them here).
+    // scope: global expiry prune: removes every user's expired sessions, by design
     app.db
       .delete(sessions)
       .where(or(lte(sessions.expires_ms, now), lte(sessions.last_seen_ms, now - SESSION_IDLE_MS)))

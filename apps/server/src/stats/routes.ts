@@ -61,7 +61,9 @@ export function statsReadings(
     ],
     sql` AND `,
   );
+  // scope: where is filterConditions(userId, ...) built above
   const ids = sql`SELECT r.id FROM readings r WHERE ${where}`;
+  // scope: where is filterConditions(userId, ...) built above
   const rows = app.db.all<ReadingRow>(
     sql`SELECT r.id, r.method, r.deck_ref, r.deck_id, r.spread_ref, r.querent_key, r.occurred_at, r.tz,
           r.question_category FROM readings r WHERE ${where}`,

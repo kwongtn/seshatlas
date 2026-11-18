@@ -121,6 +121,7 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
   // Rows the consent gate or the redacted-text check drops are skipped, so scan on until one more than
   // a page is kept (that tells whether a next page exists) or a bound is reached.
   for (let offset = 0; kept.length <= a.limit && offset < 1000; offset += BATCH) {
+    // scope: where[] is filterConditions(ctx.userId, ...) built above
     const rows = app.db.all<{ id: string; ms: number }>(
       sql`SELECT r.id AS id, r.occurred_ms AS ms FROM readings r WHERE ${sql.join(where, sql` AND `)}
           ORDER BY r.occurred_ms DESC, r.id DESC LIMIT ${BATCH} OFFSET ${offset}`,
@@ -492,6 +493,7 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
   }
   let exportRow: typeof exportRecords.$inferSelect | undefined;
   if (a.bundle_hash)
+    // scope: by id of the caller's reading and this client's own destination
     exportRow = app.db
       .select()
       .from(exportRecords)

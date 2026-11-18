@@ -44,6 +44,7 @@ export async function removeUnreferencedFiles(
 ): Promise<void> {
   for (const { sha, ext } of files)
     await withFileLock(sha, async () => {
+      // scope: content-addressed files: any row of any user keeps the shared file alive (deliberate)
       const still = app.db
         .select({ id: attachments.id })
         .from(attachments)

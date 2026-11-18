@@ -154,6 +154,7 @@ export const oauthApiHandlers = {
     const { app } = req;
     uid(req);
     sweepClients(app);
+    // scope: single-user assumption, MU.4: lists every client, not the caller's apps
     return app.db
       .select()
       .from(oauthClients)
@@ -183,6 +184,7 @@ export const oauthApiHandlers = {
       throw new AppError('NOT_FOUND', { detail: 'App not found' });
     app.db.transaction((tx) => {
       if (Object.keys(set).length)
+        // scope: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4)
         tx.update(oauthClients).set(set).where(eq(oauthClients.id, c.id)).run();
       // Widening is as explicit as narrowing: the owner picks any grantable scope; tokens follow. A one-click
       // change names only the scope it changes and is applied to what the app holds now, not to what a screen
@@ -210,6 +212,7 @@ export const oauthApiHandlers = {
     const userId = uid(req);
     const c = own(clientById(app.db, params.id), userId);
     app.db.transaction((tx) => {
+      // scope: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4)
       tx.update(oauthClients)
         .set({ status: 'revoked', revoked_at: serverNow(app), expires_ms: null })
         .where(eq(oauthClients.id, c.id))
@@ -241,6 +244,7 @@ export const oauthApiHandlers = {
         targetId: c.id,
         details: { name: c.name, kind: c.kind },
       });
+      // scope: by id after own(clientById, userId); own() treats a null-owner client as everyone's (MU.4)
       tx.delete(oauthClients).where(eq(oauthClients.id, c.id)).run();
     });
     oauthState(app).mcp.drop(`mcp:${c.id}`);

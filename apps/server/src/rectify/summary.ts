@@ -23,6 +23,7 @@ export const summaryHandlers = {
     // The schema's bounds keep a valid summary far below the cap; this holds if they ever grow.
     if (Buffer.byteLength(JSON.stringify(body)) > RECTIFY_LIMITS.max_summary_bytes)
       throw new AppError('PAYLOAD_TOO_LARGE');
+    // scope: by id after ownCase(req, id, { live: true })
     req.app.db
       .update(rectificationCases)
       .set({ summary: body, input_hash: body.input_hash })

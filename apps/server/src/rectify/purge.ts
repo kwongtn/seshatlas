@@ -94,6 +94,7 @@ export function planCasePurge(db: Exec, userId: string, entityId: string, fix: F
 
 /** Inside the purge transaction, before the entity row is deleted. */
 export function applyCasePurge(tx: Exec, plan: CasePurgePlan): void {
+  // scope: by id; the plan selected these cases with user_id and entity_id
   for (const c of plan.cases)
     tx.update(rectificationCases).set(c.set).where(eq(rectificationCases.id, c.id)).run();
   for (const v of plan.revisions)

@@ -51,6 +51,7 @@ const querentKey = (q: Reading['querent']) => (q.type === 'entity' ? q.id : q.ty
 const packId = (ref: string | null) => (ref ? ref.slice(0, ref.lastIndexOf('@')) : null);
 
 export function readingRow(db: Exec, id: string): ReadingRow | undefined {
+  // scope: by-id helper; every caller compares row.user_id (ownReading, liveReading, queue, bundle)
   return db.select().from(readings).where(eq(readings.id, id)).get();
 }
 
@@ -68,6 +69,7 @@ export function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Read
     .where(eq(readingTags.reading_id, row.id))
     .orderBy(asc(readingTags.position))
     .all();
+  // scope: photos of a reading the caller already loaded
   const atts = db
     .select({ id: attachments.id })
     .from(attachments)
@@ -182,6 +184,7 @@ export function entityRefs(r: Pick<Reading, 'querent' | 'reader' | 'mentions'>):
 /** Names and aliases of the live entities among `ids` (search finds a reading by them). */
 function liveEntityNames(db: Exec, ids: readonly string[]): string[] {
   if (!ids.length) return [];
+  // scope: names of entity ids of a reading the caller already loaded
   const rows = db
     .select({ id: entities.id, name: entities.name })
     .from(entities)
@@ -275,6 +278,7 @@ function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPla
     privacy: draft.privacy,
     session: draft.session,
   };
+  // scope: values spreads WriteBase, which carries user_id (createReading, patchReading pass the caller's)
   db.insert(readings).values(values).onConflictDoUpdate({ target: readings.id, set: values }).run();
   db.delete(placements).where(eq(placements.reading_id, base.id)).run();
   if (ps.length)
@@ -589,6 +593,7 @@ export async function patchReading(
  * was replaced). Derived caches only: no Revision (P3). Returns the number of placements changed.
  */
 export function rederivePlacements(app: AppContext, deckRef: string): number {
+  // scope: global derived-cache refresh after a deck replace: every user's placements, by design
   const rows = app.db.all<{
     id: string;
     reading_id: string;
@@ -622,6 +627,7 @@ export function rederivePlacements(app: AppContext, deckRef: string): number {
  * Derived cache only: no Revision. Returns how many readings were rewritten.
  */
 export async function reindexMethodReadings(app: AppContext, method: string): Promise<number> {
+  // scope: global derived-cache refresh after a method pack install: every user's readings, by design
   const ids = app.db
     .select({ id: readings.id })
     .from(readings)

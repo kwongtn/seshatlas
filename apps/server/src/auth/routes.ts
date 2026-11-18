@@ -53,6 +53,7 @@ export async function createUser(
   const hash = await hashPassphrase(given.passphrase, app.argon);
   const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
   return app.db.transaction((tx) => {
+    // scope: single-user assumption, MU.1: setup claims the sole users row
     const existing = tx.select().from(users).limit(1).get();
     if (existing?.passphrase_hash) throw new AppError('SETUP_ALREADY_DONE');
     const now = serverNow(app, given.tz);

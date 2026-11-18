@@ -67,6 +67,8 @@ export function createDispatcher(app: AppContext, handlers: Handlers) {
         const { key, spec } = match;
         const req: Req = { app, c, ...facts, session: readSession(app, c, facts.secure) };
         if (spec.auth === 'session' && !req.session) throw new AppError('UNAUTHENTICATED');
+        // `accessOf(spec) === 'admin'` is declared in the route table (MU.0a) and not enforced yet: MU.1 adds the
+        // role check here, once, after the per-request status read.
         if (spec.csrf) checkCsrf(req, spec.auth === 'public');
         let body: unknown;
         if (spec.body)

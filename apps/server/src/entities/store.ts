@@ -42,6 +42,7 @@ type CreateBody = z.output<typeof CreateEntity>;
 type PatchBody = z.output<typeof PatchEntity>;
 
 export function entityRow(db: Exec, id: string): EntityRow | undefined {
+  // scope: by-id helper; every caller compares row.user_id (ownEntity, visibleEntity, personOf)
   return db.select().from(entities).where(eq(entities.id, id)).get();
 }
 
@@ -200,6 +201,7 @@ export function redactableEntities(
 ): Map<string, RedactableEntity & { deleted: boolean }> {
   const out = new Map<string, RedactableEntity & { deleted: boolean }>();
   if (!ids.length) return out;
+  // scope: ids come from the caller's own readings, entities and bundles
   const rows = db
     .select()
     .from(entities)
@@ -274,6 +276,7 @@ export function reindexEntity(db: Exec, id: string): void {
 
 /** Every reading (trashed ones too) where the entity is querent, reader or mentioned. */
 export function readingIdsOf(db: Exec, entityId: string): string[] {
+  // scope: readings naming an entity the caller owns; mentions are checked at write time
   return db
     .all<{ id: string }>(
       sql`SELECT r.id AS id FROM readings r WHERE r.querent_key = ${entityId}
@@ -444,6 +447,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
       checkPseudonym(tx, row.user_id, body.pseudonym, row.id, [name, ...aliases]);
     else if (body.name !== undefined || body.aliases !== undefined)
       checkPseudonym(tx, row.user_id, row.pseudonym, row.id, [name, ...aliases], false);
+    // scope: by id of the caller's entity (row.user_id is used just above)
     tx.update(entities)
       .set({
         ...(body.type !== undefined ? { type: body.type } : {}),
@@ -497,6 +501,7 @@ export function readingCounts(db: Exec, ids: readonly string[]): Map<string, num
     ids.map((id) => sql`${id}`),
     sql`, `,
   );
+  // scope: by ids of entities the caller owns
   return new Map(
     db
       .all<{ id: string; n: number }>(

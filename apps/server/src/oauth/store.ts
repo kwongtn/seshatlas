@@ -116,6 +116,7 @@ export function approveRequest(
 ): string | undefined {
   const now = app.clock();
   return app.db.transaction((tx) => {
+    // scope: single-user assumption, MU.4: approval takes the client by id, whoever registered it
     const client = tx
       .select()
       .from(oauthClients)
@@ -126,6 +127,7 @@ export function approveRequest(
     // An unapproved registration past its 24 h is gone, even if the sweep has not run yet.
     if (first && (client.expires_ms ?? 0) <= now) return undefined;
     if (!claimRequest(tx, request.id, 'approved', now)) return undefined;
+    // scope: single-user assumption, MU.4: every approval rewrites user_id, scopes and redaction of the client (T8)
     tx.update(oauthClients)
       .set({
         status: 'approved',
@@ -222,6 +224,7 @@ function issuePair(
     used_ms: null,
     revoked_ms: null,
   };
+  // scope: base is built above with user_id: grant.user_id
   db.insert(oauthTokens)
     .values([
       { ...base, token_hash: sha256Hex(access), kind: 'access', expires_ms: now + ACCESS_TTL_MS },
@@ -244,10 +247,12 @@ function issuePair(
 
 export function revokeGrant(app: AppContext, db: Exec, grantId: string): void {
   const now = app.clock();
+  // scope: by grant id taken from a presented code or refresh token
   db.update(oauthGrants)
     .set({ revoked_ms: now })
     .where(and(eq(oauthGrants.id, grantId), isNull(oauthGrants.revoked_ms)))
     .run();
+  // scope: tokens of the grant id taken from a presented code or refresh token
   db.update(oauthTokens)
     .set({ revoked_ms: now })
     .where(and(eq(oauthTokens.grant_id, grantId), isNull(oauthTokens.revoked_ms)))
@@ -257,10 +262,12 @@ export function revokeGrant(app: AppContext, db: Exec, grantId: string): void {
 /** Revokes a client and everything it holds; later calls with its tokens fail at once. */
 export function revokeClientTokens(app: AppContext, db: Exec, clientId: string): void {
   const now = app.clock();
+  // scope: by client id after own(clientById, userId) in the revoke and delete routes
   db.update(oauthGrants)
     .set({ revoked_ms: now })
     .where(and(eq(oauthGrants.client_id, clientId), isNull(oauthGrants.revoked_ms)))
     .run();
+  // scope: by client id after own(clientById, userId) in the revoke and delete routes
   db.update(oauthTokens)
     .set({ revoked_ms: now })
     .where(and(eq(oauthTokens.client_id, clientId), isNull(oauthTokens.revoked_ms)))
@@ -323,6 +330,7 @@ export function exchangeCode(app: AppContext, x: CodeExchange): TokenResponse {
   if (x.resource !== undefined && !sameResource(x.resource, row.resource))
     throw new OAuthFailure('invalid_target', 'resource does not match the authorization request.');
   return app.db.transaction((tx) => {
+    // scope: grant of the authorization code being exchanged; the code row is bound to its user
     const grant = tx.select().from(oauthGrants).where(eq(oauthGrants.id, row.grant_id)).get();
     if (!grant || grant.revoked_ms !== null) throw bad();
     const scopes = intersect(row.scopes, x.client.scopes);
@@ -356,6 +364,7 @@ export function refreshTokens(app: AppContext, x: RefreshExchange): TokenRespons
   const invalid = () =>
     new OAuthFailure('invalid_grant', 'The refresh token is invalid or expired.');
   const hash = sha256Hex(x.refreshToken);
+  // scope: refresh-token lookup by hash before the user is known; the client is compared next
   const row = app.db
     .select()
     .from(oauthTokens)
@@ -363,6 +372,7 @@ export function refreshTokens(app: AppContext, x: RefreshExchange): TokenRespons
     .get();
   if (!row || row.client_id !== x.client.id || !row.grant_id) throw invalid();
   const grantId = row.grant_id;
+  // scope: grant of the refresh token just found
   const grant = app.db.select().from(oauthGrants).where(eq(oauthGrants.id, grantId)).get();
   if (!grant || grant.revoked_ms !== null || row.revoked_ms !== null) throw invalid();
   // OAuth 2.1 section 4.3.1 / RFC 9700 section 4.14: a rotated token came back, so one copy is stolen.
@@ -395,6 +405,7 @@ export function refreshTokens(app: AppContext, x: RefreshExchange): TokenRespons
   if (scopes.length === 0) throw new OAuthFailure('invalid_scope', 'No scope is granted.');
   // Rotate: claim the old token and issue the new pair together, or not at all.
   const pair = app.db.transaction((tx) => {
+    // scope: rotates the refresh token found by its hash above
     const claimed =
       tx
         .update(oauthTokens)
@@ -412,6 +423,7 @@ export function refreshTokens(app: AppContext, x: RefreshExchange): TokenRespons
 /** Revokes a token the client owns; unknown tokens and other clients' tokens are ignored (RFC 7009 section 2.2). */
 export function revokeToken(app: AppContext, client: ClientRow, token: string): void {
   app.db.transaction((tx) => {
+    // scope: token lookup by hash (RFC 7009); the client is compared next
     const row = tx
       .select()
       .from(oauthTokens)
@@ -419,6 +431,7 @@ export function revokeToken(app: AppContext, client: ClientRow, token: string): 
       .get();
     if (!row || row.client_id !== client.id || row.kind === 'pat') return;
     // A refresh token revokes the whole grant; an access token only itself.
+    // scope: revokes the token found by its hash above
     if (row.kind === 'refresh' && row.grant_id) revokeGrant(app, tx, row.grant_id);
     else
       tx.update(oauthTokens)
@@ -464,6 +477,7 @@ export function verifyBearer(
 ): Principal | undefined {
   if (token.length > 256) return undefined;
   const now = app.clock();
+  // scope: bearer lookup by token hash before the user is known
   const t = app.db
     .select()
     .from(oauthTokens)
@@ -474,15 +488,18 @@ export function verifyBearer(
     // RFC 8707 / MCP authorization: only tokens issued for this resource.
     if (!resource || !t.resource || !sameResource(t.resource, resource)) return undefined;
   }
+  // scope: client of the token just found
   const client = app.db.select().from(oauthClients).where(eq(oauthClients.id, t.client_id)).get();
   if (client?.status !== 'approved') return undefined;
   if (t.grant_id) {
+    // scope: grant of the token just found
     const g = app.db.select().from(oauthGrants).where(eq(oauthGrants.id, t.grant_id)).get();
     if (!g || g.revoked_ms !== null) return undefined;
   }
   const scopes = intersect(t.scopes, client.scopes);
   if (scopes.length === 0) return undefined;
   if (client.last_used_ms === null || now - client.last_used_ms >= LAST_USED_EVERY_MS)
+    // scope: client of the token just found: stamps last use
     app.db
       .update(oauthClients)
       .set({ last_used_ms: now, last_used_at: serverNow(app) })

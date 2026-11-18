@@ -93,6 +93,7 @@ export async function copyEntityChart(
     created_at: now,
   };
   app.db.transaction((tx) => {
+    // scope: record is built above with user_id: userId
     tx.insert(exportRecords).values(record).run();
     tx.insert(auditEvents)
       .values({

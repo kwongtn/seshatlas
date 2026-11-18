@@ -161,6 +161,7 @@ type Details = { trigger?: Trigger; bytes?: number; error?: string; slot?: numbe
 
 function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean) {
   const { ok, failed } = ACTIONS[kind];
+  // scope: single-user assumption, MU.5: job audit rows of the whole instance, not one user
   const row = app.db
     .select()
     .from(auditEvents)

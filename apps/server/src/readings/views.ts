@@ -63,6 +63,7 @@ export function attachmentView(a: AttachmentRow): AttachmentView {
 /** Names of the live entities among `ids` (a trashed entity's name is not shown anywhere). */
 export function liveEntityNames(db: Exec, ids: readonly string[]): Map<string, string> {
   if (!ids.length) return new Map();
+  // scope: names of entity ids of readings the caller already loaded
   return new Map(
     db
       .select({ id: entities.id, name: entities.name })
@@ -229,6 +230,7 @@ export function readingDetail(
         p.role === 'position' && p.position_key ? (positions.get(p.position_key) ?? null) : null,
     };
   });
+  // scope: photos of a reading the caller already loaded
   const atts = db
     .select()
     .from(attachments)
@@ -282,6 +284,7 @@ export function readingSummaries(
   if (!list.length) return [];
   const db = app.db;
   const ids = list.map((r) => r.id);
+  // scope: photos of readings in the caller's own list
   const photoRows = db
     .select({
       owner: attachments.owner_id,

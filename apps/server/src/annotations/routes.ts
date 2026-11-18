@@ -92,6 +92,7 @@ export const annotationHandlers = {
   'DELETE /api/annotations/:id': ({ params }, req) => {
     const row = own(req, params.id, false);
     const deleted_at = serverNow(req.app);
+    // scope: by id of the row own(req, id) just returned
     req.app.db
       .update(userAnnotations)
       .set({ deleted_at })
@@ -104,6 +105,7 @@ export const annotationHandlers = {
 
   'POST /api/annotations/:id/restore': ({ params }, req) => {
     const row = own(req, params.id, true);
+    // scope: by id of the row own(req, id, true) just returned
     req.app.db
       .update(userAnnotations)
       .set({ deleted_at: null })

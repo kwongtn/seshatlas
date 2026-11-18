@@ -96,6 +96,7 @@ export function saveAnnotation(app: AppContext, userId: string, d: AnnotationDat
   return app.db.transaction((tx) => {
     const old = tx.select().from(userAnnotations).where(sameTarget(userId, d)).get();
     if (old) {
+      // scope: by id of the row selected with sameTarget(userId, d) above
       tx.update(userAnnotations)
         .set({ ...content, updated_at: now, deleted_at: null })
         .where(eq(userAnnotations.id, old.id))

@@ -132,6 +132,7 @@ function ownAttachment(req: Req, id: string, includeDeleted = false) {
 
 /** The reading's `attachments` list changed: a non-core edit in place (SPEC §5.2). */
 function touch(db: Exec, readingId: string, now: string) {
+  // scope: by id; every caller ran ownReading or ownAttachment first
   db.update(readings).set({ updated_at: now }).where(eq(readings.id, readingId)).run();
 }
 
@@ -143,6 +144,7 @@ function setDeleted(req: Req, id: string, deleted: boolean) {
   const now = serverNow(req.app);
   const deleted_at = deleted ? now : null;
   req.app.db.transaction((tx) => {
+    // scope: by id after ownAttachment(req, id, true)
     tx.update(attachments).set({ deleted_at }).where(eq(attachments.id, id)).run();
     touch(tx, a.owner_id, now);
   });
@@ -202,6 +204,7 @@ export const attachmentHandlers = {
       if (!(await exists(path))) await writeAtomic(path, data); // content-addressed: same bytes, one file
       ownReading(req, params.id, true); // still live after the await; nothing yields from here to the insert
       app.db.transaction((tx) => {
+        // scope: row is built above with user_id: uid(req)
         tx.insert(attachments).values(row).run();
         touch(tx, params.id, now);
       });

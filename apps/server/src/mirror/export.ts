@@ -155,6 +155,7 @@ export function renderJournal(
   const db = app.db;
   const files = new Map<string, string>();
   const copies = new Map<string, string>();
+  // scope: single-user assumption, MU.5: reads every reading; the mirror refuses a second user
   const readingRows = db
     .select()
     .from(readings)
@@ -162,6 +163,7 @@ export function renderJournal(
     .all()
     .filter((r) => keep(r.id));
   const readingIds = new Set(readingRows.map((r) => r.id));
+  // scope: single-user assumption, MU.5: reads every attachment row
   const attachmentRows = db
     .select()
     .from(attachments)
@@ -200,6 +202,7 @@ export function renderJournal(
     db.select().from(revisions).orderBy(asc(revisions.reading_id), asc(revisions.revision)).all(),
     (r) => r.reading_id,
   );
+  // scope: single-user assumption, MU.5: reads every export record
   const exportsBy = groupBy(
     db
       .select()
@@ -285,6 +288,7 @@ export interface EntityDoc {
  */
 export function entityDocs(app: AppContext, withCharts = false): EntityDoc[] {
   const db = app.db;
+  // scope: single-user assumption, MU.5: reads every entity
   const rows = db.select().from(entities).orderBy(asc(entities.created_at), asc(entities.id)).all();
   const aliases = groupBy(
     db.select().from(entityAliases).orderBy(asc(entityAliases.position)).all(),
@@ -338,6 +342,7 @@ function render(app: AppContext, exportedAt: string): Rendered {
   const userRows = db.select().from(users).all();
   if (userRows.length > 1) throw new MirrorError('More than one user; the v1 mirror holds one');
   const user = userRows[0] ?? null;
+  // scope: single-user assumption, MU.5: the mirror holds one settings row
   const settingsRow = db.select().from(settings).all()[0];
   const docs = entityDocs(app, true);
   const paths = entityPaths(docs.map((d) => d.row));
@@ -392,12 +397,14 @@ function render(app: AppContext, exportedAt: string): Rendered {
       tombstones: tombstoneRows,
     }),
   );
+  // scope: single-user assumption, MU.5: reads every personal prompt row
   const personalPrompts = db
     .select({ updated_at: userPrompts.updated_at, doc: userPrompts.doc })
     .from(userPrompts)
     .get();
   // Own wording, notes and review flags (ADR-0043), deleted ones included so an undo survives a restore.
   const { user_id: _owner, ...annotationColumns } = getTableColumns(userAnnotations);
+  // scope: single-user assumption, MU.5: reads every annotation
   const personalAnnotations = db
     .select(annotationColumns)
     .from(userAnnotations)
@@ -408,6 +415,7 @@ function render(app: AppContext, exportedAt: string): Rendered {
       asc(userAnnotations.locale),
     )
     .all();
+  // scope: single-user assumption, MU.5: reads every consent text
   const consentTextRows = db
     .select({
       id: consentTexts.id,
@@ -420,6 +428,7 @@ function render(app: AppContext, exportedAt: string): Rendered {
     .from(consentTexts)
     .orderBy(asc(consentTexts.version))
     .all();
+  // scope: single-user assumption, MU.5: reads every tag, overlay and pseudonym counter
   files.set(
     'settings.yaml',
     toYaml({
@@ -453,6 +462,7 @@ function render(app: AppContext, exportedAt: string): Rendered {
         .all(),
     }),
   );
+  // scope: single-user assumption, MU.5: reads every audit event
   files.set(
     'records.yaml',
     toYaml({

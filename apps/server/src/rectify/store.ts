@@ -51,6 +51,7 @@ const cases = rectificationCases;
 const revisions = rectificationCaseRevisions;
 
 export function caseRow(db: Exec, id: string): CaseRow | undefined {
+  // scope: by-id helper; every caller compares user_id (ownCase, undoAnswer, patchCase)
   return db.select().from(cases).where(eq(cases.id, id)).get();
 }
 
@@ -176,6 +177,7 @@ function rangeProblems(settings: CaseSettings): ProblemDetail[] {
 /** `entity_id` must be a person (live or trashed) of this user. */
 function entityProblems(db: Exec, userId: string, id: string | null | undefined): ProblemDetail[] {
   if (!id) return [];
+  // scope: by id; the owner is compared on the next line
   const e = db
     .select({ user_id: entities.user_id })
     .from(entities)
@@ -259,6 +261,7 @@ export function writeRevision(
   reason: Reason,
   extra: Pick<CaseRevisionSnapshot, 'previous_birth'> = {},
 ): number {
+  // scope: by id of the case the caller owns (writeRevision)
   const newest = tx.select({ n: cases.revision }).from(cases).where(eq(cases.id, row.id)).get();
   const n = (newest?.n ?? row.revision) + 1;
   const snapshot: CaseRevisionSnapshot = {
@@ -279,6 +282,7 @@ export function writeRevision(
       created_at: serverNow(app),
     })
     .run();
+  // scope: by id of the case the caller owns (writeRevision)
   tx.update(cases).set({ revision: n }).where(eq(cases.id, row.id)).run();
   const total = tx
     .select({ n: count() })
@@ -330,6 +334,7 @@ export function ensureUpgradeRevision(app: AppContext, tx: Exec, row: CaseRow): 
     summary: null,
     input_hash: null,
   };
+  // scope: by id of the case row that the owner-checked caller passed in
   tx.update(cases).set(next).where(eq(cases.id, row.id)).run();
   return { ...row, ...next, revision };
 }
@@ -374,6 +379,7 @@ export async function listCases(app: AppContext, userId: string, q: ListQuery): 
     const older = or(lt(cases.updated_ms, ms), and(eq(cases.updated_ms, ms), lt(cases.id, id)));
     if (older) where.push(older);
   }
+  // scope: where[] starts with eq(cases.user_id, userId) (built above)
   const rows = app.db
     .select()
     .from(cases)
@@ -427,6 +433,7 @@ export async function createCase(
   };
   checkSize(row);
   app.db.transaction((tx) => {
+    // scope: row is built above with user_id: userId
     tx.insert(cases).values(row).run();
   });
   audit(app, {
@@ -501,6 +508,7 @@ export async function patchCase(
     }
     next.updated_at = now;
     next.updated_ms = app.clock();
+    // scope: by id of the case read in this transaction and compared with userId
     tx.update(cases)
       .set({
         title: next.title,
@@ -545,6 +553,7 @@ export async function undoAnswer(
       updated_at: serverNow(app),
       updated_ms: app.clock(),
     };
+    // scope: by id of the case read in this transaction and compared with userId
     tx.update(cases)
       .set({
         answers: next.answers,

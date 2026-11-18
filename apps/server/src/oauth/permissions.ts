@@ -42,6 +42,7 @@ const sorted = (scopes: readonly string[]): GrantableScope[] =>
 
 /** Adds scopes to what an app has asked for so far (the overview's "asked for"). */
 export function noteRequested(db: Exec, clientId: string, scopes: readonly string[]): void {
+  // scope: by client id of a verified principal or of an authorization request; not user data until approved (MU.4)
   const row = db
     .select({ r: oauthClients.requested_scopes })
     .from(oauthClients)
@@ -50,6 +51,7 @@ export function noteRequested(db: Exec, clientId: string, scopes: readonly strin
   if (!row) return;
   const next = sorted([...row.r, ...scopes]);
   if (next.length !== sorted(row.r).length)
+    // scope: by client id of a verified principal or of an authorization request; not user data until approved (MU.4)
     db.update(oauthClients)
       .set({ requested_scopes: next })
       .where(eq(oauthClients.id, clientId))
@@ -277,16 +279,19 @@ export function setClientScopes(
   clientId: string,
   next: readonly GrantableScope[],
 ): { added: GrantableScope[]; removed: GrantableScope[] } {
+  // scope: by client id; callers: own() in the app routes, the permission grant, approveRequest (MU.4)
   const client = db.select().from(oauthClients).where(eq(oauthClients.id, clientId)).get();
   if (!client) return { added: [], removed: [] };
   const before = knownScopes(client.scopes);
   const after = [...new Set(next)];
   const added = after.filter((x) => !before.includes(x));
   const removed = before.filter((x) => !after.includes(x));
+  // scope: by client id; callers: own() in the app routes, the permission grant, approveRequest (MU.4)
   db.update(oauthClients).set({ scopes: after }).where(eq(oauthClients.id, clientId)).run();
   if (added.length) {
     const now = app.clock();
     const widen = (scopes: readonly string[]) => [...new Set([...scopes, ...added])];
+    // scope: tokens of the client scopes are being changed for
     for (const t of db
       .select()
       .from(oauthTokens)
@@ -303,6 +308,7 @@ export function setClientScopes(
         .set({ scopes: widen(t.scopes) })
         .where(eq(oauthTokens.token_hash, t.token_hash))
         .run();
+    // scope: grants of the client scopes are being changed for
     for (const g of db
       .select()
       .from(oauthGrants)

@@ -55,6 +55,7 @@ export const consentTextHandlers = {
         text_hash,
         created_at: serverNow(app),
       };
+      // scope: next is built above with user_id: userId
       tx.insert(consentTexts).values(next).run();
       return next;
     });

@@ -146,6 +146,7 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
 
     const restore_revision = writeRevision(app, tx, cur, 'adopt', { previous_birth: previous });
     patchEntity(app, person, { birth });
+    // scope: by id of the case read inside this transaction and checked for the caller
     tx.update(cases)
       .set({ status: 'adopted', updated_at: serverNow(app), updated_ms: app.clock() })
       .where(eq(cases.id, cur.id))
@@ -206,6 +207,7 @@ async function undo(req: Req, caseId: string): Promise<z.output<typeof AdoptUndo
       });
     const person = personOf(tx, userId, cur.entity_id);
     patchEntity(app, person, { birth: parsed?.success ? inputOf(parsed.data) : null });
+    // scope: by id of the case read inside this transaction and checked for the caller
     tx.update(cases)
       .set({ status: 'open', updated_at: serverNow(app), updated_ms: app.clock() })
       .where(eq(cases.id, cur.id))
