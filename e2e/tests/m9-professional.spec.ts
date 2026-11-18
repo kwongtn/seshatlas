@@ -70,8 +70,8 @@ test('Professional off: no new field, choice or screen anywhere a one-person dia
 
 // Contract section 11.6: "a one-person instance that never switches professional.enabled on sees no new screen". A diary that already
 // had a client before M9 (the flag and the consent gate are M3) gets the two lifecycle cards on that client's page anyway, because
-// EntityDetail mounts them on `is_client` alone. Arguable (subject access helps any client); the orchestrator decides.
-test.fixme('Professional off: a client made before M9 sees no new card on its page (11.6)', async ({
+// EntityDetail mounted them on `is_client` alone; the orchestrator decided (2026-11-19) to gate them on Professional being on.
+test('Professional off: a client made before M9 sees no new card on its page (11.6)', async ({
   page,
   diary,
 }) => {

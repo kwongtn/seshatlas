@@ -34,7 +34,7 @@
   import ConsentBadge from './ConsentBadge.svelte';
   import EntityPurgeDialog from './EntityPurgeDialog.svelte';
   import ExportsCard from './ExportsCard.svelte';
-  import { formatBytes } from './entity.js';
+  import { formatBytes, professionalOn } from './entity.js';
   import RelatedLinks from './RelatedLinks.svelte';
   import StoryList from './StoryList.svelte';
 
@@ -245,7 +245,7 @@
 
     <ExportsCard {entity} consent={d.consent} {tz} readonly={trashed} onrecorded={detail.retry} />
 
-    {#if entity.is_client}
+    {#if entity.is_client && professionalOn()}
       <ClientAuditCard {id} {tz} />
       <SubjectAccessCard {id} name={entity.name} {trashed} ontrash={trash} onpurge={() => (purgeOpen = true)} />
     {/if}
