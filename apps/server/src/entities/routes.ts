@@ -63,7 +63,13 @@ function setDeleted(req: Req, id: string, deleted: boolean) {
 function ownStory(req: Req, id: string, state: 'live' | 'trashed' = 'live') {
   const s = req.app.db.select().from(entityStories).where(eq(entityStories.id, id)).get();
   if (!s || (state === 'live') !== (s.deleted_at === null)) throw notFound('Story');
-  liveRow(req, s.entity_id);
+  try {
+    liveRow(req, s.entity_id);
+  } catch (e) {
+    // the same 404 for another account's story as for an unknown one (MU.0b)
+    if (e instanceof AppError && e.code === 'NOT_FOUND') throw notFound('Story');
+    throw e;
+  }
   return s;
 }
 

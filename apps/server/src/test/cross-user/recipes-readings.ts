@@ -2,7 +2,7 @@
 // See engine.ts (Recipe), seed.ts (what exists) and matrix.test.ts (how it runs).
 import { threeCard } from '../harness.js';
 import type { Attack } from './engine.js';
-import type { Area, KnownHole } from './known-holes.js';
+import type { Area } from './known-holes.js';
 
 /** A 1x1 PNG: valid for the upload route, and not a photo any seeded account holds (attachments are content-addressed). */
 const PNG = Buffer.from(
@@ -20,20 +20,6 @@ const A_QUESTION = 'CANARY_readings_question_A';
 
 /** A valid session body (the client of the path's reading owns the session). */
 const SESSION = { duration_min: 30, mode: 'online', fee: 10, currency: 'MYR' } as const;
-
-/**
- * One cause for eight holes: apps/server/src/llm/records.ts. ownInterpretation, ownPrediction and ownFollowUp read the row by id and
- * then call liveReadingOf(), which throws notFound('Reading') for a foreign owner, while an unknown id throws
- * notFound('Interpretation' | 'Prediction' | 'Follow-up'). The two 404 bodies differ in `detail`, so a second account can tell a
- * real id of someone else's from an unknown one. The two restore routes share that code too, and their recipes (interp_trashed,
- * followup_trashed) show it.
- */
-const recordsOracle: KnownHole = {
-  slice: 'hole',
-  kinds: ['status'],
-  reason:
-    "apps/server/src/llm/records.ts: ownInterpretation/ownPrediction/ownFollowUp call liveReadingOf(), so a foreign id answers 404 detail 'Reading not found' where an unknown id answers 'Interpretation|Prediction|Follow-up not found' (an existence oracle; nothing is changed or leaked beyond that)",
-};
 
 export const area: Area = {
   recipes: {
@@ -348,14 +334,5 @@ export const area: Area = {
       note: 'shared: the ephemeris backend status of the instance, the response cannot carry the owner canaries',
     },
   },
-  holes: {
-    'PATCH /api/interpretations/:id': recordsOracle,
-    'DELETE /api/interpretations/:id': recordsOracle,
-    'POST /api/interpretations/:id/predictions': recordsOracle,
-    'PATCH /api/predictions/:id': recordsOracle,
-    'PATCH /api/followups/:id': recordsOracle,
-    'DELETE /api/followups/:id': recordsOracle,
-    'POST /api/interpretations/:id/restore': recordsOracle,
-    'POST /api/followups/:id/restore': recordsOracle,
-  },
+  holes: {},
 };

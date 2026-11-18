@@ -163,24 +163,5 @@ export const area: Area = {
       note: 'the response is a made-up sample drawing: no canary can be in it, the control proves the request is valid',
     },
   },
-  holes: {
-    'PATCH /api/stories/:id': {
-      slice: 'hole',
-      kinds: ['status'],
-      reason:
-        "apps/server/src/entities/routes.ts ownStory finds the story by id alone, then liveRow() says 'Entity not found' for another account's story but 'Story not found' for an unknown id: B can tell a real story id from an unknown one",
-    },
-    'POST /api/stories/:id/restore': {
-      slice: 'hole',
-      kinds: ['status'],
-      reason:
-        "apps/server/src/entities/routes.ts ownStory finds the story by id alone, then liveRow() says 'Entity not found' for another account's story but 'Story not found' for an unknown id: B can tell a real story id from an unknown one",
-    },
-    'DELETE /api/stories/:id': {
-      slice: 'hole',
-      kinds: ['status'],
-      reason:
-        "apps/server/src/entities/routes.ts ownStory finds the story by id alone, then liveRow() says 'Entity not found' for another account's story but 'Story not found' for an unknown id: B can tell a real story id from an unknown one",
-    },
-  },
+  holes: {},
 };

@@ -19,6 +19,16 @@ export type InterpretationRow = typeof interpretations.$inferSelect;
 export type PredictionRow = typeof predictions.$inferSelect;
 export type FollowUpRow = typeof followups.$inferSelect;
 
+/** The same 404 for another account's id as for an unknown one: a failed parent lookup is reported as the child (MU.0b). */
+function asChild<T>(what: string, find: () => T): T {
+  try {
+    return find();
+  } catch (e) {
+    if (e instanceof AppError && e.code === 'NOT_FOUND') throw notFound(what);
+    throw e;
+  }
+}
+
 export function liveReadingOf(req: Req, readingId: string) {
   // scope: by id; the owner is compared on the next line
   const r = req.app.db.select().from(readings).where(eq(readings.id, readingId)).get();
@@ -35,14 +45,14 @@ export function ownInterpretation(
   const i = req.app.db.select().from(interpretations).where(eq(interpretations.id, id)).get();
   if (i?.status !== 'accepted' || (deleted === 'live') !== (i.deleted_at === null))
     throw notFound('Interpretation');
-  liveReadingOf(req, i.reading_id);
+  asChild('Interpretation', () => liveReadingOf(req, i.reading_id));
   return i;
 }
 
 export function ownPrediction(req: Req, id: string): PredictionRow {
   const p = req.app.db.select().from(predictions).where(eq(predictions.id, id)).get();
   if (!p || p.deleted_at !== null) throw notFound('Prediction');
-  ownInterpretation(req, p.interpretation_id);
+  asChild('Prediction', () => ownInterpretation(req, p.interpretation_id));
   return p;
 }
 
@@ -53,7 +63,7 @@ export function ownFollowUp(
 ): FollowUpRow {
   const f = req.app.db.select().from(followups).where(eq(followups.id, id)).get();
   if (!f || (deleted === 'live') !== (f.deleted_at === null)) throw notFound('Follow-up');
-  liveReadingOf(req, f.reading_id);
+  asChild('Follow-up', () => liveReadingOf(req, f.reading_id));
   return f;
 }
 
