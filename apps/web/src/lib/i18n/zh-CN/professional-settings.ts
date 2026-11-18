@@ -42,7 +42,7 @@ export default {
     '另一条免责声明已经使用了标识“{id}”。请删除这一条，换一个标题重新添加。',
   'professionalSettings.row.up': '把免责声明 {n} 上移',
   'professionalSettings.row.down': '把免责声明 {n} 下移',
-  'professionalSettings.row.remove': '删除免责声明 {n}',
+  'professionalSettings.row.remove': '移除免责声明 {n}',
   'professionalSettings.row.moved': '免责声明已移到第 {n} 位，共 {count} 条。',
   'professionalSettings.row.removed': '已从列表中删除这条免责声明。点“保存”才会保留这个改动。',
 

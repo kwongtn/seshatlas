@@ -40,7 +40,7 @@ export default {
     '另一條免責宣告已經使用了標識「{id}」。請刪除這一條，換一個標題重新新增。',
   'professionalSettings.row.up': '把免責宣告 {n} 上移',
   'professionalSettings.row.down': '把免責宣告 {n} 下移',
-  'professionalSettings.row.remove': '刪除免責宣告 {n}',
+  'professionalSettings.row.remove': '移除免責宣告 {n}',
   'professionalSettings.row.moved': '免責宣告已移到第 {n} 位，共 {count} 條。',
   'professionalSettings.row.removed': '已從列表中刪除這條免責宣告。點「儲存」才會保留這個改動。',
   'professionalSettings.consent.title': '同意文本',
