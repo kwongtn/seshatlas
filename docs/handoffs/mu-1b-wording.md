@@ -36,4 +36,4 @@ Codes that fell to the generic "That did not work" before and now have a text:
 
 ## zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 
-Things to look at: the converter writes 賬戶 where Taiwan writes 帳戶 (the same as in the existing `rectify.run.fail.busyConcurrent`), 這臺伺服器 (accepted, 這台 is the usual spelling), 使用者名稱 for the username (the usual Taiwan form) and 開啟你的日記 for 打开你的日记. No override was added, to keep the converter table unchanged.
+Things to look at: the converter writes 賬戶 where Taiwan writes 帳戶 (the same as in the existing `rectify.run.fail.busyConcurrent`), 下劃線 where Taiwan writes 底線 (`error.USERNAME_INVALID`), 這臺伺服器 (accepted, 這台 is the usual spelling), 使用者名稱 for the username (the usual Taiwan form) and 開啟你的日記 for 打开你的日记. No override was added, to keep the converter table unchanged.
