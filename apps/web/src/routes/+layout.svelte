@@ -89,8 +89,8 @@
       {/snippet}
     </svelte:boundary>
   {/snippet}
-  <!-- The print view of a chart is a bare page: no navigation or other chrome (ADR-0072). -->
-  {#if /^\/entities\/[^/]+\/chart\/print$/.test(page.url.pathname)}
+  <!-- The print view of a chart (ADR-0072) and of a report (M9) are bare pages: no navigation or other chrome. -->
+  {#if /^\/entities\/[^/]+\/chart\/print$/.test(page.url.pathname) || /^\/readings\/[^/]+\/report\/[^/]+$/.test(page.url.pathname)}
     {@render body()}
   {:else}
     <AppShell>{@render body()}</AppShell>

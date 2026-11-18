@@ -507,3 +507,26 @@ describe('the print view of a chart', () => {
     page.url = new URL('http://localhost/');
   });
 });
+
+describe('the print view of a report (M9)', () => {
+  it('is a bare page too, while the report builder next to it keeps the shell', async () => {
+    installFakeApi({
+      'GET /api/session': () => loggedIn,
+      'GET /api/settings': () => settings(),
+      'GET /api/pending/count': () => ({ count: 0 }),
+    });
+    const reading = '0192f3b2-7c1e-7a00-8000-000000000001';
+    page.url = new URL(
+      `http://localhost/readings/${reading}/report/0192f3b2-7c1e-7b00-8000-000000000001`,
+    );
+    const view = render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    view.unmount();
+    page.url = new URL(`http://localhost/readings/${reading}/report`);
+    render(Layout, { children });
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0);
+    page.url = new URL('http://localhost/');
+  });
+});

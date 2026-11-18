@@ -14,7 +14,7 @@
   import Dialog from '../components/Dialog.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { errorMessage } from '../errors.js';
-  import { t } from '../i18n/index.svelte.js';
+  import { loadArea, t } from '../i18n/index.svelte.js';
   import { clearOfflineData } from '../offline.js';
   import ChoiceList from './ChoiceList.svelte';
 
@@ -27,8 +27,20 @@
     /** ENTITY_NOT_DELETED: restored elsewhere; the parent reloads. */
     onrestored: () => void;
     onclose?: () => void;
+    /** M9: the person is a client. The dialog then always says what happens to the client's reports and to a session's text. */
+    client?: boolean;
   }
-  let { open = $bindable(), id, name, ongone, onrestored, onclose }: Props = $props();
+  let {
+    open = $bindable(),
+    id,
+    name,
+    ongone,
+    onrestored,
+    onclose,
+    client = false,
+  }: Props = $props();
+  // The words about reports are in the Professional reports area (M9 W3); the person's page does not load it with its route.
+  void loadArea('professionalReport').catch(() => {});
 
   type Choice = '' | 'placeholder' | 'anonymous';
   const uid = $props.id();
@@ -74,6 +86,9 @@
 
   const changes = $derived(preview?.changes);
   const casesDetached = $derived(preview?.removed.cases_detached ?? 0);
+  // M9: a client's reports go with it whatever the rewrite choice; a session's text follows the rewrite choice (docs/handoffs/m9-B3-status.md).
+  const reportCount = $derived(preview?.removed.reports ?? 0);
+  const clientNotes = $derived(client || reportCount > 0);
   // With nothing to replace there is nothing to choose; the API still wants the field.
   const needsChoice = $derived(!!changes && changes.as_querent + changes.as_reader > 0);
   const replaceWith = $derived<'placeholder' | 'anonymous' | null>(
@@ -147,6 +162,9 @@
             <li>{t('entities.purge.count.rewrittenRevisions', { count: c.revisions })}</li>
           {/if}
         </ul>
+        {#if (result.purged.reports ?? 0) > 0}
+          <p>{t('professionalReport.purge.done.reports', { count: result.purged.reports ?? 0 })}</p>
+        {/if}
         <p class="meta">{t('entities.purge.doneKept')}</p>
       </div>
     {:else}
@@ -185,6 +203,12 @@
             </ul>
             {#if changes.skipped_terms}
               <p class="meta">{t('entities.purge.skipped', { count: changes.skipped_terms })}</p>
+            {/if}
+            {#if clientNotes}
+              <div class="client-notes">
+                <p>{t('professionalReport.purge.reports', { count: reportCount })}</p>
+                <p class="meta">{t('professionalReport.purge.sessions')}</p>
+              </div>
             {/if}
           {/if}
         </section>
@@ -290,6 +314,12 @@
   }
   .lead {
     font-weight: var(--fw-medium);
+  }
+  .client-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin-top: var(--sp-2);
   }
   .lead.stale {
     opacity: 0.6;

@@ -66,7 +66,7 @@ function result(over: Partial<EntityPurgePreview['changes']> = {}): EntityPurgeR
   };
 }
 
-function setup(handlers: Handlers = {}) {
+function setup(handlers: Handlers = {}, props: { client?: boolean } = {}) {
   const ongone = vi.fn();
   const onrestored = vi.fn();
   const fake = installFakeApi({
@@ -81,6 +81,7 @@ function setup(handlers: Handlers = {}) {
     name: 'Alex Tan',
     ongone,
     onrestored,
+    ...props,
   });
   return { fake, ongone, onrestored, ...view };
 }
@@ -251,6 +252,76 @@ describe('EntityPurgeDialog', () => {
     const d = within(dialog());
     await d.findByText(/This will change/);
     expect(d.queryByText(/Reverse engineer/)).not.toBeInTheDocument();
+  });
+
+  describe('M9: a client', () => {
+    const withReports = (n: number | undefined) => ({
+      'POST /api/entities/:id/purge-preview': () => ({
+        ...preview(),
+        removed: { ...preview().removed, ...(n === undefined ? {} : { reports: n }) },
+      }),
+    });
+
+    it('says how many reports go, whatever the rewrite choice, and when a session text is rewritten', async () => {
+      const user = userEvent.setup();
+      setup(withReports(2), { client: true });
+      const d = within(dialog());
+      expect(
+        await d.findByText(
+          '2 reports made for this client are deleted, whatever you choose below. A report holds the client’s name.',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        d.getByText(
+          /A session’s summary and booking reference are rewritten only when a rewrite option below is on/,
+        ),
+      ).toBeInTheDocument();
+      // Both rewrite options off changes nothing about the reports.
+      await user.click(d.getByRole('checkbox', { name: /Replace “@Alex Tan”/ }));
+      expect(d.getByText(/2 reports made for this client are deleted/)).toBeInTheDocument();
+    });
+
+    it('shows the report note for a person with reports even when the page did not say it is a client, and not otherwise', async () => {
+      const first = setup(withReports(1));
+      expect(
+        await within(dialog()).findByText(/1 report made for this client is deleted/),
+      ).toBeInTheDocument();
+      first.unmount();
+      setup(withReports(undefined));
+      await within(dialog()).findByText(/This will change/);
+      expect(within(dialog()).queryByText(/made for this client/)).not.toBeInTheDocument();
+      expect(within(dialog()).queryByText(/booking reference/)).not.toBeInTheDocument();
+    });
+
+    it('counts the reports deleted in the result, in a line of its own', async () => {
+      const user = userEvent.setup();
+      setup(
+        {
+          ...withReports(3),
+          'POST /api/entities/:id/purge': () => ({
+            ...result(),
+            purged: { ...result().purged, reports: 3 },
+          }),
+        },
+        { client: true },
+      );
+      const d = within(dialog());
+      await d.findByText(/This will change/);
+      await user.click(d.getByRole('radio', { name: 'The word “anonymous”' }));
+      await user.type(d.getByRole('textbox', { name: 'Short id' }), CODE);
+      await user.click(d.getByRole('button', { name: 'Delete forever' }));
+      expect(await d.findByText('3 reports deleted')).toBeInTheDocument();
+    });
+
+    it('reads in Simplified Chinese', async () => {
+      i18n.locale = 'zh-CN';
+      setup(withReports(2), { client: true });
+      expect(
+        await within(screen.getByRole('dialog')).findByText(
+          '无论你在下面怎么选，为这位客户生成的 2 份报告都会被删除。报告里有客户的姓名。',
+        ),
+      ).toBeInTheDocument();
+    });
   });
 
   it('shows a wrong id on the field and a restored entry as such', async () => {
