@@ -12,6 +12,7 @@ import {
   Attachment,
   AuditEvent,
   ConsentRecordView,
+  ConsentText,
   ContextSnapshot,
   Entity,
   EntityStoryView,
@@ -45,6 +46,7 @@ import {
   attachments,
   auditEvents,
   consentRecords,
+  consentTexts,
   entities,
   entityAliases,
   entityLinks,
@@ -132,6 +134,8 @@ const SettingsFile = z.object({
       }
     })
     .optional(),
+  /** M9; absent until a consent text is written. Immutable policy text that consent records cite by version and hash. */
+  consent_texts: z.array(ConsentText).optional(),
   /** M3; absent in older mirrors. */
   pseudonym_counters: z.array(z.object({ type: z.string(), next: z.int().min(0) })).optional(),
 });
@@ -508,7 +512,7 @@ function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
         gender: e.gender ?? null,
         birth: e.birth ?? null,
         birth_lunar: e.birth ? lunarDateOf(e.birth) : null,
-        client: null,
+        client: e.client ?? null,
         created_at: created,
         updated_at: e.updated_at ?? created,
         deleted_at: e.deleted_at ?? null,
@@ -575,6 +579,10 @@ function writeRows(
     if (prefs.personal_prompts)
       tx.insert(userPrompts)
         .values({ user_id: userId, ...prefs.personal_prompts })
+        .run();
+    for (const t of prefs.consent_texts ?? [])
+      tx.insert(consentTexts)
+        .values({ user_id: userId, ...t })
         .run();
     for (const c of prefs.pseudonym_counters ?? [])
       tx.insert(pseudonymCounters)

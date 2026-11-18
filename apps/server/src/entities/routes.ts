@@ -1,15 +1,22 @@
 // Entities (SPEC §5.9, §9, M3): CRUD, stories, links, consent, derived charts, export and purge. Every
 // write is the person's own request (P10); no handler logs names or text.
-import { AppError, newId } from '@seshatlas/core';
-import { eq } from 'drizzle-orm';
+import { AppError, newId, type RecordConsent } from '@seshatlas/core';
+import { and, eq } from 'drizzle-orm';
 import { clearChartCache, ensureEntitySnapshots } from '../context/charts.js';
 import { copyEntityChart } from '../context/charts-copy.js';
 import { exportEntityChart } from '../context/charts-export.js';
 import { entityCharts } from '../context/charts-route.js';
-import { consentRecords, entities, entityLinks, entityStories } from '../db/schema.js';
+import {
+  consentRecords,
+  consentTexts,
+  entities,
+  entityLinks,
+  entityStories,
+} from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
+import { settingsDoc } from '../settings/store.js';
 import { serverNow } from '../time.js';
 import { exportEntity } from './export.js';
 import { listEntities, suggestEntities } from './list.js';
@@ -17,6 +24,7 @@ import { consentState, entityDetail, storyView } from './page.js';
 import { previewPurge, purgeEntity } from './purge.js';
 import {
   createEntity,
+  type EntityRow,
   entityRow,
   entityView,
   missingEntities,
@@ -72,6 +80,34 @@ function setStoryDeleted(req: Req, id: string, deleted: boolean) {
   return { id, deleted_at };
 }
 
+const CITE_POINTER = { pointer: '/body/text_version' };
+
+/**
+ * The consent text version a consent cites (D7). With `professional.enabled`, a client's consent to LLM export must name
+ * an existing version and a channel; a version that is named must exist in any case, so a record never holds a hash that
+ * resolves to nothing.
+ */
+function citedText(req: Req, row: EntityRow, body: RecordConsent) {
+  const required =
+    settingsDoc(req.app, uid(req)).professional?.enabled === true &&
+    row.is_client &&
+    body.llm_export;
+  const missing = (detail: string) =>
+    new AppError('CONSENT_TEXT_REQUIRED', {
+      errors: [{ code: 'CONSENT_TEXT_REQUIRED', detail, ...CITE_POINTER }],
+    });
+  if (required && (body.text_version === undefined || body.channel === undefined))
+    throw missing('Name the consent text version and how the consent was given.');
+  if (body.text_version === undefined) return undefined;
+  const text = req.app.db
+    .select({ version: consentTexts.version, text_hash: consentTexts.text_hash })
+    .from(consentTexts)
+    .where(and(eq(consentTexts.user_id, uid(req)), eq(consentTexts.version, body.text_version)))
+    .get();
+  if (!text) throw missing('No such consent text version.');
+  return text;
+}
+
 export const entityHandlers = {
   'GET /api/entities': ({ query }, req) => listEntities(req.app, uid(req), query),
 
@@ -80,7 +116,7 @@ export const entityHandlers = {
   'POST /api/entities': async ({ body }, req) => {
     const id = createEntity(req.app, uid(req), body);
     await refreshCharts(req, id);
-    return entityView(req.app.db, reloaded(req, id));
+    return entityView(req.app.db, reloaded(req, id), req.app.config.fieldKey);
   },
 
   'GET /api/entities/:id': ({ params, query }, req) =>
@@ -93,7 +129,7 @@ export const entityHandlers = {
       clearChartCache();
       await refreshCharts(req, params.id);
     }
-    return entityView(req.app.db, reloaded(req, params.id));
+    return entityView(req.app.db, reloaded(req, params.id), req.app.config.fieldKey);
   },
 
   'DELETE /api/entities/:id': ({ params }, req) => setDeleted(req, params.id, true),
@@ -192,7 +228,7 @@ export const entityHandlers = {
           .run();
       tx.update(entities).set({ updated_at: now }).where(eq(entities.id, row.id)).run();
     });
-    return entityView(req.app.db, reloaded(req, row.id));
+    return entityView(req.app.db, reloaded(req, row.id), req.app.config.fieldKey);
   },
 
   'POST /api/entities/:id/consent': ({ params, body }, req) => {
@@ -208,8 +244,10 @@ export const entityHandlers = {
           },
         ],
       });
+    const text = citedText(req, row, body);
     const now = serverNow(req.app);
     const recorded_at = body.recorded_at ?? now;
+    // The gate reads `entities.consent` (EntityConsent has no text fields): the text and channel live on the record.
     const consent = {
       llm_export: body.llm_export,
       ...(body.redaction_min ? { redaction_min: body.redaction_min } : {}),
@@ -225,6 +263,9 @@ export const entityHandlers = {
           redaction_min: body.redaction_min ?? null,
           recorded_at,
           note: body.note ?? null,
+          text_version: text?.version ?? null,
+          text_hash: text?.text_hash ?? null,
+          channel: body.channel ?? null,
           created_at: now,
         })
         .run();

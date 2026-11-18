@@ -3,6 +3,9 @@
 // details or error messages (only ids and counts do).
 import {
   AppError,
+  type ClientStored,
+  type ClientView,
+  type ClientWrite,
   type ConsentStatus,
   type CreateEntity,
   type EntityView,
@@ -15,6 +18,7 @@ import {
 } from '@seshatlas/core';
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { z } from 'zod';
+import { decryptField, encryptField, FieldDecryptError } from '../auth/field-crypto.js';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/open.js';
 import {
@@ -84,7 +88,77 @@ export const exportAllowed = (row: Pick<EntityRow, 'is_client' | 'consent'>) =>
 export const redactionFloor = (row: Pick<EntityRow, 'is_client' | 'consent'>) =>
   entityFloor(gateOf(row));
 
-export function entityView(db: Exec, row: EntityRow): EntityView {
+/**
+ * The client fields for their owner (D4): `contact` decrypted, or `null` with `contact_locked` when there is no key or
+ * the stored value cannot be opened with it. Reading never fails and never says why.
+ */
+export function clientView(row: Pick<EntityRow, 'client'>, key: Buffer | null): ClientView | null {
+  const c = row.client;
+  if (!c) return null;
+  let contact: string | null = null;
+  let locked = false;
+  if (c.contact !== null) {
+    try {
+      if (!key) throw new FieldDecryptError('no key');
+      contact = decryptField(key, c.contact);
+    } catch (e) {
+      if (!(e instanceof FieldDecryptError)) throw e;
+      locked = true;
+    }
+  }
+  return {
+    contact,
+    contact_locked: locked,
+    preferred_language: c.preferred_language,
+    intake_notes: c.intake_notes,
+    referral_source: c.referral_source,
+    purge_after_months: c.purge_after_months,
+  };
+}
+
+const NO_CLIENT: ClientStored = {
+  contact: null,
+  preferred_language: null,
+  intake_notes: null,
+  referral_source: null,
+  purge_after_months: null,
+};
+
+/**
+ * What `entities.client` becomes (undefined: unchanged). Key by key: a key that is sent replaces, `null` clears, an
+ * absent key keeps the stored value (so a form that shows a locked contact as empty never wipes the ciphertext). A
+ * contact is stored encrypted or not at all (FIELD_KEY_REQUIRED). `isClient`/`dropsFlag` are the entity's flag after
+ * the write and whether this write turns it off.
+ */
+function nextClient(
+  prev: ClientStored | null,
+  write: ClientWrite | null | undefined,
+  isClient: boolean,
+  dropsFlag: boolean,
+  key: Buffer | null,
+): ClientStored | null | undefined {
+  if (write && !isClient) throw new AppError('CLIENT_REQUIRED');
+  if (dropsFlag && prev && write !== null) throw new AppError('CLIENT_DATA_PRESENT');
+  if (write === undefined || write === null) return write;
+  const base = prev ?? NO_CLIENT;
+  const sent = <K extends keyof ClientStored>(k: K): ClientStored[K] =>
+    write[k] === undefined ? base[k] : (write[k] as ClientStored[K]);
+  let contact = base.contact;
+  if (write.contact === null) contact = null;
+  else if (write.contact !== undefined) {
+    if (!key) throw new AppError('FIELD_KEY_REQUIRED');
+    contact = encryptField(key, write.contact);
+  }
+  return {
+    contact,
+    preferred_language: sent('preferred_language'),
+    intake_notes: sent('intake_notes'),
+    referral_source: sent('referral_source'),
+    purge_after_months: sent('purge_after_months'),
+  };
+}
+
+export function entityView(db: Exec, row: EntityRow, key: Buffer | null): EntityView {
   const links = db
     .select()
     .from(entityLinks)
@@ -106,7 +180,7 @@ export function entityView(db: Exec, row: EntityRow): EntityView {
     birth: row.birth,
     birth_lunar: row.birth_lunar,
     links: links.map((l) => ({ entity_id: l.target_id, relation: l.relation, note: l.note })),
-    client: null, // M9 slice A: neutral; B1 returns the decrypted ClientView of a client
+    client: clientView(row, key),
     created_at: row.created_at,
     updated_at: row.updated_at,
     deleted_at: row.deleted_at,
@@ -319,6 +393,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
   const id = newId();
   const now = serverNow(app);
   const birth = body.birth ? storedBirth(body.birth) : null;
+  const client = nextClient(null, body.client, body.is_client, false, app.config.fieldKey) ?? null;
   app.db.transaction((tx) => {
     if (body.pseudonym)
       checkPseudonym(tx, userId, body.pseudonym, null, [body.name, ...body.aliases]);
@@ -340,7 +415,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
         gender: body.gender,
         birth: birth?.birth ?? null,
         birth_lunar: birth?.lunar ?? null,
-        client: null,
+        client,
         created_at: now,
         updated_at: now,
         deleted_at: null,
@@ -355,6 +430,13 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
 export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): void {
   const now = serverNow(app);
   const birth = body.birth === undefined ? undefined : body.birth && storedBirth(body.birth);
+  const client = nextClient(
+    row.client,
+    body.client,
+    body.is_client ?? row.is_client,
+    body.is_client === false,
+    app.config.fieldKey,
+  );
   app.db.transaction((tx) => {
     const aliases = body.aliases ?? aliasesOf(tx, [row.id]).get(row.id) ?? [];
     const name = body.name ?? row.name;
@@ -373,6 +455,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
           : {}),
         ...(body.privacy_class !== undefined ? { privacy_class: body.privacy_class } : {}),
         ...(body.is_client !== undefined ? { is_client: body.is_client } : {}),
+        ...(client !== undefined ? { client } : {}),
         ...(body.gender !== undefined ? { gender: body.gender } : {}),
         ...(birth !== undefined
           ? { birth: birth?.birth ?? null, birth_lunar: birth?.lunar ?? null }

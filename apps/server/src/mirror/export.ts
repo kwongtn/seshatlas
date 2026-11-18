@@ -21,6 +21,7 @@ import {
   attachments,
   auditEvents,
   consentRecords,
+  consentTexts,
   contextSnapshots,
   entities,
   entityAliases,
@@ -402,6 +403,18 @@ function render(app: AppContext, exportedAt: string): Rendered {
       asc(userAnnotations.locale),
     )
     .all();
+  const consentTextRows = db
+    .select({
+      id: consentTexts.id,
+      version: consentTexts.version,
+      title: consentTexts.title,
+      body: consentTexts.body,
+      text_hash: consentTexts.text_hash,
+      created_at: consentTexts.created_at,
+    })
+    .from(consentTexts)
+    .orderBy(asc(consentTexts.version))
+    .all();
   files.set(
     'settings.yaml',
     toYaml({
@@ -425,6 +438,8 @@ function render(app: AppContext, exportedAt: string): Rendered {
       // The personal prompt pack (ADR-0041); absent until the person saves a block or a template.
       ...(personalPrompts ? { personal_prompts: personalPrompts } : {}),
       ...(personalAnnotations.length ? { personal_annotations: personalAnnotations } : {}),
+      // M9: the library of consent texts the consent records cite (policy, not personal data: D5). Absent until one exists.
+      ...(consentTextRows.length ? { consent_texts: consentTextRows } : {}),
       // A rebuilt journal must not hand a purged entity's pseudonym to someone new.
       pseudonym_counters: db
         .select({ type: pseudonymCounters.type, next: pseudonymCounters.next })

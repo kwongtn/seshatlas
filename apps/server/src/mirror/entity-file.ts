@@ -48,6 +48,8 @@ export function entityFront(row: EntityRow, p: EntityParts, withStories = false)
     privacy_class: row.privacy_class,
     is_client: row.is_client,
     ...(row.consent ? { consent: row.consent } : {}),
+    // M9: the stored string, so `contact` stays `enc:v1:` ciphertext (D4); the key never enters a mirror.
+    ...(row.client ? { client: row.client } : {}),
     gender: row.gender,
     birth: row.birth,
     ...(withStories
@@ -124,6 +126,10 @@ export function renderEntityFile(
             llm_export: String(c.llm_export),
             redaction: c.redaction_min,
             recorded: c.recorded_at,
+            // M9: the consent text version and hash it was given against, and how (omitted when null).
+            text_version: c.text_version,
+            text_hash: c.text_hash,
+            channel: c.channel,
             created: c.created_at,
           },
           escapeText(c.note ?? ''),
@@ -187,6 +193,9 @@ export function parseEntityFile(text: string, where: string): ParsedEntityFile {
         redaction_min: str('redaction'),
         recorded_at: str('recorded'),
         note: note === '' ? null : note,
+        text_version: a.text_version === undefined ? null : Number(a.text_version),
+        text_hash: str('text_hash'),
+        channel: str('channel'),
         created_at: str('created'),
       });
     } else throw new MirrorError(`${at}: unknown marker ${b.type}`);

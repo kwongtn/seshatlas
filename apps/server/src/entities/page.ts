@@ -16,6 +16,7 @@ import type { Exec } from '../db/open.js';
 import {
   auditEvents,
   consentRecords,
+  consentTexts,
   entities,
   entityLinks,
   entityStories,
@@ -52,20 +53,30 @@ export function storyView(s: typeof entityStories.$inferSelect): EntityStoryView
 }
 
 export function consentState(db: Exec, row: EntityRow): EntityConsentState {
+  const history = db
+    .select()
+    .from(consentRecords)
+    .where(eq(consentRecords.entity_id, row.id))
+    .orderBy(desc(consentRecords.created_at), desc(consentRecords.id))
+    .all()
+    .map(({ entity_id: _e, ...c }) => c);
+  const current =
+    db
+      .select({ version: consentTexts.version })
+      .from(consentTexts)
+      .where(eq(consentTexts.user_id, row.user_id))
+      .orderBy(desc(consentTexts.version))
+      .limit(1)
+      .get()?.version ?? null;
+  const cited = history[0]?.text_version ?? null;
   return {
     status: consentStatus(row),
     export_allowed: exportAllowed(row),
     redaction_min: redactionFloor(row),
-    history: db
-      .select()
-      .from(consentRecords)
-      .where(eq(consentRecords.entity_id, row.id))
-      .orderBy(desc(consentRecords.created_at), desc(consentRecords.id))
-      .all()
-      .map(({ entity_id: _e, ...c }) => c),
-    // M9 slice A: neutral; B1 reads the newest consent text version and compares it with the current consent
-    current_text_version: null,
-    text_changed: false,
+    history,
+    current_text_version: current,
+    // D8: a consent given for an older text still counts; the page only says so.
+    text_changed: current !== null && cited !== null && cited < current,
   };
 }
 
@@ -168,7 +179,7 @@ export async function entityDetail(
     personalNames(app, userId),
   );
   return {
-    entity: entityView(db, row),
+    entity: entityView(db, row, app.config.fieldKey),
     consent: consentState(db, row),
     stories: db
       .select()
