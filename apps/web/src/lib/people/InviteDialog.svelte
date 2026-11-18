@@ -24,7 +24,6 @@
   let failure = $state<unknown>(null);
   let wrong = $state(false);
   let made = $state<InviteCreated | null>(null);
-  const limit = $derived(isAppError(failure) && failure.code === 'INVITE_LIMIT_REACHED');
 
   $effect(() => {
     if (!open) {
@@ -86,13 +85,7 @@
           />
         {/if}
         <p class="honest">{t('people.honest')}</p>
-        {#if failure}
-          {#if limit}
-            <p class="err" role="alert">{t('people.invite.tooMany')}</p>
-          {:else}
-            <ErrorState error={failure} compact />
-          {/if}
-        {/if}
+        {#if failure}<ErrorState error={failure} compact />{/if}
       {/if}
     </div>
   {/snippet}
@@ -120,8 +113,5 @@
     background: var(--c-warning-soft);
     border-radius: 0 var(--r-md) var(--r-md) 0;
     font-size: var(--fs-sm);
-  }
-  .err {
-    color: var(--c-danger);
   }
 </style>

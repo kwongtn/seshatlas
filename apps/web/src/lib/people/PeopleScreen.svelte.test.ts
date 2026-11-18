@@ -297,4 +297,17 @@ describe('PeopleScreen', () => {
     });
     expect(screen.getByText('No invitation is open.')).toBeInTheDocument();
   });
+
+  it('cannot invite while ten invitations are open', async () => {
+    invites = Array.from({ length: 10 }, (_, n) => ({
+      ...OPEN,
+      id: `018f0000-0000-7000-8000-0000000001${String(n).padStart(2, '0')}`,
+    }));
+    installFakeApi(base());
+    render(PeopleScreen);
+    expect(await screen.findByRole('button', { name: 'Invite someone' })).toBeDisabled();
+    expect(
+      screen.getByText('Ten invitations are already open. Withdraw one first.'),
+    ).toBeInTheDocument();
+  });
 });

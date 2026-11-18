@@ -118,7 +118,7 @@ describe('InviteAccept', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: '你受邀加入 Seshatlas' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/已登录了另一个账号/)).toBeInTheDocument();
+    expect(screen.getByText(/已登录了另一个账户/)).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
   });
 });

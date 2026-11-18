@@ -1,7 +1,7 @@
 <script lang="ts">
   // Settings > People (MU.2): who has an account, who is invited, and the few things an administrator may do about it.
   // Metadata only, by design: how someone is named, when they last signed in, how much space they use. Never what they write.
-  import type { InviteView, PeopleList, Person } from '@seshatlas/core';
+  import { type InviteView, MAX_OPEN_INVITES, type PeopleList, type Person } from '@seshatlas/core';
   import { call } from '../api/client.svelte.js';
   import Badge from '../components/Badge.svelte';
   import Button from '../components/Button.svelte';
@@ -38,9 +38,11 @@
   }
   $effect(() => void load());
 
+  const tooMany = $derived(invites.length >= MAX_OPEN_INVITES);
   const room = $derived(
     list
-      ? list.items.filter((p) => p.status === 'active').length + invites.length < list.max_users
+      ? list.items.filter((p) => p.status === 'active').length + invites.length < list.max_users &&
+          !tooMany
       : false,
   );
   const tz = $derived(settings.current?.tz ?? 'UTC');
@@ -84,7 +86,8 @@
         </Button>
       </header>
       <p class="muted">{t('people.limit', { count: list.items.filter((p) => p.status === 'active').length + invites.length, max: list.max_users })}</p>
-      {#if !room}<p class="muted">{t('people.full', { max: list.max_users })}</p>{/if}
+      {#if tooMany}<p class="muted">{t('people.invite.tooMany')}</p>
+      {:else if !room}<p class="muted">{t('people.full', { max: list.max_users })}</p>{/if}
       {#if invites.length === 0}
         <p class="muted">{t('people.invites.empty')}</p>
       {:else}
