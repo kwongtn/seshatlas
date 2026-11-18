@@ -122,7 +122,9 @@ export async function dbBytes(server: Server): Promise<Buffer> {
   const file = join(server.dataDir, 'db.sqlite');
   const db = new DatabaseSync(file);
   try {
-    db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+    // busy is 1 when another connection blocked the checkpoint: say so rather than scan a file that still lacks the WAL.
+    const [row] = db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').all() as { busy: number }[];
+    expect(row?.busy, 'the WAL checkpoint was not blocked').toBe(0);
   } finally {
     db.close();
   }
