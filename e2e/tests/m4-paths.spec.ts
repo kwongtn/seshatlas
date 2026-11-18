@@ -38,19 +38,14 @@ test.describe('with remote OAuth on', () => {
 
     const token = await exchange(origin, clientId, 'not-a-code', verifier);
     expect(token.status).toBeGreaterThanOrEqual(400);
-    // The app is on the list, still waiting, with a way to remove it.
+    // An app nobody has approved belongs to no account (MU.4): it is not on the list, whatever was decided on its consent page.
     await page.goto('/settings/apps');
-    const card = page.getByRole('article', { name: 'Denied Connector' });
-    await expect(card).toContainText('Waiting for approval');
-    await expect(card).toContainText('It cannot read anything yet');
-    await page.goto('/settings/audit?action=oauth.denied');
-    await expect(page.getByText('You denied a request of Denied Connector.')).toBeVisible();
-    // and it is deleted at the owner's wish
-    await page.goto('/settings/apps');
-    await card.getByRole('button', { name: 'Delete Denied Connector' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Delete it' }).click();
-    await expect(card).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Connected apps' })).toBeVisible();
+    await expect(page.getByRole('article', { name: 'Denied Connector' })).toHaveCount(0);
     expect(await diary.get<unknown[]>('/api/connected-apps')).toEqual([]);
+    await page.goto('/settings/audit?action=oauth.denied');
+    // The audit still says it, but an app that is not on the list has no name to show there (it reads "a deleted app").
+    await expect(page.getByText(/^You denied a request of /)).toBeVisible();
   });
 
   test('a request that was already decided, or never existed, says it has ended', async ({
@@ -103,10 +98,12 @@ test.describe('with remote OAuth on', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Connect an app' })).toBeVisible();
     expect(page.url()).toBe(here);
     await expect(page.locator('bdi.name')).toHaveText('Late Login');
-    // Nothing was approved by logging in.
-    expect(
-      (await owner.get<{ status: string }[]>('/api/connected-apps')).map((a) => a.status),
-    ).toEqual(['pending']);
+    // Nothing was approved by logging in: the app is still nobody's (not on the list), and this owner's page is the one that holds
+    // its request now.
+    expect(await owner.get<unknown[]>('/api/connected-apps')).toEqual([]);
+    expect((await owner.get<{ pending_clients: number }>('/api/mcp/status')).pending_clients).toBe(
+      1,
+    );
   });
 
   test('a hostile app name stays text, inside its own box', async ({ page, diary, server }) => {
