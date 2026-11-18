@@ -1,4 +1,4 @@
-// M5 built-in packs: Petit Lenormand, playing cards, Elder Futhark and the I Ching method pack.
+// M5 built-in packs: Petit Lenormand, playing cards, Elder Futhark and the I Ching method pack; also the round tarot deck.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describeCast, mergeMethodData, validatePack } from '@seshatlas/core';
@@ -22,7 +22,7 @@ interface Card {
 }
 interface Deck {
   structure: { type: string; count?: number; extras?: string[] };
-  orientation_model: { type: string };
+  orientation_model: { type: string; bands?: { key: string; fallback?: string }[] };
   locales: string[];
   cards: Card[];
 }
@@ -180,6 +180,47 @@ describe('elder-futhark', () => {
       expect(m?.keywords?.length, c.key).toBeGreaterThanOrEqual(3);
       expect(m?.by_orientation?.upright, c.key).toBeTruthy();
       expect(m?.by_orientation?.reversed !== undefined, c.key).toBe(!NINE.includes(c.key));
+    }
+  });
+});
+
+describe('round-tarot-78', () => {
+  const d = deck('round-tarot-78');
+  const en = meanings('round-tarot-78', 'en');
+  const bands = d.orientation_model.bands ?? [];
+  const bandKeys = ['upright', 'right_tilt', 'reversed', 'left_tilt'];
+
+  it('keeps the RWS card and canonical keys, and ships no images block', () => {
+    const rws = deck('rws-1909');
+    expect(d.cards).toHaveLength(78);
+    expect(d.cards.map((c) => [c.key, c.canonical])).toEqual(
+      rws.cards.map((c) => [c.key, c.canonical]),
+    );
+    expect(d).not.toHaveProperty('images');
+  });
+
+  it('is read by four tilt bands, each tilt falling back to the band it leans toward', () => {
+    expect(d.orientation_model.type).toBe('banded');
+    expect(bands.map((b) => b.key)).toEqual(bandKeys);
+    expect(Object.fromEntries(bands.map((b) => [b.key, b.fallback]))).toEqual({
+      upright: undefined,
+      right_tilt: 'upright',
+      reversed: undefined,
+      left_tilt: 'reversed',
+    });
+  });
+
+  it('has keywords, a general text and four different band texts for every card', () => {
+    expect(Object.keys(en.cards)).toEqual(d.cards.map((c) => c.key));
+    for (const [key, m] of Object.entries(en.cards)) {
+      expect(m.keywords?.length, `${key} keywords`).toBeGreaterThanOrEqual(3);
+      expect(m.text, `${key} text`).toBeTruthy();
+      expect(Object.keys(m.by_orientation ?? {}).sort(), `${key} bands`).toEqual(
+        [...bandKeys].sort(),
+      );
+      const texts = Object.values(m.by_orientation ?? {});
+      expect(new Set(texts).size, `${key} band texts differ`).toBe(4);
+      for (const t of texts) expect(t.length, `${key} band text`).toBeGreaterThan(10);
     }
   });
 });

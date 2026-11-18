@@ -1,0 +1,631 @@
+# English card meanings for the Round Tarot (tilt reading) deck.
+# Original brief wording, drafted by an agent from traditional tarot symbolism; not reviewed (docs/WORDING-REVIEW.md, "Round Tarot meanings").
+# Four bands per card: upright, right_tilt (energy turned outward), reversed, left_tilt (energy held inward). Hand-maintained; put your own wording in a personal overlay.
+schema: seshatlas/meanings/v1
+deck: round-tarot-78
+locale: en
+cards:
+  major-00:
+    keywords: ["beginnings", "spontaneity", "trust", "open-mindedness", "leap"]
+    text: "A fresh start taken lightly, with curiosity and little certainty about where it leads."
+    by_orientation:
+      upright: "Standing at the edge of something new, open to it and willing to begin without a full map."
+      right_tilt: "The first step is taken in view of others: spontaneous action, playful risk and a visible readiness to try."
+      left_tilt: "A new idea is turned over in private; the urge to begin is felt but not yet acted on."
+      reversed: "Recklessness or hesitation: leaping without looking, or freezing at the threshold and never starting."
+  major-01:
+    keywords: ["skill", "focus", "willpower", "resourcefulness", "initiative"]
+    text: "Intention joined to skill and available tools, turning an idea into something real."
+    by_orientation:
+      upright: "Everything needed is within reach and clear intent directs it; focus and ability meet in a single purpose."
+      right_tilt: "Ability put to work in the open: confident action, persuasive speech and tools used with visible purpose."
+      left_tilt: "Skills and ideas gather quietly; planning and rehearsal happen out of sight while confidence is still building."
+      reversed: "Talent scattered, misdirected or used to mislead; skill without honest purpose, or tools left lying unused."
+  major-02:
+    keywords: ["intuition", "mystery", "stillness", "inner knowing", "the unconscious"]
+    text: "Quiet inner knowing that waits beneath the surface and asks for patience and attention."
+    by_orientation:
+      upright: "Intuition speaks softly and answers come through stillness; much stays unsaid, and that silence carries meaning."
+      right_tilt: "Inner knowing begins to show: a hunch voiced, a hidden matter surfacing, or calm discernment that others notice."
+      left_tilt: "Insight stays sealed away; reserve deepens into secrecy, and what is sensed is kept private rather than examined."
+      reversed: "Intuition ignored or doubted, secrets held too tightly, or surface noise drowning out the inner voice."
+  major-03:
+    keywords: ["nurture", "abundance", "creativity", "growth", "comfort", "nature"]
+    text: "Generous, creative nourishment: growth supported through care, comfort and the senses."
+    by_orientation:
+      upright: "Warmth and plenty; things grow when tended, and creativity flows from a place of comfort and care."
+      right_tilt: "Nurture shown outwardly: generosity, hospitality and creative work shared with others and visibly flourishing."
+      left_tilt: "Nourishment turned inward; a need for rest and self-care, or creative ideas incubating before they can grow."
+      reversed: "Smothering or neglect, overindulgence or creative drought; care that is excessive, withheld or cut off from its source."
+  major-04:
+    keywords: ["structure", "authority", "order", "stability", "discipline", "leadership"]
+    text: "Order built through discipline and clear boundaries, with responsibility held steadily."
+    by_orientation:
+      upright: "Firm foundations and clear rules; authority exercised with steadiness, giving others something to rely on."
+      right_tilt: "Leadership in action: decisions made and boundaries set openly, with visible command of a situation."
+      left_tilt: "Quiet doubt about one's own authority; rules and responsibilities are weighed privately and the urge to lead is held back."
+      reversed: "Rigidity or domineering control, or the opposite: weak boundaries, disorder and authority that cannot hold."
+  major-05:
+    keywords: ["tradition", "teaching", "convention", "shared values", "guidance"]
+    text: "Established wisdom passed along through tradition, teaching and shared belief."
+    by_orientation:
+      upright: "Learning from a tradition or teacher, and finding steadiness in shared customs, values and accepted ways of doing things."
+      right_tilt: "Tradition and learning are lived out publicly: teaching, mentoring, ceremony, or joining a community around shared values."
+      left_tilt: "Quiet questioning of inherited beliefs; one's own values are weighed privately against what one was taught."
+      reversed: "Rigid dogma or empty ritual, or rebellion against convention for its own sake; received rules that no longer fit."
+  major-06:
+    keywords: ["connection", "choice", "values", "union", "alignment"]
+    text: "A meaningful bond or choice in which what one values and what one does come into agreement."
+    by_orientation:
+      upright: "Deep connection and a choice made in line with one's values; honesty and mutual regard draw things into harmony."
+      right_tilt: "Connection openly expressed: partnership, commitment or a decision made known, with feelings and values shown to others."
+      left_tilt: "A decision about a bond or a value is weighed in private; uncertainty and ambivalence stay unspoken for now."
+      reversed: "Disharmony, a choice that betrays one's values, or a bond strained by imbalance, avoidance or divided loyalties."
+  major-07:
+    keywords: ["drive", "determination", "momentum", "control", "direction"]
+    text: "Forward motion won by holding opposing forces together and steering them toward one goal."
+    by_orientation:
+      upright: "Disciplined will and a clear destination; opposing pulls are held in balance and progress comes from steady direction."
+      right_tilt: "Momentum on show: purposeful movement, ambition pursued in the open and visible confidence in the chosen course."
+      left_tilt: "Drive held in reserve; the route is being reconsidered, and ambition idles while the goal is quietly doubted."
+      reversed: "Loss of direction or control: pulling two ways at once, forcing progress by sheer push, or going nowhere."
+  major-08:
+    keywords: ["courage", "patience", "gentle power", "self-mastery", "compassion", "resilience"]
+    text: "Inner strength expressed through patience and warmth rather than force, taming instinct with care."
+    by_orientation:
+      upright: "Calm courage that needs no show; strength lies in patience, gentleness and a steady relationship with one's own impulses."
+      right_tilt: "Quiet confidence visible to others: steadying a difficult situation with kindness, composure and persistent, gentle effort."
+      left_tilt: "Courage wears thin in private; confidence dims and the struggle with fear or impulse goes on unseen."
+      reversed: "Self-doubt, or the other extreme: forcing, bullying or being ruled by raw impulse and unexamined fear."
+  major-09:
+    keywords: ["solitude", "introspection", "guidance", "wisdom", "search"]
+    text: "A deliberate turn inward, seeking understanding by stepping back from noise and company."
+    by_orientation:
+      upright: "Time alone with a purpose; a small light carried carefully through uncertain ground in search of one's own understanding."
+      right_tilt: "Inner wisdom shared: stepping forward as mentor or guide, offering a lantern to others after solitary reflection."
+      left_tilt: "Withdrawal deepens; needed distance starts to feel like retreat, and the search for answers circles quietly inward."
+      reversed: "Isolation that has hardened into loneliness or avoidance, or a refusal ever to be alone with one's own thoughts."
+  major-10:
+    keywords: ["cycles", "change", "turning point", "chance", "timing"]
+    text: "Life moves in cycles; circumstances rise and fall, and a turning point shifts the balance."
+    by_orientation:
+      upright: "A turning point in an ongoing cycle; circumstances shift, and flexibility matters more than clinging to any one position."
+      right_tilt: "Change visibly gathering pace: events moving, openings appearing and the cycle's upswing felt in everyday life."
+      left_tilt: "The turning is felt before it is seen; a phase is closing quietly and one waits out the slow part of the cycle."
+      reversed: "Feeling stuck on the downswing, resisting change, or repeating the same pattern without seeing that it is a loop."
+  major-11:
+    keywords: ["fairness", "truth", "accountability", "balance", "cause and effect", "clarity"]
+    text: "Fair judgement based on truth, where choices are weighed and their consequences honestly owned."
+    by_orientation:
+      upright: "Honest weighing of the facts; actions have consequences, and fairness and clear thinking tend toward balance."
+      right_tilt: "Fairness put into action: speaking plainly, deciding openly and taking responsibility where others can see it."
+      left_tilt: "A private reckoning; one weighs past choices and their effects in silence, with an unsettled sense of what is fair."
+      reversed: "Bias, dishonesty or evasion of accountability; scales tipped by prejudice, or a refusal to face the results of one's choices."
+  major-12:
+    keywords: ["surrender", "pause", "new perspective", "suspension", "letting go"]
+    text: "A willing pause and a changed point of view, gained by letting go of the urge to act."
+    by_orientation:
+      upright: "Suspension by choice; stepping out of the rush lets a different perspective appear, and giving up control brings insight."
+      right_tilt: "A pause that others can see: deliberate waiting or a visible sacrifice, openly accepting a different way of looking."
+      left_tilt: "Stuck in quiet limbo; the pause drags on inwardly and the new view stays just out of reach."
+      reversed: "Stalling without purpose, martyrdom, or resisting a needed surrender; waiting that has turned into avoidance."
+  major-13:
+    keywords: ["endings", "transformation", "release", "transition", "renewal"]
+    text: "An ending that clears the ground, marking symbolic transformation rather than literal loss."
+    by_orientation:
+      upright: "Something has run its course; letting it end makes room for change, and the old form gives way to what follows."
+      right_tilt: "Change moving into the open: an ending acknowledged, a chapter closed and a new phase taking visible shape."
+      left_tilt: "Resistance to an ending runs below the surface; one grieves or lingers in private, not yet ready to release the old form."
+      reversed: "Clinging to what is finished, or fearing a necessary change, so that transformation stalls and the old form lingers."
+  major-14:
+    keywords: ["balance", "moderation", "patience", "blending", "harmony"]
+    text: "Patient blending of differing elements into a steady, moderate and harmonious whole."
+    by_orientation:
+      upright: "Opposites mixed with care; moderation, patience and a steady middle path bring harmony to what was uneven."
+      right_tilt: "Balance shown in practice: mediating, adapting and combining different elements with visible calm and even pacing."
+      left_tilt: "Inner equilibrium wavers; one tries quietly to reconcile pulls in different directions, and the right proportion is not yet found."
+      reversed: "Excess or imbalance, impatience, or ingredients that will not mix; swinging between extremes with no steady middle."
+  major-15:
+    keywords: ["attachment", "constraint", "temptation", "habit", "materialism", "shadow"]
+    text: "Bonds of habit, desire or fear that limit freedom, often held more loosely than they seem."
+    by_orientation:
+      upright: "Awareness of what binds: strong attachments, appetites or habits that constrain, with chains looser than they appear."
+      right_tilt: "Attachment on display: desire, appetite or dependency openly driving choices, and the pull of temptation visible to others."
+      left_tilt: "Quiet recognition of a hold long accepted; one begins to question it in private before doing anything about it."
+      reversed: "A hold is recognised and starts to loosen, or is denied so that the bond tightens unnoticed."
+  major-16:
+    keywords: ["upheaval", "disruption", "revelation", "collapse", "sudden change", "liberation"]
+    text: "Sudden upheaval that brings down what was unsound, exposing the truth and clearing space."
+    by_orientation:
+      upright: "A sudden shake-up topples a structure built on weak ground; the shock is jarring and also reveals what is real."
+      right_tilt: "Upheaval breaking into the open: a visible disruption or sharp realisation that others notice and must respond to."
+      left_tilt: "Pressure builds out of sight; foundations feel shaky in private, and the shock is absorbed inwardly before it shows."
+      reversed: "Avoiding a needed collapse, or a drawn-out crisis; cracks are patched over, or disruption comes from within and lingers."
+  major-17:
+    keywords: ["hope", "renewal", "inspiration", "serenity", "healing", "faith"]
+    text: "Quiet hope and renewal after hardship, a calm sense of being guided and restored."
+    by_orientation:
+      upright: "A gentle return of hope; after strain comes calm, openness and trust that things can be refreshed."
+      right_tilt: "Hope shared outwardly: inspiring others, giving freely and showing a visible sense of renewal and purpose."
+      left_tilt: "Hope flickers privately; faith feels fragile, and the quiet wish for renewal is doubted alone rather than shared."
+      reversed: "Hope worn thin: discouragement, cynicism or faith that has dimmed, or hope held with no step taken toward it."
+  major-18:
+    keywords: ["illusion", "intuition", "uncertainty", "dreams", "fear", "the unconscious"]
+    text: "A half-lit path where perception is unclear, feelings run deep and not everything is as it seems."
+    by_orientation:
+      upright: "Things are not fully clear; dreams, moods and instinct guide a path through uncertainty, and the unseen deserves patience."
+      right_tilt: "Hidden feelings and uncertainty rising to the surface: strong moods, vivid dreams and ambiguity others can sense."
+      left_tilt: "Doubt and worry circulate privately; dreams and half-formed fears are turned over alone, with little clarity yet."
+      reversed: "Fear and illusion out of proportion: anxiety, self-deception or misreading, or confusion beginning to clear as the hidden is named."
+  major-19:
+    keywords: ["joy", "vitality", "clarity", "success", "warmth", "confidence"]
+    text: "Open, warm brightness: clarity, vitality and simple joy in being seen as one is."
+    by_orientation:
+      upright: "Light falls clearly; things are plain, energy is high and there is room for honest enjoyment and confidence."
+      right_tilt: "Joy radiating outward: openness, celebration and warmth that others can feel and share."
+      left_tilt: "Warmth held back; contentment is quiet and private, or a clouded mood keeps the light from reaching others."
+      reversed: "Dimmed or overbright: passing gloom, joy that cannot land, or the glare of overconfidence and unrealistic optimism."
+  major-20:
+    keywords: ["reckoning", "awakening", "calling", "reflection", "renewal", "forgiveness"]
+    text: "A clear call to review the past honestly and answer to a deeper sense of purpose."
+    by_orientation:
+      upright: "A moment of reckoning and awakening; looking back honestly allows forgiveness, and a calling is heard and understood."
+      right_tilt: "The call is answered openly: a decision announced, a new role taken up and a past chapter faced in public."
+      left_tilt: "The call is heard but kept private; self-assessment goes round quietly and no answer is given yet."
+      reversed: "Harsh self-criticism or ignoring the call; the review stalls in blame, or the past is never honestly weighed."
+  major-21:
+    keywords: ["completion", "wholeness", "integration", "fulfilment", "achievement", "belonging"]
+    text: "A cycle brought to completion, with the parts of a journey drawn together into a whole."
+    by_orientation:
+      upright: "Things come together; a long effort reaches completion, and there is a sense of wholeness, integration and belonging."
+      right_tilt: "Completion made visible: achievements recognised, a chapter celebrated and the reach widening toward the wider world."
+      left_tilt: "Satisfaction held in private; near-completion is weighed inwardly, and a last piece feels missing before the cycle can close."
+      reversed: "Loose ends or an unfinished cycle; closure delayed, a final step avoided, or a finish that feels hollow."
+  wands-01:
+    keywords: ["spark", "initiative", "new drive", "potential", "enthusiasm"]
+    text: "A fresh surge of will and creative energy, not yet shaped into a plan."
+    by_orientation:
+      upright: "A raw spark of motivation arrives, full of promise and asking to be used."
+      right_tilt: "The spark is acted on: a first step is taken and your enthusiasm becomes visible to others."
+      left_tilt: "An idea glows quietly in private, still being turned over before you decide to act on it."
+      reversed: "The spark fizzles or is smothered; energy scatters, stalls, or is lost to doubt before it takes hold."
+  wands-02:
+    keywords: ["planning", "decision", "horizon", "ambition", "foresight"]
+    text: "Standing at the edge of the familiar, weighing which direction your ambition should take."
+    by_orientation:
+      upright: "You hold the world in your hands and choose a direction with clear-eyed ambition."
+      right_tilt: "Plans are set in motion; you share your vision and begin stepping beyond what you know."
+      left_tilt: "You weigh your options privately, reluctant to leave a comfortable place just yet."
+      reversed: "Fear of the unknown or indecision keeps you circling; plans stay on paper or ambition shrinks to what feels safe."
+  wands-03:
+    keywords: ["expansion", "foresight", "progress", "perspective", "patience"]
+    text: "Early efforts are underway, and you watch what you set in motion travel further."
+    by_orientation:
+      upright: "Your plans are launched and you look on from a high vantage point with patient confidence."
+      right_tilt: "Your efforts reach outward as partnerships, offers, or projects extend beyond your immediate circle."
+      left_tilt: "You wait quietly for results, reflecting on what the venture has taught you so far."
+      reversed: "Delays, poor timing, or narrow vision leave efforts stalled, or returns are expected before they have had time to arrive."
+  wands-04:
+    keywords: ["celebration", "stability", "harmony", "milestone", "belonging"]
+    text: "A settled moment of joy that marks a milestone and the shared ground beneath it."
+    by_orientation:
+      upright: "A milestone is reached with relief and gladness, resting on a secure and welcoming foundation."
+      right_tilt: "Celebration spills outward as gatherings, announcements, and shared pride that others can see and join."
+      left_tilt: "A quiet contentment at home, valuing what has been built without needing an audience."
+      reversed: "The foundation feels shaky or the celebration rings hollow; belonging is uneasy, or comfort has hardened into complacency."
+  wands-05:
+    keywords: ["conflict", "competition", "friction", "rivalry", "tension"]
+    text: "Many wills push at once, producing friction that can sharpen or exhaust."
+    by_orientation:
+      upright: "Competing ideas and egos jostle for room, a lively contest that tests everyone's resolve."
+      right_tilt: "The clash is openly staged as debate, rivalry, or spirited challenge where every position is visible."
+      left_tilt: "The friction is felt inwardly as private tension, second thoughts, or an argument rehearsed but never voiced."
+      reversed: "Conflict turns petty and drags on without purpose, or tension is avoided and buried until it festers."
+  wands-06:
+    keywords: ["victory", "recognition", "confidence", "pride", "success"]
+    text: "Recognition after effort, with the confidence that comes from being seen to succeed."
+    by_orientation:
+      upright: "Hard work is acknowledged, and you carry the win with earned confidence."
+      right_tilt: "Recognition arrives in public; your achievement is noticed and others offer praise and support."
+      left_tilt: "You take quiet satisfaction in your progress, not needing applause, perhaps unsure the win is fully yours."
+      reversed: "Pride swells into ego, or recognition never comes; success feels hollow, or you fear a fall from favour."
+  wands-07:
+    keywords: ["defence", "perseverance", "courage", "conviction", "standing ground"]
+    text: "Holding your ground for something you believe in, even when the odds feel uneven."
+    by_orientation:
+      upright: "You defend your position with conviction, steady under pressure from every side."
+      right_tilt: "You speak up and stand visibly for your view, meeting challengers directly."
+      left_tilt: "You hold your stance quietly, guarding your energy and conviction while others press on."
+      reversed: "Defensiveness or exhaustion takes over; you either fight every challenge or yield before your view has been heard."
+  wands-08:
+    keywords: ["speed", "momentum", "movement", "news", "alignment"]
+    text: "Once things begin they move quickly, bringing momentum, news, and a sense of alignment."
+    by_orientation:
+      upright: "Momentum builds and obstacles clear; action and message travel fast toward their goal."
+      right_tilt: "Developments arrive in the open as swift communication, travel, and visible progress."
+      left_tilt: "Momentum gathers beneath the surface; you sense things speeding up and prepare before moving."
+      reversed: "Haste, crossed signals, or stalled movement; things rush without direction or hang in the air without arriving."
+  wands-09:
+    keywords: ["resilience", "endurance", "caution", "wariness", "persistence"]
+    text: "Worn but still standing, drawing on stamina and hard-earned caution near the end of a long effort."
+    by_orientation:
+      upright: "Battered yet unbroken, you gather your last reserves to see the effort through."
+      right_tilt: "You show your resilience openly, carrying on in plain view and letting others see your stamina."
+      left_tilt: "You retreat to rest and recover, guarded, taking stock of what past struggles have taught you."
+      reversed: "Exhaustion or distrust takes over; you push past your limits without help, or give up just short of the end."
+  wands-10:
+    keywords: ["burden", "overextension", "responsibility", "strain", "commitment"]
+    text: "Carrying more than is sustainable, close to the end of a heavy responsibility."
+    by_orientation:
+      upright: "A heavy load of commitments is borne with effort, the end near but the strain real."
+      right_tilt: "The weight is evident; you push on in plain sight, and others can see how much you carry."
+      left_tilt: "You feel the weight privately, quietly wondering what could be set down."
+      reversed: "The load is dropped, handed on, or collapses; or every burden is held tighter because letting go feels impossible."
+  wands-page:
+    keywords: ["curiosity", "enthusiasm", "exploration", "discovery", "fresh start"]
+    text: "An eager, curious approach to new interests, with more spark than experience."
+    by_orientation:
+      upright: "Open, excited curiosity: you try something new for the joy of discovering what you can do."
+      right_tilt: "Your enthusiasm shows as you share fresh ideas, take bold first steps, and invite others along."
+      left_tilt: "A new interest is nursed quietly, explored in private before you feel ready to show it."
+      reversed: "Restless dabbling, impatience, or discouragement; enthusiasm flares and fades, or self-doubt shuts curiosity down."
+  wands-knight:
+    keywords: ["passion", "adventure", "boldness", "momentum", "impulsiveness"]
+    text: "A bold, fast-moving approach that chases a vision with passion, charm, and little patience."
+    by_orientation:
+      upright: "Passion in motion: you pursue a goal with daring, energy, and a hunger for adventure."
+      right_tilt: "Your drive charges visibly forward, inspiring others, taking risks, and making an entrance."
+      left_tilt: "The urge to charge ahead is held back and smoulders while you ask where it is really heading."
+      reversed: "Recklessness, burnout, or scattered effort; you rush ahead without direction, or lose heart and stall at the start."
+  wands-queen:
+    keywords: ["confidence", "warmth", "vitality", "charisma", "determination"]
+    text: "Self-assured warmth and creative vitality that draw others in through authenticity."
+    by_orientation:
+      upright: "You are at ease in your own power, radiating warmth and drawing others toward your enthusiasm."
+      right_tilt: "Your confidence shines in public as you lead with charisma, encourage others, and make things happen around you."
+      left_tilt: "Your inner fire is tended privately as you gather self-assurance and recharge before stepping into view."
+      reversed: "Confidence tips into domineering or drains into insecurity; warmth turns possessive, or the fire dims."
+  wands-king:
+    keywords: ["vision", "leadership", "authority", "inspiration", "mastery"]
+    text: "Mature, visionary leadership that turns passion into purposeful and lasting direction."
+    by_orientation:
+      upright: "A seasoned leader with a clear vision, steering energy and people toward a shared aim."
+      right_tilt: "Authority is exercised in view as you set direction, rally others, and put the vision into action."
+      left_tilt: "Leadership works through reflection; you refine your vision privately before asking others to follow it."
+      reversed: "Authority becomes domineering, impatient, or ineffective; vision is pressed on others, or lost altogether."
+  cups-01:
+    keywords: ["new feeling", "openness", "love", "compassion", "inspiration"]
+    text: "A fresh wellspring of feeling and openness, offered before it is fully understood."
+    by_orientation:
+      upright: "The heart opens to something new, a gift of feeling, kindness, or inspiration that flows freely."
+      right_tilt: "New feeling pours outward as you express affection or creativity openly and others receive it."
+      left_tilt: "A tender stirring is felt privately, a feeling you hold close while it settles."
+      reversed: "Feelings are blocked, spilled carelessly, or numbed; the heart closes, or an offer of connection goes unreceived."
+  cups-02:
+    keywords: ["partnership", "mutual respect", "connection", "attraction", "balance"]
+    text: "Two sides meeting in mutual regard, with give and take in balance."
+    by_orientation:
+      upright: "A balanced connection in which both sides recognise and honour each other."
+      right_tilt: "The bond is expressed in the open through promises, gestures, or agreements others can witness."
+      left_tilt: "The connection is felt deeply but kept quiet, still being understood by those within it."
+      reversed: "The balance tips; one side gives too much, communication breaks down, or the bond strains and drifts."
+  cups-03:
+    keywords: ["friendship", "celebration", "community", "joy", "support"]
+    text: "Shared joy among companions, where good feeling grows by being passed around."
+    by_orientation:
+      upright: "Warm companionship and shared celebration, with support freely given and received."
+      right_tilt: "You gather, toast, and join in: community life that is lively, visible, and welcoming."
+      left_tilt: "Appreciation for your friends is felt privately, or you savour a gathering from its edge."
+      reversed: "Indulgence, gossip, or cliques sour the gathering, or isolation leaves you outside the circle."
+  cups-04:
+    keywords: ["apathy", "contemplation", "discontent", "reappraisal", "withdrawal"]
+    text: "Turning inward with a sense of dissatisfaction, so that fresh offers go unnoticed."
+    by_orientation:
+      upright: "Absorbed in your own thoughts, you feel unmoved by what is on offer and unsure what you want."
+      right_tilt: "Your boredom or discontent shows; you decline offers, step back, and let others see your reservations."
+      left_tilt: "Deep contemplation: you turn inward, weighing what is missing and what you truly want."
+      reversed: "Either the fog lifts and you notice what has been offered, or numbness deepens into sullen disengagement."
+  cups-05:
+    keywords: ["grief", "loss", "regret", "disappointment", "acceptance"]
+    text: "Mourning what has spilled, while something still remains to be seen."
+    by_orientation:
+      upright: "Disappointment and grief are real; you mourn what is lost while some things still stand."
+      right_tilt: "Sorrow is expressed through tears, talk, or mourning shared with others, and begins to be worked through."
+      left_tilt: "Grief is carried privately and turned over quietly as you slowly come to terms with the loss."
+      reversed: "Grief is buried and left unprocessed, or you stay so fixed on what was lost that nothing else registers."
+  cups-06:
+    keywords: ["nostalgia", "memory", "innocence", "kindness", "reunion"]
+    text: "Sweet memory and simple kindness, drawing comfort from the past."
+    by_orientation:
+      upright: "Fond memories and gentle generosity bring a feeling of safety and innocence."
+      right_tilt: "The past turns up in the present through reunions, gifts, and old friends reached out to in person."
+      left_tilt: "You revisit memories privately, feeling tenderness and perhaps longing for what has gone."
+      reversed: "Nostalgia traps you in what used to be, or a rosy memory meets a harder truth."
+  cups-07:
+    keywords: ["illusion", "fantasy", "choices", "daydreams", "temptation"]
+    text: "A crowd of tempting possibilities, not all of them real or equally worthwhile."
+    by_orientation:
+      upright: "Many appealing options and daydreams crowd in, and it is hard to tell which are real."
+      right_tilt: "You voice your wishes and tour the options aloud, sampling many possibilities in the open."
+      left_tilt: "Fantasies swirl privately; you imagine many futures without committing to any of them."
+      reversed: "Wishful thinking runs unchecked, or the fog lifts suddenly and the illusions fall away, leaving a plain decision."
+  cups-08:
+    keywords: ["leaving", "disillusionment", "searching", "letting go", "moving on"]
+    text: "Choosing to walk away from something unfulfilling in search of deeper meaning."
+    by_orientation:
+      upright: "You leave behind what no longer satisfies, seeking something with more depth or meaning."
+      right_tilt: "The departure is visible; you step away, make a change, and begin the search in earnest."
+      left_tilt: "The decision to leave forms quietly; you disengage inwardly long before anything changes outside."
+      reversed: "You linger where you are unfulfilled, or drift away without purpose, running from something rather than toward it."
+  cups-09:
+    keywords: ["contentment", "satisfaction", "wishes", "gratitude", "pleasure"]
+    text: "Satisfaction in what you have, and a sense that a wish has been granted."
+    by_orientation:
+      upright: "Deep contentment and gratitude: you enjoy what you have worked for and feel truly satisfied."
+      right_tilt: "Your satisfaction is plain to see as you enjoy abundance openly and share the good fortune."
+      left_tilt: "You savour fulfilment privately, taking a quiet inventory of what you already have."
+      reversed: "Satisfaction tips into excess or smugness, or the wish comes true and still feels empty."
+  cups-10:
+    keywords: ["harmony", "family", "fulfilment", "belonging", "shared happiness"]
+    text: "Lasting emotional fulfilment found in belonging and shared happiness."
+    by_orientation:
+      upright: "Harmony in home and heart: deep connections, shared joy, and a feeling that you belong."
+      right_tilt: "Joy is shared openly with loved ones as togetherness is celebrated and appreciation is shown in public."
+      left_tilt: "A calm sense of belonging is felt inwardly, perhaps with a longing for the closeness you picture."
+      reversed: "The ideal picture cracks; family or group tensions, mismatched expectations, or pressure to look perfectly happy."
+  cups-page:
+    keywords: ["sensitivity", "imagination", "curiosity", "tenderness", "messages"]
+    text: "A gentle, imaginative openness to feeling, curious about what the heart might say."
+    by_orientation:
+      upright: "Tender curiosity: you meet feelings and intuitions with wonder and a willingness to be moved."
+      right_tilt: "You share a heartfelt message or creative idea, offering sincerity and charm to those around you."
+      left_tilt: "Daydreams and soft impressions are kept close, as your sensitivity takes in more than you show."
+      reversed: "Oversensitivity, moodiness, or naivety; feelings are dismissed as silly, or imagination escapes into fantasy."
+  cups-knight:
+    keywords: ["romance", "idealism", "charm", "invitation", "imagination"]
+    text: "A romantic, idealistic approach that follows the heart, offering feeling with grace and a dream attached."
+    by_orientation:
+      upright: "You follow your heart with grace and idealism, offering sincere feeling and a dream worth chasing."
+      right_tilt: "Romance and creativity are on display through invitations, gestures, and proposals offered with charm."
+      left_tilt: "The dreamer withdraws to imagine, rehearsing the grand gesture and weighing what the heart truly wants."
+      reversed: "Moodiness, unrealistic expectations, or charm without substance; promises outrun follow-through, or the dream sours."
+  cups-queen:
+    keywords: ["compassion", "intuition", "emotional depth", "empathy", "nurturing"]
+    text: "Deep, steady empathy that listens inwardly as well as outwardly, holding feelings with care."
+    by_orientation:
+      upright: "You attend to feelings, your own and others', with calm compassion and trusted intuition."
+      right_tilt: "Your caring is visible as you comfort, listen, and make room for others to feel safe."
+      left_tilt: "You process feeling alone first, letting intuition settle before you offer comfort or answers."
+      reversed: "Emotions overwhelm or are shut down; empathy turns into absorbing everyone's moods, self-neglect, or cold distance."
+  cups-king:
+    keywords: ["emotional balance", "diplomacy", "wisdom", "composure", "generosity"]
+    text: "Mature command of feeling, offering calm guidance without being ruled by its tides."
+    by_orientation:
+      upright: "Composed and generous, you hold deep feelings steady while supporting others with wisdom."
+      right_tilt: "Your composure is felt in the room as you mediate, counsel, and steady others through emotional waters."
+      left_tilt: "You keep your emotions in check privately, reflecting on them before choosing how to respond."
+      reversed: "Control becomes suppression or manipulation; feelings leak out sideways, or composure cracks into moodiness."
+  swords-01:
+    keywords: ["clarity", "truth", "breakthrough", "new idea", "decision"]
+    text: "A clear thought or honest truth arrives and cuts through confusion."
+    by_orientation:
+      upright: "Sharp, uncluttered clarity; the mind sees plainly what is true and what needs saying."
+      right_tilt: "A new idea or plain truth is spoken aloud and begins to shape how others see things."
+      left_tilt: "An insight is still forming privately; it is being turned over before it is voiced."
+      reversed: "Thinking turns muddy or harsh; words cut without purpose, or clarity is avoided altogether."
+  swords-02:
+    keywords: ["stalemate", "indecision", "balance", "guardedness", "avoidance"]
+    text: "A choice is held in suspension while the mind declines to look at one side of it."
+    by_orientation:
+      upright: "A standoff between equal options; calm is kept by not choosing yet and not looking too closely."
+      right_tilt: "The hesitation shows; others sense the pause, and the decision is starting to press for an answer."
+      left_tilt: "The mind quietly weighs both sides behind a guarded face, not yet ready to name a preference."
+      reversed: "Avoidance hardens into paralysis, or the deadlock breaks suddenly and without careful thought."
+  swords-03:
+    keywords: ["heartbreak", "grief", "sorrow", "painful truth", "hurt"]
+    text: "The sharp ache of a painful truth or loss that pierces the heart."
+    by_orientation:
+      upright: "Sorrow is felt directly; a painful truth has landed, and the hurt is real and allowed to be there."
+      right_tilt: "Grief is out in the open, shared through tears, words or visible distress."
+      left_tilt: "The hurt is carried quietly inside, felt in private and slowly absorbed."
+      reversed: "Pain is pushed down or replayed again and again, so mending is delayed and the wound stays tender."
+  swords-04:
+    keywords: ["rest", "recovery", "retreat", "stillness", "recuperation"]
+    text: "A pause of stillness that lets a tired mind recover."
+    by_orientation:
+      upright: "Deliberate rest; the mind is allowed to go quiet so that strength can return."
+      right_tilt: "Rest is being chosen openly; others are told a pause is needed and limits are set."
+      left_tilt: "A deep inner retreat; thoughts settle and mend slowly, out of sight."
+      reversed: "Rest is refused and exhaustion builds, or stillness turns into stagnation and withdrawal from life."
+  swords-05:
+    keywords: ["conflict", "hollow victory", "defeat", "tension", "pride"]
+    text: "A conflict where winning costs something, leaving tension and uneasy feelings behind."
+    by_orientation:
+      upright: "A contest has a winner, yet the victory feels thin; trust and goodwill were spent to get it."
+      right_tilt: "Open argument or competition is playing out, with sharp words and one-upmanship visible to others."
+      left_tilt: "The aftermath of a quarrel is mulled over alone, with regret or resentment simmering unspoken."
+      reversed: "A fight is finally dropped, or it festers as an old grudge that neither side is willing to release."
+  swords-06:
+    keywords: ["transition", "moving on", "passage", "calmer waters", "recovery"]
+    text: "A quiet passage away from trouble toward calmer ground, carrying some weight along."
+    by_orientation:
+      upright: "Leaving a hard situation behind; the journey is gentle, though some worries travel along."
+      right_tilt: "The move is under way and visible: plans made, steps taken, others aware that change is happening."
+      left_tilt: "The inner crossing comes first; letting go happens in thought and feeling before any outward step."
+      reversed: "Stuck at the shore and unable to leave, or fleeing so fast that troubles are carried along unexamined."
+  swords-07:
+    keywords: ["stealth", "strategy", "evasion", "secrecy", "cunning"]
+    text: "Acting alone and quietly, relying on cleverness or concealment rather than openness."
+    by_orientation:
+      upright: "A discreet, resourceful approach; things are done by quiet cunning rather than direct confrontation."
+      right_tilt: "A plan is being put into motion, with careful moves made to avoid notice."
+      left_tilt: "Secrets or doubts are kept close while the mind rehearses what to hide and what to risk."
+      reversed: "Concealment unravels, or the weight of being found out presses hard; the cleverness works against itself."
+  swords-08:
+    keywords: ["restriction", "feeling trapped", "self-limiting beliefs", "fear", "confusion"]
+    text: "A sense of being boxed in, often by beliefs more than by actual walls."
+    by_orientation:
+      upright: "Feeling trapped and blindfolded; the limits seem solid, though many are made of fear and habit."
+      right_tilt: "The restriction is voiced and shows in behaviour; someone is testing the edges and asking for help."
+      left_tilt: "Alone with the feeling of being stuck, the mind loops around its fears without finding a way out."
+      reversed: "The bindings begin to loosen and a way out comes into view, or helplessness hardens into shutdown."
+  swords-09:
+    keywords: ["anxiety", "worry", "sleepless nights", "dread", "overwhelm"]
+    text: "Night-time worry that magnifies fears and weighs heavily on the mind."
+    by_orientation:
+      upright: "Anxious thoughts loop in the small hours; the dread feels bigger than the facts that feed it."
+      right_tilt: "Worry spills outward as restlessness, tiredness or a need to talk it through with someone."
+      left_tilt: "Fears are held silently and kept from others, so the worry feels isolated and heavier."
+      reversed: "Worry grows out of all proportion to the facts, or the mind goes numb to avoid feeling it."
+  swords-10:
+    keywords: ["ending", "exhaustion", "rock bottom", "release", "collapse"]
+    text: "A painful ending that has run its full course, leaving only the chance to begin again."
+    by_orientation:
+      upright: "Everything has gone as far as it can; the overwhelm is total, and so is the sense of an ending."
+      right_tilt: "The ending is acknowledged openly; losses are named and the first steps away from the wreckage are taken."
+      left_tilt: "The weight of it all is absorbed in silence; exhaustion is deep and recovery has barely begun."
+      reversed: "An ending is resisted or drawn out; the collapse is replayed rather than allowed to be finished."
+  swords-page:
+    keywords: ["curiosity", "vigilance", "learning", "questions", "mental energy"]
+    text: "An eager, watchful mind that asks questions and wants to understand before acting."
+    by_orientation:
+      upright: "Bright curiosity and alertness; the mind is keen to learn, ask and test ideas."
+      right_tilt: "Questions are asked aloud and new ideas tried out, with an enthusiasm others can see."
+      left_tilt: "Quiet observation and study; much is being noticed and taken in before anything is said."
+      reversed: "Chatter without substance, sharp remarks, or scattered attention that never settles on one thing."
+  swords-knight:
+    keywords: ["drive", "speed", "ambition", "directness", "haste"]
+    text: "A fast, forceful pursuit of an idea or goal, driven by conviction."
+    by_orientation:
+      upright: "Charging toward a goal with sharp focus and conviction; thought moves quickly into action."
+      right_tilt: "Bold words and swift moves; the push is plain to see and others feel its pace."
+      left_tilt: "The urge to charge ahead is held back and rehearsed, with energy building under restraint."
+      reversed: "Haste turns reckless or blunt and runs past other people's views, or momentum stalls in scattered indecision."
+  swords-queen:
+    keywords: ["discernment", "honesty", "independence", "clear boundaries", "experience"]
+    text: "A mature, honest intelligence that sees clearly, speaks plainly and keeps firm boundaries."
+    by_orientation:
+      upright: "Clear-eyed and direct; experience, including past hurt, has become discernment and straightforward speech."
+      right_tilt: "Honest views are shared out loud, with clear limits that others can recognise and respect."
+      left_tilt: "Judgement is exercised privately, through careful observation and a guarded reserve."
+      reversed: "Clarity hardens into coldness or sharp criticism, or defensiveness walls off honest contact."
+  swords-king:
+    keywords: ["authority", "reason", "fairness", "strategy", "intellectual mastery"]
+    text: "Command of thought: reasoned judgement, firm standards and fair-minded authority."
+    by_orientation:
+      upright: "Decisions rest on logic, principle and clear standards; thought is organised and the verdict fair."
+      right_tilt: "Judgement is declared and acted upon; reasoned leadership is visible and sets the terms."
+      left_tilt: "Deliberation is held inwardly; the evidence is weighed carefully before any verdict is voiced."
+      reversed: "Reason turns rigid or cold, with logic used as a weapon, or judgement clouds and authority loses its footing."
+  pentacles-01:
+    keywords: ["opportunity", "seed", "prosperity", "grounding", "new beginning"]
+    text: "A tangible new opening, a seed of practical or material growth."
+    by_orientation:
+      upright: "A solid, real opportunity appears; something practical can be planted and, with care, grown."
+      right_tilt: "The opening is taken up and made visible: a first step into work, resources or a venture."
+      left_tilt: "A hopeful possibility is considered quietly while the groundwork is thought through."
+      reversed: "An opening is overlooked or rushed, and the seed fails to take root."
+  pentacles-02:
+    keywords: ["balance", "juggling", "adaptability", "priorities", "flexibility"]
+    text: "Keeping two demands in motion at once and adjusting as conditions shift."
+    by_orientation:
+      upright: "A light, steady balancing act; priorities shift and the rhythm holds by staying flexible."
+      right_tilt: "Multitasking in full view; the juggling shows, and others see how many things are being handled."
+      left_tilt: "The balancing happens in the background, with private calculation of what can be kept going."
+      reversed: "Too many balls in the air, a dropped commitment, or a refusal to adjust that leaves things off balance."
+  pentacles-03:
+    keywords: ["teamwork", "craft", "collaboration", "skill", "building"]
+    text: "Skilled people shaping something together, each contributing a part to a shared build."
+    by_orientation:
+      upright: "Collaboration grounded in skill; each person's craft is recognised and the work gains shape."
+      right_tilt: "Work is shared and shown: plans reviewed with others and a team effort taking visible form."
+      left_tilt: "Quiet craftsmanship; skill is refined alone, with attention to detail before anything is shown."
+      reversed: "Poor coordination, ignored feedback or sloppy work; the parts do not fit, or one person carries it all."
+  pentacles-04:
+    keywords: ["security", "holding on", "control", "saving", "stability"]
+    text: "Holding firmly to what is owned, a security that can slide into rigidity."
+    by_orientation:
+      upright: "A wish for safety and stability; resources are guarded and a firm grip keeps things in place."
+      right_tilt: "Protectiveness is visible: boundaries around money, space or possessions are clearly drawn and defended."
+      left_tilt: "Worry about loss is kept private; holding on is a quiet habit rather than a declared stance."
+      reversed: "The grip tightens into hoarding or fear of any loss, or swings the other way into careless letting go."
+  pentacles-05:
+    keywords: ["hardship", "scarcity", "isolation", "worry", "asking for help"]
+    text: "Feeling out in the cold, with scarcity and worry shadowing a hard stretch."
+    by_orientation:
+      upright: "A lean, difficult time; feeling left out or without enough, while help may be nearer than it looks."
+      right_tilt: "The hardship is shown and spoken of, and a request for help or a step toward shelter is made."
+      left_tilt: "Struggle is carried in silence, with pride or embarrassment keeping it from those who could help."
+      reversed: "Hardship lingers through a refusal to seek aid, or it starts to ease as support is finally accepted."
+  pentacles-06:
+    keywords: ["generosity", "giving and receiving", "fairness", "sharing", "balance"]
+    text: "Resources moving between people, with giving and receiving held in fair measure."
+    by_orientation:
+      upright: "A fair exchange; generosity flows and is accepted, and each side has a clear sense of what is owed."
+      right_tilt: "Giving or receiving happens in plain view: shared resources, gifts, support offered and taken."
+      left_tilt: "Quiet thought about what is owed, what can be spared and what is needed in return."
+      reversed: "Giving with strings attached, uneven exchange, or dependency; the scales tilt and one side feels the weight."
+  pentacles-07:
+    keywords: ["patience", "assessment", "long-term growth", "waiting", "reflection"]
+    text: "A pause to look over slow-growing work and judge whether the effort fits the aim."
+    by_orientation:
+      upright: "Patient waiting beside a growing crop; effort has been made and now it needs time and a steady eye."
+      right_tilt: "Progress is reviewed openly, results are measured and next steps are discussed with others."
+      left_tilt: "A private stock-take; doubts about whether the effort is worthwhile are weighed in quiet."
+      reversed: "Impatience with slow results, effort poured into the wrong plot, or an urge to abandon work still growing."
+  pentacles-08:
+    keywords: ["diligence", "mastery", "practice", "craftsmanship", "focus"]
+    text: "Steady, repeated effort that builds skill through attention to detail."
+    by_orientation:
+      upright: "Absorbed in the work; careful repetition sharpens skill, and quality matters more than speed."
+      right_tilt: "Dedication shows in the output; the craft is practised, produced and offered to the world."
+      left_tilt: "Deep, solitary concentration; learning happens in private hours of patient practice."
+      reversed: "Perfectionism, dull routine or cut corners; the work loses meaning or stalls in endless polishing."
+  pentacles-09:
+    keywords: ["self-reliance", "comfort", "refinement", "independence", "reward"]
+    text: "Enjoying the comfort and independence earned through one's own sustained effort."
+    by_orientation:
+      upright: "Quiet abundance in a well-tended life; self-sufficiency and poise are enjoyed without needing an audience."
+      right_tilt: "Success is on show: the fruits of effort are enjoyed and shared, and confidence is easy to see."
+      left_tilt: "Contentment is private; pleasure is taken in solitude, in a garden, a home or a space made for oneself."
+      reversed: "Comfort rests on appearances, or self-reliance becomes isolation; the pleasures feel hollow or oddly insecure."
+  pentacles-10:
+    keywords: ["legacy", "family", "lasting wealth", "tradition", "belonging"]
+    text: "Long-term stability shared across generations: roots, inheritance and a settled sense of belonging."
+    by_orientation:
+      upright: "Lasting foundations; family, community and tradition give a deep sense of security and continuity."
+      right_tilt: "Shared prosperity is on display: gatherings, family ties or established institutions show the stability."
+      left_tilt: "Thoughts turn to what will be passed on; roots and belonging are reflected on privately."
+      reversed: "Stability turns brittle: tension over inheritance or duty, or tradition that weighs more than it supports."
+  pentacles-page:
+    keywords: ["study", "diligence", "curiosity", "practicality", "new skill"]
+    text: "A careful, hands-on beginner learning a practical skill and valuing steady progress."
+    by_orientation:
+      upright: "Earnest and practical; a new skill or goal is studied patiently, one grounded step at a time."
+      right_tilt: "A new project or course is taken up and shown to others, with eager, visible effort."
+      left_tilt: "Quiet study and daydreaming over plans, with ideas still weighed before any commitment."
+      reversed: "Procrastination, impractical dreaming or fading interest; lessons go unapplied, or effort is spread too thin."
+  pentacles-knight:
+    keywords: ["reliability", "persistence", "routine", "thoroughness", "patience"]
+    text: "A steady, methodical approach that advances slowly but carries each task through."
+    by_orientation:
+      upright: "Dependable and thorough; progress is slow by choice, and each step is checked before the next."
+      right_tilt: "Persistence is visible: tasks are completed on schedule and others rely on the follow-through."
+      left_tilt: "A cautious pause; the plan is checked again and again before any step is taken."
+      reversed: "Caution sets into stubborn rigidity or boredom, or reliability gives way to neglect and drift."
+  pentacles-queen:
+    keywords: ["nurturing", "practicality", "home", "resourcefulness", "generosity", "comfort"]
+    text: "Warm practical care that makes a home or enterprise feel secure and generous."
+    by_orientation:
+      upright: "Grounded nurture; resources are used wisely to make people and places comfortable and well supported."
+      right_tilt: "Care shows in action: hospitality, provision and practical help offered openly."
+      left_tilt: "Care is mostly private and unspoken; the home, the body and the resources are quietly tended."
+      reversed: "Care turns into smothering, or the self is neglected through overwork; material worries crowd out warmth."
+  pentacles-king:
+    keywords: ["abundance", "stewardship", "stability", "reliability", "enterprise", "patience"]
+    text: "Mature mastery of the material world: steady provision, sound stewardship and lasting stability."
+    by_orientation:
+      upright: "Secure, generous and prudent; resources are managed with patience, and stability is built to last."
+      right_tilt: "Authority in practical matters is on display: projects are led, resources committed and success made visible."
+      left_tilt: "Plans are studied privately, with careful stewardship happening behind the scenes."
+      reversed: "Security is valued above all, bringing a hunger for control, or wealth is squandered through carelessness."

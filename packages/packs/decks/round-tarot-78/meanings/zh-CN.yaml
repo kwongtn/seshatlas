@@ -1,0 +1,7 @@
+# 简体中文牌义。Simplified Chinese meanings: intentionally empty for now.
+# Card names are in deck.yaml. The English meanings are not machine-translated; until a translation is written (as an overlay),
+# the locale fallback chain shows the English text. See ../ATTRIBUTION.md, "Known gaps".
+schema: seshatlas/meanings/v1
+deck: round-tarot-78
+locale: zh-CN
+cards: {}

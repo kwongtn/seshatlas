@@ -405,6 +405,7 @@ describe('decks, cards and spreads', () => {
       'elder-futhark',
       'petit-lenormand-36',
       'playing-cards-52',
+      'round-tarot-78',
       'rws-1909',
     ]);
     expect(decks).toContainEqual(

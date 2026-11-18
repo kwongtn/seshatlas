@@ -2,7 +2,7 @@
 
 The built-in packs, as committed YAML and images. `decks/rws-1909`, `spreads/*` and `prompts/*` are **generated** by
 `scripts/generate-packs`, and `methods/ziwei-default` and `methods/bazi-default` by `scripts/generate-chart-packs`; do not edit those by hand (a test fails if they drift from the generator). The M5 packs
-(`decks/petit-lenormand-36`, `decks/playing-cards-52`, `decks/elder-futhark`, `methods/iching`) are **hand-maintained
+(`decks/petit-lenormand-36`, `decks/playing-cards-52`, `decks/elder-futhark`, `methods/iching`) and `decks/round-tarot-78` are **hand-maintained
 data**: edit the YAML directly. Personal changes belong in overlay packs (SPEC 6.4).
 
 | Pack | Kind | Version | Licence | Notes |
@@ -18,6 +18,7 @@ data**: edit the YAML directly. Personal changes belong in overlay packs (SPEC 6
 | `spreads/grand-tableau-8x4-4` | spread | 1.0.0 | CC0-1.0 | grid 8 × 4 plus four explicit positions `r5c3..r5c6` |
 | `spreads/lenormand-line` | spread | 1.0.0 | CC0-1.0 | 3 to 9 cards in a row |
 | `spreads/iching-cast` | spread | 1.0.0 | CC0-1.0 | no layout |
+| `decks/round-tarot-78` | deck | 1.0.0 | CC0-1.0 | 78 cards for round decks, `en` + `zh-CN` names, RWS keys, **banded orientation** (upright, right tilt, reversed, left tilt, SPEC 7.2), `en` meanings for every card in every band (agent drafts, unreviewed), no images (none found; import your own scans). See its `ATTRIBUTION.md`. |
 | `decks/petit-lenormand-36` | deck | 1.0.0 | CC0-1.0 | 36 cards, `en` + `zh-CN` names, Game of Hope playing-card insets, `en` keyword meanings, orientation none, no images. See its `ATTRIBUTION.md`. |
 | `decks/playing-cards-52` | deck | 1.0.0 | CC0-1.0 | 52 cards + 2 jokers, `en` + `zh-CN` names, orientation none, no images, **no meanings** (on purpose). |
 | `decks/elder-futhark` | deck | 1.0.0 | CC0-1.0 | 24 runes in three aettir + optional blank rune, glyph and sound, nine non-reversible runes, `en` keyword meanings, no images. |

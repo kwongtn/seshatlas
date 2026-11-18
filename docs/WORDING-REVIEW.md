@@ -1025,3 +1025,11 @@ After the owner's decision of 2026-11-12 (life events first-class, rank-only; AD
 - `rectify.cand.events.none` · **English:** No dated event has been entered. Dated events let the windows be ordered by support, a count of the rules of the pack that held. · **简体中文:** 还没有填写带日期的事件。有了带日期的事件，时间窗才能按支持度排序；支持度是规则包中成立的规则数。
 - `rectify.cand.events.link` · **English:** Open Life events · **简体中文:** 打开人生事件
 - `rectify.cand.events.off` · **English:** Soft techniques are off for this case. With them on, dated events let the windows be ordered by support. · **简体中文:** 这个案例没有开启软性技法。开启后，带日期的事件可用来按支持度排序时间窗。
+
+## Round Tarot meanings (2026-11-18)
+
+New built-in deck `packages/packs/decks/round-tarot-78` (banded orientation, SPEC 7.2, no images). Its `meanings/en.yaml` has, for each of the 78 cards, 3 to 6 keywords, one general sentence and one sentence for each band (`upright`, `right_tilt`, `reversed`, `left_tilt`). Every text is an agent draft in original wording, not reviewed.
+
+- Right tilt is written as the card's energy turned outward (emerging, visible) and left tilt as turned inward (private, receding), from the band hints of SPEC 6.3. Is that the reading you want, and are four bands enough (the tilt bands are 150 degrees wide)?
+- `zh-CN`: only names, band labels (正位, 右倾, 逆位, 左倾 from SPEC 6.3) and the deck name and description (圆形塔罗（倾斜读法）) are Chinese. The meanings are English only, as with `rws-1909`.
+- The court cards keep Page, Knight, Queen and King, not the Daughter, Son, Priestess and Shaman of the SPEC 7.2 example, because that naming comes from a published round deck.

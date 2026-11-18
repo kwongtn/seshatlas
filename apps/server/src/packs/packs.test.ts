@@ -66,11 +66,29 @@ describe('catalog', () => {
 
   it('installs the M5 built-in decks and the I Ching method pack at boot', async () => {
     const decks = await c.ok<{ ref: string }[]>(c.get('/api/decks'));
-    for (const ref of ['petit-lenormand-36@1.0.0', 'playing-cards-52@1.0.0', 'elder-futhark@1.0.0'])
+    for (const ref of [
+      'petit-lenormand-36@1.0.0',
+      'playing-cards-52@1.0.0',
+      'elder-futhark@1.0.0',
+      'round-tarot-78@1.0.0',
+    ])
       expect(decks).toContainEqual(expect.objectContaining({ ref }));
     const lenormand = await c.ok<DeckDetail>(c.get('/api/decks/petit-lenormand-36'));
     expect(lenormand.cards).toHaveLength(36);
     expect(lenormand.cards[0]?.image_url).toBeNull(); // no images shipped
+    const round = await c.ok<DeckDetail>(c.get('/api/decks/round-tarot-78'));
+    expect(round.cards).toHaveLength(78);
+    expect(round.cards[0]?.image_url).toBeNull(); // no images shipped
+    // The `right_tilt` band has its own text, different from the upright one.
+    const tilt = await c.ok<ResolvedMeaningView>(
+      c.get('/api/decks/round-tarot-78/meanings/major-00?locales=en&orientation=right_tilt'),
+    );
+    const upright = await c.ok<ResolvedMeaningView>(
+      c.get('/api/decks/round-tarot-78/meanings/major-00?locales=en&orientation=upright'),
+    );
+    expect(tilt.orientation_text_key).toBe('right_tilt');
+    expect(tilt.orientation_text).toBeTruthy();
+    expect(tilt.orientation_text).not.toBe(upright.orientation_text);
     const packs = await c.ok<{ ref: string; kind: string; source: string }[]>(c.get('/api/packs'));
     expect(packs).toContainEqual(
       expect.objectContaining({ ref: 'iching@1.0.0', kind: 'method', source: 'builtin' }),
