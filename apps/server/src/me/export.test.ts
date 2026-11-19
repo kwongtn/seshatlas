@@ -39,7 +39,7 @@ describe('GET /api/me/export', () => {
       /^attachment; filename="[a-z0-9.-]+\.zip"$/,
     );
     const bytes = new Uint8Array(await res.arrayBuffer());
-    expect(Number(res.headers.get('content-length'))).toBe(bytes.byteLength);
+    expect(res.headers.get('content-length')).toBeNull(); // streamed one file at a time: its size is not known up front
     const files = unzipSync(bytes);
     const names = Object.keys(files);
     for (const top of ['index.yaml', 'settings.yaml', 'records.yaml']) expect(names).toContain(top);
@@ -95,7 +95,8 @@ describe('GET /api/me/export', () => {
     ]);
     expect([first.status, second.status].sort()).toEqual([200, 429]);
     expect(other.status).toBe(200);
-    // the slot is free again afterwards
+    // a slot is held until the last byte is sent: read the downloads, then the slot is free again
+    for (const r of [first, second, other]) await r.arrayBuffer();
     expect((await s.client.get('/api/me/export')).status).toBe(200);
   });
 });

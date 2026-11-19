@@ -24,6 +24,7 @@ describe('GET /api/me/export holds at most two zips in memory on the whole insta
     for (const r of res) await r.arrayBuffer();
     const again = await Promise.all(clients.slice(0, 2).map((c) => c.get('/api/me/export')));
     expect(again.map((r) => r.status)).toEqual([200, 200]);
+    for (const r of again) await r.arrayBuffer();
   });
 });
 
