@@ -4,7 +4,7 @@ import { AppError, epochMs, type OpenLoopsQuery } from '@seshatlas/core';
 import { and, asc, eq, gte, isNotNull, isNull, lte, type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { safeEqual } from '../auth/crypto.js';
-import { interpretations, predictions, readings, settings } from '../db/schema.js';
+import { interpretations, predictions, readings, settings, users } from '../db/schema.js';
 import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { acceptedInterpretation, predictionView } from '../readings/views.js';
@@ -111,9 +111,12 @@ const utc = (ms: number) =>
  */
 export function checkinsFeed(req: Req, token: string): Response {
   // scope: feed-token lookup before the user is known; the owner found by it scopes every later read
+  // A disabled account has no live secret: its calendar link answers like an unknown one until it is enabled again (MU.6).
   const rows = req.app.db
     .select({ user_id: settings.user_id, feed: settings.ics_feed_id })
     .from(settings)
+    .innerJoin(users, eq(users.id, settings.user_id))
+    .where(eq(users.status, 'active'))
     .all();
   const owner = rows.find(
     (r) => r.feed !== null && safeEqual(token, icsToken(req.app.secret, r.feed)),

@@ -377,8 +377,15 @@ export function exchangeCode(app: AppContext, x: CodeExchange): TokenResponse {
     // RFC 6749 section 4.1.2 / RFC 9700 section 4.5: a reused code revokes what it produced.
     app.db.transaction((tx) => {
       revokeGrant(app, tx, row.grant_id);
+      // The account whose grant this is sees the event on its own audit page (MU.6): a row with no account is on nobody's.
+      // scope: grant of the authorization code being replayed; the code row is bound to it
+      const owner = tx
+        .select({ user_id: oauthGrants.user_id })
+        .from(oauthGrants)
+        .where(eq(oauthGrants.id, row.grant_id))
+        .get();
       recordAudit(app, tx, {
-        userId: null,
+        userId: owner?.user_id ?? null,
         actor: `oauth:${x.client.id}`,
         action: 'oauth.code_reuse',
         targetType: 'oauth_client',
