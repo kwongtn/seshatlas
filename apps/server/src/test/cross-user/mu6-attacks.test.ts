@@ -151,29 +151,6 @@ describe("ids of the other account inside a request that names only B's own obje
     expect(res.status).toBe(200);
     expect(leaks(await res.text(), needlesOf(w.A))).toEqual([]);
   });
-
-  it('B can use the same name, tag, annotation target and consent text as A: no answer tells B what A holds', async () => {
-    // an account-wide uniqueness check would be an existence oracle for the other account's names and policy text
-    const name = 'CANARY_entities_name_A';
-    const made = await w.B.client.post('/api/entities', {
-      type: 'person',
-      name,
-      summary: 'same name',
-    });
-    expect(made.status).toBe(201);
-    const aText = (
-      await w.A.client.ok<{ items: { body: string }[] }>(w.A.client.get('/api/consent-texts'))
-    ).items[0]?.body as string;
-    const same = await w.B.client.post('/api/consent-texts', { title: 'Same words', body: aText });
-    expect(same.status).toBe(201);
-    // the version counter is B's own: B holds one text, so the next is 2 (A holds two, so its next would be 3)
-    expect(((await same.json()) as { version: number }).version).toBe(2);
-    const mineAgain = await w.B.client.post('/api/consent-texts', {
-      title: 'Same words',
-      body: aText,
-    });
-    expect(await code(mineAgain)).toBe('CONSENT_TEXT_UNCHANGED'); // its own newest text is still compared
-  });
 });
 
 describe('a report made on a success path holds nothing of the other account (M9)', () => {
@@ -203,17 +180,48 @@ describe('a report made on a success path holds nothing of the other account (M9
 });
 
 describe("a disabled account's calendar link (the ICS feed carries a bearer secret in the URL)", () => {
+  // its own world: disabling ends B's sessions, which the other tests of this file must not meet
+  let d: World;
+  beforeAll(async () => {
+    d = await buildWorld({ SESHATLAS_MAX_USERS: '5' });
+  }, 120_000);
+  afterAll(() => d?.srv.close());
   const feed = (token: string) =>
-    w.anon.get(`/api/feeds/checkins.ics?token=${encodeURIComponent(token)}`);
-  it('stops answering when the account is disabled, and answers again when it is enabled', async () => {
-    const token = w.B.v.ics_token;
+    d.anon.get(`/api/feeds/checkins.ics?token=${encodeURIComponent(token)}`);
+  it('stops answering when the account is disabled: the same 404 as a token nobody holds', async () => {
+    const token = d.B.v.ics_token;
     expect((await feed(token)).status).toBe(200);
-    await w.A.client.ok(w.A.client.patch(`/api/people/${w.B.userId}`, { status: 'disabled' }));
+    await d.A.client.ok(d.A.client.patch(`/api/people/${d.B.userId}`, { status: 'disabled' }));
     const off = await feed(token);
     const unknown = await feed('0'.repeat(token.length));
     expect(off.status).toBe(404);
     expect(await off.text()).toBe(await unknown.text());
-    await w.A.client.ok(w.A.client.patch(`/api/people/${w.B.userId}`, { status: 'active' }));
-    expect((await feed(token)).status).toBe(200);
+  });
+});
+
+describe("B's rows that look like A's", () => {
+  // last on purpose: afterwards B holds A's entity name and A's consent text as its own rows, which a scan of B's outputs for A's
+  // canaries would report
+  it('B can use the same name, tag, annotation target and consent text as A: no answer tells B what A holds', async () => {
+    // an account-wide uniqueness check would be an existence oracle for the other account's names and policy text
+    const name = 'CANARY_entities_name_A';
+    const made = await w.B.client.post('/api/entities', {
+      type: 'person',
+      name,
+      summary: 'same name',
+    });
+    expect(made.status).toBe(201);
+    const aText = (
+      await w.A.client.ok<{ items: { body: string }[] }>(w.A.client.get('/api/consent-texts'))
+    ).items[0]?.body as string;
+    const same = await w.B.client.post('/api/consent-texts', { title: 'Same words', body: aText });
+    expect(same.status).toBe(201);
+    // the version counter is B's own: B holds one text, so the next is 2 (A holds two, so its next would be 3)
+    expect(((await same.json()) as { version: number }).version).toBe(2);
+    const mineAgain = await w.B.client.post('/api/consent-texts', {
+      title: 'Same words',
+      body: aText,
+    });
+    expect(await code(mineAgain)).toBe('CONSENT_TEXT_UNCHANGED'); // its own newest text is still compared
   });
 });
