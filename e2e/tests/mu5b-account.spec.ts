@@ -43,9 +43,17 @@ for (const [locale, title, open, typeLabel, passLabel, confirm, lastAdmin] of [
     /Type your username/,
     'Your passphrase',
     'Delete my account',
-    /administrator/i,
+    'There must always be one active administrator.',
   ],
-  ['zh-CN', '你的账户', '删除我的账户', /输入你的用户名/, '你的口令', '删除我的账户', /管理员/],
+  [
+    'zh-CN',
+    '你的账户',
+    '删除我的账户',
+    /输入你的用户名/,
+    '你的口令',
+    '删除我的账户',
+    '必须始终保留一位在用的管理员。',
+  ],
 ] as const) {
   test(`with room for more accounts the section fits 390 px, passes axe, and the last administrator is refused (${locale})`, async ({
     page,
@@ -75,11 +83,17 @@ for (const [locale, title, open, typeLabel, passLabel, confirm, lastAdmin] of [
     )) as string;
     await dialog.getByLabel(typeLabel).fill(username);
     await dialog.getByLabel(passLabel).fill(PASSPHRASE);
+    // The request really goes out, and the real server answers 409 LAST_ADMIN (the static note in the dialog is not the proof).
+    const answer = page.waitForResponse(
+      (r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname === '/api/me',
+    );
     await dialog.getByRole('button', { name: confirm }).click();
-    // The real server refuses: the only administrator stays, and so does everything they hold.
-    await expect(dialog.getByText(lastAdmin).first()).toBeVisible();
+    const res = await answer;
+    expect(res.status()).toBe(409);
+    expect(((await res.json()) as { code: string }).code).toBe('LAST_ADMIN');
+    await expect(dialog.getByText(lastAdmin)).toBeVisible();
     await expect(dialog).toBeVisible();
     const still = await page.evaluate(async () => (await fetch('/api/session')).status);
-    expect(still).toBe(200);
+    expect(still).toBe(200); // still signed in: nothing was erased
   });
 }
