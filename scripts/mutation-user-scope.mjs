@@ -118,6 +118,40 @@ export const MUTATIONS = [
     replace: '    .orderBy(asc(attachments.created_at), asc(attachments.id))',
     catches: MIRROR_TEST,
   },
+  // MU.6b: the by-id helpers of the families the first twelve did not reach (reading by id, the interpretation chain, M9 reports,
+  // rectification cases). Each was also run by hand against the matrix before it was added here.
+  {
+    id: 'reading-by-id',
+    what: 'ownReading() stops comparing the owner',
+    file: `${SERVER}readings/routes.ts`,
+    find: "if (!row || row.user_id !== uid(req) || (live && row.deleted_at !== null))\n    throw notFound('Reading');",
+    replace: "if (!row || (live && row.deleted_at !== null))\n    throw notFound('Reading');",
+    catches: ['GET /api/readings/:id'],
+  },
+  {
+    id: 'interpretation-chain',
+    what: 'liveReadingOf() (the parent check of interpretations, predictions and follow-ups) stops comparing the owner',
+    file: `${SERVER}llm/records.ts`,
+    find: "if (!r || r.user_id !== uid(req) || r.deleted_at !== null) throw notFound('Reading');",
+    replace: "if (!r || r.deleted_at !== null) throw notFound('Reading');",
+    catches: ['PATCH /api/interpretations/:id'],
+  },
+  {
+    id: 'report-by-id',
+    what: 'ownReport() (M9) stops comparing the owner',
+    file: `${SERVER}professional/reports.ts`,
+    find: "if (!row || row.user_id !== userId || row.deleted_at !== null) throw notFound('Report');",
+    replace: "if (!row || row.deleted_at !== null) throw notFound('Report');",
+    catches: ['GET /api/reports/:id'],
+  },
+  {
+    id: 'case-by-id',
+    what: 'ownCase() (rectification cases) looks the case up by id alone',
+    file: `${SERVER}rectify/store.ts`,
+    find: '.where(and(eq(cases.id, id), eq(cases.user_id, uid(req))))',
+    replace: '.where(eq(cases.id, id))',
+    catches: ['GET /api/rectify/cases/:id'],
+  },
 ];
 
 function run(env, outFile) {
