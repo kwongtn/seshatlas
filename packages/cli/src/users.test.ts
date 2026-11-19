@@ -133,7 +133,7 @@ test('disable ends sessions and keeps the data; the last administrator is refuse
 
 test('reset takes the passphrase from a file, ends sessions, and --make-admin is the way back in', async () => {
   const file = join(tmp, 'pass.txt');
-  await writeFile(file, `${NEW_PASS}\n`);
+  await writeFile(file, `${NEW_PASS}\r\n\nsecond line, ignored\n`); // the first line is the passphrase, whatever follows
   const short = join(tmp, 'short.txt');
   await writeFile(short, 'too short\n');
   expect((await ctl('reset', 'bea', '--passphrase-file', short)).code).toBe(2);

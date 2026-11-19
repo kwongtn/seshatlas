@@ -63,7 +63,7 @@ function hidden(question: string): Promise<string> {
 
 /** The new passphrase: from a file, else asked twice on a terminal, else the first line of a pipe. Never from an argument. */
 async function newPassphrase(file: string | undefined): Promise<string> {
-  if (file) return (await readFile(resolve(file), 'utf8')).replace(/\r?\n$/, '');
+  if (file) return (await readFile(resolve(file), 'utf8')).split(/\r?\n/)[0] ?? ''; // the first line, as the help says
   if (process.stdin.isTTY) {
     const first = await hidden('New passphrase (at least 12 characters): ');
     if (first !== (await hidden('Again: '))) throw new Error('the two entries differ');
