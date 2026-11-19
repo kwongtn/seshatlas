@@ -15,8 +15,13 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { activeUserIds, hasAnyUser } from '../auth/accounts.js';
 import { backup, listBackups, pruneBackups } from '../backup/backup.js';
 import type { AppContext } from '../context.js';
-import { auditEvents } from '../db/schema.js';
-import { exportMirror, type MirrorTarget, mirrorTargets } from '../mirror/export.js';
+import { auditEvents, users } from '../db/schema.js';
+import {
+  exportMirror,
+  type MirrorTarget,
+  mirrorFolderOf,
+  mirrorTargets,
+} from '../mirror/export.js';
 import { retentionOf } from '../professional/retention.js';
 import { instanceDoc } from '../settings/instance.js';
 import { instanceTz, userNow } from '../time.js';
@@ -111,9 +116,9 @@ export async function runMirror(
   const actor = trigger === 'schedule' ? 'system' : 'user';
   const slotDetail = slot === undefined ? {} : { slot };
   const root = app.paths.mirror;
-  const failed = (userId: string | null, e: unknown, folder?: string) => {
-    // The folder is the username: neither the log nor the record keeps it.
-    const error = safeError(app, e).replaceAll(folder ?? '\0', '<user>');
+  const failed = (userId: string | null, e: unknown, folders: readonly string[] = []) => {
+    // A folder is a username: neither the log nor the record keeps it.
+    const error = folders.reduce((text, f) => text.replaceAll(f, '<user>'), safeError(app, e));
     app.log.error({ userId, error, trigger }, 'mirror export failed');
     audit(app, {
       userId,
@@ -127,7 +132,15 @@ export async function runMirror(
   try {
     targets = await mirrorTargets(app, root);
   } catch (e) {
-    for (const userId of activeUserIds(app).length ? activeUserIds(app) : [null]) failed(userId, e);
+    // One text for every account: it must hold no account's name, whoever it is about.
+    const folders = app.db
+      .select({ id: users.id, username: users.username })
+      .from(users)
+      .all()
+      .map(mirrorFolderOf)
+      .filter((f) => f.length > 0);
+    for (const userId of activeUserIds(app).length ? activeUserIds(app) : [null])
+      failed(userId, e, folders);
     throw e;
   }
   if (targets.length === 0) return exportMirror(app, root, { actor, trigger, ...slotDetail });
@@ -140,7 +153,7 @@ export async function runMirror(
         await exportMirror(app, t.dir, { userId: t.userId, actor, trigger, ...slotDetail }),
       );
     } catch (e) {
-      failed(t.userId, e, t.dir === root ? undefined : basename(t.dir));
+      failed(t.userId, e, t.dir === root ? [] : [basename(t.dir)]);
       failure ??= e;
     }
   if (failure) throw failure;

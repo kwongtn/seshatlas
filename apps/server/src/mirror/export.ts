@@ -680,11 +680,14 @@ export function mirrorTargets(app: AppContext, root: string): Promise<MirrorTarg
       return active.map((a) => ({ userId: a.id, dir: root }));
     if (flat) {
       const settingsText = await readFile(join(root, 'settings.yaml'), 'utf8').catch(() => null);
-      const ownerId =
-        settingsText === null
-          ? undefined
-          : (fromYaml(settingsText, 'settings.yaml') as { user?: { id?: unknown } } | null)?.user
-              ?.id;
+      let ownerId: unknown;
+      try {
+        ownerId = (
+          fromYaml(settingsText ?? '', 'settings.yaml') as { user?: { id?: unknown } } | null
+        )?.user?.id;
+      } catch {
+        // an unreadable file has no owner we can name: the flat mirror is replaced, never allowed to stop everybody's
+      }
       const owner = accounts.find((a) => a.id === ownerId);
       const old = join(dirname(root), `.${basename(root)}.old-${newId()}`);
       await rename(root, old);

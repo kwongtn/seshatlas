@@ -91,6 +91,16 @@ describe('from the second account on', () => {
     expect((await readdir(root())).filter((n) => n.startsWith('.'))).toEqual([]);
   });
 
+  it('replaces a one-account mirror whose settings.yaml cannot be read instead of stopping everybody', async () => {
+    await seedAccount(s.client, 'A', 1);
+    await runMirror(s.ctx, 'manual');
+    await writeFile(join(root(), 'settings.yaml'), ': : [\n  - {');
+    await s.addUser({ name: 'Bea' });
+    await runMirror(s.ctx, 'manual'); // no owner can be named: the old tree goes, and each person is written afresh
+    expect((await readdir(root())).sort()).toEqual(['ada', 'bea']);
+    expect(await textOf(join(root(), 'ada'))).toContain('CANARY_question_A');
+  });
+
   it('writes each person’s folder with mode 0700 and holds nothing of the other two', async () => {
     const seeds: Record<string, Seeded> = { ada: await seedAccount(s.client, 'A', 1) };
     for (const [name, no] of [
