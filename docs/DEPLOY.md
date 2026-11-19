@@ -251,9 +251,12 @@ they rotate** (`backup_keep`, 7 by default; delete older archives yourself if th
 account also holds stays on disk for that account** (files are stored once per content). An administrator's audit log keeps one
 line with the account's id and counts, never a name.
 
-**When nobody can log in.** `seshatctl` works on the data folder, so it is the way back in. Run it from a checkout against the
-real volume with the container stopped (or restart the container afterwards: the login throttle and computed charts live in its
-memory):
+**When nobody can log in.** `seshatctl` works on the data folder, so it is the way back in. Run it from a checkout of **the same
+version as the image**, as the user that owns the volume (uid 1000), against the real volume with the container stopped (or
+restart the container afterwards: the login throttle and computed charts live in its memory). Opening the folder applies the
+checkout's database migrations and refreshes the built-in packs, so a newer checkout migrates the live database forward (an older
+image may then refuse to start), and running as another user (root) can leave files in `/data` that the container cannot write:
+chown them back if it happens.
 
 ```sh
 seshatctl users list   --data-dir /path/to/data                  # usernames, roles, status, last login
