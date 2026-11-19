@@ -477,14 +477,13 @@ test('disabling signs a member out for good until enabled, removing erases them,
     expect(res.status()).toBe(409);
     expect(((await res.json()) as { code: string }).code).toBe('LAST_ADMIN');
   }
-  expect(
-    (
-      await diary.raw('DELETE', `/api/people/${me}`, {
-        passphrase: PASSPHRASE,
-        confirm: ADA_USERNAME,
-      })
-    ).ok(),
-  ).toBe(false);
+  // Removing needs a disabled account, and the last administrator can never be disabled: the first guard is the one that answers.
+  const removal = await diary.raw('DELETE', `/api/people/${me}`, {
+    passphrase: PASSPHRASE,
+    confirm: ADA_USERNAME,
+  });
+  expect(removal.status()).toBe(422);
+  expect(((await removal.json()) as { code: string }).code).toBe('VALIDATION_FAILED');
   expect((await people(diary)).items).toMatchObject([
     { username: ADA_USERNAME, role: 'admin', status: 'active' },
   ]);
