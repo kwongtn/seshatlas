@@ -14,6 +14,12 @@ export const REDACT_PATHS = [
   '*.csrf_token',
   '*.cookie',
   '*.contact',
+  // MU (ADR-0116, T17): invitation and reset tokens, and the names of people; a log line carries the account id only
+  '*.invite',
+  '*.reset_token',
+  '*.username',
+  '*.display_name',
+  '*.current',
   '*.body',
   'body',
 ];

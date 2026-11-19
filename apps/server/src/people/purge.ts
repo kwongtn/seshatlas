@@ -3,8 +3,7 @@
 // row needs, the account's mirror folder and the WAL. The entity delete is lean on purpose: no scrub, no replacement of a name,
 // because nothing of any other account mentions these people. Called by `DELETE /api/people/:id` (an administrator, the second step
 // after disabling), `DELETE /api/me` (the person) and `seshatctl users delete` (the operator).
-import { existsSync } from 'node:fs';
-import { readdir, readFile, rm } from 'node:fs/promises';
+import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AppError } from '@seshatlas/core';
 import { and, count, eq, isNull } from 'drizzle-orm';
@@ -50,9 +49,15 @@ export interface AccountPurged {
  */
 async function removeMirrorOf(app: AppContext, id: string, folder: string): Promise<void> {
   const root = app.paths.mirror;
-  await rm(safeJoin(root, folder), { recursive: true, force: true });
+  // At the top of `mirror/` there is either one person's whole mirror (the one-account layout: `journal/`, `entities/`, ... are its own
+  // folders, and a person named `journal` must not take them away) or the folders of persons.
+  const flatMirror = await stat(join(root, 'index.yaml')).then(
+    (f) => f.isFile(),
+    () => false,
+  );
+  if (!flatMirror) await rm(safeJoin(root, folder), { recursive: true, force: true });
   const flat = await readFile(join(root, 'settings.yaml'), 'utf8').catch(() => '');
-  if (flat.includes(id) && existsSync(join(root, 'index.yaml')))
+  if (flat.includes(id) && flatMirror)
     for (const entry of await readdir(root))
       if (!entry.startsWith('.')) await rm(join(root, entry), { recursive: true, force: true });
 }

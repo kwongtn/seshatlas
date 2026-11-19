@@ -88,8 +88,10 @@ async function zipOf(a: AccountFiles): Promise<Blob> {
 }
 
 const running = new WeakMap<AppContext, Set<string>>();
+/** A zip is built whole in memory (up to the cap plus the text, twice over while it is copied into a response): two at a time for the whole instance. */
+const MAX_PARALLEL = 2;
 
-/** `GET /api/me/export`. One at a time per account: a second request while one runs is a 429. */
+/** `GET /api/me/export`. One at a time per account and two at a time on the instance: another request meanwhile is a 429. */
 export async function exportMe(req: Req): Promise<Response> {
   // A GET carries no CSRF token: refuse requests another site started (a link or form elsewhere).
   const site = req.c.req.header('sec-fetch-site');
@@ -98,7 +100,7 @@ export async function exportMe(req: Req): Promise<Response> {
   const userId = uid(req);
   const busy = running.get(app) ?? new Set<string>();
   running.set(app, busy);
-  if (busy.has(userId)) throw new AppError('RATE_LIMITED');
+  if (busy.has(userId) || busy.size >= MAX_PARALLEL) throw new AppError('RATE_LIMITED');
   busy.add(userId);
   try {
     const files = await accountFiles(app, userId, reqNow(req));
