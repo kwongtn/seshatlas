@@ -39,6 +39,7 @@ import {
   PersonalTemplate,
   PersonalTemplateInput,
 } from '../prompts/personal.js';
+import { accountRoutes } from './routes-account.js';
 import { instanceRoutes } from './routes-instance.js';
 import { mcpRoutes } from './routes-mcp.js';
 import { meRoutes } from './routes-me.js';
@@ -358,6 +359,7 @@ export const routes = {
       'PACK_CONFLICT',
       'PACK_ALREADY_INSTALLED',
       'UNSUPPORTED_MEDIA_TYPE',
+      'DISK_LOW',
     ],
   },
   'GET /api/prompts': {
@@ -536,7 +538,7 @@ export const routes = {
     bodyType: 'multipart',
     response: AttachmentView,
     status: 201,
-    errors: ['UNSUPPORTED_MEDIA_TYPE'],
+    errors: ['UNSUPPORTED_MEDIA_TYPE', 'QUOTA_EXCEEDED', 'DISK_LOW'],
   },
   'GET /api/attachments/:id': {
     summary: 'The stored (re-encoded) file.',
@@ -982,6 +984,7 @@ export const routes = {
   ...professionalRoutes,
   ...instanceRoutes,
   ...peopleRoutes,
+  ...accountRoutes,
   ...meRoutes,
 } as const satisfies Record<RouteKeyPattern, RouteSpec>;
 

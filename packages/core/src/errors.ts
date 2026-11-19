@@ -75,6 +75,11 @@ export const ERRORS = {
     413,
     'Your photos are too large for one download. Ask whoever runs this server to export your data with seshatctl.',
   ],
+  // MU.5b: an account over its storage limit (413, like PAYLOAD_TOO_LARGE) and a data directory short of free disk (507).
+  QUOTA_EXCEEDED: [
+    413,
+    'This photo would take you over your storage limit. Delete a photo or ask whoever runs this server for more room.',
+  ],
   UNSUPPORTED_MEDIA_TYPE: [415, 'This file type is not supported.'],
   VALIDATION_FAILED: [422, 'The request did not pass validation.'],
   READING_INVALID: [422, 'The reading does not fit its method, deck or spread.'],
@@ -109,6 +114,10 @@ export const ERRORS = {
   INTERNAL: [500, 'Something went wrong on the server.'],
   BACKUP_FAILED: [500, 'The backup could not be written.'],
   NOT_IMPLEMENTED: [501, 'This is not implemented yet.'],
+  DISK_LOW: [
+    507,
+    'This server is almost out of disk space. Try again later or tell whoever runs it.',
+  ],
   // Raised by the API client, never sent by the server.
   RESPONSE_INVALID: [502, 'The server sent a response this app does not understand.'],
   NETWORK_ERROR: [503, 'The server could not be reached.'],

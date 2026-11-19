@@ -3,6 +3,7 @@ import { AppError } from '@seshatlas/core';
 import { sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { aboutHandlers, mountLicense } from './about.js';
+import { accountHandlers } from './account/routes.js';
 import { annotationHandlers } from './annotations/routes.js';
 import { attachmentHandlers } from './attachments/routes.js';
 import { authHandlers } from './auth/routes.js';
@@ -70,6 +71,7 @@ export const handlers: Handlers = {
   ...lifecycleHandlers,
   ...instanceHandlers,
   ...peopleHandlers,
+  ...accountHandlers,
 };
 
 export function createApp(app: AppContext): Hono {

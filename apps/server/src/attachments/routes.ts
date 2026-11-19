@@ -14,7 +14,7 @@ import { notFound, uid } from '../http/util.js';
 import { ownReading } from '../readings/routes.js';
 import { attachmentView } from '../readings/views.js';
 import { reqNow } from '../time.js';
-import { attachmentPath, thumbPath, withFileLock } from './files.js';
+import { assertDiskRoom, assertQuota, attachmentPath, thumbPath, withFileLock } from './files.js';
 
 // Caps: 50 MP input (a 48 MP phone photo passes, a pixel bomb does not; checked from the header before
 // any pixel is decoded), stored long edge 4096 px, thumbnails 480 px. Bytes: LIMITS.attachment_bytes.
@@ -175,11 +175,14 @@ export const attachmentHandlers = {
     const { app } = req;
     ownReading(req, params.id, true);
     if (body.file.size > LIMITS.attachment_bytes) throw new AppError('PAYLOAD_TOO_LARGE');
+    await assertDiskRoom(app);
     const keep = body.keep_metadata === true;
     const { data, width, height } = await reencode(
       Buffer.from(await body.file.arrayBuffer()),
       keep,
     );
+    // shortcut: two uploads in flight can both pass and overrun the limit by one photo; upgrade when a limit must be hard
+    assertQuota(app, uid(req), data.byteLength);
     const sha = sha256Hex(data);
     const path = attachmentPath(app, sha, 'webp');
     const now = reqNow(req);
@@ -201,7 +204,7 @@ export const attachmentHandlers = {
       deleted_at: null,
     } as const;
     await withFileLock(sha, async () => {
-      if (!(await exists(path))) await writeAtomic(path, data); // content-addressed: same bytes, one file
+      await writeAtomic(path, data); // content-addressed: same bytes, one file; always written so a photo another account holds takes the same time (T14)
       ownReading(req, params.id, true); // still live after the await; nothing yields from here to the insert
       app.db.transaction((tx) => {
         // scope: row is built above with user_id: uid(req)

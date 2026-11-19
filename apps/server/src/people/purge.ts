@@ -1,13 +1,157 @@
-// Removing an account for good (MU.2 stops here; MU.5 fills it). Disable first, purge as the explicit second step.
+// Removing an account for good (MU.5b, docs/handoffs/mu-contracts.md 3.14, plan 3.2 "Delete", threats T14 and T18). One transaction
+// deletes everything the account holds, the reading purge being the code of `POST /api/readings/:id/purge`; then the stored files no
+// row needs, the account's mirror folder and the WAL. The entity delete is lean on purpose: no scrub, no replacement of a name,
+// because nothing of any other account mentions these people. Called by `DELETE /api/people/:id` (an administrator, the second step
+// after disabling), `DELETE /api/me` (the person) and `seshatctl users delete` (the operator).
+import { existsSync } from 'node:fs';
+import { readdir, readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { AppError } from '@seshatlas/core';
+import { and, count, eq, isNull } from 'drizzle-orm';
+import { removeUnreferencedFiles } from '../attachments/files.js';
+import { resetTarget } from '../auth/invites.js';
+import { clearChartCache } from '../context/charts.js';
+import { deleteSnapshots } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
+import {
+  attachments,
+  auditEvents,
+  consentTexts,
+  entities,
+  exportRecords,
+  invites,
+  oauthClients,
+  oauthRequests,
+  readings,
+  rectificationCases,
+  reports,
+  tombstones,
+  users,
+} from '../db/schema.js';
+import { safeJoin } from '../fs.js';
+import { mirrorFolderOf } from '../mirror/export.js';
+import { checkpointWal, deleteReadingRows } from '../readings/purge.js';
+import { dropEntityIndex } from '../search/fts.js';
+import { writeAudit } from './audit.js';
+
+/** What went, as counts: the one line an administrator's audit keeps. */
+export interface AccountPurged {
+  readings: number;
+  entities: number;
+  attachments: number;
+  reports: number;
+  cases: number;
+  apps: number;
+}
 
 /**
- * MU.5 extracts the reading and entity purge code and calls it from here, then deletes the account's audit rows and ends with
- * `wal_checkpoint(TRUNCATE)`. Until then it throws, after `DELETE /api/people/:id` has passed every guard.
+ * The account's plain-file mirror: its person folder, and the mirror at the top of `mirror/` when that is the account's own (the
+ * one-account layout, which holds its user id in `settings.yaml`). Dot entries stay: a mirror kept under git keeps its `.git`.
  */
-export async function purgeAccount(_app: AppContext, _userId: string): Promise<void> {
-  throw new AppError('NOT_IMPLEMENTED', {
-    detail: 'Removing an account for good arrives with MU.5. Disable it for now.',
+async function removeMirrorOf(app: AppContext, id: string, folder: string): Promise<void> {
+  const root = app.paths.mirror;
+  await rm(safeJoin(root, folder), { recursive: true, force: true });
+  const flat = await readFile(join(root, 'settings.yaml'), 'utf8').catch(() => '');
+  if (flat.includes(id) && existsSync(join(root, 'index.yaml')))
+    for (const entry of await readdir(root))
+      if (!entry.startsWith('.')) await rm(join(root, entry), { recursive: true, force: true });
+}
+
+/**
+ * Deletes the account `userId` and all it holds. `by` is the administrator who asked: their audit gets one `account.purged`
+ * line with the account's id and these counts, never a name. The person's own audit rows go with them. A photo file another
+ * account also holds stays for it (content-addressed; plan T14). Backups keep their copy until they rotate.
+ */
+export async function purgeAccount(
+  app: AppContext,
+  userId: string,
+  o: { by?: string } = {},
+): Promise<AccountPurged> {
+  const account = app.db.select().from(users).where(eq(users.id, userId)).get();
+  if (!account) throw new AppError('NOT_FOUND', { detail: 'Account not found' });
+  // What nothing can be read from once the rows are gone: the files to look at afterwards and the mirror folder.
+  const files = new Map(
+    app.db
+      .select({ sha: attachments.sha256, ext: attachments.ext })
+      .from(attachments)
+      .where(eq(attachments.user_id, userId))
+      .all()
+      .map((f) => [`${f.sha}.${f.ext}`, f]),
+  );
+  const folder = mirrorFolderOf({ id: account.id, username: account.username });
+
+  const purged = app.db.transaction((tx): AccountPurged => {
+    const n = (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
+      tx.select({ n: count() }).from(t).where(eq(t.user_id, userId)).get()?.n ?? 0;
+    const mine = tx.select().from(readings).where(eq(readings.user_id, userId)).all();
+    const people = tx
+      .select({ id: entities.id, seq: entities.seq })
+      .from(entities)
+      .where(eq(entities.user_id, userId))
+      .all();
+    const counts: AccountPurged = {
+      readings: mine.length,
+      entities: people.length,
+      attachments: files.size,
+      reports: n(reports),
+      cases: n(rectificationCases),
+      apps: n(oauthClients),
+    };
+    // Authorization requests this account opened have no foreign key. An app nobody approved that only this account looked at
+    // goes too: its name was shown on this account's consent page.
+    const asked = tx
+      .select({ client: oauthRequests.client_id })
+      .from(oauthRequests)
+      .where(eq(oauthRequests.user_id, userId))
+      .all();
+    tx.delete(oauthRequests).where(eq(oauthRequests.user_id, userId)).run();
+    const askedByOthers = (client: string) =>
+      // scope: a request of any account keeps the app; only one nobody else asked about goes
+      tx
+        .select({ id: oauthRequests.id })
+        .from(oauthRequests)
+        .where(eq(oauthRequests.client_id, client))
+        .get();
+    for (const { client } of new Map(asked.map((r) => [r.client, r])).values())
+      if (!askedByOthers(client))
+        // scope: an app with no owner (nobody approved it) whose last request was this account's
+        tx.delete(oauthClients)
+          .where(and(eq(oauthClients.id, client), isNull(oauthClients.user_id)))
+          .run();
+    tx.delete(oauthClients).where(eq(oauthClients.user_id, userId)).run(); // its grants, tokens, codes, requests and usage with it
+    tx.delete(rectificationCases).where(eq(rectificationCases.user_id, userId)).run(); // revisions with them
+    for (const r of mine) deleteReadingRows(tx, r, { trashedOnly: false, sweepTags: false });
+    tx.delete(reports).where(eq(reports.user_id, userId)).run();
+    for (const p of people) {
+      dropEntityIndex(tx, p.seq);
+      deleteSnapshots(tx, { type: 'entity', id: p.id });
+    }
+    tx.delete(attachments).where(eq(attachments.user_id, userId)).run();
+    tx.delete(entities).where(eq(entities.user_id, userId)).run(); // aliases, stories, links, consents, mentions with them
+    tx.delete(exportRecords).where(eq(exportRecords.user_id, userId)).run();
+    tx.delete(consentTexts).where(eq(consentTexts.user_id, userId)).run();
+    tx.delete(tombstones).where(eq(tombstones.user_id, userId)).run();
+    tx.delete(auditEvents).where(eq(auditEvents.user_id, userId)).run(); // the foreign key would only null them
+    // Invitations the account made or used, and reset links aimed at it (the kind and the target live in the id).
+    for (const i of tx.select().from(invites).all())
+      if (i.created_by === userId || i.used_by === userId || resetTarget(i.id) === userId)
+        tx.delete(invites).where(eq(invites.id, i.id)).run();
+    // Sessions, settings, tags, overlays, annotations, prompts, pseudonym counters and identities go by their foreign keys.
+    tx.delete(users).where(eq(users.id, userId)).run();
+    if (o.by)
+      writeAudit(tx, app, {
+        userId: o.by,
+        action: 'account.purged',
+        targetId: userId,
+        details: { ...counts },
+      });
+    return counts;
   });
+
+  await removeUnreferencedFiles(app, [...files.values()]);
+  await removeMirrorOf(app, account.id, folder);
+  clearChartCache(); // computed charts kept in memory hold birth data (ADR-0047)
+  checkpointWal(app);
+  app.log.info({ user: userId, ...purged }, 'account purged');
+  return purged;
 }

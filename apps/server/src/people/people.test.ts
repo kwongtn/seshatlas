@@ -572,7 +572,7 @@ describe('changing an account', () => {
 });
 
 describe('removing an account', () => {
-  it('goes through every guard, then stops at the purge that MU.5 builds', async () => {
+  it('goes through every guard, then removes the account', async () => {
     const s = await world();
     const { id } = await join(s);
     const body = (over: object = {}) => ({ passphrase: PASSPHRASE, confirm: 'bea', ...over });
@@ -588,13 +588,9 @@ describe('removing an account', () => {
         }),
       ),
     ).toMatchObject({ body: { code: 'AUTH_FAILED' } });
-    expect(
-      await problem(await s.client.delete(`/api/people/${id}`, { json: body() })),
-    ).toMatchObject({
-      status: 501,
-      body: { code: 'NOT_IMPLEMENTED' },
-    });
-    expect(s.ctx.db.select().from(users).where(eq(users.id, id)).get()).toBeTruthy();
+    expect(s.ctx.db.select().from(users).where(eq(users.id, id)).get()).toBeTruthy(); // every refusal left it
+    await s.client.ok(s.client.delete(`/api/people/${id}`, { json: body() }));
+    expect(s.ctx.db.select().from(users).where(eq(users.id, id)).get()).toBeUndefined();
   });
 });
 

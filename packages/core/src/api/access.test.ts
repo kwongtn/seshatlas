@@ -11,6 +11,7 @@ const EXPECTED = [
   'own    DELETE /api/entities/:id',
   'own    DELETE /api/followups/:id',
   'own    DELETE /api/interpretations/:id',
+  'own    DELETE /api/me',
   'admin  DELETE /api/people/:id',
   'admin  DELETE /api/people/invites/:id',
   'own    DELETE /api/prompts/personal/:kind/:id',

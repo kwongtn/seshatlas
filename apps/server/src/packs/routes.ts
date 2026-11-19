@@ -13,6 +13,7 @@ import {
 } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import { personalNames, withPersonalMethodNames } from '../annotations/names.js';
+import { assertDiskRoom } from '../attachments/files.js';
 import { packOverlays } from '../db/schema.js';
 import { etagMatches } from '../fs.js';
 import type { Handlers } from '../http/handlers.js';
@@ -158,6 +159,7 @@ export const packHandlers = {
   'GET /api/packs': (_i, req) => req.app.packs.all().map((r) => installedPack(r, chain(req))),
 
   'POST /api/packs/import': async ({ body }, req) => {
+    await assertDiskRoom(req.app);
     let files: Map<string, Uint8Array>;
     try {
       files = readPackZip(new Uint8Array(await body.file.arrayBuffer()));

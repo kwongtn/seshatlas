@@ -138,13 +138,15 @@ export const peopleHandlers = {
         u.role === 'admin' && u.status === 'active' && (role !== 'admin' || status !== 'active');
       if (leaving) assertNotLastAdmin(tx, u.id);
       if (status === 'active' && u.status === 'disabled') assertRoom(app, tx);
-      if (role === u.role && status === u.status) return;
+      const quota = body.quota_bytes === undefined ? u.quota_bytes : body.quota_bytes;
+      if (role === u.role && status === u.status && quota === u.quota_bytes) return;
       tx.update(users)
-        .set({ role, status, updated_at: reqNow(req) })
+        .set({ role, status, quota_bytes: quota, updated_at: reqNow(req) })
         .where(eq(users.id, u.id))
         .run();
       const act = (action: string, details = {}) =>
         auditAdminAction(tx, app, { adminId, accountId: u.id, action, details });
+      if (quota !== u.quota_bytes) act('account.quota_changed', { from: u.quota_bytes, to: quota });
       if (role !== u.role) act('account.role_changed', { from: u.role, to: role });
       if (status !== u.status) {
         // A disabled account is signed out at once, everywhere, and its connected apps stop working.
@@ -205,7 +207,7 @@ export const peopleHandlers = {
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
     await stepUp(req, body.passphrase);
     assertNotLastAdmin(app.db, target.id);
-    await purgeAccount(app, target.id);
+    await purgeAccount(app, target.id, { by: uid(req) });
     return { id: target.id };
   },
 } satisfies Partial<Handlers>;

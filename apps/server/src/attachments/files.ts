@@ -1,10 +1,12 @@
 // Content-addressed attachment storage (SPEC §14.2): attachments/<sha[0:2]>/<sha>.<ext> and the same
 // layout under thumbs/. Several records may share one file, so files go only when no row needs them.
-import { rm } from 'node:fs/promises';
-import { eq } from 'drizzle-orm';
+import { rm, statfs } from 'node:fs/promises';
+import { AppError } from '@seshatlas/core';
+import { eq, sum } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import { attachments } from '../db/schema.js';
+import { attachments, users } from '../db/schema.js';
 import { safeJoin } from '../fs.js';
+import { instanceDoc } from '../settings/instance.js';
 
 const SHA = /^[0-9a-f]{64}$/;
 const EXT = /^[a-z0-9]{1,8}$/;
@@ -54,4 +56,48 @@ export async function removeUnreferencedFiles(
       await rm(attachmentPath(app, sha, ext), { force: true });
       await rm(thumbPath(app, sha), { force: true });
     });
+}
+
+/** Uploads and pack imports are refused when the data directory has less than this free (plan 3.2 "Quotas", T12). */
+export const MIN_FREE_BYTES = 1024 ** 3;
+
+/** The free-space probe; an object so a test can stand in for the disk. */
+export const disk = {
+  async freeBytes(dir: string): Promise<number> {
+    const s = await statfs(dir);
+    return s.bavail * s.bsize;
+  },
+};
+
+/**
+ * DISK_LOW when the data directory has under 1 GiB free. It looks at the disk only, never at the request, so an upload of a photo
+ * the server already holds (same hash, another account) is answered like any other (T14).
+ */
+export async function assertDiskRoom(app: AppContext): Promise<void> {
+  // shortcut: a filesystem that cannot say how much is free is let through; upgrade if one turns up in a deployment
+  const free = await disk.freeBytes(app.paths.data).catch(() => Number.POSITIVE_INFINITY);
+  if (free < MIN_FREE_BYTES) throw new AppError('DISK_LOW');
+}
+
+/**
+ * QUOTA_EXCEEDED when the account's attachment rows (trashed ones too: the files are still there) plus `adding` bytes pass its
+ * limit: its own `quota_bytes`, else the instance default, else none. Counts row bytes, not files, so it does not depend on
+ * whether another account holds the same photo (T14).
+ */
+export function assertQuota(app: AppContext, userId: string, adding: number): void {
+  const own = app.db
+    .select({ q: users.quota_bytes })
+    .from(users)
+    .where(eq(users.id, userId))
+    .get()?.q;
+  const limit = own ?? instanceDoc(app).default_quota_bytes;
+  if (limit === null || limit === undefined) return;
+  const held = Number(
+    app.db
+      .select({ n: sum(attachments.bytes) })
+      .from(attachments)
+      .where(eq(attachments.user_id, userId))
+      .get()?.n ?? 0,
+  );
+  if (held + adding > limit) throw new AppError('QUOTA_EXCEEDED');
 }

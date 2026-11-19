@@ -66,7 +66,7 @@ export const peopleRoutes = {
   },
   'PATCH /api/people/:id': {
     summary:
-      'Change an account: its role (needs the caller passphrase) and/or its status. The last active administrator cannot be demoted or disabled. Disabling signs the account out everywhere and revokes its connected apps; enabling is refused when accounts plus open invitations would exceed the limit. Each change is written to the audit of the person it concerns.',
+      'Change an account: its role (needs the caller passphrase), its status and/or its storage limit (`quota_bytes`; null = the instance default). The last active administrator cannot be demoted or disabled. Disabling signs the account out everywhere and revokes its connected apps; enabling is refused when accounts plus open invitations would exceed the limit. Each change is written to the audit of the person it concerns.',
     ...adminWrite,
     params: ById,
     body: PatchPerson,
@@ -106,7 +106,7 @@ export const peopleRoutes = {
   },
   'DELETE /api/people/:id': {
     summary:
-      'Remove a DISABLED account and everything it holds, for good. Needs the caller passphrase and the account username typed again. The purge itself arrives with MU.5: until then this answers NOT_IMPLEMENTED after every check has passed.',
+      "Remove a DISABLED account and everything it holds, for good (the second step after disabling). Needs the caller passphrase and the account username typed again. Readings, people, photos, reports, apps, sessions, invitations and audit lines of the account go in one step; a photo another account also holds stays for it; backups keep a copy until they rotate. The caller's own audit gets one `account.purged` line with counts and no name.",
     ...adminWrite,
     params: ById,
     body: RemovePerson,
@@ -117,7 +117,6 @@ export const peopleRoutes = {
       'AUTH_FAILED',
       'LAST_ADMIN',
       'PURGE_CONFIRMATION_MISMATCH',
-      'NOT_IMPLEMENTED',
       'RATE_LIMITED',
     ],
   },

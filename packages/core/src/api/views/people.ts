@@ -103,10 +103,12 @@ export const PatchPerson = z
   .strictObject({
     role: Role.optional(),
     status: AccountStatus.optional(),
+    /** MU.5b: the attachment bytes this account may hold; `null` returns it to the instance default. */
+    quota_bytes: z.int().min(1).nullable().optional(),
     passphrase: z.string().min(1).max(2048).optional(),
   })
-  .refine((b) => b.role !== undefined || b.status !== undefined, {
-    message: 'Send a role, a status or both',
+  .refine((b) => b.role !== undefined || b.status !== undefined || b.quota_bytes !== undefined, {
+    message: 'Send a role, a status, a quota or any of them',
   });
 export type PatchPerson = z.input<typeof PatchPerson>;
 

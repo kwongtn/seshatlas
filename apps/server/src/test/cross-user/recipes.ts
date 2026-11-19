@@ -1,6 +1,7 @@
 // All recipes and all known holes, merged from the per-area files. A route key may appear in one area only.
 import type { Recipes } from './engine.js';
 import type { Area, Holes } from './known-holes.js';
+import { area as account } from './recipes-account.js';
 import { area as entities } from './recipes-entities.js';
 import { area as mcp } from './recipes-mcp.js';
 import { area as me } from './recipes-me-export.js';
@@ -18,6 +19,7 @@ const areas: Record<string, Area> = {
   rectify,
   mcp,
   people,
+  account,
   me,
 };
 
