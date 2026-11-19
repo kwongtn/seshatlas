@@ -88,6 +88,8 @@ export default {
   'error.QUOTA_EXCEEDED':
     '你的附件儲存空間已滿。請刪除一些附件，或請執行這臺伺服器的人提供更多空間。',
   'error.DISK_LOW': '伺服器的磁碟空間快滿了，暫時不接受上傳。執行伺服器的人需要先騰出一些空間。',
+  'error.EXPORT_TOO_LARGE':
+    '你的照片佔用的空間太大，無法一次下載。請讓執行這臺伺服器的人用 seshatctl 替你匯出資料。',
   'error.NOT_IMPLEMENTED': '這項功能暫時還不可用。',
   'error.NOT_A_CLIENT': '這項操作僅限已標為客戶的人。',
   'error.METHOD_NOT_ALLOWED': '這裡不允許這樣操作。請重新載入頁面後再試。',

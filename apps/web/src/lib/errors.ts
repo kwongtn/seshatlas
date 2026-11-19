@@ -51,6 +51,7 @@ const KNOWN = new Set<string>([
   'APP_FOREIGN_USER',
   'QUOTA_EXCEEDED',
   'DISK_LOW',
+  'EXPORT_TOO_LARGE',
   // Codes that fell to the generic text before.
   'NOT_IMPLEMENTED',
   'NOT_A_CLIENT',

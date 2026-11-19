@@ -98,6 +98,8 @@ export default {
     'Your attachment storage is full. Delete some attachments, or ask the person who runs this server for more room.',
   'error.DISK_LOW':
     'The server is almost out of disk space, so it is not taking uploads for now. The person who runs it needs to free some space.',
+  'error.EXPORT_TOO_LARGE':
+    'Your photos take too much room for one download. Ask the person who runs this server to export your data with seshatctl.',
   'error.NOT_IMPLEMENTED': 'This is not available yet.',
   'error.NOT_A_CLIENT': 'This is only for people marked as clients.',
   'error.METHOD_NOT_ALLOWED': 'This is not allowed here. Reload the page and try again.',

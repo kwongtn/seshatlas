@@ -9,6 +9,7 @@
   import { t } from '#lib/i18n/index.svelte.js';
   import PeopleLink from '#lib/people/PeopleLink.svelte';
   import ComputeSection from '#lib/rectify/settings/ComputeSection.svelte';
+  import AccountSection from '#lib/settings/AccountSection.svelte';
   import BackupsSection from '#lib/settings/BackupsSection.svelte';
   import CardLanguageSection from '#lib/settings/CardLanguageSection.svelte';
   import ChartsSection from '#lib/settings/ChartsSection.svelte';
@@ -148,6 +149,7 @@
         <PassphraseSection />
         <SessionsSection />
         <PeopleLink />
+        <AccountSection />
         {#if isAdmin()}
           <MirrorSection />
           <BackupsSection />

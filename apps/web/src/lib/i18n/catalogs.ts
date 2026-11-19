@@ -4,6 +4,7 @@
 // The other prepared locales are empty and fall back to English.
 // Most areas ship with the app; the large ones of single screens (people and things, statistics)
 // arrive with their routes (`loadArea`), so the first load stays small. Their keys are typed here.
+import type enAccount from './en/account.js';
 import type enAnnotations from './en/annotations.js';
 import enBrowse from './en/browse.js';
 import type enCharts from './en/charts.js';
@@ -79,7 +80,8 @@ export type MessageKey =
   | keyof typeof enProfessionalSettings
   | keyof typeof enProfessionalReport
   | keyof typeof enProfessionalSession
-  | keyof typeof enPeople;
+  | keyof typeof enPeople
+  | keyof typeof enAccount;
 
 const zhCN: Record<keyof typeof en, string> = {
   ...zhCommon,
@@ -148,6 +150,8 @@ export const LAZY_AREAS = {
     ]),
   // MU.2 People (ADR-0116): the People screen, the invitation and reset-link screens and the reset notice; loaded by the screens that use them.
   people: () => Promise.all([import('./en/people.js'), import('./zh-CN/people.js')]),
+  // MU.5b Settings > Account (ADR-0116): download my data and delete my account; loaded by the section.
+  account: () => Promise.all([import('./en/account.js'), import('./zh-CN/account.js')]),
 };
 export type LazyArea = keyof typeof LAZY_AREAS;
 
@@ -178,6 +182,7 @@ const ZH_TW_FILES = import.meta.glob<Record<string, string>>(
     '!./zh-TW/professional-report.ts',
     '!./zh-TW/professional-session.ts',
     '!./zh-TW/people.ts',
+    '!./zh-TW/account.ts',
   ],
   {
     import: 'default',
@@ -210,6 +215,7 @@ export const LAZY_ZH_TW: Partial<
   professionalReport: () => import('./zh-TW/professional-report.js'),
   professionalSession: () => import('./zh-TW/professional-session.js'),
   people: () => import('./zh-TW/people.js'),
+  account: () => import('./zh-TW/account.js'),
 };
 export const loadZhTw = () => Promise.all(Object.values(ZH_TW_FILES).map((load) => load()));
 
