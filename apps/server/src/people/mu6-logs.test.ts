@@ -56,7 +56,7 @@ describe('the log after the life of an account', () => {
     const joiner = list.items.find((p) => p.username === JOINER);
     expect(joiner).toBeTruthy();
     const reset = await s.client.ok<ResetLink>(
-      s.client.post(`/api/people/${joiner?.id}/reset-link`),
+      s.client.post(`/api/people/${joiner?.id}/reset-link`, { passphrase: PASSPHRASE }),
       201,
     );
     const r = s.newClient();

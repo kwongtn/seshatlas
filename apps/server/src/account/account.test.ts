@@ -192,7 +192,7 @@ describe('removing account A (an administrator, the second step after disabling)
     sessionA2.cookies.set(cookieNames(false).session, srv.addSession(A.userId));
     await A.client.ok(A.client.post('/api/people/invites', { role: 'member' }), 201);
     // C issues a reset link for A (a row whose id names A)
-    await C.ok(C.post(`/api/people/${A.userId}/reset-link`), 201);
+    await C.ok(C.post(`/api/people/${A.userId}/reset-link`, { passphrase: PASSPHRASE }), 201);
     expect(
       (
         raw().prepare(`SELECT count(*) AS n FROM invites WHERE id LIKE 'reset.%'`).get() as {

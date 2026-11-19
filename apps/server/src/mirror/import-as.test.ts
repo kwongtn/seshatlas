@@ -3,7 +3,7 @@
 import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type TestServer, testServer } from '../test/harness.js';
+import { PASSPHRASE, type TestServer, testServer } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { MirrorError } from './format.js';
 import { importMirror } from './import.js';
@@ -128,7 +128,7 @@ describe('import --as', () => {
     // no passphrase yet: nobody can log in as ada2
     expect((await t.newClient().login('anything at all', 'ada2')).status).toBe(401);
     const link = await t.client.ok<{ token: string }>(
-      t.client.post(`/api/people/${adaId}/reset-link`),
+      t.client.post(`/api/people/${adaId}/reset-link`, { passphrase: PASSPHRASE }),
       201,
     );
     const a2 = t.newClient();

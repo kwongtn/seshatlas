@@ -13,6 +13,7 @@ import { pinClock } from '../mcp/fixtures-a.js';
 import { recordScopeUse } from '../oauth/permissions.js';
 import { purgeAccount } from '../people/purge.js';
 import { buildWorld, type World } from '../test/cross-user/run.js';
+import { PASSPHRASE } from '../test/harness.js';
 
 /** Tables no account owns. A new one is a decision: add it here with the reason, or give it a `user_id` or a foreign key. */
 const GLOBAL: Record<string, string> = {
@@ -178,7 +179,7 @@ describe('purgeAccount leaves no row of the account in any table', () => {
     raw()
       .prepare(`INSERT INTO identities (user_id, provider, subject) VALUES (?, 'oidc', ?)`)
       .run(A.userId, 'subject-of-A');
-    await C.ok(C.post(`/api/people/${A.userId}/reset-link`), 201);
+    await C.ok(C.post(`/api/people/${A.userId}/reset-link`, { passphrase: PASSPHRASE }), 201);
     await A.client.ok(A.client.post('/api/people/invites', { role: 'member' }), 201);
     raw()
       .prepare(

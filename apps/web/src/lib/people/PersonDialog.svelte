@@ -31,7 +31,7 @@
 
   const name = $derived(person?.display_name || person?.username || '');
   const toAdmin = $derived(person?.role !== 'admin');
-  const needsPassphrase = $derived(action === 'role' || action === 'remove');
+  const needsPassphrase = $derived(action === 'role' || action === 'remove' || action === 'reset');
   const ready = $derived(
     (!needsPassphrase || passphrase.length > 0) &&
       (action !== 'remove' || typed.trim().toLowerCase() === (person?.username ?? '')),
@@ -69,7 +69,10 @@
           body: { passphrase, confirm: typed.trim() },
         });
       else if (action === 'reset') {
-        link = await call('POST /api/people/:id/reset-link', { params: { id } });
+        link = await call('POST /api/people/:id/reset-link', {
+          params: { id },
+          body: { passphrase },
+        });
         ondone();
         return;
       }

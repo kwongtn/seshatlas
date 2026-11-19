@@ -197,6 +197,9 @@ describe('PeopleScreen', () => {
       ),
     ).toBeInTheDocument();
     expect(within(dlg).getByText(/can technically read the files/)).toBeInTheDocument();
+    // a reset link is a way into the account, so it asks for the administrator's passphrase (MU.6b)
+    expect(within(dlg).getByRole('button', { name: 'Create the link' })).toBeDisabled();
+    await userEvent.type(within(dlg).getByLabelText('Your passphrase'), 'right passphrase here');
     await userEvent.click(within(dlg).getByRole('button', { name: 'Create the link' }));
     const linked = await screen.findByRole('dialog', { name: 'Reset link for Bea' });
     expect(within(linked).getByLabelText('Reset link')).toHaveValue(
@@ -204,6 +207,9 @@ describe('PeopleScreen', () => {
     );
     expect(within(linked).getByText(/shown only now/)).toBeInTheDocument();
     expect(fake.callsTo('POST /api/people/:id/reset-link')).toHaveLength(1);
+    expect(fake.callsTo('POST /api/people/:id/reset-link')[0]?.input).toMatchObject({
+      body: { passphrase: 'right passphrase here' },
+    });
     expect(await axeViolations()).toEqual([]);
     await userEvent.click(within(linked).getByRole('button', { name: 'Done' }));
     await userEvent.click(await screen.findByRole('button', { name: /Reset link: Bea/ }));

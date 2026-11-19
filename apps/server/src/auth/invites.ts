@@ -70,6 +70,13 @@ export function openLink(
     .get();
   if (!row || kindOf(row.id) !== kind) return undefined;
   if (row.used_at || row.revoked_at || row.expires_ms <= nowMs) return undefined;
+  // A link is only as good as the authority of the administrator who made it: demoted or disabled, their open links are dead (MU.6b).
+  const maker = db
+    .select({ role: users.role, status: users.status })
+    .from(users)
+    .where(eq(users.id, row.created_by))
+    .get();
+  if (maker?.role !== 'admin' || maker.status !== 'active') return undefined;
   return row;
 }
 

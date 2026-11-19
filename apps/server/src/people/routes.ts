@@ -159,7 +159,7 @@ export const peopleHandlers = {
     return personView(app, accountById(app.db, params.id) ?? before, adminId);
   },
 
-  'POST /api/people/:id/reset-link': ({ params }, req) => {
+  'POST /api/people/:id/reset-link': async ({ params, body }, req) => {
     const { app } = req;
     const adminId = uid(req);
     const target = accountById(app.db, params.id);
@@ -168,6 +168,8 @@ export const peopleHandlers = {
       throw new AppError('VALIDATION_FAILED', {
         detail: 'A reset link is for another account that is active.',
       });
+    // A reset link is a way into the account, so it asks for the passphrase like a role change: a stolen cookie is not enough (MU.6b).
+    await stepUp(req, body.passphrase);
     const issued = app.db.transaction((tx) => {
       const i = issueReset(tx, req, adminId, target.id);
       auditAdminAction(tx, app, {

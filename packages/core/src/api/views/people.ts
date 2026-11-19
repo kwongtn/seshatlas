@@ -81,6 +81,12 @@ export type AcceptInviteBody = z.input<typeof AcceptInviteBody>;
 
 // ---- reset links ----
 
+/** An administrator's reset link takes over an account, so it asks for the administrator's passphrase again (MU.6b). */
+export const ResetLinkBody = z.strictObject({
+  passphrase: z.string().min(1).max(2048).optional(),
+});
+export type ResetLinkBody = z.input<typeof ResetLinkBody>;
+
 export const ResetLink = z.object({
   token: z.string(),
   link: z.string(),

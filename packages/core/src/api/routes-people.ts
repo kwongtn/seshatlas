@@ -15,6 +15,7 @@ import {
   Person,
   RemovePerson,
   ResetLink,
+  ResetLinkBody,
   ResetNoticeDismissed,
 } from './views/people.js';
 import { SessionInfo } from './views/session.js';
@@ -82,12 +83,13 @@ export const peopleRoutes = {
   },
   'POST /api/people/:id/reset-link': {
     summary:
-      'Issue a one-time link (24 hours) that lets the person set a new passphrase. Using it signs the account out everywhere and revokes its connected apps; the person sees it in their audit and is told at the next sign-in. An administrator who opens the link takes the account over: the screen says so.',
+      'Issue a one-time link (24 hours) that lets the person set a new passphrase. Needs `passphrase` (the caller own), as a role change does: a stolen session alone cannot take an account over. Using it signs the account out everywhere and revokes its connected apps; the person sees it in their audit and is told at the next sign-in. An administrator who opens the link takes the account over: the screen says so.',
     ...adminWrite,
     params: ById,
+    body: ResetLinkBody,
     response: ResetLink,
     status: 201,
-    errors: ['ADMIN_ONLY'],
+    errors: ['ADMIN_ONLY', 'STEP_UP_REQUIRED', 'AUTH_FAILED', 'RATE_LIMITED'],
   },
   'POST /api/reset/accept': {
     summary:

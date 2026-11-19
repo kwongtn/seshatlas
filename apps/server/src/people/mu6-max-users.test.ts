@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { seedAccount } from '../mirror/testing.js';
-import { type TestServer, testServer } from '../test/harness.js';
+import { PASSPHRASE, type TestServer, testServer } from '../test/harness.js';
 import { enableAccount } from './cli.js';
 
 const servers: TestServer[] = [];
@@ -57,7 +57,7 @@ describe('no way past the ceiling', () => {
     const list = await s.client.ok<PeopleList>(s.client.get('/api/people'));
     const beaId = list.items.find((p) => p.username === 'bea')?.id as string;
     const reset = await s.client.ok<ResetLink>(
-      s.client.post(`/api/people/${beaId}/reset-link`),
+      s.client.post(`/api/people/${beaId}/reset-link`, { passphrase: PASSPHRASE }),
       201,
     );
     await s.client.ok(s.client.patch(`/api/people/${beaId}`, { status: 'disabled' }));
@@ -71,7 +71,9 @@ describe('no way past the ceiling', () => {
       expect.objectContaining({ code: 'MAX_USERS_REACHED' }),
     );
     // a reset link made before the account was disabled cannot be used (it would not enable it), and none can be made now
-    expect((await s.client.post(`/api/people/${beaId}/reset-link`)).status).toBe(422);
+    expect(
+      (await s.client.post(`/api/people/${beaId}/reset-link`, { passphrase: PASSPHRASE })).status,
+    ).toBe(422);
     const r = s.newClient();
     await r.get('/api/session');
     const res = await r.post('/api/reset/accept', {

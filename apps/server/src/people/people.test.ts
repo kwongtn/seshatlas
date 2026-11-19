@@ -245,7 +245,7 @@ describe('accepting an invitation', () => {
     s.advance(INVITE_TTL_MS + 1);
     // Issued after the advance, so it is valid: it is refused at the invitation route only because it is the other kind.
     const reset = await s.client.ok<ResetLink>(
-      s.client.post(`/api/people/${bea.id}/reset-link`),
+      s.client.post(`/api/people/${bea.id}/reset-link`, { passphrase: PASSPHRASE }),
       201,
     );
     const tokens = {
@@ -567,7 +567,9 @@ describe('changing an account', () => {
     const s = await world();
     const ghost = '018f0000-0000-7000-8000-000000000000';
     expect((await s.client.patch(`/api/people/${ghost}`, { status: 'disabled' })).status).toBe(404);
-    expect((await s.client.post(`/api/people/${ghost}/reset-link`)).status).toBe(404);
+    expect(
+      (await s.client.post(`/api/people/${ghost}/reset-link`, { passphrase: PASSPHRASE })).status,
+    ).toBe(404);
   });
 });
 
@@ -598,12 +600,19 @@ describe('reset links', () => {
   it('issues a link for another active account only', async () => {
     const s = await world();
     const ada = (await people(s.client)).items[0] as Person;
-    expect((await s.client.post(`/api/people/${ada.id}/reset-link`)).status).toBe(422); // yourself
+    expect(
+      (await s.client.post(`/api/people/${ada.id}/reset-link`, { passphrase: PASSPHRASE })).status,
+    ).toBe(422); // yourself
     const { id } = await join(s);
-    const link = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
+    const link = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
     expect(link.link).toBe(`http://localhost/#reset=${link.token}`);
     await s.client.ok(s.client.patch(`/api/people/${id}`, { status: 'disabled' }));
-    expect((await s.client.post(`/api/people/${id}/reset-link`)).status).toBe(422); // disabled
+    expect(
+      (await s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE })).status,
+    ).toBe(422); // disabled
   });
 
   it('sets the new passphrase, ends every session and app of the account, and tells the member', async () => {
@@ -613,7 +622,10 @@ describe('reset links', () => {
     await second.login(BEA_PASS, 'bea');
     const { id: clientId } = createLocalMcpToken(s.ctx, { user: 'bea' });
     expect(clientId).toBeTruthy();
-    const link = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
+    const link = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
 
     const fresh = s.newClient();
     await fresh.get('/api/session');
@@ -651,7 +663,10 @@ describe('reset links', () => {
   it('shows the notice until the member dismisses it, on every device', async () => {
     const s = await world();
     const { id } = await join(s);
-    const link = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
+    const link = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
     const c = s.newClient();
     await c.get('/api/session');
     await c.ok(
@@ -670,7 +685,10 @@ describe('reset links', () => {
     expect(await noticeOn(other)).toBeUndefined();
     // A second reset brings it back.
     s.advance(1000);
-    const again = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
+    const again = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
     const c2 = s.newClient();
     await c2.get('/api/session');
     await c2.ok(
@@ -691,12 +709,21 @@ describe('reset links', () => {
       await c.get('/api/session');
       return c.post('/api/reset/accept', { token, passphrase: 'a brand new long passphrase' });
     };
-    const a = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
-    const b = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
+    const a = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
+    const b = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
     expect((await use(a.token)).status).toBe(404); // withdrawn by the newer link
     expect((await use(b.token)).status).toBe(200);
     expect((await use(b.token)).status).toBe(404); // used
-    const c = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
+    const c = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
     s.advance(RESET_TTL_MS + 1);
     expect((await use(c.token)).status).toBe(404); // expired
   });
@@ -704,7 +731,10 @@ describe('reset links', () => {
   it('is no use against a disabled account, and an invitation token is not a reset token', async () => {
     const s = await world();
     const { id } = await join(s);
-    const link = await s.client.ok<ResetLink>(s.client.post(`/api/people/${id}/reset-link`), 201);
+    const link = await s.client.ok<ResetLink>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
     const inv = await created(s.client);
     await s.client.ok(s.client.patch(`/api/people/${id}`, { status: 'disabled' }));
     const c = s.newClient();
@@ -730,7 +760,7 @@ describe('reset links', () => {
     const { items } = await people(s.client);
     const bea = items.find((p) => p.username === 'bea') as Person;
     const reset = await s.client.ok<ResetLink>(
-      s.client.post(`/api/people/${bea.id}/reset-link`),
+      s.client.post(`/api/people/${bea.id}/reset-link`, { passphrase: PASSPHRASE }),
       201,
     );
     const c = s.newClient();
