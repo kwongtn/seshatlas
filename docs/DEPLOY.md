@@ -205,3 +205,62 @@ Passing the key (it is optional everywhere; leave it out and the server runs as 
 There is no key rotation: a new key cannot open contacts saved with the old one, and they show as locked until the old key is back.
 Clients' intake notes, referral source and the session fields are not encrypted: they are your own notes, held like the rest of the
 diary text (backups and the plain-file mirror carry them; encrypt backups with `SESHATLAS_BACKUP_AGE_RECIPIENT`).
+
+## Several people on one server
+
+By default Seshatlas is a one-person diary: `SESHATLAS_MAX_USERS` is `1`, there is no People screen and invitations are
+refused. Set it to a bigger number (up to 100; a few trusted people is the design) and an administrator invites the others in
+Settings, People. Accounts plus open invitations never go over the number. Each person gets a private journal in the same
+database; nobody, an administrator included, has a route that reads another person's readings, people, photos, apps or audit
+log. An administrator sees only a name, role, status, last login, session count, photo bytes and storage limit.
+
+**What you, the operator, can read.** Everything. Each person's journal is plain text in `/data/db.sqlite`, their photos are
+in `/data/attachments` and `/data/thumbs`, their plain-file mirror is under `/data/mirror`, and the backups hold all of it
+(encrypted only if you set `SESHATLAS_BACKUP_AGE_RECIPIENT`). There is no per-person encryption in this version: an app
+cannot keep out whoever holds the files. Tell the people who join; the invitation screen says so too.
+
+**A reset is a takeover, by design.** An administrator who issues a reset link can open it and set the passphrase of that
+account. What stands in the way is that using a link signs the account out everywhere, revokes its connected apps, writes a line
+in that person's audit log and shows them a notice at their next sign-in. There is no recovery-code mode. `seshatctl users reset`
+(below) does the same for you as the operator, without an administrator.
+
+**Backups are for the whole server.** One archive holds every account, so a restore is all or nothing and only you do it:
+decrypt and extract with `seshatctl` into an empty volume (see Backups above). No route of the app returns an archive; Settings,
+Backups lists the files and writes a new one into `/data/backups`. There is one age recipient, your key. The way for a person to
+take their own data out is **Settings, Account, Download my data**: a zip of their journal, photos and thumbnails, built in
+memory, up to 512 MiB of photos. For a bigger one, or for someone who cannot log in, run `seshatctl users export <username> <dir>`.
+
+**MCP.** `SESHATLAS_MCP_ENABLED` decides for everyone when you set it: `true` is on for every account, `false` is off for every
+account, and both switches in the app are locked. Unset, two switches apply: an administrator allows apps on this server
+(Settings, Connected apps) and then each person turns it on for their own account. An app belongs to the account that approved
+it; another account is refused for that app.
+
+**Photo storage.** Each account may hold a limit on its attachment bytes (the sum of its photo rows, trashed ones included; a
+photo that two accounts both hold counts for each). An administrator sets a default for everyone with `PUT /api/instance-settings`
+(`default_quota_bytes`) and a limit for one person with `PATCH /api/people/:id` (`quota_bytes`; `null` returns to the default);
+there is no screen for it yet. An upload over the limit answers `413 QUOTA_EXCEEDED`. Independently of any limit, uploads and
+pack imports are refused with `507 DISK_LOW` while the data folder has **less than 1 GiB free**. Existing caps stay: 25 MiB per
+photo, 128 MiB per pack zip. The data folder fills with the sum of everybody, so watch the volume.
+
+**Deleting an account.** A person can delete their own account in Settings, Account (passphrase and their username typed
+again; at once, and it cannot be undone); the last active administrator cannot. An administrator removes someone in two steps:
+disable the account (its sessions and apps stop, its data stays), then remove it. Either way the account's readings, people,
+photos, reports, connected apps, sessions, invitations and audit lines are erased in one step and the database file is
+checkpointed, so the text is not left in the write-ahead log. Two things stay, and are meant to: **backups keep their copy until
+they rotate** (`backup_keep`, 7 by default; delete older archives yourself if that matters now), and **a photo file that another
+account also holds stays on disk for that account** (files are stored once per content). An administrator's audit log keeps one
+line with the account's id and counts, never a name.
+
+**When nobody can log in.** `seshatctl` works on the data folder, so it is the way back in. Run it from a checkout against the
+real volume with the container stopped (or restart the container afterwards: the login throttle and computed charts live in its
+memory):
+
+```sh
+seshatctl users list   --data-dir /path/to/data                  # usernames, roles, status, last login
+seshatctl users reset  ada --data-dir /path/to/data --make-admin # asks for a new passphrase twice (or --passphrase-file <file>)
+seshatctl users disable bea --data-dir /path/to/data             # and: enable, delete (asks you to type the username)
+```
+
+`reset` ends every session and connected app of that account and, with `--make-admin`, makes it an administrator: use it when no
+administrator is left. The passphrase is read from a prompt or a file, never from the command line, so it stays out of the shell
+history. `disable` and `delete` keep the rule that the last active administrator stays; promote someone first.
