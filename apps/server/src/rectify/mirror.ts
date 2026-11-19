@@ -18,7 +18,7 @@ import {
   shortId,
   Timestamp,
 } from '@seshatlas/core';
-import { asc } from 'drizzle-orm';
+import { asc, eq, getTableColumns } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/open.js';
@@ -56,19 +56,22 @@ function unfence(region: string, where: string): unknown {
  */
 export function renderCaseFiles(
   app: AppContext,
+  userId: string,
   entityPaths: ReadonlyMap<string, string>,
 ): Map<string, string> {
   const db = app.db;
-  // scope: single-user assumption, MU.5: reads every case
   const rows = db
     .select()
     .from(rectificationCases)
+    .where(eq(rectificationCases.user_id, userId))
     .orderBy(asc(rectificationCases.created_at), asc(rectificationCases.id))
     .all();
   const versions = new Map<string, VersionRow[]>();
   for (const v of db
-    .select()
+    .select(getTableColumns(rectificationCaseRevisions))
     .from(rectificationCaseRevisions)
+    .innerJoin(rectificationCases, eq(rectificationCases.id, rectificationCaseRevisions.case_id))
+    .where(eq(rectificationCases.user_id, userId))
     .orderBy(asc(rectificationCaseRevisions.case_id), asc(rectificationCaseRevisions.revision))
     .all())
     versions.set(v.case_id, [...(versions.get(v.case_id) ?? []), v]);

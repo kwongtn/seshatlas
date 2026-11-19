@@ -13,7 +13,7 @@ import {
   toReadingFile,
   wallClock,
 } from '@seshatlas/core';
-import { asc, eq, getTableColumns } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, isNull, or } from 'drizzle-orm';
 import { attachmentPath } from '../attachments/files.js';
 import { snapshotView } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
@@ -71,7 +71,7 @@ export const PACK_FOLDERS: Record<PackKind, string> = {
   guide: 'guides',
 };
 
-interface Rendered {
+export interface Rendered {
   files: Map<string, string>;
   /** Mirror path -> absolute source (pack directories and attachment files). */
   copies: Map<string, string>;
@@ -149,6 +149,7 @@ interface Journal {
  */
 export function renderJournal(
   app: AppContext,
+  userId: string,
   paths: EntityPathMap,
   keep: (readingId: string) => boolean = () => true,
   bare: (readingId: string) => boolean = () => false,
@@ -156,23 +157,26 @@ export function renderJournal(
   const db = app.db;
   const files = new Map<string, string>();
   const copies = new Map<string, string>();
-  // scope: single-user assumption, MU.5: reads every reading; the mirror refuses a second user
+  // The children of a reading carry no user id of their own: each is read through its reading's owner.
   const readingRows = db
     .select()
     .from(readings)
+    .where(eq(readings.user_id, userId))
     .orderBy(asc(readings.occurred_ms), asc(readings.id))
     .all()
     .filter((r) => keep(r.id));
   const readingIds = new Set(readingRows.map((r) => r.id));
-  // scope: single-user assumption, MU.5: reads every attachment row
   const attachmentRows = db
     .select()
     .from(attachments)
+    .where(eq(attachments.user_id, userId))
     .orderBy(asc(attachments.created_at), asc(attachments.id))
     .all();
   const interpretationRows = db
-    .select()
+    .select(getTableColumns(interpretations))
     .from(interpretations)
+    .innerJoin(readings, eq(readings.id, interpretations.reading_id))
+    .where(eq(readings.user_id, userId))
     .orderBy(asc(interpretations.created_at), asc(interpretations.id))
     .all();
   const readingOfInterpretation = new Map(interpretationRows.map((i) => [i.id, i.reading_id]));
@@ -192,22 +196,40 @@ export function renderJournal(
     if (reading !== null && !bare(reading)) for (const a of rows) copyAttachment(app, copies, a);
   const interpretationsBy = groupBy(interpretationRows, (i) => i.reading_id);
   const predictionsBy = groupBy(
-    db.select().from(predictions).orderBy(asc(predictions.created_at), asc(predictions.id)).all(),
+    db
+      .select(getTableColumns(predictions))
+      .from(predictions)
+      .innerJoin(readings, eq(readings.id, predictions.reading_id))
+      .where(eq(readings.user_id, userId))
+      .orderBy(asc(predictions.created_at), asc(predictions.id))
+      .all(),
     (p) => p.reading_id,
   );
   const followupsBy = groupBy(
-    db.select().from(followups).orderBy(asc(followups.recorded_ms), asc(followups.id)).all(),
+    db
+      .select(getTableColumns(followups))
+      .from(followups)
+      .innerJoin(readings, eq(readings.id, followups.reading_id))
+      .where(eq(readings.user_id, userId))
+      .orderBy(asc(followups.recorded_ms), asc(followups.id))
+      .all(),
     (f) => f.reading_id,
   );
   const revisionsBy = groupBy(
-    db.select().from(revisions).orderBy(asc(revisions.reading_id), asc(revisions.revision)).all(),
+    db
+      .select(getTableColumns(revisions))
+      .from(revisions)
+      .innerJoin(readings, eq(readings.id, revisions.reading_id))
+      .where(eq(readings.user_id, userId))
+      .orderBy(asc(revisions.reading_id), asc(revisions.revision))
+      .all(),
     (r) => r.reading_id,
   );
-  // scope: single-user assumption, MU.5: reads every export record
   const exportsBy = groupBy(
     db
       .select()
       .from(exportRecords)
+      .where(eq(exportRecords.user_id, userId))
       .orderBy(asc(exportRecords.created_at), asc(exportRecords.id))
       .all(),
     (e) => (e.reading_id !== null && readingIds.has(e.reading_id) ? e.reading_id : null),
@@ -215,8 +237,12 @@ export function renderJournal(
   // Every stored row, whichever providers are on now: the importer decides what is still current.
   const snapshotsBy = groupBy(
     db
-      .select()
+      .select(getTableColumns(contextSnapshots))
       .from(contextSnapshots)
+      .innerJoin(
+        readings,
+        and(eq(readings.id, contextSnapshots.owner_id), eq(readings.user_id, userId)),
+      )
       .where(eq(contextSnapshots.owner_type, 'reading'))
       .orderBy(asc(contextSnapshots.owner_id), asc(contextSnapshots.provider_id))
       .all(),
@@ -284,33 +310,54 @@ export interface EntityDoc {
 }
 
 /**
- * Every entity (trashed ones too) with its aliases, links, stories and consent history; `withCharts`
- * adds the stored derived charts (the mirror carries them, the per-entity export does not).
+ * One account's entities (trashed ones too) with their aliases, links, stories and consent history; `withCharts`
+ * adds the stored derived charts (the mirror carries them, the per-entity export does not). Children carry no user id:
+ * each is read through its entity's owner.
  */
-export function entityDocs(app: AppContext, withCharts = false): EntityDoc[] {
+export function entityDocs(app: AppContext, userId: string, withCharts = false): EntityDoc[] {
   const db = app.db;
-  // scope: single-user assumption, MU.5: reads every entity
-  const rows = db.select().from(entities).orderBy(asc(entities.created_at), asc(entities.id)).all();
+  const rows = db
+    .select()
+    .from(entities)
+    .where(eq(entities.user_id, userId))
+    .orderBy(asc(entities.created_at), asc(entities.id))
+    .all();
   const aliases = groupBy(
-    db.select().from(entityAliases).orderBy(asc(entityAliases.position)).all(),
+    db
+      .select(getTableColumns(entityAliases))
+      .from(entityAliases)
+      .innerJoin(entities, eq(entities.id, entityAliases.entity_id))
+      .where(eq(entities.user_id, userId))
+      .orderBy(asc(entityAliases.position))
+      .all(),
     (a) => a.entity_id,
   );
   const links = groupBy(
-    db.select().from(entityLinks).orderBy(asc(entityLinks.position)).all(),
+    db
+      .select(getTableColumns(entityLinks))
+      .from(entityLinks)
+      .innerJoin(entities, eq(entities.id, entityLinks.entity_id))
+      .where(eq(entities.user_id, userId))
+      .orderBy(asc(entityLinks.position))
+      .all(),
     (l) => l.entity_id,
   );
   const stories = groupBy(
     db
-      .select()
+      .select(getTableColumns(entityStories))
       .from(entityStories)
+      .innerJoin(entities, eq(entities.id, entityStories.entity_id))
+      .where(eq(entities.user_id, userId))
       .orderBy(asc(entityStories.date), asc(entityStories.created_at), asc(entityStories.id))
       .all(),
     (s) => s.entity_id,
   );
   const consents = groupBy(
     db
-      .select()
+      .select(getTableColumns(consentRecords))
       .from(consentRecords)
+      .innerJoin(entities, eq(entities.id, consentRecords.entity_id))
+      .where(eq(entities.user_id, userId))
       .orderBy(asc(consentRecords.created_at), asc(consentRecords.id))
       .all(),
     (c) => c.entity_id,
@@ -318,8 +365,12 @@ export function entityDocs(app: AppContext, withCharts = false): EntityDoc[] {
   const charts = withCharts
     ? groupBy(
         db
-          .select()
+          .select(getTableColumns(contextSnapshots))
           .from(contextSnapshots)
+          .innerJoin(
+            entities,
+            and(eq(entities.id, contextSnapshots.owner_id), eq(entities.user_id, userId)),
+          )
           .where(eq(contextSnapshots.owner_type, 'entity'))
           .orderBy(asc(contextSnapshots.owner_id), asc(contextSnapshots.provider_id))
           .all(),
@@ -338,16 +389,25 @@ export function entityDocs(app: AppContext, withCharts = false): EntityDoc[] {
   }));
 }
 
-function render(app: AppContext, exportedAt: string): Rendered {
+/**
+ * One account's mirror, in memory: every read is filtered by `userId` (`null`: an instance with no account yet gets an empty
+ * mirror). On an instance with exactly one account the rows that belong to no account (a backup's audit line, a purge
+ * tombstone written before accounts existed) are the instance's and stay in that one person's mirror, as they always were;
+ * with more accounts they are in nobody's.
+ */
+export function renderMirror(
+  app: AppContext,
+  forUser: string | null,
+  exportedAt: string,
+): Rendered {
   const db = app.db;
-  const userRows = db.select().from(users).all();
-  if (userRows.length > 1) throw new MirrorError('More than one user; the v1 mirror holds one');
-  const user = userRows[0] ?? null;
-  // scope: single-user assumption, MU.5: the mirror holds one settings row
-  const settingsRow = db.select().from(settings).all()[0];
-  const docs = entityDocs(app, true);
+  const userId = forUser ?? ''; // no user id is empty: nothing matches
+  const sole = (db.select({ n: count() }).from(users).get()?.n ?? 0) === 1;
+  const user = db.select().from(users).where(eq(users.id, userId)).get() ?? null;
+  const settingsRow = db.select().from(settings).where(eq(settings.user_id, userId)).get();
+  const docs = entityDocs(app, userId, true);
   const paths = entityPaths(docs.map((d) => d.row));
-  const journal = renderJournal(app, paths);
+  const journal = renderJournal(app, userId, paths);
   const files = journal.files;
   const copies = journal.copies;
   for (const a of journal.looseAttachments) copyAttachment(app, copies, a);
@@ -356,7 +416,7 @@ function render(app: AppContext, exportedAt: string): Rendered {
       `${paths.get(d.row.id)}.md`,
       renderEntityFile(entityFront(d.row, d.parts), d.parts, paths),
     );
-  for (const [path, text] of renderCaseFiles(app, paths)) files.set(path, text); // MRE cases (ADR-0104)
+  for (const [path, text] of renderCaseFiles(app, userId, paths)) files.set(path, text); // MRE cases (ADR-0104)
 
   const packRows = app.packs.all();
   const packList = packRows.map((r) => {
@@ -374,10 +434,14 @@ function render(app: AppContext, exportedAt: string): Rendered {
       path,
     };
   });
-  // scope: single-user assumption, MU.5: the mirror lists every tombstone (the file keeps its four columns, not user_id)
   const tombstoneRows = db
     .select()
     .from(tombstones)
+    .where(
+      sole
+        ? or(eq(tombstones.user_id, userId), isNull(tombstones.user_id))
+        : eq(tombstones.user_id, userId),
+    )
     .orderBy(asc(tombstones.purged_at), asc(tombstones.id))
     .all()
     .map(({ user_id: _owner, ...t }) => t);
@@ -400,17 +464,17 @@ function render(app: AppContext, exportedAt: string): Rendered {
       tombstones: tombstoneRows,
     }),
   );
-  // scope: single-user assumption, MU.5: reads every personal prompt row
   const personalPrompts = db
     .select({ updated_at: userPrompts.updated_at, doc: userPrompts.doc })
     .from(userPrompts)
+    .where(eq(userPrompts.user_id, userId))
     .get();
   // Own wording, notes and review flags (ADR-0043), deleted ones included so an undo survives a restore.
   const { user_id: _owner, ...annotationColumns } = getTableColumns(userAnnotations);
-  // scope: single-user assumption, MU.5: reads every annotation
   const personalAnnotations = db
     .select(annotationColumns)
     .from(userAnnotations)
+    .where(eq(userAnnotations.user_id, userId))
     .orderBy(
       asc(userAnnotations.pack_id),
       asc(userAnnotations.kind),
@@ -418,7 +482,6 @@ function render(app: AppContext, exportedAt: string): Rendered {
       asc(userAnnotations.locale),
     )
     .all();
-  // scope: single-user assumption, MU.5: reads every consent text
   const consentTextRows = db
     .select({
       id: consentTexts.id,
@@ -429,61 +492,65 @@ function render(app: AppContext, exportedAt: string): Rendered {
       created_at: consentTexts.created_at,
     })
     .from(consentTexts)
+    .where(eq(consentTexts.user_id, userId))
     .orderBy(asc(consentTexts.version))
     .all();
-  // scope: single-user assumption, MU.5: reads every tag, overlay and pseudonym counter
-  files.set(
-    'settings.yaml',
-    toYaml({
-      user: user ? { id: user.id, created_at: user.created_at, updated_at: user.updated_at } : null,
-      // Never the ICS feed id (a feed credential) nor the passphrase hash (ADR-0007).
-      // `backup_*` are the instance's since MU.1; the file keeps carrying them (the stored copy may be stale).
-      settings: settingsRow
-        ? {
-            updated_at: settingsRow.updated_at,
-            data: { ...settingsRow.data, ...backupFieldsOf(instanceDoc(app)) },
-          }
-        : null,
-      tags: db
-        .select({ name: tags.name, color: tags.color, description: tags.description })
-        .from(tags)
-        .orderBy(asc(tags.name))
-        .all(),
-      personal_overlays: db
-        .select({
-          deck_id: packOverlays.deck_id,
-          updated_at: packOverlays.updated_at,
-          doc: packOverlays.doc,
-        })
-        .from(packOverlays)
-        .orderBy(asc(packOverlays.deck_id))
-        .all(),
-      // The personal prompt pack (ADR-0041); absent until the person saves a block or a template.
-      ...(personalPrompts ? { personal_prompts: personalPrompts } : {}),
-      ...(personalAnnotations.length ? { personal_annotations: personalAnnotations } : {}),
-      // M9: the library of consent texts the consent records cite (policy, not personal data: D5). Absent until one exists.
-      ...(consentTextRows.length ? { consent_texts: consentTextRows } : {}),
-      // A rebuilt journal must not hand a purged entity's pseudonym to someone new.
-      pseudonym_counters: db
-        .select({ type: pseudonymCounters.type, next: pseudonymCounters.next })
-        .from(pseudonymCounters)
-        .orderBy(asc(pseudonymCounters.type))
-        .all(),
-    }),
-  );
-  // scope: single-user assumption, MU.5: reads every audit event
-  files.set(
-    'records.yaml',
-    toYaml({
-      export_records: journal.looseExports,
-      attachments: journal.looseAttachments,
-      audit_events: db
-        .select()
-        .from(auditEvents)
-        .orderBy(asc(auditEvents.created_at), asc(auditEvents.id))
-        .all(),
-    }),
-  );
+  // (a variable, not `files.set(...)`: the user-scope guard reads a `.set(` call as a drizzle update)
+  const settingsFile = toYaml({
+    user: user ? { id: user.id, created_at: user.created_at, updated_at: user.updated_at } : null,
+    // Never the ICS feed id (a feed credential) nor the passphrase hash (ADR-0007).
+    // `backup_*` are the instance's since MU.1; the file keeps carrying them (the stored copy may be stale).
+    settings: settingsRow
+      ? {
+          updated_at: settingsRow.updated_at,
+          data: { ...settingsRow.data, ...backupFieldsOf(instanceDoc(app)) },
+        }
+      : null,
+    tags: db
+      .select({ name: tags.name, color: tags.color, description: tags.description })
+      .from(tags)
+      .where(eq(tags.user_id, userId))
+      .orderBy(asc(tags.name))
+      .all(),
+    personal_overlays: db
+      .select({
+        deck_id: packOverlays.deck_id,
+        updated_at: packOverlays.updated_at,
+        doc: packOverlays.doc,
+      })
+      .from(packOverlays)
+      .where(eq(packOverlays.user_id, userId))
+      .orderBy(asc(packOverlays.deck_id))
+      .all(),
+    // The personal prompt pack (ADR-0041); absent until the person saves a block or a template.
+    ...(personalPrompts ? { personal_prompts: personalPrompts } : {}),
+    ...(personalAnnotations.length ? { personal_annotations: personalAnnotations } : {}),
+    // M9: the library of consent texts the consent records cite (policy, not personal data: D5). Absent until one exists.
+    ...(consentTextRows.length ? { consent_texts: consentTextRows } : {}),
+    // A rebuilt journal must not hand a purged entity's pseudonym to someone new.
+    pseudonym_counters: db
+      .select({ type: pseudonymCounters.type, next: pseudonymCounters.next })
+      .from(pseudonymCounters)
+      .where(eq(pseudonymCounters.user_id, userId))
+      .orderBy(asc(pseudonymCounters.type))
+      .all(),
+  });
+  files.set('settings.yaml', settingsFile);
+  const recordsFile = toYaml({
+    export_records: journal.looseExports,
+    attachments: journal.looseAttachments,
+    audit_events: db
+      .select()
+      .from(auditEvents)
+      .where(
+        sole
+          ? or(eq(auditEvents.user_id, userId), isNull(auditEvents.user_id))
+          : eq(auditEvents.user_id, userId),
+      )
+      .orderBy(asc(auditEvents.created_at), asc(auditEvents.id))
+      .all(),
+  });
+  files.set('records.yaml', recordsFile);
   return { files, copies, counts, userId: user?.id ?? null };
 }
 
@@ -505,7 +572,10 @@ async function assertReplaceable(dir: string): Promise<boolean> {
   return true;
 }
 
-async function writeTree(root: string, r: Rendered): Promise<void> {
+export async function writeTree(
+  root: string,
+  r: Pick<Rendered, 'files' | 'copies'>,
+): Promise<void> {
   await mkdir(root, { mode: 0o700 });
   for (const [path, text] of r.files) {
     const abs = join(root, ...path.split('/'));
@@ -522,23 +592,108 @@ async function writeTree(root: string, r: Rendered): Promise<void> {
 
 let queue: Promise<unknown> = Promise.resolve();
 
+/** One export or layout change at a time per process: they swap directories. */
+function inQueue<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
 export interface MirrorRunOptions {
   /** Who started it (the audit log says so); the nightly job is `system`. */
   actor?: 'user' | 'system';
   trigger?: 'schedule' | 'manual';
   /** The scheduled slot (epoch ms) a nightly run answers, so a restart does not repeat it. */
   slot?: number;
+  /** Whose mirror this is: the one account of the instance when it has only one, else required. */
+  userId?: string;
 }
 
-/** Writes the mirror to `dir` (replacing a previous mirror there) and records `mirror.export`. */
+/**
+ * Writes one account's mirror to `dir` (replacing a previous mirror there) and records `mirror.export` for it. The layout
+ * under the instance's `mirror/` is `mirrorTargets`' business; this writes the one directory it is given.
+ */
 export function exportMirror(
   app: AppContext,
   dir: string,
   opts: MirrorRunOptions = {},
 ): Promise<MirrorExportResult> {
-  const run = queue.then(() => exportNow(app, resolve(dir), opts));
-  queue = run.catch(() => undefined);
-  return run;
+  return inQueue(() => exportNow(app, resolve(dir), opts));
+}
+
+// ---- the layout under the instance's mirror directory ----
+
+/** The folder of a person in the per-person layout: the username as a file name (a leading dot would hide it), else the id. */
+export function mirrorFolderOf(a: { id: string; username: string | null }): string {
+  const name = (a.username ?? '').replace(/[^a-z0-9._-]/g, '_').replace(/^\./, '%2E');
+  return name || a.id;
+}
+
+export interface MirrorTarget {
+  userId: string;
+  dir: string;
+}
+
+const mirrorSchemaOf = async (dir: string): Promise<unknown> => {
+  const index = await readFile(join(dir, 'index.yaml'), 'utf8').catch(() => null);
+  return index === null
+    ? undefined
+    : (fromYaml(index, 'index.yaml') as { schema?: unknown })?.schema;
+};
+
+/** True when `root` holds person folders (and no mirror of its own at the top): the layout of an instance with several accounts. */
+async function holdsPersonFolders(root: string): Promise<boolean> {
+  let entries: import('node:fs').Dirent[];
+  try {
+    entries = await readdir(root, { withFileTypes: true });
+  } catch {
+    return false; // missing, or not a directory: the plain export reports it
+  }
+  if (entries.some((e) => e.name === 'index.yaml')) return false;
+  for (const e of entries)
+    if (
+      e.isDirectory() &&
+      (await mirrorSchemaOf(join(root, e.name)).catch(() => null)) === MIRROR_SCHEMA
+    )
+      return true;
+  return false;
+}
+
+/**
+ * Where each active account's mirror goes. With exactly one account the layout is the old one: the mirror is `root`
+ * itself. From the second account on every person has `root/<username>/` (once the folders exist the layout stays, so
+ * an account that is deleted later does not turn it back and strand the others). The first time the second account
+ * is seen, the one-account mirror at the top of `root` is moved whole into its owner's folder in one rename (the owner
+ * is the user id in its `settings.yaml`; a mirror of nobody who exists any more is removed), so no file is left at the
+ * top. The owner's folder is then replaced by its own export like every other.
+ */
+export function mirrorTargets(app: AppContext, root: string): Promise<MirrorTarget[]> {
+  return inQueue(async () => {
+    const accounts = app.db
+      .select({ id: users.id, username: users.username, status: users.status })
+      .from(users)
+      .orderBy(asc(users.created_at), asc(users.id))
+      .all();
+    const active = accounts.filter((a) => a.status === 'active');
+    const flat = (await mirrorSchemaOf(root).catch(() => null)) === MIRROR_SCHEMA;
+    if (accounts.length <= 1 && !(await holdsPersonFolders(root)))
+      return active.map((a) => ({ userId: a.id, dir: root }));
+    if (flat) {
+      const settingsText = await readFile(join(root, 'settings.yaml'), 'utf8').catch(() => null);
+      const ownerId =
+        settingsText === null
+          ? undefined
+          : (fromYaml(settingsText, 'settings.yaml') as { user?: { id?: unknown } } | null)?.user
+              ?.id;
+      const owner = accounts.find((a) => a.id === ownerId);
+      const old = join(dirname(root), `.${basename(root)}.old-${newId()}`);
+      await rename(root, old);
+      await mkdir(root, { mode: 0o700 });
+      if (owner) await rename(old, join(root, mirrorFolderOf(owner)));
+      else await rm(old, { recursive: true, force: true });
+    }
+    return active.map((a) => ({ userId: a.id, dir: join(root, mirrorFolderOf(a)) }));
+  });
 }
 
 async function exportNow(
@@ -546,11 +701,15 @@ async function exportNow(
   dir: string,
   opts: MirrorRunOptions,
 ): Promise<MirrorExportResult> {
+  const accounts = app.db.select({ id: users.id }).from(users).all();
+  if (opts.userId !== undefined && !accounts.some((a) => a.id === opts.userId))
+    throw new MirrorError('No such account.');
+  if (opts.userId === undefined && accounts.length > 1)
+    throw new MirrorError('There is more than one account: say whose mirror to write.');
+  const userId = opts.userId ?? accounts[0]?.id ?? null;
   const exists = await assertReplaceable(dir);
-  // The v1 mirror holds one account (MU.5 makes it one per account): its zone stamps the files and the audit row.
-  // scope: single-user assumption, MU.5: the v1 mirror is that of the one account
-  const exportedAt = userNow(app, app.db.select({ id: users.id }).from(users).all()[0]?.id);
-  const rendered = render(app, exportedAt);
+  const exportedAt = userNow(app, userId ?? undefined);
+  const rendered = renderMirror(app, userId, exportedAt);
   const id = newId();
   const tmp = join(dirname(dir), `.${basename(dir)}.tmp-${id}`);
   const old = join(dirname(dir), `.${basename(dir)}.old-${id}`);
@@ -591,6 +750,7 @@ async function exportNow(
       created_at: exportedAt,
     })
     .run();
-  app.log.info({ path, counts: rendered.counts }, 'mirror exported');
+  // The path holds the username in the per-person layout; the log keeps the id.
+  app.log.info({ userId: rendered.userId, counts: rendered.counts }, 'mirror exported');
   return { path, exported_at: exportedAt, counts: rendered.counts };
 }

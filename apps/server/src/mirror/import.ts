@@ -19,8 +19,10 @@ import {
   ExportRecord,
   epochMs,
   FollowUp,
+  foldUsername,
   Id,
   Interpretation,
+  isUsername,
   newId,
   PackKind,
   PersonalLimits,
@@ -33,11 +35,14 @@ import {
   SettingsInput,
   Tag,
   Timestamp,
+  USERNAME_RULE,
 } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
 import { and, count, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { attachmentPath } from '../attachments/files.js';
+import { hasAnyUser } from '../auth/accounts.js';
+import { assertRoom } from '../auth/invites.js';
 import { verifiedEntitySnapshots } from '../context/charts.js';
 import { freshSnapshots, writeSnapshots } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
@@ -79,6 +84,7 @@ import { derivePlacement } from '../readings/adapter.js';
 import { entityRefs, reindexReading } from '../readings/store.js';
 import { type ParsedCase, parseCases, writeCases } from '../rectify/mirror.js';
 import { saveInstance } from '../settings/instance.js';
+import { serverNow } from '../time.js';
 import { parseEntityFile } from './entity-file.js';
 import { fromYaml, MIRROR_SCHEMA, MirrorError, parseReadingFile } from './format.js';
 
@@ -240,8 +246,98 @@ function assertEmpty(db: Exec): void {
     );
 }
 
-export async function importMirror(app: AppContext, dir: string): Promise<MirrorImportResult> {
-  assertEmpty(app.db);
+export interface MirrorImportOptions {
+  /**
+   * Import into a database that already has accounts, as a NEW account with this username (MU.5): the account is a member
+   * with no passphrase, every id stays as in the file, and nothing of any other account (rows, settings, instance
+   * settings, packs) is read or changed. Without it the database must be empty, as before.
+   */
+  as?: string;
+}
+
+/** The folded username of the new account, or why `--as` cannot have it. */
+function newUsername(app: AppContext, raw: string): string {
+  const name = foldUsername(raw);
+  if (!isUsername(name)) throw new MirrorError(`--as: the username must be ${USERNAME_RULE}.`);
+  if (app.db.select({ id: users.id }).from(users).where(eq(users.username_key, name)).get())
+    throw new MirrorError('--as: an account with this username already exists in this database.');
+  return name;
+}
+
+/** Everything `--as` can refuse before a file is copied: the mirror's account must be new here, and there must be room for it. */
+function assertNewAccount(app: AppContext, db: Exec, userId: string): void {
+  if (db.select({ id: users.id }).from(users).where(eq(users.id, userId)).get())
+    throw new MirrorError(
+      'This mirror belongs to an account that already exists in this database (the same user id). Nothing was imported.',
+    );
+  try {
+    assertRoom(app, db);
+  } catch {
+    throw new MirrorError(
+      `SESHATLAS_MAX_USERS is ${app.config.maxUsers}: this instance has no room for another account. Raise it for this command and try again.`,
+    );
+  }
+}
+
+/** `UNIQUE constraint failed: <table>.id` names the kind of record whose id is taken; never the content. */
+function idCollision(e: unknown): MirrorError | undefined {
+  for (let err: unknown = e; err instanceof Error; err = err.cause) {
+    const table = /constraint failed: (\w+)\.id$/.exec(err.message)?.[1];
+    if (table)
+      return new MirrorError(
+        `An id in this mirror is already used by another record in this database (${table}). An account can be imported once, and only from a mirror whose ids are new here. Nothing was imported.`,
+      );
+  }
+  return undefined;
+}
+
+/**
+ * Into a database with other accounts, no child row may point at a record that is not this mirror's: an interpretation,
+ * prediction, follow-up or revision at its own reading, an attachment at a reading, interpretation or person of the mirror
+ * (an orphan whose owner is nowhere stays as the file has it). A hand-edited file that names a record another account
+ * holds is refused before anything is written.
+ */
+function assertOnlyOwnRecords(
+  db: Exec,
+  parsed: readonly ParsedReading[],
+  people: ReadonlySet<string>,
+  loose: readonly z.output<typeof AttachmentRecord>[],
+): void {
+  const owners = new Set([
+    ...people,
+    ...parsed.flatMap((r) => [r.front.id, ...r.interpretations.map((i) => i.id)]),
+  ]);
+  for (const r of parsed) {
+    for (const [what, rows] of [
+      ['interpretation', r.interpretations],
+      ['prediction', r.predictions],
+      ['follow-up', r.followups],
+      ['revision', r.revisions],
+    ] as const)
+      if (rows.some((x) => x.reading_id !== r.front.id))
+        throw new MirrorError(`${r.file}: a ${what} belongs to another reading`);
+  }
+  // scope: asks whether the id is held by ANY account, which is exactly what makes it foreign
+  const held = (id: string) =>
+    [readings, interpretations, entities].some(
+      (t) => db.select({ id: t.id }).from(t).where(eq(t.id, id)).get() !== undefined,
+    );
+  for (const a of [...parsed.flatMap((r) => r.attachments), ...loose])
+    if (!owners.has(a.owner_id) && held(a.owner_id))
+      throw new MirrorError('An attachment names a record of another account');
+}
+
+export async function importMirror(
+  app: AppContext,
+  dir: string,
+  opts: MirrorImportOptions = {},
+): Promise<MirrorImportResult> {
+  if (opts.as !== undefined && !hasAnyUser(app.db))
+    throw new MirrorError(
+      '--as adds a mirror to a database that already has accounts; this one has none. Import without --as.',
+    );
+  const as = opts.as === undefined ? undefined : newUsername(app, opts.as);
+  if (as === undefined) assertEmpty(app.db);
   const index = check(IndexFile, await yamlFile(dir, 'index.yaml'), 'index.yaml');
   const prefs = check(SettingsFile, await yamlFile(dir, 'settings.yaml'), 'settings.yaml');
   const records = check(RecordsFile, await yamlFile(dir, 'records.yaml'), 'records.yaml');
@@ -323,6 +419,12 @@ export async function importMirror(app: AppContext, dir: string): Promise<Mirror
     { purged, people: known },
   );
   const user = prefs.user;
+  if (as !== undefined) {
+    if (!user)
+      throw new MirrorError('--as needs the mirror of an account: settings.yaml has no user');
+    assertNewAccount(app, app.db, user.id);
+    assertOnlyOwnRecords(app.db, parsed, known, records.attachments);
+  }
   if (
     !user &&
     (parsed.length ||
@@ -363,6 +465,16 @@ export async function importMirror(app: AppContext, dir: string): Promise<Mirror
       } catch {
         throw new MirrorError(`index.yaml: bad pack path ${p.path}`);
       }
+      // Into a database with other accounts, a pack that is already here stays exactly as it is: other people's readings pin it.
+      const here = as === undefined ? undefined : app.packs.byRef(p.ref);
+      if (here) {
+        if (here.checksum !== p.checksum)
+          throw new MirrorError(
+            `${p.ref} is installed here with different content; an import as a new account never replaces a pack.`,
+          );
+        unchanged.push(p.ref);
+        continue;
+      }
       const result = await installPackFiles(app, await readPackDir(packDir), {
         source: 'builtin',
         onConflict: 'replace',
@@ -393,12 +505,14 @@ export async function importMirror(app: AppContext, dir: string): Promise<Mirror
     // provider version and input hash are still current; a missing or stale one is recomputed.
     const opts = { late_zi_next_day: prefs.settings?.data.late_zi_next_day ?? false };
     const snapshots = new Map<string, ContextSnapshot[]>();
+    const stamp = serverNow(app, prefs.settings?.data.tz); // a snapshot computed now carries the person's zone
     for (const r of parsed) {
       const f = r.front;
       const input = { occurred_at: f.occurred_at, tz: f.tz, location: f.location ?? null };
       snapshots.set(
         `reading:${f.id}`,
-        (await freshSnapshots(app, input, opts, r.snapshots)).snapshots,
+        (await freshSnapshots(app, input, opts, r.snapshots, false, app.config.providers, stamp))
+          .snapshots,
       );
     }
     // The charts are read as of today in the zone of the settings being imported (ADR-0047).
@@ -420,10 +534,10 @@ export async function importMirror(app: AppContext, dir: string): Promise<Mirror
         ).snapshots,
       );
     }
-    writeRows(app, index, prefs, records, parsed, people, snapshots, cases);
+    writeRows(app, index, prefs, records, parsed, people, snapshots, cases, as, installed);
   } catch (e) {
     for (const path of created) await rm(path, { force: true });
-    throw e;
+    throw (as !== undefined && idCollision(e)) || e;
   }
   app.packs.reload();
   const result = {
@@ -548,13 +662,25 @@ function writeRows(
   people: ParsedEntity[],
   snapshots: ReadonlyMap<string, ContextSnapshot[]>,
   cases: readonly ParsedCase[],
+  /** The new account's username (import --as), else undefined: an import into an empty database. */
+  as: string | undefined,
+  installedPacks: readonly string[],
 ): void {
   app.db.transaction((tx) => {
-    assertEmpty(tx); // again: setup may have run while files were read
     const userId = prefs.user?.id ?? '';
+    if (as === undefined)
+      assertEmpty(tx); // again: setup may have run while files were read
+    else if (prefs.user) assertNewAccount(app, tx, userId);
     if (prefs.user)
       tx.insert(users)
-        .values({ ...prefs.user, passphrase_hash: null }) // POST /api/setup sets the passphrase
+        .values({
+          ...prefs.user,
+          // POST /api/setup sets the passphrase of a first account; a new account gets one through a reset link
+          passphrase_hash: null,
+          ...(as === undefined
+            ? {}
+            : { username: as, username_key: as, role: 'member', status: 'active' }),
+        })
         .run();
     if (prefs.user && prefs.settings)
       tx.insert(settings)
@@ -566,7 +692,7 @@ function writeRows(
         })
         .run();
     // The nightly schedule and the default zone and language are the instance's (MU.1): the first account's settings seed them.
-    if (prefs.user && prefs.settings) {
+    if (as === undefined && prefs.user && prefs.settings) {
       const d = prefs.settings.data;
       saveInstance(app, {
         backup_enabled: d.backup_enabled,
@@ -709,13 +835,17 @@ function writeRows(
       tx.insert(attachments)
         .values({ ...a, user_id: userId })
         .run();
-    // scope: single-user assumption, MU.5: audit rows keep the user_id of records.yaml; import --as sets it
-    for (const a of records.audit_events) tx.insert(auditEvents).values(a).run();
+    // Into a database with other accounts only this account's own rows come in: the instance's rows (a backup) and any
+    // other account's are not its to have.
+    // scope: the mirror's own account (with --as only rows carrying its user id), never another account's
+    for (const a of records.audit_events)
+      if (as === undefined || a.user_id === userId) tx.insert(auditEvents).values(a).run();
     for (const t of index.tombstones)
       tx.insert(tombstones)
         .values({ ...t, user_id: prefs.user?.id ?? null })
         .run();
-    for (const p of index.packs) {
+    // A pack that was already here keeps its source, switch and date (they are the instance's).
+    for (const p of index.packs.filter((x) => as === undefined || installedPacks.includes(x.ref))) {
       const at = p.ref.lastIndexOf('@');
       tx.update(packs)
         .set({ source: p.source, enabled: p.enabled, installed_at: p.installed_at })

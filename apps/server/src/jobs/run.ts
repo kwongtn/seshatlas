@@ -11,12 +11,12 @@ import {
   newId,
   toOffsetTimestamp,
 } from '@seshatlas/core';
-import { and, desc, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { activeUserIds, hasAnyUser } from '../auth/accounts.js';
 import { backup, listBackups, pruneBackups } from '../backup/backup.js';
 import type { AppContext } from '../context.js';
 import { auditEvents } from '../db/schema.js';
-import { exportMirror } from '../mirror/export.js';
+import { exportMirror, type MirrorTarget, mirrorTargets } from '../mirror/export.js';
 import { retentionOf } from '../professional/retention.js';
 import { instanceDoc } from '../settings/instance.js';
 import { instanceTz, userNow } from '../time.js';
@@ -96,32 +96,57 @@ export async function runBackup(
   }
 }
 
-/** `exportMirror` already runs one export at a time; this adds the failure record. */
+/**
+ * The nightly (or manual) mirror: one export per active account, each into its own folder (`mirrorTargets` decides the layout).
+ * An account whose export fails gets its own `mirror.failed` row and the others still run; the first failure is rethrown
+ * at the end, so the caller knows. The result is the one of `forUser` (the administrator who asked, whose counts are
+ * their own) else the first account's; a person's error text never goes to anybody else (an unknown error is a bare 500).
+ */
 export async function runMirror(
   app: AppContext,
   trigger: Trigger,
   slot?: number,
+  forUser?: string,
 ): Promise<MirrorExportResult> {
-  try {
-    return await exportMirror(app, app.paths.mirror, {
-      actor: trigger === 'schedule' ? 'system' : 'user',
-      trigger,
-      ...(slot === undefined ? {} : { slot }),
+  const actor = trigger === 'schedule' ? 'system' : 'user';
+  const slotDetail = slot === undefined ? {} : { slot };
+  const root = app.paths.mirror;
+  const failed = (userId: string | null, e: unknown, folder?: string) => {
+    // The folder is the username: neither the log nor the record keeps it.
+    const error = safeError(app, e).replaceAll(folder ?? '\0', '<user>');
+    app.log.error({ userId, error, trigger }, 'mirror export failed');
+    audit(app, {
+      userId,
+      actor,
+      action: ACTIONS.mirror.failed,
+      target_type: 'mirror',
+      details: { error, trigger, ...slotDetail },
     });
+  };
+  let targets: MirrorTarget[];
+  try {
+    targets = await mirrorTargets(app, root);
   } catch (e) {
-    const error = safeError(app, e);
-    app.log.error({ error, trigger }, 'mirror export failed');
-    // The mirror is per person (MU.5 splits it); until then every active account is told it failed.
-    for (const userId of activeUserIds(app).length ? activeUserIds(app) : [null])
-      audit(app, {
-        userId,
-        actor: trigger === 'schedule' ? 'system' : 'user',
-        action: ACTIONS.mirror.failed,
-        target_type: 'mirror',
-        details: { error, trigger, ...(slot === undefined ? {} : { slot }) },
-      });
+    for (const userId of activeUserIds(app).length ? activeUserIds(app) : [null]) failed(userId, e);
     throw e;
   }
+  if (targets.length === 0) return exportMirror(app, root, { actor, trigger, ...slotDetail });
+  const results = new Map<string, MirrorExportResult>();
+  let failure: unknown;
+  for (const t of targets)
+    try {
+      results.set(
+        t.userId,
+        await exportMirror(app, t.dir, { userId: t.userId, actor, trigger, ...slotDetail }),
+      );
+    } catch (e) {
+      failed(t.userId, e, t.dir === root ? undefined : basename(t.dir));
+      failure ??= e;
+    }
+  if (failure) throw failure;
+  const mine = (forUser ? results.get(forUser) : undefined) ?? results.values().next().value;
+  if (!mine) throw new AppError('INTERNAL');
+  return mine;
 }
 
 /**
@@ -167,29 +192,29 @@ export function runRetention(app: AppContext, trigger: Trigger, slot?: number): 
 
 type Details = { trigger?: Trigger; bytes?: number; error?: string; slot?: number };
 
-function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean) {
+/** The newest attempt of a job: of one account's (`userId`), or, for the scheduler's slot bookkeeping, of any account. */
+function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean, userId?: string) {
   const { ok, failed } = ACTIONS[kind];
-  // scope: single-user assumption, MU.5: job audit rows of the whole instance, not one user
+  const kinds = inArray(auditEvents.action, [ok, failed]);
+  const wanted = [
+    kinds,
+    ...(scheduledOnly ? [sql`json_extract(${auditEvents.details}, '$.trigger') = 'schedule'`] : []),
+    ...(userId === undefined ? [] : [eq(auditEvents.user_id, userId)]),
+  ];
+  // scope: the scheduler's slot lookup (no `userId`) reads the newest scheduled row of any account for its slot number only
   const row = app.db
     .select()
     .from(auditEvents)
-    .where(
-      scheduledOnly
-        ? and(
-            inArray(auditEvents.action, [ok, failed]),
-            sql`json_extract(${auditEvents.details}, '$.trigger') = 'schedule'`,
-          )
-        : inArray(auditEvents.action, [ok, failed]),
-    )
+    .where(and(...wanted))
     .orderBy(desc(auditEvents.id)) // UUIDv7: newest first
     .limit(1)
     .get();
   return row && { row, ok: row.action === ok, details: row.details as Details };
 }
 
-/** The last attempt of a job, manual or scheduled. */
-export function lastRun(app: AppContext, kind: JobKind): JobRun | null {
-  const r = latest(app, kind, false);
+/** The last attempt of a job, manual or scheduled; the mirror's is the one of the account asking. */
+export function lastRun(app: AppContext, kind: JobKind, userId?: string): JobRun | null {
+  const r = latest(app, kind, false, userId);
   if (!r) return null;
   return {
     at: r.row.created_at,
@@ -206,7 +231,7 @@ export function lastScheduledSlot(app: AppContext, kind: JobKind): number {
   return typeof slot === 'number' ? slot : 0;
 }
 
-export async function backupStatus(app: AppContext): Promise<BackupStatus> {
+export async function backupStatus(app: AppContext, userId?: string): Promise<BackupStatus> {
   const s = instanceDoc(app);
   const tz = s.default_tz;
   const items = (await listBackups(app.paths.backups)).map((f) => ({
@@ -226,7 +251,7 @@ export async function backupStatus(app: AppContext): Promise<BackupStatus> {
         ? toOffsetTimestamp(nextSlot(app.clock(), tz, s.backup_time), tz)
         : null,
     backup: lastRun(app, 'backup'),
-    mirror: lastRun(app, 'mirror'),
+    mirror: lastRun(app, 'mirror', userId),
     items,
   };
 }

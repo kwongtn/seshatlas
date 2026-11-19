@@ -24,13 +24,14 @@ export async function exportEntity(req: Req, id: string): Promise<Response> {
   if (site === 'cross-site' || site === 'same-site') throw new AppError('CSRF_FAILED');
   const { app } = req;
   const row = ownEntity(req, id);
-  const docs = entityDocs(app);
+  // Only this account's entities name the files: another account's "Alex" must not push this one to `alex-<id>` (M0-3).
+  const docs = entityDocs(app, uid(req));
   const doc = docs.find((d) => d.row.id === row.id);
   if (!doc) throw new AppError('NOT_FOUND');
   // Links to other entities resolve to their mirror file names, as in the mirror.
   const paths = entityPaths(docs.map((d) => d.row));
   const related = new Set(readingIdsOf(app.db, row.id));
-  const journal = renderJournal(app, paths, (readingId) => related.has(readingId));
+  const journal = renderJournal(app, uid(req), paths, (readingId) => related.has(readingId));
   const files: Zippable = {
     'entity.yaml': [Buffer.from(entityYaml(doc.row, doc.parts)), { level: 6 }],
     'entity.md': [

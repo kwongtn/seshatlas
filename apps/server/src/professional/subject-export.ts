@@ -228,6 +228,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   // other people's names replaced, but not its `session` block (fee, booking reference, summary) or its photos (G3).
   const journal = renderJournal(
     app,
+    userId,
     paths,
     (readingId) => mine.has(readingId),
     (readingId) => !asQuerent.has(readingId),
