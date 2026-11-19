@@ -263,7 +263,8 @@ test('export mirror --user, users export and import mirror --as work on a data d
   // a database with accounts needs --as, and room for one more
   const plain = await seshatctl('import', 'mirror', join(tmp, 'multi-m'), '--data-dir', dest);
   expect(plain.stderr).toContain('not empty');
-  const tight = await seshatctl(
+  const tight = await seshatctlWith(
+    { SESHATLAS_MAX_USERS: '1' },
     'import',
     'mirror',
     join(tmp, 'multi-m'),

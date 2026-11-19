@@ -208,9 +208,9 @@ diary text (backups and the plain-file mirror carry them; encrypt backups with `
 
 ## Several people on one server
 
-By default Seshatlas is a one-person diary: `SESHATLAS_MAX_USERS` is `1`, there is no People screen and invitations are
-refused. Set it to a bigger number (up to 100; a few trusted people is the design) and an administrator invites the others in
-Settings, People. Accounts plus open invitations never go over the number. Each person gets a private journal in the same
+`SESHATLAS_MAX_USERS` is `10` by default: the administrator sees People in Settings and can invite up to nine others. Set it
+to `1` to keep a one-person diary (no People screen, invitations refused) or to a bigger number (up to 100; a few trusted people
+is the design). Accounts plus open invitations never go over the number. Each person gets a private journal in the same
 database; nobody, an administrator included, has a route that reads another person's readings, people, photos, apps or audit
 log. An administrator sees only a name, role, status, last login, session count, photo bytes and storage limit.
 

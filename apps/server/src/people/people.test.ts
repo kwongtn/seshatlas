@@ -64,9 +64,9 @@ const problem = async (res: Response) => ({
   body: (await res.json()) as { code: string },
 });
 
-describe('the feature is off with SESHATLAS_MAX_USERS=1 (the default)', () => {
+describe('the feature is off with SESHATLAS_MAX_USERS=1 (a one-person diary)', () => {
   it('refuses an invitation and still lists the one administrator', async () => {
-    const s = await world({});
+    const s = await world({ SESHATLAS_MAX_USERS: '1' });
     expect(await problem(await invite(s.client))).toEqual({
       status: 409,
       body: expect.objectContaining({ code: 'MAX_USERS_REACHED' }),
@@ -83,7 +83,7 @@ describe('the feature is off with SESHATLAS_MAX_USERS=1 (the default)', () => {
   });
 
   it('answers no reset_notice and nothing new in the session of a one-person instance', async () => {
-    const s = await world({});
+    const s = await world({ SESHATLAS_MAX_USERS: '1' });
     const info = await s.client.ok<SessionInfo>(s.client.get('/api/session'));
     expect(info).not.toHaveProperty('reset_notice');
   });

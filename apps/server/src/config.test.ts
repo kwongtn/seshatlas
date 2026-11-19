@@ -43,9 +43,9 @@ describe('SESHATLAS_FIELD_KEY (M9)', () => {
 });
 
 describe('SESHATLAS_MAX_USERS (MU.1)', () => {
-  it('defaults to 1 and treats empty as unset', () => {
-    expect(load({}).maxUsers).toBe(1);
-    expect(load({ SESHATLAS_MAX_USERS: '' }).maxUsers).toBe(1);
+  it('defaults to 10 and treats empty as unset', () => {
+    expect(load({}).maxUsers).toBe(10);
+    expect(load({ SESHATLAS_MAX_USERS: '' }).maxUsers).toBe(10);
   });
 
   it('takes a whole number from 1 to 100', () => {

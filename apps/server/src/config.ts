@@ -43,7 +43,7 @@ export interface Config {
   devPassphrase: string | null;
   /** Operator-chosen first-run setup code (ADR-0014); null = generate one at boot. */
   setupToken: string | null;
-  /** `SESHATLAS_MAX_USERS` (1 to 100, default 1): how many accounts the instance may hold. Invitations enforce it (MU.2). */
+  /** `SESHATLAS_MAX_USERS` (1 to 100, default 10): how many accounts the instance may hold. Invitations enforce it (MU.2). */
   maxUsers: number;
   /** Context providers computed at save time (`SESHATLAS_PROVIDERS`, default `lunar,moon`). */
   providers: string[];
@@ -182,7 +182,7 @@ export function loadConfig(env: Source = process.env): Config {
   if (setupToken !== null && setupToken.length < 16)
     problems.push('SESHATLAS_SETUP_TOKEN: use at least 16 characters');
 
-  const maxUsers = check('SESHATLAS_MAX_USERS', count(1, 100), env.SESHATLAS_MAX_USERS?.trim(), 1);
+  const maxUsers = check('SESHATLAS_MAX_USERS', count(1, 100), env.SESHATLAS_MAX_USERS?.trim(), 10);
 
   const devPassphrase = env.SESHATLAS_DEV_PASSPHRASE || null;
   if (devPassphrase && kind === 'production')

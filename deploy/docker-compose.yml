@@ -29,6 +29,8 @@ services:
       SESHATLAS_DEFAULT_TZ: ${SESHATLAS_DEFAULT_TZ:-Asia/Kuala_Lumpur}
       SESHATLAS_LOG_LEVEL: ${SESHATLAS_LOG_LEVEL:-info}
       SESHATLAS_PROVIDERS: ${SESHATLAS_PROVIDERS:-lunar,moon}
+      # How many accounts this server holds (default 10; `1` keeps a one-person diary with no People screen). Empty = the default.
+      SESHATLAS_MAX_USERS: ${SESHATLAS_MAX_USERS:-}
       # MCP and OAuth (docs/MCP-CLIENTS.md). Hosted connectors reach /mcp through this https URL.
       # MCP is OFF until you switch it on in Settings (Connected apps). Leave this empty to let Settings decide;
       # `true` or `false` here is an operator override that locks the switch in the app (ADR-0029).

@@ -50,6 +50,9 @@ spec:
               value: /run/secrets/seshatlas/session_secret
             - name: SESHATLAS_DEFAULT_TZ
               value: Asia/Kuala_Lumpur # EDIT
+            # How many accounts this server holds (default 10; "1" keeps a one-person diary with no People screen).
+            # - name: SESHATLAS_MAX_USERS
+            #   value: "1"
             # AGPL-3.0-or-later section 13: where you offer the source of the version you run (https). See docs/LICENSING.md.
             # - name: SESHATLAS_SOURCE_URL
             #   value: https://git.example.org/me/seshatlas

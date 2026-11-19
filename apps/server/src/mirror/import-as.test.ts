@@ -163,7 +163,7 @@ describe('import --as', () => {
     open.push(empty);
     await expect(importMirror(empty.ctx, dirA, { as: 'ada2' })).rejects.toThrow(/has none/);
 
-    const tight = await testServer(); // SESHATLAS_MAX_USERS is 1
+    const tight = await testServer({ SESHATLAS_MAX_USERS: '1' });
     open.push(tight);
     await tight.client.setup('Bob');
     await expect(importMirror(tight.ctx, dirA, { as: 'ada2' })).rejects.toThrow(
