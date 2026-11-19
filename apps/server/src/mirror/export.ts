@@ -592,8 +592,8 @@ export async function writeTree(
 
 let queue: Promise<unknown> = Promise.resolve();
 
-/** One export or layout change at a time per process: they swap directories. */
-function inQueue<T>(fn: () => Promise<T>): Promise<T> {
+/** One export or layout change at a time per process: they swap directories. Exported for the purge of an account, which must not interleave with a swap. */
+export function inQueue<T>(fn: () => Promise<T>): Promise<T> {
   const run = queue.then(fn);
   queue = run.catch(() => undefined);
   return run;

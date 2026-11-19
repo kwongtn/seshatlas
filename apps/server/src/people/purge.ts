@@ -28,7 +28,7 @@ import {
   users,
 } from '../db/schema.js';
 import { safeJoin } from '../fs.js';
-import { mirrorFolderOf } from '../mirror/export.js';
+import { inQueue, mirrorFolderOf } from '../mirror/export.js';
 import { checkpointWal, deleteReadingRows } from '../readings/purge.js';
 import { dropEntityIndex } from '../search/fts.js';
 import { writeAudit } from './audit.js';
@@ -154,7 +154,8 @@ export async function purgeAccount(
   });
 
   await removeUnreferencedFiles(app, [...files.values()]);
-  await removeMirrorOf(app, account.id, folder);
+  // After any export already writing this folder (it swaps its finished tree in last): else the person's journal would come back.
+  await inQueue(() => removeMirrorOf(app, account.id, folder));
   clearChartCache(); // computed charts kept in memory hold birth data (ADR-0047)
   checkpointWal(app);
   app.log.info({ user: userId, ...purged }, 'account purged');
