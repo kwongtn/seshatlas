@@ -1,25 +1,15 @@
 // Readings: list, create, detail, edit (revisions), trash, restore, purge.
-import { AppError, newId, shortId } from '@seshatlas/core';
-import { and, asc, count, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
+import { AppError, shortId } from '@seshatlas/core';
+import { asc, eq } from 'drizzle-orm';
 import { personalNames } from '../annotations/names.js';
-import { removeUnreferencedFiles } from '../attachments/files.js';
-import { deleteSnapshots } from '../context/snapshots.js';
-import {
-  attachments,
-  auditEvents,
-  followups,
-  interpretations,
-  predictions,
-  readings,
-  revisions,
-  tombstones,
-} from '../db/schema.js';
+import { readings, revisions } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { localeChain } from '../settings/store.js';
 import { reqNow } from '../time.js';
 import { listReadings } from './list.js';
+import { purgeReading } from './purge.js';
 import { createReading, loadReading, patchReading, readingRow } from './store.js';
 import { readingDetail, readingSummaries } from './views.js';
 
@@ -93,82 +83,11 @@ export const readingHandlers = {
       .all();
   },
 
-  'POST /api/readings/:id/purge': async ({ params, body }, req) => {
-    const { app } = req;
+  'POST /api/readings/:id/purge': ({ params, body }, req) => {
     const row = ownReading(req, params.id);
     if (row.deleted_at === null) throw new AppError('READING_NOT_DELETED');
     if (body.confirm.trim().toLowerCase() !== shortId(row.id))
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-    const n = (
-      table: typeof revisions | typeof interpretations | typeof predictions | typeof followups,
-    ) =>
-      app.db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id)).get()?.n ?? 0;
-    const owned = or(
-      and(eq(attachments.owner_type, 'reading'), eq(attachments.owner_id, row.id)),
-      and(
-        eq(attachments.owner_type, 'interpretation'),
-        inArray(
-          attachments.owner_id,
-          app.db
-            .select({ id: interpretations.id })
-            .from(interpretations)
-            .where(eq(interpretations.reading_id, row.id)),
-        ),
-      ),
-    );
-    // scope: owned: attachments of the reading ownReading returned
-    const purged = {
-      revisions: n(revisions),
-      interpretations: n(interpretations),
-      predictions: n(predictions),
-      followups: n(followups),
-      attachments: app.db.select({ n: count() }).from(attachments).where(owned).get()?.n ?? 0,
-    };
-    // scope: owned: attachments of the reading ownReading returned
-    const shas = app.db
-      .select({ sha: attachments.sha256, ext: attachments.ext })
-      .from(attachments)
-      .where(owned)
-      .all();
-    const now = reqNow(req);
-    app.db.transaction((tx) => {
-      tx.run(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`); // rowid = readings.seq
-      // scope: owned: attachments of the reading ownReading returned
-      tx.delete(attachments).where(owned).run();
-      deleteSnapshots(tx, { type: 'reading', id: row.id });
-      // Tag names are journal text too: drop the ones no other reading uses (mirror, backups).
-      tx.run(sql`DELETE FROM tags WHERE user_id = ${row.user_id}
-        AND name IN (SELECT name FROM reading_tags WHERE reading_id = ${row.id})
-        AND name NOT IN (SELECT name FROM reading_tags WHERE reading_id <> ${row.id})`);
-      // scope: by id of the reading ownReading returned
-      tx.delete(readings)
-        .where(and(eq(readings.id, row.id), isNotNull(readings.deleted_at)))
-        .run();
-      tx.insert(tombstones)
-        .values({
-          id: newId(),
-          record_type: 'reading',
-          record_id: row.id,
-          purged_at: now,
-          user_id: row.user_id,
-        })
-        .run();
-      tx.insert(auditEvents)
-        .values({
-          id: newId(),
-          user_id: row.user_id,
-          actor: 'user',
-          action: 'reading.purge',
-          target_type: 'reading',
-          target_id: row.id,
-          details: purged,
-          created_at: now,
-        })
-        .run();
-    });
-    await removeUnreferencedFiles(app, shas);
-    // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it.
-    app.db.$client.pragma('wal_checkpoint(TRUNCATE)');
-    return { id: row.id, purged };
+    return purgeReading(req.app, row, reqNow(req));
   },
 } satisfies Partial<Handlers>;

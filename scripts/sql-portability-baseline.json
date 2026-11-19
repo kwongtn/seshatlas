@@ -223,28 +223,16 @@
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
     },
     {
-      "file": "apps/server/src/readings/routes.ts",
-      "pattern": "fts-table",
-      "max": 1,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/readings/routes.ts",
+      "file": "apps/server/src/readings/purge.ts",
       "pattern": "pragma",
       "max": 1,
       "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
     },
     {
-      "file": "apps/server/src/readings/routes.ts",
+      "file": "apps/server/src/readings/purge.ts",
       "pattern": "raw-handle",
       "max": 1,
       "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
-    },
-    {
-      "file": "apps/server/src/readings/routes.ts",
-      "pattern": "rowid",
-      "max": 1,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
     },
     {
       "file": "apps/server/src/readings/store.ts",

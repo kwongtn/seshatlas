@@ -5,6 +5,7 @@
 import type { Snippet } from '@seshatlas/core';
 import { type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
+import type { Exec } from '../db/open.js';
 
 export type SnippetView = z.infer<typeof Snippet>;
 
@@ -72,6 +73,14 @@ export function ftsRowids(
     ranked: long.length > 0,
   };
 }
+
+/** Drops one reading's search row (`rowid` = readings.seq); FTS5 secure-delete then erases its tokens. */
+export const dropReadingIndex = (db: Exec, seq: number) =>
+  db.run(sql`DELETE FROM readings_fts WHERE rowid = ${seq}`);
+
+/** Drops one entity's search row (`rowid` = entities.seq). */
+export const dropEntityIndex = (db: Exec, seq: number) =>
+  db.run(sql`DELETE FROM entities_fts WHERE rowid = ${seq}`);
 
 /** Readings matching all tokens (`readings_fts.rowid` = readings.seq). */
 export const matchingRowids = (q: string) => ftsRowids('readings_fts', q);

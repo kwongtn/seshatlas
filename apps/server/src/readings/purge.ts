@@ -1,0 +1,136 @@
+// The hard delete of a reading (SPEC §8.3, security review D1), lifted out of its route handler (MU.5b) so the removal of a
+// whole account runs exactly the same code: search row, owned photos, snapshots, tag names, the row and everything under it.
+import { newId } from '@seshatlas/core';
+import { and, count, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
+import { removeUnreferencedFiles } from '../attachments/files.js';
+import { deleteSnapshots } from '../context/snapshots.js';
+import type { AppContext } from '../context.js';
+import type { Exec } from '../db/open.js';
+import {
+  attachments,
+  auditEvents,
+  followups,
+  interpretations,
+  predictions,
+  readings,
+  revisions,
+  tombstones,
+} from '../db/schema.js';
+import { dropReadingIndex } from '../search/fts.js';
+import type { ReadingRow } from './store.js';
+
+/** The photos a reading owns itself or through one of its interpretations (a mirror can carry those). */
+const ownedBy = (db: Exec, readingId: string) =>
+  or(
+    and(eq(attachments.owner_type, 'reading'), eq(attachments.owner_id, readingId)),
+    and(
+      eq(attachments.owner_type, 'interpretation'),
+      inArray(
+        attachments.owner_id,
+        db
+          .select({ id: interpretations.id })
+          .from(interpretations)
+          .where(eq(interpretations.reading_id, readingId)),
+      ),
+    ),
+  );
+
+export type ReadingPurged = {
+  revisions: number;
+  interpretations: number;
+  predictions: number;
+  followups: number;
+  attachments: number;
+};
+
+/** What a purge will remove: the counts for the audit line and the stored files to look at afterwards. */
+export function readingPurgePlan(
+  db: Exec,
+  row: ReadingRow,
+): { purged: ReadingPurged; files: { sha: string; ext: string }[] } {
+  const n = (
+    table: typeof revisions | typeof interpretations | typeof predictions | typeof followups,
+  ) => db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id)).get()?.n ?? 0;
+  const owned = ownedBy(db, row.id);
+  // scope: owned: attachments of the reading the caller already proved to be theirs
+  const files = db
+    .select({ sha: attachments.sha256, ext: attachments.ext })
+    .from(attachments)
+    .where(owned)
+    .all();
+  return {
+    purged: {
+      revisions: n(revisions),
+      interpretations: n(interpretations),
+      predictions: n(predictions),
+      followups: n(followups),
+      attachments: files.length,
+    },
+    files,
+  };
+}
+
+/**
+ * The deletes of a purge, in the caller's transaction. `trashedOnly` keeps the reading's own row unless it is in the trash (the
+ * route's belt and braces); `sweepTags` drops the tag names no other reading uses (an account purge deletes every tag instead).
+ */
+export function deleteReadingRows(
+  tx: Exec,
+  row: ReadingRow,
+  o: { trashedOnly: boolean; sweepTags: boolean } = { trashedOnly: true, sweepTags: true },
+): void {
+  dropReadingIndex(tx, row.seq);
+  // scope: owned: attachments of the reading the caller already proved to be theirs
+  tx.delete(attachments).where(ownedBy(tx, row.id)).run();
+  deleteSnapshots(tx, { type: 'reading', id: row.id });
+  // Tag names are journal text too: drop the ones no other reading uses (mirror, backups).
+  if (o.sweepTags)
+    tx.run(sql`DELETE FROM tags WHERE user_id = ${row.user_id}
+        AND name IN (SELECT name FROM reading_tags WHERE reading_id = ${row.id})
+        AND name NOT IN (SELECT name FROM reading_tags WHERE reading_id <> ${row.id})`);
+  // scope: by id of the reading the caller already proved to be theirs
+  tx.delete(readings)
+    .where(and(eq(readings.id, row.id), o.trashedOnly ? isNotNull(readings.deleted_at) : undefined))
+    .run();
+}
+
+/** The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. */
+export function checkpointWal(app: AppContext): void {
+  app.db.$client.pragma('wal_checkpoint(TRUNCATE)');
+}
+
+/** `POST /api/readings/:id/purge` after its checks: delete, leave a tombstone and an audit line (ids and counts), clean the files. */
+export async function purgeReading(
+  app: AppContext,
+  row: ReadingRow,
+  now: string,
+): Promise<{ id: string; purged: ReadingPurged }> {
+  const { purged, files } = readingPurgePlan(app.db, row);
+  app.db.transaction((tx) => {
+    deleteReadingRows(tx, row);
+    tx.insert(tombstones)
+      .values({
+        id: newId(),
+        record_type: 'reading',
+        record_id: row.id,
+        purged_at: now,
+        user_id: row.user_id,
+      })
+      .run();
+    tx.insert(auditEvents)
+      .values({
+        id: newId(),
+        user_id: row.user_id,
+        actor: 'user',
+        action: 'reading.purge',
+        target_type: 'reading',
+        target_id: row.id,
+        details: purged,
+        created_at: now,
+      })
+      .run();
+  });
+  await removeUnreferencedFiles(app, files);
+  checkpointWal(app);
+  return { id: row.id, purged };
+}
