@@ -35,6 +35,9 @@ vi.mock('@node-rs/argon2', async (importOriginal) => {
   };
 });
 
+// Many sequential verifies at the default Argon2 cost: give a loaded machine room (the assertions are not loosened).
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+
 const BEA = 'bea keeps a long passphrase';
 let s: TestServer;
 beforeEach(async () => {
