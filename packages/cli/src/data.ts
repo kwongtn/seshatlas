@@ -30,6 +30,12 @@ async function withDataDir<T>(
   }
 }
 
+function accountId(lib: Lib, app: App, username: string): string {
+  const account = lib.accountByUsername(app, username);
+  if (!account) throw new Error(`--user: no account named ${username.toLowerCase()}`);
+  return account.id;
+}
+
 const DATA_DIR = ['--data-dir <dir>', 'data directory (default: $SESHATLAS_DATA_DIR)'] as const;
 const say = (line: string) => process.stdout.write(`${line}\n`);
 
@@ -39,13 +45,15 @@ export function addDataCommands(cli: Command): void {
     .description('export data')
     .command('mirror')
     .description(
-      'write the plain-file mirror (SPEC §14.3) to <dir>, replacing a previous mirror there',
+      'write the plain-file mirror (SPEC §14.3) of one account to <dir>, replacing a previous mirror there',
     )
     .argument('<dir>', 'mirror directory')
     .option(...DATA_DIR)
-    .action((dir: string, opts: DataOpts) =>
+    .option('--user <username>', 'whose mirror (required when there is more than one account)')
+    .action((dir: string, opts: DataOpts & { user?: string }) =>
       withDataDir(opts, true, async (lib, app) => {
-        const r = await lib.exportMirror(app, resolve(dir));
+        const userId = opts.user === undefined ? undefined : accountId(lib, app, opts.user);
+        const r = await lib.exportMirror(app, resolve(dir), userId === undefined ? {} : { userId });
         const c = r.counts;
         say(
           `mirror written to ${resolve(dir)}: ${c.readings} readings, ${c.packs} packs, ${c.attachments} attachments, ${c.tombstones} tombstones`,
@@ -57,19 +65,55 @@ export function addDataCommands(cli: Command): void {
     .command('import')
     .description('import data')
     .command('mirror')
-    .description('rebuild an empty data directory from a mirror; then set a passphrase in the app')
+    .description(
+      'rebuild an empty data directory from a mirror (then set a passphrase in the app), or with --as add the mirror to a data directory that has accounts, as a new account',
+    )
     .argument('<dir>', 'mirror directory')
     .option(...DATA_DIR)
-    .action((dir: string, opts: DataOpts) => {
+    .option(
+      '--as <username>',
+      'import as a NEW account with this username into a data directory that already has accounts; nothing of the others changes',
+    )
+    .action((dir: string, opts: DataOpts & { as?: string }) => {
       if (!existsSync(join(resolve(dir), 'index.yaml')))
         throw new Error(`${resolve(dir)} is not a Seshatlas mirror (no index.yaml)`);
       return withDataDir(opts, false, async (lib, app) => {
-        const r = await lib.importMirror(app, resolve(dir));
+        const r = await lib.importMirror(
+          app,
+          resolve(dir),
+          opts.as === undefined ? {} : { as: opts.as },
+        );
         say(
           `imported ${r.readings} readings, ${r.attachments} attachments; packs: ${r.packs.installed.length} installed, ${r.packs.unchanged.length} already present`,
         );
+        if (opts.as !== undefined)
+          say(
+            `the new account ${opts.as.toLowerCase()} is a member with no passphrase yet: an administrator gives it one with a reset link (Settings, People), or run seshatctl users reset ${opts.as.toLowerCase()}`,
+          );
       });
     });
+
+  // `seshatctl users` belongs to the accounts commands (users.ts); `export` is the data half of it. Whichever registers
+  // first creates the command, the other adds to it.
+  const users =
+    cli.commands.find((c) => c.name() === 'users') ??
+    cli.command('users').description('accounts of this instance');
+  users
+    .command('export')
+    .description(
+      'write everything one account holds (its mirror files, photos and thumbnails) to a new <dir>: what "Download my data" gives, with no size limit, for any account',
+    )
+    .argument('<username>', 'whose data')
+    .argument('<dir>', 'a directory that does not exist yet')
+    .option(...DATA_DIR)
+    .action((username: string, dir: string, opts: DataOpts) =>
+      withDataDir(opts, true, async (lib, app) => {
+        const c = await lib.exportAccountToDir(app, username, resolve(dir));
+        say(
+          `${c.readings} readings, ${c.entities} entities, ${c.attachments} photos written to ${resolve(dir)}`,
+        );
+      }),
+    );
 
   const backup = cli
     .command('backup')

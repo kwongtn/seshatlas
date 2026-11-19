@@ -192,3 +192,117 @@ test('mcp token acts for the only account, and with two accounts must be told wh
   expect(unknown.code).not.toBe(0);
   expect(unknown.stderr).toContain('no active account named nobody');
 }, 120_000);
+
+test('export mirror --user, users export and import mirror --as work on a data directory with several accounts', async () => {
+  const src = join(tmp, 'multi-src');
+  const dest = join(tmp, 'multi-dest');
+  const opts = { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' } as const;
+  const add = (app: Awaited<ReturnType<typeof openDataDir>>, id: string, name: string) =>
+    app.db.$client
+      .prepare(
+        "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES (?, 'h', 'member', ?, ?, '2026-10-31T00:00:00+08:00', '2026-10-31T00:00:00+08:00')",
+      )
+      .run(id, name, name);
+  const a = await openDataDir(src, opts);
+  add(a, '018f0000-0000-7000-8000-00000000a001', 'ada');
+  add(a, '018f0000-0000-7000-8000-00000000b001', 'bea');
+  closeDataDir(a);
+  const d = await openDataDir(dest, opts);
+  add(d, '018f0000-0000-7000-8000-00000000c001', 'cyd');
+  closeDataDir(d);
+
+  const unsaid = await seshatctl('export', 'mirror', join(tmp, 'multi-m'), '--data-dir', src);
+  expect(unsaid.code).not.toBe(0);
+  expect(unsaid.stderr).toContain('more than one account');
+  const unknown = await seshatctl(
+    'export',
+    'mirror',
+    join(tmp, 'x'),
+    '--user',
+    'nobody',
+    '--data-dir',
+    src,
+  );
+  expect(unknown.stderr).toContain('no account named nobody');
+  const ok = await seshatctl(
+    'export',
+    'mirror',
+    join(tmp, 'multi-m'),
+    '--user',
+    'ADA',
+    '--data-dir',
+    src,
+  );
+  expect(ok.code).toBe(0);
+  expect(await readFile(join(tmp, 'multi-m', 'settings.yaml'), 'utf8')).toContain('00000000a001');
+  expect(await readFile(join(tmp, 'multi-m', 'settings.yaml'), 'utf8')).not.toContain(
+    '00000000b001',
+  );
+
+  const handover = await seshatctl(
+    'users',
+    'export',
+    'bea',
+    join(tmp, 'multi-bea'),
+    '--data-dir',
+    src,
+  );
+  expect(handover).toMatchObject({ code: 0, stdout: expect.stringContaining('written to') });
+  expect(await readFile(join(tmp, 'multi-bea', 'settings.yaml'), 'utf8')).toContain('00000000b001');
+  const again = await seshatctl(
+    'users',
+    'export',
+    'bea',
+    join(tmp, 'multi-bea'),
+    '--data-dir',
+    src,
+  );
+  expect(again.code).not.toBe(0);
+  expect(again.stderr).toContain('already exists');
+
+  // a database with accounts needs --as, and room for one more
+  const plain = await seshatctl('import', 'mirror', join(tmp, 'multi-m'), '--data-dir', dest);
+  expect(plain.stderr).toContain('not empty');
+  const tight = await seshatctl(
+    'import',
+    'mirror',
+    join(tmp, 'multi-m'),
+    '--as',
+    'ada2',
+    '--data-dir',
+    dest,
+  );
+  expect(tight.stderr).toContain('SESHATLAS_MAX_USERS is 1');
+  const done = await seshatctlWith(
+    { SESHATLAS_MAX_USERS: '3' },
+    'import',
+    'mirror',
+    join(tmp, 'multi-m'),
+    '--as',
+    'ADA2',
+    '--data-dir',
+    dest,
+  );
+  expect(done).toMatchObject({ code: 0, stdout: expect.stringContaining('no passphrase yet') });
+  expect(done.stdout).toContain('reset link');
+  const check = await openDataDir(dest, opts);
+  expect(
+    check.db.$client
+      .prepare('SELECT id, username, role, passphrase_hash FROM users ORDER BY username')
+      .all(),
+  ).toEqual([
+    {
+      id: '018f0000-0000-7000-8000-00000000a001',
+      username: 'ada2',
+      role: 'member',
+      passphrase_hash: null,
+    },
+    {
+      id: '018f0000-0000-7000-8000-00000000c001',
+      username: 'cyd',
+      role: 'member',
+      passphrase_hash: 'h',
+    },
+  ]);
+  closeDataDir(check);
+}, 180_000);

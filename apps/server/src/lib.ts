@@ -7,9 +7,11 @@ import { type AppContext, createContext } from './context.js';
 import { createLogger } from './log.js';
 import { installBuiltins } from './packs/builtin.js';
 
+export { accountByUsername, resolveAccount } from './auth/accounts.js';
 export { AgeError, decryptBackup } from './backup/age.js';
 export { type BackupOptions, type BackupResult, backup } from './backup/backup.js';
 export { createLocalMcpToken } from './mcp/cli.js';
+export { exportAccountToDir } from './me/export.js';
 export { exportMirror } from './mirror/export.js';
 export { MirrorError } from './mirror/format.js';
 export { importMirror, type MirrorImportResult } from './mirror/import.js';

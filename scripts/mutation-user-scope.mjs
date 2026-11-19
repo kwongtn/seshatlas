@@ -14,6 +14,10 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SERVER = 'apps/server/src/';
 
+const MIRROR_TEST = [
+  'with three accounts every person has a folder that holds nothing of the other two, and something of their own',
+];
+
 /** `find` must occur exactly once in `file`; `catches` are route keys (test titles) that must be among the failures. */
 export const MUTATIONS = [
   {
@@ -96,6 +100,23 @@ export const MUTATIONS = [
     find: '.where(eq(sessions.user_id, uid(req)))\n      .orderBy(desc(sessions.last_seen_ms))',
     replace: '.orderBy(desc(sessions.last_seen_ms))',
     catches: ['GET /api/sessions'],
+  },
+  // MU.5a: the per-person mirror (and, through it, "Download my data", which renders the same files).
+  {
+    id: 'mirror-readings',
+    what: "the mirror's reading query stops filtering by the account",
+    file: `${SERVER}mirror/export.ts`,
+    find: '    .where(eq(readings.user_id, userId))\n    .orderBy(asc(readings.occurred_ms), asc(readings.id))',
+    replace: '    .orderBy(asc(readings.occurred_ms), asc(readings.id))',
+    catches: MIRROR_TEST,
+  },
+  {
+    id: 'mirror-attachments',
+    what: "the mirror's attachment query stops filtering by the account",
+    file: `${SERVER}mirror/export.ts`,
+    find: '    .where(eq(attachments.user_id, userId))\n    .orderBy(asc(attachments.created_at), asc(attachments.id))',
+    replace: '    .orderBy(asc(attachments.created_at), asc(attachments.id))',
+    catches: MIRROR_TEST,
   },
 ];
 

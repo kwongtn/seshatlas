@@ -57,6 +57,7 @@ const EXPECTED = [
   'own    GET /api/guides/scopes/:scope',
   'admin  GET /api/instance-settings',
   'own    GET /api/mcp/status',
+  'own    GET /api/me/export',
   'own    GET /api/methods',
   'own    GET /api/methods/:ref/data',
   'own    GET /api/oauth/requests/:id',

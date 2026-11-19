@@ -70,6 +70,11 @@ export const ERRORS = {
   CONSENT_TEXT_UNCHANGED: [409, 'This is the same text as the newest consent text.'],
   NOT_A_CLIENT: [409, 'This is only for people marked as clients.'],
   PAYLOAD_TOO_LARGE: [413, 'The upload is too large.'],
+  // MU.5: `GET /api/me/export` builds the zip in memory; over the cap the operator exports it with `seshatctl users export`.
+  EXPORT_TOO_LARGE: [
+    413,
+    'Your photos are too large for one download. Ask whoever runs this server to export your data with seshatctl.',
+  ],
   UNSUPPORTED_MEDIA_TYPE: [415, 'This file type is not supported.'],
   VALIDATION_FAILED: [422, 'The request did not pass validation.'],
   READING_INVALID: [422, 'The reading does not fit its method, deck or spread.'],

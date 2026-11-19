@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import type { ReadingDetail } from '@seshatlas/core';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { runMirror } from '../../jobs/run.js';
 import { pinClock } from '../../mcp/fixtures-a.js';
 import { callTool } from '../../mcp/testing.js';
 import { exportMirror } from '../../mirror/export.js';
@@ -192,6 +193,8 @@ async function outputs(me: Seeded): Promise<Record<string, string>> {
   out['subject export (seed client)'] = await text(
     c.get(`/api/entities/${me.ids.client}/subject-export`),
   );
+  // the person's own download: the mirror files, photos and thumbnails as a zip
+  out['my data download'] = await text(c.get('/api/me/export'));
   // the calendar feed (a token, no cookie)
   out['ics feed'] = await text(
     w.anon.get(`/api/feeds/checkins.ics?token=${encodeURIComponent(me.v.ics_token)}`),
@@ -271,16 +274,6 @@ async function filesOf(dir: string): Promise<{ path: string; text: string }[]> {
   return out;
 }
 
-/** The failures of a check, or the reason it cannot be made: used for the known holes of the non-API leaks. */
-const NON_API_HOLES: Record<string, { slice: 'MU.5'; match: RegExp; reason: string }> = {
-  mirror: {
-    slice: 'MU.5',
-    match: /More than one user/,
-    reason:
-      'mirror/export.ts render() throws MirrorError("More than one user; the v1 mirror holds one") and reads about 12 whole tables without a user filter (contract section 2; MU.5 writes mirror/<username>/ per person)',
-  },
-};
-
 describe('the plain-file mirror (seshatctl export mirror, POST /api/mirror/export, the nightly job)', () => {
   it('a one-account instance writes its canaries into the mirror (so the scan below sees something)', async () => {
     const solo = await testServer({ SESHATLAS_FIELD_KEY: FIELD_KEY });
@@ -301,32 +294,57 @@ describe('the plain-file mirror (seshatctl export mirror, POST /api/mirror/expor
     }
   });
 
-  it('the mirror of two accounts holds no byte of the other account (KNOWN HOLE MU.5: the export refuses two users)', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'xu-mirror-'));
-    const hole = NON_API_HOLES.mirror;
-    try {
-      const failures: string[] = [];
-      try {
-        await exportMirror(w.srv.ctx, join(dir, 'mirror'));
-        const files = await filesOf(join(dir, 'mirror'));
-        // Whatever layout MU.5 chooses, a path of the files that belong to A must hold nothing of B: with one tree for both,
-        // the check below is the strongest one that does not know the layout: the whole tree is one account's, or it fails.
-        const all = files.map((f) => f.text).join('\n');
-        const ofA = leaks(all, needles(w.A));
-        const ofB = leaks(all, needles(w.B));
-        if (ofA.length && ofB.length)
-          failures.push(`one mirror tree holds both accounts: ${ofA[0]} and ${ofB[0]}`);
-      } catch (e) {
-        failures.push(`the export refused: ${(e as Error).message}`);
-      }
-      // a mirror that still refuses is the recorded hole; one that works must keep the accounts apart (and the entry goes)
-      expect(
-        failures.length,
-        `KNOWN HOLE mirror (${hole?.slice}) now passes: remove it from NON_API_HOLES and make this check strict. It said: ${hole?.reason}`,
-      ).toBeGreaterThan(0);
-      expect(failures[0]).toMatch(hole?.match ?? /./);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
+  it('with three accounts every person has a folder that holds nothing of the other two, and something of their own', async () => {
+    // C is a third account with a few canaries of its own (the seed's two accounts are A and B).
+    const cyd = await w.srv.addUser({ name: 'Cyd' });
+    const cydReading = (
+      await cyd.ok<ReadingDetail>(
+        cyd.post(
+          '/api/readings',
+          threeCard({ question: 'CANARY_mirror_question_C', tags: ['cyd-only-tag'] }),
+        ),
+        201,
+      )
+    ).reading.id;
+    await cyd.ok(
+      cyd.post('/api/entities', {
+        type: 'person',
+        name: 'Cyd Pal',
+        summary: 'CANARY_mirror_summary_C',
+      }),
+      201,
+    );
+    const needlesC: Needles = {
+      canaries: ['canary_mirror_question_c', 'canary_mirror_summary_c', 'cyd-only-tag'],
+      ids: [cyd.userId, cydReading],
+    };
+    // the user ids of the accounts are in nobody else's files either
+    const mine = {
+      ada: { ...needles(w.A), ids: [...needles(w.A).ids, w.A.userId] },
+      bea: { ...needles(w.B), ids: [...needles(w.B).ids, w.B.userId] },
+      cyd: needlesC,
+    };
+    const result = await runMirror(w.srv.ctx, 'manual', undefined, w.A.userId);
+    expect(result.path).toBe('mirror/ada');
+    const root = w.srv.ctx.paths.mirror;
+    expect((await readdir(root)).sort()).toEqual(['ada', 'bea', 'cyd']);
+    const bad: string[] = [];
+    for (const [who, own] of Object.entries(mine)) {
+      const files = await filesOf(join(root, who));
+      const all = files.map((f) => f.text).join('\n');
+      expect(leaks(all, own).length, `${who}'s folder holds nothing of its own`).toBeGreaterThan(0);
+      for (const [other, theirs] of Object.entries(mine))
+        if (other !== who)
+          for (const found of leaks(all, theirs))
+            bad.push(`${who}'s mirror holds ${other}'s ${found}`);
     }
+    expect(bad, bad.join('\n')).toEqual([]);
+  });
+
+  it('"Download my data" holds nothing of the other accounts either', async () => {
+    const body = await text(w.A.client.get('/api/me/export'));
+    expect(body).toContain('index.yaml');
+    expect(leaks(body, needles(w.B))).toEqual([]);
+    expect(leaks(body, needles(w.A)).length).toBeGreaterThan(0);
   });
 });

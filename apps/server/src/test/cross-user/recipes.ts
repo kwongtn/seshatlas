@@ -3,6 +3,7 @@ import type { Recipes } from './engine.js';
 import type { Area, Holes } from './known-holes.js';
 import { area as entities } from './recipes-entities.js';
 import { area as mcp } from './recipes-mcp.js';
+import { area as me } from './recipes-me-export.js';
 import { area as people } from './recipes-people.js';
 import { area as professional } from './recipes-professional.js';
 import { area as readings } from './recipes-readings.js';
@@ -17,6 +18,7 @@ const areas: Record<string, Area> = {
   rectify,
   mcp,
   people,
+  me,
 };
 
 function merge<T extends Recipes | Holes>(pick: (a: Area) => T): T {
