@@ -337,7 +337,14 @@ test('a reset link signs the member out, sets a new passphrase, and the member i
     page.getByRole('dialog', { name: `Make a reset link for ${BEA.name}?` }),
   ).toContainText('that includes you');
   const dialog = page.getByRole('dialog'); // its title changes once the link is made
-  await dialog.getByRole('button', { name: 'Create the link' }).click();
+  // A link takes over an account: it asks for the administrator's passphrase, and a wrong one is refused calmly.
+  const create = dialog.getByRole('button', { name: 'Create the link' });
+  await expect(create).toBeDisabled();
+  await dialog.getByLabel('Your passphrase').fill(WRONG);
+  await create.click();
+  await expect(dialog.getByText('That is not the current passphrase.')).toBeVisible();
+  await dialog.getByLabel('Your passphrase').fill(PASSPHRASE);
+  await create.click();
   const link = await dialog.getByLabel('Reset link').inputValue();
   expect(link).toMatch(new RegExp(`^${server.url}/#reset=[A-Za-z0-9_-]{40,}$`));
   await dialog.getByRole('button', { name: 'Done' }).click();

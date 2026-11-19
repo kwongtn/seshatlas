@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { Diary, TZ } from '../fixtures.js';
+import { Diary, PASSPHRASE, TZ } from '../fixtures.js';
 import { REPO } from './paths.js';
 import type { Server } from './server.js';
 
@@ -156,11 +156,12 @@ export async function joined(
   return profile;
 }
 
-/** A reset link for an account, through the administrator's API. */
-export async function resetLink(admin: Diary, personId: string) {
+/** A reset link for an account, through the administrator's API; it asks for the administrator's own passphrase (MU6-1). */
+export async function resetLink(admin: Diary, personId: string, passphrase = PASSPHRASE) {
   return admin.send<{ token: string; link: string; expires_at: string }>(
     'POST',
     `/api/people/${personId}/reset-link`,
+    { passphrase },
   );
 }
 

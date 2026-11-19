@@ -1,10 +1,11 @@
-// MU.5b: Settings > Account. A one-person diary sees nothing new. Where more than one account can exist (the list of people is
-// stubbed as a shared instance's: a second account cannot be made without the invitation flow), the section fits 390 px, passes axe
-// in both languages and its dialog too, and the REAL server answers the one thing it must refuse: the last administrator deleting
-// themself (LAST_ADMIN), calmly, with nothing erased.
+// MU.5b: Settings > Account. A diary with SESHATLAS_MAX_USERS=1 sees nothing new. On the default server (room for ten, MU.6) the
+// administrator sees the People and Account sections, the Account section fits 390 px, passes axe in both languages and its dialog
+// too, and the REAL server answers the one thing it must refuse: the last administrator deleting themself (LAST_ADMIN), calmly,
+// with nothing erased.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, openApp, PASSPHRASE, test } from '../fixtures.js';
+import { animationsDone } from '../harness/ui.js';
 
 // No service worker: its fetches would not pass through `page.route`.
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -18,21 +19,31 @@ async function serious(page: Page) {
     .map((v) => v.id);
 }
 
-/** The real list of people, as a server that takes five accounts reports it. */
-async function sharedInstance(page: Page) {
-  await page.route('**/api/people', async (route) => {
-    const res = await route.fetch();
-    const json = (await res.json()) as Record<string, unknown>;
-    await route.fulfill({ response: res, json: { ...json, max_users: 5 } });
-  });
-}
+test.describe('a one-person diary (SESHATLAS_MAX_USERS=1)', () => {
+  test.use({ serverEnv: { SESHATLAS_MAX_USERS: '1' } });
 
-test('a one-person diary has no Account section', async ({ page, diary }) => {
+  test('has no People or Account section', async ({ page, diary }) => {
+    void diary;
+    await openApp(page, '/settings');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Passphrase' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your account' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Delete my account' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'People', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Open People' })).toHaveCount(0);
+  });
+});
+
+test('with the default ceiling the administrator of a new diary sees People and Account', async ({
+  page,
+  diary,
+}) => {
   void diary;
   await openApp(page, '/settings');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your account' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Delete my account' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'People', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open People' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete my account' })).toBeVisible();
 });
 
 for (const [locale, title, open, typeLabel, passLabel, confirm, lastAdmin] of [
@@ -60,7 +71,6 @@ for (const [locale, title, open, typeLabel, passLabel, confirm, lastAdmin] of [
     diary,
   }) => {
     await diary.updateSettings({ ui_locale: locale });
-    await sharedInstance(page);
     await openApp(page, '/settings');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.getByRole('link', { name: /Download my data|下载我的数据/ })).toHaveAttribute(
@@ -70,11 +80,13 @@ for (const [locale, title, open, typeLabel, passLabel, confirm, lastAdmin] of [
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
+    await animationsDone(page);
     expect(await serious(page)).toEqual([]);
 
     await page.getByRole('button', { name: open }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
+    await animationsDone(page); // axe reads the colours the dialog ends up with, not those of its fade-in
     expect(await serious(page)).toEqual([]);
     const username = (await page.evaluate(
       async () =>

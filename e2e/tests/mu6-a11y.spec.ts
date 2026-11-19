@@ -83,7 +83,7 @@ const WORDS = {
 type Locale = keyof typeof WORDS;
 const VIEWPORT = { width: 390, height: 844 };
 /** Every screen of the list above, scanned once per locale and scheme. */
-const SCREENS = 20;
+const SCREENS = 21;
 
 for (const locale of Object.keys(WORDS) as Locale[])
   for (const scheme of ['light', 'dark'] as const)
@@ -193,7 +193,13 @@ for (const locale of Object.keys(WORDS) as Locale[])
       await expect(dialog).toHaveCount(0);
       await page.getByRole('button', { name: named(w.reset, BEA) }).click();
       await expect(dialog).toBeVisible();
-      await scan(page, 'confirm a reset link');
+      await expect(dialog.getByLabel(w.yourPassphrase)).toBeVisible();
+      await scan(page, 'confirm a reset link, with the passphrase field');
+      await dialog.getByLabel(w.yourPassphrase).fill('not the passphrase at all');
+      await dialog.getByRole('button', { name: w.create }).click();
+      await expect(dialog.getByText(w.wrong)).toBeVisible();
+      await scan(page, 'confirm a reset link, the passphrase refused');
+      await dialog.getByLabel(w.yourPassphrase).fill(PASSPHRASE);
       await dialog.getByRole('button', { name: w.create }).click();
       await expect(dialog.locator('input[readonly]')).toBeVisible();
       await scan(page, 'a reset link, shown once');
