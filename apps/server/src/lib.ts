@@ -15,6 +15,14 @@ export { exportAccountToDir } from './me/export.js';
 export { exportMirror } from './mirror/export.js';
 export { MirrorError } from './mirror/format.js';
 export { importMirror, type MirrorImportResult } from './mirror/import.js';
+export {
+  type AccountLine,
+  deleteAccount,
+  disableAccount,
+  enableAccount,
+  listAccounts,
+  resetAccount,
+} from './people/cli.js';
 export type { AppContext };
 
 type Env = Readonly<Record<string, string | undefined>>;
