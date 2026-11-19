@@ -1,7 +1,7 @@
 // MU.6b (T10): the search index is one table for every account (`readings_fts`, `entities_fts`). Every caller must keep rows, order, counts
 // and snippets inside the asking account, and the one signal the plan accepts (bm25 weighs a word by how rare it is in the WHOLE
 // table) is pinned here so nobody believes it is gone, and notices when it is.
-import type { ReadingDetail, ReadingPage } from '@seshatlas/core';
+import type { ReadingDetail } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { pinClock } from '../mcp/fixtures-a.js';
 import { ALL_SCOPES, callTool, localToken } from '../mcp/testing.js';
