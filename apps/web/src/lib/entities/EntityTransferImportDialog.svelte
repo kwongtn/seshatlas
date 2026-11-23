@@ -129,8 +129,15 @@
     if (!failure) return undefined;
     if (isAppError(failure)) {
       const reason = failure.errors[0]?.code;
-      if (failure.code === 'TRANSFER_INVALID' && reason && INVALID.has(reason))
-        return t(`entities.transfer.import.invalid.${reason}` as MessageKey);
+      // A reason this build does not know (the server may grow new ones) is still said in plain words.
+      if (failure.code === 'TRANSFER_INVALID')
+        return t(
+          reason && INVALID.has(reason)
+            ? (`entities.transfer.import.invalid.${reason}` as MessageKey)
+            : 'entities.transfer.import.invalid.other',
+        );
+      // An import is running for someone on this server (one at a time on the instance).
+      if (failure.code === 'IMPORT_BUSY') return t('entities.transfer.import.busy');
       // The account changed after the check, or a point is still open: nothing was written.
       if (failure.code === 'TRANSFER_BLOCKED') return t('entities.transfer.import.changed');
     }
@@ -248,11 +255,12 @@
           <p id={alertId} class="error" role="alert" tabindex="-1">{failureText}</p>
         {/if}
         {#if checking && !report}
-          <p class="meta" role="status" aria-busy="true">{t('entities.transfer.import.checking')}</p>
+          <p class="meta" role="status">{t('entities.transfer.import.checking')}</p>
         {/if}
 
-        {#if report}
-          <div class="stack" aria-busy={checking}>
+        <!-- Always in the page, so that what appears in it is announced: the summary of the check, what blocks it, and "you changed a choice". -->
+        <div class="stack" aria-live="polite">
+          {#if report}
             <p id={headId} class="lead" tabindex="-1">
               {t('entities.transfer.import.reportLead', { count: report.entities.length })}
             </p>
@@ -272,7 +280,11 @@
                 </span>
               </p>
             {/if}
+          {/if}
+        </div>
 
+        {#if report}
+          <div class="stack" aria-busy={checking}>
             {#if report.issues.length}
               <section class="stack" aria-label={t('entities.transfer.import.issues')}>
                 <TransferIssueList issues={report.issues} />

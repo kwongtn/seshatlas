@@ -36,6 +36,10 @@
     'PACK_MISSING',
     'QUOTA_EXCEEDED',
     'ALREADY_IMPORTED',
+    'AGENT_TEXT_PENDING',
+    'CONSENT_REFUSAL_KEPT',
+    'SESSIONS_NOT_IMPORTED',
+    'PHOTO_SKIPPED',
   ]);
   const tz = $derived(settings.current?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
 

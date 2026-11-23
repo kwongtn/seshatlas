@@ -395,6 +395,8 @@ export default {
     '{readings, plural, one {# reading names this entry} other {# readings name this entry}}, with {attachments, plural, one {# photo} other {# photos}}. Interpretations, predictions and follow-ups go with them. Earlier revisions, export records and the trash do not.',
   'entities.transfer.export.readingsOff':
     'Only the entry and the entries it links to are in the file.',
+  'entities.transfer.export.sessions':
+    '{count, plural, one {# client session that names this entry is not included in a transfer.} other {# client sessions that name this entry are not included in a transfer.}}',
   'entities.transfer.export.relatedTitle': 'Connected entries',
   'entities.transfer.export.relatedLead':
     'Choose, for each connected entry, what goes in the file. A placeholder is a stand-in with only the name you give it.',
@@ -429,7 +431,7 @@ export default {
   'entities.transfer.export.doneBody':
     'Your browser saved {file}. Import it from People and things on the other side. Keep it private, and delete it when it has been imported.',
   'entities.transfer.export.doneSkipped':
-    '{count, plural, one {# name or alias could not be replaced, because another entry uses the same word. It may still appear in the file.} other {# names or aliases could not be replaced, because other entries use the same words. They may still appear in the file.}}',
+    'The placeholders could not clear everything: {count, plural, one {# place in the file may still show a name} other {# places in the file may still show a name}}. A word that another entry shares is left alone, and a last check can still find a name. Look through the file before you send it.',
 
   // The import dialog, opened from People and things
   'entities.transfer.import.open': 'Import',
@@ -472,6 +474,8 @@ export default {
   'entities.transfer.import.preferTheirs': 'Take theirs',
   'entities.transfer.import.preferHelp':
     'Either way, what is only on one side is added: aliases, stories and links. This decides the single values that differ, such as the summary.',
+  'entities.transfer.import.preferTheirsWarn':
+    'Taking theirs replaces your values, the ones marked “Mine”, with the file’s. This cannot be undone, except by editing them back by hand.',
   'entities.transfer.import.candidates': 'Entries of yours with the same name or alias',
   'entities.transfer.import.mergeThis': 'Merge into this',
   'entities.transfer.import.mergeThisNamed': 'Merge into {name}',
@@ -543,6 +547,14 @@ export default {
     'The photos in this file would take you over your storage limit. Free some space first.',
   'entities.transfer.import.issue.ALREADY_IMPORTED':
     'This same file was imported before ({at}). Importing it again may add the same entries a second time.',
+  'entities.transfer.import.issue.AGENT_TEXT_PENDING':
+    '{count, plural, one {# interpretation written by an assistant arrives as pending. You have to accept it again.} other {# interpretations written by an assistant arrive as pending. You have to accept them again.}}',
+  'entities.transfer.import.issue.CONSENT_REFUSAL_KEPT':
+    'A refusal to share this entry with a model is kept. A grant is not carried over: if you want one, record it again.',
+  'entities.transfer.import.issue.SESSIONS_NOT_IMPORTED':
+    'The file holds client sessions. They are not imported: sessions never travel in a transfer.',
+  'entities.transfer.import.issue.PHOTO_SKIPPED':
+    '{count, plural, one {# photo will not be added.} other {# photos will not be added.}}',
   'entities.transfer.import.invalid.NOT_A_ZIP':
     'This is not a zip this app can read, or it is larger than the limits allow.',
   'entities.transfer.import.invalid.NO_MANIFEST':
@@ -557,6 +569,10 @@ export default {
     'A reading in the file names an entry that is not in the file. Export the entry again.',
   'entities.transfer.import.invalid.ATTACHMENT':
     'A photo in the file does not match its record. The zip may be damaged.',
+  'entities.transfer.import.invalid.other':
+    'This file is not a valid transfer file, or it is too large.',
+  'entities.transfer.import.busy':
+    'Another import is running on this server. Try again in a minute.',
   'entities.transfer.import.doneTitle': 'Import finished',
   'entities.transfer.import.doneCreated':
     '{count, plural, one {# entry created} other {# entries created}}',

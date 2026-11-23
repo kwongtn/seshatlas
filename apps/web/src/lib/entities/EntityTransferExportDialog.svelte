@@ -189,6 +189,11 @@
                   })
                 : t('entities.transfer.export.readingsOff')}
             </p>
+            {#if includeReadings && related.sessions_excluded > 0}
+              <p class="desc">
+                {t('entities.transfer.export.sessions', { count: related.sessions_excluded })}
+              </p>
+            {/if}
           </div>
 
           <section class="stack" aria-labelledby="etx-rel-{uid}">

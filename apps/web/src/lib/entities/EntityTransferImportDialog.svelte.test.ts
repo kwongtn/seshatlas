@@ -143,6 +143,7 @@ describe('EntityTransferImportDialog', () => {
     expect(d.getByText('1 photo (2 kB) will be added.')).toBeInTheDocument();
     expect(d.getByRole('button', { name: 'Import' })).toBeEnabled();
     expect(document.activeElement?.textContent).toMatch(/2 entries in the file/);
+    expect(document.activeElement?.closest('[aria-live="polite"]')).not.toBeNull();
   });
 
   it('a changed choice asks for a new check, sends it, and imports exactly what was checked', async () => {
@@ -270,6 +271,25 @@ describe('EntityTransferImportDialog', () => {
     expect(d.getByRole('button', { name: 'Import' })).toBeEnabled();
   });
 
+  it('offers a rename only for a name that blocks, not for aliases that were left out of a new entry', async () => {
+    const user = userEvent.setup();
+    setup({
+      [IMPORT]: () =>
+        report({
+          entities: [
+            stub({
+              issues: [{ code: 'NAME_IS_PSEUDONYM', severity: 'warning', params: { count: 1 } }],
+            }),
+          ],
+        }),
+    });
+    const d = await choose(user);
+    expect(
+      await d.findByText(/1 alias was left out, because it is the pseudonym/),
+    ).toBeInTheDocument();
+    expect(d.queryByRole('textbox', { name: 'New name for this entry' })).not.toBeInTheDocument();
+  });
+
   it('asks for a tick before a file that was imported before can be imported again', async () => {
     const user = userEvent.setup();
     setup({
@@ -317,6 +337,44 @@ describe('EntityTransferImportDialog', () => {
     expect(d.queryByRole('heading', { name: 'Entries in the file' })).not.toBeInTheDocument();
     expect(d.getByRole('button', { name: 'Check again' })).toBeEnabled();
     expect(document.activeElement).toBe(d.getByRole('alert'));
+  });
+
+  it('words a refusal reason it does not know, and a busy server, in plain words', async () => {
+    const user = userEvent.setup();
+    let code: 'TRANSFER_INVALID' | 'IMPORT_BUSY' = 'TRANSFER_INVALID';
+    setup({
+      [IMPORT]: () => {
+        throw new AppError(
+          code,
+          code === 'TRANSFER_INVALID' ? { errors: [{ code: 'FROM_THE_FUTURE', detail: 'x' }] } : {},
+        );
+      },
+    });
+    const d = await choose(user);
+    expect(await d.findByRole('alert')).toHaveTextContent(
+      'This file is not a valid transfer file, or it is too large.',
+    );
+    code = 'IMPORT_BUSY';
+    await user.click(d.getByRole('button', { name: 'Check again' }));
+    await waitFor(() =>
+      expect(d.getByRole('alert')).toHaveTextContent(
+        'Another import is running on this server. Try again in a minute.',
+      ),
+    );
+  });
+
+  it('says that taking theirs replaces the values on the left and cannot be undone', async () => {
+    const user = userEvent.setup();
+    setup();
+    const d = await choose(user);
+    const alex = card(d, 'Alex Tan');
+    expect(alex.queryByText(/This cannot be undone/)).not.toBeInTheDocument();
+    await user.click(alex.getByRole('radio', { name: 'Take theirs' }));
+    expect(
+      alex.getByText(
+        'Taking theirs replaces your values, the ones marked “Mine”, with the file’s. This cannot be undone, except by editing them back by hand.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('when the commit is refused because things changed, says so and asks for a new check', async () => {

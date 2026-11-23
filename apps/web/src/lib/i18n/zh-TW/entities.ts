@@ -341,6 +341,8 @@ export default {
   'entities.transfer.export.readingsOn':
     '{readings, plural, other {# 次占卜}}提到這個條目，另有{attachments, plural, other {# 張照片}}。占卜的解讀、預測和後續記錄會一起帶上；早期修訂、匯出記錄和垃圾桶裡的內容不會。',
   'entities.transfer.export.readingsOff': '檔案裡只有這個條目，以及它關聯的條目。',
+  'entities.transfer.export.sessions':
+    '{count, plural, other {有 # 次提到這個條目的客戶諮詢不會放進轉移檔案。}}',
   'entities.transfer.export.relatedTitle': '相關條目',
   'entities.transfer.export.relatedLead':
     '為每個相關條目選擇檔案裡放什麼。佔位條目只是一個替身，只有你給它的名字。',
@@ -374,7 +376,7 @@ export default {
   'entities.transfer.export.doneBody':
     '瀏覽器已儲存 {file}。請到另一邊的「人物與事物」裡匯入它。請妥善保管，匯入後就刪除。',
   'entities.transfer.export.doneSkipped':
-    '{count, plural, other {# 個名字或別名沒能替換，因為別的條目也用了同一個詞。它們可能仍留在檔案裡。}}',
+    '佔位條目沒能清除全部：檔案裡有 {count, plural, other {# 處}}可能仍顯示著名字。別的條目共用的詞會被保留，最後的檢查也可能還會發現名字。傳送檔案之前，請先通讀一遍。',
   'entities.transfer.import.open': '匯入',
   'entities.transfer.import.title': '匯入條目',
   'entities.transfer.import.lead':
@@ -412,6 +414,8 @@ export default {
   'entities.transfer.import.preferTheirs': '採用檔案裡的',
   'entities.transfer.import.preferHelp':
     '無論怎麼選，只有一邊有的內容都會補上：別名、故事和關聯。這裡決定的是兩邊不一致的單個值，比如簡介。',
+  'entities.transfer.import.preferTheirsWarn':
+    '採用檔案裡的，會把你的內容（標著「我的」的那些）替換成檔案裡的。這無法撤銷，只能靠手工改回去。',
   'entities.transfer.import.candidates': '你已有的同名或同別名條目',
   'entities.transfer.import.mergeThis': '合併到這個條目',
   'entities.transfer.import.mergeThisNamed': '合併到{name}',
@@ -476,6 +480,13 @@ export default {
     '檔案裡的照片會讓你超出儲存上限。請先騰出一些空間。',
   'entities.transfer.import.issue.ALREADY_IMPORTED':
     '這個檔案之前匯入過（{at}）。再匯入一次，可能會把同樣的條目再加一遍。',
+  'entities.transfer.import.issue.AGENT_TEXT_PENDING':
+    '{count, plural, other {# 條由助手寫的解讀會以「待定」狀態匯入，你需要重新接受它們。}}',
+  'entities.transfer.import.issue.CONSENT_REFUSAL_KEPT':
+    '拒絕把這個條目分享給模型的記錄會保留。同意不會被帶過來：如果需要，請重新記錄。',
+  'entities.transfer.import.issue.SESSIONS_NOT_IMPORTED':
+    '檔案裡有客戶諮詢。它們不會匯入：諮詢從不隨轉移帶走。',
+  'entities.transfer.import.issue.PHOTO_SKIPPED': '{count, plural, other {# 張照片不會被新增。}}',
   'entities.transfer.import.invalid.NOT_A_ZIP': '這不是應用能讀取的 zip，或者超出了大小限制。',
   'entities.transfer.import.invalid.NO_MANIFEST':
     '這個 zip 不是用「匯出給另一個例項」生成的。請用這個選項重新匯出條目；用於查閱個人資料的下載不能匯入。',
@@ -488,6 +499,8 @@ export default {
     '檔案裡有一次占卜提到的條目不在檔案裡。請重新匯出這個條目。',
   'entities.transfer.import.invalid.ATTACHMENT':
     '檔案裡有一張照片與它的記錄對不上。這個 zip 可能已損壞。',
+  'entities.transfer.import.invalid.other': '這個檔案不是有效的轉移檔案，或者太大了。',
+  'entities.transfer.import.busy': '這臺伺服器上有另一個匯入正在進行。請一分鐘後再試。',
   'entities.transfer.import.doneTitle': '匯入完成',
   'entities.transfer.import.doneCreated': '{count, plural, other {新建了 # 個條目}}',
   'entities.transfer.import.doneMerged': '{count, plural, other {# 個條目已合併到你已有的條目}}',

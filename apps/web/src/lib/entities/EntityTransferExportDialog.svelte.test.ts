@@ -51,6 +51,7 @@ const related = (): TransferRelated => ({
   ],
   readings: 3,
   attachments: 1,
+  sessions_excluded: 0,
 });
 
 const zip = (skipped = '0') =>
@@ -142,7 +143,7 @@ describe('EntityTransferExportDialog', () => {
     await user.clear(name);
     await user.type(name, '  The tower ');
     await user.click(d.getByRole('button', { name: 'Make the file' }));
-    expect(await d.findByText(/2 names or aliases could not be replaced/)).toBeInTheDocument();
+    expect(await d.findByText(/2 places in the file may still show a name/)).toBeInTheDocument();
     expect(sent(fake)[0]).toMatchObject({
       related: {
         [MEI]: { mode: 'bring' },
@@ -151,6 +152,19 @@ describe('EntityTransferExportDialog', () => {
       },
     });
     expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledTimes(1);
+  });
+
+  it('says how many client sessions are not included, only while readings are', async () => {
+    const user = userEvent.setup();
+    setup({
+      'GET /api/entities/:id/transfer/related': () => ({ ...related(), sessions_excluded: 2 }),
+    });
+    const d = within(dialog());
+    expect(
+      await d.findByText('2 client sessions that name this entry are not included in a transfer.'),
+    ).toBeInTheDocument();
+    await user.click(d.getByRole('checkbox', { name: 'Include readings and photos' }));
+    expect(d.queryByText(/client sessions that name this entry/)).not.toBeInTheDocument();
   });
 
   it('with readings off shows and sends only the entries linked from this one', async () => {
@@ -246,7 +260,7 @@ describe('EntityTransferExportDialog', () => {
     setup({
       'GET /api/entities/:id/transfer/related': () => {
         if (fail) throw new AppError('INTERNAL');
-        return { entities: [], readings: 0, attachments: 0 };
+        return { entities: [], readings: 0, attachments: 0, sessions_excluded: 0 };
       },
     });
     const d = within(dialog());

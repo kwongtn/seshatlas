@@ -12,6 +12,7 @@
   import Badge from '../components/Badge.svelte';
   import Button from '../components/Button.svelte';
   import Combobox from '../components/Combobox.svelte';
+  import Icon from '../components/Icon.svelte';
   import Segmented from '../components/Segmented.svelte';
   import Select from '../components/Select.svelte';
   import TextInput from '../components/TextInput.svelte';
@@ -70,7 +71,8 @@
   // A pseudonym clash can only be settled by naming the entry something else (create and create-with-new-id take a name).
   const renaming = $derived(
     (view.action === 'create' || view.action === 'create_new_id') &&
-      (view.name !== undefined || entry.issues.some((i) => i.code === 'NAME_IS_PSEUDONYM')),
+      (view.name !== undefined ||
+        entry.issues.some((i) => i.code === 'NAME_IS_PSEUDONYM' && i.severity === 'blocking')),
   );
   const adds = $derived(
     entry.counts.stories_added + entry.counts.aliases_added + entry.counts.links_added,
@@ -148,6 +150,12 @@
         onchange={(prefer) => onpatch({ prefer })}
       />
       <p class="meta">{t('entities.transfer.import.preferHelp')}</p>
+      {#if view.prefer === 'theirs'}
+        <p class="warn">
+          <Icon name="alert" size={18} />
+          <span>{t('entities.transfer.import.preferTheirsWarn')}</span>
+        </p>
+      {/if}
     </div>
   {/if}
 
@@ -228,6 +236,15 @@
   }
   .into {
     overflow-wrap: anywhere;
+  }
+  .warn {
+    display: flex;
+    gap: var(--sp-2);
+    align-items: flex-start;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-md);
+    background: var(--c-warning-soft);
+    font-size: var(--fs-sm);
   }
   .candidates ul {
     display: flex;

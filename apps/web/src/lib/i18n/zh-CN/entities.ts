@@ -363,6 +363,8 @@ export default {
   'entities.transfer.export.readingsOn':
     '{readings, plural, other {# 次占卜}}提到这个条目，另有{attachments, plural, other {# 张照片}}。占卜的解读、预测和后续记录会一起带上；早期修订、导出记录和回收站里的内容不会。',
   'entities.transfer.export.readingsOff': '文件里只有这个条目，以及它关联的条目。',
+  'entities.transfer.export.sessions':
+    '{count, plural, other {有 # 次提到这个条目的客户咨询不会放进转移文件。}}',
   'entities.transfer.export.relatedTitle': '相关条目',
   'entities.transfer.export.relatedLead':
     '为每个相关条目选择文件里放什么。占位条目只是一个替身，只有你给它的名字。',
@@ -396,7 +398,7 @@ export default {
   'entities.transfer.export.doneBody':
     '浏览器已保存 {file}。请到另一边的“人物与事物”里导入它。请妥善保管，导入后就删除。',
   'entities.transfer.export.doneSkipped':
-    '{count, plural, other {# 个名字或别名没能替换，因为别的条目也用了同一个词。它们可能仍留在文件里。}}',
+    '占位条目没能清除全部：文件里有 {count, plural, other {# 处}}可能仍显示着名字。别的条目共用的词会被保留，最后的检查也可能还会发现名字。发送文件之前，请先通读一遍。',
 
   // 导入对话框，从“人物与事物”打开
   'entities.transfer.import.open': '导入',
@@ -436,6 +438,8 @@ export default {
   'entities.transfer.import.preferTheirs': '采用文件里的',
   'entities.transfer.import.preferHelp':
     '无论怎么选，只有一边有的内容都会补上：别名、故事和关联。这里决定的是两边不一致的单个值，比如简介。',
+  'entities.transfer.import.preferTheirsWarn':
+    '采用文件里的，会把你的内容（标着“我的”的那些）替换成文件里的。这无法撤销，只能靠手工改回去。',
   'entities.transfer.import.candidates': '你已有的同名或同别名条目',
   'entities.transfer.import.mergeThis': '合并到这个条目',
   'entities.transfer.import.mergeThisNamed': '合并到{name}',
@@ -500,6 +504,13 @@ export default {
     '文件里的照片会让你超出存储上限。请先腾出一些空间。',
   'entities.transfer.import.issue.ALREADY_IMPORTED':
     '这个文件之前导入过（{at}）。再导入一次，可能会把同样的条目再加一遍。',
+  'entities.transfer.import.issue.AGENT_TEXT_PENDING':
+    '{count, plural, other {# 条由助手写的解读会以“待定”状态导入，你需要重新接受它们。}}',
+  'entities.transfer.import.issue.CONSENT_REFUSAL_KEPT':
+    '拒绝把这个条目分享给模型的记录会保留。同意不会被带过来：如果需要，请重新记录。',
+  'entities.transfer.import.issue.SESSIONS_NOT_IMPORTED':
+    '文件里有客户咨询。它们不会导入：咨询从不随转移带走。',
+  'entities.transfer.import.issue.PHOTO_SKIPPED': '{count, plural, other {# 张照片不会被添加。}}',
   'entities.transfer.import.invalid.NOT_A_ZIP': '这不是应用能读取的 zip，或者超出了大小限制。',
   'entities.transfer.import.invalid.NO_MANIFEST':
     '这个 zip 不是用“导出给另一个实例”生成的。请用这个选项重新导出条目；用于查阅个人资料的下载不能导入。',
@@ -512,6 +523,8 @@ export default {
     '文件里有一次占卜提到的条目不在文件里。请重新导出这个条目。',
   'entities.transfer.import.invalid.ATTACHMENT':
     '文件里有一张照片与它的记录对不上。这个 zip 可能已损坏。',
+  'entities.transfer.import.invalid.other': '这个文件不是有效的转移文件，或者太大了。',
+  'entities.transfer.import.busy': '这台服务器上有另一个导入正在进行。请一分钟后再试。',
   'entities.transfer.import.doneTitle': '导入完成',
   'entities.transfer.import.doneCreated': '{count, plural, other {新建了 # 个条目}}',
   'entities.transfer.import.doneMerged': '{count, plural, other {# 个条目已合并到你已有的条目}}',

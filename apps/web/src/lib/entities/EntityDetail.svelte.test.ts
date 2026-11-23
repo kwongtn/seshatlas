@@ -469,6 +469,7 @@ describe('EntityDetail', () => {
           entities: [],
           readings: 0,
           attachments: 0,
+          sessions_excluded: 0,
         }),
       });
       const { unmount } = render(EntityDetail, { id: ID });

@@ -1477,6 +1477,7 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 - `entities.transfer.export.readings` · **English:** Include readings and photos · **简体中文:** 包含占卜和照片
 - `entities.transfer.export.readingsOn` · **English:** {readings, plural, one {# reading names this entry} other {# readings name this entry}}, with {attachments, plural, one {# photo} other {# photos}}. Interpretations, predictions and follow-ups go with them. Earlier revisions, export records and the trash do not. · **简体中文:** {readings, plural, other {# 次占卜}}提到这个条目，另有{attachments, plural, other {# 张照片}}。占卜的解读、预测和后续记录会一起带上；早期修订、导出记录和回收站里的内容不会。
 - `entities.transfer.export.readingsOff` · **English:** Only the entry and the entries it links to are in the file. · **简体中文:** 文件里只有这个条目，以及它关联的条目。
+- `entities.transfer.export.sessions` · **English:** {count, plural, one {# client session that names this entry is not included in a transfer.} other {# client sessions that name this entry are not included in a transfer.}} · **简体中文:** {count, plural, other {有 # 次提到这个条目的客户咨询不会放进转移文件。}}
 - `entities.transfer.export.relatedTitle` · **English:** Connected entries · **简体中文:** 相关条目
 - `entities.transfer.export.relatedLead` · **English:** Choose, for each connected entry, what goes in the file. A placeholder is a stand-in with only the name you give it. · **简体中文:** 为每个相关条目选择文件里放什么。占位条目只是一个替身，只有你给它的名字。
 - `entities.transfer.export.none` · **English:** No other entry is connected to this one, so nothing else needs a choice. · **简体中文:** 没有其他条目与这个条目相关，所以不需要再做选择。
@@ -1499,7 +1500,7 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 - `entities.transfer.export.making` · **English:** Making the file… · **简体中文:** 正在生成文件……
 - `entities.transfer.export.doneTitle` · **English:** The file was made · **简体中文:** 文件已生成
 - `entities.transfer.export.doneBody` · **English:** Your browser saved {file}. Import it from People and things on the other side. Keep it private, and delete it when it has been imported. · **简体中文:** 浏览器已保存 {file}。请到另一边的“人物与事物”里导入它。请妥善保管，导入后就删除。
-- `entities.transfer.export.doneSkipped` · **English:** {count, plural, one {# name or alias could not be replaced, because another entry uses the same word. It may still appear in the file.} other {# names or aliases could not be replaced, because other entries use the same words. They may still appear in the file.}} · **简体中文:** {count, plural, other {# 个名字或别名没能替换，因为别的条目也用了同一个词。它们可能仍留在文件里。}}
+- `entities.transfer.export.doneSkipped` · **English:** The placeholders could not clear everything: {count, plural, one {# place in the file may still show a name} other {# places in the file may still show a name}}. A word that another entry shares is left alone, and a last check can still find a name. Look through the file before you send it. · **简体中文:** 占位条目没能清除全部：文件里有 {count, plural, other {# 处}}可能仍显示着名字。别的条目共用的词会被保留，最后的检查也可能还会发现名字。发送文件之前，请先通读一遍。
 
 #### The import dialog (People and things)
 
@@ -1533,6 +1534,7 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 - `entities.transfer.import.preferMine` · **English:** Keep mine · **简体中文:** 保留我的
 - `entities.transfer.import.preferTheirs` · **English:** Take theirs · **简体中文:** 采用文件里的
 - `entities.transfer.import.preferHelp` · **English:** Either way, what is only on one side is added: aliases, stories and links. This decides the single values that differ, such as the summary. · **简体中文:** 无论怎么选，只有一边有的内容都会补上：别名、故事和关联。这里决定的是两边不一致的单个值，比如简介。
+- `entities.transfer.import.preferTheirsWarn` · **English:** Taking theirs replaces your values, the ones marked “Mine”, with the file’s. This cannot be undone, except by editing them back by hand. · **简体中文:** 采用文件里的，会把你的内容（标着“我的”的那些）替换成文件里的。这无法撤销，只能靠手工改回去。
 - `entities.transfer.import.candidates` · **English:** Entries of yours with the same name or alias · **简体中文:** 你已有的同名或同别名条目
 - `entities.transfer.import.mergeThis` · **English:** Merge into this · **简体中文:** 合并到这个条目
 - `entities.transfer.import.mergeThisNamed` · **English:** Merge into {name} · **简体中文:** 合并到{name}
@@ -1553,6 +1555,7 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 - `entities.transfer.import.totalsStatus` · **English:** An interpretation keeps its status: text from an app stays pending until you accept it. · **简体中文:** 解读保持原来的状态：应用写的文字在你接受之前仍是待定。
 - `entities.transfer.import.severity` · **English:** {severity, select, info {Note} warning {Warning} blocking {Must settle} other {{severity}}} · **简体中文:** {severity, select, info {说明} warning {提醒} blocking {必须处理} other {{severity}}}
 - `entities.transfer.import.issues` · **English:** About the file · **简体中文:** 关于这个文件
+- `entities.transfer.import.busy` · **English:** Another import is running on this server. Try again in a minute. · **简体中文:** 这台服务器上有另一个导入正在进行。请一分钟后再试。
 - `entities.transfer.import.doneTitle` · **English:** Import finished · **简体中文:** 导入完成
 - `entities.transfer.import.doneCreated` · **English:** {count, plural, one {# entry created} other {# entries created}} · **简体中文:** {count, plural, other {新建了 # 个条目}}
 - `entities.transfer.import.doneMerged` · **English:** {count, plural, one {# entry merged into one of yours} other {# entries merged into yours}} · **简体中文:** {count, plural, other {# 个条目已合并到你已有的条目}}
@@ -1584,6 +1587,10 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 - `entities.transfer.import.issue.PACK_MISSING` · **English:** {count, plural, one {# reading uses a deck or spread that is not installed here. It is imported as written and shows fully once the pack is installed.} other {# readings use a deck or spread that is not installed here. They are imported as written and show fully once the pack is installed.}} · **简体中文:** {count, plural, other {# 次占卜用的牌组或牌阵这里还没有安装。它们会按原样导入，安装对应的包之后才能完整显示。}}
 - `entities.transfer.import.issue.QUOTA_EXCEEDED` · **English:** The photos in this file would take you over your storage limit. Free some space first. · **简体中文:** 文件里的照片会让你超出存储上限。请先腾出一些空间。
 - `entities.transfer.import.issue.ALREADY_IMPORTED` · **English:** This same file was imported before ({at}). Importing it again may add the same entries a second time. · **简体中文:** 这个文件之前导入过（{at}）。再导入一次，可能会把同样的条目再加一遍。
+- `entities.transfer.import.issue.AGENT_TEXT_PENDING` · **English:** {count, plural, one {# interpretation written by an assistant arrives as pending. You have to accept it again.} other {# interpretations written by an assistant arrive as pending. You have to accept them again.}} · **简体中文:** {count, plural, other {# 条由助手写的解读会以“待定”状态导入，你需要重新接受它们。}}
+- `entities.transfer.import.issue.CONSENT_REFUSAL_KEPT` · **English:** A refusal to share this entry with a model is kept. A grant is not carried over: if you want one, record it again. · **简体中文:** 拒绝把这个条目分享给模型的记录会保留。同意不会被带过来：如果需要，请重新记录。
+- `entities.transfer.import.issue.SESSIONS_NOT_IMPORTED` · **English:** The file holds client sessions. They are not imported: sessions never travel in a transfer. · **简体中文:** 文件里有客户咨询。它们不会导入：咨询从不随转移带走。
+- `entities.transfer.import.issue.PHOTO_SKIPPED` · **English:** {count, plural, one {# photo will not be added.} other {# photos will not be added.}} · **简体中文:** {count, plural, other {# 张照片不会被添加。}}
 - `entities.transfer.import.invalid.NOT_A_ZIP` · **English:** This is not a zip this app can read, or it is larger than the limits allow. · **简体中文:** 这不是应用能读取的 zip，或者超出了大小限制。
 - `entities.transfer.import.invalid.NO_MANIFEST` · **English:** This zip was not made by “Export for another instance”. Export the entry again with that option; the subject-access download cannot be imported. · **简体中文:** 这个 zip 不是用“导出给另一个实例”生成的。请用这个选项重新导出条目；用于查阅个人资料的下载不能导入。
 - `entities.transfer.import.invalid.MANIFEST` · **English:** The list of files inside does not match the files that are there. The zip may be damaged or edited. · **简体中文:** 里面的文件清单与实际的文件对不上。这个 zip 可能已损坏或被改动过。
@@ -1591,6 +1598,7 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 - `entities.transfer.import.invalid.MISMATCH` · **English:** The files inside do not agree with each other. The zip may be damaged or edited. · **简体中文:** 里面的文件彼此不一致。这个 zip 可能已损坏或被改动过。
 - `entities.transfer.import.invalid.REFERENCE` · **English:** A reading in the file names an entry that is not in the file. Export the entry again. · **简体中文:** 文件里有一次占卜提到的条目不在文件里。请重新导出这个条目。
 - `entities.transfer.import.invalid.ATTACHMENT` · **English:** A photo in the file does not match its record. The zip may be damaged. · **简体中文:** 文件里有一张照片与它的记录对不上。这个 zip 可能已损坏。
+- `entities.transfer.import.invalid.other` · **English:** This file is not a valid transfer file, or it is too large. · **简体中文:** 这个文件不是有效的转移文件，或者太大了。
 
 #### What to look at
 
@@ -1598,6 +1606,8 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 - 导出给另一个实例 (the button) is long; 导出到另一个实例 or 迁出 would be shorter.
 - `entities.transfer.import.severity` writes the severity as a word before every finding (说明, 提醒, 必须处理) so that it never relies on colour.
 - The two downloads on an entry page now read differently on purpose: the old one is the subject-access file (用于查阅个人资料的完整文件), the new one moves an entry to another instance.
+- 咨询 is used for a client session (the Professional area's word); 解读 for an interpretation; 待定 for pending.
+- `entities.transfer.import.preferTheirsWarn` and `entities.transfer.export.doneSkipped` are the two sentences that warn about something that cannot be undone or may leave a name in the file: read them twice.
 
 #### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 

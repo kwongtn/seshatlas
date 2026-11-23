@@ -14,10 +14,22 @@ describe('TransferIssueList', () => {
         { code: 'NAME_IS_PSEUDONYM', severity: 'blocking' },
         { code: 'NAME_IS_PSEUDONYM', severity: 'warning', params: { count: 2 } },
         { code: 'LINKS_DROPPED', severity: 'warning', params: { count: 1 } },
+        { code: 'AGENT_TEXT_PENDING', severity: 'warning', params: { count: 3 } },
+        { code: 'CONSENT_REFUSAL_KEPT', severity: 'warning' },
+        { code: 'SESSIONS_NOT_IMPORTED', severity: 'info' },
+        { code: 'PHOTO_SKIPPED', severity: 'warning', params: { count: 1 } },
         { code: 'FROM_THE_FUTURE', severity: 'surprising' },
       ],
     });
-    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.getAllByRole('listitem')).toHaveLength(9);
+    expect(
+      screen.getByText(/3 interpretations written by an assistant arrive as pending/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/A refusal to share this entry with a model is kept/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/client sessions\. They are not imported/)).toBeInTheDocument();
+    expect(screen.getByText(/1 photo will not be added/)).toBeInTheDocument();
     expect(screen.getByText(/starts as “not recorded”/)).toBeInTheDocument();
     expect(screen.getByText(/Must settle\./)).toBeInTheDocument();
     expect(
@@ -27,7 +39,7 @@ describe('TransferIssueList', () => {
       screen.getByText(/2 aliases were left out, because they are pseudonyms/),
     ).toBeInTheDocument();
     expect(screen.getByText(/1 link was left out/)).toBeInTheDocument();
-    expect(screen.getByText(/Note\./)).toBeInTheDocument();
+    expect(screen.getAllByText(/Note\./)).toHaveLength(2);
     expect(screen.getByText(/needs your attention \(code FROM_THE_FUTURE\)/)).toBeInTheDocument();
   });
 });
