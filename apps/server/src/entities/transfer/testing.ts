@@ -1,7 +1,7 @@
 // Builders of entity-transfer zips for tests (ET.2): hand-built, in the layout of docs/handoffs/et-contracts.md section 2,
 // with the mirror's renderers. A test says what the zip holds (including what a hostile file would hold) and gets bytes.
 import { createHash } from 'node:crypto';
-import { type ReadingFile, TRANSFER_SCHEMA } from '@seshatlas/core';
+import { newId, type ReadingFile, TRANSFER_SCHEMA } from '@seshatlas/core';
 import { type Zippable, zipSync } from 'fflate';
 import sharp from 'sharp';
 import { renderEntityFile } from '../../mirror/entity-file.js';
@@ -138,9 +138,9 @@ const CARDS = ['pentacles-08', 'swords-02', 'major-18'];
 
 export function readingText(r: FxReading): string {
   const placements = r.placements ?? [
-    { id: `${r.id.slice(0, 8)}-0000-4000-8000-000000000001`, sequence: 1, position_key: 'p1' },
-    { id: `${r.id.slice(0, 8)}-0000-4000-8000-000000000002`, sequence: 2, position_key: 'p2' },
-    { id: `${r.id.slice(0, 8)}-0000-4000-8000-000000000003`, sequence: 3, position_key: 'p3' },
+    { id: newId(), sequence: 1, position_key: 'p1' },
+    { id: newId(), sequence: 2, position_key: 'p2' },
+    { id: newId(), sequence: 3, position_key: 'p3' },
   ];
   const front = {
     schema: 'seshatlas/reading/v1',

@@ -90,7 +90,10 @@ export const ERRORS = {
   PLACEHOLDER_NAME_TAKEN: [422, 'Another entry in this file already has this name.'],
   // ET.2: the import half of an entity transfer (ADR-0117).
   TRANSFER_INVALID: [422, 'This is not a valid entity transfer file.'],
-  TRANSFER_BLOCKED: [422, 'The import cannot go ahead until the issues the dry run lists are settled.'],
+  TRANSFER_BLOCKED: [
+    422,
+    'The import cannot go ahead until the issues the dry run lists are settled.',
+  ],
   USERNAME_INVALID: [
     422,
     'A username has 3 to 32 characters: a to z, 0 to 9, dot, dash and underscore.',

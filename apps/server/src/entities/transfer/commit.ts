@@ -46,6 +46,8 @@ import {
 import { type ParsedOptions, type Plan, type PlannedEntity, plan } from './plan.js';
 import { readTransferZip } from './zip-read.js';
 
+const CHANGED = 'Something in this account changed while the import ran. Check again.';
+
 /** One lock per photo file, taken in sorted order, so a purge cannot remove a file between its copy and the rows that use it. */
 async function withLocks<T>(shas: readonly string[], fn: () => Promise<T>): Promise<T> {
   const [first, ...rest] = shas;
@@ -265,6 +267,17 @@ export async function commitPlan(
       }
       // Nothing awaits from here to the end of the transaction.
       app.db.transaction((tx) => {
+        // The plan was made before the awaits above: a target trashed or removed meanwhile is refused, not written to.
+        for (const p of work.entities)
+          if (p.merge) {
+            const t = tx
+              .select({ deleted_at: entities.deleted_at })
+              .from(entities)
+              .where(and(eq(entities.id, p.merge.target.id), eq(entities.user_id, userId)))
+              .get();
+            if (!t || t.deleted_at !== null)
+              throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED });
+          }
         writeEntities(app, tx, userId, work.entities, now, charts);
         for (const r of work.readings)
           insertReading(app, tx, userId, r, context.get(r.front.id) ?? []);
@@ -311,6 +324,9 @@ export async function commitPlan(
     });
   } catch (e) {
     for (const path of created) await rm(path, { force: true });
+    // an id taken while the import ran: the person checks again, as for any other change
+    if (/UNIQUE constraint failed/.test(`${(e as Error).message} ${(e as Error).cause ?? ''}`))
+      throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED, cause: e });
     throw e;
   }
   app.log.info(result, 'entity transfer imported');
