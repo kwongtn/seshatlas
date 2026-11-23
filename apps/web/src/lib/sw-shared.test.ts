@@ -31,6 +31,7 @@ describe('which API answers the service worker keeps', () => {
       '/api/clients/retention',
       '/api/entities/abc/audit',
       '/api/entities/abc/subject-export',
+      '/api/entities/abc/transfer/related',
       '/api/consent-texts',
     ])
       expect(isCachedApi(p), p).toBe(false);

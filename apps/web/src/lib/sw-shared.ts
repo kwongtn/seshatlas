@@ -25,10 +25,10 @@ export function onClearMessage(
 /**
  * M9 Professional: what is made for, or says who a client is, is never kept in the browser (security review G4): reports (the
  * client's name and the text of the session), the retention list, the per-client audit, the subject-access zip and the consent
- * texts. The person page and the reading page still follow the diary rule (they hold the contact and the session fields).
+ * texts, and the list a transfer export offers (ET.1: it names who is connected to a person, clients flagged). The person page and the reading page still follow the diary rule (they hold the contact and the session fields).
  */
 const PROFESSIONAL_UNCACHED =
-  /^\/api\/(reports\/|clients\/|consent-texts$|readings\/[^/]+\/reports$|entities\/[^/]+\/(audit|subject-export)$)/;
+  /^\/api\/(reports\/|clients\/|consent-texts$|readings\/[^/]+\/reports$|entities\/[^/]+\/(audit|subject-export|transfer\/related)$)/;
 /**
  * MU (ADR-0116): what carries instance data or concerns other accounts is never kept in the browser: the instance settings, the
  * backup list, the people list with its invitations, the person's own export and account routes (`/api/me/...`) and the MCP status (it carries the person's own switch).
