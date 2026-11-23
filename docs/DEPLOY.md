@@ -242,6 +242,19 @@ there is no screen for it yet. An upload over the limit answers `413 QUOTA_EXCEE
 pack imports are refused with `507 DISK_LOW` while the data folder has **less than 1 GiB free**. Existing caps stay: 25 MiB per
 photo, 128 MiB per pack zip. The data folder fills with the sum of everybody, so watch the volume.
 
+**Moving one entry (transfer import).** A person can move one People-and-things entry, with its readings and photos, from another
+Seshatlas or another account with **Import** in People and things. It needs no new environment variable. What to plan for: only
+**one import runs at a time on the whole server**, a dry run (the "check") included; a second person who tries meanwhile is told to
+try again in a minute (409 `IMPORT_BUSY`). The upload may be up to **256 MiB** and is held in memory while it runs: the body is
+buffered, copied again when the form is read, copied again as a file, and then its entries are inflated (text is capped at 1 MiB a
+file and 16 MiB in all; photos are decoded one by one and re-encoded like an upload). The peak is several times the file and was
+never measured on the final code (unverified), so give the container room for it. The shipped Kubernetes manifest limits memory to
+1 GiB (`deploy/kubernetes/statefulset.yaml`); an ordinary transfer is a few MiB, but one with many large photos may not fit. The
+photos of an import count against the person's storage limit and the free-disk guard like any upload. A client's contact details
+arrive only if this server's `SESHATLAS_FIELD_KEY` can open them, so moving a client between servers needs the same key on both
+(otherwise the contact alone is dropped). The transfer file is not encrypted: it holds the entry's text and photos, so treat it like
+a backup. The server logs and audit lines for a transfer hold counts and the file's hash, never a name or a text.
+
 **Deleting an account.** A person can delete their own account in Settings, Account (passphrase and their username typed
 again; at once, and it cannot be undone); the last active administrator cannot. An administrator removes someone in two steps:
 disable the account (its sessions and apps stop, its data stays), then remove it. Either way the account's readings, people,
