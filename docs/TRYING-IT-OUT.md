@@ -72,7 +72,8 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
    how the person appears in exports now, with **Change** and **History** on the right. **Change**
    (records what they said, with a date and note; Esc or Cancel closes it and focus returns to the button) opens
    inside the card, and so does **History** (the earlier records, read only). The entity page lists "what has left the system". Try the zip
-   export and the typed-confirmation purge.
+   export (it is the subject-access file; to move an entry to another instance use "Move one entry to another instance or account" below)
+   and the typed-confirmation purge.
    Purge asks what replaces the person in readings where they were the querent or reader (a placeholder or
    "anonymous"), shows how many readings and revisions change, and can also rewrite `@Name` text. For someone
    who is not a client, **Change** also picks how they appear in exports (real name, pseudonym or removed; Settings
@@ -345,6 +346,54 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).
 
+### Move one entry to another instance or account
+
+Moves ONE entry from People and things, with the readings it is in and their photos, to another Seshatlas or to another account on
+the same one. You need two places: two servers, or two accounts (an invitation, see the multi-user part of `docs/DEPLOY.md`).
+Importing a file into the account it came from is a fair first try: the entries you brought along merge into themselves, the readings
+are "already here", and each placeholder is created as a new entry, so you see what a stand-in looks like.
+
+1. **Export.** Open the entry and press **Export for another instance**. The older download on the same page is the subject-access
+   file, a different thing, and it cannot be imported. The dialog lists the entries connected to this one: the ones it links to,
+   and everyone in the readings that will travel. For each, choose **Bring along** (the whole entry goes: aliases, summary, birth
+   data, stories, links, consent history, and the record of a client) or **Replace with a placeholder** (the default). A
+   placeholder holds only the kind of entry and a name you type; the box starts as the entry's pseudonym, so nothing real leaves
+   unless you type it. **Include readings and photos** is on; switch it off to send the entry alone. Client sessions never go in
+   the file (the dialog counts them), nor do earlier revisions, the trash or export records. **Make the file** saves
+   `seshatlas-transfer-<id>.zip`. It is not encrypted: keep it as private as the diary and delete it once it is imported.
+2. **What a placeholder means, and what it does not.** It replaces the names and aliases the app knows, in every text that
+   travels. It is **not anonymisation**. A different spelling, a nickname that is not saved as an alias, a name written inside a
+   photo, or a detail that points to someone can still be in the file, and a name that two entries share is left alone. After the
+   download the dialog says how many places may still show a name (the server also sends the count in the header
+   `x-seshatlas-scrub-skipped`). Look through the file before you send it.
+3. **Import.** On the other side open People and things and press **Import**, then choose the zip. A **check** (a dry run) starts at
+   once and writes nothing. There is one card for each entry in the file, with what would happen to it: **Create** when it is new
+   here; **Merge into** itself, keeping your values, when it is already one of yours; a new entry under a new id, without a word
+   about why, when the id belongs to someone else. Under "Entries of yours with the same name or alias", **Merge into this** joins
+   it to one of yours. A merge shows where the values differ (**Mine** and **In the file**) and asks **Keep mine** or **Take
+   theirs**. Taking theirs replaces your values and cannot be undone except by editing them back. Whatever is only on one side is
+   added either way. Change a choice and **Import** waits until you press **Check again**. The totals say how many readings and
+   photos would come in and how many are already here. **Import** writes everything or nothing, and the finished screen links to
+   the entry.
+4. **What the warnings mean.**
+   - *A stand-in that the exporting side named:* a placeholder. If the real entry is already here, choose **Merge into** and pick it.
+     The placeholder then adds no name and no alias to it.
+   - *Must settle:* the import is held back. The usual one is a name that is the pseudonym of another of your entries: type another name.
+     Others: the entry you chose is in the trash, is another kind of entry, or no longer exists.
+   - *Consent starts as "not recorded":* a grant is not carried over (record it again); a refusal to share with a model is kept. The
+     consent history comes along.
+   - *Pending interpretations:* text an assistant wrote arrives pending whatever the file said. Accept it again.
+   - *Client:* a client arrives as a client only while Professional is on here, and its contact details only when this server's
+     `SESHATLAS_FIELD_KEY` can open them. Otherwise the entry is ordinary or the contact is left out, and the check says so.
+   - *Photos:* each photo is re-encoded like an upload, so it is a little smaller and loses its metadata; one that cannot be read is
+     left out and counted.
+   - *Left out or dropped:* links, mentions, readings whose querent or reader you skipped, and aliases past the 50 an entry may hold.
+   - *Another import is running on this server:* only one runs at a time, for everyone. Try again in a minute.
+5. **The same-file warning.** If this account already imported this very file, the check says when, and **Import** stays held back
+   until you tick "Import this file again anyway". It recognises the same bytes. A new export of the same entry is a different file
+   (the time is inside it), so it is not caught: what protects you then is that readings already here are not imported twice and
+   entries merge into themselves.
+
 ## 3. Connect an LLM client (M4, M4.1)
 
 A connected program can read what you let it and **propose** interpretations; it cannot draw, change or accept anything.
@@ -422,6 +471,8 @@ mistake) stops the command or the server at start. More in `apps/server/README.m
 To prove the mirror rebuilds everything: stop the server, point `--data-dir` at a new empty folder,
 `seshatctl import mirror ~/seshatlas-mirror --data-dir <new>`, start the server on it, run setup to set a
 passphrase, and compare a reading and its export.
+
+The mirror and the backup move a whole journal. To move ONE entry, with its readings and photos, use **Export for another instance** (see "Move one entry to another instance or account" in section 2).
 
 ```sh
 corepack pnpm check   # schemas, P1 guard, lint, typecheck, ~4,400 unit and integration tests
