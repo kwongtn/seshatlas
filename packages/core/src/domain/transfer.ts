@@ -15,7 +15,9 @@ export const TRANSFER_LIMITS = {
   entities: 500,
   readings: 2000,
   /** Per Markdown or YAML file, uncompressed. */
-  text_bytes: 4 * 1024 * 1024,
+  text_bytes: 1024 * 1024,
+  /** All Markdown and YAML files together, uncompressed (a transfer holds text, not an archive of anything). */
+  text_total_bytes: 16 * 1024 * 1024,
   /** Per attachment file. */
   attachment_bytes: 16 * 1024 * 1024,
   /** All files together, uncompressed. */
@@ -72,6 +74,8 @@ export const TransferRelated = z.strictObject({
   entities: z.array(TransferRelatedEntity),
   readings: z.int().min(0),
   attachments: z.int().min(0),
+  /** Client sessions (`kind: session`) in which the entry appears: never carried in a transfer (ADR-0117). */
+  sessions_excluded: z.int().min(0).default(0),
 });
 export type TransferRelated = z.infer<typeof TransferRelated>;
 
