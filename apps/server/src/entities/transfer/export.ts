@@ -397,8 +397,11 @@ export async function buildTransfer(
   for (const [path, content] of [...out].sort(BY_PATH))
     files[path] =
       typeof content === 'string' ? [Buffer.from(content), { level: 6 }] : [content, { level: 0 }]; // photos are already compressed
+  const zip = zipSync(files, { mtime: MTIME });
+  // The importer refuses an upload over this size, so a file it could not take is never handed out.
+  if (zip.byteLength > TRANSFER_LIMITS.upload_bytes) throw tooLarge();
   return {
-    zip: zipSync(files, { mtime: MTIME }),
+    zip,
     skipped: skipped + residual,
     counts: {
       entities: 1 + brought.length + stubs.length,
