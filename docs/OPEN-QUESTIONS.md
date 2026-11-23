@@ -289,7 +289,7 @@ Written 2026-11-24. The plan is `docs/ideas/more-methods.md` (section 11 has eac
 | MM-12 | Vedic scope. | MM.5a to 5e; Shadbala and the yoga catalogue later. | Open. |
 | MM-13 | Vedic and bodygraph pictures. | Square layouts right after MM.5a; bodygraph later. | Open. |
 | MM-14 | Places data: a bundled asset or a `places` pack kind. | A bundled asset first (no SPEC edit); a pack kind (several gazetteers, a SPEC edit, 4 to 6 more days) if you want it. | Open. |
-| MM-15 | Place in the order. | MM.1 and MM.2 any time; MM.0 after the entity-transfer work lands; the rest at your pace beside M10 and M11. | Open. |
+| MM-15 | Place in the order. | MM.0 to MM.3b any time (they do not touch the entity domain); MM.3c and MM.7 after the entity-transfer work lands; the rest at your pace beside M10 and M11. | Open. |
 | MM-16 | Name of the milestone. | "More methods", `MM`. | Open. |
 | MM-17 | KP horary (a typed number 1 to 249). | Parked until the owner chooses where the number lives and the no-prefill rule is designed. | Open. |
 | MM-18 | Feng Shui facing and magnetic declination. | Taken as measured; no declination model. | Open. |

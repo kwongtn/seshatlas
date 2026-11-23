@@ -109,7 +109,7 @@ What a new id must be **registered in** is a short list:
 | core | `providers/registry.ts` (the `PROVIDERS` literal: id, version, `appliesTo`, `requires`); `api/views/context.ts` (`CHART_PROVIDER_IDS`, `CHART_EXPORT_KINDS`, the style family enum); `domain/settings.ts` (a `ChartSettings` group, defaults, resolve, explicit keys); `domain/export.ts` (`ChartRef.view`); `packs/context.ts`, `methods/pack-choice.ts`, `guides/choice.ts`, `chartviz/terms.ts` (built-in adapter, chosen pack, guide scope, term kinds) |
 | server | `context/charts.ts` (the variables table and dispatch), `context/charts-export.ts`, `llm/bundle.ts` (the charts section), `packs/chart-choices.ts`, `settings/routes.ts`, `mcp/tools-entities.ts` (`get_astro_context` adds `western-astrology` to the configured providers; `get_entity_chart` enumerates `CHART_PROVIDER_IDS`) |
 | web | `charts/` (entity charts, card, language, last chart, print, export), `settings/MethodPacks.svelte`, `settings/ChartStyles.svelte`, the composer's variable names, `help/scopes.ts`, the i18n catalogs (en, zh-CN, generated zh-TW) |
-| packs and scripts | `methods/<id>-default/` (the chart-data pack), `guides/<id>-glossary/`, `packages/packs/README.md`, `scripts/generate-chart-packs/` |
+| packs and scripts | `methods/<id>-default/` (the chart-data pack; the Western pack is `methods/western-astrology/`), `guides/<id>-glossary/`, `packages/packs/README.md`, `scripts/generate-chart-packs/` |
 | tests | `chart-terms-coverage.test.ts`, `chartviz/terms.test.ts`, `providers/snapshot.test.ts`, `packs.test.ts`, the server context tests, an e2e spec |
 
 **Needs no change:** the JSON Schemas (no provider enum), the MCP package (no provider ids; the server's `mcp/tools-entities.ts` above does enumerate them), the database (`provider_id` is free text, so no migration), the compose default (`lunar,moon`).
@@ -304,7 +304,7 @@ Estimated **by analogy with the MRE table** (for instance MRE.6, three tradition
 
 ## 9. SPEC, README and schema touch points (none authorised)
 
-`SPEC.md`, `README.md` and `schemas/` (generated from SPEC Appendix A, ADR-0002) belong to the owner; AGENT-RULES says an authorisation is per round and lists the exact edits. **Nothing below is authorised, and nothing in this plan edits them.** MM.1 (packs) needs none of it.
+`SPEC.md`, `README.md` and `schemas/` (generated from SPEC Appendix A, ADR-0002) belong to the owner; AGENT-RULES says an authorisation is per round and lists the exact edits. **Nothing below is authorised, and nothing in this plan edits them.** MM.1 (packs) needs nothing from it except E10, for the I Ching English text.
 If the owner says go (question 3), the exact text of every edit is drafted first in `docs/handoffs/mm-spec-proposal.md` (the way M8's fifteen edits were) and applied only as listed.
 
 | # | Where | Edit | Needed by |
@@ -339,7 +339,7 @@ Everything else the plan adds (providers, packs, routes, UI) is code and data un
 | Conventions disagree | Ayanamsa, year length, correlation constants, replacement stars | Schools, never silent choices; the snapshot records which |
 | Cultural and religious material | The K'iche' day count, Kabbalah and Jyotish are living traditions | Respectful, sourced backgrounds; names in the originals with glosses; a native reader for zh wording (WORDING-REVIEW) |
 | Layout work balloons | Square charts and bodygraphs are new picture families | Closed node vocabulary as in M7; tables first, pictures as their own slice |
-| Collision with work in flight | MM.0 touches the entity domain, which the entity-transfer work (ET) is changing; i18n catalogs are shared | Sequence MM.0 after ET lands (question 15); new strings in their own catalog area |
+| Collision with work in flight | MM.3c and MM.7 add entity fields (`spellings`, the property facts), and the entity-transfer work (ET) is changing the entity domain, the mirror and the transfer; i18n catalogs are shared | MM.0 to MM.3b do not touch the entity domain and can start any time; sequence MM.3c and MM.7 after ET lands (question 15); new strings in their own catalog area |
 | Scope against the roadmap | M10 and M11 are still planned; this adds 102 to 131 days | Slices release separately behind their switches; the thinnest cut is useful alone; the owner sets the order |
 | Unknowns | Whether the owner wants more than a few of these; how the evidence steps resolve the disagreements; the real size of the gazetteer; whether an unbounded spread exists for dreams; whether the picker's browse list copes with 2,000 symbols (type-ahead returns 12 hits, the browse list has no virtualisation that I found) | Evidence steps first; measure in MM.1 and MM.2; the dream pack starts small |
 
@@ -359,7 +359,7 @@ Everything else the plan adds (providers, packs, routes, UI) is code and data un
 12. [ ] **Vedic scope.** *Open.* (a) MM.5a to MM.5e; Shadbala and the yoga catalogue later. (b) MM.5a only first. (c) Everything, Shadbala included. **Default a.**
 13. [ ] **Vedic and bodygraph pictures.** *Open.* (a) Square layouts right after MM.5a; the bodygraph later. (b) Tables only until you ask. **Default a.**
 14. [ ] **Places.** *Open.* (a) A bundled asset first, like the Swiss files: no SPEC edit, and the thin cut stays thin; a pack kind can follow. (b) A `places` pack kind now: several gazetteers, the person chooses (a SPEC edit, 4 to 6 more days, a size budget; 6.2). **Default a.** You have said you prefer data over built-in (decision 24), so this is yours: a gazetteer is the weakest case for several coexisting packs, since one good list serves everyone, and the pack kind is new end to end.
-15. [ ] **Place in the order.** *Open.* (a) MM.1 and MM.2 any time (disjoint code); MM.0 after the entity-transfer work lands; the rest in the order of section 1, at your pace beside M10 and M11. (b) After M11. (c) Everything now. **Default a.**
+15. [ ] **Place in the order.** *Open.* (a) MM.0 to MM.3b any time (they do not touch the entity domain); MM.3c and MM.7 after the entity-transfer work lands; the rest in the order of section 1, at your pace beside M10 and M11. (b) After M11. (c) Everything now. **Default a.**
 16. [ ] **Name.** *Open.* (a) "More methods", id `MM`. (b) Another name. **Default a.**
 17. [ ] **KP horary (a typed number 1 to 249).** *Open.* (a) Parked (MM.8) until the owner chooses where the number lives (a reading's `cast`, as the I Ching) and the no-prefill rule of section 8 is designed. (b) Design and build it with MM.5c. **Default a.**
 18. [ ] **Feng Shui facing.** *Open.* (a) Taken as measured, with a plain note whether it is a compass reading. (b) Add a magnetic declination model (a data table by place and year). **Default a.**
