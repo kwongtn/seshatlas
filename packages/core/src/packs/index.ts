@@ -58,4 +58,10 @@ export {
   type SpreadPosition,
 } from './types.js';
 export { parseYaml as parseSafeYaml, type YamlResult } from './yaml.js';
-export { readPackZip, stripSingleRootFolder } from './zip.js';
+export {
+  invalidPath,
+  readPackZip,
+  readZipEntries,
+  stripSingleRootFolder,
+  type ZipPolicy,
+} from './zip.js';

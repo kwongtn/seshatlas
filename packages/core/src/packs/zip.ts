@@ -137,6 +137,37 @@ export function readPackZip(
   limits: Partial<PackLimits> = {},
 ): Map<string, Uint8Array> {
   const lim: PackLimits = { ...DEFAULT_PACK_LIMITS, ...limits };
+  return stripSingleRootFolder(readZipEntries(bytes, packPolicy(lim)));
+}
+
+/**
+ * What a reader of untrusted zips decides for itself: which names are allowed and how big each file may be. The structural
+ * checks (CRC-32, declared sizes, overlaps, encryption, Zip64, symlinks, the ratio cap, duplicates) are the same for every reader.
+ */
+export interface ZipPolicy {
+  limits: PackLimits;
+  /** The path to keep for a decoded entry name, `undefined` to skip the entry quietly, or an issue that refuses the zip. */
+  path(name: string, shown: string): string | PackIssue | undefined;
+  /** A refusal for a regular file this reader does not accept, else `undefined`. Runs after directories are skipped. */
+  allow(path: string): PackIssue | undefined;
+  /** Throws a PackReadError when `size` is over the cap for `path`. */
+  checkSize(path: string, size: number): void;
+}
+
+const packPolicy = (lim: PackLimits): ZipPolicy => ({
+  limits: lim,
+  path(name, shown) {
+    const path = normalizePackPath(name);
+    if (path === undefined) return invalidPath(shown);
+    return isIgnoredPackPath(path) ? undefined : path;
+  },
+  allow: (path) => (packFileKind(path) === undefined ? typeNotAllowed(path) : undefined),
+  checkSize: (path, size) => checkFileSize(path, size, lim),
+});
+
+/** The files of an untrusted zip, sorted by path, as the policy allows them. Throws PackReadError. */
+export function readZipEntries(bytes: Uint8Array, policy: ZipPolicy): Map<string, Uint8Array> {
+  const lim = policy.limits;
   if (bytes.length > lim.maxTotalBytes) {
     fail(
       'PACK_TOO_LARGE',
@@ -281,24 +312,25 @@ export function readPackZip(
       );
       continue;
     }
-    const path = normalizePackPath(name);
-    if (path === undefined) {
-      issues.push(invalidPath(shown));
+    const path = policy.path(name, shown);
+    if (path === undefined) continue;
+    if (typeof path !== 'string') {
+      issues.push(path);
       continue;
     }
-    if (isIgnoredPackPath(path)) continue;
     const type = mode & S_IFMT;
     if (UNIX_HOSTS.has(host) && type !== 0 && type !== S_IFREG && type !== S_IFDIR) {
       issues.push(specialFile(path, type === S_IFLNK));
       continue;
     }
     if (name.endsWith('/') || name.endsWith('\\')) continue;
-    if (packFileKind(path) === undefined) {
-      issues.push(typeNotAllowed(path));
+    const refused = policy.allow(path);
+    if (refused) {
+      issues.push(refused);
       continue;
     }
     checkFileCount(entries.length + 1, lim);
-    checkFileSize(path, size, lim);
+    policy.checkSize(path, size);
     total += size;
     checkTotalSize(path, total, lim);
     if (size >= lim.ratioMinBytes && size > compressedSize * lim.maxCompressionRatio) {
@@ -335,7 +367,7 @@ export function readPackZip(
   entries.sort((a, b) => (a.path < b.path ? -1 : 1));
   const files = new Map<string, Uint8Array>();
   for (const entry of entries) files.set(entry.path, extract(bytes, entry));
-  return stripSingleRootFolder(files);
+  return files;
 }
 
 function findEocd(v: DataView): number {
