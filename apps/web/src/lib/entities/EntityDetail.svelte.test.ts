@@ -121,6 +121,14 @@ function fullDetail(): Detail {
       ],
       entity_exports: [
         { id: eid(1, 'c'), created_at: AT, readings: 3, attachments: 1, bytes: 24_000 },
+        {
+          id: eid(2, 'c'),
+          created_at: AT,
+          readings: 2,
+          attachments: 0,
+          bytes: 3000,
+          kind: 'transfer',
+        },
       ],
     },
   });
@@ -202,6 +210,9 @@ describe('EntityDetail', () => {
       `/readings/${ids.reading}`,
     );
     expect(within(left).getByText('3 readings, 1 photo, 24 kB')).toBeInTheDocument();
+    expect(
+      within(left).getByText('For another instance: 2 readings, 0 photos, 3 kB'),
+    ).toBeInTheDocument();
     const download = within(left).getByRole('link', {
       name: 'Download the full subject-access file for Alex Tan (.zip)',
     });

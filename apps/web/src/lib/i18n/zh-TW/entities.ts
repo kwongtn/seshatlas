@@ -258,6 +258,8 @@ export default {
   'entities.left.openReading': '開啟這次占卜',
   'entities.left.download':
     '{readings, plural, other {# 次占卜}}，{attachments, plural, other {# 張照片}}，{size}',
+  'entities.left.downloadTransfer':
+    '給另一個例項：{readings, plural, other {# 次占卜}}，{attachments, plural, other {# 張照片}}，{size}',
   'entities.left.exportLink': '下載用於查閱個人資料的完整檔案：{name}（.zip）',
   'entities.left.exportHint':
     '壓縮檔裡有這個條目（YAML 和 Markdown，含故事和同意歷史）、提到它的每一次占卜（包括垃圾桶裡的）以及這些占卜的照片，均按儲存時的原樣，不做遮蔽。每次下載都會列在上面。',
@@ -382,7 +384,6 @@ export default {
     '條目頁上的「下載關於它的全部內容」是用於查閱個人資料的，不能匯入。',
   'entities.transfer.import.checking': '正在檢查檔案……',
   'entities.transfer.import.checkAgain': '重新檢查',
-  'entities.transfer.import.another': '換一個檔案',
   'entities.transfer.import.reportLead':
     '檔案裡有 {count, plural, other {# 個條目}}。下面是匯入會做的事。目前還沒有寫入任何內容。',
   'entities.transfer.import.blocking': '有些問題必須先解決才能匯入。它們標著「必須處理」。',

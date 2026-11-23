@@ -335,7 +335,7 @@
           {#each d.left_system.entity_exports as ex (ex.id)}
             <li>
               <time datetime={ex.created_at}>{formatWhen(ex.created_at, tz)}</time>
-              <span>{t('entities.left.download', { readings: ex.readings, attachments: ex.attachments, size: formatBytes(ex.bytes, i18n.locale) })}</span>
+              <span>{t(ex.kind === 'transfer' ? 'entities.left.downloadTransfer' : 'entities.left.download', { readings: ex.readings, attachments: ex.attachments, size: formatBytes(ex.bytes, i18n.locale) })}</span>
             </li>
           {/each}
         </ul>

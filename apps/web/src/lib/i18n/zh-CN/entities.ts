@@ -274,6 +274,8 @@ export default {
   'entities.left.openReading': '打开这次占卜',
   'entities.left.download':
     '{readings, plural, other {# 次占卜}}，{attachments, plural, other {# 张照片}}，{size}',
+  'entities.left.downloadTransfer':
+    '给另一个实例：{readings, plural, other {# 次占卜}}，{attachments, plural, other {# 张照片}}，{size}',
   'entities.left.exportLink': '下载用于查阅个人资料的完整文件：{name}（.zip）',
   'entities.left.exportHint':
     '压缩包里有这个条目（YAML 和 Markdown，含故事和同意历史）、提到它的每一次占卜（包括回收站里的）以及这些占卜的照片，均按保存时的原样，不做脱敏。每次下载都会列在上面。',
@@ -406,7 +408,6 @@ export default {
     '条目页上的“下载关于它的全部内容”是用于查阅个人资料的，不能导入。',
   'entities.transfer.import.checking': '正在检查文件……',
   'entities.transfer.import.checkAgain': '重新检查',
-  'entities.transfer.import.another': '换一个文件',
   'entities.transfer.import.reportLead':
     '文件里有 {count, plural, other {# 个条目}}。下面是导入会做的事。目前还没有写入任何内容。',
   'entities.transfer.import.blocking': '有些问题必须先解决才能导入。它们标着“必须处理”。',

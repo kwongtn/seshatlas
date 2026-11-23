@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eid, entitySummary } from '#lib/entities/test-fixtures.js';
 import { i18n, loadArea } from '#lib/i18n/index.svelte.js';
-import { goto, setPage } from '#lib/llm/test-fixtures.svelte.js';
+import { goto, polyfillDialog, setPage } from '#lib/llm/test-fixtures.svelte.js';
 import { settings as appSettings } from '#lib/settings.svelte.js';
 import { axeViolations } from '../../test/axe.js';
 import { installFakeApi } from '../../test/fake-api.js';
@@ -13,6 +13,7 @@ import Page from './+page.svelte';
 
 vi.mock('$app/state', () => import('#lib/llm/test-fixtures.svelte.js'));
 vi.mock('$app/navigation', () => import('#lib/llm/test-fixtures.svelte.js'));
+polyfillDialog();
 
 const ROWS: EntitySummary[] = [
   entitySummary(),
@@ -83,6 +84,18 @@ describe('People and things', () => {
     expect(api.callsTo('GET /api/entities')[1]?.input).toMatchObject({
       query: { cursor: 'next', deleted: 'exclude' },
     });
+  });
+
+  it('has an Import button that opens the transfer import dialog and gives the focus back', async () => {
+    const user = userEvent.setup();
+    setup();
+    await screen.findByRole('link', { name: 'Alex Tan' });
+    const button = screen.getByRole('button', { name: 'Import' });
+    await user.click(button);
+    const dialog = await screen.findByRole('dialog', { name: 'Import an entry' });
+    expect(within(dialog).getByLabelText('Transfer file (.zip)')).toHaveFocus();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(button).toHaveFocus();
   });
 
   it('keeps the type, client and trash filters and the search in the URL', async () => {

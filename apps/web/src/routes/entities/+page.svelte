@@ -15,6 +15,7 @@
   import Skeleton from '#lib/components/Skeleton.svelte';
   import TextInput from '#lib/components/TextInput.svelte';
   import ConsentBadge from '#lib/entities/ConsentBadge.svelte';
+  import EntityTransferImportDialog from '#lib/entities/EntityTransferImportDialog.svelte';
   import {
     ENTITY_TYPES,
     type EntityKind,
@@ -57,6 +58,7 @@
   let more = $state(false);
   let moreError = $state.raw<unknown>(null);
   let restoring = $state<string | null>(null);
+  let importOpen = $state(false);
 
   function show(next: ListFilter, replace = false) {
     const qs = listSearch(next);
@@ -133,6 +135,7 @@
     {#if professionalOn()}
       <Button icon="users" href={resolve('/clients')}>{t('professional.clients.title')}</Button>
     {/if}
+    <Button icon="upload" onclick={() => (importOpen = true)}>{t('entities.transfer.import.open')}</Button>
     <Button variant="primary" icon="plus" href={resolve('/entities/new')}>{t('entities.new')}</Button>
   {/snippet}
 
@@ -224,6 +227,8 @@
     {#if moreError}<ErrorState error={moreError} onretry={loadMore} compact />{/if}
   {/if}
 </Page>
+
+<EntityTransferImportDialog bind:open={importOpen} onimported={list.retry} />
 
 <style>
   .filters {

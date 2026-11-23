@@ -288,6 +288,8 @@ export default {
   'entities.left.openReading': 'Open the reading',
   'entities.left.download':
     '{readings, plural, one {# reading} other {# readings}}, {attachments, plural, one {# photo} other {# photos}}, {size}',
+  'entities.left.downloadTransfer':
+    'For another instance: {readings, plural, one {# reading} other {# readings}}, {attachments, plural, one {# photo} other {# photos}}, {size}',
   'entities.left.exportLink': 'Download the full subject-access file for {name} (.zip)',
   'entities.left.exportHint':
     'The zip holds the entry (YAML and Markdown, with its stories and consent history), every reading that names it, including those in the trash, and their photos, as stored and without redaction. Each download is listed above.',
@@ -439,7 +441,6 @@ export default {
     'The “everything about this entry” download from an entry page is for subject access and cannot be imported.',
   'entities.transfer.import.checking': 'Checking the file…',
   'entities.transfer.import.checkAgain': 'Check again',
-  'entities.transfer.import.another': 'Choose another file',
   'entities.transfer.import.reportLead':
     '{count, plural, one {# entry} other {# entries}} in the file. This is what an import would do. Nothing has been written yet.',
   'entities.transfer.import.blocking':
