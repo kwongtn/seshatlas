@@ -34,7 +34,7 @@ export const ERRORS = {
     'The entity is the querent or reader of readings; change or purge those readings first.',
   ],
   PSEUDONYM_TAKEN: [409, 'Another entity already uses this pseudonym.'],
-  IMPORT_BUSY: [409, 'Another import is running for this account; wait for it to finish.'],
+  IMPORT_BUSY: [409, 'Another import is running on this server; try again in a minute.'],
   OAUTH_REQUEST_CLOSED: [409, 'This authorization request has expired or was already decided.'],
   INTERPRETATION_NOT_PENDING: [409, 'This interpretation is not waiting for review.'],
   PERMISSION_REQUEST_CLOSED: [409, 'This permission request was already granted.'],

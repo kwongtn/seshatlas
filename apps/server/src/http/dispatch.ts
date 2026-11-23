@@ -25,13 +25,13 @@ import { applySecurityHeaders, checkCsrf } from './security.js';
 const MULTIPART_LIMIT: Partial<Record<RouteKey, number>> = {
   'POST /api/readings/:id/attachments': LIMITS.attachment_bytes + 64 * 1024,
   'POST /api/packs/import': LIMITS.pack_zip_bytes + 64 * 1024,
-  // ET.2: the transfer zip is at most 256 MiB (TRANSFER_LIMITS.total_bytes), plus the options and the flag
-  'POST /api/entity-transfer/import': TRANSFER_LIMITS.total_bytes + 256 * 1024,
+  // ET.2: the transfer zip is at most 64 MiB (TRANSFER_LIMITS.upload_bytes), plus the options and the flag
+  'POST /api/entity-transfer/import': TRANSFER_LIMITS.upload_bytes + 256 * 1024,
 };
 
 /**
  * A slot a route holds for the whole request, taken after the session and CSRF checks and BEFORE the body is read (a second
- * request is refused before its bytes are buffered), released in a `finally`. The entity-transfer import buffers up to 256 MiB.
+ * request is refused before its bytes are buffered), released in a `finally`. The entity-transfer import buffers up to 64 MiB, and holds it several times over.
  */
 const BODY_SLOT: Partial<Record<RouteKey, (app: AppContext) => () => void>> = {
   'POST /api/entity-transfer/import': takeImportSlot,

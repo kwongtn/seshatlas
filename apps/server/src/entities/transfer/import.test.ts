@@ -6,6 +6,7 @@ import {
   type EntityView,
   newId,
   type ReadingDetail,
+  TRANSFER_LIMITS,
   type TransferImportReport,
 } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
@@ -625,6 +626,19 @@ describe('quota and the busy slot', () => {
       release();
     }
     expect((await importZip(a, zip, {}, true)).status).toBe(200);
+  });
+
+  it('refuses an upload over 64 MiB before reading it, and the zip limits say 64 MiB up and 128 MiB inflated', async () => {
+    expect(TRANSFER_LIMITS.upload_bytes).toBe(64 * 1024 * 1024);
+    expect(TRANSFER_LIMITS.total_bytes).toBe(128 * 1024 * 1024);
+    const over = await a.request('POST', '/api/entity-transfer/import', {
+      body: 'x',
+      headers: {
+        'content-type': 'multipart/form-data; boundary=x',
+        'content-length': String(65 * 1024 * 1024),
+      },
+    });
+    expect(over.status).toBe(413);
   });
 
   it('is never left held: not after a refused file, a body over the limit, a body that is no form, or a commit that fails', async () => {

@@ -245,7 +245,7 @@ photo, 128 MiB per pack zip. The data folder fills with the sum of everybody, so
 **Moving one entry (transfer import).** A person can move one People-and-things entry, with its readings and photos, from another
 Seshatlas or another account with **Import** in People and things. It needs no new environment variable. What to plan for: only
 **one import runs at a time on the whole server**, a dry run (the "check") included; a second person who tries meanwhile is told to
-try again in a minute (409 `IMPORT_BUSY`). The upload may be up to **256 MiB** and is held in memory while it runs: the body is
+try again in a minute (409 `IMPORT_BUSY`). The upload may be up to **64 MiB** (the files inside may add up to 128 MiB) and is held in memory while it runs: the body is
 buffered, copied again when the form is read, copied again as a file, and then its entries are inflated (text is capped at 1 MiB a
 file and 16 MiB in all; photos are decoded one by one and re-encoded like an upload). The peak is several times the file and was
 never measured on the final code (unverified), so give the container room for it. The shipped Kubernetes manifest limits memory to

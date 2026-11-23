@@ -21,7 +21,9 @@ export const TRANSFER_LIMITS = {
   /** Per attachment file. */
   attachment_bytes: 16 * 1024 * 1024,
   /** All files together, uncompressed. */
-  total_bytes: 256 * 1024 * 1024,
+  total_bytes: 128 * 1024 * 1024,
+  /** The uploaded zip itself: the server holds it in memory several times over while it reads it (the shipped container has 1 GiB). */
+  upload_bytes: 64 * 1024 * 1024,
   /** Largest allowed uncompressed / compressed ratio for a file over 1 MiB. */
   ratio: 100,
 } as const;

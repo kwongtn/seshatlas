@@ -51,7 +51,7 @@ All in `docs/adr/0117-et-entity-transfer-decisions.md`. Short list: placeholder 
 - WebKit and Firefox (the full e2e ran in Chromium only, if at all; whether the whole Chromium suite is green after the review fixes is not recorded here), a real phone, a screen reader (the export and import dialogs, the live region of the check), the zh-CN and zh-TW strings by eye (they are in WORDING-REVIEW).
 - A Docker image rebuilt and booted with these routes (AGENTS.md asks for it after adding built-in assets; this slice adds none, but nobody booted the image with it).
 - Two real instances: an entry exported on one and imported on the other, with two different `SESHATLAS_FIELD_KEY` values. The tests run both ends in one process, or one account against another.
-- The memory peak of a 256 MiB import (unverified; the review measured the CPU and memory of the old limits, and those numbers are scratch notes, not in the repo).
+- The memory peak of a 64 MiB import (unverified; the review measured the CPU and memory of the old limits, and those numbers are scratch notes, not in the repo).
 - Two real uploads racing; a photo of the maximum size; a transfer of a client with Professional on across two instances in a browser.
 - Anything with CLI commands or MCP: not built.
 

@@ -65,7 +65,7 @@ export default {
   'error.TRANSFER_INVALID':
     '這不是用「匯出給另一個例項」生成的檔案，或者檔案已損壞。請重新匯出該條目並選擇這個選項。',
   'error.TRANSFER_BLOCKED': '暫時還不能匯入。請先處理檢查結果中標出的問題，然後再次檢查。',
-  'error.IMPORT_BUSY': '另一個匯入仍在進行。請等它完成後再試。',
+  'error.IMPORT_BUSY': '這臺伺服器上另一個匯入正在進行。請過一分鐘再試。',
   'error.READING_NOT_DELETED': '請先把這次占卜移到垃圾桶，再永久刪除。',
   'error.ENTITY_NOT_DELETED': '請先把這個條目移到垃圾桶，再永久刪除。',
   'error.ENTITY_IN_USE': '這個條目仍是某次占卜的問卜者或占卜者。請先修改那次占卜。',

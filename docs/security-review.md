@@ -1964,7 +1964,7 @@ Date: 2026-11-24. Slice ET.4: an independent adversarial review of the server ha
 1. **The author type is believed (ET4-3).** A crafted file can label model text `human`; it then arrives with the status the file gives it, `accepted` included. This needs the person to import a file they should not trust. A fix would be to make every imported interpretation `pending` and let the person re-accept, which costs the person's own accepted text on a legitimate move. Not built; OPEN-QUESTIONS ET-3.
 2. **A placeholder is not anonymisation.** Said in the dialog and in the how-to.
 3. **The residual existence signal (ET4-8).**
-4. **Memory.** An upload up to 256 MiB is buffered, copied by the form parser, copied again by `arrayBuffer()`, and then its entries are inflated. The peak is several times the file and was never measured on the final code (unverified). The shipped Kubernetes manifest limits the container to 1 GiB. One import at a time bounds it to one such peak.
+4. **Memory.** An upload up to 64 MiB (the files inside up to 128 MiB) is buffered, copied by the form parser, copied again by `arrayBuffer()`, and then its entries are inflated. The peak is several times the file and was never measured on the final code (unverified). The shipped Kubernetes manifest limits the container to 1 GiB. One import at a time bounds it to one such peak.
 5. **The slot is in memory**, like the throttle: a restart frees it. It is per process; a second process on the same data folder has its own.
 6. **The transfer file is not encrypted** (the dialog says so). Whoever holds it can read it. A client's contact in it is ciphertext only under the key of the instance that made it.
 

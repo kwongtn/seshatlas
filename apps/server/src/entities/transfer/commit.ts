@@ -340,9 +340,10 @@ export async function commitPlan(
     throw e;
   }
   app.log.info(result, 'entity transfer imported');
-  // `root_id` is the one place the id-kept signal exists: comparing it with the incoming id shows whether the id was free. The dry
-  // run never says (its report holds no final id). It is an oracle only for an id the caller already knows, and it is needed
-  // to take the person to the entry; ADR-0117 records it.
+  // Whether an incoming id was kept is visible here, and in the id of every entry this import created: "keep the id when free"
+  // cannot hide it (compare `root_id`, or any new row's id, with the id in the file). It tells something only to a caller who
+  // already holds the id (a free id is kept, a held one is replaced), so it is no way to find an id. The dry run never shows it
+  // (its report holds no final id), and `root_id` is needed to take the person to the entry; ADR-0117 records it.
   return { root_id: work.rootId, ...result };
 }
 

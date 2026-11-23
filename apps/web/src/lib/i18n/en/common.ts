@@ -70,7 +70,7 @@ export default {
     'This is not a file made by "Export for another instance", or it is damaged. Export the entry again and choose that option.',
   'error.TRANSFER_BLOCKED':
     'The import cannot go ahead yet. Settle the points marked in the check, then check again.',
-  'error.IMPORT_BUSY': 'Another import is still running. Wait for it to finish, then try again.',
+  'error.IMPORT_BUSY': 'Another import is running on this server. Try again in a minute.',
   'error.READING_NOT_DELETED': 'Move the reading to the trash before deleting it forever.',
   'error.ENTITY_NOT_DELETED': 'Move the entry to the trash before deleting it forever.',
   'error.ENTITY_IN_USE':

@@ -66,7 +66,7 @@ export default {
   'error.TRANSFER_INVALID':
     '这不是用“导出给另一个实例”生成的文件，或者文件已损坏。请重新导出该条目并选择这个选项。',
   'error.TRANSFER_BLOCKED': '暂时还不能导入。请先处理检查结果中标出的问题，然后再次检查。',
-  'error.IMPORT_BUSY': '另一个导入仍在进行。请等它完成后再试。',
+  'error.IMPORT_BUSY': '这台服务器上另一个导入正在进行。请过一分钟再试。',
   'error.READING_NOT_DELETED': '请先把这次占卜移到回收站，再永久删除。',
   'error.ENTITY_NOT_DELETED': '请先把这个条目移到回收站，再永久删除。',
   'error.ENTITY_IN_USE': '这个条目仍是某次占卜的问卜者或占卜者。请先修改那次占卜。',

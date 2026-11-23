@@ -471,16 +471,16 @@ describe('photos are stored as the upload route stores them', () => {
     const many: Zippable = {};
     for (let i = 0; i < 17; i++) many[`readings/${newId()}.md`] = [text(1024 * 1024), { level: 0 }];
     expect(await reason(files(many))).toBe('NOT_A_ZIP');
-    // 200 photos of 1 MiB minus a byte of zeros: under the per-file ratio floor each, 200 MiB expanded from a few KiB
+    // 100 photos of 1 MiB minus a byte of zeros: under the per-file ratio floor each, 100 MiB expanded from a few KiB
     const bombs: Zippable = {};
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 100; i++) {
       const hex = i.toString(16).padStart(64, '0');
       bombs[`attachments/${hex.slice(0, 2)}/${hex}.webp`] = new Uint8Array(1024 * 1024 - 1);
     }
     const bomb = files(bombs);
     const t0 = Date.now();
     expect(await reason(bomb)).toBe('NOT_A_ZIP');
-    // refused from the directory alone: nothing was inflated (inflating 200 MiB takes a good second)
+    // refused from the directory alone: nothing was inflated (inflating 100 MiB takes a good second)
     expect(Date.now() - t0).toBeLessThan(1500);
   });
 });
