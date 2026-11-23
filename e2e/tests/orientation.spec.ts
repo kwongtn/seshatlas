@@ -1,10 +1,13 @@
 // Orientation: the SPEC §7.2 round deck (banded dial) imported through the UI, and the binary flip on
 // RWS. Every card and every angle is chosen by the test, as a person would at the table (P1).
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import type { Locator, Page } from '@playwright/test';
-import { type Diary, expect, openApp, type ReadingDetail, test } from '../fixtures.js';
+import { Diary, expect, openApp, type ReadingDetail, test } from '../fixtures.js';
 import { readingBody, zipDir } from '../harness/data.js';
+import { dbRows } from '../harness/m9.js';
 import { FIXTURES } from '../harness/paths.js';
+import { startServer } from '../harness/server.js';
 import { savedReadingId } from '../harness/ui.js';
 
 const ROUND_DIR = join(FIXTURES, 'packs/valid/round-deck');
@@ -120,7 +123,11 @@ test('an RWS card flips between upright and reversed, and only 0 or 180 is store
 });
 
 /** Records a 30° Fool with the round deck through the API and returns its stored placement. */
-async function roundReading(diary: Diary, deckRef: string) {
+async function roundReading(
+  diary: Diary,
+  deckRef: string,
+  card = 'kwongtn/my-round-deck/major-00',
+) {
   const { reading } = await diary.createReading(
     readingBody({
       deck_ref: deckRef,
@@ -129,7 +136,7 @@ async function roundReading(diary: Diary, deckRef: string) {
         {
           role: 'position',
           position_key: 'card',
-          card_ref: 'kwongtn/my-round-deck/major-00',
+          card_ref: card,
           rotation_deg: 30,
           sequence: 1,
         },
@@ -155,28 +162,85 @@ const movedBands = (text: string) =>
       'from: 195, to: 300, label: { en: "Tilted left" }',
     );
 
-test('replacing the installed round deck with new bands re-derives the orientation of its readings', async ({
+test('replacing a round deck that a saved reading pins is refused, and the reading keeps its orientation (MU.3)', async ({
   page,
   diary,
+  server,
 }) => {
   expect((await diary.importPack(zipDir(ROUND_DIR))).status()).toBe(201);
   const id = await roundReading(diary, ROUND);
   await openApp(page, `/readings/${id}`);
   await expect(page.getByText('Tilted right · 30°')).toBeVisible();
+  const checksum = () =>
+    dbRows(server, 'SELECT checksum FROM packs WHERE pack_id = ?', 'kwongtn/my-round-deck');
 
-  // Same id and version, new bands: the import asks before replacing.
+  // Same id and version, new bands: the import asks before replacing, and then a saved reading pins the deck.
   await importPack(
     page,
     zipDir(ROUND_DIR, (path, text) => (path === 'deck.yaml' ? movedBands(text) : text)),
   );
   await expect(page.getByText('A pack with this id is already installed')).toBeVisible();
+  const before = await checksum();
   await page.getByRole('button', { name: 'Replace the installed pack' }).click();
-  await expect(page.getByText('Pack installed', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      `Saved readings use ${ROUND}, so it cannot be replaced with different content.`,
+      {
+        exact: false,
+      },
+    ),
+  ).toBeVisible();
+  await expect(page.getByText('Pack installed', { exact: true })).toHaveCount(0);
+  expect(await checksum(), 'the installed deck is unchanged').toEqual(before);
 
   await page.goto(`/readings/${id}`);
-  await expect(page.getByText('Upright · 30°')).toBeVisible();
+  await expect(page.getByText('Tilted right · 30°')).toBeVisible();
   const { placements } = await diary.get<ReadingDetail>(`/api/readings/${id}`);
-  expect(placements.map((p) => [p.rotation_deg, p.orientation_key])).toEqual([[30, 'upright']]);
+  expect(placements.map((p) => [p.rotation_deg, p.orientation_key])).toEqual([[30, 'right_tilt']]);
+});
+
+// A person's replace of a pinned deck is refused, so the one way the app changes the bands under existing readings is
+// a newer build refreshing its own built-in deck at boot (P3, as in `packs.test.ts`). The older build is simulated:
+// its bands left this reading 'upright' (the stale cache), and its deck row carries another checksum.
+test('a newer build refreshing its built-in round deck re-derives the orientation of its readings (P3)', async ({
+  page,
+  browser,
+  diary,
+  server,
+}) => {
+  const deck = 'round-tarot-78@1.0.0';
+  const id = await roundReading(diary, deck, 'round-tarot-78/major-00');
+  await openApp(page, `/readings/${id}`);
+  await expect(page.getByText('Tilted right · 30°')).toBeVisible();
+
+  const db = new DatabaseSync(join(server.dataDir, 'db.sqlite'));
+  try {
+    db.prepare("UPDATE placements SET orientation_key = 'upright' WHERE reading_id = ?").run(id);
+    db.prepare("UPDATE packs SET checksum = 'older-build' WHERE pack_id = 'round-tarot-78'").run();
+  } finally {
+    db.close();
+  }
+  await page.reload();
+  await expect(page.getByText('Upright · 30°')).toBeVisible();
+
+  await server.stop();
+  const next = await startServer({ dataDir: server.dataDir });
+  const context = await browser.newContext({ baseURL: next.url });
+  try {
+    const again = new Diary(context.request, next.url);
+    await again.login();
+    const fresh = await context.newPage();
+    await openApp(fresh, `/readings/${id}`);
+    await expect(fresh.getByText('Tilted right · 30°')).toBeVisible();
+    const detail = await again.get<ReadingDetail>(`/api/readings/${id}`);
+    expect(detail.placements.map((p) => [p.rotation_deg, p.orientation_key])).toEqual([
+      [30, 'right_tilt'],
+    ]);
+    expect(detail.reading.revision, 'a derived cache, not a new revision').toBe(1);
+  } finally {
+    await context.close();
+    await next.stop();
+  }
 });
 
 test('a new version of a round deck leaves readings pinned to the old version alone (P3)', async ({
