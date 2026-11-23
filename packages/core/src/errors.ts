@@ -85,6 +85,8 @@ export const ERRORS = {
   READING_INVALID: [422, 'The reading does not fit its method, deck or spread.'],
   REFERENCE_INVALID: [422, 'A referenced record does not exist or belongs to another record.'],
   PURGE_CONFIRMATION_MISMATCH: [422, 'The confirmation text does not match.'],
+  // ET.1: a placeholder name that another entry of the transfer file already has (ADR-0117).
+  PLACEHOLDER_NAME_TAKEN: [422, 'Another entry in this file already has this name.'],
   USERNAME_INVALID: [
     422,
     'A username has 3 to 32 characters: a to z, 0 to 9, dot, dash and underscore.',

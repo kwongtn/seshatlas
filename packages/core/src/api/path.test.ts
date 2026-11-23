@@ -19,7 +19,10 @@ const pathNames = (path: string) =>
     .filter((s) => s.startsWith(':'))
     .map((s) => s.slice(1));
 
-const FILE_FROM_BODY = 'POST /api/entities/:id/charts/export';
+const FILE_FROM_BODY = new Set([
+  'POST /api/entities/:id/charts/export',
+  'POST /api/entities/:id/transfer/export', // ET.1 (ADR-0117): the transfer zip is made from the person's choices
+]);
 
 describe('route table', () => {
   it('keys parse and params schemas name exactly the path parameters', () => {
@@ -38,7 +41,7 @@ describe('route table', () => {
         );
       if (spec.auth === 'feed_token') expect(key).toBe('GET /api/feeds/checkins.ics');
       // Binary and text routes are fetched by URL, so GET; one POST makes a file from a body (ADR-0071).
-      if (spec.responseType && spec.responseType !== 'json' && key !== FILE_FROM_BODY)
+      if (spec.responseType && spec.responseType !== 'json' && !FILE_FROM_BODY.has(key))
         expect(method, key).toBe('GET');
       if (spec.bodyType === 'multipart') expect(spec.body, key).toBeDefined();
       if (spec.status === 201) expect(method, key).toBe('POST');

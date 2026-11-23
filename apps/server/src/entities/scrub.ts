@@ -2,7 +2,13 @@
 // occurrences of the name, aliases and pseudonym become the replacement. Matching is the redaction
 // layer's (Latin word boundaries and any case, CJK substrings, NFKC and invisible characters folded),
 // so what the importer links as a mention is what the scrub finds. Pure; the purge decides where it runs.
-import { type NameTerm, nameReplacer, type PurgeScrub } from '@seshatlas/core';
+import {
+  type ClientStored,
+  type NameTerm,
+  nameReplacer,
+  type PurgeScrub,
+  type SessionFields,
+} from '@seshatlas/core';
 import { foldName } from './mentions.js';
 
 export interface ScrubTarget {
@@ -77,3 +83,46 @@ export function textScrubber(
   };
   return { idle: !scrubbing, skipped, text, json };
 }
+
+type Text = (s: string) => string;
+
+/** A cast's own note is free text (I Ching, M5); the rest of a cast is data. */
+export const scrubCast = <T extends Record<string, unknown> | null>(text: Text, cast: T): T =>
+  cast && typeof cast.note === 'string' ? { ...cast, note: text(cast.note) } : cast;
+
+export interface ReadingProse {
+  question: string;
+  context_notes: string;
+  question_category: string | null;
+  cast: Record<string, unknown> | null;
+  session: SessionFields | null;
+}
+
+/**
+ * The prose of a reading's own fields: question, notes, category, the cast note and a session's own words (the summary the
+ * client sees and the booking reference, M9). Shared by the entity purge and the transfer export, so both reach the same
+ * fields; the caller decides what else (placements, interpretations, ...) it also rewrites.
+ */
+export function scrubReadingFields<T extends ReadingProse>(text: Text, r: T): T {
+  const { session } = r;
+  const orNull = (s: string | null) => (s === null ? null : text(s));
+  return {
+    ...r,
+    question: text(r.question),
+    context_notes: text(r.context_notes),
+    question_category: orNull(r.question_category),
+    cast: scrubCast(text, r.cast),
+    session: session && {
+      ...session,
+      client_visible_summary: orNull(session.client_visible_summary),
+      booking_ref: orNull(session.booking_ref),
+    },
+  };
+}
+
+/** A client's free text (M9): who sent them and what they said at intake. `contact` stays the ciphertext it is. */
+export const scrubClient = (text: Text, was: ClientStored): ClientStored => ({
+  ...was,
+  intake_notes: was.intake_notes === null ? null : text(was.intake_notes),
+  referral_source: was.referral_source === null ? null : text(was.referral_source),
+});

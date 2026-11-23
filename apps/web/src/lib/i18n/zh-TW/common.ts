@@ -60,6 +60,8 @@ export default {
   'error.INTERPRETATION_IMMUTABLE': '貼上或接收的解讀保留原文，不能修改。你可以評分或移除它。',
   'error.UNSUPPORTED_MEDIA_TYPE': '不支援這種檔案類型。',
   'error.REFERENCE_INVALID': '所引用的內容已不存在。請重新載入後再試。',
+  'error.PLACEHOLDER_NAME_TAKEN':
+    '檔案裡已有另一個條目使用這個名稱。請給每個佔位條目起各自的名稱。',
   'error.READING_NOT_DELETED': '請先把這次占卜移到垃圾桶，再永久刪除。',
   'error.ENTITY_NOT_DELETED': '請先把這個條目移到垃圾桶，再永久刪除。',
   'error.ENTITY_IN_USE': '這個條目仍是某次占卜的問卜者或占卜者。請先修改那次占卜。',

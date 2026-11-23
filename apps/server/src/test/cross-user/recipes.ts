@@ -10,6 +10,7 @@ import { area as professional } from './recipes-professional.js';
 import { area as readings } from './recipes-readings.js';
 import { area as rectify } from './recipes-rectify.js';
 import { area as settings } from './recipes-settings.js';
+import { area as transfer } from './recipes-transfer.js';
 
 const areas: Record<string, Area> = {
   readings,
@@ -21,6 +22,7 @@ const areas: Record<string, Area> = {
   people,
   account,
   me,
+  transfer,
 };
 
 function merge<T extends Recipes | Holes>(pick: (a: Area) => T): T {

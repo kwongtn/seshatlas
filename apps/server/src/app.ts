@@ -12,6 +12,7 @@ import { chartStyleHandlers } from './context/chart-style-routes.js';
 import { contextHandlers } from './context/routes.js';
 import type { AppContext } from './context.js';
 import { entityHandlers } from './entities/routes.js';
+import { transferExportHandlers } from './entities/transfer/routes.js';
 import { ephemerisHandlers } from './ephemeris/status.js';
 import { guideHandlers } from './guides/routes.js';
 import { createDispatcher, problemResponse, toProblem } from './http/dispatch.js';
@@ -58,6 +59,7 @@ export const handlers: Handlers = {
   ...attachmentHandlers,
   ...mirrorHandlers,
   ...entityHandlers,
+  ...transferExportHandlers,
   ...statsHandlers,
   ...contextHandlers,
   ...chartStyleHandlers,

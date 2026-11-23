@@ -56,7 +56,13 @@ import type { Req } from '../http/request.js';
 import { reindexReading } from '../readings/store.js';
 import { applyCasePurge, type CasePurgePlan, planCasePurge } from '../rectify/purge.js';
 import { reqNow } from '../time.js';
-import { type TextScrubber, textScrubber } from './scrub.js';
+import {
+  scrubCast,
+  scrubClient,
+  scrubReadingFields,
+  type TextScrubber,
+  textScrubber,
+} from './scrub.js';
 import { type EntityRow, ownEntity, reindexEntity } from './store.js';
 
 const PLACEHOLDER_PURPOSE = 'purge-placeholder:v1';
@@ -132,8 +138,6 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     scrub,
   );
   const text = (s: string) => (fix.idle ? s : fix.text(s));
-  const scrubCast = <T extends Record<string, unknown> | null>(cast: T): T =>
-    cast && typeof cast.note === 'string' ? { ...cast, note: text(cast.note) } : cast;
 
   const out: Plan = {
     replacement,
@@ -185,8 +189,8 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
       reader: readings.reader,
       mentions: readings.mentions,
       question: readings.question,
-      category: readings.question_category,
-      notes: readings.context_notes,
+      question_category: readings.question_category,
+      context_notes: readings.context_notes,
       cast: readings.cast,
       session: readings.session,
     })
@@ -207,25 +211,14 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
       set.mentions = r.mentions.filter((m) => m !== id);
       out.changes.mentioned_in++;
     }
-    const question = text(r.question);
-    if (question !== r.question) set.question = question;
-    const notes = text(r.notes);
-    if (notes !== r.notes) set.context_notes = notes;
-    const category = r.category === null ? null : text(r.category);
-    if (category !== r.category) set.question_category = category;
-    // An I Ching reading's own note about the cast is free text too (M5).
-    const cast = scrubCast(r.cast);
-    if (JSON.stringify(cast) !== JSON.stringify(r.cast)) set.cast = cast;
-    // A session's own words (M9): the summary the client sees and the booking reference are free text too.
-    if (r.session) {
-      const { client_visible_summary: summary, booking_ref: booking } = r.session;
-      const session = {
-        ...r.session,
-        client_visible_summary: summary === null ? null : text(summary),
-        booking_ref: booking === null ? null : text(booking),
-      };
-      if (JSON.stringify(session) !== JSON.stringify(r.session)) set.session = session;
-    }
+    // Question, notes, category, the cast note and a session's own words (shared with the transfer export).
+    const next = scrubReadingFields(text, r);
+    if (next.question !== r.question) set.question = next.question;
+    if (next.context_notes !== r.context_notes) set.context_notes = next.context_notes;
+    if (next.question_category !== r.question_category)
+      set.question_category = next.question_category;
+    if (JSON.stringify(next.cast) !== JSON.stringify(r.cast)) set.cast = next.cast;
+    if (JSON.stringify(next.session) !== JSON.stringify(r.session)) set.session = next.session;
     if (Object.keys(set).length) {
       out.readings.push({ id: r.id, set });
       touched.add(r.id);
@@ -263,7 +256,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
       querent: s.querent.type === 'entity' && s.querent.id === id ? anonymous : s.querent,
       question: text(s.question),
       placements: s.placements.map((p) => (p.note === null ? p : { ...p, note: text(p.note) })),
-      ...(s.cast ? { cast: scrubCast(s.cast) } : {}),
+      ...(s.cast ? { cast: scrubCast(text, s.cast) } : {}),
     };
     const reason = v.reason === null ? null : text(v.reason);
     if (JSON.stringify(snapshot) === JSON.stringify(s) && reason === v.reason) continue;
@@ -343,11 +336,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
       const relationship = e.relationship === null ? null : text(e.relationship);
       // A client's free text (M9): who sent them and what they said at intake. `contact` stays as the ciphertext it is.
       const was = e.client;
-      const client = was && {
-        ...was,
-        intake_notes: was.intake_notes === null ? null : text(was.intake_notes),
-        referral_source: was.referral_source === null ? null : text(was.referral_source),
-      };
+      const client = was && scrubClient(text, was);
       const clientChanged =
         was && JSON.stringify(client) !== JSON.stringify(was) ? client : undefined;
       if (summary === e.summary && relationship === e.relationship && !clientChanged) continue;

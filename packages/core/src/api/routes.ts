@@ -29,6 +29,7 @@ import {
 } from '../domain/prediction.js';
 import { CreateReading, PatchReading, Revision } from '../domain/reading.js';
 import { ChartSettingsInput, Settings, SettingsInput } from '../domain/settings.js';
+import { TransferExportRequest, TransferRelated } from '../domain/transfer.js';
 import { Id } from '../ids.js';
 import {
   PersonalBlock,
@@ -783,6 +784,24 @@ export const routes = {
     params: ById,
     response: Binary,
     responseType: 'binary',
+  },
+  // ET.1 (ADR-0117): moving one entry to another instance or account. Owner's own file action; never an MCP tool.
+  'GET /api/entities/:id/transfer/related': {
+    summary:
+      'The entries connected to this one (its link targets, and who is in the readings that would travel), so each can be brought along or replaced by a placeholder.',
+    ...read,
+    params: ById,
+    response: TransferRelated,
+  },
+  'POST /api/entities/:id/transfer/export': {
+    summary:
+      'The entry, the readings it is in and their photos as a transfer zip (seshatlas/entity-transfer/v1). Related entries are brought along or become placeholders the person names. Recorded in the audit log.',
+    ...write,
+    params: ById,
+    body: TransferExportRequest,
+    response: Binary,
+    responseType: 'binary',
+    errors: ['REFERENCE_INVALID', 'PLACEHOLDER_NAME_TAKEN', 'PAYLOAD_TOO_LARGE'],
   },
   'POST /api/entities/:id/stories': {
     summary: 'Add a dated story.',

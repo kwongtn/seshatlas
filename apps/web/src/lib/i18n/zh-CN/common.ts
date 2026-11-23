@@ -61,6 +61,8 @@ export default {
   'error.INTERPRETATION_IMMUTABLE': '粘贴或接收的解读保留原文，不能修改。你可以评分或移除它。',
   'error.UNSUPPORTED_MEDIA_TYPE': '不支持这种文件类型。',
   'error.REFERENCE_INVALID': '所引用的内容已不存在。请重新加载后再试。',
+  'error.PLACEHOLDER_NAME_TAKEN':
+    '文件里已有另一个条目使用这个名称。请给每个占位条目起各自的名称。',
   'error.READING_NOT_DELETED': '请先把这次占卜移到回收站，再永久删除。',
   'error.ENTITY_NOT_DELETED': '请先把这个条目移到回收站，再永久删除。',
   'error.ENTITY_IN_USE': '这个条目仍是某次占卜的问卜者或占卜者。请先修改那次占卜。',

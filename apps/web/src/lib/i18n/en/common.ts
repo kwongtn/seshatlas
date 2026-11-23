@@ -64,6 +64,8 @@ export default {
     'A pasted or received interpretation keeps its text as received. You can rate it or remove it.',
   'error.UNSUPPORTED_MEDIA_TYPE': 'That file type is not supported.',
   'error.REFERENCE_INVALID': 'Something this refers to no longer exists. Reload and try again.',
+  'error.PLACEHOLDER_NAME_TAKEN':
+    'Another entry in this file already has that name. Give each placeholder a name of its own.',
   'error.READING_NOT_DELETED': 'Move the reading to the trash before deleting it forever.',
   'error.ENTITY_NOT_DELETED': 'Move the entry to the trash before deleting it forever.',
   'error.ENTITY_IN_USE':
