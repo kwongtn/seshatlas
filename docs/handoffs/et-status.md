@@ -14,7 +14,7 @@ Moves ONE "People and things" entry, with the readings it is in and their photos
 
 ## Where the code lives
 - Core: `packages/core/src/domain/transfer.ts` (manifest, limits, export request), `transfer-import.ts` (options, report, issue codes), `packages/core/src/packs/zip.ts` (`readZipEntries`, the generic reader behind `readPackZip`).
-- Server: `apps/server/src/entities/transfer/` (`related`, `export`, `placeholders`, `ids`, `zip-read`, `plan`, `merge`, `commit`, `slot`, `routes`, `import-routes`), the shared prose walkers in `apps/server/src/entities/scrub.ts` (the entity purge uses the same ones), the mirror import's row writers (`mirror/import.ts`, now exported), `http/dispatch.ts` (`MULTIPART_LIMIT`, `BODY_SLOT`), the route specs in `packages/core/src/api/routes.ts`.
+- Server: `apps/server/src/entities/transfer/` (`related`, `export`, `placeholders`, `ids`, `zip-read`, `plan`, `merge`, `commit`, `slot`, `routes`, `import-routes`), the shared prose walkers in `apps/server/src/entities/scrub.ts` (the entity purge uses the same ones), the mirror import's row writers (`mirror/import.ts`, now exported), the upload's photo pipeline (`attachments/image.ts`, now shared with the importer), `http/dispatch.ts` (`MULTIPART_LIMIT`, `BODY_SLOT`), the route specs in `packages/core/src/api/routes.ts`.
 - Web: `apps/web/src/lib/entities/EntityTransferExportDialog.svelte`, `EntityTransferImportDialog.svelte`, `EntityTransferImportCard.svelte`, `TransferIssueList.svelte`; the Export button on the entry page and the Import button of People and things; strings in the `entities` i18n area; `sw-shared.ts` never caches `transfer/related`.
 - E2E: `e2e/tests/et-transfer.spec.ts`.
 
@@ -25,7 +25,7 @@ Moves ONE "People and things" entry, with the readings it is in and their photos
 | ET.2 import | generic zip reader, mirror row writers made functions, options and report types, plan (dry run), merge, commit, `ALREADY_IMPORTED`, counts in "what left the system", cross-account tests | 5d4d556, eb4ea14, c3e74a3, 27150ab, 40d7ca4, 3257718 |
 | ET.3 web and e2e | export dialog, import dialog and cards, issue list, e2e spec, wording notes | e4055f1, 5dc2c54, 6e053bc |
 | Review and its fixes | independent adversarial review of the server half, eight findings (ET4-1 to ET4-8): limits, one instance-wide slot, P10, consent refusal, client sessions, photo pipeline, file lock and timing, `horizon.relative` | 16a239b, 16e5193, 29f053a, 08aea3a |
-| ET.4 docs | ADR-0117, this file, OPEN-QUESTIONS ET-1 to ET-11, the review section, IMPLEMENTATION row, TRYING-IT-OUT how-to, DEPLOY note | `git log --oneline -- docs/adr/0117-et-entity-transfer-decisions.md` |
+| ET.4 docs | ADR-0117, this file, OPEN-QUESTIONS ET-1 to ET-11, the review section, IMPLEMENTATION row, TRYING-IT-OUT how-to, DEPLOY note | 7bbd18e (ADR and this file), d2887ce, 934aa3f, 5414397, f6d4d5a, 3c0df77 |
 
 ## What proves it
 Counts below are read from the test files, not from a run made for this document.
