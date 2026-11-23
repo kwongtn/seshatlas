@@ -147,11 +147,11 @@ const SettingsFile = z.object({
   pseudonym_counters: z.array(z.object({ type: z.string(), next: z.int().min(0) })).optional(),
 });
 
-const StoryRecord = EntityStoryView;
-const ConsentRecord = ConsentRecordView.extend({ entity_id: Id });
+export const StoryRecord = EntityStoryView;
+export const ConsentRecord = ConsentRecordView.extend({ entity_id: Id });
 
-const AttachmentRecord = Attachment.extend({ ext: z.string().regex(/^[a-z0-9]{1,8}$/) });
-const InterpretationRecord = Interpretation.extend({ export_record_id: Id.nullable() });
+export const AttachmentRecord = Attachment.extend({ ext: z.string().regex(/^[a-z0-9]{1,8}$/) });
+export const InterpretationRecord = Interpretation.extend({ export_record_id: Id.nullable() });
 
 const RecordsFile = z.object({
   export_records: z.array(ExportRecord),
@@ -163,7 +163,7 @@ const RecordsFile = z.object({
  * Validates `raw` and returns it unchanged (typed as the schema's output): parse output would reorder
  * keys of JSON values, and the mirror must survive a round trip byte for byte.
  */
-function check<S extends z.ZodType>(schema: S, raw: unknown, where: string): z.output<S> {
+export function check<S extends z.ZodType>(schema: S, raw: unknown, where: string): z.output<S> {
   const r = schema.safeParse(raw);
   if (!r.success) {
     const i = r.error.issues[0];
@@ -216,14 +216,14 @@ export interface MirrorImportResult {
   warnings: string[];
 }
 
-interface ParsedEntity {
+export interface ParsedEntity {
   file: string;
   front: Entity;
   stories: z.output<typeof StoryRecord>[];
   consents: z.output<typeof ConsentRecord>[];
 }
 
-interface ParsedReading {
+export interface ParsedReading {
   file: string;
   front: ReadingFile;
   deletedAt: string | null;
@@ -653,6 +653,132 @@ function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
   for (const { front: e } of people) reindexEntity(tx, e.id);
 }
 
+/**
+ * One reading row and the rows that hang off it alone (placements, tags, mentions, snapshots, revisions), in the caller's
+ * transaction. The rows that point at each other across readings (interpretations onwards) are the functions below.
+ */
+export function insertReading(
+  app: AppContext,
+  tx: Exec,
+  userId: string,
+  r: ParsedReading,
+  snapshots: readonly ContextSnapshot[],
+): void {
+  const f = r.front;
+  const deckRef = f.deck_ref ?? null;
+  const spreadRef = f.spread_ref ?? null;
+  const createdAt = f.created_at ?? f.occurred_at;
+  tx.insert(readings)
+    .values({
+      id: f.id,
+      user_id: userId,
+      kind: f.kind,
+      status: f.status ?? 'complete',
+      method: f.method,
+      occurred_at: f.occurred_at,
+      occurred_ms: epochMs(f.occurred_at),
+      tz: f.tz,
+      location: f.location ?? null,
+      querent: f.querent,
+      querent_key: querentKey(f.querent),
+      reader: f.reader ?? { type: 'self' },
+      question: f.question ?? '',
+      question_category: f.question_category ?? null,
+      context_notes: f.context_notes ?? '',
+      deck_ref: deckRef,
+      deck_id: packIdOf(deckRef),
+      spread_ref: spreadRef,
+      spread_id: packIdOf(spreadRef),
+      cast: f.cast ?? null,
+      method_pack: f.method_pack ?? null,
+      mentions: f.mentions ?? [],
+      privacy: f.privacy ?? 'private',
+      session: f.session ?? null,
+      revision: f.revision,
+      created_at: createdAt,
+      updated_at: f.updated_at ?? createdAt,
+      deleted_at: r.deletedAt,
+    })
+    .run();
+  for (const p of f.placements) {
+    // P3: orientation is re-derived from the pinned deck when it is installed.
+    const derived = derivePlacement(app, p.deck_override ?? deckRef, p.card_ref, p.rotation_deg);
+    tx.insert(placements)
+      .values({
+        id: p.id,
+        reading_id: f.id,
+        role: p.role,
+        position_key: p.position_key ?? null,
+        clarifies: p.clarifies ?? null,
+        card_ref: p.card_ref,
+        deck_override: p.deck_override ?? null,
+        rotation_deg: p.rotation_deg,
+        orientation_key: derived?.orientation_key ?? p.orientation_key ?? 'upright',
+        canonical: derived?.canonical ?? null,
+        sequence: p.sequence,
+        face_down: p.face_down ?? false,
+        note: p.note ?? null,
+      })
+      .run();
+  }
+  (f.tags ?? []).forEach((name, position) => {
+    tx.insert(tags)
+      .values({ user_id: userId, name, color: null, description: null })
+      .onConflictDoNothing()
+      .run();
+    tx.insert(readingTags).values({ reading_id: f.id, name, position }).run();
+  });
+  for (const [position, entity_id] of (f.mentions ?? []).entries())
+    tx.insert(readingMentions).values({ reading_id: f.id, entity_id, position }).run();
+  writeSnapshots(tx, { type: 'reading', id: f.id }, snapshots);
+  for (const v of r.revisions) tx.insert(revisions).values(v).run();
+}
+
+export function insertInterpretations(
+  tx: Exec,
+  rows: readonly ParsedReading['interpretations'][number][],
+): void {
+  for (const i of rows)
+    tx.insert(interpretations)
+      .values({
+        ...i,
+        author_type: i.author.type,
+        provider: i.author.type === 'llm' ? i.author.provider : null,
+      })
+      .run();
+}
+
+export function insertPredictions(
+  tx: Exec,
+  rows: readonly ParsedReading['predictions'][number][],
+): void {
+  for (const p of rows)
+    tx.insert(predictions)
+      .values({ ...p, check_in_ms: p.check_in_at === null ? null : epochMs(p.check_in_at) })
+      .run();
+}
+
+export function insertFollowups(
+  tx: Exec,
+  rows: readonly ParsedReading['followups'][number][],
+): void {
+  for (const fu of rows)
+    tx.insert(followups)
+      .values({ ...fu, recorded_ms: epochMs(fu.recorded_at) })
+      .run();
+}
+
+export function insertAttachments(
+  tx: Exec,
+  userId: string,
+  rows: readonly ParsedReading['attachments'][number][],
+): void {
+  for (const a of rows)
+    tx.insert(attachments)
+      .values({ ...a, user_id: userId })
+      .run();
+}
+
 function writeRows(
   app: AppContext,
   index: z.output<typeof IndexFile>,
@@ -735,106 +861,29 @@ function writeRows(
       );
     writeCases(tx, userId, cases); // after the entities: a case points at one
 
-    for (const r of parsed) {
-      const f = r.front;
-      const deckRef = f.deck_ref ?? null;
-      const spreadRef = f.spread_ref ?? null;
-      const createdAt = f.created_at ?? f.occurred_at;
-      tx.insert(readings)
-        .values({
-          id: f.id,
-          user_id: userId,
-          kind: f.kind,
-          status: f.status ?? 'complete',
-          method: f.method,
-          occurred_at: f.occurred_at,
-          occurred_ms: epochMs(f.occurred_at),
-          tz: f.tz,
-          location: f.location ?? null,
-          querent: f.querent,
-          querent_key: querentKey(f.querent),
-          reader: f.reader ?? { type: 'self' },
-          question: f.question ?? '',
-          question_category: f.question_category ?? null,
-          context_notes: f.context_notes ?? '',
-          deck_ref: deckRef,
-          deck_id: packIdOf(deckRef),
-          spread_ref: spreadRef,
-          spread_id: packIdOf(spreadRef),
-          cast: f.cast ?? null,
-          method_pack: f.method_pack ?? null,
-          mentions: f.mentions ?? [],
-          privacy: f.privacy ?? 'private',
-          session: f.session ?? null,
-          revision: f.revision,
-          created_at: createdAt,
-          updated_at: f.updated_at ?? createdAt,
-          deleted_at: r.deletedAt,
-        })
-        .run();
-      for (const p of f.placements) {
-        // P3: orientation is re-derived from the pinned deck when it is installed.
-        const derived = derivePlacement(
-          app,
-          p.deck_override ?? deckRef,
-          p.card_ref,
-          p.rotation_deg,
-        );
-        tx.insert(placements)
-          .values({
-            id: p.id,
-            reading_id: f.id,
-            role: p.role,
-            position_key: p.position_key ?? null,
-            clarifies: p.clarifies ?? null,
-            card_ref: p.card_ref,
-            deck_override: p.deck_override ?? null,
-            rotation_deg: p.rotation_deg,
-            orientation_key: derived?.orientation_key ?? p.orientation_key ?? 'upright',
-            canonical: derived?.canonical ?? null,
-            sequence: p.sequence,
-            face_down: p.face_down ?? false,
-            note: p.note ?? null,
-          })
-          .run();
-      }
-      (f.tags ?? []).forEach((name, position) => {
-        tx.insert(tags)
-          .values({ user_id: userId, name, color: null, description: null })
-          .onConflictDoNothing()
-          .run();
-        tx.insert(readingTags).values({ reading_id: f.id, name, position }).run();
-      });
-      for (const [position, entity_id] of (f.mentions ?? []).entries())
-        tx.insert(readingMentions).values({ reading_id: f.id, entity_id, position }).run();
-      writeSnapshots(tx, { type: 'reading', id: f.id }, snapshots.get(`reading:${f.id}`) ?? []);
-      for (const v of r.revisions) tx.insert(revisions).values(v).run();
-    }
+    for (const r of parsed)
+      insertReading(app, tx, userId, r, snapshots.get(`reading:${r.front.id}`) ?? []);
     // Rows that reference each other go in dependency order across all readings.
     for (const e of [...parsed.flatMap((r) => r.exports), ...records.export_records])
       tx.insert(exportRecords)
         .values({ ...e, user_id: userId })
         .run();
-    for (const i of parsed.flatMap((r) => r.interpretations))
-      tx.insert(interpretations)
-        .values({
-          ...i,
-          author_type: i.author.type,
-          provider: i.author.type === 'llm' ? i.author.provider : null,
-        })
-        .run();
-    for (const p of parsed.flatMap((r) => r.predictions))
-      tx.insert(predictions)
-        .values({ ...p, check_in_ms: p.check_in_at === null ? null : epochMs(p.check_in_at) })
-        .run();
-    for (const fu of parsed.flatMap((r) => r.followups))
-      tx.insert(followups)
-        .values({ ...fu, recorded_ms: epochMs(fu.recorded_at) })
-        .run();
-    for (const a of [...parsed.flatMap((r) => r.attachments), ...records.attachments])
-      tx.insert(attachments)
-        .values({ ...a, user_id: userId })
-        .run();
+    insertInterpretations(
+      tx,
+      parsed.flatMap((r) => r.interpretations),
+    );
+    insertPredictions(
+      tx,
+      parsed.flatMap((r) => r.predictions),
+    );
+    insertFollowups(
+      tx,
+      parsed.flatMap((r) => r.followups),
+    );
+    insertAttachments(tx, userId, [
+      ...parsed.flatMap((r) => r.attachments),
+      ...records.attachments,
+    ]);
     // Into a database with other accounts only this account's own rows come in: the instance's rows (a backup) and any
     // other account's are not its to have.
     // scope: the mirror's own account (with --as only rows carrying its user id), never another account's
