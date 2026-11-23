@@ -3,6 +3,7 @@
 // files, and then writes everything in ONE transaction in the mirror import's order: entries, then their links, then the
 // readings and the rows under them. A file this import copied is removed again when the transaction fails. The audit line
 // holds counts only.
+import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import {
   AppError,
@@ -316,6 +317,7 @@ export async function commitPlan(
               already_here: report.readings.already_here,
               unresolved: report.readings.unresolved,
               bytes: work.attachmentBytes,
+              sha256: work.zipSha256,
             },
             created_at: now,
           })
@@ -341,7 +343,14 @@ export async function runImport(
   options: ParsedOptions,
   dryRun: boolean,
 ) {
-  const p = plan(app, userId, readTransferZip(bytes), options, dryRun);
+  const p = plan(
+    app,
+    userId,
+    readTransferZip(bytes),
+    options,
+    dryRun,
+    createHash('sha256').update(bytes).digest('hex'),
+  );
   if (dryRun) return p.report;
   if (p.report.blocking)
     throw new AppError('TRANSFER_BLOCKED', {

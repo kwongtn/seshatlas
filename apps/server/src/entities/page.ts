@@ -8,7 +8,7 @@ import {
   type ExportRecord,
   ReadingListQuery,
 } from '@seshatlas/core';
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
 import { ensureEntitySnapshots } from '../context/charts.js';
@@ -140,7 +140,7 @@ function leftSystem(db: Exec, userId: string, id: string): EntityDetail['left_sy
     .where(
       and(
         eq(auditEvents.user_id, userId),
-        eq(auditEvents.action, 'entity.export'),
+        inArray(auditEvents.action, ['entity.export', 'entity.transfer_export']),
         eq(auditEvents.target_type, 'entity'),
         eq(auditEvents.target_id, id),
       ),
@@ -154,6 +154,7 @@ function leftSystem(db: Exec, userId: string, id: string): EntityDetail['left_sy
       readings: Number(a.details.readings ?? 0),
       attachments: Number(a.details.attachments ?? 0),
       bytes: Number(a.details.bytes ?? 0),
+      ...(a.action === 'entity.transfer_export' ? { kind: 'transfer' as const } : {}),
     }));
   return { exports, entity_exports };
 }

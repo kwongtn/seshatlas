@@ -14,7 +14,7 @@ import {
   type TransferImportOptions,
   type TransferImportReport,
 } from '@seshatlas/core';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { z } from 'zod';
 import { assertQuota } from '../../attachments/files.js';
 import { decryptField } from '../../auth/field-crypto.js';
@@ -22,6 +22,7 @@ import type { AppContext } from '../../context.js';
 import type { Exec } from '../../db/open.js';
 import {
   attachments,
+  auditEvents,
   consentRecords,
   consentTexts,
   entities,
@@ -101,6 +102,8 @@ export interface PlanWork {
   rootId: string | null;
   attachmentRows: number;
   attachmentBytes: number;
+  /** SHA-256 of the uploaded zip: the audit line keeps it, and a second import of the same file is recognised by it. */
+  zipSha256: string;
 }
 
 export interface Plan {
@@ -210,6 +213,7 @@ export function plan(
   zip: TransferZip,
   options: ParsedOptions,
   dryRun: boolean,
+  zipSha256: string,
 ): Plan {
   const db = app.db;
   const incoming = zip.entities;
@@ -243,6 +247,16 @@ export function plan(
       .all()
       .map((t) => `${t.v}:${t.h}`),
   );
+
+  // This account's own record of an earlier import of the very same file (a hash, never a name). Only this account's rows are read.
+  const before = db
+    .select({ at: auditEvents.created_at, details: auditEvents.details })
+    .from(auditEvents)
+    .where(and(eq(auditEvents.user_id, userId), eq(auditEvents.action, 'entity.transfer_import')))
+    .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
+    .all()
+    .find((r) => r.details.sha256 === zipSha256);
+  if (before) topIssues.push(issue('ALREADY_IMPORTED', 'warning', { at: before.at }));
 
   for (const key of Object.keys(options.decisions))
     if (!zipIds.has(key)) topIssues.push(issue('DECISION_UNKNOWN', 'blocking'));
@@ -592,6 +606,7 @@ export function plan(
       rootId: finalOf.get(zip.manifest.root) ?? null,
       attachmentRows,
       attachmentBytes,
+      zipSha256,
     },
   };
 }

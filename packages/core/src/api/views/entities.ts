@@ -167,13 +167,15 @@ export const RelatedEntity = z.object({
   direction: z.enum(['outgoing', 'incoming']),
 });
 
-/** A per-entity export (zip) the person downloaded (AuditEvent `entity.export`). */
+/** A per-entity export (zip) the person downloaded (AuditEvent `entity.export`, or `entity.transfer_export`: `kind: 'transfer'`). */
 export const EntityExportEvent = z.object({
   id: Id,
   created_at: Timestamp,
   readings: z.int().min(0),
   attachments: z.int().min(0),
   bytes: z.int().min(0),
+  /** Absent for the subject-access export; `transfer` for an export for another instance (ADR-0117). */
+  kind: z.literal('transfer').optional(),
 });
 
 /** `GET /api/entities/:id`; `cursor`/`limit` page through its readings. */

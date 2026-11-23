@@ -50,6 +50,8 @@ export const TRANSFER_ISSUE_CODES = [
   'MENTIONS_DROPPED',
   'PACK_MISSING',
   'QUOTA_EXCEEDED',
+  /** This account already imported this very file (`params.at`: when). A warning: importing it again is allowed. */
+  'ALREADY_IMPORTED',
 ] as const;
 export const TransferIssueCode = z.enum(TRANSFER_ISSUE_CODES);
 export type TransferIssueCode = z.infer<typeof TransferIssueCode>;
