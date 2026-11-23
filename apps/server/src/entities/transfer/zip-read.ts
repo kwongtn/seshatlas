@@ -8,6 +8,7 @@ import {
   CreateEntity,
   Entity,
   type EntityBirth,
+  type EntityConsent,
   type EntityType,
   FollowUp,
   invalidPath,
@@ -16,7 +17,6 @@ import {
   Prediction,
   ReadingFile,
   readZipEntries,
-  sniffImage,
   TagList,
   TRANSFER_LIMITS,
   TransferManifest,
@@ -24,6 +24,7 @@ import {
   type ZipPolicy,
 } from '@seshatlas/core';
 import { z } from 'zod';
+import { reencode } from '../../attachments/image.js';
 import { parseEntityFile } from '../../mirror/entity-file.js';
 import { fromYaml, parseReadingFile } from '../../mirror/format.js';
 import {
@@ -74,8 +75,13 @@ const LIMITS: PackLimits = {
   ratioMinBytes: MiB,
 };
 
-/** A policy for one read; `seen.manifest` tells an ordinary entity export (no transfer.yaml) from a damaged transfer file. */
+/**
+ * A policy for one read; `seen.manifest` tells an ordinary entity export (no transfer.yaml) from a damaged transfer file. Everything
+ * here is decided from the DECLARED sizes, before anything is inflated: each text file against `text_bytes`, all text together
+ * against `text_total_bytes`, and every file together against the zip's own size (many small files make a bomb too).
+ */
 function policy(seen: { manifest: boolean }): ZipPolicy {
+  let textTotal = 0;
   return {
     limits: LIMITS,
     // A folder entry holds nothing and is skipped by the reader; a file must have one of the four names.
@@ -85,13 +91,34 @@ function policy(seen: { manifest: boolean }): ZipPolicy {
     },
     allow: () => undefined,
     checkSize(path, size) {
-      const cap = path.startsWith('attachments/')
-        ? TRANSFER_LIMITS.attachment_bytes
-        : TRANSFER_LIMITS.text_bytes;
-      if (size > cap) throw new TransferInvalid('NOT_A_ZIP');
+      if (path.startsWith('attachments/')) {
+        if (size > TRANSFER_LIMITS.attachment_bytes) throw new TransferInvalid('NOT_A_ZIP');
+        return;
+      }
+      textTotal += size;
+      if (size > TRANSFER_LIMITS.text_bytes || textTotal > TRANSFER_LIMITS.text_total_bytes)
+        throw new TransferInvalid('NOT_A_ZIP');
     },
+    totalRatio: { minBytes: MiB, max: TRANSFER_LIMITS.ratio },
   };
 }
+
+/** Values nested deeper than this are refused: a `cast` 700 levels down is no cast, and it overflows the stack of every later export. */
+const MAX_DEPTH = 32;
+
+/** The deepest nesting of a parsed JSON or YAML value is at most MAX_DEPTH (walked without recursion). */
+function assertShallow(value: unknown, file: string, reason: TransferInvalidReason = 'FILE'): void {
+  const stack: [unknown, number][] = [[value, 1]];
+  while (stack.length) {
+    const [v, depth] = stack.pop() as [unknown, number];
+    if (typeof v !== 'object' || v === null) continue;
+    if (depth > MAX_DEPTH) throw new TransferInvalid(reason, file);
+    for (const child of Array.isArray(v) ? v : Object.values(v)) stack.push([child, depth + 1]);
+  }
+}
+
+/** Lets the event loop serve other requests between two files: parsing is synchronous and a hostile file is slow. */
+const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function text(bytes: Uint8Array, reason: TransferInvalidReason, file?: string): string {
@@ -175,8 +202,11 @@ export interface TransferEntity {
   links: { entity_id: string; relation: string; note: string | null }[];
   stories: StoryOut[];
   consents: ConsentOut[];
-  /** The file had a current consent or a history: the import resets it. */
-  hadConsent: boolean;
+  /**
+   * The consent in force in the file: its current one, else (for a refusal only) the latest record of its history. A GRANT is reset
+   * on import; a REFUSAL is kept (the account would otherwise treat the entry as one that never refused).
+   */
+  consent: EntityConsent | null;
   created_at: string;
   updated_at: string;
 }
@@ -190,6 +220,22 @@ const NameFields = CreateEntity.pick({
   gender: true,
 });
 
+/** The latest consent record, as the current consent, when it is a refusal (a file whose current consent is missing). */
+function latestRefusal(consents: readonly ConsentOut[]): EntityConsent | null {
+  const last = [...consents]
+    .sort((x, y) =>
+      x.created_at === y.created_at ? (x.id < y.id ? -1 : 1) : x.created_at < y.created_at ? -1 : 1,
+    )
+    .at(-1);
+  if (!last || last.llm_export) return null;
+  return {
+    llm_export: false,
+    ...(last.redaction_min ? { redaction_min: last.redaction_min } : {}),
+    recorded_at: last.recorded_at,
+    ...(last.note ? { note: last.note } : {}),
+  };
+}
+
 function readEntity(
   id: string,
   role: TransferRole,
@@ -199,6 +245,7 @@ function readEntity(
   const file = `entities/${id}.md`;
   assertMarkersBalanced(source, id);
   const doc = guarded('FILE', id, () => parseEntityFile(source, file));
+  assertShallow([doc.front, doc.stories, doc.consents], id);
   const front = parse(Entity, doc.front, 'FILE', id);
   if (front.id !== id) throw new TransferInvalid('MISMATCH', id);
   const at = front.created_at ?? front.updated_at ?? exportedAt;
@@ -232,7 +279,7 @@ function readEntity(
       links: [],
       stories: [],
       consents: [],
-      hadConsent: false,
+      consent: null,
     };
   }
   const f = parse(
@@ -297,7 +344,7 @@ function readEntity(
     })),
     stories,
     consents,
-    hadConsent: front.consent !== undefined || consents.length > 0,
+    consent: front.consent ?? latestRefusal(consents),
   };
 }
 
@@ -305,6 +352,7 @@ function readReading(id: string, source: string, entityIds: ReadonlySet<string>)
   const file = `readings/${id}.md`;
   assertMarkersBalanced(source, id);
   const doc = guarded('FILE', id, () => parseReadingFile(source, file));
+  assertShallow([doc.front, doc.parts], id);
   const front = parse(ReadingFile, doc.front, 'FILE', id);
   if (front.id !== id) throw new TransferInvalid('MISMATCH', id);
   const tags = parse(TagList, front.tags ?? [], 'FILE', id);
@@ -376,8 +424,10 @@ export interface TransferZip {
   entities: TransferEntity[];
   /** In manifest order. */
   readings: ParsedReading[];
-  /** Photo files by `<sha256>.<ext>`: hashed, sized and sniffed, and each used by a record. */
+  /** The photo files as they will be stored, by `<sha256>.webp` of the re-encoded bytes the records now name. */
   files: Map<string, TransferFile>;
+  /** Photos that could not be decoded and were left out, by reading id. */
+  skipped: Map<string, number>;
 }
 
 /** The ids of every table must be new to the file: one id used twice would make two rows of one. */
@@ -409,44 +459,93 @@ function assertUnique(
   }
 }
 
-function checkPhotos(
+interface Stored {
+  sha: string;
+  data: Buffer;
+  width: number;
+  height: number;
+}
+
+/** A photo through the pipeline of the upload route (sniff, decode under the pixel cap, WebP, metadata stripped); null when it cannot be read. */
+async function restore(data: Uint8Array): Promise<Stored | null> {
+  try {
+    const out = await reencode(Buffer.from(data.buffer, data.byteOffset, data.byteLength), false);
+    return {
+      sha: createHash('sha256').update(out.data).digest('hex'),
+      data: out.data,
+      width: out.width,
+      height: out.height,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Every photo is checked against the hash its record gives, then decoded and re-encoded exactly as an upload is, and the record
+ * takes its hash, size, type, extension, dimensions and `exif_stripped` from the OUTPUT: nothing the file says about a photo is
+ * believed (GPS data can sit in a file whose record says it is stripped). A photo that cannot be decoded is left out and counted;
+ * its reading still comes in. Decoding is the dry run's check too, and it writes nothing.
+ */
+async function processPhotos(
   readings: readonly ParsedReading[],
-  entries: ReadonlyMap<string, Uint8Array>,
-): Map<string, TransferFile> {
+  entries: Map<string, Uint8Array>,
+): Promise<{
+  readings: ParsedReading[];
+  files: Map<string, TransferFile>;
+  skipped: Map<string, number>;
+}> {
+  // a file no record uses is a file this import would never say it brought
+  const wanted = new Set(readings.flatMap((r) => r.attachments.map((a) => `${a.sha256}.${a.ext}`)));
+  for (const path of entries.keys())
+    if (path.startsWith('attachments/') && !wanted.has(path.slice(path.lastIndexOf('/') + 1)))
+      throw new TransferInvalid('ATTACHMENT');
   const files = new Map<string, TransferFile>();
-  const kinds = new Map<string, string>();
-  for (const r of readings)
+  const done = new Map<string, Stored | null>();
+  const skipped = new Map<string, number>();
+  const out: ParsedReading[] = [];
+  for (const r of readings) {
+    const kept: ParsedReading['attachments'] = [];
     for (const a of r.attachments) {
       const key = `${a.sha256}.${a.ext}`;
-      let file = files.get(key);
-      if (!file) {
-        const data = entries.get(`attachments/${a.sha256.slice(0, 2)}/${key}`);
+      let stored = done.get(key);
+      if (stored === undefined) {
+        const path = `attachments/${a.sha256.slice(0, 2)}/${key}`;
+        const data = entries.get(path);
         if (!data || createHash('sha256').update(data).digest('hex') !== a.sha256)
           throw new TransferInvalid('ATTACHMENT', r.front.id);
-        file = { sha: a.sha256, ext: a.ext, data };
-        files.set(key, file);
-        kinds.set(key, sniffImage(data) ?? '');
+        await tick();
+        stored = await restore(data);
+        done.set(key, stored);
+        entries.delete(path); // the original is not needed again
       }
-      // Served inline from this origin with the row's `mime`: the bytes must be the image the row says, in an extension that
-      // says so, and `bytes` is what the quota counts, so it must be the file's size.
-      const kind = kinds.get(key);
-      if (
-        !kind ||
-        file.data.length !== a.bytes ||
-        a.mime !== `image/${kind}` ||
-        !(kind === 'jpeg' ? ['jpg', 'jpeg'] : [kind]).includes(a.ext)
-      )
-        throw new TransferInvalid('ATTACHMENT', r.front.id);
+      if (!stored) {
+        skipped.set(r.front.id, (skipped.get(r.front.id) ?? 0) + 1);
+        continue;
+      }
+      files.set(`${stored.sha}.webp`, { sha: stored.sha, ext: 'webp', data: stored.data });
+      kept.push({
+        ...a,
+        sha256: stored.sha,
+        bytes: stored.data.length,
+        mime: 'image/webp',
+        ext: 'webp',
+        width: stored.width,
+        height: stored.height,
+        exif_stripped: true,
+      });
     }
-  // a file no record uses is a file this import would never say it brought
-  for (const path of entries.keys())
-    if (path.startsWith('attachments/') && !files.has(path.slice(path.lastIndexOf('/') + 1)))
-      throw new TransferInvalid('ATTACHMENT');
-  return files;
+    out.push({ ...r, attachments: kept });
+  }
+  return { readings: out, files, skipped };
 }
 
 /** Reads, checks and parses a transfer zip. Throws `TransferInvalid`; nothing is written. */
-export function readTransferZip(bytes: Uint8Array): TransferZip {
+export async function readTransferZip(
+  bytes: Uint8Array,
+  /** `photos: false` (the readings are left out of this import): the photos are not decoded, and no reading's photo is used. */
+  o: { photos?: boolean } = {},
+): Promise<TransferZip> {
   const seen = { manifest: false };
   let entries: Map<string, Uint8Array>;
   try {
@@ -466,7 +565,11 @@ export function readTransferZip(bytes: Uint8Array): TransferZip {
   if (!rawManifest) throw new TransferInvalid('NO_MANIFEST');
   const manifest = parse(
     TransferManifest,
-    guarded('MANIFEST', '', () => fromYaml(text(rawManifest, 'MANIFEST'), 'transfer.yaml')),
+    guarded('MANIFEST', '', () => {
+      const raw = fromYaml(text(rawManifest, 'MANIFEST'), 'transfer.yaml');
+      assertShallow(raw, '', 'MANIFEST');
+      return raw;
+    }),
     'MANIFEST',
   );
   const ids = (folder: string) =>
@@ -489,17 +592,31 @@ export function readTransferZip(bytes: Uint8Array): TransferZip {
   )
     throw new TransferInvalid('MANIFEST');
 
-  const entities = manifest.entities.map((e) =>
-    readEntity(
-      e.id,
-      e.role,
-      text(entries.get(`entities/${e.id}.md`) as Uint8Array, 'FILE', e.id),
-      manifest.exported_at,
-    ),
-  );
-  const readings = manifest.readings.map((id) =>
-    readReading(id, text(entries.get(`readings/${id}.md`) as Uint8Array, 'FILE', id), entityIds),
-  );
+  // one file at a time, giving the event loop a turn between two (a hostile YAML file is slow to parse)
+  const entities: TransferEntity[] = [];
+  for (const e of manifest.entities) {
+    await tick();
+    const source = text(entries.get(`entities/${e.id}.md`) as Uint8Array, 'FILE', e.id);
+    entries.delete(`entities/${e.id}.md`);
+    entities.push(readEntity(e.id, e.role, source, manifest.exported_at));
+  }
+  const readings: ParsedReading[] = [];
+  for (const id of manifest.readings) {
+    await tick();
+    const source = text(entries.get(`readings/${id}.md`) as Uint8Array, 'FILE', id);
+    entries.delete(`readings/${id}.md`);
+    readings.push(readReading(id, source, entityIds));
+  }
   assertUnique(readings, entities);
-  return { manifest, entities, readings, files: checkPhotos(readings, entries) };
+  const photos =
+    o.photos === false
+      ? { readings, files: new Map<string, TransferFile>(), skipped: new Map<string, number>() }
+      : await processPhotos(readings, entries);
+  return {
+    manifest,
+    entities,
+    readings: photos.readings,
+    files: photos.files,
+    skipped: photos.skipped,
+  };
 }

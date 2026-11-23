@@ -152,6 +152,11 @@ export interface ZipPolicy {
   allow(path: string): PackIssue | undefined;
   /** Throws a PackReadError when `size` is over the cap for `path`. */
   checkSize(path: string, size: number): void;
+  /**
+   * Optional: refuse, by the declared sizes and before anything is inflated, a zip whose files together expand to more than
+   * `max` times the zip's own size (many files each under the per-file ratio floor still make a bomb). Counted only above `minBytes`.
+   */
+  totalRatio?: { minBytes: number; max: number };
 }
 
 const packPolicy = (lim: PackLimits): ZipPolicy => ({
@@ -346,6 +351,15 @@ export function readZipEntries(bytes: Uint8Array, policy: ZipPolicy): Map<string
     fail('ZIP_INVALID', 'The zip central directory has more data than its entry count says.', {
       hint: DAMAGED,
     });
+  }
+
+  const tr = policy.totalRatio;
+  if (tr && total > tr.minBytes && total > bytes.length * tr.max) {
+    fail(
+      'ZIP_RATIO_EXCEEDED',
+      `The files expand from ${formatBytes(bytes.length)} to ${formatBytes(total)}, more than ${tr.max} times; this looks like a zip bomb.`,
+      { hint: 'If the files are genuine, store them without compression.' },
+    );
   }
 
   ranges.sort((a, b) => a.start - b.start);

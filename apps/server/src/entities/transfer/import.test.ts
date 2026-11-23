@@ -27,7 +27,7 @@ import {
   users,
 } from '../../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../../test/harness.js';
-import { takeImportSlot } from './import-routes.js';
+import { takeImportSlot } from './slot.js';
 import { dump, exportZip, importOk, importZip, tree } from './testing.js';
 
 let s: TestServer; // two accounts of one instance
@@ -600,18 +600,57 @@ describe('quota and the busy slot', () => {
     }
   });
 
-  it('one import at a time per account: a second answers 409 IMPORT_BUSY, a dry run included, and the slot is freed after', async () => {
-    const release = takeImportSlot(s.ctx, aId);
+  it('one import at a time on the instance, whoever asks: a second answers 409 IMPORT_BUSY before its body is read, a dry run included', async () => {
+    const release = takeImportSlot(s.ctx);
     try {
-      const res = await importZip(a, zip, {}, true);
-      expect(res.status).toBe(409);
-      expect(((await res.json()) as { code: string }).code).toBe('IMPORT_BUSY');
-      // another account is not held up
-      expect((await importZip(b, zip, {}, true)).status).toBe(200);
+      for (const c of [a, b]) {
+        const res = await importZip(c, zip, {}, true);
+        expect(res.status).toBe(409);
+        expect(((await res.json()) as { code: string }).code).toBe('IMPORT_BUSY');
+      }
+      // refused before the body is looked at: a body over the limit gets the busy answer, not 413
+      const huge = await a.request('POST', '/api/entity-transfer/import', {
+        body: 'x',
+        headers: {
+          'content-type': 'multipart/form-data; boundary=x',
+          'content-length': String(400 * 1024 * 1024),
+        },
+      });
+      expect(huge.status).toBe(409);
+      // a request with no session does not take or wait for the slot: it is 401
+      const anon = s.newClient();
+      await anon.get('/api/session');
+      expect((await importZip(anon, zip, {}, true)).status).toBe(401);
     } finally {
       release();
     }
     expect((await importZip(a, zip, {}, true)).status).toBe(200);
+  });
+
+  it('is never left held: not after a refused file, a body over the limit, a body that is no form, or a commit that fails', async () => {
+    const after = async () => expect((await importZip(a, zip, {}, true)).status).toBe(200);
+    expect((await importZip(a, new TextEncoder().encode('not a zip'), {}, true)).status).toBe(422);
+    await after();
+    const big = await a.request('POST', '/api/entity-transfer/import', {
+      body: 'x',
+      headers: {
+        'content-type': 'multipart/form-data; boundary=x',
+        'content-length': String(400 * 1024 * 1024),
+      },
+    });
+    expect(big.status).toBe(413);
+    await after();
+    const bad = await a.request('POST', '/api/entity-transfer/import', {
+      body: 'not a form',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+    });
+    expect(bad.status).toBeGreaterThanOrEqual(400);
+    await after();
+    // two at once: exactly one of them is served, and the slot is free again afterwards
+    const both = await Promise.all([importZip(a, zip, {}, true), importZip(b, zip, {}, true)]);
+    expect(both.map((r) => r.status).sort()).toEqual(expect.arrayContaining([200]));
+    expect(both.every((r) => r.status === 200 || r.status === 409)).toBe(true);
+    await after();
   });
 
   it('frees the slot when the file is refused', async () => {

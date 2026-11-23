@@ -15,6 +15,7 @@ import {
 import type { Context } from 'hono';
 import { readSession } from '../auth/session.js';
 import type { AppContext } from '../context.js';
+import { takeImportSlot } from '../entities/transfer/slot.js';
 import { readJson, readMultipart } from './body.js';
 import type { Handlers } from './handlers.js';
 import { type Req, requestFacts } from './request.js';
@@ -26,6 +27,14 @@ const MULTIPART_LIMIT: Partial<Record<RouteKey, number>> = {
   'POST /api/packs/import': LIMITS.pack_zip_bytes + 64 * 1024,
   // ET.2: the transfer zip is at most 256 MiB (TRANSFER_LIMITS.total_bytes), plus the options and the flag
   'POST /api/entity-transfer/import': TRANSFER_LIMITS.total_bytes + 256 * 1024,
+};
+
+/**
+ * A slot a route holds for the whole request, taken after the session and CSRF checks and BEFORE the body is read (a second
+ * request is refused before its bytes are buffered), released in a `finally`. The entity-transfer import buffers up to 256 MiB.
+ */
+const BODY_SLOT: Partial<Record<RouteKey, (app: AppContext) => () => void>> = {
+  'POST /api/entity-transfer/import': takeImportSlot,
 };
 
 /** Smaller JSON limits per route. */
@@ -61,6 +70,7 @@ export function createDispatcher(app: AppContext, handlers: Handlers) {
     const facts = requestFacts(app, c);
     const pathname = facts.url.pathname;
     let res: Response;
+    let release: (() => void) | undefined;
     try {
       const match = matchRoute(c.req.method, pathname);
       if (!match) {
@@ -76,13 +86,15 @@ export function createDispatcher(app: AppContext, handlers: Handlers) {
         if (accessOf(spec) === 'admin' && req.session?.role !== 'admin')
           throw new AppError('ADMIN_ONLY');
         if (spec.csrf) checkCsrf(req, spec.auth === 'public');
+        release = BODY_SLOT[key]?.(app);
         let body: unknown;
         if (spec.body)
           body =
             spec.bodyType === 'multipart'
               ? await readMultipart(c.req.raw, MULTIPART_LIMIT[key] ?? LIMITS.json_body_bytes)
               : await readJson(c.req.raw, JSON_LIMIT[key] ?? LIMITS.json_body_bytes);
-        req.rawBody = body;
+        // a file upload is not kept for the handlers to look at again (only a JSON body is, by the settings route)
+        if (spec.bodyType !== 'multipart') req.rawBody = body;
         const input = parseRequest(key, {
           params: match.params,
           query: facts.url.searchParams,
@@ -104,6 +116,8 @@ export function createDispatcher(app: AppContext, handlers: Handlers) {
       }
     } catch (error) {
       res = toProblem(app, c, error);
+    } finally {
+      release?.();
     }
     applySecurityHeaders(res.headers, facts.secure);
     return res;

@@ -2,7 +2,7 @@ import { inflateSync, type ZipOptions, type Zippable, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PACK_LIMITS, type PackLimits } from './files.js';
 import { PackReadError } from './issues.js';
-import { readPackZip, stripSingleRootFolder } from './zip.js';
+import { readPackZip, readZipEntries, stripSingleRootFolder } from './zip.js';
 
 const encoder = new TextEncoder();
 const text = (s: string) => encoder.encode(s);
@@ -419,5 +419,42 @@ describe('stripSingleRootFolder', () => {
     ['no files', []],
   ])('leaves %s alone', (_, paths) => {
     expect([...stripSingleRootFolder(map(...paths)).keys()]).toEqual(paths);
+  });
+});
+
+describe('readZipEntries with a total ratio', () => {
+  const policy = (totalRatio?: { minBytes: number; max: number }) => ({
+    limits: { ...DEFAULT_PACK_LIMITS },
+    path: (name: string) => name,
+    allow: () => undefined,
+    checkSize: () => undefined,
+    ...(totalRatio ? { totalRatio } : {}),
+  });
+  // 100 files of 1 MiB minus a byte: each under the per-file ratio floor, 100 MiB together, a few KiB zipped
+  const many = () =>
+    zip(
+      Object.fromEntries(
+        Array.from({ length: 100 }, (_, i) => [`f${i}.txt`, new Uint8Array(1024 * 1024 - 1)]),
+      ),
+    );
+
+  it('refuses, before inflating, many files that each stay under the per-file floor', () => {
+    const z = many();
+    expect(readZipEntries(z, policy()).size).toBe(100);
+    let issue: unknown;
+    try {
+      readZipEntries(z, policy({ minBytes: 1024 * 1024, max: 100 }));
+    } catch (e) {
+      issue = e;
+    }
+    expect(issue).toBeInstanceOf(PackReadError);
+    expect((issue as PackReadError).issues[0]?.code).toBe('ZIP_RATIO_EXCEEDED');
+  });
+
+  it('lets a small total through whatever its ratio, and leaves the pack reader alone', () => {
+    const small = zip({ 'a.txt': new Uint8Array(500_000), 'b.txt': new Uint8Array(400_000) });
+    expect(readZipEntries(small, policy({ minBytes: 1024 * 1024, max: 100 })).size).toBe(2);
+    // the pack reader has no total ratio: the same zip is read as before
+    expect(readPackZip(many(), { maxTotalBytes: 200 * 1024 * 1024 }).size).toBe(100);
   });
 });

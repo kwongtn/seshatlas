@@ -4,7 +4,6 @@
 // readings and the rows under them. A file this import copied is removed again when the transaction fails. The audit line
 // holds counts only.
 import { createHash } from 'node:crypto';
-import { rm } from 'node:fs/promises';
 import {
   AppError,
   type ContextSnapshot,
@@ -12,7 +11,12 @@ import {
   type TransferImportCommitted,
 } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
-import { assertDiskRoom, attachmentPath, withFileLock } from '../../attachments/files.js';
+import {
+  assertDiskRoom,
+  attachmentPath,
+  removeUnreferencedFiles,
+  withFileLock,
+} from '../../attachments/files.js';
 import { chartSource, verifiedEntitySnapshots } from '../../context/charts.js';
 import { freshSnapshots, providerOptions, writeSnapshots } from '../../context/snapshots.js';
 import type { AppContext } from '../../context.js';
@@ -116,7 +120,8 @@ function writeEntities(
         pseudonym_key: foldName(pseudonym),
         privacy_class: c.privacy_class,
         is_client: c.is_client,
-        consent: null,
+        // a refusal of the file stays; a grant was reset to null by the plan
+        consent: c.consent,
         gender: c.gender,
         birth: c.birth,
         birth_lunar: c.birth ? lunarDateOf(c.birth) : null,
@@ -251,7 +256,8 @@ export async function commitPlan(
 
   const files = [...work.files.values()].sort((a, b) => (a.sha < b.sha ? -1 : 1));
   if (files.length) await assertDiskRoom(app);
-  const created: string[] = [];
+  // files that were not there before this import wrote them: the only ones it may take away again
+  const created: { sha: string; ext: string }[] = [];
   const result = {
     entities_created: work.entities.filter((e) => e.create).length,
     entities_merged: work.entities.filter((e) => e.merge).length,
@@ -262,9 +268,10 @@ export async function commitPlan(
     await withLocks([...new Set(files.map((f) => f.sha))], async () => {
       for (const f of files) {
         const to = attachmentPath(app, f.sha, f.ext);
-        if (await exists(to)) continue; // content-addressed: an existing file is the same file
+        const had = await exists(to);
+        // Always written, as an upload does (T14): how long the import takes must not say whether someone already holds these bytes.
         await writeAtomic(to, f.data);
-        created.push(to);
+        if (!had) created.push({ sha: f.sha, ext: f.ext });
       }
       // Nothing awaits from here to the end of the transaction.
       app.db.transaction((tx) => {
@@ -325,13 +332,17 @@ export async function commitPlan(
       });
     });
   } catch (e) {
-    for (const path of created) await rm(path, { force: true });
+    // under the file lock and only where no row of any account uses the file (another upload may have claimed it meanwhile)
+    await removeUnreferencedFiles(app, created);
     // an id taken while the import ran: the person checks again, as for any other change
     if (/UNIQUE constraint failed/.test(`${(e as Error).message} ${(e as Error).cause ?? ''}`))
       throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED, cause: e });
     throw e;
   }
   app.log.info(result, 'entity transfer imported');
+  // `root_id` is the one place the id-kept signal exists: comparing it with the incoming id shows whether the id was free. The dry
+  // run never says (its report holds no final id). It is an oracle only for an id the caller already knows, and it is needed
+  // to take the person to the entry; ADR-0117 records it.
   return { root_id: work.rootId, ...result };
 }
 
@@ -346,7 +357,7 @@ export async function runImport(
   const p = plan(
     app,
     userId,
-    readTransferZip(bytes),
+    await readTransferZip(bytes, { photos: options.readings === 'import' }),
     options,
     dryRun,
     createHash('sha256').update(bytes).digest('hex'),

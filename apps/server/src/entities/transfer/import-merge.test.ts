@@ -5,6 +5,7 @@ import { newId, type TransferImportReport } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachmentPath } from '../../attachments/files.js';
+import { reencode } from '../../attachments/image.js';
 import { decryptField, encryptField } from '../../auth/field-crypto.js';
 import {
   attachments,
@@ -633,8 +634,10 @@ describe('a commit that fails', () => {
       {},
       false,
     );
-    const freshPath = attachmentPath(s.ctx, sha(fresh), 'webp');
-    const knownPath = attachmentPath(s.ctx, sha(known), 'webp');
+    // the stored file is the re-encoded one: its name is the hash of the output
+    const stored = async (b: Uint8Array) => sha((await reencode(Buffer.from(b), false)).data);
+    const freshPath = attachmentPath(s.ctx, await stored(fresh), 'webp');
+    const knownPath = attachmentPath(s.ctx, await stored(known), 'webp');
     expect(existsSync(knownPath)).toBe(true);
     expect(existsSync(freshPath)).toBe(false);
     const before = dump(s);

@@ -17,7 +17,7 @@ describe('remapSubtree', () => {
     const fu = newId();
     const ph1 = newId();
     const ph2 = newId();
-    const zip = readTransferZip(
+    const zip = await readTransferZip(
       transferZip({
         root: R,
         entities: [{ id: R, name: 'Root' }],
@@ -78,10 +78,10 @@ describe('remapSubtree', () => {
     expect(before.followups[0]?.prediction_id).toBe(pr);
   });
 
-  it('sets export_record_id to null whatever the file said, and leaves a position key that looks like nothing alone', () => {
+  it('sets export_record_id to null whatever the file said, and leaves a position key that looks like nothing alone', async () => {
     const R = newId();
     const rid = newId();
-    const z = readTransferZip(
+    const z = await readTransferZip(
       transferZip({
         root: R,
         entities: [{ id: R, name: 'Root' }],

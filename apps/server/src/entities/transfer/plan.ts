@@ -5,6 +5,7 @@
 import {
   type ClientStored,
   type EntityBirth,
+  type EntityConsent,
   newId,
   type TransferImportAction,
   type TransferImportCandidate,
@@ -80,6 +81,8 @@ export interface PlannedCreate {
   links: LinkState[];
   stories: (StoryState & { entity_id: string })[];
   consents: TransferEntity['consents'];
+  /** The current consent: a refusal of the file is kept, a grant is reset to null ("not recorded"). */
+  consent: EntityConsent | null;
 }
 
 export interface PlannedEntity {
@@ -457,7 +460,11 @@ export function plan(
           issues.push(issue('CONTACT_NOT_IMPORTED', 'warning'));
         }
       }
-      if (e.hadConsent)
+      // A refusal of LLM export is kept as the current consent: "not recorded" would let an entry that refused be exported. Only a
+      // grant is reset (what was agreed with the other instance's owner is not agreed with this one).
+      const refusal = e.consent && !e.consent.llm_export ? e.consent : null;
+      if (refusal) issues.push(issue('CONSENT_REFUSAL_KEPT', 'info'));
+      else if (e.consent?.llm_export)
         issues.push(issue('CONSENT_RESET', 'warning', { records: e.consents.length }));
 
       out.create = {
@@ -480,6 +487,7 @@ export function plan(
           updated_at: s.updated_at,
           deleted_at: null,
         })),
+        consent: refusal,
         consents: e.consents.map((c) => {
           const cited =
             c.text_version !== null &&
@@ -527,9 +535,18 @@ export function plan(
   let unresolved = 0;
   let mentionsDropped = 0;
   let packMissing = 0;
+  let sessions = 0;
+  let agentTexts = 0;
+  let agentChanged = 0;
+  let photosSkipped = 0;
   const kept: ParsedReading[] = [];
   if (options.readings === 'import')
     for (const r of zip.readings) {
+      // A practitioner's client sessions never travel: the file should not hold one, and one that does is left out.
+      if (r.front.kind === 'session') {
+        sessions++;
+        continue;
+      }
       const held = holders(db, userId, subtreeIds(r));
       if (held.mine || purgedHere.has(`reading:${r.front.id}`)) {
         alreadyHere++;
@@ -560,7 +577,16 @@ export function plan(
         ...front.placements.map((p) => p.deck_override),
       ].filter((x): x is string => typeof x === 'string');
       if (refs.some((ref) => !app.packs.byRef(ref))) packMissing++;
-      kept.push({ ...base, front });
+      // P10: a text an agent wrote is pending until the person accepts it, whatever the file says it was (status, channel, anything).
+      const interpretations = base.interpretations.map((i) => {
+        if (i.author.type === 'human') return i;
+        agentTexts++;
+        if (i.status === 'pending') return i;
+        agentChanged++;
+        return { ...i, status: 'pending' as const, status_changed_at: null };
+      });
+      photosSkipped += zip.skipped.get(r.front.id) ?? 0;
+      kept.push({ ...base, front, interpretations });
       toImport++;
     }
 
@@ -576,6 +602,13 @@ export function plan(
       if (file) files.set(key, file);
     }
 
+  if (sessions > 0) topIssues.push(issue('SESSIONS_NOT_IMPORTED', 'warning', { count: sessions }));
+  if (agentTexts > 0)
+    topIssues.push(
+      issue('AGENT_TEXT_PENDING', 'warning', { count: agentTexts, changed: agentChanged }),
+    );
+  if (photosSkipped > 0)
+    topIssues.push(issue('PHOTO_SKIPPED', 'warning', { count: photosSkipped }));
   if (mentionsDropped > 0)
     topIssues.push(issue('MENTIONS_DROPPED', 'warning', { count: mentionsDropped }));
   if (packMissing > 0) topIssues.push(issue('PACK_MISSING', 'warning', { count: packMissing }));

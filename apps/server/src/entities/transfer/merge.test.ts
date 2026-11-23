@@ -41,7 +41,7 @@ const theirs = (o: Partial<TransferEntity> = {}): TransferEntity => ({
   links: [],
   stories: [],
   consents: [],
-  hadConsent: false,
+  consent: null,
   created_at: AT,
   updated_at: AT,
   ...o,
@@ -317,7 +317,7 @@ describe('what a merge never touches', () => {
           referral_source: null,
           purge_after_months: null,
         },
-        hadConsent: true,
+        consent: { llm_export: true },
       }),
       { prefer: 'theirs' },
     );

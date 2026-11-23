@@ -52,6 +52,14 @@ export const TRANSFER_ISSUE_CODES = [
   'QUOTA_EXCEEDED',
   /** This account already imported this very file (`params.at`: when). A warning: importing it again is allowed. */
   'ALREADY_IMPORTED',
+  /** Texts an agent wrote arrive `pending` whatever the file says (P10); `params.count` of them, `params.changed` of which were not pending in the file. */
+  'AGENT_TEXT_PENDING',
+  /** The file's entry had refused LLM export: that refusal is kept as the current consent. */
+  'CONSENT_REFUSAL_KEPT',
+  /** `params.count` photos could not be decoded and were left out; their readings came in. */
+  'PHOTO_SKIPPED',
+  /** `params.count` session readings (a practitioner's client sessions) were left out: they never travel. */
+  'SESSIONS_NOT_IMPORTED',
 ] as const;
 export const TransferIssueCode = z.enum(TRANSFER_ISSUE_CODES);
 export type TransferIssueCode = z.infer<typeof TransferIssueCode>;
