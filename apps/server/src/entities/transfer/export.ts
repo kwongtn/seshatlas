@@ -44,7 +44,8 @@ type ExportBody = z.output<typeof TransferExportRequest>;
 
 /** Fixed, so the same data gives the same zip bytes. */
 const MTIME = new Date('1980-01-01T00:00:00Z');
-const AUTHOR_NAME_MAX = 100;
+/** A placeholder name may be 200 characters; the fields it lands in are shorter. */
+const cut = (s: string, max: number) => [...s].slice(0, max).join('');
 const BY_PATH = ([a]: [string, unknown], [b]: [string, unknown]) => (a < b ? -1 : 1);
 
 interface Placeholder {
@@ -77,14 +78,14 @@ export async function buildTransfer(
   const db = app.db;
   const userId = uid(req);
   const rel = relatedOf(app, userId, root, body.include_readings);
-  // The importer refuses a zip over these, so refuse to make one.
+  // The importer refuses a zip over these limits, so refuse to make one (no code of its own: PAYLOAD_TOO_LARGE, 413).
+  const tooLarge = () =>
+    new AppError('PAYLOAD_TOO_LARGE', { detail: 'Too much to move in one file' });
   if (
     rel.readings.length > TRANSFER_LIMITS.readings ||
     rel.entities.length >= TRANSFER_LIMITS.entities
   )
-    throw new AppError('PAYLOAD_TOO_LARGE', {
-      detail: 'Too many readings or entries to move in one file',
-    });
+    throw tooLarge();
   const listed = new Map(rel.entities.map((e) => [e.id, e]));
   // A choice may name only an entry `related` lists: another account's id and an unknown one are the same answer.
   const unknown = Object.keys(body.related).filter((id) => !listed.has(id));
@@ -158,6 +159,10 @@ export async function buildTransfer(
   const text = (s: string) => fixes.reduce((t, f) => f.text(t), s);
   const json = <T>(v: T): T => fixes.reduce((t, f) => f.json(t), v);
   const orNull = (s: string | null) => (s === null ? null : text(s));
+  // Tags are lower case, at most 64 characters, once each.
+  const tagsOf = (tags: readonly string[]) => [
+    ...new Set(tags.map((t) => cut(text(t).toLowerCase(), 64))),
+  ];
 
   // Entity ids: the stub's for a placeholder; an entry that is not in the zip leaves the record (anonymous, or dropped).
   const stubOf = new Map(stubs.map((p) => [p.entity.id, p.id]));
@@ -169,7 +174,7 @@ export async function buildTransfer(
         ? { type: 'entity', id: ref(q.id) }
         : { type: 'anonymous', label: 'anonymous' }
       : q.type === 'anonymous'
-        ? { type: 'anonymous', label: text(q.label) }
+        ? { type: 'anonymous', label: cut(text(q.label), 100) }
         : q;
 
   // Readings and what hangs off them: live rows only, no revisions, export records or snapshots.
@@ -178,6 +183,14 @@ export async function buildTransfer(
   const readingOfInterpretation = new Map(interpretationRows.map((i) => [i.id, i.reading_id]));
   const kept = new Set(readingOfInterpretation.keys());
   const attachmentRows = travellingAttachments(app, userId, readingIds, [...kept]);
+  // A photo shared by two rows is one file in the zip.
+  const photos = new Map(attachmentRows.map((a) => [a.sha256, a.bytes]));
+  if (
+    1 + rel.entities.length + readingIds.length + photos.size >= TRANSFER_LIMITS.files ||
+    [...photos.values()].some((b) => b > TRANSFER_LIMITS.attachment_bytes) ||
+    [...photos.values()].reduce((n, b) => n + b, 0) > TRANSFER_LIMITS.total_bytes
+  )
+    throw tooLarge();
   const predictionRows = readingIds.length
     ? db
         .select()
@@ -217,7 +230,7 @@ export async function buildTransfer(
         prose.location?.name === undefined
           ? prose.location
           : { ...prose.location, name: text(prose.location.name) },
-      tags: [...new Set(prose.tags.map((t) => text(t).toLowerCase()))],
+      tags: tagsOf(prose.tags),
       placements: prose.placements.map((p) => (p.note === null ? p : { ...p, note: text(p.note) })),
     };
     const mine = (r: { reading_id: string }) => r.reading_id === row.id;
@@ -228,7 +241,7 @@ export async function buildTransfer(
           ...i,
           author: {
             ...i.author,
-            name: [...text(i.author.name)].slice(0, AUTHOR_NAME_MAX).join(''),
+            name: cut(text(i.author.name), 100),
           },
           body_markdown: text(i.body_markdown),
           structured: i.structured && json(i.structured),
@@ -300,7 +313,7 @@ export async function buildTransfer(
         })),
       stories: parts.stories
         .filter((s) => s.deleted_at === null)
-        .map((s) => ({ ...s, text: text(s.text), tags: s.tags.map(text) })),
+        .map((s) => ({ ...s, text: text(s.text), tags: tagsOf(s.tags) })),
       consents: parts.consents.map((c) => ({ ...c, note: orNull(c.note) })),
     };
     const front = entityFront(row, p);

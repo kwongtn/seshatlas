@@ -665,6 +665,14 @@ describe('cross-user', () => {
       const u = (await unknown.json()) as Record<string, unknown>;
       expect({ ...f, instance: undefined }).toEqual({ ...u, instance: undefined });
     }
+    // The owner's own zip holds nothing of the other account's entries.
+    const mine2 = await other.ok<EntityView>(
+      other.post('/api/entities', { type: 'person', name: 'Bea Friend' }),
+      201,
+    );
+    const z = await exported(choose());
+    expect(z.everything).not.toContain('bea friend');
+    expect(z.everything).not.toContain(mine2.id);
     // Nothing of the owner's was written for the attacker.
     expect(
       s.ctx.db
