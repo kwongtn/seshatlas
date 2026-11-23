@@ -268,3 +268,34 @@ Written 2026-11-19. The owner said "implement M9 and MU respectively, but in seq
 | MU-18 | After 20 failures at unknown names a new name can be told apart from a real one, and failed logins at a known name also hold that account's step-up for the back-off (extends MU-11). Accept both, or give step-up its own throttle key and drop the global counter? | Accept (a few trusted people; usernames are not secrets). | Default in force. |
 | MU-19 | The first sign-in on a browser with no `last-user` record inherits the un-namespaced keys a previous person left there before MU.3 and clears no cache (needs a shared browser and the second account signing in first). Accept for the one-time upgrade, or clear unless the signing-in account is the instance's sole account? | Accept (LOW, one-time). | Default in force. |
 | MU-20 | The quota is API only (`PATCH /api/people/:id`, `PUT /api/instance-settings`); no screen sets it. Add one? And the delete dialog says "the last 7 backups are kept by default" even if `backup_keep` was changed: make it read the setting? | No screen yet; fix the wording to name the setting. | Open (LOW). |
+
+## MM (More methods)
+
+Written 2026-11-24. The plan is `docs/ideas/more-methods.md` (section 11 has each question in full). Nothing is built and the owner has not answered, so the defaults below are recommendations, not "in force". MM-1 was answered on 2026-11-18.
+
+| # | Question | Recommended default | State |
+|---|---|---|---|
+| MM-1 | The RoxyAPI SDK as a menu of methods, never an API. | Catalogue only; the API is never called. | **Answered 2026-11-18.** |
+| MM-2 | Scope and order. | MM.0, then MM.1 and MM.2, MM.3, MM.4, MM.5, then MM.6 and MM.7; or only the thinnest cut (MM.0 to MM.3b, about 23 to 30 agent-days) first. | Open. |
+| MM-3 | SPEC edits (yours). | I draft the exact text in `docs/handoffs/mm-spec-proposal.md`, you authorise the round; MM.1 needs none except E10 (I Ching English text). | Open. |
+| MM-4 | Biorhythm, Vastu, Ayurveda. | Parked. | Open. |
+| MM-5 | Chinese almanac block (建除, 二十八宿, 冲, 九星, 太岁). | Facts only, off by default; 宜忌 and 彭祖百忌 not shown. | Open. |
+| MM-6 | Date finders (择日, "best day for X"). | Never built (P1: it would suggest a date). | Open. |
+| MM-7 | New systems on or off by default. | Every new provider off until switched on in Settings (a reading provider also needs the operator's list); built-in packs install like any pack. | Open. |
+| MM-8 | Names for numerology and gematria. | A Latin spelling the person types; no automatic romanisation; numbers travel whenever `keep_birth_data` lets a chart travel; 五格 outside the plan. | Open. |
+| MM-9 | Human Design wording and licence. | Numbers and ids; names and the type, authority, profile and definition labels only if their licence is confirmed; no keynotes or strategy text. | Open. |
+| MM-10 | Dream dictionary source. | A small curated neutral set with a cited source each. | Open. |
+| MM-11 | Crystal wording. | Associations with a certainty label; no health claim. | Open. |
+| MM-12 | Vedic scope. | MM.5a to 5e; Shadbala and the yoga catalogue later. | Open. |
+| MM-13 | Vedic and bodygraph pictures. | Square layouts right after MM.5a; bodygraph later. | Open. |
+| MM-14 | Places data: a bundled asset or a `places` pack kind. | A bundled asset first (no SPEC edit); a pack kind (several gazetteers, a SPEC edit, 4 to 6 more days) if you want it. | Open. |
+| MM-15 | Place in the order. | MM.1 and MM.2 any time; MM.0 after the entity-transfer work lands; the rest at your pace beside M10 and M11. | Open. |
+| MM-16 | Name of the milestone. | "More methods", `MM`. | Open. |
+| MM-17 | KP horary (a typed number 1 to 249). | Parked until the owner chooses where the number lives and the no-prefill rule is designed. | Open. |
+| MM-18 | Feng Shui facing and magnetic declination. | Taken as measured; no declination model. | Open. |
+| MM-19 | Bundle the Swiss fixed-star file `sefstars.txt`. | Yes, after its licence and use are confirmed (a decision like ADR-0057). | Open. |
+| MM-20 | Release shape. | Each slice ships alone behind its Settings switch. | Open. |
+| MM-21 | Verdict-adjacent facts (dosha names, koota totals). | Geometry as rule-held lines without the pattern name; points per koota with no total. | Open. |
+| MM-22 | The dated event list (a window the person names, no score). | Built. | Open. |
+| MM-23 | The tradition's value-laden names (建除 破 and 危, Rahu Kaal, choghadiya, Eight Mansions, three killings, karmic debt). | Shown as plain names with no added sentence; the owner draws the line system by system. | Open. |
+| MM-24 | Optional `source` and `certainty` on a deck meaning (Appendix A.3). | No (keep them in the guide pack and `ATTRIBUTION.md`). | Open. |
