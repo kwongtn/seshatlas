@@ -10,6 +10,7 @@ import {
   newId,
   type ReadingDetail,
   ReadingFile,
+  TRANSFER_LIMITS,
   TRANSFER_SCHEMA,
   TransferManifest,
   type TransferRelated,
@@ -32,6 +33,7 @@ import {
 import { parseEntityFile } from '../../mirror/entity-file.js';
 import { parseReadingFile } from '../../mirror/format.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../../test/harness.js';
+import { overLimits } from './export.js';
 import { placeholderId } from './placeholders.js';
 
 const KEY = Buffer.alloc(32, 7);
@@ -158,16 +160,7 @@ beforeAll(async () => {
   });
   db.update(readings)
     .set({
-      kind: 'session',
       cast: { note: `${R.alias} cast note`, lines: [7, 8, 9] },
-      session: {
-        duration_min: 50,
-        mode: 'online',
-        fee: 50,
-        currency: 'MYR',
-        booking_ref: `${R.alias}-booking`,
-        client_visible_summary: `${R.name} summary`,
-      },
     })
     .where(eq(readings.id, reading.r1 as string))
     .run();
@@ -208,7 +201,7 @@ beforeAll(async () => {
   await c.ok(
     c.post(`/api/interpretations/${id.interpretation}/predictions`, {
       text: `${R.name} calls on Friday.`,
-      horizon: { kind: 'relative', relative: '1 week' },
+      horizon: { kind: 'relative', relative: `after ${R.name} returns` },
     }),
     201,
   );
@@ -269,6 +262,27 @@ beforeAll(async () => {
     question: 'Reader reading about @Rowan Pike',
     mentions: [id.root],
   });
+  // A client session that mentions the root: it never travels, and its client is not pulled in through it.
+  id.K = await create({ type: 'person', name: 'Kay Sessionclient', is_client: true });
+  reading.session = await read({
+    querent: { type: 'entity', id: id.K },
+    question: `Session of Kay about @Rowan Pike and ${R.name}`,
+    mentions: [id.root],
+  });
+  db.update(readings)
+    .set({
+      kind: 'session',
+      session: {
+        duration_min: 50,
+        mode: 'online',
+        fee: 50,
+        currency: 'MYR',
+        booking_ref: 'KAYBOOK-77',
+        client_visible_summary: `${R.name} summary for Kay`,
+      },
+    })
+    .where(eq(readings.id, reading.session as string))
+    .run();
   // Left behind: a trashed reading and an unrelated one.
   reading.trashed = await read({ question: 'Trashed one', mentions: [id.root] });
   await c.ok(c.delete(`/api/readings/${reading.trashed}`));
@@ -318,8 +332,9 @@ describe('GET /api/entities/:id/transfer/related', () => {
     expect(byId.get(id.B as string)).toMatchObject({ is_client: true, why: ['link', 'mentioned'] });
     expect(byId.get(id.M as string)?.why).toEqual(['mentioned']);
     expect(byId.has(id.U as string)).toBe(false); // linked from B only
+    expect(byId.has(id.K as string)).toBe(false); // the client of a session that mentions the root
     expect(byId.has(id.root as string)).toBe(false);
-    expect(rel).toMatchObject({ readings: 3, attachments: 2 }); // trashed and unrelated ones do not count
+    expect(rel).toMatchObject({ readings: 3, attachments: 2, sessions_excluded: 1 }); // trashed and unrelated ones do not count; the session is counted apart
   });
 
   it('flags a trashed entry and works for a trashed root', async () => {
@@ -361,6 +376,7 @@ describe('POST /api/entities/:id/transfer/export', () => {
       ].sort((a, b) => (a.id < b.id ? -1 : 1)),
     );
     expect(new Set(m.readings)).toEqual(new Set([reading.r1, reading.r2, reading.r3]));
+    expect(m.readings).not.toContain(reading.session); // a client session never travels
     expect(z.names).toEqual(
       [
         'transfer.yaml',
@@ -393,6 +409,9 @@ describe('POST /api/entities/:id/transfer/export', () => {
       'Nothing about anyone',
       'Trashed story',
       'finch@contact.example',
+      'Kay Sessionclient', // a session that mentions the root does not travel, nor does its client
+      'KAYBOOK-77',
+      'summary for Kay',
     ])
       expect(z.everything, gone).not.toContain(gone.toLowerCase());
     // The zip is not empty of the rest: the root, the brought entry and the readings are in it.
@@ -422,10 +441,6 @@ describe('POST /api/entities/:id/transfer/export', () => {
     expect(front.tags).toEqual([`${STAND.toLowerCase()} tag`, 'work']);
     expect(front.location?.name).toBe(`${STAND} Cafe`);
     expect(front.cast).toEqual({ note: `${STAND} cast note`, lines: [7, 8, 9] });
-    expect(front.session).toMatchObject({
-      booking_ref: `${STAND}-booking`,
-      client_visible_summary: `${STAND} summary`,
-    });
     expect(front.placements[0]?.note).toBe(`${STAND} card note`);
     expect(front.mentions).toContain(stub);
     expect(front.mentions).toContain(id.B);
@@ -646,6 +661,106 @@ describe('POST /api/entities/:id/transfer/export', () => {
       related: { [q]: { mode: 'placeholder', name: 'Stand-in Two' } },
     });
     expect(res.headers.get('x-seshatlas-scrub-skipped')).toBe('1');
+  });
+});
+
+describe('what the export refuses or counts', () => {
+  it('leaves client sessions behind, counts them, and pulls nobody in through them', async () => {
+    const client = await create({ type: 'person', name: 'Cass Onlyclient', is_client: true });
+    const host = await create({ type: 'person', name: 'Host Sessions' });
+    const session = await read({
+      querent: { type: 'entity', id: client },
+      question: 'Only a session mentions @Host Sessions',
+      mentions: [host],
+    });
+    s.ctx.db
+      .update(readings)
+      .set({
+        kind: 'session',
+        session: {
+          duration_min: 30,
+          mode: 'online',
+          fee: 9,
+          currency: 'MYR',
+          booking_ref: 'ONLYBOOK-1',
+          client_visible_summary: 'what the client was told',
+        },
+      })
+      .where(eq(readings.id, session))
+      .run();
+    expect(await related(host)).toEqual({
+      entities: [],
+      readings: 0,
+      attachments: 0,
+      sessions_excluded: 1,
+    });
+    const z = await zipOf(await post(host, {}));
+    expect(manifestOf(z)).toMatchObject({ readings: [] });
+    expect(z.names.filter((n) => n.startsWith('readings/'))).toEqual([]);
+    for (const gone of ['cass onlyclient', 'onlybook-1', 'what the client was told'])
+      expect(z.everything, gone).not.toContain(gone);
+  });
+
+  it('checks the finished text for a name nobody listed, and adds the hits to the skipped count', async () => {
+    const q = await create({ type: 'person', name: 'Quentin Brisbane' });
+    const host = await create({ type: 'person', name: 'Host Cast' });
+    await c.ok(
+      c.put(`/api/entities/${host}/links`, { links: [{ entity_id: q, relation: 'knows' }] }),
+    );
+    const mine = await read({
+      querent: { type: 'entity', id: host },
+      question: 'About Quentin Brisbane',
+    });
+    const setCast = (cast: Record<string, unknown>) =>
+      s.ctx.db.update(readings).set({ cast }).where(eq(readings.id, mine)).run();
+    const skipped = async (name: string) => {
+      const res = await post(host, { related: { [q]: { mode: 'placeholder', name } } });
+      expect(res.status).toBe(200);
+      return {
+        count: res.headers.get('x-seshatlas-scrub-skipped'),
+        text: strFromU8(
+          unzipSync(new Uint8Array(await res.arrayBuffer()))[`readings/${mine}.md`] ??
+            new Uint8Array(),
+        ),
+      };
+    };
+    // A cast field the scrub does not walk (only `note` is prose) still holds the name: found, counted, not hidden.
+    setCast({ note: 'fine', extra: 'Quentin Brisbane, twice: Quentin Brisbane' });
+    const left = await skipped('Stand-in Q');
+    expect(left.text).toContain('Quentin Brisbane');
+    expect(left.count).toBe('2');
+    // Nothing left: zero. A stand-in that contains the name itself does not count against itself.
+    setCast({ note: 'fine' });
+    expect((await skipped('Stand-in Q')).count).toBe('0');
+    const same = await skipped('Quentin Brisbane (friend)');
+    expect(same.text).toContain('Quentin Brisbane (friend)');
+    expect(same.count).toBe('0');
+  });
+
+  it('refuses what the importer would refuse, with the importer’s own answer', async () => {
+    const host = await create({ type: 'person', name: 'Host Big' });
+    s.ctx.db
+      .update(entities)
+      .set({ summary: 'x'.repeat(TRANSFER_LIMITS.text_bytes + 1) })
+      .where(eq(entities.id, host))
+      .run();
+    const audits = s.ctx.db.select().from(auditEvents).all().length;
+    const res = await post(host, {});
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { code: string }).code).toBe('TRANSFER_INVALID');
+    expect(s.ctx.db.select().from(auditEvents).all().length).toBe(audits);
+  });
+
+  it('measures files, each text file, all text, each photo and everything against TRANSFER_LIMITS', () => {
+    const { files, text_bytes, text_total_bytes, attachment_bytes, total_bytes } = TRANSFER_LIMITS;
+    expect(overLimits(files, [text_bytes], [attachment_bytes])).toBe(false);
+    expect(overLimits(files + 1, [], [])).toBe(true);
+    expect(overLimits(5, [text_bytes + 1], [])).toBe(true);
+    expect(overLimits(5, Array(text_total_bytes / text_bytes + 1).fill(text_bytes), [])).toBe(true);
+    expect(overLimits(5, [], [attachment_bytes + 1])).toBe(true);
+    expect(
+      overLimits(5, [text_bytes], Array(total_bytes / attachment_bytes).fill(attachment_bytes)),
+    ).toBe(true);
   });
 });
 

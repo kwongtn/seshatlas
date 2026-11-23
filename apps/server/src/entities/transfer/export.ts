@@ -35,7 +35,7 @@ import { type ReadingParts, renderReadingFile, toYaml } from '../../mirror/forma
 import { toReading } from '../../readings/store.js';
 import { reqNow } from '../../time.js';
 import { foldName } from '../mentions.js';
-import { scrubClient, scrubReadingFields, textScrubber } from '../scrub.js';
+import { scrubClient, scrubHorizon, scrubReadingFields, textScrubber } from '../scrub.js';
 import type { EntityRow } from '../store.js';
 import { placeholderId } from './placeholders.js';
 import { relatedOf, travellingAttachments, travellingInterpretations } from './related.js';
@@ -47,6 +47,21 @@ const MTIME = new Date('1980-01-01T00:00:00Z');
 /** A placeholder name may be 200 characters; the fields it lands in are shorter. */
 const cut = (s: string, max: number) => [...s].slice(0, max).join('');
 const BY_PATH = ([a]: [string, unknown], [b]: [string, unknown]) => (a < b ? -1 : 1);
+/** Private-use characters: one stands in for a placeholder's own name while the text is checked, one marks a name that was found. */
+const MASK = '\uE000';
+const MARK = '\uE001';
+const sum = (sizes: readonly number[]) => sizes.reduce((n, b) => n + b, 0);
+
+/** True when a zip of these files would be refused by the importer (TRANSFER_LIMITS): one place for both sides. */
+export function overLimits(files: number, text: readonly number[], photos: readonly number[]) {
+  return (
+    files > TRANSFER_LIMITS.files ||
+    text.some((b) => b > TRANSFER_LIMITS.text_bytes) ||
+    sum(text) > TRANSFER_LIMITS.text_total_bytes ||
+    photos.some((b) => b > TRANSFER_LIMITS.attachment_bytes) ||
+    sum(text) + sum(photos) > TRANSFER_LIMITS.total_bytes
+  );
+}
 
 interface Placeholder {
   entity: TransferRelatedEntity;
@@ -58,6 +73,7 @@ interface Placeholder {
 
 export interface TransferZip {
   zip: Uint8Array<ArrayBuffer>;
+  /** Names the scrub could not replace: terms another entry shares, plus hits the final check found in fields nobody listed. */
   skipped: number;
   counts: {
     entities: number;
@@ -78,9 +94,9 @@ export async function buildTransfer(
   const db = app.db;
   const userId = uid(req);
   const rel = relatedOf(app, userId, root, body.include_readings);
-  // The importer refuses a zip over these limits, so refuse to make one (no code of its own: PAYLOAD_TOO_LARGE, 413).
+  // The importer refuses a zip over TRANSFER_LIMITS, so refuse to make one, with the importer's own answer.
   const tooLarge = () =>
-    new AppError('PAYLOAD_TOO_LARGE', { detail: 'Too much to move in one file' });
+    new AppError('TRANSFER_INVALID', { detail: 'Too much to move in one file' });
   if (
     rel.readings.length > TRANSFER_LIMITS.readings ||
     rel.entities.length >= TRANSFER_LIMITS.entities
@@ -147,15 +163,25 @@ export async function buildTransfer(
     id: d.row.id,
     terms: [d.row.name, d.row.pseudonym, ...d.parts.aliases],
   }));
-  const fixes = stubs.map((p) =>
-    textScrubber(
-      { name: p.doc.row.name, aliases: p.doc.parts.aliases, pseudonym: p.doc.row.pseudonym },
-      [...new Set(everyone.filter((o) => o.id !== p.entity.id).flatMap((o) => o.terms))],
-      p.name,
-      { mentions: true, plain_names: true },
-    ),
+  const targets = stubs.map((p) => ({
+    target: { name: p.doc.row.name, aliases: p.doc.parts.aliases, pseudonym: p.doc.row.pseudonym },
+    others: [...new Set(everyone.filter((o) => o.id !== p.entity.id).flatMap((o) => o.terms))],
+  }));
+  const fixes = targets.map((t, i) =>
+    textScrubber(t.target, t.others, stubs[i]?.name ?? '', { mentions: true, plain_names: true }),
   );
   const skipped = fixes.reduce((n, f) => n + f.skipped, 0);
+  // The final check: the same matcher, with a marker for a replacement, over the finished text of every file (a field nobody
+  // listed). A placeholder's own name is masked first, so the stand-in a person chose never counts against itself.
+  const probes = targets.map((t) =>
+    textScrubber(t.target, t.others, MARK, { mentions: false, plain_names: true }),
+  );
+  const standIns = stubs.map((p) => p.name).sort((a, b) => b.length - a.length);
+  let residual = 0;
+  const found = (content: string) => {
+    const masked = standIns.reduce((t, n) => t.replaceAll(n, MASK), content);
+    residual += probes.reduce((n, f) => n + f.text(masked).split(MARK).length - 1, 0);
+  };
   const text = (s: string) => fixes.reduce((t, f) => f.text(t), s);
   const json = <T>(v: T): T => fixes.reduce((t, f) => f.json(t), v);
   const orNull = (s: string | null) => (s === null ? null : text(s));
@@ -186,9 +212,7 @@ export async function buildTransfer(
   // A photo shared by two rows is one file in the zip.
   const photos = new Map(attachmentRows.map((a) => [a.sha256, a.bytes]));
   if (
-    1 + rel.entities.length + readingIds.length + photos.size >= TRANSFER_LIMITS.files ||
-    [...photos.values()].some((b) => b > TRANSFER_LIMITS.attachment_bytes) ||
-    [...photos.values()].reduce((n, b) => n + b, 0) > TRANSFER_LIMITS.total_bytes
+    overLimits(2 + rel.entities.length + readingIds.length + photos.size, [], [...photos.values()])
   )
     throw tooLarge();
   const predictionRows = readingIds.length
@@ -214,7 +238,10 @@ export async function buildTransfer(
   const stubIds = [...stubOf].map(([from, to]) => ({ from, to }));
   // Safety net behind the structured rewrite: an id that slipped into a field no schema names is replaced as text.
   const noIds = (s: string) => stubIds.reduce((t, i) => t.replaceAll(i.from, i.to), s);
-  const put = (path: string, content: string) => out.set(path, noIds(content));
+  const put = (path: string, content: string) => {
+    found(content);
+    out.set(path, noIds(content));
+  };
   const entityPath = (id: string) => `entities/${id}`;
   const paths = new Map([...inZip].map((id) => [ref(id), entityPath(ref(id))]));
 
@@ -248,9 +275,11 @@ export async function buildTransfer(
           trailer_error: orNull(i.trailer_error),
           export_record_id: null, // what was sent to an LLM stays on the instance that sent it
         })),
-      predictions: predictionRows
-        .filter(mine)
-        .map(({ check_in_ms: _c, ...p }) => ({ ...p, text: text(p.text) })),
+      predictions: predictionRows.filter(mine).map(({ check_in_ms: _c, ...p }) => ({
+        ...p,
+        text: text(p.text),
+        horizon: scrubHorizon(text, p.horizon),
+      })),
       followups: followupRows.filter(mine).map(({ recorded_ms: _r, ...f }) => ({
         ...f,
         text: text(f.text),
@@ -355,13 +384,22 @@ export async function buildTransfer(
     readings: readingIds,
   });
   put('transfer.yaml', toYaml(manifest));
+  const sized = [...out.values()];
+  if (
+    overLimits(
+      out.size,
+      sized.filter((c) => typeof c === 'string').map((c) => Buffer.byteLength(c)),
+      sized.filter((c) => typeof c !== 'string').map((c) => c.byteLength),
+    )
+  )
+    throw tooLarge();
   const files: Zippable = {};
   for (const [path, content] of [...out].sort(BY_PATH))
     files[path] =
       typeof content === 'string' ? [Buffer.from(content), { level: 6 }] : [content, { level: 0 }]; // photos are already compressed
   return {
     zip: zipSync(files, { mtime: MTIME }),
-    skipped,
+    skipped: skipped + residual,
     counts: {
       entities: 1 + brought.length + stubs.length,
       brought: brought.length,

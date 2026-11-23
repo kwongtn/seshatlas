@@ -12,24 +12,34 @@ type ReadingRow = typeof readings.$inferSelect;
 
 export interface RelatedSet {
   entities: TransferRelatedEntity[];
-  /** The live readings that travel, oldest first. Empty without `include_readings`. */
+  /** The live readings that travel, oldest first. Empty without `include_readings`. Never a client session. */
   readings: ReadingRow[];
+  /** Live client sessions (`kind: session`) of the entry that stay behind: they hold fees, booking references and what the client was told. */
+  sessionsExcluded: number;
 }
 
 const WHY: readonly TransferRelatedWhy[] = ['link', 'querent', 'reader', 'mentioned'];
 
-/** Live readings of the account where the entry is querent, reader or mentioned. */
-function travelling(app: AppContext, userId: string, root: EntityRow): ReadingRow[] {
+/**
+ * Live readings of the account where the entry is querent, reader or mentioned, split into those that travel and the
+ * number of client sessions left behind (a session is a professional record, never part of a transfer, ADR-0117).
+ */
+function travelling(app: AppContext, userId: string, root: EntityRow) {
   const ids = readingIdsOf(app.db, root.id);
-  if (!ids.length) return [];
-  return app.db
-    .select()
-    .from(readings)
-    .where(
-      and(eq(readings.user_id, userId), inArray(readings.id, ids), isNull(readings.deleted_at)),
-    )
-    .orderBy(asc(readings.occurred_ms), asc(readings.id))
-    .all();
+  const rows = ids.length
+    ? app.db
+        .select()
+        .from(readings)
+        .where(
+          and(eq(readings.user_id, userId), inArray(readings.id, ids), isNull(readings.deleted_at)),
+        )
+        .orderBy(asc(readings.occurred_ms), asc(readings.id))
+        .all()
+    : [];
+  return {
+    rows: rows.filter((r) => r.kind !== 'session'),
+    sessionsExcluded: rows.filter((r) => r.kind === 'session').length,
+  };
 }
 
 export function relatedOf(
@@ -39,7 +49,9 @@ export function relatedOf(
   includeReadings: boolean,
 ): RelatedSet {
   const db = app.db;
-  const rows = includeReadings ? travelling(app, userId, root) : [];
+  const { rows, sessionsExcluded } = includeReadings
+    ? travelling(app, userId, root)
+    : { rows: [], sessionsExcluded: 0 };
   const why = new Map<string, Set<TransferRelatedWhy>>();
   const note = (id: string, reason: TransferRelatedWhy) => {
     if (id === root.id) return;
@@ -69,6 +81,7 @@ export function relatedOf(
   });
   return {
     readings: rows,
+    sessionsExcluded,
     entities: found.map((e) => ({
       id: e.id,
       name: e.name,

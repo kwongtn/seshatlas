@@ -4,6 +4,7 @@
 // so what the importer links as a mention is what the scrub finds. Pure; the purge decides where it runs.
 import {
   type ClientStored,
+  type Horizon,
   type NameTerm,
   nameReplacer,
   type PurgeScrub,
@@ -126,3 +127,7 @@ export const scrubClient = (text: Text, was: ClientStored): ClientStored => ({
   intake_notes: was.intake_notes === null ? null : text(was.intake_notes),
   referral_source: was.referral_source === null ? null : text(was.referral_source),
 });
+
+/** A prediction's relative horizon ("after Alex returns") is free text of at most 100 characters (HorizonInput). */
+export const scrubHorizon = (text: Text, h: Horizon): Horizon =>
+  h.relative === null ? h : { ...h, relative: [...text(h.relative)].slice(0, 100).join('') };

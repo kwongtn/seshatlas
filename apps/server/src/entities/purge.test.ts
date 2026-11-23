@@ -314,7 +314,7 @@ describe('the scrub', () => {
     await c.ok(
       c.post(`/api/interpretations/${created.interpretation.id}/predictions`, {
         text: 'Louie calls on Friday.',
-        horizon: { kind: 'relative', relative: '1 week' },
+        horizon: { kind: 'relative', relative: 'after Louie returns' },
       }),
       201,
     );
@@ -351,6 +351,9 @@ describe('the scrub', () => {
       ),
     ).toBe(`${p} hides something.`);
     expect(text('SELECT text AS t FROM predictions LIMIT 1')).toBe(`${p} calls on Friday.`);
+    expect(JSON.parse(text('SELECT horizon AS t FROM predictions LIMIT 1'))).toMatchObject({
+      relative: `after ${p} returns`,
+    });
     expect(text('SELECT text AS t FROM followups LIMIT 1')).toBe(`${p} did not call.`);
     expect(text(`SELECT question AS t FROM readings WHERE id = '${gone.reading.id}'`)).toBe(
       `Where is ${p}?`,

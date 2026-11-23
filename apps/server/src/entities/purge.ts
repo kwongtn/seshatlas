@@ -20,6 +20,7 @@ import {
   type ClientStored,
   type EntityPurgePreview,
   type EntityPurgeResult,
+  type Horizon,
   newId,
   type PurgeReplacement,
   type PurgeScrub,
@@ -59,6 +60,7 @@ import { reqNow } from '../time.js';
 import {
   scrubCast,
   scrubClient,
+  scrubHorizon,
   scrubReadingFields,
   type TextScrubber,
   textScrubber,
@@ -87,7 +89,7 @@ interface Plan {
   notes: { id: string; note: string }[];
   revisions: { id: string; snapshot: ReadingCore; reason: string | null }[];
   interpretations: { id: string; reading: string; body: string; structured: Trailer | null }[];
-  predictions: { id: string; text: string }[];
+  predictions: { id: string; text: string; horizon: Horizon }[];
   followups: { id: string; text: string }[];
   captions: { id: string; caption: string }[];
   entities: {
@@ -284,13 +286,15 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
       out.changes.interpretations++;
     }
     for (const r of db
-      .select({ id: predictions.id, text: predictions.text })
+      .select({ id: predictions.id, text: predictions.text, horizon: predictions.horizon })
       .from(predictions)
       .where(inArray(predictions.reading_id, mine))
       .all()) {
       const next = text(r.text);
-      if (next === r.text) continue;
-      out.predictions.push({ id: r.id, text: next });
+      // The horizon's own phrase ("after Alex returns") is free text too.
+      const horizon = scrubHorizon(text, r.horizon);
+      if (next === r.text && horizon.relative === r.horizon.relative) continue;
+      out.predictions.push({ id: r.id, text: next, horizon });
       out.changes.predictions++;
     }
     for (const r of db
@@ -482,7 +486,10 @@ export async function purgeEntity(
         .where(eq(interpretations.id, x.id))
         .run();
     for (const x of p.predictions)
-      tx.update(predictions).set({ text: x.text }).where(eq(predictions.id, x.id)).run();
+      tx.update(predictions)
+        .set({ text: x.text, horizon: x.horizon })
+        .where(eq(predictions.id, x.id))
+        .run();
     for (const x of p.followups)
       tx.update(followups).set({ text: x.text }).where(eq(followups.id, x.id)).run();
     // scope: by id; plan() selected these captions with attachments.user_id above

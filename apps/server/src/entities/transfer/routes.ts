@@ -10,12 +10,13 @@ export const transferExportHandlers = {
   'GET /api/entities/:id/transfer/related': ({ params }, req) => {
     const root = ownEntity(req, params.id);
     const { app } = req;
-    const { entities, readings } = relatedOf(app, uid(req), root, true);
+    const { entities, readings, sessionsExcluded } = relatedOf(app, uid(req), root, true);
     const ids = readings.map((r) => r.id);
     const interpretations = travellingInterpretations(app, ids).map((i) => i.id);
     return {
       entities,
       readings: ids.length,
+      sessions_excluded: sessionsExcluded,
       attachments: travellingAttachments(app, uid(req), ids, interpretations).length,
     };
   },

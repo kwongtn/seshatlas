@@ -802,7 +802,7 @@ export const routes = {
     body: TransferExportRequest,
     response: Binary,
     responseType: 'binary',
-    errors: ['REFERENCE_INVALID', 'PLACEHOLDER_NAME_TAKEN', 'PAYLOAD_TOO_LARGE'],
+    errors: ['REFERENCE_INVALID', 'PLACEHOLDER_NAME_TAKEN', 'TRANSFER_INVALID'],
   },
   // ET.2 (ADR-0117): the import half. The literal segment `entity-transfer` cannot clash with `/api/entities/:id`.
   'POST /api/entity-transfer/import': {
