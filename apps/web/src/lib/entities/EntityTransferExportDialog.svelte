@@ -138,7 +138,20 @@
   );
 </script>
 
-<Dialog bind:open title={t('entities.transfer.export.title')} size="lg" onclose={() => onclose?.()}>
+<Dialog
+  bind:open
+  title={t('entities.transfer.export.title')}
+  size="lg"
+  onclose={() => {
+    // The names of the connected entries are not kept in the closed dialog.
+    latest++;
+    related = null;
+    choices = {};
+    result = null;
+    failure = null;
+    onclose?.();
+  }}
+>
   {#snippet children()}
     {#if result}
       <div id={resultId} class="stack result" tabindex="-1" aria-live="polite">

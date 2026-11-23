@@ -1457,3 +1457,148 @@ Unchanged and still shown: on a one-person instance, an older server and under t
 #### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 
 No override was added. Things to look at: the converter writes 賬號 for 账号 where Taiwan writes 帳號 (the same as MU.1b's 賬戶), 連線 for 连接 (the area already did), 登入 for 登录, 新增 for 添加, and 目前登入 for 当前登录. The long sentences were converted word by word.
+
+### ET (Entity transfer): ET.3: zh-CN wording for review (export and import dialogs) (slice ET.3, 2026-11-24)
+
+Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entities.ts` (the existing `entities` area, additive keys `entities.transfer.*`, plus `entities.left.downloadTransfer`; `entities.left.exportLink` changed), generated `zh-TW/entities.ts`. Mechanics only (P2). Terms follow the `entities` area: 条目 for entry, 化名 for pseudonym, 客户 for client, 回收站 for the trash, 问卜者 and 占卜者 for querent and reader, 查阅个人资料 for subject access (the Professional area's word). New terms: 实例 for instance, 占位条目 for a placeholder (a stand-in entry; the purge dialog's 占位代码 is a code, not an entry), 转移文件 for the transfer file, 合并 for merge, 必须处理 for the blocking severity, 提醒 for warning, 说明 for note.
+
+#### The entry page: the two downloads
+
+- `entities.left.downloadTransfer` · **English:** For another instance: {readings, plural, one {# reading} other {# readings}}, {attachments, plural, one {# photo} other {# photos}}, {size} · **简体中文:** 给另一个实例：{readings, plural, other {# 次占卜}}，{attachments, plural, other {# 张照片}}，{size}
+- `entities.left.exportLink` · **English:** Download the full subject-access file for {name} (.zip) · **简体中文:** 下载用于查阅个人资料的完整文件：{name}（.zip）
+
+#### The export dialog (entry page)
+
+- `entities.transfer.export.button` · **English:** Export for another instance · **简体中文:** 导出给另一个实例
+- `entities.transfer.export.buttonHint` · **English:** A smaller file made to be imported into another Seshatlas, or into another account on this one: this entry, the readings it is in and their photos. You choose what happens to the other entries connected to it. · **简体中文:** 一个较小的文件，用来导入另一个 Seshatlas，或这里的另一个账户：包含这个条目、提到它的占卜和这些占卜的照片。与它相关的其他条目怎么处理，由你选择。
+- `entities.transfer.export.title` · **English:** Export for another instance · **简体中文:** 导出给另一个实例
+- `entities.transfer.export.lead` · **English:** Makes a file that another Seshatlas, or another account here, can import. It holds {name} and what you choose below. The file is not encrypted: keep it as private as the diary itself. · **简体中文:** 生成一个文件，另一个 Seshatlas 或这里的另一个账户可以导入。文件里有{name}，以及你在下面选的内容。文件没有加密：请像对待日记本身一样保管它。
+- `entities.transfer.export.loading` · **English:** Looking for the entries connected to this one… · **简体中文:** 正在查找与这个条目相关的条目……
+- `entities.transfer.export.readings` · **English:** Include readings and photos · **简体中文:** 包含占卜和照片
+- `entities.transfer.export.readingsOn` · **English:** {readings, plural, one {# reading names this entry} other {# readings name this entry}}, with {attachments, plural, one {# photo} other {# photos}}. Interpretations, predictions and follow-ups go with them. Earlier revisions, export records and the trash do not. · **简体中文:** {readings, plural, other {# 次占卜}}提到这个条目，另有{attachments, plural, other {# 张照片}}。占卜的解读、预测和后续记录会一起带上；早期修订、导出记录和回收站里的内容不会。
+- `entities.transfer.export.readingsOff` · **English:** Only the entry and the entries it links to are in the file. · **简体中文:** 文件里只有这个条目，以及它关联的条目。
+- `entities.transfer.export.relatedTitle` · **English:** Connected entries · **简体中文:** 相关条目
+- `entities.transfer.export.relatedLead` · **English:** Choose, for each connected entry, what goes in the file. A placeholder is a stand-in with only the name you give it. · **简体中文:** 为每个相关条目选择文件里放什么。占位条目只是一个替身，只有你给它的名字。
+- `entities.transfer.export.none` · **English:** No other entry is connected to this one, so nothing else needs a choice. · **简体中文:** 没有其他条目与这个条目相关，所以不需要再做选择。
+- `entities.transfer.export.why` · **English:** {why, select, link {Linked from this entry} querent {Asked a reading} reader {Read a reading} mentioned {Mentioned in a reading} other {Connected}} · **简体中文:** {why, select, link {由这个条目关联} querent {作为问卜者} reader {作为占卜者} mentioned {在占卜中被提到} other {相关}}
+- `entities.transfer.export.trashed` · **English:** In the trash · **简体中文:** 在回收站
+- `entities.transfer.export.choiceLegend` · **English:** What goes in the file for {name} · **简体中文:** 文件里怎样放{name}
+- `entities.transfer.export.placeholder` · **English:** Replace with a placeholder · **简体中文:** 用占位条目替代
+- `entities.transfer.export.placeholderHint` · **English:** The file holds only a stand-in with the name below and the kind of entry. Its name and aliases are replaced where the app knows them. · **简体中文:** 文件里只有一个替身：下面这个名字和条目的类型。凡是应用知道的名字和别名，都会换成这个名字。
+- `entities.transfer.export.bring` · **English:** Bring along · **简体中文:** 一并带上
+- `entities.transfer.export.bringHint` · **English:** The file holds the whole entry: name, aliases, summary, birth data, stories, links and consent history. · **简体中文:** 文件里有整个条目：名字、别名、简介、出生资料、故事、关联和同意历史。
+- `entities.transfer.export.bringClientHint` · **English:** This entry is a client, so the file would also hold the client record: notes and referral source as written, and contact details encrypted with this server’s key. · **简体中文:** 这个条目是客户，所以文件里还会有客户档案：备注和转介来源按原文，联系方式则用这台服务器的密钥加密。
+- `entities.transfer.export.nameLabel` · **English:** Placeholder name for {name} · **简体中文:** {name}的占位名称
+- `entities.transfer.export.nameHint` · **English:** Starts as the pseudonym this app already uses for the entry, so nothing real leaves unless you type it. · **简体中文:** 默认是应用已经为这个条目使用的化名，所以除非你亲手输入，真实的名字不会出去。
+- `entities.transfer.export.nameRequired` · **English:** Give the placeholder a name. · **简体中文:** 请给占位条目起个名字。
+- `entities.transfer.export.nameTaken` · **English:** Another entry in this file already has this name. Give each placeholder a name of its own. · **简体中文:** 文件里已有另一个条目用了这个名字。请给每个占位条目起不同的名字。
+- `entities.transfer.export.noteTitle` · **English:** A placeholder is not anonymisation · **简体中文:** 占位条目不等于匿名
+- `entities.transfer.export.note` · **English:** It replaces the names and aliases this app knows. A different spelling, a nickname that is not saved as an alias, a name written inside a photo or a detail that points to the person can still be in the file. · **简体中文:** 它只替换应用知道的名字和别名。另一种写法、没有存为别名的昵称、写在照片里的名字，或能指向这个人的细节，仍可能留在文件里。
+- `entities.transfer.export.clientWarn` · **English:** This file would hold a client’s record. Treat it as you would the client’s own file: send it only where you would send that record, and delete it once it has been imported. · **简体中文:** 这个文件会包含客户的档案。请像对待客户本人的档案一样：只发到你本来会发送那份档案的地方，导入完成后就删除它。
+- `entities.transfer.export.submit` · **English:** Make the file · **简体中文:** 生成文件
+- `entities.transfer.export.making` · **English:** Making the file… · **简体中文:** 正在生成文件……
+- `entities.transfer.export.doneTitle` · **English:** The file was made · **简体中文:** 文件已生成
+- `entities.transfer.export.doneBody` · **English:** Your browser saved {file}. Import it from People and things on the other side. Keep it private, and delete it when it has been imported. · **简体中文:** 浏览器已保存 {file}。请到另一边的“人物与事物”里导入它。请妥善保管，导入后就删除。
+- `entities.transfer.export.doneSkipped` · **English:** {count, plural, one {# name or alias could not be replaced, because another entry uses the same word. It may still appear in the file.} other {# names or aliases could not be replaced, because other entries use the same words. They may still appear in the file.}} · **简体中文:** {count, plural, other {# 个名字或别名没能替换，因为别的条目也用了同一个词。它们可能仍留在文件里。}}
+
+#### The import dialog (People and things)
+
+- `entities.transfer.import.open` · **English:** Import · **简体中文:** 导入
+- `entities.transfer.import.title` · **English:** Import an entry · **简体中文:** 导入条目
+- `entities.transfer.import.lead` · **English:** Choose a file made with “Export for another instance”. Nothing is written until you have seen what would happen and press Import. · **简体中文:** 请选择用“导出给另一个实例”生成的文件。在你看过会发生什么并按下“导入”之前，不会写入任何内容。
+- `entities.transfer.import.file` · **English:** Transfer file (.zip) · **简体中文:** 转移文件（.zip）
+- `entities.transfer.import.fileHint` · **English:** The “everything about this entry” download from an entry page is for subject access and cannot be imported. · **简体中文:** 条目页上的“下载关于它的全部内容”是用于查阅个人资料的，不能导入。
+- `entities.transfer.import.checking` · **English:** Checking the file… · **简体中文:** 正在检查文件……
+- `entities.transfer.import.checkAgain` · **English:** Check again · **简体中文:** 重新检查
+- `entities.transfer.import.reportLead` · **English:** {count, plural, one {# entry} other {# entries}} in the file. This is what an import would do. Nothing has been written yet. · **简体中文:** 文件里有 {count, plural, other {# 个条目}}。下面是导入会做的事。目前还没有写入任何内容。
+- `entities.transfer.import.blocking` · **English:** Some points must be settled before you can import. They are marked “Must settle”. · **简体中文:** 有些问题必须先解决才能导入。它们标着“必须处理”。
+- `entities.transfer.import.stale` · **English:** You changed a choice. Check again to see what it would do before you import. · **简体中文:** 你改了选择。请先重新检查，看看会发生什么，再导入。
+- `entities.transfer.import.needTarget` · **English:** Choose the entry to merge into before you check again. · **简体中文:** 请先选好要合并到哪个条目，再重新检查。
+- `entities.transfer.import.changed` · **English:** Something changed while the import was being prepared, or a point is still open. Nothing was imported. Check again, then import. · **简体中文:** 准备导入期间有内容发生了变化，或者还有问题没解决。没有导入任何内容。请重新检查，然后再导入。
+- `entities.transfer.import.again` · **English:** Import this file again anyway · **简体中文:** 仍然再次导入这个文件
+- `entities.transfer.import.importing` · **English:** Importing… · **简体中文:** 正在导入……
+- `entities.transfer.import.entries` · **English:** Entries in the file · **简体中文:** 文件里的条目
+- `entities.transfer.import.role` · **English:** {role, select, root {The exported entry} bring {Brought along} placeholder {Placeholder} other {{role}}} · **简体中文:** {role, select, root {被导出的条目} bring {一并带上的条目} placeholder {占位条目} other {{role}}}
+- `entities.transfer.import.action` · **English:** What to do with {name} · **简体中文:** 怎样处理{name}
+- `entities.transfer.import.action.create` · **English:** Create · **简体中文:** 新建
+- `entities.transfer.import.action.create_new_id` · **English:** Create with a new id · **简体中文:** 用新 ID 新建
+- `entities.transfer.import.action.merge` · **English:** Merge into… · **简体中文:** 合并到……
+- `entities.transfer.import.action.skip` · **English:** Skip · **简体中文:** 跳过
+- `entities.transfer.import.actionHelp` · **English:** {action, select, create {A new entry is made from this one.} create_new_id {A new entry is made, with an id of its own.} merge {The two are joined. Nothing of yours is removed.} skip {Nothing of this entry is imported. Readings that need it as their querent or reader are not imported either.} other {}} · **简体中文:** {action, select, create {用这个条目新建一个条目。} create_new_id {新建一个条目，使用它自己的新 ID。} merge {把两者合在一起。你已有的内容不会被删除。} skip {这个条目的任何内容都不导入。需要它作为问卜者或占卜者的占卜也不会导入。} other {}}
+- `entities.transfer.import.mergePick` · **English:** Merge {name} into · **简体中文:** 把{name}合并到
+- `entities.transfer.import.mergePickHint` · **English:** Search your entries by name or alias. Entries in the trash are not offered. · **简体中文:** 按名字或别名搜索你的条目。回收站里的条目不会列出。
+- `entities.transfer.import.mergeInto` · **English:** Merges into {name}. · **简体中文:** 将合并到{name}。
+- `entities.transfer.import.mergeTarget` · **English:** Choose an entry to merge into. · **简体中文:** 请选择要合并到的条目。
+- `entities.transfer.import.prefer` · **English:** When they differ · **简体中文:** 两边不一致时
+- `entities.transfer.import.preferMine` · **English:** Keep mine · **简体中文:** 保留我的
+- `entities.transfer.import.preferTheirs` · **English:** Take theirs · **简体中文:** 采用文件里的
+- `entities.transfer.import.preferHelp` · **English:** Either way, what is only on one side is added: aliases, stories and links. This decides the single values that differ, such as the summary. · **简体中文:** 无论怎么选，只有一边有的内容都会补上：别名、故事和关联。这里决定的是两边不一致的单个值，比如简介。
+- `entities.transfer.import.candidates` · **English:** Entries of yours with the same name or alias · **简体中文:** 你已有的同名或同别名条目
+- `entities.transfer.import.mergeThis` · **English:** Merge into this · **简体中文:** 合并到这个条目
+- `entities.transfer.import.mergeThisNamed` · **English:** Merge into {name} · **简体中文:** 合并到{name}
+- `entities.transfer.import.rename` · **English:** New name for this entry · **简体中文:** 这个条目的新名字
+- `entities.transfer.import.renameHint` · **English:** Choose a name that is not the pseudonym of another of your entries. · **简体中文:** 请选一个不是你其他条目化名的名字。
+- `entities.transfer.import.diffs` · **English:** Where they differ · **简体中文:** 不一致的地方
+- `entities.transfer.import.diffField` · **English:** {field, select, name {Name} relationship {Relationship} summary {Summary} gender {Gender} birth {Birth} privacy_class {Privacy} other {{field}}} · **简体中文:** {field, select, name {名字} relationship {关系} summary {简介} gender {性别} birth {出生} privacy_class {隐私} other {{field}}}
+- `entities.transfer.import.mine` · **English:** Mine · **简体中文:** 我的
+- `entities.transfer.import.theirs` · **English:** In the file · **简体中文:** 文件里的
+- `entities.transfer.import.empty` · **English:** (empty) · **简体中文:** （空）
+- `entities.transfer.import.adds` · **English:** Adds {stories, plural, one {# story} other {# stories}}, {aliases, plural, one {# alias} other {# aliases}} and {links, plural, one {# link} other {# links}}. · **简体中文:** 将补充 {stories, plural, other {# 个故事}}、{aliases, plural, other {# 个别名}}和 {links, plural, other {# 条关联}}。
+- `entities.transfer.import.totals` · **English:** Readings and photos · **简体中文:** 占卜和照片
+- `entities.transfer.import.totalsNone` · **English:** The file holds no readings. · **简体中文:** 文件里没有占卜。
+- `entities.transfer.import.totalsToImport` · **English:** {count, plural, one {# reading will be imported.} other {# readings will be imported.}} · **简体中文:** {count, plural, other {将导入 # 次占卜。}}
+- `entities.transfer.import.totalsHere` · **English:** {count, plural, one {# reading is already here and is not imported again.} other {# readings are already here and are not imported again.}} · **简体中文:** {count, plural, other {# 次占卜已经在这里，不会重复导入。}}
+- `entities.transfer.import.totalsLeftOut` · **English:** {count, plural, one {# reading is left out, because its querent or reader is skipped.} other {# readings are left out, because their querent or reader is skipped.}} · **简体中文:** {count, plural, other {# 次占卜不会导入，因为它们的问卜者或占卜者被跳过了。}}
+- `entities.transfer.import.totalsPhotos` · **English:** {count, plural, one {# photo} other {# photos}} ({size}) will be added. · **简体中文:** 将添加 {count, plural, other {# 张照片}}（{size}）。
+- `entities.transfer.import.totalsStatus` · **English:** An interpretation keeps its status: text from an app stays pending until you accept it. · **简体中文:** 解读保持原来的状态：应用写的文字在你接受之前仍是待定。
+- `entities.transfer.import.severity` · **English:** {severity, select, info {Note} warning {Warning} blocking {Must settle} other {{severity}}} · **简体中文:** {severity, select, info {说明} warning {提醒} blocking {必须处理} other {{severity}}}
+- `entities.transfer.import.issues` · **English:** About the file · **简体中文:** 关于这个文件
+- `entities.transfer.import.doneTitle` · **English:** Import finished · **简体中文:** 导入完成
+- `entities.transfer.import.doneCreated` · **English:** {count, plural, one {# entry created} other {# entries created}} · **简体中文:** {count, plural, other {新建了 # 个条目}}
+- `entities.transfer.import.doneMerged` · **English:** {count, plural, one {# entry merged into one of yours} other {# entries merged into yours}} · **简体中文:** {count, plural, other {# 个条目已合并到你已有的条目}}
+- `entities.transfer.import.doneReadings` · **English:** {count, plural, one {# reading imported} other {# readings imported}} · **简体中文:** {count, plural, other {导入了 # 次占卜}}
+- `entities.transfer.import.donePhotos` · **English:** {count, plural, one {# photo added} other {# photos added}} · **简体中文:** {count, plural, other {添加了 # 张照片}}
+- `entities.transfer.import.openRoot` · **English:** Open the imported entry · **简体中文:** 打开导入的条目
+- `entities.transfer.import.rootSkipped` · **English:** The exported entry itself was skipped, so there is no entry to open. · **简体中文:** 被导出的条目本身被跳过了，所以没有可打开的条目。
+
+#### The findings of an import check, and why a file was refused
+
+- `entities.transfer.import.issue.unknown` · **English:** Something in this file needs your attention (code {code}). · **简体中文:** 文件里有需要你留意的地方（代码 {code}）。
+- `entities.transfer.import.issue.ID_EXISTS_HERE` · **English:** This entry is already in your journal. By default it is merged into the one you have, keeping your values where they differ. · **简体中文:** 这个条目已经在你的日记里。默认会合并到你已有的那个，两边不一致时保留你的内容。
+- `entities.transfer.import.issue.NAME_MATCH_OTHER` · **English:** You have an entry with the same name or alias. If it is the same person or thing, merge into it. · **简体中文:** 你已有名字或别名相同的条目。如果是同一个人或事物，请合并到它。
+- `entities.transfer.import.issue.NAME_IS_PSEUDONYM` · **English:** The name in the file is the pseudonym of another of your entries, so the two would be confused. Give this entry another name. · **简体中文:** 文件里的名字是你另一个条目的化名，两者会被混淆。请给这个条目换一个名字。
+- `entities.transfer.import.issue.NAME_IS_PSEUDONYM.alias` · **English:** {count, plural, one {# alias was left out, because it is the pseudonym of another of your entries.} other {# aliases were left out, because they are pseudonyms of other entries of yours.}} · **简体中文:** {count, plural, other {# 个别名没有导入，因为它们是你其他条目的化名。}}
+- `entities.transfer.import.issue.TYPE_MISMATCH` · **English:** The entry you chose is a different kind of entry. Choose another, or create this one as new. · **简体中文:** 你选的条目类型不同。请另选一个，或把这个条目新建。
+- `entities.transfer.import.issue.TARGET_TRASHED` · **English:** The entry you chose is in the trash. Restore it first, or choose another. · **简体中文:** 你选的条目在回收站里。请先恢复它，或另选一个。
+- `entities.transfer.import.issue.TARGET_UNKNOWN` · **English:** The entry you chose does not exist here. Choose another. · **简体中文:** 你选的条目在这里不存在。请另选一个。
+- `entities.transfer.import.issue.DECISION_UNKNOWN` · **English:** A choice names an entry that is not in this file. Close this window and choose the file again. · **简体中文:** 有一项选择指向了文件里没有的条目。请关闭这个窗口，重新选择文件。
+- `entities.transfer.import.issue.PURGED_HERE` · **English:** An entry with this id was deleted forever from your journal earlier. It is created again as a new entry with a new id. · **简体中文:** 这个 ID 的条目之前已从你的日记里永久删除。它会以新 ID 重新新建。
+- `entities.transfer.import.issue.PLACEHOLDER_STUB` · **English:** This is a stand-in that the exporting side named: it holds only a name and a kind. The real entry may already be here. If it is, choose Merge into and pick it. · **简体中文:** 这是导出的那一边起了名字的替身，只有名字和类型。真正的条目可能已经在这里。如果是，请选“合并到……”并选中它。
+- `entities.transfer.import.issue.CONSENT_RESET` · **English:** Consent for sharing with a model starts as “not recorded” and has to be asked for again. The consent history comes along. · **简体中文:** 把内容分享给模型的同意会重置为“未记录”，需要重新征得。同意历史会一并带过来。
+- `entities.transfer.import.issue.CLIENT_NOT_MERGED` · **English:** This is a client in the file, but the entry you merge into is not. The client record is not copied. · **简体中文:** 文件里这是客户，但你要合并到的条目不是。客户档案不会复制过去。
+- `entities.transfer.import.issue.CLIENT_NOT_IMPORTED` · **English:** This is a client in the file, but professional mode is off here. It is imported as an ordinary private entry, without the client record. · **简体中文:** 文件里这是客户，但这里没有开启专业模式。它会作为普通的私人条目导入，不带客户档案。
+- `entities.transfer.import.issue.CONTACT_NOT_IMPORTED` · **English:** The client’s contact details are encrypted with a key this server does not have, so they are left out. The rest of the client record is imported. · **简体中文:** 客户的联系方式是用这台服务器没有的密钥加密的，所以没有导入。客户档案的其余部分会导入。
+- `entities.transfer.import.issue.ALIASES_TRUNCATED` · **English:** {count, plural, one {# alias was left out, because an entry holds at most 50.} other {# aliases were left out, because an entry holds at most 50.}} · **简体中文:** {count, plural, other {# 个别名没有导入，因为一个条目最多有 50 个别名。}}
+- `entities.transfer.import.issue.LINKS_DROPPED` · **English:** {count, plural, one {# link was left out, because the entry it points to is not imported.} other {# links were left out, because the entries they point to are not imported.}} · **简体中文:** {count, plural, other {# 条关联没有导入，因为它们指向的条目不会导入。}}
+- `entities.transfer.import.issue.MENTIONS_DROPPED` · **English:** {count, plural, one {# mention in a reading was dropped, because the entry it names is skipped.} other {# mentions in readings were dropped, because the entries they name are skipped.}} · **简体中文:** {count, plural, other {占卜里的 # 处提及没有导入，因为被提到的条目被跳过了。}}
+- `entities.transfer.import.issue.PACK_MISSING` · **English:** {count, plural, one {# reading uses a deck or spread that is not installed here. It is imported as written and shows fully once the pack is installed.} other {# readings use a deck or spread that is not installed here. They are imported as written and show fully once the pack is installed.}} · **简体中文:** {count, plural, other {# 次占卜用的牌组或牌阵这里还没有安装。它们会按原样导入，安装对应的包之后才能完整显示。}}
+- `entities.transfer.import.issue.QUOTA_EXCEEDED` · **English:** The photos in this file would take you over your storage limit. Free some space first. · **简体中文:** 文件里的照片会让你超出存储上限。请先腾出一些空间。
+- `entities.transfer.import.issue.ALREADY_IMPORTED` · **English:** This same file was imported before ({at}). Importing it again may add the same entries a second time. · **简体中文:** 这个文件之前导入过（{at}）。再导入一次，可能会把同样的条目再加一遍。
+- `entities.transfer.import.invalid.NOT_A_ZIP` · **English:** This is not a zip this app can read, or it is larger than the limits allow. · **简体中文:** 这不是应用能读取的 zip，或者超出了大小限制。
+- `entities.transfer.import.invalid.NO_MANIFEST` · **English:** This zip was not made by “Export for another instance”. Export the entry again with that option; the subject-access download cannot be imported. · **简体中文:** 这个 zip 不是用“导出给另一个实例”生成的。请用这个选项重新导出条目；用于查阅个人资料的下载不能导入。
+- `entities.transfer.import.invalid.MANIFEST` · **English:** The list of files inside does not match the files that are there. The zip may be damaged or edited. · **简体中文:** 里面的文件清单与实际的文件对不上。这个 zip 可能已损坏或被改动过。
+- `entities.transfer.import.invalid.FILE` · **English:** A file inside is not in the expected format. The zip may be damaged or edited. · **简体中文:** 里面有文件的格式不对。这个 zip 可能已损坏或被改动过。
+- `entities.transfer.import.invalid.MISMATCH` · **English:** The files inside do not agree with each other. The zip may be damaged or edited. · **简体中文:** 里面的文件彼此不一致。这个 zip 可能已损坏或被改动过。
+- `entities.transfer.import.invalid.REFERENCE` · **English:** A reading in the file names an entry that is not in the file. Export the entry again. · **简体中文:** 文件里有一次占卜提到的条目不在文件里。请重新导出这个条目。
+- `entities.transfer.import.invalid.ATTACHMENT` · **English:** A photo in the file does not match its record. The zip may be damaged. · **简体中文:** 文件里有一张照片与它的记录对不上。这个 zip 可能已损坏。
+
+#### What to look at
+
+- 占位条目 against 替身 or 代替条目: the strings use 占位条目 for the thing and 替身 in the explanations. Pick one.
+- 导出给另一个实例 (the button) is long; 导出到另一个实例 or 迁出 would be shorter.
+- `entities.transfer.import.severity` writes the severity as a word before every finding (说明, 提醒, 必须处理) so that it never relies on colour.
+- The two downloads on an entry page now read differently on purpose: the old one is the subject-access file (用于查阅个人资料的完整文件), the new one moves an entry to another instance.
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+No override was added.

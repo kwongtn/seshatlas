@@ -72,13 +72,13 @@
     again = false;
     announce = '';
   }
-  // Every opening starts from nothing: a file is never kept between two.
+  function clear() {
+    reset();
+    if (input) input.value = '';
+  }
+  // A file is never kept between two openings, nor after the dialog closes.
   $effect(() => {
-    if (!open) return;
-    untrack(() => {
-      reset();
-      if (input) input.value = '';
-    });
+    if (open) untrack(clear);
   });
 
   const viewOf = (e: TransferImportReport['entities'][number]): CardView =>
@@ -202,7 +202,10 @@
   title={t('entities.transfer.import.title')}
   size="lg"
   initialFocus="input[type=file]"
-  onclose={() => onclose?.()}
+  onclose={() => {
+    clear();
+    onclose?.();
+  }}
 >
   {#snippet children()}
     <!-- A check or an import that starts with a report on screen: the report is not replaced by a message, so this says it. -->

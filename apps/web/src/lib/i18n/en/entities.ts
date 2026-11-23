@@ -411,7 +411,7 @@ export default {
   'entities.transfer.export.bringHint':
     'The file holds the whole entry: name, aliases, summary, birth data, stories, links and consent history.',
   'entities.transfer.export.bringClientHint':
-    'A client. The file would also hold the client record: notes and referral source as written, and contact details encrypted with this server’s key.',
+    'This entry is a client, so the file would also hold the client record: notes and referral source as written, and contact details encrypted with this server’s key.',
   'entities.transfer.export.nameLabel': 'Placeholder name for {name}',
   'entities.transfer.export.nameHint':
     'Starts as the pseudonym this app already uses for the entry, so nothing real leaves unless you type it.',

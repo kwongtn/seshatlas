@@ -356,7 +356,7 @@ export default {
   'entities.transfer.export.bringHint':
     '檔案裡有整個條目：名字、別名、簡介、出生資料、故事、關聯和同意歷史。',
   'entities.transfer.export.bringClientHint':
-    '這是客戶。檔案裡還會有客戶檔案：備註和轉介來源按原文，聯絡方式則用這臺伺服器的金鑰加密。',
+    '這個條目是客戶，所以檔案裡還會有客戶檔案：備註和轉介來源按原文，聯絡方式則用這臺伺服器的金鑰加密。',
   'entities.transfer.export.nameLabel': '{name}的佔位名稱',
   'entities.transfer.export.nameHint':
     '預設是應用已經為這個條目使用的化名，所以除非你親手輸入，真實的名字不會出去。',
