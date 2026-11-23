@@ -12,6 +12,7 @@ import { chartStyleHandlers } from './context/chart-style-routes.js';
 import { contextHandlers } from './context/routes.js';
 import type { AppContext } from './context.js';
 import { entityHandlers } from './entities/routes.js';
+import { transferImportHandlers } from './entities/transfer/import-routes.js';
 import { transferExportHandlers } from './entities/transfer/routes.js';
 import { ephemerisHandlers } from './ephemeris/status.js';
 import { guideHandlers } from './guides/routes.js';
@@ -60,6 +61,7 @@ export const handlers: Handlers = {
   ...mirrorHandlers,
   ...entityHandlers,
   ...transferExportHandlers,
+  ...transferImportHandlers,
   ...statsHandlers,
   ...contextHandlers,
   ...chartStyleHandlers,

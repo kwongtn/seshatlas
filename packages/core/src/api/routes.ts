@@ -30,6 +30,7 @@ import {
 import { CreateReading, PatchReading, Revision } from '../domain/reading.js';
 import { ChartSettingsInput, Settings, SettingsInput } from '../domain/settings.js';
 import { TransferExportRequest, TransferRelated } from '../domain/transfer.js';
+import { TransferImportBody, TransferImportReport } from '../domain/transfer-import.js';
 import { Id } from '../ids.js';
 import {
   PersonalBlock,
@@ -802,6 +803,23 @@ export const routes = {
     response: Binary,
     responseType: 'binary',
     errors: ['REFERENCE_INVALID', 'PLACEHOLDER_NAME_TAKEN', 'PAYLOAD_TOO_LARGE'],
+  },
+  // ET.2 (ADR-0117): the import half. The literal segment `entity-transfer` cannot clash with `/api/entities/:id`.
+  'POST /api/entity-transfer/import': {
+    summary:
+      'Read a transfer zip (seshatlas/entity-transfer/v1) and plan what an import would do; with dry_run "false" and no blocking issue, write it in one transaction. The default is a dry run that writes nothing. Recorded in the audit log (counts only) when it writes.',
+    ...write,
+    body: TransferImportBody,
+    bodyType: 'multipart',
+    response: TransferImportReport,
+    errors: [
+      'TRANSFER_INVALID',
+      'TRANSFER_BLOCKED',
+      'IMPORT_BUSY',
+      'PAYLOAD_TOO_LARGE',
+      'QUOTA_EXCEEDED',
+      'DISK_LOW',
+    ],
   },
   'POST /api/entities/:id/stories': {
     summary: 'Add a dated story.',

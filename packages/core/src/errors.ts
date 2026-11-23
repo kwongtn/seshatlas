@@ -34,6 +34,7 @@ export const ERRORS = {
     'The entity is the querent or reader of readings; change or purge those readings first.',
   ],
   PSEUDONYM_TAKEN: [409, 'Another entity already uses this pseudonym.'],
+  IMPORT_BUSY: [409, 'Another import is running for this account; wait for it to finish.'],
   OAUTH_REQUEST_CLOSED: [409, 'This authorization request has expired or was already decided.'],
   INTERPRETATION_NOT_PENDING: [409, 'This interpretation is not waiting for review.'],
   PERMISSION_REQUEST_CLOSED: [409, 'This permission request was already granted.'],
@@ -87,6 +88,9 @@ export const ERRORS = {
   PURGE_CONFIRMATION_MISMATCH: [422, 'The confirmation text does not match.'],
   // ET.1: a placeholder name that another entry of the transfer file already has (ADR-0117).
   PLACEHOLDER_NAME_TAKEN: [422, 'Another entry in this file already has this name.'],
+  // ET.2: the import half of an entity transfer (ADR-0117).
+  TRANSFER_INVALID: [422, 'This is not a valid entity transfer file.'],
+  TRANSFER_BLOCKED: [422, 'The import cannot go ahead until the issues the dry run lists are settled.'],
   USERNAME_INVALID: [
     422,
     'A username has 3 to 32 characters: a to z, 0 to 9, dot, dash and underscore.',

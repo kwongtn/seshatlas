@@ -12,6 +12,7 @@ export {
   type PackFiles,
   type PackLimits,
   packFileKind,
+  sniffImage,
 } from './files.js';
 export {
   PACK_ISSUE_CODES,

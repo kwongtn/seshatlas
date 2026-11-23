@@ -74,19 +74,24 @@ const LIMITS: PackLimits = {
   ratioMinBytes: MiB,
 };
 
-const POLICY: ZipPolicy = {
-  limits: LIMITS,
-  // A folder entry holds nothing and is skipped by the reader; a file must have one of the four names.
-  path: (name, shown) =>
-    name.endsWith('/') || ALLOWED.some((re) => re.test(name)) ? name : invalidPath(shown),
-  allow: () => undefined,
-  checkSize(path, size) {
-    const cap = path.startsWith('attachments/')
-      ? TRANSFER_LIMITS.attachment_bytes
-      : TRANSFER_LIMITS.text_bytes;
-    if (size > cap) throw new TransferInvalid('NOT_A_ZIP');
-  },
-};
+/** A policy for one read; `seen.manifest` tells an ordinary entity export (no transfer.yaml) from a damaged transfer file. */
+function policy(seen: { manifest: boolean }): ZipPolicy {
+  return {
+    limits: LIMITS,
+    // A folder entry holds nothing and is skipped by the reader; a file must have one of the four names.
+    path(name, shown) {
+      if (name === 'transfer.yaml') seen.manifest = true;
+      return name.endsWith('/') || ALLOWED.some((re) => re.test(name)) ? name : invalidPath(shown);
+    },
+    allow: () => undefined,
+    checkSize(path, size) {
+      const cap = path.startsWith('attachments/')
+        ? TRANSFER_LIMITS.attachment_bytes
+        : TRANSFER_LIMITS.text_bytes;
+      if (size > cap) throw new TransferInvalid('NOT_A_ZIP');
+    },
+  };
+}
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function text(bytes: Uint8Array, reason: TransferInvalidReason, file?: string): string {
@@ -442,12 +447,19 @@ function checkPhotos(
 
 /** Reads, checks and parses a transfer zip. Throws `TransferInvalid`; nothing is written. */
 export function readTransferZip(bytes: Uint8Array): TransferZip {
+  const seen = { manifest: false };
   let entries: Map<string, Uint8Array>;
   try {
-    entries = readZipEntries(bytes, POLICY);
+    entries = readZipEntries(bytes, policy(seen));
   } catch (e) {
     if (e instanceof TransferInvalid) throw e;
-    if (e instanceof PackReadError) throw new TransferInvalid('NOT_A_ZIP');
+    // only names refused and no transfer.yaml: an ordinary export of one entry, not a damaged transfer file
+    if (e instanceof PackReadError)
+      throw new TransferInvalid(
+        !seen.manifest && e.issues.every((i) => i.code === 'PATH_INVALID')
+          ? 'NO_MANIFEST'
+          : 'NOT_A_ZIP',
+      );
     throw e;
   }
   const rawManifest = entries.get('transfer.yaml');

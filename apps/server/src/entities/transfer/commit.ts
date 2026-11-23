@@ -1,0 +1,348 @@
+// Entity transfer import (ET.2, ADR-0117 section 4.6): the commit. It runs the plan again on the same bytes (the account may
+// have changed since the dry run), refuses a plan with a blocking issue, computes the derived context, copies the photo
+// files, and then writes everything in ONE transaction in the mirror import's order: entries, then their links, then the
+// readings and the rows under them. A file this import copied is removed again when the transaction fails. The audit line
+// holds counts only.
+import { rm } from 'node:fs/promises';
+import {
+  AppError,
+  type ContextSnapshot,
+  newId,
+  type TransferImportCommitted,
+} from '@seshatlas/core';
+import { and, eq } from 'drizzle-orm';
+import { assertDiskRoom, attachmentPath, withFileLock } from '../../attachments/files.js';
+import { chartSource, verifiedEntitySnapshots } from '../../context/charts.js';
+import { freshSnapshots, providerOptions, writeSnapshots } from '../../context/snapshots.js';
+import type { AppContext } from '../../context.js';
+import type { Exec } from '../../db/open.js';
+import {
+  auditEvents,
+  consentRecords,
+  entities,
+  entityAliases,
+  entityLinks,
+  entityStories,
+} from '../../db/schema.js';
+import { exists, writeAtomic } from '../../fs.js';
+import {
+  insertAttachments,
+  insertFollowups,
+  insertInterpretations,
+  insertPredictions,
+  insertReading,
+} from '../../mirror/import.js';
+import { reindexReading } from '../../readings/store.js';
+import { userNow } from '../../time.js';
+import { lunarDateOf } from '../birth.js';
+import { foldName } from '../mentions.js';
+import {
+  allocatePseudonym,
+  type EntityRow,
+  mentionTargets,
+  reindexEntity,
+  reindexReadingsOf,
+} from '../store.js';
+import { type ParsedOptions, type Plan, type PlannedEntity, plan } from './plan.js';
+import { readTransferZip } from './zip-read.js';
+
+/** One lock per photo file, taken in sorted order, so a purge cannot remove a file between its copy and the rows that use it. */
+async function withLocks<T>(shas: readonly string[], fn: () => Promise<T>): Promise<T> {
+  const [first, ...rest] = shas;
+  return first === undefined ? fn() : withFileLock(first, () => withLocks(rest, fn));
+}
+
+/** The next free "Person A" that is no name or alias of this account or of this import (a redaction would swap a name for itself). */
+function freshPseudonym(
+  tx: Exec,
+  userId: string,
+  type: EntityRow['type'],
+  taken: ReadonlySet<string>,
+): string {
+  for (;;) {
+    const label = allocatePseudonym(tx, userId, type);
+    if (!taken.has(foldName(label))) return label;
+  }
+}
+
+function writeAliases(tx: Exec, id: string, aliases: readonly string[]): void {
+  tx.delete(entityAliases).where(eq(entityAliases.entity_id, id)).run();
+  if (aliases.length)
+    tx.insert(entityAliases)
+      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position })))
+      .run();
+}
+
+/** Writes the entries: creates first (links wait until every row exists), then the merges. Returns the ids to re-index. */
+function writeEntities(
+  app: AppContext,
+  tx: Exec,
+  userId: string,
+  planned: readonly PlannedEntity[],
+  now: string,
+  charts: ReadonlyMap<string, ContextSnapshot[]>,
+): { indexed: Set<string>; renamed: Set<string> } {
+  const taken = new Set<string>();
+  for (const t of mentionTargets(tx, userId))
+    for (const n of [t.name, ...t.aliases]) taken.add(foldName(n));
+  for (const p of planned) {
+    if (p.create) for (const n of [p.name, ...p.create.aliases]) taken.add(foldName(n));
+    if (p.merge)
+      for (const n of [p.merge.result.next.name, ...p.merge.result.next.aliases])
+        taken.add(foldName(n));
+  }
+  const indexed = new Set<string>();
+  const renamed = new Set<string>();
+
+  for (const p of planned) {
+    const c = p.create;
+    if (!c || !p.finalId) continue;
+    const e = p.incoming;
+    const id = p.finalId;
+    const pseudonym = freshPseudonym(tx, userId, e.type, taken);
+    tx.insert(entities)
+      .values({
+        id,
+        user_id: userId,
+        type: e.type,
+        name: p.name,
+        name_key: foldName(p.name),
+        relationship: c.relationship,
+        summary: c.summary,
+        pseudonym,
+        pseudonym_key: foldName(pseudonym),
+        privacy_class: c.privacy_class,
+        is_client: c.is_client,
+        consent: null,
+        gender: c.gender,
+        birth: c.birth,
+        birth_lunar: c.birth ? lunarDateOf(c.birth) : null,
+        client: c.client,
+        created_at: e.created_at,
+        updated_at: e.updated_at,
+        deleted_at: null,
+      })
+      .run();
+    writeAliases(tx, id, c.aliases);
+    for (const s of c.stories) tx.insert(entityStories).values(s).run();
+    for (const r of c.consents) tx.insert(consentRecords).values(r).run();
+    indexed.add(id);
+  }
+  for (const p of planned)
+    if (p.create && p.finalId)
+      for (const [position, l] of p.create.links.entries())
+        tx.insert(entityLinks)
+          .values({
+            entity_id: p.finalId,
+            target_id: l.target_id,
+            relation: l.relation,
+            note: l.note,
+            position,
+          })
+          .run();
+
+  for (const p of planned) {
+    if (!p.merge?.result.changed) continue;
+    const { target, result: r } = p.merge;
+    const id = target.id;
+    const set = {
+      ...(r.patch.name !== undefined
+        ? { name: r.patch.name, name_key: foldName(r.patch.name) }
+        : {}),
+      ...(r.patch.relationship !== undefined ? { relationship: r.patch.relationship } : {}),
+      ...(r.patch.summary !== undefined ? { summary: r.patch.summary } : {}),
+      ...(r.patch.gender !== undefined ? { gender: r.patch.gender } : {}),
+      ...(r.patch.birth !== undefined
+        ? { birth: r.patch.birth, birth_lunar: r.patch.birth ? lunarDateOf(r.patch.birth) : null }
+        : {}),
+      ...(r.patch.privacy_class !== undefined ? { privacy_class: r.patch.privacy_class } : {}),
+      updated_at: now,
+    };
+    tx.update(entities)
+      .set(set)
+      .where(and(eq(entities.id, id), eq(entities.user_id, userId)))
+      .run();
+    if (r.aliasesChanged) writeAliases(tx, id, r.next.aliases);
+    for (const s of r.storyAdds)
+      tx.insert(entityStories)
+        .values({ ...s, entity_id: id })
+        .run();
+    for (const s of r.storyEdits)
+      tx.update(entityStories)
+        .set({ date: s.date, text: s.text, tags: s.tags, updated_at: now })
+        .where(and(eq(entityStories.id, s.id), eq(entityStories.entity_id, id)))
+        .run();
+    for (const l of r.linkAdds)
+      tx.insert(entityLinks)
+        .values({
+          entity_id: id,
+          target_id: l.target_id,
+          relation: l.relation,
+          note: l.note,
+          position: l.position,
+        })
+        .run();
+    for (const l of r.linkNotes)
+      tx.update(entityLinks)
+        .set({ note: l.note })
+        .where(
+          and(
+            eq(entityLinks.entity_id, id),
+            eq(entityLinks.target_id, l.target_id),
+            eq(entityLinks.relation, l.relation),
+          ),
+        )
+        .run();
+    indexed.add(id);
+    if (r.patch.name !== undefined || r.aliasesChanged) renamed.add(id);
+  }
+
+  for (const [id, snaps] of charts) writeSnapshots(tx, { type: 'entity', id }, snaps);
+  for (const id of indexed) reindexEntity(tx, id);
+  for (const id of renamed) reindexReadingsOf(app, tx, id);
+  return { indexed, renamed };
+}
+
+/** Writes a plan with no blocking issue. Throws before the first write when a derived value cannot be computed. */
+export async function commitPlan(
+  app: AppContext,
+  userId: string,
+  p: Plan,
+): Promise<TransferImportCommitted> {
+  const { work, report } = p;
+  const now = userNow(app, userId);
+
+  // Derived context first (P3): it awaits, and nothing is written yet.
+  const charts = new Map<string, ContextSnapshot[]>();
+  for (const pe of work.entities) {
+    const subject = pe.create
+      ? { birth: pe.create.birth, gender: pe.create.gender }
+      : pe.merge &&
+          (pe.merge.result.patch.birth !== undefined || pe.merge.result.patch.gender !== undefined)
+        ? { birth: pe.merge.result.next.birth, gender: pe.merge.result.next.gender }
+        : undefined;
+    if (!subject || !pe.finalId) continue;
+    charts.set(
+      pe.finalId,
+      (await verifiedEntitySnapshots(app, chartSource(app, userId), subject, [])).snapshots,
+    );
+  }
+  const context = new Map<string, ContextSnapshot[]>();
+  for (const r of work.readings) {
+    const f = r.front;
+    context.set(
+      f.id,
+      (
+        await freshSnapshots(
+          app,
+          { occurred_at: f.occurred_at, tz: f.tz, location: f.location ?? null },
+          providerOptions(app, userId),
+          [],
+          false,
+          undefined,
+          now,
+        )
+      ).snapshots,
+    );
+  }
+
+  const files = [...work.files.values()].sort((a, b) => (a.sha < b.sha ? -1 : 1));
+  if (files.length) await assertDiskRoom(app);
+  const created: string[] = [];
+  const result = {
+    entities_created: work.entities.filter((e) => e.create).length,
+    entities_merged: work.entities.filter((e) => e.merge).length,
+    readings_imported: work.readings.length,
+    attachments_added: work.attachmentRows,
+  };
+  try {
+    await withLocks([...new Set(files.map((f) => f.sha))], async () => {
+      for (const f of files) {
+        const to = attachmentPath(app, f.sha, f.ext);
+        if (await exists(to)) continue; // content-addressed: an existing file is the same file
+        await writeAtomic(to, f.data);
+        created.push(to);
+      }
+      // Nothing awaits from here to the end of the transaction.
+      app.db.transaction((tx) => {
+        writeEntities(app, tx, userId, work.entities, now, charts);
+        for (const r of work.readings)
+          insertReading(app, tx, userId, r, context.get(r.front.id) ?? []);
+        insertInterpretations(
+          tx,
+          work.readings.flatMap((r) => r.interpretations),
+        );
+        insertPredictions(
+          tx,
+          work.readings.flatMap((r) => r.predictions),
+        );
+        insertFollowups(
+          tx,
+          work.readings.flatMap((r) => r.followups),
+        );
+        insertAttachments(
+          tx,
+          userId,
+          work.readings.flatMap((r) => r.attachments),
+        );
+        for (const r of work.readings) reindexReading(app, tx, r.front.id);
+        tx.insert(auditEvents)
+          .values({
+            id: newId(),
+            user_id: userId,
+            actor: 'user',
+            action: 'entity.transfer_import',
+            target_type: 'entity',
+            target_id: work.rootId,
+            // counts only: never a name, a text or a placeholder name
+            details: {
+              ...result,
+              entities_skipped: work.entities.filter((e) => e.action === 'skip').length,
+              placeholders: work.entities.filter((e) => e.incoming.role === 'placeholder').length,
+              readings_in_file: report.readings.in_zip,
+              already_here: report.readings.already_here,
+              unresolved: report.readings.unresolved,
+              bytes: work.attachmentBytes,
+            },
+            created_at: now,
+          })
+          .run();
+      });
+    });
+  } catch (e) {
+    for (const path of created) await rm(path, { force: true });
+    throw e;
+  }
+  app.log.info(result, 'entity transfer imported');
+  return { root_id: work.rootId, ...result };
+}
+
+/** Reads the zip, plans, and (when `dryRun` is false) writes. The answer is the plan's report in both modes. */
+export async function runImport(
+  app: AppContext,
+  userId: string,
+  bytes: Uint8Array,
+  options: ParsedOptions,
+  dryRun: boolean,
+) {
+  const p = plan(app, userId, readTransferZip(bytes), options, dryRun);
+  if (dryRun) return p.report;
+  if (p.report.blocking)
+    throw new AppError('TRANSFER_BLOCKED', {
+      errors: [
+        ...p.report.issues
+          .filter((i) => i.severity === 'blocking')
+          .map((i) => ({ code: i.code, detail: 'See the dry run.', pointer: '/issues' })),
+        ...p.report.entities.flatMap((e) =>
+          e.issues
+            .filter((i) => i.severity === 'blocking')
+            .map((i) => ({
+              code: i.code,
+              detail: 'See the dry run.',
+              pointer: `/entities/${e.id}`,
+            })),
+        ),
+      ],
+    });
+  return { ...p.report, dry_run: false, committed: await commitPlan(app, userId, p) };
+}

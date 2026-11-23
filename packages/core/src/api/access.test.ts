@@ -127,6 +127,7 @@ const EXPECTED = [
   'own    POST /api/entities/:id/restore',
   'own    POST /api/entities/:id/stories',
   'own    POST /api/entities/:id/transfer/export',
+  'own    POST /api/entity-transfer/import',
   'own    POST /api/followups/:id/restore',
   'own    POST /api/interpretations/:id/accept',
   'own    POST /api/interpretations/:id/predictions',

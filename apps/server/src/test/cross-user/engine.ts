@@ -33,6 +33,8 @@ export interface Attack {
   query?: Record<string, string | string[]>;
   json?: unknown;
   form?: () => FormData;
+  /** Ids the request carries where the engine cannot read them (inside an uploaded file): an echo of one is not a leak. */
+  echo?: string[];
   headers?: Record<string, string>;
 }
 
@@ -142,7 +144,7 @@ export async function send(client: TestClient, key: string, a: Attack): Promise<
     text,
     json,
     contentType: res.headers.get('content-type') ?? '',
-    echoed: `${path}\n${a.json === undefined ? '' : JSON.stringify(a.json)}`,
+    echoed: `${path}\n${a.json === undefined ? '' : JSON.stringify(a.json)}\n${(a.echo ?? []).join('\n')}`,
   };
 }
 

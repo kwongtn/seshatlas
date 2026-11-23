@@ -310,7 +310,7 @@ function letters(n: number): string {
 }
 
 /** Next free "Person A/B/…" for the type; the counter never goes back, so purged ones are not reused. */
-function allocatePseudonym(db: Exec, userId: string, type: EntityRow['type']): string {
+export function allocatePseudonym(db: Exec, userId: string, type: EntityRow['type']): string {
   const at =
     db
       .select({ next: pseudonymCounters.next })

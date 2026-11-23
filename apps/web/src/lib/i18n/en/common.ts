@@ -66,6 +66,11 @@ export default {
   'error.REFERENCE_INVALID': 'Something this refers to no longer exists. Reload and try again.',
   'error.PLACEHOLDER_NAME_TAKEN':
     'Another entry in this file already has that name. Give each placeholder a name of its own.',
+  'error.TRANSFER_INVALID':
+    'This is not a file made by "Export for another instance", or it is damaged. Export the entry again and choose that option.',
+  'error.TRANSFER_BLOCKED':
+    'The import cannot go ahead yet. Settle the points marked in the check, then check again.',
+  'error.IMPORT_BUSY': 'Another import is still running. Wait for it to finish, then try again.',
   'error.READING_NOT_DELETED': 'Move the reading to the trash before deleting it forever.',
   'error.ENTITY_NOT_DELETED': 'Move the entry to the trash before deleting it forever.',
   'error.ENTITY_IN_USE':

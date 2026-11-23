@@ -118,8 +118,8 @@ export type TransferImportEntity = z.infer<typeof TransferImportEntity>;
 
 /** Present only on the answer of a commit (`dry_run: "false"`). */
 export const TransferImportCommitted = z.strictObject({
-  /** The entry the exported root became (or was merged into): where the person goes next. */
-  root_id: Id,
+  /** The entry the exported root became (or was merged into): where the person goes next. Null when the root was skipped. */
+  root_id: Id.nullable(),
   entities_created: z.int().min(0),
   entities_merged: z.int().min(0),
   readings_imported: z.int().min(0),

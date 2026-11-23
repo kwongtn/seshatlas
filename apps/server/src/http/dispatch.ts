@@ -10,6 +10,7 @@ import {
   PROBLEM_CONTENT_TYPE,
   parseRequest,
   type RouteKey,
+  TRANSFER_LIMITS,
 } from '@seshatlas/core';
 import type { Context } from 'hono';
 import { readSession } from '../auth/session.js';
@@ -23,6 +24,8 @@ import { applySecurityHeaders, checkCsrf } from './security.js';
 const MULTIPART_LIMIT: Partial<Record<RouteKey, number>> = {
   'POST /api/readings/:id/attachments': LIMITS.attachment_bytes + 64 * 1024,
   'POST /api/packs/import': LIMITS.pack_zip_bytes + 64 * 1024,
+  // ET.2: the transfer zip is at most 256 MiB (TRANSFER_LIMITS.total_bytes), plus the options and the flag
+  'POST /api/entity-transfer/import': TRANSFER_LIMITS.total_bytes + 256 * 1024,
 };
 
 /** Smaller JSON limits per route. */
