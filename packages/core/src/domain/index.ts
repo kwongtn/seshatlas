@@ -14,4 +14,5 @@ export * from './reading-file.js';
 export * from './records.js';
 export * from './settings.js';
 export * from './trailer.js';
+export * from './transfer.js';
 export * from './wire.js';
