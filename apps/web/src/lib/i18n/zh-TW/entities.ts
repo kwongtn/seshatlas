@@ -258,7 +258,7 @@ export default {
   'entities.left.openReading': '開啟這次占卜',
   'entities.left.download':
     '{readings, plural, other {# 次占卜}}，{attachments, plural, other {# 張照片}}，{size}',
-  'entities.left.exportLink': '下載關於{name}的全部內容（.zip）',
+  'entities.left.exportLink': '下載用於查閱個人資料的完整檔案：{name}（.zip）',
   'entities.left.exportHint':
     '壓縮檔裡有這個條目（YAML 和 Markdown，含故事和同意歷史）、提到它的每一次占卜（包括垃圾桶裡的）以及這些占卜的照片，均按儲存時的原樣，不做遮蔽。每次下載都會列在上面。',
   'entities.exports.title': '匯出時',
@@ -328,4 +328,170 @@ export default {
   'entities.purge.count.readings_unlinked': '{count, plural, other {# 次占卜不再關聯}}',
   'entities.purge.count.rewrittenReadings': '{count, plural, other {# 次占卜已改寫}}',
   'entities.purge.count.rewrittenRevisions': '{count, plural, other {# 個早期修訂已改寫}}',
+  'entities.transfer.export.button': '匯出給另一個例項',
+  'entities.transfer.export.buttonHint':
+    '一個較小的檔案，用來匯入另一個 Seshatlas，或這裡的另一個賬戶：包含這個條目、提到它的占卜和這些占卜的照片。與它相關的其他條目怎麼處理，由你選擇。',
+  'entities.transfer.export.title': '匯出給另一個例項',
+  'entities.transfer.export.lead':
+    '生成一個檔案，另一個 Seshatlas 或這裡的另一個賬戶可以匯入。檔案裡有{name}，以及你在下面選的內容。檔案沒有加密：請像對待日記本身一樣保管它。',
+  'entities.transfer.export.loading': '正在查詢與這個條目相關的條目……',
+  'entities.transfer.export.readings': '包含占卜和照片',
+  'entities.transfer.export.readingsOn':
+    '{readings, plural, other {# 次占卜}}提到這個條目，另有{attachments, plural, other {# 張照片}}。占卜的解讀、預測和後續記錄會一起帶上；早期修訂、匯出記錄和垃圾桶裡的內容不會。',
+  'entities.transfer.export.readingsOff': '檔案裡只有這個條目，以及它關聯的條目。',
+  'entities.transfer.export.relatedTitle': '相關條目',
+  'entities.transfer.export.relatedLead':
+    '為每個相關條目選擇檔案裡放什麼。佔位條目只是一個替身，只有你給它的名字。',
+  'entities.transfer.export.none': '沒有其他條目與這個條目相關，所以不需要再做選擇。',
+  'entities.transfer.export.why':
+    '{why, select, link {由這個條目關聯} querent {作為問卜者} reader {作為占卜者} mentioned {在占卜中被提到} other {相關}}',
+  'entities.transfer.export.trashed': '在垃圾桶',
+  'entities.transfer.export.choiceLegend': '檔案裡怎樣放{name}',
+  'entities.transfer.export.placeholder': '用佔位條目替代',
+  'entities.transfer.export.placeholderHint':
+    '檔案裡只有一個替身：下面這個名字和條目的類型。凡是應用知道的名字和別名，都會換成這個名字。',
+  'entities.transfer.export.bring': '一併帶上',
+  'entities.transfer.export.bringHint':
+    '檔案裡有整個條目：名字、別名、簡介、出生資料、故事、關聯和同意歷史。',
+  'entities.transfer.export.bringClientHint':
+    '這是客戶。檔案裡還會有客戶檔案：備註和轉介來源按原文，聯絡方式則用這臺伺服器的金鑰加密。',
+  'entities.transfer.export.nameLabel': '{name}的佔位名稱',
+  'entities.transfer.export.nameHint':
+    '預設是應用已經為這個條目使用的化名，所以除非你親手輸入，真實的名字不會出去。',
+  'entities.transfer.export.nameRequired': '請給佔位條目起個名字。',
+  'entities.transfer.export.nameTaken':
+    '檔案裡已有另一個條目用了這個名字。請給每個佔位條目起不同的名字。',
+  'entities.transfer.export.noteTitle': '佔位條目不等於匿名',
+  'entities.transfer.export.note':
+    '它只替換應用知道的名字和別名。另一種寫法、沒有存為別名的暱稱、寫在照片裡的名字，或能指向這個人的細節，仍可能留在檔案裡。',
+  'entities.transfer.export.clientWarn':
+    '這個檔案會包含客戶的檔案。請像對待客戶本人的檔案一樣：只發到你本來會發送那份檔案的地方，匯入完成後就刪除它。',
+  'entities.transfer.export.submit': '生成檔案',
+  'entities.transfer.export.making': '正在生成檔案……',
+  'entities.transfer.export.doneTitle': '檔案已生成',
+  'entities.transfer.export.doneBody':
+    '瀏覽器已儲存 {file}。請到另一邊的「人物與事物」裡匯入它。請妥善保管，匯入後就刪除。',
+  'entities.transfer.export.doneSkipped':
+    '{count, plural, other {# 個名字或別名沒能替換，因為別的條目也用了同一個詞。它們可能仍留在檔案裡。}}',
+  'entities.transfer.import.open': '匯入',
+  'entities.transfer.import.title': '匯入條目',
+  'entities.transfer.import.lead':
+    '請選擇用「匯出給另一個例項」生成的檔案。在你看過會發生什麼並按下「匯入」之前，不會寫入任何內容。',
+  'entities.transfer.import.file': '轉移檔案（.zip）',
+  'entities.transfer.import.fileHint':
+    '條目頁上的「下載關於它的全部內容」是用於查閱個人資料的，不能匯入。',
+  'entities.transfer.import.checking': '正在檢查檔案……',
+  'entities.transfer.import.checkAgain': '重新檢查',
+  'entities.transfer.import.another': '換一個檔案',
+  'entities.transfer.import.reportLead':
+    '檔案裡有 {count, plural, other {# 個條目}}。下面是匯入會做的事。目前還沒有寫入任何內容。',
+  'entities.transfer.import.blocking': '有些問題必須先解決才能匯入。它們標著「必須處理」。',
+  'entities.transfer.import.stale': '你改了選擇。請先重新檢查，看看會發生什麼，再匯入。',
+  'entities.transfer.import.needTarget': '請先選好要合併到哪個條目，再重新檢查。',
+  'entities.transfer.import.changed':
+    '準備匯入期間有內容發生了變化，或者還有問題沒解決。沒有匯入任何內容。請重新檢查，然後再匯入。',
+  'entities.transfer.import.again': '仍然再次匯入這個檔案',
+  'entities.transfer.import.importing': '正在匯入……',
+  'entities.transfer.import.entries': '檔案裡的條目',
+  'entities.transfer.import.role':
+    '{role, select, root {被匯出的條目} bring {一併帶上的條目} placeholder {佔位條目} other {{role}}}',
+  'entities.transfer.import.action': '怎樣處理{name}',
+  'entities.transfer.import.action.create': '新建',
+  'entities.transfer.import.action.create_new_id': '用新 ID 新建',
+  'entities.transfer.import.action.merge': '合併到……',
+  'entities.transfer.import.action.skip': '跳過',
+  'entities.transfer.import.actionHelp':
+    '{action, select, create {用這個條目新建一個條目。} create_new_id {新建一個條目，使用它自己的新 ID。} merge {把兩者合在一起。你已有的內容不會被刪除。} skip {這個條目的任何內容都不匯入。需要它作為問卜者或占卜者的占卜也不會匯入。} other {}}',
+  'entities.transfer.import.mergePick': '把{name}合併到',
+  'entities.transfer.import.mergePickHint': '按名字或別名搜尋你的條目。垃圾桶裡的條目不會列出。',
+  'entities.transfer.import.mergeInto': '將合併到{name}。',
+  'entities.transfer.import.mergeTarget': '請選擇要合併到的條目。',
+  'entities.transfer.import.prefer': '兩邊不一致時',
+  'entities.transfer.import.preferMine': '保留我的',
+  'entities.transfer.import.preferTheirs': '採用檔案裡的',
+  'entities.transfer.import.preferHelp':
+    '無論怎麼選，只有一邊有的內容都會補上：別名、故事和關聯。這裡決定的是兩邊不一致的單個值，比如簡介。',
+  'entities.transfer.import.candidates': '你已有的同名或同別名條目',
+  'entities.transfer.import.mergeThis': '合併到這個條目',
+  'entities.transfer.import.mergeThisNamed': '合併到{name}',
+  'entities.transfer.import.rename': '這個條目的新名字',
+  'entities.transfer.import.renameHint': '請選一個不是你其他條目化名的名字。',
+  'entities.transfer.import.diffs': '不一致的地方',
+  'entities.transfer.import.diffField':
+    '{field, select, name {名字} relationship {關係} summary {簡介} gender {性別} birth {出生} privacy_class {隱私} other {{field}}}',
+  'entities.transfer.import.mine': '我的',
+  'entities.transfer.import.theirs': '檔案裡的',
+  'entities.transfer.import.empty': '（空）',
+  'entities.transfer.import.adds':
+    '將補充 {stories, plural, other {# 個故事}}、{aliases, plural, other {# 個別名}}和 {links, plural, other {# 條關聯}}。',
+  'entities.transfer.import.totals': '占卜和照片',
+  'entities.transfer.import.totalsNone': '檔案裡沒有占卜。',
+  'entities.transfer.import.totalsToImport': '{count, plural, other {將匯入 # 次占卜。}}',
+  'entities.transfer.import.totalsHere':
+    '{count, plural, other {# 次占卜已經在這裡，不會重複匯入。}}',
+  'entities.transfer.import.totalsLeftOut':
+    '{count, plural, other {# 次占卜不會匯入，因為它們的問卜者或占卜者被跳過了。}}',
+  'entities.transfer.import.totalsPhotos': '將新增 {count, plural, other {# 張照片}}（{size}）。',
+  'entities.transfer.import.totalsStatus': '解讀保持原來的狀態：應用寫的文字在你接受之前仍是待定。',
+  'entities.transfer.import.severity':
+    '{severity, select, info {說明} warning {提醒} blocking {必須處理} other {{severity}}}',
+  'entities.transfer.import.issues': '關於這個檔案',
+  'entities.transfer.import.issue.unknown': '檔案裡有需要你留意的地方（代碼 {code}）。',
+  'entities.transfer.import.issue.ID_EXISTS_HERE':
+    '這個條目已經在你的日記裡。預設會合併到你已有的那個，兩邊不一致時保留你的內容。',
+  'entities.transfer.import.issue.NAME_MATCH_OTHER':
+    '你已有名字或別名相同的條目。如果是同一個人或事物，請合併到它。',
+  'entities.transfer.import.issue.NAME_IS_PSEUDONYM':
+    '檔案裡的名字是你另一個條目的化名，兩者會被混淆。請給這個條目換一個名字。',
+  'entities.transfer.import.issue.NAME_IS_PSEUDONYM.alias':
+    '{count, plural, other {# 個別名沒有匯入，因為它們是你其他條目的化名。}}',
+  'entities.transfer.import.issue.TYPE_MISMATCH':
+    '你選的條目類型不同。請另選一個，或把這個條目新建。',
+  'entities.transfer.import.issue.TARGET_TRASHED': '你選的條目在垃圾桶裡。請先恢復它，或另選一個。',
+  'entities.transfer.import.issue.TARGET_UNKNOWN': '你選的條目在這裡不存在。請另選一個。',
+  'entities.transfer.import.issue.DECISION_UNKNOWN':
+    '有一項選擇指向了檔案裡沒有的條目。請關閉這個視窗，重新選擇檔案。',
+  'entities.transfer.import.issue.PURGED_HERE':
+    '這個 ID 的條目之前已從你的日記裡永久刪除。它會以新 ID 重新新建。',
+  'entities.transfer.import.issue.PLACEHOLDER_STUB':
+    '這是匯出的那一邊起了名字的替身，只有名字和類型。真正的條目可能已經在這裡。如果是，請選「合併到……」並選中它。',
+  'entities.transfer.import.issue.CONSENT_RESET':
+    '把內容分享給模型的同意會重置為「未記錄」，需要重新徵得。同意歷史會一併帶過來。',
+  'entities.transfer.import.issue.CLIENT_NOT_MERGED':
+    '檔案裡這是客戶，但你要合併到的條目不是。客戶檔案不會複製過去。',
+  'entities.transfer.import.issue.CLIENT_NOT_IMPORTED':
+    '檔案裡這是客戶，但這裡沒有開啟專業模式。它會作為普通的私人條目匯入，不帶客戶檔案。',
+  'entities.transfer.import.issue.CONTACT_NOT_IMPORTED':
+    '客戶的聯絡方式是用這臺伺服器沒有的金鑰加密的，所以沒有匯入。客戶檔案的其餘部分會匯入。',
+  'entities.transfer.import.issue.ALIASES_TRUNCATED':
+    '{count, plural, other {# 個別名沒有匯入，因為一個條目最多有 50 個別名。}}',
+  'entities.transfer.import.issue.LINKS_DROPPED':
+    '{count, plural, other {# 條關聯沒有匯入，因為它們指向的條目不會匯入。}}',
+  'entities.transfer.import.issue.MENTIONS_DROPPED':
+    '{count, plural, other {占卜裡的 # 處提及沒有匯入，因為被提到的條目被跳過了。}}',
+  'entities.transfer.import.issue.PACK_MISSING':
+    '{count, plural, other {# 次占卜用的牌組或牌陣這裡還沒有安裝。它們會按原樣匯入，安裝對應的包之後才能完整顯示。}}',
+  'entities.transfer.import.issue.QUOTA_EXCEEDED':
+    '檔案裡的照片會讓你超出儲存上限。請先騰出一些空間。',
+  'entities.transfer.import.issue.ALREADY_IMPORTED':
+    '這個檔案之前匯入過（{at}）。再匯入一次，可能會把同樣的條目再加一遍。',
+  'entities.transfer.import.invalid.NOT_A_ZIP': '這不是應用能讀取的 zip，或者超出了大小限制。',
+  'entities.transfer.import.invalid.NO_MANIFEST':
+    '這個 zip 不是用「匯出給另一個例項」生成的。請用這個選項重新匯出條目；用於查閱個人資料的下載不能匯入。',
+  'entities.transfer.import.invalid.MANIFEST':
+    '裡面的檔案清單與實際的檔案對不上。這個 zip 可能已損壞或被改動過。',
+  'entities.transfer.import.invalid.FILE': '裡面有檔案的格式不對。這個 zip 可能已損壞或被改動過。',
+  'entities.transfer.import.invalid.MISMATCH':
+    '裡面的檔案彼此不一致。這個 zip 可能已損壞或被改動過。',
+  'entities.transfer.import.invalid.REFERENCE':
+    '檔案裡有一次占卜提到的條目不在檔案裡。請重新匯出這個條目。',
+  'entities.transfer.import.invalid.ATTACHMENT':
+    '檔案裡有一張照片與它的記錄對不上。這個 zip 可能已損壞。',
+  'entities.transfer.import.doneTitle': '匯入完成',
+  'entities.transfer.import.doneCreated': '{count, plural, other {新建了 # 個條目}}',
+  'entities.transfer.import.doneMerged': '{count, plural, other {# 個條目已合併到你已有的條目}}',
+  'entities.transfer.import.doneReadings': '{count, plural, other {匯入了 # 次占卜}}',
+  'entities.transfer.import.donePhotos': '{count, plural, other {添加了 # 張照片}}',
+  'entities.transfer.import.openRoot': '開啟匯入的條目',
+  'entities.transfer.import.rootSkipped': '被匯出的條目本身被跳過了，所以沒有可開啟的條目。',
 } satisfies Record<string, string>;

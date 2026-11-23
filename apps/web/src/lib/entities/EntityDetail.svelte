@@ -33,6 +33,7 @@
   import ClientFacts from './ClientFacts.svelte';
   import ConsentBadge from './ConsentBadge.svelte';
   import EntityPurgeDialog from './EntityPurgeDialog.svelte';
+  import EntityTransferExportDialog from './EntityTransferExportDialog.svelte';
   import ExportsCard from './ExportsCard.svelte';
   import { formatBytes, professionalOn } from './entity.js';
   import RelatedLinks from './RelatedLinks.svelte';
@@ -148,6 +149,7 @@
   }
 
   let purgeOpen = $state(false);
+  let transferOpen = $state(false);
   let gone = false;
 </script>
 
@@ -345,7 +347,13 @@
         </a>
         <p class="meta">{t('entities.left.exportHint')}</p>
       </div>
+      <div class="export">
+        <Button icon="upload" onclick={() => (transferOpen = true)}>{t('entities.transfer.export.button')}</Button>
+        <p class="meta">{t('entities.transfer.export.buttonHint')}</p>
+      </div>
     </section>
+
+    <EntityTransferExportDialog bind:open={transferOpen} {id} name={entity.name} client={entity.is_client} />
 
     <EntityPurgeDialog
       bind:open={purgeOpen}
@@ -513,6 +521,10 @@
     border-bottom: 1px solid var(--c-line);
   }
   .export {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
     margin-top: var(--sp-4);
     padding: var(--sp-3) var(--sp-4);
     border-radius: var(--r-md);

@@ -288,7 +288,7 @@ export default {
   'entities.left.openReading': 'Open the reading',
   'entities.left.download':
     '{readings, plural, one {# reading} other {# readings}}, {attachments, plural, one {# photo} other {# photos}}, {size}',
-  'entities.left.exportLink': 'Download everything about {name} (.zip)',
+  'entities.left.exportLink': 'Download the full subject-access file for {name} (.zip)',
   'entities.left.exportHint':
     'The zip holds the entry (YAML and Markdown, with its stories and consent history), every reading that names it, including those in the trash, and their photos, as stored and without redaction. Each download is listed above.',
 
@@ -379,4 +379,193 @@ export default {
     '{count, plural, one {# reading rewritten} other {# readings rewritten}}',
   'entities.purge.count.rewrittenRevisions':
     '{count, plural, one {# earlier revision rewritten} other {# earlier revisions rewritten}}',
+
+  // Moving one entry to another instance or account (ET, ADR-0117): the export dialog, on the entry page
+  'entities.transfer.export.button': 'Export for another instance',
+  'entities.transfer.export.buttonHint':
+    'A smaller file made to be imported into another Seshatlas, or into another account on this one: this entry, the readings it is in and their photos. You choose what happens to the other entries connected to it.',
+  'entities.transfer.export.title': 'Export for another instance',
+  'entities.transfer.export.lead':
+    'Makes a file that another Seshatlas, or another account here, can import. It holds {name} and what you choose below. The file is not encrypted: keep it as private as the diary itself.',
+  'entities.transfer.export.loading': 'Looking for the entries connected to this one…',
+  'entities.transfer.export.readings': 'Include readings and photos',
+  'entities.transfer.export.readingsOn':
+    '{readings, plural, one {# reading names this entry} other {# readings name this entry}}, with {attachments, plural, one {# photo} other {# photos}}. Interpretations, predictions and follow-ups go with them. Earlier revisions, export records and the trash do not.',
+  'entities.transfer.export.readingsOff':
+    'Only the entry and the entries it links to are in the file.',
+  'entities.transfer.export.relatedTitle': 'Connected entries',
+  'entities.transfer.export.relatedLead':
+    'Choose, for each connected entry, what goes in the file. A placeholder is a stand-in with only the name you give it.',
+  'entities.transfer.export.none':
+    'No other entry is connected to this one, so nothing else needs a choice.',
+  'entities.transfer.export.why':
+    '{why, select, link {Linked from this entry} querent {Asked a reading} reader {Read a reading} mentioned {Mentioned in a reading} other {Connected}}',
+  'entities.transfer.export.trashed': 'In the trash',
+  'entities.transfer.export.choiceLegend': 'What goes in the file for {name}',
+  'entities.transfer.export.placeholder': 'Replace with a placeholder',
+  'entities.transfer.export.placeholderHint':
+    'The file holds only a stand-in with the name below and the kind of entry. Its name and aliases are replaced where the app knows them.',
+  'entities.transfer.export.bring': 'Bring along',
+  'entities.transfer.export.bringHint':
+    'The file holds the whole entry: name, aliases, summary, birth data, stories, links and consent history.',
+  'entities.transfer.export.bringClientHint':
+    'A client. The file would also hold the client record: notes and referral source as written, and contact details encrypted with this server’s key.',
+  'entities.transfer.export.nameLabel': 'Placeholder name for {name}',
+  'entities.transfer.export.nameHint':
+    'Starts as the pseudonym this app already uses for the entry, so nothing real leaves unless you type it.',
+  'entities.transfer.export.nameRequired': 'Give the placeholder a name.',
+  'entities.transfer.export.nameTaken':
+    'Another entry in this file already has this name. Give each placeholder a name of its own.',
+  'entities.transfer.export.noteTitle': 'A placeholder is not anonymisation',
+  'entities.transfer.export.note':
+    'It replaces the names and aliases this app knows. A different spelling, a nickname that is not saved as an alias, a name written inside a photo or a detail that points to the person can still be in the file.',
+  'entities.transfer.export.clientWarn':
+    'This file would hold a client’s record. Treat it as you would the client’s own file: send it only where you would send that record, and delete it once it has been imported.',
+  'entities.transfer.export.submit': 'Make the file',
+  'entities.transfer.export.making': 'Making the file…',
+  'entities.transfer.export.doneTitle': 'The file was made',
+  'entities.transfer.export.doneBody':
+    'Your browser saved {file}. Import it from People and things on the other side. Keep it private, and delete it when it has been imported.',
+  'entities.transfer.export.doneSkipped':
+    '{count, plural, one {# name or alias could not be replaced, because another entry uses the same word. It may still appear in the file.} other {# names or aliases could not be replaced, because other entries use the same words. They may still appear in the file.}}',
+
+  // The import dialog, opened from People and things
+  'entities.transfer.import.open': 'Import',
+  'entities.transfer.import.title': 'Import an entry',
+  'entities.transfer.import.lead':
+    'Choose a file made with “Export for another instance”. Nothing is written until you have seen what would happen and press Import.',
+  'entities.transfer.import.file': 'Transfer file (.zip)',
+  'entities.transfer.import.fileHint':
+    'The “everything about this entry” download from an entry page is for subject access and cannot be imported.',
+  'entities.transfer.import.checking': 'Checking the file…',
+  'entities.transfer.import.checkAgain': 'Check again',
+  'entities.transfer.import.another': 'Choose another file',
+  'entities.transfer.import.reportLead':
+    '{count, plural, one {# entry} other {# entries}} in the file. This is what an import would do. Nothing has been written yet.',
+  'entities.transfer.import.blocking':
+    'Some points must be settled before you can import. They are marked “Must settle”.',
+  'entities.transfer.import.stale':
+    'You changed a choice. Check again to see what it would do before you import.',
+  'entities.transfer.import.needTarget': 'Choose the entry to merge into before you check again.',
+  'entities.transfer.import.changed':
+    'Something changed while the import was being prepared, or a point is still open. Nothing was imported. Check again, then import.',
+  'entities.transfer.import.again': 'Import this file again anyway',
+  'entities.transfer.import.importing': 'Importing…',
+  'entities.transfer.import.entries': 'Entries in the file',
+  'entities.transfer.import.role':
+    '{role, select, root {The exported entry} bring {Brought along} placeholder {Placeholder} other {{role}}}',
+  'entities.transfer.import.action': 'What to do with {name}',
+  'entities.transfer.import.action.create': 'Create',
+  'entities.transfer.import.action.create_new_id': 'Create with a new id',
+  'entities.transfer.import.action.merge': 'Merge into…',
+  'entities.transfer.import.action.skip': 'Skip',
+  'entities.transfer.import.actionHelp':
+    '{action, select, create {A new entry is made from this one.} create_new_id {A new entry is made, with an id of its own.} merge {The two are joined. Nothing of yours is removed.} skip {Nothing of this entry is imported. Readings that need it as their querent or reader are not imported either.} other {}}',
+  'entities.transfer.import.mergePick': 'Merge {name} into',
+  'entities.transfer.import.mergePickHint':
+    'Search your entries by name or alias. Entries in the trash are not offered.',
+  'entities.transfer.import.mergeInto': 'Merges into {name}.',
+  'entities.transfer.import.mergeTarget': 'Choose an entry to merge into.',
+  'entities.transfer.import.prefer': 'When they differ',
+  'entities.transfer.import.preferMine': 'Keep mine',
+  'entities.transfer.import.preferTheirs': 'Take theirs',
+  'entities.transfer.import.preferHelp':
+    'Either way, what is only on one side is added: aliases, stories and links. This decides the single values that differ, such as the summary.',
+  'entities.transfer.import.candidates': 'Entries of yours with the same name or alias',
+  'entities.transfer.import.mergeThis': 'Merge into this',
+  'entities.transfer.import.mergeThisNamed': 'Merge into {name}',
+  'entities.transfer.import.rename': 'New name for this entry',
+  'entities.transfer.import.renameHint':
+    'Choose a name that is not the pseudonym of another of your entries.',
+  'entities.transfer.import.diffs': 'Where they differ',
+  'entities.transfer.import.diffField':
+    '{field, select, name {Name} relationship {Relationship} summary {Summary} gender {Gender} birth {Birth} privacy_class {Privacy} other {{field}}}',
+  'entities.transfer.import.mine': 'Mine',
+  'entities.transfer.import.theirs': 'In the file',
+  'entities.transfer.import.empty': '(empty)',
+  'entities.transfer.import.adds':
+    'Adds {stories, plural, one {# story} other {# stories}}, {aliases, plural, one {# alias} other {# aliases}} and {links, plural, one {# link} other {# links}}.',
+  'entities.transfer.import.totals': 'Readings and photos',
+  'entities.transfer.import.totalsNone': 'The file holds no readings.',
+  'entities.transfer.import.totalsToImport':
+    '{count, plural, one {# reading will be imported.} other {# readings will be imported.}}',
+  'entities.transfer.import.totalsHere':
+    '{count, plural, one {# reading is already here and is not imported again.} other {# readings are already here and are not imported again.}}',
+  'entities.transfer.import.totalsLeftOut':
+    '{count, plural, one {# reading is left out, because its querent or reader is skipped.} other {# readings are left out, because their querent or reader is skipped.}}',
+  'entities.transfer.import.totalsPhotos':
+    '{count, plural, one {# photo} other {# photos}} ({size}) will be added.',
+  'entities.transfer.import.totalsStatus':
+    'An interpretation keeps its status: text from an app stays pending until you accept it.',
+  'entities.transfer.import.severity':
+    '{severity, select, info {Note} warning {Warning} blocking {Must settle} other {{severity}}}',
+  'entities.transfer.import.issues': 'About the file',
+  'entities.transfer.import.issue.unknown':
+    'Something in this file needs your attention (code {code}).',
+  'entities.transfer.import.issue.ID_EXISTS_HERE':
+    'This entry is already in your journal. By default it is merged into the one you have, keeping your values where they differ.',
+  'entities.transfer.import.issue.NAME_MATCH_OTHER':
+    'You have an entry with the same name or alias. If it is the same person or thing, merge into it.',
+  'entities.transfer.import.issue.NAME_IS_PSEUDONYM':
+    'The name in the file is the pseudonym of another of your entries, so the two would be confused. Give this entry another name.',
+  'entities.transfer.import.issue.NAME_IS_PSEUDONYM.alias':
+    '{count, plural, one {# alias was left out, because it is the pseudonym of another of your entries.} other {# aliases were left out, because they are pseudonyms of other entries of yours.}}',
+  'entities.transfer.import.issue.TYPE_MISMATCH':
+    'The entry you chose is a different kind of entry. Choose another, or create this one as new.',
+  'entities.transfer.import.issue.TARGET_TRASHED':
+    'The entry you chose is in the trash. Restore it first, or choose another.',
+  'entities.transfer.import.issue.TARGET_UNKNOWN':
+    'The entry you chose does not exist here. Choose another.',
+  'entities.transfer.import.issue.DECISION_UNKNOWN':
+    'A choice names an entry that is not in this file. Close this window and choose the file again.',
+  'entities.transfer.import.issue.PURGED_HERE':
+    'An entry with this id was deleted forever from your journal earlier. It is created again as a new entry with a new id.',
+  'entities.transfer.import.issue.PLACEHOLDER_STUB':
+    'This is a stand-in that the exporting side named: it holds only a name and a kind. The real entry may already be here. If it is, choose Merge into and pick it.',
+  'entities.transfer.import.issue.CONSENT_RESET':
+    'Consent for sharing with a model starts as “not recorded” and has to be asked for again. The consent history comes along.',
+  'entities.transfer.import.issue.CLIENT_NOT_MERGED':
+    'This is a client in the file, but the entry you merge into is not. The client record is not copied.',
+  'entities.transfer.import.issue.CLIENT_NOT_IMPORTED':
+    'This is a client in the file, but professional mode is off here. It is imported as an ordinary private entry, without the client record.',
+  'entities.transfer.import.issue.CONTACT_NOT_IMPORTED':
+    'The client’s contact details are encrypted with a key this server does not have, so they are left out. The rest of the client record is imported.',
+  'entities.transfer.import.issue.ALIASES_TRUNCATED':
+    '{count, plural, one {# alias was left out, because an entry holds at most 50.} other {# aliases were left out, because an entry holds at most 50.}}',
+  'entities.transfer.import.issue.LINKS_DROPPED':
+    '{count, plural, one {# link was left out, because the entry it points to is not imported.} other {# links were left out, because the entries they point to are not imported.}}',
+  'entities.transfer.import.issue.MENTIONS_DROPPED':
+    '{count, plural, one {# mention in a reading was dropped, because the entry it names is skipped.} other {# mentions in readings were dropped, because the entries they name are skipped.}}',
+  'entities.transfer.import.issue.PACK_MISSING':
+    '{count, plural, one {# reading uses a deck or spread that is not installed here. It is imported as written and shows fully once the pack is installed.} other {# readings use a deck or spread that is not installed here. They are imported as written and show fully once the pack is installed.}}',
+  'entities.transfer.import.issue.QUOTA_EXCEEDED':
+    'The photos in this file would take you over your storage limit. Free some space first.',
+  'entities.transfer.import.issue.ALREADY_IMPORTED':
+    'This same file was imported before ({at}). Importing it again may add the same entries a second time.',
+  'entities.transfer.import.invalid.NOT_A_ZIP':
+    'This is not a zip this app can read, or it is larger than the limits allow.',
+  'entities.transfer.import.invalid.NO_MANIFEST':
+    'This zip was not made by “Export for another instance”. Export the entry again with that option; the subject-access download cannot be imported.',
+  'entities.transfer.import.invalid.MANIFEST':
+    'The list of files inside does not match the files that are there. The zip may be damaged or edited.',
+  'entities.transfer.import.invalid.FILE':
+    'A file inside is not in the expected format. The zip may be damaged or edited.',
+  'entities.transfer.import.invalid.MISMATCH':
+    'The files inside do not agree with each other. The zip may be damaged or edited.',
+  'entities.transfer.import.invalid.REFERENCE':
+    'A reading in the file names an entry that is not in the file. Export the entry again.',
+  'entities.transfer.import.invalid.ATTACHMENT':
+    'A photo in the file does not match its record. The zip may be damaged.',
+  'entities.transfer.import.doneTitle': 'Import finished',
+  'entities.transfer.import.doneCreated':
+    '{count, plural, one {# entry created} other {# entries created}}',
+  'entities.transfer.import.doneMerged':
+    '{count, plural, one {# entry merged into one of yours} other {# entries merged into yours}}',
+  'entities.transfer.import.doneReadings':
+    '{count, plural, one {# reading imported} other {# readings imported}}',
+  'entities.transfer.import.donePhotos':
+    '{count, plural, one {# photo added} other {# photos added}}',
+  'entities.transfer.import.openRoot': 'Open the imported entry',
+  'entities.transfer.import.rootSkipped':
+    'The exported entry itself was skipped, so there is no entry to open.',
 };

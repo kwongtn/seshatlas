@@ -15,7 +15,9 @@ test.describe('the per-entity zip (E1)', () => {
     await openApp(page, `/entities/${alex.id}`);
     await expect(page.getByText(/This entry is in the trash/)).toBeVisible();
 
-    const link = page.getByRole('link', { name: 'Download everything about Alex Tan (.zip)' });
+    const link = page.getByRole('link', {
+      name: 'Download the full subject-access file for Alex Tan (.zip)',
+    });
     await expect(link).toBeVisible();
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
     expect(download.suggestedFilename()).toMatch(/^seshatlas-entity-[0-9a-z]+\.zip$/);

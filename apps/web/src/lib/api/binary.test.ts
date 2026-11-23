@@ -3,7 +3,7 @@
 import { AppError } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loggedIn } from '../../test/fixtures.js';
-import { isBusy, postChartFile } from './binary.js';
+import { isBusy, postChartFile, postTransferFile, saveFile } from './binary.js';
 import { session } from './client.svelte.js';
 
 const BODY = { chart: 'western', format: 'svg', theme: 'light', header: 'minimal' } as const;
@@ -129,5 +129,81 @@ describe('postChartFile', () => {
     await expect(postChartFile('e1', BODY, ctl.signal)).rejects.toMatchObject({
       name: 'AbortError',
     });
+  });
+});
+
+describe('postTransferFile', () => {
+  const zip = (skipped: string | null, type = 'application/zip') =>
+    new Response(new Uint8Array([0x50, 0x4b, 3, 4]), {
+      headers: {
+        'content-type': type,
+        'content-disposition': 'attachment; filename="seshatlas-transfer-a1b2c3.zip"',
+        ...(skipped === null ? {} : { 'x-seshatlas-scrub-skipped': skipped }),
+      },
+    });
+
+  it('posts the choices as JSON and answers the zip, its file name and the skipped-term count', async () => {
+    const fetch = vi.fn(async () => zip('2'));
+    vi.stubGlobal('fetch', fetch);
+    const body = { include_readings: true, related: {} };
+    const file = await postTransferFile('e1', body);
+    expect(file).toMatchObject({ filename: 'seshatlas-transfer-a1b2c3.zip', skipped: 2 });
+    expect(file.blob.size).toBe(4);
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/entities/e1/transfer/export');
+    expect(init.method).toBe('POST');
+    expect(new Headers(init.headers).get('x-csrf-token')).toBe(loggedIn.csrf_token);
+    expect(JSON.parse(init.body as string)).toEqual(body);
+  });
+
+  it('counts nothing skipped when the header is absent or not a count, and refuses a file that is not a zip', async () => {
+    for (const value of [null, '0', 'x', '-1']) {
+      vi.stubGlobal('fetch', async () => zip(value));
+      expect(
+        (await postTransferFile('e1', { include_readings: true })).skipped,
+        String(value),
+      ).toBe(0);
+    }
+    vi.stubGlobal('fetch', async () => zip('1', 'text/html'));
+    await expect(postTransferFile('e1', { include_readings: true })).rejects.toMatchObject({
+      code: 'RESPONSE_INVALID',
+    });
+  });
+
+  it('keeps the problem of a refusal, with the pointer of the field it names', async () => {
+    vi.stubGlobal(
+      'fetch',
+      async () =>
+        new Response(
+          JSON.stringify(
+            new AppError('PLACEHOLDER_NAME_TAKEN', {
+              errors: [
+                { code: 'PLACEHOLDER_NAME_TAKEN', detail: 'd', pointer: '/body/related/x/name' },
+              ],
+            }).toProblem(),
+          ),
+          { status: 422, headers: { 'content-type': 'application/problem+json' } },
+        ),
+    );
+    const e = await postTransferFile('e1', { include_readings: true }).catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: 'PLACEHOLDER_NAME_TAKEN' });
+    expect((e as AppError).errors[0]?.pointer).toBe('/body/related/x/name');
+  });
+});
+
+describe('saveFile', () => {
+  it('clicks a download link for the blob, under the plain name or the fallback', () => {
+    const create = vi.fn(() => 'blob:x');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() }));
+    const clicked: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this.download);
+    });
+    expect(saveFile({ blob: new Blob(['x']), filename: 'a.zip' }, 'b.zip')).toBe('a.zip');
+    expect(saveFile({ blob: new Blob(['x']), filename: null }, 'b.zip')).toBe('b.zip');
+    expect(clicked).toEqual(['a.zip', 'b.zip']);
+    expect(create).toHaveBeenCalledTimes(2);
   });
 });

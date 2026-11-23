@@ -203,7 +203,7 @@ describe('EntityDetail', () => {
     );
     expect(within(left).getByText('3 readings, 1 photo, 24 kB')).toBeInTheDocument();
     const download = within(left).getByRole('link', {
-      name: 'Download everything about Alex Tan (.zip)',
+      name: 'Download the full subject-access file for Alex Tan (.zip)',
     });
     expect(download).toHaveAttribute('href', `/api/entities/${ID}/export`);
     expect(download).toHaveAttribute('download');
@@ -444,10 +444,31 @@ describe('EntityDetail', () => {
     render(EntityDetail, { id: ID });
     expect(await screen.findByText(/This entry is in the trash/)).toBeInTheDocument();
     const download = screen.getByRole('link', {
-      name: 'Download everything about Alex Tan (.zip)',
+      name: 'Download the full subject-access file for Alex Tan (.zip)',
     });
     expect(download).toHaveAttribute('href', `/api/entities/${ID}/export`);
     expect(download).toHaveAttribute('download');
+  });
+
+  it('offers the transfer export beside the subject-access file, for a live entry and one in the trash', async () => {
+    const user = userEvent.setup();
+    for (const deleted_at of [null, AT]) {
+      api(() => entityDetail(entityView({ deleted_at })), {
+        'GET /api/entities/:id/transfer/related': () => ({
+          entities: [],
+          readings: 0,
+          attachments: 0,
+        }),
+      });
+      const { unmount } = render(EntityDetail, { id: ID });
+      const button = await screen.findByRole('button', { name: 'Export for another instance' });
+      await user.click(button);
+      const dialog = await screen.findByRole('dialog', { name: 'Export for another instance' });
+      expect(await within(dialog).findByText(/nothing else needs a choice/)).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+      expect(button).toHaveFocus();
+      unmount();
+    }
   });
 
   it('purges after a choice, shows the dry-run counts, reports what was done and leaves the page', async () => {
