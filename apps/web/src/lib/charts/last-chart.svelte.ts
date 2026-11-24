@@ -1,12 +1,12 @@
 // The chart this viewer looked at last (a tab of the Charts section), remembered on this device. The person-page card draws
 // that one; "Open charts" selects it; the Charts section opens on it. Storage can be blocked: then nothing is remembered.
-import type { ChartState } from '@seshatlas/core';
+import { CHART_PROVIDER_IDS, type ChartState } from '@seshatlas/core';
 import { readStored, writeStored } from './figure.js';
 
 export type Provider = ChartState['provider_id'];
 const KEY = 'seshatlas.charts.last';
-const known = (v: string | null): v is Provider =>
-  v === 'ziwei' || v === 'bazi' || v === 'western-astrology';
+export const known = (v: string | null): v is Provider =>
+  (CHART_PROVIDER_IDS as readonly (string | null)[]).includes(v);
 
 export const lastChart = $state<{ provider: Provider | null }>({ provider: null });
 

@@ -4,13 +4,18 @@
 // gate and writes the ExportRecord (ADR-0050); this file only decides what the page offers.
 import type { EntityConsentState } from '@seshatlas/core';
 import type { MessageKey } from '../i18n/index.svelte.js';
+import type { ChartProvider } from './language.js';
 
-/** The name of each chart provider, as the tabs and the "what left" list show it. */
-export const CHART_TAB: Record<string, MessageKey> = {
+/** The name of each chart provider, as the tabs and the "what left" list show it. A new id without a label does not compile. */
+export const CHART_TAB: Record<ChartProvider, MessageKey> = {
   ziwei: 'charts.tab.ziwei',
   bazi: 'charts.tab.bazi',
   'western-astrology': 'charts.tab.western',
 };
+
+/** The tab name of an id read from stored data (a record may name an id this version does not know): the section title then. */
+export const chartTabKey = (id: string): MessageKey =>
+  Object.hasOwn(CHART_TAB, id) ? CHART_TAB[id as ChartProvider] : 'charts.title';
 
 export type CopyGate = 'ok' | 'consent' | 'birth';
 

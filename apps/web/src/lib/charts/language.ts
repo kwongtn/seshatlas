@@ -1,13 +1,19 @@
 // The language of the charts, apart from the interface language (ADR-0058). The person's choice (`auto` follows the
 // interface) is resolved once by the chart section and handed down by context, so every chart component reads its
 // own words (labels, table headers, notes) in that language while the rest of the page keeps the interface language.
-import { type ChartLanguageChoice, chartLanguageFor } from '@seshatlas/core';
+import { type ChartLanguageChoice, type ChartProviderId, chartLanguageFor } from '@seshatlas/core';
 import { getContext, setContext } from 'svelte';
 import { i18n, type MessageKey, type Params, tIn } from '../i18n/index.svelte.js';
 import type { WesternLabels } from './labels.js';
 
 export type ChartLang = 'zh-CN' | 'zh-TW' | 'en';
-export type ChartProvider = 'ziwei' | 'bazi' | 'western-astrology';
+/** The closed list of chart ids (core's `CHART_PROVIDER_IDS`): a new id makes every exhaustive table below a compile error. */
+export type ChartProvider = ChartProviderId;
+
+/** The `default` of an exhaustive `switch` over `ChartProvider`: a new id fails the typecheck here, and throws if it gets past it. */
+export function unhandledProvider(p: never): never {
+  throw new Error(`Chart provider "${String(p)}" has no entry here`);
+}
 
 const KEY = Symbol('seshatlas.chart-language');
 
@@ -70,7 +76,14 @@ export function languageNote(
   chosen = true,
 ): MessageKey | null {
   // `auto` in an English interface is how the charts always looked: Chinese 紫微 names and 八字 terms, English labels.
-  if (provider === 'ziwei') return lang === 'en' && chosen ? 'charts.lang.note.ziwei' : null;
-  if (provider === 'bazi') return lang === 'en' && chosen ? 'charts.lang.note.bazi' : null;
-  return packNamesIn(labels, lang) ? null : 'charts.lang.note.western';
+  switch (provider) {
+    case 'ziwei':
+      return lang === 'en' && chosen ? 'charts.lang.note.ziwei' : null;
+    case 'bazi':
+      return lang === 'en' && chosen ? 'charts.lang.note.bazi' : null;
+    case 'western-astrology':
+      return packNamesIn(labels, lang) ? null : 'charts.lang.note.western';
+    default:
+      return unhandledProvider(provider);
+  }
 }

@@ -24,6 +24,7 @@
     exportGates,
     type Fix,
     fileFields,
+    firstKind,
     HEADER_LABEL,
     type Header,
     KIND_LABEL,
@@ -72,7 +73,7 @@
   let nonce = $state(0);
 
   const kinds = $derived(EXPORT_KINDS[provider]);
-  const kind = $derived<ChartExportKind>(kinds.includes(pick) ? pick : (kinds[0] ?? 'western'));
+  const kind = $derived<ChartExportKind>(kinds.includes(pick) ? pick : firstKind(provider));
   const gates = $derived(exportGates(consent, settings.current));
   // Everything sent is a bounded choice; the options are what the picture on the page shows now.
   const body = $derived<ChartExportBody>({

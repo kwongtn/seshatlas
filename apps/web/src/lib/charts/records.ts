@@ -4,7 +4,7 @@
 import type { ChartRef, ExportRecord } from '@seshatlas/core';
 import { t } from '../i18n/index.svelte.js';
 import { destinationLabel, formatDate, languageName } from '../llm/labels.js';
-import { CHART_TAB } from './copy.js';
+import { chartTabKey } from './copy.js';
 import { KIND_LABEL } from './export.js';
 
 export function chartRecordWords(
@@ -24,7 +24,7 @@ export function chartRecordWords(
   return {
     where: destinationLabel(rec),
     what: t('entities.left.chartCopy', {
-      chart: ref.providers.map((p) => t(CHART_TAB[p] ?? 'charts.title')).join(', '),
+      chart: ref.providers.map((p) => t(chartTabKey(p))).join(', '),
       date: formatDate(ref.as_of),
       language: languageName(ref.language),
     }),

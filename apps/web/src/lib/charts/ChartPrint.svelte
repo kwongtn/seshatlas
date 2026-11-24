@@ -96,7 +96,7 @@
         )
       : null,
   );
-  const tabName = $derived(provider ? t(CHART_TAB[provider] ?? 'charts.title') : '');
+  const tabName = $derived(provider ? t(CHART_TAB[provider]) : '');
   const back = $derived(`${resolve('/entities/[id]', { id })}#birth-charts`);
 </script>
 

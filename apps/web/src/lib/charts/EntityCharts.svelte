@@ -3,6 +3,8 @@
   // the server calculated them. A chart that cannot be had is explained with the exact fix, never an error.
   // Everything is a calculation; the footer of each block says so, and nothing here interprets it.
   import {
+    BUILTIN_CHART_IDS,
+    CHART_PROVIDER_IDS,
     type ChartLanguageChoice,
     type ChartReason,
     type ChartState,
@@ -32,6 +34,7 @@
   import ChartExportButton from './ChartExportButton.svelte';
   import ChartView from './ChartView.svelte';
   import { CHART_TAB, type CopyLanguage, copyGate, copyLanguage } from './copy.js';
+  import { hasPicture } from './export.js';
   import { chartFixes } from './fixes.js';
   import { provideChartLang, resolveChartLang } from './language.js';
   import { chooseChart, lastChart, syncLastChart } from './last-chart.svelte.js';
@@ -51,8 +54,14 @@
   let { entity, consent, states, readonly = false, onrecorded }: Props = $props();
 
   type Provider = ChartState['provider_id'];
-  const PROVIDERS: readonly Provider[] = ['ziwei', 'bazi', 'western-astrology'];
   const stateOf = (id: Provider) => states.find((s) => s.provider_id === id);
+  // The tabs, in the order of the closed list: the three built-in systems always (a missing state says so), a later one only
+  // while the server sent a state for it (it sends none while that system is switched off).
+  const PROVIDERS = $derived(
+    CHART_PROVIDER_IDS.filter(
+      (id) => (BUILTIN_CHART_IDS as readonly Provider[]).includes(id) || stateOf(id) !== undefined,
+    ),
+  );
 
   const anyOk = $derived(states.some((s) => s.status === 'ok'));
   syncLastChart();
@@ -60,7 +69,7 @@
   let selected = $state<Provider>(
     (lastChart.provider && stateOf(lastChart.provider)?.status === 'ok'
       ? lastChart.provider
-      : states.find((s) => s.status === 'ok')?.provider_id) ?? 'ziwei',
+      : states.find((s) => s.status === 'ok')?.provider_id) ?? CHART_PROVIDER_IDS[0],
   );
   // "Open charts" on the person-page card chooses a tab from outside.
   $effect(() => {
@@ -247,7 +256,7 @@
   <Tabs
     label={t('charts.tabs')}
     tabs={PROVIDERS.map((id) => {
-      const name = t(CHART_TAB[id] ?? 'charts.title');
+      const name = t(CHART_TAB[id]);
       return { id, label: stateOf(id)?.status === 'ok' ? name : t('charts.tabBlocked', { name }) };
     })}
     bind:selected
@@ -278,8 +287,10 @@
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} />
           <!-- Background (ADR-0086): the history of the method pack the chart was drawn with (the person's choice, else the built-in), below the chart. -->
           <Background scope={id} level={3} subject="chart" target={{ kind: 'method', id: packId(activeMethodRef(methods.data ?? [], id)) }} />
-          <p><a href={printHref(entity.id, id, charts.data?.as_of)}>{t('charts.print.link')}</a></p>
-          <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} onsaved={onrecorded} /></div>
+          {#if hasPicture(id)}
+            <p><a href={printHref(entity.id, id, charts.data?.as_of)}>{t('charts.print.link')}</a></p>
+            <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} onsaved={onrecorded} /></div>
+          {/if}
 
           {#if gate === 'ok'}
             <div class="copy">

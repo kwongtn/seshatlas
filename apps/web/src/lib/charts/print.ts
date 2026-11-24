@@ -9,7 +9,13 @@ export const PRINT_KIND = {
 } as const satisfies Record<string, Provider>;
 export type PrintKind = keyof typeof PRINT_KIND;
 
-export const kindOf = (p: Provider): PrintKind => (p === 'western-astrology' ? 'western' : p);
+// Every chart has a row: a new id does not compile until it says what its print address is.
+const KIND_OF: Record<Provider, PrintKind> = {
+  'western-astrology': 'western',
+  ziwei: 'ziwei',
+  bazi: 'bazi',
+};
+export const kindOf = (p: Provider): PrintKind => KIND_OF[p];
 
 export const printHref = (id: string, p: Provider, asOf?: string): string =>
   `${resolve('/entities/[id]/chart/print', { id })}?kind=${kindOf(p)}${asOf ? `&as_of=${asOf}` : ''}`;

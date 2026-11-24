@@ -28,7 +28,7 @@
   import { baziPayload, palacesFromSoul, westernPayload, ziweiPayload } from './payload.js';
   import SceneSvg from './SceneSvg.svelte';
   import { westernScene, ziweiScene } from './scene-words.js';
-  import { chartStyle } from './style.svelte.js';
+  import { chartStyle, type StyleFamily } from './style.svelte.js';
 
   let {
     entity,
@@ -108,7 +108,14 @@
     'aspect-grid': false,
     transit: false,
   } as const;
-  const style = $derived(chartStyle(we ? 'western' : zw ? 'ziwei' : 'bazi', lang()));
+  // The colours of each chart's picture; a chart with no picture has no family (a new id does not compile until it says which).
+  const STYLE_FAMILY: Record<Provider, StyleFamily | null> = {
+    'western-astrology': 'western',
+    ziwei: 'ziwei',
+    bazi: 'bazi',
+  };
+  const family = $derived(shown ? STYLE_FAMILY[shown] : null);
+  const style = $derived(family ? chartStyle(family, lang()) : undefined);
   const scene = $derived.by(() => {
     try {
       if (we) return westernScene(we, tc, lang(), 'glyphs', WHEEL, style);
@@ -213,7 +220,7 @@
       </div>
     {/each}
   {:else}
-    <p class="kind">{t(CHART_TAB[shown] ?? 'charts.title')}</p>
+    <p class="kind">{t(CHART_TAB[shown])}</p>
     {#if charts.error && !charts.data}
       <ErrorState compact error={charts.error} onretry={charts.retry} title={t('charts.failed')} />
     {:else if !chart?.payload}

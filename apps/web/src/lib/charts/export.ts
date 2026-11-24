@@ -15,12 +15,22 @@ import type { MessageKey, Params } from '../i18n/index.svelte.js';
 import { readStored, writeStored } from './figure.js';
 import type { ChartProvider } from './language.js';
 
-/** The pictures each chart tab can make; 八字 has two. */
+/** The pictures each chart tab can make; 八字 has two. A chart with none (`[]`) has no picture and no save button. */
 export const EXPORT_KINDS: Record<ChartProvider, readonly ChartExportKind[]> = {
   'western-astrology': ['western'],
   ziwei: ['ziwei'],
   bazi: ['bazi-pillars', 'bazi-sky'],
 };
+
+/** Can this chart be saved as a picture (and printed)? */
+export const hasPicture = (p: ChartProvider): boolean => EXPORT_KINDS[p].length > 0;
+
+/** The picture the dialog opens on. Only called for a chart with a picture (the page does not mount the dialog for the others). */
+export function firstKind(p: ChartProvider): ChartExportKind {
+  const k = EXPORT_KINDS[p][0];
+  if (k === undefined) throw new Error(`Chart provider "${p}" has no picture to save`);
+  return k;
+}
 
 export const KIND_LABEL: Record<ChartExportKind, MessageKey> = {
   western: 'charts.export.kind.western',
