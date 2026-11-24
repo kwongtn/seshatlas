@@ -189,3 +189,27 @@ from the proposal so that it validates the guide examples.
 Checks: `validate_spec_blocks.py SPEC.md` in the scratchpad venv: `problems: 0`, with the guide, guide-terms and guide-background examples validated.
 `corepack pnpm schemas:sync` wrote 13 schemas (the 10 existing ones byte-identical, three new: `guide.v1.json`, `guideterms.v1.json`,
 `guidebackground.v1.json`); `schemas:check` clean. The guide validator in code, the generated types and `PACK_KINDS` come with M8.1.
+
+## Round MM R-0 and R-3a (2026-11-25): the MM milestone, the per-system switch, the Mesoamerican provider
+
+Authorised by the owner, by name, in answers given in the session of 2026-11-25: "Round R-0 of docs/handoffs/mm-spec-proposal.md (E1a, E1b, E1c, E8, E9a, E9b) ... applied exactly as drafted" (answer: Yes, as drafted);
+the switch at `charts.<group>.enabled` and not at the plan's `methods.<id>.enabled` (answer: `charts.<group>.enabled`); "Round R-3a ... (E3, E4a, E4b) as drafted" with the status
+file's recommended answers (Aztec alignment Caso, year-bearer set Ik', a 584286 row with the rows in `schemas.yaml`, dates 1582-10-15 to 2400-12-31, names only) (answer: Yes, as drafted);
+and that this session may apply exactly those two rounds (answer: This session may apply them). Nothing else in SPEC.md, README.md or `schemas/` is authorised. The later rounds
+R-3b, R-4a and R-4b are drafted in the same file and are NOT applied.
+
+The text is `docs/handoffs/mm-spec-proposal.md`. It was applied by copying the copy that `docs/handoffs/mm-apply-rounds.py R-3a` builds from the current SPEC.md and README.md (no retyping):
+SPEC.md 20 lines added and 5 changed (4171 to 4186 lines), README.md 1 line added. The header `Revisions` line was NOT changed (the version and date are the owner's to set).
+The decision line of `docs/AGENT-RULES.md` was NOT added: that file holds another agent's uncommitted hunk.
+
+| Edit | Where | What |
+|---|---|---|
+| R-0 E1a, E1b | SPEC section 16 | a row for MM after the MRE row; one sentence at the end of the numbering note |
+| R-0 E1c | README, Roadmap | a bullet after the MRE bullet |
+| R-0 E8 | SPEC 6.6 | the planned chart adapter ids |
+| R-0 E9a, E9b | SPEC 5.13 and 12.8 | the per-system switch `charts.<group>.enabled`, off until switched on |
+| R-3a E3 | SPEC section 12 | the Mesoamerican provider (12.9) |
+| R-3a E4a, E4b | SPEC 12.8 | the pack files and schools of `mesoamerican-default`; `OPTION_INVALID` added to the error list |
+
+Checks: `validate_spec_blocks.py SPEC.md` in the scratchpad venv: `problems: 0` on the real file; the P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (13 schemas,
+no schema file touched); the three test files that read SPEC.md (`appendix-b.test.ts`, `spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`): 44 tests pass.
