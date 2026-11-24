@@ -10,6 +10,7 @@ import {
   type BundleOptions,
   type BundlePlacement,
   type BundleResult,
+  CHART_PROVIDER_IDS,
   chartLanguageChoice,
   chartPlaceMayLeave,
   chartsMayLeave,
@@ -59,6 +60,9 @@ type Options = z.output<typeof BundleOptions>;
 export type Destination = 'clipboard' | 'file' | 'mcp';
 
 const RELATED_MAX = 20;
+
+/** The chart ids the `charts` section carries (behind the chart gate). `lunar` and `moon` stay a separate, ungated list: never add a chart id to it. */
+export const BUNDLE_CHART_IDS: readonly string[] = CHART_PROVIDER_IDS;
 
 function bundleCard(
   deck: Installed<LoadedDeck>,
@@ -545,10 +549,7 @@ export async function renderReadingBundle(
     related: related.readings,
     calendar: texts(snapshots, ['lunar', 'moon']),
     astro: texts(snapshots, ['western-astrology']),
-    charts: [
-      ...texts(charts, ['lunar', 'moon']),
-      ...texts(charts, ['ziwei', 'bazi', 'western-astrology'], chartChain),
-    ],
+    charts: [...texts(charts, ['lunar', 'moon']), ...texts(charts, BUNDLE_CHART_IDS, chartChain)],
     variables: chartVars.values,
     attachments: attachmentNames(app, reading, coarsen),
     prompt: promptFor(app, userId, options, s, reading.method),

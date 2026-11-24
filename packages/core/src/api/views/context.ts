@@ -31,6 +31,13 @@ export type ContextPreview = z.infer<typeof ContextPreview>;
 
 /** The providers that make an entity's charts; their snapshots follow `lunar` and `moon` in `derived_charts`. */
 export const CHART_PROVIDER_IDS = ['ziwei', 'bazi', 'western-astrology'] as const;
+export type ChartProviderId = (typeof CHART_PROVIDER_IDS)[number];
+/** The three systems that are always on and have no switch; every later id is shown only while its switch is on (MM.3a). */
+export const BUILTIN_CHART_IDS = [
+  'ziwei',
+  'bazi',
+  'western-astrology',
+] as const satisfies readonly ChartProviderId[];
 
 /** Why a chart is not there: `ChartError.code` in lower case, with the two renamed for the person ("birth_missing", "gender_missing"). */
 export const ChartReason = z.enum([

@@ -4,6 +4,7 @@
 // raw table leaves here.
 import {
   type BaziChartData,
+  CHART_PROVIDER_IDS,
   type LoadedMethod,
   type MethodChoice,
   parseBaziData,
@@ -15,7 +16,7 @@ import {
 } from '@seshatlas/core';
 import { styleParts } from '../context/chart-style.js';
 
-export const CHART_ADAPTERS = ['ziwei', 'bazi', 'western-astrology'] as const;
+export const CHART_ADAPTERS = CHART_PROVIDER_IDS;
 export type ChartAdapter = (typeof CHART_ADAPTERS)[number];
 export const isChartAdapter = (a: string): a is ChartAdapter =>
   (CHART_ADAPTERS as readonly string[]).includes(a);
@@ -33,16 +34,26 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
   if (known) return known;
   const files = loaded.data;
   let out: ChartPackData;
-  if (adapter === 'ziwei') out = { adapter, data: parseZiweiData(files).data };
-  else if (adapter === 'bazi') out = { adapter, data: parseBaziData(files).data };
-  else {
-    let data: WesternData | null = null;
-    try {
-      data = parseWesternData(files);
-    } catch {
-      // CHART_DATA_INVALID: the same "does not parse" answer as the other two
+  switch (adapter) {
+    case 'ziwei':
+      out = { adapter, data: parseZiweiData(files).data };
+      break;
+    case 'bazi':
+      out = { adapter, data: parseBaziData(files).data };
+      break;
+    case 'western-astrology': {
+      let data: WesternData | null = null;
+      try {
+        data = parseWesternData(files);
+      } catch {
+        // CHART_DATA_INVALID: the same "does not parse" answer as the other two
+      }
+      out = { adapter, data };
+      break;
     }
-    out = { adapter, data };
+    default:
+      // A new chart id has no pack reader until a case is added here (a type error, not a silent Western).
+      return adapter satisfies never;
   }
   parsed.set(loaded, out);
   return out;

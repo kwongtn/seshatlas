@@ -1,0 +1,73 @@
+// MM.0 registration guard (server): a chart id added to CHART_PROVIDER_IDS and forgotten in one of the places below
+// fails here (and most of them fail the type check first), instead of rendering as western.
+import { ChartReason, getProvider, providerFooter } from '@seshatlas/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { BUNDLE_CHART_IDS } from '../llm/bundle.js';
+import { type TestServer, testServer } from '../test/harness.js';
+import { type ChartSource, chartOptionsFor } from './chart-options.js';
+import {
+  CHART_IDS,
+  CHART_VARIABLES,
+  type ChartEntry,
+  type ChartPeriod,
+  type ChartSubject,
+  chartsAsOf,
+  chartText,
+  chartVariables,
+  isChartVariable,
+  noonOf,
+  REASON,
+  VARIABLE_GROUP,
+} from './charts.js';
+
+const TZ = 'Asia/Kuala_Lumpur';
+const SOURCE: ChartSource = { tz: TZ, late_zi_next_day: false, ui_locale: 'en' };
+const SUBJECT: ChartSubject = {
+  birth: { datetime: '2000-08-16T04:00:00+08:00', tz: TZ, time_known: 'exact' },
+  gender: 'female',
+};
+const WHEN = { at: noonOf('2026-11-24', TZ), tz: TZ };
+const PERIODS: readonly ChartPeriod[] = ['decadal', 'yearly', 'monthly', 'daily'];
+
+let s: TestServer;
+let entries: ChartEntry[];
+beforeAll(async () => {
+  s = await testServer();
+  entries = await chartsAsOf(s.ctx, SOURCE, SUBJECT, WHEN);
+}, 60_000);
+afterAll(() => s.close());
+
+describe('every chart id is registered on the server', () => {
+  it.each(CHART_IDS)(
+    '%s: text ends with the provider footer, options exist, bundle carries it',
+    (id) => {
+      const provider = getProvider(id);
+      const payload = entries.find((e) => e.state.provider_id === id)?.snapshot?.payload;
+      expect(provider, 'registered provider').toBeDefined();
+      expect(payload, 'a computed payload').toBeDefined();
+      if (!provider) return;
+      for (const periods of [[], PERIODS])
+        expect(chartText(id, payload, 'en', periods).endsWith(providerFooter(provider))).toBe(true);
+      expect(chartOptionsFor(s.ctx, id, SOURCE)).toBeTypeOf('object');
+      expect(BUNDLE_CHART_IDS).toContain(id);
+    },
+  );
+
+  it('every id has a prompt-variable group whose variables are resolved', async () => {
+    const { values } = await chartVariables(s.ctx, SOURCE, SUBJECT, WHEN, 'en');
+    for (const id of CHART_IDS) {
+      const group = VARIABLE_GROUP[id];
+      const provider = getProvider(id);
+      expect(CHART_VARIABLES[group], id).toBeDefined();
+      const footer = (values[group] as { footer?: string } | undefined)?.footer;
+      expect(footer, id).toBe(provider ? providerFooter(provider) : undefined);
+      for (const k of CHART_VARIABLES[group])
+        expect(isChartVariable(`${group}.${k}`), `${group}.${k}`).toBe(k !== 'footer');
+    }
+    expect(new Set(CHART_IDS.map((id) => VARIABLE_GROUP[id])).size).toBe(CHART_IDS.length);
+  });
+
+  it('every error code has a reason the page knows', () => {
+    for (const reason of Object.values(REASON)) expect(ChartReason.options).toContain(reason);
+  });
+});

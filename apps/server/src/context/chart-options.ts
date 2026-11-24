@@ -40,35 +40,43 @@ export function chartOptionsFor(
 ): ProviderOptions {
   const pack = chartPack(app, s.method_packs?.active, id);
   const files = packOptions(pack);
-  if (id === 'ziwei') {
-    const { school, language: _legacy, ...rest } = defined(s.charts?.ziwei);
-    const lang = chartLanguageChoice(s.charts);
-    return {
-      late_zi_next_day: s.late_zi_next_day,
-      ...rest,
-      language: lang === 'auto' ? (traditional(language) ? 'zh-TW' : 'zh-CN') : lang,
-      ...files,
-      ...(school && files.chart_data ? { school } : {}),
-    };
+  switch (id) {
+    case 'ziwei': {
+      const { school, language: _legacy, ...rest } = defined(s.charts?.ziwei);
+      const lang = chartLanguageChoice(s.charts);
+      return {
+        late_zi_next_day: s.late_zi_next_day,
+        ...rest,
+        language: lang === 'auto' ? (traditional(language) ? 'zh-TW' : 'zh-CN') : lang,
+        ...files,
+        ...(school && files.chart_data ? { school } : {}),
+      };
+    }
+    case 'bazi': {
+      const { school, late_zi_next_day, ...rest } = defined(s.charts?.bazi);
+      const zi = late_zi_next_day ?? (s.late_zi_next_day ? true : undefined);
+      const other = defined(s.charts?.ziwei).gender_other_as;
+      return {
+        ...(zi === undefined ? {} : { late_zi_next_day: zi }),
+        ...(other ? { gender_other_as: other } : {}),
+        ...rest,
+        ...files,
+        ...(school && files.chart_data ? { school } : {}),
+      };
+    }
+    case 'western-astrology': {
+      const { orbs, extra_bodies, ...rest } = defined(s.charts?.western);
+      const overrides = defined(orbs);
+      return {
+        ...rest,
+        ...(extra_bodies?.length ? { extra_bodies } : {}),
+        ...(Object.keys(overrides).length ? { orbs: overrides } : {}),
+        ...files,
+      };
+    }
+    default: {
+      const never: never = id;
+      throw new RangeError(`No chart options for ${String(never)}`);
+    }
   }
-  if (id === 'bazi') {
-    const { school, late_zi_next_day, ...rest } = defined(s.charts?.bazi);
-    const zi = late_zi_next_day ?? (s.late_zi_next_day ? true : undefined);
-    const other = defined(s.charts?.ziwei).gender_other_as;
-    return {
-      ...(zi === undefined ? {} : { late_zi_next_day: zi }),
-      ...(other ? { gender_other_as: other } : {}),
-      ...rest,
-      ...files,
-      ...(school && files.chart_data ? { school } : {}),
-    };
-  }
-  const { orbs, extra_bodies, ...rest } = defined(s.charts?.western);
-  const overrides = defined(orbs);
-  return {
-    ...rest,
-    ...(extra_bodies?.length ? { extra_bodies } : {}),
-    ...(Object.keys(overrides).length ? { orbs: overrides } : {}),
-    ...files,
-  };
 }

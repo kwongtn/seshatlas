@@ -273,11 +273,11 @@ describe('not computable, never guessed', () => {
     expect(baziFacts(input(ok, 'other'), { gender_other_as: 'male' }).da_yun).toEqual(
       baziFacts(input(ok, 'male')).da_yun,
     );
-    expect(chartApplicability(input(ok, 'other'))).toMatchObject({
+    expect(chartApplicability('bazi', input(ok, 'other'))).toMatchObject({
       ok: false,
       code: 'GENDER_UNSUPPORTED',
     });
-    expect(chartApplicability(input(ok, 'female'))).toEqual({ ok: true });
+    expect(chartApplicability('bazi', input(ok, 'female'))).toEqual({ ok: true });
   });
   it('flags an approximate time', () => {
     const p = baziFacts(input(birth('2000-01-01T12:00:00+08:00', 'Asia/Shanghai', 'approximate')));

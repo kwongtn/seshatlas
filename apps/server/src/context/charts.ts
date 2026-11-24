@@ -9,6 +9,7 @@ import {
   baziVariables,
   CHART_PROVIDER_IDS,
   ChartError,
+  type ChartErrorCode,
   type ChartNote,
   type ChartReason,
   type ChartSettings,
@@ -65,7 +66,8 @@ export const noonOf = (date: string, tz: string) => zonedTimestamp(`${date}T12:0
 /** Today's date in the owner's zone. */
 export const todayOf = (app: AppContext, tz: string) => serverNow(app, tz).slice(0, 10);
 
-const REASON: Record<string, ChartReason> = {
+/** Every error code has a reason: a code added to `ChartErrorCode` without a row here fails the type check. */
+export const REASON: Record<ChartErrorCode, ChartReason> = {
   BIRTH_REQUIRED: 'birth_missing',
   BIRTH_TIME_UNKNOWN: 'birth_time_unknown',
   GENDER_REQUIRED: 'gender_missing',
@@ -178,22 +180,18 @@ const okState = (
   };
 };
 
-const refusedState = (id: ChartId, code: string, message: string): ChartState => ({
+const refusedState = (id: ChartId, code: ChartErrorCode, message: string): ChartState => ({
   provider_id: id,
   status: 'not_computable',
   code,
-  reason: REASON[code] ?? 'date_out_of_range',
+  reason: REASON[code],
   message,
   approximate_time: false,
 });
 
 /** The first reason the chart cannot be computed, without computing (null: it can be tried). */
 function applicable(id: ChartId, e: ChartSubject, opts: ProviderOptions): ChartState | null {
-  // Western needs the birth (and its time), not a gender: any gender reaches the same birth check.
-  const check = chartApplicability(
-    { birth: e.birth, gender: id === 'western-astrology' ? 'male' : e.gender },
-    opts,
-  );
+  const check = chartApplicability(id, { birth: e.birth, gender: e.gender }, opts);
   return check.ok ? null : refusedState(id, check.code, check.message);
 }
 
@@ -427,16 +425,26 @@ export async function ensureEntitySnapshots(
 
 // ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}) ----
 
-/** Every chart variable the restricted engine knows, by provider (ADR-0047). */
+/** Every chart variable the restricted engine knows, by prompt group (ADR-0047). */
 export const CHART_VARIABLES = {
   ziwei: ['natal', 'decadal', 'yearly', 'monthly', 'daily', 'footer'],
   bazi: ['pillars', 'dayMaster', 'elements', 'luck', 'yearly', 'footer'],
   western: ['natal', 'transits', 'footer'],
 } as const;
 
+type VariableGroup = keyof typeof CHART_VARIABLES;
+
+/** The prompt group (`{{ziwei.*}}`) of each chart id. A new id has no row until it is added here (a type error). */
+export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
+  ziwei: 'ziwei',
+  bazi: 'bazi',
+  'western-astrology': 'western',
+};
+
 /** A variable that carries chart data (the footers are fixed text and carry none). */
 export const isChartVariable = (name: string) =>
-  /^(ziwei|bazi|western)\./.test(name) && !name.endsWith('.footer');
+  new RegExp(`^(${Object.keys(CHART_VARIABLES).join('|')})\\.`).test(name) &&
+  !name.endsWith('.footer');
 
 /** The headings of a variable are bold text: `noHeadings` would escape them inside a block. */
 const flat = (md: string) => md.replace(/^#{1,6} (.*)$/gm, '**$1**');
@@ -444,9 +452,11 @@ const flat = (md: string) => md.replace(/^#{1,6} (.*)$/gm, '**$1**');
 const flatten = (o: Record<string, string>) =>
   Object.fromEntries(Object.entries(o).map(([k, v]) => [k, flat(v)]));
 
-const VARIABLES = { ziwei: ziweiVariables, bazi: baziVariables, western: westernVariables };
-
-const VARIABLE_PROVIDER = { ziwei: 'ziwei', bazi: 'bazi', western: 'western-astrology' } as const;
+const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
+  ziwei: ziweiVariables,
+  bazi: baziVariables,
+  western: westernVariables,
+};
 
 /**
  * The template variables of one entity's charts as of `when`, in `locale`, plus the typed reason of every
@@ -466,21 +476,21 @@ export async function chartVariables(
   const reasons: Record<string, string> = {};
   const entries =
     withheld || !e ? [] : await chartsAsOf(app, s, e, when, { language: locale, withholdPlace });
-  for (const [group, id] of Object.entries(VARIABLE_PROVIDER)) {
+  for (const id of CHART_IDS) {
+    const group = VARIABLE_GROUP[id];
     const entry = entries.find((x) => x.state.provider_id === id);
     const payload = entry?.snapshot?.payload;
     const provider = getProvider(id);
     if (!payload || !provider) {
-      for (const k of CHART_VARIABLES[group as keyof typeof CHART_VARIABLES])
+      for (const k of CHART_VARIABLES[group])
         if (k !== 'footer')
           reasons[`${group}.${k}`] =
             entry?.state.reason ?? (withheld ? 'redaction_profile' : 'no_querent_entity');
       values[group] = { footer: '' };
       continue;
     }
-    const sections = VARIABLES[group as keyof typeof VARIABLES] as (p: never, l: string) => object;
     values[group] = {
-      ...flatten(sections(payload as never, locale) as Record<string, string>),
+      ...flatten(VARIABLES[group](payload as never, locale) as Record<string, string>),
       footer: providerFooter(provider),
     };
   }
@@ -500,17 +510,28 @@ export function chartText(
   periods: readonly ChartPeriod[],
 ): string {
   const parts: string[] = [];
-  if (id === 'ziwei') {
-    const v = ziweiVariables(payload as never, locale);
-    parts.push(v.natal, ...periods.map((p) => v[p]));
-  } else if (id === 'bazi') {
-    const v = baziVariables(payload as never, locale);
-    parts.push(v.pillars, v.dayMaster, v.elements);
-    if (periods.includes('decadal')) parts.push(v.luck);
-    if (periods.includes('yearly')) parts.push(v.yearly);
-  } else {
-    const v = westernVariables(payload as never, locale);
-    parts.push(periods.length ? `${v.natal}\n\n${v.transits}` : v.natal);
+  switch (id) {
+    case 'ziwei': {
+      const v = ziweiVariables(payload as never, locale);
+      parts.push(v.natal, ...periods.map((p) => v[p]));
+      break;
+    }
+    case 'bazi': {
+      const v = baziVariables(payload as never, locale);
+      parts.push(v.pillars, v.dayMaster, v.elements);
+      if (periods.includes('decadal')) parts.push(v.luck);
+      if (periods.includes('yearly')) parts.push(v.yearly);
+      break;
+    }
+    case 'western-astrology': {
+      const v = westernVariables(payload as never, locale);
+      parts.push(periods.length ? `${v.natal}\n\n${v.transits}` : v.natal);
+      break;
+    }
+    default: {
+      const never: never = id;
+      throw new RangeError(`No chart text for ${String(never)}`);
+    }
   }
   const provider = getProvider(id);
   return [...parts, ...(provider ? [providerFooter(provider)] : [])].join('\n\n');

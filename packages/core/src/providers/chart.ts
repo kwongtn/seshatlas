@@ -1,5 +1,6 @@
 // Shared plumbing of the chart providers `ziwei`, `bazi` and `western-astrology` (ADR-0046): typed
 // "not computable" errors, birth/gender checks, and the library versions the cache keys carry.
+import type { ChartProviderId } from '../api/views/context.js';
 import type { EntityBirth } from '../domain/entity.js';
 import { epochMs } from '../time.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
@@ -73,14 +74,40 @@ export function requireGender(
   );
 }
 
-/** Whether `ziwei`/`bazi` can be computed, without throwing (for the UI). */
+/** The birth data a date-only chart needs: present; the time of day may be unknown (`hidesTime`). */
+export function requireBirthDate(input: Pick<ProviderInput, 'birth'>): EntityBirth {
+  if (!input.birth)
+    throw new ChartError('BIRTH_REQUIRED', 'This chart needs the entity birth data.');
+  return input.birth;
+}
+
+/**
+ * What each entity chart needs of the entity before it can be computed. A new chart id has no row until it is added
+ * here (a type error), so it cannot be applicable by accident. `place: 'optional'` is only documentation: the chart
+ * computes without it and says what it left out.
+ */
+export const CHART_NEEDS: Record<
+  ChartProviderId,
+  { time: 'time' | 'date'; gender: boolean; place: 'none' | 'optional' | 'required' }
+> = {
+  ziwei: { time: 'time', gender: true, place: 'none' },
+  bazi: { time: 'time', gender: true, place: 'none' },
+  'western-astrology': { time: 'time', gender: false, place: 'optional' },
+};
+
+/** Whether chart `id` can be computed from this entity, without throwing (for the UI). */
 export function chartApplicability(
+  id: ChartProviderId,
   input: Pick<ProviderInput, 'birth' | 'gender'>,
   opts: ProviderOptions = {},
 ): ChartCheck {
+  const need = CHART_NEEDS[id];
   try {
-    requireBirth(input);
-    requireGender(input, opts);
+    if (need.time === 'time') requireBirth(input);
+    else requireBirthDate(input);
+    if (need.gender) requireGender(input, opts);
+    if (need.place === 'required' && input.birth?.location?.lon === undefined)
+      throw new ChartError('LONGITUDE_REQUIRED', 'This chart needs the birth place.');
     return { ok: true };
   } catch (e) {
     if (e instanceof ChartError) return { ok: false, code: e.code, message: e.message };

@@ -35,11 +35,13 @@ export {
 } from './bazi-render.js';
 export {
   type BirthFacts,
+  CHART_NEEDS,
   type ChartCheck,
   ChartError,
   type ChartErrorCode,
   chartApplicability,
   LIB_VERSIONS,
+  requireBirthDate,
 } from './chart.js';
 export {
   type ChartDataIssues,

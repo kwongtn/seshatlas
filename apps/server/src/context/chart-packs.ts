@@ -16,6 +16,7 @@ import type { AppContext } from '../context.js';
 import { CHART_ADAPTERS, type ChartAdapter, chartPackData } from '../packs/chart-choices.js';
 import { type Installed, refOf } from '../packs/registry.js';
 import { methodChoices } from '../readings/method-context.js';
+import type { ChartId } from './charts.js';
 
 type Active = Readonly<Record<string, string>> | undefined;
 
@@ -95,11 +96,11 @@ export function chartPackStatuses(
   charts: ChartSettingsInput | undefined,
   active: Active,
 ): ChartPackStatus[] {
-  const wantedChoice = {
+  const wantedChoice: Record<ChartId, string | null> = {
     ziwei: charts?.ziwei?.school ?? null,
     bazi: charts?.bazi?.school ?? null,
     'western-astrology': charts?.western?.orb_preset ?? null,
-  } as const;
+  };
   return CHART_ADAPTERS.map((adapter) => {
     const p = chartPack(app, active, adapter);
     return {
@@ -118,11 +119,19 @@ export interface ChoiceProblem {
   pointer: string;
 }
 
-const NAME = {
+const NAME: Record<ChartId, string> = {
   ziwei: '紫微斗数 (ziwei)',
   bazi: '八字 (bazi)',
   'western-astrology': 'western',
-} as const;
+};
+
+/** Which chart ids have a `school` (western has orb presets instead). A new id is a type error until it says so. */
+const TAKES_SCHOOL: Record<ChartId, boolean> = {
+  ziwei: true,
+  bazi: true,
+  'western-astrology': false,
+};
+const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter((a): a is 'ziwei' | 'bazi' => TAKES_SCHOOL[a]);
 
 /**
  * What the active pack of each adapter does not declare. Only the keys in `given` are checked, so a stale value that
@@ -138,7 +147,7 @@ export function chartChoiceProblems(
   const out: ChoiceProblem[] = [];
   const add = (code: string, pointer: string, detail: string) =>
     out.push({ code, pointer: `${base}${pointer}`, detail });
-  for (const adapter of ['ziwei', 'bazi'] as const) {
+  for (const adapter of SCHOOL_ADAPTERS) {
     const school = given[adapter]?.school;
     if (!school) continue;
     const p = chartPack(app, active, adapter);
@@ -197,7 +206,7 @@ export function changedChoices(
   const moved = (a: ChartAdapter) => wasActive?.[a] !== nowActive?.[a];
   const differs = (x: unknown, y: unknown) => !isDeepStrictEqual(x ?? null, y ?? null);
   const out: ChartSettingsInput = {};
-  for (const a of ['ziwei', 'bazi'] as const) {
+  for (const a of SCHOOL_ADAPTERS) {
     const school = after?.[a]?.school;
     if (school && (moved(a) || differs(before?.[a]?.school, school))) out[a] = { school };
   }
