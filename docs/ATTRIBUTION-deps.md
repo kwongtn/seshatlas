@@ -70,3 +70,26 @@ compatible; the two MPL-2.0 packages are tooling that is not shipped to users. N
 Docker image, and fonts or images in packs (each pack declares its own licence; see `ATTRIBUTION.md` beside each pack).
 Re-run the inventory when a dependency is added or upgraded; `sweph` needs the Swiss Ephemeris credit in the About page when its
 code ships (`LICENSING.md`).
+
+## Calendar data sources of built-in packs: `mesoamerican-default` (MM.3a, 2026-11-25)
+
+Not libraries: no code or text of these works ships. The pack `packages/packs/methods/mesoamerican-default/` (licence `CC0-1.0`, hand-written)
+holds **facts only** (names, numbers, day counts, conventions), each cited in the `source` note of its table or row, and `ATTRIBUTION.md` beside
+it lists the same works. "Terms not checked" means the evidence step (`docs/handoffs/mm-3a-status.md`, section 8) did not find a licence
+statement for the work (a search of the extracted text of Kettunen and Helmke found none); facts are not copyrightable expression, but this
+is a plain-language reading, not legal advice, and the owner rules on it (status file question 8).
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| Kettunen and Helmke, *Introduction to Maya Hieroglyphs*, 17th rev. ed., Wayeb 2020 | Maya day-sign and Haab names, G1 to G9 designations, the Ik' set, the 584285 constant | terms not checked | names and numbers |
+| Stuart, "New Year Records in Classic Maya Inscriptions", *The PARI Journal* 5(2), 2004 | the year-bearer sets | terms not checked | facts |
+| Martin and Skidmore, "Exploring the 584286 Correlation", *The PARI Journal* 13(2), 2012 | the correlation constants, the one-day shifts of the bearer sets | terms not checked | numbers |
+| Kennett et al., *Scientific Reports* 3:1597, 2013 | that 584283 is in use (a number) | **CC BY-NC-ND 3.0**: a non-commercial, no-derivatives licence, so only the number is used and nothing is copied | one number |
+| Smithsonian National Museum of the American Indian, "The Maya Calendar System" (Living Maya Time) | K'iche' day names, the Haab structure, 13.0.0.0.0 on 21 December 2012 | terms not checked | names and numbers |
+| Caso, "Nuevos datos para la correlacion de los anos aztecas y cristiano", *Estudios de Cultura Nahuatl* (UNAM; volume and year not read) | Nahuatl day names and order, the anchor 1 Coatl on 13 August 1521 (Julian) | terms not checked | names, one date |
+| Kruell, "Un encuentro de calendarios", Noticonquista (UNAM) | the day name of 8 November 1519 | terms not checked | one date and one name |
+| Bolles, FAMSI report 96072, section 3 | the colonial year-bearer set | terms not checked | four names |
+| Thomas, "Day Symbols of the Maya Year", Sixteenth Annual Report of the Bureau of American Ethnology, 1897 | older Nahuatl spellings kept as lookups | public domain (Project Gutenberg eBook #18973); read second hand | spellings |
+| Wikipedia, the articles *Mesoamerican Long Count calendar*, *Haab'*, *Lords of the Night*, *Trecena* | pointers to the works above | **CC BY-SA 4.0**: share-alike, so no text is copied; a pointer only | nothing |
+
+Not used: any commercial astrology API, SDK or site, and the GPL `maya-dates` library (GPL-3.0-only; not a source for a permissive pack).

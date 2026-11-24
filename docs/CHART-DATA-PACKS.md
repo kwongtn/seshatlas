@@ -172,12 +172,90 @@ data:
   - ./hidden-stems.yaml
 ```
 
+## Mesoamerican calendar files
+
+The adapter `mesoamerican` (the Mesoamerican calendars, SPEC section 12.9) has no library behind it. The cycle rules (the Long Count, the 260-day and
+365-day counts, the thirteen-day group, the nine lords, the year bearer) are code; every name, constant and convention comes from the pack. So a pack
+here is **not partial**: it needs all four files, and a school names every table and row it uses. Names and conventions only; nothing is interpreted.
+
+| File | Top key | Entry |
+|---|---|---|
+| `day-signs.yaml` | `tables` | `maya:` and `nahuatl:`, each a list of exactly 20 `{ key, name, kiche?, aka?, glyph? }` in cycle order (Imix and Cipactli first). `kiche` is the K'iche' name, shown beside the Maya name only when the person asks; `aka` lists other spellings; `glyph` is a key for a picture |
+| `haab-months.yaml` | `tables` | `months:` 19 entries `{ key, name, aka?, days }`: eighteen periods of 20 days, then the 5-day Wayeb |
+| `lords.yaml` | `tables` | `lords:` 9 entries `{ key, name }`, the designations G1 to G9 (no name of a lord is stored) |
+| `schools.yaml` | `correlations`, `aztec_alignments`, `year_bearers`, `schools`, `default` | the rows below, and the schools that choose one of each |
+
+Rows in `schools.yaml`, each with a `source` note:
+
+- `correlations`: `jdn`, the Julian day number of 0.0.0.0.0 (a whole number from 300000 to 1000000, every row a different one). The person's `correlation` option is one of these numbers.
+- `aztec_alignments`: either `anchor: { jdn, number, sign }` (a day number with its Tzolk'in number 1 to 13 and the key of a Nahuatl sign, so the code needs no Julian-calendar arithmetic), or `follow: tzolkin` (the Maya position). The `aztec_alignment` option is a row id.
+- `year_bearers`: `offset` 0, 1 or 2, the Haab position whose Tzolk'in day is the year bearer. This is a convention of the school, not an option.
+- `schools`: `day_signs`, `haab_months`, `lords` (table ids) and `correlation`, `aztec_alignment`, `year_bearer` (row ids): all six, none left out.
+
+Precedence is the usual one: a value the person set (`correlation`, `aztec_alignment`, `school` in Settings) beats the school's, which beats the pack's default school.
+A pack of this adapter is chosen, and its school is picked, in Settings like the others; the chart records the pack (`id@version`), the hash of its files and the school.
+
+```yaml
+# example-pack: mesoamerican / schools.yaml
+schema: seshatlas/mesoamerican-schools/v1
+default: mine
+correlations:
+  c584283:
+    name: "584283"
+    jdn: 584283
+    source: "Example only: the common constant."
+  c584284:
+    name: "584284"
+    jdn: 584284
+    source: "Example only: a constant between the two that are in common use."
+aztec_alignments:
+  caso:
+    name: { en: "1 Coatl is 13 August 1521 (Julian)" }
+    anchor: { jdn: 2276828, number: 1, sign: coatl }
+    source: "Example only: the common row."
+year_bearers:
+  ik-set:
+    offset: 0
+    source: "Example only: the common row."
+schools:
+  mine:
+    name: { en: "My constant" }
+    source: "Example only: the common school with the constant 584284."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584284
+    aztec_alignment: caso
+    year_bearer: ik-set
+```
+
+```yaml
+# example-pack: mesoamerican / method.yaml
+schema: seshatlas/method/v1
+id: my-mesoamerican
+version: 1.0.0
+name: { en: "My Mesoamerican constant" }
+license: { spdx: "CC0-1.0" }
+adapter: mesoamerican
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./day-signs.yaml
+  - ./haab-months.yaml
+  - ./lords.yaml
+```
+
+The three table files of this example are copied unchanged from the built-in folder `packages/packs/methods/mesoamerican-default/`; only `schools.yaml` differs.
+
 ## Checking a pack
 
 `seshatctl pack validate <folder>` (or installing it in Settings) reads the files. It **refuses** a pack with: an unknown key in a rule or convention, a label
 outside `庙 旺 得 利 平 不 陷`, a list of the wrong length, a branch, stem or 干支 that does not exist, a `shift` outside −11 to 11, two rules for one star, rules
 that start from each other in a circle, a school naming a table the pack lacks, a reserved key (`__proto__`, `constructor`, `prototype`), more than 60
-tables or 200 rules, or more than 200,000 values. It only **warns** (`METHOD_DATA_UNKNOWN_STAR`) about a star name the built-in lists do not know; such a star
+tables or 200 rules, or more than 200,000 values. A Mesoamerican pack is also refused for a missing file, a list that is not 20 signs, 19 periods
+(eighteen of 20 days and one of 5) or 9 lords, a repeated key or spelling, a name that is not one plain line of at most 40 characters, a correlation
+`jdn` outside 300000 to 1000000, an Aztec anchor on a sign the Nahuatl list lacks, a year-bearer offset outside 0 to 2, and a school that leaves out or
+misnames any of its six references. It only **warns** (`METHOD_DATA_UNKNOWN_STAR`) about a star name the built-in lists do not know; such a star
 is added to the chart as you wrote it.
 
 What it cannot check: whether a table is right. The `source` note is for that; say where a table comes from.

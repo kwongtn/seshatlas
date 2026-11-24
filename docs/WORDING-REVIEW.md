@@ -1612,3 +1612,177 @@ Written by the ET.3 web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/entitie
 #### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 
 No override was added.
+
+## MM.3a (Mesoamerican calendars): Maya, K'iche' and Nahuatl names, and their zh-CN and zh-TW glosses, for a native reader (slice MM.3a, 2026-11-25)
+
+The built-in pack `packages/packs/methods/mesoamerican-default/` stores **names in Latin script only**: no zh-CN, zh-TW or other gloss of any day sign, period, lord or row name, and no meaning of any of them. The only zh-CN text in the pack is the two strings of `method.yaml` (listed at the end of this section, drafted by the evidence consolidator, not by a native reader). zh-TW is generated from zh-CN by `corepack pnpm i18n:zh-tw`; nobody has read it. The names below are the pack's own spellings (one orthography for each language); this section lists them, and **settles none of the questions**. The user-interface strings of the tab and of Settings come with the web part of the slice and are listed in a later section.
+
+### Questions for a native reader
+
+1. **Show the names as they are, or add a gloss?** Today every locale shows the Latin-script name (Imix, K'an, Cipactli). Should zh-CN and zh-TW keep the Latin letters, add a transliteration beside them (no standard Chinese rendering of the day names was found by the evidence step), or both? If a gloss is added, it would be a new column in `day-signs.yaml` and a new string in each catalog.
+2. **The Maya spellings** follow one modern orthography (for example Ak'bal, Kaban, Etz'nab, Ix, Eb). Other orthographies are in use (some write b' and h: Ak'b'al, Kab'an, Hix, Eb'). A reader of Maya orthography: is this the spelling to show, and are the older spellings kept as lookups (`aka`: chicchan, cimi, muluc, oc, chuen, cib, caban, cauac, ahau) the right ones?
+3. **The K'iche' (Q'ij) names** (a column beside the Maya name, owner decision of 2026-11-25) are the spelling of the Smithsonian NMAI page: Imox, Iq', Aq'ab'al, K'at, Kan, Kame, Kej, Q'anil, Toj, Tz'i', B'atz', E, Aj, I'x, Tz'ikin, Ajmaq, No'j, Tijax, Kawoq, Ajpu'. **A K'iche' reader** is asked to check every spelling and every glottal mark. The count is a living practice kept by K'iche' daykeepers; the app gives no day a meaning and does not present itself as a practice.
+4. **The Nahuatl spellings** are the modern forms; the pack keys follow them (`quiyahuitl`, `cuetzpalin`), with the older forms as lookups (quiahuitl, cuetzpallin, cohuatl, quauhtli, cozcaquauhtli, olin, mallinalli). A reader of Nahuatl: is this the spelling to show? The owner accepted these keys on 2026-11-25; a saved option and a recorded payload hold keys, so changing a key later breaks them.
+5. **Lords of the Night** are shown only as G1 to G9. No name is stored for any lord, because the sources read give designations only (no Maya name of G1 to G8 is known to them, and the name Pauahtun for G9 is not confirmed). Owner decision of 2026-11-25. Nothing to translate; listed so that nobody adds a gloss without a source.
+6. **The label of the system in Chinese.** The English name is "Mesoamerican calendars". The consolidator wrote 中美洲历法; 中美洲 may be read as Central America, not as the culture area. Is there a better name (for example one that names the culture area), and what is the Chinese for the Tzolk'in, the Haab and the Calendar Round? (Not in the pack; the web part needs them.)
+7. **Other terms in the zh-CN description:** 日符 (day sign), 哈布历 (Haab), 夜之九主 (Lords of the Night), 对应常数 (correlation constant), 对位 (alignment of the Aztec day with the Maya count), 年载日 (year bearer), 纳瓦特尔 (Nahuatl), 玛雅 (Maya). Check each.
+8. **Wording that says what a row rests on** is not in the pack's names. A row is named by its number or id (584283, `caso`) and its `source` note gives the reference; the app does not call any correlation "the right one".
+
+### The names, as stored
+
+| Position | Maya | K'iche' | Maya lookups (aka) | Nahuatl | Nahuatl lookups (aka) |
+|---|---|---|---|---|---|
+| 1 | Imix (`imix`) | Imox | - | Cipactli (`cipactli`) | - |
+| 2 | Ik' (`ik`) | Iq' | - | Ehecatl (`ehecatl`) | - |
+| 3 | Ak'bal (`akbal`) | Aq'ab'al | - | Calli (`calli`) | - |
+| 4 | K'an (`kan`) | K'at | - | Cuetzpalin (`cuetzpalin`) | cuetzpallin |
+| 5 | Chikchan (`chikchan`) | Kan | chicchan | Coatl (`coatl`) | cohuatl |
+| 6 | Kimi (`kimi`) | Kame | cimi | Miquiztli (`miquiztli`) | - |
+| 7 | Manik' (`manik`) | Kej | - | Mazatl (`mazatl`) | - |
+| 8 | Lamat (`lamat`) | Q'anil | - | Tochtli (`tochtli`) | - |
+| 9 | Muluk (`muluk`) | Toj | muluc | Atl (`atl`) | - |
+| 10 | Ok (`ok`) | Tz'i' | oc | Itzcuintli (`itzcuintli`) | - |
+| 11 | Chuwen (`chuwen`) | B'atz' | chuen | Ozomatli (`ozomatli`) | - |
+| 12 | Eb (`eb`) | E | - | Malinalli (`malinalli`) | mallinalli |
+| 13 | Ben (`ben`) | Aj | - | Acatl (`acatl`) | - |
+| 14 | Ix (`ix`) | I'x | - | Ocelotl (`ocelotl`) | - |
+| 15 | Men (`men`) | Tz'ikin | - | Cuauhtli (`cuauhtli`) | quauhtli |
+| 16 | Kib (`kib`) | Ajmaq | cib | Cozcacuauhtli (`cozcacuauhtli`) | cozcaquauhtli |
+| 17 | Kaban (`kaban`) | No'j | caban | Ollin (`ollin`) | olin |
+| 18 | Etz'nab (`etznab`) | Tijax | - | Tecpatl (`tecpatl`) | - |
+| 19 | Kawak (`kawak`) | Kawoq | cauac | Quiyahuitl (`quiyahuitl`) | quiahuitl |
+| 20 | Ajaw (`ajaw`) | Ajpu' | ahau | Xochitl (`xochitl`) | - |
+
+| Order | Haab period | Days | Older spelling (aka) |
+|---|---|---|---|
+| 1 | Pop (`pop`) | 20 | - |
+| 2 | Wo (`wo`) | 20 | uo |
+| 3 | Sip (`sip`) | 20 | zip |
+| 4 | Sotz' (`sotz`) | 20 | zotz |
+| 5 | Sek (`sek`) | 20 | tzec |
+| 6 | Xul (`xul`) | 20 | - |
+| 7 | Yaxk'in (`yaxkin`) | 20 | - |
+| 8 | Mol (`mol`) | 20 | - |
+| 9 | Ch'en (`chen`) | 20 | - |
+| 10 | Yax (`yax`) | 20 | - |
+| 11 | Sak (`sak`) | 20 | zac |
+| 12 | Keh (`keh`) | 20 | ceh |
+| 13 | Mak (`mak`) | 20 | mac |
+| 14 | K'ank'in (`kankin`) | 20 | - |
+| 15 | Muwan (`muwan`) | 20 | muan |
+| 16 | Pax (`pax`) | 20 | - |
+| 17 | K'ayab (`kayab`) | 20 | - |
+| 18 | Kumk'u (`kumku`) | 20 | cumku |
+| 19 | Wayeb (`wayeb`) | 5 | uayeb |
+
+Row and school names (English only in the pack):
+
+- correlation `c584283`: "584283"
+- correlation `c584285`: "584285"
+- correlation `c584286`: "584286"
+- Aztec alignment `caso`: 1 Coatl is 13 August 1521 (Julian)
+- Aztec alignment `caso-1519`: 8 Ehecatl is 8 November 1519 (Julian)
+- Aztec alignment `follows-tzolkin`: Same number and position as the Tzolk'in
+- year-bearer set `ik-set`: Ik' set (seating of the first period)
+- year-bearer set `akbal-set`: Ak'bal set (one day later)
+- year-bearer set `kan-set`: K'an set (two days later)
+- school `default`: Common (584283; Caso's Aztec day; year bearers on the seating of the first period.)
+- school `thompson-584285`: 584285
+- school `martin-skidmore-584286`: 584286
+- school `akbal-set`: Ak'bal set
+- school `kan-set`: K'an set
+
+The two strings the pack carries in zh-CN (`method.yaml`):
+
+- `name` · **English:** Mesoamerican calendars: names and conventions · **简体中文:** 中美洲历法：名称与约定
+- `description` · **English:** The twenty day signs in Maya and Nahuatl names, the Haab periods, the Lords of the Night designations, the correlation constants, the Aztec alignments and the year-bearer sets. Names and conventions only; nothing is interpreted. · **简体中文:** 二十日符的玛雅与纳瓦特尔名称、哈布历时段、夜之九主编号、对应常数、阿兹特克对位与年载日组。仅为名称与约定，不作解读。
+
+### What to look at
+
+- The 20 K'iche' names, the 20 Maya names and the 20 Nahuatl names, in the tables above (positions 1 to 20: Imix = Cipactli = position 1).
+- The orthography choices in question 2 and question 4 (for each one: keep, or give the form to use).
+- The Chinese label and the three calendar terms (question 6), and the eight terms of question 7.
+- No P2 problem is expected in the pack (it carries names and sources only; a test scans every string with the P2 word lists), but a native reader should confirm that none of the names reads as a word with a meaning of its own in Chinese.
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+No override was added.
+
+### MM.3a (Mesoamerican calendars): the tab and the Settings row, zh-CN and zh-TW wording for review (web part, 2026-11-25)
+
+Written by the MM.3a web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/charts.ts` (the tab, its blocks and the Settings row, all under `charts.`), `zh-TW/charts.ts` (generated) and `zh-TW/overrides.ts` (six term pairs, below). The day-sign, Haab-period and lord names on the page are the pack's own Latin-script names (see the section above): only the headings, row labels, sentences and Settings texts below are translated. The headings are the ones the core already writes in the copied Markdown (`renderMesoamericanBody`), so the page and the copy agree; a test compares the zh-TW headings with the core's zh-TW text.
+
+#### Questions for a native reader
+
+1. **历 or 曆 for the calendar names.** The headings use 长计历, 卓尔金历, 哈布历 and 历轮 (zh-TW 長計曆, 卓爾金曆, 哈布曆, 曆輪). Is that the usual writing of the Long Count, the Tzolk'in, the Haab and the Calendar Round? Is 历轮 understood, or is another term used for the Calendar Round?
+2. **Transliterations.** 卓尔金 (Tzolk'in) and 哈布 (Haab) are the consolidator's choices; no standard Chinese rendering was verified. 阿兹特克 is the common name of the Aztec. Check each.
+3. **夜之主** (Lord of the Night) is singular on the tab, where the day has one lord; the pack's description says 夜之九主 for the nine. Keep both?
+4. **日符** for a day sign, **时段** for a Haab period (a block of 20 days, or the 5 days of Wayeb; the word 月 is avoided because the pack calls them periods), **编号** for the designation G1 to G9 (no lord has a name here), **起于** for the sign a thirteen-day group begins on, and **第 n 组（共 20 组）** for "group n of 20". Check each.
+5. **对应常数** (correlation) and **对位** (alignment of the Aztec day), already in question 7 above, are used on the tab and in Settings. The Settings row calls the correlation 对应常数（日数）, a day number.
+6. **年载日** (year bearer) and its note, which says which Tzolk'in day it is (the latest day on or before the birth that stands at a given Haab position).
+7. **基切语** for K'iche' in the label of the option that shows the K'iche' name beside the Maya name. The option text says it is display only.
+8. **The label of the system**, 中美洲历法 (question 6 above), is the tab label and the Settings legend.
+9. **The Settings hint** says what happens while the switch is off: no tab, nothing calculated, copied, exported or sent. Read it for tone: it must not read as a promise about anything but this switch.
+10. **The sentence for a date outside the supported range** names 1582-10-15 to 2400-12-31 (the dates come from the code, not the text) and says Seshatlas does not guess outside them.
+
+#### Strings added (key, English, 简体中文)
+
+- `charts.tab.mesoamerican` · **English:** Mesoamerican calendars · **简体中文:** 中美洲历法
+- `charts.reason.mesoamerican` · **English:** {reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see this chart; no time of day is needed.} date_out_of_range {This date cannot be calculated: the Mesoamerican calendars are worked out for the dates {from} to {to}, and Seshatlas does not guess outside them. Check the date of birth.} other {This chart cannot be calculated.}} · **简体中文:** {reason, select, birth_missing {没有记录出生日期。补上出生日期就能看到这张盘；不需要时辰。} date_out_of_range {这个日期无法计算：中美洲历法只推算 {from} 至 {to} 的日期，范围之外 Seshatlas 不会猜测。请检查出生日期。} other {这张盘无法计算。}}
+- `charts.set.mesoamerican` · **English:** Mesoamerican calendars · **简体中文:** 中美洲历法
+- `charts.set.mmEnabled` · **English:** Show the Mesoamerican calendars · **简体中文:** 显示中美洲历法
+- `charts.set.mmEnabledHint` · **English:** Adds a tab with the Long Count, Tzolk'in, Haab, Calendar Round and related counts of a date of birth; only the date is read. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent. · **简体中文:** 增加一个标签页，列出出生日期的长计历、卓尔金历、哈布历、历轮及相关计数；只读取日期。关闭时一切照旧：不显示标签页，也不计算、复制、导出或发送任何相关内容。
+- `charts.set.mmSchoolHint` · **English:** A school is a ready-made set of conventions in the chart-data pack you use: the correlation, the Aztec day alignment and the year-bearer set. Any option you set below overrides it. · **简体中文:** 流派是所用资料包中一套现成的约定：对应常数、阿兹特克日对位和年载日组。下面任何你设定的选项都会覆盖它。
+- `charts.set.mmCorrelation` · **English:** Correlation (day number) · **简体中文:** 对应常数（日数）
+- `charts.set.mmCorrelationHint` · **English:** The constant that ties the Long Count to the calendar. The pack in use lists the values it holds; the source of the one you choose is shown here. · **简体中文:** 把长计历与公历对上的常数。所用资料包列出它所含的数值；你选中的那个的来源会显示在这里。
+- `charts.set.mmAlignment` · **English:** Aztec day alignment · **简体中文:** 阿兹特克日对位
+- `charts.set.mmAlignmentHint` · **English:** Which Aztec day a calendar date gets. The pack in use lists the alignments it holds; the source of the one you choose is shown here. · **简体中文:** 决定一个公历日对应哪个阿兹特克日。所用资料包列出它所含的对位；你选中的那个的来源会显示在这里。
+- `charts.set.mmKiche` · **English:** Show the K'iche' name beside the Maya name of a day sign · **简体中文:** 在日符的玛雅名旁显示基切语名称
+- `charts.set.mmKicheHint` · **English:** Display only: it changes no calculation. · **简体中文:** 仅影响显示，不改变任何计算。
+- `charts.mm.longCount` · **English:** Long Count · **简体中文:** 长计历
+- `charts.mm.tzolkin` · **English:** Tzolk'in · **简体中文:** 卓尔金历
+- `charts.mm.haab` · **English:** Haab · **简体中文:** 哈布历
+- `charts.mm.calendarRound` · **English:** Calendar Round · **简体中文:** 历轮
+- `charts.mm.group` · **English:** Thirteen-day group · **简体中文:** 十三日组
+- `charts.mm.lord` · **English:** Lord of the Night · **简体中文:** 夜之主
+- `charts.mm.bearer` · **English:** Year bearer · **简体中文:** 年载日
+- `charts.mm.aztec` · **English:** Aztec day · **简体中文:** 阿兹特克日
+- `charts.mm.number` · **English:** Number · **简体中文:** 数字
+- `charts.mm.sign` · **English:** Sign · **简体中文:** 日符
+- `charts.mm.day` · **English:** Day · **简体中文:** 日
+- `charts.mm.dayFromZero` · **English:** {n} (counted from 0) · **简体中文:** {n}（日从 0 起数）
+- `charts.mm.period` · **English:** Period · **简体中文:** 时段
+- `charts.mm.units` · **English:** Units, in order · **简体中文:** 单位（依次）
+- `charts.mm.correlation` · **English:** Correlation · **简体中文:** 对应常数
+- `charts.mm.linear` · **English:** A linear count: it goes on after 13.0.0.0.0. · **简体中文:** 线性计数，13.0.0.0.0 之后继续累加。
+- `charts.mm.oneDay` · **English:** A calendar day (midnight to midnight) gives one day count. · **简体中文:** 以公历日（零点至零点）为一个历日，一个历日对应一个日数。
+- `charts.mm.groupNo` · **English:** Group · **简体中文:** 组
+- `charts.mm.ofTwenty` · **English:** {n} of 20 · **简体中文:** 第 {n} 组（共 20 组）
+- `charts.mm.ofThirteen` · **English:** {n} of 13 · **简体中文:** 第 {n} 日（共 13 日）
+- `charts.mm.beginsOn` · **English:** Begins on · **简体中文:** 起于
+- `charts.mm.designation` · **English:** Designation · **简体中文:** 编号
+- `charts.mm.haabPosition` · **English:** Haab position · **简体中文:** 哈布历位置
+- `charts.mm.bearerNote` · **English:** The Tzolk'in day of the latest day on or before this one that is at Haab position {offset}. · **简体中文:** 本日或之前最近一个哈布历位置为 {offset} 的日子的卓尔金历日。
+- `charts.mm.alignment` · **English:** Alignment · **简体中文:** 对位
+- `charts.mm.kiche` · **English:** K'iche' · **简体中文:** 基切语
+
+The prompt composer lists `{{mesoamerican.*}}` in its variable list with these nine descriptions (`apps/web/src/lib/i18n/{en,zh-CN}/llm.ts`), only while the switch is on. Each says what is calculated and nothing about what it means:
+
+- `composer.varDesc.mesoamerican.long_count` · **English:** The Long Count of the birth date and the correlation used. · **简体中文:** 出生日期的长计历，及所用的对应常数。
+- `composer.varDesc.mesoamerican.tzolkin` · **English:** The Tzolk'in day: a number from 1 to 13 and a day sign. · **简体中文:** 卓尔金历日：1 至 13 的数字和一个日符。
+- `composer.varDesc.mesoamerican.haab` · **English:** The Haab day and period. · **简体中文:** 哈布历的日和时段。
+- `composer.varDesc.mesoamerican.calendar_round` · **English:** The Tzolk'in day and the Haab day together. · **简体中文:** 卓尔金历日与哈布历日合起来的历轮。
+- `composer.varDesc.mesoamerican.thirteen_day_group` · **English:** The number of the thirteen-day group, the day sign it begins on and the day within it. · **简体中文:** 十三日组的编号、它起始的日符，以及当天在组内的第几日。
+- `composer.varDesc.mesoamerican.lord_of_night` · **English:** The designation, G1 to G9, of the Lord of the Night. · **简体中文:** 夜之主的编号，G1 至 G9。
+- `composer.varDesc.mesoamerican.year_bearer` · **English:** The Tzolk'in day of the year bearer. · **简体中文:** 年载日的卓尔金历日。
+- `composer.varDesc.mesoamerican.aztec` · **English:** The Aztec day, its group and the alignment used. · **简体中文:** 阿兹特克日，及其所在组和所用对位。
+- `composer.varDesc.mesoamerican.footer` · **English:** The line that says the chart is a calculation, not an interpretation. · **简体中文:** 说明这张盘是计算结果、不是解读的那一行。
+
+#### What to look at
+
+- Questions 1 to 10 above; the heading words (the eight blocks) first, since the copied Markdown uses the same words.
+- No string here gives a day, a number or a sign a meaning: the page says "a calendar day" and names parts only (P2).
+
+#### zh-TW (machine converted from zh-CN, then six term pairs, not reviewed by a native reader)
+
+`zh-TW/overrides.ts` gained six term pairs, because OpenCC writes 歷 (history) where these calendar names need 曆, and 剋 (to overcome) where 阿茲特克 needs 克: 長計歷 to 長計曆, 卓爾金歷 to 卓爾金曆, 哈布歷 to 哈布曆, 歷輪 to 曆輪, 個歷日 to 個曆日 (in the sentence "a calendar day gives one day count") and 阿茲特剋 to 阿茲特克. Each pair is a whole compound that appears nowhere else in the catalogs. A native reader is asked to confirm the converted Settings and reason sentences too.

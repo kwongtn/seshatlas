@@ -284,6 +284,19 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     `fixtures/packs/valid/chart-style-example` (zip the folder, Settings, **Packs**, import): it appears in every family's list and under Settings, Packs, Method packs, **Appearance**, where
     it has no "Use this one" because the choice is per family. If a chosen style ever goes missing the page says it is not installed any more and draws the default. Changing a style never recalculates a chart or changes a saved reading; the authors' guide is `docs/CHART-STYLE-PACKS.md`.
 
+31d. **Mesoamerican calendars (MM.3a, SPEC 12.9):** the system is **off** until you switch it on: Settings, **Charts**, the switch for the Mesoamerican calendars (it is
+    the setting `charts.mesoamerican.enabled`; while it is off nothing is calculated, shown, bundled, exported or returned over MCP). Then open a person who has a birth **date**
+    (no time, gender or place is needed or read): **Birth charts** has a Mesoamerican tab. It shows, as plain facts for one calendar day (midnight to midnight, in the birth's time
+    zone): the **Long Count**, the **Tzolk'in** day (number and sign), the **Haab** day (counted from 0) and period, the **Calendar Round**, the **thirteen-day group** (named by its number
+    and the sign it begins with), the **Lord of the Night** (G1 to G9, no name), the **year bearer** and the **Aztec day**, ending with "Computed by mesoamerican v1. This is a
+    calculation, not an interpretation." Nothing says what a day means, and a line says that the 260-day count is still kept today by K'iche' daykeepers in highland Guatemala.
+    Try a person born on 2012-12-21: under the default 584283 the Long Count is 13.0.0.0.0 and the Calendar Round is 4 Ajaw 3 K'ank'in (Smithsonian NMAI). In Settings, Charts, the
+    options are the correlation (584283 default, 584285, 584286), the Aztec alignment (`caso` default, `caso-1519`, `follows-tzolkin`), the school and whether the K'iche' name is shown
+    beside the Maya name; change one and the tab recalculates and names what it used. A birth date before 1582-10-15 or after 2400-12-31 is refused with a plain reason; a person
+    with no birth date is told a birth date is needed. The tab is birth data: with a redaction profile of `strip` (or `pseudonymize` without "Keep full birth dates and times") it
+    is left out of copies, bundles and MCP, as for the other charts. The names come from the built-in pack `mesoamerican-default` (Settings, **Packs**, **Method packs**; each table
+    and row cites its source). The labels on the screen are the web part's; check them against this description.
+
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),
     press **Use this one**, then in Settings, **Charts** choose one of its schools and Save. The person's 紫微 tab names the

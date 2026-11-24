@@ -116,6 +116,18 @@ with it and the data stays under the OFL (it is a derivative); the build puts th
 The Docker image also contains Debian and Node.js packages under their own licences; they are not part of the
 Seshatlas program and are not listed here.
 
+## Mesoamerican calendar pack: sources and licence status
+
+The built-in pack `mesoamerican-default` (MM.3a) is hand-written data under `CC0-1.0`. It holds **facts only** (the twenty day signs in Maya,
+K'iche' and Nahuatl names, the Haab period names, the designations G1 to G9, three correlation constants, three Aztec alignments and three
+year-bearer sets), each with a `source` note, and copies no passage, table or figure of any work. The reuse terms of the scholarly sources
+(Kettunen and Helmke 2020; Stuart 2004; Martin and Skidmore 2012; the Smithsonian NMAI pages; Caso, UNAM; Kruell, UNAM; Bolles, FAMSI) were
+**not found** by the evidence step, which is why only names, numbers and dates are taken. Two works have a stated licence: Kennett et al. 2013 is
+`CC BY-NC-ND 3.0` (a number is used, nothing is copied: the no-derivatives and non-commercial terms would not fit a CC0 pack), and Wikipedia is
+`CC BY-SA 4.0` (share-alike text is never copied; the articles are pointers to the works above). Thomas 1897 is public domain. The full list is
+in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Calendar data sources of built-in packs", and in `ATTRIBUTION.md` beside the pack.
+This is a plain-language reading, not legal advice; the owner rules on the pack licence (`docs/handoffs/mm-3a-status.md`, question 8).
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

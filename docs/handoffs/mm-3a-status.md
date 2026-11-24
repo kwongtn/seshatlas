@@ -1,10 +1,10 @@
-# MM.3a status (Mesoamerican): evidence step
+# MM.3a status (Mesoamerican): evidence step (2026-11-24) and build (2026-11-25)
 
 Written 2026-11-24 by the MM.3a evidence consolidator (Sonnet), after two Haiku collectors. Contract: `docs/handoffs/mm-contracts.md` 6.1; plan: `docs/ideas/more-methods.md` 6.3a.
 `SPEC.md`, `README.md`, `schemas/`, `AGENT-RULES.md`, the contract and the plan were not edited. Nothing in `packages/` was written.
 
 ## 1. Status
-- Evidence step: **done 2026-11-24**. Round R-3a: **not drafted, not authorised**. Round R-0: **not authorised**. **Nothing is built.**
+- Evidence step: **done 2026-11-24**. Rounds R-0 and R-3a: **authorised by the owner and applied 2026-11-25** (`spec-edit-log.md`). **Built 2026-11-25: see section 9.** (Sections 1 to 8 are the evidence as it was written; the owner's answers of 2026-11-25 accepted its recommended defaults.)
 - Label key: CONFIRMED (source) = read by me in that source; COMPUTED ONLY = derived by my scripts (each value by a day-stepping search and by the closed form, JDN from `datetime`) and no source prints it; NOT CONFIRMED; OWNER? = no common convention.
 - Scripts, all `python3 -I`, in the session scratchpad (temporary; the orchestrator may copy them), directory `/private/tmp/claude-501/-Users-kwongtn-seshatlas/e858a69e-a7b4-48d7-9f74-4f72f791e9d8/scratchpad/mm-evidence/3a-work/`: `consolidator_calc.py` (dates; Julian JDN by two methods), `consolidator_published_checks.py` (54 checks of published numbers), `consolidator_sweep.py` (integer JDN formula over 298,847 days, bearer rule, Aztec rule), `consolidator_fixtures.py`, `consolidator_tables.py` (the tables of section 4). The collectors' scripts were not reused.
 - The collectors' 12 civil fixtures (3a-calendar.md 4.2: Long Count and Tzolk'in number, both constants; 4.3 lords and groups) all reproduce, checked by a parser over their table. **Superseded:** their year-bearer values (they kept the seating's number and changed only the sign; section 2 shows the number moves) and their remark that the constant does not change the bearer.
@@ -363,3 +363,31 @@ Exact old text exists only where quoted. **Real old/new pairs:**
 - Not run: any TypeScript, `corepack pnpm check`, Docker; the zh text is unreviewed.
 - **Attribution strings** for the pack's `ATTRIBUTION.md` (facts only, no text copied): "Kettunen, Harri and Christophe Helmke. 2020. Introduction to Maya Hieroglyphs. 17th rev. ed. Wayeb." / "Stuart, David. 2004. New Year Records in Classic Maya Inscriptions. The PARI Journal 5(2):1-6." / "Martin, Simon and Joel Skidmore. 2012. Exploring the 584286 Correlation between the Maya and European Calendars. The PARI Journal 13(2):3-16." / "Kennett, Douglas J. et al. 2013. Correlating the Ancient Maya and Modern European Calendars with High-Precision AMS 14C Dating. Scientific Reports 3:1597 (CC BY-NC-ND 3.0; numbers only)." / "Smithsonian National Museum of the American Indian. The Maya Calendar System (Living Maya Time)." / "Caso, Alfonso. Nuevos datos para la correlacion de los anos aztecas y cristiano. Estudios de Cultura Nahuatl (UNAM)." / "Caso, Alfonso. 1939. La correlacion de los anos azteca y cristiano. Revista Mexicana de Estudios Antropologicos 3(1)." / "Kruell, Gabriel K. Un encuentro de calendarios. Noticonquista, UNAM." / "Bolles, David. FAMSI report 96072, section 3." / "Thomas, Cyrus. 1897. Day Symbols of the Maya Year. In Sixteenth Annual Report of the Bureau of American Ethnology, pp. 199-266 (public domain; Project Gutenberg eBook #18973)." / "Wikipedia contributors, articles Mesoamerican Long Count calendar, Haab', Lords of the Night, Trecena (CC BY-SA 4.0), used as pointers to the sources above; no text is copied."
 - Not used: any commercial astrology API, SDK or site; the GPL `maya-dates` library (GPL-3.0-only, not a source for a permissive pack).
+
+## 9. Build (2026-11-25)
+
+Built on the owner's authorisation of R-0 and R-3a (answers of 2026-11-25, section 1). Decisions and deviations: `docs/adr/0119-mm3a-mesoamerican-calendars.md`. SPEC 12.9 is the text built to. No SPEC, README or schema file was edited by the build (R-0 and R-3a were applied separately and logged).
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/mesoamerican.ts` (provider, render, variables), `mesoamerican-calendar.ts` (pure arithmetic), `chart-data-mesoamerican.ts` (pack parser); `chart.ts` (`civilDateOf`, the `CHART_NEEDS` row), `domain/settings.ts` (the `mesoamerican` group, `CHART_SETTING_GROUPS`, `enabledChartIds`), registry, `packs/check-other.ts`, `packs/context.ts`, `methods/pack-choice.ts` |
+| Pack | `packages/packs/methods/mesoamerican-default/` (5 YAML files and `ATTRIBUTION.md`); pack folders 24 to 25 |
+| Server | the switch through every reader (`context/charts.ts`, `chart-options.ts`, `chart-packs.ts`, `charts-route.ts`, `charts-copy.ts`, `charts-export.ts`, `llm/bundle.ts`, `mirror/export.ts`, `packs/chart-choices.ts`, `settings/routes.ts`) |
+| Web | `charts/MesoamericanChart.svelte` and the payload guard, tab label, no-picture handling, the Charts form row and options, the Composer variables, 38 catalog keys plus 9 Composer keys in en and zh-CN (zh-TW generated) |
+| Tests | core 3 new files and the switch test; server gate matrix, switch-off, typed states and the web contract (4 files); web 3 new files; `packages/packs/mesoamerican-pack.test.ts`; `e2e/tests/mm-mesoamerican.spec.ts`; `scripts/docker-mesoamerican-smoke.mjs` |
+
+### Proof
+- `corepack pnpm check`: exit 0 (608 test files, 9,860 tests; guard, portability with no new baseline entry, schemas, zh-TW, Biome, every typecheck). Re-run once after a stray file in the repo root (a downloaded Hebcal response, not part of this slice, now removed) broke the Biome step.
+- Fixtures: 2012-12-21 is 13.0.0.0.0, 4 Ajaw 3 K'ank'in under 584283 (the one published value); the rest are computed on two independent paths in the tests (section 4 lists them and says so). A mutation that read the UTC date instead of the birth-zone date fails 16 tests.
+- Gate matrix: nine profile cases against the bundle, the prompt variables, the entity-page copy, the file export and MCP; switch-off: no state, no snapshot read (a spy proves `compute` is not called), no bundle text, no variable, no MCP output, no export, no `derived_charts`.
+- e2e: `tests/mm-mesoamerican.spec.ts`, 9 of 9 on two full runs (Chromium only): tab absent while off; on; typed states (no birth, 1500); copy and the export record; the K'iche' option; the chart gate; four tabs by keyboard, axe clean in light and dark, 390 px with no sideways scroll; off again.
+- Docker (OrbStack): image built in 42 s from the tree with `/app/server/methods/mesoamerican-default` inside; `docker-mesoamerican-smoke.mjs`, `docker-guide-smoke.mjs`, `docker-chart-style-smoke.mjs` and `docker-chart-png-smoke.mjs` all exit 0; no container left. The image `seshatlas:mm3a` stays in OrbStack.
+
+### Open and not verified
+- **Redaction over-reach (owner):** under `pseudonymize` with `keep_birth_data` the phone pattern turns a Long Count such as `12.19.7.8.10` into `[phone]` (bundle and `{{mesoamerican.long_count}}`). It over-redacts and leaks nothing; the shared redactor was not changed.
+- **R-3a2:** the 12th payload key `labels` is not in SPEC 12.9 as applied; the amendment is drafted in `mm-spec-proposal.md` and not authorised.
+- **No glossary, no (i), no Background** for this tab yet (not in the slice's stop list). The owner signs off the zh names in `WORDING-REVIEW.md` ("MM.3a"); they were not settled by the build.
+- **Backup** is a raw database tarball: a dormant snapshot row of a system that is off stays in it until the entity's snapshots are next written; every readable surface filters it out.
+- Not run: WebKit and Firefox e2e, 390 px and forced colours by eye, a real phone, a screen reader.
+- The evidence caveats of section 8 stand (Wikipedia as a pointer; Thompson, Tedlock and Lounsbury read second hand; Caso's volume and year; the licences of Kettunen and Helmke and the Smithsonian pages).
