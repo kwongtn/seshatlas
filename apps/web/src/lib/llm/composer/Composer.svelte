@@ -6,6 +6,7 @@
   import {
     type BundleToggles,
     type BundleVariant,
+    enabledChartIds,
     PERSONAL_PROMPTS_PACK_REF,
     type PersonalBlock,
     type PersonalPrompts,
@@ -26,6 +27,7 @@
   import TextInput from '#lib/components/TextInput.svelte';
   import Titled from '#lib/components/Titled.svelte';
   import { i18n, type MessageKey, t } from '#lib/i18n/index.svelte.js';
+  import { settings } from '#lib/settings.svelte.js';
   import { toasts, toastUndo } from '#lib/toast.svelte.js';
   import BlockEditor, { type Seed } from './BlockEditor.svelte';
   import BlockPool, { type CatalogBlock } from './BlockPool.svelte';
@@ -178,11 +180,25 @@
       if (!seen.has(name)) out.push({ name, missing: false, reason: undefined });
     return out;
   });
-  // Chart variables (M6, ADR-0047) are filled from the querent's birth data; a missing one says why.
-  const CHART_VARIABLES = new Set(
+  // Chart variables (M6, ADR-0047) are filled from the querent's birth data; a missing one says why. The variables of a system with a
+  // switch (the Mesoamerican calendars) exist only while it is on: off, the server treats them as plain unknown names, so they get no
+  // description here either.
+  const BUILTIN_VARIABLES =
     'ziwei.natal ziwei.decadal ziwei.yearly ziwei.monthly ziwei.daily ziwei.footer bazi.pillars bazi.dayMaster bazi.elements bazi.luck bazi.yearly bazi.footer western.natal western.transits western.footer'.split(
       ' ',
-    ),
+    );
+  const MESOAMERICAN_VARIABLES =
+    'long_count tzolkin haab calendar_round thirteen_day_group lord_of_night year_bearer aztec footer'
+      .split(' ')
+      .map((k) => `mesoamerican.${k}`);
+  void settings.load().catch(() => {});
+  const CHART_VARIABLES = $derived(
+    new Set([
+      ...BUILTIN_VARIABLES,
+      ...(enabledChartIds(settings.current?.charts).includes('mesoamerican')
+        ? MESOAMERICAN_VARIABLES
+        : []),
+    ]),
   );
   const unknown = $derived(rows.filter((r) => r.missing).length);
   const definable = (r: { name: string; missing: boolean }) =>

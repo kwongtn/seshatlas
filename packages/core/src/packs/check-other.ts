@@ -2,7 +2,9 @@
 
 import { chartStyleProblems } from '../chartviz/style.js';
 import { ichingDataProblems } from '../methods/iching-data.js';
+import type { ChartDataIssues } from '../providers/chart-data.js';
 import { baziDataIssues } from '../providers/chart-data-bazi.js';
+import { mesoamericanDataIssues } from '../providers/chart-data-mesoamerican.js';
 import { ziweiDataIssues } from '../providers/chart-data-ziwei.js';
 import { westernDataProblems } from '../providers/western-data.js';
 import { rectifyDataIssues } from '../rectify/pack/parse.js';
@@ -21,6 +23,11 @@ import {
   resolveRef,
 } from './run.js';
 import type { LoadedMethod, LoadedPrompts, MethodManifest, PromptsManifest } from './types.js';
+
+/** The chart-data adapters whose `data:` files are read by a parser of the providers. */
+const CHART_DATA_ISSUES: Readonly<
+  Record<string, (files: Readonly<Record<string, unknown>>) => ChartDataIssues>
+> = { ziwei: ziweiDataIssues, bazi: baziDataIssues, mesoamerican: mesoamericanDataIssues };
 
 export function checkPrompts(run: Run, doc: Doc<PromptsManifest>, base: string): LoadedPrompts {
   const { blocks, templates = [] } = doc.value;
@@ -159,11 +166,12 @@ export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): L
     for (const p of rectifyDataIssues(loaded.data).problems)
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
   }
-  // ziwei / bazi chart-data packs (ADR-0052): invalid tables are refused; star names the lists do not know are only warned about.
-  if (method.adapter === 'ziwei' || method.adapter === 'bazi') {
-    const { problems, warnings } = (method.adapter === 'ziwei' ? ziweiDataIssues : baziDataIssues)(
-      loaded.data,
-    );
+  // ziwei / bazi / mesoamerican chart-data packs (ADR-0052, MM.3a): invalid tables are refused; star names the lists do not know are only warned about.
+  const chartIssues = Object.hasOwn(CHART_DATA_ISSUES, method.adapter)
+    ? CHART_DATA_ISSUES[method.adapter]
+    : undefined;
+  if (chartIssues) {
+    const { problems, warnings } = chartIssues(loaded.data);
     for (const p of problems)
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
     for (const w of warnings)

@@ -10,6 +10,7 @@ export default {
   'charts.tab.ziwei': '紫微斗数',
   'charts.tab.bazi': '八字',
   'charts.tab.western': '西方本命盘',
+  'charts.tab.mesoamerican': '中美洲历法',
   'charts.tabBlocked': '{name}（暂无）',
   'charts.asOf': '推算至',
   'charts.asOfHint':
@@ -29,6 +30,8 @@ export default {
   'charts.notShown': '暂时无法显示',
   'charts.reason':
     '{reason, select, birth_missing {还没有记录出生资料。请补上出生日期和时间（精确或大约），即可看到这张盘。} birth_time_unknown {出生时间未知。请补上出生时间（精确或大约），即可看到这张盘；Seshatlas 不会猜一个时间。} gender_missing {这张盘需要性别。请补上性别，即可看到这张盘。} gender_unsupported {这张盘只按女或男计算。性别为“其他”时，请在排盘设置里选择按哪一种计算。} longitude_missing {真太阳时需要出生地的经度。请补上带坐标的出生地，或在排盘设置里关闭真太阳时。} date_out_of_range {这个日期无法排盘：历法跳过了 1582 年 10 月 5 日至 14 日。} orb_invalid {排盘设置里有一个相位容许度超出 0 至 30 度。请改正后查看这张盘。} latitude_missing {宫位需要出生地的纬度。请补上带坐标的出生地，即可看到宫位。} school_unknown {排盘设置里选的流派不在当前使用的排盘资料包中。请换一个流派或换一个资料包。} option_invalid {排盘设置里有一个选项无效。请打开排盘设置重新选择。} ephemeris_unavailable {这些排盘设置需要瑞士星历，而本服务器上它没有运行。Seshatlas 不会用另一种盘冒充同一个名称：请改用回归黄道，或在排盘设置里查看星历状态。} chart_data_invalid {当前使用的排盘资料包无效。请在“设置 → 资料包”里换一个。} other {这张盘无法计算。}}',
+  'charts.reason.mesoamerican':
+    '{reason, select, birth_missing {没有记录出生日期。补上出生日期就能看到这张盘；不需要时辰。} date_out_of_range {这个日期无法计算：中美洲历法只推算 {from} 至 {to} 的日期，范围之外 Seshatlas 不会猜测。请检查出生日期。} other {这张盘无法计算。}}',
   'charts.fix.birth': '编辑出生资料',
   'charts.fix.gender': '编辑性别',
   'charts.fix.place': '编辑出生地',
@@ -302,6 +305,20 @@ export default {
   'charts.set.schoolSource': '来源：{source}',
   'charts.set.packInUse': '当前使用的排盘资料包：{name}（{ref}）。',
   'charts.set.packChoose': '换一个资料包',
+  'charts.set.mesoamerican': '中美洲历法',
+  'charts.set.mmEnabled': '显示中美洲历法',
+  'charts.set.mmEnabledHint':
+    '增加一个标签页，列出出生日期的长计历、卓尔金历、哈布历、历轮及相关计数；只读取日期。关闭时一切照旧：不显示标签页，也不计算、复制、导出或发送任何相关内容。',
+  'charts.set.mmSchoolHint':
+    '流派是所用资料包中一套现成的约定：对应常数、阿兹特克日对位和年载日组。下面任何你设定的选项都会覆盖它。',
+  'charts.set.mmCorrelation': '对应常数（日数）',
+  'charts.set.mmCorrelationHint':
+    '把长计历与公历对上的常数。所用资料包列出它所含的数值；你选中的那个的来源会显示在这里。',
+  'charts.set.mmAlignment': '阿兹特克日对位',
+  'charts.set.mmAlignmentHint':
+    '决定一个公历日对应哪个阿兹特克日。所用资料包列出它所含的对位；你选中的那个的来源会显示在这里。',
+  'charts.set.mmKiche': '在日符的玛雅名旁显示基切语名称',
+  'charts.set.mmKicheHint': '仅影响显示，不改变任何计算。',
   'charts.set.bazi': '八字',
   'charts.set.yunMethod': '起运的算法',
   'charts.set.yunMethodHint':
@@ -642,6 +659,34 @@ export default {
   'charts.export.glyph.live': '改用可编辑的文字',
   'charts.export.leaves.text':
     '{mode, select, live {文字是真正的文字：其他程序可能用另一种字体显示，也可以选取和搜索。} png {文字已是图片的一部分，所以无法选取或搜索。} other {文字被画成了图形，所以无法选取或搜索。只有标题和说明（供读屏软件使用）是普通文字。}}',
+
+  // 中美洲历法 (MM.3a, SPEC §12.9)：标题随图表语言，日符和时段名称取自资料包。
+  'charts.mm.longCount': '长计历',
+  'charts.mm.tzolkin': '卓尔金历',
+  'charts.mm.haab': '哈布历',
+  'charts.mm.calendarRound': '历轮',
+  'charts.mm.group': '十三日组',
+  'charts.mm.lord': '夜之主',
+  'charts.mm.bearer': '年载日',
+  'charts.mm.aztec': '阿兹特克日',
+  'charts.mm.number': '数字',
+  'charts.mm.sign': '日符',
+  'charts.mm.day': '日',
+  'charts.mm.dayFromZero': '{n}（日从 0 起数）',
+  'charts.mm.period': '时段',
+  'charts.mm.units': '单位（依次）',
+  'charts.mm.correlation': '对应常数',
+  'charts.mm.linear': '线性计数，13.0.0.0.0 之后继续累加。',
+  'charts.mm.oneDay': '以公历日（零点至零点）为一个历日，一个历日对应一个日数。',
+  'charts.mm.groupNo': '组',
+  'charts.mm.ofTwenty': '第 {n} 组（共 20 组）',
+  'charts.mm.ofThirteen': '第 {n} 日（共 13 日）',
+  'charts.mm.beginsOn': '起于',
+  'charts.mm.designation': '编号',
+  'charts.mm.haabPosition': '哈布历位置',
+  'charts.mm.bearerNote': '本日或之前最近一个哈布历位置为 {offset} 的日子的卓尔金历日。',
+  'charts.mm.alignment': '对位',
+  'charts.mm.kiche': '基切语',
 
   // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
   'charts.style.title': '外观',

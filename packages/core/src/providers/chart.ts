@@ -4,6 +4,7 @@ import type { ChartProviderId } from '../api/views/context.js';
 import type { EntityBirth } from '../domain/entity.js';
 import { epochMs } from '../time.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
+import { wallParts } from './wall.js';
 
 /**
  * Library versions, in every cache key so an upgrade never reuses an old snapshot. A test compares
@@ -82,6 +83,20 @@ export function requireBirthDate(input: Pick<ProviderInput, 'birth'>): EntityBir
 }
 
 /**
+ * The civil date of a birth: the date of `birth.datetime` read in `birth.tz`, as typed. The entity form stores a
+ * `date_only` or `unknown` time as local noon of the date typed (`birthBody`), so the UTC date or the machine's zone
+ * would be a day off for a zone far from UTC; the zone is the birth's own (contract 5.4).
+ */
+export function civilDateOf(birth: Pick<EntityBirth, 'datetime' | 'tz'>): {
+  y: number;
+  m: number;
+  d: number;
+} {
+  const w = wallParts(birth.datetime, birth.tz);
+  return { y: w.y, m: w.mo, d: w.d };
+}
+
+/**
  * What each entity chart needs of the entity before it can be computed. A new chart id has no row until it is added
  * here (a type error), so it cannot be applicable by accident. `place: 'optional'` is only documentation: the chart
  * computes without it and says what it left out.
@@ -93,6 +108,8 @@ export const CHART_NEEDS: Record<
   ziwei: { time: 'time', gender: true, place: 'none' },
   bazi: { time: 'time', gender: true, place: 'none' },
   'western-astrology': { time: 'time', gender: false, place: 'optional' },
+  // Reads the civil date only: any `time_known`, no gender, no place (SPEC §12.9).
+  mesoamerican: { time: 'date', gender: false, place: 'none' },
 };
 
 /** Whether chart `id` can be computed from this entity, without throwing (for the UI). */

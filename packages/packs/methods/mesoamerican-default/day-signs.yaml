@@ -1,0 +1,49 @@
+# day-signs.yaml: the twenty day signs in position order (Imix = Cipactli = position 0), by Maya and by Nahuatl name. Hand-written, names only.
+# `aka` = other spellings accepted as lookups; `kiche` = the K'iche' (Q'ij) name; `glyph` = a glyph key for the picture. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/mesoamerican-day-signs/v1
+tables:
+  default:
+    name: { en: "Twenty day signs" }
+    source: "Maya names (new orthography) and 16th-century Yukatek spellings: Kettunen and Helmke 2020, Tables X and XI. Nahuatl names and order: Caso, Estudios de Cultura Nahuatl (lists of the day signs). Older Nahuatl spellings kept as lookups (aka): Thomas, Day Symbols of the Maya Year, BAE Sixteenth Annual Report (public domain), read second hand. K'iche' names: Smithsonian NMAI, The Maya Calendar System, Table 2. Names only."
+    maya:
+      - { key: imix, name: "Imix", kiche: "Imox", glyph: tzolkin-imix }
+      - { key: ik, name: "Ik'", kiche: "Iq'", glyph: tzolkin-ik }
+      - { key: akbal, name: "Ak'bal", kiche: "Aq'ab'al", glyph: tzolkin-akbal }
+      - { key: kan, name: "K'an", kiche: "K'at", glyph: tzolkin-kan }
+      - { key: chikchan, name: "Chikchan", kiche: "Kan", aka: [chicchan], glyph: tzolkin-chikchan }
+      - { key: kimi, name: "Kimi", kiche: "Kame", aka: [cimi], glyph: tzolkin-kimi }
+      - { key: manik, name: "Manik'", kiche: "Kej", glyph: tzolkin-manik }
+      - { key: lamat, name: "Lamat", kiche: "Q'anil", glyph: tzolkin-lamat }
+      - { key: muluk, name: "Muluk", kiche: "Toj", aka: [muluc], glyph: tzolkin-muluk }
+      - { key: ok, name: "Ok", kiche: "Tz'i'", aka: [oc], glyph: tzolkin-ok }
+      - { key: chuwen, name: "Chuwen", kiche: "B'atz'", aka: [chuen], glyph: tzolkin-chuwen }
+      - { key: eb, name: "Eb", kiche: "E", glyph: tzolkin-eb }
+      - { key: ben, name: "Ben", kiche: "Aj", glyph: tzolkin-ben }
+      - { key: ix, name: "Ix", kiche: "I'x", glyph: tzolkin-ix }
+      - { key: men, name: "Men", kiche: "Tz'ikin", glyph: tzolkin-men }
+      - { key: kib, name: "Kib", kiche: "Ajmaq", aka: [cib], glyph: tzolkin-kib }
+      - { key: kaban, name: "Kaban", kiche: "No'j", aka: [caban], glyph: tzolkin-kaban }
+      - { key: etznab, name: "Etz'nab", kiche: "Tijax", glyph: tzolkin-etznab }
+      - { key: kawak, name: "Kawak", kiche: "Kawoq", aka: [cauac], glyph: tzolkin-kawak }
+      - { key: ajaw, name: "Ajaw", kiche: "Ajpu'", aka: [ahau], glyph: tzolkin-ajaw }
+    nahuatl:
+      - { key: cipactli, name: "Cipactli", glyph: tonalpohualli-cipactli }
+      - { key: ehecatl, name: "Ehecatl", glyph: tonalpohualli-ehecatl }
+      - { key: calli, name: "Calli", glyph: tonalpohualli-calli }
+      - { key: cuetzpalin, name: "Cuetzpalin", aka: [cuetzpallin], glyph: tonalpohualli-cuetzpalin }
+      - { key: coatl, name: "Coatl", aka: [cohuatl], glyph: tonalpohualli-coatl }
+      - { key: miquiztli, name: "Miquiztli", glyph: tonalpohualli-miquiztli }
+      - { key: mazatl, name: "Mazatl", glyph: tonalpohualli-mazatl }
+      - { key: tochtli, name: "Tochtli", glyph: tonalpohualli-tochtli }
+      - { key: atl, name: "Atl", glyph: tonalpohualli-atl }
+      - { key: itzcuintli, name: "Itzcuintli", glyph: tonalpohualli-itzcuintli }
+      - { key: ozomatli, name: "Ozomatli", glyph: tonalpohualli-ozomatli }
+      - { key: malinalli, name: "Malinalli", aka: [mallinalli], glyph: tonalpohualli-malinalli }
+      - { key: acatl, name: "Acatl", glyph: tonalpohualli-acatl }
+      - { key: ocelotl, name: "Ocelotl", glyph: tonalpohualli-ocelotl }
+      - { key: cuauhtli, name: "Cuauhtli", aka: [quauhtli], glyph: tonalpohualli-cuauhtli }
+      - { key: cozcacuauhtli, name: "Cozcacuauhtli", aka: [cozcaquauhtli], glyph: tonalpohualli-cozcacuauhtli }
+      - { key: ollin, name: "Ollin", aka: [olin], glyph: tonalpohualli-ollin }
+      - { key: tecpatl, name: "Tecpatl", glyph: tonalpohualli-tecpatl }
+      - { key: quiyahuitl, name: "Quiyahuitl", aka: [quiahuitl], glyph: tonalpohualli-quiyahuitl }
+      - { key: xochitl, name: "Xochitl", glyph: tonalpohualli-xochitl }

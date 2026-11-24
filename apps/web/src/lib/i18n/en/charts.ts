@@ -9,6 +9,7 @@ export default {
   'charts.tab.ziwei': '紫微斗数 · Zi Wei Dou Shu',
   'charts.tab.bazi': '八字 · Four Pillars',
   'charts.tab.western': 'Western natal',
+  'charts.tab.mesoamerican': 'Mesoamerican calendars',
   'charts.tabBlocked': '{name} (not shown)',
   'charts.asOf': 'Read as of',
   'charts.asOfHint':
@@ -29,6 +30,8 @@ export default {
   'charts.notShown': 'Not shown yet',
   'charts.reason':
     '{reason, select, birth_missing {No birth data is recorded. Add the birth date and time (exact or approximate) to see this chart.} birth_time_unknown {The birth time is not known. Add the birth time (exact or approximate) to see this chart; Seshatlas never guesses one.} gender_missing {This chart needs the gender. Add it to see this chart.} gender_unsupported {This chart is calculated for female or male. Choose which one to use when the gender is “other”, in the chart settings.} longitude_missing {True solar time needs the longitude of the birth place. Add the place with its coordinates, or switch true solar time off in the chart settings.} date_out_of_range {This date cannot be charted: the calendar skipped 5 to 14 October 1582.} orb_invalid {An aspect orb in the chart settings is outside 0 to 30 degrees. Correct it to see this chart.} latitude_missing {Houses need the latitude of the birth place. Add the place with its coordinates to see them.} school_unknown {The school chosen in the chart settings is not in the chart-data pack in use. Choose another school or another pack.} option_invalid {A chart option in the settings is not valid. Open the chart settings and choose it again.} ephemeris_unavailable {These chart settings need the Swiss Ephemeris, which is not running on this server. Seshatlas does not draw a different chart under the same name: choose the tropical zodiac, or see the ephemeris status in the chart settings.} chart_data_invalid {The chart-data pack in use is not valid. Choose another pack in Settings, Packs.} other {This chart cannot be calculated.}}',
+  'charts.reason.mesoamerican':
+    '{reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see this chart; no time of day is needed.} date_out_of_range {This date cannot be calculated: the Mesoamerican calendars are worked out for the dates {from} to {to}, and Seshatlas does not guess outside them. Check the date of birth.} other {This chart cannot be calculated.}}',
   'charts.fix.birth': 'Edit the birth data',
   'charts.fix.gender': 'Edit the gender',
   'charts.fix.place': 'Edit the birth place',
@@ -325,6 +328,20 @@ export default {
   'charts.set.schoolSource': 'Source: {source}',
   'charts.set.packInUse': 'Chart-data pack in use: {name} ({ref}).',
   'charts.set.packChoose': 'Choose another pack',
+  'charts.set.mesoamerican': 'Mesoamerican calendars',
+  'charts.set.mmEnabled': 'Show the Mesoamerican calendars',
+  'charts.set.mmEnabledHint':
+    "Adds a tab with the Long Count, Tzolk'in, Haab, Calendar Round and related counts of a date of birth; only the date is read. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent.",
+  'charts.set.mmSchoolHint':
+    'A school is a ready-made set of conventions in the chart-data pack you use: the correlation, the Aztec day alignment and the year-bearer set. Any option you set below overrides it.',
+  'charts.set.mmCorrelation': 'Correlation (day number)',
+  'charts.set.mmCorrelationHint':
+    'The constant that ties the Long Count to the calendar. The pack in use lists the values it holds; the source of the one you choose is shown here.',
+  'charts.set.mmAlignment': 'Aztec day alignment',
+  'charts.set.mmAlignmentHint':
+    'Which Aztec day a calendar date gets. The pack in use lists the alignments it holds; the source of the one you choose is shown here.',
+  'charts.set.mmKiche': "Show the K'iche' name beside the Maya name of a day sign",
+  'charts.set.mmKicheHint': 'Display only: it changes no calculation.',
   'charts.set.bazi': '八字 · Four Pillars',
   'charts.set.yunMethod': 'Start of the first luck cycle (起运)',
   'charts.set.yunMethodHint':
@@ -697,6 +714,35 @@ export default {
   'charts.export.glyph.live': 'Use editable text',
   'charts.export.leaves.text':
     '{mode, select, live {The text is real text: another program may show it in a different font, and it can be selected and searched.} png {The letters are part of the picture, so they cannot be selected or searched.} other {The letters are drawn as shapes, so they cannot be selected or searched. Only the title and description, which screen readers use, are plain text.}}',
+
+  // Mesoamerican calendars (MM.3a, SPEC §12.9): the headings follow the chart language, the sign and period names are the pack's own.
+  'charts.mm.longCount': 'Long Count',
+  'charts.mm.tzolkin': "Tzolk'in",
+  'charts.mm.haab': 'Haab',
+  'charts.mm.calendarRound': 'Calendar Round',
+  'charts.mm.group': 'Thirteen-day group',
+  'charts.mm.lord': 'Lord of the Night',
+  'charts.mm.bearer': 'Year bearer',
+  'charts.mm.aztec': 'Aztec day',
+  'charts.mm.number': 'Number',
+  'charts.mm.sign': 'Sign',
+  'charts.mm.day': 'Day',
+  'charts.mm.dayFromZero': '{n} (counted from 0)',
+  'charts.mm.period': 'Period',
+  'charts.mm.units': 'Units, in order',
+  'charts.mm.correlation': 'Correlation',
+  'charts.mm.linear': 'A linear count: it goes on after 13.0.0.0.0.',
+  'charts.mm.oneDay': 'A calendar day (midnight to midnight) gives one day count.',
+  'charts.mm.groupNo': 'Group',
+  'charts.mm.ofTwenty': '{n} of 20',
+  'charts.mm.ofThirteen': '{n} of 13',
+  'charts.mm.beginsOn': 'Begins on',
+  'charts.mm.designation': 'Designation',
+  'charts.mm.haabPosition': 'Haab position',
+  'charts.mm.bearerNote':
+    "The Tzolk'in day of the latest day on or before this one that is at Haab position {offset}.",
+  'charts.mm.alignment': 'Alignment',
+  'charts.mm.kiche': "K'iche'",
 
   // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
   'charts.style.title': 'Appearance',

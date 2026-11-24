@@ -2,6 +2,7 @@
 import {
   AppError,
   buildPath,
+  CHART_SETTING_GROUPS,
   type ChartSettingsInput,
   type ChartSettingsView,
   encodeQuery,
@@ -156,7 +157,7 @@ function mergeCharts(
   // The chart language (ADR-0058) sits beside the groups; null clears it. Sending it ends the old `ziwei.language` too.
   const language = body.language === undefined ? old?.language : body.language;
   if (language) out.language = language;
-  for (const group of ['ziwei', 'bazi', 'western'] as const) {
+  for (const group of CHART_SETTING_GROUPS) {
     const merged = drop({ ...old?.[group], ...body[group] }) as Record<string, unknown>;
     if (group === 'ziwei' && body.language !== undefined) delete merged.language;
     if (group === 'western') {

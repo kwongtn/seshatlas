@@ -4,6 +4,7 @@
 import type {
   BaziPayload,
   BodyPosition,
+  MesoamericanPayload,
   WesternPayload,
   ZiweiPalace,
   ZiweiPayload,
@@ -30,6 +31,18 @@ export function baziPayload(p: unknown): BaziPayload | null {
 export function westernPayload(p: unknown): WesternPayload | null {
   if (!isObj(p) || !isObj(p.options) || !Array.isArray(p.transit)) return null;
   return p as unknown as WesternPayload;
+}
+
+/** The eight calendar blocks and the recorded options must be there; `labels` may be missing (a name then shows as its key). */
+export function mesoamericanPayload(p: unknown): MesoamericanPayload | null {
+  if (!isObj(p) || !isObj(p.long_count) || !isObj(p.tzolkin) || !isObj(p.haab)) return null;
+  if (!isObj(p.calendar_round) || !isObj(p.thirteen_day_group) || !isObj(p.lord_of_night))
+    return null;
+  if (!isObj(p.year_bearer) || !isObj(p.aztec) || !isObj(p.aztec.group) || !isObj(p.options))
+    return null;
+  return typeof p.long_count.baktun === 'number' && typeof p.tzolkin.sign === 'string'
+    ? (p as unknown as MesoamericanPayload)
+    : null;
 }
 
 export const isPositions = (xs: unknown): xs is BodyPosition[] =>

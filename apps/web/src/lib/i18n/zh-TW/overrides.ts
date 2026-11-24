@@ -37,6 +37,14 @@ export default {
     // Astrology (M6): OpenCC writes 迴歸 for the tropical zodiac; Taiwan writes 回歸 and 行運 for transits.
     ['迴歸', '回歸'],
     ['過運', '行運'],
+    // Mesoamerican calendars (MM.3a): the calendar names are written with 曆 (OpenCC gives 歷, the word for history), and 克 is a
+    // syllable of 阿茲特克, not 剋. The core's own zh-TW text (the copied Markdown) writes them this way too.
+    ['長計歷', '長計曆'],
+    ['卓爾金歷', '卓爾金曆'],
+    ['哈布歷', '哈布曆'],
+    ['歷輪', '曆輪'],
+    ['個歷日', '個曆日'],
+    ['阿茲特剋', '阿茲特克'],
   ] as [string, string][],
   /** A whole message replaced by hand, by catalog key. */
   keys: {

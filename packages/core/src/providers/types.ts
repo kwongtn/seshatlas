@@ -58,9 +58,9 @@ export interface ProviderOptions {
   withhold_place?: boolean | undefined;
   /** The data files of the active method pack (`LoadedMethod.data`: aspects, orbs, bodies); missing = the built-in data. */
   chart_data?: Readonly<Record<string, unknown>> | undefined;
-  /** ziwei, bazi (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
+  /** ziwei, bazi, mesoamerican (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
   chart_pack?: string | undefined;
-  /** ziwei, bazi: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
+  /** ziwei, bazi, mesoamerican: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
   school?: string | undefined;
   /** bazi: 起运 by 3 days = 1 year (to the 时辰, default) or to the minute. */
   yun_method?: 'three_days' | 'minute' | undefined;
@@ -71,6 +71,12 @@ export interface ProviderOptions {
   /** bazi: also list 纳音 and 十二长生 (raw facts from the library or the pack's tables). */
   show_nayin?: boolean | undefined;
   show_twelve_stages?: boolean | undefined;
+  /** mesoamerican (SPEC §12.9): the `jdn` of a correlation row of the pack (a value that is no row is `OPTION_INVALID`); default: the school's. */
+  correlation?: number | undefined;
+  /** mesoamerican: a row id of the pack's `aztec_alignments`; default: the school's. */
+  aztec_alignment?: string | undefined;
+  /** mesoamerican: show the K'iche' name of a day sign beside the Maya name. Default false. */
+  show_kiche?: boolean | undefined;
 }
 
 // Method syntax (not property functions) keeps `render`/`compute` bivariant, so providers with

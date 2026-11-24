@@ -49,7 +49,7 @@ import { relevantNameOnly } from '../llm/relevant.js';
 import { redactsUnlinkedNames, settingsDoc } from '../settings/store.js';
 import { reqNow } from '../time.js';
 import { chosenStyle, FAMILY_OF } from './chart-style.js';
-import { CHART_IDS, type ChartEntry, chartsAsOf, noonOf, todayOf } from './charts.js';
+import { type CHART_IDS, type ChartEntry, chartsAsOf, noonOf, onIds, todayOf } from './charts.js';
 import { buildExportScene, type ExportParts, sceneCarriesPlace } from './charts-export-scene.js';
 import { storedSnapshots } from './snapshots.js';
 
@@ -170,7 +170,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const as_of = body.as_of ?? todayOf(app, s.tz);
     // The active style of this picture family (ADR-0075); one that is gone falls back to the default and says so in a header.
     const look = chosenStyle(app, s.chart_styles, FAMILY_OF[body.chart], language);
-    const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, CHART_IDS);
+    const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(source));
     const entries = await within(
       chartsAsOf(
         app,

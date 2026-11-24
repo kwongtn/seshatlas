@@ -40,6 +40,7 @@ export {
   ChartError,
   type ChartErrorCode,
   chartApplicability,
+  civilDateOf,
   LIB_VERSIONS,
   requireBirthDate,
 } from './chart.js';
@@ -62,6 +63,24 @@ export {
   TEN_GODS,
   type TenGodTable,
 } from './chart-data-bazi.js';
+export {
+  type AztecRow as MesoamericanAztecRow,
+  type BearerRow as MesoamericanBearerRow,
+  CORRELATION_MAX as MESOAMERICAN_CORRELATION_MAX,
+  CORRELATION_MIN as MESOAMERICAN_CORRELATION_MIN,
+  type CorrelationRow as MesoamericanCorrelationRow,
+  type DaySign as MesoamericanDaySign,
+  type DaySignTable as MesoamericanDaySignTable,
+  type HaabMonth as MesoamericanHaabMonth,
+  type HaabTable as MesoamericanHaabTable,
+  hasMesoamericanData,
+  type Lord as MesoamericanLord,
+  type LordTable as MesoamericanLordTable,
+  type MesoamericanChartData,
+  type MesoamericanSchool,
+  mesoamericanDataIssues,
+  parseMesoamericanData,
+} from './chart-data-mesoamerican.js';
 export {
   AUXILIARY_STARS,
   BRIGHTNESS_LABELS,
@@ -107,6 +126,24 @@ export {
 } from './lunar.js';
 export { renderLunarBody, solarTermEn } from './lunar-render.js';
 export {
+  type Label as MesoamericanLabel,
+  type MesoamericanPayload,
+  type MesoamericanResolved,
+  type MesoamericanVariables,
+  mesoamericanData,
+  mesoamericanDataKey,
+  mesoamericanFacts,
+  mesoamericanVariables,
+  renderMesoamericanBody,
+  resolveMesoamericanOptions,
+} from './mesoamerican.js';
+export {
+  type CivilDate as MesoamericanCivilDate,
+  checkDateRange as checkMesoamericanDateRange,
+  FIRST_DATE as MESOAMERICAN_FIRST_DATE,
+  LAST_DATE as MESOAMERICAN_LAST_DATE,
+} from './mesoamerican-calendar.js';
+export {
   MOON_OCTANTS,
   type MoonOctant,
   type MoonPayload,
@@ -124,6 +161,7 @@ export {
   DEFAULT_CONTEXT_PROVIDERS,
   getProvider,
   lunarProvider,
+  mesoamericanProvider,
   moonProvider,
   parseProviderList,
   READING_PROVIDER_IDS,

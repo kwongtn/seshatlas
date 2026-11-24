@@ -20,7 +20,9 @@ describe('every chart id is registered on the web side', () => {
     expect(known(id), 'the remembered tab (last-chart known())').toBe(true);
     expect(() => languageNote(id, 'en'), 'a language mapping').not.toThrow();
     expect(EXPORT_KINDS[id], 'a picture list ([] when it has none)').toBeInstanceOf(Array);
-    expect(kindOf(id), 'a print address').toBeTruthy();
+    // A print address for a chart with a picture, and null (no print view) for one without.
+    if (EXPORT_KINDS[id].length > 0) expect(kindOf(id), 'a print address').toBeTruthy();
+    else expect(kindOf(id), 'no picture, so no print address').toBeNull();
   });
 
   it('the built-in ids are a subset of the closed list, and nothing else is remembered', () => {

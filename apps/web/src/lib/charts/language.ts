@@ -83,6 +83,9 @@ export function languageNote(
       return lang === 'en' && chosen ? 'charts.lang.note.bazi' : null;
     case 'western-astrology':
       return packNamesIn(labels, lang) ? null : 'charts.lang.note.western';
+    case 'mesoamerican':
+      // The sign and period names are the pack's own (Latin script in every language); the headings follow the chart language.
+      return null;
     default:
       return unhandledProvider(provider);
   }

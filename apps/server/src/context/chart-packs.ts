@@ -8,6 +8,7 @@ import {
   type ChartPackStatus,
   type ChartSettingsInput,
   DEFAULT_WESTERN_DATA,
+  enabledChartIds,
   getEphemerisBackend,
   type LoadedMethod,
   type WesternData,
@@ -90,7 +91,10 @@ const choiceStatus = (p: ChartPack, wanted: string | null): ChartPackStatus['cho
   };
 };
 
-/** The pack and the school or preset in use for each chart adapter (`GET /api/settings/charts`, `GET .../charts`). */
+/**
+ * The pack and the school or preset in use for each chart adapter that is on (`GET /api/settings/charts`, `GET .../charts`).
+ * A system whose switch is off has no row: its options are not shown while it is off, and nothing of it is sent.
+ */
 export function chartPackStatuses(
   app: AppContext,
   charts: ChartSettingsInput | undefined,
@@ -100,8 +104,9 @@ export function chartPackStatuses(
     ziwei: charts?.ziwei?.school ?? null,
     bazi: charts?.bazi?.school ?? null,
     'western-astrology': charts?.western?.orb_preset ?? null,
+    mesoamerican: charts?.mesoamerican?.school ?? null,
   };
-  return CHART_ADAPTERS.map((adapter) => {
+  return enabledChartIds(charts).map((adapter) => {
     const p = chartPack(app, active, adapter);
     return {
       adapter,
@@ -123,6 +128,7 @@ const NAME: Record<ChartId, string> = {
   ziwei: '紫微斗数 (ziwei)',
   bazi: '八字 (bazi)',
   'western-astrology': 'western',
+  mesoamerican: 'Mesoamerican calendars (mesoamerican)',
 };
 
 /** Which chart ids have a `school` (western has orb presets instead). A new id is a type error until it says so. */
@@ -130,8 +136,11 @@ const TAKES_SCHOOL: Record<ChartId, boolean> = {
   ziwei: true,
   bazi: true,
   'western-astrology': false,
+  mesoamerican: true,
 };
-const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter((a): a is 'ziwei' | 'bazi' => TAKES_SCHOOL[a]);
+const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter(
+  (a): a is 'ziwei' | 'bazi' | 'mesoamerican' => TAKES_SCHOOL[a],
+);
 
 /**
  * What the active pack of each adapter does not declare. Only the keys in `given` are checked, so a stale value that
@@ -157,6 +166,31 @@ export function chartChoiceProblems(
         'CHART_SCHOOL_UNKNOWN',
         `/${adapter}/school`,
         `The ${NAME[adapter]} pack in use has no school with that id.`,
+      );
+  }
+  const m = given.mesoamerican;
+  if (m) {
+    // The correlation is the day number of a row of the pack; an alignment is a row id. A null clears a key: nothing to check.
+    const row = chartPack(app, active, 'mesoamerican').row;
+    const d = row ? chartPackData('mesoamerican', row.loaded) : null;
+    const data = d?.adapter === 'mesoamerican' ? d.data : null;
+    if (
+      m.correlation != null &&
+      !Object.values(data?.correlations ?? {}).some((r) => r.jdn === m.correlation)
+    )
+      add(
+        'OPTION_INVALID',
+        '/mesoamerican/correlation',
+        'The Mesoamerican pack in use has no correlation row with that day number.',
+      );
+    if (
+      m.aztec_alignment != null &&
+      !(data && Object.hasOwn(data.aztec_alignments, m.aztec_alignment))
+    )
+      add(
+        'OPTION_INVALID',
+        '/mesoamerican/aztec_alignment',
+        'The Mesoamerican pack in use has no Aztec alignment with that id.',
       );
   }
   const w = given.western;
@@ -210,6 +244,11 @@ export function changedChoices(
     const school = after?.[a]?.school;
     if (school && (moved(a) || differs(before?.[a]?.school, school))) out[a] = { school };
   }
+  const m = after?.mesoamerican;
+  if (m)
+    for (const k of ['correlation', 'aztec_alignment'] as const)
+      if (m[k] != null && (moved('mesoamerican') || differs(before?.mesoamerican?.[k], m[k])))
+        out.mesoamerican = { ...out.mesoamerican, [k]: m[k] };
   const w = after?.western;
   if (w) {
     const pack = moved('western-astrology');

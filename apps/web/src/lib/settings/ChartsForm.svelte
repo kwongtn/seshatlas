@@ -32,8 +32,10 @@
     methods: readonly MethodSummary[];
     ephemeris: EphemerisStatus | null;
     westData: MethodDataView | null;
+    /** The Mesoamerican pack's data (its correlation and Aztec alignment rows); absent or null: those two choices are not offered. */
+    mmData?: MethodDataView | null;
   }
-  let { view, methods, ephemeris, westData }: Props = $props();
+  let { view, methods, ephemeris, westData, mmData = null }: Props = $props();
 
   const v0 = untrack(() => view);
   const DEFAULTS = resolveChartSettings(undefined);
@@ -77,6 +79,14 @@
   let minor = $state(v0.western.minor_aspects);
   let orbs = $state<Record<string, number | string | null>>({ ...v0.western.orbs });
   let orbErrors = $state<Record<string, string>>({});
+  // The Mesoamerican calendars (SPEC §12.9): a switch (off until on) and the options that show only while it is on.
+  let mmOn = $state(v0.mesoamerican.enabled);
+  let mmSchool = $state(v0.mesoamerican.school ?? '');
+  let mmCorrelation = $state(
+    v0.mesoamerican.correlation === null ? '' : String(v0.mesoamerican.correlation),
+  );
+  let mmAlignment = $state(v0.mesoamerican.aztec_alignment ?? '');
+  let mmKiche = $state(v0.mesoamerican.show_kiche);
   let busy = $state(false);
   let error = $state.raw<unknown>(null);
 
@@ -104,6 +114,7 @@
   const ziweiPack = $derived(packOf('ziwei'));
   const baziPack = $derived(packOf('bazi'));
   const westPack = $derived(packOf('western-astrology'));
+  const mmPack = $derived(packOf('mesoamerican'));
   const packsHref = `${resolve('/settings/packs')}#methods`;
 
   type Choice = { id: string; name: string; description: string | null; source: string | null };
@@ -124,10 +135,14 @@
         : []),
     ];
   }
-  function schoolHint(pack: MethodSummary | undefined, current: string) {
+  function schoolHint(
+    pack: MethodSummary | undefined,
+    current: string,
+    fallback: MessageKey = 'charts.set.schoolHint',
+  ) {
     const s = pack?.schools?.find((x) => x.id === (current || pack.default_school)) ?? undefined;
     return [
-      s?.description ?? t('charts.set.schoolHint'),
+      s?.description ?? t(fallback),
       s?.source ? t('charts.set.schoolSource', { source: s.source }) : '',
     ]
       .filter(Boolean)
@@ -180,6 +195,37 @@
   const presetOrb = (id: string): number | undefined => preset?.orbs?.[id];
   const swiss = $derived(ephemeris === null || ephemeris.backend === 'swiss');
   const asteroids = $derived(ephemeris?.asteroids_available ?? true);
+
+  // The Mesoamerican pack's rows, as `GET /api/methods/:ref/data` sends them (the values come from the pack, never from here).
+  type MmRow = { id: string; name?: string; jdn?: number; source?: string | null };
+  const mmRows = $derived(
+    mmData?.data as { correlations?: MmRow[]; aztec_alignments?: MmRow[] } | undefined,
+  );
+  const mmCorrelations = $derived(mmRows?.correlations);
+  const mmAlignments = $derived(mmRows?.aztec_alignments);
+  /** A select over rows: "Not set", each row (value `keyOf`), and a saved value the pack in use no longer has (kept, named, clearable). */
+  function rowOptions(rows: readonly MmRow[], current: string, keyOf: (r: MmRow) => string) {
+    return [
+      unset,
+      ...rows.map((r) => ({ value: keyOf(r), label: r.name || keyOf(r) })),
+      ...(current && !rows.some((r) => keyOf(r) === current)
+        ? [{ value: current, label: t('charts.set.schoolGone', { id: current }) }]
+        : []),
+    ];
+  }
+  function rowHint(
+    rows: readonly MmRow[],
+    current: string,
+    base: MessageKey,
+    keyOf: (r: MmRow) => string,
+  ) {
+    const source = rows.find((r) => keyOf(r) === current)?.source;
+    return [t(base), source ? t('charts.set.schoolSource', { source }) : '']
+      .filter(Boolean)
+      .join(' ');
+  }
+  const byJdn = (r: MmRow) => String(r.jdn ?? r.id);
+  const byId = (r: MmRow) => r.id;
 
   function toggleBody(id: string) {
     extra = extra.includes(id) ? extra.filter((x) => x !== id) : [...extra, id];
@@ -235,6 +281,13 @@
         orb_preset: orbPreset || null,
         minor_aspects: minor,
         orbs: overrides,
+      },
+      mesoamerican: {
+        enabled: mmOn,
+        school: mmSchool || null,
+        correlation: mmCorrelation === '' ? null : Number(mmCorrelation),
+        aztec_alignment: mmAlignment || null,
+        show_kiche: mmKiche,
       },
     };
     try {
@@ -518,6 +571,46 @@
       {/each}
     </div>
   </fieldset>
+
+  <fieldset class="group">
+    <legend>{t('charts.set.mesoamerican')}</legend>
+    <Switch label={t('charts.set.mmEnabled')} hint={t('charts.set.mmEnabledHint')} bind:checked={mmOn} />
+    {#if mmOn}
+      {@render packLine(mmPack)}
+      {#if mmPack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(mmPack, mmSchool, 'charts.set.mmSchoolHint')}
+          bind:value={mmSchool}
+          options={schoolOptions(mmPack, mmSchool)}
+        />
+        <p class="meta">{t('charts.set.explicitNote')}</p>
+      {/if}
+      {#if mmCorrelations}
+        <Select
+          label={t('charts.set.mmCorrelation')}
+          hint={rowHint(mmCorrelations, mmCorrelation, 'charts.set.mmCorrelationHint', byJdn)}
+          bind:value={mmCorrelation}
+          options={rowOptions(mmCorrelations, mmCorrelation, byJdn)}
+        />
+      {/if}
+      {#if mmAlignments}
+        <Select
+          label={t('charts.set.mmAlignment')}
+          hint={rowHint(mmAlignments, mmAlignment, 'charts.set.mmAlignmentHint', byId)}
+          bind:value={mmAlignment}
+          options={rowOptions(mmAlignments, mmAlignment, byId)}
+        />
+      {/if}
+      <div class="kiche">
+        <label class="check">
+          <input type="checkbox" bind:checked={mmKiche} aria-describedby="mm-kiche-hint" />
+          <span>{t('charts.set.mmKiche')}</span>
+        </label>
+        <p class="meta" id="mm-kiche-hint">{t('charts.set.mmKicheHint')}</p>
+      </div>
+    {/if}
+  </fieldset>
 </SettingsSection>
 
 <style>
@@ -548,6 +641,11 @@
     width: 1.25rem;
     height: 1.25rem;
     flex: none;
+  }
+  .kiche {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
   }
   .orbs {
     display: grid;

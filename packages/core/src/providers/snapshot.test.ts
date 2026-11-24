@@ -97,7 +97,14 @@ describe('registry', () => {
     expect(parseProviderList('lunar,western-astrology')).toEqual(['lunar', 'western-astrology']);
     expect(() => parseProviderList('bazi')).toThrow(/bazi/);
     expect(READING_PROVIDER_IDS).toEqual(['lunar', 'moon', 'western-astrology']);
-    expect(CONTEXT_PROVIDER_IDS).toEqual(['lunar', 'moon', 'western-astrology', 'ziwei', 'bazi']);
+    expect(CONTEXT_PROVIDER_IDS).toEqual([
+      'lunar',
+      'moon',
+      'western-astrology',
+      'ziwei',
+      'bazi',
+      'mesoamerican',
+    ]);
   });
 
   it('declares the SPEC §12.1 interface', () => {

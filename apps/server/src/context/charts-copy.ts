@@ -20,7 +20,7 @@ import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { settingsDoc } from '../settings/store.js';
 import { reqNow } from '../time.js';
-import { CHART_IDS, chartSource, chartsAsOf, noonOf, todayOf } from './charts.js';
+import { chartSource, chartsAsOf, noonOf, onIds, todayOf } from './charts.js';
 import { storedSnapshots } from './snapshots.js';
 
 export async function copyEntityChart(
@@ -50,7 +50,7 @@ export async function copyEntityChart(
 
   const src = chartSource(app, userId);
   const as_of = body.as_of ?? todayOf(app, src.tz);
-  const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, CHART_IDS);
+  const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(src));
   const entries = await chartsAsOf(
     app,
     src,

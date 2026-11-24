@@ -5,6 +5,8 @@
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import {
+  CHART_PROVIDER_IDS,
+  enabledChartIds,
   type MirrorExportResult,
   newId,
   type PackKind,
@@ -45,6 +47,7 @@ import {
 import { toReading } from '../readings/store.js';
 import { renderCaseFiles } from '../rectify/mirror.js';
 import { backupFieldsOf, instanceDoc } from '../settings/instance.js';
+import { settingsDoc } from '../settings/store.js';
 import { userNow } from '../time.js';
 import {
   type EntityParts,
@@ -362,6 +365,10 @@ export function entityDocs(app: AppContext, userId: string, withCharts = false):
       .all(),
     (c) => c.entity_id,
   );
+  // A stored snapshot of a chart system that is switched off is never exported (SPEC §5.13): it is left out here, whatever
+  // the table still holds, until the next write of the entity's snapshots drops it.
+  const on = new Set<string>(enabledChartIds(settingsDoc(app, userId).charts));
+  const off = new Set<string>(CHART_PROVIDER_IDS.filter((id) => !on.has(id)));
   const charts = withCharts
     ? groupBy(
         db
@@ -373,7 +380,8 @@ export function entityDocs(app: AppContext, userId: string, withCharts = false):
           )
           .where(eq(contextSnapshots.owner_type, 'entity'))
           .orderBy(asc(contextSnapshots.owner_id), asc(contextSnapshots.provider_id))
-          .all(),
+          .all()
+          .filter((x) => !off.has(x.provider_id)),
         (x) => x.owner_id,
       )
     : null;

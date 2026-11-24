@@ -1,0 +1,17 @@
+# lords.yaml: the designations G1 to G9 of the Nine Lords of the Night. No name is stored for any lord. Hand-written.
+# Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/mesoamerican-lords/v1
+tables:
+  maya:
+    name: { en: "Nine Lords of the Night (Maya, G1 to G9)" }
+    source: "The designations of the glyph series G1 to G9: Kettunen and Helmke 2020, Table VIII. The Maya names of G1 to G8 are unknown; no name is stored for any lord. The cycle rule is code (n mod 9, 0 = G9)."
+    lords:
+      - { key: g1, name: "G1" }
+      - { key: g2, name: "G2" }
+      - { key: g3, name: "G3" }
+      - { key: g4, name: "G4" }
+      - { key: g5, name: "G5" }
+      - { key: g6, name: "G6" }
+      - { key: g7, name: "G7" }
+      - { key: g8, name: "G8" }
+      - { key: g9, name: "G9" }

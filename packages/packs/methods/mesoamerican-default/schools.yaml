@@ -1,0 +1,91 @@
+# schools.yaml: the correlation constants, the Aztec alignments and the year-bearer sets (each row has a `source`), and the named schools that choose one of each.
+# Hand-written. A correlation row is matched by its `jdn` (the Julian day number of 0.0.0.0.0, 300000 to 1000000); an Aztec alignment row stores its anchor day
+# as a day number, so the code needs no Julian-calendar arithmetic. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/mesoamerican-schools/v1
+default: default
+correlations:
+  c584283:
+    name: "584283"
+    jdn: 584283
+    source: "Used by Kennett et al. 2013 (584283 added to the Long Count) and, per Martin and Skidmore 2012 (PARI Journal 13(2)), favoured by scholars who hold the highland day count unbroken. 13.0.0.0.0 is 21 December 2012 (Smithsonian NMAI)."
+  c584285:
+    name: "584285"
+    jdn: 584285
+    source: "The value of Thompson's Landa-based reasoning (Martin and Skidmore 2012) and the constant Kettunen and Helmke 2020 use; with 584283 one of the two most widely accepted. 13.0.0.0.0 is 23 December 2012."
+  c584286:
+    name: "584286"
+    jdn: 584286
+    source: "Proposed in Martin and Skidmore 2012 (Poco Uinic eclipse, JDN 2009802 minus 1425516); Lounsbury 1978:809 as quoted there."
+aztec_alignments:
+  caso:
+    name: { en: "1 Coatl is 13 August 1521 (Julian)" }
+    anchor: { jdn: 2276828, number: 1, sign: coatl }
+    source: "Caso, Estudios de Cultura Nahuatl: 1 Coatl = 13 August 1521 Julian, called completely firm; 8 November 1519 is then 7 Cipactli (Caso; Kruell, Noticonquista)."
+  caso-1519:
+    name: { en: "8 Ehecatl is 8 November 1519 (Julian)" }
+    anchor: { jdn: 2276184, number: 8, sign: ehecatl }
+    source: "The day name most sources give for Cortes's entry (Kruell); one day later than the Caso anchor, which Caso explains by a day counted from noon to noon."
+  follows-tzolkin:
+    name: { en: "Same number and position as the Tzolk'in" }
+    follow: tzolkin
+    source: "Positions of the two lists correspond (Imix = Cipactli); with 584283 this equals the Caso row (Caso, quoting Thompson)."
+year_bearers:
+  ik-set:
+    name: { en: "Ik' set (seating of the first period)" }
+    offset: 0
+    source: "Stuart 2004, PARI Journal 5(2); Kettunen and Helmke 2020 (Ik' falls on Haab day 0, 5, 10, 15)."
+  akbal-set:
+    name: { en: "Ak'bal set (one day later)" }
+    offset: 1
+    source: "Stuart 2004 (Dresden lower margin, Thompson 1950); Martin and Skidmore 2012."
+  kan-set:
+    name: { en: "K'an set (two days later)" }
+    offset: 2
+    source: "Postclassic Yucatan: Stuart 2004; colonial set Kan, Muluc, Hiix, Cauac: Bolles, FAMSI 96072."
+schools:
+  default:
+    name: { en: "Common" }
+    description: { en: "584283; Caso's Aztec day; year bearers on the seating of the first period." }
+    source: "The common conventions: the correlation, the Aztec alignment and the year-bearer set each cite their own source in the row the school names; the three tables cite theirs."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584283
+    aztec_alignment: caso
+    year_bearer: ik-set
+  thompson-584285:
+    name: { en: "584285" }
+    source: "As common, with the 584285 constant."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584285
+    aztec_alignment: caso
+    year_bearer: ik-set
+  martin-skidmore-584286:
+    name: { en: "584286" }
+    source: "As common, with the 584286 constant."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584286
+    aztec_alignment: caso
+    year_bearer: ik-set
+  akbal-set:
+    name: { en: "Ak'bal set" }
+    source: "As common, year bearer one day after the seating."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584283
+    aztec_alignment: caso
+    year_bearer: akbal-set
+  kan-set:
+    name: { en: "K'an set" }
+    source: "As common, year bearer two days after the seating."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584283
+    aztec_alignment: caso
+    year_bearer: kan-set

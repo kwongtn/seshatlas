@@ -1,0 +1,27 @@
+# haab-months.yaml: the eighteen periods of 20 days and the 5-day Wayeb, in year order (Pop first). Hand-written, names only.
+# `aka` = older spellings accepted as lookups; `days` = the length of the period. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/mesoamerican-haab-months/v1
+tables:
+  default:
+    name: { en: "Nineteen Haab periods" }
+    source: "Kettunen and Helmke 2020, Tables XII and XIII (new orthography beside the 16th-century spelling); 18 periods of 20 days and Wayeb of 5: Smithsonian NMAI, The Maya Calendar System, Table 1. Names only."
+    months:
+      - { key: pop, name: "Pop", days: 20 }
+      - { key: wo, name: "Wo", aka: [uo], days: 20 }
+      - { key: sip, name: "Sip", aka: [zip], days: 20 }
+      - { key: sotz, name: "Sotz'", aka: [zotz], days: 20 }
+      - { key: sek, name: "Sek", aka: [tzec], days: 20 }
+      - { key: xul, name: "Xul", days: 20 }
+      - { key: yaxkin, name: "Yaxk'in", days: 20 }
+      - { key: mol, name: "Mol", days: 20 }
+      - { key: chen, name: "Ch'en", days: 20 }
+      - { key: yax, name: "Yax", days: 20 }
+      - { key: sak, name: "Sak", aka: [zac], days: 20 }
+      - { key: keh, name: "Keh", aka: [ceh], days: 20 }
+      - { key: mak, name: "Mak", aka: [mac], days: 20 }
+      - { key: kankin, name: "K'ank'in", days: 20 }
+      - { key: muwan, name: "Muwan", aka: [muan], days: 20 }
+      - { key: pax, name: "Pax", days: 20 }
+      - { key: kayab, name: "K'ayab", days: 20 }
+      - { key: kumku, name: "Kumk'u", aka: [cumku], days: 20 }
+      - { key: wayeb, name: "Wayeb", aka: [uayeb], days: 5 }

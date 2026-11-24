@@ -11,6 +11,12 @@ import { renderBaziBody } from './bazi-render.js';
 import { birthKey, chartKeyHead } from './chart.js';
 import { type LunarPayload, lunarFacts } from './lunar.js';
 import { renderLunarBody } from './lunar-render.js';
+import {
+  type MesoamericanPayload,
+  mesoamericanDataKey,
+  mesoamericanFacts,
+  renderMesoamericanBody,
+} from './mesoamerican.js';
 import { type MoonPayload, moonFacts } from './moon.js';
 import { renderMoonBody } from './moon-render.js';
 import { type ContextProvider, type ProviderInput, providerFooter } from './types.js';
@@ -116,12 +122,35 @@ export const westernAstrologyProvider: ContextProvider<WesternPayload> = {
     ),
 };
 
+/** SPEC §12.9: the calendar facts of the birth date only (any `time_known`, no gender, no place). */
+export const mesoamericanProvider: ContextProvider<MesoamericanPayload> = {
+  id: 'mesoamerican',
+  version: '1',
+  appliesTo: ['entity'],
+  requires: ['birth'],
+  compute: async (input, opts) => mesoamericanFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderMesoamericanBody(payload, locale)}\n\n${providerFooter(mesoamericanProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(mesoamericanProvider, input, opts),
+      birthKey(input.birth),
+      {
+        correlation: opts.correlation ?? null,
+        aztec_alignment: opts.aztec_alignment ?? null,
+        show_kiche: opts.show_kiche ?? false,
+      },
+      mesoamericanDataKey(opts),
+    ]),
+};
+
 const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   lunar: lunarProvider,
   moon: moonProvider,
   'western-astrology': westernAstrologyProvider,
   ziwei: ziweiProvider,
   bazi: baziProvider,
+  mesoamerican: mesoamericanProvider,
 };
 
 export const CONTEXT_PROVIDER_IDS = Object.keys(PROVIDERS);

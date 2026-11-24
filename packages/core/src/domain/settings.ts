@@ -89,8 +89,26 @@ export const ChartSettingsInput = z.strictObject({
       orbs: z.record(packChoice, orb.nullable()).optional(),
     })
     .optional(),
+  /** Mesoamerican calendars (SPEC §12.9, MM.3a). */
+  mesoamerican: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** The `jdn` of a correlation row of the active pack (584283, 584285 and 584286 in the built-in pack); null = the school's. */
+      correlation: clearable(z.number().int().min(300_000).max(1_000_000)),
+      /** A row id of the pack's `aztec_alignments`; null = the school's. */
+      aztec_alignment: clearable(packChoice),
+      school: clearable(packChoice),
+      /** Show the K'iche' name of a day sign beside the Maya name. */
+      show_kiche: clearable(z.boolean()),
+    })
+    .optional(),
 });
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
+
+/** The option groups of `ChartSettingsInput` in a fixed order: `explicitChartKeys` and the settings views read this one list. */
+export const CHART_SETTING_GROUPS = ['ziwei', 'bazi', 'western', 'mesoamerican'] as const;
+export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
 /** The group with every default applied (what `GET /api/settings/charts` returns, plus `explicit` and `packs`). */
 export const ChartSettings = z.strictObject({
@@ -128,8 +146,18 @@ export const ChartSettings = z.strictObject({
     /** The overrides the person set (empty = the preset's own orbs). Not the effective orbs: those come from the pack (`GET /api/methods/:ref/data`). */
     orbs: z.record(packChoice, orb),
   }),
+  mesoamerican: z.strictObject({
+    enabled: z.boolean(),
+    correlation: z.number().int().min(300_000).max(1_000_000).nullable(),
+    aztec_alignment: packChoice.nullable(),
+    school: packChoice.nullable(),
+    show_kiche: z.boolean(),
+  }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
+/** The Mesoamerican group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type MesoamericanChartSettings = ChartSettings['mesoamerican'];
+export type MesoamericanChartSettingsInput = NonNullable<ChartSettingsInput['mesoamerican']>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
@@ -164,6 +192,13 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
     orb_preset: null,
     minor_aspects: false,
     orbs: {},
+  },
+  mesoamerican: {
+    enabled: false,
+    correlation: null,
+    aztec_alignment: null,
+    school: null,
+    show_kiche: false,
   },
 };
 
@@ -203,6 +238,10 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
       ...given(input?.western),
       orbs: given(input?.western?.orbs) as ChartSettings['western']['orbs'],
     } as ChartSettings['western'],
+    mesoamerican: {
+      ...d.mesoamerican,
+      ...given(input?.mesoamerican),
+    } as ChartSettings['mesoamerican'],
   };
 }
 
@@ -212,7 +251,7 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
  */
 export function explicitChartKeys(input: ChartSettingsInput | undefined): string[] {
   const out: string[] = [];
-  for (const group of ['ziwei', 'bazi', 'western'] as const) {
+  for (const group of CHART_SETTING_GROUPS) {
     const o = given(input?.[group] as object | undefined) as Record<string, unknown>;
     for (const k of Object.keys(o)) {
       if (group === 'western' && k === 'orbs')

@@ -20,14 +20,19 @@
       loadMethods(signal),
       call('GET /api/ephemeris', { signal }).catch((): EphemerisStatus | null => null),
     ]);
-    // The western pack in use: its presets, aspects and bodies (the orbs and the extra bodies).
-    const west =
-      methods.find((m) => m.adapter === 'western-astrology' && m.active) ??
-      methods.find((m) => m.adapter === 'western-astrology' && m.default);
-    const westData: MethodDataView | null = west
-      ? await loadMethodData(west.ref).catch(() => null)
-      : null;
-    return { view, methods, ephemeris, westData };
+    // The pack in use of an adapter, and its data: the western presets, aspects and bodies (the orbs and the extra bodies), and the
+    // Mesoamerican correlation and Aztec alignment rows. A pack whose data does not load takes only its own choices away.
+    const dataOf = (adapter: string): Promise<MethodDataView | null> => {
+      const pack =
+        methods.find((m) => m.adapter === adapter && m.active) ??
+        methods.find((m) => m.adapter === adapter && m.default);
+      return pack ? loadMethodData(pack.ref).catch(() => null) : Promise.resolve(null);
+    };
+    const [westData, mmData] = await Promise.all([
+      dataOf('western-astrology'),
+      dataOf('mesoamerican'),
+    ]);
+    return { view, methods, ephemeris, westData, mmData };
   });
 </script>
 

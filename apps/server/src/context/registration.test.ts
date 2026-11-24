@@ -21,7 +21,13 @@ import {
 } from './charts.js';
 
 const TZ = 'Asia/Kuala_Lumpur';
-const SOURCE: ChartSource = { tz: TZ, late_zi_next_day: false, ui_locale: 'en' };
+// Every system is switched on here: the guard is about registration, and an off system is not computed (SPEC §5.13).
+const SOURCE: ChartSource = {
+  tz: TZ,
+  late_zi_next_day: false,
+  ui_locale: 'en',
+  charts: { mesoamerican: { enabled: true } },
+};
 const SUBJECT: ChartSubject = {
   birth: { datetime: '2000-08-16T04:00:00+08:00', tz: TZ, time_known: 'exact' },
   gender: 'female',

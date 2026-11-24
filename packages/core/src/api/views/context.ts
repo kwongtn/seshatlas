@@ -4,7 +4,7 @@ import { ZIWEI_PERIODS } from '../../chartviz/ziwei.js';
 import { checkOffset, IanaTz, JsonObject, ruleIssue, Timestamp } from '../../domain/common.js';
 import { ExportRecord } from '../../domain/export.js';
 import { ContextSnapshot } from '../../domain/records.js';
-import { ChartSettings } from '../../domain/settings.js';
+import { type ChartSettingGroup, ChartSettings } from '../../domain/settings.js';
 import { Id } from '../../ids.js';
 
 /** A reading's snapshots for the enabled providers (recomputed when a provider version or input changed). */
@@ -30,7 +30,7 @@ export type ContextPreview = z.infer<typeof ContextPreview>;
 // Entity charts (M6, SPEC §12.4-12.6, ADR-0047). These hold birth data: sensitive, never in a redacted export.
 
 /** The providers that make an entity's charts; their snapshots follow `lunar` and `moon` in `derived_charts`. */
-export const CHART_PROVIDER_IDS = ['ziwei', 'bazi', 'western-astrology'] as const;
+export const CHART_PROVIDER_IDS = ['ziwei', 'bazi', 'western-astrology', 'mesoamerican'] as const;
 export type ChartProviderId = (typeof CHART_PROVIDER_IDS)[number];
 /** The three systems that are always on and have no switch; every later id is shown only while its switch is on (MM.3a). */
 export const BUILTIN_CHART_IDS = [
@@ -38,6 +38,33 @@ export const BUILTIN_CHART_IDS = [
   'bazi',
   'western-astrology',
 ] as const satisfies readonly ChartProviderId[];
+
+type BuiltinChartId = (typeof BUILTIN_CHART_IDS)[number];
+const isBuiltin = (id: ChartProviderId): id is BuiltinChartId =>
+  (BUILTIN_CHART_IDS as readonly string[]).includes(id);
+/** The `charts.<group>` that holds the `enabled` switch of each system that has one (SPEC §5.13, §12.8). A new id needs a row. */
+const SWITCH_GROUP = { mesoamerican: 'mesoamerican' } as const satisfies Record<
+  Exclude<ChartProviderId, BuiltinChartId>,
+  ChartSettingGroup
+>;
+type SwitchGroup = (typeof SWITCH_GROUP)[keyof typeof SWITCH_GROUP];
+
+/**
+ * The chart ids that are on: the built-in three, then every system whose switch is `true`, in `CHART_PROVIDER_IDS`
+ * order. Unset, null and false are off. Every reader of the chart list goes through this (computing, bundles,
+ * exports, copies, MCP, the mirror, the tabs), so an off system is not computed, shown or sent anywhere.
+ */
+export function enabledChartIds(
+  charts:
+    | {
+        readonly [G in SwitchGroup]?: { readonly enabled?: boolean | null | undefined } | undefined;
+      }
+    | undefined,
+): ChartProviderId[] {
+  return CHART_PROVIDER_IDS.filter(
+    (id) => isBuiltin(id) || charts?.[SWITCH_GROUP[id]]?.enabled === true,
+  );
+}
 
 /** Why a chart is not there: `ChartError.code` in lower case, with the two renamed for the person ("birth_missing", "gender_missing"). */
 export const ChartReason = z.enum([

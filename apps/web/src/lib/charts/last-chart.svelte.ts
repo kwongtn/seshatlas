@@ -1,6 +1,7 @@
 // The chart this viewer looked at last (a tab of the Charts section), remembered on this device. The person-page card draws
 // that one; "Open charts" selects it; the Charts section opens on it. Storage can be blocked: then nothing is remembered.
 import { CHART_PROVIDER_IDS, type ChartState } from '@seshatlas/core';
+import { hasPicture } from './export.js';
 import { readStored, writeStored } from './figure.js';
 
 export type Provider = ChartState['provider_id'];
@@ -24,11 +25,14 @@ export function chooseChart(p: Provider): void {
 const isOk = (states: readonly ChartState[], p: Provider) =>
   states.some((s) => s.provider_id === p && s.status === 'ok');
 
-/** The chart to show first: the one last looked at if it can be had, else Western, else 紫微, else 八字, else none. */
+/**
+ * The chart to show first: the one last looked at if it can be had, else Western, else 紫微, else 八字, else none. The person-page card
+ * and the print view are pictures, so a chart with no picture (a table-only system) is never chosen here.
+ */
 export function preferredChart(
   states: readonly ChartState[],
   last: Provider | null,
 ): Provider | null {
-  if (last && isOk(states, last)) return last;
+  if (last && hasPicture(last) && isOk(states, last)) return last;
   return (['western-astrology', 'ziwei', 'bazi'] as const).find((p) => isOk(states, p)) ?? null;
 }

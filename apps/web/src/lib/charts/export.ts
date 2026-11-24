@@ -20,6 +20,7 @@ export const EXPORT_KINDS: Record<ChartProvider, readonly ChartExportKind[]> = {
   'western-astrology': ['western'],
   ziwei: ['ziwei'],
   bazi: ['bazi-pillars', 'bazi-sky'],
+  mesoamerican: [], // tables only: no picture, no print view (copy as text stays)
 };
 
 /** Can this chart be saved as a picture (and printed)? */

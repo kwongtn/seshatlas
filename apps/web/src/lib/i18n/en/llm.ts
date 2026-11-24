@@ -353,6 +353,20 @@ export default {
     'The planets at the reading’s time and their aspects to the natal chart.',
   'composer.varDesc.western.footer':
     'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.mesoamerican.long_count':
+    'The Long Count of the birth date and the correlation used.',
+  'composer.varDesc.mesoamerican.tzolkin':
+    "The Tzolk'in day: a number from 1 to 13 and a day sign.",
+  'composer.varDesc.mesoamerican.haab': 'The Haab day and period.',
+  'composer.varDesc.mesoamerican.calendar_round': "The Tzolk'in day and the Haab day together.",
+  'composer.varDesc.mesoamerican.thirteen_day_group':
+    'The number of the thirteen-day group, the day sign it begins on and the day within it.',
+  'composer.varDesc.mesoamerican.lord_of_night':
+    'The designation, G1 to G9, of the Lord of the Night.',
+  'composer.varDesc.mesoamerican.year_bearer': "The Tzolk'in day of the year bearer.",
+  'composer.varDesc.mesoamerican.aztec': 'The Aztec day, its group and the alignment used.',
+  'composer.varDesc.mesoamerican.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
   'composer.tokens': 'Prompt size now: about {estimate} tokens, budget {budget}.',
   'composer.saveAs': 'Save as template',
   'composer.saveVersion': 'Save as new version',

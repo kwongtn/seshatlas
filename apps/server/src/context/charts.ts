@@ -19,13 +19,16 @@ import {
   chartApplicability,
   computeSnapshot,
   type EntityBirth,
+  enabledChartIds,
   getProvider,
   type HousesState,
   inputHash,
+  mesoamericanVariables,
   newId,
   type ProviderInput,
   type ProviderOptions,
   providerFooter,
+  renderMesoamericanBody,
   resolveChartSettings,
   westernVariables,
   ziweiVariables,
@@ -44,7 +47,10 @@ export type { ChartSource } from './chart-options.js';
 import { freshSnapshots, storedSnapshots, writeSnapshots } from './snapshots.js';
 
 export type ChartId = (typeof CHART_PROVIDER_IDS)[number];
+/** Every chart id there is. A reader of the charts asks `onIds` instead: a system whose switch is off is not read (SPEC §5.13). */
 export const CHART_IDS: readonly ChartId[] = CHART_PROVIDER_IDS;
+/** The chart ids that are on for this person: the built-in three and every system whose `charts.<group>.enabled` is true. */
+export const onIds = (s: Pick<ChartSource, 'charts'>): ChartId[] => enabledChartIds(s.charts);
 
 /** The renderings stored with a chart snapshot: the two UI locales and Traditional (ADR-0044). */
 const LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;
@@ -252,7 +258,7 @@ export function chartKeys(
   when: ChartAt,
   language?: string,
 ) {
-  return CHART_IDS.map((id) => {
+  return onIds(s).map((id) => {
     const opts = chartOptionsFor(app, id, s, language);
     const refused = applicable(id, e, opts);
     const p = getProvider(id);
@@ -263,8 +269,9 @@ export function chartKeys(
 }
 
 /**
- * ziwei, bazi and western-astrology of `e` as of `when`: each is kept from `run.stored`, else from the cache,
- * else computed. A chart the entity cannot have is a typed state, never an error.
+ * The charts that are on (the built-in three, and every system switched on) of `e` as of `when`: each is kept from
+ * `run.stored`, else from the cache, else computed. A chart the entity cannot have is a typed state, never an error.
+ * A system that is off has no entry at all, and a stored snapshot of it is not looked at.
  */
 export async function chartsAsOf(
   app: AppContext,
@@ -277,7 +284,7 @@ export async function chartsAsOf(
   const now = serverNow(app, s.tz);
   const out: ChartEntry[] = [];
   const startedAt = epoch;
-  for (const id of CHART_IDS) {
+  for (const id of onIds(s)) {
     const opts: ProviderOptions = {
       ...chartOptionsFor(app, id, s, run.language),
       ...(run.withholdPlace && id === 'western-astrology' && { withhold_place: true }),
@@ -400,9 +407,12 @@ export async function verifiedEntitySnapshots(
   };
 }
 
-const ENTITY_IDS = (app: AppContext) => [...CLASSIC(app), ...CHART_IDS];
+const ENTITY_IDS = (app: AppContext, s: ChartSource) => [...CLASSIC(app), ...onIds(s)];
 
-/** The current snapshots of an entity, recomputing (and storing) stale or missing ones. */
+/**
+ * The current snapshots of an entity, recomputing (and storing) stale or missing ones. A snapshot of a system that is
+ * off is not read here; it stays in its row until the next write replaces the entity's snapshots.
+ */
 export async function ensureEntitySnapshots(
   app: AppContext,
   userId: string | null,
@@ -410,8 +420,9 @@ export async function ensureEntitySnapshots(
   force = false,
 ) {
   const owner = { type: 'entity', id: row.id } as const;
-  const stored = storedSnapshots(app, app.db, owner, ENTITY_IDS(app));
-  const fresh = await entitySnapshots(app, chartSource(app, userId), row, stored, force);
+  const src = chartSource(app, userId);
+  const stored = storedSnapshots(app, app.db, owner, ENTITY_IDS(app, src));
+  const fresh = await entitySnapshots(app, src, row, stored, force);
   // The computation awaited: an entity purged meanwhile must not get its birth data written back as snapshots.
   // scope: by id: purge-race check of the entity the caller just computed charts for
   const alive = app.db
@@ -423,13 +434,24 @@ export async function ensureEntitySnapshots(
   return fresh;
 }
 
-// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}) ----
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}) ----
 
 /** Every chart variable the restricted engine knows, by prompt group (ADR-0047). */
 export const CHART_VARIABLES = {
   ziwei: ['natal', 'decadal', 'yearly', 'monthly', 'daily', 'footer'],
   bazi: ['pillars', 'dayMaster', 'elements', 'luck', 'yearly', 'footer'],
   western: ['natal', 'transits', 'footer'],
+  mesoamerican: [
+    'long_count',
+    'tzolkin',
+    'haab',
+    'calendar_round',
+    'thirteen_day_group',
+    'lord_of_night',
+    'year_bearer',
+    'aztec',
+    'footer',
+  ],
 } as const;
 
 type VariableGroup = keyof typeof CHART_VARIABLES;
@@ -439,6 +461,7 @@ export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
   ziwei: 'ziwei',
   bazi: 'bazi',
   'western-astrology': 'western',
+  mesoamerican: 'mesoamerican',
 };
 
 /** A variable that carries chart data (the footers are fixed text and carry none). */
@@ -456,12 +479,14 @@ const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
   ziwei: ziweiVariables,
   bazi: baziVariables,
   western: westernVariables,
+  mesoamerican: mesoamericanVariables,
 };
 
 /**
  * The template variables of one entity's charts as of `when`, in `locale`, plus the typed reason of every
  * variable left out. A provider that cannot be computed contributes no values (the engine writes
  * `⟨missing: name⟩`) and no footer. `withheld` (a redaction profile that hides birth data) supplies nothing at all.
+ * A system that is off has no group and no reason: its variables are plain unknown names.
  */
 export async function chartVariables(
   app: AppContext,
@@ -476,7 +501,7 @@ export async function chartVariables(
   const reasons: Record<string, string> = {};
   const entries =
     withheld || !e ? [] : await chartsAsOf(app, s, e, when, { language: locale, withholdPlace });
-  for (const id of CHART_IDS) {
+  for (const id of onIds(s)) {
     const group = VARIABLE_GROUP[id];
     const entry = entries.find((x) => x.state.provider_id === id);
     const payload = entry?.snapshot?.payload;
@@ -528,6 +553,10 @@ export function chartText(
       parts.push(periods.length ? `${v.natal}\n\n${v.transits}` : v.natal);
       break;
     }
+    case 'mesoamerican':
+      // The whole calendar of the day (no period): the same body as the provider's render, then the footer below.
+      parts.push(renderMesoamericanBody(payload as never, locale));
+      break;
     default: {
       const never: never = id;
       throw new RangeError(`No chart text for ${String(never)}`);

@@ -6,8 +6,10 @@ import {
   type BaziChartData,
   CHART_PROVIDER_IDS,
   type LoadedMethod,
+  type MesoamericanChartData,
   type MethodChoice,
   parseBaziData,
+  parseMesoamericanData,
   parseWesternData,
   parseZiweiData,
   resolveI18nDisplay,
@@ -24,7 +26,8 @@ export const isChartAdapter = (a: string): a is ChartAdapter =>
 export type ChartPackData =
   | { adapter: 'ziwei'; data: ZiweiChartData | null }
   | { adapter: 'bazi'; data: BaziChartData | null }
-  | { adapter: 'western-astrology'; data: WesternData | null };
+  | { adapter: 'western-astrology'; data: WesternData | null }
+  | { adapter: 'mesoamerican'; data: MesoamericanChartData | null };
 
 const parsed = new WeakMap<object, ChartPackData>();
 
@@ -51,6 +54,9 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
       out = { adapter, data };
       break;
     }
+    case 'mesoamerican':
+      out = { adapter, data: parseMesoamericanData(files).data };
+      break;
     default:
       // A new chart id has no pack reader until a case is added here (a type error, not a silent Western).
       return adapter satisfies never;
@@ -63,7 +69,7 @@ type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
 
-/** The schools (ziwei, bazi) or orb presets (western-astrology) with their defaults; null for other adapters. */
+/** The schools (ziwei, bazi, mesoamerican) or orb presets (western-astrology) with their defaults; null for other adapters. */
 export function chartChoices(
   adapter: string,
   loaded: LoadedMethod,
@@ -139,6 +145,36 @@ export function chartDataView(
         group: b.group,
         default: b.default,
         aspects: b.aspects,
+      })),
+    };
+  }
+  if (p.adapter === 'mesoamerican') {
+    // What the Mesoamerican pickers need: the schools with the three references each presets, the correlation rows (by
+    // their day number, which is what a setting holds) and the Aztec alignment rows. Names only; no table leaves here.
+    const d = p.data;
+    const own = <T>(o: Record<string, T> | undefined, k: string) =>
+      o && Object.hasOwn(o, k) ? o[k] : undefined;
+    return {
+      ...c,
+      hash: d?.hash ?? null,
+      schools: (d?.schools ?? []).map((x, i) => ({
+        ...(c?.schools?.[i] ?? {}),
+        conventions: {
+          correlation: own(d?.correlations, x.correlation)?.jdn ?? null,
+          aztec_alignment: x.aztec_alignment,
+          year_bearer: x.year_bearer,
+        },
+      })),
+      correlations: Object.values(d?.correlations ?? {}).map((r) => ({
+        id: r.id,
+        name: nameOf(r.name, r.id, chain),
+        jdn: r.jdn,
+        source: r.source ?? null,
+      })),
+      aztec_alignments: Object.values(d?.aztec_alignments ?? {}).map((r) => ({
+        id: r.id,
+        name: nameOf(r.name, r.id, chain),
+        source: r.source ?? null,
       })),
     };
   }

@@ -9,16 +9,22 @@ export const PRINT_KIND = {
 } as const satisfies Record<string, Provider>;
 export type PrintKind = keyof typeof PRINT_KIND;
 
-// Every chart has a row: a new id does not compile until it says what its print address is.
-const KIND_OF: Record<Provider, PrintKind> = {
+// Every chart has a row: a new id does not compile until it says what its print address is (null: no picture, so no print view).
+const KIND_OF: Record<Provider, PrintKind | null> = {
   'western-astrology': 'western',
   ziwei: 'ziwei',
   bazi: 'bazi',
+  mesoamerican: null,
 };
-export const kindOf = (p: Provider): PrintKind => KIND_OF[p];
+export const kindOf = (p: Provider): PrintKind | null => KIND_OF[p];
 
-export const printHref = (id: string, p: Provider, asOf?: string): string =>
-  `${resolve('/entities/[id]/chart/print', { id })}?kind=${kindOf(p)}${asOf ? `&as_of=${asOf}` : ''}`;
+/** The address of the print view, or null for a chart that has none. */
+export const printHref = (id: string, p: Provider, asOf?: string): string | null => {
+  const kind = kindOf(p);
+  return kind === null
+    ? null
+    : `${resolve('/entities/[id]/chart/print', { id })}?kind=${kind}${asOf ? `&as_of=${asOf}` : ''}`;
+};
 
 /** A date in the range the charts accept, else undefined (today). */
 export const validAsOf = (v: string | null): string | undefined =>

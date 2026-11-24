@@ -197,6 +197,7 @@ describe('what each tab can make, and the options a picture publishes', () => {
       'western-astrology': ['western'],
       ziwei: ['ziwei'],
       bazi: ['bazi-pillars', 'bazi-sky'],
+      mesoamerican: [], // tables only
     });
   });
   const state: PictureState = {

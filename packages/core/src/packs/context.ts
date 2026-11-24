@@ -23,6 +23,7 @@ export const BUILTIN_ADAPTERS: readonly string[] = [
   'ziwei',
   'bazi',
   'western-astrology',
+  'mesoamerican',
   // The look of chart pictures (ADR-0075): data only, no calculation.
   'chart-style',
   // Question banks and technique tables of the Reverse engineer section (MRE, ADR-0105): data only.

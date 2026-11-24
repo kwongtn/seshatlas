@@ -35,7 +35,7 @@
   import ChartView from './ChartView.svelte';
   import { CHART_TAB, type CopyLanguage, copyGate, copyLanguage } from './copy.js';
   import { hasPicture } from './export.js';
-  import { chartFixes } from './fixes.js';
+  import { chartFixes, chartReasonText } from './fixes.js';
   import { provideChartLang, resolveChartLang } from './language.js';
   import { chooseChart, lastChart, syncLastChart } from './last-chart.svelte.js';
   import { westernPayload } from './payload.js';
@@ -75,6 +75,11 @@
   $effect(() => {
     const p = lastChart.provider;
     if (p && stateOf(p)?.status === 'ok') selected = p;
+  });
+  // A tab whose state went away (its switch was turned off) is not kept selected: the first tab that can be had, else the first.
+  $effect(() => {
+    if (!PROVIDERS.includes(selected))
+      selected = states.find((s) => s.status === 'ok')?.provider_id ?? CHART_PROVIDER_IDS[0];
   });
 
   // The language of the charts (ADR-0058): a setting of the Charts group, remembered on the server, apart from the
@@ -268,7 +273,7 @@
       {#if !st || st.status !== 'ok'}
         <div class="state" role="note">
           <p><strong>{t('charts.notShown')}</strong></p>
-          <p>{t('charts.reason', { reason: st?.reason ?? 'other' })}</p>
+          <p>{chartReasonText(id, st?.reason ?? null)}</p>
           {#if !readonly}
             <p class="fixes">
               {#each fixes(st?.reason ?? null) as f (f.href)}<a href={f.href}>{f.label}</a>{/each}
@@ -283,12 +288,15 @@
         <div aria-busy="true"><Skeleton lines={5} /><span class="visually-hidden" role="status">{t('charts.working')}</span></div>
       {:else}
         {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
+        {@const printTo = printHref(entity.id, id, charts.data?.as_of)}
         <div class="body" aria-busy={charts.loading}>
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} />
           <!-- Background (ADR-0086): the history of the method pack the chart was drawn with (the person's choice, else the built-in), below the chart. -->
-          <Background scope={id} level={3} subject="chart" target={{ kind: 'method', id: packId(activeMethodRef(methods.data ?? [], id)) }} />
+          {#if (BUILTIN_CHART_IDS as readonly Provider[]).includes(id)}
+            <Background scope={id} level={3} subject="chart" target={{ kind: 'method', id: packId(activeMethodRef(methods.data ?? [], id)) }} />
+          {/if}
+          {#if printTo}<p><a href={printTo}>{t('charts.print.link')}</a></p>{/if}
           {#if hasPicture(id)}
-            <p><a href={printHref(entity.id, id, charts.data?.as_of)}>{t('charts.print.link')}</a></p>
             <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} onsaved={onrecorded} /></div>
           {/if}
 

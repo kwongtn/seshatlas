@@ -74,6 +74,11 @@ export function chartOptionsFor(
         ...files,
       };
     }
+    case 'mesoamerican': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option: it never reaches the provider or its cache key.
+      const { enabled: _on, school, ...rest } = defined(s.charts?.mesoamerican);
+      return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
+    }
     default: {
       const never: never = id;
       throw new RangeError(`No chart options for ${String(never)}`);

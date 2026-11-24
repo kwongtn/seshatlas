@@ -2,10 +2,16 @@
   // One computed chart as the page shows it, in the chart language: the notes (approximate time, a pack that stands in, a
   // language limit), the chart itself and its footer. The Charts section and the print view both draw it; it fetches nothing.
   // `print` asks the charts for the printed form: the picture with the tables, never the table-only choice, and no switch.
-  import type { ChartState, EntityChart, WesternPayload } from '@seshatlas/core';
+  import {
+    CHART_NEEDS,
+    type ChartState,
+    type EntityChart,
+    type WesternPayload,
+  } from '@seshatlas/core';
   import BaziChart from './BaziChart.svelte';
   import { chartChosen, chartLang, chartT, languageNote } from './language.js';
-  import { baziPayload, westernPayload, ziweiPayload } from './payload.js';
+  import MesoamericanChart from './MesoamericanChart.svelte';
+  import { baziPayload, mesoamericanPayload, westernPayload, ziweiPayload } from './payload.js';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
 
@@ -30,11 +36,13 @@
   const zw = $derived(id === 'ziwei' ? ziweiPayload(chart.payload) : null);
   const bz = $derived(id === 'bazi' ? baziPayload(chart.payload) : null);
   const we = $derived(id === 'western-astrology' ? westernPayload(chart.payload) : null);
+  const mm = $derived(id === 'mesoamerican' ? mesoamericanPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
 </script>
 
 <div class="region" lang={lang()}>
-  {#if st.approximate_time}<p class="note">{tc('charts.approx')}</p>{/if}
+  <!-- A chart that reads no time of day (the Mesoamerican calendars) has nothing to be approximate. -->
+  {#if st.approximate_time && CHART_NEEDS[id].time === 'time'}<p class="note">{tc('charts.approx')}</p>{/if}
   {#each st.notes ?? [] as n (n.code)}
     {#if n.code === 'pack_fallback'}
       <p class="note">{tc('charts.packFallback', { reason: n.reason, wanted: n.wanted, used: n.in_use ?? tc('charts.we.packBuiltIn') })}</p>
@@ -47,6 +55,8 @@
     <BaziChart payload={bz} {western} {schoolLabel} />
   {:else if we}
     <WesternChart payload={we} {asOf} {birthHref} houseState={st.houses} {print} />
+  {:else if mm}
+    <MesoamericanChart payload={mm} {schoolLabel} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

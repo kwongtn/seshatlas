@@ -8,7 +8,7 @@ import { etagMatches } from '../fs.js';
 import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
 import { chartPackStatuses } from './chart-packs.js';
-import { CHART_IDS, chartKeys, chartSource, chartsAsOf, noonOf, todayOf } from './charts.js';
+import { chartKeys, chartSource, chartsAsOf, noonOf, onIds, todayOf } from './charts.js';
 import { storedSnapshots } from './snapshots.js';
 
 export async function entityCharts(
@@ -29,7 +29,7 @@ export async function entityCharts(
   const headers = { etag, 'cache-control': 'private, no-cache' };
   if (etagMatches(req.c.req.header('if-none-match'), etag))
     return new Response(null, { status: 304, headers });
-  const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, CHART_IDS);
+  const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(s));
   const entries = await chartsAsOf(app, s, row, when, { stored });
   const body: EntityCharts = {
     entity_id: row.id,

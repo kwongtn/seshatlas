@@ -1,0 +1,18 @@
+# Hand-maintained pack data (not generated). Names, numbers and conventions only: the cycle rules are code, meanings are not stored.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: mesoamerican-default
+version: 1.0.0
+name: { en: "Mesoamerican calendars: names and conventions", zh-CN: "中美洲历法：名称与约定" }
+description: { en: "The twenty day signs in Maya and Nahuatl names, the Haab periods, the Lords of the Night designations, the correlation constants, the Aztec alignments and the year-bearer sets. Names and conventions only; nothing is interpreted.", zh-CN: "二十日符的玛雅与纳瓦特尔名称、哈布历时段、夜之九主编号、对应常数、阿兹特克对位与年载日组。仅为名称与约定，不作解读。" }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Names, numbers and conventions of the calendars, cited per table; no passage of any source is reproduced."
+adapter: mesoamerican
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./day-signs.yaml
+  - ./haab-months.yaml
+  - ./lords.yaml

@@ -37,7 +37,7 @@ import {
 import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
-import { chartVariables, ensureEntitySnapshots } from '../context/charts.js';
+import { chartVariables, ensureEntitySnapshots, onIds } from '../context/charts.js';
 import { ensureSnapshots, providerOptions } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
 import { attachments, entities, followups, interpretations } from '../db/schema.js';
@@ -549,7 +549,15 @@ export async function renderReadingBundle(
     related: related.readings,
     calendar: texts(snapshots, ['lunar', 'moon']),
     astro: texts(snapshots, ['western-astrology']),
-    charts: [...texts(charts, ['lunar', 'moon']), ...texts(charts, BUNDLE_CHART_IDS, chartChain)],
+    // The chart ids that are on (a system whose switch is off is in none of the lists); lunar and moon stay ungated.
+    charts: [
+      ...texts(charts, ['lunar', 'moon']),
+      ...texts(
+        charts,
+        onIds(s).filter((id) => BUNDLE_CHART_IDS.includes(id)),
+        chartChain,
+      ),
+    ],
     variables: chartVars.values,
     attachments: attachmentNames(app, reading, coarsen),
     prompt: promptFor(app, userId, options, s, reading.method),
