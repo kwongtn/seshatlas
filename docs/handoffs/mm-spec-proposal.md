@@ -129,7 +129,7 @@ chart choices (`charts`, §12.8; each chart system added by milestone MM has a g
 
 ## What each round's authorisation must say
 
-The owner authorises a round by naming it and its edits, as decision 29 did for M8. For R-0, for example: "Round R-0 of docs/handoffs/mm-proposal: E1a, E1b, E1c, E8, E9a, E9b, applied exactly as drafted."
+The owner authorises a round by naming it and its edits, as decision 29 did for M8. For R-0, for example: "Round R-0 of docs/handoffs/mm-spec-proposal.md: E1a, E1b, E1c, E8, E9a, E9b, applied exactly as drafted."
 Whoever applies it logs it in `docs/handoffs/spec-edit-log.md` and changes nothing else in SPEC.md or README.md. The build session never applies a
 round on its own and never adds the decision line to `docs/AGENT-RULES.md` (that file is the owner's and the orchestrator's).
 
