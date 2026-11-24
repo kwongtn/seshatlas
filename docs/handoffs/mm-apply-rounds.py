@@ -1,0 +1,163 @@
+"""Apply the rounds of docs/handoffs/mm-spec-proposal.md to COPIES of SPEC.md and README.md.
+
+usage: python3 -I docs/handoffs/mm-apply-rounds.py R-3a      (applies R-0, then every later round up to and including the named one)
+The edit text is parsed out of the proposal file itself, so what is applied is exactly what the owner reads.
+The real SPEC.md, README.md and schemas/ are only read.
+"""
+import difflib
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path('/Users/kwongtn/seshatlas')
+PROP = ROOT / 'docs/handoffs/mm-spec-proposal.md'
+# Scratch directory for the copies (env MM_ROUNDS_WORK) and a Python with the packages that `validate_spec_blocks.py` needs
+# (env MM_ROUNDS_PYTHON; a venv with `pyyaml` and `jsonschema` was used on 2026-11-24).
+WORK = pathlib.Path(os.environ.get('MM_ROUNDS_WORK', '/tmp/mm-rounds'))
+VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
+ORDER = ['R-0', 'R-3a', 'R-3b', 'R-4a', 'R-4b']
+
+# (round, edit) -> (file, kind, anchor line prefix). kind: replace | insert (one or more lines) | section (blank line, then lines)
+SPEC = {
+    ('R-0', 'E1a'): ('SPEC.md', 'insert', '| **MRE Reverse engineer** |'),
+    ('R-0', 'E1b'): ('SPEC.md', 'replace', None),
+    ('R-0', 'E1c'): ('README.md', 'insert', '- **MRE Reverse engineer:**'),
+    ('R-0', 'E8'): ('SPEC.md', 'replace', None),
+    ('R-0', 'E9a'): ('SPEC.md', 'replace', None),
+    ('R-0', 'E9b'): ('SPEC.md', 'replace', None),
+    ('R-3a', 'E3'): ('SPEC.md', 'section', '- **Privacy.** Charts leave only through the gate of §10.5.'),
+    ('R-3a', 'E4a'): ('SPEC.md', 'insert', '- **Chart-data packs** are YAML'),
+    ('R-3a', 'E4b'): ('SPEC.md', 'replace', None),
+    ('R-3b', 'E3'): ('SPEC.md', 'section', '- **Mesoamerican fixtures.**'),
+    ('R-3b', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Mesoamerican (§12.9).**'),
+    ('R-4a', 'E3'): ('SPEC.md', 'section', '- **Hebrew fixtures.**'),
+    ('R-4a', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Hebrew (§12.10).**'),
+    ('R-4b', 'E3a'): ('SPEC.md', 'insert', '- Options (recorded in the snapshot, chosen in Settings, §12.8): `house_system`'),
+    ('R-4b', 'E3b'): ('SPEC.md', 'insert', '- Extra-block fixtures (milestone MM):'),
+    ('R-4b', 'E4a'): ('SPEC.md', 'insert', '- **MM chart-data packs: Western timing (§12.11).**'),
+    ('R-4b', 'E4b'): ('SPEC.md', 'insert', '- **MM chart-data packs: Western extra blocks (§12.4).**'),
+}
+
+P2_EN = ['you', 'your', 'yours', 'yourself', 'will', "won't", 'shall', 'should', "shouldn't", 'going to', 'ought to',
+         'lucky', 'unlucky', 'luckily', 'good luck', 'bad luck', 'favourable', 'favorable', 'unfavourable', 'unfavorable',
+         'auspicious', 'inauspicious', 'fortunate', 'unfortunate', 'fortunately', 'unfortunately', 'ominous']
+
+
+def parse(text):
+    parts = re.split(r'^## Round (R-\w+)\s*$', text, flags=re.M)
+    rounds = {}
+    for i in range(1, len(parts), 2):
+        rnd, body = parts[i], parts[i + 1]
+        eparts = re.split(r'^### (E\w+)\. .*$', body, flags=re.M)
+        edits = {}
+        for j in range(1, len(eparts), 2):
+            eid, ebody = eparts[j], eparts[j + 1]
+            # a '## ' heading ends the round's last edit (R-0 has trailing sections)
+            ebody = re.split(r'^## ', ebody, flags=re.M)[0]
+            lines = ebody.split('\n')
+            label, blocks, k = None, {}, 0
+            while k < len(lines):
+                m = re.match(r'^\*\*(Old|New|Insert)', lines[k])
+                if m:
+                    label = m.group(1)
+                if lines[k] == '````text':
+                    k += 1
+                    buf = []
+                    while lines[k] != '````':
+                        buf.append(lines[k])
+                        k += 1
+                    assert label and label not in blocks, (rnd, eid, label)
+                    blocks[label] = '\n'.join(buf)
+                k += 1
+            where = re.search(r'\*\*Where:\*\*(.*?)\n\n', ebody, flags=re.S).group(1)
+            edits[eid] = {'where': where, 'blocks': blocks}
+        rounds[rnd] = edits
+    return rounds
+
+
+def main(upto):
+    rounds = parse(PROP.read_text(encoding='utf-8'))
+    todo = ORDER[: ORDER.index(upto) + 1]
+    skip = [x for x in os.environ.get('SKIP', '').split(',') if x]
+    d = WORK / ('cum-' + upto.lower().replace('-', '') + ('-skip' if skip else ''))
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    texts = {}
+    for f in ('SPEC.md', 'README.md'):
+        shutil.copy(ROOT / f, d / f)
+        texts[f] = (d / f).read_text(encoding='utf-8')
+    orig = dict(texts)
+    applied = []
+    for rnd in todo:
+        assert set(k[1] for k in SPEC if k[0] == rnd) == set(rounds[rnd]), (rnd, set(rounds[rnd]))
+        for eid, edit in rounds[rnd].items():
+            if f'{rnd}:{eid}' in skip:
+                print(f'SKIPPED {rnd} {eid}')
+                continue
+            f, kind, anchor = SPEC[(rnd, eid)]
+            s, b = texts[f], edit['blocks']
+            if kind == 'replace':
+                assert set(b) == {'Old', 'New'}, (rnd, eid, set(b))
+                assert s.count(b['Old']) == 1, f'{rnd} {eid}: old occurs {s.count(b["Old"])} times'
+                s = s.replace(b['Old'], b['New'])
+            else:
+                assert set(b) == {'Insert'}, (rnd, eid, set(b))
+                assert anchor in edit['where'], f'{rnd} {eid}: anchor not named in its Where text'
+                lines = s.split('\n')
+                hits = [i for i, l in enumerate(lines) if l.startswith(anchor)]
+                assert len(hits) == 1, f'{rnd} {eid}: anchor matches {len(hits)} lines'
+                ins = b['Insert'].split('\n')
+                if kind == 'section':
+                    ins = [''] + ins
+                lines[hits[0] + 1 : hits[0] + 1] = ins
+                s = '\n'.join(lines)
+            texts[f] = s
+            applied.append((rnd, eid, f, kind, anchor))
+            print(f'applied {rnd} {eid} to {f} ({kind})')
+    # the final copy: every anchor still unique, every inserted or new text present exactly once
+    for rnd, eid, f, kind, anchor in applied:
+        b, s = rounds[rnd][eid]['blocks'], texts[f]
+        if kind == 'replace':
+            assert s.count(b['New']) == 1, (rnd, eid, 'new text count', s.count(b['New']))
+        else:
+            n = sum(1 for l in s.split('\n') if l.startswith(anchor))
+            assert n == 1, (rnd, eid, 'anchor count in final copy', n)
+            assert s.count(b['Insert']) == 1, (rnd, eid, 'inserted text count', s.count(b['Insert']))
+    for f in texts:
+        (d / f).write_text(texts[f], encoding='utf-8')
+        a, c = orig[f].split('\n'), texts[f].split('\n')
+        add = rem = 0
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, c, autojunk=False).get_opcodes():
+            if tag != 'equal':
+                rem += i2 - i1
+                add += j2 - j1
+        print(f'{f}: {add} lines added or changed, {rem} lines removed or changed (original {len(a)} lines, copy {len(c)})')
+    # P2 word scan over the text of the rounds after R-0
+    hits = []
+    for rnd in todo[1:]:
+        for eid, edit in rounds[rnd].items():
+            for lab, t in edit['blocks'].items():
+                if lab == 'Old':
+                    continue
+                for w in P2_EN:
+                    for m in re.finditer(r'(?<![A-Za-z])' + re.escape(w) + r'(?![A-Za-z])', t, flags=re.I):
+                        hits.append((rnd, eid, w, t[max(0, m.start() - 40) : m.end() + 30].replace('\n', ' ')))
+    print('P2 word hits in inserted text:', len(hits))
+    for h in hits:
+        print('   ', h)
+    # the validator: the unchanged original, then this cumulative copy
+    base = WORK / 'baseline'
+    base.mkdir(exist_ok=True)
+    shutil.copy(ROOT / 'SPEC.md', base / 'SPEC.md')
+    for label, p in (('baseline (untouched copy)', base / 'SPEC.md'), (f'cumulative copy up to {upto}', d / 'SPEC.md')):
+        r = subprocess.run([str(VPY), '-I', str(ROOT / 'validate_spec_blocks.py'), str(p)], capture_output=True, text=True)
+        print(f'validator on {label}: exit {r.returncode}')
+        print('   ' + r.stdout.strip().replace('\n', '\n   '))
+    print('copy directory:', d)
+
+
+main(sys.argv[1])
