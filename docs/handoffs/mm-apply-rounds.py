@@ -18,7 +18,9 @@ PROP = ROOT / 'docs/handoffs/mm-spec-proposal.md'
 # (env MM_ROUNDS_PYTHON; a venv with `pyyaml` and `jsonschema` was used on 2026-11-24).
 WORK = pathlib.Path(os.environ.get('MM_ROUNDS_WORK', '/tmp/mm-rounds'))
 VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
-ORDER = ['R-0', 'R-3a', 'R-3b', 'R-4a', 'R-4b']
+ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3b', 'R-4a', 'R-4b']
+# Rounds already applied to the real SPEC.md and README.md (env MM_ROUNDS_APPLIED, comma separated): skipped, not applied twice.
+APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a').split(',') if x]
 
 # (round, edit) -> (file, kind, anchor line prefix). kind: replace | insert (one or more lines) | section (blank line, then lines)
 SPEC = {
@@ -31,6 +33,7 @@ SPEC = {
     ('R-3a', 'E3'): ('SPEC.md', 'section', '- **Privacy.** Charts leave only through the gate of §10.5.'),
     ('R-3a', 'E4a'): ('SPEC.md', 'insert', '- **Chart-data packs** are YAML'),
     ('R-3a', 'E4b'): ('SPEC.md', 'replace', None),
+    ('R-3a2', 'E3'): ('SPEC.md', 'replace', None),
     ('R-3b', 'E3'): ('SPEC.md', 'section', '- **Mesoamerican fixtures.**'),
     ('R-3b', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Mesoamerican (§12.9).**'),
     ('R-4a', 'E3'): ('SPEC.md', 'section', '- **Hebrew fixtures.**'),
@@ -80,7 +83,7 @@ def parse(text):
 
 def main(upto):
     rounds = parse(PROP.read_text(encoding='utf-8'))
-    todo = ORDER[: ORDER.index(upto) + 1]
+    todo = [r for r in ORDER[: ORDER.index(upto) + 1] if r not in APPLIED]
     skip = [x for x in os.environ.get('SKIP', '').split(',') if x]
     d = WORK / ('cum-' + upto.lower().replace('-', '') + ('-skip' if skip else ''))
     if d.exists():
@@ -138,7 +141,7 @@ def main(upto):
         print(f'{f}: {add} lines added or changed, {rem} lines removed or changed (original {len(a)} lines, copy {len(c)})')
     # P2 word scan over the text of the rounds after R-0
     hits = []
-    for rnd in todo[1:]:
+    for rnd in todo:
         for eid, edit in rounds[rnd].items():
             for lab, t in edit['blocks'].items():
                 if lab == 'Old':

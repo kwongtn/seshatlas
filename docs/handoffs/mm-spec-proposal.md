@@ -16,8 +16,9 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 
 | Round | Edits | Drafted | Needed before |
 |---|---|---|---|
-| **R-0** | E1 (SPEC row, numbering note, README bullet), E8 (adapter list), E9 (the Settings switch) | **here, now** | MM.0 |
-| **R-3a** | E3 (a section for `mesoamerican`), E4a (its pack files and schools), E4b (the 12.8 error list gains `OPTION_INVALID`) | **drafted 2026-11-24, below** | MM.3a |
+| **R-0** | E1 (SPEC row, numbering note, README bullet), E8 (adapter list), E9 (the Settings switch) | **applied 2026-11-25** on the owner's authorisation (`spec-edit-log.md`) | MM.0 |
+| **R-3a** | E3 (a section for `mesoamerican`), E4a (its pack files and schools), E4b (the 12.8 error list gains `OPTION_INVALID`) | **applied 2026-11-25** on the owner's authorisation (`spec-edit-log.md`) | MM.3a |
+| **R-3a2** | E3 (one amendment of the 12.9 payload: the `labels` key the build needed) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3a (does not block it) |
 | **R-3b** | E3 (a section for `hebrew`), E4 (its pack files and schools); names the new code `SUNSET_UNAVAILABLE` | **drafted 2026-11-24, below** | MM.3b |
 | **R-4b** | E3a (12.4: lots, aspect patterns, declination parallels), E3b (12.4: fixed stars), E4a (pack files `lots.yaml`, `patterns.yaml`), E4b (`fixed-stars.yaml`); E3b and E4b can be struck together; no new code | **drafted 2026-11-24, below** | MM.4b |
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
@@ -541,3 +542,39 @@ The rounds are applied in the order R-0, R-3a, R-3b, R-4a, R-4b. E3b and E4b hol
 or, to leave fixed stars out until the questions 1 and 2 are answered:
 
 "Round R-4b of docs/handoffs/mm-spec-proposal.md: E3a, E4a, applied exactly as drafted."
+
+## Round R-3a2
+
+An amendment to the applied round R-3a, drafted 2026-11-25 by the MM.3a build. **The build does not wait for it.** It records a difference between SPEC 12.9 as applied and the code, found while building.
+
+**What differs.** SPEC 12.9 lists the payload keys up to `pack` and says "display names come from the pack and the active locale". The provider contract is `render(payload, locale)` (contract 5.1): a render has no pack. Western solves the same problem by carrying its display labels in the payload, so a stored snapshot renders in every locale without the pack. The build therefore adds a twelfth key, `labels`, after `pack`: the names, by pack key, of the signs, the Haab period and the lord that this payload uses (and the K'iche' name of a sign where the pack has one). The eleven keys of 12.9 are an exact prefix of the payload and a test pins that. `labels` holds names only, no meaning, and nothing that the other keys do not already imply.
+
+If the owner would rather not have it, the alternative is that `render` receives the pack (an interface change to every provider, a contract 2.3 question) or that a render shows pack keys instead of names.
+
+| Edit | Where | What |
+|---|---|---|
+| E3 | SPEC 12.9, the "Payload" bullet | the end of the bullet names the twelfth key |
+
+### E3. SPEC 12.9: the payload
+
+**Where:** 12.9, the bullet "Payload (keys in this order; ...", its last clause.
+
+**Old:**
+
+````text
+then `library` (empty: no library is used), `options` and `pack` (`{ id@version, hash, school }`).
+````
+
+**New:**
+
+````text
+then `library` (empty: no library is used), `options` and `pack` (`{ id@version, hash, school }`), and last `labels` (the names, by pack key, of the signs, the Haab period and the lord that the payload uses, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning).
+````
+
+### Validated on a copy
+
+Applied after R-0 and R-3a by `docs/handoffs/mm-apply-rounds.py` (see `mm-status.md`): the old string occurs exactly once; the validator and the P2 scan are run by the script.
+
+### Authorisation
+
+"Round R-3a2 of docs/handoffs/mm-spec-proposal.md: E3, applied exactly as drafted."
