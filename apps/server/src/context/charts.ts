@@ -22,12 +22,14 @@ import {
   enabledChartIds,
   getProvider,
   type HousesState,
+  hebrewVariables,
   inputHash,
   mesoamericanVariables,
   newId,
   type ProviderInput,
   type ProviderOptions,
   providerFooter,
+  renderHebrewBody,
   renderMesoamericanBody,
   resolveChartSettings,
   westernVariables,
@@ -85,6 +87,7 @@ export const REASON: Record<ChartErrorCode, ChartReason> = {
   OPTION_INVALID: 'option_invalid',
   EPHEMERIS_UNAVAILABLE: 'ephemeris_unavailable',
   CHART_DATA_INVALID: 'chart_data_invalid',
+  SUNSET_UNAVAILABLE: 'sunset_unavailable',
 };
 
 type WesternPayloadFacts = {
@@ -239,9 +242,15 @@ export interface ChartRun {
   force?: boolean | undefined;
   /** Names language of the 紫微 chart (`auto`): the bundle's, else the interface's. */
   language?: string | undefined;
-  /** An export that must not carry the birth place: the western chart is computed without houses and angles (N1). */
+  /**
+   * An export that must not carry the birth place: the western chart is computed without houses and angles (N1), and
+   * the Hebrew date without the sunset date and the Omer day (only with `day_begins: sunset`; SPEC §12.10).
+   */
   withholdPlace?: boolean | undefined;
 }
+
+/** The charts that depend on the birth place and so take `withhold_place` (hebrew only acts on it for `sunset`, SPEC §12.10). */
+export const PLACE_GATED: readonly ChartId[] = ['western-astrology', 'hebrew'];
 
 const inputFor = (e: ChartSubject, when: ChartAt): ProviderInput => ({
   occurred_at: when.at,
@@ -287,7 +296,7 @@ export async function chartsAsOf(
   for (const id of onIds(s)) {
     const opts: ProviderOptions = {
       ...chartOptionsFor(app, id, s, run.language),
-      ...(run.withholdPlace && id === 'western-astrology' && { withhold_place: true }),
+      ...(run.withholdPlace && PLACE_GATED.includes(id) && { withhold_place: true }),
     };
     const pack = chartPack(app, s.method_packs?.active, id);
     const refused = applicable(id, e, opts);
@@ -434,7 +443,7 @@ export async function ensureEntitySnapshots(
   return fresh;
 }
 
-// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}) ----
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}) ----
 
 /** Every chart variable the restricted engine knows, by prompt group (ADR-0047). */
 export const CHART_VARIABLES = {
@@ -452,6 +461,7 @@ export const CHART_VARIABLES = {
     'aztec',
     'footer',
   ],
+  hebrew: ['date', 'omer', 'angel', 'footer'],
 } as const;
 
 type VariableGroup = keyof typeof CHART_VARIABLES;
@@ -462,6 +472,7 @@ export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
   bazi: 'bazi',
   'western-astrology': 'western',
   mesoamerican: 'mesoamerican',
+  hebrew: 'hebrew',
 };
 
 /** A variable that carries chart data (the footers are fixed text and carry none). */
@@ -480,6 +491,7 @@ const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
   bazi: baziVariables,
   western: westernVariables,
   mesoamerican: mesoamericanVariables,
+  hebrew: hebrewVariables,
 };
 
 /**
@@ -556,6 +568,10 @@ export function chartText(
     case 'mesoamerican':
       // The whole calendar of the day (no period): the same body as the provider's render, then the footer below.
       parts.push(renderMesoamericanBody(payload as never, locale));
+      break;
+    case 'hebrew':
+      // The three sections and the pack line (the same body as the provider's render); a part the place gate left out says so.
+      parts.push(renderHebrewBody(payload as never, locale));
       break;
     default: {
       const never: never = id;

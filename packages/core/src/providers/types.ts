@@ -58,9 +58,9 @@ export interface ProviderOptions {
   withhold_place?: boolean | undefined;
   /** The data files of the active method pack (`LoadedMethod.data`: aspects, orbs, bodies); missing = the built-in data. */
   chart_data?: Readonly<Record<string, unknown>> | undefined;
-  /** ziwei, bazi, mesoamerican (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
+  /** ziwei, bazi, mesoamerican, hebrew (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
   chart_pack?: string | undefined;
-  /** ziwei, bazi, mesoamerican: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
+  /** ziwei, bazi, mesoamerican, hebrew: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
   school?: string | undefined;
   /** bazi: 起运 by 3 days = 1 year (to the 时辰, default) or to the minute. */
   yun_method?: 'three_days' | 'minute' | undefined;
@@ -77,6 +77,10 @@ export interface ProviderOptions {
   aztec_alignment?: string | undefined;
   /** mesoamerican: show the K'iche' name of a day sign beside the Maya name. Default false. */
   show_kiche?: boolean | undefined;
+  /** hebrew (SPEC §12.10): the Hebrew day turns at civil `midnight` (default) or at `sunset` at the birth place. `withhold_place` (above) also applies: with `sunset` the date and the omer are then left out. */
+  day_begins?: 'midnight' | 'sunset' | undefined;
+  /** hebrew: `none` (default) or the pack's convention `quinaries`: one of the 72 names for the Sun's longitude at the birth instant. */
+  angel_dating?: 'none' | 'quinaries' | undefined;
 }
 
 // Method syntax (not property functions) keeps `render`/`compute` bivariant, so providers with

@@ -37,7 +37,13 @@ import {
 import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
-import { chartVariables, ensureEntitySnapshots, onIds } from '../context/charts.js';
+import {
+  type ChartId,
+  chartVariables,
+  ensureEntitySnapshots,
+  onIds,
+  PLACE_GATED,
+} from '../context/charts.js';
 import { ensureSnapshots, providerOptions } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
 import { attachments, entities, followups, interpretations } from '../db/schema.js';
@@ -470,11 +476,12 @@ export async function renderReadingBundle(
   const querentEntity = querentId ? entityRow(app.db, querentId) : undefined;
   const entityChart = querent && querentEntity ? querentEntity : null;
   const placeOk = chartPlaceMayLeave(resolution.profile, redactionOptions);
-  // The stored western snapshot holds houses and angles, which give the birth place away: without the place gate it is
-  // left out and the one computed below (planets only) takes its place.
+  // The stored western snapshot holds houses and angles, which give the birth place away, and a stored Hebrew one may hold
+  // the date of the sunset at it: without the place gate they are left out and the ones computed below (planets only; no
+  // sunset date) take their place. `texts()` takes the first snapshot of an id, so a stored one must not be in the list.
   const stored = entityChart
     ? (await ensureEntitySnapshots(app, userId, entityChart)).snapshots.filter(
-        (x) => placeOk || x.provider_id !== 'western-astrology',
+        (x) => placeOk || !PLACE_GATED.includes(x.provider_id as ChartId),
       )
     : [];
   // ziwei, bazi and western charts of the querent, read at the reading's own instant (ADR-0047). They hold the

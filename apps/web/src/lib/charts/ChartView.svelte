@@ -9,9 +9,16 @@
     type WesternPayload,
   } from '@seshatlas/core';
   import BaziChart from './BaziChart.svelte';
+  import HebrewChart from './HebrewChart.svelte';
   import { chartChosen, chartLang, chartT, languageNote } from './language.js';
   import MesoamericanChart from './MesoamericanChart.svelte';
-  import { baziPayload, mesoamericanPayload, westernPayload, ziweiPayload } from './payload.js';
+  import {
+    baziPayload,
+    hebrewPayload,
+    mesoamericanPayload,
+    westernPayload,
+    ziweiPayload,
+  } from './payload.js';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
 
@@ -37,6 +44,7 @@
   const bz = $derived(id === 'bazi' ? baziPayload(chart.payload) : null);
   const we = $derived(id === 'western-astrology' ? westernPayload(chart.payload) : null);
   const mm = $derived(id === 'mesoamerican' ? mesoamericanPayload(chart.payload) : null);
+  const he = $derived(id === 'hebrew' ? hebrewPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
 </script>
 
@@ -57,6 +65,9 @@
     <WesternChart payload={we} {asOf} {birthHref} houseState={st.houses} {print} />
   {:else if mm}
     <MesoamericanChart payload={mm} {schoolLabel} />
+  {:else if he}
+    <!-- The Hebrew date reads the time of day only for the sunset rule and a dated name: it says an approximate time itself. -->
+    <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

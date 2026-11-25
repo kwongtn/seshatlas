@@ -40,6 +40,7 @@ export const BUILTIN_PACK_ID: Readonly<Record<string, string>> = {
   ziwei: 'ziwei-default',
   bazi: 'bazi-default',
   mesoamerican: 'mesoamerican-default',
+  hebrew: 'hebrew-default',
   rectification: 'rectification-default',
 };
 

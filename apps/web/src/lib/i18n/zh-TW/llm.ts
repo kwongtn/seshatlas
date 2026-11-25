@@ -318,6 +318,13 @@ export default {
   'composer.varDesc.mesoamerican.year_bearer': '年載日的卓爾金曆日。',
   'composer.varDesc.mesoamerican.aztec': '阿茲特克日，及其所在組和所用對位。',
   'composer.varDesc.mesoamerican.footer': '說明這張盤是計算結果、不是解讀的那一行。',
+  'composer.varDesc.hebrew.date':
+    '出生日期的希伯來曆日期（年、月、日、該年是否閏年），及一日從何時起算。',
+  'composer.varDesc.hebrew.omer':
+    '俄梅珥計數的第幾天（1 至 49）及當天的配對，或說明此日期不在計數之內。',
+  'composer.varDesc.hebrew.angel':
+    '按排盤設定中所選的對應方式，為出生對應七十二名中的一個，或說明為何沒有。',
+  'composer.varDesc.hebrew.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.tokens': '目前提示詞大小：約 {estimate} 個令牌，預算 {budget}。',
   'composer.saveAs': '另存為模板',
   'composer.saveVersion': '儲存為新版本',

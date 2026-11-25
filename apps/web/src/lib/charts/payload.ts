@@ -4,6 +4,7 @@
 import type {
   BaziPayload,
   BodyPosition,
+  HebrewPayload,
   MesoamericanPayload,
   WesternPayload,
   ZiweiPalace,
@@ -43,6 +44,28 @@ export function mesoamericanPayload(p: unknown): MesoamericanPayload | null {
   return typeof p.long_count.baktun === 'number' && typeof p.tzolkin.sign === 'string'
     ? (p as unknown as MesoamericanPayload)
     : null;
+}
+
+/** The `place_withheld` answer in the place of a date or an Omer day (core's `isHebrewWithheld`, kept here so the browser takes no runtime import of the sky code). */
+export const isPlaceWithheld = (v: unknown): v is { reason: 'place_withheld' } =>
+  isObj(v) && v.reason === 'place_withheld';
+
+/**
+ * The date, the Omer day and the angel must have the shapes the provider writes (a date or an Omer day may be the
+ * `place_withheld` answer, an Omer day may be null, an angel may be null); `labels` may be missing (a name then shows as its key).
+ */
+export function hebrewPayload(p: unknown): HebrewPayload | null {
+  if (!isObj(p) || !isObj(p.date) || !isObj(p.options) || !isObj(p.pack)) return null;
+  const date = p.date;
+  const dateOk = isPlaceWithheld(date)
+    ? true
+    : typeof date.year === 'number' &&
+      typeof date.month === 'string' &&
+      typeof date.day === 'number' &&
+      typeof date.leap === 'boolean';
+  const omerOk = p.omer === null || typeof p.omer === 'number' || isPlaceWithheld(p.omer);
+  const angelOk = p.angel === null || (isObj(p.angel) && typeof p.angel.index !== 'undefined');
+  return dateOk && omerOk && angelOk ? (p as unknown as HebrewPayload) : null;
 }
 
 export const isPositions = (xs: unknown): xs is BodyPosition[] =>

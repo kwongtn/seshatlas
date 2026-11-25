@@ -5,10 +5,12 @@
 import {
   type BaziChartData,
   CHART_PROVIDER_IDS,
+  type HebrewChartData,
   type LoadedMethod,
   type MesoamericanChartData,
   type MethodChoice,
   parseBaziData,
+  parseHebrewData,
   parseMesoamericanData,
   parseWesternData,
   parseZiweiData,
@@ -27,7 +29,8 @@ export type ChartPackData =
   | { adapter: 'ziwei'; data: ZiweiChartData | null }
   | { adapter: 'bazi'; data: BaziChartData | null }
   | { adapter: 'western-astrology'; data: WesternData | null }
-  | { adapter: 'mesoamerican'; data: MesoamericanChartData | null };
+  | { adapter: 'mesoamerican'; data: MesoamericanChartData | null }
+  | { adapter: 'hebrew'; data: HebrewChartData | null };
 
 const parsed = new WeakMap<object, ChartPackData>();
 
@@ -57,6 +60,9 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
     case 'mesoamerican':
       out = { adapter, data: parseMesoamericanData(files).data };
       break;
+    case 'hebrew':
+      out = { adapter, data: parseHebrewData(files).data };
+      break;
     default:
       // A new chart id has no pack reader until a case is added here (a type error, not a silent Western).
       return adapter satisfies never;
@@ -69,7 +75,7 @@ type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
 
-/** The schools (ziwei, bazi, mesoamerican) or orb presets (western-astrology) with their defaults; null for other adapters. */
+/** The schools (ziwei, bazi, mesoamerican, hebrew) or orb presets (western-astrology) with their defaults; null for other adapters. */
 export function chartChoices(
   adapter: string,
   loaded: LoadedMethod,
@@ -175,6 +181,22 @@ export function chartDataView(
         id: r.id,
         name: nameOf(r.name, r.id, chain),
         source: r.source ?? null,
+      })),
+    };
+  }
+  if (p.adapter === 'hebrew') {
+    // The schools with the two conventions each presets, resolved the way the provider does (an unset one is the built-in
+    // `midnight` and `none`), so a picker can say what a school does. No month, Omer or name table leaves here.
+    const d = p.data;
+    return {
+      ...c,
+      hash: d?.hash ?? null,
+      schools: (d?.schools ?? []).map((x, i) => ({
+        ...(c?.schools?.[i] ?? {}),
+        conventions: {
+          day_begins: x.conventions.day_begins ?? 'midnight',
+          angel_dating: x.conventions.angel_dating ?? 'none',
+        },
       })),
     };
   }

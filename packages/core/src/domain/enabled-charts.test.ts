@@ -33,9 +33,12 @@ describe('enabledChartIds', () => {
       'mesoamerican',
     ]);
     expect(enabledChartIds(withOptions)).toContain('mesoamerican');
-    expect(enabledChartIds(resolveChartSettings({ mesoamerican: { enabled: true } }))).toEqual([
-      ...CHART_PROVIDER_IDS,
-    ]);
+    // every system switched on gives every id (MM.3b: the Hebrew date is the fifth)
+    expect(
+      enabledChartIds(
+        resolveChartSettings({ mesoamerican: { enabled: true }, hebrew: { enabled: true } }),
+      ),
+    ).toEqual([...CHART_PROVIDER_IDS]);
     // a switch of another group does not turn it on, and options alone do not either
     const other: ChartSettingsInput = { ziwei: { algorithm: 'zhongzhou' } };
     expect(enabledChartIds(other)).toEqual([...BUILTIN_CHART_IDS]);
@@ -118,7 +121,7 @@ describe('the Mesoamerican settings group', () => {
   });
 
   it('is listed by explicitChartKeys from one constant list of groups, in order', () => {
-    expect(CHART_SETTING_GROUPS).toEqual(['ziwei', 'bazi', 'western', 'mesoamerican']);
+    expect(CHART_SETTING_GROUPS).toEqual(['ziwei', 'bazi', 'western', 'mesoamerican', 'hebrew']);
     expect(explicitChartKeys(undefined)).toEqual([]);
     expect(explicitChartKeys({ mesoamerican: { enabled: null, correlation: null } })).toEqual([]);
     expect(

@@ -198,6 +198,7 @@ describe('what each tab can make, and the options a picture publishes', () => {
       ziwei: ['ziwei'],
       bazi: ['bazi-pillars', 'bazi-sky'],
       mesoamerican: [], // tables only
+      hebrew: [], // tables only
     });
   });
   const state: PictureState = {

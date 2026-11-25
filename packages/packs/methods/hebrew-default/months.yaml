@@ -1,0 +1,25 @@
+# months.yaml: the fourteen month keys with their English and Hebrew names, and the order of the months of a common and of a leap year.
+# The month lengths are the calendar's rule and stay in code. Hand-written, names only. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/hebrew-months/v1
+tables:
+  default:
+    name: { en: "Month names" }
+    source: "Hebrew spellings as returned by a public Hebrew date converter (Hebcal.com, CC BY 4.0, read 2026-11-24, without points); the English names are the keys in title case. A common year of 12 months has Adar; a leap year of 13 has Adar I and Adar II and no Adar (Maimonides, Mishneh Torah, Laws of the Sanctification of the Month, chapters 6 to 8; Hebrew, public domain)."
+    months:
+      tishri: { name: { en: "Tishri", he: "תשרי" } }
+      heshvan: { name: { en: "Heshvan", he: "חשון" } }
+      kislev: { name: { en: "Kislev", he: "כסלו" } }
+      tevet: { name: { en: "Tevet", he: "טבת" } }
+      shevat: { name: { en: "Shevat", he: "שבט" } }
+      adar: { name: { en: "Adar", he: "אדר" } }
+      adar-i: { name: { en: "Adar I", he: "אדר א׳" } }
+      adar-ii: { name: { en: "Adar II", he: "אדר ב׳" } }
+      nisan: { name: { en: "Nisan", he: "ניסן" } }
+      iyar: { name: { en: "Iyar", he: "אייר" } }
+      sivan: { name: { en: "Sivan", he: "סיון" } }
+      tammuz: { name: { en: "Tammuz", he: "תמוז" } }
+      av: { name: { en: "Av", he: "אב" } }
+      elul: { name: { en: "Elul", he: "אלול" } }
+    order:
+      common: [tishri, heshvan, kislev, tevet, shevat, adar, nisan, iyar, sivan, tammuz, av, elul]
+      leap: [tishri, heshvan, kislev, tevet, shevat, adar-i, adar-ii, nisan, iyar, sivan, tammuz, av, elul]

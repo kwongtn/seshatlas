@@ -367,6 +367,14 @@ export default {
   'composer.varDesc.mesoamerican.aztec': 'The Aztec day, its group and the alignment used.',
   'composer.varDesc.mesoamerican.footer':
     'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.hebrew.date':
+    'The Hebrew date of the birth date (year, month, day, whether the year is a leap year) and where the day begins.',
+  'composer.varDesc.hebrew.omer':
+    'The day of the Omer count, 1 to 49, with the pairing of that day, or that the date is outside the count.',
+  'composer.varDesc.hebrew.angel':
+    'One of the 72 names for the birth by the dating chosen in the chart settings, or the reason there is none.',
+  'composer.varDesc.hebrew.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
   'composer.tokens': 'Prompt size now: about {estimate} tokens, budget {budget}.',
   'composer.saveAs': 'Save as template',
   'composer.saveVersion': 'Save as new version',

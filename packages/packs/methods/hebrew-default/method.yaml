@@ -1,0 +1,18 @@
+# Hand-maintained pack data (not generated). Names, numbers and conventions only: the calendar rules (month lengths, leap years) are code, meanings are not stored.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: hebrew-default
+version: 1.0.0
+name: { en: "Hebrew date: month names, Omer pairings, the 72 names" }
+description: { en: "The month names of the Hebrew calendar with the order of a common and of a leap year, the 49 Omer pairings, and the 72 three-letter names derived from Exodus 14:19-21, written out as data, with named conventions (day begins, angel dating). Names and conventions only; nothing is interpreted." }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Month names and sefirah names are common knowledge. The 72 roots are derived by rule from Exodus 14:19-21 (Westminster Leningrad Codex, public domain); the endings and Latin spellings are the names of Agrippa's table (1651, public domain), cited per table. No passage of any source is reproduced."
+adapter: hebrew
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./months.yaml
+  - ./omer.yaml
+  - ./angels.yaml

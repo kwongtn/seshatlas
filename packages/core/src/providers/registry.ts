@@ -9,6 +9,7 @@ import {
 } from './bazi.js';
 import { renderBaziBody } from './bazi-render.js';
 import { birthKey, chartKeyHead } from './chart.js';
+import { type HebrewPayload, hebrewFacts, hebrewKeyParts, renderHebrewBody } from './hebrew.js';
 import { type LunarPayload, lunarFacts } from './lunar.js';
 import { renderLunarBody } from './lunar-render.js';
 import {
@@ -144,6 +145,23 @@ export const mesoamericanProvider: ContextProvider<MesoamericanPayload> = {
     ]),
 };
 
+/** SPEC §12.10: the Hebrew date of the birth (the civil date for any `time_known`; the time and the place only for `sunset`). */
+export const hebrewProvider: ContextProvider<HebrewPayload> = {
+  id: 'hebrew',
+  version: '1',
+  appliesTo: ['entity'],
+  requires: ['birth'],
+  compute: async (input, opts) => hebrewFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderHebrewBody(payload, locale)}\n\n${providerFooter(hebrewProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(hebrewProvider, input, opts),
+      birthKey(input.birth),
+      ...hebrewKeyParts(input, opts),
+    ]),
+};
+
 const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   lunar: lunarProvider,
   moon: moonProvider,
@@ -151,6 +169,7 @@ const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   ziwei: ziweiProvider,
   bazi: baziProvider,
   mesoamerican: mesoamericanProvider,
+  hebrew: hebrewProvider,
 };
 
 export const CONTEXT_PROVIDER_IDS = Object.keys(PROVIDERS);

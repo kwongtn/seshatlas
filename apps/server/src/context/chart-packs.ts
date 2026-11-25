@@ -105,6 +105,7 @@ export function chartPackStatuses(
     bazi: charts?.bazi?.school ?? null,
     'western-astrology': charts?.western?.orb_preset ?? null,
     mesoamerican: charts?.mesoamerican?.school ?? null,
+    hebrew: charts?.hebrew?.school ?? null,
   };
   return enabledChartIds(charts).map((adapter) => {
     const p = chartPack(app, active, adapter);
@@ -129,6 +130,7 @@ const NAME: Record<ChartId, string> = {
   bazi: '八字 (bazi)',
   'western-astrology': 'western',
   mesoamerican: 'Mesoamerican calendars (mesoamerican)',
+  hebrew: 'Hebrew date (hebrew)',
 };
 
 /** Which chart ids have a `school` (western has orb presets instead). A new id is a type error until it says so. */
@@ -137,9 +139,10 @@ const TAKES_SCHOOL: Record<ChartId, boolean> = {
   bazi: true,
   'western-astrology': false,
   mesoamerican: true,
+  hebrew: true,
 };
 const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter(
-  (a): a is 'ziwei' | 'bazi' | 'mesoamerican' => TAKES_SCHOOL[a],
+  (a): a is 'ziwei' | 'bazi' | 'mesoamerican' | 'hebrew' => TAKES_SCHOOL[a],
 );
 
 /**

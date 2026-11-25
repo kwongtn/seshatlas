@@ -79,6 +79,12 @@ export function chartOptionsFor(
       const { enabled: _on, school, ...rest } = defined(s.charts?.mesoamerican);
       return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
     }
+    case 'hebrew': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option. `day_begins` and `angel_dating` are the person's own
+      // keys; a school's conventions decide the rest. `withhold_place` is never a setting: an egress adds it (chartsAsOf).
+      const { enabled: _on, school, ...rest } = defined(s.charts?.hebrew);
+      return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
+    }
     default: {
       const never: never = id;
       throw new RangeError(`No chart options for ${String(never)}`);

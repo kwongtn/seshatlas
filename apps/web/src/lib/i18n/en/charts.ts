@@ -10,6 +10,7 @@ export default {
   'charts.tab.bazi': '八字 · Four Pillars',
   'charts.tab.western': 'Western natal',
   'charts.tab.mesoamerican': 'Mesoamerican calendars',
+  'charts.tab.hebrew': 'Hebrew date',
   'charts.tabBlocked': '{name} (not shown)',
   'charts.asOf': 'Read as of',
   'charts.asOfHint':
@@ -32,9 +33,14 @@ export default {
     '{reason, select, birth_missing {No birth data is recorded. Add the birth date and time (exact or approximate) to see this chart.} birth_time_unknown {The birth time is not known. Add the birth time (exact or approximate) to see this chart; Seshatlas never guesses one.} gender_missing {This chart needs the gender. Add it to see this chart.} gender_unsupported {This chart is calculated for female or male. Choose which one to use when the gender is “other”, in the chart settings.} longitude_missing {True solar time needs the longitude of the birth place. Add the place with its coordinates, or switch true solar time off in the chart settings.} date_out_of_range {This date cannot be charted: the calendar skipped 5 to 14 October 1582.} orb_invalid {An aspect orb in the chart settings is outside 0 to 30 degrees. Correct it to see this chart.} latitude_missing {Houses need the latitude of the birth place. Add the place with its coordinates to see them.} school_unknown {The school chosen in the chart settings is not in the chart-data pack in use. Choose another school or another pack.} option_invalid {A chart option in the settings is not valid. Open the chart settings and choose it again.} ephemeris_unavailable {These chart settings need the Swiss Ephemeris, which is not running on this server. Seshatlas does not draw a different chart under the same name: choose the tropical zodiac, or see the ephemeris status in the chart settings.} chart_data_invalid {The chart-data pack in use is not valid. Choose another pack in Settings, Packs.} other {This chart cannot be calculated.}}',
   'charts.reason.mesoamerican':
     '{reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see this chart; no time of day is needed.} date_out_of_range {This date cannot be calculated: the Mesoamerican calendars are worked out for the dates {from} to {to}, and Seshatlas does not guess outside them. Check the date of birth.} other {This chart cannot be calculated.}}',
+  'charts.reason.hebrew':
+    '{reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see the Hebrew date; the time of day is needed only when the day begins at sunset.} birth_time_unknown {The Hebrew day is set to begin at sunset, so the time of birth is needed (exact or approximate). Seshatlas never guesses one.} longitude_missing {The Hebrew day is set to begin at sunset, which needs the birth place with its coordinates.} date_out_of_range {This date cannot be calculated: the Hebrew date is worked out for the dates {from} to {to}, and the sunset rule and the 72 names only for the years {skyFrom} to {skyTo}. Seshatlas does not guess outside them. Check the date of birth.} sunset_unavailable {There is no sunset on this day or the day before at the birth place (polar day or night), so the Hebrew date cannot be taken from the sunset. Seshatlas does not use midnight in its place.} ephemeris_unavailable {The 72 names need the position of the Sun at the time of birth, and the ephemeris could not give it. See the ephemeris status in the chart settings.} other {This chart cannot be calculated.}}',
   'charts.fix.birth': 'Edit the birth data',
   'charts.fix.gender': 'Edit the gender',
   'charts.fix.place': 'Edit the birth place',
+  'charts.fix.hebrew.time': 'Add the time of birth',
+  'charts.fix.hebrew.place': 'Add the birth place',
+  'charts.fix.hebrew.midnight': 'Use the calendar day (midnight) rule in Settings',
   'charts.fix.settings': 'Open the chart settings',
   'charts.trashed':
     'This person is in the trash. The charts are shown again after you restore them.',
@@ -342,6 +348,22 @@ export default {
     'Which Aztec day a calendar date gets. The pack in use lists the alignments it holds; the source of the one you choose is shown here.',
   'charts.set.mmKiche': "Show the K'iche' name beside the Maya name of a day sign",
   'charts.set.mmKicheHint': 'Display only: it changes no calculation.',
+  'charts.set.hebrew': 'Hebrew date',
+  'charts.set.heEnabled': 'Show the Hebrew date',
+  'charts.set.heEnabledHint':
+    'Adds a tab with the Hebrew date of a date of birth, the day of the Omer count and, if you choose a dating below, one of the 72 names. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent.',
+  'charts.set.heSchoolHint':
+    'A school is a ready-made set of conventions in the chart-data pack you use: where the day begins and whether one of the 72 names is dated. Any option you set below overrides it.',
+  'charts.set.heDayBegins': 'The day begins at',
+  'charts.set.heDayBeginsHint':
+    'The calendar day (midnight) takes the Hebrew date of the civil day and reads no time or place. Sunset moves the date on at sunset at the birth place, so it needs the time and the place of birth; where the Sun does not set, the chart says so and does not use midnight instead. An export that may not carry the birth place leaves the date out.',
+  'charts.set.he.midnight': 'The calendar day (midnight)',
+  'charts.set.he.sunset': 'Sunset at the birth place',
+  'charts.set.heAngelDating': 'Dating of the 72 names',
+  'charts.set.heAngelDatingHint':
+    "Names one of the 72 names for the date of birth from the Sun's position at the time of birth. The only dating offered is the one the pack in use declares: it is that pack's own reading, not the rule of one tradition. It needs the time of birth, unless the name is the same for the whole day.",
+  'charts.set.he.none': 'None',
+  'charts.set.he.quinaries': "Quinaries (the pack's reading)",
   'charts.set.bazi': '八字 · Four Pillars',
   'charts.set.yunMethod': 'Start of the first luck cycle (起运)',
   'charts.set.yunMethodHint':
@@ -743,6 +765,37 @@ export default {
     "The Tzolk'in day of the latest day on or before this one that is at Haab position {offset}.",
   'charts.mm.alignment': 'Alignment',
   'charts.mm.kiche': "K'iche'",
+
+  // Hebrew date (MM.3b, SPEC §12.10): the headings follow the chart language, the month and name spellings are the pack's own.
+  'charts.he.date': 'Hebrew date',
+  'charts.he.omer': 'Omer count',
+  'charts.he.angel': 'The 72 names',
+  'charts.he.year': 'Year',
+  'charts.he.month': 'Month',
+  'charts.he.day': 'Day',
+  'charts.he.yearType': 'Year type',
+  'charts.he.leap': 'Leap year (13 months)',
+  'charts.he.common': 'Common year (12 months)',
+  'charts.he.begins': 'The day begins',
+  'charts.he.atMidnight': 'At civil midnight (the date is that of the civil day)',
+  'charts.he.atSunset':
+    "At sunset at the birth place (the Sun's upper limb at the horizon, with refraction)",
+  'charts.he.omerDay': 'Day of the count',
+  'charts.he.ofFortyNine': '{n} of 49',
+  'charts.he.pairing': 'Pairing',
+  'charts.he.omerOutside': 'Not in the count (the count runs from 16 Nisan to 5 Sivan).',
+  'charts.he.angelNone': 'Not dated: no dating is chosen.',
+  'charts.he.angelTime':
+    'Not named: the name changes within this civil day, so the time of birth is needed.',
+  'charts.he.angelNumber': 'Number',
+  'charts.he.angelName': 'Name',
+  'charts.he.ofSeventyTwo': '{n} of 72',
+  'charts.he.dating':
+    "Dated by the pack's own reading: the Sun's tropical longitude at the time of birth, in arcs of 5 degrees from 0 degrees Aries. The width, the start and the order are the pack's reading, not a source's words.",
+  'charts.he.withheld':
+    'Not shown: the date turns at sunset, which depends on the birth place, and the birth place is not part of this export.',
+  'charts.he.approx':
+    "The birth time is approximate, so a date that turns at sunset, or a name dated by the Sun's position, may be wrong.",
 
   // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
   'charts.style.title': 'Appearance',

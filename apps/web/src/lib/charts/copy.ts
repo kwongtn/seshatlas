@@ -12,6 +12,7 @@ export const CHART_TAB: Record<ChartProvider, MessageKey> = {
   bazi: 'charts.tab.bazi',
   'western-astrology': 'charts.tab.western',
   mesoamerican: 'charts.tab.mesoamerican',
+  hebrew: 'charts.tab.hebrew',
 };
 
 /** The tab name of an id read from stored data (a record may name an id this version does not know): the section title then. */

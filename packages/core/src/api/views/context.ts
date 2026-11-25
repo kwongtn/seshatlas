@@ -30,7 +30,13 @@ export type ContextPreview = z.infer<typeof ContextPreview>;
 // Entity charts (M6, SPEC §12.4-12.6, ADR-0047). These hold birth data: sensitive, never in a redacted export.
 
 /** The providers that make an entity's charts; their snapshots follow `lunar` and `moon` in `derived_charts`. */
-export const CHART_PROVIDER_IDS = ['ziwei', 'bazi', 'western-astrology', 'mesoamerican'] as const;
+export const CHART_PROVIDER_IDS = [
+  'ziwei',
+  'bazi',
+  'western-astrology',
+  'mesoamerican',
+  'hebrew',
+] as const;
 export type ChartProviderId = (typeof CHART_PROVIDER_IDS)[number];
 /** The three systems that are always on and have no switch; every later id is shown only while its switch is on (MM.3a). */
 export const BUILTIN_CHART_IDS = [
@@ -43,7 +49,7 @@ type BuiltinChartId = (typeof BUILTIN_CHART_IDS)[number];
 const isBuiltin = (id: ChartProviderId): id is BuiltinChartId =>
   (BUILTIN_CHART_IDS as readonly string[]).includes(id);
 /** The `charts.<group>` that holds the `enabled` switch of each system that has one (SPEC §5.13, §12.8). A new id needs a row. */
-const SWITCH_GROUP = { mesoamerican: 'mesoamerican' } as const satisfies Record<
+const SWITCH_GROUP = { mesoamerican: 'mesoamerican', hebrew: 'hebrew' } as const satisfies Record<
   Exclude<ChartProviderId, BuiltinChartId>,
   ChartSettingGroup
 >;
@@ -82,6 +88,8 @@ export const ChartReason = z.enum([
   'option_invalid',
   'ephemeris_unavailable',
   'chart_data_invalid',
+  // hebrew (SPEC §12.10): polar day or night has no sunset; the chart says so and never uses the midnight date instead.
+  'sunset_unavailable',
 ]);
 export type ChartReason = z.infer<typeof ChartReason>;
 

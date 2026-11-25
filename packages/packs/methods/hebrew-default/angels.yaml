@@ -1,0 +1,81 @@
+# angels.yaml: the 72 three-letter roots of Exodus 14:19-21 (n = position, 1 to 72), the ending and the Latin spelling of Agrippa's table. Names only.
+# Hand-written; the roots are recomputed from the three verses by packages/packs/hebrew-pack.test.ts. Format: docs/CHART-DATA-PACKS.md.
+# Three roots occur twice (n 1 and 49, 11 and 17, 14 and 55), so the Hebrew name is never a key: the index is the identity.
+schema: seshatlas/hebrew-angels/v1
+tables:
+  default:
+    name: { en: "The 72 names" }
+    source: "Roots: Exodus 14:19-21, Westminster Leningrad Codex (public domain): letter n of 14:19, letter n of 14:20 counted from the end, letter n of 14:21, final letters read as medial. The method is Agrippa, Three Books of Occult Philosophy (1651), III.25 (public domain). Ending (yod-he or aleph-lamed) and Latin spelling: the names of Agrippa's table, read in a web transcription; facts only."
+    angels:
+      - { n: 1, root: והו, suffix: יה, agrippa: Vehuiah }
+      - { n: 2, root: ילי, suffix: אל, agrippa: Ieliel }
+      - { n: 3, root: סיט, suffix: אל, agrippa: Sitael }
+      - { n: 4, root: עלמ, suffix: יה, agrippa: Elemiah }
+      - { n: 5, root: מהש, suffix: יה, agrippa: Mahasiah }
+      - { n: 6, root: ללה, suffix: אל, agrippa: Lelahel }
+      - { n: 7, root: אכא, suffix: יה, agrippa: Achaiah }
+      - { n: 8, root: כהת, suffix: אל, agrippa: Cahethel }
+      - { n: 9, root: הזי, suffix: אל, agrippa: Haziel }
+      - { n: 10, root: אלד, suffix: יה, agrippa: Aladiah }
+      - { n: 11, root: לאו, suffix: יה, agrippa: Lauiah }
+      - { n: 12, root: ההע, suffix: יה, agrippa: Hahaiah }
+      - { n: 13, root: יזל, suffix: אל, agrippa: Iezalel }
+      - { n: 14, root: מבה, suffix: אל, agrippa: Mebahel }
+      - { n: 15, root: הרי, suffix: אל, agrippa: Hariel }
+      - { n: 16, root: הקמ, suffix: יה, agrippa: Hakamiah }
+      - { n: 17, root: לאו, suffix: יה, agrippa: Leviah }
+      - { n: 18, root: כלי, suffix: אל, agrippa: Caliel }
+      - { n: 19, root: לוו, suffix: יה, agrippa: Leuuiah }
+      - { n: 20, root: פהל, suffix: יה, agrippa: Pahaliah }
+      - { n: 21, root: נלכ, suffix: אל, agrippa: Nelchael }
+      - { n: 22, root: ייי, suffix: אל, agrippa: Ieiaiel }
+      - { n: 23, root: מלה, suffix: אל, agrippa: Melahel }
+      - { n: 24, root: חהו, suffix: יה, agrippa: Hahuiah }
+      - { n: 25, root: נתה, suffix: יה, agrippa: Nithhaiah }
+      - { n: 26, root: האא, suffix: יה, agrippa: Haaiah }
+      - { n: 27, root: ירת, suffix: אל, agrippa: Ierathel }
+      - { n: 28, root: שאה, suffix: יה, agrippa: Seehiah }
+      - { n: 29, root: ריי, suffix: אל, agrippa: Reiiel }
+      - { n: 30, root: אומ, suffix: אל, agrippa: Omael }
+      - { n: 31, root: לכב, suffix: אל, agrippa: Lecabel }
+      - { n: 32, root: ושר, suffix: יה, agrippa: Vasariah }
+      - { n: 33, root: יחו, suffix: יה, agrippa: Iehuiah }
+      - { n: 34, root: להח, suffix: יה, agrippa: Lehahiah }
+      - { n: 35, root: כוק, suffix: יה, agrippa: Chavakiah }
+      - { n: 36, root: מנד, suffix: אל, agrippa: Manadel }
+      - { n: 37, root: אני, suffix: אל, agrippa: Aniel }
+      - { n: 38, root: חעמ, suffix: יה, agrippa: Haamiah }
+      - { n: 39, root: רהע, suffix: אל, agrippa: Rehael }
+      - { n: 40, root: ייז, suffix: אל, agrippa: Ieiazel }
+      - { n: 41, root: ההה, suffix: אל, agrippa: Hahahel }
+      - { n: 42, root: מיכ, suffix: אל, agrippa: Michael }
+      - { n: 43, root: וול, suffix: יה, agrippa: Vevaliah }
+      - { n: 44, root: ילה, suffix: יה, agrippa: Ielahiah }
+      - { n: 45, root: סאל, suffix: יה, agrippa: Sealiah }
+      - { n: 46, root: ערי, suffix: אל, agrippa: Ariel }
+      - { n: 47, root: עשל, suffix: יה, agrippa: Asaliah }
+      - { n: 48, root: מיה, suffix: אל, agrippa: Mihael }
+      - { n: 49, root: והו, suffix: אל, agrippa: Vehuel }
+      - { n: 50, root: דני, suffix: אל, agrippa: Daniel }
+      - { n: 51, root: החש, suffix: יה, agrippa: Hahasiah }
+      - { n: 52, root: עממ, suffix: יה, agrippa: Imamiah }
+      - { n: 53, root: ננא, suffix: אל, agrippa: Nanael }
+      - { n: 54, root: נית, suffix: אל, agrippa: Nithael }
+      - { n: 55, root: מבה, suffix: יה, agrippa: Mebahiah }
+      - { n: 56, root: פוי, suffix: אל, agrippa: Poiel }
+      - { n: 57, root: נממ, suffix: יה, agrippa: Nemamiah }
+      - { n: 58, root: ייל, suffix: אל, agrippa: Ieialel }
+      - { n: 59, root: הרח, suffix: אל, agrippa: Harahel }
+      - { n: 60, root: מצר, suffix: אל, agrippa: Mizrael }
+      - { n: 61, root: ומב, suffix: אל, agrippa: Umabel }
+      - { n: 62, root: יהה, suffix: אל, agrippa: Iahhel }
+      - { n: 63, root: ענו, suffix: אל, agrippa: Anauel }
+      - { n: 64, root: מחי, suffix: אל, agrippa: Mehiel }
+      - { n: 65, root: דמב, suffix: יה, agrippa: Damabiah }
+      - { n: 66, root: מנק, suffix: אל, agrippa: Manakel }
+      - { n: 67, root: איע, suffix: אל, agrippa: Eiael }
+      - { n: 68, root: חבו, suffix: יה, agrippa: Habuiah }
+      - { n: 69, root: ראה, suffix: אל, agrippa: Roehel }
+      - { n: 70, root: יבמ, suffix: יה, agrippa: Iabamiah }
+      - { n: 71, root: היי, suffix: אל, agrippa: Haiaiel }
+      - { n: 72, root: מומ, suffix: יה, agrippa: Mumiah }

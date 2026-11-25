@@ -1,0 +1,25 @@
+# omer.yaml: the first day of the count, the seven sefirot names and the 7 by 7 table of the 49 pairings. Names only.
+# Hand-written. A cell is the pairing key `<inner>-she-be-<outer>`; the day n of the count is week w = ceil(n/7) (the row, outer sefirah) and day d = n - 7(w-1) (the column, inner sefirah).
+# Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/hebrew-omer/v1
+tables:
+  default:
+    name: { en: "Omer count and its 49 pairings" }
+    source: "Day 1 is 16 Nisan: the rabbinic reading of Leviticus 23:15-16 (Hebrew text, Westminster Leningrad Codex, public domain) as counted in Shulchan Arukh, Orach Chayim 489. Pairing rule: week w is the outer sefirah, day d of the week the inner one, key inner-she-be-outer; checked against the 49 events of a public Hebrew calendar (Hebcal.com, CC BY 4.0, read 2026-11-24). Names only."
+    first: { month: nisan, day: 16 }
+    sefirot:
+      hesed: { name: { en: "Hesed", he: "חסד" } }
+      gevurah: { name: { en: "Gevurah", he: "גבורה" } }
+      tiferet: { name: { en: "Tiferet", he: "תפארת" } }
+      netzach: { name: { en: "Netzach", he: "נצח" } }
+      hod: { name: { en: "Hod", he: "הוד" } }
+      yesod: { name: { en: "Yesod", he: "יסוד" } }
+      malkhut: { name: { en: "Malkhut", he: "מלכות" } }
+    weeks: # row = week (outer sefirah, in the order above), column = day of the week (inner sefirah)
+      - [hesed-she-be-hesed, gevurah-she-be-hesed, tiferet-she-be-hesed, netzach-she-be-hesed, hod-she-be-hesed, yesod-she-be-hesed, malkhut-she-be-hesed]
+      - [hesed-she-be-gevurah, gevurah-she-be-gevurah, tiferet-she-be-gevurah, netzach-she-be-gevurah, hod-she-be-gevurah, yesod-she-be-gevurah, malkhut-she-be-gevurah]
+      - [hesed-she-be-tiferet, gevurah-she-be-tiferet, tiferet-she-be-tiferet, netzach-she-be-tiferet, hod-she-be-tiferet, yesod-she-be-tiferet, malkhut-she-be-tiferet]
+      - [hesed-she-be-netzach, gevurah-she-be-netzach, tiferet-she-be-netzach, netzach-she-be-netzach, hod-she-be-netzach, yesod-she-be-netzach, malkhut-she-be-netzach]
+      - [hesed-she-be-hod, gevurah-she-be-hod, tiferet-she-be-hod, netzach-she-be-hod, hod-she-be-hod, yesod-she-be-hod, malkhut-she-be-hod]
+      - [hesed-she-be-yesod, gevurah-she-be-yesod, tiferet-she-be-yesod, netzach-she-be-yesod, hod-she-be-yesod, yesod-she-be-yesod, malkhut-she-be-yesod]
+      - [hesed-she-be-malkhut, gevurah-she-be-malkhut, tiferet-she-be-malkhut, netzach-she-be-malkhut, hod-she-be-malkhut, yesod-she-be-malkhut, malkhut-she-be-malkhut]

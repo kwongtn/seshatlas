@@ -86,6 +86,9 @@ export function languageNote(
     case 'mesoamerican':
       // The sign and period names are the pack's own (Latin script in every language); the headings follow the chart language.
       return null;
+    case 'hebrew':
+      // The month and name spellings are the pack's own (Latin script, with the Hebrew letters beside them); the headings follow the chart language.
+      return null;
     default:
       return unhandledProvider(provider);
   }

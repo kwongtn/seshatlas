@@ -1,13 +1,33 @@
 // Where to fix a chart that cannot be shown: the exact link for each typed reason (the entity's edit form, or the chart settings).
-import { type ChartReason, MESOAMERICAN_FIRST_DATE, MESOAMERICAN_LAST_DATE } from '@seshatlas/core';
+import {
+  type ChartReason,
+  HEBREW_FIRST_DATE,
+  HEBREW_LAST_DATE,
+  HEBREW_SKY_FIRST_YEAR,
+  HEBREW_SKY_LAST_YEAR,
+  MESOAMERICAN_FIRST_DATE,
+  MESOAMERICAN_LAST_DATE,
+} from '@seshatlas/core';
 import { resolve } from '$app/paths';
 import { t } from '../i18n/index.svelte.js';
 
 export type Fix = { href: string; label: string };
 
-export function chartFixes(reason: ChartReason | null, id: string): Fix[] {
+/**
+ * `id` is the entity; `provider` is the chart that cannot be shown. The Hebrew date reads the birth time and place only when the
+ * day begins at sunset, so for it the two ways out are named: give what the sunset rule needs, or choose the calendar day (midnight).
+ */
+export function chartFixes(reason: ChartReason | null, id: string, provider?: string): Fix[] {
   const edit = resolve('/entities/[id]/edit', { id });
   const settingsLink = { href: `${resolve('/settings')}#charts`, label: t('charts.fix.settings') };
+  if (provider === 'hebrew') {
+    const midnight = { href: settingsLink.href, label: t('charts.fix.hebrew.midnight') };
+    if (reason === 'birth_time_unknown')
+      return [{ href: `${edit}#birth`, label: t('charts.fix.hebrew.time') }, midnight];
+    if (reason === 'longitude_missing')
+      return [{ href: `${edit}#birth`, label: t('charts.fix.hebrew.place') }, midnight];
+    if (reason === 'sunset_unavailable') return [midnight];
+  }
   switch (reason) {
     case 'birth_missing':
     case 'birth_time_unknown':
@@ -23,6 +43,15 @@ export function chartFixes(reason: ChartReason | null, id: string): Fix[] {
   }
 }
 
+const HEBREW_REASONS: readonly ChartReason[] = [
+  'birth_missing',
+  'birth_time_unknown',
+  'longitude_missing',
+  'date_out_of_range',
+  'sunset_unavailable',
+  'ephemeris_unavailable',
+];
+
 const iso = (d: { y: number; m: number; d: number }) =>
   `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
 
@@ -31,6 +60,16 @@ const iso = (d: { y: number; m: number; d: number }) =>
  * sentences that ask for a time of day or cite the 1582 gap would be wrong for them: their own say what is needed.
  */
 export function chartReasonText(id: string, reason: ChartReason | null): string {
+  // The Hebrew date: a sentence of its own where the built-in one would ask for a birth time it may not need, name the Swiss
+  // Ephemeris for a Sun position, or cite the 1582 gap; the rest (a bad option, an unknown school, an invalid pack) read right as they are.
+  if (id === 'hebrew' && reason !== null && HEBREW_REASONS.includes(reason))
+    return t('charts.reason.hebrew', {
+      reason,
+      from: iso(HEBREW_FIRST_DATE),
+      to: iso(HEBREW_LAST_DATE),
+      skyFrom: String(HEBREW_SKY_FIRST_YEAR),
+      skyTo: String(HEBREW_SKY_LAST_YEAR),
+    });
   if (id === 'mesoamerican' && (reason === 'birth_missing' || reason === 'date_out_of_range'))
     return t('charts.reason.mesoamerican', {
       reason,

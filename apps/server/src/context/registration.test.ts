@@ -26,7 +26,7 @@ const SOURCE: ChartSource = {
   tz: TZ,
   late_zi_next_day: false,
   ui_locale: 'en',
-  charts: { mesoamerican: { enabled: true } },
+  charts: { mesoamerican: { enabled: true }, hebrew: { enabled: true } },
 };
 const SUBJECT: ChartSubject = {
   birth: { datetime: '2000-08-16T04:00:00+08:00', tz: TZ, time_known: 'exact' },

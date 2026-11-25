@@ -11,6 +11,7 @@ export default {
   'charts.tab.bazi': '八字',
   'charts.tab.western': '西方本命盘',
   'charts.tab.mesoamerican': '中美洲历法',
+  'charts.tab.hebrew': '希伯来历日期',
   'charts.tabBlocked': '{name}（暂无）',
   'charts.asOf': '推算至',
   'charts.asOfHint':
@@ -32,9 +33,14 @@ export default {
     '{reason, select, birth_missing {还没有记录出生资料。请补上出生日期和时间（精确或大约），即可看到这张盘。} birth_time_unknown {出生时间未知。请补上出生时间（精确或大约），即可看到这张盘；Seshatlas 不会猜一个时间。} gender_missing {这张盘需要性别。请补上性别，即可看到这张盘。} gender_unsupported {这张盘只按女或男计算。性别为“其他”时，请在排盘设置里选择按哪一种计算。} longitude_missing {真太阳时需要出生地的经度。请补上带坐标的出生地，或在排盘设置里关闭真太阳时。} date_out_of_range {这个日期无法排盘：历法跳过了 1582 年 10 月 5 日至 14 日。} orb_invalid {排盘设置里有一个相位容许度超出 0 至 30 度。请改正后查看这张盘。} latitude_missing {宫位需要出生地的纬度。请补上带坐标的出生地，即可看到宫位。} school_unknown {排盘设置里选的流派不在当前使用的排盘资料包中。请换一个流派或换一个资料包。} option_invalid {排盘设置里有一个选项无效。请打开排盘设置重新选择。} ephemeris_unavailable {这些排盘设置需要瑞士星历，而本服务器上它没有运行。Seshatlas 不会用另一种盘冒充同一个名称：请改用回归黄道，或在排盘设置里查看星历状态。} chart_data_invalid {当前使用的排盘资料包无效。请在“设置 → 资料包”里换一个。} other {这张盘无法计算。}}',
   'charts.reason.mesoamerican':
     '{reason, select, birth_missing {没有记录出生日期。补上出生日期就能看到这张盘；不需要时辰。} date_out_of_range {这个日期无法计算：中美洲历法只推算 {from} 至 {to} 的日期，范围之外 Seshatlas 不会猜测。请检查出生日期。} other {这张盘无法计算。}}',
+  'charts.reason.hebrew':
+    '{reason, select, birth_missing {没有记录出生日期。补上出生日期就能看到希伯来历日期；只有一日从日落起算时才需要时辰。} birth_time_unknown {一日设为从日落起算，所以需要出生时间（精确或大约）；Seshatlas 不会猜一个时间。} longitude_missing {一日设为从日落起算，需要带坐标的出生地点。} date_out_of_range {这个日期无法计算：希伯来历日期只推算 {from} 至 {to} 的日期，日落规则和七十二名只推算 {skyFrom} 至 {skyTo} 年，范围之外 Seshatlas 不会猜测。请检查出生日期。} sunset_unavailable {出生地在这一天或前一天没有日落（极昼或极夜），所以无法按日落推出希伯来历日期。Seshatlas 不会改用午夜。} ephemeris_unavailable {七十二名需要出生时刻太阳的位置，而星历无法给出。请在排盘设置里查看星历状态。} other {这张盘无法计算。}}',
   'charts.fix.birth': '编辑出生资料',
   'charts.fix.gender': '编辑性别',
   'charts.fix.place': '编辑出生地',
+  'charts.fix.hebrew.time': '补上出生时间',
+  'charts.fix.hebrew.place': '补上出生地',
+  'charts.fix.hebrew.midnight': '在设置里改用公历日（午夜）规则',
   'charts.fix.settings': '打开排盘设置',
   'charts.trashed': '此人在回收站中，恢复后才会再显示排盘。',
   'charts.failed': '无法载入这张盘。',
@@ -319,6 +325,22 @@ export default {
     '决定一个公历日对应哪个阿兹特克日。所用资料包列出它所含的对位；你选中的那个的来源会显示在这里。',
   'charts.set.mmKiche': '在日符的玛雅名旁显示基切语名称',
   'charts.set.mmKicheHint': '仅影响显示，不改变任何计算。',
+  'charts.set.hebrew': '希伯来历日期',
+  'charts.set.heEnabled': '显示希伯来历日期',
+  'charts.set.heEnabledHint':
+    '增加一个标签页，列出出生日期的希伯来历日期、俄梅珥计数的第几天，以及（若你在下面选了对应方式）七十二名中的一个。关闭时一切照旧：不显示标签页，也不计算、复制、导出或发送任何相关内容。',
+  'charts.set.heSchoolHint':
+    '流派是所用资料包中一套现成的约定：一日从何时起算，以及是否对应七十二名中的一个。下面任何你设定的选项都会覆盖它。',
+  'charts.set.heDayBegins': '一日起算于',
+  'charts.set.heDayBeginsHint':
+    '公历日（午夜）：采用公历日的希伯来历日期，不读取时间和地点。日落：日期在出生地日落时进一日，所以需要出生时间和出生地点；当天没有日落时，这张盘会说明，而不会改用午夜。不能带出出生地点的导出会略去此日期。',
+  'charts.set.he.midnight': '公历日（午夜）',
+  'charts.set.he.sunset': '出生地的日落',
+  'charts.set.heAngelDating': '七十二名的对应方式',
+  'charts.set.heAngelDatingHint':
+    '按出生时刻太阳的位置，为出生日期对应七十二名中的一个。唯一提供的对应方式是所用资料包所声明的那一种：它是该资料包自己的读法，不是某一传统的规则。它需要出生时间，除非整天的名都相同。',
+  'charts.set.he.none': '不对应',
+  'charts.set.he.quinaries': '五度格（本资料包的读法）',
   'charts.set.bazi': '八字',
   'charts.set.yunMethod': '起运的算法',
   'charts.set.yunMethodHint':
@@ -687,6 +709,33 @@ export default {
   'charts.mm.bearerNote': '本日或之前最近一个哈布历位置为 {offset} 的日子的卓尔金历日。',
   'charts.mm.alignment': '对位',
   'charts.mm.kiche': '基切语',
+
+  // 希伯来历日期（MM.3b，SPEC §12.10）：标题跟随排盘语言，月名和名的拼写是资料包自己的。
+  'charts.he.date': '希伯来历日期',
+  'charts.he.omer': '俄梅珥计数',
+  'charts.he.angel': '七十二名',
+  'charts.he.year': '年',
+  'charts.he.month': '月',
+  'charts.he.day': '日',
+  'charts.he.yearType': '年型',
+  'charts.he.leap': '闰年（13 个月）',
+  'charts.he.common': '平年（12 个月）',
+  'charts.he.begins': '一日起算',
+  'charts.he.atMidnight': '自公历午夜起算（日期即公历日的日期）',
+  'charts.he.atSunset': '自出生地的日落起算（太阳上缘在地平线上，计入大气折射）',
+  'charts.he.omerDay': '计数日',
+  'charts.he.ofFortyNine': '第 {n} 天（共 49 天）',
+  'charts.he.pairing': '配对',
+  'charts.he.omerOutside': '不在计数之内（计数自 Nisan 16 日至 Sivan 5 日）。',
+  'charts.he.angelNone': '未对应：未选择对应方式。',
+  'charts.he.angelTime': '未对应：这一天内所对应的名有变化，需要出生时间。',
+  'charts.he.angelNumber': '序号',
+  'charts.he.angelName': '名',
+  'charts.he.ofSeventyTwo': '第 {n} 名（共 72 名）',
+  'charts.he.dating':
+    '按本资料包自己的读法对应：出生时刻太阳的回归黄经，自 0 度白羊座起每 5 度一格；宽度、起点和次序是本资料包的读法，不是任何典籍的原话。',
+  'charts.he.withheld': '未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。',
+  'charts.he.approx': '出生时间只是大约的，所以以日落起算的日期，或按太阳位置对应的名，可能不准。',
 
   // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
   'charts.style.title': '外观',

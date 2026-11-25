@@ -104,6 +104,7 @@ describe('registry', () => {
       'ziwei',
       'bazi',
       'mesoamerican',
+      'hebrew',
     ]);
   });
 

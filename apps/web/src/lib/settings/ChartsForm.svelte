@@ -9,6 +9,8 @@
     type ChartSettingsView,
     DEFAULT_WESTERN_DATA,
     type EphemerisStatus,
+    HEBREW_ANGEL_DATING,
+    HEBREW_DAY_BEGINS,
     HOUSE_SYSTEMS,
     type MethodDataView,
     type MethodSummary,
@@ -87,6 +89,14 @@
   );
   let mmAlignment = $state(v0.mesoamerican.aztec_alignment ?? '');
   let mmKiche = $state(v0.mesoamerican.show_kiche);
+  // The Hebrew date (SPEC §12.10): a switch (off until on) and the options that show only while it is on. The day rule and the
+  // dating are fixed lists of the provider; only the school comes from the pack in use.
+  let heOn = $state(v0.hebrew.enabled);
+  let heSchool = $state(v0.hebrew.school ?? '');
+  let heDayBegins = $state<'' | (typeof HEBREW_DAY_BEGINS)[number]>(v0.hebrew.day_begins ?? '');
+  let heAngelDating = $state<'' | (typeof HEBREW_ANGEL_DATING)[number]>(
+    v0.hebrew.angel_dating ?? '',
+  );
   let busy = $state(false);
   let error = $state.raw<unknown>(null);
 
@@ -115,6 +125,7 @@
   const baziPack = $derived(packOf('bazi'));
   const westPack = $derived(packOf('western-astrology'));
   const mmPack = $derived(packOf('mesoamerican'));
+  const hePack = $derived(packOf('hebrew'));
   const packsHref = `${resolve('/settings/packs')}#methods`;
 
   type Choice = { id: string; name: string; description: string | null; source: string | null };
@@ -288,6 +299,12 @@
         correlation: mmCorrelation === '' ? null : Number(mmCorrelation),
         aztec_alignment: mmAlignment || null,
         show_kiche: mmKiche,
+      },
+      hebrew: {
+        enabled: heOn,
+        school: heSchool || null,
+        day_begins: heDayBegins || null,
+        angel_dating: heAngelDating || null,
       },
     };
     try {
@@ -609,6 +626,41 @@
         </label>
         <p class="meta" id="mm-kiche-hint">{t('charts.set.mmKicheHint')}</p>
       </div>
+    {/if}
+  </fieldset>
+
+  <fieldset class="group">
+    <legend>{t('charts.set.hebrew')}</legend>
+    <Switch label={t('charts.set.heEnabled')} hint={t('charts.set.heEnabledHint')} bind:checked={heOn} />
+    {#if heOn}
+      {@render packLine(hePack)}
+      {#if hePack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(hePack, heSchool, 'charts.set.heSchoolHint')}
+          bind:value={heSchool}
+          options={schoolOptions(hePack, heSchool)}
+        />
+        <p class="meta">{t('charts.set.explicitNote')}</p>
+      {/if}
+      <Select
+        label={t('charts.set.heDayBegins')}
+        hint={t('charts.set.heDayBeginsHint')}
+        bind:value={heDayBegins}
+        options={[
+          unset,
+          ...HEBREW_DAY_BEGINS.map((v) => mark(v, t(`charts.set.he.${v}`), 'midnight')),
+        ]}
+      />
+      <Select
+        label={t('charts.set.heAngelDating')}
+        hint={t('charts.set.heAngelDatingHint')}
+        bind:value={heAngelDating}
+        options={[
+          unset,
+          ...HEBREW_ANGEL_DATING.map((v) => mark(v, t(`charts.set.he.${v}`), 'none')),
+        ]}
+      />
     {/if}
   </fieldset>
 </SettingsSection>

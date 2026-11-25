@@ -103,11 +103,23 @@ export const ChartSettingsInput = z.strictObject({
       show_kiche: clearable(z.boolean()),
     })
     .optional(),
+  /** The Hebrew date (SPEC §12.10, MM.3b). */
+  hebrew: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** Where the Hebrew day turns: civil midnight, or sunset at the birth place; null = the school's. */
+      day_begins: clearable(z.enum(['midnight', 'sunset'])),
+      /** `none` or the pack's convention `quinaries`; null = the school's. */
+      angel_dating: clearable(z.enum(['none', 'quinaries'])),
+      school: clearable(packChoice),
+    })
+    .optional(),
 });
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
 /** The option groups of `ChartSettingsInput` in a fixed order: `explicitChartKeys` and the settings views read this one list. */
-export const CHART_SETTING_GROUPS = ['ziwei', 'bazi', 'western', 'mesoamerican'] as const;
+export const CHART_SETTING_GROUPS = ['ziwei', 'bazi', 'western', 'mesoamerican', 'hebrew'] as const;
 export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
 /** The group with every default applied (what `GET /api/settings/charts` returns, plus `explicit` and `packs`). */
@@ -153,11 +165,20 @@ export const ChartSettings = z.strictObject({
     school: packChoice.nullable(),
     show_kiche: z.boolean(),
   }),
+  hebrew: z.strictObject({
+    enabled: z.boolean(),
+    day_begins: z.enum(['midnight', 'sunset']).nullable(),
+    angel_dating: z.enum(['none', 'quinaries']).nullable(),
+    school: packChoice.nullable(),
+  }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
 /** The Mesoamerican group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
 export type MesoamericanChartSettings = ChartSettings['mesoamerican'];
 export type MesoamericanChartSettingsInput = NonNullable<ChartSettingsInput['mesoamerican']>;
+/** The Hebrew group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type HebrewChartSettings = ChartSettings['hebrew'];
+export type HebrewChartSettingsInput = NonNullable<ChartSettingsInput['hebrew']>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
@@ -200,6 +221,7 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
     school: null,
     show_kiche: false,
   },
+  hebrew: { enabled: false, day_begins: null, angel_dating: null, school: null },
 };
 
 /** The keys the person set (not null): a school's convention gives way to these. */
@@ -242,6 +264,7 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
       ...d.mesoamerican,
       ...given(input?.mesoamerican),
     } as ChartSettings['mesoamerican'],
+    hebrew: { ...d.hebrew, ...given(input?.hebrew) } as ChartSettings['hebrew'],
   };
 }
 

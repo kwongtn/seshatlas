@@ -28,7 +28,9 @@ export type ChartErrorCode =
   | 'OPTION_INVALID'
   | 'CHART_DATA_INVALID'
   | 'SCHOOL_UNKNOWN'
-  | 'EPHEMERIS_UNAVAILABLE';
+  | 'EPHEMERIS_UNAVAILABLE'
+  // hebrew (SPEC §12.10): polar day or night, so there is no sunset for the Hebrew day to turn on; never a fallback to midnight.
+  | 'SUNSET_UNAVAILABLE';
 
 /** A chart that cannot be computed from what the entity holds. Never a guess: the caller shows `code`. */
 export class ChartError extends Error {
@@ -110,6 +112,8 @@ export const CHART_NEEDS: Record<
   'western-astrology': { time: 'time', gender: false, place: 'optional' },
   // Reads the civil date only: any `time_known`, no gender, no place (SPEC §12.9).
   mesoamerican: { time: 'date', gender: false, place: 'none' },
+  // The civil date is read for any `time_known`; the time and the place only for `day_begins: sunset`, which the provider checks (SPEC §12.10).
+  hebrew: { time: 'date', gender: false, place: 'optional' },
 };
 
 /** Whether chart `id` can be computed from this entity, without throwing (for the UI). */

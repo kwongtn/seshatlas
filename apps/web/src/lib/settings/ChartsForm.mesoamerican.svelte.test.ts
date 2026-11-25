@@ -160,7 +160,7 @@ describe('the Mesoamerican row of the Charts form', () => {
     const switchable = CHART_SETTING_GROUPS.filter(
       (g) => 'enabled' in resolveChartSettings(undefined)[g],
     );
-    const LABEL: Record<string, string> = { mesoamerican: SWITCH };
+    const LABEL: Record<string, string> = { mesoamerican: SWITCH, hebrew: 'Show the Hebrew date' };
     for (const g of switchable) {
       const name = LABEL[g];
       expect(name, `the form needs a switch row for the group "${g}"`).toBeDefined();

@@ -181,7 +181,7 @@
     return out;
   });
   // Chart variables (M6, ADR-0047) are filled from the querent's birth data; a missing one says why. The variables of a system with a
-  // switch (the Mesoamerican calendars) exist only while it is on: off, the server treats them as plain unknown names, so they get no
+  // switch (the Mesoamerican calendars, the Hebrew date) exist only while it is on: off, the server treats them as plain unknown names, so they get no
   // description here either.
   const BUILTIN_VARIABLES =
     'ziwei.natal ziwei.decadal ziwei.yearly ziwei.monthly ziwei.daily ziwei.footer bazi.pillars bazi.dayMaster bazi.elements bazi.luck bazi.yearly bazi.footer western.natal western.transits western.footer'.split(
@@ -191,6 +191,7 @@
     'long_count tzolkin haab calendar_round thirteen_day_group lord_of_night year_bearer aztec footer'
       .split(' ')
       .map((k) => `mesoamerican.${k}`);
+  const HEBREW_VARIABLES = 'date omer angel footer'.split(' ').map((k) => `hebrew.${k}`);
   void settings.load().catch(() => {});
   const CHART_VARIABLES = $derived(
     new Set([
@@ -198,6 +199,7 @@
       ...(enabledChartIds(settings.current?.charts).includes('mesoamerican')
         ? MESOAMERICAN_VARIABLES
         : []),
+      ...(enabledChartIds(settings.current?.charts).includes('hebrew') ? HEBREW_VARIABLES : []),
     ]),
   );
   const unknown = $derived(rows.filter((r) => r.missing).length);

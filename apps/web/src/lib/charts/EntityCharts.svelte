@@ -175,7 +175,8 @@
 
   // Where to fix a missing input.
   const edit = $derived(resolve('/entities/[id]/edit', { id: entity.id }));
-  const fixes = (reason: ChartReason | null) => chartFixes(reason, entity.id);
+  const fixes = (reason: ChartReason | null, provider: Provider) =>
+    chartFixes(reason, entity.id, provider);
 
   // Copy as Markdown: a sensitive export, gated like a bundle (copy.ts).
   const gate = $derived(
@@ -276,7 +277,7 @@
           <p>{chartReasonText(id, st?.reason ?? null)}</p>
           {#if !readonly}
             <p class="fixes">
-              {#each fixes(st?.reason ?? null) as f (f.href)}<a href={f.href}>{f.label}</a>{/each}
+              {#each fixes(st?.reason ?? null, id) as f (f.href)}<a href={f.href}>{f.label}</a>{/each}
             </p>
           {/if}
         </div>
