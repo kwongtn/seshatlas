@@ -34,7 +34,7 @@ const HSYS: Readonly<Record<HouseSystem, string>> = {
   topocentric: 'T',
 };
 
-/** Swiss sidereal modes (SE_SIDM_*): Lahiri is the traditional one (zero point 285 CE), not the ICRC variant. */
+/** Swiss sidereal modes (SE_SIDM_*): `LAHIRI` is the standard mode (the Indian Astronomical Ephemeris form: 23°15'00".658 true ayanamsa at 1956-03-21 0:00 TDT); the 285 CE zero point belongs to the separate LAHIRI_VP285 mode and the ICRC value to LAHIRI_ICRC, neither of which is used. */
 const SIDM: Readonly<
   Record<Ayanamsa, 'FAGAN_BRADLEY' | 'LAHIRI' | 'RAMAN' | 'KRISHNAMURTI' | 'J2000' | 'TRUE_CITRA'>
 > = {

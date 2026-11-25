@@ -155,3 +155,6 @@ of the unrounded floats across CPU architectures (outputs are rounded to 0.01° 
 2. Ship the three ephemeris files in the image (about 2 MB, `swieph` mode, Chiron and asteroids work out of the box)? Default: no, optional in `/data/ephemeris`.
 3. The traditional preset's numbers: Skyscript's emboldened list (above). OK, or the wider list?
 4. A native reader for the Chinese names of the new terms.
+
+## Note 2026-11-26 (MM.5a evidence step)
+The parenthesis in the Sidereal test line above says the six J2000 ayanamsas are "Swiss's own documented values". Re-reading the Swiss Ephemeris documentation (swisseph.htm and swephprg.htm, 2026-11-26) found only the mean Lahiri value at J2000 (23°51'25".53, about 23.857°; the 23.853 here is probably the library's true value, with nutation, which the documentation does not state at J2000) and no J2000 value for Fagan-Bradley, Raman, Krishnamurti, J2000 or True Citra. Those numbers are most likely what the library returned when the test was written (not checked again), not values the documentation states. The test itself is unchanged.
