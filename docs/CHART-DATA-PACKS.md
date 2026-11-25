@@ -247,6 +247,59 @@ data:
 
 The three table files of this example are copied unchanged from the built-in folder `packages/packs/methods/mesoamerican-default/`; only `schools.yaml` differs.
 
+## Hebrew date files
+
+The adapter `hebrew` (the Hebrew date, SPEC section 12.10) has no library behind it. The calendar rules (the molad, the four postponements, the six year
+lengths, the leap-year rule, the length of every month) are code, checked against the platform's Hebrew calendar on every civil day; every name and
+convention comes from the pack. So a pack here is **not partial**: it needs all four files, and a school names the three tables it uses. Names and
+conventions only; nothing is interpreted.
+
+| File | Top key | Entry |
+|---|---|---|
+| `months.yaml` | `tables` | `months:` the fourteen keys `tishri heshvan kislev tevet shevat adar adar-i adar-ii nisan iyar sivan tammuz av elul`, each `{ name }` (a name may hold a space, as in "Adar I"); `order:` the months of a `common` and of a `leap` year, which must be the calendar's own order (the lengths stay in code) |
+| `omer.yaml` | `tables` | `first:` `{ month: nisan, day: 16 }` (day 1 of the count is 16 Nisan, the rabbinic reading; the code fixes it), `sefirot:` seven keys each `{ name }`, and `weeks:` seven rows of seven cells `<inner>-she-be-<outer>`: the row is the week (the outer sefirah), the column the day of the week (the inner one) |
+| `angels.yaml` | `tables` | `angels:` exactly 72 rows `{ n, root, suffix, agrippa, key? }`, row `n` at position `n`; `root` three Hebrew letters (final letters read as medial), `suffix` Hebrew letters, `agrippa` the Latin spelling, `key` an id (default: the spelling in lower case). The index is the identity: three roots occur twice (1 and 49, 11 and 17, 14 and 55), so no key is made from a Hebrew name |
+| `schools.yaml` | `schools`, `default` | each school: `months`, `omer`, `angels` (table ids) and `conventions: { day_begins, angel_dating }` |
+
+Every table and school may carry a `name` and a `source` note; say where a table comes from. The conventions a school presets are `day_begins`
+(`midnight`, the default: the Hebrew date of the civil date; or `sunset`: the date advances at sunset at the birth place, which needs the time of birth and
+the latitude and longitude, and is not offered at a place and on a day with no sunset) and `angel_dating` (`none`, the default, or `quinaries`: the one
+dating the code can compute, one of the 72 names for the Sun's tropical longitude at the instant of birth in 5 degree arcs from 0 degrees Aries, which the
+tab labels as the pack's own reading). Precedence is the usual one: a value the person set in Settings beats the school's, which beats the built-in default.
+A pack cannot add a dating or a day boundary: that needs code.
+
+```yaml
+# example-pack: hebrew / schools.yaml
+schema: seshatlas/hebrew-schools/v1
+default: evening
+schools:
+  evening:
+    name: { en: "Evening" }
+    source: "Example only: the common tables, with the day beginning at sunset."
+    months: default
+    omer: default
+    angels: default
+    conventions: { day_begins: sunset, angel_dating: none }
+```
+
+```yaml
+# example-pack: hebrew / method.yaml
+schema: seshatlas/method/v1
+id: my-hebrew
+version: 1.0.0
+name: { en: "My Hebrew date" }
+license: { spdx: "CC0-1.0" }
+adapter: hebrew
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./months.yaml
+  - ./omer.yaml
+  - ./angels.yaml
+```
+
+The three table files of this example are copied unchanged from the built-in folder `packages/packs/methods/hebrew-default/`; only `schools.yaml` differs.
+
 ## Checking a pack
 
 `seshatctl pack validate <folder>` (or installing it in Settings) reads the files. It **refuses** a pack with: an unknown key in a rule or convention, a label
@@ -257,6 +310,11 @@ tables or 200 rules, or more than 200,000 values. A Mesoamerican pack is also re
 `jdn` outside 300000 to 1000000, an Aztec anchor on a sign the Nahuatl list lacks, a year-bearer offset outside 0 to 2, and a school that leaves out or
 misnames any of its six references. It only **warns** (`METHOD_DATA_UNKNOWN_STAR`) about a star name the built-in lists do not know; such a star
 is added to the chart as you wrote it.
+
+A Hebrew pack is refused for a missing file, a month table that lacks one of the fourteen keys or lists the months of a year in another order, an Omer
+`first` that is not 16 Nisan, a list of sefirot that is not seven, a table of pairings that is not seven rows of seven or whose cell is not
+`<inner>-she-be-<outer>`, an `angels.yaml` that is not 72 rows with row `n` at position `n`, a root that is not three Hebrew letters, a Latin spelling that
+is not one plain word, a repeated key, a convention outside its two choices, and a school that names a table the pack lacks.
 
 What it cannot check: whether a table is right. The `source` note is for that; say where a table comes from.
 

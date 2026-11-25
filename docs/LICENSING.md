@@ -128,6 +128,21 @@ year-bearer sets), each with a `source` note, and copies no passage, table or fi
 in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Calendar data sources of built-in packs", and in `ATTRIBUTION.md` beside the pack.
 This is a plain-language reading, not legal advice; the owner rules on the pack licence (`docs/handoffs/mm-3a-status.md`, question 8).
 
+## Hebrew date pack: sources and licence status
+
+The built-in pack `hebrew-default` (MM.3b) is hand-written data under `CC0-1.0`, as the owner accepted on 2026-11-25 (round R-3b). It holds **facts only**
+(the fourteen month names and the order of a common and of a leap year, the seven sefirot names, the 49 Omer pairings made by a rule, the 72
+three-letter roots derived by rule from Exodus 14:19-21, their endings and the Latin spellings of Agrippa's table), each with a `source` note, and
+copies no passage, table or figure of any work. The Hebrew text (Westminster Leningrad Codex, as encoded by the Open Scriptures Hebrew Bible
+project) is in the public domain; the project's morphology data (`CC BY 4.0`) is not used. Agrippa's *Three Books of Occult Philosophy* (English,
+1651) and Maimonides' *Mishneh Torah* (Hebrew) are public domain; the web transcription of Agrippa carries a 2000 notice, so only names and their
+order are taken. The month and sefirot spellings were read from the output of the Hebcal.com converter (`CC BY 4.0`, credited here and in
+`ATTRIBUTION.md`); its software (`GPL-2.0`) is not used. Reuchlin's list of spellings as tabulated in English Wikipedia (`CC BY-SA 4.0`) is **not
+shipped**: it would have made the pack `CC0-1.0 AND CC-BY-SA-4.0`. The calendar arithmetic is the provider's own code written from the rule, with
+Node's `Intl` as a test oracle only; nothing of ICU4X, Hebcal or *Calendrical Calculations* is copied. The full list is in
+[`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Calendar data sources of built-in packs", and in `ATTRIBUTION.md` beside the pack. This is
+a plain-language reading, not legal advice.
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

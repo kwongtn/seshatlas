@@ -18,9 +18,10 @@ PROP = ROOT / 'docs/handoffs/mm-spec-proposal.md'
 # (env MM_ROUNDS_PYTHON; a venv with `pyyaml` and `jsonschema` was used on 2026-11-24).
 WORK = pathlib.Path(os.environ.get('MM_ROUNDS_WORK', '/tmp/mm-rounds'))
 VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
-ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3b', 'R-4a', 'R-4b']
+ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3b', 'R-3b2', 'R-4a', 'R-4b']
 # Rounds already applied to the real SPEC.md and README.md (env MM_ROUNDS_APPLIED, comma separated): skipped, not applied twice.
-APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a').split(',') if x]
+# R-4b is listed although its fixed-star edits E3b and E4b were struck by the owner: to re-validate those, set MM_ROUNDS_APPLIED without R-4b.
+APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3b,R-4a,R-4b').split(',') if x]
 
 # (round, edit) -> (file, kind, anchor line prefix). kind: replace | insert (one or more lines) | section (blank line, then lines)
 SPEC = {
@@ -36,6 +37,7 @@ SPEC = {
     ('R-3a2', 'E3'): ('SPEC.md', 'replace', None),
     ('R-3b', 'E3'): ('SPEC.md', 'section', '- **Mesoamerican fixtures.**'),
     ('R-3b', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Mesoamerican (§12.9).**'),
+    ('R-3b2', 'E3'): ('SPEC.md', 'replace', None),
     ('R-4a', 'E3'): ('SPEC.md', 'section', '- **Hebrew fixtures.**'),
     ('R-4a', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Hebrew (§12.10).**'),
     ('R-4b', 'E3a'): ('SPEC.md', 'insert', '- Options (recorded in the snapshot, chosen in Settings, §12.8): `house_system`'),

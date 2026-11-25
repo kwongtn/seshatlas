@@ -93,3 +93,27 @@ is a plain-language reading, not legal advice, and the owner rules on it (status
 | Wikipedia, the articles *Mesoamerican Long Count calendar*, *Haab'*, *Lords of the Night*, *Trecena* | pointers to the works above | **CC BY-SA 4.0**: share-alike, so no text is copied; a pointer only | nothing |
 
 Not used: any commercial astrology API, SDK or site, and the GPL `maya-dates` library (GPL-3.0-only; not a source for a permissive pack).
+
+## Calendar data sources of built-in packs: `hebrew-default` (MM.3b, 2026-11-25)
+
+Not libraries: no code or text of these works ships. The pack `packages/packs/methods/hebrew-default/` (licence `CC0-1.0`, hand-written) holds
+**facts only** (month names and their order, the seven sefirot names, 49 pairings made by a rule, 72 roots derived by rule from three verses, the
+Latin spellings of one table), each cited in the `source` note of its table or school, and `ATTRIBUTION.md` beside it lists the same works. The
+evidence step is `docs/handoffs/mm-3b-status.md` (sections 2, 4 and 8). The licence column is a plain-language reading, not legal advice.
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| Westminster Leningrad Codex, as encoded by the Open Scriptures Hebrew Bible project (morphhb): Exodus 14:19-21, Leviticus 23:15-16 | the 72 roots (letters only), the Omer rule | the text is in the public domain; the project's morphology data (CC BY 4.0) is **not used** | 216 letters, one rule |
+| Agrippa, *Three Books of Occult Philosophy*, English translation of 1651, III.25 | the derivation of the 72 names, their endings and Latin spellings | public domain by date; read in a web transcription that carries a 2000 notice, so only facts (names, order) are taken | 72 names, one rule |
+| Maimonides, *Mishneh Torah*, Laws of the Sanctification of the Month, chapters 6 to 8 (Hebrew, via Sefaria) | the calendar rule behind the month order and the leap year | public domain (Hebrew text); read second hand, halakha numbers not checked against a print; no English translation used | the rule, in code |
+| Shulchan Arukh, Orach Chayim 489 | the rabbinic reading of the Omer count | public domain (Hebrew text); read second hand | one reading |
+| Hebcal.com (converter and calendar output, read 2026-11-24) | Hebrew spellings of the month and sefirot names; a check of the 49 pairings and of the fixtures | **CC BY 4.0** (site footer, summary read); the Hebcal software is GPL-2.0 and is **not used**, only its output | spellings, dates |
+| Dershowitz and Reingold, *Calendrical Calculations* (Cambridge University Press) | the formulas of the calendar | copyrighted book, cited only; no code or text copied | nothing |
+| ICU4X `calendrical_calculations` | the epoch of the calendar (JDN 347998), cited | Apache-2.0; no code copied | one constant |
+| Intl (ICU 78.3, Unicode licence) | the test oracle of the calendar arithmetic | nothing shipped | nothing |
+| Wikipedia and Wikibooks, the articles on the Hebrew calendar, the Omer and the mathematics of the Jewish calendar | pointers to the works above | CC BY-SA: share-alike, so no text is copied; a pointer only | nothing |
+
+Not shipped, because no source was confirmed: Reuchlin's list of the Latin spellings (*De arte cabalistica*, 1517, as tabulated in English
+Wikipedia, CC BY-SA 4.0, which would have made the pack `CC0-1.0 AND CC-BY-SA-4.0`), a dating of the 72 names by five-day blocks (Lenain 1823,
+an illegible scan), a nightfall reading of the day, and Karaite, Samaritan and Boethusian readings of the Omer count. Not used: any commercial
+astrology API, SDK or site. The sunset of the optional `sunset` reading is computed with `astronomy-engine` (MIT), already listed above.

@@ -297,6 +297,24 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     is left out of copies, bundles and MCP, as for the other charts. The names come from the built-in pack `mesoamerican-default` (Settings, **Packs**, **Method packs**; each table
     and row cites its source). The labels on the screen are the web part's; check them against this description.
 
+31e. **Hebrew date (MM.3b, SPEC 12.10):** the system is **off** until you switch it on: Settings, **Charts**, the switch for the Hebrew date (the setting `charts.hebrew.enabled`;
+    while it is off nothing is calculated, shown, bundled, exported or returned over MCP). Then open a person who has a birth **date**: **Birth charts** has a Hebrew tab. It shows,
+    as plain facts, the **Hebrew date** (year, month name, day, and whether the year is a leap year; a leap year has Adar I and Adar II and no Adar), the **Omer** day (1 to 49, or
+    "no count" outside 16 Nisan to 5 Sivan) with that day's pairing of two sefirot as a name and no gloss, and, only if you chose a dating, one of the **72 names**, ending with "Computed
+    by hebrew v1. This is a calculation, not an interpretation." Nothing says what a date, a count or a name means. Try a person born on 2026-11-18: the default reads 8 Kislev 5787
+    (a leap year); 2026-04-03 is 16 Nisan 5786 (Omer day 1) and 2026-05-21 is 5 Sivan 5786 (Omer day 49); 2024-02-29 is 20 Adar I 5784 and 2024-03-11 is 1 Adar II 5784. In Settings,
+    Charts, the options are **day begins** (midnight, the default, or sunset), **angel dating** (none, the default, or the 72 quinaries) and the school (`default`, or `quinaries`, which
+    only presets the angel dating and says it is the pack's own reading); change one and the tab recalculates and names what it used. With **midnight** the date is that of the civil day
+    of the birth and no time or place is read. With **sunset** the date advances at sunset at the birth place, so it needs a birth time (an approximate time is computed and flagged)
+    and a birth place with its coordinates; without them the tab says which is missing. Try Jerusalem, 2026-11-18: at 16:00 local time it is 8 Kislev and at 17:00 it is 9 Kislev (the
+    sunset is about 16:38; this fixture is computed, not published). A place with no sunset that day or the day before (the midnight sun, for example Tromso at 69.65 degrees north on 2026-06-21) gets a
+    plain "no sunset" reason, never the midnight date. With **quinaries** the name follows the Sun's position at the birth instant, so it needs a time of birth: a date-only birth on
+    a day that holds a boundary between two quinaries says a time is needed, never a guess. A birth date before 1582-10-15 or after 9999-12-31 is refused with a plain reason; sunset
+    and the angel dating are supported for the years 1000 to 3000 only. The tab is birth data: with a redaction profile of `strip` (or `pseudonymize` without "Keep full birth dates and
+    times") it is left out of copies, bundles and MCP, as for the other charts; with **sunset** the date and the Omer day also need the birth place to be allowed to leave
+    ("Keep place names" on, or no redaction), and when it is not they are left out and the chart says so, never replaced by the midnight date. The names come from the built-in pack
+    `hebrew-default` (Settings, **Packs**, **Method packs**; each table cites its source). The labels on the screen are the web part's; check them against this description.
+
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),
     press **Use this one**, then in Settings, **Charts** choose one of its schools and Save. The person's 紫微 tab names the

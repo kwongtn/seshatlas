@@ -1,9 +1,9 @@
-# MM.3b status: Hebrew date (evidence step)
+# MM.3b status: Hebrew date (evidence step 2026-11-24, build 2026-11-25)
 
 Written 2026-11-24 by the Sonnet consolidator of the evidence step. Contract section 6.2, plan section 6.3b. Two Haiku collectors gathered the notes; every claim that decides something below was re-checked by the consolidator (own code, Hebcal converter, the OSHB text, the local copy of Agrippa III.25). Labels: **CONFIRMED** (a published source or public calendar read on 2026-11-24 says it), **COMPUTED ONLY** (a script agrees with itself or with Intl, no source), **NOT CONFIRMED** (not found or not read). Sources named here are calendars, scripture, public-domain books and encyclopedias; no commercial astrology or divination service was read or cited.
 
 ## 1. Status
-Evidence step done 2026-11-24. Round R-3b is not drafted and not authorised. Nothing is built: no code, no pack in `packages/`, no SPEC edit. The pack below is a draft in this file only. Owner questions are in section 6; contract and plan corrections in section 7.
+Evidence step done 2026-11-24. Round R-3b was **authorised by the owner and applied 2026-11-25** (`spec-edit-log.md`, SPEC 12.10). **Built 2026-11-25: see section 9.** (Sections 1 to 8 are the evidence as it was written; the owner's answers accepted its recommended defaults: midnight and sunset only, the new code `SUNSET_UNAVAILABLE`, 1582-10-15 to 9999-12-31, `quinaries` as the pack's reading with the option defaulting to `none`, Agrippa's spellings, CC0-1.0.)
 
 ## 2. Evidence per payload key
 
@@ -363,3 +363,29 @@ All 14 English month names appear in all three engines. The whole 3,074,324 days
 - Fixtures and the Omer pairing check: "Dates and pairings checked against output of the Hebcal.com web APIs (Creative Commons Attribution 4.0, https://www.hebcal.com), read 2026-11-24." Its software (GPL-2.0) is not used. The licence line is from the site footer (summary read).
 - Intl (ICU 78.3, Unicode licence): test oracle only, nothing shipped. astronomy-engine 2.1.19 (MIT): already a dependency, used for the sunset and the quinary longitude.
 - Unclear: the Sefaria English translations (not used), the Wikibooks licence version (facts only), the JewFAQ and Russinoff snippets (not cited).
+
+## 9. Build (2026-11-25)
+
+Decisions and deviations: `docs/adr/0120-mm3b-hebrew-date.md`. SPEC 12.10 is the text built to. The pattern is MM.3a (ADR-0119).
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/hebrew.ts` (provider, render, `hebrewVariables`), `hebrew-calendar.ts` (arithmetic), `chart-data-hebrew.ts` (pack parser); `chart.ts` (`SUNSET_UNAVAILABLE`, the `CHART_NEEDS` row), `domain/settings.ts` (group `hebrew`), `api/views/context.ts` (`'hebrew'`, `sunset_unavailable`), registry, pack registration, `docs/CHART-DATA-PACKS.md` |
+| Pack | `packages/packs/methods/hebrew-default/` (months, omer, angels, schools, method.yaml, ATTRIBUTION.md); pack folders 25 to 26 |
+| Server | the MM.3a wiring plus the place gate for `sunset`: `context/charts.ts` (`PLACE_GATED`), `llm/bundle.ts` (the stored-snapshot filter), `chart-options.ts`, `chart-packs.ts`, `packs/chart-choices.ts` |
+| Web | `charts/HebrewChart.svelte`, `payload.ts` (`hebrewPayload`), `fixes.ts`, the Charts form row, Composer variables, 45 keys in en and zh-CN (zh-TW generated, `hant-table.generated.ts` regenerated) |
+| Tests | core: calendar vs `Intl`, provider, parser, settings; server: gate matrix (104), switch-off (12), typed states (13), web contract (6); web: tab (23), form (9), Composer (4); `packages/packs/hebrew-pack.test.ts` (13); `e2e/tests/mm-hebrew.spec.ts` (9); `scripts/docker-hebrew-smoke.mjs` |
+
+### Proof
+- `corepack pnpm check`: exit 0 (620 test files, 10,155 tests; guard, portability with no new baseline entry, schemas, zh-TW, Biome, every typecheck).
+- The arithmetic equals Node's `Intl` Hebrew calendar on every civil day from 1582-10-15 to 9999-12-31 (3,074,324 days, round trips included, about 2.3 s); the published anchors (2026-11-18 is 8 Kislev 5787, the Omer day 49 on 5 Sivan, the Rosh Hashanah dates, the three year types) pass. Four mutations (noon sunset window, `>` for `>=`, UTC date, a missing third case) are each caught.
+- Place gate: ten profile cases for each of `midnight` and `sunset` against bundle, variables, copy, file export and MCP; reverting the bundle's stored-snapshot filter fails the one case it protects; the e2e shows the "Not shown" line twice and no date under `pseudonymize` + `keep_birth_data` without `keep_locations`, the date with `midnight`, and the sunset date with `keep_locations`.
+- e2e `mm-hebrew.spec.ts`: 9 of 9 on two runs (Chromium only): tab absent while off; on (8 Kislev 5787, the Omer outside the count and Omer 49 of 49); typed states with the exact fix text (no birth, 1500, no place, date-only birth, Tromso at midsummer); sunset against midnight in Jerusalem (16:30 gives 8 Kislev, 16:50 gives 9 Kislev); the angel dating; the gate; five tabs by keyboard, 390 px and axe in light and dark; off again.
+- Docker (OrbStack): the full image built in 54 s with `hebrew-default` inside; `docker-hebrew-smoke.mjs` (Jerusalem, 2026-11-18: 8 Kislev 5787 and a leap year; `sunset` still 8 Kislev before local sunset; the dating answered with an angel, 48 of 72, key `mihael`, so the Swiss data files are in the image), and the mesoamerican, guide, chart-style and chart-PNG smokes all exit 0; no container left. The image `seshatlas:mm3b` stays in OrbStack.
+
+### Open and not verified
+- **R-3b2:** the seventh payload key `labels` is not in SPEC 12.10 as applied; no amendment is drafted yet (same as R-3a2).
+- No glossary, no (i), no Background for this tab yet. The zh names (the month names, the sefirot, the 72 names, 俄梅珥, 七十二名, 闰年/平年 and the dating sentence) are in `WORDING-REVIEW.md` ("MM.3b") for the native reader.
+- The angel dating has no source for its rule: the pack declares `quinaries` as its own reading, the option defaults to `none`, and SPEC 12.10 asserts no rule.
+- Not run: WebKit and Firefox e2e, 390 px and forced colours by eye, a real phone, a screen reader; sunset accuracy outside about 1700 to 2200; the `keep_locations` copy is checked through the API route, not the dialog.

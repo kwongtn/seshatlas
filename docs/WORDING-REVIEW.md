@@ -1786,3 +1786,194 @@ The prompt composer lists `{{mesoamerican.*}}` in its variable list with these n
 #### zh-TW (machine converted from zh-CN, then six term pairs, not reviewed by a native reader)
 
 `zh-TW/overrides.ts` gained six term pairs, because OpenCC writes 歷 (history) where these calendar names need 曆, and 剋 (to overcome) where 阿茲特克 needs 克: 長計歷 to 長計曆, 卓爾金歷 to 卓爾金曆, 哈布歷 to 哈布曆, 歷輪 to 曆輪, 個歷日 to 個曆日 (in the sentence "a calendar day gives one day count") and 阿茲特剋 to 阿茲特克. Each pair is a whole compound that appears nowhere else in the catalogs. A native reader is asked to confirm the converted Settings and reason sentences too.
+
+## MM.3b (Hebrew date): month names, the sefirot and the 72 names, for a native reader (slice MM.3b, 2026-11-25)
+
+The built-in pack `packages/packs/methods/hebrew-default/` stores **names in English (Latin script) and in Hebrew letters only**: no zh-CN, zh-TW or other gloss of any month, sefirah or name, and no meaning, virtue, psalm or domain of any of them. Unlike `mesoamerican-default`, its `method.yaml` carries no zh-CN text at all (English only), so a Chinese label of the pack is a question below, not a draft. zh-TW is generated from zh-CN by `corepack pnpm i18n:zh-tw`; nobody has read it. This section lists the pack's own spellings and **settles none of the questions**. The user-interface strings of the tab and of Settings come with the web part of the slice and are listed in a later section.
+
+### Questions for a native reader
+
+1. **The fourteen month names in Chinese.** The pack stores the English name (Tishri, Heshvan, Kislev, Tevet, Shevat, Adar, Adar I, Adar II, Nisan, Iyar, Sivan, Tammuz, Av, Elul) and the Hebrew letters. No standard Chinese rendering was verified. Is there a usual one for each month (one for Adar I and Adar II as well), or should zh-CN and zh-TW keep the Latin spelling, or show the Hebrew letters beside it? One name must serve both the tab and the copied Markdown.
+2. **The English spellings of the months** are those of the keys in title case (Tishri, Heshvan, Tammuz); other transliterations are in common use (Tishrei, Cheshvan, Tamuz). Is this the spelling to show?
+3. **The seven sefirot names** (Hesed, Gevurah, Tiferet, Netzach, Hod, Yesod, Malkhut), used only for the 49 pairings of the Omer count. No standard Chinese rendering was verified. Other spellings are in common use (Chesed, Geburah, Tiphereth, Netzah, Malchut, Malkuth). Keep Latin, add Hebrew, or give a Chinese rendering?
+4. **The pairing is shown as a name** (the inner sefirah *she-be* the outer one, for example "Hesed she-be-Gevurah"), with no gloss (SPEC 12.10). How should a Chinese render write the linking word *she-be* without translating it into a meaning (leave it as it is, or a plain connecting word)?
+5. **The 72 names** are shown in the Latin spelling of Agrippa's table (1651) and, in the pack, with their Hebrew letters (a three-letter root and an ending, יה or אל). Other lists spell 18 of the 72 differently (Reuchlin's list as tabulated in English Wikipedia; not shipped). Should zh-CN and zh-TW show the Latin spelling only, the Hebrew letters, or both?
+6. **Names that contain a divine-name element (the endings יה and אל).** The pack stores and the tab can show 72 such strings as plain text. A reader from the tradition: is it acceptable to show them as they are, on a screen and in a copied or exported chart, or is there a custom (for example a way of writing or not writing them) that the app should follow?
+7. **A tradition, not a practice.** The 72 names come from a mystical tradition, and the Omer count is a religious observance with a prescribed counting at night. The app gives no meaning to any date, count or name and does not present itself as a practice. Read the English wording of the tab (a later section) for any phrase that might read otherwise.
+8. **The label of the system in Chinese.** The English name is "Hebrew date" (the tab label and the Settings legend). The pack's own name is "Hebrew date: month names, Omer pairings, the 72 names". What are the usual Chinese words for the Hebrew calendar, the count of the Omer and the sefirah, and does the word chosen name the calendar, not the people or the language?
+9. **Wording that says what a row rests on** is not in the names. A table is named by its source note; the app does not call any dating "the right one". The `quinaries` school says in its own name and note that its angel dating is the pack's reading of Agrippa III.25.
+
+### The names, as stored
+
+Months, in the order of a leap year (a common year has Adar and no Adar I or Adar II; a leap year has Adar I and Adar II and no Adar). The month lengths are code, not data.
+
+| Order | Key | English | Hebrew |
+|---|---|---|---|
+| 1 | `tishri` | Tishri | תשרי |
+| 2 | `heshvan` | Heshvan | חשון |
+| 3 | `kislev` | Kislev | כסלו |
+| 4 | `tevet` | Tevet | טבת |
+| 5 | `shevat` | Shevat | שבט |
+| 6 | `adar` | Adar | אדר |
+| 7 | `adar-i` | Adar I | אדר א׳ |
+| 8 | `adar-ii` | Adar II | אדר ב׳ |
+| 9 | `nisan` | Nisan | ניסן |
+| 10 | `iyar` | Iyar | אייר |
+| 11 | `sivan` | Sivan | סיון |
+| 12 | `tammuz` | Tammuz | תמוז |
+| 13 | `av` | Av | אב |
+| 14 | `elul` | Elul | אלול |
+
+The seven sefirot of the Omer count, in the order of the weeks and of the days of a week:
+
+| Order | Key | English | Hebrew |
+|---|---|---|---|
+| 1 | `hesed` | Hesed | חסד |
+| 2 | `gevurah` | Gevurah | גבורה |
+| 3 | `tiferet` | Tiferet | תפארת |
+| 4 | `netzach` | Netzach | נצח |
+| 5 | `hod` | Hod | הוד |
+| 6 | `yesod` | Yesod | יסוד |
+| 7 | `malkhut` | Malkhut | מלכות |
+
+The 49 pairings are the table of the seven by seven: the row is the week (the outer sefirah) and the column is the day of the week (the inner one), written `<inner>-she-be-<outer>`, for example `hesed-she-be-gevurah`. Day 1 of the count is 16 Nisan and day 49 is 5 Sivan.
+
+The 72 names, in order (n is the index and the identity; the Hebrew is the three-letter root followed by the ending, read from Exodus 14:19-21; the Latin spelling is that of Agrippa's table). Three roots occur twice, so no key is made from a Hebrew name: 1 and 49 share a root, as do 11 and 17, and 14 and 55 (the full names of 11 and 17 are the same).
+
+| n | Hebrew (root + ending) | Latin (Agrippa) | n | Hebrew (root + ending) | Latin (Agrippa) |
+|---|---|---|---|---|---|
+| 1 | והויה | Vehuiah | 37 | אניאל | Aniel |
+| 2 | יליאל | Ieliel | 38 | חעמיה | Haamiah |
+| 3 | סיטאל | Sitael | 39 | רהעאל | Rehael |
+| 4 | עלמיה | Elemiah | 40 | ייזאל | Ieiazel |
+| 5 | מהשיה | Mahasiah | 41 | הההאל | Hahahel |
+| 6 | ללהאל | Lelahel | 42 | מיכאל | Michael |
+| 7 | אכאיה | Achaiah | 43 | ווליה | Vevaliah |
+| 8 | כהתאל | Cahethel | 44 | ילהיה | Ielahiah |
+| 9 | הזיאל | Haziel | 45 | סאליה | Sealiah |
+| 10 | אלדיה | Aladiah | 46 | עריאל | Ariel |
+| 11 | לאויה | Lauiah | 47 | עשליה | Asaliah |
+| 12 | ההעיה | Hahaiah | 48 | מיהאל | Mihael |
+| 13 | יזלאל | Iezalel | 49 | והואל | Vehuel |
+| 14 | מבהאל | Mebahel | 50 | דניאל | Daniel |
+| 15 | הריאל | Hariel | 51 | החשיה | Hahasiah |
+| 16 | הקמיה | Hakamiah | 52 | עממיה | Imamiah |
+| 17 | לאויה | Leviah | 53 | ננאאל | Nanael |
+| 18 | כליאל | Caliel | 54 | ניתאל | Nithael |
+| 19 | לוויה | Leuuiah | 55 | מבהיה | Mebahiah |
+| 20 | פהליה | Pahaliah | 56 | פויאל | Poiel |
+| 21 | נלכאל | Nelchael | 57 | נממיה | Nemamiah |
+| 22 | יייאל | Ieiaiel | 58 | יילאל | Ieialel |
+| 23 | מלהאל | Melahel | 59 | הרחאל | Harahel |
+| 24 | חהויה | Hahuiah | 60 | מצראל | Mizrael |
+| 25 | נתהיה | Nithhaiah | 61 | ומבאל | Umabel |
+| 26 | האאיה | Haaiah | 62 | יההאל | Iahhel |
+| 27 | ירתאל | Ierathel | 63 | ענואל | Anauel |
+| 28 | שאהיה | Seehiah | 64 | מחיאל | Mehiel |
+| 29 | רייאל | Reiiel | 65 | דמביה | Damabiah |
+| 30 | אומאל | Omael | 66 | מנקאל | Manakel |
+| 31 | לכבאל | Lecabel | 67 | איעאל | Eiael |
+| 32 | ושריה | Vasariah | 68 | חבויה | Habuiah |
+| 33 | יחויה | Iehuiah | 69 | ראהאל | Roehel |
+| 34 | להחיה | Lehahiah | 70 | יבמיה | Iabamiah |
+| 35 | כוקיה | Chavakiah | 71 | הייאל | Haiaiel |
+| 36 | מנדאל | Manadel | 72 | מומיה | Mumiah |
+
+Table and school names (English only in the pack):
+
+- table `months` / `default`: Month names
+- table `omer` / `default`: Omer count and its 49 pairings
+- table `angels` / `default`: The 72 names
+- school `default`: Common (The Hebrew date of the civil day (the day begins at midnight), the Omer count from 16 Nisan, no angel dating.)
+- school `quinaries`: 72 quinaries from 0 degrees Aries (a reading) (Name n for the Sun's tropical longitude in [5(n-1), 5n) degrees at the instant of birth.)
+
+The two strings of `method.yaml` (English only; no zh-CN was written):
+
+- `name` · **English:** Hebrew date: month names, Omer pairings, the 72 names
+- `description` · **English:** The month names of the Hebrew calendar with the order of a common and of a leap year, the 49 Omer pairings, and the 72 three-letter names derived from Exodus 14:19-21, written out as data, with named conventions (day begins, angel dating). Names and conventions only; nothing is interpreted.
+
+### What to look at
+
+- The 14 month names, the 7 sefirot names and the 72 names in the tables above (the Hebrew letters were copied from the sources named in `ATTRIBUTION.md`; the roots are recomputed from the three verses by `packages/packs/hebrew-pack.test.ts`).
+- Questions 1 to 9: for each one, keep the Latin spelling, or give the form to use.
+- No P2 problem is expected in the pack (it carries names and sources only; a test scans every string with the P2 word lists), but a native reader should confirm that none of the names reads as a word with a meaning of its own in Chinese.
+- Left out of the pack for lack of a confirmed source: Reuchlin's Latin spellings, a five-day-block dating of the 72 names, a nightfall reading of the day and Karaite, Samaritan or Boethusian readings of the Omer count (`ATTRIBUTION.md`).
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+No override was added.
+
+### MM.3b (Hebrew date): the tab and the Settings row, zh-CN and zh-TW wording for review (web part, 2026-11-25)
+
+Written by the MM.3b web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/charts.ts` (the tab, its three parts, the reasons and fixes and the Settings row, all under `charts.`), `{en,zh-CN}/llm.ts` (four composer descriptions), `zh-TW/charts.ts` and `zh-TW/llm.ts` (generated). The month, sefirah and name spellings on the page are the pack's own (English in Latin script, with the Hebrew letters beside them, shown as Hebrew text so they keep their own direction): only the headings, row labels, sentences and Settings texts below are translated. The three headings are the ones the core already writes in the copied Markdown (`T` and `sections()` in `packages/core/src/providers/hebrew.ts`), so the page and the copy agree; a test compares the zh-CN and zh-TW headings with the core's text.
+
+#### Questions for a native reader
+
+1. **The three headings, which the core chose.** 希伯来历日期 (zh-TW 希伯來曆日期) for the Hebrew date, 俄梅珥计数 (俄梅珥計數) for the Omer count and 七十二名 for "the 72 names". Is 俄梅珥 the usual rendering of Omer? Is 希伯来历 the usual name of the calendar, and does 七十二名 read as a plain heading with no more in it than the count? (It is also the label of the system in question 8 above; the tab and the Settings legend use 希伯来历日期.)
+2. **闰年（13 个月） and 平年（12 个月）** (zh-TW 閏年 and 平年) for a leap year and a common year of the Hebrew calendar. Is 闰年 right for a year with a leap month, and is 平年 the word for the other?
+3. **The dating sentence** (`charts.he.dating`) and the label of the choice (`charts.set.he.quinaries`, 五度格（本资料包的读法）). They say the name is given by the pack's own reading (the Sun's tropical longitude, arcs of 5 degrees from 0 degrees Aries) and that the width, the start and the order are the pack's reading, not a source's words. Does the Chinese say that, and nothing that reads as "the" tradition's rule? Is 五度格 understood?
+4. **The row words**: 年型 (year type), 一日起算 and its two values 自公历午夜起算 / 自出生地的日落起算 (the day begins at civil midnight / at sunset at the birth place), 计数日 (day of the count), 配对 (pairing), 序号 and 名 (number, name). Check each; 第 {n} 天（共 49 天） and 第 {n} 名（共 72 名） for "n of 49" and "n of 72".
+5. **The pairing is shown as a name with its linking word left as it is** ("Hesed she-be-Gevurah (חסד שבגבורה)"), in every language (question 4 above). Is that acceptable on the tab as well as in the copy?
+6. **Hebrew letters on screen.** The tab shows each month, pairing and name with its Hebrew letters beside the Latin spelling (the 72 include names ending in יה or אל; question 6 above). Is it acceptable to show them as they are?
+7. **The sentences for a chart that cannot be shown** (`charts.reason.hebrew`) and the three fix links. The first says what the sunset rule needs and what is missing, and for a day with no sunset (polar day or night, 极昼或极夜) it says there is none, that the Hebrew date cannot be taken from the sunset and that Seshatlas does not use midnight in its place. The links say "Add the time of birth", "Add the birth place" and "Use the calendar day (midnight) rule in Settings" (补上出生时间, 补上出生地, 在设置里改用公历日（午夜）规则). Read them for tone: the sentence names the fix and gives no other advice.
+8. **The sentence for a date outside the supported range** names 1582-10-15 to 9999-12-31 for the date and the years 1000 to 3000 for the sunset rule and the 72 names (the numbers come from the code, not from the text).
+9. **The Settings hints.** The switch hint says what happens while it is off: no tab, nothing calculated, copied, exported or sent. The day-begins hint says the sunset rule needs the time and the place of birth, that a day with no sunset is reported and midnight is not used instead, and that an export that may not carry the birth place leaves the date out. The dating hint says the one dating offered is the pack's own reading, not the rule of one tradition. Read for tone: no promise beyond what each switch does.
+10. **The notes on the tab**: the withheld part (未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。) and the approximate-time note, which appears only when the chart reads the time (the sunset rule or a dated name).
+
+#### Strings added (key, English, 简体中文)
+
+- `charts.tab.hebrew` · **English:** Hebrew date · **简体中文:** 希伯来历日期
+- `charts.reason.hebrew` · **English:** {reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see the Hebrew date; the time of day is needed only when the day begins at sunset.} birth_time_unknown {The Hebrew day is set to begin at sunset, so the time of birth is needed (exact or approximate). Seshatlas never guesses one.} longitude_missing {The Hebrew day is set to begin at sunset, which needs the birth place with its coordinates.} date_out_of_range {This date cannot be calculated: the Hebrew date is worked out for the dates {from} to {to}, and the sunset rule and the 72 names only for the years {skyFrom} to {skyTo}. Seshatlas does not guess outside them. Check the date of birth.} sunset_unavailable {There is no sunset on this day or the day before at the birth place (polar day or night), so the Hebrew date cannot be taken from the sunset. Seshatlas does not use midnight in its place.} ephemeris_unavailable {The 72 names need the position of the Sun at the time of birth, and the ephemeris could not give it. See the ephemeris status in the chart settings.} other {This chart cannot be calculated.}} · **简体中文:** {reason, select, birth_missing {没有记录出生日期。补上出生日期就能看到希伯来历日期；只有一日从日落起算时才需要时辰。} birth_time_unknown {一日设为从日落起算，所以需要出生时间（精确或大约）；Seshatlas 不会猜一个时间。} longitude_missing {一日设为从日落起算，需要带坐标的出生地点。} date_out_of_range {这个日期无法计算：希伯来历日期只推算 {from} 至 {to} 的日期，日落规则和七十二名只推算 {skyFrom} 至 {skyTo} 年，范围之外 Seshatlas 不会猜测。请检查出生日期。} sunset_unavailable {出生地在这一天或前一天没有日落（极昼或极夜），所以无法按日落推出希伯来历日期。Seshatlas 不会改用午夜。} ephemeris_unavailable {七十二名需要出生时刻太阳的位置，而星历无法给出。请在排盘设置里查看星历状态。} other {这张盘无法计算。}}
+- `charts.fix.hebrew.time` · **English:** Add the time of birth · **简体中文:** 补上出生时间
+- `charts.fix.hebrew.place` · **English:** Add the birth place · **简体中文:** 补上出生地
+- `charts.fix.hebrew.midnight` · **English:** Use the calendar day (midnight) rule in Settings · **简体中文:** 在设置里改用公历日（午夜）规则
+- `charts.set.hebrew` · **English:** Hebrew date · **简体中文:** 希伯来历日期
+- `charts.set.heEnabled` · **English:** Show the Hebrew date · **简体中文:** 显示希伯来历日期
+- `charts.set.heEnabledHint` · **English:** Adds a tab with the Hebrew date of a date of birth, the day of the Omer count and, if you choose a dating below, one of the 72 names. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent. · **简体中文:** 增加一个标签页，列出出生日期的希伯来历日期、俄梅珥计数的第几天，以及（若你在下面选了对应方式）七十二名中的一个。关闭时一切照旧：不显示标签页，也不计算、复制、导出或发送任何相关内容。
+- `charts.set.heSchoolHint` · **English:** A school is a ready-made set of conventions in the chart-data pack you use: where the day begins and whether one of the 72 names is dated. Any option you set below overrides it. · **简体中文:** 流派是所用资料包中一套现成的约定：一日从何时起算，以及是否对应七十二名中的一个。下面任何你设定的选项都会覆盖它。
+- `charts.set.heDayBegins` · **English:** The day begins at · **简体中文:** 一日起算于
+- `charts.set.heDayBeginsHint` · **English:** The calendar day (midnight) takes the Hebrew date of the civil day and reads no time or place. Sunset moves the date on at sunset at the birth place, so it needs the time and the place of birth; where the Sun does not set, the chart says so and does not use midnight instead. An export that may not carry the birth place leaves the date out. · **简体中文:** 公历日（午夜）：采用公历日的希伯来历日期，不读取时间和地点。日落：日期在出生地日落时进一日，所以需要出生时间和出生地点；当天没有日落时，这张盘会说明，而不会改用午夜。不能带出出生地点的导出会略去此日期。
+- `charts.set.he.midnight` · **English:** The calendar day (midnight) · **简体中文:** 公历日（午夜）
+- `charts.set.he.sunset` · **English:** Sunset at the birth place · **简体中文:** 出生地的日落
+- `charts.set.heAngelDating` · **English:** Dating of the 72 names · **简体中文:** 七十二名的对应方式
+- `charts.set.heAngelDatingHint` · **English:** Names one of the 72 names for the date of birth from the Sun's position at the time of birth. The only dating offered is the one the pack in use declares: it is that pack's own reading, not the rule of one tradition. It needs the time of birth, unless the name is the same for the whole day. · **简体中文:** 按出生时刻太阳的位置，为出生日期对应七十二名中的一个。唯一提供的对应方式是所用资料包所声明的那一种：它是该资料包自己的读法，不是某一传统的规则。它需要出生时间，除非整天的名都相同。
+- `charts.set.he.none` · **English:** None · **简体中文:** 不对应
+- `charts.set.he.quinaries` · **English:** Quinaries (the pack's reading) · **简体中文:** 五度格（本资料包的读法）
+- `charts.he.date` · **English:** Hebrew date · **简体中文:** 希伯来历日期
+- `charts.he.omer` · **English:** Omer count · **简体中文:** 俄梅珥计数
+- `charts.he.angel` · **English:** The 72 names · **简体中文:** 七十二名
+- `charts.he.year` · **English:** Year · **简体中文:** 年
+- `charts.he.month` · **English:** Month · **简体中文:** 月
+- `charts.he.day` · **English:** Day · **简体中文:** 日
+- `charts.he.yearType` · **English:** Year type · **简体中文:** 年型
+- `charts.he.leap` · **English:** Leap year (13 months) · **简体中文:** 闰年（13 个月）
+- `charts.he.common` · **English:** Common year (12 months) · **简体中文:** 平年（12 个月）
+- `charts.he.begins` · **English:** The day begins · **简体中文:** 一日起算
+- `charts.he.atMidnight` · **English:** At civil midnight (the date is that of the civil day) · **简体中文:** 自公历午夜起算（日期即公历日的日期）
+- `charts.he.atSunset` · **English:** At sunset at the birth place (the Sun's upper limb at the horizon, with refraction) · **简体中文:** 自出生地的日落起算（太阳上缘在地平线上，计入大气折射）
+- `charts.he.omerDay` · **English:** Day of the count · **简体中文:** 计数日
+- `charts.he.ofFortyNine` · **English:** {n} of 49 · **简体中文:** 第 {n} 天（共 49 天）
+- `charts.he.pairing` · **English:** Pairing · **简体中文:** 配对
+- `charts.he.omerOutside` · **English:** Not in the count (the count runs from 16 Nisan to 5 Sivan). · **简体中文:** 不在计数之内（计数自 Nisan 16 日至 Sivan 5 日）。
+- `charts.he.angelNone` · **English:** Not dated: no dating is chosen. · **简体中文:** 未对应：未选择对应方式。
+- `charts.he.angelTime` · **English:** Not named: the name changes within this civil day, so the time of birth is needed. · **简体中文:** 未对应：这一天内所对应的名有变化，需要出生时间。
+- `charts.he.angelNumber` · **English:** Number · **简体中文:** 序号
+- `charts.he.angelName` · **English:** Name · **简体中文:** 名
+- `charts.he.ofSeventyTwo` · **English:** {n} of 72 · **简体中文:** 第 {n} 名（共 72 名）
+- `charts.he.dating` · **English:** Dated by the pack's own reading: the Sun's tropical longitude at the time of birth, in arcs of 5 degrees from 0 degrees Aries. The width, the start and the order are the pack's reading, not a source's words. · **简体中文:** 按本资料包自己的读法对应：出生时刻太阳的回归黄经，自 0 度白羊座起每 5 度一格；宽度、起点和次序是本资料包的读法，不是任何典籍的原话。
+- `charts.he.withheld` · **English:** Not shown: the date turns at sunset, which depends on the birth place, and the birth place is not part of this export. · **简体中文:** 未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。
+- `charts.he.approx` · **English:** The birth time is approximate, so a date that turns at sunset, or a name dated by the Sun's position, may be wrong. · **简体中文:** 出生时间只是大约的，所以以日落起算的日期，或按太阳位置对应的名，可能不准。
+- `composer.varDesc.hebrew.date` · **English:** The Hebrew date of the birth date (year, month, day, whether the year is a leap year) and where the day begins. · **简体中文:** 出生日期的希伯来历日期（年、月、日、该年是否闰年），及一日从何时起算。
+- `composer.varDesc.hebrew.omer` · **English:** The day of the Omer count, 1 to 49, with the pairing of that day, or that the date is outside the count. · **简体中文:** 俄梅珥计数的第几天（1 至 49）及当天的配对，或说明此日期不在计数之内。
+- `composer.varDesc.hebrew.angel` · **English:** One of the 72 names for the birth by the dating chosen in the chart settings, or the reason there is none. · **简体中文:** 按排盘设置中所选的对应方式，为出生对应七十二名中的一个，或说明为何没有。
+- `composer.varDesc.hebrew.footer` · **English:** The line that says the chart is a calculation, not an interpretation. · **简体中文:** 说明这张盘是计算结果、不是解读的那一行。
+
+#### What to look at
+
+- Questions 1 to 10 above; the three headings first, since the copied Markdown uses the same words.
+- No string here gives a date, a count or a name a meaning: the page says what is counted and names parts only (P2). The pairing and the name are shown as names, with no gloss.
+- The names of the months, the sefirot and the 72 are not translated here (questions 1 to 6 of the section above).
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+`corepack pnpm i18n:zh-tw` converted the new strings and no override was added: OpenCC wrote 曆 (calendar) in 希伯來曆日期 and 閏年 for 闰年 itself, and the headings equal those of the core's own zh-TW text. A native reader is asked to confirm the converted Settings and reason sentences too.

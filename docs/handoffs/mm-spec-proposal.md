@@ -19,6 +19,7 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | **R-0** | E1 (SPEC row, numbering note, README bullet), E8 (adapter list), E9 (the Settings switch) | **applied 2026-11-25** on the owner's authorisation (`spec-edit-log.md`) | MM.0 |
 | **R-3a** | E3 (a section for `mesoamerican`), E4a (its pack files and schools), E4b (the 12.8 error list gains `OPTION_INVALID`) | **applied 2026-11-25** on the owner's authorisation (`spec-edit-log.md`) | MM.3a |
 | **R-3a2** | E3 (one amendment of the 12.9 payload: the `labels` key the build needed) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3a (does not block it) |
+| **R-3b2** | E3 (one amendment of the 12.10 payload: the `labels` key, and the `place_withheld` shape of `date` and `omer`) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3b (does not block it) |
 | **R-3b** | E3 (a section for `hebrew`), E4 (its pack files and schools); names the new code `SUNSET_UNAVAILABLE` | **drafted 2026-11-24, below** | MM.3b |
 | **R-4b** | E3a (12.4: lots, aspect patterns, declination parallels), E3b (12.4: fixed stars), E4a (pack files `lots.yaml`, `patterns.yaml`), E4b (`fixed-stars.yaml`); E3b and E4b can be struck together; no new code | **drafted 2026-11-24, below** | MM.4b |
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
@@ -578,3 +579,38 @@ Applied after R-0 and R-3a by `docs/handoffs/mm-apply-rounds.py` (see `mm-status
 ### Authorisation
 
 "Round R-3a2 of docs/handoffs/mm-spec-proposal.md: E3, applied exactly as drafted."
+
+## Round R-3b2
+
+An amendment to the applied round R-3b, drafted 2026-11-25 by the MM.3b build. **The build did not wait for it.** It records two differences between SPEC 12.10 as applied and the code.
+
+1. **`labels`.** Same reason as R-3a2: `render(payload, locale)` has no pack, so the names a render needs travel in the payload (the Hebrew month names by key, the Omer pairing names, the angel's root, ending and Agrippa spelling). It is a seventh key after `pack`; the six keys of 12.10 are an exact prefix and a test pins that. Names only, no meaning.
+2. **The shape of a withheld part.** 12.10 says that with `day_begins: sunset` and no place gate, `date` and `omer` "are omitted and the chart says so, never replaced by the `midnight` date", but not what the payload holds. The build stores `{ reason: 'place_withheld' }` in place of each, and does not compute the sunset at all in that case, so that `SUNSET_UNAVAILABLE` cannot leak a latitude. The render says "Not shown: the date turns at sunset, which depends on the birth place, and the birth place is not part of this export".
+
+| Edit | Where | What |
+|---|---|---|
+| E3 | SPEC 12.10, the "Payload" bullet | the end of the bullet: the withheld shape and the seventh key |
+
+### E3. SPEC 12.10: the payload
+
+**Where:** 12.10, the bullet "Payload (keys in this order): `date` ...", its last clause.
+
+**Old:**
+
+````text
+and, when an angel was dated, the ephemeris backend and its version), `options` and `pack` (`{ id@version, hash, school }`).
+````
+
+**New:**
+
+````text
+and, when an angel was dated, the ephemeris backend and its version), `options` and `pack` (`{ id@version, hash, school }`), and last `labels` (the names, by pack key, of the months, the Omer pairing and the angel that the payload uses, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning). Where the egress rules below withhold the birth place, `date` and `omer` are each `{ reason: 'place_withheld' }` and nothing is computed from the place.
+````
+
+### Validated on a copy
+
+Applied after R-0, R-3a and R-3b by `docs/handoffs/mm-apply-rounds.py` (see `mm-status.md`): the old string occurs exactly once; the validator and the P2 scan are run by the script.
+
+### Authorisation
+
+"Round R-3b2 of docs/handoffs/mm-spec-proposal.md: E3, applied exactly as drafted."
