@@ -2167,11 +2167,11 @@ Written by the web writer of slice MM.4a. The Timing panel (Western tab) and the
 | Solar return / Lunar return / Planetary return | 太阳回归 / 月亮回归 / 行星回归 | 太陽回歸 / 月亮回歸 / 行星回歸 |
 | Secondary progression | 次限推运 | 次限推運 |
 | Solar arc | 太阳弧 | 太陽弧 |
-| Profection | 小限 | 小限 |
+| Profection | 西方小限 | 西方小限 |
 | Rulership set (the ruler of each sign) | 守护星体系 | 守護星體系 |
 | Year length | 年长（设置里：推运年长） | 年長 |
-| Geocentric crossings | 地心黄经交点 | 地心黃經交點 |
-| Crossing number (the n-th listed crossing) | 交点序号 | 交點序號 |
+| Geocentric crossings | 地心黄经重合点 | 地心黃經重合點 |
+| Crossing number (the n-th listed crossing) | 重合点序号 | 重合點序號 |
 | Compute | 计算 | 計算 |
 | True arc / Naibod arc | 真弧 / Naibod 弧 | 真弧 / Naibod 弧 |
 
@@ -2197,8 +2197,8 @@ Written by the web writer of slice MM.4a. The Timing panel (Western tab) and the
 
 1. **Title of the panel.** 时间推算 ("timing calculation") was chosen because 预测 (forecast) and 择时 (election) say more than the panel does. Is 时间推算 clear, or is 时序推算 / 周期推算 better?
 2. **回归 for "return".** 太阳回归 / 月亮回归 / 行星回归: is 回归 the usual word in Chinese astrology writing for the solar return (as opposed to 返照), and is 行星回归 understood as "a planet returns to its own natal longitude"?
-3. **推运 and 小限.** 次限推运 for "secondary progression" and 小限 for "profection" (the same word the 紫微 section already uses for a different method, 小限 as an age period, see `learn.zw.layer.*`). Does the shared word 小限 confuse a reader of both tabs? Is 流年星座 / 年度小限 clearer for the Western one?
-4. **交点 for "crossing".** In 地心黄经交点 and 交点序号, 交点 is the point where a planet's longitude meets the natal longitude. 交点 is also the word for the lunar nodes (月交点). Is there a clearer word (相遇点, 经过点)?
+3. **推运 and 西方小限.** 次限推运 for "secondary progression". The first draft used 小限 for "profection", the same word the 紫微 section uses for a different method (小限 as an age period, see `learn.zw.layer.*`). On 2026-11-26 the owner chose to disambiguate it: the Western technique is now 西方小限 (a draft of mine). Is 西方小限 clear, or is 流年星座 / 年度小限 better?
+4. **重合点 for "crossing".** The first draft said 交点 (地心黄经交点, 交点序号), which is also the word for the lunar nodes (月交点). On 2026-11-26 the owner chose to disambiguate it: it is now 重合点 (地心黄经重合点, 重合点序号), a draft of mine, not a native reader's word (交会点 was tried first and fails the P2 lint, which matches 会). Is 重合点 clear, or is 相遇点 / 经过点 better?
 5. **"Not widened".** The sentence for `return_not_found` says the search is not widened to another year (搜索范围不扩大到别的年份). Is it plain, and does it avoid reading as a suggestion?
 6. **Chinese lint.** The sentences avoid 会, a word on the P2 lint's list: a refusal is written 不用 or 不扩大, never 不会. Do they still read naturally?
 

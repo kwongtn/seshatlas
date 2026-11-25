@@ -367,7 +367,7 @@ describe('the Western timing group of the Charts form', () => {
     await userEvent.setup({ delay: null }).click(sw);
     expect(r.getByRole('combobox', { name: '太阳弧' })).toBeInTheDocument();
     expect(r.getByRole('combobox', { name: '推运年长' })).toBeInTheDocument();
-    expect(r.getByRole('combobox', { name: '小限守护星体系' })).toBeInTheDocument();
+    expect(r.getByRole('combobox', { name: '西方小限守护星体系' })).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
   });
 });

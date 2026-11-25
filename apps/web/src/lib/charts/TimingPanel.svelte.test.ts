@@ -515,7 +515,7 @@ describe('the words', () => {
     await user.selectOptions(within(panel()).getByLabelText('技法'), 'profection');
     await user.type(within(panel()).getByLabelText('目标'), '2026');
     await user.click(within(panel()).getByRole('button', { name: '计算' }));
-    await within(panel()).findByRole('heading', { name: '小限：目标 2026' });
+    await within(panel()).findByRole('heading', { name: '西方小限：目标 2026' });
     expect(within(answer()).getByText('守护星体系：传统守护星')).toBeInTheDocument();
     expect(within(answer()).getByText('守护星：月亮')).toBeInTheDocument();
     expect(await axeViolations(panel())).toEqual([]);

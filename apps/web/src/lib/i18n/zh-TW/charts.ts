@@ -376,7 +376,7 @@ export default {
   'charts.set.westernTiming': '西方時間推算',
   'charts.set.wtEnabled': '在西方標籤頁顯示時間推算面板',
   'charts.set.wtEnabledHint':
-    '在西方標籤頁增加一個「時間推算」面板：為在那裡輸入的年份或日期算出回歸、推運、太陽弧或小限。只在按下「計算」時才算，只顯示在頁面上：不儲存、不複製、不匯出、不傳送。關閉時一切照舊：不顯示面板，也不計算任何內容。',
+    '在西方標籤頁增加一個「時間推算」面板：為在那裡輸入的年份或日期算出回歸、推運、太陽弧或西方小限。只在按下「計算」時才算，只顯示在頁面上：不儲存、不複製、不匯出、不傳送。關閉時一切照舊：不顯示面板，也不計算任何內容。',
   'charts.set.wtUnset': '未設定（用預設）',
   'charts.set.wtSolarArc': '太陽弧',
   'charts.set.wtSolarArcHint':
@@ -386,9 +386,9 @@ export default {
   'charts.set.wtYearLength': '推運年長',
   'charts.set.wtYearLengthHint':
     '次限推運和 Naibod 弧裡，出生後一日所對應的一年的長度。所用資料包列出它擁有的各行；所選行的來源顯示在這裡。',
-  'charts.set.wtRulers': '小限守護星體系',
+  'charts.set.wtRulers': '西方小限守護星體系',
   'charts.set.wtRulersHint':
-    '小限中每個星座所標示的守護星。所用資料包列出它擁有的各體系；所選體系的來源顯示在這裡。',
+    '西方小限中每個星座所標示的守護星。所用資料包列出它擁有的各體系；所選體系的來源顯示在這裡。',
   'charts.set.bazi': '八字',
   'charts.set.yunMethod': '起運的演算法',
   'charts.set.yunMethodHint':
@@ -788,14 +788,14 @@ export default {
   'charts.he.approx': '出生時間只是大約的，所以以日落起算的日期，或按太陽位置對應的名，可能不準。',
   'charts.timing.title': '時間推算',
   'charts.timing.lead':
-    '由出生資料為在此輸入的年份或日期推算回歸、推運、太陽弧或小限。只在按下「計算」時才算，只顯示在本頁，不儲存、不複製、不匯出、不傳送。',
+    '由出生資料為在此輸入的年份或日期推算回歸、推運、太陽弧或西方小限。只在按下「計算」時才算，只顯示在本頁，不儲存、不複製、不匯出、不傳送。',
   'charts.timing.technique': '技法',
   'charts.timing.technique.solar-return': '太陽回歸',
   'charts.timing.technique.lunar-return': '月亮回歸',
   'charts.timing.technique.planetary-return': '行星回歸',
   'charts.timing.technique.secondary-progression': '次限推運',
   'charts.timing.technique.solar-arc': '太陽弧',
-  'charts.timing.technique.profection': '小限',
+  'charts.timing.technique.profection': '西方小限',
   'charts.timing.body': '天體',
   'charts.timing.bodyChoose': '選擇天體',
   'charts.timing.bodyRequired': '行星回歸需要選擇一個天體。',
@@ -807,21 +807,21 @@ export default {
   'charts.timing.lon': '經度',
   'charts.timing.placePair': '緯度和經度須同時填寫，或都不填。',
   'charts.timing.placeRange': '緯度取 -90 至 90，經度取 -180 至 180。',
-  'charts.timing.pass': '交點序號',
-  'charts.timing.passHint': '1 至 {count}。留空則取最接近目標的那次交點。',
+  'charts.timing.pass': '重合點序號',
+  'charts.timing.passHint': '1 至 {count}。留空則取最接近目標的那次重合點。',
   'charts.timing.passInvalid': '請填 1 至 {count} 的整數。',
   'charts.timing.compute': '計算',
   'charts.timing.working': '正在推算時間盤……',
   'charts.timing.failed': '無法算出這張時間推算盤。',
   'charts.timing.done': '已算出：{technique}，目標 {target}。',
   'charts.timing.reason':
-    '{reason, select, birth_missing {沒有記錄出生資料。補上出生日期和時間（精確或大約），才能推算。} birth_time_unknown {出生時間未知。補上出生時間（精確或大約）；Seshatlas 從不猜測時間。} longitude_missing {宮位和軸點需要一個地點。出生沒有地點：補上帶座標的出生地，或在上面填緯度和經度。} date_out_of_range {日期超出 1000 至 3000 年，或目標早於出生。請檢查目標和出生資料。} option_invalid {有一項取值無效：目標應為年份（如 2026）或日期（如 2026-06-15），排盤設定和時間推算設定須指向所用資料包裡的行。請檢查。} ephemeris_unavailable {這張時間推算盤需要瑞士星曆，而本伺服器沒有執行它。Seshatlas 不用另一種盤冒充同名的盤：請在排盤設定裡檢視星曆狀態。} chart_data_invalid {所用的星盤資料包無效。請到「設定 · 資料包」選另一個。} target_required {沒有輸入目標。請填一個年份或日期：沒有預設值。} target_moon {月亮回歸需要日期，不能只填年份，因為一年有大約十三次回歸。} return_not_found {在所填的日曆年內（按出生地時區）沒有找到該黃經的交點。搜尋範圍不擴大到別的年份。} other {這張時間推算盤無法計算。}}',
+    '{reason, select, birth_missing {沒有記錄出生資料。補上出生日期和時間（精確或大約），才能推算。} birth_time_unknown {出生時間未知。補上出生時間（精確或大約）；Seshatlas 從不猜測時間。} longitude_missing {宮位和軸點需要一個地點。出生沒有地點：補上帶座標的出生地，或在上面填緯度和經度。} date_out_of_range {日期超出 1000 至 3000 年，或目標早於出生。請檢查目標和出生資料。} option_invalid {有一項取值無效：目標應為年份（如 2026）或日期（如 2026-06-15），排盤設定和時間推算設定須指向所用資料包裡的行。請檢查。} ephemeris_unavailable {這張時間推算盤需要瑞士星曆，而本伺服器沒有執行它。Seshatlas 不用另一種盤冒充同名的盤：請在排盤設定裡檢視星曆狀態。} chart_data_invalid {所用的星盤資料包無效。請到「設定 · 資料包」選另一個。} target_required {沒有輸入目標。請填一個年份或日期：沒有預設值。} target_moon {月亮回歸需要日期，不能只填年份，因為一年有大約十三次回歸。} return_not_found {在所填的日曆年內（按出生地時區）沒有找到該黃經的重合點。搜尋範圍不擴大到別的年份。} other {這張時間推算盤無法計算。}}',
   'charts.timing.heading': '{technique}：目標 {target}',
   'charts.timing.headingMoment': '{technique}：目標 {target}，時刻 {moment}',
   'charts.timing.placeLine':
     '地點：緯度 {lat}，經度 {lon}（{source, select, typed {所輸入的地點} other {出生地}}）',
-  'charts.timing.bodyLine': '天體：{name}（地心黃經交點）',
-  'charts.timing.passes': '該日曆年內的交點',
+  'charts.timing.bodyLine': '天體：{name}（地心黃經重合點）',
+  'charts.timing.passes': '該日曆年內的重合點',
   'charts.timing.passLine':
     '第 {n} 次：{moment}，{direction, select, retrograde {逆行} other {順行}}{chosen, select, yes {（所選）} other {}}',
   'charts.timing.yearLength': '年長：{name}',

@@ -15,7 +15,7 @@ const TECHNIQUE: Readonly<Record<TimingTechnique, Term>> = {
   'planetary-return': ['行星回归', '行星回歸', 'Planetary return'],
   'secondary-progression': ['次限推运', '次限推運', 'Secondary progression'],
   'solar-arc': ['太阳弧', '太陽弧', 'Solar arc'],
-  profection: ['小限', '小限', 'Profection'],
+  profection: ['西方小限', '西方小限', 'Profection'],
 };
 
 const T = {
@@ -27,7 +27,7 @@ const T = {
   birthPlace: ['出生地', '出生地', 'birth place'],
   typedPlace: ['所输入的地点', '所輸入的地點', 'typed place'],
   body: ['天体', '天體', 'Body'],
-  geocentric: ['地心黄经交点', '地心黃經交點', 'geocentric crossings'],
+  geocentric: ['地心黄经重合点', '地心黃經重合點', 'geocentric crossings'],
   pass: ['第 {n} 次', '第 {n} 次', 'Pass {n}'],
   chosen: ['所选', '所選', 'chosen'],
   direct: ['顺行', '順行', 'direct'],
