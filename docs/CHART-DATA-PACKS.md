@@ -365,6 +365,58 @@ data:
   - ./patterns.yaml
 ```
 
+## Western chart: timing (rulerships and year lengths)
+
+The same built-in pack `western-astrology` gains two more files for the Western timing view (SPEC sections 12.8 and 12.11, MM.4a): `rulerships.yaml` and
+`year-lengths.yaml`. The view is computed only when the person asks for it (it is never saved, copied or sent anywhere), and it is **off until the person turns it
+on** in Settings > Charts. The pack's version stays 1.0.0. The two tables are read only by that view: they are not part of the hash of the old data and not part
+of the Western chart's cache key, so a Western chart is byte for byte what it was. A pack may give either file or both; a file it leaves out keeps the built-in
+rows, and a file it gives replaces the built-in rows of that table whole. Names only: nothing here says what a ruler or a year length means, and every row should
+carry a `source` note (one line, 600 characters at most) that says where it comes from.
+
+| File | Top key | Entry |
+|---|---|---|
+| `rulerships.yaml` | `rulerships` | `{ id, default?, names, source, rulers }`: `rulers` maps **each of the twelve sign ids** (`aries`, `taurus`, `gemini`, `cancer`, `leo`, `virgo`, `libra`, `scorpio`, `sagittarius`, `capricorn`, `aquarius`, `pisces`), and no other key, to a planet id of the pack's `bodies.yaml` (`sun` to `pluto`: a pack cannot add a body). The person picks one set for the annual profection (`profection_rulers`); the set marked `default: true` is used otherwise. The built-in sets are `traditional` (the default) and `modern`, which gives Uranus, Neptune and Pluto the signs of Saturn, Jupiter and Mars |
+| `year-lengths.yaml` | `year_lengths` | `{ id, default?, names, days, source }`: `days` is a number from 300 to 400, the days of the ephemeris that one year of life stands for in a secondary progression and in the Naibod solar arc. The person picks one row (`progression_year_length`); the row marked `default: true` is used otherwise. The built-in rows are `tropical` (365.2422, the default) and `julian` (365.25) and no others |
+
+An `id` is a plain id (`a` to `z`, digits, `-` and `_`, starting with a letter, at most 32 characters); ids are unique within a table; at most one row of a table is the
+default (when none is marked, the first row is used, as for the orb presets); at most 64 rows per table. A name is one plain line (no line break, no control character,
+no `|`). Limits: the built-in year length of 365.2422 days equals the constant the progression code uses (a test holds the two equal), and a heliocentric return is not
+offered, whatever a pack says.
+
+```yaml
+# example-pack: western-timing / rulerships.yaml
+# A pack that offers one rulership set, the traditional assignments under its own name; it replaces the two built-in sets.
+rulerships:
+  - id: my-rulers
+    default: true
+    names: { en: "My rulers" }
+    source: "Example only."
+    rulers: { aries: mars, taurus: venus, gemini: mercury, cancer: moon, leo: sun, virgo: mercury, libra: venus, scorpio: mars, sagittarius: jupiter, capricorn: saturn, aquarius: saturn, pisces: jupiter }
+```
+
+```yaml
+# example-pack: western-timing / year-lengths.yaml
+# A pack that gives its own two year lengths; they replace the two built-in rows.
+year_lengths:
+  - { id: tropical, default: true, days: 365.2422, names: { en: "Tropical year" }, source: "Example only." }
+  - { id: calendar, days: 365, names: { en: "Calendar year" }, source: "Example only." }
+```
+
+```yaml
+# example-pack: western-timing / method.yaml
+schema: seshatlas/method/v1
+id: my-western-timing
+version: 1.0.0
+name: { en: "My Western timing tables" }
+license: { spdx: "CC0-1.0" }
+adapter: western-astrology
+input_kind: chart
+data:
+  - ./rulerships.yaml
+  - ./year-lengths.yaml
+```
+
 ## Checking a pack
 
 `seshatctl pack validate <folder>` (or installing it in Settings) reads the files. It **refuses** a pack with: an unknown key in a rule or convention, a label
@@ -386,6 +438,11 @@ names a lot the pack lacks (or two defaults), a sect rule the code cannot decide
 have, a pattern that hides one that is not smaller (so no two patterns hide each other in a circle), more than 5 slots, a cluster that is not `by: sign`, a
 `parallels` orb outside 0 to 30 degrees or a body it lacks, a table of more than 64 rows, a name or note that is not one plain line, a reserved key and an id that is
 not a plain id. The loader checks every table when the pack is installed; a chart reads a block's table only while its switch is on.
+
+The same Western pack is also refused, for the timing files, for a rulership set that lacks one of the twelve signs or has a thirteenth key, a ruler that is not
+a planet (`sun` to `pluto`) of the pack's own bodies, a `days` that is not a finite number from 300 to 400, a second default, a repeated id, a table of more than 64
+rows, an id that is not a plain id, a name or note that is not one plain line, and a reserved key. The loader checks both tables when the pack is installed; the
+timing view reads them only when it is asked for.
 
 What it cannot check: whether a table is right. The `source` note is for that; say where a table comes from.
 

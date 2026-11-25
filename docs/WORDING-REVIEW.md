@@ -2127,3 +2127,81 @@ Written by the glyph web writer. The credit line under the Tzolk'in table puts t
 #### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 
 `corepack pnpm i18n:zh-tw` converted the new strings and no override was added. The hint is worded with 下 (not 里) so OpenCC does not leave 里 for 裡: 你自己的圖集放在資料目錄下、名為 glyph-sets 的資料夾中. 內建圖集 is OpenCC's word for 内置图集.
+
+## MM.4a (Western timing): the names of the two rulership sets and the two year lengths, for a native reader (slice MM.4a, core and pack part, 2026-11-25)
+
+The built-in pack `packages/packs/methods/western-astrology/` (files `rulerships.yaml` and `year-lengths.yaml`) carries a name in English, zh-CN and zh-TW for each of its four new rows. The zh names below are **drafts written with the pack**; nobody has read them, and zh-TW was written beside zh-CN by hand, not generated. This section lists them and **settles none of the questions**. The pack stores names only: no meaning of any ruler, set or year length. The user-interface strings of the timing view come with the web part of the slice and are listed in a later section.
+
+### Questions for a native reader
+
+1. **Rulership set.** The pack's word is "rulers" (the planet that rules a sign, one planet for each of the twelve signs); the draft zh word is 守护星 (zh-CN) and 守護星 (zh-TW). Is 守护星 the usual word for the planet of a sign in the sense of its domicile (the English "domicile ruler" or "dispositor"), or is another word (主星, 主宰星, 守护行星) the more usual one? It must read as the name of a table, not as a statement that a planet protects anyone.
+2. **Traditional and modern.** The two sets are named 传统守护星 / 傳統守護星 ("Traditional rulers (domicile)": Saturn, Jupiter and Mars rule Aquarius, Pisces and Scorpio) and 现代守护星 / 現代守護星 ("Modern rulers (Uranus, Neptune and Pluto added)": Uranus, Neptune and Pluto take those three signs). The English names carry a bracket that the draft zh names leave out. Should the zh names keep a bracket (传统守护星（本垣）?), and is 本垣 (domicile) a term a reader of the tab knows?
+3. **The year lengths.** The two rows are named "Tropical year (365.2422 days)" and "Julian year (365.25 days)"; the draft zh names are 回归年（365.2422 日）and 儒略年（365.25 日）(zh-TW 回歸年, 儒略年). Are 回归年 (the tropical year, equinox to equinox) and 儒略年 the usual words, and is 日 or 天 the better unit word in a name that sits in a drop-down list?
+4. **"a day for a year".** The option that picks a year length is described, in English, as the length that one year of life stands for in a secondary progression. How is that said plainly in Chinese without the words 推运 or 预测? (The pack's P2 rule: a calculation, never a forecast.)
+5. **Wording that says what a row rests on** is not in the names. The `source` notes are in English only; the note of `modern` says that the origin of the set was not traced, and the note of `julian` says that no source read says a progression uses it. The app does not call either row "the right one".
+
+### The names, as stored
+
+| Table | Id | English | zh-CN (draft) | zh-TW (draft) |
+|---|---|---|---|---|
+| rulerships | `traditional` (default) | Traditional rulers (domicile) | 传统守护星 | 傳統守護星 |
+| rulerships | `modern` | Modern rulers (Uranus, Neptune and Pluto added) | 现代守护星 | 現代守護星 |
+| year-lengths | `tropical` (default) | Tropical year (365.2422 days) | 回归年（365.2422 日） | 回歸年（365.2422 日） |
+| year-lengths | `julian` | Julian year (365.25 days) | 儒略年（365.25 日） | 儒略年（365.25 日） |
+
+#### What to look at
+
+- Questions 1 to 4 above; the four names first, since the Settings drop-downs, the timing view and its copied text use the same words.
+- No name gives a ruler, a set or a year length a meaning: the pack stores names and numbers only (P2).
+
+## MM.4a (Western timing): the interface strings of the Timing panel and its settings, for a native reader (web part, 2026-11-25)
+
+Written by the web writer of slice MM.4a. The Timing panel (Western tab) and the "Western timing" group of the Charts settings use the strings below. The result of a calculation is written in the chart language (the same words as the Markdown the core renders); the form, the typed states and the settings follow the interface language. The zh-CN words are **drafts**; nobody has read them. This section settles none of the questions. The pack's own names (the two rulership sets, the two year lengths) are in the section above.
+
+### Terms used (core and web use the same word)
+
+| English | zh-CN (draft) | zh-TW (generated) |
+|---|---|---|
+| Timing (the panel's title) | 时间推算 | 時間推算 |
+| Technique | 技法 | 技法 |
+| Solar return / Lunar return / Planetary return | 太阳回归 / 月亮回归 / 行星回归 | 太陽回歸 / 月亮回歸 / 行星回歸 |
+| Secondary progression | 次限推运 | 次限推運 |
+| Solar arc | 太阳弧 | 太陽弧 |
+| Profection | 小限 | 小限 |
+| Rulership set (the ruler of each sign) | 守护星体系 | 守護星體系 |
+| Year length | 年长（设置里：推运年长） | 年長 |
+| Geocentric crossings | 地心黄经交点 | 地心黃經交點 |
+| Crossing number (the n-th listed crossing) | 交点序号 | 交點序號 |
+| Compute | 计算 | 計算 |
+| True arc / Naibod arc | 真弧 / Naibod 弧 | 真弧 / Naibod 弧 |
+
+### The strings (interface and typed states)
+
+- `charts.timing.lead` · **English:** A return, a progression, a solar arc or a profection, calculated from the birth data for a year or a date typed here. It is computed only when Compute is pressed, shown on this page alone, and never saved, copied, exported or sent. · **简体中文:** 由出生数据为在此输入的年份或日期推算回归、推运、太阳弧或小限。只在按下“计算”时才算，只显示在本页，不保存、不复制、不导出、不发送。
+- `charts.timing.targetHint` · **English:** A year (2026) or a date (2026-06-15). The Moon needs a date. There is no default. · **简体中文:** 填年份（2026）或日期（2026-06-15）。月亮需要日期。没有默认值。
+- `charts.timing.placeHint` · **English:** Decimal degrees, north and east positive. Leave both blank for the birth place. · **简体中文:** 十进制度数，北纬、东经为正。两栏都留空则用出生地。
+- `charts.timing.reason` (one sentence for each typed state):
+  - `target_required` · **English:** No target was typed. Type a year or a date: there is no default. · **简体中文:** 没有输入目标。请填一个年份或日期：没有默认值。
+  - `target_moon` (a lunar return typed with a year) · **English:** The lunar return needs a date, not a year, because a year holds about thirteen returns. · **简体中文:** 月亮回归需要日期，不能只填年份，因为一年有大约十三次回归。
+  - `return_not_found` · **English:** No crossing of that longitude was found in the calendar year typed, in the birth zone. The search is not widened to another year. · **简体中文:** 在所填的日历年内（按出生地时区）没有找到该黄经的交点。搜索范围不扩大到别的年份。
+  - `longitude_missing` · **English:** Houses and angles need a place. The birth has none: add the birth place with its coordinates, or type a latitude and a longitude above. · **简体中文:** 宫位和轴点需要一个地点。出生没有地点：补上带坐标的出生地，或在上面填纬度和经度。
+  - `date_out_of_range` · **English:** A date is outside the years 1000 to 3000, or the target is earlier than the birth. Check the target and the birth data. · **简体中文:** 日期超出 1000 至 3000 年，或目标早于出生。请检查目标和出生数据。
+  - `option_invalid` · **English:** A value is not valid: the target is a year such as 2026 or a date such as 2026-06-15, and the chart settings and the timing settings name rows of the pack in use. Check them. · **简体中文:** 有一项取值无效：目标应为年份（如 2026）或日期（如 2026-06-15），排盘设置和时间推算设置须指向所用资料包里的行。请检查。
+  - `ephemeris_unavailable` · **English:** This timing chart needs the Swiss Ephemeris, which is not running on this server. Seshatlas does not draw a different chart under the same name: see the ephemeris status in the chart settings. · **简体中文:** 这张时间推算盘需要瑞士星历，而本服务器没有运行它。Seshatlas 不用另一种盘冒充同名的盘：请在排盘设置里查看星历状态。
+  - the sentences for `birth_missing`, `birth_time_unknown`, `chart_data_invalid` and `other` follow the chart tabs' own wording.
+- The lines of an answer (chart language): `charts.timing.passLine` · **English:** Crossing {n}: {moment}, retrograde (chosen) · **简体中文:** 第 {n} 次：{moment}，逆行（所选）; `charts.timing.arc` · **English:** Arc: {degrees}° (true: the progressed Sun minus the natal Sun) · **简体中文:** 弧：{degrees}°（真弧：推运太阳减本命太阳）; `charts.timing.age` · **English:** Age (completed birthdays): {age} · **简体中文:** 已满的生日数：{age}; `charts.timing.castAt` · **English:** The chart is cast for the moment above at the place. · **简体中文:** 星盘为上述时刻在该地点所起。
+- The table captions of an answer: `charts.timing.bodies` · **English:** Planets of this chart · **简体中文:** 本盘的天体; `charts.timing.aspects` · **English:** Aspects in this chart · **简体中文:** 本盘的相位 (a return chart is not a natal chart, so the natal captions are not reused).
+- The settings: `charts.set.westernTiming` · **English:** Western timing · **简体中文:** 西方时间推算; `charts.set.wtEnabled` · **English:** Show the timing panel on the Western tab · **简体中文:** 在西方标签页显示时间推算面板; `charts.set.wtEnabledHint` and the hints of the three choices (`wtSolarArc`, `wtYearLength`, `wtRulers`) are in `apps/web/src/lib/i18n/{en,zh-CN}/charts.ts`.
+
+### Questions for a native reader
+
+1. **Title of the panel.** 时间推算 ("timing calculation") was chosen because 预测 (forecast) and 择时 (election) say more than the panel does. Is 时间推算 clear, or is 时序推算 / 周期推算 better?
+2. **回归 for "return".** 太阳回归 / 月亮回归 / 行星回归: is 回归 the usual word in Chinese astrology writing for the solar return (as opposed to 返照), and is 行星回归 understood as "a planet returns to its own natal longitude"?
+3. **推运 and 小限.** 次限推运 for "secondary progression" and 小限 for "profection" (the same word the 紫微 section already uses for a different method, 小限 as an age period, see `learn.zw.layer.*`). Does the shared word 小限 confuse a reader of both tabs? Is 流年星座 / 年度小限 clearer for the Western one?
+4. **交点 for "crossing".** In 地心黄经交点 and 交点序号, 交点 is the point where a planet's longitude meets the natal longitude. 交点 is also the word for the lunar nodes (月交点). Is there a clearer word (相遇点, 经过点)?
+5. **"Not widened".** The sentence for `return_not_found` says the search is not widened to another year (搜索范围不扩大到别的年份). Is it plain, and does it avoid reading as a suggestion?
+6. **Chinese lint.** The sentences avoid 会, a word on the P2 lint's list: a refusal is written 不用 or 不扩大, never 不会. Do they still read naturally?
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+`corepack pnpm i18n:zh-tw` converted the new strings and no override was added.

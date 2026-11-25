@@ -10,16 +10,47 @@ Written 2026-11-24. **Read first:** the contract `docs/handoffs/mm-contracts.md`
 | MM.3a glyphs (follow-up) | **built 2026-11-25** at the owner's request: built-in public-domain day-sign glyphs, pluggable glyph sets, a local mayankin plugin (not run); `check` green but for load flakes, e2e 9 of 9, Docker smokes pass | `mm-3a-status.md` (section 10) | 0122 | R-3a3 drafted, not authorised |
 | MM.3b Hebrew date | **built 2026-11-25** (R-3b applied on the owner's authorisation), `check` green, e2e 9 of 9, Docker smokes pass | `mm-3b-status.md` (section 9) | 0120 | R-3b applied; R-3b2 (`labels`, the withheld shape) drafted, not authorised |
 | MM.4b Western extra blocks | **built 2026-11-25** without fixed stars (R-4b E3a and E4a applied on the owner's authorisation; E3b and E4b struck, still drafted), `check` green but for one load-flaky timing test, e2e 13 of 13, Docker smokes pass | `mm-4b-status.md` (section 9) | 0121 | R-4b applied (E3a, E4a) |
-| MM.4a Western timing | evidence done, round drafted | `mm-4a-status.md` | | R-4a |
-| Owner review stop (contract 4.1) | after MM.4a is built | this file will be rewritten for it | | |
+| MM.4a Western timing | **built 2026-11-25** (R-4a applied on the owner's authorisation; an on-demand view, off until switched on), `check` green but for one outline-vocabulary guard that was fixed afterwards, e2e 16 of 16, Docker smokes pass | `mm-4a-status.md` (section 10) | 0123 | R-4a applied |
+| Owner review stop (contract 4.1) | **reached 2026-11-25**: the section "For the owner review" below is the review. Nothing past MM.4a is started | this file | | |
 | MM.6, MM.5, MM.3c, MM.7 | not started; MM.6 waits for the owner's word after the review | | | |
 
-## What the owner has to do next (in this order)
-1. **Done 2026-11-25:** R-0 and R-3a were authorised by name and applied (this session, on the owner's say-so; `spec-edit-log.md`); the switch lives at `charts.<group>.enabled`; MM.3a is built. **Decide next:** R-3a2 (the `labels` key, one edit, does not block anything); the redaction over-reach of a Long Count under `pseudonymize` (`mm-3a-status.md` section 9); the zh names in `WORDING-REVIEW.md`; whether MM.3b is next (its round R-3b needs the owner's authorisation by name first, and its questions below).
-2. The other slices' questions are numbered with a recommended default each in their own status file and in their round's "Owner questions that change this text" table. They do not block MM.3a. In the order they will be needed:
-   - **R-3b**: the new code `SUNSET_UNAVAILABLE` (the contract said existing codes only; Q2), sunset versus nightfall (Q1), the angel dating (Q6: **no source states either convention**; the round words it as "the pack declares" and defaults the option to `none`; option (A) drops it entirely), the upper date bound (Q4).
-   - **R-4a**: the new codes `TARGET_REQUIRED` (named by the contract) and `RETURN_NOT_FOUND` (Q10), which pass a planetary return takes (Q1), what a typed year means (Q2).
-   - **R-4b**: `sefstars.txt` has no licence line and its third-party inputs are UNCLEAR, so the star part is a **separate edit (E3b, E4b) that can be struck alone**; also an optional star function on `EphemerisBackend` (a contract 2.3 interface question, Q2). Lots: only Fortune (two schools) and Spirit are sourced. Pattern thresholds are NOT CONFIRMED against a textbook.
+## For the owner review (contract 4.1)
+**Stopped here on purpose.** MM.6 (Human Design) and everything after it wait for your word. MM.5 (Vedic and KP) is the largest single investment (plan section 1).
+
+### What shipped (all committed on `main`, nothing pushed)
+| Slice | What a person gets | Switch | Where to look |
+|---|---|---|---|
+| MM.0 | Nothing visible: one registration list per layer, exhaustive dispatch and guards, so a new system cannot be half-added | none | ADR-0118 |
+| MM.3a Mesoamerican | A tab with the Maya Tzolk'in, Haab', Calendar Round, Long Count and the Aztec count, names only, three correlation constants; the Tzolk'in day-sign pictures (a built-in public-domain set, your own sets pluggable, a local mayankin generator that has never been run and that fetches nothing unless you ask) | `charts.mesoamerican.enabled`, off | ADR-0119, ADR-0122, `docs/GLYPH-SETS.md` |
+| MM.3b Hebrew | A tab with the Hebrew date (own arithmetic, `Intl` as the test oracle), the Omer day and an angel of the 72 by the pack's declared reading (off by default); `sunset` is place-gated | `charts.hebrew.enabled`, off | ADR-0120 |
+| MM.4b Western blocks | Three optional blocks inside the Western tab: Arabic lots (Fortune, Spirit), aspect patterns, declination parallels. **No fixed stars.** With the blocks off the chart is byte-identical | `charts.western.lots` / `patterns` / `parallels`, absent = off | ADR-0121 |
+| MM.4a Western timing | A Timing panel at the end of the Western tab: solar, lunar and planetary returns, secondary progression, solar arc, profection, for a year or date you type (no default). Computed when you press Compute; never stored, bundled, copied, exported or sent to MCP | `charts.western_timing.enabled`, off | ADR-0123 |
+
+### What each switch does and how to see it
+Settings, Charts: a group per system (Mesoamerican, Hebrew, Western timing) with its switch; Western's three blocks are three switches in the Western group. While a switch is off the system is not computed, shown or sent anywhere (stored snapshots of an off system are filtered at read). The tab strip shows only enabled systems. `docs/TRYING-IT-OUT.md` was not updated for MM (it is your manual-test narrative); the e2e specs `mm-*.spec.ts` are the executable version.
+
+### What the evidence steps found that you should know
+- **Nothing in MM names a meaning.** Every provider returns names, numbers and facts; the P2 lint runs over every render in three languages.
+- Several fixtures are **computed on more than one path, not published values** (all of MM.4a's but the USNO solar returns; MM.4b's patterns; the angel dating). The tests say so by name.
+- Sources are mostly public-domain texts (Ptolemy in Ashmand's translation, Leo, Lilly) and facts; Wikipedia only as a pointer; the Swiss Ephemeris stays under the AGPL option you allowed. The mayankin artwork is all rights reserved: nothing of it is in the repository or the image.
+- The Hebrew and Mesoamerican code is own arithmetic checked against `Intl` (3,074,324 days) and published correlation fixtures.
+
+### Decisions and amendments waiting for you
+| Item | State |
+|---|---|
+| R-3a2, R-3b2, R-3a3 (SPEC amendments: the `labels` key of 12.9 and 12.10, the glyph option) and a new small one for 12.11's `labels.rulership_set` / `labels.year_length` | drafted (the last one not yet), none authorised; each is one edit and blocks nothing |
+| R-4b fixed stars (E3b, E4b) | struck; needs a licence answer for `sefstars.txt` and an optional star function on `EphemerisBackend` |
+| The redactor turns a Long Count `12.19.7.8.10` into `[phone]` under `pseudonymize` + `keep_birth_data` | you said leave it; recorded in ADR-0119 |
+| zh wording | `docs/WORDING-REVIEW.md` lists the Maya, Hebrew, Western block and timing names for a native reader (two drafts are ambiguous: 小限 and 交点) |
+| The western pack's `license.note` | not extended with the lot and pattern sources |
+| Plan questions | the 24 plan questions are still open as written; the contract took their defaults |
+
+### Before you merge anything
+Run once on a quiet machine: `corepack pnpm check` and the full Chromium e2e (the last full runs had only load flakes that pass alone, and `m85-perf` fails its 4x-CPU frame budgets on this machine at the commit before any MM work too). Not run anywhere: Firefox, WebKit, a real phone, a screen reader.
+
+## What the owner has to do next
+1. **Done 2026-11-25:** the rounds R-0, R-3a, R-3b, R-4a and R-4b (E3a, E4a) were authorised by name and applied (`spec-edit-log.md`), and MM.0, MM.3a (with glyphs), MM.3b, MM.4b and MM.4a are built.
+2. **Decide when you have time:** the amendment rounds R-3a2, R-3b2, R-3a3 (and the small 12.11 `labels` one), the star block (R-4b E3b, E4b), the zh wording, and whether to start MM.6 (the owner review stop above). Each round's authorisation sentence is at the end of that round in `mm-spec-proposal.md`.
 
 ## Apply order
 The rounds chain: **R-0, R-3a, R-3b, R-4a, R-4b** (R-3b and R-4a anchor on lines the earlier round inserts; SPEC sections 12.9, 12.10, 12.11). Each was validated on a copy in that order: every `old` string and anchor unique, `validate_spec_blocks.py` 0 problems, P2 word scan 0 hits.
@@ -36,4 +67,4 @@ The rounds chain: **R-0, R-3a, R-3b, R-4a, R-4b** (R-3b and R-4a anchor on lines
 The consolidators checked what the collectors claimed against the actual files and proposed exact old and new text for the ones that are real; they are in section "Contract corrections" of each status file. **None is applied** (the contract is an agent-owned file; the plan is the owner's reading). Claims by collectors that the files do not contain (a Ptolemy chapter citation, a Brady title, a translator name, a royal-star list, a Lilly attribution) were dropped as phantom.
 
 ## Not verified anywhere yet
-MM.0, MM.3a, MM.3b and MM.4b are built. MM.4a is **evidence and a drafted round only**: no provider, pack, route or tab exists for them. Much of the evidence for 3a rests on Wikipedia as a pointer (facts only, no text copied) and on second-hand reads of Thompson, Tedlock and Lounsbury. The angel dating, the aspect pattern thresholds, the lots other than Fortune and Spirit, and every Western timing fixture except the USNO equinox and solstice times are not confirmed by a published value. Details and the lists of what could not be read are in each status file's "What was not verified". The helper scripts of the evidence step were scratchpad files; the fixture values are written into the status files.
+MM.0, MM.3a, MM.3b, MM.4b and MM.4a are built. Much of the evidence for 3a rests on Wikipedia as a pointer (facts only, no text copied) and on second-hand reads of Thompson, Tedlock and Lounsbury. The angel dating, the aspect pattern thresholds, the lots other than Fortune and Spirit, and every Western timing fixture except the USNO equinox and solstice times are not confirmed by a published value; the profection rule's Ascendant start and birthday change rest on a practitioner's teaching, not a read primary text. Details and the lists of what could not be read are in each status file's "What was not verified". The helper scripts of the evidence steps were scratchpad files; the fixture values are written into the status files.

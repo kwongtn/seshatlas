@@ -6,10 +6,10 @@ Written 2026-11-24 by the Sonnet consolidator of the evidence step. Two Haiku co
 | Item | State |
 |---|---|
 | Evidence step (5.6) | done 2026-11-24 |
-| Round R-4a (plan E3: a section for `western-timing`, E4) | NOT drafted, NOT authorised |
-| Build (provider, kernel extraction, route, panel, switch) | NOT started; nothing in `packages/`, `apps/`, `schemas/`, `SPEC.md`, `README.md` was edited |
-| Owner questions | 10 below (section 6), none answered |
-| MRE baseline before any extraction | 4 files, 76 tests pass (command in section 3, run 2026-11-24 19:38) |
+| Round R-4a (plan E3: a section for `western-timing`, E4) | **authorised and applied 2026-11-25** (SPEC 12.11 and the 12.8 paragraph; `spec-edit-log.md`) |
+| Build (provider, kernel extraction, route, panel, switch) | **built 2026-11-25**: section 10 below; decisions in `docs/adr/0123-mm4a-western-timing.md` |
+| Owner questions | 10 below (section 6): answered "as drafted" on 2026-11-25 (the recommended default of each, plus the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND`) |
+| MRE baseline before and after the extraction | 4 files, 76 tests pass, both times (command in section 3) |
 
 ## 2. Evidence
 Tags: **CONFIRMED (source)** read in the cited text this session; **COMPUTED ONLY (method)** produced by a script, no published value; **NOT CONFIRMED** a lead only; `OWNER?` no clear common convention.
@@ -203,3 +203,32 @@ Also: the plan says the options are "schools" and the pack has no `schools.yaml`
 **Attribution strings for the new `packages/packs/methods/western-astrology/ATTRIBUTION.md`** (the pack has none; model `bazi-default/ATTRIBUTION.md`; licence of the pack stays `CC0-1.0`):
 - `rulerships.yaml`: "The assignment of the planets to the signs is a long-standing convention (facts only). The traditional set follows Claudius Ptolemy, Tetrabiblos, translated by J. M. Ashmand (London: W. Foulsham, new edition; first published 1822; translated from the Greek paraphrase of Proclus), Book I chapter XX 'Houses of the Planets', Ashmand's numbering, [Internet Archive scan](https://archive.org/details/ptolemystetrabib00ptol), public domain; Saturn, Jupiter and Mars are also checked in William Lilly, Christian Astrology (1647). The modern set gives Uranus, Neptune and Pluto the signs of Saturn, Jupiter and Mars as in 20th-century Western practice; its origin was not traced. Nothing here interprets."
 - code and docs (not the pack): "Progressions and the solar arc follow Alan Leo, The Progressed Horoscope (London: Fowler, 1906) for the day for a year and the Naibod rate; Valentin Naboth, Enarratio elementorum astrologiae (1560) is named, not read. Equinox and solstice times used as test values: US Naval Observatory, Astronomical Applications Department. Positions: Swiss Ephemeris, (c) Astrodienst AG (AGPL option); astronomy-engine (MIT)."
+
+## 10. Build (2026-11-25)
+
+Decisions and deviations: `docs/adr/0123-mm4a-western-timing.md`. SPEC 12.11 and 12.8 (R-4a) are the text built to. The view is on-demand: never stored, bundled, copied, exported or sent to MCP; off until `charts.western_timing.enabled`.
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/western-kernel.ts` (the extracted arithmetic), `western-timing.ts` (options, target, the crossing finder `crossings`, the six techniques, payload, cache key), `western-timing-render.ts`; additive exports in `western.ts` and `western-render.ts`; the three MRE edits in `rectify/soft/western/western.ts`; the codes `TARGET_REQUIRED`, `RETURN_NOT_FOUND`; the registry entry (not a chart id); `domain/settings.ts` (group `western_timing`, `timingEnabled`); the API types and the route entry (`api/views/context.ts`, `api/routes.ts`) |
+| Pack | `rulerships.yaml` (`traditional` default, `modern`) and `year-lengths.yaml` (`tropical` default, `julian`) in `packages/packs/methods/western-astrology/` (version stays 1.0.0; a new `ATTRIBUTION.md`); `parseWesternTiming` and `DEFAULT_WESTERN_TIMING` |
+| Server | `context/charts-timing.ts` (the route), `routes.ts`, `chart-options.ts`, `chart-packs.ts`, `charts.ts` (two `REASON` rows), `packs/chart-choices.ts` (`year_lengths`, `rulership_sets`; new save codes `CHART_YEAR_LENGTH_UNKNOWN`, `CHART_RULERSHIP_UNKNOWN`) |
+| Web | `charts/TimingPanel.svelte`, `timing.ts`, `fixes.ts`, `EntityCharts.svelte` (end of the Western tab), `settings/ChartsForm.svelte` ("Western timing" group), `sw-shared.ts` (`charts/timing` never cached), `charts.timing.*` strings (en, zh-CN, zh-TW generated) |
+| Tests | core: `western-kernel.test.ts` (5), `western-timing.test.ts` (51, incl. the eight USNO fixtures), `western-timing-data.test.ts` (28), `western-timing-settings.test.ts`; server: `timing-{switch,settings,states,egress,fixtures,access}.test.ts` (81, Swiss backend, incl. the hand-worked profection table); web: `TimingPanel.svelte.test.ts` (26), `ChartsForm.timing.svelte.test.ts` (10); `e2e/tests/mm-western-timing.spec.ts` (16); `scripts/docker-western-timing-smoke.mjs` |
+
+### Proof
+- **MRE unchanged:** the one-line check of section 3 gave 4 files and 76 tests before and after the extraction, and no MRE test file is in the diff. The Western golden fixtures (`western-blocks-off`) and the no-blocks web snapshots pass untouched.
+- **Fixtures.** Published: the eight USNO equinox and solstice solar returns (1 minute on Swiss, 2 on the astronomy-engine fallback). Computed on more than one path, **not published values** (named so in the tests): the solar return of fixture B (2026-06-15 04:53:41 UTC), the 2026 lunar returns, Saturn's passes, the progressed moment (1990-07-21 12:01:06) and Sun, the true arc (34.34454) and the Naibod arc (35.48406). The profection table is worked by hand, on Swiss.
+- `corepack pnpm check` (2026-11-25): 10,819 of 10,820 tests passed; schemas, P1 guard, user-scope (299 statements), portability, Biome, zh-TW and every typecheck (including the web: 0 errors) were green. The one failure was the chart-outline vocabulary guard (`scripts/build-chart-outlines.test.ts`): the new zh pack names add five characters (儒 守 护 歸 護). Fixed by regenerating `packages/core/src/chartviz/outlines/{sc,tc}.generated.ts` with `corepack pnpm chart:outlines --fonts <dir>` from the pinned Noto Sans SC/TC files (fetched from the upstream commit named in the script header, sha256 checked against it; only those characters were added); the guard test passes. `check` was not re-run whole after that fix.
+- e2e `mm-western-timing.spec.ts`: 16 of 16, and 32 of 32 with `--repeat-each=2`; with `m61-a11y` and `m61-chart-packs` 40 of 40 (Chromium). The Charts settings count in `m61-a11y.spec.ts` went from 6 groups to 7.
+- Docker (OrbStack): the image built with and without the web; `docker-western-timing-smoke.mjs` (the pack rows `tropical`/`julian` and `traditional`/`modern`, switch off 404, a solar return 2026-06-15T04:53:41.747Z, profection 2020 age 30, house 7, Pisces, Jupiter / Neptune, `TARGET_REQUIRED` with `no-store`, 404 again when cleared) and the western-blocks, hebrew, mesoamerican (with its glyph step, which needs the web build), guide, chart-style and chart-PNG smokes exit 0. The image `seshatlas:mm4a` stays in OrbStack.
+
+### Open and not verified
+- **Not in SPEC:** the payload's `labels.rulership_set` and `labels.year_length` (one amendment edit, not drafted).
+- A malformed query (for example `technique=nope`) gets 422 even with the switch off, because the dispatcher validates the query before the handler; a well-formed request gets the 404.
+- The panel renders only when the Western chart is computable: a date-only birth shows the Western note and no panel (the route still answers `BIRTH_TIME_UNKNOWN`).
+- Solar arc: the aspects among the moved points equal the natal aspects (a rigid rotation). Directed-to-natal aspects, monthly or daily profection, a heliocentric return, a wheel, a glossary and an (i) button are not built. Moments are shown in UTC.
+- The profection rule rests on Ptolemy IV.X for one sign a year and on a practitioner's teaching (secondary) for the Ascendant start and the birthday; Valens was not read. No published progressed, arc or planetary-return value exists in the evidence.
+- zh wording (太阳回归, 次限推运, 太阳弧, 小限, 守护星体系, 年长, 地心黄经交点, 时间推算) is in `docs/WORDING-REVIEW.md` for a native reader; 小限 is also the 紫微 name of another method and 交点 also means the lunar nodes.
+- Not run: Firefox and WebKit, 390 px and forced colours by eye, a real phone, a screen reader.
