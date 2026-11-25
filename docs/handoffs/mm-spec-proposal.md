@@ -23,6 +23,8 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | **R-3a3** | E3a, E3b (the Tzolk'in glyph sets: the `glyph_set` display option and one bullet in 12.9) | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`) | MM.3a glyph feature (did not block it) |
 | **R-3b** | E3 (a section for `hebrew`), E4 (its pack files and schools); names the new code `SUNSET_UNAVAILABLE` | **drafted 2026-11-24, below** | MM.3b |
 | **R-4b** | E3a (12.4: lots, aspect patterns, declination parallels), E3b (12.4: fixed stars), E4a (pack files `lots.yaml`, `patterns.yaml`), E4b (`fixed-stars.yaml`); E3b and E4b can be struck together; no new code | **E3a, E4a applied 2026-11-25; E3b, E4b applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`) | MM.4b |
+| **R-4a2** | E3 (one amendment of the 12.11 payload: the two names in `labels` that the build needed) | **drafted 2026-11-26, at the end of this file; not authorised** | MM.4a (does not block it) |
+| **R-4b2** | E5 (one sentence in the 12.8 "Ephemeris" bullet: the server ships the Swiss star file `sefstars.txt`) | **drafted 2026-11-26, at the end of this file; not authorised** | MM.4b fixed stars (the code ships the file; this is the SPEC text for it) |
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
 | R-6, R-5 | E3 (`human-design`; `vedic` and `kp`, one round per sub-slice that adds options), E4, E2 only if `requires` needs a value | after the evidence step | MM.6, MM.5 |
 | R-3c | E2 (`requires` gains `'spelling'`), E3 (`numerology`, `gematria`), E4, **E5 (Appendix A.10 `spellings`)**, **E6 (10.5 name-derived rule)** | after the evidence step | MM.3c |
@@ -658,3 +660,69 @@ Applied after R-0, R-3a and R-3a2 by `docs/handoffs/mm-apply-rounds.py` (see `mm
 ### Authorisation
 
 "Round R-3a3 of docs/handoffs/mm-spec-proposal.md: E3a, E3b, applied exactly as drafted."
+
+## Round R-4a2
+
+An amendment to the applied round R-4a, drafted 2026-11-26 after the MM.4a build. **The build did not wait for it.** It records one difference between SPEC 12.11 as applied and the code.
+
+**What differs.** SPEC 12.11 lists the payload keys: the keys of the Western payload, then `technique`. The Western payload already has a `labels` key (the display names a render needs, because `render(payload, locale)` has no pack). The timing view adds two names to it: `labels.rulership_set` (a profection: the name of the rulership set used) and `labels.year_length` (a secondary progression: the name of the year length used). They hold names only, and are present only for the technique that uses them. The Western keys are still an exact prefix of the payload and a test pins that. The alternative is that a render shows the pack key (`traditional`, `tropical`) instead of the name.
+
+| Edit | Where | What |
+|---|---|---|
+| E3 | SPEC 12.11, the "Payload" bullet | the end of the bullet names the two `labels` entries |
+
+### E3. SPEC 12.11: the payload
+
+**Where:** 12.11, the bullet "Payload (keys in this order): the keys of the Western payload ...", its last clause.
+
+**Old:**
+
+````text
+or `profection` (`age`, `house`, `sign` and `ruler`).
+````
+
+**New:**
+
+````text
+or `profection` (`age`, `house`, `sign` and `ruler`). The `labels` key that the Western payload already has gains the names of the choices the technique used, by pack key and from the pack, so that the render, which has no pack, can show them: `rulership_set` for a profection and `year_length` for a secondary progression (a label is a name and never a meaning).
+````
+
+### Validated on a copy
+
+Applied after R-4b by `docs/handoffs/mm-apply-rounds.py` (see `mm-status.md`): the old string occurs exactly once; the validator and the P2 scan are run by the script.
+
+### Authorisation
+
+"Round R-4a2 of docs/handoffs/mm-spec-proposal.md: E3, applied exactly as drafted."
+
+## Round R-4b2
+
+An amendment to the applied round R-4b, drafted 2026-11-26 with the fixed-star build. The owner authorised the fixed stars (E3b and E4b, 2026-11-26) after ruling that the Swiss Ephemeris licence choice covers `sefstars.txt`. **The build does not wait for this round**, but SPEC 12.8 says that the server ships "the three standard Swiss data files": once the star file is bundled (the same route as ADR-0057: pinned commit, hash-checked, no download at run time) that sentence is out of date. This round adds one sentence.
+
+| Edit | Where | What |
+|---|---|---|
+| E5 | SPEC 12.8, the "Ephemeris" bullet | the last sentence names the star file and its licence |
+
+### E5. SPEC 12.8: the star file
+
+**Where:** 12.8, the bullet "Ephemeris.", its last sentence.
+
+**Old:**
+
+````text
+The Swiss data files fall under the same dual licence as the library (§14.9).
+````
+
+**New:**
+
+````text
+The server also ships the Swiss fixed-star file `sefstars.txt` (about 137 KB, hash-checked, no download at run time) for the fixed-star block of §12.4: a `sefstars.txt` in `<data dir>/ephemeris/` replaces it, and while neither is present the block is listed unavailable. The Swiss data files and the star file fall under the same dual licence as the library (§14.9); the star file also carries the credit of its sources (S. Moshier, V. Abramov, D. Koch and the SIMBAD database at CDS), which the licence notice repeats.
+````
+
+### Validated on a copy
+
+Applied after R-4a2 by `docs/handoffs/mm-apply-rounds.py` (see `mm-status.md`): the old string occurs exactly once; the validator and the P2 scan are run by the script.
+
+### Authorisation
+
+"Round R-4b2 of docs/handoffs/mm-spec-proposal.md: E5, applied exactly as drafted."
