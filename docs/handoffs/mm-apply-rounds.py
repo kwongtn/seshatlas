@@ -18,7 +18,7 @@ PROP = ROOT / 'docs/handoffs/mm-spec-proposal.md'
 # (env MM_ROUNDS_PYTHON; a venv with `pyyaml` and `jsonschema` was used on 2026-11-24).
 WORK = pathlib.Path(os.environ.get('MM_ROUNDS_WORK', '/tmp/mm-rounds'))
 VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
-ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6']
+ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6', 'R-5a', 'R-7', 'R-3c']
 # Rounds already applied to the real SPEC.md and README.md (env MM_ROUNDS_APPLIED, comma separated): skipped, not applied twice.
 # Every round up to R-4b (fixed stars E3b and E4b included, 2026-11-26) is applied to the real SPEC.md.
 APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3b,R-3b2,R-4a,R-4b').split(',') if x]
@@ -50,6 +50,23 @@ SPEC = {
     ('R-4b2', 'E5'): ('SPEC.md', 'replace', None),
     ('R-6', 'E3'): ('SPEC.md', 'section', '- **Timing fixtures.**'),
     ('R-6', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: fixed stars (§12.4).**'),
+    ('R-5a', 'E3'): ('SPEC.md', 'section', '- **Human Design fixtures.**'),
+    ('R-5a', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Human Design (§12.12).**'),
+    ('R-7', 'E2'): ('SPEC.md', 'replace', None),
+    ('R-7', 'E3'): ('SPEC.md', 'section', '- **Vedic fixtures.**'),
+    ('R-7', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Vedic (§12.13).**'),
+    ('R-7', 'E5a'): ('SPEC.md', 'insert', '| `gender` | enum `female`'),
+    ('R-7', 'E5b'): ('SPEC.md', 'replace', None),
+    ('R-3c', 'E2'): ('SPEC.md', 'replace', None),
+    ('R-3c', 'E3a'): ('SPEC.md', 'section', '- **Feng Shui fixtures.**'),
+    ('R-3c', 'E3b'): ('SPEC.md', 'section', '- **Numerology fixtures.**'),
+    ('R-3c', 'E4a'): ('SPEC.md', 'insert', '- **MM chart-data packs: Feng Shui (§12.14).**'),
+    ('R-3c', 'E4b'): ('SPEC.md', 'insert', '- **MM chart-data packs: numerology (§12.15).**'),
+    ('R-3c', 'E5a'): ('SPEC.md', 'insert', '| `gender` | enum `female`'),
+    ('R-3c', 'E5b'): ('SPEC.md', 'replace', None),
+    ('R-3c', 'E6a'): ('SPEC.md', 'replace', None),
+    ('R-3c', 'E6b'): ('SPEC.md', 'section', '**Charts leave through one gate.**'),
+    ('R-3c', 'E6c'): ('SPEC.md', 'replace', None),
 }
 
 P2_EN = ['you', 'your', 'yours', 'yourself', 'will', "won't", 'shall', 'should', "shouldn't", 'going to', 'ought to',
@@ -130,10 +147,12 @@ def main(upto):
             applied.append((rnd, eid, f, kind, anchor))
             print(f'applied {rnd} {eid} to {f} ({kind})')
     # the final copy: every anchor still unique, every inserted or new text present exactly once
-    for rnd, eid, f, kind, anchor in applied:
+    for pos, (rnd, eid, f, kind, anchor) in enumerate(applied):
         b, s = rounds[rnd][eid]['blocks'], texts[f]
         if kind == 'replace':
-            assert s.count(b['New']) == 1, (rnd, eid, 'new text count', s.count(b['New']))
+            # a later replace edit that starts from this edit's New text (R-3c's E2 rewrites the line that R-7's E2 wrote) overwrites it on purpose
+            later = any(k2 == 'replace' and f2 == f and b['New'] in rounds[r2][e2]['blocks']['Old'] for r2, e2, f2, k2, _ in applied[pos + 1 :])
+            assert s.count(b['New']) == 1 or (later and s.count(b['New']) == 0), (rnd, eid, 'new text count', s.count(b['New']))
         else:
             n = sum(1 for l in s.split('\n') if l.startswith(anchor))
             assert n == 1, (rnd, eid, 'anchor count in final copy', n)

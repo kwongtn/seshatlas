@@ -27,9 +27,10 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | **R-4b2** | E5 (one sentence in the 12.8 "Ephemeris" bullet: the server ships the Swiss star file `sefstars.txt`) | **drafted 2026-11-26, at the end of this file; not authorised** | MM.4b fixed stars (the code ships the file; this is the SPEC text for it) |
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
 | **R-6** | E3 (a section 12.12 for `human-design`), E4 (its pack files and schools in 12.8); no E2 (`requires: ['birth']` exists), no new code | **drafted 2026-11-26, at the end of this file; not authorised.** The licence stop (owner question 1 of `mm-6-status.md`) is separate and comes first | MM.6 |
-| R-6, R-5 | R-6: drafted, see the row above. R-5: E3 (`vedic` and `kp`, one round per sub-slice that adds options), E4, E2 only if `requires` needs a value | R-6 drafted; R-5 after its evidence step | MM.6, MM.5 |
-| R-3c | E2 (`requires` gains `'spelling'`), E3 (`numerology`, `gematria`), E4, **E5 (Appendix A.10 `spellings`)**, **E6 (10.5 name-derived rule)** | after the evidence step | MM.3c |
-| R-7 | E2 (`'property'`), E3 (`feng-shui`), E4, **E5 (Appendix A.10 `property`)** | after the evidence step | MM.7 |
+| **R-5a** | E3 (a section 12.13 for `vedic`), E4 (its pack files and schools in 12.8); no E2 (`requires: ['birth']` exists), no new code | **drafted 2026-11-26, at the end of this file; not authorised.** It anchors on lines that R-6 inserts, so **it is applied after R-6**. The two licence stops (owner questions 1 and 2 of `mm-5a-status.md`) are separate and come first | MM.5a |
+| R-5b, R-5c, R-5d, R-5f | E3 (one amendment of 12.13 and, for `kp`, a section of its own, per sub-slice that adds options), E4, E2 only if `requires` needs a value | after their evidence steps | MM.5b to MM.5d, MM.5f |
+| **R-3c** | E2 (`requires` gains `'spelling'`), E3a and E3b (sections 12.15 for `numerology` and 12.16 for `gematria`), E4a and E4b (their pack files and schools in 12.8), **E5a (the `spellings` row of the 5.9 entity table), E5b (Appendix A.10 `spellings`)**, **E6a, E6b, E6c (the 10.5 name-derived rule)**; new codes `SPELLING_REQUIRED` and `SPELLING_UNSUPPORTED` (provider) and, at save, `SPELLING_INVALID` | **drafted 2026-11-26, at the end of this file; not authorised.** It chains after R-6, R-5a and R-7 (E2 is cut on the line R-7 writes). **E5b needs `schemas:sync` in the same step.** Two stops of `mm-3c-status.md` (questions 1 and 3) come first | MM.3c |
+| **R-7** | E2 (`requires` gains `'property'`), E3 (a section 12.14 for `feng-shui`), E4 (its pack files and schools in 12.8), **E5a (the `property` row of the 5.9 entity table), E5b (Appendix A.10 `property`)**; new codes `FACING_REQUIRED` and `PERIOD_REQUIRED` (provider) and, at save, `FACING_INVALID`, `PERIOD_INVALID` and `PROPERTY_NOT_ALLOWED` | **drafted 2026-11-26, at the end of this file; not authorised.** It anchors on lines that R-5a inserts, so **the chain is R-6, R-5a, R-7**. It changes normative text (5.9, A.10): applying E5b needs `corepack pnpm schemas:sync` and a commit of `schemas/entity.v1.json` in the same step. The stops of `mm-7-status.md` (owner questions 5, 6 and 10) come first | MM.7 |
 
 A later round is drafted by appending a section "Round R-x" to this file, in this same format (where, old, new, validated on a copy),
 and is applied only after the owner authorises it. Rounds R-3c and R-7 change Appendix A.10, so until they are applied the build
@@ -822,3 +823,509 @@ On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-6` applied E3 and E4 of this 
 R-6 anchors on lines that R-4a and R-4b insert, which are already applied. After the owner answers question 1 of `mm-6-status.md`, the owner can paste:
 
 "Round R-6 of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted."
+
+## Round R-5a
+
+Status: proposal for the owner, drafted 2026-11-26 from `docs/handoffs/mm-5a-status.md` (the MM.5a evidence step). **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched.
+**Apply it after R-6** (and so after R-0, R-3a, R-3b, R-4a and R-4b, which are applied, and after R-4a2, R-4b2 and R-6, which are drafted): E3 is inserted after the last line of section 12.12, the section that R-6 adds (the line that starts `- **Human Design fixtures.**`), and E4 after the bullet that R-6 adds to 12.8 (the line that starts `- **MM chart-data packs: Human Design (§12.12).**`). The chain is R-6, then R-5a; R-5a cannot be applied alone, and if the owner strikes R-6 the two anchors move (to `- **Timing fixtures.**` and `- **MM chart-data packs: fixed stars (§12.4).**`) and the section is numbered 12.12.
+**The two licence stops of the status file (questions 1 and 2) are answered before this round is authorised.** The text is drafted on their recommended answers (a): the dignity, dasha and nakshatra tables are shipped as facts with their sources named, and so are the day-part and choghadiya tables. Section 12.13 asserts a rule only where the status file marks a source CONFIRMED, and otherwise names the choice as the pack's.
+
+| Edit | Where | What |
+|---|---|---|
+| E3 | SPEC 12, after 12.12 | A new section 12.13 for `vedic` |
+| E4 | SPEC 12.8 | A bullet after the last MM pack bullet (Human Design): the files and schools of `vedic-default` |
+| E2 | SPEC 12.1 | None: `requires: ['birth']` already exists |
+| E8 | SPEC 6.6 | None: `vedic` is already in the planned adapters list, which says each is added when it ships |
+
+**New codes: none.** Every error of the section is an existing code (`mm-5a-status.md` 8.1). Three part-level reason strings, one of them new (`location_required` and `place_withheld` exist in 12.4; `no_sunrise` is new), live inside the payload and are not error codes.
+
+### Owner questions that change this text
+
+The numbers are those of `docs/handoffs/mm-5a-status.md` section 11. The text below is drafted on the recommended answer.
+
+| Q | Question | Edit and what changes if the answer differs |
+|---|---|---|
+| 1 | Licence: the dignity, dasha and nakshatra tables | (b) removes the dignity rows, the `dignity` key, the `sign-wide` school and the Yogini table from E3 and E4; (c) removes the numeric dasha as well |
+| 2 | Licence: day parts and choghadiya | the panchang bullet and the `day` part of the payload bullet in E3 (`parts`, `choghadiya`); the day-part and choghadiya words of E4 |
+| 3 | The dignity of Rahu and Ketu | E3 positions bullet ("Rahu and Ketu have no row"); E4 (a node table) |
+| 4 | The dignity reading | E3 schools bullet (`sign-wide`) and E4 (two tables) |
+| 5 | The node | E3 options bullet (`node`, default `true`) |
+| 6 | Abhijit | none while "not built"; (b) adds a nakshatra table, a school and a payload clause |
+| 7 | The order of the last two fixed karanas | E3 schools bullet (`surya-siddhanta-karana`) and panchang bullet; E4 |
+| 8 | The Yamaganda table | E4 only (the pack's table) |
+| 9 | The weekday boundary and a chart with no place | E3 options (`day_begins`), applicability and panchang bullets |
+| 10 | The sunrise convention | E3 panchang bullet ("the Sun's upper limb at the horizon with refraction"); (b) adds an option and a kernel change |
+| 11 | Houses | E3 options and houses bullets |
+| 12 | The ayanamsa modes | E3 options bullet |
+| 13 | The length of a dasha year | E3 options bullet (`year_length`, default `sidereal`); E4 |
+| 14 | Dasha systems and the Yogini horizon | E3 options, dasha and schools bullets; E4; (b) adds Ashtottari |
+| 15 | The finer dasha levels and the as-of instant | E3 input, options, dasha and payload bullets (`dasha_levels`, `running`); (b) removes `running` and the as-of input |
+| 16 | The instant of the panchang | E3 panchang bullet ("read at the instant of birth") |
+| 17 | Which bodies | E3 output bullet (the nine grahas) |
+| 18 | A glossary, an (i) button | none |
+| 19 | The pack licence | none (12.8 holds no licence line) |
+| 20 | Names with value in the tradition's sense | E3 output bullet (the last sentence) |
+
+### Drafting choices (no numbered question; the owner may strike any)
+
+1. The section is numbered **12.13** and goes after 12.12; the 12.8 pack text is a **new** bullet after the last MM pack bullet, so no earlier bullet is edited.
+2. Prompt variables are named by payload key (`{{vedic.grahas}}` and so on) for the five sections of the render plus `footer`: the contract (5.1) fixes "one per payload section plus `footer`", and `library`, `options`, `pack` and `labels` have no section of their own; the template parser accepts the prefix `vedic` (`SEGMENT` in `packages/core/src/prompts/template.ts:39`).
+3. `library` is a record of library name to version, as 12.10 words it: the ephemeris backend and `astronomy-engine` when a sun time was computed.
+4. **Departures from contract 6.6, each recorded in `mm-5a-status.md` section 10:** (a) the `running` chain of periods at the as-of instant, which makes the payload depend on the as-of instant as the Western transit does and the stored tree stop at level 3; (b) the option `day_begins`; (c) two schools beyond `dasha_system`, `sign-wide` and `surya-siddhanta-karana`, each from a difference between texts; (d) two pack files beyond the contract's list, `rashi.yaml` and `year-lengths.yaml`; (e) the place-derived panchang parts grouped under `day`.
+5. The last key, `labels`, is in the payload bullet from the start, as R-3a2 and R-3b2 amend 12.9 and 12.10 afterwards: `render(payload, locale)` has no pack, so the names it shows travel in the payload.
+6. The section names no rule where no source was read to state it: the choice of the pack's dignity reading, of the node and of the house system are options and schools, not statements that one of them is the convention.
+7. An `approximate` time is computed and flagged, as 12.4 and 12.12 do; a date-only birth is `BIRTH_TIME_UNKNOWN`.
+8. The panchang is read at the instant of birth, not at sunrise (status question 16).
+9. The span 1000 to 3000 applies to the birth only; a dasha runs past it by arithmetic.
+10. The kinds of rows and the closed values (the four dignity names, the one sub-period start `parent`, the two conventions) are named in the pack bullet and not as YAML keys in 12.13.
+
+### E3. SPEC section 12: the Vedic provider
+
+**Where:** section 12, directly after the line that starts `- **Human Design fixtures.**` (the last bullet of 12.12, added by R-6; the blank line and the `---` after it stay).
+
+**Insert** (a blank line, then this section):
+
+````text
+### 12.13 Vedic provider (`vedic`, v1)
+
+- Output: the sidereal facts of an entity's birth. For nine grahas (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu): the longitude in the sidereal zodiac, the rashi (the sign of 30 degrees) and the degree in it, the nakshatra (one of 27 parts of 13 degrees 20 minutes) with its pada (a quarter of it, 3 degrees 20 minutes) and the lord of the nakshatra, a retrograde flag, the house and a dignity name; the Ascendant (the lagna) and the twelve houses; a dasha, the periods that the lords of a table rule in turn; and the panchang of the birth moment (tithi, nakshatra, yoga, karana, weekday, sunrise and sunset, hora, choghadiya, and the windows of Rahu Kaal, Gulika and Yamaganda). Names and numbers only: nothing says what a placement, a dignity, a period or a panchang element means (P2). A dignity is a name from the pack (`exalted`, `debilitated`, `moolatrikona` or `own`), shown with no added sentence; a slot or a window has the tradition's own name and no gloss.
+- Switch and applicability: off until switched on, `charts.vedic.enabled` (§5.13, §12.8); while it is off the provider is not computed, shown, bundled, exported or returned over MCP. It applies to entities only. `requires: ['birth']`; the time of day is needed: a person with no birth gets `BIRTH_REQUIRED`, a birth with no known time (a date only, or unknown) gets `BIRTH_TIME_UNKNOWN`, and an `approximate` time is computed and flagged, as in §12.4. No gender is read. The place is optional: without one the chart still has the positions, the nakshatras, the dasha and the panchang of the moment, and each part that needs a place (the Ascendant, the houses, the house of each graha, the weekday under `sunrise`, the sunrise and sunset, and what is counted from them) is `{ status: 'unavailable', reason }` with `location_required`, `place_withheld` (§10.5) or `no_sunrise` (no sunrise that day at that place, polar day or night), and says why, as the houses of §12.4 do. The sidereal zodiac, the lunar nodes and the houses need the Swiss backend: on the astronomy-engine fallback the whole chart is `EPHEMERIS_UNAVAILABLE`, never a chart without Rahu and Ketu.
+- Input: the instant `birth.datetime` and, for the parts that need a place, `birth.location`; the as-of instant of §12.4 for one block, `running`. Supported dates: the years 1000 to 3000 for the birth, else `DATE_OUT_OF_RANGE`; the dates of a dasha are arithmetic and may fall later.
+- Options (recorded in the snapshot, chosen in Settings, §12.8): `ayanamsa` (`lahiri`, the default, `fagan-bradley`, `raman`, `krishnamurti`, `j2000` or `true-citra`), `node` (`true`, the default, or `mean`), `house_system` (`whole-sign`, the default, or `equal`), `dasha_system` (the id of a dasha table of the pack: `vimshottari`, the default, or `yogini`), `dasha_levels` (1 to 5, the default 3; levels 4 and 5 are marked "not in common use"), `year_length` (a row of the pack: `sidereal`, the default, `julian`, `tropical` or `savana`), `day_begins` (`sunrise`, the default, or `midnight`; it decides only the weekday) and `school`; any other value is `OPTION_INVALID`.
+- Positions: a sidereal longitude is the ecliptic longitude of date minus the ayanamsa of the chosen mode at the instant, as §12.4 computes it. Rahu is the chosen lunar node and Ketu is Rahu plus 180 degrees; a graha is retrograde when its speed is below 0, as in §12.4. The rashi is the sign of 30 degrees counted from 0 degrees; the nakshatra and the pada are the parts of a circle divided into 27 parts of 13 degrees 20 minutes, each into 4 padas; a longitude on a boundary belongs to the later part. The lord of a nakshatra is the lord at its position in the ring of the chosen dasha table. The dignity of a graha is the name of the first row of its table in the pack that holds for its rashi and degree, and is `null` if none holds; Rahu and Ketu have no row.
+- Houses (they need the place): with `whole-sign` the first house is the whole sign of the Ascendant and each house is a sign; with `equal` the houses are of 30 degrees from the Ascendant degree. The house of a graha is the house that holds its longitude. Any other system is `OPTION_INVALID`.
+- Dasha: the pack's table is a ring of lords with their years. The first period belongs to the lord of the Moon's nakshatra and began before the birth, by the part of the nakshatra that the Moon had crossed times the lord's years, so that the part of its years not yet passed is the balance at birth; the other lords follow in ring order, one pass through the ring. A year is the `year_length` in days. A period of the next level is the length of its parent times the sub-lord's years over the table's total, the sub-lords in ring order from the parent's own lord. The payload keeps the tree to the level `min(dasha_levels, 3)` and, in `running`, the chain of the periods that hold the as-of instant, one for each level up to `dasha_levels` (`null` when the instant lies outside the pass); a tree to level 4 or 5 is never stored. Instants are UTC to the second.
+- Panchang, read at the instant of birth: the tithi is the Moon's elongation from the Sun in parts of 12 degrees (1 to 30, a bright half and a dark half), the karana is half a tithi (1 to 60; the pack's table names them and declares the order of the last two fixed ones), the yoga is the sum of the sidereal longitudes of the Sun and the Moon in parts of 13 degrees 20 minutes (1 to 27) and the nakshatra is the Moon's. The Hindu day begins at sunrise, the Sun's upper limb at the horizon with refraction (§12.10), taken as the first rise after the Sun's lower transit of the civil day; the weekday is that of the Vedic day that holds the birth, or of the civil date under `day_begins: midnight`. From the sunrise, the sunset and the next sunrise the pack's tables give the hora (24 planetary hours, twelve unequal hours of the day and twelve of the night, the first ruled by the lord of the day and the others in the pack's order), the choghadiya slot (eight equal slots of the day and of the night, named by the pack's cycle and by the opener of the weekday) and the windows of Rahu Kaal, Gulika and Yamaganda (the part of the eight equal parts of the day that the pack gives for the weekday). The payload gives the windows and says nothing about whether the birth lies inside one.
+- Schools: `default` (Vimshottari; the dignity ranges as the text divides a sign; the last two fixed karanas as in present practice; `day_begins: sunrise`), `yogini` (the Yogini dasha), `sign-wide` (the exaltation of the Moon in Taurus and of Mercury in Virgo taken for the whole sign) and `surya-siddhanta-karana` (the last two fixed karanas the other way round). A school names the tables it changes and presets the conventions it lists; a value the person set wins over the school (§12.8).
+- Payload (keys in this order): `grahas` (nine rows, each `body`, `longitude`, `rashi`, `degree`, `nakshatra`, `pada`, `nakshatra_lord`, `retrograde`, `house` or `null`, `dignity` or `null`), `lagna` (the Ascendant with its rashi, degree, nakshatra, pada and lord, or unavailable), `houses` (the `system` and the twelve cusps, or unavailable), `dasha` (`system`, `year_length`, `birth_lord`, `balance`, `levels`, `periods`, `running`), `panchang` (`tithi`, `nakshatra`, `yoga`, `karana`, `vara`, and `day` with `sunrise`, `sunset`, `next_sunrise`, `hora`, `choghadiya` and `parts`, or unavailable), `library` (the versions of the libraries used: the ephemeris backend and, when a sun time was computed, `astronomy-engine`), `options` (with the ayanamsa in degrees at the birth instant) and `pack` (`{ id@version, hash, school }`), and last `labels` (the names, by pack key, that the payload uses, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning). Every id is a pack key.
+- Renderer: Markdown with one section for each of `grahas`, `lagna`, `houses`, `dasha` and `panchang`, each instant in its own table cell or in the `T` form and each number in its own cell (two dates or two longitudes with a space between them are read as a telephone number by the redactor, §10.5), ending with the 12.1 footer, `Computed by vedic v1. This is a calculation, not an interpretation.` The `dasha` section lists the periods of the first two levels and the running chain. The sections are also prompt variables, `{{vedic.grahas}}`, `{{vedic.lagna}}`, `{{vedic.houses}}`, `{{vedic.dasha}}`, `{{vedic.panchang}}` and `{{vedic.footer}}`; as for the other chart variables, one is missing, with the reason shown, when the chart gate refuses.
+- Egress (§10.5): the dasha dates give the instant of birth to within minutes, so **every part is birth data** and leaves only through the chart gate: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`; never under `strip`. That holds at every site: the bundle `charts` section, the chart prompt variables, the copy on the entity page, the file export and MCP `get_entity_chart`. The parts that depend on the birth place (the Ascendant, the houses, the house of each graha, the weekday under `sunrise`, and everything counted from the sunrise) also pass the place gate (profile `none`, or `keep_locations` on); without it each is `{ status: 'unavailable', reason: 'place_withheld' }`, every `house` is `null`, nothing is computed from the place and no part is replaced by a reading that needs no place. A stored snapshot is read through the same gates.
+- Errors (§12.8): `BIRTH_REQUIRED`, `BIRTH_TIME_UNKNOWN`, `DATE_OUT_OF_RANGE`, `OPTION_INVALID`, `SCHOOL_UNKNOWN`, `CHART_DATA_INVALID` and `EPHEMERIS_UNAVAILABLE`; no new code. A chart that cannot be computed is a typed state, never a guess.
+- **Vedic fixtures.** The Lahiri ayanamsa at 2019-01-01 0h UT is 24 degrees 7 minutes 5.9864 seconds in the Indian Astronomical Ephemeris, as the Swiss Ephemeris documentation prints it; the library of the provider gives it to within 0.2 arcsecond. A longitude is cut into a rashi, a nakshatra and a pada by hand in the tests, with the steps written out (0 degrees is Mesha and the first pada of Ashvini, 120 degrees is Simha and the first pada of Magha); the tithi, yoga and karana of two longitude pairs are worked by hand (a Moon at 14 degrees 43 minutes of Leo and a Sun at 28 degrees 13 minutes of Capricorn give tithi 17, karana 33 and yoga 6); the 27 yoga names and the order of the fixed karanas are those of Burgess's 1860 translation of the Surya-Siddhanta and of Sewell and Dikshit's Indian Calendar of 1896; the periods of a Vimshottari dasha are worked by hand from a Moon longitude, with the balance, under each year length of the pack (a Moon at 140.90938 degrees in the Lahiri zodiac is in Purva Phalguni, pada 3, and its first period is Venus with a balance of 8.6359 years). Every fixture that rests on the ephemeris (a chart, a sunrise, a day division) is computed on more than one path and is not a published value; the test says so.
+````
+
+### E4. SPEC 12.8: the pack files and schools
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: Human Design (§12.12).**` (the last MM pack bullet, added by R-6).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: Vedic (§12.13).** `vedic-default` (adapter `vedic`): `rashi.yaml` (the twelve names), `nakshatras.yaml` (the 27 names and the division into padas), `dignities.yaml` (rows of a graha, a sign, a range of degrees and a dignity name, in two tables, by degrees and by the whole sign, none for Rahu and Ketu), `dasha.yaml` (the Vimshottari and Yogini tables: a ring of lords with their years, the position of the lord of the first nakshatra and the start of the sub-periods; the 120-year and the 36-year totals are asserted by a test), `year-lengths.yaml` (four lengths of a year in days), `panchang.yaml` (the tithi, yoga and karana names with two orders of the last fixed karanas, the weekdays, the cycle of the hours, the part of the day of Rahu Kaal, Gulika and Yamaganda for each weekday, and the choghadiya cycles with their openers) and `schools.yaml` (`default`, `yogini`, `sign-wide` and `surya-siddhanta-karana`, each naming the tables it changes and presetting its conventions). Names and numbers only: the built-in pack holds no meaning of a placement, a dignity, a period or a slot, and every table has a `source` note. The loader refuses a dasha ring whose years do not total the table's total or whose first nakshatra lord is not in the ring, a dignity row with a sign outside 1 to 12 or a range outside 0 to 30, a karana table with a fixed karana outside 1 to 60 or listed twice, a part of the day outside 1 to 8, a choghadiya opener outside 0 to 6, a list of weekdays that is not seven long, a year length outside 300 to 400, and a school that names a table the pack lacks (`CHART_DATA_INVALID`).
+````
+
+### Validated on a copy
+
+On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-5a` applied E3 and E4 of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (a venv with pyyaml and jsonschema; `MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in `mm-status.md`; the script gained `'R-5a'` after `'R-6'` in `ORDER` and the two anchors of this round in `SPEC`). The edits are parsed out of this file, so what was checked is what the owner reads. R-4a2, R-4b2 and R-6, which are drafted and not applied, are applied first in the copy, as the script does; that is expected. The originals were not touched (`git status` shows no change to SPEC.md, README.md or `schemas/`).
+- Each anchor matched exactly one line at the moment it was applied (`- **Human Design fixtures.**`, which only R-6 creates, and `- **MM chart-data packs: Human Design (§12.12).**`, likewise), and again on the finished copy; the inserted text occurs once. In the copy 12.13 stands after 12.12 and before the `---` that precedes section 13, and the Vedic pack bullet is the last of the MM pack bullets of 12.8.
+- Diff against the current SPEC.md: 36 lines added or changed and 2 changed. R-4a2 and R-4b2 replace one line each, R-6 adds 16 lines and this round adds 18 (the section with its blank line, 17 lines, and the E4 bullet). README.md is unchanged.
+- `python -I validate_spec_blocks.py`: the untouched copy and the cumulative copy up to R-5a both exit 0 with `problems: 0`, with the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown) and the same typed documents. The English P2 word list of the script: 0 hits in the text of R-4a2, R-4b2, R-6 and R-5a. A second scan of 12.13 alone for you, will, shall, should, going to, ought to, lucky, good, bad, strong, weak, auspicious, benefic, malefic, favour, fortun, best and must found none.
+- Not run: `schemas:check` (no Appendix A text is touched).
+
+### Authorisation
+
+R-5a anchors on lines that R-6 inserts, so **R-6 must be applied before R-5a**. After the owner answers questions 1 and 2 of `mm-5a-status.md`, the owner can paste:
+
+"Round R-5a of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted."
+
+## Round R-7
+
+Status: proposal for the owner, drafted 2026-11-26 from `docs/handoffs/mm-7-status.md` (the MM.7 evidence step). **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched.
+**The chain is R-6, R-5a, R-7.** E3 is inserted after the last line of section 12.13, the section that R-5a adds (the line that starts `- **Vedic fixtures.**`), and E4 after the bullet that R-5a adds to 12.8 (the line that starts `- **MM chart-data packs: Vedic (§12.13).**`); the section is numbered 12.14. R-7 cannot be applied before R-6 and R-5a. If the owner strikes R-5a, the two anchors move (to `- **Human Design fixtures.**` and `- **MM chart-data packs: Human Design (§12.12).**`) and the section is numbered 12.13; if R-6 is struck as well they move to `- **Timing fixtures.**` and `- **MM chart-data packs: fixed stars (§12.4).**` and the section is 12.12. E2, E5a and E5b anchor on text that no other drafted round touches, with one exception: **R-3c, when it is drafted, replaces the same `requires` line as E2** (its Old text then carries both `'spelling'` and `'property'`), so the second of the two to be applied is re-cut.
+**Unlike the rounds before it, R-7 edits normative text: a row of the entity table in 5.9 (E5a) and the JSON Schema of Appendix A.10 (E5b).** `schemas/entity.v1.json` is generated from A.10 (`corepack pnpm schemas:sync`, ADR-0002) and has `additionalProperties: false`: applying E5b needs the sync and a commit of the regenerated `schemas/entity.v1.json` **in the same step**, or `corepack pnpm schemas:check` (part of `check`) is red for everyone. The build of MM.7.1 (`property` facts) cannot go green before that (contract 2.2).
+**Two stops of the status file come before this round is authorised:** owner question 10 (where the annual date is typed, an interface the plan did not foresee) and questions 5 and 6 (value-laden names, plan Q23). The text is drafted on their recommended answers.
+
+| Edit | Where | What |
+|---|---|---|
+| E2 | SPEC 12.1 | The `requires` list of the interface gains `'property'` |
+| E3 | SPEC 12, after 12.13 | A new section 12.14 for `feng-shui` |
+| E4 | SPEC 12.8 | A bullet after the last MM pack bullet (Vedic): the files and schools of `feng-shui-default` |
+| E5a | SPEC 5.9 | A row `property` after the `gender` row of the entity table |
+| E5b | SPEC Appendix A.10 | A `property` object in the `properties` of `entity.v1.json` |
+| E8 | SPEC 6.6 | None: `feng-shui` is already in the planned adapters list, which says each is added when it ships |
+
+**New codes:** `FACING_REQUIRED` and `PERIOD_REQUIRED` (provider, named in E3); at save, `FACING_INVALID`, `PERIOD_INVALID` and `PROPERTY_NOT_ALLOWED` (named in E5a). Every other error of the section is an existing code (`mm-7-status.md` 9.1).
+
+### Owner questions that change this text
+
+The numbers are those of `docs/handoffs/mm-7-status.md` section 12. The text below is drafted on the recommended answer.
+
+| Q | Question | Edit and what changes if the answer differs |
+|---|---|---|
+| 1 | Fixtures checked against CC BY-SA text | E3 fixtures bullet (the sentences on the recomputed charts and the whole comparison); (b) or (c) rewords them |
+| 2 | The Kua formula | E3 Kua bullet |
+| 3 | The year boundary | E3 year, options and schools bullets; E4 (the school `lunar-new-year`); a third value adds a word to each |
+| 4 | The rule for a raw 5 | E3 Kua bullet; E4 (the `five` row of `mansions.yaml`) |
+| 5 | The names of the eight mansions | E3 output and payload bullets (`mansions` rows carry name ids); (b) removes the names |
+| 6 | Tai Sui, Three Killings, Five Yellow | E3 annual and payload bullets; E4 (`killings.yaml`); (b) removes the names and keeps positions; (c) removes the Tai Sui, the Three Killings and `star_5_palace` |
+| 7 | The replacement star | E3 plates, schools and fixtures bullets (the sentences "no replacement star is applied"); (b) adds a school and a table to E4 |
+| 8 | The flight-direction and star-5 rules (fitted) | E3 plates bullet; (b) removes `flying_stars` from E3 and E4 (`mountains.yaml`, `stars.yaml`, `periods.yaml`) |
+| 9 | Periods | E3 period bullet |
+| 10 | **Where the annual date is typed (stop)** | E3 input, options, annual, payload and renderer bullets; (b) moves `annual` out of the provider into a view of its own (a section like 12.11); (c) reads the as-of date |
+| 11 | Annual and monthly stars by arithmetic | E3 annual bullet |
+| 12 | New codes and the type of the entity | E3 applicability and errors bullets; E5a (`PROPERTY_NOT_ALLOWED`) |
+| 13 | The facing and the spans | E3 input and plates bullets; E4 (`mountains.yaml`); E5a and E5b (360 is refused) |
+| 14 | Where `property` may leave | E3 egress bullet; the last sentence of E5a |
+| 15 | Supported dates | E3 input bullet |
+| 16 | Glossary; the pack licence | None (12.8 holds no licence line) |
+
+### Drafting choices (no numbered question; the owner may strike any)
+
+1. The section is numbered **12.14** and goes after 12.13; the 12.8 pack text is a **new** bullet after the last MM pack bullet, so no earlier bullet is edited.
+2. E2 changes the one line of the interface's code block that lists `requires`; the comment on `id` in the same block is not edited (R-0's E8 carries the planned ids).
+3. E5a inserts one row after `gender`; E5b adds one key before `stories` in A.10. The cross-field rule (the object only on an entity of type `property`) is **not** in the JSON Schema: the Zod schema is stricter, as for `client`, and the parity test lists the case as Zod-stricter.
+4. `property` is optional and nullable in the schema, like `birth`; `property: null` and an absent key mean the same.
+5. Prompt variables are named by payload block (`{{feng_shui.kua}}` and so on): the contract (5.1) fixes "one per payload section plus `footer`", and the template parser accepts underscores in a segment (`SEGMENT` in `packages/core/src/prompts/template.ts:39`).
+6. `library` is a record of library name to version, as 12.10 and 12.13 word it (here only the calendar library).
+7. The last key, `labels`, is in the payload bullet from the start, as R-5a words it.
+8. The supported dates (1582-10-15 to 2400-12-31) are those of §12.9; the calendar library counts earlier dates in the Julian calendar.
+9. A facing of exactly 360 is refused, so each compass reading has one value; a typed facing is never rounded or wrapped.
+10. The `target` is a string typed in Settings and is validated there (`YYYY` or a real `YYYY-MM-DD`); an empty field is the same as no `target`.
+11. The original chart is the only chart: the section says that no replacement star is applied and names no school for it.
+
+### E2. SPEC 12.1: the `requires` list
+
+**Where:** section 12.1, the code block of the `ContextProvider` interface, the line that starts `  requires: Array<'datetime'`.
+
+**Old:**
+
+````text
+  requires: Array<'datetime' | 'location' | 'birth' | 'gender'>;
+````
+
+**New:**
+
+````text
+  requires: Array<'datetime' | 'location' | 'birth' | 'gender' | 'property'>;
+````
+
+### E3. SPEC section 12: the Feng Shui provider
+
+**Where:** section 12, directly after the line that starts `- **Vedic fixtures.**` (the last bullet of 12.13, added by R-5a; the blank line and the `---` after it stay).
+
+**Insert** (a blank line, then this section):
+
+````text
+### 12.14 Feng Shui provider (`feng-shui`, v1)
+
+- Output: the Feng Shui facts of an entity, in up to three blocks. `kua`, for an entity with a birth date and a gender: the Kua number from the year of birth and the gender, its trigram and group (east or west), and the compass direction of each of the eight mansions. `flying_stars`, for an entity of type `property` with a facing: the base plate, the mountain plate and the water plate of the Flying Stars, from a period and a facing in degrees as measured with a compass, over the 24 mountains. `annual`, for a year or a date that the person types: the annual star in the centre with its plate, the palace that holds the star 5, the Tai Sui, the three positions of the Three Killings and, for a date, the star of the month. Names and numbers only (P2): nothing says what a direction, a mansion, a star, a mountain, a period or a year means; the names of the mansions, the Tai Sui, the Three Killings and the star 5 are the tradition's own and are shown as names with no added sentence; the pack stores no ranking of any name.
+- Switch and applicability: off until switched on, `charts.feng_shui.enabled` (§5.13, §12.8); while it is off the provider is not computed, shown, bundled, exported or returned over MCP. It applies to entities only. `requires: ['birth', 'gender', 'property']` documents the inputs; the check is made for each block. `kua` needs a birth date and a gender (`other` follows the setting `gender_other_as` of §12.5, which this provider reads too, else `GENDER_UNSUPPORTED`); `flying_stars` needs `property.facing_degrees` and a period, from `property.period` or else from the date in `birth.datetime`; `annual` needs the `target`. A block that cannot be computed is `{ status: 'unavailable', reason }` in the payload. The chart is computed when `kua` or `flying_stars` can be; otherwise it is a typed state with the code of the missing input: for an entity of type `property`, `FACING_REQUIRED` (no facing) or `PERIOD_REQUIRED` (a facing, and neither a typed period nor a birth); for any other type, `GENDER_REQUIRED` or `BIRTH_REQUIRED`. No place is read.
+- Input: `birth.datetime`, read on a UTC+8 clock, for the year and the period; `property.facing_degrees`, a number from 0 up to but not including 360, taken as the person measured it with a compass, with no correction for magnetic declination (the render says so); `property.period`, 1 to 9; and the `target`, a year (`YYYY`) or a date (`YYYY-MM-DD`) typed in Settings, with no default. Supported dates: 1582-10-15 to 2400-12-31, for the birth and for the target, else `DATE_OUT_OF_RANGE`.
+- Options (recorded in the snapshot, chosen in Settings, §12.8): `year_boundary` (`lichun`, the default, or `lunar_new_year`), `target` and `school`; any other value is `OPTION_INVALID`.
+- The year: the Kua year and the period turn at the instant of 立春, when the Sun's apparent ecliptic longitude reaches 315 degrees; `lunar_new_year` turns the Kua year at the first day of the first lunar month. The instants are those of the calendar library of §12.2, on a UTC+8 clock. A birth whose civil date, in its own time zone as typed, is the date of 立春 in that zone and whose time of day is not known (a date only, or unknown) has no Kua year, so `kua` is `unavailable` with `birth_time_unknown`; the period is `unavailable` for it only when the periods before and after the instant differ. An `approximate` time is computed and flagged, as in §12.4. A `target` has no time of day, so its year and its month turn at 00:00 of the date of 立春 and of the date of each 節 (the first term of each month).
+- Kua: for a man the number is 11 minus the year, for a woman the year plus 4, each taken modulo 9 into 1 to 9 (a multiple of 9 is 9), which is the same as adding the digits of the year until one digit is left. A raw 5 is replaced by the row of the pack (2 for a man, 8 for a woman) and the payload says it was converted. The row of the number gives the trigram, the group (1, 3, 4 and 9 east; 2, 6, 7 and 8 west) and the eight directions.
+- Mountains and plates: the 24 mountains are 15 degrees wide, clockwise from North, with 子 centred on 0 degrees; a span includes its first edge, so a facing on an edge belongs to the later mountain. The sitting mountain is the opposite one. The base plate of a period has the period in the centre and the next numbers (9 is followed by 1) along the path NW, W, NE, S, N, SW, E, SE. The mountain star is the base star of the palace of the sitting mountain and the water star the base star of the palace of the facing mountain; each is the centre of a plate of its own, flown along the same path forward (increasing) or in reverse (decreasing). A plate with the star `s` in its centre flies forward when the mountain in the palace numbered `s` that stands at the same position (first, second or third in its palace) as the sitting mountain, for the mountain plate, or as the facing mountain, for the water plate, is yang, and in reverse when it is yin; for `s` = 5 the palace is the one numbered like the period. The polarity of each mountain is data of the pack. This is the original chart: no replacement star is applied, and no table of one was found.
+- The period: `property.period`, or else the period of the 立春 year `Y` of `birth.datetime`, which is `floor((Y - 1864) / 20)` modulo 9, plus 1: the instant 2024-02-04 16:27 on a UTC+8 clock begins period 9 and 2044-02-04 12:44 begins the next period 1. The date that counts, completion or move-in, is the date the person typed.
+- Annual: for the 立春 year `Y` of the `target`, the centre star is 3 minus `Y - 2024`, taken into 1 to 9 modulo 9, and its plate is flown forward along the path; the palace that holds the star 5 is given. The Tai Sui stands on the mountain of the year's own branch (the branch is `Y - 4` modulo 12, 子 first). The Three Killings are three branches, named 劫煞, 災煞 and 歲煞, which are the branch opposite the cardinal branch of the year's triad (申子辰, 寅午戌, 巳酉丑 or 亥卯未) and the branch on each side of it; each is given with its mountain and its palace. For a date, the centre star of the month is, in the first month (寅), 8 for a year of 子, 午, 卯 or 酉, 5 for a year of 辰, 戌, 丑 or 未 and 2 for a year of 寅, 申, 巳 or 亥, and one less in each later month, taken into 1 to 9, and its plate is flown forward.
+- Schools: `default` (the year turns at 立春) and `lunar-new-year` (the Kua year turns at the lunar new year). A school names one table of each kind and presets `year_boundary`; a value the person set wins over the school (§12.8). There is no school for the replacement star.
+- Payload (keys in this order): `kua` (`status`, `year`, `year_boundary`, `raw`, `number`, `converted`, `trigram`, `group` and `mansions`, eight rows of a name id and a direction in the order N, NE, E, SE, S, SW, W, NW), `flying_stars` (`status`, `facing` with `degrees`, `mountain`, `palace` and `reading`, which is always `compass`, `sitting` with `mountain` and `palace`, `period` with `number` and `source` (`typed` or `date`), `mountain_plate` and `water_plate` each with `centre` and `direction`, and `palaces`, nine rows of `palace`, `base`, `mountain` and `water` in the order SE, S, SW, E, centre, W, NE, N, NW), `annual` (`status`, `target`, `year`, `centre_star`, `palaces` (nine rows of `palace` and `star`), `star_5_palace`, `tai_sui` with `branch`, `mountain` and `palace`, `three_killings` (three rows of `id`, `branch`, `mountain` and `palace`) and, for a date, `month` with `index`, `branch`, `centre_star` and `palaces`), then `library` (the version of the calendar library), `options` and `pack` (`{ id@version, hash, school }`), and last `labels` (the names, by pack key, that the payload uses, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning). A block that cannot be computed is `{ status: 'unavailable', reason }` with the reason of its code, or `target_required` for `annual` when no target is typed. Every id is a pack key.
+- Renderer: Markdown with one section for each of `kua`, `flying_stars` and `annual`, each palace and each number in its own table cell and no run of numbers (a row of digits with spaces, or two numbers joined by a hyphen, is read as a telephone number by the redactor, §10.5), ending with the 12.1 footer, `Computed by feng-shui v1. This is a calculation, not an interpretation.` The facing line says that it is a compass reading with no correction for magnetic declination. The sections are also prompt variables, `{{feng_shui.kua}}`, `{{feng_shui.flying_stars}}`, `{{feng_shui.annual}}` and `{{feng_shui.footer}}`; as for the other chart variables, one is missing, with the reason shown, when the chart gate refuses.
+- Egress (§10.5): every part is birth data or derived from a property fact that the person typed, so it leaves only through the chart gate: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`; never under `strip`. That holds at every site: the bundle `charts` section, the chart prompt variables, the copy on the entity page, the file export and MCP `get_entity_chart`. No place is read, so the place gate has nothing to withhold here. The property fact itself is not part of the bundle's entity block or of the MCP entity reads.
+- Errors (§12.8): `BIRTH_REQUIRED`, `BIRTH_TIME_UNKNOWN`, `GENDER_REQUIRED`, `GENDER_UNSUPPORTED`, `DATE_OUT_OF_RANGE`, `OPTION_INVALID`, `SCHOOL_UNKNOWN`, `CHART_DATA_INVALID`, `TARGET_REQUIRED` and two new codes, `FACING_REQUIRED` (a property with no facing) and `PERIOD_REQUIRED` (a facing and no period). A chart that cannot be computed is a typed state, never a guess.
+- **Feng Shui fixtures.** Worked values of the Kua number that pages publish test the formula (a man born in 1981 has 1 and a man born in 2000 has 9; a woman born in 1973 has 6; in 2005 a boy has 4 and a girl has 2). Three Flying Star charts equal to charts published in the Wikibooks book Feng Shui / Flying Star Feng Shui are recomputed by the tests with the steps written out (period 9 with a facing of 75 degrees; period 9 with a facing of 180 degrees, whose mountain plate has the star 5 in the centre; period 8 with a facing of 45 degrees); the comparison with the 216 charts of that book was made once and is recorded in the status file, and no chart of it is copied. In the calendar library the 立春 of 2024 is 2024-02-04 16:27:07 on a UTC+8 clock, and the instant at which the Sun's longitude is 315 degrees is 16:26:49, so a test uses no instant nearer than a minute to a 立春. Every other fixture is computed on more than one path and is not a published value; the test says so.
+````
+
+### E4. SPEC 12.8: the pack files and schools
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: Vedic (§12.13).**` (the last MM pack bullet, added by R-5a).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: Feng Shui (§12.14).** `feng-shui-default` (adapter `feng-shui`): `mansions.yaml` (the eight trigrams with their number and compass, the eight mansion names, the east and west groups, the row for a raw Kua of 5, and for each Kua number its trigram and the direction of each name), `mountains.yaml` (the 24 mountains with their span in degrees, palace, position in the palace and polarity), `stars.yaml` (the nine palaces with their numbers, the flight path, the drawing order, the nine star names, the anchor of the annual star and the first-month star of each group of year branches), `periods.yaml` (the nine periods of 20 years from 1864), `killings.yaml` (the twelve branches with their mountains, the three names and the four triads with their three positions) and `schools.yaml` (`default` and `lunar-new-year`, each naming one table of each kind and presetting `year_boundary`). Names and numbers only: the built-in pack holds no meaning and no ranking of any name, and every table has a `source` note. The loader refuses mansion rows that are not a permutation of the eight directions, spans that overlap, leave a gap or are not 15 degrees wide, a palace without three mountains, periods that are not nine consecutive blocks, triads that do not partition the twelve branches, and a school that names a table the pack lacks (`CHART_DATA_INVALID`).
+````
+
+### E5a. SPEC 5.9: the `property` row of the entity table
+
+**Where:** 5.9, the entity table, directly after the row that starts ``| `gender` | enum `female` ``.
+
+**Insert** (one new table row):
+
+````text
+| `property` | `{ facing_degrees?, period? }` \| null | Only on an entity of type `property`; any other type refuses it (`PROPERTY_NOT_ALLOWED`). `facing_degrees` is a number from 0 up to but not including 360 (`FACING_INVALID` otherwise), as the person measured it with a compass: the app suggests none and applies no correction for magnetic declination. `period` is an integer from 1 to 9 (`PERIOD_INVALID` otherwise). Read only by the Feng Shui provider (§12.14); it leaves only inside that provider's payload, through the chart gate (§10.5), and the bundle's entity block and the MCP entity reads do not carry it. |
+````
+
+### E5b. SPEC Appendix A.10: the `property` object
+
+**Where:** Appendix A.10, in the `properties` of `entity.v1.json`, directly before the key `"stories"`.
+
+**Old:**
+
+````text
+    "stories": {
+      "type": "array",
+````
+
+**New:**
+
+````text
+    "property": {
+      "type": ["object", "null"],
+      "properties": {
+        "facing_degrees": { "type": "number", "minimum": 0, "exclusiveMaximum": 360, "description": "As measured with a compass, in degrees clockwise from North; the app corrects nothing for magnetic declination." },
+        "period": { "type": "integer", "minimum": 1, "maximum": 9 }
+      },
+      "additionalProperties": false
+    },
+    "stories": {
+      "type": "array",
+````
+
+### Validated on a copy
+
+On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-7` applied E2, E3, E4, E5a and E5b of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (a venv with pyyaml and jsonschema; `MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in `mm-status.md`; the script gained `'R-7'` after `'R-5a'` in `ORDER` and the five edits of this round in `SPEC`). The edits are parsed out of this file, so what was checked is what the owner reads. R-4a2, R-4b2, R-6 and R-5a, which are drafted and not applied, are applied first in the copy, as the script does; that is expected. The originals were not touched (`git status` shows no change to SPEC.md, README.md or `schemas/`).
+- Each anchor matched exactly one line at the moment it was applied (`- **Vedic fixtures.**`, which only R-5a creates, `- **MM chart-data packs: Vedic (§12.13).**`, likewise, and the `gender` row of 5.9), each Old string occurred exactly once (E2 and E5b), and again on the finished copy; the inserted text occurs once. In the copy 12.14 stands after 12.13 and before the `---` that precedes section 13, and the Feng Shui pack bullet is the last of the MM pack bullets of 12.8.
+- Diff against the current SPEC.md: 65 lines added or changed and 3 changed (R-4a2, R-4b2 and E2 replace one line each). R-6 adds 16 lines, R-5a adds 18 and this round adds 28 (the section with its blank line, 18 lines, the E4 bullet, the E5a row and the 8 lines of E5b) and changes one. README.md is unchanged.
+- `python -I validate_spec_blocks.py`: the untouched copy and the cumulative copy up to R-7 both exit 0 with `problems: 0`, with the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown) and the same typed documents; the schema of A.10 still parses and is a valid schema. The English P2 word list of the script: 0 hits in the text of R-4a2, R-4b2, R-6, R-5a and R-7.
+- **`schemas:sync` and `schemas:check` on a copy.** In a scratchpad directory that holds the cumulative copy of SPEC.md, a copy of `schemas/` and a copy of `scripts/extract-schemas.mjs` (the script reads `SPEC.md` and writes `schemas/` relative to the working directory, so nothing in the repository was written): `--check` before the sync fails with `stale: schemas/entity.v1.json` and nothing else; the sync writes 13 schemas; `--check` after it passes; only `schemas/entity.v1.json` differs from the repository's file (20 lines added: the `property` object with its description) and the other 12 files are byte-identical. **In the repository, `corepack pnpm schemas:check` fails as soon as E5b is applied and passes after `corepack pnpm schemas:sync`**; the generated file is committed with the SPEC edit. Twelve cases checked with Ajv (draft 2020-12, the repository's version) against the generated schema: no `property`, `null`, `{}`, a facing of 0, 165 and 359.99 with a period are accepted; a facing of 360 and of -1, a period of 0, 10 and 2.5, and an unknown key are refused (12 of 12 as expected).
+- Not run: the repository's own `corepack pnpm schemas:check` (it passes today, 13 schemas checked) after the edit, and the repository's tests.
+
+### Authorisation
+
+R-7 anchors on lines that R-5a inserts, which anchors on lines that R-6 inserts, so **R-6 and R-5a must be applied before R-7**. After the owner answers the stops of `mm-7-status.md` (questions 5, 6 and 10), the owner can paste:
+
+"Round R-7 of docs/handoffs/mm-spec-proposal.md: E2, E3, E4, E5a, E5b, applied exactly as drafted."
+
+Applying E5b must be followed, in the same step, by `corepack pnpm schemas:sync` and a commit of `schemas/entity.v1.json` together with the SPEC edit (and the line in `docs/handoffs/spec-edit-log.md`), or `corepack pnpm check` is red.
+
+## Round R-3c
+
+Status: proposal for the owner, drafted 2026-11-26 from `docs/handoffs/mm-3c-status.md` (the MM.3c evidence step). **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched.
+**The chain is R-6, R-5a, R-7, R-3c.** E3a is inserted after the last line of section 12.14, the section that R-7 adds (the line that starts `- **Feng Shui fixtures.**`), and E4a after the bullet that R-7 adds to 12.8 (the line that starts `- **MM chart-data packs: Feng Shui (§12.14).**`); the sections are numbered 12.15 and 12.16. **E2 is cut on the line that R-7's E2 writes** (its Old text carries `'property'`), so R-3c cannot be applied before R-7; if the owner strikes R-7, E2's Old text loses `| 'property'` and the sections anchor on the end of 12.13, then 12.12, then 12.11 (the lines `- **Vedic fixtures.**`, `- **Human Design fixtures.**` and `- **Timing fixtures.**`, and the pack bullets of Vedic, Human Design and fixed stars) and are numbered 12.14 and 12.15, or 12.13 and 12.14, or 12.12 and 12.13. R-7's E5a (a row after `gender`) and E5b (a key before `stories`) and this round's E5a (a row after `gender`) and E5b (a key after `gender`) touch different lines and do not collide; after both, the table has the rows `gender`, `spellings`, `property`.
+**Unlike R-0 to R-5a, R-3c edits normative text:** a row of the entity table in 5.9 (E5a), the JSON Schema of Appendix A.10 (E5b) and the redaction rules of 10.5 (E6a to E6c). `schemas/entity.v1.json` is generated from A.10 (`corepack pnpm schemas:sync`, ADR-0002) and has `additionalProperties: false`: applying E5b needs the sync and a commit of the regenerated `schemas/entity.v1.json` **in the same step**, or `corepack pnpm schemas:check` (part of `check`) is red for everyone. The build of MM.3c.1 (`spellings`) cannot go green before that (contract 2.2). **An older build cannot read a mirror that holds `spellings`** (its strict `Entity` and the schema refuse the key); the ADR says so.
+**Two stops of the status file come before this round is authorised:** owner question 1 (the licence and the trademarks of the tables and names) and question 3 (where the typed date of the personal cycles lives, an interface the plan did not foresee). The text is drafted on their recommended answers: both letter tables are shipped as facts, and the personal cycles are computed in the browser and are no part of the payload.
+
+| Edit | Where | What |
+|---|---|---|
+| E2 | SPEC 12.1 | The `requires` list of the interface gains `'spelling'` |
+| E3a | SPEC 12, after 12.14 | A new section 12.15 for `numerology` |
+| E3b | SPEC 12, after 12.15 | A new section 12.16 for `gematria` |
+| E4a | SPEC 12.8 | A bullet after the last MM pack bullet (Feng Shui): the files and schools of `numerology-default` |
+| E4b | SPEC 12.8 | A bullet after E4a's: the files and schools of `gematria-default` |
+| E5a | SPEC 5.9 | A row `spellings` after the `gender` row of the entity table |
+| E5b | SPEC Appendix A.10 | A `spellings` object in the `properties` of `entity.v1.json`, after `gender` |
+| E6a | SPEC 10.5 | The `pseudonymize` row names `spellings` among the name terms |
+| E6b | SPEC 10.5 | A paragraph on numbers derived from a name, after "Charts leave through one gate" |
+| E6c | SPEC 10.5 | The paragraph "People the reading does not link" names `spellings` |
+| E8 | SPEC 6.6 | None: `numerology` and `gematria` are already in the planned adapters list, which says each is added when it ships |
+
+E3a and E3b, and E4a and E4b, are separate edits so that the owner can strike gematria without touching numerology; E5a, E5b and E6a to E6c are needed by both.
+**New codes, flagged:** `SPELLING_REQUIRED` (named new by contract 5.7) and `SPELLING_UNSUPPORTED` (the status file's question 19) as chart states, named in E3b and E3a; and, at save, `SPELLING_INVALID` (named in E5a). Each chart state needs `ChartErrorCode`, `ChartReason`, `REASON`, the web strings and a typed-state test. 12.8's list points to "the codes named in their sections" (R-3a's E4b), so no other edit names them. The part-level reasons (`birth_required`, `spelling_required`, `spelling_unsupported`, `no_letters`) are strings inside the payload, not codes.
+
+### Owner questions that change this text
+
+The numbers are those of `docs/handoffs/mm-3c-status.md` section 12. The text below is drafted on the recommended answer.
+
+| Q | Question | Edit and what changes if the answer differs |
+|---|---|---|
+| 1 | Licence and trademarks of the tables and the names (a stop) | (b) removes the `chaldean` table, school and clauses from E3a and E4a; (c) no round |
+| 2 | The names shown for the numbers | E3a output and renderer bullets; (b) adds second names; (c) numbers only |
+| 3 | Where the date of the personal cycles lives (a stop; the same question as owner question 10 of `mm-7-status.md`, so the owner decides once for both) | E3a "Personal cycles" bullet: (a) removes it; (b) rewrites it as a section like 12.11 with a route and a second registered id; a Settings field as R-7 drafts would rewrite it as an option and a payload key |
+| 4 | Master numbers | E3a options and schools bullets; E4a (`three`, `two`, `none`) |
+| 5 | The life path method | E3a options and date-numbers bullets |
+| 6 | Y and W | E3a options and name-numbers bullets; (b) adds a value |
+| 7 | The scope of a karmic debt | E3a karmic-debt bullet; E4a (`scopes`) |
+| 8 | Bridge numbers | E3a bridge bullet and payload bullet; E4a (the pair sets) |
+| 9 | Pinnacles, challenges, personal month and day | E3a pinnacles bullet, payload and cycles bullets; (b) and (c) remove them |
+| 10 | The Chaldean name rule | none for (a); (b) changes E5a and E5b (two spellings) |
+| 11 | What a Latin spelling may hold | E3a input bullet |
+| 12 | A name total: all letters or word by word | E3a name-numbers bullet |
+| 13 | The Hebrew input rule | E5a, E5b (the `pattern`) and E3b input bullet; (b) changes the three |
+| 14 | The gematria ciphers | E3b ciphers bullet; E4b |
+| 15 | Latin input and the transliteration tables | E3b applicability and input bullets; E4b; (b) and (c) add an option, a pack file and a code reason |
+| 16, 17 | English ciphers, Greek | none while not built |
+| 18 | The egress rule and the residual leak | E6a (which also changes the matching of an existing Hebrew `name`: substring, marks ignored), E6b; (b) E3a and E3b renderer bullets (reduced numbers only) and E6b |
+| 19 | The new codes | E3a and E3b errors bullets; E5a (`SPELLING_INVALID`) |
+| 20, 21 | Glossary and pack licence; not built | none (12.8 holds no licence line) |
+
+### Drafting choices (no numbered question; the owner may strike any)
+
+1. The sections are numbered **12.15** and **12.16** and go after 12.14; the 12.8 pack texts are **new** bullets after the last MM pack bullet, so no earlier bullet is edited.
+2. Prompt variables are named by payload key (`{{numerology.life_path}}` and so on): the contract (5.1) fixes "one per payload section plus `footer`", and the template parser accepts the prefixes `numerology` and `gematria` (`SEGMENT` in `packages/core/src/prompts/template.ts:39`).
+3. `library` is empty for both providers: no library is used, as in 12.9.
+4. The last key, `labels`, is in each payload bullet from the start, as R-5a and R-7 word it: `render(payload, locale)` has no pack, so the names it shows travel in the payload; a label is a name and never a meaning.
+5. **Departures from contract 6.7, each recorded in `mm-3c-status.md` section 11:** (a) the personal year, month and day are not in the payload; (b) `y_rule` has no by-position value; (c) three conventions that are not options are fixed by the school (the debt scope, the master numbers of the cycles, the pairs of the bridges); (d) gematria reads Hebrew only; (e) `SPELLING_UNSUPPORTED` and `SPELLING_INVALID` are new; (f) `CHART_NEEDS` gains `time: 'none'` and a `spelling` column (a build note, not SPEC text).
+6. `spellings` is optional and nullable in the schema, like `birth`; `spellings: null` and an absent key mean the same. The schema holds the lengths and the Hebrew alphabet; **the Zod schema is stricter** (NFC, trimming, control characters, collapsing and removing marks), as for `client`, and the parity test lists the cases as Zod-stricter.
+7. The supported dates of numerology (1582-10-15 to 9999-12-31) are those of §12.10; no Julian-calendar handling.
+8. E6a changes the redactor's behaviour for a Hebrew term (a substring, with points in the text ignored) because a Hebrew letter is a word character for the Latin whole-word rule and a prefixed word would not match; this affects a Hebrew `name` too, which is the only edit of this round that changes how an existing field is matched.
+9. E6c extends the unlinked-people sentence because the redactor builds the same terms for every person.
+10. The section names no tradition's rule where no source was read to state it: the choices of 33, of the scope of a debt and of the pairs of a bridge are options and conventions of a school, and each formula that rests on one lineage says so in the pack's `source` note, not in the SPEC.
+11. A number carries the compound it was reduced from; the egress bullets say that every part is derived from the birth date or a typed name, so the compounds leave only through the chart gate (question 18).
+
+### E2. SPEC 12.1: the `requires` list
+
+**Where:** section 12.1, the code block of the `ContextProvider` interface, the line that starts `  requires: Array<'datetime'`.
+
+**Old:**
+
+````text
+  requires: Array<'datetime' | 'location' | 'birth' | 'gender' | 'property'>;
+````
+
+**New:**
+
+````text
+  requires: Array<'datetime' | 'location' | 'birth' | 'gender' | 'property' | 'spelling'>;
+````
+
+### E3a. SPEC section 12: the numerology provider
+
+**Where:** section 12, directly after the line that starts `- **Feng Shui fixtures.**` (the last bullet of 12.14, added by R-7; the blank line and the `---` after it stay).
+
+**Insert** (a blank line, then this section):
+
+````text
+### 12.15 Numerology provider (`numerology`, v1)
+
+- Output: the numbers of the numerology tradition, found by arithmetic from the date of birth and from a spelling of a name that the person typed on the entity: the life path, the birthday, the expression, the soul urge, the personality, the maturity, the karmic debt numbers, the karmic lessons, four pinnacles, four challenges and the bridge numbers. Each number comes with the compound it was reduced from. The names are the tradition's own and are shown as names (P2): nothing says what a number means, and the pack stores no meaning. There is no compatibility score and no number of the day, and nothing is drawn, picked or suggested.
+- Switch and applicability: off until switched on, `charts.numerology.enabled` (§5.13, §12.8); while it is off the provider is not computed, shown, bundled, exported or returned over MCP. It applies to entities only. `requires: ['birth', 'spelling']` documents the inputs; the check is made for each part. The date parts need a birth, with any `time_known` (no time of day, gender or place is read); the name parts need `spellings.latin` (§5.9). A part without its input is `{ status: 'unavailable', reason }` with the reason `birth_required`, `spelling_required`, `spelling_unsupported` (the spelling holds a character that the table has no value for) or `no_letters` (a group of the name has no letter, such as the vowels of a name with no vowel while Y is a consonant). The chart is a typed state only when no part can be computed: `BIRTH_REQUIRED` for an entity with neither a birth nor a spelling, and `SPELLING_UNSUPPORTED`, new in this section, for an entity with no birth whose spelling cannot be read.
+- Input: the civil date of `birth.datetime` read in `birth.tz` (supported dates: 1582-10-15 to 9999-12-31, else `DATE_OUT_OF_RANGE`; there is no Julian-calendar handling) and the spelling `spellings.latin`, read after Unicode normalisation to NFD with every combining mark removed and then upper-cased, so that é counts as E. Only the letters A to Z count; spaces, hyphens, apostrophes and full stops are ignored; any other character (a letter with no base letter such as ß, æ, ø or ł, a digit, a letter of another script) makes the name parts unavailable with `spelling_unsupported`. The entity's `name` is never read, and the provider changes and saves nothing.
+- Reduction: to reduce a number is to add its digits again and again until one digit is left, stopping at once at a master number of the chosen set; a number under 10, or already in the set, is not reduced. The compound of a number is the sum it was reduced from.
+- Options (recorded in the snapshot, chosen in Settings, §12.8): `master_numbers`, the id of a set of the pack (`three`: 11, 22 and 33, the default of the Pythagorean school; `two`: 11 and 22; `none`); `y_rule` (`consonant`, the default, or `vowel`); `life_path_method` (`reduce-parts`, the default, or `sum-digits`); and `school`; any other value is `OPTION_INVALID`.
+- Date numbers: with `reduce-parts` the life path is the sum of the day, the month and the year, each reduced, itself reduced; with `sum-digits` it is the sum of all the digits of the date, reduced. The two give different numbers for about 14 percent of dates, always where a master number survives on one side. The birthday is the day of the month, reduced; its compound is the day.
+- Name numbers: the school's letter table gives each letter a value. The expression is the sum of all the letters, the soul urge the sum of the vowels (A, E, I, O and U, and Y under `y_rule: vowel`) and the personality the sum of the other letters (W is always one of them); each is reduced. A group with no letter is unavailable with `no_letters`, never 0. The maturity is the life path plus the expression, reduced. The karmic lessons are the values of the table (1 to 9, or 1 to 8 in the Chaldean table, which has no letter worth 9) that no letter of the spelling has.
+- Karmic debt: the numbers 13, 14, 16 and 19 (the pack). A debt is listed for the life path, the birthday and the expression when the compound of that number is one of them (the school's `debt_scope`, `compound`; the pack also holds `any-step`, which counts any total on the way to the single digit).
+- Pinnacles and challenges: with m, d and y the month, the day and the year of birth, each reduced (master numbers kept as chosen), the four pinnacles are m plus d, d plus y, the sum of those two, and m plus y, each reduced. The first pinnacle ends at age 36 minus the life path reduced to one digit, the second and the third last nine years each, and the fourth begins after the third and has no end. The four challenges use m, d and y each reduced to one digit: the difference of m and d, of d and y, of those two challenges, and of m and y, taken without sign (a zero stays 0). The formulas rest on one lineage of sources, and the `source` note of the pack says so.
+- Bridge numbers: the difference, taken without sign, of two numbers each reduced to one digit; the pairs are those of the school's set, the life path with the expression and the soul urge with the personality.
+- Personal cycles: not in the payload. The tab has a field in which the person types a date, with no default, and computes in the browser the personal year (the birth month, the birth day and the year of the typed date, each reduced to one digit, added and reduced to one digit), the personal month (the personal year plus the month of the typed date) and the personal day (the personal month plus the day of the typed date), each reduced to one digit. Nothing typed is saved, sent, bundled or exported.
+- Schools: `pythagorean` (the default: the Pythagorean letter table, master numbers `three`, Y a consonant, `reduce-parts`) and `chaldean` (the Chaldean letter table, which has no letter worth 9, and master numbers `none`, the compound being shown beside each number). A school names one letter table and presets the options and three conventions that are not options (the debt scope, the master numbers of the personal cycles and the pairs of the bridge numbers); a value the person set wins over the school (§12.8).
+- Payload (keys in this order): `life_path`, `birthday`, `expression`, `soul_urge`, `personality` and `maturity` (each `{ number, compound }` or unavailable), `karmic_debt` (a list of `{ from, number }`), `karmic_lessons` (a list of numbers), `pinnacles` (four rows of `number`, `compound`, `first_age` and `last_age`, the last `last_age` being null), `challenges` (four numbers) and `bridges` (rows of `between` and `number`), then `library` (empty: no library is used), `options`, `pack` (`{ id@version, hash, school }`) and last `labels` (the name of the school by locale, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning). No spelling, no count of letters and no value of a single letter is in the payload or in any text derived from it.
+- Renderer: Markdown with one section for each payload key from `life_path` to `bridges`, each number and each compound in its own table cell (a row of numbers with spaces or hyphens between them is read as a telephone number by the redactor, §10.5), ending with the 12.1 footer, `Computed by numerology v1. This is a calculation, not an interpretation.` The sections are also prompt variables, `{{numerology.<key>}}` for each of those keys and `{{numerology.footer}}`; as for the other chart variables, one is missing, with the reason shown, when the chart gate refuses.
+- Egress (§10.5): every part is derived from the birth date or from a name that the person typed, so it leaves only through the chart gate: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`; never under `strip`. That holds at every site: the bundle `charts` section, the chart prompt variables, the copy on the entity page, the file export and MCP `get_entity_chart`. No place is read, so the place gate has nothing to withhold here. The rule for numbers derived from a name is in §10.5.
+- Errors (§12.8): `BIRTH_REQUIRED`, `DATE_OUT_OF_RANGE`, `OPTION_INVALID`, `SCHOOL_UNKNOWN`, `CHART_DATA_INVALID` and, new in this section, `SPELLING_UNSUPPORTED`. A chart that cannot be computed is a typed state, never a guess.
+- **Numerology fixtures.** Worked examples printed in L. Dow Balliett's *The Philosophy of Numbers* (1908, public domain) give the totals of the words Henry, Elder, Mary, Patterson, CREAM and WHITE and the birth number of a person born on 17 January 1872; the tests recompute them with the steps written out. Other fixtures are worked by hand in the tests with the steps written out, among them a master number inside a sum (born on 29 January 1993: the day gives 11, the year 22, the sum is 34 and the life path 7) and the difference of the two life path methods (born on 3 November 1988: 22 and 4). A fixture that is not printed in the 1908 book is computed, or taken from the test file of an open-source calculator, and is not a published value; the test says so.
+````
+
+### E3b. SPEC section 12: the gematria provider
+
+**Where:** section 12, directly after the line that starts `- **Numerology fixtures.**` (the last bullet of 12.15, added by E3a; the blank line and the `---` after it stay).
+
+**Insert** (a blank line, then this section):
+
+````text
+### 12.16 Gematria provider (`gematria`, v1)
+
+- Output: the numerical values of a spelling in Hebrew letters that the person typed on the entity, in five ciphers of the pack: the standard value, the value with final letters, the ordinal value, the small value and the Atbash value. Numbers only (P2): no word with a matching value is listed, nothing says what a letter or a number means, and no value of a single letter or word is given.
+- Switch and applicability: off until switched on, `charts.gematria.enabled` (§5.13, §12.8); while it is off the provider is not computed, shown, bundled, exported or returned over MCP. It applies to entities only. `requires: ['spelling']`; the spelling is `spellings.hebrew` (§5.9). No birth, gender or place is read, so an entity of any type that has a spelling has a chart. Without one the chart is `SPELLING_REQUIRED`, new in this section. There is no Latin input in this version: `spellings.latin` is not read.
+- Input: `spellings.hebrew` as saved, Hebrew letters, final forms and single spaces with the points and accents already removed (§5.9). A space has no value. The provider removes points and accents again, so a spelling that was carried in from elsewhere with points is read the same.
+- Ciphers: each is a table of the pack. In the standard cipher the letters are worth 1 to 9, 10 to 90 and 100 to 400, and a final form is worth its base letter. The cipher with final letters is the standard cipher except that a final form counts 500 (kaf), 600 (mem), 700 (nun), 800 (pe) or 900 (tsadi), by the form as typed and not by its place in the word. The ordinal cipher gives each letter its place in the alphabet, 1 to 22, and a final form the place of its base letter. The small cipher is the standard value of each letter with its zeros removed, letter by letter. The Atbash cipher replaces each letter by the letter at the same distance from the other end of the alphabet (aleph and tav, bet and shin, and so on; a final form by the partner of its base letter) and reads the result with the standard cipher; the replaced spelling is never stored or shown.
+- Options (recorded in the snapshot, chosen in Settings, §12.8): `school` only; any other value is `OPTION_INVALID`. Schools: `default`, which names the five ciphers. A school names the letter table and the ciphers; a value the person set wins over the school (§12.8).
+- Payload (keys in this order): `values` (a number for each cipher id of the school, in pack order: `standard`, `with-finals`, `ordinal`, `small` and `atbash`), then `library` (empty: no library is used), `options`, `pack` (`{ id@version, hash, school }`) and last `labels` (the names of the school and of the ciphers by locale, from the pack). No spelling, no count of letters and no value of a single letter or word is in the payload or in any text derived from it.
+- Renderer: Markdown with one section, `values`, a table of cipher names and numbers, ending with the 12.1 footer, `Computed by gematria v1. This is a calculation, not an interpretation.` The section is also a prompt variable, `{{gematria.values}}`, with `{{gematria.footer}}`; as for the other chart variables, one is missing, with the reason shown, when the chart gate refuses.
+- Egress (§10.5): every part is derived from a name that the person typed, so it leaves only through the chart gate: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`; never under `strip`. That holds at every site: the bundle `charts` section, the chart prompt variables, the copy on the entity page, the file export and MCP `get_entity_chart`. No place and no birth is read, so the place gate has nothing to withhold here. The rule for numbers derived from a name is in §10.5.
+- Errors (§12.8): `OPTION_INVALID`, `SCHOOL_UNKNOWN`, `CHART_DATA_INVALID` and, new in this section, `SPELLING_REQUIRED`. A chart that cannot be computed is a typed state, never a guess.
+- **Gematria fixtures.** Totals printed in the 1906 Jewish Encyclopedia (the name Eliezer, 318) and in articles and source sheets that quote the tradition (Torah 611, chai 18, the Name 26, Adam 45, hesed 72) test the standard cipher. The values of a spelling in the other ciphers are computed on two paths, the code and a table worked by hand in the test, and are not published values; the test says so. A spelling typed with points is saved without them and gives the same values.
+````
+
+### E4a. SPEC 12.8: the numerology pack files and schools
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: Feng Shui (§12.14).**` (the last MM pack bullet, added by R-7).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: numerology (§12.15).** `numerology-default` (adapter `numerology`): `letters.yaml` (two tables, `pythagorean` and `chaldean`: the value of each letter A to Z, the vowels and the range of the values), `numbers.yaml` (the sets of master numbers `three`, `two` and `none`, the karmic debt numbers with the numbers they are checked on and the two scopes that the code has, the constants of the pinnacle ages, and the sets of pairs of the bridge numbers) and `schools.yaml` (`pythagorean` and `chaldean`, each naming one letter table, one set of master numbers and the conventions it presets). Numbers and ids only: the built-in pack holds no meaning of a number, and every table has a `source` note. The loader refuses a letter table that lacks one of the 26 letters or gives a value outside its range, a master number below 10, a debt number that is not a number, a bridge pair that names a number the payload lacks, and a school that names a table or a set the pack lacks (`CHART_DATA_INVALID`).
+````
+
+### E4b. SPEC 12.8: the gematria pack files and schools
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: numerology (§12.15).**` (the bullet that E4a adds).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: gematria (§12.16).** `gematria-default` (adapter `gematria`): `letters.yaml` (the 22 Hebrew letters in alphabet order, each with its glyph and, for five of them, its final form), `ciphers.yaml` (a table for each cipher: a value for each of the 22 letters and the treatment of the final forms, or a substitution of letters followed by the cipher that reads the result) and `schools.yaml` (`default`, which names the letter table and the five ciphers). Numbers only: the built-in pack holds no meaning of a letter or a number and no list of words, and every table has a `source` note. The loader refuses a letter table that is not 22 distinct Hebrew letters in alphabet order with the five final forms, a cipher that lacks a letter, a substitution that is not its own inverse or leaves a letter in place, a cipher that reads another through a circle, and a school that names a table the pack lacks (`CHART_DATA_INVALID`).
+````
+
+### E5a. SPEC 5.9: the `spellings` row of the entity table
+
+**Where:** 5.9, the entity table, directly after the row that starts ``| `gender` | enum `female` ``.
+
+**Insert** (one new table row):
+
+````text
+| `spellings` | `{ latin?, hebrew? }` \| null | How the person writes the name for the systems that count letters (numerology, §12.15; gematria, §12.16): `latin` in Latin letters and `hebrew` in Hebrew letters, each typed by the person and never taken from `name`. Each is normalised to NFC, trimmed and 1 to 200 characters with no control character; `hebrew` keeps only Hebrew letters (the 22 letters and the five final forms) and single spaces, and its points, accents and direction marks are removed when it is saved (`SPELLING_INVALID` for anything else). Spellings are name terms for redaction (§10.5) and are in no search index. They are not in the bundle's entity block or in the MCP entity reads; the plain-file mirror, the entity's own export and an entity transfer carry them, and the placeholder that stands for an entity in a transfer does not. |
+````
+
+### E5b. SPEC Appendix A.10: the `spellings` object
+
+**Where:** Appendix A.10, in the `properties` of `entity.v1.json`, directly after the key `"gender"`.
+
+**Old:**
+
+````text
+    "gender": { "enum": ["female", "male", "other", null] },
+````
+
+**New:**
+
+````text
+    "gender": { "enum": ["female", "male", "other", null] },
+    "spellings": {
+      "type": ["object", "null"],
+      "properties": {
+        "latin": { "type": "string", "minLength": 1, "maxLength": 200, "description": "A spelling of the name in Latin letters, typed by the person and read by numerology; never the display name." },
+        "hebrew": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[א-ת]+( [א-ת]+)*$", "description": "A spelling of the name in Hebrew letters (the 22 letters and the five final forms) and single spaces; points, accents and direction marks are removed when it is saved." }
+      },
+      "additionalProperties": false
+    },
+````
+
+### E6a. SPEC 10.5: the name terms of `pseudonymize`
+
+**Where:** 10.5, the table, the `pseudonymize` row, the start of its text.
+
+**Old:**
+
+````text
+Each entity's `name` and `aliases` are replaced by its `pseudonym` in all outbound text (Latin: case-insensitive word-boundary match, except that an alias of two or three capital letters in one word, such as `AT` or `JT`, is matched exactly so that "at" does not vanish from every sentence; a person's primary name is never case-sensitive; CJK: exact substring match);
+````
+
+**New:**
+
+````text
+Each entity's `name`, `aliases` and `spellings` (§5.9) are replaced by its `pseudonym` in all outbound text (Latin: case-insensitive word-boundary match, except that an alias or a spelling of two or three capital letters in one word, such as `AT` or `JT`, is matched exactly so that "at" does not vanish from every sentence; a person's primary name is never case-sensitive; CJK and Hebrew: exact substring match, with Hebrew points in the text ignored);
+````
+
+### E6b. SPEC 10.5: numbers derived from a name
+
+**Where:** 10.5, directly after the paragraph that starts `**Charts leave through one gate.**`.
+
+**Insert** (a blank line, then this paragraph):
+
+````text
+**Numbers derived from a name.** A chart system that reads a name (numerology and gematria, milestone MM, §16) reads a spelling that the person typed on the entity (`spellings`, §5.9) and never the entity's `name`; the spelling reaches the system only as an input and enters its cache key only as a hash. Its payload and its text hold numbers and the school only: no spelling, no count of letters and no value of a single letter or word. Those numbers leave through the chart gate above and through no other, at every site that gate covers. Under `pseudonymize` with `keep_birth_data` on they are computed from the real spelling and travel beside the pseudonym: a number narrows a name to the names that share it, and the person accepts that by switching those options on. The spellings are name terms (the table above), so a spelling typed into a note, a question or an accepted interpretation is replaced under `pseudonymize` and `strip`. The bundle's entity block and the MCP entity reads do not carry `spellings`. The plain-file mirror, a backup, the entity's own export and an entity transfer carry them as the owner's own copies of the data, and the placeholder that stands for an entity in a transfer never does.
+````
+
+### E6c. SPEC 10.5: the people the reading does not link
+
+**Where:** 10.5, the paragraph `**People the reading does not link.**`, its second sentence.
+
+**Old:**
+
+````text
+the names and aliases of every other person in the journal
+````
+
+**New:**
+
+````text
+the names, aliases and spellings of every other person in the journal
+````
+
+### Validated on a copy
+
+On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-3c` applied the ten edits of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (a venv with pyyaml and jsonschema; `MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in `mm-status.md`; the script gained `'R-3c'` after `'R-7'` in `ORDER` and the ten edits of this round in `SPEC`; its final check also gained one clause, which accepts that a later replace edit rewrites the New text of an earlier one, as R-3c's E2 does to R-7's E2). The edits are parsed out of this file, so what was checked is what the owner reads. R-4a2, R-4b2, R-6, R-5a and R-7, which are drafted and not applied, are applied first in the copy, as the script does; that is expected. The originals were not touched (`git status` shows no change to SPEC.md, README.md or `schemas/`).
+- Each anchor matched exactly one line at the moment it was applied (`- **Feng Shui fixtures.**`, which only R-7 creates, `- **Numerology fixtures.**`, which only E3a creates, `- **MM chart-data packs: Feng Shui (§12.14).**`, `- **MM chart-data packs: numerology (§12.15).**`, the `gender` row of 5.9 and `**Charts leave through one gate.**`), each Old string occurred exactly once (E2, E5b, E6a, E6c), and again on the finished copy; the inserted text occurs once. In the copy 12.15 and 12.16 stand after 12.14 and before the `---` that precedes section 13, the numerology and gematria pack bullets are the last of the MM pack bullets of 12.8, the 5.9 table has the rows `gender`, `spellings`, `property` in that order, and the new 10.5 paragraph stands between "Charts leave through one gate" and "Every export".
+- Diff against the cumulative copy up to R-7: 46 lines added and 3 changed (E2, E6a and E6c each replace one line); against the current SPEC.md the copy has 113 lines added or changed and 5 changed (R-4a2, R-4b2, R-7's E2, and this round's E6a and E6c, with E2 counted once). README.md is unchanged.
+- `python -I validate_spec_blocks.py`: the untouched copy and the cumulative copy up to R-3c both exit 0 with `problems: 0`, with the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown) and the same typed documents (the Appendix C entity example still validates; the schema of A.10 still parses and is a valid schema). The English P2 word list of the script: 0 hits in the text of R-4a2, R-4b2, R-6, R-5a, R-7 and R-3c. A second scan of the text blocks of this round for you, will, shall, should, going to, ought to, lucky, good, bad, strong, weak, auspicious, benefic, malefic, favour, fortun, best and must found none.
+- **`schemas:sync` and `schemas:check` on a copy.** In a scratchpad directory that holds the cumulative copy of SPEC.md, a copy of `schemas/` and a copy of `scripts/extract-schemas.mjs` (the script reads `SPEC.md` and writes `schemas/` relative to the working directory, so nothing in the repository was written): `--check` before the sync fails with `stale: schemas/entity.v1.json` and nothing else; the sync writes 13 schemas; `--check` after it passes; only `schemas/entity.v1.json` differs from the repository's file (this round adds the 22 lines of the `spellings` object, R-7 the 20 of `property`) and the other 12 files are byte-identical. **In the repository, `corepack pnpm schemas:check` fails as soon as E5b is applied and passes after `corepack pnpm schemas:sync`**; the generated file is committed with the SPEC edit. Sixteen cases checked with Ajv (draft 2020-12 with formats, the repository's version) against the generated schema: no `spellings`, `null`, `{}`, a Latin spelling, a Hebrew spelling, both, a Hebrew spelling of the five final forms and a Latin spelling of 200 characters are accepted; an empty Latin spelling, one of 201 characters, a Hebrew spelling with points, with a Latin letter, with a double space or with a leading space, an unknown key and a string are refused (16 of 16 as expected). The Hebrew `pattern` is the range U+05D0 to U+05EA, so the schema refuses a spelling with points and the Zod schema removes them at save.
+- Not run: the repository's own `corepack pnpm schemas:check` (it passes today) after the edit, its tests, and the parity test `domain/parity.test.ts` that compares the Zod `Entity` with the schema; they need the build, which the evidence step does not start.
+
+### Authorisation
+
+R-3c anchors on lines that R-7 inserts (and on the `requires` line that R-7's E2 writes), which anchor on lines that R-5a and R-6 insert, so **R-6, R-5a and R-7 must be applied before R-3c**. After the owner answers the stops of `mm-3c-status.md` (questions 1 and 3), the owner can paste:
+
+"Round R-3c of docs/handoffs/mm-spec-proposal.md: E2, E3a, E3b, E4a, E4b, E5a, E5b, E6a, E6b, E6c, applied exactly as drafted."
+
+Applying E5b must be followed, in the same step, by `corepack pnpm schemas:sync` and a commit of `schemas/entity.v1.json` together with the SPEC edit (and the line in `docs/handoffs/spec-edit-log.md`), or `corepack pnpm check` is red.
