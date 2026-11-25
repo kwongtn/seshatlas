@@ -26,7 +26,8 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | **R-4a2** | E3 (one amendment of the 12.11 payload: the two names in `labels` that the build needed) | **drafted 2026-11-26, at the end of this file; not authorised** | MM.4a (does not block it) |
 | **R-4b2** | E5 (one sentence in the 12.8 "Ephemeris" bullet: the server ships the Swiss star file `sefstars.txt`) | **drafted 2026-11-26, at the end of this file; not authorised** | MM.4b fixed stars (the code ships the file; this is the SPEC text for it) |
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
-| R-6, R-5 | E3 (`human-design`; `vedic` and `kp`, one round per sub-slice that adds options), E4, E2 only if `requires` needs a value | after the evidence step | MM.6, MM.5 |
+| **R-6** | E3 (a section 12.12 for `human-design`), E4 (its pack files and schools in 12.8); no E2 (`requires: ['birth']` exists), no new code | **drafted 2026-11-26, at the end of this file; not authorised.** The licence stop (owner question 1 of `mm-6-status.md`) is separate and comes first | MM.6 |
+| R-6, R-5 | R-6: drafted, see the row above. R-5: E3 (`vedic` and `kp`, one round per sub-slice that adds options), E4, E2 only if `requires` needs a value | R-6 drafted; R-5 after its evidence step | MM.6, MM.5 |
 | R-3c | E2 (`requires` gains `'spelling'`), E3 (`numerology`, `gematria`), E4, **E5 (Appendix A.10 `spellings`)**, **E6 (10.5 name-derived rule)** | after the evidence step | MM.3c |
 | R-7 | E2 (`'property'`), E3 (`feng-shui`), E4, **E5 (Appendix A.10 `property`)** | after the evidence step | MM.7 |
 
@@ -726,3 +727,98 @@ Applied after R-4a2 by `docs/handoffs/mm-apply-rounds.py` (see `mm-status.md`): 
 ### Authorisation
 
 "Round R-4b2 of docs/handoffs/mm-spec-proposal.md: E5, applied exactly as drafted."
+
+## Round R-6
+
+Status: proposal for the owner, drafted 2026-11-26 from `docs/handoffs/mm-6-status.md` (the MM.6 evidence step). **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched.
+Apply it after R-0, R-3a, R-3b, R-4a and R-4b (all applied): E3 is inserted after the last line of section 12.11 and E4 after the last pack-files bullet of 12.8 (the fixed-star bullet that R-4b added). R-4a2 and R-4b2 change other lines and do not collide with it.
+**The owner answers question 1 of the status file (the licence stop) before this round is authorised.** The text is drafted on its recommended answer (a): ids and numbers only. **The names of gates, channels, centres, types, authorities, profiles, angles and crosses are NOT in the built-in pack of this provider, and neither is any description of them or any strategy, signature, not-self or keynote text.** Every id is a neutral number chosen by this project (`centre-1` to `centre-9`, `type-1` to `type-5`, `authority-1` to `authority-8`, `angle-1` to `angle-3`), not a word of the tradition; the review table of `mm-6-status.md` section 2.4 maps ids to the words the code sources use, for the owner only. If the owner answers (b) or (c) of question 1, or (b) or (c) of question 2, this round is re-cut before anything depends on it.
+
+| Edit | Where | What |
+|---|---|---|
+| E3 | SPEC 12, after 12.11 | A new section 12.12 for `human-design` |
+| E4 | SPEC 12.8 | A bullet after the last MM pack bullet (fixed stars): the files and schools of `human-design-default` |
+| E2 | SPEC 12.1 | None: `requires: ['birth']` already exists |
+| E8 | SPEC 6.6 | None: `human-design` is already in the planned adapters list, which says each is added when it ships |
+
+**New codes: none.** Every error of the section is an existing code (`mm-6-status.md` 8.1).
+
+### Owner questions that change this text
+
+The numbers are those of `docs/handoffs/mm-6-status.md` section 11. The text below is drafted on the recommended answer.
+
+| Q | Question | Edit and what changes if the answer differs |
+|---|---|---|
+| 1 | What the pack and the UI may carry (the licence stop) | (b) or (c) re-cut E3 (the sentences that say no name is in the pack and the render shows ids) and E4 (the "no name" clause; a `names.yaml` row is added) |
+| 2 | Which ids | (b) plain words for the centres: the Output, schools and payload bullets name them; (c) the type, authority and angle ids become the tradition's words, which this round does not draft |
+| 3 | The label "Human Design" | E3 section title and Output bullet (a neutral title) |
+| 4 | The wheel start | E3 schools bullet ("one wheel and one start longitude, 302.0 degrees"), fixtures bullet; (b) adds a school and a second `wheel.yaml` row to E4 |
+| 5 | The type edge | E3 schools bullet (`default` and `type-narrow`) and the rules bullet; E4 school list |
+| 6 | The Heart's authority | E3 schools bullet (`authority-by-channel`); E4 school list |
+| 7 | Motor linked to the Throat: any number of centres | E3 rules bullet ("through any number of defined centres") |
+| 8 | Simple or wide split, Projector sub-labels | None while "not built"; "built" adds payload keys and a rule table |
+| 9 | The cross as an angle id and four gate numbers | E3 rules and payload bullets; E4 (`crosses.yaml` holds the twelve profiles only) |
+| 10 | The node | E3 options bullet (`true` default) |
+| 11 | The backend | E3 applicability bullet (the whole chart is refused on the fallback) |
+| 12 | Supported dates | E3 input bullet (years 1000 to 3000) |
+| 13 | Pack licence | No SPEC text (12.8 holds no licence line) |
+| 14 | Glossary, (i) button, Background | No SPEC text |
+
+### Drafting choices (no numbered question; the owner may strike any)
+
+1. The section is numbered **12.12** and goes after 12.11; the 12.8 pack text is a **new** bullet after the last MM pack bullet, so no earlier bullet is edited.
+2. Prompt variables are named by payload key (`{{human_design.type_id}}` and so on): the contract (5.1) fixes "one per payload section plus `footer`", and the template parser accepts underscores in a segment (`SEGMENT` in `packages/core/src/prompts/template.ts:39`).
+3. `library` is the ephemeris backend and its version, as 12.4 records it.
+4. The payload keys follow contract 6.5 except three, listed in `mm-6-status.md` section 10: `cross` replaces `cross_id` (a cross needs no id table), `definition_id` holds `definition-` and the number of areas, and the first set of cells is `birth`, not the tradition's word for it (the render says "At birth").
+5. **`angle_id` is `null` for a profile that the pack's table lacks**, never an error: such a pair needs a longitude within about 1e-8 degree of a line boundary (about 1 chart in 100 million), and the pack itself is valid.
+6. An `approximate` time is computed and flagged, as 12.4 and 12.11 do; the contract says the same.
+7. The Western span (years 1000 to 3000) is applied to the design moment as well as to the birth, so a birth before about 30 March 1000 is `DATE_OUT_OF_RANGE`.
+8. The section names the kinds of condition that a rule can use, not the YAML keys; the keys are in the status file's draft pack and the parser's closed list.
+9. The words "Rave", "bodygraph" and "incarnation" are refused as strings of the provider: they are marks or claimed works of a rights holder (`mm-6-status.md` 2.2). The section says so in one sentence.
+
+### E3. SPEC section 12: the Human Design provider
+
+**Where:** section 12, directly after the line that starts `- **Timing fixtures.**` (the last bullet of 12.11; the blank line and the `---` after it stay).
+
+**Insert** (a blank line, then this section):
+
+````text
+### 12.12 Human Design provider (`human-design`, v1)
+
+- Output: the facts of two moments of an entity's life, the birth and the design moment, which is the moment before the birth at which the Sun's apparent longitude stood 88 degrees behind its longitude at birth. For each moment, the cell (gate, line, colour, tone and base) of thirteen bodies on a wheel of 64 gates; then the defined channels and centres, a type, an authority, a profile, a number of areas and a cross, each found by rules that the pack holds as data. **Ids and numbers only (P2).** The built-in pack holds no name of a gate, channel, centre, type, authority, profile, angle or cross, no description of any of them, and no strategy, signature, not-self theme or keynote; every id is a neutral number (`centre-1` to `centre-9`, `type-1` to `type-5`, `authority-1` to `authority-8`, `angle-1` to `angle-3`, `definition-0` to `definition-4`). Names may come only from an optional `names.yaml` that the owner has confirmed and that a person installs; until then every render shows ids and numbers. Nothing says what a cell, a centre, a type or an authority means. The words "Rave", "bodygraph" and "incarnation" appear in no key, id or string of this provider.
+- Switch and applicability: off until switched on, `charts.human_design.enabled` (§5.13, §12.8); while it is off the provider is not computed, shown, bundled, exported or returned over MCP. It applies to entities only. `requires: ['birth']`; the time of day is needed, because the design moment and the Moon depend on it: a person with no birth gets `BIRTH_REQUIRED`, a birth with no known time (a date only, or unknown) gets `BIRTH_TIME_UNKNOWN`, and an `approximate` time is computed and flagged, as in §12.4. No gender and no place is read. Two of the thirteen bodies are the lunar nodes, so a backend that does not place them (the astronomy-engine fallback of §12.4) gives `EPHEMERIS_UNAVAILABLE` for the whole chart: there is never a chart without the nodes.
+- Input: the instant `birth.datetime`. Supported dates: the years 1000 to 3000 for the birth and for the design moment (§12.4), else `DATE_OUT_OF_RANGE`.
+- The design moment: the one instant in the 100 days before the birth at which the Sun's apparent geocentric tropical longitude of date equals its longitude at birth minus 88 degrees, found by root finding over the ephemeris to the whole millisecond (as the returns of §12.11 are). It stands about 86 to 92 days before the birth; the rule is an arc of the Sun's longitude and never a count of days.
+- Cells: the pack's wheel gives a start longitude and the order of the 64 gates. A tropical longitude is cut from the start into gates of 5.625 degrees, each gate into 6 lines, each line into 6 colours, each colour into 6 tones and each tone into 5 bases (1080 cells a gate and 69,120 on the wheel; a base is 1/192 degree), and a longitude on a boundary belongs to the later cell. At each moment the thirteen bodies are the Sun, the Earth (the Sun plus 180 degrees), the Moon, the North Node (the true node by default), the South Node (the North Node plus 180 degrees), Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto, each by its apparent geocentric longitude of date.
+- Rules: a gate is active when one of the 26 cells is in it; a channel of the pack is defined when both its gates are active, whichever moment each comes from; a centre is defined when it ends a defined channel; an area is a set of defined centres joined by defined channels, so there are 0 to 4 areas. The type and the authority are the result of the first rule that holds in an ordered rule table of the pack. A rule is an id and a condition from a closed list that the code knows (no centre defined, a centre defined or not, a centre linked to another through any number of defined centres, a channel that joins two centres directly, and, for an authority, the type), so a school replaces a table and the code only chooses between the rules it has (§12.8). The profile is the line of the Sun's cell at birth and the line of its cell at the design moment (for example 1/3). The cross is an angle id, taken from the pack's table of the twelve profiles, and four gate numbers, those of the Sun and the Earth at birth and at the design moment; it needs no table of its own and has no name.
+- Options (recorded in the snapshot, chosen in Settings, §12.8): `node` (`true`, the default, or `mean`) and `school`; any other value is `OPTION_INVALID`. Schools: `default` (`type-3` also holds when `centre-6` is linked to `centre-3`, and `authority-4` and `authority-5` follow the type), `type-narrow` (`type-3` does not hold through a link between `centre-6` and `centre-3`) and `authority-by-channel` (`authority-4` and `authority-5` follow the channel that joins `centre-5` to `centre-3` or to `centre-4`). A school names one table of each kind; a value the person set wins over the school (§12.8). There is one wheel and one start longitude, 302.0 degrees.
+- Payload (keys in this order): `design_instant` (the design moment, UTC, to the millisecond), `birth` and `design` (each 13 rows in the order Sun, Earth, Moon, North Node, South Node, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto, each with `body`, `gate`, `line`, `colour`, `tone` and `base`), `centres` (the ids of the defined centres, `centre-1` to `centre-9`, in pack order), `channels` (the defined channels as `a-b`, the two gate numbers, in pack order), `type_id`, `authority_id`, `profile` (`n/m`), `definition_id` (`definition-` and the number of areas), `cross` (`angle_id` and `gates`, the four numbers), then `library` (the ephemeris backend and its version), `options` and `pack` (`{ id@version, hash, school }`). Every id is a pack key and no name; `angle_id` is `null` for a profile that the pack's table lacks, never an error.
+- Renderer: Markdown with one section for each payload key from `design_instant` to `cross`, each activation in its own table cell or line, ending with the 12.1 footer, `Computed by human-design v1. This is a calculation, not an interpretation.` The sections are also prompt variables, `{{human_design.<key>}}` for each of those keys and `{{human_design.footer}}`; as for the other chart variables, one is missing, with the reason shown, when the chart gate refuses.
+- Egress (§10.5): the cells give back the instant of birth to about half a minute (a Moon base is about 34 seconds), so **every part of the payload is birth data** and leaves only through the chart gate: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`; never under `strip`. That holds at every site: the bundle `charts` section, the chart prompt variables, the copy on the entity page, the file export and MCP `get_entity_chart`. No place is read, so the place gate has nothing to withhold here.
+- Errors (§12.8): `BIRTH_REQUIRED`, `BIRTH_TIME_UNKNOWN`, `DATE_OUT_OF_RANGE`, `OPTION_INVALID`, `SCHOOL_UNKNOWN`, `CHART_DATA_INVALID` and `EPHEMERIS_UNAVAILABLE`; no new code. A chart that cannot be computed is a typed state, never a guess.
+- **Human Design fixtures.** No published value of a chart was found. A longitude is cut into a cell by hand in the tests, with the steps written out (302.0 degrees is 41.1.1.1.1, the cell just below it is 60.6.6.6.5, and 0 degrees of Aries is 25.2.6.2.2); the design moment is checked by two methods, with the Sun at the design moment within 1e-6 degree of its birth longitude minus 88 degrees; and five charts of an open-source test file, of unknown provenance, give the expected gate and line of 130 cells, which the tests match as a test vector and not as a published value. Every other fixture is computed on more than one path and is not a published value; the test says so.
+````
+
+### E4. SPEC 12.8: the pack files and schools
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: fixed stars (§12.4).**` (the last MM pack bullet, added by R-4b).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: Human Design (§12.12).** `human-design-default` (adapter `human-design`): `wheel.yaml` (the start longitude, the order of the 64 gates and the divisions 6, 6, 6 and 5), `centres.yaml` (the nine centres, each with its gates), `channels.yaml` (the 36 channels as pairs of gate numbers), `rules.yaml` (ordered rule tables for the type and for the authority, each rule an id and a condition from the closed list that the code knows), `crosses.yaml` (the angle of each of the twelve profiles) and `schools.yaml` (`default`, `type-narrow` and `authority-by-channel`, each naming one table of each kind). Ids and numbers only: the built-in pack holds no name and no text of the tradition (no name of a gate, channel, centre, type, authority, angle or cross), and every table has a `source` note. The loader refuses a wheel that is not a permutation of 1 to 64, centres that do not hold each gate exactly once, a channel list that is not 36 distinct pairs of gates of two different centres, a rule table whose last rule is not unconditional, a condition the code does not know, a rule that names a centre or a result the pack lacks, and a type table that reads the type; a school that names a table the pack lacks is `CHART_DATA_INVALID`.
+````
+
+### Validated on a copy
+
+On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-6` applied E3 and E4 of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (a venv with pyyaml and jsonschema; `MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in `mm-status.md`). The edits are parsed out of this file, so what was checked is what the owner reads. R-4a2 and R-4b2, which are drafted and not applied, are applied first in the copy, as the script does; that is expected. The originals were not touched (`git status` shows no change to SPEC.md, README.md or `schemas/`).
+- Each anchor matched exactly one line at the moment it was applied (`- **Timing fixtures.**` and `- **MM chart-data packs: fixed stars (§12.4).**`), and again on the finished copy; the inserted text occurs once.
+- Diff against the current SPEC.md: 18 lines added or changed and 2 changed: R-4a2 and R-4b2 replace one line each, and this round adds 16 lines (the section with its blank line, 15 lines, and the E4 bullet). README.md is unchanged.
+- `python -I validate_spec_blocks.py`: the untouched copy and the cumulative copy up to R-6 both exit 0 with `problems: 0`, with the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown) and the same typed documents. The English P2 word list of the script: 0 hits in the text of R-4a2, R-4b2 and R-6.
+- Not run: `schemas:check` (no Appendix A text is touched).
+
+### Authorisation
+
+R-6 anchors on lines that R-4a and R-4b insert, which are already applied. After the owner answers question 1 of `mm-6-status.md`, the owner can paste:
+
+"Round R-6 of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted."

@@ -12,7 +12,8 @@ Written 2026-11-24. **Read first:** the contract `docs/handoffs/mm-contracts.md`
 | MM.4b Western extra blocks | **built 2026-11-25** without fixed stars (R-4b E3a and E4a applied on the owner's authorisation; E3b and E4b struck, still drafted), `check` green but for one load-flaky timing test, e2e 13 of 13, Docker smokes pass | `mm-4b-status.md` (section 9) | 0121 | R-4b applied (E3a, E4a) |
 | MM.4a Western timing | **built 2026-11-25** (R-4a applied on the owner's authorisation; an on-demand view, off until switched on), `check` green (exit 0, 10,820 tests), e2e 16 of 16 and the whole Chromium suite 901 passed (four known failures: three `m85-perf` budgets, one load flake), Docker smokes pass | `mm-4a-status.md` (section 10) | 0123 | R-4a applied |
 | Owner review stop (contract 4.1) | **reached 2026-11-25**: the section "For the owner review" below is the review. Nothing past MM.4a is started | this file | | |
-| MM.6, MM.5, MM.3c, MM.7 | not started; MM.6 waits for the owner's word after the review | | | |
+| MM.6 Human Design | **evidence step done 2026-11-26** (an evidence step needs no SPEC edit); round **R-6 drafted** and validated on a copy, **waiting for the owner**; the licence is a **stop: owner question 1** of the status file (ids and numbers only until the owner confirms any name); 15 owner questions in all, each with a recommended answer. **Nothing is built** | `mm-6-status.md` | | R-6 drafted, not authorised |
+| MM.5, MM.3c, MM.7 | not started | | | |
 
 ## For the owner review (contract 4.1)
 **Stopped here on purpose.** MM.6 (Human Design) and everything after it wait for your word. MM.5 (Vedic and KP) is the largest single investment (plan section 1).

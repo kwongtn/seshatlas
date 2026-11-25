@@ -18,7 +18,7 @@ PROP = ROOT / 'docs/handoffs/mm-spec-proposal.md'
 # (env MM_ROUNDS_PYTHON; a venv with `pyyaml` and `jsonschema` was used on 2026-11-24).
 WORK = pathlib.Path(os.environ.get('MM_ROUNDS_WORK', '/tmp/mm-rounds'))
 VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
-ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2']
+ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6']
 # Rounds already applied to the real SPEC.md and README.md (env MM_ROUNDS_APPLIED, comma separated): skipped, not applied twice.
 # Every round up to R-4b (fixed stars E3b and E4b included, 2026-11-26) is applied to the real SPEC.md.
 APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3b,R-3b2,R-4a,R-4b').split(',') if x]
@@ -48,6 +48,8 @@ SPEC = {
     ('R-4b', 'E4b'): ('SPEC.md', 'insert', '- **MM chart-data packs: Western extra blocks (§12.4).**'),
     ('R-4a2', 'E3'): ('SPEC.md', 'replace', None),
     ('R-4b2', 'E5'): ('SPEC.md', 'replace', None),
+    ('R-6', 'E3'): ('SPEC.md', 'section', '- **Timing fixtures.**'),
+    ('R-6', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: fixed stars (§12.4).**'),
 }
 
 P2_EN = ['you', 'your', 'yours', 'yourself', 'will', "won't", 'shall', 'should', "shouldn't", 'going to', 'ought to',
