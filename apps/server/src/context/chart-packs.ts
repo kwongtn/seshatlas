@@ -22,6 +22,7 @@ import {
   type ChartAdapter,
   chartPackData,
   westernLotTable,
+  westernStarTable,
   westernTimingTable,
 } from '../packs/chart-choices.js';
 import { type Installed, refOf } from '../packs/registry.js';
@@ -250,6 +251,18 @@ export function chartChoiceProblems(
         '/western/sect_rule',
         'The western pack in use has no sect rule with that id.',
       );
+    // The star set is a row of the pack's `fixed-stars.yaml`; a null clears the key: nothing to check.
+    if (
+      w.star_set &&
+      !westernStarTable(
+        chartPack(app, active, 'western-astrology').row?.loaded ?? null,
+      )?.star_sets.some((x) => x.id === w.star_set)
+    )
+      add(
+        'CHART_STAR_SET_UNKNOWN',
+        '/western/star_set',
+        'The western pack in use has no star set with that id.',
+      );
     const orbIds = Object.entries(w.orbs ?? {})
       .filter(([, v]) => v !== null)
       .map(([k]) => k);
@@ -290,7 +303,7 @@ export function chartChoiceProblems(
 
 /**
  * The part of `after` that a save changes and that a pack must vouch for: a school, preset, extra bodies, orb overrides,
- * lot set, sect rule, year length, rulership set or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
+ * lot set, sect rule, star set, year length, rulership set or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
  * A glyph set counts only when it differs (no pack vouches for it, the data directory does).
  */
 export function changedChoices(
@@ -326,6 +339,7 @@ export function changedChoices(
       ...pick('orbs'),
       ...pick('lot_set'),
       ...pick('sect_rule'),
+      ...pick('star_set'),
       ...pick('zodiac', false),
     };
   }

@@ -1,7 +1,9 @@
 // Shared set-up of the MM.4b server tests (western-blocks-*.test.ts): Swiss Ephemeris in its built-in Moshier mode, so the houses and
-// the lots exist; one person born at a known place; the three blocks switched on or off through the settings route, as a person does.
+// the lots exist; one person born at a known place; the blocks (lots, patterns, parallels and, with the star file, the fixed stars)
+// switched on or off through the settings route, as a person does.
 import type { BundleRender, EntityCharts, EntityView } from '@seshatlas/core';
 import { setEphemerisBackend } from '@seshatlas/core';
+import { bundledEphemerisDir } from '../ephemeris/files.js';
 import { createSwissBackend } from '../ephemeris/swiss.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
@@ -14,24 +16,41 @@ export const BORN = {
   time_known: 'exact',
   location: KL,
 };
-export const BLOCKS = ['lots', 'patterns', 'parallels'] as const;
-export const ALL_ON = { lots: true, patterns: true, parallels: true } as const;
-/** The five keys the blocks add to the `western` group of the settings. */
-export const BLOCK_KEYS = ['lots', 'lot_set', 'sect_rule', 'patterns', 'parallels'] as const;
+export const BLOCKS = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
+export const ALL_ON = { lots: true, patterns: true, parallels: true, fixed_stars: true } as const;
+/** The seven keys the blocks add to the `western` group of the settings. */
+export const BLOCK_KEYS = [
+  'lots',
+  'lot_set',
+  'sect_rule',
+  'patterns',
+  'parallels',
+  'fixed_stars',
+  'star_set',
+] as const;
+
+/** The Swiss backend of the real server: the bundled `.se1` files and the bundled `sefstars.txt`, so the star block has its file. */
+export const swissWithStars = () =>
+  createSwissBackend({ ephemerisDirs: [bundledEphemerisDir() as string] });
+/** The Swiss backend of the fixture's default: no data folder, so no star file (the star block says `needs_data_files`). */
+export const swissWithoutStars = () => createSwissBackend({});
 
 export interface Fixture {
   s: TestServer;
   c: TestClient;
   entityId: string;
   readingId: string;
-  /** A personal prompt block that uses the three block variables and the footer. */
+  /** A personal prompt block that uses the block variables and the footer. */
   blockId: string;
   close: () => Promise<void>;
 }
 
 /** A server, a signed-in owner whose clipboard and file leave unredacted, one entity with a birth place and a reading about it. */
-export async function openFixture(env: Record<string, string> = {}): Promise<Fixture> {
-  setEphemerisBackend(await createSwissBackend({}));
+export async function openFixture(
+  env: Record<string, string> = {},
+  opts: { stars?: boolean } = {},
+): Promise<Fixture> {
+  setEphemerisBackend(await (opts.stars ? swissWithStars() : swissWithoutStars()));
   const s = await testServer(env);
   const c = s.client;
   await c.setup();
@@ -103,6 +122,12 @@ export async function ownerWestern(f: Fixture, asOf = AS_OF) {
         lots?: { status: string; reason?: string; lots?: { lot: string; house: number }[] };
         patterns?: { status: string; found?: unknown[] };
         parallels?: { status: string; pairs?: unknown[]; declinations?: unknown[] };
+        fixed_stars?: {
+          status: string;
+          reason?: string;
+          star_set?: string;
+          conjunctions?: { star: string; body: string; difference: number; orb: number }[];
+        };
       };
     } | null,
     text: w?.rendered_text?.en ?? '',

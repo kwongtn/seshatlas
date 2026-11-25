@@ -65,7 +65,7 @@ export function chartOptionsFor(
       };
     }
     case 'western-astrology': {
-      // `rest` also carries the block keys (`lots`, `lot_set`, `sect_rule`, `patterns`, `parallels`, SPEC 12.4): `defined` drops
+      // `rest` also carries the block keys (`lots`, `lot_set`, `sect_rule`, `patterns`, `parallels`, `fixed_stars`, `star_set`, SPEC 12.4): `defined` drops
       // what the person has not set, so with none set the provider gets, and keys, exactly what it did before the blocks.
       const { orbs, extra_bodies, ...rest } = defined(s.charts?.western);
       const overrides = defined(orbs);
@@ -97,11 +97,20 @@ export function chartOptionsFor(
 
 /**
  * The western options of a sky that has no natal chart (a reading's sky, `get_astro_context`, the learn sky window): the blocks read the
- * birth, so their keys stay out. Toggling a block then never makes a stored sky stale, and a lot set that a pack no longer holds cannot
- * fail a path that has no use for it.
+ * birth, so their keys stay out. Toggling a block then never makes a stored sky stale, and a lot set or star set that a pack no longer holds
+ * cannot fail a path that has no use for it.
  */
 export function skyOptions(o: ProviderOptions): ProviderOptions {
-  const { lots: _l, lot_set: _s, sect_rule: _r, patterns: _p, parallels: _q, ...rest } = o;
+  const {
+    lots: _l,
+    lot_set: _s,
+    sect_rule: _r,
+    patterns: _p,
+    parallels: _q,
+    fixed_stars: _f,
+    star_set: _t,
+    ...rest
+  } = o;
   return rest;
 }
 

@@ -1,8 +1,9 @@
-// MM.4b gate matrix (SPEC 10.5 and 12.4): the three Western blocks travel WITH the Western payload, so the existing Western gates
-// decide and nothing new is added. Every block is birth data, so at EVERY egress nothing leaves unless the chart gate allows it
+// MM.4b gate matrix (SPEC 10.5 and 12.4): the Western blocks (lots, patterns, parallels and, since the fixed-star slice, the fixed stars)
+// travel WITH the Western payload, so the existing Western gates decide and nothing new is added. Every block is birth data, so at EVERY egress nothing leaves unless the chart gate allows it
 // (profile `none`, or `pseudonymize` with `keep_birth_data` and no month coarsening; never `strip`). The lots also need the
 // Ascendant and the houses, so they are place-derived: they leave only when the PLACE gate allows it too, else the block says
-// `place_withheld` and carries no lot. The patterns and the parallels read no place: the chart gate alone. The owner's own page
+// `place_withheld` and carries no lot. The patterns, the parallels and the fixed stars read no place: the chart gate alone (the star
+// rows are as sensitive as the chart: a body in conjunction with a star gives the birth moment away as much as a planet does). The owner's own page
 // stores a snapshot computed WITH the place and the blocks, and no egress may serve it where the place may not leave.
 // The sites: the bundle's `charts` section, the prompt variables, the copy on the entity page, the file export of the wheel
 // picture (the blocks are not drawn) and MCP `get_entity_chart`.
@@ -29,8 +30,14 @@ import {
 let f: Fixture;
 let LOT_ROW = '';
 let OBLIQUITY = '';
+let STAR_ROW = '';
 const FOOTER = /Computed by [^\n]*\bwestern-astrology v1\./;
-const HEAD = { lots: 'Lots', patterns: 'Aspect patterns', parallels: 'Declination parallels' };
+const HEAD = {
+  lots: 'Lots',
+  patterns: 'Aspect patterns',
+  parallels: 'Declination parallels',
+  fixed_stars: 'Fixed stars',
+};
 type Block = keyof typeof HEAD;
 const BLOCKS = Object.keys(HEAD) as Block[];
 
@@ -43,11 +50,13 @@ const placeNote = (text: string) =>
   );
 
 beforeAll(async () => {
-  f = await openFixture();
+  // The Swiss backend with the bundled folder, so the star block has its file and holds real rows (computed, not published values).
+  f = await openFixture({}, { stars: true });
   await setWestern(f.c, ALL_ON);
   const own = await ownerWestern(f);
   LOT_ROW = /^\| Lot of Fortune \|.*$/m.exec(own.text)?.[0] ?? '';
   OBLIQUITY = /^- Mean obliquity of date: .*$/m.exec(own.text)?.[0] ?? '';
+  STAR_ROW = /^\| Regulus \|.*$/m.exec(own.text)?.[0] ?? '';
   // The entity page stores a snapshot computed WITH the place and the blocks: an egress must not serve it where the place may not leave.
   await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${f.entityId}`));
 }, 90_000);
@@ -66,15 +75,20 @@ const stored = () =>
     )
     .all();
 
-it('has markers that tell a lot, a pattern block and a parallel block apart from the rest of the chart', async () => {
+it('has markers that tell a lot, a pattern block, a parallel block and a star row apart from the rest of the chart', async () => {
   expect(LOT_ROW).toMatch(/^\| Lot of Fortune \| .+ \| \d+ \|$/);
   expect(OBLIQUITY).toMatch(/\d°$/);
+  // Computed, not a published value: the Sun of this birth lies within the orb of Regulus.
+  expect(STAR_ROW).toMatch(
+    /^\| Regulus \| Leo \| 149\.83° \| [-+]\d+\.\d\d° \| 1\.40 \| 1 \| Sun \| -?\d+\.\d\d° \|$/,
+  );
   const { text, payload } = await ownerWestern(f);
   for (const k of BLOCKS) expect(hasHead(text, k), k).toBe(true);
   expect(placeNote(text)).toBe(false);
   expect(payload?.natal.lots).toMatchObject({ status: 'ok' });
   expect(payload?.natal.patterns).toMatchObject({ status: 'ok' });
   expect(payload?.natal.parallels).toMatchObject({ status: 'ok' });
+  expect(payload?.natal.fixed_stars).toMatchObject({ status: 'ok', star_set: 'royal' });
   // The stored snapshot of the owner page holds the place-derived block.
   expect(stored()).toHaveLength(1);
   expect(JSON.stringify(stored()[0]?.payload)).toContain('"lots"');
@@ -82,7 +96,7 @@ it('has markers that tell a lot, a pattern block and a parallel block apart from
 });
 
 describe.each(CASES)('$name', (k: Case) => {
-  /** What a text may and may not carry: the lots need both gates, the patterns and the parallels the chart gate. */
+  /** What a text may and may not carry: the lots need both gates, the patterns, the parallels and the fixed stars the chart gate. */
   const check = (text: string, label: string) => {
     const lots = k.chart && k.place;
     expect(text.includes(LOT_ROW), `${label}: lot row`).toBe(lots);
@@ -91,6 +105,8 @@ describe.each(CASES)('$name', (k: Case) => {
     expect(hasHead(text, 'patterns'), `${label}: patterns heading`).toBe(k.chart);
     expect(hasHead(text, 'parallels'), `${label}: parallels heading`).toBe(k.chart);
     expect(text.includes(OBLIQUITY), `${label}: parallels body`).toBe(k.chart);
+    expect(hasHead(text, 'fixed_stars'), `${label}: fixed stars heading`).toBe(k.chart);
+    expect(text.includes(STAR_ROW), `${label}: star row`).toBe(k.chart);
   };
 
   it('the bundle `charts` section carries what the gates allow', async () => {
@@ -173,7 +189,7 @@ describe.each(CASES)('$name', (k: Case) => {
     const raw = await res.text();
     expect(res.status).toBe(k.chart ? 200 : 409);
     if (!k.chart) expect(raw).toContain('CHARTS_WITHHELD');
-    for (const marker of [LOT_ROW, ...Object.values(HEAD), 'Lot of Fortune'])
+    for (const marker of [LOT_ROW, STAR_ROW, ...Object.values(HEAD), 'Lot of Fortune', 'Regulus'])
       expect(raw, marker).not.toContain(marker);
   });
 
@@ -207,10 +223,10 @@ describe.each(CASES)('$name', (k: Case) => {
   });
 });
 
-describe('the place gate decides the lots and nothing else', () => {
+describe('the place gate decides the lots and nothing else (the star rows read no place)', () => {
   const noPlace = CASES[4] as Case; // pseudonymize with keep_birth_data and no keep_locations: chart gate open, place gate shut
 
-  it('with the place gate shut the block says place_withheld and holds no lot, while the patterns and parallels are whole', async () => {
+  it('with the place gate shut the block says place_withheld and holds no lot, while the patterns, parallels and star rows are whole', async () => {
     await configure(f.c, noPlace);
     const { token } = await localToken(f.c, {
       scopes: ALL_SCOPES,
@@ -220,6 +236,7 @@ describe('the place gate decides the lots and nothing else', () => {
     expect(r.isError).toBe(false);
     // The MCP text is Markdown; the JSON payload is what the chart route sends: the snapshot of the withheld read is its own entry.
     expect(placeNote(r.text.replaceAll('\\n', '\n'))).toBe(true);
+    expect(r.text.includes(STAR_ROW), 'the star row leaves with the chart gate alone').toBe(true);
     const own = await ownerWestern(f);
     expect(own.payload?.natal.lots).toMatchObject({ status: 'ok' });
     expect(own.text).toContain(LOT_ROW);
@@ -256,6 +273,8 @@ describe('the place gate decides the lots and nothing else', () => {
     for (const text of sections) {
       expect(text).not.toContain(LOT_ROW);
       expect(placeNote(text)).toBe(true);
+      // The recomputation without the place keeps the star rows: they were never place-derived.
+      expect(text).toContain(STAR_ROW);
     }
   });
 });

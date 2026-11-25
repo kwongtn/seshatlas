@@ -6,6 +6,7 @@ import {
   type BaziChartData,
   CHART_PROVIDER_IDS,
   DEFAULT_WESTERN_LOTS,
+  DEFAULT_WESTERN_STARS,
   DEFAULT_WESTERN_TIMING,
   type HebrewChartData,
   type LoadedMethod,
@@ -20,6 +21,7 @@ import {
   parseWesternTiming,
   parseZiweiData,
   resolveI18nDisplay,
+  type StarsData,
   type TimingData,
   type WesternData,
   type ZiweiChartData,
@@ -84,6 +86,18 @@ export function westernLotTable(loaded: LoadedMethod | null): LotsData | null {
   if (p.adapter !== 'western-astrology' || !p.data) return null;
   try {
     return parseWesternBlocks(loaded.data, p.data, { lots: true }).lots ?? null;
+  } catch {
+    return null; // CHART_DATA_INVALID: the same "does not parse" answer as the rest of the pack
+  }
+}
+
+/** The star sets of a western pack (its `fixed-stars.yaml`; the built-in ones when there is no pack or no file); null when the files do not parse. */
+export function westernStarTable(loaded: LoadedMethod | null): StarsData | null {
+  if (!loaded) return DEFAULT_WESTERN_STARS;
+  const p = chartPackData('western-astrology', loaded);
+  if (p.adapter !== 'western-astrology' || !p.data) return null;
+  try {
+    return parseWesternBlocks(loaded.data, p.data, { fixed_stars: true }).fixed_stars ?? null;
   } catch {
     return null; // CHART_DATA_INVALID: the same "does not parse" answer as the rest of the pack
   }
@@ -157,6 +171,7 @@ export function chartDataView(
   if (p.adapter === 'western-astrology') {
     const d = p.data;
     const lots = westernLotTable(loaded);
+    const stars = westernStarTable(loaded);
     const timing = westernTimingTable(loaded);
     return {
       ...c,
@@ -189,6 +204,12 @@ export function chartDataView(
         source: x.source,
       })),
       sect_rules: (lots?.sect.rules ?? []).map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        source: x.source,
+      })),
+      // What the star-set picker needs (names and source notes only; no star row, library name or orb leaves here).
+      star_sets: (stars?.star_sets ?? []).map((x) => ({
         id: x.id,
         name: nameOf(x.names, x.id, chain),
         source: x.source,

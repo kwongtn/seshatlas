@@ -1,5 +1,5 @@
-// MM.4b: the three Western blocks (`lots`, `patterns`, `parallels`) are options of the western-astrology provider, off until the person
-// sets them (SPEC 12.4). Here: switching each one on and off changes the payload, the Markdown, the prompt variables and the ETag, and
+// MM.4b: the Western blocks (`lots`, `patterns`, `parallels`, and `fixed_stars` of the fixed-star slice) are options of the western-astrology
+// provider, off until the person sets them (SPEC 12.4). Here: switching each one on and off changes the payload, the Markdown, the prompt variables and the ETag, and
 // switching off brings back exactly what was there before; a block that cannot be computed says so in the payload, with a reason, and
 // is a typed state (never a guess, never an error); the stored snapshot of the entity page is kept while the options are unchanged
 // and a snapshot computed with a block round-trips through the mirror; an entity transfer carries no snapshot.
@@ -26,6 +26,8 @@ import {
   openFixture,
   ownerWestern,
   setWestern,
+  swissWithoutStars,
+  swissWithStars,
   variables,
 } from './western-blocks-fixture.js';
 
@@ -52,7 +54,7 @@ const stored = (entityId = f.entityId) =>
     )
     .all();
 /** What the three blocks add to the options and labels of a payload. */
-const KEYS = ['lots', 'lot_set', 'sect_rule', 'patterns', 'parallels'];
+const KEYS = ['lots', 'lot_set', 'sect_rule', 'patterns', 'parallels', 'fixed_stars', 'star_set'];
 const blockKeysOf = (o: Record<string, unknown> | undefined) =>
   Object.keys(o ?? {}).filter((k) => KEYS.includes(k));
 const natalKeys = (snap: { payload: unknown } | undefined) =>
@@ -445,6 +447,336 @@ describe('the mirror and the entity transfer', () => {
     } finally {
       await other.close();
     }
+    await clearBlocks(f.c);
+  }, 120_000);
+});
+
+// ---- the fixed-star block (MM.4b fixed stars): `fixed_stars` and `star_set`, with the Swiss backend and the bundled `sefstars.txt` ----
+
+describe('the fixed-star block', () => {
+  const path = () => `/api/entities/${f.entityId}/charts?as_of=${AS_OF}`;
+  const stars = async () => (await ownerWestern(f)).payload?.natal.fixed_stars;
+  const natalOf = async (id: string) => {
+    const d = await f.c.ok<{
+      charts: {
+        provider_id: string;
+        status: string;
+        reason: string | null;
+        payload: { natal: Record<string, { status: string; reason?: string }> } | null;
+        rendered_text: { en: string };
+      }[];
+    }>(f.c.get(`/api/entities/${id}/charts?as_of=${AS_OF}`));
+    return d.charts.find((x) => x.provider_id === 'western-astrology');
+  };
+
+  beforeAll(async () => {
+    setEphemerisBackend(await swissWithStars());
+    await clearBlocks(f.c);
+  });
+  afterAll(async () => {
+    await clearBlocks(f.c);
+    setEphemerisBackend(await swissWithoutStars());
+  });
+
+  it('switched on alone, it is in the payload, the options, the labels, the text and one variable, and no other block comes with it', async () => {
+    await clearBlocks(f.c);
+    await setWestern(f.c, { fixed_stars: true });
+    const own = await ownerWestern(f);
+    expect(blockKeysOf(own.payload?.natal)).toEqual(['fixed_stars']);
+    expect(blockKeysOf(own.payload?.options)).toEqual(['fixed_stars', 'star_set']);
+    expect(own.payload?.options).toMatchObject({ fixed_stars: true, star_set: 'royal' });
+    expect(Object.keys(own.payload?.labels ?? {})).toEqual(
+      expect.arrayContaining(['stars', 'star_set']),
+    );
+    expect(own.payload?.natal.fixed_stars).toMatchObject({ status: 'ok', star_set: 'royal' });
+    expect(own.text).toContain('### Fixed stars');
+    for (const h of ['Lots', 'Aspect patterns', 'Declination parallels'])
+      expect(own.text, h).not.toContain(h);
+    const v = await variables(f);
+    for (const name of [...NAMES, 'fixed_stars']) {
+      const x = v.variables.find((y) => y.name === `western.${name}`);
+      expect(x?.missing, name).toBe(name !== 'fixed_stars');
+      if (name !== 'fixed_stars') expect(x?.reason).toBe('block_off');
+    }
+    expect(v.markdown).toContain('Fixed stars');
+    expect(v.markdown).toContain(
+      'Computed by western-astrology v1. This is a calculation, not an interpretation.',
+    );
+    await clearBlocks(f.c);
+  });
+
+  it('gives real conjunctions for a chart that has them (computed with the Swiss backend, not published values)', async () => {
+    await clearBlocks(f.c);
+    await setWestern(f.c, { fixed_stars: true });
+    const s0 = await stars();
+    // The birth of the fixture (2000-08-16) has one body in the orb of each of the four royal stars. The differences are computed with the
+    // bundled `sefstars.txt` and the Swiss planet files, rounded to 0.01: a computed check, not a published value.
+    const got = Object.fromEntries(
+      (s0?.conjunctions ?? []).map((c) => [`${c.star}/${c.body}`, c.difference]),
+    );
+    expect(Object.keys(got).sort()).toEqual([
+      'aldebaran/jupiter',
+      'antares/pluto',
+      'fomalhaut/moon',
+      'regulus/sun',
+    ]);
+    expect(got['regulus/sun']).toBeCloseTo(-6.56, 1);
+    expect(got['aldebaran/jupiter']).toBeCloseTo(-1.66, 1);
+    expect(got['antares/pluto']).toBeCloseTo(0.39, 1);
+    expect(got['fomalhaut/moon']).toBeCloseTo(-3.71, 1);
+    for (const c of s0?.conjunctions ?? []) expect(c.orb).toBeCloseTo(Math.abs(c.difference), 2);
+    const own = await ownerWestern(f);
+    expect(own.text).toMatch(
+      /^\| Regulus \| Leo \| 149\.83° \| \+0\.46° \| 1\.40 \| 1 \| Sun \| -6\.56° \|$/m,
+    );
+    await clearBlocks(f.c);
+  });
+
+  it('changes the ETag with the switch, answers a repeat with 304, and clearing the keys brings the first ETag back', async () => {
+    await clearBlocks(f.c);
+    const off = await tag(path());
+    expect((await f.c.get(path(), { headers: { 'if-none-match': off } })).status).toBe(304);
+    await setWestern(f.c, { fixed_stars: true });
+    const on = await tag(path());
+    expect(on).not.toBe(off);
+    expect((await f.c.get(path(), { headers: { 'if-none-match': off } })).status).toBe(200);
+    expect((await f.c.get(path(), { headers: { 'if-none-match': on } })).status).toBe(304);
+    await clearBlocks(f.c);
+    expect(await tag(path())).toBe(off);
+  });
+
+  it('false, and a star set while the block is off, are the same as never set (the same ETag, the same payload)', async () => {
+    await clearBlocks(f.c);
+    const off = await tag(path());
+    const before = JSON.stringify((await ownerWestern(f)).payload);
+    await setWestern(f.c, { fixed_stars: false });
+    expect(await tag(path())).toBe(off);
+    await setWestern(f.c, { star_set: 'behenian' });
+    expect(await tag(path())).toBe(off);
+    expect(JSON.stringify((await ownerWestern(f)).payload)).toBe(before);
+    await clearBlocks(f.c);
+  });
+
+  it('the star set is recorded in the payload and changes the ETag only while the block is on; the pack default is the same as naming it', async () => {
+    await clearBlocks(f.c);
+    await setWestern(f.c, { fixed_stars: true });
+    const dflt = await tag(path());
+    const royal = await ownerWestern(f);
+    await setWestern(f.c, { star_set: 'royal' });
+    expect(await tag(path())).toBe(dflt);
+    expect(JSON.stringify((await ownerWestern(f)).payload)).toBe(JSON.stringify(royal.payload));
+    await setWestern(f.c, { star_set: 'behenian' });
+    const behenian = await ownerWestern(f);
+    expect(await tag(path())).not.toBe(dflt);
+    expect(behenian.payload?.natal.fixed_stars).toMatchObject({ star_set: 'behenian' });
+    expect(behenian.payload?.options).toMatchObject({ star_set: 'behenian' });
+    expect(behenian.text).toContain('Behenian stars (Agrippa 1651)');
+    // The fifteen stars of that set find more bodies than the four royal ones on this chart.
+    expect(behenian.payload?.natal.fixed_stars?.conjunctions?.length).toBeGreaterThan(
+      royal.payload?.natal.fixed_stars?.conjunctions?.length ?? 0,
+    );
+    await clearBlocks(f.c);
+  });
+
+  it('with the other three blocks on too, the four variables are filled together and the footer ends the text', async () => {
+    await clearBlocks(f.c);
+    await setWestern(f.c, { lots: true, patterns: true, parallels: true, fixed_stars: true });
+    const v = await variables(f);
+    for (const name of [...NAMES, 'fixed_stars'])
+      expect(v.variables.find((x) => x.name === `western.${name}`)?.missing, name).toBe(false);
+    expect(v.markdown).toContain('Fixed stars');
+    await clearBlocks(f.c);
+  });
+
+  it('the SVG file of the wheel is the same bytes with the star block on as with every block off', async () => {
+    const send = () =>
+      f.c.post(`/api/entities/${f.entityId}/charts/export`, {
+        chart: 'western',
+        format: 'svg',
+        theme: 'light',
+        header: 'minimal',
+        as_of: AS_OF,
+        language: 'en',
+        options: {},
+        text_mode: 'live',
+      });
+    await clearBlocks(f.c);
+    const offSvg = await (await send()).text();
+    await setWestern(f.c, { fixed_stars: true, star_set: 'behenian' });
+    const on = await send();
+    expect(on.status).toBe(200);
+    expect(await on.text()).toBe(offSvg);
+    await clearBlocks(f.c);
+  });
+
+  describe('a block that cannot be computed says why, in the payload, and the chart stays', () => {
+    const unavailable = (reason: string) => ({ status: 'unavailable', reason });
+
+    it('without the star file the block says needs_data_files, in the payload and in words', async () => {
+      await setWestern(f.c, { fixed_stars: true });
+      setEphemerisBackend(await swissWithoutStars());
+      const w = await natalOf(f.entityId);
+      expect(w).toMatchObject({ status: 'ok', reason: null });
+      expect(w?.payload?.natal.fixed_stars).toEqual(unavailable('needs_data_files'));
+      expect(w?.rendered_text.en).toMatch(
+        /### Fixed stars\n\n- Not computed \(the ephemeris data files are needed/,
+      );
+      setEphemerisBackend(await swissWithStars());
+    });
+
+    it('on the astronomy fallback (no star function) the block says unsupported', async () => {
+      await setWestern(f.c, { fixed_stars: true });
+      setEphemerisBackend(null);
+      const w = await natalOf(f.entityId);
+      expect(w?.status).toBe('ok');
+      expect(w?.payload?.natal.fixed_stars).toEqual(unavailable('unsupported'));
+      expect(w?.rendered_text.en).toContain('this ephemeris backend does not support it');
+      setEphemerisBackend(await swissWithStars());
+    });
+
+    it('when the Swiss module did not load, the block says ephemeris_not_loaded, never an error', async () => {
+      await setWestern(f.c, { fixed_stars: true });
+      setEphemerisBackend(degradedBackend('swisseph_load_failed', 'native module missing'));
+      const w = await natalOf(f.entityId);
+      expect(w?.payload?.natal.fixed_stars).toEqual(unavailable('ephemeris_not_loaded'));
+      setEphemerisBackend(await swissWithStars());
+    });
+
+    it('in the sidereal zodiac the block says unsupported, and the star file does not change that', async () => {
+      await setWestern(f.c, { fixed_stars: true, zodiac: 'sidereal' });
+      const w = await natalOf(f.entityId);
+      expect(w?.status).toBe('ok');
+      expect(w?.payload?.natal.fixed_stars).toEqual(unavailable('unsupported'));
+      await setWestern(f.c, { zodiac: null });
+      expect((await stars())?.status).toBe('ok');
+    });
+
+    it('needs no birth place: without one the stars are whole while the lots say location_required', async () => {
+      await setWestern(f.c, { lots: true, fixed_stars: true });
+      const e = await f.c.ok<EntityView>(
+        f.c.post('/api/entities', {
+          type: 'person',
+          name: 'No Place Star',
+          gender: 'female',
+          birth: { ...BORN, location: undefined },
+        }),
+        201,
+      );
+      const w = await natalOf(e.id);
+      expect(w?.payload?.natal.lots).toEqual(unavailable('location_required'));
+      expect(w?.payload?.natal.fixed_stars?.status).toBe('ok');
+    });
+
+    it('with only the date of birth known there is no natal chart at all, so no block and no guess', async () => {
+      const e = await f.c.ok<EntityView>(
+        f.c.post('/api/entities', {
+          type: 'person',
+          name: 'Date Only Star',
+          gender: 'female',
+          birth: { ...BORN, datetime: '2000-08-16T00:00:00+08:00', time_known: 'date_only' },
+        }),
+        201,
+      );
+      expect(await natalOf(e.id)).toMatchObject({
+        status: 'not_computable',
+        reason: 'birth_time_unknown',
+        payload: null,
+      });
+      await clearBlocks(f.c);
+    });
+  });
+
+  it('the sky of a reading never carries a star key, whatever is switched on: the same options and labels, so nothing goes stale', async () => {
+    const sky = async () => {
+      const ctx = await f.c.ok<{
+        snapshots: { provider_id: string; input_hash: string; payload: Record<string, unknown> }[];
+      }>(f.c.get(`/api/readings/${f.readingId}/context`));
+      const w = ctx.snapshots.find((x) => x.provider_id === 'western-astrology');
+      return { hash: w?.input_hash, payload: w?.payload ?? {} };
+    };
+    await clearBlocks(f.c);
+    const off = await sky();
+    await setWestern(f.c, { fixed_stars: true, star_set: 'behenian' });
+    const on = await sky();
+    expect(on.payload.natal).toBeNull();
+    expect(on.hash).toBe(off.hash);
+    expect(JSON.stringify(on.payload)).toBe(JSON.stringify(off.payload));
+    expect(Object.keys(on.payload.labels as object)).toEqual(['bodies', 'aspects', 'preset']);
+    expect(Object.keys(on.payload.options as object)).not.toEqual(
+      expect.arrayContaining(['fixed_stars']),
+    );
+    await clearBlocks(f.c);
+  });
+
+  it('a stored snapshot is current while the options are unchanged, and the star block makes it stale only while it is on', async () => {
+    await clearBlocks(f.c);
+    const e = await f.c.ok<EntityView>(
+      f.c.post('/api/entities', {
+        type: 'person',
+        name: 'Keep Star',
+        gender: 'female',
+        birth: BORN,
+      }),
+      201,
+    );
+    await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${e.id}`));
+    const row = stored(e.id)[0];
+    expect(natalKeys(row)).toEqual([]);
+    const compute = vi.spyOn(westernAstrologyProvider, 'compute');
+    try {
+      for (const keys of [{}, { fixed_stars: false }, { star_set: 'behenian' }]) {
+        await setWestern(f.c, keys);
+        const page = await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${e.id}`));
+        const w = page.derived_charts.find((x) => x.provider_id === 'western-astrology');
+        expect(w?.id, JSON.stringify(keys)).toBe(row?.id);
+      }
+      expect(compute, 'the stored snapshot was current').not.toHaveBeenCalled();
+      await setWestern(f.c, { fixed_stars: true });
+      const on = await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${e.id}`));
+      const withStars = on.derived_charts.find((x) => x.provider_id === 'western-astrology');
+      expect(withStars?.input_hash).not.toBe(row?.input_hash);
+      expect(JSON.stringify(withStars?.payload)).toContain('"fixed_stars"');
+      await clearBlocks(f.c);
+      const back = (
+        await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${e.id}`))
+      ).derived_charts.find((x) => x.provider_id === 'western-astrology');
+      expect(back?.input_hash).toBe(row?.input_hash);
+      expect(JSON.stringify(back?.payload)).toBe(JSON.stringify(row?.payload));
+    } finally {
+      compute.mockRestore();
+    }
+  });
+
+  it('a snapshot with the star block round-trips through the mirror with the setting that made it, and a transfer file carries no star', async () => {
+    await clearBlocks(f.c);
+    await setWestern(f.c, { fixed_stars: true, star_set: 'behenian' });
+    const page = await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${f.entityId}`));
+    const mine = page.derived_charts.find((x) => x.provider_id === 'western-astrology');
+    expect(JSON.stringify(mine?.payload)).toContain('"fixed_stars"');
+
+    const dir = await mkdtemp(join(tmpdir(), 'seshatlas-mm4b-stars-'));
+    const t = await testServer();
+    try {
+      await exportMirror(f.s.ctx, dir);
+      await importMirror(t.ctx, dir);
+      await t.client.setup();
+      const settings = await t.client.ok<{ western: Record<string, unknown> }>(
+        t.client.get('/api/settings/charts'),
+      );
+      expect(settings.western).toMatchObject({ fixed_stars: true, star_set: 'behenian' });
+      const back = await t.client.ok<EntityDetail>(t.client.get(`/api/entities/${f.entityId}`));
+      const again = back.derived_charts.find((x) => x.provider_id === 'western-astrology');
+      expect(again?.id).toBe(mine?.id);
+      expect(again?.input_hash).toBe(mine?.input_hash);
+      expect(JSON.stringify(again?.payload)).toBe(JSON.stringify(mine?.payload));
+    } finally {
+      await t.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+    const text = Object.values(unzipSync(await exportZip(f.c, f.entityId)))
+      .map((b) => Buffer.from(b).toString('latin1'))
+      .join('\n');
+    expect(text).not.toMatch(/"fixed_stars"|star_set|Regulus|Aldebaran/);
     await clearBlocks(f.c);
   }, 120_000);
 });
