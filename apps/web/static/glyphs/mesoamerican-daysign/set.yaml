@@ -1,0 +1,29 @@
+id: mesoamerican-daysign
+name: "Maya day signs (Wikimedia Commons, public domain)"
+adapter: mesoamerican
+kind: tzolkin-day-signs
+licence: "Public domain"
+attribution: "Drawings by Ekwoman on Wikimedia Commons."
+source: "https://commons.wikimedia.org/wiki/Category:Maya_glyphs_of_days"
+monochrome: true
+glyphs:
+  tzolkin-imix: tzolkin-imix.svg
+  tzolkin-ik: tzolkin-ik.svg
+  tzolkin-akbal: tzolkin-akbal.svg
+  tzolkin-kan: tzolkin-kan.svg
+  tzolkin-chikchan: tzolkin-chikchan.svg
+  tzolkin-kimi: tzolkin-kimi.svg
+  tzolkin-manik: tzolkin-manik.svg
+  tzolkin-lamat: tzolkin-lamat.svg
+  tzolkin-muluk: tzolkin-muluk.svg
+  tzolkin-ok: tzolkin-ok.svg
+  tzolkin-chuwen: tzolkin-chuwen.svg
+  tzolkin-eb: tzolkin-eb.svg
+  tzolkin-ben: tzolkin-ben.svg
+  tzolkin-ix: tzolkin-ix.svg
+  tzolkin-men: tzolkin-men.svg
+  tzolkin-kib: tzolkin-kib.svg
+  tzolkin-kaban: tzolkin-kaban.svg
+  tzolkin-etznab: tzolkin-etznab.svg
+  tzolkin-kawak: tzolkin-kawak.svg
+  tzolkin-ajaw: tzolkin-ajaw.svg

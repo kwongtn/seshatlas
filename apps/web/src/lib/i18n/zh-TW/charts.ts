@@ -350,6 +350,13 @@ export default {
     '決定一個公曆日對應哪個阿茲特克日。所用資料包列出它所含的對位；你選中的那個的來源會顯示在這裡。',
   'charts.set.mmKiche': '在日符的瑪雅名旁顯示基切語名稱',
   'charts.set.mmKicheHint': '僅影響顯示，不改變任何計算。',
+  'charts.set.mmGlyphs': '日符圖形',
+  'charts.set.mmGlyphsHint':
+    '你自己的圖集放在資料目錄下、名為 glyph-sets 的資料夾中：見「Glyph sets」指南。僅影響顯示，不改變任何計算。',
+  'charts.set.mmGlyphBuiltin': '內建圖集（維基共享資源，公有領域）',
+  'charts.set.mmGlyphNone': '不顯示圖形',
+  'charts.set.mmGlyphLocal': '{name}（{licence}）',
+  'charts.set.mmGlyphGone': '找不到（該圖集已被移除）',
   'charts.set.hebrew': '希伯來曆日期',
   'charts.set.heEnabled': '顯示希伯來曆日期',
   'charts.set.heEnabledHint':
@@ -736,6 +743,8 @@ export default {
   'charts.mm.bearerNote': '本日或之前最近一個哈布曆位置為 {offset} 的日子的卓爾金曆日。',
   'charts.mm.alignment': '對位',
   'charts.mm.kiche': '基切語',
+  'charts.mm.glyphs': '日符圖形：{name}。{licence}。{attribution}',
+  'charts.mm.glyphsPlain': '日符圖形：{name}。{licence}。',
   'charts.he.date': '希伯來曆日期',
   'charts.he.omer': '俄梅珥計數',
   'charts.he.angel': '七十二名',

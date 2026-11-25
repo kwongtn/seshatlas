@@ -1,0 +1,5 @@
+# .gitignore does not keep files out of a Docker build (`COPY . .` copies ignored files too), so the
+# glyph-set folders are listed here as well: third-party artwork must never enter the image (docs/GLYPH-SETS.md).
+# Note: BuildKit reads deploy/Dockerfile.dockerignore INSTEAD of this file for deploy/Dockerfile.
+/glyph-sets/
+**/glyph-sets/mayankin/

@@ -42,6 +42,7 @@ import {
   PersonalTemplateInput,
 } from '../prompts/personal.js';
 import { accountRoutes } from './routes-account.js';
+import { glyphRoutes } from './routes-glyphs.js';
 import { instanceRoutes } from './routes-instance.js';
 import { mcpRoutes } from './routes-mcp.js';
 import { meRoutes } from './routes-me.js';
@@ -1023,6 +1024,7 @@ export const routes = {
   ...peopleRoutes,
   ...accountRoutes,
   ...meRoutes,
+  ...glyphRoutes,
 } as const satisfies Record<RouteKeyPattern, RouteSpec>;
 
 export type Routes = typeof routes;

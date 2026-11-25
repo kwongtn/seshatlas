@@ -15,3 +15,8 @@ test-results/
 .DS_Store
 *.tsbuildinfo
 .vitest/
+
+# A person's own glyph sets (docs/GLYPH-SETS.md). The mayankin plugin holds a copy of a third party's artwork
+# (all rights reserved) that this repository must never carry: keep these folders out of git.
+/glyph-sets/
+**/glyph-sets/mayankin/

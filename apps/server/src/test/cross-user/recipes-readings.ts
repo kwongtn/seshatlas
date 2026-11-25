@@ -333,6 +333,18 @@ export const area: Area = {
       control: 'none',
       note: 'shared: the ephemeris backend status of the instance, the response cannot carry the owner canaries',
     },
+    'GET /api/glyph-sets': {
+      expect: 'no-canary',
+      control: 'none',
+      note: 'shared: the glyph sets of the data directory (instance-wide, no user row is read), the response cannot carry the owner canaries',
+    },
+    'GET /api/glyph-sets/:set/:key': {
+      expect: 'no-canary',
+      control: 'none',
+      status: 404,
+      attack: () => ({ params: { set: 'mine', key: 'tzolkin-imix' } }),
+      note: 'shared: one picture of an instance-wide glyph set; the seeded data directory holds none, so every account gets the same plain 404',
+    },
   },
   holes: {},
 };

@@ -35,6 +35,12 @@ const PROFESSIONAL_UNCACHED =
  */
 const ACCOUNT_UNCACHED = /^\/api\/(instance-settings|instance|backups|people|me|mcp\/status)(\/|$)/;
 /**
+ * A person's own glyph sets (the Mesoamerican tab's day-sign pictures, `/api/glyph-sets`, `/api/glyph-sets/:set/:key`) are files
+ * the person put in the data folder: private, so neither the list nor a picture is kept in the browser. (The built-in set is a static
+ * file of the web build, `/glyphs/...`, and is kept with the other static assets.)
+ */
+const GLYPH_SETS_UNCACHED = /^\/api\/glyph-sets(\/|$)/;
+/**
  * Authenticated GET /api paths whose answers the service worker may keep. Not the feeds, not full-size attachments, and not the Reverse
  * engineer section (`/api/rectify/`): its cases hold life events and birth data, so a copy is never kept in the browser (MRE D-OFFLINE).
  */
@@ -44,6 +50,7 @@ export const isCachedApi = (p: string): boolean =>
   !p.startsWith('/api/rectify/') &&
   !/^\/api\/attachments\/[^/]+$/.test(p) &&
   !PROFESSIONAL_UNCACHED.test(p) &&
-  !ACCOUNT_UNCACHED.test(p);
+  !ACCOUNT_UNCACHED.test(p) &&
+  !GLYPH_SETS_UNCACHED.test(p);
 /** Readings older than this are not kept offline (SPEC §14.6). */
 export const OFFLINE_DAYS = 90;

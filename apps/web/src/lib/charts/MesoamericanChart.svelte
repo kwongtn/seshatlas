@@ -2,8 +2,12 @@
   // The Mesoamerican calendars (SPEC §12.9): one small table for each block of the payload, from the Long Count to the Aztec
   // day, in the order of the payload. A day is named and nothing says what it means (P2). The names come from the payload's own
   // `labels` (the pack the chart was made with), so a stored chart reads without the pack; a K'iche' name stands beside the
-  // Maya one only when the option recorded in the payload is on. The tables are the record: there is no picture.
+  // Maya one only when the option recorded in the payload is on. The tables are the record: there is no chart picture. A Maya day
+  // sign may have a small glyph beside its name (the set in the settings; never beside an Aztec day), with the set's credit line
+  // under the Tzolk'in table; the glyph is decoration, and no text says what it means.
   import type { MesoamericanLabel, MesoamericanPayload } from '@seshatlas/core';
+  import DayGlyph from './DayGlyph.svelte';
+  import { activeGlyphChoice, glyphListWanted, glyphSets } from './glyph-sets.svelte.js';
   import { pickName } from './labels.js';
   import { chartLang, chartT } from './language.js';
 
@@ -37,7 +41,37 @@
   const day = (d: { number: number; sign: string }) => `${d.number} ${maya(d.sign)}`;
   const haabDay = (h: { day: number; month: string }) => `${h.day} ${month(h.month)}`;
 
-  const sections = $derived.by(() => {
+  // The glyph set the settings choose (null: none, or not known yet) and the pack's glyph key of a Maya sign.
+  const glyphs = $derived(activeGlyphChoice());
+  const glyphOf = (sign: string) => own(labels?.maya, sign)?.glyph;
+  // A person's own set must be in the server's list to be shown: read it (once per page) only when the setting names one.
+  $effect(() => {
+    if (glyphListWanted()) glyphSets.load().catch(() => {});
+  });
+  // A name or a licence may end its own sentence; the line adds the full stop.
+  const bare = (s: string) => s.replace(/[.。]$/, '');
+  const credit = $derived(
+    glyphs
+      ? glyphs.attribution
+        ? t('charts.mm.glyphs', {
+            name: bare(glyphs.name),
+            licence: bare(glyphs.licence),
+            attribution: glyphs.attribution,
+          })
+        : t('charts.mm.glyphsPlain', { name: bare(glyphs.name), licence: bare(glyphs.licence) })
+      : null,
+  );
+
+  // A row is a label, a value and, for a Maya day sign, the glyph key of that sign.
+  type Row = readonly [label: string, value: string, glyph?: string | undefined];
+  interface Section {
+    key: string;
+    title: string;
+    rows: readonly Row[];
+    notes: readonly string[];
+  }
+
+  const sections = $derived.by((): Section[] => {
     const lc = payload.long_count;
     const g = payload.thirteen_day_group;
     const az = payload.aztec;
@@ -58,9 +92,9 @@
         title: t('charts.mm.tzolkin'),
         rows: [
           [t('charts.mm.number'), String(payload.tzolkin.number)],
-          [t('charts.mm.sign'), maya(payload.tzolkin.sign)],
+          [t('charts.mm.sign'), maya(payload.tzolkin.sign), glyphOf(payload.tzolkin.sign)],
         ],
-        notes: [],
+        notes: credit && glyphOf(payload.tzolkin.sign) ? [credit] : [],
       },
       {
         key: 'haab',
@@ -75,7 +109,11 @@
         key: 'calendar_round',
         title: t('charts.mm.calendarRound'),
         rows: [
-          [t('charts.mm.tzolkin'), day(payload.calendar_round.tzolkin)],
+          [
+            t('charts.mm.tzolkin'),
+            day(payload.calendar_round.tzolkin),
+            glyphOf(payload.calendar_round.tzolkin.sign),
+          ],
           [t('charts.mm.haab'), haabDay(payload.calendar_round.haab)],
         ],
         notes: [],
@@ -85,7 +123,7 @@
         title: t('charts.mm.group'),
         rows: [
           [t('charts.mm.groupNo'), t('charts.mm.ofTwenty', { n: g.index })],
-          [t('charts.mm.beginsOn'), `1 ${maya(g.first_sign)}`],
+          [t('charts.mm.beginsOn'), `1 ${maya(g.first_sign)}`, glyphOf(g.first_sign)],
           [t('charts.mm.day'), t('charts.mm.ofThirteen', { n: g.day })],
         ],
         notes: [],
@@ -105,7 +143,7 @@
         key: 'year_bearer',
         title: t('charts.mm.bearer'),
         rows: [
-          [t('charts.mm.day'), day(by)],
+          [t('charts.mm.day'), day(by), glyphOf(by.sign)],
           [t('charts.mm.haabPosition'), String(by.offset)],
         ],
         notes: [t('charts.mm.bearerNote', { offset: by.offset })],
@@ -121,7 +159,7 @@
         ],
         notes: [],
       },
-    ] as const;
+    ];
   });
   const pack = $derived(payload.pack);
 </script>
@@ -133,8 +171,15 @@
       <table class="calc">
         <caption class="visually-hidden">{s.title}</caption>
         <tbody>
-          {#each s.rows as [label, value] (label)}
-            <tr><th scope="row">{label}</th><td>{value}</td></tr>
+          {#each s.rows as [label, value, glyph] (label)}
+            <tr>
+              <th scope="row">{label}</th>
+              <td>
+                {#if glyph && glyphs}
+                  <span class="sign"><DayGlyph set={glyphs} {glyph} /><span>{value}</span></span>
+                {:else}{value}{/if}
+              </td>
+            </tr>
           {/each}
         </tbody>
       </table>
@@ -166,6 +211,12 @@
   }
   table.calc th {
     min-width: 7rem;
+  }
+  /* A glyph beside the sign's name; the name wraps beside it. */
+  .sign {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
   }
   .note {
     margin: var(--sp-1) 0 0;

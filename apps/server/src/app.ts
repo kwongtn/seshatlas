@@ -15,6 +15,7 @@ import { entityHandlers } from './entities/routes.js';
 import { transferImportHandlers } from './entities/transfer/import-routes.js';
 import { transferExportHandlers } from './entities/transfer/routes.js';
 import { ephemerisHandlers } from './ephemeris/status.js';
+import { glyphHandlers } from './glyphs/routes.js';
 import { guideHandlers } from './guides/routes.js';
 import { createDispatcher, problemResponse, toProblem } from './http/dispatch.js';
 import type { Handlers } from './http/handlers.js';
@@ -66,6 +67,7 @@ export const handlers: Handlers = {
   ...contextHandlers,
   ...chartStyleHandlers,
   ...ephemerisHandlers,
+  ...glyphHandlers,
   ...learnHandlers,
   ...oauthApiHandlers,
   ...queueHandlers,
@@ -90,7 +92,8 @@ export function createApp(app: AppContext): Hono {
     app.log[path === '/healthz' || path === '/readyz' ? 'debug' : 'info'](
       {
         method: c.req.method,
-        path,
+        // a person's glyph set id is the name of a folder of theirs: P7, it is not logged
+        path: path.startsWith('/api/glyph-sets/') ? '/api/glyph-sets/:set/:key' : path,
         status: c.res.status,
         ms: Math.round(performance.now() - started),
       },

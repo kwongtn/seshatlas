@@ -1,6 +1,7 @@
 // Settings (SPEC §5.13, §8.5 saved filters, §10.1 token budget, §10.5 redaction defaults, §12.2).
 // MCP clients and their scopes join in M4.
 import { z } from 'zod';
+import { GLYPH_SET_SETTING_RE } from '../glyphs/glyph-set.js';
 import { CARD_LANGUAGE_AUTO, DEFAULT_LOCALE_CHAIN } from '../i18n/i18n.js';
 import { AYANAMSAS, HOUSE_SYSTEMS } from '../providers/ephemeris.js';
 import { ComputePerson } from '../rectify/types.js';
@@ -110,6 +111,11 @@ export const ChartSettingsInput = z.strictObject({
       school: clearable(packChoice),
       /** Show the K'iche' name of a day sign beside the Maya name. */
       show_kiche: clearable(z.boolean()),
+      /**
+       * A DISPLAY option, not a provider option (the server strips it, as it strips `enabled`): the glyph set of the day signs.
+       * Null or absent = the built-in set; `none` = no pictures; any other value = the id of a set in the data directory.
+       */
+      glyph_set: clearable(z.string().regex(GLYPH_SET_SETTING_RE)),
     })
     .optional(),
   /** The Hebrew date (SPEC §12.10, MM.3b). */
@@ -179,6 +185,8 @@ export const ChartSettings = z.strictObject({
     aztec_alignment: packChoice.nullable(),
     school: packChoice.nullable(),
     show_kiche: z.boolean(),
+    /** Present only when the person set it (no default: absent = the built-in set), like `western.lots`. */
+    glyph_set: z.string().regex(GLYPH_SET_SETTING_RE).optional(),
   }),
   hebrew: z.strictObject({
     enabled: z.boolean(),

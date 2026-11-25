@@ -2,11 +2,14 @@
 // (read-only root, all capabilities dropped), checks that `mesoamerican-default` is a built-in method pack, that the system is absent from a
 // person's charts while `charts.mesoamerican.enabled` is unset, that switching it on gives the Long Count 13.0.0.0.0 and the Calendar Round
 // 4 Ajaw 3 K'ank'in for 2012-12-21, with the pack the answer came from and the fixed footer, and that switching it off removes it again.
-//   docker build -f deploy/Dockerfile --build-arg WITH_WEB=0 -t seshatlas:mm3a .
+// The glyph sets (docs/GLYPH-SETS.md) are proven too: the built-in set is in the image (so the web build is needed: no WITH_WEB=0), a LOCAL
+// set mounted read-only at /data/glyph-sets is listed and served with its safety headers, a hostile one is absent, an unknown set is
+// refused, and the chart does not change with the setting.
+//   docker build -f deploy/Dockerfile -t seshatlas:mm3a .
 //   node scripts/docker-mesoamerican-smoke.mjs --image seshatlas:mm3a
 // Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -27,6 +30,47 @@ const dir = mkdtempSync(join(tmpdir(), 'seshatlas-mesoamerican-smoke-'));
 writeFileSync(join(dir, 'session_secret'), 'smoke-session-secret-'.padEnd(64, 'x'), {
   mode: 0o444,
 });
+
+// Two glyph sets for the data directory, made before boot: `smoke-set` is valid (20 copies of one real 1x1 PNG) and `smoke-bad` has
+// one SVG with a script in it. The keys are the `glyph` of the 20 Maya signs in packages/packs/methods/mesoamerican-default/day-signs.yaml.
+const KEYS = [
+  ...'imix ik akbal kan chikchan kimi manik lamat muluk ok chuwen eb ben ix men kib kaban etznab kawak ajaw'.split(
+    ' ',
+  ),
+].map((k) => `tzolkin-${k}`);
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+const SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10z"/></svg>';
+const sets = join(dir, 'glyph-sets');
+function makeSet(id, monochrome, ext, art) {
+  const d = join(sets, id);
+  mkdirSync(d, { recursive: true });
+  const manifest = [
+    `id: ${id}`,
+    'name: "Smoke test set"',
+    'adapter: mesoamerican',
+    'kind: tzolkin-day-signs',
+    'licence: "CC0-1.0"',
+    `monochrome: ${monochrome}`,
+    'glyphs:',
+    ...KEYS.map((k) => `  ${k}: ${k}.${ext}`),
+    '',
+  ].join('\n');
+  const files = [['set.yaml', manifest], ...KEYS.map((k) => [`${k}.${ext}`, art(k)])];
+  // the container's user is not the owner here: the folders and files must be readable by anyone, whatever the umask
+  for (const [name, data] of files) {
+    writeFileSync(join(d, name), data);
+    chmodSync(join(d, name), 0o644);
+  }
+  for (const p of [sets, d]) chmodSync(p, 0o755);
+}
+makeSet('smoke-set', false, 'png', () => PNG);
+makeSet('smoke-bad', true, 'svg', (k) =>
+  k === 'tzolkin-ajaw' ? SVG.replace('</svg>', '<script>alert(1)</script></svg>') : SVG,
+);
 
 let cookies = '';
 let csrf = '';
@@ -58,6 +102,21 @@ async function call(method, path, body) {
   return data;
 }
 
+// A call that does not throw on a refusal and does not parse the body: for a status, headers and bytes.
+async function raw(method, path, body) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: {
+      origin: BASE,
+      ...(cookies ? { cookie: cookies } : {}),
+      ...(csrf && method !== 'GET' ? { 'x-csrf-token': csrf } : {}),
+      ...(body ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  return { res, bytes: Buffer.from(await res.arrayBuffer()) };
+}
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const stateOf = async (id) =>
   (await call('GET', `/api/entities/${id}/charts?as_of=2026-06-15`)).charts.find(
@@ -82,6 +141,8 @@ try {
     `127.0.0.1:${PORT}:8787`,
     '-v',
     `${join(dir, 'session_secret')}:/run/secrets/session_secret:ro`,
+    '-v',
+    `${sets}:/data/glyph-sets:ro`,
     '-e',
     'SESHATLAS_SESSION_SECRET_FILE=/run/secrets/session_secret',
     '-e',
@@ -163,6 +224,85 @@ try {
   await call('PATCH', '/api/settings/charts', { mesoamerican: { enabled: false } });
   if (await stateOf(person.id)) fail('a mesoamerican state is still there after switching off');
   console.log('switched off: no mesoamerican state');
+
+  // 5. The glyph sets. (a) The built-in set is a static file of the web build: a missing file would answer with the app shell, so the
+  // bodies are checked, not only the status.
+  const yaml = await raw('GET', '/glyphs/mesoamerican-daysign/set.yaml');
+  if (yaml.res.status !== 200 || !yaml.bytes.toString().startsWith('id: mesoamerican-daysign'))
+    fail(`the built-in set.yaml is not served: ${yaml.res.status}`);
+  const art = await raw('GET', '/glyphs/mesoamerican-daysign/tzolkin-ajaw.svg');
+  if (
+    art.res.status !== 200 ||
+    !art.res.headers.get('content-type')?.startsWith('image/svg+xml') ||
+    !/^(<svg|<\?xml)/.test(art.bytes.toString())
+  )
+    fail(`the built-in tzolkin-ajaw.svg is not an SVG: ${art.res.status}`);
+  console.log(
+    `built-in glyph set: set.yaml ${yaml.res.status} ${yaml.res.headers.get('content-type')}, tzolkin-ajaw.svg ${art.res.status} ${art.res.headers.get('content-type')} ${art.bytes.length} bytes, starts ${JSON.stringify(art.bytes.toString().slice(0, 5))}`,
+  );
+
+  // (b) A local set in the data directory is listed and served; a hostile one is neither.
+  const listed = (await call('GET', '/api/glyph-sets')).items;
+  const mine = listed.find((i) => i.id === 'smoke-set');
+  if (mine?.files !== 20 || mine.monochrome !== false)
+    fail(`GET /api/glyph-sets does not list smoke-set: ${JSON.stringify(listed)}`);
+  if (listed.some((i) => i.id === 'smoke-bad')) fail('GET /api/glyph-sets lists smoke-bad');
+  const pic = await raw('GET', '/api/glyph-sets/smoke-set/tzolkin-ajaw');
+  const h = (n) => pic.res.headers.get(n) ?? '';
+  if (
+    pic.res.status !== 200 ||
+    h('content-type') !== 'image/png' ||
+    h('x-content-type-options') !== 'nosniff' ||
+    !h('content-security-policy').includes('sandbox') ||
+    !pic.bytes.equals(PNG)
+  )
+    fail(
+      `smoke-set/tzolkin-ajaw: ${pic.res.status} ${h('content-type')} ${h('content-security-policy')}`,
+    );
+  for (const key of ['tzolkin-ajaw', 'tzolkin-imix']) {
+    const bad = await raw('GET', `/api/glyph-sets/smoke-bad/${key}`);
+    if (bad.res.status !== 404) fail(`smoke-bad/${key} answers ${bad.res.status}, not 404`);
+  }
+  console.log(`GET /api/glyph-sets: ${JSON.stringify(listed)}`);
+  console.log(
+    `GET /api/glyph-sets/smoke-set/tzolkin-ajaw: ${pic.res.status} ${h('content-type')} ${pic.bytes.length} bytes, nosniff ${h('x-content-type-options')}, csp ${h('content-security-policy')}, cache ${h('cache-control')}`,
+  );
+  console.log('smoke-bad/tzolkin-ajaw and smoke-bad/tzolkin-imix: 404');
+
+  // (c) The setting takes a listed set, refuses any other id and keeps the stored value; the chart is the same either way.
+  await call('PATCH', '/api/settings/charts', { mesoamerican: { enabled: true } });
+  const unset = await stateOf(person.id);
+  if (unset?.status !== 'ok') fail(`glyph_set unset: expected ok, got ${JSON.stringify(unset)}`);
+  const chosen = (v) => v.mesoamerican?.glyph_set;
+  const picked = await call('PATCH', '/api/settings/charts', {
+    mesoamerican: { glyph_set: 'smoke-set' },
+  });
+  if (chosen(picked) !== 'smoke-set')
+    fail(`glyph_set smoke-set was not stored: ${JSON.stringify(picked.mesoamerican)}`);
+  for (const id of ['nope', 'smoke-bad']) {
+    const no = await raw('PATCH', '/api/settings/charts', { mesoamerican: { glyph_set: id } });
+    const body = JSON.parse(no.bytes.toString());
+    if (no.res.status !== 422 || body.errors?.[0]?.code !== 'GLYPH_SET_UNKNOWN')
+      fail(`glyph_set ${id}: expected 422 GLYPH_SET_UNKNOWN, got ${no.res.status} ${no.bytes}`);
+    console.log(`PATCH glyph_set ${id}: ${no.res.status} ${JSON.stringify(body.errors)}`);
+  }
+  if (chosen(await call('GET', '/api/settings/charts')) !== 'smoke-set')
+    fail('a refused glyph_set changed the stored value');
+  const withSet = await stateOf(person.id);
+  if (!same(withSet?.payload, unset.payload) || !same(withSet?.rendered_text, unset.rendered_text))
+    fail('the chart changed when glyph_set was set: it must be a display option only');
+  const cleared = await call('PATCH', '/api/settings/charts', {
+    mesoamerican: { glyph_set: null },
+  });
+  if (chosen(cleared) !== undefined)
+    fail(`glyph_set null did not clear it: ${JSON.stringify(cleared.mesoamerican)}`);
+  const after = await stateOf(person.id);
+  if (!same(after?.payload, unset.payload) || !same(after?.rendered_text, unset.rendered_text))
+    fail('the chart changed when glyph_set was cleared');
+  await call('PATCH', '/api/settings/charts', { mesoamerican: { enabled: false } });
+  console.log(
+    'glyph_set: smoke-set stored, nope and smoke-bad refused (422 GLYPH_SET_UNKNOWN), chart unchanged, null clears',
+  );
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);

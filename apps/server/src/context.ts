@@ -20,6 +20,8 @@ export interface Paths {
   tmp: string;
   mirror: string;
   backups: string;
+  /** A person's own glyph sets (`<data dir>/glyph-sets/<id>/`); not created at boot, not backed up. */
+  glyphSets: string;
 }
 
 export interface AppContext {
@@ -51,6 +53,7 @@ export function dataPaths(dataDir: string): Paths {
     tmp: join(dataDir, 'tmp'),
     mirror: join(dataDir, 'mirror'),
     backups: join(dataDir, 'backups'),
+    glyphSets: join(dataDir, 'glyph-sets'),
   };
 }
 

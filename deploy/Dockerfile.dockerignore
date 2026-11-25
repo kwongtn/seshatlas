@@ -14,3 +14,7 @@
 .env
 .env.*
 deploy/secrets
+# A person's own glyph sets, among them the local mayankin plugin (third-party artwork, all rights reserved):
+# never part of an image (docs/GLYPH-SETS.md). .gitignore alone would not keep these out of the build.
+/glyph-sets/
+**/glyph-sets/mayankin/

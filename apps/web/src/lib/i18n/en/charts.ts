@@ -388,6 +388,13 @@ export default {
     'Which Aztec day a calendar date gets. The pack in use lists the alignments it holds; the source of the one you choose is shown here.',
   'charts.set.mmKiche': "Show the K'iche' name beside the Maya name of a day sign",
   'charts.set.mmKicheHint': 'Display only: it changes no calculation.',
+  'charts.set.mmGlyphs': 'Day-sign glyphs',
+  'charts.set.mmGlyphsHint':
+    'Your own sets go in the data folder, in a folder named glyph-sets: see the Glyph sets guide. Display only: it changes no calculation.',
+  'charts.set.mmGlyphBuiltin': 'Built-in set (Wikimedia Commons, public domain)',
+  'charts.set.mmGlyphNone': 'No glyphs',
+  'charts.set.mmGlyphLocal': '{name} ({licence})',
+  'charts.set.mmGlyphGone': 'Not found (the set was removed)',
   'charts.set.hebrew': 'Hebrew date',
   'charts.set.heEnabled': 'Show the Hebrew date',
   'charts.set.heEnabledHint':
@@ -822,6 +829,9 @@ export default {
     "The Tzolk'in day of the latest day on or before this one that is at Haab position {offset}.",
   'charts.mm.alignment': 'Alignment',
   'charts.mm.kiche': "K'iche'",
+  // The credit line of the glyph set, under the Tzolk'in table: the set's own name, licence and credit, as its manifest wrote them.
+  'charts.mm.glyphs': 'Glyphs: {name}. {licence}. {attribution}',
+  'charts.mm.glyphsPlain': 'Glyphs: {name}. {licence}.',
 
   // Hebrew date (MM.3b, SPEC §12.10): the headings follow the chart language, the month and name spellings are the pack's own.
   'charts.he.date': 'Hebrew date',

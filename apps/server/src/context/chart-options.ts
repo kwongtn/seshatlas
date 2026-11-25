@@ -77,8 +77,9 @@ export function chartOptionsFor(
       };
     }
     case 'mesoamerican': {
-      // `enabled` is the switch (SPEC §5.13), not a provider option: it never reaches the provider or its cache key.
-      const { enabled: _on, school, ...rest } = defined(s.charts?.mesoamerican);
+      // `enabled` is the switch (SPEC §5.13) and `glyph_set` the picture set of the web's day signs: display options, not provider
+      // options, so neither reaches the provider, its payload or its cache key.
+      const { enabled: _on, glyph_set: _glyphs, school, ...rest } = defined(s.charts?.mesoamerican);
       return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
     }
     case 'hebrew': {

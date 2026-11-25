@@ -364,6 +364,13 @@ export default {
     '决定一个公历日对应哪个阿兹特克日。所用资料包列出它所含的对位；你选中的那个的来源会显示在这里。',
   'charts.set.mmKiche': '在日符的玛雅名旁显示基切语名称',
   'charts.set.mmKicheHint': '仅影响显示，不改变任何计算。',
+  'charts.set.mmGlyphs': '日符图形',
+  'charts.set.mmGlyphsHint':
+    '你自己的图集放在数据文件夹下、名为 glyph-sets 的文件夹中：见“Glyph sets”指南。仅影响显示，不改变任何计算。',
+  'charts.set.mmGlyphBuiltin': '内置图集（维基共享资源，公有领域）',
+  'charts.set.mmGlyphNone': '不显示图形',
+  'charts.set.mmGlyphLocal': '{name}（{licence}）',
+  'charts.set.mmGlyphGone': '找不到（该图集已被移除）',
   'charts.set.hebrew': '希伯来历日期',
   'charts.set.heEnabled': '显示希伯来历日期',
   'charts.set.heEnabledHint':
@@ -765,6 +772,8 @@ export default {
   'charts.mm.bearerNote': '本日或之前最近一个哈布历位置为 {offset} 的日子的卓尔金历日。',
   'charts.mm.alignment': '对位',
   'charts.mm.kiche': '基切语',
+  'charts.mm.glyphs': '日符图形：{name}。{licence}。{attribution}',
+  'charts.mm.glyphsPlain': '日符图形：{name}。{licence}。',
 
   // 希伯来历日期（MM.3b，SPEC §12.10）：标题跟随排盘语言，月名和名的拼写是资料包自己的。
   'charts.he.date': '希伯来历日期',

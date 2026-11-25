@@ -19,6 +19,7 @@
   import { tick, untrack } from 'svelte';
   import { resolve } from '$app/paths';
   import { call } from '../api/client.svelte.js';
+  import { glyphSets } from '../charts/glyph-sets.svelte.js';
   import { capitalized, pickName } from '../charts/labels.js';
   import Select from '../components/Select.svelte';
   import Switch from '../components/Switch.svelte';
@@ -95,6 +96,10 @@
   );
   let mmAlignment = $state(v0.mesoamerican.aztec_alignment ?? '');
   let mmKiche = $state(v0.mesoamerican.show_kiche);
+  // The day-sign glyph set: '' is the built-in set (saved as null), 'none' no glyphs, anything else the id of one of the person's own
+  // sets. `glyphSaved` is what the server holds, so a save sends this choice only when it changed, and a change back is a change.
+  let mmGlyph = $state(v0.mesoamerican.glyph_set ?? '');
+  let glyphSaved = $state(v0.mesoamerican.glyph_set ?? '');
   // The Hebrew date (SPEC §12.10): a switch (off until on) and the options that show only while it is on. The day rule and the
   // dating are fixed lists of the provider; only the school comes from the pack in use.
   let heOn = $state(v0.hebrew.enabled);
@@ -222,6 +227,28 @@
   );
   const mmCorrelations = $derived(mmRows?.correlations);
   const mmAlignments = $derived(mmRows?.aztec_alignments);
+  // The glyph choice: the built-in set, no glyphs, each of the person's own sets the server lists, and (never offered otherwise) the
+  // stored id when the server does not list it: named as lost until the list is read, then selected so the person can pick another.
+  $effect(() => {
+    // Untracked: reading the list inside `load` must not re-run this when the list arrives.
+    if (mmOn) untrack(() => glyphSets.load(true)).catch(() => {});
+  });
+  const glyphOptions = $derived.by(() => {
+    const listed = glyphSets.items ?? [];
+    const lost =
+      glyphSaved !== '' && glyphSaved !== 'none' && !listed.some((s) => s.id === glyphSaved);
+    return [
+      { value: '', label: t('charts.set.mmGlyphBuiltin') },
+      { value: 'none', label: t('charts.set.mmGlyphNone') },
+      ...listed.map((s) => ({
+        value: s.id,
+        label: t('charts.set.mmGlyphLocal', { name: s.name, licence: s.licence }),
+      })),
+      ...(lost
+        ? [{ value: glyphSaved, label: glyphSets.items ? t('charts.set.mmGlyphGone') : glyphSaved }]
+        : []),
+    ];
+  });
   /** A select over rows: "Not set", each row (value `keyOf`), and a saved value the pack in use no longer has (kept, named, clearable). */
   function rowOptions(
     rows: readonly MmRow[],
@@ -323,6 +350,7 @@
         correlation: mmCorrelation === '' ? null : Number(mmCorrelation),
         aztec_alignment: mmAlignment || null,
         show_kiche: mmKiche,
+        ...(mmGlyph !== glyphSaved && { glyph_set: mmGlyph || null }),
       },
       hebrew: {
         enabled: heOn,
@@ -333,6 +361,7 @@
     };
     try {
       await call('PATCH /api/settings/charts', { body });
+      glyphSaved = mmGlyph;
       // The settings document carries the group too: reload it, or a later whole-document save would undo this one.
       await settings.load(true);
       toasts.show(t('charts.set.saved'), { tone: 'success' });
@@ -671,6 +700,12 @@
         </label>
         <p class="meta" id="mm-kiche-hint">{t('charts.set.mmKicheHint')}</p>
       </div>
+      <Select
+        label={t('charts.set.mmGlyphs')}
+        hint={t('charts.set.mmGlyphsHint')}
+        bind:value={mmGlyph}
+        options={glyphOptions}
+      />
     {/if}
   </fieldset>
 

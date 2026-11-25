@@ -71,6 +71,21 @@ describe('which API answers the service worker keeps', () => {
       expect(isCachedApi(p), p).toBe(true);
   });
 
+  it("never keeps a person's own glyph sets: the list and every picture", () => {
+    for (const p of [
+      '/api/glyph-sets',
+      '/api/glyph-sets/mine',
+      '/api/glyph-sets/mine/tzolkin-imix',
+      '/api/glyph-sets/mayankin/tzolkin-ajaw',
+    ])
+      expect(isCachedApi(p), p).toBe(false);
+  });
+
+  it('keeps the neighbours of the glyph-set paths by name', () => {
+    for (const p of ['/api/glyph-sets-old', '/api/glyphs', '/api/methods/glyph-sets'])
+      expect(isCachedApi(p), p).toBe(true);
+  });
+
   it('does not touch a path outside /api/', () => {
     expect(isCachedApi('/rectify')).toBe(false);
   });

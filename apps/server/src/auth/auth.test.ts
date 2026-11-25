@@ -312,6 +312,7 @@ describe('every session route', () => {
       key: 'events#1',
       revision: '1',
       job: '0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e',
+      set: 'smoke-set',
     };
     const checked: string[] = [];
     for (const r of routeEntries) {

@@ -5,15 +5,18 @@
 import { isDeepStrictEqual } from 'node:util';
 import {
   activeMethodPack,
+  BUILTIN_GLYPH_SET_ID,
   type ChartPackStatus,
   type ChartSettingsInput,
   DEFAULT_WESTERN_DATA,
   enabledChartIds,
+  GLYPH_SET_NONE,
   getEphemerisBackend,
   type LoadedMethod,
   type WesternData,
 } from '@seshatlas/core';
 import type { AppContext } from '../context.js';
+import { glyphSetValid } from '../glyphs/sets.js';
 import {
   CHART_ADAPTERS,
   type ChartAdapter,
@@ -200,6 +203,16 @@ export function chartChoiceProblems(
         '/mesoamerican/aztec_alignment',
         'The Mesoamerican pack in use has no Aztec alignment with that id.',
       );
+    // The glyph set of the day signs: `none` and the built-in id always stand; any other id must be a set in the data directory
+    // that passes every check now.
+    const g = m.glyph_set;
+    if (
+      g &&
+      g !== GLYPH_SET_NONE &&
+      g !== BUILTIN_GLYPH_SET_ID &&
+      !glyphSetValid(app.paths.glyphSets, g)
+    )
+      add('GLYPH_SET_UNKNOWN', '/mesoamerican/glyph_set', 'No glyph set with that id.');
   }
   const w = given.western;
   if (w) {
@@ -255,6 +268,7 @@ export function chartChoiceProblems(
 /**
  * The part of `after` that a save changes and that a pack must vouch for: a school, preset, extra bodies, orb overrides,
  * lot set, sect rule or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
+ * A glyph set counts only when it differs (no pack vouches for it, the data directory does).
  */
 export function changedChoices(
   before: ChartSettingsInput | undefined,
@@ -274,6 +288,10 @@ export function changedChoices(
     for (const k of ['correlation', 'aztec_alignment'] as const)
       if (m[k] != null && (moved('mesoamerican') || differs(before?.mesoamerican?.[k], m[k])))
         out.mesoamerican = { ...out.mesoamerican, [k]: m[k] };
+  // a glyph set that is gone from the folder must not block a save that does not touch it
+  const g = m?.glyph_set;
+  if (g && differs(before?.mesoamerican?.glyph_set, g))
+    out.mesoamerican = { ...out.mesoamerican, glyph_set: g };
   const w = after?.western;
   if (w) {
     const pack = moved('western-astrology');

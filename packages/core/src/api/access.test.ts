@@ -53,6 +53,8 @@ const EXPECTED = [
   'own    GET /api/entity-suggestions',
   'shared GET /api/ephemeris',
   'feed   GET /api/feeds/checkins.ics',
+  'shared GET /api/glyph-sets',
+  'shared GET /api/glyph-sets/:set/:key',
   'own    GET /api/guides',
   'shared GET /api/guides/:id/:version/background/:locale',
   'shared GET /api/guides/:id/:version/terms/:locale',
