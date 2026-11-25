@@ -68,6 +68,11 @@ export type BodyResult =
     }
   | { ok: false; reason: UnavailableReason };
 
+/** A fixed star at a Julian day: ecliptic longitude and latitude of date (sidereal when an ayanamsa was asked for), and the V magnitude from the star file. */
+export type StarResult =
+  | { ok: true; lon: number; lat: number; mag: number; mode: string }
+  | { ok: false; reason: UnavailableReason };
+
 export type HousesResult =
   | {
       ok: true;
@@ -103,6 +108,12 @@ export interface EphemerisBackend {
   }): HousesResult;
   /** Degrees, or null when this backend has no sidereal zodiac. */
   ayanamsa(jd: number, ayanamsa: Ayanamsa): number | null;
+  /**
+   * Optional (MM.4b fixed stars, SPEC 12.4): a fixed star by its library name string (`Name,nomenclature`). A backend with no
+   * star function leaves it out. The Swiss backend answers `needs_data_files` for every star while `sefstars.txt` is not
+   * installed (a star the C library holds built-in would otherwise answer without the file).
+   */
+  star?(q: { star: string; jd: number; ayanamsa: Ayanamsa | null }): StarResult;
 }
 
 let current: EphemerisBackend | null = null;
