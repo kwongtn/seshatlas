@@ -6,7 +6,7 @@ texts and scripts run for this note. **Read first:** `docs/handoffs/mm-contracts
 recomputed here with scripts in the scratchpad (not in the repo). Tags: CONFIRMED (source), COMPUTED ONLY (script), NOT CONFIRMED, UNCLEAR.
 
 ## 1. Status
-**Update 2026-11-25:** round R-4b was authorised by the owner **without fixed stars** (E3a and E4a only) and applied (`spec-edit-log.md`); the three blocks are **built: see section 9**. Sections 1 to 8 are the evidence as written (they still describe the fixed-star part, which is not built).
+**Update 2026-11-26: the fixed stars are built** (the owner answered "Go ahead": E3b and E4b applied; ADR-0124: the star block, the optional `star?` on `EphemerisBackend`, the bundled `sefstars.txt`). Where this file says the stars are not built, that is out of date. **Update 2026-11-25:** round R-4b was authorised by the owner **without fixed stars** (E3a and E4a only) and applied (`spec-edit-log.md`); the three blocks are **built: see section 9**. Sections 1 to 8 are the evidence as written (they still describe the fixed-star part, which is not built).
 - Evidence step done 2026-11-24. **Round R-4b is not drafted or authorised. Nothing is built.** No ADR yet.
 - Stops that need the owner before the build (contract 2.3): the licence of `sefstars.txt` (Q1), an optional star function on
   `EphemerisBackend` (Q2), which lot schools ship (Q5), the pack-version question (Q11). Everything is in section 6.

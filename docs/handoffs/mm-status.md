@@ -6,10 +6,10 @@ Written 2026-11-24. **Read first:** the contract `docs/handoffs/mm-contracts.md`
 | Slice | State | Status file | ADR | Round |
 |---|---|---|---|---|
 | MM.0 groundwork | **built**, `check` green, committed | `mm-0-status.md` | 0118 | none needed |
-| MM.3a Mesoamerican | **built 2026-11-25** (R-0 and R-3a applied on the owner's authorisation), `check` green, e2e 9 of 9, Docker smokes pass | `mm-3a-status.md` (section 9) | 0119 | R-0, R-3a applied; R-3a2 (the `labels` key) drafted, not authorised |
-| MM.3a glyphs (follow-up) | **built 2026-11-25** at the owner's request: built-in public-domain day-sign glyphs, pluggable glyph sets, a local mayankin plugin (not run); `check` green but for load flakes, e2e 9 of 9, Docker smokes pass | `mm-3a-status.md` (section 10) | 0122 | R-3a3 drafted, not authorised |
-| MM.3b Hebrew date | **built 2026-11-25** (R-3b applied on the owner's authorisation), `check` green, e2e 9 of 9, Docker smokes pass | `mm-3b-status.md` (section 9) | 0120 | R-3b applied; R-3b2 (`labels`, the withheld shape) drafted, not authorised |
-| MM.4b Western extra blocks | **built 2026-11-25** without fixed stars (R-4b E3a and E4a applied on the owner's authorisation; E3b and E4b struck, still drafted), `check` green but for one load-flaky timing test, e2e 13 of 13, Docker smokes pass | `mm-4b-status.md` (section 9) | 0121 | R-4b applied (E3a, E4a) |
+| MM.3a Mesoamerican | **built 2026-11-25** (R-0 and R-3a applied on the owner's authorisation), `check` green, e2e 9 of 9, Docker smokes pass | `mm-3a-status.md` (section 9) | 0119 | R-0, R-3a applied; R-3a2 (the `labels` key) applied 2026-11-26 |
+| MM.3a glyphs (follow-up) | **built 2026-11-25** at the owner's request: built-in public-domain day-sign glyphs, pluggable glyph sets, a local mayankin plugin (not run); `check` green but for load flakes, e2e 9 of 9, Docker smokes pass | `mm-3a-status.md` (section 10) | 0122 | R-3a3 applied 2026-11-26 |
+| MM.3b Hebrew date | **built 2026-11-25** (R-3b applied on the owner's authorisation), `check` green, e2e 9 of 9, Docker smokes pass | `mm-3b-status.md` (section 9) | 0120 | R-3b applied; R-3b2 (`labels`, the withheld shape) applied 2026-11-26 |
+| MM.4b Western extra blocks | **built 2026-11-25**, and **the fixed stars built 2026-11-26** (R-4b E3a and E4a applied on the owner's authorisation, E3b and E4b on the owner's "Go ahead"; ADR-0124; `check` green but for the outline guard, regenerated; e2e 40 of 40 for the spec; Docker smokes pass), `check` green but for one load-flaky timing test, e2e 13 of 13, Docker smokes pass | `mm-4b-status.md` (section 9) | 0121 | R-4b applied (E3a, E4a) |
 | MM.4a Western timing | **built 2026-11-25** (R-4a applied on the owner's authorisation; an on-demand view, off until switched on), `check` green (exit 0, 10,820 tests), e2e 16 of 16 and the whole Chromium suite 901 passed (four known failures: three `m85-perf` budgets, one load flake), Docker smokes pass | `mm-4a-status.md` (section 10) | 0123 | R-4a applied |
 | Owner review stop (contract 4.1) | **reached 2026-11-25**: the section "For the owner review" below is the review. Nothing past MM.4a is started | this file | | |
 | MM.6 Human Design | **evidence step done 2026-11-26** (an evidence step needs no SPEC edit); round **R-6 drafted** and validated on a copy, **waiting for the owner**; the licence is a **stop: owner question 1** of the status file (ids and numbers only until the owner confirms any name); 15 owner questions in all, each with a recommended answer. **Nothing is built** | `mm-6-status.md` | | R-6 drafted, not authorised |
@@ -24,7 +24,7 @@ Written 2026-11-24. **Read first:** the contract `docs/handoffs/mm-contracts.md`
 | MM.0 | Nothing visible: one registration list per layer, exhaustive dispatch and guards, so a new system cannot be half-added | none | ADR-0118 |
 | MM.3a Mesoamerican | A tab with the Maya Tzolk'in, Haab', Calendar Round, Long Count and the Aztec count, names only, three correlation constants; the Tzolk'in day-sign pictures (a built-in public-domain set, your own sets pluggable, a local mayankin generator that has never been run and that fetches nothing unless you ask) | `charts.mesoamerican.enabled`, off | ADR-0119, ADR-0122, `docs/GLYPH-SETS.md` |
 | MM.3b Hebrew | A tab with the Hebrew date (own arithmetic, `Intl` as the test oracle), the Omer day and an angel of the 72 by the pack's declared reading (off by default); `sunset` is place-gated | `charts.hebrew.enabled`, off | ADR-0120 |
-| MM.4b Western blocks | Three optional blocks inside the Western tab: Arabic lots (Fortune, Spirit), aspect patterns, declination parallels. **No fixed stars.** With the blocks off the chart is byte-identical | `charts.western.lots` / `patterns` / `parallels`, absent = off | ADR-0121 |
+| MM.4b Western blocks | Three optional blocks inside the Western tab: Arabic lots (Fortune, Spirit), aspect patterns, declination parallels. **Fixed stars** (a fourth block: the royal four or the Behenian fifteen, conjunctions with a body, positions and orbs only; the star file is bundled). With the blocks off the chart is byte-identical | `charts.western.lots` / `patterns` / `parallels`, absent = off | ADR-0121 |
 | MM.4a Western timing | A Timing panel at the end of the Western tab: solar, lunar and planetary returns, secondary progression, solar arc, profection, for a year or date you type (no default). Computed when you press Compute; never stored, bundled, copied, exported or sent to MCP | `charts.western_timing.enabled`, off | ADR-0123 |
 
 ### What each switch does and how to see it
@@ -39,11 +39,11 @@ Settings, Charts: a group per system (Mesoamerican, Hebrew, Western timing) with
 ### Decisions and amendments waiting for you
 | Item | State |
 |---|---|
-| R-3a2, R-3b2, R-3a3 (SPEC amendments: the `labels` key of 12.9 and 12.10, the glyph option) and a new small one for 12.11's `labels.rulership_set` / `labels.year_length` | drafted (the last one not yet), none authorised; each is one edit and blocks nothing |
-| R-4b fixed stars (E3b, E4b) | struck; needs a licence answer for `sefstars.txt` and an optional star function on `EphemerisBackend` |
+| R-3a2, R-3b2, R-3a3 (SPEC amendments: the `labels` key of 12.9 and 12.10, the glyph option) | **applied 2026-11-26** on your "Apply all three as drafted" (`spec-edit-log.md`) |
+| R-4a2 (12.11 `labels.rulership_set` and `labels.year_length`) and R-4b2 (one sentence in 12.8: the server ships `sefstars.txt`) | **drafted 2026-11-26, validated on a copy, not authorised**; each is one edit and blocks nothing. The fixed stars E3b and E4b were applied 2026-11-26 |
 | The redactor turns a Long Count `12.19.7.8.10` into `[phone]` under `pseudonymize` + `keep_birth_data` | you said leave it; recorded in ADR-0119 |
-| zh wording | `docs/WORDING-REVIEW.md` lists the Maya, Hebrew, Western block and timing names for a native reader (two drafts are ambiguous: 小限 and 交点) |
-| The western pack's `license.note` | not extended with the lot and pattern sources |
+| zh wording | `docs/WORDING-REVIEW.md` lists the Maya, Hebrew, Western block and timing names for a native reader (the two ambiguous drafts were renamed 2026-11-26: 西方小限 and 重合点) |
+| The western pack's `license.note` | extended 2026-11-26 with the lot, pattern and star sources (for your reading) |
 | Plan questions | the 24 plan questions are still open as written; the contract took their defaults |
 
 ### Before you merge anything
@@ -51,7 +51,7 @@ Run once on a quiet machine: `corepack pnpm check` and the full Chromium e2e (th
 
 ## What the owner has to do next
 1. **Done 2026-11-25:** the rounds R-0, R-3a, R-3b, R-4a and R-4b (E3a, E4a) were authorised by name and applied (`spec-edit-log.md`), and MM.0, MM.3a (with glyphs), MM.3b, MM.4b and MM.4a are built.
-2. **Decide when you have time:** the amendment rounds R-3a2, R-3b2, R-3a3 (and the small 12.11 `labels` one), the star block (R-4b E3b, E4b), the zh wording, and whether to start MM.6 (the owner review stop above). Each round's authorisation sentence is at the end of that round in `mm-spec-proposal.md`.
+2. **Decide when you have time:** the amendment rounds R-4a2 and R-4b2, the zh wording, and the MM.6 questions (`mm-6-status.md` section 11) with round R-6. Each round's authorisation sentence is at the end of that round in `mm-spec-proposal.md`.
 
 ## Apply order
 The rounds chain: **R-0, R-3a, R-3b, R-4a, R-4b** (R-3b and R-4a anchor on lines the earlier round inserts; SPEC sections 12.9, 12.10, 12.11). Each was validated on a copy in that order: every `old` string and anchor unique, `validate_spec_blocks.py` 0 problems, P2 word scan 0 hits.
