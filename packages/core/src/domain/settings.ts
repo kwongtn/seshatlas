@@ -99,6 +99,22 @@ export const ChartSettingsInput = z.strictObject({
       orbs: z.record(packChoice, orb.nullable()).optional(),
     })
     .optional(),
+  /**
+   * The Western timing view (SPEC §12.11, MM.4a): an on-demand view, not a chart, so the switch has no chart id (`enabledChartIds` does not
+   * read it; `timingEnabled` does). The three options are rows of the active `western-astrology` pack; null = the pack's default row.
+   */
+  western_timing: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off the view is not computed or shown and its route answers as an unknown route. */
+      enabled: clearable(z.boolean()),
+      /** The arc of a solar arc: the progressed Sun's (`true`, the default) or the age times the Sun's mean daily motion (`naibod`). */
+      solar_arc: clearable(z.enum(['true', 'naibod'])),
+      /** A row id of the pack's `year-lengths.yaml` (the built-in pack: `tropical`, `julian`). */
+      progression_year_length: clearable(packChoice),
+      /** A rulership set id of the pack's `rulerships.yaml` (the built-in pack: `traditional`, `modern`). */
+      profection_rulers: clearable(packChoice),
+    })
+    .optional(),
   /** Mesoamerican calendars (SPEC §12.9, MM.3a). */
   mesoamerican: z
     .strictObject({
@@ -134,7 +150,14 @@ export const ChartSettingsInput = z.strictObject({
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
 /** The option groups of `ChartSettingsInput` in a fixed order: `explicitChartKeys` and the settings views read this one list. */
-export const CHART_SETTING_GROUPS = ['ziwei', 'bazi', 'western', 'mesoamerican', 'hebrew'] as const;
+export const CHART_SETTING_GROUPS = [
+  'ziwei',
+  'bazi',
+  'western',
+  'western_timing',
+  'mesoamerican',
+  'hebrew',
+] as const;
 export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
 /** The group with every default applied (what `GET /api/settings/charts` returns, plus `explicit` and `packs`). */
@@ -179,6 +202,12 @@ export const ChartSettings = z.strictObject({
     /** The overrides the person set (empty = the preset's own orbs). Not the effective orbs: those come from the pack (`GET /api/methods/:ref/data`). */
     orbs: z.record(packChoice, orb),
   }),
+  western_timing: z.strictObject({
+    enabled: z.boolean(),
+    solar_arc: z.enum(['true', 'naibod']).nullable(),
+    progression_year_length: packChoice.nullable(),
+    profection_rulers: packChoice.nullable(),
+  }),
   mesoamerican: z.strictObject({
     enabled: z.boolean(),
     correlation: z.number().int().min(300_000).max(1_000_000).nullable(),
@@ -196,6 +225,9 @@ export const ChartSettings = z.strictObject({
   }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
+/** The Western timing group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type WesternTimingSettings = ChartSettings['western_timing'];
+export type WesternTimingSettingsInput = NonNullable<ChartSettingsInput['western_timing']>;
 /** The Mesoamerican group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
 export type MesoamericanChartSettings = ChartSettings['mesoamerican'];
 export type MesoamericanChartSettingsInput = NonNullable<ChartSettingsInput['mesoamerican']>;
@@ -237,6 +269,12 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
     minor_aspects: false,
     orbs: {},
   },
+  western_timing: {
+    enabled: false,
+    solar_arc: null,
+    progression_year_length: null,
+    profection_rulers: null,
+  },
   mesoamerican: {
     enabled: false,
     correlation: null,
@@ -246,6 +284,16 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
   },
   hebrew: { enabled: false, day_begins: null, angel_dating: null, school: null },
 };
+
+/**
+ * Whether the Western timing view is on (SPEC §12.11). It has no chart id, so `enabledChartIds` never sees it: the route, the web and
+ * every other reader of this switch ask here. Unset, null and false are off.
+ */
+export const timingEnabled = (
+  charts:
+    | { readonly western_timing?: { readonly enabled?: boolean | null | undefined } | undefined }
+    | undefined,
+): boolean => charts?.western_timing?.enabled === true;
 
 /** The keys the person set (not null): a school's convention gives way to these. */
 const given = <T extends object>(o: T | undefined) =>
@@ -283,6 +331,10 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
       ...given(input?.western),
       orbs: given(input?.western?.orbs) as ChartSettings['western']['orbs'],
     } as ChartSettings['western'],
+    western_timing: {
+      ...d.western_timing,
+      ...given(input?.western_timing),
+    } as ChartSettings['western_timing'],
     mesoamerican: {
       ...d.mesoamerican,
       ...given(input?.mesoamerican),

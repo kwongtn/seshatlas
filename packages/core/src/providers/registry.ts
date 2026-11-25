@@ -24,6 +24,13 @@ import { type ContextProvider, type ProviderInput, providerFooter } from './type
 import { type WesternPayload, westernCacheKey, westernFacts } from './western.js';
 import { renderWesternBody } from './western-render.js';
 import {
+  WESTERN_TIMING,
+  type WesternTimingPayload,
+  westernTimingCacheKey,
+  westernTimingFacts,
+} from './western-timing.js';
+import { renderWesternTimingBody } from './western-timing-render.js';
+import {
   resolveZiweiOptions,
   ZIWEI_PAYLOAD_SHAPE,
   type ZiweiPayload,
@@ -123,6 +130,21 @@ export const westernAstrologyProvider: ContextProvider<WesternPayload> = {
     ),
 };
 
+/**
+ * SPEC §12.11: one timing technique of a natal entity for a typed target, as a Western chart. An on-demand view: it is NOT a chart id
+ * (`CHART_PROVIDER_IDS`), is never stored, in a bundle, a prompt variable, a copy, an export, an MCP tool, the mirror or a backup, and
+ * `SESHATLAS_PROVIDERS` refuses it (it applies to an entity only).
+ */
+export const westernTimingProvider: ContextProvider<WesternTimingPayload> = {
+  ...WESTERN_TIMING,
+  appliesTo: ['entity'],
+  requires: ['birth'],
+  compute: async (input, opts) => westernTimingFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderWesternTimingBody(payload, locale)}\n\n${providerFooter(westernTimingProvider)}`,
+  cacheKey: (input, opts) => westernTimingCacheKey(input, opts),
+};
+
 /** SPEC §12.9: the calendar facts of the birth date only (any `time_known`, no gender, no place). */
 export const mesoamericanProvider: ContextProvider<MesoamericanPayload> = {
   id: 'mesoamerican',
@@ -170,6 +192,7 @@ const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   bazi: baziProvider,
   mesoamerican: mesoamericanProvider,
   hebrew: hebrewProvider,
+  'western-timing': westernTimingProvider,
 };
 
 export const CONTEXT_PROVIDER_IDS = Object.keys(PROVIDERS);

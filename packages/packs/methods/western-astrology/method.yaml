@@ -16,3 +16,5 @@ data:
   - ./bodies.yaml
   - ./lots.yaml
   - ./patterns.yaml
+  - ./rulerships.yaml
+  - ./year-lengths.yaml

@@ -142,6 +142,14 @@ export const area: Area = {
       expect: 'same-404-as-unknown',
       attack: (c) => ({ params: { id: c.f.entity } }),
     },
+    'GET /api/entities/:id/charts/timing': {
+      expect: 'same-404-as-unknown',
+      attack: (c) => ({
+        params: { id: c.f.entity },
+        query: { technique: 'solar-return', target: '2026' },
+      }),
+      note: 'the seed switches the view on for both accounts, so the 404 is the entity guard and not the switch',
+    },
     'POST /api/entities/:id/charts/copy': {
       expect: 'same-404-as-unknown',
       attack: (c) => ({

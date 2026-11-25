@@ -30,7 +30,10 @@ export type ChartErrorCode =
   | 'SCHOOL_UNKNOWN'
   | 'EPHEMERIS_UNAVAILABLE'
   // hebrew (SPEC §12.10): polar day or night, so there is no sunset for the Hebrew day to turn on; never a fallback to midnight.
-  | 'SUNSET_UNAVAILABLE';
+  | 'SUNSET_UNAVAILABLE'
+  // western-timing (SPEC §12.11): the person typed no target (there is no default), or no crossing lies in the searched span.
+  | 'TARGET_REQUIRED'
+  | 'RETURN_NOT_FOUND';
 
 /** A chart that cannot be computed from what the entity holds. Never a guess: the caller shows `code`. */
 export class ChartError extends Error {

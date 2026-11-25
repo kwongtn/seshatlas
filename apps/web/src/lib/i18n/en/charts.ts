@@ -411,6 +411,23 @@ export default {
     "Names one of the 72 names for the date of birth from the Sun's position at the time of birth. The only dating offered is the one the pack in use declares: it is that pack's own reading, not the rule of one tradition. It needs the time of birth, unless the name is the same for the whole day.",
   'charts.set.he.none': 'None',
   'charts.set.he.quinaries': "Quinaries (the pack's reading)",
+  // Western timing (MM.4a, SPEC §12.11): a switch, off until turned on, and the three options of the technique. Names and hints only.
+  'charts.set.westernTiming': 'Western timing',
+  'charts.set.wtEnabled': 'Show the timing panel on the Western tab',
+  'charts.set.wtEnabledHint':
+    'Adds a Timing panel to the Western tab: a return, a progression, a solar arc or a profection for a year or a date typed there. It is computed only when Compute is pressed and is shown on the page alone: nothing is saved, copied, exported or sent. While it is off, nothing changes: no panel is shown and nothing is calculated.',
+  'charts.set.wtUnset': 'Not set (the default)',
+  'charts.set.wtSolarArc': 'Solar arc',
+  'charts.set.wtSolarArcHint':
+    'The arc added to every natal longitude. True: the longitude of the progressed Sun minus that of the natal Sun. Naibod: the age in years times 0.9856473 degrees.',
+  'charts.set.wt.true': 'True arc',
+  'charts.set.wt.naibod': 'Naibod arc',
+  'charts.set.wtYearLength': 'Year length for progressions',
+  'charts.set.wtYearLengthHint':
+    'The length of the year that one day after birth stands for, in a secondary progression and in the Naibod arc. The pack in use lists the rows it holds; the source of the one chosen is shown here.',
+  'charts.set.wtRulers': 'Rulership set for profections',
+  'charts.set.wtRulersHint':
+    'Which planet is named as the ruler of each sign in a profection. The pack in use lists the sets it holds; the source of the one chosen is shown here.',
   'charts.set.bazi': '八字 · Four Pillars',
   'charts.set.yunMethod': 'Start of the first luck cycle (起运)',
   'charts.set.yunMethodHint':
@@ -863,6 +880,66 @@ export default {
     'Not shown: the date turns at sunset, which depends on the birth place, and the birth place is not part of this export.',
   'charts.he.approx':
     "The birth time is approximate, so a date that turns at sunset, or a name dated by the Sun's position, may be wrong.",
+
+  // Western timing panel (MM.4a, SPEC §12.11): a return, a progression, a solar arc or a profection for a target typed by the person.
+  // Names and facts only: nothing says what a return, a house, a ruler or an arc means (P2).
+  'charts.timing.title': 'Timing',
+  'charts.timing.lead':
+    'A return, a progression, a solar arc or a profection, calculated from the birth data for a year or a date typed here. It is computed only when Compute is pressed, shown on this page alone, and never saved, copied, exported or sent.',
+  'charts.timing.technique': 'Technique',
+  'charts.timing.technique.solar-return': 'Solar return',
+  'charts.timing.technique.lunar-return': 'Lunar return',
+  'charts.timing.technique.planetary-return': 'Planetary return',
+  'charts.timing.technique.secondary-progression': 'Secondary progression',
+  'charts.timing.technique.solar-arc': 'Solar arc',
+  'charts.timing.technique.profection': 'Profection',
+  'charts.timing.body': 'Body',
+  'charts.timing.bodyChoose': 'Choose a body',
+  'charts.timing.bodyRequired': 'Choose a body for a planetary return.',
+  'charts.timing.target': 'Target',
+  'charts.timing.targetHint':
+    'A year (2026) or a date (2026-06-15). The Moon needs a date. There is no default.',
+  'charts.timing.place': 'Place (optional)',
+  'charts.timing.placeHint':
+    'Decimal degrees, north and east positive. Leave both blank for the birth place.',
+  'charts.timing.lat': 'Latitude',
+  'charts.timing.lon': 'Longitude',
+  'charts.timing.placePair': 'Type both a latitude and a longitude, or neither.',
+  'charts.timing.placeRange': 'Latitude runs from -90 to 90 and longitude from -180 to 180.',
+  'charts.timing.pass': 'Crossing number',
+  'charts.timing.passHint': '1 to {count}. Blank takes the crossing nearest the target.',
+  'charts.timing.passInvalid': 'Type a whole number from 1 to {count}.',
+  'charts.timing.compute': 'Compute',
+  'charts.timing.working': 'Calculating the timing chart…',
+  'charts.timing.failed': 'The timing chart could not be calculated.',
+  'charts.timing.done': 'Calculated: {technique}, target {target}.',
+  'charts.timing.reason':
+    '{reason, select, birth_missing {No birth data is recorded. Add the birth date and time (exact or approximate) to calculate a timing chart.} birth_time_unknown {The birth time is not known. Add the birth time (exact or approximate); Seshatlas never guesses one.} longitude_missing {Houses and angles need a place. The birth has none: add the birth place with its coordinates, or type a latitude and a longitude above.} date_out_of_range {A date is outside the years 1000 to 3000, or the target is earlier than the birth. Check the target and the birth data.} option_invalid {A value is not valid: the target is a year such as 2026 or a date such as 2026-06-15, and the chart settings and the timing settings name rows of the pack in use. Check them.} ephemeris_unavailable {This timing chart needs the Swiss Ephemeris, which is not running on this server. Seshatlas does not draw a different chart under the same name: see the ephemeris status in the chart settings.} chart_data_invalid {The chart-data pack in use is not valid. Choose another pack in Settings, Packs.} target_required {No target was typed. Type a year or a date: there is no default.} target_moon {The lunar return needs a date, not a year, because a year holds about thirteen returns.} return_not_found {No crossing of that longitude was found in the calendar year typed, in the birth zone. The search is not widened to another year.} other {This timing chart cannot be calculated.}}',
+  'charts.timing.heading': '{technique}: target {target}',
+  'charts.timing.headingMoment': '{technique}: target {target}, moment {moment}',
+  'charts.timing.placeLine':
+    'Place: latitude {lat}, longitude {lon} ({source, select, typed {typed place} other {birth place}})',
+  'charts.timing.bodyLine': 'Body: {name} (geocentric crossings)',
+  'charts.timing.passes': 'Crossings in the calendar year',
+  'charts.timing.passLine':
+    'Crossing {n}: {moment}, {direction, select, retrograde {retrograde} other {direct}}{chosen, select, yes { (chosen)} other {}}',
+  'charts.timing.yearLength': 'Year length: {name}',
+  'charts.timing.yearLengthDays': '{name} ({days} days)',
+  'charts.timing.arc':
+    'Arc: {degrees}° ({kind, select, naibod {Naibod: age times 0.9856473°} other {true: the progressed Sun minus the natal Sun}})',
+  'charts.timing.targetMoment': 'Target moment: {moment}',
+  'charts.timing.age': 'Age (completed birthdays): {age}',
+  'charts.timing.house': 'House: {house}',
+  'charts.timing.sign': 'Sign: {sign}',
+  'charts.timing.ruler': 'Ruler: {name}',
+  'charts.timing.rulerSet': 'Rulership set: {name}',
+  'charts.timing.castAt': 'The chart is cast for the moment above at the place.',
+  'charts.timing.natalMoved':
+    'The chart is the natal chart with every longitude moved on by the arc; the cusps stay the natal cusps.',
+  'charts.timing.natalAsIs': 'The chart is the natal chart.',
+  'charts.timing.chart': 'Chart',
+  'charts.timing.bodies': 'Planets of this chart',
+  'charts.timing.aspects': 'Aspects in this chart',
 
   // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
   'charts.style.title': 'Appearance',

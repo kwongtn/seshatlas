@@ -222,6 +222,7 @@ export {
   parseProviderList,
   READING_PROVIDER_IDS,
   westernAstrologyProvider,
+  westernTimingProvider,
   ziweiProvider,
 } from './registry.js';
 export {
@@ -279,10 +280,13 @@ export {
   type PatternsData,
   parseWesternBlocks,
   parseWesternData,
+  parseWesternTiming,
+  type RulershipSet,
   readWesternData,
   SECT_RULE_IDS,
   type SectRule,
   type SectRuleId,
+  type TimingData,
   WESTERN_ANGLE_IDS,
   WESTERN_PLANET_IDS,
   WESTERN_POINT_IDS,
@@ -290,6 +294,7 @@ export {
   type WesternData,
   type WesternPointId,
   westernDataProblems,
+  type YearLength,
 } from './western-data.js';
 export { declinationOf, meanObliquity } from './western-declination.js';
 export {
@@ -297,7 +302,16 @@ export {
   DEFAULT_WESTERN_LOTS,
   DEFAULT_WESTERN_PARALLELS,
   DEFAULT_WESTERN_PATTERNS,
+  DEFAULT_WESTERN_TIMING,
 } from './western-defaults.js';
+export {
+  NAIBOD_DEG_PER_YEAR,
+  naibodArc,
+  profection,
+  progressedMs,
+  solarArc,
+  TROPICAL_YEAR_DAYS,
+} from './western-kernel.js';
 export {
   isDayChart,
   type LotMissing,
@@ -319,6 +333,21 @@ export {
   type WesternVariables,
   westernVariables,
 } from './western-render.js';
+export {
+  type Crossing,
+  crossings,
+  type SkyAt,
+  type TimingBlock,
+  type TimingBody,
+  type TimingDirection,
+  type TimingPass,
+  type TimingTechnique,
+  WESTERN_TIMING,
+  type WesternTimingPayload,
+  westernTimingCacheKey,
+  westernTimingFacts,
+} from './western-timing.js';
+export { renderWesternTimingBody } from './western-timing-render.js';
 export {
   resolveZiweiOptions,
   timeIndexOf,

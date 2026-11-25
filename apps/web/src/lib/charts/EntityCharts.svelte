@@ -11,6 +11,7 @@
     chartLanguageChoice,
     type EntityConsentState,
     type EntityView,
+    timingEnabled,
   } from '@seshatlas/core';
   import { untrack } from 'svelte';
   import { resolve } from '$app/paths';
@@ -41,6 +42,7 @@
   import { westernPayload } from './payload.js';
   import { providePictureState } from './picture-state.svelte.js';
   import { printHref } from './print.js';
+  import TimingPanel from './TimingPanel.svelte';
 
   interface Props {
     entity: EntityView;
@@ -172,6 +174,9 @@
     if (asOf === undefined) charts.retry();
     else asOf = undefined;
   }
+
+  // The Western timing panel (SPEC §12.11) stands at the end of the Western tab and is absent, with nothing asked, while its switch is off.
+  // It is written with no space after the `{/if}` before it so that every other tab's markup is exactly what it was.
 
   // Where to fix a missing input.
   const edit = $derived(resolve('/entities/[id]/edit', { id: entity.id }));
@@ -329,7 +334,7 @@
               <textarea readonly rows="8" value={handCopy}></textarea>
             </label>
             <p class="meta">{t('charts.copy.failed')}</p>
-          {/if}
+          {/if}{#if id === 'western-astrology' && timingEnabled(settings.current?.charts)}<TimingPanel {entity} />{/if}
         </div>
       {/if}
     {/snippet}

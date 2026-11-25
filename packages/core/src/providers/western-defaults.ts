@@ -1,7 +1,13 @@
 // The built-in western-astrology data, the same as packages/packs/methods/western-astrology/*.yaml (a test compares them).
 // Core is browser-safe and cannot read the pack folder, so the provider uses this when no pack data is passed
 // (`opts.chart_data`). Edit the YAML, then copy the change here; `western-data.test.ts` fails until they match.
-import type { LotsData, ParallelsData, PatternsData, WesternData } from './western-data.js';
+import type {
+  LotsData,
+  ParallelsData,
+  PatternsData,
+  TimingData,
+  WesternData,
+} from './western-data.js';
 
 export const DEFAULT_WESTERN_DATA: WesternData = {
   aspects: [
@@ -667,4 +673,87 @@ export const DEFAULT_WESTERN_PARALLELS: ParallelsData = {
     boundary: 'mean-obliquity',
     exclude: ['sun'],
   },
+};
+
+// The built-in rulerships.yaml and year-lengths.yaml as the reader returns them (MM.4a; a test compares them: edit the YAML, then copy the change here).
+// The default year length is the constant of the progression code (`TROPICAL_YEAR_DAYS`, western-kernel.ts); a test holds the two equal.
+export const DEFAULT_WESTERN_TIMING: TimingData = {
+  rulerships: [
+    {
+      id: 'traditional',
+      default: true,
+      names: {
+        en: 'Traditional rulers (domicile)',
+        'zh-CN': '传统守护星',
+        'zh-TW': '傳統守護星',
+      },
+      source:
+        "Claudius Ptolemy, Tetrabiblos, tr. J. M. Ashmand (1822; public domain), Book I chapter XX (Ashmand's numbering), 'Houses of the Planets'. The same assignments for Saturn, Jupiter and Mars in William Lilly, Christian Astrology (1647), chapters VIII to X (OCR read; symbols garbled). Facts only: no text is copied.",
+      rulers: {
+        aries: 'mars',
+        taurus: 'venus',
+        gemini: 'mercury',
+        cancer: 'moon',
+        leo: 'sun',
+        virgo: 'mercury',
+        libra: 'venus',
+        scorpio: 'mars',
+        sagittarius: 'jupiter',
+        capricorn: 'saturn',
+        aquarius: 'saturn',
+        pisces: 'jupiter',
+      },
+    },
+    {
+      id: 'modern',
+      default: false,
+      names: {
+        en: 'Modern rulers (Uranus, Neptune and Pluto added)',
+        'zh-CN': '现代守护星',
+        'zh-TW': '現代守護星',
+      },
+      source:
+        "The traditional set with Uranus for Aquarius, Neptune for Pisces and Pluto for Scorpio in place of Saturn, Jupiter and Mars, as in 20th-century Western practice (English Wikipedia, 'Astrological sign', modern column, cites Hone 1978 p. 21: not read). Origin not traced; no primary source read. Facts only.",
+      rulers: {
+        aries: 'mars',
+        taurus: 'venus',
+        gemini: 'mercury',
+        cancer: 'moon',
+        leo: 'sun',
+        virgo: 'mercury',
+        libra: 'venus',
+        scorpio: 'pluto',
+        sagittarius: 'jupiter',
+        capricorn: 'saturn',
+        aquarius: 'uranus',
+        pisces: 'neptune',
+      },
+    },
+  ],
+  year_lengths: [
+    {
+      id: 'tropical',
+      default: true,
+      days: 365.2422,
+      names: {
+        en: 'Tropical year (365.2422 days)',
+        'zh-CN': '回归年（365.2422 日）',
+        'zh-TW': '回歸年（365.2422 日）',
+      },
+      source:
+        'The tropical year, the mean time from one equinox to the next: 365.2422 days, the value the Seshatlas rectification code already uses. NASA NSSDC Earth fact sheet gives 365.242 days (three decimals read). Fact only.',
+    },
+    {
+      id: 'julian',
+      default: false,
+      days: 365.25,
+      names: {
+        en: 'Julian year (365.25 days)',
+        'zh-CN': '儒略年（365.25 日）',
+        'zh-TW': '儒略年（365.25 日）',
+      },
+      source:
+        'The Julian year of 365.25 days (arithmetic: 365 days plus a quarter). No source read says that a progression uses it; it is a row the person may choose. Fact only.',
+    },
+  ],
 };

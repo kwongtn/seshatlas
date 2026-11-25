@@ -6,6 +6,7 @@ import { notFound, uid } from '../http/util.js';
 import { ownReading } from '../readings/routes.js';
 import { loadReading } from '../readings/store.js';
 import { reqNow } from '../time.js';
+import { entityTiming } from './charts-timing.js';
 import { computeOrRefuse, ensureSnapshots, providerOptions } from './snapshots.js';
 
 const inputOf = (r: Reading): ProviderInput => ({
@@ -34,6 +35,10 @@ export const contextHandlers = {
     readingContext(req, params.id, false, false),
   'POST /api/readings/:id/context/recompute': ({ params }, req) =>
     readingContext(req, params.id, true, true),
+
+  // The Western timing view (SPEC §12.11): computed on request, never stored; off until `charts.western_timing.enabled`.
+  'GET /api/entities/:id/charts/timing': ({ params, query }, req) =>
+    entityTiming(req, params.id, query),
 
   'GET /api/context': async ({ query }, req) => {
     const input = { occurred_at: query.datetime, tz: query.tz, location: null };

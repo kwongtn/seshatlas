@@ -41,6 +41,10 @@ const ACCOUNT_UNCACHED = /^\/api\/(instance-settings|instance|backups|people|me|
  */
 const GLYPH_SETS_UNCACHED = /^\/api\/glyph-sets(\/|$)/;
 /**
+ * The Western timing view (MM.4a, SPEC §12.11) is computed when asked and never kept: not in the browser's cache either.
+ */
+const TIMING_UNCACHED = /^\/api\/entities\/[^/]+\/charts\/timing$/;
+/**
  * Authenticated GET /api paths whose answers the service worker may keep. Not the feeds, not full-size attachments, and not the Reverse
  * engineer section (`/api/rectify/`): its cases hold life events and birth data, so a copy is never kept in the browser (MRE D-OFFLINE).
  */
@@ -51,6 +55,7 @@ export const isCachedApi = (p: string): boolean =>
   !/^\/api\/attachments\/[^/]+$/.test(p) &&
   !PROFESSIONAL_UNCACHED.test(p) &&
   !ACCOUNT_UNCACHED.test(p) &&
-  !GLYPH_SETS_UNCACHED.test(p);
+  !GLYPH_SETS_UNCACHED.test(p) &&
+  !TIMING_UNCACHED.test(p);
 /** Readings older than this are not kept offline (SPEC §14.6). */
 export const OFFLINE_DAYS = 90;

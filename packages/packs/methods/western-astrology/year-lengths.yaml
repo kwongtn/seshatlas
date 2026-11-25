@@ -1,0 +1,15 @@
+# year-lengths.yaml: the length of a year, in days, that secondary progressions and the Naibod solar arc use ("a day for a year":
+# the progressed moment is the birth plus the time since birth divided by the length). One row is chosen by the option
+# `progression_year_length` (the row marked `default: true` is used otherwise). `days` is a number from 300 to 400.
+# The names are shown as names only; nothing here interprets. Format: docs/CHART-DATA-PACKS.md. Personal rows belong in your own
+# method pack with `adapter: western-astrology`. Only these two rows are shipped.
+year_lengths:
+  - id: tropical
+    default: true
+    days: 365.2422
+    names: { en: "Tropical year (365.2422 days)", zh-CN: "回归年（365.2422 日）", zh-TW: "回歸年（365.2422 日）" }
+    source: "The tropical year, the mean time from one equinox to the next: 365.2422 days, the value the Seshatlas rectification code already uses. NASA NSSDC Earth fact sheet gives 365.242 days (three decimals read). Fact only."
+  - id: julian
+    days: 365.25
+    names: { en: "Julian year (365.25 days)", zh-CN: "儒略年（365.25 日）", zh-TW: "儒略年（365.25 日）" }
+    source: "The Julian year of 365.25 days (arithmetic: 365 days plus a quarter). No source read says that a progression uses it; it is a row the person may choose. Fact only."

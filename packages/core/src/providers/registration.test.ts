@@ -6,7 +6,7 @@ import { CHART_NEEDS, chartApplicability } from './chart.js';
 import { CONTEXT_PROVIDER_IDS, getProvider } from './registry.js';
 
 /** Providers that apply to an entity but are computed on request, not stored with it (MM.4a adds `western-timing`). */
-const ON_DEMAND: readonly string[] = [];
+const ON_DEMAND: readonly string[] = ['western-timing'];
 
 const at = (time_known: EntityBirth['time_known']): EntityBirth => ({
   datetime: '1990-07-01T12:00:00+01:00',

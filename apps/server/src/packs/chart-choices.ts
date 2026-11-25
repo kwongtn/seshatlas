@@ -6,6 +6,7 @@ import {
   type BaziChartData,
   CHART_PROVIDER_IDS,
   DEFAULT_WESTERN_LOTS,
+  DEFAULT_WESTERN_TIMING,
   type HebrewChartData,
   type LoadedMethod,
   type LotsData,
@@ -16,8 +17,10 @@ import {
   parseMesoamericanData,
   parseWesternBlocks,
   parseWesternData,
+  parseWesternTiming,
   parseZiweiData,
   resolveI18nDisplay,
+  type TimingData,
   type WesternData,
   type ZiweiChartData,
 } from '@seshatlas/core';
@@ -86,6 +89,16 @@ export function westernLotTable(loaded: LoadedMethod | null): LotsData | null {
   }
 }
 
+/** The rulership sets and year-length rows of a western pack (its `rulerships.yaml` and `year-lengths.yaml`; the built-in rows when there is no pack or no file); null when the files do not parse. */
+export function westernTimingTable(loaded: LoadedMethod | null): TimingData | null {
+  if (!loaded) return DEFAULT_WESTERN_TIMING;
+  try {
+    return parseWesternTiming(loaded.data);
+  } catch {
+    return null; // CHART_DATA_INVALID: the same "does not parse" answer as the rest of the pack
+  }
+}
+
 type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
@@ -144,6 +157,7 @@ export function chartDataView(
   if (p.adapter === 'western-astrology') {
     const d = p.data;
     const lots = westernLotTable(loaded);
+    const timing = westernTimingTable(loaded);
     return {
       ...c,
       presets: (d?.presets ?? []).map((x) => ({
@@ -177,6 +191,20 @@ export function chartDataView(
       sect_rules: (lots?.sect.rules ?? []).map((x) => ({
         id: x.id,
         name: nameOf(x.names, x.id, chain),
+        source: x.source,
+      })),
+      // What the Western timing pickers need (names, defaults and source notes; the year length in days, no ruler table leaves here).
+      year_lengths: (timing?.year_lengths ?? []).map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        days: x.days,
+        default: x.default,
+        source: x.source,
+      })),
+      rulership_sets: (timing?.rulerships ?? []).map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        default: x.default,
         source: x.source,
       })),
     };

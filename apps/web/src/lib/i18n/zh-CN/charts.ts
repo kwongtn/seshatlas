@@ -387,6 +387,23 @@ export default {
     '按出生时刻太阳的位置，为出生日期对应七十二名中的一个。唯一提供的对应方式是所用资料包所声明的那一种：它是该资料包自己的读法，不是某一传统的规则。它需要出生时间，除非整天的名都相同。',
   'charts.set.he.none': '不对应',
   'charts.set.he.quinaries': '五度格（本资料包的读法）',
+  // 西方时间推算（MM.4a，SPEC §12.11）：一个开关（默认关闭）和技法的三个选项。只有名称和说明。
+  'charts.set.westernTiming': '西方时间推算',
+  'charts.set.wtEnabled': '在西方标签页显示时间推算面板',
+  'charts.set.wtEnabledHint':
+    '在西方标签页增加一个“时间推算”面板：为在那里输入的年份或日期算出回归、推运、太阳弧或小限。只在按下“计算”时才算，只显示在页面上：不保存、不复制、不导出、不发送。关闭时一切照旧：不显示面板，也不计算任何内容。',
+  'charts.set.wtUnset': '未设置（用默认）',
+  'charts.set.wtSolarArc': '太阳弧',
+  'charts.set.wtSolarArcHint':
+    '加到每个本命黄经上的弧。真弧：推运太阳的黄经减去本命太阳的黄经。Naibod：年龄（岁）乘以 0.9856473 度。',
+  'charts.set.wt.true': '真弧',
+  'charts.set.wt.naibod': 'Naibod 弧',
+  'charts.set.wtYearLength': '推运年长',
+  'charts.set.wtYearLengthHint':
+    '次限推运和 Naibod 弧里，出生后一日所对应的一年的长度。所用资料包列出它拥有的各行；所选行的来源显示在这里。',
+  'charts.set.wtRulers': '小限守护星体系',
+  'charts.set.wtRulersHint':
+    '小限中每个星座所标示的守护星。所用资料包列出它拥有的各体系；所选体系的来源显示在这里。',
   'charts.set.bazi': '八字',
   'charts.set.yunMethod': '起运的算法',
   'charts.set.yunMethodHint':
@@ -801,6 +818,62 @@ export default {
     '按本资料包自己的读法对应：出生时刻太阳的回归黄经，自 0 度白羊座起每 5 度一格；宽度、起点和次序是本资料包的读法，不是任何典籍的原话。',
   'charts.he.withheld': '未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。',
   'charts.he.approx': '出生时间只是大约的，所以以日落起算的日期，或按太阳位置对应的名，可能不准。',
+
+  // 西方时间推算面板（MM.4a，SPEC §12.11）：为所输入的目标推算回归、推运、太阳弧或小限。只有名称和事实，不说任何含义（P2）。
+  'charts.timing.title': '时间推算',
+  'charts.timing.lead':
+    '由出生数据为在此输入的年份或日期推算回归、推运、太阳弧或小限。只在按下“计算”时才算，只显示在本页，不保存、不复制、不导出、不发送。',
+  'charts.timing.technique': '技法',
+  'charts.timing.technique.solar-return': '太阳回归',
+  'charts.timing.technique.lunar-return': '月亮回归',
+  'charts.timing.technique.planetary-return': '行星回归',
+  'charts.timing.technique.secondary-progression': '次限推运',
+  'charts.timing.technique.solar-arc': '太阳弧',
+  'charts.timing.technique.profection': '小限',
+  'charts.timing.body': '天体',
+  'charts.timing.bodyChoose': '选择天体',
+  'charts.timing.bodyRequired': '行星回归需要选择一个天体。',
+  'charts.timing.target': '目标',
+  'charts.timing.targetHint': '填年份（2026）或日期（2026-06-15）。月亮需要日期。没有默认值。',
+  'charts.timing.place': '地点（可选）',
+  'charts.timing.placeHint': '十进制度数，北纬、东经为正。两栏都留空则用出生地。',
+  'charts.timing.lat': '纬度',
+  'charts.timing.lon': '经度',
+  'charts.timing.placePair': '纬度和经度须同时填写，或都不填。',
+  'charts.timing.placeRange': '纬度取 -90 至 90，经度取 -180 至 180。',
+  'charts.timing.pass': '交点序号',
+  'charts.timing.passHint': '1 至 {count}。留空则取最接近目标的那次交点。',
+  'charts.timing.passInvalid': '请填 1 至 {count} 的整数。',
+  'charts.timing.compute': '计算',
+  'charts.timing.working': '正在推算时间盘……',
+  'charts.timing.failed': '无法算出这张时间推算盘。',
+  'charts.timing.done': '已算出：{technique}，目标 {target}。',
+  'charts.timing.reason':
+    '{reason, select, birth_missing {没有记录出生数据。补上出生日期和时间（精确或大约），才能推算。} birth_time_unknown {出生时间未知。补上出生时间（精确或大约）；Seshatlas 从不猜测时间。} longitude_missing {宫位和轴点需要一个地点。出生没有地点：补上带坐标的出生地，或在上面填纬度和经度。} date_out_of_range {日期超出 1000 至 3000 年，或目标早于出生。请检查目标和出生数据。} option_invalid {有一项取值无效：目标应为年份（如 2026）或日期（如 2026-06-15），排盘设置和时间推算设置须指向所用资料包里的行。请检查。} ephemeris_unavailable {这张时间推算盘需要瑞士星历，而本服务器没有运行它。Seshatlas 不用另一种盘冒充同名的盘：请在排盘设置里查看星历状态。} chart_data_invalid {所用的星盘资料包无效。请到“设置 · 资料包”选另一个。} target_required {没有输入目标。请填一个年份或日期：没有默认值。} target_moon {月亮回归需要日期，不能只填年份，因为一年有大约十三次回归。} return_not_found {在所填的日历年内（按出生地时区）没有找到该黄经的交点。搜索范围不扩大到别的年份。} other {这张时间推算盘无法计算。}}',
+  'charts.timing.heading': '{technique}：目标 {target}',
+  'charts.timing.headingMoment': '{technique}：目标 {target}，时刻 {moment}',
+  'charts.timing.placeLine':
+    '地点：纬度 {lat}，经度 {lon}（{source, select, typed {所输入的地点} other {出生地}}）',
+  'charts.timing.bodyLine': '天体：{name}（地心黄经交点）',
+  'charts.timing.passes': '该日历年内的交点',
+  'charts.timing.passLine':
+    '第 {n} 次：{moment}，{direction, select, retrograde {逆行} other {顺行}}{chosen, select, yes {（所选）} other {}}',
+  'charts.timing.yearLength': '年长：{name}',
+  'charts.timing.yearLengthDays': '{name}（{days} 日）',
+  'charts.timing.arc':
+    '弧：{degrees}°（{kind, select, naibod {Naibod：年龄乘以 0.9856473°} other {真弧：推运太阳减本命太阳}}）',
+  'charts.timing.targetMoment': '目标时刻：{moment}',
+  'charts.timing.age': '已满的生日数：{age}',
+  'charts.timing.house': '宫位：{house}',
+  'charts.timing.sign': '星座：{sign}',
+  'charts.timing.ruler': '守护星：{name}',
+  'charts.timing.rulerSet': '守护星体系：{name}',
+  'charts.timing.castAt': '星盘为上述时刻在该地点所起。',
+  'charts.timing.natalMoved': '星盘为本命盘，各天体与轴点的黄经加上该弧；宫头仍为本命宫头。',
+  'charts.timing.natalAsIs': '星盘为本命盘。',
+  'charts.timing.chart': '星盘',
+  'charts.timing.bodies': '本盘的天体',
+  'charts.timing.aspects': '本盘的相位',
 
   // Chart styles (M7.7, ADR-0075): Settings > Charts > Appearance
   'charts.style.title': '外观',

@@ -90,6 +90,9 @@ export const ChartReason = z.enum([
   'chart_data_invalid',
   // hebrew (SPEC §12.10): polar day or night has no sunset; the chart says so and never uses the midnight date instead.
   'sunset_unavailable',
+  // western-timing (SPEC §12.11): no target was typed; no crossing in the searched span.
+  'target_required',
+  'return_not_found',
 ]);
 export type ChartReason = z.infer<typeof ChartReason>;
 
@@ -214,6 +217,74 @@ export const EntityCharts = z.object({
   packs: z.array(ChartPackStatus).optional(),
 });
 export type EntityCharts = z.infer<typeof EntityCharts>;
+
+/** The techniques of the Western timing view (SPEC §12.11) and the bodies a planetary return takes. */
+export const TIMING_TECHNIQUES = [
+  'solar-return',
+  'lunar-return',
+  'planetary-return',
+  'secondary-progression',
+  'solar-arc',
+  'profection',
+] as const;
+export const TIMING_BODIES = [
+  'mercury',
+  'venus',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'pluto',
+] as const;
+
+/**
+ * `GET /api/entities/:id/charts/timing` (SPEC §12.11): one technique for a target the person typed, a year (`2026`) or a
+ * date (`2026-06-15`). There is no default: a missing or empty `target` is the typed state `target_required`, not a 400.
+ * `lat` and `lon` (decimal degrees) name a place other than the birth place; both or neither. `pass` is the number of a
+ * listed crossing of a planetary return (1 = the first of the year). Nothing is saved.
+ */
+export const EntityTimingQuery = z
+  .strictObject({
+    technique: z.enum(TIMING_TECHNIQUES),
+    target: z.string().max(10).optional(),
+    body: z.enum(TIMING_BODIES).optional(),
+    pass: z.coerce.number().int().min(1).max(12).optional(),
+    lat: z.coerce.number().min(-90).max(90).optional(),
+    lon: z.coerce.number().min(-180).max(180).optional(),
+  })
+  .refine((q) => (q.lat === undefined) === (q.lon === undefined), {
+    message: 'lat and lon are given together or not at all',
+    path: ['lat'],
+  });
+export type EntityTimingQuery = z.input<typeof EntityTimingQuery>;
+
+/** The view: computed (payload and Markdown per locale), or the typed reason it cannot be. Never stored, never exported. */
+export const EntityTiming = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('ok'),
+    entity_id: Id,
+    technique: z.enum(TIMING_TECHNIQUES),
+    provider_id: z.literal('western-timing'),
+    provider_version: z.string(),
+    /** `time_known: approximate`: computed, the hour-dependent parts may be wrong. */
+    approximate_time: z.boolean(),
+    payload: JsonObject,
+    /** Markdown per locale (`zh-CN`, `zh-TW`, `en`), each ending with the fixed footer. */
+    rendered_text: z.record(z.string(), z.string()),
+  }),
+  z.object({
+    status: z.literal('not_computable'),
+    entity_id: Id,
+    technique: z.enum(TIMING_TECHNIQUES),
+    /** `ChartError.code` of the core (`TARGET_REQUIRED`, ...). */
+    code: z.string(),
+    reason: ChartReason,
+    /** A fixed English sentence without user text. */
+    message: z.string(),
+  }),
+]);
+export type EntityTiming = z.infer<typeof EntityTiming>;
 
 /** `POST /api/entities/:id/charts/copy`: one chart as Markdown for the clipboard (language fixed, no `auto`). */
 export const EntityChartCopyBody = z.strictObject({

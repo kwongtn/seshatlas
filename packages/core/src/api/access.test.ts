@@ -46,6 +46,7 @@ const EXPECTED = [
   'own    GET /api/entities/:id',
   'own    GET /api/entities/:id/audit',
   'own    GET /api/entities/:id/charts',
+  'own    GET /api/entities/:id/charts/timing',
   'own    GET /api/entities/:id/export',
   'own    GET /api/entities/:id/subject-export',
   'own    GET /api/entities/:id/transfer/related',

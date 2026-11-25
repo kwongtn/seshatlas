@@ -20,6 +20,12 @@ export type Fix = { href: string; label: string };
 export function chartFixes(reason: ChartReason | null, id: string, provider?: string): Fix[] {
   const edit = resolve('/entities/[id]/edit', { id });
   const settingsLink = { href: `${resolve('/settings')}#charts`, label: t('charts.fix.settings') };
+  // The timing view: a missing target and a span without a crossing are fixed in the form, not on another page.
+  if (
+    provider === 'western-timing' &&
+    (reason === 'target_required' || reason === 'return_not_found')
+  )
+    return [];
   if (provider === 'hebrew') {
     const midnight = { href: settingsLink.href, label: t('charts.fix.hebrew.midnight') };
     if (reason === 'birth_time_unknown')
@@ -59,7 +65,19 @@ const iso = (d: { y: number; m: number; d: number }) =>
  * The sentence for a tab that cannot be shown. The Mesoamerican calendars read the date of birth only, so the built-in
  * sentences that ask for a time of day or cite the 1582 gap would be wrong for them: their own say what is needed.
  */
-export function chartReasonText(id: string, reason: ChartReason | null): string {
+export function chartReasonText(
+  id: string,
+  reason: ChartReason | null,
+  technique?: string,
+): string {
+  // The Western timing view (SPEC §12.11): a sentence of its own for each reason it can give (the Moon needs a date, not a year).
+  if (id === 'western-timing')
+    return t('charts.timing.reason', {
+      reason:
+        reason === 'target_required' && technique === 'lunar-return'
+          ? 'target_moon'
+          : (reason ?? 'other'),
+    });
   // The Hebrew date: a sentence of its own where the built-in one would ask for a birth time it may not need, name the Swiss
   // Ephemeris for a Sun position, or cite the 1582 gap; the rest (a bad option, an unknown school, an invalid pack) read right as they are.
   if (id === 'hebrew' && reason !== null && HEBREW_REASONS.includes(reason))

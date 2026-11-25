@@ -88,6 +88,8 @@ export const REASON: Record<ChartErrorCode, ChartReason> = {
   EPHEMERIS_UNAVAILABLE: 'ephemeris_unavailable',
   CHART_DATA_INVALID: 'chart_data_invalid',
   SUNSET_UNAVAILABLE: 'sunset_unavailable',
+  TARGET_REQUIRED: 'target_required',
+  RETURN_NOT_FOUND: 'return_not_found',
 };
 
 type WesternPayloadFacts = {

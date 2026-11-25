@@ -8,6 +8,7 @@
     type ChartSettingsInput,
     type ChartSettingsView,
     DEFAULT_WESTERN_DATA,
+    DEFAULT_WESTERN_TIMING,
     type EphemerisStatus,
     HEBREW_ANGEL_DATING,
     HEBREW_DAY_BEGINS,
@@ -108,6 +109,12 @@
   let heAngelDating = $state<'' | (typeof HEBREW_ANGEL_DATING)[number]>(
     v0.hebrew.angel_dating ?? '',
   );
+  // The Western timing view (SPEC §12.11): a switch (off until on) and the three options that show only while it is on. The rows come
+  // from the pack in use; the solar arc is one of two fixed kinds.
+  let wtOn = $state(v0.western_timing.enabled);
+  let wtArc = $state<'' | 'true' | 'naibod'>(v0.western_timing.solar_arc ?? '');
+  let wtYear = $state(v0.western_timing.progression_year_length ?? '');
+  let wtRulers = $state(v0.western_timing.profection_rulers ?? '');
   let busy = $state(false);
   let error = $state.raw<unknown>(null);
 
@@ -190,6 +197,8 @@
           bodies?: WestBody[];
           lot_sets?: MmRow[];
           sect_rules?: MmRow[];
+          year_lengths?: MmRow[];
+          rulership_sets?: MmRow[];
         }
       | undefined,
   );
@@ -282,6 +291,18 @@
   const sectRules = $derived(wd?.sect_rules);
   const packRows = (rows: readonly MmRow[], current: string) =>
     rowOptions(rows, current, byId, { value: '', label: t('charts.set.packDefaultUnset') });
+  // The timing rows of the pack in use (`data.year_lengths`, `data.rulership_sets`); the built-in rows when the pack data did not load.
+  const asRow = (r: {
+    id: string;
+    names: Readonly<Record<string, string>>;
+    source: string;
+  }): MmRow => ({
+    id: r.id,
+    name: pickName(r.names) ?? r.id,
+    source: r.source,
+  });
+  const yearLengths = $derived(wd?.year_lengths ?? DEFAULT_WESTERN_TIMING.year_lengths.map(asRow));
+  const rulerSets = $derived(wd?.rulership_sets ?? DEFAULT_WESTERN_TIMING.rulerships.map(asRow));
 
   function toggleBody(id: string) {
     extra = extra.includes(id) ? extra.filter((x) => x !== id) : [...extra, id];
@@ -343,6 +364,12 @@
         patterns: patterns || null,
         parallels: parallels || null,
         orbs: overrides,
+      },
+      western_timing: {
+        enabled: wtOn,
+        solar_arc: wtArc || null,
+        progression_year_length: wtYear || null,
+        profection_rulers: wtRulers || null,
       },
       mesoamerican: {
         enabled: mmOn,
@@ -740,6 +767,36 @@
           unset,
           ...HEBREW_ANGEL_DATING.map((v) => mark(v, t(`charts.set.he.${v}`), 'none')),
         ]}
+      />
+    {/if}
+  </fieldset>
+
+  <fieldset class="group">
+    <legend>{t('charts.set.westernTiming')}</legend>
+    <Switch label={t('charts.set.wtEnabled')} hint={t('charts.set.wtEnabledHint')} bind:checked={wtOn} />
+    {#if wtOn}
+      {@render packLine(westPack)}
+      <Select
+        label={t('charts.set.wtSolarArc')}
+        hint={t('charts.set.wtSolarArcHint')}
+        bind:value={wtArc}
+        options={[
+          { value: '', label: t('charts.set.wtUnset') },
+          mark('true', t('charts.set.wt.true'), 'true'),
+          mark('naibod', t('charts.set.wt.naibod'), 'true'),
+        ]}
+      />
+      <Select
+        label={t('charts.set.wtYearLength')}
+        hint={rowHint(yearLengths, wtYear, 'charts.set.wtYearLengthHint', byId)}
+        bind:value={wtYear}
+        options={packRows(yearLengths, wtYear)}
+      />
+      <Select
+        label={t('charts.set.wtRulers')}
+        hint={rowHint(rulerSets, wtRulers, 'charts.set.wtRulersHint', byId)}
+        bind:value={wtRulers}
+        options={packRows(rulerSets, wtRulers)}
       />
     {/if}
   </fieldset>

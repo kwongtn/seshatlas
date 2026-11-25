@@ -4,13 +4,17 @@
 // check (ADR-0042 L3/L4 style: reserved keys, size caps, numeric ranges); `parseWesternData` is what the provider reads.
 // The extra natal blocks (MM.4b: `lots.yaml`, `patterns.yaml`) are separate tables beside these three sections: `WesternData` and its hash
 // do not change, a block's table is read only while its option is on (`parseWesternBlocks`), and the loader's check covers all of them.
+// The timing tables (MM.4a: `rulerships.yaml`, `year-lengths.yaml`) are the same: separate from `WesternData`, read by `parseWesternTiming`
+// for the on-demand `western-timing` view only, and never part of the Western cache key or of the hash of the old data.
 import { type DataProblem, hasForbiddenKey, isObj } from '../methods/iching-data.js';
 import { ChartError } from './chart.js';
+import { ZODIAC_SIGNS, type ZodiacSign } from './moon.js';
 import {
   DEFAULT_WESTERN_DATA,
   DEFAULT_WESTERN_LOTS,
   DEFAULT_WESTERN_PARALLELS,
   DEFAULT_WESTERN_PATTERNS,
+  DEFAULT_WESTERN_TIMING,
 } from './western-defaults.js';
 
 /** Bodies and angles the ephemeris code can place. A pack may rename, reorder or hide them, not add new ones. */
@@ -273,14 +277,17 @@ export function readWesternData(files: Readonly<Record<string, unknown>>): {
   };
 }
 
-/** The loader's check: one line per kind of problem per file (a hostile table must not become 100 000 issues). Covers the three old sections and the table of every extra block. */
+/** The loader's check: one line per kind of problem per file (a hostile table must not become 100 000 issues). Covers the three old sections, the table of every extra block and the two timing tables. */
 export function westernDataProblems(files: Readonly<Record<string, unknown>>): DataProblem[] {
   const seen = new Set<string>();
   const { data, problems } = readWesternData(files);
   // A reserved key refuses the pack before any table is read; otherwise every block's table is checked, on or off.
   const blocks = Object.keys(files).some((f) => hasForbiddenKey(files[f]))
     ? []
-    : BLOCKS.flatMap((name) => readBlock(files, data, name).problems);
+    : [
+        ...BLOCKS.flatMap((name) => readBlock(files, data, name).problems),
+        ...readTiming(files, data).problems,
+      ];
   return [...problems, ...blocks].filter(
     (p) => !seen.has(`${p.file}\0${p.message}`) && seen.add(`${p.file}\0${p.message}`),
   );
@@ -766,3 +773,162 @@ const DEFAULT_BLOCKS: BlockTable = {
   patterns: DEFAULT_WESTERN_PATTERNS,
   parallels: DEFAULT_WESTERN_PARALLELS,
 };
+
+// ---- the Western timing tables (SPEC 12.8 and 12.11, MM.4a) ----
+
+/** A rulership set: the body that rules each of the twelve signs. The value is a planet id of `bodies.yaml` (sun to pluto). */
+export type RulershipSet = {
+  id: string;
+  default: boolean;
+  names: Names;
+  source: string;
+  rulers: Record<ZodiacSign, string>;
+};
+/** A year length for secondary progressions and the Naibod arc: days of the ephemeris for one year of life. */
+export type YearLength = {
+  id: string;
+  default: boolean;
+  names: Names;
+  days: number;
+  source: string;
+};
+export type TimingData = { rulerships: RulershipSet[]; year_lengths: YearLength[] };
+
+const MIN_YEAR_DAYS = 300;
+const MAX_YEAR_DAYS = 400;
+type TimingRead = { table: TimingData; problems: DataProblem[] };
+
+function readTimingTables(files: Readonly<Record<string, unknown>>, data: WesternData): TimingRead {
+  const def = DEFAULT_WESTERN_TIMING;
+  const problems: DataProblem[] = [];
+  const bad = (file: string, what: string) =>
+    problems.push({
+      file,
+      message: `A ${what} is not valid (see the data format in docs/CHART-DATA-PACKS.md).`,
+    });
+  // A ruler is a planet the code can place AND a body of this pack (its name is shown from bodies.yaml).
+  const bodyIds = new Set<string>(data.bodies.map((b) => b.id));
+  const isRuler = (v: unknown): v is string =>
+    typeof v === 'string' &&
+    (WESTERN_PLANET_IDS as readonly string[]).includes(v) &&
+    bodyIds.has(v);
+
+  const sets: RulershipSet[] = [];
+  const r = section(files, 'rulerships');
+  problems.push(...r.problems);
+  for (const [file, x] of r.rows) {
+    const row = isObj(x) ? x : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    const rulers = isObj(row.rulers) ? row.rulers : null;
+    if (
+      !isId(row.id) ||
+      !n ||
+      src === null ||
+      (row.default !== undefined && typeof row.default !== 'boolean') ||
+      !rulers
+    )
+      bad(file, 'rulership set row');
+    else if (
+      Object.keys(rulers).length !== ZODIAC_SIGNS.length ||
+      !ZODIAC_SIGNS.every((sign) => Object.hasOwn(rulers, sign) && isRuler(rulers[sign]))
+    )
+      problems.push({
+        file,
+        message:
+          'A rulership set names a planet of the pack for each of the twelve signs, and no other key.',
+      });
+    else if (sets.some((y) => y.id === row.id))
+      problems.push({ file, message: 'Two rulership sets share an id.' });
+    else
+      sets.push({
+        id: row.id,
+        default: row.default === true,
+        names: n,
+        source: src,
+        rulers: Object.fromEntries(ZODIAC_SIGNS.map((sign) => [sign, rulers[sign]])) as Record<
+          ZodiacSign,
+          string
+        >,
+      });
+  }
+  if (sets.filter((y) => y.default).length > 1)
+    problems.push({
+      file: r.rows[0]?.[0] ?? '',
+      message: 'More than one rulership set is the default.',
+    });
+
+  const lengths: YearLength[] = [];
+  const l = section(files, 'year_lengths');
+  problems.push(...l.problems);
+  for (const [file, x] of l.rows) {
+    const row = isObj(x) ? x : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    if (
+      !isId(row.id) ||
+      !n ||
+      src === null ||
+      (row.default !== undefined && typeof row.default !== 'boolean')
+    )
+      bad(file, 'year length row');
+    else if (
+      typeof row.days !== 'number' ||
+      !Number.isFinite(row.days) ||
+      row.days < MIN_YEAR_DAYS ||
+      row.days > MAX_YEAR_DAYS
+    )
+      problems.push({
+        file,
+        message: `A year length is a number of days from ${MIN_YEAR_DAYS} to ${MAX_YEAR_DAYS}.`,
+      });
+    else if (lengths.some((y) => y.id === row.id))
+      problems.push({ file, message: 'Two year length rows share an id.' });
+    else
+      lengths.push({
+        id: row.id,
+        default: row.default === true,
+        names: n,
+        days: row.days,
+        source: src,
+      });
+  }
+  if (lengths.filter((y) => y.default).length > 1)
+    problems.push({
+      file: l.rows[0]?.[0] ?? '',
+      message: 'More than one year length row is the default.',
+    });
+
+  if (problems.length) return { table: def, problems };
+  return {
+    table: {
+      rulerships: r.rows.length ? sets : def.rulerships,
+      year_lengths: l.rows.length ? lengths : def.year_lengths,
+    },
+    problems,
+  };
+}
+
+const timingMemo = new WeakMap<object, TimingRead>();
+function readTiming(files: Readonly<Record<string, unknown>>, data: WesternData): TimingRead {
+  const hit = timingMemo.get(files);
+  if (hit) return hit;
+  const read = readTimingTables(files, data);
+  timingMemo.set(files, read);
+  return read;
+}
+
+/**
+ * The rulership sets and year lengths of the pack, or the built-in rows when `chartData` is missing or a pack gives neither file
+ * (each table falls back on its own). Throws `CHART_DATA_INVALID` for a table that is not valid or a reserved key anywhere in the pack.
+ * Pick the default row with `rows.find((r) => r.default) ?? rows[0]`, as the orb presets do.
+ */
+export function parseWesternTiming(
+  chartData: Readonly<Record<string, unknown>> | null | undefined,
+): TimingData {
+  if (!chartData) return DEFAULT_WESTERN_TIMING;
+  const { problems, table } = readTiming(chartData, parseWesternData(chartData));
+  if (problems.length)
+    throw new ChartError('CHART_DATA_INVALID', 'The western-astrology pack data is not valid.');
+  return table;
+}

@@ -104,3 +104,13 @@ export function skyOptions(o: ProviderOptions): ProviderOptions {
   const { lots: _l, lot_set: _s, sect_rule: _r, patterns: _p, parallels: _q, ...rest } = o;
   return rest;
 }
+
+/**
+ * The options of the Western timing view (SPEC §12.11): the Western chart's own options and pack data, without the three extra blocks
+ * (the view ignores them), then the three timing options the person set. Only keys the person set are passed, so the pack's default row
+ * decides the others. `enabled` is the switch, not an option.
+ */
+export function timingOptionsFor(app: AppContext, s: ChartSource): ProviderOptions {
+  const { enabled: _on, ...timing } = defined(s.charts?.western_timing);
+  return { ...skyOptions(chartOptionsFor(app, 'western-astrology', s)), ...timing };
+}

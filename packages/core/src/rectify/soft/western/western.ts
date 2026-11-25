@@ -11,6 +11,7 @@
 
 import { getEphemerisBackend, julianDay } from '../../../providers/ephemeris.js';
 import { ENGINE_BODY, engineLongitude } from '../../../providers/ephemeris-astronomy.js';
+import { progressedMs, solarArc, TROPICAL_YEAR_DAYS } from '../../../providers/western-kernel.js';
 import { ASC_MAX_ABS_LAT, ascMc } from '../../angles/index.js';
 import { type InertReason, PredicateError } from '../../predicates/index.js';
 import type {
@@ -36,8 +37,6 @@ type Longitude = (body: Planet, ms: number) => number;
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
-/** A day of a person's life is one day of the ephemeris per tropical year (secondary progressions and the progressed Sun of the arc). */
-const TROPICAL_YEAR_DAYS = 365.2422;
 const ASPECT_DEG = {
   conjunction: 0,
   sextile: 60,
@@ -193,7 +192,7 @@ export function createWesternSoft(): SoftPredicateFn {
     // One step per planet: the span in which it moves no more than the orb's width (2 x orb), so no pass is missed.
     const stepDays = (p: Planet) => (2 * orb) / MAX_SPEED[p];
     // The ephemeris time of the person's life on `ms` (a day for a year).
-    const lifeMs = (ms: number) => natalMs + (ms - natalMs) / TROPICAL_YEAR_DAYS;
+    const lifeMs = (ms: number) => progressedMs(natalMs, ms);
 
     if (t.kind === 'western.transit_to_angle')
       return rule.planets.some((p) =>
@@ -208,7 +207,7 @@ export function createWesternSoft(): SoftPredicateFn {
     // western.solar_arc: the natal planet moved on by the arc the progressed Sun has made.
     const sunAtBirth = src.at('sun', natalMs);
     const arcs = samples(from, to, Math.max(DAY, stepDays('sun') * TROPICAL_YEAR_DAYS * DAY)).map(
-      (ms) => norm360(src.at('sun', lifeMs(ms)) - sunAtBirth),
+      (ms) => solarArc(sunAtBirth, src.at('sun', lifeMs(ms))),
     );
     return rule.planets.some((p) => {
       const natal = src.at(p, natalMs);

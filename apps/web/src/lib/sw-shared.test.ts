@@ -86,6 +86,19 @@ describe('which API answers the service worker keeps', () => {
       expect(isCachedApi(p), p).toBe(true);
   });
 
+  it('never keeps the Western timing view (MM.4a): what is computed on request is not kept offline', () => {
+    expect(isCachedApi('/api/entities/abc/charts/timing')).toBe(false);
+  });
+
+  it('keeps the neighbours of the timing path by name: the entity charts and their copy route are the old rule', () => {
+    for (const p of [
+      '/api/entities/abc/charts',
+      '/api/entities/abc/charts/copy',
+      '/api/entities/abc/charts/timing-old',
+    ])
+      expect(isCachedApi(p), p).toBe(true);
+  });
+
   it('does not touch a path outside /api/', () => {
     expect(isCachedApi('/rectify')).toBe(false);
   });

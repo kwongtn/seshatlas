@@ -90,14 +90,19 @@ describe('western-astrology pack: the extra-block files', () => {
       './bodies.yaml',
       './lots.yaml',
       './patterns.yaml',
+      './rulerships.yaml', // MM.4a (Western timing): the rulership sets and the year lengths
+      './year-lengths.yaml',
     ]);
     expect(readdirSync(dir).sort()).toEqual([
+      'ATTRIBUTION.md',
       'aspects.yaml',
       'bodies.yaml',
       'lots.yaml',
       'method.yaml',
       'orbs.yaml',
       'patterns.yaml',
+      'rulerships.yaml',
+      'year-lengths.yaml',
     ]);
     for (const f of ['lots.yaml', 'patterns.yaml'])
       expect(raw(f), f).not.toMatch(/fixed.?star|sefstars/i);

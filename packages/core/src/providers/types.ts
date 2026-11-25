@@ -1,5 +1,6 @@
 // Context provider contract (SPEC §12.1). Providers are deterministic calculations attached to a
 // reading at save time; they never interpret. Time is always an input, never the clock.
+import type { TIMING_BODIES, TIMING_TECHNIQUES } from '../api/views/context.js';
 import type { JsonObject, Location } from '../domain/common.js';
 import type { EntityBirth } from '../domain/entity.js';
 import { toTraditional } from '../i18n/hant.js';
@@ -87,6 +88,17 @@ export interface ProviderOptions {
   day_begins?: 'midnight' | 'sunset' | undefined;
   /** hebrew: `none` (default) or the pack's convention `quinaries`: one of the 72 names for the Sun's longitude at the birth instant. */
   angel_dating?: 'none' | 'quinaries' | undefined;
+  /** western-timing (SPEC §12.11, an on-demand view): the technique, the target the person typed (a year `YYYY` or a date `YYYY-MM-DD`; no default), the body of a planetary return and the number of a listed crossing (`pass`, 1-based). */
+  technique?: (typeof TIMING_TECHNIQUES)[number] | undefined;
+  target?: string | undefined;
+  body?: (typeof TIMING_BODIES)[number] | undefined;
+  pass?: number | undefined;
+  /** western-timing: a place other than the birth place, decimal degrees. */
+  place?: { lat: number; lon: number } | undefined;
+  /** western-timing: the solar arc (`true`, default, or `naibod`), the id of a year-length row of the pack (default `tropical`) and the id of a rulership set of the pack (default `traditional`). */
+  solar_arc?: 'true' | 'naibod' | undefined;
+  progression_year_length?: string | undefined;
+  profection_rulers?: string | undefined;
 }
 
 // Method syntax (not property functions) keeps `render`/`compute` bivariant, so providers with

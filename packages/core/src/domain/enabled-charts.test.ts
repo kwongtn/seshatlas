@@ -121,7 +121,14 @@ describe('the Mesoamerican settings group', () => {
   });
 
   it('is listed by explicitChartKeys from one constant list of groups, in order', () => {
-    expect(CHART_SETTING_GROUPS).toEqual(['ziwei', 'bazi', 'western', 'mesoamerican', 'hebrew']);
+    expect(CHART_SETTING_GROUPS).toEqual([
+      'ziwei',
+      'bazi',
+      'western',
+      'western_timing',
+      'mesoamerican',
+      'hebrew',
+    ]);
     expect(explicitChartKeys(undefined)).toEqual([]);
     expect(explicitChartKeys({ mesoamerican: { enabled: null, correlation: null } })).toEqual([]);
     expect(

@@ -1,0 +1,14 @@
+# rulerships.yaml: the planet that rules each sign, used by the annual profection (the lord of the year). One set is chosen by
+# the option `profection_rulers` (the set marked `default: true` is used otherwise). `rulers` maps each of the twelve sign ids
+# (aries to pisces) to a planet id from bodies.yaml (sun to pluto). The names are shown as names only; nothing here interprets.
+# Format: ADR-0051 and docs/CHART-DATA-PACKS.md. Personal sets belong in your own method pack with `adapter: western-astrology`.
+rulerships:
+  - id: traditional
+    default: true
+    names: { en: "Traditional rulers (domicile)", zh-CN: "传统守护星", zh-TW: "傳統守護星" }
+    source: "Claudius Ptolemy, Tetrabiblos, tr. J. M. Ashmand (1822; public domain), Book I chapter XX (Ashmand's numbering), 'Houses of the Planets'. The same assignments for Saturn, Jupiter and Mars in William Lilly, Christian Astrology (1647), chapters VIII to X (OCR read; symbols garbled). Facts only: no text is copied."
+    rulers: { aries: mars, taurus: venus, gemini: mercury, cancer: moon, leo: sun, virgo: mercury, libra: venus, scorpio: mars, sagittarius: jupiter, capricorn: saturn, aquarius: saturn, pisces: jupiter }
+  - id: modern
+    names: { en: "Modern rulers (Uranus, Neptune and Pluto added)", zh-CN: "现代守护星", zh-TW: "現代守護星" }
+    source: "The traditional set with Uranus for Aquarius, Neptune for Pisces and Pluto for Scorpio in place of Saturn, Jupiter and Mars, as in 20th-century Western practice (English Wikipedia, 'Astrological sign', modern column, cites Hone 1978 p. 21: not read). Origin not traced; no primary source read. Facts only."
+    rulers: { aries: mars, taurus: venus, gemini: mercury, cancer: moon, leo: sun, virgo: mercury, libra: venus, scorpio: pluto, sagittarius: jupiter, capricorn: saturn, aquarius: uranus, pisces: neptune }

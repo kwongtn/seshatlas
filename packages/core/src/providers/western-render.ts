@@ -458,7 +458,28 @@ function westernSections(p: WesternPayload, locale: string) {
           .map(([k, v]) => `${aspect(k)} ${v}°`)
           .join(', ')}`,
   );
-  return { transit, natal, lots, patterns, parallels, t2n, foot };
+  return {
+    transit,
+    natal,
+    lots,
+    patterns,
+    parallels,
+    t2n,
+    foot,
+    pick,
+    body,
+    sign,
+    approx: t(T.approx),
+  };
+}
+
+/**
+ * What the Western timing render reuses (SPEC §12.11): the tables of the `natal` half without its heading and its "Born" line, the frame
+ * notes, the approximate-time note, and the name helpers of the locale. Nothing of the existing render changes.
+ */
+export function westernChartParts(p: WesternPayload, locale: string) {
+  const { natal, foot, pick, body, sign, approx } = westernSections(p, locale);
+  return { chart: natal.slice(4), foot, pick, body, sign, approx };
 }
 
 export function westernVariables(p: WesternPayload, locale: string): WesternVariables {

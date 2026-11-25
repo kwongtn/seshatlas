@@ -809,6 +809,34 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
   };
 }
 
+/**
+ * A natal chart with every body and angle moved on by `arc` degrees (the solar arc of the Western timing view, SPEC §12.11).
+ * The cusps stay the natal cusps and each moved point's house is its house among them; retrograde, speed and latitude stay the
+ * natal values; the aspects are those among the moved points under the chart's orb preset. `opts` are the chart's own options.
+ */
+export function westernMovedNatal(
+  natal: Extract<WesternNatal, { status: 'ok' }>,
+  arc: number,
+  opts: ProviderOptions,
+): Extract<WesternNatal, { status: 'ok' }> {
+  const data = parseWesternData(opts.chart_data);
+  const lim = limitsOf(data, resolveWesternOptions(opts, data), opts);
+  const cusps = natal.houses.status === 'ok' ? natal.houses.cusps.map((c) => c.longitude) : null;
+  const move = (x: BodyPosition): BodyPosition => {
+    const moved = place(x.body, x.longitude + arc, {
+      retrograde: x.retrograde,
+      ...(x.latitude !== undefined && { latitude: x.latitude }),
+      ...(x.speed !== undefined && { speed: x.speed }),
+    });
+    if (cusps) moved.house = houseOf(moved.longitude, cusps);
+    return moved;
+  };
+  const bodies = natal.bodies.map(move);
+  const angles = natal.angles.map(move);
+  const targets = pts([...bodies, ...angles], data);
+  return { ...natal, bodies, angles, aspects: aspectsAmong(targets, targets, true, lim) };
+}
+
 /** The names the render needs for the blocks that are on (absent keys while they are off). */
 function blockLabels(tables: WesternBlocks, o: WesternOptions) {
   const names = (rows: readonly { id: string; names: Names }[]) =>
@@ -831,7 +859,8 @@ function blockLabels(tables: WesternBlocks, o: WesternOptions) {
 }
 
 const dataHashes = new WeakMap<object, string>();
-const hashOf = (data: object) => {
+/** A short hash of a data table (memoised per object), for the cache keys. */
+export const hashOf = (data: object) => {
   let h = dataHashes.get(data);
   if (!h) {
     h = bytesToHex(sha256(utf8ToBytes(JSON.stringify(data)))).slice(0, 16);

@@ -155,6 +155,8 @@ export async function seedUser(
   await c.ok(
     c.put('/api/settings', {
       ...settings,
+      // the Western timing view is on for both accounts, so its recipe tests the entity guard and not the switch (MM.4a)
+      charts: { ...settings.charts, western_timing: { enabled: true } },
       saved_filters: [
         {
           name: cn('settings', 'saved_filter_name'),

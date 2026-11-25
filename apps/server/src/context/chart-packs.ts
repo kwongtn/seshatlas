@@ -22,6 +22,7 @@ import {
   type ChartAdapter,
   chartPackData,
   westernLotTable,
+  westernTimingTable,
 } from '../packs/chart-choices.js';
 import { type Installed, refOf } from '../packs/registry.js';
 import { methodChoices } from '../readings/method-context.js';
@@ -262,12 +263,34 @@ export function chartChoiceProblems(
         'The sidereal zodiac needs the Swiss Ephemeris, which is not loaded on this server.',
       );
   }
+  // The timing options are rows of the western pack in use (`year-lengths.yaml`, `rulerships.yaml`; the built-in rows with no pack).
+  const t = given.western_timing;
+  if (t?.progression_year_length || t?.profection_rulers) {
+    const table = westernTimingTable(
+      chartPack(app, active, 'western-astrology').row?.loaded ?? null,
+    );
+    if (
+      t.progression_year_length &&
+      !table?.year_lengths.some((x) => x.id === t.progression_year_length)
+    )
+      add(
+        'CHART_YEAR_LENGTH_UNKNOWN',
+        '/western_timing/progression_year_length',
+        'The western pack in use has no year length with that id.',
+      );
+    if (t.profection_rulers && !table?.rulerships.some((x) => x.id === t.profection_rulers))
+      add(
+        'CHART_RULERSHIP_UNKNOWN',
+        '/western_timing/profection_rulers',
+        'The western pack in use has no rulership set with that id.',
+      );
+  }
   return out;
 }
 
 /**
  * The part of `after` that a save changes and that a pack must vouch for: a school, preset, extra bodies, orb overrides,
- * lot set, sect rule or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
+ * lot set, sect rule, year length, rulership set or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
  * A glyph set counts only when it differs (no pack vouches for it, the data directory does).
  */
 export function changedChoices(
@@ -305,6 +328,14 @@ export function changedChoices(
       ...pick('sect_rule'),
       ...pick('zodiac', false),
     };
+  }
+  // the timing rows are vouched for by the western pack too: a changed id, or any set id when that pack changed
+  const tm = after?.western_timing;
+  if (tm) {
+    const pack = moved('western-astrology');
+    for (const k of ['progression_year_length', 'profection_rulers'] as const)
+      if (tm[k] != null && (pack || differs(before?.western_timing?.[k], tm[k])))
+        out.western_timing = { ...out.western_timing, [k]: tm[k] };
   }
   return out;
 }

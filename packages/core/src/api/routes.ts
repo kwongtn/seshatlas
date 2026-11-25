@@ -68,6 +68,8 @@ import {
   EntityChartCopyBody,
   EntityCharts,
   EntityChartsQuery,
+  EntityTiming,
+  EntityTimingQuery,
   ReadingContext,
 } from './views/context.js';
 import {
@@ -881,6 +883,14 @@ export const routes = {
     params: ById,
     query: EntityChartsQuery,
     response: EntityCharts,
+  },
+  'GET /api/entities/:id/charts/timing': {
+    summary:
+      'One Western timing technique (return, progression, solar arc or profection) for a target year or date the person types (no default; a missing target is the typed state target_required). Computed on request and never stored, bundled, copied, exported or sent to an MCP client. Off until charts.western_timing.enabled (then answers like an unknown route). Sensitive; never cached.',
+    ...read,
+    params: ById,
+    query: EntityTimingQuery,
+    response: EntityTiming,
   },
   'POST /api/entities/:id/charts/copy': {
     summary:
