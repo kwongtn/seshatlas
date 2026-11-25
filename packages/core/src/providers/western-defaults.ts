@@ -1,7 +1,7 @@
 // The built-in western-astrology data, the same as packages/packs/methods/western-astrology/*.yaml (a test compares them).
 // Core is browser-safe and cannot read the pack folder, so the provider uses this when no pack data is passed
 // (`opts.chart_data`). Edit the YAML, then copy the change here; `western-data.test.ts` fails until they match.
-import type { WesternData } from './western-data.js';
+import type { LotsData, ParallelsData, PatternsData, WesternData } from './western-data.js';
 
 export const DEFAULT_WESTERN_DATA: WesternData = {
   aspects: [
@@ -441,3 +441,230 @@ export const DEFAULT_WESTERN_DATA: WesternData = {
     },
   ],
 } as WesternData;
+
+// The built-in lots.yaml and patterns.yaml as the reader returns them (a test compares them: edit the YAML, then copy the change here).
+export const DEFAULT_WESTERN_LOTS: LotsData = {
+  source:
+    'Lots: Firmicus Maternus, Mathesis (Kroll and Skutsch Latin) and Ptolemy, Tetrabiblos (Ashmand 1822) and Lilly, Christian Astrology (1647) are public domain. Valens, Anthology (M. Riley draft translation): only the formula is used, and the licence of that translation is unclear.',
+  sect: {
+    default: 'sun-house',
+    source:
+      'Day or night is decided by a rule of this pack, not by a primary text: no source read states it as a rule. Lilly (1647) defines above the earth as houses 12 to 7.',
+    rules: [
+      {
+        id: 'sun-house',
+        names: {
+          en: 'Sun in houses 7 to 12',
+        },
+        source:
+          "This pack's rule: day when the Sun is in houses 7 to 12 of the chart's own houses.",
+      },
+      {
+        id: 'sun-horizon',
+        names: {
+          en: 'Sun above the horizon (Ascendant test)',
+        },
+        source:
+          "This pack's rule: day when the Sun's longitude minus the Ascendant's, mod 360, is at least 180. It differs from sun-house only in a Whole Sign chart.",
+      },
+    ],
+  },
+  lots: [
+    {
+      id: 'fortune',
+      names: {
+        en: 'Lot of Fortune',
+      },
+      plus: 'asc',
+      add: 'moon',
+      subtract: 'sun',
+      reverse_at_night: true,
+      source:
+        'Firmicus Maternus, Mathesis IV.17 (Kroll and Skutsch Latin, public domain): by day from the Sun to the Moon, by night from the Moon to the Sun, counted from the horoscope.',
+    },
+    {
+      id: 'fortune-fixed',
+      names: {
+        en: 'Lot of Fortune (same formula by day and night)',
+      },
+      plus: 'asc',
+      add: 'moon',
+      subtract: 'sun',
+      reverse_at_night: false,
+      source:
+        'Ptolemy, Tetrabiblos ch. XIII (Ashmand 1822, public domain): the same arcs in all cases, both by night and day. Lilly, Christian Astrology (1647) pp. 143-144 (public domain) says some have used the reversal and gives the Ptolemaic way as the consensus of his day.',
+    },
+    {
+      id: 'spirit',
+      names: {
+        en: 'Lot of Spirit',
+      },
+      plus: 'asc',
+      add: 'sun',
+      subtract: 'moon',
+      reverse_at_night: true,
+      source:
+        'Valens, Anthology II.22 (formula only; the licence of the Riley draft translation is unclear and none of its text is used): by day from the Moon to the Sun, by night from the Sun to the Moon. Firmicus IV.18 as printed gives the arcs of Fortune and is not used.',
+    },
+  ],
+  lot_sets: [
+    {
+      id: 'reversed',
+      names: {
+        en: 'Reversed at night (Firmicus, Valens)',
+      },
+      default: true,
+      lots: ['fortune', 'spirit'],
+      source: "This pack's grouping of the lots above: the schools that reverse the arcs by night.",
+    },
+    {
+      id: 'ptolemy-lilly',
+      names: {
+        en: 'Ptolemy and Lilly',
+      },
+      default: false,
+      lots: ['fortune-fixed'],
+      source:
+        "This pack's grouping of the lot above: the school that does not reverse the arcs by night.",
+    },
+  ],
+};
+export const DEFAULT_WESTERN_PATTERNS: PatternsData = {
+  source:
+    "These are this pack's definitions, given as geometry. No textbook was read: the geometry follows common definitions found in secondary sources (web articles), and no threshold rests on two sources. The parallels orb rests on secondary sources only. The obliquity is the IAU 2006 mean obliquity (Hilton et al. 2006; coefficients as in ERFA obl06).",
+  patterns: [
+    {
+      id: 'grand-trine',
+      names: {
+        en: 'grand trine',
+      },
+      nodes: ['a', 'b', 'c'],
+      edges: [
+        ['a', 'b', 'trine'],
+        ['b', 'c', 'trine'],
+        ['a', 'c', 'trine'],
+      ],
+      suppresses: [],
+      source:
+        'Definition of this pack: three bodies, every pair in trine. Secondary sources; no same-element rule.',
+    },
+    {
+      id: 't-square',
+      names: {
+        en: 'T-square',
+      },
+      nodes: ['a', 'b', 'c'],
+      edges: [
+        ['a', 'b', 'opposition'],
+        ['a', 'c', 'square'],
+        ['b', 'c', 'square'],
+      ],
+      suppresses: [],
+      source:
+        'Definition of this pack: two bodies in opposition and a third in square to both. Secondary sources; no same-modality rule.',
+    },
+    {
+      id: 'grand-cross',
+      names: {
+        en: 'grand cross',
+      },
+      nodes: ['a', 'b', 'c', 'd'],
+      edges: [
+        ['a', 'b', 'square'],
+        ['b', 'c', 'square'],
+        ['c', 'd', 'square'],
+        ['d', 'a', 'square'],
+        ['a', 'c', 'opposition'],
+        ['b', 'd', 'opposition'],
+      ],
+      suppresses: ['t-square'],
+      source:
+        'Definition of this pack: four bodies, two oppositions and four squares. Secondary sources (a web article that cites none); no same-modality rule.',
+    },
+    {
+      id: 'yod',
+      names: {
+        en: 'yod',
+      },
+      nodes: ['a', 'b', 'c'],
+      edges: [
+        ['a', 'b', 'sextile'],
+        ['a', 'c', 'quincunx'],
+        ['b', 'c', 'quincunx'],
+      ],
+      suppresses: [],
+      source:
+        'Definition of this pack: two bodies in sextile and a third in quincunx to both. A secondary source only; the quincunx is a minor aspect, so the yod is searched only while minor aspects are in use.',
+    },
+    {
+      id: 'kite',
+      names: {
+        en: 'kite',
+      },
+      nodes: ['a', 'b', 'c', 'd'],
+      edges: [
+        ['a', 'b', 'trine'],
+        ['b', 'c', 'trine'],
+        ['a', 'c', 'trine'],
+        ['d', 'a', 'opposition'],
+        ['d', 'b', 'sextile'],
+        ['d', 'c', 'sextile'],
+      ],
+      suppresses: ['grand-trine'],
+      source:
+        'Definition of this pack: a grand trine and a fourth body opposite one of its three bodies and in sextile to the other two. Web sources only; some definitions stop at the opposition.',
+    },
+    {
+      id: 'mystic-rectangle',
+      names: {
+        en: 'mystic rectangle',
+      },
+      nodes: ['a', 'b', 'c', 'd'],
+      edges: [
+        ['a', 'b', 'sextile'],
+        ['b', 'c', 'trine'],
+        ['c', 'd', 'sextile'],
+        ['d', 'a', 'trine'],
+        ['a', 'c', 'opposition'],
+        ['b', 'd', 'opposition'],
+      ],
+      suppresses: [],
+      source:
+        'Definition of this pack: four bodies, two oppositions, two sextiles and two trines. Web sources only.',
+    },
+  ],
+  clusters: [
+    {
+      id: 'stellium',
+      names: {
+        en: 'stellium',
+      },
+      by: 'sign',
+      min_bodies: 3,
+      source:
+        'Definition of this pack: three or more bodies in one sign. No textbook was read; some authors use a span of 8 to 10 degrees instead, which makes two groups overlap, so this pack counts by sign.',
+    },
+  ],
+  include_angles: false,
+};
+export const DEFAULT_WESTERN_PARALLELS: ParallelsData = {
+  source:
+    'The orb of 1 degree rests on secondary sources only (two web articles); no textbook was read. A parallel is equal declination on the same side of the equator, a contraparallel equal magnitude on opposite sides. The out-of-bounds boundary is the mean obliquity of date (IAU 2006, ERFA obl06); the Sun is left out of that test.',
+  orb: 1,
+  bodies: [
+    'sun',
+    'moon',
+    'mercury',
+    'venus',
+    'mars',
+    'jupiter',
+    'saturn',
+    'uranus',
+    'neptune',
+    'pluto',
+  ],
+  out_of_bounds: {
+    boundary: 'mean-obliquity',
+    exclude: ['sun'],
+  },
+};

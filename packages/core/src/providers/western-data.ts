@@ -2,9 +2,16 @@
 // list, the orb presets and the set of bodies the chart shows are data, so a person can swap them (ADR-0045); house
 // systems and zodiac types are library features and stay code. `westernDataProblems` is the loader's hostile-input
 // check (ADR-0042 L3/L4 style: reserved keys, size caps, numeric ranges); `parseWesternData` is what the provider reads.
+// The extra natal blocks (MM.4b: `lots.yaml`, `patterns.yaml`) are separate tables beside these three sections: `WesternData` and its hash
+// do not change, a block's table is read only while its option is on (`parseWesternBlocks`), and the loader's check covers all of them.
 import { type DataProblem, hasForbiddenKey, isObj } from '../methods/iching-data.js';
 import { ChartError } from './chart.js';
-import { DEFAULT_WESTERN_DATA } from './western-defaults.js';
+import {
+  DEFAULT_WESTERN_DATA,
+  DEFAULT_WESTERN_LOTS,
+  DEFAULT_WESTERN_PARALLELS,
+  DEFAULT_WESTERN_PATTERNS,
+} from './western-defaults.js';
 
 /** Bodies and angles the ephemeris code can place. A pack may rename, reorder or hide them, not add new ones. */
 export const WESTERN_PLANET_IDS = [
@@ -266,10 +273,15 @@ export function readWesternData(files: Readonly<Record<string, unknown>>): {
   };
 }
 
-/** The loader's check: one line per kind of problem per file (a hostile table must not become 100 000 issues). */
+/** The loader's check: one line per kind of problem per file (a hostile table must not become 100 000 issues). Covers the three old sections and the table of every extra block. */
 export function westernDataProblems(files: Readonly<Record<string, unknown>>): DataProblem[] {
   const seen = new Set<string>();
-  return readWesternData(files).problems.filter(
+  const { data, problems } = readWesternData(files);
+  // A reserved key refuses the pack before any table is read; otherwise every block's table is checked, on or off.
+  const blocks = Object.keys(files).some((f) => hasForbiddenKey(files[f]))
+    ? []
+    : BLOCKS.flatMap((name) => readBlock(files, data, name).problems);
+  return [...problems, ...blocks].filter(
     (p) => !seen.has(`${p.file}\0${p.message}`) && seen.add(`${p.file}\0${p.message}`),
   );
 }
@@ -287,3 +299,470 @@ export function parseWesternData(files?: Readonly<Record<string, unknown>> | nul
   parsed.set(files, data);
   return data;
 }
+
+// ---- the extra natal blocks (SPEC 12.4 and 12.8, MM.4b) ----
+
+/** The day-or-night rules the code can decide; a pack declares them (names, a source note) and cannot add one. */
+export const SECT_RULE_IDS = ['sun-house', 'sun-horizon'] as const;
+export type SectRuleId = (typeof SECT_RULE_IDS)[number];
+/** The three blocks, in the order they appear in the payload and in the cache key. */
+export const BLOCKS = ['lots', 'patterns', 'parallels'] as const;
+export type BlockName = (typeof BLOCKS)[number];
+
+export interface SectRule {
+  id: SectRuleId;
+  names: Names;
+  source: string;
+}
+/** A lot: `longitude = plus + add - subtract` (arcs in the order of the signs, mod 360); by night `add` and `subtract` swap when `reverse_at_night`. An operand is a body or angle id of bodies.yaml, or a lot listed earlier. */
+export interface LotRow {
+  id: string;
+  names: Names;
+  plus: string;
+  add: string;
+  subtract: string;
+  reverse_at_night: boolean;
+  source: string;
+}
+export interface LotSet {
+  id: string;
+  names: Names;
+  default: boolean;
+  lots: readonly string[];
+  source: string;
+}
+export interface LotsData {
+  /** The pack's note for the file that holds the lots. */
+  source: string;
+  sect: { default: SectRuleId; source: string; rules: readonly SectRule[] };
+  lots: readonly LotRow[];
+  lot_sets: readonly LotSet[];
+}
+
+export interface PatternRow {
+  id: string;
+  names: Names;
+  /** Interchangeable member slots (3 to 5), named by the pack. */
+  nodes: readonly string[];
+  /** The aspect between two slots, as `[slot, slot, aspect id]`. */
+  edges: readonly (readonly [string, string, string])[];
+  /** Smaller patterns (fewer nodes) that lie wholly inside this one are hidden. */
+  suppresses: readonly string[];
+  source: string;
+}
+export interface ClusterRow {
+  id: string;
+  names: Names;
+  by: 'sign';
+  min_bodies: number;
+  source: string;
+}
+export interface PatternsData {
+  source: string;
+  patterns: readonly PatternRow[];
+  clusters: readonly ClusterRow[];
+  /** Whether the Ascendant, the Midheaven and the Vertex may be members. */
+  include_angles: boolean;
+}
+export interface ParallelsData {
+  source: string;
+  /** Degrees, inclusive, rounded to 0.01 like the aspect orbs. */
+  orb: number;
+  bodies: readonly string[];
+  out_of_bounds: { boundary: 'mean-obliquity'; exclude: readonly string[] };
+}
+export interface WesternBlocks {
+  lots?: LotsData;
+  patterns?: PatternsData;
+  parallels?: ParallelsData;
+}
+type BlockTable = { lots: LotsData; patterns: PatternsData; parallels: ParallelsData };
+
+const MAX_SOURCE = 600;
+const MAX_NODES = 5;
+const NO_CONTROL = /^[^\p{C}\p{Zl}\p{Zp}]*$/u;
+/** A note: one line of at most 600 characters, no control character; missing is empty. Null = not valid. */
+const note = (v: unknown): string | null =>
+  v === undefined
+    ? ''
+    : typeof v === 'string' && v.length <= MAX_SOURCE && NO_CONTROL.test(v)
+      ? v
+      : null;
+const idList = (v: unknown, max: number): string[] | null =>
+  Array.isArray(v) && v.length <= max && v.every(isId) ? (v as string[]) : null;
+
+type BlockRead<T> = { table: T; problems: DataProblem[] };
+
+/** The top-level `key` of the files that hold it, in file order; a key given by two files is one problem. */
+function single(
+  files: Readonly<Record<string, unknown>>,
+  key: string,
+  problems: DataProblem[],
+): [string, unknown] | null {
+  const hits = Object.keys(files)
+    .sort()
+    .flatMap((f) => {
+      const doc = files[f];
+      return isObj(doc) && doc[key] !== undefined ? [[f, doc[key]] as [string, unknown]] : [];
+    });
+  if (hits.length > 1)
+    problems.push({
+      file: hits[1]?.[0] ?? '',
+      message: `\`${key}\` is given by more than one file.`,
+    });
+  return hits[0] ?? null;
+}
+/** The note of the first file that holds `key` (the table's own source line). */
+function noteOf(files: Readonly<Record<string, unknown>>, key: string): string {
+  for (const f of Object.keys(files).sort()) {
+    const doc = files[f];
+    if (isObj(doc) && doc[key] !== undefined) return note(doc.source) ?? '';
+  }
+  return '';
+}
+
+function readSect(v: unknown): LotsData['sect'] | null {
+  if (
+    !isObj(v) ||
+    !Array.isArray(v.rules) ||
+    v.rules.length === 0 ||
+    v.rules.length > SECT_RULE_IDS.length
+  )
+    return null;
+  const rules: SectRule[] = [];
+  for (const r of v.rules) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    if (!(SECT_RULE_IDS as readonly unknown[]).includes(row.id) || !n || src === null) return null;
+    if (rules.some((x) => x.id === row.id)) return null;
+    rules.push({ id: row.id as SectRuleId, names: n, source: src });
+  }
+  const src = note(v.source);
+  if (src === null || !rules.some((x) => x.id === v.default)) return null;
+  return { default: v.default as SectRuleId, source: src, rules };
+}
+
+function readLots(
+  files: Readonly<Record<string, unknown>>,
+  data: WesternData,
+): BlockRead<LotsData> {
+  const def = DEFAULT_WESTERN_LOTS;
+  const problems: DataProblem[] = [];
+  const bad = (file: string, what: string) =>
+    problems.push({
+      file,
+      message: `A ${what} is not valid (see the data format in docs/CHART-DATA-PACKS.md).`,
+    });
+  const bodyIds = new Set<string>(data.bodies.map((b) => b.id));
+
+  const sectHit = single(files, 'sect', problems);
+  let sect = def.sect;
+  if (sectHit) {
+    const s = readSect(sectHit[1]);
+    if (s) sect = s;
+    else bad(sectHit[0], 'sect table');
+  }
+
+  const lots: LotRow[] = [];
+  const l = section(files, 'lots');
+  problems.push(...l.problems);
+  for (const [file, r] of l.rows) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    if (!isId(row.id) || !n || src === null || typeof row.reverse_at_night !== 'boolean')
+      bad(file, 'lot row');
+    else if (bodyIds.has(row.id) || lots.some((x) => x.id === row.id))
+      problems.push({ file, message: 'Two lot rows share an id, or a lot has the id of a body.' });
+    else if (
+      ![row.plus, row.add, row.subtract].every(
+        (op) => isId(op) && (bodyIds.has(op) || lots.some((x) => x.id === op)),
+      )
+    )
+      problems.push({
+        file,
+        message: 'A lot operand is not a body of the pack or a lot listed earlier.',
+      });
+    else
+      lots.push({
+        id: row.id,
+        names: n,
+        plus: row.plus as string,
+        add: row.add as string,
+        subtract: row.subtract as string,
+        reverse_at_night: row.reverse_at_night,
+        source: src,
+      });
+  }
+  const lotList: readonly LotRow[] = l.rows.length ? lots : def.lots;
+  const lotIds = new Set(lotList.map((x) => x.id));
+
+  const sets: LotSet[] = [];
+  const s = section(files, 'lot_sets');
+  problems.push(...s.problems);
+  for (const [file, r] of s.rows) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    const list = idList(row.lots, MAX_ROWS);
+    if (
+      !isId(row.id) ||
+      !n ||
+      src === null ||
+      !list ||
+      list.length === 0 ||
+      (row.default !== undefined && typeof row.default !== 'boolean')
+    )
+      bad(file, 'lot set row');
+    else if (sets.some((x) => x.id === row.id))
+      problems.push({ file, message: 'Two lot sets share an id.' });
+    else
+      sets.push({ id: row.id, names: n, default: row.default === true, lots: list, source: src });
+  }
+  const setList: readonly LotSet[] = s.rows.length ? sets : def.lot_sets;
+  // The cross-checks wait for the rows: a row that was refused would otherwise be reported again as a name nobody holds.
+  if (!problems.length) {
+    if (setList.some((x) => !x.lots.every((id) => lotIds.has(id))))
+      problems.push({
+        file: s.rows[0]?.[0] ?? l.rows[0]?.[0] ?? '',
+        message: 'A lot set names a lot the pack does not hold.',
+      });
+    if (setList.filter((x) => x.default).length > 1)
+      problems.push({
+        file: s.rows[0]?.[0] ?? '',
+        message: 'More than one lot set is the default.',
+      });
+  }
+
+  if (problems.length) return { table: def, problems };
+  return {
+    table: {
+      source: l.rows.length ? noteOf(files, 'lots') : def.source,
+      sect,
+      lots: lotList,
+      lot_sets: setList,
+    },
+    problems,
+  };
+}
+
+function readPatterns(
+  files: Readonly<Record<string, unknown>>,
+  data: WesternData,
+): BlockRead<PatternsData> {
+  const def = DEFAULT_WESTERN_PATTERNS;
+  const problems: DataProblem[] = [];
+  const bad = (file: string, what: string) =>
+    problems.push({
+      file,
+      message: `A ${what} is not valid (see the data format in docs/CHART-DATA-PACKS.md).`,
+    });
+  const aspectIds = new Set<string>(data.aspects.map((a) => a.id));
+
+  const patterns: PatternRow[] = [];
+  const p = section(files, 'patterns');
+  problems.push(...p.problems);
+  for (const [file, r] of p.rows) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    const nodes = idList(row.nodes, MAX_NODES);
+    const suppresses = row.suppresses === undefined ? [] : idList(row.suppresses, MAX_ROWS);
+    const edges =
+      Array.isArray(row.edges) && row.edges.length <= (MAX_NODES * (MAX_NODES - 1)) / 2
+        ? row.edges
+        : null;
+    if (
+      !isId(row.id) ||
+      !n ||
+      src === null ||
+      !nodes ||
+      nodes.length < 3 ||
+      new Set(nodes).size !== nodes.length ||
+      !suppresses ||
+      !edges ||
+      !edges.every(
+        (e) => Array.isArray(e) && e.length === 3 && e.every((x) => typeof x === 'string'),
+      )
+    ) {
+      bad(file, 'pattern row');
+      continue;
+    }
+    const es = edges as [string, string, string][];
+    const pairs = new Set(es.map(([a, b]) => [a, b].sort().join('\0')));
+    if (
+      es.some(
+        ([a, b, asp]) => a === b || !nodes.includes(a) || !nodes.includes(b) || !aspectIds.has(asp),
+      ) ||
+      pairs.size !== es.length ||
+      !nodes.every((x) => es.some(([a, b]) => a === x || b === x))
+    )
+      problems.push({
+        file,
+        message:
+          'A pattern edge joins two of its own members by an aspect the pack holds, once, and every member has one.',
+      });
+    else if (patterns.some((x) => x.id === row.id))
+      problems.push({ file, message: 'Two patterns share an id.' });
+    else patterns.push({ id: row.id, names: n, nodes, edges: es, suppresses, source: src });
+  }
+  const clusters: ClusterRow[] = [];
+  const c = section(files, 'clusters');
+  problems.push(...c.problems);
+  for (const [file, r] of c.rows) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    if (
+      !isId(row.id) ||
+      !n ||
+      src === null ||
+      row.by !== 'sign' ||
+      !Number.isInteger(row.min_bodies) ||
+      (row.min_bodies as number) < 2 ||
+      (row.min_bodies as number) > 20
+    )
+      bad(file, 'cluster row');
+    else
+      clusters.push({
+        id: row.id,
+        names: n,
+        by: 'sign',
+        min_bodies: row.min_bodies as number,
+        source: src,
+      });
+  }
+  const patternList: readonly PatternRow[] = p.rows.length ? patterns : def.patterns;
+  const clusterList: readonly ClusterRow[] = c.rows.length ? clusters : def.clusters;
+  const ids = [...patternList, ...clusterList].map((x) => x.id);
+  // As for the lots, the cross-checks wait for the rows.
+  if (!problems.length) {
+    if (new Set(ids).size !== ids.length)
+      problems.push({
+        file: p.rows[0]?.[0] ?? c.rows[0]?.[0] ?? '',
+        message: 'A pattern or cluster id is used twice.',
+      });
+    for (const row of patternList)
+      for (const id of row.suppresses) {
+        const inner = patternList.find((x) => x.id === id);
+        // A smaller pattern only: this also rules out a circle of patterns that hide each other.
+        if (!inner || inner.nodes.length >= row.nodes.length)
+          problems.push({
+            file: p.rows[0]?.[0] ?? '',
+            message: 'A pattern hides only a smaller pattern of the pack (fewer members).',
+          });
+      }
+  }
+
+  const angles = single(files, 'include_angles', problems);
+  if (angles && typeof angles[1] !== 'boolean') bad(angles[0], '`include_angles` value');
+
+  if (problems.length) return { table: def, problems };
+  return {
+    table: {
+      source: p.rows.length ? noteOf(files, 'patterns') : def.source,
+      patterns: patternList,
+      clusters: clusterList,
+      include_angles: angles ? (angles[1] as boolean) : def.include_angles,
+    },
+    problems,
+  };
+}
+
+function readParallels(
+  files: Readonly<Record<string, unknown>>,
+  data: WesternData,
+): BlockRead<ParallelsData> {
+  const def = DEFAULT_WESTERN_PARALLELS;
+  const problems: DataProblem[] = [];
+  const hit = single(files, 'parallels', problems);
+  if (!hit) return { table: def, problems };
+  const [file, v] = hit;
+  const row = isObj(v) ? v : {};
+  const src = note(row.source);
+  const bodies = idList(row.bodies, MAX_ROWS);
+  const oob =
+    row.out_of_bounds === undefined
+      ? { boundary: 'mean-obliquity', exclude: [] }
+      : row.out_of_bounds;
+  const exclude = isObj(oob) ? idList(oob.exclude ?? [], MAX_ROWS) : null;
+  const known = (id: string) => data.bodies.some((b) => b.id === id);
+  if (
+    src === null ||
+    !orb(row.orb) ||
+    !bodies ||
+    bodies.length === 0 ||
+    new Set(bodies).size !== bodies.length ||
+    !isObj(oob) ||
+    oob.boundary !== 'mean-obliquity' ||
+    !exclude
+  )
+    problems.push({
+      file,
+      message:
+        'A `parallels` table is not valid (see the data format in docs/CHART-DATA-PACKS.md).',
+    });
+  else if (
+    !bodies.every((id) => data.bodies.some((b) => b.id === id && b.group !== 'angle')) ||
+    !exclude.every(known)
+  )
+    problems.push({
+      file,
+      message: '`parallels` names a body that bodies.yaml lacks, or an angle.',
+    });
+  if (problems.length) return { table: def, problems };
+  return {
+    table: {
+      source: src ?? '',
+      orb: row.orb as number,
+      bodies: bodies ?? [],
+      out_of_bounds: { boundary: 'mean-obliquity', exclude: exclude ?? [] },
+    },
+    problems,
+  };
+}
+
+const blockMemo = new WeakMap<object, Map<BlockName, BlockRead<BlockTable[BlockName]>>>();
+/** A block's table of a pack, read once per pack (the data of the old three sections decides the ids it may name). */
+function readBlock<N extends BlockName>(
+  files: Readonly<Record<string, unknown>>,
+  data: WesternData,
+  name: N,
+): BlockRead<BlockTable[N]> {
+  const byName = blockMemo.get(files) ?? new Map();
+  blockMemo.set(files, byName);
+  const hit = byName.get(name);
+  if (hit) return hit as BlockRead<BlockTable[N]>;
+  const read = (name === 'lots' ? readLots : name === 'patterns' ? readPatterns : readParallels)(
+    files,
+    data,
+  );
+  byName.set(name, read);
+  return read as BlockRead<BlockTable[N]>;
+}
+
+/**
+ * The tables of the blocks that are ON (`on.lots === true`, ...), from the pack or the built-in data; a block that is off is not read,
+ * so a bad table cannot fail a chart that does not use it. A table that is not valid throws `CHART_DATA_INVALID`.
+ */
+export function parseWesternBlocks(
+  files: Readonly<Record<string, unknown>> | null | undefined,
+  data: WesternData,
+  on: { lots?: unknown; patterns?: unknown; parallels?: unknown },
+): WesternBlocks {
+  const out: WesternBlocks = {};
+  for (const name of BLOCKS) {
+    if (on[name] !== true) continue;
+    const r = files ? readBlock(files, data, name) : null;
+    if (r?.problems.length)
+      throw new ChartError('CHART_DATA_INVALID', 'The western-astrology pack data is not valid.');
+    (out as Record<string, unknown>)[name] = r ? r.table : DEFAULT_BLOCKS[name];
+  }
+  return out;
+}
+const DEFAULT_BLOCKS: BlockTable = {
+  lots: DEFAULT_WESTERN_LOTS,
+  patterns: DEFAULT_WESTERN_PATTERNS,
+  parallels: DEFAULT_WESTERN_PARALLELS,
+};

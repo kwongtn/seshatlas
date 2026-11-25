@@ -14,7 +14,12 @@ import {
   type WesternData,
 } from '@seshatlas/core';
 import type { AppContext } from '../context.js';
-import { CHART_ADAPTERS, type ChartAdapter, chartPackData } from '../packs/chart-choices.js';
+import {
+  CHART_ADAPTERS,
+  type ChartAdapter,
+  chartPackData,
+  westernLotTable,
+} from '../packs/chart-choices.js';
 import { type Installed, refOf } from '../packs/registry.js';
 import { methodChoices } from '../readings/method-context.js';
 import type { ChartId } from './charts.js';
@@ -214,6 +219,23 @@ export function chartChoiceProblems(
         '/western/extra_bodies',
         'The western pack in use lists no such body.',
       );
+    // The lot set and the sect rule are rows of the pack's `lots.yaml`; a null clears a key: nothing to check.
+    const lots =
+      w.lot_set || w.sect_rule
+        ? westernLotTable(chartPack(app, active, 'western-astrology').row?.loaded ?? null)
+        : null;
+    if (w.lot_set && !lots?.lot_sets.some((x) => x.id === w.lot_set))
+      add(
+        'CHART_LOT_SET_UNKNOWN',
+        '/western/lot_set',
+        'The western pack in use has no lot set with that id.',
+      );
+    if (w.sect_rule && !lots?.sect.rules.some((x) => x.id === w.sect_rule))
+      add(
+        'CHART_SECT_UNKNOWN',
+        '/western/sect_rule',
+        'The western pack in use has no sect rule with that id.',
+      );
     const orbIds = Object.entries(w.orbs ?? {})
       .filter(([, v]) => v !== null)
       .map(([k]) => k);
@@ -231,8 +253,8 @@ export function chartChoiceProblems(
 }
 
 /**
- * The part of `after` that a save changes and that a pack must vouch for: a school, preset, extra bodies, orb overrides
- * or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
+ * The part of `after` that a save changes and that a pack must vouch for: a school, preset, extra bodies, orb overrides,
+ * lot set, sect rule or the sidereal zodiac whose value differs from `before`, or any of them when the pack of that adapter changed.
  */
 export function changedChoices(
   before: ChartSettingsInput | undefined,
@@ -261,6 +283,8 @@ export function changedChoices(
       ...pick('orb_preset'),
       ...pick('extra_bodies'),
       ...pick('orbs'),
+      ...pick('lot_set'),
+      ...pick('sect_rule'),
       ...pick('zodiac', false),
     };
   }

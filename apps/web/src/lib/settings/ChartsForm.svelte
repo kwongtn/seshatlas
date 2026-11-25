@@ -79,6 +79,12 @@
   let extra = $state<string[]>([...v0.western.extra_bodies]);
   let orbPreset = $state(v0.western.orb_preset ?? '');
   let minor = $state(v0.western.minor_aspects);
+  // The extra natal blocks (SPEC §12.4): off unless set, so a switch turned off sends null and the key is absent again.
+  let lots = $state(v0.western.lots === true);
+  let lotSet = $state(v0.western.lot_set ?? '');
+  let sectRule = $state(v0.western.sect_rule ?? '');
+  let patterns = $state(v0.western.patterns === true);
+  let parallels = $state(v0.western.parallels === true);
   let orbs = $state<Record<string, number | string | null>>({ ...v0.western.orbs });
   let orbErrors = $state<Record<string, string>>({});
   // The Mesoamerican calendars (SPEC §12.9): a switch (off until on) and the options that show only while it is on.
@@ -177,6 +183,8 @@
           default_preset?: string | null;
           aspects?: WestAspect[];
           bodies?: WestBody[];
+          lot_sets?: MmRow[];
+          sect_rules?: MmRow[];
         }
       | undefined,
   );
@@ -215,9 +223,14 @@
   const mmCorrelations = $derived(mmRows?.correlations);
   const mmAlignments = $derived(mmRows?.aztec_alignments);
   /** A select over rows: "Not set", each row (value `keyOf`), and a saved value the pack in use no longer has (kept, named, clearable). */
-  function rowOptions(rows: readonly MmRow[], current: string, keyOf: (r: MmRow) => string) {
+  function rowOptions(
+    rows: readonly MmRow[],
+    current: string,
+    keyOf: (r: MmRow) => string,
+    none: { value: ''; label: string } = unset,
+  ) {
     return [
-      unset,
+      none,
       ...rows.map((r) => ({ value: keyOf(r), label: r.name || keyOf(r) })),
       ...(current && !rows.some((r) => keyOf(r) === current)
         ? [{ value: current, label: t('charts.set.schoolGone', { id: current }) }]
@@ -237,6 +250,11 @@
   }
   const byJdn = (r: MmRow) => String(r.jdn ?? r.id);
   const byId = (r: MmRow) => r.id;
+  // The lot sets and the day-or-night rules of the western pack in use (`data.lot_sets`, `data.sect_rules`); a pack without them hides the choice.
+  const lotSets = $derived(wd?.lot_sets);
+  const sectRules = $derived(wd?.sect_rules);
+  const packRows = (rows: readonly MmRow[], current: string) =>
+    rowOptions(rows, current, byId, { value: '', label: t('charts.set.packDefaultUnset') });
 
   function toggleBody(id: string) {
     extra = extra.includes(id) ? extra.filter((x) => x !== id) : [...extra, id];
@@ -291,6 +309,12 @@
         extra_bodies: extra,
         orb_preset: orbPreset || null,
         minor_aspects: minor,
+        lots: lots || null,
+        // The lot set and the day-or-night rule count only while the lots are on; off, they are cleared with the switch.
+        lot_set: lots ? lotSet || null : null,
+        sect_rule: lots ? sectRule || null : null,
+        patterns: patterns || null,
+        parallels: parallels || null,
         orbs: overrides,
       },
       mesoamerican: {
@@ -587,6 +611,27 @@
         />
       {/each}
     </div>
+    <Switch label={t('charts.set.lots')} hint={t('charts.set.lotsHint')} bind:checked={lots} />
+    {#if lots}
+      {#if lotSets}
+        <Select
+          label={t('charts.set.lotSet')}
+          hint={rowHint(lotSets, lotSet, 'charts.set.lotSetHint', byId)}
+          bind:value={lotSet}
+          options={packRows(lotSets, lotSet)}
+        />
+      {/if}
+      {#if sectRules}
+        <Select
+          label={t('charts.set.sectRule')}
+          hint={rowHint(sectRules, sectRule, 'charts.set.sectRuleHint', byId)}
+          bind:value={sectRule}
+          options={packRows(sectRules, sectRule)}
+        />
+      {/if}
+    {/if}
+    <Switch label={t('charts.set.patterns')} hint={t('charts.set.patternsHint')} bind:checked={patterns} />
+    <Switch label={t('charts.set.parallels')} hint={t('charts.set.parallelsHint')} bind:checked={parallels} />
   </fieldset>
 
   <fieldset class="group">

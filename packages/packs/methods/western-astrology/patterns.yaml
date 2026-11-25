@@ -1,0 +1,35 @@
+# Aspect patterns, the stellium and the declination parallels of the western chart (MM.4b, SPEC 12.4 and 12.8). Names and geometry only: nothing here says what a pattern means.
+# A pattern is a set of member bodies and the aspects between them. Each aspect between two members is found within the orb of the active orb preset (orbs.yaml), so a pattern has no orbs of its own.
+# The nodes are interchangeable, so a match is a set of bodies. A pattern that needs an aspect which is not in use (the quincunx is a minor aspect) is listed as not searched.
+# `suppresses` hides a smaller pattern that lies wholly inside this one. Every aspect id must be one of aspects.yaml; every body id one of bodies.yaml.
+# To change a row, make a copy under another id in your own method pack with `adapter: western-astrology`.
+source: "These are this pack's definitions, given as geometry. No textbook was read: the geometry follows common definitions found in secondary sources (web articles), and no threshold rests on two sources. The parallels orb rests on secondary sources only. The obliquity is the IAU 2006 mean obliquity (Hilton et al. 2006; coefficients as in ERFA obl06)."
+patterns:
+  - { id: grand-trine, names: { en: "grand trine" }, nodes: [a, b, c], edges: [[a, b, trine], [b, c, trine], [a, c, trine]], source: "Definition of this pack: three bodies, every pair in trine. Secondary sources; no same-element rule." }
+  - { id: t-square, names: { en: "T-square" }, nodes: [a, b, c], edges: [[a, b, opposition], [a, c, square], [b, c, square]], source: "Definition of this pack: two bodies in opposition and a third in square to both. Secondary sources; no same-modality rule." }
+  - id: grand-cross
+    names: { en: "grand cross" }
+    nodes: [a, b, c, d]
+    edges: [[a, b, square], [b, c, square], [c, d, square], [d, a, square], [a, c, opposition], [b, d, opposition]]
+    suppresses: [t-square]
+    source: "Definition of this pack: four bodies, two oppositions and four squares. Secondary sources (a web article that cites none); no same-modality rule."
+  - { id: yod, names: { en: "yod" }, nodes: [a, b, c], edges: [[a, b, sextile], [a, c, quincunx], [b, c, quincunx]], source: "Definition of this pack: two bodies in sextile and a third in quincunx to both. A secondary source only; the quincunx is a minor aspect, so the yod is searched only while minor aspects are in use." }
+  - id: kite
+    names: { en: "kite" }
+    nodes: [a, b, c, d]
+    edges: [[a, b, trine], [b, c, trine], [a, c, trine], [d, a, opposition], [d, b, sextile], [d, c, sextile]]
+    suppresses: [grand-trine]
+    source: "Definition of this pack: a grand trine and a fourth body opposite one of its three bodies and in sextile to the other two. Web sources only; some definitions stop at the opposition."
+  - id: mystic-rectangle
+    names: { en: "mystic rectangle" }
+    nodes: [a, b, c, d]
+    edges: [[a, b, sextile], [b, c, trine], [c, d, sextile], [d, a, trine], [a, c, opposition], [b, d, opposition]]
+    source: "Definition of this pack: four bodies, two oppositions, two sextiles and two trines. Web sources only."
+include_angles: false   # whether the Ascendant, the Midheaven and the Vertex may be members; this pack's choice, no source
+clusters:
+  - { id: stellium, names: { en: "stellium" }, by: sign, min_bodies: 3, source: "Definition of this pack: three or more bodies in one sign. No textbook was read; some authors use a span of 8 to 10 degrees instead, which makes two groups overlap, so this pack counts by sign." }
+parallels:                       # declination parallels and contraparallels, natal only
+  source: "The orb of 1 degree rests on secondary sources only (two web articles); no textbook was read. A parallel is equal declination on the same side of the equator, a contraparallel equal magnitude on opposite sides. The out-of-bounds boundary is the mean obliquity of date (IAU 2006, ERFA obl06); the Sun is left out of that test."
+  orb: 1                         # degrees, inclusive, rounded to 0.01 like the aspect orbs
+  bodies: [sun, moon, mercury, venus, mars, jupiter, saturn, uranus, neptune, pluto]
+  out_of_bounds: { boundary: mean-obliquity, exclude: [sun] }

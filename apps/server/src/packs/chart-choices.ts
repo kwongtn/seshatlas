@@ -5,13 +5,16 @@
 import {
   type BaziChartData,
   CHART_PROVIDER_IDS,
+  DEFAULT_WESTERN_LOTS,
   type HebrewChartData,
   type LoadedMethod,
+  type LotsData,
   type MesoamericanChartData,
   type MethodChoice,
   parseBaziData,
   parseHebrewData,
   parseMesoamericanData,
+  parseWesternBlocks,
   parseWesternData,
   parseZiweiData,
   resolveI18nDisplay,
@@ -71,6 +74,18 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
   return out;
 }
 
+/** The lot sets and sect rules of a western pack (its `lots.yaml`; the built-in ones when there is no pack or no file); null when the files do not parse. */
+export function westernLotTable(loaded: LoadedMethod | null): LotsData | null {
+  if (!loaded) return DEFAULT_WESTERN_LOTS;
+  const p = chartPackData('western-astrology', loaded);
+  if (p.adapter !== 'western-astrology' || !p.data) return null;
+  try {
+    return parseWesternBlocks(loaded.data, p.data, { lots: true }).lots ?? null;
+  } catch {
+    return null; // CHART_DATA_INVALID: the same "does not parse" answer as the rest of the pack
+  }
+}
+
 type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
@@ -128,6 +143,7 @@ export function chartDataView(
   const c = chartChoices(adapter, loaded, chain);
   if (p.adapter === 'western-astrology') {
     const d = p.data;
+    const lots = westernLotTable(loaded);
     return {
       ...c,
       presets: (d?.presets ?? []).map((x) => ({
@@ -151,6 +167,17 @@ export function chartDataView(
         group: b.group,
         default: b.default,
         aspects: b.aspects,
+      })),
+      // What the lot and sect pickers need (names and source notes only; no formula or table leaves here).
+      lot_sets: (lots?.lot_sets ?? []).map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        source: x.source,
+      })),
+      sect_rules: (lots?.sect.rules ?? []).map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        source: x.source,
       })),
     };
   }

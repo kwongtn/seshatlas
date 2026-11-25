@@ -19,7 +19,7 @@ import type { Exec } from '../db/open.js';
 import { contextSnapshots } from '../db/schema.js';
 import { settingsDoc } from '../settings/store.js';
 import { serverNow } from '../time.js';
-import { chartOptionsFor } from './chart-options.js';
+import { chartOptionsFor, skyOptions } from './chart-options.js';
 
 export interface Owner {
   type: 'reading' | 'entity';
@@ -47,7 +47,7 @@ export function providerOptions(app: AppContext, userId: string | null): Provide
     // The western sky of a reading (when the operator lists the provider) follows the person's western options and
     // pack. lunar and moon read none of these keys.
     ...(app.config.providers.includes('western-astrology')
-      ? chartOptionsFor(app, 'western-astrology', s)
+      ? skyOptions(chartOptionsFor(app, 'western-astrology', s))
       : {}),
   };
 }

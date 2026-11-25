@@ -4,12 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { ChartError } from './chart.js';
 import {
+  parseWesternBlocks,
   parseWesternData,
   readWesternData,
   WESTERN_POINT_IDS,
   westernDataProblems,
 } from './western-data.js';
-import { DEFAULT_WESTERN_DATA } from './western-defaults.js';
+import {
+  DEFAULT_WESTERN_DATA,
+  DEFAULT_WESTERN_LOTS,
+  DEFAULT_WESTERN_PARALLELS,
+  DEFAULT_WESTERN_PATTERNS,
+} from './western-defaults.js';
 
 const pack = join(import.meta.dirname, '../../../packs/methods/western-astrology');
 const yaml = (f: string) => parse(readFileSync(join(pack, f), 'utf8')) as Record<string, unknown>;
@@ -17,12 +23,26 @@ const files = () => ({
   './aspects.yaml': yaml('aspects.yaml'),
   './orbs.yaml': yaml('orbs.yaml'),
   './bodies.yaml': yaml('bodies.yaml'),
+  './lots.yaml': yaml('lots.yaml'),
+  './patterns.yaml': yaml('patterns.yaml'),
 });
 
 describe('built-in western-astrology pack data', () => {
   it('is valid, and DEFAULT_WESTERN_DATA is exactly the YAML (edit both together)', () => {
     expect(westernDataProblems(files())).toEqual([]);
     expect(parseWesternData(files())).toEqual(DEFAULT_WESTERN_DATA);
+  });
+  it('the extra-block tables of the YAML are exactly the built-in copies (applying the built-in pack changes nothing)', () => {
+    const blocks = parseWesternBlocks(files(), parseWesternData(files()), {
+      lots: true,
+      patterns: true,
+      parallels: true,
+    });
+    expect(blocks).toEqual({
+      lots: DEFAULT_WESTERN_LOTS,
+      patterns: DEFAULT_WESTERN_PATTERNS,
+      parallels: DEFAULT_WESTERN_PARALLELS,
+    });
   });
   it('has the conventional aspects, the three presets and every body the code can place', () => {
     const d = DEFAULT_WESTERN_DATA;

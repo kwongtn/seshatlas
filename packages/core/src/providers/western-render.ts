@@ -15,6 +15,7 @@ import type {
 } from './western.js';
 import type { Names } from './western-data.js';
 import { DEFAULT_WESTERN_DATA } from './western-defaults.js';
+import type { LotMissing } from './western-lots.js';
 
 type Lang = 0 | 1 | 2; // zh-CN, zh-TW, en
 const langOf = (locale: string): Lang => (isChinese(locale) ? (isTraditional(locale) ? 1 : 0) : 2);
@@ -154,6 +155,32 @@ const T = {
   mean: ['平均', '平均', 'mean'],
   lilithKind: ['黑月莉莉丝', '黑月莉莉絲', 'Lilith'],
   osculating: ['真（密切）', '真（密切）', 'true (osculating)'],
+  lots: ['阿拉伯点（Lots）', '阿拉伯點（Lots）', 'Lots'],
+  lotSet: ['点组', '點組', 'Lot set'],
+  sect: ['日夜判定', '日夜判定', 'Day or night'],
+  day: ['日间', '日間', 'day'],
+  night: ['夜间', '夜間', 'night'],
+  lot: ['点', '點', 'Lot'],
+  formula: ['公式', '公式', 'Formula'],
+  notShown: [
+    '星盘未显示所需的天体或轴点',
+    '星盤未顯示所需的天體或軸點',
+    'a body or angle it needs is not shown in this chart',
+  ],
+  patterns: ['相位格局', '相位格局', 'Aspect patterns'],
+  pattern: ['格局', '格局', 'Pattern'],
+  members: ['成员', '成員', 'Bodies'],
+  notSearched: ['未搜索', '未搜尋', 'Not searched'],
+  aspectNotInUse: ['相位未启用', '相位未啟用', 'aspect not in use'],
+  parallels: ['赤纬平行', '赤緯平行', 'Declination parallels'],
+  decl: ['赤纬', '赤緯', 'Declination'],
+  oob: ['越界', '越界', 'Out of bounds'],
+  yes: ['是', '是', 'yes'],
+  kind: ['类型', '類型', 'Kind'],
+  parallel: ['平行', '平行', 'parallel'],
+  contraparallel: ['反平行', '反平行', 'contraparallel'],
+  obliquity: ['平黄赤交角（当日）', '平黃赤交角（當日）', 'Mean obliquity of date'],
+  packNote: ['数据包说明', '資料包說明', 'Pack note'],
   degraded: [
     '瑞士星历未能载入：宫位、月交点及其余天体未计算',
     '瑞士星曆未能載入：宮位、月交點及其餘天體未計算',
@@ -174,6 +201,10 @@ export interface WesternVariables {
   natal: string;
   /** The transiting positions, then the transit-to-natal aspects when a natal chart exists; the frame note ends it. */
   transits: string;
+  /** The extra natal blocks (SPEC §12.4): the section of a block, with the frame note, present only while the block is on. `natal` never holds them. */
+  lots?: string;
+  patterns?: string;
+  parallels?: string;
 }
 
 function westernSections(p: WesternPayload, locale: string) {
@@ -263,6 +294,9 @@ function westernSections(p: WesternPayload, locale: string) {
   ];
   const natal: string[] = [];
   const t2n: string[] = [];
+  const lots: string[] = [];
+  const patterns: string[] = [];
+  const parallels: string[] = [];
   if (p.natal?.status === 'ok') {
     const n = p.natal;
     natal.push(
@@ -292,6 +326,99 @@ function westernSections(p: WesternPayload, locale: string) {
         '',
         ...aspectTable(p.transit_to_natal, T.transiting, T.natalBody),
       );
+    // The extra blocks: one section each, only while the block is on (the payload has the key only then).
+    const reasonOf = (r: LotMissing) =>
+      r === 'operand_not_shown' ? t(T.notShown) : t(REASON[r] ?? REASON.error);
+    const note = (src: string) => (src ? ['', `- ${t(T.packNote)}: ${clean(src)}`] : []);
+    const noneRow = (cols: number) => `| ${t(T.none)} |${' |'.repeat(cols - 1)}`;
+    if (n.lots) {
+      const l = n.lots;
+      const lotName = (id: string) => pick(p.labels?.lots?.[id]) ?? id;
+      const operand = (id: string) => (p.labels?.lots?.[id] ? lotName(id) : body(id));
+      lots.push(`### ${t(T.lots)}`, '');
+      if (l.status !== 'ok') lots.push(`- ${t(T.notComputed)} (${reasonOf(l.reason)})`);
+      else
+        lots.push(
+          `- ${t(T.lotSet)}: ${pick(p.labels?.lot_set) ?? l.lot_set}`,
+          `- ${t(T.sect)}: ${t(l.sect.chart === 'day' ? T.day : T.night)} (${pick(p.labels?.sect_rule) ?? l.sect.rule})`,
+          '',
+          ...head([t(T.lot), t(T.formula), t(T.sign), t(T.pos), t(T.lon), t(T.house)]),
+          ...(l.lots.length
+            ? l.lots.map(
+                (x) =>
+                  `| ${lotName(x.lot)} | ${operand(x.plus)} + ${operand(x.add)} - ${operand(x.subtract)} | ${sign(x.sign)} | ${dms(x.degree)} | ${x.longitude.toFixed(2)}° | ${x.house} |`,
+              )
+            : [noneRow(6)]),
+          ...(l.unavailable.length
+            ? [
+                '',
+                `- ${t(T.notComputed)}: ${l.unavailable.map((x) => `${lotName(x.id)} (${reasonOf(x.reason)})`).join('; ')}`,
+              ]
+            : []),
+          ...note(l.source),
+        );
+    }
+    if (n.patterns) {
+      const q = n.patterns;
+      const name = (id: string) => pick(p.labels?.patterns?.[id]) ?? id;
+      patterns.push(`### ${t(T.patterns)}`, '');
+      if (q.status !== 'ok') patterns.push(`- ${t(T.notComputed)} (${reasonOf(q.reason)})`);
+      else
+        patterns.push(
+          ...head([t(T.pattern), t(T.members), t(T.aspects)]),
+          ...(q.found.length
+            ? q.found.map(
+                (x) =>
+                  `| ${name(x.pattern)} | ${x.bodies.map(body).join(', ')} | ${
+                    x.sign
+                      ? sign(x.sign)
+                      : x.aspects
+                          .map(
+                            (a) =>
+                              `${body(a.a)} ${aspect(a.aspect)} ${body(a.b)} ${a.orb.toFixed(2)}°`,
+                          )
+                          .join('; ')
+                  } |`,
+              )
+            : [noneRow(3)]),
+          ...(q.not_searched.length
+            ? [
+                '',
+                `- ${t(T.notSearched)}: ${q.not_searched.map((x) => `${name(x.pattern)} (${t(T.aspectNotInUse)}: ${x.aspects.map(aspect).join(', ')})`).join('; ')}`,
+              ]
+            : []),
+          ...note(q.source),
+        );
+    }
+    if (n.parallels) {
+      const r = n.parallels;
+      const signed = (d: number) => `${d < 0 ? '-' : '+'}${Math.abs(d).toFixed(2)}°`;
+      parallels.push(`### ${t(T.parallels)}`, '');
+      if (r.status !== 'ok') parallels.push(`- ${t(T.notComputed)} (${reasonOf(r.reason)})`);
+      else
+        parallels.push(
+          `- ${t(T.orb)}: ${r.orb.toFixed(2)}°`,
+          `- ${t(T.obliquity)}: ${r.obliquity.toFixed(4)}°`,
+          '',
+          ...head([t(T.body), t(T.decl), t(T.oob)]),
+          ...(r.declinations.length
+            ? r.declinations.map(
+                (x) =>
+                  `| ${body(x.body)} | ${signed(x.declination)} | ${x.out_of_bounds ? t(T.yes) : ''} |`,
+              )
+            : [noneRow(3)]),
+          '',
+          ...head([t(T.body), t(T.kind), t(T.body), t(T.orb)]),
+          ...(r.pairs.length
+            ? r.pairs.map(
+                (x) =>
+                  `| ${body(x.a)} | ${t(x.kind === 'parallel' ? T.parallel : T.contraparallel)} | ${body(x.b)} | ${x.orb.toFixed(2)}° |`,
+              )
+            : [noneRow(4)]),
+          ...missingLine(r.unavailable),
+          ...note(r.source),
+        );
+    }
   } else if (p.natal) natal.push(`- ${t(T.noTime)}`);
 
   const o = p.options;
@@ -331,22 +458,28 @@ function westernSections(p: WesternPayload, locale: string) {
           .map(([k, v]) => `${aspect(k)} ${v}°`)
           .join(', ')}`,
   );
-  return { transit, natal, t2n, foot };
+  return { transit, natal, lots, patterns, parallels, t2n, foot };
 }
 
 export function westernVariables(p: WesternPayload, locale: string): WesternVariables {
-  const { transit, natal, t2n, foot } = westernSections(p, locale);
+  const { transit, natal, lots, patterns, parallels, t2n, foot } = westernSections(p, locale);
   const join = (...parts: readonly (readonly string[])[]) =>
     parts
       .filter((x) => x.length)
       .map((x) => x.join('\n'))
       .join('\n\n');
-  return { natal: join(natal, foot), transits: join(transit, t2n, foot) };
+  return {
+    natal: join(natal, foot),
+    transits: join(transit, t2n, foot),
+    ...(lots.length && { lots: join(lots, foot) }),
+    ...(patterns.length && { patterns: join(patterns, foot) }),
+    ...(parallels.length && { parallels: join(parallels, foot) }),
+  };
 }
 
 export function renderWesternBody(p: WesternPayload, locale: string): string {
-  const { transit, natal, t2n, foot } = westernSections(p, locale);
-  return [transit, natal, t2n, foot]
+  const { transit, natal, lots, patterns, parallels, t2n, foot } = westernSections(p, locale);
+  return [transit, natal, lots, patterns, parallels, t2n, foot]
     .filter((x) => x.length)
     .map((x) => x.join('\n'))
     .join('\n\n');

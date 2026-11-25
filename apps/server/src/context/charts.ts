@@ -445,11 +445,14 @@ export async function ensureEntitySnapshots(
 
 // ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}) ----
 
+/** The western variables that exist only while their block is on (SPEC §12.4): off, each is a missing variable with its own reason. */
+const BLOCK_VARIABLES = ['lots', 'patterns', 'parallels'] as const;
+
 /** Every chart variable the restricted engine knows, by prompt group (ADR-0047). */
 export const CHART_VARIABLES = {
   ziwei: ['natal', 'decadal', 'yearly', 'monthly', 'daily', 'footer'],
   bazi: ['pillars', 'dayMaster', 'elements', 'luck', 'yearly', 'footer'],
-  western: ['natal', 'transits', 'footer'],
+  western: ['natal', 'transits', ...BLOCK_VARIABLES, 'footer'],
   mesoamerican: [
     'long_count',
     'tzolkin',
@@ -526,10 +529,13 @@ export async function chartVariables(
       values[group] = { footer: '' };
       continue;
     }
-    values[group] = {
+    const vars = {
       ...flatten(VARIABLES[group](payload as never, locale) as Record<string, string>),
       footer: providerFooter(provider),
     };
+    values[group] = vars;
+    if (group === 'western')
+      for (const k of BLOCK_VARIABLES) if (!(k in vars)) reasons[`${group}.${k}`] = 'block_off';
   }
   return { values, reasons, entries };
 }
@@ -561,8 +567,10 @@ export function chartText(
       break;
     }
     case 'western-astrology': {
+      // The extra blocks that are on come after the natal part, each with the frame note a variable carries.
       const v = westernVariables(payload as never, locale);
-      parts.push(periods.length ? `${v.natal}\n\n${v.transits}` : v.natal);
+      parts.push(v.natal, ...[v.lots, v.patterns, v.parallels].filter((x) => x !== undefined));
+      if (periods.length) parts.push(v.transits);
       break;
     }
     case 'mesoamerican':

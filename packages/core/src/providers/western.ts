@@ -24,12 +24,23 @@ import { degrees, type ZodiacSign, zodiacSignOf } from './moon.js';
 import type { AspectName, ProviderInput, ProviderOptions } from './types.js';
 import {
   type AspectDef,
+  BLOCKS,
   type BodyDef,
+  type LotsData,
   type Names,
   type OrbPreset,
+  type ParallelsData,
+  type PatternsData,
+  parseWesternBlocks,
   parseWesternData,
+  type SectRuleId,
+  type WesternBlocks,
   type WesternData,
 } from './western-data.js';
+import { declinationOf, meanObliquity } from './western-declination.js';
+import { isDayChart, type LotMissing, lotLongitudes, type WesternLots } from './western-lots.js';
+import { findParallels, type WesternParallels } from './western-parallels.js';
+import { findPatterns, type WesternPatterns } from './western-patterns.js';
 
 export const WESTERN_BODIES = [
   'sun',
@@ -130,6 +141,10 @@ export type WesternNatal =
       /** Ascendant, Midheaven, Descendant, IC, Vertex (those the pack lists); empty when the houses are unavailable. */
       angles: BodyPosition[];
       aspects: WesternAspect[];
+      /** The extra blocks (SPEC §12.4): each key is present only while its option is on. */
+      lots?: WesternLots;
+      patterns?: WesternPatterns;
+      parallels?: WesternParallels;
     }
   | { status: 'not_computable'; reason: 'BIRTH_TIME_UNKNOWN' };
 
@@ -144,6 +159,12 @@ export type WesternOptions = {
   minor_aspects: boolean;
   /** Only present (true) for an export that must not carry the place: the cache key of every other chart is unchanged. */
   withhold_place?: true;
+  /** The extra natal blocks: present (true) only while on, with the lot set and the sect rule the lots used (defaults of the pack applied). */
+  lots?: true;
+  lot_set?: string;
+  sect_rule?: SectRuleId;
+  patterns?: true;
+  parallels?: true;
 };
 
 export type WesternPayload = {
@@ -176,9 +197,25 @@ export type WesternPayload = {
     houses: HouseSystem;
     /** `id@version` of the method pack the data came from; null = the built-in data. */
     pack: string | null;
+    /** The extra natal blocks, only while on (absent otherwise). */
+    lots?: true;
+    lot_set?: string;
+    sect_rule?: SectRuleId;
+    patterns?: true;
+    parallels?: true;
   };
-  /** Names from the method-pack data for what this payload uses, so a render needs nothing else. */
-  labels: { bodies: Record<string, Names>; aspects: Record<string, Names>; preset: Names };
+  /** Names from the method-pack data for what this payload uses, so a render needs nothing else. The block keys are present only while their block is on. */
+  labels: {
+    bodies: Record<string, Names>;
+    aspects: Record<string, Names>;
+    preset: Names;
+    /** The lots of the chosen lot set, the lot set and the sect rule. */
+    lots?: Record<string, Names>;
+    lot_set?: Names;
+    sect_rule?: Names;
+    /** The patterns and clusters of the pack's table. */
+    patterns?: Record<string, Names>;
+  };
   as_of: string;
   transit: BodyPosition[];
   transit_unavailable: { id: string; reason: Missing }[];
@@ -270,10 +307,31 @@ const oneOf = <T extends string>(key: string, v: unknown, list: readonly T[], df
   throw bad(key);
 };
 
-/** The options with defaults applied and checked against the data. Throws ChartError OPTION_INVALID / ORB_INVALID. */
+const flagOf = (key: 'lots' | 'patterns' | 'parallels', v: unknown): boolean => {
+  if (v !== undefined && typeof v !== 'boolean') throw bad(key);
+  return v === true;
+};
+
+/** The lot set and the sect rule: the person's choice, else the pack's default; an id the pack does not hold is OPTION_INVALID. Counted only while `lots` is on. */
+function lotChoices(t: LotsData | undefined, opts: ProviderOptions) {
+  if (!t)
+    throw new ChartError('CHART_DATA_INVALID', 'The western-astrology pack data is not valid.');
+  const set = opts.lot_set ?? (t.lot_sets.find((x) => x.default) ?? t.lot_sets[0])?.id;
+  const rule = opts.sect_rule ?? t.sect.default;
+  if (!t.lot_sets.some((x) => x.id === set)) throw bad('lot_set');
+  if (!t.sect.rules.some((x) => x.id === rule)) throw bad('sect_rule');
+  return { lot_set: set as string, sect_rule: rule as SectRuleId };
+}
+
+/**
+ * The options with defaults applied and checked against the data. Throws ChartError OPTION_INVALID / ORB_INVALID.
+ * A block option is in the result only while on (so a key the person has not set, or set to false, changes nothing), with the pack's
+ * default lot set and sect rule applied when `lots` is on.
+ */
 export function resolveWesternOptions(
   opts: ProviderOptions,
   data: WesternData = parseWesternData(opts.chart_data),
+  tables: WesternBlocks = parseWesternBlocks(opts.chart_data, data, opts),
 ): WesternOptions {
   const preset = data.presets.find((p) => p.default) ?? data.presets[0];
   const extra = opts.extra_bodies ?? [];
@@ -287,6 +345,11 @@ export function resolveWesternOptions(
     throw bad('minor_aspects');
   if (opts.orb_preset !== undefined && !data.presets.some((p) => p.id === opts.orb_preset))
     throw bad('orb_preset');
+  const lots = flagOf('lots', opts.lots);
+  const patterns = flagOf('patterns', opts.patterns);
+  const parallels = flagOf('parallels', opts.parallels);
+  for (const k of ['lot_set', 'sect_rule'] as const)
+    if (opts[k] !== undefined && typeof opts[k] !== 'string') throw bad(k);
   return {
     house_system: oneOf('house_system', opts.house_system, HOUSE_SYSTEMS, 'placidus'),
     zodiac: oneOf('zodiac', opts.zodiac, ['tropical', 'sidereal'], 'tropical'),
@@ -297,6 +360,9 @@ export function resolveWesternOptions(
     orb_preset: opts.orb_preset ?? preset?.id ?? '',
     minor_aspects: opts.minor_aspects ?? false,
     ...(opts.withhold_place === true && { withhold_place: true as const }),
+    ...(lots && { lots: true as const, ...lotChoices(tables.lots, opts) }),
+    ...(patterns && { patterns: true as const }),
+    ...(parallels && { parallels: true as const }),
   };
 }
 
@@ -418,7 +484,10 @@ export function westernBackendBodies(opts: ProviderOptions): BackendBody[] {
   return [...new Set(shownRows({ o, data }).points.map((b) => backendBody(b.id, o)))];
 }
 
-function skyAt(ctx: Ctx, ms: number, ayanamsa: Ayanamsa | null) {
+/** The backend's own longitude and latitude (unrounded, the south node already turned) by body id, kept for the declinations. */
+type Raw = Map<string, { lon: number; lat: number }>;
+
+function skyAt(ctx: Ctx, ms: number, ayanamsa: Ayanamsa | null, raw?: Raw) {
   const jd = julianDay(ms);
   const bodies: BodyPosition[] = [];
   const unavailable: { id: string; reason: Missing }[] = [];
@@ -430,6 +499,7 @@ function skyAt(ctx: Ctx, ms: number, ayanamsa: Ayanamsa | null) {
     }
     ctx.modes.add(r.mode);
     const south = row.id === 'south_node';
+    raw?.set(row.id, { lon: south ? r.lon + 180 : r.lon, lat: south ? -r.lat : r.lat });
     bodies.push(
       place(row.id, south ? r.lon + 180 : r.lon, {
         retrograde: r.speed < 0,
@@ -513,10 +583,121 @@ const pts = (xs: readonly BodyPosition[], data: WesternData): Pt[] =>
     };
   });
 
+type NatalSky = ReturnType<typeof skyAt>;
+type NatalBlocks = Pick<Extract<WesternNatal, { status: 'ok' }>, 'lots' | 'patterns' | 'parallels'>;
+
+/** The lots of the chosen set: they need the Ascendant and the houses, so they are place-derived (the houses' own reason says why not). */
+function lotsBlock(
+  ctx: Ctx,
+  t: LotsData,
+  nat: NatalSky,
+  houses: WesternHouses,
+  angles: readonly BodyPosition[],
+): WesternLots {
+  if (houses.status !== 'ok') return { status: 'unavailable', reason: houses.reason };
+  const rule = ctx.o.sect_rule as SectRuleId;
+  const set = t.lot_sets.find((x) => x.id === ctx.o.lot_set);
+  const sun = nat.bodies.find((b) => b.body === 'sun');
+  const asc = angles.find((a) => a.body === 'asc');
+  if (!set || !sun || sun.house === undefined || (rule === 'sun-horizon' && !asc))
+    return {
+      status: 'unavailable',
+      reason: nat.unavailable.find((u) => u.id === 'sun')?.reason ?? 'operand_not_shown',
+    };
+  const day = isDayChart(rule, { longitude: sun.longitude, house: sun.house }, asc?.longitude ?? 0);
+  const at = Object.fromEntries([...nat.bodies, ...angles].map((b) => [b.body, b.longitude]));
+  const cusps = houses.cusps.map((c) => c.longitude);
+  const r = lotLongitudes(
+    t.lots,
+    set,
+    day,
+    at,
+    (id): LotMissing => nat.unavailable.find((u) => u.id === id)?.reason ?? 'operand_not_shown',
+  );
+  return {
+    status: 'ok',
+    lot_set: set.id,
+    sect: { rule, chart: day ? 'day' : 'night' },
+    lots: r.lots.map((l) => {
+      const p = place(l.lot, l.longitude);
+      return {
+        ...l,
+        longitude: p.longitude,
+        sign: p.sign,
+        degree: p.degree,
+        house: houseOf(p.longitude, cusps),
+      };
+    }),
+    unavailable: r.unavailable,
+    source: t.source,
+  };
+}
+
+/** The extra natal blocks that are on; `{}` (no key at all) while all are off, so the payload is what it was. */
+function extraBlocks(
+  ctx: Ctx,
+  tables: WesternBlocks,
+  nat: NatalSky,
+  houses: WesternHouses,
+  angles: readonly BodyPosition[],
+  aspects: readonly WesternAspect[],
+  declination: { raw: Raw; offset: number | null; ms: number } | null,
+): NatalBlocks {
+  const out: NatalBlocks = {};
+  if (tables.lots) out.lots = lotsBlock(ctx, tables.lots, nat, houses, angles);
+  if (tables.patterns) out.patterns = patternsBlock(ctx, tables.patterns, nat, angles, aspects);
+  if (tables.parallels && declination)
+    out.parallels = parallelsBlock(tables.parallels, nat, declination);
+  return out;
+}
+
+function patternsBlock(
+  ctx: Ctx,
+  t: PatternsData,
+  nat: NatalSky,
+  angles: readonly BodyPosition[],
+  aspects: readonly WesternAspect[],
+): WesternPatterns {
+  // Members are the bodies that take part in aspects (the south node does not); the angles join only when the pack says so.
+  const members = pts([...nat.bodies, ...(t.include_angles ? angles : [])], ctx.data)
+    .filter((x) => x.aspects)
+    .map((x) => ({ id: x.id, sign: zodiacSignOf(x.lon) }));
+  const r = findPatterns(t, members, aspects, new Set(ctx.lim.defs.map((d) => d.id)));
+  return { status: 'ok', found: r.found, not_searched: r.not_searched, source: t.source };
+}
+
+function parallelsBlock(
+  t: ParallelsData,
+  nat: NatalSky,
+  d: { raw: Raw; offset: number | null; ms: number },
+): WesternParallels {
+  const obliquity = meanObliquity(julianDay(d.ms));
+  const dec = new Map<string, number>();
+  const unavailable: { id: string; reason: Missing }[] = [];
+  for (const id of t.bodies) {
+    const r = d.raw.get(id);
+    // A sidereal longitude gets the ayanamsa back: the declination is the same in both zodiacs.
+    if (r) dec.set(id, declinationOf(r.lon + (d.offset ?? 0), r.lat, obliquity));
+    else {
+      const gap = nat.unavailable.find((u) => u.id === id);
+      if (gap) unavailable.push(gap);
+    }
+  }
+  return {
+    status: 'ok',
+    orb: t.orb,
+    obliquity: round(obliquity, 4),
+    ...findParallels(t, dec, obliquity),
+    unavailable,
+    source: t.source,
+  };
+}
+
 /** The western-astrology provider's payload. Throws ChartError for a bad option, bad pack data, a sidereal zodiac the backend lacks or a date outside 1000-3000, RangeError for a bad timestamp. */
 export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): WesternPayload {
   const data = parseWesternData(opts.chart_data);
-  const o = resolveWesternOptions(opts, data);
+  const tables = parseWesternBlocks(opts.chart_data, data, opts);
+  const o = resolveWesternOptions(opts, data, tables);
   const lim = limitsOf(data, o, opts);
   const asOf = asOfOf(input, opts);
   const asMs = epochMs(asOf);
@@ -543,7 +724,8 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
       const bMs = epochMs(b.datetime);
       if (!inSpan(bMs)) throw outOfSpan();
       natalOffset = offsetAt(bMs);
-      const nat = skyAt(ctx, bMs, ayanamsa);
+      const raw: Raw | undefined = o.parallels ? new Map() : undefined;
+      const nat = skyAt(ctx, bMs, ayanamsa, raw);
       const { houses, angles } = housesAt(ctx, b, bMs, ayanamsa);
       if (houses.status === 'ok') {
         const cusps = houses.cusps.map((c) => c.longitude);
@@ -552,6 +734,7 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
         for (const x of sky.bodies) x.natal_house = houseOf(x.longitude, cusps);
       }
       const targets = [...nat.bodies, ...angles];
+      const aspects = aspectsAmong(pts(targets, data), pts(targets, data), true, lim);
       natal = {
         status: 'ok',
         at: b.datetime,
@@ -561,7 +744,16 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
         unavailable: nat.unavailable,
         houses,
         angles,
-        aspects: aspectsAmong(pts(targets, data), pts(targets, data), true, lim),
+        aspects,
+        ...extraBlocks(
+          ctx,
+          tables,
+          nat,
+          houses,
+          angles,
+          aspects,
+          raw ? { raw, offset: natalOffset, ms: bMs } : null,
+        ),
       };
       t2n = aspectsAmong(pts(sky.bodies, data), pts(targets, data), false, lim);
     }
@@ -599,11 +791,15 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
       lilith: o.lilith,
       houses: o.house_system,
       pack: opts.chart_pack ?? null,
+      ...(o.lots && { lots: true as const, lot_set: o.lot_set, sect_rule: o.sect_rule }),
+      ...(o.patterns && { patterns: true as const }),
+      ...(o.parallels && { parallels: true as const }),
     },
     labels: {
       bodies: Object.fromEntries(shown.map((b) => [b.id, b.names])),
       aspects: Object.fromEntries(lim.defs.map((a) => [a.id, a.names])),
       preset: lim.preset.names,
+      ...blockLabels(tables, o),
     },
     as_of: asOf,
     transit: sky.bodies,
@@ -613,8 +809,29 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
   };
 }
 
+/** The names the render needs for the blocks that are on (absent keys while they are off). */
+function blockLabels(tables: WesternBlocks, o: WesternOptions) {
+  const names = (rows: readonly { id: string; names: Names }[]) =>
+    Object.fromEntries(rows.map((r) => [r.id, r.names]));
+  const lots = tables.lots;
+  const set = lots?.lot_sets.find((x) => x.id === o.lot_set);
+  const rule = lots?.sect.rules.find((x) => x.id === o.sect_rule);
+  return {
+    ...(lots &&
+      set &&
+      rule && {
+        lots: names(lots.lots.filter((l) => set.lots.includes(l.id))),
+        lot_set: set.names,
+        sect_rule: rule.names,
+      }),
+    ...(tables.patterns && {
+      patterns: names([...tables.patterns.patterns, ...tables.patterns.clusters]),
+    }),
+  };
+}
+
 const dataHashes = new WeakMap<object, string>();
-const hashOf = (data: WesternData) => {
+const hashOf = (data: object) => {
   let h = dataHashes.get(data);
   if (!h) {
     h = bytesToHex(sha256(utf8ToBytes(JSON.stringify(data)))).slice(0, 16);
@@ -637,8 +854,11 @@ export function westernCacheKey(
   let resolved: unknown;
   try {
     const data = parseWesternData(opts.chart_data);
-    const o = resolveWesternOptions(opts, data);
-    resolved = [o, hashOf(data), opts.chart_pack ?? null, limitsOf(data, o, opts).orbs];
+    const tables = parseWesternBlocks(opts.chart_data, data, opts);
+    const o = resolveWesternOptions(opts, data, tables);
+    // The table of a block enters the key only while the block is on; the three old sections are hashed as before.
+    const blocks = BLOCKS.flatMap((n) => (tables[n] ? [[n, hashOf(tables[n])]] : []));
+    resolved = [o, hashOf(data), opts.chart_pack ?? null, limitsOf(data, o, opts).orbs, ...blocks];
   } catch {
     resolved = ['invalid', JSON.stringify(opts.orbs ?? null)]; // compute() reports the typed error
   }

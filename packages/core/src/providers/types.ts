@@ -56,6 +56,12 @@ export interface ProviderOptions {
   minor_aspects?: boolean | undefined;
   /** Leave out the houses, angles and house numbers: they give the birth place away (M6.1 review N1). Egress only; recorded in the cache key. */
   withhold_place?: boolean | undefined;
+  /** western-astrology extra natal blocks (SPEC §12.4, MM.4b): each is off unless the person sets it, and a key not set is not passed. `lot_set` and `sect_rule` are ids of the pack's `lots.yaml` and count only while `lots` is on. */
+  lots?: boolean | undefined;
+  lot_set?: string | undefined;
+  sect_rule?: string | undefined;
+  patterns?: boolean | undefined;
+  parallels?: boolean | undefined;
   /** The data files of the active method pack (`LoadedMethod.data`: aspects, orbs, bodies); missing = the built-in data. */
   chart_data?: Readonly<Record<string, unknown>> | undefined;
   /** ziwei, bazi, mesoamerican, hebrew (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */

@@ -38,7 +38,7 @@ import {
   ziweiFlow,
   zonedTimestamp,
 } from '@seshatlas/core';
-import { chartOptionsFor } from '../context/chart-options.js';
+import { chartOptionsFor, skyOptions } from '../context/chart-options.js';
 import { chartSource } from '../context/charts.js';
 import { rateLimited } from '../http/dispatch.js';
 import type { Handlers } from '../http/handlers.js';
@@ -181,7 +181,7 @@ async function skyWindow(body: SkyWindowRequest, req: Req): Promise<Response> {
 
   // The person's own chart settings and pack, then the request's overrides (each from an enumeration, the bodies from the pack).
   const effective: ProviderOptions = {
-    ...chartOptionsFor(app, 'western-astrology', s),
+    ...skyOptions(chartOptionsFor(app, 'western-astrology', s)),
     ...defined(body.options),
   };
   let o: ReturnType<typeof resolveWesternOptions>;

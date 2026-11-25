@@ -29,9 +29,21 @@ export function baziPayload(p: unknown): BaziPayload | null {
     : null;
 }
 
+/** The extra natal blocks (lots, patterns, parallels; SPEC §12.4) are in the payload only while their option is on. */
+const WESTERN_BLOCKS = ['lots', 'patterns', 'parallels'] as const;
+const isBlock = (b: unknown) =>
+  isObj(b) && (b.status === 'unavailable' ? typeof b.reason === 'string' : b.status === 'ok');
+
 export function westernPayload(p: unknown): WesternPayload | null {
   if (!isObj(p) || !isObj(p.options) || !Array.isArray(p.transit)) return null;
-  return p as unknown as WesternPayload;
+  const n = p.natal;
+  if (!isObj(n) || WESTERN_BLOCKS.every((k) => n[k] === undefined || isBlock(n[k])))
+    return p as unknown as WesternPayload;
+  // A block that is not one is left out, so the rest of the chart still shows.
+  const kept = Object.fromEntries(
+    Object.entries(n).filter(([k, v]) => !WESTERN_BLOCKS.some((b) => b === k) || isBlock(v)),
+  );
+  return { ...p, natal: kept } as unknown as WesternPayload;
 }
 
 /** The eight calendar blocks and the recorded options must be there; `labels` may be missing (a name then shows as its key). */

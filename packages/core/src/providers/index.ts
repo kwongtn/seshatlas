@@ -268,18 +268,52 @@ export {
   type AspectDef,
   type BodyDef,
   type BodyGroup,
+  type ClusterRow,
+  type LotRow,
+  type LotSet,
+  type LotsData,
   type Names,
   type OrbPreset,
+  type ParallelsData,
+  type PatternRow,
+  type PatternsData,
+  parseWesternBlocks,
   parseWesternData,
   readWesternData,
+  SECT_RULE_IDS,
+  type SectRule,
+  type SectRuleId,
   WESTERN_ANGLE_IDS,
   WESTERN_PLANET_IDS,
   WESTERN_POINT_IDS,
+  type WesternBlocks,
   type WesternData,
   type WesternPointId,
   westernDataProblems,
 } from './western-data.js';
-export { DEFAULT_WESTERN_DATA } from './western-defaults.js';
+export { declinationOf, meanObliquity } from './western-declination.js';
+export {
+  DEFAULT_WESTERN_DATA,
+  DEFAULT_WESTERN_LOTS,
+  DEFAULT_WESTERN_PARALLELS,
+  DEFAULT_WESTERN_PATTERNS,
+} from './western-defaults.js';
+export {
+  isDayChart,
+  type LotMissing,
+  type LotPosition,
+  type WesternLots,
+} from './western-lots.js';
+export type {
+  DeclinationRow,
+  ParallelPair,
+  WesternParallels,
+} from './western-parallels.js';
+export type {
+  PatternFound,
+  PatternNotSearched,
+  WesternPatterns,
+} from './western-patterns.js';
 export {
   renderWesternBody,
   type WesternVariables,

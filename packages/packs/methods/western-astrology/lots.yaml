@@ -1,0 +1,38 @@
+# Lots (Arabic parts), the sect rules and the lot sets of the western chart (MM.4b, SPEC 12.4 and 12.8). Names and formulas only: nothing here says what a lot means.
+# Closed shape: lon = plus + add - subtract, arcs counted in the order of the signs, mod 360. By night, for a lot with `reverse_at_night: true`,
+# `add` and `subtract` swap. An operand is a body or angle id of bodies.yaml, or the id of a lot listed EARLIER in this file (so there is no circle).
+# Every lot uses the Ascendant, so it needs the birth place and the houses; without them the chart says why and gives no lot.
+# Only lots whose formula was read in a source are here. Not shipped, because no formula was confirmed: eros, necessity, courage, victory, nemesis, marriage, death.
+# To change a row, make a copy under another id in your own method pack with `adapter: western-astrology`.
+source: "Lots: Firmicus Maternus, Mathesis (Kroll and Skutsch Latin) and Ptolemy, Tetrabiblos (Ashmand 1822) and Lilly, Christian Astrology (1647) are public domain. Valens, Anthology (M. Riley draft translation): only the formula is used, and the licence of that translation is unclear."
+sect:
+  default: sun-house
+  source: "Day or night is decided by a rule of this pack, not by a primary text: no source read states it as a rule. Lilly (1647) defines above the earth as houses 12 to 7."
+  rules:
+    - { id: sun-house, names: { en: "Sun in houses 7 to 12" }, source: "This pack's rule: day when the Sun is in houses 7 to 12 of the chart's own houses." }
+    - { id: sun-horizon, names: { en: "Sun above the horizon (Ascendant test)" }, source: "This pack's rule: day when the Sun's longitude minus the Ascendant's, mod 360, is at least 180. It differs from sun-house only in a Whole Sign chart." }
+lots:
+  - id: fortune
+    names: { en: "Lot of Fortune" }
+    plus: asc
+    add: moon
+    subtract: sun
+    reverse_at_night: true
+    source: "Firmicus Maternus, Mathesis IV.17 (Kroll and Skutsch Latin, public domain): by day from the Sun to the Moon, by night from the Moon to the Sun, counted from the horoscope."
+  - id: fortune-fixed
+    names: { en: "Lot of Fortune (same formula by day and night)" }
+    plus: asc
+    add: moon
+    subtract: sun
+    reverse_at_night: false
+    source: "Ptolemy, Tetrabiblos ch. XIII (Ashmand 1822, public domain): the same arcs in all cases, both by night and day. Lilly, Christian Astrology (1647) pp. 143-144 (public domain) says some have used the reversal and gives the Ptolemaic way as the consensus of his day."
+  - id: spirit
+    names: { en: "Lot of Spirit" }
+    plus: asc
+    add: sun
+    subtract: moon
+    reverse_at_night: true
+    source: "Valens, Anthology II.22 (formula only; the licence of the Riley draft translation is unclear and none of its text is used): by day from the Moon to the Sun, by night from the Sun to the Moon. Firmicus IV.18 as printed gives the arcs of Fortune and is not used."
+lot_sets:            # the person picks one; the one marked `default` is used otherwise
+  - { id: reversed, default: true, names: { en: "Reversed at night (Firmicus, Valens)" }, lots: [fortune, spirit], source: "This pack's grouping of the lots above: the schools that reverse the arcs by night." }
+  - { id: ptolemy-lilly, names: { en: "Ptolemy and Lilly" }, lots: [fortune-fixed], source: "This pack's grouping of the lot above: the school that does not reverse the arcs by night." }

@@ -1,0 +1,953 @@
+{
+  "library": {
+    "name": "fake",
+    "version": "9"
+  },
+  "ephemeris": {
+    "backend": "fake",
+    "version": "9",
+    "data": "moshier",
+    "files": [],
+    "modes": [
+      "astronomy-engine",
+      "moseph"
+    ],
+    "degraded": null
+  },
+  "options": {
+    "zodiac": "tropical",
+    "ayanamsa": null,
+    "ayanamsa_degrees": null,
+    "frame": "geocentric apparent ecliptic of date",
+    "orbs": {
+      "conjunction": 8,
+      "sextile": 5,
+      "square": 7,
+      "trine": 8,
+      "opposition": 8
+    },
+    "orb_preset": "modern",
+    "body_orbs": null,
+    "minor_aspects": false,
+    "node": "true",
+    "lilith": "none",
+    "houses": "placidus",
+    "pack": "western-astrology@1.0.0"
+  },
+  "labels": {
+    "bodies": {
+      "sun": {
+        "en": "Sun",
+        "zh-CN": "太阳",
+        "zh-TW": "太陽"
+      },
+      "moon": {
+        "en": "Moon",
+        "zh-CN": "月亮",
+        "zh-TW": "月亮"
+      },
+      "mercury": {
+        "en": "Mercury",
+        "zh-CN": "水星",
+        "zh-TW": "水星"
+      },
+      "venus": {
+        "en": "Venus",
+        "zh-CN": "金星",
+        "zh-TW": "金星"
+      },
+      "mars": {
+        "en": "Mars",
+        "zh-CN": "火星",
+        "zh-TW": "火星"
+      },
+      "jupiter": {
+        "en": "Jupiter",
+        "zh-CN": "木星",
+        "zh-TW": "木星"
+      },
+      "saturn": {
+        "en": "Saturn",
+        "zh-CN": "土星",
+        "zh-TW": "土星"
+      },
+      "uranus": {
+        "en": "Uranus",
+        "zh-CN": "天王星",
+        "zh-TW": "天王星"
+      },
+      "neptune": {
+        "en": "Neptune",
+        "zh-CN": "海王星",
+        "zh-TW": "海王星"
+      },
+      "pluto": {
+        "en": "Pluto",
+        "zh-CN": "冥王星",
+        "zh-TW": "冥王星"
+      },
+      "north_node": {
+        "en": "North Node",
+        "zh-CN": "北交点",
+        "zh-TW": "北交點"
+      },
+      "south_node": {
+        "en": "South Node",
+        "zh-CN": "南交点",
+        "zh-TW": "南交點"
+      },
+      "asc": {
+        "en": "Ascendant",
+        "zh-CN": "上升点",
+        "zh-TW": "上升點"
+      },
+      "mc": {
+        "en": "Midheaven",
+        "zh-CN": "天顶",
+        "zh-TW": "天頂"
+      },
+      "dsc": {
+        "en": "Descendant",
+        "zh-CN": "下降点",
+        "zh-TW": "下降點"
+      },
+      "ic": {
+        "en": "Imum Coeli",
+        "zh-CN": "天底",
+        "zh-TW": "天底"
+      },
+      "vertex": {
+        "en": "Vertex",
+        "zh-CN": "宿命点",
+        "zh-TW": "宿命點"
+      }
+    },
+    "aspects": {
+      "conjunction": {
+        "en": "conjunction",
+        "zh-CN": "合相",
+        "zh-TW": "合相"
+      },
+      "sextile": {
+        "en": "sextile",
+        "zh-CN": "六分相",
+        "zh-TW": "六分相"
+      },
+      "square": {
+        "en": "square",
+        "zh-CN": "四分相",
+        "zh-TW": "四分相"
+      },
+      "trine": {
+        "en": "trine",
+        "zh-CN": "三分相",
+        "zh-TW": "三分相"
+      },
+      "opposition": {
+        "en": "opposition",
+        "zh-CN": "对分相",
+        "zh-TW": "對分相"
+      }
+    },
+    "preset": {
+      "en": "Modern",
+      "zh-CN": "现代",
+      "zh-TW": "現代"
+    }
+  },
+  "as_of": "2026-11-05T09:00:00+08:00",
+  "transit": [
+    {
+      "body": "sun",
+      "longitude": 222.62,
+      "sign": "scorpio",
+      "degree": 12.62,
+      "retrograde": false,
+      "latitude": 0,
+      "speed": 1.0023,
+      "natal_house": 5
+    },
+    {
+      "body": "moon",
+      "longitude": 172.55,
+      "sign": "virgo",
+      "degree": 22.55,
+      "retrograde": false,
+      "latitude": -2.19,
+      "speed": 13.173,
+      "natal_house": 3
+    },
+    {
+      "body": "mercury",
+      "longitude": 221.61,
+      "sign": "scorpio",
+      "degree": 11.61,
+      "retrograde": true,
+      "latitude": -0.22,
+      "speed": -1.2961,
+      "natal_house": 5
+    },
+    {
+      "body": "venus",
+      "longitude": 204.5,
+      "sign": "libra",
+      "degree": 24.5,
+      "retrograde": true,
+      "latitude": -3.87,
+      "speed": -0.361,
+      "natal_house": 4
+    },
+    {
+      "body": "mars",
+      "longitude": 140.63,
+      "sign": "leo",
+      "degree": 20.63,
+      "retrograde": false,
+      "latitude": 1.69,
+      "speed": 0.4899,
+      "natal_house": 2
+    },
+    {
+      "body": "jupiter",
+      "longitude": 144.79,
+      "sign": "leo",
+      "degree": 24.79,
+      "retrograde": false,
+      "latitude": 0.7,
+      "speed": 0.1119,
+      "natal_house": 2
+    },
+    {
+      "body": "saturn",
+      "longitude": 9.04,
+      "sign": "aries",
+      "degree": 9.04,
+      "retrograde": true,
+      "latitude": -2.67,
+      "speed": -0.0583,
+      "natal_house": 9
+    },
+    {
+      "body": "uranus",
+      "longitude": 64.53,
+      "sign": "gemini",
+      "degree": 4.53,
+      "retrograde": true,
+      "latitude": -0.15,
+      "speed": -0.038,
+      "natal_house": 11
+    },
+    {
+      "body": "neptune",
+      "longitude": 2.01,
+      "sign": "aries",
+      "degree": 2.01,
+      "retrograde": true,
+      "latitude": -1.41,
+      "speed": -0.0194,
+      "natal_house": 9
+    },
+    {
+      "body": "pluto",
+      "longitude": 303.16,
+      "sign": "aquarius",
+      "degree": 3.16,
+      "retrograde": false,
+      "latitude": -4.27,
+      "speed": 0.0094,
+      "natal_house": 7
+    },
+    {
+      "body": "north_node",
+      "longitude": 300,
+      "sign": "aquarius",
+      "degree": 0,
+      "retrograde": true,
+      "latitude": 0,
+      "speed": -0.05,
+      "natal_house": 7
+    },
+    {
+      "body": "south_node",
+      "longitude": 120,
+      "sign": "leo",
+      "degree": 0,
+      "retrograde": true,
+      "latitude": 0,
+      "speed": -0.05,
+      "natal_house": 1
+    }
+  ],
+  "transit_unavailable": [],
+  "natal": {
+    "status": "ok",
+    "at": "2000-01-01T12:00:00Z",
+    "time_known": "exact",
+    "approximate_time": false,
+    "bodies": [
+      {
+        "body": "sun",
+        "longitude": 280.37,
+        "sign": "capricorn",
+        "degree": 10.37,
+        "retrograde": false,
+        "latitude": 0,
+        "speed": 1.0194,
+        "house": 7
+      },
+      {
+        "body": "moon",
+        "longitude": 223.32,
+        "sign": "scorpio",
+        "degree": 13.32,
+        "retrograde": false,
+        "latitude": 5.17,
+        "speed": 12.024,
+        "house": 5
+      },
+      {
+        "body": "mercury",
+        "longitude": 271.89,
+        "sign": "capricorn",
+        "degree": 1.89,
+        "retrograde": false,
+        "latitude": -1,
+        "speed": 1.5563,
+        "house": 6
+      },
+      {
+        "body": "venus",
+        "longitude": 241.57,
+        "sign": "sagittarius",
+        "degree": 1.57,
+        "retrograde": false,
+        "latitude": 2.07,
+        "speed": 1.209,
+        "house": 5
+      },
+      {
+        "body": "mars",
+        "longitude": 327.96,
+        "sign": "aquarius",
+        "degree": 27.96,
+        "retrograde": false,
+        "latitude": -1.07,
+        "speed": 0.7757,
+        "house": 8
+      },
+      {
+        "body": "jupiter",
+        "longitude": 25.25,
+        "sign": "aries",
+        "degree": 25.25,
+        "retrograde": false,
+        "latitude": -1.26,
+        "speed": 0.0408,
+        "house": 10
+      },
+      {
+        "body": "saturn",
+        "longitude": 40.4,
+        "sign": "taurus",
+        "degree": 10.4,
+        "retrograde": true,
+        "latitude": -2.44,
+        "speed": -0.0199,
+        "house": 11
+      },
+      {
+        "body": "uranus",
+        "longitude": 314.81,
+        "sign": "aquarius",
+        "degree": 14.81,
+        "retrograde": false,
+        "latitude": -0.66,
+        "speed": 0.0503,
+        "house": 8
+      },
+      {
+        "body": "neptune",
+        "longitude": 303.2,
+        "sign": "aquarius",
+        "degree": 3.2,
+        "retrograde": false,
+        "latitude": 0.24,
+        "speed": 0.0356,
+        "house": 7
+      },
+      {
+        "body": "pluto",
+        "longitude": 251.45,
+        "sign": "sagittarius",
+        "degree": 11.45,
+        "retrograde": false,
+        "latitude": 10.86,
+        "speed": 0.0352,
+        "house": 6
+      },
+      {
+        "body": "north_node",
+        "longitude": 300,
+        "sign": "aquarius",
+        "degree": 0,
+        "retrograde": true,
+        "latitude": 0,
+        "speed": -0.05,
+        "house": 7
+      },
+      {
+        "body": "south_node",
+        "longitude": 120,
+        "sign": "leo",
+        "degree": 0,
+        "retrograde": true,
+        "latitude": 0,
+        "speed": -0.05,
+        "house": 1
+      }
+    ],
+    "unavailable": [],
+    "houses": {
+      "status": "ok",
+      "system": "placidus",
+      "used": "placidus",
+      "fallback": null,
+      "latitude": 51.5,
+      "longitude": 0,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 100,
+          "sign": "cancer",
+          "degree": 10
+        },
+        {
+          "house": 2,
+          "longitude": 130,
+          "sign": "leo",
+          "degree": 10
+        },
+        {
+          "house": 3,
+          "longitude": 160,
+          "sign": "virgo",
+          "degree": 10
+        },
+        {
+          "house": 4,
+          "longitude": 190,
+          "sign": "libra",
+          "degree": 10
+        },
+        {
+          "house": 5,
+          "longitude": 220,
+          "sign": "scorpio",
+          "degree": 10
+        },
+        {
+          "house": 6,
+          "longitude": 250,
+          "sign": "sagittarius",
+          "degree": 10
+        },
+        {
+          "house": 7,
+          "longitude": 280,
+          "sign": "capricorn",
+          "degree": 10
+        },
+        {
+          "house": 8,
+          "longitude": 310,
+          "sign": "aquarius",
+          "degree": 10
+        },
+        {
+          "house": 9,
+          "longitude": 340,
+          "sign": "pisces",
+          "degree": 10
+        },
+        {
+          "house": 10,
+          "longitude": 10,
+          "sign": "aries",
+          "degree": 10
+        },
+        {
+          "house": 11,
+          "longitude": 40,
+          "sign": "taurus",
+          "degree": 10
+        },
+        {
+          "house": 12,
+          "longitude": 70,
+          "sign": "gemini",
+          "degree": 10
+        }
+      ]
+    },
+    "angles": [
+      {
+        "body": "asc",
+        "longitude": 100,
+        "sign": "cancer",
+        "degree": 10,
+        "retrograde": false,
+        "house": 1
+      },
+      {
+        "body": "mc",
+        "longitude": 10,
+        "sign": "aries",
+        "degree": 10,
+        "retrograde": false,
+        "house": 10
+      },
+      {
+        "body": "dsc",
+        "longitude": 280,
+        "sign": "capricorn",
+        "degree": 10,
+        "retrograde": false,
+        "house": 7
+      },
+      {
+        "body": "ic",
+        "longitude": 190,
+        "sign": "libra",
+        "degree": 10,
+        "retrograde": false,
+        "house": 4
+      },
+      {
+        "body": "vertex",
+        "longitude": 50,
+        "sign": "taurus",
+        "degree": 20,
+        "retrograde": false,
+        "house": 11
+      }
+    ],
+    "aspects": [
+      {
+        "a": "sun",
+        "b": "moon",
+        "aspect": "sextile",
+        "orb": 2.95
+      },
+      {
+        "a": "sun",
+        "b": "saturn",
+        "aspect": "trine",
+        "orb": 0.03
+      },
+      {
+        "a": "sun",
+        "b": "asc",
+        "aspect": "opposition",
+        "orb": 0.37
+      },
+      {
+        "a": "sun",
+        "b": "mc",
+        "aspect": "square",
+        "orb": 0.37
+      },
+      {
+        "a": "moon",
+        "b": "saturn",
+        "aspect": "opposition",
+        "orb": 2.92
+      },
+      {
+        "a": "moon",
+        "b": "uranus",
+        "aspect": "square",
+        "orb": 1.49
+      },
+      {
+        "a": "moon",
+        "b": "asc",
+        "aspect": "trine",
+        "orb": 3.32
+      },
+      {
+        "a": "moon",
+        "b": "vertex",
+        "aspect": "opposition",
+        "orb": 6.68
+      },
+      {
+        "a": "mercury",
+        "b": "mars",
+        "aspect": "sextile",
+        "orb": 3.93
+      },
+      {
+        "a": "mercury",
+        "b": "jupiter",
+        "aspect": "trine",
+        "orb": 6.64
+      },
+      {
+        "a": "venus",
+        "b": "mars",
+        "aspect": "square",
+        "orb": 3.61
+      },
+      {
+        "a": "venus",
+        "b": "neptune",
+        "aspect": "sextile",
+        "orb": 1.63
+      },
+      {
+        "a": "venus",
+        "b": "north_node",
+        "aspect": "sextile",
+        "orb": 1.57
+      },
+      {
+        "a": "mars",
+        "b": "jupiter",
+        "aspect": "sextile",
+        "orb": 2.71
+      },
+      {
+        "a": "jupiter",
+        "b": "north_node",
+        "aspect": "square",
+        "orb": 4.75
+      },
+      {
+        "a": "saturn",
+        "b": "uranus",
+        "aspect": "square",
+        "orb": 4.41
+      },
+      {
+        "a": "saturn",
+        "b": "asc",
+        "aspect": "sextile",
+        "orb": 0.4
+      },
+      {
+        "a": "uranus",
+        "b": "pluto",
+        "aspect": "sextile",
+        "orb": 3.36
+      },
+      {
+        "a": "uranus",
+        "b": "mc",
+        "aspect": "sextile",
+        "orb": 4.81
+      },
+      {
+        "a": "uranus",
+        "b": "vertex",
+        "aspect": "square",
+        "orb": 5.19
+      },
+      {
+        "a": "neptune",
+        "b": "north_node",
+        "aspect": "conjunction",
+        "orb": 3.2
+      },
+      {
+        "a": "pluto",
+        "b": "mc",
+        "aspect": "trine",
+        "orb": 1.45
+      }
+    ]
+  },
+  "transit_to_natal": [
+    {
+      "a": "sun",
+      "b": "sun",
+      "aspect": "sextile",
+      "orb": 2.25
+    },
+    {
+      "a": "sun",
+      "b": "moon",
+      "aspect": "conjunction",
+      "orb": 0.7
+    },
+    {
+      "a": "sun",
+      "b": "saturn",
+      "aspect": "opposition",
+      "orb": 2.22
+    },
+    {
+      "a": "sun",
+      "b": "uranus",
+      "aspect": "square",
+      "orb": 2.19
+    },
+    {
+      "a": "sun",
+      "b": "asc",
+      "aspect": "trine",
+      "orb": 2.62
+    },
+    {
+      "a": "sun",
+      "b": "vertex",
+      "aspect": "opposition",
+      "orb": 7.38
+    },
+    {
+      "a": "moon",
+      "b": "north_node",
+      "aspect": "trine",
+      "orb": 7.45
+    },
+    {
+      "a": "moon",
+      "b": "vertex",
+      "aspect": "trine",
+      "orb": 2.55
+    },
+    {
+      "a": "mercury",
+      "b": "sun",
+      "aspect": "sextile",
+      "orb": 1.24
+    },
+    {
+      "a": "mercury",
+      "b": "moon",
+      "aspect": "conjunction",
+      "orb": 1.71
+    },
+    {
+      "a": "mercury",
+      "b": "saturn",
+      "aspect": "opposition",
+      "orb": 1.21
+    },
+    {
+      "a": "mercury",
+      "b": "uranus",
+      "aspect": "square",
+      "orb": 3.2
+    },
+    {
+      "a": "mercury",
+      "b": "asc",
+      "aspect": "trine",
+      "orb": 1.61
+    },
+    {
+      "a": "venus",
+      "b": "mars",
+      "aspect": "trine",
+      "orb": 3.46
+    },
+    {
+      "a": "venus",
+      "b": "jupiter",
+      "aspect": "opposition",
+      "orb": 0.75
+    },
+    {
+      "a": "venus",
+      "b": "north_node",
+      "aspect": "square",
+      "orb": 5.5
+    },
+    {
+      "a": "mars",
+      "b": "mars",
+      "aspect": "opposition",
+      "orb": 7.33
+    },
+    {
+      "a": "mars",
+      "b": "jupiter",
+      "aspect": "trine",
+      "orb": 4.62
+    },
+    {
+      "a": "mars",
+      "b": "uranus",
+      "aspect": "opposition",
+      "orb": 5.82
+    },
+    {
+      "a": "mars",
+      "b": "vertex",
+      "aspect": "square",
+      "orb": 0.63
+    },
+    {
+      "a": "jupiter",
+      "b": "mercury",
+      "aspect": "trine",
+      "orb": 7.1
+    },
+    {
+      "a": "jupiter",
+      "b": "venus",
+      "aspect": "square",
+      "orb": 6.78
+    },
+    {
+      "a": "jupiter",
+      "b": "mars",
+      "aspect": "opposition",
+      "orb": 3.17
+    },
+    {
+      "a": "jupiter",
+      "b": "jupiter",
+      "aspect": "trine",
+      "orb": 0.46
+    },
+    {
+      "a": "jupiter",
+      "b": "vertex",
+      "aspect": "square",
+      "orb": 4.79
+    },
+    {
+      "a": "saturn",
+      "b": "sun",
+      "aspect": "square",
+      "orb": 1.33
+    },
+    {
+      "a": "saturn",
+      "b": "venus",
+      "aspect": "trine",
+      "orb": 7.47
+    },
+    {
+      "a": "saturn",
+      "b": "pluto",
+      "aspect": "trine",
+      "orb": 2.41
+    },
+    {
+      "a": "saturn",
+      "b": "asc",
+      "aspect": "square",
+      "orb": 0.96
+    },
+    {
+      "a": "saturn",
+      "b": "mc",
+      "aspect": "conjunction",
+      "orb": 0.96
+    },
+    {
+      "a": "uranus",
+      "b": "venus",
+      "aspect": "opposition",
+      "orb": 2.96
+    },
+    {
+      "a": "uranus",
+      "b": "mars",
+      "aspect": "square",
+      "orb": 6.57
+    },
+    {
+      "a": "uranus",
+      "b": "neptune",
+      "aspect": "trine",
+      "orb": 1.33
+    },
+    {
+      "a": "uranus",
+      "b": "pluto",
+      "aspect": "opposition",
+      "orb": 6.92
+    },
+    {
+      "a": "uranus",
+      "b": "north_node",
+      "aspect": "trine",
+      "orb": 4.53
+    },
+    {
+      "a": "neptune",
+      "b": "mercury",
+      "aspect": "square",
+      "orb": 0.12
+    },
+    {
+      "a": "neptune",
+      "b": "venus",
+      "aspect": "trine",
+      "orb": 0.44
+    },
+    {
+      "a": "neptune",
+      "b": "neptune",
+      "aspect": "sextile",
+      "orb": 1.19
+    },
+    {
+      "a": "neptune",
+      "b": "north_node",
+      "aspect": "sextile",
+      "orb": 2.01
+    },
+    {
+      "a": "neptune",
+      "b": "mc",
+      "aspect": "conjunction",
+      "orb": 7.99
+    },
+    {
+      "a": "pluto",
+      "b": "venus",
+      "aspect": "sextile",
+      "orb": 1.59
+    },
+    {
+      "a": "pluto",
+      "b": "neptune",
+      "aspect": "conjunction",
+      "orb": 0.04
+    },
+    {
+      "a": "pluto",
+      "b": "north_node",
+      "aspect": "conjunction",
+      "orb": 3.16
+    },
+    {
+      "a": "north_node",
+      "b": "venus",
+      "aspect": "sextile",
+      "orb": 1.57
+    },
+    {
+      "a": "north_node",
+      "b": "jupiter",
+      "aspect": "square",
+      "orb": 4.75
+    },
+    {
+      "a": "north_node",
+      "b": "neptune",
+      "aspect": "conjunction",
+      "orb": 3.2
+    },
+    {
+      "a": "north_node",
+      "b": "north_node",
+      "aspect": "conjunction",
+      "orb": 0
+    }
+  ]
+}

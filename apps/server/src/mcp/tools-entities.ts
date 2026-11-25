@@ -16,7 +16,7 @@ import {
   strictestProfile,
 } from '@seshatlas/core';
 import { asc, eq } from 'drizzle-orm';
-import { chartOptionsFor } from '../context/chart-options.js';
+import { chartOptionsFor, skyOptions } from '../context/chart-options.js';
 import {
   CHART_IDS,
   type ChartPeriod,
@@ -234,7 +234,7 @@ export async function getAstroContext(ctx: Ctx, a: Args<'get_astro_context'>): P
         { occurred_at: q.data.datetime, tz: q.data.tz, location: null },
         // The western sky follows the person's western options and pack; lunar and moon read none of them.
         id === 'western-astrology'
-          ? chartOptionsFor(app, id, src)
+          ? skyOptions(chartOptionsFor(app, id, src))
           : providerOptions(app, ctx.userId),
         { now },
       ).catch((e: unknown) => {

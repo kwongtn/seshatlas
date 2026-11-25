@@ -291,7 +291,7 @@ export default {
   'composer.varValueHint': '模組中用到它的地方都會使用此值，並隨模板一起儲存。',
   'composer.varBirth': '（需要問卜者的出生資料）',
   'composer.varReason':
-    '已略去：{reason, select, birth_missing {沒有記錄問卜者的出生資料。} birth_time_unknown {問卜者的出生時間未知。} gender_missing {沒有記錄問卜者的性別。} gender_unsupported {排盤設定沒有說明問卜者的性別按哪一種盤計算。} longitude_missing {真太陽時需要出生地的經度。} date_out_of_range {這個日期無法排盤。} orb_invalid {排盤設定裡有相位容許度超出範圍。} latitude_missing {不知道出生地的緯度。} school_unknown {排盤設定裡的流派不在目前使用的排盤資料包中。} option_invalid {排盤設定裡有一個選項無效。} ephemeris_unavailable {排盤設定需要瑞士星曆，而它沒有執行。} chart_data_invalid {目前使用的排盤資料包無效。} no_querent_entity {這次占卜沒有以人物或事物作為問卜者。} redaction_profile {目前的遮蔽方案隱藏了出生資料。} other {這張盤不可用。}}',
+    '已略去：{reason, select, birth_missing {沒有記錄問卜者的出生資料。} birth_time_unknown {問卜者的出生時間未知。} gender_missing {沒有記錄問卜者的性別。} gender_unsupported {排盤設定沒有說明問卜者的性別按哪一種盤計算。} longitude_missing {真太陽時需要出生地的經度。} date_out_of_range {這個日期無法排盤。} orb_invalid {排盤設定裡有相位容許度超出範圍。} latitude_missing {不知道出生地的緯度。} school_unknown {排盤設定裡的流派不在目前使用的排盤資料包中。} option_invalid {排盤設定裡有一個選項無效。} ephemeris_unavailable {排盤設定需要瑞士星曆，而它沒有執行。} chart_data_invalid {目前使用的排盤資料包無效。} no_querent_entity {這次占卜沒有以人物或事物作為問卜者。} block_off {這一塊在「設定」→「排盤」→「西方星盤」裡是關閉的。} redaction_profile {目前的遮蔽方案隱藏了出生資料。} other {這張盤不可用。}}',
   'composer.varDesc.ziwei.natal': '紫微斗數命盤：命主、身主、五行局和以表格列出的十二宮。',
   'composer.varDesc.ziwei.decadal': '占卜當天所在的大限。',
   'composer.varDesc.ziwei.yearly': '流年及小限。',
@@ -307,6 +307,11 @@ export default {
   'composer.varDesc.western.natal':
     '西方本命盤的行星、宮位和四軸（出生地已知時才有宮位）、它們的相位以及所用選項。',
   'composer.varDesc.western.transits': '占卜時刻的行星位置，及其與本命盤的相位。',
+  'composer.varDesc.western.lots':
+    '本命盤的阿拉伯點：每個點的公式、星座、度數和宮位，以及所用的點組和日夜判定規則。',
+  'composer.varDesc.western.patterns':
+    '本命天體之間找到的相位格局及其天體和相位，以及未搜尋的格局。',
+  'composer.varDesc.western.parallels': '本命各行星的赤緯、越界的天體，以及平行或反平行的天體對。',
   'composer.varDesc.western.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.varDesc.mesoamerican.long_count': '出生日期的長計曆，及所用的對應常數。',
   'composer.varDesc.mesoamerican.tzolkin': '卓爾金曆日：1 至 13 的數字和一個日符。',

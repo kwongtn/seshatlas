@@ -16,6 +16,7 @@
   import { aspectName, bodyName, pickName } from './labels.js';
   import { chartLang, chartT } from './language.js';
   import PositionsTable from './PositionsTable.svelte';
+  import WesternBlocks from './WesternBlocks.svelte';
 
   interface Props {
     payload: WesternPayload;
@@ -165,6 +166,7 @@
         </div>
       {/if}
       <AspectsTable aspects={natal.aspects} caption={t('charts.we.aspects')} {labels} />
+      <WesternBlocks lots={natal.lots} patterns={natal.patterns} parallels={natal.parallels} {labels} />
     {/if}
     <PositionsTable positions={payload.transit} caption={t('charts.we.transit', { date: asOf })} {labels} />
     {#if payload.transit_to_natal}

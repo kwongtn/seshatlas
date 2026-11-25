@@ -331,7 +331,7 @@ export default {
   'composer.varValueHint': 'Used wherever the blocks use it. Saved with the template.',
   'composer.varBirth': '(needs the querent’s birth data)',
   'composer.varReason':
-    'Left out: {reason, select, birth_missing {no birth data is recorded for the querent.} birth_time_unknown {the querent’s birth time is not known.} gender_missing {the querent’s gender is not recorded.} gender_unsupported {the chart settings do not say which chart to use for the querent’s gender.} longitude_missing {true solar time needs the longitude of the birth place.} date_out_of_range {the date cannot be charted.} orb_invalid {an aspect orb in the chart settings is out of range.} latitude_missing {the latitude of the birth place is not known.} school_unknown {the school in the chart settings is not in the chart-data pack in use.} option_invalid {a chart option in the settings is not valid.} ephemeris_unavailable {the chart settings need the Swiss Ephemeris, which is not running.} chart_data_invalid {the chart-data pack in use is not valid.} no_querent_entity {the reading has no person or thing as querent.} redaction_profile {the redaction profile hides birth data.} other {the chart is not available.}}',
+    'Left out: {reason, select, birth_missing {no birth data is recorded for the querent.} birth_time_unknown {the querent’s birth time is not known.} gender_missing {the querent’s gender is not recorded.} gender_unsupported {the chart settings do not say which chart to use for the querent’s gender.} longitude_missing {true solar time needs the longitude of the birth place.} date_out_of_range {the date cannot be charted.} orb_invalid {an aspect orb in the chart settings is out of range.} latitude_missing {the latitude of the birth place is not known.} school_unknown {the school in the chart settings is not in the chart-data pack in use.} option_invalid {a chart option in the settings is not valid.} ephemeris_unavailable {the chart settings need the Swiss Ephemeris, which is not running.} chart_data_invalid {the chart-data pack in use is not valid.} no_querent_entity {the reading has no person or thing as querent.} block_off {this block is switched off in Settings, Charts, Western chart.} redaction_profile {the redaction profile hides birth data.} other {the chart is not available.}}',
   'composer.varDesc.ziwei.natal':
     'The 紫微斗数 natal chart: 命主, 身主, 五行局 and the twelve palaces as a table.',
   'composer.varDesc.ziwei.decadal': 'The 大限 (decadal period) read at the reading’s date.',
@@ -351,6 +351,12 @@ export default {
     'The western natal planets, houses and angles (houses when the birth place is known), their aspects and the options used.',
   'composer.varDesc.western.transits':
     'The planets at the reading’s time and their aspects to the natal chart.',
+  'composer.varDesc.western.lots':
+    'The Arabic lots of the natal chart: each lot’s formula, sign, degrees and house, with the lot set and the day or night rule used.',
+  'composer.varDesc.western.patterns':
+    'The aspect patterns found among the natal bodies, with their bodies and aspects, and the patterns not searched for.',
+  'composer.varDesc.western.parallels':
+    'The declination of each natal planet, those out of bounds, and the pairs in parallel or contraparallel.',
   'composer.varDesc.western.footer':
     'The line that says the chart is a calculation, not an interpretation.',
   'composer.varDesc.mesoamerican.long_count':

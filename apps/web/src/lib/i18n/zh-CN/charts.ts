@@ -178,7 +178,7 @@ export default {
   'charts.we.orbsByBody': '由预设按天体分别设定',
   'charts.we.left': '这张盘没有计算的项目',
   'charts.we.leftItem':
-    '{name}：{reason, select, needs_data_files {需要可选的瑞士星历数据文件 seas_18.se1（见排盘设置）} unsupported {当前使用的星历无法计算} ephemeris_not_loaded {瑞士星历没有运行} location_required {需要出生地} out_of_range {日期超出星历范围} other {无法计算}}',
+    '{name}：{reason, select, needs_data_files {需要可选的瑞士星历数据文件 seas_18.se1（见排盘设置）} unsupported {当前使用的星历无法计算} ephemeris_not_loaded {瑞士星历没有运行} location_required {需要出生地} operand_not_shown {所需的天体或轴点在这张盘里没有显示} out_of_range {日期超出星历范围} other {无法计算}}',
   'charts.we.houseState':
     '{reason, select, latitude_missing {宫位和四轴需要出生地的纬度。请补上带坐标的出生地，即可看到。} longitude_missing {宫位和四轴需要出生地的经度。请补上带坐标的出生地，即可看到。} location_required {宫位和四轴需要带坐标的出生地。请补上，即可看到。} ephemeris_not_loaded {宫位需要瑞士星历，而本服务器上它没有运行。这里只显示天体，没有宫位。请在排盘设置里查看星历状态。} unsupported {当前使用的星历无法计算宫位，所以只显示天体。请在排盘设置里查看星历状态。} needs_data_files {宫位需要尚未安装的数据文件。请在排盘设置里查看星历状态。} out_of_range {出生日期超出星历覆盖的范围，所以没有宫位。} other {这张盘的宫位无法计算。}}',
   'charts.we.polar': '出生地在极圈内，{system}无法计算宫位，所以改用波菲利制（Porphyry）显示。',
@@ -201,6 +201,45 @@ export default {
   'charts.we.retrograde': '逆行',
   'charts.we.direct': '顺行',
   'charts.we.deg': '{degree}°',
+  // 西方盘的附加区块（MM.4b）：阿拉伯点、相位格局、赤纬平行。只有名称和数字，不说明它们的含义。
+  'charts.we.lots': '阿拉伯点（Lots）',
+  'charts.we.lotsCaption': '各点落在何处',
+  'charts.we.lotSet': '点组：{name}',
+  'charts.we.lotSect': '日夜判定：{chart, select, day {日间} other {夜间}}（{rule}）',
+  'charts.we.lot': '点',
+  'charts.we.formula': '公式',
+  'charts.we.noLots': '没有可以算出的点。',
+  'charts.we.lots.state':
+    '{reason, select, place_withheld {这次导出不含出生地点，而每个点都从上升点起算，所以不显示阿拉伯点。} location_required {阿拉伯点需要带坐标的出生地和出生时间，因为每个点都从上升点起算。请补上出生地，即可看到。} ephemeris_not_loaded {阿拉伯点需要瑞士星历，而本服务器上它没有运行。} unsupported {当前使用的星历无法计算阿拉伯点所需的天体或轴点。} operand_not_shown {阿拉伯点所依据的天体或轴点（太阳、月亮或上升点）没有在这张盘里显示，因为当前使用的数据包把它隐藏了，所以没有计算阿拉伯点。} other {这张盘的阿拉伯点无法计算。}}',
+  'charts.we.patterns': '相位格局',
+  'charts.we.patternsCaption': '找到的格局',
+  'charts.we.pattern': '格局',
+  'charts.we.members': '成员',
+  'charts.we.formedBy': '构成',
+  'charts.we.sameSign': '同在{sign}',
+  'charts.we.noPatterns': '这张盘的天体和相位之间没有找到格局。',
+  'charts.we.notSearched': '未搜索',
+  'charts.we.notSearchedItem':
+    '{name}：{count, plural, other {相位（{aspects}）未启用，所以没有搜索。}}',
+  'charts.we.patterns.state':
+    '{reason, select, ephemeris_not_loaded {相位格局需要瑞士星历，而本服务器上它没有运行。} unsupported {当前使用的星历无法计算搜索格局所需的天体。} operand_not_shown {搜索格局所需的某个天体没有在这张盘里显示，因为当前使用的数据包把它隐藏了，所以没有搜索格局。} other {这张盘的格局无法搜索。}}',
+  'charts.we.parallels': '赤纬平行',
+  'charts.we.parallelsOrb': '平行与反平行的容许度：{degree}°',
+  'charts.we.obliquity': '平黄赤交角（当日）：{degree}°',
+  'charts.we.declinations': '各天体的赤纬',
+  'charts.we.declination': '赤纬（+ 北，- 南）',
+  'charts.we.oob': '越界',
+  'charts.we.yes': '是',
+  'charts.we.oobNote': '越界指赤纬大于上面的平黄赤交角；太阳不参与此项检验。',
+  'charts.we.pairs': '平行或反平行的天体对',
+  'charts.we.kind': '类型',
+  'charts.we.kind.parallel': '平行',
+  'charts.we.kind.contraparallel': '反平行',
+  'charts.we.noPairs': '在容许度内，没有两个天体处于平行或反平行。',
+  'charts.we.parallels.state':
+    '{reason, select, ephemeris_not_loaded {赤纬需要瑞士星历，而本服务器上它没有运行。} unsupported {当前使用的星历无法计算赤纬。} operand_not_shown {计算赤纬所需的某个天体没有在这张盘里显示，因为当前使用的数据包把它隐藏了。} other {这张盘的赤纬无法计算。}}',
+  'charts.we.restsOn': '数据包说明：{source}',
+  'charts.we.blockLeft': '这一块没有计算的内容',
   'charts.body.sun': '太阳',
   'charts.body.moon': '月亮',
   'charts.body.mercury': '水星',
@@ -426,6 +465,23 @@ export default {
     '加上资料包标为次要的相位（半六分相、半四分相、五分相等），前提是预设给了它们容许度。',
   'charts.set.orbsByBody': '这个预设按天体分别设定容许度，所以下面单个相位的容许度不适用。',
   'charts.set.orbPresetValue': '预设：{value}°。',
+  // 西方盘的附加区块（MM.4b）：默认都关；点组和日夜判定规则只在阿拉伯点打开时显示。
+  'charts.set.lots': '阿拉伯点（Lots）',
+  'charts.set.lotsHint':
+    '在西方本命盘页加一张阿拉伯点表：按当前资料包的公式，从上升点和两个天体算出的点。需要出生地和出生时间。关闭时，一切照旧，排盘与原来相同。',
+  'charts.set.lotSet': '点组',
+  'charts.set.lotSetHint':
+    '阿拉伯点用哪一组公式。当前使用的资料包列出它有的点组；选中的那一组的来源显示在这里。',
+  'charts.set.sectRule': '日夜判定规则',
+  'charts.set.sectRuleHint':
+    '怎样把一张盘算作日间盘或夜间盘；夜间有些点会把两段弧互换。当前使用的资料包列出它有的规则；选中的那一条的来源显示在这里。',
+  'charts.set.packDefaultUnset': '未设置（用资料包的默认）',
+  'charts.set.patterns': '相位格局',
+  'charts.set.patternsHint':
+    '在本命天体之间，列出当前资料包定义的相位格局（格局名称照资料包所写，不翻译）。只是几何。关闭时，一切照旧，排盘与原来相同。',
+  'charts.set.parallels': '赤纬平行',
+  'charts.set.parallelsHint':
+    '加上各行星的赤纬、越界的天体，以及在资料包容许度内平行或反平行的天体对。关闭时，一切照旧，排盘与原来相同。',
   'charts.eph.title': '星历',
   'charts.eph.lead': '星历是记录行星位置的表，西方星盘就是据此计算的。服务器启动时读取一次。',
   'charts.eph.line':

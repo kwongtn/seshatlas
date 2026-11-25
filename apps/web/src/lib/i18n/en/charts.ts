@@ -185,7 +185,7 @@ export default {
   'charts.we.orbsByBody': 'set per body by the preset',
   'charts.we.left': 'Left out of this chart',
   'charts.we.leftItem':
-    '{name}: {reason, select, needs_data_files {needs the optional Swiss Ephemeris data file seas_18.se1 (see the chart settings)} unsupported {the ephemeris in use cannot calculate it} ephemeris_not_loaded {the Swiss Ephemeris is not running} location_required {needs the birth place} out_of_range {the date is outside the range of the ephemeris} other {could not be calculated}}',
+    '{name}: {reason, select, needs_data_files {needs the optional Swiss Ephemeris data file seas_18.se1 (see the chart settings)} unsupported {the ephemeris in use cannot calculate it} ephemeris_not_loaded {the Swiss Ephemeris is not running} location_required {needs the birth place} operand_not_shown {a body or angle it is counted from is not shown in this chart} out_of_range {the date is outside the range of the ephemeris} other {could not be calculated}}',
   'charts.we.houseState':
     '{reason, select, latitude_missing {Houses and angles need the latitude of the birth place. Add the place with its coordinates to see them.} longitude_missing {Houses and angles need the longitude of the birth place. Add the place with its coordinates to see them.} location_required {Houses and angles need the birth place with its coordinates. Add it to see them.} ephemeris_not_loaded {Houses need the Swiss Ephemeris, which is not running on this server. The planets are shown without houses. See the ephemeris status in the chart settings.} unsupported {The ephemeris in use cannot calculate houses, so the planets are shown without them. See the ephemeris status in the chart settings.} needs_data_files {Houses need data files that are not installed. See the ephemeris status in the chart settings.} out_of_range {The birth date is outside the range the ephemeris covers, so there are no houses.} other {Houses could not be calculated for this chart.}}',
   'charts.we.polar':
@@ -209,6 +209,46 @@ export default {
   'charts.we.retrograde': 'retrograde',
   'charts.we.direct': 'direct',
   'charts.we.deg': '{degree}°',
+  // Western extra blocks (MM.4b): the lots, the aspect patterns and the declination parallels. Names only; nothing says what they mean.
+  'charts.we.lots': 'Arabic lots',
+  'charts.we.lotsCaption': 'Where each lot falls',
+  'charts.we.lotSet': 'Lot set: {name}',
+  'charts.we.lotSect': 'Day or night: {chart, select, day {day} other {night}} (rule: {rule})',
+  'charts.we.lot': 'Lot',
+  'charts.we.formula': 'Formula',
+  'charts.we.noLots': 'No lot could be calculated.',
+  'charts.we.lots.state':
+    '{reason, select, place_withheld {The lots are not shown because the birth place is not part of this export: every lot is counted from the Ascendant.} location_required {The lots need the birth place (latitude and longitude) and the time of birth, because every lot is counted from the Ascendant. Add the place to see them.} ephemeris_not_loaded {The lots need the Swiss Ephemeris, which is not running on this server.} unsupported {The ephemeris in use cannot calculate what the lots need.} operand_not_shown {A body or angle that the lots are counted from (the Sun, the Moon or the Ascendant) is not shown in this chart, because the pack in use hides it, so the lots are not calculated.} other {The lots could not be calculated for this chart.}}',
+  'charts.we.patterns': 'Aspect patterns',
+  'charts.we.patternsCaption': 'Patterns found',
+  'charts.we.pattern': 'Pattern',
+  'charts.we.members': 'Bodies',
+  'charts.we.formedBy': 'Formed by',
+  'charts.we.sameSign': 'All in {sign}',
+  'charts.we.noPatterns': 'No pattern was found among the bodies and aspects of this chart.',
+  'charts.we.notSearched': 'Not searched',
+  'charts.we.notSearchedItem':
+    '{name}: {count, plural, one {the aspect {aspects} is not in use} other {the aspects {aspects} are not in use}}, so it was not searched for.',
+  'charts.we.patterns.state':
+    '{reason, select, ephemeris_not_loaded {The patterns need the Swiss Ephemeris, which is not running on this server.} unsupported {The ephemeris in use cannot calculate the bodies the patterns are searched among.} operand_not_shown {A body the patterns are searched among is not shown in this chart, because the pack in use hides it, so the patterns are not searched.} other {The patterns could not be searched for in this chart.}}',
+  'charts.we.parallels': 'Declination parallels',
+  'charts.we.parallelsOrb': 'Orb for a parallel or a contraparallel: {degree}°',
+  'charts.we.obliquity': 'Mean obliquity of the ecliptic on the day of birth: {degree}°',
+  'charts.we.declinations': 'Declinations',
+  'charts.we.declination': 'Declination (+ north, - south)',
+  'charts.we.oob': 'Out of bounds',
+  'charts.we.yes': 'Yes',
+  'charts.we.oobNote':
+    'Out of bounds means that the declination is larger than the mean obliquity above. The Sun is not tested.',
+  'charts.we.pairs': 'Bodies in parallel or contraparallel',
+  'charts.we.kind': 'Kind',
+  'charts.we.kind.parallel': 'Parallel',
+  'charts.we.kind.contraparallel': 'Contraparallel',
+  'charts.we.noPairs': 'No two bodies are in parallel or contraparallel within the orb.',
+  'charts.we.parallels.state':
+    '{reason, select, ephemeris_not_loaded {The declinations need the Swiss Ephemeris, which is not running on this server.} unsupported {The ephemeris in use cannot calculate the declinations.} operand_not_shown {A body the declinations are taken for is not shown in this chart, because the pack in use hides it.} other {The declinations could not be calculated for this chart.}}',
+  'charts.we.restsOn': 'Rests on: {source}',
+  'charts.we.blockLeft': 'Left out of this block',
   'charts.body.sun': 'Sun',
   'charts.body.moon': 'Moon',
   'charts.body.mercury': 'Mercury',
@@ -454,6 +494,23 @@ export default {
   'charts.set.orbsByBody':
     'This preset sets orbs per body, so the single-aspect orbs below do not apply.',
   'charts.set.orbPresetValue': 'Preset: {value}°.',
+  // Western extra blocks (MM.4b): each is off unless set; the lot set and the day-or-night rule show only while the lots are on.
+  'charts.set.lots': 'Arabic lots',
+  'charts.set.lotsHint':
+    'Adds a table of lots to the Western tab: points counted from the Ascendant and two bodies by the formulas of the pack in use. It needs the birth place and the time of birth. While it is off, nothing changes and the chart is as it was.',
+  'charts.set.lotSet': 'Lot set',
+  'charts.set.lotSetHint':
+    'Which formulas the lots use. The pack in use lists the sets it holds; the source of the one you choose is shown here.',
+  'charts.set.sectRule': 'Day or night rule',
+  'charts.set.sectRuleHint':
+    'How a chart is counted as a day chart or a night chart; by night some lots swap their two arcs. The pack in use lists the rules it holds; the source of the one you choose is shown here.',
+  'charts.set.packDefaultUnset': 'Not set (the pack’s default)',
+  'charts.set.patterns': 'Aspect patterns',
+  'charts.set.patternsHint':
+    'Adds a list of the patterns the pack in use defines (grand trine, T-square, stellium and so on) among the natal bodies. Geometry only. While it is off, nothing changes and the chart is as it was.',
+  'charts.set.parallels': 'Declination parallels',
+  'charts.set.parallelsHint':
+    'Adds the declination of each planet, the bodies that are out of bounds, and the pairs in parallel or contraparallel within the pack’s orb. While it is off, nothing changes and the chart is as it was.',
   'charts.eph.title': 'Ephemeris',
   'charts.eph.lead':
     'The ephemeris is the table of planet positions the western chart is calculated from. Read once when the server starts.',
