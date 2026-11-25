@@ -20,6 +20,7 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | **R-3a** | E3 (a section for `mesoamerican`), E4a (its pack files and schools), E4b (the 12.8 error list gains `OPTION_INVALID`) | **applied 2026-11-25** on the owner's authorisation (`spec-edit-log.md`) | MM.3a |
 | **R-3a2** | E3 (one amendment of the 12.9 payload: the `labels` key the build needed) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3a (does not block it) |
 | **R-3b2** | E3 (one amendment of the 12.10 payload: the `labels` key, and the `place_withheld` shape of `date` and `omer`) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3b (does not block it) |
+| **R-3a3** | E3a, E3b (the Tzolk'in glyph sets: the `glyph_set` display option and one bullet in 12.9) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3a glyph feature (does not block it) |
 | **R-3b** | E3 (a section for `hebrew`), E4 (its pack files and schools); names the new code `SUNSET_UNAVAILABLE` | **drafted 2026-11-24, below** | MM.3b |
 | **R-4b** | E3a (12.4: lots, aspect patterns, declination parallels), E3b (12.4: fixed stars), E4a (pack files `lots.yaml`, `patterns.yaml`), E4b (`fixed-stars.yaml`); E3b and E4b can be struck together; no new code | **drafted 2026-11-24, below** | MM.4b |
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
@@ -614,3 +615,46 @@ Applied after R-0, R-3a and R-3b by `docs/handoffs/mm-apply-rounds.py` (see `mm-
 ### Authorisation
 
 "Round R-3b2 of docs/handoffs/mm-spec-proposal.md: E3, applied exactly as drafted."
+
+## Round R-3a3
+
+An amendment to the applied round R-3a, drafted 2026-11-25 by the glyph feature that the owner asked for the same day (the Tzolk'in day-sign glyphs, a built-in public-domain set and a person's own sets; the decisions are in ADR-0122 and `docs/GLYPH-SETS.md`). **The build did not wait for it.** SPEC 12.9 as applied says only that the pack has "a glyph key" per sign and that one display option exists (`show_kiche`); it does not describe glyph sets or the `glyph_set` setting.
+
+| Edit | Where | What |
+|---|---|---|
+| E3a | SPEC 12.9, the "Options" bullet | the display-option sentence names both display options |
+| E3b | SPEC 12.9, after the "Renderer" bullet | a new "Glyphs" bullet |
+
+### E3a. SPEC 12.9: the display options
+
+**Where:** 12.9, the bullet "Options (recorded in the snapshot, chosen in Settings, §12.8)", one sentence.
+
+**Old:**
+
+````text
+A display option chooses whether the K'iche' name of a day sign is shown beside the Maya name; its key is fixed in the ADR.
+````
+
+**New:**
+
+````text
+Two display options change what is shown and nothing that is computed: `show_kiche` chooses whether the K'iche' name of a day sign is shown beside the Maya name (it is recorded with the options), and `glyph_set` chooses the pictures of the day signs (see "Glyphs" below; it is not a provider option and is never in the payload or the cache key).
+````
+
+### E3b. SPEC 12.9: the glyphs
+
+**Where:** 12.9, directly after the line that starts `- Renderer: Markdown with one section for each payload key from `long_count` to `aztec``.
+
+**Insert** (one new bullet):
+
+````text
+- Glyphs (a display option): each Maya day sign can be shown with a picture, its glyph (not the Aztec day, which has other glyphs). A glyph set is a folder with a manifest and one image for each glyph key of the `mesoamerican-default` day-signs table; the manifest names the set's licence and credit, and the credit is shown under the table. The built-in set is public domain and ships with the web build. A person may add sets of their own in the data folder (`glyph-sets/<id>/`); the server lists and serves a set only after it has checked the folder, the manifest and every image by its bytes (a file that fails any check, and a set that fails any check, is not listed and answers as an unknown set would), and the choice is made in Settings (`charts.mesoamerican.glyph_set`: unset for the built-in set, `none` for no glyphs, or the id of a set; an unknown id is refused at save). A picture is a picture of a day sign: nothing says what it means (P2). The format and the checks are in `docs/GLYPH-SETS.md`.
+````
+
+### Validated on a copy
+
+Applied after R-0, R-3a and R-3a2 by `docs/handoffs/mm-apply-rounds.py` (see `mm-status.md`): the old string occurs exactly once and the anchor line matches exactly one line; the validator and the P2 scan are run by the script.
+
+### Authorisation
+
+"Round R-3a3 of docs/handoffs/mm-spec-proposal.md: E3a, E3b, applied exactly as drafted."

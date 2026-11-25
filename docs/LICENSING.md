@@ -13,6 +13,7 @@ The licence text is [`LICENSE`](../LICENSE), the unmodified text of version 3 fr
 |---|---|---|
 | Seshatlas code (server, web app, CLI, core, MCP, scripts) | `AGPL-3.0-or-later` | `LICENSE`; `"license"` in every `package.json` |
 | Built-in pack data (decks, spreads, methods, prompts) | what each manifest says, `CC0-1.0` for the built-ins, `CC0-1.0 AND MIT` for the deck | `license.spdx` in each pack manifest (an SPDX expression) |
+| The built-in glyph set of the Mesoamerican tab (twenty SVG pictures of the day signs) | public domain (Wikimedia Commons `PD-self`, by Ekwoman); not `CC0-1.0`, since the dedication is the author's own wording | `apps/web/static/glyphs/mesoamerican-daysign/set.yaml` (`licence`) and `ATTRIBUTION.md` |
 | Packs you or someone else import | whatever the manifest declares; it can be anything | the manifest; the **importer** is responsible for having the right to use and store it |
 | Your journal (readings, notes, photos) | yours; Seshatlas claims nothing | not applicable |
 | Third-party libraries | their own licences, all AGPL-compatible as of 2026-11-05 | [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md) |
@@ -127,6 +128,17 @@ year-bearer sets), each with a `source` note, and copies no passage, table or fi
 `CC BY-SA 4.0` (share-alike text is never copied; the articles are pointers to the works above). Thomas 1897 is public domain. The full list is
 in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Calendar data sources of built-in packs", and in `ATTRIBUTION.md` beside the pack.
 This is a plain-language reading, not legal advice; the owner rules on the pack licence (`docs/handoffs/mm-3a-status.md`, question 8).
+
+## Glyph set of the Mesoamerican tab: sources and licence status
+
+The default pictures of the twenty day signs are the Wikimedia Commons "DaySign" SVGs by Ekwoman, each marked `PD-self` (public domain) on its file
+page; the exact files, revisions and edits are in `apps/web/static/glyphs/mesoamerican-daysign/ATTRIBUTION.md`, and the list of works is in
+[`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Pictures of the built-in glyph set". A set is data like a pack: **a set you drop into
+`<data dir>/glyph-sets/` keeps whatever licence its `set.yaml` declares, and you are responsible for having the right to use and store it**; the
+program's licence does not change it. The glyph images of mayankin.com are **all rights reserved**: they are never in the repository, the build or
+the image, and can only be used through the local plugin (`docs/GLYPH-SETS.md`), at your own responsibility. This is a plain-language reading, not
+legal advice. One point stays open for the owner: the Commons file pages say "Own work" and name no source, so whether Ekwoman's drawings trace an
+older Maya source was not checked.
 
 ## Hebrew date pack: sources and licence status
 

@@ -297,6 +297,18 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     is left out of copies, bundles and MCP, as for the other charts. The names come from the built-in pack `mesoamerican-default` (Settings, **Packs**, **Method packs**; each table
     and row cites its source). The labels on the screen are the web part's; check them against this description.
 
+    **Day-sign pictures (glyph sets; design note `docs/GLYPH-SETS.md`):** the Tzolk'in day signs show a small picture beside the name. The default is the built-in set `mesoamerican-daysign`
+    (twenty public-domain drawings by Ekwoman from Wikimedia Commons; it ships in the web build and its licence and credit are shown under the table). It is chosen in Settings, **Charts**, the
+    Mesoamerican options (the setting `charts.mesoamerican.glyph_set`: absent is the built-in set, `none` shows no pictures, anything else is the id of a set of your own). This is a display choice:
+    it never changes the calculation or what a copy, bundle or MCP answer holds. **To use your own set**, make a folder `<data dir>/glyph-sets/<set-id>/` (the data directory is `SESHATLAS_DATA_DIR`:
+    `.data` in development, `/data` in the Docker image) holding a `set.yaml` and the pictures it names. The `set.yaml` has: `id` (the folder name; `^[a-z][a-z0-9-]{0,39}$`, and not `none`),
+    `name`, `adapter: mesoamerican`, `kind: tzolkin-day-signs`, `licence` (free text, required), optional `attribution` and `source` (an `https://` address), `monochrome` (`true` if the art is one
+    ink colour, so the dark theme may invert it) and `glyphs:`, which maps **exactly** the twenty glyph keys of the pack (`tzolkin-imix`, `tzolkin-ik`, `tzolkin-akbal` ... `tzolkin-ajaw`; the same
+    keys as `glyph` in `packages/packs/methods/mesoamerican-default/day-signs.yaml`) to file names. A file is an `.svg`, `.png` or `.webp` of at most 256 KiB, named `^[a-z0-9][a-z0-9._-]{0,63}$`
+    (no subfolder, no link). The easiest start is to copy `apps/web/static/glyphs/mesoamerican-daysign/` and replace the drawings. A set that fails any check (a missing or extra key, a file that is
+    not really the picture its name says, an SVG with a script, an event handler, an outside link or a DOCTYPE) is left out of the list, and nothing about it is logged. You are responsible for the
+    right to use and store the pictures you add (`docs/LICENSING.md`).
+
 31e. **Hebrew date (MM.3b, SPEC 12.10):** the system is **off** until you switch it on: Settings, **Charts**, the switch for the Hebrew date (the setting `charts.hebrew.enabled`;
     while it is off nothing is calculated, shown, bundled, exported or returned over MCP). Then open a person who has a birth **date**: **Birth charts** has a Hebrew tab. It shows,
     as plain facts, the **Hebrew date** (year, month name, day, and whether the year is a leap year; a leap year has Adar I and Adar II and no Adar), the **Omer** day (1 to 49, or

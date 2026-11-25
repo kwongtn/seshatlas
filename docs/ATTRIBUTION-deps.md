@@ -94,6 +94,27 @@ is a plain-language reading, not legal advice, and the owner rules on it (status
 
 Not used: any commercial astrology API, SDK or site, and the GPL `maya-dates` library (GPL-3.0-only; not a source for a permissive pack).
 
+## Pictures of the built-in glyph set `mesoamerican-daysign` (MM.3a follow-up, 2026-11-25)
+
+Not a library and not pack data: twenty SVG files that ship in the web build at `apps/web/static/glyphs/mesoamerican-daysign/` (they reach the Docker
+image with the rest of `apps/web/static`; no server route serves them). Each is the work of one Wikimedia Commons contributor, **Ekwoman** ("Own work",
+2008), whose file pages carry the Commons template `PD-self`: "I, the copyright holder of this work, release this work into the public domain. This
+applies worldwide." plus a fallback licence "without any conditions, unless such conditions are required by law". No attribution is required; the set
+credits the author anyway (`set.yaml`, `ATTRIBUTION.md` beside the files, and the line shown under the chart). The licence of each file, the
+Commons file page, the exact Commons file that was read, which revision was used and what was changed in it are in
+`apps/web/static/glyphs/mesoamerican-daysign/ATTRIBUTION.md`. The drawing names no catalogue or plate as its source ("Own work"); whether it
+traces an older Maya source is **not known** (not checked at the original).
+
+| Work | Used for | Licence status | What ships |
+|---|---|---|---|
+| Wikimedia Commons, `File:DaySign_*.svg` (20 files), by Ekwoman, 2008 | the picture of each Tzolk'in day sign in the Mesoamerican tab (default set) | public domain (`PD-self`, read on every file page and by the Commons API, 2026-11-25) | 20 SVG drawings made from the **author's own 2008 uploads** (not the current Commons versions, ten of which are another contributor's redrawing); the path data is the author's, unchanged; the editor's private data is stripped |
+
+**Not used and never bundled:** the glyph images of mayankin.com (the Dreamspell "seals"). The site states "All Rights Reserved", gives no licence for the
+images, and its Terms of Service bar copying without written permission. They are supported only as a **local plugin** that the owner runs on their
+own machine (`scripts/glyph-set-mayankin.mjs`, see `docs/GLYPH-SETS.md`): nothing in the repository, the build or the Docker image holds or fetches
+them. Also not used: the Commons family `MAYA-g-log-cal-D01` to `D20` (Bluebalam; `CC BY-SA 4.0`, and `CC BY 2.5` for Ok), because share-alike
+would bind adaptations and the public-domain family covers all twenty signs.
+
 ## Calendar data sources of built-in packs: `hebrew-default` (MM.3b, 2026-11-25)
 
 Not libraries: no code or text of these works ships. The pack `packages/packs/methods/hebrew-default/` (licence `CC0-1.0`, hand-written) holds

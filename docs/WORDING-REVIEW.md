@@ -2093,3 +2093,37 @@ Written by the MM.4b web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/charts
 #### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 
 `corepack pnpm i18n:zh-tw` converted the new strings and no override was added: OpenCC wrote 未搜尋, 相位未啟用, 點組, 赤緯平行, 資料包說明 and 平黃赤交角（當日） itself, the same words as the core's own zh-TW text. One zh-CN string was reworded so that OpenCC would not write 專案 for 项目 (a sentence now says 天体或轴点). A native reader is asked to confirm the converted Settings and reason sentences too.
+
+## Glyph sets of the Mesoamerican tab: the one text that no catalogue translates (core and assets part, 2026-11-25)
+
+Written by the glyph core writer. A glyph set's `name`, `licence` and `attribution` are plain text in its `set.yaml` (one language, no locale map), and the page shows them as written under the Tzolk'in table and in the set choice. The user-interface labels of the choice (written by the web part) are listed in the web part's own section, once it lands. The built-in set says, in `apps/web/static/glyphs/mesoamerican-daysign/set.yaml`:
+
+- `name` · **English:** Maya day signs (Wikimedia Commons, public domain)
+- `attribution` · **English:** Drawings by Ekwoman on Wikimedia Commons.
+
+#### Question for a native reader (and the owner)
+
+1. The set's `name` and `attribution` stay in English in every interface language, because a manifest has no per-language text. Is that acceptable for the built-in set, or should the page show a translated name for the built-in set only (a catalogue string keyed by the set id), while a person's own sets keep the text they wrote? The two lines above would then need zh-CN and zh-TW wording.
+
+## Glyph sets of the Mesoamerican tab: the interface strings (web part, 2026-11-25)
+
+Written by the glyph web writer. The credit line under the Tzolk'in table puts together the set's own `name`, `licence` and `attribution` (plain text from its `set.yaml`, shown as written; see the section above) and the words below. A trailing full stop of a name or a licence is dropped so the line does not double it. The line follows the chart language, like the rest of the tab; the settings strings follow the interface language.
+
+- `charts.mm.glyphs` · **English:** Glyphs: {name}. {licence}. {attribution} · **简体中文:** 日符图形：{name}。{licence}。{attribution}
+- `charts.mm.glyphsPlain` (a set that gives no credit) · **English:** Glyphs: {name}. {licence}. · **简体中文:** 日符图形：{name}。{licence}。
+- `charts.set.mmGlyphs` (label of the choice) · **English:** Day-sign glyphs · **简体中文:** 日符图形
+- `charts.set.mmGlyphsHint` · **English:** Your own sets go in the data folder, in a folder named glyph-sets: see the Glyph sets guide. Display only: it changes no calculation. · **简体中文:** 你自己的图集放在数据文件夹下、名为 glyph-sets 的文件夹中：见“Glyph sets”指南。仅影响显示，不改变任何计算。
+- `charts.set.mmGlyphBuiltin` · **English:** Built-in set (Wikimedia Commons, public domain) · **简体中文:** 内置图集（维基共享资源，公有领域）
+- `charts.set.mmGlyphNone` · **English:** No glyphs · **简体中文:** 不显示图形
+- `charts.set.mmGlyphLocal` (one of the person's own sets) · **English:** {name} ({licence}) · **简体中文:** {name}（{licence}）
+- `charts.set.mmGlyphGone` (the stored set is no longer in the data folder) · **English:** Not found (the set was removed) · **简体中文:** 找不到（该图集已被移除）
+
+#### Questions for a native reader
+
+1. 图形 / 图集 for "glyph" and "set of glyphs": the pictures are drawings of the day signs (日符), not letters, so 图形 was chosen over 字形. Is 日符图形 clear, or is 日符图案 / 日符图样 better?
+2. The hint names the guide as "Glyph sets" in English, because the guide is an English file in the project's `docs/` and the app carries no link to it. Should the zh-CN sentence name the guide in Chinese anyway?
+3. 内置图集 (built-in set) and 维基共享资源 (Wikimedia Commons): is 维基共享资源 the usual Chinese name, or should the line say 维基共享资源 (Wikimedia Commons) in both languages?
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+`corepack pnpm i18n:zh-tw` converted the new strings and no override was added. The hint is worded with 下 (not 里) so OpenCC does not leave 里 for 裡: 你自己的圖集放在資料目錄下、名為 glyph-sets 的資料夾中. 內建圖集 is OpenCC's word for 内置图集.

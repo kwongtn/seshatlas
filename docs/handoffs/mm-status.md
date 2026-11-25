@@ -7,6 +7,7 @@ Written 2026-11-24. **Read first:** the contract `docs/handoffs/mm-contracts.md`
 |---|---|---|---|---|
 | MM.0 groundwork | **built**, `check` green, committed | `mm-0-status.md` | 0118 | none needed |
 | MM.3a Mesoamerican | **built 2026-11-25** (R-0 and R-3a applied on the owner's authorisation), `check` green, e2e 9 of 9, Docker smokes pass | `mm-3a-status.md` (section 9) | 0119 | R-0, R-3a applied; R-3a2 (the `labels` key) drafted, not authorised |
+| MM.3a glyphs (follow-up) | **built 2026-11-25** at the owner's request: built-in public-domain day-sign glyphs, pluggable glyph sets, a local mayankin plugin (not run); `check` green but for load flakes, e2e 9 of 9, Docker smokes pass | `mm-3a-status.md` (section 10) | 0122 | R-3a3 drafted, not authorised |
 | MM.3b Hebrew date | **built 2026-11-25** (R-3b applied on the owner's authorisation), `check` green, e2e 9 of 9, Docker smokes pass | `mm-3b-status.md` (section 9) | 0120 | R-3b applied; R-3b2 (`labels`, the withheld shape) drafted, not authorised |
 | MM.4b Western extra blocks | **built 2026-11-25** without fixed stars (R-4b E3a and E4a applied on the owner's authorisation; E3b and E4b struck, still drafted), `check` green but for one load-flaky timing test, e2e 13 of 13, Docker smokes pass | `mm-4b-status.md` (section 9) | 0121 | R-4b applied (E3a, E4a) |
 | MM.4a Western timing | evidence done, round drafted | `mm-4a-status.md` | | R-4a |
