@@ -143,6 +143,18 @@ Node's `Intl` as a test oracle only; nothing of ICU4X, Hebcal or *Calendrical Ca
 [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Calendar data sources of built-in packs", and in `ATTRIBUTION.md` beside the pack. This is
 a plain-language reading, not legal advice.
 
+## Western extra blocks (lots, patterns, parallels): sources and licence status
+
+The built-in pack `western-astrology` (MM.4b) stays hand-written data under `CC0-1.0` and keeps its version 1.0.0; it gains `lots.yaml` and `patterns.yaml`. They hold
+**facts and definitions only**: three lot formulas (the Lot of Fortune in two schools, the Lot of Spirit), two sect rules, six aspect-pattern geometries, the stellium
+rule, a declination-parallels orb of 1 degree and the out-of-bounds boundary. Each table and row has a `source` note, and no passage, table or figure of any work is
+copied. The formulas come from works in the public domain by age: Firmicus Maternus (Kroll and Skutsch Latin), Ptolemy (Ashmand 1822) and Lilly (1647). The Lot of Spirit
+rests on Valens' *Anthology* II.22 as read in a draft translation whose **text licence is unclear**, so the pack takes only the formula (a fact) and the citation, with no
+quotation or paraphrase; dropping that one row would remove the dependency. The mean obliquity (IAU 2006, Hilton et al.; coefficients read from ERFA `obl06.c`) is a
+scientific fact computed in code, and no ERFA code is copied. The pattern geometry and the 1-degree orb rest on **secondary sources** (no textbook was read), which the
+`source` notes say; Wikipedia (`CC BY-SA 4.0`) is a pointer only and none of its text is copied. The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section
+"Western chart data sources of the built-in pack". This is a plain-language reading, not legal advice.
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

@@ -117,3 +117,23 @@ Not shipped, because no source was confirmed: Reuchlin's list of the Latin spell
 Wikipedia, CC BY-SA 4.0, which would have made the pack `CC0-1.0 AND CC-BY-SA-4.0`), a dating of the 72 names by five-day blocks (Lenain 1823,
 an illegible scan), a nightfall reading of the day, and Karaite, Samaritan and Boethusian readings of the Omer count. Not used: any commercial
 astrology API, SDK or site. The sunset of the optional `sunset` reading is computed with `astronomy-engine` (MIT), already listed above.
+
+## Western chart data sources of the built-in pack `western-astrology`: lots, patterns, parallels (MM.4b, 2026-11-25)
+
+Not libraries: no code or text of these works ships. The pack `packages/packs/methods/western-astrology/` (licence `CC0-1.0`, hand-written; its
+version stays 1.0.0) gains `lots.yaml` and `patterns.yaml`, which hold **facts and definitions only** (three lot formulas, two sect rules, six pattern
+geometries, the stellium rule, a parallels orb of 1 degree and the out-of-bounds boundary), each cited in the `source` note of its table or row. The
+evidence step is `docs/handoffs/mm-4b-status.md` (sections 2, 4 and 8). The licence column is a plain-language reading, not legal advice.
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| Firmicus Maternus, *Mathesis* IV.17 (Kroll and Skutsch Latin, read via Thayer's transcription) | the arcs of the Lot of Fortune, reversed by night | public domain by age | one formula |
+| Ptolemy, *Tetrabiblos* ch. XIII (Ashmand, 1822) | the Lot of Fortune with the same arcs by day and by night | public domain by age | one formula |
+| William Lilly, *Christian Astrology* (1647), pp. 143-144 (archive.org text, OCR) | the worked example of the Lot of Fortune (a test value); the reading of "above the earth" as houses 12 to 7 | public domain by age; sign glyphs read from the numbers, pages beyond 143-144 not pinned | one formula, one worked example in a test |
+| Vettius Valens, *Anthology* II.22 (M. Riley draft translation) | the arcs of the Lot of Spirit | the licence of the translator's **text is unclear** (the repository is GPL-2.0, which is its code licence, not stated for the text); the Greek was not read; **only the formula (a fact) and the citation are used**, no quotation or paraphrase | one formula |
+| IAU 2006 precession model (Hilton et al. 2006), coefficients as printed in ERFA `obl06.c` | the mean obliquity of date, for the declination and the out-of-bounds boundary | scientific facts; ERFA is BSD-style and derived from IAU SOFA; read, no code copied | one polynomial, in code |
+| Two web articles on declination parallels and the Wikipedia articles on aspect patterns | the pattern geometry and the 1-degree orb | secondary sources: no textbook was read; Wikipedia is **CC BY-SA 4.0** (share-alike), so no text is copied and the articles are pointers only | mathematical definitions and one number, labelled as the pack's own |
+
+Not shipped, because no formula was confirmed in a source that was read: the lots of Eros, Necessity, Courage, Victory, Nemesis, Marriage and Death, and
+Firmicus's "desires" and "necessity" lots. Textbooks on aspect patterns (Brady, Hamaker-Zondag, Jones) and the traditional authors on parallels were not
+reached, so every pattern threshold and the orb are marked as resting on secondary sources. Not used: any commercial astrology API, SDK or site.

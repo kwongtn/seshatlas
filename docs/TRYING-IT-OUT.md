@@ -315,6 +315,23 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     ("Keep place names" on, or no redaction), and when it is not they are left out and the chart says so, never replaced by the midnight date. The names come from the built-in pack
     `hebrew-default` (Settings, **Packs**, **Method packs**; each table cites its source). The labels on the screen are the web part's; check them against this description.
 
+31f. **Western extra blocks: lots, aspect patterns, declination parallels (MM.4b, SPEC 12.4):** they are **off** until you switch them on: Settings, **Charts**, **Western chart**, the three
+    block switches (lots, patterns, parallels), and two choices for the lots: the **lot set** (`reversed`, the default, or `ptolemy-lilly`) and the **sect rule** (`sun-house`, the default,
+    or `sun-horizon`). With all three off the **Western natal** tab and its copied Markdown are exactly what they were. Switch one on and the tab gains a section for it, and "Options used"
+    names it. **Lots:** the Lot of Fortune and the Lot of Spirit (the `ptolemy-lilly` set holds the Fortune only, with the same arcs by day and by night), each with its longitude, sign and
+    house. Lots use the Ascendant, so they need a birth time and a birth place: without a place the section says a place is
+    needed, and with the place not allowed to leave (redaction profile) the chart is sent without the lots and says so. Try Greenwich (51.4779 N, 0.0015 W), Placidus, tropical, 2000-01-01
+    12:00 UT: Fortune 327.22 degrees (Aquarius 27.22) and Spirit 81.31 (Gemini 21.31); at 00:00 UT the same day (night) the default gives Fortune 249.59 (Sagittarius 9.59), `ptolemy-lilly`
+    gives 124.46 (Leo 4.46), and Spirit 124.46.
+    These are computed values, not published ones; only William Lilly's worked Fortune of 1647 is published (a test). **Patterns:** each pattern found (grand trine, T-square, grand cross,
+    yod, kite, mystic rectangle, and a stellium of three or more bodies in one sign) with its member bodies and the aspects that form it, found within the orbs of the orb preset you chose;
+    a grand cross hides its four T-squares and a kite its grand trine. The yod needs the quincunx, a minor aspect: with minor aspects off the section says the yod was not searched. No
+    place is read. **Parallels:** the declination of the ten planets, each pair in parallel (the same side of the equator) or contraparallel (opposite sides) within 1 degree, and the
+    bodies out of bounds (a declination beyond the mean obliquity of date; the Sun is left out of that test). No place is read. Try 2026-11-24 12:00 UT: Mars and Jupiter are in
+    parallel, the Sun and Uranus in contraparallel, and the Moon and Pluto are out of bounds (computed on the Swiss files). Nothing says what a lot, a pattern or a parallel means. The names
+    and the numbers come from the built-in pack `western-astrology` (Settings, **Packs**, **Method packs**; each table cites its source, and the pattern definitions and the 1-degree orb say
+    they rest on secondary sources). The labels on the screen are the web part's; check them against this description.
+
 32. **Swap a chart-data pack:** Settings, **Packs**, **Method packs** now also groups the 紫微斗数, 八字 and western
     astrology packs, each with its schools or orb presets. Import `fixtures/packs/valid/ziwei-alt` (zip it first, like any pack),
     press **Use this one**, then in Settings, **Charts** choose one of its schools and Save. The person's 紫微 tab names the
@@ -514,7 +531,7 @@ E2E_WEBKIT=1 corepack pnpm e2e --project=webkit   # the same in Safari's engine 
 ## 5. What is not built
 
 Hosted MCP connectors checked against real services (see `docs/MCP-CLIENTS.md`), professional/client sessions and reports (M9),
-offline writes and multi-user (M10). The western chart (M6.1) has no aspect patterns, no composite/synastry charts and no hourly transits; Chiron and the asteroids cover the years
+offline writes and multi-user (M10). The western chart (M6.1) shows aspect patterns only when you switch them on (item 31f; no fixed stars yet), and has no composite/synastry charts and no hourly transits; Chiron and the asteroids cover the years
 1800 to 2399 (the bundled Swiss data files; more years go in the data folder); the sidereal zodiac and houses need the Swiss Ephemeris (the official image has it). Not yet checked on a real phone, a Linux host, or any real hosted LLM client.
 Checked with Docker (OrbStack) on 2026-11-04: `deploy/Caddyfile` passes `caddy validate`, the image builds and runs as a
 non-root user with a read-only filesystem, and `/healthz` answers; MCP and the OAuth addresses answer 404 until you switch

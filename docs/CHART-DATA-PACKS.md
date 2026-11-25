@@ -300,6 +300,71 @@ data:
 
 The three table files of this example are copied unchanged from the built-in folder `packages/packs/methods/hebrew-default/`; only `schools.yaml` differs.
 
+## Western chart: lots, aspect patterns and parallels
+
+The built-in pack `western-astrology` (`adapter: western-astrology`, SPEC sections 12.4 and 12.8) already holds three files, `aspects.yaml`, `orbs.yaml` and
+`bodies.yaml`, and it gains two for the extra natal blocks. Each block is a switch in Settings > Charts > Western chart that is **off until the person turns it
+on**; the pack's version stays 1.0.0, a chart with every block off is byte for byte what it was, and a block's table is read, and enters the cache key, only
+while its switch is on. A pack may give either file or both, and whatever it leaves out keeps the built-in table; a section it gives (`lots`, `lot_sets`,
+`patterns`, `clusters`) replaces the built-in section whole. Names only: nothing here says what a lot, a pattern or a parallel means, and every table and row
+should carry a `source` note (one line, 600 characters at most) that says where it comes from.
+
+| File | Top key | Entry |
+|---|---|---|
+| `lots.yaml` | `sect` | `{ default, rules }`: the rules for deciding day or night, `sun-house` (the Sun is in houses 7 to 12) and `sun-horizon` (the Sun's longitude minus the Ascendant's, modulo 360, is at least 180); each rule `{ id, names, source }`. The code decides with these two only; a pack names them and labels them as its own |
+| `lots.yaml` | `lots` | `{ id, names, plus, add, subtract, reverse_at_night, source }`: `longitude = plus + add - subtract`, arcs in the order of the signs, modulo 360; by night, when `reverse_at_night` is true, `add` and `subtract` swap. An operand is a body or angle id of `bodies.yaml`, or a lot listed **earlier** in the file (so there is no circle); a lot's own id is not a body id |
+| `lots.yaml` | `lot_sets` | `{ id, default?, names, lots, source }`: the lots one choice shows, in that order; the person picks one (`lot_set`), else the one marked `default` |
+| `patterns.yaml` | `patterns` | `{ id, names, nodes, edges, suppresses?, source }`: 3 to 5 interchangeable member slots; each edge `[slot, slot, aspect id]` names an aspect of `aspects.yaml`, each pair of slots at most once, every slot in an edge; `suppresses` lists smaller patterns (fewer slots) that lie wholly inside a match of this one and are then hidden |
+| `patterns.yaml` | `clusters` | `{ id, names, by: sign, min_bodies, source }`: `min_bodies` (2 to 20) or more bodies in one sign (the stellium) |
+| `patterns.yaml` | `include_angles` | `true` or `false`: whether the Ascendant, the Midheaven and the Vertex may be members (the built-in pack says `false`: members are bodies) |
+| `patterns.yaml` | `parallels` | `{ orb, bodies, out_of_bounds: { boundary: mean-obliquity, exclude }, source }`: the orb in degrees (0 to 30, inclusive, rounded to 0.01 like the aspect orbs), the bodies whose declinations are listed (not angles), and the ids left out of the out-of-bounds test (the Sun) |
+
+A pattern has no orbs of its own: each aspect between two members is one the chart already has, found within the orb of the orb preset in use. A pattern
+that needs an aspect which is not in use is listed as **not searched**, not left out silently: the quincunx is a minor aspect, so with minor aspects off the
+yod is not searched. Declinations are computed from the body's ecliptic position and the IAU 2006 mean obliquity of date; a body is out of bounds when the
+magnitude of its declination exceeds that obliquity.
+
+```yaml
+# example-pack: western / lots.yaml
+# A pack that offers one lot set (the arcs do not swap by night) and decides day or night by the horizon test.
+source: "Example only."
+sect:
+  default: sun-horizon
+  rules:
+    - { id: sun-horizon, names: { en: "Sun above the horizon" }, source: "Example only: the Sun's longitude minus the Ascendant's, modulo 360, is at least 180." }
+lots:
+  - { id: fortune-plain, names: { en: "Lot of Fortune (plain)" }, plus: asc, add: moon, subtract: sun, reverse_at_night: false, source: "Example only." }
+lot_sets:
+  - { id: plain, default: true, names: { en: "Plain" }, lots: [fortune-plain], source: "Example only." }
+```
+
+```yaml
+# example-pack: western / patterns.yaml
+# A stellium needs four bodies in a sign, and parallels count within half a degree.
+source: "Example only."
+clusters:
+  - { id: stellium, names: { en: "stellium" }, by: sign, min_bodies: 4, source: "Example only: four or more bodies in one sign." }
+parallels:
+  source: "Example only."
+  orb: 0.5
+  bodies: [sun, moon, mercury, venus, mars, jupiter, saturn]
+  out_of_bounds: { boundary: mean-obliquity, exclude: [sun] }
+```
+
+```yaml
+# example-pack: western / method.yaml
+schema: seshatlas/method/v1
+id: my-western
+version: 1.0.0
+name: { en: "My Western blocks" }
+license: { spdx: "CC0-1.0" }
+adapter: western-astrology
+input_kind: chart
+data:
+  - ./lots.yaml
+  - ./patterns.yaml
+```
+
 ## Checking a pack
 
 `seshatctl pack validate <folder>` (or installing it in Settings) reads the files. It **refuses** a pack with: an unknown key in a rule or convention, a label
@@ -315,6 +380,12 @@ A Hebrew pack is refused for a missing file, a month table that lacks one of the
 `first` that is not 16 Nisan, a list of sefirot that is not seven, a table of pairings that is not seven rows of seven or whose cell is not
 `<inner>-she-be-<outer>`, an `angels.yaml` that is not 72 rows with row `n` at position `n`, a root that is not three Hebrew letters, a Latin spelling that
 is not one plain word, a repeated key, a convention outside its two choices, and a school that names a table the pack lacks.
+
+A Western pack's block files are refused for a lot operand that is not a body of the pack or a lot listed earlier, a lot given the id of a body, a lot set that
+names a lot the pack lacks (or two defaults), a sect rule the code cannot decide, a pattern edge that names an aspect the pack lacks or joins a slot it does not
+have, a pattern that hides one that is not smaller (so no two patterns hide each other in a circle), more than 5 slots, a cluster that is not `by: sign`, a
+`parallels` orb outside 0 to 30 degrees or a body it lacks, a table of more than 64 rows, a name or note that is not one plain line, a reserved key and an id that is
+not a plain id. The loader checks every table when the pack is installed; a chart reads a block's table only while its switch is on.
 
 What it cannot check: whether a table is right. The `source` note is for that; say where a table comes from.
 

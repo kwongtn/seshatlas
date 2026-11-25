@@ -1977,3 +1977,119 @@ Written by the MM.3b web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/charts
 #### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 
 `corepack pnpm i18n:zh-tw` converted the new strings and no override was added: OpenCC wrote 曆 (calendar) in 希伯來曆日期 and 閏年 for 闰年 itself, and the headings equal those of the core's own zh-TW text. A native reader is asked to confirm the converted Settings and reason sentences too.
+
+## MM.4b (Western extra blocks): the names of the lots, the lot sets, the sect rules and the patterns, for a native reader (slice MM.4b, 2026-11-25)
+
+The built-in pack `packages/packs/methods/western-astrology/` (files `lots.yaml` and `patterns.yaml`) stores **names in English only**: no zh-CN, zh-TW or other gloss of any lot, lot set, sect rule, pattern or cluster, and no meaning of any of them. The older rows of the pack (aspects, orb presets, bodies) already carry zh-CN and zh-TW names; these new rows do not, because none was verified. zh-TW is generated from zh-CN by `corepack pnpm i18n:zh-tw`; nobody has read it. This section lists the pack's own English names and **settles none of the questions**. The user-interface strings of the Western tab and of Settings come with the web part of the slice and are listed in a later section.
+
+### Questions for a native reader
+
+1. **The word "lot".** The pack uses "Lot" (the Greek *klēros*; "Arabic part" is the medieval name). What is the usual word for it in zh-CN and in zh-TW, in the sense of a calculated point of the chart? The name of one lot must serve the tab, the copied Markdown and the prompt variables.
+2. **Lot of Fortune and Lot of Spirit.** Both are names of calculated points, not statements about anyone's fortune or spirit. Is there a usual rendering of each that reads as the name of a point, and one that does not read as a promise of luck or as a statement about a person? (The pack's P2 rule: names, never meanings.)
+3. **"Lot of Fortune (same formula by day and night)".** The second Fortune row has a bracket that says which arcs it uses. It names a school (Ptolemy and Lilly), not a different lot. How should the bracket be written so that it still reads as a plain description of the arcs?
+4. **The two lot sets** are named "Reversed at night (Firmicus, Valens)" and "Ptolemy and Lilly". Should the author names stay in Latin script, or be written in Chinese? Is "reversed at night" clear as the name of a set of arcs (the two arcs swap by night)?
+5. **The two sect rules** are named "Sun in houses 7 to 12" and "Sun above the horizon (Ascendant test)". They decide only whether a chart counts as a day chart or a night chart for the lots. Is there a usual Chinese word for the day or night chart (*sect*), and is the phrase "Ascendant test" clear?
+6. **The six pattern names:** grand trine, T-square, grand cross, yod, kite and mystic rectangle, and the cluster **stellium**. What are the usual Chinese names? "Mystic" and "yod" (from the Hebrew letter) are traditional names, not claims: is there a plain Chinese name for each that does not read as one?
+7. **Declination, parallel, contraparallel and out of bounds** (the words the parallels section will use). What are the usual Chinese words? "Out of bounds" is a technical term for a declination beyond the obliquity of the ecliptic; in English it can read as a fault. Is there a neutral Chinese term that only says what is measured?
+8. **Wording that says what a row rests on** is not in the names. The pack's `source` notes say that the pattern definitions and the orb of 1 degree rest on secondary sources; the app does not call any pattern or lot "the right one".
+
+### The names, as stored
+
+The lots (id, name; the formula is data, not a name):
+
+| Id | English |
+|---|---|
+| `fortune` | Lot of Fortune |
+| `fortune-fixed` | Lot of Fortune (same formula by day and night) |
+| `spirit` | Lot of Spirit |
+
+The lot sets: `reversed` (default): Reversed at night (Firmicus, Valens); `ptolemy-lilly`: Ptolemy and Lilly.
+
+The sect rules: `sun-house` (default): Sun in houses 7 to 12; `sun-horizon`: Sun above the horizon (Ascendant test).
+
+The patterns: `grand-trine`: grand trine; `t-square`: T-square; `grand-cross`: grand cross; `yod`: yod; `kite`: kite; `mystic-rectangle`: mystic rectangle. The cluster: `stellium`: stellium.
+
+#### What to look at
+
+- Questions 1 to 8 above; the lot names and the pattern names first, since the copied Markdown uses the same words.
+- No name gives a lot, a pattern or a parallel a meaning: the pack stores names and formulas only (P2).
+- The lots left out of the pack (Eros, Necessity, Courage, Victory, Nemesis, Marriage, Death) have no name here because no formula was confirmed.
+
+### MM.4b (Western extra blocks): the Western tab and the Settings switches, zh-CN and zh-TW wording for review (web part, 2026-11-25)
+
+Written by the MM.4b web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/charts.ts` (the three sections of the Western tab under `charts.we.`, the three switches and two selects of the Settings group under `charts.set.`), `{en,zh-CN}/llm.ts` (three composer descriptions). The zh terms are the ones the core chose for the copied Markdown (阿拉伯点（Lots）, 点组, 日夜判定, 相位格局, 未搜索, 相位未启用, 赤纬平行, 越界, 反平行, 平黄赤交角（当日）, 数据包说明), so the tab and the copy use the same words. **The names of the lots, the lot sets, the sect rules and the patterns are not translated** (the pack stores English names only, see the section above): in a Chinese interface they show in English.
+
+#### Questions for a native reader
+
+1. **阿拉伯点（Lots）** as the heading, the switch and the first column word 点 / 点组. Is 阿拉伯点 still the word a reader expects, with "Lots" beside it, and is 点组 (the set of formulas) clear?
+2. **日夜判定：日间（…）** and the select 日夜判定规则. It says which of the two the chart counts as, and by which pack rule. Is 日夜判定 clear without the word "sect"?
+3. **The not-searched sentence** (`charts.we.notSearchedItem`): "相位（…）未启用，所以没有搜索。" It says plainly that the aspect is not in use, so that pattern was not looked for. Is it clear that this is not a finding?
+4. **构成** (formed by) as the heading of the column that lists the aspects of a pattern, and **同在{sign}** for a stellium. Is there a plainer word?
+5. **赤纬（+ 北，- 南）, 越界 and 是.** 越界 only says that the declination is larger than the mean obliquity, and the note under the table says so; the Sun is not tested. Does 越界 read as a fault in Chinese? Is there a neutral word (the question 7 of the section above)?
+6. **The reasons a block cannot be shown** (`charts.we.lots.state`, `charts.we.patterns.state`, `charts.we.parallels.state`). The lots say they need the birth place and the time of birth (every lot is counted from the Ascendant); a user pack that hides the Sun, the Moon or the Ascendant gives `operand_not_shown` ("not shown in this chart, because the pack in use hides it"). Check that none of them reads as a fault of the person.
+7. **数据包说明：{source}** ("Rests on: ..." in English) is the line under each block with the pack's own note. The note is the pack's English text and is shown as it is.
+8. **The Settings hints** say what each block adds and, in the same sentence, "关闭时，一切照旧，排盘与原来相同" (while it is off, nothing changes and the chart is as it was). The pattern hint says the pattern names are shown as the pack writes them.
+9. **One OpenCC repair is not needed here but is worth knowing:** the existing heading `charts.we.left` (这张盘没有计算的项目) is converted to 專案 in zh-TW, which means "project". It is an old string and it was left as it was, since the Western page without a block must not change; the blocks use their own heading, `charts.we.blockLeft`.
+
+#### Strings added (key, English, 简体中文)
+
+- `charts.we.lots` · **English:** Arabic lots · **简体中文:** 阿拉伯点（Lots）
+- `charts.we.lotsCaption` · **English:** Where each lot falls · **简体中文:** 各点落在何处
+- `charts.we.lotSet` · **English:** Lot set: {name} · **简体中文:** 点组：{name}
+- `charts.we.lotSect` · **English:** Day or night: {chart, select, day {day} other {night}} (rule: {rule}) · **简体中文:** 日夜判定：{chart, select, day {日间} other {夜间}}（{rule}）
+- `charts.we.lot` · **English:** Lot · **简体中文:** 点
+- `charts.we.formula` · **English:** Formula · **简体中文:** 公式
+- `charts.we.noLots` · **English:** No lot could be calculated. · **简体中文:** 没有可以算出的点。
+- `charts.we.lots.state` · **English:** {reason, select, place_withheld {The lots are not shown because the birth place is not part of this export: every lot is counted from the Ascendant.} location_required {The lots need the birth place (latitude and longitude) and the time of birth, because every lot is counted from the Ascendant. Add the place to see them.} ephemeris_not_loaded {The lots need the Swiss Ephemeris, which is not running on this server.} unsupported {The ephemeris in use cannot calculate what the lots need.} operand_not_shown {A body or angle that the lots are counted from (the Sun, the Moon or the Ascendant) is not shown in this chart, because the pack in use hides it, so the lots are not calculated.} other {The lots could not be calculated for this chart.}} · **简体中文:** {reason, select, place_withheld {这次导出不含出生地点，而每个点都从上升点起算，所以不显示阿拉伯点。} location_required {阿拉伯点需要带坐标的出生地和出生时间，因为每个点都从上升点起算。请补上出生地，即可看到。} ephemeris_not_loaded {阿拉伯点需要瑞士星历，而本服务器上它没有运行。} unsupported {当前使用的星历无法计算阿拉伯点所需的天体或轴点。} operand_not_shown {阿拉伯点所依据的天体或轴点（太阳、月亮或上升点）没有在这张盘里显示，因为当前使用的数据包把它隐藏了，所以没有计算阿拉伯点。} other {这张盘的阿拉伯点无法计算。}}
+- `charts.we.patterns` · **English:** Aspect patterns · **简体中文:** 相位格局
+- `charts.we.patternsCaption` · **English:** Patterns found · **简体中文:** 找到的格局
+- `charts.we.pattern` · **English:** Pattern · **简体中文:** 格局
+- `charts.we.members` · **English:** Bodies · **简体中文:** 成员
+- `charts.we.formedBy` · **English:** Formed by · **简体中文:** 构成
+- `charts.we.sameSign` · **English:** All in {sign} · **简体中文:** 同在{sign}
+- `charts.we.noPatterns` · **English:** No pattern was found among the bodies and aspects of this chart. · **简体中文:** 这张盘的天体和相位之间没有找到格局。
+- `charts.we.notSearched` · **English:** Not searched · **简体中文:** 未搜索
+- `charts.we.notSearchedItem` · **English:** {name}: {count, plural, one {the aspect {aspects} is not in use} other {the aspects {aspects} are not in use}}, so it was not searched for. · **简体中文:** {name}：{count, plural, other {相位（{aspects}）未启用，所以没有搜索。}}
+- `charts.we.patterns.state` · **English:** {reason, select, ephemeris_not_loaded {The patterns need the Swiss Ephemeris, which is not running on this server.} unsupported {The ephemeris in use cannot calculate the bodies the patterns are searched among.} operand_not_shown {A body the patterns are searched among is not shown in this chart, because the pack in use hides it, so the patterns are not searched.} other {The patterns could not be searched for in this chart.}} · **简体中文:** {reason, select, ephemeris_not_loaded {相位格局需要瑞士星历，而本服务器上它没有运行。} unsupported {当前使用的星历无法计算搜索格局所需的天体。} operand_not_shown {搜索格局所需的某个天体没有在这张盘里显示，因为当前使用的数据包把它隐藏了，所以没有搜索格局。} other {这张盘的格局无法搜索。}}
+- `charts.we.parallels` · **English:** Declination parallels · **简体中文:** 赤纬平行
+- `charts.we.parallelsOrb` · **English:** Orb for a parallel or a contraparallel: {degree}° · **简体中文:** 平行与反平行的容许度：{degree}°
+- `charts.we.obliquity` · **English:** Mean obliquity of the ecliptic on the day of birth: {degree}° · **简体中文:** 平黄赤交角（当日）：{degree}°
+- `charts.we.declinations` · **English:** Declinations · **简体中文:** 各天体的赤纬
+- `charts.we.declination` · **English:** Declination (+ north, - south) · **简体中文:** 赤纬（+ 北，- 南）
+- `charts.we.oob` · **English:** Out of bounds · **简体中文:** 越界
+- `charts.we.yes` · **English:** Yes · **简体中文:** 是
+- `charts.we.oobNote` · **English:** Out of bounds means that the declination is larger than the mean obliquity above. The Sun is not tested. · **简体中文:** 越界指赤纬大于上面的平黄赤交角；太阳不参与此项检验。
+- `charts.we.pairs` · **English:** Bodies in parallel or contraparallel · **简体中文:** 平行或反平行的天体对
+- `charts.we.kind` · **English:** Kind · **简体中文:** 类型
+- `charts.we.kind.parallel` · **English:** Parallel · **简体中文:** 平行
+- `charts.we.kind.contraparallel` · **English:** Contraparallel · **简体中文:** 反平行
+- `charts.we.noPairs` · **English:** No two bodies are in parallel or contraparallel within the orb. · **简体中文:** 在容许度内，没有两个天体处于平行或反平行。
+- `charts.we.parallels.state` · **English:** {reason, select, ephemeris_not_loaded {The declinations need the Swiss Ephemeris, which is not running on this server.} unsupported {The ephemeris in use cannot calculate the declinations.} operand_not_shown {A body the declinations are taken for is not shown in this chart, because the pack in use hides it.} other {The declinations could not be calculated for this chart.}} · **简体中文:** {reason, select, ephemeris_not_loaded {赤纬需要瑞士星历，而本服务器上它没有运行。} unsupported {当前使用的星历无法计算赤纬。} operand_not_shown {计算赤纬所需的某个天体没有在这张盘里显示，因为当前使用的数据包把它隐藏了。} other {这张盘的赤纬无法计算。}}
+- `charts.we.restsOn` · **English:** Rests on: {source} · **简体中文:** 数据包说明：{source}
+- `charts.we.blockLeft` · **English:** Left out of this block · **简体中文:** 这一块没有计算的内容
+- `charts.set.lots` · **English:** Arabic lots · **简体中文:** 阿拉伯点（Lots）
+- `charts.set.lotsHint` · **English:** Adds a table of lots to the Western tab: points counted from the Ascendant and two bodies by the formulas of the pack in use. It needs the birth place and the time of birth. While it is off, nothing changes and the chart is as it was. · **简体中文:** 在西方本命盘页加一张阿拉伯点表：按当前资料包的公式，从上升点和两个天体算出的点。需要出生地和出生时间。关闭时，一切照旧，排盘与原来相同。
+- `charts.set.lotSet` · **English:** Lot set · **简体中文:** 点组
+- `charts.set.lotSetHint` · **English:** Which formulas the lots use. The pack in use lists the sets it holds; the source of the one you choose is shown here. · **简体中文:** 阿拉伯点用哪一组公式。当前使用的资料包列出它有的点组；选中的那一组的来源显示在这里。
+- `charts.set.sectRule` · **English:** Day or night rule · **简体中文:** 日夜判定规则
+- `charts.set.sectRuleHint` · **English:** How a chart is counted as a day chart or a night chart; by night some lots swap their two arcs. The pack in use lists the rules it holds; the source of the one you choose is shown here. · **简体中文:** 怎样把一张盘算作日间盘或夜间盘；夜间有些点会把两段弧互换。当前使用的资料包列出它有的规则；选中的那一条的来源显示在这里。
+- `charts.set.packDefaultUnset` · **English:** Not set (the pack’s default) · **简体中文:** 未设置（用资料包的默认）
+- `charts.set.patterns` · **English:** Aspect patterns · **简体中文:** 相位格局
+- `charts.set.patternsHint` · **English:** Adds a list of the patterns the pack in use defines (grand trine, T-square, stellium and so on) among the natal bodies. Geometry only. While it is off, nothing changes and the chart is as it was. · **简体中文:** 在本命天体之间，列出当前资料包定义的相位格局（格局名称照资料包所写，不翻译）。只是几何。关闭时，一切照旧，排盘与原来相同。
+- `charts.set.parallels` · **English:** Declination parallels · **简体中文:** 赤纬平行
+- `charts.set.parallelsHint` · **English:** Adds the declination of each planet, the bodies that are out of bounds, and the pairs in parallel or contraparallel within the pack’s orb. While it is off, nothing changes and the chart is as it was. · **简体中文:** 加上各行星的赤纬、越界的天体，以及在资料包容许度内平行或反平行的天体对。关闭时，一切照旧，排盘与原来相同。
+- `composer.varDesc.western.lots` · **English:** The Arabic lots of the natal chart: each lot’s formula, sign, degrees and house, with the lot set and the day or night rule used. · **简体中文:** 本命盘的阿拉伯点：每个点的公式、星座、度数和宫位，以及所用的点组和日夜判定规则。
+- `composer.varDesc.western.patterns` · **English:** The aspect patterns found among the natal bodies, with their bodies and aspects, and the patterns not searched for. · **简体中文:** 本命天体之间找到的相位格局及其天体和相位，以及未搜索的格局。
+- `composer.varDesc.western.parallels` · **English:** The declination of each natal planet, those out of bounds, and the pairs in parallel or contraparallel. · **简体中文:** 本命各行星的赤纬、越界的天体，以及平行或反平行的天体对。
+- `charts.we.leftItem (one reason added)` · **English:** {name}: {reason, select, needs_data_files {needs the optional Swiss Ephemeris data file seas_18.se1 (see the chart settings)} unsupported {the ephemeris in use cannot calculate it} ephemeris_not_loaded {the Swiss Ephemeris is not running} location_required {needs the birth place} operand_not_shown {a body or angle it is counted from is not shown in this chart} out_of_range {the date is outside the range of the ephemeris} other {could not be calculated}} · **简体中文:** {name}：{reason, select, needs_data_files {需要可选的瑞士星历数据文件 seas_18.se1（见排盘设置）} unsupported {当前使用的星历无法计算} ephemeris_not_loaded {瑞士星历没有运行} location_required {需要出生地} operand_not_shown {所需的天体或轴点在这张盘里没有显示} out_of_range {日期超出星历范围} other {无法计算}}
+- `composer.varReason (one reason added: block_off)` · **English:** … block_off {this block is switched off in Settings, Charts, Western chart.} … · **简体中文:** … block_off {这一块在“设置”→“排盘”→“西方星盘”里是关闭的。} …
+
+#### What to look at
+
+- Questions 1 to 9 above; the headings and the not-searched sentence first, since the copied Markdown uses the same words.
+- No string here gives a lot, a pattern or a parallel a meaning, a strength or a verdict: the page names, counts and measures (P2). The words "rule held" are not used: SPEC 12.4 does not use them for the blocks, and the core's Markdown does not either.
+- The `charts.we.leftItem` sentence got one more reason (`operand_not_shown`) and the composer's `composer.varReason` one more (`block_off`, a block variable whose option is off); no existing reason changed.
+
+#### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
+
+`corepack pnpm i18n:zh-tw` converted the new strings and no override was added: OpenCC wrote 未搜尋, 相位未啟用, 點組, 赤緯平行, 資料包說明 and 平黃赤交角（當日） itself, the same words as the core's own zh-TW text. One zh-CN string was reworded so that OpenCC would not write 專案 for 项目 (a sentence now says 天体或轴点). A native reader is asked to confirm the converted Settings and reason sentences too.

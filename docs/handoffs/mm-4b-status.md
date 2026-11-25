@@ -1,4 +1,4 @@
-# MM.4b status (Western extra blocks: lots, fixed stars, aspect patterns, declination parallels)
+# MM.4b status (Western extra blocks: lots, aspect patterns, declination parallels; fixed stars NOT built): evidence step (2026-11-24) and build (2026-11-25)
 
 Evidence step only, written 2026-11-24 by the Sonnet consolidator from two Haiku collectors' notes, re-checked against the repo, the primary
 texts and scripts run for this note. **Read first:** `docs/handoffs/mm-contracts.md` (2.2, 2.3, 3, 5.5, 5.6, 5.9, 6.3), `docs/ideas/more-methods.md`
@@ -6,6 +6,7 @@ texts and scripts run for this note. **Read first:** `docs/handoffs/mm-contracts
 recomputed here with scripts in the scratchpad (not in the repo). Tags: CONFIRMED (source), COMPUTED ONLY (script), NOT CONFIRMED, UNCLEAR.
 
 ## 1. Status
+**Update 2026-11-25:** round R-4b was authorised by the owner **without fixed stars** (E3a and E4a only) and applied (`spec-edit-log.md`); the three blocks are **built: see section 9**. Sections 1 to 8 are the evidence as written (they still describe the fixed-star part, which is not built).
 - Evidence step done 2026-11-24. **Round R-4b is not drafted or authorised. Nothing is built.** No ADR yet.
 - Stops that need the owner before the build (contract 2.3): the licence of `sefstars.txt` (Q1), an optional star function on
   `EphemerisBackend` (Q2), which lot schools ship (Q5), the pack-version question (Q11). Everything is in section 6.
@@ -388,3 +389,30 @@ Mercury-Jupiter 0.2953, Saturn-Neptune 0.2346. Out of bounds (mean obliquity, Su
 - **Valens, Riley draft (UNCLEAR).** The GPL-2.0 is the repo's licence, not stated for the translator's text. **The pack should not depend on it**: it uses only the formula (a fact) with the citation "Anthology II.22", no quotation and no
   paraphrase of the translation. Spirit is the one lot that rests on it; Fortune does not (Q5 option (b) removes the dependency). Do not copy the draft's text anywhere.
 - Never used or named: any commercial astrology or divination API, SDK or its site. Search results from such vendors appeared and were not opened.
+
+## 9. Build (2026-11-25)
+
+Decisions and deviations: `docs/adr/0121-mm4b-western-extra-blocks.md`. SPEC 12.4 and 12.8 (R-4b E3a, E4a) are the text built to. **Fixed stars are not built** (no option, no pack file, no backend function).
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/western-lots.ts`, `western-patterns.ts`, `western-parallels.ts`, `western-declination.ts`; `western.ts`, `western-data.ts`, `western-defaults.ts`, the western options and the `charts.western` settings keys; `docs/CHART-DATA-PACKS.md` |
+| Pack | `lots.yaml` and `patterns.yaml` added to `packages/packs/methods/western-astrology/` (version stays 1.0.0; `method.yaml` data list) |
+| Server | `context/chart-options.ts`, `chart-packs.ts`, `charts.ts` (variables, `chartText`), `snapshots.ts` and the sky paths (`skyOptions()`), `mcp/tools-entities.ts`, `learn/routes.ts`, `packs/chart-choices.ts` (`lot_sets`, `sect_rules`) |
+| Web | `charts/WesternBlocks.svelte`, `payload.ts`, `settings/ChartsForm.svelte`, Composer variables, `composer.varReason` `block_off`; 34 `charts.we.*` keys, 11 `charts.set.*` keys |
+| Tests | core: `western-blocks-off.test.ts` (byte identity, 12 charts) and block tests; server: `western-blocks-{gate,switch,settings,identity}.test.ts` (91); web: tab, form, payload and Composer tests and the no-blocks HTML baselines; `packages/packs/western-blocks-pack.test.ts` (16); `e2e/tests/mm-western-blocks.spec.ts` (13); `scripts/docker-western-blocks-smoke.mjs` |
+
+### Proof
+- **Byte identity with the blocks off:** payload, Markdown (zh-CN, zh-TW, en) and `cacheKey` equal the pre-change output for 12 charts; the web tab HTML equals the old one in three languages; every existing Western test passes unchanged.
+- `corepack pnpm check`: 10,427 of 10,428 tests passed; the one failure, `rectify/estimate/benchmark.test.ts` "on the real clock takes about the budget" (5.1 s against a 0.6 s ceiling), is a wall-clock test that failed under the 13-minute parallel run and passes twice when run alone; guard, portability, schemas, zh-TW, Biome and every typecheck were green.
+- e2e `mm-western-blocks.spec.ts`: 13 of 13 on two runs (Chromium only): off by default, each block on and off through the API and the form, the lot set and sect selects, patterns and the not-searched yod, parallels with the out-of-bounds Moon and Pluto, the gate (strip refuses; `pseudonymize` without `keep_locations` drops the lot rows but keeps patterns and parallels; with it the lots are present), no place, keyboard, 390 px and axe in light and dark.
+- Existing e2e: the whole Chromium suite was run once (862 passed). Two specs had stale counts from MM.3a and MM.3b and were updated (`m61-chart-packs`, `m61-a11y`); `m85-perf` fails its three 4x-CPU frame budgets on this machine at the commit before any MM work too; the other failures passed alone.
+- Docker (OrbStack): the full image built in 34 s; `docker-western-blocks-smoke.mjs` (Fortune 327.21, Spirit 81.31, obliquity 23.4393, 2 patterns, 3 parallel pairs; clearing the options restores the original payload byte for byte) and the hebrew, mesoamerican, guide, chart-style and chart-PNG smokes all exit 0. The image `seshatlas:mm4b` stays in OrbStack.
+
+### Open and not verified
+- The lot values use the displayed 0.01-degree positions, so Fortune reads 327.21 where the unrounded evidence value is 327.2177.
+- The pattern thresholds and the parallels orb rest on secondary sources (labelled in the pack); the lots other than Fortune and Spirit are not built; the Valens translation licence is unclear (only his formula is used).
+- `operand_not_shown` is a block reason that SPEC 12.4's list does not name. Lot and pattern names are English only in zh renders; the zh terms are in `WORDING-REVIEW.md` ("MM.4b") for the native reader.
+- Open for the owner: whether to ever build the star block (the file's licence, and an optional star function on `EphemerisBackend`); the `license.note` of the western pack's `method.yaml` is not extended.
+- Not run: WebKit and Firefox e2e, 390 px and forced colours by eye, a real phone, a screen reader.
