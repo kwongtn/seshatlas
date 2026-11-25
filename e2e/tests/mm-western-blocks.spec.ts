@@ -13,6 +13,14 @@
 // section (the set of pairs and their kinds exactly, each declination and orb to 0.01; the three pairs within 0.0004 of a rounding edge
 // are only held to the same 0.01). Patterns: no unit test pins a real birth, so the two births here are COMPUTED ONLY (this build, on
 // the bundled files) and every pattern is checked against the longitudes the page itself prints (the aspect, the orb and the limit).
+//
+// MM.4b fixed stars (ADR-0124), the tests at the end of this file: the fourth block (`fixed_stars`, with `star_set` royal or behenian) is
+// an option like the other three. Off by default; on, the Western tab lists each body in conjunction with a star of the set (star, body,
+// difference and orb; positions and orbs only); off again, the payload and the text are the old ones byte for byte. The star file ships
+// with the server, so the unavailable states (no file, no star function, a sidereal zodiac) are NOT forced here: the server tests hold
+// them. Expected values: the birth KL_BIRTH (2000-08-16 04:00 +08:00, Kuala Lumpur) has one body in the orb of each royal star. Every
+// longitude and difference is COMPUTED ONLY (this build: the bundled `sefstars.txt` and the Swiss planet files), NOT a published value;
+// each row is also checked against the longitudes the page itself prints (the difference, the shorter way round, and the orb limit).
 import type { Locator, Page } from '@playwright/test';
 import { type Diary, expect, openApp, test } from '../fixtures.js';
 import { fitsWidth, serious } from '../harness/m5.js';
@@ -957,4 +965,453 @@ test('everything off again restores the old tab, byte for byte: the payload, the
   for (const k of BLOCKS) await expect(sw(page, k)).not.toBeChecked();
   await expect(lotSetSelect(page)).toHaveCount(0);
   await expect(sectSelect(page)).toHaveCount(0);
+});
+
+// ======================================================================================================================
+// MM.4b fixed stars (ADR-0124): `fixed_stars` (a switch, off until set) and `star_set` (royal, the default, or behenian).
+
+const STAR_KEYS = ['fixed_stars', 'star_set'] as const;
+const STAR_BLOCK = 'Fixed stars';
+const STAR_TABLE = 'Bodies in conjunction with a star';
+const ROYAL = 'Royal stars (Robson 1923)';
+const BEHENIAN = 'Behenian stars (Agrippa 1651)';
+const NO_SWISS_SKIP =
+  'this server runs without the Swiss Ephemeris: the star block says unsupported there';
+/** 2000-08-16 04:00 +08:00 at Kuala Lumpur: one body in the orb of each of the four royal stars (the server tests use the same birth). */
+const KL_BIRTH = {
+  calendar: 'solar',
+  datetime: '2000-08-16T04:00:00+08:00',
+  tz: 'Asia/Kuala_Lumpur',
+  time_known: 'exact',
+  location: { name: 'Kuala Lumpur', lat: 3.139, lon: 101.6869 },
+} as const;
+/**
+ * `star/body`: [the star's longitude of date, the body's longitude minus the star's]. COMPUTED ONLY (this build, the bundled
+ * `sefstars.txt` and the Swiss planet files, rounded to 0.01), NOT published values: held to 0.02 degree.
+ */
+const ROYAL_KL: Record<string, [number, number]> = {
+  'aldebaran/jupiter': [69.79, -1.66],
+  'regulus/sun': [149.83, -6.56],
+  'antares/pluto': [249.77, 0.39],
+  'fomalhaut/moon': [333.87, -3.71],
+};
+/** The fifteen stars of Agrippa find six bodies on this chart (computed, in the order of the set). */
+const BEHENIAN_KL = [
+  'algol/saturn',
+  'alcyone/saturn',
+  'aldebaran/jupiter',
+  'procyon/north_node',
+  'regulus/sun',
+  'antares/pluto',
+];
+/** The magnitude class 1 orb of the pack row robson-1923 (7 degrees 30 minutes): all four royal stars are of class 1. */
+const CLASS_1_ORB = 7.5;
+
+interface StarRow {
+  star: string;
+  body: string;
+  longitude: number;
+  latitude: number;
+  difference: number;
+  orb: number;
+  magnitude_class: number;
+  mag: number;
+}
+interface StarsBlock {
+  status: string;
+  reason?: string;
+  star_set?: string;
+  orb_row?: string;
+  orbs?: Record<string, number>;
+  conjunctions?: StarRow[];
+}
+interface StarFile {
+  name: string;
+  source: string;
+  status: string;
+  reason: string | null;
+}
+
+const starsOf = async (diary: Diary, id: string) =>
+  ((await natalOf(diary, id)) as unknown as { fixed_stars?: StarsBlock }).fixed_stars;
+const pairsOf = (b: StarsBlock | undefined) =>
+  (b?.conjunctions ?? []).map((c) => `${c.star}/${c.body}`);
+/** The status of the ephemeris with the star file (an additive field of `GET /api/ephemeris`). */
+const starFileOf = async (diary: Diary) =>
+  (await diary.get<{ backend: string; star_file?: StarFile | null }>('/api/ephemeris')).star_file;
+const swissOnly = async (diary: Diary) =>
+  test.skip((await ephemeris(diary)).backend !== 'swiss', NO_SWISS_SKIP);
+
+const starSw = (page: Page) =>
+  settingsForm(page).getByRole('switch', { name: STAR_BLOCK, exact: true });
+const starSetSelect = (page: Page) =>
+  settingsForm(page).getByRole('combobox', { name: 'Star set' });
+const starBlock = (tab: Locator) => blockOf(tab, 'fixed_stars' as BlockKey);
+const starTable = (tab: Locator) => starBlock(tab).getByRole('table', { name: STAR_TABLE });
+/** Opens Settings > Charts once the star switch (and the pack data the star set reads) is there. */
+async function openStarForm(page: Page) {
+  await openApp(page, '/settings#charts');
+  await expect(starSw(page)).toBeVisible();
+}
+
+/** The old chart as far as the star block goes: no key of it in the settings, the payload (options, labels, natal) or the text. */
+async function expectNoStars(diary: Diary, id: string) {
+  const w = await settingsW(diary);
+  for (const k of STAR_KEYS) expect(w, `settings: ${k}`).not.toHaveProperty(k);
+  const row = await apiW(diary, id);
+  expect(row?.payload?.natal).toBeTruthy();
+  expect(row?.payload?.natal, 'natal.fixed_stars').not.toHaveProperty('fixed_stars');
+  expect(row?.payload?.options, 'options').not.toHaveProperty('fixed_stars');
+  expect(row?.payload?.options, 'options').not.toHaveProperty('star_set');
+  expect(Object.keys(row?.payload?.labels ?? {}), 'labels').not.toEqual(
+    expect.arrayContaining(['stars']),
+  );
+  const json = JSON.stringify(row?.payload);
+  for (const k of ['"fixed_stars"', '"star_set"', '"star_orbs"'])
+    expect(json, `payload ${k}`).not.toContain(k);
+  expect(row?.rendered_text?.en ?? '', 'text').not.toContain('### Fixed stars');
+}
+
+/**
+ * One printed row `[star, sign, degree, latitude, magnitude, class, body, difference, orb]` against the longitudes the page prints
+ * for the planets: the difference is the body minus the star the shorter way round, the orb is its size, and it is within the orb
+ * of the star's class.
+ */
+function checkStarRow(r: string[], lons: Record<string, number>, orbs: Record<string, number>) {
+  const [star, sign, degree, , , cls, body, diff, orb] = r;
+  const starLon = SIGNS.indexOf(sign ?? '') * 30 + deg(degree);
+  const bodyLon = lons[body ?? ''];
+  expect(bodyLon, `${body} is printed in the planets table`).toBeDefined();
+  const d = (((bodyLon as number) - starLon + 540) % 360) - 180;
+  near(d, deg(diff), 0.03);
+  near(Math.abs(d), deg(orb), 0.03);
+  expect(deg(orb), `${star} / ${body} within the orb of class ${cls}`).toBeLessThanOrEqual(
+    (orbs[cls ?? ''] as number) + 0.005,
+  );
+}
+
+test('fixed stars: off by default; no star switch is on, the tab shows no block, and the settings, the payload and the text have no key of it', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(90_000);
+  await swissOnly(diary);
+  const born = await person(diary, 'Stella Stars', { birth: KL_BIRTH });
+  await expectNoStars(diary, born.id);
+
+  const tab = await tabOf(page, born.id);
+  await expect(tab.locator('[data-block]')).toHaveCount(0);
+  await expect(tab.getByRole('heading', { name: STAR_BLOCK })).toHaveCount(0);
+  await expect(tab.getByRole('table', { name: STAR_TABLE })).toHaveCount(0);
+
+  // The form agrees: the switch is off and the star set exists only while it is on.
+  await openStarForm(page);
+  await expect(starSw(page)).not.toBeChecked();
+  await expect(starSetSelect(page)).toHaveCount(0);
+  for (const k of BLOCKS) await expect(sw(page, k)).not.toBeChecked();
+});
+
+test('fixed stars: switched on in Settings, Charts, Western the block lists the star, the body and the orb; the rows agree with the longitudes the page prints and with the API', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(150_000);
+  await swissOnly(diary);
+  const born = await person(diary, 'Stella Stars', { birth: KL_BIRTH });
+
+  await openStarForm(page);
+  await expect(starSetSelect(page)).toHaveCount(0);
+  await starSw(page).click();
+  await expect(starSw(page)).toBeChecked();
+  // The star set appears with the switch: the unset option first, then the sets of the pack, the default one named.
+  await expect(starSetSelect(page)).toBeVisible();
+  await expect(starSetSelect(page).locator('option')).toHaveText([OPTION_UNSET, ROYAL, BEHENIAN]);
+  await expect(starSetSelect(page)).toHaveValue('');
+  await saved(page);
+  expect(await settingsW(diary)).toMatchObject({ fixed_stars: true });
+  expect(await settingsW(diary)).not.toHaveProperty('star_set');
+
+  const tab = await tabOf(page, born.id);
+  await expect(tab.locator('[data-block]')).toHaveCount(1);
+  const block = starBlock(tab);
+  await expect(block.getByRole('heading', { name: STAR_BLOCK })).toBeVisible();
+  await expect(block).toContainText(`Star set: ${ROYAL}`);
+  await expect(block).toContainText(
+    /Orb by magnitude class \(row robson-1923\): 1: 7\.50°, 2: 5\.50°/,
+  );
+  await expect(block).toContainText(
+    /Rests on: Star data: the V magnitudes are from the Swiss Ephemeris/,
+  );
+
+  // The rows: the four royal stars, each with the one body in its orb (the set and the order of the pack).
+  const found = await rows(starTable(tab));
+  expect(found.map((r) => [r[0], r[6]])).toEqual([
+    ['Aldebaran', 'Jupiter'],
+    ['Regulus', 'Sun'],
+    ['Antares', 'Pluto'],
+    ['Fomalhaut', 'Moon'],
+  ]);
+  const lons = await printedLongitudes(tab);
+  const api = await starsOf(diary, born.id);
+  expect(api).toMatchObject({ status: 'ok', star_set: 'royal', orb_row: 'robson-1923' });
+  const orbs = api?.orbs as Record<string, number>;
+  expect(orbs).toMatchObject({ '1': CLASS_1_ORB, '2': 5.5, '4': 1.5 });
+  expect(orbs['3']).toBeCloseTo(3.6667, 3);
+  for (const r of found) {
+    checkStarRow(r, lons, orbs);
+    expect(Number(r[5]), `${r[0]} is of class 1`).toBe(1);
+  }
+  // The API holds the same rows, to the fixture (computed, not published) and to what the page printed.
+  expect(pairsOf(api)).toEqual(Object.keys(ROYAL_KL));
+  for (const c of api?.conjunctions ?? []) {
+    const [lon, diff] = ROYAL_KL[`${c.star}/${c.body}`] as [number, number];
+    near(c.longitude, lon, 0.02);
+    near(c.difference, diff, 0.02);
+    near(c.orb, Math.abs(c.difference), 0.005);
+  }
+  const regulus = found[1] as string[];
+  expect(regulus.slice(0, 3)).toEqual(['Regulus', 'Leo', '29.83°']);
+  expect(regulus.slice(5)).toEqual(['1', 'Sun', '-6.56°', '6.56°']);
+  expect(regulus[4]).toBe('1.40'); // the V magnitude of the star file
+  expect(regulus[3]).toMatch(/^\+0\.46°$/); // the star's latitude, signed
+
+  // The Markdown text has the same row and still ends with the footer; no sentence says what a star means.
+  const text = (await apiW(diary, born.id))?.rendered_text?.en ?? '';
+  expect(text).toContain('### Fixed stars');
+  expect(text).toMatch(
+    /^\| Regulus \| Leo \| 149\.83° \| \+0\.46° \| 1\.40 \| 1 \| Sun \| -6\.56° \|$/m,
+  );
+  expect(text.trim()).toMatch(FOOTER);
+  // The other three blocks did not come with it.
+  for (const k of BLOCKS) expect(await natalOf(diary, born.id)).not.toHaveProperty(k);
+});
+
+test('fixed stars through the settings route: the royal set, the second set, an unknown set refused, and clearing the keys gives the old chart back byte for byte', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(150_000);
+  await swissOnly(diary);
+  const born = await person(diary, 'Stella Stars', { birth: KL_BIRTH });
+  const old = await apiW(diary, born.id);
+  await expectNoStars(diary, born.id);
+
+  // Royal (the pack's default): the options record it although it was never set.
+  await west(diary, { fixed_stars: true });
+  let row = await apiW(diary, born.id);
+  expect(row?.payload?.options).toMatchObject({ fixed_stars: true, star_set: 'royal' });
+  expect(Object.keys(row?.payload?.labels ?? {})).toEqual(
+    expect.arrayContaining(['stars', 'star_set']),
+  );
+  let api = await starsOf(diary, born.id);
+  expect(api?.status).toBe('ok');
+  expect(pairsOf(api)).toEqual(Object.keys(ROYAL_KL));
+  expect(JSON.stringify(row?.payload)).not.toBe(JSON.stringify(old?.payload));
+  expect(row?.rendered_text?.en).not.toBe(old?.rendered_text?.en);
+
+  // The second set (Agrippa's fifteen) finds more bodies on this chart; the page shows its name and its stars.
+  await west(diary, { star_set: 'behenian' });
+  expect(await settingsW(diary)).toMatchObject({ fixed_stars: true, star_set: 'behenian' });
+  api = await starsOf(diary, born.id);
+  expect(api).toMatchObject({ status: 'ok', star_set: 'behenian' });
+  expect(pairsOf(api)).toEqual(BEHENIAN_KL);
+  expect((await apiW(diary, born.id))?.payload?.options).toMatchObject({ star_set: 'behenian' });
+  let tab = await tabOf(page, born.id);
+  await expect(starBlock(tab)).toContainText(`Star set: ${BEHENIAN}`);
+  expect((await rows(starTable(tab))).map((r) => r[0])).toEqual([
+    'Algol',
+    'Alcyone (Pleiades)',
+    'Aldebaran',
+    'Procyon',
+    'Regulus',
+    'Antares',
+  ]);
+  const lons = await printedLongitudes(tab);
+  for (const r of await rows(starTable(tab)))
+    checkStarRow(r, lons, api?.orbs as Record<string, number>);
+
+  // A star set the pack does not hold is refused at save (nothing is stored), and the second set stays.
+  const refused = await diary.raw('PATCH', '/api/settings/charts', {
+    western: { star_set: 'not-a-set' },
+  });
+  expect(refused.status()).toBe(422);
+  expect(await refused.text()).toContain('CHART_STAR_SET_UNKNOWN');
+  expect(await settingsW(diary)).toMatchObject({ star_set: 'behenian' });
+
+  // Clearing both keys (null): no key anywhere and the payload and the text are the ones from before, byte for byte.
+  await west(diary, { fixed_stars: null, star_set: null });
+  await expectNoStars(diary, born.id);
+  row = await apiW(diary, born.id);
+  expect(JSON.stringify(row?.payload)).toBe(JSON.stringify(old?.payload));
+  expect(row?.rendered_text?.en).toBe(old?.rendered_text?.en);
+  tab = await tabOf(page, born.id);
+  await expect(tab.locator('[data-block]')).toHaveCount(0);
+});
+
+test('fixed stars: the second star set chosen in the form shows its stars, and switching the block off in the form sends null for both keys and restores the old tab, byte for byte', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(180_000);
+  await swissOnly(diary);
+  const born = await person(diary, 'Stella Stars', { birth: KL_BIRTH });
+  const old = await apiW(diary, born.id);
+  const oldTab = await rows(
+    (await tabOf(page, born.id)).getByRole('table', { name: 'Natal planets' }),
+  );
+
+  await openStarForm(page);
+  await starSw(page).click();
+  await starSetSelect(page).selectOption({ label: BEHENIAN });
+  await saved(page);
+  expect(await settingsW(diary)).toMatchObject({ fixed_stars: true, star_set: 'behenian' });
+  let tab = await tabOf(page, born.id);
+  await expect(starBlock(tab)).toContainText(`Star set: ${BEHENIAN}`);
+  await expect(starTable(tab).locator('tbody tr')).toHaveCount(BEHENIAN_KL.length);
+
+  // The form remembers both, and the first option returns to the default set (the key is gone, the royal stars are back).
+  await openStarForm(page);
+  await expect(starSw(page)).toBeChecked();
+  await expect(starSetSelect(page)).toHaveValue('behenian');
+  await starSetSelect(page).selectOption({ label: OPTION_UNSET });
+  await saved(page);
+  expect(await settingsW(diary)).toMatchObject({ fixed_stars: true });
+  expect(await settingsW(diary)).not.toHaveProperty('star_set');
+  tab = await tabOf(page, born.id);
+  await expect(starBlock(tab)).toContainText(`Star set: ${ROYAL}`);
+  await expect(starTable(tab).locator('tbody tr')).toHaveCount(Object.keys(ROYAL_KL).length);
+
+  // Off through the form: the star set goes with the switch, and the request carries null for both.
+  await openStarForm(page);
+  await starSw(page).click();
+  await expect(starSetSelect(page)).toHaveCount(0);
+  const sent = page.waitForRequest(
+    (r) => r.method() === 'PATCH' && r.url().endsWith('/api/settings/charts'),
+  );
+  await saved(page);
+  const body = (await sent).postDataJSON().western;
+  expect(body.fixed_stars).toBeNull();
+  expect(body.star_set).toBeNull();
+  await expectNoStars(diary, born.id);
+  const back = await apiW(diary, born.id);
+  expect(JSON.stringify(back?.payload)).toBe(JSON.stringify(old?.payload));
+  expect(back?.rendered_text?.en).toBe(old?.rendered_text?.en);
+  const tabAgain = await tabOf(page, born.id);
+  await expect(tabAgain.locator('[data-block]')).toHaveCount(0);
+  expect(await rows(tabAgain.getByRole('table', { name: 'Natal planets' }))).toEqual(oldTab);
+  await openStarForm(page);
+  await expect(starSw(page)).not.toBeChecked();
+  await expect(starSetSelect(page)).toHaveCount(0);
+});
+
+test('fixed stars: the ephemeris status in Settings shows the fixed-star file line, and the API names the bundled file', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(90_000);
+  await swissOnly(diary);
+  // The star file ships with the server (ADR-0124): present, from the bundled folder, in use; the .se1 list is the old one.
+  expect(await starFileOf(diary)).toMatchObject({
+    name: 'sefstars.txt',
+    source: 'bundled',
+    status: 'used',
+  });
+  const status = await ephemeris(diary);
+  expect(status.data_files.map((f) => f.name)).not.toContain('sefstars.txt');
+
+  await openStarForm(page);
+  const western = settingsForm(page).getByRole('group', { name: 'Western chart' });
+  await expect(western).toContainText(
+    'The fixed-star file (sefstars.txt) is present: it ships with the server.',
+  );
+  await expect(western).not.toContainText('The fixed-star file (sefstars.txt) is not installed');
+  // The line is part of the ephemeris block, under its heading.
+  await expect(western.getByRole('heading', { name: 'Ephemeris', exact: true })).toBeVisible();
+});
+
+test('fixed stars: the switch and the star set work with the keyboard alone (Space, a select by its keys, Save by Enter) and the form and the tab pass axe in light and dark', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(180_000);
+  await swissOnly(diary);
+  const born = await person(diary, 'Kay Keys', { birth: KL_BIRTH });
+
+  await openStarForm(page);
+  // The switch comes right after the parallels in the tab order; Space turns it on and the star set arrives right after it.
+  await sw(page, 'parallels').focus();
+  await page.keyboard.press('Tab');
+  await expect(starSw(page)).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(starSw(page)).toBeChecked();
+  await expect(starSetSelect(page)).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(starSetSelect(page)).toBeFocused();
+  await page.keyboard.type('Behen'); // type-ahead picks "Behenian stars (Agrippa 1651)"
+  await expect(starSetSelect(page)).toHaveValue('behenian');
+  // Enter on the switch turns it off and on again (a switch answers Space and Enter alike).
+  await starSw(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(starSw(page)).not.toBeChecked();
+  await expect(starSetSelect(page)).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(starSw(page)).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(starSetSelect(page)).toBeFocused();
+  await page.keyboard.type('Behen');
+  await expect(starSetSelect(page)).toHaveValue('behenian');
+  // Every control has a name and the form passes axe with the select open to view.
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await animationsDone(page);
+    expect(await serious(page), `Settings, ${scheme}`).toEqual([]);
+  }
+  await save(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(SAVED)).toBeVisible();
+  expect(await settingsW(diary)).toMatchObject({ fixed_stars: true, star_set: 'behenian' });
+
+  // The tab with the star block: the table is there and the page passes axe in both schemes.
+  const tab = await tabOf(page, born.id);
+  await expect(tab.locator('[data-block]')).toHaveCount(1);
+  await expect(starTable(tab)).toBeVisible();
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await animationsDone(page);
+    expect(await serious(page), `Western tab, ${scheme}`).toEqual([]);
+  }
+});
+
+test.describe('fixed stars on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('the star block on the Western tab and the form do not scroll sideways and pass axe', async ({
+    page,
+    diary,
+  }) => {
+    test.setTimeout(120_000);
+    await swissOnly(diary);
+    const born = await person(diary, 'Kay Keys', { birth: KL_BIRTH });
+    await west(diary, { fixed_stars: true, star_set: 'behenian' });
+
+    const tab = await tabOf(page, born.id);
+    await expect(starTable(tab)).toBeVisible();
+    expect(await fitsWidth(page)).toBe(true);
+    // The nine-column table scrolls inside its own frame, and the block stays inside the screen.
+    expect(
+      await starBlock(tab).evaluate((el) => el.getBoundingClientRect().right <= window.innerWidth),
+    ).toBe(true);
+    await animationsDone(page);
+    expect(await serious(page), 'Western tab on a phone').toEqual([]);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await animationsDone(page);
+    expect(await serious(page), 'Western tab on a phone, dark').toEqual([]);
+
+    await openStarForm(page);
+    await expect(starSw(page)).toBeChecked();
+    await expect(starSetSelect(page)).toHaveValue('behenian');
+    expect(await fitsWidth(page)).toBe(true);
+    await animationsDone(page);
+    expect(await serious(page), 'Settings on a phone, dark').toEqual([]);
+  });
 });

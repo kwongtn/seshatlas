@@ -3,8 +3,11 @@
 // (so the image carries `lots.yaml` and `patterns.yaml`), that a made-up chart has no `lots`, `patterns` or `parallels` while the options
 // are unset, that switching the three options on gives the lots (Fortune at about 327.22 degrees for 2000-01-01 12:00 UT at Greenwich,
 // Placidus, tropical), the patterns and the declination parallels (mean obliquity near 23.44) with the fixed footer, and that clearing
-// the options (null) gives back the very same payload and text.
-//   docker build -f deploy/Dockerfile --build-arg WITH_WEB=0 -t seshatlas:mm4b .
+// the options (null) gives back the very same payload and text. Then the fixed stars (MM.4b, ADR-0124): the image holds the bundled
+// sefstars.txt with the pinned sha256 and `GET /api/ephemeris` names it, the pack carries its two star sets, `fixed_stars` switched
+// on gives an `ok` block that holds at least the conjunctions below (royal, then behenian), and clearing the two keys gives back
+// the very same payload and text again.
+//   docker build -f deploy/Dockerfile --build-arg WITH_WEB=0 -t seshatlas:mm4b .   (or without the build argument, for the web app too)
 //   node scripts/docker-western-blocks-smoke.mjs --image seshatlas:mm4b
 // Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
@@ -27,6 +30,24 @@ const SPIRIT = 81.3081;
 const LOT_TOLERANCE = 0.05;
 const OBLIQUITY = 23.4393; // mean obliquity of date at J2000 (IAU 2006), rounded to 0.0001
 const OBLIQUITY_TOLERANCE = 0.01;
+// The star file of the image: /app/server/ephemeris-data/sefstars.txt, the Swiss Ephemeris repository's `ephe` folder at commit
+// cae9ecd4b201544d85e411aced17660932514d43 (apps/server/ephemeris-data/SHA256SUMS, ADR-0124).
+const STAR_FILE_IN_IMAGE = '/app/server/ephemeris-data/sefstars.txt';
+const STAR_FILE_SHA256 = '18b0dcafbe5b7240773daba2c038a325f5b3fc4163f61e0a7f4e92abd4f517c6';
+// COMPUTED, NOT A PUBLISHED VALUE: computed once with the repo's own Swiss backend and the bundled files (a throw-away script, 2026-11-26)
+// for this person (2000-01-01 12:00 UT at Greenwich, tropical): `star/body` -> [the star's longitude of date, the body minus the star].
+// The image must give at least these rows (the stars and bodies are in the order of the pack's set).
+const STARS_ROYAL = {
+  'antares/pluto': [249.75, 1.7],
+  'fomalhaut/mars': [333.85, -5.89],
+};
+// The behenian set adds these (the same computation), and keeps the Antares row.
+const STARS_BEHENIAN = {
+  'alphecca/moon': [222.29, 1.03],
+  'antares/pluto': [249.75, 1.7],
+  'vega/sun': [285.3, -4.93],
+};
+const STAR_TOLERANCE = 0.02;
 
 const docker = (...a) => spawnSync('docker', a, { encoding: 'utf8' });
 const fail = (m) => {
@@ -71,6 +92,7 @@ const stateOf = async (id) =>
   (await call('GET', `/api/entities/${id}/charts?as_of=2026-06-15`)).charts.find(
     (c) => c.provider_id === 'western-astrology',
   );
+const setStars = (western) => call('PATCH', '/api/settings/charts', { western });
 const setBlocks = (v) =>
   call('PATCH', '/api/settings/charts', { western: Object.fromEntries(BLOCKS.map((k) => [k, v])) });
 const near = (x, want, tol) => typeof x === 'number' && Math.abs(x - want) <= tol;
@@ -220,6 +242,90 @@ try {
   if (JSON.stringify(off.rendered_text) !== JSON.stringify(base.rendered_text))
     fail('the text after clearing the options is not the text of step 2');
   console.log('options cleared: the payload and text equal those of step 2');
+
+  // 5. The fixed stars (MM.4b). The image holds the pinned star file, the status names it, and the pack carries its star sets.
+  const sum = docker('exec', NAME, 'sha256sum', STAR_FILE_IN_IMAGE);
+  if (sum.status !== 0) fail(`${STAR_FILE_IN_IMAGE} is not in the image: ${sum.stderr}`);
+  if (!sum.stdout.startsWith(`${STAR_FILE_SHA256}  `))
+    fail(`${STAR_FILE_IN_IMAGE} has the wrong sha256: ${sum.stdout.trim()}`);
+  const eph = await call('GET', '/api/ephemeris');
+  if (
+    eph.star_file?.name !== 'sefstars.txt' ||
+    eph.star_file.source !== 'bundled' ||
+    eph.star_file.status !== 'used'
+  )
+    fail(
+      `GET /api/ephemeris does not report the star file as in use: ${JSON.stringify(eph.star_file)}`,
+    );
+  if (eph.data_files.some((f) => f.name === 'sefstars.txt'))
+    fail('the star file is listed among the data_files; it is reported as star_file');
+  const starSets = ids(view.data?.star_sets);
+  if (!starSets.includes('royal') || !starSets.includes('behenian'))
+    fail(
+      `the pack data has no star_sets royal and behenian (fixed-stars.yaml missing?): ${JSON.stringify(view.data?.star_sets)}`,
+    );
+  console.log(
+    `star file: sha256 ${STAR_FILE_SHA256.slice(0, 12)}..., ${eph.star_file.source}, ${eph.star_file.status}; star_sets: ${starSets.join(', ')}`,
+  );
+
+  // 6. Switched on through the API: the block is `available`/ok and holds at least the computed conjunctions; the footer stays the last line.
+  const starsOf = async (set) => {
+    await setStars({ fixed_stars: true, star_set: set });
+    const w = await stateOf(person.id);
+    if (w?.status !== 'ok')
+      fail(`fixed stars on (${set}): chart status ${JSON.stringify(w)?.slice(0, 300)}`);
+    const b = w.payload?.natal?.fixed_stars;
+    if (b?.status !== 'ok')
+      fail(
+        `fixed stars on (${set}): the block is ${JSON.stringify(b)?.slice(0, 300)}, not status ok`,
+      );
+    if (b.star_set !== set) fail(`fixed stars on: star_set is ${b.star_set}, not ${set}`);
+    return { w, b };
+  };
+  const expectRows = (b, want, set) => {
+    for (const [key, [lon, diff]] of Object.entries(want)) {
+      const row = b.conjunctions?.find((c) => `${c.star}/${c.body}` === key);
+      if (!row)
+        fail(
+          `fixed stars (${set}): no row ${key} in ${JSON.stringify(b.conjunctions)?.slice(0, 400)}`,
+        );
+      if (!near(row.longitude, lon, STAR_TOLERANCE) || !near(row.difference, diff, STAR_TOLERANCE))
+        fail(
+          `fixed stars (${set}): ${key} is ${JSON.stringify(row)}, not about ${lon} and ${diff}`,
+        );
+      if (!near(row.orb, Math.abs(row.difference), 0.005))
+        fail(`fixed stars (${set}): ${key} orb ${row.orb} is not |difference| ${row.difference}`);
+    }
+  };
+  const royal = await starsOf('royal');
+  expectRows(royal.b, STARS_ROYAL, 'royal');
+  if (!/^### Fixed stars$/m.test(royal.w.rendered_text?.en ?? ''))
+    fail('the English text has no "### Fixed stars" section');
+  if (!royal.w.rendered_text?.en?.endsWith(FOOTER))
+    fail(
+      `the English text does not end with the footer: ...${royal.w.rendered_text?.en?.slice(-120)}`,
+    );
+  for (const k of BLOCKS)
+    if (k in royal.w.payload.natal)
+      fail(`natal.${k} came with the fixed stars (only they were switched on)`);
+  const behenian = await starsOf('behenian');
+  expectRows(behenian.b, STARS_BEHENIAN, 'behenian');
+  console.log(
+    `fixed stars on: royal ${royal.b.conjunctions.map((c) => `${c.star}/${c.body} ${c.difference}`).join(', ')}; behenian ${behenian.b.conjunctions.length} row(s), computed, not a published value`,
+  );
+
+  // 7. Cleared (null, both keys): the payload and the text are the ones of step 2 again, byte for byte.
+  await setStars({ fixed_stars: null, star_set: null });
+  const after = await stateOf(person.id);
+  if (after?.status !== 'ok')
+    fail(`fixed stars cleared: chart status ${JSON.stringify(after)?.slice(0, 300)}`);
+  if ('fixed_stars' in after.payload.natal)
+    fail('natal.fixed_stars is still there after clearing the option');
+  if (JSON.stringify(after.payload) !== JSON.stringify(base.payload))
+    fail('the payload after clearing the fixed stars is not the payload of step 2');
+  if (JSON.stringify(after.rendered_text) !== JSON.stringify(base.rendered_text))
+    fail('the text after clearing the fixed stars is not the text of step 2');
+  console.log('fixed stars cleared: the payload and text equal those of step 2');
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);
