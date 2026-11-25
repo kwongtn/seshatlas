@@ -71,6 +71,19 @@ AGPL-3.0-or-later (see "What the Swiss Ephemeris licence says" below). Consequen
   1800 to 2399), pinned by hash, with the Swiss Ephemeris licence notice beside them (`LICENSE-SWISSEPH`, also in
   `THIRD-PARTY-NOTICES.txt`); they are part of the source offered under section 13. The "ephemeris" folder of the
   upstream repository has no licence file of its own: the repository's `LICENSE` covers it.
+- The fixed-star database `sefstars.txt` (MM.4b, same upstream folder and commit, 136,618 bytes, pinned by hash beside the
+  three files) is shipped on the owner's decision of 2026-11-26 that the AGPL option already allowed for the Swiss
+  Ephemeris covers it. Reason: the Swiss Ephemeris documentation (`doc/swisseph.htm`, section 2.6) says "A database of fixed
+  stars is included with Swiss Ephemeris". **Open point, stated plainly:** the file carries no licence line; its header names
+  its inputs (S. Moshier, V. Abramov, D. Koch, the SIMBAD database at CDS Strasbourg, and the IAU list of star names of 19
+  November 2017), and none of them has a licence statement in the file. Secondary pages report SIMBAD as ODbL (share-alike
+  for derived databases); on 2026-11-24 no primary CDS licence text could be read (two CDS pages answered 404, `astro.com`
+  refused the connection). The bundled copy is fetched unmodified and never altered, so it stays exactly what upstream
+  distributes; the credits below travel with it. The owner's own `<data dir>/ephemeris/sefstars.txt` replaces the bundled
+  copy. Credits (also in `THIRD-PARTY-NOTICES.txt` and `ATTRIBUTION-deps.md`): "Fixed-star data: Swiss Ephemeris
+  `sefstars.txt` (Astrodienst AG), compiled from S. Moshier, V. Abramov, D. Koch and the SIMBAD database, CDS, Strasbourg" and
+  "This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France" (Wenger et al. 2000, A&AS 143, 9).
+  A reading, not legal advice. The block that uses the file is off by default and shows positions and orbs only.
 - A fork that wants to be non-AGPL (for example a closed hosted service) would need the Astrodienst professional
   licence **and** would have to replace the project's own AGPL terms, which only the copyright holders can do.
 

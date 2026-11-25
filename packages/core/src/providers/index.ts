@@ -128,6 +128,7 @@ export {
   type HousesResult,
   julianDay,
   msOfJulianDay,
+  type StarResult,
   setEphemerisBackend,
   type UnavailableReason,
 } from './ephemeris.js';
@@ -286,6 +287,10 @@ export {
   SECT_RULE_IDS,
   type SectRule,
   type SectRuleId,
+  type StarOrbRow,
+  type StarRow,
+  type StarSet,
+  type StarsData,
   type TimingData,
   WESTERN_ANGLE_IDS,
   WESTERN_PLANET_IDS,
@@ -302,6 +307,7 @@ export {
   DEFAULT_WESTERN_LOTS,
   DEFAULT_WESTERN_PARALLELS,
   DEFAULT_WESTERN_PATTERNS,
+  DEFAULT_WESTERN_STARS,
   DEFAULT_WESTERN_TIMING,
 } from './western-defaults.js';
 export {
@@ -333,6 +339,7 @@ export {
   type WesternVariables,
   westernVariables,
 } from './western-render.js';
+export type { StarConjunction, WesternStars } from './western-stars.js';
 export {
   type Crossing,
   crossings,

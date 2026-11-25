@@ -34,6 +34,7 @@ import {
   parseWesternBlocks,
   parseWesternData,
   type SectRuleId,
+  type StarsData,
   type WesternBlocks,
   type WesternData,
 } from './western-data.js';
@@ -41,6 +42,12 @@ import { declinationOf, meanObliquity } from './western-declination.js';
 import { isDayChart, type LotMissing, lotLongitudes, type WesternLots } from './western-lots.js';
 import { findParallels, type WesternParallels } from './western-parallels.js';
 import { findPatterns, type WesternPatterns } from './western-patterns.js';
+import {
+  findStarConjunctions,
+  type StarPoint,
+  starOrbRow,
+  type WesternStars,
+} from './western-stars.js';
 
 export const WESTERN_BODIES = [
   'sun',
@@ -145,6 +152,7 @@ export type WesternNatal =
       lots?: WesternLots;
       patterns?: WesternPatterns;
       parallels?: WesternParallels;
+      fixed_stars?: WesternStars;
     }
   | { status: 'not_computable'; reason: 'BIRTH_TIME_UNKNOWN' };
 
@@ -165,6 +173,9 @@ export type WesternOptions = {
   sect_rule?: SectRuleId;
   patterns?: true;
   parallels?: true;
+  /** The fixed-star block: present (true) only while on, with the star set it used (the pack's default applied). */
+  fixed_stars?: true;
+  star_set?: string;
 };
 
 export type WesternPayload = {
@@ -203,6 +214,8 @@ export type WesternPayload = {
     sect_rule?: SectRuleId;
     patterns?: true;
     parallels?: true;
+    fixed_stars?: true;
+    star_set?: string;
   };
   /** Names from the method-pack data for what this payload uses, so a render needs nothing else. The block keys are present only while their block is on. */
   labels: {
@@ -215,6 +228,9 @@ export type WesternPayload = {
     sect_rule?: Names;
     /** The patterns and clusters of the pack's table. */
     patterns?: Record<string, Names>;
+    /** The stars of the chosen star set and the star set. */
+    stars?: Record<string, Names>;
+    star_set?: Names;
   };
   as_of: string;
   transit: BodyPosition[];
@@ -307,7 +323,7 @@ const oneOf = <T extends string>(key: string, v: unknown, list: readonly T[], df
   throw bad(key);
 };
 
-const flagOf = (key: 'lots' | 'patterns' | 'parallels', v: unknown): boolean => {
+const flagOf = (key: 'lots' | 'patterns' | 'parallels' | 'fixed_stars', v: unknown): boolean => {
   if (v !== undefined && typeof v !== 'boolean') throw bad(key);
   return v === true;
 };
@@ -321,6 +337,15 @@ function lotChoices(t: LotsData | undefined, opts: ProviderOptions) {
   if (!t.lot_sets.some((x) => x.id === set)) throw bad('lot_set');
   if (!t.sect.rules.some((x) => x.id === rule)) throw bad('sect_rule');
   return { lot_set: set as string, sect_rule: rule as SectRuleId };
+}
+
+/** The star set: the person's choice, else the pack's default; an id the pack does not hold is OPTION_INVALID. Counted only while `fixed_stars` is on. */
+function starChoice(t: StarsData | undefined, opts: ProviderOptions): string {
+  if (!t)
+    throw new ChartError('CHART_DATA_INVALID', 'The western-astrology pack data is not valid.');
+  const set = opts.star_set ?? (t.star_sets.find((x) => x.default) ?? t.star_sets[0])?.id;
+  if (!t.star_sets.some((x) => x.id === set)) throw bad('star_set');
+  return set as string;
 }
 
 /**
@@ -348,7 +373,8 @@ export function resolveWesternOptions(
   const lots = flagOf('lots', opts.lots);
   const patterns = flagOf('patterns', opts.patterns);
   const parallels = flagOf('parallels', opts.parallels);
-  for (const k of ['lot_set', 'sect_rule'] as const)
+  const fixedStars = flagOf('fixed_stars', opts.fixed_stars);
+  for (const k of ['lot_set', 'sect_rule', 'star_set'] as const)
     if (opts[k] !== undefined && typeof opts[k] !== 'string') throw bad(k);
   return {
     house_system: oneOf('house_system', opts.house_system, HOUSE_SYSTEMS, 'placidus'),
@@ -363,6 +389,10 @@ export function resolveWesternOptions(
     ...(lots && { lots: true as const, ...lotChoices(tables.lots, opts) }),
     ...(patterns && { patterns: true as const }),
     ...(parallels && { parallels: true as const }),
+    ...(fixedStars && {
+      fixed_stars: true as const,
+      star_set: starChoice(tables.fixed_stars, opts),
+    }),
   };
 }
 
@@ -584,7 +614,10 @@ const pts = (xs: readonly BodyPosition[], data: WesternData): Pt[] =>
   });
 
 type NatalSky = ReturnType<typeof skyAt>;
-type NatalBlocks = Pick<Extract<WesternNatal, { status: 'ok' }>, 'lots' | 'patterns' | 'parallels'>;
+type NatalBlocks = Pick<
+  Extract<WesternNatal, { status: 'ok' }>,
+  'lots' | 'patterns' | 'parallels' | 'fixed_stars'
+>;
 
 /** The lots of the chosen set: they need the Ascendant and the houses, so they are place-derived (the houses' own reason says why not). */
 function lotsBlock(
@@ -642,13 +675,62 @@ function extraBlocks(
   angles: readonly BodyPosition[],
   aspects: readonly WesternAspect[],
   declination: { raw: Raw; offset: number | null; ms: number } | null,
+  birthMs: number,
 ): NatalBlocks {
   const out: NatalBlocks = {};
   if (tables.lots) out.lots = lotsBlock(ctx, tables.lots, nat, houses, angles);
   if (tables.patterns) out.patterns = patternsBlock(ctx, tables.patterns, nat, angles, aspects);
   if (tables.parallels && declination)
     out.parallels = parallelsBlock(tables.parallels, nat, declination);
+  if (tables.fixed_stars) out.fixed_stars = starsBlock(ctx, tables.fixed_stars, nat, birthMs);
   return out;
+}
+
+/**
+ * The bodies of the natal list (planets, nodes, Chiron, the asteroids and Lilith when shown; not the angles or the cusps) in conjunction with
+ * a star of the chosen set. Needs no place. `unsupported` on a backend with no star function and in a sidereal zodiac (the sidereal star call is not
+ * tested), `ephemeris_not_loaded` when that is because the Swiss module did not load, `needs_data_files` when the backend says the star file is absent
+ * (one answer is enough: the file is there for every star or for none).
+ */
+function starsBlock(ctx: Ctx, t: StarsData, nat: NatalSky, ms: number): WesternStars {
+  if (ctx.o.zodiac === 'sidereal' || typeof ctx.backend.star !== 'function')
+    return { status: 'unavailable', reason: missing(ctx, 'unsupported') };
+  const set = t.star_sets.find((x) => x.id === ctx.o.star_set);
+  if (!set) return { status: 'unavailable', reason: 'error' };
+  const jd = julianDay(ms);
+  const found: StarPoint[] = [];
+  // The data a star answer used is recorded in the block, not in `ephemeris.modes`: the frame note of every render lists those, and it must not change with a block.
+  const modes = new Set<string>();
+  const unavailable: { id: string; reason: Missing }[] = [];
+  for (const id of set.stars) {
+    const row = t.stars.find((x) => x.id === id);
+    if (!row) continue;
+    const r = ctx.backend.star?.({ star: row.lib, jd, ayanamsa: null });
+    if (r?.ok) {
+      modes.add(r.mode);
+      const p = place(id, r.lon);
+      found.push({
+        id,
+        longitude: p.longitude,
+        latitude: round2(r.lat),
+        mag: round2(r.mag),
+        magnitude_class: row.class,
+      });
+    } else if (r?.reason === 'needs_data_files')
+      return { status: 'unavailable', reason: 'needs_data_files' };
+    else unavailable.push({ id, reason: missing(ctx, r?.reason ?? 'unsupported') });
+  }
+  const orbs = starOrbRow(t);
+  return {
+    status: 'ok',
+    star_set: set.id,
+    orb_row: orbs.id,
+    orbs: { ...orbs.orbs },
+    modes: [...modes].sort(),
+    conjunctions: findStarConjunctions(found, nat.bodies, orbs.orbs),
+    unavailable,
+    source: t.source,
+  };
 }
 
 function patternsBlock(
@@ -753,6 +835,7 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
           angles,
           aspects,
           raw ? { raw, offset: natalOffset, ms: bMs } : null,
+          bMs,
         ),
       };
       t2n = aspectsAmong(pts(sky.bodies, data), pts(targets, data), false, lim);
@@ -794,6 +877,7 @@ export function westernFacts(input: ProviderInput, opts: ProviderOptions = {}): 
       ...(o.lots && { lots: true as const, lot_set: o.lot_set, sect_rule: o.sect_rule }),
       ...(o.patterns && { patterns: true as const }),
       ...(o.parallels && { parallels: true as const }),
+      ...(o.fixed_stars && { fixed_stars: true as const, star_set: o.star_set }),
     },
     labels: {
       bodies: Object.fromEntries(shown.map((b) => [b.id, b.names])),
@@ -844,6 +928,8 @@ function blockLabels(tables: WesternBlocks, o: WesternOptions) {
   const lots = tables.lots;
   const set = lots?.lot_sets.find((x) => x.id === o.lot_set);
   const rule = lots?.sect.rules.find((x) => x.id === o.sect_rule);
+  const stars = tables.fixed_stars;
+  const starSet = stars?.star_sets.find((x) => x.id === o.star_set);
   return {
     ...(lots &&
       set &&
@@ -855,7 +941,28 @@ function blockLabels(tables: WesternBlocks, o: WesternOptions) {
     ...(tables.patterns && {
       patterns: names([...tables.patterns.patterns, ...tables.patterns.clusters]),
     }),
+    ...(starSet && {
+      stars: names(stars?.stars.filter((x) => starSet.stars.includes(x.id)) ?? []),
+      star_set: starSet.names,
+    }),
   };
+}
+
+/** `ok`, or the reason the backend gives for the first star of the chosen set (J2000, tropical); `none` where the block is unsupported. Never throws. */
+function starFileState(
+  backend: EphemerisBackend,
+  t: StarsData | undefined,
+  o: WesternOptions,
+): string {
+  const first = t?.star_sets.find((x) => x.id === o.star_set)?.stars[0];
+  const lib = t?.stars.find((x) => x.id === first)?.lib;
+  if (!lib || o.zodiac === 'sidereal' || typeof backend.star !== 'function') return 'none';
+  try {
+    const r = backend.star?.({ star: lib, jd: 2451545, ayanamsa: null });
+    return r?.ok ? 'ok' : (r?.reason ?? 'none');
+  } catch {
+    return 'error';
+  }
 }
 
 const dataHashes = new WeakMap<object, string>();
@@ -887,7 +994,17 @@ export function westernCacheKey(
     const o = resolveWesternOptions(opts, data, tables);
     // The table of a block enters the key only while the block is on; the three old sections are hashed as before.
     const blocks = BLOCKS.flatMap((n) => (tables[n] ? [[n, hashOf(tables[n])]] : []));
-    resolved = [o, hashOf(data), opts.chart_pack ?? null, limitsOf(data, o, opts).orbs, ...blocks];
+    // The star file is data the chart depends on that is not in `backend.files` (it must not change a chart without the block), so while the block is on
+    // the backend's answer for the first star of the set stands for it: a snapshot taken without the file is stale once the file is installed.
+    const starFile = o.fixed_stars ? [starFileState(backend, tables.fixed_stars, o)] : [];
+    resolved = [
+      o,
+      hashOf(data),
+      opts.chart_pack ?? null,
+      limitsOf(data, o, opts).orbs,
+      ...blocks,
+      ...starFile,
+    ];
   } catch {
     resolved = ['invalid', JSON.stringify(opts.orbs ?? null)]; // compute() reports the typed error
   }

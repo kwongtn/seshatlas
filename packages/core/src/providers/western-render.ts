@@ -181,6 +181,14 @@ const T = {
   contraparallel: ['反平行', '反平行', 'contraparallel'],
   obliquity: ['平黄赤交角（当日）', '平黃赤交角（當日）', 'Mean obliquity of date'],
   packNote: ['数据包说明', '資料包說明', 'Pack note'],
+  fixedStars: ['恒星', '恆星', 'Fixed stars'],
+  starSet: ['恒星组', '恆星組', 'Star set'],
+  star: ['恒星', '恆星', 'Star'],
+  lat: ['黄纬', '黃緯', 'Latitude'],
+  magV: ['星等（V）', '星等（V）', 'Magnitude (V)'],
+  magClass: ['星等级', '星等級', 'Class'],
+  diff: ['黄经差', '黃經差', 'Difference'],
+  starOrbs: ['容许度（按星等级）', '容許度（按星等級）', 'Orb by magnitude class'],
   degraded: [
     '瑞士星历未能载入：宫位、月交点及其余天体未计算',
     '瑞士星曆未能載入：宮位、月交點及其餘天體未計算',
@@ -205,6 +213,7 @@ export interface WesternVariables {
   lots?: string;
   patterns?: string;
   parallels?: string;
+  fixed_stars?: string;
 }
 
 function westernSections(p: WesternPayload, locale: string) {
@@ -297,6 +306,7 @@ function westernSections(p: WesternPayload, locale: string) {
   const lots: string[] = [];
   const patterns: string[] = [];
   const parallels: string[] = [];
+  const fixedStars: string[] = [];
   if (p.natal?.status === 'ok') {
     const n = p.natal;
     natal.push(
@@ -419,6 +429,45 @@ function westernSections(p: WesternPayload, locale: string) {
           ...note(r.source),
         );
     }
+    if (n.fixed_stars) {
+      const f = n.fixed_stars;
+      const starName = (id: string) => pick(p.labels?.stars?.[id]) ?? id;
+      const signed = (d: number) => `${d < 0 ? '-' : '+'}${Math.abs(d).toFixed(2)}°`;
+      fixedStars.push(`### ${t(T.fixedStars)}`, '');
+      if (f.status !== 'ok') fixedStars.push(`- ${t(T.notComputed)} (${reasonOf(f.reason)})`);
+      else
+        fixedStars.push(
+          `- ${t(T.starSet)}: ${pick(p.labels?.star_set) ?? f.star_set}`,
+          `- ${t(T.starOrbs)}: ${Object.entries(f.orbs)
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .map(([k, v]) => `${k}: ${v.toFixed(2)}°`)
+            .join(', ')}`,
+          '',
+          ...head([
+            t(T.star),
+            t(T.sign),
+            t(T.lon),
+            t(T.lat),
+            t(T.magV),
+            t(T.magClass),
+            t(T.body),
+            t(T.diff),
+          ]),
+          ...(f.conjunctions.length
+            ? f.conjunctions.map(
+                (x) =>
+                  `| ${starName(x.star)} | ${sign(x.sign)} | ${x.longitude.toFixed(2)}° | ${signed(x.latitude)} | ${x.mag.toFixed(2)} | ${x.magnitude_class} | ${body(x.body)} | ${signed(x.difference)} |`,
+              )
+            : [noneRow(8)]),
+          ...(f.unavailable.length
+            ? [
+                '',
+                `- ${t(T.notComputed)}: ${f.unavailable.map((x) => `${starName(x.id)} (${reasonOf(x.reason)})`).join('; ')}`,
+              ]
+            : []),
+          ...note(f.source),
+        );
+    }
   } else if (p.natal) natal.push(`- ${t(T.noTime)}`);
 
   const o = p.options;
@@ -464,6 +513,7 @@ function westernSections(p: WesternPayload, locale: string) {
     lots,
     patterns,
     parallels,
+    fixedStars,
     t2n,
     foot,
     pick,
@@ -483,7 +533,10 @@ export function westernChartParts(p: WesternPayload, locale: string) {
 }
 
 export function westernVariables(p: WesternPayload, locale: string): WesternVariables {
-  const { transit, natal, lots, patterns, parallels, t2n, foot } = westernSections(p, locale);
+  const { transit, natal, lots, patterns, parallels, fixedStars, t2n, foot } = westernSections(
+    p,
+    locale,
+  );
   const join = (...parts: readonly (readonly string[])[]) =>
     parts
       .filter((x) => x.length)
@@ -495,12 +548,16 @@ export function westernVariables(p: WesternPayload, locale: string): WesternVari
     ...(lots.length && { lots: join(lots, foot) }),
     ...(patterns.length && { patterns: join(patterns, foot) }),
     ...(parallels.length && { parallels: join(parallels, foot) }),
+    ...(fixedStars.length && { fixed_stars: join(fixedStars, foot) }),
   };
 }
 
 export function renderWesternBody(p: WesternPayload, locale: string): string {
-  const { transit, natal, lots, patterns, parallels, t2n, foot } = westernSections(p, locale);
-  return [transit, natal, lots, patterns, parallels, t2n, foot]
+  const { transit, natal, lots, patterns, parallels, fixedStars, t2n, foot } = westernSections(
+    p,
+    locale,
+  );
+  return [transit, natal, lots, patterns, parallels, fixedStars, t2n, foot]
     .filter((x) => x.length)
     .map((x) => x.join('\n'))
     .join('\n\n');

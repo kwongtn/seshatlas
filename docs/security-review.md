@@ -1980,3 +1980,30 @@ Date: 2026-11-24. Slice ET.4: an independent adversarial review of the server ha
 ## Questions for the owner (ET)
 
 Numbered for `docs/OPEN-QUESTIONS.md`: ET-1 to ET-11. The ones this review adds: ET-3 (agent text arrives pending), ET-4 (a refusal is kept), ET-5 (client sessions do not travel), ET-8 (the purge's four gaps).
+
+# MM.4b Fixed-star file (the bundled `sefstars.txt` and the Swiss star function)
+
+Written 2026-11-26 by the build of the fixed stars (ADR-0124). Scope: the one new input that reaches a native library, the star file, and the star-name strings of the pack.
+
+## Findings
+
+- **MM4b-1 The C library crashes the process on a malformed star file.** `fixstar2_ut` of the Swiss Ephemeris (via `sweph` 2.10.3-8) ends the process with SIGSEGV when the star file holds a non-empty, non-comment line without a comma (a line of only whitespace counts), or a comment line (`#`) longer than about 255 bytes. Found while building the star function (read as a test result, not from the library's documentation). A star file in `<data dir>/ephemeris/` is the owner's own file, but it is still a file the library parses. **Handled:** `starFileShapeOk` (`apps/server/src/ephemeris/files.ts`) refuses such a file in the scan (the file is `rejected` with the reason `unreadable`, and the whole owner folder is then ignored, as for any rejected data file) and again inside the backend before the first call; a warm-up call at boot makes the library read the table once, so an edit of the file after boot cannot reach the parser (a test pins both). The bundled file is hash-checked (`SHA256SUMS`, `bundled.test.ts`).
+- **MM4b-2 A star name reaches a native library.** The pack's `Name,nomenclature` strings are passed to `fixstar2_ut`. **Handled:** the pack loader refuses (`CHART_DATA_INVALID`) a string that is not a letter, then up to 31 letters, digits or spaces, a comma and 2 to 8 letters or digits; the backend applies the same pattern again; at most 64 rows (SPEC 12.8). A hostile user pack cannot pass a path, an option or a control character.
+- **MM4b-3 Availability by presence.** The library answers a few stars (Spica) from built-in records without the file. The backend therefore decides by the file, not by the answer, so a chart cannot show a partial star list that depends on which stars the library happens to carry.
+
+## Verified OK (tried and failed to break)
+
+- The file path is never in the status or in a payload (`star_file` names the source, `bundled` or `data_folder`, and the status).
+- With `fixed_stars` off, nothing in the payload, the Markdown or the cache key changes (the byte-identity tests of MM.4b pass unchanged).
+- The block reads no place: the star rows are the chart's longitudes against fixed catalogue positions, so the place gate has nothing to withhold; the chart gate applies as to the rest of the chart.
+
+## Residual risks
+
+1. A star file that passes the shape check but is wrong in a number (a wrong position) is believed. The bundled file is hash-pinned; an owner's own file is the owner's responsibility, like an owner's `.se1` file.
+2. The SIMBAD acknowledgement and the open question whether the star data is derived from a share-alike database (ADR-0124, Licence) is a licence reading, not a security finding; it stays an open owner point.
+3. A rejected owner `sefstars.txt` drops the owner's whole `ephemeris/` folder, `.se1` files included (the existing rule for any rejected file): the bundled set keeps working, the Settings page says so.
+
+## Not verified
+
+- The library under a file that is malformed in a way not listed above (the two crash shapes were found by trying, not by reading the C source).
+- Sidereal `fixstar2_ut` (the block is `unsupported` in a sidereal zodiac and never calls it).

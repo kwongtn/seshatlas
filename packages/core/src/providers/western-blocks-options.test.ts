@@ -145,7 +145,7 @@ describe('the cache key', () => {
 });
 
 describe('the settings group (`charts.western`)', () => {
-  it('takes the five keys, optional, and null clears one like every key of the group', () => {
+  it('takes the seven keys, optional, and null clears one like every key of the group', () => {
     const r = ChartSettingsInput.parse({
       western: {
         lots: true,
@@ -167,7 +167,24 @@ describe('the settings group (`charts.western`)', () => {
     ).toEqual({ lots: null, lot_set: null, sect_rule: null });
     expect(ChartSettingsInput.safeParse({ western: { lot_set: 'Bad Id' } }).success).toBe(false);
     expect(ChartSettingsInput.safeParse({ western: { lots: 'yes' } }).success).toBe(false);
-    expect(ChartSettingsInput.safeParse({ western: { fixed_stars: true } }).success).toBe(false); // no fixed stars
+    // The fixed-star block (MM.4b fixed stars) adds two keys of the same kind: a boolean and a pack-choice id.
+    expect(
+      ChartSettingsInput.parse({ western: { fixed_stars: true, star_set: 'behenian' } }).western,
+    ).toEqual({ fixed_stars: true, star_set: 'behenian' });
+    expect(
+      ChartSettingsInput.parse({ western: { fixed_stars: null, star_set: null } }).western,
+    ).toEqual({ fixed_stars: null, star_set: null });
+    for (const bad of [
+      { fixed_stars: 'yes' },
+      { fixed_stars: 1 },
+      { star_set: 'Bad Id' },
+      { star_set: '' },
+      { star_set: 7 },
+    ])
+      expect(ChartSettingsInput.safeParse({ western: bad }).success, JSON.stringify(bad)).toBe(
+        false,
+      );
+    expect(ChartSettingsInput.safeParse({ western: { fixed_star: true } }).success).toBe(false); // the group is strict
   });
   it('has no default: the resolved settings and the defaults object carry none of the new keys until the person sets one', () => {
     expect(Object.keys(DEFAULT_CHART_SETTINGS.western)).toEqual([...OLD_KEYS, 'orbs']);
@@ -178,6 +195,14 @@ describe('the settings group (`charts.western`)', () => {
     const set = resolveChartSettings({ western: { lots: true, lot_set: 'reversed' } });
     expect(set.western).toMatchObject({ lots: true, lot_set: 'reversed' });
     expect(set.western).not.toHaveProperty('patterns');
+    expect(set.western).not.toHaveProperty('fixed_stars');
+    expect(set.western).not.toHaveProperty('star_set');
+    const stars = resolveChartSettings({ western: { fixed_stars: true, star_set: 'royal' } });
+    expect(stars.western).toMatchObject({ fixed_stars: true, star_set: 'royal' });
+    expect(
+      resolveChartSettings({ western: { fixed_stars: null, star_set: null } }).western,
+    ).toEqual(DEFAULT_CHART_SETTINGS.western);
+    expect(ChartSettings.safeParse(stars).success).toBe(true);
     expect(ChartSettings.safeParse(set).success).toBe(true);
     expect(ChartSettings.safeParse(DEFAULT_CHART_SETTINGS).success).toBe(true);
   });
@@ -190,5 +215,11 @@ describe('the settings group (`charts.western`)', () => {
     expect(explicitChartKeys({ western: { house_system: 'koch' } })).toEqual([
       'western.house_system',
     ]);
+    expect(
+      explicitChartKeys({
+        western: { parallels: false, fixed_stars: true, star_set: 'behenian', lot_set: null },
+      }),
+    ).toEqual(['western.parallels', 'western.fixed_stars', 'western.star_set']); // what the person set, null left out
+    expect(explicitChartKeys({ western: { fixed_stars: null, star_set: null } })).toEqual([]);
   });
 });

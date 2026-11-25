@@ -7,7 +7,7 @@ description: { en: "The aspect list, the orb presets and the set of bodies the w
 publisher: builtin
 license:
   spdx: "CC0-1.0"
-  note: "Aspect angles, the conventional orb sizes and the body names are common knowledge. The traditional preset follows the orbs William Lilly (1647) lists, after Skyscript's table; every number is yours to change."
+  note: "Aspect angles, the conventional orb sizes and the body names are common knowledge. The traditional preset follows the orbs William Lilly (1647) lists, after Skyscript's table; every number is yours to change. The fixed-star names, the orbs by magnitude class (Robson, 1923) and the two star sets (Robson, 1923; Agrippa, 1651) are facts from public-domain books; the star positions come from the Swiss Ephemeris star file, which is not part of this pack."
 adapter: western-astrology
 input_kind: chart
 data:
@@ -16,5 +16,6 @@ data:
   - ./bodies.yaml
   - ./lots.yaml
   - ./patterns.yaml
+  - ./fixed-stars.yaml
   - ./rulerships.yaml
   - ./year-lengths.yaml

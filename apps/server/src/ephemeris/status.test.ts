@@ -65,6 +65,13 @@ describe('GET /api/ephemeris', () => {
     });
   });
 
+  it('carries star_file over the wire (the response schema keeps it), and nothing about its path', async () => {
+    await initEphemeris({ dataDir: await dataDir('stars-wire') });
+    const st = await status();
+    expect(st.star_file).toMatchObject({ name: 'sefstars.txt', source: 'bundled', status: 'used' });
+    expect(JSON.stringify(st.star_file)).not.toContain(root);
+  });
+
   it('reports Swiss in Moshier mode with houses, and nothing about paths, when no files exist', async () => {
     await initEphemeris({ dataDir: await dataDir('plain'), bundledDir: null });
     const st = await status();

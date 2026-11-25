@@ -5,6 +5,7 @@ import type {
   LotsData,
   ParallelsData,
   PatternsData,
+  StarsData,
   TimingData,
   WesternData,
 } from './western-data.js';
@@ -673,6 +674,251 @@ export const DEFAULT_WESTERN_PARALLELS: ParallelsData = {
     boundary: 'mean-obliquity',
     exclude: ['sun'],
   },
+};
+
+// The built-in fixed-stars.yaml as the reader returns it (a test compares them: edit the YAML, then copy the change here).
+export const DEFAULT_WESTERN_STARS: StarsData = {
+  source:
+    "Star data: the V magnitudes are from the Swiss Ephemeris star file sefstars.txt (Astrodienst AG; compiled from S. Moshier, V. Abramov, D. Koch and the SIMBAD database, CDS), which is not part of this pack; the positions come from that file. The magnitude class of each star is this pack's own assignment (V rounded to the nearest class), not Robson's. Orbs and the royal stars: Robson (1923), public domain.",
+  star_orbs: [
+    {
+      id: 'robson-1923',
+      names: {
+        en: 'Robson (1923), by magnitude class',
+        'zh-CN': '罗布森（1923），按星等级',
+        'zh-TW': '羅布森（1923），按星等級',
+      },
+      default: true,
+      orbs: {
+        '1': 7.5,
+        '2': 5.5,
+        '3': 3.6667,
+        '4': 1.5,
+      },
+      source:
+        'Robson, The Fixed Stars and Constellations in Astrology (1923) p. 103 (public domain), read on the scan: the orbs of the 1st to 4th magnitude for the conjunction and the opposition. This pack uses them for the conjunction only.',
+    },
+  ],
+  stars: [
+    {
+      id: 'aldebaran',
+      lib: 'Aldebaran,alTau',
+      v: 0.86,
+      class: 1,
+      names: {
+        en: 'Aldebaran',
+        'zh-CN': '毕宿五',
+        'zh-TW': '畢宿五',
+      },
+    },
+    {
+      id: 'regulus',
+      lib: 'Regulus,alLeo',
+      v: 1.4,
+      class: 1,
+      names: {
+        en: 'Regulus',
+        'zh-CN': '轩辕十四',
+        'zh-TW': '軒轅十四',
+      },
+    },
+    {
+      id: 'antares',
+      lib: 'Antares,alSco',
+      v: 0.91,
+      class: 1,
+      names: {
+        en: 'Antares',
+        'zh-CN': '心宿二',
+        'zh-TW': '心宿二',
+      },
+    },
+    {
+      id: 'fomalhaut',
+      lib: 'Fomalhaut,alPsA',
+      v: 1.16,
+      class: 1,
+      names: {
+        en: 'Fomalhaut',
+        'zh-CN': '北落师门',
+        'zh-TW': '北落師門',
+      },
+    },
+    {
+      id: 'algol',
+      lib: 'Algol,bePer',
+      v: 2.12,
+      class: 2,
+      names: {
+        en: 'Algol',
+        'zh-CN': '大陵五',
+        'zh-TW': '大陵五',
+      },
+    },
+    {
+      id: 'alcyone',
+      lib: 'Alcyone,etTau',
+      v: 2.87,
+      class: 3,
+      names: {
+        en: 'Alcyone (Pleiades)',
+        'zh-CN': '昴宿六（昴星团）',
+        'zh-TW': '昴宿六（昴星團）',
+      },
+    },
+    {
+      id: 'capella',
+      lib: 'Capella,alAur',
+      v: 0.08,
+      class: 1,
+      names: {
+        en: 'Capella',
+        'zh-CN': '五车二',
+        'zh-TW': '五車二',
+      },
+    },
+    {
+      id: 'sirius',
+      lib: 'Sirius,alCMa',
+      v: -1.46,
+      class: 1,
+      names: {
+        en: 'Sirius',
+        'zh-CN': '天狼星',
+        'zh-TW': '天狼星',
+      },
+    },
+    {
+      id: 'procyon',
+      lib: 'Procyon,alCMi',
+      v: 0.37,
+      class: 1,
+      names: {
+        en: 'Procyon',
+        'zh-CN': '南河三',
+        'zh-TW': '南河三',
+      },
+    },
+    {
+      id: 'alkaid',
+      lib: 'Alkaid,etUMa',
+      v: 1.86,
+      class: 2,
+      names: {
+        en: 'Alkaid',
+        'zh-CN': '摇光',
+        'zh-TW': '搖光',
+      },
+    },
+    {
+      id: 'algorab',
+      lib: 'Algorab,deCrv',
+      v: 2.94,
+      class: 3,
+      names: {
+        en: 'Algorab',
+        'zh-CN': '轸宿三',
+        'zh-TW': '軫宿三',
+      },
+    },
+    {
+      id: 'spica',
+      lib: 'Spica,alVir',
+      v: 0.97,
+      class: 1,
+      names: {
+        en: 'Spica',
+        'zh-CN': '角宿一',
+        'zh-TW': '角宿一',
+      },
+    },
+    {
+      id: 'arcturus',
+      lib: 'Arcturus,alBoo',
+      v: -0.05,
+      class: 1,
+      names: {
+        en: 'Arcturus',
+        'zh-CN': '大角星',
+        'zh-TW': '大角星',
+      },
+    },
+    {
+      id: 'alphecca',
+      lib: 'Alphecca,alCrB',
+      v: 2.24,
+      class: 2,
+      names: {
+        en: 'Alphecca',
+        'zh-CN': '贯索四',
+        'zh-TW': '貫索四',
+      },
+    },
+    {
+      id: 'vega',
+      lib: 'Vega,alLyr',
+      v: 0.03,
+      class: 1,
+      names: {
+        en: 'Vega',
+        'zh-CN': '织女一',
+        'zh-TW': '織女一',
+      },
+    },
+    {
+      id: 'deneb-algedi',
+      lib: 'Deneb Algedi,deCap',
+      v: 2.83,
+      class: 3,
+      names: {
+        en: 'Deneb Algedi',
+        'zh-CN': '垒壁阵四',
+        'zh-TW': '壘壁陣四',
+      },
+    },
+  ],
+  star_sets: [
+    {
+      id: 'royal',
+      names: {
+        en: 'Royal stars (Robson 1923)',
+        'zh-CN': '四大王星（罗布森 1923）',
+        'zh-TW': '四大王星（羅布森 1923）',
+      },
+      default: true,
+      stars: ['aldebaran', 'regulus', 'antares', 'fomalhaut'],
+      source:
+        'Robson, The Fixed Stars and Constellations in Astrology (1923) p. 120, entry for Aldebaran (public domain; read from the OCR text, the scan page was not viewed): the four stars he names as the royal stars.',
+    },
+    {
+      id: 'behenian',
+      names: {
+        en: 'Behenian stars (Agrippa 1651)',
+        'zh-CN': '贝赫尼恒星（阿格里帕 1651）',
+        'zh-TW': '貝赫尼恆星（阿格里帕 1651）',
+      },
+      default: false,
+      stars: [
+        'algol',
+        'alcyone',
+        'aldebaran',
+        'capella',
+        'sirius',
+        'procyon',
+        'regulus',
+        'alkaid',
+        'algorab',
+        'spica',
+        'arcturus',
+        'alphecca',
+        'antares',
+        'vega',
+        'deneb-algedi',
+      ],
+      source:
+        'Agrippa, Three Books of Occult Philosophy (Freake 1651) II ch. XLVII (public domain): the fifteen names. The mapping of his descriptive names to these stars rests on a secondary source (Wikipedia), not on his text; Alcyone stands for the Pleiades.',
+    },
+  ],
 };
 
 // The built-in rulerships.yaml and year-lengths.yaml as the reader returns them (MM.4a; a test compares them: edit the YAML, then copy the change here).

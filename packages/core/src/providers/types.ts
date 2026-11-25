@@ -63,6 +63,9 @@ export interface ProviderOptions {
   sect_rule?: string | undefined;
   patterns?: boolean | undefined;
   parallels?: boolean | undefined;
+  /** The fixed-star block (MM.4b): off unless true. `star_set` is the id of a set of the pack's `fixed-stars.yaml` (`royal`, the default, or `behenian`) and counts only while `fixed_stars` is on. */
+  fixed_stars?: boolean | undefined;
+  star_set?: string | undefined;
   /** The data files of the active method pack (`LoadedMethod.data`: aspects, orbs, bodies); missing = the built-in data. */
   chart_data?: Readonly<Record<string, unknown>> | undefined;
   /** ziwei, bazi, mesoamerican, hebrew (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */

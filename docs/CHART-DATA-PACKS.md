@@ -365,6 +365,42 @@ data:
   - ./patterns.yaml
 ```
 
+## Western chart: fixed stars
+
+The same pack gains `fixed-stars.yaml` for the fourth extra natal block (SPEC sections 12.4 and 12.8, milestone MM). The block is a switch in
+Settings > Charts > Western chart (`fixed_stars`) that is **off until the person turns it on**; the choice of the star set (`star_set`) counts only while it is on.
+Like the other blocks, a chart with the block off is byte for byte what it was, the pack's version stays 1.0.0, and the file is read, and enters the cache key,
+only while the switch is on. **Positions and orbs only**: the block lists each body of the chart that is in conjunction with a star of the chosen set, and nothing
+in the file says what a star means. The star positions are **not in the pack**: they come at compute time from the Swiss Ephemeris star file `sefstars.txt`
+(a separate file, not part of any pack, so the pack stays CC0); without that file the block says so (`needs_data_files`), and it is also unavailable on a backend
+with no star function and in a sidereal zodiac. A pack may give any of the three sections and whatever it leaves out keeps the built-in one; a section it gives
+replaces the built-in section whole, so a pack that replaces `stars` must also give `star_sets` that name only its own stars.
+
+| File | Top key | Entry |
+|---|---|---|
+| `fixed-stars.yaml` | `stars` | `{ id, lib, v, class, names }`: at most 64 rows in all. `lib` is the name string handed to the star file, `Name,nomenclature` (`Regulus,alLeo`; the part after the comma is case-sensitive). It reaches a native library, so the loader refuses one that is not a letter, then up to 31 letters, digits or spaces, a comma and 2 to 8 letters or digits. `v` is the V magnitude of the star in `sefstars.txt` (a number from -5 to 25) and `class` is the pack's magnitude class, a whole number from 1 to 9: the built-in rows give V rounded to the nearest class, at least 1 |
+| `fixed-stars.yaml` | `star_orbs` | `{ id, default?, names, orbs, source }`: `orbs` maps a magnitude class (1 to 9) to an orb in degrees (0 to 30, inclusive). The row marked `default` (else the first) is the one used, and **every orb row must give an orb for the class of every star**. The built-in row `robson-1923` is Robson (1923): 7.5, 5.5, 3.6667 and 1.5 degrees for the classes 1 to 4, for the conjunction only |
+| `fixed-stars.yaml` | `star_sets` | `{ id, default?, names, stars, source }`: the stars one choice looks at, in that order; the person picks one (`star_set`), else the one marked `default`. The built-in sets are `royal` (the default: Aldebaran, Regulus, Antares and Fomalhaut, the four Robson (1923) names as royal stars) and `behenian` (the fifteen stars Agrippa names, *Three Books of Occult Philosophy* II.47; the mapping of his names to stars rests on a secondary source, and the set's `source` note says so) |
+
+A body is in conjunction with a star when the shorter way round between their longitudes (on the 0.01 values the chart shows) is within the orb of the star's
+class, inclusive. The bodies are those of the chart's natal list (the planets, the nodes, Lilith, Chiron and the asteroids when shown), not the angles or the house
+cusps. A row gives the star's longitude and latitude, its V magnitude, the class, the body and the signed difference (the body's longitude minus the star's,
+positive when the body is ahead of the star in the order of the signs); whether the body is applying or separating is not computed. The block needs no birth
+place, and with the place withheld it is the same block.
+
+```yaml
+# example-fixed-stars: western / fixed-stars.yaml
+# A pack that looks at two stars of its own choosing, with one orb for every class.
+source: "Example only."
+star_orbs:
+  - { id: one-orb, default: true, names: { en: "Five degrees" }, orbs: { 1: 5, 2: 5, 3: 5 }, source: "Example only." }
+stars:
+  - { id: regulus, lib: "Regulus,alLeo", v: 1.4, class: 1, names: { en: "Regulus" } }
+  - { id: spica, lib: "Spica,alVir", v: 0.97, class: 1, names: { en: "Spica" } }
+star_sets:
+  - { id: mine, default: true, names: { en: "My two stars" }, stars: [regulus, spica], source: "Example only." }
+```
+
 ## Western chart: timing (rulerships and year lengths)
 
 The same built-in pack `western-astrology` gains two more files for the Western timing view (SPEC sections 12.8 and 12.11, MM.4a): `rulerships.yaml` and
@@ -438,6 +474,11 @@ names a lot the pack lacks (or two defaults), a sect rule the code cannot decide
 have, a pattern that hides one that is not smaller (so no two patterns hide each other in a circle), more than 5 slots, a cluster that is not `by: sign`, a
 `parallels` orb outside 0 to 30 degrees or a body it lacks, a table of more than 64 rows, a name or note that is not one plain line, a reserved key and an id that is
 not a plain id. The loader checks every table when the pack is installed; a chart reads a block's table only while its switch is on.
+
+A Western pack's `fixed-stars.yaml` is refused for a `lib` that does not fit the pattern above, a V magnitude outside -5 to 25 or a class that is not a whole number
+from 1 to 9, a repeated id or library name, more than 64 star rows in all, an orb outside 0 to 30 degrees or a class key that is not 1 to 9, an orb row that gives no
+orb for the class of a star, a star set that names a star the pack lacks (or an empty set, or a star twice), a second default row or set, a table of more than 64 rows, a name
+or note that is not one plain line, a reserved key and an id that is not a plain id. An `OPTION_INVALID` (not a pack error) follows a `star_set` the pack does not hold.
 
 The same Western pack is also refused, for the timing files, for a rulership set that lacks one of the twelve signs or has a thirteenth key, a ruler that is not
 a planet (`sun` to `pluto`) of the pack's own bodies, a `days` that is not a finite number from 300 to 400, a second default, a repeated id, a table of more than 64

@@ -48,5 +48,7 @@ export const EphemerisStatus = z.object({
   reason: z.string().exactOptional(),
   /** The bundled set plus what `<data dir>/ephemeris/` held at boot (owner's files first, then by name). */
   data_files: z.array(EphemerisDataFile),
+  /** The fixed-star file the Swiss backend reads (MM.4b): the owner's `sefstars.txt` or the bundled one; null when there is none; absent without Swiss. */
+  star_file: EphemerisDataFile.nullable().exactOptional(),
 });
 export type EphemerisStatus = z.infer<typeof EphemerisStatus>;

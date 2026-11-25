@@ -1,7 +1,7 @@
 // Structure of the extra-block files of the built-in `western-astrology` pack (MM.4b, SPEC 12.4 and 12.8): `lots.yaml` and
 // `patterns.yaml`. The shape the reader takes, the closed lot formula, the pattern geometry (each pattern can be laid on a circle
 // exactly), every table and row citing a source, the thresholds labelled as the pack's definitions and the secondary-only orb, only
-// the confirmed lots, no fixed stars, names only (no meaning), and the P2 word lists. The pack version stays 1.0.0.
+// the confirmed lots, names only (no meaning), and the P2 word lists. The pack version stays 1.0.0. The last `describe` is `fixed-stars.yaml` (MM.4b fixed stars).
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { p2Findings, validatePack } from '@seshatlas/core';
@@ -19,6 +19,7 @@ const aspectsDoc = load('aspects.yaml');
 const bodiesDoc = load('bodies.yaml');
 const lotsDoc = load('lots.yaml');
 const patternsDoc = load('patterns.yaml');
+const starsDoc = load('fixed-stars.yaml');
 
 const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const MAX_ROWS = 64;
@@ -76,7 +77,7 @@ const sep = (a: number, b: number) => {
 };
 
 describe('western-astrology pack: the extra-block files', () => {
-  it('lists the two new files in method.yaml, keeps version 1.0.0 and CC0, and holds no fixed-star file', () => {
+  it('lists the new files in method.yaml, keeps version 1.0.0 and CC0, and holds the fixed-star file apart from lots and patterns', () => {
     expect(method).toMatchObject({
       id: 'western-astrology',
       version: '1.0.0',
@@ -90,6 +91,7 @@ describe('western-astrology pack: the extra-block files', () => {
       './bodies.yaml',
       './lots.yaml',
       './patterns.yaml',
+      './fixed-stars.yaml', // MM.4b fixed stars (the timing files stay the last two)
       './rulerships.yaml', // MM.4a (Western timing): the rulership sets and the year lengths
       './year-lengths.yaml',
     ]);
@@ -97,6 +99,7 @@ describe('western-astrology pack: the extra-block files', () => {
       'ATTRIBUTION.md',
       'aspects.yaml',
       'bodies.yaml',
+      'fixed-stars.yaml',
       'lots.yaml',
       'method.yaml',
       'orbs.yaml',
@@ -328,5 +331,106 @@ describe('western-astrology pack: the extra-block files', () => {
     const result = validatePack(await readPackDir(dir));
     expect(result.errors).toEqual([]);
     expect(result.warnings).toEqual([]);
+  });
+});
+
+describe('western-astrology pack: fixed-stars.yaml (MM.4b fixed stars)', () => {
+  type Star = { id: string; lib: string; v: number; class: number; names: Obj };
+  type StarSetRow = { id: string; default?: boolean; names: Obj; stars: string[]; source: string };
+  type OrbRow = {
+    id: string;
+    default?: boolean;
+    names: Obj;
+    orbs: Record<string, number>;
+    source: string;
+  };
+  const stars = starsDoc.stars as Star[];
+  const sets = starsDoc.star_sets as StarSetRow[];
+  const orbRows = starsDoc.star_orbs as OrbRow[];
+  const LIB = /^[A-Za-z][A-Za-z0-9 ]{0,31},[A-Za-z0-9]{2,8}$/;
+
+  it('has the section keys the reader looks for and no other, and none of the old section keys', () => {
+    expect(keysOf(starsDoc)).toEqual(['source', 'star_orbs', 'star_sets', 'stars']);
+    for (const k of ['aspects', 'presets', 'bodies', 'lots', 'patterns', 'parallels'])
+      expect(Object.hasOwn(starsDoc, k), k).toBe(false);
+  });
+
+  it('holds the sixteen stars: a library name string of the allowed shape, the file V magnitude, a class that is V rounded (at least 1), names in three languages', () => {
+    expect(stars.map((s) => s.id)).toEqual([
+      'aldebaran',
+      'regulus',
+      'antares',
+      'fomalhaut',
+      'algol',
+      'alcyone',
+      'capella',
+      'sirius',
+      'procyon',
+      'alkaid',
+      'algorab',
+      'spica',
+      'arcturus',
+      'alphecca',
+      'vega',
+      'deneb-algedi',
+    ]);
+    expect(stars.length).toBeLessThanOrEqual(MAX_ROWS);
+    expect(new Set(stars.map((s) => s.lib)).size).toBe(stars.length);
+    for (const s of stars) {
+      expect(keysOf(s as unknown as Obj), s.id).toEqual(['class', 'id', 'lib', 'names', 'v']);
+      expect(s.id).toMatch(ID);
+      expect(s.lib, s.id).toMatch(LIB);
+      expect(s.class, s.id).toBe(Math.max(1, Math.round(s.v)));
+      expect(keysOf(s.names), s.id).toEqual(['en', 'zh-CN', 'zh-TW']);
+    }
+  });
+
+  it('holds the orb row robson-1923 (7.5, 5.5, 3.6667 and 1.5 degrees for the classes 1 to 4, the default) and gives every class in use an orb', () => {
+    expect(orbRows.map((r) => r.id)).toEqual(['robson-1923']);
+    expect(orbRows[0]).toMatchObject({
+      default: true,
+      orbs: { 1: 7.5, 2: 5.5, 3: 3.6667, 4: 1.5 },
+    });
+    expect(orbRows[0]?.source).toMatch(/Robson/);
+    for (const s of stars) expect(orbRows[0]?.orbs, s.id).toHaveProperty(String(s.class));
+  });
+
+  it('holds the royal set (the four Robson names, the default) and the behenian set (the fifteen of Agrippa, with the secondary-source note)', () => {
+    expect(sets.map((x) => x.id)).toEqual(['royal', 'behenian']);
+    expect(sets.filter((x) => x.default).map((x) => x.id)).toEqual(['royal']);
+    expect(sets[0]?.stars).toEqual(['aldebaran', 'regulus', 'antares', 'fomalhaut']);
+    expect(sets[1]?.stars).toHaveLength(15);
+    expect(new Set(sets[1]?.stars).size).toBe(15);
+    expect(sets[1]?.source).toMatch(/secondary source/);
+    const ids = new Set(stars.map((s) => s.id));
+    for (const x of sets) for (const id of x.stars) expect(ids.has(id), `${x.id}.${id}`).toBe(true);
+  });
+
+  it('has a source note on the table and on every orb row and set, and no star row says what a star means', () => {
+    expect(hasSource(starsDoc)).toBe(true);
+    for (const row of [...orbRows, ...sets])
+      expect(hasSource(row as unknown as Obj), row.id).toBe(true);
+    expect(starsDoc.source as string).toMatch(/not part of this pack/);
+    for (const row of [...orbRows, ...sets])
+      expect(keysOf(row.names), row.id).toEqual(['en', 'zh-CN', 'zh-TW']);
+    const allowed = /^(id|names|lib|v|class)$/;
+    for (const s of stars)
+      for (const k of Object.keys(s)) expect(k, `${s.id}.${k}`).toMatch(allowed);
+  });
+
+  it('passes the P2 word lists in every string, in English and in Chinese (the Chinese lint matches 会 anywhere)', () => {
+    const found: string[] = [];
+    const walk = (node: unknown, where: string): void => {
+      if (typeof node === 'string') {
+        for (const lang of ['en', 'zh-CN', 'zh-TW'])
+          for (const f of p2Findings(node, lang))
+            found.push(`${where}: ${lang} ${f.category} "${f.word}"`);
+        if (node.includes('会')) found.push(`${where}: 会`);
+      }
+      if (typeof node !== 'object' || node === null) return;
+      for (const [k, v] of Object.entries(node)) walk(v, `${where}.${k}`);
+    };
+    walk(starsDoc, 'fixed-stars.yaml');
+    expect(found).toEqual([]);
   });
 });

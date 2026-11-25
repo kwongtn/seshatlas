@@ -3,10 +3,10 @@
 // astronomy-engine instead of failing to start. Swiss Ephemeris is used under its AGPL option (this project is AGPL-3.0).
 // The built-in Moshier mode needs no data files (about 1 arcsecond for the planets). The files that ship with the server
 // (`sepl_18.se1`, `semo_18.se1` for higher precision 1800-2399, `seas_18.se1` for Chiron and the asteroids; ADR-0057) and any
-// the owner adds in `<data dir>/ephemeris/` are searched in the order given, the first folder winning. Nothing here
-// interprets (P2).
+// the owner adds in `<data dir>/ephemeris/` are searched in the order given, the first folder winning. The fixed-star
+// database `sefstars.txt` (MM.4b) is found the same way. Nothing here interprets (P2).
 import { readdirSync } from 'node:fs';
-import { delimiter } from 'node:path';
+import { delimiter, join } from 'node:path';
 import type {
   Ayanamsa,
   BackendBody,
@@ -16,9 +16,11 @@ import type {
   HousesResult,
   UnavailableReason,
 } from '@seshatlas/core';
-import { SWISS_DATA_NAME } from './files.js';
+import { SWISS_DATA_NAME, SWISS_STAR_FILE, starFileSafe } from './files.js';
 
 type Sweph = typeof import('sweph');
+/** `StarResult` of `packages/core/src/providers/ephemeris.ts` (the barrel does not export the name). */
+type StarResult = ReturnType<NonNullable<EphemerisBackend['star']>>;
 
 /** Swiss house-system letters. Only Placidus and Koch fall back (to Porphyry) inside the polar circle. */
 const HSYS: Readonly<Record<HouseSystem, string>> = {
@@ -82,6 +84,12 @@ const errorReason = (error: string, haveFiles: boolean): UnavailableReason =>
       ? 'out_of_range'
       : 'error';
 
+/**
+ * A library star name `Name,nomenclature` (SPEC 12.8): it reaches a native buffer, so the shape is checked here too, not only
+ * in the pack loader. The part after the comma is case-sensitive in the library and is passed as given.
+ */
+const STAR_NAME = /^[A-Za-z][A-Za-z0-9 ]{0,31},[A-Za-z0-9]{2,8}$/;
+
 const names = (dir: string) => {
   try {
     return readdirSync(dir);
@@ -96,16 +104,28 @@ export async function createSwissBackend(options: SwissOptions = {}): Promise<Ep
   const c = sw.constants;
   // The library takes one string with the folders joined by ':' (';' on Windows); a folder with that character in it is left out.
   const dirs = (options.ephemerisDirs ?? []).filter((d) => !d.includes(delimiter));
-  const files = [...new Set(dirs.flatMap(names).filter((f) => SWISS_DATA_NAME.test(f)))].sort();
+  const listing = dirs.flatMap(names);
+  const files = [...new Set(listing.filter((f) => SWISS_DATA_NAME.test(f)))].sort();
+  // Not part of `files` (they are in every cache key and payload; the star file must not change a chart that has no star block).
+  // The library reads the first folder that holds it; a file it would crash on (`starFileShapeOk`) is never handed over.
+  const starDir = dirs.find((d) => names(d).includes(SWISS_STAR_FILE));
+  const starFile = starDir
+    ? starFileSafe(join(starDir, SWISS_STAR_FILE))
+      ? 'ok'
+      : 'damaged'
+    : 'absent';
   const has = (kind: 'pl' | 'mo' | 'as') =>
     files.some((f) => SWISS_DATA_NAME.exec(f)?.[1] === kind);
   const planetFiles = has('pl') && has('mo');
   const asteroidFile = has('as');
-  if (planetFiles || asteroidFile) sw.set_ephe_path(dirs.join(delimiter));
+  if (planetFiles || asteroidFile || starFile === 'ok') sw.set_ephe_path(dirs.join(delimiter));
   const base = c.SEFLG_SPEED | (planetFiles ? c.SEFLG_SWIEPH : c.SEFLG_MOSEPH);
   const smoke = sw.calc_ut(2451545, c.SE_SUN, base);
   if (smoke.flag < 0 || !Number.isFinite(smoke.data[0]))
     throw new Error(`Swiss Ephemeris self-test failed: ${smoke.error}`);
+  // The library parses the star file at its first star call and keeps the table in memory. Doing that now, right after the
+  // shape check above, means a later edit of the file cannot hand it a line that crashes it (tried: warm, it survives; cold, SIGSEGV).
+  if (starFile === 'ok') sw.fixstar2_ut('Regulus,alLeo', 2451545, base);
 
   const sidereal = (a: Ayanamsa | null): number => {
     if (!a) return 0;
@@ -154,6 +174,30 @@ export async function createSwissBackend(options: SwissOptions = {}): Promise<Ep
         mc: mc as number,
         vertex: vertex as number,
         mode: planetFiles ? 'swieph' : 'moseph',
+      };
+    },
+    // Availability is the presence of the star file, never the library's answer: the C library holds a few stars built in
+    // (Spica answers with no file) and words "no file" as "could not find star name", which `errorReason` would class as `error`.
+    // Sidereal `fixstar2_ut` is untested here, so it is refused. The library's message (it carries paths) never leaves this function.
+    star({ star, jd, ayanamsa }): StarResult {
+      if (starFile === 'absent') return { ok: false, reason: 'needs_data_files' };
+      if (ayanamsa) return { ok: false, reason: 'unsupported' };
+      if (starFile === 'damaged') return { ok: false, reason: 'error' };
+      if (!STAR_NAME.test(star)) return { ok: false, reason: 'error' };
+      const r = sw.fixstar2_ut(star, jd, base);
+      if (r.flag < 0) return { ok: false, reason: errorReason(r.error, planetFiles) };
+      // The magnitude comes from the file (a built-in record has none, so a damaged file stays an `error`, not a position).
+      const mag = sw.fixstar2_mag(star);
+      const [lon, lat] = r.data;
+      if (mag.flag < 0 || ![lon, lat, mag.data].every(Number.isFinite))
+        return { ok: false, reason: 'error' };
+      return {
+        ok: true,
+        lon: lon as number,
+        lat: lat as number,
+        mag: mag.data,
+        // Outside the files' years the library says "using Moshier" in a warning and still returns the swieph flag.
+        mode: /Moshier/i.test(r.error) ? 'moseph' : modeOf(r.flag),
       };
     },
     ayanamsa(jd, a) {

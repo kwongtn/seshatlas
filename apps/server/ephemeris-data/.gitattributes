@@ -1,0 +1,2 @@
+# The star file is text with CRLF line endings and trailing blanks, pinned by hash (SHA256SUMS): git must never convert or strip it.
+sefstars.txt -text -diff

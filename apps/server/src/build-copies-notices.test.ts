@@ -43,6 +43,13 @@ it('the notices of a bundle that holds iztro and lunar-typescript carry their co
   // The Swiss Ephemeris data files travel with their licence notice (ADR-0057).
   expect(text).toMatch(/Swiss Ephemeris data files/);
   expect(text).toMatch(/Swiss Ephemeris Professional License/);
+  // The fixed-star file (MM.4b) is credited with its sources and the SIMBAD acknowledgement.
+  expect(text).toContain(
+    'sefstars.txt (Astrodienst AG), compiled from S. Moshier, V. Abramov, D. Koch and the',
+  );
+  expect(text).toContain(
+    'This research has made use of the SIMBAD database, operated at CDS, Strasbourg,',
+  );
   expect(text).not.toContain(root); // no local paths in a file that ships
   // The outlined chart text is cut from Noto Sans (OFL 1.1, ADR-0074): the licence ships with it, in the notices file.
   expect(text).toMatch(/Noto Sans SC and Noto Sans TC outlines/);

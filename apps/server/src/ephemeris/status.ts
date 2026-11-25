@@ -9,6 +9,7 @@ import type { Handlers } from '../http/handlers.js';
 import type { ScanResult } from './files.js';
 
 let boot: ScanResult = { files: [], rejected: false };
+let bootStar: EphemerisDataFile | null = null;
 
 /** Sorted spans with touching or overlapping ones joined (1800-2399 and 2400-2999 become 1800-2999). */
 const merge = (spans: EphemerisYears[]): EphemerisYears[] =>
@@ -21,12 +22,20 @@ const merge = (spans: EphemerisYears[]): EphemerisYears[] =>
       return out;
     }, []);
 
-/** Called by `initEphemeris` with the bundled folder and the owner's folder as they were at boot. */
-export const setBootScan = (scan: ScanResult) => {
+/** Called by `initEphemeris` with the bundled folder and the owner's folder as they were at boot, and the star file in use (null = none). */
+export const setBootScan = (scan: ScanResult, star: EphemerisDataFile | null = null) => {
   boot = scan;
+  bootStar = star;
 };
 
-export function ephemerisStatus(): EphemerisStatus {
+/**
+ * `EphemerisStatus` plus `star_file` (MM.4b): the fixed-star file the backend reads (same shape as a `data_files` entry; the
+ * owner's copy when there is one), or null when there is none; absent when Swiss is not running. Appended after the existing
+ * fields, which are unchanged. The zod view in core does not hold it yet, so a client that parses with it drops it.
+ */
+export type EphemerisStatusView = EphemerisStatus & { star_file?: EphemerisDataFile | null };
+
+export function ephemerisStatus(): EphemerisStatusView {
   const b = getEphemerisBackend();
   const swiss = b.id === 'swisseph';
   const reason = b.degraded?.reason ?? (boot.rejected ? 'ephemeris_files_rejected' : undefined);
@@ -55,6 +64,7 @@ export function ephemerisStatus(): EphemerisStatus {
     asteroid_years: swiss ? asteroidYears : [],
     ...(reason ? { reason } : {}),
     data_files: files,
+    ...(swiss ? { star_file: bootStar } : {}),
   };
 }
 

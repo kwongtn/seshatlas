@@ -2,7 +2,7 @@
 // list, the orb presets and the set of bodies the chart shows are data, so a person can swap them (ADR-0045); house
 // systems and zodiac types are library features and stay code. `westernDataProblems` is the loader's hostile-input
 // check (ADR-0042 L3/L4 style: reserved keys, size caps, numeric ranges); `parseWesternData` is what the provider reads.
-// The extra natal blocks (MM.4b: `lots.yaml`, `patterns.yaml`) are separate tables beside these three sections: `WesternData` and its hash
+// The extra natal blocks (MM.4b: `lots.yaml`, `patterns.yaml`, `fixed-stars.yaml`) are separate tables beside these three sections: `WesternData` and its hash
 // do not change, a block's table is read only while its option is on (`parseWesternBlocks`), and the loader's check covers all of them.
 // The timing tables (MM.4a: `rulerships.yaml`, `year-lengths.yaml`) are the same: separate from `WesternData`, read by `parseWesternTiming`
 // for the on-demand `western-timing` view only, and never part of the Western cache key or of the hash of the old data.
@@ -14,6 +14,7 @@ import {
   DEFAULT_WESTERN_LOTS,
   DEFAULT_WESTERN_PARALLELS,
   DEFAULT_WESTERN_PATTERNS,
+  DEFAULT_WESTERN_STARS,
   DEFAULT_WESTERN_TIMING,
 } from './western-defaults.js';
 
@@ -312,8 +313,8 @@ export function parseWesternData(files?: Readonly<Record<string, unknown>> | nul
 /** The day-or-night rules the code can decide; a pack declares them (names, a source note) and cannot add one. */
 export const SECT_RULE_IDS = ['sun-house', 'sun-horizon'] as const;
 export type SectRuleId = (typeof SECT_RULE_IDS)[number];
-/** The three blocks, in the order they appear in the payload and in the cache key. */
-export const BLOCKS = ['lots', 'patterns', 'parallels'] as const;
+/** The four blocks, in the order they appear in the payload and in the cache key (a block added later goes last, so the old keys do not move). */
+export const BLOCKS = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
 export type BlockName = (typeof BLOCKS)[number];
 
 export interface SectRule {
@@ -378,12 +379,48 @@ export interface ParallelsData {
   bodies: readonly string[];
   out_of_bounds: { boundary: 'mean-obliquity'; exclude: readonly string[] };
 }
+/** A fixed star: `lib` is the name string handed to the Swiss star file (`Name,nomenclature`); `v` is the file's V magnitude; `class` is the pack author's magnitude class (1 to 9). */
+export interface StarRow {
+  id: string;
+  lib: string;
+  v: number;
+  class: number;
+  names: Names;
+}
+/** The orb of the conjunction, in degrees, for each magnitude class (`"1"`, `"2"`, ...). The row marked `default` (else the first) is the one used. */
+export interface StarOrbRow {
+  id: string;
+  names: Names;
+  default: boolean;
+  orbs: Readonly<Record<string, number>>;
+  source: string;
+}
+export interface StarSet {
+  id: string;
+  names: Names;
+  default: boolean;
+  stars: readonly string[];
+  source: string;
+}
+export interface StarsData {
+  /** The pack's note for the file that holds the stars. */
+  source: string;
+  star_orbs: readonly StarOrbRow[];
+  stars: readonly StarRow[];
+  star_sets: readonly StarSet[];
+}
 export interface WesternBlocks {
   lots?: LotsData;
   patterns?: PatternsData;
   parallels?: ParallelsData;
+  fixed_stars?: StarsData;
 }
-type BlockTable = { lots: LotsData; patterns: PatternsData; parallels: ParallelsData };
+type BlockTable = {
+  lots: LotsData;
+  patterns: PatternsData;
+  parallels: ParallelsData;
+  fixed_stars: StarsData;
+};
 
 const MAX_SOURCE = 600;
 const MAX_NODES = 5;
@@ -730,6 +767,160 @@ function readParallels(
   };
 }
 
+/** `Name,nomenclature` for the Swiss star file: a letter, up to 31 letters, digits or spaces, a comma, then 2 to 8 letters or digits (SPEC 12.8). It reaches a native library. */
+const STAR_LIB = /^[A-Za-z][A-Za-z0-9 ]{0,31},[A-Za-z0-9]{2,8}$/;
+const MAX_STARS = 64;
+const MAX_CLASS = 9;
+const CLASS_KEY = /^[1-9]$/;
+
+function readStars(
+  files: Readonly<Record<string, unknown>>,
+  _data: WesternData,
+): BlockRead<StarsData> {
+  const def = DEFAULT_WESTERN_STARS;
+  const problems: DataProblem[] = [];
+  const bad = (file: string, what: string) =>
+    problems.push({
+      file,
+      message: `A ${what} is not valid (see the data format in docs/CHART-DATA-PACKS.md).`,
+    });
+
+  const stars: StarRow[] = [];
+  const st = section(files, 'stars');
+  problems.push(...st.problems);
+  for (const [file, r] of st.rows) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    if (
+      !isId(row.id) ||
+      !n ||
+      typeof row.lib !== 'string' ||
+      !STAR_LIB.test(row.lib) ||
+      typeof row.v !== 'number' ||
+      !Number.isFinite(row.v) ||
+      row.v < -5 ||
+      row.v > 25 ||
+      !Number.isInteger(row.class) ||
+      (row.class as number) < 1 ||
+      (row.class as number) > MAX_CLASS
+    )
+      bad(file, 'star row');
+    else if (stars.some((x) => x.id === row.id || x.lib === row.lib))
+      problems.push({ file, message: 'Two star rows share an id or a library name.' });
+    else stars.push({ id: row.id, lib: row.lib, v: row.v, class: row.class as number, names: n });
+  }
+  if (stars.length > MAX_STARS)
+    problems.push({
+      file: st.rows[0]?.[0] ?? '',
+      message: `The star rows are more than ${MAX_STARS} in all.`,
+    });
+
+  const orbRows: StarOrbRow[] = [];
+  const so = section(files, 'star_orbs');
+  problems.push(...so.problems);
+  for (const [file, r] of so.rows) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    const o = isObj(row.orbs) ? Object.entries(row.orbs) : null;
+    if (
+      !isId(row.id) ||
+      !n ||
+      src === null ||
+      (row.default !== undefined && typeof row.default !== 'boolean') ||
+      !o ||
+      o.length === 0 ||
+      o.length > MAX_CLASS ||
+      !o.every(([k, v]) => CLASS_KEY.test(k) && orb(v))
+    )
+      bad(file, 'star orb row');
+    else if (orbRows.some((x) => x.id === row.id))
+      problems.push({ file, message: 'Two star orb rows share an id.' });
+    else
+      orbRows.push({
+        id: row.id,
+        names: n,
+        default: row.default === true,
+        orbs: Object.fromEntries(o) as Record<string, number>,
+        source: src,
+      });
+  }
+
+  const sets: StarSet[] = [];
+  const ss = section(files, 'star_sets');
+  problems.push(...ss.problems);
+  for (const [file, r] of ss.rows) {
+    const row = isObj(r) ? r : {};
+    const n = names(row.names);
+    const src = note(row.source);
+    const list = idList(row.stars, MAX_STARS);
+    if (
+      !isId(row.id) ||
+      !n ||
+      src === null ||
+      !list ||
+      list.length === 0 ||
+      new Set(list).size !== list.length ||
+      (row.default !== undefined && typeof row.default !== 'boolean')
+    )
+      bad(file, 'star set row');
+    else if (sets.some((x) => x.id === row.id))
+      problems.push({ file, message: 'Two star sets share an id.' });
+    else
+      sets.push({ id: row.id, names: n, default: row.default === true, stars: list, source: src });
+  }
+
+  const starList: readonly StarRow[] = st.rows.length ? stars : def.stars;
+  const orbList: readonly StarOrbRow[] = so.rows.length ? orbRows : def.star_orbs;
+  const setList: readonly StarSet[] = ss.rows.length ? sets : def.star_sets;
+  // The cross-checks wait for the rows: a row that was refused would otherwise be reported again as a name nobody holds.
+  if (!problems.length) {
+    const first = st.rows[0]?.[0] ?? so.rows[0]?.[0] ?? ss.rows[0]?.[0] ?? '';
+    const ids = new Set(starList.map((x) => x.id));
+    if (setList.some((x) => !x.stars.every((id) => ids.has(id))))
+      problems.push({
+        file: ss.rows[0]?.[0] ?? first,
+        message: 'A star set names a star the pack does not hold.',
+      });
+    if (setList.filter((x) => x.default).length > 1)
+      problems.push({
+        file: ss.rows[0]?.[0] ?? first,
+        message: 'More than one star set is the default.',
+      });
+    if (orbList.filter((x) => x.default).length > 1)
+      problems.push({
+        file: so.rows[0]?.[0] ?? first,
+        message: 'More than one star orb row is the default.',
+      });
+    // The class of a star must have an orb in every orb row, so no row can leave a star without one.
+    if (orbList.some((x) => starList.some((s) => !Object.hasOwn(x.orbs, String(s.class)))))
+      problems.push({
+        file: so.rows[0]?.[0] ?? first,
+        message: 'A star orb row gives no orb for the magnitude class of a star.',
+      });
+  }
+
+  if (problems.length) return { table: def, problems };
+  const own = ['stars', 'star_orbs', 'star_sets'].map((k) => noteOf(files, k)).find(Boolean);
+  const any = st.rows.length || so.rows.length || ss.rows.length;
+  return {
+    table: {
+      source: any ? (own ?? '') : def.source,
+      star_orbs: orbList,
+      stars: starList,
+      star_sets: setList,
+    },
+    problems,
+  };
+}
+
+const READERS = {
+  lots: readLots,
+  patterns: readPatterns,
+  parallels: readParallels,
+  fixed_stars: readStars,
+} as const;
+
 const blockMemo = new WeakMap<object, Map<BlockName, BlockRead<BlockTable[BlockName]>>>();
 /** A block's table of a pack, read once per pack (the data of the old three sections decides the ids it may name). */
 function readBlock<N extends BlockName>(
@@ -741,7 +932,7 @@ function readBlock<N extends BlockName>(
   blockMemo.set(files, byName);
   const hit = byName.get(name);
   if (hit) return hit as BlockRead<BlockTable[N]>;
-  const read = (name === 'lots' ? readLots : name === 'patterns' ? readPatterns : readParallels)(
+  const read = (READERS[name] as (f: typeof files, d: WesternData) => BlockRead<BlockTable[N]>)(
     files,
     data,
   );
@@ -756,7 +947,7 @@ function readBlock<N extends BlockName>(
 export function parseWesternBlocks(
   files: Readonly<Record<string, unknown>> | null | undefined,
   data: WesternData,
-  on: { lots?: unknown; patterns?: unknown; parallels?: unknown },
+  on: { lots?: unknown; patterns?: unknown; parallels?: unknown; fixed_stars?: unknown },
 ): WesternBlocks {
   const out: WesternBlocks = {};
   for (const name of BLOCKS) {
@@ -772,6 +963,7 @@ const DEFAULT_BLOCKS: BlockTable = {
   lots: DEFAULT_WESTERN_LOTS,
   patterns: DEFAULT_WESTERN_PATTERNS,
   parallels: DEFAULT_WESTERN_PARALLELS,
+  fixed_stars: DEFAULT_WESTERN_STARS,
 };
 
 // ---- the Western timing tables (SPEC 12.8 and 12.11, MM.4a) ----

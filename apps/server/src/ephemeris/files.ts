@@ -2,14 +2,20 @@
 // and the owner's optional `<data dir>/ephemeris/`, which is searched first. Files there are only ever read by the Swiss
 // library as binary data (never executed, never parsed by us). Before a folder is handed to the library, every file with a
 // Swiss data name is checked: a regular file (no link, device or directory), not empty, not above a size cap. One bad file
-// and that folder is not used at all (the other one still is), and the status says so.
-import { existsSync, lstatSync, readdirSync } from 'node:fs';
+// and that folder is not used at all (the other one still is), and the status says so. The fixed-star file `sefstars.txt`
+// (MM.4b) is a text file the library parses; it passes the same checks with a smaller cap.
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { EphemerisDataFile, EphemerisYears } from '@seshatlas/core';
 
 /** `sepl_18.se1` (planets), `semo_18.se1` (Moon), `seas_18.se1` (asteroids); `seplm06.se1` and so on for BC spans; `seas_102.se1`. */
 export const SWISS_DATA_NAME = /^se(pl|mo|as)([_m])(\d{2,3})\.se1$/;
+/** The fixed-star database (text, not `.se1`); `swe_fixstar2` finds it in the same folders. */
+export const SWISS_STAR_FILE = 'sefstars.txt';
+/** Every name the checks apply to: the `.se1` files and the star file. */
+export const isSwissDataName = (name: string) =>
+  SWISS_DATA_NAME.test(name) || name === SWISS_STAR_FILE;
 /** The folder next to `src/` (tsx, tests) or next to the bundle (`dist/`, the image); the build script copies it by this name. */
 export const BUNDLED_DIR_NAME = 'ephemeris-data';
 
@@ -31,7 +37,39 @@ export function bundledEphemerisDir(here = dirname(fileURLToPath(import.meta.url
 }
 /** The real files are 0.2 to 1.5 MB; 16 MB leaves room for any span and stops a planted huge file. */
 export const MAX_DATA_FILE_BYTES = 16 * 1024 * 1024;
+/** The real star file is 137 KB (1,360 records); 1 MiB stops a planted huge one before the C parser reads it. */
+export const MAX_STAR_FILE_BYTES = 1024 * 1024;
 const MAX_ENTRIES = 200;
+
+/**
+ * Whether the library can read this star file without crashing it. `swe_fixstar2` parses the text with fixed 256-byte buffers
+ * and no checks: tried with 2.10.03 on 2026-11-26, a line that is neither empty nor a `#` comment and has no comma (a
+ * whitespace-only line too), and a line of more than about 255 bytes, end the whole server process with SIGSEGV; a NUL
+ * hides the comma from the library but not from a JavaScript check. So the shape accepted is the real file's, and a little
+ * wider: lines of at most 200 printable ASCII characters (a tab too) that are empty, start with `#` or hold a comma.
+ */
+export function starFileShapeOk(bytes: Uint8Array): boolean {
+  return Buffer.from(bytes)
+    .toString('latin1')
+    .split('\n')
+    .every((raw) => {
+      const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
+      return (
+        line.length <= 200 &&
+        /^[\t\x20-\x7e]*$/.test(line) &&
+        (line === '' || line.startsWith('#') || line.includes(','))
+      );
+    });
+}
+
+/** The star file at `path` is small enough and has the accepted shape (`starFileShapeOk`). Never throws. */
+export function starFileSafe(path: string): boolean {
+  try {
+    return statSync(path).size <= MAX_STAR_FILE_BYTES && starFileShapeOk(readFileSync(path));
+  } catch {
+    return false;
+  }
+}
 
 export interface ScanResult {
   files: EphemerisDataFile[];
@@ -61,7 +99,7 @@ export function scanEphemerisDir(dir: string, source: EphemerisDataFile['source'
     } catch {
       /* vanished: skipped as not regular */
     }
-    if (!SWISS_DATA_NAME.test(name)) {
+    if (!isSwissDataName(name)) {
       files.push({
         name: printable(name),
         size_bytes: size,
@@ -72,13 +110,15 @@ export function scanEphemerisDir(dir: string, source: EphemerisDataFile['source'
       });
       continue;
     }
-    const reason = !regular
+    const reason: EphemerisDataFile['reason'] = !regular
       ? 'not_a_regular_file'
       : size === 0
         ? 'empty'
-        : size > MAX_DATA_FILE_BYTES
+        : size > (name === SWISS_STAR_FILE ? MAX_STAR_FILE_BYTES : MAX_DATA_FILE_BYTES)
           ? 'too_large'
-          : null;
+          : name === SWISS_STAR_FILE && !starFileSafe(join(dir, name))
+            ? 'unreadable'
+            : null;
     if (reason) rejected = true;
     files.push({
       name,

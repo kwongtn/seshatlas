@@ -1,10 +1,11 @@
-Swiss Ephemeris data files bundled with Seshatlas (ADR-0057)
-=============================================================
+Swiss Ephemeris data files bundled with Seshatlas (ADR-0057; the star file: MM.4b fixed stars)
+==============================================================================================
 
 sepl_18.se1   planets, years 1800 to 2399   484,061 bytes
 semo_18.se1   the Moon, years 1800 to 2399  1,304,771 bytes
 seas_18.se1   Chiron, Pholus, Ceres, Pallas, Juno, Vesta, years 1800 to 2399   223,004 bytes
-(about 2 MB together; the header of each file says: "Created for Astrodienst in Switzerland 2026/05/26, based on
+sefstars.txt  the fixed-star database (text), 1,360 records   136,618 bytes
+(about 2 MB together; the header of each .se1 file says: "Created for Astrodienst in Switzerland 2026/05/26, based on
 JPL Ephemeris DE441")
 
 Provenance
@@ -16,6 +17,10 @@ Provenance
   Fetched:  2026-11-06
   Check:    SHA256SUMS (sha256sum -c SHA256SUMS). apps/server/src/ephemeris/bundled.test.ts fails when a byte changes.
   Same bytes from the master branch on the fetch date.
+  sefstars.txt: the same repository, folder and pinned commit, fetched unmodified on 2026-11-26 from
+            https://raw.githubusercontent.com/aloistr/swisseph/cae9ecd4b201544d85e411aced17660932514d43/ephe/sefstars.txt
+            (136,618 bytes, sha256 18b0dcaf...f517c6; the same bytes as master when checked on 2026-11-24). It has CRLF line endings and
+            trailing blanks on purpose: .gitattributes keeps git from converting it, and SHA256SUMS fails on any change.
 
 Licence
   The files are part of the Swiss Ephemeris (Astrodienst AG, Dieter Koch and Alois Treindl). The "ephe" folder has no
@@ -23,13 +28,22 @@ Licence
   Ephemeris as a whole: dual licensing, "a) GNU Affero General Public License (AGPL) b) Swiss Ephemeris Professional
   License". Seshatlas is AGPL-3.0 and uses the AGPL option (docs/LICENSING.md). The notice must travel with every copy:
   keep LICENSE-SWISSEPH next to the files. Credit: "Swiss Ephemeris by Astrodienst AG, https://www.astro.com/swisseph/".
+  sefstars.txt: the Swiss Ephemeris documentation (doc/swisseph.htm, section 2.6) says "A database of fixed stars is
+  included with Swiss Ephemeris", so it is read as part of the Swiss Ephemeris and used under the same AGPL option; the
+  owner accepted that reading on 2026-11-26 (see the MM.4b fixed-stars ADR in docs/adr/). The file itself carries no licence line. Its header
+  cites its inputs: S. Moshier, V. Abramov, D. Koch, the SIMBAD database (CDS, Strasbourg) and the IAU list of star
+  names (19 November 2017). Credits: "Fixed-star data: Swiss Ephemeris sefstars.txt (Astrodienst AG), compiled from
+  S. Moshier, V. Abramov, D. Koch and the SIMBAD database, CDS, Strasbourg" and "This research has made use of the
+  SIMBAD database, operated at CDS, Strasbourg, France" (Wenger et al. 2000, A&AS 143, 9). The SIMBAD licence terms
+  were not read at a primary source (see the ADR); this is a reading, not legal advice.
 
 Using other files
   More years (sepl_NN, semo_NN, seas_NN: 600 years each, DE441 covers about 13,000 BC to 17,000 AD) are in the same
   repository folder. Put them in the "ephemeris/" folder inside the data folder and restart the server; files there are
-  searched before these and win for a file of the same name. Settings, Charts shows what is loaded.
+  searched before these and win for a file of the same name. Settings, Charts shows what is loaded. The same goes for
+  sefstars.txt: the owner's copy in that folder wins over this one (the fixed-star block reads it).
 
 Updating this folder
-  Fetch the new files from a pinned commit, rerun "sha256sum *.se1 > SHA256SUMS", update this file, and say in the
+  Fetch the new files from a pinned commit, rerun "sha256sum *.se1 sefstars.txt > SHA256SUMS", update this file, and say in the
   release notes that numbers can change in the last digit. A stored chart keeps the numbers it was computed with; its
   payload names the files. A chart's cache key holds the file names, so a different set of names recomputes it.

@@ -88,13 +88,16 @@ export const ChartSettingsInput = z.strictObject({
       minor_aspects: clearable(z.boolean()),
       /**
        * The extra natal blocks (SPEC §12.4, MM.4b): off unless the person sets them, with no default, so a key that is not set is not passed
-       * to the provider and the cache key of every chart stays what it was. `lot_set` and `sect_rule` are ids of the pack's `lots.yaml`.
+       * to the provider and the cache key of every chart stays what it was. `lot_set` and `sect_rule` are ids of the pack's `lots.yaml`;
+       * `star_set` is an id of the pack's `fixed-stars.yaml` (`royal` or `behenian` in the built-in pack).
        */
       lots: clearable(z.boolean()),
       lot_set: clearable(packChoice),
       sect_rule: clearable(packChoice),
       patterns: clearable(z.boolean()),
       parallels: clearable(z.boolean()),
+      fixed_stars: clearable(z.boolean()),
+      star_set: clearable(packChoice),
       /** Orb overrides in degrees per aspect id of the pack, laid over the preset. A PATCH merges key by key; a null value removes one. */
       orbs: z.record(packChoice, orb.nullable()).optional(),
     })
@@ -199,6 +202,8 @@ export const ChartSettings = z.strictObject({
     sect_rule: packChoice.optional(),
     patterns: z.boolean().optional(),
     parallels: z.boolean().optional(),
+    fixed_stars: z.boolean().optional(),
+    star_set: packChoice.optional(),
     /** The overrides the person set (empty = the preset's own orbs). Not the effective orbs: those come from the pack (`GET /api/methods/:ref/data`). */
     orbs: z.record(packChoice, orb),
   }),
