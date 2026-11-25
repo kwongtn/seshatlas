@@ -49,7 +49,7 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
     async (page) => {
       await page.goto('/settings#charts');
       await expect(page.locator('#charts')).toBeVisible();
-      await expect(page.locator('#charts fieldset.group:not(.bodies)')).toHaveCount(4); // the language, then 紫微, 八字 and western
+      await expect(page.locator('#charts fieldset.group:not(.bodies)')).toHaveCount(6); // the language, then 紫微, 八字 and western, then the Mesoamerican and Hebrew rows (MM, off until switched on)
       await expect(page.locator('#charts select').first()).toBeVisible();
     },
   ],
@@ -58,8 +58,8 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
     async (page) => {
       await page.goto('/settings/packs');
       await expect(page.locator('#methods')).toBeVisible();
-      // Five chart-data packs, since M7.7 the three built-in chart styles (default, print, high contrast) and, since MRE, the one Reverse engineer pack (9, not 10: the soft pack was folded into the default).
-      await expect(page.locator('#methods li')).toHaveCount(9);
+      // Five chart-data packs, since M7.7 the three built-in chart styles (default, print, high contrast), since MRE the one Reverse engineer pack (9, not 10: the soft pack was folded into the default) and, since MM, the Mesoamerican and Hebrew packs (11).
+      await expect(page.locator('#methods li')).toHaveCount(11);
     },
   ],
   ['western tab, details', (page, s) => western(page, s.id, true)],
