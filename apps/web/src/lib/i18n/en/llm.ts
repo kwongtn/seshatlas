@@ -357,6 +357,8 @@ export default {
     'The aspect patterns found among the natal bodies, with their bodies and aspects, and the patterns not searched for.',
   'composer.varDesc.western.parallels':
     'The declination of each natal planet, those out of bounds, and the pairs in parallel or contraparallel.',
+  'composer.varDesc.western.fixed_stars':
+    'The fixed stars in conjunction with a natal body: each star’s position and magnitude, the body and the orb, with the star set and the orbs used.',
   'composer.varDesc.western.footer':
     'The line that says the chart is a calculation, not an interpretation.',
   'composer.varDesc.mesoamerican.long_count':

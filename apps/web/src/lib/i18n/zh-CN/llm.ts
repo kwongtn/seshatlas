@@ -323,6 +323,8 @@ export default {
   'composer.varDesc.western.patterns':
     '本命天体之间找到的相位格局及其天体和相位，以及未搜索的格局。',
   'composer.varDesc.western.parallels': '本命各行星的赤纬、越界的天体，以及平行或反平行的天体对。',
+  'composer.varDesc.western.fixed_stars':
+    '与本命天体合相的恒星：每颗恒星的位置和星等、天体和容许度，以及所用的恒星组和容许度。',
   'composer.varDesc.western.footer': '说明这张盘是计算结果、不是解读的那一行。',
   'composer.varDesc.mesoamerican.long_count': '出生日期的长计历，及所用的对应常数。',
   'composer.varDesc.mesoamerican.tzolkin': '卓尔金历日：1 至 13 的数字和一个日符。',

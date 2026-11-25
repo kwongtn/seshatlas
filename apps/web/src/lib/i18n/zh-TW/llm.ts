@@ -312,6 +312,8 @@ export default {
   'composer.varDesc.western.patterns':
     '本命天體之間找到的相位格局及其天體和相位，以及未搜尋的格局。',
   'composer.varDesc.western.parallels': '本命各行星的赤緯、越界的天體，以及平行或反平行的天體對。',
+  'composer.varDesc.western.fixed_stars':
+    '與本命天體合相的恆星：每顆恆星的位置和星等、天體和容許度，以及所用的恆星組和容許度。',
   'composer.varDesc.western.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.varDesc.mesoamerican.long_count': '出生日期的長計曆，及所用的對應常數。',
   'composer.varDesc.mesoamerican.tzolkin': '卓爾金曆日：1 至 13 的數字和一個日符。',

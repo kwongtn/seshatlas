@@ -7,6 +7,7 @@ import {
   type EphemerisBackend,
   getEphemerisBackend,
   type ProviderInput,
+  type StarResult,
   setEphemerisBackend,
   type WesternPayload,
   westernAstrologyProvider,
@@ -109,6 +110,22 @@ export async function westernWithHouses(
       return real.body({ ...q, ayanamsa: null }); // tropical numbers under a sidereal label: only the labels are tested
     },
     ayanamsa: () => 24,
+    // Fixed stars (MM.4b), only asked for while the block is on: stand-in positions placed beside natal bodies, so each case of the
+    // block exists (a body ahead of a star and one behind it, two magnitude classes, a star that cannot be placed, one far from all).
+    star(q) {
+      const beside = (body: 'sun' | 'moon' | 'mars' | 'venus', offset: number): StarResult => {
+        const r = real.body({ body, jd: q.jd, ayanamsa: null });
+        return r.ok
+          ? { ok: true, lon: (r.lon + offset + 360) % 360, lat: -5.47, mag: 0.86, mode: 'test' }
+          : r;
+      };
+      if (q.star.startsWith('Aldebaran')) return beside('sun', -1.25); // the Sun is 1.25 ahead of the star
+      if (q.star.startsWith('Regulus')) return beside('moon', 0.4); // the Moon is 0.40 behind the star
+      if (q.star.startsWith('Algol')) return beside('mars', 5); // a class 2 star: 5.00 is inside its orb (5.5)
+      if (q.star.startsWith('Alcyone')) return beside('venus', -3); // a class 3 star: 3.00 is inside its orb (3.67)
+      if (q.star.startsWith('Antares')) return { ok: false, reason: 'unsupported' };
+      return { ok: true, lon: 200, lat: 0, mag: 1.2, mode: 'test' };
+    },
     houses: () => ({
       ok: true,
       used: 'placidus',

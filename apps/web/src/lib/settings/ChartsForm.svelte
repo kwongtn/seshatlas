@@ -87,6 +87,8 @@
   let sectRule = $state(v0.western.sect_rule ?? '');
   let patterns = $state(v0.western.patterns === true);
   let parallels = $state(v0.western.parallels === true);
+  let fixedStars = $state(v0.western.fixed_stars === true);
+  let starSet = $state(v0.western.star_set ?? '');
   let orbs = $state<Record<string, number | string | null>>({ ...v0.western.orbs });
   let orbErrors = $state<Record<string, string>>({});
   // The Mesoamerican calendars (SPEC §12.9): a switch (off until on) and the options that show only while it is on.
@@ -197,6 +199,7 @@
           bodies?: WestBody[];
           lot_sets?: MmRow[];
           sect_rules?: MmRow[];
+          star_sets?: MmRow[];
           year_lengths?: MmRow[];
           rulership_sets?: MmRow[];
         }
@@ -289,6 +292,8 @@
   // The lot sets and the day-or-night rules of the western pack in use (`data.lot_sets`, `data.sect_rules`); a pack without them hides the choice.
   const lotSets = $derived(wd?.lot_sets);
   const sectRules = $derived(wd?.sect_rules);
+  // The star sets of the pack in use (`data.star_sets`); a pack without them hides the choice.
+  const starSets = $derived(wd?.star_sets);
   const packRows = (rows: readonly MmRow[], current: string) =>
     rowOptions(rows, current, byId, { value: '', label: t('charts.set.packDefaultUnset') });
   // The timing rows of the pack in use (`data.year_lengths`, `data.rulership_sets`); the built-in rows when the pack data did not load.
@@ -363,6 +368,9 @@
         sect_rule: lots ? sectRule || null : null,
         patterns: patterns || null,
         parallels: parallels || null,
+        fixed_stars: fixedStars || null,
+        // The star set counts only while the fixed stars are on; off, it is cleared with the switch.
+        star_set: fixedStars ? starSet || null : null,
         orbs: overrides,
       },
       western_timing: {
@@ -688,6 +696,15 @@
     {/if}
     <Switch label={t('charts.set.patterns')} hint={t('charts.set.patternsHint')} bind:checked={patterns} />
     <Switch label={t('charts.set.parallels')} hint={t('charts.set.parallelsHint')} bind:checked={parallels} />
+    <Switch label={t('charts.set.fixedStars')} hint={t('charts.set.fixedStarsHint')} bind:checked={fixedStars} />
+    {#if fixedStars && starSets}
+      <Select
+        label={t('charts.set.starSet')}
+        hint={rowHint(starSets, starSet, 'charts.set.starSetHint', byId)}
+        bind:value={starSet}
+        options={packRows(starSets, starSet)}
+      />
+    {/if}
   </fieldset>
 
   <fieldset class="group">

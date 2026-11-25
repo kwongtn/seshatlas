@@ -2205,3 +2205,82 @@ Written by the web writer of slice MM.4a. The Timing panel (Western tab) and the
 #### zh-TW (machine converted from zh-CN, not reviewed by a native reader)
 
 `corepack pnpm i18n:zh-tw` converted the new strings and no override was added.
+
+## MM.4b fixed stars: the names of the sixteen stars, the two star sets and the block title, for a native reader (slice MM.4b fixed stars, core and pack part, 2026-11-26)
+
+The built-in pack `packages/packs/methods/western-astrology/` gains `fixed-stars.yaml` with a name for each of sixteen stars in **English, zh-CN and zh-TW**, a name for the orb row and for the two star sets, and the core render writes a section of the copied Markdown (the heading, the star set, the orbs by class and a table). **Every Chinese string below is a draft by the writer, not a native reader's word, and nothing here is settled.** zh-TW was typed beside zh-CN in the pack file (it is not machine converted from the render). The names are names only: the pack and the section say nothing of what a star means (P2), and the Chinese lint rejects 会 anywhere (a refusal is written 不用 or 没有, never 不会). Only one star name was checked against a source: 轸宿三 for Algorab (δ Corvi) against the English Wikipedia article "Corvus in Chinese astronomy", which is secondary; the other fifteen are the usual traditional asterism names as the writer knows them, not checked against a table.
+
+### Questions for a native reader
+
+1. **Which kind of name.** Western astrology written in Chinese uses both the traditional asterism names (轩辕十四 for Regulus, 心宿二 for Antares) and transliterations (勒古勒斯, 安塔瑞斯). The draft uses the traditional names throughout. Is that what a reader of a Western chart expects, or should the transliteration stand beside it? Would a reader know 毕宿五, 轩辕十四, 心宿二 and 北落师门 as the four royal stars?
+2. **The block title and its words.** 恒星 (zh-CN) / 恆星 (zh-TW) for "Fixed stars" is the heading, and also the column head for "Star". Is 恒星 right, or is 固定星 / 定星 the word in a Western-astrology book? The other terms of the section: 恒星组 / 恆星組 ("Star set"), 黄纬 / 黃緯 ("Latitude"), 星等（V） ("Magnitude (V)", the V band of the star file), 星等级 / 星等級 ("Class", the pack's own class 1 to 4), 黄经差 / 黃經差 ("Difference": the body's longitude minus the star's, with a sign), 容许度（按星等级） / 容許度（按星等級） ("Orb by magnitude class"). Do 星等（V） and 星等级 read as two different things (the magnitude, and the class the pack gives it)?
+3. **The two set names.** `royal`: 四大王星（罗布森 1923） ("Royal stars (Robson 1923)"). Is 四大王星 the usual name of the four royal stars, or is 四大皇家恒星 / 四大王者之星 better? `behenian`: 贝赫尼恒星（阿格里帕 1651） ("Behenian stars (Agrippa 1651)"): 贝赫尼 is a transliteration the writer made up from the English; is there a usual Chinese name for the Behenian stars?
+4. **The orb row.** 罗布森（1923），按星等级 ("Robson (1923), by magnitude class"): Robson is the astrologer Vivian Robson; is 罗布森 the usual rendering?
+5. **Alcyone and the Pleiades.** The Behenian set names the Pleiades; the pack carries them by Alcyone (昴宿六, in the Pleiades 昴星团). Is the bracket clear?
+6. **Reasons.** The block reuses the chart's existing reasons (the ephemeris data files are needed; this ephemeris backend does not support it; the Swiss Ephemeris could not be loaded). They are already in the chart's zh render; none was added.
+
+### The names, as stored (id, English, zh-CN, zh-TW)
+
+| Id | English | zh-CN | zh-TW |
+|---|---|---|---|
+| `aldebaran` | Aldebaran | 毕宿五 | 畢宿五 |
+| `regulus` | Regulus | 轩辕十四 | 軒轅十四 |
+| `antares` | Antares | 心宿二 | 心宿二 |
+| `fomalhaut` | Fomalhaut | 北落师门 | 北落師門 |
+| `algol` | Algol | 大陵五 | 大陵五 |
+| `alcyone` | Alcyone (Pleiades) | 昴宿六（昴星团） | 昴宿六（昴星團） |
+| `capella` | Capella | 五车二 | 五車二 |
+| `sirius` | Sirius | 天狼星 | 天狼星 |
+| `procyon` | Procyon | 南河三 | 南河三 |
+| `alkaid` | Alkaid | 摇光 | 搖光 |
+| `algorab` | Algorab | 轸宿三 | 軫宿三 |
+| `spica` | Spica | 角宿一 | 角宿一 |
+| `arcturus` | Arcturus | 大角星 | 大角星 |
+| `alphecca` | Alphecca | 贯索四 | 貫索四 |
+| `vega` | Vega | 织女一 | 織女一 |
+| `deneb-algedi` | Deneb Algedi | 垒壁阵四 | 壘壁陣四 |
+
+The star sets: `royal` (default): Royal stars (Robson 1923) / 四大王星（罗布森 1923） / 四大王星（羅布森 1923); `behenian`: Behenian stars (Agrippa 1651) / 贝赫尼恒星（阿格里帕 1651） / 貝赫尼恆星（阿格里帕 1651). The orb row `robson-1923`: Robson (1923), by magnitude class / 罗布森（1923），按星等级 / 羅布森（1923），按星等級.
+
+The section of the chart (core Markdown, zh-CN; zh-TW in Traditional characters): heading `### 恒星`; bullets `恒星组: …` and `容许度（按星等级）: 1: 7.50°, 2: 5.50°, 3: 3.67°, 4: 1.50°`; table head `恒星 | 星座 | 黄经 | 黄纬 | 星等（V） | 星等级 | 天体 | 黄经差`; an empty result reads `（无）`; a block that cannot be computed reads `未计算 (…reason…)`. The web tab and the Settings switch come with the web part and are listed in a later section.
+
+#### What to look at
+
+- Questions 1 to 3 first: the star names and the heading appear in the copied Markdown and in the prompt variable `{{western.fixed_stars}}` (the variable is added with the server part).
+- No name gives a star or a conjunction a meaning: the pack stores names, a V magnitude, a class and a library name string only.
+
+### MM.4b fixed stars: the Western tab, the Settings switch and the status line, zh-CN and zh-TW wording for review (web part, 2026-11-26)
+
+Written by the MM.4b fixed-stars web writer. Files: `apps/web/src/lib/i18n/{en,zh-CN}/charts.ts` (the block of the Western tab under `charts.we.`, the switch and the select of the Settings group under `charts.set.`, the status line under `charts.eph.`) and `{en,zh-CN}/llm.ts` (one composer description). The terms are the ones the core chose for the copied Markdown (恒星, 恒星组, 黄纬, 星等（V）, 星等级, 黄经差, 容许度（按星等级）, 数据包说明), so the tab and the copy use the same words. The star names, the star set names and the title of the block come from the pack, not from these catalogs. zh-TW is generated from zh-CN by `corepack pnpm i18n:zh-tw`; nobody has read it. **Every Chinese string below is a draft, not a native reader's word, and nothing here is settled.** No string says what a star means, and none holds 会 (a refusal is written 不用 or 没有).
+
+#### Questions for a native reader
+
+1. **恒星文件 for the file `sefstars.txt`.** The status line and the reason sentence call it 恒星文件 (zh-TW 恆星檔案). Is there a clearer word than 恒星 here, given that 恒星黄道 (the sidereal zodiac) uses the same two characters in another sense? The reason sentence for an unsupported chart says the stars are calculated only with the Swiss Ephemeris and the tropical zodiac ("恒星只用瑞士星历和回归黄道计算，而这张盘用的是别的星历或恒星黄道"): does it read clearly, or should the sidereal zodiac be written 恒星制黄道?
+2. **黄经差（天体减恒星）** as the column head. The core Markdown has only 黄经差; the tab adds the bracket to say which way the sign goes (the body's longitude minus the star's, so a body ahead of the star in the order of the signs has a plus). Is the bracket plain enough, or does 天体减恒星 read as a calculation of the reader's own?
+3. **容许度（按星等级，{row}）：…** The line names the orb row by its id (for example `robson-1923`), as the payload carries no name for it. Is an id in a Chinese sentence acceptable, or should the name of the row be shown in its place?
+4. **The empty sentence** (`charts.we.noStars`): "在容许度内，这一组恒星没有与任何天体合相。" It says plainly that nothing was found within the orbs, and nothing else. Is it clear that this is not a finding about the person?
+5. **The needs-data reason** (`charts.we.stars.state`, `needs_data_files`): "没有安装恒星文件：请把 sefstars.txt 放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。" The same words as the data-files paragraph above it in the Settings (数据文件夹里的 ephemeris/ 文件夹). Check the three other reasons (unsupported, ephemeris_not_loaded, other) read as a fact about the server and not as a fault of the person.
+6. **The Settings hint** ends with the same sentence as the other three blocks ("关闭时，一切照旧，排盘与原来相同") and says what the block needs (恒星文件、瑞士星历和回归黄道) and that it gives only positions and orbs ("只有位置和容许度").
+
+#### Strings added (key, English, 简体中文)
+
+- `charts.we.stars` · **English:** Fixed stars · **简体中文:** 恒星
+- `charts.we.starsCaption` · **English:** Bodies in conjunction with a star · **简体中文:** 与恒星合相的天体
+- `charts.we.starSet` · **English:** Star set: {name} · **简体中文:** 恒星组：{name}
+- `charts.we.starOrbs` · **English:** Orb by magnitude class (row {row}): {orbs} · **简体中文:** 容许度（按星等级，{row}）：{orbs}
+- `charts.we.star` · **English:** Star · **简体中文:** 恒星
+- `charts.we.latitude` · **English:** Latitude · **简体中文:** 黄纬
+- `charts.we.magnitude` · **English:** Magnitude (V) · **简体中文:** 星等（V）
+- `charts.we.magClass` · **English:** Magnitude class · **简体中文:** 星等级
+- `charts.we.difference` · **English:** Difference (body minus star) · **简体中文:** 黄经差（天体减恒星）
+- `charts.we.noStars` · **English:** No body is in conjunction with a star of this set within the orbs. · **简体中文:** 在容许度内，这一组恒星没有与任何天体合相。
+- `charts.we.stars.state` · **English:** {reason, select, needs_data_files {The fixed-star file is not installed: put sefstars.txt in the ephemeris/ folder inside this server’s data folder, then restart the server.} unsupported {The fixed stars are calculated only with the Swiss Ephemeris and the tropical zodiac; this chart uses another ephemeris or a sidereal zodiac.} ephemeris_not_loaded {The fixed stars need the Swiss Ephemeris, which is not running on this server.} other {The fixed stars could not be calculated for this chart.}} · **简体中文:** {reason, select, needs_data_files {没有安装恒星文件：请把 sefstars.txt 放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。} unsupported {恒星只用瑞士星历和回归黄道计算，而这张盘用的是别的星历或恒星黄道。} ephemeris_not_loaded {恒星需要瑞士星历，而本服务器上它没有运行。} other {这张盘的恒星无法计算。}}
+- `charts.set.fixedStars` · **English:** Fixed stars · **简体中文:** 恒星
+- `charts.set.fixedStarsHint` · **English:** Adds a table of the bodies that are in conjunction with a star of the chosen star set, within the orb of the star’s magnitude class. It needs the fixed-star file, the Swiss Ephemeris and the tropical zodiac. Positions and orbs only. While it is off, nothing changes and the chart is as it was. · **简体中文:** 加一张表，列出与所选恒星组中某颗恒星合相的天体，容许度按该恒星的星等级。需要恒星文件、瑞士星历和回归黄道。只有位置和容许度。关闭时，一切照旧，排盘与原来相同。
+- `charts.set.starSet` · **English:** Star set · **简体中文:** 恒星组
+- `charts.set.starSetHint` · **English:** Which stars are looked for. The pack in use lists the sets it holds; the source of the one you choose is shown here. · **简体中文:** 要查找哪些恒星。当前使用的资料包列出它有的恒星组；选中的那一组的来源显示在这里。
+- `charts.eph.starFile` · **English:** The fixed-star file (sefstars.txt) is present: {source, select, bundled {it ships with the server} other {it is from your data folder}}. · **简体中文:** 恒星文件（sefstars.txt）已就绪：{source, select, bundled {随服务器附带} other {来自你的数据文件夹}}。
+- `charts.eph.starFileNone` · **English:** The fixed-star file (sefstars.txt) is not installed, so the fixed stars cannot be calculated. To add it, put it in the ephemeris/ folder inside this server’s data folder and restart the server. · **简体中文:** 没有安装恒星文件（sefstars.txt），所以无法计算恒星。要添加它，请放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。
+- `composer.varDesc.western.fixed_stars` · **English:** The fixed stars in conjunction with a natal body: each star’s position and magnitude, the body and the orb, with the star set and the orbs used. · **简体中文:** 与本命天体合相的恒星：每颗恒星的位置和星等、天体和容许度，以及所用的恒星组和容许度。
+
+The column heads already in the catalog and reused by the block: `charts.we.sign` (星座), `charts.we.degree` (星座内度数), `charts.we.body` (天体), `charts.we.orb` (容许度) and the heading of the left-out list `charts.we.blockLeft` (这一块没有计算的内容). The star names are the pack's (see the section above).

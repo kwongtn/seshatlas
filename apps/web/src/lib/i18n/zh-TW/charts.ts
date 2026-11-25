@@ -230,6 +230,18 @@ export default {
     '{reason, select, ephemeris_not_loaded {赤緯需要瑞士星曆，而本伺服器上它沒有執行。} unsupported {目前使用的星曆無法計算赤緯。} operand_not_shown {計算赤緯所需的某個天體沒有在這張盤裡顯示，因為目前使用的資料包把它隱藏了。} other {這張盤的赤緯無法計算。}}',
   'charts.we.restsOn': '資料包說明：{source}',
   'charts.we.blockLeft': '這一塊沒有計算的內容',
+  'charts.we.stars': '恆星',
+  'charts.we.starsCaption': '與恆星合相的天體',
+  'charts.we.starSet': '恆星組：{name}',
+  'charts.we.starOrbs': '容許度（按星等級，{row}）：{orbs}',
+  'charts.we.star': '恆星',
+  'charts.we.latitude': '黃緯',
+  'charts.we.magnitude': '星等（V）',
+  'charts.we.magClass': '星等級',
+  'charts.we.difference': '黃經差（天體減恆星）',
+  'charts.we.noStars': '在容許度內，這一組恆星沒有與任何天體合相。',
+  'charts.we.stars.state':
+    '{reason, select, needs_data_files {沒有安裝恆星檔案：請把 sefstars.txt 放進本伺服器資料目錄裡的 ephemeris/ 資料夾，然後重啟伺服器。} unsupported {恆星只用瑞士星曆和回歸黃道計算，而這張盤用的是別的星曆或恆星黃道。} ephemeris_not_loaded {恆星需要瑞士星曆，而本伺服器上它沒有執行。} other {這張盤的恆星無法計算。}}',
   'charts.body.sun': '太陽',
   'charts.body.moon': '月亮',
   'charts.body.mercury': '水星',
@@ -490,6 +502,12 @@ export default {
   'charts.set.parallels': '赤緯平行',
   'charts.set.parallelsHint':
     '加上各行星的赤緯、越界的天體，以及在資料包容許度內平行或反平行的天體對。關閉時，一切照舊，排盤與原來相同。',
+  'charts.set.fixedStars': '恆星',
+  'charts.set.fixedStarsHint':
+    '加一張表，列出與所選恆星組中某顆恆星合相的天體，容許度按該恆星的星等級。需要恆星檔案、瑞士星曆和回歸黃道。只有位置和容許度。關閉時，一切照舊，排盤與原來相同。',
+  'charts.set.starSet': '恆星組',
+  'charts.set.starSetHint':
+    '要查詢哪些恆星。目前使用的資料包列出它有的恆星組；選中的那一組的來源顯示在這裡。',
   'charts.eph.title': '星曆',
   'charts.eph.lead': '星曆是記錄行星位置的表，西方星盤就是據此計算的。伺服器啟動時讀取一次。',
   'charts.eph.line':
@@ -515,6 +533,10 @@ export default {
     '本伺服器已附帶 1800 至 2399 年的標準瑞士星曆檔案，無需另行下載。若要更多年份或其他小行星檔案，請從瑞士星曆網站下載，放進本伺服器資料目錄裡的 ephemeris/ 資料夾，然後重啟伺服器。該資料夾裡的檔案優先讀取，同名檔案會取代隨附的檔案。',
   'charts.eph.get': '到瑞士星曆網站獲取更多年份和小行星檔案',
   'charts.eph.none': '沒有載入任何資料檔案。',
+  'charts.eph.starFile':
+    '恆星檔案（sefstars.txt）已就緒：{source, select, bundled {隨伺服器附帶} other {來自你的資料目錄}}。',
+  'charts.eph.starFileNone':
+    '沒有安裝恆星檔案（sefstars.txt），所以無法計算恆星。要新增它，請放進本伺服器資料目錄裡的 ephemeris/ 資料夾，然後重啟伺服器。',
   'charts.eph.file':
     '{status, select, used {使用中} rejected {被拒絕（{reason}）} other {已忽略{has, select, yes {（{reason}）} other {}}}}',
   'charts.eph.from': '{source, select, bundled {隨伺服器附帶} other {來自你的資料目錄}}',

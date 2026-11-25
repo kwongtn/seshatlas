@@ -29,8 +29,8 @@ export function baziPayload(p: unknown): BaziPayload | null {
     : null;
 }
 
-/** The extra natal blocks (lots, patterns, parallels; SPEC §12.4) are in the payload only while their option is on. */
-const WESTERN_BLOCKS = ['lots', 'patterns', 'parallels'] as const;
+/** The extra natal blocks (lots, patterns, parallels, fixed stars; SPEC §12.4) are in the payload only while their option is on. */
+const WESTERN_BLOCKS = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
 const isBlock = (b: unknown) =>
   isObj(b) && (b.status === 'unavailable' ? typeof b.reason === 'string' : b.status === 'ok');
 

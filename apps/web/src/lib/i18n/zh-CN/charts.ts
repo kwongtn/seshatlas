@@ -240,6 +240,19 @@ export default {
     '{reason, select, ephemeris_not_loaded {赤纬需要瑞士星历，而本服务器上它没有运行。} unsupported {当前使用的星历无法计算赤纬。} operand_not_shown {计算赤纬所需的某个天体没有在这张盘里显示，因为当前使用的数据包把它隐藏了。} other {这张盘的赤纬无法计算。}}',
   'charts.we.restsOn': '数据包说明：{source}',
   'charts.we.blockLeft': '这一块没有计算的内容',
+  // 恒星（MM.4b）：只有名称和数字，不说明任何恒星的含义。
+  'charts.we.stars': '恒星',
+  'charts.we.starsCaption': '与恒星合相的天体',
+  'charts.we.starSet': '恒星组：{name}',
+  'charts.we.starOrbs': '容许度（按星等级，{row}）：{orbs}',
+  'charts.we.star': '恒星',
+  'charts.we.latitude': '黄纬',
+  'charts.we.magnitude': '星等（V）',
+  'charts.we.magClass': '星等级',
+  'charts.we.difference': '黄经差（天体减恒星）',
+  'charts.we.noStars': '在容许度内，这一组恒星没有与任何天体合相。',
+  'charts.we.stars.state':
+    '{reason, select, needs_data_files {没有安装恒星文件：请把 sefstars.txt 放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。} unsupported {恒星只用瑞士星历和回归黄道计算，而这张盘用的是别的星历或恒星黄道。} ephemeris_not_loaded {恒星需要瑞士星历，而本服务器上它没有运行。} other {这张盘的恒星无法计算。}}',
   'charts.body.sun': '太阳',
   'charts.body.moon': '月亮',
   'charts.body.mercury': '水星',
@@ -506,6 +519,12 @@ export default {
   'charts.set.parallels': '赤纬平行',
   'charts.set.parallelsHint':
     '加上各行星的赤纬、越界的天体，以及在资料包容许度内平行或反平行的天体对。关闭时，一切照旧，排盘与原来相同。',
+  'charts.set.fixedStars': '恒星',
+  'charts.set.fixedStarsHint':
+    '加一张表，列出与所选恒星组中某颗恒星合相的天体，容许度按该恒星的星等级。需要恒星文件、瑞士星历和回归黄道。只有位置和容许度。关闭时，一切照旧，排盘与原来相同。',
+  'charts.set.starSet': '恒星组',
+  'charts.set.starSetHint':
+    '要查找哪些恒星。当前使用的资料包列出它有的恒星组；选中的那一组的来源显示在这里。',
   'charts.eph.title': '星历',
   'charts.eph.lead': '星历是记录行星位置的表，西方星盘就是据此计算的。服务器启动时读取一次。',
   'charts.eph.line':
@@ -531,6 +550,10 @@ export default {
     '本服务器已附带 1800 至 2399 年的标准瑞士星历文件，无需另行下载。若要更多年份或其他小行星文件，请从瑞士星历网站下载，放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。该文件夹里的文件优先读取，同名文件会取代随附的文件。',
   'charts.eph.get': '到瑞士星历网站获取更多年份和小行星文件',
   'charts.eph.none': '没有加载任何数据文件。',
+  'charts.eph.starFile':
+    '恒星文件（sefstars.txt）已就绪：{source, select, bundled {随服务器附带} other {来自你的数据文件夹}}。',
+  'charts.eph.starFileNone':
+    '没有安装恒星文件（sefstars.txt），所以无法计算恒星。要添加它，请放进本服务器数据文件夹里的 ephemeris/ 文件夹，然后重启服务器。',
   'charts.eph.file':
     '{status, select, used {使用中} rejected {被拒绝（{reason}）} other {已忽略{has, select, yes {（{reason}）} other {}}}}',
   'charts.eph.from': '{source, select, bundled {随服务器附带} other {来自你的数据文件夹}}',

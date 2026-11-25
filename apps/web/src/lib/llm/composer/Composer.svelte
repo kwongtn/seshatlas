@@ -192,9 +192,9 @@
       .split(' ')
       .map((k) => `mesoamerican.${k}`);
   const HEBREW_VARIABLES = 'date omer angel footer'.split(' ').map((k) => `hebrew.${k}`);
-  // The three extra Western blocks (MM.4b) are options of the Western chart: their variables exist only while the block's option is on.
+  // The four extra Western blocks (MM.4b) are options of the Western chart: their variables exist only while the block's option is on.
   const westernBlocks = $derived(
-    (['lots', 'patterns', 'parallels'] as const)
+    (['lots', 'patterns', 'parallels', 'fixed_stars'] as const)
       .filter((k) => settings.current?.charts?.western?.[k] === true)
       .map((k) => `western.${k}`),
   );

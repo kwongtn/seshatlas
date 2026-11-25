@@ -166,7 +166,7 @@
         </div>
       {/if}
       <AspectsTable aspects={natal.aspects} caption={t('charts.we.aspects')} {labels} />
-      <WesternBlocks lots={natal.lots} patterns={natal.patterns} parallels={natal.parallels} {labels} />
+      <WesternBlocks lots={natal.lots} patterns={natal.patterns} parallels={natal.parallels} fixedStars={natal.fixed_stars} {labels} />
     {/if}
     <PositionsTable positions={payload.transit} caption={t('charts.we.transit', { date: asOf })} {labels} />
     {#if payload.transit_to_natal}

@@ -1,9 +1,14 @@
 <script lang="ts">
-  // The extra natal blocks of the western chart (SPEC §12.4, MM.4b): the Arabic lots, the aspect patterns and the declination
-  // parallels. Each is in the payload only while its option is on. They are tables of what was calculated, under the pack's own
+  // The extra natal blocks of the western chart (SPEC §12.4, MM.4b): the Arabic lots, the aspect patterns, the declination
+  // parallels and the fixed stars. Each is in the payload only while its option is on. They are tables of what was calculated, under the pack's own
   // names, with the line of what the pack rests on; a block that could not be calculated says why in plain words. A lot, a pattern
-  // or a parallel is named and nothing says what it means: no meaning, no strength, no verdict (P2).
-  import type { WesternLots, WesternParallels, WesternPatterns } from '@seshatlas/core';
+  // a parallel or a star is named and nothing says what it means: no meaning, no strength, no verdict (P2).
+  import type {
+    WesternLots,
+    WesternParallels,
+    WesternPatterns,
+    WesternStars,
+  } from '@seshatlas/core';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
   import { aspectName, bodyName, pickName, type WesternLabels } from './labels.js';
   import { chartLang, chartT } from './language.js';
@@ -12,11 +17,13 @@
     lots,
     patterns,
     parallels,
+    fixedStars,
     labels,
   }: {
     lots?: WesternLots | undefined;
     patterns?: WesternPatterns | undefined;
     parallels?: WesternParallels | undefined;
+    fixedStars?: WesternStars | undefined;
     labels?: WesternLabels;
   } = $props();
   const t = chartT();
@@ -28,6 +35,7 @@
   // A formula operand is a lot listed earlier in the pack, else a body or an angle.
   const operand = (id: string) => (labels?.lots?.[id] ? lotName(id) : bodyName(labels, id, lang()));
   const signed = (d: number) => `${d < 0 ? '-' : '+'}${Math.abs(d).toFixed(2)}`;
+  const starName = (id: string) => pickName(labels?.stars?.[id], lang()) ?? id;
 </script>
 
 {#snippet restsOn(source: string)}
@@ -221,6 +229,65 @@
       {/if}
       {@render left(parallels.unavailable, (id) => bodyName(labels, id, lang()))}
       {@render restsOn(parallels.source)}
+    {/if}
+  </div>
+{/if}
+
+{#if fixedStars}
+  <div class="block" data-block="fixed_stars">
+    <h4>{t('charts.we.stars')}</h4>
+    {#if fixedStars.status !== 'ok'}
+      <p class="note" role="note">{t('charts.we.stars.state', { reason: fixedStars.reason })}</p>
+    {:else}
+      <p class="meta">{t('charts.we.starSet', { name: pickName(labels?.star_set, lang()) ?? fixedStars.star_set })}</p>
+      <p class="meta">
+        {t('charts.we.starOrbs', {
+          row: fixedStars.orb_row,
+          orbs: Object.entries(fixedStars.orbs)
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .map(([k, v]) => `${k}: ${t('charts.we.deg', { degree: v.toFixed(2) })}`)
+            .join(', '),
+        })}
+      </p>
+      {#if fixedStars.conjunctions.length}
+        <ScrollRegion label={t('charts.we.starsCaption')} hint={t('charts.scroll')}>
+          <table class="calc">
+            <caption>{t('charts.we.starsCaption')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('charts.we.star')}</th>
+                <th scope="col">{t('charts.we.sign')}</th>
+                <th scope="col">{t('charts.we.degree')}</th>
+                <th scope="col">{t('charts.we.latitude')}</th>
+                <th scope="col">{t('charts.we.magnitude')}</th>
+                <th scope="col">{t('charts.we.magClass')}</th>
+                <th scope="col">{t('charts.we.body')}</th>
+                <th scope="col">{t('charts.we.difference')}</th>
+                <th scope="col">{t('charts.we.orb')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each fixedStars.conjunctions as c (`${c.star}-${c.body}`)}
+                <tr>
+                  <th scope="row">{starName(c.star)}</th>
+                  <td>{t(`sky.sign.${c.sign}`)}</td>
+                  <td>{t('charts.we.deg', { degree: c.degree.toFixed(2) })}</td>
+                  <td>{t('charts.we.deg', { degree: signed(c.latitude) })}</td>
+                  <td>{c.mag.toFixed(2)}</td>
+                  <td>{c.magnitude_class}</td>
+                  <td>{bodyName(labels, c.body, lang())}</td>
+                  <td>{t('charts.we.deg', { degree: signed(c.difference) })}</td>
+                  <td>{t('charts.we.deg', { degree: c.orb.toFixed(2) })}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </ScrollRegion>
+      {:else}
+        <p class="meta">{t('charts.we.noStars')}</p>
+      {/if}
+      {@render left(fixedStars.unavailable, starName)}
+      {@render restsOn(fixedStars.source)}
     {/if}
   </div>
 {/if}

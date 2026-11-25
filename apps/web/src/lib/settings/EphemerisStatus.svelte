@@ -59,6 +59,13 @@
         <a href={MORE_FILES_URL} target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{t('charts.eph.get')}</a>
       </p>
     {/if}
+    {#if status.star_file !== undefined}
+      <p>
+        {status.star_file
+          ? t('charts.eph.starFile', { source: status.star_file.source })
+          : t('charts.eph.starFileNone')}
+      </p>
+    {/if}
     {#if status.data_files.length === 0}
       <p class="meta">{t('charts.eph.none')}</p>
     {:else}

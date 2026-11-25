@@ -249,6 +249,19 @@ export default {
     '{reason, select, ephemeris_not_loaded {The declinations need the Swiss Ephemeris, which is not running on this server.} unsupported {The ephemeris in use cannot calculate the declinations.} operand_not_shown {A body the declinations are taken for is not shown in this chart, because the pack in use hides it.} other {The declinations could not be calculated for this chart.}}',
   'charts.we.restsOn': 'Rests on: {source}',
   'charts.we.blockLeft': 'Left out of this block',
+  // Fixed stars (MM.4b): names and numbers only; nothing says what a star means.
+  'charts.we.stars': 'Fixed stars',
+  'charts.we.starsCaption': 'Bodies in conjunction with a star',
+  'charts.we.starSet': 'Star set: {name}',
+  'charts.we.starOrbs': 'Orb by magnitude class (row {row}): {orbs}',
+  'charts.we.star': 'Star',
+  'charts.we.latitude': 'Latitude',
+  'charts.we.magnitude': 'Magnitude (V)',
+  'charts.we.magClass': 'Magnitude class',
+  'charts.we.difference': 'Difference (body minus star)',
+  'charts.we.noStars': 'No body is in conjunction with a star of this set within the orbs.',
+  'charts.we.stars.state':
+    '{reason, select, needs_data_files {The fixed-star file is not installed: put sefstars.txt in the ephemeris/ folder inside this server’s data folder, then restart the server.} unsupported {The fixed stars are calculated only with the Swiss Ephemeris and the tropical zodiac; this chart uses another ephemeris or a sidereal zodiac.} ephemeris_not_loaded {The fixed stars need the Swiss Ephemeris, which is not running on this server.} other {The fixed stars could not be calculated for this chart.}}',
   'charts.body.sun': 'Sun',
   'charts.body.moon': 'Moon',
   'charts.body.mercury': 'Mercury',
@@ -535,6 +548,12 @@ export default {
   'charts.set.parallels': 'Declination parallels',
   'charts.set.parallelsHint':
     'Adds the declination of each planet, the bodies that are out of bounds, and the pairs in parallel or contraparallel within the pack’s orb. While it is off, nothing changes and the chart is as it was.',
+  'charts.set.fixedStars': 'Fixed stars',
+  'charts.set.fixedStarsHint':
+    'Adds a table of the bodies that are in conjunction with a star of the chosen star set, within the orb of the star’s magnitude class. It needs the fixed-star file, the Swiss Ephemeris and the tropical zodiac. Positions and orbs only. While it is off, nothing changes and the chart is as it was.',
+  'charts.set.starSet': 'Star set',
+  'charts.set.starSetHint':
+    'Which stars are looked for. The pack in use lists the sets it holds; the source of the one you choose is shown here.',
   'charts.eph.title': 'Ephemeris',
   'charts.eph.lead':
     'The ephemeris is the table of planet positions the western chart is calculated from. Read once when the server starts.',
@@ -562,6 +581,10 @@ export default {
     'The standard Swiss Ephemeris files for 1800 to 2399 ship with this server, so nothing needs to be downloaded. For more years or other asteroid files, download them from the Swiss Ephemeris site, put them in the ephemeris/ folder inside this server’s data folder, and restart the server. Files there are read first and replace a shipped file of the same name.',
   'charts.eph.get': 'Get more years and asteroid files from the Swiss Ephemeris site',
   'charts.eph.none': 'No data files are loaded.',
+  'charts.eph.starFile':
+    'The fixed-star file (sefstars.txt) is present: {source, select, bundled {it ships with the server} other {it is from your data folder}}.',
+  'charts.eph.starFileNone':
+    'The fixed-star file (sefstars.txt) is not installed, so the fixed stars cannot be calculated. To add it, put it in the ephemeris/ folder inside this server’s data folder and restart the server.',
   'charts.eph.file':
     '{status, select, used {in use} rejected {rejected ({reason})} other {ignored{has, select, yes { ({reason})} other {}}}}',
   'charts.eph.from':
