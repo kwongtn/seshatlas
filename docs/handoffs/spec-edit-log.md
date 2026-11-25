@@ -213,3 +213,26 @@ The decision line of `docs/AGENT-RULES.md` was NOT added: that file holds anothe
 
 Checks: `validate_spec_blocks.py SPEC.md` in the scratchpad venv: `problems: 0` on the real file; the P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (13 schemas,
 no schema file touched); the three test files that read SPEC.md (`appendix-b.test.ts`, `spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`): 44 tests pass.
+
+## Rounds R-3b, R-4a and R-4b without fixed stars (2026-11-25): the Hebrew date, the Western timing view, the extra Western blocks
+
+Authorised by the owner, by name, in answers given in the session of 2026-11-25 (the same session that authorised R-0 and R-3a, which also allowed this session to apply exactly the rounds the owner names):
+"Round R-3b of docs/handoffs/mm-spec-proposal.md (E3 and E4) as drafted" (answer: Yes, as drafted: `day_begins` midnight or sunset, the new code `SUNSET_UNAVAILABLE`, 1582-10-15 to 9999-12-31,
+the angel dating as the pack's declared `quinaries` reading with the option defaulting to `none`, Agrippa's spellings, CC0-1.0); "Round R-4a (E3 and E4) as drafted" (answer: Yes, as drafted: the new codes
+`TARGET_REQUIRED` and `RETURN_NOT_FOUND`, and the status file's recommended answers); and "Round R-4b ... as drafted, without fixed stars" (answer: As drafted, without fixed stars: edits **E3a and E4a only**;
+**E3b and E4b (fixed stars) are NOT applied** and stay drafted). **Round R-3a2 (the `labels` key) is NOT authorised and NOT applied.** Nothing else in SPEC.md, README.md or `schemas/` is authorised.
+
+The text is `docs/handoffs/mm-spec-proposal.md`. Applied by copying the copy that `docs/handoffs/mm-apply-rounds.py` builds from the current SPEC.md (`MM_ROUNDS_APPLIED=R-0,R-3a,R-3a2 SKIP=R-4b:E3b,R-4b:E4b`, up to R-4b), no retyping:
+SPEC.md 41 lines added, none changed or removed (4186 to 4227 lines); README.md unchanged. The header `Revisions` line was NOT changed. The decision line of `docs/AGENT-RULES.md` was NOT added.
+
+| Edit | Where | What |
+|---|---|---|
+| R-3b E3 | SPEC section 12 | the Hebrew date provider (12.10) |
+| R-3b E4 | SPEC 12.8 | the pack files and schools of `hebrew-default` |
+| R-4a E3 | SPEC section 12 | the Western timing view (12.11): an on-demand view, never stored, bundled, exported, copied or sent over MCP |
+| R-4a E4 | SPEC 12.8 | the pack files (`rulerships.yaml`, `year-lengths.yaml` in the existing Western pack) |
+| R-4b E3a | SPEC 12.4 | the extra natal blocks: lots, aspect patterns, declination parallels (options `lots`, `patterns`, `parallels`, off by default) |
+| R-4b E4a | SPEC 12.8 | the pack files of the lots, patterns and parallels |
+
+Checks: `validate_spec_blocks.py SPEC.md` (scratchpad venv): `problems: 0` on the real file; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (no schema file touched); the three test files that read
+SPEC.md (`appendix-b.test.ts`, `spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`): 44 tests pass; the copy contains no mention of fixed stars.
