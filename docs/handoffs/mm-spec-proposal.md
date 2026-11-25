@@ -18,11 +18,11 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 |---|---|---|---|
 | **R-0** | E1 (SPEC row, numbering note, README bullet), E8 (adapter list), E9 (the Settings switch) | **applied 2026-11-25** on the owner's authorisation (`spec-edit-log.md`) | MM.0 |
 | **R-3a** | E3 (a section for `mesoamerican`), E4a (its pack files and schools), E4b (the 12.8 error list gains `OPTION_INVALID`) | **applied 2026-11-25** on the owner's authorisation (`spec-edit-log.md`) | MM.3a |
-| **R-3a2** | E3 (one amendment of the 12.9 payload: the `labels` key the build needed) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3a (does not block it) |
-| **R-3b2** | E3 (one amendment of the 12.10 payload: the `labels` key, and the `place_withheld` shape of `date` and `omer`) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3b (does not block it) |
-| **R-3a3** | E3a, E3b (the Tzolk'in glyph sets: the `glyph_set` display option and one bullet in 12.9) | **drafted 2026-11-25, at the end of this file; not authorised** | MM.3a glyph feature (does not block it) |
+| **R-3a2** | E3 (one amendment of the 12.9 payload: the `labels` key the build needed) | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`) | MM.3a (did not block it) |
+| **R-3b2** | E3 (one amendment of the 12.10 payload: the `labels` key, and the `place_withheld` shape of `date` and `omer`) | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`) | MM.3b (did not block it) |
+| **R-3a3** | E3a, E3b (the Tzolk'in glyph sets: the `glyph_set` display option and one bullet in 12.9) | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`) | MM.3a glyph feature (did not block it) |
 | **R-3b** | E3 (a section for `hebrew`), E4 (its pack files and schools); names the new code `SUNSET_UNAVAILABLE` | **drafted 2026-11-24, below** | MM.3b |
-| **R-4b** | E3a (12.4: lots, aspect patterns, declination parallels), E3b (12.4: fixed stars), E4a (pack files `lots.yaml`, `patterns.yaml`), E4b (`fixed-stars.yaml`); E3b and E4b can be struck together; no new code | **drafted 2026-11-24, below** | MM.4b |
+| **R-4b** | E3a (12.4: lots, aspect patterns, declination parallels), E3b (12.4: fixed stars), E4a (pack files `lots.yaml`, `patterns.yaml`), E4b (`fixed-stars.yaml`); E3b and E4b can be struck together; no new code | **E3a, E4a applied 2026-11-25; E3b, E4b applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`) | MM.4b |
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
 | R-6, R-5 | E3 (`human-design`; `vedic` and `kp`, one round per sub-slice that adds options), E4, E2 only if `requires` needs a value | after the evidence step | MM.6, MM.5 |
 | R-3c | E2 (`requires` gains `'spelling'`), E3 (`numerology`, `gematria`), E4, **E5 (Appendix A.10 `spellings`)**, **E6 (10.5 name-derived rule)** | after the evidence step | MM.3c |

@@ -236,3 +236,19 @@ SPEC.md 41 lines added, none changed or removed (4186 to 4227 lines); README.md 
 
 Checks: `validate_spec_blocks.py SPEC.md` (scratchpad venv): `problems: 0` on the real file; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (no schema file touched); the three test files that read
 SPEC.md (`appendix-b.test.ts`, `spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`): 44 tests pass; the copy contains no mention of fixed stars.
+
+## Rounds R-3a2, R-3a3, R-3b2 and the fixed stars of R-4b, E3b and E4b (2026-11-26)
+
+Authorised by the owner, by name, in answers given in the session of 2026-11-26 (AskUserQuestion): "Apply all three as drafted" for the question that named R-3a2 (the `labels` key of 12.9), R-3b2 (the `labels` key and the `place_withheld` shape of 12.10) and R-3a3 (the glyph-set display option and the "Glyphs" bullet of 12.9), and "Go ahead" for the question that named the fixed stars of R-4b (E3b and E4b: "you accept that the AGPL option you already allowed covers `sefstars.txt`, and you accept an optional star function on `EphemerisBackend`; I build E3b and E4b with positions and orbs only"). The same session allowed this session to apply exactly the rounds the owner names. Nothing else in SPEC.md, README.md or `schemas/` is authorised. In particular the sentence that the server ships `sefstars.txt` (12.8, "Ephemeris") and the 12.11 `labels` keys are NOT applied: they are drafted separately and wait for the owner.
+
+The text is `docs/handoffs/mm-spec-proposal.md`. Applied by copying the copy that `docs/handoffs/mm-apply-rounds.py` builds from the current SPEC.md (`MM_ROUNDS_APPLIED=R-0,R-3a,R-3b,R-4a`, `SKIP=R-4b:E3a,R-4b:E4a`, up to R-4b), no retyping: SPEC.md 7 lines added and 3 removed (4226 to 4230 lines; the 3 removed lines are rewritten in place: two payload bullets, 12.9 and 12.10, and the 12.9 options sentence), README.md unchanged. The header `Revisions` line was NOT changed. The decision line of `docs/AGENT-RULES.md` was NOT added.
+
+| Edit | Where | What |
+|---|---|---|
+| R-3a2 E3 | SPEC 12.9, "Payload" | the twelfth key `labels` |
+| R-3a3 E3a, E3b | SPEC 12.9, "Options" and a new "Glyphs" bullet | the `glyph_set` display option and glyph sets |
+| R-3b2 E3 | SPEC 12.10, "Payload" | the seventh key `labels` and the `place_withheld` shape |
+| R-4b E3b | SPEC 12.4 | the fixed-star block: option `fixed_stars`, `star_set` (royal, behenian), the conjunction orb by magnitude class, the star fixtures |
+| R-4b E4b | SPEC 12.8 | the pack file `fixed-stars.yaml` |
+
+Checks: `validate_spec_blocks.py SPEC.md` (a throw-away venv in the scratchpad): `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (13 schemas, no schema file touched); the three test files that read SPEC.md (`appendix-b.test.ts`, `spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`): 44 tests pass.
