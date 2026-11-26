@@ -51,6 +51,7 @@ import {
   renderVedicBody,
   resolveChartSettings,
   type Spellings,
+  VEDIC_BLOCK_VARIABLES,
   VEDIC_VARIABLE_KEYS,
   vedicVariables,
   westernVariables,
@@ -496,14 +497,17 @@ export async function ensureEntitySnapshots(
 
 // ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}, {{feng_shui.*}}, {{numerology.*}}, {{gematria.*}}, {{kp.*}}) ----
 
-/** The western variables that exist only while their block is on (SPEC §12.4): off, each is a missing variable with its own reason. */
-const BLOCK_VARIABLES = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
+/** The variables that exist only while their block is on (SPEC §12.4 western, §12.13 vedic): off, each is a missing variable with its own reason. */
+const BLOCK_VARIABLES = {
+  western: ['lots', 'patterns', 'parallels', 'fixed_stars'],
+  vedic: VEDIC_BLOCK_VARIABLES,
+} as const;
 
 /** Every chart variable the restricted engine knows, by prompt group (ADR-0047). */
 export const CHART_VARIABLES = {
   ziwei: ['natal', 'decadal', 'yearly', 'monthly', 'daily', 'footer'],
   bazi: ['pillars', 'dayMaster', 'elements', 'luck', 'yearly', 'footer'],
-  western: ['natal', 'transits', ...BLOCK_VARIABLES, 'footer'],
+  western: ['natal', 'transits', ...BLOCK_VARIABLES.western, 'footer'],
   mesoamerican: [
     'long_count',
     'tzolkin',
@@ -518,7 +522,7 @@ export const CHART_VARIABLES = {
   hebrew: ['date', 'omer', 'angel', 'footer'],
   // The prompt prefix is `human_design` (underscores are accepted: `template.ts` SEGMENT); the keys are the payload's.
   human_design: [...HUMAN_DESIGN_VARIABLE_KEYS, 'footer'],
-  vedic: [...VEDIC_VARIABLE_KEYS, 'footer'],
+  vedic: [...VEDIC_VARIABLE_KEYS, ...BLOCK_VARIABLES.vedic, 'footer'],
   // The prompt prefix is `feng_shui`; the keys are the payload's blocks (`kua`, `flying_stars`, `annual`).
   feng_shui: [...FENG_SHUI_VARIABLE_KEYS, 'footer'],
   // The keys are the payload's numbers (numbers only: no spelling and no value of a letter is a variable).
@@ -606,8 +610,9 @@ export async function chartVariables(
       footer: providerFooter(provider),
     };
     values[group] = vars;
-    if (group === 'western')
-      for (const k of BLOCK_VARIABLES) if (!(k in vars)) reasons[`${group}.${k}`] = 'block_off';
+    const blocks: readonly string[] =
+      group === 'western' || group === 'vedic' ? BLOCK_VARIABLES[group] : [];
+    for (const k of blocks) if (!(k in vars)) reasons[`${group}.${k}`] = 'block_off';
   }
   return { values, reasons, entries };
 }

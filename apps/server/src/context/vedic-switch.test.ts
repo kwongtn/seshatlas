@@ -854,11 +854,16 @@ describe('what the web relies on', () => {
     expect(raw).not.toMatch(/\.\/|packs\/|\/data\//); // no file reference, no path
     const { data } = JSON.parse(raw) as MethodDataView;
     const d = data as Record<string, unknown>;
+    // the four lists of the block pickers (MM.5b and MM.5d) are added by design: names and source notes only
     expect(Object.keys(d).sort()).toEqual([
+      'ashtakavarga_tables',
       'dasha_systems',
       'default_school',
       'hash',
+      'rule_sets',
       'schools',
+      'varga_sets',
+      'varga_tables',
       'year_lengths',
     ]);
     expect(d.default_school).toBe('default');

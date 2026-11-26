@@ -26,6 +26,7 @@ import {
   parseKpData,
   parseMesoamericanData,
   parseNumerologyData,
+  parseVedicBlocks,
   parseVedicData,
   parseWesternBlocks,
   parseWesternData,
@@ -34,6 +35,7 @@ import {
   resolveI18nDisplay,
   type StarsData,
   type TimingData,
+  type VedicBlocks,
   type VedicChartData,
   type WesternData,
   type ZiweiChartData,
@@ -139,6 +141,21 @@ export function westernStarTable(loaded: LoadedMethod | null): StarsData | null 
   }
 }
 
+/**
+ * The divisional-chart sets and tables, Ashtakavarga tables and rule sets of a Vedic pack (its optional `vargas.yaml`, `ashtakavarga.yaml` and
+ * `rules.yaml`, MM.5b and MM.5d). A file the pack lacks is null; every field is null when the files do not parse or there is no pack (the
+ * providers then say `not_in_pack`, so a save can name no id).
+ */
+export function vedicBlockTable(loaded: LoadedMethod | null): VedicBlocks {
+  const none: VedicBlocks = { vargas: null, ashtakavarga: null, rules: null };
+  if (!loaded) return none;
+  try {
+    return parseVedicBlocks(loaded.data).data;
+  } catch {
+    return none; // CHART_DATA_INVALID: the same "does not parse" answer as the rest of the pack
+  }
+}
+
 /** The rulership sets and year-length rows of a western pack (its `rulerships.yaml` and `year-lengths.yaml`; the built-in rows when there is no pack or no file); null when the files do not parse. */
 export function westernTimingTable(loaded: LoadedMethod | null): TimingData | null {
   if (!loaded) return DEFAULT_WESTERN_TIMING;
@@ -152,6 +169,20 @@ export function westernTimingTable(loaded: LoadedMethod | null): TimingData | nu
 type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
+
+function vedicBlockChoices(b: VedicBlocks, chain: readonly string[]) {
+  const row = (x: { id: string; name?: Name; source?: string | undefined }) => ({
+    id: x.id,
+    name: nameOf(x.name, x.id, chain),
+    source: x.source ?? null,
+  });
+  return {
+    varga_sets: (b.vargas?.sets ?? []).map((x) => row({ ...x, name: x.latin })),
+    varga_tables: (b.vargas?.tables ?? []).map(row),
+    ashtakavarga_tables: (b.ashtakavarga?.tables ?? []).map(row),
+    rule_sets: (b.rules?.sets ?? []).map(row),
+  };
+}
 
 /** The schools (ziwei, bazi, mesoamerican, hebrew, human-design, vedic, feng-shui, numerology, gematria, kp) or orb presets (western-astrology) with their defaults; null for other adapters. */
 export function chartChoices(
@@ -340,6 +371,9 @@ export function chartDataView(
         default: x.default,
         source: x.source,
       })),
+      // What the block pickers need (MM.5b and MM.5d; names and source notes only, no rule, list or range leaves here; the pack's default
+      // is what an unset id means, so there is no default flag).
+      ...vedicBlockChoices(vedicBlockTable(loaded), chain),
     };
   }
   if (p.adapter === 'feng-shui') {

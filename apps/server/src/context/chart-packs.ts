@@ -22,6 +22,7 @@ import {
   CHART_ADAPTERS,
   type ChartAdapter,
   chartPackData,
+  vedicBlockTable,
   westernLotTable,
   westernStarTable,
   westernTimingTable,
@@ -279,6 +280,36 @@ export function chartChoiceProblems(
         'The Vedic pack in use has no year length with that id.',
       );
   }
+  // The block ids are rows of the optional files of the Vedic pack in use (`vargas.yaml`, `ashtakavarga.yaml`, `rules.yaml`, MM.5b and MM.5d);
+  // a null clears a key: nothing to check. The sentences are fixed and echo nothing the client sent. The two 5b ids earn the ADR-0121 codes,
+  // the two 5d ids `OPTION_INVALID` (SPEC §12.13).
+  if (v && (v.varga_set || v.varga_rules || v.ashtakavarga_table || v.rule_set)) {
+    const b = vedicBlockTable(chartPack(app, active, 'vedic').row?.loaded ?? null);
+    if (v.varga_set && !b.vargas?.sets.some((x) => x.id === v.varga_set))
+      add(
+        'CHART_VARGA_SET_UNKNOWN',
+        '/vedic/varga_set',
+        'The Vedic pack in use has no divisional-chart set with that id.',
+      );
+    if (v.varga_rules && !b.vargas?.tables.some((x) => x.id === v.varga_rules))
+      add(
+        'CHART_VARGA_RULES_UNKNOWN',
+        '/vedic/varga_rules',
+        'The Vedic pack in use has no divisional-chart rule table with that id.',
+      );
+    if (v.ashtakavarga_table && !b.ashtakavarga?.tables.some((x) => x.id === v.ashtakavarga_table))
+      add(
+        'OPTION_INVALID',
+        '/vedic/ashtakavarga_table',
+        'The Vedic pack in use has no Ashtakavarga table with that id.',
+      );
+    if (v.rule_set && !b.rules?.sets.some((x) => x.id === v.rule_set))
+      add(
+        'OPTION_INVALID',
+        '/vedic/rule_set',
+        'The Vedic pack in use has no rule set with that id.',
+      );
+  }
   const w = given.western;
   if (w) {
     const known = westernIn(chartPack(app, active, 'western-astrology'));
@@ -390,7 +421,14 @@ export function changedChoices(
         out.mesoamerican = { ...out.mesoamerican, [k]: m[k] };
   const ve = after?.vedic;
   if (ve)
-    for (const k of ['dasha_system', 'year_length'] as const)
+    for (const k of [
+      'dasha_system',
+      'year_length',
+      'varga_set',
+      'varga_rules',
+      'ashtakavarga_table',
+      'rule_set',
+    ] as const)
       if (ve[k] != null && (moved('vedic') || differs(before?.vedic?.[k], ve[k])))
         out.vedic = { ...out.vedic, [k]: ve[k] };
   // a glyph set that is gone from the folder must not block a save that does not touch it
