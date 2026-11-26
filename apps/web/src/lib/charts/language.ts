@@ -98,6 +98,10 @@ export function languageNote(
     case 'feng-shui':
       // The names of a mansion, a mountain, a branch, a killing and a star are the pack's own (pinyin with the Chinese); the headings follow the chart language.
       return null;
+    case 'numerology':
+    case 'gematria':
+      // Numbers and the tradition's names only: the school and cipher names are in the payload's labels, the headings follow the chart language.
+      return null;
     default:
       return unhandledProvider(provider);
   }

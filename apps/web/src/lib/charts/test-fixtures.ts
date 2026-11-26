@@ -7,11 +7,15 @@ import {
   type EphemerisBackend,
   type FengShuiPayload,
   fengShuiProvider,
+  type GematriaPayload,
+  gematriaProvider,
   getEphemerisBackend,
   type HdBody,
   type HdCell,
   type HumanDesignPayload,
   humanDesignProvider,
+  type NumerologyPayload,
+  numerologyProvider,
   type ProviderInput,
   type StarResult,
   setEphemerisBackend,
@@ -1005,5 +1009,231 @@ export function fengShuiEntry(payload: FengShuiPayload = fengShuiPayloadFixture(
     input_hash: 'hash',
     payload: JSON.parse(JSON.stringify(payload)),
     rendered_text: Object.fromEntries(LOCALES.map((l) => [l, fengShuiProvider.render(payload, l)])),
+  };
+}
+
+// Numerology and gematria (MM.3c): payloads as core's providers write them with the built-in packs. Every number is `computed, not a
+// published value` unless a test says otherwise; the hand-worked steps are in packages/core/src/providers/numerology.test.ts.
+
+/** Born 1993-01-29 with the Latin spelling "Tobias Lindqvist" (Pythagorean, the school's defaults): all parts computed, no karmic debt. */
+export const numerologyPayloadFixture = (): NumerologyPayload => ({
+  life_path: { number: 7, compound: 34 },
+  birthday: { number: 11, compound: 29 },
+  expression: { number: 3, compound: 66 },
+  soul_urge: { number: 7, compound: 34 },
+  personality: { number: 5, compound: 32 },
+  maturity: { number: 1, compound: 10 },
+  karmic_debt: [],
+  karmic_lessons: [7],
+  pinnacles: [
+    { number: 3, compound: 12, first_age: 0, last_age: 29 },
+    { number: 33, compound: 33, first_age: 30, last_age: 38 },
+    { number: 9, compound: 36, first_age: 39, last_age: 47 },
+    { number: 5, compound: 23, first_age: 48, last_age: null },
+  ],
+  challenges: [1, 2, 1, 3],
+  bridges: [
+    { between: ['life_path', 'expression'], number: 4 },
+    { between: ['soul_urge', 'personality'], number: 2 },
+  ],
+  library: {},
+  options: {
+    school: 'pythagorean',
+    master_numbers: 'three',
+    master_list: [11, 22, 33],
+    y_rule: 'consonant',
+    life_path_method: 'reduce-parts',
+    debt_scope: 'compound',
+    cycle_masters: 'none',
+    cycle_master_list: [],
+    bridges: 'lp-ex-su-pe',
+  },
+  pack: { pack: 'numerology-default@1.0.0', hash: 'd33a26f281b2bdcf', school: 'pythagorean' },
+  labels: { school: { en: 'Pythagorean' } },
+});
+
+/** Born 1984-10-19 with the spelling "Ana Li": two karmic debt numbers, a challenge of 0, a master number as a soul urge. */
+export const numerologyDebtPayloadFixture = (): NumerologyPayload => ({
+  life_path: { number: 6, compound: 24 },
+  birthday: { number: 1, compound: 19 },
+  expression: { number: 1, compound: 19 },
+  soul_urge: { number: 11, compound: 11 },
+  personality: { number: 8, compound: 8 },
+  maturity: { number: 7, compound: 7 },
+  karmic_debt: [
+    { from: 'birthday', number: 19 },
+    { from: 'expression', number: 19 },
+  ],
+  karmic_lessons: [2, 4, 6, 7, 8],
+  pinnacles: [
+    { number: 2, compound: 2, first_age: 0, last_age: 30 },
+    { number: 5, compound: 23, first_age: 31, last_age: 39 },
+    { number: 7, compound: 7, first_age: 40, last_age: 48 },
+    { number: 5, compound: 23, first_age: 49, last_age: null },
+  ],
+  challenges: [0, 3, 3, 3],
+  bridges: [
+    { between: ['life_path', 'expression'], number: 5 },
+    { between: ['soul_urge', 'personality'], number: 6 },
+  ],
+  library: {},
+  options: {
+    school: 'pythagorean',
+    master_numbers: 'three',
+    master_list: [11, 22, 33],
+    y_rule: 'consonant',
+    life_path_method: 'reduce-parts',
+    debt_scope: 'compound',
+    cycle_masters: 'none',
+    cycle_master_list: [],
+    bridges: 'lp-ex-su-pe',
+  },
+  pack: { pack: 'numerology-default@1.0.0', hash: 'd33a26f281b2bdcf', school: 'pythagorean' },
+  labels: { school: { en: 'Pythagorean' } },
+});
+
+/** A birth and no spelling: the name numbers, the debt, the lessons and the two bridges say why they are not computed. */
+export const numerologyBirthOnlyPayloadFixture = (): NumerologyPayload => ({
+  life_path: { number: 7, compound: 34 },
+  birthday: { number: 11, compound: 29 },
+  expression: { status: 'unavailable', reason: 'spelling_required' },
+  soul_urge: { status: 'unavailable', reason: 'spelling_required' },
+  personality: { status: 'unavailable', reason: 'spelling_required' },
+  maturity: { status: 'unavailable', reason: 'spelling_required' },
+  karmic_debt: { status: 'unavailable', reason: 'spelling_required' },
+  karmic_lessons: { status: 'unavailable', reason: 'spelling_required' },
+  pinnacles: [
+    { number: 3, compound: 12, first_age: 0, last_age: 29 },
+    { number: 33, compound: 33, first_age: 30, last_age: 38 },
+    { number: 9, compound: 36, first_age: 39, last_age: 47 },
+    { number: 5, compound: 23, first_age: 48, last_age: null },
+  ],
+  challenges: [1, 2, 1, 3],
+  bridges: [
+    { between: ['life_path', 'expression'], status: 'unavailable', reason: 'spelling_required' },
+    { between: ['soul_urge', 'personality'], status: 'unavailable', reason: 'spelling_required' },
+  ],
+  library: {},
+  options: {
+    school: 'pythagorean',
+    master_numbers: 'three',
+    master_list: [11, 22, 33],
+    y_rule: 'consonant',
+    life_path_method: 'reduce-parts',
+    debt_scope: 'compound',
+    cycle_masters: 'none',
+    cycle_master_list: [],
+    bridges: 'lp-ex-su-pe',
+  },
+  pack: { pack: 'numerology-default@1.0.0', hash: 'd33a26f281b2bdcf', school: 'pythagorean' },
+  labels: { school: { en: 'Pythagorean' } },
+});
+
+/** A spelling and no birth: the birth-date numbers, the debt, the pinnacles and the challenges say why they are not computed. */
+export const numerologySpellingOnlyPayloadFixture = (): NumerologyPayload => ({
+  life_path: { status: 'unavailable', reason: 'birth_required' },
+  birthday: { status: 'unavailable', reason: 'birth_required' },
+  expression: { number: 3, compound: 66 },
+  soul_urge: { number: 7, compound: 34 },
+  personality: { number: 5, compound: 32 },
+  maturity: { status: 'unavailable', reason: 'birth_required' },
+  karmic_debt: { status: 'unavailable', reason: 'birth_required' },
+  karmic_lessons: [7],
+  pinnacles: { status: 'unavailable', reason: 'birth_required' },
+  challenges: { status: 'unavailable', reason: 'birth_required' },
+  bridges: [
+    { between: ['life_path', 'expression'], status: 'unavailable', reason: 'birth_required' },
+    { between: ['soul_urge', 'personality'], number: 2 },
+  ],
+  library: {},
+  options: {
+    school: 'pythagorean',
+    master_numbers: 'three',
+    master_list: [11, 22, 33],
+    y_rule: 'consonant',
+    life_path_method: 'reduce-parts',
+    debt_scope: 'compound',
+    cycle_masters: 'none',
+    cycle_master_list: [],
+    bridges: 'lp-ex-su-pe',
+  },
+  pack: { pack: 'numerology-default@1.0.0', hash: 'd33a26f281b2bdcf', school: 'pythagorean' },
+  labels: { school: { en: 'Pythagorean' } },
+});
+
+/** The first fixture's person in the Chaldean school (no master number, so the compounds show beside every number). */
+export const numerologyChaldeanPayloadFixture = (): NumerologyPayload => ({
+  life_path: { number: 7, compound: 7 },
+  birthday: { number: 2, compound: 29 },
+  expression: { number: 1, compound: 46 },
+  soul_urge: { number: 2, compound: 11 },
+  personality: { number: 8, compound: 35 },
+  maturity: { number: 8, compound: 8 },
+  karmic_debt: [],
+  karmic_lessons: [8],
+  pinnacles: [
+    { number: 3, compound: 3, first_age: 0, last_age: 29 },
+    { number: 6, compound: 6, first_age: 30, last_age: 38 },
+    { number: 9, compound: 9, first_age: 39, last_age: 47 },
+    { number: 5, compound: 5, first_age: 48, last_age: null },
+  ],
+  challenges: [1, 2, 1, 3],
+  bridges: [
+    { between: ['life_path', 'expression'], number: 6 },
+    { between: ['soul_urge', 'personality'], number: 6 },
+  ],
+  library: {},
+  options: {
+    school: 'chaldean',
+    master_numbers: 'none',
+    master_list: [],
+    y_rule: 'consonant',
+    life_path_method: 'reduce-parts',
+    debt_scope: 'compound',
+    cycle_masters: 'none',
+    cycle_master_list: [],
+    bridges: 'lp-ex-su-pe',
+  },
+  pack: { pack: 'numerology-default@1.0.0', hash: 'd33a26f281b2bdcf', school: 'chaldean' },
+  labels: { school: { en: 'Chaldean' } },
+});
+
+/** The Hebrew spelling שלום in the five ciphers of the built-in school (376, 936, 52, 16 and 112; computed, not a published value). */
+export const gematriaPayloadFixture = (): GematriaPayload => ({
+  values: { standard: 376, 'with-finals': 936, ordinal: 52, small: 16, atbash: 112 },
+  library: {},
+  options: { school: 'default' },
+  pack: { pack: 'gematria-default@1.0.0', hash: 'db24c1ffe09bb8cc', school: 'default' },
+  labels: {
+    school: { en: 'Common' },
+    ciphers: {
+      standard: { en: 'Standard' },
+      'with-finals': { en: 'With final letters' },
+      ordinal: { en: 'Ordinal' },
+      small: { en: 'Small' },
+      atbash: { en: 'Atbash' },
+    },
+  },
+});
+
+export function numerologyEntry(payload: NumerologyPayload = numerologyPayloadFixture()) {
+  return {
+    ...ok('numerology'),
+    provider_version: '1',
+    input_hash: 'hash',
+    payload: JSON.parse(JSON.stringify(payload)),
+    rendered_text: Object.fromEntries(
+      LOCALES.map((l) => [l, numerologyProvider.render(payload, l)]),
+    ),
+  };
+}
+
+export function gematriaEntry(payload: GematriaPayload = gematriaPayloadFixture()) {
+  return {
+    ...ok('gematria'),
+    provider_version: '1',
+    input_hash: 'hash',
+    payload: JSON.parse(JSON.stringify(payload)),
+    rendered_text: Object.fromEntries(LOCALES.map((l) => [l, gematriaProvider.render(payload, l)])),
   };
 }

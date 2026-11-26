@@ -421,6 +421,34 @@ export default {
     'The annual stars for the year or date typed in Settings: the nine palaces, star 5, the Tai Sui and the Three Killings, and the month for a date; or the reason it is not shown.',
   'composer.varDesc.feng_shui.footer':
     'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.numerology.life_path':
+    'The life path number with its compound, from the date of birth; or the reason it is not shown.',
+  'composer.varDesc.numerology.birthday':
+    'The birthday number with its compound, from the date of birth; or the reason it is not shown.',
+  'composer.varDesc.numerology.expression':
+    'The expression number with its compound, from the spelling typed on the entry; or the reason it is not shown.',
+  'composer.varDesc.numerology.soul_urge':
+    'The soul urge number with its compound, from the spelling typed on the entry; or the reason it is not shown.',
+  'composer.varDesc.numerology.personality':
+    'The personality number with its compound, from the spelling typed on the entry; or the reason it is not shown.',
+  'composer.varDesc.numerology.maturity':
+    'The maturity number with its compound, from the life path and the expression; or the reason it is not shown.',
+  'composer.varDesc.numerology.karmic_debt':
+    'The karmic debt numbers found among the life path, the birthday and the expression, or none; or the reason it is not shown.',
+  'composer.varDesc.numerology.karmic_lessons':
+    'The karmic lesson numbers, from the spelling typed on the entry; or the reason they are not shown.',
+  'composer.varDesc.numerology.pinnacles':
+    'The four pinnacle numbers with their compounds and the ages each runs from and to, from the date of birth; or the reason they are not shown.',
+  'composer.varDesc.numerology.challenges':
+    'The four challenge numbers, from the date of birth; or the reason they are not shown.',
+  'composer.varDesc.numerology.bridges':
+    'The bridge numbers between pairs of the other numbers; or the reason they are not shown.',
+  'composer.varDesc.numerology.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.gematria.values':
+    'The value of the spelling in Hebrew letters typed on the entry, in each cipher of the school; or the reason it is not shown.',
+  'composer.varDesc.gematria.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
   'composer.tokens': 'Prompt size now: about {estimate} tokens, budget {budget}.',
   'composer.saveAs': 'Save as template',
   'composer.saveVersion': 'Save as new version',

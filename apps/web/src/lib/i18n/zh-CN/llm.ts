@@ -372,6 +372,29 @@ export default {
   'composer.varDesc.feng_shui.annual':
     '设置里所输入年份或日期的流年星：九宫、五、太岁和三煞，输入日期时还有当月；或它没有列出的原因。',
   'composer.varDesc.feng_shui.footer': '说明这张盘是计算结果、不是解读的那一行。',
+  'composer.varDesc.numerology.life_path':
+    '由出生日期算出的生命路径数及其复合数；或它没有列出的原因。',
+  'composer.varDesc.numerology.birthday': '由出生日期算出的生日数及其复合数；或它没有列出的原因。',
+  'composer.varDesc.numerology.expression':
+    '由条目上输入的拼写算出的表达数及其复合数；或它没有列出的原因。',
+  'composer.varDesc.numerology.soul_urge':
+    '由条目上输入的拼写算出的灵魂渴望数及其复合数；或它没有列出的原因。',
+  'composer.varDesc.numerology.personality':
+    '由条目上输入的拼写算出的人格数及其复合数；或它没有列出的原因。',
+  'composer.varDesc.numerology.maturity':
+    '由生命路径数和表达数算出的成熟数及其复合数；或它没有列出的原因。',
+  'composer.varDesc.numerology.karmic_debt':
+    '在生命路径数、生日数和表达数中找到的业力债数，或没有；或它没有列出的原因。',
+  'composer.varDesc.numerology.karmic_lessons':
+    '由条目上输入的拼写算出的业力课题数字；或它们没有列出的原因。',
+  'composer.varDesc.numerology.pinnacles':
+    '由出生日期算出的四个巅峰数、它们的复合数和各自起止的年龄；或它们没有列出的原因。',
+  'composer.varDesc.numerology.challenges': '由出生日期算出的四个挑战数；或它们没有列出的原因。',
+  'composer.varDesc.numerology.bridges': '其他数字两两之间的桥梁数；或它们没有列出的原因。',
+  'composer.varDesc.numerology.footer': '说明这张盘是计算结果、不是解读的那一行。',
+  'composer.varDesc.gematria.values':
+    '由条目上输入的希伯来字母拼写，在流派的每种计算方式下的数值；或它没有列出的原因。',
+  'composer.varDesc.gematria.footer': '说明这张盘是计算结果、不是解读的那一行。',
   'composer.tokens': '当前提示词大小：约 {estimate} 个令牌，预算 {budget}。',
   'composer.saveAs': '另存为模板',
   'composer.saveVersion': '保存为新版本',

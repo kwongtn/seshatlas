@@ -44,7 +44,18 @@ export function chartFixes(reason: ChartReason | null, id: string, provider?: st
   // Feng Shui: the 立春 day needs the time of day to say which year it belongs to; a target that is not typed is fixed in Settings (the default).
   if (provider === 'feng-shui' && reason === 'birth_time_unknown')
     return [{ href: `${edit}#birth`, label: t('charts.fix.fs.time') }];
+  // Numerology needs a date of birth or a spelling (either one gives some of its parts) and neither a time of day nor a place: both are named.
+  if (provider === 'numerology' && reason === 'birth_missing')
+    return [
+      { href: `${edit}#birth`, label: t('charts.fix.num.birth') },
+      { href: `${edit}#ef-spellings`, label: t('charts.fix.num.spelling') },
+    ];
   switch (reason) {
+    // The spellings section of the entity form (3c.1): gematria has no spelling in Hebrew letters; numerology has one it cannot read.
+    case 'spelling_missing':
+      return [{ href: `${edit}#ef-spellings`, label: t('charts.fix.gem.spelling') }];
+    case 'spelling_unsupported':
+      return [{ href: `${edit}#ef-spellings`, label: t('charts.fix.num.check') }];
     // A property with no facing, or with a facing and neither a period nor a date to read it from: the property section of the entity form
     // (the reasons are Feng Shui's alone, so no provider is needed). A period may also come from the date the property began.
     case 'facing_missing':
@@ -100,6 +111,13 @@ const FENG_SHUI_REASONS: readonly ChartReason[] = [
   'period_missing',
 ];
 
+/** The reasons the numerology tab says in its own words (the others read right as they are: a bad option, an unknown school, an invalid pack). */
+const NUMEROLOGY_REASONS: readonly ChartReason[] = [
+  'birth_missing',
+  'spelling_unsupported',
+  'date_out_of_range',
+];
+
 const iso = (d: { y: number; m: number; d: number }) =>
   `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
 
@@ -150,6 +168,12 @@ export function chartReasonText(
   // shortcut: the span is written here (core keeps it private); use core's when it exports it.
   if (id === 'feng-shui' && reason !== null && FENG_SHUI_REASONS.includes(reason))
     return t('charts.reason.fs', { reason, from: '1582-10-15', to: '2400-12-31' });
+  // Numerology: a date of birth or a spelling is enough, no time of day and no place; the dates are the code's own, not the 1582 gap's.
+  // shortcut: the span is written here (core keeps it private); use core's when it exports it.
+  if (id === 'numerology' && reason !== null && NUMEROLOGY_REASONS.includes(reason))
+    return t('charts.reason.num', { reason, from: '1582-10-15', to: '9999-12-31' });
+  // Gematria needs the spelling in Hebrew letters and nothing else (no birth is read).
+  if (id === 'gematria' && reason === 'spelling_missing') return t('charts.reason.gem', { reason });
   if (id === 'mesoamerican' && (reason === 'birth_missing' || reason === 'date_out_of_range'))
     return t('charts.reason.mesoamerican', {
       reason,

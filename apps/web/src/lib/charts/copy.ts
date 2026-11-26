@@ -16,6 +16,8 @@ export const CHART_TAB: Record<ChartProvider, MessageKey> = {
   'human-design': 'charts.tab.humanDesign',
   vedic: 'charts.tab.vedic',
   'feng-shui': 'charts.tab.fengShui',
+  numerology: 'charts.tab.numerology',
+  gematria: 'charts.tab.gematria',
 };
 
 /** The tab name of an id read from stored data (a record may name an id this version does not know): the section title then. */

@@ -202,6 +202,8 @@ describe('what each tab can make, and the options a picture publishes', () => {
       'human-design': [], // tables only
       vedic: [], // tables only
       'feng-shui': [], // tables only
+      numerology: [], // tables only
+      gematria: [], // tables only
     });
   });
   const state: PictureState = {

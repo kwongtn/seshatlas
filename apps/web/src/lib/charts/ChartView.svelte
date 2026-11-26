@@ -6,20 +6,25 @@
     CHART_NEEDS,
     type ChartState,
     type EntityChart,
+    type EntityView,
     type WesternPayload,
   } from '@seshatlas/core';
   import BaziChart from './BaziChart.svelte';
   import FengShuiChart from './FengShuiChart.svelte';
+  import GematriaChart from './GematriaChart.svelte';
   import HebrewChart from './HebrewChart.svelte';
   import HumanDesignChart from './HumanDesignChart.svelte';
   import { chartChosen, chartLang, chartT, languageNote } from './language.js';
   import MesoamericanChart from './MesoamericanChart.svelte';
+  import NumerologyChart from './NumerologyChart.svelte';
   import {
     baziPayload,
     fengShuiPayload,
+    gematriaPayload,
     hebrewPayload,
     humanDesignPayload,
     mesoamericanPayload,
+    numerologyPayload,
     vedicPayload,
     westernPayload,
     ziweiPayload,
@@ -39,9 +44,21 @@
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
     /** Where the birth place is edited (the Western chart links there). */
     birthHref?: string | undefined;
+    /** The entity, for the numerology tab's cycle panel (its birth date); nothing else reads it. */
+    entity?: EntityView | undefined;
     print?: boolean;
   }
-  let { id, st, chart, western, asOf, schoolLabel, birthHref, print = false }: Props = $props();
+  let {
+    id,
+    st,
+    chart,
+    western,
+    asOf,
+    schoolLabel,
+    birthHref,
+    entity,
+    print = false,
+  }: Props = $props();
   const tc = chartT();
   const lang = chartLang();
   const chosen = chartChosen();
@@ -54,6 +71,8 @@
   const hd = $derived(id === 'human-design' ? humanDesignPayload(chart.payload) : null);
   const vd = $derived(id === 'vedic' ? vedicPayload(chart.payload) : null);
   const fs = $derived(id === 'feng-shui' ? fengShuiPayload(chart.payload) : null);
+  const nm = $derived(id === 'numerology' ? numerologyPayload(chart.payload) : null);
+  const gm = $derived(id === 'gematria' ? gematriaPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
 </script>
 
@@ -85,6 +104,11 @@
   {:else if fs}
     <!-- The approximate time is said by the tab itself: it counts only when a block read the year (the general note speaks of the double hour). -->
     <FengShuiChart payload={fs} {schoolLabel} />
+  {:else if nm}
+    <!-- Reads the date only: no time of day, so the approximate-time note above does not apply (CHART_NEEDS time is `date`). -->
+    <NumerologyChart payload={nm} {birthHref} {entity} />
+  {:else if gm}
+    <GematriaChart payload={gm} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

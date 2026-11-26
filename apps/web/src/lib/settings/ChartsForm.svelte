@@ -116,6 +116,18 @@
   let vdYear = $state(v0.vedic.year_length ?? '');
   let vdDay = $state<'' | 'sunrise' | 'midnight'>(v0.vedic.day_begins ?? '');
   let vdSchool = $state(v0.vedic.school ?? '');
+  // Numerology and gematria (SPEC §12.15, §12.16): a switch each (off until on) and the options that show only while it is on. The sets of
+  // master numbers are those of the built-in pack, the others are fixed lists of the provider; the school comes from the pack in use.
+  // There is no date here: the personal year, month and day are worked out on the page from a date typed there and never saved.
+  let numOn = $state(v0.numerology.enabled);
+  let numSchool = $state(v0.numerology.school ?? '');
+  let numMasters = $state(v0.numerology.master_numbers ?? '');
+  let numY = $state<'' | 'consonant' | 'vowel'>(v0.numerology.y_rule ?? '');
+  let numLifePath = $state<'' | 'reduce-parts' | 'sum-digits'>(
+    v0.numerology.life_path_method ?? '',
+  );
+  let gemOn = $state(v0.gematria.enabled);
+  let gemSchool = $state(v0.gematria.school ?? '');
   // Feng Shui (SPEC §12.14): a switch (off until on) and the options that show only while it is on. The year boundary is one of two fixed
   // values and the school comes from the pack in use; the target (a year or a date) has no default and is empty until the person types one.
   let fsOn = $state(v0.feng_shui.enabled);
@@ -174,6 +186,11 @@
   const hdPack = $derived(packOf('human-design'));
   const vdPack = $derived(packOf('vedic'));
   const fsPack = $derived(packOf('feng-shui'));
+  const numPack = $derived(packOf('numerology'));
+  const gemPack = $derived(packOf('gematria'));
+  // shortcut: the three sets of master numbers of the built-in pack are listed here, not read from the pack data; a pack with other sets
+  // is read like the Mesoamerican rows when one exists. A saved id the list lacks is kept, named and clearable (see `masterOptions`).
+  const MASTER_SETS = ['three', 'two', 'none'] as const;
   const packsHref = `${resolve('/settings/packs')}#methods`;
 
   type Choice = { id: string; name: string; description: string | null; source: string | null };
@@ -341,6 +358,14 @@
   const yearLengths = $derived(wd?.year_lengths ?? DEFAULT_WESTERN_TIMING.year_lengths.map(asRow));
   const rulerSets = $derived(wd?.rulership_sets ?? DEFAULT_WESTERN_TIMING.rulerships.map(asRow));
 
+  const masterOptions = $derived([
+    unset,
+    ...MASTER_SETS.map((v) => ({ value: v as string, label: t(`charts.set.num.masters.${v}`) })),
+    ...(numMasters && !(MASTER_SETS as readonly string[]).includes(numMasters)
+      ? [{ value: numMasters, label: t('charts.set.schoolGone', { id: numMasters }) }]
+      : []),
+  ]);
+
   function toggleBody(id: string) {
     extra = extra.includes(id) ? extra.filter((x) => x !== id) : [...extra, id];
   }
@@ -435,6 +460,14 @@
         day_begins: vdDay || null,
         school: vdSchool || null,
       },
+      numerology: {
+        enabled: numOn,
+        school: numSchool || null,
+        master_numbers: numMasters || null,
+        y_rule: numY || null,
+        life_path_method: numLifePath || null,
+      },
+      gematria: { enabled: gemOn, school: gemSchool || null },
       feng_shui: {
         enabled: fsOn,
         year_boundary: fsBoundary || null,
@@ -806,6 +839,68 @@
         bind:value={mmGlyph}
         options={glyphOptions}
       />
+    {/if}
+  </fieldset>
+
+  <!-- Before Feng Shui, so Feng Shui, Vedic, Human Design, the Hebrew date and the Western timing keep the last five places of the form. -->
+  <fieldset class="group">
+    <legend>{t('charts.set.numerology')}</legend>
+    <Switch label={t('charts.set.numEnabled')} hint={t('charts.set.numEnabledHint')} bind:checked={numOn} />
+    {#if numOn}
+      {@render packLine(numPack)}
+      {#if numPack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(numPack, numSchool, 'charts.set.numSchoolHint')}
+          bind:value={numSchool}
+          options={schoolOptions(numPack, numSchool)}
+        />
+        <p class="meta">{t('charts.set.explicitNote')}</p>
+      {/if}
+      <Select
+        label={t('charts.set.numMasters')}
+        hint={t('charts.set.numMastersHint')}
+        bind:value={numMasters}
+        options={masterOptions}
+      />
+      <Select
+        label={t('charts.set.numY')}
+        hint={t('charts.set.numYHint')}
+        bind:value={numY}
+        options={[
+          unset,
+          ...(['consonant', 'vowel'] as const).map((v) =>
+            mark(v, t(`charts.set.num.y.${v}`), 'consonant'),
+          ),
+        ]}
+      />
+      <Select
+        label={t('charts.set.numLifePath')}
+        hint={t('charts.set.numLifePathHint')}
+        bind:value={numLifePath}
+        options={[
+          unset,
+          ...(['reduce-parts', 'sum-digits'] as const).map((v) =>
+            mark(v, t(`charts.set.num.lp.${v}`), 'reduce-parts'),
+          ),
+        ]}
+      />
+    {/if}
+  </fieldset>
+
+  <fieldset class="group">
+    <legend>{t('charts.set.gematria')}</legend>
+    <Switch label={t('charts.set.gemEnabled')} hint={t('charts.set.gemEnabledHint')} bind:checked={gemOn} />
+    {#if gemOn}
+      {@render packLine(gemPack)}
+      {#if gemPack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(gemPack, gemSchool, 'charts.set.gemSchoolHint')}
+          bind:value={gemSchool}
+          options={schoolOptions(gemPack, gemSchool)}
+        />
+      {/if}
     {/if}
   </fieldset>
 

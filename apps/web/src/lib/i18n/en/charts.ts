@@ -14,6 +14,8 @@ export default {
   'charts.tab.humanDesign': 'Human Design',
   'charts.tab.vedic': 'Vedic',
   'charts.tab.fengShui': 'Feng Shui',
+  'charts.tab.numerology': 'Numerology',
+  'charts.tab.gematria': 'Gematria',
   'charts.tabBlocked': '{name} (not shown)',
   'charts.asOf': 'Read as of',
   'charts.asOfHint':
@@ -44,6 +46,10 @@ export default {
     '{reason, select, birth_time_unknown {The time of birth is not known. The Moon, the Ascendant and the dasha depend on it, so add the time of birth (exact or approximate) to see this chart; Seshatlas never guesses one.} date_out_of_range {This date cannot be calculated: the Vedic chart is worked out for the years {from} to {to}. Seshatlas does not guess outside them. Check the date of birth.} ephemeris_unavailable {This chart needs the Swiss Ephemeris, because the sidereal zodiac and the lunar nodes (Rahu and Ketu) need it, and it is not running on this server. Seshatlas does not draw it with another ephemeris or without the nodes. See the ephemeris status in the chart settings.} other {This chart cannot be calculated.}}',
   'charts.reason.fs':
     '{reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see the Kua number; no time of day is needed.} birth_time_unknown {The date of birth is the day the year changes at 立春, and the time of day is not known, so the year cannot be told. Add the time of birth (exact or approximate) to see this chart; Seshatlas never guesses one.} date_out_of_range {This date cannot be calculated: the Feng Shui chart is worked out for the dates {from} to {to}. Seshatlas does not guess outside them. Check the date.} facing_missing {No facing is recorded for this property. Add the facing in degrees, as measured with a compass, to see the Flying Stars.} period_missing {This property has a facing, but no period and no date to read one from. Type the period, or the date the property began, to see the Flying Stars.} other {This chart cannot be calculated.}}',
+  'charts.reason.num':
+    '{reason, select, birth_missing {Add a date of birth or type a spelling on the entry to see this chart. No time of day and no place are needed.} spelling_unsupported {The spelling holds a letter that has no value in the table. Check the spelling on the entry.} date_out_of_range {This date cannot be calculated: the numerology numbers are worked out for the dates {from} to {to}. Seshatlas does not guess outside them. Check the date of birth.} other {This chart cannot be calculated.}}',
+  'charts.reason.gem':
+    '{reason, select, spelling_missing {Type a spelling in Hebrew letters on the entry to see this chart. No date of birth is needed.} other {This chart cannot be calculated.}}',
   'charts.fix.birth': 'Edit the birth data',
   'charts.fix.gender': 'Edit the gender',
   'charts.fix.place': 'Edit the birth place',
@@ -54,6 +60,10 @@ export default {
   'charts.fix.fs.period': 'Type the period of the property',
   'charts.fix.fs.began': 'Type the date the property began',
   'charts.fix.fs.time': 'Add a time of birth: this date is the day the year changes',
+  'charts.fix.num.birth': 'Add a date of birth',
+  'charts.fix.num.spelling': 'Type a spelling on the entry',
+  'charts.fix.num.check': 'Check the spelling on the entry',
+  'charts.fix.gem.spelling': 'Type a spelling in Hebrew letters on the entry',
   'charts.fix.hebrew.time': 'Add the time of birth',
   'charts.fix.hebrew.place': 'Add the birth place',
   'charts.fix.hebrew.midnight': 'Use the calendar day (midnight) rule in Settings',
@@ -483,6 +493,34 @@ export default {
   'charts.set.fsTargetHint':
     'A year such as 2026, or a date such as 2026-06-15 (a date also shows the month). Leave it empty to clear it. There is no default: until you type one, the annual stars are not shown.',
   'charts.set.fsTargetInvalid': 'Type a year such as 2026, or a real date such as 2026-06-15.',
+  'charts.set.numerology': 'Numerology',
+  'charts.set.numEnabled': 'Show Numerology',
+  'charts.set.numEnabledHint':
+    'Adds a tab of numbers worked out from the date of birth and from a spelling you type on the entry: the life path, birthday, expression, soul urge, personality and maturity, the karmic debt numbers and lessons, the pinnacles, the challenges and the bridge numbers. It is a calculation of numbers: nothing in it is described or interpreted. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent.',
+  'charts.set.numSchoolHint':
+    'A school is a ready-made set of conventions in the chart-data pack you use: a letter table and the master numbers. Any option you set below overrides it.',
+  'charts.set.numMasters': 'Master numbers',
+  'charts.set.numMastersHint':
+    'The numbers that a reduction stops at instead of adding their digits again. “Not set” follows the school.',
+  'charts.set.num.masters.three': '11, 22 and 33',
+  'charts.set.num.masters.two': '11 and 22',
+  'charts.set.num.masters.none': 'None',
+  'charts.set.numY': 'The letter Y counts as',
+  'charts.set.numYHint':
+    'Whether the letter Y is added with the vowels or with the consonants when a name is added up. W is always a consonant.',
+  'charts.set.num.y.consonant': 'A consonant',
+  'charts.set.num.y.vowel': 'A vowel',
+  'charts.set.numLifePath': 'Life path from',
+  'charts.set.numLifePathHint':
+    'The reduced parts: the day, the month and the year are each reduced first, then added and reduced again. All the digits: the eight digits of the date are added and reduced. The two can end on different numbers.',
+  'charts.set.num.lp.reduce-parts': 'The reduced parts',
+  'charts.set.num.lp.sum-digits': 'All the digits',
+  'charts.set.gematria': 'Gematria',
+  'charts.set.gemEnabled': 'Show Gematria',
+  'charts.set.gemEnabledHint':
+    'Adds a tab of numbers worked out from a spelling in Hebrew letters that you type on the entry: its value in five ciphers (standard, with final letters, ordinal, small and Atbash). It is a calculation of numbers: nothing in it is described or interpreted. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent.',
+  'charts.set.gemSchoolHint':
+    'A school is a ready-made set of ciphers in the chart-data pack you use.',
   'charts.set.hebrew': 'Hebrew date',
   'charts.set.heEnabled': 'Show the Hebrew date',
   'charts.set.heEnabledHint':
@@ -1145,6 +1183,63 @@ export default {
   'charts.fs.approx': 'The birth time is approximate: the year read may be wrong.',
   'charts.fs.part':
     '{reason, select, birth_missing {Not shown: no date of birth is recorded. No time of day is needed, except on the day the year changes.} gender_missing {Not shown: the Kua number is read from a date of birth and a gender, and no gender is recorded.} gender_unsupported {Not shown: the Kua number is calculated for female or male. Choose which one to use for the gender “other” in the chart settings.} birth_time_unknown {Not shown: the date is the day the year changes at 立春, and the time of day is not known, so the year cannot be told. Seshatlas never guesses one.} facing_missing {Not shown: no facing is recorded. The Flying Stars are read from the facing of a property.} period_missing {Not shown: no period is typed and there is no date to read one from. Type the period, or the date the property began.} date_out_of_range {Not shown: the date is outside the dates this chart is worked out for, {from} to {to}. Seshatlas does not guess outside them.} target_required {Not shown: no year or date is typed in Settings. There is no default.} other {Not shown.}}',
+
+  // Numerology (MM.3c, SPEC §12.15) and gematria (SPEC §12.16): numbers and the tradition's names only. The names of the numbers are the
+  // plain names the tradition uses, shown as names: no sentence here says what a number, a pinnacle, a challenge, a karmic debt or a
+  // lesson means, and nothing is a verdict or a forecast (P2). The school and cipher names come from the payload (the pack's own), with
+  // the built-in ones below as the fallback for a language the pack has no name in.
+  'charts.num.dateNumbers': 'Birth date numbers',
+  'charts.num.nameNumbers': 'Name numbers',
+  'charts.num.nameOf': 'Name of the number',
+  'charts.num.number': 'Number',
+  'charts.num.compound': 'Compound',
+  'charts.num.from': 'From',
+  'charts.num.between': 'Between',
+  'charts.num.nth': 'No.',
+  'charts.num.fromAge': 'From age',
+  'charts.num.toAge': 'To age',
+  'charts.num.none': 'None',
+  'charts.num.k.life_path': 'Life Path',
+  'charts.num.k.birthday': 'Birthday',
+  'charts.num.k.expression': 'Expression',
+  'charts.num.k.soul_urge': 'Soul Urge',
+  'charts.num.k.personality': 'Personality',
+  'charts.num.k.maturity': 'Maturity',
+  'charts.num.k.karmic_debt': 'Karmic Debt',
+  'charts.num.k.karmic_lessons': 'Karmic Lessons',
+  'charts.num.k.pinnacles': 'Pinnacles',
+  'charts.num.k.challenges': 'Challenges',
+  'charts.num.k.bridges': 'Bridge Numbers',
+  'charts.num.part':
+    '{reason, select, birth_required {Not computed: add a date of birth.} spelling_required {Not computed: type a spelling on the entry.} spelling_unsupported {Not computed: the spelling holds a letter that has no value in the table.} no_letters {Not computed: the spelling has no letter of this kind.} other {Not computed.}}',
+  'charts.num.masters': 'Master numbers',
+  'charts.num.y.consonant': 'Y a consonant',
+  'charts.num.y.vowel': 'Y a vowel',
+  'charts.num.lp.reduceParts': 'life path from the reduced parts',
+  'charts.num.lp.sumDigits': 'life path from all the digits',
+  'charts.num.and': ' and ',
+  'charts.num.comma': ', ',
+  'charts.num.school.pythagorean': 'Pythagorean',
+  'charts.num.school.chaldean': 'Chaldean',
+  'charts.num.cycles.title': 'Personal year, month and day',
+  'charts.num.cycles.note':
+    'Worked out on this page from the month and day of the birth and the date you type. Nothing is saved, copied, exported or sent, and it is gone when you leave this entry.',
+  'charts.num.cycles.label': 'Date',
+  'charts.num.cycles.hint':
+    'Type a date as YYYY-MM-DD. There is no default: until you type one, nothing is shown.',
+  'charts.num.cycles.invalid': 'Type a real date as YYYY-MM-DD.',
+  'charts.num.cycles.year': 'Personal year',
+  'charts.num.cycles.month': 'Personal month',
+  'charts.num.cycles.day': 'Personal day',
+  'charts.gem.values': 'Values',
+  'charts.gem.cipher': 'Cipher',
+  'charts.gem.value': 'Value',
+  'charts.gem.name.default': 'Common',
+  'charts.gem.name.standard': 'Standard',
+  'charts.gem.name.with-finals': 'With final letters',
+  'charts.gem.name.ordinal': 'Ordinal',
+  'charts.gem.name.small': 'Small',
+  'charts.gem.name.atbash': 'Atbash',
 
   // Western timing panel (MM.4a, SPEC §12.11): a return, a progression, a solar arc or a profection for a target typed by the person.
   // Names and facts only: nothing says what a return, a house, a ruler or an arc means (P2).

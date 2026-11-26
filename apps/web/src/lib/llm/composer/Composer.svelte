@@ -7,6 +7,8 @@
     type BundleToggles,
     type BundleVariant,
     enabledChartIds,
+    GEMATRIA_VARIABLE_KEYS,
+    NUMEROLOGY_VARIABLE_KEYS,
     PERSONAL_PROMPTS_PACK_REF,
     type PersonalBlock,
     type PersonalPrompts,
@@ -181,7 +183,7 @@
     return out;
   });
   // Chart variables (M6, ADR-0047) are filled from the querent's birth data; a missing one says why. The variables of a system with a
-  // switch (the Mesoamerican calendars, the Hebrew date, Human Design, Vedic, Feng Shui) exist only while it is on: off, the server treats them as plain unknown names, so they get no
+  // switch (the Mesoamerican calendars, the Hebrew date, Human Design, Vedic, Feng Shui, numerology, gematria) exist only while it is on: off, the server treats them as plain unknown names, so they get no
   // description here either.
   const BUILTIN_VARIABLES =
     'ziwei.natal ziwei.decadal ziwei.yearly ziwei.monthly ziwei.daily ziwei.footer bazi.pillars bazi.dayMaster bazi.elements bazi.luck bazi.yearly bazi.footer western.natal western.transits western.footer'.split(
@@ -204,6 +206,14 @@
   const FENG_SHUI_VARIABLES = 'kua flying_stars annual footer'
     .split(' ')
     .map((k) => `feng_shui.${k}`);
+  // Numerology and gematria (MM.3c): the keys are the payload's, as core lists them; each group has a footer.
+  const NUMEROLOGY_VARIABLES = [...NUMEROLOGY_VARIABLE_KEYS, 'footer'].map(
+    (k) => `numerology.${k}`,
+  );
+  const GEMATRIA_VARIABLES = [...GEMATRIA_VARIABLE_KEYS, 'footer'].map((k) => `gematria.${k}`);
+  // The two read a spelling typed on the entry as well as, or instead of, the birth data, so their descriptions say what they need and the
+  // general hint "needs the querent's birth data" is not added.
+  const SELF_DESCRIBED = /^(numerology|gematria)\./;
   // The four extra Western blocks (MM.4b) are options of the Western chart: their variables exist only while the block's option is on.
   const westernBlocks = $derived(
     (['lots', 'patterns', 'parallels', 'fixed_stars'] as const)
@@ -225,6 +235,10 @@
       ...(enabledChartIds(settings.current?.charts).includes('feng-shui')
         ? FENG_SHUI_VARIABLES
         : []),
+      ...(enabledChartIds(settings.current?.charts).includes('numerology')
+        ? NUMEROLOGY_VARIABLES
+        : []),
+      ...(enabledChartIds(settings.current?.charts).includes('gematria') ? GEMATRIA_VARIABLES : []),
       ...westernBlocks,
     ]),
   );
@@ -503,7 +517,7 @@
                 <code>{r.name}</code>
                 <Badge tone={r.missing ? 'warning' : 'neutral'} icon={r.missing ? 'alert' : 'check'}>{r.missing ? t('composer.varUnknown') : t('composer.varFilled')}</Badge>
                 {#if CHART_VARIABLES.has(r.name)}
-                  <span class="meta desc">{t(`composer.varDesc.${r.name}` as MessageKey)}{r.name.endsWith('.footer') ? '' : ` ${t('composer.varBirth')}`}</span>
+                  <span class="meta desc">{t(`composer.varDesc.${r.name}` as MessageKey)}{r.name.endsWith('.footer') || SELF_DESCRIBED.test(r.name) ? '' : ` ${t('composer.varBirth')}`}</span>
                 {/if}
                 {#if r.missing && r.reason}<span class="meta desc" role="note">{t('composer.varReason', { reason: r.reason })}</span>{/if}
                 {#if definable(r)}

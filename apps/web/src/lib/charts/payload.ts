@@ -5,9 +5,11 @@ import type {
   BaziPayload,
   BodyPosition,
   FengShuiPayload,
+  GematriaPayload,
   HebrewPayload,
   HumanDesignPayload,
   MesoamericanPayload,
+  NumerologyPayload,
   VedicPayload,
   WesternPayload,
   ZiweiPalace,
@@ -259,6 +261,56 @@ export function fengShuiPayload(p: unknown): FengShuiPayload | null {
           isStr(a.month.branch) &&
           cells(a.month.palaces, ['star']))));
   return kua && flying && annual ? (p as unknown as FengShuiPayload) : null;
+}
+
+/**
+ * The numerology numbers (each ok or unavailable, any reason: the tab says "not computed" for one it does not know), the lists, the
+ * recorded options (the page's cycle panel reads `cycle_master_list` from them) and the pack must have the shapes the provider writes,
+ * or the tab shows the failure line. `labels` may be missing (the school then shows under its catalog name or its id).
+ */
+export function numerologyPayload(p: unknown): NumerologyPayload | null {
+  if (!isObj(p) || !isObj(p.options) || !isObj(p.pack) || !isObj(p.library)) return null;
+  const numbers = (xs: unknown) => Array.isArray(xs) && xs.every(isNum);
+  const compound = (x: unknown) => isObj(x) && isNum(x.number) && isNum(x.compound);
+  const one = (x: unknown) => isUnavailable(x) || compound(x);
+  const list = (x: unknown) => isUnavailable(x) || numbers(x);
+  const o = p.options;
+  const debt = p.karmic_debt;
+  const pin = p.pinnacles;
+  const ok =
+    [p.life_path, p.birthday, p.expression, p.soul_urge, p.personality, p.maturity].every(one) &&
+    (isUnavailable(debt) || each(debt, (d) => isStr(d.from) && isNum(d.number))) &&
+    list(p.karmic_lessons) &&
+    list(p.challenges) &&
+    (isUnavailable(pin) ||
+      each(
+        pin,
+        (r) => compound(r) && isNum(r.first_age) && (r.last_age === null || isNum(r.last_age)),
+      )) &&
+    each(
+      p.bridges,
+      (b) =>
+        Array.isArray(b.between) &&
+        b.between.length === 2 &&
+        b.between.every(isStr) &&
+        (isNum(b.number) || isUnavailable(b)),
+    ) &&
+    isStr(o.school) &&
+    numbers(o.master_list) &&
+    numbers(o.cycle_master_list) &&
+    (o.y_rule === 'consonant' || o.y_rule === 'vowel') &&
+    (o.life_path_method === 'reduce-parts' || o.life_path_method === 'sum-digits') &&
+    isStr(p.pack.hash);
+  return ok ? (p as unknown as NumerologyPayload) : null;
+}
+
+/** The value of each cipher (a number), the school and the pack must have the shapes the provider writes; `labels` may be missing (a name then shows under its catalog name or its id). */
+export function gematriaPayload(p: unknown): GematriaPayload | null {
+  if (!isObj(p) || !isObj(p.values) || !isObj(p.options) || !isObj(p.pack) || !isObj(p.library))
+    return null;
+  return Object.values(p.values).every(isNum) && isStr(p.options.school) && isStr(p.pack.hash)
+    ? (p as unknown as GematriaPayload)
+    : null;
 }
 
 export const isPositions = (xs: unknown): xs is BodyPosition[] =>

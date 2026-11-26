@@ -25,6 +25,8 @@ export const EXPORT_KINDS: Record<ChartProvider, readonly ChartExportKind[]> = {
   'human-design': [], // tables only: no picture, no print view (copy as text stays)
   vedic: [], // tables only: no picture (the square layouts are a later slice), no print view (copy as text stays)
   'feng-shui': [], // tables only: no picture (no luopan), no print view (copy as text stays)
+  numerology: [], // tables only: no picture, no print view (copy as text stays)
+  gematria: [], // tables only: no picture, no print view (copy as text stays)
 };
 
 /** Can this chart be saved as a picture (and printed)? */

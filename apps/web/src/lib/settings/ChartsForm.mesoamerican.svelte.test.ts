@@ -166,6 +166,8 @@ describe('the Mesoamerican row of the Charts form', () => {
       human_design: 'Show Human Design',
       vedic: 'Show Vedic',
       feng_shui: 'Show Feng Shui',
+      numerology: 'Show Numerology',
+      gematria: 'Show Gematria',
       western_timing: 'Show the timing panel on the Western tab',
     };
     for (const g of switchable) {

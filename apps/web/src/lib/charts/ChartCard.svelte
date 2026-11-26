@@ -118,6 +118,8 @@
     'human-design': null,
     vedic: null,
     'feng-shui': null,
+    numerology: null,
+    gematria: null,
   };
   const family = $derived(shown ? STYLE_FAMILY[shown] : null);
   const style = $derived(family ? chartStyle(family, lang()) : undefined);
