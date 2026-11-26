@@ -13,6 +13,7 @@ const EXEMPT: Record<string, string> = {
   FIELD_KEY_REQUIRED: 'the person form maps it to the contact field (entities/entity.ts)',
   CLIENT_DATA_PRESENT: 'the person form maps it to the client switch (entities/entity.ts)',
   CLIENT_REQUIRED: 'the report builder and the reading wizard map it to their own sentence',
+  PROPERTY_NOT_ALLOWED: 'the entity form maps it to the type field (entities/entity.ts)',
   SESSION_CLIENT_REQUIRED: 'the report builder and the reading wizard map it to their own sentence',
   REPORT_NOT_SESSION: 'the report builder maps it (professional/report/report-errors.ts)',
   REPORT_NOTHING_SELECTED: 'the report builder maps it (professional/report/report-errors.ts)',

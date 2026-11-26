@@ -117,6 +117,19 @@ export default {
   'entities.form.gender': 'Gender',
   'entities.form.genderHint':
     'Only later chart providers (紫微斗数, 八字) use it. Nothing else reads it.',
+  'entities.form.property': 'The property',
+  'entities.form.propertyLead':
+    'Two numbers you read yourself. Both are optional, and nothing is filled in for you.',
+  'entities.form.facing': 'Facing in degrees (as measured with a compass)',
+  'entities.form.facingHint':
+    'Clockwise from North: 0 up to but not including 360. Seshatlas corrects nothing for magnetic declination.',
+  'entities.form.facingInvalid': 'Use a number from 0 up to but not including 360.',
+  'entities.form.period': 'Period',
+  'entities.form.periodHint': 'A period from 1 to 9.',
+  'entities.form.periodNone': 'Not set',
+  'entities.form.periodInvalid': 'Use a whole number from 1 to 9.',
+  'entities.form.propertyNotAllowed':
+    'Facts about a property can only be saved on an entry of the type Property.',
   'entities.form.birth': 'Birth or beginning',
   'entities.form.birthLead':
     'A person’s or a pet’s birth, a home’s completion or key handover, a project’s kick-off. Leave it out if you do not know.',
@@ -484,7 +497,7 @@ export default {
     'Choose a name that is not the pseudonym of another of your entries.',
   'entities.transfer.import.diffs': 'Where they differ',
   'entities.transfer.import.diffField':
-    '{field, select, name {Name} relationship {Relationship} summary {Summary} gender {Gender} birth {Birth} privacy_class {Privacy} other {{field}}}',
+    '{field, select, name {Name} relationship {Relationship} summary {Summary} gender {Gender} birth {Birth} property {Property facts} privacy_class {Privacy} other {{field}}}',
   'entities.transfer.import.mine': 'Mine',
   'entities.transfer.import.theirs': 'In the file',
   'entities.transfer.import.empty': '(empty)',

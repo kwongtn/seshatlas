@@ -6,6 +6,7 @@ import {
   type ClientStored,
   type EntityBirth,
   type EntityConsent,
+  type EntityProperty,
   newId,
   type TransferImportAction,
   type TransferImportCandidate,
@@ -75,6 +76,7 @@ export interface PlannedCreate {
   summary: string;
   gender: 'female' | 'male' | 'other' | null;
   birth: EntityBirth | null;
+  property: EntityProperty | null;
   privacy_class: 'private' | 'client' | 'public_figure';
   is_client: boolean;
   client: ClientStored | null;
@@ -192,6 +194,7 @@ function stateOf(db: Exec, row: EntityRow): MergeState {
     summary: row.summary,
     gender: row.gender,
     birth: row.birth,
+    property: row.property,
     privacy_class: row.privacy_class,
     is_client: row.is_client,
     aliases: aliasesOf(db, [row.id]).get(row.id) ?? [],
@@ -473,6 +476,7 @@ export function plan(
         summary: e.summary,
         gender: e.gender,
         birth: e.birth,
+        property: e.property,
         privacy_class,
         is_client,
         client,

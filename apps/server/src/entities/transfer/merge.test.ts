@@ -17,6 +17,7 @@ const mine = (o: Partial<MergeState> = {}): MergeState => ({
   summary: '',
   gender: null,
   birth: null,
+  property: null,
   privacy_class: 'private',
   is_client: false,
   aliases: [],
@@ -35,6 +36,7 @@ const theirs = (o: Partial<TransferEntity> = {}): TransferEntity => ({
   summary: '',
   gender: null,
   birth: null,
+  property: null,
   privacy_class: 'private',
   is_client: false,
   client: null,
@@ -340,5 +342,47 @@ describe('what a merge never touches', () => {
     expect(first.next.aliases).toEqual(['Ro Pike', 'RP']);
     expect(second.next.aliases).toEqual(['Ro Pike', 'RP', 'Rowan']);
     expect(second.counts.aliases_added).toBe(1);
+  });
+});
+
+describe('property facts (MM.7.1)', () => {
+  const home = (o: Partial<TransferEntity> = {}) => theirs({ type: 'property', ...o });
+
+  it('fills an empty side, key by key, and shows what differs under its own diff key', () => {
+    const r = run(
+      mine({ property: { facing_degrees: 123.456 } }),
+      home({ property: { facing_degrees: 200, period: 8 } }),
+    );
+    // mine keeps its facing and takes the period it lacked
+    expect(r.patch).toEqual({ property: { facing_degrees: 123.456, period: 8 } });
+    expect(r.diffs.find((d) => d.field === 'property')).toEqual({
+      field: 'property',
+      mine: 'facing 123.456',
+      theirs: 'facing 200, period 8',
+    });
+    const t = run(
+      mine({ property: { facing_degrees: 123.456 } }),
+      home({ property: { facing_degrees: 200, period: 8 } }),
+      { prefer: 'theirs' },
+    );
+    expect(t.patch).toEqual({ property: { facing_degrees: 200, period: 8 } });
+  });
+
+  it('a missing value on either side never overrides, and the same facts change nothing', () => {
+    const facts = { facing_degrees: 90, period: 9 };
+    expect(
+      run(mine({ property: facts }), home({ property: null }), { prefer: 'theirs' }).changed,
+    ).toBe(false);
+    expect(
+      run(mine({ property: facts }), home({ property: {} }), { prefer: 'theirs' }).patch,
+    ).toEqual({});
+    const same = run(mine({ property: facts }), home({ property: { ...facts } }), {
+      prefer: 'theirs',
+    });
+    expect(same.patch).toEqual({});
+    expect(same.diffs).toEqual([]);
+    expect(run(mine({ property: null }), home({ property: facts })).patch).toEqual({
+      property: facts,
+    });
   });
 });

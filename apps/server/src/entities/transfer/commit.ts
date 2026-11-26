@@ -125,6 +125,7 @@ function writeEntities(
         gender: c.gender,
         birth: c.birth,
         birth_lunar: c.birth ? lunarDateOf(c.birth) : null,
+        property: c.property,
         client: c.client,
         created_at: e.created_at,
         updated_at: e.updated_at,
@@ -163,6 +164,7 @@ function writeEntities(
       ...(r.patch.birth !== undefined
         ? { birth: r.patch.birth, birth_lunar: r.patch.birth ? lunarDateOf(r.patch.birth) : null }
         : {}),
+      ...(r.patch.property !== undefined ? { property: r.patch.property } : {}),
       ...(r.patch.privacy_class !== undefined ? { privacy_class: r.patch.privacy_class } : {}),
       updated_at: now,
     };

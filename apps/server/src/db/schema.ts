@@ -17,6 +17,7 @@ import type {
   ContextSnapshot,
   EntityBirth,
   EntityConsent,
+  EntityProperty,
   Horizon,
   JsonObject,
   LoadedPack,
@@ -568,6 +569,8 @@ export const entities = sqliteTable(
     birth: json<EntityBirth>('birth'),
     /** The 农历 date of `birth` (entered, or derived from the solar date). */
     birth_lunar: json<LunarDate>('birth_lunar'),
+    /** MM.7.1: `{ facing_degrees?, period? }`, only on type `property` (SPEC 5.9); numbers only, null for none. */
+    property: json<EntityProperty>('property'),
     /** M9 client fields (SPEC §13); `contact` is stored as `enc:v1:` ciphertext. Null for a non-client. */
     client: json<ClientStored>('client'),
     created_at: text('created_at').notNull(),

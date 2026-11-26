@@ -562,6 +562,8 @@ async function parseEntities(
   const seen = new Set<string>();
   for (const file of await markdownFiles(dir, 'entities')) {
     const raw = parseEntityFile(await readFile(join(dir, file), 'utf8'), file);
+    // `Entity` is strict: a key it does not know is refused, so a build older than `property` (MM.7.1) cannot read a newer
+    // mirror that carries one. Say so before importing a mirror into an older build. `property` on another type is refused too.
     const front = check(Entity, raw.front, `${file} front matter`);
     if (seen.has(front.id)) throw new MirrorError(`${file}: entity ${front.id} appears twice`);
     if (purged.has(`entity:${front.id}`))
@@ -627,6 +629,7 @@ function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
         gender: e.gender ?? null,
         birth: e.birth ?? null,
         birth_lunar: e.birth ? lunarDateOf(e.birth) : null,
+        property: e.property ?? null,
         client: e.client ?? null,
         created_at: created,
         updated_at: e.updated_at ?? created,

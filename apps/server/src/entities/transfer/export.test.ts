@@ -798,3 +798,55 @@ describe('cross-user', () => {
     ).toEqual([]);
   });
 });
+
+// MM.7.1: the facts of a `property` entity (numbers only). Own entries, so the fixture above and its exact lists stay as they were.
+describe('property facts (MM.7.1)', () => {
+  const FACING = '123.456';
+  const HOUSE = 'Hollowmere Villa';
+  const STAND_HOUSE = 'Stand-in Villa';
+  const ids = {} as Record<'root' | 'house', string>;
+
+  beforeAll(async () => {
+    ids.house = await create({
+      type: 'property',
+      name: HOUSE,
+      property: { facing_degrees: Number(FACING), period: 8 },
+    });
+    ids.root = await create({ type: 'person', name: 'Hollis Rootman' });
+    await c.ok(
+      c.put(`/api/entities/${ids.root}/links`, {
+        links: [{ entity_id: ids.house, relation: 'lives in' }],
+      }),
+    );
+  });
+
+  const body = (r: unknown) => ({ related: { [ids.house as string]: r } });
+
+  it('LEAK TEST: with the entry as a placeholder no file of the zip holds its facing, its period or its name', async () => {
+    const z = await exported(body({ mode: 'placeholder', name: STAND_HOUSE }), ids.root);
+    const stub = placeholderId(s.ctx.secret, ids.root as string, ids.house as string);
+    expect(z.names).toContain(`entities/${stub}.md`);
+    expect(z.names).not.toContain(`entities/${ids.house}.md`);
+    for (const gone of [FACING, 'facing', 'period', HOUSE, ids.house as string])
+      expect(z.everything, gone).not.toContain(gone.toLowerCase());
+    // The stub is a type and a name, and parses as an entry with no facts.
+    const front = Entity.parse(parseEntityFile(z.text(`entities/${stub}.md`), stub).front);
+    expect(front).toEqual({
+      schema: 'seshatlas/entity/v1',
+      id: stub,
+      type: 'property',
+      name: STAND_HOUSE,
+    });
+    expect(z.everything).toContain(STAND_HOUSE.toLowerCase());
+  });
+
+  it('LEAK TEST, control: brought along, the same entry carries its facts in its mirror file', async () => {
+    const z = await exported(body({ mode: 'bring' }), ids.root);
+    expect(z.names).toContain(`entities/${ids.house}.md`);
+    const front = Entity.parse(
+      parseEntityFile(z.text(`entities/${ids.house}.md`), ids.house as string).front,
+    );
+    expect(front.property).toEqual({ facing_degrees: Number(FACING), period: 8 });
+    expect(z.text(`entities/${ids.house}.md`)).toContain(`facing_degrees: ${FACING}`);
+  });
+});

@@ -295,6 +295,10 @@ export interface EntityDraft {
   is_client: boolean;
   pseudonym: string;
   birth: BirthDraft;
+  /** MM.7.1, a property's facing in degrees as typed: no default, no suggestion. */
+  facing: number | null;
+  /** '' (not set) or '1' to '9'. */
+  period: string;
 }
 
 export function entityDraft(e: EntityView | null, tz: string): EntityDraft {
@@ -309,6 +313,30 @@ export function entityDraft(e: EntityView | null, tz: string): EntityDraft {
     is_client: e?.is_client ?? false,
     pseudonym: e?.pseudonym ?? '',
     birth: birthDraft(e, tz),
+    facing: e?.property?.facing_degrees ?? null,
+    period: e?.property?.period === undefined ? '' : String(e.property.period),
+  };
+}
+
+/**
+ * The `property` write: the two numbers as typed, or null for none. Only a property entity has them; another type sends
+ * `property: null` only to clear facts that were typed (a type changed from property), else nothing at all.
+ */
+function propertyBody(d: EntityDraft): { property?: EntityBody['property']; errors: Findings } {
+  const errors: Findings = new Map();
+  const facing = num(d.facing) ? d.facing : null;
+  if (d.facing !== null && (facing === null || facing < 0 || facing >= 360))
+    errors.set('property/facing_degrees', 'entities.form.facingInvalid');
+  const held = facing !== null || d.period !== '';
+  if (d.type !== 'property') return { ...(held ? { property: null } : {}), errors };
+  return {
+    property: held
+      ? {
+          ...(facing === null ? {} : { facing_degrees: facing }),
+          ...(d.period === '' ? {} : { period: Number(d.period) }),
+        }
+      : null,
+    errors,
   };
 }
 
@@ -320,6 +348,8 @@ export function entityBody(
   editing: boolean,
 ): { body: EntityBody; errors: Findings } {
   const { birth, errors } = birthBody(d.birth);
+  const { property, errors: propertyErrors } = propertyBody(d);
+  for (const [k, v] of propertyErrors) errors.set(k, v);
   const name = d.name.trim();
   if (!name) errors.set('name', 'entities.form.nameRequired');
   else if (name.length > 200) errors.set('name', 'entities.form.nameTooLong');
@@ -340,6 +370,7 @@ export function entityBody(
     is_client: d.is_client,
     gender: d.gender || null,
     birth,
+    ...(property === undefined ? {} : { property }),
     ...(pseudonym ? { pseudonym } : {}),
   };
   return { body, errors };
@@ -388,6 +419,8 @@ const CODE_KEYS: Record<string, MessageKey> = {
   LOCATION_EMPTY: 'entities.birth.locationEmpty',
   OFFSET_TZ_MISMATCH: 'entities.birth.tzInvalid',
   TZ_UNKNOWN: 'entities.birth.tzInvalid',
+  FACING_INVALID: 'entities.form.facingInvalid',
+  PERIOD_INVALID: 'entities.form.periodInvalid',
 };
 
 /** Field messages by pointer (`pseudonym`, `birth/lunar`), in the UI's words where the code is known. */
@@ -400,6 +433,8 @@ export function serverFindings(e: unknown): Map<string, string> {
     out.set('client/contact', t('professional.client.keyRequired'));
   if (e.code === 'CLIENT_REQUIRED') out.set('is_client', t('professional.client.errRequired'));
   if (e.code === 'CLIENT_DATA_PRESENT') out.set('is_client', t('professional.client.errPresent'));
+  // MM.7.1: the facts belong to the type Property; the form sends none for another type, so this is a stale form.
+  if (e.code === 'PROPERTY_NOT_ALLOWED') out.set('type', t('entities.form.propertyNotAllowed'));
   for (const d of e.errors) {
     const key = CODE_KEYS[d.code];
     if (d.pointer && key) out.set(d.pointer.replace(/^\/(body|query|params)\//, ''), t(key));

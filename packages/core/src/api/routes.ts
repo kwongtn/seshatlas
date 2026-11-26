@@ -733,7 +733,7 @@ export const routes = {
     body: CreateEntity,
     response: EntityView,
     status: 201,
-    errors: ['PSEUDONYM_TAKEN', 'CLIENT_REQUIRED', 'FIELD_KEY_REQUIRED'],
+    errors: ['PSEUDONYM_TAKEN', 'CLIENT_REQUIRED', 'PROPERTY_NOT_ALLOWED', 'FIELD_KEY_REQUIRED'],
   },
   'GET /api/entities/:id': {
     summary:
@@ -750,7 +750,13 @@ export const routes = {
     params: ById,
     body: PatchEntity,
     response: EntityView,
-    errors: ['PSEUDONYM_TAKEN', 'CLIENT_REQUIRED', 'CLIENT_DATA_PRESENT', 'FIELD_KEY_REQUIRED'],
+    errors: [
+      'PSEUDONYM_TAKEN',
+      'CLIENT_REQUIRED',
+      'CLIENT_DATA_PRESENT',
+      'PROPERTY_NOT_ALLOWED',
+      'FIELD_KEY_REQUIRED',
+    ],
   },
   'DELETE /api/entities/:id': {
     summary: 'Move to the trash (soft delete).',

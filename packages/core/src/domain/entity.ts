@@ -44,6 +44,27 @@ export const EntityBirth = z.strictObject({
 });
 export type EntityBirth = z.infer<typeof EntityBirth>;
 
+/**
+ * Facts of an entity of type `property` (SPEC 5.9, A.10): two numbers the person typed. The facing is as measured with
+ * a compass; the app suggests none and corrects nothing for magnetic declination. `custom`, not `number()`, so that a
+ * value that is not finite (or not a number) says FACING_INVALID like one outside the range.
+ */
+export const EntityProperty = z.strictObject({
+  facing_degrees: z
+    .custom<number>((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 360, {
+      message: 'A facing is a number from 0 up to but not including 360 degrees',
+      params: { code: 'FACING_INVALID' },
+    })
+    .optional(),
+  period: z
+    .custom<number>((v) => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 9, {
+      message: 'A period is a whole number from 1 to 9',
+      params: { code: 'PERIOD_INVALID' },
+    })
+    .optional(),
+});
+export type EntityProperty = z.infer<typeof EntityProperty>;
+
 export const EntityConsent = z.strictObject({
   llm_export: z.boolean(),
   redaction_min: RedactionProfile.optional(),
@@ -64,28 +85,40 @@ export const EntityLink = z.strictObject({
   note: z.string().optional(),
 });
 
-export const Entity = z.strictObject({
-  schema: z.literal('seshatlas/entity/v1'),
-  id: Id,
-  type: EntityType,
-  name: z.string().min(1),
-  aliases: z.array(z.string()).optional(),
-  relationship: z.string().nullable().optional(),
-  summary: z.string().optional(),
-  pseudonym: z.string().optional(),
-  privacy_class: PrivacyClass.optional(),
-  is_client: z.boolean().optional(),
-  consent: EntityConsent.optional(),
-  gender: Gender.nullable().optional(),
-  birth: EntityBirth.nullable().optional(),
-  stories: z.array(EntityStory).optional(),
-  links: z.array(EntityLink).optional(),
-  client: ClientStored.nullable().optional(),
-  derived_charts: z.array(ContextSnapshot).optional(),
-  created_at: Timestamp.optional(),
-  updated_at: Timestamp.optional(),
-  deleted_at: Timestamp.nullable().optional(),
-});
+export const Entity = z
+  .strictObject({
+    schema: z.literal('seshatlas/entity/v1'),
+    id: Id,
+    type: EntityType,
+    name: z.string().min(1),
+    aliases: z.array(z.string()).optional(),
+    relationship: z.string().nullable().optional(),
+    summary: z.string().optional(),
+    pseudonym: z.string().optional(),
+    privacy_class: PrivacyClass.optional(),
+    is_client: z.boolean().optional(),
+    consent: EntityConsent.optional(),
+    gender: Gender.nullable().optional(),
+    birth: EntityBirth.nullable().optional(),
+    property: EntityProperty.nullable().optional(),
+    stories: z.array(EntityStory).optional(),
+    links: z.array(EntityLink).optional(),
+    client: ClientStored.nullable().optional(),
+    derived_charts: z.array(ContextSnapshot).optional(),
+    created_at: Timestamp.optional(),
+    updated_at: Timestamp.optional(),
+    deleted_at: Timestamp.nullable().optional(),
+  })
+  .superRefine((e, ctx) => {
+    // Cross-field, so stricter than schemas/entity.v1.json (as `client`): a mirror or a transfer file is refused too.
+    if (e.property && e.type !== 'property')
+      ruleIssue(
+        ctx,
+        'PROPERTY_NOT_ALLOWED',
+        'property facts belong to an entity of type property',
+        ['property'],
+      );
+  });
 export type Entity = z.infer<typeof Entity>;
 
 // ---- Writes (M3 routes) ----
@@ -171,6 +204,8 @@ const entityFields = {
   is_client: z.boolean(),
   gender: Gender.nullable(),
   birth: BirthInput.nullable(),
+  /** Only on type `property` (PROPERTY_NOT_ALLOWED otherwise, at save); a sent object replaces the stored one, `null` clears it. */
+  property: EntityProperty.nullable(),
   /** Only while `is_client` is true (CLIENT_REQUIRED otherwise); see `ClientWrite` for the key-by-key merge. */
   client: ClientWrite.nullable(),
 };
@@ -186,6 +221,7 @@ export const CreateEntity = z.strictObject({
   is_client: entityFields.is_client.default(false),
   gender: entityFields.gender.default(null),
   birth: entityFields.birth.default(null),
+  property: entityFields.property.default(null),
   client: entityFields.client.default(null),
 });
 export type CreateEntity = z.input<typeof CreateEntity>;

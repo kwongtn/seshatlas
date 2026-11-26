@@ -19,6 +19,11 @@ export interface ProviderInput {
   birth?: EntityBirth | null | undefined;
   /** Chart providers: the entity's gender. */
   gender?: 'female' | 'male' | 'other' | null | undefined;
+  /** feng-shui: the entity's `property` facts (MM.7.1); numbers only, never a name. */
+  property?:
+    | { facing_degrees?: number | undefined; period?: number | undefined }
+    | null
+    | undefined;
 }
 
 export type ChartLanguage = 'zh-CN' | 'zh-TW' | 'en';
@@ -47,7 +52,7 @@ export interface ProviderOptions {
   house_system?: HouseSystem | undefined;
   zodiac?: 'tropical' | 'sidereal' | undefined;
   ayanamsa?: Ayanamsa | undefined;
-  /** western-astrology and human-design (SPEC §12.12): the true node (default) or the mean node. */
+  /** western-astrology, human-design and vedic (SPEC §12.12, §12.13): the true node (default) or the mean node. */
   node?: 'true' | 'mean' | undefined;
   lilith?: 'none' | 'mean' | 'true' | undefined;
   /** Body ids from the pack's bodies.yaml that are hidden by default (chiron, ceres, pallas, juno, vesta). */
@@ -69,9 +74,9 @@ export interface ProviderOptions {
   star_set?: string | undefined;
   /** The data files of the active method pack (`LoadedMethod.data`: aspects, orbs, bodies); missing = the built-in data. */
   chart_data?: Readonly<Record<string, unknown>> | undefined;
-  /** ziwei, bazi, mesoamerican, hebrew, human-design (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
+  /** ziwei, bazi, mesoamerican, hebrew, human-design, vedic (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
   chart_pack?: string | undefined;
-  /** ziwei, bazi, mesoamerican, hebrew, human-design: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
+  /** ziwei, bazi, mesoamerican, hebrew, human-design, vedic: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
   school?: string | undefined;
   /** bazi: 起运 by 3 days = 1 year (to the 时辰, default) or to the minute. */
   yun_method?: 'three_days' | 'minute' | undefined;
@@ -89,7 +94,11 @@ export interface ProviderOptions {
   /** mesoamerican: show the K'iche' name of a day sign beside the Maya name. Default false. */
   show_kiche?: boolean | undefined;
   /** hebrew (SPEC §12.10): the Hebrew day turns at civil `midnight` (default) or at `sunset` at the birth place. `withhold_place` (above) also applies: with `sunset` the date and the omer are then left out. */
-  day_begins?: 'midnight' | 'sunset' | undefined;
+  day_begins?: 'midnight' | 'sunset' | 'sunrise' | undefined;
+  /** vedic (SPEC §12.13): `day_begins` is `sunrise` (default) or `midnight` and decides the weekday only; `dasha_system` is the id of a dasha table of the pack (default: the school's), `dasha_levels` 1 to 5 (default 3) and `year_length` the id of a year-length row of the pack (default: the row marked default). `ayanamsa`, `node` and `house_system` (`whole-sign` or `equal`) are those above. */
+  dasha_system?: string | undefined;
+  dasha_levels?: number | undefined;
+  year_length?: string | undefined;
   /** hebrew: `none` (default) or the pack's convention `quinaries`: one of the 72 names for the Sun's longitude at the birth instant. */
   angel_dating?: 'none' | 'quinaries' | undefined;
   /** western-timing (SPEC §12.11, an on-demand view): the technique, the target the person typed (a year `YYYY` or a date `YYYY-MM-DD`; no default), the body of a planetary return and the number of a listed crossing (`pass`, 1-based). */

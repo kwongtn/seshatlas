@@ -93,6 +93,7 @@ export const TRANSFER_DIFF_FIELDS = [
   'summary',
   'gender',
   'birth',
+  'property',
   'privacy_class',
 ] as const;
 

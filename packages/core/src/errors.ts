@@ -99,6 +99,8 @@ export const ERRORS = {
     'A username has 3 to 32 characters: a to z, 0 to 9, dot, dash and underscore.',
   ],
   CLIENT_REQUIRED: [422, 'Client details can only be saved for a person marked as a client.'],
+  // MM.7.1: `property` facts on an entity of another type (SPEC 5.9). FACING_INVALID and PERIOD_INVALID are findings of VALIDATION_FAILED.
+  PROPERTY_NOT_ALLOWED: [422, 'Property facts can only be saved for an entity of type property.'],
   SESSION_CLIENT_REQUIRED: [422, 'A session needs a client as its querent.'],
   CONSENT_TEXT_REQUIRED: [
     422,

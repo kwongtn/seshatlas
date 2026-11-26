@@ -9,6 +9,7 @@ import {
   Entity,
   type EntityBirth,
   type EntityConsent,
+  type EntityProperty,
   type EntityType,
   FollowUp,
   invalidPath,
@@ -195,6 +196,8 @@ export interface TransferEntity {
   summary: string;
   gender: 'female' | 'male' | 'other' | null;
   birth: EntityBirth | null;
+  /** Numbers only (MM.7.1). A placeholder never carries them; `Entity` already refused them on another type. */
+  property: EntityProperty | null;
   privacy_class: 'private' | 'client' | 'public_figure';
   is_client: boolean;
   /** As stored: `contact` is still `enc:v1:` ciphertext. */
@@ -273,6 +276,7 @@ function readEntity(
       summary: '',
       gender: null,
       birth: null,
+      property: null,
       privacy_class: 'private',
       is_client: false,
       client: null,
@@ -333,6 +337,7 @@ function readEntity(
     summary: f.summary,
     gender: f.gender,
     birth: front.birth ?? null,
+    property: front.property ?? null,
     privacy_class: f.privacy_class,
     is_client: front.is_client ?? false,
     // client data exists only while the flag does (CLIENT_REQUIRED on every write path)

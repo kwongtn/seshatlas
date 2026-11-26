@@ -2,7 +2,12 @@
 // into this account's entry T. It is additive and non-destructive: `prefer` only decides a conflict, and nothing of
 // `pseudonym`, `is_client`, `client` or consent ever changes. The result says what to write; the plan keeps one working
 // state per target, so two entries merged into one target see each other's changes.
-import type { EntityBirth, TransferImportDiff, TransferImportIssue } from '@seshatlas/core';
+import type {
+  EntityBirth,
+  EntityProperty,
+  TransferImportDiff,
+  TransferImportIssue,
+} from '@seshatlas/core';
 import { foldName } from '../mentions.js';
 import type { TransferEntity } from './zip-read.js';
 
@@ -32,6 +37,8 @@ export interface MergeState {
   summary: string;
   gender: 'female' | 'male' | 'other' | null;
   birth: EntityBirth | null;
+  /** MM.7.1: numbers only; merged key by key, so a value missing on either side never overrides. */
+  property: EntityProperty | null;
   privacy_class: 'private' | 'client' | 'public_figure';
   is_client: boolean;
   aliases: string[];
@@ -54,7 +61,10 @@ export interface MergeResult {
   next: MergeState;
   /** Columns of the entity row that change (the name included). */
   patch: Partial<
-    Pick<MergeState, 'name' | 'relationship' | 'summary' | 'gender' | 'birth' | 'privacy_class'>
+    Pick<
+      MergeState,
+      'name' | 'relationship' | 'summary' | 'gender' | 'birth' | 'property' | 'privacy_class'
+    >
   >;
   aliasesChanged: boolean;
   storyAdds: StoryState[];
@@ -86,6 +96,11 @@ const birthKey = (b: EntityBirth) => [
   b.reliability ?? null,
   b.location ?? null,
 ];
+const propertyText = (p: EntityProperty) =>
+  [
+    ...(p.facing_degrees === undefined ? [] : [`facing ${p.facing_degrees}`]),
+    ...(p.period === undefined ? [] : [`period ${p.period}`]),
+  ].join(', ');
 const sameTags = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((t, i) => t === b[i]);
 
@@ -148,6 +163,19 @@ export function mergeInto(state: MergeState, input: MergeInput): MergeResult {
     diff('birth', state.birth && birthText(state.birth), birthText(inc.birth));
   const birth = pick(state.birth, inc.birth, prefer, (b) => b === null);
   if (!sameBirth(birth, state.birth)) patch.birth = next.birth = birth;
+
+  // property (a target and an incoming entry of the same type, so both are `property` entries): each fact by the scalar rule
+  const sent = inc.property ?? {};
+  const held = state.property ?? {};
+  if (propertyText(sent) !== '' && propertyText(sent) !== propertyText(held))
+    diff('property', propertyText(held) || null, propertyText(sent));
+  const facing = pick(held.facing_degrees, sent.facing_degrees, prefer, (v) => v === undefined);
+  const period = pick(held.period, sent.period, prefer, (v) => v === undefined);
+  if (facing !== held.facing_degrees || period !== held.period)
+    patch.property = next.property = {
+      ...(facing === undefined ? {} : { facing_degrees: facing }),
+      ...(period === undefined ? {} : { period }),
+    };
 
   // The privacy class never moves from or to `client`, and a client's own class is never touched.
   if (

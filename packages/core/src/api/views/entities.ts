@@ -5,6 +5,7 @@ import { Timestamp } from '../../domain/common.js';
 import {
   EntityBirth,
   EntityConsent,
+  EntityProperty,
   EntityType,
   Gender,
   PrivacyClass,
@@ -55,6 +56,8 @@ export const EntityView = z.object({
   birth: EntityBirth.nullable(),
   /** The 农历 date of `birth` (entered, or computed from the solar date); both calendars are stored. */
   birth_lunar: LunarDateView.nullable(),
+  /** Facts of a `property` entity (SPEC 5.9); null when none. Optional only so older fixtures still compile; the server always sends it. */
+  property: EntityProperty.nullable().optional(),
   /** Outgoing links, in the order saved. */
   links: z.array(EntityLinkView),
   /**

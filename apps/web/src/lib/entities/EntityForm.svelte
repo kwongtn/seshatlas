@@ -97,6 +97,8 @@
     'birth/location/lat',
     'birth/location/lon',
     'birth/source',
+    'property/facing_degrees',
+    'property/period',
     'client',
     'client/contact',
     'client/preferred_language',
@@ -274,6 +276,34 @@
       error={err('gender')}
     />
   </section>
+
+  {#if draft.type === 'property'}
+    <section class="card" aria-labelledby="ef-property">
+      <h2 id="ef-property">{t('entities.form.property')}</h2>
+      <p class="meta lead">{t('entities.form.propertyLead')}</p>
+      <TextInput
+        type="number"
+        step="any"
+        inputmode="decimal"
+        label={t('entities.form.facing')}
+        optional
+        hint={t('entities.form.facingHint')}
+        bind:value={draft.facing}
+        error={err('property/facing_degrees')}
+      />
+      <Select
+        label={t('entities.form.period')}
+        optional
+        options={[
+          { value: '', label: t('entities.form.periodNone') },
+          ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((n) => ({ value: n, label: n })),
+        ]}
+        hint={t('entities.form.periodHint')}
+        bind:value={draft.period}
+        error={err('property/period')}
+      />
+    </section>
+  {/if}
 
   <section class="card" aria-labelledby="ef-birth">
     <h2 id="ef-birth">{t('entities.form.birth')}</h2>

@@ -335,10 +335,35 @@ describe('entity storage form: schemas/entity.v1.json vs Entity', () => {
     ['birth without time_known', { ...alex, birth: { datetime: alex.birth.datetime, tz: 'UTC' } }],
     ['story without date', { ...alex, stories: [{ id: alex.stories[0]?.id, text: 'x' }] }],
     ['link without relation', { ...alex, links: [{ entity_id: alex.id }] }],
+    ['facing of 360', { ...alex, type: 'property', property: { facing_degrees: 360 } }],
+    ['negative facing', { ...alex, type: 'property', property: { facing_degrees: -0.5 } }],
+    ['facing as text', { ...alex, type: 'property', property: { facing_degrees: '90' } }],
+    ['period 0', { ...alex, type: 'property', property: { period: 0 } }],
+    ['period 10', { ...alex, type: 'property', property: { period: 10 } }],
+    ['period 3.5', { ...alex, type: 'property', property: { period: 3.5 } }],
+    ['unknown key in property', { ...alex, type: 'property', property: { floor: 3 } }],
   ];
   it.each(invalid)('rejects in both: %s', (_name, value) => {
     expect(validateEntity(value)).toBe(false);
     expect(zodCodes(Entity, value)).not.toEqual([]);
+  });
+  // MM.7.1 (SPEC 5.9, A.10): `property` facts on a property entity.
+  it.each([
+    ['both facts', { facing_degrees: 123.456, period: 8 }],
+    ['the facing only', { facing_degrees: 0 }],
+    ['the period only', { period: 9 }],
+    ['the largest facing below 360', { facing_degrees: 359.999 }],
+    ['an empty object', {}],
+    ['null', null],
+  ])('accepts property facts in both: %s', (_name, property) => {
+    const value = { ...alex, type: 'property', property };
+    expect(validateEntity(value), JSON.stringify(validateEntity.errors)).toBe(true);
+    expect(zodCodes(Entity, value)).toEqual([]);
+  });
+  it('Zod is stricter: property facts on another type (PROPERTY_NOT_ALLOWED), which the schema leaves to the code', () => {
+    const value = { ...alex, property: { facing_degrees: 90 } };
+    expect(validateEntity(value), JSON.stringify(validateEntity.errors)).toBe(true);
+    expect(zodCodes(Entity, value)).toEqual(['PROPERTY_NOT_ALLOWED']);
   });
 });
 

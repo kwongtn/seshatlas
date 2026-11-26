@@ -52,6 +52,8 @@ export function entityFront(row: EntityRow, p: EntityParts, withStories = false)
     ...(row.client ? { client: row.client } : {}),
     gender: row.gender,
     birth: row.birth,
+    // MM.7.1: numbers only (a facing and a period); left out when there are none, so no existing file changes.
+    ...(row.property ? { property: row.property } : {}),
     ...(withStories
       ? {
           stories: p.stories

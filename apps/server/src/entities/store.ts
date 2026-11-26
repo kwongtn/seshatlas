@@ -180,6 +180,7 @@ export function entityView(db: Exec, row: EntityRow, key: Buffer | null): Entity
     gender: row.gender,
     birth: row.birth,
     birth_lunar: row.birth_lunar,
+    property: row.property,
     links: links.map((l) => ({ entity_id: l.target_id, relation: l.relation, note: l.note })),
     client: clientView(row, key),
     created_at: row.created_at,
@@ -392,9 +393,15 @@ export function chartInput(row: Pick<EntityRow, 'birth'>): ProviderInput | null 
   return { occurred_at: b.datetime, tz: b.tz, location: b.location ?? null };
 }
 
+/** `property` facts belong to type `property` (PROPERTY_NOT_ALLOWED), whichever write sets the type or the facts. */
+function checkProperty(type: EntityRow['type'], property: EntityRow['property']): void {
+  if (property && type !== 'property') throw new AppError('PROPERTY_NOT_ALLOWED');
+}
+
 export function createEntity(app: AppContext, userId: string, body: CreateBody): string {
   const id = newId();
   const now = userNow(app, userId);
+  checkProperty(body.type, body.property);
   const birth = body.birth ? storedBirth(body.birth) : null;
   const client = nextClient(null, body.client, body.is_client, false, app.config.fieldKey) ?? null;
   app.db.transaction((tx) => {
@@ -418,6 +425,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
         gender: body.gender,
         birth: birth?.birth ?? null,
         birth_lunar: birth?.lunar ?? null,
+        property: body.property,
         client,
         created_at: now,
         updated_at: now,
@@ -432,6 +440,8 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
 
 export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): void {
   const now = userNow(app, row.user_id);
+  // The facts after this write: a patch that leaves property alone still has to fit a new type.
+  checkProperty(body.type ?? row.type, body.property === undefined ? row.property : body.property);
   const birth = body.birth === undefined ? undefined : body.birth && storedBirth(body.birth);
   const client = nextClient(
     row.client,
@@ -464,6 +474,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
         ...(birth !== undefined
           ? { birth: birth?.birth ?? null, birth_lunar: birth?.lunar ?? null }
           : {}),
+        ...(body.property !== undefined ? { property: body.property } : {}),
         updated_at: now,
       })
       .where(eq(entities.id, row.id))

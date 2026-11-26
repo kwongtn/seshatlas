@@ -131,7 +131,7 @@ export const entityHandlers = {
 
   'PATCH /api/entities/:id': async ({ params, body }, req) => {
     patchEntity(req.app, liveRow(req, params.id), body);
-    if (body.birth !== undefined || body.gender !== undefined) {
+    if (body.birth !== undefined || body.gender !== undefined || body.property !== undefined) {
       // The in-memory charts of the old birth data are of no use now, and erasing a birth should erase them.
       clearChartCache();
       await refreshCharts(req, params.id);

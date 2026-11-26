@@ -698,6 +698,7 @@ describe('migration 0006 on a populated database', () => {
       'ALTER TABLE users DROP COLUMN last_login_ms', // 0014
       'ALTER TABLE users DROP COLUMN quota_bytes', // 0014
       'ALTER TABLE tombstones DROP COLUMN user_id', // 0014
+      'ALTER TABLE entities DROP COLUMN property', // 0016 (MM.7.1)
       // every record after 0005 (`when` of 0005_mcp_oauth in drizzle/meta/_journal.json): the migrator only looks at the
       // newest record, so each later migration needs its undo line above, and then they all run again
       'DELETE FROM __drizzle_migrations WHERE created_at > 1793524639829',
