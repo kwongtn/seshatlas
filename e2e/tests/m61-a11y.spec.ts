@@ -49,7 +49,7 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
     async (page) => {
       await page.goto('/settings#charts');
       await expect(page.locator('#charts')).toBeVisible();
-      await expect(page.locator('#charts fieldset.group:not(.bodies)')).toHaveCount(12); // the language, then 紫微, 八字 and western, then the Mesoamerican, Numerology, Gematria, Feng Shui, Vedic, Human Design, Hebrew and Western timing rows (MM, off until switched on)
+      await expect(page.locator('#charts fieldset.group:not(.bodies)')).toHaveCount(13); // the language, then 紫微, 八字 and western, then the Mesoamerican, KP, Numerology, Gematria, Feng Shui, Vedic, Human Design, Hebrew and Western timing rows (MM, off until switched on)
       await expect(page.locator('#charts select').first()).toBeVisible();
     },
   ],
@@ -58,8 +58,8 @@ const pages: [name: string, open: (page: Page, s: Seeded) => Promise<void>][] = 
     async (page) => {
       await page.goto('/settings/packs');
       await expect(page.locator('#methods')).toBeVisible();
-      // Five chart-data packs, since M7.7 the three built-in chart styles (default, print, high contrast), since MRE the one Reverse engineer pack (9, not 10: the soft pack was folded into the default) and, since MM, the Mesoamerican, Hebrew, Human Design, Vedic, Feng Shui, Numerology and Gematria packs (16).
-      await expect(page.locator('#methods li')).toHaveCount(16);
+      // Five chart-data packs, since M7.7 the three built-in chart styles (default, print, high contrast), since MRE the one Reverse engineer pack (9, not 10: the soft pack was folded into the default) and, since MM, the Mesoamerican, Hebrew, Human Design, Vedic, Feng Shui, Numerology, Gematria and KP packs (17).
+      await expect(page.locator('#methods li')).toHaveCount(17);
     },
   ],
   ['western tab, details', (page, s) => western(page, s.id, true)],

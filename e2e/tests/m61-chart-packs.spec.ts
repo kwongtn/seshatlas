@@ -68,6 +68,7 @@ test('Settings > Packs: the chart adapters are listed with their schools and pre
     'Hebrew date: month names, Omer pairings, the 72 names', // MM.3b: a built-in chart pack, off until switched on in Settings > Charts
     'Human Design: wheel, centres, channels and ordered rules (ids and numbers)', // MM.6: the same
     'I Ching',
+    'KP (Krishnamurti Paddhati): the 249-part table of sign, star, sub and sub-sub lords', // MM.5c: the same
     'Mesoamerican calendars: names and conventions', // MM.3a: the same
     'Numerology: letter tables, sets of master numbers and conventions (numbers only)', // MM.3c: the same
     'Reverse engineer: default questions', // MRE: its one built-in pack (events and techniques included), no "Use this one"
@@ -302,8 +303,8 @@ test.describe('a hostile chart-data pack', () => {
       );
       expect(JSON.stringify(installed)).not.toContain(folder.replace('-data-', '-'));
       await expect(methods(page).getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
-      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican, Hebrew, Human Design, Vedic, Feng Shui, Numerology and Gematria packs (MM).
-      await expect(methods(page).getByRole('listitem')).toHaveCount(15);
+      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican, Hebrew, Human Design, Vedic, Feng Shui, Numerology, Gematria and KP packs (MM).
+      await expect(methods(page).getByRole('listitem')).toHaveCount(16);
     });
   }
 });
