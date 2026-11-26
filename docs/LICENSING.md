@@ -226,6 +226,24 @@ the AGPLv3 section 13 combination as the path, and no lawyer was asked. The flig
 them; the pack says so in its notes. The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Feng Shui data sources of the built-in pack", and in
 `ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
 
+## Numerology and gematria packs: sources and licence status
+
+The built-in packs `numerology-default` and `gematria-default` (MM.3c) are hand-written data under `CC0-1.0`. They hold **letter values, sets of numbers, constants and the
+Hebrew letters with their values only**: the Pythagorean and Chaldean letter tables, the sets of master numbers, the karmic debt numbers, the pinnacle ages and the bridge pairs,
+and the 22 Hebrew letters with the values of five ciphers. **No meaning of any number or letter and no sentence of any book or web page is stored.** The owner decided on 2026-11-26
+(question 1, answer a, of `docs/handoffs/mm-3c-status.md`) to ship both tables as facts of a system with their sources noted. The reasoning (the statute, two cases and what no source read says in terms) and its limits are in sections 2.1 to 2.3 of that file; this is a plain-language reading, not legal advice.
+
+Public-domain sources (US, published before 1931): L. Dow Balliett, *The Philosophy of Numbers* (1908) and *The Day of Wisdom* (1917) for the Pythagorean grid and the published
+examples used as fixtures; Sepharial, *The Kabala of Numbers* (1911), a pointer only; the 1906 Jewish Encyclopedia article "Gematria" for the Hebrew values and the total of
+אליעזר. **The Chaldean table has no public-domain source read:** it is written from calculators that agree letter for letter (hamza1886/name-conversion-chaldean-numerology and
+gr8monk3ys/numerology, GPL-3.0, numbers only; LanderTome/numerologyCalculator, "Commons Clause" source-available, facts only) and from a web page, with a later impression of
+Cheiro (rights reserved, facts only) confirming part of it. amercans/pythagorean-numerology (MIT) supplies test vectors (values only; no code copied). The GPL values and the totals
+of three web sources of gematria were captured once in the evidence step and are not run in the tests. Pages of worldnumerology.com, almanac.com and professionalnumerology.com were
+read for the pinnacle, challenge, bridge and personal-year formulas (figures only); those formulas come from one lineage and the pack says so in its notes. The UNGEGN romanization
+report (no licence statement found) was read for a draft format that is not shipped, and Wikipedia and Wiktionary (CC BY-SA 4.0) as pointers only: **nothing from them is in either pack** (no Latin-to-Hebrew table is shipped). **No trademark register was searched:**
+the plain descriptive names of the numbers are used as labels, no brand name of a numerology service appears in any pack or string, and a search of the display names is still to do.
+The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Numerology and gematria data sources of the built-in packs", and in `ATTRIBUTION.md` beside each pack.
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

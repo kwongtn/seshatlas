@@ -402,6 +402,68 @@ The built-in pack `feng-shui-default` (`packages/packs/methods/feng-shui-default
 its own `id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources; a pack of your own that holds text of a
 book or of a web page is yours to license.
 
+## Numerology files
+
+The adapter `numerology` (SPEC section 12.15) is a calculation of numbers from a date of birth and from a spelling that the person types on the entry (`spellings.latin`;
+the entry's own name is never read): the life path and the birthday from the date, the expression, soul urge and personality from the letters of the spelling, the maturity
+number, the karmic debt numbers, the karmic lessons, the pinnacles and challenges and the bridge numbers. The arithmetic (the reduction with its stop at a master number, the
+sums, the vowel and consonant split, the two scopes of a debt, the two methods of the life path, the Y rule, the age rule of the pinnacles) is code; the letter values and the
+sets of numbers are the pack's. So a pack here is **not partial**: it needs all three files, and a school names one letter table, one set of master numbers and one set of
+bridge pairs. **Numbers and ids only.** The built-in pack holds no meaning of any number and no gloss: a render shows the tradition's names as names and the numbers beside
+them. A letter table is keyed by the 26 lower-case letters `a` to `z` (a key is an id, and an id cannot be upper case). The personal year, month and day are not in the pack
+or in the stored chart: the tab computes them in the browser from the birth month and day and a date the person types there (no default; nothing is stored or sent).
+
+| File | Top key | Entry |
+|---|---|---|
+| `letters.yaml` | `tables` | one table for each letter set: `range: { min, max }` (the lowest and highest value, whole numbers from 1 to 9), `vowels:` a list of letters from `a` to `z` that are always vowels (not `w`, and not `y`: the option `y_rule` adds it) and `values:` exactly the 26 letters `a` to `z`, each a whole number inside the range |
+| `numbers.yaml` | `tables` | four tables with these ids. `master-sets`: `sets:` rows `{ id, numbers, name }`, `numbers` a list (possibly empty) of whole numbers from 10 to 99 that a reduction stops at. `karmic-debt`: `numbers` (whole numbers from 10 to 99), `from` (the payload numbers it is checked on) and `scopes` (a list of the scopes the code knows). `pinnacles`: `first_ends_at`, `span` and `count: 4`. `bridge-sets`: `sets:` rows `{ id, pairs }`, each pair two different payload numbers |
+| `schools.yaml` | `schools`, `default` | each school: `letters` (a letter table id), `masters` (a master-set id), `y_rule`, `life_path_method`, `debt_scope`, `cycle_masters` (a master-set id) and `bridges` (a bridge-set id) |
+
+The payload numbers that a `from` list or a bridge pair may name are `life_path`, `birthday`, `expression`, `soul_urge`, `personality` and `maturity`. The code knows closed sets
+that a pack cannot extend: `y_rule` (`consonant`, the default, or `vowel`), `life_path_method` (`reduce-parts`, which reduces the day, the month and the year each and adds
+them, or `sum-digits`, which adds every digit of the date) and `debt_scope` (`compound`: the number's own total before the last reduction is one of the debt numbers; `any-step`:
+a total on the way to the single digit is one of them). A set of master numbers is a row of the pack, so the sets 11, 22 and 33, 11 and 22, and none are data; the two methods
+of the life path differ on 14.20 percent of the dates from 1900 to 2099, always where a master number survives on one side, which is why a person can pick them. Precedence is
+the usual one: a value the person set in Settings (`school`, `master_numbers`, `y_rule`, `life_path_method`) beats the school's, which beats the built-in default. A school also
+fixes the three conventions that are not options (`debt_scope`, `cycle_masters`, `bridges`).
+
+The built-in schools are `pythagorean` (the default: the Pythagorean table, the masters 11, 22 and 33, Y a consonant, the life path from the reduced parts, a debt counted from
+the compound, cycles of one digit, the bridges of the life path with the expression and of the soul urge with the personality) and `chaldean` (the Chaldean table, in which no
+letter is 9, with no master number kept; the other conventions as Pythagorean). Every `source` note says which table rests on a public-domain source and which does not, and
+that the pinnacle, challenge, bridge and personal-cycle formulas come from one lineage with no independent second source. A spelling is read by folding an accented letter to its
+base letter and ignoring spaces, hyphens, apostrophes and full stops; any other character (a letter with no base letter, a digit, another script) makes the name parts
+unavailable, and a part with no letter is unavailable, never 0. The chart needs no ephemeris and no place. **Not offered:** a meaning of any number, a love-match number, a number
+of the day, a name read word by word, a rule for Y by its position, a romanisation of a Chinese name, and the personal cycles in a stored text.
+
+The built-in pack `numerology-default` (`packages/packs/methods/numerology-default/`) is the common tables written out. **Do not edit it.** Copy the folder, give the copy its own
+`id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources and says what they do and do not settle; a pack of your
+own that holds text of a book or of a web page is yours to license.
+
+## Gematria files
+
+The adapter `gematria` (SPEC section 12.16) adds up the values of the letters of a Hebrew spelling that the person types on the entry (`spellings.hebrew`: the 22 letters, the
+five final forms and single spaces; points, accents and direction marks are removed when the entry is saved). It needs no date of birth. The sums and the substitution are code;
+the letters and the values of each cipher are the pack's. A pack here is **not partial**: it needs all three files. **Numbers and ids only.** The output is the total under each
+cipher, nothing else: no word with a matching value is listed, no meaning of a letter or a number is stored, and no spelling and no letter-by-letter value is stored in a chart
+or sent out of the app. Latin input (a table of Latin letters to Hebrew) is not offered. A letter is keyed by its id (`aleph`, `bet`, ..., `tav`) and the glyphs are values,
+because a map keyed by a Hebrew letter would fail the id pattern.
+
+| File | Top key | Entry |
+|---|---|---|
+| `letters.yaml` | `tables` | one table (the built-in one is `default`): `letters:` exactly 22 rows `{ id, glyph, final? }` in the order of the Unicode block U+05D0 to U+05EA, each with a different id; `final` (the form at the end of a word) is written on kaf, mem, nun, pe and tsadi only |
+| `ciphers.yaml` | `tables` | one table for each cipher, with a `kind`. `kind: values`: `values` (a whole number for each of the 22 letter ids) and `finals`, which is `base` (a final form takes the value of its base letter) or a map from a letter id that has a final form to the value of that form. `kind: substitute`: `pairs` (each letter id replaced by one letter id) and `then`, the id of a `values` cipher that reads the replaced letters |
+| `schools.yaml` | `schools`, `default` | each school: `letters` (a table id) and `ciphers` (the cipher ids in the order the render shows them) |
+
+The code folds a final form to its base letter before every cipher except one whose `finals` is a map (the cipher counts the form as typed, so a final form inside a word counts as
+typed), and it never stores or shows the word that a substitution makes. The built-in school is `default`, with five ciphers: `standard` (1 to 9, 10 to 90 and 100 to 400, adding to
+1,495), `with-finals` (a final form counts 500 to 900; one table says so and another page doubts it, which the `source` note states), `ordinal` (the place of the letter, 1 to 22),
+`small` (the standard value with its zeros removed, letter by letter) and `atbash` (the alphabet reversed: letter `i` is paired with letter 23 minus `i`, and the replaced word is read
+with `standard`). The running total (kidmi), the square (perati), the small value that reduces a whole total to one digit and the English and Greek ciphers are not offered.
+
+The built-in pack `gematria-default` (`packages/packs/methods/gematria-default/`) is the common tables written out. **Do not edit it.** Copy the folder, give the copy its own `id`,
+and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources; a pack of your own that holds text of a book or of a web page
+is yours to license.
+
 ## Western chart: lots, aspect patterns and parallels
 
 The built-in pack `western-astrology` (`adapter: western-astrology`, SPEC sections 12.4 and 12.8) already holds three files, `aspects.yaml`, `orbs.yaml` and
@@ -587,6 +649,19 @@ table when the pack is installed.
 A Feng Shui pack is refused for a missing file or table, an id that is not a plain id, a reserved key, more than 60 tables or 200,000 values, a mountain whose palace
 the pack lacks, spans that overlap or leave a gap, a mansion row that is not a permutation of the eight compass points, a Kua number twice, a school that names a table the
 pack lacks, a `year_boundary` outside its two choices, and a name or note that is not one plain line. The loader checks every table when the pack is installed.
+
+A numerology pack is refused for a missing file or table (`numbers.yaml` has four), an id that is not a plain id (a letter key in upper case is one), a reserved key, more than 60
+tables or 200,000 values, a letter table whose `values` are not exactly the 26 letters `a` to `z` with whole numbers inside its `range`, a `range` outside 1 to 9 or with `min` above
+`max`, a `vowels` list that is empty, repeats a letter or holds `w`, `y` or a character that is not a letter, a master number or a debt number outside 10 to 99 (or repeated), a
+debt `from` that names a number the payload lacks, a scope the code does not know, `pinnacles` whose `count` is not 4, a bridge pair that joins a number to itself or names one the
+payload lacks, a school that names a letter table, a set of master numbers or a set of bridge pairs the pack lacks, a `y_rule`, `life_path_method` or `debt_scope` outside its
+choices (or a `debt_scope` that the table `karmic-debt` does not list), and a name or note that is not one plain line. A gematria pack is refused for a missing file or table, a letter
+table that is not the 22 Hebrew letters in the order of the block with different ids (or that writes a final form on a letter other than kaf, mem, nun, pe and tsadi), a cipher whose
+`kind` is not `values` or `substitute`, a values cipher that has a value that is not a whole number from 0 to 99,999, a values cipher that a school lists and that lacks a letter id, holds another key or gives a final
+value to a letter that has no final form, a substitution that a school lists and whose `pairs` do not replace each of the 22 letter ids by one of them, a substitution whose `then` is not a `values` cipher of the same file
+(so a substitution that leads back to itself, or to another substitution, is refused), a school that names a letter table or a cipher the pack lacks, a reserved key, more than 60
+tables or 200,000 values, and a name or note that is not one plain line. The loader checks every table when the pack is installed. A pack here cannot add a rule of arithmetic: the
+reduction, the sums, the scopes, the folding of a final form and the substitution are code.
 
 A Western pack's block files are refused for a lot operand that is not a body of the pack or a lot listed earlier, a lot given the id of a body, a lot set that
 names a lot the pack lacks (or two defaults), a sect rule the code cannot decide, a pattern edge that names an aspect the pack lacks or joins a slot it does not

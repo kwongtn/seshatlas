@@ -221,3 +221,29 @@ Not libraries (except where a row says so): no code or text of these works ships
 Open: no classical or textbook statement of the flight-direction rule, the star-5 rule, the polarity of each mountain or the degree spans was found (the Flying Stars rest on
 one book reproduced exactly, 216 of 216 charts); the replacement star (替卦) has no table in any readable source and is not built; the third group of the monthly star rule
 rests on the library and the pattern. Not used: any commercial astrology API, SDK or site, and any text, title, picture or terms of a school or a book of the tradition.
+
+## Numerology and gematria data sources of the built-in packs `numerology-default` and `gematria-default` (MM.3c, 2026-11-26)
+
+Not libraries: no code or text of these works ships. The packs `packages/packs/methods/numerology-default/` and `gematria-default/` (licence `CC0-1.0`, hand-written) hold
+**letter values, sets of numbers, constants, the Hebrew letters and the values of five ciphers only**, each table cited in its `source` note, and the `ATTRIBUTION.md` beside each
+pack lists the same works. The evidence step is `docs/handoffs/mm-3c-status.md` (sections 2, 3, 8 and 14). The licence column is a plain-language reading, not legal advice.
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| L. Dow Balliett, *The Philosophy of Numbers* (1908), *The Day of Wisdom* (1917) | the Pythagorean grid; the published examples of the tests (a birth number, the sums of four names and four colour words) | US public domain (published before 1931) | numbers |
+| Sepharial, *The Kabala of Numbers* (1911) | pointer only (its Latin letter table is the next evidence for a Latin input to gematria) | US public domain | nothing |
+| Jewish Encyclopedia (1906), "Gematria" | the Hebrew letter values; the total of אליעזר used as a published fixture | US public domain text (the site footer is the website's own line) | numbers |
+| amercans/pythagorean-numerology | the test vectors of the reductions, the life path of four dates, two name totals, three debt cases and one personal year (values only) | MIT, (c) 2026 Ahmet Mercan; no code copied | numbers |
+| gr8monk3ys/numerology | the Chaldean values, the pinnacle and challenge formulas, three name vectors | GPL-3.0; numbers only; **captured in the evidence step, not run in the tests** | numbers |
+| hamza1886/name-conversion-chaldean-numerology | the Chaldean letter map | GPL-3.0; numbers only | numbers |
+| LanderTome/numerologyCalculator | the tables and the Y rule as summarised | "Commons Clause", source-available, not an open-source licence; facts only, no code | numbers |
+| torahcalc.com, `/info/gematria` | per-letter values (the final values, the ordinal, the Atbash pairs) | a copyright footer over the page's presentation; values used as facts, no table text copied | numbers |
+| Cheiro, *Cheiro's Book of Numbers* (a later impression, not the 1926 first edition) | the N to X column and example lines of the Chaldean table; the compound and the root | rights reserved; facts only | numbers |
+| worldnumerology.com, almanac.com, professionalnumerology.com | the pinnacle ages and the challenge, bridge and personal-year formulas | content sites, read through a fetch tool; figures only | numbers |
+| Chabad.org articles, a Sefaria source sheet, Jewish Virtual Library | published totals of words, compared once with the arithmetic | not read for a licence; captured only, not run in the tests | nothing |
+| UNGEGN report on romanization systems (copy on arhiiv.eki.ee) | the Hebrew-to-Latin rows of a draft transliteration format that is **not shipped** | no licence statement found | nothing |
+| Wikipedia, Wiktionary | pointers only | CC BY-SA 4.0 (share-alike); **no text in any pack** | nothing |
+
+Open: the Chaldean table has no public-domain source read (three calculators and a web page agree letter for letter, and they are not wholly independent); the 1926 first edition of
+Cheiro was not located; the renewal of a 1931 book (Florence Campbell) was not checked and nothing from it is used; no trademark register was searched; outside the US nothing was
+checked. Not used: any commercial astrology or numerology API, SDK or site, any text, title or terms of a book of the tradition, and any meaning of a number or a letter.
