@@ -28,6 +28,9 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | **R-4a** | E3 (a section for `western-timing`), E4 (`rulerships.yaml` and `year-lengths.yaml` in the existing Western pack); names the new codes `TARGET_REQUIRED` and `RETURN_NOT_FOUND` | **drafted 2026-11-24, below** | MM.4a |
 | **R-6** | E3 (a section 12.12 for `human-design`), E4 (its pack files and schools in 12.8); no E2 (`requires: ['birth']` exists), no new code | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`); the licence stop was answered: ids and numbers only | MM.6 |
 | **R-5a** | E3 (a section 12.13 for `vedic`), E4 (its pack files and schools in 12.8); no E2 (`requires: ['birth']` exists), no new code | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`), after R-6; both licence stops answered: ship with sources noted | MM.5a |
+| **R-5d** | E3a (12.13: the `ashtakavarga` and `rule_held` blocks, their four options and fixtures), E3b (12.13: the rule read at the as-of instant, **strikable alone**), E4 (the 12.8 bullet: the optional `ashtakavarga.yaml` and `rules.yaml` of `vedic-default`, the pack stays 1.0.0 and its hash stays that of the seven old files); no E2, no new code; one new payload reason, `not_in_pack` | **drafted 2026-11-26, below** (evidence step `mm-5d-status.md`); the stops are its questions 1, 13 and 15 | MM.5d |
+| **R-5c** | E3 (a new section 12.17 for `kp`), E4 (its pack files and schools in 12.8); no E2 (`requires: ['birth']` exists), no new code; **ruling planets are not built** (a departure from contract 6.6, owner question 1) | **drafted 2026-11-26, below** | MM.5c |
+| **R-5b** | E3 (12.13: the divisional-charts block, `vargas`, with its options, the closed vocabulary of rules, the payload, the render, the egress and the fixtures), E4 (the 12.8 bullet: the optional `vargas.yaml` of `vedic-default`, the pack stays 1.0.0 and its hash stays that of the seven old files); no E2, no new code; one new payload reason, `not_in_pack` (shared with R-5d) | **drafted 2026-11-26, below** (evidence step `mm-5b-status.md`); the stop is its question 1 | MM.5b |
 | R-5b, R-5c, R-5d, R-5f | E3 (one amendment of 12.13 and, for `kp`, a section of its own, per sub-slice that adds options), E4, E2 only if `requires` needs a value | after their evidence steps | MM.5b to MM.5d, MM.5f |
 | **R-3c** | E2 (`requires` gains `'spelling'`), E3a and E3b (sections 12.15 for `numerology` and 12.16 for `gematria`), E4a and E4b (their pack files and schools in 12.8), **E5a (the `spellings` row of the 5.9 entity table), E5b (Appendix A.10 `spellings`)**, **E6a, E6b, E6c (the 10.5 name-derived rule)**; new codes `SPELLING_REQUIRED` and `SPELLING_UNSUPPORTED` (provider) and, at save, `SPELLING_INVALID` | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`), with `corepack pnpm schemas:sync` in the same step; the personal year, month and day are entered in a browser panel | MM.3c |
 | **R-7** | E2 (`requires` gains `'property'`), E3 (a section 12.14 for `feng-shui`), E4 (its pack files and schools in 12.8), **E5a (the `property` row of the 5.9 entity table), E5b (Appendix A.10 `property`)**; new codes `FACING_REQUIRED` and `PERIOD_REQUIRED` (provider) and, at save, `FACING_INVALID`, `PERIOD_INVALID` and `PROPERTY_NOT_ALLOWED` | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`), with `corepack pnpm schemas:sync` in the same step; the target date of the annual stars is a Settings field `charts.feng_shui.target` | MM.7 |
@@ -1329,3 +1332,300 @@ R-3c anchors on lines that R-7 inserts (and on the `requires` line that R-7's E2
 "Round R-3c of docs/handoffs/mm-spec-proposal.md: E2, E3a, E3b, E4a, E4b, E5a, E5b, E6a, E6b, E6c, applied exactly as drafted."
 
 Applying E5b must be followed, in the same step, by `corepack pnpm schemas:sync` and a commit of `schemas/entity.v1.json` together with the SPEC edit (and the line in `docs/handoffs/spec-edit-log.md`), or `corepack pnpm check` is red.
+
+## Round R-5d
+
+Status: proposal for the owner, drafted 2026-11-26 from `docs/handoffs/mm-5d-status.md` (the MM.5d evidence step). **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched.
+**Apply it after R-5a** (applied 2026-11-26): E3a is inserted after the line of 12.13 that starts ``- Schools: `default` (Vimshottari``, E3b after the last bullet of E3a, and E4 after the Vedic bullet of 12.8 that R-5a added. R-5d needs no other round (it does not touch the `kp` section, R-5b's divisional charts or R-5f's pictures) and no earlier edit is replaced: the amendments are new bullets, so the old text of 12.13 and 12.8 stays byte-identical, as R-4b did for 12.4. If another round also inserts after one of these anchors, the later edit is read first, and the order of the new bullets is not binding.
+**E3b holds everything about the rule that reads a second instant and can be struck alone.** The SPEC text of E3a and E4 stands without it: E3a does not mention the `instant` field of a rule and E4 does not name the as-of rule. The pack and the build follow the strike (`mm-5d-status.md` 6.3): both `saturn-moon-*` tables leave `rules.yaml` and the three sets, and the parser drops `instant`.
+**Three stops of the status file are answered before this round is authorised:** question 1 (the licence of the 64 lists), question 13 (whether the tradition's names for the placements may ever be shown; the text is drafted on the answer "never") and question 15 (what the block shows for a rule that did not hold; the text is drafted on the answer "no entry"). The text is drafted on the recommended answers; a claim is made only where the status file marks a source CONFIRMED, and a choice that is not a convention is named as the pack's.
+
+| Edit | Where | What |
+|---|---|---|
+| E3a | SPEC 12.13, after the "Schools" bullet | The two blocks, the four options, the Ashtakavarga tables of points, the rule-held lines (the Mars placement and the arc of the nodes), the render and the variables, the egress, the fixtures |
+| E3b | SPEC 12.13, after E3a | The rule read at the as-of instant (Saturn from the natal Moon). **Strikable alone** |
+| E4 | SPEC 12.8 | A bullet after the Vedic bullet: the two optional files of `vedic-default`, its version and its hash |
+| E2 | SPEC 12.1 | None: `requires: ['birth']` already exists |
+| E8 | SPEC 6.6 | None: `vedic` is already in the planned adapters list and no pack folder is added |
+
+**New codes: none.** Every error is an existing code (`mm-5d-status.md` 8.1). One reason string inside a block is new, `not_in_pack`; `ephemeris_not_loaded` already exists in the Western payload.
+
+### Owner questions that change this text
+
+The numbers are those of `docs/handoffs/mm-5d-status.md` section 11. The text below is drafted on the recommended answer.
+
+| Q | Question | Edit and what changes if the answer differs |
+|---|---|---|
+| 1 | Licence of the 64 lists (contract 2.3 stop) | (b) or (c) strikes the Ashtakavarga bullet of E3a, the fixtures sentence about the tables, and the `ashtakavarga.yaml` words of E4 |
+| 2 | The default table | E4 (`default`) and nothing in E3a: the text says "the pack's default" |
+| 3 | The two Mars cells | none in the SPEC: a note of the pack |
+| 4 | The word for the mark | E3a Ashtakavarga bullet ("points"): (b) or (c) names "bindu" |
+| 5 | The Lagna | E3a Ashtakavarga bullet ("given beside them and are not added"): (b) adds an option and a sentence, (c) removes the Ascendant's counts |
+| 6 | No place | E3a Ashtakavarga bullet (place-derived): (b) removes the clause and adds a seven-source table |
+| 7 | What the table shows | E3a Ashtakavarga bullet ("no total of a table ..."): (b) removes the clause |
+| 8 | Reductions, pindas, the prastara | E3a Ashtakavarga bullet (the last clause): (b) adds a section |
+| 9 | The Mars house set | none in the SPEC (the sets are rows of the pack); the example line names a rule id |
+| 10 | The references of Mars | E3a rule-held bullet ("the Ascendant, the Moon or Venus"): (b) names the Ascendant only |
+| 11 | The arc of the nodes | E3a rule-held bullet (`all-in-arc`): (b) removes the kind and its clause |
+| 12 | Saturn from the Moon | E3b: (b) strikes it |
+| 13 | The tradition's names (contract 2.3 stop) | E3a rule-held bullet ("the pack holds none"): (b) adds the optional file, (c) names the placements |
+| 14 | Exceptions and cancellations | E3a rule-held bullet (the last sentence): (b) adds geometry lines and rounds |
+| 15 | A rule that did not hold | E3a rule-held bullet ("gives no entry"): (b) adds a clause |
+| 16 | The line | E3a rule-held bullet (the example): (b) shortens it |
+| 17 | The pack version and hash | E4 (the clause on the version and the hash): (b) bumps the version and strikes the byte-identity clause of E3a: a **contract 2.3 stop** |
+| 18 | Options or schools | E3a (the two id options) and E4 (`schools.yaml` is not edited): (b) edits `schools.yaml` |
+| 20 | The option names | E3a, E3b and E4 |
+
+### Drafting choices (no numbered question; the owner may strike any)
+
+1. **Amendment by new bullets.** No sentence of 12.13 or of 12.8 is edited, because other rounds of the same milestone amend the same section (a stacked replacement fails when its old string was already replaced).
+2. **No new section and no new chart id.** The blocks belong to 12.13, as MM.4b's belong to 12.4.
+3. **Option names** `ashtakavarga`, `rule_held`, `ashtakavarga_table` and `rule_set` are proposals. A key the person has not set is not passed to the provider (12.8, "Choices"); the two ids are rows of the pack's new files.
+4. **Variants as rows of the new files chosen by an option, not as schools.** A school is a row of `schools.yaml`, which is hashed with the six other old files; editing it would change `pack.hash`, the payload and the cache key of every Vedic chart. ADR-0121 chose `lot_set` and `sect_rule` for the same reason.
+5. **The pack stays 1.0.0 and its hash stays that of the seven old files** (status 8.3). This is a build requirement stated in E4, not a new rule of the provider. One existing assertion changes by design: `packages/packs/vedic-pack.test.ts` (line 69) lists the pack's data files and its folder as "seven data files and nothing else" and gains the two new names, as the pack-folder count does when a pack is added (contract 5.9 point 8 is read as allowing that one list; status question 17).
+6. **"Points", not "bindu"** (status 3.4 and question 4): two translations of the BPHS use the word for opposite marks.
+7. **The Ashtakavarga block is place-derived** (the Ascendant is a source of every table); **`rule_held` is gated by reference**, not by block (status 8.5).
+8. **A rule that did not hold has no entry, the block counts nothing and shows no row total** (status questions 7 and 15).
+9. **The tradition's names are not in the pack** (question 13). The SPEC text says "the pack holds none" and names none.
+10. **"Counted by signs" in the example line**: the Houses row of the tab can give another number under `house_system: equal` (status question 16).
+11. **The key order**: `ashtakavarga` then `rule_held`, after `panchang` and before `library`; `approximate_time` and `labels` keep their places.
+12. **The provider version stays 1.** With both options off the output is the 5a output byte for byte; a block is an option and not a new output of the old call, as 12.4's block options leave the version.
+13. **The sets and the references are the pack's.** The SPEC names the two kinds of rule the code knows, the three references and the four option names, and no table id except in the example line.
+
+### E3a. SPEC 12.13: the Ashtakavarga and rule-held blocks
+
+**Where:** 12.13, directly after the line that starts ``- Schools: `default` (Vimshottari``.
+
+**Insert** (six new bullet lines):
+
+````text
+- Ashtakavarga and rule-held blocks (milestone MM, §16): two boolean options of the Vedic group, `ashtakavarga` and `rule_held`, each **off unless the person sets it** (a key the person has not set is not passed to the provider, §12.8; `null` clears it). Each block is a new key of the payload, present only while its option is on, and is `{ status: 'ok', ... }` or `{ status: 'unavailable', reason }`, the reason being `location_required`, `place_withheld` (§10.5), `not_in_pack` (the active pack of the adapter has no file for the block) or `ephemeris_not_loaded`; a block never throws a code that fails the chart and never guesses. The keys `ashtakavarga` and `rule_held`, in that order, sit after `panchang` and before `library`. With both options off the payload and the Markdown are byte-identical to what this section gave before, and the provider version, the pack version, the pack hash and the cache key do not change; a block's option, its table or set id and the hash of its file enter the cache key only while it is on. A count or a placement is named and nothing says what it means (P2).
+- Ashtakavarga (milestone MM): tables of points by sign. For each of eight targets, the seven grahas from the Sun to Saturn and the Ascendant, the pack's table lists, for each of eight sources (the same eight), the houses that give a point, counted inclusively from the sign of the source (house 1 is the source's own sign): a source in the sign `s` gives one point to the sign `(s + h - 1) mod 12` for each listed house `h`. The block gives, for each target, twelve counts of points, Mesha first, and for each sign the sum of the counts of the seven grahas (the Ascendant's counts are given beside them and are not added). The signs are the whole signs of the chosen ayanamsa; the options `node` and `house_system` do not change them. The Ascendant is a source of every table, so the block is place-derived: without a place it is `unavailable` with `location_required`, and with the place withheld (§10.5) with `place_withheld`, and nothing is computed from the place. Option `ashtakavarga_table`: the id of a table of the pack's `ashtakavarga.yaml` (the pack's default if unset; an id the pack lacks is `OPTION_INVALID`). The block gives no total of a table, no total of all, no mark on a sign and no threshold; the reductions and the pindas that the tradition derives from the counts are not part of this version.
+- Rule held (milestone MM): the placements that a rule of the pack asks about, given as geometry and nothing more. A rule is of one of two kinds, and the code knows only these two: `house-from` (a graha counted from the sign of each of the rule's references, the Ascendant, the Moon or Venus, by whole signs and inclusively; the rule held for a reference when that house is one of the rule's houses) and `all-in-arc` (every graha from the Sun to Saturn lies in the seven signs counted inclusively from the sign of Rahu, or in the seven signs counted from the sign of Ketu, whole signs and not degrees; the nodes follow the option `node`). A rule that held gives one entry, with the rule, the graha, the reference and the house, or the node of the arc; a rule that did not hold gives no entry and nothing is counted: no number of rules held, no severity, no remedy, no verdict, and no name that a tradition gives the placement (the pack holds none). The block lists the ids of the rules it searched, in the order of the pack's set, and each reference that could not be searched with its reason: the Ascendant needs the place (`location_required`, or `place_withheld` under §10.5), while the Moon, Venus and the arc are searched whatever the place gate says. Option `rule_set`: the id of a set of the pack's `rules.yaml` (the pack's default if unset; an id the pack lacks is `OPTION_INVALID`). A line of the render reads, for example, `Mars is in house 7 from the Ascendant, counted by signs (pack vedic-default@1.0.0, rule mars-with-2, source: PyJHora, vedic-astrology-toolkit; read 2026-11-26)`, the rule's own `cite` being the source shown. The conditions that the sources add to cancel a placement are not part of this version.
+- Renderer of the blocks (milestone MM): two Markdown sections after `panchang`, `Ashtakavarga` and `Rule held`, each present only while its option is on and ahead of the footer, and the prompt variables `{{vedic.ashtakavarga}}` and `{{vedic.rule_held}}` (missing, with the reason `block_off`, while the option is off). The table of points holds each count in its own cell, an instant is written only in its `T` form, and no two numbers of a line are separated by a space alone, so that the redactor does not read a run of digits as a telephone number (§10.5).
+- Egress of the blocks (§10.5): they live inside the Vedic payload and add no site; they pass the chart gate with the chart and leave only through it. `ashtakavarga` is place-derived and passes the place gate as well; of `rule_held` only the entries for the Ascendant do, so that when the place may not leave they are reported as not searched and the entries for the Moon, Venus and the arc stay.
+- Ashtakavarga and rule-held fixtures (milestone MM): three worked examples of a published book, with the signs of the seven grahas and of the Ascendant as the test file of an open-source calculator transcribes them, give for the pack's default table the printed rows of twelve counts and the printed twelve sums of the seven; the tests match them as a test vector (the book was not read) and not as a published value. The row of each target adds to a number that the table fixes (48, 49, 39, 54, 56, 52 and 39 for the seven grahas, 49 for the Ascendant) and the twelve sums add to 337; the tests assert both for every chart. Every other fixture (the counts of a chart on the Swiss backend, and the houses of Mars and the arcs, worked by hand with the steps written out in the test) is computed and is not a published value; the tests say so.
+````
+
+### E3b. SPEC 12.13: the rule read at the as-of instant (strike this edit alone if the owner rules it out)
+
+**Where:** 12.13, directly after the line that starts `- Ashtakavarga and rule-held fixtures (milestone MM):` (the last bullet of E3a).
+
+**Insert** (one new bullet line):
+
+````text
+- Rule held, a placement at the as-of instant (milestone MM): a `house-from` rule may carry `instant: as-of`. Its graha is then read at the as-of instant of §12.4, the instant that `running` is read at, and not at birth, and its reference is the natal Moon. The bullet "Input" above names `running` as the one block that reads the as-of instant; a rule of this kind is a second. The built-in pack declares one such rule, Saturn counted from the sign of the natal Moon in the houses 12, 1 and 2, and a second with the houses 4 and 8 added. Only the house at that instant is given: no date of entry or exit and no earlier or later span. The entry names the as-of instant in its `T` form. The rule reads no place and passes the chart gate with the chart; if the body cannot be computed at that instant the rule is not searched, with `ephemeris_not_loaded`. The cache key already holds the as-of instant. The sign of Saturn at a fixed instant is computed on the Swiss backend and is not a published value; the test says so.
+````
+
+### E4. SPEC 12.8: the pack files of the Ashtakavarga and rule-held blocks
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: Vedic (§12.13).**` (the Vedic pack bullet, added by R-5a).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: Ashtakavarga and rule held (§12.13).** No new pack and no new adapter: the built-in method pack `vedic-default` gains two files, which are optional, and keeps its version 1.0.0; its recorded hash stays the hash of the seven files listed above and the two new files are not part of it, so a chart with both block options off keeps its payload, its Markdown and its cache key, and a block's file enters the key only while its option is on. `schools.yaml` is not edited: the variants are rows of the new files, chosen by the options `ashtakavarga_table` and `rule_set`. `ashtakavarga.yaml`: the `tables` (a table of 64 rows, each a target, a source and the houses that give a point, with `totals`, the sum of the houses of each target; or a table that names a `base` and lists only the rows that replace the base's) and `default`. `rules.yaml`: the `tables` (one rule each: its kind, graha, references or arcs, houses, a short `cite` and a `source` note), the `sets` (lists of rules, in the order they are searched) and `default`. Names and numbers only: no table names a tradition's pattern, and every table has a `source` note. The loader refuses, as `CHART_DATA_INVALID`, a row sum that differs from `totals`, a house outside 1 to 12 or listed twice, a row repeated or missing, a `base` that does not exist or itself names a base, a rule of a kind it does not know, a reference or graha that the pack does not know, a set that names a rule the pack lacks, and a `default` that names a table the file lacks; it checks both files when the pack is installed, and a chart reads them only while the options are on.
+````
+
+### Validated on a copy
+
+On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-5d` applied E3a, E3b and E4 of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (a venv with pyyaml and jsonschema; `MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in `mm-status.md`; every earlier round listed in `MM_ROUNDS_APPLIED`, since all are applied; the script gained `'R-5d'` after `'R-5a'` in `ORDER` and the three anchors of this round in `SPEC`). The edits are parsed out of this file, so what was checked is what the owner reads. The originals were not touched (this step changed no line of SPEC.md, README.md or `schemas/`).
+- Each anchor matched exactly one line at the moment it was applied (the Schools line of the current 12.13; the fixtures line that E3a creates; the Vedic bullet of 12.8) and again on the finished copy; each inserted text occurs once. In the copy the six bullets of E3a stand after the Schools bullet of 12.13 and before its Payload bullet, the E3b bullet follows the fixtures bullet of E3a, and the E4 bullet stands between the Vedic and the Feng Shui bullets of 12.8.
+- Diff against the current SPEC.md: 8 lines added (six, one and one) and none changed or removed. README.md is unchanged.
+- **Strike test:** the same run with E3b left out (`SKIP=R-5d:E3b`, copy `cum-r5d-skip/`) applies cleanly, adds 7 lines instead of 8, and the copy has no `instant: as-of` and no mention of an as-of rule of this round. Both copies pass the validator.
+- `python -I validate_spec_blocks.py`: the untouched copy and the cumulative copy both exit 0 with `problems: 0`, with the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown) and the same typed documents. The English P2 word list of the script: 0 hits in the text of this round. A second scan of the copy for the tradition's names for the three placements (and for the word `dosha`) found none.
+- Not run: `schemas:check` (no Appendix A text is touched).
+
+### Authorisation
+
+R-5d anchors on lines that R-5a created in 12.13 and 12.8 (R-5a is applied). After the owner answers the stops of `mm-5d-status.md` (questions 1, 13 and 15), the owner can paste:
+
+"Round R-5d of docs/handoffs/mm-spec-proposal.md: E3a, E3b, E4, applied exactly as drafted."
+
+or, to leave the rule read at the as-of instant out until it is decided:
+
+"Round R-5d of docs/handoffs/mm-spec-proposal.md: E3a, E4, applied exactly as drafted."
+
+## Round R-5c
+
+Status: proposal for the owner, drafted 2026-11-26 from `docs/handoffs/mm-5c-status.md` (the MM.5c evidence step). **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched.
+**Every round it follows is applied** (R-0, R-3a, R-3b, R-4a, R-4b, R-6, R-5a, R-7 and R-3c, with their amendments), so R-5c needs no other round first: E3 is inserted after the last line of section 12.16, the section that R-3c adds (the line that starts `- **Gematria fixtures.**`), and E4 after the bullet that R-3c adds to 12.8 (the line that starts `- **MM chart-data packs: gematria (§12.16).**`); the section is numbered 12.17. R-5b, R-5d and R-5f amend 12.13 and its pack bullet and anchor on other lines, so they do not collide with it. If the owner strikes R-3c the two anchors move (to `- **Feng Shui fixtures.**` and `- **MM chart-data packs: Feng Shui (§12.14).**`) and the section is numbered 12.15.
+**Two stops of the status file are answered before this round is authorised:** question 1 (ruling planets, significators and anything that ranks are **not built**: a departure from contract 6.6, no source read confirms the list or the Rahu and Ketu rule) and question 2 (the ayanamsa is Swiss mode 5 only; mode 45 needs an interface change). The text is drafted on their recommended answers and on the recommended answers of the other questions.
+
+| Edit | Where | What |
+|---|---|---|
+| E3 | SPEC 12, after 12.16 | A new section 12.17 for `kp` |
+| E4 | SPEC 12.8 | A bullet after the last MM pack bullet (gematria): the files and schools of `kp-default` |
+| E2 | SPEC 12.1 | None: `requires: ['birth']` already exists |
+| E8 | SPEC 6.6 | None: `kp` is already in the planned adapters list, which says each is added when it ships |
+
+**New codes: none.** Every error of the section is an existing code (`mm-5c-status.md` 8.1); the part-level reasons of the cusps (`location_required`, `place_withheld`) already exist in 12.4 and 12.13.
+
+### Owner questions that change this text
+
+The numbers are those of `docs/handoffs/mm-5c-status.md` section 11. The text below is drafted on the recommended answer.
+
+| Q | Question | Edit and what changes if the answer differs |
+|---|---|---|
+| 1 | Ruling planets, significators | E3 output bullet (the "Not built" sentence); (b) adds an on-demand view, its egress bullet and a round of its own |
+| 2 | The ayanamsa | E3 options and positions bullets; (b) adds an option or school and an interface change (a seventh mode of `AYANAMSAS`), (c) adds the `ayanamsa` option |
+| 3 | The node | E3 options bullet (`node`, default `true`) |
+| 4 | Houses and the polar fallback | E3 positions bullet; (b) replaces the fallback by a refusal and a new code, (c) adds a `house_system` option |
+| 5 | The sub-sub level and the arithmetic of a boundary | E3 options, table and lookup bullets (`sub_sub`, the thirds of an arcsecond, the rounding) |
+| 6 | What a row carries | E3 payload bullet (no row number, no house of a planet, no retrograde flag) |
+| 7 | The pack and its licence | E4; (b) holds E3 and E4 until a KP text is read |
+| 8 | The tab's label | none (the SPEC names the provider `kp`) |
+| 9 | A glossary, an (i) button | none |
+| 10 | The round | the authorisation sentence below |
+
+### Drafting choices (no numbered question; the owner may strike any)
+
+1. The section is numbered **12.17** and goes after 12.16, although it belongs beside 12.13: renumbering applied sections would change applied text. The 12.8 pack text is a **new** bullet after the last MM pack bullet, so no earlier bullet is edited.
+2. Prompt variables are named by payload key (`{{kp.planets}}`, `{{kp.cusps}}`, `{{kp.footer}}`): the contract (5.1) fixes "one per payload section plus `footer`", and `library`, `options`, `pack`, `approximate_time` and `labels` have no section of their own; the template parser accepts the prefix `kp`.
+3. `library` is a record of library name to version (the ephemeris backend), as 12.13 words it.
+4. `approximate_time` is in the payload list from the start (the Vedic build had to add it to the list of 12.13) and `labels` is last, as R-3a2 and R-3b2 amend 12.9 and 12.10 afterwards.
+5. The option `sub_sub` is a proposal (status question 5); the contract names the sub-sub lord, so it is on by default.
+6. There is **one school**: no source read gives a second table, so none is invented.
+7. The section states the arithmetic of the lookup (thirds of an arcsecond, rounding to a millionth of a third, a boundary belongs to the later part) because a test pins it; it states no rule about what a lord means.
+8. The section does not say that Placidus, the mean node or the Krishnamurti ayanamsa is the KP convention: they are the provider's choices (the status file marks each as not confirmed against a KP primary text).
+9. An `approximate` time is computed and flagged, as 12.4, 12.12 and 12.13 do; a date-only birth is `BIRTH_TIME_UNKNOWN`. The span 1000 to 3000 applies to the birth.
+
+### E3. SPEC section 12: the KP provider
+
+**Where:** section 12, directly after the line that starts `- **Gematria fixtures.**` (the last bullet of 12.16, added by R-3c; the blank line and the `---` after it stay).
+
+**Insert** (a blank line, then this section):
+
+````text
+### 12.17 KP provider (`kp`, v1)
+
+- Output: the lords of the points of an entity's birth chart in the system of K. S. Krishnamurti (KP). For nine bodies (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu) and, when a place gives them, for the twelve house cusps: the longitude in the sidereal zodiac, the sign (the rashi of 30 degrees) with the degree in it, the nakshatra, and four lords found in the pack's table of 249 parts: the lord of the sign, the lord of the nakshatra (the star lord), the lord of the part of the nakshatra (the sub lord) and the lord of the part of that part (the sub-sub lord). Names and numbers only: nothing says what a lord, a cusp or a body means for a person (P2). Not built: ruling planets, the significators of a house or a body, any rule for an event, horary and its numbers, and a dasha (the Vedic provider has it, §12.13).
+- Switch and applicability: off until switched on, `charts.kp.enabled` (§5.13, §12.8); while it is off the provider is not computed, shown, bundled, exported or returned over MCP. It applies to entities only. `requires: ['birth']`; the time of day is needed: a person with no birth gets `BIRTH_REQUIRED`, a birth with no known time (a date only, or unknown) gets `BIRTH_TIME_UNKNOWN`, and an `approximate` time is computed and flagged, as in §12.4. No gender is read. The place is optional: without one the nine bodies still have their lords, and the cusps are `{ status: 'unavailable', reason }` with `location_required` or `place_withheld` (§10.5), and say why, as the houses of §12.4 do. The sidereal zodiac, the lunar nodes and the houses need the Swiss backend: on the astronomy-engine fallback the whole chart is `EPHEMERIS_UNAVAILABLE`, never a chart without Rahu and Ketu.
+- Input: the instant `birth.datetime` and, for the cusps, `birth.location`; no as-of instant is read. Supported dates: the years 1000 to 3000 for the birth, else `DATE_OUT_OF_RANGE`.
+- Options (recorded in the snapshot, chosen in Settings, §12.8): `node` (`true`, the default, or `mean`), `sub_sub` (`true`, the default, or `false`, which leaves the sub-sub lord `null`) and `school`; any other value is `OPTION_INVALID`. The ayanamsa and the house system are not options: the ayanamsa is the Krishnamurti ayanamsa of the Swiss Ephemeris (`SE_SIDM_KRISHNAMURTI`), recorded in `options` with its value in degrees at the birth instant, and the houses are Placidus.
+- Positions: a sidereal longitude is the ecliptic longitude of date minus that ayanamsa at the instant, as §12.4 computes it. Rahu is the chosen lunar node and Ketu is Rahu plus 180 degrees. The cusps are the Placidus cusps of the place in the same sidereal zodiac, cusp 1 first; inside the polar circle, where Placidus is undefined, the backend gives Porphyry cusps and the payload says so (`used` and `fallback`), as §12.4 does for the houses of the Western chart.
+- The table: the pack's 249 parts of the zodiac, in order from 0 degrees, each with its first and last position (a number of arcseconds, 1,296,000 round the circle), its nakshatra and its sub lord. It is the 27 nakshatras of 13 degrees 20 minutes cut each into nine sub parts, which follow the ring of the nine lords from the lord of the nakshatra, each part having the share of the nakshatra that the lord's years have of the 120 years of the Vimshottari proportions (§12.13); a sign boundary that falls inside a sub part cuts it in two, six times, which makes 243 and 6, 249 parts. The star lord is the lord at the nakshatra's place in the ring and the lord of a sign is the classical one, both from the pack.
+- Lookup: the longitude is turned into thirds of an arcsecond (the longitude times 10,800), rounded to a millionth of a third and taken modulo the circle, and belongs to the part whose first position is not above it and whose last position is above it: a longitude on a boundary belongs to the later part. The sub-sub lord divides the whole sub part, not the piece of it that a sign boundary leaves, into nine parts in the ring from the sub lord, each part having the share of its lord's years of the 120; in thirds of an arcsecond every sub-sub boundary is a whole number, so the rounding changes no lord.
+- Schools: `default` only, which names the table of 249 parts. A school names the table it changes (§12.8); a value the person set wins over the school.
+- Payload (keys in this order): `planets` (nine rows, each `body`, `longitude`, `rashi`, `degree`, `nakshatra`, `sign_lord`, `star_lord`, `sub_lord` and `sub_sub_lord` or `null`), `cusps` (`status`, `system`, `used`, `fallback` and `rows`, twelve rows each with a `cusp` number from 1 and the same fields as a planet but `body`, or `{ status: 'unavailable', reason }`), `library` (the versions of the libraries used: the ephemeris backend), `options` (with the ayanamsa in degrees at the birth instant), `pack` (`{ id@version, hash, school }`), `approximate_time` and last `labels` (the names, by pack key, that the payload uses, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning). Every id is a pack key. The payload carries no row number, no house of a planet and no retrograde flag.
+- Renderer: Markdown with one section for each of `planets` and `cusps`, each value in its own table cell (a run of numbers with spaces between them is read as a telephone number by the redactor, §10.5; the arcseconds of the pack are never rendered), ending with the 12.1 footer, `Computed by kp v1. This is a calculation, not an interpretation.` The sections are also prompt variables, `{{kp.planets}}`, `{{kp.cusps}}` and `{{kp.footer}}`; as for the other chart variables, one is missing, with the reason shown, when the chart gate refuses.
+- Egress (§10.5): the longitudes give the instant of birth to within minutes, so **every part is birth data** and leaves only through the chart gate: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`; never under `strip`. That holds at every site: the bundle `charts` section, the chart prompt variables, the copy on the entity page, the file export and MCP `get_entity_chart`. The cusps depend on the birth place and also pass the place gate (profile `none`, or `keep_locations` on); without it they are `{ status: 'unavailable', reason: 'place_withheld' }`, nothing is computed from the place and no part is replaced by a reading that needs no place. A stored snapshot is read through the same gates.
+- Errors (§12.8): `BIRTH_REQUIRED`, `BIRTH_TIME_UNKNOWN`, `DATE_OUT_OF_RANGE`, `OPTION_INVALID`, `SCHOOL_UNKNOWN`, `CHART_DATA_INVALID` and `EPHEMERIS_UNAVAILABLE`; no new code. A chart that cannot be computed is a typed state, never a guess.
+- **KP fixtures.** No published table of a chart with its lords was found. The table is derived from the proportions and re-derived row by row in the tests (249 rows, 1,296,000 arcseconds, six cuts at 30, 90, 150, 210, 270 and 330 degrees, the sub-sub boundaries whole in thirds of an arcsecond); the lookup is worked by hand at boundaries (exactly 3 degrees is the Sun sub part of Ashvini, exactly 30 degrees is the second piece of the Rahu sub part of Krittika with the sub-sub lord Saturn, exactly 14 degrees is the Mars part of the Venus sub part of Bharani). The Krishnamurti ayanamsa is the library's own mode and its values are computed, not published. The chart of 1990-01-15 06:30 UT at 26.7922 N, 82.1998 E (nine bodies and twelve cusps) is computed on more than one path and is not a published value, and the lords of 32 rows printed by an open-source program for two charts equal ours and are recorded once in the status file, not run in the tests; the tests say so.
+````
+
+### E4. SPEC 12.8: the pack files and schools
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: gematria (§12.16).**` (the last MM pack bullet, added by R-3c).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: KP (§12.17).** `kp-default` (adapter `kp`): `signs.yaml` (the twelve signs in order with the lord of each), `nakshatras.yaml` (the 27 names), `proportions.yaml` (the nine lords in ring order with their years, the position of the lord of the first nakshatra and the total, which a test asserts to be 120), `table.yaml` (the rows of the table in arcseconds: `row`, `from`, `to`, the nakshatra, the sub lord and, on a row that a sign boundary cut, `whole`, the stretch of the whole sub part; the total of 1,296,000 is stated and a test re-derives every row from the proportions) and `schools.yaml` (`default`, which names the table). Names and numbers only: the built-in pack holds no meaning of a lord, a cusp or a part, and every table has a `source` note. The loader refuses rows that do not start at 0, that are not contiguous or do not end at the table's total, a row that crosses a sign or a nakshatra, a `whole` that does not contain its row, a sub lord or a sign lord that is not in the ring, a ring whose years do not total the stated total, a first star lord outside the ring, and a school that names a table the pack lacks (`CHART_DATA_INVALID`).
+````
+
+### Validated on a copy
+
+On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-5c` applied E3 and E4 of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (a venv with pyyaml and jsonschema; `MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in `mm-status.md`; the script gained `'R-5c'` at the end of `ORDER` and the two anchors of this round in `SPEC`). The edits are parsed out of this file, so what was checked is what the owner reads. R-5d, which is drafted, not applied, and sits before R-5c in `ORDER`, is applied first in the copy, as the script does; that is expected (a second run with R-5d listed in `MM_ROUNDS_APPLIED` isolates this round). The originals were not touched (`git status` shows no change to SPEC.md, README.md or `schemas/`).
+- Each anchor matched exactly one line at the moment it was applied (`- **Gematria fixtures.**` and `- **MM chart-data packs: gematria (§12.16).**`, both in the current SPEC.md) and again on the finished copy; the inserted text occurs once. In the copy 12.17 stands after 12.16 and before the `## 13.` heading, and the KP pack bullet directly follows the gematria bullet of 12.8.
+- Diff against the current SPEC.md: with R-5d listed as applied, 17 lines added and none changed (the section with its blank line, 16 lines, and the E4 bullet); with R-5d applied first in the copy, 25 lines added and none changed (R-5d adds 8). README.md is unchanged.
+- `python -I validate_spec_blocks.py`: the untouched copy and the cumulative copy up to R-5c both exit 0 with `problems: 0`, with the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown) and the same typed documents. The English P2 word list of the script: 0 hits in the inserted text. A second scan of 12.17 and the E4 bullet for you, your, will, shall, should, going to, ought to, lucky, good, bad, strong, weak, auspicious, benefic, malefic, favour, fortun, best, must, predict and advice found none; the words significator and ruling occur only in the sentence that says those things are not built; the text holds no Chinese character.
+- Not run: `schemas:check` (no Appendix A text is touched).
+
+### Authorisation
+
+R-5c anchors on lines that R-3c inserts, which is already applied. After the owner answers questions 1 and 2 of `mm-5c-status.md`, the owner can paste:
+
+"Round R-5c of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted."
+
+## Round R-5b
+
+Status: proposal for the owner, drafted 2026-11-26 from `docs/handoffs/mm-5b-status.md` (the MM.5b evidence step). **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched.
+**Apply it after R-5a** (applied 2026-11-26): E3 is inserted after the last line of section 12.13, the line that starts `- **Vedic fixtures.**` (R-5a's), and E4 after the Vedic bullet of 12.8 that R-5a added, the line that starts `- **MM chart-data packs: Vedic (§12.13).**`. R-5b needs no other round (it does not touch the `kp` section, R-5d's blocks or R-5f's pictures) and no earlier text is replaced: the amendments are new bullets, so the old text of 12.13 and 12.8 stays byte-identical, as R-4b did for 12.4 and R-5d does for 12.13. If another round also inserts after one of these anchors (R-5d's E4 does, after the same Vedic bullet), the later edit is read first and the order of the new bullets is not binding; the order of the **payload keys** is fixed by the text (`vargas` first among the block keys).
+**One stop of the status file is answered before this round is authorised:** question 1 (the licence of the varga rules and tables; the text is drafted on the answer (a), which is the answer the owner gave to the same question for the dignity and dasha tables of 5a).
+
+| Edit | Where | What |
+|---|---|---|
+| E3 | SPEC 12.13, after the last bullet | The divisional-charts block: its options and byte identity, the closed vocabulary of rules, the payload, the render and variable, the egress, the fixtures |
+| E4 | SPEC 12.8 | A bullet after the Vedic bullet: the optional `vargas.yaml` of `vedic-default`, its version and its hash |
+| E2 | SPEC 12.1 | None: `requires: ['birth']` already exists |
+| E8 | SPEC 6.6 | None: `vedic` is already in the planned adapters list and no pack folder is added |
+
+**New codes: none.** Every error is an existing code (`mm-5b-status.md` 8.1). One reason string inside the block is new, `not_in_pack` (the active pack has no `vargas.yaml`); R-5d's blocks use the same string, so one string and one web text serve both rounds.
+
+### Owner questions that change this text
+
+The numbers are those of `docs/handoffs/mm-5b-status.md` section 11. The text below is drafted on the recommended answer.
+
+| Q | Question | Edit and what changes if the answer differs |
+|---|---|---|
+| 1 | Licence of the varga rules and tables (contract 2.3 stop) | (b) removes D30 and D60 from the list of the built-in table in E3 and the fixtures sentence about the Shashtiamsa; (c) removes E3 and E4 |
+| 2 | Options and tables, or schools | (b) replaces the options `varga_rules` and the word "tables" of E3 and E4 by schools and edits `schools.yaml` (a contract 2.3 stop: the recorded pack hash of every Vedic payload moves) |
+| 3 | Which divisions ship | (b) or (c) adds D5, D6, D8 or D11 to the built-in table in E3 and E4 |
+| 4 | D60 default | E3 (the built-in tables and the first fixtures sentence): (b) swaps the two tables' roles |
+| 5 | D2 and the class `sign` | (b) strikes `sign` from the vocabulary bullet of E3, the table `d2-parivritti` from E3 and E4 |
+| 6 | Single-library variants | none while "not shipped"; (b) adds tables to E3 and E4 |
+| 7 | D30 on a cut point | E3 vocabulary bullet ("a range holds its lower end and not its upper end"): (b) reverses the clause for ranges |
+| 8 | D27 | none (a rule of the pack) |
+| 9 | The sets and the default | E3 (the built-in sets and the default) and E4: (b) and (c) change the default |
+| 10 | Which bodies | E3 first bullet (the nine grahas and the Ascendant): (b) adds the outer planets |
+| 11 | What the block does not say | none while "no flag"; (b) adds a flag to the payload bullet |
+| 12 | An approximate time | none (5a's line stays); (b) adds a clause |
+| 13 | The pack file | E4 (the clause on the version and the hash): (b) bumps the version and strikes the byte-identity clause of E3: a **contract 2.3 stop** |
+| 14 | Names and spellings | E3 first bullet and E4 (`names`) |
+| 15 | A glossary | none |
+
+### Drafting choices (no numbered question; the owner may strike any)
+
+1. **Amendment by new bullets.** No sentence of 12.13 or 12.8 is edited, because other rounds of the same milestone amend the same section (a stacked replacement fails when its old string was already replaced).
+2. **No new section and no new chart id.** The block belongs to 12.13, as MM.4b's belong to 12.4.
+3. **Option names** `vargas`, `varga_set` and `varga_rules` are proposals. A key the person has not set is not passed to the provider (12.8, "Choices"); the two ids are a set and a table of the pack's new file.
+4. **Variants as tables of the new file chosen by an option, not as schools.** A school is a row of `schools.yaml`, which is hashed with the six other old files; editing it would change `pack.hash`, the payload and the cache key of every Vedic chart. ADR-0121 chose `lot_set` and `sect_rule` for the same reason (status 5, row 1).
+5. **The pack stays 1.0.0 and its hash stays that of the seven old files** (status 8.7). One existing assertion changes by design: `packages/packs/vedic-pack.test.ts` (lines 69 to 80) lists the pack's data files as "seven data files and nothing else" (status 6.3 and question 13).
+6. **`vargas` is `{ status: 'ok', ... }` or `{ status: 'unavailable', reason }`**, the shape of R-5d's blocks and of 12.4's; `not_in_pack` is that round's reason too.
+7. **The key order.** `vargas` is the first of the block keys, after `panchang` and before `library`, so the order does not depend on which other blocks are on; `approximate_time` and `labels` keep their places.
+8. **Sign keys, not numbers, in the render and the payload.** A run of sign numbers separated by spaces is read as a telephone number by the redactor (status 7.7).
+9. **The Ascendant column is gated as a column.** The nine grahas leave with the chart; the Ascendant of every division is place-derived (status 8.5).
+10. **The provider version stays 1.** With the option off the output is the 5a output byte for byte.
+11. **The names of the divisions and of the sets** (Navamsa, Shodasavarga and the others) are pack data shown as names; the SPEC text names the four sets and the two tables of the built-in file and no rule except in the fixtures sentence.
+12. **The class `sign`** (a list of twelve values) is in the vocabulary bullet on the recommended answer to question 5.
+
+### E3. SPEC 12.13: the divisional charts
+
+**Where:** 12.13, directly after the line that starts `- **Vedic fixtures.**` (the last bullet of 12.13, added by R-5a; the blank line and the `---` after it stay).
+
+**Insert** (six new bullet lines):
+
+````text
+- Divisional charts (milestone MM, §16): a block of this provider, off unless the person sets the boolean option `vargas` (a key the person has not set is not passed to the provider, §12.8; `null` clears it). It is a new key `vargas` of the payload, present only while the option is on and absent, not null, while it is off; it sits after `panchang` and before `library`, and before any other block key of this section. With the option off the payload, the Markdown, the provider version, the pack version, the pack hash and the cache key are byte-identical to what this section gave before, and `options` and `labels` carry nothing of the block; the option, the two ids below and the hash of the pack's `vargas.yaml` enter the cache key only while it is on. Further options: `varga_set` (the id of a set of the pack, by default the set the pack marks as default, `shodasavarga` in the built-in pack) and `varga_rules` (the id of a table of rules of the pack, by default the table marked as default, `bphs`); an id that the pack's file does not hold is `OPTION_INVALID`. The block is `{ status: 'ok', ... }` or `{ status: 'unavailable', reason }`, the reason being `not_in_pack` when the active pack of the adapter has no `vargas.yaml` (the file is optional, and a pack of the seven files of §12.8 stays valid); it never throws a code that fails the chart and never guesses. A varga is a division of each sign of 30 degrees into parts, each part giving a sign; the chart of a varga lists, for each of the nine grahas and for the Ascendant, the sign of the part that holds its sidereal longitude as the chart holds it (the ayanamsa and node options of this section apply). The pack names sets of varga numbers (built in: `shodasavarga` of 16, `dashavarga` of 10, `saptavarga` of 7 and `shadvarga` of 6); a set and a division have names, shown as names with no added sentence (P2), and nothing says what a division or a placement means.
+- Divisional rules (milestone MM): the pack declares each varga as data in a closed vocabulary, and the code only chooses among the rules it has (§12.8). A natal sign is classed by `by`: `all` (one class), `parity` (odd or even, Aries being 1), `modality` (movable, fixed or dual), `element` (fire, earth, air or water) or `sign` (a list of twelve values in the order of the signs). A rule of equal parts has `parts` (1 to 60), `step` (1 to 11) and exactly one start, chosen by the class of the natal sign: `start_from_natal`, the number of the sign counted from the natal sign (1 is the natal sign itself), or `start_sign`, a fixed sign (1 is Aries) whatever the natal sign; the part k, counted from 0, gives the sign `start + k x step` modulo 12. A rule of ranges lists, for each class, ranges with a `to` in degrees and a sign, following one another from 0 to 30. The part of a longitude is `floor(degree in the sign x parts / 30)` on the unrounded longitude; a longitude on the boundary of two parts belongs to the later part, as for the nakshatra and the pada of this section, and in a rule of ranges a range holds its lower end and not its upper end. The built-in table `bphs` holds one rule for each of D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45 and D60; the built-in tables `d60-from-aries` (the sixty parts counted from Aries) and `d2-parivritti` (a half-sign table) each hold the one rule they change, and a table that is not the default takes every other varga from the default table. No rule refers to another rule and none holds an expression.
+- Divisional payload (milestone MM): while it is `ok`, `vargas` holds `set` and `rules` (the ids used), `lagna` (`{ status: 'ok' }`, or `{ status: 'unavailable', reason }` with `location_required` or `place_withheld`, as the Ascendant of this section) and `rows`, one for each varga of the set in the set's order, each with `varga` (the number), `lagna` (the sign key, or `null` when the Ascendant column is unavailable) and `grahas` (the sign key of each of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu, in that order). Every sign key is a pack key of the rashi. While the block is on, `options` carries `vargas`, `varga_set` and `varga_rules` as resolved, and `labels` gains `vargas` (the name of each division of the set).
+- Divisional renderer (milestone MM): while the block is on, the Markdown gains one section `vargas` after `panchang` and ahead of the footer: one table with a row for each varga of the set (its number and its name) and a cell for the Ascendant and for each of the nine grahas, each cell one sign name and nothing else, so that the redactor does not read a run of digits as a telephone number (§10.5); a block that is `unavailable` shows its reason. The section is the prompt variable `{{vedic.vargas}}`, which, as the extra blocks of §12.4, is missing with the reason `block_off` while the option is off.
+- Egress of the divisional charts (§10.5): the block lives inside the Vedic payload and adds no site; it passes the chart gate with the chart and leaves only through it. The nine grahas read no place. The Ascendant column is place-derived and passes the place gate also: without a place it is `unavailable` with `location_required`, and with the place withheld with `place_withheld`; then `lagna` is `null` in every row, nothing is computed from the place and no column is replaced by a reading that needs no place.
+- Divisional-chart fixtures (milestone MM): the Shashtiamsa of Venus at 13 degrees 25 minutes of Capricorn is Pisces when the sixty parts are counted from the natal sign, as the worked note of the Santhanam edition of the Brihat Parashara Hora Shastra counts them. The Shashtiamsa of 26 degrees 31 minutes 54 seconds of Gemini is Scorpio, and the signs of the twelve natal signs at 0.25, 12.75 and 29.75 degrees follow the same count, as the tests of a published library transcribe the table of the Sharma edition (the book was not read). The rule of each division is worked by hand in the tests with the steps written out, the Navamsa first (a movable sign starts at itself, a fixed sign at the ninth sign from it, a dual sign at the fifth); the Chaturthamsa, the Dwadashamsa and the Saptamsa are checked against the signs that the notes of the Santhanam edition print, and the Trimshamsa against its printed table. No published sidereal longitude with its Navamsa sign was found; every fixture that rests on the ephemeris is computed on more than one path and is not a published value, and the test says so.
+````
+
+### E4. SPEC 12.8: the pack file of the divisional charts
+
+**Where:** 12.8, directly after the line that starts `- **MM chart-data packs: Vedic (§12.13).**` (the Vedic pack bullet, added by R-5a).
+
+**Insert** (one new bullet line):
+
+````text
+- **MM chart-data packs: Vedic divisional charts (§12.13).** No new pack and no new adapter: the built-in method pack `vedic-default` gains one optional file, `vargas.yaml`, and keeps its version 1.0.0; its recorded hash stays the hash of the seven files listed above and the new file is not part of it, so a chart with the option `vargas` off keeps its payload, its Markdown and its cache key, the file enters the key only while the option is on, and a user pack of the seven files stays valid. `schools.yaml` is not edited: the variants are tables of the new file, chosen by the option `varga_rules`. `vargas.yaml` holds `names` (the Latin name of each division, by number), `sets` (an id, a name, the numbers of its vargas, a `default` mark on one set and a `source` note: `shodasavarga`, `dashavarga`, `saptavarga` and `shadvarga`) and `tables` (an id, a name, a `source` note, a `default` mark on one table and `rules`, one rule for each varga it covers, in the closed vocabulary of §12.13: `bphs` holds the sixteen vargas, and `d60-from-aries` and `d2-parivritti` hold the one rule each changes). Names and numbers only: the file holds no meaning of a division or a placement, and every table has a `source` note. The loader refuses, as `CHART_DATA_INVALID`, a rule whose parts are outside 1 to 60, whose step is outside 1 to 11 or whose sign is outside 1 to 12; a class map that lacks a class of its `by` or holds another; ranges that do not run in increasing order from 0 to 30; both starts or neither; a key outside the vocabulary (a key that refers to another rule is one); a `by: sign` list that is not twelve long; a set that names a varga without a name or a rule in the default table; a table that is not the default and covers a varga the default lacks; a file with no default set, no default table, or two of either; a table of more than 60 entries; a reserved key; and an id that is not a plain id. It checks the file when the pack is installed, and a chart reads it only while the option is on.
+````
+
+### Validated on a copy
+
+On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-5b` applied E3 and E4 of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (a venv with pyyaml and jsonschema; `MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in `mm-status.md`; every earlier round listed in `MM_ROUNDS_APPLIED`, since all are applied; the script gained `'R-5b'` after `'R-5a'` in `ORDER` and the two anchors of this round in `SPEC`). The edits are parsed out of this file, so what was checked is what the owner reads. The originals were not touched (this step changed no line of SPEC.md, README.md or `schemas/`).
+- Each anchor matched exactly one line at the moment it was applied (`- **Vedic fixtures.**`, the last bullet of the current 12.13, and `- **MM chart-data packs: Vedic (§12.13).**`, the Vedic bullet of 12.8) and again on the finished copy; each inserted text occurs once. In the copy the six bullets of E3 stand after the fixtures bullet of 12.13 and before the `---` that precedes 12.14, and the E4 bullet stands between the Vedic and the Feng Shui bullets of 12.8.
+- Diff against the current SPEC.md: 7 lines added (six and one) and none changed or removed. README.md is unchanged.
+- **Together with R-5d and R-5c:** the same script run up to `R-5c` (R-5b, R-5d and R-5c applied in the order of `ORDER`, in another copy) applies all three without a problem, adds 32 lines and removes none; R-5b's and R-5d's E4 both insert after the Vedic bullet of 12.8 and the order of the two new bullets there is not binding.
+- `python -I validate_spec_blocks.py`: the untouched copy and the cumulative copy both exit 0 with `problems: 0`, with the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown) and the same typed documents. The English P2 word list of the script: 0 hits in the text of this round. A second scan of the inserted text for you, will, shall, should, going to, ought to, lucky, good, bad, strong, weak, auspicious, benefic, malefic, favour, fortun and best found none.
+- Not run: `schemas:check` (no Appendix A text is touched).
+
+### Authorisation
+
+R-5b anchors on lines that R-5a created in 12.13 and 12.8 (R-5a is applied). After the owner answers question 1 of `mm-5b-status.md`, the owner can paste:
+
+"Round R-5b of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted."
