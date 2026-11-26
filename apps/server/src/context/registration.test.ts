@@ -36,6 +36,7 @@ const SOURCE: ChartSource = {
     feng_shui: { enabled: true },
     numerology: { enabled: true },
     gematria: { enabled: true },
+    kp: { enabled: true },
   },
 };
 const SUBJECT: ChartSubject = {

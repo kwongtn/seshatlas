@@ -122,6 +122,7 @@ export function chartPackStatuses(
     'feng-shui': charts?.feng_shui?.school ?? null,
     numerology: charts?.numerology?.school ?? null,
     gematria: charts?.gematria?.school ?? null,
+    kp: charts?.kp?.school ?? null,
   };
   return enabledChartIds(charts).map((adapter) => {
     const p = chartPack(app, active, adapter);
@@ -152,6 +153,7 @@ const NAME: Record<ChartId, string> = {
   'feng-shui': 'Feng Shui (feng-shui)',
   numerology: 'Numerology (numerology)',
   gematria: 'Gematria (gematria)',
+  kp: 'KP (kp)',
 };
 
 /** Which chart ids have a `school` (western has orb presets instead). A new id is a type error until it says so. */
@@ -166,6 +168,7 @@ const TAKES_SCHOOL: Record<ChartId, boolean> = {
   'feng-shui': true,
   numerology: true,
   gematria: true,
+  kp: true,
 };
 const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter(
   (
@@ -179,7 +182,8 @@ const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter(
     | 'vedic'
     | 'feng-shui'
     | 'numerology'
-    | 'gematria' => TAKES_SCHOOL[a],
+    | 'gematria'
+    | 'kp' => TAKES_SCHOOL[a],
 );
 /** The `charts.<group>` of each adapter that takes a school: the id `human-design` is the group `human_design` (the prompt prefix too). */
 const GROUP = {
@@ -192,6 +196,7 @@ const GROUP = {
   'feng-shui': 'feng_shui',
   numerology: 'numerology',
   gematria: 'gematria',
+  kp: 'kp',
 } as const satisfies Record<(typeof SCHOOL_ADAPTERS)[number], ChartSettingGroup>;
 
 /**

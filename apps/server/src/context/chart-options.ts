@@ -124,6 +124,18 @@ export function chartOptionsFor(
       const { enabled: _on, school } = defined(s.charts?.gematria);
       return { ...files, ...(school && files.chart_data ? { school } : {}) };
     }
+    case 'kp': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option. `node` and `sub_sub` are built only from the keys the person set, so the
+      // provider's defaults (`true`, on) decide the rest and a payload keys the same as before; the ayanamsa and the house system are fixed (§12.17).
+      // `withhold_place` is never a setting: an egress adds it (chartsAsOf).
+      const { enabled: _on, school, node, sub_sub } = defined(s.charts?.kp);
+      return {
+        ...(node === undefined ? {} : { node }),
+        ...(sub_sub === undefined ? {} : { sub_sub }),
+        ...files,
+        ...(school && files.chart_data ? { school } : {}),
+      };
+    }
     default: {
       const never: never = id;
       throw new RangeError(`No chart options for ${String(never)}`);

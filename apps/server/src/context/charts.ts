@@ -32,6 +32,8 @@ import {
   hebrewVariables,
   humanDesignVariables,
   inputHash,
+  KP_VARIABLE_KEYS,
+  kpVariables,
   mesoamericanVariables,
   NUMEROLOGY_VARIABLE_KEYS,
   newId,
@@ -43,6 +45,7 @@ import {
   renderGematriaBody,
   renderHebrewBody,
   renderHumanDesignBody,
+  renderKpBody,
   renderMesoamericanBody,
   renderNumerologyBody,
   renderVedicBody,
@@ -285,9 +288,9 @@ export interface ChartRun {
 /**
  * The charts that depend on the birth place and so take `withhold_place` (hebrew only acts on it for `sunset`, SPEC §12.10; vedic
  * withholds the Ascendant, the houses, the weekday under `sunrise` and the whole day division, SPEC §12.13). The bundle also drops the
- * stored snapshot of each of these where the place may not leave.
+ * stored snapshot of each of these where the place may not leave. KP withholds the twelve cusps (SPEC §12.17); the nine bodies' lords read no place.
  */
-export const PLACE_GATED: readonly ChartId[] = ['western-astrology', 'hebrew', 'vedic'];
+export const PLACE_GATED: readonly ChartId[] = ['western-astrology', 'hebrew', 'vedic', 'kp'];
 
 /**
  * The entity facts a chart reads (the Feng Shui type and property, the typed spellings of numerology and gematria included), as a
@@ -491,7 +494,7 @@ export async function ensureEntitySnapshots(
   return fresh;
 }
 
-// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}, {{feng_shui.*}}, {{numerology.*}}, {{gematria.*}}) ----
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}, {{feng_shui.*}}, {{numerology.*}}, {{gematria.*}}, {{kp.*}}) ----
 
 /** The western variables that exist only while their block is on (SPEC §12.4): off, each is a missing variable with its own reason. */
 const BLOCK_VARIABLES = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
@@ -521,6 +524,7 @@ export const CHART_VARIABLES = {
   // The keys are the payload's numbers (numbers only: no spelling and no value of a letter is a variable).
   numerology: [...NUMEROLOGY_VARIABLE_KEYS, 'footer'],
   gematria: [...GEMATRIA_VARIABLE_KEYS, 'footer'],
+  kp: [...KP_VARIABLE_KEYS, 'footer'],
 } as const;
 
 type VariableGroup = keyof typeof CHART_VARIABLES;
@@ -537,6 +541,7 @@ export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
   'feng-shui': 'feng_shui',
   numerology: 'numerology',
   gematria: 'gematria',
+  kp: 'kp',
 };
 
 /** A variable that carries chart data (the footers are fixed text and carry none). */
@@ -561,6 +566,7 @@ const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
   feng_shui: fengShuiVariables,
   numerology: numerologyVariables,
   gematria: gematriaVariables,
+  kp: kpVariables,
 };
 
 /**
@@ -669,6 +675,10 @@ export function chartText(
     case 'gematria':
       // One table of cipher names and numbers, the same body as the provider's render; the footer follows below.
       parts.push(renderGematriaBody(payload as never, locale));
+      break;
+    case 'kp':
+      // Both tables (a cusp table the place gate left out says so), the same body as the provider's render; the footer follows below.
+      parts.push(renderKpBody(payload as never, locale));
       break;
     default: {
       const never: never = id;
