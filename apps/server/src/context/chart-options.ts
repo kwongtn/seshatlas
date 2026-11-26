@@ -94,6 +94,13 @@ export function chartOptionsFor(
       const { enabled: _on, school, ...rest } = defined(s.charts?.human_design);
       return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
     }
+    case 'vedic': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option. The eight other keys are the person's own (`dasha_system` and
+      // `year_length` are ids of the pack's tables); a school's conventions decide the rest. `withhold_place` is never a setting: an
+      // egress adds it (chartsAsOf). The as-of instant of the `running` dasha chain is the run's (`when.at`), not an option.
+      const { enabled: _on, school, ...rest } = defined(s.charts?.vedic);
+      return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
+    }
     default: {
       const never: never = id;
       throw new RangeError(`No chart options for ${String(never)}`);

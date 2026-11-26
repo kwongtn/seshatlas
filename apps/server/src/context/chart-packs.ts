@@ -118,6 +118,7 @@ export function chartPackStatuses(
     mesoamerican: charts?.mesoamerican?.school ?? null,
     hebrew: charts?.hebrew?.school ?? null,
     'human-design': charts?.human_design?.school ?? null,
+    vedic: charts?.vedic?.school ?? null,
   };
   return enabledChartIds(charts).map((adapter) => {
     const p = chartPack(app, active, adapter);
@@ -144,6 +145,7 @@ const NAME: Record<ChartId, string> = {
   mesoamerican: 'Mesoamerican calendars (mesoamerican)',
   hebrew: 'Hebrew date (hebrew)',
   'human-design': 'Human Design (human-design)',
+  vedic: 'Vedic (vedic)',
 };
 
 /** Which chart ids have a `school` (western has orb presets instead). A new id is a type error until it says so. */
@@ -154,9 +156,11 @@ const TAKES_SCHOOL: Record<ChartId, boolean> = {
   mesoamerican: true,
   hebrew: true,
   'human-design': true,
+  vedic: true,
 };
 const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter(
-  (a): a is 'ziwei' | 'bazi' | 'mesoamerican' | 'hebrew' | 'human-design' => TAKES_SCHOOL[a],
+  (a): a is 'ziwei' | 'bazi' | 'mesoamerican' | 'hebrew' | 'human-design' | 'vedic' =>
+    TAKES_SCHOOL[a],
 );
 /** The `charts.<group>` of each adapter that takes a school: the id `human-design` is the group `human_design` (the prompt prefix too). */
 const GROUP = {
@@ -165,6 +169,7 @@ const GROUP = {
   mesoamerican: 'mesoamerican',
   hebrew: 'hebrew',
   'human-design': 'human_design',
+  vedic: 'vedic',
 } as const satisfies Record<(typeof SCHOOL_ADAPTERS)[number], ChartSettingGroup>;
 
 /**
@@ -227,6 +232,25 @@ export function chartChoiceProblems(
       !glyphSetValid(app.paths.glyphSets, g)
     )
       add('GLYPH_SET_UNKNOWN', '/mesoamerican/glyph_set', 'No glyph set with that id.');
+  }
+  const v = given.vedic;
+  if (v && (v.dasha_system != null || v.year_length != null)) {
+    // The dasha table and the year-length row are ids of the pack in use. A null clears a key: nothing to check. The sentences are fixed.
+    const row = chartPack(app, active, 'vedic').row;
+    const d = row ? chartPackData('vedic', row.loaded) : null;
+    const data = d?.adapter === 'vedic' ? d.data : null;
+    if (v.dasha_system != null && !(data && Object.hasOwn(data.dasha, v.dasha_system)))
+      add(
+        'OPTION_INVALID',
+        '/vedic/dasha_system',
+        'The Vedic pack in use has no dasha table with that id.',
+      );
+    if (v.year_length != null && !data?.year_lengths.some((x) => x.id === v.year_length))
+      add(
+        'OPTION_INVALID',
+        '/vedic/year_length',
+        'The Vedic pack in use has no year length with that id.',
+      );
   }
   const w = given.western;
   if (w) {
@@ -337,6 +361,11 @@ export function changedChoices(
     for (const k of ['correlation', 'aztec_alignment'] as const)
       if (m[k] != null && (moved('mesoamerican') || differs(before?.mesoamerican?.[k], m[k])))
         out.mesoamerican = { ...out.mesoamerican, [k]: m[k] };
+  const ve = after?.vedic;
+  if (ve)
+    for (const k of ['dasha_system', 'year_length'] as const)
+      if (ve[k] != null && (moved('vedic') || differs(before?.vedic?.[k], ve[k])))
+        out.vedic = { ...out.vedic, [k]: ve[k] };
   // a glyph set that is gone from the folder must not block a save that does not touch it
   const g = m?.glyph_set;
   if (g && differs(before?.mesoamerican?.glyph_set, g))

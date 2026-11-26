@@ -32,6 +32,7 @@ const SOURCE: ChartSource = {
     mesoamerican: { enabled: true },
     hebrew: { enabled: true },
     human_design: { enabled: true },
+    vedic: { enabled: true },
   },
 };
 const SUBJECT: ChartSubject = {
@@ -44,7 +45,7 @@ const PERIODS: readonly ChartPeriod[] = ['decadal', 'yearly', 'monthly', 'daily'
 let s: TestServer;
 let entries: ChartEntry[];
 beforeAll(async () => {
-  // Human Design needs the Swiss backend (the lunar nodes): on the astronomy-engine fallback it is a typed state, no payload.
+  // Human Design and Vedic need the Swiss backend (the lunar nodes, the sidereal zodiac): on the astronomy-engine fallback it is a typed state, no payload.
   setEphemerisBackend(
     await createSwissBackend({ ephemerisDirs: [bundledEphemerisDir() as string] }),
   );

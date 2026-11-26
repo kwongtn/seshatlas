@@ -34,7 +34,10 @@ import {
   renderHebrewBody,
   renderHumanDesignBody,
   renderMesoamericanBody,
+  renderVedicBody,
   resolveChartSettings,
+  VEDIC_VARIABLE_KEYS,
+  vedicVariables,
   westernVariables,
   ziweiVariables,
   zonedTimestamp,
@@ -254,8 +257,12 @@ export interface ChartRun {
   withholdPlace?: boolean | undefined;
 }
 
-/** The charts that depend on the birth place and so take `withhold_place` (hebrew only acts on it for `sunset`, SPEC §12.10). */
-export const PLACE_GATED: readonly ChartId[] = ['western-astrology', 'hebrew'];
+/**
+ * The charts that depend on the birth place and so take `withhold_place` (hebrew only acts on it for `sunset`, SPEC §12.10; vedic
+ * withholds the Ascendant, the houses, the weekday under `sunrise` and the whole day division, SPEC §12.13). The bundle also drops the
+ * stored snapshot of each of these where the place may not leave.
+ */
+export const PLACE_GATED: readonly ChartId[] = ['western-astrology', 'hebrew', 'vedic'];
 
 const inputFor = (e: ChartSubject, when: ChartAt): ProviderInput => ({
   occurred_at: when.at,
@@ -448,7 +455,7 @@ export async function ensureEntitySnapshots(
   return fresh;
 }
 
-// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}) ----
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}) ----
 
 /** The western variables that exist only while their block is on (SPEC §12.4): off, each is a missing variable with its own reason. */
 const BLOCK_VARIABLES = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
@@ -472,6 +479,7 @@ export const CHART_VARIABLES = {
   hebrew: ['date', 'omer', 'angel', 'footer'],
   // The prompt prefix is `human_design` (underscores are accepted: `template.ts` SEGMENT); the keys are the payload's.
   human_design: [...HUMAN_DESIGN_VARIABLE_KEYS, 'footer'],
+  vedic: [...VEDIC_VARIABLE_KEYS, 'footer'],
 } as const;
 
 type VariableGroup = keyof typeof CHART_VARIABLES;
@@ -484,6 +492,7 @@ export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
   mesoamerican: 'mesoamerican',
   hebrew: 'hebrew',
   'human-design': 'human_design',
+  vedic: 'vedic',
 };
 
 /** A variable that carries chart data (the footers are fixed text and carry none). */
@@ -504,6 +513,7 @@ const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
   mesoamerican: mesoamericanVariables,
   hebrew: hebrewVariables,
   human_design: humanDesignVariables,
+  vedic: vedicVariables,
 };
 
 /**
@@ -596,6 +606,10 @@ export function chartText(
     case 'human-design':
       // Both tables, the derived items and the pack line (the same body as the provider's render); no place is read.
       parts.push(renderHumanDesignBody(payload as never, locale));
+      break;
+    case 'vedic':
+      // The five sections (a part the place gate left out says so), the same body as the provider's render; the footer follows below.
+      parts.push(renderVedicBody(payload as never, locale));
       break;
     default: {
       const never: never = id;

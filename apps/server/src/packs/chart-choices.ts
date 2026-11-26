@@ -18,6 +18,7 @@ import {
   parseHebrewData,
   parseHumanDesignData,
   parseMesoamericanData,
+  parseVedicData,
   parseWesternBlocks,
   parseWesternData,
   parseWesternTiming,
@@ -25,6 +26,7 @@ import {
   resolveI18nDisplay,
   type StarsData,
   type TimingData,
+  type VedicChartData,
   type WesternData,
   type ZiweiChartData,
 } from '@seshatlas/core';
@@ -41,7 +43,8 @@ export type ChartPackData =
   | { adapter: 'western-astrology'; data: WesternData | null }
   | { adapter: 'mesoamerican'; data: MesoamericanChartData | null }
   | { adapter: 'hebrew'; data: HebrewChartData | null }
-  | { adapter: 'human-design'; data: HumanDesignChartData | null };
+  | { adapter: 'human-design'; data: HumanDesignChartData | null }
+  | { adapter: 'vedic'; data: VedicChartData | null };
 
 const parsed = new WeakMap<object, ChartPackData>();
 
@@ -76,6 +79,9 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
       break;
     case 'human-design':
       out = { adapter, data: parseHumanDesignData(files).data };
+      break;
+    case 'vedic':
+      out = { adapter, data: parseVedicData(files).data };
       break;
     default:
       // A new chart id has no pack reader until a case is added here (a type error, not a silent Western).
@@ -123,7 +129,7 @@ type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
 
-/** The schools (ziwei, bazi, mesoamerican, hebrew, human-design) or orb presets (western-astrology) with their defaults; null for other adapters. */
+/** The schools (ziwei, bazi, mesoamerican, hebrew, human-design, vedic) or orb presets (western-astrology) with their defaults; null for other adapters. */
 export function chartChoices(
   adapter: string,
   loaded: LoadedMethod,
@@ -279,6 +285,36 @@ export function chartDataView(
           day_begins: x.conventions.day_begins ?? 'midnight',
           angel_dating: x.conventions.angel_dating ?? 'none',
         },
+      })),
+    };
+  }
+  if (p.adapter === 'vedic') {
+    // What the Vedic pickers need: the schools with the two conventions each presets (resolved as the provider does: an unset one
+    // is the school's own dasha table and `sunrise`), the dasha tables and the year-length rows, by id, with names and source
+    // notes only. No ring of lords, dignity row, nakshatra or panchang table leaves here.
+    const d = p.data;
+    return {
+      ...c,
+      hash: d?.hash ?? null,
+      schools: (d?.schools ?? []).map((x, i) => ({
+        ...(c?.schools?.[i] ?? {}),
+        conventions: {
+          dasha_system: x.conventions.dasha_system ?? x.dasha,
+          day_begins: x.conventions.day_begins ?? 'sunrise',
+        },
+      })),
+      dasha_systems: Object.values(d?.dasha ?? {}).map((r) => ({
+        id: r.id,
+        name: nameOf(r.name, r.id, chain),
+        total_years: r.total_years,
+        source: r.source ?? null,
+      })),
+      year_lengths: (d?.year_lengths ?? []).map((x) => ({
+        id: x.id,
+        name: nameOf(x.names, x.id, chain),
+        days: x.days,
+        default: x.default,
+        source: x.source,
       })),
     };
   }
