@@ -63,6 +63,7 @@ test('Settings > Packs: the chart adapters are listed with their schools and pre
   await expect(list.getByRole('heading', { level: 3 })).toHaveText([
     BAZI,
     'Appearance', // the chart styles (M7.7): chosen per picture family in Settings > Charts, so no "Use this one"
+    'Feng Shui: Eight Mansions, 24 mountains, Lo Shu palaces, periods and year positions (tables)', // MM.7: the same
     'Hebrew date: month names, Omer pairings, the 72 names', // MM.3b: a built-in chart pack, off until switched on in Settings > Charts
     'Human Design: wheel, centres, channels and ordered rules (ids and numbers)', // MM.6: the same
     'I Ching',
@@ -299,8 +300,8 @@ test.describe('a hostile chart-data pack', () => {
       );
       expect(JSON.stringify(installed)).not.toContain(folder.replace('-data-', '-'));
       await expect(methods(page).getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
-      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican, Hebrew, Human Design and Vedic packs (MM).
-      await expect(methods(page).getByRole('listitem')).toHaveCount(12);
+      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican, Hebrew, Human Design, Vedic and Feng Shui packs (MM).
+      await expect(methods(page).getByRole('listitem')).toHaveCount(13);
     });
   }
 });

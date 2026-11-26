@@ -633,3 +633,31 @@ Group `charts.feng_shui` `{ enabled?: boolean | null, year_boundary?: 'lichun' |
 | 欽定協紀辨方書, 選擇紀要, 入地眼全書 (zh.wikisource) | public domain by age (the text pages carry the site's CC BY-SA licence for transcription: not relied on) | the year tables of the Tai Sui and the Three Killings and the grouping of the branches; numbers and names only |
 | The popular pages [S1] to [S8] | various, not licensed for reuse | facts only (a formula, the groups, a table of 64 cells); no text copied; **the table was checked by a structural rule** |
 **Draft attribution line for the pack's `ATTRIBUTION.md`:** "The Eight Mansions table, the order and polarity of the 24 mountains, the Lo Shu flight order, the 20-year periods and the Tai Sui and Three Killings positions were written from tables on which two or more sources agree (named per table in the pack; the Flying Star charts of the Wikibooks book Feng Shui / Flying Star Feng Shui, CC BY-SA, reproduced by our own arithmetic and not copied; 欽定協紀辨方書 and the Qing texts, public domain). The pack holds names and numbers only; nothing says what any of them means."
+
+## 15. Build (2026-11-26)
+Decisions and deviations: `docs/adr/0127-mm7-feng-shui.md`. SPEC 12.14, 12.8, 5.9 and Appendix A.10 (R-7, applied 2026-11-26 with `schemas:sync`, `spec-edit-log.md`) are the text built to. The owner answered all 17 questions as recommended; the annual target is the Settings field `charts.feng_shui.target`.
+
+### What exists
+| Area | Where |
+|---|---|
+| 7.1 the entity field | `property` on an entity of type property: migration 0016, `domain/entity.ts`, the store, mirror, transfer (leak test), the form (commit 3782874) |
+| Core | `packages/core/src/providers/{feng-shui.ts, feng-shui-kernel.ts, feng-shui-render.ts, chart-data-feng-shui.ts, feng-shui-test-util.ts}`; registration in `registry.ts`, `chart.ts` (`FENG_SHUI_CHECK`, time `'none'`, `FACING_REQUIRED`, `PERIOD_REQUIRED`), `types.ts` (`entity_type`, `property`, `year_boundary`), `api/views/context.ts`, `packs/*`, `domain/settings.ts` (group `feng_shui`) (commit 191fc3f) |
+| Pack | `packages/packs/methods/feng-shui-default/` (mansions, mountains, stars, periods, killings, schools, `ATTRIBUTION.md`); `packages/packs/feng-shui-pack.test.ts` (42 tests); three `source` notes shortened to 600 characters |
+| Server | `context/{chart-options,chart-packs,charts}.ts` (`ChartSubject` carries `type` and `property`; `REASON` rows), `packs/chart-choices.ts` (`schools[].conventions.year_boundary`), `mirror/import.ts` and `entities/transfer/commit.ts` (subject), tests `feng-shui-{states,gate,vectors,wiring,switch}.test.ts` (commit 41287ce) |
+| Web | `charts/FengShuiChart.svelte` and the chart registrations, `settings/ChartsForm.svelte` (the group before Vedic), the Composer variables, en and zh-CN (zh-TW generated) (commit a5b7327) |
+| E2E and Docker | `e2e/tests/mm-feng-shui.spec.ts` (13 tests), `scripts/docker-feng-shui-smoke.mjs`; stale counts in `m61-a11y.spec.ts` (Charts groups 9 to 10, pack list 13 to 14) and `m61-chart-packs.spec.ts` |
+
+### Proof
+- Areas: core and packs 4,966 tests; server area 127 files and 2,561 tests; web area 120 of 121 files first, the one guard failure fixed and re-run; `tsc`, Biome, `pnpm guard`, `check-user-scope` green; a 2,412-date parity of the annual and monthly stars with the calendar library; mutation checks (removing the `mirror/import.ts` or `commit.ts` subject fix fails three wiring tests).
+- e2e: `mm-feng-shui.spec.ts` 39 of 39 with `--repeat-each=3`; with `m61-a11y` and `m61-chart-packs`, 37 passed and 4 skipped (the existing screenshot walk).
+- Docker (OrbStack): `seshatlas:mm7` boots read-only with all capabilities dropped and holds `methods/feng-shui-default` (8 files); `docker-feng-shui-smoke.mjs` OK; the vedic, human-design, hebrew, western-blocks, western-timing, chart-style, guide and mesoamerican smokes pass on the same image.
+- Fixtures: the Kua of 1981 and 1973 are published; every other value (plates, annual stars, Tai Sui, Three Killings) is **computed, not a published value**, and each test name says so. The Wikibooks charts are cross-checked, not copied.
+
+### Notes for the owner
+- The flight-direction and star-5 rules are fitted to 216 published charts of one book and are labelled "fitted" in the pack. No classical text states them.
+- The zh data uses a single `zh` key with Traditional forms for 兌 and 離, so zh-CN shows them in Traditional: for the native reader (`docs/WORDING-REVIEW.md`, "MM.7 Feng Shui").
+- The supported dates (1582-10-15 to 2400-12-31) are hardcoded in the web target check (core keeps them private).
+
+### Not run or not done
+Firefox, WebKit, a real phone and a screen reader; the whole Chromium suite and `corepack pnpm check` after MM.7 (area runs only); the replacement star, a luopan picture, a glossary, a declination correction (by decision).
+
