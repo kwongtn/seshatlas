@@ -1,0 +1,12 @@
+# wheel.yaml: where the 64 gates stand on the ecliptic and how a longitude is cut up. Numbers only.
+# `start` is the tropical longitude (degrees) where the first gate of `order` begins; `order` lists the gate numbers in the direction
+# of increasing longitude (a fixed table: no source gives a rule that generates it). A gate is 360/64 = 5.625 degrees; `divisions` cut a gate
+# into 6 lines, a line into 6 colours, a colour into 6 tones and a tone into 5 bases (1080 cells; a base is 1/192 degree).
+schema: seshatlas/human-design-wheel/v1
+tables:
+  default:
+    name: { en: "From 302 degrees" }
+    source: "Order: the same 64 numbers in ppo/pyhd (MIT) and adamblvck/free-human-design (MIT) and, for 21 gates, in a public blog table (read 2026-11-26); pyhd cites a print book, so the origin of the arrangement is not traced. The numbers are the King Wen hexagram numbers. Start 302.0 degrees (2 degrees of Aquarius): pyhd and the blog table; free-human-design's code gives 302.0417, which differs from 3 of 130 cells of five test vectors where 302.0 differs from none (docs/handoffs/mm-6-status.md 3.2). The cutting is arithmetic."
+    start: 302.0
+    divisions: { line: 6, colour: 6, tone: 6, base: 5 }
+    order: [41, 19, 13, 49, 30, 55, 37, 63, 22, 36, 25, 17, 21, 51, 42, 3, 27, 24, 2, 23, 8, 20, 16, 35, 45, 12, 15, 52, 39, 53, 62, 56, 31, 33, 7, 4, 29, 59, 40, 64, 47, 6, 46, 18, 48, 57, 32, 50, 28, 44, 1, 43, 14, 34, 9, 5, 26, 11, 10, 58, 38, 54, 61, 60]

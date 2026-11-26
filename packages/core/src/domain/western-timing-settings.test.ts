@@ -45,6 +45,7 @@ describe('the switch has no chart id', () => {
           western_timing: { enabled: true },
           mesoamerican: { enabled: true },
           hebrew: { enabled: true },
+          human_design: { enabled: true },
         }),
       ),
     ).toEqual([...CHART_PROVIDER_IDS]);
@@ -123,6 +124,7 @@ describe('the Western timing settings group', () => {
       'western_timing',
       'mesoamerican',
       'hebrew',
+      'human_design',
     ]);
     expect(explicitChartKeys({ western_timing: { enabled: null, solar_arc: null } })).toEqual([]);
     expect(

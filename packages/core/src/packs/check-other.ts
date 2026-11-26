@@ -5,6 +5,7 @@ import { ichingDataProblems } from '../methods/iching-data.js';
 import type { ChartDataIssues } from '../providers/chart-data.js';
 import { baziDataIssues } from '../providers/chart-data-bazi.js';
 import { hebrewDataIssues } from '../providers/chart-data-hebrew.js';
+import { humanDesignDataIssues } from '../providers/chart-data-human-design.js';
 import { mesoamericanDataIssues } from '../providers/chart-data-mesoamerican.js';
 import { ziweiDataIssues } from '../providers/chart-data-ziwei.js';
 import { westernDataProblems } from '../providers/western-data.js';
@@ -33,6 +34,7 @@ const CHART_DATA_ISSUES: Readonly<
   bazi: baziDataIssues,
   mesoamerican: mesoamericanDataIssues,
   hebrew: hebrewDataIssues,
+  'human-design': humanDesignDataIssues,
 };
 
 export function checkPrompts(run: Run, doc: Doc<PromptsManifest>, base: string): LoadedPrompts {
@@ -172,7 +174,7 @@ export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): L
     for (const p of rectifyDataIssues(loaded.data).problems)
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
   }
-  // ziwei / bazi / mesoamerican / hebrew chart-data packs (ADR-0052, MM.3a, MM.3b): invalid tables are refused; star names the lists do not know are only warned about.
+  // ziwei / bazi / mesoamerican / hebrew / human-design chart-data packs (ADR-0052, MM.3a, MM.3b, MM.6): invalid tables are refused; star names the lists do not know are only warned about.
   const chartIssues = Object.hasOwn(CHART_DATA_ISSUES, method.adapter)
     ? CHART_DATA_ISSUES[method.adapter]
     : undefined;

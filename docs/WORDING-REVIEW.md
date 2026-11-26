@@ -2284,3 +2284,37 @@ Written by the MM.4b fixed-stars web writer. Files: `apps/web/src/lib/i18n/{en,z
 - `composer.varDesc.western.fixed_stars` · **English:** The fixed stars in conjunction with a natal body: each star’s position and magnitude, the body and the orb, with the star set and the orbs used. · **简体中文:** 与本命天体合相的恒星：每颗恒星的位置和星等、天体和容许度，以及所用的恒星组和容许度。
 
 The column heads already in the catalog and reused by the block: `charts.we.sign` (星座), `charts.we.degree` (星座内度数), `charts.we.body` (天体), `charts.we.orb` (容许度) and the heading of the left-out list `charts.we.blockLeft` (这一块没有计算的内容). The star names are the pack's (see the section above).
+
+## MM.6 Human Design: every Chinese string the web will need, as a to-do for a native reader (slice MM.6, pack and docs part, 2026-11-26)
+
+Written by the MM.6 pack-and-docs writer from `docs/handoffs/mm-6-status.md` section 9. **Nothing below is written in Chinese yet and nothing is settled:** each row is a string that the web writer must add to both `en` and `zh-CN` (and `zh-TW` by `corepack pnpm i18n:zh-tw`), and a native reader should give or check the Chinese word. The pack (`packages/packs/methods/human-design-default/`) holds ids and numbers only, so it holds no string to translate and no name: the ids (`centre-1`, `type-3`, `authority-2`, `angle-1`, `definition-1`, a gate number, a channel `11-56`, a profile `1/3`) stay as they are in every language. No string may say what a gate, line, channel, centre, type, authority, profile, angle or cross means (P2), and none may use the words "Rave", "bodygraph" or "incarnation" (marks or claimed works of the rights holder) or the tradition's own words for a centre, type or authority. The Chinese lint refuses 会 in catalog strings (write 不用 or 没有).
+
+#### Questions for a native reader
+
+1. **The label "Human Design"** (tab, Settings row, copied heading, composer variable). The English label is kept as a plain description of what is computed. The candidate zh term is 人类图 (the title of the zh Wikipedia article, read by one collector). Is 人类图 the usual rendering, and does it read as a plain label for the calculation and not as a claim about a person?
+2. **Plain Chinese words for "centre", "channel", "type", "authority", "profile", "areas" and "angle"** that do not import the tradition's vocabulary: the tab shows ids (`centre-3`, `type-4`, `authority-1`) after these words. Which words stay neutral in front of an id (for example 中心, 通道, 类型, 权威, 侧写, 区域, 角度)? Some of these (类型, 权威, 侧写) also carry the tradition's own sense: is there a plainer choice that reads as a heading for a number?
+3. **The two moments.** "At birth" (the first table) and "At the design moment" (the second), and the line "Design moment: <UTC instant> (the Sun 88 degrees behind its birth longitude)". The two headings should be plain words; 设计时刻 is the candidate for "design moment" and it may carry more than the English does.
+4. **The cell `gate.line.colour.tone.base`** (for example `26.1.1.6.5`): the column head for it and the five words gate, line, colour, tone, base, if the tab or the Markdown names them (a heading such as "Gate.line.colour.tone.base"). The five Chinese words should be the plain geometric ones (a cell of a circle cut in 64, then 6, 6, 6 and 5), not the tradition's.
+5. **School names** shown in Settings: "Common", "Type: the narrower link rule" and "Authority: by channel", with the hints that go with them. No centre word is in a school name. A native reader should check that 类型：较窄的连接规则 style wording does not read as a verdict.
+6. **The notes on the tab**: the existing approximate-time sentence, which says that the hour-dependent parts may be wrong; the sentence for an `ephemeris_unavailable` chart (the Swiss ephemeris is needed because the lunar nodes are two of the 13 bodies; on the fallback the chart is not shown, never shown without them); the sentence for a date out of range (the years 1000 to 3000, for the birth and for the design moment, which falls about 87 to 92 days before the birth).
+7. **The body names.** Sun, Earth, Moon, North Node, South Node, Mercury to Pluto: reuse the Western catalog's zh names. Check that the catalog has the Earth and both nodes (the Western tab names the lunar nodes, but the Earth is new to the chart tabs).
+
+#### Strings to add (English; Chinese to be given)
+
+| String (en) | Where | Concern |
+|---|---|---|
+| "Human Design" | tab, Settings row and legend, copied heading, composer variable group | question 1 |
+| "Design moment", "At birth", "At the design moment" | render headings, tab, copied Markdown | question 3: plain words for the two moments |
+| "Design moment: {instant} (the Sun 88 degrees behind its birth longitude)" | tab, copied Markdown | question 3 |
+| "Defined centres", "Defined channels", "Type", "Authority", "Profile", "Areas", "Angle and gates" | row headings of the tab and the copied Markdown | question 2: neutral words in front of an id |
+| "Gate", "Line", "Colour", "Tone", "Base" (if the five parts are labelled) | table heading | question 4 |
+| "Sun", "Earth", "Moon", "North Node", "South Node", "Mercury" to "Pluto" | row names of the two tables | question 7: reuse the Western names |
+| "Common", "Type: the narrower link rule", "Authority: by channel" | Settings school select, with a one-line hint each | question 5 |
+| "True node", "Mean node", and the node option label | Settings, Charts form | reuse the Western strings where they are equal |
+| "Show Human Design" and a hint of the form "Adds a tab with ... While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent." | Settings, Charts form | tone: no promise beyond what the switch does; the hint says what the tab holds (numbers and ids, no description) |
+| "Add a time of birth: the design moment needs it" | fix link and reason sentence for `birth_time_unknown` | tone: names the fix and gives no other advice |
+| A sentence for `ephemeris_unavailable` on this tab | tab reason | question 6 |
+| A sentence for `date_out_of_range` on this tab | tab reason | question 6: the numbers come from the code, not from the text |
+| The approximate-time line (existing wording), the footer `Computed by human-design v1. This is a calculation, not an interpretation.` | tab, copied Markdown | the footer is written by the core in English, as for the other charts; check whether the zh tab shows it translated |
+
+The `No place is read` line is not shown. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-6-status.md` section 9 (strategy, signature, not-self theme, keynotes, any description or meaning of a number, and any score, verdict or advice). A glossary, an (i) button and a Background text for this tab are not built (owner question 14, answered "none in this slice").

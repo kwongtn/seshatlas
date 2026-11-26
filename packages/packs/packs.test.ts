@@ -443,7 +443,7 @@ describe('engine pack validator', () => {
     ...readdirSync(promptsDir).map((d) => join(promptsDir, d)),
   ];
   it('finds the packs to validate', () => {
-    expect(dirs).toHaveLength(26); // 25 before the hebrew-default pack (MM.3b); 24 before the mesoamerican-default pack (MM.3a); 23 before round-tarot-78 (24 before that, until the soft rectification pack was folded into the default, MRE PK)
+    expect(dirs).toHaveLength(27); // 26 before the human-design-default pack (MM.6); 25 before the hebrew-default pack (MM.3b); 24 before the mesoamerican-default pack (MM.3a); 23 before round-tarot-78 (24 before that, until the soft rectification pack was folded into the default, MRE PK)
   });
   for (const dir of dirs) {
     it(`accepts ${dir.slice(packsDir.length + 1)}`, async () => {

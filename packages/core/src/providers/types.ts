@@ -47,6 +47,7 @@ export interface ProviderOptions {
   house_system?: HouseSystem | undefined;
   zodiac?: 'tropical' | 'sidereal' | undefined;
   ayanamsa?: Ayanamsa | undefined;
+  /** western-astrology and human-design (SPEC §12.12): the true node (default) or the mean node. */
   node?: 'true' | 'mean' | undefined;
   lilith?: 'none' | 'mean' | 'true' | undefined;
   /** Body ids from the pack's bodies.yaml that are hidden by default (chiron, ceres, pallas, juno, vesta). */
@@ -68,9 +69,9 @@ export interface ProviderOptions {
   star_set?: string | undefined;
   /** The data files of the active method pack (`LoadedMethod.data`: aspects, orbs, bodies); missing = the built-in data. */
   chart_data?: Readonly<Record<string, unknown>> | undefined;
-  /** ziwei, bazi, mesoamerican, hebrew (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
+  /** ziwei, bazi, mesoamerican, hebrew, human-design (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
   chart_pack?: string | undefined;
-  /** ziwei, bazi, mesoamerican, hebrew: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
+  /** ziwei, bazi, mesoamerican, hebrew, human-design: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
   school?: string | undefined;
   /** bazi: 起运 by 3 days = 1 year (to the 时辰, default) or to the minute. */
   yun_method?: 'three_days' | 'minute' | undefined;

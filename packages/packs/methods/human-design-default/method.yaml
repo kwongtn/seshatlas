@@ -1,0 +1,20 @@
+# Hand-maintained pack data (not generated). Ids and numbers only: the zodiac wheel, the gates of each centre, the 36 channels and the ordered rules the code walks. No name and no text of the tradition is stored.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: human-design-default
+version: 1.0.0
+name: { en: "Human Design: wheel, centres, channels and ordered rules (ids and numbers)" }
+description: { en: "The order of the 64 gates on the zodiac wheel, the nine centres with their gates, the 36 channels, and the ordered rules that give a type, an authority and an angle, written out as data with named conventions. Ids and numbers only: no name and no text of the tradition, nothing is interpreted." }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Numbers and structure only. The wheel order, the centre of each gate and the 36 channels are written from tables that three open-source calculators agree on; no code or text of any of them is copied. See ATTRIBUTION.md."
+adapter: human-design
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./wheel.yaml
+  - ./centres.yaml
+  - ./channels.yaml
+  - ./rules.yaml
+  - ./crosses.yaml

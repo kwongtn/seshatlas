@@ -41,6 +41,7 @@ export const BUILTIN_PACK_ID: Readonly<Record<string, string>> = {
   bazi: 'bazi-default',
   mesoamerican: 'mesoamerican-default',
   hebrew: 'hebrew-default',
+  'human-design': 'human-design-default',
   rectification: 'rectification-default',
 };
 

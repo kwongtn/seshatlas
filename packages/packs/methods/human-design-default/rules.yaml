@@ -1,0 +1,59 @@
+# rules.yaml: ordered rules that the code walks. The first rule whose conditions all hold gives the result id; the last rule of a
+# table is `when: {}` (always). A pack cannot add a condition (12.8): the code knows only these, and every centre named must be in centres.yaml.
+#   no_centre_defined: true                        no centre is defined
+#   defined: [centre, ...]                         every listed centre is defined
+#   undefined: [centre, ...]                       none of the listed centres is defined
+#   linked: { from: centre, to: [centre, ...] }    `from` is defined and shares an area with a defined centre of `to`
+#                                                  (an area: centres joined by defined channels, through any number of centres)
+#   channel_between: [centre, centre]              a defined channel joins these two centres directly
+#   type: <result id of a type table>              the chart's type; authority tables only (a type table may not use it, so no rule
+#                                                  starts from another in a circle)
+# Result ids and centre ids are neutral numbers. The tradition's words, if the owner ever confirms them, live in names.yaml and never here.
+schema: seshatlas/human-design-rules/v1
+tables:
+  type-default:
+    kind: type
+    name: { en: "Type: the wider link rule" }
+    source: "The order of tests of CReizner/SharpAstrology.HumanDesign (MIT, HumanDesignChart.cs lines 343-395) restated in the draft's own conditions: type-3 also holds when centre-6 is linked to centre-3. ppo/pyhd (MIT, chart.py lines 427-485) has the same tests without that link (table type-narrow). Neither rule was found in a published text (owner question 5)."
+    rules:
+      - { id: type-1, when: { no_centre_defined: true } }
+      - { id: type-3, when: { defined: [centre-6], linked: { from: centre-3, to: [centre-9, centre-7, centre-5, centre-6] } } }
+      - { id: type-2, when: { defined: [centre-6] } }
+      - { id: type-4, when: { undefined: [centre-6], linked: { from: centre-3, to: [centre-9, centre-7, centre-5] } } }
+      - { id: type-5, when: {} }
+  type-narrow:
+    kind: type
+    name: { en: "Type: the narrower link rule" }
+    source: "ppo/pyhd (MIT, chart.py lines 427-485): type-3 holds only when centre-3 is linked to centre-9, centre-7 or centre-5; a link to centre-6 does not count. Its docstring states the rule in those terms."
+    rules:
+      - { id: type-1, when: { no_centre_defined: true } }
+      - { id: type-3, when: { defined: [centre-6], linked: { from: centre-3, to: [centre-9, centre-7, centre-5] } } }
+      - { id: type-2, when: { defined: [centre-6] } }
+      - { id: type-4, when: { undefined: [centre-6], linked: { from: centre-3, to: [centre-9, centre-7, centre-5] } } }
+      - { id: type-5, when: {} }
+  authority-by-type:
+    kind: authority
+    name: { en: "Authority: by the type" }
+    source: "CReizner/SharpAstrology.HumanDesign (MIT, HumanDesignChart.cs lines 398-422): authority-4 holds when centre-5 is defined and the type is type-4, authority-5 when it is type-5. The order authority-1, authority-2, authority-3, then 4 and 5, then 6 is that of both code sources; a practitioner article (summary only) puts centre-5 above centre-8 (owner question 6). The authority-6 test by path equals the direct test on all 4,096 reachable cases (computed here)."
+    rules:
+      - { id: authority-8, when: { no_centre_defined: true } }
+      - { id: authority-1, when: { defined: [centre-7] } }
+      - { id: authority-2, when: { defined: [centre-6] } }
+      - { id: authority-3, when: { defined: [centre-8] } }
+      - { id: authority-4, when: { defined: [centre-5], type: type-4 } }
+      - { id: authority-5, when: { defined: [centre-5], type: type-5 } }
+      - { id: authority-6, when: { linked: { from: centre-4, to: [centre-3] } } }
+      - { id: authority-7, when: {} }
+  authority-by-channel:
+    kind: authority
+    name: { en: "Authority: by channel" }
+    source: "ppo/pyhd (MIT, chart.py lines 94-138): authority-4 holds when a defined channel joins centre-5 to centre-3 (the channel 21-45), authority-5 when one joins centre-5 to centre-4 (25-51); the rest as authority-by-type."
+    rules:
+      - { id: authority-8, when: { no_centre_defined: true } }
+      - { id: authority-1, when: { defined: [centre-7] } }
+      - { id: authority-2, when: { defined: [centre-6] } }
+      - { id: authority-3, when: { defined: [centre-8] } }
+      - { id: authority-4, when: { channel_between: [centre-5, centre-3] } }
+      - { id: authority-5, when: { channel_between: [centre-5, centre-4] } }
+      - { id: authority-6, when: { linked: { from: centre-4, to: [centre-3] } } }
+      - { id: authority-7, when: {} }

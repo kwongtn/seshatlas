@@ -149,6 +149,17 @@ export const ChartSettingsInput = z.strictObject({
       school: clearable(packChoice),
     })
     .optional(),
+  /** Human Design (SPEC §12.12, MM.6). */
+  human_design: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** The lunar node: the true node (the default) or the mean node. */
+      node: clearable(z.enum(['true', 'mean'])),
+      /** A school of the active pack (`default`, `type-narrow`, `authority-by-channel` in the built-in pack); null = the pack's default school. */
+      school: clearable(packChoice),
+    })
+    .optional(),
 });
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
@@ -160,6 +171,7 @@ export const CHART_SETTING_GROUPS = [
   'western_timing',
   'mesoamerican',
   'hebrew',
+  'human_design',
 ] as const;
 export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
@@ -228,6 +240,11 @@ export const ChartSettings = z.strictObject({
     angel_dating: z.enum(['none', 'quinaries']).nullable(),
     school: packChoice.nullable(),
   }),
+  human_design: z.strictObject({
+    enabled: z.boolean(),
+    node: z.enum(['true', 'mean']),
+    school: packChoice.nullable(),
+  }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
 /** The Western timing group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
@@ -239,6 +256,9 @@ export type MesoamericanChartSettingsInput = NonNullable<ChartSettingsInput['mes
 /** The Hebrew group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
 export type HebrewChartSettings = ChartSettings['hebrew'];
 export type HebrewChartSettingsInput = NonNullable<ChartSettingsInput['hebrew']>;
+/** The Human Design group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type HumanDesignChartSettings = ChartSettings['human_design'];
+export type HumanDesignChartSettingsInput = NonNullable<ChartSettingsInput['human_design']>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
@@ -288,6 +308,7 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
     show_kiche: false,
   },
   hebrew: { enabled: false, day_begins: null, angel_dating: null, school: null },
+  human_design: { enabled: false, node: 'true', school: null },
 };
 
 /**
@@ -345,6 +366,10 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
       ...given(input?.mesoamerican),
     } as ChartSettings['mesoamerican'],
     hebrew: { ...d.hebrew, ...given(input?.hebrew) } as ChartSettings['hebrew'],
+    human_design: {
+      ...d.human_design,
+      ...given(input?.human_design),
+    } as ChartSettings['human_design'],
   };
 }
 

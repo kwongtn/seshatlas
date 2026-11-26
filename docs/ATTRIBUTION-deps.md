@@ -158,3 +158,24 @@ evidence step is `docs/handoffs/mm-4b-status.md` (sections 2, 4 and 8). The lice
 Not shipped, because no formula was confirmed in a source that was read: the lots of Eros, Necessity, Courage, Victory, Nemesis, Marriage and Death, and
 Firmicus's "desires" and "necessity" lots. Textbooks on aspect patterns (Brady, Hamaker-Zondag, Jones) and the traditional authors on parallels were not
 reached, so every pattern threshold and the orb are marked as resting on secondary sources. Not used: any commercial astrology API, SDK or site.
+
+## Human Design data sources of the built-in pack `human-design-default` (MM.6, 2026-11-26)
+
+Not libraries: no code or text of these works ships. The pack `packages/packs/methods/human-design-default/` (licence `CC0-1.0`, hand-written) holds **ids and numbers
+only**, each table cited in its `source` note, and `ATTRIBUTION.md` beside it lists the same works. The evidence step is `docs/handoffs/mm-6-status.md` (sections 2, 3 and
+13). The licence column is a plain-language reading, not legal advice. **Seshatlas is not affiliated with or endorsed by Jovian Archive or any other party that claims
+rights in the Human Design System.**
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| ppo/pyhd (github.com/ppo/pyhd), (c) 2025-present Pascal Polleunus | numbers checked as text: the wheel order, the centre of each gate, the 36 channel pairs, the gate numbers of the cross; the order of tests of the type and authority | MIT; nothing copied | numbers, an order of tests |
+| adamblvck/free-human-design (github.com/adamblvck/free-human-design), (c) 2026 Adam Blvck / Blvck Studios | the wheel array, the gate-to-centre rows; five test vectors (expected cells) used once to check the wheel start | MIT; nothing copied | numbers |
+| CReizner/SharpAstrology.HumanDesign (github.com/CReizner/SharpAstrology.HumanDesign), (c) 2023 Christian Reizner | the order of tests of the type and authority; the profile-to-angle groups | MIT; nothing copied | an order of tests, 12 rows |
+| MicFell/human_design_engine (github.com/MicFell/human_design_engine) | the 36 channel pairs and a derived gate map, read as numbers to check the table | GPL-3.0; **numbers only, no code and no text**; nothing of it ships | numbers |
+| The King Wen sequence of the I Ching | the meaning of the numbers 1 to 64 (hexagram numbers) | the numbering is a convention; no text used | numbers |
+| Swiss Ephemeris (`sweph` 2.10.3-8) and its bundled data files | the computed fixtures of the tests, not the pack | AGPL option (`docs/LICENSING.md`) | nothing |
+| English Wikipedia, the articles on Human Design and on the King Wen sequence | pointers to the works above | **CC BY-SA 4.0**: share-alike, so no text is copied; a pointer only | nothing |
+
+Not used: jdempcy/hdkit (its table has conversion errors, so it is not read for any number), any text, title, picture or terms of Jovian Archive or of any book of the
+tradition, and any commercial astrology API, SDK or site. The marks and claimed works of the rights holder ("Rave", "bodygraph" and "incarnation" among them) are not used in
+a key, an id or a string.

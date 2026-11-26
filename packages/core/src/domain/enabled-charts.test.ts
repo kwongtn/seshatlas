@@ -33,10 +33,14 @@ describe('enabledChartIds', () => {
       'mesoamerican',
     ]);
     expect(enabledChartIds(withOptions)).toContain('mesoamerican');
-    // every system switched on gives every id (MM.3b: the Hebrew date is the fifth)
+    // every system switched on gives every id (MM.3b: the Hebrew date is the fifth; MM.6: Human Design the sixth)
     expect(
       enabledChartIds(
-        resolveChartSettings({ mesoamerican: { enabled: true }, hebrew: { enabled: true } }),
+        resolveChartSettings({
+          mesoamerican: { enabled: true },
+          hebrew: { enabled: true },
+          human_design: { enabled: true },
+        }),
       ),
     ).toEqual([...CHART_PROVIDER_IDS]);
     // a switch of another group does not turn it on, and options alone do not either
@@ -128,6 +132,7 @@ describe('the Mesoamerican settings group', () => {
       'western_timing',
       'mesoamerican',
       'hebrew',
+      'human_design',
     ]);
     expect(explicitChartKeys(undefined)).toEqual([]);
     expect(explicitChartKeys({ mesoamerican: { enabled: null, correlation: null } })).toEqual([]);

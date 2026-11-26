@@ -66,3 +66,24 @@ describe('chartApplicability by id', () => {
     });
   });
 });
+
+describe('chartApplicability for Human Design (SPEC 12.12, MM.6)', () => {
+  it('needs the birth and a time of day, never a gender or a place', () => {
+    expect(CHART_NEEDS['human-design']).toEqual({ time: 'time', gender: false, place: 'none' });
+    expect(chartApplicability('human-design', { birth: null, gender: null })).toMatchObject({
+      code: 'BIRTH_REQUIRED',
+    });
+    for (const t of ['date_only', 'unknown'] as const)
+      expect(chartApplicability('human-design', { birth: at(t), gender: null })).toMatchObject({
+        code: 'BIRTH_TIME_UNKNOWN',
+      });
+    // an approximate time is computed (and flagged by the provider)
+    for (const t of ['exact', 'approximate'] as const)
+      expect(chartApplicability('human-design', { birth: at(t), gender: null })).toEqual({
+        ok: true,
+      });
+    expect(chartApplicability('human-design', { birth: at('exact'), gender: 'other' })).toEqual({
+      ok: true,
+    });
+  });
+});

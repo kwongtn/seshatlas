@@ -36,6 +36,7 @@ export const CHART_PROVIDER_IDS = [
   'western-astrology',
   'mesoamerican',
   'hebrew',
+  'human-design',
 ] as const;
 export type ChartProviderId = (typeof CHART_PROVIDER_IDS)[number];
 /** The three systems that are always on and have no switch; every later id is shown only while its switch is on (MM.3a). */
@@ -49,10 +50,11 @@ type BuiltinChartId = (typeof BUILTIN_CHART_IDS)[number];
 const isBuiltin = (id: ChartProviderId): id is BuiltinChartId =>
   (BUILTIN_CHART_IDS as readonly string[]).includes(id);
 /** The `charts.<group>` that holds the `enabled` switch of each system that has one (SPEC §5.13, §12.8). A new id needs a row. */
-const SWITCH_GROUP = { mesoamerican: 'mesoamerican', hebrew: 'hebrew' } as const satisfies Record<
-  Exclude<ChartProviderId, BuiltinChartId>,
-  ChartSettingGroup
->;
+const SWITCH_GROUP = {
+  mesoamerican: 'mesoamerican',
+  hebrew: 'hebrew',
+  'human-design': 'human_design',
+} as const satisfies Record<Exclude<ChartProviderId, BuiltinChartId>, ChartSettingGroup>;
 type SwitchGroup = (typeof SWITCH_GROUP)[keyof typeof SWITCH_GROUP];
 
 /**

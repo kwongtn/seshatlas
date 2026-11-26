@@ -117,6 +117,8 @@ export const CHART_NEEDS: Record<
   mesoamerican: { time: 'date', gender: false, place: 'none' },
   // The civil date is read for any `time_known`; the time and the place only for `day_begins: sunset`, which the provider checks (SPEC §12.10).
   hebrew: { time: 'date', gender: false, place: 'optional' },
+  // The design moment and the Moon depend on the time of day: a date-only birth is `BIRTH_TIME_UNKNOWN`. No gender, no place (SPEC §12.12).
+  'human-design': { time: 'time', gender: false, place: 'none' },
 };
 
 /** Whether chart `id` can be computed from this entity, without throwing (for the UI). */

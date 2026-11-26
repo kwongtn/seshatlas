@@ -180,6 +180,20 @@ scientific fact computed in code, and no ERFA code is copied. The pattern geomet
 `source` notes say; Wikipedia (`CC BY-SA 4.0`) is a pointer only and none of its text is copied. The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section
 "Western chart data sources of the built-in pack". This is a plain-language reading, not legal advice.
 
+## Human Design pack: sources and licence status
+
+The built-in pack `human-design-default` (MM.6) is hand-written data under `CC0-1.0`, as the owner decided on 2026-11-26 (round R-6). It holds **ids and numbers
+only**: the order of the 64 gates on the zodiac wheel with its start longitude, the nine centres as `centre-1` to `centre-9` with their gate numbers, the 36 channels as
+pairs of gate numbers, four ordered rule tables over numbered ids, and the angle of each of the 12 profiles. It holds **no name and no text of the tradition** (no name of a
+gate, channel, centre, type, authority or cross, no keynote, no description) and uses none of the rights holder's marks. The tables were written from three open-source
+calculators that agree row by row (ppo/pyhd and adamblvck/free-human-design, MIT; CReizner/SharpAstrology.HumanDesign, MIT), and the 36 channel pairs were also read as
+numbers in MicFell/human_design_engine (GPL-3.0): **no code or text of any of them is copied**, and nothing of the GPL work ships. The numbers 1 to 64 are the numbers of
+the hexagrams of the King Wen sequence. The origin of the arrangement in those calculators is not traced, and nothing read decides whether a fixed arrangement of facts
+and hexagram numbers is protectable; the rights holder (Jovian Archive) claims the whole system and its terms govern its own material, which Seshatlas does not use. The
+label "Human Design" is used as a plain description of what is computed, and `ATTRIBUTION.md` beside the pack says that Seshatlas is **not affiliated with or endorsed by
+Jovian Archive**. The calculation is Seshatlas's own code over the Swiss Ephemeris (the AGPL option above). The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md),
+section "Human Design data sources of the built-in pack", and in `ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

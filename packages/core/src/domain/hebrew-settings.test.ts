@@ -41,7 +41,8 @@ describe('enabledChartIds with the Hebrew group', () => {
   });
   it('lists both switched systems in CHART_PROVIDER_IDS order: Mesoamerican, then Hebrew', () => {
     const both = enabledChartIds({ mesoamerican: { enabled: true }, hebrew: { enabled: true } });
-    expect(both).toEqual([...CHART_PROVIDER_IDS]);
+    expect(both).toEqual([...BUILTIN_CHART_IDS, 'mesoamerican', 'hebrew']);
+    expect(CHART_PROVIDER_IDS).toEqual([...both, 'human-design']);
     expect(both.indexOf('mesoamerican')).toBeLessThan(both.indexOf('hebrew'));
     // the switch of the other group does not turn it on
     expect(enabledChartIds({ mesoamerican: { enabled: true } })).not.toContain('hebrew');
@@ -94,7 +95,7 @@ describe('the Hebrew settings group', () => {
       expect(ok({ school: id }), id).toBe(false);
   });
   it('is listed by explicitChartKeys from the one constant list of groups, in order', () => {
-    expect(CHART_SETTING_GROUPS.at(-1)).toBe('hebrew');
+    expect(CHART_SETTING_GROUPS).toContain('hebrew');
     expect(explicitChartKeys({ hebrew: { enabled: null, day_begins: null } })).toEqual([]);
     expect(
       explicitChartKeys({

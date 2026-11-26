@@ -10,6 +10,13 @@ import {
 import { renderBaziBody } from './bazi-render.js';
 import { birthKey, chartKeyHead } from './chart.js';
 import { type HebrewPayload, hebrewFacts, hebrewKeyParts, renderHebrewBody } from './hebrew.js';
+import {
+  HUMAN_DESIGN,
+  type HumanDesignPayload,
+  humanDesignFacts,
+  humanDesignKeyParts,
+} from './human-design.js';
+import { renderHumanDesignBody } from './human-design-render.js';
 import { type LunarPayload, lunarFacts } from './lunar.js';
 import { renderLunarBody } from './lunar-render.js';
 import {
@@ -184,6 +191,22 @@ export const hebrewProvider: ContextProvider<HebrewPayload> = {
     ]),
 };
 
+/** SPEC §12.12: the facts of the birth and of the design moment, as ids and numbers (the time of day is needed; no gender, no place). */
+export const humanDesignProvider: ContextProvider<HumanDesignPayload> = {
+  ...HUMAN_DESIGN,
+  appliesTo: ['entity'],
+  requires: ['birth'],
+  compute: async (input, opts) => humanDesignFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderHumanDesignBody(payload, locale)}\n\n${providerFooter(humanDesignProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(humanDesignProvider, input, opts),
+      birthKey(input.birth),
+      ...humanDesignKeyParts(opts),
+    ]),
+};
+
 const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   lunar: lunarProvider,
   moon: moonProvider,
@@ -192,6 +215,7 @@ const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   bazi: baziProvider,
   mesoamerican: mesoamericanProvider,
   hebrew: hebrewProvider,
+  'human-design': humanDesignProvider,
   'western-timing': westernTimingProvider,
 };
 

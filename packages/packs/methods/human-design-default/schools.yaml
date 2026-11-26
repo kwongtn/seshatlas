@@ -1,0 +1,35 @@
+# schools.yaml: the named schools. Each names one table of each kind and fixes nothing else; a value the person set in Settings wins.
+# The wheel start is not a school (one table). Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/human-design-schools/v1
+default: default
+schools:
+  default:
+    name: { en: "Common" }
+    description: { en: "The wheel from 302 degrees; type-3 also holds when centre-6 is linked to centre-3; authority-4 and authority-5 follow the type." }
+    source: "The rules of CReizner/SharpAstrology.HumanDesign (MIT) for the type and for authority-4 and authority-5; the tables of the wheel, centres and channels on which three calculators agree. No published text of the rules was read; the choice is recorded as owner questions 5 and 6."
+    wheel: default
+    centres: default
+    channels: default
+    type: type-default
+    authority: authority-by-type
+    crosses: default
+  type-narrow:
+    name: { en: "Type: the narrower link rule" }
+    description: { en: "As Common, but type-3 does not hold through a link between centre-6 and centre-3." }
+    source: "ppo/pyhd (MIT), chart.py."
+    wheel: default
+    centres: default
+    channels: default
+    type: type-narrow
+    authority: authority-by-type
+    crosses: default
+  authority-by-channel:
+    name: { en: "Authority: by channel" }
+    description: { en: "As Common, but authority-4 and authority-5 follow the channel that joins centre-5 to centre-3 or to centre-4." }
+    source: "ppo/pyhd (MIT), chart.py."
+    wheel: default
+    centres: default
+    channels: default
+    type: type-default
+    authority: authority-by-channel
+    crosses: default

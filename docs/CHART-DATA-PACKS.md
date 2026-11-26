@@ -300,6 +300,40 @@ data:
 
 The three table files of this example are copied unchanged from the built-in folder `packages/packs/methods/hebrew-default/`; only `schools.yaml` differs.
 
+## Human Design files
+
+The adapter `human-design` (the Human Design calculation, SPEC section 12.12) is a calculation of numbers: the design moment, the cell of each of 13 longitudes, the
+defined channels and centres, a type, an authority, a profile and a cross. The arithmetic and the walk through the rules are code; the tables are the pack's. So a pack
+here is **not partial**: it needs all six table files, and a school names one table of each kind. **Ids and numbers only.** The built-in pack holds no name and no text of
+the tradition (no name of a gate, channel, centre, type, authority, angle or cross), and a render shows the ids as written. A map keyed by the numbers 1 to 64 would not
+fit the id pattern, so the wheel, the centres and the channels are lists.
+
+| File | Top key | Entry |
+|---|---|---|
+| `wheel.yaml` | `tables` | `start:` the tropical longitude in degrees where the first gate begins (302.0; one table, not a school), `divisions:` `{ line: 6, colour: 6, tone: 6, base: 5 }`, `order:` the 64 gate numbers in the direction of increasing longitude, a permutation of 1 to 64 (a fixed table: no source gives a rule that makes it) |
+| `centres.yaml` | `tables` | `centres:` nine rows `{ id, gates }`, ids `centre-1` to `centre-9`; every gate from 1 to 64 appears exactly once across the rows. The order of the rows is the order of the payload's `centres` |
+| `channels.yaml` | `tables` | `channels:` the 36 channels as `"a-b"` with the smaller gate first; the two gates of a channel are in different centres |
+| `rules.yaml` | `tables` | rule tables with a `kind` of `type` or `authority`; `rules:` a list of `{ id, when }` the code walks in order, the first whose conditions all hold giving its `id`; the last rule is `when: {}` (always) |
+| `crosses.yaml` | `tables` | `profiles:` the 12 rows `{ id: "1/3", angle: angle-1 }` (the two Sun lines, and the angle id). The cross itself needs no table: it is the angle and the four gate numbers of the chart |
+| `schools.yaml` | `schools`, `default` | each school: `wheel`, `centres`, `channels`, `crosses`, `type` and `authority` (table ids; `type` names a type table, `authority` an authority table) |
+
+The conditions of a rule are the closed set the code knows; **a pack cannot add one**: `no_centre_defined: true`; `defined: [centre, ...]` (every one is defined);
+`undefined: [centre, ...]` (none is defined); `linked: { from, to: [centre, ...] }` (`from` is defined and shares an area with a defined centre of `to`, an area being
+the centres joined by defined channels, through any number of centres); `channel_between: [centre, centre]` (a defined channel joins these two directly); and, in an
+authority table only, `type: <id>` (the chart's type, so a type table cannot start from itself). A centre is defined when it ends a defined channel, and a channel is
+defined when both of its gates are active in the 26 activations (13 bodies at birth and 13 at the design moment). The result ids are numbers too: the types are
+`type-1` to `type-5`, the authorities `authority-1` to `authority-8`, the angles `angle-1` to `angle-3`, and the definition is `definition-<n>` for the number of areas.
+
+Every table and school may carry a `name` and a `source` note; say where a table comes from. The built-in schools are `default` (the wheel from 302 degrees; a link between
+`centre-6` and `centre-3` counts for `type-3`; `authority-4` and `authority-5` follow the type), `type-narrow` (the link does not count) and `authority-by-channel`
+(`authority-4` and `authority-5` follow the channel that joins `centre-5` to `centre-3` or `centre-4`). Precedence is the usual one: a value the person set in Settings
+(`node`: `true` or `mean`, `school`) beats the school's, which beats the built-in default. The chart needs the Swiss ephemeris (the lunar nodes are two of the 13 bodies);
+on the fallback it is reported as unavailable, never shown without them.
+
+The built-in pack `human-design-default` (`packages/packs/methods/human-design-default/`) is the common tables written out. **Do not edit it.** Copy the folder, give the
+copy its own `id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it says that Seshatlas is not affiliated with or
+endorsed by Jovian Archive; a pack of your own that holds names or text of the tradition is yours to license.
+
 ## Western chart: lots, aspect patterns and parallels
 
 The built-in pack `western-astrology` (`adapter: western-astrology`, SPEC sections 12.4 and 12.8) already holds three files, `aspects.yaml`, `orbs.yaml` and
@@ -468,6 +502,12 @@ A Hebrew pack is refused for a missing file, a month table that lacks one of the
 `first` that is not 16 Nisan, a list of sefirot that is not seven, a table of pairings that is not seven rows of seven or whose cell is not
 `<inner>-she-be-<outer>`, an `angels.yaml` that is not 72 rows with row `n` at position `n`, a root that is not three Hebrew letters, a Latin spelling that
 is not one plain word, a repeated key, a convention outside its two choices, and a school that names a table the pack lacks.
+
+A Human Design pack is refused for a missing file, a wheel `order` that is not a permutation of 1 to 64 or a `start` outside 0 to 360, centres that do not hold each
+gate exactly once, a channel that is not `a-b` with `a < b`, that repeats, or that joins two gates of one centre, a rule table without a `kind` or whose last rule is not
+`when: {}`, a rule `id` that is not a plain id, a condition the code does not know, a rule that names a centre the pack lacks, a `type:` test in a type table (or one that
+names an id no type table gives), a profile that is not `n/m` with n and m from 1 to 6, a repeated profile, a table of more than 64 rules, a name or note that is not one
+plain line, a reserved key, and a school that names a table the pack lacks (or names a table of the wrong kind). The loader checks every table when the pack is installed.
 
 A Western pack's block files are refused for a lot operand that is not a body of the pack or a lot listed earlier, a lot given the id of a body, a lot set that
 names a lot the pack lacks (or two defaults), a sect rule the code cannot decide, a pattern edge that names an aspect the pack lacks or joins a slot it does not
