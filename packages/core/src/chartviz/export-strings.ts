@@ -4,12 +4,25 @@
 import { toTraditional } from '../i18n/hant.js';
 import { BAZI_STRINGS_EN, type BaziStrings } from './bazi.js';
 import type { Density } from './scene.js';
+import {
+  VEDIC_HEADER_EN,
+  VEDIC_HEADER_ZH_CN,
+  VEDIC_STRINGS_EN,
+  VEDIC_STRINGS_ZH_CN,
+  type VedicStrings,
+} from './vedic-square-strings.js';
 import { WESTERN_STRINGS_EN, type WesternStrings } from './western.js';
 import type { WesternLayer } from './western-layers.js';
 import { ZIWEI_STRINGS_EN, type ZiweiStrings } from './ziwei.js';
 
 export type ExportLanguage = 'zh-CN' | 'zh-TW' | 'en';
-export type ExportKind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky';
+export type ExportKind =
+  | 'western'
+  | 'ziwei'
+  | 'bazi-pillars'
+  | 'bazi-sky'
+  | 'vedic-north'
+  | 'vedic-south';
 
 /** The visible header lines above a picture. `{name}` holes are filled by the caller. */
 export type ExportHeaderStrings = {
@@ -39,6 +52,8 @@ export type ExportHeaderStrings = {
   place: string;
   /** A line under the header when the birth time is only approximate: the picture shows hour-dependent parts as if exact (review P1). */
   approx: string;
+  /** The same line for the Vedic squares: the Ascendant and the houses, not the double hour (a 紫微 word). Picked by kind. */
+  approxVedic: string;
   /** Between the items of one header line, and between a label and its value. */
   sep: string;
   colon: string;
@@ -49,6 +64,8 @@ export type ExportStrings = {
   western: Required<WesternStrings>;
   ziwei: ZiweiStrings;
   bazi: BaziStrings;
+  /** The North and South Indian squares of the Vedic chart (MM.5f). */
+  vedic: VedicStrings;
   header: ExportHeaderStrings;
 };
 
@@ -58,6 +75,7 @@ const HEADER_EN: ExportHeaderStrings = {
     ziwei: 'Zi Wei Dou Shu chart',
     'bazi-pillars': 'Four Pillars (BaZi) chart',
     'bazi-sky': 'Sky at birth (BaZi ring)',
+    ...VEDIC_HEADER_EN.kinds,
   },
   asOf: 'As of {date}',
   labelled: '{kind}: {label}',
@@ -88,6 +106,7 @@ const HEADER_EN: ExportHeaderStrings = {
   born: 'Born {when}',
   place: 'Birth place: {place}',
   approx: 'Birth time approximate: the double hour and what depends on it may be wrong.',
+  approxVedic: VEDIC_HEADER_EN.approxVedic,
   sep: '; ',
   colon: ': ',
 };
@@ -98,6 +117,7 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
     ziwei: '紫微斗数命盘',
     'bazi-pillars': '八字命盘',
     'bazi-sky': '出生时的天象（八字天体图）',
+    ...VEDIC_HEADER_ZH_CN.kinds,
   },
   asOf: '推算日期 {date}',
   labelled: '{kind}：{label}',
@@ -128,6 +148,7 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
   born: '出生 {when}',
   place: '出生地：{place}',
   approx: '出生时间是大约值：时辰及相关内容可能不准。',
+  approxVedic: VEDIC_HEADER_ZH_CN.approxVedic,
   sep: '；',
   colon: '：',
 };
@@ -293,12 +314,14 @@ const EN: ExportStrings = {
   },
   ziwei: { ...ZIWEI_STRINGS_EN, optionLabels: ZIWEI_OPTIONS_EN },
   bazi: BAZI_STRINGS_EN,
+  vedic: VEDIC_STRINGS_EN,
   header: HEADER_EN,
 };
 const ZH_CN: ExportStrings = {
   western: WESTERN_ZH_CN,
   ziwei: ZIWEI_ZH_CN,
   bazi: BAZI_ZH_CN,
+  vedic: VEDIC_STRINGS_ZH_CN,
   header: HEADER_ZH_CN,
 };
 // shortcut: Traditional Chinese is the Simplified table put through the display converter (ADR-0044), not hand-set;

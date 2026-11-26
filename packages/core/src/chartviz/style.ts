@@ -93,7 +93,19 @@ const SIGNS = [
   'aquarius',
   'pisces',
 ] as const;
-/** The words a `labels.yaml` may replace: the abbreviations on the Western wheel, the marks of a 紫微 palace, the 八字 column heads. */
+/** The nine graha ids of the Vedic squares, in the order of the table. */
+const VEDIC_GRAHAS = [
+  'sun',
+  'moon',
+  'mars',
+  'mercury',
+  'jupiter',
+  'venus',
+  'saturn',
+  'rahu',
+  'ketu',
+] as const;
+/** The words a `labels.yaml` may replace: the abbreviations on the Western wheel, the marks of a 紫微 palace, the 八字 column heads, the Vedic squares' Ascendant and retrograde marks and graha abbreviations. */
 export const LABEL_KEYS: readonly string[] = [
   'western.asc',
   'western.mc',
@@ -107,6 +119,9 @@ export const LABEL_KEYS: readonly string[] = [
   'bazi.position.day',
   'bazi.position.hour',
   'bazi.luck',
+  'vedic.asc',
+  'vedic.retrograde',
+  ...VEDIC_GRAHAS.map((g) => `vedic.graha.${g}`),
 ];
 
 // --- limits (the plan's table, section 9) -----------------------------------------------------------------------------------
@@ -510,7 +525,7 @@ export function aspectLook(kind: (typeof KINDS)[number], layout: Layout) {
 /** `strings` with the style's labels laid over them (a label the style lacks keeps the caller's word). */
 export function withLabels<S extends object>(
   strings: S,
-  family: 'western' | 'ziwei' | 'bazi',
+  family: 'western' | 'ziwei' | 'bazi' | 'vedic',
   labels: ChartStyle['labels'] | undefined,
 ): S {
   if (!labels || Object.keys(labels).length === 0) return strings;
@@ -534,6 +549,13 @@ export function withLabels<S extends object>(
       soulMark: pick('soul_mark', s.soulMark),
       bodyMark: pick('body_mark', s.bodyMark),
       originalMark: pick('original_mark', s.originalMark),
+    };
+  if (family === 'vedic')
+    return {
+      ...strings,
+      asc: pick('asc', s.asc),
+      retrograde: pick('retrograde', s.retrograde),
+      graha: table('graha', VEDIC_GRAHAS, 'graha'),
     };
   return {
     ...strings,

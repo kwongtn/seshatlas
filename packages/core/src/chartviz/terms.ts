@@ -7,7 +7,14 @@
 // the people who write the guides; a test holds the two together.
 import { type Scene, TERM_ID, walkNodes } from './scene.js';
 
-export const CHART_TERM_KINDS = ['western', 'ziwei', 'bazi-pillars', 'bazi-sky'] as const;
+export const CHART_TERM_KINDS = [
+  'western',
+  'ziwei',
+  'bazi-pillars',
+  'bazi-sky',
+  'vedic-north',
+  'vedic-south',
+] as const;
 export type ChartTermKind = (typeof CHART_TERM_KINDS)[number];
 
 export type ChartTerm = {
@@ -105,6 +112,38 @@ const SOLAR_TERMS = [
   ),
 ];
 const SKY_BODIES = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
+
+/**
+ * The marks of a Vedic square picture (MM.5f): the nine grahas by the ids of the Western guide (the seven planets, and Rahu and Ketu as
+ * the north and the south node), the Ascendant mark and the retrograde mark. Boxes, sign numerals, rashi names and degrees carry no id
+ * (as the Western wheel's house numbers have none), so no namespace and no guide are added.
+ */
+const vedicSpaces = (layout: 'north' | 'south'): readonly Space[] => [
+  {
+    ns: 'planet',
+    what: 'the planet or luminary {} (the same id as in the Western chart)',
+    node: `\`vedic.${layout}.body.<id>\` (the graha group)`,
+    names: SKY_BODIES,
+  },
+  {
+    ns: 'point',
+    what: 'the calculated point {} (Rahu is the north node, Ketu the south node)',
+    node: `\`vedic.${layout}.body.rahu\` and \`vedic.${layout}.body.ketu\` (the graha groups)`,
+    names: ['north-node', 'south-node'],
+  },
+  {
+    ns: 'angle',
+    what: 'the chart angle {}',
+    node: `\`vedic.${layout}.mark.asc\` (the Ascendant mark, drawn from the density labelled up)`,
+    names: ['ascendant'],
+  },
+  {
+    ns: 'motion',
+    what: 'the apparent motion {}',
+    node: `\`vedic.${layout}.mark.retro.<id>\` (the mark)`,
+    names: ['retrograde'],
+  },
+];
 
 const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   western: [
@@ -274,6 +313,8 @@ const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
       names: SKY_BODIES,
     },
   ],
+  'vedic-north': vedicSpaces('north'),
+  'vedic-south': vedicSpaces('south'),
 };
 
 const fill = (what: string, name: string) => what.replace('{}', name);

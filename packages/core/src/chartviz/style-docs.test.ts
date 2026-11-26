@@ -74,8 +74,10 @@ describe('docs/CHART-STYLE-PACKS.md', () => {
       'ziwei.soul_mark',
       'bazi.luck',
       'bazi.position.hour',
+      'vedic.graha.rahu',
     ])
       expect(LABEL_KEYS).toContain(k);
+    expect(doc).toContain('`vedic.graha.rahu`');
     for (const k of ['sign.aries', 'body.vesta', 'aspect.quincunx', 'mark.retrograde'])
       expect(GLYPH_KEYS).toContain(k);
     expect(doc).toContain('**4.5:1**');

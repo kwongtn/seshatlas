@@ -482,6 +482,7 @@ describe('hostile input: every fault is refused with a precise finding', () => {
 
   it('every label key and layout parameter the guide can name exists', () => {
     expect(LABEL_KEYS).toContain('western.sign.aries');
+    expect(LABEL_KEYS).toContain('vedic.graha.ketu');
     expect(Object.keys(LAYOUT_SPEC)).toContain('western.layers.aspect-grid');
   });
 

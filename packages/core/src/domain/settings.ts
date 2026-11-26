@@ -669,7 +669,13 @@ const settingsFields = {
    * says, so it must not enter the providers' options or make a stored chart stale. Only the person sets it.
    */
   chart_styles: z
-    .strictObject({ western: PackId.optional(), ziwei: PackId.optional(), bazi: PackId.optional() })
+    .strictObject({
+      western: PackId.optional(),
+      ziwei: PackId.optional(),
+      bazi: PackId.optional(),
+      // The North and South Indian square pictures of the Vedic chart (MM.5f): both kinds share this family.
+      vedic: PackId.optional(),
+    })
     .optional(),
   /**
    * Beginner mode (ADR-0078): small (i) buttons that explain terms. Absent means off, so old documents and clients are

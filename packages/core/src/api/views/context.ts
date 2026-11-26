@@ -322,8 +322,15 @@ export type EntityChartCopy = z.infer<typeof EntityChartCopy>;
 // A chart as a picture file (M7.5, ADR-0071). Everything in the body is a bounded choice: no free text, no style, no string that
 // lands in the file (the server owns every word). `png` is accepted by the schema so the answer can be a typed "not yet".
 
-/** The pictures an entity can export: the Western wheel, the 紫微 palaces, the 八字 pillars and the 八字 sky ring. */
-export const CHART_EXPORT_KINDS = ['western', 'ziwei', 'bazi-pillars', 'bazi-sky'] as const;
+/** The pictures an entity can export: the Western wheel, the 紫微 palaces, the 八字 pillars and sky ring, and the North and South Indian squares of the Vedic chart. */
+export const CHART_EXPORT_KINDS = [
+  'western',
+  'ziwei',
+  'bazi-pillars',
+  'bazi-sky',
+  'vedic-north',
+  'vedic-south',
+] as const;
 export type ChartExportKind = (typeof CHART_EXPORT_KINDS)[number];
 
 const layerToggle = z.boolean().optional();
@@ -362,6 +369,8 @@ export const CHART_EXPORT_OPTION_KEYS: Readonly<
   ziwei: ['density', 'period', 'layout', 'gods', 'fly_from'],
   'bazi-pillars': ['density', 'order'],
   'bazi-sky': ['density'],
+  'vedic-north': ['density'],
+  'vedic-south': ['density'],
 };
 
 export const ChartExportBody = z
@@ -409,7 +418,7 @@ export type ChartExportBody = z.input<typeof ChartExportBody>;
 
 /** `GET /api/chart-styles/preview` (ADR-0075): a made-up sample chart of a family drawn in an installed style. */
 export const ChartStylePreviewQuery = z.strictObject({
-  family: z.enum(['western', 'ziwei', 'bazi']),
+  family: z.enum(['western', 'ziwei', 'bazi', 'vedic']),
   /** A chart-style pack id (its newest version) or an `id@version`. */
   style: z.string().min(1).max(100),
   theme: z.enum(['light', 'dark']),

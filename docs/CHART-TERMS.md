@@ -1,6 +1,6 @@
 # Chart terms: the ids a chart picture can explain
 
-For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart and the two 八字 pictures can explain their symbols with the same
+For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart, the two 八字 pictures and the two Vedic squares (North and South Indian) can explain their symbols with the same
 small (i) as the rest of the app, **when Beginner mode is on and a guide defines the term**. This file is the closed list of term ids those pictures carry. The code is
 `packages/core/src/chartviz/terms.ts` (`CHART_TERMS`); a test keeps this file and that constant identical. The decision record is [ADR-0083](adr/0083-chart-terms.md); the guide format is
 [GUIDE-PACKS.md](GUIDE-PACKS.md) and SPEC section 6.10.
@@ -43,6 +43,7 @@ Names of 紫微 and 八字 terms are written in Simplified Chinese (the calculat
 
 - What a house, palace, star, ten god or aspect **means**: interpretation, not a term (P2).
 - House numbers (`western.house.<n>` names only the system, see `house-system`).
+- Vedic squares: the sign numerals in every box, the rashi names, the whole degrees and the boxes themselves, as the Western house numbers have no term. The squares reuse ids that already exist (`planet:*`, `point:north-node` and `point:south-node` for Rahu and Ketu, `angle:ascendant`, `motion:retrograde`), so they add no namespace and no guide; `sign:aries` is not used for a rashi box (its text is about the tropical zodiac).
 - 紫微: the 亮度 labels (庙, 旺 ...), the 长生 twelve gods in the corner of a palace, the 博士, 将前 and 岁前 rows, the 大限 age range, a star that a chart-data pack adds beyond the default placement
   (the 中州 stars), and the 流曜 of a period. The payload gives these in the chart language without a language independent key, so a term for them would depend on the language.
 - Western: the degree labels, and the Vertex (the picture does not draw it).
@@ -350,3 +351,39 @@ A new id is added in `terms.ts`, here and in the guide, together; the test fails
 | `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
 | `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
 | `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn (the same id as in the Western chart) | `bazi.sky.body.<id>` (the body group) |
+
+## Vedic North Indian square (`vedic-north`)
+
+11 term ids. The same ids as the Western wheel, on the grahas and two marks of the picture; the sign numerals, the boxes, the rashi names and the degrees carry none.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `planet:sun` | own | the planet or luminary sun (the same id as in the Western chart) | `vedic.north.body.<id>` (the graha group) |
+| `planet:moon` | own | the planet or luminary moon (the same id as in the Western chart) | `vedic.north.body.<id>` (the graha group) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury (the same id as in the Western chart) | `vedic.north.body.<id>` (the graha group) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus (the same id as in the Western chart) | `vedic.north.body.<id>` (the graha group) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars (the same id as in the Western chart) | `vedic.north.body.<id>` (the graha group) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter (the same id as in the Western chart) | `vedic.north.body.<id>` (the graha group) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn (the same id as in the Western chart) | `vedic.north.body.<id>` (the graha group) |
+| `point:north-node` | own | the calculated point north-node (Rahu is the north node, Ketu the south node) | `vedic.north.body.rahu` and `vedic.north.body.ketu` (the graha groups) |
+| `point:south-node` | own | the calculated point south-node (Rahu is the north node, Ketu the south node) | `vedic.north.body.rahu` and `vedic.north.body.ketu` (the graha groups) |
+| `angle:ascendant` | own | the chart angle ascendant | `vedic.north.mark.asc` (the Ascendant mark, drawn from the density labelled up) |
+| `motion:retrograde` | own | the apparent motion retrograde | `vedic.north.mark.retro.<id>` (the mark) |
+
+## Vedic South Indian square (`vedic-south`)
+
+11 term ids. The same ids as the Western wheel, on the grahas and two marks of the picture; the sign numerals, the boxes, the rashi names and the degrees carry none.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `planet:sun` | own | the planet or luminary sun (the same id as in the Western chart) | `vedic.south.body.<id>` (the graha group) |
+| `planet:moon` | own | the planet or luminary moon (the same id as in the Western chart) | `vedic.south.body.<id>` (the graha group) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury (the same id as in the Western chart) | `vedic.south.body.<id>` (the graha group) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus (the same id as in the Western chart) | `vedic.south.body.<id>` (the graha group) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars (the same id as in the Western chart) | `vedic.south.body.<id>` (the graha group) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter (the same id as in the Western chart) | `vedic.south.body.<id>` (the graha group) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn (the same id as in the Western chart) | `vedic.south.body.<id>` (the graha group) |
+| `point:north-node` | own | the calculated point north-node (Rahu is the north node, Ketu the south node) | `vedic.south.body.rahu` and `vedic.south.body.ketu` (the graha groups) |
+| `point:south-node` | own | the calculated point south-node (Rahu is the north node, Ketu the south node) | `vedic.south.body.rahu` and `vedic.south.body.ketu` (the graha groups) |
+| `angle:ascendant` | own | the chart angle ascendant | `vedic.south.mark.asc` (the Ascendant mark, drawn from the density labelled up) |
+| `motion:retrograde` | own | the apparent motion retrograde | `vedic.south.mark.retro.<id>` (the mark) |

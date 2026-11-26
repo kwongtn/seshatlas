@@ -87,8 +87,15 @@ export const ChartRef = z.strictObject({
   language: z.enum(['zh-CN', 'zh-TW', 'en']),
   // A picture that left as a file (ADR-0071). All optional, so a record of a copy (ADR-0050) stays valid. Never the picture.
   format: z.enum(['svg', 'png']).optional(),
-  /** The chart kind drawn: the Western wheel, the 紫微 palaces, the 八字 pillars or the 八字 sky ring. */
-  view: z.enum(['western', 'ziwei', 'bazi-pillars', 'bazi-sky']).optional(),
+  /**
+   * The chart kind drawn: the Western wheel, the 紫微 palaces, the 八字 pillars or the 八字 sky ring, and (MM.5f) the North or South
+   * Indian square picture of the Vedic chart. A record is stored JSON: an OLDER build cannot read a record that names a kind it
+   * does not have (the enum refuses it), so after a downgrade the records of the two Vedic kinds fail to parse; the owner approved
+   * widening this list (docs/handoffs/mm-5f-status.md question 4, ADR of MM.5f).
+   */
+  view: z
+    .enum(['western', 'ziwei', 'bazi-pillars', 'bazi-sky', 'vedic-north', 'vedic-south'])
+    .optional(),
   /**
    * The chart style pack the picture was drawn in (M7.7): `<id>@<version>`, or `default` when no style pack was installed. It is any
    * pack ref the installer accepts (`kwongtn/my-look@1.0.0-RC1+b5`): a narrower pattern here made one export with such a pack break

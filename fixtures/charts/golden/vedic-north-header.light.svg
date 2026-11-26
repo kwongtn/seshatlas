@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 746" role="img" aria-labelledby="s4772a49f-title s4772a49f-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s4772a49f-title">Vedic chart, North Indian layout</title>
+<desc id="s4772a49f-desc">North Indian chart: the twelve houses, each with the number of its sign and the grahas in it. Ju 9° Mithuna R; Ke 22° Karka; Mo 20° Simha; Ma 26° Vrischika; Me 17° Dhanu R; Sa 23° Dhanu; Su 1° Makara; Ve 7° Makara R; Ra 22° Makara. Vedic chart, North Indian layout: Person 5D6E7A. As of 2026-11-06; Detail: names. Birth time approximate: the Ascendant, the houses and what depends on them may be wrong.. Born 1990-01-15 12:00. style default.</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="746" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="header">
+<text x="14" y="24.95" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">Vedic chart, North Indian layout: Person 5D6E7A</text>
+<text x="14" y="40.93" text-anchor="start" font-size="10.5" fill="#5b5147">As of 2026-11-06; Detail: names</text>
+<text x="14" y="56.16" text-anchor="start" font-size="10.5" fill="#5b5147">Birth time approximate: the Ascendant, the houses and what depends on them may be wrong.</text>
+<text x="14" y="71.39" text-anchor="start" font-size="10.5" fill="#5b5147">Born 1990-01-15 12:00</text>
+</g>
+<g id="grid">
+<path d="M320 403L170 253L320 103L470 253Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 103L320 103L170 253Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 103L170 253L20 403Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 403L170 253L20 403L170 553Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 403L170 553L20 703Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 703L170 553L320 703Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 403L170 553L320 703L470 553Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 703L470 553L620 703Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M620 703L470 553L620 403Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 403L470 553L620 403L470 253Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M620 403L470 253L620 103Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M620 103L470 253L320 103Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="20" y="103" width="600" height="600" fill="none" stroke="#837462" stroke-width="2.5"/>
+</g>
+<g id="signs">
+<text x="320" y="384.48" text-anchor="middle" font-size="12" fill="#5b5147">1</text>
+<text x="170" y="234.48" text-anchor="middle" font-size="12" fill="#5b5147">2</text>
+<text x="148" y="256.48" text-anchor="middle" font-size="12" fill="#5b5147">3</text>
+<text x="298" y="406.48" text-anchor="middle" font-size="12" fill="#5b5147">4</text>
+<text x="148" y="556.48" text-anchor="middle" font-size="12" fill="#5b5147">5</text>
+<text x="170" y="578.48" text-anchor="middle" font-size="12" fill="#5b5147">6</text>
+<text x="320" y="428.48" text-anchor="middle" font-size="12" fill="#5b5147">7</text>
+<text x="470" y="578.48" text-anchor="middle" font-size="12" fill="#5b5147">8</text>
+<text x="492" y="556.48" text-anchor="middle" font-size="12" fill="#5b5147">9</text>
+<text x="342" y="406.48" text-anchor="middle" font-size="12" fill="#5b5147">10</text>
+<text x="492" y="256.48" text-anchor="middle" font-size="12" fill="#5b5147">11</text>
+<text x="470" y="234.48" text-anchor="middle" font-size="12" fill="#5b5147">12</text>
+</g>
+<g id="angles">
+<text x="320" y="365.19" text-anchor="middle" font-size="11" font-weight="bold" fill="#2a2420">Asc</text>
+</g>
+<g id="bodies">
+<text x="71.35" y="257.93" text-anchor="middle" font-size="17" fill="#2a2420">Ju</text>
+<text x="158.34" y="407.93" text-anchor="middle" font-size="17" fill="#2a2420">Ke</text>
+<text x="77" y="557.93" text-anchor="middle" font-size="17" fill="#2a2420">Mo</text>
+<text x="470" y="662.58" text-anchor="middle" font-size="17" fill="#2a2420">Ma</text>
+<text x="537.75" y="557.93" text-anchor="middle" font-size="17" fill="#2a2420">Me</text>
+<text x="588.25" y="557.93" text-anchor="middle" font-size="17" fill="#2a2420">Sa</text>
+<text x="436.82" y="407.93" text-anchor="middle" font-size="17" fill="#2a2420">Su</text>
+<text x="476.02" y="407.93" text-anchor="middle" font-size="17" fill="#2a2420">Ve</text>
+<text x="526.51" y="407.93" text-anchor="middle" font-size="17" fill="#2a2420">Ra</text>
+</g>
+<g id="retrograde">
+<text x="86.45" y="257.93" text-anchor="start" font-size="12.24" fill="#2a2420">R</text>
+<text x="552.85" y="557.93" text-anchor="start" font-size="12.24" fill="#2a2420">R</text>
+<text x="491.12" y="407.93" text-anchor="start" font-size="12.24" fill="#2a2420">R</text>
+</g>
+<g id="footer">
+<text x="14" y="740.78" text-anchor="start" font-size="8.5" fill="#5b5147">style default</text>
+</g>
+</svg>

@@ -1,10 +1,10 @@
 # Chart style packs: a guide for pack authors
 
 A chart style pack is a method pack (`method.yaml`) with `adapter: chart-style` and `input_kind: chart`. It changes how the **chart pictures**
-(the Western wheel, the 紫微斗数 palaces, the 八字 pillars and sky ring) are drawn: the colours, some of the symbols, the line widths and a few short
+(the Western wheel, the 紫微斗数 palaces, the 八字 pillars and sky ring, and the North and South Indian squares of the Vedic chart) are drawn: the colours, some of the symbols, the line widths and a few short
 labels. It never changes a calculation, and what a chart says is not in it: the same stored chart can be drawn in any style, and choosing a style
 never makes a stored chart stale. Several styles can be installed side by side; **Settings > Charts > Appearance** lets the person pick one for each of
-the three families (Western, 紫微斗数, 八字) and shows a made-up sample chart in light and dark. Nothing picks a style automatically, and installing a
+the four families (Western, 紫微斗数, 八字, Vedic) and shows a made-up sample chart in light and dark. Nothing picks a style automatically, and installing a
 pack never changes the choice. Design and decisions: ADR-0075.
 
 The built-in styles `chart-style-default` (the look the app has always had), `chart-style-print` (greys only; the six aspect kinds are told apart by dash
@@ -15,7 +15,9 @@ its own `id`, and change the copy.
 
 A pack is **data**: four small YAML files with numbers, `#rrggbb` colours, short words and path data for glyphs. It cannot carry an SVG element, CSS, a
 font, a URL, a script or a layout algorithm, and a file with any key the validator does not know is **refused, not ignored**. New picture layouts
-(a Vedic square chart, say) are code: a pack can only choose between the layouts the app has, by name, and tune their numbers.
+(an East Indian square chart, say) are code: a pack can only choose between the layouts the app has, by name, and tune their numbers.
+The **Vedic** family styles both square pictures (`vedic-north` and `vedic-south`); they draw with the existing tones only (the frame in `line.strong`,
+the numerals and degrees in `muted`, the grahas and the marks in `ink`), so a palette written for the other families already covers them.
 
 ## How a style is applied
 
@@ -91,7 +93,9 @@ element.earth element.metal element.water transit`. A missing tone, an unknown t
 `locales:` a table of locale -> label -> text. At most **20 locales**; a locale is `en`, `zh-CN`, `zh-TW`, `pt-BR` ... ; `zh` serves `zh-CN` and `zh-TW`.
 A label is **one plain line of 1 to 40 characters**: no line break, no control or direction (bidi) character, no `|`. The labels you may set:
 `western.asc`, `western.mc`, `western.retrograde`, `western.sign.aries` ... `western.sign.pisces`, `ziwei.soul_mark`, `ziwei.body_mark`, `ziwei.original_mark`,
-`bazi.position.year`, `bazi.position.month`, `bazi.position.day`, `bazi.position.hour`, `bazi.luck`. An unknown label is refused.
+`bazi.position.year`, `bazi.position.month`, `bazi.position.day`, `bazi.position.hour`, `bazi.luck`, and for the Vedic squares `vedic.asc`, `vedic.retrograde` and the
+nine abbreviations `vedic.graha.sun`, `vedic.graha.moon`, `vedic.graha.mars`, `vedic.graha.mercury`, `vedic.graha.jupiter`, `vedic.graha.venus`, `vedic.graha.saturn`,
+`vedic.graha.rahu`, `vedic.graha.ketu` (the built-in words are Su Mo Ma Me Ju Ve Sa Ra Ke, so a pack can set the Sanskrit-based abbreviations). An unknown label is refused.
 Pictures saved as outlined shapes (the default for files) draw every letter from a built-in character set, so a character outside it makes that export
 refuse with the reason (choose editable text for the file, or a label from the common characters).
 
@@ -216,6 +220,6 @@ locales:
 
 ## What is not offered
 
-No new picture layout (Vedic squares, a vertical 紫微 grid with different cells, a different 八字 arrangement): layouts are code, and a pack names one of them.
+No new picture layout (an East Indian square, a vertical 紫微 grid with different cells, a different 八字 arrangement): layouts are code, and a pack names one of them. The North and South Indian squares of the Vedic chart exist (MM.5f); a pack styles them and cannot change their geometry.
 No fonts, no images, no CSS, no animation, no pattern fills (the print style tells things apart with dashes, widths and shapes instead). No per-chart or
 per-person style, and no style that changes a chart's words other than the short labels above.

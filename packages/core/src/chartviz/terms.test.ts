@@ -25,6 +25,12 @@ import {
 } from './terms.js';
 import { westernPlanetsOnly, westernWithHouses, westernWithheld } from './test-payloads.js';
 import { THEMES } from './tones.js';
+import {
+  buildVedicNorthScene,
+  buildVedicSouthScene,
+  type VedicSquareInput,
+} from './vedic-square.js';
+import { VEDIC_STRINGS_EN, VEDIC_STRINGS_ZH_CN } from './vedic-square-strings.js';
 import { buildWesternScene } from './western.js';
 import { WESTERN_LAYERS } from './western-layers.js';
 import { WESTERN_STRINGS_EN } from './western-strings.js';
@@ -85,6 +91,9 @@ describe('the closed list', () => {
     expect(ids('ziwei')).toHaveLength(84);
     expect(ids('bazi-pillars')).toHaveLength(92);
     expect(ids('bazi-sky')).toHaveLength(43);
+    // Seven planets, Rahu and Ketu, the Ascendant mark and the retrograde mark: the ids of the Western guide, none of their own.
+    expect(ids('vedic-north')).toHaveLength(11);
+    expect(ids('vedic-south')).toHaveLength(11);
     expect(CHART_TERMS.ziwei.filter((t) => t.id.startsWith('ziwei-star:'))).toHaveLength(66);
     expect(CHART_TERMS['bazi-pillars'].filter((t) => t.id.startsWith('bazi-nayin:'))).toHaveLength(
       30,
@@ -96,7 +105,7 @@ describe('the closed list', () => {
     const found: Record<string, string[]> = {};
     let kind: string | undefined;
     for (const line of doc.split('\n')) {
-      const h = /^## .*`(western|ziwei|bazi-pillars|bazi-sky)`/.exec(line);
+      const h = /^## .*`(western|ziwei|bazi-pillars|bazi-sky|vedic-north|vedic-south)`/.exec(line);
       if (h) {
         kind = h[1];
         found[kind as string] = [];
@@ -491,6 +500,68 @@ describe('the 八字 pictures', () => {
         for (const term of sceneTerms(s)) expect(out, term).not.toContain(term);
       }
     }
+  });
+});
+
+describe('the Vedic squares (MM.5f)', () => {
+  // The probe chart by sign (mm-5a-status.md 7.4): sign number, degree, retrograde.
+  const put: [string, number, number, boolean][] = [
+    ['sun', 10, 1.1, false],
+    ['moon', 5, 20.9, false],
+    ['mars', 8, 26, false],
+    ['mercury', 9, 17.8, true],
+    ['jupiter', 3, 9.7, true],
+    ['venus', 10, 7.1, true],
+    ['saturn', 9, 23.6, false],
+    ['rahu', 10, 22.9, false],
+    ['ketu', 4, 22.9, false],
+  ];
+  const input: VedicSquareInput = {
+    boxes: Array.from({ length: 12 }, (_, i) => ({
+      sign: i + 1,
+      name: `Rashi ${i + 1}`,
+      grahas: put
+        .filter((r) => r[1] === i + 1)
+        .map(([body, , degree, retrograde]) => ({ body, degree, retrograde })),
+      ...(i === 0 ? { ascendant: true as const } : {}),
+    })),
+  };
+  const scenes = (strings = VEDIC_STRINGS_EN) =>
+    [
+      ['vedic-north', buildVedicNorthScene(input, { strings, density: 'full' })],
+      ['vedic-south', buildVedicSouthScene(input, { strings, density: 'full' })],
+    ] as const;
+
+  it('names the grahas by the Western ids, Rahu and Ketu as the two nodes, the Ascendant mark and the retrograde mark', () => {
+    for (const [kind, scene] of scenes()) {
+      const layout = kind.slice('vedic-'.length);
+      const t = termsByKey(scene as Scene);
+      expect(t.get(`vedic.${layout}.body.sun`), kind).toBe('planet:sun');
+      expect(t.get(`vedic.${layout}.body.saturn`), kind).toBe('planet:saturn');
+      expect(t.get(`vedic.${layout}.body.rahu`), kind).toBe('point:north-node');
+      expect(t.get(`vedic.${layout}.body.ketu`), kind).toBe('point:south-node');
+      expect(t.get(`vedic.${layout}.mark.asc`), kind).toBe('angle:ascendant');
+      expect(t.get(`vedic.${layout}.mark.retro.venus`), kind).toBe('motion:retrograde');
+      // Nine grahas, the Ascendant mark and three retrograde marks; no box, numeral or degree carries one.
+      expect(t.size, kind).toBe(9 + 1 + 3);
+      const allowed = new Set(ids(kind));
+      for (const term of sceneTerms(scene as Scene)) expect(allowed.has(term), term).toBe(true);
+      expect(new Set(sceneTerms(scene as Scene)).size, kind).toBe(11);
+    }
+  });
+
+  it('is the same in English and Chinese, adds no key, does not change the scene id and is not printed', () => {
+    const zh = scenes(VEDIC_STRINGS_ZH_CN);
+    scenes().forEach(([kind, s], i) => {
+      const scene = s as Scene;
+      expect(asString(termsByKey(zh[i]?.[1] as Scene)), kind).toBe(asString(termsByKey(scene)));
+      expect(stripped(scene).id).toBe(scene.id);
+      for (const theme of THEMES) {
+        const out = sceneToSvg(scene, { mode: 'file', theme });
+        expect(out).toBe(sceneToSvg(stripped(scene), { mode: 'file', theme }));
+        for (const term of sceneTerms(scene)) expect(out, term).not.toContain(term);
+      }
+    });
   });
 });
 

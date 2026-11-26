@@ -132,6 +132,35 @@ export {
 } from './terms.js';
 export { isTone, THEMES, type Theme, TONE_PALETTE, TONE_VAR, TONES, type Tone } from './tones.js';
 export {
+  buildVedicNorthScene,
+  buildVedicSouthScene,
+  VEDIC_FRAME,
+  VEDIC_NORTH_HOUSES,
+  VEDIC_SOUTH_CELLS,
+  type VedicBox,
+  type VedicBoxes,
+  type VedicGrahaMark,
+  type VedicSceneOptions,
+  type VedicSquareInput,
+  vedicBoxesOf,
+  vedicHouseOfSign,
+  vedicNorthPolygon,
+  vedicSignInHouse,
+  vedicSouthRect,
+} from './vedic-square.js';
+export {
+  VEDIC_HEADER_EN,
+  VEDIC_HEADER_ZH_CN,
+  VEDIC_HEADER_ZH_TW,
+  VEDIC_STRINGS_EN,
+  VEDIC_STRINGS_ZH_CN,
+  VEDIC_STRINGS_ZH_TW,
+  type VedicHeaderStrings,
+  type VedicSquareKind,
+  type VedicStrings,
+  vedicWords,
+} from './vedic-square-strings.js';
+export {
   ASPECT_STYLE,
   buildWesternScene,
   WESTERN_STRINGS_EN,

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="s5f4bd1b0-title s5f4bd1b0-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s5f4bd1b0-title">Vedic chart, North Indian layout</title>
+<desc id="s5f4bd1b0-desc">North Indian chart: the twelve houses, each with the number of its sign and the grahas in it. Ke 22° Karka; Mo 20° Simha; Ma 26° Vrischika; Me 17° Dhanu R; Sa 23° Dhanu; Su 1° Makara; Ve 7° Makara R; Ra 22° Makara; Ju 9° Mithuna R.</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="640" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<path d="M320 320L170 170L320 20L470 170Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 20L320 20L170 170Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 20L170 170L20 320Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 320L170 170L20 320L170 470Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 320L170 470L20 620Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 620L170 470L320 620Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 320L170 470L320 620L470 470Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 620L470 470L620 620Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M620 620L470 470L620 320Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 320L470 470L620 320L470 170Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M620 320L470 170L620 20Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M620 20L470 170L320 20Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="20" y="20" width="600" height="600" fill="none" stroke="#837462" stroke-width="2.5"/>
+</g>
+<g id="signs">
+<text x="320" y="301.48" text-anchor="middle" font-size="12" fill="#5b5147">4</text>
+<text x="170" y="151.48" text-anchor="middle" font-size="12" fill="#5b5147">5</text>
+<text x="148" y="173.48" text-anchor="middle" font-size="12" fill="#5b5147">6</text>
+<text x="298" y="323.48" text-anchor="middle" font-size="12" fill="#5b5147">7</text>
+<text x="148" y="473.48" text-anchor="middle" font-size="12" fill="#5b5147">8</text>
+<text x="170" y="495.48" text-anchor="middle" font-size="12" fill="#5b5147">9</text>
+<text x="320" y="345.48" text-anchor="middle" font-size="12" fill="#5b5147">10</text>
+<text x="470" y="495.48" text-anchor="middle" font-size="12" fill="#5b5147">11</text>
+<text x="492" y="473.48" text-anchor="middle" font-size="12" fill="#5b5147">12</text>
+<text x="342" y="323.48" text-anchor="middle" font-size="12" fill="#5b5147">1</text>
+<text x="492" y="173.48" text-anchor="middle" font-size="12" fill="#5b5147">2</text>
+<text x="470" y="151.48" text-anchor="middle" font-size="12" fill="#5b5147">3</text>
+</g>
+<g id="angles">
+<text x="320" y="282.19" text-anchor="middle" font-size="11" font-weight="bold" fill="#2a2420">Asc</text>
+</g>
+<g id="bodies">
+<text x="320" y="167.3" text-anchor="middle" font-size="17" fill="#2a2420">Ke</text>
+<text x="170" y="70.28" text-anchor="middle" font-size="17" fill="#2a2420">Mo</text>
+<text x="77" y="474.93" text-anchor="middle" font-size="17" fill="#2a2420">Ma</text>
+<text x="144.75" y="579.58" text-anchor="middle" font-size="17" fill="#2a2420">Me</text>
+<text x="195.25" y="579.58" text-anchor="middle" font-size="17" fill="#2a2420">Sa</text>
+<text x="275.15" y="478.67" text-anchor="middle" font-size="17" fill="#2a2420">Su</text>
+<text x="314.35" y="478.67" text-anchor="middle" font-size="17" fill="#2a2420">Ve</text>
+<text x="364.85" y="478.67" text-anchor="middle" font-size="17" fill="#2a2420">Ra</text>
+<text x="464.35" y="70.28" text-anchor="middle" font-size="17" fill="#2a2420">Ju</text>
+</g>
+<g id="retrograde">
+<text x="159.85" y="579.58" text-anchor="start" font-size="12.24" fill="#2a2420">R</text>
+<text x="329.45" y="478.67" text-anchor="start" font-size="12.24" fill="#2a2420">R</text>
+<text x="479.45" y="70.28" text-anchor="start" font-size="12.24" fill="#2a2420">R</text>
+</g>
+</svg>
