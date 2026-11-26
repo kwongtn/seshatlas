@@ -223,6 +223,9 @@ test('a newer build refreshing its built-in round deck re-derives the orientatio
   await page.reload();
   await expect(page.getByText('Upright · 30°')).toBeVisible();
 
+  // The reloaded page is now under the service worker and starts the background offline warm-up (`offline.ts`); stopping the
+  // server under that fetch logs a console error, which the fixture rightly fails on. Close the page first (it races, ~70% of runs).
+  await page.close();
   await server.stop();
   const next = await startServer({ dataDir: server.dataDir });
   const context = await browser.newContext({ baseURL: next.url });
