@@ -252,6 +252,8 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         time_known: 'exact' as const,
       },
       gender: null,
+      type: 'person' as const,
+      property: null,
     };
     for (const bad of [{ day_begins: 'nightfall' }, { angel_dating: 'mystic' }]) {
       const source = {

@@ -153,11 +153,11 @@ export const area: Area = {
     'POST /api/entities/:id/charts/copy': {
       expect: 'same-404-as-unknown',
       attack: (c) =>
-        ['western-astrology', 'human-design', 'vedic'].map((provider_id) => ({
+        ['western-astrology', 'human-design', 'vedic', 'feng-shui'].map((provider_id) => ({
           params: { id: c.f.entity },
           json: { provider_id, language: 'en' },
         })),
-      note: 'the system of the second and third attack has its switch off in the seed: the entity guard comes before it, so the answer is the 404 of an unknown id',
+      note: 'the system of the second to fourth attack has its switch off in the seed: the entity guard comes before it, so the answer is the 404 of an unknown id',
     },
     'POST /api/entities/:id/charts/export': {
       expect: 'same-404-as-unknown',

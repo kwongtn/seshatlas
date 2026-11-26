@@ -221,6 +221,8 @@ describe('part-level reasons: a part that needs a place is unavailable inside a 
         location: AYODHYA,
       },
       gender: null,
+      type: 'person' as const,
+      property: null,
     };
     const WHEN = { at: noonOf(AS_OF, 'Asia/Kolkata'), tz: 'Asia/Kolkata' };
     const run = async (source: ChartSource, withholdPlace: boolean) => {
@@ -478,6 +480,8 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         location: AYODHYA,
       },
       gender: null,
+      type: 'person' as const,
+      property: null,
     };
     const bad: Record<string, unknown>[] = [
       { ayanamsa: 'zzz-lahiri' },

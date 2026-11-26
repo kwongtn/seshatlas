@@ -45,7 +45,7 @@ const entryOf = async (
   const entries = await chartsAsOf(
     s.ctx,
     { ...SOURCE, charts },
-    { birth: birthAt(utc), gender: null },
+    { birth: birthAt(utc), gender: null, type: 'person', property: null },
     WHEN,
     { force: true },
   );
@@ -261,7 +261,7 @@ describe('determinism (P3)', () => {
         await chartsAsOf(
           s.ctx,
           { ...SOURCE, charts: charts ?? SOURCE.charts },
-          { birth: birthAt('1992-12-08T23:35:00Z'), gender: null },
+          { birth: birthAt('1992-12-08T23:35:00Z'), gender: null, type: 'person', property: null },
           { at, tz: 'UTC' },
         )
       ).find((x) => x.state.provider_id === 'human-design')?.snapshot;

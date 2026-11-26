@@ -101,6 +101,18 @@ export function chartOptionsFor(
       const { enabled: _on, school, ...rest } = defined(s.charts?.vedic);
       return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
     }
+    case 'feng-shui': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option. `year_boundary`, `target` (no default) and `school` are the person's
+      // own keys. The gender of the Kua is read the way 八字 reads it: `gender_other_as` is the shared setting of the ziwei group.
+      const { enabled: _on, school, ...rest } = defined(s.charts?.feng_shui);
+      const other = defined(s.charts?.ziwei).gender_other_as;
+      return {
+        ...(other ? { gender_other_as: other } : {}),
+        ...rest,
+        ...files,
+        ...(school && files.chart_data ? { school } : {}),
+      };
+    }
     default: {
       const never: never = id;
       throw new RangeError(`No chart options for ${String(never)}`);

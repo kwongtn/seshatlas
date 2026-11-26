@@ -69,6 +69,8 @@ async function run(
         ...(place ? { location: place } : {}),
       },
       gender: null,
+      type: 'person',
+      property: null,
     },
     o.when ?? WHEN,
     { force: true, withholdPlace: o.withholdPlace ?? false },

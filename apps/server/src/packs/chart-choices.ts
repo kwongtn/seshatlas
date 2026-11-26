@@ -8,6 +8,7 @@ import {
   DEFAULT_WESTERN_LOTS,
   DEFAULT_WESTERN_STARS,
   DEFAULT_WESTERN_TIMING,
+  type FengShuiChartData,
   type HebrewChartData,
   type HumanDesignChartData,
   type LoadedMethod,
@@ -15,6 +16,7 @@ import {
   type MesoamericanChartData,
   type MethodChoice,
   parseBaziData,
+  parseFengShuiData,
   parseHebrewData,
   parseHumanDesignData,
   parseMesoamericanData,
@@ -44,7 +46,8 @@ export type ChartPackData =
   | { adapter: 'mesoamerican'; data: MesoamericanChartData | null }
   | { adapter: 'hebrew'; data: HebrewChartData | null }
   | { adapter: 'human-design'; data: HumanDesignChartData | null }
-  | { adapter: 'vedic'; data: VedicChartData | null };
+  | { adapter: 'vedic'; data: VedicChartData | null }
+  | { adapter: 'feng-shui'; data: FengShuiChartData | null };
 
 const parsed = new WeakMap<object, ChartPackData>();
 
@@ -82,6 +85,9 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
       break;
     case 'vedic':
       out = { adapter, data: parseVedicData(files).data };
+      break;
+    case 'feng-shui':
+      out = { adapter, data: parseFengShuiData(files).data };
       break;
     default:
       // A new chart id has no pack reader until a case is added here (a type error, not a silent Western).
@@ -129,7 +135,7 @@ type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
 
-/** The schools (ziwei, bazi, mesoamerican, hebrew, human-design, vedic) or orb presets (western-astrology) with their defaults; null for other adapters. */
+/** The schools (ziwei, bazi, mesoamerican, hebrew, human-design, vedic, feng-shui) or orb presets (western-astrology) with their defaults; null for other adapters. */
 export function chartChoices(
   adapter: string,
   loaded: LoadedMethod,
@@ -315,6 +321,17 @@ export function chartDataView(
         days: x.days,
         default: x.default,
         source: x.source,
+      })),
+    };
+  }
+  if (p.adapter === 'feng-shui') {
+    // What the picker needs: the schools with the one convention each presets (an unset one is the built-in `lichun`). No table leaves here.
+    return {
+      ...c,
+      hash: p.data?.hash ?? null,
+      schools: (p.data?.schools ?? []).map((x, i) => ({
+        ...(c?.schools?.[i] ?? {}),
+        conventions: { year_boundary: x.conventions.year_boundary ?? 'lichun' },
       })),
     };
   }

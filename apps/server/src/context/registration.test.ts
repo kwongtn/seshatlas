@@ -33,11 +33,14 @@ const SOURCE: ChartSource = {
     hebrew: { enabled: true },
     human_design: { enabled: true },
     vedic: { enabled: true },
+    feng_shui: { enabled: true },
   },
 };
 const SUBJECT: ChartSubject = {
   birth: { datetime: '2000-08-16T04:00:00+08:00', tz: TZ, time_known: 'exact' },
   gender: 'female',
+  type: 'person',
+  property: null,
 };
 const WHEN = { at: noonOf('2026-11-24', TZ), tz: TZ };
 const PERIODS: readonly ChartPeriod[] = ['decadal', 'yearly', 'monthly', 'daily'];

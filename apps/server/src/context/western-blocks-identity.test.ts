@@ -53,6 +53,8 @@ const source = (western?: NonNullable<ChartSettingsInput['western']>): ChartSour
 const SUBJECT: ChartSubject = {
   birth: { ...BORN, calendar: 'solar', time_known: 'exact' },
   gender: 'female',
+  type: 'person',
+  property: null,
 };
 const WHEN = { at: noonOf(AS_OF, TZ), tz: TZ };
 const BLOCK_OPTIONS = [

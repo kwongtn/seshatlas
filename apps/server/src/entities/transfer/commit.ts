@@ -227,11 +227,26 @@ export async function commitPlan(
   // Derived context first (P3): it awaits, and nothing is written yet.
   const charts = new Map<string, ContextSnapshot[]>();
   for (const pe of work.entities) {
+    // `type` and `property` belong to the Feng Shui chart (MM.7): a facing changed by a merge refreshes the chart like a birth does.
+    const { patch, next } = pe.merge?.result ?? {};
     const subject = pe.create
-      ? { birth: pe.create.birth, gender: pe.create.gender }
+      ? {
+          birth: pe.create.birth,
+          gender: pe.create.gender,
+          type: pe.incoming.type,
+          property: pe.create.property,
+        }
       : pe.merge &&
-          (pe.merge.result.patch.birth !== undefined || pe.merge.result.patch.gender !== undefined)
-        ? { birth: pe.merge.result.next.birth, gender: pe.merge.result.next.gender }
+          next &&
+          (patch?.birth !== undefined ||
+            patch?.gender !== undefined ||
+            patch?.property !== undefined)
+        ? {
+            birth: next.birth,
+            gender: next.gender,
+            type: pe.merge.target.type,
+            property: next.property,
+          }
         : undefined;
     if (!subject || !pe.finalId) continue;
     charts.set(

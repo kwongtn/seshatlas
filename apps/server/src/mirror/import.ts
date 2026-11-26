@@ -529,7 +529,12 @@ export async function importMirror(
           await verifiedEntitySnapshots(
             app,
             chartSettings,
-            { birth: e.front.birth ?? null, gender: e.front.gender ?? null },
+            {
+              birth: e.front.birth ?? null,
+              gender: e.front.gender ?? null,
+              type: e.front.type,
+              property: e.front.property ?? null,
+            },
             e.front.derived_charts ?? [],
           )
         ).snapshots,

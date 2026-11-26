@@ -19,7 +19,11 @@ import {
   chartApplicability,
   computeSnapshot,
   type EntityBirth,
+  type EntityProperty,
+  type EntityType,
   enabledChartIds,
+  FENG_SHUI_VARIABLE_KEYS,
+  fengShuiVariables,
   getProvider,
   type HousesState,
   HUMAN_DESIGN_VARIABLE_KEYS,
@@ -31,6 +35,7 @@ import {
   type ProviderInput,
   type ProviderOptions,
   providerFooter,
+  renderFengShuiBody,
   renderHebrewBody,
   renderHumanDesignBody,
   renderMesoamericanBody,
@@ -69,9 +74,15 @@ export const chartSource = (app: AppContext, userId: string | null): ChartSource
 export const chartSettings = (app: AppContext, userId: string | null): ChartSettings =>
   resolveChartSettings(settingsDoc(app, userId).charts);
 
+/**
+ * What a chart reads of an entity. `type` and `property` are required keys (the entity row carries both): a subject built by hand
+ * without them would make a property with nothing typed read `GENDER_REQUIRED` and drop the facing from the Feng Shui chart (MM.7).
+ */
 export interface ChartSubject {
   birth: EntityBirth | null;
   gender: 'female' | 'male' | 'other' | null;
+  type: EntityType;
+  property: EntityProperty | null;
 }
 
 /** The instant a date is read at: noon in `tz`, so the 流时 and the transits do not depend on a guessed hour. */
@@ -96,6 +107,8 @@ export const REASON: Record<ChartErrorCode, ChartReason> = {
   SUNSET_UNAVAILABLE: 'sunset_unavailable',
   TARGET_REQUIRED: 'target_required',
   RETURN_NOT_FOUND: 'return_not_found',
+  FACING_REQUIRED: 'facing_missing',
+  PERIOD_REQUIRED: 'period_missing',
 };
 
 type WesternPayloadFacts = {
@@ -208,7 +221,7 @@ const refusedState = (id: ChartId, code: ChartErrorCode, message: string): Chart
 
 /** The first reason the chart cannot be computed, without computing (null: it can be tried). */
 function applicable(id: ChartId, e: ChartSubject, opts: ProviderOptions): ChartState | null {
-  const check = chartApplicability(id, { birth: e.birth, gender: e.gender }, opts);
+  const check = chartApplicability(id, inputOf(e), opts);
   return check.ok ? null : refusedState(id, check.code, check.message);
 }
 
@@ -264,11 +277,18 @@ export interface ChartRun {
  */
 export const PLACE_GATED: readonly ChartId[] = ['western-astrology', 'hebrew', 'vedic'];
 
+/** The entity facts a chart reads (the Feng Shui type and property included), as a provider input without an instant. */
+const inputOf = (e: ChartSubject) => ({
+  birth: e.birth,
+  gender: e.gender,
+  entity_type: e.type,
+  property: e.property,
+});
+
 const inputFor = (e: ChartSubject, when: ChartAt): ProviderInput => ({
   occurred_at: when.at,
   tz: when.tz,
-  birth: e.birth,
-  gender: e.gender,
+  ...inputOf(e),
 });
 
 /** The cache key of every chart (sync, no computation): the ETag of `GET /api/entities/:id/charts`. */
@@ -455,7 +475,7 @@ export async function ensureEntitySnapshots(
   return fresh;
 }
 
-// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}) ----
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}, {{feng_shui.*}}) ----
 
 /** The western variables that exist only while their block is on (SPEC §12.4): off, each is a missing variable with its own reason. */
 const BLOCK_VARIABLES = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
@@ -480,6 +500,8 @@ export const CHART_VARIABLES = {
   // The prompt prefix is `human_design` (underscores are accepted: `template.ts` SEGMENT); the keys are the payload's.
   human_design: [...HUMAN_DESIGN_VARIABLE_KEYS, 'footer'],
   vedic: [...VEDIC_VARIABLE_KEYS, 'footer'],
+  // The prompt prefix is `feng_shui`; the keys are the payload's blocks (`kua`, `flying_stars`, `annual`).
+  feng_shui: [...FENG_SHUI_VARIABLE_KEYS, 'footer'],
 } as const;
 
 type VariableGroup = keyof typeof CHART_VARIABLES;
@@ -493,6 +515,7 @@ export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
   hebrew: 'hebrew',
   'human-design': 'human_design',
   vedic: 'vedic',
+  'feng-shui': 'feng_shui',
 };
 
 /** A variable that carries chart data (the footers are fixed text and carry none). */
@@ -514,6 +537,7 @@ const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
   hebrew: hebrewVariables,
   human_design: humanDesignVariables,
   vedic: vedicVariables,
+  feng_shui: fengShuiVariables,
 };
 
 /**
@@ -610,6 +634,10 @@ export function chartText(
     case 'vedic':
       // The five sections (a part the place gate left out says so), the same body as the provider's render; the footer follows below.
       parts.push(renderVedicBody(payload as never, locale));
+      break;
+    case 'feng-shui':
+      // The blocks that were computed (an unavailable one says why), the same body as the provider's render; the footer follows below.
+      parts.push(renderFengShuiBody(payload as never, locale));
       break;
     default: {
       const never: never = id;
