@@ -384,6 +384,10 @@ export default {
   'composer.varDesc.gematria.values':
     '由條目上輸入的希伯來字母拼寫，在流派的每種計算方式下的數值；或它沒有列出的原因。',
   'composer.varDesc.gematria.footer': '說明這張盤是計算結果、不是解讀的那一行。',
+  'composer.varDesc.kp.planets':
+    '九個天體在恆星黃道中的位置：黃經、星座、度數、Nakshatra，以及各自的星座守護星、Nakshatra 守護星、細分守護星和再細分守護星。',
+  'composer.varDesc.kp.cusps': '十二個宮頭，列同上；或它們沒有列出的原因。',
+  'composer.varDesc.kp.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.tokens': '目前提示詞大小：約 {estimate} 個令牌，預算 {budget}。',
   'composer.saveAs': '另存為模板',
   'composer.saveVersion': '儲存為新版本',

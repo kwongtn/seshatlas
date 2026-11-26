@@ -449,6 +449,12 @@ export default {
     'The value of the spelling in Hebrew letters typed on the entry, in each cipher of the school; or the reason it is not shown.',
   'composer.varDesc.gematria.footer':
     'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.kp.planets':
+    'The nine bodies in the sidereal zodiac: longitude, sign, degree, nakshatra and the sign, star, sub and sub-sub lords of each.',
+  'composer.varDesc.kp.cusps':
+    'The twelve house cusps with the same columns, or the reason they are not shown.',
+  'composer.varDesc.kp.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
   'composer.tokens': 'Prompt size now: about {estimate} tokens, budget {budget}.',
   'composer.saveAs': 'Save as template',
   'composer.saveVersion': 'Save as new version',

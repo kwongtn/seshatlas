@@ -14,6 +14,7 @@
   import GematriaChart from './GematriaChart.svelte';
   import HebrewChart from './HebrewChart.svelte';
   import HumanDesignChart from './HumanDesignChart.svelte';
+  import KpChart from './KpChart.svelte';
   import { chartChosen, chartLang, chartT, languageNote } from './language.js';
   import MesoamericanChart from './MesoamericanChart.svelte';
   import NumerologyChart from './NumerologyChart.svelte';
@@ -23,6 +24,7 @@
     gematriaPayload,
     hebrewPayload,
     humanDesignPayload,
+    kpPayload,
     mesoamericanPayload,
     numerologyPayload,
     vedicPayload,
@@ -73,6 +75,7 @@
   const fs = $derived(id === 'feng-shui' ? fengShuiPayload(chart.payload) : null);
   const nm = $derived(id === 'numerology' ? numerologyPayload(chart.payload) : null);
   const gm = $derived(id === 'gematria' ? gematriaPayload(chart.payload) : null);
+  const kp = $derived(id === 'kp' ? kpPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
 </script>
 
@@ -109,6 +112,9 @@
     <NumerologyChart payload={nm} {birthHref} {entity} />
   {:else if gm}
     <GematriaChart payload={gm} />
+  {:else if kp}
+    <!-- The approximate time is said above for every chart that reads a time of day. -->
+    <KpChart payload={kp} {schoolLabel} {birthHref} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

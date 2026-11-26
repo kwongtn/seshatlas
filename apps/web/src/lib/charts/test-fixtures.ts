@@ -14,6 +14,8 @@ import {
   type HdCell,
   type HumanDesignPayload,
   humanDesignProvider,
+  type KpPayload,
+  kpProvider,
   type NumerologyPayload,
   numerologyProvider,
   type ProviderInput,
@@ -1235,5 +1237,119 @@ export function gematriaEntry(payload: GematriaPayload = gematriaPayloadFixture(
     input_hash: 'hash',
     payload: JSON.parse(JSON.stringify(payload)),
     rendered_text: Object.fromEntries(LOCALES.map((l) => [l, gematriaProvider.render(payload, l)])),
+  };
+}
+
+/** The twelve signs in the order of the zodiac, as the pack names them (the payload's `labels.rashi`). */
+const KP_SIGNS =
+  'Mesha Vrishabha Mithuna Karka Simha Kanya Tula Vrischika Dhanu Makara Kumbha Meena'.split(' ');
+/** `[body or cusp, longitude, sign, degree, nakshatra, sign lord, star lord, sub lord, sub-sub lord]`: the probe chart of docs/handoffs/mm-5c-status.md 7.3. */
+type KpRow = readonly [
+  string | number,
+  number,
+  number,
+  number,
+  string,
+  string,
+  string,
+  string,
+  string,
+];
+const KP_PLANETS: readonly KpRow[] = [
+  ['sun', 271.2203, 10, 1.2203, 'uttara-ashadha', 'saturn', 'sun', 'rahu', 'mars'],
+  ['moon', 141.0062, 5, 21.0062, 'purva-phalguni', 'sun', 'venus', 'jupiter', 'venus'],
+  ['mars', 236.1214, 8, 26.1214, 'jyeshtha', 'mars', 'mercury', 'jupiter', 'jupiter'],
+  ['mercury', 257.889, 9, 17.889, 'purva-ashadha', 'jupiter', 'venus', 'mars', 'venus'],
+  ['jupiter', 69.7684, 3, 9.7684, 'ardra', 'mercury', 'rahu', 'jupiter', 'venus'],
+  ['venus', 277.1969, 10, 7.1969, 'uttara-ashadha', 'saturn', 'sun', 'ketu', 'sun'],
+  ['saturn', 263.6629, 9, 23.6629, 'purva-ashadha', 'jupiter', 'venus', 'saturn', 'rahu'],
+  ['rahu', 292.9481, 10, 22.9481, 'shravana', 'saturn', 'moon', 'sun', 'jupiter'],
+  ['ketu', 112.9481, 4, 22.9481, 'ashlesha', 'moon', 'mercury', 'moon', 'mercury'],
+];
+const KP_CUSPS: readonly KpRow[] = [
+  [1, 9.12, 1, 9.12, 'ashvini', 'mars', 'ketu', 'jupiter', 'rahu'],
+  [2, 39.9458, 2, 9.9458, 'krittika', 'venus', 'sun', 'venus', 'ketu'],
+  [3, 64.8771, 3, 4.8771, 'mrigashira', 'mercury', 'mars', 'venus', 'ketu'],
+  [4, 88.7383, 3, 28.7383, 'punarvasu', 'mercury', 'jupiter', 'venus', 'ketu'],
+  [5, 115.4947, 4, 25.4947, 'ashlesha', 'moon', 'mercury', 'rahu', 'venus'],
+  [6, 148.9221, 5, 28.9221, 'uttara-phalguni', 'sun', 'sun', 'mars', 'mercury'],
+  [7, 189.12, 7, 9.12, 'swati', 'venus', 'rahu', 'jupiter', 'saturn'],
+  [8, 219.9458, 8, 9.9458, 'anuradha', 'mars', 'saturn', 'venus', 'mercury'],
+  [9, 244.8771, 9, 4.8771, 'mula', 'jupiter', 'ketu', 'mars', 'rahu'],
+  [10, 268.7383, 9, 28.7383, 'uttara-ashadha', 'jupiter', 'sun', 'mars', 'saturn'],
+  [11, 295.4947, 10, 25.4947, 'dhanishta', 'saturn', 'mars', 'rahu', 'venus'],
+  [12, 328.9221, 11, 28.9221, 'purva-bhadrapada', 'saturn', 'jupiter', 'sun', 'rahu'],
+];
+const kpPoint = ([
+  ,
+  longitude,
+  sign,
+  degree,
+  nakshatra,
+  signLord,
+  starLord,
+  subLord,
+  subSubLord,
+]: KpRow) => ({
+  longitude,
+  rashi: (KP_SIGNS[sign - 1] as string).toLowerCase(),
+  degree,
+  nakshatra,
+  sign_lord: signLord,
+  star_lord: starLord,
+  sub_lord: subLord,
+  sub_sub_lord: subSubLord,
+});
+
+/**
+ * The KP payload of the probe chart of docs/handoffs/mm-5c-status.md 7.3 (1990-01-15 06:30 UT at a coordinate pair, the Krishnamurti
+ * zodiac, the true node, Placidus) as core's provider writes it: `computed, not a published value`. `used` is Placidus and the cusps are ok.
+ */
+export const kpPayloadFixture = (): KpPayload => {
+  const lords = new Set([...KP_PLANETS, ...KP_CUSPS].flatMap((r) => [r[5], r[6], r[7], r[8]]));
+  const naks = new Set([...KP_PLANETS, ...KP_CUSPS].map((r) => r[4]));
+  const title = (id: string) =>
+    id
+      .split('-')
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
+  return {
+    planets: KP_PLANETS.map((r) => ({
+      body: r[0] as KpPayload['planets'][number]['body'],
+      ...kpPoint(r),
+    })),
+    cusps: {
+      status: 'ok',
+      system: 'placidus',
+      used: 'placidus',
+      fallback: null,
+      rows: KP_CUSPS.map((r) => ({ cusp: r[0] as number, ...kpPoint(r) })),
+    },
+    library: { swiss: '2.10.3' },
+    options: {
+      ayanamsa: 'krishnamurti',
+      ayanamsa_degrees: 23.624602,
+      node: 'true',
+      sub_sub: true,
+      house_system: 'placidus',
+    },
+    pack: { pack: 'kp-default@1.0.0', hash: '4c2e8a1f9b3d6075', school: 'default' },
+    approximate_time: false,
+    labels: {
+      rashi: Object.fromEntries(KP_SIGNS.map((n) => [n.toLowerCase(), n])),
+      nakshatra: Object.fromEntries([...naks].map((id) => [id, title(id)])),
+      lord: Object.fromEntries([...lords].map((id) => [id, title(id)])),
+    },
+  };
+};
+
+/** The chart entry the server sends for a KP payload: the payload as JSON and core's own copy in each language. */
+export function kpEntry(payload: KpPayload = kpPayloadFixture()) {
+  return {
+    ...ok('kp'),
+    provider_version: '1',
+    input_hash: 'hash',
+    payload: JSON.parse(JSON.stringify(payload)),
+    rendered_text: Object.fromEntries(LOCALES.map((l) => [l, kpProvider.render(payload, l)])),
   };
 }

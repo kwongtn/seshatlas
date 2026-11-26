@@ -120,6 +120,7 @@
     'feng-shui': null,
     numerology: null,
     gematria: null,
+    kp: null,
   };
   const family = $derived(shown ? STYLE_FAMILY[shown] : null);
   const style = $derived(family ? chartStyle(family, lang()) : undefined);

@@ -204,6 +204,7 @@ describe('what each tab can make, and the options a picture publishes', () => {
       'feng-shui': [], // tables only
       numerology: [], // tables only
       gematria: [], // tables only
+      kp: [], // tables only
     });
   });
   const state: PictureState = {

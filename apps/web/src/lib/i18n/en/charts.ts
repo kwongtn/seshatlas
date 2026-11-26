@@ -16,6 +16,7 @@ export default {
   'charts.tab.fengShui': 'Feng Shui',
   'charts.tab.numerology': 'Numerology',
   'charts.tab.gematria': 'Gematria',
+  'charts.tab.kp': 'KP (Krishnamurti Paddhati)',
   'charts.tabBlocked': '{name} (not shown)',
   'charts.asOf': 'Read as of',
   'charts.asOfHint':
@@ -50,6 +51,8 @@ export default {
     '{reason, select, birth_missing {Add a date of birth or type a spelling on the entry to see this chart. No time of day and no place are needed.} spelling_unsupported {The spelling holds a letter that has no value in the table. Check the spelling on the entry.} date_out_of_range {This date cannot be calculated: the numerology numbers are worked out for the dates {from} to {to}. Seshatlas does not guess outside them. Check the date of birth.} other {This chart cannot be calculated.}}',
   'charts.reason.gem':
     '{reason, select, spelling_missing {Type a spelling in Hebrew letters on the entry to see this chart. No date of birth is needed.} other {This chart cannot be calculated.}}',
+  'charts.reason.kp':
+    '{reason, select, birth_time_unknown {The time of birth is not known. The Moon and the cusps depend on it, so add the time of birth (exact or approximate) to see this chart; Seshatlas never guesses one.} date_out_of_range {This date cannot be calculated: the KP chart is worked out for the years {from} to {to}. Seshatlas does not guess outside them. Check the date of birth.} ephemeris_unavailable {This chart needs the Swiss Ephemeris, because the sidereal zodiac, the lunar nodes (Rahu and Ketu) and the houses need it, and it is not running on this server. Seshatlas does not draw it with another ephemeris or without the nodes. See the ephemeris status in the chart settings.} other {This chart cannot be calculated.}}',
   'charts.fix.birth': 'Edit the birth data',
   'charts.fix.gender': 'Edit the gender',
   'charts.fix.place': 'Edit the birth place',
@@ -64,6 +67,8 @@ export default {
   'charts.fix.num.spelling': 'Type a spelling on the entry',
   'charts.fix.num.check': 'Check the spelling on the entry',
   'charts.fix.gem.spelling': 'Type a spelling in Hebrew letters on the entry',
+  'charts.fix.kp.time': 'Add a time of birth: the chart needs it',
+  'charts.fix.kp.place': 'Add a birth place for the house cusps',
   'charts.fix.hebrew.time': 'Add the time of birth',
   'charts.fix.hebrew.place': 'Add the birth place',
   'charts.fix.hebrew.midnight': 'Use the calendar day (midnight) rule in Settings',
@@ -521,6 +526,20 @@ export default {
     'Adds a tab of numbers worked out from a spelling in Hebrew letters that you type on the entry: its value in five ciphers (standard, with final letters, ordinal, small and Atbash). It is a calculation of numbers: nothing in it is described or interpreted. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent.',
   'charts.set.gemSchoolHint':
     'A school is a ready-made set of ciphers in the chart-data pack you use.',
+  'charts.set.kp': 'KP',
+  'charts.set.kpEnabled': 'Show KP',
+  'charts.set.kpEnabledHint':
+    'Adds a tab of names and numbers worked out from the date and time of birth: KP (Krishnamurti Paddhati) places each of the nine bodies in the sidereal zodiac and names its sign lord, star lord, sub lord and sub-sub lord, and, with a birth place, does the same for the twelve house cusps. It is a calculation: nothing in it is described or interpreted. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent.',
+  'charts.set.kpSchoolHint':
+    'A school is a ready-made set of conventions in the chart-data pack you use: here, the table of 249 parts that the lords are read from. Any option you set below overrides it.',
+  'charts.set.kpFixed':
+    'The ayanamsa (Krishnamurti) and the house system (Placidus) are fixed and are not options. Inside the polar circle, where Placidus is not defined, Porphyry is used and the chart says so.',
+  'charts.set.kpNode': 'Lunar nodes for Rahu and Ketu',
+  'charts.set.kpNodeHint':
+    'The true node (the default) follows the Moon’s actual orbit; the mean node moves smoothly. Ketu is always opposite Rahu. The two can place Rahu and Ketu under different sub lords.',
+  'charts.set.kpSubSub': 'Sub-sub lord',
+  'charts.set.kpSubSubHint':
+    'The fourth lord of each body and cusp, found by dividing each sub part into nine again. It is on by default; off, the column is left out.',
   'charts.set.hebrew': 'Hebrew date',
   'charts.set.heEnabled': 'Show the Hebrew date',
   'charts.set.heEnabledHint':
@@ -1240,6 +1259,32 @@ export default {
   'charts.gem.name.ordinal': 'Ordinal',
   'charts.gem.name.small': 'Small',
   'charts.gem.name.atbash': 'Atbash',
+
+  // KP, Krishnamurti Paddhati (MM.5c, SPEC §12.17): names and numbers only. The names of a sign, a nakshatra and a lord come from the payload
+  // (the pack's own spellings) and no sentence here says what a lord, a cusp or a body means (P2).
+  'charts.kp.planets': 'Planets',
+  'charts.kp.cusps': 'Cusps',
+  'charts.kp.cuspsCaption': 'Cusps ({system})',
+  'charts.kp.body': 'Body',
+  'charts.kp.cusp': 'Cusp',
+  'charts.kp.longitude': 'Sidereal longitude',
+  'charts.kp.sign': 'Sign',
+  'charts.kp.degree': 'Degree',
+  'charts.kp.nakshatra': 'Nakshatra',
+  'charts.kp.signLord': 'Sign lord',
+  'charts.kp.starLord': 'Star lord',
+  'charts.kp.subLord': 'Sub lord',
+  'charts.kp.subSubLord': 'Sub-sub lord',
+  'charts.kp.part':
+    '{reason, select, location_required {Not shown: the cusps need the birth place (latitude and longitude).} place_withheld {Not shown: the birth place is not part of this export.} other {Not shown.}}',
+  'charts.kp.fallback': '{system} is not defined inside the polar circle, so {used} is used.',
+  'charts.kp.ayanamsa': 'Ayanamsa',
+  'charts.kp.node': 'Node',
+  'charts.kp.subSubLevel': 'Sub-sub level',
+  'charts.kp.houseSystem': 'House system',
+  'charts.kp.ephemeris': 'Ephemeris',
+  'charts.kp.on': 'on',
+  'charts.kp.off': 'off',
 
   // Western timing panel (MM.4a, SPEC §12.11): a return, a progression, a solar arc or a profection for a target typed by the person.
   // Names and facts only: nothing says what a return, a house, a ruler or an arc means (P2).

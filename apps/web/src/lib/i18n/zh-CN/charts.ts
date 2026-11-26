@@ -17,6 +17,7 @@ export default {
   'charts.tab.fengShui': '风水',
   'charts.tab.numerology': '数字命理',
   'charts.tab.gematria': '希伯来字母数值',
+  'charts.tab.kp': 'KP（Krishnamurti Paddhati）',
   'charts.tabBlocked': '{name}（暂无）',
   'charts.asOf': '推算至',
   'charts.asOfHint':
@@ -50,6 +51,8 @@ export default {
     '{reason, select, birth_missing {补上出生日期，或在条目上输入拼写，即可看到这张盘；不需要时刻，也不需要地点。} spelling_unsupported {拼写中有表中没有数值的字母。请检查条目上的拼写。} date_out_of_range {这个日期无法计算：数字命理只推算 {from} 至 {to} 的日期，范围之外 Seshatlas 从不猜测。请检查出生日期。} other {这张盘无法计算。}}',
   'charts.reason.gem':
     '{reason, select, spelling_missing {请在条目上输入希伯来字母的拼写，即可看到这张盘；不需要出生日期。} other {这张盘无法计算。}}',
+  'charts.reason.kp':
+    '{reason, select, birth_time_unknown {出生时间未知。月亮和宫头都取决于它，请补上出生时间（精确或大约），即可看到这张盘；Seshatlas 从不猜测时间。} date_out_of_range {这个日期无法计算：KP 只推算 {from} 至 {to} 年，范围之外 Seshatlas 从不猜测。请检查出生日期。} ephemeris_unavailable {这张盘需要瑞士星历，因为恒星黄道、月交点（罗睺和计都）和宫位都需要它，而本服务器上它没有运行。Seshatlas 不用别的星历，也不省去月交点来画这张盘。请在排盘设置里查看星历状态。} other {这张盘无法计算。}}',
   'charts.fix.birth': '编辑出生资料',
   'charts.fix.gender': '编辑性别',
   'charts.fix.place': '编辑出生地',
@@ -64,6 +67,8 @@ export default {
   'charts.fix.num.spelling': '在条目上输入拼写',
   'charts.fix.num.check': '检查条目上的拼写',
   'charts.fix.gem.spelling': '在条目上输入希伯来字母的拼写',
+  'charts.fix.kp.time': '补上出生时间：这张盘需要它',
+  'charts.fix.kp.place': '补上出生地点，以显示宫头',
   'charts.fix.hebrew.time': '补上出生时间',
   'charts.fix.hebrew.place': '补上出生地',
   'charts.fix.hebrew.midnight': '在设置里改用公历日（午夜）规则',
@@ -493,6 +498,20 @@ export default {
   'charts.set.gemEnabledHint':
     '增加一个标签页，列出由你在条目上输入的希伯来字母拼写算出的数字：它在五种计算方式（标准、含末尾字母、序数、小数和阿特巴什）下的数值。这是对数字的计算，其中没有任何描述或解读。关闭时一切照旧：不显示标签页，也不计算、复制、导出或发送任何相关内容。',
   'charts.set.gemSchoolHint': '流派是所用排盘资料包里一套现成的计算方式。',
+  'charts.set.kp': 'KP',
+  'charts.set.kpEnabled': '显示 KP',
+  'charts.set.kpEnabledHint':
+    '增加一个标签页，列出由出生日期和时间算出的名称和数字：KP（Krishnamurti Paddhati）把九个天体放进恒星黄道，并写出各自的星座守护星、Nakshatra 守护星、细分守护星和再细分守护星；有出生地点时，对十二个宫头也这样做。这是计算，其中没有任何描述或解读。关闭时一切照旧：不显示标签页，也不计算、复制、导出或发送任何相关内容。',
+  'charts.set.kpSchoolHint':
+    '流派是所用排盘资料包里一套现成的约定：这里是读取各守护星所用的 249 段表。下面任何你设置的选项都覆盖它。',
+  'charts.set.kpFixed':
+    '岁差（克里希那穆提）和宫位制（普拉西德制）是固定的，不是选项；在极圈内普拉西德制无定义，改用波菲利制，盘上有注明。',
+  'charts.set.kpNode': '月交点（罗睺和计都）',
+  'charts.set.kpNodeHint':
+    '真交点跟随月亮的实际轨道（默认）；平均交点平滑移动。计都始终与罗睺相对。两者可能使罗睺和计都落在不同的细分守护星之下。',
+  'charts.set.kpSubSub': '再细分守护星',
+  'charts.set.kpSubSubHint':
+    '每个天体和宫头的第四个守护星，由把每个细分段再分为九段得出。默认开启；关闭时不列这一列。',
   'charts.set.hebrew': '希伯来历日期',
   'charts.set.heEnabled': '显示希伯来历日期',
   'charts.set.heEnabledHint':
@@ -1164,6 +1183,31 @@ export default {
   'charts.gem.name.ordinal': '序数值',
   'charts.gem.name.small': '小数值',
   'charts.gem.name.atbash': '阿特巴什',
+
+  // KP（MM.5c，SPEC §12.17）：只有名称和数字。星座、Nakshatra 和守护星的名称取自盘的内容（资料包自己的拼写），这里没有任何一句话说守护星、宫头或天体意味着什么（P2）。
+  'charts.kp.planets': '行星',
+  'charts.kp.cusps': '宫头',
+  'charts.kp.cuspsCaption': '宫头，{system}',
+  'charts.kp.body': '天体',
+  'charts.kp.cusp': '宫头',
+  'charts.kp.longitude': '恒星黄经',
+  'charts.kp.sign': '星座',
+  'charts.kp.degree': '度数',
+  'charts.kp.nakshatra': 'Nakshatra',
+  'charts.kp.signLord': '星座守护星',
+  'charts.kp.starLord': 'Nakshatra 守护星',
+  'charts.kp.subLord': '细分守护星',
+  'charts.kp.subSubLord': '再细分守护星',
+  'charts.kp.part':
+    '{reason, select, location_required {未列出：宫头需要出生地点（经纬度）。} place_withheld {未列出：出生地点不在此次导出范围内。} other {未列出。}}',
+  'charts.kp.fallback': '极圈内{system}无定义，改用{used}。',
+  'charts.kp.ayanamsa': '岁差（Ayanamsa）',
+  'charts.kp.node': '月交点',
+  'charts.kp.subSubLevel': '再细分层',
+  'charts.kp.houseSystem': '宫位制',
+  'charts.kp.ephemeris': '星历',
+  'charts.kp.on': '开',
+  'charts.kp.off': '关',
 
   // 西方时间推算面板（MM.4a，SPEC §12.11）：为所输入的目标推算回归、推运、太阳弧或小限。只有名称和事实，不说任何含义（P2）。
   'charts.timing.title': '时间推算',

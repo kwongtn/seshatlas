@@ -8,6 +8,7 @@ import type {
   GematriaPayload,
   HebrewPayload,
   HumanDesignPayload,
+  KpPayload,
   MesoamericanPayload,
   NumerologyPayload,
   VedicPayload,
@@ -311,6 +312,37 @@ export function gematriaPayload(p: unknown): GematriaPayload | null {
   return Object.values(p.values).every(isNum) && isStr(p.options.school) && isStr(p.pack.hash)
     ? (p as unknown as GematriaPayload)
     : null;
+}
+
+/** A point of the KP payload (a body or a cusp): the longitude, the degree, the two names and the four lords (the last one null while the option is off). */
+const isKpPoint = (x: Record<string, unknown>) =>
+  [x.longitude, x.degree].every(isNum) &&
+  [x.rashi, x.nakshatra, x.sign_lord, x.star_lord, x.sub_lord].every(isStr) &&
+  (x.sub_sub_lord === null || isStr(x.sub_sub_lord));
+
+/**
+ * The nine bodies, the cusps (ok or unavailable) and the recorded options must have the shapes the provider writes, or the tab shows
+ * the failure line. `labels` may be missing (a name then shows as its key); cusps that are unavailable may carry any reason (the tab
+ * says "not shown" for one it does not know).
+ */
+export function kpPayload(p: unknown): KpPayload | null {
+  if (!isObj(p) || !isObj(p.options) || !isObj(p.pack) || !isObj(p.library) || !isObj(p.cusps))
+    return null;
+  const o = p.options;
+  const options =
+    [o.ayanamsa, o.node, o.house_system].every(isStr) &&
+    isNum(o.ayanamsa_degrees) &&
+    typeof o.sub_sub === 'boolean';
+  const planets = each(p.planets, (g) => isStr(g.body) && isKpPoint(g));
+  const c = p.cusps;
+  const cusps =
+    isUnavailable(c) ||
+    (c.status === 'ok' &&
+      isStr(c.system) &&
+      isStr(c.used) &&
+      (c.fallback === null || isStr(c.fallback)) &&
+      each(c.rows, (r) => isNum(r.cusp) && isKpPoint(r)));
+  return options && planets && cusps && isStr(p.pack.hash) ? (p as unknown as KpPayload) : null;
 }
 
 export const isPositions = (xs: unknown): xs is BodyPosition[] =>

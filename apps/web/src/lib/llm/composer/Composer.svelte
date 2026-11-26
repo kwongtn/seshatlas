@@ -8,6 +8,7 @@
     type BundleVariant,
     enabledChartIds,
     GEMATRIA_VARIABLE_KEYS,
+    KP_VARIABLE_KEYS,
     NUMEROLOGY_VARIABLE_KEYS,
     PERSONAL_PROMPTS_PACK_REF,
     type PersonalBlock,
@@ -183,7 +184,7 @@
     return out;
   });
   // Chart variables (M6, ADR-0047) are filled from the querent's birth data; a missing one says why. The variables of a system with a
-  // switch (the Mesoamerican calendars, the Hebrew date, Human Design, Vedic, Feng Shui, numerology, gematria) exist only while it is on: off, the server treats them as plain unknown names, so they get no
+  // switch (the Mesoamerican calendars, the Hebrew date, Human Design, Vedic, Feng Shui, numerology, gematria, KP) exist only while it is on: off, the server treats them as plain unknown names, so they get no
   // description here either.
   const BUILTIN_VARIABLES =
     'ziwei.natal ziwei.decadal ziwei.yearly ziwei.monthly ziwei.daily ziwei.footer bazi.pillars bazi.dayMaster bazi.elements bazi.luck bazi.yearly bazi.footer western.natal western.transits western.footer'.split(
@@ -211,6 +212,8 @@
     (k) => `numerology.${k}`,
   );
   const GEMATRIA_VARIABLES = [...GEMATRIA_VARIABLE_KEYS, 'footer'].map((k) => `gematria.${k}`);
+  // KP (MM.5c): the keys are the payload's sections as core lists them, then the footer.
+  const KP_VARIABLES = [...KP_VARIABLE_KEYS, 'footer'].map((k) => `kp.${k}`);
   // The two read a spelling typed on the entry as well as, or instead of, the birth data, so their descriptions say what they need and the
   // general hint "needs the querent's birth data" is not added.
   const SELF_DESCRIBED = /^(numerology|gematria)\./;
@@ -239,6 +242,7 @@
         ? NUMEROLOGY_VARIABLES
         : []),
       ...(enabledChartIds(settings.current?.charts).includes('gematria') ? GEMATRIA_VARIABLES : []),
+      ...(enabledChartIds(settings.current?.charts).includes('kp') ? KP_VARIABLES : []),
       ...westernBlocks,
     ]),
   );

@@ -21,6 +21,7 @@ const KIND_OF: Record<Provider, PrintKind | null> = {
   'feng-shui': null,
   numerology: null,
   gematria: null,
+  kp: null,
 };
 export const kindOf = (p: Provider): PrintKind | null => KIND_OF[p];
 

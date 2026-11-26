@@ -395,6 +395,10 @@ export default {
   'composer.varDesc.gematria.values':
     '由条目上输入的希伯来字母拼写，在流派的每种计算方式下的数值；或它没有列出的原因。',
   'composer.varDesc.gematria.footer': '说明这张盘是计算结果、不是解读的那一行。',
+  'composer.varDesc.kp.planets':
+    '九个天体在恒星黄道中的位置：黄经、星座、度数、Nakshatra，以及各自的星座守护星、Nakshatra 守护星、细分守护星和再细分守护星。',
+  'composer.varDesc.kp.cusps': '十二个宫头，列同上；或它们没有列出的原因。',
+  'composer.varDesc.kp.footer': '说明这张盘是计算结果、不是解读的那一行。',
   'composer.tokens': '当前提示词大小：约 {estimate} 个令牌，预算 {budget}。',
   'composer.saveAs': '另存为模板',
   'composer.saveVersion': '保存为新版本',

@@ -116,6 +116,12 @@
   let vdYear = $state(v0.vedic.year_length ?? '');
   let vdDay = $state<'' | 'sunrise' | 'midnight'>(v0.vedic.day_begins ?? '');
   let vdSchool = $state(v0.vedic.school ?? '');
+  // KP (SPEC §12.17): a switch (off until on) and the options that show only while it is on. The node is one of two fixed values and the
+  // sub-sub lord a switch (on by default); the ayanamsa and the house system are fixed and are not options. Only the school comes from the pack in use.
+  let kpOn = $state(v0.kp.enabled);
+  let kpNode = $state(v0.kp.node);
+  let kpSubSub = $state(v0.kp.sub_sub);
+  let kpSchool = $state(v0.kp.school ?? '');
   // Numerology and gematria (SPEC §12.15, §12.16): a switch each (off until on) and the options that show only while it is on. The sets of
   // master numbers are those of the built-in pack, the others are fixed lists of the provider; the school comes from the pack in use.
   // There is no date here: the personal year, month and day are worked out on the page from a date typed there and never saved.
@@ -185,6 +191,7 @@
   const hePack = $derived(packOf('hebrew'));
   const hdPack = $derived(packOf('human-design'));
   const vdPack = $derived(packOf('vedic'));
+  const kpPack = $derived(packOf('kp'));
   const fsPack = $derived(packOf('feng-shui'));
   const numPack = $derived(packOf('numerology'));
   const gemPack = $derived(packOf('gematria'));
@@ -468,6 +475,7 @@
         life_path_method: numLifePath || null,
       },
       gematria: { enabled: gemOn, school: gemSchool || null },
+      kp: { enabled: kpOn, node: kpNode, sub_sub: kpSubSub, school: kpSchool || null },
       feng_shui: {
         enabled: fsOn,
         year_boundary: fsBoundary || null,
@@ -839,6 +847,34 @@
         bind:value={mmGlyph}
         options={glyphOptions}
       />
+    {/if}
+  </fieldset>
+
+  <!-- Before Numerology, so Numerology, Gematria, Feng Shui, Vedic, Human Design, the Hebrew date and the Western timing keep the last seven places of the form. -->
+  <fieldset class="group">
+    <legend>{t('charts.set.kp')}</legend>
+    <Switch label={t('charts.set.kpEnabled')} hint={t('charts.set.kpEnabledHint')} bind:checked={kpOn} />
+    {#if kpOn}
+      {@render packLine(kpPack)}
+      {#if kpPack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(kpPack, kpSchool, 'charts.set.kpSchoolHint')}
+          bind:value={kpSchool}
+          options={schoolOptions(kpPack, kpSchool)}
+        />
+        <p class="meta">{t('charts.set.explicitNote')}</p>
+      {/if}
+      <p class="meta">{t('charts.set.kpFixed')}</p>
+      <Select
+        label={t('charts.set.kpNode')}
+        hint={t('charts.set.kpNodeHint')}
+        bind:value={kpNode}
+        options={(['true', 'mean'] as const).map((v) =>
+          mark(v, t(`charts.set.node.${v}`), DEFAULTS.kp.node),
+        )}
+      />
+      <Switch label={t('charts.set.kpSubSub')} hint={t('charts.set.kpSubSubHint')} bind:checked={kpSubSub} />
     {/if}
   </fieldset>
 
