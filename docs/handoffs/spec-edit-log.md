@@ -274,3 +274,9 @@ Authorised by the owner, by name, in the answer of 2026-11-26 after the pause ("
 
 Checks: `validate_spec_blocks.py SPEC.md`: `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean; the three test files that read SPEC.md: 44 tests pass.
 
+## Round R-7 (2026-11-26): Feng Shui (12.14) and the entity `property` (Appendix A.10)
+
+Authorised by the owner, by name, in the answer of 2026-11-26 ("Authorise both, all recommended": "Rounds R-7 and R-3c of docs/handoffs/mm-spec-proposal.md applied exactly as drafted"; the target date of the annual stars is a Settings field `charts.feng_shui.target`, empty until typed), as drafted in `docs/handoffs/mm-spec-proposal.md`: E2 (the `requires` list gains `'property'`), E3 (the new section 12.14), E4 (the 12.8 pack-files bullet), E5a (the 5.9 row) and E5b (Appendix A.10: `property`). Applied by copying the copy that `docs/handoffs/mm-apply-rounds.py R-7` builds from the current SPEC.md, no retyping: SPEC.md 29 lines added and 1 changed (4264 to 4292 lines); README.md unchanged. **`corepack pnpm schemas:sync` was run in the same step** and wrote `schemas/entity.v1.json` (20 lines added: `property` with `facing_degrees` and `period`; no other schema file changed), as the owner's authorisation names. R-3c (authorised the same day) is applied with its own build. The header `Revisions` line was NOT changed.
+
+Checks: `validate_spec_blocks.py SPEC.md`: `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean; the three test files that read SPEC.md and `packages/core/src/domain/parity.test.ts` (entity schema against `Entity`): pass.
+

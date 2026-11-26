@@ -166,6 +166,26 @@
       },
       "additionalProperties": false
     },
+    "property": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "facing_degrees": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360,
+          "description": "As measured with a compass, in degrees clockwise from North; the app corrects nothing for magnetic declination."
+        },
+        "period": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        }
+      },
+      "additionalProperties": false
+    },
     "stories": {
       "type": "array",
       "items": {
