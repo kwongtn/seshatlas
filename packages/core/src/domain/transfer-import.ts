@@ -92,6 +92,7 @@ export const TRANSFER_DIFF_FIELDS = [
   'relationship',
   'summary',
   'gender',
+  'spellings',
   'birth',
   'property',
   'privacy_class',

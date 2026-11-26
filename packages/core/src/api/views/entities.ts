@@ -9,6 +9,7 @@ import {
   EntityType,
   Gender,
   PrivacyClass,
+  Spellings,
 } from '../../domain/entity.js';
 import { ExportRecord, RedactionProfile } from '../../domain/export.js';
 import { ClientView, ConsentChannel } from '../../domain/professional.js';
@@ -52,6 +53,8 @@ export const EntityView = z.object({
   /** The current consent; null until one is recorded. */
   consent: EntityConsent.nullable(),
   gender: Gender.nullable(),
+  /** MM.3c.1: how the person writes the name for numerology and gematria (SPEC 5.9); null when none. Optional only so older fixtures still compile; the server always sends it. */
+  spellings: Spellings.nullable().optional(),
   /** Solar instant (`calendar` says how it was entered). */
   birth: EntityBirth.nullable(),
   /** The 农历 date of `birth` (entered, or computed from the solar date); both calendars are stored. */

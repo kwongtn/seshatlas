@@ -5,6 +5,7 @@
 import type {
   EntityBirth,
   EntityProperty,
+  Spellings,
   TransferImportDiff,
   TransferImportIssue,
 } from '@seshatlas/core';
@@ -36,6 +37,8 @@ export interface MergeState {
   relationship: string | null;
   summary: string;
   gender: 'female' | 'male' | 'other' | null;
+  /** MM.3c.1: merged key by key like `property`, so a spelling missing on either side never overrides one that is there. */
+  spellings: Spellings | null;
   birth: EntityBirth | null;
   /** MM.7.1: numbers only; merged key by key, so a value missing on either side never overrides. */
   property: EntityProperty | null;
@@ -63,7 +66,14 @@ export interface MergeResult {
   patch: Partial<
     Pick<
       MergeState,
-      'name' | 'relationship' | 'summary' | 'gender' | 'birth' | 'property' | 'privacy_class'
+      | 'name'
+      | 'relationship'
+      | 'summary'
+      | 'gender'
+      | 'spellings'
+      | 'birth'
+      | 'property'
+      | 'privacy_class'
     >
   >;
   aliasesChanged: boolean;
@@ -100,6 +110,11 @@ const propertyText = (p: EntityProperty) =>
   [
     ...(p.facing_degrees === undefined ? [] : [`facing ${p.facing_degrees}`]),
     ...(p.period === undefined ? [] : [`period ${p.period}`]),
+  ].join(', ');
+const spellingsText = (s: Spellings) =>
+  [
+    ...(s.latin === undefined ? [] : [`latin ${s.latin}`]),
+    ...(s.hebrew === undefined ? [] : [`hebrew ${s.hebrew}`]),
   ].join(', ');
 const sameTags = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((t, i) => t === b[i]);
@@ -158,6 +173,19 @@ export function mergeInto(state: MergeState, input: MergeInput): MergeResult {
   if (inc.gender !== null && inc.gender !== state.gender) diff('gender', state.gender, inc.gender);
   const gender = pick(state.gender, inc.gender, prefer, (g) => g === null);
   if (gender !== state.gender) patch.gender = next.gender = gender;
+
+  // spellings: each of the two by the scalar rule, so a spelling typed on one side only is added and never removed
+  const spoken = inc.spellings ?? {};
+  const typed = state.spellings ?? {};
+  if (spellingsText(spoken) !== '' && spellingsText(spoken) !== spellingsText(typed))
+    diff('spellings', spellingsText(typed) || null, spellingsText(spoken));
+  const latin = pick(typed.latin, spoken.latin, prefer, (v) => v === undefined);
+  const hebrew = pick(typed.hebrew, spoken.hebrew, prefer, (v) => v === undefined);
+  if (latin !== typed.latin || hebrew !== typed.hebrew)
+    patch.spellings = next.spellings = {
+      ...(latin === undefined ? {} : { latin }),
+      ...(hebrew === undefined ? {} : { hebrew }),
+    };
 
   if (inc.birth && !sameBirth(inc.birth, state.birth))
     diff('birth', state.birth && birthText(state.birth), birthText(inc.birth));

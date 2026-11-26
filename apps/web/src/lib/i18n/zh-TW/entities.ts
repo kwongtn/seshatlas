@@ -117,6 +117,15 @@ export default {
   'entities.form.periodNone': '未設定',
   'entities.form.periodInvalid': '請填 1 至 9 的整數。',
   'entities.form.propertyNotAllowed': '房產資料只能儲存在「房產」類型的條目上。',
+  'entities.form.spellings': '用於計算字母的拼寫',
+  'entities.form.spellingLatin': '拉丁字母拼寫',
+  'entities.form.spellingLatinHint':
+    '由你自己輸入。僅用於數字命理和希伯來字母數值檢視，用來計算字母，不取代姓名。',
+  'entities.form.spellingLatinInvalid': '請輸入 1 到 200 個字元，不含控制字元。',
+  'entities.form.spellingHebrew': '希伯來字母拼寫',
+  'entities.form.spellingHebrewHint':
+    '由你自己用希伯來字母輸入。僅用於數字命理和希伯來字母數值檢視，不取代姓名。儲存時去掉母音符號和重音符號。',
+  'entities.form.spellingHebrewInvalid': '只能使用希伯來字母和空格。',
   'entities.form.birth': '出生或開始',
   'entities.form.birthLead': '人或寵物的出生、房子的落成或交鑰匙、專案的啟動。不知道就留空。',
   'entities.form.privacy': '隱私與同意',
@@ -433,7 +442,7 @@ export default {
   'entities.transfer.import.renameHint': '請選一個不是你其他條目化名的名字。',
   'entities.transfer.import.diffs': '不一致的地方',
   'entities.transfer.import.diffField':
-    '{field, select, name {名字} relationship {關係} summary {簡介} gender {性別} birth {出生} property {房產資料} privacy_class {隱私} other {{field}}}',
+    '{field, select, name {名字} relationship {關係} summary {簡介} gender {性別} spellings {用於計算字母的拼寫} birth {出生} property {房產資料} privacy_class {隱私} other {{field}}}',
   'entities.transfer.import.mine': '我的',
   'entities.transfer.import.theirs': '檔案裡的',
   'entities.transfer.import.empty': '（空）',

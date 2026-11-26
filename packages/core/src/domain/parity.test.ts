@@ -365,6 +365,53 @@ describe('entity storage form: schemas/entity.v1.json vs Entity', () => {
     expect(validateEntity(value), JSON.stringify(validateEntity.errors)).toBe(true);
     expect(zodCodes(Entity, value)).toEqual(['PROPERTY_NOT_ALLOWED']);
   });
+  // MM.3c.1 (SPEC 5.9, A.10): `spellings`.
+  it.each([
+    ['a Latin spelling', { latin: 'Alex Tan' }],
+    ['a Hebrew spelling', { hebrew: 'שלום' }],
+    ['both', { latin: 'Alex Tan', hebrew: 'אלכס טן' }],
+    ['the five final forms', { hebrew: 'ך ם ן ף ץ' }],
+    ['200 Latin characters', { latin: 'x'.repeat(200) }],
+    ['200 Hebrew letters', { hebrew: 'א'.repeat(200) }],
+    ['an empty object', {}],
+    ['null', null],
+  ])('accepts spellings in both: %s', (_name, spellings) => {
+    const value = { ...alex, spellings };
+    expect(validateEntity(value), JSON.stringify(validateEntity.errors)).toBe(true);
+    expect(zodCodes(Entity, value)).toEqual([]);
+  });
+  it.each([
+    ['an empty Latin spelling', { latin: '' }],
+    ['201 Latin characters', { latin: 'x'.repeat(201) }],
+    ['an empty Hebrew spelling', { hebrew: '' }],
+    ['201 Hebrew letters', { hebrew: 'א'.repeat(201) }],
+    ['a Latin letter in the Hebrew spelling', { hebrew: 'שלוםx' }],
+    ['a hyphen in the Hebrew spelling', { hebrew: 'של-ום' }],
+    ['an unknown key', { greek: 'x' }],
+    ['a string', 'Alex'],
+  ])('rejects spellings in both: %s', (_name, spellings) => {
+    const value = { ...alex, spellings };
+    expect(validateEntity(value)).toBe(false);
+    expect(zodCodes(Entity, value)).not.toEqual([]);
+  });
+  // The schema holds the lengths and the alphabet; the Zod schema also normalises what a person types (NFC, trimming,
+  // the points and direction marks of a Hebrew spelling, runs of spaces) and refuses control characters, so these
+  // are refused by the schema and saved normalised by Zod, and this one is accepted by the schema and refused by Zod.
+  it.each([
+    ['points', { hebrew: 'שָׁלוֹם' }, { hebrew: 'שלום' }],
+    ['a direction mark', { hebrew: '\u200Fשלום' }, { hebrew: 'שלום' }],
+    ['a double space', { hebrew: 'דוד  כהן' }, { hebrew: 'דוד כהן' }],
+    ['a leading space', { hebrew: ' שלום' }, { hebrew: 'שלום' }],
+  ])('Zod normalises what the schema refuses: %s', (_name, spellings, saved) => {
+    const value = { ...alex, spellings };
+    expect(validateEntity(value)).toBe(false);
+    expect(Entity.parse(value).spellings).toEqual(saved);
+  });
+  it('Zod is stricter: a control character in a Latin spelling, which the schema leaves to the code', () => {
+    const value = { ...alex, spellings: { latin: 'Alex\u0000Tan' } };
+    expect(validateEntity(value), JSON.stringify(validateEntity.errors)).toBe(true);
+    expect(zodCodes(Entity, value)).toEqual(['SPELLING_INVALID']);
+  });
 });
 
 // The write form (BirthInput, the person routes) takes the same grade; it stays strict about every other key.

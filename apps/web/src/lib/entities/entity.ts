@@ -11,6 +11,7 @@ import {
   isAppError,
   isValidTimeZone,
   Locale,
+  Spellings,
   wallClock,
   zonedTimestamp,
 } from '@seshatlas/core';
@@ -299,6 +300,9 @@ export interface EntityDraft {
   facing: number | null;
   /** '' (not set) or '1' to '9'. */
   period: string;
+  /** MM.3c.1, how the name is written for the letter-counting views, as typed: never taken from the name. */
+  spelling_latin: string;
+  spelling_hebrew: string;
 }
 
 export function entityDraft(e: EntityView | null, tz: string): EntityDraft {
@@ -315,7 +319,33 @@ export function entityDraft(e: EntityView | null, tz: string): EntityDraft {
     birth: birthDraft(e, tz),
     facing: e?.property?.facing_degrees ?? null,
     period: e?.property?.period === undefined ? '' : String(e.property.period),
+    spelling_latin: e?.spellings?.latin ?? '',
+    spelling_hebrew: e?.spellings?.hebrew ?? '',
   };
+}
+
+/**
+ * The `spellings` write: the fields that hold something, cleaned by core's own `Spellings` rules (NFC, trim, 1 to 200
+ * characters, no control character; Hebrew without points, accents and direction marks), so a pointed paste saves as
+ * the server would keep it. null for none (clears a stored one).
+ */
+function spellingsBody(d: EntityDraft): { spellings: EntityBody['spellings']; errors: Findings } {
+  const errors: Findings = new Map();
+  const typed = {
+    ...(d.spelling_latin.trim() ? { latin: d.spelling_latin } : {}),
+    ...(d.spelling_hebrew.trim() ? { hebrew: d.spelling_hebrew } : {}),
+  };
+  if (!Object.keys(typed).length) return { spellings: null, errors };
+  const r = Spellings.safeParse(typed);
+  if (r.success) return { spellings: r.data, errors };
+  for (const { path } of r.error.issues)
+    errors.set(
+      `spellings/${String(path[0])}`,
+      path[0] === 'hebrew'
+        ? 'entities.form.spellingHebrewInvalid'
+        : 'entities.form.spellingLatinInvalid',
+    );
+  return { spellings: null, errors };
 }
 
 /**
@@ -350,6 +380,8 @@ export function entityBody(
   const { birth, errors } = birthBody(d.birth);
   const { property, errors: propertyErrors } = propertyBody(d);
   for (const [k, v] of propertyErrors) errors.set(k, v);
+  const { spellings, errors: spellingErrors } = spellingsBody(d);
+  for (const [k, v] of spellingErrors) errors.set(k, v);
   const name = d.name.trim();
   if (!name) errors.set('name', 'entities.form.nameRequired');
   else if (name.length > 200) errors.set('name', 'entities.form.nameTooLong');
@@ -369,6 +401,8 @@ export function entityBody(
     privacy_class: d.privacy_class,
     is_client: d.is_client,
     gender: d.gender || null,
+    // On create, none is the server's default; on edit, null is kept so that clearing a stored one is a change.
+    ...(spellings === null && !editing ? {} : { spellings }),
     birth,
     ...(property === undefined ? {} : { property }),
     ...(pseudonym ? { pseudonym } : {}),
@@ -421,6 +455,8 @@ const CODE_KEYS: Record<string, MessageKey> = {
   TZ_UNKNOWN: 'entities.birth.tzInvalid',
   FACING_INVALID: 'entities.form.facingInvalid',
   PERIOD_INVALID: 'entities.form.periodInvalid',
+  // One code for both fields: the Hebrew pointer gets its own message below.
+  SPELLING_INVALID: 'entities.form.spellingLatinInvalid',
 };
 
 /** Field messages by pointer (`pseudonym`, `birth/lunar`), in the UI's words where the code is known. */
@@ -436,7 +472,10 @@ export function serverFindings(e: unknown): Map<string, string> {
   // MM.7.1: the facts belong to the type Property; the form sends none for another type, so this is a stale form.
   if (e.code === 'PROPERTY_NOT_ALLOWED') out.set('type', t('entities.form.propertyNotAllowed'));
   for (const d of e.errors) {
-    const key = CODE_KEYS[d.code];
+    const key =
+      d.code === 'SPELLING_INVALID' && d.pointer?.endsWith('/hebrew')
+        ? 'entities.form.spellingHebrewInvalid'
+        : CODE_KEYS[d.code];
     if (d.pointer && key) out.set(d.pointer.replace(/^\/(body|query|params)\//, ''), t(key));
   }
   return out;

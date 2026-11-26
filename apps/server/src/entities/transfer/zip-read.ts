@@ -18,6 +18,8 @@ import {
   Prediction,
   ReadingFile,
   readZipEntries,
+  type Spellings,
+  spellingsOrNull,
   TagList,
   TRANSFER_LIMITS,
   TransferManifest,
@@ -195,6 +197,8 @@ export interface TransferEntity {
   relationship: string | null;
   summary: string;
   gender: 'female' | 'male' | 'other' | null;
+  /** MM.3c.1: typed spellings, as saved. A placeholder never carries them: a stub is a type and a name. */
+  spellings: Spellings | null;
   birth: EntityBirth | null;
   /** Numbers only (MM.7.1). A placeholder never carries them; `Entity` already refused them on another type. */
   property: EntityProperty | null;
@@ -275,6 +279,7 @@ function readEntity(
       relationship: null,
       summary: '',
       gender: null,
+      spellings: null,
       birth: null,
       property: null,
       privacy_class: 'private',
@@ -336,6 +341,7 @@ function readEntity(
     relationship: f.relationship,
     summary: f.summary,
     gender: f.gender,
+    spellings: spellingsOrNull(front.spellings),
     birth: front.birth ?? null,
     property: front.property ?? null,
     privacy_class: f.privacy_class,

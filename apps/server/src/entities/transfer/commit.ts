@@ -123,6 +123,7 @@ function writeEntities(
         // a refusal of the file stays; a grant was reset to null by the plan
         consent: c.consent,
         gender: c.gender,
+        spellings: c.spellings,
         birth: c.birth,
         birth_lunar: c.birth ? lunarDateOf(c.birth) : null,
         property: c.property,
@@ -161,6 +162,7 @@ function writeEntities(
       ...(r.patch.relationship !== undefined ? { relationship: r.patch.relationship } : {}),
       ...(r.patch.summary !== undefined ? { summary: r.patch.summary } : {}),
       ...(r.patch.gender !== undefined ? { gender: r.patch.gender } : {}),
+      ...(r.patch.spellings !== undefined ? { spellings: r.patch.spellings } : {}),
       ...(r.patch.birth !== undefined
         ? { birth: r.patch.birth, birth_lunar: r.patch.birth ? lunarDateOf(r.patch.birth) : null }
         : {}),

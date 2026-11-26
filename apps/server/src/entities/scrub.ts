@@ -15,6 +15,8 @@ import { foldName } from './mentions.js';
 export interface ScrubTarget {
   name: string;
   aliases: readonly string[];
+  /** MM.3c.1: the spellings typed for numerology and gematria; scrubbed like aliases. */
+  spellings?: readonly string[];
   pseudonym: string;
 }
 
@@ -33,7 +35,7 @@ const NOT_PROSE = new Set(['cards_referenced', 'flags', 'horizon', 'position', '
 const SUMMARY_MAX = 800;
 
 /**
- * `others`: every other entry's names, aliases and pseudonym. A term the target shares with one of them
+ * `others`: every other entry's names, aliases, spellings and pseudonym. A term the target shares with one of them
  * is left alone (the importer links neither), and a longer name of someone else that contains one of the
  * target's terms ("Alex Wong" around "Alex") is kept as written.
  */
@@ -54,7 +56,11 @@ export function textScrubber(
           return [];
         })
       : [];
-  const real = [...own([target.name]), ...own(target.aliases, true)];
+  const real = [
+    ...own([target.name]),
+    ...own(target.aliases, true),
+    ...own(target.spellings ?? [], true),
+  ];
   const pseudonym = own([target.pseudonym]);
   // Only a name that contains one of ours can swallow it, so only those need guarding.
   const keys = [...real, ...pseudonym].map((n) => foldName(n.text));

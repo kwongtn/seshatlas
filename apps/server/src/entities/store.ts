@@ -15,6 +15,8 @@ import {
   type PatchEntity,
   type ProviderInput,
   type RedactableEntity,
+  spellingsOrNull,
+  spellingTerms,
 } from '@seshatlas/core';
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -178,6 +180,7 @@ export function entityView(db: Exec, row: EntityRow, key: Buffer | null): Entity
     is_client: row.is_client,
     consent: row.consent,
     gender: row.gender,
+    spellings: row.spellings,
     birth: row.birth,
     birth_lunar: row.birth_lunar,
     property: row.property,
@@ -234,6 +237,8 @@ export function redactableEntities(
       consent: gateOf(r).consent,
       summary: r.summary,
       stories,
+      // Name terms for the redactor only: no bundle view and no MCP read lists this field (MM.3c.1).
+      spellings: r.spellings,
       birth: r.birth,
       deleted: r.deleted_at !== null,
     });
@@ -360,8 +365,18 @@ function checkPseudonym(
 ) {
   if (pseudonymTaken(db, userId, label, self)) throw new AppError('PSEUDONYM_TAKEN');
   const key = foldName(label);
+  const spelled = others
+    ? db
+        .select({ id: entities.id, spellings: entities.spellings })
+        .from(entities)
+        .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at)))
+        .all()
+        .filter((r) => r.id !== self)
+        .flatMap((r) => spellingTerms(r.spellings))
+    : [];
   const names = [
     ...own,
+    ...spelled,
     ...(others ? mentionTargets(db, userId) : [])
       .filter((t) => t.id !== self)
       .flatMap((t) => [t.name, ...t.aliases]),
@@ -406,7 +421,11 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
   const client = nextClient(null, body.client, body.is_client, false, app.config.fieldKey) ?? null;
   app.db.transaction((tx) => {
     if (body.pseudonym)
-      checkPseudonym(tx, userId, body.pseudonym, null, [body.name, ...body.aliases]);
+      checkPseudonym(tx, userId, body.pseudonym, null, [
+        body.name,
+        ...body.aliases,
+        ...spellingTerms(body.spellings),
+      ]);
     const pseudonym = body.pseudonym ?? allocatePseudonym(tx, userId, body.type);
     tx.insert(entities)
       .values({
@@ -423,6 +442,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
         is_client: body.is_client,
         consent: null,
         gender: body.gender,
+        spellings: spellingsOrNull(body.spellings),
         birth: birth?.birth ?? null,
         birth_lunar: birth?.lunar ?? null,
         property: body.property,
@@ -453,10 +473,14 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
   app.db.transaction((tx) => {
     const aliases = body.aliases ?? aliasesOf(tx, [row.id]).get(row.id) ?? [];
     const name = body.name ?? row.name;
-    if (body.pseudonym !== undefined)
-      checkPseudonym(tx, row.user_id, body.pseudonym, row.id, [name, ...aliases]);
-    else if (body.name !== undefined || body.aliases !== undefined)
-      checkPseudonym(tx, row.user_id, row.pseudonym, row.id, [name, ...aliases], false);
+    const own = [
+      name,
+      ...aliases,
+      ...spellingTerms(body.spellings === undefined ? row.spellings : body.spellings),
+    ];
+    if (body.pseudonym !== undefined) checkPseudonym(tx, row.user_id, body.pseudonym, row.id, own);
+    else if (body.name !== undefined || body.aliases !== undefined || body.spellings !== undefined)
+      checkPseudonym(tx, row.user_id, row.pseudonym, row.id, own, false);
     // scope: by id of the caller's entity (row.user_id is used just above)
     tx.update(entities)
       .set({
@@ -471,6 +495,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
         ...(body.is_client !== undefined ? { is_client: body.is_client } : {}),
         ...(client !== undefined ? { client } : {}),
         ...(body.gender !== undefined ? { gender: body.gender } : {}),
+        ...(body.spellings !== undefined ? { spellings: spellingsOrNull(body.spellings) } : {}),
         ...(birth !== undefined
           ? { birth: birth?.birth ?? null, birth_lunar: birth?.lunar ?? null }
           : {}),

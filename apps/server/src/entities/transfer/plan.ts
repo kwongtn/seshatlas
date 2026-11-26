@@ -8,6 +8,7 @@ import {
   type EntityConsent,
   type EntityProperty,
   newId,
+  type Spellings,
   type TransferImportAction,
   type TransferImportCandidate,
   type TransferImportDiff,
@@ -75,6 +76,7 @@ export interface PlannedCreate {
   relationship: string | null;
   summary: string;
   gender: 'female' | 'male' | 'other' | null;
+  spellings: Spellings | null;
   birth: EntityBirth | null;
   property: EntityProperty | null;
   privacy_class: 'private' | 'client' | 'public_figure';
@@ -193,6 +195,7 @@ function stateOf(db: Exec, row: EntityRow): MergeState {
     relationship: row.relationship,
     summary: row.summary,
     gender: row.gender,
+    spellings: row.spellings,
     birth: row.birth,
     property: row.property,
     privacy_class: row.privacy_class,
@@ -475,6 +478,7 @@ export function plan(
         relationship: e.relationship,
         summary: e.summary,
         gender: e.gender,
+        spellings: e.spellings,
         birth: e.birth,
         property: e.property,
         privacy_class,

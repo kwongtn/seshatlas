@@ -130,6 +130,15 @@ export default {
   'entities.form.periodInvalid': 'Use a whole number from 1 to 9.',
   'entities.form.propertyNotAllowed':
     'Facts about a property can only be saved on an entry of the type Property.',
+  'entities.form.spellings': 'Spelling for counting letters',
+  'entities.form.spellingLatin': 'Spelling in Latin letters',
+  'entities.form.spellingLatinHint':
+    'Typed by you. Used only by the numerology and gematria views, to count letters. It never replaces the name.',
+  'entities.form.spellingLatinInvalid': 'Use 1 to 200 characters, with no control characters.',
+  'entities.form.spellingHebrew': 'Spelling in Hebrew letters',
+  'entities.form.spellingHebrewHint':
+    'Typed by you, in Hebrew letters. Used only by the numerology and gematria views. It never replaces the name. Points and accents are removed when you save.',
+  'entities.form.spellingHebrewInvalid': 'Use Hebrew letters and spaces only.',
   'entities.form.birth': 'Birth or beginning',
   'entities.form.birthLead':
     'A person’s or a pet’s birth, a home’s completion or key handover, a project’s kick-off. Leave it out if you do not know.',
@@ -497,7 +506,7 @@ export default {
     'Choose a name that is not the pseudonym of another of your entries.',
   'entities.transfer.import.diffs': 'Where they differ',
   'entities.transfer.import.diffField':
-    '{field, select, name {Name} relationship {Relationship} summary {Summary} gender {Gender} birth {Birth} property {Property facts} privacy_class {Privacy} other {{field}}}',
+    '{field, select, name {Name} relationship {Relationship} summary {Summary} gender {Gender} spellings {Spelling for counting letters} birth {Birth} property {Property facts} privacy_class {Privacy} other {{field}}}',
   'entities.transfer.import.mine': 'Mine',
   'entities.transfer.import.theirs': 'In the file',
   'entities.transfer.import.empty': '(empty)',

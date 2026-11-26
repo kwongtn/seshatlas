@@ -67,3 +67,43 @@ describe('relevantNameOnly', () => {
     expect(collectStrings({ a: ['x', { b: 'y' }], c: 3, d: null }).sort()).toEqual(['x', 'y']);
   });
 });
+
+// MM.3c.1: a spelling typed for numerology or gematria names the person when it is pasted into a note, so an entity whose
+// only mention is its spelling is still a candidate, and the lean redactor gives the bytes of the full one.
+describe('relevantNameOnly: spellings', () => {
+  const spelled = person('Odette Marsh', {
+    pseudonym: 'Person O',
+    spellings: { latin: 'Odet Marshal', hebrew: 'אודט מרש' },
+  });
+  const others = [
+    spelled,
+    person('Unspelled Wren', { pseudonym: 'Person W', spellings: null }),
+    person('Initials Only', { pseudonym: 'Person I', spellings: { latin: 'IO' } }),
+  ];
+
+  it('keeps the entity whose Latin spelling, or Hebrew one with its points, is in the text', () => {
+    expect(relevantNameOnly(others, 'my note: odet MARSHAL asked').map((e) => e.name)).toEqual([
+      'Odette Marsh',
+    ]);
+    expect(relevantNameOnly(others, 'ושאלתי את אָודֶט מַרְש').map((e) => e.name)).toEqual([
+      'Odette Marsh',
+    ]);
+    expect(relevantNameOnly(others, 'nothing of theirs here')).toEqual([]);
+  });
+
+  it('a spelling of two capitals is looked for as written', () => {
+    expect(relevantNameOnly(others, 'we met at noon')).toEqual([]);
+    expect(relevantNameOnly(others, 'IO said so').map((e) => e.name)).toEqual(['Initials Only']);
+  });
+
+  for (const profile of ['pseudonymize', 'strip'] as const)
+    it(`gives the same text as the full list under ${profile}`, () => {
+      const text = 'Odet Marshal, אודט מרש, io and IO met Unspelled Wren';
+      const kept = relevantNameOnly(others, text);
+      const full = createRedactor(profile, others);
+      const lean = createRedactor(profile, kept);
+      expect(lean.text(text)).toBe(full.text(text));
+      expect(full.text(text)).not.toContain('Odet Marshal');
+      expect(full.text(text)).not.toContain('אודט');
+    });
+});

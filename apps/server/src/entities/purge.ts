@@ -27,6 +27,7 @@ import {
   type ReadingCore,
   type ReportContent,
   shortId,
+  spellingTerms,
   type Trailer,
 } from '@seshatlas/core';
 import { and, count, eq, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
@@ -126,6 +127,12 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     .where(and(eq(entities.user_id, user), ne(entities.id, id)))
     .all()
     .flatMap((r) => [r.n, r.p, ...(r.a ? [r.a] : [])]);
+  const spelled = db
+    .select({ s: entities.spellings })
+    .from(entities)
+    .where(and(eq(entities.user_id, user), ne(entities.id, id)))
+    .all()
+    .flatMap((r) => spellingTerms(r.s));
   const aliases = db
     .select({ alias: entityAliases.alias })
     .from(entityAliases)
@@ -134,8 +141,8 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     .all()
     .map((a) => a.alias);
   const fix: TextScrubber = textScrubber(
-    { name: row.name, aliases, pseudonym: row.pseudonym },
-    [...new Set(others)],
+    { name: row.name, aliases, spellings: spellingTerms(row.spellings), pseudonym: row.pseudonym },
+    [...new Set([...others, ...spelled])],
     replacement,
     scrub,
   );

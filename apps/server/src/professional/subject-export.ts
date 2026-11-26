@@ -20,6 +20,7 @@ import {
   type RedactableEntity,
   type ReportContent,
   shortId,
+  spellingTerms,
 } from '@seshatlas/core';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { type Zippable, zipSync } from 'fflate';
@@ -174,6 +175,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
       name: entities.name,
       pseudonym: entities.pseudonym,
       relationship: entities.relationship,
+      spellings: entities.spellings,
     })
     .from(entities)
     .where(eq(entities.user_id, userId))
@@ -310,6 +312,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
       type: p.type,
       name: p.name,
       aliases: aliasesBy.get(p.id) ?? [],
+      spellings: p.spellings,
       relationship: p.relationship,
       pseudonym: p.pseudonym,
     })),
@@ -326,10 +329,12 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
         ...hit.flatMap((e) => [
           named(e.name, pseudonymOf(e)),
           ...(e.aliases ?? []).map((a) => named(a, pseudonymOf(e), true)),
+          ...spellingTerms(e.spellings).map((a) => named(a, pseudonymOf(e), true)),
         ]),
         ...kept.flatMap((p) => [
           named(p.name, null),
           ...(aliasesBy.get(p.id) ?? []).map((a) => named(a, null, true)),
+          ...spellingTerms(p.spellings).map((a) => named(a, null, true)),
         ]),
         ...hit.map((e) => named(pseudonymOf(e), pseudonymOf(e))),
       ])

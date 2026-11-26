@@ -65,6 +65,60 @@ export const EntityProperty = z.strictObject({
 });
 export type EntityProperty = z.infer<typeof EntityProperty>;
 
+// Hebrew points and accents (U+0591 to U+05BD, U+05BF, U+05C1, U+05C2, U+05C4, U+05C5, U+05C7) and the direction marks
+// U+200E and U+200F: removed when a Hebrew spelling is saved (SPEC 5.9). Maqaf, paseq, sof pasuq and nun hafukha stay, so
+// they are refused below.
+const HEBREW_MARKS = /[֑-ׇֽֿׁׂׅׄ‎‏]/gu;
+const HEBREW_SPELLING = /^[א-ת]+(?: [א-ת]+)*$/u;
+const CONTROL = /\p{Cc}/u;
+
+/**
+ * One spelling field, as the person typed it (SPEC 5.9): NFC, trimmed, 1 to 200 characters, no control character; for
+ * `hebrew` the points, accents and direction marks are removed first and only the 22 letters, the five final forms and
+ * single spaces may remain. Every failure is `SPELLING_INVALID` at the field's own pointer (a finding of
+ * VALIDATION_FAILED). Stricter than schemas/entity.v1.json, which holds the lengths and the Hebrew alphabet only.
+ */
+const spellingText = (hebrew: boolean) =>
+  z.string().transform((raw, ctx) => {
+    let s = raw.normalize('NFC');
+    if (hebrew) s = s.replace(HEBREW_MARKS, '').replace(/\p{Zs}+/gu, ' ');
+    s = s.trim();
+    const bad = (message: string) => {
+      ctx.addIssue({ code: 'custom', message, params: { code: 'SPELLING_INVALID' } });
+      return z.NEVER;
+    };
+    if (!s) return bad('A spelling cannot be empty');
+    if ([...s].length > 200) return bad('A spelling has at most 200 characters');
+    if (CONTROL.test(s)) return bad('No control characters');
+    if (hebrew && !HEBREW_SPELLING.test(s))
+      return bad('A Hebrew spelling holds the Hebrew letters and single spaces only');
+    return s;
+  });
+
+/**
+ * How the person writes the name for the systems that count letters (SPEC 5.9, 12.15, 12.16). Typed by the person and
+ * never taken from `name`; never in the bundle's entity block or the MCP entity reads; a name term for redaction.
+ */
+export const Spellings = z.strictObject({
+  latin: spellingText(false).optional(),
+  hebrew: spellingText(true).optional(),
+});
+export type Spellings = z.infer<typeof Spellings>;
+
+/** The spellings as redaction name terms (SPEC 10.5); none for null or an empty object. */
+export const spellingTerms = (s: Spellings | null | undefined): string[] =>
+  [s?.latin, s?.hebrew].filter((x): x is string => !!x);
+
+/**
+ * What is stored: the object as a save would keep it (a file that was validated but not parsed, such as a mirror or a
+ * transfer zip, may still hold points; the same rules are applied again, and saved values come back unchanged), or null
+ * when it holds no key, like an absent one.
+ */
+export const spellingsOrNull = (s: Spellings | null | undefined): Spellings | null => {
+  const saved = s ? Spellings.parse(s) : null;
+  return saved && spellingTerms(saved).length ? saved : null;
+};
+
 export const EntityConsent = z.strictObject({
   llm_export: z.boolean(),
   redaction_min: RedactionProfile.optional(),
@@ -99,6 +153,7 @@ export const Entity = z
     is_client: z.boolean().optional(),
     consent: EntityConsent.optional(),
     gender: Gender.nullable().optional(),
+    spellings: Spellings.nullable().optional(),
     birth: EntityBirth.nullable().optional(),
     property: EntityProperty.nullable().optional(),
     stories: z.array(EntityStory).optional(),
@@ -203,6 +258,8 @@ const entityFields = {
   privacy_class: PrivacyClass,
   is_client: z.boolean(),
   gender: Gender.nullable(),
+  /** A sent object replaces the stored one (no merge of keys), `null` clears it. */
+  spellings: Spellings.nullable(),
   birth: BirthInput.nullable(),
   /** Only on type `property` (PROPERTY_NOT_ALLOWED otherwise, at save); a sent object replaces the stored one, `null` clears it. */
   property: EntityProperty.nullable(),
@@ -220,6 +277,7 @@ export const CreateEntity = z.strictObject({
   privacy_class: entityFields.privacy_class.default('private'),
   is_client: entityFields.is_client.default(false),
   gender: entityFields.gender.default(null),
+  spellings: entityFields.spellings.default(null),
   birth: entityFields.birth.default(null),
   property: entityFields.property.default(null),
   client: entityFields.client.default(null),

@@ -16,6 +16,7 @@ const mine = (o: Partial<MergeState> = {}): MergeState => ({
   relationship: null,
   summary: '',
   gender: null,
+  spellings: null,
   birth: null,
   property: null,
   privacy_class: 'private',
@@ -35,6 +36,7 @@ const theirs = (o: Partial<TransferEntity> = {}): TransferEntity => ({
   relationship: null,
   summary: '',
   gender: null,
+  spellings: null,
   birth: null,
   property: null,
   privacy_class: 'private',
@@ -384,5 +386,56 @@ describe('property facts (MM.7.1)', () => {
     expect(run(mine({ property: null }), home({ property: facts })).patch).toEqual({
       property: facts,
     });
+  });
+});
+
+describe('spellings (MM.3c.1)', () => {
+  const typed = (latin?: string, hebrew?: string) => ({
+    ...(latin === undefined ? {} : { latin }),
+    ...(hebrew === undefined ? {} : { hebrew }),
+  });
+
+  it('fills an empty side, key by key, and shows what differs under its own diff key', () => {
+    const r = run(
+      mine({ spellings: typed('Rowan Pike') }),
+      theirs({ spellings: typed('Rowan P.', 'רואן') }),
+    );
+    // mine keeps its Latin spelling and takes the Hebrew one it lacked
+    expect(r.patch).toEqual({ spellings: typed('Rowan Pike', 'רואן') });
+    expect(r.diffs.find((d) => d.field === 'spellings')).toEqual({
+      field: 'spellings',
+      mine: 'latin Rowan Pike',
+      theirs: 'latin Rowan P., hebrew רואן',
+    });
+    const t = run(
+      mine({ spellings: typed('Rowan Pike') }),
+      theirs({ spellings: typed('Rowan P.', 'רואן') }),
+      { prefer: 'theirs' },
+    );
+    expect(t.patch).toEqual({ spellings: typed('Rowan P.', 'רואן') });
+  });
+
+  it('a missing value on either side never overrides, and the same spellings change nothing', () => {
+    const both = typed('Rowan Pike', 'רואן');
+    expect(
+      run(mine({ spellings: both }), theirs({ spellings: null }), { prefer: 'theirs' }).changed,
+    ).toBe(false);
+    expect(
+      run(mine({ spellings: both }), theirs({ spellings: {} }), { prefer: 'theirs' }).patch,
+    ).toEqual({});
+    const same = run(mine({ spellings: both }), theirs({ spellings: { ...both } }), {
+      prefer: 'theirs',
+    });
+    expect(same.patch).toEqual({});
+    expect(same.diffs).toEqual([]);
+    expect(run(mine({ spellings: null }), theirs({ spellings: both })).patch).toEqual({
+      spellings: both,
+    });
+  });
+
+  it('a placeholder contributes none', () => {
+    const r = run(mine(), theirs({ role: 'placeholder', spellings: typed('Someone Else') }));
+    expect(r.patch).toEqual({});
+    expect(r.changed).toBe(false);
   });
 });

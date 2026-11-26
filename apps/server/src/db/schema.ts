@@ -33,6 +33,7 @@ import type {
   ReportContent,
   SessionFields,
   SettingsInput,
+  Spellings,
   Trailer,
 } from '@seshatlas/core';
 import { sql } from 'drizzle-orm';
@@ -565,6 +566,8 @@ export const entities = sqliteTable(
     /** The current consent (the latest consent_records row); null until one is recorded. */
     consent: json<EntityConsent>('consent'),
     gender: text('gender', { enum: ['female', 'male', 'other'] }),
+    /** MM.3c.1: `{ latin?, hebrew? }`, how the person writes the name for numerology and gematria (SPEC 5.9); null for none. Never in a bundle, a search index or a log. */
+    spellings: json<Spellings>('spellings'),
     /** Solar instant as entered or converted (`calendar` says which). */
     birth: json<EntityBirth>('birth'),
     /** The 农历 date of `birth` (entered, or derived from the solar date). */

@@ -15,6 +15,7 @@ import {
   newId,
   type Reading,
   shortId,
+  spellingTerms,
   TRANSFER_LIMITS,
   TRANSFER_SCHEMA,
   type TransferExportRequest,
@@ -137,7 +138,9 @@ export async function buildTransfer(
   // brought entry's name, alias or pseudonym.
   const real = new Set(
     [rootDoc, ...brought].flatMap((d) =>
-      [d.row.name, d.row.pseudonym, ...d.parts.aliases].map(foldName),
+      [d.row.name, d.row.pseudonym, ...d.parts.aliases, ...spellingTerms(d.row.spellings)].map(
+        foldName,
+      ),
     ),
   );
   const named = new Set<string>();
@@ -161,10 +164,17 @@ export async function buildTransfer(
   // placeholder's real name is replaced twice; fine while names must differ from the real ones in the file only.
   const everyone = [...docs.values()].map((d) => ({
     id: d.row.id,
-    terms: [d.row.name, d.row.pseudonym, ...d.parts.aliases],
+    terms: [d.row.name, d.row.pseudonym, ...d.parts.aliases, ...spellingTerms(d.row.spellings)],
   }));
   const targets = stubs.map((p) => ({
-    target: { name: p.doc.row.name, aliases: p.doc.parts.aliases, pseudonym: p.doc.row.pseudonym },
+    // The spellings of an entry that becomes a placeholder are scrubbed from every record like its name, and the stub
+    // file itself carries none (`renderEntityFile` of a type and a name below).
+    target: {
+      name: p.doc.row.name,
+      aliases: p.doc.parts.aliases,
+      spellings: spellingTerms(p.doc.row.spellings),
+      pseudonym: p.doc.row.pseudonym,
+    },
     others: [...new Set(everyone.filter((o) => o.id !== p.entity.id).flatMap((o) => o.terms))],
   }));
   const fixes = targets.map((t, i) =>

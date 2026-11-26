@@ -35,6 +35,8 @@ export interface RedactableEntity {
   type: RedactableEntityType;
   name: string;
   aliases?: readonly string[] | undefined;
+  /** MM.3c.1: how the person writes the name for numerology and gematria; name terms for redaction, never in a bundle or an MCP read. */
+  spellings?: { latin?: string | undefined; hebrew?: string | undefined } | null | undefined;
   /** To the owner ("colleague", "my condo"); the role word under `strip`. */
   relationship?: string | null | undefined;
   /** Stable alias ("Person A"); a fallback is derived from the id when absent. */

@@ -11,6 +11,7 @@ import {
   pseudonymOf,
   type RedactableEntity,
   roleWord,
+  spellingTerms,
   stripEmails,
   stripPhones,
   termBody,
@@ -30,10 +31,12 @@ export function collectStrings(value: unknown, out: string[] = [], depth = 0): s
 /** People tested together by the cheap pre-check (one pattern per group). */
 const GROUP = 64;
 
-/** Every spelling the redactor would look for, for one person (aliases flagged, so case rules match its own). */
-const spellings = (e: RedactableEntity): NameTerm[] => [
+/** Every written form of the name the redactor would look for, for one person (aliases and typed spellings flagged, so case rules match its own). */
+const nameTerms = (e: RedactableEntity): NameTerm[] => [
   { text: e.name, replacement: MARK },
   ...(e.aliases ?? []).map((text) => ({ text, replacement: MARK, alias: true })),
+  // MM.3c.1: a spelling typed for numerology or gematria names the person when it is pasted into a note.
+  ...spellingTerms(e.spellings).map((text) => ({ text, replacement: MARK, alias: true })),
   { text: pseudonymOf(e), replacement: MARK },
   { text: roleWord(e), replacement: MARK },
 ];
@@ -99,11 +102,11 @@ function scan<E extends RedactableEntity>(candidates: readonly E[], haystack: st
   const found: E[] = [];
   for (let i = 0; i < candidates.length; i += GROUP) {
     const group = candidates.slice(i, i + GROUP);
-    const any = occurs(group.flatMap(spellings));
+    const any = occurs(group.flatMap(nameTerms));
     if (!any?.(subject)) continue;
     for (const e of group) {
-      if (!occurs(spellings(e))?.(subject)) continue;
-      if (nameReplacer(spellings(e))(haystack) !== haystack) found.push(e);
+      if (!occurs(nameTerms(e))?.(subject)) continue;
+      if (nameReplacer(nameTerms(e))(haystack) !== haystack) found.push(e);
     }
   }
   return found;

@@ -85,6 +85,8 @@
     'relationship',
     'summary',
     'gender',
+    'spellings/latin',
+    'spellings/hebrew',
     'privacy_class',
     'is_client',
     'pseudonym',
@@ -274,6 +276,30 @@
       hint={t('entities.form.genderHint')}
       bind:value={draft.gender}
       error={err('gender')}
+    />
+  </section>
+
+  <section class="card" aria-labelledby="ef-spellings">
+    <h2 id="ef-spellings">{t('entities.form.spellings')}</h2>
+    <TextInput
+      label={t('entities.form.spellingLatin')}
+      optional
+      autocomplete="off"
+      spellcheck={false}
+      hint={t('entities.form.spellingLatinHint')}
+      bind:value={draft.spelling_latin}
+      error={err('spellings/latin')}
+    />
+    <TextInput
+      label={t('entities.form.spellingHebrew')}
+      optional
+      lang="he"
+      dir="rtl"
+      autocomplete="off"
+      spellcheck={false}
+      hint={t('entities.form.spellingHebrewHint')}
+      bind:value={draft.spelling_hebrew}
+      error={err('spellings/hebrew')}
     />
   </section>
 

@@ -1,4 +1,5 @@
 // The redaction layer every outbound string passes through (P7, SPEC §10.5).
+import { spellingTerms } from '../domain/entity.js';
 import type { RedactionProfile } from '../domain/export.js';
 import { type NameTerm, nameReplacer } from './names.js';
 import { stripEmails, stripPhones } from './patterns.js';
@@ -71,6 +72,9 @@ function terms(entities: readonly RedactableEntity[], label: (e: RedactableEntit
     // The name is never case-sensitive; only a short all-caps alias is (ADR-0034).
     real.push({ text: e.name, replacement: to });
     for (const a of e.aliases ?? []) real.push({ text: a, replacement: to, alias: true });
+    // A spelling typed for numerology or gematria is a name term like an alias (SPEC 10.5): "AT" matches in exact case.
+    for (const a of spellingTerms(e.spellings))
+      real.push({ text: a, replacement: to, alias: true });
     kept.push({ text: to, replacement: to });
   }
   return [...real, ...kept];

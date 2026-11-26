@@ -1,7 +1,7 @@
 // Name and alias replacement (SPEC §10.5): Latin terms match case-insensitively on word boundaries
-// (the one exception is a short all-caps alias, see `isCaseSensitiveTerm`), CJK terms as exact substrings,
-// longest term first. One alternation of escaped literals, so the
-// scan has no nested quantifiers. Matching runs on a folded view of the text (NFKC, invisible
+// (the one exception is a short all-caps alias, see `isCaseSensitiveTerm`), CJK and Hebrew terms as exact substrings
+// (a Hebrew term also ignores the points in the text, SPEC 10.5), longest term first. One alternation of escaped
+// literals, so the scan has no nested quantifiers. Matching runs on a folded view of the text (NFKC, invisible
 // characters removed) so `Ａｌｅｘ` or `Al<ZWSP>ex` is still a name (D5); only the matched slices of
 // the original are replaced, so everything else stays as written.
 
@@ -19,7 +19,16 @@ export interface NameTerm {
 
 const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}';
 const WORD = '[\\p{L}\\p{N}\\p{M}_]';
-const IS_CJK = new RegExp(`[${CJK}]`, 'u');
+// Hebrew (U+0590 to U+05FF) is written with spaces, but a word takes a prefix letter (ה, ו, ל, ב), so a whole-word
+// match would miss it: like CJK it is a substring match (SPEC 10.5, E6a).
+const HEBREW = '\\u0590-\\u05FF';
+const IS_CJK = new RegExp(`[${CJK}${HEBREW}]`, 'u');
+const HAS_HEBREW = new RegExp(`[${HEBREW}]`, 'u');
+// Points and accents: written after a letter, never part of the name as typed in a spelling (removed at save), so a term
+// ignores them and the text may carry any number of them after each letter.
+const HEBREW_MARKS = '[\\u0591-\\u05BD\\u05BF\\u05C1\\u05C2\\u05C4\\u05C5\\u05C7]';
+const HEBREW_LETTER = /[\u05D0-\u05EA]/u;
+const STRIP_MARKS = new RegExp(HEBREW_MARKS, 'gu');
 const IS_WORD = new RegExp(`^${WORD}$`, 'u');
 // A Latin side of a term needs a boundary; a CJK neighbour counts as one ("我和Alex去").
 const BEFORE = `(?:(?<!${WORD})|(?<=[${CJK}]))`;
@@ -40,12 +49,20 @@ export function isCaseSensitiveTerm(term: Pick<NameTerm, 'text' | 'alias'>): boo
   return term.alias === true && /^\p{Lu}{2,3}$/u.test(squash(fold(term.text).trim()));
 }
 
+/** The regex source of a term (already normalised): its words joined by `\\s+`, a Hebrew letter followed by any marks. */
+function bodyOf(term: string): string {
+  const part = (p: string) =>
+    HAS_HEBREW.test(p)
+      ? [...p]
+          .map((c) => c.replace(SYNTAX, '\\$&') + (HEBREW_LETTER.test(c) ? `${HEBREW_MARKS}*` : ''))
+          .join('')
+      : p.replace(SYNTAX, '\\$&');
+  return term.split(/\s+/).map(part).join('\\s+');
+}
+
 function pattern(term: string, mention: boolean): string {
   const chars = [...term];
-  const body = term
-    .split(/\s+/)
-    .map((part) => part.replace(SYNTAX, '\\$&'))
-    .join('\\s+');
+  const body = bodyOf(term);
   // A mention is `@` after a boundary (so `me@alex.example` is an email, not one) and then the term.
   const head = mention ? `${BEFORE}@` : needsBoundary(chars[0]) ? BEFORE : '';
   return `${head}(${body})${needsBoundary(chars.at(-1)) ? AFTER : ''}`;
@@ -120,6 +137,12 @@ export function folded(text: string): Folded | null {
   return { text: out, from, to };
 }
 
+/** A term as it is matched: folded, one space between words, a Hebrew term without its points. */
+const normalised = (text: string) => {
+  const t = squash(fold(text).trim());
+  return HAS_HEBREW.test(t) ? squash(t.replace(STRIP_MARKS, '').trim()) : t;
+};
+
 /**
  * The regex source a term matches as, without the word-boundary parts: normalised exactly as `nameReplacer` does it,
  * or null for a term it ignores (too short). A match of the term's real pattern always contains a match of this body in
@@ -127,12 +150,8 @@ export function folded(text: string): Folded | null {
  * case-insensitively: that covers a case-sensitive term too, which only ever matches a subset (ADR-0034).
  */
 export function termBody(text: string): string | null {
-  const t = squash(fold(text).trim());
-  if ([...t].length < MIN_TERM_LENGTH) return null;
-  return t
-    .split(/\s+/)
-    .map((part) => part.replace(SYNTAX, '\\$&'))
-    .join('\\s+');
+  const t = normalised(text);
+  return [...t].length < MIN_TERM_LENGTH ? null : bodyOf(t);
 }
 
 /**
@@ -148,7 +167,7 @@ export function nameReplacer(
   const seen = new Set<string>();
   const usable = terms
     .map((t) => {
-      const text = squash(fold(t.text).trim());
+      const text = normalised(t.text);
       const exact = !mention && isCaseSensitiveTerm({ ...t, text });
       return { text, replacement: t.replacement, exact };
     })

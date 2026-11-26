@@ -27,6 +27,45 @@ describe('textScrubber case rules', () => {
   });
 });
 
+describe('textScrubber spellings (MM.3c.1)', () => {
+  const target = {
+    name: 'Rowan Pike',
+    aliases: [],
+    spellings: ['Rohan Quillfeather', 'AT', 'רואן פייק'],
+    pseudonym: 'Person R',
+  };
+
+  it('scrubs a typed spelling like an alias: any case, a short capital one exactly, Hebrew as a substring with points ignored', () => {
+    const s = textScrubber(target, [], 'gone', plain);
+    expect(s.text('ROHAN quillfeather, AT and at; לרואן פייק, רָאוּן פייק')).toBe(
+      'gone, gone and at; לgone, רָאוּן פייק',
+    );
+    // a pointed pasted form of the same letters is matched, whatever the marks
+    expect(s.text('רוּאָן פַּיְיק')).toBe('gone');
+    expect(s.text('רוּאן פייק')).toBe('gone');
+  });
+
+  it('scrubs @ mentions of a spelling, and leaves a spelling another entry also holds alone', () => {
+    const mention = textScrubber(target, [], 'gone', { mentions: true, plain_names: false });
+    expect(mention.text('@Rohan Quillfeather said hi; Rohan Quillfeather stays')).toBe(
+      '@gone said hi; Rohan Quillfeather stays',
+    );
+    const shared = textScrubber(target, ['rohan quillfeather'], 'gone', plain);
+    expect(shared.skipped).toBe(1);
+    expect(shared.text('Rohan Quillfeather and Rowan Pike')).toBe('Rohan Quillfeather and gone');
+  });
+
+  it('is unchanged when the target has none', () => {
+    const s = textScrubber(
+      { name: target.name, aliases: [], pseudonym: target.pseudonym },
+      [],
+      'gone',
+      plain,
+    );
+    expect(s.text('Rohan Quillfeather and Rowan Pike')).toBe('Rohan Quillfeather and gone');
+  });
+});
+
 describe('the field walkers the purge and the transfer export share', () => {
   const up = (s: string) => s.replaceAll('x', 'X');
 

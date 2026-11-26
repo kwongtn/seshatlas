@@ -850,3 +850,126 @@ describe('property facts (MM.7.1)', () => {
     expect(z.text(`entities/${ids.house}.md`)).toContain(`facing_degrees: ${FACING}`);
   });
 });
+
+// MM.3c.1: the typed spellings of an entity. Own entries again, so the fixture above and its exact lists stay as they were.
+describe('spellings (MM.3c.1)', () => {
+  const LATIN = 'Valdemar Quenby-Rood';
+  const HEBREW = 'אברהם קנבי';
+  const POINTED = 'אַבְרָהָם קַנְבִּי';
+  const BROUGHT_LATIN = 'Beatrix Lonsdale-Voe';
+  const STAND_PERSON = 'Stand-in Valdemar';
+  const ids = {} as Record<'root' | 'placeholder' | 'brought', string>;
+
+  beforeAll(async () => {
+    ids.placeholder = await create({
+      type: 'person',
+      name: 'Pat Placeholder',
+      spellings: { latin: LATIN, hebrew: POINTED },
+    });
+    ids.brought = await create({
+      type: 'person',
+      name: 'Bea Brought',
+      spellings: { latin: BROUGHT_LATIN },
+    });
+    ids.root = await create({
+      type: 'person',
+      name: 'Rhea Spellroot',
+      // the spellings of the placeholder, typed into the root's own text in both scripts, with and without points
+      summary: `Often asks after ${LATIN} and ${POINTED}; ${HEBREW} is how a friend writes it.`,
+    });
+    await c.ok(
+      c.put(`/api/entities/${ids.root}/links`, {
+        links: [
+          { entity_id: ids.placeholder, relation: `cousin of ${LATIN}` },
+          { entity_id: ids.brought, relation: 'friend' },
+        ],
+      }),
+    );
+    await c.ok(
+      c.post(`/api/entities/${ids.root}/stories`, {
+        date: '2026-09-12',
+        text: `Story: ${LATIN} wrote ל${HEBREW} on the card.`,
+        tags: [],
+      }),
+    );
+    await read({
+      querent: { type: 'entity', id: ids.root },
+      question: `Should I call ${LATIN.toUpperCase()} or ${POINTED}?`,
+    });
+  });
+
+  const body = (placeholder: unknown) => ({
+    related: {
+      [ids.placeholder as string]: placeholder,
+      [ids.brought as string]: { mode: 'bring' },
+    },
+  });
+
+  it('LEAK TEST: with the entry as a placeholder no file of the zip holds its spellings, in any script or case', async () => {
+    const z = await exported(body({ mode: 'placeholder', name: STAND_PERSON }), ids.root);
+    const stub = placeholderId(s.ctx.secret, ids.root as string, ids.placeholder as string);
+    expect(z.names).toContain(`entities/${stub}.md`);
+    expect(z.names).not.toContain(`entities/${ids.placeholder}.md`);
+    for (const gone of [
+      LATIN,
+      'quenby',
+      'valdemar quenby',
+      'Pat Placeholder',
+      HEBREW,
+      'אברהם',
+      'קנבי',
+      POINTED,
+      ids.placeholder as string,
+    ])
+      expect(z.everything, gone).not.toContain(gone.toLowerCase());
+    // The stub is a type and a name, and parses as an entry with no spellings.
+    const front = Entity.parse(parseEntityFile(z.text(`entities/${stub}.md`), stub).front);
+    expect(front).toEqual({
+      schema: 'seshatlas/entity/v1',
+      id: stub,
+      type: 'person',
+      name: STAND_PERSON,
+    });
+    // the control that the scan can see: the stand-in is where the spelling was
+    expect(z.everything).toContain(STAND_PERSON.toLowerCase());
+    expect(z.text(`entities/${ids.root}.md`)).toContain(`Often asks after ${STAND_PERSON}`);
+  });
+
+  it('LEAK TEST, control: brought along, the same entry carries its spellings in its mirror file', async () => {
+    const z = await exported(
+      {
+        related: {
+          [ids.placeholder as string]: { mode: 'bring' },
+          [ids.brought as string]: { mode: 'bring' },
+        },
+      },
+      ids.root,
+    );
+    for (const [entry, spellings] of [
+      [ids.placeholder, { latin: LATIN, hebrew: HEBREW }],
+      [ids.brought, { latin: BROUGHT_LATIN }],
+    ] as const) {
+      const front = Entity.parse(
+        parseEntityFile(z.text(`entities/${entry}.md`), entry as string).front,
+      );
+      expect(front.spellings).toEqual(spellings);
+    }
+    expect(z.text(`entities/${ids.placeholder}.md`)).toContain(LATIN);
+    expect(z.everything).toContain(HEBREW);
+  });
+
+  it('a brought entry’s spellings travel while the placeholder’s do not, in one zip', async () => {
+    const z = await exported(body({ mode: 'placeholder', name: STAND_PERSON }), ids.root);
+    const front = Entity.parse(
+      parseEntityFile(z.text(`entities/${ids.brought}.md`), ids.brought as string).front,
+    );
+    expect(front.spellings).toEqual({ latin: BROUGHT_LATIN });
+    expect(z.everything).not.toContain(LATIN.toLowerCase());
+  });
+
+  it('the placeholder-name check refuses a stand-in that equals a spelling in the file', async () => {
+    const res = await post(ids.root as string, body({ mode: 'placeholder', name: BROUGHT_LATIN }));
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { code: string }).code).toBe('PLACEHOLDER_NAME_TAKEN');
+  });
+});

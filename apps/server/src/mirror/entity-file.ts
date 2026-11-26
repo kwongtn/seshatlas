@@ -51,6 +51,9 @@ export function entityFront(row: EntityRow, p: EntityParts, withStories = false)
     // M9: the stored string, so `contact` stays `enc:v1:` ciphertext (D4); the key never enters a mirror.
     ...(row.client ? { client: row.client } : {}),
     gender: row.gender,
+    // MM.3c.1: typed spellings, in schema key order; left out when there are none, so no existing file changes. The strict
+    // `Entity` of an older build refuses the key, so an older build cannot read a mirror that holds one.
+    ...(row.spellings ? { spellings: row.spellings } : {}),
     birth: row.birth,
     // MM.7.1: numbers only (a facing and a period); left out when there are none, so no existing file changes.
     ...(row.property ? { property: row.property } : {}),
