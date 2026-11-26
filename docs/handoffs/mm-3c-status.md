@@ -755,3 +755,26 @@ Plan `docs/ideas/more-methods.md` 6.3c: the same two changes (the personal cycle
 | UNGEGN report (copy on arhiiv.eki.ee) | no licence statement found | the Hebrew-to-Latin rows of 7.9 (a draft, not in the built-in pack) |
 | Wikipedia and Wiktionary | CC BY-SA 4.0 | pointers only; **no text in any pack** (Wiktionary's Greek table is not used) |
 **Draft attribution line for the packs' `ATTRIBUTION.md`:** "The letter values of the Pythagorean table are those printed in L. Dow Balliett, The Philosophy of Numbers (1908, public domain) and agree with three open-source calculators; the Chaldean table is written from calculators that agree letter for letter; the values of the Hebrew letters are those of the 1906 Jewish Encyclopedia and agree with a page of per-letter values. The packs hold numbers and ids only: no meaning of any number or letter, and no text of any book, is stored. Seshatlas is not affiliated with any numerology or gematria service."
+
+## 15. Build (2026-11-26)
+Decisions and deviations: `docs/adr/0128-mm3c-numerology-and-gematria.md`. SPEC 12.15, 12.16, 10.5 and Appendix A.10 (R-3c, applied 2026-11-26 with `schemas:sync`, `spec-edit-log.md`) are the text built to. The owner answered all 22 questions as recommended; the personal year, month and day are a browser panel.
+
+### What exists
+| Area | Where |
+|---|---|
+| 3c.1 the entity field | `spellings` on an entity: migration 0017, `domain/entity.ts`, the store, mirror, transfer (leak test), redactor name terms (a Hebrew term matches as a substring with points ignored), the form (commit ebe7e1d) |
+| Core | `packages/core/src/providers/{numerology*.ts, gematria*.ts, chart-data-numerology.ts, chart-data-gematria.ts}`; registration in `registry.ts`, `chart.ts` (`SPELLING_REQUIRED`, `SPELLING_UNSUPPORTED`, `NUMEROLOGY_CHECK`, `GEMATRIA_CHECK`), `types.ts`, `api/views/context.ts`, `packs/*`, `domain/settings.ts` (groups `numerology` and `gematria`) (commits 0f1104c and d8e55d2) |
+| Packs | `packages/packs/methods/numerology-default/` and `gematria-default/` (CC0-1.0), their pack tests |
+| Server | `context/{chart-options,chart-packs,charts}.ts` (the spelling comes from the entity's `spellings` and nowhere else), `packs/chart-choices.ts`, `mirror/import.ts` and `entities/transfer/commit.ts` (a changed spelling refreshes the charts), tests `numerology-*` and `gematria-*` (switch, states, gate, vectors, wiring, leak) (commit 5f5bfee) |
+| Web | `charts/{NumerologyChart,GematriaChart,NumerologyCyclesPanel}.svelte` and the chart registrations, the two Settings groups, the Composer variables, en and zh-CN (commit 1af99d0) |
+| E2E and Docker | `e2e/tests/mm-numerology.spec.ts` (14 tests), `scripts/docker-numerology-smoke.mjs`; stale counts in `m61-a11y.spec.ts` (Charts groups 10 to 12, pack list 14 to 16) and `m61-chart-packs.spec.ts` |
+
+### Proof
+- Areas: core and packs 5,215 tests; server area 151 files and 2,941 tests; web area 127 files and 1,469 tests; `tsc`, Biome, `pnpm guard`, `check-user-scope` green; mutations caught by the tests: an injected spelling leak, dropping `spellings` at mirror import, dropping the transfer merge refresh, dropping the PATCH refresh.
+- e2e: `mm-numerology.spec.ts` 28 of 28 with `--repeat-each=2`; with `m61-a11y` and `m61-chart-packs`, 38 passed and 4 skipped (the existing screenshot walk).
+- Docker (OrbStack): `seshatlas:mm3c` boots read-only and holds both new pack folders; `docker-numerology-smoke.mjs` OK; the feng-shui, vedic, human-design, hebrew, western-blocks, western-timing, chart-style, guide and mesoamerican smokes OK on the same image.
+- Fixtures: hand-worked or computed, **not published values**, and each test name says so; the GPL-licensed fixtures of the status (8.3 c, d, h, 8.5 d, 8.6 a) were not used (contract 5.9). The Chaldean values are hand-worked only.
+
+### Not run or not done
+Firefox, WebKit, a real phone and a screen reader; the whole Chromium suite and `corepack pnpm check` after MM.3c (area runs); Latin gematria input, English ciphers, Greek, a glossary, meanings (by decision). The zh strings are on the wording review (`docs/WORDING-REVIEW.md`, "MM.3c").
+
