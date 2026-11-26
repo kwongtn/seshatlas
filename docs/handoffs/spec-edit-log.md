@@ -286,3 +286,15 @@ Authorised by the owner, by name, in the answer of 2026-11-26 ("Authorise both, 
 
 Checks: `validate_spec_blocks.py SPEC.md`: `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean; the three test files that read SPEC.md and `packages/core/src/domain/parity.test.ts`: 140 tests pass.
 
+## Rounds R-5b, R-5d and R-5c (2026-11-26): divisional charts and Ashtakavarga inside 12.13, and the KP provider 12.17
+
+Authorised by the owner, by name, in answers given in the session of 2026-11-26 (AskUserQuestion, option text as offered): "Round R-5b of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted" (answer: "Authorise R-5b, all recommended": the 16 divisions, D5, D6, D8 and D11 held back, D60 counted from the natal sign, alternatives as options, no vargottama flag; licence stop answered: ship as facts with sources noted); "Round R-5d of docs/handoffs/mm-spec-proposal.md: E3a, E3b, E4, applied exactly as drafted" (answer: "Authorise R-5d, all recommended": the point tables and the rule-held lines both; the 64 lists shipped as facts with sources noted; the tradition's pattern names never shown; a rule that does not hold shows no line; reductions and pindas not built); "Round R-5c of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted" (answer: "Authorise R-5c, all recommended": ruling planets NOT built, Swiss mode 45 NOT added, true node by default, Placidus, sub-sub level an option). The same answers authorised the build of MM.5f (the North and South Indian pictures), which needs no SPEC edit, with its two stops answered: rename the two chart-style probes that a style family `vedic` flips, and widen `ChartRef.view`. Applied by copying the copy that `docs/handoffs/mm-apply-rounds.py R-5c` builds from the current SPEC.md, no retyping: SPEC.md 32 lines added, none changed or removed (4338 to 4370 lines); README.md and `schemas/` unchanged (no Appendix A edit). The header `Revisions` line was NOT changed.
+
+| Edit | Where | What |
+|---|---|---|
+| R-5b E3, E4 | SPEC 12.13 and 12.8 | the divisional-chart block of `vedic` and its pack file |
+| R-5d E3a, E3b, E4 | SPEC 12.13 and 12.8 | the Ashtakavarga point tables (E3a), the rule-held lines (E3b, strikable alone), their pack files |
+| R-5c E3, E4 | SPEC 12.17 and 12.8 | the KP provider and its pack files |
+
+Checks: `validate_spec_blocks.py SPEC.md`: `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean; the three test files that read SPEC.md and the schema parity test: 161 tests pass.
+
