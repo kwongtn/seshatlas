@@ -181,7 +181,7 @@
     return out;
   });
   // Chart variables (M6, ADR-0047) are filled from the querent's birth data; a missing one says why. The variables of a system with a
-  // switch (the Mesoamerican calendars, the Hebrew date) exist only while it is on: off, the server treats them as plain unknown names, so they get no
+  // switch (the Mesoamerican calendars, the Hebrew date, Human Design) exist only while it is on: off, the server treats them as plain unknown names, so they get no
   // description here either.
   const BUILTIN_VARIABLES =
     'ziwei.natal ziwei.decadal ziwei.yearly ziwei.monthly ziwei.daily ziwei.footer bazi.pillars bazi.dayMaster bazi.elements bazi.luck bazi.yearly bazi.footer western.natal western.transits western.footer'.split(
@@ -192,6 +192,11 @@
       .split(' ')
       .map((k) => `mesoamerican.${k}`);
   const HEBREW_VARIABLES = 'date omer angel footer'.split(' ').map((k) => `hebrew.${k}`);
+  // The prompt prefix is `human_design`; the keys are the payload's.
+  const HUMAN_DESIGN_VARIABLES =
+    'design_instant birth design centres channels type_id authority_id profile definition_id cross footer'
+      .split(' ')
+      .map((k) => `human_design.${k}`);
   // The four extra Western blocks (MM.4b) are options of the Western chart: their variables exist only while the block's option is on.
   const westernBlocks = $derived(
     (['lots', 'patterns', 'parallels', 'fixed_stars'] as const)
@@ -206,6 +211,9 @@
         ? MESOAMERICAN_VARIABLES
         : []),
       ...(enabledChartIds(settings.current?.charts).includes('hebrew') ? HEBREW_VARIABLES : []),
+      ...(enabledChartIds(settings.current?.charts).includes('human-design')
+        ? HUMAN_DESIGN_VARIABLES
+        : []),
       ...westernBlocks,
     ]),
   );

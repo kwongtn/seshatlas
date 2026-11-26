@@ -7,6 +7,7 @@ import {
   HEBREW_SKY_LAST_YEAR,
   MESOAMERICAN_FIRST_DATE,
   MESOAMERICAN_LAST_DATE,
+  WESTERN_SPAN_MS,
 } from '@seshatlas/core';
 import { resolve } from '$app/paths';
 import { t } from '../i18n/index.svelte.js';
@@ -34,6 +35,9 @@ export function chartFixes(reason: ChartReason | null, id: string, provider?: st
       return [{ href: `${edit}#birth`, label: t('charts.fix.hebrew.place') }, midnight];
     if (reason === 'sunset_unavailable') return [midnight];
   }
+  // Human Design needs the time of day for the design moment and the Moon: the one fix with a sentence of its own.
+  if (provider === 'human-design' && reason === 'birth_time_unknown')
+    return [{ href: `${edit}#birth`, label: t('charts.fix.hd.time') }];
   switch (reason) {
     case 'birth_missing':
     case 'birth_time_unknown':
@@ -55,6 +59,13 @@ const HEBREW_REASONS: readonly ChartReason[] = [
   'longitude_missing',
   'date_out_of_range',
   'sunset_unavailable',
+  'ephemeris_unavailable',
+];
+
+/** The reasons Human Design says in its own words (the others read right as they are: no birth data, a bad option, an unknown school, an invalid pack). */
+const HD_REASONS: readonly ChartReason[] = [
+  'birth_time_unknown',
+  'date_out_of_range',
   'ephemeris_unavailable',
 ];
 
@@ -87,6 +98,14 @@ export function chartReasonText(
       to: iso(HEBREW_LAST_DATE),
       skyFrom: String(HEBREW_SKY_FIRST_YEAR),
       skyTo: String(HEBREW_SKY_LAST_YEAR),
+    });
+  // Human Design: the time of birth is needed for the design moment; the years are the code's own (the Western sky's span, for the
+  // birth and the design moment); the lunar nodes need the Swiss Ephemeris. The sentence cites no 1582 gap and no Western option.
+  if (id === 'human-design' && reason !== null && HD_REASONS.includes(reason))
+    return t('charts.reason.hd', {
+      reason,
+      from: String(new Date(WESTERN_SPAN_MS.from).getUTCFullYear()),
+      to: String(new Date(WESTERN_SPAN_MS.to - 1).getUTCFullYear()),
     });
   if (id === 'mesoamerican' && (reason === 'birth_missing' || reason === 'date_out_of_range'))
     return t('charts.reason.mesoamerican', {

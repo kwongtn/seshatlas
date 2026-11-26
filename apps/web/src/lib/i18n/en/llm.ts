@@ -383,6 +383,24 @@ export default {
     'One of the 72 names for the birth by the dating chosen in the chart settings, or the reason there is none.',
   'composer.varDesc.hebrew.footer':
     'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.human_design.design_instant':
+    'The design moment (UTC): the instant at which the Sun stood 88 degrees of longitude behind its birth longitude.',
+  'composer.varDesc.human_design.birth':
+    'The 13 bodies at birth, one cell each: gate.line.colour.tone.base.',
+  'composer.varDesc.human_design.design':
+    'The 13 bodies at the design moment, one cell each: gate.line.colour.tone.base.',
+  'composer.varDesc.human_design.centres': 'The ids of the defined centres.',
+  'composer.varDesc.human_design.channels':
+    'The defined channels, each as the two gate numbers it joins.',
+  'composer.varDesc.human_design.type_id': 'The id of the type.',
+  'composer.varDesc.human_design.authority_id': 'The id of the authority.',
+  'composer.varDesc.human_design.profile':
+    'The line of the Sun at birth and the line of the Sun at the design moment, written n/m.',
+  'composer.varDesc.human_design.definition_id': 'The number of areas, and its id.',
+  'composer.varDesc.human_design.cross':
+    'The id of the angle and four gate numbers: the Sun and the Earth at birth, then at the design moment.',
+  'composer.varDesc.human_design.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
   'composer.tokens': 'Prompt size now: about {estimate} tokens, budget {budget}.',
   'composer.saveAs': 'Save as template',
   'composer.saveVersion': 'Save as new version',

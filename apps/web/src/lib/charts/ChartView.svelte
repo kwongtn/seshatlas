@@ -10,11 +10,13 @@
   } from '@seshatlas/core';
   import BaziChart from './BaziChart.svelte';
   import HebrewChart from './HebrewChart.svelte';
+  import HumanDesignChart from './HumanDesignChart.svelte';
   import { chartChosen, chartLang, chartT, languageNote } from './language.js';
   import MesoamericanChart from './MesoamericanChart.svelte';
   import {
     baziPayload,
     hebrewPayload,
+    humanDesignPayload,
     mesoamericanPayload,
     westernPayload,
     ziweiPayload,
@@ -45,6 +47,7 @@
   const we = $derived(id === 'western-astrology' ? westernPayload(chart.payload) : null);
   const mm = $derived(id === 'mesoamerican' ? mesoamericanPayload(chart.payload) : null);
   const he = $derived(id === 'hebrew' ? hebrewPayload(chart.payload) : null);
+  const hd = $derived(id === 'human-design' ? humanDesignPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
 </script>
 
@@ -68,6 +71,8 @@
   {:else if he}
     <!-- The Hebrew date reads the time of day only for the sunset rule and a dated name: it says an approximate time itself. -->
     <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} />
+  {:else if hd}
+    <HumanDesignChart payload={hd} {schoolLabel} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

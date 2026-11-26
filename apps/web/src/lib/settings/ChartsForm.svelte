@@ -103,6 +103,11 @@
   // sets. `glyphSaved` is what the server holds, so a save sends this choice only when it changed, and a change back is a change.
   let mmGlyph = $state(v0.mesoamerican.glyph_set ?? '');
   let glyphSaved = $state(v0.mesoamerican.glyph_set ?? '');
+  // Human Design (SPEC §12.12): a switch (off until on) and the two options that show only while it is on. The node is one of two fixed
+  // values; only the school comes from the pack in use.
+  let hdOn = $state(v0.human_design.enabled);
+  let hdNode = $state(v0.human_design.node);
+  let hdSchool = $state(v0.human_design.school ?? '');
   // The Hebrew date (SPEC §12.10): a switch (off until on) and the options that show only while it is on. The day rule and the
   // dating are fixed lists of the provider; only the school comes from the pack in use.
   let heOn = $state(v0.hebrew.enabled);
@@ -146,6 +151,7 @@
   const westPack = $derived(packOf('western-astrology'));
   const mmPack = $derived(packOf('mesoamerican'));
   const hePack = $derived(packOf('hebrew'));
+  const hdPack = $derived(packOf('human-design'));
   const packsHref = `${resolve('/settings/packs')}#methods`;
 
   type Choice = { id: string; name: string; description: string | null; source: string | null };
@@ -387,6 +393,7 @@
         show_kiche: mmKiche,
         ...(mmGlyph !== glyphSaved && { glyph_set: mmGlyph || null }),
       },
+      human_design: { enabled: hdOn, node: hdNode, school: hdSchool || null },
       hebrew: {
         enabled: heOn,
         school: heSchool || null,
@@ -749,6 +756,32 @@
         hint={t('charts.set.mmGlyphsHint')}
         bind:value={mmGlyph}
         options={glyphOptions}
+      />
+    {/if}
+  </fieldset>
+
+  <!-- Before the Hebrew date, so the Hebrew date and the Western timing keep their places at the end of the form. -->
+  <fieldset class="group">
+    <legend>{t('charts.set.humanDesign')}</legend>
+    <Switch label={t('charts.set.hdEnabled')} hint={t('charts.set.hdEnabledHint')} bind:checked={hdOn} />
+    {#if hdOn}
+      {@render packLine(hdPack)}
+      {#if hdPack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(hdPack, hdSchool, 'charts.set.hdSchoolHint')}
+          bind:value={hdSchool}
+          options={schoolOptions(hdPack, hdSchool)}
+        />
+        <p class="meta">{t('charts.set.explicitNote')}</p>
+      {/if}
+      <Select
+        label={t('charts.set.hdNode')}
+        hint={t('charts.set.hdNodeHint')}
+        bind:value={hdNode}
+        options={(['true', 'mean'] as const).map((v) =>
+          mark(v, t(`charts.set.node.${v}`), DEFAULTS.human_design.node),
+        )}
       />
     {/if}
   </fieldset>

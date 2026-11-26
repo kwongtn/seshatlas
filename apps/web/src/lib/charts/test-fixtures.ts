@@ -6,6 +6,10 @@ import {
   type EntityCharts,
   type EphemerisBackend,
   getEphemerisBackend,
+  type HdBody,
+  type HdCell,
+  type HumanDesignPayload,
+  humanDesignProvider,
   type ProviderInput,
   type StarResult,
   setEphemerisBackend,
@@ -155,4 +159,73 @@ export async function westernWithHouses(
   } finally {
     setEphemerisBackend(null);
   }
+}
+
+/** `[body, gate, line, colour, tone, base]` as a cell. */
+const hdCells = (
+  rows: readonly (readonly [HdBody, number, number, number, number, number])[],
+): HdCell[] =>
+  rows.map(([body, gate, line, colour, tone, base]) => ({ body, gate, line, colour, tone, base }));
+
+/**
+ * The Human Design payload of the Brussels 1992 vector as core's provider writes it: `computed, not a published value` (the cells
+ * were computed from the longitudes of the Swiss backend of core's tests; the library is the scripted one). The Moon's base cell is
+ * a different number in each table, and every activation is a different string, so a missing cell cannot hide.
+ */
+export const humanDesignPayloadFixture = (): HumanDesignPayload => ({
+  design_instant: '1992-09-11T15:51:17.044Z',
+  birth: hdCells([
+    ['sun', 26, 1, 1, 6, 5],
+    ['earth', 45, 1, 1, 6, 5],
+    ['moon', 20, 5, 4, 5, 4],
+    ['north_node', 26, 5, 5, 5, 4],
+    ['south_node', 45, 5, 5, 5, 4],
+    ['mercury', 14, 3, 1, 2, 1],
+    ['venus', 60, 5, 2, 1, 1],
+    ['mars', 56, 1, 4, 4, 2],
+    ['jupiter', 48, 2, 3, 6, 1],
+    ['saturn', 13, 1, 6, 6, 2],
+    ['uranus', 54, 2, 2, 6, 2],
+    ['neptune', 54, 3, 4, 3, 1],
+    ['pluto', 43, 6, 2, 4, 4],
+  ]),
+  design: hdCells([
+    ['sun', 47, 3, 2, 5, 4],
+    ['earth', 22, 3, 2, 5, 4],
+    ['moon', 63, 4, 2, 1, 5],
+    ['north_node', 11, 5, 4, 5, 1],
+    ['south_node', 12, 5, 4, 5, 1],
+    ['mercury', 64, 5, 6, 3, 3],
+    ['venus', 48, 5, 2, 3, 5],
+    ['mars', 15, 2, 4, 1, 1],
+    ['jupiter', 6, 2, 2, 3, 3],
+    ['saturn', 19, 6, 3, 6, 3],
+    ['uranus', 38, 5, 6, 3, 3],
+    ['neptune', 54, 2, 2, 2, 2],
+    ['pluto', 43, 2, 6, 3, 3],
+  ]),
+  centres: ['centre-1', 'centre-2', 'centre-3', 'centre-7'],
+  channels: ['11-56', '12-22', '47-64'],
+  type_id: 'type-4',
+  authority_id: 'authority-1',
+  profile: '1/3',
+  definition_id: 'definition-1',
+  cross: { angle_id: 'angle-1', gates: [26, 45, 47, 22] },
+  library: { name: 'scripted', version: '1' },
+  options: { node: 'true', school: 'default' },
+  pack: { pack: 'human-design-default@1.0.0', hash: '3f44101808b6a936', school: 'default' },
+  approximate_time: false,
+});
+
+/** The chart entry the server sends for a Human Design payload: the payload as JSON and core's own copy in each language. */
+export function humanDesignEntry(payload: HumanDesignPayload = humanDesignPayloadFixture()) {
+  return {
+    ...ok('human-design'),
+    provider_version: '1',
+    input_hash: 'hash',
+    payload: JSON.parse(JSON.stringify(payload)),
+    rendered_text: Object.fromEntries(
+      LOCALES.map((l) => [l, humanDesignProvider.render(payload, l)]),
+    ),
+  };
 }

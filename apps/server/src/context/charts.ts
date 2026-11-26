@@ -22,7 +22,9 @@ import {
   enabledChartIds,
   getProvider,
   type HousesState,
+  HUMAN_DESIGN_VARIABLE_KEYS,
   hebrewVariables,
+  humanDesignVariables,
   inputHash,
   mesoamericanVariables,
   newId,
@@ -30,6 +32,7 @@ import {
   type ProviderOptions,
   providerFooter,
   renderHebrewBody,
+  renderHumanDesignBody,
   renderMesoamericanBody,
   resolveChartSettings,
   westernVariables,
@@ -445,7 +448,7 @@ export async function ensureEntitySnapshots(
   return fresh;
 }
 
-// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}) ----
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}) ----
 
 /** The western variables that exist only while their block is on (SPEC §12.4): off, each is a missing variable with its own reason. */
 const BLOCK_VARIABLES = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
@@ -467,6 +470,8 @@ export const CHART_VARIABLES = {
     'footer',
   ],
   hebrew: ['date', 'omer', 'angel', 'footer'],
+  // The prompt prefix is `human_design` (underscores are accepted: `template.ts` SEGMENT); the keys are the payload's.
+  human_design: [...HUMAN_DESIGN_VARIABLE_KEYS, 'footer'],
 } as const;
 
 type VariableGroup = keyof typeof CHART_VARIABLES;
@@ -478,6 +483,7 @@ export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
   'western-astrology': 'western',
   mesoamerican: 'mesoamerican',
   hebrew: 'hebrew',
+  'human-design': 'human_design',
 };
 
 /** A variable that carries chart data (the footers are fixed text and carry none). */
@@ -497,6 +503,7 @@ const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
   western: westernVariables,
   mesoamerican: mesoamericanVariables,
   hebrew: hebrewVariables,
+  human_design: humanDesignVariables,
 };
 
 /**
@@ -585,6 +592,10 @@ export function chartText(
     case 'hebrew':
       // The three sections and the pack line (the same body as the provider's render); a part the place gate left out says so.
       parts.push(renderHebrewBody(payload as never, locale));
+      break;
+    case 'human-design':
+      // Both tables, the derived items and the pack line (the same body as the provider's render); no place is read.
+      parts.push(renderHumanDesignBody(payload as never, locale));
       break;
     default: {
       const never: never = id;

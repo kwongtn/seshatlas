@@ -5,6 +5,7 @@ import type {
   BaziPayload,
   BodyPosition,
   HebrewPayload,
+  HumanDesignPayload,
   MesoamericanPayload,
   WesternPayload,
   ZiweiPalace,
@@ -78,6 +79,37 @@ export function hebrewPayload(p: unknown): HebrewPayload | null {
   const omerOk = p.omer === null || typeof p.omer === 'number' || isPlaceWithheld(p.omer);
   const angelOk = p.angel === null || (isObj(p.angel) && typeof p.angel.index !== 'undefined');
   return dateOk && omerOk && angelOk ? (p as unknown as HebrewPayload) : null;
+}
+
+const isCells = (xs: unknown): boolean =>
+  Array.isArray(xs) &&
+  xs.every(
+    (x) =>
+      isObj(x) &&
+      typeof x.body === 'string' &&
+      [x.gate, x.line, x.colour, x.tone, x.base].every((n) => typeof n === 'number'),
+  );
+const isStrings = (xs: unknown): boolean =>
+  Array.isArray(xs) && xs.every((x) => typeof x === 'string');
+
+/**
+ * The two sets of cells, the lists and the result ids must have the shapes the provider writes, or the tab shows the failure
+ * line; the angle may be null (a profile the pack's table lacks).
+ */
+export function humanDesignPayload(p: unknown): HumanDesignPayload | null {
+  if (!isObj(p) || !isCells(p.birth) || !isCells(p.design)) return null;
+  if (!isObj(p.cross) || !isObj(p.options) || !isObj(p.pack) || !isObj(p.library)) return null;
+  const ok =
+    typeof p.design_instant === 'string' &&
+    isStrings(p.centres) &&
+    isStrings(p.channels) &&
+    ['type_id', 'authority_id', 'profile', 'definition_id'].every(
+      (k) => typeof p[k] === 'string',
+    ) &&
+    (p.cross.angle_id === null || typeof p.cross.angle_id === 'string') &&
+    Array.isArray(p.cross.gates) &&
+    p.cross.gates.every((n) => typeof n === 'number');
+  return ok ? (p as unknown as HumanDesignPayload) : null;
 }
 
 export const isPositions = (xs: unknown): xs is BodyPosition[] =>

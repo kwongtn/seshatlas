@@ -11,6 +11,7 @@ export default {
   'charts.tab.western': 'Western natal',
   'charts.tab.mesoamerican': 'Mesoamerican calendars',
   'charts.tab.hebrew': 'Hebrew date',
+  'charts.tab.humanDesign': 'Human Design',
   'charts.tabBlocked': '{name} (not shown)',
   'charts.asOf': 'Read as of',
   'charts.asOfHint':
@@ -35,9 +36,12 @@ export default {
     '{reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see this chart; no time of day is needed.} date_out_of_range {This date cannot be calculated: the Mesoamerican calendars are worked out for the dates {from} to {to}, and Seshatlas does not guess outside them. Check the date of birth.} other {This chart cannot be calculated.}}',
   'charts.reason.hebrew':
     '{reason, select, birth_missing {No date of birth is recorded. Add the date of birth to see the Hebrew date; the time of day is needed only when the day begins at sunset.} birth_time_unknown {The Hebrew day is set to begin at sunset, so the time of birth is needed (exact or approximate). Seshatlas never guesses one.} longitude_missing {The Hebrew day is set to begin at sunset, which needs the birth place with its coordinates.} date_out_of_range {This date cannot be calculated: the Hebrew date is worked out for the dates {from} to {to}, and the sunset rule and the 72 names only for the years {skyFrom} to {skyTo}. Seshatlas does not guess outside them. Check the date of birth.} sunset_unavailable {There is no sunset on this day or the day before at the birth place (polar day or night), so the Hebrew date cannot be taken from the sunset. Seshatlas does not use midnight in its place.} ephemeris_unavailable {The 72 names need the position of the Sun at the time of birth, and the ephemeris could not give it. See the ephemeris status in the chart settings.} other {This chart cannot be calculated.}}',
+  'charts.reason.hd':
+    '{reason, select, birth_time_unknown {The time of birth is not known. The design moment and the Moon need it, so add the time of birth (exact or approximate) to see this chart; Seshatlas never guesses one.} date_out_of_range {This date cannot be calculated: the Human Design chart is worked out for the years {from} to {to}, for the birth and for the design moment, which falls before the birth. Seshatlas does not guess outside them. Check the date of birth.} ephemeris_unavailable {This chart needs the Swiss Ephemeris, because the lunar nodes are two of its 13 bodies, and it is not running on this server. Seshatlas does not draw it with another ephemeris or without the nodes. See the ephemeris status in the chart settings.} other {This chart cannot be calculated.}}',
   'charts.fix.birth': 'Edit the birth data',
   'charts.fix.gender': 'Edit the gender',
   'charts.fix.place': 'Edit the birth place',
+  'charts.fix.hd.time': 'Add a time of birth: the design moment needs it',
   'charts.fix.hebrew.time': 'Add the time of birth',
   'charts.fix.hebrew.place': 'Add the birth place',
   'charts.fix.hebrew.midnight': 'Use the calendar day (midnight) rule in Settings',
@@ -272,6 +276,9 @@ export default {
   'charts.body.uranus': 'Uranus',
   'charts.body.neptune': 'Neptune',
   'charts.body.pluto': 'Pluto',
+  'charts.body.earth': 'Earth',
+  'charts.body.north_node': 'North Node',
+  'charts.body.south_node': 'South Node',
   'charts.aspect.conjunction': 'Conjunction',
   'charts.aspect.sextile': 'Sextile',
   'charts.aspect.square': 'Square',
@@ -408,6 +415,15 @@ export default {
   'charts.set.mmGlyphNone': 'No glyphs',
   'charts.set.mmGlyphLocal': '{name} ({licence})',
   'charts.set.mmGlyphGone': 'Not found (the set was removed)',
+  'charts.set.humanDesign': 'Human Design',
+  'charts.set.hdEnabled': 'Show Human Design',
+  'charts.set.hdEnabledHint':
+    'Adds a tab of ids and numbers worked out from the date and time of birth: where 13 bodies stood on a wheel of 64 gates at birth and at the design moment, and what follows from them. It is a calculation: nothing in it is described or interpreted. While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent.',
+  'charts.set.hdSchoolHint':
+    'A school is a ready-made set of conventions in the chart-data pack you use: how a type and an authority are decided from the defined channels. Any option you set below overrides it.',
+  'charts.set.hdNode': 'Lunar node used',
+  'charts.set.hdNodeHint':
+    'Which lunar node gives the North Node row: the true node (the default) or the mean node. The South Node row is always the opposite point.',
   'charts.set.hebrew': 'Hebrew date',
   'charts.set.heEnabled': 'Show the Hebrew date',
   'charts.set.heEnabledHint':
@@ -903,6 +919,29 @@ export default {
     'Not shown: the date turns at sunset, which depends on the birth place, and the birth place is not part of this export.',
   'charts.he.approx':
     "The birth time is approximate, so a date that turns at sunset, or a name dated by the Sun's position, may be wrong.",
+
+  // Human Design (MM.6, SPEC §12.12): ids and numbers only. No name of a gate, channel, centre, type or authority, and nothing says what
+  // an id or a number means (P2); the headings follow the chart language.
+  'charts.hd.moment': 'Design moment',
+  'charts.hd.instant': 'Instant (UTC)',
+  'charts.hd.momentNote':
+    'The instant at which the Sun stood 88 degrees of longitude behind its birth longitude.',
+  'charts.hd.birth': 'At birth',
+  'charts.hd.design': 'At the design moment',
+  'charts.hd.cell': 'Cell (gate.line.colour.tone.base)',
+  'charts.hd.summary': 'Summary',
+  'charts.hd.centres': 'Defined centres',
+  'charts.hd.channels': 'Defined channels',
+  'charts.hd.type': 'Type',
+  'charts.hd.authority': 'Authority',
+  'charts.hd.profile': 'Profile',
+  'charts.hd.areas': 'Areas',
+  'charts.hd.angleGates': 'Angle and gates',
+  'charts.hd.angle': 'Angle',
+  'charts.hd.gates': 'Gates (the Sun and the Earth at birth, then at the design moment)',
+  'charts.hd.none': 'none',
+  'charts.hd.node': 'Node',
+  'charts.hd.ephemeris': 'Ephemeris',
 
   // Western timing panel (MM.4a, SPEC §12.11): a return, a progression, a solar arc or a profection for a target typed by the person.
   // Names and facts only: nothing says what a return, a house, a ruler or an arc means (P2).

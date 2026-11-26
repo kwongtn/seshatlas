@@ -89,6 +89,9 @@ export function languageNote(
     case 'hebrew':
       // The month and name spellings are the pack's own (Latin script, with the Hebrew letters beside them); the headings follow the chart language.
       return null;
+    case 'human-design':
+      // Ids and numbers only: nothing in the tab is a name that a language could change; the headings follow the chart language.
+      return null;
     default:
       return unhandledProvider(provider);
   }

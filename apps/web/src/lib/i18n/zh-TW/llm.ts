@@ -332,6 +332,19 @@ export default {
   'composer.varDesc.hebrew.angel':
     '按排盤設定中所選的對應方式，為出生對應七十二名中的一個，或說明為何沒有。',
   'composer.varDesc.hebrew.footer': '說明這張盤是計算結果、不是解讀的那一行。',
+  'composer.varDesc.human_design.design_instant':
+    '設計時刻（協調世界時）：太陽的黃經比出生時落後 88 度的那一刻。',
+  'composer.varDesc.human_design.birth': '出生時 13 個天體的位置，每個一格：門.線.色.調.基。',
+  'composer.varDesc.human_design.design': '設計時刻 13 個天體的位置，每個一格：門.線.色.調.基。',
+  'composer.varDesc.human_design.centres': '已定義的中心的編號。',
+  'composer.varDesc.human_design.channels': '已定義的通道，各以它所連線的兩個門號表示。',
+  'composer.varDesc.human_design.type_id': '類型的編號。',
+  'composer.varDesc.human_design.authority_id': '權威的編號。',
+  'composer.varDesc.human_design.profile': '出生時太陽的線號和設計時刻太陽的線號，寫作 n/m。',
+  'composer.varDesc.human_design.definition_id': '區域數及其編號。',
+  'composer.varDesc.human_design.cross':
+    '角度的編號和四個門號：出生時的太陽和地球，然後是設計時刻的。',
+  'composer.varDesc.human_design.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.tokens': '目前提示詞大小：約 {estimate} 個令牌，預算 {budget}。',
   'composer.saveAs': '另存為模板',
   'composer.saveVersion': '儲存為新版本',

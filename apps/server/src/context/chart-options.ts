@@ -88,6 +88,12 @@ export function chartOptionsFor(
       const { enabled: _on, school, ...rest } = defined(s.charts?.hebrew);
       return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
     }
+    case 'human-design': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option. `node` is the person's own key; the school decides the
+      // rest. The chart reads no place, so no `withhold_place` exists for it.
+      const { enabled: _on, school, ...rest } = defined(s.charts?.human_design);
+      return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
+    }
     default: {
       const never: never = id;
       throw new RangeError(`No chart options for ${String(never)}`);

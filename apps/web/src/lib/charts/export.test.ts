@@ -199,6 +199,7 @@ describe('what each tab can make, and the options a picture publishes', () => {
       bazi: ['bazi-pillars', 'bazi-sky'],
       mesoamerican: [], // tables only
       hebrew: [], // tables only
+      'human-design': [], // tables only
     });
   });
   const state: PictureState = {

@@ -12,6 +12,7 @@ export default {
   'charts.tab.western': '西方本命盘',
   'charts.tab.mesoamerican': '中美洲历法',
   'charts.tab.hebrew': '希伯来历日期',
+  'charts.tab.humanDesign': '人类图',
   'charts.tabBlocked': '{name}（暂无）',
   'charts.asOf': '推算至',
   'charts.asOfHint':
@@ -35,9 +36,12 @@ export default {
     '{reason, select, birth_missing {没有记录出生日期。补上出生日期就能看到这张盘；不需要时辰。} date_out_of_range {这个日期无法计算：中美洲历法只推算 {from} 至 {to} 的日期，范围之外 Seshatlas 不会猜测。请检查出生日期。} other {这张盘无法计算。}}',
   'charts.reason.hebrew':
     '{reason, select, birth_missing {没有记录出生日期。补上出生日期就能看到希伯来历日期；只有一日从日落起算时才需要时辰。} birth_time_unknown {一日设为从日落起算，所以需要出生时间（精确或大约）；Seshatlas 不会猜一个时间。} longitude_missing {一日设为从日落起算，需要带坐标的出生地点。} date_out_of_range {这个日期无法计算：希伯来历日期只推算 {from} 至 {to} 的日期，日落规则和七十二名只推算 {skyFrom} 至 {skyTo} 年，范围之外 Seshatlas 不会猜测。请检查出生日期。} sunset_unavailable {出生地在这一天或前一天没有日落（极昼或极夜），所以无法按日落推出希伯来历日期。Seshatlas 不会改用午夜。} ephemeris_unavailable {七十二名需要出生时刻太阳的位置，而星历无法给出。请在排盘设置里查看星历状态。} other {这张盘无法计算。}}',
+  'charts.reason.hd':
+    '{reason, select, birth_time_unknown {出生时间未知。设计时刻和月亮需要它，请补上出生时间（精确或大约），即可看到这张盘；Seshatlas 从不猜测时间。} date_out_of_range {这个日期无法计算：人类图只推算 {from} 至 {to} 年，出生和设计时刻（它在出生之前）都必须落在这个范围内，范围之外 Seshatlas 从不猜测。请检查出生日期。} ephemeris_unavailable {这张盘需要瑞士星历，因为月交点是它 13 个天体中的两个，而本服务器上它没有运行。Seshatlas 不用别的星历，也不省去月交点来画这张盘。请在排盘设置里查看星历状态。} other {这张盘无法计算。}}',
   'charts.fix.birth': '编辑出生资料',
   'charts.fix.gender': '编辑性别',
   'charts.fix.place': '编辑出生地',
+  'charts.fix.hd.time': '补上出生时间：设计时刻需要它',
   'charts.fix.hebrew.time': '补上出生时间',
   'charts.fix.hebrew.place': '补上出生地',
   'charts.fix.hebrew.midnight': '在设置里改用公历日（午夜）规则',
@@ -263,6 +267,9 @@ export default {
   'charts.body.uranus': '天王星',
   'charts.body.neptune': '海王星',
   'charts.body.pluto': '冥王星',
+  'charts.body.earth': '地球',
+  'charts.body.north_node': '北交点',
+  'charts.body.south_node': '南交点',
   'charts.aspect.conjunction': '合相',
   'charts.aspect.sextile': '六分相',
   'charts.aspect.square': '四分相',
@@ -384,6 +391,15 @@ export default {
   'charts.set.mmGlyphNone': '不显示图形',
   'charts.set.mmGlyphLocal': '{name}（{licence}）',
   'charts.set.mmGlyphGone': '找不到（该图集已被移除）',
+  'charts.set.humanDesign': '人类图',
+  'charts.set.hdEnabled': '显示人类图',
+  'charts.set.hdEnabledHint':
+    '增加一个标签页，列出由出生日期和时间算出的编号和数字：13 个天体在出生时和设计时刻各落在由 64 个门组成的圆周上的哪个位置，以及由此得出的各项。这是计算，其中没有任何描述或解读。关闭时一切照旧：不显示标签页，也不计算、复制、导出或发送任何相关内容。',
+  'charts.set.hdSchoolHint':
+    '流派是所用资料包中一套现成的约定：由已定义的通道如何得出类型和权威。下面任何你设定的选项都覆盖它。',
+  'charts.set.hdNode': '采用的月交点',
+  'charts.set.hdNodeHint':
+    '北交点一行取哪一种月交点：真交点（默认）或平均交点。南交点一行总是它的对点。',
   'charts.set.hebrew': '希伯来历日期',
   'charts.set.heEnabled': '显示希伯来历日期',
   'charts.set.heEnabledHint':
@@ -841,6 +857,27 @@ export default {
     '按本资料包自己的读法对应：出生时刻太阳的回归黄经，自 0 度白羊座起每 5 度一格；宽度、起点和次序是本资料包的读法，不是任何典籍的原话。',
   'charts.he.withheld': '未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。',
   'charts.he.approx': '出生时间只是大约的，所以以日落起算的日期，或按太阳位置对应的名，可能不准。',
+
+  // 人类图（MM.6，SPEC §12.12）：只有编号和数字。不写任何门、通道、中心、类型或权威的名称，也不说任何编号或数字的含义（P2）；标题随排盘语言。
+  'charts.hd.moment': '设计时刻',
+  'charts.hd.instant': '时刻（协调世界时）',
+  'charts.hd.momentNote': '太阳的黄经比出生时落后 88 度的那一刻。',
+  'charts.hd.birth': '出生时',
+  'charts.hd.design': '在设计时刻',
+  'charts.hd.cell': '位置（门.线.色.调.基）',
+  'charts.hd.summary': '概要',
+  'charts.hd.centres': '已定义的中心',
+  'charts.hd.channels': '已定义的通道',
+  'charts.hd.type': '类型',
+  'charts.hd.authority': '权威',
+  'charts.hd.profile': '档案',
+  'charts.hd.areas': '区域数',
+  'charts.hd.angleGates': '角度与门号',
+  'charts.hd.angle': '角度',
+  'charts.hd.gates': '门号（出生时的太阳和地球，然后是设计时刻的）',
+  'charts.hd.none': '无',
+  'charts.hd.node': '月交点',
+  'charts.hd.ephemeris': '星历',
 
   // 西方时间推算面板（MM.4a，SPEC §12.11）：为所输入的目标推算回归、推运、太阳弧或小限。只有名称和事实，不说任何含义（P2）。
   'charts.timing.title': '时间推算',

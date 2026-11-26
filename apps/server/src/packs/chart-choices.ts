@@ -9,12 +9,14 @@ import {
   DEFAULT_WESTERN_STARS,
   DEFAULT_WESTERN_TIMING,
   type HebrewChartData,
+  type HumanDesignChartData,
   type LoadedMethod,
   type LotsData,
   type MesoamericanChartData,
   type MethodChoice,
   parseBaziData,
   parseHebrewData,
+  parseHumanDesignData,
   parseMesoamericanData,
   parseWesternBlocks,
   parseWesternData,
@@ -38,7 +40,8 @@ export type ChartPackData =
   | { adapter: 'bazi'; data: BaziChartData | null }
   | { adapter: 'western-astrology'; data: WesternData | null }
   | { adapter: 'mesoamerican'; data: MesoamericanChartData | null }
-  | { adapter: 'hebrew'; data: HebrewChartData | null };
+  | { adapter: 'hebrew'; data: HebrewChartData | null }
+  | { adapter: 'human-design'; data: HumanDesignChartData | null };
 
 const parsed = new WeakMap<object, ChartPackData>();
 
@@ -70,6 +73,9 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
       break;
     case 'hebrew':
       out = { adapter, data: parseHebrewData(files).data };
+      break;
+    case 'human-design':
+      out = { adapter, data: parseHumanDesignData(files).data };
       break;
     default:
       // A new chart id has no pack reader until a case is added here (a type error, not a silent Western).
@@ -117,7 +123,7 @@ type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
 
-/** The schools (ziwei, bazi, mesoamerican, hebrew) or orb presets (western-astrology) with their defaults; null for other adapters. */
+/** The schools (ziwei, bazi, mesoamerican, hebrew, human-design) or orb presets (western-astrology) with their defaults; null for other adapters. */
 export function chartChoices(
   adapter: string,
   loaded: LoadedMethod,
@@ -276,6 +282,9 @@ export function chartDataView(
       })),
     };
   }
+  // A school of this pack names one table of each kind and presets no convention a picker could show: the names and
+  // descriptions of the choices are all it needs (no wheel, centre, channel or rule table leaves here).
+  if (p.adapter === 'human-design') return { ...c, hash: p.data?.hash ?? null };
   const d = p.data;
   return {
     ...c,

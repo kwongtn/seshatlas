@@ -1,7 +1,9 @@
 // MM.0 registration guard (server): a chart id added to CHART_PROVIDER_IDS and forgotten in one of the places below
 // fails here (and most of them fail the type check first), instead of rendering as western.
-import { ChartReason, getProvider, providerFooter } from '@seshatlas/core';
+import { ChartReason, getProvider, providerFooter, setEphemerisBackend } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bundledEphemerisDir } from '../ephemeris/files.js';
+import { createSwissBackend } from '../ephemeris/swiss.js';
 import { BUNDLE_CHART_IDS } from '../llm/bundle.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { type ChartSource, chartOptionsFor } from './chart-options.js';
@@ -26,7 +28,11 @@ const SOURCE: ChartSource = {
   tz: TZ,
   late_zi_next_day: false,
   ui_locale: 'en',
-  charts: { mesoamerican: { enabled: true }, hebrew: { enabled: true } },
+  charts: {
+    mesoamerican: { enabled: true },
+    hebrew: { enabled: true },
+    human_design: { enabled: true },
+  },
 };
 const SUBJECT: ChartSubject = {
   birth: { datetime: '2000-08-16T04:00:00+08:00', tz: TZ, time_known: 'exact' },
@@ -38,10 +44,17 @@ const PERIODS: readonly ChartPeriod[] = ['decadal', 'yearly', 'monthly', 'daily'
 let s: TestServer;
 let entries: ChartEntry[];
 beforeAll(async () => {
+  // Human Design needs the Swiss backend (the lunar nodes): on the astronomy-engine fallback it is a typed state, no payload.
+  setEphemerisBackend(
+    await createSwissBackend({ ephemerisDirs: [bundledEphemerisDir() as string] }),
+  );
   s = await testServer();
   entries = await chartsAsOf(s.ctx, SOURCE, SUBJECT, WHEN);
 }, 60_000);
-afterAll(() => s.close());
+afterAll(() => {
+  setEphemerisBackend(null);
+  return s.close();
+});
 
 describe('every chart id is registered on the server', () => {
   it.each(CHART_IDS)(

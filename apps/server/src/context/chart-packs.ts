@@ -7,6 +7,7 @@ import {
   activeMethodPack,
   BUILTIN_GLYPH_SET_ID,
   type ChartPackStatus,
+  type ChartSettingGroup,
   type ChartSettingsInput,
   DEFAULT_WESTERN_DATA,
   enabledChartIds,
@@ -116,6 +117,7 @@ export function chartPackStatuses(
     'western-astrology': charts?.western?.orb_preset ?? null,
     mesoamerican: charts?.mesoamerican?.school ?? null,
     hebrew: charts?.hebrew?.school ?? null,
+    'human-design': charts?.human_design?.school ?? null,
   };
   return enabledChartIds(charts).map((adapter) => {
     const p = chartPack(app, active, adapter);
@@ -141,6 +143,7 @@ const NAME: Record<ChartId, string> = {
   'western-astrology': 'western',
   mesoamerican: 'Mesoamerican calendars (mesoamerican)',
   hebrew: 'Hebrew date (hebrew)',
+  'human-design': 'Human Design (human-design)',
 };
 
 /** Which chart ids have a `school` (western has orb presets instead). A new id is a type error until it says so. */
@@ -150,10 +153,19 @@ const TAKES_SCHOOL: Record<ChartId, boolean> = {
   'western-astrology': false,
   mesoamerican: true,
   hebrew: true,
+  'human-design': true,
 };
 const SCHOOL_ADAPTERS = CHART_ADAPTERS.filter(
-  (a): a is 'ziwei' | 'bazi' | 'mesoamerican' | 'hebrew' => TAKES_SCHOOL[a],
+  (a): a is 'ziwei' | 'bazi' | 'mesoamerican' | 'hebrew' | 'human-design' => TAKES_SCHOOL[a],
 );
+/** The `charts.<group>` of each adapter that takes a school: the id `human-design` is the group `human_design` (the prompt prefix too). */
+const GROUP = {
+  ziwei: 'ziwei',
+  bazi: 'bazi',
+  mesoamerican: 'mesoamerican',
+  hebrew: 'hebrew',
+  'human-design': 'human_design',
+} as const satisfies Record<(typeof SCHOOL_ADAPTERS)[number], ChartSettingGroup>;
 
 /**
  * What the active pack of each adapter does not declare. Only the keys in `given` are checked, so a stale value that
@@ -170,14 +182,14 @@ export function chartChoiceProblems(
   const add = (code: string, pointer: string, detail: string) =>
     out.push({ code, pointer: `${base}${pointer}`, detail });
   for (const adapter of SCHOOL_ADAPTERS) {
-    const school = given[adapter]?.school;
+    const school = given[GROUP[adapter]]?.school;
     if (!school) continue;
     const p = chartPack(app, active, adapter);
     const d = p.row ? chartPackData(adapter, p.row.loaded) : null;
     if (!d || d.adapter === 'western-astrology' || !d.data?.schools.some((s) => s.id === school))
       add(
         'CHART_SCHOOL_UNKNOWN',
-        `/${adapter}/school`,
+        `/${GROUP[adapter]}/school`,
         `The ${NAME[adapter]} pack in use has no school with that id.`,
       );
   }
@@ -316,8 +328,9 @@ export function changedChoices(
   const differs = (x: unknown, y: unknown) => !isDeepStrictEqual(x ?? null, y ?? null);
   const out: ChartSettingsInput = {};
   for (const a of SCHOOL_ADAPTERS) {
-    const school = after?.[a]?.school;
-    if (school && (moved(a) || differs(before?.[a]?.school, school))) out[a] = { school };
+    const key = GROUP[a];
+    const school = after?.[key]?.school;
+    if (school && (moved(a) || differs(before?.[key]?.school, school))) out[key] = { school };
   }
   const m = after?.mesoamerican;
   if (m)
