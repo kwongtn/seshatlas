@@ -64,6 +64,7 @@ test('Settings > Packs: the chart adapters are listed with their schools and pre
     BAZI,
     'Appearance', // the chart styles (M7.7): chosen per picture family in Settings > Charts, so no "Use this one"
     'Hebrew date: month names, Omer pairings, the 72 names', // MM.3b: a built-in chart pack, off until switched on in Settings > Charts
+    'Human Design: wheel, centres, channels and ordered rules (ids and numbers)', // MM.6: the same
     'I Ching',
     'Mesoamerican calendars: names and conventions', // MM.3a: the same
     'Reverse engineer: default questions', // MRE: its one built-in pack (events and techniques included), no "Use this one"
@@ -297,8 +298,8 @@ test.describe('a hostile chart-data pack', () => {
       );
       expect(JSON.stringify(installed)).not.toContain(folder.replace('-data-', '-'));
       await expect(methods(page).getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
-      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican and Hebrew packs (MM).
-      await expect(methods(page).getByRole('listitem')).toHaveCount(10);
+      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican, Hebrew and Human Design packs (MM).
+      await expect(methods(page).getByRole('listitem')).toHaveCount(11);
     });
   }
 });

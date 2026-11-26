@@ -14,7 +14,7 @@ Scratch scripts (not in the repository): `/private/tmp/claude-501/-Users-kwongtn
 | Evidence step (5.6) | done 2026-11-26 |
 | **Licence** (contract 2.3) | **STOP: owner question 1 (section 11).** The draft carries ids and numbers only; nothing named is in it |
 | Round R-6 (E3 section 12.12, E4 the 12.8 pack-files bullet; E2 not needed) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy, **not authorised** |
-| Build | **not started and not allowed** until the owner answers question 1 and authorises R-6 by name |
+| Build | **built 2026-11-26** after the owner authorised R-6 (section 14) |
 | Owner questions | 15, in section 11, each with a recommended answer |
 | New error code | none (section 8.1) |
 | Existing tests changed | none expected; two existing lists gain a row by design (the provider ids in `snapshot.test.ts`, the pack-folder count 26 to 27) |
@@ -551,3 +551,29 @@ No part depends on the birth place, so **every part is birth data and passes `ch
 | Swiss Ephemeris (`sweph` 2.10.3-8) and the bundled data files | AGPL option (`docs/LICENSING.md`) | the computed fixtures |
 | English Wikipedia (Human Design; King Wen sequence) | CC BY-SA 4.0 | pointers only; no text in the pack |
 **Draft attribution line for the pack's `ATTRIBUTION.md`:** "The order of the 64 gates on the zodiac wheel, the centre of each gate, the 36 channels and the order of the rules were written from tables on which three open-source calculators agree (ppo/pyhd and adamblvck/free-human-design, MIT; CReizner/SharpAstrology.HumanDesign, MIT; numbers only, no code or text copied). The numbers 1 to 64 are the numbers of the hexagrams of the King Wen sequence. The pack holds numbers and neutral ids only. Seshatlas is not affiliated with or endorsed by Jovian Archive or any other party that claims rights in the Human Design System."
+
+## 14. Build (2026-11-26)
+Decisions and deviations: `docs/adr/0125-mm6-human-design.md`. SPEC 12.12 and 12.8 (R-6, applied 2026-11-26, logged in `spec-edit-log.md`) are the text built to. The owner answered the licence stop as ids and numbers only, and the rest as recommended.
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/{human-design.ts, human-design-render.ts, chart-data-human-design.ts, human-design-test-util.ts}`; registration in `registry.ts`, `chart.ts` (`CHART_NEEDS`), `api/views/context.ts` (`CHART_PROVIDER_IDS`, `SWITCH_GROUP`), `packs/check-other.ts`, `packs/context.ts`, `methods/pack-choice.ts`; settings group `human_design` in `domain/settings.ts` |
+| Pack | `packages/packs/methods/human-design-default/` (method, wheel, centres, channels, rules, crosses, schools, `ATTRIBUTION.md`; no `names.yaml`); `packages/packs/human-design-pack.test.ts` (46 tests) |
+| Server | `context/{chart-options,chart-packs,charts}.ts`, `packs/chart-choices.ts`; tests `human-design-{vectors,switch,states,gate}.test.ts`, `registration.test.ts`, the cross-user recipe |
+| Web | `charts/HumanDesignChart.svelte`, `payload.ts`, `fixes.ts`, `language.ts`, `copy.ts`, `export.ts`, `print.ts`, `ChartCard.svelte`, `ChartView.svelte`, `settings/ChartsForm.svelte`, the Composer variable, en and zh-CN strings (zh-TW generated) |
+| E2E and Docker | `e2e/tests/mm-human-design.spec.ts` (9 tests), `scripts/docker-human-design-smoke.mjs`; stale counts in `m61-a11y.spec.ts` (Charts groups 7 to 8, packs 11 to 12) and `m61-chart-packs.spec.ts` |
+
+### Proof
+- The five test vectors of 7.4 (130 cells) and the seven design instants of 7.3 match on the Swiss backend (core writer's scratchpad run, then pinned in `human-design-vectors.test.ts`); the Brussels items match 7.6.
+- Areas: packages (core, packs) 1,602 tests; server area 2,237; web area 1,009; all with `tsc`, Biome, `pnpm guard`, `check-user-scope` and `schemas:check` green.
+- e2e: `mm-human-design.spec.ts` 18 of 18 (`--repeat-each=2`); with `m61-a11y` and `m61-chart-packs`, 33 passed and 4 skipped (the skips are existing).
+- Docker (OrbStack): image `seshatlas:mm6` holds the pack folder and boots read-only; `docker-human-design-smoke.mjs` OK (design instant, 26 cells, `type-4`, `authority-1`, `1/3`, `definition-1`, angle-1 with the four gates, `BIRTH_TIME_UNKNOWN`, `node` and `school`, an unknown school refused 422 `CHART_SCHOOL_UNKNOWN`, the first payload back byte for byte after clearing); the western-blocks, western-timing, hebrew, chart-style, guide and mesoamerican smokes pass on the same image.
+- `corepack pnpm check` ran once on the final tree while e2e and the Docker build loaded the machine: it took 78 minutes and ended with 42 failures in 8 files (auth, people, oauth, rectify, `errors.test.ts` and the Human Design Composer test), with vitest workers failing to start. **The same 8 files, run again alone, pass (250 tests).** A clean run on a quiet machine is still the owner's step before a merge.
+
+### Not run or not done
+Firefox, WebKit, a real phone and a screen reader; the whole Chromium suite after MM.6 (only the neighbour specs); the `NO_SWISS` (`EPHEMERIS_UNAVAILABLE`) path in e2e (unit and server tests cover it); a glossary, names and a picture (by decision). The zh strings and the candidate label 人类图 are for a native reader (`docs/WORDING-REVIEW.md`, "MM.6 Human Design").
+
+### Found, left alone
+Under `pseudonymize` with `keep_birth_data` the redactor already turns other providers' instants into `[phone]` (for example `Born: [phone]:35 (+01:00)`). Not caused by MM.6; recorded in ADR-0125 for the owner.
+
