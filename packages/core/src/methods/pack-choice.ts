@@ -43,6 +43,7 @@ export const BUILTIN_PACK_ID: Readonly<Record<string, string>> = {
   hebrew: 'hebrew-default',
   'human-design': 'human-design-default',
   vedic: 'vedic-default',
+  'feng-shui': 'feng-shui-default',
   rectification: 'rectification-default',
 };
 

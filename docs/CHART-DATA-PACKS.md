@@ -369,6 +369,39 @@ The built-in pack `vedic-default` (`packages/packs/methods/vedic-default/`) is t
 `id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources; a pack of your own that holds text of a
 translation or of a web page is yours to license.
 
+## Feng Shui files
+
+The adapter `feng-shui` (the Feng Shui chart, SPEC section 12.14) is a calculation of directions and numbers: the Kua number of a person with the Eight Mansions
+directions, the 24 mountains of a facing with the base, mountain and water plates of the Flying Stars, the period of a date, and, when a year or a date is typed in
+Settings, the annual and monthly stars with the Tai Sui and Three Killings positions of the year. The arithmetic (the Kua formula, the cutting of a facing into a
+mountain, the flight of a plate, the period of a year) is code; the tables are the pack's. So a pack here is **not partial**: it needs all six table files, and a school
+names one table of each kind. **Names and numbers only.** The built-in pack holds no gloss, no meaning, no class and no good or bad label (the eight mansion names carry
+no grouping and the nine stars no class, and a render shows them as names). A sequence is a list (a map keyed by the numbers 1 to 9 would not fit the id pattern).
+
+| File | Top key | Entry |
+|---|---|---|
+| `mansions.yaml` | `tables` | `trigrams:` eight rows `{ id, number, compass, name }` (numbers 1, 2, 3, 4, 6, 7, 8, 9 and each of the eight compass points `N NE E SE S SW W NW` once); `names:` the eight mansion names `{ id, name }` (kept in alphabetical order on purpose: the tradition's order carries a grouping that the pack does not store); `groups:` the east and west groups of Kua numbers `{ id, kuas, name }`; `five: { male, female }` the Kua number a raw 5 becomes; `rows:` eight rows `{ kua, trigram, group, directions }` where `directions` maps each of the eight name ids to one compass point and is a permutation of the eight points |
+| `mountains.yaml` | `tables` | `width: 15` and `mountains:` the 24 mountains clockwise from `zi`, each `{ id, name, from, to, palace, position, polarity }`: the span `[from, to)` in degrees (a facing on `from` belongs to this mountain, so an edge goes to the later mountain clockwise; the span of `zi` wraps, 352.5 to 7.5), the `palace` id of `stars.yaml`, the `position` 1 to 3 clockwise in the palace and the `polarity` `yang` (forward) or `yin` (reverse). The 24 spans tile the circle once |
+| `stars.yaml` | `tables` | `palaces:` nine rows `{ id, number, compass }` (the Lo Shu square, `c` is the centre 5); `flight:` the nine palace ids in the order a plate is flown from the centre (`c nw w ne s n sw e se`); `grid:` the nine ids in the order a chart is drawn (South at the top: `se s sw e c w ne n nw`); `stars:` nine names by number and colour; `annual: { anchor_year, anchor_star, step }` (the centre star of a year runs by `step` a year from the anchor, wrapping 1 to 9); `months:` `order` (the twelve branches from `yin`), `step` and `groups` (`{ branches, first }`: the star of the first month for the group of the year's branch) |
+| `periods.yaml` | `tables` | `first_year: 1864`, `years: 20`, `count: 9` and `rows:` nine blocks `{ number, from, to }`. A period is counted by the year that starts at 立春 and begins at the instant of 立春; the cycle of 180 years repeats before the first year and after the last |
+| `killings.yaml` | `tables` | `branches:` the twelve branches `{ id, name, mountain }` (the Tai Sui of a year stands on the mountain of the year's own branch); `killings:` the three names `jie-sha`, `zai-sha`, `sui-sha`; `triads:` four rows `{ branches, jie-sha, zai-sha, sui-sha }` that partition the twelve branches, each position a branch (the three branches opposite the cardinal branch of the triad) |
+| `schools.yaml` | `schools`, `default` | each school: `mansions`, `mountains`, `stars`, `periods`, `killings` (table ids) and `conventions: { year_boundary }` |
+
+Every table and school may carry a `name` and a `source` note (one line, 600 characters at most); say where a table comes from. The code knows closed sets that a pack
+cannot extend: the rule that decides whether a plate flies forward or in reverse (the polarity of the mountain at the same position in the palace numbered like the star,
+and like the period for the star 5), the order of the branches, and the one convention `year_boundary` with the choices `lichun` (the Kua year turns at the instant of
+立春, the default) and `lunar_new_year` (it turns at the first day of the first lunar month). A person born on the 立春 day with no time of day gets a typed state for the
+Kua number, never a guess. Precedence is the usual one: a value the person set in Settings (`year_boundary`, `school`) beats the school's, which beats the
+built-in default. The `target` (a year or a date for the annual and monthly stars) is a Settings field with no default and is not in the pack.
+
+The built-in schools are `default` (the Kua year turns at the instant of 立春) and `lunar-new-year` (it turns at the lunar new year). The replacement star (替卦) is not
+offered: no table of it was found in a readable source, so there is no school for it, and the chart is the original chart. The way a date sets a period (completion or
+move-in) is the person's entry and not a school. The chart needs no ephemeris and no place.
+
+The built-in pack `feng-shui-default` (`packages/packs/methods/feng-shui-default/`) is the common tables written out. **Do not edit it.** Copy the folder, give the copy
+its own `id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources; a pack of your own that holds text of a
+book or of a web page is yours to license.
+
 ## Western chart: lots, aspect patterns and parallels
 
 The built-in pack `western-astrology` (`adapter: western-astrology`, SPEC sections 12.4 and 12.8) already holds three files, `aspects.yaml`, `orbs.yaml` and
@@ -550,6 +583,10 @@ dignity row with an unknown graha or name, a `sign` outside 1 to 12 or a range o
 choghadiya opener outside 0 to 6, a weekday list that is not seven long, a `days` outside 300 to 400 or a second default year length, a convention outside its choices, a
 name or note that is not one plain line, a reserved key, more than 60 tables or 200,000 values, and a school that names a table the pack lacks. The loader checks every
 table when the pack is installed.
+
+A Feng Shui pack is refused for a missing file or table, an id that is not a plain id, a reserved key, more than 60 tables or 200,000 values, a mountain whose palace
+the pack lacks, spans that overlap or leave a gap, a mansion row that is not a permutation of the eight compass points, a Kua number twice, a school that names a table the
+pack lacks, a `year_boundary` outside its two choices, and a name or note that is not one plain line. The loader checks every table when the pack is installed.
 
 A Western pack's block files are refused for a lot operand that is not a body of the pack or a lot listed earlier, a lot given the id of a body, a lot set that
 names a lot the pack lacks (or two defaults), a sect rule the code cannot decide, a pattern edge that names an aspect the pack lacks or joins a slot it does not

@@ -33,7 +33,7 @@ describe('enabledChartIds', () => {
       'mesoamerican',
     ]);
     expect(enabledChartIds(withOptions)).toContain('mesoamerican');
-    // every system switched on gives every id (MM.3b: the Hebrew date is the fifth; MM.6: Human Design the sixth; MM.5a: Vedic the seventh)
+    // every system switched on gives every id (MM.3b: the Hebrew date is the fifth; MM.6: Human Design the sixth; MM.5a: Vedic the seventh; MM.7: Feng Shui the eighth)
     expect(
       enabledChartIds(
         resolveChartSettings({
@@ -41,6 +41,7 @@ describe('enabledChartIds', () => {
           hebrew: { enabled: true },
           human_design: { enabled: true },
           vedic: { enabled: true },
+          feng_shui: { enabled: true },
         }),
       ),
     ).toEqual([...CHART_PROVIDER_IDS]);
@@ -135,6 +136,7 @@ describe('the Mesoamerican settings group', () => {
       'hebrew',
       'human_design',
       'vedic',
+      'feng_shui',
     ]);
     expect(explicitChartKeys(undefined)).toEqual([]);
     expect(explicitChartKeys({ mesoamerican: { enabled: null, correlation: null } })).toEqual([]);

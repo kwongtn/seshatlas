@@ -42,7 +42,7 @@ describe('enabledChartIds with the Hebrew group', () => {
   it('lists both switched systems in CHART_PROVIDER_IDS order: Mesoamerican, then Hebrew', () => {
     const both = enabledChartIds({ mesoamerican: { enabled: true }, hebrew: { enabled: true } });
     expect(both).toEqual([...BUILTIN_CHART_IDS, 'mesoamerican', 'hebrew']);
-    expect(CHART_PROVIDER_IDS).toEqual([...both, 'human-design', 'vedic']);
+    expect(CHART_PROVIDER_IDS).toEqual([...both, 'human-design', 'vedic', 'feng-shui']);
     expect(both.indexOf('mesoamerican')).toBeLessThan(both.indexOf('hebrew'));
     // the switch of the other group does not turn it on
     expect(enabledChartIds({ mesoamerican: { enabled: true } })).not.toContain('hebrew');

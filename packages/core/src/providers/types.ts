@@ -2,11 +2,11 @@
 // reading at save time; they never interpret. Time is always an input, never the clock.
 import type { TIMING_BODIES, TIMING_TECHNIQUES } from '../api/views/context.js';
 import type { JsonObject, Location } from '../domain/common.js';
-import type { EntityBirth } from '../domain/entity.js';
+import type { EntityBirth, EntityType } from '../domain/entity.js';
 import { toTraditional } from '../i18n/hant.js';
 import type { Ayanamsa, HouseSystem } from './ephemeris.js';
 
-export type ProviderRequirement = 'datetime' | 'location' | 'birth' | 'gender';
+export type ProviderRequirement = 'datetime' | 'location' | 'birth' | 'gender' | 'property';
 
 /** What a reading gives a provider: the instant as the human wrote it, and the reading's own zone. */
 export interface ProviderInput {
@@ -19,11 +19,15 @@ export interface ProviderInput {
   birth?: EntityBirth | null | undefined;
   /** Chart providers: the entity's gender. */
   gender?: 'female' | 'male' | 'other' | null | undefined;
+  /** feng-shui: the entity's type (`property` or another), which says which input is missing when no block can be computed (MM.7). */
+  entity_type?: EntityType | undefined;
   /** feng-shui: the entity's `property` facts (MM.7.1); numbers only, never a name. */
   property?:
     | { facing_degrees?: number | undefined; period?: number | undefined }
     | null
     | undefined;
+  /** numerology, gematria (MM.3c): the spelling the person typed on the entity (`spellings`), never the entity's `name`. */
+  spelling?: { latin?: string | undefined; hebrew?: string | undefined } | null | undefined;
 }
 
 export type ChartLanguage = 'zh-CN' | 'zh-TW' | 'en';
@@ -101,7 +105,9 @@ export interface ProviderOptions {
   year_length?: string | undefined;
   /** hebrew: `none` (default) or the pack's convention `quinaries`: one of the 72 names for the Sun's longitude at the birth instant. */
   angel_dating?: 'none' | 'quinaries' | undefined;
-  /** western-timing (SPEC §12.11, an on-demand view): the technique, the target the person typed (a year `YYYY` or a date `YYYY-MM-DD`; no default), the body of a planetary return and the number of a listed crossing (`pass`, 1-based). */
+  /** feng-shui (SPEC §12.14): the Kua year turns at the instant of `lichun` (default) or at the `lunar_new_year`; the school's convention gives way to a value set here. `target` (below) is the year or date of the annual stars. */
+  year_boundary?: 'lichun' | 'lunar_new_year' | undefined;
+  /** western-timing (SPEC §12.11, an on-demand view) and feng-shui (the annual stars): the technique, the target the person typed (a year `YYYY` or a date `YYYY-MM-DD`; no default), the body of a planetary return and the number of a listed crossing (`pass`, 1-based). */
   technique?: (typeof TIMING_TECHNIQUES)[number] | undefined;
   target?: string | undefined;
   body?: (typeof TIMING_BODIES)[number] | undefined;

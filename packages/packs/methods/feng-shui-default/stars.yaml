@@ -1,0 +1,37 @@
+# stars.yaml: the Lo Shu palaces with their numbers, the flight order from the centre, the order of the nine cells as a chart is drawn (South at the top), the nine star names by number,
+# the annual star anchor and the first-month star by the group of the year's branch. Names and numbers only; the nine stars carry no class of any kind.
+schema: seshatlas/feng-shui-stars/v1
+tables:
+  default:
+    name: { en: "Lo Shu palaces, flight order and the nine stars" }
+    source: "Palace numbers: the Lo Shu square (Wikipedia, pointer), the MIT repository's palace fields and the trigram order of lunar-typescript (MIT). Flight order NW, W, NE, S, N, SW, E, SE from the centre: the Wikibooks base plates of nine periods (216 charts, 0 differences, docs/handoffs/mm-7-status.md 3.6). Star names by colour: the Wikibooks book. Annual star: Wikipedia (pointer), the MIT repository (2026 is 1) and 6,003 checks against lunar-typescript. First-month star: lunar-typescript (4,824 checks), the 8 and 5 groups also in 選擇紀要; the group of 2 rests on the library and the pattern."
+    palaces:
+      - { id: n, number: 1, compass: N }
+      - { id: sw, number: 2, compass: SW }
+      - { id: e, number: 3, compass: E }
+      - { id: se, number: 4, compass: SE }
+      - { id: c, number: 5, compass: centre }
+      - { id: nw, number: 6, compass: NW }
+      - { id: w, number: 7, compass: W }
+      - { id: ne, number: 8, compass: NE }
+      - { id: s, number: 9, compass: S }
+    flight: [c, nw, w, ne, s, n, sw, e, se]
+    grid: [se, s, sw, e, c, w, ne, n, nw]
+    stars:
+      - { number: 1, name: { en: "1 White", zh-CN: "一白", zh-TW: "一白" } }
+      - { number: 2, name: { en: "2 Black", zh-CN: "二黑", zh-TW: "二黑" } }
+      - { number: 3, name: { en: "3 Jade", zh-CN: "三碧", zh-TW: "三碧" } }
+      - { number: 4, name: { en: "4 Green", zh-CN: "四绿", zh-TW: "四綠" } }
+      - { number: 5, name: { en: "5 Yellow", zh-CN: "五黄", zh-TW: "五黃" } }
+      - { number: 6, name: { en: "6 White", zh-CN: "六白", zh-TW: "六白" } }
+      - { number: 7, name: { en: "7 Red", zh-CN: "七赤", zh-TW: "七赤" } }
+      - { number: 8, name: { en: "8 White", zh-CN: "八白", zh-TW: "八白" } }
+      - { number: 9, name: { en: "9 Purple", zh-CN: "九紫", zh-TW: "九紫" } }
+    annual: { anchor_year: 2024, anchor_star: 3, step: -1 }
+    months:
+      order: [yin, mao, chen, si, wu, wei, shen, yu, xu, hai, zi, chou]
+      step: -1
+      groups:
+        - { branches: [zi, wu, mao, yu], first: 8 }
+        - { branches: [chen, xu, chou, wei], first: 5 }
+        - { branches: [yin, shen, si, hai], first: 2 }

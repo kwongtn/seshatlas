@@ -42,7 +42,7 @@ describe('enabledChartIds with the Human Design group', () => {
       hebrew: { enabled: true },
       mesoamerican: { enabled: true },
     });
-    expect(all).toEqual(CHART_PROVIDER_IDS.filter((id) => id !== 'vedic'));
+    expect(all).toEqual(CHART_PROVIDER_IDS.filter((id) => id !== 'vedic' && id !== 'feng-shui'));
     expect(CHART_PROVIDER_IDS.indexOf('human-design')).toBeLessThan(
       CHART_PROVIDER_IDS.indexOf('vedic'),
     );

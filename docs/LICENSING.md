@@ -210,6 +210,22 @@ primary text, is free to ship is not settled by anything read; no register was s
 Ephemeris (the AGPL option above). The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Vedic data sources of the built-in pack", and in
 `ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
 
+## Feng Shui pack: sources and licence status
+
+The built-in pack `feng-shui-default` (MM.7) is hand-written data under `CC0-1.0`. It holds **names and numbers only**: the Eight Mansions directions by Kua number (the
+eight names as names, with no grouping and no gloss), the 24 mountains with their spans, palaces and polarity, the Lo Shu palaces with the flight order and the nine star
+names (number and colour), the nine 20-year periods, and the Tai Sui and Three Killings positions by year branch. The tables are facts of arithmetic and structure on which
+two or more sources agree, each cited in its `source` note: popular Kua pages (the Eight Mansions table, checked by a structural rule), the Wikibooks book Feng Shui / Flying
+Star Feng Shui (CC BY-SA) and English Wikipedia (CC BY-SA 4.0) for the order and polarity of the mountains and the flight order, the MIT repository
+sunnyportal/xuan-kong-flying-stars, lunar-typescript (MIT, the 立春 table and the year and month pillars; its nine-star classes are never used), and the Qing 欽定協紀辨方書,
+選擇紀要 and 入地眼全書 (public domain by age) for the Tai Sui and the Three Killings. **No sentence, no chart layout and no code of any of them is copied.** The test
+fixtures were recomputed by Seshatlas's own arithmetic and credited ("equal to the chart published for this period and facing in the Wikibooks book Feng Shui / Flying Star
+Feng Shui, CC BY-SA; recomputed, not copied"), as the owner decided on 2026-11-26 (question 1, answer a, of `docs/handoffs/mm-7-status.md`). Whether CC BY-SA text read to
+check a table of numbers carries share-alike terms into the pack is not settled by anything read; the status file reads the CC BY-SA 4.0 to GPLv3 one-way compatibility and
+the AGPLv3 section 13 combination as the path, and no lawyer was asked. The flight-direction and star-5 rules are fitted to the published charts and no text read states
+them; the pack says so in its notes. The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Feng Shui data sources of the built-in pack", and in
+`ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

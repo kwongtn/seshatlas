@@ -38,6 +38,19 @@ export type ChartLanguageChoice = (typeof CHART_LANGUAGES)[number];
 /** A school, preset or body id of a chart-data pack (the pack's own ids: `[a-z][a-z0-9-]*`). */
 const packChoice = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/);
 const clearable = <T extends z.ZodType>(t: T) => t.nullable().optional();
+/** The year (`YYYY`) or the date (`YYYY-MM-DD`, a real one) of the Feng Shui annual stars: typed by the person, with no default. */
+const fengShuiTarget = z
+  .string()
+  .regex(/^\d{4}(-\d{2}-\d{2})?$/)
+  .refine(
+    (v) => {
+      const [y = 0, m = 1, d = 1] = v.split('-').map(Number);
+      const t = new Date(0);
+      t.setUTCFullYear(y, m - 1, d);
+      return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+    },
+    { message: 'target must be a year (YYYY) or a real date (YYYY-MM-DD)' },
+  );
 export const ChartSettingsInput = z.strictObject({
   /**
    * The language of the charts, apart from the interface (ADR-0058): the words of the chart (紫微 names, western labels,
@@ -183,6 +196,19 @@ export const ChartSettingsInput = z.strictObject({
       school: clearable(packChoice),
     })
     .optional(),
+  /** The Feng Shui provider (SPEC §12.14, MM.7). */
+  feng_shui: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** Where the Kua year turns: at the instant of 立春 (`lichun`, the default) or at the lunar new year; null = the school's. */
+      year_boundary: clearable(z.enum(['lichun', 'lunar_new_year'])),
+      /** The year (`YYYY`) or date (`YYYY-MM-DD`) of the annual stars; there is no default, and null clears it (the annual block is then `target_required`). */
+      target: clearable(fengShuiTarget),
+      /** A school of the active pack (`default`, `lunar-new-year` in the built-in pack); null = the pack's default school. Checked against the pack at save. */
+      school: clearable(packChoice),
+    })
+    .optional(),
 });
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
@@ -196,6 +222,7 @@ export const CHART_SETTING_GROUPS = [
   'hebrew',
   'human_design',
   'vedic',
+  'feng_shui',
 ] as const;
 export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
@@ -280,6 +307,13 @@ export const ChartSettings = z.strictObject({
     day_begins: z.enum(['sunrise', 'midnight']).nullable(),
     school: packChoice.nullable(),
   }),
+  feng_shui: z.strictObject({
+    enabled: z.boolean(),
+    year_boundary: z.enum(['lichun', 'lunar_new_year']).nullable(),
+    /** Null until the person types one: there is no default. */
+    target: fengShuiTarget.nullable(),
+    school: packChoice.nullable(),
+  }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
 /** The Western timing group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
@@ -297,6 +331,9 @@ export type HumanDesignChartSettingsInput = NonNullable<ChartSettingsInput['huma
 /** The Vedic group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
 export type VedicChartSettings = ChartSettings['vedic'];
 export type VedicChartSettingsInput = NonNullable<ChartSettingsInput['vedic']>;
+/** The Feng Shui group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type FengShuiChartSettings = ChartSettings['feng_shui'];
+export type FengShuiChartSettingsInput = NonNullable<ChartSettingsInput['feng_shui']>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
@@ -358,6 +395,7 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
     day_begins: null,
     school: null,
   },
+  feng_shui: { enabled: false, year_boundary: null, target: null, school: null },
 };
 
 /**
@@ -420,6 +458,7 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
       ...given(input?.human_design),
     } as ChartSettings['human_design'],
     vedic: { ...d.vedic, ...given(input?.vedic) } as ChartSettings['vedic'],
+    feng_shui: { ...d.feng_shui, ...given(input?.feng_shui) } as ChartSettings['feng_shui'],
   };
 }
 

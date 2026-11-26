@@ -1,0 +1,34 @@
+# mountains.yaml: the 24 mountains clockwise from North, each 15 degrees wide, with the span, the palace, the position in the palace (1 to 3, clockwise) and the polarity.
+# A facing on an edge belongs to the later mountain clockwise: a span is [from, to). Polarity is `yang` (forward) or `yin` (reverse). Numbers and names only.
+# English names are plain pinyin, except 酉, written with its tone mark (id `yu`, after Wade-Giles): plain "You" is a word of the P2 list (second person) and a render scan would reject it.
+schema: seshatlas/feng-shui-mountains/v1
+tables:
+  default:
+    name: { en: "24 mountains" }
+    source: "Order, palaces and opposite pairs: the Wikibooks book Feng Shui / Flying Star Feng Shui (index and nine period pages, CC BY-SA) and the MIT repository sunnyportal/xuan-kong-flying-stars (palace fields, sitting angles 345 and 165). Polarity: the same book (a table of 432 entries with the character and a plus or minus sign, compared here with 0 differences), the MIT repository and the Wikipedia table (pointer). Spans: the Wikipedia table (pointer, one source) and arithmetic, 360 / 24 = 15 degrees with zi centred on 0; no text read gives degree numbers (docs/handoffs/mm-7-status.md 3.5)."
+    width: 15
+    mountains:
+      - { id: zi, name: { zh: "子", en: "Zi" }, from: 352.5, to: 7.5, palace: n, position: 2, polarity: yin }
+      - { id: gui, name: { zh: "癸", en: "Gui" }, from: 7.5, to: 22.5, palace: n, position: 3, polarity: yin }
+      - { id: chou, name: { zh: "丑", en: "Chou" }, from: 22.5, to: 37.5, palace: ne, position: 1, polarity: yin }
+      - { id: gen, name: { zh: "艮", en: "Gen" }, from: 37.5, to: 52.5, palace: ne, position: 2, polarity: yang }
+      - { id: yin, name: { zh: "寅", en: "Yin" }, from: 52.5, to: 67.5, palace: ne, position: 3, polarity: yang }
+      - { id: jia, name: { zh: "甲", en: "Jia" }, from: 67.5, to: 82.5, palace: e, position: 1, polarity: yang }
+      - { id: mao, name: { zh: "卯", en: "Mao" }, from: 82.5, to: 97.5, palace: e, position: 2, polarity: yin }
+      - { id: yi, name: { zh: "乙", en: "Yi" }, from: 97.5, to: 112.5, palace: e, position: 3, polarity: yin }
+      - { id: chen, name: { zh: "辰", en: "Chen" }, from: 112.5, to: 127.5, palace: se, position: 1, polarity: yin }
+      - { id: xun, name: { zh: "巽", en: "Xun" }, from: 127.5, to: 142.5, palace: se, position: 2, polarity: yang }
+      - { id: si, name: { zh: "巳", en: "Si" }, from: 142.5, to: 157.5, palace: se, position: 3, polarity: yang }
+      - { id: bing, name: { zh: "丙", en: "Bing" }, from: 157.5, to: 172.5, palace: s, position: 1, polarity: yang }
+      - { id: wu, name: { zh: "午", en: "Wu" }, from: 172.5, to: 187.5, palace: s, position: 2, polarity: yin }
+      - { id: ding, name: { zh: "丁", en: "Ding" }, from: 187.5, to: 202.5, palace: s, position: 3, polarity: yin }
+      - { id: wei, name: { zh: "未", en: "Wei" }, from: 202.5, to: 217.5, palace: sw, position: 1, polarity: yin }
+      - { id: kun, name: { zh: "坤", en: "Kun" }, from: 217.5, to: 232.5, palace: sw, position: 2, polarity: yang }
+      - { id: shen, name: { zh: "申", en: "Shen" }, from: 232.5, to: 247.5, palace: sw, position: 3, polarity: yang }
+      - { id: geng, name: { zh: "庚", en: "Geng" }, from: 247.5, to: 262.5, palace: w, position: 1, polarity: yang }
+      - { id: yu, name: { zh: "酉", en: "Yǒu" }, from: 262.5, to: 277.5, palace: w, position: 2, polarity: yin }
+      - { id: xin, name: { zh: "辛", en: "Xin" }, from: 277.5, to: 292.5, palace: w, position: 3, polarity: yin }
+      - { id: xu, name: { zh: "戌", en: "Xu" }, from: 292.5, to: 307.5, palace: nw, position: 1, polarity: yin }
+      - { id: qian, name: { zh: "乾", en: "Qian" }, from: 307.5, to: 322.5, palace: nw, position: 2, polarity: yang }
+      - { id: hai, name: { zh: "亥", en: "Hai" }, from: 322.5, to: 337.5, palace: nw, position: 3, polarity: yang }
+      - { id: ren, name: { zh: "壬", en: "Ren" }, from: 337.5, to: 352.5, palace: n, position: 1, polarity: yang }

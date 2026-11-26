@@ -2365,3 +2365,48 @@ Written by the MM.5a pack-and-docs writer from `docs/handoffs/mm-5a-status.md` s
 | The approximate-time line (existing wording), the footer `Computed by vedic v1. This is a calculation, not an interpretation.` | tab, copied Markdown | the footer is written by the core in English, as for the other charts; check whether the zh tab shows it translated |
 
 A glossary, an (i) button and a Background text for this tab are not built (owner question 18, answered "none in this slice"): the tab shows no (i) without a term behind it. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-5a-status.md` section 9 (any sentence about what a placement, a dignity, a period, a tithi, a yoga, a karana, a hora, a slot or a window means for a person; the good and bad labels of the choghadiya; any score, verdict, remedy or forecast; "yoga" as a count of combinations; a gloss for "Rahu Kaal").
+
+## MM.7 Feng Shui: every Chinese string the web will need, as a to-do for a native reader (slice MM.7, pack and docs part, 2026-11-26)
+
+Written by the MM.7 pack-and-docs writer from `docs/handoffs/mm-7-status.md` section 10. **Nothing below is settled:** each row is a string that the web writer must add to both `en` and `zh-CN` (and `zh-TW` by `corepack pnpm i18n:zh-tw`), and a native reader should give or check the Chinese word. The candidates are suggestions, not decisions. **The pack (`packages/packs/methods/feng-shui-default/`) does carry Chinese, but only names** (the eight trigrams, the 24 mountains, the twelve branches, the eight mansion names, the two groups, the three killings and the nine stars, each as a name with no gloss), so a native reader checks those forms too: the trigram names are written in the traditional forms 兌 and 離 under the key `zh` (the simplified forms are 兑 and 离: the tab chooses by language), and the mansion, group, killing and star names carry `zh-CN` and `zh-TW` forms (生气 and 生氣, 祸害 and 禍害, 绝命 and 絕命, 天医 and 天醫, 东四命 and 東四命, 灾煞 and 災煞, 岁煞 and 歲煞, 四绿 and 四綠, 五黄 and 五黃). No string may say what a direction, a mansion, a star, a palace, a mountain, a period or a year means for a person (P2), none may group the eight mansion names or the nine stars, and none may carry a word of the P2 lists or a good-or-bad character. The Chinese lint refuses 会 in catalog strings (write 不用 or 没有).
+
+#### Questions for a native reader
+
+1. **The label "Feng Shui"** (tab, Settings row, copied heading, composer variable). The English label names the system as a plain description of what is computed. The usual Chinese names are 风水 and 風水. Does it read as a plain label for the calculation and not as a claim about a person?
+2. **Kua number and the Eight Mansions.** Candidates 命卦 for "Kua number", 八宅 for "Eight mansions", 东四命 and 西四命 (in the pack) for "East group" and "West group". Plain headings.
+3. **The eight mansion names** (Sheng Qi, Tian Yi, Yan Nian, Fu Wei, Huo Hai, Wu Gui, Liu Sha, Jue Ming). **Value-laden names (plan Q23, owner question 5)**, shown as pinyin with the Chinese, no gloss, in compass order and with no grouping. A native reader decides the zh-CN and zh-TW forms the pack carries.
+4. **Facing, sitting, period.** Candidates 向 (or 朝向), 坐 (or 坐向) and 运 (or 元运). A reader chooses words that read as plain labels of a compass reading.
+5. **The three plates.** "Base", "Mountain", "Water": candidates 地盘 or 基盘, 山 (or 山星) and 水 (or 向星). **The native reader chooses the plate names so that they do not suggest a reading.** "forward" and "reverse": 顺飞 and 逆飞.
+6. **The compass points and palaces.** The eight points N, NE, E, SE, S, SW, W, NW and the centre: 北, 东北, 东, 东南, 南, 西南, 西, 西北 and 中, in one form for all tables. The 24 mountains are shown by their Chinese character with pinyin, and the pack's `en` names are plain pinyin (酉 is written Yǒu, because the plain "You" is a word of the P2 list).
+7. **Tai Sui, Three Killings and the Five Yellow.** **Value-laden names (owner question 6)**, shown as names with positions and nothing else: 太岁 and 太歲, 三煞, 劫煞, 灾煞 and 災煞, 岁煞 and 歲煞, 五黄 and 五黃. A native reader confirms that the plain forms do not read as a warning, and that "Star 5 in the palace" (the heading that holds the Five Yellow) reads as a position.
+8. **The nine star names** ("1 White" to "9 Purple", 一白 to 九紫). Plain names by number and colour; no class.
+9. **The two render lines** "Facing as measured with a compass; no correction for magnetic declination is applied" and "Years and months turn at 00:00 of the 立春 and 節 dates" (the English string carries the characters; zh-CN writes 节), and the line that says the chart is the original chart and the replacement star is not computed. A native reader checks that each reads as a statement about the calculation.
+10. **The Settings words.** "Show Feng Shui", "Year read from" with its two values (the instant of 立春, the lunar new year) and "Annual stars for (a year or a date)" with no default shown in the field; the school names "Common" and "Kua year from the lunar new year".
+11. **The entity form.** "Facing in degrees (as measured with a compass)" (candidates 朝向 or 坐向, and 度) and "Period (optional)" (元运), and the hint "0 up to but not including 360". A reader checks that none reads as advice about where to face.
+
+#### Strings to add (English; Chinese to be given)
+
+| String (en) | Where | Concern |
+|---|---|---|
+| "Feng Shui" (tab and settings label); zh 风水 and 風水 | tab, Settings, copied heading, composer variable group | question 1 |
+| "Kua number", "Year read", "East group", "West group", "Eight mansions" | render, tab | question 2: zh 命卦, 东四命 and 西四命 (in the pack), 八宅; headings are plain words |
+| "(from 5)" after a converted Kua number and the trigram name | render, tab | a plain statement of the conversion; the pack carries the trigram names |
+| The eight names (Sheng Qi, Tian Yi, Yan Nian, Fu Wei, Huo Hai, Wu Gui, Liu Sha, Jue Ming) | tab | question 3: value-laden names; shown as pinyin with the Chinese, no gloss |
+| "Facing", "Sitting", "Period", "Base", "Mountain", "Water", "forward", "reverse", "Compass reading" | tab | questions 4 and 5 |
+| "Period: 9 (typed)" and "Period: 8 (from the date)" | render, tab | the two sources of the period; plain words |
+| The compass points and the nine palaces | tab tables | question 6 |
+| "Facing as measured with a compass; no correction for magnetic declination is applied" | render | question 9 |
+| "Years and months turn at 00:00 of the 立春 and 節 dates" | render | question 9 |
+| A line saying that the chart is the original chart and that the replacement star is not computed | render, tab | question 9: a statement about the calculation, with no advice |
+| "Tai Sui", "Three Killings", "Jie Sha", "Zai Sha", "Sui Sha", "Star 5 in the palace" (and the name "Five Yellow") | tab | question 7: value-laden names |
+| The nine star names ("1 White" to "9 Purple", 一白 to 九紫) | tab | question 8 |
+| "Annual", "Month", "Target" and the column heads of the annual and monthly plates | tab | plain headings; the annual block shows only when a target is typed |
+| School names "Common" and "Kua year from the lunar new year" and their one-line hints | Settings school select | question 10: a native reader checks that none reads as a verdict |
+| "Show Feng Shui" and a hint of the form "Adds a tab with ... While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent." | Settings, Charts form | reuse the existing "While it is off, nothing changes" string; the hint says what the tab holds (directions, numbers and names, no description) |
+| The Settings fields "Year read from" (two values) and "Annual stars for (a year or a date)" | Charts form | question 10: no default is shown in the field; an empty field means none |
+| The entity form: "Facing in degrees (as measured with a compass)", "Period (optional)", the hint "0 up to but not including 360" and the errors for `FACING_INVALID`, `PERIOD_INVALID` and `PROPERTY_NOT_ALLOWED` | entity form | question 11; the errors name the fix and give no other advice |
+| The fix texts: "Add a gender: the Kua number needs it"; "Add the facing of the property"; "Type the period or the date the property began"; "Add a time of birth: this date is the day the year changes" | Settings, tab | the last is the 立春 day state; each names the fix only |
+| The reason sentences for `birth_missing`, `gender_missing`, `gender_unsupported`, `birth_time_unknown`, `facing_missing`, `period_missing`, `date_out_of_range` and `target_required` on this tab | tab reasons | each says what is missing and nothing else; the years 1582 to 2400 come from the code |
+| The approximate-time line (existing wording), the footer `Computed by feng-shui v1. This is a calculation, not an interpretation.` | tab, copied Markdown | the footer is written by the core in English, as for the other charts; check whether the zh tab shows it translated |
+
+A glossary, an (i) button and a Background text for this tab are not built (owner question 16, "none now"): the tab shows no (i) without a term behind it. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-7-status.md` section 10 (any meaning, effect or advice for a direction, a mansion, a star, a palace, a period, a mountain or a year; any class of the eight mansion names or the nine stars; any score, verdict, "compatible", forecast or remedy; the library's luck fields; "structure" names with good or bad text).

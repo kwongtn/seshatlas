@@ -112,3 +112,74 @@ describe('chartApplicability for Vedic (SPEC 12.13, MM.5a)', () => {
     ).toEqual({ ok: true });
   });
 });
+
+describe('chartApplicability for Feng Shui (SPEC 12.14, MM.7)', () => {
+  it('has a row with no time of day, no gender and no place: the check of the three blocks decides', () => {
+    expect(CHART_NEEDS['feng-shui']).toEqual({ time: 'none', gender: false, place: 'none' });
+  });
+  it('is applicable when the Kua block (a birth and a gender) or the Flying Stars block (a facing, and a period or a birth) can be computed', () => {
+    for (const t of ['exact', 'approximate', 'date_only', 'unknown'] as const)
+      expect(
+        chartApplicability('feng-shui', { birth: at(t), gender: 'female', entity_type: 'person' }),
+      ).toEqual({ ok: true });
+    expect(
+      chartApplicability('feng-shui', {
+        birth: null,
+        gender: null,
+        entity_type: 'property',
+        property: { facing_degrees: 0, period: 1 },
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      chartApplicability('feng-shui', {
+        birth: at('date_only'),
+        gender: null,
+        entity_type: 'property',
+        property: { facing_degrees: 359.5 },
+      }),
+    ).toEqual({ ok: true });
+  });
+  it('is not computable with the code of the entity own missing input: a property its facing or its period, any other type its gender or birth', () => {
+    const property = (
+      p: { facing_degrees?: number; period?: number } | null,
+      birth: EntityBirth | null = null,
+    ) =>
+      chartApplicability('feng-shui', {
+        birth,
+        gender: null,
+        entity_type: 'property',
+        property: p,
+      });
+    // the time value 'none' must not fall through to the birth check of the other charts (a property has no birth to ask for)
+    expect(property(null)).toMatchObject({ ok: false, code: 'FACING_REQUIRED' });
+    expect(property({ period: 9 })).toMatchObject({ code: 'FACING_REQUIRED' });
+    expect(property({ facing_degrees: 90 })).toMatchObject({ code: 'PERIOD_REQUIRED' });
+    expect(chartApplicability('feng-shui', { birth: null, gender: null })).toMatchObject({
+      code: 'GENDER_REQUIRED',
+    });
+    expect(
+      chartApplicability('feng-shui', { birth: null, gender: 'male', entity_type: 'person' }),
+    ).toMatchObject({ code: 'BIRTH_REQUIRED' });
+    expect(
+      chartApplicability('feng-shui', {
+        birth: at('exact'),
+        gender: 'other',
+        entity_type: 'person',
+      }),
+    ).toMatchObject({ code: 'GENDER_UNSUPPORTED' });
+    expect(
+      chartApplicability(
+        'feng-shui',
+        { birth: at('exact'), gender: 'other', entity_type: 'person' },
+        { gender_other_as: 'female' },
+      ),
+    ).toEqual({ ok: true });
+  });
+  it('leaves the other seven rows as they were', () => {
+    expect(CHART_NEEDS.ziwei).toEqual({ time: 'time', gender: true, place: 'none' });
+    expect(CHART_NEEDS.mesoamerican).toEqual({ time: 'date', gender: false, place: 'none' });
+    expect(chartApplicability('mesoamerican', { birth: null, gender: null })).toMatchObject({
+      code: 'BIRTH_REQUIRED',
+    });
+  });
+});

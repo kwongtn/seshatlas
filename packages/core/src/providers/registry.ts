@@ -9,6 +9,8 @@ import {
 } from './bazi.js';
 import { renderBaziBody } from './bazi-render.js';
 import { birthKey, chartKeyHead } from './chart.js';
+import { FENG_SHUI, type FengShuiPayload, fengShuiFacts, fengShuiKeyParts } from './feng-shui.js';
+import { renderFengShuiBody } from './feng-shui-render.js';
 import { type HebrewPayload, hebrewFacts, hebrewKeyParts, renderHebrewBody } from './hebrew.js';
 import {
   HUMAN_DESIGN,
@@ -225,6 +227,23 @@ export const vedicProvider: ContextProvider<VedicPayload> = {
     ]),
 };
 
+/** SPEC §12.14: the Kua number of a birth and the Flying Stars of a property (a birth date and a gender, a facing, a typed target; each block alone is enough). */
+export const fengShuiProvider: ContextProvider<FengShuiPayload> = {
+  ...FENG_SHUI,
+  appliesTo: ['entity'],
+  requires: ['birth', 'gender', 'property'],
+  compute: async (input, opts) => fengShuiFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderFengShuiBody(payload, locale)}\n\n${providerFooter(fengShuiProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(fengShuiProvider, input, opts),
+      birthKey(input.birth),
+      input.gender ?? null,
+      ...fengShuiKeyParts(input, opts),
+    ]),
+};
+
 const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   lunar: lunarProvider,
   moon: moonProvider,
@@ -235,6 +254,7 @@ const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   hebrew: hebrewProvider,
   'human-design': humanDesignProvider,
   vedic: vedicProvider,
+  'feng-shui': fengShuiProvider,
   'western-timing': westernTimingProvider,
 };
 

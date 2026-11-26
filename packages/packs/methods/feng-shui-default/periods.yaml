@@ -1,0 +1,19 @@
+# periods.yaml: nine periods of 20 years counted by the 立春 year, from 1864; the cycle of 180 years repeats before 1864 and after 2043. Numbers only.
+schema: seshatlas/feng-shui-periods/v1
+tables:
+  default:
+    name: { en: "Nine periods of 20 years" }
+    source: "The MIT repository sunnyportal/xuan-kong-flying-stars README (periods 1 to 9 are 1864 to 2043, the next cycle 2044 to 2223), the Wikipedia table (pointer) and the Wikibooks book (a period is a block of 20 years; 2004 begins period 8), read 2026-11-26. A period begins at the instant of 立春 of its first year (2024-02-04 16:27 UTC+8 for period 9, 2044-02-04 12:44 for the next period 1, from lunar-typescript; the Sun at 315 degrees by astronomy-engine gives 16:26:49 and 12:44:23)."
+    first_year: 1864
+    years: 20
+    count: 9
+    rows:
+      - { number: 1, from: 1864, to: 1883 }
+      - { number: 2, from: 1884, to: 1903 }
+      - { number: 3, from: 1904, to: 1923 }
+      - { number: 4, from: 1924, to: 1943 }
+      - { number: 5, from: 1944, to: 1963 }
+      - { number: 6, from: 1964, to: 1983 }
+      - { number: 7, from: 1984, to: 2003 }
+      - { number: 8, from: 2004, to: 2023 }
+      - { number: 9, from: 2024, to: 2043 }

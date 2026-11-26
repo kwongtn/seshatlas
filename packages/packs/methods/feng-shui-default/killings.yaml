@@ -1,0 +1,29 @@
+# killings.yaml: the twelve branches, each with the mountain it stands on (the Tai Sui of a year stands on the mountain of the year's own branch), and the three positions by the triad of the year's branch.
+# Names only: no sentence, no class. The three positions are the three branches opposite the cardinal branch of the triad, in the order jie-sha, zai-sha, sui-sha.
+schema: seshatlas/feng-shui-killings/v1
+tables:
+  default:
+    name: { en: "Branches, Tai Sui and Three Killings" }
+    source: "欽定協紀辨方書 (Qing, 1739 per the bibliographic record; zh.wikisource, read 2026-11-26): the year table of volumes 14 to 19 (the Tai Sui of a year is the year's own branch: 56 of 56 anchored blocks; the Three Killings by triad: 58 of 59 parsed blocks, the one that differs is an OCR slip), volume 3 (the three names and the rule) and volume 34; 選擇紀要 (1867) and 入地眼全書 (quoting 八宅周書) for the grouping of 戌 and 亥 with the north-west (lunar-typescript gives 坎 for both, a data error, docs/handoffs/mm-7-status.md 3.10). The 災煞 of the 寅午戌 triad rests on the monthly table of the same book."
+    branches:
+      - { id: zi, name: { zh: "子", en: "Zi" }, mountain: zi }
+      - { id: chou, name: { zh: "丑", en: "Chou" }, mountain: chou }
+      - { id: yin, name: { zh: "寅", en: "Yin" }, mountain: yin }
+      - { id: mao, name: { zh: "卯", en: "Mao" }, mountain: mao }
+      - { id: chen, name: { zh: "辰", en: "Chen" }, mountain: chen }
+      - { id: si, name: { zh: "巳", en: "Si" }, mountain: si }
+      - { id: wu, name: { zh: "午", en: "Wu" }, mountain: wu }
+      - { id: wei, name: { zh: "未", en: "Wei" }, mountain: wei }
+      - { id: shen, name: { zh: "申", en: "Shen" }, mountain: shen }
+      - { id: yu, name: { zh: "酉", en: "Yǒu" }, mountain: yu }
+      - { id: xu, name: { zh: "戌", en: "Xu" }, mountain: xu }
+      - { id: hai, name: { zh: "亥", en: "Hai" }, mountain: hai }
+    killings:
+      - { id: jie-sha, name: { en: "Jie Sha", zh-CN: "劫煞", zh-TW: "劫煞" } }
+      - { id: zai-sha, name: { en: "Zai Sha", zh-CN: "灾煞", zh-TW: "災煞" } }
+      - { id: sui-sha, name: { en: "Sui Sha", zh-CN: "岁煞", zh-TW: "歲煞" } }
+    triads:
+      - { branches: [shen, zi, chen], jie-sha: si, zai-sha: wu, sui-sha: wei }
+      - { branches: [yin, wu, xu], jie-sha: hai, zai-sha: zi, sui-sha: chou }
+      - { branches: [si, yu, chou], jie-sha: yin, zai-sha: mao, sui-sha: chen }
+      - { branches: [hai, mao, wei], jie-sha: shen, zai-sha: yu, sui-sha: xu }

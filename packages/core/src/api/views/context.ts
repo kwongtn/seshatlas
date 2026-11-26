@@ -38,6 +38,7 @@ export const CHART_PROVIDER_IDS = [
   'hebrew',
   'human-design',
   'vedic',
+  'feng-shui',
 ] as const;
 export type ChartProviderId = (typeof CHART_PROVIDER_IDS)[number];
 /** The three systems that are always on and have no switch; every later id is shown only while its switch is on (MM.3a). */
@@ -56,6 +57,7 @@ const SWITCH_GROUP = {
   hebrew: 'hebrew',
   'human-design': 'human_design',
   vedic: 'vedic',
+  'feng-shui': 'feng_shui',
 } as const satisfies Record<Exclude<ChartProviderId, BuiltinChartId>, ChartSettingGroup>;
 type SwitchGroup = (typeof SWITCH_GROUP)[keyof typeof SWITCH_GROUP];
 
@@ -97,6 +99,9 @@ export const ChartReason = z.enum([
   // western-timing (SPEC §12.11): no target was typed; no crossing in the searched span.
   'target_required',
   'return_not_found',
+  // feng-shui (SPEC §12.14): a property with no facing; a facing with neither a typed period nor a birth to read it from.
+  'facing_missing',
+  'period_missing',
 ]);
 export type ChartReason = z.infer<typeof ChartReason>;
 

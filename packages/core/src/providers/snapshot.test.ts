@@ -107,6 +107,7 @@ describe('registry', () => {
       'hebrew',
       'human-design',
       'vedic',
+      'feng-shui',
       'western-timing',
     ]);
   });

@@ -1,0 +1,20 @@
+# Hand-maintained pack data (not generated). Names, numbers and conventions only: the arithmetic (the Kua number, the flying-star plates, the facing to a mountain, the periods, the annual and monthly stars) is code; no meaning, no class and no gloss of any name is stored.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: feng-shui-default
+version: 1.0.0
+name: { en: "Feng Shui: Eight Mansions, 24 mountains, Lo Shu palaces, periods and year positions (tables)" }
+description: { en: "The Eight Mansions directions by Kua number, the 24 mountains with their spans, palaces and polarity, the Lo Shu palaces with the flight order and the nine star names, the nine 20-year periods, and the Tai Sui and Three Killings positions by year branch, written out as data with named conventions. Names and numbers only: nothing says what any of it means." }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Numbers, structure and traditional names only. The Eight Mansions directions, the 24 mountains with their polarity, the Lo Shu order, the period cycle and the year positions are written from tables on which two or more sources agree, each cited per table; no sentence of any source is reproduced. See ATTRIBUTION.md."
+adapter: feng-shui
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./mansions.yaml
+  - ./mountains.yaml
+  - ./stars.yaml
+  - ./periods.yaml
+  - ./killings.yaml

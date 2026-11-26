@@ -1,0 +1,25 @@
+# schools.yaml: the named schools. Each names one table of each kind and fixes the convention it presets, `year_boundary`; a value the person set in Settings wins.
+# There is no school for the replacement star (no table found), for the formula of the Kua number (one source each, contradicted) or for the date that sets a period (the date is the person's entry). Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/feng-shui-schools/v1
+default: default
+schools:
+  default:
+    name: { en: "Common" }
+    description: { en: "The Kua year turns at the instant of 立春; a raw 5 is 2 for a man and 8 for a woman; the original Flying Star chart." }
+    source: "立春 as the boundary of the Kua year: five read Kua pages; the 5 rule: three read pages; the original chart: the Wikibooks charts of nine periods (216 of 216 reproduced), docs/handoffs/mm-7-status.md 3.2, 3.3 and 3.6."
+    mansions: default
+    mountains: default
+    stars: default
+    periods: default
+    killings: default
+    conventions: { year_boundary: lichun }
+  lunar-new-year:
+    name: { en: "Kua year from the lunar new year" }
+    description: { en: "As Common, but the Kua year turns at the first day of the first lunar month." }
+    source: "One read page (an Epoch Times article) says the lunar new year is the boundary for those born at the start or end of the year."
+    mansions: default
+    mountains: default
+    stars: default
+    periods: default
+    killings: default
+    conventions: { year_boundary: lunar_new_year }

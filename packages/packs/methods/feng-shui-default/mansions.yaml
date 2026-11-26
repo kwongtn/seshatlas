@@ -1,0 +1,38 @@
+# mansions.yaml: the eight trigrams with their Lo Shu number and later-heaven compass, the eight mansion names, and for each Kua number the compass direction of each mansion. Names and numbers only.
+# The ids of the names are in alphabetical order on purpose, not in the tradition's order (that order carries a grouping this pack does not store). `five` is the row for a raw Kua of 5.
+schema: seshatlas/feng-shui-mansions/v1
+tables:
+  default:
+    name: { en: "Eight Mansions by Kua number" }
+    source: "Directions: two full tables that agree cell by cell (64 of 64), https://plaza.rakuten.co.jp/mew8mew/backnumber/202606/ and https://www.findyourfate.com/chineseastro/kua.htm, read 2026-11-26; a partial third (fengshuiweb.co.uk) agrees. Checked by a structural rule: each name is one fixed set of changed lines between the Kua trigram and the trigram in its direction (docs/handoffs/mm-7-status.md 3.4). Trigram numbers and compass: Lo Shu square and Bagua (Wikipedia, pointer) and a news article; the 3 of zhen rests on one source. Row 5: three sources (a man 2, a woman 8)."
+    trigrams:
+      - { id: kan, number: 1, compass: N, name: { zh: "坎", en: "Kan" } }
+      - { id: kun, number: 2, compass: SW, name: { zh: "坤", en: "Kun" } }
+      - { id: zhen, number: 3, compass: E, name: { zh: "震", en: "Zhen" } }
+      - { id: xun, number: 4, compass: SE, name: { zh: "巽", en: "Xun" } }
+      - { id: qian, number: 6, compass: NW, name: { zh: "乾", en: "Qian" } }
+      - { id: dui, number: 7, compass: W, name: { zh: "兌", en: "Dui" } }
+      - { id: gen, number: 8, compass: NE, name: { zh: "艮", en: "Gen" } }
+      - { id: li, number: 9, compass: S, name: { zh: "離", en: "Li" } }
+    names:
+      - { id: fu-wei, name: { en: "Fu Wei", zh-CN: "伏位", zh-TW: "伏位" } }
+      - { id: huo-hai, name: { en: "Huo Hai", zh-CN: "祸害", zh-TW: "禍害" } }
+      - { id: jue-ming, name: { en: "Jue Ming", zh-CN: "绝命", zh-TW: "絕命" } }
+      - { id: liu-sha, name: { en: "Liu Sha", zh-CN: "六煞", zh-TW: "六煞" } }
+      - { id: sheng-qi, name: { en: "Sheng Qi", zh-CN: "生气", zh-TW: "生氣" } }
+      - { id: tian-yi, name: { en: "Tian Yi", zh-CN: "天医", zh-TW: "天醫" } }
+      - { id: wu-gui, name: { en: "Wu Gui", zh-CN: "五鬼", zh-TW: "五鬼" } }
+      - { id: yan-nian, name: { en: "Yan Nian", zh-CN: "延年", zh-TW: "延年" } }
+    groups:
+      - { id: east, kuas: [1, 3, 4, 9], name: { en: "East group", zh-CN: "东四命", zh-TW: "東四命" } }
+      - { id: west, kuas: [2, 6, 7, 8], name: { en: "West group", zh-CN: "西四命", zh-TW: "西四命" } }
+    five: { male: 2, female: 8 }
+    rows:
+      - { kua: 1, trigram: kan, group: east, directions: { fu-wei: N, huo-hai: W, jue-ming: SW, liu-sha: NW, sheng-qi: SE, tian-yi: E, wu-gui: NE, yan-nian: S } }
+      - { kua: 2, trigram: kun, group: west, directions: { fu-wei: SW, huo-hai: E, jue-ming: N, liu-sha: S, sheng-qi: NE, tian-yi: W, wu-gui: SE, yan-nian: NW } }
+      - { kua: 3, trigram: zhen, group: east, directions: { fu-wei: E, huo-hai: SW, jue-ming: W, liu-sha: NE, sheng-qi: S, tian-yi: N, wu-gui: NW, yan-nian: SE } }
+      - { kua: 4, trigram: xun, group: east, directions: { fu-wei: SE, huo-hai: NW, jue-ming: NE, liu-sha: W, sheng-qi: N, tian-yi: S, wu-gui: SW, yan-nian: E } }
+      - { kua: 6, trigram: qian, group: west, directions: { fu-wei: NW, huo-hai: SE, jue-ming: S, liu-sha: N, sheng-qi: W, tian-yi: NE, wu-gui: E, yan-nian: SW } }
+      - { kua: 7, trigram: dui, group: west, directions: { fu-wei: W, huo-hai: N, jue-ming: E, liu-sha: SE, sheng-qi: NW, tian-yi: SW, wu-gui: S, yan-nian: NE } }
+      - { kua: 8, trigram: gen, group: west, directions: { fu-wei: NE, huo-hai: S, jue-ming: SE, liu-sha: E, sheng-qi: SW, tian-yi: NW, wu-gui: N, yan-nian: W } }
+      - { kua: 9, trigram: li, group: east, directions: { fu-wei: S, huo-hai: NE, jue-ming: NW, liu-sha: SW, sheng-qi: E, tian-yi: SE, wu-gui: W, yan-nian: N } }

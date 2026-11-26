@@ -33,7 +33,10 @@ export type ChartErrorCode =
   | 'SUNSET_UNAVAILABLE'
   // western-timing (SPEC §12.11): the person typed no target (there is no default), or no crossing lies in the searched span.
   | 'TARGET_REQUIRED'
-  | 'RETURN_NOT_FOUND';
+  | 'RETURN_NOT_FOUND'
+  // feng-shui (SPEC §12.14): a property with no facing; a facing with neither a typed period nor a birth to read it from.
+  | 'FACING_REQUIRED'
+  | 'PERIOD_REQUIRED';
 
 /** A chart that cannot be computed from what the entity holds. Never a guess: the caller shows `code`. */
 export class ChartError extends Error {
@@ -108,7 +111,7 @@ export function civilDateOf(birth: Pick<EntityBirth, 'datetime' | 'tz'>): {
  */
 export const CHART_NEEDS: Record<
   ChartProviderId,
-  { time: 'time' | 'date'; gender: boolean; place: 'none' | 'optional' | 'required' }
+  { time: 'time' | 'date' | 'none'; gender: boolean; place: 'none' | 'optional' | 'required' }
 > = {
   ziwei: { time: 'time', gender: true, place: 'none' },
   bazi: { time: 'time', gender: true, place: 'none' },
@@ -121,14 +124,49 @@ export const CHART_NEEDS: Record<
   'human-design': { time: 'time', gender: false, place: 'none' },
   // The Moon and the Ascendant depend on the time of day: a date-only birth is `BIRTH_TIME_UNKNOWN`. No gender. The place is optional: without one the houses, the weekday under sunrise and the day division are unavailable and the rest is computed (SPEC §12.13).
   vedic: { time: 'time', gender: false, place: 'optional' },
+  // Three blocks, each with its own inputs (a birth date and a gender, a facing, a typed target): `time: 'none'` is only documentation, `FENG_SHUI_CHECK` decides (SPEC §12.14).
+  'feng-shui': { time: 'none', gender: false, place: 'none' },
 };
+
+/**
+ * Feng Shui is applicable when the Kua block (a birth and a gender) or the Flying Stars block (a facing, and a period typed or a
+ * birth to read it from) can be computed; the annual block needs a target and never decides. Otherwise the typed state is the code
+ * of the entity's own missing input: for a `property` its facing (`FACING_REQUIRED`) or its period (`PERIOD_REQUIRED`), for any
+ * other type its gender or its birth. Checks presence only: a date the calendar cannot read is the block's own `unavailable`.
+ */
+export function FENG_SHUI_CHECK(
+  input: Pick<ProviderInput, 'birth' | 'gender' | 'entity_type' | 'property'>,
+  opts: Pick<ProviderOptions, 'gender_other_as'> = {},
+): ChartCheck {
+  const { birth, gender, property } = input;
+  const facing = property?.facing_degrees;
+  const kuaOk = !!birth && !!gender && (gender !== 'other' || !!opts.gender_other_as);
+  const flyingOk = typeof facing === 'number' && (typeof property?.period === 'number' || !!birth);
+  if (kuaOk || flyingOk) return { ok: true };
+  const no = (code: ChartErrorCode, message: string): ChartCheck => ({ ok: false, code, message });
+  if (input.entity_type === 'property')
+    return typeof facing !== 'number'
+      ? no('FACING_REQUIRED', 'This chart needs the facing of the property.')
+      : no(
+          'PERIOD_REQUIRED',
+          'This chart needs the period: type it, or the date the property began.',
+        );
+  if (!gender) return no('GENDER_REQUIRED', 'This chart needs the entity gender.');
+  if (gender === 'other' && !opts.gender_other_as)
+    return no(
+      'GENDER_UNSUPPORTED',
+      'The Kua number needs male or female; set gender_other_as to compute this chart.',
+    );
+  return no('BIRTH_REQUIRED', 'This chart needs the entity birth data.');
+}
 
 /** Whether chart `id` can be computed from this entity, without throwing (for the UI). */
 export function chartApplicability(
   id: ChartProviderId,
-  input: Pick<ProviderInput, 'birth' | 'gender'>,
+  input: Pick<ProviderInput, 'birth' | 'gender' | 'entity_type' | 'property'>,
   opts: ProviderOptions = {},
 ): ChartCheck {
+  if (id === 'feng-shui') return FENG_SHUI_CHECK(input, opts);
   const need = CHART_NEEDS[id];
   try {
     if (need.time === 'time') requireBirth(input);

@@ -201,3 +201,23 @@ step is `docs/handoffs/mm-5a-status.md` (sections 3, 6 and 13). The licence colu
 
 Open: the Sanskrit verses of chapters 3 and 46 of the Brihat Parashara Hora Shastra were not read from a public-domain edition (a follow-up); the Rahu Kaal, Gulika, Yamaganda and
 choghadiya tables have no primary text. Not used: any commercial astrology API, SDK or site (RoxyAPI and similar), Jagannatha Hora, and the dasha systems that are disputed (Ashtottari).
+
+## Feng Shui data sources of the built-in pack `feng-shui-default` (MM.7, 2026-11-26)
+
+Not libraries (except where a row says so): no code or text of these works ships. The pack `packages/packs/methods/feng-shui-default/` (licence `CC0-1.0`, hand-written) holds
+**names and numbers only**, each table cited in its `source` note, and `ATTRIBUTION.md` beside it lists the same works and the full text of the three notes that the
+600-character cap shortens. The evidence step is `docs/handoffs/mm-7-status.md` (sections 3, 6, 13 and 14). The licence column is a plain-language reading, not legal advice.
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| Wikibooks, "Feng Shui / Flying Star Feng Shui" and its Period 1 to 9 pages | the 24 characters and their polarity signs (432 entries compared), the 216 charts and the flight order, read as text to check numbers | CC BY-SA (the site licence); **no text and no layout copied**; the test fixtures are recomputed and credited | numbers |
+| English Wikipedia, "Flying Star Feng Shui", "Bagua", "Lo Shu Square" | pointers only: the polarity table, the period years, the annual star anchor | **CC BY-SA 4.0**: share-alike, so no text is copied; a pointer only | nothing |
+| sunnyportal/xuan-kong-flying-stars | the period cycle, the 2026 star, the polar fields and the sitting angles | MIT, (c) 2026; numbers only, its advice text is not used and must not be | numbers |
+| lunar-typescript 1.8.6 (a dependency of `@seshatlas/core`) | the 立春 table, the year and month pillars; the annual and monthly star rules are checked against it in the tests | MIT, (c) 2020 6tail; `NineStar` and `NineStarUtil` (the good-or-bad lists of the nine stars) are never imported and never exposed | nothing of its text; numbers checked |
+| astronomy-engine 2.1.19 | a second path for the 立春 instants (the Sun at 315 degrees), in the evidence step only | MIT | nothing |
+| 欽定協紀辨方書, 選擇紀要, 入地眼全書 (zh.wikisource) | the year tables of the Tai Sui and the Three Killings and the grouping of the branches | public domain by age (the transcription pages carry the site's CC BY-SA licence: not relied on) | numbers and names |
+| Popular Kua pages (a blog, a news article, a table page) | the Kua formula, the east and west groups, the rule for a raw 5 and a table of 64 cells | various, not licensed for reuse; facts only, no text copied | numbers and names; the table was checked by a structural rule |
+
+Open: no classical or textbook statement of the flight-direction rule, the star-5 rule, the polarity of each mountain or the degree spans was found (the Flying Stars rest on
+one book reproduced exactly, 216 of 216 charts); the replacement star (替卦) has no table in any readable source and is not built; the third group of the monthly star rule
+rests on the library and the pattern. Not used: any commercial astrology API, SDK or site, and any text, title, picture or terms of a school or a book of the tradition.
