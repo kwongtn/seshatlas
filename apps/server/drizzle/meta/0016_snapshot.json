@@ -116,17 +116,12 @@
       "indexes": {
         "attachments_owner": {
           "name": "attachments_owner",
-          "columns": [
-            "owner_type",
-            "owner_id"
-          ],
+          "columns": ["owner_type", "owner_id"],
           "isUnique": false
         },
         "attachments_sha": {
           "name": "attachments_sha",
-          "columns": [
-            "sha256"
-          ],
+          "columns": ["sha256"],
           "isUnique": false
         }
       },
@@ -135,12 +130,8 @@
           "name": "attachments_user_id_users_id_fk",
           "tableFrom": "attachments",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -212,10 +203,7 @@
       "indexes": {
         "audit_events_target": {
           "name": "audit_events_target",
-          "columns": [
-            "target_type",
-            "target_id"
-          ],
+          "columns": ["target_type", "target_id"],
           "isUnique": false
         }
       },
@@ -224,12 +212,8 @@
           "name": "audit_events_user_id_users_id_fk",
           "tableFrom": "audit_events",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -276,22 +260,15 @@
           "name": "client_scope_usage_client_id_oauth_clients_id_fk",
           "tableFrom": "client_scope_usage",
           "tableTo": "oauth_clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "client_scope_usage_client_id_scope_pk": {
-          "columns": [
-            "client_id",
-            "scope"
-          ],
+          "columns": ["client_id", "scope"],
           "name": "client_scope_usage_client_id_scope_pk"
         }
       },
@@ -375,10 +352,7 @@
       "indexes": {
         "consent_records_entity": {
           "name": "consent_records_entity",
-          "columns": [
-            "entity_id",
-            "created_at"
-          ],
+          "columns": ["entity_id", "created_at"],
           "isUnique": false
         }
       },
@@ -387,12 +361,8 @@
           "name": "consent_records_entity_id_entities_id_fk",
           "tableFrom": "consent_records",
           "tableTo": "entities",
-          "columnsFrom": [
-            "entity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entity_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -457,10 +427,7 @@
       "indexes": {
         "consent_texts_user_version": {
           "name": "consent_texts_user_version",
-          "columns": [
-            "user_id",
-            "version"
-          ],
+          "columns": ["user_id", "version"],
           "isUnique": true
         }
       },
@@ -469,12 +436,8 @@
           "name": "consent_texts_user_id_users_id_fk",
           "tableFrom": "consent_texts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -567,11 +530,7 @@
       "indexes": {
         "context_snapshots_owner": {
           "name": "context_snapshots_owner",
-          "columns": [
-            "owner_type",
-            "owner_id",
-            "provider_id"
-          ],
+          "columns": ["owner_type", "owner_id", "provider_id"],
           "isUnique": true
         }
       },
@@ -734,33 +693,22 @@
       "indexes": {
         "entities_id_unique": {
           "name": "entities_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "entities_pseudonym": {
           "name": "entities_pseudonym",
-          "columns": [
-            "user_id",
-            "pseudonym_key"
-          ],
+          "columns": ["user_id", "pseudonym_key"],
           "isUnique": true
         },
         "entities_name": {
           "name": "entities_name",
-          "columns": [
-            "user_id",
-            "name_key",
-            "id"
-          ],
+          "columns": ["user_id", "name_key", "id"],
           "isUnique": false
         },
         "entities_deleted": {
           "name": "entities_deleted",
-          "columns": [
-            "deleted_at"
-          ],
+          "columns": ["deleted_at"],
           "isUnique": false
         }
       },
@@ -769,12 +717,8 @@
           "name": "entities_user_id_users_id_fk",
           "tableFrom": "entities",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -814,22 +758,15 @@
           "name": "entity_aliases_entity_id_entities_id_fk",
           "tableFrom": "entity_aliases",
           "tableTo": "entities",
-          "columnsFrom": [
-            "entity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entity_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "entity_aliases_entity_id_alias_pk": {
-          "columns": [
-            "entity_id",
-            "alias"
-          ],
+          "columns": ["entity_id", "alias"],
           "name": "entity_aliases_entity_id_alias_pk"
         }
       },
@@ -878,9 +815,7 @@
       "indexes": {
         "entity_links_target": {
           "name": "entity_links_target",
-          "columns": [
-            "target_id"
-          ],
+          "columns": ["target_id"],
           "isUnique": false
         }
       },
@@ -889,12 +824,8 @@
           "name": "entity_links_entity_id_entities_id_fk",
           "tableFrom": "entity_links",
           "tableTo": "entities",
-          "columnsFrom": [
-            "entity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entity_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -902,23 +833,15 @@
           "name": "entity_links_target_id_entities_id_fk",
           "tableFrom": "entity_links",
           "tableTo": "entities",
-          "columnsFrom": [
-            "target_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["target_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "entity_links_entity_id_target_id_relation_pk": {
-          "columns": [
-            "entity_id",
-            "target_id",
-            "relation"
-          ],
+          "columns": ["entity_id", "target_id", "relation"],
           "name": "entity_links_entity_id_target_id_relation_pk"
         }
       },
@@ -988,10 +911,7 @@
       "indexes": {
         "entity_stories_entity": {
           "name": "entity_stories_entity",
-          "columns": [
-            "entity_id",
-            "date"
-          ],
+          "columns": ["entity_id", "date"],
           "isUnique": false
         }
       },
@@ -1000,12 +920,8 @@
           "name": "entity_stories_entity_id_entities_id_fk",
           "tableFrom": "entity_stories",
           "tableTo": "entities",
-          "columnsFrom": [
-            "entity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entity_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1112,10 +1028,7 @@
       "indexes": {
         "export_records_reading": {
           "name": "export_records_reading",
-          "columns": [
-            "reading_id",
-            "created_at"
-          ],
+          "columns": ["reading_id", "created_at"],
           "isUnique": false
         }
       },
@@ -1124,12 +1037,8 @@
           "name": "export_records_user_id_users_id_fk",
           "tableFrom": "export_records",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1137,12 +1046,8 @@
           "name": "export_records_reading_id_readings_id_fk",
           "tableFrom": "export_records",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1235,17 +1140,12 @@
       "indexes": {
         "followups_reading": {
           "name": "followups_reading",
-          "columns": [
-            "reading_id",
-            "recorded_ms"
-          ],
+          "columns": ["reading_id", "recorded_ms"],
           "isUnique": false
         },
         "followups_prediction": {
           "name": "followups_prediction",
-          "columns": [
-            "prediction_id"
-          ],
+          "columns": ["prediction_id"],
           "isUnique": false
         }
       },
@@ -1254,12 +1154,8 @@
           "name": "followups_reading_id_readings_id_fk",
           "tableFrom": "followups",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1267,12 +1163,8 @@
           "name": "followups_prediction_id_predictions_id_fk",
           "tableFrom": "followups",
           "tableTo": "predictions",
-          "columnsFrom": [
-            "prediction_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["prediction_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1309,10 +1201,7 @@
       "indexes": {
         "identities_provider_subject": {
           "name": "identities_provider_subject",
-          "columns": [
-            "provider",
-            "subject"
-          ],
+          "columns": ["provider", "subject"],
           "isUnique": true
         }
       },
@@ -1321,12 +1210,8 @@
           "name": "identities_user_id_users_id_fk",
           "tableFrom": "identities",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1559,18 +1444,12 @@
       "indexes": {
         "interpretations_reading": {
           "name": "interpretations_reading",
-          "columns": [
-            "reading_id",
-            "created_at"
-          ],
+          "columns": ["reading_id", "created_at"],
           "isUnique": false
         },
         "interpretations_status": {
           "name": "interpretations_status",
-          "columns": [
-            "status",
-            "channel"
-          ],
+          "columns": ["status", "channel"],
           "isUnique": false
         }
       },
@@ -1579,12 +1458,8 @@
           "name": "interpretations_reading_id_readings_id_fk",
           "tableFrom": "interpretations",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1592,12 +1467,8 @@
           "name": "interpretations_export_record_id_export_records_id_fk",
           "tableFrom": "interpretations",
           "tableTo": "export_records",
-          "columnsFrom": [
-            "export_record_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["export_record_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1676,16 +1547,12 @@
       "indexes": {
         "invites_token_hash_unique": {
           "name": "invites_token_hash_unique",
-          "columns": [
-            "token_hash"
-          ],
+          "columns": ["token_hash"],
           "isUnique": true
         },
         "invites_created_by": {
           "name": "invites_created_by",
-          "columns": [
-            "created_by"
-          ],
+          "columns": ["created_by"],
           "isUnique": false
         }
       },
@@ -1694,12 +1561,8 @@
           "name": "invites_created_by_users_id_fk",
           "tableFrom": "invites",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1870,10 +1733,7 @@
       "indexes": {
         "oauth_clients_status": {
           "name": "oauth_clients_status",
-          "columns": [
-            "status",
-            "created_ms"
-          ],
+          "columns": ["status", "created_ms"],
           "isUnique": false
         }
       },
@@ -1882,12 +1742,8 @@
           "name": "oauth_clients_user_id_users_id_fk",
           "tableFrom": "oauth_clients",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1969,12 +1825,8 @@
           "name": "oauth_codes_grant_id_oauth_grants_id_fk",
           "tableFrom": "oauth_codes",
           "tableTo": "oauth_grants",
-          "columnsFrom": [
-            "grant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["grant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1982,12 +1834,8 @@
           "name": "oauth_codes_client_id_oauth_clients_id_fk",
           "tableFrom": "oauth_codes",
           "tableTo": "oauth_clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2052,9 +1900,7 @@
       "indexes": {
         "oauth_grants_client": {
           "name": "oauth_grants_client",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         }
       },
@@ -2063,12 +1909,8 @@
           "name": "oauth_grants_client_id_oauth_clients_id_fk",
           "tableFrom": "oauth_grants",
           "tableTo": "oauth_clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2076,12 +1918,8 @@
           "name": "oauth_grants_user_id_users_id_fk",
           "tableFrom": "oauth_grants",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2182,9 +2020,7 @@
       "indexes": {
         "oauth_requests_user": {
           "name": "oauth_requests_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -2193,12 +2029,8 @@
           "name": "oauth_requests_client_id_oauth_clients_id_fk",
           "tableFrom": "oauth_requests",
           "tableTo": "oauth_clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2291,16 +2123,12 @@
       "indexes": {
         "oauth_tokens_client": {
           "name": "oauth_tokens_client",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "oauth_tokens_grant": {
           "name": "oauth_tokens_grant",
-          "columns": [
-            "grant_id"
-          ],
+          "columns": ["grant_id"],
           "isUnique": false
         }
       },
@@ -2309,12 +2137,8 @@
           "name": "oauth_tokens_grant_id_oauth_grants_id_fk",
           "tableFrom": "oauth_tokens",
           "tableTo": "oauth_grants",
-          "columnsFrom": [
-            "grant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["grant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2322,12 +2146,8 @@
           "name": "oauth_tokens_client_id_oauth_clients_id_fk",
           "tableFrom": "oauth_tokens",
           "tableTo": "oauth_clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2335,12 +2155,8 @@
           "name": "oauth_tokens_user_id_users_id_fk",
           "tableFrom": "oauth_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2387,22 +2203,15 @@
           "name": "pack_overlays_user_id_users_id_fk",
           "tableFrom": "pack_overlays",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "pack_overlays_user_id_deck_id_pk": {
-          "columns": [
-            "user_id",
-            "deck_id"
-          ],
+          "columns": ["user_id", "deck_id"],
           "name": "pack_overlays_user_id_deck_id_pk"
         }
       },
@@ -2487,19 +2296,14 @@
       "indexes": {
         "packs_kind": {
           "name": "packs_kind",
-          "columns": [
-            "kind"
-          ],
+          "columns": ["kind"],
           "isUnique": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "packs_pack_id_version_pk": {
-          "columns": [
-            "pack_id",
-            "version"
-          ],
+          "columns": ["pack_id", "version"],
           "name": "packs_pack_id_version_pk"
         }
       },
@@ -2597,18 +2401,12 @@
       "indexes": {
         "permission_requests_client_scopes": {
           "name": "permission_requests_client_scopes",
-          "columns": [
-            "client_id",
-            "scopes_key"
-          ],
+          "columns": ["client_id", "scopes_key"],
           "isUnique": true
         },
         "permission_requests_status": {
           "name": "permission_requests_status",
-          "columns": [
-            "status",
-            "last_seen_ms"
-          ],
+          "columns": ["status", "last_seen_ms"],
           "isUnique": false
         }
       },
@@ -2617,12 +2415,8 @@
           "name": "permission_requests_client_id_oauth_clients_id_fk",
           "tableFrom": "permission_requests",
           "tableTo": "oauth_clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2729,24 +2523,17 @@
       "indexes": {
         "placements_reading": {
           "name": "placements_reading",
-          "columns": [
-            "reading_id",
-            "sequence"
-          ],
+          "columns": ["reading_id", "sequence"],
           "isUnique": false
         },
         "placements_card": {
           "name": "placements_card",
-          "columns": [
-            "card_ref"
-          ],
+          "columns": ["card_ref"],
           "isUnique": false
         },
         "placements_canonical": {
           "name": "placements_canonical",
-          "columns": [
-            "canonical"
-          ],
+          "columns": ["canonical"],
           "isUnique": false
         }
       },
@@ -2755,12 +2542,8 @@
           "name": "placements_reading_id_readings_id_fk",
           "tableFrom": "placements",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2860,24 +2643,17 @@
       "indexes": {
         "predictions_interpretation": {
           "name": "predictions_interpretation",
-          "columns": [
-            "interpretation_id"
-          ],
+          "columns": ["interpretation_id"],
           "isUnique": false
         },
         "predictions_reading": {
           "name": "predictions_reading",
-          "columns": [
-            "reading_id"
-          ],
+          "columns": ["reading_id"],
           "isUnique": false
         },
         "predictions_check_in": {
           "name": "predictions_check_in",
-          "columns": [
-            "status",
-            "check_in_ms"
-          ],
+          "columns": ["status", "check_in_ms"],
           "isUnique": false
         }
       },
@@ -2886,12 +2662,8 @@
           "name": "predictions_interpretation_id_interpretations_id_fk",
           "tableFrom": "predictions",
           "tableTo": "interpretations",
-          "columnsFrom": [
-            "interpretation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["interpretation_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2899,12 +2671,8 @@
           "name": "predictions_reading_id_readings_id_fk",
           "tableFrom": "predictions",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2944,22 +2712,15 @@
           "name": "pseudonym_counters_user_id_users_id_fk",
           "tableFrom": "pseudonym_counters",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "pseudonym_counters_user_id_type_pk": {
-          "columns": [
-            "user_id",
-            "type"
-          ],
+          "columns": ["user_id", "type"],
           "name": "pseudonym_counters_user_id_type_pk"
         }
       },
@@ -2994,9 +2755,7 @@
       "indexes": {
         "reading_mentions_entity": {
           "name": "reading_mentions_entity",
-          "columns": [
-            "entity_id"
-          ],
+          "columns": ["entity_id"],
           "isUnique": false
         }
       },
@@ -3005,12 +2764,8 @@
           "name": "reading_mentions_reading_id_readings_id_fk",
           "tableFrom": "reading_mentions",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3018,22 +2773,15 @@
           "name": "reading_mentions_entity_id_entities_id_fk",
           "tableFrom": "reading_mentions",
           "tableTo": "entities",
-          "columnsFrom": [
-            "entity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entity_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "reading_mentions_reading_id_entity_id_pk": {
-          "columns": [
-            "reading_id",
-            "entity_id"
-          ],
+          "columns": ["reading_id", "entity_id"],
           "name": "reading_mentions_reading_id_entity_id_pk"
         }
       },
@@ -3068,9 +2816,7 @@
       "indexes": {
         "reading_tags_name": {
           "name": "reading_tags_name",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": false
         }
       },
@@ -3079,22 +2825,15 @@
           "name": "reading_tags_reading_id_readings_id_fk",
           "tableFrom": "reading_tags",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "reading_tags_reading_id_name_pk": {
-          "columns": [
-            "reading_id",
-            "name"
-          ],
+          "columns": ["reading_id", "name"],
           "name": "reading_tags_reading_id_name_pk"
         }
       },
@@ -3311,39 +3050,27 @@
       "indexes": {
         "readings_id_unique": {
           "name": "readings_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "readings_timeline": {
           "name": "readings_timeline",
-          "columns": [
-            "user_id",
-            "occurred_ms",
-            "id"
-          ],
+          "columns": ["user_id", "occurred_ms", "id"],
           "isUnique": false
         },
         "readings_deck": {
           "name": "readings_deck",
-          "columns": [
-            "deck_id"
-          ],
+          "columns": ["deck_id"],
           "isUnique": false
         },
         "readings_spread": {
           "name": "readings_spread",
-          "columns": [
-            "spread_id"
-          ],
+          "columns": ["spread_id"],
           "isUnique": false
         },
         "readings_deleted": {
           "name": "readings_deleted",
-          "columns": [
-            "deleted_at"
-          ],
+          "columns": ["deleted_at"],
           "isUnique": false
         }
       },
@@ -3352,12 +3079,8 @@
           "name": "readings_user_id_users_id_fk",
           "tableFrom": "readings",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3415,10 +3138,7 @@
       "indexes": {
         "rectification_case_revisions_case": {
           "name": "rectification_case_revisions_case",
-          "columns": [
-            "case_id",
-            "revision"
-          ],
+          "columns": ["case_id", "revision"],
           "isUnique": true
         }
       },
@@ -3427,12 +3147,8 @@
           "name": "rectification_case_revisions_case_id_rectification_cases_id_fk",
           "tableFrom": "rectification_case_revisions",
           "tableTo": "rectification_cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["case_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3574,25 +3290,17 @@
       "indexes": {
         "rectification_cases_user": {
           "name": "rectification_cases_user",
-          "columns": [
-            "user_id",
-            "updated_ms",
-            "id"
-          ],
+          "columns": ["user_id", "updated_ms", "id"],
           "isUnique": false
         },
         "rectification_cases_entity": {
           "name": "rectification_cases_entity",
-          "columns": [
-            "entity_id"
-          ],
+          "columns": ["entity_id"],
           "isUnique": false
         },
         "rectification_cases_deleted": {
           "name": "rectification_cases_deleted",
-          "columns": [
-            "deleted_at"
-          ],
+          "columns": ["deleted_at"],
           "isUnique": false
         }
       },
@@ -3601,12 +3309,8 @@
           "name": "rectification_cases_user_id_users_id_fk",
           "tableFrom": "rectification_cases",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3614,12 +3318,8 @@
           "name": "rectification_cases_entity_id_entities_id_fk",
           "tableFrom": "rectification_cases",
           "tableTo": "entities",
-          "columnsFrom": [
-            "entity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entity_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3698,18 +3398,12 @@
       "indexes": {
         "reports_reading": {
           "name": "reports_reading",
-          "columns": [
-            "user_id",
-            "reading_id"
-          ],
+          "columns": ["user_id", "reading_id"],
           "isUnique": false
         },
         "reports_entity": {
           "name": "reports_entity",
-          "columns": [
-            "user_id",
-            "entity_id"
-          ],
+          "columns": ["user_id", "entity_id"],
           "isUnique": false
         }
       },
@@ -3718,12 +3412,8 @@
           "name": "reports_user_id_users_id_fk",
           "tableFrom": "reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3731,12 +3421,8 @@
           "name": "reports_reading_id_readings_id_fk",
           "tableFrom": "reports",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3794,10 +3480,7 @@
       "indexes": {
         "revisions_reading": {
           "name": "revisions_reading",
-          "columns": [
-            "reading_id",
-            "revision"
-          ],
+          "columns": ["reading_id", "revision"],
           "isUnique": true
         }
       },
@@ -3806,12 +3489,8 @@
           "name": "revisions_reading_id_readings_id_fk",
           "tableFrom": "revisions",
           "tableTo": "readings",
-          "columnsFrom": [
-            "reading_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reading_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3876,9 +3555,7 @@
       "indexes": {
         "sessions_user": {
           "name": "sessions_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -3887,12 +3564,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3947,12 +3620,8 @@
           "name": "settings_user_id_users_id_fk",
           "tableFrom": "settings",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3999,22 +3668,15 @@
           "name": "tags_user_id_users_id_fk",
           "tableFrom": "tags",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "tags_user_id_name_pk": {
-          "columns": [
-            "user_id",
-            "name"
-          ],
+          "columns": ["user_id", "name"],
           "name": "tags_user_id_name_pk"
         }
       },
@@ -4063,10 +3725,7 @@
       "indexes": {
         "tombstones_record": {
           "name": "tombstones_record",
-          "columns": [
-            "record_type",
-            "record_id"
-          ],
+          "columns": ["record_type", "record_id"],
           "isUnique": false
         }
       },
@@ -4174,32 +3833,18 @@
       "indexes": {
         "user_annotations_target": {
           "name": "user_annotations_target",
-          "columns": [
-            "user_id",
-            "kind",
-            "pack_id",
-            "ref",
-            "locale"
-          ],
+          "columns": ["user_id", "kind", "pack_id", "ref", "locale"],
           "isUnique": true
         },
         "user_annotations_any_locale": {
           "name": "user_annotations_any_locale",
-          "columns": [
-            "user_id",
-            "kind",
-            "pack_id",
-            "ref"
-          ],
+          "columns": ["user_id", "kind", "pack_id", "ref"],
           "isUnique": true,
           "where": "\"user_annotations\".\"locale\" IS NULL"
         },
         "user_annotations_pack": {
           "name": "user_annotations_pack",
-          "columns": [
-            "user_id",
-            "pack_id"
-          ],
+          "columns": ["user_id", "pack_id"],
           "isUnique": false
         }
       },
@@ -4208,12 +3853,8 @@
           "name": "user_annotations_user_id_users_id_fk",
           "tableFrom": "user_annotations",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4253,12 +3894,8 @@
           "name": "user_prompts_user_id_users_id_fk",
           "tableFrom": "user_prompts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4346,9 +3983,7 @@
       "indexes": {
         "users_username_key": {
           "name": "users_username_key",
-          "columns": [
-            "username_key"
-          ],
+          "columns": ["username_key"],
           "isUnique": true
         }
       },

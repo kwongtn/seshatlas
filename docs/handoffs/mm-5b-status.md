@@ -14,7 +14,7 @@ Scratch files (not in the repository): `.../scratchpad/mm5b-evidence/D1-vargas.m
 | Evidence step (5.6) | done 2026-11-26 |
 | **Licence** (contract 2.3) | **STOPS: owner question 1.** The rules and tables come from the same BPHS editions that 5a's answer covered (and from a Sharma table that was not read), but the varga rules are a new set of tables: asked again, with the 5a answer as precedent |
 | Round R-5b (E3 new bullets in SPEC 12.13, E4 a new bullet in 12.8; E2 not needed) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy, **not authorised**; apply it after R-5a (applied) |
-| Build | not started (the order inside the slice is in 8.6: the Navamsa first) |
+| Build | **built 2026-11-26** after the owner authorised the round (the last section; ADR-0130; e2e and Docker not yet run) |
 | Owner questions | 16, in section 11, each with a recommended answer |
 | New error code | none (section 8.1); **one new part-level reason string, `not_in_pack`** (the active pack has no `vargas.yaml`), the same string that the blocks of 5d use |
 | Existing tests changed | none expected: a chart with the block off is byte-identical (8.7); lists that gain a row by design are in 8.6 |
@@ -495,3 +495,21 @@ Tests that gain a row by design: `vedic-pack.test.ts` (6.3). Tests that must not
 | Maitreya 8 (GPL-2.0-or-later) | GPL-2.0-or-later | `Varga.cpp` read by the collector as text; the D30 even cut points as a disagreement; no code copied |
 | Wikipedia (Varga; Shashtiamsa) | CC BY-SA 4.0 | pointers only; no text in the pack |
 **Draft attribution line for the pack's `ATTRIBUTION.md`:** "The divisional-chart rules of `vargas.yaml` (the parts, the start signs and the step of the sixteen divisions of chapter 6 of the Brihat Parashara Hora Shastra, the ranges of the Trimshamsa and the count of the Shashtiamsa) are facts given in that work (in the English editions of R. Santhanam, 1984, and of an unnamed translator, read as text) and found in the open-source calculators PyJHora, jyotishganit, moira, VedAstro and Maitreya, which were read as text and compared; the printed rows of the Shashtiamsa are as moira's tests transcribe them from the edition of Sharma (1999), which was not read; no code, comment or sentence of any of them or of any translation is copied. The file holds names and numbers only: nothing says what a division or a placement means." The provenance of each row (3.2) goes into `ATTRIBUTION.md` in the same words.
+
+## Build (2026-11-26)
+Decisions and deviations: `docs/adr/0130-mm5b-5d-vedic-blocks.md`. The two slices were built together because both extend the Vedic provider. SPEC 12.13 and 12.8 (R-5b and R-5d, applied 2026-11-26, `spec-edit-log.md`) are the text built to; the owner answered the questions as recommended.
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/{vedic-vargas.ts, vedic-ashtakavarga.ts, vedic-blocks.ts, vedic-blocks-data.ts}`, the wiring in `vedic.ts`, `vedic-render.ts`, `chart-data-vedic.ts`, `types.ts`, `domain/settings.ts` (seven options, no defaults) (commits 3926c2a and 652d383); the byte-identity goldens `fixtures/providers/golden/vedic-blocks-off/` and `vedic-blocks-off.test.ts` |
+| Pack | `packages/packs/methods/vedic-default/{vargas,ashtakavarga,rules}.yaml`, the new `method.yaml` data list and `ATTRIBUTION.md`; `vedic-pack.test.ts` (its 'seven data files' pin gains the new files by design); the pack hash stays that of the seven old files |
+| Server | `context/chart-packs.ts` (`CHART_VARGA_SET_UNKNOWN`, `CHART_VARGA_RULES_UNKNOWN`; the table and rule-set ids give `OPTION_INVALID`), `packs/chart-choices.ts` (four lists), `context/charts.ts` (per-group block variables with `block_off`), tests `vedic-blocks-{settings,identity,gate,states,vectors}.test.ts` (122) (commit a52e549) |
+| Web | `charts/VedicChart.svelte` (three sections after the panchang: `data-section` `vargas`, `ashtakavarga`, `rule-held`), `payload.ts`, `ChartsForm.svelte` (three switches and four selects), the Composer, en and zh-CN (commit 7a92e57) |
+
+### Proof
+- With the blocks off the Vedic payload, the three renders and the cache key are byte-identical to before (goldens recorded from the untouched code, before any edit); core and packs 5,698 tests (three rectify timeouts at load 50 pass alone); server area 2,392 tests (four hook timeouts at load 30 pass alone); web area 1,581 of 1,582 (one existing Feng Shui composer 1-second timeout at load 30, a flake); `tsc`, Biome, `pnpm guard`, `check-user-scope` green; the place-gate mutation (`placeOk ||` to `true ||` in `bundle.ts`) makes two gate tests fail.
+- The 5d default point table reproduces the three printed PVR charts exactly (BAV and SAV); the totals 48, 49, 39, 54, 56, 52, 39 and 337 hold.
+
+### Not run or not done
+**The e2e spec and the Docker smoke for the Vedic blocks** (the next step: a `mm-vedic-blocks.spec.ts`, a `docker-vedic-blocks-smoke.mjs` and the Charts-settings counts if they move), Firefox, WebKit, a real phone and a screen reader; the reductions (trikona, ekadhipatya) and the pinda multipliers, D5, D6, D8, D11, any pattern name (by decision); a glossary.

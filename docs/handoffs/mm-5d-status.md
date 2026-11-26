@@ -15,7 +15,7 @@ Scratch scripts and collector notes (not in the repository): `/private/tmp/claud
 | **Licence** (contract 2.3) | **STOPS: owner question 1** (the 64 lists were read in four repositories and an English text of unknown rights; the stance of 5a question 1 is recommended again) |
 | **Wording** (contract 2.3, plan Q21) | **STOPS: owner question 13** (may the tradition's pattern names ever be shown; the default is no) and question 15 (what the block shows for a rule that did not hold) |
 | Round R-5d (E3a and E3b section 12.13, E4 the 12.8 pack-files bullet; E2 and E8 not needed) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy, **not authorised**; E3b (the rule that reads a second instant) can be struck alone |
-| Build | **not started** |
+| Build | **built 2026-11-26** after the owner authorised the round (the last section; ADR-0130; e2e and Docker not yet run) |
 | Owner questions | 21, in section 11, each with a recommended answer |
 | New error code | none (section 8.1); one new payload reason, `not_in_pack`, and one reason that exists in the Western payload and is new to the Vedic one, `ephemeris_not_loaded` |
 | Existing tests changed | **one, by design:** `packages/packs/vedic-pack.test.ts` line 69 pins the pack's data list and its folder as "seven data files and nothing else" and gains the two new names (the same kind of change as the pack-folder count; contract 5.9 point 8 reads "no existing expected value changes", so this is part of owner question 17). No other: with both block options off the payload, the Markdown and the cache key do not change (section 8.3, the hash mechanism of ADR-0121); no data file is warned about for being unread (`filesByName` skips names it does not ask for) |
@@ -526,3 +526,21 @@ The words of the section are names and numbers: "points", "Seven added", "search
 | P. V. R. Narasimha Rao, Vedic Astrology: An Integrated Approach (the book that [PJ]'s test file transcribes) | in copyright | the numbers of three worked examples as test vectors; the book not read |
 | Wikipedia | CC BY-SA 4.0 | a pointer only; no text in the pack |
 **Draft attribution paragraph for the pack's `ATTRIBUTION.md`:** "The Ashtakavarga lists of this pack (for each of eight targets and each of eight sources, the houses counted from the source's sign that give a point) are facts given in the classical Brihat Parashara Hora Shastra (chapter 66) and found in the open-source calculators PyJHora (AGPL-3.0), vedic-astrology-toolkit (AGPL-3.0-or-later; originally created by Chethan) and, in a second form of four lists, dashaflow and jyotishganit (MIT), which were read as text; no code, comment or sentence of any of them or of any translation is copied. Three printed examples of a book by P. V. R. Narasimha Rao, as a test file of PyJHora transcribes them, are used as test vectors. The rule tables (the houses of Mars and of Saturn counted from a reference, and the arc of the nodes) are geometry that the same calculators apply; the pack holds names and numbers only, and nothing says what a count or a placement means."
+
+## Build (2026-11-26)
+Decisions and deviations: `docs/adr/0130-mm5b-5d-vedic-blocks.md`. The two slices were built together because both extend the Vedic provider. SPEC 12.13 and 12.8 (R-5b and R-5d, applied 2026-11-26, `spec-edit-log.md`) are the text built to; the owner answered the questions as recommended.
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/{vedic-vargas.ts, vedic-ashtakavarga.ts, vedic-blocks.ts, vedic-blocks-data.ts}`, the wiring in `vedic.ts`, `vedic-render.ts`, `chart-data-vedic.ts`, `types.ts`, `domain/settings.ts` (seven options, no defaults) (commits 3926c2a and 652d383); the byte-identity goldens `fixtures/providers/golden/vedic-blocks-off/` and `vedic-blocks-off.test.ts` |
+| Pack | `packages/packs/methods/vedic-default/{vargas,ashtakavarga,rules}.yaml`, the new `method.yaml` data list and `ATTRIBUTION.md`; `vedic-pack.test.ts` (its 'seven data files' pin gains the new files by design); the pack hash stays that of the seven old files |
+| Server | `context/chart-packs.ts` (`CHART_VARGA_SET_UNKNOWN`, `CHART_VARGA_RULES_UNKNOWN`; the table and rule-set ids give `OPTION_INVALID`), `packs/chart-choices.ts` (four lists), `context/charts.ts` (per-group block variables with `block_off`), tests `vedic-blocks-{settings,identity,gate,states,vectors}.test.ts` (122) (commit a52e549) |
+| Web | `charts/VedicChart.svelte` (three sections after the panchang: `data-section` `vargas`, `ashtakavarga`, `rule-held`), `payload.ts`, `ChartsForm.svelte` (three switches and four selects), the Composer, en and zh-CN (commit 7a92e57) |
+
+### Proof
+- With the blocks off the Vedic payload, the three renders and the cache key are byte-identical to before (goldens recorded from the untouched code, before any edit); core and packs 5,698 tests (three rectify timeouts at load 50 pass alone); server area 2,392 tests (four hook timeouts at load 30 pass alone); web area 1,581 of 1,582 (one existing Feng Shui composer 1-second timeout at load 30, a flake); `tsc`, Biome, `pnpm guard`, `check-user-scope` green; the place-gate mutation (`placeOk ||` to `true ||` in `bundle.ts`) makes two gate tests fail.
+- The 5d default point table reproduces the three printed PVR charts exactly (BAV and SAV); the totals 48, 49, 39, 54, 56, 52, 39 and 337 hold.
+
+### Not run or not done
+**The e2e spec and the Docker smoke for the Vedic blocks** (the next step: a `mm-vedic-blocks.spec.ts`, a `docker-vedic-blocks-smoke.mjs` and the Charts-settings counts if they move), Firefox, WebKit, a real phone and a screen reader; the reductions (trikona, ekadhipatya) and the pinda multipliers, D5, D6, D8, D11, any pattern name (by decision); a glossary.
