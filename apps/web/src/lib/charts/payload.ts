@@ -203,8 +203,53 @@ export function vedicPayload(p: unknown): VedicPayload | null {
         [c.day.choghadiya.period, c.day.choghadiya.name].every(isStr) &&
         [c.day.choghadiya.start, c.day.choghadiya.end].every(isStr) &&
         each(c.day.parts, (r) => [r.id, r.start, r.end].every(isStr))));
-  return grahas && lagna && houses && dasha && panchang ? (p as unknown as VedicPayload) : null;
+  if (!(grahas && lagna && houses && dasha && panchang)) return null;
+  // A block (SPEC §12.13, MM.5b and MM.5d) is in the payload only while its option is on; one that is not the shape the provider writes is
+  // left out, so the rest of the chart still shows, and a payload without the keys is returned as it came.
+  const bad = VEDIC_BLOCKS.filter((k) => p[k] !== undefined && !VEDIC_BLOCK_OK[k](p[k]));
+  return bad.length === 0
+    ? (p as unknown as VedicPayload)
+    : (Object.fromEntries(
+        Object.entries(p).filter(([k]) => !bad.some((b) => b === k)),
+      ) as unknown as VedicPayload);
 }
+
+const isNums = (xs: unknown) => Array.isArray(xs) && xs.every(isNum);
+const VEDIC_BLOCKS = ['vargas', 'ashtakavarga', 'rule_held'] as const;
+const VEDIC_BLOCK_OK: Record<(typeof VEDIC_BLOCKS)[number], (b: unknown) => boolean> = {
+  vargas: (b) =>
+    isUnavailable(b) ||
+    (isObj(b) &&
+      b.status === 'ok' &&
+      isStr(b.set) &&
+      isStr(b.rules) &&
+      isObj(b.lagna) &&
+      each(
+        b.rows,
+        (r) =>
+          isNum(r.varga) &&
+          (r.lagna === null || isStr(r.lagna)) &&
+          isObj(r.grahas) &&
+          Object.values(r.grahas).every(isStr),
+      )),
+  ashtakavarga: (b) =>
+    isUnavailable(b) ||
+    (isObj(b) &&
+      b.status === 'ok' &&
+      isStr(b.table) &&
+      each(b.bav, (r) => isStr(r.target) && isNums(r.points)) &&
+      isObj(b.lagna) &&
+      isNums(b.lagna.points) &&
+      isNums(b.sav)),
+  rule_held: (b) =>
+    isUnavailable(b) ||
+    (isObj(b) &&
+      b.status === 'ok' &&
+      isStr(b.set) &&
+      isStrings(b.searched) &&
+      each(b.held, (h) => isStr(h.rule) && isStr(h.kind)) &&
+      each(b.not_searched, (n) => [n.rule, n.reference, n.reason].every(isStr))),
+};
 
 /**
  * The three blocks (each ok or unavailable, any reason: the tab says "not shown" for one it does not know) and the recorded options

@@ -458,6 +458,27 @@ export default {
     '印度历的一日，以及星期几，从哪里起算：日出（需要出生地点），或公历午夜。没有地点时，从日出起算的星期不显示；Seshatlas 从不用公历日的星期来代替它。',
   'charts.set.vd.sunrise': '出生地的日出',
   'charts.set.vd.midnight': '午夜（公历日）',
+  'charts.set.vdVargas': '分盘',
+  'charts.set.vdVargasHint':
+    '加一张表，列出把每个 Rashi 切成等分或区段（Navamsa 等）之后，各行星和上升点所在的 Rashi，名称照当前资料包所写。只有名称和数字。上升点一列需要出生地点。关闭时，一切照旧，排盘与原来相同。',
+  'charts.set.vdVargaSet': '列出的分盘',
+  'charts.set.vdVargaSetHint':
+    '要列出哪些分盘。当前使用的资料包列出它有的分盘组；选中的那一组的来源显示在这里。',
+  'charts.set.vdVargaRules': '分盘规则',
+  'charts.set.vdVargaRulesHint':
+    '用哪一张规则表把每个 Rashi 切成几部分。当前使用的资料包列出它有的规则表；选中的那一张的来源显示在这里。',
+  'charts.set.vdAshtakavarga': 'Ashtakavarga',
+  'charts.set.vdAshtakavargaHint':
+    '加一张表，列出各行星和上升点在每个 Rashi 中的点数，以及七曜相加。只有数字。需要出生地点。关闭时，一切照旧，排盘与原来相同。',
+  'charts.set.vdAshtakavargaTable': '点数表',
+  'charts.set.vdAshtakavargaTableHint':
+    '用哪一张宫位表来计点。当前使用的资料包列出它有的表；选中的那一张的来源显示在这里。',
+  'charts.set.vdRuleHeld': '成立的规则',
+  'charts.set.vdRuleHeldHint':
+    '资料包里的规则所问的落点，凡是成立的，各列一行，按整星座计，并写明资料包和来源。不成立的规则没有这一行。关闭时，一切照旧，排盘与原来相同。',
+  'charts.set.vdRuleSet': '查找的规则',
+  'charts.set.vdRuleSetHint':
+    '要查找哪些规则。当前使用的资料包列出它有的规则组；选中的那一组的来源显示在这里。',
   'charts.set.fengShui': '风水',
   'charts.set.fsEnabled': '显示风水',
   'charts.set.fsEnabledHint':
@@ -1062,6 +1083,34 @@ export default {
   'charts.vd.thursday': '星期四',
   'charts.vd.friday': '星期五',
   'charts.vd.saturday': '星期六',
+  // 吠陀的各块（SPEC §12.13，MM.5b 和 MM.5d）：只有名称和数字。没有一句话说分盘、点数、总数或落点是什么意思（P2）。
+  'charts.vd.vargas': '分盘（Vargas）',
+  'charts.vd.vargasSet': '分盘组：{set}；规则：{rules}',
+  'charts.vd.vargasCaption': '在每个分盘中，各行星和上升点所在的 Rashi',
+  'charts.vd.varga': 'Varga',
+  'charts.vd.division': '分盘名称',
+  'charts.vd.ascendant': '上升点',
+  'charts.vd.ashtakavarga': 'Ashtakavarga',
+  'charts.vd.tableLine': '资料包：{pack}；表：{id}',
+  'charts.vd.setLine': '资料包：{pack}；组：{id}',
+  'charts.vd.pointsCaption': '各行星和上升点在每个 Rashi 中的点数',
+  'charts.vd.sevenAdded': '七曜相加',
+  'charts.vd.ruleHeld': '成立的规则',
+  'charts.vd.searched': '已查规则：{rules}',
+  'charts.vd.notSearched': '未查规则：{rule}，{reference}。{why}',
+  'charts.vd.heldHouse':
+    '{graha}位于自{reference}起的第 {house} 宫，按星座计（资料包 {pack}，规则 {rule}，来源：{source}）',
+  'charts.vd.heldHouseAsOf':
+    '{graha}在 {at} 位于自{reference}起的第 {house} 宫，按星座计（资料包 {pack}，规则 {rule}，来源：{source}）',
+  'charts.vd.heldArc':
+    '规则所列的行星都在自{node}所在星座起的七个星座内，按整星座计（资料包 {pack}，规则 {rule}，来源：{source}）',
+  'charts.vd.ref.lagna': '上升点',
+  'charts.vd.ref.moon': '月亮',
+  'charts.vd.ref.venus': '金星',
+  'charts.vd.notInPack.vargas': '当前资料包没有分盘表：请选择含有分盘表的资料包，或关闭此项。',
+  'charts.vd.notInPack.ashtakavarga': '此资料包没有 Ashtakavarga 表。',
+  'charts.vd.notInPack.rule_held': '此资料包没有规则表。',
+  'charts.vd.notLoaded': '未列出：无法计算该时刻的行星位置。',
 
   // 风水（MM.7，SPEC §12.14）：只有名称和数字。八宅各名、卦、组、山、支、煞和星的名称来自盘内数据（资料包自带，拼音加汉字），
   // 这里没有任何一句说明它们或方位、宫、运、年份的含义（P2）。八宅按方位排列，不分组；这里没有任何评语。

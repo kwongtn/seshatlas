@@ -443,6 +443,27 @@ export default {
     '印度歷的一日，以及星期幾，從哪裡起算：日出（需要出生地點），或公曆午夜。沒有地點時，從日出起算的星期不顯示；Seshatlas 從不用公曆日的星期來代替它。',
   'charts.set.vd.sunrise': '出生地的日出',
   'charts.set.vd.midnight': '午夜（公曆日）',
+  'charts.set.vdVargas': '分盤',
+  'charts.set.vdVargasHint':
+    '加一張表，列出把每個 Rashi 切成等分或區段（Navamsa 等）之後，各行星和上升點所在的 Rashi，名稱照目前資料包所寫。只有名稱和數字。上升點一列需要出生地點。關閉時，一切照舊，排盤與原來相同。',
+  'charts.set.vdVargaSet': '列出的分盤',
+  'charts.set.vdVargaSetHint':
+    '要列出哪些分盤。目前使用的資料包列出它有的分盤組；選中的那一組的來源顯示在這裡。',
+  'charts.set.vdVargaRules': '分盤規則',
+  'charts.set.vdVargaRulesHint':
+    '用哪一張規則表把每個 Rashi 切成幾部分。目前使用的資料包列出它有的規則表；選中的那一張的來源顯示在這裡。',
+  'charts.set.vdAshtakavarga': 'Ashtakavarga',
+  'charts.set.vdAshtakavargaHint':
+    '加一張表，列出各行星和上升點在每個 Rashi 中的點數，以及七曜相加。只有數字。需要出生地點。關閉時，一切照舊，排盤與原來相同。',
+  'charts.set.vdAshtakavargaTable': '點數表',
+  'charts.set.vdAshtakavargaTableHint':
+    '用哪一張宮位表來計點。目前使用的資料包列出它有的表；選中的那一張的來源顯示在這裡。',
+  'charts.set.vdRuleHeld': '成立的規則',
+  'charts.set.vdRuleHeldHint':
+    '資料包裡的規則所問的落點，凡是成立的，各列一行，按整星座計，並寫明資料包和來源。不成立的規則沒有這一行。關閉時，一切照舊，排盤與原來相同。',
+  'charts.set.vdRuleSet': '查詢的規則',
+  'charts.set.vdRuleSetHint':
+    '要查詢哪些規則。目前使用的資料包列出它有的規則組；選中的那一組的來源顯示在這裡。',
   'charts.set.fengShui': '風水',
   'charts.set.fsEnabled': '顯示風水',
   'charts.set.fsEnabledHint':
@@ -1025,6 +1046,33 @@ export default {
   'charts.vd.thursday': '星期四',
   'charts.vd.friday': '星期五',
   'charts.vd.saturday': '星期六',
+  'charts.vd.vargas': '分盤（Vargas）',
+  'charts.vd.vargasSet': '分盤組：{set}；規則：{rules}',
+  'charts.vd.vargasCaption': '在每個分盤中，各行星和上升點所在的 Rashi',
+  'charts.vd.varga': 'Varga',
+  'charts.vd.division': '分盤名稱',
+  'charts.vd.ascendant': '上升點',
+  'charts.vd.ashtakavarga': 'Ashtakavarga',
+  'charts.vd.tableLine': '資料包：{pack}；表：{id}',
+  'charts.vd.setLine': '資料包：{pack}；組：{id}',
+  'charts.vd.pointsCaption': '各行星和上升點在每個 Rashi 中的點數',
+  'charts.vd.sevenAdded': '七曜相加',
+  'charts.vd.ruleHeld': '成立的規則',
+  'charts.vd.searched': '已查規則：{rules}',
+  'charts.vd.notSearched': '未查規則：{rule}，{reference}。{why}',
+  'charts.vd.heldHouse':
+    '{graha}位於自{reference}起的第 {house} 宮，按星座計（資料包 {pack}，規則 {rule}，來源：{source}）',
+  'charts.vd.heldHouseAsOf':
+    '{graha}在 {at} 位於自{reference}起的第 {house} 宮，按星座計（資料包 {pack}，規則 {rule}，來源：{source}）',
+  'charts.vd.heldArc':
+    '規則所列的行星都在自{node}所在星座起的七個星座內，按整星座計（資料包 {pack}，規則 {rule}，來源：{source}）',
+  'charts.vd.ref.lagna': '上升點',
+  'charts.vd.ref.moon': '月亮',
+  'charts.vd.ref.venus': '金星',
+  'charts.vd.notInPack.vargas': '目前資料包沒有分盤表：請選擇含有分盤表的資料包，或關閉此項。',
+  'charts.vd.notInPack.ashtakavarga': '此資料包沒有 Ashtakavarga 表。',
+  'charts.vd.notInPack.rule_held': '此資料包沒有規則表。',
+  'charts.vd.notLoaded': '未列出：無法計算該時刻的行星位置。',
   'charts.fs.kua': '命卦',
   'charts.fs.flying': '飛星',
   'charts.fs.annual': '流年星',

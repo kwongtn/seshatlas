@@ -483,6 +483,27 @@ export default {
     'Where the Hindu day, and so the weekday, begins: at sunrise, which needs the birth place, or at civil midnight. Without a place, the weekday that begins at sunrise is not shown; Seshatlas never puts the civil weekday in its place.',
   'charts.set.vd.sunrise': 'Sunrise at the birth place',
   'charts.set.vd.midnight': 'Midnight (the calendar day)',
+  'charts.set.vdVargas': 'Divisional charts',
+  'charts.set.vdVargasHint':
+    'Adds a table of the rashi that each graha and the Ascendant fall in when each rashi is cut into equal parts or ranges (the Navamsa and the others), under the names of the pack in use. Names and numbers only. The Ascendant column needs the birth place. While it is off, nothing changes and the chart is as it was.',
+  'charts.set.vdVargaSet': 'Divisions shown',
+  'charts.set.vdVargaSetHint':
+    'Which divisions are listed. The pack in use lists the sets it holds; the source of the one you choose is shown here.',
+  'charts.set.vdVargaRules': 'Division rules',
+  'charts.set.vdVargaRulesHint':
+    'Which table of rules cuts each rashi into parts. The pack in use lists the tables it holds; the source of the one you choose is shown here.',
+  'charts.set.vdAshtakavarga': 'Ashtakavarga',
+  'charts.set.vdAshtakavargaHint':
+    'Adds a table of points in each rashi, for each graha and the Ascendant, and the seven added. Numbers only. It needs the birth place. While it is off, nothing changes and the chart is as it was.',
+  'charts.set.vdAshtakavargaTable': 'Points table',
+  'charts.set.vdAshtakavargaTableHint':
+    'Which table of houses counts a point. The pack in use lists the tables it holds; the source of the one you choose is shown here.',
+  'charts.set.vdRuleHeld': 'Rule held',
+  'charts.set.vdRuleHeldHint':
+    'Adds a line for each placement that a rule of the pack asks about and that holds, counted by whole signs, with the pack and the source. A rule that does not hold has no line. While it is off, nothing changes and the chart is as it was.',
+  'charts.set.vdRuleSet': 'Rules searched',
+  'charts.set.vdRuleSetHint':
+    'Which rules are searched. The pack in use lists the sets it holds; the source of the one you choose is shown here.',
   'charts.set.fengShui': 'Feng Shui',
   'charts.set.fsEnabled': 'Show Feng Shui',
   'charts.set.fsEnabledHint':
@@ -1131,6 +1152,36 @@ export default {
   'charts.vd.thursday': 'Thursday',
   'charts.vd.friday': 'Friday',
   'charts.vd.saturday': 'Saturday',
+  // The Vedic blocks (SPEC §12.13, MM.5b and MM.5d): names and numbers only. No sentence says what a division, a point, a count or a placement means (P2).
+  'charts.vd.vargas': 'Divisional charts (Vargas)',
+  'charts.vd.vargasSet': 'Set: {set}; rules: {rules}',
+  'charts.vd.vargasCaption':
+    'The rashi that each graha and the Ascendant fall in, for each division',
+  'charts.vd.varga': 'Varga',
+  'charts.vd.division': 'Division',
+  'charts.vd.ascendant': 'Ascendant',
+  'charts.vd.ashtakavarga': 'Ashtakavarga',
+  'charts.vd.tableLine': 'Pack: {pack}; table: {id}',
+  'charts.vd.setLine': 'Pack: {pack}; set: {id}',
+  'charts.vd.pointsCaption': 'Points in each rashi, for each graha and the Ascendant',
+  'charts.vd.sevenAdded': 'Seven added',
+  'charts.vd.ruleHeld': 'Rule held',
+  'charts.vd.searched': 'Searched: {rules}',
+  'charts.vd.notSearched': 'Not searched: rule {rule}, {reference}. {why}',
+  'charts.vd.heldHouse':
+    '{graha} is in house {house} from {reference}, counted by signs (pack {pack}, rule {rule}, source: {source})',
+  'charts.vd.heldHouseAsOf':
+    '{graha}, at {at}, is in house {house} from {reference}, counted by signs (pack {pack}, rule {rule}, source: {source})',
+  'charts.vd.heldArc':
+    'All the grahas of the rule lie in the seven signs counted from the sign of {node}, by whole signs (pack {pack}, rule {rule}, source: {source})',
+  'charts.vd.ref.lagna': 'the Ascendant',
+  'charts.vd.ref.moon': 'the Moon',
+  'charts.vd.ref.venus': 'Venus',
+  'charts.vd.notInPack.vargas':
+    'The active pack has no divisional-chart table: choose a pack that has one, or switch the block off.',
+  'charts.vd.notInPack.ashtakavarga': 'This pack has no Ashtakavarga table.',
+  'charts.vd.notInPack.rule_held': 'This pack has no rule table.',
+  'charts.vd.notLoaded': 'Not shown: the position at the as-of instant could not be computed.',
 
   // Feng Shui (MM.7, SPEC §12.14): names and numbers only. The names of a mansion, trigram, group, mountain, branch, killing and star come
   // from the payload (the pack's own, pinyin with the Chinese) and no sentence here says what any of them, or a direction, palace, period

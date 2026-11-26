@@ -116,6 +116,14 @@
   let vdYear = $state(v0.vedic.year_length ?? '');
   let vdDay = $state<'' | 'sunrise' | 'midnight'>(v0.vedic.day_begins ?? '');
   let vdSchool = $state(v0.vedic.school ?? '');
+  // The three blocks (MM.5b, MM.5d): off unless set; a choice counts only while its switch is on.
+  let vdVargas = $state(v0.vedic.vargas === true);
+  let vdVargaSet = $state(v0.vedic.varga_set ?? '');
+  let vdVargaRules = $state(v0.vedic.varga_rules ?? '');
+  let vdAv = $state(v0.vedic.ashtakavarga === true);
+  let vdAvTable = $state(v0.vedic.ashtakavarga_table ?? '');
+  let vdRuleHeld = $state(v0.vedic.rule_held === true);
+  let vdRuleSet = $state(v0.vedic.rule_set ?? '');
   // KP (SPEC §12.17): a switch (off until on) and the options that show only while it is on. The node is one of two fixed values and the
   // sub-sub lord a switch (on by default); the ayanamsa and the house system are fixed and are not options. Only the school comes from the pack in use.
   let kpOn = $state(v0.kp.enabled);
@@ -341,7 +349,16 @@
   }
   // The Vedic pack's rows (`data.dasha_systems`, `data.year_lengths`); a pack without them hides the choice.
   const vdRows = $derived(
-    vedicData?.data as { dasha_systems?: MmRow[]; year_lengths?: MmRow[] } | undefined,
+    vedicData?.data as
+      | {
+          dasha_systems?: MmRow[];
+          year_lengths?: MmRow[];
+          varga_sets?: MmRow[];
+          varga_tables?: MmRow[];
+          ashtakavarga_tables?: MmRow[];
+          rule_sets?: MmRow[];
+        }
+      | undefined,
   );
   const byJdn = (r: MmRow) => String(r.jdn ?? r.id);
   const byId = (r: MmRow) => r.id;
@@ -466,6 +483,20 @@
         year_length: vdYear || null,
         day_begins: vdDay || null,
         school: vdSchool || null,
+        // A block's keys are sent while its switch is on, or was on when the form opened (null clears them); a block never turned on sends nothing.
+        ...((vdVargas || v0.vedic.vargas === true) && {
+          vargas: vdVargas || null,
+          varga_set: vdVargas ? vdVargaSet || null : null,
+          varga_rules: vdVargas ? vdVargaRules || null : null,
+        }),
+        ...((vdAv || v0.vedic.ashtakavarga === true) && {
+          ashtakavarga: vdAv || null,
+          ashtakavarga_table: vdAv ? vdAvTable || null : null,
+        }),
+        ...((vdRuleHeld || v0.vedic.rule_held === true) && {
+          rule_held: vdRuleHeld || null,
+          rule_set: vdRuleHeld ? vdRuleSet || null : null,
+        }),
       },
       numerology: {
         enabled: numOn,
@@ -1055,6 +1086,43 @@
           ...(['sunrise', 'midnight'] as const).map((v) => mark(v, t(`charts.set.vd.${v}`), 'sunrise')),
         ]}
       />
+      <Switch label={t('charts.set.vdVargas')} hint={t('charts.set.vdVargasHint')} bind:checked={vdVargas} />
+      {#if vdVargas}
+        {#if vdRows?.varga_sets}
+          <Select
+            label={t('charts.set.vdVargaSet')}
+            hint={rowHint(vdRows.varga_sets, vdVargaSet, 'charts.set.vdVargaSetHint', byId)}
+            bind:value={vdVargaSet}
+            options={packRows(vdRows.varga_sets, vdVargaSet)}
+          />
+        {/if}
+        {#if vdRows?.varga_tables}
+          <Select
+            label={t('charts.set.vdVargaRules')}
+            hint={rowHint(vdRows.varga_tables, vdVargaRules, 'charts.set.vdVargaRulesHint', byId)}
+            bind:value={vdVargaRules}
+            options={packRows(vdRows.varga_tables, vdVargaRules)}
+          />
+        {/if}
+      {/if}
+      <Switch label={t('charts.set.vdAshtakavarga')} hint={t('charts.set.vdAshtakavargaHint')} bind:checked={vdAv} />
+      {#if vdAv && vdRows?.ashtakavarga_tables}
+        <Select
+          label={t('charts.set.vdAshtakavargaTable')}
+          hint={rowHint(vdRows.ashtakavarga_tables, vdAvTable, 'charts.set.vdAshtakavargaTableHint', byId)}
+          bind:value={vdAvTable}
+          options={packRows(vdRows.ashtakavarga_tables, vdAvTable)}
+        />
+      {/if}
+      <Switch label={t('charts.set.vdRuleHeld')} hint={t('charts.set.vdRuleHeldHint')} bind:checked={vdRuleHeld} />
+      {#if vdRuleHeld && vdRows?.rule_sets}
+        <Select
+          label={t('charts.set.vdRuleSet')}
+          hint={rowHint(vdRows.rule_sets, vdRuleSet, 'charts.set.vdRuleSetHint', byId)}
+          bind:value={vdRuleSet}
+          options={packRows(vdRows.rule_sets, vdRuleSet)}
+        />
+      {/if}
     {/if}
   </fieldset>
 

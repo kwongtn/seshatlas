@@ -302,7 +302,7 @@ export default {
   'composer.varValueHint': '模块中用到它的地方都会使用此值，并随模板一起保存。',
   'composer.varBirth': '（需要问卜者的出生资料）',
   'composer.varReason':
-    '已略去：{reason, select, birth_missing {没有记录问卜者的出生资料。} birth_time_unknown {问卜者的出生时间未知。} gender_missing {没有记录问卜者的性别。} gender_unsupported {排盘设置没有说明问卜者的性别按哪一种盘计算。} longitude_missing {真太阳时需要出生地的经度。} date_out_of_range {这个日期无法排盘。} orb_invalid {排盘设置里有相位容许度超出范围。} latitude_missing {不知道出生地的纬度。} school_unknown {排盘设置里的流派不在当前使用的排盘资料包中。} option_invalid {排盘设置里有一个选项无效。} ephemeris_unavailable {排盘设置需要瑞士星历，而它没有运行。} chart_data_invalid {当前使用的排盘资料包无效。} no_querent_entity {这次占卜没有以人物或事物作为问卜者。} block_off {这一块在“设置”→“排盘”→“西方星盘”里是关闭的。} redaction_profile {当前的脱敏方案隐藏了出生资料。} other {这张盘不可用。}}',
+    '已略去：{reason, select, birth_missing {没有记录问卜者的出生资料。} birth_time_unknown {问卜者的出生时间未知。} gender_missing {没有记录问卜者的性别。} gender_unsupported {排盘设置没有说明问卜者的性别按哪一种盘计算。} longitude_missing {真太阳时需要出生地的经度。} date_out_of_range {这个日期无法排盘。} orb_invalid {排盘设置里有相位容许度超出范围。} latitude_missing {不知道出生地的纬度。} school_unknown {排盘设置里的流派不在当前使用的排盘资料包中。} option_invalid {排盘设置里有一个选项无效。} ephemeris_unavailable {排盘设置需要瑞士星历，而它没有运行。} chart_data_invalid {当前使用的排盘资料包无效。} no_querent_entity {这次占卜没有以人物或事物作为问卜者。} block_off {这一块在“设置”→“排盘”→“西方星盘”里是关闭的。} block_off_vedic {这一块在“设置”→“排盘”→“吠陀占星”里是关闭的。} redaction_profile {当前的脱敏方案隐藏了出生资料。} other {这张盘不可用。}}',
   'composer.varDesc.ziwei.natal': '紫微斗数命盘：命主、身主、五行局和以表格列出的十二宫。',
   'composer.varDesc.ziwei.decadal': '占卜当天所在的大限。',
   'composer.varDesc.ziwei.yearly': '流年及小限。',
@@ -364,6 +364,12 @@ export default {
     'Dasha：体系、一年的长度、出生时的余额、第 1、2 层的周期，以及“推算至”那一天正在运行的周期。',
   'composer.varDesc.vedic.panchang':
     '出生时刻的 Panchang：Tithi、Paksha、Nakshatra、Pada、Yoga、Karana 和星期，然后是日出、日落、Hora、Choghadiya 和一日的各段。',
+  'composer.varDesc.vedic.vargas':
+    '分盘：所选分盘组的每个分盘中，各行星和上升点所在的 Rashi，并写明用的分盘组和规则。',
+  'composer.varDesc.vedic.ashtakavarga':
+    '各行星和上升点在每个 Rashi 中的点数，以及七曜相加，并写明用的表。',
+  'composer.varDesc.vedic.rule_held':
+    '资料包里的规则所问、且成立的落点，按整星座计，并写明查过的规则、资料包和来源。',
   'composer.varDesc.vedic.footer': '说明这张盘是计算结果、不是解读的那一行。',
   'composer.varDesc.feng_shui.kua':
     '出生年份和性别的命卦数、它的卦和组，以及按方位排列的八宅；或它没有列出的原因。',

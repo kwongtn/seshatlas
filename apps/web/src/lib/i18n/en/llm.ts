@@ -331,7 +331,7 @@ export default {
   'composer.varValueHint': 'Used wherever the blocks use it. Saved with the template.',
   'composer.varBirth': '(needs the querent’s birth data)',
   'composer.varReason':
-    'Left out: {reason, select, birth_missing {no birth data is recorded for the querent.} birth_time_unknown {the querent’s birth time is not known.} gender_missing {the querent’s gender is not recorded.} gender_unsupported {the chart settings do not say which chart to use for the querent’s gender.} longitude_missing {true solar time needs the longitude of the birth place.} date_out_of_range {the date cannot be charted.} orb_invalid {an aspect orb in the chart settings is out of range.} latitude_missing {the latitude of the birth place is not known.} school_unknown {the school in the chart settings is not in the chart-data pack in use.} option_invalid {a chart option in the settings is not valid.} ephemeris_unavailable {the chart settings need the Swiss Ephemeris, which is not running.} chart_data_invalid {the chart-data pack in use is not valid.} no_querent_entity {the reading has no person or thing as querent.} block_off {this block is switched off in Settings, Charts, Western chart.} redaction_profile {the redaction profile hides birth data.} other {the chart is not available.}}',
+    'Left out: {reason, select, birth_missing {no birth data is recorded for the querent.} birth_time_unknown {the querent’s birth time is not known.} gender_missing {the querent’s gender is not recorded.} gender_unsupported {the chart settings do not say which chart to use for the querent’s gender.} longitude_missing {true solar time needs the longitude of the birth place.} date_out_of_range {the date cannot be charted.} orb_invalid {an aspect orb in the chart settings is out of range.} latitude_missing {the latitude of the birth place is not known.} school_unknown {the school in the chart settings is not in the chart-data pack in use.} option_invalid {a chart option in the settings is not valid.} ephemeris_unavailable {the chart settings need the Swiss Ephemeris, which is not running.} chart_data_invalid {the chart-data pack in use is not valid.} no_querent_entity {the reading has no person or thing as querent.} block_off {this block is switched off in Settings, Charts, Western chart.} block_off_vedic {this block is switched off in Settings, Charts, Vedic.} redaction_profile {the redaction profile hides birth data.} other {the chart is not available.}}',
   'composer.varDesc.ziwei.natal':
     'The 紫微斗数 natal chart: 命主, 身主, 五行局 and the twelve palaces as a table.',
   'composer.varDesc.ziwei.decadal': 'The 大限 (decadal period) read at the reading’s date.',
@@ -411,6 +411,12 @@ export default {
     'The dasha: the system, the year length, the balance at birth, the periods of levels 1 and 2 and the periods running at the read-as-of date.',
   'composer.varDesc.vedic.panchang':
     'The panchang of the moment of birth: tithi, paksha, nakshatra, pada, yoga, karana and weekday, then sunrise, sunset, hora, choghadiya and the parts of the day.',
+  'composer.varDesc.vedic.vargas':
+    'The divisional charts: the rashi of each graha and the Ascendant in each division of the set, with the set and the rules used.',
+  'composer.varDesc.vedic.ashtakavarga':
+    'The points in each rashi for each graha and the Ascendant, and the seven added, with the table used.',
+  'composer.varDesc.vedic.rule_held':
+    'The placements that a rule of the pack asks about and that hold, counted by whole signs, with the rules searched, the pack and the source.',
   'composer.varDesc.vedic.footer':
     'The line that says the chart is a calculation, not an interpretation.',
   'composer.varDesc.feng_shui.kua':

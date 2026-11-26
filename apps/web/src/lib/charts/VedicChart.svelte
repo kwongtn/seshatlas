@@ -7,7 +7,11 @@
   // Nothing here says what a placement, a dignity, a period or a slot means, and no name carries a label of its own (P2). A part that
   // is not shown says why in a plain sentence and is never replaced by a reading without the place. No glossary, no (i) button, no
   // picture and no print view: the tables are the record, and copy as text stays.
-  import type { VedicLabels, VedicPayload, VedicPeriod } from '@seshatlas/core';
+  // After the panchang come the blocks of the payload (SPEC §12.13, MM.5b and MM.5d), each there only while its option is on: the divisional
+  // charts (the rashi of each graha and of the Ascendant in each division, every value in a cell of its own), the Ashtakavarga points and the
+  // seven added (numbers), and the rule-held lines (a plain sentence for each placement that holds, with the pack and the source; a rule that
+  // does not hold has no line and nothing is counted). No name of the tradition's patterns is stored or shown anywhere.
+  import type { VedicLabels, VedicPayload, VedicPeriod, VedicRuleHeld } from '@seshatlas/core';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
   import { chartT } from './language.js';
@@ -182,6 +186,39 @@
       .map(([k, v]) => `${k} ${v}`)
       .join(', '),
   );
+
+  const vargas = $derived(payload.vargas);
+  const av = $derived(payload.ashtakavarga);
+  const held = $derived(payload.rule_held);
+  const packName = $derived(pack.pack ?? t('charts.we.packBuiltIn'));
+  /** The twelve rashi keys in the order of the zodiac, which is the order of the twelve counts. */
+  const rashiIds = $derived(Object.keys(L.rashi ?? {}));
+  const rashiOf = (i: number) => (rashiIds[i] === undefined ? String(i + 1) : rashi(rashiIds[i]));
+  const divisionName = (n: number) => own(L.vargas, String(n)) ?? `D${n}`;
+  /** One plain sentence for a block, or a column of it, that is not shown. */
+  const blockWhy = (block: 'vargas' | 'ashtakavarga' | 'rule_held', reason: string) =>
+    reason === 'not_in_pack'
+      ? t(`charts.vd.notInPack.${block}`)
+      : reason === 'ephemeris_not_loaded'
+        ? t('charts.vd.notLoaded')
+        : t('charts.vd.part', { reason });
+  /** The one link that adds the place is the Ascendant's: a block offers it only when the Ascendant did not. */
+  const placeLink = $derived(
+    birthHref !== undefined && !(lagna.status !== 'ok' && lagna.reason === 'location_required'),
+  );
+  const reference = (id: string) => word(`charts.vd.ref.${id}`, cap(id));
+  const heldLine = (h: Extract<VedicRuleHeld, { status: 'ok' }>['held'][number]) => {
+    const common = { pack: packName, rule: h.rule, source: own(L.rule_held, h.rule) ?? '-' };
+    return h.kind === 'all-in-arc'
+      ? t('charts.vd.heldArc', { ...common, node: graha(h.arc) })
+      : t(h.as_of === undefined ? 'charts.vd.heldHouse' : 'charts.vd.heldHouseAsOf', {
+          ...common,
+          graha: graha(h.subject),
+          house: String(h.house),
+          reference: reference(h.reference),
+          at: h.as_of ?? '',
+        });
+  };
 </script>
 
 {#snippet kv(title: string, key: string, rows: readonly Row[])}
@@ -221,6 +258,13 @@
 
 {#snippet whyNot(reason: string)}
   <p class="note">{t('charts.vd.part', { reason })}</p>
+{/snippet}
+
+{#snippet blockNote(block: 'vargas' | 'ashtakavarga' | 'rule_held', reason: string)}
+  <p class="note">{blockWhy(block, reason)}</p>
+  {#if reason === 'location_required' && placeLink}
+    <p class="note"><a href={birthHref}>{t('charts.fix.vd.place')}</a></p>
+  {/if}
 {/snippet}
 
 <div class="vd">
@@ -365,6 +409,119 @@
     {/if}
   </div>
 
+  {#if vargas}
+    <div data-section="vargas">
+      <h4 id="vd-{uid}-vargas">{t('charts.vd.vargas')}</h4>
+      {#if vargas.status !== 'ok'}
+        {@render blockNote('vargas', vargas.reason)}
+      {:else}
+        <p class="note">{t('charts.vd.vargasSet', { set: cap(vargas.set), rules: vargas.rules })}</p>
+        <ScrollRegion label={t('charts.vd.vargas')} hint={t('charts.scroll')}>
+          <table class="calc">
+            <caption class="visually-hidden">{t('charts.vd.vargasCaption')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('charts.vd.varga')}</th>
+                <th scope="col">{t('charts.vd.division')}</th>
+                <th scope="col">{t('charts.vd.ascendant')}</th>
+                {#each payload.grahas as g (g.body)}
+                  <th scope="col">{graha(g.body)}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each vargas.rows as r (r.varga)}
+                <tr>
+                  <th scope="row">D{r.varga}</th>
+                  <td>{divisionName(r.varga)}</td>
+                  <td>{r.lagna === null ? '-' : rashi(r.lagna)}</td>
+                  {#each payload.grahas as g (g.body)}
+                    <td>{rashi(r.grahas[g.body])}</td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </ScrollRegion>
+        {#if vargas.lagna.status !== 'ok'}
+          <p class="note">{t('charts.vd.ascendant')}: {blockWhy('vargas', vargas.lagna.reason)}</p>
+          {#if vargas.lagna.reason === 'location_required' && placeLink}
+            <p class="note"><a href={birthHref}>{t('charts.fix.vd.place')}</a></p>
+          {/if}
+        {/if}
+      {/if}
+    </div>
+  {/if}
+
+  {#if av}
+    <div data-section="ashtakavarga">
+      <h4 id="vd-{uid}-ashtakavarga">{t('charts.vd.ashtakavarga')}</h4>
+      {#if av.status !== 'ok'}
+        {@render blockNote('ashtakavarga', av.reason)}
+      {:else}
+        <p class="note">{t('charts.vd.tableLine', { pack: packName, id: av.table })}</p>
+        <ScrollRegion label={t('charts.vd.ashtakavarga')} hint={t('charts.scroll')}>
+          <table class="calc">
+            <caption class="visually-hidden">{t('charts.vd.pointsCaption')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('charts.vd.rashi')}</th>
+                {#each av.bav as b (b.target)}
+                  <th scope="col">{graha(b.target)}</th>
+                {/each}
+                <th scope="col">{t('charts.vd.ascendant')}</th>
+                <th scope="col">{t('charts.vd.sevenAdded')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each av.sav as total, i (i)}
+                <tr>
+                  <th scope="row">{rashiOf(i)}</th>
+                  {#each av.bav as b (b.target)}
+                    <td>{b.points[i]}</td>
+                  {/each}
+                  <td>{av.lagna.points[i]}</td>
+                  <td>{total}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </ScrollRegion>
+      {/if}
+    </div>
+  {/if}
+
+  {#if held}
+    <div data-section="rule-held">
+      <h4 id="vd-{uid}-rule-held">{t('charts.vd.ruleHeld')}</h4>
+      {#if held.status !== 'ok'}
+        {@render blockNote('rule_held', held.reason)}
+      {:else}
+        <p class="note">{t('charts.vd.setLine', { pack: packName, id: held.set })}</p>
+        <p class="note">{t('charts.vd.searched', { rules: held.searched.join(', ') })}</p>
+        {#if held.held.length > 0}
+          <ul class="lines">
+            {#each held.held as h, i (i)}
+              <li>{heldLine(h)}</li>
+            {/each}
+          </ul>
+        {/if}
+        {#each held.not_searched as n, i (i)}
+          <p class="note">
+            {t('charts.vd.notSearched', {
+              rule: n.rule,
+              reference: reference(n.reference),
+              why: blockWhy('rule_held', n.reason),
+            })}
+          </p>
+          {#if n.reason === 'location_required' && placeLink}
+            <p class="note"><a href={birthHref}>{t('charts.fix.vd.place')}</a></p>
+          {/if}
+        {/each}
+      {/if}
+    </div>
+  {/if}
+
   <p class="note">
     {t('charts.zw.pack')}: {pack.pack ?? t('charts.we.packBuiltIn')};
     {t('charts.zw.school')}: {schoolLabel?.(pack.pack, pack.school) ?? pack.school};
@@ -406,6 +563,10 @@
     align-items: center;
     color: var(--c-accent);
     font-size: var(--fs-sm);
+  }
+  .lines {
+    margin: var(--sp-1) 0 0;
+    padding-inline-start: var(--sp-4);
   }
   .note {
     margin: var(--sp-1) 0 0;

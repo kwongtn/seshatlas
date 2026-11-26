@@ -223,6 +223,12 @@
       .filter((k) => settings.current?.charts?.western?.[k] === true)
       .map((k) => `western.${k}`),
   );
+  // The three Vedic blocks (MM.5b, MM.5d) likewise: their variables exist only while the block's option is on.
+  const vedicBlocks = $derived(
+    (['vargas', 'ashtakavarga', 'rule_held'] as const)
+      .filter((k) => settings.current?.charts?.vedic?.[k] === true)
+      .map((k) => `vedic.${k}`),
+  );
   void settings.load().catch(() => {});
   const CHART_VARIABLES = $derived(
     new Set([
@@ -244,6 +250,7 @@
       ...(enabledChartIds(settings.current?.charts).includes('gematria') ? GEMATRIA_VARIABLES : []),
       ...(enabledChartIds(settings.current?.charts).includes('kp') ? KP_VARIABLES : []),
       ...westernBlocks,
+      ...(enabledChartIds(settings.current?.charts).includes('vedic') ? vedicBlocks : []),
     ]),
   );
   const unknown = $derived(rows.filter((r) => r.missing).length);
@@ -523,7 +530,7 @@
                 {#if CHART_VARIABLES.has(r.name)}
                   <span class="meta desc">{t(`composer.varDesc.${r.name}` as MessageKey)}{r.name.endsWith('.footer') || SELF_DESCRIBED.test(r.name) ? '' : ` ${t('composer.varBirth')}`}</span>
                 {/if}
-                {#if r.missing && r.reason}<span class="meta desc" role="note">{t('composer.varReason', { reason: r.reason })}</span>{/if}
+                {#if r.missing && r.reason}<span class="meta desc" role="note">{t('composer.varReason', { reason: r.reason === 'block_off' && r.name.startsWith('vedic.') ? 'block_off_vedic' : r.reason })}</span>{/if}
                 {#if definable(r)}
                   <TextInput
                     label={t('composer.varValue', { name: r.name })}
