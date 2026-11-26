@@ -1,0 +1,21 @@
+# Hand-maintained pack data (not generated). Names, numbers and conventions only: the arithmetic (sidereal longitudes, nakshatra and pada, the dasha periods, tithi, yoga, karana, the day divisions) is code; meanings are not stored.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: vedic-default
+version: 1.0.0
+name: { en: "Vedic (Jyotish): rashi, nakshatras, dignities, dasha and panchang tables" }
+description: { en: "The twelve rashi, the 27 nakshatras, the dignity of a graha in a sign (as a name), the Vimshottari and Yogini dasha tables, four lengths of a year, and the panchang tables (tithi, yoga, karana, weekday, hora, Rahu Kaal, Gulika, Yamaganda, choghadiya), written out as data with named conventions. Names and numbers only; nothing is interpreted." }
+publisher: builtin
+license: # owner decision 2026-11-26 (questions 1 and 2, answer a): the figures ship as facts, each table with its source note; see ATTRIBUTION.md
+  spdx: "CC0-1.0"
+  note: "Names, numbers and the arithmetic of the tables only. The classical figures (dignity degrees, dasha years, the order of the lords) are facts that two or more independent works give; no sentence of any translation is copied. Each table cites its own sources. See ATTRIBUTION.md."
+adapter: vedic
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./rashi.yaml
+  - ./nakshatras.yaml
+  - ./dignities.yaml
+  - ./dasha.yaml
+  - ./year-lengths.yaml
+  - ./panchang.yaml

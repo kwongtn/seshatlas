@@ -1,0 +1,73 @@
+# panchang.yaml: the names and the day-division tables of the panchang. Every angle and time rule is arithmetic in the code (tithi = 12 degrees of the Moon's elongation from the Sun, yoga = 13 degrees 20 minutes of the sum of the
+# sidereal longitudes of the Sun and the Moon, karana = half a tithi, hora = a twelfth of the day or of the night, the eight parts of the day); the pack holds the NAMES and the ORDERS.
+# Names are shown as names only (a tradition's own word, no added sentence). Weekday lists run from Sunday (0) to Saturday (6). Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-panchang/v1
+tables:
+  tithi:
+    name: { en: "The thirty tithi" }
+    source: "A tithi is the time the Moon takes to increase its distance from the Sun by 12 degrees; the first fifteen are the bright half (shukla), the last fifteen the dark half (krishna): Sewell and Dikshit, The Indian Calendar (1896, public domain), sections on the tithi and the paksha, read 2026-11-26. Names of the fifteen: the same book (OCR, legible for all but a few) and panchangJS (MPL-2.0); the fifteenth is purnima in the bright half and amavasya in the dark half."
+    parts: 30
+    pakshas: [shukla, krishna]
+    names: [pratipada, dvitiya, tritiya, chaturthi, panchami, shashthi, saptami, ashtami, navami, dashami, ekadashi, dvadashi, trayodashi, chaturdashi]
+    last: { shukla: purnima, krishna: amavasya }
+  yoga:
+    name: { en: "The 27 yoga" }
+    source: "The 27 names and the width of 13 degrees 20 minutes (the 27th part of a circle) of the sum of the sidereal longitudes of the Sun and the Moon: Burgess, Translation of the Surya-Siddhanta (1860, public domain; the 1935 Calcutta reprint), note on the yogas, which lists the 27 names by number (the OCR of number 9 is not legible); Sewell and Dikshit (1896, public domain) for the width; panchangJS (MPL-2.0) for the spelling of number 9, Shula. The spellings are the common Latin letters (Burgess writes Variyas, Cobhana, Dhrti)."
+    parts: 27
+    names: [vishkambha, priti, ayushman, saubhagya, shobhana, atiganda, sukarman, dhriti, shula, ganda, vriddhi, dhruva, vyaghata, harshana, vajra, siddhi, vyatipata, variyan, parigha, shiva, siddha, sadhya, shubha, shukla, brahma, indra, vaidhriti]
+  karana-western-india:
+    name: { en: "Karana, the fixed four as in present practice" }
+    source: "Sixty karana a lunar month, each half a tithi (6 degrees): Sewell and Dikshit (1896) article 40. Seven movable karana in a ring from the second karana (each eight times, karana 2 to 57) and four fixed ones: Kimstughna 1, Shakuni 58, Chatushpada 59, Naga 60. That order is the main text of Sewell and Dikshit ('the present practice of Western India'), the table of panchangJS (MPL-2.0) and Wikipedia (a pointer)."
+    parts: 60
+    movable: [bava, balava, kaulava, taitila, gara, vanij, vishti]
+    fixed:
+      - { at: 1, id: kimstughna }
+      - { at: 58, id: shakuni }
+      - { at: 59, id: chatushpada }
+      - { at: 60, id: naga }
+  karana-surya-siddhanta:
+    name: { en: "Karana, the fixed four as the Surya Siddhanta gives them" }
+    source: "The same, with the third and fourth fixed karana the other way round: Shakuni 58, Naga 59, Chatushpada 60, Kimstughna 1. Burgess, Translation of the Surya-Siddhanta (1860, public domain), chapter II verse 67 ('shakuni, naga, chatushpada the third, and kinstughna' counted from the latter half of the fourteenth day of the dark half) and his table of the eleven karanas (Chatushpada 60th; the OCR of Naga's number reads '50th'); Sewell and Dikshit (1896) footnote 1 to article 40 states the same difference."
+    parts: 60
+    movable: [bava, balava, kaulava, taitila, gara, vanij, vishti]
+    fixed:
+      - { at: 1, id: kimstughna }
+      - { at: 58, id: shakuni }
+      - { at: 59, id: naga }
+      - { at: 60, id: chatushpada }
+  vara:
+    name: { en: "The seven vara (weekdays)" }
+    source: "The day of the Sun is the first, then the Moon, Mars, Mercury, Jupiter, Venus, Saturn: Sewell and Dikshit (1896), article on the vara; 'the Hindu week-day begins at sunrise' (the same book). The Sanskrit names are the first of each list in that book."
+    days:
+      - { id: sunday, lord: sun, latin: Ravi }
+      - { id: monday, lord: moon, latin: Soma }
+      - { id: tuesday, lord: mars, latin: Mangala }
+      - { id: wednesday, lord: mercury, latin: Budha }
+      - { id: thursday, lord: jupiter, latin: Guru }
+      - { id: friday, lord: venus, latin: Shukra }
+      - { id: saturday, lord: saturn, latin: Shani }
+  hora:
+    name: { en: "Hora: the 24 planetary hours" }
+    source: "Burgess, Translation of the Surya-Siddhanta (1860, public domain), chapter XII verses 78 and 79: the regent of the day is found by counting down from Saturn, and 'the regents of the hours (hora), also, occur in downward order from Saturn'. The order downward from Saturn is Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon. The first hora of a day belongs to the lord of the day; each next hora to the next in the cycle. The day's twelve horas share the time from sunrise to sunset equally, the night's twelve the time from sunset to the next sunrise (PyJHora, AGPL-3.0, const.py comment)."
+    cycle: [saturn, jupiter, mars, sun, venus, mercury, moon]
+    per_day: 12
+    per_night: 12
+  day-parts:
+    name: { en: "The eight parts of the day: Rahu Kaal, Gulika, Yamaganda" }
+    source: "Sunrise to sunset in eight equal parts numbered from 1; the part of each of the three by weekday. Rahu Kaal 8, 2, 7, 5, 6, 4, 3: PyJHora (AGPL-3.0) and hindutone.com (summary only). Gulika 7, 6, 5, 4, 3, 2, 1: PyJHora, hindutone.com and tempora.ltd (summary only). Yamaganda 5, 4, 3, 2, 1, 7, 6: PyJHora and hindutone.com; tempora.ltd gives 4, 5, 3, 1, 2, 7, 6, which differs on four weekdays and is not shipped. No primary text found. Gulika and Yamaganda equal the parts of Saturn and Jupiter in weekday order (a check, not a source). Full note: ATTRIBUTION.md."
+    parts: 8
+    rows:
+      - { id: rahu-kaal, latin: Rahu Kaal, part: [8, 2, 7, 5, 6, 4, 3] }
+      - { id: gulika, latin: Gulika, part: [7, 6, 5, 4, 3, 2, 1] }
+      - { id: yamaganda, latin: Yamaganda, part: [5, 4, 3, 2, 1, 7, 6] }
+  choghadiya:
+    name: { en: "Choghadiya: eight slots of the day and eight of the night" }
+    source: "Day (sunrise to sunset) and night (sunset to the next sunrise) each in eight equal slots; slot i (0 to 7) of a weekday is the name at (opener + i) modulo 7 of the cycle; the cycles and openers are in this table. PyJHora (AGPL-3.0, const.py) gives all 14 rows of eight; hindutone.com (summary only) agrees on every opener; a search summary of another site (not fetched) disagreed on two night rows (not confirmed). No primary text found. Names only: the labels that web pages add are not stored. Full note: ATTRIBUTION.md."
+    slots: 8
+    day:
+      cycle: [udveg, chal, labh, amrit, kaal, shubh, rog]
+      opener: [0, 3, 6, 2, 5, 1, 4]
+    night:
+      cycle: [shubh, amrit, chal, rog, kaal, labh, udveg]
+      opener: [0, 2, 4, 6, 1, 3, 5]
+    latin: { udveg: Udveg, chal: Chal, labh: Labh, amrit: Amrit, kaal: Kaal, shubh: Shubh, rog: Rog }

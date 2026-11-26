@@ -1,0 +1,21 @@
+# year-lengths.yaml: the length of a year, in days, that turns the years of a dasha into days (a dasha year is "a number of years"; how long a year is, is a convention).
+# One row is chosen by the option `year_length` (the row marked `default: true` is used otherwise). `days` is a number from 300 to 400. Names are shown as names only.
+# Format: docs/CHART-DATA-PACKS.md. A personal row belongs in your own method pack with `adapter: vedic`.
+year_lengths:
+  - id: sidereal
+    default: true
+    days: 365.256364
+    names: { en: "Sidereal year (365.256364 days)" }
+    source: "The sidereal year, the Earth's return to the same place among the stars: 365.256363004 days at J2000 (Wikipedia 'Year', a pointer, read 2026-11-26); PyJHora (AGPL-3.0) uses the constant 365.256364 and its fixture of a printed-book exercise fits it to 0.0001 day, jyotishganit (MIT) 365.25636 and dashaflow (MIT) 365.2563. No source read says which is the common convention (mm-5a-status.md 3.3)."
+  - id: julian
+    days: 365.25
+    names: { en: "Julian year (365.25 days)" }
+    source: "365.25 days: the Julian year (arithmetic), given as the length of the Vimshottari year in the Wikipedia article on dasha (a pointer) and used in the code of jyotishyamitra (MIT), read 2026-11-26."
+  - id: tropical
+    days: 365.2422
+    names: { en: "Tropical year (365.2422 days)" }
+    source: "The tropical year, 365.2422 days (the value the Western pack uses; Wikipedia 'Year' gives 365.2421875). PyJHora offers a tropical year measured from the Sun's returns as its own default; this row is the mean value, not a per-date value."
+  - id: savana
+    days: 360
+    names: { en: "Savana year (360 days)" }
+    source: "360 days, twelve months of 30 days: Wikipedia 'Dasha (astrology)' (a pointer), citing V. B. Rele, and PyJHora's constant `savana_year`, read 2026-11-26."

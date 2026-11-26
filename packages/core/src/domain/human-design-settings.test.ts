@@ -36,14 +36,16 @@ describe('enabledChartIds with the Human Design group', () => {
     expect(enabledChartIds({ hebrew: { enabled: true } })).not.toContain('human-design');
     expect(enabledChartIds({ human_design: { enabled: true } })).not.toContain('hebrew');
   });
-  it('lists it last, after Mesoamerican and Hebrew, in CHART_PROVIDER_IDS order', () => {
+  it('lists it after Mesoamerican and Hebrew (and before Vedic), in CHART_PROVIDER_IDS order', () => {
     const all = enabledChartIds({
       human_design: { enabled: true },
       hebrew: { enabled: true },
       mesoamerican: { enabled: true },
     });
-    expect(all).toEqual([...CHART_PROVIDER_IDS]);
-    expect(CHART_PROVIDER_IDS.at(-1)).toBe('human-design');
+    expect(all).toEqual(CHART_PROVIDER_IDS.filter((id) => id !== 'vedic'));
+    expect(CHART_PROVIDER_IDS.indexOf('human-design')).toBeLessThan(
+      CHART_PROVIDER_IDS.indexOf('vedic'),
+    );
   });
 });
 
@@ -84,7 +86,7 @@ describe('the Human Design settings group', () => {
       expect(ok({ school: id }), id).toBe(false);
   });
   it('is listed by explicitChartKeys from the one constant list of groups, in order', () => {
-    expect(CHART_SETTING_GROUPS.at(-1)).toBe('human_design');
+    expect(CHART_SETTING_GROUPS).toContain('human_design');
     expect(explicitChartKeys({ human_design: { enabled: null, node: null } })).toEqual([]);
     expect(
       explicitChartKeys({

@@ -179,3 +179,25 @@ rights in the Human Design System.**
 Not used: jdempcy/hdkit (its table has conversion errors, so it is not read for any number), any text, title, picture or terms of Jovian Archive or of any book of the
 tradition, and any commercial astrology API, SDK or site. The marks and claimed works of the rights holder ("Rave", "bodygraph" and "incarnation" among them) are not used in
 a key, an id or a string.
+
+## Vedic data sources of the built-in pack `vedic-default` (MM.5a, 2026-11-26)
+
+Not libraries: no code or text of these works ships. The pack `packages/packs/methods/vedic-default/` (licence `CC0-1.0`, hand-written) holds **names and numbers only**, each
+table cited in its `source` note, and `ATTRIBUTION.md` beside it lists the same works and the full text of the four notes that the 600-character cap shortens. The evidence
+step is `docs/handoffs/mm-5a-status.md` (sections 3, 6 and 13). The licence column is a plain-language reading, not legal advice.
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| Brihat Parashara Hora Shastra, English: R. Santhanam, Ranjan Publications, 1984, vol. I; and an English text of an unnamed translator (Internet Archive item ParasharaHoraSastra) | the dignity degrees (chapter 3 verses 49 to 54), the Vimshottari order and years (chapter 46 verses 12 to 16), the order and names of the rashi | in copyright (Santhanam); rights unknown (the other); **no sentence copied** | figures read as facts |
+| Burgess, Translation of the Surya-Siddhanta (1860; Calcutta University reprint, 1935) | the yoga names, the karana order of chapter II verse 67, the hora order (chapter XII verses 78 and 79) | public domain by age | names and orders |
+| Sewell and Dikshit, The Indian Calendar (1896) | the tithi and paksha, the width of a nakshatra, the vara, the karana text and its footnote, the Hindu day beginning at sunrise | public domain by age | names and numbers |
+| Swiss Ephemeris (`sweph` 2.10.3-8), its documentation and its bundled data files | the ayanamsa values and the computed fixtures of the tests, not the pack | AGPL option (`docs/LICENSING.md`) | nothing |
+| PyJHora | tables and orders compared as text (dignity ranges, dasha, Yogini, hora, day parts, choghadiya); regression values of its test file as cross-checks | AGPL-3.0; nothing copied | numbers and names |
+| dashaflow, jyotishganit, jyotishyamitra | tables compared as text; dashaflow's dignity ranges differ and are not used | MIT; nothing copied | numbers |
+| panchangJS | the names of the tithi, yoga and karana and the spelling of the ninth yoga, as a cross-check | MPL-2.0; no code copied | names |
+| saravali.github.io | the Yogini table and its rule | CC BY-SA 4.0; facts only, no text copied | numbers |
+| hindutone.com, tempora.ltd, satyori, dekhopanchang and VedicFeed web pages | the day-part and choghadiya numbers, compared as text through a summarising tool | terms not read; VedicFeed and satyori all rights reserved; nothing stored as text | numbers compared (VedicFeed a cross-check only) |
+| English Wikipedia, the articles on Dasha, Nakshatra and Year | pointers to the works above | **CC BY-SA 4.0**: share-alike, so no text is copied; a pointer only | nothing |
+
+Open: the Sanskrit verses of chapters 3 and 46 of the Brihat Parashara Hora Shastra were not read from a public-domain edition (a follow-up); the Rahu Kaal, Gulika, Yamaganda and
+choghadiya tables have no primary text. Not used: any commercial astrology API, SDK or site (RoxyAPI and similar), Jagannatha Hora, and the dasha systems that are disputed (Ashtottari).

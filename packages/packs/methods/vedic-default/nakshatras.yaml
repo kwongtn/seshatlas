@@ -1,0 +1,38 @@
+# nakshatras.yaml: the 27 nakshatras of equal width (13 degrees 20 minutes, four padas of 3 degrees 20 minutes) from 0 degrees sidereal Aries.
+# `count` and `padas` are the division; the width is 360 / count and the pada 360 / (count x padas). No 28th (Abhijit) nakshatra is stored (owner question 6).
+# The dasha lord of a nakshatra is not stored here: it follows from the dasha table (dasha.yaml). Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-nakshatras/v1
+tables:
+  default:
+    name: { en: "27 nakshatras" }
+    source: "The 27 names in the order from Ashvini to Revati and the equal width of 13 degrees 20 minutes: two English editions of Brihat Parashara Hora Shastra (read 2026-11-26), Sewell and Dikshit, The Indian Calendar (1896, public domain; the 27th part of a circle, 13 degrees 20 minutes, in the explanation of the nakshatra and yoga tables), and the tables of PyJHora (AGPL-3.0), dashaflow (MIT) and MoonDasha (MIT). The spellings are the common Latin letters (the editions spell the same names differently: Aswini, Pushyami, Makha, Chitta, Sravana and so on)."
+    count: 27
+    padas: 4
+    nakshatras:
+      - { id: ashvini, latin: Ashvini }
+      - { id: bharani, latin: Bharani }
+      - { id: krittika, latin: Krittika }
+      - { id: rohini, latin: Rohini }
+      - { id: mrigashira, latin: Mrigashira }
+      - { id: ardra, latin: Ardra }
+      - { id: punarvasu, latin: Punarvasu }
+      - { id: pushya, latin: Pushya }
+      - { id: ashlesha, latin: Ashlesha }
+      - { id: magha, latin: Magha }
+      - { id: purva-phalguni, latin: Purva Phalguni }
+      - { id: uttara-phalguni, latin: Uttara Phalguni }
+      - { id: hasta, latin: Hasta }
+      - { id: chitra, latin: Chitra }
+      - { id: swati, latin: Swati }
+      - { id: vishakha, latin: Vishakha }
+      - { id: anuradha, latin: Anuradha }
+      - { id: jyeshtha, latin: Jyeshtha }
+      - { id: mula, latin: Mula }
+      - { id: purva-ashadha, latin: Purva Ashadha }
+      - { id: uttara-ashadha, latin: Uttara Ashadha }
+      - { id: shravana, latin: Shravana }
+      - { id: dhanishta, latin: Dhanishta }
+      - { id: shatabhisha, latin: Shatabhisha }
+      - { id: purva-bhadrapada, latin: Purva Bhadrapada }
+      - { id: uttara-bhadrapada, latin: Uttara Bhadrapada }
+      - { id: revati, latin: Revati }

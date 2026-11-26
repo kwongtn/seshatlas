@@ -160,6 +160,29 @@ export const ChartSettingsInput = z.strictObject({
       school: clearable(packChoice),
     })
     .optional(),
+  /** The Vedic provider (SPEC §12.13, MM.5a). */
+  vedic: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** The sidereal zodiac: one of the six ayanamsas (`lahiri` by default). */
+      ayanamsa: clearable(z.enum(AYANAMSAS)),
+      /** The lunar node of Rahu and Ketu: the true node (the default) or the mean node. */
+      node: clearable(z.enum(['true', 'mean'])),
+      /** The houses: whole-sign (the default) or equal; any other system is not offered. */
+      house_system: clearable(z.enum(['whole-sign', 'equal'])),
+      /** The id of a dasha table of the active pack (`vimshottari`, `yogini` in the built-in pack); null = the school's. Checked against the pack at save. */
+      dasha_system: clearable(packChoice),
+      /** The levels of the dasha shown: 1 to 5 (3 by default); 4 and 5 are marked "not in common use" and appear only in the running chain. */
+      dasha_levels: clearable(z.number().int().min(1).max(5)),
+      /** The id of a year-length row of the active pack (`sidereal`, `julian`, `tropical`, `savana`); null = the pack's default row. Checked against the pack at save. */
+      year_length: clearable(packChoice),
+      /** Where the Hindu day begins: at `sunrise` (needs the birth place) or at civil `midnight`; it decides the weekday only. Null = the school's. */
+      day_begins: clearable(z.enum(['sunrise', 'midnight'])),
+      /** A school of the active pack (`default`, `yogini`, `sign-wide`, `surya-siddhanta-karana` in the built-in pack); null = the pack's default school. */
+      school: clearable(packChoice),
+    })
+    .optional(),
 });
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
@@ -172,6 +195,7 @@ export const CHART_SETTING_GROUPS = [
   'mesoamerican',
   'hebrew',
   'human_design',
+  'vedic',
 ] as const;
 export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
@@ -245,6 +269,17 @@ export const ChartSettings = z.strictObject({
     node: z.enum(['true', 'mean']),
     school: packChoice.nullable(),
   }),
+  vedic: z.strictObject({
+    enabled: z.boolean(),
+    ayanamsa: z.enum(AYANAMSAS),
+    node: z.enum(['true', 'mean']),
+    house_system: z.enum(['whole-sign', 'equal']),
+    dasha_system: packChoice.nullable(),
+    dasha_levels: z.number().int().min(1).max(5),
+    year_length: packChoice.nullable(),
+    day_begins: z.enum(['sunrise', 'midnight']).nullable(),
+    school: packChoice.nullable(),
+  }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
 /** The Western timing group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
@@ -259,6 +294,9 @@ export type HebrewChartSettingsInput = NonNullable<ChartSettingsInput['hebrew']>
 /** The Human Design group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
 export type HumanDesignChartSettings = ChartSettings['human_design'];
 export type HumanDesignChartSettingsInput = NonNullable<ChartSettingsInput['human_design']>;
+/** The Vedic group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type VedicChartSettings = ChartSettings['vedic'];
+export type VedicChartSettingsInput = NonNullable<ChartSettingsInput['vedic']>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
@@ -309,6 +347,17 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
   },
   hebrew: { enabled: false, day_begins: null, angel_dating: null, school: null },
   human_design: { enabled: false, node: 'true', school: null },
+  vedic: {
+    enabled: false,
+    ayanamsa: 'lahiri',
+    node: 'true',
+    house_system: 'whole-sign',
+    dasha_system: null,
+    dasha_levels: 3,
+    year_length: null,
+    day_begins: null,
+    school: null,
+  },
 };
 
 /**
@@ -370,6 +419,7 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
       ...d.human_design,
       ...given(input?.human_design),
     } as ChartSettings['human_design'],
+    vedic: { ...d.vedic, ...given(input?.vedic) } as ChartSettings['vedic'],
   };
 }
 

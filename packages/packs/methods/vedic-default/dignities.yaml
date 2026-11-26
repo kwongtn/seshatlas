@@ -1,0 +1,77 @@
+# dignities.yaml: the dignity of a graha at a sidereal longitude, as a NAME and nothing more (a tradition's own word, shown with no sentence). A row says: the graha `graha`,
+# in rashi number `sign` (1 = Mesha), from `from` (inclusive) to `to` (exclusive) degrees into the sign, has the dignity `name` (`exalted`, `debilitated`, `moolatrikona`, `own`).
+# The dignity of a graha is the name of the FIRST row of that graha that holds; none holds = no name. Rahu and Ketu have no row (owner question 3). Degrees and signs only.
+# Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-dignities/v1
+tables:
+  bphs-degrees:
+    name: { en: "By degrees of the sign, as the text divides it" }
+    source: "Brihat Parashara Hora Shastra chapter 3 verses 49 to 54, two English editions (R. Santhanam, 1984, vol. I; an unnamed translator), read 2026-11-26: the signs of exaltation, the fall as the seventh sign, and for each graha the share of a sign that is moolatrikona and the share that is own (Moon in Taurus: 3 degrees exalted, the rest moolatrikona; Mercury in Virgo: 15 exalted, 5 moolatrikona, 10 own). Own signs the verses do not state are the classical lordships of PyJHora (AGPL-3.0) and dashaflow (MIT). Facts only; no sentence of any edition is copied. Full note: ATTRIBUTION.md."
+    rows:
+      - { graha: sun, sign: 1, from: 0, to: 30, name: exalted }
+      - { graha: sun, sign: 5, from: 0, to: 20, name: moolatrikona }
+      - { graha: sun, sign: 5, from: 20, to: 30, name: own }
+      - { graha: sun, sign: 7, from: 0, to: 30, name: debilitated }
+      - { graha: moon, sign: 2, from: 0, to: 3, name: exalted }
+      - { graha: moon, sign: 2, from: 3, to: 30, name: moolatrikona }
+      - { graha: moon, sign: 4, from: 0, to: 30, name: own }
+      - { graha: moon, sign: 8, from: 0, to: 30, name: debilitated }
+      - { graha: mars, sign: 10, from: 0, to: 30, name: exalted }
+      - { graha: mars, sign: 1, from: 0, to: 12, name: moolatrikona }
+      - { graha: mars, sign: 1, from: 12, to: 30, name: own }
+      - { graha: mars, sign: 8, from: 0, to: 30, name: own }
+      - { graha: mars, sign: 4, from: 0, to: 30, name: debilitated }
+      - { graha: mercury, sign: 6, from: 0, to: 15, name: exalted }
+      - { graha: mercury, sign: 6, from: 15, to: 20, name: moolatrikona }
+      - { graha: mercury, sign: 6, from: 20, to: 30, name: own }
+      - { graha: mercury, sign: 3, from: 0, to: 30, name: own }
+      - { graha: mercury, sign: 12, from: 0, to: 30, name: debilitated }
+      - { graha: jupiter, sign: 4, from: 0, to: 30, name: exalted }
+      - { graha: jupiter, sign: 9, from: 0, to: 10, name: moolatrikona }
+      - { graha: jupiter, sign: 9, from: 10, to: 30, name: own }
+      - { graha: jupiter, sign: 12, from: 0, to: 30, name: own }
+      - { graha: jupiter, sign: 10, from: 0, to: 30, name: debilitated }
+      - { graha: venus, sign: 12, from: 0, to: 30, name: exalted }
+      - { graha: venus, sign: 7, from: 0, to: 15, name: moolatrikona }
+      - { graha: venus, sign: 7, from: 15, to: 30, name: own }
+      - { graha: venus, sign: 2, from: 0, to: 30, name: own }
+      - { graha: venus, sign: 6, from: 0, to: 30, name: debilitated }
+      - { graha: saturn, sign: 7, from: 0, to: 30, name: exalted }
+      - { graha: saturn, sign: 11, from: 0, to: 20, name: moolatrikona }
+      - { graha: saturn, sign: 11, from: 20, to: 30, name: own }
+      - { graha: saturn, sign: 10, from: 0, to: 30, name: own }
+      - { graha: saturn, sign: 1, from: 0, to: 30, name: debilitated }
+  sign-wide:
+    name: { en: "By the whole sign" }
+    source: "As the first table, except that the exaltation of the Moon in Taurus and of Mercury in Virgo holds for the whole sign, so their moolatrikona ranges are not reached (the Moon's rows after the first three degrees and Mercury's 15 to 20 degrees are left out). PyJHora (AGPL-3.0) and dashaflow (MIT) store the exaltation of a graha by sign, and their handling of an overlap with a moolatrikona range was not read (mm-5a-status.md 3.2); no source read states which of the two readings is the common one."
+    rows:
+      - { graha: sun, sign: 1, from: 0, to: 30, name: exalted }
+      - { graha: sun, sign: 5, from: 0, to: 20, name: moolatrikona }
+      - { graha: sun, sign: 5, from: 20, to: 30, name: own }
+      - { graha: sun, sign: 7, from: 0, to: 30, name: debilitated }
+      - { graha: moon, sign: 2, from: 0, to: 30, name: exalted }
+      - { graha: moon, sign: 4, from: 0, to: 30, name: own }
+      - { graha: moon, sign: 8, from: 0, to: 30, name: debilitated }
+      - { graha: mars, sign: 10, from: 0, to: 30, name: exalted }
+      - { graha: mars, sign: 1, from: 0, to: 12, name: moolatrikona }
+      - { graha: mars, sign: 1, from: 12, to: 30, name: own }
+      - { graha: mars, sign: 8, from: 0, to: 30, name: own }
+      - { graha: mars, sign: 4, from: 0, to: 30, name: debilitated }
+      - { graha: mercury, sign: 6, from: 0, to: 30, name: exalted }
+      - { graha: mercury, sign: 3, from: 0, to: 30, name: own }
+      - { graha: mercury, sign: 12, from: 0, to: 30, name: debilitated }
+      - { graha: jupiter, sign: 4, from: 0, to: 30, name: exalted }
+      - { graha: jupiter, sign: 9, from: 0, to: 10, name: moolatrikona }
+      - { graha: jupiter, sign: 9, from: 10, to: 30, name: own }
+      - { graha: jupiter, sign: 12, from: 0, to: 30, name: own }
+      - { graha: jupiter, sign: 10, from: 0, to: 30, name: debilitated }
+      - { graha: venus, sign: 12, from: 0, to: 30, name: exalted }
+      - { graha: venus, sign: 7, from: 0, to: 15, name: moolatrikona }
+      - { graha: venus, sign: 7, from: 15, to: 30, name: own }
+      - { graha: venus, sign: 2, from: 0, to: 30, name: own }
+      - { graha: venus, sign: 6, from: 0, to: 30, name: debilitated }
+      - { graha: saturn, sign: 7, from: 0, to: 30, name: exalted }
+      - { graha: saturn, sign: 11, from: 0, to: 20, name: moolatrikona }
+      - { graha: saturn, sign: 11, from: 20, to: 30, name: own }
+      - { graha: saturn, sign: 10, from: 0, to: 30, name: own }
+      - { graha: saturn, sign: 1, from: 0, to: 30, name: debilitated }

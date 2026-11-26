@@ -2318,3 +2318,50 @@ Written by the MM.6 pack-and-docs writer from `docs/handoffs/mm-6-status.md` sec
 | The approximate-time line (existing wording), the footer `Computed by human-design v1. This is a calculation, not an interpretation.` | tab, copied Markdown | the footer is written by the core in English, as for the other charts; check whether the zh tab shows it translated |
 
 The `No place is read` line is not shown. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-6-status.md` section 9 (strategy, signature, not-self theme, keynotes, any description or meaning of a number, and any score, verdict or advice). A glossary, an (i) button and a Background text for this tab are not built (owner question 14, answered "none in this slice").
+
+## MM.5a Vedic: every Chinese string the web will need, as a to-do for a native reader (slice MM.5a, pack and docs part, 2026-11-26)
+
+Written by the MM.5a pack-and-docs writer from `docs/handoffs/mm-5a-status.md` section 9. **Nothing below is written in Chinese yet and nothing is settled:** each row is a string that the web writer must add to both `en` and `zh-CN` (and `zh-TW` by `corepack pnpm i18n:zh-tw`), and a native reader should give or check the Chinese word. The candidates are suggestions, not decisions. The pack (`packages/packs/methods/vedic-default/`) holds Latin spellings of Sanskrit names (rashi, nakshatras, grahas, tithis, yogas, karanas, weekdays, Rahu Kaal, Gulika, Yamaganda and the seven choghadiya names) and numbers only, with no gloss, so it holds no Chinese string; the tab shows those names as names. No string may say what a placement, a dignity, a period, a tithi, a yoga, a karana, a hora, a slot or a window means for a person (P2), and none may carry the good and bad labels that web pages attach to the choghadiya names or any word of the P2 lists (auspicious, lucky, benefic, malefic, strong, weak and so on). The Chinese lint refuses 会 in catalog strings (write 不用 or 没有).
+
+#### Questions for a native reader
+
+1. **The label "Vedic (Jyotish)"** (tab, Settings row, copied heading, composer variable). The English label names the system as a plain description of what is computed. The usual Chinese name is 吠陀占星. Does it read as a plain label for the calculation and not as a claim about a person?
+2. **Rashi (sign) and the twelve names.** Show the Western sign names (白羊座 and so on) with the Sanskrit transliteration beside them, or the transliteration alone? Reuse the Western catalogue's words for the signs.
+3. **Nakshatra and pada.** Candidates 星宿 and 足 or 四分之一. **星宿 and 宿 are also the Chinese 二十八宿, a different set of 28**: a reader decides whether to keep the Sanskrit word.
+4. **Graha names** (Sun to Saturn, Rahu, Ketu). The Western names for the seven; Rahu and Ketu have the traditional 罗睺 and 计都 (the 九曜 of Chinese esoteric Buddhist texts). A reader confirms.
+5. **Lagna (Ascendant).** 上升点 is the Western term. 命度 and 命宫 are not used (命宫 is a 紫微 term).
+6. **Dasha, Vimshottari, Yogini and the five levels** (mahadasha, antardasha, pratyantardasha, sookshma, prana). **大限 and 大运 are the 紫微 and 八字 words for other periods and must not be reused.** A transliteration (达萨) or a plain 行星周期; a word for each of the five levels.
+7. **The four dignity names** (exalted, debilitated, moolatrikona, own). 庙旺陷 are the 紫微 亮度 words: a reader finds words that do not import them, or keeps the transliteration. Shown as names with no sentence.
+8. **Panchang words.** Tithi (太阴日), paksha with shukla and krishna (白半月 and 黑半月), yoga (瑜伽 is the exercise: avoid, and "yoga" as a panchang element needs another word; never a count of combinations), karana (半太阴日), vara (曜 for the weekday), hora (时).
+9. **Rahu Kaal, Gulika, Yamaganda and the seven choghadiya names** (Udveg, Chal, Labh, Amrit, Kaal, Shubh, Rog). The tradition's own names, shown as names with no gloss and no label; a transliteration.
+10. **Settings words.** "Whole sign" and "Equal" houses, "Sidereal" and "Ayanamsa": reuse the Western catalogue's words (整宫制, 等宫制, 恒星黄道) and a word for ayanamsa (岁差).
+11. **"not in common use"** for the dasha levels 4 and 5, shown only in the chain of periods running at the as-of instant: reuse the 流分 and 流秒 label of the 紫微 and Western timing tabs.
+12. **Option names and values:** `Day begins` (`sunrise`, `midnight`), `Year length` (the four names: sidereal, Julian, tropical and savana year), `Dasha system`, `Dasha levels`, `Node`, `House system`, `Ayanamsa` and its six values. Plain words.
+13. **School names** shown in Settings: "Common", "Yogini dasha", "Dignity by the whole sign" and "Karana as the Surya Siddhanta gives the fixed four", with the one-line hints of `schools.yaml`. A native reader checks that none reads as a verdict.
+
+#### Strings to add (English; Chinese to be given)
+
+| String (en) | Where | Concern |
+|---|---|---|
+| "Vedic (Jyotish)" | tab, Settings row and legend, copied heading, composer variable group | question 1 |
+| "Rashi", "Degree", "Nakshatra", "Pada", "Lord", "Retrograde", "House", "Dignity" | column heads of the graha table and the copied Markdown | questions 2 to 5, 7; reuse the Western heads where equal |
+| The names of the nine grahas and the twelve rashi | row names | questions 2 and 4: reuse the Western names |
+| "Lagna (Ascendant)" and the rows of the houses | table | question 5 |
+| "Dasha", "Vimshottari", "Yogini", "Lord", "Begins", "Ends", "Balance at birth", "Year length (days)" | periods table and the copied Markdown | question 6 |
+| The five level names and "not in common use" | periods table, Settings | questions 6 and 11 |
+| "Running periods" (the chain at the as-of instant) | tab | question 6: a plain heading, no forecast word |
+| "Tithi", "Nakshatra", "Yoga", "Karana", "Weekday", "Sunrise", "Sunset", "Hora", "Choghadiya", "Rahu Kaal", "Gulika", "Yamaganda" | panchang list | questions 8 and 9 |
+| "Day begins", "Sunrise", "Midnight" and the option hint | Settings, Charts form | question 12: the sunrise needs a place |
+| "Year length" and its four row names (Sidereal, Julian, Tropical, Savana) | Settings, Charts form | question 12 |
+| "Dasha system", "Dasha levels", "Node", "House system", "Whole sign", "Equal", "Ayanamsa" and its six values | Settings, Charts form | questions 10 and 12: reuse the Western strings where they are equal |
+| The four school names and their hints (Common, Yogini dasha, Dignity by the whole sign, Karana as the Surya Siddhanta gives the fixed four) | Settings school select | question 13 |
+| "Show Vedic" and a hint of the form "Adds a tab with ... While it is off, nothing changes: no tab is shown and nothing of it is calculated, copied, exported or sent." | Settings, Charts form | reuse the existing "While it is off, nothing changes" string; the hint says what the tab holds (positions, periods and names, no description) |
+| "Add a time of birth: the chart needs it" | fix link and reason sentence for `birth_time_unknown` | tone: names the fix and gives no other advice |
+| "Add a birth place for the Ascendant, the houses and the sunrise" | fix link for `location_required` | tone: names the fix only |
+| "Not shown: the birth place is not part of this export" | reason for `place_withheld` | reuse the Hebrew and Western wording where it is equal |
+| "There is no sunrise on this day at this place (polar day or night)" | reason for `no_sunrise` (new) | the numbers come from the code, not from the text |
+| A sentence for `ephemeris_unavailable` on this tab | tab reason | the Swiss ephemeris is needed for the sidereal zodiac and the lunar nodes; on the fallback the chart is not shown, never shown without them |
+| A sentence for `date_out_of_range` on this tab | tab reason | the years 1000 to 3000; the numbers come from the code |
+| The approximate-time line (existing wording), the footer `Computed by vedic v1. This is a calculation, not an interpretation.` | tab, copied Markdown | the footer is written by the core in English, as for the other charts; check whether the zh tab shows it translated |
+
+A glossary, an (i) button and a Background text for this tab are not built (owner question 18, answered "none in this slice"): the tab shows no (i) without a term behind it. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-5a-status.md` section 9 (any sentence about what a placement, a dignity, a period, a tithi, a yoga, a karana, a hora, a slot or a window means for a person; the good and bad labels of the choghadiya; any score, verdict, remedy or forecast; "yoga" as a count of combinations; a gloss for "Rahu Kaal").

@@ -194,6 +194,22 @@ label "Human Design" is used as a plain description of what is computed, and `AT
 Jovian Archive**. The calculation is Seshatlas's own code over the Swiss Ephemeris (the AGPL option above). The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md),
 section "Human Design data sources of the built-in pack", and in `ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
 
+## Vedic pack: sources and licence status
+
+The built-in pack `vedic-default` (MM.5a) is hand-written data under `CC0-1.0`. It holds **names and numbers only**: the twelve rashi, the 27 nakshatras, the degrees of
+dignity of the seven grahas as a name, the Vimshottari (120 years) and Yogini (36 years) rings with their order, four lengths of a year, the tithi, yoga and karana
+names and orders, the weekday, the order of the planetary hours, the eight parts of the day for Rahu Kaal, Gulika and Yamaganda, and the choghadiya cycles and openers.
+It holds **no gloss, no meaning and no good or bad label** of any web page. The owner decided on 2026-11-26 (questions 1 and 2 of `docs/handoffs/mm-5a-status.md`, answer
+a) to ship the dignity, dasha and nakshatra tables, and the day-part and choghadiya tables, as facts with their sources noted in each table. The dignity degrees and the
+dasha years were read in two English editions of Brihat Parashara Hora Shastra (one treated as in copyright, the other of unknown rights) and in four open-source
+calculators that agree with them (PyJHora, AGPL-3.0; dashaflow, jyotishganit and jyotishyamitra, MIT): **no sentence of any translation and no code, comment or table text of
+any calculator is copied.** The yoga names, the karana order, the hora order and the tithi come from works in the public domain by age (Burgess's 1860 translation of the
+Surya-Siddhanta; Sewell and Dikshit, The Indian Calendar, 1896). The Rahu Kaal, Gulika, Yamaganda and choghadiya tables have **no primary text** and rest on PyJHora and on web
+pages read through a summarising tool (their terms were not read), and the pack says so in their `source` notes. Whether a table of facts read in a translation, or without a
+primary text, is free to ship is not settled by anything read; no register was searched and no lawyer was asked. The calculation is Seshatlas's own code over the Swiss
+Ephemeris (the AGPL option above). The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Vedic data sources of the built-in pack", and in
+`ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

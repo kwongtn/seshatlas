@@ -1,0 +1,21 @@
+# rashi.yaml: the twelve sidereal signs in order from 0 degrees. Plain Latin spellings of the Sanskrit names; nothing about a sign is stored here
+# (the classical lord of a sign is the graha whose "own" rows name it in dignities.yaml). The Western sign names come from the Western catalogue.
+# Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-rashi/v1
+tables:
+  default:
+    name: { en: "The twelve rashi" }
+    source: "The order and the twelve names (Mesh to Meen, with the Western sign each stands for) in two English editions of Brihat Parashara Hora Shastra (R. Santhanam, 1984, vol. I; and an English text of an unnamed translator), read 2026-11-26. The spellings are the common Latin letters of the Sanskrit names (the editions print Mesh, Vrishabh and so on); the Sanskrit transliteration with marks was not verified against a read source and is not stored."
+    rashis:
+      - { id: mesha, latin: Mesha }
+      - { id: vrishabha, latin: Vrishabha }
+      - { id: mithuna, latin: Mithuna }
+      - { id: karka, latin: Karka }
+      - { id: simha, latin: Simha }
+      - { id: kanya, latin: Kanya }
+      - { id: tula, latin: Tula }
+      - { id: vrischika, latin: Vrischika }
+      - { id: dhanu, latin: Dhanu }
+      - { id: makara, latin: Makara }
+      - { id: kumbha, latin: Kumbha }
+      - { id: meena, latin: Meena }

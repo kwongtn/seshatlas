@@ -334,6 +334,41 @@ The built-in pack `human-design-default` (`packages/packs/methods/human-design-d
 copy its own `id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it says that Seshatlas is not affiliated with or
 endorsed by Jovian Archive; a pack of your own that holds names or text of the tradition is yours to license.
 
+## Vedic files
+
+The adapter `vedic` (the Vedic or Jyotish chart, SPEC section 12.13) is a calculation of positions and periods: the nine grahas on the sidereal zodiac, the rashi,
+nakshatra and pada of each, the houses and the Ascendant (when a birth place is known), a dignity as a name, the Vimshottari or Yogini dasha with its sub-periods, and
+the panchang (tithi, yoga, karana, weekday, hora, Rahu Kaal, Gulika, Yamaganda and the choghadiya). The arithmetic is code; the names, the orders and the years are the
+pack's. So a pack here is **not partial**: it needs all seven table files, and a school names one table of each kind. **Names and numbers only.** The built-in pack
+holds no gloss, no meaning and no good or bad label (the labels that web pages add to the choghadiya names are not stored), and a render shows the names as written.
+A sequence is a list (a map keyed by the numbers 1 to 60 would not fit the id pattern).
+
+| File | Top key | Entry |
+|---|---|---|
+| `rashi.yaml` | `tables` | `rashis:` the twelve signs in order from 0 degrees, each `{ id, latin }` |
+| `nakshatras.yaml` | `tables` | `count: 27`, `padas: 4` (the width is 360 / count, a pada 360 / (count x padas)) and `nakshatras:` 27 rows `{ id, latin }` from Ashvini to Revati. No 28th nakshatra |
+| `dignities.yaml` | `tables` | `rows:` a list of `{ graha, sign, from, to, name }`: the graha `graha` (`sun` to `saturn`) in rashi number `sign` (1 = Mesha), from `from` (inclusive) to `to` (exclusive) degrees into the sign, has the dignity `name` (`exalted`, `debilitated`, `moolatrikona`, `own`). The dignity is the name of the **first** row of that graha that holds; none holds is no name. Rahu and Ketu have no row |
+| `dasha.yaml` | `tables` | a ring of lords: `total_years`, `first_nakshatra_lord` (the position in the ring of the lord of Ashvini) and `lords:` a list of `{ id, years, graha? }` whose years total `total_years`; the lord of nakshatra n is the lord at position `(first_nakshatra_lord + n - 1)` modulo the length of the ring; `sub_start: parent` (a sub-period starts with the parent's own lord; the one value the code knows) |
+| `year-lengths.yaml` | `year_lengths` | `{ id, default?, days, names, source }`: `days` is a number from 300 to 400, the length of a year that turns the years of a dasha into days. The person picks one row (`year_length`); the row marked `default: true` is used otherwise. The built-in rows are `sidereal` (365.256364, the default), `julian` (365.25), `tropical` (365.2422) and `savana` (360) |
+| `panchang.yaml` | `tables` | the tables `tithi` (14 names and the two last, one for each half), `yoga` (27 names), a karana table for each school (`movable:` 7 names in a ring from the second karana and `fixed:` four rows `{ at, id }`, with `at` from 1 to 60 and not repeated), `vara` (seven rows `{ id, lord, latin }` from Sunday), `hora` (the cycle of seven lords), `day-parts` (`rows:` of `{ id, latin, part }`, `part` a list of seven numbers from 1 to 8, one for each weekday from Sunday) and `choghadiya` (a `day` and a `night` `{ cycle, opener }`, seven names and seven openers from 0 to 6, and `latin`) |
+| `schools.yaml` | `schools`, `default` | each school: `dignities`, `karana`, `dasha` (table ids) and `conventions: { dasha_system, day_begins }`, where `dasha_system` is the id of the school's dasha table |
+
+Every table and school may carry a `name` and a `source` note (one line, 600 characters at most); say where a table comes from. The code knows closed sets that a pack
+cannot extend: the four dignity names, the one `sub_start` value (`parent`), and the two conventions `dasha_system` and `day_begins` (`sunrise`, the default: the Hindu
+weekday and the day parts begin at sunrise at the birth place, which needs a place and is unavailable without one; or `midnight`: the civil weekday, which needs no place).
+The sunrise is the sun kernel's (the upper limb, with standard refraction). The panchang is read at the instant of birth, not at sunrise.
+
+The built-in schools are `default` (the Vimshottari dasha; the dignity ranges as the text divides a sign, so the Moon in Taurus is exalted for the first 3 degrees and
+moolatrikona for the rest; the fixed karana as in present practice), `yogini` (the Yogini dasha of 36 years), `sign-wide` (the exaltation of the Moon in Taurus and of
+Mercury in Virgo holds for the whole sign) and `surya-siddhanta-karana` (Naga 59 and Chatushpada 60). Precedence is the usual one: a value the person set in Settings
+(`school`, `ayanamsa`, `node`, `house_system`, `dasha_levels`, `year_length`, `day_begins`) beats the school's, which beats the built-in default. The ayanamsa, the node,
+the house system (whole sign or equal), the year length and the sunrise rule are options, not schools. The chart needs the Swiss ephemeris (the sidereal zodiac, the lunar
+nodes and the houses); on the fallback it is reported as unavailable, never shown without them.
+
+The built-in pack `vedic-default` (`packages/packs/methods/vedic-default/`) is the common tables written out. **Do not edit it.** Copy the folder, give the copy its own
+`id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources; a pack of your own that holds text of a
+translation or of a web page is yours to license.
+
 ## Western chart: lots, aspect patterns and parallels
 
 The built-in pack `western-astrology` (`adapter: western-astrology`, SPEC sections 12.4 and 12.8) already holds three files, `aspects.yaml`, `orbs.yaml` and
@@ -508,6 +543,13 @@ gate exactly once, a channel that is not `a-b` with `a < b`, that repeats, or th
 `when: {}`, a rule `id` that is not a plain id, a condition the code does not know, a rule that names a centre the pack lacks, a `type:` test in a type table (or one that
 names an id no type table gives), a profile that is not `n/m` with n and m from 1 to 6, a repeated profile, a table of more than 64 rules, a name or note that is not one
 plain line, a reserved key, and a school that names a table the pack lacks (or names a table of the wrong kind). The loader checks every table when the pack is installed.
+
+A Vedic pack is refused for a missing file or table, an id that is not a plain id, a
+dignity row with an unknown graha or name, a `sign` outside 1 to 12 or a range outside 0 to 30 degrees (`from` below `to`), a dasha ring whose years do not total
+`total_years`, a `first_nakshatra_lord` that is not in the ring, a karana table whose fixed `at` is outside 1 to 60 or repeated, a day-part number outside 1 to 8, a
+choghadiya opener outside 0 to 6, a weekday list that is not seven long, a `days` outside 300 to 400 or a second default year length, a convention outside its choices, a
+name or note that is not one plain line, a reserved key, more than 60 tables or 200,000 values, and a school that names a table the pack lacks. The loader checks every
+table when the pack is installed.
 
 A Western pack's block files are refused for a lot operand that is not a body of the pack or a lot listed earlier, a lot given the id of a body, a lot set that
 names a lot the pack lacks (or two defaults), a sect rule the code cannot decide, a pattern edge that names an aspect the pack lacks or joins a slot it does not

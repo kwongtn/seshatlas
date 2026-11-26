@@ -1,0 +1,37 @@
+# schools.yaml: the named schools. Each names one table of each kind and presets the conventions it lists; a value the person set in Settings wins.
+# The sunrise rule, the year length, the node, the ayanamsa and the house system are options, not schools. Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-schools/v1
+default: default
+schools:
+  default:
+    name: { en: "Common" }
+    description: { en: "Vimshottari dasha; the dignity ranges as the text divides a sign; the fixed karana as in present practice; the weekday begins at sunrise." }
+    source: "The common tables on which the sources read agree (the dasha, the nakshatras, the names). Where they differ, the default is the reading with a primary text or the most sources, and the choice is recorded as an owner question in mm-5a-status.md (questions 4, 7 and 9)."
+    dignities: bphs-degrees
+    karana: karana-western-india
+    dasha: vimshottari
+    conventions: { dasha_system: vimshottari, day_begins: sunrise }
+  yogini:
+    name: { en: "Yogini dasha" }
+    description: { en: "As Common, with the Yogini dasha of 36 years." }
+    source: "saravali.github.io (CC BY-SA 4.0), PyJHora (AGPL-3.0), dashaflow (MIT)."
+    dignities: bphs-degrees
+    karana: karana-western-india
+    dasha: yogini
+    conventions: { dasha_system: yogini, day_begins: sunrise }
+  sign-wide:
+    name: { en: "Dignity by the whole sign" }
+    description: { en: "As Common, with exaltation of the Moon in Taurus and of Mercury in Virgo taken for the whole sign." }
+    source: "PyJHora and dashaflow store exaltation by sign (their handling of an overlap with a moolatrikona range was not read)."
+    dignities: sign-wide
+    karana: karana-western-india
+    dasha: vimshottari
+    conventions: { dasha_system: vimshottari, day_begins: sunrise }
+  surya-siddhanta-karana:
+    name: { en: "Karana as the Surya Siddhanta gives the fixed four" }
+    description: { en: "As Common, with Naga 59 and Chatushpada 60." }
+    source: "Burgess 1860, Surya Siddhanta chapter II verse 67; Sewell and Dikshit 1896, footnote 1 to article 40."
+    dignities: bphs-degrees
+    karana: karana-surya-siddhanta
+    dasha: vimshottari
+    conventions: { dasha_system: vimshottari, day_begins: sunrise }

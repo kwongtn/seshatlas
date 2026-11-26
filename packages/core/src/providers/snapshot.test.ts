@@ -106,6 +106,7 @@ describe('registry', () => {
       'mesoamerican',
       'hebrew',
       'human-design',
+      'vedic',
       'western-timing',
     ]);
   });

@@ -87,3 +87,28 @@ describe('chartApplicability for Human Design (SPEC 12.12, MM.6)', () => {
     });
   });
 });
+
+describe('chartApplicability for Vedic (SPEC 12.13, MM.5a)', () => {
+  it('needs the birth and a time of day, never a gender, and takes the place as optional', () => {
+    expect(CHART_NEEDS.vedic).toEqual({ time: 'time', gender: false, place: 'optional' });
+    expect(chartApplicability('vedic', { birth: null, gender: null })).toMatchObject({
+      code: 'BIRTH_REQUIRED',
+    });
+    for (const t of ['date_only', 'unknown'] as const)
+      expect(chartApplicability('vedic', { birth: at(t), gender: null })).toMatchObject({
+        code: 'BIRTH_TIME_UNKNOWN',
+      });
+    // an approximate time is computed (and flagged by the provider); no place is needed to say the chart is applicable
+    for (const t of ['exact', 'approximate'] as const)
+      expect(chartApplicability('vedic', { birth: at(t), gender: null })).toEqual({ ok: true });
+    expect(chartApplicability('vedic', { birth: at('exact'), gender: 'other' })).toEqual({
+      ok: true,
+    });
+    expect(
+      chartApplicability('vedic', {
+        birth: { ...at('exact'), location: { name: 'a town' } },
+        gender: null,
+      }),
+    ).toEqual({ ok: true });
+  });
+});

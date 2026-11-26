@@ -28,6 +28,8 @@ import {
 import { type MoonPayload, moonFacts } from './moon.js';
 import { renderMoonBody } from './moon-render.js';
 import { type ContextProvider, type ProviderInput, providerFooter } from './types.js';
+import { VEDIC, type VedicPayload, vedicFacts, vedicKeyParts } from './vedic.js';
+import { renderVedicBody } from './vedic-render.js';
 import { type WesternPayload, westernCacheKey, westernFacts } from './western.js';
 import { renderWesternBody } from './western-render.js';
 import {
@@ -207,6 +209,22 @@ export const humanDesignProvider: ContextProvider<HumanDesignPayload> = {
     ]),
 };
 
+/** SPEC §12.13: the sidereal facts of the birth (the time of day is needed, no gender; the place is optional and gated). */
+export const vedicProvider: ContextProvider<VedicPayload> = {
+  ...VEDIC,
+  appliesTo: ['entity'],
+  requires: ['birth'],
+  compute: async (input, opts) => vedicFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderVedicBody(payload, locale)}\n\n${providerFooter(vedicProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(vedicProvider, input, opts),
+      birthKey(input.birth),
+      ...vedicKeyParts(input, opts),
+    ]),
+};
+
 const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   lunar: lunarProvider,
   moon: moonProvider,
@@ -216,6 +234,7 @@ const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   mesoamerican: mesoamericanProvider,
   hebrew: hebrewProvider,
   'human-design': humanDesignProvider,
+  vedic: vedicProvider,
   'western-timing': westernTimingProvider,
 };
 

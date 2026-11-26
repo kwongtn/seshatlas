@@ -37,6 +37,7 @@ export const CHART_PROVIDER_IDS = [
   'mesoamerican',
   'hebrew',
   'human-design',
+  'vedic',
 ] as const;
 export type ChartProviderId = (typeof CHART_PROVIDER_IDS)[number];
 /** The three systems that are always on and have no switch; every later id is shown only while its switch is on (MM.3a). */
@@ -54,6 +55,7 @@ const SWITCH_GROUP = {
   mesoamerican: 'mesoamerican',
   hebrew: 'hebrew',
   'human-design': 'human_design',
+  vedic: 'vedic',
 } as const satisfies Record<Exclude<ChartProviderId, BuiltinChartId>, ChartSettingGroup>;
 type SwitchGroup = (typeof SWITCH_GROUP)[keyof typeof SWITCH_GROUP];
 

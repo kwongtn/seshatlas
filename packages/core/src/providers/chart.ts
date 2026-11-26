@@ -119,6 +119,8 @@ export const CHART_NEEDS: Record<
   hebrew: { time: 'date', gender: false, place: 'optional' },
   // The design moment and the Moon depend on the time of day: a date-only birth is `BIRTH_TIME_UNKNOWN`. No gender, no place (SPEC §12.12).
   'human-design': { time: 'time', gender: false, place: 'none' },
+  // The Moon and the Ascendant depend on the time of day: a date-only birth is `BIRTH_TIME_UNKNOWN`. No gender. The place is optional: without one the houses, the weekday under sunrise and the day division are unavailable and the rest is computed (SPEC §12.13).
+  vedic: { time: 'time', gender: false, place: 'optional' },
 };
 
 /** Whether chart `id` can be computed from this entity, without throwing (for the UI). */

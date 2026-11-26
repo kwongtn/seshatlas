@@ -42,6 +42,7 @@ export const BUILTIN_PACK_ID: Readonly<Record<string, string>> = {
   mesoamerican: 'mesoamerican-default',
   hebrew: 'hebrew-default',
   'human-design': 'human-design-default',
+  vedic: 'vedic-default',
   rectification: 'rectification-default',
 };
 
