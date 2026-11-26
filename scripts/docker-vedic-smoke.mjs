@@ -1,0 +1,448 @@
+// Proves in the REAL image that the built-in Vedic pack ships and computes (SPEC 12.13, MM.5a): runs the image as the deploy docs do
+// (read-only root, all capabilities dropped), checks that `vedic-default` is a built-in method pack, that the system is absent from a
+// person's charts while `charts.vedic.enabled` is unset, and that switching it on gives, for the probe (status 7.4 and 7.5, Ayodhya,
+// 1990-01-15 12:00 IST; every value COMPUTED on the Swiss backend, not a published value): the Moon in Purva Phalguni pada 3, the
+// Venus dasha with its balance and the dates of the first pass (sidereal year), the panchang (tithi 20, yoga 4, karana 39), the
+// sunrise, sunset and next sunrise to the second, the hora, the choghadiya slot and the three day parts. Then: a birth with no place
+// keeps its sidereal positions, nakshatras, dasha and panchang and says `location_required` for the Ascendant, the houses, the
+// weekday under `sunrise` and the day block; a date-only birth is the typed state for BIRTH_TIME_UNKNOWN; the options reach the
+// payload and an unsupported house system, a dasha system the pack lacks and an unknown school are refused; clearing them gives the
+// first payload back byte for byte; and switching off removes the state and gives the settings back as they were.
+//   docker build -f deploy/Dockerfile -t seshatlas:mm5a .
+//   node scripts/docker-vedic-smoke.mjs --image seshatlas:mm5a [--port 18796]
+// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2);
+const IMAGE = args[args.indexOf('--image') + 1] ?? 'seshatlas:latest';
+const PORT = Number(args[args.indexOf('--port') + 1]) || 18796;
+const NAME = `seshatlas-vedic-smoke-${PORT}`;
+const BASE = `http://127.0.0.1:${PORT}`;
+const SETUP_CODE = 'smoke-setup-code-0010';
+const PASSPHRASE = 'a long throwaway passphrase for the smoke test';
+const FOOTER = 'Computed by vedic v1. This is a calculation, not an interpretation.';
+/** Every API read of a chart is as of this day, so the `running` chain does not move with the clock. */
+const AS_OF = '2026-06-15';
+
+/** The probe of status 7.4: a place chosen as a coordinate pair (Ayodhya), not a person's place. */
+const PROBE = {
+  calendar: 'solar',
+  datetime: '1990-01-15T12:00:00+05:30',
+  tz: 'Asia/Kolkata',
+  time_known: 'exact',
+  location: { name: 'Ayodhya', lat: 26.7922, lon: 82.1998 },
+};
+const NO_PLACE = { ...PROBE, location: undefined };
+const DATE_ONLY = { ...PROBE, datetime: '1990-01-15T00:00:00+05:30', time_known: 'date_only' };
+
+// The nine grahas (server pins of vedic-vectors.test.ts, computed, not published values): body, longitude (4 places), rashi, nakshatra, pada, house, dignity.
+const GRAHAS = [
+  ['sun', '271.1235', 'makara', 'uttara-ashadha', 2, 10, null],
+  ['moon', '140.9094', 'simha', 'purva-phalguni', 3, 5, null],
+  ['mars', '236.0245', 'vrischika', 'jyeshtha', 3, 8, 'own'],
+  ['mercury', '257.7921', 'dhanu', 'purva-ashadha', 2, 9, null],
+  ['jupiter', '69.6715', 'mithuna', 'ardra', 1, 3, null],
+  ['venus', '277.1001', 'makara', 'uttara-ashadha', 4, 10, null],
+  ['saturn', '263.5660', 'dhanu', 'purva-ashadha', 4, 9, null],
+  ['rahu', '292.8512', 'makara', 'shravana', 4, 10, null],
+  ['ketu', '112.8512', 'karka', 'ashlesha', 2, 4, null],
+];
+// The first pass of the Vimshottari dasha, sidereal year (status 7.5; computed, not published values): lord, end.
+const PASS = [
+  ['venus', '1998-09-04T14:22:32Z'],
+  ['sun', '2004-09-04T03:17:31Z'],
+  ['moon', '2014-09-04T16:49:10Z'],
+  ['mars', '2021-09-04T11:53:19Z'],
+  ['rahu', '2039-09-05T02:38:16Z'],
+  ['jupiter', '2055-09-05T05:04:54Z'],
+  ['saturn', '2074-09-05T01:59:01Z'],
+  ['mercury', '2091-09-05T10:34:48Z'],
+  ['ketu', '2098-09-05T05:38:57Z'],
+];
+
+const docker = (...a) => spawnSync('docker', a, { encoding: 'utf8' });
+const fail = (m) => {
+  throw new Error(m);
+};
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const dir = mkdtempSync(join(tmpdir(), 'seshatlas-vedic-smoke-'));
+writeFileSync(join(dir, 'session_secret'), 'smoke-session-secret-'.padEnd(64, 'x'), {
+  mode: 0o444,
+});
+
+let cookies = '';
+let csrf = '';
+async function call(method, path, body) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: {
+      origin: BASE,
+      ...(cookies ? { cookie: cookies } : {}),
+      ...(csrf && method !== 'GET' ? { 'x-csrf-token': csrf } : {}),
+      ...(body ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const jar = new Map(
+    cookies
+      .split('; ')
+      .filter(Boolean)
+      .map((c) => [c.split('=')[0], c]),
+  );
+  for (const line of res.headers.getSetCookie()) {
+    const pair = line.split(';')[0];
+    jar.set(pair.split('=')[0], pair);
+  }
+  cookies = [...jar.values()].join('; ');
+  const data = await res.json();
+  if (data?.csrf_token) csrf = data.csrf_token;
+  if (!res.ok) fail(`${method} ${path} -> ${res.status} ${JSON.stringify(data).slice(0, 300)}`);
+  return data;
+}
+
+const stateOf = async (id) =>
+  (await call('GET', `/api/entities/${id}/charts?as_of=${AS_OF}`)).charts.find(
+    (c) => c.provider_id === 'vedic',
+  );
+const vedic = (body) => call('PATCH', '/api/settings/charts', { vedic: body });
+const refusedWith = async (body) => {
+  try {
+    await vedic(body);
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+  return '';
+};
+
+try {
+  const run = docker(
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    NAME,
+    '--read-only',
+    '--tmpfs',
+    '/tmp',
+    '--cap-drop',
+    'ALL',
+    '--security-opt',
+    'no-new-privileges:true',
+    '-p',
+    `127.0.0.1:${PORT}:8787`,
+    '-v',
+    `${join(dir, 'session_secret')}:/run/secrets/session_secret:ro`,
+    '-e',
+    'SESHATLAS_SESSION_SECRET_FILE=/run/secrets/session_secret',
+    '-e',
+    `SESHATLAS_PUBLIC_URL=${BASE}`,
+    '-e',
+    `SESHATLAS_SETUP_TOKEN=${SETUP_CODE}`,
+    IMAGE,
+  );
+  if (run.status !== 0) fail(`docker run failed: ${run.stderr}`);
+  for (let i = 0; ; i++) {
+    if (i > 60) fail(`the container did not become healthy:\n${docker('logs', NAME).stderr}`);
+    try {
+      if ((await fetch(`${BASE}/healthz`)).ok) break;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  console.log(`image ${IMAGE}: booted read-only, healthy`);
+
+  await call('GET', '/api/session');
+  await call('POST', '/api/setup', {
+    name: 'Smoke',
+    passphrase: PASSPHRASE,
+    tz: 'Asia/Kuala_Lumpur',
+    ui_locale: 'en',
+    setup_code: SETUP_CODE,
+  });
+
+  // 1. The built-in pack is in the image (a folder the build does not copy is missing here).
+  const { items } = await call('GET', '/api/methods');
+  const packs = items.filter((m) => m.adapter === 'vedic').map((m) => `${m.id}@${m.version}`);
+  console.log(`vedic packs in the container: ${packs.join(', ') || '(none)'}`);
+  if (!packs.some((p) => p.startsWith('vedic-default@')))
+    fail('GET /api/methods does not list vedic-default with adapter vedic');
+  const eph = await call('GET', '/api/ephemeris');
+  console.log(`ephemeris backend: ${eph.backend}`);
+  if (eph.backend !== 'swiss') fail('the sidereal zodiac and the nodes need the Swiss backend');
+
+  // 2. Made-up people: the probe, the same birth with no place, and the same day with no time. The system is off until switched on.
+  const mk = (name, birth) =>
+    call('POST', '/api/entities', { type: 'person', name, gender: 'female', birth });
+  const person = await mk('Smoke Person', PROBE);
+  const bare = await mk('Smoke Noplace', NO_PLACE);
+  const dateOnly = await mk('Smoke Dateonly', DATE_ONLY);
+  const original = (await call('GET', '/api/settings/charts')).vedic;
+  if (original?.enabled !== false)
+    fail(`charts.vedic.enabled should start off, got ${JSON.stringify(original)}`);
+  if (await stateOf(person.id)) fail('a vedic state exists while the switch is unset');
+  console.log(`switch unset: no vedic state (settings ${JSON.stringify(original)})`);
+
+  // 3. Switched on: the probe of status 7.4 and 7.5.
+  await vedic({ enabled: true });
+  const on = await stateOf(person.id);
+  if (on?.status !== 'ok') fail(`switched on: expected status ok, got ${JSON.stringify(on)}`);
+  const p = on.payload;
+  console.log(
+    `on: Moon ${p.grahas[1]?.nakshatra} pada ${p.grahas[1]?.pada}, dasha ${p.dasha.birth_lord} balance ${p.dasha.balance.years}, tithi ${p.panchang.tithi.index}, yoga ${p.panchang.yoga.index}, karana ${p.panchang.karana.index}, pack ${p.pack?.pack}`,
+  );
+  if (
+    !same(p.options, {
+      ayanamsa: 'lahiri',
+      ayanamsa_degrees: 23.721454,
+      node: 'true',
+      house_system: 'whole-sign',
+      dasha_system: 'vimshottari',
+      dasha_levels: 3,
+      year_length: 'sidereal',
+      day_begins: 'sunrise',
+    })
+  )
+    fail(`options are ${JSON.stringify(p.options)}`);
+  if (p.grahas.length !== 9) fail(`${p.grahas.length} grahas, not 9`);
+  for (const [i, [body, lon, rashi, nak, pada, house, dignity]] of GRAHAS.entries()) {
+    const g = p.grahas[i];
+    if (
+      g?.body !== body ||
+      g.longitude.toFixed(4) !== lon ||
+      g.rashi !== rashi ||
+      g.nakshatra !== nak ||
+      g.pada !== pada ||
+      g.house !== house ||
+      g.dignity !== dignity
+    )
+      fail(`graha ${body}: ${JSON.stringify(g)}`);
+  }
+  const moon = p.grahas[1];
+  if (moon.nakshatra_lord !== 'venus' || moon.longitude !== 140.90938 || moon.retrograde)
+    fail(`the Moon is ${JSON.stringify(moon)}`);
+  if (
+    !same(p.lagna, {
+      status: 'ok',
+      longitude: 9.023164,
+      rashi: 'mesha',
+      degree: 9.023164,
+      nakshatra: 'ashvini',
+      pada: 3,
+      nakshatra_lord: 'ketu',
+    })
+  )
+    fail(`lagna is ${JSON.stringify(p.lagna)}`);
+  if (p.houses.status !== 'ok' || p.houses.system !== 'whole-sign' || p.houses.cusps.length !== 12)
+    fail(`houses are ${JSON.stringify(p.houses)}`);
+  const d = p.dasha;
+  if (d.birth_lord !== 'venus' || d.balance.years !== 8.635929 || d.balance.days !== 3154.328)
+    fail(`dasha birth lord and balance: ${d.birth_lord} ${JSON.stringify(d.balance)}`);
+  if (!same(d.year_length, { id: 'sidereal', days: 365.256364 }))
+    fail(`year length is ${JSON.stringify(d.year_length)}`);
+  if (
+    !same(
+      d.periods.map((x) => [x.lord, x.end]),
+      PASS,
+    )
+  )
+    fail(`the first pass is ${JSON.stringify(d.periods.map((x) => [x.lord, x.end]))}`);
+  if (d.periods[0].start !== '1978-09-04T11:19:15Z')
+    fail(`the first period begins ${d.periods[0].start}`);
+  const count = (xs, depth) =>
+    depth === 0
+      ? []
+      : [
+          xs.length,
+          ...count(
+            xs.flatMap((x) => x.sub ?? []),
+            depth - 1,
+          ),
+        ];
+  if (!same(count(d.periods, 4), [9, 81, 729, 0]))
+    fail(
+      `the stored tree has ${JSON.stringify(count(d.periods, 4))} rows by level, not 9, 81, 729`,
+    );
+  const chain = d.running?.chain;
+  if (
+    chain?.length !== 3 ||
+    chain[0].lord !== 'rahu' ||
+    chain[0].start !== '2021-09-04T11:53:19Z' ||
+    chain[0].end !== '2039-09-05T02:38:16Z'
+  )
+    fail(`running chain at ${AS_OF} is ${JSON.stringify(d.running)}`);
+  for (const c of chain)
+    if (!(c.start <= d.running.as_of && d.running.as_of < c.end))
+      fail(`running ${JSON.stringify(c)} does not hold ${d.running.as_of}`);
+  const pc = p.panchang;
+  if (!same(pc.tithi, { index: 20, paksha: 'krishna', name: 'panchami' }))
+    fail(`tithi is ${JSON.stringify(pc.tithi)}`);
+  if (!same(pc.nakshatra, { name: 'purva-phalguni', pada: 3 }))
+    fail(`panchang nakshatra is ${JSON.stringify(pc.nakshatra)}`);
+  if (!same(pc.yoga, { index: 4, name: 'saubhagya' })) fail(`yoga is ${JSON.stringify(pc.yoga)}`);
+  if (!same(pc.karana, { index: 39, name: 'kaulava' }))
+    fail(`karana is ${JSON.stringify(pc.karana)}`);
+  if (!same(pc.vara, { status: 'ok', day: 'monday', basis: 'sunrise' }))
+    fail(`vara is ${JSON.stringify(pc.vara)}`);
+  const day = pc.day;
+  if (
+    day.status !== 'ok' ||
+    day.sunrise !== '1990-01-15T01:21:32Z' ||
+    day.sunset !== '1990-01-15T11:59:41Z' ||
+    day.next_sunrise !== '1990-01-16T01:21:27Z'
+  )
+    fail(`sunrise, sunset, next sunrise: ${JSON.stringify(day)}`);
+  if (
+    !same(day.hora, {
+      index: 6,
+      lord: 'venus',
+      start: '1990-01-15T05:47:26Z',
+      end: '1990-01-15T06:40:37Z',
+    })
+  )
+    fail(`hora is ${JSON.stringify(day.hora)}`);
+  if (
+    !same(day.choghadiya, {
+      period: 'day',
+      slot: 4,
+      name: 'rog',
+      start: '1990-01-15T05:20:50Z',
+      end: '1990-01-15T06:40:37Z',
+    })
+  )
+    fail(`choghadiya is ${JSON.stringify(day.choghadiya)}`);
+  if (
+    !same(day.parts, [
+      { id: 'rahu-kaal', start: '1990-01-15T02:41:18Z', end: '1990-01-15T04:01:04Z' },
+      { id: 'gulika', start: '1990-01-15T08:00:23Z', end: '1990-01-15T09:20:09Z' },
+      { id: 'yamaganda', start: '1990-01-15T05:20:50Z', end: '1990-01-15T06:40:37Z' },
+    ])
+  )
+    fail(`day parts are ${JSON.stringify(day.parts)}`);
+  if (!String(p.pack?.pack).startsWith('vedic-default@'))
+    fail(`the answer did not come from the built-in pack: pack ${JSON.stringify(p.pack)}`);
+  if (typeof p.library?.swisseph !== 'string') fail(`library is ${JSON.stringify(p.library)}`);
+  const text = on.rendered_text?.en ?? '';
+  if (!text.endsWith(FOOTER))
+    fail(`the English text does not end with the footer: ...${text.slice(-120)}`);
+  if (
+    !text.includes(
+      '| Moon | 140.9094 | Simha | 20.9094 | Purva Phalguni | 3 | Venus | no | 5 | - |',
+    )
+  )
+    fail('the English text lacks the Moon row');
+  if (text.includes('[phone]')) fail('the English text holds [phone]');
+  if (
+    /\b(good|bad|auspicious|inauspicious|lucky|unlucky|benefic|malefic|favou?rable)\b/i.test(text)
+  )
+    fail('the text carries a word the product refuses');
+  console.log(
+    'on: nine grahas, lagna, houses, Venus dasha 8.635929 years, first pass to 2098-09-05, running Rahu, tithi 20, yoga 4, karana 39, sunrise 01:21:32Z, hora, Rog, three parts',
+  );
+
+  // 4. A date-only birth is the typed state, never a guess.
+  const typed = await stateOf(dateOnly.id);
+  if (
+    typed?.status !== 'not_computable' ||
+    typed.code !== 'BIRTH_TIME_UNKNOWN' ||
+    typed.reason !== 'birth_time_unknown' ||
+    typed.payload !== null
+  )
+    fail(`date-only birth: expected BIRTH_TIME_UNKNOWN, got ${JSON.stringify(typed)}`);
+  console.log('date-only birth: not_computable, BIRTH_TIME_UNKNOWN');
+
+  // 5. No place: the sidereal positions, nakshatras, dasha and panchang stay; the place parts say so.
+  const np = (await stateOf(bare.id))?.payload;
+  if (!np) fail('a birth with no place gave no chart');
+  const noHouse = (xs) => xs.map(({ house: _h, ...g }) => g);
+  if (!same(noHouse(np.grahas), noHouse(p.grahas))) fail('no place: the grahas differ');
+  if (np.grahas.some((g) => g.house !== null)) fail('no place: a graha has a house');
+  if (!same(np.dasha, p.dasha)) fail('no place: the dasha differs');
+  for (const k of ['tithi', 'nakshatra', 'yoga', 'karana'])
+    if (!same(np.panchang[k], p.panchang[k])) fail(`no place: the panchang ${k} differs`);
+  for (const [k, v] of [
+    ['lagna', np.lagna],
+    ['houses', np.houses],
+    ['vara', np.panchang.vara],
+    ['day', np.panchang.day],
+  ])
+    if (!same(v, { status: 'unavailable', reason: 'location_required' }))
+      fail(`no place: ${k} is ${JSON.stringify(v)}`);
+  await vedic({ day_begins: 'midnight' });
+  const mid = (await stateOf(bare.id))?.payload?.panchang?.vara;
+  if (!same(mid, { status: 'ok', day: 'monday', basis: 'midnight' }))
+    fail(`no place, day begins at midnight: vara is ${JSON.stringify(mid)}`);
+  await vedic({ day_begins: null });
+  console.log(
+    'no place: positions, dasha and panchang kept; lagna, houses, weekday (sunrise) and day: location_required',
+  );
+
+  // 6. The options reach the payload; what the provider does not offer is refused and changes nothing.
+  await vedic({ node: 'mean', house_system: 'equal', year_length: 'julian', dasha_levels: 5 });
+  const o = (await stateOf(person.id)).payload;
+  if (!same([o.grahas[7].nakshatra, o.grahas[7].pada], ['dhanishta', 1]))
+    fail(`mean node: Rahu is ${JSON.stringify(o.grahas[7])}`);
+  if (o.grahas[0].house !== 9 || o.grahas[4].house !== 3) fail('equal houses: the Sun is not in 9');
+  if (o.dasha.periods[0].end !== '1998-09-04T13:03:24Z')
+    fail(`Julian year: the first period ends ${o.dasha.periods[0].end}`);
+  if (o.dasha.running.chain.length !== 5 || o.dasha.levels !== 5)
+    fail(`levels 5: the running chain has ${o.dasha.running.chain.length} rows`);
+  if (!same(count(o.dasha.periods, 4), [9, 81, 729, 0])) fail('levels 5 stored more than level 3');
+  await vedic({ ayanamsa: 'j2000', node: 'true', house_system: 'whole-sign' });
+  const j = (await stateOf(person.id)).payload.grahas[1];
+  if (!same([j.nakshatra, j.pada], ['hasta', 2])) fail(`J2000: the Moon is ${JSON.stringify(j)}`);
+  console.log(
+    'options: mean node (Dhanishta 1), equal houses, Julian year, 5 levels, J2000 (Hasta 2)',
+  );
+  const before = (await call('GET', '/api/settings/charts')).vedic;
+  const refusals = [
+    [{ house_system: 'placidus' }, 'house_system'],
+    [{ dasha_system: 'ashtottari' }, 'OPTION_INVALID'],
+    [{ year_length: 'no-such-year' }, 'OPTION_INVALID'],
+    [{ school: 'no-such-school' }, 'CHART_SCHOOL_UNKNOWN'],
+  ];
+  for (const [body, want] of refusals) {
+    const msg = await refusedWith(body);
+    if (!msg.includes(want))
+      fail(`${JSON.stringify(body)} was not refused with ${want}: ${msg || 'accepted'}`);
+    console.log(`refused ${JSON.stringify(body)}: ${msg.slice(0, 100)}`);
+  }
+  if (!same((await call('GET', '/api/settings/charts')).vedic, before))
+    fail('a refused option changed the settings');
+
+  // 7. The options cleared: the first payload comes back byte for byte.
+  await vedic({
+    ayanamsa: 'lahiri',
+    node: 'true',
+    house_system: 'whole-sign',
+    dasha_system: null,
+    dasha_levels: 3,
+    year_length: null,
+    day_begins: null,
+    school: null,
+  });
+  const back = await stateOf(person.id);
+  if (JSON.stringify(back?.payload) !== JSON.stringify(p))
+    fail(
+      `options cleared: the payload differs from the first one:\n${JSON.stringify(back?.payload)}\n${JSON.stringify(p)}`,
+    );
+  console.log('options cleared: the payload is the first payload again, byte for byte');
+
+  // 8. Switched off again: the state is gone and the settings are as they were.
+  await vedic({ enabled: false });
+  if (await stateOf(person.id)) fail('a vedic state is still there after switching off');
+  const after = (await call('GET', '/api/settings/charts')).vedic;
+  if (!same(after, { ...original }))
+    fail(`settings after switching off ${JSON.stringify(after)}, were ${JSON.stringify(original)}`);
+  console.log('switched off: no vedic state, settings as at the start');
+  console.log('OK');
+} catch (e) {
+  console.error(`FAIL: ${e instanceof Error ? e.message : e}`);
+  process.exitCode = 1;
+} finally {
+  docker('rm', '-f', NAME);
+  rmSync(dir, { recursive: true, force: true });
+}

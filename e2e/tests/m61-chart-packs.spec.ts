@@ -68,6 +68,7 @@ test('Settings > Packs: the chart adapters are listed with their schools and pre
     'I Ching',
     'Mesoamerican calendars: names and conventions', // MM.3a: the same
     'Reverse engineer: default questions', // MRE: its one built-in pack (events and techniques included), no "Use this one"
+    'Vedic (Jyotish): rashi, nakshatras, dignities, dasha and panchang tables', // MM.5a: the same
     WESTERN,
     ZIWEI,
   ]);
@@ -298,8 +299,8 @@ test.describe('a hostile chart-data pack', () => {
       );
       expect(JSON.stringify(installed)).not.toContain(folder.replace('-data-', '-'));
       await expect(methods(page).getByRole('button', { name: /^Use this one/ })).toHaveCount(0);
-      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican, Hebrew and Human Design packs (MM).
-      await expect(methods(page).getByRole('listitem')).toHaveCount(11);
+      // I Ching, 紫微, 八字 and western, the three built-in chart styles (M7.7), the one Reverse engineer pack (MRE) and the Mesoamerican, Hebrew, Human Design and Vedic packs (MM).
+      await expect(methods(page).getByRole('listitem')).toHaveCount(12);
     });
   }
 });

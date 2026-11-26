@@ -14,7 +14,7 @@ Scratch scripts (not in the repository): `/private/tmp/claude-501/-Users-kwongtn
 | Evidence step (5.6) | done 2026-11-26 |
 | **Licence** (contract 2.3) | **STOPS: owner questions 1 and 2 (section 11).** The dignity, dasha and nakshatra tables were read in copyrighted English translations and in repositories; the day-part and choghadiya tables have no primary source |
 | Round R-5a (E3 section 12.13, E4 the 12.8 pack-files bullet; E2 not needed) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy, **not authorised**; apply it after R-6 |
-| Build | **not started and not allowed** until the owner answers questions 1 and 2 and authorises R-5a by name |
+| Build | **built 2026-11-26** after the owner authorised R-5a and both licence stops (section 14) |
 | Owner questions | 21, in section 11, each with a recommended answer |
 | New error code | none (section 8.1); three part-level reason strings, one of them new (`no_sunrise`) |
 | Existing tests changed | none expected; two existing lists gain a row by design (the provider ids in `snapshot.test.ts`, the pack-folder count) |
@@ -716,3 +716,30 @@ The two repository comments that this step found wrong were **already corrected*
 | hindutone, tempora, satyori, dekhopanchang, VedicFeed web pages | terms not read; VedicFeed and satyori all rights reserved | numbers compared as text through a summarising tool; none stored as text; VedicFeed is a cross-check only |
 | Wikipedia (Dasha, Nakshatra, Year) | CC BY-SA 4.0 | pointers only; no text in the pack |
 **Draft attribution line for the pack's `ATTRIBUTION.md`:** "The figures of this pack (the signs and nakshatras and their order, the degrees of dignity of the seven grahas, the Vimshottari and Yogini years and order, the 27 yoga names, the karana orders, the order of the planetary hours, the eight parts of the day and the choghadiya cycles) are facts given in the classical works named in each table's source note (Brihat Parashara Hora Shastra, the Surya-Siddhanta in Burgess's 1860 translation, Sewell and Dikshit's The Indian Calendar of 1896) and found in the open-source calculators PyJHora, dashaflow, jyotishganit, jyotishyamitra and panchangJS, which were read as text; no code, comment or sentence of any of them or of any translation is copied. The pack holds names and numbers only: nothing says what a placement, a dignity or a period means."
+
+## 14. Build (2026-11-26)
+Decisions and deviations: `docs/adr/0126-mm5a-vedic-core.md`. SPEC 12.13 and 12.8 (R-5a, applied 2026-11-26, `spec-edit-log.md`) are the text built to. The owner answered all 21 questions as recommended, both licence stops included.
+
+### What exists
+| Area | Where |
+|---|---|
+| Core | `packages/core/src/providers/{vedic.ts, vedic-kernel.ts, vedic-render.ts, chart-data-vedic.ts, vedic-test-util.ts}`; registration in `registry.ts`, `chart.ts`, `api/views/context.ts`, `packs/check-other.ts`, `packs/context.ts`, `methods/pack-choice.ts`; settings group `vedic` in `domain/settings.ts` |
+| Pack | `packages/packs/methods/vedic-default/` (method, rashi, nakshatras, dignities, dasha, year-lengths, panchang, schools, `ATTRIBUTION.md`); `packages/packs/vedic-pack.test.ts` (53 tests); four `source` notes shortened to the loader's 600-character cap (full text in `ATTRIBUTION.md`) |
+| Server | `context/{chart-options,chart-packs,charts}.ts`, `packs/chart-choices.ts`; tests `vedic-{switch,states,gate,vectors}.test.ts` (36, 23, 110, 33), `registration.test.ts`, the cross-user recipe |
+| Web | `charts/VedicChart.svelte` and the chart registrations, `settings/ChartsForm.svelte` and `ChartsSection.svelte`, the Composer variables, en and zh-CN (zh-TW generated) |
+| E2E and Docker | `e2e/tests/mm-vedic.spec.ts` (11 tests), `scripts/docker-vedic-smoke.mjs`; stale counts in `m61-a11y.spec.ts` (Charts fieldsets 8 to 9, pack list 12 to 13) and `m61-chart-packs.spec.ts` |
+
+### Proof
+- Areas: core and packs (the whole of packages/core and packages/packs) green; server area 118 files and 2,387 tests; web area 101 files and 1,088 tests; `tsc`, Biome, `pnpm guard`, `check-user-scope` green; two mutations of the gate (dropping `vedic` from `PLACE_GATED`, reverting the bundle filter) make the gate tests fail.
+- e2e: `mm-vedic.spec.ts` 11 of 11 (22 of 22 with `--repeat-each=2`); with `m61-a11y` and `m61-chart-packs`, 35 passed and 4 skipped (the screenshot walk); the other `mm-*` specs 72 of 72 and eight other settings, language and western specs 76 of 76.
+- Docker (OrbStack): `seshatlas:mm5a` boots read-only with all capabilities dropped; `/api/methods` lists `vedic-default@1.0.0`; `docker-vedic-smoke.mjs` OK; the human-design, hebrew, western-blocks, western-timing, chart-style, guide and mesoamerican smokes pass on the same image.
+- Fixtures: the Lahiri value at 2019-01-01 is held to 0.2 arcsecond against the published table; every other pin (the probe chart's cells, the Venus dasha dates, sunrise and the day parts, to the second) is **computed, not a published value**, and each test name says so.
+
+### Notes for the owner
+- **The Yogini dasha stores one 36-year cycle.** For the probe birth (1990) the cycle ended about 2022, so the `running` chain is empty today and the tab says "None". Two libraries show three cycles (108 years): a choice you may want to revisit (status 3.4; owner question 14).
+- The kernel's sunrise is one second later than the consolidator's hand-run (the code's values are pinned); under `day_begins: midnight` the civil weekday serves the weekday, the hora lord, the choghadiya slot and the day parts.
+- Three source or school wordings are on the wording review: the karana school name ("as the Surya Siddhanta gives the fixed four") and the tropical and Julian year source notes.
+
+### Not run or not done
+Firefox, WebKit, the whole Chromium suite after MM.5a, a real phone and a screen reader; the `corepack pnpm check` on the final tree (area runs only); Ashtottari, Abhijit, node dignities, a glossary and the square pictures (slice 5f), by decision.
+
