@@ -181,7 +181,7 @@
     return out;
   });
   // Chart variables (M6, ADR-0047) are filled from the querent's birth data; a missing one says why. The variables of a system with a
-  // switch (the Mesoamerican calendars, the Hebrew date, Human Design, Vedic) exist only while it is on: off, the server treats them as plain unknown names, so they get no
+  // switch (the Mesoamerican calendars, the Hebrew date, Human Design, Vedic, Feng Shui) exist only while it is on: off, the server treats them as plain unknown names, so they get no
   // description here either.
   const BUILTIN_VARIABLES =
     'ziwei.natal ziwei.decadal ziwei.yearly ziwei.monthly ziwei.daily ziwei.footer bazi.pillars bazi.dayMaster bazi.elements bazi.luck bazi.yearly bazi.footer western.natal western.transits western.footer'.split(
@@ -200,6 +200,10 @@
   const VEDIC_VARIABLES = 'grahas lagna houses dasha panchang footer'
     .split(' ')
     .map((k) => `vedic.${k}`);
+  // The prompt prefix is `feng_shui`; the keys are the payload's blocks.
+  const FENG_SHUI_VARIABLES = 'kua flying_stars annual footer'
+    .split(' ')
+    .map((k) => `feng_shui.${k}`);
   // The four extra Western blocks (MM.4b) are options of the Western chart: their variables exist only while the block's option is on.
   const westernBlocks = $derived(
     (['lots', 'patterns', 'parallels', 'fixed_stars'] as const)
@@ -218,6 +222,9 @@
         ? HUMAN_DESIGN_VARIABLES
         : []),
       ...(enabledChartIds(settings.current?.charts).includes('vedic') ? VEDIC_VARIABLES : []),
+      ...(enabledChartIds(settings.current?.charts).includes('feng-shui')
+        ? FENG_SHUI_VARIABLES
+        : []),
       ...westernBlocks,
     ]),
   );

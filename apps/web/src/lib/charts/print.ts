@@ -18,6 +18,7 @@ const KIND_OF: Record<Provider, PrintKind | null> = {
   hebrew: null,
   'human-design': null,
   vedic: null,
+  'feng-shui': null,
 };
 export const kindOf = (p: Provider): PrintKind | null => KIND_OF[p];
 

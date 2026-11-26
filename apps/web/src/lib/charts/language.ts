@@ -95,6 +95,9 @@ export function languageNote(
     case 'vedic':
       // The names of a rashi, nakshatra, tithi and the rest are the pack's own (Latin spellings of the Sanskrit); the headings follow the chart language.
       return null;
+    case 'feng-shui':
+      // The names of a mansion, a mountain, a branch, a killing and a star are the pack's own (pinyin with the Chinese); the headings follow the chart language.
+      return null;
     default:
       return unhandledProvider(provider);
   }

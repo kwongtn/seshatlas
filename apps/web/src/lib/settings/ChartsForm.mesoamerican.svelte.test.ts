@@ -165,6 +165,7 @@ describe('the Mesoamerican row of the Charts form', () => {
       hebrew: 'Show the Hebrew date',
       human_design: 'Show Human Design',
       vedic: 'Show Vedic',
+      feng_shui: 'Show Feng Shui',
       western_timing: 'Show the timing panel on the Western tab',
     };
     for (const g of switchable) {

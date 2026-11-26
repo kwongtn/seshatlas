@@ -41,7 +41,19 @@ export function chartFixes(reason: ChartReason | null, id: string, provider?: st
   // Vedic: the Moon, the Ascendant and the dasha need the time of day. A missing place is not a reason here (the part says so itself).
   if (provider === 'vedic' && reason === 'birth_time_unknown')
     return [{ href: `${edit}#birth`, label: t('charts.fix.vd.time') }];
+  // Feng Shui: the 立春 day needs the time of day to say which year it belongs to; a target that is not typed is fixed in Settings (the default).
+  if (provider === 'feng-shui' && reason === 'birth_time_unknown')
+    return [{ href: `${edit}#birth`, label: t('charts.fix.fs.time') }];
   switch (reason) {
+    // A property with no facing, or with a facing and neither a period nor a date to read it from: the property section of the entity form
+    // (the reasons are Feng Shui's alone, so no provider is needed). A period may also come from the date the property began.
+    case 'facing_missing':
+      return [{ href: `${edit}#ef-property`, label: t('charts.fix.fs.facing') }];
+    case 'period_missing':
+      return [
+        { href: `${edit}#ef-property`, label: t('charts.fix.fs.period') },
+        { href: `${edit}#birth`, label: t('charts.fix.fs.began') },
+      ];
     case 'birth_missing':
     case 'birth_time_unknown':
     case 'date_out_of_range':
@@ -77,6 +89,15 @@ const VEDIC_REASONS: readonly ChartReason[] = [
   'birth_time_unknown',
   'date_out_of_range',
   'ephemeris_unavailable',
+];
+
+/** The reasons the Feng Shui tab says in its own words (the others read right as they are: no gender, an unsupported gender, a bad option, an unknown school, an invalid pack). */
+const FENG_SHUI_REASONS: readonly ChartReason[] = [
+  'birth_missing',
+  'birth_time_unknown',
+  'date_out_of_range',
+  'facing_missing',
+  'period_missing',
 ];
 
 const iso = (d: { y: number; m: number; d: number }) =>
@@ -125,6 +146,10 @@ export function chartReasonText(
       from: String(new Date(WESTERN_SPAN_MS.from).getUTCFullYear()),
       to: String(new Date(WESTERN_SPAN_MS.to - 1).getUTCFullYear()),
     });
+  // Feng Shui: no time of day is needed except on the day the year changes; the dates are the code's own, not the 1582 gap's.
+  // shortcut: the span is written here (core keeps it private); use core's when it exports it.
+  if (id === 'feng-shui' && reason !== null && FENG_SHUI_REASONS.includes(reason))
+    return t('charts.reason.fs', { reason, from: '1582-10-15', to: '2400-12-31' });
   if (id === 'mesoamerican' && (reason === 'birth_missing' || reason === 'date_out_of_range'))
     return t('charts.reason.mesoamerican', {
       reason,

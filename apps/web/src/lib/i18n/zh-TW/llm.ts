@@ -354,6 +354,13 @@ export default {
   'composer.varDesc.vedic.panchang':
     '出生時刻的 Panchang：Tithi、Paksha、Nakshatra、Pada、Yoga、Karana 和星期，然後是日出、日落、Hora、Choghadiya 和一日的各段。',
   'composer.varDesc.vedic.footer': '說明這張盤是計算結果、不是解讀的那一行。',
+  'composer.varDesc.feng_shui.kua':
+    '出生年份和性別的命卦數、它的卦和組，以及按方位排列的八宅；或它沒有列出的原因。',
+  'composer.varDesc.feng_shui.flying_stars':
+    '實測的朝向、坐山和向山、運，以及九宮的基盤、山盤和水盤的星；或它們沒有列出的原因。',
+  'composer.varDesc.feng_shui.annual':
+    '設定裡所輸入年份或日期的流年星：九宮、五、太歲和三煞，輸入日期時還有當月；或它沒有列出的原因。',
+  'composer.varDesc.feng_shui.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.tokens': '目前提示詞大小：約 {estimate} 個令牌，預算 {budget}。',
   'composer.saveAs': '另存為模板',
   'composer.saveVersion': '儲存為新版本',

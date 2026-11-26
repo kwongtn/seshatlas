@@ -5,6 +5,8 @@ import {
   type ChartState,
   type EntityCharts,
   type EphemerisBackend,
+  type FengShuiPayload,
+  fengShuiProvider,
   getEphemerisBackend,
   type HdBody,
   type HdCell,
@@ -422,5 +424,586 @@ export function vedicEntry(payload: VedicPayload = vedicPayloadFixture()) {
     input_hash: 'hash',
     payload: JSON.parse(JSON.stringify(payload)),
     rendered_text: Object.fromEntries(LOCALES.map((l) => [l, vedicProvider.render(payload, l)])),
+  };
+}
+
+/**
+ * The Feng Shui payload of a person born 1990-03-15 08:30 (Asia/Shanghai), a woman, who also holds a property facing 165 degrees with the
+ * period 9 typed, read for the target 2026-06-15, as core's provider writes it with the built-in pack: `computed, not a published value`
+ * (the plates of the 165-degree period-9 chart are the ones of docs/handoffs/mm-7-status.md 7.7, computed by our own arithmetic).
+ */
+export const fengShuiPayloadFixture = (): FengShuiPayload => ({
+  kua: {
+    status: 'ok',
+    year: 1990,
+    year_boundary: 'lichun',
+    raw: 5,
+    number: 8,
+    converted: true,
+    trigram: 'gen',
+    group: 'west',
+    mansions: [
+      {
+        id: 'wu-gui',
+        direction: 'N',
+      },
+      {
+        id: 'fu-wei',
+        direction: 'NE',
+      },
+      {
+        id: 'liu-sha',
+        direction: 'E',
+      },
+      {
+        id: 'jue-ming',
+        direction: 'SE',
+      },
+      {
+        id: 'huo-hai',
+        direction: 'S',
+      },
+      {
+        id: 'sheng-qi',
+        direction: 'SW',
+      },
+      {
+        id: 'yan-nian',
+        direction: 'W',
+      },
+      {
+        id: 'tian-yi',
+        direction: 'NW',
+      },
+    ],
+  },
+  flying_stars: {
+    status: 'ok',
+    facing: {
+      degrees: 165,
+      mountain: 'bing',
+      palace: 's',
+      reading: 'compass',
+    },
+    sitting: {
+      mountain: 'ren',
+      palace: 'n',
+    },
+    period: {
+      number: 9,
+      source: 'typed',
+    },
+    mountain_plate: {
+      centre: 5,
+      direction: 'forward',
+    },
+    water_plate: {
+      centre: 4,
+      direction: 'reverse',
+    },
+    palaces: [
+      {
+        palace: 'se',
+        base: 8,
+        mountain: 4,
+        water: 5,
+      },
+      {
+        palace: 's',
+        base: 4,
+        mountain: 9,
+        water: 9,
+      },
+      {
+        palace: 'sw',
+        base: 6,
+        mountain: 2,
+        water: 7,
+      },
+      {
+        palace: 'e',
+        base: 7,
+        mountain: 3,
+        water: 6,
+      },
+      {
+        palace: 'c',
+        base: 9,
+        mountain: 5,
+        water: 4,
+      },
+      {
+        palace: 'w',
+        base: 2,
+        mountain: 7,
+        water: 2,
+      },
+      {
+        palace: 'ne',
+        base: 3,
+        mountain: 8,
+        water: 1,
+      },
+      {
+        palace: 'n',
+        base: 5,
+        mountain: 1,
+        water: 8,
+      },
+      {
+        palace: 'nw',
+        base: 1,
+        mountain: 6,
+        water: 3,
+      },
+    ],
+  },
+  annual: {
+    status: 'ok',
+    target: '2026-06-15',
+    year: 2026,
+    centre_star: 1,
+    palaces: [
+      {
+        palace: 'se',
+        star: 9,
+      },
+      {
+        palace: 's',
+        star: 5,
+      },
+      {
+        palace: 'sw',
+        star: 7,
+      },
+      {
+        palace: 'e',
+        star: 8,
+      },
+      {
+        palace: 'c',
+        star: 1,
+      },
+      {
+        palace: 'w',
+        star: 3,
+      },
+      {
+        palace: 'ne',
+        star: 4,
+      },
+      {
+        palace: 'n',
+        star: 6,
+      },
+      {
+        palace: 'nw',
+        star: 2,
+      },
+    ],
+    star_5_palace: 's',
+    tai_sui: {
+      branch: 'wu',
+      mountain: 'wu',
+      palace: 's',
+    },
+    three_killings: [
+      {
+        id: 'jie-sha',
+        branch: 'hai',
+        mountain: 'hai',
+        palace: 'nw',
+      },
+      {
+        id: 'zai-sha',
+        branch: 'zi',
+        mountain: 'zi',
+        palace: 'n',
+      },
+      {
+        id: 'sui-sha',
+        branch: 'chou',
+        mountain: 'chou',
+        palace: 'ne',
+      },
+    ],
+    month: {
+      index: 5,
+      branch: 'wu',
+      centre_star: 4,
+      palaces: [
+        {
+          palace: 'se',
+          star: 3,
+        },
+        {
+          palace: 's',
+          star: 8,
+        },
+        {
+          palace: 'sw',
+          star: 1,
+        },
+        {
+          palace: 'e',
+          star: 2,
+        },
+        {
+          palace: 'c',
+          star: 4,
+        },
+        {
+          palace: 'w',
+          star: 6,
+        },
+        {
+          palace: 'ne',
+          star: 7,
+        },
+        {
+          palace: 'n',
+          star: 9,
+        },
+        {
+          palace: 'nw',
+          star: 5,
+        },
+      ],
+    },
+  },
+  library: {
+    'lunar-typescript': '1.8.6',
+  },
+  options: {
+    year_boundary: 'lichun',
+    target: '2026-06-15',
+    school: 'default',
+  },
+  pack: {
+    pack: 'feng-shui-default@1.0.0',
+    hash: '4dcab30d27b4d384',
+    school: 'default',
+  },
+  approximate_time: false,
+  labels: {
+    mansion: {
+      'fu-wei': {
+        en: 'Fu Wei',
+        'zh-CN': '伏位',
+        'zh-TW': '伏位',
+      },
+      'huo-hai': {
+        en: 'Huo Hai',
+        'zh-CN': '祸害',
+        'zh-TW': '禍害',
+      },
+      'jue-ming': {
+        en: 'Jue Ming',
+        'zh-CN': '绝命',
+        'zh-TW': '絕命',
+      },
+      'liu-sha': {
+        en: 'Liu Sha',
+        'zh-CN': '六煞',
+        'zh-TW': '六煞',
+      },
+      'sheng-qi': {
+        en: 'Sheng Qi',
+        'zh-CN': '生气',
+        'zh-TW': '生氣',
+      },
+      'tian-yi': {
+        en: 'Tian Yi',
+        'zh-CN': '天医',
+        'zh-TW': '天醫',
+      },
+      'wu-gui': {
+        en: 'Wu Gui',
+        'zh-CN': '五鬼',
+        'zh-TW': '五鬼',
+      },
+      'yan-nian': {
+        en: 'Yan Nian',
+        'zh-CN': '延年',
+        'zh-TW': '延年',
+      },
+    },
+    trigram: {
+      gen: {
+        en: 'Gen',
+        'zh-CN': '艮',
+        'zh-TW': '艮',
+      },
+    },
+    group: {
+      west: {
+        en: 'West group',
+        'zh-CN': '西四命',
+        'zh-TW': '西四命',
+      },
+    },
+    mountain: {
+      zi: {
+        en: 'Zi',
+        'zh-CN': '子',
+        'zh-TW': '子',
+      },
+      chou: {
+        en: 'Chou',
+        'zh-CN': '丑',
+        'zh-TW': '丑',
+      },
+      bing: {
+        en: 'Bing',
+        'zh-CN': '丙',
+        'zh-TW': '丙',
+      },
+      wu: {
+        en: 'Wu',
+        'zh-CN': '午',
+        'zh-TW': '午',
+      },
+      hai: {
+        en: 'Hai',
+        'zh-CN': '亥',
+        'zh-TW': '亥',
+      },
+      ren: {
+        en: 'Ren',
+        'zh-CN': '壬',
+        'zh-TW': '壬',
+      },
+    },
+    branch: {
+      zi: {
+        en: 'Zi',
+        'zh-CN': '子',
+        'zh-TW': '子',
+      },
+      chou: {
+        en: 'Chou',
+        'zh-CN': '丑',
+        'zh-TW': '丑',
+      },
+      wu: {
+        en: 'Wu',
+        'zh-CN': '午',
+        'zh-TW': '午',
+      },
+      hai: {
+        en: 'Hai',
+        'zh-CN': '亥',
+        'zh-TW': '亥',
+      },
+    },
+    killing: {
+      'jie-sha': {
+        en: 'Jie Sha',
+        'zh-CN': '劫煞',
+        'zh-TW': '劫煞',
+      },
+      'zai-sha': {
+        en: 'Zai Sha',
+        'zh-CN': '灾煞',
+        'zh-TW': '災煞',
+      },
+      'sui-sha': {
+        en: 'Sui Sha',
+        'zh-CN': '岁煞',
+        'zh-TW': '歲煞',
+      },
+    },
+    star: {
+      '1': {
+        en: '1 White',
+        'zh-CN': '一白',
+        'zh-TW': '一白',
+      },
+      '4': {
+        en: '4 Green',
+        'zh-CN': '四绿',
+        'zh-TW': '四綠',
+      },
+      '5': {
+        en: '5 Yellow',
+        'zh-CN': '五黄',
+        'zh-TW': '五黃',
+      },
+    },
+    palace: {
+      n: 'N',
+      sw: 'SW',
+      e: 'E',
+      se: 'SE',
+      c: 'centre',
+      nw: 'NW',
+      w: 'W',
+      ne: 'NE',
+      s: 'S',
+    },
+  },
+});
+
+/**
+ * The payload of a property facing 165 degrees with no typed period, begun on 2005-06-15 (period 8 from the date, no time of day) and no
+ * gender: the Kua block unavailable (`gender_missing`) and the annual block unavailable (`target_required`); `computed, not a published
+ * value` (status 7.7).
+ */
+export const fengShuiPropertyPayloadFixture = (): FengShuiPayload => ({
+  kua: {
+    status: 'unavailable',
+    reason: 'gender_missing',
+  },
+  flying_stars: {
+    status: 'ok',
+    facing: {
+      degrees: 165,
+      mountain: 'bing',
+      palace: 's',
+      reading: 'compass',
+    },
+    sitting: {
+      mountain: 'ren',
+      palace: 'n',
+    },
+    period: {
+      number: 8,
+      source: 'date',
+    },
+    mountain_plate: {
+      centre: 4,
+      direction: 'reverse',
+    },
+    water_plate: {
+      centre: 3,
+      direction: 'forward',
+    },
+    palaces: [
+      {
+        palace: 'se',
+        base: 7,
+        mountain: 5,
+        water: 2,
+      },
+      {
+        palace: 's',
+        base: 3,
+        mountain: 9,
+        water: 7,
+      },
+      {
+        palace: 'sw',
+        base: 5,
+        mountain: 7,
+        water: 9,
+      },
+      {
+        palace: 'e',
+        base: 6,
+        mountain: 6,
+        water: 1,
+      },
+      {
+        palace: 'c',
+        base: 8,
+        mountain: 4,
+        water: 3,
+      },
+      {
+        palace: 'w',
+        base: 1,
+        mountain: 2,
+        water: 5,
+      },
+      {
+        palace: 'ne',
+        base: 2,
+        mountain: 1,
+        water: 6,
+      },
+      {
+        palace: 'n',
+        base: 4,
+        mountain: 8,
+        water: 8,
+      },
+      {
+        palace: 'nw',
+        base: 9,
+        mountain: 3,
+        water: 4,
+      },
+    ],
+  },
+  annual: {
+    status: 'unavailable',
+    reason: 'target_required',
+  },
+  library: {
+    'lunar-typescript': '1.8.6',
+  },
+  options: {
+    year_boundary: 'lichun',
+    target: null,
+    school: 'default',
+  },
+  pack: {
+    pack: 'feng-shui-default@1.0.0',
+    hash: '4dcab30d27b4d384',
+    school: 'default',
+  },
+  approximate_time: false,
+  labels: {
+    mansion: {},
+    trigram: {},
+    group: {},
+    mountain: {
+      bing: {
+        en: 'Bing',
+        'zh-CN': '丙',
+        'zh-TW': '丙',
+      },
+      ren: {
+        en: 'Ren',
+        'zh-CN': '壬',
+        'zh-TW': '壬',
+      },
+    },
+    branch: {},
+    killing: {},
+    star: {
+      '3': {
+        en: '3 Jade',
+        'zh-CN': '三碧',
+        'zh-TW': '三碧',
+      },
+      '4': {
+        en: '4 Green',
+        'zh-CN': '四绿',
+        'zh-TW': '四綠',
+      },
+    },
+    palace: {
+      n: 'N',
+      sw: 'SW',
+      e: 'E',
+      se: 'SE',
+      c: 'centre',
+      nw: 'NW',
+      w: 'W',
+      ne: 'NE',
+      s: 'S',
+    },
+  },
+});
+
+/** The chart entry the server sends for a Feng Shui payload: the payload as JSON and core's own copy in each language. */
+export function fengShuiEntry(payload: FengShuiPayload = fengShuiPayloadFixture()) {
+  return {
+    ...ok('feng-shui'),
+    provider_version: '1',
+    input_hash: 'hash',
+    payload: JSON.parse(JSON.stringify(payload)),
+    rendered_text: Object.fromEntries(LOCALES.map((l) => [l, fengShuiProvider.render(payload, l)])),
   };
 }

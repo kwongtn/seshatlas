@@ -9,12 +9,14 @@
     type WesternPayload,
   } from '@seshatlas/core';
   import BaziChart from './BaziChart.svelte';
+  import FengShuiChart from './FengShuiChart.svelte';
   import HebrewChart from './HebrewChart.svelte';
   import HumanDesignChart from './HumanDesignChart.svelte';
   import { chartChosen, chartLang, chartT, languageNote } from './language.js';
   import MesoamericanChart from './MesoamericanChart.svelte';
   import {
     baziPayload,
+    fengShuiPayload,
     hebrewPayload,
     humanDesignPayload,
     mesoamericanPayload,
@@ -51,6 +53,7 @@
   const he = $derived(id === 'hebrew' ? hebrewPayload(chart.payload) : null);
   const hd = $derived(id === 'human-design' ? humanDesignPayload(chart.payload) : null);
   const vd = $derived(id === 'vedic' ? vedicPayload(chart.payload) : null);
+  const fs = $derived(id === 'feng-shui' ? fengShuiPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
 </script>
 
@@ -79,6 +82,9 @@
   {:else if vd}
     <!-- The approximate time is said above for every chart that reads a time of day. -->
     <VedicChart payload={vd} {schoolLabel} {birthHref} />
+  {:else if fs}
+    <!-- The approximate time is said by the tab itself: it counts only when a block read the year (the general note speaks of the double hour). -->
+    <FengShuiChart payload={fs} {schoolLabel} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

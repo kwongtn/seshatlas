@@ -5,7 +5,7 @@
   // PATCH /api/settings/charts, which merges (null clears a key); stored charts become stale and recompute on use.
   import {
     AYANAMSAS,
-    type ChartSettingsInput,
+    ChartSettingsInput,
     type ChartSettingsView,
     DEFAULT_WESTERN_DATA,
     DEFAULT_WESTERN_TIMING,
@@ -116,6 +116,13 @@
   let vdYear = $state(v0.vedic.year_length ?? '');
   let vdDay = $state<'' | 'sunrise' | 'midnight'>(v0.vedic.day_begins ?? '');
   let vdSchool = $state(v0.vedic.school ?? '');
+  // Feng Shui (SPEC §12.14): a switch (off until on) and the options that show only while it is on. The year boundary is one of two fixed
+  // values and the school comes from the pack in use; the target (a year or a date) has no default and is empty until the person types one.
+  let fsOn = $state(v0.feng_shui.enabled);
+  let fsBoundary = $state<'' | 'lichun' | 'lunar_new_year'>(v0.feng_shui.year_boundary ?? '');
+  let fsTarget = $state(v0.feng_shui.target ?? '');
+  let fsTargetError = $state('');
+  let fsSchool = $state(v0.feng_shui.school ?? '');
   // Human Design (SPEC §12.12): a switch (off until on) and the two options that show only while it is on. The node is one of two fixed
   // values; only the school comes from the pack in use.
   let hdOn = $state(v0.human_design.enabled);
@@ -166,6 +173,7 @@
   const hePack = $derived(packOf('hebrew'));
   const hdPack = $derived(packOf('human-design'));
   const vdPack = $derived(packOf('vedic'));
+  const fsPack = $derived(packOf('feng-shui'));
   const packsHref = `${resolve('/settings/packs')}#methods`;
 
   type Choice = { id: string; name: string; description: string | null; source: string | null };
@@ -350,7 +358,12 @@
       if (!Number.isFinite(n) || n < 0 || n > 30) orbErrors[a.id] = t('charts.set.orbInvalid');
       else overrides[a.id] = n;
     }
-    if (Object.keys(orbErrors).length) {
+    // The target is checked by the schema the server uses (a year, or a real date); it matters only while the switch is on and the field shows.
+    const fsTyped = fsTarget.trim();
+    const fsTargetOk =
+      fsTyped === '' || ChartSettingsInput.safeParse({ feng_shui: { target: fsTyped } }).success;
+    fsTargetError = fsOn && !fsTargetOk ? t('charts.set.fsTargetInvalid') : '';
+    if (Object.keys(orbErrors).length || fsTargetError) {
       await tick();
       form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       return;
@@ -421,6 +434,13 @@
         year_length: vdYear || null,
         day_begins: vdDay || null,
         school: vdSchool || null,
+      },
+      feng_shui: {
+        enabled: fsOn,
+        year_boundary: fsBoundary || null,
+        school: fsSchool || null,
+        // An empty field clears it. A bad one is refused above while the field shows; hidden, it is not sent.
+        ...(fsTargetOk && { target: fsTyped || null }),
       },
       human_design: { enabled: hdOn, node: hdNode, school: hdSchool || null },
       hebrew: {
@@ -785,6 +805,45 @@
         hint={t('charts.set.mmGlyphsHint')}
         bind:value={mmGlyph}
         options={glyphOptions}
+      />
+    {/if}
+  </fieldset>
+
+  <!-- Before Vedic, so Vedic, Human Design, the Hebrew date and the Western timing keep the last four places of the form. -->
+  <fieldset class="group">
+    <legend>{t('charts.set.fengShui')}</legend>
+    <Switch label={t('charts.set.fsEnabled')} hint={t('charts.set.fsEnabledHint')} bind:checked={fsOn} />
+    {#if fsOn}
+      {@render packLine(fsPack)}
+      {#if fsPack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(fsPack, fsSchool, 'charts.set.fsSchoolHint')}
+          bind:value={fsSchool}
+          options={schoolOptions(fsPack, fsSchool)}
+        />
+        <p class="meta">{t('charts.set.explicitNote')}</p>
+      {/if}
+      <Select
+        label={t('charts.set.fsYearBoundary')}
+        hint={t('charts.set.fsYearBoundaryHint')}
+        bind:value={fsBoundary}
+        options={[
+          unset,
+          ...(['lichun', 'lunar_new_year'] as const).map((v) =>
+            mark(v, t(`charts.set.fs.${v}`), 'lichun'),
+          ),
+        ]}
+      />
+      <!-- No placeholder: a suggested year would be a default. The two shapes are in the hint. -->
+      <TextInput
+        label={t('charts.set.fsTarget')}
+        hint={t('charts.set.fsTargetHint')}
+        error={fsTargetError || undefined}
+        optional
+        autocomplete="off"
+        spellcheck={false}
+        bind:value={fsTarget}
       />
     {/if}
   </fieldset>

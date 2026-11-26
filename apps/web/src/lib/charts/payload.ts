@@ -4,6 +4,7 @@
 import type {
   BaziPayload,
   BodyPosition,
+  FengShuiPayload,
   HebrewPayload,
   HumanDesignPayload,
   MesoamericanPayload,
@@ -200,6 +201,64 @@ export function vedicPayload(p: unknown): VedicPayload | null {
         [c.day.choghadiya.start, c.day.choghadiya.end].every(isStr) &&
         each(c.day.parts, (r) => [r.id, r.start, r.end].every(isStr))));
   return grahas && lagna && houses && dasha && panchang ? (p as unknown as VedicPayload) : null;
+}
+
+/**
+ * The three blocks (each ok or unavailable, any reason: the tab says "not shown" for one it does not know) and the recorded options
+ * must have the shapes the provider writes, or the tab shows the failure line. `labels` may be missing (a name then shows as its key).
+ */
+export function fengShuiPayload(p: unknown): FengShuiPayload | null {
+  if (!isObj(p) || !isObj(p.options) || !isObj(p.pack) || !isObj(p.library)) return null;
+  const cells = (xs: unknown, keys: string[]) =>
+    each(xs, (r) => isStr(r.palace) && keys.every((k) => isNum(r[k])));
+  const place = (x: unknown) => isObj(x) && isStr(x.mountain) && isStr(x.palace);
+  const plate = (x: unknown) =>
+    isObj(x) && isNum(x.centre) && (x.direction === 'forward' || x.direction === 'reverse');
+  const k = p.kua;
+  const kua =
+    isUnavailable(k) ||
+    (isObj(k) &&
+      k.status === 'ok' &&
+      [k.year, k.raw, k.number].every(isNum) &&
+      typeof k.converted === 'boolean' &&
+      isStr(k.year_boundary) &&
+      isStr(k.trigram) &&
+      isStr(k.group) &&
+      each(k.mansions, (m) => isStr(m.id) && isStr(m.direction)));
+  const f = p.flying_stars;
+  const flying =
+    isUnavailable(f) ||
+    (isObj(f) &&
+      f.status === 'ok' &&
+      isObj(f.facing) &&
+      isNum(f.facing.degrees) &&
+      place(f.facing) &&
+      place(f.sitting) &&
+      isObj(f.period) &&
+      isNum(f.period.number) &&
+      (f.period.source === 'typed' || f.period.source === 'date') &&
+      plate(f.mountain_plate) &&
+      plate(f.water_plate) &&
+      cells(f.palaces, ['base', 'mountain', 'water']));
+  const a = p.annual;
+  const annual =
+    isUnavailable(a) ||
+    (isObj(a) &&
+      a.status === 'ok' &&
+      isStr(a.target) &&
+      [a.year, a.centre_star].every(isNum) &&
+      isStr(a.star_5_palace) &&
+      cells(a.palaces, ['star']) &&
+      isObj(a.tai_sui) &&
+      isStr(a.tai_sui.branch) &&
+      place(a.tai_sui) &&
+      each(a.three_killings, (x) => isStr(x.id) && isStr(x.branch) && place(x)) &&
+      (a.month === undefined ||
+        (isObj(a.month) &&
+          [a.month.index, a.month.centre_star].every(isNum) &&
+          isStr(a.month.branch) &&
+          cells(a.month.palaces, ['star']))));
+  return kua && flying && annual ? (p as unknown as FengShuiPayload) : null;
 }
 
 export const isPositions = (xs: unknown): xs is BodyPosition[] =>

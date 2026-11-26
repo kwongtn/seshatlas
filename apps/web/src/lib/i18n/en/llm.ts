@@ -413,6 +413,14 @@ export default {
     'The panchang of the moment of birth: tithi, paksha, nakshatra, pada, yoga, karana and weekday, then sunrise, sunset, hora, choghadiya and the parts of the day.',
   'composer.varDesc.vedic.footer':
     'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.feng_shui.kua':
+    'The Kua number of the birth year and the gender, its trigram and group, and the eight mansions by compass point, or the reason it is not shown.',
+  'composer.varDesc.feng_shui.flying_stars':
+    'The facing as measured, the sitting and facing mountains, the period, and the base, mountain and water stars of the nine palaces, or the reason they are not shown.',
+  'composer.varDesc.feng_shui.annual':
+    'The annual stars for the year or date typed in Settings: the nine palaces, star 5, the Tai Sui and the Three Killings, and the month for a date; or the reason it is not shown.',
+  'composer.varDesc.feng_shui.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
   'composer.tokens': 'Prompt size now: about {estimate} tokens, budget {budget}.',
   'composer.saveAs': 'Save as template',
   'composer.saveVersion': 'Save as new version',
