@@ -360,8 +360,8 @@ describe('the three renders carry the sections, in order, with one value per cel
     expect(en.indexOf('Ephemeris:')).toBeGreaterThan(order[2] as number);
     expect(en.trimEnd().endsWith(FOOTER)).toBe(true);
     // the zh renders hold the same tables: the sign names and every number of the points table
-    for (const lang of ['zh-CN', 'zh-TW']) {
-      const t = text[lang] as string;
+    for (const lang of ['zh-CN', 'zh-TW'] as const) {
+      const t = text[lang];
       for (const l of POINTS.map((x) => x.replace(/^\| \w+ /, '')))
         expect(t, `${lang} ${l}`).toContain(l);
       expect(t.match(/^\| D\d+ \|/gm), lang).toHaveLength(16);
