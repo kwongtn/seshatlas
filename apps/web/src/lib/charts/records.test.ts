@@ -36,6 +36,14 @@ describe('chartRecordWords', () => {
     },
   );
 
+  it.each([
+    ['vedic-north', 'Vedic, North Indian layout'],
+    ['vedic-south', 'Vedic, South Indian layout'],
+  ] as const)('a saved Vedic square (%s) is named by its layout (MM.5f)', (view, chart) => {
+    const words = chartRecordWords(file, ref({ providers: ['vedic'], view, format: 'svg' }));
+    expect(words.what).toBe(`${chart}, dark colours, header with label, read as of Jun 15, 2026`);
+  });
+
   it('is worded by the viewer’s language', async () => {
     await setUiLocale('zh-CN');
     expect(chartRecordWords(file, ref({ format: 'png' })).where).toBe('已存为 PNG 图片');

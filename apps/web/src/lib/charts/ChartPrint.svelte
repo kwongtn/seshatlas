@@ -22,10 +22,15 @@
   import { chartFixes } from './fixes.js';
   import { lastChart, preferredChart, syncLastChart } from './last-chart.svelte.js';
   import { westernPayload } from './payload.js';
-  import { PRINT_KIND, type PrintKind, validAsOf } from './print.js';
+  import { PRINT_KIND, type PrintKind, validAsOf, validLayout } from './print.js';
   import { markPrintView } from './print-view.js';
 
-  let { id, kind, asOf }: { id: string; kind: string | null; asOf: string | null } = $props();
+  let {
+    id,
+    kind,
+    asOf,
+    layout = null,
+  }: { id: string; kind: string | null; asOf: string | null; layout?: string | null } = $props();
 
   void settings.load().catch(() => {});
   const { lang } = provideChartLangFromSettings();
@@ -151,6 +156,7 @@
         {schoolLabel}
         birthHref=""
         print
+        layout={validLayout(layout)}
       />
     {/if}
   {/if}

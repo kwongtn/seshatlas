@@ -203,6 +203,17 @@ describe('a computable chart', () => {
     expect(await within(card()).findByText('八字 · Four Pillars')).toBeInTheDocument();
   });
 
+  it('never draws the Vedic chart (it has a picture of its own in its tab, not on the card), even when that tab was looked at last', async () => {
+    localStorage.setItem('seshatlas.charts.last', 'vedic');
+    await setup({ states: [...allOk(), ok('vedic')] });
+    expect(await within(card()).findByText('Western natal')).toBeInTheDocument();
+    expect(card().querySelector('svg [data-key^="vedic."]')).toBeNull();
+    expect(within(card()).queryByText('Vedic')).toBeNull();
+    // The one chart it could have: with only Vedic computable the card has none to draw.
+    await userEvent.click(within(card()).getByRole('link', { name: 'Open charts' }));
+    expect(localStorage.getItem('seshatlas.charts.last')).toBe('western-astrology');
+  });
+
   it('"Open charts" remembers the chart on this device, so the Charts section opens on it', async () => {
     await setup();
     await within(card()).findByText('Western natal');

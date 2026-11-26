@@ -845,6 +845,8 @@ export default {
   'charts.export.kind.ziwei': '紫微斗数命盘',
   'charts.export.kind.bazi-pillars': '八字四柱',
   'charts.export.kind.bazi-sky': '八字出生天象',
+  'charts.export.kind.vedic-north': '吠陀·北印度式',
+  'charts.export.kind.vedic-south': '吠陀·南印度式',
   'charts.export.pick': '图片',
   'charts.export.header': '图片上方的标题',
   'charts.export.header.minimal': '精简',
@@ -873,6 +875,9 @@ export default {
     '{why, select, strip {“移除”式的导出绝不让排盘离开，因为排盘带有出生日期与时间。请为文件或为此人选择较轻的脱敏。} coarse {阅读日期设为只显示月份，这会让排盘留在本机，因为排盘带有精确的出生日期与时间。关掉该设置才能保存图片。} other {保存为文件时，{name} 以化名出现，且“保留完整的出生日期与时间”是关的，所以出生日期与时间留在应用里。排盘带有这些信息。改动其中任何一项，才能保存图片。}}',
   'charts.export.refused.header':
     '完整标题会写出出生地，而按你的设置，地点留在本机。请选“带标签”或“精简”，或打开“保留地名”，或把文件的脱敏设为“不处理”。',
+  'charts.export.refused.place':
+    '北印度式命盘以上升点为起点，而上升点需要出生地点：请补充出生地点；或按当前的脱敏设置，出生地点不能离开本机。南印度式不需要出生地点。',
+  'charts.export.refused.off': '吠陀占星在设置中处于关闭状态。',
   'charts.export.planetsOnly':
     '按你的设置，出生地不能离开，所以文件里只有行星：没有宫位，没有上升和天顶，也没有宫位编号。图上会写明这一点。要包含它们，请打开“保留地名”，或把文件的脱敏设为“不处理”。',
   'charts.export.err.tooBig':
@@ -894,6 +899,7 @@ export default {
     '无论标题选哪种，紫微命盘的盘面上都会写出阳历和农历的出生日期以及时辰。',
   'charts.export.leaves.angles':
     '图中有上升点和天顶。配合出生时间，它们能显示此人的出生地，精确到约一公里。',
+  'charts.export.leaves.vedic': '命盘：上升星座与九曜所在星座，不含地名。',
   'charts.export.leaves.anyone': '拿到文件的人都能读到以上内容。',
   'charts.export.leaves.record':
     '保存会记录在“关于这个条目，有哪些内容离开了系统”之下：时间、哪张盘、文件类型、配色和标题。记录里没有图片本身。预览不会留下记录。',
@@ -1112,6 +1118,45 @@ export default {
   'charts.vd.notInPack.rule_held': '此资料包没有规则表。',
   'charts.vd.notLoaded': '未列出：无法计算该时刻的行星位置。',
 
+  // 吠陀命盘的北印度式和南印度式图（MM.5f，docs/handoffs/mm-5f-status.md 第 6 节）：只有名称和数字（P2），没有任何一句说明星座、宫位、
+  // 九曜或标记的含义。图上的字（fig、asc、retro、abbr）与核心 vedic-square-strings.ts 里保存文件所用的字一致，屏幕和文件写的一样。
+  'charts.vd.view': '命盘显示为',
+  'charts.vd.viewTable': '表格',
+  'charts.vd.viewPicture': '图加表格',
+  'charts.vd.layout': '版式',
+  'charts.vd.layout.north': '北印度式（菱形）',
+  'charts.vd.layout.south': '南印度式（方形）',
+  'charts.vd.detail': '详细程度',
+  'charts.vd.detail.glyphs': '只写缩写',
+  'charts.vd.detail.labelled': '星座序号和标记',
+  'charts.vd.detail.full': '另加整度数',
+  'charts.vd.fig.northTitle': '吠陀命盘，北印度式',
+  'charts.vd.fig.southTitle': '吠陀命盘，南印度式',
+  'charts.vd.fig.northDesc': '北印度式命盘：十二个宫位，各宫标出星座序号和位于其中的九曜。',
+  'charts.vd.fig.northDescPlain': '北印度式命盘：十二个宫位，各宫标出位于其中的九曜。',
+  'charts.vd.fig.southDesc':
+    '南印度式命盘：十二个星座各占一格，位置不变，格内标出九曜，上升点另有标记。',
+  'charts.vd.fig.southDescNoAsc': '南印度式命盘：十二个星座各占一格，位置不变，格内标出九曜。',
+  'charts.vd.fig.bySign': '按星座排布：各格是一个整星座，宫位自上升星座起数。',
+  'charts.vd.fig.box.north': '第 {house} 宫，星座 {sign}（{rashi}）：{grahas}',
+  'charts.vd.fig.box.south': '星座 {sign}（{rashi}）：{grahas}',
+  'charts.vd.fig.ascendant': '上升',
+  'charts.vd.fig.noGrahas': '没有九曜',
+  'charts.vd.fig.retro': '逆行',
+  'charts.vd.north.needsPlace':
+    '北印度式命盘以上升点为起点，而上升点需要出生地点。请补充出生地点，或改选南印度式。',
+  'charts.vd.asc': '上升',
+  'charts.vd.retro': '逆',
+  'charts.vd.abbr.sun': '日',
+  'charts.vd.abbr.moon': '月',
+  'charts.vd.abbr.mars': '火',
+  'charts.vd.abbr.mercury': '水',
+  'charts.vd.abbr.jupiter': '木',
+  'charts.vd.abbr.venus': '金',
+  'charts.vd.abbr.saturn': '土',
+  'charts.vd.abbr.rahu': '罗',
+  'charts.vd.abbr.ketu': '计',
+
   // 风水（MM.7，SPEC §12.14）：只有名称和数字。八宅各名、卦、组、山、支、煞和星的名称来自盘内数据（资料包自带，拼音加汉字），
   // 这里没有任何一句说明它们或方位、宫、运、年份的含义（P2）。八宅按方位排列，不分组；这里没有任何评语。
   'charts.fs.kua': '命卦',
@@ -1321,6 +1366,7 @@ export default {
   'charts.style.family.western': '西方星盘',
   'charts.style.family.ziwei': '紫微斗数',
   'charts.style.family.bazi': '八字',
+  'charts.style.family.vedic': '吠陀命盘',
   'charts.style.choose': '样式',
   'charts.style.default': '{name}（默认）',
   'charts.style.version': '版本 {version}',

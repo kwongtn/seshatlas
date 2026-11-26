@@ -15,7 +15,7 @@ import type { MessageKey, Params } from '../i18n/index.svelte.js';
 import { readStored, writeStored } from './figure.js';
 import type { ChartProvider } from './language.js';
 
-/** The pictures each chart tab can make; 八字 has two. A chart with none (`[]`) has no picture and no save button. */
+/** The pictures each chart tab can make; 八字 and Vedic have two. A chart with none (`[]`) has no picture and no save button. */
 export const EXPORT_KINDS: Record<ChartProvider, readonly ChartExportKind[]> = {
   'western-astrology': ['western'],
   ziwei: ['ziwei'],
@@ -23,7 +23,7 @@ export const EXPORT_KINDS: Record<ChartProvider, readonly ChartExportKind[]> = {
   mesoamerican: [], // tables only: no picture, no print view (copy as text stays)
   hebrew: [], // tables only, like the Mesoamerican calendars
   'human-design': [], // tables only: no picture, no print view (copy as text stays)
-  vedic: [], // tables only: no picture (the square layouts are a later slice), no print view (copy as text stays)
+  vedic: ['vedic-north', 'vedic-south'], // the North and South Indian squares (MM.5f)
   'feng-shui': [], // tables only: no picture (no luopan), no print view (copy as text stays)
   numerology: [], // tables only: no picture, no print view (copy as text stays)
   gematria: [], // tables only: no picture, no print view (copy as text stays)
@@ -45,6 +45,8 @@ export const KIND_LABEL: Record<ChartExportKind, MessageKey> = {
   ziwei: 'charts.export.kind.ziwei',
   'bazi-pillars': 'charts.export.kind.bazi-pillars',
   'bazi-sky': 'charts.export.kind.bazi-sky',
+  'vedic-north': 'charts.export.kind.vedic-north',
+  'vedic-south': 'charts.export.kind.vedic-south',
 };
 
 export type Header = 'minimal' | 'label' | 'full';
@@ -149,7 +151,7 @@ export function exportGates(
 }
 
 /** A link that fixes a refusal; the screen turns the id into an address. */
-export type Fix = 'consent' | 'exports' | 'privacy' | 'defaults';
+export type Fix = 'consent' | 'exports' | 'privacy' | 'defaults' | 'place';
 
 export interface Reason {
   key: MessageKey;
@@ -206,6 +208,15 @@ export function reasonOf(
     return { key: 'charts.export.err.tooBig', fixes: [], refusal: true };
   if (found.has('EXPORT_SCENE_REFUSED'))
     return { key: 'charts.export.err.scene', fixes: [], refusal: true };
+  // The North Indian chart is drawn from the Ascendant: no place recorded, or the place may not leave (the South chart needs neither).
+  if (found.has('CHART_NEEDS_PLACE'))
+    return {
+      key: 'charts.export.refused.place',
+      fixes: ['place', 'privacy', 'defaults'],
+      refusal: true,
+    };
+  if (found.has('CHART_SYSTEM_OFF'))
+    return { key: 'charts.export.refused.off', fixes: [], refusal: true };
   if (found.has('CHART_NOT_COMPUTABLE'))
     return { key: 'charts.export.err.calc', fixes: [], refusal: true };
   if (found.has('EXPORT_TIMEOUT') || error.code === 'SERVICE_UNAVAILABLE')

@@ -81,7 +81,12 @@ const src = (img: HTMLElement) => new URL((img as HTMLImageElement).src, 'http:/
 describe('the Appearance part', () => {
   it('offers, for each family, the installed chart styles (the default first), and nothing that is not a chart style', async () => {
     await open();
-    for (const family of ['Western chart', '紫微斗数 · Zi Wei Dou Shu', '八字 · Four Pillars']) {
+    for (const family of [
+      'Western chart',
+      '紫微斗数 · Zi Wei Dou Shu',
+      '八字 · Four Pillars',
+      'Vedic chart',
+    ]) {
       const select = group(family).getByRole('combobox', { name: 'Style' });
       const labels = within(select)
         .getAllByRole('option')
@@ -128,6 +133,32 @@ describe('the Appearance part', () => {
     expect(await screen.findByText(/Style for the Western chart: Print/)).toBeInTheDocument();
     // The other families still show the default.
     expect(group('八字 · Four Pillars').getAllByRole('img')[0]).toHaveAttribute(
+      'src',
+      expect.stringContaining('style=chart-style-default'),
+    );
+  });
+
+  it('has a row for the Vedic squares, with a sample in light and dark, and saves its choice for that family only (MM.5f)', async () => {
+    const user = userEvent.setup();
+    const { api } = await open();
+    render(ToastHost);
+    const vd = group('Vedic chart');
+    const [light, dark] = vd.getAllByRole('img') as HTMLImageElement[];
+    expect(src(light as HTMLElement).searchParams.get('family')).toBe('vedic');
+    expect(src(light as HTMLElement).searchParams.get('theme')).toBe('light');
+    expect(src(dark as HTMLElement).searchParams.get('theme')).toBe('dark');
+    expect(light?.alt).toBe('Made-up sample Vedic chart in the style Parchment, Light theme.');
+    await user.selectOptions(vd.getByRole('combobox', { name: 'Style' }), 'chart-style-print');
+    await waitFor(() => expect(api.callsTo('PUT /api/settings')).toHaveLength(1));
+    expect(saved(api)).toEqual({ vedic: 'chart-style-print' });
+    await waitFor(() =>
+      expect(vd.getAllByRole('img').map((i) => src(i).searchParams.get('style'))).toEqual([
+        'chart-style-print@1.0.0',
+        'chart-style-print@1.0.0',
+      ]),
+    );
+    expect(await screen.findByText(/Style for the Vedic chart: Print/)).toBeInTheDocument();
+    expect(group('Western chart').getAllByRole('img')[0]).toHaveAttribute(
       'src',
       expect.stringContaining('style=chart-style-default'),
     );

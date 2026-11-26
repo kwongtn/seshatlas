@@ -116,7 +116,7 @@
     mesoamerican: null,
     hebrew: null,
     'human-design': null,
-    vedic: null,
+    vedic: 'vedic',
     'feng-shui': null,
     numerology: null,
     gematria: null,

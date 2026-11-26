@@ -102,6 +102,14 @@ describe('reasonOf', () => {
     ['SERVICE_UNAVAILABLE', 'EXPORT_TIMEOUT', 'charts.export.err.slow', []],
     ['VALIDATION_FAILED', 'EXPORT_SCENE_REFUSED', 'charts.export.err.scene', []],
     ['VALIDATION_FAILED', 'CHART_NOT_COMPUTABLE', 'charts.export.err.calc', []],
+    // The North Indian chart without the Ascendant (MM.5f): the place fix link, and the settings that may keep the place home.
+    [
+      'VALIDATION_FAILED',
+      'CHART_NEEDS_PLACE',
+      'charts.export.refused.place',
+      ['place', 'privacy', 'defaults'],
+    ],
+    ['VALIDATION_FAILED', 'CHART_SYSTEM_OFF', 'charts.export.refused.off', []],
     ['NETWORK_ERROR', undefined, 'charts.export.err.network', []],
     ['INTERNAL', undefined, 'charts.export.err.other', []],
   ] as const)('%s %s', (code, finding, key, fixes) => {
@@ -192,7 +200,7 @@ describe('the file choices', () => {
 });
 
 describe('what each tab can make, and the options a picture publishes', () => {
-  it('八字 has two pictures; the others one', () => {
+  it('八字 and Vedic have two pictures; the other drawn charts one', () => {
     expect(EXPORT_KINDS).toEqual({
       'western-astrology': ['western'],
       ziwei: ['ziwei'],
@@ -200,7 +208,7 @@ describe('what each tab can make, and the options a picture publishes', () => {
       mesoamerican: [], // tables only
       hebrew: [], // tables only
       'human-design': [], // tables only
-      vedic: [], // tables only
+      vedic: ['vedic-north', 'vedic-south'], // the square layouts (MM.5f)
       'feng-shui': [], // tables only
       numerology: [], // tables only
       gematria: [], // tables only
@@ -211,6 +219,7 @@ describe('what each tab can make, and the options a picture publishes', () => {
     western: { density: 'glyphs', layers: { signs: true, houses: false } },
     ziwei: { period: 'decadal', layout: 'vertical', gods: true, flyFrom: 3 },
     bazi: { order: 'rtl' },
+    vedic: { density: 'full', layout: 'south' },
   };
   it('are the live choices, and only those of the picture asked for', () => {
     expect(exportOptions('western', state)).toEqual({
@@ -225,6 +234,9 @@ describe('what each tab can make, and the options a picture publishes', () => {
     });
     expect(exportOptions('bazi-pillars', state)).toEqual({ order: 'rtl' });
     expect(exportOptions('bazi-sky', state)).toEqual({});
+    // The layout is the kind of the file, not an option: only the detail is sent.
+    expect(exportOptions('vedic-north', state)).toEqual({ density: 'full' });
+    expect(exportOptions('vedic-south', state)).toEqual({ density: 'full' });
   });
   it('are the defaults (nothing) when no picture has published, and no 飞化 when nothing is pinned', () => {
     expect(exportOptions('western', undefined)).toEqual({});
@@ -232,9 +244,15 @@ describe('what each tab can make, and the options a picture publishes', () => {
       exportOptions('ziwei', {
         western: null,
         bazi: null,
+        vedic: null,
         ziwei: { period: 'natal', layout: 'horizontal', gods: false },
       }),
     ).toEqual({ period: 'natal', layout: 'horizontal', gods: false });
-    expect(exportOptions('western', { western: null, ziwei: null, bazi: null })).toEqual({});
+    expect(
+      exportOptions('western', { western: null, ziwei: null, bazi: null, vedic: null }),
+    ).toEqual({});
+    expect(
+      exportOptions('vedic-north', { western: null, ziwei: null, bazi: null, vedic: null }),
+    ).toEqual({});
   });
 });

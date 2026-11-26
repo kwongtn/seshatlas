@@ -1,7 +1,8 @@
 // The Vedic tab of the Charts section (MM.5a, SPEC 12.13): it exists only while the server sent a state for it, shows the tables of names
 // and numbers of the probe chart (the payload of core's provider: `computed, not a published value`; the dasha tree is built by core's own
 // kernel), one value to a cell, level 3 of the dasha behind a fold, says in a plain sentence why a part that needs the place is not shown,
-// names the exact fix for each blocked state, and has no picture, no print view, no glossary and no (i) button (copy as text stays).
+// names the exact fix for each blocked state, and opens as the tables (the picture, the print view and Save as a picture came with MM.5f and
+// are covered by `VedicChart.pictures.svelte.test.ts`; no glossary and no (i) button here, copy as text stays).
 // (`EntityCharts.svelte.test.ts` covers the rest of the section.)
 
 import { type ChartState, stripPhones, type VedicPayload } from '@seshatlas/core';
@@ -307,11 +308,11 @@ describe('the Vedic tab', () => {
     expect(panel()).not.toHaveTextContent(/The birth time is approximate/);
   });
 
-  it('has no print link, no picture button, no glossary and no (i) button, and still offers to copy the chart as text', async () => {
+  it('opens as the tables with no picture drawn, offers the print view and Save as a picture (MM.5f), has no glossary and no (i) button, and still offers to copy the chart as text', async () => {
     await shown();
     await screen.findByRole('table', { name: 'Grahas' });
-    expect(screen.queryByRole('link', { name: 'Print view' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Print view' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save as a picture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
     expect(panel().querySelector('.vd svg, .vd img, .vd canvas')).toBeNull();
     expect(within(panel()).queryByRole('button', { name: /^(i|info|about|what)/i })).toBeNull();
@@ -393,7 +394,12 @@ describe('the parts that need the birth place', () => {
     on.view.unmount();
     await shown([ok('vedic')], { payload: without('place_withheld') });
     await screen.findByRole('table', { name: 'Grahas' });
-    expect(within(panel()).queryAllByRole('link')).toHaveLength(0);
+    // The print view is a link of the tab since MM.5f: the fix for the place is the one that is not offered.
+    expect(
+      within(panel()).queryAllByRole('link', {
+        name: 'Add a birth place for the Ascendant, the houses and the sunrise',
+      }),
+    ).toHaveLength(0);
   });
 
   it('says "Not shown." for a reason this version does not know, and does not throw', async () => {
@@ -479,7 +485,8 @@ describe('the Vedic tab in Chinese', () => {
     expect(rowsOf('九曜（Grahas）')[2]?.[9]).toBe('Own');
     expect(cellValue('Panchang', '星期')).toBe('星期一');
     expect(screen.getByRole('table', { name: '在计算时刻运行的周期' })).toBeInTheDocument();
-    expect(panel().textContent).not.toContain('会');
+    // The tab's own words (the dialog of Save as a picture, closed, sits in the panel and has its own catalog strings).
+    expect(panel().querySelector('.vd')?.textContent).not.toContain('会');
     expect(await axeViolations()).toEqual([]);
   });
 

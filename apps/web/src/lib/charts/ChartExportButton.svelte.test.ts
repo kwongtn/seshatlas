@@ -504,6 +504,8 @@ describe('what is sent', () => {
       'ziwei',
       'bazi-pillars',
       'bazi-sky',
+      'vedic-north',
+      'vedic-south',
       'svg',
       'light',
       'dark',

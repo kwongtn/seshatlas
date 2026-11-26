@@ -32,6 +32,7 @@
     ziweiPayload,
   } from './payload.js';
   import VedicChart from './VedicChart.svelte';
+  import type { VedicLayout } from './vedic-figure.js';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
 
@@ -49,6 +50,8 @@
     /** The entity, for the numerology tab's cycle panel (its birth date); nothing else reads it. */
     entity?: EntityView | undefined;
     print?: boolean;
+    /** The layout of the Vedic picture in the print view (the address's `layout` word). */
+    layout?: VedicLayout | undefined;
   }
   let {
     id,
@@ -60,6 +63,7 @@
     birthHref,
     entity,
     print = false,
+    layout,
   }: Props = $props();
   const tc = chartT();
   const lang = chartLang();
@@ -103,7 +107,7 @@
     <HumanDesignChart payload={hd} {schoolLabel} />
   {:else if vd}
     <!-- The approximate time is said above for every chart that reads a time of day. -->
-    <VedicChart payload={vd} {schoolLabel} {birthHref} />
+    <VedicChart payload={vd} {schoolLabel} {birthHref} {print} {...layout ? { layout } : {}} />
   {:else if fs}
     <!-- The approximate time is said by the tab itself: it counts only when a block read the year (the general note speaks of the double hour). -->
     <FengShuiChart payload={fs} {schoolLabel} />

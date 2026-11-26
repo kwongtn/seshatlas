@@ -18,13 +18,15 @@ export interface PictureState {
     flyFrom?: number | undefined;
   } | null;
   bazi: { order: 'ltr' | 'rtl' } | null;
+  /** The Vedic tab: its detail (what the file shows) and the layout on the page (which file the dialog opens on, which print view the link opens; not an option). */
+  vedic: { density: 'glyphs' | 'labelled' | 'full'; layout: 'north' | 'south' } | null;
 }
 
 const KEY = Symbol('seshatlas.picture-state');
 
 /** Set by the Charts section for everything below it. */
 export function providePictureState(): PictureState {
-  const state = $state<PictureState>({ western: null, ziwei: null, bazi: null });
+  const state = $state<PictureState>({ western: null, ziwei: null, bazi: null, vedic: null });
   setContext(KEY, state);
   return state;
 }
@@ -50,5 +52,7 @@ export function exportOptions(
     };
   }
   if (kind === 'bazi-pillars' && state.bazi) return { order: state.bazi.order };
+  if ((kind === 'vedic-north' || kind === 'vedic-south') && state.vedic)
+    return { density: state.vedic.density };
   return {};
 }

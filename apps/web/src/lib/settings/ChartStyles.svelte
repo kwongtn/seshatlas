@@ -1,6 +1,6 @@
 <script lang="ts">
   // Settings > Charts > Appearance (ADR-0075): which chart style draws each family of pictures (the Western wheel, the 紫微 palaces,
-  // the 八字 pictures), from the installed chart-style packs. A style changes colours, symbols, line widths and a few labels, never
+  // the 八字 pictures, the Vedic squares), from the installed chart-style packs. A style changes colours, symbols, line widths and a few labels, never
   // a calculation, so nothing recorded or stored changes when one is chosen. Each choice saves at once and shows a made-up sample
   // chart (drawn by the server with the same code as an export) in light and dark. A style that is no longer installed is said
   // so, and the default is drawn until another is chosen.
@@ -15,7 +15,7 @@
 
   let { methods }: { methods: readonly MethodSummary[] } = $props();
 
-  const FAMILIES = ['western', 'ziwei', 'bazi'] as const;
+  const FAMILIES = ['western', 'ziwei', 'bazi', 'vedic'] as const;
   type Family = (typeof FAMILIES)[number];
   const DEFAULT_ID = 'chart-style-default';
 

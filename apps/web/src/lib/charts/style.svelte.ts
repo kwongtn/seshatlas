@@ -15,7 +15,7 @@ import {
 import { loadMethodData } from '../methods/api.js';
 import { settings } from '../settings.svelte.js';
 
-export type StyleFamily = 'western' | 'ziwei' | 'bazi';
+export type StyleFamily = 'western' | 'ziwei' | 'bazi' | 'vedic';
 export const DEFAULT_STYLE_ID = 'chart-style-default';
 
 type Loaded = { ref: string; parts: ChartStyleParts } | 'failed';

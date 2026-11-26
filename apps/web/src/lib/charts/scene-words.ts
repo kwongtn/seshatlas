@@ -3,16 +3,23 @@
 // reads the DOM, the settings or the context, so the card and the pictures cannot drift apart.
 import {
   HOUSE_SYSTEMS,
+  VEDIC_GRAHAS,
+  type VedicPayload,
   type WesternPayload,
   type ZiweiPayload,
   ZODIAC_SIGNS,
 } from '@seshatlas/core';
 import {
+  buildVedicNorthScene,
+  buildVedicSouthScene,
   buildWesternScene,
   buildZiweiScene,
   type ChartStyle,
   type Density,
   type Scene,
+  type VedicSquareInput,
+  type VedicStrings,
+  vedicBoxesOf,
   type WesternLayer,
   type WesternStrings,
   type ZiweiPeriodName,
@@ -232,6 +239,58 @@ export function ziweiScene(
     return buildZiweiScene(ziweiSceneSource(payload, t, schoolLabel), {
       strings: ziweiStrings(t, chartEnglish, payload.options.language),
       ...rest,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+// ---- Vedic: the North and South Indian squares (MM.5f) ----
+
+/** The words of the squares in the chart language: the ones core's `vedic-square-strings.ts` writes into a saved file. */
+export const vedicStrings = (t: Translate): VedicStrings => ({
+  northTitle: t('charts.vd.fig.northTitle'),
+  southTitle: t('charts.vd.fig.southTitle'),
+  northDesc: t('charts.vd.fig.northDesc'),
+  northDescPlain: t('charts.vd.fig.northDescPlain'),
+  southDesc: t('charts.vd.fig.southDesc'),
+  southDescNoAsc: t('charts.vd.fig.southDescNoAsc'),
+  asc: t('charts.vd.asc'),
+  retrograde: t('charts.vd.retro'),
+  graha: Object.fromEntries(
+    VEDIC_GRAHAS.map((g) => [g, t(`charts.vd.abbr.${g}` as MessageKey)]),
+  ) as VedicStrings['graha'],
+  bySign: t('charts.vd.fig.bySign'),
+});
+
+/**
+ * The twelve boxes of a Vedic payload for a layout, or null when it has none (North needs the Ascendant: without the birth place
+ * it is not drawn, and the tab says why). On the screen the note about the equal houses is the figure's caption line, not part of the
+ * picture, so the scene is built without it.
+ */
+export function vedicInput(
+  payload: VedicPayload,
+  layout: 'north' | 'south',
+): VedicSquareInput | null {
+  const boxes = vedicBoxesOf(payload)[layout];
+  return boxes ? { boxes: boxes.boxes, equalHouses: false } : null;
+}
+
+/** The North or South picture, or null when it cannot be drawn (no Ascendant for North, or a word the picture cannot hold). */
+export function vedicScene(
+  payload: VedicPayload,
+  t: Translate,
+  layout: 'north' | 'south',
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  const input = vedicInput(payload, layout);
+  if (!input) return null;
+  try {
+    return (layout === 'north' ? buildVedicNorthScene : buildVedicSouthScene)(input, {
+      strings: vedicStrings(t),
+      density,
       ...(style ? { style } : {}),
     });
   } catch {

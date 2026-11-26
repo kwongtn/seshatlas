@@ -39,7 +39,7 @@
   import { chartFixes, chartReasonText } from './fixes.js';
   import { provideChartLang, resolveChartLang } from './language.js';
   import { chooseChart, lastChart, syncLastChart } from './last-chart.svelte.js';
-  import { westernPayload } from './payload.js';
+  import { vedicPayload, westernPayload } from './payload.js';
   import { providePictureState } from './picture-state.svelte.js';
   import { printHref } from './print.js';
   import TimingPanel from './TimingPanel.svelte';
@@ -89,7 +89,7 @@
   const choice = $derived(chartLanguageChoice(settings.current?.charts));
   const lang = $derived(resolveChartLang(choice, i18n.locale));
   provideChartLang({ lang: () => lang, chosen: () => choice !== 'auto' });
-  providePictureState(); // what the pictures show now, for "Save as a picture" (ADR-0073)
+  const pictures = providePictureState(); // what the pictures show now, for "Save as a picture" (ADR-0073)
   // Traditional text comes from a table that loads on demand (it is already there with a Traditional interface).
   $effect(() => {
     if (lang === 'zh-TW') loadLocale('zh-TW').catch(() => {});
@@ -294,7 +294,7 @@
         <div aria-busy="true"><Skeleton lines={5} /><span class="visually-hidden" role="status">{t('charts.working')}</span></div>
       {:else}
         {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
-        {@const printTo = printHref(entity.id, id, charts.data?.as_of)}
+        {@const printTo = printHref(entity.id, id, charts.data?.as_of, pictures.vedic?.layout)}
         <div class="body" aria-busy={charts.loading}>
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} {entity} />
           <!-- Background (ADR-0086): the history of the method pack the chart was drawn with (the person's choice, else the built-in), below the chart. -->
@@ -303,7 +303,7 @@
           {/if}
           {#if printTo}<p><a href={printTo}>{t('charts.print.link')}</a></p>{/if}
           {#if hasPicture(id)}
-            <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} onsaved={onrecorded} /></div>
+            <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} lagnaOk={id === 'vedic' && vedicPayload(chart.payload)?.lagna.status === 'ok'} onsaved={onrecorded} /></div>
           {/if}
 
           {#if gate === 'ok'}

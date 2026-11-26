@@ -892,6 +892,8 @@ export default {
   'charts.export.kind.ziwei': '紫微斗数 palaces',
   'charts.export.kind.bazi-pillars': '八字 pillars',
   'charts.export.kind.bazi-sky': '八字 sky at birth',
+  'charts.export.kind.vedic-north': 'Vedic, North Indian layout',
+  'charts.export.kind.vedic-south': 'Vedic, South Indian layout',
   'charts.export.pick': 'Picture',
   'charts.export.header': 'Header above the picture',
   'charts.export.header.minimal': 'Minimal',
@@ -924,6 +926,9 @@ export default {
     '{why, select, strip {A stripped export never lets a chart leave, because a chart carries the birth date and time. Choose a lighter redaction for files, or for this person.} coarse {Reading dates are set to show the month only, which keeps charts at home, because a chart carries the exact birth date and time. Turn that setting off to save a picture.} other {{name} appears under a pseudonym when something is saved to a file, and “Keep full birth dates and times” is off, so the birth date and time stay in the app. A chart carries them. Change either to save a picture.}}',
   'charts.export.refused.header':
     'The full header writes the birth place, and under your settings places stay at home. Choose “With label” or “Minimal”, or turn on “Keep place names”, or set the redaction for files to None.',
+  'charts.export.refused.place':
+    'The North Indian chart is drawn from the Ascendant, which needs the birth place: add it, or the place may not leave under this redaction setting. The South Indian chart does not need it.',
+  'charts.export.refused.off': 'The Vedic chart is switched off in Settings.',
   'charts.export.planetsOnly':
     'The birth place may not leave under your settings, so the file shows the planets only: no houses, no Ascendant or Midheaven and no house numbers. The picture says so on its face. To include them, turn on “Keep place names”, or set the redaction for files to None.',
   'charts.export.err.tooBig':
@@ -949,6 +954,8 @@ export default {
     'The 紫微 chart writes the solar and lunar birth date and the double-hour on its face, whatever the header.',
   'charts.export.leaves.angles':
     'The Ascendant and the Midheaven are in the picture. With the birth time they show where this person was born, to within about a kilometre.',
+  'charts.export.leaves.vedic':
+    'The chart as the Ascendant’s sign and the signs of the nine grahas, no place name.',
   'charts.export.leaves.anyone': 'Anyone who gets the file can read all of this.',
   'charts.export.leaves.record':
     'Saving is recorded under “What has left the system about this entry”: when, which chart, the file type, the colours and the header. The record does not hold the picture. The preview records nothing.',
@@ -1183,6 +1190,50 @@ export default {
   'charts.vd.notInPack.rule_held': 'This pack has no rule table.',
   'charts.vd.notLoaded': 'Not shown: the position at the as-of instant could not be computed.',
 
+  // The North and South Indian pictures of the Vedic chart (MM.5f, docs/handoffs/mm-5f-status.md section 6). Names and numbers only (P2):
+  // no sentence says what a sign, a house, a graha or a mark means. The words of the picture (`fig`, `asc`, `retro`, `abbr`) are the
+  // words of core's `vedic-square-strings.ts`, which a saved file uses, so the screen and the file say the same.
+  'charts.vd.view': 'Show the chart as',
+  'charts.vd.viewTable': 'Table',
+  'charts.vd.viewPicture': 'Picture and table',
+  'charts.vd.layout': 'Layout',
+  'charts.vd.layout.north': 'North Indian (diamond)',
+  'charts.vd.layout.south': 'South Indian (square)',
+  'charts.vd.detail': 'Detail',
+  'charts.vd.detail.glyphs': 'Abbreviations only',
+  'charts.vd.detail.labelled': 'Sign numbers and marks',
+  'charts.vd.detail.full': 'And whole degrees',
+  'charts.vd.fig.northTitle': 'Vedic chart, North Indian layout',
+  'charts.vd.fig.southTitle': 'Vedic chart, South Indian layout',
+  'charts.vd.fig.northDesc':
+    'North Indian chart: the twelve houses, each with the number of its sign and the grahas in it.',
+  'charts.vd.fig.northDescPlain':
+    'North Indian chart: the twelve houses, each with the grahas in it.',
+  'charts.vd.fig.southDesc':
+    'South Indian chart: the twelve signs in fixed boxes, with the grahas in each and the Ascendant marked.',
+  'charts.vd.fig.southDescNoAsc':
+    'South Indian chart: the twelve signs in fixed boxes, with the grahas in each.',
+  'charts.vd.fig.bySign':
+    'Drawn by sign: each box is a whole sign, counted from the sign of the Ascendant.',
+  'charts.vd.fig.box.north': 'House {house}, sign {sign}, {rashi}: {grahas}',
+  'charts.vd.fig.box.south': 'Sign {sign}, {rashi}: {grahas}',
+  'charts.vd.fig.ascendant': 'Ascendant',
+  'charts.vd.fig.noGrahas': 'no grahas',
+  'charts.vd.fig.retro': 'retrograde',
+  'charts.vd.north.needsPlace':
+    'The North Indian chart is drawn from the Ascendant, and the Ascendant needs the birth place. Add the place, or choose the South Indian chart.',
+  'charts.vd.asc': 'Asc',
+  'charts.vd.retro': 'R',
+  'charts.vd.abbr.sun': 'Su',
+  'charts.vd.abbr.moon': 'Mo',
+  'charts.vd.abbr.mars': 'Ma',
+  'charts.vd.abbr.mercury': 'Me',
+  'charts.vd.abbr.jupiter': 'Ju',
+  'charts.vd.abbr.venus': 'Ve',
+  'charts.vd.abbr.saturn': 'Sa',
+  'charts.vd.abbr.rahu': 'Ra',
+  'charts.vd.abbr.ketu': 'Ke',
+
   // Feng Shui (MM.7, SPEC §12.14): names and numbers only. The names of a mansion, trigram, group, mountain, branch, killing and star come
   // from the payload (the pack's own, pinyin with the Chinese) and no sentence here says what any of them, or a direction, palace, period
   // or year, means (P2). The eight mansions are in compass order with no grouping; nothing here is a verdict.
@@ -1404,6 +1455,7 @@ export default {
   'charts.style.family.western': 'Western chart',
   'charts.style.family.ziwei': '紫微斗数 · Zi Wei Dou Shu',
   'charts.style.family.bazi': '八字 · Four Pillars',
+  'charts.style.family.vedic': 'Vedic chart',
   'charts.style.choose': 'Style',
   'charts.style.default': '{name} (default)',
   'charts.style.version': 'Version {version}',

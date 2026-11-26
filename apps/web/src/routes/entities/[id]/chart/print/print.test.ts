@@ -11,6 +11,8 @@ import {
   blocked,
   chartsFixture,
   ok,
+  vedicEntry,
+  vedicPayloadFixture,
   westernWithHouses,
 } from '#lib/charts/test-fixtures.js';
 import { eid, entityDetail, entityView } from '#lib/entities/test-fixtures.js';
@@ -35,6 +37,8 @@ async function setup(
     locale?: 'en' | 'zh-CN';
     houses?: boolean;
     missing?: boolean;
+    /** The Vedic tab is on: its chart (a payload other than the probe chart's when one is given) is among the charts. */
+    vedic?: true | unknown;
   } = {},
 ) {
   settingsStore.reset();
@@ -43,12 +47,17 @@ async function setup(
     const w = charts.find((c) => c.provider_id === 'western-astrology');
     if (w) w.payload = (await westernWithHouses()) as never;
   }
+  if (props.vedic !== undefined) {
+    const entry = vedicEntry();
+    charts.push(props.vedic === true ? entry : { ...entry, payload: props.vedic as never });
+  }
   const entity = props.entity ?? entityView({ name: 'Mira Chart', type: 'person' });
   const api = installFakeApi({
     'GET /api/settings': () => settings({ ui_locale: props.locale ?? 'en' }),
     'GET /api/entities/:id': () => ({
       ...entityDetail(entity),
-      chart_states: props.states ?? allOk(),
+      chart_states:
+        props.states ?? (props.vedic === undefined ? allOk() : [...allOk(), ok('vedic')]),
     }),
     'GET /api/entities/:id/charts': ({ params, query: q }) => ({
       entity_id: params.id,
@@ -176,6 +185,65 @@ describe('one chart on one page', () => {
     expect(await screen.findByText('八字 · Four Pillars')).toBeInTheDocument();
   });
 
+  it('Vedic (MM.5f): the North Indian picture above the tables, with nothing to switch', async () => {
+    await setup('?kind=vedic', { vedic: true });
+    const main = screen.getByRole('main');
+    expect(await within(main).findByRole('table', { name: 'Grahas' })).toBeInTheDocument();
+    expect(
+      within(main).getByRole('group', { name: 'Vedic chart, North Indian layout' }),
+    ).toBeInTheDocument();
+    expect(within(main).getAllByRole('button', { name: /^House \d+,/ })).toHaveLength(12);
+    // The picture is always there on paper: no Table / Picture choice, no layout or detail choice, no (i), no layer boxes.
+    expect(within(main).queryByRole('radio')).toBeNull();
+    expect(within(main).queryByRole('checkbox')).toBeNull();
+    expect(within(main).getByText('Chart type').nextElementSibling).toHaveTextContent('Vedic');
+  });
+
+  it('Vedic: the layout word picks South; an unknown word is ignored (North) and never echoed', async () => {
+    const south = await setup('?kind=vedic&layout=south', { vedic: true });
+    const main = screen.getByRole('main');
+    expect(
+      await within(main).findByRole('group', { name: 'Vedic chart, South Indian layout' }),
+    ).toBeInTheDocument();
+    expect(within(main).getAllByRole('button', { name: /^Sign \d+,/ })).toHaveLength(12);
+    south.unmount();
+    await setup('?kind=vedic&layout=%3Cb%3Eeast%3C%2Fb%3E', { vedic: true });
+    expect(
+      await within(screen.getByRole('main')).findByRole('group', {
+        name: 'Vedic chart, North Indian layout',
+      }),
+    ).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('east');
+    expect(document.body.innerHTML).not.toContain('<b>east');
+  });
+
+  it('Vedic without a birth place: North says it needs the place (and offers no link on paper), South is drawn', async () => {
+    const p = vedicPayloadFixture() as unknown as Record<string, unknown>;
+    const gone = { status: 'unavailable', reason: 'location_required' };
+    const placeless = { ...p, lagna: gone, houses: gone };
+    const north = await setup('?kind=vedic', { vedic: placeless });
+    await screen.findByRole('table', { name: 'Grahas' });
+    const main = screen.getByRole('main');
+    expect(
+      within(main).getByText(/^The North Indian chart is drawn from the Ascendant/),
+    ).toBeInTheDocument();
+    expect(within(main).queryByRole('link', { name: 'Edit the birth place' })).toBeNull();
+    expect(within(main).queryAllByRole('button', { name: /^House \d+,/ })).toHaveLength(0);
+    north.unmount();
+    await setup('?kind=vedic&layout=south', { vedic: placeless });
+    expect(
+      await within(screen.getByRole('main')).findAllByRole('button', { name: /^Sign \d+,/ }),
+    ).toHaveLength(12);
+  });
+
+  it('the fallback for an unknown kind is never Vedic, even when Vedic was the tab looked at last', async () => {
+    localStorage.setItem('seshatlas.charts.last', 'vedic');
+    await setup('?kind=tarot', { vedic: true });
+    expect((await screen.findByText('Chart type')).nextElementSibling).toHaveTextContent(
+      'Western natal',
+    );
+  });
+
   it('Print or save as PDF asks the browser to print, and nothing is recorded', async () => {
     const { api } = await setup('?kind=western');
     await screen.findByRole('heading', { level: 1 });
@@ -248,8 +316,11 @@ describe('words and accessibility', () => {
 
   it('is axe clean in Chinese, for each kind', async () => {
     await setUiLocale('zh-CN');
-    for (const kind of ['western', 'ziwei', 'bazi']) {
-      const { unmount } = await setup(`?kind=${kind}`, { locale: 'zh-CN' });
+    for (const kind of ['western', 'ziwei', 'bazi', 'vedic']) {
+      const { unmount } = await setup(`?kind=${kind}`, {
+        locale: 'zh-CN',
+        ...(kind === 'vedic' ? { vedic: true } : {}),
+      });
       await screen.findByRole('heading', { level: 1 });
       await waitFor(() => expect(document.querySelector('main svg')).not.toBeNull());
       expect(screen.getByRole('button', { name: '打印或存为 PDF' })).toBeInTheDocument();

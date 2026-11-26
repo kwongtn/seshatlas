@@ -305,9 +305,11 @@ describe('the Vedic block switches of the Charts form', () => {
     for (const name of [VARGAS, AV, HELD]) await user.click(r.getByRole('switch', { name }));
     await user.click(save());
     await waitFor(() => expect(api.callsTo('PATCH /api/settings/charts')).toHaveLength(2));
-    const second = (
-      api.callsTo('PATCH /api/settings/charts')[1]?.input as { body: ChartSettingsInput }
-    ).body.vedic as Record<string, unknown>;
+    const calls = api.callsTo('PATCH /api/settings/charts');
+    const second = (calls[1] as { input: { body: ChartSettingsInput } }).input.body.vedic as Record<
+      string,
+      unknown
+    >;
     expect(second.vargas).toBeNull();
     expect(second.ashtakavarga).toBeNull();
     expect(second.rule_held).toBeNull();

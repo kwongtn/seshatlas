@@ -49,10 +49,21 @@
     language: ChartLang;
     /** The western chart has houses (a birth place is recorded and calculable): only then can angles be in the picture. */
     housesOk?: boolean;
+    /** The Vedic chart has its Ascendant (a birth place is recorded and calculable): only then can the North Indian chart be drawn. */
+    lagnaOk?: boolean;
     /** A file was saved and its record written: the page's "What has left the system" reads again. */
     onsaved?: (() => void) | undefined;
   }
-  let { entity, consent, provider, asOf, language, housesOk = false, onsaved }: Props = $props();
+  let {
+    entity,
+    consent,
+    provider,
+    asOf,
+    language,
+    housesOk = false,
+    lagnaOk = false,
+    onsaved,
+  }: Props = $props();
   const uid = $props.id();
   const picture = pictureState();
 
@@ -73,8 +84,16 @@
   let nonce = $state(0);
 
   const kinds = $derived(EXPORT_KINDS[provider]);
-  const kind = $derived<ChartExportKind>(kinds.includes(pick) ? pick : firstKind(provider));
   const gates = $derived(exportGates(consent, settings.current));
+  // The North Indian chart is drawn from the Ascendant, which needs the birth place, and the place must be allowed to leave (the South
+  // chart needs neither): it is greyed out with the reason, and the dialog opens on the one that can be had.
+  const northBlocked = $derived(!lagnaOk || !gates.place);
+  const blocked = (k: ChartExportKind) => k === 'vedic-north' && northBlocked;
+  const kind = $derived<ChartExportKind>(
+    kinds.includes(pick) && !blocked(pick)
+      ? pick
+      : (kinds.find((k) => !blocked(k)) ?? firstKind(provider)),
+  );
   // Everything sent is a bounded choice; the options are what the picture on the page shows now.
   const body = $derived<ChartExportBody>({
     chart: kind,
@@ -102,6 +121,8 @@
 
   function openIt() {
     ({ format, editable, size, background } = readFileChoice());
+    // The Vedic dialog opens on the layout the page shows.
+    if (picture?.vedic) pick = picture.vedic.layout === 'south' ? 'vedic-south' : 'vedic-north';
     open = true;
   }
   /** A choice made on a radio is remembered; a choice made by a refusal's button is for this picture only. */
@@ -293,7 +314,9 @@
   const href = (fix: Fix) =>
     fix === 'consent' || fix === 'exports'
       ? '#consent'
-      : `${resolve('/settings')}#${fix === 'privacy' ? 'privacy' : 'defaults'}`;
+      : fix === 'place'
+        ? `${resolve('/entities/[id]/edit', { id: entity.id })}#birth`
+        : `${resolve('/settings')}#${fix === 'privacy' ? 'privacy' : 'defaults'}`;
   const fixLabel = (fix: Fix) =>
     fix === 'consent'
       ? t('charts.copy.consentLink')
@@ -301,7 +324,14 @@
         ? t('charts.copy.exportsLink')
         : fix === 'privacy'
           ? t('charts.copy.privacyLink')
-          : t('charts.export.fix.defaults');
+          : fix === 'place'
+            ? t('charts.fix.place')
+            : t('charts.export.fix.defaults');
+  /** Where to fix a greyed-out North Indian chart: the place is missing, or it may not leave under the redaction settings. */
+  const northFixes = $derived<Fix[]>([
+    ...(lagnaOk ? [] : (['place'] as const)),
+    ...(gates.place ? [] : (['privacy', 'defaults'] as const)),
+  ]);
 
   const HEADERS = ['minimal', 'label', 'full'] as const;
   const THEMES = ['light', 'dark', 'print'] as const;
@@ -355,9 +385,17 @@
                 <p class="legend" id="{uid}-pick">{t('charts.export.pick')}</p>
                 <div class="row" role="radiogroup" aria-labelledby="{uid}-pick">
                   {#each kinds as k (k)}
-                    <label class="chip"><input type="radio" name="{uid}-pick" value={k} checked={kind === k} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
+                    <label class="chip" class:off={blocked(k)}><input type="radio" name="{uid}-pick" value={k} checked={kind === k} disabled={blocked(k)} aria-describedby={blocked(k) ? `${uid}-north-why` : undefined} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
                   {/each}
                 </div>
+                {#if kinds.some(blocked)}
+                  <p class="why" id="{uid}-north-why">
+                    {t('charts.export.refused.place')}
+                    <span class="fixes">
+                      {#each northFixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
+                    </span>
+                  </p>
+                {/if}
               </div>
             {/if}
 
@@ -490,6 +528,7 @@
           <li>{t('charts.export.leaves.text', { mode: textMode })}</li>
           {#if header === 'full'}<li>{t('charts.export.leaves.written')}</li>{/if}
           {#if kind === 'ziwei'}<li>{t('charts.export.leaves.ziwei')}</li>{/if}
+          {#if kind === 'vedic-north' || kind === 'vedic-south'}<li>{t('charts.export.leaves.vedic')}</li>{/if}
           {#if angles}<li>{t('charts.export.leaves.angles')}</li>{/if}
           <li>{t('charts.export.leaves.anyone')}</li>
           <li>{t('charts.export.leaves.record')}</li>
@@ -589,7 +628,8 @@
     outline: 2px solid var(--c-focus, var(--c-accent));
     outline-offset: 2px;
   }
-  .opt.off {
+  .opt.off,
+  .chip.off {
     opacity: 0.7;
   }
   .opt .hint {

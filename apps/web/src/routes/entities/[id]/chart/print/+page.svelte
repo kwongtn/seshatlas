@@ -6,5 +6,5 @@
 </script>
 
 {#key id}
-  <ChartPrint {id} kind={page.url.searchParams.get('kind')} asOf={page.url.searchParams.get('as_of')} />
+  <ChartPrint {id} kind={page.url.searchParams.get('kind')} asOf={page.url.searchParams.get('as_of')} layout={page.url.searchParams.get('layout')} />
 {/key}

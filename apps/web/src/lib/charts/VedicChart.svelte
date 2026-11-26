@@ -12,22 +12,64 @@
   // seven added (numbers), and the rule-held lines (a plain sentence for each placement that holds, with the pack and the source; a rule that
   // does not hold has no line and nothing is counted). No name of the tradition's patterns is stored or shown anywhere.
   import type { VedicLabels, VedicPayload, VedicPeriod, VedicRuleHeld } from '@seshatlas/core';
+  import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import { readStored, writeStored } from './figure.js';
   import { chartT } from './language.js';
+  import { pictureState } from './picture-state.svelte.js';
+  import VedicSquare from './VedicSquare.svelte';
+  import {
+    VEDIC_DENSITIES,
+    VEDIC_LAYOUTS,
+    type VedicDensity,
+    type VedicLayout,
+  } from './vedic-figure.js';
 
   let {
     payload,
     schoolLabel,
     birthHref,
+    print = false,
+    layout: asked = 'north',
   }: {
     payload: VedicPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
     /** Where the birth place is edited: offered once, where the Ascendant is missing for want of a place. */
     birthHref?: string | undefined;
+    /** The print view: the picture is always drawn above the tables and the choices are not offered. */
+    print?: boolean;
+    /** The layout of the print view (the address's `layout` word); the page remembers its own choice. */
+    layout?: VedicLayout;
   } = $props();
   const t = chartT();
   const uid = $props.id();
+
+  // ---- the picture (MM.5f): the tab stays a table until the person chooses "Picture and table"; the choices are remembered per viewer ----
+  const VIEW_KEY = 'seshatlas.charts.vedic.view';
+  const LAYOUT_KEY = 'seshatlas.charts.vedic.layout';
+  const DENSITY_KEY = 'seshatlas.charts.vedic.density';
+  type View = 'table' | 'picture';
+  const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.find((a) => a === readStored(key)) ?? fallback;
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let view = $state<View>(
+    print ? 'picture' : stored<View>(VIEW_KEY, ['table', 'picture'], 'table'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let layout = $state<VedicLayout>(print ? asked : stored(LAYOUT_KEY, VEDIC_LAYOUTS, 'north'));
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let density = $state<VedicDensity>(
+    print ? 'labelled' : stored(DENSITY_KEY, VEDIC_DENSITIES, 'labelled'),
+  );
+  // What this picture shows now, for "Save as a picture" and the print link (the layout is the kind of the file, not an option).
+  const picture = pictureState();
+  $effect(() => {
+    if (picture && !print) picture.vedic = { density, layout };
+  });
+  $effect(() => () => {
+    if (picture) picture.vedic = null;
+  });
 
   const L = $derived<Partial<VedicLabels>>(payload.labels ?? {});
   const cap = (id: string) =>
@@ -268,7 +310,36 @@
 {/snippet}
 
 <div class="vd">
-  <div data-section="grahas">
+  {#if !print}
+    <div class="view">
+      <Segmented
+        size="sm"
+        label={t('charts.vd.view')}
+        options={[
+          { value: 'table', label: t('charts.vd.viewTable') },
+          { value: 'picture', label: t('charts.vd.viewPicture') },
+        ]}
+        bind:value={view}
+        onchange={(v) => writeStored(VIEW_KEY, v)}
+      />
+    </div>
+  {/if}
+  {#if view === 'picture'}
+    <VedicSquare
+      {payload}
+      bind:layout
+      bind:density
+      {graha}
+      tableId="{uid}-twin"
+      {birthHref}
+      {print}
+      onlayout={(v) => writeStored(LAYOUT_KEY, v)}
+      ondensity={(v) => writeStored(DENSITY_KEY, v)}
+    />
+  {/if}
+
+  <!-- The table twin of the picture: the skip link leads here. -->
+  <div data-section="grahas" id="{uid}-twin">
     <h4 id="vd-{uid}-grahas">{t('charts.vd.grahas')}</h4>
     <ScrollRegion label={t('charts.vd.grahas')} hint={t('charts.scroll')}>
       <table class="calc">
