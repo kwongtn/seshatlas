@@ -18,9 +18,11 @@
     hebrewPayload,
     humanDesignPayload,
     mesoamericanPayload,
+    vedicPayload,
     westernPayload,
     ziweiPayload,
   } from './payload.js';
+  import VedicChart from './VedicChart.svelte';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
 
@@ -48,6 +50,7 @@
   const mm = $derived(id === 'mesoamerican' ? mesoamericanPayload(chart.payload) : null);
   const he = $derived(id === 'hebrew' ? hebrewPayload(chart.payload) : null);
   const hd = $derived(id === 'human-design' ? humanDesignPayload(chart.payload) : null);
+  const vd = $derived(id === 'vedic' ? vedicPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
 </script>
 
@@ -73,6 +76,9 @@
     <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} />
   {:else if hd}
     <HumanDesignChart payload={hd} {schoolLabel} />
+  {:else if vd}
+    <!-- The approximate time is said above for every chart that reads a time of day. -->
+    <VedicChart payload={vd} {schoolLabel} {birthHref} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

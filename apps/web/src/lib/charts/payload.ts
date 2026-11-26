@@ -7,6 +7,7 @@ import type {
   HebrewPayload,
   HumanDesignPayload,
   MesoamericanPayload,
+  VedicPayload,
   WesternPayload,
   ZiweiPalace,
   ZiweiPayload,
@@ -110,6 +111,95 @@ export function humanDesignPayload(p: unknown): HumanDesignPayload | null {
     Array.isArray(p.cross.gates) &&
     p.cross.gates.every((n) => typeof n === 'number');
   return ok ? (p as unknown as HumanDesignPayload) : null;
+}
+
+const isStr = (v: unknown) => typeof v === 'string';
+const isNum = (v: unknown) => typeof v === 'number';
+const each = (xs: unknown, ok: (x: Record<string, unknown>) => boolean): boolean =>
+  Array.isArray(xs) && xs.every((x) => isObj(x) && ok(x));
+const isUnavailable = (v: unknown) => isObj(v) && v.status === 'unavailable' && isStr(v.reason);
+const isPeriods = (xs: unknown): boolean =>
+  each(
+    xs,
+    (x) =>
+      isStr(x.lord) && isStr(x.start) && isStr(x.end) && (x.sub === undefined || isPeriods(x.sub)),
+  );
+
+/**
+ * The nine grahas, the Ascendant and the houses (each ok or unavailable), the dasha tree and its running chain, the panchang and the
+ * recorded options must have the shapes the provider writes, or the tab shows the failure line. `labels` may be missing (a name
+ * then shows as its key); a part that is unavailable may carry any reason (the tab says "not shown" for one it does not know).
+ */
+export function vedicPayload(p: unknown): VedicPayload | null {
+  if (!isObj(p) || !isObj(p.options) || !isObj(p.pack) || !isObj(p.library)) return null;
+  if (!isObj(p.dasha) || !isObj(p.panchang) || !isObj(p.lagna) || !isObj(p.houses)) return null;
+  const grahas = each(
+    p.grahas,
+    (g) =>
+      isStr(g.body) &&
+      [g.longitude, g.degree, g.pada].every(isNum) &&
+      [g.rashi, g.nakshatra, g.nakshatra_lord].every(isStr) &&
+      typeof g.retrograde === 'boolean' &&
+      (g.house === null || isNum(g.house)) &&
+      (g.dignity === null || isStr(g.dignity)),
+  );
+  const lagna =
+    isUnavailable(p.lagna) ||
+    (p.lagna.status === 'ok' &&
+      [p.lagna.longitude, p.lagna.degree, p.lagna.pada].every(isNum) &&
+      [p.lagna.rashi, p.lagna.nakshatra, p.lagna.nakshatra_lord].every(isStr));
+  const houses =
+    isUnavailable(p.houses) ||
+    (p.houses.status === 'ok' &&
+      isStr(p.houses.system) &&
+      Array.isArray(p.houses.cusps) &&
+      p.houses.cusps.every(isNum));
+  const d = p.dasha;
+  const chain = isObj(d.running)
+    ? isStr(d.running.as_of) &&
+      each(d.running.chain, (c) => isNum(c.level) && [c.lord, c.start, c.end].every(isStr))
+    : d.running === null;
+  const dasha =
+    isStr(d.system) &&
+    isStr(d.birth_lord) &&
+    isObj(d.year_length) &&
+    isStr(d.year_length.id) &&
+    isNum(d.year_length.days) &&
+    isObj(d.balance) &&
+    isNum(d.balance.years) &&
+    isNum(d.balance.days) &&
+    isNum(d.levels) &&
+    isPeriods(d.periods) &&
+    chain;
+  const c = p.panchang;
+  const panchang =
+    isObj(c.tithi) &&
+    isNum(c.tithi.index) &&
+    isStr(c.tithi.paksha) &&
+    isStr(c.tithi.name) &&
+    isObj(c.nakshatra) &&
+    isStr(c.nakshatra.name) &&
+    isNum(c.nakshatra.pada) &&
+    isObj(c.yoga) &&
+    isNum(c.yoga.index) &&
+    isStr(c.yoga.name) &&
+    isObj(c.karana) &&
+    isNum(c.karana.index) &&
+    isStr(c.karana.name) &&
+    (isUnavailable(c.vara) || (isObj(c.vara) && c.vara.status === 'ok' && isStr(c.vara.day))) &&
+    (isUnavailable(c.day) ||
+      (isObj(c.day) &&
+        c.day.status === 'ok' &&
+        [c.day.sunrise, c.day.sunset, c.day.next_sunrise].every(isStr) &&
+        isObj(c.day.hora) &&
+        isNum(c.day.hora.index) &&
+        [c.day.hora.lord, c.day.hora.start, c.day.hora.end].every(isStr) &&
+        isObj(c.day.choghadiya) &&
+        isNum(c.day.choghadiya.slot) &&
+        [c.day.choghadiya.period, c.day.choghadiya.name].every(isStr) &&
+        [c.day.choghadiya.start, c.day.choghadiya.end].every(isStr) &&
+        each(c.day.parts, (r) => [r.id, r.start, r.end].every(isStr))));
+  return grahas && lagna && houses && dasha && panchang ? (p as unknown as VedicPayload) : null;
 }
 
 export const isPositions = (xs: unknown): xs is BodyPosition[] =>

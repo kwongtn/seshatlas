@@ -38,8 +38,10 @@
     westData: MethodDataView | null;
     /** The Mesoamerican pack's data (its correlation and Aztec alignment rows); absent or null: those two choices are not offered. */
     mmData?: MethodDataView | null;
+    /** The Vedic pack's data (its dasha systems and year-length rows); absent or null: those two choices are not offered. */
+    vedicData?: MethodDataView | null;
   }
-  let { view, methods, ephemeris, westData, mmData = null }: Props = $props();
+  let { view, methods, ephemeris, westData, mmData = null, vedicData = null }: Props = $props();
 
   const v0 = untrack(() => view);
   const DEFAULTS = resolveChartSettings(undefined);
@@ -103,6 +105,17 @@
   // sets. `glyphSaved` is what the server holds, so a save sends this choice only when it changed, and a change back is a change.
   let mmGlyph = $state(v0.mesoamerican.glyph_set ?? '');
   let glyphSaved = $state(v0.mesoamerican.glyph_set ?? '');
+  // Vedic (SPEC §12.13): a switch (off until on) and the options that show only while it is on. The ayanamsa, node, house system, levels and
+  // day rule are fixed lists of the provider; the school, the dasha system and the year length come from the pack in use.
+  let vdOn = $state(v0.vedic.enabled);
+  let vdAyanamsa = $state(v0.vedic.ayanamsa);
+  let vdNode = $state(v0.vedic.node);
+  let vdHouse = $state(v0.vedic.house_system);
+  let vdSystem = $state(v0.vedic.dasha_system ?? '');
+  let vdLevels = $state(String(v0.vedic.dasha_levels));
+  let vdYear = $state(v0.vedic.year_length ?? '');
+  let vdDay = $state<'' | 'sunrise' | 'midnight'>(v0.vedic.day_begins ?? '');
+  let vdSchool = $state(v0.vedic.school ?? '');
   // Human Design (SPEC §12.12): a switch (off until on) and the two options that show only while it is on. The node is one of two fixed
   // values; only the school comes from the pack in use.
   let hdOn = $state(v0.human_design.enabled);
@@ -152,6 +165,7 @@
   const mmPack = $derived(packOf('mesoamerican'));
   const hePack = $derived(packOf('hebrew'));
   const hdPack = $derived(packOf('human-design'));
+  const vdPack = $derived(packOf('vedic'));
   const packsHref = `${resolve('/settings/packs')}#methods`;
 
   type Choice = { id: string; name: string; description: string | null; source: string | null };
@@ -293,6 +307,10 @@
       .filter(Boolean)
       .join(' ');
   }
+  // The Vedic pack's rows (`data.dasha_systems`, `data.year_lengths`); a pack without them hides the choice.
+  const vdRows = $derived(
+    vedicData?.data as { dasha_systems?: MmRow[]; year_lengths?: MmRow[] } | undefined,
+  );
   const byJdn = (r: MmRow) => String(r.jdn ?? r.id);
   const byId = (r: MmRow) => r.id;
   // The lot sets and the day-or-night rules of the western pack in use (`data.lot_sets`, `data.sect_rules`); a pack without them hides the choice.
@@ -392,6 +410,17 @@
         aztec_alignment: mmAlignment || null,
         show_kiche: mmKiche,
         ...(mmGlyph !== glyphSaved && { glyph_set: mmGlyph || null }),
+      },
+      vedic: {
+        enabled: vdOn,
+        ayanamsa: vdAyanamsa,
+        node: vdNode,
+        house_system: vdHouse,
+        dasha_system: vdSystem || null,
+        dasha_levels: Number(vdLevels),
+        year_length: vdYear || null,
+        day_begins: vdDay || null,
+        school: vdSchool || null,
       },
       human_design: { enabled: hdOn, node: hdNode, school: hdSchool || null },
       hebrew: {
@@ -756,6 +785,85 @@
         hint={t('charts.set.mmGlyphsHint')}
         bind:value={mmGlyph}
         options={glyphOptions}
+      />
+    {/if}
+  </fieldset>
+
+  <!-- Before Human Design, so Human Design, the Hebrew date and the Western timing keep their places at the end of the form. -->
+  <fieldset class="group">
+    <legend>{t('charts.set.vedic')}</legend>
+    <Switch label={t('charts.set.vdEnabled')} hint={t('charts.set.vdEnabledHint')} bind:checked={vdOn} />
+    {#if vdOn}
+      {@render packLine(vdPack)}
+      {#if vdPack?.schools?.length}
+        <Select
+          label={t('charts.set.school')}
+          hint={schoolHint(vdPack, vdSchool, 'charts.set.vdSchoolHint')}
+          bind:value={vdSchool}
+          options={schoolOptions(vdPack, vdSchool)}
+        />
+        <p class="meta">{t('charts.set.explicitNote')}</p>
+      {/if}
+      <Select
+        label={t('charts.set.vdAyanamsa')}
+        hint={t('charts.set.vdAyanamsaHint')}
+        bind:value={vdAyanamsa}
+        options={AYANAMSAS.map((v) =>
+          mark(v, word(`charts.ayanamsa.${v}`, v), DEFAULTS.vedic.ayanamsa),
+        )}
+      />
+      <Select
+        label={t('charts.set.vdNode')}
+        hint={t('charts.set.vdNodeHint')}
+        bind:value={vdNode}
+        options={(['true', 'mean'] as const).map((v) =>
+          mark(v, t(`charts.set.node.${v}`), DEFAULTS.vedic.node),
+        )}
+      />
+      <Select
+        label={t('charts.set.vdHouse')}
+        hint={t('charts.set.vdHouseHint')}
+        bind:value={vdHouse}
+        options={(['whole-sign', 'equal'] as const).map((v) =>
+          mark(v, word(`charts.house.${v}`, v), DEFAULTS.vedic.house_system),
+        )}
+      />
+      {#if vdRows?.dasha_systems}
+        <Select
+          label={t('charts.set.vdDashaSystem')}
+          hint={rowHint(vdRows.dasha_systems, vdSystem, 'charts.set.vdDashaSystemHint', byId)}
+          bind:value={vdSystem}
+          options={rowOptions(vdRows.dasha_systems, vdSystem, byId)}
+        />
+      {/if}
+      <Select
+        label={t('charts.set.vdDashaLevels')}
+        hint={t('charts.set.vdDashaLevelsHint')}
+        bind:value={vdLevels}
+        options={([1, 2, 3, 4, 5] as const).map((n) =>
+          mark(
+            String(n),
+            n > 3 ? t('charts.set.vdLevelRare', { n: String(n) }) : String(n),
+            String(DEFAULTS.vedic.dasha_levels),
+          ),
+        )}
+      />
+      {#if vdRows?.year_lengths}
+        <Select
+          label={t('charts.set.vdYearLength')}
+          hint={rowHint(vdRows.year_lengths, vdYear, 'charts.set.vdYearLengthHint', byId)}
+          bind:value={vdYear}
+          options={packRows(vdRows.year_lengths, vdYear)}
+        />
+      {/if}
+      <Select
+        label={t('charts.set.vdDayBegins')}
+        hint={t('charts.set.vdDayBeginsHint')}
+        bind:value={vdDay}
+        options={[
+          unset,
+          ...(['sunrise', 'midnight'] as const).map((v) => mark(v, t(`charts.set.vd.${v}`), 'sunrise')),
+        ]}
       />
     {/if}
   </fieldset>

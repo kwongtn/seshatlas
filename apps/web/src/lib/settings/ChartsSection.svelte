@@ -21,18 +21,19 @@
       call('GET /api/ephemeris', { signal }).catch((): EphemerisStatus | null => null),
     ]);
     // The pack in use of an adapter, and its data: the western presets, aspects and bodies (the orbs and the extra bodies), and the
-    // Mesoamerican correlation and Aztec alignment rows. A pack whose data does not load takes only its own choices away.
+    // Mesoamerican correlation and Aztec alignment rows, and the Vedic dasha systems and year lengths. A pack whose data does not load takes only its own choices away.
     const dataOf = (adapter: string): Promise<MethodDataView | null> => {
       const pack =
         methods.find((m) => m.adapter === adapter && m.active) ??
         methods.find((m) => m.adapter === adapter && m.default);
       return pack ? loadMethodData(pack.ref).catch(() => null) : Promise.resolve(null);
     };
-    const [westData, mmData] = await Promise.all([
+    const [westData, mmData, vedicData] = await Promise.all([
       dataOf('western-astrology'),
       dataOf('mesoamerican'),
+      dataOf('vedic'),
     ]);
-    return { view, methods, ephemeris, westData, mmData };
+    return { view, methods, ephemeris, westData, mmData, vedicData };
   });
 </script>
 

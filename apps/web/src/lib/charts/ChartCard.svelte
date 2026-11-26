@@ -116,6 +116,7 @@
     mesoamerican: null,
     hebrew: null,
     'human-design': null,
+    vedic: null,
   };
   const family = $derived(shown ? STYLE_FAMILY[shown] : null);
   const style = $derived(family ? chartStyle(family, lang()) : undefined);

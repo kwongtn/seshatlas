@@ -13,6 +13,13 @@ import {
   type ProviderInput,
   type StarResult,
   setEphemerisBackend,
+  type VedicDashaLord,
+  type VedicPayload,
+  type VedicPeriod,
+  vedicDashaTree,
+  vedicFirstPass,
+  vedicProvider,
+  vedicRunningChain,
   type WesternPayload,
   westernAstrologyProvider,
   ziweiProvider,
@@ -227,5 +234,193 @@ export function humanDesignEntry(payload: HumanDesignPayload = humanDesignPayloa
     rendered_text: Object.fromEntries(
       LOCALES.map((l) => [l, humanDesignProvider.render(payload, l)]),
     ),
+  };
+}
+
+const VIMSHOTTARI: VedicDashaLord[] = [
+  ['ketu', 7],
+  ['venus', 20],
+  ['sun', 6],
+  ['moon', 10],
+  ['mars', 7],
+  ['rahu', 18],
+  ['jupiter', 16],
+  ['saturn', 19],
+  ['mercury', 17],
+].map(([id, years]) => ({ id: id as string, years: years as number }));
+const RASHI = [
+  ['mesha', 'Mesha'],
+  ['vrishabha', 'Vrishabha'],
+  ['mithuna', 'Mithuna'],
+  ['karka', 'Karka'],
+  ['simha', 'Simha'],
+  ['kanya', 'Kanya'],
+  ['tula', 'Tula'],
+  ['vrischika', 'Vrischika'],
+  ['dhanu', 'Dhanu'],
+  ['makara', 'Makara'],
+  ['kumbha', 'Kumbha'],
+  ['meena', 'Meena'],
+] as const;
+
+/**
+ * The Vedic payload of the probe chart of docs/handoffs/mm-5a-status.md 7.4 as core's provider writes it: `computed, not a published
+ * value` (the nine rows are the numbers of that table on core's Swiss backend; Lahiri, the true node, whole-sign houses; the Ayodhya
+ * day and its times are the table's, put into UTC). The dasha tree is built here by core's own kernel from the Moon's 140.90938 degrees
+ * and the 365.256364-day year, to level 3, with the chain running on `ASOF` to level 5: 819 rows, as the real payload holds.
+ */
+export const vedicPayloadFixture = (): VedicPayload => {
+  const birth = Date.UTC(1990, 0, 15, 6, 30);
+  const iso = (ms: number) =>
+    `${new Date(Math.floor(ms / 1000) * 1000).toISOString().slice(0, 19)}Z`;
+  const pass = vedicFirstPass(140.90938, VIMSHOTTARI, 0, birth, 365.256364 * 86_400_000);
+  const tree = (ps: ReturnType<typeof vedicDashaTree>): VedicPeriod[] =>
+    ps.map((p) => ({
+      lord: p.lord,
+      start: iso(p.start),
+      end: iso(p.end),
+      ...(p.sub && { sub: tree(p.sub) }),
+    }));
+  const asOf = Date.UTC(2026, 10, 5, 4, 0, 0);
+  const chain = vedicRunningChain(VIMSHOTTARI, 120, pass.periods, asOf, 5) ?? [];
+  const row = (
+    body: VedicPayload['grahas'][number]['body'],
+    longitude: number,
+    rashi: string,
+    degree: number,
+    nakshatra: string,
+    pada: number,
+    nakshatra_lord: string,
+    retrograde: boolean,
+    house: number,
+    dignity: string | null,
+  ) => ({
+    body,
+    longitude,
+    rashi,
+    degree,
+    nakshatra,
+    pada,
+    nakshatra_lord,
+    retrograde,
+    house,
+    dignity,
+  });
+  return {
+    grahas: [
+      row('sun', 271.1235, 'makara', 1.1235, 'uttara-ashadha', 2, 'sun', false, 10, null),
+      row('moon', 140.9094, 'simha', 20.9094, 'purva-phalguni', 3, 'venus', false, 5, null),
+      row('mars', 236.0245, 'vrischika', 26.0245, 'jyeshtha', 3, 'mercury', false, 8, 'own'),
+      row('mercury', 257.7921, 'dhanu', 17.7921, 'purva-ashadha', 2, 'venus', true, 9, null),
+      row('jupiter', 69.6715, 'mithuna', 9.6715, 'ardra', 1, 'rahu', true, 3, null),
+      row('venus', 277.1001, 'makara', 7.1001, 'uttara-ashadha', 4, 'sun', true, 10, null),
+      row('saturn', 263.566, 'dhanu', 23.566, 'purva-ashadha', 4, 'venus', false, 9, null),
+      row('rahu', 292.8512, 'makara', 22.8512, 'shravana', 4, 'moon', false, 10, null),
+      row('ketu', 112.8512, 'karka', 22.8512, 'ashlesha', 2, 'mercury', false, 4, null),
+    ],
+    lagna: {
+      status: 'ok',
+      longitude: 9.0232,
+      rashi: 'mesha',
+      degree: 9.0232,
+      nakshatra: 'ashvini',
+      pada: 3,
+      nakshatra_lord: 'ketu',
+    },
+    houses: { status: 'ok', system: 'whole-sign', cusps: RASHI.map((_, i) => i * 30) },
+    dasha: {
+      system: 'vimshottari',
+      year_length: { id: 'sidereal', days: 365.256364 },
+      birth_lord: 'venus',
+      balance: { years: 8.635929, days: 3154.3 },
+      levels: 5,
+      periods: tree(vedicDashaTree(VIMSHOTTARI, 120, pass.periods, 3)),
+      running: {
+        as_of: iso(asOf),
+        chain: chain.map((c) => ({
+          level: c.level,
+          lord: c.lord,
+          start: iso(c.start),
+          end: iso(c.end),
+        })),
+      },
+    },
+    panchang: {
+      tithi: { index: 20, paksha: 'krishna', name: 'panchami' },
+      nakshatra: { name: 'purva-phalguni', pada: 3 },
+      yoga: { index: 4, name: 'saubhagya' },
+      karana: { index: 39, name: 'kaulava' },
+      vara: { status: 'ok', day: 'monday', basis: 'sunrise' },
+      day: {
+        status: 'ok',
+        sunrise: '1990-01-15T01:21:31Z',
+        sunset: '1990-01-15T11:59:40Z',
+        next_sunrise: '1990-01-16T01:21:26Z',
+        hora: {
+          index: 6,
+          lord: 'venus',
+          start: '1990-01-15T05:47:25Z',
+          end: '1990-01-15T06:40:36Z',
+        },
+        choghadiya: {
+          period: 'day',
+          slot: 4,
+          name: 'rog',
+          start: '1990-01-15T05:20:49Z',
+          end: '1990-01-15T06:40:35Z',
+        },
+        parts: [
+          { id: 'rahu-kaal', start: '1990-01-15T02:41:17Z', end: '1990-01-15T04:01:03Z' },
+          { id: 'gulika', start: '1990-01-15T08:00:22Z', end: '1990-01-15T09:20:08Z' },
+          { id: 'yamaganda', start: '1990-01-15T05:20:49Z', end: '1990-01-15T06:40:36Z' },
+        ],
+      },
+    },
+    library: { 'astronomy-engine': '2.1.19', swiss: '2.10.3' },
+    options: {
+      ayanamsa: 'lahiri',
+      ayanamsa_degrees: 23.721454,
+      node: 'true',
+      house_system: 'whole-sign',
+      dasha_system: 'vimshottari',
+      dasha_levels: 5,
+      year_length: 'sidereal',
+      day_begins: 'sunrise',
+    },
+    pack: { pack: 'vedic-default@1.0.0', hash: '9e1c0b7a5d3f2468', school: 'default' },
+    approximate_time: false,
+    labels: {
+      rashi: Object.fromEntries(RASHI),
+      nakshatra: {
+        ashvini: 'Ashvini',
+        ardra: 'Ardra',
+        ashlesha: 'Ashlesha',
+        'purva-phalguni': 'Purva Phalguni',
+        jyeshtha: 'Jyeshtha',
+        'purva-ashadha': 'Purva Ashadha',
+        'uttara-ashadha': 'Uttara Ashadha',
+        shravana: 'Shravana',
+      },
+      lord: Object.fromEntries(
+        VIMSHOTTARI.map((l) => [l.id, l.id.charAt(0).toUpperCase() + l.id.slice(1)]),
+      ),
+      tithi: { panchami: 'Panchami' },
+      yoga: { saubhagya: 'Saubhagya' },
+      karana: { kaulava: 'Kaulava' },
+      vara: { monday: 'Soma' },
+      part: { 'rahu-kaal': 'Rahu Kaal', gulika: 'Gulika', yamaganda: 'Yamaganda' },
+      choghadiya: { rog: 'Rog' },
+    },
+  };
+};
+
+/** The chart entry the server sends for a Vedic payload: the payload as JSON and core's own copy in each language. */
+export function vedicEntry(payload: VedicPayload = vedicPayloadFixture()) {
+  return {
+    ...ok('vedic'),
+    provider_version: '1',
+    input_hash: 'hash',
+    payload: JSON.parse(JSON.stringify(payload)),
+    rendered_text: Object.fromEntries(LOCALES.map((l) => [l, vedicProvider.render(payload, l)])),
   };
 }

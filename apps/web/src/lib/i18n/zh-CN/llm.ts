@@ -356,6 +356,15 @@ export default {
   'composer.varDesc.human_design.cross':
     '角度的编号和四个门号：出生时的太阳和地球，然后是设计时刻的。',
   'composer.varDesc.human_design.footer': '说明这张盘是计算结果、不是解读的那一行。',
+  'composer.varDesc.vedic.grahas':
+    '九曜在恒星黄道中的位置：黄经、Rashi、度数、Nakshatra、Pada、主星、是否逆行、宫和状态名称。',
+  'composer.varDesc.vedic.lagna': '恒星黄道中的上升点；或它没有列出的原因。',
+  'composer.varDesc.vedic.houses': '十二宫的黄经和 Rashi；或它们没有列出的原因。',
+  'composer.varDesc.vedic.dasha':
+    'Dasha：体系、一年的长度、出生时的余额、第 1、2 层的周期，以及“推算至”那一天正在运行的周期。',
+  'composer.varDesc.vedic.panchang':
+    '出生时刻的 Panchang：Tithi、Paksha、Nakshatra、Pada、Yoga、Karana 和星期，然后是日出、日落、Hora、Choghadiya 和一日的各段。',
+  'composer.varDesc.vedic.footer': '说明这张盘是计算结果、不是解读的那一行。',
   'composer.tokens': '当前提示词大小：约 {estimate} 个令牌，预算 {budget}。',
   'composer.saveAs': '另存为模板',
   'composer.saveVersion': '保存为新版本',

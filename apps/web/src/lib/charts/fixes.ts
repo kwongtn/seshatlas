@@ -38,6 +38,9 @@ export function chartFixes(reason: ChartReason | null, id: string, provider?: st
   // Human Design needs the time of day for the design moment and the Moon: the one fix with a sentence of its own.
   if (provider === 'human-design' && reason === 'birth_time_unknown')
     return [{ href: `${edit}#birth`, label: t('charts.fix.hd.time') }];
+  // Vedic: the Moon, the Ascendant and the dasha need the time of day. A missing place is not a reason here (the part says so itself).
+  if (provider === 'vedic' && reason === 'birth_time_unknown')
+    return [{ href: `${edit}#birth`, label: t('charts.fix.vd.time') }];
   switch (reason) {
     case 'birth_missing':
     case 'birth_time_unknown':
@@ -64,6 +67,13 @@ const HEBREW_REASONS: readonly ChartReason[] = [
 
 /** The reasons Human Design says in its own words (the others read right as they are: no birth data, a bad option, an unknown school, an invalid pack). */
 const HD_REASONS: readonly ChartReason[] = [
+  'birth_time_unknown',
+  'date_out_of_range',
+  'ephemeris_unavailable',
+];
+
+/** The reasons the Vedic tab says in its own words (the others read right as they are: no birth data, a bad option, an unknown school, an invalid pack). */
+const VEDIC_REASONS: readonly ChartReason[] = [
   'birth_time_unknown',
   'date_out_of_range',
   'ephemeris_unavailable',
@@ -103,6 +113,14 @@ export function chartReasonText(
   // birth and the design moment); the lunar nodes need the Swiss Ephemeris. The sentence cites no 1582 gap and no Western option.
   if (id === 'human-design' && reason !== null && HD_REASONS.includes(reason))
     return t('charts.reason.hd', {
+      reason,
+      from: String(new Date(WESTERN_SPAN_MS.from).getUTCFullYear()),
+      to: String(new Date(WESTERN_SPAN_MS.to - 1).getUTCFullYear()),
+    });
+  // Vedic: the time of birth is needed; the years are the code's own (the Western sky's span); the sidereal zodiac and the lunar nodes
+  // need the Swiss Ephemeris. The sentence cites no 1582 gap and no Western option.
+  if (id === 'vedic' && reason !== null && VEDIC_REASONS.includes(reason))
+    return t('charts.reason.vedic', {
       reason,
       from: String(new Date(WESTERN_SPAN_MS.from).getUTCFullYear()),
       to: String(new Date(WESTERN_SPAN_MS.to - 1).getUTCFullYear()),

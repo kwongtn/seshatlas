@@ -401,6 +401,18 @@ export default {
     'The id of the angle and four gate numbers: the Sun and the Earth at birth, then at the design moment.',
   'composer.varDesc.human_design.footer':
     'The line that says the chart is a calculation, not an interpretation.',
+  'composer.varDesc.vedic.grahas':
+    'The nine grahas in the sidereal zodiac: longitude, rashi, degrees, nakshatra, pada, lord, whether retrograde, house and dignity name.',
+  'composer.varDesc.vedic.lagna':
+    'The Ascendant in the sidereal zodiac, or the reason it is not shown.',
+  'composer.varDesc.vedic.houses':
+    'The twelve houses with their longitudes and rashi, or the reason they are not shown.',
+  'composer.varDesc.vedic.dasha':
+    'The dasha: the system, the year length, the balance at birth, the periods of levels 1 and 2 and the periods running at the read-as-of date.',
+  'composer.varDesc.vedic.panchang':
+    'The panchang of the moment of birth: tithi, paksha, nakshatra, pada, yoga, karana and weekday, then sunrise, sunset, hora, choghadiya and the parts of the day.',
+  'composer.varDesc.vedic.footer':
+    'The line that says the chart is a calculation, not an interpretation.',
   'composer.tokens': 'Prompt size now: about {estimate} tokens, budget {budget}.',
   'composer.saveAs': 'Save as template',
   'composer.saveVersion': 'Save as new version',

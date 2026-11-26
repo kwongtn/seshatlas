@@ -345,6 +345,15 @@ export default {
   'composer.varDesc.human_design.cross':
     '角度的編號和四個門號：出生時的太陽和地球，然後是設計時刻的。',
   'composer.varDesc.human_design.footer': '說明這張盤是計算結果、不是解讀的那一行。',
+  'composer.varDesc.vedic.grahas':
+    '九曜在恆星黃道中的位置：黃經、Rashi、度數、Nakshatra、Pada、主星、是否逆行、宮和狀態名稱。',
+  'composer.varDesc.vedic.lagna': '恆星黃道中的上升點；或它沒有列出的原因。',
+  'composer.varDesc.vedic.houses': '十二宮的黃經和 Rashi；或它們沒有列出的原因。',
+  'composer.varDesc.vedic.dasha':
+    'Dasha：體系、一年的長度、出生時的餘額、第 1、2 層的週期，以及「推算至」那一天正在執行的週期。',
+  'composer.varDesc.vedic.panchang':
+    '出生時刻的 Panchang：Tithi、Paksha、Nakshatra、Pada、Yoga、Karana 和星期，然後是日出、日落、Hora、Choghadiya 和一日的各段。',
+  'composer.varDesc.vedic.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.tokens': '目前提示詞大小：約 {estimate} 個令牌，預算 {budget}。',
   'composer.saveAs': '另存為模板',
   'composer.saveVersion': '儲存為新版本',

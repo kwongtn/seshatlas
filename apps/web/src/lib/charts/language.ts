@@ -92,6 +92,9 @@ export function languageNote(
     case 'human-design':
       // Ids and numbers only: nothing in the tab is a name that a language could change; the headings follow the chart language.
       return null;
+    case 'vedic':
+      // The names of a rashi, nakshatra, tithi and the rest are the pack's own (Latin spellings of the Sanskrit); the headings follow the chart language.
+      return null;
     default:
       return unhandledProvider(provider);
   }
