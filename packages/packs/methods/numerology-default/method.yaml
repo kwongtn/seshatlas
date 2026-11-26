@@ -1,0 +1,17 @@
+# Hand-maintained pack data (not generated). Letter values, sets of numbers and constants only: the arithmetic (the reduction, the sums of a name, the debt and cycle rules, the pinnacle and challenge formulas) is code; no meaning of any number is stored.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: numerology-default
+version: 1.0.0
+name: { en: "Numerology: letter tables, sets of master numbers and conventions (numbers only)" }
+description: { en: "The letter values of two schools (Pythagorean and Chaldean), the sets of master numbers, the karmic debt numbers, the pinnacle ages, the pairs of the bridge numbers and the named conventions of each school, written out as data. Numbers only: no meaning of any number is stored and nothing is interpreted." }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Letter values, sets of numbers and constants of arithmetic. The Pythagorean table is written from the grid printed in a public-domain book of 1908 and agrees with three open-source calculators; the Chaldean table is written from calculators and a web page that agree letter for letter, and no public-domain source for it was read. No code and no text of any source is copied. See ATTRIBUTION.md."
+adapter: numerology
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./letters.yaml
+  - ./numbers.yaml

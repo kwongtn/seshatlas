@@ -42,7 +42,9 @@ export {
   chartApplicability,
   civilDateOf,
   FENG_SHUI_CHECK,
+  GEMATRIA_CHECK,
   LIB_VERSIONS,
+  NUMEROLOGY_CHECK,
   requireBirthDate,
 } from './chart.js';
 export {
@@ -93,6 +95,20 @@ export {
   hasFengShuiData,
   parseFengShuiData,
 } from './chart-data-feng-shui.js';
+export {
+  type GematriaChartData,
+  type GemCipher,
+  type GemLetter,
+  type GemLetterTable,
+  type GemSchool,
+  type GemSubstituteCipher,
+  type GemValuesCipher,
+  gematriaDataIssues,
+  HEBREW_FINALS,
+  HEBREW_LETTERS,
+  hasGematriaData,
+  parseGematriaData,
+} from './chart-data-gematria.js';
 export {
   ANGEL_COUNT as HEBREW_ANGEL_COUNT,
   type Angel as HebrewAngelRow,
@@ -146,6 +162,23 @@ export {
   mesoamericanDataIssues,
   parseMesoamericanData,
 } from './chart-data-mesoamerican.js';
+export {
+  hasNumerologyData,
+  NUM_DEBT_SCOPES,
+  NUM_LIFE_PATH_METHODS,
+  NUM_Y_RULES,
+  NUMEROLOGY_NUMBERS,
+  type NumBridgeSet,
+  type NumerologyChartData,
+  type NumerologyNumberKey,
+  type NumerologySchool,
+  type NumKarmicDebt,
+  type NumLetterTable,
+  type NumMasterSet,
+  type NumPinnacles,
+  numerologyDataIssues,
+  parseNumerologyData,
+} from './chart-data-numerology.js';
 export {
   type DashaLord as VedicDashaLord,
   type DayPart as VedicDayPart,
@@ -248,6 +281,29 @@ export {
   fengShuiVariables,
   renderFengShuiBody,
 } from './feng-shui-render.js';
+export {
+  GEMATRIA,
+  type GematriaName,
+  type GematriaPayload,
+  gematriaData,
+  gematriaFacts,
+  gematriaKeyParts,
+  resolveGematriaOptions,
+} from './gematria.js';
+export {
+  cipherValue as gematriaCipherValue,
+  hasHebrewLetter,
+  type ReadLetter as GematriaReadLetter,
+  readHebrew,
+  stripPoints as stripHebrewMarks,
+} from './gematria-kernel.js';
+export {
+  GEMATRIA_VARIABLE_KEYS,
+  type GematriaVariableKey,
+  type GematriaVariables,
+  gematriaVariables,
+  renderGematriaBody,
+} from './gematria-render.js';
 export {
   type AngelDating as HebrewAngelDating,
   type DayBegins as HebrewDayBegins,
@@ -356,16 +412,51 @@ export {
 } from './moon.js';
 export { renderMoonBody } from './moon-render.js';
 export {
+  NUMEROLOGY,
+  type NumerologyBridge,
+  type NumerologyDebt,
+  type NumerologyMissing,
+  type NumerologyName,
+  type NumerologyNumber,
+  type NumerologyPayload,
+  type NumerologyPinnacle,
+  type NumerologyResolved,
+  type NumerologyUnavailable,
+  numerologyData,
+  numerologyFacts,
+  numerologyKeyParts,
+  resolveNumerologyOptions,
+} from './numerology.js';
+export {
+  type CivilDate as NumerologyCivilDate,
+  type DebtScope as NumerologyDebtScope,
+  foldLatin,
+  type LifePathMethod as NumerologyLifePathMethod,
+  numerologyCycles,
+  type PersonalCycles as NumerologyPersonalCycles,
+  parseCycleDate,
+  type YRule as NumerologyYRule,
+} from './numerology-kernel.js';
+export {
+  NUMEROLOGY_VARIABLE_KEYS,
+  type NumerologyVariableKey,
+  type NumerologyVariables,
+  numerologyVariables,
+  renderNumerologyBody,
+} from './numerology-render.js';
+export {
   baziProvider,
   CONTEXT_PROVIDER_IDS,
   DEFAULT_CONTEXT_PROVIDERS,
   fengShuiProvider,
+  gematriaProvider,
   getProvider,
   hebrewProvider,
   humanDesignProvider,
   lunarProvider,
   mesoamericanProvider,
   moonProvider,
+  numerologyProvider,
   parseProviderList,
   READING_PROVIDER_IDS,
   vedicProvider,

@@ -1,0 +1,17 @@
+# Hand-maintained pack data (not generated). The Hebrew letters and the values of five ciphers only: the sums and the Atbash substitution are code; no meaning of any letter or number is stored and no word with a matching value is listed.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: gematria-default
+version: 1.0.0
+name: { en: "Gematria: the Hebrew letters and five ciphers (numbers only)" }
+description: { en: "The 22 Hebrew letters with their five final forms and the values of five ciphers (standard, with final letters, ordinal, small and Atbash), written out as data. Numbers only: no word with a matching value is listed, no meaning of a letter or a number is stored, and nothing is interpreted." }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "The values of the letters of an alphabet and a substitution of its letters: facts and a method of a system. Written from the 1906 Jewish Encyclopedia and a page of per-letter values, which agree; no code and no text of any source is copied. See ATTRIBUTION.md."
+adapter: gematria
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./letters.yaml
+  - ./ciphers.yaml

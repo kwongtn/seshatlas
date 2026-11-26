@@ -4,7 +4,7 @@
 // single letter or word. The arithmetic is `gematria-kernel.ts`; the letters and the ciphers are the chart-data pack's (P4). No birth,
 // gender or place is read. The payload holds no spelling and no count of letters; the cache key holds a hash of the spelling's letters,
 // never its text (P3).
-import { ChartError, type ChartErrorCode } from './chart.js';
+import { ChartError } from './chart.js';
 import { contentHash, type I18nName, pickSchool } from './chart-data.js';
 import {
   type GematriaChartData,
@@ -31,12 +31,6 @@ export type GematriaPayload = {
   /** The names of the school and of its ciphers by cipher id, so that a stored payload renders without the pack. */
   labels: { school: GematriaName; ciphers: Record<string, GematriaName> };
 };
-
-/**
- * MM.3c phase 1: `SPELLING_REQUIRED` joins `ChartErrorCode` in phase 2, which then points this helper at the code and drops the cast.
- */
-const spellingError = (code: 'SPELLING_REQUIRED', message: string) =>
-  new ChartError(code as unknown as ChartErrorCode, message);
 
 const parsed = new WeakMap<object, GematriaChartData | null>();
 
@@ -92,7 +86,7 @@ export function gematriaFacts(input: ProviderInput, opts: ProviderOptions = {}):
   const text = input.spelling?.hebrew;
   const read = typeof text === 'string' ? readHebrew(text, alphabet.letters) : [];
   if (read.length === 0)
-    throw spellingError(
+    throw new ChartError(
       'SPELLING_REQUIRED',
       'This chart needs a spelling in Hebrew letters typed on the entry.',
     );

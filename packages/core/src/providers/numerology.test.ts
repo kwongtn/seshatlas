@@ -13,7 +13,6 @@ import { zonedTimestamp } from '../time.js';
 import { ChartError } from './chart.js';
 import {
   NUMEROLOGY,
-  type NumerologyOptions,
   type NumerologyPayload,
   numerologyData,
   numerologyFacts,
@@ -26,7 +25,7 @@ import {
   renderNumerologyBody,
 } from './numerology-render.js';
 import { numerologyFiles } from './numerology-test-util.js';
-import { type ProviderInput, providerFooter } from './types.js';
+import { type ProviderInput, type ProviderOptions, providerFooter } from './types.js';
 
 const PACK = numerologyFiles();
 /** The `tables` of a data file of a pack that was cloned for a test. */
@@ -35,7 +34,7 @@ const tablesOf = (f: Record<string, Record<string, unknown>>, name: string) => {
   if (!t) throw new Error(`no ${name}`);
   return t as Record<string, Record<string, unknown>>;
 };
-const opts = (extra: NumerologyOptions = {}): NumerologyOptions => ({
+const opts = (extra: ProviderOptions = {}): ProviderOptions => ({
   chart_data: PACK,
   chart_pack: 'numerology-default@1.0.0',
   ...extra,
@@ -66,7 +65,7 @@ const failure = (fn: () => unknown): ChartError => {
   }
   throw new Error('did not throw');
 };
-const facts = (b: EntityBirth | null, latin?: string, o: NumerologyOptions = {}) =>
+const facts = (b: EntityBirth | null, latin?: string, o: ProviderOptions = {}) =>
   numerologyFacts(person(b, latin), opts(o));
 
 describe('a birth and a spelling', () => {
@@ -365,7 +364,7 @@ describe('options and schools', () => {
     ]);
   });
   it('an option or a school the code or the pack does not hold is a typed refusal that echoes nothing', () => {
-    const bad: [NumerologyOptions, string][] = [
+    const bad: [ProviderOptions, string][] = [
       [{ y_rule: 'position' as never }, 'OPTION_INVALID'],
       [{ life_path_method: 'all' as never }, 'OPTION_INVALID'],
       [{ master_numbers: 'four' }, 'OPTION_INVALID'],
@@ -408,7 +407,7 @@ describe('determinism and the cache key (P3)', () => {
   it('the key holds a hash of the spelling and never its text; a changed spelling changes it, and the name or the Hebrew does not', () => {
     const k = (
       latin: string | undefined,
-      o: NumerologyOptions = {},
+      o: ProviderOptions = {},
       extra: Partial<ProviderInput> = {},
     ) => JSON.stringify(numerologyKeyParts({ ...person(null, latin), ...extra }, opts(o)));
     const a = k('Tobias Lindqvist');

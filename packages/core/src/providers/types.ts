@@ -6,7 +6,13 @@ import type { EntityBirth, EntityType } from '../domain/entity.js';
 import { toTraditional } from '../i18n/hant.js';
 import type { Ayanamsa, HouseSystem } from './ephemeris.js';
 
-export type ProviderRequirement = 'datetime' | 'location' | 'birth' | 'gender' | 'property';
+export type ProviderRequirement =
+  | 'datetime'
+  | 'location'
+  | 'birth'
+  | 'gender'
+  | 'property'
+  | 'spelling';
 
 /** What a reading gives a provider: the instant as the human wrote it, and the reading's own zone. */
 export interface ProviderInput {
@@ -107,6 +113,10 @@ export interface ProviderOptions {
   angel_dating?: 'none' | 'quinaries' | undefined;
   /** feng-shui (SPEC §12.14): the Kua year turns at the instant of `lichun` (default) or at the `lunar_new_year`; the school's convention gives way to a value set here. `target` (below) is the year or date of the annual stars. */
   year_boundary?: 'lichun' | 'lunar_new_year' | undefined;
+  /** numerology (SPEC §12.15): the id of a set of master numbers of the pack (`three`, `two`, `none`), Y a `consonant` (default) or a `vowel`, and the life path from the `reduce-parts` (default) or from all the digits (`sum-digits`); a value set here beats the school's. */
+  master_numbers?: string | undefined;
+  y_rule?: 'consonant' | 'vowel' | undefined;
+  life_path_method?: 'reduce-parts' | 'sum-digits' | undefined;
   /** western-timing (SPEC §12.11, an on-demand view) and feng-shui (the annual stars): the technique, the target the person typed (a year `YYYY` or a date `YYYY-MM-DD`; no default), the body of a planetary return and the number of a listed crossing (`pass`, 1-based). */
   technique?: (typeof TIMING_TECHNIQUES)[number] | undefined;
   target?: string | undefined;

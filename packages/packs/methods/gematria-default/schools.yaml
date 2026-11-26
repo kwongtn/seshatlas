@@ -1,0 +1,10 @@
+# schools.yaml: hand-written pack data. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/gematria-schools/v1
+default: default
+schools:
+  default:
+    name: { en: "Common" }
+    description: { en: "Five ciphers: standard, with final letters, ordinal, small and Atbash. A final form counts as its base letter in every cipher except the one with final letters." }
+    source: "The five ciphers of contract 6.7 and plan 6.3c, each with its own source note in ciphers.yaml. Hebrew letters typed directly; no transliteration table is part of the built-in pack (owner question 15)."
+    letters: default
+    ciphers: [standard, with-finals, ordinal, small, atbash]

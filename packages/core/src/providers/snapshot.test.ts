@@ -108,6 +108,8 @@ describe('registry', () => {
       'human-design',
       'vedic',
       'feng-shui',
+      'numerology',
+      'gematria',
       'western-timing',
     ]);
   });

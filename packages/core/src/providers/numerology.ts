@@ -7,7 +7,7 @@
 // guess. The personal year, month and day are not here: the page computes them from a date the person types (`numerologyCycles`).
 // The payload holds no spelling, no letter count and no value of a letter or a word; the cache key holds a hash of the spelling, never
 // its text (P3).
-import { ChartError, type ChartErrorCode, civilDateOf } from './chart.js';
+import { ChartError, civilDateOf } from './chart.js';
 import { contentHash, type I18nName, pickSchool } from './chart-data.js';
 import {
   hasNumerologyData,
@@ -42,16 +42,6 @@ export const NUMEROLOGY = { id: 'numerology', version: '1' } as const;
 /** The first and the last civil day the date parts are computed for: the Gregorian calendar from 1582-10-15 to 9999-12-31. */
 const FIRST_DAY = 15_821_015;
 const LAST_DAY = 99_991_231;
-
-/**
- * Options of this provider that `ProviderOptions` does not hold yet (MM.3c phase 1: types.ts is not edited in this phase). A value
- * the person set beats the school's; one the code or the pack does not hold is `OPTION_INVALID`.
- */
-export type NumerologyOptions = ProviderOptions & {
-  master_numbers?: string | undefined;
-  y_rule?: YRule | undefined;
-  life_path_method?: LifePathMethod | undefined;
-};
 
 /** Why a part is not there, as the page words it. */
 export type NumerologyMissing =
@@ -109,15 +99,6 @@ export type NumerologyPayload = {
   labels: { school: NumerologyName };
 };
 
-// ---- the typed states of a spelling ----
-
-/**
- * MM.3c phase 1: `SPELLING_UNSUPPORTED` (and `SPELLING_REQUIRED` for gematria) join `ChartErrorCode` in phase 2, which then points this
- * helper at the code and drops the cast.
- */
-const spellingError = (code: 'SPELLING_UNSUPPORTED', message: string) =>
-  new ChartError(code as unknown as ChartErrorCode, message);
-
 // ---- the pack ----
 
 const parsed = new WeakMap<object, NumerologyChartData | null>();
@@ -164,7 +145,7 @@ export interface NumerologyResolved {
  */
 export function resolveNumerologyOptions(
   data: NumerologyChartData,
-  opts: NumerologyOptions,
+  opts: ProviderOptions,
 ): NumerologyResolved {
   const y = opts.y_rule;
   if (y !== undefined && !(NUM_Y_RULES as readonly unknown[]).includes(y))
@@ -248,7 +229,7 @@ const plainNumber = (r: Reduced): { number: number; compound: number } => ({
 /** The provider's payload. Throws ChartError when no part can be computed or an option or the pack is not valid (never a guess). */
 export function numerologyFacts(
   input: ProviderInput,
-  opts: NumerologyOptions = {},
+  opts: ProviderOptions = {},
 ): NumerologyPayload {
   const data = numerologyData(opts.chart_data);
   const o = resolveNumerologyOptions(data, opts);
@@ -260,12 +241,12 @@ export function numerologyFacts(
           'BIRTH_REQUIRED',
           'This chart needs the entity birth data or a spelling typed on the entry.',
         )
-      : spellingError(
+      : new ChartError(
           'SPELLING_UNSUPPORTED',
           'The spelling holds a letter that has no value in the table.',
         );
   if (!date && spelling.kind === 'ok' && spelling.letters.length === 0)
-    throw spellingError('SPELLING_UNSUPPORTED', 'The spelling holds no letter that has a value.');
+    throw new ChartError('SPELLING_UNSUPPORTED', 'The spelling holds no letter that has a value.');
 
   const masters = o.masters.numbers;
   const nameReason: NumerologyMissing =
@@ -366,7 +347,7 @@ export function numerologyFacts(
  * pack is unusable), a HASH of the Latin spelling (never its text: the key stays in the owner's database, and a text in it would
  * leak the name) and the pack. Never throws (a key is built before a chart is tried).
  */
-export function numerologyKeyParts(input: ProviderInput, opts: NumerologyOptions): unknown[] {
+export function numerologyKeyParts(input: ProviderInput, opts: ProviderOptions): unknown[] {
   const d = load(opts.chart_data);
   let resolved: NumerologyResolved | null = null;
   if (d) {

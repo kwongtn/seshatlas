@@ -3,6 +3,8 @@
 import type { ChartProviderId } from '../api/views/context.js';
 import type { EntityBirth } from '../domain/entity.js';
 import { epochMs } from '../time.js';
+import { hasHebrewLetter } from './gematria-kernel.js';
+import { foldLatin } from './numerology-kernel.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
 import { wallParts } from './wall.js';
 
@@ -36,7 +38,10 @@ export type ChartErrorCode =
   | 'RETURN_NOT_FOUND'
   // feng-shui (SPEC §12.14): a property with no facing; a facing with neither a typed period nor a birth to read it from.
   | 'FACING_REQUIRED'
-  | 'PERIOD_REQUIRED';
+  | 'PERIOD_REQUIRED'
+  // numerology and gematria (SPEC §12.15, §12.16): a chart that needs the spelling typed on the entry and finds none (gematria), or finds one the table has no value for (numerology, when no part can be computed).
+  | 'SPELLING_REQUIRED'
+  | 'SPELLING_UNSUPPORTED';
 
 /** A chart that cannot be computed from what the entity holds. Never a guess: the caller shows `code`. */
 export class ChartError extends Error {
@@ -107,11 +112,17 @@ export function civilDateOf(birth: Pick<EntityBirth, 'datetime' | 'tz'>): {
 /**
  * What each entity chart needs of the entity before it can be computed. A new chart id has no row until it is added
  * here (a type error), so it cannot be applicable by accident. `place: 'optional'` is only documentation: the chart
- * computes without it and says what it left out.
+ * computes without it and says what it left out. `spelling` (numerology and gematria, MM.3c) is the spelling typed on the entry:
+ * absent for every chart that reads none, `optional` when some parts need it, `required` when the chart is nothing without it.
  */
 export const CHART_NEEDS: Record<
   ChartProviderId,
-  { time: 'time' | 'date' | 'none'; gender: boolean; place: 'none' | 'optional' | 'required' }
+  {
+    time: 'time' | 'date' | 'none';
+    gender: boolean;
+    place: 'none' | 'optional' | 'required';
+    spelling?: 'optional' | 'required';
+  }
 > = {
   ziwei: { time: 'time', gender: true, place: 'none' },
   bazi: { time: 'time', gender: true, place: 'none' },
@@ -126,6 +137,10 @@ export const CHART_NEEDS: Record<
   vedic: { time: 'time', gender: false, place: 'optional' },
   // Three blocks, each with its own inputs (a birth date and a gender, a facing, a typed target): `time: 'none'` is only documentation, `FENG_SHUI_CHECK` decides (SPEC §12.14).
   'feng-shui': { time: 'none', gender: false, place: 'none' },
+  // The date parts read the civil date only (any `time_known`, no gender, no place); the name parts read the Latin spelling. A part without its input is `unavailable`: `NUMEROLOGY_CHECK` decides (SPEC §12.15).
+  numerology: { time: 'date', gender: false, place: 'none', spelling: 'optional' },
+  // Reads the Hebrew spelling only: no birth, gender or place (SPEC §12.16).
+  gematria: { time: 'none', gender: false, place: 'none', spelling: 'required' },
 };
 
 /**
@@ -160,13 +175,52 @@ export function FENG_SHUI_CHECK(
   return no('BIRTH_REQUIRED', 'This chart needs the entity birth data.');
 }
 
+/**
+ * Numerology is applicable when some part can be computed: a birth (any `time_known`) for the date parts, or a Latin spelling that
+ * holds at least one letter and no character with no base letter for the name parts. Otherwise the typed state is `BIRTH_REQUIRED`
+ * for an entity with neither a birth nor a spelling and `SPELLING_UNSUPPORTED` for one with no birth whose spelling cannot be read.
+ * Checks presence only: a date out of range is the provider's `DATE_OUT_OF_RANGE`.
+ */
+export function NUMEROLOGY_CHECK(input: Pick<ProviderInput, 'birth' | 'spelling'>): ChartCheck {
+  if (input.birth) return { ok: true };
+  const latin = input.spelling?.latin;
+  if (typeof latin !== 'string' || latin.trim() === '')
+    return {
+      ok: false,
+      code: 'BIRTH_REQUIRED',
+      message: 'This chart needs the entity birth data or a spelling typed on the entry.',
+    };
+  const f = foldLatin(latin);
+  if (f.ok && f.letters.length > 0) return { ok: true };
+  return {
+    ok: false,
+    code: 'SPELLING_UNSUPPORTED',
+    message: f.ok
+      ? 'The spelling holds no letter that has a value.'
+      : 'The spelling holds a letter that has no value in the table.',
+  };
+}
+
+/** Gematria is applicable when the entity has a spelling in Hebrew letters (points and marks do not count); no birth, gender or place is read (SPEC §12.16). */
+export function GEMATRIA_CHECK(input: Pick<ProviderInput, 'spelling'>): ChartCheck {
+  const hebrew = input.spelling?.hebrew;
+  if (typeof hebrew === 'string' && hasHebrewLetter(hebrew)) return { ok: true };
+  return {
+    ok: false,
+    code: 'SPELLING_REQUIRED',
+    message: 'This chart needs a spelling in Hebrew letters typed on the entry.',
+  };
+}
+
 /** Whether chart `id` can be computed from this entity, without throwing (for the UI). */
 export function chartApplicability(
   id: ChartProviderId,
-  input: Pick<ProviderInput, 'birth' | 'gender' | 'entity_type' | 'property'>,
+  input: Pick<ProviderInput, 'birth' | 'gender' | 'entity_type' | 'property' | 'spelling'>,
   opts: ProviderOptions = {},
 ): ChartCheck {
   if (id === 'feng-shui') return FENG_SHUI_CHECK(input, opts);
+  if (id === 'numerology') return NUMEROLOGY_CHECK(input);
+  if (id === 'gematria') return GEMATRIA_CHECK(input);
   const need = CHART_NEEDS[id];
   try {
     if (need.time === 'time') requireBirth(input);

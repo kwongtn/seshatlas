@@ -9,6 +9,7 @@ import {
   hasGematriaData,
   parseGematriaData,
 } from './chart-data-gematria.js';
+import { BUILTIN, loadChartPack } from './chart-data-test-util.js';
 import { gematriaFacts } from './gematria.js';
 import { gematriaDir, gematriaFiles, readData } from './gematria-test-util.js';
 import { numerologyFiles } from './numerology-test-util.js';
@@ -157,7 +158,7 @@ describe('the built-in pack', () => {
   });
 });
 
-describe.skipIf(gematriaDir() === null)('the pack folder', () => {
+describe('the pack folder', () => {
   /** The notes and the descriptions are text for a person; every number, id and glyph must be the embedded ones. */
   const bare = (v: unknown): unknown =>
     Array.isArray(v)
@@ -170,7 +171,7 @@ describe.skipIf(gematriaDir() === null)('the pack folder', () => {
           )
         : v;
   it('parses with no problem and holds the same tables as the embedded pack, apart from the notes and descriptions', () => {
-    const real = readData(gematriaDir() as string);
+    const real = readData(gematriaDir());
     expect(parseGematriaData(real).problems).toEqual([]);
     expect(bare(real)).toEqual(bare(gematriaFiles()));
     const notes = (v: unknown): string[] =>
@@ -182,6 +183,26 @@ describe.skipIf(gematriaDir() === null)('the pack folder', () => {
             )
           : [];
     for (const s of notes(real)) expect(s.length).toBeLessThanOrEqual(600);
+  });
+});
+
+describe('the pack through the pack loader (the user-pack path)', () => {
+  it('installs as a method pack of the adapter `gematria` with no warning, and the provider computes from the loaded data', async () => {
+    const pack = await loadChartPack(BUILTIN('gematria-default'));
+    expect(pack.ref).toBe('gematria-default@1.0.0');
+    expect(pack.warnings).toEqual([]);
+    const p = gematriaFacts(
+      { occurred_at: '2026-11-26T12:00:00+08:00', tz: 'UTC', spelling: { hebrew: 'שלום' } },
+      { chart_data: pack.data, chart_pack: pack.ref },
+    );
+    expect(p.values).toEqual({
+      standard: 376,
+      'with-finals': 936,
+      ordinal: 52,
+      small: 16,
+      atbash: 112,
+    });
+    expect(p.pack.hash).toBe(parseGematriaData(readData(gematriaDir())).data?.hash);
   });
 });
 

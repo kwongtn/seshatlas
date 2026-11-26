@@ -209,6 +209,30 @@ export const ChartSettingsInput = z.strictObject({
       school: clearable(packChoice),
     })
     .optional(),
+  /** The numerology provider (SPEC §12.15, MM.3c). There is no date here: the personal year, month and day are computed on the page from a date typed there and never saved. */
+  numerology: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** A school of the active pack (`pythagorean`, `chaldean` in the built-in pack); null = the pack's default school. Checked against the pack at save. */
+      school: clearable(packChoice),
+      /** The id of a set of master numbers of the pack (`three`, `two`, `none`); null = the school's. The provider checks it against the pack (`OPTION_INVALID`). */
+      master_numbers: clearable(packChoice),
+      /** Y a consonant (the school's default) or a vowel; null = the school's. */
+      y_rule: clearable(z.enum(['consonant', 'vowel'])),
+      /** The life path from the reduced day, month and year (`reduce-parts`) or from all the digits of the date (`sum-digits`); null = the school's. */
+      life_path_method: clearable(z.enum(['reduce-parts', 'sum-digits'])),
+    })
+    .optional(),
+  /** The gematria provider (SPEC §12.16, MM.3c). */
+  gematria: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** A school of the active pack (`default` in the built-in pack, which names the five ciphers); null = the pack's default school. Checked against the pack at save. */
+      school: clearable(packChoice),
+    })
+    .optional(),
 });
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
@@ -223,6 +247,8 @@ export const CHART_SETTING_GROUPS = [
   'human_design',
   'vedic',
   'feng_shui',
+  'numerology',
+  'gematria',
 ] as const;
 export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
@@ -314,6 +340,17 @@ export const ChartSettings = z.strictObject({
     target: fengShuiTarget.nullable(),
     school: packChoice.nullable(),
   }),
+  numerology: z.strictObject({
+    enabled: z.boolean(),
+    school: packChoice.nullable(),
+    master_numbers: packChoice.nullable(),
+    y_rule: z.enum(['consonant', 'vowel']).nullable(),
+    life_path_method: z.enum(['reduce-parts', 'sum-digits']).nullable(),
+  }),
+  gematria: z.strictObject({
+    enabled: z.boolean(),
+    school: packChoice.nullable(),
+  }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
 /** The Western timing group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
@@ -334,6 +371,12 @@ export type VedicChartSettingsInput = NonNullable<ChartSettingsInput['vedic']>;
 /** The Feng Shui group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
 export type FengShuiChartSettings = ChartSettings['feng_shui'];
 export type FengShuiChartSettingsInput = NonNullable<ChartSettingsInput['feng_shui']>;
+/** The numerology group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type NumerologyChartSettings = ChartSettings['numerology'];
+export type NumerologyChartSettingsInput = NonNullable<ChartSettingsInput['numerology']>;
+/** The gematria group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type GematriaChartSettings = ChartSettings['gematria'];
+export type GematriaChartSettingsInput = NonNullable<ChartSettingsInput['gematria']>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
@@ -396,6 +439,14 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
     school: null,
   },
   feng_shui: { enabled: false, year_boundary: null, target: null, school: null },
+  numerology: {
+    enabled: false,
+    school: null,
+    master_numbers: null,
+    y_rule: null,
+    life_path_method: null,
+  },
+  gematria: { enabled: false, school: null },
 };
 
 /**
@@ -459,6 +510,8 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
     } as ChartSettings['human_design'],
     vedic: { ...d.vedic, ...given(input?.vedic) } as ChartSettings['vedic'],
     feng_shui: { ...d.feng_shui, ...given(input?.feng_shui) } as ChartSettings['feng_shui'],
+    numerology: { ...d.numerology, ...given(input?.numerology) } as ChartSettings['numerology'],
+    gematria: { ...d.gematria, ...given(input?.gematria) } as ChartSettings['gematria'],
   };
 }
 

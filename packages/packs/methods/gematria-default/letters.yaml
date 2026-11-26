@@ -1,0 +1,30 @@
+# letters.yaml: hand-written pack data. Format: docs/CHART-DATA-PACKS.md.
+# The 22 letters in alphabet order, each with its glyph and, for five of them, the final form (sofit). Keys of every other table are these ids.
+schema: seshatlas/gematria-letters/v1
+tables:
+  default:
+    name: { en: "Hebrew alphabet: 22 letters and 5 final forms" }
+    source: "The 22 letters in order and the five final forms (kaf, mem, nun, pe, tsadi): the 1906 Jewish Encyclopedia article Gematria (public domain text) and torahcalc.com/info/gematria (a per-letter table; values used as facts); Unicode block Hebrew, U+05D0 to U+05EA, final forms U+05DA, U+05DD, U+05DF, U+05E3 and U+05E5."
+    letters:
+      - { id: aleph, glyph: "א" }
+      - { id: bet, glyph: "ב" }
+      - { id: gimel, glyph: "ג" }
+      - { id: dalet, glyph: "ד" }
+      - { id: he, glyph: "ה" }
+      - { id: vav, glyph: "ו" }
+      - { id: zayin, glyph: "ז" }
+      - { id: het, glyph: "ח" }
+      - { id: tet, glyph: "ט" }
+      - { id: yod, glyph: "י" }
+      - { id: kaf, glyph: "כ", final: "ך" }
+      - { id: lamed, glyph: "ל" }
+      - { id: mem, glyph: "מ", final: "ם" }
+      - { id: nun, glyph: "נ", final: "ן" }
+      - { id: samekh, glyph: "ס" }
+      - { id: ayin, glyph: "ע" }
+      - { id: pe, glyph: "פ", final: "ף" }
+      - { id: tsadi, glyph: "צ", final: "ץ" }
+      - { id: qof, glyph: "ק" }
+      - { id: resh, glyph: "ר" }
+      - { id: shin, glyph: "ש" }
+      - { id: tav, glyph: "ת" }

@@ -11,6 +11,8 @@ import { renderBaziBody } from './bazi-render.js';
 import { birthKey, chartKeyHead } from './chart.js';
 import { FENG_SHUI, type FengShuiPayload, fengShuiFacts, fengShuiKeyParts } from './feng-shui.js';
 import { renderFengShuiBody } from './feng-shui-render.js';
+import { GEMATRIA, type GematriaPayload, gematriaFacts, gematriaKeyParts } from './gematria.js';
+import { renderGematriaBody } from './gematria-render.js';
 import { type HebrewPayload, hebrewFacts, hebrewKeyParts, renderHebrewBody } from './hebrew.js';
 import {
   HUMAN_DESIGN,
@@ -29,6 +31,13 @@ import {
 } from './mesoamerican.js';
 import { type MoonPayload, moonFacts } from './moon.js';
 import { renderMoonBody } from './moon-render.js';
+import {
+  NUMEROLOGY,
+  type NumerologyPayload,
+  numerologyFacts,
+  numerologyKeyParts,
+} from './numerology.js';
+import { renderNumerologyBody } from './numerology-render.js';
 import { type ContextProvider, type ProviderInput, providerFooter } from './types.js';
 import { VEDIC, type VedicPayload, vedicFacts, vedicKeyParts } from './vedic.js';
 import { renderVedicBody } from './vedic-render.js';
@@ -244,6 +253,40 @@ export const fengShuiProvider: ContextProvider<FengShuiPayload> = {
     ]),
 };
 
+/**
+ * SPEC §12.15: the numbers of the numerology tradition, from the civil date of the birth (any `time_known`, no gender, no place) and the
+ * Latin spelling typed on the entry. The key holds the birth and a HASH of the spelling, never its text; the personal cycles are not here.
+ */
+export const numerologyProvider: ContextProvider<NumerologyPayload> = {
+  ...NUMEROLOGY,
+  appliesTo: ['entity'],
+  requires: ['birth', 'spelling'],
+  compute: async (input, opts) => numerologyFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderNumerologyBody(payload, locale)}\n\n${providerFooter(numerologyProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(numerologyProvider, input, opts),
+      birthKey(input.birth),
+      ...numerologyKeyParts(input, opts),
+    ]),
+};
+
+/** SPEC §12.16: the values of the Hebrew spelling typed on the entry in the ciphers of the pack (no birth, gender or place is read). */
+export const gematriaProvider: ContextProvider<GematriaPayload> = {
+  ...GEMATRIA,
+  appliesTo: ['entity'],
+  requires: ['spelling'],
+  compute: async (input, opts) => gematriaFacts(input, opts),
+  render: (payload, locale) =>
+    `${renderGematriaBody(payload, locale)}\n\n${providerFooter(gematriaProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(gematriaProvider, input, opts),
+      ...gematriaKeyParts(input, opts),
+    ]),
+};
+
 const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   lunar: lunarProvider,
   moon: moonProvider,
@@ -255,6 +298,8 @@ const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   'human-design': humanDesignProvider,
   vedic: vedicProvider,
   'feng-shui': fengShuiProvider,
+  numerology: numerologyProvider,
+  gematria: gematriaProvider,
   'western-timing': westernTimingProvider,
 };
 

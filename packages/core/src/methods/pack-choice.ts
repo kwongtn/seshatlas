@@ -44,6 +44,8 @@ export const BUILTIN_PACK_ID: Readonly<Record<string, string>> = {
   'human-design': 'human-design-default',
   vedic: 'vedic-default',
   'feng-shui': 'feng-shui-default',
+  numerology: 'numerology-default',
+  gematria: 'gematria-default',
   rectification: 'rectification-default',
 };
 

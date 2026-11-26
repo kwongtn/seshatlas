@@ -12,6 +12,10 @@ const MARKS = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u200E\u200F]/g
 /** The text without its points, accents and direction marks, after NFC (which turns a presentation form such as U+FB2A into letters and a mark). */
 export const stripPoints = (text: string): string => text.normalize('NFC').replace(MARKS, '');
 
+/** Whether the text holds a Hebrew letter or a final form (U+05D0 to U+05EA) once its marks are removed: what a spelling needs to have a value. */
+export const hasHebrewLetter = (text: string): boolean =>
+  /[\u05D0-\u05EA]/u.test(stripPoints(text));
+
 /** A letter as read from a spelling: the id of its base letter, and whether the form typed was the final one. */
 export interface ReadLetter {
   id: string;

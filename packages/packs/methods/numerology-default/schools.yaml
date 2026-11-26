@@ -1,0 +1,27 @@
+# schools.yaml: hand-written pack data. Format: docs/CHART-DATA-PACKS.md.
+# Each school names one letter table, one set of master numbers and the conventions that are not options. A value the person set in Settings wins over the school (12.8).
+schema: seshatlas/numerology-schools/v1
+default: pythagorean
+schools:
+  pythagorean:
+    name: { en: "Pythagorean" }
+    description: { en: "Pythagorean letter table; masters 11, 22, 33; Y a consonant; life path from reduced parts; debt from the compound; one-digit cycles; bridges: life path with expression, soul urge with personality." }
+    source: "The conventions that two open-source calculators share (amercans/pythagorean-numerology, MIT; gr8monk3ys/numerology, GPL-3.0, numbers only) and the table of Balliett 1908. The choices of 33, of the life path method and of the debt scope are owner questions 4, 5 and 7."
+    letters: pythagorean
+    masters: three
+    y_rule: consonant
+    life_path_method: reduce-parts
+    debt_scope: compound
+    cycle_masters: none
+    bridges: lp-ex-su-pe
+  chaldean:
+    name: { en: "Chaldean" }
+    description: { en: "The Chaldean letter table; no master number is kept, so every total is reduced to a single digit and the compound is shown beside it; the other conventions as Pythagorean." }
+    source: "The Chaldean table of three calculators and one web page; the compound and the root of Cheiro's book (a later impression, facts only). No source read states a master rule or a date rule for this school; the other conventions are copied from the Pythagorean school and are the pack's, not the tradition's (owner questions 4 and 10)."
+    letters: chaldean
+    masters: none
+    y_rule: consonant
+    life_path_method: reduce-parts
+    debt_scope: compound
+    cycle_masters: none
+    bridges: lp-ex-su-pe

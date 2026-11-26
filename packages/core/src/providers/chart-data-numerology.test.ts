@@ -8,6 +8,7 @@ import {
   numerologyDataIssues,
   parseNumerologyData,
 } from './chart-data-numerology.js';
+import { BUILTIN, loadChartPack } from './chart-data-test-util.js';
 import { gematriaFiles } from './gematria-test-util.js';
 import { numerologyFacts } from './numerology.js';
 import { numerologyDir, numerologyFiles, readData } from './numerology-test-util.js';
@@ -139,7 +140,7 @@ describe('the built-in pack', () => {
   });
 });
 
-describe.skipIf(numerologyDir() === null)('the pack folder', () => {
+describe('the pack folder', () => {
   /** The notes and the descriptions are text for a person; every number and id must be the embedded ones. */
   const bare = (v: unknown): unknown =>
     Array.isArray(v)
@@ -152,7 +153,7 @@ describe.skipIf(numerologyDir() === null)('the pack folder', () => {
           )
         : v;
   it('parses with no problem and holds the same tables as the embedded pack, apart from the notes and descriptions', () => {
-    const dir = numerologyDir() as string;
+    const dir = numerologyDir();
     const real = readData(dir);
     expect(parseNumerologyData(real).problems).toEqual([]);
     expect(bare(real)).toEqual(bare(numerologyFiles()));
@@ -166,6 +167,31 @@ describe.skipIf(numerologyDir() === null)('the pack folder', () => {
             )
           : [];
     for (const s of text(real, 'source')) expect(s.length).toBeLessThanOrEqual(600);
+  });
+});
+
+describe('the pack through the pack loader (the user-pack path)', () => {
+  it('installs as a method pack of the adapter `numerology` with no warning, and the provider computes from the loaded data', async () => {
+    const pack = await loadChartPack(BUILTIN('numerology-default'));
+    expect(pack.ref).toBe('numerology-default@1.0.0');
+    expect(pack.warnings).toEqual([]);
+    const p = numerologyFacts(
+      {
+        occurred_at: '2026-11-26T12:00:00+08:00',
+        tz: 'UTC',
+        birth: { datetime: '1993-01-29T12:00:00+00:00', tz: 'UTC', time_known: 'date_only' },
+        spelling: { latin: 'Tobias Lindqvist' },
+      },
+      { chart_data: pack.data, chart_pack: pack.ref },
+    );
+    // 1993-01-29: day 11, month 1, year 22; 34, 7. Tobias Lindqvist: 66, 3
+    expect(p.life_path).toEqual({ number: 7, compound: 34 });
+    expect(p.expression).toEqual({ number: 3, compound: 66 });
+    expect(p.pack).toEqual({
+      pack: 'numerology-default@1.0.0',
+      hash: parseNumerologyData(readData(numerologyDir())).data?.hash,
+      school: 'pythagorean',
+    });
   });
 });
 

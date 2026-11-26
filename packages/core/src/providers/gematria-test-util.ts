@@ -1,8 +1,7 @@
 // Test helper (not exported by the package): the draft pack of docs/handoffs/mm-3c-status.md section 7 (gematria-default) as embedded
 // YAML. The core tests read this, so they do not wait for the pack folder; the pack-folder test in `chart-data-gematria.test.ts`
 // holds the real folder equal to it apart from the notes and descriptions.
-// MM.3c phase 1: the folder is the built-in pack when it exists, else the hold folder named by MM3C_HOLD (phase 2 drops the fallback).
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { BUILTIN } from './chart-data-test-util.js';
@@ -92,14 +91,8 @@ tables:
 export const gematriaFiles = (): Record<string, Record<string, unknown>> =>
   Object.fromEntries(Object.entries(GEMATRIA_YAML).map(([k, v]) => [`${k}.yaml`, parse(v)]));
 
-/** The pack's data folder when it exists (the repository's built-in pack, else the hold folder of MM.3c phase 1), else null. */
-export function gematriaDir(): string | null {
-  const repo = BUILTIN('gematria-default');
-  if (existsSync(repo)) return repo;
-  const hold = process.env.MM3C_HOLD;
-  const alt = hold ? join(hold, 'packages/packs/methods/gematria-default') : null;
-  return alt && existsSync(alt) ? alt : null;
-}
+/** The built-in pack's data folder (it must exist: the tests that read it fail without it). */
+export const gematriaDir = (): string => BUILTIN('gematria-default');
 
 /** The data files of a pack folder as parsed YAML, by file name (the manifest `method.yaml` is not data). */
 export function readData(dir: string): Record<string, Record<string, unknown>> {

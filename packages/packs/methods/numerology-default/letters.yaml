@@ -1,0 +1,16 @@
+# letters.yaml: hand-written pack data. Format: docs/CHART-DATA-PACKS.md.
+# The value of each letter A to Z in two schools. Keys are lower-case letters (the id pattern). Y is not in `vowels`: the option `y_rule` adds it. W is never a vowel.
+schema: seshatlas/numerology-letters/v1
+tables:
+  pythagorean:
+    name: { en: "Pythagorean: A to I, J to R, S to Z" }
+    source: "L. Dow Balliett, The Philosophy of Numbers; their tone and colors (1908, public domain), the grid printed on p.17 (123456789 over abcdefghi, jklmnopqr, stuvwxyz); the same 26 values in amercans/pythagorean-numerology (MIT), gr8monk3ys/numerology (GPL-3.0, numbers only) and LanderTome/numerologyCalculator (source-available, numbers only), read 2026-11-26. Y is 7. A test checks the table against the grid: the value of the letter at index i, counted from 0, is (i mod 9) + 1."
+    range: { min: 1, max: 9 }
+    vowels: [a, e, i, o, u]
+    values: { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 1, k: 2, l: 3, m: 4, n: 5, o: 6, p: 7, q: 8, r: 9, s: 1, t: 2, u: 3, v: 4, w: 5, x: 6, y: 7, z: 8 }
+  chaldean:
+    name: { en: "Chaldean: no letter is 9" }
+    source: "Three open-source calculators agree letter for letter (hamza1886/name-conversion-chaldean-numerology GPL-3.0, gr8monk3ys/numerology GPL-3.0, LanderTome/numerologyCalculator source-available; numbers only) and one web page read through a fetch tool; the first of them is not independent of the web page. Cheiro's book (a later impression, rights reserved; facts only) confirms the letters N to X and the example lines for A, B, D, E, H, I, J and L; C, F, G, K, M and Z are not confirmed by it. No public-domain source for this table was read (owner question 1). No letter is 9 in any of them."
+    range: { min: 1, max: 8 }
+    vowels: [a, e, i, o, u]
+    values: { a: 1, b: 2, c: 3, d: 4, e: 5, f: 8, g: 3, h: 5, i: 1, j: 1, k: 2, l: 3, m: 4, n: 5, o: 7, p: 8, q: 1, r: 2, s: 3, t: 4, u: 6, v: 6, w: 6, x: 5, y: 1, z: 7 }
