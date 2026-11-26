@@ -252,3 +252,19 @@ The text is `docs/handoffs/mm-spec-proposal.md`. Applied by copying the copy tha
 | R-4b E4b | SPEC 12.8 | the pack file `fixed-stars.yaml` |
 
 Checks: `validate_spec_blocks.py SPEC.md` (a throw-away venv in the scratchpad): `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (13 schemas, no schema file touched); the three test files that read SPEC.md (`appendix-b.test.ts`, `spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`): 44 tests pass.
+
+## Rounds R-6 and R-5a (2026-11-26): Human Design (12.12) and the Vedic core (12.13); R-7 and R-3c authorised, applied later
+
+Authorised by the owner, by name, in answers given in the session of 2026-11-26 (AskUserQuestion, option text as offered): "Round R-6 of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted" (answer: "Authorise R-6, all recommended"; ids and numbers only, the recommended answers to the 15 questions of `mm-6-status.md` section 11, including the type edge default and the wheel start 302.0); "Round R-5a of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted" (answer: "Authorise R-5a, all recommended"; the recommended answers to the 21 questions of `mm-5a-status.md` section 11, including both licence stops: ship the dignity/dasha tables and the day-part and choghadiya tables with their sources noted). The same answers also authorised "Rounds R-7 and R-3c of docs/handoffs/mm-spec-proposal.md applied exactly as drafted" ("Authorise both, all recommended") and chose where a typed target date is entered for a stored provider ("Panel for numerology, Settings for Feng Shui": the numerology personal year, month and day in a browser panel, the Feng Shui annual stars in a Settings field `charts.feng_shui.target`, empty until typed). **R-7 and R-3c are NOT applied in this step**: both edit Appendix A.10 (the entity schema, `additionalProperties: false`), so each is applied in the commit of its own build together with `corepack pnpm schemas:sync` and `schemas/entity.v1.json` (the authorisation of the owner names that regeneration). **R-4a2 and R-4b2 are NOT authorised and NOT applied** (the apply script was run with them marked as already applied, and the copy contains neither text). Nothing else in SPEC.md, README.md or `schemas/` is authorised.
+
+The text is `docs/handoffs/mm-spec-proposal.md`. Applied by copying the copy that `docs/handoffs/mm-apply-rounds.py` builds from the current SPEC.md (`MM_ROUNDS_APPLIED=R-0,R-3a,R-3a2,R-3a3,R-3b,R-3b2,R-4a,R-4b,R-4a2,R-4b2`, up to R-5a), no retyping: SPEC.md 34 lines added, none changed or removed (4230 to 4264 lines); README.md and `schemas/` unchanged. The header `Revisions` line was NOT changed. The decision line of `docs/AGENT-RULES.md` was NOT added.
+
+| Edit | Where | What |
+|---|---|---|
+| R-6 E3 | SPEC section 12 | the Human Design provider (12.12): ids and numbers only |
+| R-6 E4 | SPEC 12.8 | the pack files of `human-design-default` |
+| R-5a E3 | SPEC section 12 | the Vedic provider (12.13) |
+| R-5a E4 | SPEC 12.8 | the pack files of `vedic-default` |
+
+Checks: `validate_spec_blocks.py SPEC.md` (a throw-away venv in the scratchpad): `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (13 schemas, no schema file touched); the three test files that read SPEC.md: 44 tests pass.
+

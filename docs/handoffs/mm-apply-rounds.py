@@ -21,7 +21,9 @@ VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
 ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6', 'R-5a', 'R-7', 'R-3c']
 # Rounds already applied to the real SPEC.md and README.md (env MM_ROUNDS_APPLIED, comma separated): skipped, not applied twice.
 # Every round up to R-4b (fixed stars E3b and E4b included, 2026-11-26) is applied to the real SPEC.md.
-APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3b,R-3b2,R-4a,R-4b').split(',') if x]
+# R-6 and R-5a are applied too (2026-11-26). R-4a2 and R-4b2 are NOT applied (not authorised): when applying R-7 or R-3c for real, pass
+# SKIP=R-4a2:E3,R-4b2:E5 so that the copy does not contain them.
+APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3b,R-3b2,R-4a,R-4b,R-6,R-5a').split(',') if x]
 
 # (round, edit) -> (file, kind, anchor line prefix). kind: replace | insert (one or more lines) | section (blank line, then lines)
 SPEC = {
