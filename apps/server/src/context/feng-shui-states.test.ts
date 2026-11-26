@@ -293,6 +293,7 @@ describe('a value the request schema would refuse, reached the only way it can b
     gender: 'male' as const,
     type: 'person' as const,
     property: null,
+    spellings: null,
   };
   const run = async (feng_shui: Record<string, unknown>) => {
     const source = {

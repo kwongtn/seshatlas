@@ -196,6 +196,8 @@ export async function seedUser(
       source: cn('entities', 'birth_source'),
     },
     gender: 'female',
+    // a spelling for numerology (MM.3c): the other account must never read it, in any response
+    spellings: { latin: cn('entities', 'spellings') },
   });
   const target = await person({
     name: cn('entities', 'name_target'),

@@ -113,6 +113,17 @@ export function chartOptionsFor(
         ...(school && files.chart_data ? { school } : {}),
       };
     }
+    case 'numerology': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option. `master_numbers` (a set id of the pack), `y_rule` and `life_path_method`
+      // are the person's own keys; a school's conventions decide the rest. The chart reads no place; the spelling is the entity's, not an option.
+      const { enabled: _on, school, ...rest } = defined(s.charts?.numerology);
+      return { ...rest, ...files, ...(school && files.chart_data ? { school } : {}) };
+    }
+    case 'gematria': {
+      // `enabled` is the switch (SPEC §5.13), not a provider option. The only key is the school, whose ciphers decide the rest.
+      const { enabled: _on, school } = defined(s.charts?.gematria);
+      return { ...files, ...(school && files.chart_data ? { school } : {}) };
+    }
     default: {
       const never: never = id;
       throw new RangeError(`No chart options for ${String(never)}`);

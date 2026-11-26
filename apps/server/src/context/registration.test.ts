@@ -34,6 +34,8 @@ const SOURCE: ChartSource = {
     human_design: { enabled: true },
     vedic: { enabled: true },
     feng_shui: { enabled: true },
+    numerology: { enabled: true },
+    gematria: { enabled: true },
   },
 };
 const SUBJECT: ChartSubject = {
@@ -41,6 +43,8 @@ const SUBJECT: ChartSubject = {
   gender: 'female',
   type: 'person',
   property: null,
+  // the typed spellings of numerology (Latin) and gematria (Hebrew): without them neither has a payload to guard
+  spellings: { latin: 'Tobias Hale', hebrew: 'שלום' },
 };
 const WHEN = { at: noonOf('2026-11-24', TZ), tz: TZ };
 const PERIODS: readonly ChartPeriod[] = ['decadal', 'yearly', 'monthly', 'daily'];

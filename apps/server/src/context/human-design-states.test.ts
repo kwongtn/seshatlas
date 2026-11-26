@@ -288,6 +288,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
       gender: null,
       type: 'person' as const,
       property: null,
+      spellings: null,
     };
     for (const node of ['north-zzz', 'mean ', 5]) {
       const source = {

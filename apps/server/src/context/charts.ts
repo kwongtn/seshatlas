@@ -24,6 +24,8 @@ import {
   enabledChartIds,
   FENG_SHUI_VARIABLE_KEYS,
   fengShuiVariables,
+  GEMATRIA_VARIABLE_KEYS,
+  gematriaVariables,
   getProvider,
   type HousesState,
   HUMAN_DESIGN_VARIABLE_KEYS,
@@ -31,16 +33,21 @@ import {
   humanDesignVariables,
   inputHash,
   mesoamericanVariables,
+  NUMEROLOGY_VARIABLE_KEYS,
   newId,
+  numerologyVariables,
   type ProviderInput,
   type ProviderOptions,
   providerFooter,
   renderFengShuiBody,
+  renderGematriaBody,
   renderHebrewBody,
   renderHumanDesignBody,
   renderMesoamericanBody,
+  renderNumerologyBody,
   renderVedicBody,
   resolveChartSettings,
+  type Spellings,
   VEDIC_VARIABLE_KEYS,
   vedicVariables,
   westernVariables,
@@ -77,12 +84,15 @@ export const chartSettings = (app: AppContext, userId: string | null): ChartSett
 /**
  * What a chart reads of an entity. `type` and `property` are required keys (the entity row carries both): a subject built by hand
  * without them would make a property with nothing typed read `GENDER_REQUIRED` and drop the facing from the Feng Shui chart (MM.7).
+ * `spellings` is required for the same reason (MM.3c): a subject without it would read as an entity with no spelling and drop its
+ * numerology and gematria. It is the one place a chart reads a name from, and never the entity's `name` (SPEC 10.5).
  */
 export interface ChartSubject {
   birth: EntityBirth | null;
   gender: 'female' | 'male' | 'other' | null;
   type: EntityType;
   property: EntityProperty | null;
+  spellings: Spellings | null;
 }
 
 /** The instant a date is read at: noon in `tz`, so the 流时 and the transits do not depend on a guessed hour. */
@@ -109,6 +119,8 @@ export const REASON: Record<ChartErrorCode, ChartReason> = {
   RETURN_NOT_FOUND: 'return_not_found',
   FACING_REQUIRED: 'facing_missing',
   PERIOD_REQUIRED: 'period_missing',
+  SPELLING_REQUIRED: 'spelling_missing',
+  SPELLING_UNSUPPORTED: 'spelling_unsupported',
 };
 
 type WesternPayloadFacts = {
@@ -277,12 +289,16 @@ export interface ChartRun {
  */
 export const PLACE_GATED: readonly ChartId[] = ['western-astrology', 'hebrew', 'vedic'];
 
-/** The entity facts a chart reads (the Feng Shui type and property included), as a provider input without an instant. */
+/**
+ * The entity facts a chart reads (the Feng Shui type and property, the typed spellings of numerology and gematria included), as a
+ * provider input without an instant. The spelling is the entity's `spellings` and nothing else: no provider is ever given `name`.
+ */
 const inputOf = (e: ChartSubject) => ({
   birth: e.birth,
   gender: e.gender,
   entity_type: e.type,
   property: e.property,
+  spelling: e.spellings,
 });
 
 const inputFor = (e: ChartSubject, when: ChartAt): ProviderInput => ({
@@ -475,7 +491,7 @@ export async function ensureEntitySnapshots(
   return fresh;
 }
 
-// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}, {{feng_shui.*}}) ----
+// ---- prompt variables ({{ziwei.*}}, {{bazi.*}}, {{western.*}}, {{mesoamerican.*}}, {{hebrew.*}}, {{human_design.*}}, {{vedic.*}}, {{feng_shui.*}}, {{numerology.*}}, {{gematria.*}}) ----
 
 /** The western variables that exist only while their block is on (SPEC §12.4): off, each is a missing variable with its own reason. */
 const BLOCK_VARIABLES = ['lots', 'patterns', 'parallels', 'fixed_stars'] as const;
@@ -502,6 +518,9 @@ export const CHART_VARIABLES = {
   vedic: [...VEDIC_VARIABLE_KEYS, 'footer'],
   // The prompt prefix is `feng_shui`; the keys are the payload's blocks (`kua`, `flying_stars`, `annual`).
   feng_shui: [...FENG_SHUI_VARIABLE_KEYS, 'footer'],
+  // The keys are the payload's numbers (numbers only: no spelling and no value of a letter is a variable).
+  numerology: [...NUMEROLOGY_VARIABLE_KEYS, 'footer'],
+  gematria: [...GEMATRIA_VARIABLE_KEYS, 'footer'],
 } as const;
 
 type VariableGroup = keyof typeof CHART_VARIABLES;
@@ -516,6 +535,8 @@ export const VARIABLE_GROUP: Record<ChartId, VariableGroup> = {
   'human-design': 'human_design',
   vedic: 'vedic',
   'feng-shui': 'feng_shui',
+  numerology: 'numerology',
+  gematria: 'gematria',
 };
 
 /** A variable that carries chart data (the footers are fixed text and carry none). */
@@ -538,6 +559,8 @@ const VARIABLES: Record<VariableGroup, (p: never, locale: string) => object> = {
   human_design: humanDesignVariables,
   vedic: vedicVariables,
   feng_shui: fengShuiVariables,
+  numerology: numerologyVariables,
+  gematria: gematriaVariables,
 };
 
 /**
@@ -638,6 +661,14 @@ export function chartText(
     case 'feng-shui':
       // The blocks that were computed (an unavailable one says why), the same body as the provider's render; the footer follows below.
       parts.push(renderFengShuiBody(payload as never, locale));
+      break;
+    case 'numerology':
+      // The numbers and the compound each was reduced from (an unavailable part says why); no spelling is in the payload or here.
+      parts.push(renderNumerologyBody(payload as never, locale));
+      break;
+    case 'gematria':
+      // One table of cipher names and numbers, the same body as the provider's render; the footer follows below.
+      parts.push(renderGematriaBody(payload as never, locale));
       break;
     default: {
       const never: never = id;

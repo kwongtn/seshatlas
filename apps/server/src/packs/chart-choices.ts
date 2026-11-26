@@ -9,17 +9,21 @@ import {
   DEFAULT_WESTERN_STARS,
   DEFAULT_WESTERN_TIMING,
   type FengShuiChartData,
+  type GematriaChartData,
   type HebrewChartData,
   type HumanDesignChartData,
   type LoadedMethod,
   type LotsData,
   type MesoamericanChartData,
   type MethodChoice,
+  type NumerologyChartData,
   parseBaziData,
   parseFengShuiData,
+  parseGematriaData,
   parseHebrewData,
   parseHumanDesignData,
   parseMesoamericanData,
+  parseNumerologyData,
   parseVedicData,
   parseWesternBlocks,
   parseWesternData,
@@ -47,7 +51,9 @@ export type ChartPackData =
   | { adapter: 'hebrew'; data: HebrewChartData | null }
   | { adapter: 'human-design'; data: HumanDesignChartData | null }
   | { adapter: 'vedic'; data: VedicChartData | null }
-  | { adapter: 'feng-shui'; data: FengShuiChartData | null };
+  | { adapter: 'feng-shui'; data: FengShuiChartData | null }
+  | { adapter: 'numerology'; data: NumerologyChartData | null }
+  | { adapter: 'gematria'; data: GematriaChartData | null };
 
 const parsed = new WeakMap<object, ChartPackData>();
 
@@ -88,6 +94,12 @@ export function chartPackData(adapter: ChartAdapter, loaded: LoadedMethod): Char
       break;
     case 'feng-shui':
       out = { adapter, data: parseFengShuiData(files).data };
+      break;
+    case 'numerology':
+      out = { adapter, data: parseNumerologyData(files).data };
+      break;
+    case 'gematria':
+      out = { adapter, data: parseGematriaData(files).data };
       break;
     default:
       // A new chart id has no pack reader until a case is added here (a type error, not a silent Western).
@@ -135,7 +147,7 @@ type Name = string | Readonly<Record<string, string>> | undefined;
 const nameOf = (v: Name, id: string, chain: readonly string[]) =>
   resolveI18nDisplay(v, chain, 'en') ?? id;
 
-/** The schools (ziwei, bazi, mesoamerican, hebrew, human-design, vedic, feng-shui) or orb presets (western-astrology) with their defaults; null for other adapters. */
+/** The schools (ziwei, bazi, mesoamerican, hebrew, human-design, vedic, feng-shui, numerology, gematria) or orb presets (western-astrology) with their defaults; null for other adapters. */
 export function chartChoices(
   adapter: string,
   loaded: LoadedMethod,
@@ -335,9 +347,33 @@ export function chartDataView(
       })),
     };
   }
+  if (p.adapter === 'numerology') {
+    // What the picker needs: the schools with the conventions each presets (the set of master numbers by id, Y, the life path method
+    // and the debt scope), and the sets of master numbers with their numbers, by id. No letter value and no constant leaves here.
+    const d = p.data;
+    return {
+      ...c,
+      hash: d?.hash ?? null,
+      schools: (d?.schools ?? []).map((x, i) => ({
+        ...(c?.schools?.[i] ?? {}),
+        conventions: {
+          master_numbers: x.masters,
+          y_rule: x.y_rule,
+          life_path_method: x.life_path_method,
+          debt_scope: x.debt_scope,
+        },
+      })),
+      master_sets: Object.values(d?.master_sets ?? {}).map((r) => ({
+        id: r.id,
+        name: nameOf(r.name, r.id, chain),
+        numbers: r.numbers,
+      })),
+    };
+  }
   // A school of this pack names one table of each kind and presets no convention a picker could show: the names and
-  // descriptions of the choices are all it needs (no wheel, centre, channel or rule table leaves here).
-  if (p.adapter === 'human-design') return { ...c, hash: p.data?.hash ?? null };
+  // descriptions of the choices are all it needs (no wheel, centre, channel or rule table, no letter value or cipher leaves here).
+  if (p.adapter === 'human-design' || p.adapter === 'gematria')
+    return { ...c, hash: p.data?.hash ?? null };
   const d = p.data;
   return {
     ...c,

@@ -40,11 +40,17 @@ const person = (
   datetime: string,
   gender: ChartSubject['gender'] = 'male',
   time_known: 'exact' | 'date_only' = 'exact',
-): ChartSubject => ({ birth: exact(datetime, time_known), gender, type: 'person', property: null });
+): ChartSubject => ({
+  birth: exact(datetime, time_known),
+  gender,
+  type: 'person',
+  property: null,
+  spellings: null,
+});
 const house = (
   property: NonNullable<ChartSubject['property']>,
   birth: ChartSubject['birth'] = null,
-): ChartSubject => ({ birth, gender: null, type: 'property', property });
+): ChartSubject => ({ birth, gender: null, type: 'property', property, spellings: null });
 /** Every option the person can set, and nothing else: the switch is on. */
 const compute = async (subject: ChartSubject, feng_shui: Record<string, unknown> = {}) => {
   const source: ChartSource = {

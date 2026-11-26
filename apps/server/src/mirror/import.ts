@@ -534,6 +534,8 @@ export async function importMirror(
               gender: e.front.gender ?? null,
               type: e.front.type,
               property: e.front.property ?? null,
+              // normalised as the row will be written (points removed from a Hebrew spelling), so the chart is the one the row gives
+              spellings: spellingsOrNull(e.front.spellings),
             },
             e.front.derived_charts ?? [],
           )

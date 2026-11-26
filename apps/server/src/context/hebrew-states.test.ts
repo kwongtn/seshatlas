@@ -254,6 +254,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
       gender: null,
       type: 'person' as const,
       property: null,
+      spellings: null,
     };
     for (const bad of [{ day_begins: 'nightfall' }, { angel_dating: 'mystic' }]) {
       const source = {

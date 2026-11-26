@@ -250,6 +250,7 @@ describe('GET /api/entities/:id/charts under hostile input', () => {
       gender: 'female',
       type: 'person',
       property: null,
+      spellings: null,
       birth: {
         datetime: '1977-07-07T07:07:00+08:00',
         tz: 'Asia/Shanghai',

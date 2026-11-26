@@ -259,6 +259,7 @@ it('has the chart on the owner page, whole, with no place in it, and the same pa
     gender: 'male' as const,
     type: 'property' as const,
     property: { facing_degrees: 165, period: 9 },
+    spellings: null,
   };
   const when = { at: noonOf(AS_OF, 'Asia/Shanghai'), tz: 'Asia/Shanghai' };
   const run = async (withholdPlace: boolean) =>

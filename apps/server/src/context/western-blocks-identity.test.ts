@@ -55,6 +55,7 @@ const SUBJECT: ChartSubject = {
   gender: 'female',
   type: 'person',
   property: null,
+  spellings: null,
 };
 const WHEN = { at: noonOf(AS_OF, TZ), tz: TZ };
 const BLOCK_OPTIONS = [

@@ -71,6 +71,7 @@ async function run(
       gender: null,
       type: 'person',
       property: null,
+      spellings: null,
     },
     o.when ?? WHEN,
     { force: true, withholdPlace: o.withholdPlace ?? false },
