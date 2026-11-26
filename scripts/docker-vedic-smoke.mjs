@@ -7,7 +7,10 @@
 // keeps its sidereal positions, nakshatras, dasha and panchang and says `location_required` for the Ascendant, the houses, the
 // weekday under `sunrise` and the day block; a date-only birth is the typed state for BIRTH_TIME_UNKNOWN; the options reach the
 // payload and an unsupported house system, a dasha system the pack lacks and an unknown school are refused; clearing them gives the
-// first payload back byte for byte; and switching off removes the state and gives the settings back as they were.
+// first payload back byte for byte; and switching off removes the state and gives the settings back as they were. Since MM.5f the same
+// run asks the one export route for the North and South Indian pictures (SVG and PNG): North with the Ascendant, South with and without
+// it, North for a birth with no place refused CHART_NEEDS_PLACE, a record naming the kind, and a request refused CHART_SYSTEM_OFF once
+// the switch is off.
 //   docker build -f deploy/Dockerfile -t seshatlas:mm5a .
 //   node scripts/docker-vedic-smoke.mjs --image seshatlas:mm5a [--port 18796]
 // Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
@@ -75,7 +78,7 @@ writeFileSync(join(dir, 'session_secret'), 'smoke-session-secret-'.padEnd(64, 'x
 
 let cookies = '';
 let csrf = '';
-async function call(method, path, body) {
+async function call(method, path, body, raw = false) {
   const res = await fetch(`${BASE}${path}`, {
     method,
     headers: {
@@ -97,6 +100,7 @@ async function call(method, path, body) {
     jar.set(pair.split('=')[0], pair);
   }
   cookies = [...jar.values()].join('; ');
+  if (raw) return res;
   const data = await res.json();
   if (data?.csrf_token) csrf = data.csrf_token;
   if (!res.ok) fail(`${method} ${path} -> ${res.status} ${JSON.stringify(data).slice(0, 300)}`);
@@ -380,6 +384,107 @@ try {
     'no place: positions, dasha and panchang kept; lagna, houses, weekday (sunrise) and day: location_required',
   );
 
+  // 5b. The two square pictures (MM.5f) through the one export route: the file profile may carry charts here, the place is recorded.
+  const {
+    ics_feed_url: _feed,
+    updated_at: _upd,
+    providers: _prov,
+    ...doc
+  } = await call('GET', '/api/settings');
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+  });
+  const pic = (id, chart, over = {}) =>
+    call(
+      'POST',
+      `/api/entities/${id}/charts/export`,
+      {
+        chart,
+        format: 'svg',
+        theme: 'light',
+        header: 'minimal',
+        as_of: AS_OF,
+        language: 'en',
+        options: {},
+        text_mode: 'live',
+        ...over,
+      },
+      true,
+    );
+  const words = (svg) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+  const northRes = await pic(person.id, 'vedic-north', { preview: true });
+  const north = await northRes.text();
+  const southRes = await pic(person.id, 'vedic-south', { preview: true });
+  const south = await southRes.text();
+  if (!northRes.ok || !southRes.ok) fail(`pictures: ${northRes.status} ${southRes.status}`);
+  for (const [name, svg, title] of [
+    ['north', north, 'Vedic chart, North Indian layout'],
+    ['south', south, 'Vedic chart, South Indian layout'],
+  ]) {
+    const w = words(svg);
+    if (!svg.startsWith('<svg') || !svg.includes(`<title`) || !svg.includes(title))
+      fail(`${name}: not the ${title} picture`);
+    for (const g of ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke'])
+      if (!w.includes(g)) fail(`${name}: no ${g} in the picture (${w.join(' ')})`);
+    if (!w.includes('Asc')) fail(`${name}: the Ascendant mark is missing`);
+    if (/Ayodhya|Priya|1990|26\.7922|82\.1998/.test(svg))
+      fail(`${name}: the file carries the person or the place`);
+  }
+  // Deterministic: the same request, the same bytes.
+  if ((await (await pic(person.id, 'vedic-north', { preview: true })).text()) !== north)
+    fail('the North picture is not the same bytes twice');
+  const png = Buffer.from(
+    await (
+      await pic(person.id, 'vedic-south', {
+        format: 'png',
+        png_size: 1200,
+        text_mode: undefined,
+        preview: true,
+      })
+    ).arrayBuffer(),
+  );
+  if (
+    png.subarray(1, 4).toString() !== 'PNG' ||
+    Math.max(png.readUInt32BE(16), png.readUInt32BE(20)) !== 1200
+  )
+    fail('the South PNG is not a 1200 px PNG');
+  // A saved file writes one record naming the kind (a preview wrote none).
+  const rec0 = (await call('GET', `/api/entities/${person.id}`)).left_system.exports.length;
+  if (rec0 !== 0) fail(`previews left ${rec0} records`);
+  const kept = await pic(person.id, 'vedic-north');
+  if (
+    !kept.ok ||
+    !/^seshatlas-vedic-north-\d{4}-\d{2}-\d{2}-[0-9a-f]{6}\.svg$/.test(
+      (kept.headers.get('content-disposition') ?? '').match(/filename="([^"]+)"/)?.[1] ?? '',
+    )
+  )
+    fail(`the saved file is named ${kept.headers.get('content-disposition')}`);
+  const recs = (await call('GET', `/api/entities/${person.id}`)).left_system.exports;
+  if (recs.length !== 1 || recs[0].chart_ref?.view !== 'vedic-north')
+    fail(`records: ${JSON.stringify(recs.map((r) => r.chart_ref?.view))}`);
+  console.log(
+    `pictures: North and South SVG (nine abbreviations and Asc each, no name, date or place), the same bytes twice, South PNG 1200, one record naming ${recs[0].chart_ref.view}, no record for a preview`,
+  );
+  // No place: South is drawn without the Ascendant mark, North is refused CHART_NEEDS_PLACE and nothing is written.
+  const bareSouth = await (await pic(bare.id, 'vedic-south', { preview: true })).text();
+  if (
+    !bareSouth.startsWith('<svg') ||
+    words(bareSouth).includes('Asc') ||
+    /Ascendant/.test(bareSouth)
+  )
+    fail('no place: the South picture carries an Ascendant mark');
+  if (!words(bareSouth).includes('Su')) fail('no place: the South picture lacks its grahas');
+  const bareNorth = await pic(bare.id, 'vedic-north', { preview: true });
+  const bareBody = await bareNorth.json();
+  if (bareNorth.status !== 422 || !bareBody.errors?.some((e) => e.code === 'CHART_NEEDS_PLACE'))
+    fail(`no place: North answered ${bareNorth.status} ${JSON.stringify(bareBody).slice(0, 200)}`);
+  if ((await call('GET', `/api/entities/${bare.id}`)).left_system.exports.length !== 0)
+    fail('no place: a refusal wrote a record');
+  console.log(
+    'no place: South without the Ascendant mark; North refused CHART_NEEDS_PLACE; no record',
+  );
+
   // 6. The options reach the payload; what the provider does not offer is refused and changes nothing.
   await vedic({ node: 'mean', house_system: 'equal', year_length: 'julian', dasha_levels: 5 });
   const o = (await stateOf(person.id)).payload;
@@ -438,6 +543,15 @@ try {
   if (!same(after, { ...original }))
     fail(`settings after switching off ${JSON.stringify(after)}, were ${JSON.stringify(original)}`);
   console.log('switched off: no vedic state, settings as at the start');
+  for (const chart of ['vedic-north', 'vedic-south']) {
+    const gone = await pic(person.id, chart, { preview: true });
+    const goneBody = await gone.json();
+    if (gone.status !== 422 || !goneBody.errors?.some((e) => e.code === 'CHART_SYSTEM_OFF'))
+      fail(
+        `switched off: ${chart} answered ${gone.status} ${JSON.stringify(goneBody).slice(0, 200)}`,
+      );
+  }
+  console.log('switched off: both pictures refused CHART_SYSTEM_OFF');
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);

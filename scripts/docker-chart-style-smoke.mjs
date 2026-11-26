@@ -132,7 +132,7 @@ try {
   await call('PUT', '/api/settings', {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
-    chart_styles: { western: 'chart-style-print' },
+    chart_styles: { western: 'chart-style-print', vedic: 'chart-style-print' },
   });
   const preview = await call(
     'GET',
@@ -143,6 +143,26 @@ try {
   const sample = await preview.text();
   if (!preview.ok || !sample.startsWith('<svg')) fail(`preview: ${preview.status}`);
   console.log(`preview: ${sample.length} bytes of SVG`);
+  // The Vedic family (MM.5f): the built-in styles draw its sample (the North chart of a made-up payload) in light and dark.
+  for (const [style, theme] of [
+    ['chart-style-print', 'light'],
+    ['chart-style-default', 'dark'],
+  ]) {
+    const vp = await call(
+      'GET',
+      `/api/chart-styles/preview?family=vedic&style=${style}&theme=${theme}`,
+      undefined,
+      true,
+    );
+    const vsample = await vp.text();
+    if (
+      !vp.ok ||
+      !vsample.startsWith('<svg') ||
+      !vsample.includes('Vedic chart, North Indian layout')
+    )
+      fail(`vedic preview ${style} ${theme}: ${vp.status} ${vsample.slice(0, 120)}`);
+    console.log(`vedic preview ${style} ${theme}: ${vsample.length} bytes of SVG`);
+  }
 
   // 3. An export is drawn in it: grey palette, the footer tag, the headers, the record.
   const person = await call('POST', '/api/entities', {
@@ -191,6 +211,42 @@ try {
     recorded !== 'chart-style-print@1.0.0'
   )
     fail('the exported picture is not drawn in the print style');
+
+  // 4. The Vedic squares (MM.5f) take the style of their own family: a file in the print style, and its record.
+  await call('PATCH', '/api/settings/charts', { vedic: { enabled: true } });
+  const vres = await call(
+    'POST',
+    `/api/entities/${person.id}/charts/export`,
+    {
+      chart: 'vedic-north',
+      format: 'svg',
+      theme: 'light',
+      header: 'minimal',
+      as_of: '2026-06-15',
+      language: 'en',
+      options: {},
+      text_mode: 'live',
+    },
+    true,
+  );
+  const vsvg = await vres.text();
+  const vgreys = [...vsvg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]);
+  const vGrey =
+    vgreys.length > 5 &&
+    vgreys.every((h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
+  const vdetail = await call('GET', `/api/entities/${person.id}`);
+  const vrecord = vdetail.left_system.exports.find((r) => r.chart_ref?.view === 'vedic-north');
+  console.log(
+    `vedic export: x-chart-style ${vres.headers.get('x-chart-style')}, ${vgreys.length} colours, all grey: ${vGrey}, footer: ${vsvg.includes('style chart-style-print@1.0.0')}, record: ${vrecord?.chart_ref?.style}`,
+  );
+  if (
+    !vres.ok ||
+    vres.headers.get('x-chart-style') !== 'chart-style-print@1.0.0' ||
+    !vGrey ||
+    !vsvg.includes('style chart-style-print@1.0.0') ||
+    vrecord?.chart_ref?.style !== 'chart-style-print@1.0.0'
+  )
+    fail('the exported Vedic picture is not drawn in the print style');
   console.log('OK');
 } finally {
   docker('rm', '-f', NAME);

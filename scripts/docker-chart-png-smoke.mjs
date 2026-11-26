@@ -149,6 +149,8 @@ try {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
   });
+  // The Vedic squares (MM.5f) come out of the same route; the system is off until switched on.
+  await call('PATCH', '/api/settings/charts', { vedic: { enabled: true } });
   const person = await call('POST', '/api/entities', {
     type: 'person',
     name: 'Smoke Person',
@@ -172,6 +174,9 @@ try {
     ['ziwei', 'zh-TW', 1200],
     ['western', 'en', 2400],
     ['bazi-sky', 'en', 4096],
+    // MM.5f: the Vedic squares, at the full detail (the degrees and, in South, the sign names make enough words to count ink under).
+    ['vedic-north', 'zh-CN', 2400],
+    ['vedic-south', 'en', 1200],
   ]) {
     const body = {
       chart,
@@ -180,6 +185,7 @@ try {
       as_of: '2026-06-15',
       language,
       preview: true,
+      ...(chart.startsWith('vedic') ? { options: { density: 'full' } } : {}),
     };
     const svgRes = await call(
       'POST',

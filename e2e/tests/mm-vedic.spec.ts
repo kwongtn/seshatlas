@@ -2,7 +2,7 @@
 // (`charts.vedic.enabled`) is on; then, for the probe below, it shows the nine grahas (sign, degrees, nakshatra, pada, lord, house and the
 // dignity as a name), the Ascendant, the houses, the Vimshottari dasha (levels 1 and 2 open, level 3 per period on request, the periods
 // running at the read-as-of date), the panchang of the moment of birth and the day at the birth place (sunrise, sunset, hora, choghadiya
-// and the three parts of the day as names), as small tables with the fixed footer, no picture and no print view. Names and numbers only: the
+// and the three parts of the day as names), as small tables with the fixed footer (the picture is a choice since MM.5f, tested in mm-vedic-pictures.spec.ts). Names and numbers only: the
 // page carries none of the words the product refuses and glosses no dignity or choghadiya name (P2). The same facts are read from the API
 // (`GET /api/entities/:id/charts`) first, so that a failing page cannot hide a server fault. A birth with no place keeps its sidereal
 // positions, nakshatras, dasha and panchang and says why the Ascendant, the houses, the weekday under `sunrise` and the day are not shown;
@@ -649,10 +649,11 @@ test('the probe chart (computed, not a published value: Ayodhya, 1990-01-15 12:0
     'Chart-data pack: vedic-default@1.0.0; School: Common; Ayanamsa: Lahiri (Chitrapaksha), 23.721454; Node: True node; House system: Whole Sign; Day begins: Sunrise at the birth place; Ephemeris: astronomy-engine',
   );
   await expect(he).toContainText(FOOTER('vedic'));
-  // Tables only: no picture, no print view, no "Save as a picture", no glossary buttons.
+  // The tab stays a Table until "Picture and table" is chosen: no figure. The Print view link and "Save as a picture" are on the tab
+  // since MM.5f (the squares; docs/adr/0131), so those two flip from the 5a "none" to one each; mm-vedic-pictures.spec.ts holds them.
   await expect(he.locator('figure, svg.scene, [data-mark]')).toHaveCount(0);
-  await expect(he.getByRole('link', { name: 'Print view' })).toHaveCount(0);
-  await expect(he.getByRole('button', { name: 'Save as a picture' })).toHaveCount(0);
+  await expect(he.getByRole('link', { name: 'Print view' })).toHaveCount(1);
+  await expect(he.getByRole('button', { name: 'Save as a picture' })).toHaveCount(1);
   await expect(he.getByRole('note').filter({ hasText: 'Not shown yet' })).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
