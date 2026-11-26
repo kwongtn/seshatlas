@@ -1,0 +1,71 @@
+# rules.yaml: placements that a rule of the pack asks about, as geometry only. A rule of kind `house-from` counts the house of its `subject` from the sign of each of its
+# `references` (inclusively, by whole signs) and holds for a reference when that house is one of its `houses`; `instant: as-of` reads the subject at the as-of instant
+# of the chart instead of at birth. A rule of kind `all-in-arc` holds for a node in `arcs` when every graha of `subjects` lies in the `signs` signs counted inclusively from
+# the sign of that node. A set lists rules in the order they are searched. Nothing in this file names a tradition's pattern, scores a rule or says what it means.
+# Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-rules/v1
+default: with-2
+tables:
+  mars-core:
+    name: { en: "Mars in the houses 4, 7, 8 and 12 from a reference" }
+    kind: house-from
+    subject: mars
+    references: [lagna, moon, venus]
+    houses: [4, 7, 8, 12]
+    cite: "PyJHora, vedic-astrology-toolkit; read 2026-11-26"
+    source: "The houses that both PyJHora (AGPL-3.0, its module of chart checks under jhora/horoscope/chart) and vedic-astrology-toolkit (AGPL-3.0-or-later, web/src/engine/matching.ts) include for Mars counted by whole signs from the Ascendant, the Moon or Venus; PyJHora's base constant is exactly this list. Geometry only: the exceptions and cancellations that both programs add are not in this pack."
+  mars-with-2:
+    name: { en: "Mars in the houses 2, 4, 7, 8 and 12 from a reference" }
+    kind: house-from
+    subject: mars
+    references: [lagna, moon, venus]
+    houses: [2, 4, 7, 8, 12]
+    cite: "PyJHora, vedic-astrology-toolkit; read 2026-11-26"
+    source: "The list that PyJHora's function applies by default (its base constant 4, 7, 8, 12 with the 2nd house added, an option that defaults to on; the 1st is off by default, with a note that a teacher finds it not in the ancient text) and that vedic-astrology-toolkit also contains. PyJHora counts one reference at a time (the Ascendant by default); the toolkit counts the Ascendant, the Moon and Venus together, as here. Read 2026-11-26. Geometry only."
+  mars-wide:
+    name: { en: "Mars in the houses 1, 2, 4, 7, 8 and 12 from a reference" }
+    kind: house-from
+    subject: mars
+    references: [lagna, moon, venus]
+    houses: [1, 2, 4, 7, 8, 12]
+    cite: "vedic-astrology-toolkit; read 2026-11-26"
+    source: "The list of vedic-astrology-toolkit (AGPL-3.0-or-later, web/src/engine/matching.ts line 395), counted from the Ascendant, the Moon and Venus; its comment cites web pages for the 1st and 2nd houses, which were not read. PyJHora offers the 1st house as an option, off by default. Read 2026-11-26. Geometry only."
+  seven-in-arc:
+    name: { en: "All seven grahas in the seven signs from a node" }
+    kind: all-in-arc
+    subjects: [sun, moon, mars, mercury, jupiter, venus, saturn]
+    arcs: [rahu, ketu]
+    signs: 7
+    cite: "PyJHora; read 2026-11-26"
+    source: "Every graha from the Sun to Saturn lies in the seven signs counted inclusively from the sign of Rahu, or every one lies in the seven counted from the sign of Ketu: whole signs, not degrees. PyJHora (AGPL-3.0, its module of chart checks under jhora/horoscope/chart) is the only source read; no other repository holds it, and a degree-based form was not read. The nodes follow the chart's node option. Geometry only."
+  saturn-moon-3:
+    name: { en: "Saturn in the houses 12, 1 and 2 from the Moon's sign" }
+    kind: house-from
+    subject: saturn
+    instant: as-of
+    references: [moon]
+    houses: [1, 2, 12]
+    cite: "dashaflow, vedic-astrology-toolkit; read 2026-11-26"
+    source: "Saturn's whole sign counted inclusively from the natal Moon's sign, houses 12, 1 and 2: dashaflow (MIT, transit.py) and vedic-astrology-toolkit (AGPL-3.0-or-later, web/src/engine/saturn.ts) agree. Saturn is read at the as-of instant of the chart, not at birth. Only the house is given: no date of entry or exit and no earlier or later span. Read 2026-11-26. Geometry only."
+  saturn-moon-5:
+    name: { en: "Saturn in the houses 1, 2, 4, 8 and 12 from the Moon's sign" }
+    kind: house-from
+    subject: saturn
+    instant: as-of
+    references: [moon]
+    houses: [1, 2, 4, 8, 12]
+    cite: "vedic-astrology-toolkit; read 2026-11-26"
+    source: "The five houses that vedic-astrology-toolkit (AGPL-3.0-or-later, web/src/engine/saturn.ts) counts from the natal Moon's whole sign: 12, 1, 2 as dashaflow does, and also 4 and 8. Saturn is read at the as-of instant of the chart. Only the house is given: no date of entry or exit and no earlier or later span. Read 2026-11-26. Geometry only."
+sets:
+  with-2:
+    name: { en: "Mars 2, 4, 7, 8, 12; the arc; Saturn 12, 1, 2" }
+    source: "The Mars list that PyJHora applies by default, the arc, and the three houses on which dashaflow and the toolkit agree for Saturn."
+    rules: [mars-with-2, seven-in-arc, saturn-moon-3]
+  core:
+    name: { en: "Mars 4, 7, 8, 12; the arc; Saturn 12, 1, 2" }
+    source: "The shortest Mars list, the arc, and the three Saturn houses."
+    rules: [mars-core, seven-in-arc, saturn-moon-3]
+  wide:
+    name: { en: "Mars 1, 2, 4, 7, 8, 12; the arc; Saturn 1, 2, 4, 8, 12" }
+    source: "The lists of vedic-astrology-toolkit for Mars and for Saturn, and the arc."
+    rules: [mars-wide, seven-in-arc, saturn-moon-5]

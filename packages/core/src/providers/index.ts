@@ -557,6 +557,33 @@ export {
   vedicFacts,
   vedicKeyParts,
 } from './vedic.js';
+// the blocks of the Vedic chart (MM.5b and MM.5d): the optional pack files, their parser and the payload types
+export {
+  type AshtakavargaData as VedicAshtakavargaData,
+  type AshtakavargaTable as VedicAshtakavargaTable,
+  AV_IDS as VEDIC_AV_IDS,
+  type AvId as VedicAvId,
+  type Held as VedicHeld,
+  type HeldRuleRow as VedicRuleRow,
+  type RuleSet as VedicRuleSet,
+  type RulesData as VedicRulesData,
+} from './vedic-ashtakavarga.js';
+export {
+  anyBlockOn as vedicAnyBlockOn,
+  blocksOn as vedicBlocksOn,
+  type VedicAshtakavarga,
+  type VedicBlockLabels,
+  type VedicBlockMissing,
+  type VedicBlockOptions,
+  type VedicRuleHeld,
+  type VedicVargas,
+} from './vedic-blocks.js';
+export {
+  parseVedicBlocks,
+  VEDIC_BLOCK_FILES,
+  type VedicBlockFile,
+  type VedicBlocks,
+} from './vedic-blocks-data.js';
 export {
   cellOf as vedicCellOf,
   dashaTree as vedicDashaTree,
@@ -577,11 +604,19 @@ export {
 } from './vedic-kernel.js';
 export {
   renderVedicBody,
+  VEDIC_BLOCK_VARIABLES,
   VEDIC_VARIABLE_KEYS,
+  type VedicBlockVariableKey,
+  type VedicBlockVariables,
   type VedicVariableKey,
   type VedicVariables,
   vedicVariables,
 } from './vedic-render.js';
+export type {
+  VargaSet as VedicVargaSet,
+  VargasData as VedicVargasData,
+  VargaTable as VedicVargaTable,
+} from './vedic-vargas.js';
 export {
   ASPECT_ANGLES,
   aspectBetween,

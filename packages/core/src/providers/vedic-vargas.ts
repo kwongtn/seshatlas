@@ -165,7 +165,7 @@ export type VargaChart =
  */
 export function vargaChart(
   data: VargasData,
-  choice: { set?: string | null; rules?: string | null },
+  choice: { set?: string | null | undefined; rules?: string | null | undefined },
   longitudes: Readonly<Record<VedicGraha, number>>,
   lagna: number | null,
 ): VargaChart {

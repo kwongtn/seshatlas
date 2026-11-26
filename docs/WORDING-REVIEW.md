@@ -2482,3 +2482,47 @@ Written by the MM.5c pack-and-docs writer from `docs/handoffs/mm-5c-status.md` s
 | The approximate-time line (existing wording), the footer `Computed by kp v1. This is a calculation, not an interpretation.` | tab, copied Markdown | the footer is written by the core in English, as for the other charts; check whether the zh tab shows it translated |
 
 A glossary, an (i) button and a Background text for this tab are not built (owner question 9, "none in this slice"): they need meanings of sub lords and cusps, which this slice does not write, and the tab shows no (i) without a term behind it. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-5c-status.md` section 9 (any sentence about what a lord, a cusp, a body or a part of the table means for a person; the words significator, ruling planet, sub lord "of an event" and "houses signified", and any list of houses that a lord is said to give; "horary" as a feature; a score, a verdict, a remedy, a forecast; the words of the P2 lists).
+
+## MM.5b and 5d divisional charts, Ashtakavarga and rule held
+
+Written by the MM.5b and 5d pack-and-docs writer from `docs/handoffs/mm-5b-status.md` section 9 and `docs/handoffs/mm-5d-status.md` section 9 (2026-11-26). **Nothing below is written in Chinese yet and nothing is settled:** each row is a string that the web writer must add to both `en` and `zh-CN` (and `zh-TW` by `corepack pnpm i18n:zh-tw`), and a native reader should give or check the Chinese word. The candidates are suggestions, not decisions. The three new pack files (`vargas.yaml`, `ashtakavarga.yaml`, `rules.yaml` in `packages/packs/methods/vedic-default/`) hold Latin spellings of Sanskrit names, ids and numbers only, with no gloss and no Chinese string; the tab shows those names as names, and a zh interface shows them in Latin letters. No string may say what a division, a sign in a division, a count, a sum or a placement means for a person (P2), none may carry a weight, strength, score, ranking, verdict, remedy or forecast, and none may use a name that the tradition gives a placement.
+
+#### Questions for a native reader
+
+1. **"Divisional charts"** (switch, section heading, tab). 分盘 is the usual word in Chinese texts on Jyotish (to confirm); the Sanskrit "varga" beside it where a reader wants it. (MM.5b)
+2. **The division names** Rashi, Hora, Drekkana, Chaturthamsa, Saptamsa, Navamsa, Dashamsa, Dwadashamsa, Shodashamsa, Vimshamsa, Chaturvimshamsa, Saptavimshamsa, Trimshamsa, Khavedamsa, Akshavedamsa, Shashtiamsa (table rows). The sources spell them differently (Dreshkan, Dasamsa, Vimshamsha ...); they are shown in Latin in every locale, as MM.5a keeps the Sanskrit terms. A reader decides whether to add a Chinese name (九分盘 for the Navamsa and the like, by the number of parts). (MM.5b)
+3. **"Hora" (D2).** The same Latin word names the panchang's planetary hour in MM.5a: the row reads "D2 Hora" and the panchang line "Hora". A reader decides whether the Chinese words must differ. (MM.5b)
+4. **The four set names** Shodasavarga, Dashavarga, Saptavarga, Shadvarga (the "Set" line, the select): names with no gloss; by the number of divisions a candidate is 十六分盘, 十分盘, 七分盘 and 六分盘. (MM.5b)
+5. **"Division rules" and its options** ("Brihat Parashara Hora Shastra, chapter 6", "Shashtiamsa counted from Aries", "Hora as PyJHora gives it by default"; Charts form): plain words; the last two are the pack's own names, shown in English. (MM.5b)
+6. **"Divisions shown"** (the set select) and **"Not set (the pack's default)"**: reuse the strings of the Western block selects. (MM.5b)
+7. **The Ascendant column.** One new sentence for an unavailable column: reuse the fix texts of MM.5a ("Add a birth place ..." and "Not shown: the birth place is not part of this export") and add the column's name. (MM.5b)
+8. **"Ashtakavarga"** (tab heading, Settings switch, copy): the tradition's name used as a plain label; a transliteration. (MM.5d)
+9. **"Points" and "Seven added"** (table): plain words for the 1 of a table and for the column of sums. The word "point" avoids the conflict between two translations (each uses the same word for the opposite mark); a native reader chooses. (MM.5d)
+10. **"Rule held" and "Searched"** (tab): the contract's own phrase; "rule" is meant as geometry, and the Chinese must not read as a rule of conduct. (MM.5d)
+11. **The line "Mars is in house 8 from the Ascendant, counted by signs"** and the same sentence with the other graha names. "Counted by signs" explains why the number can differ from the Houses row under equal houses. (MM.5d)
+12. **"from the Moon", "from Venus", "from the Ascendant"** (line): reuse the Vedic tab's graha and Lagna words (the MM.5a review). (MM.5d)
+13. **The set names and the rule names of `rules.yaml`** (pack data): English ids and names only in the pack; zh shows them in English (as ADR-0121 decision 10). (MM.5d)
+14. **The fix texts:** "Add a birth place for the Ascendant row" (`location_required`), "Not shown: the birth place is not part of this export" (`place_withheld`), "This pack has no Ashtakavarga table" (`not_in_pack`), an `ephemeris_not_loaded` sentence for the Saturn line, and, for the divisional block, "The active pack has no divisional-chart table: choose a pack that has one, or switch the block off" (`not_in_pack`). One plain sentence each; each names what is missing and nothing else. (MM.5b and MM.5d)
+15. **The settings hint "While it is off, nothing changes"**: reuse the existing string. (MM.5b and MM.5d)
+
+#### Strings to add (English; Chinese to be given)
+
+| String (en) | Where | Concern |
+|---|---|---|
+| "Divisional charts" (switch, section heading) | Charts form, tab, render | question 1: 分盘 is the usual word (to confirm) |
+| The division names (Rashi ... Shashtiamsa) | table rows | question 2: Latin in every locale; a reader decides on Chinese names |
+| "Hora" (D2) | table row | question 3: the same Latin word names the panchang's planetary hour |
+| Shodasavarga, Dashavarga, Saptavarga, Shadvarga | the "Set" line, the select | question 4: names with no gloss; candidates 十六分盘, 十分盘, 七分盘, 六分盘 |
+| "Division rules" and its three options | Charts form | question 5: plain words; two are the pack's own names |
+| "Divisions shown", "Not set (the pack's default)" | Charts form | question 6: reuse the Western block selects |
+| The sentence for an unavailable Ascendant column | tab | question 7: reuse the MM.5a fix texts and add the column's name |
+| "Ashtakavarga" (tab heading, Settings switch) | tab, copy | question 8: a transliteration used as a plain label |
+| "Points", "Seven added" | table | question 9: plain words; "point" avoids the two translations' conflict |
+| "Rule held", "Searched" | tab | question 10: "rule" as geometry; must not read as a rule of conduct |
+| "Mars is in house 8 from the Ascendant, counted by signs" (and the other graha names) | line | question 11: "counted by signs" explains the difference from the Houses row |
+| "from the Moon", "from Venus", "from the Ascendant" | line | question 12: reuse the Vedic tab's words |
+| The set names and the rule names | pack data | question 13: English only in the pack; zh shows them in English |
+| The fix texts of question 14 | tab | question 14: zh of each, to be given |
+| The settings hint "While it is off, nothing changes" | Charts form | question 15: reuse the existing string |
+
+A glossary, an (i) button and a Background text for these blocks are not built (MM.5b question 15 and MM.5d question 19, "none in this slice"): they would need the meanings of the divisions, the counts and the rules, which these slices do not write, and the tab shows no (i) without a term behind it. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-5b-status.md` section 9 and `docs/handoffs/mm-5d-status.md` section 9 (any sentence about what a division, a sign in a division, a placement, a set, a count, a sum or a table means for a person; a weight, strength or score of a division; any name for the fact that a graha is in one sign in two divisions; the 60 names of the Shashtiamsa parts and their classes; a row total, a grand total, a mark on a sign, a ranking or a threshold on the seven added; the tradition's name for any placement of the rule lines; a count of rules held or a "not held" line; the words of the P2 lists; a score, a verdict, a remedy, a forecast).

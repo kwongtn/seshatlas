@@ -1,0 +1,92 @@
+# vargas.yaml: the divisional charts (vargas) as data. Each sign of 30 degrees is divided into parts, and each part gives a sign (a NAME of a division and nothing more).
+# Closed vocabulary (the code knows these words and no others; a key that is not listed is refused; no rule refers to another rule and none holds an expression):
+#   `by`   how a natal sign is classed: `all` (one class, `all`), `parity` (`odd`, `even`; Aries is 1, so odd = 1, 3, 5 ...), `modality` (`movable`, `fixed`, `dual`),
+#          `element` (`fire`, `earth`, `air`, `water`) or `sign` (a list of twelve values in the order of the signs, Aries first). A class map holds exactly the classes of its `by`.
+#   equal parts: `parts` (1 to 60, the sign is cut into this many equal parts), `step` (1 to 11: signs advanced from one part to the next) and exactly one start:
+#          `start_from_natal` (the number of the sign counted from the natal sign, 1 = the natal sign itself, 9 = the ninth from it) or `start_sign` (a fixed sign, 1 = Aries,
+#          whatever the natal sign), each chosen by the class of the natal sign. The part k (counted from 0) gives the sign (start + k x step) modulo 12.
+#   ranges: for each class a list of `{ to, sign }`, `to` in degrees, strictly increasing, the last 30; a range holds from (the previous `to`, 0 for the first) up to but not including `to`.
+# The part of a longitude is floor(degree in the sign x parts / 30) on the unrounded longitude, a boundary belongs to the later part. Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-vargas/v1
+names:
+  - { varga: 1, latin: Rashi }
+  - { varga: 2, latin: Hora }
+  - { varga: 3, latin: Drekkana }
+  - { varga: 4, latin: Chaturthamsa }
+  - { varga: 7, latin: Saptamsa }
+  - { varga: 9, latin: Navamsa }
+  - { varga: 10, latin: Dashamsa }
+  - { varga: 12, latin: Dwadashamsa }
+  - { varga: 16, latin: Shodashamsa }
+  - { varga: 20, latin: Vimshamsa }
+  - { varga: 24, latin: Chaturvimshamsa }
+  - { varga: 27, latin: Saptavimshamsa }
+  - { varga: 30, latin: Trimshamsa }
+  - { varga: 40, latin: Khavedamsa }
+  - { varga: 45, latin: Akshavedamsa }
+  - { varga: 60, latin: Shashtiamsa }
+sets:
+  - id: shodasavarga
+    latin: Shodasavarga
+    default: true
+    vargas: [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60]
+    source: "The sixteen divisions that Brihat Parashara Hora Shastra chapter 6 names, in two English editions (R. Santhanam, 1984; an English text of an unnamed translator), read 2026-11-26; the same sixteen are the keys of the Shodasavarga table of PyJHora (AGPL-3.0)."
+  - id: dashavarga
+    latin: Dashavarga
+    vargas: [1, 2, 3, 7, 9, 10, 12, 16, 30, 60]
+    source: "The ten divisions of the chapter 6 verse on the Dashavarga: the Saptavarga with the Dashamsa, the Shodashamsa and the Shashtiamsa (the English text of an unnamed translator, read 2026-11-26; the same keys in PyJHora, AGPL-3.0)."
+  - id: saptavarga
+    latin: Saptavarga
+    vargas: [1, 2, 3, 7, 9, 12, 30]
+    source: "The seven divisions: the Shadvarga with the Saptamsa (chapter 6 verses on the Shadvarga and the Saptavarga, the English text of an unnamed translator, read 2026-11-26; Wikipedia 'Varga (astrology)', a pointer)."
+  - id: shadvarga
+    latin: Shadvarga
+    vargas: [1, 2, 3, 9, 12, 30]
+    source: "The six divisions: Rashi, Hora, Drekkana, Navamsa, Dwadashamsa and Trimshamsa (the same verses; the same keys in PyJHora, AGPL-3.0)."
+tables:
+  bphs:
+    name: { en: "Brihat Parashara Hora Shastra, chapter 6" }
+    default: true
+    source: "Brihat Parashara Hora Shastra chapter 6 (parts, the sign each division starts from, the ranges of the Trimshamsa), in two English editions (R. Santhanam, Ranjan Publications, 1984, vol. I; an English text of an unnamed translator), read 2026-11-26; the Shashtiamsa as the worked note of the Santhanam edition counts it (from the natal sign). The rules agree with PyJHora (AGPL-3.0), jyotishganit (MIT), VedAstro (MIT, tables after K. S. Charak) and Maitreya (GPL-2.0-or-later), read as text. Facts only: no sentence of any edition is copied."
+    rules:
+      - { varga: 1, parts: 1, step: 1, by: all, start_from_natal: { all: 1 }, source: "The sign itself." }
+      - { varga: 2, by: parity, ranges: { odd: [ { to: 15, sign: 5 }, { to: 30, sign: 4 } ], even: [ { to: 15, sign: 4 }, { to: 30, sign: 5 } ] }, source: "Two halves of 15 degrees: Leo then Cancer in an odd sign, Cancer then Leo in an even sign." }
+      - { varga: 3, parts: 3, step: 4, by: all, start_from_natal: { all: 1 }, source: "The sign itself, the fifth and the ninth from it." }
+      - { varga: 4, parts: 4, step: 3, by: all, start_from_natal: { all: 1 }, source: "The sign itself, the fourth, the seventh and the tenth from it." }
+      - { varga: 7, parts: 7, step: 1, by: parity, start_from_natal: { odd: 1, even: 7 }, source: "From the sign itself in an odd sign, from the seventh from it in an even sign." }
+      - { varga: 9, parts: 9, step: 1, by: modality, start_from_natal: { movable: 1, fixed: 9, dual: 5 }, source: "From the sign itself in a movable sign, the ninth from it in a fixed sign, the fifth from it in a dual sign." }
+      - { varga: 10, parts: 10, step: 1, by: parity, start_from_natal: { odd: 1, even: 9 }, source: "From the sign itself in an odd sign, from the ninth from it in an even sign." }
+      - { varga: 12, parts: 12, step: 1, by: all, start_from_natal: { all: 1 }, source: "From the sign itself, the twelve signs in turn." }
+      - { varga: 16, parts: 16, step: 1, by: modality, start_sign: { movable: 1, fixed: 5, dual: 9 }, source: "From Aries in a movable sign, from Leo in a fixed sign, from Sagittarius in a dual sign." }
+      - { varga: 20, parts: 20, step: 1, by: modality, start_sign: { movable: 1, fixed: 9, dual: 5 }, source: "From Aries in a movable sign, from Sagittarius in a fixed sign, from Leo in a dual sign." }
+      - { varga: 24, parts: 24, step: 1, by: parity, start_sign: { odd: 5, even: 4 }, source: "From Leo in an odd sign, from Cancer in an even sign." }
+      - { varga: 27, parts: 27, step: 1, by: element, start_sign: { fire: 1, earth: 4, air: 7, water: 10 }, source: "From Aries for a fire sign, Cancer for earth, Libra for air, Capricorn for water (the note of the Santhanam edition)." }
+      - { varga: 30, by: parity, ranges: { odd: [ { to: 5, sign: 1 }, { to: 10, sign: 11 }, { to: 18, sign: 9 }, { to: 25, sign: 3 }, { to: 30, sign: 7 } ], even: [ { to: 5, sign: 2 }, { to: 12, sign: 6 }, { to: 20, sign: 12 }, { to: 25, sign: 10 }, { to: 30, sign: 8 } ] }, source: "Five ranges of 5, 5, 8, 7 and 5 degrees in an odd sign (Aries, Aquarius, Sagittarius, Gemini, Libra) and of 5, 7, 8, 5 and 5 degrees in an even sign (Taurus, Virgo, Pisces, Capricorn, Scorpio)." }
+      - { varga: 40, parts: 40, step: 1, by: parity, start_sign: { odd: 1, even: 7 }, source: "From Aries in an odd sign, from Libra in an even sign." }
+      - { varga: 45, parts: 45, step: 1, by: modality, start_sign: { movable: 1, fixed: 5, dual: 9 }, source: "From Aries in a movable sign, from Leo in a fixed sign, from Sagittarius in a dual sign." }
+      - { varga: 60, parts: 60, step: 1, by: all, start_from_natal: { all: 1 }, source: "Sixty parts of 30 arcminutes, counted from the natal sign (the worked note of the Santhanam edition)." }
+  d60-from-aries:
+    name: { en: "Shashtiamsa counted from Aries" }
+    source: "The Shashtiamsa read as the verse words it, which leaves the natal sign out: the sixty parts of a sign are counted from Aries (the English text of an unnamed translator, read 2026-11-26). moira (MIT) takes it as its default and PyJHora (AGPL-3.0) offers it as its method 2. The other count, from the natal sign, is the default of this pack."
+    rules:
+      - { varga: 60, parts: 60, step: 1, by: all, start_sign: { all: 1 }, source: "Sixty parts of 30 arcminutes, counted from Aries whatever the natal sign." }
+  d2-parivritti:
+    name: { en: "Hora as PyJHora gives it by default" }
+    source: "The Hora as PyJHora's default method cuts it (its function parivritti_even_reverse, AGPL-3.0, utils.py, read as text 2026-11-26): the halves of the signs take the signs in turn, Aries Aries and Taurus, Taurus Cancer and Gemini, Gemini Leo and Virgo, with the even signs reversed. It cites a textbook of P. V. R. Narasimha Rao and the Jagannatha Hora program, neither read. One library only; the Hora of Leo and Cancer is the default of this pack."
+    rules:
+      - varga: 2
+        by: sign
+        ranges:
+          - [ { to: 15, sign: 1 }, { to: 30, sign: 2 } ]
+          - [ { to: 15, sign: 4 }, { to: 30, sign: 3 } ]
+          - [ { to: 15, sign: 5 }, { to: 30, sign: 6 } ]
+          - [ { to: 15, sign: 8 }, { to: 30, sign: 7 } ]
+          - [ { to: 15, sign: 9 }, { to: 30, sign: 10 } ]
+          - [ { to: 15, sign: 12 }, { to: 30, sign: 11 } ]
+          - [ { to: 15, sign: 1 }, { to: 30, sign: 2 } ]
+          - [ { to: 15, sign: 4 }, { to: 30, sign: 3 } ]
+          - [ { to: 15, sign: 5 }, { to: 30, sign: 6 } ]
+          - [ { to: 15, sign: 8 }, { to: 30, sign: 7 } ]
+          - [ { to: 15, sign: 9 }, { to: 30, sign: 10 } ]
+          - [ { to: 15, sign: 12 }, { to: 30, sign: 11 } ]
+        source: "Twelve rows in the order of the signs, each two halves."

@@ -210,6 +210,18 @@ primary text, is free to ship is not settled by anything read; no register was s
 Ephemeris (the AGPL option above). The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Vedic data sources of the built-in pack", and in
 `ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
 
+MM.5b and MM.5d add three **optional** files to the same pack, `vargas.yaml` (the divisional charts), `ashtakavarga.yaml` (the point lists) and `rules.yaml` (the placement rules), also `CC0-1.0` and
+also **names and numbers only**; the pack's version and the hash of its seven files do not change. The owner decided on 2026-11-26 (question 1 of `docs/handoffs/mm-5b-status.md` and question 1 of
+`docs/handoffs/mm-5d-status.md`, answer a, as recommended) to ship the rules and the lists as facts with each table's `source` note. The divisional rules (the parts, the start signs, the steps and the ranges
+of the sixteen divisions of chapter 6 of Brihat Parashara Hora Shastra, and the count of the Shashtiamsa) were read in two English editions (R. Santhanam, 1984, treated as in copyright; the other of unknown
+rights) and in five calculators that agree (PyJHora, AGPL-3.0; jyotishganit, moira and VedAstro, MIT; Maitreya 8, GPL-2.0-or-later); the printed Shashtiamsa rows of the Sharma edition (1999) were read only as
+moira's test transcribes them. The Ashtakavarga lists (chapter 66) were read in four repositories (PyJHora, AGPL-3.0; vedic-astrology-toolkit, AGPL-3.0-or-later, whose NOTICE asks for the attribution "Originally
+created by Chethan" for its code, none of which is reused, and the attribution is given; dashaflow and jyotishganit, MIT) and compared cell by cell with an English text of unknown rights; three worked examples are
+those of a book by P. V. R. Narasimha Rao (not read) as PyJHora's AGPL test file prints them, and are used as test vectors only. **No sentence of any edition and no code, comment or table text of any calculator is
+copied.** Whether a table of numbers read in a translation is free to ship is not settled by anything read; no register was searched and no lawyer was asked. No file of the pack names a placement by the name that
+the tradition gives it. The list of works is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Vedic data sources of the built-in pack", and in `ATTRIBUTION.md` beside the pack. This is a plain-language
+reading, not legal advice.
+
 ## Feng Shui pack: sources and licence status
 
 The built-in pack `feng-shui-default` (MM.7) is hand-written data under `CC0-1.0`. It holds **names and numbers only**: the Eight Mansions directions by Kua number (the

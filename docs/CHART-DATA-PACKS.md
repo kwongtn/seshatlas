@@ -369,6 +369,83 @@ The built-in pack `vedic-default` (`packages/packs/methods/vedic-default/`) is t
 `id`, and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources; a pack of your own that holds text of a
 translation or of a web page is yours to license.
 
+## Vedic chart: divisional charts, Ashtakavarga and rule held
+
+The Vedic chart (SPEC sections 12.13 and 12.8, milestone MM) has three **blocks**, each a switch in Settings > Charts > Vedic chart that is **off until the person turns it on**:
+the divisional charts (`vargas`), the Ashtakavarga points table (`ashtakavarga`) and the placement rules (`rule_held`). Each reads one optional file of the pack, and the choice among
+its tables is an option that counts only while the switch is on: `varga_set` and `varga_rules` for `vargas.yaml`, `ashtakavarga_table` for `ashtakavarga.yaml` and `rule_set` for
+`rules.yaml`. The files are **optional**: a pack of the seven files above stays valid, and a block whose file the active pack lacks says so in its tab (`not_in_pack`). Like the
+Western blocks, a chart with a block off is byte for byte what it was: the pack's version stays 1.0.0, the pack hash stays the hash of the seven files and never includes these three,
+and a file's own hash is recorded in its block and enters the cache key only while its block is on. **Names and numbers only**: nothing in a file says what a division, a count or a placement means, and no file names a placement that the
+tradition has a name for. Every table has a `source` note (one line, 600 characters at most) that says where it comes from. The loader checks all three files when the pack is
+installed; a chart reads one only while its block is on.
+
+| File | Top key | Entry |
+|---|---|---|
+| `vargas.yaml` | `names` | a list of `{ varga, latin }`: the Latin spelling of the name of each division, by its number (1 to 60), at most 60 entries; every number of a set and of a rule needs one |
+| `vargas.yaml` | `sets` | a list of `{ id, latin, default?, vargas, source }`: the numbers of a named list of divisions, in the order they are shown; exactly one has `default: true`. The built-in sets are `shodasavarga` (16, the default), `dashavarga` (10), `saptavarga` (7) and `shadvarga` (6) |
+| `vargas.yaml` | `tables` | a map of ids to `{ name, default?, source, rules }`: one rule for each division the table covers; exactly one table has `default: true` and holds a rule for every number of every set. A table that is not the default holds only numbers the default holds, and a number it lacks is taken from the default. The built-in tables are `bphs` (the sixteen, the default), `d60-from-aries` (the sixty parts counted from Aries) and `d2-parivritti` (a half-sign table for the Hora) |
+| `ashtakavarga.yaml` | `default`, `tables` | each table `{ name, source, totals, rows }`: 64 rows `{ target, from, houses }`, one for each target (`sun` to `saturn` and `lagna`) and each source (the same eight), `houses` a strictly increasing list of numbers from 1 to 12 counted inclusively from the sign of the source (1 is its own sign); `totals` is the sum of the houses of each target, which the loader checks. A table with a `base` names one other table of the file that has no base and lists only the rows that replace the base's (no `totals`). The built-in tables are `pvr-form` (the default) and `libraries-form` (four lists changed) |
+| `rules.yaml` | `default`, `tables`, `sets` | a rule is a table of the file: `{ name, kind, cite, source, ... }`. A `house-from` rule has `subject` (a graha), `references` (`lagna`, `moon`, `venus`), `houses` and, optionally, `instant: as-of`; an `all-in-arc` rule has `subjects`, `arcs` (`rahu`, `ketu`) and `signs: 7`. `cite` (80 characters at most) is the short source that a line of the render prints. A set is `{ name, source, rules }`, the rules in the order they are searched; `default` names the set used when the person chose none |
+
+**The divisional rules** (`vargas.yaml`) are data in a closed vocabulary, and the code only chooses among the rules it has. A natal sign is classed by `by`: `all` (one class), `parity`
+(`odd`, `even`; Aries is 1), `modality` (`movable`, `fixed`, `dual`), `element` (`fire`, `earth`, `air`, `water`) or `sign` (a list of twelve values in the order of the signs, Aries first); a
+class map holds exactly the classes of its `by`. A rule of **equal parts** has `parts` (1 to 60), `step` (1 to 11) and exactly one start, chosen by the class of the natal sign:
+`start_from_natal` (the number of the sign counted from the natal sign, 1 is the natal sign itself) or `start_sign` (a fixed sign, 1 is Aries, whatever the natal sign). The part `k`, counted
+from 0, gives the sign `start + k x step` modulo 12. A rule of **ranges** has, for each class (or for each of the twelve signs, with `by: sign`), a list of `{ to, sign }` that follow one another
+from 0 to 30 degrees; a range holds its lower end and not its upper end. The part of a longitude is `floor(degree in the sign x parts / 30)` on the unrounded longitude, and a longitude on the
+boundary of two parts belongs to the later part. No rule refers to another rule and none holds an expression: a key outside the vocabulary (`extends`, `use` ...) is refused. The signs of a
+division are the pack's `rashi` keys; the block lists, for each of the nine grahas and for the Ascendant, the sign of the part that holds its sidereal longitude, and nothing else.
+
+**The Ashtakavarga table** is read as follows: a source in the sign `s` (0 is Mesha) gives one point to the sign `(s + h - 1) mod 12` for each house `h` of its list; the count of a target in a sign
+is the number of points it holds there, and the sums of the seven grahas are shown beside them (the Ascendant's own counts are not added). The Ascendant is a source of every table, so the block
+needs the birth place. There is no row total, no grand total, no mark on a sign and no threshold. **The placement rules** are geometry: a `house-from` rule counts the house of the graha from the
+sign of each reference by whole signs, inclusively, and holds for a reference when that house is one of its `houses`; an `all-in-arc` rule holds for a node when every graha of `subjects` lies in
+the `signs` signs counted inclusively from the sign of that node. A rule that held gives one line, with the pack, the rule and its `cite`; a rule that did not hold gives no line and nothing is counted.
+
+```yaml
+# example-vargas: vedic / vargas.yaml
+# A pack that offers one set of two divisions (the sign itself and the Navamsa) and one table of rules for them.
+schema: seshatlas/vedic-vargas/v1
+names:
+  - { varga: 1, latin: Rashi }
+  - { varga: 9, latin: Navamsa }
+sets:
+  - { id: mine, latin: "My two", default: true, vargas: [1, 9], source: "Example only." }
+tables:
+  mine:
+    name: { en: "My rules" }
+    default: true
+    source: "Example only: the sign itself, and the Navamsa that starts from the sign (movable), the ninth from it (fixed) or the fifth from it (dual)."
+    rules:
+      - { varga: 1, parts: 1, step: 1, by: all, start_from_natal: { all: 1 }, source: "The sign itself." }
+      - { varga: 9, parts: 9, step: 1, by: modality, start_from_natal: { movable: 1, fixed: 9, dual: 5 }, source: "Example only." }
+```
+
+```yaml
+# example-rules: vedic / rules.yaml
+# A pack that searches one rule: Mars in the 7th house from the Ascendant or the Moon.
+schema: seshatlas/vedic-rules/v1
+default: mine
+tables:
+  mars-7:
+    name: { en: "Mars in the 7th house from a reference" }
+    kind: house-from
+    subject: mars
+    references: [lagna, moon]
+    houses: [7]
+    cite: "My own list"
+    source: "Example only."
+sets:
+  mine:
+    name: { en: "My set" }
+    source: "Example only."
+    rules: [mars-7]
+```
+
+A table of your own in `ashtakavarga.yaml` is 64 rows, so the guide gives no example of it: copy the built-in file from `packages/packs/methods/vedic-default/` and change the rows you mean to
+change (keeping `totals` equal to the new sums), or add a table that names the base in the same file and lists only the rows that differ.
+
 ## Feng Shui files
 
 The adapter `feng-shui` (the Feng Shui chart, SPEC section 12.14) is a calculation of directions and numbers: the Kua number of a person with the Eight Mansions
@@ -752,6 +829,14 @@ The same Western pack is also refused, for the timing files, for a rulership set
 a planet (`sun` to `pluto`) of the pack's own bodies, a `days` that is not a finite number from 300 to 400, a second default, a repeated id, a table of more than 64
 rows, an id that is not a plain id, a name or note that is not one plain line, and a reserved key. The loader checks both tables when the pack is installed; the
 timing view reads them only when it is asked for.
+
+A Vedic pack's block files are refused for a divisional rule whose parts are outside 1 to 60, whose step is outside 1 to 11 or whose sign is outside 1 to 12; a class map that lacks a class of its
+`by` or holds another; ranges that do not run in increasing order from 0 to 30; both starts or neither; a key outside the vocabulary (a key that refers to another rule is one); a `by: sign` list that is not
+twelve long; a set that names a division without a name or a rule in the default table; a table that is not the default and covers a division the default lacks; a file with no default set or table, or two of
+either; an Ashtakavarga row sum that differs from `totals`, a house outside 1 to 12 or listed twice, a row repeated or missing, a `base` that does not exist or itself names a base, and a `default` that names a table
+the file lacks; a placement rule of a kind the code does not know, a reference or graha it does not know, an `arcs` entry other than the nodes, a set that names a rule the pack lacks; a table of more than 60
+entries, a name or note that is not one plain line (a `source` of more than 600 characters or a `cite` of more than 80), a reserved key and an id that is not a plain id. The loader checks all three files when
+the pack is installed. An `OPTION_INVALID` (not a pack error) follows a `varga_set`, `varga_rules`, `ashtakavarga_table` or `rule_set` that the active pack does not hold.
 
 What it cannot check: whether a table is right. The `source` note is for that; say where a table comes from.
 

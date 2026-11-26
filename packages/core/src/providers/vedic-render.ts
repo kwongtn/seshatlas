@@ -9,6 +9,10 @@ import { VEDIC, type VedicPayload, type VedicPeriod, type VedicUnavailable } fro
 export const VEDIC_VARIABLE_KEYS = ['grahas', 'lagna', 'houses', 'dasha', 'panchang'] as const;
 export type VedicVariableKey = (typeof VEDIC_VARIABLE_KEYS)[number];
 export type VedicVariables = Record<VedicVariableKey, string>;
+/** The blocks' sections (SPEC §12.13, MM.5b and MM.5d): prompt variables too, and sections of the render, only while the payload holds the block. */
+export const VEDIC_BLOCK_VARIABLES = ['vargas', 'ashtakavarga', 'rule_held'] as const;
+export type VedicBlockVariableKey = (typeof VEDIC_BLOCK_VARIABLES)[number];
+export type VedicBlockVariables = Partial<Record<VedicBlockVariableKey, string>>;
 
 /** [zh-CN, en]: the Traditional text is made from the Simplified one, unless a third entry (zh-TW as the other chart providers write it) is given. */
 type Term = readonly [string, string] | readonly [string, string, string];
@@ -68,6 +72,19 @@ const T = {
   housesystem: ['宫位制', 'House system'],
   ephemeris: ['星历', 'Ephemeris'],
   dayBegins: ['一日起算', 'Day begins'],
+  vargas: ['分盘（Vargas）', 'Divisional charts'],
+  varga: ['Varga', 'Varga'],
+  division: ['分盘名称', 'Division'],
+  ascendant: ['上升点', 'Lagna'],
+  ashtakavarga: ['Ashtakavarga', 'Ashtakavarga'],
+  sevenAdded: ['七曜相加', 'Seven added'],
+  ruleHeld: ['成立的规则', 'Rule held'],
+  searched: ['已查规则', 'Searched'],
+  notSearched: ['未查规则', 'Not searched'],
+  table: ['表', 'table'],
+  set: ['组', 'set'],
+  rule: ['规则', 'rule'],
+  source: ['来源', 'source'],
 } as const satisfies Record<string, Term>;
 
 /** The nine grahas' names: the Western catalog's for the seven, the traditional ones for the two nodes. */
@@ -115,6 +132,24 @@ const DIGNITY: Record<string, string> = {
   moolatrikona: 'Moolatrikona',
   own: 'Own',
 };
+/** What a block that is not there says, and the fix: the active pack has no file for it, or a body of the as-of instant could not be placed. */
+const NOT_IN_PACK: Record<VedicBlockVariableKey, Term> = {
+  vargas: [
+    '当前数据包没有分盘表：请选择含有分盘表的数据包，或关闭此项',
+    'The active pack has no divisional-chart table: choose a pack that has one, or switch the block off',
+  ],
+  ashtakavarga: ['此数据包没有 Ashtakavarga 表', 'This pack has no Ashtakavarga table'],
+  rule_held: ['此数据包没有规则表', 'This pack has no rule table'],
+};
+const NOT_LOADED: Term = [
+  '无法计算该时刻的行星位置',
+  'the position at the as-of instant could not be computed',
+];
+const REFERENCE: Record<string, Term> = {
+  lagna: ['上升点', 'the Ascendant'],
+  moon: ['月亮', 'the Moon'],
+  venus: ['金星', 'Venus'],
+};
 const REASON: Record<VedicUnavailable['reason'], Term> = {
   location_required: [
     '缺少出生地点（经纬度）',
@@ -151,7 +186,7 @@ const termIn = (locale: string, term: Term): string =>
       ? (term[2] ?? forLocale(locale, term[0]))
       : term[0];
 
-function sections(p: VedicPayload, locale: string): VedicVariables {
+function sections(p: VedicPayload, locale: string): VedicVariables & VedicBlockVariables {
   const zh = isChinese(locale);
   const t = (term: Term) => termIn(locale, term);
   const pick = (cn: string, en: string, tw?: string) =>
@@ -349,12 +384,125 @@ function sections(p: VedicPayload, locale: string): VedicVariables {
     houses,
     dasha,
     panchang: first.join('\n'),
+    ...blockSections(p, locale),
   };
 }
 
-/** The five sections as prompt variables `{{vedic.<key>}}` (SPEC §12.13): Markdown without a footer. */
-export const vedicVariables = (p: VedicPayload, locale: string): VedicVariables =>
-  sections(p, locale);
+/** The sections of the blocks that the payload holds (none while they are off). Each number stands in its own cell; the signs are named, never numbered. */
+function blockSections(p: VedicPayload, locale: string): VedicBlockVariables {
+  const zh = isChinese(locale);
+  const t = (term: Term) => termIn(locale, term);
+  const pick = (cn: string, en: string) => (zh ? forLocale(locale, cn) : en);
+  const L = p.labels;
+  const name = (id: string) => clean(GRAHA[id] ? t(GRAHA[id]) : cap(id));
+  const rashi = (id: string) => clean(L.rashi[id] ?? cap(id));
+  const row = (...cells: unknown[]) => `| ${cells.map(clean).join(' | ')} |`;
+  const rule = (n: number) => `|${'---|'.repeat(n)}`;
+  const packRef = clean(p.pack.pack ?? '-');
+  const why = (block: VedicBlockVariableKey, reason: string) => {
+    const r =
+      reason === 'not_in_pack'
+        ? NOT_IN_PACK[block]
+        : reason === 'ephemeris_not_loaded'
+          ? NOT_LOADED
+          : REASON[reason as VedicUnavailable['reason']];
+    return reason === 'not_in_pack' ? t(r) : pick(`未列出：${r[0]}`, `Not shown: ${r[1]}`);
+  };
+  const out: VedicBlockVariables = {};
+
+  const v = p.vargas;
+  if (v)
+    out.vargas =
+      v.status !== 'ok'
+        ? [`### ${t(T.vargas)}`, '', `- ${why('vargas', v.reason)}`].join('\n')
+        : [
+            `### ${t(T.vargas)}`,
+            '',
+            pick(
+              `分盘组 ${titledSet(v.set)}，规则 ${clean(v.rules)}`,
+              `Set ${titledSet(v.set)}, rules ${clean(v.rules)}`,
+            ),
+            '',
+            row(t(T.varga), t(T.division), t(T.ascendant), ...p.grahas.map((g) => name(g.body))),
+            rule(3 + p.grahas.length),
+            ...v.rows.map((r) =>
+              row(
+                `D${r.varga}`,
+                clean(L.vargas?.[String(r.varga)] ?? `D${r.varga}`),
+                r.lagna === null ? '-' : rashi(r.lagna),
+                ...p.grahas.map((g) => rashi(r.grahas[g.body])),
+              ),
+            ),
+            ...(v.lagna.status === 'ok'
+              ? []
+              : ['', `- ${t(T.ascendant)}: ${why('vargas', v.lagna.reason)}`]),
+          ].join('\n');
+
+  const a = p.ashtakavarga;
+  if (a)
+    out.ashtakavarga =
+      a.status !== 'ok'
+        ? [`### ${t(T.ashtakavarga)}`, '', `- ${why('ashtakavarga', a.reason)}`].join('\n')
+        : [
+            `### ${t(T.ashtakavarga)} (${pick('数据包', 'pack')} ${packRef}, ${t(T.table)} ${clean(a.table)})`,
+            '',
+            row(t(T.rashi), ...a.bav.map((b) => name(b.target)), t(T.ascendant), t(T.sevenAdded)),
+            rule(3 + a.bav.length),
+            ...Object.keys(L.rashi).map((id, i) =>
+              row(rashi(id), ...a.bav.map((b) => b.points[i]), a.lagna.points[i], a.sav[i]),
+            ),
+          ].join('\n');
+
+  const r = p.rule_held;
+  if (r)
+    out.rule_held =
+      r.status !== 'ok'
+        ? [`### ${t(T.ruleHeld)}`, '', `- ${why('rule_held', r.reason)}`].join('\n')
+        : [
+            `### ${t(T.ruleHeld)} (${pick('数据包', 'pack')} ${packRef}, ${t(T.set)} ${clean(r.set)})`,
+            '',
+            `${t(T.searched)}: ${r.searched.map(clean).join(', ')}`,
+            '',
+            ...r.held.map((h) => {
+              const src = pick(
+                `（数据包 ${packRef}，规则 ${clean(h.rule)}，来源：${clean(L.rule_held?.[h.rule] ?? '-')}）`,
+                `(pack ${packRef}, rule ${clean(h.rule)}, source: ${clean(L.rule_held?.[h.rule] ?? '-')})`,
+              );
+              if (h.kind === 'all-in-arc')
+                return `- ${pick(
+                  `规则所列的行星都在自${name(h.arc)}所在星座起的七个星座内，按整星座计${src}`,
+                  `All the grahas of the rule lie in the seven signs counted from the sign of ${name(h.arc)}, by whole signs ${src}`,
+                )}`;
+              const ref = t(REFERENCE[h.reference] ?? [cap(h.reference), cap(h.reference)]);
+              const who = name(h.subject);
+              return `- ${
+                h.as_of === undefined
+                  ? pick(
+                      `${who}位于自${ref}起的第${h.house}宫，按星座计${src}`,
+                      `${who} is in house ${h.house} from ${ref}, counted by signs ${src}`,
+                    )
+                  : pick(
+                      `${who}在${clean(h.as_of)}位于自${ref}起的第${h.house}宫，按星座计${src}`,
+                      `${who}, at ${clean(h.as_of)}, is in house ${h.house} from ${ref}, counted by signs ${src}`,
+                    )
+              }`;
+            }),
+            ...r.not_searched.map(
+              (n) =>
+                `- ${t(T.notSearched)}: ${t(T.rule)} ${clean(n.rule)}, ${t(REFERENCE[n.reference] ?? [n.reference, n.reference])}: ${why('rule_held', n.reason)}`,
+            ),
+          ].join('\n');
+  return out;
+}
+
+/** `shodasavarga` -> `Shodasavarga`: the name of a set key (the pack's own Latin spelling is not carried in the payload). */
+const titledSet = (id: string) => clean(cap(id));
+
+/** The five sections as prompt variables `{{vedic.<key>}}` (SPEC §12.13): Markdown without a footer. A block's variable is there only while the payload holds the block. */
+export const vedicVariables = (
+  p: VedicPayload,
+  locale: string,
+): VedicVariables & VedicBlockVariables => sections(p, locale);
 
 /** The title, the five sections and the pack line; the provider adds the footer. */
 export function renderVedicBody(p: VedicPayload, locale: string): string {
@@ -365,6 +513,7 @@ export function renderVedicBody(p: VedicPayload, locale: string): string {
   return [
     `## ${t(T.title)} v${VEDIC.version}`,
     ...VEDIC_VARIABLE_KEYS.map((k) => v[k]),
+    ...VEDIC_BLOCK_VARIABLES.flatMap((k) => (v[k] === undefined ? [] : [v[k]])),
     [
       `${t(T.pack)}: ${clean(p.pack.pack ?? '-')} (${clean(p.pack.hash)}); ${t(T.school)}: ${clean(p.pack.school)}`,
       `${t(T.ayanamsa)}: ${word(AYANAMSA, o.ayanamsa)}, ${clean(o.ayanamsa_degrees)}`,

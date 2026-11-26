@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { p2Findings } from '../guides/p2.js';
 import { contentHash } from './chart-data.js';
-import { BUILTIN } from './chart-data-test-util.js';
+import { BUILTIN, REPO } from './chart-data-test-util.js';
 import { parseVedicBlocks, VEDIC_BLOCK_FILES } from './vedic-blocks-data.js';
 import {
   ASHTAKAVARGA_YAML,
@@ -630,3 +630,30 @@ describe.skipIf(!present)(
     });
   },
 );
+
+describe('docs/CHART-DATA-PACKS.md: the two examples are real files', () => {
+  const doc = readFileSync(join(REPO, 'docs/CHART-DATA-PACKS.md'), 'utf8');
+  // Not the `# example-pack:` marker: the guide test of the other blocks counts those blocks exactly.
+  const block = (tag: string) =>
+    parse(
+      new RegExp(`\`\`\`yaml\n# example-${tag}\n([\\s\\S]*?)\`\`\``).exec(doc)?.[1] ?? 'null',
+    ) as Doc;
+  it('the vargas example is valid and gives one set of two divisions from one table', () => {
+    const r = parseVedicBlocks(files({ vargas: block('vargas: vedic / vargas\\.yaml') }));
+    expect(r.problems).toEqual([]);
+    expect(r.data.vargas?.sets.map((x) => [x.id, x.vargas])).toEqual([['mine', [1, 9]]]);
+    expect(r.data.vargas?.tables.map((x) => [x.id, x.rules.map((y) => y.varga)])).toEqual([
+      ['mine', [1, 9]],
+    ]);
+  });
+  it('the rules example is valid and gives one rule of one set', () => {
+    const r = parseVedicBlocks(files({ rules: block('rules: vedic / rules\\.yaml') }));
+    expect(r.problems).toEqual([]);
+    expect(r.data.rules?.sets.map((x) => [x.id, x.rules])).toEqual([['mine', ['mars-7']]]);
+    expect(r.data.rules?.rules[0]).toMatchObject({
+      kind: 'house-from',
+      houses: [7],
+      references: ['lagna', 'moon'],
+    });
+  });
+});

@@ -1,0 +1,85 @@
+# ashtakavarga.yaml: for each of eight targets (the seven grahas from the Sun to Saturn, and the Lagna) and each of eight sources (the same eight), the houses counted
+# inclusively from the sign of the source (house 1 is the source's own sign) that give one point to the sign they fall in. A table lists 64 rows; a table with a `base`
+# lists only the rows that replace its base's. `totals` is the sum of the houses of each target (the loader checks it). Names and numbers only: nothing is said about a count.
+# Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/vedic-ashtakavarga/v1
+default: pvr-form
+tables:
+  pvr-form:
+    name: { en: "Houses that give a point: the form that reproduces three printed examples" }
+    source: "PyJHora (AGPL-3.0, const.py, ashtaka_varga_dict) and vedic-astrology-toolkit (AGPL-3.0-or-later, ashtakavarga.py) hold these 64 lists plus eight for the Lagna as target, read 2026-11-26; their counts reproduce the rows and sums that PyJHora's tests print for three examples of a book by P. V. R. Narasimha Rao (the book not read). An English text of Brihat Parashara Hora Shastra, chapter 66 (rights unknown), agrees in 758 of 760 cells, among them the four lists that the other table changes; it differs at Mars from Venus house 2 and Mars from Saturn house 5. Facts only; no sentence copied."
+    totals: { sun: 48, moon: 49, mars: 39, mercury: 54, jupiter: 56, venus: 52, saturn: 39, lagna: 49 }
+    rows:
+      - { target: sun, from: sun, houses: [1, 2, 4, 7, 8, 9, 10, 11] }
+      - { target: sun, from: moon, houses: [3, 6, 10, 11] }
+      - { target: sun, from: mars, houses: [1, 2, 4, 7, 8, 9, 10, 11] }
+      - { target: sun, from: mercury, houses: [3, 5, 6, 9, 10, 11, 12] }
+      - { target: sun, from: jupiter, houses: [5, 6, 9, 11] }
+      - { target: sun, from: venus, houses: [6, 7, 12] }
+      - { target: sun, from: saturn, houses: [1, 2, 4, 7, 8, 9, 10, 11] }
+      - { target: sun, from: lagna, houses: [3, 4, 6, 10, 11, 12] }
+      - { target: moon, from: sun, houses: [3, 6, 7, 8, 10, 11] }
+      - { target: moon, from: moon, houses: [1, 3, 6, 7, 9, 10, 11] }
+      - { target: moon, from: mars, houses: [2, 3, 5, 6, 10, 11] }
+      - { target: moon, from: mercury, houses: [1, 3, 4, 5, 7, 8, 10, 11] }
+      - { target: moon, from: jupiter, houses: [1, 2, 4, 7, 8, 10, 11] }
+      - { target: moon, from: venus, houses: [3, 4, 5, 7, 9, 10, 11] }
+      - { target: moon, from: saturn, houses: [3, 5, 6, 11] }
+      - { target: moon, from: lagna, houses: [3, 6, 10, 11] }
+      - { target: mars, from: sun, houses: [3, 5, 6, 10, 11] }
+      - { target: mars, from: moon, houses: [3, 6, 11] }
+      - { target: mars, from: mars, houses: [1, 2, 4, 7, 8, 10, 11] }
+      - { target: mars, from: mercury, houses: [3, 5, 6, 11] }
+      - { target: mars, from: jupiter, houses: [6, 10, 11, 12] }
+      - { target: mars, from: venus, houses: [6, 8, 11, 12] }
+      - { target: mars, from: saturn, houses: [1, 4, 7, 8, 9, 10, 11] }
+      - { target: mars, from: lagna, houses: [1, 3, 6, 10, 11] }
+      - { target: mercury, from: sun, houses: [5, 6, 9, 11, 12] }
+      - { target: mercury, from: moon, houses: [2, 4, 6, 8, 10, 11] }
+      - { target: mercury, from: mars, houses: [1, 2, 4, 7, 8, 9, 10, 11] }
+      - { target: mercury, from: mercury, houses: [1, 3, 5, 6, 9, 10, 11, 12] }
+      - { target: mercury, from: jupiter, houses: [6, 8, 11, 12] }
+      - { target: mercury, from: venus, houses: [1, 2, 3, 4, 5, 8, 9, 11] }
+      - { target: mercury, from: saturn, houses: [1, 2, 4, 7, 8, 9, 10, 11] }
+      - { target: mercury, from: lagna, houses: [1, 2, 4, 6, 8, 10, 11] }
+      - { target: jupiter, from: sun, houses: [1, 2, 3, 4, 7, 8, 9, 10, 11] }
+      - { target: jupiter, from: moon, houses: [2, 5, 7, 9, 11] }
+      - { target: jupiter, from: mars, houses: [1, 2, 4, 7, 8, 10, 11] }
+      - { target: jupiter, from: mercury, houses: [1, 2, 4, 5, 6, 9, 10, 11] }
+      - { target: jupiter, from: jupiter, houses: [1, 2, 3, 4, 7, 8, 10, 11] }
+      - { target: jupiter, from: venus, houses: [2, 5, 6, 9, 10, 11] }
+      - { target: jupiter, from: saturn, houses: [3, 5, 6, 12] }
+      - { target: jupiter, from: lagna, houses: [1, 2, 4, 5, 6, 7, 9, 10, 11] }
+      - { target: venus, from: sun, houses: [8, 11, 12] }
+      - { target: venus, from: moon, houses: [1, 2, 3, 4, 5, 8, 9, 11, 12] }
+      - { target: venus, from: mars, houses: [3, 4, 6, 9, 11, 12] }
+      - { target: venus, from: mercury, houses: [3, 5, 6, 9, 11] }
+      - { target: venus, from: jupiter, houses: [5, 8, 9, 10, 11] }
+      - { target: venus, from: venus, houses: [1, 2, 3, 4, 5, 8, 9, 10, 11] }
+      - { target: venus, from: saturn, houses: [3, 4, 5, 8, 9, 10, 11] }
+      - { target: venus, from: lagna, houses: [1, 2, 3, 4, 5, 8, 9, 11] }
+      - { target: saturn, from: sun, houses: [1, 2, 4, 7, 8, 10, 11] }
+      - { target: saturn, from: moon, houses: [3, 6, 11] }
+      - { target: saturn, from: mars, houses: [3, 5, 6, 10, 11, 12] }
+      - { target: saturn, from: mercury, houses: [6, 8, 9, 10, 11, 12] }
+      - { target: saturn, from: jupiter, houses: [5, 6, 11, 12] }
+      - { target: saturn, from: venus, houses: [6, 11, 12] }
+      - { target: saturn, from: saturn, houses: [3, 5, 6, 11] }
+      - { target: saturn, from: lagna, houses: [1, 3, 4, 6, 10, 11] }
+      - { target: lagna, from: sun, houses: [3, 4, 6, 10, 11, 12] }
+      - { target: lagna, from: moon, houses: [3, 6, 10, 11, 12] }
+      - { target: lagna, from: mars, houses: [1, 3, 6, 10, 11] }
+      - { target: lagna, from: mercury, houses: [1, 2, 4, 6, 8, 10, 11] }
+      - { target: lagna, from: jupiter, houses: [1, 2, 4, 5, 6, 7, 9, 10, 11] }
+      - { target: lagna, from: venus, houses: [1, 2, 3, 4, 5, 8, 9] }
+      - { target: lagna, from: saturn, houses: [1, 3, 4, 6, 10, 11] }
+      - { target: lagna, from: lagna, houses: [3, 6, 10, 11] }
+  libraries-form:
+    name: { en: "Houses that give a point: the form of two other open-source libraries" }
+    source: "dashaflow (MIT, ashtakavarga.py) and jyotishganit (MIT, ashtakavarga.py) hold the same lists, read 2026-11-26. They equal the base table except in four lists: Moon from Moon, Moon from Mars, Moon from Jupiter and Venus from Mars (six houses in all). The three printed examples of the base table are not reproduced by these lists, and the English text of chapter 66 agrees with the base in these four lists. These libraries have no rows for the Lagna as target: the base table's rows stand. Facts only."
+    base: pvr-form
+    rows:
+      - { target: moon, from: moon, houses: [1, 3, 6, 7, 10, 11] }
+      - { target: moon, from: mars, houses: [2, 3, 5, 6, 9, 10, 11] }
+      - { target: moon, from: jupiter, houses: [1, 4, 7, 8, 10, 11, 12] }
+      - { target: venus, from: mars, houses: [3, 5, 6, 9, 11, 12] }

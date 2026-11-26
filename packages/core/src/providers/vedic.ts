@@ -32,6 +32,17 @@ import {
 } from './ephemeris.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
 import {
+  anyBlockOn,
+  blockKeyParts,
+  readBlocks,
+  type VedicAshtakavarga,
+  type VedicBlockLabels,
+  type VedicBlockOptions,
+  type VedicRuleHeld,
+  type VedicVargas,
+  vedicBlocks,
+} from './vedic-blocks.js';
+import {
   cellOf,
   choghadiyaAt,
   DAY_MS,
@@ -151,7 +162,7 @@ export type VedicLabels = {
   vara: Record<string, string>;
   part: Record<string, string>;
   choghadiya: Record<string, string>;
-};
+} & VedicBlockLabels;
 
 /** Keys in the order of SPEC §12.13; `approximate_time` is an addition (the flag a render needs, §12.4) and `labels` is last. */
 export type VedicPayload = {
@@ -160,6 +171,10 @@ export type VedicPayload = {
   houses: VedicHouses;
   dasha: VedicDashaPayload;
   panchang: VedicPanchangPayload;
+  /** The blocks (SPEC §12.13, MM.5b and MM.5d): each key is there only while its option is on, in this order, after `panchang`. */
+  vargas?: VedicVargas;
+  ashtakavarga?: VedicAshtakavarga;
+  rule_held?: VedicRuleHeld;
   /** The libraries used: the ephemeris backend and, when a sun time was computed, `astronomy-engine`. */
   library: Record<string, string>;
   options: {
@@ -172,7 +187,7 @@ export type VedicPayload = {
     dasha_levels: number;
     year_length: string;
     day_begins: VedicDayBegins;
-  };
+  } & VedicBlockOptions;
   /** `pack` is `id@version` of the pack the data came from (null when the caller gave none). */
   pack: { pack: string | null; hash: string; school: string };
   /** `time_known: approximate`: computed, the hour-dependent parts may be wrong. */
@@ -313,6 +328,7 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
     );
   const data = vedicData(opts.chart_data);
   const o = resolveVedicOptions(data, opts);
+  const blocks = readBlocks(opts.chart_data, opts); // only the files of the blocks that are on
   const dignities = own(data.dignities, o.school.dignities);
   const dasha = own(data.dasha, o.dasha_system);
   const karana = own(data.panchang.karana, o.school.karana);
@@ -368,11 +384,13 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
   let lagna: VedicLagna = { status: 'unavailable', reason: noPlace ?? 'location_required' };
   let houses: VedicHouses = { status: 'unavailable', reason: noPlace ?? 'location_required' };
   let cusps: readonly number[] | null = null;
+  let ascendant: { longitude: number; rashi: number } | null = null;
   if (noPlace === null && lat !== undefined && lon !== undefined) {
     const h = backend.houses({ jd, lat, lon, system: o.house_system, ayanamsa: o.ayanamsa });
     if (!h.ok) throw unavailable('the houses');
     cusps = h.cusps;
     const a = place(h.asc);
+    ascendant = { longitude: wrap360(h.asc), rashi: a.c.rashi };
     lagna = {
       status: 'ok',
       longitude: r6(wrap360(h.asc)),
@@ -522,6 +540,44 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
     choghadiya: named(used.choghadiya, (k) => data.panchang.choghadiya.latin[k]),
   };
 
+  // ---- the blocks that are on (the unrounded longitudes, not the six decimals of the rows) ----
+  const longitude = Object.fromEntries(
+    VEDIC_GRAHAS.map((g) => [g, wrap360((sky.get(g) as { lon: number }).lon)]),
+  ) as Record<VedicGraha, number>;
+  const blockOut = anyBlockOn(opts)
+    ? vedicBlocks({
+        opts,
+        blocks,
+        longitude,
+        rashi: Object.fromEntries(
+          VEDIC_GRAHAS.map((g) => [g, cellOf(longitude[g]).rashi]),
+        ) as Record<VedicGraha, number>,
+        lagna: ascendant ?? { reason: noPlace ?? 'location_required' },
+        rashiKeys: rashis.map((x) => x.id),
+        // a rule that reads a graha at the as-of instant: only the house is computed, and a body that cannot be placed leaves the rule not searched
+        asOf: (subjects) => {
+          if (subjects.length === 0) return undefined;
+          const ajd = julianDay(asOf);
+          const at: Partial<Record<VedicGraha, number>> = {};
+          try {
+            for (const g of subjects) {
+              const r = backend.body({
+                body: (g === 'rahu' || g === 'ketu' ? `${o.node}_node` : g) as BackendBody,
+                jd: ajd,
+                ayanamsa: o.ayanamsa,
+              });
+              if (!r.ok) return { reason: 'ephemeris_not_loaded' };
+              at[g] = cellOf(wrap360(g === 'ketu' ? r.lon + 180 : r.lon)).rashi;
+            }
+          } catch {
+            return { reason: 'ephemeris_not_loaded' };
+          }
+          return { at: isoFloor(asOf), rashis: at };
+        },
+      })
+    : null;
+  if (blockOut) Object.assign(labels, blockOut.labels);
+
   return {
     grahas,
     lagna,
@@ -535,6 +591,9 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
       vara,
       day,
     },
+    ...(blockOut?.vargas && { vargas: blockOut.vargas }),
+    ...(blockOut?.ashtakavarga && { ashtakavarga: blockOut.ashtakavarga }),
+    ...(blockOut?.rule_held && { rule_held: blockOut.rule_held }),
     library: Object.fromEntries(
       Object.entries(library).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
     ),
@@ -547,6 +606,7 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
       dasha_levels: o.dasha_levels,
       year_length: o.year_length.id,
       day_begins: o.day_begins,
+      ...blockOut?.options,
     },
     pack: { pack: opts.chart_pack ?? null, hash: data.hash, school: o.school.id },
     approximate_time,
@@ -592,5 +652,6 @@ export function vedicKeyParts(input: ProviderInput, opts: ProviderOptions): unkn
       ...(backend.files?.length ? [backend.files.join(',')] : []),
     ],
     d ? { pack: opts.chart_pack ?? null, hash: d.hash } : null,
+    ...blockKeyParts(opts.chart_data, opts),
   ];
 }

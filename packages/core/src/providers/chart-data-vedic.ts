@@ -20,8 +20,8 @@ import {
   type SchoolBase,
   schoolsOf,
 } from './chart-data.js';
+import { intIn, keyOf, latinOf, onlyKeys, parseVedicBlocks } from './vedic-blocks-data.js';
 
-const KEY = /^[a-z][a-z0-9-]{0,39}$/;
 const FILES = [
   'schools',
   'rashi',
@@ -183,16 +183,8 @@ export const hasVedicData = (files: Readonly<Record<string, unknown>>) =>
     ),
   );
 
-const keyOf = (v: unknown): v is string => typeof v === 'string' && KEY.test(v);
-const intIn = (v: unknown, lo: number, hi: number): v is number =>
-  typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
 const keyList = (v: unknown, n: number): v is string[] =>
   Array.isArray(v) && v.length === n && v.every(keyOf) && new Set(v).size === n;
-const onlyKeys = (o: Record<string, unknown>, allowed: readonly string[]) =>
-  Object.keys(o).every((k) => allowed.includes(k));
-/** A Latin spelling: one plain line. */
-const latinOf = (v: unknown): v is string =>
-  typeof v === 'string' && v.length > 0 && v.length <= 60 && /^[A-Za-z][A-Za-z '-]*$/.test(v);
 
 /** `[{ id, latin }]` of exactly `n` distinct ids. */
 function namedList(v: unknown, n: number): VedicNamed[] | undefined {
@@ -669,8 +661,15 @@ export function parseVedicData(
   };
 }
 
-/** Problems and warnings of a Vedic pack's data, for the pack loader. */
+/**
+ * Problems and warnings of a Vedic pack's data, for the pack loader: the seven files and, when the pack has them, the three optional
+ * files of the blocks (`vargas.yaml`, `ashtakavarga.yaml`, `rules.yaml`, SPEC §12.8), which `parseVedicData` neither requires nor hashes.
+ */
 export function vedicDataIssues(files: Readonly<Record<string, unknown>>): ChartDataIssues {
   const { problems, warnings } = parseVedicData(files);
-  return { problems, warnings };
+  const blocks = parseVedicBlocks(files);
+  return {
+    problems: [...problems, ...blocks.problems],
+    warnings: [...warnings, ...blocks.warnings],
+  };
 }

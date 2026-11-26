@@ -202,6 +202,25 @@ step is `docs/handoffs/mm-5a-status.md` (sections 3, 6 and 13). The licence colu
 Open: the Sanskrit verses of chapters 3 and 46 of the Brihat Parashara Hora Shastra were not read from a public-domain edition (a follow-up); the Rahu Kaal, Gulika, Yamaganda and
 choghadiya tables have no primary text. Not used: any commercial astrology API, SDK or site (RoxyAPI and similar), Jagannatha Hora, and the dasha systems that are disputed (Ashtottari).
 
+**Added by MM.5b (divisional charts) and MM.5d (Ashtakavarga and rule held), 2026-11-26.** Three optional files of the same pack (`vargas.yaml`, `ashtakavarga.yaml` and `rules.yaml`, licence `CC0-1.0`, hand-written,
+names and numbers only, each table cited in its `source` note); `ATTRIBUTION.md` beside them lists the same works with the provenance of each rule and table. The evidence steps are `docs/handoffs/mm-5b-status.md` and
+`docs/handoffs/mm-5d-status.md` (sections 3, 6 and 13 of each). Not libraries: no code or text of these works ships. The licence column is a plain-language reading, not legal advice.
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| Brihat Parashara Hora Shastra, English: R. Santhanam, Ranjan Publications, 1984, vol. I; and an English text of an unnamed translator (Internet Archive item ParasharaHoraSastra) | the parts, start signs, steps and ranges of the divisional rules (chapter 6), the worked note of the Shashtiamsa, and the counts of the Ashtakavarga lists (chapter 66), read as facts and compared cell by cell | in copyright (Santhanam); rights unknown (the other); **no sentence copied** | figures read as facts |
+| Sharma, Brihat Parashara Hora Shastra vol. I (1999) | the printed Shashtiamsa rows, as moira's test transcribes them (second hand) | in copyright; not read | numbers |
+| K. S. Charak, Elements of Vedic Astrology | the tables of VedAstro, used as a second chain | not read | nothing |
+| P. V. R. Narasimha Rao, Vedic Astrology: An Integrated Approach | cited by PyJHora and jyotishganit (PyJHora's Hora table follows it); the numbers of three worked examples of the Ashtakavarga lists, as PyJHora's test file transcribes them | in copyright; not read | numbers (test vectors only) |
+| PyJHora | tables read as text: the divisional rules for D2, D5, D7, D30 and D60, the 64 Ashtakavarga lists plus eight for the Ascendant, the house sets and the node arc of the placement rules | AGPL-3.0; no code or comment copied | numbers and orders |
+| vedic-astrology-toolkit (Chethan) | the same Ashtakavarga lists, the house set counted from three references, the five Saturn houses, and three vectors computed by its engine (signs and sums only) | AGPL-3.0-or-later with a NOTICE ("Originally created by Chethan"); no code copied | numbers |
+| dashaflow, jyotishganit | the second form of four Ashtakavarga lists, the three Saturn houses, and jyotishganit's divisional rules | MIT; nothing copied | numbers |
+| moira, VedAstro | divisional rules and tables read as text; moira's test rows and cross-engine data as cross-checks | MIT; no table copied | numbers (cross-checks) |
+| Maitreya 8 | `Varga.cpp` read as text; the Trimshamsa cut points of its even signs as a disagreement | GPL-2.0-or-later; no code copied | nothing |
+| English Wikipedia, "Varga (astrology)" and "Shashtiamsa" | pointers only | **CC BY-SA 4.0**: share-alike, so no text is copied; a pointer only | nothing |
+
+Open: the Sanskrit chapters 6 and 66 of the Brihat Parashara Hora Shastra were not read from a public-domain edition (a follow-up); the Sharma edition, Charak and P. V. R. Narasimha Rao's book were not read; the source of the second form of the four lists was not identified. Not used: vedaksha (Business Source License 1.1, not an open-source licence; its tables were not read), any commercial astrology API, SDK or site, and Jagannatha Hora.
+
 ## Feng Shui data sources of the built-in pack `feng-shui-default` (MM.7, 2026-11-26)
 
 Not libraries (except where a row says so): no code or text of these works ships. The pack `packages/packs/methods/feng-shui-default/` (licence `CC0-1.0`, hand-written) holds

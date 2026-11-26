@@ -194,6 +194,18 @@ export const ChartSettingsInput = z.strictObject({
       day_begins: clearable(z.enum(['sunrise', 'midnight'])),
       /** A school of the active pack (`default`, `yogini`, `sign-wide`, `surya-siddhanta-karana` in the built-in pack); null = the pack's default school. */
       school: clearable(packChoice),
+      /**
+       * The blocks (SPEC §12.13, MM.5b and MM.5d): off unless the person sets them, with no default, so a key that is not set is not passed to the
+       * provider and the cache key of every chart stays what it was. `varga_set` and `varga_rules` are ids of the pack's `vargas.yaml`,
+       * `ashtakavarga_table` of its `ashtakavarga.yaml` and `rule_set` of its `rules.yaml`; the server checks each against the active pack at save.
+       */
+      vargas: clearable(z.boolean()),
+      varga_set: clearable(packChoice),
+      varga_rules: clearable(packChoice),
+      ashtakavarga: clearable(z.boolean()),
+      ashtakavarga_table: clearable(packChoice),
+      rule_held: clearable(z.boolean()),
+      rule_set: clearable(packChoice),
     })
     .optional(),
   /** The Feng Shui provider (SPEC §12.14, MM.7). */
@@ -346,6 +358,14 @@ export const ChartSettings = z.strictObject({
     year_length: packChoice.nullable(),
     day_begins: z.enum(['sunrise', 'midnight']).nullable(),
     school: packChoice.nullable(),
+    /** The blocks: present only when the person set them (no default, SPEC §12.13), like `western.lots`. */
+    vargas: z.boolean().optional(),
+    varga_set: packChoice.optional(),
+    varga_rules: packChoice.optional(),
+    ashtakavarga: z.boolean().optional(),
+    ashtakavarga_table: packChoice.optional(),
+    rule_held: z.boolean().optional(),
+    rule_set: packChoice.optional(),
   }),
   feng_shui: z.strictObject({
     enabled: z.boolean(),

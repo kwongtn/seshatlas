@@ -109,6 +109,14 @@ export interface ProviderOptions {
   dasha_system?: string | undefined;
   dasha_levels?: number | undefined;
   year_length?: string | undefined;
+  /** vedic blocks (SPEC §12.13, MM.5b and MM.5d): each is off unless true, and a key the person has not set is not passed. `varga_set` and `varga_rules` are ids of the pack's `vargas.yaml`, `ashtakavarga_table` of its `ashtakavarga.yaml` and `rule_set` of its `rules.yaml`; each counts only while its block is on. */
+  vargas?: boolean | undefined;
+  varga_set?: string | undefined;
+  varga_rules?: string | undefined;
+  ashtakavarga?: boolean | undefined;
+  ashtakavarga_table?: string | undefined;
+  rule_held?: boolean | undefined;
+  rule_set?: string | undefined;
   /** kp (SPEC §12.17): the sub-sub lord (the fourth lord) of each point; `true` (default) or `false`, which leaves it null. `node` (above) and `school` are those above; the ayanamsa and the house system are fixed. */
   sub_sub?: boolean | undefined;
   /** hebrew: `none` (default) or the pack's convention `quinaries`: one of the 72 names for the Sun's longitude at the birth instant. */

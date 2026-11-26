@@ -61,13 +61,14 @@ const SCHEMA: Record<VedicBlockFile, string> = {
 };
 const MAX_CITE = 80;
 const MAX_RANGES = 60;
-const keyOf = (v: unknown): v is string => typeof v === 'string' && KEY.test(v);
-const intIn = (v: unknown, lo: number, hi: number): v is number =>
+/** A plain id (the pack's own key pattern). */
+export const keyOf = (v: unknown): v is string => typeof v === 'string' && KEY.test(v);
+export const intIn = (v: unknown, lo: number, hi: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
-const onlyKeys = (o: Record<string, unknown>, allowed: readonly string[]) =>
+export const onlyKeys = (o: Record<string, unknown>, allowed: readonly string[]) =>
   Object.keys(o).every((k) => allowed.includes(k));
 /** A Latin spelling: one plain line (as `chart-data-vedic.ts`). */
-const latinOf = (v: unknown): v is string =>
+export const latinOf = (v: unknown): v is string =>
   typeof v === 'string' && v.length > 0 && v.length <= 60 && /^[A-Za-z][A-Za-z '-]*$/.test(v);
 /** A citation the render prints: one line, no character that could break a Markdown table cell or open a tag. */
 const citeOf = (v: unknown): v is string =>
