@@ -50,6 +50,7 @@ describe('the switch has no chart id', () => {
           feng_shui: { enabled: true },
           numerology: { enabled: true },
           gematria: { enabled: true },
+          kp: { enabled: true },
         }),
       ),
     ).toEqual([...CHART_PROVIDER_IDS]);
@@ -133,6 +134,7 @@ describe('the Western timing settings group', () => {
       'feng_shui',
       'numerology',
       'gematria',
+      'kp',
     ]);
     expect(explicitChartKeys({ western_timing: { enabled: null, solar_arc: null } })).toEqual([]);
     expect(

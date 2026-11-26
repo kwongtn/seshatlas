@@ -47,9 +47,9 @@ describe('enabledChartIds with the Feng Shui group', () => {
       mesoamerican: { enabled: true },
     });
     expect(all).toEqual(
-      CHART_PROVIDER_IDS.filter((id) => id !== 'numerology' && id !== 'gematria'),
+      CHART_PROVIDER_IDS.filter((id) => id !== 'numerology' && id !== 'gematria' && id !== 'kp'),
     );
-    expect(CHART_PROVIDER_IDS.slice(-3)).toEqual(['feng-shui', 'numerology', 'gematria']);
+    expect(CHART_PROVIDER_IDS.slice(-4)).toEqual(['feng-shui', 'numerology', 'gematria', 'kp']);
     expect(all.indexOf('feng-shui')).toBeGreaterThan(all.indexOf('vedic'));
   });
 });
@@ -122,7 +122,7 @@ describe('the Feng Shui settings group', () => {
     expect(ok({ gender_other_as: 'male' })).toBe(false); // that setting is the ziwei group's, read by this provider too
   });
   it('is listed by explicitChartKeys from the one constant list of groups, after Vedic, and only for a key the person set', () => {
-    expect(CHART_SETTING_GROUPS.slice(-3)).toEqual(['feng_shui', 'numerology', 'gematria']);
+    expect(CHART_SETTING_GROUPS.slice(-4)).toEqual(['feng_shui', 'numerology', 'gematria', 'kp']);
     expect(
       explicitChartKeys({
         feng_shui: { enabled: null, year_boundary: null, target: null, school: null },

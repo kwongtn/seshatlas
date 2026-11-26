@@ -41,6 +41,7 @@ export const CHART_PROVIDER_IDS = [
   'feng-shui',
   'numerology',
   'gematria',
+  'kp',
 ] as const;
 export type ChartProviderId = (typeof CHART_PROVIDER_IDS)[number];
 /** The three systems that are always on and have no switch; every later id is shown only while its switch is on (MM.3a). */
@@ -62,6 +63,7 @@ const SWITCH_GROUP = {
   'feng-shui': 'feng_shui',
   numerology: 'numerology',
   gematria: 'gematria',
+  kp: 'kp',
 } as const satisfies Record<Exclude<ChartProviderId, BuiltinChartId>, ChartSettingGroup>;
 type SwitchGroup = (typeof SWITCH_GROUP)[keyof typeof SWITCH_GROUP];
 

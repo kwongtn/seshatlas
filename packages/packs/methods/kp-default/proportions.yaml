@@ -1,0 +1,20 @@
+# proportions.yaml: the nine lords in ring order with the years whose proportions divide a whole into parts. The lord of nakshatra n (1 to 27) is the lord at
+# position (first_star_lord + n - 1) modulo the length of the ring. The nine parts of a nakshatra (the sub parts) and the nine parts of a sub part (the sub-sub parts)
+# start with the lord of the whole they divide and follow the ring, each part having the share years / total_years of the whole. Hand-written.
+schema: seshatlas/kp-proportions/v1
+tables:
+  default:
+    name: { en: "The nine lords and the proportions of their years" }
+    source: "The order Ketu, Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury and the years 7, 20, 6, 10, 7, 18, 16, 19, 17 (120 in all): Brihat Parashara Hora Shastra chapter 46 verses 12 to 15 and four open-source calculators that agree (mm-5a-status.md 3.3). Ashvini belongs to the first lord. The same proportions divide a nakshatra into its sub parts and a sub part into its sub-sub parts: derived and checked here (mm-5c-status.md 3.1), no KP text was read."
+    total_years: 120
+    first_star_lord: 0
+    lords:
+      - { id: ketu, years: 7 }
+      - { id: venus, years: 20 }
+      - { id: sun, years: 6 }
+      - { id: moon, years: 10 }
+      - { id: mars, years: 7 }
+      - { id: rahu, years: 18 }
+      - { id: jupiter, years: 16 }
+      - { id: saturn, years: 19 }
+      - { id: mercury, years: 17 }

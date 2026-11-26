@@ -1,12 +1,16 @@
 // Chart-data packs for the KP provider (SPEC §12.8, §12.17, MM.5c): the draft pack of the status file (embedded) through the
 // parser, every check of status 6.8 (the 249 rows re-derived from the pack's own ring, field for field, plus a list worked by
-// hand so that the derivation is not code checked against itself), the hostile-input refusals through the parser, and the pack
-// folder held equal to the embedded text when `MM5C_HOLD` names it. A table that is wrong but valid cannot be caught by a
-// parser, which is why the counts and the derived rows below are pinned.
+// hand so that the derivation is not code checked against itself), the hostile-input refusals through the parser, and the real pack
+// folder held equal to the embedded text and installed through the user-pack path. A table that is wrong but valid cannot be
+// caught by a parser, which is why the counts and the derived rows below are pinned.
 import { readFileSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { activeMethodPack, BUILTIN_PACK_ID, defaultMethodPack } from '../methods/pack-choice.js';
+import { readPackDir } from '../node.js';
+import { BUILTIN_ADAPTERS } from '../packs/context.js';
+import { parsePack } from '../packs/pack.js';
 import {
   hasKpData,
   type KpChartData,
@@ -14,7 +18,7 @@ import {
   kpDataIssues,
   parseKpData,
 } from './chart-data-kp.js';
-import { REPO } from './chart-data-test-util.js';
+import { BUILTIN, loadChartPack } from './chart-data-test-util.js';
 import { deriveKpRows } from './kp-kernel.js';
 import { KP_YAML, kpFiles } from './kp-test-util.js';
 import { vedicFiles } from './vedic-test-util.js';
@@ -378,33 +382,73 @@ describe('every note of the draft is a note: at most 600 characters', () => {
   });
 });
 
-const HOLD = process.env.MM5C_HOLD;
-describe.skipIf(!HOLD)(
-  'the pack folder of MM5C_HOLD equals the embedded draft (the same documents, and parses the same)',
-  () => {
-    const dir = () => (isAbsolute(HOLD ?? '') ? (HOLD as string) : join(REPO, HOLD as string));
-    const folder = (name: string) => join(dir(), 'packages/packs/methods/kp-default', name);
-    it('holds the six files with the content of status section 6 (comments and header lines aside), and an ATTRIBUTION.md', () => {
-      for (const name of Object.keys(KP_YAML))
-        expect(parse(readFileSync(folder(`${name}.yaml`), 'utf8')), name).toEqual(
-          parse(KP_YAML[name] as string),
-        );
-      expect(readFileSync(folder('ATTRIBUTION.md'), 'utf8').length).toBeGreaterThan(200);
-    });
-    it('parses to the same tables, orders and numbers as the draft', () => {
-      const files = Object.fromEntries(
-        ['schools', 'signs', 'nakshatras', 'proportions', 'table'].map((n) => [
-          `./${n}.yaml`,
-          parse(readFileSync(folder(`${n}.yaml`), 'utf8')) as Record<string, unknown>,
-        ]),
+describe('the real folder packages/packs/methods/kp-default equals the embedded draft (the same documents; comments and header lines aside)', () => {
+  const folder = (name: string) => join(BUILTIN('kp-default'), name);
+  it('is the adapter `kp`, with the id `kp-default` for its built-in, and another pack of the adapter is not the default', () => {
+    expect(BUILTIN_ADAPTERS).toContain('kp');
+    expect(BUILTIN_PACK_ID.kp).toBe('kp-default');
+    const pack = { id: 'kp-default', adapter: 'kp', enabled: true, version: '1.0.0' };
+    const mine = { id: 'my-kp', adapter: 'kp', enabled: true, version: '1.0.0' };
+    expect(defaultMethodPack([mine, pack], 'kp')).toBe(pack);
+    expect(activeMethodPack([mine, pack], 'kp', { kp: 'my-kp' })).toBe(mine);
+  });
+  it('holds the six files with the content of status section 6, and an ATTRIBUTION.md', () => {
+    for (const name of Object.keys(KP_YAML))
+      expect(parse(readFileSync(folder(`${name}.yaml`), 'utf8')), name).toEqual(
+        parse(KP_YAML[name] as string),
       );
-      const real = parseKpData(files);
-      expect(real.problems).toEqual([]);
-      expect(real.warnings).toEqual([]);
-      expect(real.data).toEqual(data);
-    });
-  },
-);
+    expect(readFileSync(folder('ATTRIBUTION.md'), 'utf8').length).toBeGreaterThan(200);
+  });
+  it('loads through the user-pack path with no error and no warning, and parses to the same tables, orders and numbers', async () => {
+    const r = await loadChartPack(BUILTIN('kp-default'));
+    expect(r.warnings).toEqual([]);
+    expect(r.ref).toBe('kp-default@1.0.0');
+    expect(hasKpData(r.data)).toBe(true);
+    const real = parseKpData(r.data);
+    expect(real.problems).toEqual([]);
+    expect(real.warnings).toEqual([]);
+    expect(real.data).toEqual(data);
+  });
+  it('is installed with no error and no warning as it is', async () => {
+    const r = parsePack(await readPackDir(BUILTIN('kp-default')));
+    expect(r.ok).toBe(true);
+    expect(r.warnings).toEqual([]);
+  });
+});
+
+describe('a bad pack is refused when it is installed (SCHEMA), through the pack loader', () => {
+  const edit = async (name: string, from: string, to: string) => {
+    const files = new Map(await readPackDir(BUILTIN('kp-default')));
+    const key = [...files.keys()].find((k) => k.endsWith(name)) ?? '';
+    const text = new TextDecoder().decode(files.get(key));
+    expect(text, `${name} holds ${from}`).toContain(from);
+    files.set(key, new TextEncoder().encode(text.replace(from, to)));
+    return parsePack(files);
+  };
+  it('a ring whose years do not total, a table that is not the circle, a row that does not start where the one before ends, a school that names a missing table', async () => {
+    for (const [name, from, to, message] of [
+      ['proportions.yaml', 'total_years: 120', 'total_years: 119', 'must total `total_years`'],
+      ['table.yaml', 'total: 1296000', 'total: 1296001', '`total` 1296000'],
+      [
+        'table.yaml',
+        'from: 2800, to: 10800',
+        'from: 2801, to: 10800',
+        'row 2 does not start where',
+      ],
+      ['schools.yaml', 'table: default', 'table: nowhere', 'does not define'],
+    ] as const) {
+      const r = await edit(name, from, to);
+      expect(r.ok, name).toBe(false);
+      if (!r.ok) {
+        expect(
+          r.errors.map((e) => e.code),
+          name,
+        ).toContain('SCHEMA');
+        expect(r.errors.map((e) => e.message).join(' | '), name).toContain(message);
+      }
+    }
+  });
+});
 
 describe('hostile and invalid packs are refused with a reason', () => {
   it('a reserved key anywhere', () => {

@@ -8,6 +8,7 @@ import { fengShuiDataIssues } from '../providers/chart-data-feng-shui.js';
 import { gematriaDataIssues } from '../providers/chart-data-gematria.js';
 import { hebrewDataIssues } from '../providers/chart-data-hebrew.js';
 import { humanDesignDataIssues } from '../providers/chart-data-human-design.js';
+import { kpDataIssues } from '../providers/chart-data-kp.js';
 import { mesoamericanDataIssues } from '../providers/chart-data-mesoamerican.js';
 import { numerologyDataIssues } from '../providers/chart-data-numerology.js';
 import { vedicDataIssues } from '../providers/chart-data-vedic.js';
@@ -43,6 +44,7 @@ const CHART_DATA_ISSUES: Readonly<
   'feng-shui': fengShuiDataIssues,
   numerology: numerologyDataIssues,
   gematria: gematriaDataIssues,
+  kp: kpDataIssues,
 };
 
 export function checkPrompts(run: Run, doc: Doc<PromptsManifest>, base: string): LoadedPrompts {
@@ -182,7 +184,7 @@ export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): L
     for (const p of rectifyDataIssues(loaded.data).problems)
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
   }
-  // ziwei / bazi / mesoamerican / hebrew / human-design / vedic / feng-shui / numerology / gematria chart-data packs (ADR-0052, MM.3a, MM.3b, MM.6, MM.5a, MM.7, MM.3c): invalid tables are refused; star names the lists do not know are only warned about.
+  // ziwei / bazi / mesoamerican / hebrew / human-design / vedic / feng-shui / numerology / gematria / kp chart-data packs (ADR-0052, MM.3a, MM.3b, MM.6, MM.5a, MM.7, MM.3c, MM.5c): invalid tables are refused; star names the lists do not know are only warned about.
   const chartIssues = Object.hasOwn(CHART_DATA_ISSUES, method.adapter)
     ? CHART_DATA_ISSUES[method.adapter]
     : undefined;

@@ -6,17 +6,17 @@ import { P2_LANGUAGES } from '../guides/p2-words.js';
 import { stripPhones } from '../redaction/patterns.js';
 import { createRedactor } from '../redaction/redactor.js';
 import { type EphemerisBackend, setEphemerisBackend } from './ephemeris.js';
-import { KP, type KpOptions, type KpPayload, kpFacts } from './kp.js';
+import { KP, type KpPayload, kpFacts } from './kp.js';
 import { KP_VARIABLE_KEYS, kpVariables, renderKpBody } from './kp-render.js';
 import { birthOf, CUSPS, kpFiles, POLAR, probeBackend, probeInput, SKY } from './kp-test-util.js';
-import { providerFooter } from './types.js';
+import { type ProviderOptions, providerFooter } from './types.js';
 
 afterEach(() => setEphemerisBackend(null));
 const LOCALES = ['en', 'zh-CN', 'zh-TW'] as const;
 const FOOTER = 'Computed by kp v1. This is a calculation, not an interpretation.';
 const files = kpFiles();
 function make(
-  extra: KpOptions = {},
+  extra: ProviderOptions = {},
   input = probeInput(),
   backend: EphemerisBackend = probeBackend(),
 ): KpPayload {

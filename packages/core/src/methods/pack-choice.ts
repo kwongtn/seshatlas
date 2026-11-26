@@ -46,6 +46,7 @@ export const BUILTIN_PACK_ID: Readonly<Record<string, string>> = {
   'feng-shui': 'feng-shui-default',
   numerology: 'numerology-default',
   gematria: 'gematria-default',
+  kp: 'kp-default',
   rectification: 'rectification-default',
 };
 

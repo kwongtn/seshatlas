@@ -1,0 +1,19 @@
+# Hand-maintained pack data (not generated). Names and numbers only: the arithmetic (the sidereal longitude, the lookup in the 249-part table, the sub-sub division) is code; meanings are not stored.
+# Format: docs/CHART-DATA-PACKS.md. To change a table or a row, make a copy under another id in your own method pack.
+schema: seshatlas/method/v1
+id: kp-default
+version: 1.0.0
+name: { en: "KP (Krishnamurti Paddhati): the 249-part table of sign, star, sub and sub-sub lords" }
+description: { en: "The zodiac cut into 249 parts by the proportions of the Vimshottari years (each of the 27 nakshatras into nine sub parts, each sign boundary that falls inside a part cutting it in two), the nine lords with their years, the sign lords and the 27 nakshatra names, written out as data. Names and numbers only; nothing is interpreted." }
+publisher: builtin
+license:
+  spdx: "CC0-1.0"
+  note: "Names, numbers and arithmetic only. The table is derived from the Vimshottari proportions and re-derived row by row by a test; no table, text or code of any book or program is copied. See ATTRIBUTION.md."
+adapter: kp
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./signs.yaml
+  - ./nakshatras.yaml
+  - ./proportions.yaml
+  - ./table.yaml

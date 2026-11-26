@@ -1,0 +1,20 @@
+# signs.yaml: the twelve signs in order from 0 degrees sidereal, each with its lord (the first level of a KP lookup).
+# The lord is the classical one; nothing else about a sign is stored here. Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/kp-signs/v1
+tables:
+  default:
+    name: { en: "The twelve signs and their lords" }
+    source: "The order and the twelve names (Mesha to Meena) in two English editions of Brihat Parashara Hora Shastra, read 2026-11-26. The lords are the classical lordships, Mars for Mesha and Vrischika, Venus for Vrishabha and Tula, Mercury for Mithuna and Kanya, the Moon for Karka, the Sun for Simha, Jupiter for Dhanu and Meena, Saturn for Makara and Kumbha, on which every table read agrees (mm-5a-status.md 3.2). Facts only; no sentence of any edition is copied."
+    signs:
+      - { id: mesha, latin: Mesha, lord: mars }
+      - { id: vrishabha, latin: Vrishabha, lord: venus }
+      - { id: mithuna, latin: Mithuna, lord: mercury }
+      - { id: karka, latin: Karka, lord: moon }
+      - { id: simha, latin: Simha, lord: sun }
+      - { id: kanya, latin: Kanya, lord: mercury }
+      - { id: tula, latin: Tula, lord: venus }
+      - { id: vrischika, latin: Vrischika, lord: mars }
+      - { id: dhanu, latin: Dhanu, lord: jupiter }
+      - { id: makara, latin: Makara, lord: saturn }
+      - { id: kumbha, latin: Kumbha, lord: saturn }
+      - { id: meena, latin: Meena, lord: jupiter }

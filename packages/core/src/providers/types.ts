@@ -62,7 +62,7 @@ export interface ProviderOptions {
   house_system?: HouseSystem | undefined;
   zodiac?: 'tropical' | 'sidereal' | undefined;
   ayanamsa?: Ayanamsa | undefined;
-  /** western-astrology, human-design and vedic (SPEC §12.12, §12.13): the true node (default) or the mean node. */
+  /** western-astrology, human-design, vedic and kp (SPEC §12.12, §12.13, §12.17): the true node (default) or the mean node. */
   node?: 'true' | 'mean' | undefined;
   lilith?: 'none' | 'mean' | 'true' | undefined;
   /** Body ids from the pack's bodies.yaml that are hidden by default (chiron, ceres, pallas, juno, vesta). */
@@ -84,9 +84,9 @@ export interface ProviderOptions {
   star_set?: string | undefined;
   /** The data files of the active method pack (`LoadedMethod.data`: aspects, orbs, bodies); missing = the built-in data. */
   chart_data?: Readonly<Record<string, unknown>> | undefined;
-  /** ziwei, bazi, mesoamerican, hebrew, human-design, vedic (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
+  /** ziwei, bazi, mesoamerican, hebrew, human-design, vedic, kp (ADR-0052): `id@version` of the method pack whose files are in `chart_data`; recorded in the payload and the cache key. */
   chart_pack?: string | undefined;
-  /** ziwei, bazi, mesoamerican, hebrew, human-design, vedic: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
+  /** ziwei, bazi, mesoamerican, hebrew, human-design, vedic, kp: a school id of the chart-data pack (default: the pack's `default`). A value passed in these options beats the school's. */
   school?: string | undefined;
   /** bazi: 起运 by 3 days = 1 year (to the 时辰, default) or to the minute. */
   yun_method?: 'three_days' | 'minute' | undefined;
@@ -109,6 +109,8 @@ export interface ProviderOptions {
   dasha_system?: string | undefined;
   dasha_levels?: number | undefined;
   year_length?: string | undefined;
+  /** kp (SPEC §12.17): the sub-sub lord (the fourth lord) of each point; `true` (default) or `false`, which leaves it null. `node` (above) and `school` are those above; the ayanamsa and the house system are fixed. */
+  sub_sub?: boolean | undefined;
   /** hebrew: `none` (default) or the pack's convention `quinaries`: one of the 72 names for the Sun's longitude at the birth instant. */
   angel_dating?: 'none' | 'quinaries' | undefined;
   /** feng-shui (SPEC §12.14): the Kua year turns at the instant of `lichun` (default) or at the `lunar_new_year`; the school's convention gives way to a value set here. `target` (below) is the year or date of the annual stars. */

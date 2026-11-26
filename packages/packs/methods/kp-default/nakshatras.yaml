@@ -1,0 +1,36 @@
+# nakshatras.yaml: the 27 nakshatras of equal width (13 degrees 20 minutes) from 0 degrees sidereal Aries; the same list as vedic-default.
+# Only the names are stored: the lord of a nakshatra follows from proportions.yaml, and its position from table.yaml. Hand-written.
+schema: seshatlas/kp-nakshatras/v1
+tables:
+  default:
+    name: { en: "27 nakshatras" }
+    source: "The 27 names in order from Ashvini to Revati, each 13 degrees 20 minutes from 0 degrees sidereal Aries: two English editions of Brihat Parashara Hora Shastra and Sewell and Dikshit, The Indian Calendar (1896, public domain), read 2026-11-26; the same list as the vedic-default pack (mm-5a-status.md 3.2). The spellings are the common Latin letters; the editions spell the same names differently."
+    count: 27
+    nakshatras:
+      - { id: ashvini, latin: Ashvini }
+      - { id: bharani, latin: Bharani }
+      - { id: krittika, latin: Krittika }
+      - { id: rohini, latin: Rohini }
+      - { id: mrigashira, latin: Mrigashira }
+      - { id: ardra, latin: Ardra }
+      - { id: punarvasu, latin: Punarvasu }
+      - { id: pushya, latin: Pushya }
+      - { id: ashlesha, latin: Ashlesha }
+      - { id: magha, latin: Magha }
+      - { id: purva-phalguni, latin: Purva Phalguni }
+      - { id: uttara-phalguni, latin: Uttara Phalguni }
+      - { id: hasta, latin: Hasta }
+      - { id: chitra, latin: Chitra }
+      - { id: swati, latin: Swati }
+      - { id: vishakha, latin: Vishakha }
+      - { id: anuradha, latin: Anuradha }
+      - { id: jyeshtha, latin: Jyeshtha }
+      - { id: mula, latin: Mula }
+      - { id: purva-ashadha, latin: Purva Ashadha }
+      - { id: uttara-ashadha, latin: Uttara Ashadha }
+      - { id: shravana, latin: Shravana }
+      - { id: dhanishta, latin: Dhanishta }
+      - { id: shatabhisha, latin: Shatabhisha }
+      - { id: purva-bhadrapada, latin: Purva Bhadrapada }
+      - { id: uttara-bhadrapada, latin: Uttara Bhadrapada }
+      - { id: revati, latin: Revati }

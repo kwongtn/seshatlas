@@ -44,7 +44,7 @@ describe('enabledChartIds with the Human Design group', () => {
     });
     expect(all).toEqual(
       CHART_PROVIDER_IDS.filter(
-        (id) => !['vedic', 'feng-shui', 'numerology', 'gematria'].includes(id),
+        (id) => !['vedic', 'feng-shui', 'numerology', 'gematria', 'kp'].includes(id),
       ),
     );
     expect(CHART_PROVIDER_IDS.indexOf('human-design')).toBeLessThan(

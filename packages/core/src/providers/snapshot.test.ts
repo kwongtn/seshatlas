@@ -110,6 +110,7 @@ describe('registry', () => {
       'feng-shui',
       'numerology',
       'gematria',
+      'kp',
       'western-timing',
     ]);
   });

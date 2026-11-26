@@ -141,6 +141,8 @@ export const CHART_NEEDS: Record<
   numerology: { time: 'date', gender: false, place: 'none', spelling: 'optional' },
   // Reads the Hebrew spelling only: no birth, gender or place (SPEC §12.16).
   gematria: { time: 'none', gender: false, place: 'none', spelling: 'required' },
+  // The Moon and the cusps depend on the time of day: a date-only birth is `BIRTH_TIME_UNKNOWN`. No gender. The place is optional: without one the nine bodies still have their lords and the cusps are unavailable (SPEC §12.17).
+  kp: { time: 'time', gender: false, place: 'optional' },
 };
 
 /**

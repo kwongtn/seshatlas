@@ -48,9 +48,6 @@ export type KpBody = (typeof KP_BODIES)[number];
 const AYANAMSA = 'krishnamurti';
 const HOUSE_SYSTEM = 'placidus';
 
-/** The options of the chart: `sub_sub` is the one `ProviderOptions` does not hold yet; the rest are those of the other providers. */
-export type KpOptions = ProviderOptions & { sub_sub?: boolean | undefined };
-
 /** Why a part is not there (the payload's own words, not error codes). */
 export type KpMissing = 'location_required' | 'place_withheld';
 export type KpUnavailable = { status: 'unavailable'; reason: KpMissing };
@@ -168,7 +165,7 @@ export interface KpResolved {
  * The options a call resolves to: `node` (`true`), `sub_sub` (on) and the school (the pack's default). A value the code does not
  * hold is `OPTION_INVALID` with a fixed sentence that echoes nothing; a school the pack lacks is `SCHOOL_UNKNOWN`.
  */
-export function resolveKpOptions(data: KpChartData, opts: KpOptions): KpResolved {
+export function resolveKpOptions(data: KpChartData, opts: ProviderOptions): KpResolved {
   const { node, sub_sub: subSub } = opts;
   if (node !== undefined && !(KP_NODES as readonly unknown[]).includes(node))
     throw new ChartError('OPTION_INVALID', 'node is not one of the values this chart accepts.');
@@ -212,7 +209,7 @@ function body(backend: EphemerisBackend, b: BackendBody, jd: number) {
 }
 
 /** The provider's payload. Throws ChartError when the chart is not computable (never a guess). */
-export function kpFacts(input: ProviderInput, opts: KpOptions = {}): KpPayload {
+export function kpFacts(input: ProviderInput, opts: ProviderOptions = {}): KpPayload {
   const { birth, approximate_time } = requireBirth(input);
   const birthMs = epochMs(birth.datetime);
   if (birthMs < WESTERN_SPAN_MS.from || birthMs >= WESTERN_SPAN_MS.to)
@@ -315,7 +312,7 @@ export function kpFacts(input: ProviderInput, opts: KpOptions = {}): KpPayload {
  * the pack is unusable), the pack, the place (the cusps read it) and whether it may leave (only when it may not, so no key of
  * another chart changes), and the ephemeris backend with its data. Never throws.
  */
-export function kpKeyParts(input: ProviderInput, opts: KpOptions): unknown[] {
+export function kpKeyParts(input: ProviderInput, opts: ProviderOptions): unknown[] {
   const d = load(opts.chart_data);
   let resolved: KpResolved | null = null;
   if (d) {

@@ -145,6 +145,21 @@ export {
   parseHumanDesignData,
 } from './chart-data-human-design.js';
 export {
+  hasKpData,
+  type KpChartData,
+  type KpLord,
+  type KpNakshatras,
+  type KpNamed,
+  type KpPart,
+  type KpProportions,
+  type KpSchool,
+  type KpSign,
+  type KpSigns,
+  type KpTable,
+  kpDataIssues,
+  parseKpData,
+} from './chart-data-kp.js';
+export {
   type AztecRow as MesoamericanAztecRow,
   type BearerRow as MesoamericanBearerRow,
   CORRELATION_MAX as MESOAMERICAN_CORRELATION_MAX,
@@ -373,6 +388,43 @@ export {
   renderHumanDesignBody,
 } from './human-design-render.js';
 export {
+  KP,
+  KP_BODIES,
+  KP_NODES,
+  type KpBody,
+  type KpCuspRow,
+  type KpCusps,
+  type KpLabels,
+  type KpMissing,
+  type KpPayload,
+  type KpPlanetRow,
+  type KpPoint,
+  type KpResolved,
+  type KpUnavailable,
+  kpData,
+  kpFacts,
+  kpKeyParts,
+  resolveKpOptions,
+} from './kp.js';
+export {
+  deriveKpRows,
+  KP_CIRCLE_ARCSEC,
+  KP_NAKSHATRA_ARCSEC,
+  KP_NAKSHATRA_COUNT,
+  KP_SIGN_ARCSEC,
+  KP_SIGN_COUNT,
+  type KpCell,
+  kpLookup,
+  kpTicks,
+} from './kp-kernel.js';
+export {
+  KP_VARIABLE_KEYS,
+  type KpVariableKey,
+  type KpVariables,
+  kpVariables,
+  renderKpBody,
+} from './kp-render.js';
+export {
   type LunarMonthKey,
   type LunarPayload,
   lunarFacts,
@@ -453,6 +505,7 @@ export {
   getProvider,
   hebrewProvider,
   humanDesignProvider,
+  kpProvider,
   lunarProvider,
   mesoamericanProvider,
   moonProvider,

@@ -21,6 +21,8 @@ import {
   humanDesignKeyParts,
 } from './human-design.js';
 import { renderHumanDesignBody } from './human-design-render.js';
+import { KP, type KpPayload, kpFacts, kpKeyParts } from './kp.js';
+import { renderKpBody } from './kp-render.js';
 import { type LunarPayload, lunarFacts } from './lunar.js';
 import { renderLunarBody } from './lunar-render.js';
 import {
@@ -287,6 +289,21 @@ export const gematriaProvider: ContextProvider<GematriaPayload> = {
     ]),
 };
 
+/** SPEC §12.17: the lords of the nine bodies and, with a place, of the twelve cusps in the KP table of 249 parts (the time of day is needed, no gender; the place is optional and gated). */
+export const kpProvider: ContextProvider<KpPayload> = {
+  ...KP,
+  appliesTo: ['entity'],
+  requires: ['birth'],
+  compute: async (input, opts) => kpFacts(input, opts),
+  render: (payload, locale) => `${renderKpBody(payload, locale)}\n\n${providerFooter(kpProvider)}`,
+  cacheKey: (input, opts) =>
+    JSON.stringify([
+      ...chartKeyHead(kpProvider, input, opts),
+      birthKey(input.birth),
+      ...kpKeyParts(input, opts),
+    ]),
+};
+
 const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   lunar: lunarProvider,
   moon: moonProvider,
@@ -300,6 +317,7 @@ const PROVIDERS: Readonly<Record<string, ContextProvider>> = {
   'feng-shui': fengShuiProvider,
   numerology: numerologyProvider,
   gematria: gematriaProvider,
+  kp: kpProvider,
   'western-timing': westernTimingProvider,
 };
 

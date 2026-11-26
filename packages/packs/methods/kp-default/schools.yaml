@@ -1,0 +1,10 @@
+# schools.yaml: the named schools. Each names the table it uses; a value the person set in Settings wins over the school.
+# The node and the sub-sub switch are options, not schools. Hand-written. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/kp-schools/v1
+default: default
+schools:
+  default:
+    name: { en: "Common" }
+    description: { en: "The 249-part table derived from the Vimshottari proportions; the classical sign lords." }
+    source: "The one table that every source read agrees on, apart from four boundaries of one open file that are wrong by arithmetic (mm-5c-status.md 3.1). No other table was found."
+    table: default

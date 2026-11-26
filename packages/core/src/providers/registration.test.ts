@@ -113,6 +113,31 @@ describe('chartApplicability for Vedic (SPEC 12.13, MM.5a)', () => {
   });
 });
 
+describe('chartApplicability for KP (SPEC 12.17, MM.5c)', () => {
+  it('needs the birth and a time of day, never a gender, and takes the place as optional', () => {
+    expect(CHART_NEEDS.kp).toEqual({ time: 'time', gender: false, place: 'optional' });
+    expect(chartApplicability('kp', { birth: null, gender: null })).toMatchObject({
+      ok: false,
+      code: 'BIRTH_REQUIRED',
+    });
+    for (const t of ['date_only', 'unknown'] as const)
+      expect(chartApplicability('kp', { birth: at(t), gender: null })).toMatchObject({
+        ok: false,
+        code: 'BIRTH_TIME_UNKNOWN',
+      });
+    // an approximate time is computed (and flagged by the provider); no place is needed to say the chart is applicable
+    for (const t of ['exact', 'approximate'] as const)
+      expect(chartApplicability('kp', { birth: at(t), gender: null })).toEqual({ ok: true });
+    expect(chartApplicability('kp', { birth: at('exact'), gender: 'other' })).toEqual({ ok: true });
+    expect(
+      chartApplicability('kp', {
+        birth: { ...at('exact'), location: { name: 'a town' } },
+        gender: null,
+      }),
+    ).toEqual({ ok: true });
+  });
+});
+
 describe('chartApplicability for Feng Shui (SPEC 12.14, MM.7)', () => {
   it('has a row with no time of day, no gender and no place: the check of the three blocks decides', () => {
     expect(CHART_NEEDS['feng-shui']).toEqual({ time: 'none', gender: false, place: 'none' });

@@ -233,6 +233,19 @@ export const ChartSettingsInput = z.strictObject({
       school: clearable(packChoice),
     })
     .optional(),
+  /** The KP provider (SPEC §12.17, MM.5c). The ayanamsa (Krishnamurti) and the house system (Placidus) are fixed and are not keys. */
+  kp: z
+    .strictObject({
+      /** The switch (SPEC §5.13): off until true. While it is off nothing of the system is computed, shown, bundled, exported or sent over MCP. */
+      enabled: clearable(z.boolean()),
+      /** The lunar node of Rahu and Ketu: the true node (the default) or the mean node. */
+      node: clearable(z.enum(['true', 'mean'])),
+      /** The sub-sub lord (the fourth lord) of each point: on by default; off leaves it out. */
+      sub_sub: clearable(z.boolean()),
+      /** A school of the active pack (`default` in the built-in pack, which names the table of 249 parts); null = the pack's default school. Checked against the pack at save. */
+      school: clearable(packChoice),
+    })
+    .optional(),
 });
 export type ChartSettingsInput = z.input<typeof ChartSettingsInput>;
 
@@ -249,6 +262,7 @@ export const CHART_SETTING_GROUPS = [
   'feng_shui',
   'numerology',
   'gematria',
+  'kp',
 ] as const;
 export type ChartSettingGroup = (typeof CHART_SETTING_GROUPS)[number];
 
@@ -351,6 +365,12 @@ export const ChartSettings = z.strictObject({
     enabled: z.boolean(),
     school: packChoice.nullable(),
   }),
+  kp: z.strictObject({
+    enabled: z.boolean(),
+    node: z.enum(['true', 'mean']),
+    sub_sub: z.boolean(),
+    school: packChoice.nullable(),
+  }),
 });
 export type ChartSettings = z.infer<typeof ChartSettings>;
 /** The Western timing group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
@@ -377,6 +397,9 @@ export type NumerologyChartSettingsInput = NonNullable<ChartSettingsInput['numer
 /** The gematria group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
 export type GematriaChartSettings = ChartSettings['gematria'];
 export type GematriaChartSettingsInput = NonNullable<ChartSettingsInput['gematria']>;
+/** The KP group of `ChartSettings` (defaults applied) and of `ChartSettingsInput` (every key optional). */
+export type KpChartSettings = ChartSettings['kp'];
+export type KpChartSettingsInput = NonNullable<ChartSettingsInput['kp']>;
 
 /** The defaults (ADR-0046, ADR-0051, ADR-0052). A school or a preset may decide a key the person did not set. */
 export const DEFAULT_CHART_SETTINGS: ChartSettings = {
@@ -447,6 +470,7 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
     life_path_method: null,
   },
   gematria: { enabled: false, school: null },
+  kp: { enabled: false, node: 'true', sub_sub: true, school: null },
 };
 
 /**
@@ -512,6 +536,7 @@ export function resolveChartSettings(input: ChartSettingsInput | undefined): Cha
     feng_shui: { ...d.feng_shui, ...given(input?.feng_shui) } as ChartSettings['feng_shui'],
     numerology: { ...d.numerology, ...given(input?.numerology) } as ChartSettings['numerology'],
     gematria: { ...d.gematria, ...given(input?.gematria) } as ChartSettings['gematria'],
+    kp: { ...d.kp, ...given(input?.kp) } as ChartSettings['kp'],
   };
 }
 

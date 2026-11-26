@@ -47,8 +47,9 @@ describe('enabledChartIds with the numerology and gematria groups', () => {
     expect(enabledChartIds({ numerology: { enabled: true } })).not.toContain('gematria');
     expect(enabledChartIds({ gematria: { enabled: true } })).not.toContain('numerology');
   });
-  it('lists them last, numerology then gematria, in CHART_PROVIDER_IDS order', () => {
+  it('lists them after Feng Shui, numerology then gematria (KP follows them, MM.5c), in CHART_PROVIDER_IDS order', () => {
     const all = enabledChartIds({
+      kp: { enabled: true },
       gematria: { enabled: true },
       numerology: { enabled: true },
       feng_shui: { enabled: true },
@@ -58,7 +59,7 @@ describe('enabledChartIds with the numerology and gematria groups', () => {
       mesoamerican: { enabled: true },
     });
     expect(all).toEqual([...CHART_PROVIDER_IDS]);
-    expect(CHART_PROVIDER_IDS.slice(-2)).toEqual(['numerology', 'gematria']);
+    expect(CHART_PROVIDER_IDS.slice(-3)).toEqual(['numerology', 'gematria', 'kp']);
   });
 });
 
@@ -139,8 +140,8 @@ describe('the gematria settings group', () => {
 });
 
 describe('the groups are listed by explicitChartKeys from the one constant list, last, and only for a key the person set', () => {
-  it('lists numerology, then gematria, after Feng Shui', () => {
-    expect(CHART_SETTING_GROUPS.slice(-3)).toEqual(['feng_shui', 'numerology', 'gematria']);
+  it('lists numerology, then gematria, after Feng Shui (KP follows them, MM.5c)', () => {
+    expect(CHART_SETTING_GROUPS.slice(-4)).toEqual(['feng_shui', 'numerology', 'gematria', 'kp']);
     expect(
       explicitChartKeys({
         numerology: {

@@ -49,6 +49,7 @@ describe('enabledChartIds with the Hebrew group', () => {
       'feng-shui',
       'numerology',
       'gematria',
+      'kp',
     ]);
     expect(both.indexOf('mesoamerican')).toBeLessThan(both.indexOf('hebrew'));
     // the switch of the other group does not turn it on

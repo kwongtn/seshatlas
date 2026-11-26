@@ -1,15 +1,15 @@
 // The KP provider (SPEC §12.17, MM.5c). The Swiss backend lives in apps/server, so core tests run on a scripted stand-in that gives
 // the probe sky of status 7.3 (1990-01-15 06:30 UT, the Krishnamurti zodiac, `computed, not a published value`); the server phase pins
-// the same chart on Swiss. The provider object itself (`kpProvider`, the cache key head) joins the registry in phase 2; here the same
-// key is built from `chartKeyHead` and `kpKeyParts`. Every fixture that is not hand-worked says so in the name of its test.
+// the same chart on Swiss. Every fixture that is not hand-worked says so in the name of its test.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { JsonObject } from '../domain/common.js';
-import { birthKey, ChartError, chartKeyHead } from './chart.js';
+import { birthKey, ChartError, chartApplicability, chartKeyHead } from './chart.js';
 import { parseKpData } from './chart-data-kp.js';
 import { type EphemerisBackend, setEphemerisBackend } from './ephemeris.js';
-import { KP, type KpOptions, type KpPayload, kpFacts, kpKeyParts, resolveKpOptions } from './kp.js';
+import { KP, type KpPayload, kpFacts, kpKeyParts, resolveKpOptions } from './kp.js';
+import { renderKpBody } from './kp-render.js';
 import {
   AYANAMSA_AT_PROBE,
   birthOf,
@@ -19,7 +19,8 @@ import {
   probeBackend,
   probeInput,
 } from './kp-test-util.js';
-import type { ProviderInput } from './types.js';
+import { kpProvider } from './registry.js';
+import type { ProviderInput, ProviderOptions } from './types.js';
 import { vedicFiles } from './vedic-test-util.js';
 
 afterEach(() => setEphemerisBackend(null));
@@ -29,17 +30,17 @@ beforeAll(() => {
   files = kpFiles();
 });
 const REF = 'kp-default@1.0.0';
-const opts = (extra: KpOptions = {}): KpOptions => ({
+const opts = (extra: ProviderOptions = {}): ProviderOptions => ({
   chart_data: files,
   chart_pack: REF,
   ...extra,
 });
-const probe = (extra: KpOptions = {}, input: ProviderInput = probeInput()) => {
+const probe = (extra: ProviderOptions = {}, input: ProviderInput = probeInput()) => {
   setEphemerisBackend(probeBackend());
   return kpFacts(input, opts(extra));
 };
 const noPlace = () => probeInput(birthOf({ location: undefined }));
-const code = (input: ProviderInput, o: KpOptions = opts()) => {
+const code = (input: ProviderInput, o: ProviderOptions = opts()) => {
   try {
     kpFacts(input, o);
   } catch (e) {
@@ -359,7 +360,7 @@ describe('typed states: the code of ChartError, each exact', () => {
   });
   it('refuses an option the chart does not hold with OPTION_INVALID, in a sentence that echoes nothing', () => {
     setEphemerisBackend(probeBackend());
-    const bad: KpOptions[] = [
+    const bad: ProviderOptions[] = [
       { node: 'bogus' as 'true' },
       { node: 1 as unknown as 'true' },
       { sub_sub: 'yes' as unknown as boolean },
@@ -438,17 +439,46 @@ describe('typed states: the code of ChartError, each exact', () => {
 });
 
 describe('determinism and the cache key', () => {
-  it('is the provider id kp, version 1', () => {
+  it('is a provider for an entity that needs a birth, version 1, with no clock in the payload', async () => {
     expect(KP).toEqual({ id: 'kp', version: '1' });
+    expect(kpProvider).toMatchObject({
+      id: 'kp',
+      version: '1',
+      appliesTo: ['entity'],
+      requires: ['birth'],
+    });
+    setEphemerisBackend(probeBackend());
+    const p = await kpProvider.compute(probeInput(), opts());
+    expect(JSON.stringify(p)).toBe(JSON.stringify(kpFacts(probeInput(), opts())));
+    for (const locale of ['en', 'zh-CN', 'zh-TW']) {
+      const text = kpProvider.render(p as KpPayload, locale);
+      expect(text, locale).toBe(
+        `${renderKpBody(p as KpPayload, locale)}\n\nComputed by kp v1. This is a calculation, not an interpretation.`,
+      );
+      expect(kpProvider.render(p as KpPayload, locale)).toBe(text);
+    }
   });
-  // the key the provider of the registry builds (phase 2): the head, the birth and the parts of this module
-  const key = (o: KpOptions = {}, input: ProviderInput = probeInput()) => {
-    return JSON.stringify([
-      ...chartKeyHead(KP, input, opts(o)),
-      birthKey(input.birth),
-      ...kpKeyParts(input, opts(o)),
-    ]);
-  };
+  it('is applicable from the birth and its time alone, as the registration says (no gender, no place)', () => {
+    expect(chartApplicability('kp', probeInput())).toEqual({ ok: true });
+    expect(chartApplicability('kp', noPlace())).toEqual({ ok: true });
+    expect(
+      chartApplicability('kp', probeInput(birthOf({ time_known: 'date_only' }))),
+    ).toMatchObject({
+      code: 'BIRTH_TIME_UNKNOWN',
+    });
+  });
+  const key = (o: ProviderOptions = {}, input: ProviderInput = probeInput()) =>
+    kpProvider.cacheKey(input, opts(o));
+  it('is the key of the head (id, version, libraries, as-of instant, zone), the birth and the parts of the module', () => {
+    setEphemerisBackend(probeBackend());
+    expect(key()).toBe(
+      JSON.stringify([
+        ...chartKeyHead(KP, probeInput(), opts()),
+        birthKey(probeInput().birth),
+        ...kpKeyParts(probeInput(), opts()),
+      ]),
+    );
+  });
   it('changes with node, sub_sub, the school, the pack, the as-of instant, the place and the backend', () => {
     setEphemerisBackend(probeBackend());
     const base = key();
