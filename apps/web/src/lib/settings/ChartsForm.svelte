@@ -123,6 +123,11 @@
   let vdAv = $state(v0.vedic.ashtakavarga === true);
   let vdAvTable = $state(v0.vedic.ashtakavarga_table ?? '');
   let vdRuleHeld = $state(v0.vedic.rule_held === true);
+  // What the server holds for the three block switches: a save sends a block's keys while its switch is on or was saved on, so a switch turned on,
+  // saved and turned off again in the same form session still sends the clearing nulls (`v0` is read once and never sees the first save).
+  let vdVargasSaved = $state(v0.vedic.vargas === true);
+  let vdAvSaved = $state(v0.vedic.ashtakavarga === true);
+  let vdRuleHeldSaved = $state(v0.vedic.rule_held === true);
   let vdRuleSet = $state(v0.vedic.rule_set ?? '');
   // KP (SPEC §12.17): a switch (off until on) and the options that show only while it is on. The node is one of two fixed values and the
   // sub-sub lord a switch (on by default); the ayanamsa and the house system are fixed and are not options. Only the school comes from the pack in use.
@@ -484,16 +489,16 @@
         day_begins: vdDay || null,
         school: vdSchool || null,
         // A block's keys are sent while its switch is on, or was on when the form opened (null clears them); a block never turned on sends nothing.
-        ...((vdVargas || v0.vedic.vargas === true) && {
+        ...((vdVargas || vdVargasSaved) && {
           vargas: vdVargas || null,
           varga_set: vdVargas ? vdVargaSet || null : null,
           varga_rules: vdVargas ? vdVargaRules || null : null,
         }),
-        ...((vdAv || v0.vedic.ashtakavarga === true) && {
+        ...((vdAv || vdAvSaved) && {
           ashtakavarga: vdAv || null,
           ashtakavarga_table: vdAv ? vdAvTable || null : null,
         }),
-        ...((vdRuleHeld || v0.vedic.rule_held === true) && {
+        ...((vdRuleHeld || vdRuleHeldSaved) && {
           rule_held: vdRuleHeld || null,
           rule_set: vdRuleHeld ? vdRuleSet || null : null,
         }),
@@ -525,6 +530,9 @@
     try {
       await call('PATCH /api/settings/charts', { body });
       glyphSaved = mmGlyph;
+      vdVargasSaved = vdVargas;
+      vdAvSaved = vdAv;
+      vdRuleHeldSaved = vdRuleHeld;
       // The settings document carries the group too: reload it, or a later whole-document save would undo this one.
       await settings.load(true);
       toasts.show(t('charts.set.saved'), { tone: 'success' });

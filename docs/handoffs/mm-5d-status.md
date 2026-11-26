@@ -15,7 +15,7 @@ Scratch scripts and collector notes (not in the repository): `/private/tmp/claud
 | **Licence** (contract 2.3) | **STOPS: owner question 1** (the 64 lists were read in four repositories and an English text of unknown rights; the stance of 5a question 1 is recommended again) |
 | **Wording** (contract 2.3, plan Q21) | **STOPS: owner question 13** (may the tradition's pattern names ever be shown; the default is no) and question 15 (what the block shows for a rule that did not hold) |
 | Round R-5d (E3a and E3b section 12.13, E4 the 12.8 pack-files bullet; E2 and E8 not needed) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy, **not authorised**; E3b (the rule that reads a second instant) can be struck alone |
-| Build | **built 2026-11-26** after the owner authorised the round (the last section; ADR-0130; e2e and Docker not yet run) |
+| Build | **built 2026-11-26** after the owner authorised the round (the last section; ADR-0130) |
 | Owner questions | 21, in section 11, each with a recommended answer |
 | New error code | none (section 8.1); one new payload reason, `not_in_pack`, and one reason that exists in the Western payload and is new to the Vedic one, `ephemeris_not_loaded` |
 | Existing tests changed | **one, by design:** `packages/packs/vedic-pack.test.ts` line 69 pins the pack's data list and its folder as "seven data files and nothing else" and gains the two new names (the same kind of change as the pack-folder count; contract 5.9 point 8 reads "no existing expected value changes", so this is part of owner question 17). No other: with both block options off the payload, the Markdown and the cache key do not change (section 8.3, the hash mechanism of ADR-0121); no data file is warned about for being unread (`filesByName` skips names it does not ask for) |
@@ -543,4 +543,8 @@ Decisions and deviations: `docs/adr/0130-mm5b-5d-vedic-blocks.md`. The two slice
 - The 5d default point table reproduces the three printed PVR charts exactly (BAV and SAV); the totals 48, 49, 39, 54, 56, 52, 39 and 337 hold.
 
 ### Not run or not done
-**The e2e spec and the Docker smoke for the Vedic blocks** (the next step: a `mm-vedic-blocks.spec.ts`, a `docker-vedic-blocks-smoke.mjs` and the Charts-settings counts if they move), Firefox, WebKit, a real phone and a screen reader; the reductions (trikona, ekadhipatya) and the pinda multipliers, D5, D6, D8, D11, any pattern name (by decision); a glossary.
+Firefox, WebKit, a real phone and a screen reader; the reductions (trikona, ekadhipatya) and the pinda multipliers, D5, D6, D8, D11, any pattern name (by decision); a glossary.
+
+### E2E and Docker (done, second pass)
+`e2e/tests/mm-vedic-blocks.spec.ts` (14 tests; with `m61-a11y`, `m61-chart-packs` and `mm-vedic` 98 passed and 8 skipped with `--repeat-each=2`; the skips are the env-gated screenshot walks) and `scripts/docker-vedic-blocks-smoke.mjs` (76 checks: D9 Moon Tula and Ascendant Mithuna, the point totals 48, 49, 39, 54, 56, 52, 39 and 49 for the Ascendant, the seven added summing to 337, the Mars line, and clearing back to byte-identical) on `seshatlas:mm5bd`; the eleven regression smokes (vedic, kp, numerology, feng-shui, human-design, hebrew, western-blocks, western-timing, chart-style, guide, mesoamerican) OK. **A real bug was found by the e2e work and fixed:** `ChartsForm.svelte` read `v0` once, so a block turned on, saved, turned off and saved again in the same form session sent nothing and the server kept computing it; the form now tracks what was saved (`vdVargasSaved`, `vdAvSaved`, `vdRuleHeldSaved`) and a unit test pins the clearing nulls.
+

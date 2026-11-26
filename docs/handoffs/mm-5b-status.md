@@ -14,7 +14,7 @@ Scratch files (not in the repository): `.../scratchpad/mm5b-evidence/D1-vargas.m
 | Evidence step (5.6) | done 2026-11-26 |
 | **Licence** (contract 2.3) | **STOPS: owner question 1.** The rules and tables come from the same BPHS editions that 5a's answer covered (and from a Sharma table that was not read), but the varga rules are a new set of tables: asked again, with the 5a answer as precedent |
 | Round R-5b (E3 new bullets in SPEC 12.13, E4 a new bullet in 12.8; E2 not needed) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy, **not authorised**; apply it after R-5a (applied) |
-| Build | **built 2026-11-26** after the owner authorised the round (the last section; ADR-0130; e2e and Docker not yet run) |
+| Build | **built 2026-11-26** after the owner authorised the round (the last section; ADR-0130) |
 | Owner questions | 16, in section 11, each with a recommended answer |
 | New error code | none (section 8.1); **one new part-level reason string, `not_in_pack`** (the active pack has no `vargas.yaml`), the same string that the blocks of 5d use |
 | Existing tests changed | none expected: a chart with the block off is byte-identical (8.7); lists that gain a row by design are in 8.6 |
@@ -512,4 +512,8 @@ Decisions and deviations: `docs/adr/0130-mm5b-5d-vedic-blocks.md`. The two slice
 - The 5d default point table reproduces the three printed PVR charts exactly (BAV and SAV); the totals 48, 49, 39, 54, 56, 52, 39 and 337 hold.
 
 ### Not run or not done
-**The e2e spec and the Docker smoke for the Vedic blocks** (the next step: a `mm-vedic-blocks.spec.ts`, a `docker-vedic-blocks-smoke.mjs` and the Charts-settings counts if they move), Firefox, WebKit, a real phone and a screen reader; the reductions (trikona, ekadhipatya) and the pinda multipliers, D5, D6, D8, D11, any pattern name (by decision); a glossary.
+Firefox, WebKit, a real phone and a screen reader; the reductions (trikona, ekadhipatya) and the pinda multipliers, D5, D6, D8, D11, any pattern name (by decision); a glossary.
+
+### E2E and Docker (done, second pass)
+`e2e/tests/mm-vedic-blocks.spec.ts` (14 tests; with `m61-a11y`, `m61-chart-packs` and `mm-vedic` 98 passed and 8 skipped with `--repeat-each=2`; the skips are the env-gated screenshot walks) and `scripts/docker-vedic-blocks-smoke.mjs` (76 checks: D9 Moon Tula and Ascendant Mithuna, the point totals 48, 49, 39, 54, 56, 52, 39 and 49 for the Ascendant, the seven added summing to 337, the Mars line, and clearing back to byte-identical) on `seshatlas:mm5bd`; the eleven regression smokes (vedic, kp, numerology, feng-shui, human-design, hebrew, western-blocks, western-timing, chart-style, guide, mesoamerican) OK. **A real bug was found by the e2e work and fixed:** `ChartsForm.svelte` read `v0` once, so a block turned on, saved, turned off and saved again in the same form session sent nothing and the server kept computing it; the form now tracks what was saved (`vdVargasSaved`, `vdAvSaved`, `vdRuleHeldSaved`) and a unit test pins the clearing nulls.
+

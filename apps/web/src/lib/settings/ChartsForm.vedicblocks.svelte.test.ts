@@ -288,4 +288,31 @@ describe('the Vedic block switches of the Charts form', () => {
     );
     expect(r.queryByRole('combobox', { name: RULES })).toBeNull();
   });
+
+  it('a block turned on, saved and turned off again in the same form session still sends its clearing nulls (the first save is remembered)', async () => {
+    const api = await world();
+    render(ChartsSection);
+    const user = userEvent.setup({ delay: null });
+    const r = await region();
+    await on(r, user);
+    for (const name of [VARGAS, AV, HELD]) await user.click(r.getByRole('switch', { name }));
+    await user.click(save());
+    await waitFor(() => expect(api.callsTo('PATCH /api/settings/charts')).toHaveLength(1));
+    const first = patched(api).vedic as Record<string, unknown>;
+    expect(first.vargas).toBe(true);
+    expect(first.ashtakavarga).toBe(true);
+    expect(first.rule_held).toBe(true);
+    for (const name of [VARGAS, AV, HELD]) await user.click(r.getByRole('switch', { name }));
+    await user.click(save());
+    await waitFor(() => expect(api.callsTo('PATCH /api/settings/charts')).toHaveLength(2));
+    const second = (
+      api.callsTo('PATCH /api/settings/charts')[1]?.input as { body: ChartSettingsInput }
+    ).body.vedic as Record<string, unknown>;
+    expect(second.vargas).toBeNull();
+    expect(second.ashtakavarga).toBeNull();
+    expect(second.rule_held).toBeNull();
+    expect(second.varga_set).toBeNull();
+    expect(second.ashtakavarga_table).toBeNull();
+    expect(second.rule_set).toBeNull();
+  });
 });
