@@ -268,3 +268,9 @@ The text is `docs/handoffs/mm-spec-proposal.md`. Applied by copying the copy tha
 
 Checks: `validate_spec_blocks.py SPEC.md` (a throw-away venv in the scratchpad): `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean (13 schemas, no schema file touched); the three test files that read SPEC.md: 44 tests pass.
 
+## Rounds R-4a2 and R-4b2 (2026-11-26)
+
+Authorised by the owner, by name, in the answer of 2026-11-26 after the pause ("R-4a2, R-4b2 is good to go"), as drafted in `docs/handoffs/mm-spec-proposal.md`: R-4a2 E3 (SPEC 12.11, the payload bullet: the two names `rulership_set` and `year_length` in the `labels` key the Western payload already has) and R-4b2 E5 (SPEC 12.8, the "Ephemeris" bullet: the server also ships the Swiss fixed-star file `sefstars.txt`, a file in `<data dir>/ephemeris/` replaces it, and its licence and credit). Applied by copying the copy that `docs/handoffs/mm-apply-rounds.py R-4b2` builds from the current SPEC.md, no retyping: SPEC.md 2 lines rewritten in place (4264 lines before and after); README.md and `schemas/` unchanged. R-7 and R-3c (authorised the same day) are still applied only with their builds (Appendix A.10). The header `Revisions` line was NOT changed.
+
+Checks: `validate_spec_blocks.py SPEC.md`: `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean; the three test files that read SPEC.md: 44 tests pass.
+

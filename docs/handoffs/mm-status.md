@@ -43,7 +43,7 @@ Settings, Charts: a group per system (Mesoamerican, Hebrew, Western timing) with
 | Item | State |
 |---|---|
 | R-3a2, R-3b2, R-3a3 (SPEC amendments: the `labels` key of 12.9 and 12.10, the glyph option) | **applied 2026-11-26** on your "Apply all three as drafted" (`spec-edit-log.md`) |
-| R-4a2 (12.11 `labels.rulership_set` and `labels.year_length`) and R-4b2 (one sentence in 12.8: the server ships `sefstars.txt`) | **drafted 2026-11-26, validated on a copy, not authorised**; each is one edit and blocks nothing. The fixed stars E3b and E4b were applied 2026-11-26 |
+| R-4a2 (12.11 `labels.rulership_set` and `labels.year_length`) and R-4b2 (one sentence in 12.8: the server ships `sefstars.txt`) | **applied 2026-11-26** on your "good to go" (`spec-edit-log.md`) |
 | The redactor turns a Long Count `12.19.7.8.10` into `[phone]` under `pseudonymize` + `keep_birth_data` | you said leave it; recorded in ADR-0119 |
 | zh wording | `docs/WORDING-REVIEW.md` lists the Maya, Hebrew, Western block and timing names for a native reader (the two ambiguous drafts were renamed 2026-11-26: 西方小限 and 重合点) |
 | The western pack's `license.note` | extended 2026-11-26 with the lot, pattern and star sources (for your reading) |
@@ -54,7 +54,7 @@ Run once on a quiet machine: `corepack pnpm check` and the full Chromium e2e (th
 
 ## What the owner has to do next
 1. **Done 2026-11-25:** the rounds R-0, R-3a, R-3b, R-4a and R-4b (E3a, E4a) were authorised by name and applied (`spec-edit-log.md`), and MM.0, MM.3a (with glyphs), MM.3b, MM.4b and MM.4a are built.
-2. **Decide when you have time:** the amendment rounds R-4a2 and R-4b2, the zh wording, and the MM.6 questions (`mm-6-status.md` section 11) with round R-6. Each round's authorisation sentence is at the end of that round in `mm-spec-proposal.md`.
+2. **Decide when you have time:** the zh wording (`docs/WORDING-REVIEW.md`), and whether the redactor should stop turning other providers' instants into `[phone]` under `pseudonymize` + `keep_birth_data` (found by MM.6; the Long Count of ADR-0119 is the same class).
 
 ## Apply order
 The rounds chain: **R-0, R-3a, R-3b, R-4a, R-4b** (R-3b and R-4a anchor on lines the earlier round inserts; SPEC sections 12.9, 12.10, 12.11). Each was validated on a copy in that order: every `old` string and anchor unique, `validate_spec_blocks.py` 0 problems, P2 word scan 0 hits.
