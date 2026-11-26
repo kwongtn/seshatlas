@@ -96,6 +96,28 @@
         null
       ]
     },
+    "spellings": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "latin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "A spelling of the name in Latin letters, typed by the person and read by numerology; never the display name."
+        },
+        "hebrew": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[א-ת]+( [א-ת]+)*$",
+          "description": "A spelling of the name in Hebrew letters (the 22 letters and the five final forms) and single spaces; points, accents and direction marks are removed when it is saved."
+        }
+      },
+      "additionalProperties": false
+    },
     "birth": {
       "type": [
         "object",

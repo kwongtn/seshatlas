@@ -280,3 +280,9 @@ Authorised by the owner, by name, in the answer of 2026-11-26 ("Authorise both, 
 
 Checks: `validate_spec_blocks.py SPEC.md`: `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean; the three test files that read SPEC.md and `packages/core/src/domain/parity.test.ts` (entity schema against `Entity`): pass.
 
+## Round R-3c (2026-11-26): numerology and gematria (12.15, 12.16), the entity `spellings` (Appendix A.10) and the name-derived egress rule (10.5)
+
+Authorised by the owner, by name, in the answer of 2026-11-26 ("Authorise both, all recommended": "Rounds R-7 and R-3c of docs/handoffs/mm-spec-proposal.md applied exactly as drafted"; the personal year, month and day of the numerology are entered in a browser panel, nothing stored or sent), as drafted in `docs/handoffs/mm-spec-proposal.md`: E2 (`requires` gains `'spelling'`), E3a and E3b (the two sections), E4a and E4b (the 12.8 pack-files bullets), E5a and E5b (the 5.9 row and Appendix A.10 `spellings`), E6a, E6b and E6c (the 10.5 name-derived rule; **E6a also changes the matching of an existing Hebrew `name` term**, as the drafting said). Applied by copying the copy that `docs/handoffs/mm-apply-rounds.py R-3c` builds from the current SPEC.md, no retyping: SPEC.md 49 lines added and 3 changed (4292 to 4338 lines); README.md unchanged. **`corepack pnpm schemas:sync` was run in the same step** and wrote `schemas/entity.v1.json` (22 lines added: `spellings` with `latin` and `hebrew`; no other schema file changed), as the owner's authorisation names. The header `Revisions` line was NOT changed.
+
+Checks: `validate_spec_blocks.py SPEC.md`: `problems: 0`; P2 word scan of the inserted text: 0 hits; `corepack pnpm schemas:check`: clean; the three test files that read SPEC.md and `packages/core/src/domain/parity.test.ts`: 140 tests pass.
+
