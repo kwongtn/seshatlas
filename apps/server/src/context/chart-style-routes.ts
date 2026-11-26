@@ -9,6 +9,7 @@ import {
   chartLanguageFor,
   getProvider,
   type ProviderInput,
+  type VedicPayload,
   type WesternPayload,
   type ZiweiPayload,
 } from '@seshatlas/core';
@@ -34,6 +35,42 @@ const SAMPLE: ProviderInput = {
 };
 const AS_OF = '2026-11-05';
 
+/**
+ * The Vedic sample is a fixed literal, not a computed chart: the provider needs a chart data pack (`run('vedic', {})` fails without
+ * one) and this route reads no pack and no ephemeris. Only what the square pictures read is there (the signs by name, the grahas by
+ * `rashi`, the Ascendant, the house system); the Ascendant is in Karka so that the signs of the North chart are visibly rotated.
+ */
+const RASHI = [
+  'mesha',
+  'vrishabha',
+  'mithuna',
+  'karka',
+  'simha',
+  'kanya',
+  'tula',
+  'vrischika',
+  'dhanu',
+  'makara',
+  'kumbha',
+  'meena',
+];
+const VEDIC_SAMPLE = {
+  grahas: [
+    ['sun', 'makara', 11.2, false],
+    ['moon', 'vrishabha', 4.7, false],
+    ['mars', 'simha', 23.5, false],
+    ['mercury', 'makara', 2.1, false],
+    ['jupiter', 'karka', 17.9, false],
+    ['venus', 'dhanu', 8.4, false],
+    ['saturn', 'kumbha', 26.3, true],
+    ['rahu', 'meena', 12.8, true],
+    ['ketu', 'kanya', 12.8, true],
+  ].map(([body, rashi, degree, retrograde]) => ({ body, rashi, degree, retrograde, house: null })),
+  lagna: { status: 'ok', rashi: 'karka', degree: 6.4 },
+  options: { house_system: 'whole-sign' },
+  labels: { rashi: Object.fromEntries(RASHI.map((k) => [k, k[0]?.toUpperCase() + k.slice(1)])) },
+} as unknown as VedicPayload;
+
 const samples = new Map<string, Promise<ExportParts>>();
 function sampleParts(language: 'zh-CN' | 'zh-TW' | 'en'): Promise<ExportParts> {
   let hit = samples.get(language);
@@ -49,6 +86,7 @@ function sampleParts(language: 'zh-CN' | 'zh-TW' | 'en'): Promise<ExportParts> {
         language: language === 'en' ? 'zh-CN' : language,
       })) as ZiweiPayload,
       bazi: (await run('bazi', {})) as BaziPayload,
+      vedic: VEDIC_SAMPLE,
     }))();
     hit.catch(() => samples.delete(language));
     samples.set(language, hit);
@@ -68,7 +106,10 @@ export const chartStyleHandlers = {
       throw new AppError('VALIDATION_FAILED', {
         errors: [{ code: 'CHART_STYLE_INVALID', detail: 'This style cannot be read.' }],
       });
-    const kind = query.family === 'bazi' ? 'bazi-pillars' : query.family;
+    // The family's sample picture: 八字 shows the pillars, Vedic the North chart (it shows the kites, the triangles and the Ascendant).
+    const kind = (
+      { western: 'western', ziwei: 'ziwei', bazi: 'bazi-pillars', vedic: 'vedic-north' } as const
+    )[query.family];
     const scene = chartScene(
       { kind, language, options: {}, as_of: AS_OF, style },
       await sampleParts(language),

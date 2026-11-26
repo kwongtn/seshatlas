@@ -179,6 +179,8 @@ async function probe() {
   const copyBody =
     copy.status === 201 ? null : ((await copy.json()) as { errors?: { code: string }[] });
   const written = records().length - r0;
+  // The provider id is not a picture kind, so the schema refuses it, switch or no switch; the two pictures of the system (`vedic-north`
+  // and `vedic-south`) and their refusal while it is off are in vedic-pictures-gate.test.ts.
   const file = await c.post(`/api/entities/${entityId}/charts/export`, {
     chart: 'vedic',
     format: 'svg',
@@ -296,7 +298,7 @@ describe('switching on, then off again', () => {
       parse<{ charts: { provider_id: string }[] }>(p.mcp.text).charts.map((x) => x.provider_id),
     ).toContain('vedic');
     expect(p.copy).toMatchObject({ status: 201, written: 1 });
-    expect(p.file).toBe(422); // there is no picture of it, switch or no switch
+    expect(p.file).toBe(422); // `vedic` is not a picture kind, switch or no switch
     expect(p.mirror).toMatch(/provider_id: ['"]?vedic/);
     expect(stored()).toHaveLength(1); // the entity page wrote the snapshot
   });

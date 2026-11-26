@@ -7,7 +7,8 @@
 // reading (the weekday is never the civil one). Under `day_begins: midnight` the weekday needs no place and so survives. A stored
 // snapshot of the owner's page is computed WITH the place, so the matrix stores one first and no egress may serve it (ADR-0120
 // decision 3). The sites: the bundle's `charts` section, the chart prompt variables, the copy on the entity page, the file export
-// (there is no picture of this chart) and MCP `get_entity_chart`. The redaction trap closes the file.
+// (the provider id `vedic` is not a picture kind: the two pictures, `vedic-north` and `vedic-south`, have their own matrix in
+// vedic-pictures-gate.test.ts) and MCP `get_entity_chart`. The redaction trap closes the file.
 // The probe is the chart of status 7.4 (1990-01-15 12:00 IST at Ayodhya). Every cell below is computed on the Swiss backend and is
 // not a published value.
 import type { BundleRender, EntityChartCopy, EntityCharts, EntityView } from '@seshatlas/core';
@@ -422,7 +423,7 @@ describe.each(['sunrise', 'midnight'] as const)('day_begins: %s', (day) => {
         expect(held).not.toContain(secret);
     });
 
-    it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
+    it('a picture kind named `vedic` is refused by the request schema (the kinds are `vedic-north` and `vedic-south`), nothing written, whatever the profile', async () => {
       await configure(k);
       const r0 = records().length;
       const res = await c.post(`/api/entities/${entityId}/charts/export`, {

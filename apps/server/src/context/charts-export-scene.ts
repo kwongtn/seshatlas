@@ -5,12 +5,15 @@ import type {
   BaziPayload,
   ChartExportKind,
   ChartExportRequest,
+  VedicPayload,
   WesternPayload,
   ZiweiPayload,
 } from '@seshatlas/core';
 import {
   buildBaziPillarsScene,
   buildBaziSkyScene,
+  buildVedicNorthScene,
+  buildVedicSouthScene,
   buildWesternScene,
   buildZiweiScene,
   type ChartStyle,
@@ -19,6 +22,7 @@ import {
   exportStrings,
   type HeaderLine,
   type Scene,
+  vedicBoxesOf,
   WESTERN_LAYERS,
   walkNodes,
   withFooter,
@@ -32,6 +36,7 @@ export interface ExportParts {
   ziwei?: ZiweiPayload | undefined;
   bazi?: BaziPayload | undefined;
   western?: WesternPayload | undefined;
+  vedic?: VedicPayload | undefined;
 }
 
 export interface ExportSceneInput {
@@ -116,6 +121,18 @@ export function chartScene(
     case 'bazi-sky':
       if (!parts.bazi || !parts.western) return null;
       return buildBaziSkyScene(parts.bazi, parts.western, { ...base, strings: S.bazi, language });
+    case 'vedic-north':
+    case 'vedic-south': {
+      if (!parts.vedic) return null;
+      // North is null without the Ascendant (the caller says why); a box is a sign, never the payload's `house`.
+      const north = input.kind === 'vedic-north';
+      const boxes = vedicBoxesOf(parts.vedic)[north ? 'north' : 'south'];
+      if (!boxes) return null;
+      return (north ? buildVedicNorthScene : buildVedicSouthScene)(boxes, {
+        ...base,
+        strings: S.vedic,
+      });
+    }
   }
 }
 
@@ -149,7 +166,9 @@ function headerLines(input: ExportSceneInput, scene: Scene, S: ExportStrings): H
       strong: true,
     },
     { text: [fill(H.asOf, { date: input.as_of }), ...used].join(H.sep) },
-    ...(input.approximate ? [{ text: H.approx }] : []),
+    ...(input.approximate
+      ? [{ text: input.kind.startsWith('vedic') ? H.approxVedic : H.approx }]
+      : []),
     ...(input.born ? [{ text: fill(H.born, { when: input.born }) }] : []),
     ...(input.place ? [{ text: fill(H.place, { place: input.place }) }] : []),
   ];
@@ -167,10 +186,15 @@ export function buildExportScene(input: ExportSceneInput, parts: ExportParts): S
   );
 }
 
-/** The keys that only exist where the birth place is part of the picture (N1, ADR-0056): none may be in a withheld one. */
-const PLACE_KEY = /^western\.(angles?|houses?)(\.|$)|(^|\.)(asc|mc|dsc|ic|vertex)(\.|$)/;
+/**
+ * The keys that only exist where the birth place is part of the picture (N1, ADR-0056): none may be in a withheld one. The whole
+ * North chart is drawn from the Ascendant (its signs rotate with it), so every key of it is the place's; of the South chart only the
+ * Ascendant mark is.
+ */
+const PLACE_KEY =
+  /^western\.(angles?|houses?)(\.|$)|^vedic\.north\.|^vedic\.south\.mark\.asc(\.|$)|(^|\.)(asc|mc|dsc|ic|vertex)(\.|$)/;
 
-/** Fail closed: a Western scene made without the birth place must carry no angle, cusp, house number or Asc/MC mark. */
+/** Fail closed: a scene made without the birth place must carry no angle, cusp, house number, Asc/MC mark or North square. */
 export const sceneCarriesPlace = (scene: Scene): boolean =>
   scene.layers.some((l) => l.name === 'houses' || l.name === 'angles') ||
   [...walkNodes(scene.layers)].some((n) => PLACE_KEY.test(n.key));

@@ -16,6 +16,7 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
+  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } })); // the Vedic pictures (MM.5f) need it on
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -66,12 +67,31 @@ describe('an approximate birth time is said on the picture', () => {
   it('under every header, for every chart, in en, zh-CN and zh-TW', async () => {
     const rough = await person('approximate', 'Rough Time');
     for (const language of ['en', 'zh-CN', 'zh-TW'] as const)
-      for (const chart of ['western', 'ziwei', 'bazi-pillars', 'bazi-sky'])
+      for (const chart of [
+        'western',
+        'ziwei',
+        'bazi-pillars',
+        'bazi-sky',
+        'vedic-north',
+        'vedic-south',
+      ])
         for (const header of ['minimal', 'label', 'full'])
           expect(
             await words(rough.id, chart, header, language),
             `${chart} ${header} ${language}`,
           ).toMatch(SAYS[language]);
+  });
+
+  it('a Vedic file names the Ascendant and the houses, not the double hour (a 紫微 word)', async () => {
+    const rough = await person('approximate', 'Rough Vedic');
+    for (const chart of ['vedic-north', 'vedic-south']) {
+      const en = await words(rough.id, chart, 'minimal', 'en');
+      expect(en).toContain('the Ascendant, the houses and what depends on them may be wrong');
+      expect(en).not.toMatch(/double hour/i);
+      expect(await words(rough.id, chart, 'minimal', 'zh-CN')).not.toContain('时辰');
+    }
+    // The wording of the other pictures is untouched.
+    expect(await words(rough.id, 'western', 'minimal', 'en')).toContain('the double hour');
   });
 
   it('is in the PNG and outlined text too (the characters are in the closed set)', async () => {

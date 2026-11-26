@@ -13,7 +13,7 @@ import {
 import type { AppContext } from '../context.js';
 import { type Installed, refOf } from '../packs/registry.js';
 
-export const STYLE_FAMILIES = ['western', 'ziwei', 'bazi'] as const;
+export const STYLE_FAMILIES = ['western', 'ziwei', 'bazi', 'vedic'] as const;
 export type StyleFamily = (typeof STYLE_FAMILIES)[number];
 /** The built-in pack that is the look pictures have always had; what a missing choice falls back to. */
 export const DEFAULT_STYLE_ID = 'chart-style-default';
@@ -22,6 +22,8 @@ export const FAMILY_OF: Readonly<Record<ChartExportKind, StyleFamily>> = {
   ziwei: 'ziwei',
   'bazi-pillars': 'bazi',
   'bazi-sky': 'bazi',
+  'vedic-north': 'vedic',
+  'vedic-south': 'vedic',
 };
 
 export type StyleFallback = { reason: 'not_installed' | 'disabled' | 'invalid'; wanted: string };

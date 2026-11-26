@@ -27,6 +27,7 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
+  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } })); // the Vedic pictures (MM.5f) need it on
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -52,7 +53,7 @@ const person = () =>
     }),
     201,
   );
-type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky';
+type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky' | 'vedic-north' | 'vedic-south';
 const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
   chart,
   format: 'svg',
@@ -168,12 +169,16 @@ describe('choosing a style', () => {
         }),
       );
     }
-    // Only three families exist.
+    // Only four families exist (western, ziwei, bazi, vedic): any other word is refused.
     const cur2 = await c.ok<Record<string, unknown>>(c.get('/api/settings'));
     const { ics_feed_url: _a, updated_at: _b, providers: _c, chart_styles: _d, ...rest } = cur2;
     expect(
-      (await c.put('/api/settings', { ...rest, chart_styles: { vedic: 'chart-style-print' } }))
-        .status,
+      (
+        await c.put('/api/settings', {
+          ...rest,
+          chart_styles: { nonexistent: 'chart-style-print' },
+        })
+      ).status,
     ).toBe(422);
     await putStyles(undefined);
   });
@@ -266,6 +271,55 @@ describe('an export uses the active style of its family and records it', () => {
     }
   });
 
+  it('the Vedic family is styled apart: both squares follow it and no other family does (MM.5f)', async () => {
+    await putStyles(undefined);
+    const before = {
+      north: await (await exported(id, 'vedic-north')).text(),
+      south: await (await exported(id, 'vedic-south')).text(),
+      western: await (await exported(id, 'western')).text(),
+    };
+    expect(before.north).toContain('style chart-style-default@1.0.0');
+    // A choice for another family leaves both squares as they were.
+    await putStyles({ western: 'chart-style-print', bazi: 'chart-style-print' });
+    expect(await (await exported(id, 'vedic-north')).text()).toBe(before.north);
+    expect(await (await exported(id, 'vedic-south')).text()).toBe(before.south);
+    // The family is now accepted by the settings route (it was refused as unknown before MM.5f).
+    await putStyles({ vedic: 'chart-style-print' });
+    for (const kind of ['vedic-north', 'vedic-south'] as const) {
+      const res = await exported(id, kind);
+      expect(res.status, kind).toBe(200);
+      expect(res.headers.get('x-chart-style'), kind).toBe('chart-style-print@1.0.0');
+      const svg = await res.text();
+      expect(svg, kind).toContain('style chart-style-print@1.0.0');
+      expect(svg, kind).not.toBe(kind === 'vedic-north' ? before.north : before.south);
+      // The monochrome palette is in the bytes: every colour is a grey.
+      const colours = [...svg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1] as string);
+      expect(colours.length, kind).toBeGreaterThan(10);
+      for (const hex of colours)
+        expect(
+          hex.slice(0, 2) === hex.slice(2, 4) && hex.slice(2, 4) === hex.slice(4, 6),
+          hex,
+        ).toBe(true);
+      expect(lastRecord().chart_ref, kind).toMatchObject({
+        view: kind,
+        providers: ['vedic'],
+        style: 'chart-style-print@1.0.0',
+      });
+    }
+    // The Western wheel keeps its own (default) style.
+    expect(await (await exported(id, 'western')).text()).toBe(before.western);
+    // A style that is gone falls back to the default for both squares, and says why.
+    forceStyles({ vedic: 'vanished-style' });
+    for (const kind of ['vedic-north', 'vedic-south'] as const) {
+      const res = await exported(id, kind);
+      expect(res.status, kind).toBe(200);
+      expect(res.headers.get('x-chart-style'), kind).toBe('chart-style-default@1.0.0');
+      expect(res.headers.get('x-chart-style-fallback'), kind).toBe('not_installed:vanished-style');
+      expect(lastRecord().chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+    }
+    await putStyles(undefined);
+  });
+
   it('a style never makes a stored chart stale: same payload, same input hash, same ETag', async () => {
     const charts = async () => {
       const res = await c.get(`/api/entities/${id}/charts?as_of=2026-06-15`);
@@ -309,13 +363,27 @@ describe('the preview', () => {
       await get('family=western&style=chart-style-default&theme=dark&language=en')
     ).text();
     expect(dark).not.toBe(a);
-    for (const family of ['ziwei', 'bazi'])
+    for (const family of ['ziwei', 'bazi', 'vedic'])
       expect(
         (await get(`family=${family}&style=chart-style-print&theme=dark&language=zh-CN`)).status,
       ).toBe(200);
+    // The Vedic sample is the North chart of a fixed made-up payload (MM.5f): the Ascendant and the grahas are drawn, no person is.
+    const vedic = async (q: string) => (await get(`family=vedic&${q}`)).text();
+    const v = await vedic('style=chart-style-default&theme=light&language=en');
+    expect(v).toMatch(/^<svg /);
+    expect(v).not.toMatch(/<script|href|<image|onload/i);
+    expect(v).toContain('Vedic chart, North Indian layout');
+    expect(v).toContain('>Asc<');
+    expect(v).toContain('>Su<');
+    expect(v).toBe(await vedic('style=chart-style-default&theme=light&language=en'));
+    expect(await vedic('style=chart-style-print&theme=light&language=en')).not.toBe(v);
+    expect(await vedic('style=chart-style-default&theme=dark&language=en')).not.toBe(v);
+    expect(await vedic('style=chart-style-default&theme=light&language=zh-CN')).toContain(
+      '吠陀命盘，北印度式',
+    );
     expect((await get('family=western&style=no-such&theme=light')).status).toBe(404);
     expect((await get('family=western&style=iching&theme=light')).status).toBe(404);
-    expect((await get('family=vedic&style=chart-style-print&theme=light')).status).toBe(422);
+    expect((await get('family=nonexistent&style=chart-style-print&theme=light')).status).toBe(422);
     expect((await get('family=western&style=chart-style-print&theme=print')).status).toBe(422);
   });
 });

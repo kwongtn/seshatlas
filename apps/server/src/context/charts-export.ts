@@ -20,6 +20,7 @@ import {
   newId,
   pseudonymOf,
   resolveProfile,
+  type VedicPayload,
   type WesternPayload,
   type ZiweiPayload,
 } from '@seshatlas/core';
@@ -73,6 +74,8 @@ const FILE_KIND: Record<ChartExportKind, string> = {
   ziwei: 'ziwei-chart',
   'bazi-pillars': 'bazi-pillars',
   'bazi-sky': 'bazi-sky',
+  'vedic-north': 'vedic-north',
+  'vedic-south': 'vedic-south',
 };
 /** The providers whose payloads a picture is drawn from. */
 const PROVIDERS: Record<ChartExportKind, readonly (typeof CHART_IDS)[number][]> = {
@@ -80,6 +83,8 @@ const PROVIDERS: Record<ChartExportKind, readonly (typeof CHART_IDS)[number][]> 
   ziwei: ['ziwei'],
   'bazi-pillars': ['bazi'],
   'bazi-sky': ['bazi', 'western-astrology'],
+  'vedic-north': ['vedic'],
+  'vedic-south': ['vedic'],
 };
 
 /** A refusal with a finding the dialog can act on. Nothing the client sent is echoed. */
@@ -148,6 +153,16 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         'The full header writes the birth place, and the birth place may not leave under this redaction setting. Choose the label header or the minimal one.',
       errors: [{ code: 'HEADER_WITHHELD', detail: row.id, pointer: '/body/header' }],
     });
+
+  // A system that is switched off has no picture: said before anything is computed (the dialog is not mounted for it, so only a
+  // direct request gets here). The built-in charts have no switch.
+  if (PROVIDERS[body.chart].some((id) => id === 'vedic') && !onIds(s).includes('vedic'))
+    throw refuse(
+      'VALIDATION_FAILED',
+      'CHART_SYSTEM_OFF',
+      'The Vedic chart is switched off in Settings.',
+      '/body/chart',
+    );
 
   // One export at a time per process, and a budget; a refusal here has written nothing.
   if (exportLimits.busy)
@@ -231,13 +246,22 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
       },
       parts,
     );
-    if (!scene)
+    if (!scene) {
+      // The North chart is drawn from the Ascendant: the chart exists, but the place it needs is missing or may not leave.
+      if (body.chart === 'vedic-north' && parts.vedic && parts.vedic.lagna?.status !== 'ok')
+        throw refuse(
+          'VALIDATION_FAILED',
+          'CHART_NEEDS_PLACE',
+          'The North Indian chart is drawn from the Ascendant, which needs the birth place: add it, or the place may not leave under this redaction setting',
+          '/body/chart',
+        );
       throw refuse(
         'VALIDATION_FAILED',
         'CHART_NOT_COMPUTABLE',
         notComputable(entries, body.chart),
         '/body/chart',
       );
+    }
     // Fail closed: a picture made without the place carries nothing of it, whatever the builder did.
     if (!placeOk && sceneCarriesPlace(scene)) {
       app.log.error({ route: 'charts.export' }, 'a place-free picture carried the birth place');
@@ -327,6 +351,9 @@ function partsOf(entries: ChartEntry[], kind: ChartExportKind): ExportParts {
       : {}),
     ...(kind === 'western' || kind === 'bazi-sky'
       ? { western: payload<WesternPayload>('western-astrology') }
+      : {}),
+    ...(kind === 'vedic-north' || kind === 'vedic-south'
+      ? { vedic: payload<VedicPayload>('vedic') }
       : {}),
   };
 }

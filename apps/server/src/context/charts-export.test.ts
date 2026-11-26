@@ -28,6 +28,8 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
+  // The Vedic pictures (MM.5f) need the system on: the matrix below draws them like the others.
+  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } }));
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -56,8 +58,15 @@ const nextPseudonym = () => {
   return `Orchid ${seq}`;
 };
 const AS_OF = '2026-06-15';
-type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky';
-const KINDS: Kind[] = ['western', 'ziwei', 'bazi-pillars', 'bazi-sky'];
+type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky' | 'vedic-north' | 'vedic-south';
+const KINDS: Kind[] = [
+  'western',
+  'ziwei',
+  'bazi-pillars',
+  'bazi-sky',
+  'vedic-north',
+  'vedic-south',
+];
 
 const person = (over: Record<string, unknown> = {}) =>
   c.ok<EntityView>(
@@ -224,6 +233,8 @@ describe('what a download is', () => {
       ziwei: 'ziwei-chart',
       'bazi-pillars': 'bazi-pillars',
       'bazi-sky': 'bazi-sky',
+      'vedic-north': 'vedic-north',
+      'vedic-south': 'vedic-south',
     };
     for (const kind of KINDS) {
       const res = await send(e.id, kind);
@@ -502,7 +513,7 @@ describe('the gates, in order', () => {
       { options: { order: 'rtl' } },
       { theme: 'sepia' },
       { header: 'everything' },
-      { chart: 'vedic' },
+      { chart: 'vedic' }, // the provider id is not a picture kind: the two kinds are `vedic-north` and `vedic-south`
       { language: 'fr' },
       { as_of: '1800-01-01' },
     ];
@@ -579,18 +590,24 @@ describe('locales', () => {
       ziwei: 'Zi Wei Dou Shu chart',
       'bazi-pillars': 'Four Pillars (BaZi) chart',
       'bazi-sky': 'Sky at birth (BaZi ring)',
+      'vedic-north': 'Vedic chart, North Indian layout',
+      'vedic-south': 'Vedic chart, South Indian layout',
     },
     'zh-CN': {
       western: '本命星盘图',
       ziwei: '紫微斗数命盘',
       'bazi-pillars': '八字命盘',
       'bazi-sky': '出生时的天象（八字天体图）',
+      'vedic-north': '吠陀命盘，北印度式',
+      'vedic-south': '吠陀命盘，南印度式',
     },
     'zh-TW': {
       western: '本命星盤圖',
       ziwei: '紫微斗數命盤',
       'bazi-pillars': '八字命盤',
       'bazi-sky': '出生時的天象（八字天體圖）',
+      'vedic-north': '吠陀命盤，北印度式',
+      'vedic-south': '吠陀命盤，南印度式',
     },
   };
   it('each locale makes a valid file in its own words, and the record says which', async () => {
@@ -944,6 +961,12 @@ describe('the export-privacy matrix', () => {
                   expect(records(), where).toHaveLength(r0);
                   continue;
                 }
+                // The North Indian chart is drawn from the Ascendant: without the place it is refused, never drawn (MM.5f).
+                if (kind === 'vedic-north' && !placeMayLeave) {
+                  await problem(res, 422, 'VALIDATION_FAILED', 'CHART_NEEDS_PLACE');
+                  expect(records(), where).toHaveLength(r0);
+                  continue;
+                }
                 expect(res.status, where).toBe(200);
                 expect(records(), where).toHaveLength(r0 + 1);
                 if (mode.name === 'png') {
@@ -969,12 +992,17 @@ describe('the export-privacy matrix', () => {
                   expect(hasHouses, `${where} houses`).toBe(placeMayLeave);
                   expect(svg.includes('<g id="angles">'), `${where} angles`).toBe(placeMayLeave);
                 }
+                // The South square carries the Ascendant only where the place may leave (its `angles` layer is the place's).
+                if (kind === 'vedic-south')
+                  expect(svg.includes('<g id="angles">'), `${where} angles`).toBe(placeMayLeave);
                 if (mode.name === 'outlines') {
                   expect(svg, where).not.toContain('<text');
                   expect(svg, where).not.toContain('font-family');
                   continue;
                 }
                 // The words themselves are read from live text only.
+                if (kind === 'vedic-south')
+                  expect(/\bAsc\b/.test(all), `${where} Asc`).toBe(placeMayLeave);
                 if (kind === 'western') {
                   expect(/\b(Asc|MC)\b/.test(all), `${where} Asc/MC`).toBe(placeMayLeave);
                   if (!placeMayLeave) {

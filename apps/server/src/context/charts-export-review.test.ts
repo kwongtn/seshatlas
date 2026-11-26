@@ -21,6 +21,7 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
+  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } })); // the Vedic pictures (MM.5f) need it on
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -51,7 +52,7 @@ const person = (over: Record<string, unknown> = {}) => {
     201,
   );
 };
-type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky';
+type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky' | 'vedic-north' | 'vedic-south';
 const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
   chart,
   format: 'svg',
@@ -239,6 +240,10 @@ describe('two people who differ only in their birth place give the same file whe
     ['ziwei', { period: 'yearly', layout: 'vertical', fly_from: 3 }],
     ['bazi-pillars', { density: 'full', order: 'rtl' }],
     ['bazi-sky', { density: 'full' }],
+    // The South square is drawn without its Ascendant mark where the place may not leave: the same file for any place.
+    ['vedic-south', { density: 'glyphs' }],
+    ['vedic-south', { density: 'labelled' }],
+    ['vedic-south', { density: 'full' }],
   ];
 
   async function pairs(label: string) {
@@ -286,7 +291,7 @@ describe('two people who differ only in their birth place give the same file whe
     await setProfile('pseudonymize', { keep_birth_data: true, keep_locations: false });
     const a = await person({ birth: born(SHANGHAI) });
     const b = await person({ birth: born(REYKJAVIK) });
-    for (const chart of ['western', 'bazi-sky'] as const) {
+    for (const chart of ['western', 'bazi-sky', 'vedic-south'] as const) {
       const over = { format: 'png', text_mode: undefined, png_size: 1200, preview: true };
       const [x, y] = [await send(a.id, chart, over), await send(b.id, chart, over)];
       expect(
