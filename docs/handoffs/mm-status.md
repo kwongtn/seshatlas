@@ -53,7 +53,7 @@ Settings, Charts: a group per system (Mesoamerican, Hebrew, Western timing) with
 | Plan questions | the 24 plan questions are still open as written; the contract took their defaults |
 
 ### Before you merge anything
-Run once on a quiet machine: `corepack pnpm check` and the full Chromium e2e (the last full runs had only load flakes that pass alone, and `m85-perf` fails its 4x-CPU frame budgets on this machine at the commit before any MM work too). Not run anywhere: Firefox, WebKit, a real phone, a screen reader.
+**Final gates, 2026-11-26 evening, quiet tree at `c32aca7` (all of MM built through 5f):** `corepack pnpm check` green (790 test files, 14,024 tests passed, 4 skipped, exit 0, 9 minutes). Full Chromium e2e (2 workers, 50 minutes): 1,008 passed, 23 skipped, 4 failed: the three `m85-perf` 4x-CPU frame budgets (they fail at the commit before any MM work too) and `orientation.spec.ts` "a newer build refreshing its built-in round deck", a race in the test itself (it stopped the server under the offline warm-up fetch; 8 of 12 failures at `abf3b82`, 10 of 12 at HEAD), fixed in `2d51e7b` (12 of 12 pass); the full suite was not run again after that one-line test fix. Not run anywhere: Firefox, WebKit, a real phone, a screen reader.
 
 ## What the owner has to do next
 1. **Done 2026-11-25:** the rounds R-0, R-3a, R-3b, R-4a and R-4b (E3a, E4a) were authorised by name and applied (`spec-edit-log.md`), and MM.0, MM.3a (with glyphs), MM.3b, MM.4b and MM.4a are built.
