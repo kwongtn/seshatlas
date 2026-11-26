@@ -15,7 +15,7 @@ Scratch scripts (not in the repository): `/private/tmp/claude-501/-Users-kwongtn
 | **Licence** (contract 2.3) | **one question, not a stop on the build:** the fixtures are checked against CC BY-SA text (owner question 1). The pack holds names, numbers and facts of arithmetic only |
 | Stops (contract 2.3) | **two**: where the annual date is typed (owner question 10: an interface the plan did not foresee) and the value-laden names (owner questions 5 and 6, plan Q23). A third item, the replacement star, is a **gap**: no table was found, so it is not built (owner question 7) |
 | Round R-7 (E2 `requires` gains `'property'`, E3 section 12.14, E4 the 12.8 pack-files bullet, **E5a the 5.9 row and E5b Appendix A.10 `property`**) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy in the chain R-6, R-5a, R-7, **not authorised** |
-| Build | **not started and not allowed** until the owner answers the stops and authorises R-7 by name. **7.1 (`property` facts) cannot go green until R-7 is applied and `corepack pnpm schemas:sync` has been run** (contract 2.2) |
+| Build | **built 2026-11-26** after the owner authorised the round (section 15; ADR-0127) |
 | Owner questions | 17, in section 12, each with a recommended answer |
 | New error codes | two beyond the contract's three: `PERIOD_REQUIRED` (provider) and `PROPERTY_NOT_ALLOWED` (save); `TARGET_REQUIRED` and the others are reused (section 9.1) |
 | Existing tests changed | none expected; lists that gain a row by design: `snapshot.test.ts` (provider ids), `packs.test.ts` (pack folders +1), `parity.test.ts` (new cases for `property`), the registration guards |

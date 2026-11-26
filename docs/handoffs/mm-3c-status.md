@@ -15,7 +15,7 @@ Scratch scripts (not in the repository): `/private/tmp/claude-501/-Users-kwongtn
 | **Licence and trademarks** (contract 2.3) | **STOP: owner question 1 (section 12).** The tables are facts of a system and the draft carries numbers and school names only; no source says a letter-value table is not copyrightable, the Chaldean table has no public-domain source read, and no trademark register was searched |
 | **An interface the plan did not foresee** (contract 2.3) | **STOP: owner question 3.** Personal year, month and day need a date that the person types, and a stored chart provider has no per-request input; three designs are laid out, one is recommended |
 | Round R-3c (E2, E3a, E3b, E4a, E4b, E5a, E5b, E6a, E6b, E6c) | **drafted** at the end of `docs/handoffs/mm-spec-proposal.md`, validated on a copy, **not authorised**. It chains after R-6, R-5a and R-7 (it is cut on the lines they insert) |
-| Build | **not started and not allowed** until the owner answers questions 1 and 3 and authorises R-3c by name. 3c.1 (`spellings`) cannot go green before R-3c is applied and `corepack pnpm schemas:sync` has been run (contract 2.2) |
+| Build | **built 2026-11-26** after the owner authorised the round (section 15; ADR-0128) |
 | Owner questions | 22, in section 12, each with a recommended answer |
 | New error codes | `SPELLING_REQUIRED` (contract), `SPELLING_UNSUPPORTED` (chart state) and `SPELLING_INVALID` (at save): question 19 |
 | Existing tests changed | none expected; the lists that gain a row by design: the provider ids in `snapshot.test.ts`, the pack-folder count (+2), the on-demand list of the registration guard only if question 3 is (b) |
