@@ -464,6 +464,72 @@ The built-in pack `gematria-default` (`packages/packs/methods/gematria-default/`
 and change the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources; a pack of your own that holds text of a book or of a web page
 is yours to license.
 
+## KP files
+
+The adapter `kp` (the Krishnamurti Paddhati chart, SPEC section 12.17) is a calculation of lords: for each of the nine bodies and, when a birth place is known, each of the
+twelve cusps, the **sign lord**, the **star lord**, the **sub lord** and the **sub-sub lord** of its sidereal longitude. The arithmetic (the sidereal longitude, the cutting
+of a longitude into a sign and a nakshatra, the lookup of a longitude in the 249-part table, the division of a sub part into its nine sub-sub parts, the rounding of a
+boundary) is code; the signs, the nakshatra names, the ring of nine lords with their years and the 249 rows are the pack's. So a pack here is **not partial**: it needs all
+five files, and the one school names the table it uses. **Names and numbers only.** The built-in pack holds no gloss, no meaning and no good or bad label, and no
+significance of a lord, a cusp or a part of the table; a render shows the names as written.
+
+| File | Top key | Entry |
+|---|---|---|
+| `signs.yaml` | `tables` | `signs:` the twelve signs in order from 0 degrees sidereal, each `{ id, latin, lord }`; `lord` is the id of one of the nine lords of `proportions.yaml` (the classical lord of the sign) |
+| `nakshatras.yaml` | `tables` | `count: 27` and `nakshatras:` 27 rows `{ id, latin }` from Ashvini to Revati, each 13 degrees 20 minutes wide. Only the names are stored: the lord and the position of a nakshatra follow from the next two files |
+| `proportions.yaml` | `tables` | the ring of nine lords: `total_years`, `first_star_lord` (the position in the ring of the lord of Ashvini) and `lords:` a list of `{ id, years }` whose years total `total_years`; the lord of nakshatra n is the lord at position `(first_star_lord + n - 1)` modulo the length of the ring. The same proportions divide a nakshatra into nine sub parts and a sub part into nine sub-sub parts, each starting with the lord of the whole it divides and following the ring |
+| `table.yaml` | `tables` | the 249 parts: `unit: arcsecond`, `total: 1296000` and `rows:` a list of `{ row, from, to, nak, sub, whole? }`. A row is a stretch of the sidereal zodiac in **arcseconds** from 0 degrees, `from` (inclusive) to `to` (exclusive); `nak` (1 to 27) is the nakshatra it lies in and `sub` the id of its sub lord. A row that a sign boundary cut has `whole: [from, to]`, the stretch of the whole sub part, which the sub-sub parts divide. A longitude on a boundary belongs to the later row. A row key is `row` and not `n`, so no YAML reader takes it for a boolean |
+| `schools.yaml` | `schools`, `default` | each school: `table` (a table id of `table.yaml`) |
+
+The star lord and the sign of a row follow from `nak` and `from`, so they are not stored. The code reads **twelve signs, 27 nakshatras of 13 degrees 20 minutes and a circle of
+1,296,000 arcseconds, and no other division**. The code knows closed rules that a pack cannot extend: the division of a sub part
+into its nine sub-sub parts by the same proportions, the position of a longitude in thirds of an arcsecond (every sub-sub boundary is a whole number of them, though 1,080 of
+the 2,187 are not whole arcseconds), and the rule that a boundary belongs to the later part. The ayanamsa (the Krishnamurti mode of the Swiss ephemeris) and the house system
+(Placidus, with the Porphyry cusps the backend gives inside the polar circle, recorded as such) are fixed by the provider and are not in the pack. The node (`true` or `mean`)
+and the sub-sub lord (on or off) are options in Settings, not schools. Precedence is the usual one: a value the person set in Settings (`school`, `node`, `sub_sub`) beats the
+school's, which beats the built-in default. The chart needs the Swiss ephemeris (the sidereal zodiac, the lunar nodes and the houses); on the fallback it is reported as
+unavailable, never shown without them. **Not offered:** ruling planets, significators, any rule for an event, the horary number and a dasha.
+
+The built-in school is `default` (the 249-part table derived from the Vimshottari proportions, with the classical sign lords). The table is **derived, not copied**: it is cut
+in whole arcseconds (a nakshatra is 48,000, a Vimshottari year 400, a sign 108,000) from the ring of `proportions.yaml`, at the six sign boundaries that fall inside a sub part
+(243 sub parts and six cuts make 249 rows), and a test re-derives every row. A pack of your own that changes a year or a boundary must keep the rows contiguous from 0 to `total`;
+the loader refuses it otherwise.
+
+```yaml
+# example-pack: kp / schools.yaml
+schema: seshatlas/kp-schools/v1
+default: mine
+schools:
+  mine:
+    name: { en: "Mine" }
+    source: "Example only: the common table, under a name of my own."
+    table: default
+```
+
+```yaml
+# example-pack: kp / method.yaml
+schema: seshatlas/method/v1
+id: my-kp
+version: 1.0.0
+name: { en: "My KP table" }
+license: { spdx: "CC0-1.0" }
+adapter: kp
+input_kind: chart
+data:
+  - ./schools.yaml
+  - ./signs.yaml
+  - ./nakshatras.yaml
+  - ./proportions.yaml
+  - ./table.yaml
+```
+
+The four table files of this example are copied unchanged from the built-in folder `packages/packs/methods/kp-default/`; only `schools.yaml` differs. A second school is a second
+table of `table.yaml` that you write (and check: the 249 rows of the built-in table are re-derived by a test, and a table of your own is not).
+
+The built-in pack `kp-default` (`packages/packs/methods/kp-default/`) is the common tables written out. **Do not edit it.** Copy the folder, give the copy its own `id`, and change
+the copy. The licence of the built-in pack is `CC0-1.0`, and `ATTRIBUTION.md` beside it lists the sources and the full derivation; a pack of your own that holds text of a book or of
+a web page is yours to license.
+
 ## Western chart: lots, aspect patterns and parallels
 
 The built-in pack `western-astrology` (`adapter: western-astrology`, SPEC sections 12.4 and 12.8) already holds three files, `aspects.yaml`, `orbs.yaml` and
@@ -662,6 +728,14 @@ value to a letter that has no final form, a substitution that a school lists and
 (so a substitution that leads back to itself, or to another substitution, is refused), a school that names a letter table or a cipher the pack lacks, a reserved key, more than 60
 tables or 200,000 values, and a name or note that is not one plain line. The loader checks every table when the pack is installed. A pack here cannot add a rule of arithmetic: the
 reduction, the sums, the scopes, the folding of a final form and the substitution are code.
+
+A KP pack is refused for a missing file or table, an id that is not a plain id, a reserved key, more than 60 tables or 200,000 values, a ring of more than 20 lords or whose years do
+not total `total_years`, a `first_star_lord` that is not in the ring, a sign `lord` that is not in the ring, a list of signs that is not twelve different ones or a `count` that is not
+27 with 27 different nakshatras, a table whose `unit` is not `arcsecond` or whose `total` is not 1296000, a `row` that is not its place in the list (from 1), a `row` list that is not
+contiguous from 0 to `total`, a `nak` outside 1 to 27, a `nak` that is not the nakshatra of the row's `from` (or a row that runs into the next one), a `sub` that is not in the ring, a
+row that crosses a sign, a `whole` that does not hold its row, a school that names a table the pack lacks, and a name or note that is not one plain line. The loader checks every
+table when the pack is installed. A pack here cannot add a rule of arithmetic: the division into sub-sub parts, the position in thirds of an arcsecond and the ownership of a
+boundary are code.
 
 A Western pack's block files are refused for a lot operand that is not a body of the pack or a lot listed earlier, a lot given the id of a body, a lot set that
 names a lot the pack lacks (or two defaults), a sect rule the code cannot decide, a pattern edge that names an aspect the pack lacks or joins a slot it does not

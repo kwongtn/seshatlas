@@ -244,6 +244,21 @@ report (no licence statement found) was read for a draft format that is not ship
 the plain descriptive names of the numbers are used as labels, no brand name of a numerology service appears in any pack or string, and a search of the display names is still to do.
 The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section "Numerology and gematria data sources of the built-in packs", and in `ATTRIBUTION.md` beside each pack.
 
+## KP pack: sources and licence status
+
+The built-in pack `kp-default` (MM.5c) is hand-written data under `CC0-1.0`. It holds **names and numbers only**: the twelve signs with their classical lords, the 27 nakshatra
+names, the nine lords of the Vimshottari ring with their years (7, 20, 6, 10, 7, 18, 16, 19, 17: 120 in all) and the 249-part table of the zodiac in arcseconds. **The 249 rows are
+derived by arithmetic from those proportions and re-derived row by row by a test; no table, text or code of any book or program is copied.** The order and the years of the nine
+lords were read as facts in Brihat Parashara Hora Shastra (chapter 46; two English editions, one treated as in copyright and the other of unknown rights) and in four open-source
+calculators that agree with them (PyJHora, AGPL-3.0; dashaflow, jyotishganit and jyotishyamitra, MIT): no sentence of any translation and no code, comment or table text of any
+calculator is copied. The width of a nakshatra comes from Sewell and Dikshit, *The Indian Calendar* (1896, public domain by age). An open table of the same division (VedicAstro,
+`KP_SL_Divisions.csv`; MIT claimed in `setup.py` with no LICENSE file in the tree) was compared by its numbers only, was found to be wrong at four boundaries by arithmetic, and is
+**not copied and not run**; its notebooks were read as data once as a cross-check. **No book of K. S. Krishnamurti (the KP Reader volumes, assumed in copyright) was read and
+nothing of them is used.** The Krishnamurti ayanamsa mode and the Placidus cusps come from the Swiss Ephemeris under its AGPL option (above), not from the pack. **No trademark
+register was searched at the Indian register:** one search for a trademark on "Krishnamurti Paddhati" found only marks of Jiddu Krishnamurti's own works and an unrelated Indian
+book-class application, and "KP" and "Krishnamurti Paddhati" are used as the plain name of a calculation. The full list is in [`ATTRIBUTION-deps.md`](ATTRIBUTION-deps.md), section
+"KP data sources of the built-in pack", and in `ATTRIBUTION.md` beside the pack. This is a plain-language reading, not legal advice.
+
 ## "Only" or "or later": decided
 
 Decided 2026-11-06: **`AGPL-3.0-or-later`** ([ADR-0059](adr/0059-agpl-3-or-later.md)). "Or later" lets users follow the FSF to a

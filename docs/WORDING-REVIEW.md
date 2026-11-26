@@ -2448,3 +2448,37 @@ Written by the MM.3c pack-and-docs writer from `docs/handoffs/mm-3c-status.md` s
 | The footers `Computed by numerology v1. This is a calculation, not an interpretation.` and `Computed by gematria v1. This is a calculation, not an interpretation.` | tab, copied Markdown | written by the core in English, as for the other charts | check whether the zh tab shows each translated |
 
 A glossary, an (i) button and a Background text for these tabs are not built (owner question 20, answered "none in this slice"; a later glossary needs its own evidence step on public-domain texts): the tab shows no (i) without a term behind it. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-3c-status.md` section 10.1 (the meaning or description of any number, letter, pinnacle, challenge, debt or lesson; "matching words" and "words with the same value"; "compatibility", "love match" and "number of the day"; any score, verdict, advice or forecast; any brand name of a numerology service; the spelling itself and any letter-by-letter breakdown in a stored or sent text).
+
+## MM.5c KP
+
+Written by the MM.5c pack-and-docs writer from `docs/handoffs/mm-5c-status.md` section 9 (2026-11-26). **Nothing below is written in Chinese yet and nothing is settled:** each row is a string that the web writer must add to both `en` and `zh-CN` (and `zh-TW` by `corepack pnpm i18n:zh-tw`), and a native reader should give or check the Chinese word. The candidates are suggestions, not decisions. The pack (`packages/packs/methods/kp-default/`) holds Latin spellings of Sanskrit names (the twelve signs and the 27 nakshatras), the nine lord ids and numbers only, with no gloss, so it holds no Chinese string; the tab shows those names as names. No string may say what a lord, a cusp, a body or a part of the table means for a person (P2), none may use the words significator, ruling planet, "houses signified", "horary" as a feature, or a sub lord "of an event", none may carry a score, a verdict, a remedy or a forecast, and none may carry any word of the P2 lists. The Chinese lint refuses U+4F1A (the simplified form of "will" and "meeting") in catalog strings (write 不用 or 没有).
+
+#### Questions for a native reader
+
+1. **The label "KP (Krishnamurti Paddhati)"** (tab, Settings row, copied heading, composer variable group). It is a person's name used as the name of a system, as a plain label of what is computed and not as a claim to the system. A reader gives the usual Chinese name (a candidate: KP 占星, or the transliteration of Krishnamurti with 体系) and confirms that it reads as a label for a calculation and not as a claim about a person.
+2. **The four level names: sign lord, star lord, sub lord, sub-sub lord.** Candidates: 星座守护星, 星宿守护星, 细分守护星, 再细分守护星. **主星 is a 紫微 term (main star) and 宫 is a 紫微 word for a house: neither is reused.** Reuse the Western catalogue's word for the ruler of a sign and the Vedic tab's words for nakshatra and graha. A reader checks that the four read as four levels of a table lookup and that none reads as a ranking of the lords.
+3. **Nakshatra.** Reuse the Vedic tab's word. **星宿 and 宿 are also the Chinese 二十八宿, a different set of 28** (as in MM.5a): a reader decides whether to keep the Sanskrit word.
+4. **"Placidus", "Porphyry" and "cusp"** (the house system actually used and the cusp column). Reuse the Western catalogue's words for the house systems and for the cusps; the tab shows a line that names the system actually used when the backend gave Porphyry cusps inside the polar circle.
+5. **"Krishnamurti ayanamsa".** Reuse the word chosen for ayanamsa in the Vedic tab (the app's own is 岁差值) and the app's transliteration of Krishnamurti (克里希那穆提, item 10 of the section "M8 guides and Beginner mode wording" above); the value is shown in degrees.
+6. **The fix and reason sentences:** "Add a time of birth: the chart needs it"; "Add a birth place for the house cusps"; "Not shown: the birth place is not part of this export"; the `ephemeris_unavailable` sentence for this tab; and the reasons `location_required` and `place_withheld` for the cusps (their text exists for the Vedic tab and needs wording for this tab). One plain sentence each; each names what is missing and nothing else.
+7. **The settings hint "While it is off, nothing changes".** Reuse the existing string.
+8. **Option names and values:** `Node` (true, mean) and `Sub-sub lord` (on, off). Plain words: reuse the Vedic and Western catalogue's words for the true and mean node; a native reader gives the word for the fourth level.
+9. **The school name "Common"** (the one school) and its one-line hint "The 249-part table derived from the Vimshottari proportions; the classical sign lords." A reader checks that it reads as a plain description of a table.
+
+#### Strings to add (English; Chinese to be given)
+
+| String (en) | Where | Concern |
+|---|---|---|
+| "KP (Krishnamurti Paddhati)" (tab, Settings) | tab, Settings, copy | question 1: a person's name used as a system's name; the Chinese usual name is for a reader to give |
+| Sign lord, Star lord, Sub lord, Sub-sub lord | table heads, render, copied Markdown | question 2: four level names; 主星 and 宫 are 紫微 words and are not reused |
+| Nakshatra | table heads | question 3: 星宿 and 宿 are also the 二十八宿 |
+| "Placidus", "Porphyry", "Cusp" | cusps table, a line about the system used, Settings | question 4: reuse the Western catalogue's words |
+| "Krishnamurti ayanamsa" and its value in degrees | the line under the heading | question 5: reuse the word chosen for ayanamsa in the Vedic tab |
+| The fix texts: "Add a time of birth: the chart needs it"; "Add a birth place for the house cusps"; "Not shown: the birth place is not part of this export"; the `ephemeris_unavailable` sentence for this tab | tab | question 6: zh of each, to be given |
+| The reason sentences for `location_required` and `place_withheld` on the cusps, and for the birth-time and birth-missing states of this tab | tab reasons | question 6: each says what is missing and nothing else |
+| The settings hint "While it is off, nothing changes" | Charts form | reuse the existing string |
+| Option names and values: `Node` (true, mean), `Sub-sub lord` (on, off) | Charts form | question 8: plain words |
+| The school name "Common" and its hint | Settings school select | question 9: none reads as a verdict |
+| The approximate-time line (existing wording), the footer `Computed by kp v1. This is a calculation, not an interpretation.` | tab, copied Markdown | the footer is written by the core in English, as for the other charts; check whether the zh tab shows it translated |
+
+A glossary, an (i) button and a Background text for this tab are not built (owner question 9, "none in this slice"): they need meanings of sub lords and cusps, which this slice does not write, and the tab shows no (i) without a term behind it. The strings the product refuses to carry, in this version and any later one, are in `docs/handoffs/mm-5c-status.md` section 9 (any sentence about what a lord, a cusp, a body or a part of the table means for a person; the words significator, ruling planet, sub lord "of an event" and "houses signified", and any list of houses that a lord is said to give; "horary" as a feature; a score, a verdict, a remedy, a forecast; the words of the P2 lists).

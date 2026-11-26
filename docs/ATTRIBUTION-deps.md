@@ -247,3 +247,25 @@ pack lists the same works. The evidence step is `docs/handoffs/mm-3c-status.md` 
 Open: the Chaldean table has no public-domain source read (three calculators and a web page agree letter for letter, and they are not wholly independent); the 1926 first edition of
 Cheiro was not located; the renewal of a 1931 book (Florence Campbell) was not checked and nothing from it is used; no trademark register was searched; outside the US nothing was
 checked. Not used: any commercial astrology or numerology API, SDK or site, any text, title or terms of a book of the tradition, and any meaning of a number or a letter.
+
+## KP data sources of the built-in pack `kp-default` (MM.5c, 2026-11-26)
+
+Not libraries: no code or text of these works ships. The pack `packages/packs/methods/kp-default/` (licence `CC0-1.0`, hand-written) holds **names and numbers only**, each table cited
+in its `source` note, and `ATTRIBUTION.md` beside it lists the same works and the full derivation of the 249-part table. The 249 rows are derived by arithmetic from the Vimshottari
+proportions and re-derived row by row by a test: none is copied. The evidence step is `docs/handoffs/mm-5c-status.md` (sections 3, 6, 7 and 13). The licence column is a plain-language
+reading, not legal advice.
+
+| Work | Used for | Licence status | What the pack takes |
+|---|---|---|---|
+| Brihat Parashara Hora Shastra, English editions (R. Santhanam, 1984; an unnamed translator) | the order and years of the nine lords (chapter 46), the sign order and names, read as facts through `docs/handoffs/mm-5a-status.md` | in copyright (Santhanam); rights unknown (the other); **no sentence copied** | figures read as facts |
+| Sewell and Dikshit, *The Indian Calendar* (1896) | the width of a nakshatra | public domain by age | a number |
+| Swiss Ephemeris (`sweph` 2.10.3-8), its documentation and library | the Krishnamurti ayanamsa mode, the Placidus cusps and the computed fixtures of the tests, not the pack | AGPL option (`docs/LICENSING.md`) | nothing |
+| VedicAstro (diliprk) | its `KP_SL_Divisions.csv` and two study notebooks compared as numbers (four boundaries of the table are wrong by arithmetic); the notebooks' printed longitudes and lords as one cross-check, not a fixture of the tests | MIT claimed in `setup.py`, **no LICENSE file in the tree**; nothing copied, nothing run | nothing |
+| PyJHora (naturalstupid) | the KP settings and the equal-split number read as text; the order and years of the nine lords compared | AGPL-3.0-or-later; no code copied | nothing |
+| dashaflow, jyotishganit, jyotishyamitra | the order and years of the nine lords compared as text; no KP code in jyotishganit | MIT; nothing copied | numbers |
+| flatlib (the fork VedicAstro installs) | the mapping of the Swiss ayanamsa modes read as text | MIT; nothing copied | nothing |
+| K. S. Krishnamurti, the KP Reader volumes | not read | copyright (assumed); **nothing used** | nothing |
+
+Open: no KP primary text was read, so the house system, the node and the ayanamsa a KP practitioner uses rest on code, notebooks and search snippets (options and fixed settings of the
+provider, not of the pack); the licence of VedicAstro (no LICENSE file); the "KP" and "Krishnamurti Paddhati" names were not searched at the Indian trademark register. Not used: any
+commercial astrology API, SDK or site, any text of a KP book, any table copied from a program, and any list of lords of a moment.
