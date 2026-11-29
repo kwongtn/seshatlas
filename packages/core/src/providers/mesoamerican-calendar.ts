@@ -14,7 +14,8 @@ export interface CivilDate {
 export const FIRST_DATE: CivilDate = { y: 1582, m: 10, d: 15 };
 export const LAST_DATE: CivilDate = { y: 2400, m: 12, d: 31 };
 
-const mod = (a: number, b: number) => ((a % b) + b) % b;
+/** A remainder that is never negative (JavaScript `%` is, for a negative dividend). Not in the package barrel. */
+export const mod = (a: number, b: number) => ((a % b) + b) % b;
 const key = (c: CivilDate) => c.y * 10_000 + c.m * 100 + c.d;
 
 /** Refuse a date outside 1582-10-15 to 2400-12-31. */

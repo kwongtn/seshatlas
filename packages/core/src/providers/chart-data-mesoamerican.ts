@@ -2,6 +2,8 @@
 // `schools.yaml` (which also holds the `correlations`, `aztec_alignments` and `year_bearers` rows). Names and
 // conventions only: the cycle rules are code (`mesoamerican-calendar.ts`). Same hostile-input rules as ziwei and
 // bazi. Unlike them a pack here is not partial: there is no library to keep, so every table and a school are needed.
+// The one optional file is `dreamspell.yaml` (SPEC 12.8, round R-3a4): the seals, the tones and the rules of the Dreamspell count's
+// four related kins; absent means no `dreamspell` property here. Its hash is its own and is outside `hash` (HASH-DECISION).
 import {
   type ChartDataIssues,
   contentHash,
@@ -17,6 +19,13 @@ import {
   type SchoolBase,
   schoolsOf,
 } from './chart-data.js';
+import type {
+  AnalogRule,
+  AntipodeRule,
+  DreamspellRules,
+  GuideRule,
+  OccultRule,
+} from './mesoamerican-dreamspell.js';
 
 /** A correlation constant must keep the day count positive and the baktun below 20 for every supported date. */
 export const CORRELATION_MIN = 300_000;
@@ -26,6 +35,8 @@ const ANCHOR_JDN_MAX = 5_000_000;
 const KEY = /^[a-z][a-z0-9-]{0,39}$/;
 const FILES = ['day-signs', 'haab-months', 'lords', 'schools'] as const;
 type FileName = (typeof FILES)[number];
+/** The file a pack may have besides the four (R-3a4). */
+export const DREAMSPELL_FILE = 'dreamspell';
 
 interface RowBase {
   id: string;
@@ -77,6 +88,46 @@ export interface BearerRow extends RowBase {
   /** The Haab position (0, 1 or 2) whose Tzolk'in day is the year bearer. */
   offset: number;
 }
+/** A seal or a tone: its pack key and its name (names only; the number is the place in the list). */
+export interface DreamspellEntry {
+  key: string;
+  name: I18nName;
+}
+/** The one list of the twenty seals, or of the thirteen tones, in the order of their numbers. */
+export interface DreamspellList {
+  name?: I18nName;
+  source?: string;
+  list: DreamspellEntry[];
+}
+/** The Guide table; `draft` marks it as resting on one implementation and two point checks. */
+export type DreamspellGuideRow = RowBase & GuideRule & { draft: boolean };
+export type DreamspellAnalogRow = RowBase & AnalogRule;
+export type DreamspellAntipodeRow = RowBase & AntipodeRule;
+export type DreamspellOccultRow = RowBase & OccultRule;
+/** The five positions of the cross (the traditional names; a row that no Dreamspell row names shows plain words, which are not pack data). */
+export const DREAMSPELL_POSITIONS = ['destiny', 'guide', 'analog', 'antipode', 'occult'] as const;
+export type DreamspellPosition = (typeof DREAMSPELL_POSITIONS)[number];
+export type DreamspellPositionNamesRow = RowBase & Record<DreamspellPosition, I18nName>;
+/** The row that a school names: one rule row of each kind, and optionally the names of the positions. */
+export interface DreamspellRow extends RowBase {
+  guide: string;
+  analog: string;
+  antipode: string;
+  occult: string;
+  names?: string;
+}
+export interface DreamspellData {
+  /** The hash of this file alone (it is not in `MesoamericanChartData.hash`; it belongs in the cache key). */
+  hash: string;
+  seals: DreamspellList;
+  tones: DreamspellList;
+  guides: Record<string, DreamspellGuideRow>;
+  analogs: Record<string, DreamspellAnalogRow>;
+  antipodes: Record<string, DreamspellAntipodeRow>;
+  occults: Record<string, DreamspellOccultRow>;
+  position_names: Record<string, DreamspellPositionNamesRow>;
+  rows: Record<string, DreamspellRow>;
+}
 export interface MesoamericanSchool extends SchoolBase {
   day_signs: string;
   haab_months: string;
@@ -84,6 +135,8 @@ export interface MesoamericanSchool extends SchoolBase {
   correlation: string;
   aztec_alignment: string;
   year_bearer: string;
+  /** The Dreamspell row this school names (R-3a4); absent for a school that names none (`not_in_pack` in the payload). */
+  dreamspell?: string;
 }
 export interface MesoamericanChartData {
   kind: 'mesoamerican';
@@ -96,6 +149,8 @@ export interface MesoamericanChartData {
   year_bearers: Record<string, BearerRow>;
   schools: MesoamericanSchool[];
   default_school: string | null;
+  /** The optional `dreamspell.yaml`; absent when the pack has none. */
+  dreamspell?: DreamspellData;
 }
 
 /** Whether `files` holds any of the table files of this adapter (`schools` alone is shared with other adapters). */
@@ -182,12 +237,180 @@ function signs(v: unknown, what: string, file: string, o: Issues): DaySign[] | u
   return out;
 }
 
+/** A seal, tone or position name: `label`, but a single space between words is allowed ("Red Dragon"); still one plain line. */
+const DS_NAME = /^[^\p{C}\p{Z}|`<>]+( [^\p{C}\p{Z}|`<>]+)*$/u;
+const dsLabel = (v: unknown): I18nName | undefined => {
+  const n = i18nName(v);
+  const texts = typeof n === 'string' ? [n] : Object.values(n ?? {});
+  return n !== undefined && texts.every((t) => t.length <= 40 && DS_NAME.test(t)) ? n : undefined;
+};
+
+/**
+ * Read `dreamspell.yaml` (SPEC 12.8, R-3a4). The loader refuses a seal list that is not twenty long, a tone list that is not thirteen long and
+ * a Guide table that lacks one of the thirteen tones; every seal and tone key is different; a row names only tables and rules the file defines.
+ */
+function parseDreamspell(
+  { file, doc }: { file: string; doc: Record<string, unknown> },
+  o: Issues,
+): DreamspellData | undefined {
+  const listOf = (key: 'seals' | 'tones', size: number): DreamspellList | undefined => {
+    const v = doc[key];
+    if (!isObj(v)) {
+      o.problem(file, `\`${key}\` must be a mapping with a \`list\` of exactly ${size} entries.`);
+      return undefined;
+    }
+    const h = head(key, v, file, o);
+    const l = list<DreamspellEntry>(v.list, size, `${key}.list`, file, o, ['key', 'name'], (r) => {
+      const name = dsLabel(r.name);
+      return keyOf(r.key) && name ? { key: r.key, name } : undefined;
+    });
+    if (l && new Set(l.map((e) => e.key)).size !== l.length) {
+      o.problem(file, `\`${key}.list\` repeats a key.`);
+      return undefined;
+    }
+    return l && { ...h, list: l };
+  };
+  const section = <R extends object>(
+    key: string,
+    one: (id: string, r: Record<string, unknown>) => R | undefined,
+  ): Record<string, RowBase & R> =>
+    entries(doc, key, file, o, (id, r) => {
+      const h = head(id, r, file, o);
+      const rest = one(id, r);
+      return rest === undefined ? undefined : { id, ...h, ...rest };
+    });
+  const bad = (id: string, what: string): undefined => {
+    o.problem(file, `\`${id}\` ${what}`);
+    return undefined;
+  };
+
+  const seals = listOf('seals', 20);
+  const tones = listOf('tones', 13);
+  const guides = section<GuideRule & { draft: boolean }>('guides', (id, r) => {
+    const moves = list<{ tone: number; move: number }>(
+      r.moves,
+      13,
+      `${id}.moves`,
+      file,
+      o,
+      ['tone', 'move'],
+      (m) =>
+        int(m.tone, 1, 13) && int(m.move, -19, 19) ? { tone: m.tone, move: m.move } : undefined,
+    );
+    if (!moves) return undefined;
+    if (new Set(moves.map((m) => m.tone)).size !== 13) {
+      bad(id, 'needs one move for each tone from 1 to 13.');
+      return undefined;
+    }
+    if (r.draft !== undefined && typeof r.draft !== 'boolean') {
+      bad(id, '`draft` must be true or false.');
+      return undefined;
+    }
+    return {
+      draft: r.draft === true,
+      moves: moves.sort((a, b) => a.tone - b.tone).map((m) => m.move),
+    };
+  });
+  const analogs = section<AnalogRule>('analogs', (id, r) =>
+    int(r.seal_sum, 2, 40) ? { seal_sum: r.seal_sum } : bad(id, 'needs `seal_sum`, 2 to 40.'),
+  );
+  const antipodes = section<AntipodeRule>('antipodes', (id, r) =>
+    int(r.seal_step, 1, 19) ? { seal_step: r.seal_step } : bad(id, 'needs `seal_step`, 1 to 19.'),
+  );
+  const occults = section<OccultRule>('occults', (id, r) => {
+    if (!int(r.seal_sum, 2, 40) || typeof r.flip_tone !== 'boolean')
+      return bad(id, 'needs `seal_sum` (2 to 40) and `flip_tone` (true or false).');
+    if (!r.flip_tone)
+      return r.tone_sum === undefined
+        ? { seal_sum: r.seal_sum, flip_tone: false }
+        : bad(id, 'has a `tone_sum` but keeps the tone (`flip_tone: false`).');
+    return int(r.tone_sum, 2, 26)
+      ? { seal_sum: r.seal_sum, flip_tone: true, tone_sum: r.tone_sum }
+      : bad(id, 'flips the tone and needs `tone_sum`, 2 to 26.');
+  });
+  const position_names = section<Record<DreamspellPosition, I18nName>>(
+    'position_names',
+    (id, r) => {
+      const out: Partial<Record<DreamspellPosition, I18nName>> = {};
+      for (const p of DREAMSPELL_POSITIONS) {
+        const n = dsLabel(r[p]);
+        if (!n) return bad(id, `needs a short name for \`${p}\`.`);
+        out[p] = n;
+      }
+      return out as Record<DreamspellPosition, I18nName>;
+    },
+  );
+  const rows = section<Omit<DreamspellRow, keyof RowBase>>('rows', (id, r) => {
+    const ref = (
+      k: 'guide' | 'analog' | 'antipode' | 'occult' | 'names',
+      have: Record<string, unknown>,
+    ) => {
+      const v = r[k];
+      if (v === undefined && k === 'names') return undefined;
+      if (typeof v !== 'string' || !Object.hasOwn(have, v)) {
+        bad(
+          id,
+          `\`${k}\` must name a ${k === 'names' ? 'row of `position_names`' : `row of \`${k}s\``} of this file.`,
+        );
+        return undefined;
+      }
+      return v;
+    };
+    const guide = ref('guide', guides);
+    const analog = ref('analog', analogs);
+    const antipode = ref('antipode', antipodes);
+    const occult = ref('occult', occults);
+    const names = ref('names', position_names);
+    return guide && analog && antipode && occult
+      ? { guide, analog, antipode, occult, ...(names !== undefined && { names }) }
+      : undefined;
+  });
+  return seals && tones
+    ? {
+        hash: contentHash({ dreamspell: doc }),
+        seals,
+        tones,
+        guides,
+        analogs,
+        antipodes,
+        occults,
+        position_names,
+        rows,
+      }
+    : undefined;
+}
+
+/** The rules of the kernel (`mesoamerican-dreamspell.ts`) and the position names that a Dreamspell row stands for; undefined for an id the file lacks. */
+export function dreamspellRow(
+  data: DreamspellData,
+  id: string,
+): { rules: DreamspellRules; names?: DreamspellPositionNamesRow } | undefined {
+  const row = Object.hasOwn(data.rows, id) ? data.rows[id] : undefined;
+  const guide = row && data.guides[row.guide];
+  const analog = row && data.analogs[row.analog];
+  const antipode = row && data.antipodes[row.antipode];
+  const occult = row && data.occults[row.occult];
+  if (!row || !guide || !analog || !antipode || !occult) return undefined;
+  const names = row.names === undefined ? undefined : data.position_names[row.names];
+  return {
+    rules: {
+      guide: { moves: guide.moves },
+      analog: { seal_sum: analog.seal_sum },
+      antipode: { seal_step: antipode.seal_step },
+      occult: occult.flip_tone
+        ? { seal_sum: occult.seal_sum, flip_tone: true, tone_sum: occult.tone_sum }
+        : { seal_sum: occult.seal_sum, flip_tone: false },
+    },
+    ...(names !== undefined && { names }),
+  };
+}
+
 /** Read a Mesoamerican chart-data pack's `data` files (`LoadedMethod.data`). `data` is null when `problems` is not empty. */
 export function parseMesoamericanData(
   files: Readonly<Record<string, unknown>>,
 ): ChartDataIssues & { data: MesoamericanChartData | null } {
   const o = new Issues();
-  const f = filesByName(files, FILES, o);
+  const f = filesByName(files, [...FILES, DREAMSPELL_FILE], o);
   const first = Object.keys(files)[0] ?? '';
   if (o.problems.length === 0)
     for (const n of FILES)
@@ -261,6 +484,9 @@ export function parseMesoamericanData(
     return ls && { lords: ls };
   });
 
+  const dsFile = f[DREAMSPELL_FILE];
+  const dreamspell = dsFile ? parseDreamspell(dsFile, o) : undefined;
+
   const s = fileOf('schools');
   const correlations = take<CorrelationRow>('schools', 'correlations', (id, r, file) => {
     if (int(r.jdn, CORRELATION_MIN, CORRELATION_MAX)) return { jdn: r.jdn };
@@ -319,7 +545,26 @@ export function parseMesoamericanData(
           o.problem(file, `\`${id}.${k}\` names \`${v}\`, which the pack does not define.`);
         return typeof v === 'string' ? v : '';
       };
+      // A Dreamspell row is optional; one the file lacks, or a file the pack lacks, is a problem (a bad file is already one).
+      const ds = row.dreamspell;
+      let dreamspellRow: string | undefined;
+      if (ds !== undefined) {
+        if (typeof ds !== 'string')
+          o.problem(file, `\`${id}.dreamspell\` must name a row of dreamspell.yaml.`);
+        else if (!dsFile)
+          o.problem(
+            file,
+            `\`${id}.dreamspell\` names \`${ds}\`, but the pack has no dreamspell.yaml.`,
+          );
+        else if (dreamspell && !Object.hasOwn(dreamspell.rows, ds))
+          o.problem(
+            file,
+            `\`${id}.dreamspell\` names \`${ds}\`, which dreamspell.yaml does not define.`,
+          );
+        else dreamspellRow = ds;
+      }
       return {
+        ...(dreamspellRow !== undefined && { dreamspell: dreamspellRow }),
         day_signs: ref('day_signs', day_signs),
         haab_months: ref('haab_months', haab_months),
         lords: ref('lords', lords),
@@ -333,7 +578,8 @@ export function parseMesoamericanData(
   if (s && (schools.length === 0 || default_school === null) && o.problems.length === 0)
     o.problem(s.file, 'The pack defines no school.');
   if (o.problems.length > 0) return { data: null, problems: o.problems, warnings: o.warnings };
-  const docs = Object.fromEntries(Object.entries(f).flatMap(([k, v]) => (v ? [[k, v.doc]] : [])));
+  // `dreamspell.yaml` stays out of the hash (HASH-DECISION): its own hash is `dreamspell.hash`.
+  const docs = Object.fromEntries(FILES.flatMap((k) => (f[k] ? [[k, f[k].doc]] : [])));
   return {
     data: {
       kind: 'mesoamerican',
@@ -346,6 +592,7 @@ export function parseMesoamericanData(
       year_bearers,
       schools,
       default_school,
+      ...(dreamspell && { dreamspell }),
     },
     problems: [],
     warnings: o.warnings,

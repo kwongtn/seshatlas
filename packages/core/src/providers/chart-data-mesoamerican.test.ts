@@ -9,12 +9,14 @@ import { parsePack } from '../packs/pack.js';
 import type { LoadedMethod } from '../packs/types.js';
 import { zonedTimestamp } from '../time.js';
 import {
+  dreamspellRow,
   hasMesoamericanData,
   mesoamericanDataIssues,
   parseMesoamericanData,
 } from './chart-data-mesoamerican.js';
 import { BUILTIN, loadChartPack, REPO } from './chart-data-test-util.js';
 import { mesoamericanFacts } from './mesoamerican.js';
+import { dreamspellPositions, kinParts } from './mesoamerican-dreamspell.js';
 
 // biome-ignore lint/suspicious/noExplicitAny: the tests edit arbitrary YAML documents
 type Doc = Record<string, any>;
@@ -581,5 +583,283 @@ describe('docs/CHART-DATA-PACKS.md: the Mesoamerican example', () => {
     expect(
       mesoamericanFacts(input, { chart_data: m?.data ?? {}, correlation: 584283 }).long_count.kin,
     ).toBe(0);
+  });
+});
+
+// ---- the optional dreamspell.yaml (SPEC 12.8, round R-3a4) ----
+// The fixture is built here (the same shape as the file in the held folder; the built-in pack does not have the file yet), so the
+// parser is tested whatever the pack decision is. Names are those of Wikipedia and yokai.jp (E-dreamspell.md section 4).
+describe('the optional dreamspell.yaml', () => {
+  const SEALS =
+    'Red Dragon,White Wind,Blue Night,Yellow Seed,Red Serpent,White World-Bridger,Blue Hand,Yellow Star,Red Moon,White Dog,Blue Monkey,Yellow Human,Red Skywalker,White Wizard,Blue Eagle,Yellow Warrior,Red Earth,White Mirror,Blue Storm,Yellow Sun'.split(
+      ',',
+    );
+  const TONES =
+    'Magnetic,Lunar,Electric,Self-Existing,Overtone,Rhythmic,Resonant,Galactic,Solar,Planetary,Spectral,Crystal,Cosmic'.split(
+      ',',
+    );
+  const keyOf = (n: string) => n.toLowerCase().replaceAll(' ', '-');
+  const entry = (n: string) => ({ key: keyOf(n), name: n });
+  const MOVES = [0, -8, 4, -4, 8, 0, -8, 4, -4, 8, 0, -8, 4];
+  const doc = (): Doc => ({
+    schema: 'seshatlas/mesoamerican-dreamspell/v1',
+    seals: { name: { en: 'Seals' }, source: 'x', list: SEALS.map(entry) },
+    tones: { name: { en: 'Tones' }, source: 'x', list: TONES.map(entry) },
+    guides: {
+      'tone-table': {
+        draft: true,
+        source: 'x',
+        moves: MOVES.map((move, i) => ({ tone: i + 1, move })),
+      },
+    },
+    analogs: { 'seal-sum-19': { seal_sum: 19, source: 'x' } },
+    antipodes: { 'seal-plus-10': { seal_step: 10, source: 'x' } },
+    occults: {
+      'kin-sum-261': { seal_sum: 21, flip_tone: true, tone_sum: 14, source: 'x' },
+      'same-tone': { seal_sum: 21, flip_tone: false, source: 'x' },
+    },
+    position_names: {
+      traditional: {
+        destiny: 'Destiny',
+        guide: 'Guide',
+        analog: 'Analog',
+        antipode: 'Antipode',
+        occult: 'Occult',
+        source: 'x',
+      },
+    },
+    rows: {
+      default: {
+        guide: 'tone-table',
+        analog: 'seal-sum-19',
+        antipode: 'seal-plus-10',
+        occult: 'kin-sum-261',
+        source: 'x',
+      },
+      'occult-same-tone': {
+        guide: 'tone-table',
+        analog: 'seal-sum-19',
+        antipode: 'seal-plus-10',
+        occult: 'same-tone',
+        source: 'x',
+      },
+      'traditional-names': {
+        guide: 'tone-table',
+        analog: 'seal-sum-19',
+        antipode: 'seal-plus-10',
+        occult: 'kin-sum-261',
+        names: 'traditional',
+        source: 'x',
+      },
+    },
+  });
+  /** The built-in four files plus a dreamspell file (edited by `edit`), and every school of the pack naming the row `default`. */
+  function bag(edit: (d: Doc) => void = () => {}, schoolsName = true): Docs {
+    const d = clone();
+    const ds = doc();
+    edit(ds);
+    d['./dreamspell.yaml'] = ds;
+    if (schoolsName)
+      for (const s of Object.values(file(d, 'schools').doc.schools as Record<string, Doc>))
+        s.dreamspell = 'default';
+    return d;
+  }
+  const refused = (d: Docs) =>
+    parseMesoamericanData(d)
+      .problems.map((p) => p.message)
+      .join(' | ');
+
+  it('absent file, absent tables: the built-in four files give no dreamspell property and no school names a row', () => {
+    const r = parseMesoamericanData(base);
+    expect(r.problems).toEqual([]);
+    expect(r.data).not.toHaveProperty('dreamspell');
+    for (const s of r.data?.schools ?? []) expect(s).not.toHaveProperty('dreamspell');
+  });
+
+  it('a valid file parses: twenty seals, thirteen tones, the rule rows and the three rows, and every school can name one', () => {
+    const r = parseMesoamericanData(bag());
+    expect(r.problems).toEqual([]);
+    expect(r.warnings).toEqual([]);
+    const ds = r.data?.dreamspell;
+    expect(ds?.seals.list.map((e) => e.name)).toEqual(SEALS);
+    expect(ds?.seals.list[5]).toEqual({ key: 'white-world-bridger', name: 'White World-Bridger' });
+    expect(ds?.tones.list.map((e) => e.name)).toEqual(TONES);
+    expect(ds?.guides['tone-table']).toMatchObject({ draft: true, moves: MOVES });
+    expect(Object.keys(ds?.rows ?? {})).toEqual([
+      'default',
+      'occult-same-tone',
+      'traditional-names',
+    ]);
+    expect(ds?.hash).toMatch(/^[0-9a-f]{16}$/);
+    expect(r.data?.schools.every((s) => s.dreamspell === 'default')).toBe(true);
+  });
+
+  it('the file is outside `hash`: the four files hash as before, the file has its own hash that follows its content only', () => {
+    const four = parseMesoamericanData(base).data;
+    const five = parseMesoamericanData(bag(() => {}, false)).data;
+    expect(five?.hash).toBe(four?.hash);
+    expect(five?.dreamspell?.hash).not.toBe(five?.hash);
+    const reordered = bag(() => {}, false);
+    reordered['./dreamspell.yaml'] = Object.fromEntries(
+      Object.entries(reordered['./dreamspell.yaml'] as Doc).reverse(),
+    );
+    expect(parseMesoamericanData(reordered).data?.dreamspell?.hash).toBe(five?.dreamspell?.hash);
+    const edited = bag((d) => {
+      d.guides['tone-table'].moves[1].move = -9;
+    }, false);
+    expect(parseMesoamericanData(edited).data?.dreamspell?.hash).not.toBe(five?.dreamspell?.hash);
+    expect(parseMesoamericanData(edited).data?.hash).toBe(four?.hash);
+  });
+
+  it('is not one of the four table files: a bag with it alone is not a Mesoamerican pack', () => {
+    expect(hasMesoamericanData({ './dreamspell.yaml': {} })).toBe(false);
+    expect(hasMesoamericanData(bag())).toBe(true);
+  });
+
+  it('a school that names a row the file lacks, or a row when there is no file, is refused', () => {
+    expect(refused(bag((d) => delete d.rows.default))).toContain(
+      '`default.dreamspell` names `default`, which dreamspell.yaml does not define',
+    );
+    const none = clone();
+    file(none, 'schools').doc.schools.default.dreamspell = 'default';
+    expect(refused(none)).toContain(
+      '`default.dreamspell` names `default`, but the pack has no dreamspell.yaml',
+    );
+    const odd = bag();
+    file(odd, 'schools').doc.schools.default.dreamspell = 7;
+    expect(refused(odd)).toContain('`default.dreamspell` must name a row of dreamspell.yaml');
+  });
+
+  it('a school that names no row parses, and the pack keeps working (the payload then says not_in_pack)', () => {
+    const d = bag(() => {}, false);
+    expect(parseMesoamericanData(d).problems).toEqual([]);
+    expect(parseMesoamericanData(d).data?.schools.every((s) => s.dreamspell === undefined)).toBe(
+      true,
+    );
+  });
+
+  it('refuses a seal list that is not twenty long, a tone list that is not thirteen long', () => {
+    expect(refused(bag((d) => d.seals.list.pop()))).toContain(
+      '`seals.list` must be a list of exactly 20 entries',
+    );
+    expect(refused(bag((d) => d.seals.list.push(entry('Extra'))))).toContain('exactly 20 entries');
+    expect(refused(bag((d) => d.tones.list.pop()))).toContain(
+      '`tones.list` must be a list of exactly 13 entries',
+    );
+    expect(refused(bag((d) => d.tones.list.push(entry('Extra'))))).toContain('exactly 13 entries');
+    expect(refused(bag((d) => delete d.seals))).toContain('`seals` must be a mapping');
+  });
+
+  it('refuses a Guide table that lacks one of the thirteen tones, by length or by a repeated tone', () => {
+    expect(refused(bag((d) => d.guides['tone-table'].moves.pop()))).toContain(
+      '`tone-table.moves` must be a list of exactly 13 entries',
+    );
+    expect(
+      refused(
+        bag((d) => {
+          d.guides['tone-table'].moves[12].tone = 12;
+        }),
+      ),
+    ).toContain('needs one move for each tone from 1 to 13');
+    expect(refused(bag((d) => (d.guides['tone-table'].moves[0].tone = 14)))).toContain(
+      'has an entry that is not valid',
+    );
+    expect(refused(bag((d) => (d.guides['tone-table'].moves[0].move = 20)))).toContain(
+      'has an entry that is not valid',
+    );
+    expect(refused(bag((d) => (d.guides['tone-table'].draft = 'yes')))).toContain(
+      '`draft` must be true or false',
+    );
+  });
+
+  it('the Guide moves are read in the order of the tones whatever the order in the file', () => {
+    const d = bag((x) => x.guides['tone-table'].moves.reverse());
+    expect(parseMesoamericanData(d).data?.dreamspell?.guides['tone-table']?.moves).toEqual(MOVES);
+  });
+
+  it('refuses a source note over 600 characters, on a table and on a row', () => {
+    for (const edit of [
+      (d: Doc) => (d.seals.source = 'x'.repeat(601)),
+      (d: Doc) => (d.rows.default.source = 'x'.repeat(601)),
+      (d: Doc) => (d.guides['tone-table'].source = 'x'.repeat(601)),
+    ])
+      expect(refused(bag(edit))).toContain('`source` must be plain text of at most 600 characters');
+    expect(refused(bag((d) => (d.rows.default.source = 'x'.repeat(600))))).toBe('');
+  });
+
+  it('refuses a repeated key, a name that is not one plain line, and an id that is not valid', () => {
+    expect(refused(bag((d) => (d.seals.list[1].key = 'red-dragon')))).toContain(
+      '`seals.list` repeats a key',
+    );
+    expect(refused(bag((d) => (d.seals.list[0].name = 'Red | Dragon')))).toContain(
+      'has an entry that is not valid',
+    );
+    expect(refused(bag((d) => (d.seals.list[0].name = 'Red  Dragon')))).toContain(
+      'has an entry that is not valid',
+    );
+    expect(refused(bag((d) => (d.tones.list[0].key = 'Magnetic')))).toContain(
+      'has an entry that is not valid',
+    );
+    expect(refused(bag((d) => (d.guides.Bad = d.guides['tone-table'])))).toContain(
+      'not a valid id',
+    );
+  });
+
+  it('refuses a rule that is out of range or inconsistent, and a row that names what the file lacks', () => {
+    expect(refused(bag((d) => (d.analogs['seal-sum-19'].seal_sum = 1)))).toContain(
+      'needs `seal_sum`',
+    );
+    expect(refused(bag((d) => (d.antipodes['seal-plus-10'].seal_step = 0)))).toContain(
+      'needs `seal_step`',
+    );
+    expect(refused(bag((d) => delete d.occults['kin-sum-261'].tone_sum))).toContain(
+      'needs `tone_sum`',
+    );
+    expect(refused(bag((d) => (d.occults['same-tone'].tone_sum = 14)))).toContain('keeps the tone');
+    expect(refused(bag((d) => delete d.occults['same-tone'].flip_tone))).toContain('`flip_tone`');
+    expect(refused(bag((d) => (d.rows.default.guide = 'nope')))).toContain(
+      '`default` `guide` must name a row of `guides`',
+    );
+    expect(refused(bag((d) => delete d.rows.default.occult))).toContain(
+      '`occult` must name a row of `occults`',
+    );
+    expect(refused(bag((d) => (d.rows.default.names = 'nope')))).toContain(
+      '`names` must name a row of `position_names`',
+    );
+    expect(refused(bag((d) => delete d.position_names.traditional.occult))).toContain(
+      'needs a short name for `occult`',
+    );
+  });
+
+  it('a reserved key or an oversized table in the file is refused like the other files', () => {
+    const d = bag();
+    (d['./dreamspell.yaml'] as Doc).seals = JSON.parse('{"list":[],"__proto__":{"x":1}}');
+    expect(refused(d)).toContain('reserved key');
+    expect(
+      refused(bag((x) => (x.rows.extra = { big: Array.from({ length: 200_001 }, () => 0) }))),
+    ).toContain('too large');
+  });
+
+  it('dreamspellRow gives the kernel its rules, and the position names only when the row names them', () => {
+    const ds = parseMesoamericanData(bag()).data?.dreamspell;
+    if (!ds) throw new Error('no dreamspell');
+    const def = dreamspellRow(ds, 'default');
+    const same = dreamspellRow(ds, 'occult-same-tone');
+    const trad = dreamspellRow(ds, 'traditional-names');
+    expect(def?.rules).toEqual({
+      guide: { moves: MOVES },
+      analog: { seal_sum: 19 },
+      antipode: { seal_step: 10 },
+      occult: { seal_sum: 21, flip_tone: true, tone_sum: 14 },
+    });
+    expect(same?.rules.occult).toEqual({ seal_sum: 21, flip_tone: false });
+    expect(def?.names).toBeUndefined();
+    expect(trad?.names).toMatchObject({ destiny: 'Destiny', occult: 'Occult' });
+    expect(dreamspellRow(ds, 'missing')).toBeUndefined();
+    expect(dreamspellRow(ds, '__proto__')).toBeUndefined();
+    // the rows drive the kernel: kin 207 has the Occult 54 by the kin sum and 194 keeping the tone (computed, not published)
+    expect(def && dreamspellPositions(kinParts(207), def.rules).occult.kin).toBe(54);
+    expect(same && dreamspellPositions(kinParts(207), same.rules).occult.kin).toBe(194);
+    expect(def && dreamspellPositions(kinParts(207), def.rules).guide.kin).toBe(259);
   });
 });
