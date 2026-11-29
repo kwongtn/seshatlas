@@ -1,5 +1,6 @@
 // Prompt and method pack semantics (SPEC §6.6, §6.7).
 
+import { chartDiagramProblems } from '../chartviz/diagram-pack/load.js';
 import { chartStyleProblems } from '../chartviz/style.js';
 import { ichingDataProblems } from '../methods/iching-data.js';
 import type { ChartDataIssues } from '../providers/chart-data.js';
@@ -168,6 +169,13 @@ export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): L
     if (method.input_kind !== 'chart')
       reportAt(run, doc, '/input_kind', 'SCHEMA', 'A chart-style pack has `input_kind: chart`.');
     for (const p of chartStyleProblems(loaded.data))
+      report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+  }
+  // chart-diagram packs (ADR-0134): a template over the closed scene model, art as path data and credits; refused, never ignored.
+  if (method.adapter === 'chart-diagram') {
+    if (method.input_kind !== 'chart')
+      reportAt(run, doc, '/input_kind', 'SCHEMA', 'A chart-diagram pack has `input_kind: chart`.');
+    for (const p of chartDiagramProblems(loaded.data, { packId: method.id }))
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
   }
   // rectification packs (ADR-0105): questions, techniques and schools are checked in code; a pack cannot ship code. Warnings

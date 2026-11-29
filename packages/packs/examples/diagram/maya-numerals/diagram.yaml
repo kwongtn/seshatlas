@@ -1,0 +1,43 @@
+# Long Count numerals: an example diagram pack (CC0, our own drawing). The five positions of the Long Count of the birth date, each written
+# as a Maya bar-and-dot numeral that the template builds from the payload number: a bar is 5, a dot is 1, zero is a shell (art.yaml).
+# What the grammar needed: `div`, `mod`, a `for` whose count is computed (bars, dots), a second computed count for the dots (their centring repeats `mod`), `in` as
+# the range guard 1..19 (there is no `lt`), `tables` and `lookup` for fixed words and rows, `fmt` for the printed number, and `art` for the shell.
+# A computed count draws shapes only: the numbers and names printed are the provider's (typing rule, docs/CHART-DIAGRAM-PACKS.md).
+schema: seshatlas/diagram/v1
+kind: long-count-numerals
+name: { en: "Long Count numerals (example)" }
+description: { en: "The Long Count of the birth date as bar-and-dot numerals. Names and numbers only; nothing is interpreted." }
+provider: mesoamerican
+requires: { provider_version: "1" }
+reads: [/long_count/*]
+reads_place: false
+family: cycles
+canvas: { w: 240, h: 370 }
+tables:
+  y0: { baktun: 60, katun: 130, tun: 200, winal: 270, kin: 340 }
+  words: { baktun: "Baktun", katun: "Katun", tun: "Tun", winal: "Winal", kin: "Kin" }
+credits:
+  - { what: layout, licence: CC0-1.0, author: "The Seshatlas project", attribution: "Layout by the Seshatlas project, CC0", use: shared }
+  - { what: art, licence: CC0-1.0, author: "The Seshatlas project", attribution: "Shell drawn by the Seshatlas project, CC0", use: shared }
+table: { caption: "Long Count positions", columns: [Position, Number] }
+nodes:
+  - for: p
+    over: [baktun, katun, tun, winal, kin]
+    nodes:
+      - { type: line, key: "lc.rule.{p}", layer: grid, from: [10, { fn: add, args: [{ fn: lookup, args: [{ var: y0 }, { var: p }] }, 12] }], to: [230, { fn: add, args: [{ fn: lookup, args: [{ var: y0 }, { var: p }] }, 12] }], tone: line, width: 1 }
+      - { type: text, key: "lc.name.{p}", layer: terms, at: [16, { fn: sub, args: [{ fn: lookup, args: [{ var: y0 }, { var: p }] }, 14] }], text: { fn: lookup, args: [{ var: words }, { var: p }] }, size: 13, tone: muted, anchor: start }
+      - { type: text, key: "lc.number.{p}", layer: terms, at: [226, { fn: sub, args: [{ fn: lookup, args: [{ var: y0 }, { var: p }] }, 14] }], text: { fn: fmt, args: [{ ptr: "/long_count/{p}" }, int] }, size: 16, tone: ink, anchor: end, weight: bold,
+          mark: { label: { fn: lookup, args: [{ var: words }, { var: p }] }, row: [{ fn: lookup, args: [{ var: words }, { var: p }] }, { fn: fmt, args: [{ ptr: "/long_count/{p}" }, int] }] } }
+      - { type: path, art: shell, key: "lc.zero.{p}", layer: cycles, at: [120, { fn: sub, args: [{ fn: lookup, args: [{ var: y0 }, { var: p }] }, 9] }], size: 38, when: { fn: eq, args: [{ ptr: "/long_count/{p}" }, 0] } }
+      - for: j
+        over: { count: { fn: div, args: [{ fn: sub, args: [{ ptr: "/long_count/{p}" }, { fn: mod, args: [{ ptr: "/long_count/{p}" }, 5] }] }, 5] }, max: 3 }
+        when: { fn: in, args: [{ ptr: "/long_count/{p}" }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]] }
+        layer: cycles
+        nodes:
+          - { type: rect, key: "lc.bar.{p}.{j}", at: [101, { fn: sub, args: [{ fn: sub, args: [{ fn: lookup, args: [{ var: y0 }, { var: p }] }, 8] }, { fn: mul, args: [{ var: j }, 11] }] }], w: 38, h: 8, tone: ink, fill: ink, width: 1 }
+      - for: i
+        over: { count: { fn: mod, args: [{ ptr: "/long_count/{p}" }, 5] }, max: 4 }
+        when: { fn: in, args: [{ ptr: "/long_count/{p}" }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]] }
+        layer: cycles
+        nodes:
+          - { type: circle, key: "lc.dot.{p}.{i}", at: [{ fn: sub, args: [{ fn: add, args: [120, { fn: mul, args: [{ var: i }, 9.5] }] }, { fn: mul, args: [{ fn: sub, args: [{ fn: mod, args: [{ ptr: "/long_count/{p}" }, 5] }, 1] }, 4.75] }] }, { fn: sub, args: [{ fn: sub, args: [{ fn: lookup, args: [{ var: y0 }, { var: p }] }, 4] }, { fn: mul, args: [{ fn: div, args: [{ fn: sub, args: [{ ptr: "/long_count/{p}" }, { fn: mod, args: [{ ptr: "/long_count/{p}" }, 5] }] }, 5] }, 11] }] }], r: 4, tone: ink, fill: ink, width: 1 }

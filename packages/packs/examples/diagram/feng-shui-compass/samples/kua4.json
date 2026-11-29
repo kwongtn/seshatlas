@@ -1,0 +1,90 @@
+{
+  "kua": {
+    "status": "ok",
+    "year": 2023,
+    "year_boundary": "lichun",
+    "raw": 4,
+    "number": 4,
+    "converted": false,
+    "trigram": "xun",
+    "group": "east",
+    "mansions": [
+      {
+        "id": "sheng-qi",
+        "direction": "N"
+      },
+      {
+        "id": "jue-ming",
+        "direction": "NE"
+      },
+      {
+        "id": "yan-nian",
+        "direction": "E"
+      },
+      {
+        "id": "fu-wei",
+        "direction": "SE"
+      },
+      {
+        "id": "tian-yi",
+        "direction": "S"
+      },
+      {
+        "id": "wu-gui",
+        "direction": "SW"
+      },
+      {
+        "id": "liu-sha",
+        "direction": "W"
+      },
+      {
+        "id": "huo-hai",
+        "direction": "NW"
+      }
+    ]
+  },
+  "labels": {
+    "mansion": {
+      "fu-wei": {
+        "en": "Fu Wei",
+        "zh-CN": "伏位",
+        "zh-TW": "伏位"
+      },
+      "huo-hai": {
+        "en": "Huo Hai",
+        "zh-CN": "祸害",
+        "zh-TW": "禍害"
+      },
+      "jue-ming": {
+        "en": "Jue Ming",
+        "zh-CN": "绝命",
+        "zh-TW": "絕命"
+      },
+      "liu-sha": {
+        "en": "Liu Sha",
+        "zh-CN": "六煞",
+        "zh-TW": "六煞"
+      },
+      "sheng-qi": {
+        "en": "Sheng Qi",
+        "zh-CN": "生气",
+        "zh-TW": "生氣"
+      },
+      "tian-yi": {
+        "en": "Tian Yi",
+        "zh-CN": "天医",
+        "zh-TW": "天醫"
+      },
+      "wu-gui": {
+        "en": "Wu Gui",
+        "zh-CN": "五鬼",
+        "zh-TW": "五鬼"
+      },
+      "yan-nian": {
+        "en": "Yan Nian",
+        "zh-CN": "延年",
+        "zh-TW": "延年"
+      }
+    }
+  }
+}

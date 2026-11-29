@@ -1,0 +1,42 @@
+# Eight sectors: an example diagram pack (CC0, our own geometry). The eight mansions of a Kua number, each at the compass point the payload
+# gives it, drawn as a ring of eight sectors with the names. The view option turns the picture: `south_up` puts South at the top (the
+# traditional way, the default), `north_up` puts North at the top. What the grammar needed: `for` over fixed slots, `lookup` from the
+# direction to an angle, `polar` for the places, `label` for the names the payload carries in its own `labels`, `if` and `eq` on the
+# option, `when` as the absent branch (a payload without a Kua block draws the empty ring and one word), and the density var.
+schema: seshatlas/diagram/v1
+kind: eight-sectors
+name: { en: "Eight sectors (example)", zh-CN: "八个扇区（示例）", zh-TW: "八個扇區（示例）" }
+description: { en: "The eight mansions of a Kua number by compass point, with a view option. Names only; nothing is interpreted." }
+provider: feng-shui
+requires: { provider_version: "1" }
+reads: [/kua/status, /kua/number, /kua/mansions/*/id, /kua/mansions/*/direction, /labels/mansion]
+reads_place: false
+family: cycles
+canvas: { w: 300, h: 300 }
+options:
+  orientation: { values: [south_up, north_up], default: south_up }
+tables:
+  angle: { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 }
+  word: { N: North, NE: Northeast, E: East, SE: Southeast, S: South, SW: Southwest, W: West, NW: Northwest }
+credits:
+  - { what: layout, licence: CC0-1.0, author: "The Seshatlas project", attribution: "Layout by the Seshatlas project, CC0", use: shared }
+table: { caption: "Mansions by direction", columns: [Direction, Mansion] }
+nodes:
+  - { type: circle, key: "ring.outer", layer: grid, at: [150, 150], r: 140, tone: line.strong, width: 1.5 }
+  - { type: circle, key: "ring.inner", layer: grid, at: [150, 150], r: 40, tone: line.strong, width: 1.5 }
+  - for: k
+    over: [0, 1, 2, 3, 4, 5, 6, 7]
+    layer: grid
+    nodes:
+      - { type: line, key: "ring.rule.{k}", from: { fn: polar, args: [150, 150, 40, { fn: add, args: [{ fn: mul, args: [{ var: k }, 45] }, 22.5] }] }, to: { fn: polar, args: [150, 150, 140, { fn: add, args: [{ fn: mul, args: [{ var: k }, 45] }, 22.5] }] }, tone: line, width: 1 }
+  - { type: text, key: "top.note", layer: terms, at: [10, 16], text: { fn: if, args: [{ fn: eq, args: [{ var: orientation }, south_up] }, "South at top", "North at top"] }, size: 10, tone: muted, anchor: start }
+  - { type: text, key: "centre.absent", layer: centre, at: [150, 154], text: "Not available", size: 11, tone: muted, anchor: middle, when: { fn: not, args: [{ fn: eq, args: [{ ptr: /kua/status }, ok] }] } }
+  - { type: text, key: "centre.number", layer: centre, at: [150, 156], text: { fn: fmt, args: [{ ptr: /kua/number }, int] }, size: 22, tone: ink, anchor: middle, weight: bold, when: { fn: eq, args: [{ ptr: /kua/status }, ok] } }
+  - for: i
+    over: [0, 1, 2, 3, 4, 5, 6, 7]
+    when: { fn: eq, args: [{ ptr: /kua/status }, ok] }
+    nodes:
+      - { type: text, key: "sector.letter.{i}", layer: signs, at: { fn: polar, args: [150, 150, 122, { fn: add, args: [{ fn: lookup, args: [{ var: angle }, { ptr: "/kua/mansions/{i}/direction" }] }, { fn: if, args: [{ fn: eq, args: [{ var: orientation }, south_up] }, 180, 0] }] }] }, text: { ptr: "/kua/mansions/{i}/direction" }, size: 11, tone: muted, anchor: middle,
+          mark: { label: { ptr: "/kua/mansions/{i}/direction" }, row: [{ fn: lookup, args: [{ var: word }, { ptr: "/kua/mansions/{i}/direction" }] }, { fn: label, args: [mansion, { ptr: "/kua/mansions/{i}/id" }] }] } }
+      - { type: text, key: "sector.name.{i}", layer: palaces, at: { fn: polar, args: [150, 150, 84, { fn: add, args: [{ fn: lookup, args: [{ var: angle }, { ptr: "/kua/mansions/{i}/direction" }] }, { fn: if, args: [{ fn: eq, args: [{ var: orientation }, south_up] }, 180, 0] }] }] }, text: { fn: label, args: [mansion, { ptr: "/kua/mansions/{i}/id" }] }, size: 12, tone: ink, anchor: middle, when: { fn: not, args: [{ fn: eq, args: [{ var: density }, glyphs] }] } }
+      - { type: text, key: "sector.word.{i}", layer: palaces, at: { fn: polar, args: [150, 150, 84, { fn: add, args: [{ fn: lookup, args: [{ var: angle }, { ptr: "/kua/mansions/{i}/direction" }] }, { fn: if, args: [{ fn: eq, args: [{ var: orientation }, south_up] }, 180, 0] }] }] }, text: { fn: lookup, args: [{ var: word }, { ptr: "/kua/mansions/{i}/direction" }] }, size: 9, tone: faint, anchor: middle, dy: 12, when: { fn: eq, args: [{ var: density }, full] } }

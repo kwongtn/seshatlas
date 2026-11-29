@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 370" role="img" aria-labelledby="sd71132dd-title sd71132dd-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="sd71132dd-title">Long Count numerals (example)</title>
+<desc id="sd71132dd-desc">The Long Count of the birth date as bar-and-dot numerals. Names and numbers only; nothing is interpreted.</desc>
+<g id="background">
+<rect x="0" y="0" width="240" height="370" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<line x1="10" y1="72" x2="230" y2="72" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="10" y1="142" x2="230" y2="142" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="10" y1="212" x2="230" y2="212" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="10" y1="282" x2="230" y2="282" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="10" y1="352" x2="230" y2="352" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+</g>
+<g id="cycles">
+<path d="M103 51A17 9 0 1 1 137 51A17 9 0 1 1 103 51Z" fill="#fbf7f0" stroke="#2a2420" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 46Q116 51 112 56M120 46Q124 51 120 56M128 46Q132 51 128 56" fill="none" stroke="#2a2420" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="101" y="122" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="111" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="100" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="105.75" cy="93" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="115.25" cy="93" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="124.75" cy="93" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="134.25" cy="93" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="192" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="110.5" cy="185" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="120" cy="185" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="129.5" cy="185" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="262" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="251" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="240" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="115.25" cy="233" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="124.75" cy="233" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="332" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="321" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<rect x="101" y="310" width="38" height="8" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="105.75" cy="303" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="115.25" cy="303" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="124.75" cy="303" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+<circle cx="134.25" cy="303" r="4" fill="#2a2420" stroke="#2a2420" stroke-width="1"/>
+</g>
+<g id="terms">
+<text x="16" y="46" text-anchor="start" font-size="13" fill="#5b5147">Baktun</text>
+<text x="226" y="46" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">0</text>
+<text x="16" y="116" text-anchor="start" font-size="13" fill="#5b5147">Katun</text>
+<text x="226" y="116" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">19</text>
+<text x="16" y="186" text-anchor="start" font-size="13" fill="#5b5147">Tun</text>
+<text x="226" y="186" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">8</text>
+<text x="16" y="256" text-anchor="start" font-size="13" fill="#5b5147">Winal</text>
+<text x="226" y="256" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">17</text>
+<text x="16" y="326" text-anchor="start" font-size="13" fill="#5b5147">Kin</text>
+<text x="226" y="326" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">19</text>
+</g>
+</svg>

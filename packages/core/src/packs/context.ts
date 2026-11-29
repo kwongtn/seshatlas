@@ -33,6 +33,8 @@ export const BUILTIN_ADAPTERS: readonly string[] = [
   'kp',
   // The look of chart pictures (ADR-0075): data only, no calculation.
   'chart-style',
+  // Declarative diagram packs (CP, ADR-0134): a template over the closed scene model, art as path data, credits; data only.
+  'chart-diagram',
   // Question banks and technique tables of the Reverse engineer section (MRE, ADR-0105): data only.
   'rectification',
 ];

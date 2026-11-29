@@ -1,0 +1,13 @@
+# The zero shell of the Maya numerals, our own drawing (CC0). A shell is an oval with three folds: path data only, in a 38 x 18 box.
+{
+  "schema": "seshatlas/diagram-art/v1",
+  "items": {
+    "shell": {
+      "box": [38, 18],
+      "paths": [
+        { "d": "M2 9A17 9 0 1 1 36 9A17 9 0 1 1 2 9Z", "fill": "face", "stroke": "ink", "width": 1.5 },
+        { "d": "M11 4Q15 9 11 14M19 4Q23 9 19 14M27 4Q31 9 27 14", "stroke": "ink", "width": 1 }
+      ]
+    }
+  }
+}

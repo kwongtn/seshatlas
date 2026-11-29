@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-labelledby="s963d9b24-title s963d9b24-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s963d9b24-title">Eight sectors (example)</title>
+<desc id="s963d9b24-desc">The eight mansions of a Kua number by compass point, with a view option. Names only; nothing is interpreted.</desc>
+<g id="background">
+<rect x="0" y="0" width="300" height="300" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="signs">
+<text x="150" y="272" text-anchor="middle" font-size="11" fill="#5b5147">N</text>
+<text x="63.73" y="236.27" text-anchor="middle" font-size="11" fill="#5b5147">NE</text>
+<text x="28" y="150" text-anchor="middle" font-size="11" fill="#5b5147">E</text>
+<text x="63.73" y="63.73" text-anchor="middle" font-size="11" fill="#5b5147">SE</text>
+<text x="150" y="28" text-anchor="middle" font-size="11" fill="#5b5147">S</text>
+<text x="236.27" y="63.73" text-anchor="middle" font-size="11" fill="#5b5147">SW</text>
+<text x="272" y="150" text-anchor="middle" font-size="11" fill="#5b5147">W</text>
+<text x="236.27" y="236.27" text-anchor="middle" font-size="11" fill="#5b5147">NW</text>
+</g>
+<g id="grid">
+<circle cx="150" cy="150" r="140" fill="none" stroke="#837462" stroke-width="1.5"/>
+<circle cx="150" cy="150" r="40" fill="none" stroke="#837462" stroke-width="1.5"/>
+<line x1="165.31" y1="113.04" x2="203.58" y2="20.66" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="186.96" y1="134.69" x2="279.34" y2="96.42" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="186.96" y1="165.31" x2="279.34" y2="203.58" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="165.31" y1="186.96" x2="203.58" y2="279.34" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="134.69" y1="186.96" x2="96.42" y2="279.34" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="113.04" y1="165.31" x2="20.66" y2="203.58" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="113.04" y1="134.69" x2="20.66" y2="96.42" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+<line x1="134.69" y1="113.04" x2="96.42" y2="20.66" fill="none" stroke="#ddd2c0" stroke-width="1"/>
+</g>
+<g id="palaces">
+<text x="150" y="234" text-anchor="middle" font-size="12" fill="#2a2420">Sheng Qi</text>
+<text x="90.6" y="209.4" text-anchor="middle" font-size="12" fill="#2a2420">Jue Ming</text>
+<text x="66" y="150" text-anchor="middle" font-size="12" fill="#2a2420">Yan Nian</text>
+<text x="90.6" y="90.6" text-anchor="middle" font-size="12" fill="#2a2420">Fu Wei</text>
+<text x="150" y="66" text-anchor="middle" font-size="12" fill="#2a2420">Tian Yi</text>
+<text x="209.4" y="90.6" text-anchor="middle" font-size="12" fill="#2a2420">Wu Gui</text>
+<text x="234" y="150" text-anchor="middle" font-size="12" fill="#2a2420">Liu Sha</text>
+<text x="209.4" y="209.4" text-anchor="middle" font-size="12" fill="#2a2420">Huo Hai</text>
+</g>
+<g id="centre">
+<text x="150" y="156" text-anchor="middle" font-size="22" font-weight="bold" fill="#2a2420">4</text>
+</g>
+<g id="terms">
+<text x="10" y="16" text-anchor="start" font-size="10" fill="#5b5147">South at top</text>
+</g>
+</svg>

@@ -1,0 +1,16 @@
+# An example diagram pack (CC0): not installed at boot (it lives under packages/packs/examples, not methods). See docs/CHART-DIAGRAM-PACKS.md.
+schema: seshatlas/method/v1
+id: diagram-eight-sectors
+version: 1.0.0
+name: { en: "Eight sectors (example diagram)" }
+description: { en: "An example diagram pack: the eight mansions of a Kua number at their compass points, with a South-up or North-up view. Our own geometry; names only." }
+publisher: seshatlas-example
+license:
+  spdx: "CC0-1.0"
+  note: "Our own drawing: no third-party art and no third-party arrangement."
+adapter: chart-diagram
+input_kind: chart
+data:
+  - ./diagram.yaml
+  - ./samples/kua4.json
+  - ./samples/unavailable.json

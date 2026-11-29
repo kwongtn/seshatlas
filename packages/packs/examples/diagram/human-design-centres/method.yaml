@@ -1,0 +1,16 @@
+# An example diagram pack (CC0): not installed at boot (it lives under packages/packs/examples, not methods). See docs/CHART-DIAGRAM-PACKS.md.
+schema: seshatlas/method/v1
+id: diagram-nine-centres
+version: 1.0.0
+name: { en: "Nine centres and 36 channels (example diagram)" }
+description: { en: "An example diagram pack: the nine centres and 36 channels of the Human Design chart on a ring of our own. Neutral: no colour or weight for a listed channel or centre, ids and numbers only." }
+publisher: seshatlas-example
+license:
+  spdx: "CC0-1.0"
+  note: "Our own drawing: no third-party art and no third-party arrangement. The pairs of gates are numbers from the built-in chart-data pack."
+adapter: chart-diagram
+input_kind: chart
+data:
+  - ./diagram.yaml
+  - ./samples/brussels.json
+  - ./samples/none.json

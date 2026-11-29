@@ -1,0 +1,18 @@
+# An example diagram pack (CC0): not installed at boot (it lives under packages/packs/examples, not methods). Phase 3 of the chart plugins
+# (docs/CHART-DIAGRAM-PACKS.md) adds the import path. Check it with `seshatctl pack validate` once that exists, or with the tests of packages/core.
+schema: seshatlas/method/v1
+id: diagram-maya-numerals
+version: 1.0.0
+name: { en: "Long Count numerals (example diagram)" }
+description: { en: "An example diagram pack: the Long Count of the birth date drawn as bar-and-dot numerals. Our own geometry; names and numbers only." }
+publisher: seshatlas-example
+license:
+  spdx: "CC0-1.0"
+  note: "Our own drawing: no third-party art and no third-party arrangement."
+adapter: chart-diagram
+input_kind: chart
+data:
+  - ./diagram.yaml
+  - ./art.yaml
+  - ./samples/typical.json
+  - ./samples/extremes.json

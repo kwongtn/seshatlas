@@ -1,0 +1,41 @@
+# Nine centres and 36 channels: an example diagram pack (CC0, our own geometry). NEUTRAL by design: the nine centres sit on a ring of our own
+# (not any conventional figure), the 36 channels are chords between them, and it is not named after the conventional figure or any trademark. Membership (the payload's
+# `centres` and `channels` lists) is shown by a PATTERN and a WORD, never by colour or weight: a listed channel is a solid line, any other
+# a dashed one (the same tone and the same width); a listed centre has a second ring inside it. The table twin says "Defined" or "Not
+# defined" in words. Every stroke here is `line.strong` or `line`; the text is `ink`, `muted` or `faint`.
+# The channel table (which two centres a channel joins) is the pack's own data: it was derived once from the built-in Human Design chart-data
+# pack (centres.yaml gate lists and channels.yaml pairs) and a test holds the two in step. Whether the project ever ships the conventional
+# template is the owner's later decision; this pack is not it.
+schema: seshatlas/diagram/v1
+kind: nine-centres
+name: { en: "Nine centres and 36 channels (example)" }
+description: { en: "The nine centres and 36 channels of the Human Design chart, drawn on a ring of our own. Ids and numbers only; nothing is interpreted." }
+provider: human-design
+requires: { provider_version: "1" }
+reads: [/centres, /channels]
+reads_place: false
+family: cycles
+canvas: { w: 400, h: 400 }
+tables:
+  pos: { "1": [200.0, 50.0], "2": [296.42, 85.09], "3": [347.72, 173.95], "4": [329.9, 275.0], "5": [251.3, 340.95], "6": [148.7, 340.95], "7": [70.1, 275.0], "8": [52.28, 173.95], "9": [103.58, 85.09] }
+  ids: { "1": "centre-1", "2": "centre-2", "3": "centre-3", "4": "centre-4", "5": "centre-5", "6": "centre-6", "7": "centre-7", "8": "centre-8", "9": "centre-9" }
+  geo: { "1-8": [354.7, 194.81, 343.6, 257.78, 352.48, 207.4], "2-14": [315.33, 291.48, 170.45, 344.21, 286.35, 302.03], "3-60": [138.18, 321.63, 100.31, 106.85, 130.61, 278.67], "4-63": [221.99, 50.56, 279.21, 71.38, 233.43, 54.72], "5-15": [310.69, 285.72, 170.3, 336.81, 254.53, 306.16], "6-59": [131.84, 326.81, 86.95, 289.14, 116.13, 313.63], "7-31": [347.4, 195.95, 337.12, 254.22, 343.29, 219.26], "9-52": [144.88, 319.29, 107.4, 106.76, 126.14, 213.03], "10-20": [340.5, 194.73, 330.23, 253.0, 334.34, 229.69], "10-34": [308.3, 279.14, 167.91, 330.24, 224.07, 309.8], "10-57": [309.23, 267.48, 72.95, 181.48, 226.53, 237.38], "11-56": [312.91, 99.66, 343.36, 152.39, 319.0, 110.21], "12-22": [328.51, 184.67, 91.7, 270.86, 281.15, 201.91], "13-33": [334.02, 191.17, 322.92, 254.14, 325.14, 241.55], "16-48": [326.0, 177.45, 74.0, 177.45, 275.6, 177.45], "17-62": [307.42, 104.15, 336.72, 154.9, 322.07, 129.53], "18-58": [56.64, 152.39, 87.09, 99.66, 62.73, 141.84], "19-49": [66.82, 253.24, 93.07, 104.42, 72.07, 223.48], "20-34": [330.87, 188.09, 165.55, 326.81, 273.01, 236.64], "20-57": [326.0, 170.45, 74.0, 170.45, 124.4, 170.45], "21-45": [336.72, 193.01, 262.3, 321.9, 310.67, 238.12], "23-43": [300.78, 106.66, 331.23, 159.39, 325.14, 148.84], "24-61": [220.67, 57.52, 275.74, 77.57, 248.2, 67.55], "25-51": [313.05, 289.14, 268.16, 326.81, 297.34, 302.32], "26-44": [234.45, 326.81, 69.13, 188.09, 176.59, 278.26], "27-50": [134.81, 323.89, 60.11, 194.51, 119.87, 298.01], "28-38": [63.28, 154.9, 92.58, 104.15, 77.93, 129.53], "29-46": [308.15, 271.75, 163.27, 324.47, 192.25, 313.93], "30-41": [73.92, 253.33, 99.76, 106.76, 86.84, 180.05], "32-54": [68.77, 159.39, 99.22, 106.66, 93.13, 117.21], "34-57": [140.87, 320.39, 66.17, 191.01, 81.11, 216.89], "35-36": [326.11, 178.09, 89.31, 264.28, 136.67, 247.04], "37-40": [230.63, 333.43, 90.77, 282.52, 181.68, 315.61], "39-55": [80.61, 255.68, 106.85, 106.85, 101.6, 136.62], "42-53": [151.97, 319.2, 114.1, 104.42, 121.67, 147.38], "47-64": [217.2, 63.71, 274.43, 84.54, 262.98, 80.37] }
+credits:
+  - { what: layout, licence: CC0-1.0, author: "The Seshatlas project", attribution: "Layout by the Seshatlas project, CC0", use: shared }
+table: { caption: "Centres and channels", columns: [Kind, Id, Status] }
+nodes:
+  - for: n
+    over: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    nodes:
+      - { type: circle, key: "hd.centre.{n}", layer: centre, at: { fn: lookup, args: [{ var: pos }, { var: n }] }, r: 22, tone: line.strong, fill: face, width: 1.5 }
+      - { type: circle, key: "hd.centre.ring.{n}", layer: centre, at: { fn: lookup, args: [{ var: pos }, { var: n }] }, r: 17, tone: line.strong, width: 1.5, when: { fn: in, args: [{ fn: lookup, args: [{ var: ids }, { var: n }] }, { ptr: /centres }] } }
+      - { type: text, key: "hd.centre.id.{n}", layer: terms, at: { fn: lookup, args: [{ var: pos }, { var: n }] }, dy: 4, text: { fn: fmt, args: [{ var: n }, int] }, size: 12, tone: ink, anchor: middle,
+          mark: { label: { fn: fmt, args: [{ var: n }, int] }, row: [Centre, { fn: fmt, args: [{ var: n }, int] }, { fn: if, args: [{ fn: in, args: [{ fn: lookup, args: [{ var: ids }, { var: n }] }, { ptr: /centres }] }, Defined, "Not defined"] }] } }
+  - for: c
+    over: ["1-8", "2-14", "3-60", "4-63", "5-15", "6-59", "7-31", "9-52", "10-20", "10-34", "10-57", "11-56", "12-22", "13-33", "16-48", "17-62", "18-58", "19-49", "20-34", "20-57", "21-45", "23-43", "24-61", "25-51", "26-44", "27-50", "28-38", "29-46", "30-41", "32-54", "34-57", "35-36", "37-40", "39-55", "42-53", "47-64"]
+    nodes:
+      - { type: line, key: "hd.channel.{c}", layer: aspects, from: [{ fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 0] }, { fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 1] }], to: [{ fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 2] }, { fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 3] }], tone: line.strong, width: 1.5, when: { fn: in, args: [{ var: c }, { ptr: /channels }] },
+          mark: { label: { var: c }, row: [Channel, { var: c }, { fn: if, args: [{ fn: in, args: [{ var: c }, { ptr: /channels }] }, Defined, "Not defined"] }] } }
+      - { type: line, key: "hd.channel.off.{c}", layer: aspects, from: [{ fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 0] }, { fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 1] }], to: [{ fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 2] }, { fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 3] }], tone: line.strong, width: 1.5, dash: [4, 3], when: { fn: not, args: [{ fn: in, args: [{ var: c }, { ptr: /channels }] }] },
+          mark: { label: { var: c }, row: [Channel, { var: c }, { fn: if, args: [{ fn: in, args: [{ var: c }, { ptr: /channels }] }, Defined, "Not defined"] }] } }
+      - { type: text, key: "hd.channel.label.{c}", layer: degrees, at: [{ fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 4] }, { fn: index, args: [{ fn: lookup, args: [{ var: geo }, { var: c }] }, 5] }], text: { var: c }, size: 8, tone: muted, halo: paper, anchor: middle, when: { fn: eq, args: [{ var: density }, full] } }
