@@ -12,6 +12,7 @@ import { brussels, brusselsInput } from '../../providers/human-design-test-util.
 import { mesoamericanFacts } from '../../providers/mesoamerican.js';
 import { zonedTimestamp } from '../../time.js';
 import { fengShuiTestPayloads } from '../feng-shui-test-payloads.js';
+import { outlineMissing } from '../outlines/index.js';
 import { type Scene, type SceneNode, walkNodes } from '../scene.js';
 import { expectClosedSvg } from '../test-svg.js';
 import { buildDiagramScene, evaluateDiagram } from './build.js';
@@ -390,7 +391,7 @@ describe('feng-shui-compass: an eight-sector compass from kua.mansions with a vi
     ]);
     const tw = buildDiagramScene(pack, live.kua4, { language: 'zh-TW' });
     expect(texts(tw, 'sector.name.')[0]).toBe('生氣');
-    expect(zh.title).toBe('八个扇区（示例）');
+    expect(zh.title).toBe('八个方位（示例）');
   });
   it('has an absent branch: a payload with no Kua block draws the empty ring and one word, and no rows', () => {
     for (const payload of [live.fs2, live.fs2Year, live.fs2Date]) {
@@ -570,4 +571,31 @@ describe('human-design-centres: a neutral nine-centre, 36-channel diagram, our o
     expect(pack.reads.map((r) => `/${r.join('/')}`)).toEqual(['/centres', '/channels']);
     expect(pack.readsPlace).toBe(false);
   });
+});
+
+describe('the shipped examples can be saved as outlined text in every language', () => {
+  // The words a picture draws as text, not only the credit line: an example whose zh name has a character outside the closed outlined
+  // set is refused by the export for outlined text (OUTLINE_MISSING_GLYPH), and that is a bad example for a person who copies it.
+  // The samples carry zh-CN payload labels, so the drawn text is checked against the Simplified set; the pack's own zh-TW name is
+  // checked against the Traditional set (the kind's names are drawn as the header by the export).
+  it.each(EXAMPLE_NAMES)(
+    '%s: every character it draws, in each density, is in the outlined set',
+    async (name) => {
+      const { pack } = await loadExample(name);
+      const missing = new Set<string>();
+      for (const sample of Object.values(pack.samples))
+        for (const language of ['en', 'zh-CN'] as const)
+          for (const density of ['glyphs', 'labelled', 'full'] as const) {
+            const scene = buildDiagramScene(pack, sample, { language, density });
+            for (const n of walkNodes(scene.layers))
+              if (n.type === 'text') for (const c of outlineMissing(n.text, 'sc')) missing.add(c);
+          }
+      // The kind's own name is drawn by the export as its header, in the picture's language.
+      const nameIn = (lang: string) =>
+        typeof pack.name === 'string' ? '' : (pack.name[lang] ?? '');
+      for (const c of outlineMissing(nameIn('zh-CN'), 'sc')) missing.add(c);
+      for (const c of outlineMissing(nameIn('zh-TW'), 'tc')) missing.add(c);
+      expect([...missing]).toEqual([]);
+    },
+  );
 });

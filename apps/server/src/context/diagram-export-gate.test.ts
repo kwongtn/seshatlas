@@ -513,7 +513,7 @@ describe('the options of a pack are the words it declares, and density', () => {
     // The pack's own title is the first header line, in the language of the picture.
     expect(faceTexts(south)).toContain('Eight sectors (example)');
     const zh = await (await send(eight.kind, { language: 'zh-CN', preview: true })).text();
-    expect(faceTexts(zh)).toContain('八个扇区（示例）');
+    expect(faceTexts(zh)).toContain('八个方位（示例）');
     // A pack with no option of its own says density only.
     const maya = await (await send(EXAMPLE_PACKS[1].kind, { preview: true })).text();
     expect(words(maya)).toMatch(new RegExp(`As of ${AS_OF}; Detail: names(?!;)`));
@@ -521,19 +521,31 @@ describe('the options of a pack are the words it declares, and density', () => {
 
   it("a pack's own name with a character the outlined set does not hold is refused for outlined text with the way out, never drawn in another font", async () => {
     await configure(OPEN_WITH_PLACE);
-    // The example's zh-CN name has 扇 and 区, which no built-in string uses: the closed set of the outlined pictures lacks them.
+    // A copy of the example whose zh-CN name has 扇 and 区, which no built-in string uses: the closed set of the outlined pictures lacks them.
+    // (The shipped example uses words that the set holds, so its zh-CN picture can be outlined; see the last assertion.)
+    const wide = EXAMPLE_PACKS[0];
+    await install(
+      s.ctx,
+      await exampleCopy(wide.dir, wide.id, 'diagram-wide-sectors', (name, text) =>
+        name === 'diagram.yaml' ? text.replace('八个方位（示例）', '八个扇区（示例）') : text,
+      ),
+    );
+    const kind = 'pack:diagram-wide-sectors/eight-sectors';
     for (const over of [{ text_mode: undefined }, { format: 'png', text_mode: undefined }]) {
       const json = await problem(
-        await send(eight.kind, { language: 'zh-CN', ...over }),
+        await send(kind, { language: 'zh-CN', ...over }),
         422,
         'VALIDATION_FAILED',
         'OUTLINE_MISSING_GLYPH',
       );
       expect(json.errors?.[0]?.pointer).toBe('/body/text_mode');
     }
-    expect((await send(eight.kind, { language: 'zh-CN', preview: true })).status).toBe(200);
-    // English outlines (the picture of a pack whose words are in the set).
-    expect((await send(eight.kind, { text_mode: undefined, preview: true })).status).toBe(200);
+    expect((await send(kind, { language: 'zh-CN', preview: true })).status).toBe(200);
+    // English outlines (the picture of a pack whose words are in the set), and the shipped example in zh-CN too.
+    expect((await send(kind, { text_mode: undefined, preview: true })).status).toBe(200);
+    expect(
+      (await send(eight.kind, { language: 'zh-CN', text_mode: undefined, preview: true })).status,
+    ).toBe(200);
   });
 
   it('an option or a value the pack does not declare is refused with a finding and nothing written', async () => {

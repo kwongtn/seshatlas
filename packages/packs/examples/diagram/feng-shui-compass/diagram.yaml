@@ -5,7 +5,7 @@
 # option, `when` as the absent branch (a payload without a Kua block draws the empty ring and one word), and the density var.
 schema: seshatlas/diagram/v1
 kind: eight-sectors
-name: { en: "Eight sectors (example)", zh-CN: "八个扇区（示例）", zh-TW: "八個扇區（示例）" }
+name: { en: "Eight sectors (example)", zh-CN: "八个方位（示例）", zh-TW: "八個方位（示例）" }
 description: { en: "The eight mansions of a Kua number by compass point, with a view option. Names only; nothing is interpreted." }
 provider: feng-shui
 requires: { provider_version: "1" }
