@@ -77,6 +77,21 @@ async function call(method, path, body) {
   return data;
 }
 
+// A call that does not throw on a refusal and does not parse the body: for a status, headers and bytes.
+async function raw(method, path, body) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: {
+      origin: BASE,
+      ...(cookies ? { cookie: cookies } : {}),
+      ...(csrf && method !== 'GET' ? { 'x-csrf-token': csrf } : {}),
+      ...(body ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  return { res, bytes: Buffer.from(await res.arrayBuffer()) };
+}
+
 const stateOf = async (id) =>
   (await call('GET', `/api/entities/${id}/charts?as_of=2026-06-15`)).charts.find(
     (c) => c.provider_id === 'feng-shui',
@@ -396,6 +411,170 @@ try {
     fail(`school lunar-new-year: ${JSON.stringify({ kua: viaSchool.kua, pack: viaSchool.pack })}`);
   console.log('year boundary: lunar new year gives 2023 and Kua 4 (the option and the school)');
 
+  // 6b. MM.D: the compass and the plate through the one export route, as SVG and PNG. The built-in strings, terms and guides are new
+  // assets too. Every value is COMPUTED by this project's own working above (Kua 4 for the man, FS-2 for the house), not published.
+  const {
+    ics_feed_url: _a,
+    updated_at: _b,
+    providers: _c,
+    ...doc
+  } = await call('GET', '/api/settings');
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+  });
+  const exportOf = (e, chart, over = {}) =>
+    raw('POST', `/api/entities/${e.id}/charts/export`, {
+      chart,
+      format: 'svg',
+      theme: 'light',
+      header: 'minimal',
+      as_of: '2026-06-15',
+      language: 'en',
+      options: {},
+      text_mode: 'live',
+      ...over,
+    });
+  const recordsOf = async (e) => (await call('GET', `/api/entities/${e.id}`)).left_system.exports;
+  const svgOf = (r) => r.bytes.toString('utf8');
+  const fileOk = (r, kind) =>
+    r.res.status === 200 &&
+    r.res.headers.get('content-type')?.startsWith('image/svg+xml') &&
+    new RegExp(`filename="seshatlas-${kind}-\\d{4}-\\d{2}-\\d{2}-[0-9a-f]{6}\\.svg"`).test(
+      r.res.headers.get('content-disposition') ?? '',
+    ) &&
+    svgOf(r).startsWith('<svg') &&
+    !/Smoke|2024-02-04|2005-06-15|<script|href|<image/i.test(svgOf(r));
+  const compass = await exportOf(man, 'fengshui-mansions');
+  const compassSvg = svgOf(compass);
+  if (
+    !fileOk(compass, 'fengshui-mansions') ||
+    ![
+      'Sheng Qi',
+      'Jue Ming',
+      'Yan Nian',
+      'Fu Wei',
+      'Tian Yi',
+      'Wu Gui',
+      'Liu Sha',
+      'Huo Hai',
+      'Kua',
+      'South at the top',
+    ].every((w) => compassSvg.includes(w))
+  )
+    fail(`the compass SVG: ${compass.res.status} ${compassSvg.slice(0, 200)}`);
+  const compassAgain = await exportOf(man, 'fengshui-mansions');
+  if (!compassAgain.bytes.equals(compass.bytes)) fail('the compass is not deterministic');
+  const northUp = await exportOf(man, 'fengshui-mansions', {
+    options: { orientation: 'north_up' },
+  });
+  if (
+    !fileOk(northUp, 'fengshui-mansions') ||
+    !svgOf(northUp).includes('North at the top') ||
+    northUp.bytes.equals(compass.bytes)
+  )
+    fail('the compass with North at the top is not another picture that says so');
+  const compassPng = await exportOf(man, 'fengshui-mansions', {
+    format: 'png',
+    png_size: 1200,
+    text_mode: undefined,
+  });
+  const png = (r) =>
+    r.res.status === 200 && r.bytes.subarray(1, 4).equals(Buffer.from('PNG'))
+      ? Math.max(r.bytes.readUInt32BE(16), r.bytes.readUInt32BE(20))
+      : 0;
+  if (png(compassPng) !== 1200)
+    fail(`the compass PNG: ${compassPng.res.status} long side ${png(compassPng)}`);
+  console.log(
+    `fengshui-mansions: SVG ${compass.bytes.length} bytes with the eight names, Kua and South at the top (the same bytes twice); North at the top is another picture; PNG long side 1200`,
+  );
+
+  const natal = await exportOf(house, 'fengshui-plate');
+  const natalSvg = svgOf(natal);
+  if (
+    !fileOk(natal, 'fengshui-plate') ||
+    !natalSvg.includes('Flying Stars plate') ||
+    !natalSvg.includes('Period 9') ||
+    !natalSvg.includes('South at the top')
+  )
+    fail(`the natal plate SVG: ${natal.res.status} ${natalSvg.slice(0, 200)}`);
+  const annualPlate = await exportOf(house, 'fengshui-plate', { options: { plate: 'annual' } });
+  const monthlyPlate = await exportOf(house, 'fengshui-plate', {
+    options: { plate: 'monthly', orientation: 'north_up' },
+  });
+  if (
+    !fileOk(annualPlate, 'fengshui-plate') ||
+    !svgOf(annualPlate).includes('annual stars plate') ||
+    !svgOf(annualPlate).includes('Annual plate, year 2026')
+  )
+    fail('the annual plate SVG does not say so');
+  if (
+    !fileOk(monthlyPlate, 'fengshui-plate') ||
+    !svgOf(monthlyPlate).includes('monthly stars plate') ||
+    !svgOf(monthlyPlate).includes('North at the top')
+  )
+    fail('the monthly plate SVG does not say so');
+  const platePng = await exportOf(house, 'fengshui-plate', {
+    format: 'png',
+    png_size: 1200,
+    text_mode: undefined,
+  });
+  if (png(platePng) !== 1200)
+    fail(`the plate PNG: ${platePng.res.status} long side ${png(platePng)}`);
+  console.log(
+    'fengshui-plate: the natal, annual (2026) and monthly (North at the top) plates each say so in their own title; PNG long side 1200',
+  );
+
+  // A property has no Kua: the compass is refused as a chart that cannot be drawn, and nothing is written for it.
+  const noKua = await exportOf(house, 'fengshui-mansions');
+  if (noKua.res.status !== 422 || !noKua.bytes.toString().includes('CHART_NOT_COMPUTABLE'))
+    fail(`a property's compass: expected 422 CHART_NOT_COMPUTABLE, got ${noKua.res.status}`);
+
+  // A preview records nothing; each saved file records its kind and the style, and nothing of the person.
+  const manBefore = (await recordsOf(man)).length;
+  const preview = await exportOf(man, 'fengshui-mansions', { preview: true });
+  if (preview.res.status !== 200 || (await recordsOf(man)).length !== manBefore)
+    fail('a preview wrote a record');
+  const kinds = (await recordsOf(man))
+    .concat(await recordsOf(house))
+    .map((r) => r.chart_ref?.view)
+    .sort();
+  const wantKinds = [
+    'fengshui-mansions',
+    'fengshui-mansions',
+    'fengshui-mansions',
+    'fengshui-mansions',
+    'fengshui-plate',
+    'fengshui-plate',
+    'fengshui-plate',
+    'fengshui-plate',
+  ];
+  if (!same(kinds, wantKinds)) fail(`records: ${JSON.stringify(kinds)}`);
+  if (/Smoke|2024-02-04/.test(JSON.stringify(await recordsOf(man))))
+    fail('a record carries the person');
+  console.log(
+    'records: four files of each kind (SVG twice, North at the top and PNG for the compass; natal, annual, monthly and PNG for the plate), none for the preview',
+  );
+
+  // The chart gate refuses both kinds under strip (the picture is birth data).
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'strip', file: 'strip' },
+  });
+  for (const [e, chart] of [
+    [man, 'fengshui-mansions'],
+    [house, 'fengshui-plate'],
+  ]) {
+    const held = await exportOf(e, chart);
+    if (held.res.status !== 409 || !held.bytes.toString().includes('CHARTS_WITHHELD'))
+      fail(`${chart} under strip: expected 409 CHARTS_WITHHELD, got ${held.res.status}`);
+  }
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+  });
+  console.log('under strip: both kinds refused 409 CHARTS_WITHHELD');
+
   // 7. Every option cleared: the first payloads come back byte for byte.
   await fs({ target: null, year_boundary: null, school: null });
   const cleared = (await call('GET', '/api/settings/charts')).feng_shui;
@@ -423,6 +602,22 @@ try {
   if (!same(end, original))
     fail(`settings after switching off ${JSON.stringify(end)}, were ${JSON.stringify(original)}`);
   console.log('switched off: no feng-shui state, settings as at the start');
+  // The pictures follow the switch: with the system off the file, the preview and the PNG are refused CHART_SYSTEM_OFF before anything is drawn.
+  const recordsNow = (await recordsOf(man)).length + (await recordsOf(house)).length;
+  for (const [e, chart] of [
+    [man, 'fengshui-mansions'],
+    [house, 'fengshui-plate'],
+  ])
+    for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
+      const off = await exportOf(e, chart, over);
+      if (off.res.status !== 422 || !off.bytes.toString().includes('CHART_SYSTEM_OFF'))
+        fail(`${chart} switched off: expected 422 CHART_SYSTEM_OFF, got ${off.res.status}`);
+    }
+  if ((await recordsOf(man)).length + (await recordsOf(house)).length !== recordsNow)
+    fail('a refused request wrote a record');
+  console.log(
+    'switched off: both kinds refused CHART_SYSTEM_OFF (file, preview, PNG), no new record',
+  );
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);

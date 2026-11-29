@@ -346,7 +346,8 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  table.calc th {
+  /* Only the row labels keep a minimum: the Dreamspell grid has four header cells, and 4 x 7rem would not fit a 390 px phone. */
+  table.calc th[scope='row'] {
     min-width: 7rem;
   }
   /* A glyph beside the sign's name; the name wraps beside it. */

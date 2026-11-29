@@ -1,7 +1,8 @@
 // MM.3a (SPEC §12.9, contract 5.9 item 9 and 6.1) in the browser: the Mesoamerican calendars tab is off until its switch
 // (`charts.mesoamerican.enabled`) is on, then shows the Long Count and the Calendar Round of the one published fixture
-// (2012-12-21 = 13.0.0.0.0 and 4 Ajaw 3 K'ank'in under 584283, SPEC §12.9) as tables with the fixed footer, no picture and no
-// print view; it copies as text through the chart gate (never under `strip`); the typed states say what is missing; the K'iche'
+// (2012-12-21 = 13.0.0.0.0 and 4 Ajaw 3 K'ank'in under 584283, SPEC §12.9) as tables with the fixed footer, no picture until "Picture
+// and table" is chosen (MM.D, wave 1: the Print view link and "Save as a picture" are on the tab since; the picture itself is covered
+// by mm-cycles-pictures.spec.ts); it copies as text through the chart gate (never under `strip`); the typed states say what is missing; the K'iche'
 // display option adds a name; all four tabs work with the keyboard alone, on a phone and under axe; switching it off again
 // removes the tab, the API state and a stored snapshot. Nothing here interprets a chart (P2).
 import type { Page } from '@playwright/test';
@@ -79,7 +80,7 @@ test('while the switch is off there is no Mesoamerican tab, and the API has no s
   await expect(section(page)).not.toContainText('Mesoamerican');
 });
 
-test('switched on: the tab shows the Long Count and the Calendar Round of 2012-12-21, the footer, and no picture', async ({
+test('switched on: the tab shows the Long Count and the Calendar Round of 2012-12-21, the footer, and no picture while the tab is a Table', async ({
   page,
   diary,
 }) => {
@@ -109,14 +110,15 @@ test('switched on: the tab shows the Long Count and the Calendar Round of 2012-1
   await expect(
     block(page, 'calendar_round').getByRole('row', { name: "Haab 3 K'ank'in" }),
   ).toBeVisible();
-  // The eight blocks, in the payload's order, then the pack line and the fixed footer.
-  await expect(mm.locator('[data-section]')).toHaveCount(8);
+  // The nine blocks (MM.D, R-3a4: the Dreamspell count is the ninth), in the payload's order, then the pack line and the fixed footer.
+  await expect(mm.locator('[data-section]')).toHaveCount(9);
   await expect(mm).toContainText(/Chart-data pack: [\s\S]*School: /);
   await expect(mm).toContainText(FOOTER('mesoamerican'));
-  // Tables only: no picture, no print view, no "Save as a picture", and the K'iche' name is off by default.
+  // No picture while the tab is a Table (the default). The Print view link and "Save as a picture" flipped by design (MM.D, wave 1: the
+  // tab has a picture now, approved in the diagrams status 4.4): they are on the tab, once each. The K'iche' name is off by default.
   await expect(mm.locator('figure, svg.scene, [data-mark]')).toHaveCount(0);
-  await expect(mm.getByRole('link', { name: 'Print view' })).toHaveCount(0);
-  await expect(mm.getByRole('button', { name: 'Save as a picture' })).toHaveCount(0);
+  await expect(mm.getByRole('link', { name: 'Print view' })).toHaveCount(1);
+  await expect(mm.getByRole('button', { name: 'Save as a picture' })).toHaveCount(1);
   await expect(mm).not.toContainText("Ajpu'");
   await expect(mm.getByRole('note').filter({ hasText: 'Not shown yet' })).toHaveCount(0);
 

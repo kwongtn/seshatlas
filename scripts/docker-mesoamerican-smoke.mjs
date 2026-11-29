@@ -303,6 +303,154 @@ try {
   console.log(
     'glyph_set: smoke-set stored, nope and smoke-bad refused (422 GLYPH_SET_UNKNOWN), chart unchanged, null clears',
   );
+
+  // 6. MM.D: the Dreamspell count and the birth-day picture. The pack file `dreamspell.yaml` is a built-in asset the image must carry:
+  // without it the block is the typed state `not_in_pack`. Every value is COMPUTED by this project's own working, not a published value.
+  const {
+    ics_feed_url: _a,
+    updated_at: _b,
+    providers: _c,
+    ...doc
+  } = await call('GET', '/api/settings');
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+  });
+  await call('PATCH', '/api/settings/charts', { mesoamerican: { enabled: true } });
+  const ds = (await stateOf(person.id))?.payload?.dreamspell;
+  console.log(
+    `dreamspell: ${JSON.stringify(ds?.positions ? { kin: ds.kin, seal: ds.seal, tone: ds.tone } : ds)}`,
+  );
+  if (!Number.isInteger(ds?.kin) || ds.kin < 1 || ds.kin > 260 || ds.reason === 'not_in_pack')
+    fail(
+      `the Dreamspell block is not a kin: ${JSON.stringify(ds)} (is dreamspell.yaml in the image?)`,
+    );
+  if (ds.kin !== 207 || ds.tone !== 12)
+    fail(`2012-12-21 is not kin 207, tone 12: ${JSON.stringify(ds)}`);
+  const lp = await call('POST', '/api/entities', {
+    type: 'person',
+    name: 'Smoke Leapday',
+    gender: 'female',
+    birth: {
+      calendar: 'solar',
+      datetime: '2000-02-29T12:00:00+08:00',
+      tz: 'Asia/Kuala_Lumpur',
+      time_known: 'exact',
+    },
+  });
+  const lds = (await stateOf(lp.id))?.payload?.dreamspell;
+  if (lds?.kin !== null || lds?.reason !== 'leap_day')
+    fail(`29 February is not the typed state leap_day: ${JSON.stringify(lds)}`);
+  console.log('29 February: the typed state leap_day (no kin)');
+
+  const exportOf = (id, over = {}) =>
+    raw('POST', `/api/entities/${id}/charts/export`, {
+      chart: 'mesoamerican-birth',
+      format: 'svg',
+      theme: 'light',
+      header: 'minimal',
+      as_of: '2026-06-15',
+      language: 'en',
+      options: {},
+      text_mode: 'live',
+      ...over,
+    });
+  const recordsOf = async (id) => (await call('GET', `/api/entities/${id}`)).left_system.exports;
+  const svgRes = await exportOf(person.id);
+  const svg = svgRes.bytes.toString('utf8');
+  const disposition = svgRes.res.headers.get('content-disposition') ?? '';
+  const LABEL = 'Dreamspell count (modern, 1990), not the traditional count';
+  if (
+    svgRes.res.status !== 200 ||
+    !svgRes.res.headers.get('content-type')?.startsWith('image/svg+xml') ||
+    !/filename="seshatlas-mesoamerican-birth-\d{4}-\d{2}-\d{2}-[0-9a-f]{6}\.svg"/.test(
+      disposition,
+    ) ||
+    !svg.startsWith('<svg') ||
+    !svg.includes('position 160 of 260') ||
+    !svg.includes(LABEL) ||
+    !svg.includes('kin 207') ||
+    /Smoke|2012-12-21|Kuala/.test(svg) ||
+    /<script|href|<image/i.test(svg)
+  )
+    fail(`the SVG of mesoamerican-birth: ${svgRes.res.status} ${disposition} ${svg.slice(0, 160)}`);
+  const again = await exportOf(person.id);
+  if (!again.bytes.equals(svgRes.bytes))
+    fail('the same request gave other bytes (not deterministic)');
+  console.log(
+    `mesoamerican-birth SVG: ${svgRes.bytes.length} bytes, ${disposition.replace('attachment; ', '')}, position 160 of 260, the label, kin 207; no name, date or place; the same bytes twice`,
+  );
+  const zh = await exportOf(person.id, { language: 'zh-CN' });
+  if (zh.res.status !== 200 || !zh.bytes.toString('utf8').includes('中美洲历法出生日'))
+    fail(`the zh-CN SVG: ${zh.res.status}`);
+  const png = await exportOf(person.id, { format: 'png', png_size: 1200, text_mode: undefined });
+  const side = Math.max(png.bytes.readUInt32BE(16), png.bytes.readUInt32BE(20));
+  if (
+    png.res.status !== 200 ||
+    !png.bytes.subarray(1, 4).equals(Buffer.from('PNG')) ||
+    side !== 1200
+  )
+    fail(`the PNG: ${png.res.status} long side ${side}`);
+  console.log(
+    `mesoamerican-birth PNG: ${png.bytes.length} bytes, long side ${side}; zh-CN SVG carries 中美洲历法出生日`,
+  );
+  const leapSvg = (await exportOf(lp.id)).bytes.toString('utf8');
+  if (!leapSvg.includes('No Dreamspell kin on 29 February') || leapSvg.includes('kin 207'))
+    fail('the 29 February picture is not the typed state');
+  console.log('29 February picture: "No Dreamspell kin on 29 February", no cross');
+
+  // A preview records nothing; each saved file records its kind and style, and nothing else.
+  const recordsBefore = (await recordsOf(person.id)).length;
+  const preview = await exportOf(person.id, { preview: true });
+  if (preview.res.status !== 200 || (await recordsOf(person.id)).length !== recordsBefore)
+    fail('a preview wrote a record');
+  const records = (await recordsOf(person.id)).filter(
+    (r) => r.chart_ref?.view === 'mesoamerican-birth',
+  );
+  if (
+    records.length !== 4 ||
+    records.some((r) => r.chart_ref?.style !== 'chart-style-default@1.0.0')
+  )
+    fail(
+      `expected 4 records of mesoamerican-birth (svg twice, zh-CN svg, png): ${JSON.stringify(records)}`,
+    );
+  if (/Smoke|Kuala|2012-12-21/.test(JSON.stringify(records))) fail('a record carries the person');
+  console.log(
+    'records: 4 files (SVG twice, zh-CN SVG, PNG) named mesoamerican-birth with the default style, none for the preview',
+  );
+
+  // The chart gate (the picture is birth data) and the system switch refuse before anything is drawn.
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'strip', file: 'strip' },
+  });
+  const held = await exportOf(person.id);
+  const heldBody = JSON.parse(held.bytes.toString('utf8'));
+  if (held.res.status !== 409 || !heldBody.errors?.some((e) => e.code === 'CHARTS_WITHHELD'))
+    fail(
+      `under strip: expected 409 CHARTS_WITHHELD, got ${held.res.status} ${held.bytes.toString().slice(0, 200)}`,
+    );
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+  });
+  await call('PATCH', '/api/settings/charts', { mesoamerican: { enabled: false } });
+  for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
+    const off = await exportOf(person.id, over);
+    const body = JSON.parse(off.bytes.toString('utf8'));
+    if (off.res.status !== 422 || !body.errors?.some((e) => e.code === 'CHART_SYSTEM_OFF'))
+      fail(
+        `switched off: expected 422 CHART_SYSTEM_OFF, got ${off.res.status} ${off.bytes.toString().slice(0, 200)}`,
+      );
+  }
+  if (
+    (await recordsOf(person.id)).filter((r) => r.chart_ref?.view === 'mesoamerican-birth')
+      .length !== 4
+  )
+    fail('a refused request wrote a record');
+  console.log(
+    'under strip: 409 CHARTS_WITHHELD; switched off: file, preview and PNG refused CHART_SYSTEM_OFF, no new record',
+  );
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);

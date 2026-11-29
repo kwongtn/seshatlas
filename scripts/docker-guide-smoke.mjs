@@ -5,7 +5,7 @@
 //   node scripts/docker-guide-smoke.mjs --image seshatlas:m83
 // Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -123,6 +123,43 @@ try {
       `scope tarot (${locale}): ${Object.keys(view.terms).length} terms; ${id} = ${t?.term} from ${t?.from.guide} (builtin ${t?.from.builtin})`,
     );
     if (t?.term !== want || !t.from.builtin) fail(`scope view (${locale}) did not answer ${id}`);
+  }
+
+  // 3. MM.D: the two guides of the calendar and cycle pictures are built-in assets too (a folder the image does not carry would crash
+  // the boot or leave the scope empty). Each is listed with the terms its yaml files hold, and every one of those ids resolves in the
+  // scope view of its own scope, in both written languages, from the built-in guide.
+  for (const [id, scope, namespace] of [
+    ['mesoamerican-glossary', 'mesoamerican', 'meso'],
+    ['feng-shui-glossary', 'feng-shui', 'fengshui'],
+  ]) {
+    const listed = list.items.find((g) => g.id === id);
+    if (!listed?.builtin || listed.source !== 'builtin' || listed.scope !== scope)
+      fail(
+        `${id} is not listed as a built-in guide of the scope ${scope}: ${JSON.stringify(listed)}`,
+      );
+    for (const locale of ['en', 'zh-CN']) {
+      const file = readFileSync(
+        new URL(`../packages/packs/guides/${id}/terms/${locale}.yaml`, import.meta.url),
+        'utf8',
+      );
+      const ids = [...file.matchAll(new RegExp(`^  "(${namespace}:[a-z0-9-]+)":`, 'gm'))].map(
+        (m) => m[1],
+      );
+      if (ids.length < 15 || new Set(ids).size !== ids.length)
+        fail(`${id} ${locale}: ${ids.length} term ids in the yaml`);
+      const view = await call('GET', `/api/guides/scopes/${scope}?locale=${locale}`);
+      const missing = ids.filter(
+        (t) =>
+          !view.terms[t]?.term || view.terms[t].from.guide !== id || !view.terms[t].from.builtin,
+      );
+      if (missing.length)
+        fail(`scope ${scope} (${locale}): ${missing.join(', ')} do not resolve from ${id}`);
+      console.log(
+        `scope ${scope} (${locale}): ${ids.length} ids of ${namespace}: all resolve from ${id} (built in); e.g. ${ids[0]} = ${view.terms[ids[0]].term}`,
+      );
+      if (locale === 'en' && listed.counts.terms < ids.length)
+        fail(`${id} lists ${listed.counts.terms} terms, the yaml holds ${ids.length}`);
+    }
   }
   console.log('OK');
 } finally {

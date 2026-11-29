@@ -132,7 +132,11 @@ try {
   await call('PUT', '/api/settings', {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
-    chart_styles: { western: 'chart-style-print', vedic: 'chart-style-print' },
+    chart_styles: {
+      western: 'chart-style-print',
+      vedic: 'chart-style-print',
+      cycles: 'chart-style-print',
+    },
   });
   const preview = await call(
     'GET',
@@ -163,6 +167,37 @@ try {
       fail(`vedic preview ${style} ${theme}: ${vp.status} ${vsample.slice(0, 120)}`);
     console.log(`vedic preview ${style} ${theme}: ${vsample.length} bytes of SVG`);
   }
+
+  // The cycles family (MM.D): the built-in styles draw its sample (the Mesoamerican birth picture of a made-up payload, which carries
+  // the Dreamspell label and no person) in light and dark; the two themes differ and the same request twice is the same bytes.
+  const cyclesPreview = async (style, theme) => {
+    const cp = await call(
+      'GET',
+      `/api/chart-styles/preview?family=cycles&style=${style}&theme=${theme}`,
+      undefined,
+      true,
+    );
+    const csample = await cp.text();
+    if (
+      !cp.ok ||
+      !csample.startsWith('<svg') ||
+      !csample.includes('Dreamspell count (modern, 1990), not the traditional count')
+    )
+      fail(`cycles preview ${style} ${theme}: ${cp.status} ${csample.slice(0, 120)}`);
+    return csample;
+  };
+  const cLight = await cyclesPreview('chart-style-default', 'light');
+  const cDark = await cyclesPreview('chart-style-default', 'dark');
+  const cPrint = await cyclesPreview('chart-style-print', 'light');
+  if (
+    cLight === cDark ||
+    cLight === cPrint ||
+    cLight !== (await cyclesPreview('chart-style-default', 'light'))
+  )
+    fail('the cycles previews are not two different pictures that repeat');
+  console.log(
+    `cycles preview: light ${cLight.length}, dark ${cDark.length}, print ${cPrint.length} bytes of SVG; light and dark differ, the same request is the same bytes`,
+  );
 
   // 3. An export is drawn in it: grey palette, the footer tag, the headers, the record.
   const person = await call('POST', '/api/entities', {
@@ -247,6 +282,60 @@ try {
     vrecord?.chart_ref?.style !== 'chart-style-print@1.0.0'
   )
     fail('the exported Vedic picture is not drawn in the print style');
+
+  // 5. The calendar and cycle pictures (MM.D) take the style of their own family: a file of each kind in the print style, and its record.
+  await call('PATCH', '/api/settings/charts', {
+    mesoamerican: { enabled: true },
+    feng_shui: { enabled: true },
+  });
+  const house = await call('POST', '/api/entities', {
+    type: 'property',
+    name: 'Smoke House',
+    pseudonym: 'Orchid House',
+    gender: 'female',
+    birth: {
+      calendar: 'solar',
+      datetime: '2000-08-16T04:00:00+08:00',
+      tz: 'Asia/Kuala_Lumpur',
+      time_known: 'exact',
+    },
+    property: { facing_degrees: 180, period: 9 },
+  });
+  for (const chart of ['mesoamerican-birth', 'fengshui-mansions', 'fengshui-plate']) {
+    const cres = await call(
+      'POST',
+      `/api/entities/${house.id}/charts/export`,
+      {
+        chart,
+        format: 'svg',
+        theme: 'light',
+        header: 'minimal',
+        as_of: '2026-06-15',
+        language: 'en',
+        options: {},
+        text_mode: 'live',
+      },
+      true,
+    );
+    const csvg = await cres.text();
+    const cgreys = [...csvg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]);
+    const cGrey =
+      cgreys.length > 5 &&
+      cgreys.every((h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
+    const cdetail = await call('GET', `/api/entities/${house.id}`);
+    const crecord = cdetail.left_system.exports.find((r) => r.chart_ref?.view === chart);
+    console.log(
+      `${chart} export: x-chart-style ${cres.headers.get('x-chart-style')}, ${cgreys.length} colours, all grey: ${cGrey}, footer: ${csvg.includes('style chart-style-print@1.0.0')}, record: ${crecord?.chart_ref?.style}`,
+    );
+    if (
+      !cres.ok ||
+      cres.headers.get('x-chart-style') !== 'chart-style-print@1.0.0' ||
+      !cGrey ||
+      !csvg.includes('style chart-style-print@1.0.0') ||
+      crecord?.chart_ref?.style !== 'chart-style-print@1.0.0'
+    )
+      fail(`the exported ${chart} picture is not drawn in the print style`);
+  }
   console.log('OK');
 } finally {
   docker('rm', '-f', NAME);

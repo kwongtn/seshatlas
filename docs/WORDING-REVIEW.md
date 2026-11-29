@@ -2639,3 +2639,51 @@ Kept in Latin letters because no settled Chinese form was found: baktun, katun, 
 | The birth time is approximate: the year read may be wrong. | 出生时间为大约值：所读年份可能有误。 | the approximate-time line of a Feng Shui file (the Mesoamerican picture has none: it reads the civil date only) | |
 | Mesoamerican birth day; Feng Shui, Eight Mansions compass; Feng Shui, Flying Stars plate; Calendar and cycle diagrams | 中美洲历法出生日；风水八宅方位；风水飞星盘；历法与周期图 | the save dialog's picture names (`charts.export.kind.mesoamerican-birth`, `.fengshui-mansions`, `.fengshui-plate`) and the Appearance row (`charts.style.family.cycles`) | the file's own title says 风水八宅方位图, but the catalog cannot: the zh-TW converter of the catalog (OpenCC) turns 位图 into 點陣圖 (bitmap), so the dialog says 风水八宅方位; the web writer may add a per-key override and use the longer form |
 | Mesoamerican calendars; Feng Shui | 中美洲历法；风水 | the legend headings (`help.chart.group.meso`, `help.chart.group.fengshui`) (the guide scope names `settings.packs.guides.scope.mesoamerican` and `.feng-shui`, 中美洲历法 and 风水, are for the web writer to add with `NAMED` in `help/scopes.ts`) | |
+
+
+## MM.D pictures: the Chinese strings of the web writer and the core files of the three new pictures, as a to-do for a native reader (slice MM.D wave 1, e2e and docs part, 2026-11-29)
+
+Written by the MM.D e2e-and-docs writer from the strings as built: `apps/web/src/lib/i18n/zh-CN/charts.ts` (`charts.mm.pic.*`, `charts.fs.pic.*`), `apps/web/src/lib/i18n/zh-CN/settings.ts` (`settings.packs.guides.scope.mesoamerican` and `.feng-shui`) and the two core files that write the words of a saved file: `packages/core/src/chartviz/mesoamerican-birth-strings.ts` and `packages/core/src/chartviz/feng-shui-strings.ts`. **Every Chinese string below is as built and has not been checked by a native reader.** The section "MM.D guides and picture words" just above lists the guide terms and the names of the pictures (the Save dialog, the Appearance row, the file titles); this section adds the tab's own switches and sentences. zh-TW is generated (`corepack pnpm i18n:zh-tw` for the catalogs, the converter of core for the file strings). Nothing here says what a day, a position, a mansion, a star or a number means (P2).
+
+#### Questions for a native reader
+
+1. **命盘显示为 / 表格 / 图加表格** (the view switch of the Mesoamerican tab and of the Feng Shui tab: "Show the chart as", "Table", "Picture and table"). The same pattern as the 紫微 and Vedic tabs, with a string of its own for each tab.
+2. **详细程度** and its three values on the Mesoamerican tab: **只写数符和数字 / 数符、数字和名称 / 全部细节** ("Numerals and numbers only", "Numerals, numbers and names", "Every detail"). 数符 is coined here for a Maya numeral drawn with bars and dots; the guide says 点杠数字 for the same thing. One word for the numeral should be chosen for the screen and the guide together.
+3. **The same switch on the Feng Shui tab: 数字和简称 / 名称和数字 / 全部细节** ("Numbers and short names", "Names and numbers", "Every detail"). 简称 is the short form of a mansion name that the compass draws at the lowest detail.
+4. **哪一端在上 / 南在上 / 北在上** ("Which end is at the top", "South at the top", "North at the top"). The owner chose South at the top as the default (2026-11-29). The core file says the same two phrases (南在上, 北在上) in the note under a picture and in the header of a file; a reader checks that 哪一端在上 reads as a question about the picture and not about a person.
+5. **星盘 / 飞星 / 流年 / 流月** (the group that offers the plates a chart holds: "Plate", "Flying stars", "Annual", "Monthly"). 星盘 is also the word the core file uses for the plate in the header option (星盘：飞星、流年、流月) and 飞星盘 is its title; 流年 and 流月 are the words of the tab's tables (流年盘, 流月盘). Does 飞星 alone read as "the flying-stars plate" next to the other two?
+6. **The sentence under a plate that has no annual part** (流年盘和流月盘需要在排盘设置中输入年份或日期。输入之前，星盘只显示飞星。) followed by the link 打开排盘设置 (an existing string). 排盘设置 is the word the rest of the app uses for the chart settings.
+7. **The sentence when nothing can be drawn** (这张盘画不出图。表格里写明缺什么。): a plain statement that the tables say what is missing.
+8. **The two reasons a figure is greyed out in the Save dialog** (八宅方位图依据命卦数画出，而这张盘没有命卦数。飞星盘不需要它。 and 星盘依据房屋的朝向或输入的年份、日期画出，而这张盘两者都没有。八宅方位图不需要它们。). A property has no Kua number; a person has no facing. The second sentence of each says the other picture is not affected.
+9. **The line of what a file leaves, for each picture** (出生日期换算成的历法位置：长计历、卓尔金历、哈布历、历轮、十三日组、夜之主、年载日、阿兹特克日和 Dreamspell 计数。不含地名。 and 命卦数和按方位排列的八宅名称，或星盘上的星，由出生日期或朝向算出。不含地名。). They list names; 换算成 and 算出 say how the numbers were obtained, not what they mean.
+10. **中美洲历法在设置中处于关闭状态。** and **风水在设置中处于关闭状态。** (a direct request while the system is off; a person using the page never sees it, an API client does). The server's English `detail` is fixed ("The Mesoamerican chart is switched off in Settings."), as for the Vedic chart.
+11. **中美洲历法 and 风水** as the names of the two guides' scopes in Settings > Packs (`settings.packs.guides.scope.mesoamerican`, `.feng-shui`). The Chinese name of the Mesoamerican calendars (中美洲历法) is the one the tab and the legend already use.
+
+#### Strings to check (English; Chinese as built, to be checked)
+
+| String (en) | zh-CN as built | Where | Concern |
+|---|---|---|---|
+| Show the chart as; Table; Picture and table | 命盘显示为；表格；图加表格 | `charts.mm.pic.view*`, `charts.fs.pic.view*` | question 1 |
+| Detail | 详细程度 | `charts.mm.pic.detail`, `charts.fs.pic.detail` | |
+| Numerals and numbers only; Numerals, numbers and names; Every detail | 只写数符和数字；数符、数字和名称；全部细节 | `charts.mm.pic.detail.*` | question 2 |
+| Numbers and short names; Names and numbers; Every detail | 数字和简称；名称和数字；全部细节 | `charts.fs.pic.detail.*` | question 3 |
+| Which end is at the top; South at the top; North at the top | 哪一端在上；南在上；北在上 | `charts.fs.pic.orientation*` | question 4 |
+| Plate; Flying stars; Annual; Monthly | 星盘；飞星；流年；流月 | `charts.fs.pic.plate*` | question 5 |
+| The annual and monthly plates need a year or a date typed in the chart settings. Until then the plate shows the flying stars only. | 流年盘和流月盘需要在排盘设置中输入年份或日期。输入之前，星盘只显示飞星。 | `charts.fs.pic.noAnnual` | question 6 |
+| No picture can be drawn from this chart. The tables say what is missing. | 这张盘画不出图。表格里写明缺什么。 | `charts.fs.pic.none` | question 7 |
+| The compass is drawn from the Kua number, and this chart has none. The Flying Stars plate does not need it. | 八宅方位图依据命卦数画出，而这张盘没有命卦数。飞星盘不需要它。 | `charts.fs.pic.noKua` (Save dialog) | question 8 |
+| The plate is drawn from the facing of a property or from a typed year or date, and this chart has neither. The compass does not need them. | 星盘依据房屋的朝向或输入的年份、日期画出，而这张盘两者都没有。八宅方位图不需要它们。 | `charts.fs.pic.noPlate` (Save dialog) | question 8 |
+| The birth date as calendar positions: the Long Count, the Tzolk'in, the Haab, the Calendar Round, the thirteen-day group, the Lord of the Night, the year bearer, the Aztec day and the Dreamspell count. No place name. | 出生日期换算成的历法位置：长计历、卓尔金历、哈布历、历轮、十三日组、夜之主、年载日、阿兹特克日和 Dreamspell 计数。不含地名。 | `charts.mm.pic.leaves` (Save dialog) | question 9 |
+| The Kua number and the eight mansion names by direction, or the stars of the plate, worked out from the birth date or the facing. No place name. | 命卦数和按方位排列的八宅名称，或星盘上的星，由出生日期或朝向算出。不含地名。 | `charts.fs.pic.leaves` (Save dialog) | question 9 |
+| The Mesoamerican calendars are switched off in Settings. | 中美洲历法在设置中处于关闭状态。 | `charts.mm.pic.off` | question 10 |
+| Feng Shui is switched off in Settings. | 风水在设置中处于关闭状态。 | `charts.fs.pic.off` | question 10 |
+| Mesoamerican calendars; Feng Shui | 中美洲历法；风水 | `settings.packs.guides.scope.mesoamerican`, `settings.packs.guides.scope.feng-shui` | question 11 |
+
+#### The two core files (to-do; every word is a candidate for the same reader)
+
+These strings are drawn in the pictures and written in the saved files, so the screen and the file say the same. They are listed in full in the two files; this is the to-do, not a second copy.
+
+- `packages/core/src/chartviz/mesoamerican-birth-strings.ts` (zh-CN table): the title 中美洲历法出生日, the description, 传统历法, 长计历 (with baktun, katun, tun, winal kept in Latin letters), the fifth column 日 (the picture says "day", not "kin", on purpose), 卓尔金历, 第 {n} 位，共 260 位, 哈布历, 历轮, 十三日组, 第 {n} 组，共 20 组, 夜之主, 年载日, 阿兹特克日, 对位 {id}, 对应常数, 日数, the label of the second panel **Dreamspell 计数（现代，1990 年），不是传统计数**, the five plain position words 中心, 上, 左, 右, 下, 音调 {n} and kin {n}, and the two typed states (此命盘不含 Dreamspell 计数, 2 月 29 日没有 Dreamspell kin). The calendar names are written with 曆 in zh-TW by a list of fixes in the same file (长计历, 卓尔金历, 哈布历, 历轮) and 阿兹特克 with 克.
+- `packages/core/src/chartviz/feng-shui-strings.ts` (zh-CN table): the four titles (风水八宅方位图, 风水飞星盘, 风水流年星盘, 风水流月星盘), the five descriptions, 南在上 and 北在上, 左上为山盘星，右上为水盘星，中央为基盘星。, 每格一颗该盘的星。, the nine compass words (北, 东北, 东, 东南, 南, 西南, 西, 西北, 中), 命卦, 所读年份, 年份起算, 原始数, 基盘, 山, 水, 星, 向, 坐, 运, 顺飞, 逆飞, 山盘, 水盘, 流年盘，年份, 流月盘，第几月, 年份, 支, 太岁, 五黄, and the two typed states (此盘不含流年盘。, 此盘不含流月盘。). The header lines (the picture's name, the approximate-time sentence 出生时间为大约值：所读年份可能有误。, the option words 朝向 and 星盘) are in the same file.
+
+The existing contradictions of the previous section still stand: 图腾 (the tab) against 印记 (the guide) for the seal, 调性 (the tab) against 音调 (the picture and the guide) for the tone, and 不是传统历法 against 不是传统计数 in the label of the second panel (the picture, the tab and the Markdown copy now say 计数). They are to be settled once for the screen, the guide and the file together.

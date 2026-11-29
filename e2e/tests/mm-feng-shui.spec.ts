@@ -411,10 +411,11 @@ test('a person with a birth date and a gender: the switch brings year_boundary, 
     block(page, 'annual').getByRole('link', { name: 'Open the chart settings' }),
   ).toHaveAttribute('href', /\/settings#charts$/);
   await expect(panel(page)).toContainText(FOOTER);
-  // Tables only: no picture, no print view, no glossary button, no luopan.
+  // No picture while the tab is a Table (the default). The Print view link and "Save as a picture" flipped by design (MM.D, wave 1: the
+  // compass and the plate are pictures of this tab now, approved in the diagrams status 4.4): they are on the tab, once each.
   await expect(panel(page).locator('figure, svg.scene, [data-mark], img, canvas')).toHaveCount(0);
-  await expect(panel(page).getByRole('link', { name: 'Print view' })).toHaveCount(0);
-  await expect(panel(page).getByRole('button', { name: 'Save as a picture' })).toHaveCount(0);
+  await expect(panel(page).getByRole('link', { name: 'Print view' })).toHaveCount(1);
+  await expect(panel(page).getByRole('button', { name: 'Save as a picture' })).toHaveCount(1);
 
   // The API says the same (a failing page must not hide a server fault); the stored snapshot is there for the entry.
   const r = await apiFs(diary, born.id);

@@ -149,8 +149,12 @@ try {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
   });
-  // The Vedic squares (MM.5f) come out of the same route; the system is off until switched on.
-  await call('PATCH', '/api/settings/charts', { vedic: { enabled: true } });
+  // The Vedic squares (MM.5f) and the calendar and cycle pictures (MM.D) come out of the same route; each system is off until switched on.
+  await call('PATCH', '/api/settings/charts', {
+    vedic: { enabled: true },
+    mesoamerican: { enabled: true },
+    feng_shui: { enabled: true },
+  });
   const person = await call('POST', '/api/entities', {
     type: 'person',
     name: 'Smoke Person',
@@ -165,6 +169,23 @@ try {
     },
   });
 
+  // MM.D: one property that also has a gender and a birth gives the three calendar and cycle pictures (the compass from the Kua number,
+  // the plate from the facing 180 and the period 9, the birth page from the civil date): none of them reads a place.
+  const house = await call('POST', '/api/entities', {
+    type: 'property',
+    name: 'Smoke House',
+    pseudonym: 'Orchid House',
+    gender: 'female',
+    birth: {
+      calendar: 'solar',
+      datetime: '2000-08-16T04:00:00+08:00',
+      tz: 'Asia/Kuala_Lumpur',
+      time_known: 'exact',
+    },
+    property: { facing_degrees: 180, period: 9 },
+  });
+  const CYCLES = ['mesoamerican-birth', 'fengshui-mansions', 'fengshui-plate'];
+
   // 3. PNGs, and the check: ink where the words are.
   let failed = 0;
   for (const [chart, language, size] of [
@@ -177,6 +198,10 @@ try {
     // MM.5f: the Vedic squares, at the full detail (the degrees and, in South, the sign names make enough words to count ink under).
     ['vedic-north', 'zh-CN', 2400],
     ['vedic-south', 'en', 1200],
+    // MM.D: the Mesoamerican birth day (zh-CN, the longest words), the compass (en) and the plate (zh-TW), at the full detail.
+    ['mesoamerican-birth', 'zh-CN', 2400],
+    ['fengshui-mansions', 'en', 1200],
+    ['fengshui-plate', 'zh-TW', 1200],
   ]) {
     const body = {
       chart,
@@ -185,18 +210,21 @@ try {
       as_of: '2026-06-15',
       language,
       preview: true,
-      ...(chart.startsWith('vedic') ? { options: { density: 'full' } } : {}),
+      ...(chart.startsWith('vedic') || CYCLES.includes(chart)
+        ? { options: { density: 'full' } }
+        : {}),
     };
+    const entity = CYCLES.includes(chart) ? house : person;
     const svgRes = await call(
       'POST',
-      `/api/entities/${person.id}/charts/export`,
+      `/api/entities/${entity.id}/charts/export`,
       { ...body, format: 'svg', text_mode: 'live' },
       true,
     );
     const t0 = performance.now();
     const pngRes = await call(
       'POST',
-      `/api/entities/${person.id}/charts/export`,
+      `/api/entities/${entity.id}/charts/export`,
       { ...body, format: 'png', png_size: size },
       true,
     );

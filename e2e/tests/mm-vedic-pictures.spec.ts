@@ -956,12 +956,13 @@ test('Appearance: the vedic family has its own row with a light and a dark sampl
   await openApp(page, '/settings#chart-appearance');
   const appearance = page.getByRole('region', { name: 'Appearance' });
   await expect(appearance).toBeVisible();
-  // Four families now, the Vedic one last.
+  // Five families since MM.D (the family `cycles` is the new last row; the Vedic one was last before, a flip by design, approved).
   await expect(appearance.locator('fieldset > legend')).toHaveText([
     'Western chart',
     '紫微斗数 · Zi Wei Dou Shu',
     '八字 · Four Pillars',
     'Vedic chart',
+    'Calendar and cycle diagrams',
   ]);
   const row = appearance.getByRole('group', { name: 'Vedic chart', exact: true });
   await row.scrollIntoViewIfNeeded();
