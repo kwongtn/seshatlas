@@ -1,0 +1,259 @@
+# 中美洲历法出生日图的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何日、日符、夜之主、位置或数字的含义（SPEC 6.10，P2）。
+# 由 AI 助手依据各条所列来源起草，并参照应用自己的中文界面用语（MESOAMERICAN_BIRTH_STRINGS_ZH_CN）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
+# 传统历法只说“第 n 位”和“数字”；“kin”一词只属于 Dreamspell 计数。
+schema: seshatlas/guide-terms/v1
+guide: mesoamerican-glossary
+locale: zh-CN
+terms:
+  "meso:tzolkin":
+    term: "卓尔金历"
+    aliases: [ "Tzolk'in", "Tzolkin", "260天历", "二百六十日历" ]
+    short: "260天的周期：1至13的数字与二十个日符中的一个同时前进，每一种搭配在260天里只出现一次。图中把生日写成“第 n 位，共 260 位”。"
+    body: |
+      这套历法把1至13的数字与二十个日符中的一个配成一对。每过一天，数字加一（13之后回到1），日符按固定顺序换到下一个（第二十个之后回到第一个）。13与20没有公因数，所以260种搭配全都出现过一遍之后，才有重复。
+
+      第 1 位是 1 Imix。某一天的位置等于 13 乘以（所在十三日组的组号减 1），再加上它在组内的数字，图中写成“第 n 位，共 260 位”。下方的 Dreamspell 部分是另一套计数，不是这个位置。
+
+      二十个日符的名称取自资料包：玛雅名称（新正字法），旁边另列纳瓦特尔语名称和 K'iche' 名称。
+    see: [ "meso:thirteen-day-group", "meso:haab", "meso:calendar-round", "meso:dreamspell" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（tzolkin、thirteenDayGroup）与 packages/core/src/chartviz/mesoamerican-birth.ts（tzolkinPosition：13 * (index - 1) + day），起草者已读；SPEC.md 第 12.9 节" }
+      - { cite: "Seshatlas 资料包 methods/mesoamerican-default 1.0.0：day-signs.yaml 的来源说明（Kettunen 与 Helmke 2020 表 X、XI；Caso；Smithsonian NMAI《The Maya Calendar System》）及其 ATTRIBUTION.md，起草者已读；上述著作起草者未打开" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:haab":
+    term: "哈布历"
+    aliases: [ "Haab", "Haab'", "365天历", "365天年" ]
+    short: "365天的年：十八个各20天的时段，最后是5天的 Wayeb。图中把哈布历的一天写成从 0 起数的日序数，加上所在时段的名称。"
+    body: |
+      一年有十九个时段，顺序固定，从 Pop 到 Wayeb。前十八个时段各有20天，编号0至19；Wayeb 有5天，编号0至4。18乘20再加5，等于365。这个周期没有闰日，是一个单纯的365天循环。
+
+      应用把日序数从0数起，所以每个时段的第一天是0。单独一个哈布日定不下一个日期；与一个卓尔金日配成一对，才构成历轮。
+    see: [ "meso:calendar-round", "meso:tzolkin", "meso:year-bearer" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（haabPosition、haab：365天循环，日序数从0起）与资料包 methods/mesoamerican-default 的 haab-months.yaml（十九个时段及其天数），起草者已读" }
+      - { cite: "Smithsonian NMAI《The Maya Calendar System》（Living Maya Time）与 Kettunen 和 Helmke 2020 表 XII、XIII，据资料包 haab-months.yaml 的来源说明转引：18个20天时段加5天 Wayeb；起草者未打开这些著作" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:calendar-round":
+    term: "历轮"
+    aliases: [ "Calendar Round", "52年周期", "18980天" ]
+    short: "一个卓尔金日与一个哈布日配成的一对。同一对在18980天之后重现，也就是52个哈布年或73个260天周期。图中显示生日这一对的两半。"
+    body: |
+      两套计数并行：卓尔金历每260天重复，哈布历每365天重复。两者有公因数5，所以这一对在18980天后重现，而不是94900天（260乘365）后：52乘365与73乘260都等于18980。在94900种可能的搭配里，只有五分之一出现过。
+
+      因此历轮的一对并不是唯一的日期：同一对每52年出现一次。
+    see: [ "meso:tzolkin", "meso:haab" ]
+    sources:
+      - { cite: "证据笔记 D1（图表构建，2026-11-29）第1.9节：收集者读到的英文维基百科“Calendar round”（18980天 = 52个哈布年 = 73个卓尔金周期）；仅作线索，起草者未重新打开该条目" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（260与365天循环）和 SPEC.md 第 12.9 节（calendar_round：卓尔金日与哈布日）；乘积为起草者自己的算术" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:long-count":
+    term: "长计历"
+    aliases: [ "Long Count", "长历", "中美洲长计历" ]
+    short: "从一个固定起点数起的日数，写成五位：baktun、katun、tun、winal，最后一位是单日。图中显示五列，每列有一个点杠数字和它的数值。"
+    body: |
+      每一位有以天计的值：最后一位是1，winal 是20，tun 是360（18个 winal），katun 是7200（20个 tun），baktun 是144000（20个 katun）。每一位从0数到比进位数小1，只有 winal 数到17为止；baktun 在应用里没有上限，所以计数可以超过13个 baktun。
+
+      计数的起点靠对应常数与公历日期相连，同一天在不同常数下有不同的长计历。在 584283 下，长计历 13.0.0.0.0 落在 2012 年 12 月 21 日。
+    see: [ "meso:baktun", "meso:katun", "meso:tun", "meso:winal", "meso:long-count-day", "meso:correlation", "meso:bar-dot-numeral" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（longCount：各位的值为144000、7200、360、20、1天；baktun 在 13.0.0.0.0 之后继续计数），起草者已读；SPEC.md 第 12.9 节" }
+      - { cite: "资料包 methods/mesoamerican-default 的 schools.yaml 对应常数各行：在 584283 下 13.0.0.0.0 是 2012 年 12 月 21 日（据行内来源说明转引 Smithsonian NMAI；起草者未打开该著作）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:baktun":
+    term: "baktun"
+    aliases: [ "Baktun", "bak'tun", "b'ak'tun" ]
+    short: "长计历最大的一位，写在最前：144000天，即20个 katun。它的数值在这里没有上限。13.0.0.0.0 里它是13。"
+    body: |
+      baktun 是五位中的第一位。1个 baktun 是20个 katun，即7200乘20天。这一位在应用里没有上限：计数越过 13.0.0.0.0 后继续往前，baktun 的数值也随之增加。
+    see: [ "meso:long-count", "meso:katun" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（longCount：baktun = floor(n / 144000)），起草者已读；证据笔记 D1 第3.1节（baktun = 20 katun = 144000天）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:katun":
+    term: "katun"
+    aliases: [ "Katun", "k'atun" ]
+    short: "长计历的第二位：7200天，即20个 tun。它从0数到19，然后 baktun 加一。"
+    body: |
+      1个 katun 是20个 tun，即360乘20天。katun 越过19就回到0，baktun 加一。
+    see: [ "meso:long-count", "meso:baktun", "meso:tun" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（longCount：katun = floor(余数 / 7200)），起草者已读；证据笔记 D1 第3.1节（katun = 20 tun = 7200天）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:tun":
+    term: "tun"
+    aliases: [ "Tun" ]
+    short: "长计历的第三位：360天，即18个 winal，不是20个。它从0数到19，然后 katun 加一。"
+    body: |
+      1个 tun 是18个 winal，即18乘20天，共360天。这是长计历唯一偏离纯二十进制的一位，纯二十进制应是400。这一位本身从0数到19。
+    see: [ "meso:long-count", "meso:katun", "meso:winal" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（longCount：tun = floor(余数 / 360)），起草者已读" }
+      - { cite: "证据笔记 D1（2026-11-29）第3.1节：收集者读到的英文维基百科“Maya numerals”（长计历第三位是 18 x 20 = 360，不是400）；起草者未重新打开该条目" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:winal":
+    term: "winal"
+    aliases: [ "Winal", "uinal" ]
+    short: "长计历的第四位：20天。它只从0数到17，因为18个 winal（360天）构成一个 tun。"
+    body: |
+      1个 winal 是20个单日。这一位数 winal 的个数，从0到17：数到18时回到0，tun 加一。
+    see: [ "meso:long-count", "meso:tun", "meso:long-count-day" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（longCount：winal = floor(余数 / 20)，最大为17，因为 tun 是360天），起草者已读；证据笔记 D1 第3.1节（tun = 18 winal）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:long-count-day":
+    term: "日（长计历）"
+    aliases: [ "单日", "第五位" ]
+    short: "长计历的第五位，也是最后一位：单日，从0到19。图中这一列的标题是“日”。"
+    body: |
+      这一位的值是1。越过19就回到0，winal 加一。图中这一列标题用“日”：Dreamspell 部分是另一套计数，它的日数有自己的用词，两套计数从不共用一个词。
+    see: [ "meso:long-count", "meso:winal", "meso:dreamspell" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（longCount：winal 之后的余数，0至19），起草者已读；packages/core/src/chartviz/mesoamerican-birth-strings.ts（关于第五列用词的说明），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:thirteen-day-group":
+    term: "十三日组"
+    aliases: [ "trecena", "13日组", "十三天一组" ]
+    short: "260天计数里二十个13天的组之一。第 1 组从 1 Imix 开始。图中显示组号（1至20）和生日在组内的数字（1至13）。"
+    body: |
+      一个组从数字1的一天开始，十二天后在数字13的一天结束；下一组从次日开始。第 n 组从第 13 乘（n 减 1）再加 1 位开始。一个组以哪个日符开头，是从上一组开头的日符起，在二十个日符的列表里往后数13位得到的，所以第 1、2、3 组分别以 Imix、Ix、Manik' 开头。
+
+      阿兹特克历使用同样的分组，称为 trecena（西班牙语“十三个一组”）。资料包没有为任何一组存名称，只存组号和首个日符；只有生日不是该组第一天时，图中才标出首个日符。
+    see: [ "meso:tzolkin", "meso:aztec-day" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（thirteenDayGroup、groupOf：组号、首个日符、组内日序），起草者已读；SPEC.md 第 12.9 节（thirteen_day_group：不为任何一组存名称）" }
+      - { cite: "证据笔记 D1（2026-11-29）第1.9节：收集者读到的英文维基百科“Trecena”（13天一个时段，260天周期含二十个）；仅作线索，起草者未重新打开该条目" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:lord-of-night":
+    term: "夜之主"
+    aliases: [ "Lord of the Night", "夜之九主", "G1至G9" ]
+    short: "九位轮流管辖夜晚、九夜一轮的“主”之一。资料包只用 G1 至 G9 称呼。图中在九格圆环上标出生日的夜之主。"
+    body: |
+      G1 至 G9 是碑铭中字符系列的编号（Kettunen 与 Helmke 2020 表 VIII，据资料包转引）。某一天的夜之主由日数 n 算出：n 除以 9 的余数，余数为 0 时读作 G9。
+
+      所读文献中不知道 G1 至 G8 的玛雅名称，资料包也没有为任何一位存名称，所以图中只显示编号，别无他物。
+    see: [ "meso:tzolkin" ]
+    sources:
+      - { cite: "资料包 methods/mesoamerican-default 的 lords.yaml 来源说明（编号 G1 至 G9：Kettunen 与 Helmke 2020 表 VIII；所读文献不知 G1 至 G8 的玛雅名称；不存名称），起草者已读；起草者未打开该书" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（lordOfNight：n 除以 9 的余数，0 为 G9），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:year-bearer":
+    term: "年载日"
+    aliases: [ "Year bearer", "载年日", "年载日组" ]
+    short: "生日所在哈布年开始的那天（或其后一两天，由流派所选的组决定）的卓尔金日。同一组里只可能出现四个日符。"
+    body: |
+      包含生日的哈布年从某个有卓尔金日名的日子开始；这个名称就是年载日。资料包有三组，彼此相差一天：Ik' 组（年的第一天）、Ak'bal 组（后一天）和 K'an 组（后两天）。由流派指定用哪一组。
+
+      逐年看，日符前进五位、数字前进一位，所以同一组里只出现四个日符。
+    see: [ "meso:haab", "meso:tzolkin" ]
+    sources:
+      - { cite: "资料包 methods/mesoamerican-default 的 schools.yaml 年载日各行（ik-set 偏移0、akbal-set 偏移1、kan-set 偏移2；Stuart 2004，PARI Journal 5(2)；Martin 与 Skidmore 2012；Kettunen 与 Helmke 2020），起草者已读；起草者未打开这些著作" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（yearBearer：哈布位置等于偏移量那天的卓尔金日）；365 = 18 x 20 + 5 = 28 x 13 + 1，得出日符前进五位、数字前进一位" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:aztec-day":
+    term: "阿兹特克日"
+    aliases: [ "Aztec day", "纳瓦特尔日", "Tonalpohualli" ]
+    short: "阿兹特克260天计数里的一天：1至13的数字和二十个纳瓦特尔日符之一，按流派所选的对位与玛雅历对齐。图中印出所用的对位。"
+    body: |
+      二十个纳瓦特尔日符（以 Cipactli 为首）与玛雅日符列表的顺序一致，所以 Imix 和 Cipactli 都是第 1 位。阿兹特克计数落在哪个公历日期，取决于对位。资料包有三种：一种随卓尔金历本身，一种把 1 Coatl 定在 1521 年 8 月 13 日（儒略历），一种把 8 Ehecatl 定在 1519 年 11 月 8 日（儒略历），比前者的结果晚一天。
+
+      图中显示数字、日符、所在的十三日组和所用的对位，所以同一天的阿兹特克日可以与卓尔金日不同。
+    see: [ "meso:tzolkin", "meso:thirteen-day-group" ]
+    sources:
+      - { cite: "资料包 methods/mesoamerican-default 的 schools.yaml 阿兹特克对位各行（caso、caso-1519、follows-tzolkin）和 day-signs.yaml 来源说明（Caso，《Estudios de Cultura Nahuatl》，UNAM；Kruell，Noticonquista，UNAM），起草者已读；起草者未打开这些著作" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts（aztecDay：锚点日或 follow: tzolkin），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:correlation":
+    term: "对应常数"
+    aliases: [ "Correlation", "相关常数", "584283", "584285", "584286" ]
+    short: "把长计历与公历联系起来的常数：长计历起点的儒略日数。资料包有三个（584283、584285、584286）；图中印出所用的一个。"
+    body: |
+      每个常数都是长计历起点 0.0.0.0.0 的儒略日数。改变它，所有长计历、卓尔金历和哈布历的日期都整天移动：584285 把 13.0.0.0.0 放在 2012 年 12 月 23 日，比 584283 晚两天。
+
+      资料包不说哪个常数正确，只记录来源所用的三个，以及流派所选的一个。这个常数不改变 Dreamspell 计数，后者只用公历日期。
+    see: [ "meso:long-count", "meso:dreamspell" ]
+    sources:
+      - { cite: "资料包 methods/mesoamerican-default 的 schools.yaml 对应常数各行（584283：Kennett 等 2013，Scientific Reports 3:1597；584285 与 584286：Martin 与 Skidmore 2012，PARI Journal 13(2):3-16；Smithsonian NMAI），起草者已读；起草者未打开这些著作" }
+      - { cite: "SPEC.md 第 12.9 节（经 R-3a4 轮修订：Dreamspell 块只用公历日期，与对应常数无关），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:bar-dot-numeral":
+    term: "点杠数字"
+    aliases: [ "Maya numeral", "玛雅数字", "点与横杠", "bar and dot" ]
+    short: "用点和横杠写成的数：点是1，横杠是5，贝壳是0。至多四个点和三根横杠写出0至19。图中为长计历的每一位画一个，传统历法部分的其他数字旁也画。"
+    body: |
+      一个点算1，一根横杠算5。0至19的数字最多叠三根横杠和四个点：两根横杠加三个点是13。第五个点从不写出，它变成一根横杠。零是贝壳形。
+
+      长计历的每一位都有自己的数字；卓尔金历、哈布历和年载日的数字，以及 Dreamspell 每个格子的 tone，也这样画。图中用图形画出，不用字体里的字符。
+    see: [ "meso:long-count" ]
+    sources:
+      - { cite: "证据笔记 D1（2026-11-29）第3.1节：收集者读到的英文维基百科“Maya numerals”（贝壳0、点1、横杠5；0至19由至多四个点和三根横杠组成）；起草者未重新打开该条目" }
+      - { cite: "Seshatlas packages/core/src/chartviz/maya-numerals.ts（数字的图形绘制），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:dreamspell":
+    term: "Dreamspell 计数"
+    aliases: [ "Dreamspell", "Dreamspell 计数（现代，1990 年）" ]
+    short: "现代的日计数（1990 年的套装），不是传统历法。它从 1987 年 7 月 26 日起数公历日，略去每个 2 月 29 日，把日子编为 1 至 260（kin），各配一个 seal 和一个 tone。"
+    body: |
+      这是与图中上方卓尔金历不同的另一套计数。所读文献把它归于 José Argüelles，其桌游套装于 1990 年面世（英文维基百科，据证据笔记转述）；图中把它标为“现代，1990 年，不是传统历法”。
+
+      算法：取 1987 年 7 月 26 日起的公历日数（那天是 kin 34），略去其间每个 2 月 29 日，让 260 个 kin 依序循环。2 月 29 日没有 kin：图中在原处显示一条说明，绝不借用相邻一天的 kin。在这套计数出现之前存下的命盘也显示一条说明：命盘中没有此计数。此计数只用公历日期，所以对应常数的设置不改变它。
+
+      除当日的 kin 外，图中还在十字的上、左、右、下显示另外四个 kin，各由中心的 kin 按 seal 环和 tone 环上的规则得出。所读文献对其中一些规则说法不一，命盘记录所用的规则。没有读到任何原始文献（没有读 1990 年的套装，也没有读书）。
+    see: [ "meso:kin", "meso:seal", "meso:tone", "meso:tzolkin", "meso:correlation" ]
+    sources:
+      - { cite: "证据笔记 E（图表构建，2026-11-29）第0至3节与第6节：收集者在 Foundation for the Law of Time 的页面和三个计算器页面读到的锚点 1987 年 7 月 26 日 = kin 34 与闰日规则；这些是二手来源，对四个相关 kin 的部分规则说法不一" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts（计算核心：dreamspellDays、dreamspellKin、dreamspellPositions）与 SPEC.md 第 12.9 节（经 R-3a4 轮修订），起草者已读" }
+      - { cite: "证据笔记 D1（2026-11-29）第1.7节：收集者读到的英文维基百科“Dreamspell”（1987 年起发展；1990 年出版桌游套装）；起草者未重新打开该条目" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:kin":
+    term: "kin（Dreamspell）"
+    aliases: [ "Dreamspell kin", "kin 数" ]
+    short: "Dreamspell 计数里一天的编号，1 至 260。它不是卓尔金历的位置：两个数之差取决于日期，每逢 2 月 29 日就变一次。"
+    body: |
+      kin = ((D + 33) 除以 260 的余数) + 1，其中 D 是 1987 年 7 月 26 日起的公历日数，其间每个 2 月 29 日都略去；在那一天之前 D 为负。1987 年 7 月 26 日本身是 kin 34。kin 260 之后是 kin 1。
+
+      每个 kin 是一个 seal 与一个 tone 的一种搭配，260 种搭配在这 260 个 kin 里各出现一次（20 与 13 没有公因数）。十字的五个格子各显示一个 kin，连同它的 tone 和 seal 名称。传统历法说“位置”，图中从不把那套计数叫作 kin。
+    see: [ "meso:dreamspell", "meso:seal", "meso:tone", "meso:tzolkin" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts（dreamspellDays、dreamspellKin：kin = ((D + 33) mod 260) + 1；锚点 1987 年 7 月 26 日 = kin 34），起草者已读；SPEC.md 第 12.9 节（经 R-3a4 轮修订）" }
+      - { cite: "证据笔记 E（2026-11-29）第1、2.1节：收集者在 lifemomentcalc.com、calculatorsheaven.com 和 Foundation for the Law of Time 页面读到的公式与锚点；二手来源" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:seal":
+    term: "印记（seal）"
+    aliases: [ "Dreamspell seal", "seal" ]
+    short: "Dreamspell 计数里按固定顺序排列的二十个有名称的 seal 之一，由 kin 算出：seal = ((kin - 1) 除以 20 的余数) + 1。图中在 kin 数旁写出 seal 的名称。"
+    body: |
+      seal 每 20 个 kin 重复一次，所以 kin 1、21、41 等共用同一个 seal。二十个名称是资料包里的一份列表，顺序固定，图中在每种语言里都用英文字母显示。一个 kin 是一个 seal 与一个 tone 的搭配。这里没有任何条目描述某个 seal。
+    see: [ "meso:kin", "meso:tone", "meso:dreamspell" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts（kinParts：seal = ((kin - 1) mod 20) + 1），起草者已读；SPEC.md 第 12.9 节（经 R-3a4 轮修订）" }
+      - { cite: "证据笔记 E（2026-11-29）第4节：收集者在英文维基百科“Dreamspell”和 yokai.jp 的 seal 页面读到的二十个 seal 名称及顺序，两者一致；二手来源" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:tone":
+    term: "音调（tone）"
+    aliases: [ "Dreamspell tone", "tone" ]
+    short: "Dreamspell 计数里的 1 至 13 的数，各有名称，由 kin 算出：tone = ((kin - 1) 除以 13 的余数) + 1。它不是同一天的卓尔金历数字。"
+    body: |
+      tone 每 13 个 kin 重复一次，所以 kin 1、14、27 等共用同一个 tone。所读文献列出十三个 tone 的名称，首个是 Magnetic，末个是 Cosmic；图中把 tone 画成点杠数字，数字写在下面，格子的标签写“音调”和数字。卓尔金历有自己的 1 至 13 的数字，起点不同，所以同一天两者不一定一致。
+    see: [ "meso:kin", "meso:seal", "meso:dreamspell", "meso:tzolkin" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts（kinParts：tone = ((kin - 1) mod 13) + 1），起草者已读；SPEC.md 第 12.9 节（经 R-3a4 轮修订）" }
+      - { cite: "证据笔记 E（2026-11-29）第4节：收集者在英文维基百科“Dreamspell”和 yokai.jp 的 tone 页面读到的十三个 tone 名称及顺序，两者一致；二手来源" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }

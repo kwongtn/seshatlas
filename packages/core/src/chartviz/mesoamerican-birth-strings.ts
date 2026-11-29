@@ -1,6 +1,6 @@
 // The words of the Mesoamerican birth picture (MM.D slice D-1, docs/handoffs/mm-diagrams-status.md 3.1, 5.5 and 6.15). Names and numbers
 // only (P2): nothing here says what a day, a lord, a position or a count means. English and Simplified Chinese are plain tables; the
-// Traditional Chinese table is made later by the registry writer with the same converter as `export-strings.ts`. A `{n}` or `{id}` is
+// Traditional Chinese table is the Simplified one put through the same converter as `export-strings.ts`. A `{n}` or `{id}` is
 // filled by the builder. Every Chinese word is a candidate for a native reader (docs/WORDING-REVIEW.md). The day, sign and period names
 // are not here: they come from the payload's `labels`.
 //
@@ -8,6 +8,7 @@
 //  - `day` is the caption of the fifth Long Count column. The traditional word is "kin", but "kin" is the Dreamspell word of panel B
 //    and the two counts must never share one (status 3.1), so the column says "day" until the owner decides.
 //  - `dreamLabel` is the owner's label, kept as written (status 5.5).
+import { toTraditional } from '../i18n/hant.js';
 
 /** The words a birth scene needs. */
 export type MesoamericanBirthStrings = {
@@ -129,6 +130,75 @@ export const MESOAMERICAN_BIRTH_STRINGS_ZH_CN: MesoamericanBirthStrings = {
   leapDay: '2 月 29 日没有 Dreamspell kin',
 };
 
-/** The scene words of a file in `language` (Traditional Chinese is made by the registry writer, as for the Vedic strings). */
-export const mesoamericanBirthWords = (language: 'en' | 'zh-CN'): MesoamericanBirthStrings =>
-  language === 'zh-CN' ? MESOAMERICAN_BIRTH_STRINGS_ZH_CN : MESOAMERICAN_BIRTH_STRINGS_EN;
+/** The lines a Mesoamerican file adds to the export header strings: the picture's name and the one line that says which count panel B uses (status 5.5, item 4). The birth time does not matter (the civil date only), so there is no approximate-time sentence. */
+export type MesoamericanHeaderStrings = {
+  kinds: Readonly<Record<'mesoamerican-birth', string>>;
+  /** A header line of its own: the owner's label, as in the picture. */
+  dreamspell: string;
+};
+
+export const MESOAMERICAN_HEADER_EN: MesoamericanHeaderStrings = {
+  kinds: { 'mesoamerican-birth': MESOAMERICAN_BIRTH_STRINGS_EN.title },
+  dreamspell: MESOAMERICAN_BIRTH_STRINGS_EN.dreamLabel,
+};
+
+export const MESOAMERICAN_HEADER_ZH_CN: MesoamericanHeaderStrings = {
+  kinds: { 'mesoamerican-birth': MESOAMERICAN_BIRTH_STRINGS_ZH_CN.title },
+  dreamspell: MESOAMERICAN_BIRTH_STRINGS_ZH_CN.dreamLabel,
+};
+
+/**
+ * The calendar names the display converter gets wrong (the same terms as `apps/web/src/lib/i18n/zh-TW/overrides.ts`): they are written with
+ * 曆 (the converter gives 歷, the word for history), and 克 is a syllable of 阿茲特克, not 剋. `export-strings.ts` applies them too.
+ */
+export const MESOAMERICAN_TW_FIXES: readonly (readonly [string, string])[] = [
+  ['長計歷', '長計曆'],
+  ['卓爾金歷', '卓爾金曆'],
+  ['哈布歷', '哈布曆'],
+  ['歷輪', '曆輪'],
+  ['阿茲特剋', '阿茲特克'],
+];
+
+// The same converter as `export-strings.ts` and `vedic-square-strings.ts`: the Simplified table through `toTraditional`.
+const FIXES: readonly (readonly [string, string])[] = [
+  ['醜', '丑'],
+  ['藏幹', '藏干'],
+  ...MESOAMERICAN_TW_FIXES,
+];
+const traditional = (s: string) =>
+  FIXES.reduce((t, [a, b]) => t.replaceAll(a, b), toTraditional(s));
+
+/** Every string in `value` (any depth) converted; numbers, booleans and keys stay as they are. */
+function convert<T>(value: T): T {
+  if (typeof value === 'string') return traditional(value) as T;
+  if (Array.isArray(value)) return value.map(convert) as T;
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, convert(v)])) as T;
+  return value;
+}
+
+export const MESOAMERICAN_BIRTH_STRINGS_ZH_TW: MesoamericanBirthStrings = convert(
+  MESOAMERICAN_BIRTH_STRINGS_ZH_CN,
+);
+export const MESOAMERICAN_HEADER_ZH_TW: MesoamericanHeaderStrings =
+  convert(MESOAMERICAN_HEADER_ZH_CN);
+
+/** The scene words of a file in `language`. */
+export const mesoamericanBirthWords = (
+  language: 'en' | 'zh-CN' | 'zh-TW',
+): MesoamericanBirthStrings =>
+  language === 'zh-TW'
+    ? MESOAMERICAN_BIRTH_STRINGS_ZH_TW
+    : language === 'zh-CN'
+      ? MESOAMERICAN_BIRTH_STRINGS_ZH_CN
+      : MESOAMERICAN_BIRTH_STRINGS_EN;
+
+/** The header words of a file in `language`. */
+export const mesoamericanHeaderWords = (
+  language: 'en' | 'zh-CN' | 'zh-TW',
+): MesoamericanHeaderStrings =>
+  language === 'zh-TW'
+    ? MESOAMERICAN_HEADER_ZH_TW
+    : language === 'zh-CN'
+      ? MESOAMERICAN_HEADER_ZH_CN
+      : MESOAMERICAN_HEADER_EN;

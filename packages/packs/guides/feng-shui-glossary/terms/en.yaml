@@ -1,0 +1,240 @@
+# English glossary of the two Feng Shui pictures (the Eight Mansions compass and the Flying Stars plate), scope feng-shui. Each entry says what a word is or how a thing is counted or arranged, never what a direction, mansion, trigram, star, palace, period or year means (SPEC 6.10, P2).
+# No mansion, killing or star name is glossed or translated (the refused words of apps/web/src/lib/charts/feng-shui-words.test.ts apply). `fengshui:eight-mansions` is the group term for all eight mansion names (ADR-0085); there is no entry for a single mansion, star or mountain.
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: feng-shui-glossary
+locale: en
+terms:
+  "fengshui:kua":
+    term: "Kua number"
+    aliases: [ "Kua", "Gua number", "命卦", "命卦数" ]
+    short: "A number from 1 to 9 worked out from the year read (from 立春 or the lunar new year) and the gender. A raw 5 is replaced by 2 or 8. The number selects one row of the Eight Mansions table."
+    body: |
+      The app's formula: a man's raw number is 11 minus the year read, a woman's is the year read plus 4, and each is reduced to 1 to 9 by taking away nines (a multiple of 9 counts as 9). A raw 5 has no row of its own: the pack replaces it by 2 for a man and 8 for a woman. At the density 'full' the picture also writes the raw number.
+
+      The year read begins at 立春 or at the lunar new year, as the setting says. The number selects one row of the Eight Mansions table; every row uses the same eight names, which stand at different compass points.
+    see: [ "fengshui:trigram", "fengshui:group", "fengshui:eight-mansions" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (kuaRaw: 11 - year for a man, year + 4 for a woman, into 1 to 9; kuaOf: a raw 5 replaced by the pack's five row), read by the drafter; SPEC.md section 12.14" }
+      - { cite: "Pack methods/feng-shui-default mansions.yaml (the five row: a man 2, a woman 8; eight rows for Kua 1, 2, 3, 4, 6, 7, 8, 9) and schools.yaml (the year boundary), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:trigram":
+    term: "Trigram"
+    aliases: [ "Bagua trigram", "八卦", "三爻卦", "卦" ]
+    short: "One of eight figures of three lines (Kan, Kun, Zhen, Xun, Qian, Dui, Gen, Li). Each Kua number except 5 has one. The picture names the trigram of the chart's Kua number."
+    body: |
+      Each trigram has a Lo Shu number, which is the Kua number it belongs to, and stands at one compass point in the later-heaven arrangement that the pack uses:
+
+      - Kan: 1, north
+      - Kun: 2, south-west
+      - Zhen: 3, east
+      - Xun: 4, south-east
+      - Qian: 6, north-west
+      - Dui: 7, west
+      - Gen: 8, north-east
+      - Li: 9, south
+
+      The pack's number 3 for Zhen rests on one source. No trigram is described here.
+    see: [ "fengshui:kua", "fengshui:direction" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default mansions.yaml (trigrams with their Lo Shu number and compass point; the source note: Lo Shu square and Bagua on English Wikipedia as pointers, and a news article; the 3 of Zhen rests on one source), read by the drafter" }
+      - { cite: "Evidence note D2 (diagrams build, 2026-11-29), section 1: the collector's reading of English Wikipedia 'Bagua' and 'Luoshu Square' (the Later Heaven placement Kan N, Kun SW, Zhen E, Xun SE, Qian NW, Dui W, Gen NE, Li S); the articles were not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:group":
+    term: "East group and West group"
+    aliases: [ "East group", "West group", "东四命", "西四命" ]
+    short: "The two sets of Kua numbers: the East group holds 1, 3, 4 and 9, the West group holds 2, 6, 7 and 8. The picture names the group of the chart's Kua number."
+    body: |
+      Every Kua number except 5 belongs to exactly one group. A group is a label for a set of Kua numbers in the pack's table. This entry says nothing about the eight mansions in connection with a group, and the pack stores no grouping of the mansion names.
+    see: [ "fengshui:kua", "fengshui:eight-mansions" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default mansions.yaml (groups east: Kua 1, 3, 4, 9 and west: Kua 2, 6, 7, 8, with the names East group and West group), read by the drafter; ATTRIBUTION.md of the pack (the names carry no class and no grouping)" }
+      - { cite: "Evidence note D2 (2026-11-29), section 2.1: the collector's reading of a Japanese blog table (East 1, 3, 4, 9; West 2, 6, 7, 8) that matches the pack; the page was not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:eight-mansions":
+    term: "Eight Mansions"
+    aliases: [ "Ba Zhai", "八宅", "Fu Wei", "Huo Hai", "Jue Ming", "Liu Sha", "Sheng Qi", "Tian Yi", "Wu Gui", "Yan Nian", "伏位", "祸害", "绝命", "六煞", "生气", "天医", "五鬼", "延年" ]
+    short: "A set of eight names, each standing at one of the eight compass points. Each Kua number has its own row that says which name stands where. The picture writes one name in each sector and no more."
+    body: |
+      The eight names are Fu Wei, Huo Hai, Jue Ming, Liu Sha, Sheng Qi, Tian Yi, Wu Gui and Yan Nian. They are listed here in the alphabetical order of the pack's ids, on purpose: the order the tradition uses carries a grouping that the pack does not store. Every row of the table uses all eight names once, so a Kua number changes only which compass point each name stands on.
+
+      This one entry serves every name. No name is translated or described, and no name has a class, a rank or a grouping in this app. The table of 64 cells (eight Kua numbers by eight points) was checked against two full tables that agree on every cell and against a structural rule; the pack's source note lists them.
+    see: [ "fengshui:kua", "fengshui:direction", "fengshui:group", "fengshui:trigram" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default mansions.yaml (the eight names with ids in alphabetical order on purpose; the 64 direction cells; the source note), and its ATTRIBUTION.md (names and numbers only, no class and no grouping), read by the drafter" }
+      - { cite: "Evidence note D2 (2026-11-29), section 2: the collector's check that two full tables (a Japanese blog post and an English table page) agree with the pack on 64 of 64 direction cells; the pages were not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:direction":
+    term: "Compass point"
+    aliases: [ "Direction", "Compass direction", "N NE E SE S SW W NW", "方位" ]
+    short: "One of the eight compass points (N, NE, E, SE, S, SW, W, NW) round the rim. Each is the centre of a 45-degree sector. South is at the top unless the 'North at the top' choice is on."
+    body: |
+      Bearings run clockwise from North, which is 0 degrees: NE is 45, E 90, SE 135, S 180, SW 225, W 270 and NW 315. The letters are never turned, so they read the same way up in both orientations; the 'North at the top' choice moves places only. The same eight points name the outer palaces of the Flying Stars plate.
+    see: [ "fengshui:eight-mansions", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-geometry.ts (COMPASS_BEARING, sectorPath: eight sectors of 45 degrees centred on the bearings; south at the top by default, north_up turns the picture half a turn), read by the drafter" }
+      - { cite: "Pack methods/feng-shui-default stars.yaml (the palaces with their compass points; the drawing order has South at the top), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:base-plate":
+    term: "Base plate"
+    aliases: [ "Base star", "Earth plate", "基盘", "地盘" ]
+    short: "The first of the three plates of a Flying Stars chart: the nine numbers 1 to 9 laid out with the period number in the centre. The picture writes the base number in the middle of each palace."
+    body: |
+      The base plate is laid out by flying forward from the centre along the flight path (see Flight): the centre holds the period number and each later palace holds one more, counting 1 again after 9. It is the same for every facing within one period. The mountain plate and the water plate each take their centre number from it.
+    see: [ "fengshui:flight", "fengshui:period", "fengshui:mountain-plate", "fengshui:water-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (flyingOf: base = fly(stars, period, forward); fly: to19(centre + k) along the flight list), read by the drafter" }
+      - { cite: "Evidence note D2 (2026-11-29), section 3: the collector's reading of English Wikipedia 'Flying Star Feng Shui' (three numbers in each palace of the Luo Shu: the base star, the facing star and the sitting star); the article was not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:mountain-plate":
+    term: "Mountain plate"
+    aliases: [ "Mountain star", "Sitting star", "山盘", "山星" ]
+    short: "The second plate: the numbers 1 to 9 flown from a centre number that is the base number of the sitting palace. The picture writes its number at the upper left of each palace."
+    body: |
+      The centre of the mountain plate is the base number of the sitting palace. From that centre the numbers are flown along the flight path, forward or in reverse; the picture says which in a note under the plate.
+    see: [ "fengshui:sitting", "fengshui:flight", "fengshui:base-plate", "fengshui:water-plate" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (flyingOf: the mountain plate's centre is the base number of the sitting palace), read by the drafter; packages/core/src/chartviz/feng-shui-plate.ts (mountain number at the upper left of the cell)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:water-plate":
+    term: "Water plate"
+    aliases: [ "Water star", "Facing star", "水盘", "水星" ]
+    short: "The third plate: the numbers 1 to 9 flown from a centre number that is the base number of the facing palace. The picture writes its number at the upper right of each palace."
+    body: |
+      The centre of the water plate is the base number of the facing palace. From that centre the numbers are flown along the flight path, forward or in reverse; the picture says which in a note under the plate.
+    see: [ "fengshui:facing", "fengshui:flight", "fengshui:base-plate", "fengshui:mountain-plate" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (flyingOf: the water plate's centre is the base number of the facing palace), read by the drafter; packages/core/src/chartviz/feng-shui-plate.ts (water number at the upper right of the cell)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:palace":
+    term: "Palace"
+    aliases: [ "Lo Shu palace", "Luo Shu palace", "nine palaces", "宫", "九宫" ]
+    short: "One of the nine cells of the 3 by 3 Lo Shu square, named by its compass point (the middle cell is the centre). The plate draws the south row at the top unless the 'North at the top' choice is on."
+    body: |
+      Each palace has a Lo Shu number: N 1, SW 2, E 3, SE 4, centre 5, NW 6, W 7, NE 8 and S 9. The numbers written inside a plate are not these palace numbers: a palace holds numbers of its own (a base, a mountain and a water number on the natal plate; one number on an annual or a monthly plate).
+
+      The eight outer palaces are the eight compass points of the compass picture. With South at the top the drawing order is SE, S, SW, then E, centre, W, then NE, N, NW.
+    see: [ "fengshui:direction", "fengshui:flight", "fengshui:base-plate" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default stars.yaml (the nine palaces with their numbers and compass points; grid: se s sw / e c w / ne n nw, South at the top), read by the drafter" }
+      - { cite: "Evidence note D2 (2026-11-29), sections 1 and 3: the collector's reading of English Wikipedia 'Luoshu Square' and 'Flying Star Feng Shui' (1 N, 2 SW, 3 E, 4 SE, 5 centre, 6 NW, 7 W, 8 NE, 9 S); the articles were not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:period":
+    term: "Period"
+    aliases: [ "Period number", "20-year period", "元运", "运" ]
+    short: "One of nine periods of 20 years, numbered 1 to 9, counted by the 立春 year from 1864. Period 1 is 1864 to 1883 and period 9 is 2024 to 2043; the cycle of 180 years then starts again."
+    body: |
+      A period begins at the instant of 立春 of its first year. The number is typed or taken from a date, and the picture prints it as 'Period n'. The base plate depends on it: the period number stands in the centre of the base plate.
+    see: [ "fengshui:base-plate", "fengshui:flight" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default periods.yaml (first_year 1864, 20 years, 9 periods; source note: README of the MIT repository sunnyportal/xuan-kong-flying-stars, English Wikipedia as pointer, the Wikibooks Flying Star book), read by the drafter; the works were not opened" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (periodOfYear: floor((year - first_year) / years) into the cycle, plus 1), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:facing":
+    term: "Facing"
+    aliases: [ "Facing mountain", "Facing palace", "朝向", "向", "向山", "向宫" ]
+    short: "The direction a property faces, read as a compass bearing in degrees and cut into one of 24 mountains of 15 degrees each. Its palace is the facing palace. The picture marks it with the word Facing."
+    body: |
+      The 24 mountains run clockwise from North, three to each of the eight compass points. Each is 15 degrees wide and Zi is centred on 0, so its span runs from 352.5 to 7.5. A bearing on an edge belongs to the later mountain clockwise, and a bearing is 0 up to but not including 360.
+
+      The reading is the one measured with a compass; no correction for magnetic declination is applied. The mountain of the facing stands in one palace, and the centre number of the water plate is the base number of that palace. There is no entry for a single mountain: each is a name and a span.
+    see: [ "fengshui:sitting", "fengshui:water-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default mountains.yaml (24 mountains clockwise from North, 15 degrees each, with span, palace, position and polarity; a facing on an edge belongs to the later mountain), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (mountainIndex: 0 up to but not including 360), read by the drafter; Evidence note D2 section 4 (English Wikipedia 'Flying Star Feng Shui', raw table: three mountains to each direction, each 15 degrees, Zi centred on 0), not re-opened" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:sitting":
+    term: "Sitting"
+    aliases: [ "Sitting mountain", "Sitting palace", "坐", "坐山", "坐宫" ]
+    short: "The mountain opposite the facing mountain: 12 places round the 24, which is 180 degrees away. Its palace is the sitting palace. The picture marks it with the word Sitting."
+    body: |
+      The sitting mountain is found from the facing mountain alone: it is the one 12 places on in the list of 24. The centre number of the mountain plate is the base number of the sitting palace.
+    see: [ "fengshui:facing", "fengshui:mountain-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (flyingOf: sitting = the mountain at (index + 12) mod 24), read by the drafter; pack methods/feng-shui-default mountains.yaml (opposite pairs; the source note)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:flight":
+    term: "Flight (forward and reverse)"
+    aliases: [ "Flying", "Flight path", "forward", "reverse", "飞行方向", "顺飞", "逆飞" ]
+    short: "The path along which the numbers of a plate are placed in the nine palaces, starting from the centre: NW, W, NE, S, N, SW, E, SE. Forward adds 1 at each step; reverse subtracts 1."
+    body: |
+      From the centre the path visits the palaces in this order: NW, W, NE, S, N, SW, E, SE. Flown forward, each next palace holds one more than the one before (1 follows 9); flown in reverse, one less (9 follows 1). The picture says which direction the mountain plate and the water plate use.
+
+      The direction of a plate follows a rule on the yang or yin polarity of a mountain. That rule was fitted to 216 published charts and is not quoted from a text.
+    see: [ "fengshui:base-plate", "fengshui:mountain-plate", "fengshui:water-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (fly: to19(centre + k) or to19(centre - k) along the flight list; flyingOf: the direction rule 'fitted to 216 published charts, not quoted from a text'), read by the drafter" }
+      - { cite: "Pack methods/feng-shui-default stars.yaml (flight: c, nw, w, ne, s, n, sw, e, se; checked against the base plates of nine periods, 216 charts, 0 differences) and its ATTRIBUTION.md, read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:annual-star":
+    term: "Annual star"
+    aliases: [ "Annual plate", "Yearly star", "流年星", "流年盘" ]
+    short: "The single number 1 to 9 in a palace of an annual plate. The centre number of a year is 3 in 2024 and falls by 1 each year (9 follows 1); the nine numbers are then flown forward."
+    body: |
+      The year turns at 立春. The centre number is found from the anchor (3 in 2024) and one step back for each year; the nine palaces are then filled by flying forward from the centre. The annual plate is drawn only when a year or a date is typed in Settings: there is no default.
+    see: [ "fengshui:star-5", "fengshui:tai-sui", "fengshui:three-killings", "fengshui:monthly-plate", "fengshui:flight" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default stars.yaml (annual: anchor_year 2024, anchor_star 3, step -1; the source note: English Wikipedia as a pointer, the MIT repository sunnyportal/xuan-kong-flying-stars and 6,003 checks against lunar-typescript), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (annualStar, annualOf), read by the drafter; SPEC.md section 12.14 (the annual part needs a typed target)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:star-5":
+    term: "Star 5"
+    aliases: [ "Five Yellow", "5 Yellow", "五黄" ]
+    short: "The palace of an annual plate that holds the number 5. The nine numbers fill the nine palaces once, so the 5 stands in exactly one palace each year. The picture writes the name Star 5 in that palace."
+    body: |
+      The place is found from the plate alone: the annual plate is flown through all nine palaces, and the palace whose number is 5 carries the mark. The pack's name for the number is '5 Yellow'. Nothing is said here about the number.
+    see: [ "fengshui:annual-star", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (annualOf: star_5_palace is the palace whose number is 5), read by the drafter; packages/core/src/chartviz/feng-shui-plate.ts (the Star 5 word mark in its palace)" }
+      - { cite: "Pack methods/feng-shui-default stars.yaml (the nine star names by number and colour, no class), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:tai-sui":
+    term: "Tai Sui"
+    aliases: [ "太岁", "Tai Sui position" ]
+    short: "A position, not a number: the palace of the mountain that has the year's own branch. The picture writes the name Tai Sui and the branch in that palace."
+    body: |
+      The branch of a 立春 year is found as (year minus 4) modulo 12, counted from Zi. Each branch stands on the mountain of the same name, and each mountain belongs to one palace, so the Tai Sui is always in one of the eight outer palaces. The name is not translated or described here.
+    see: [ "fengshui:three-killings", "fengshui:annual-star", "fengshui:palace" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default killings.yaml (the twelve branches, each with its mountain; the source note: 欽定協紀辨方書, Qing, public domain, the Tai Sui of a year is the year's own branch), read by the drafter; the text was not opened" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (branchOfYear, annualOf: tai_sui), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:three-killings":
+    term: "Three Killings"
+    aliases: [ "三煞", "Jie Sha", "Zai Sha", "Sui Sha", "劫煞", "灾煞", "岁煞" ]
+    short: "Three positions named Jie Sha, Zai Sha and Sui Sha. Each is the palace of one branch's mountain; which three branches depends on the triad that holds the year's branch. Names and positions only."
+    body: |
+      There are four triads of branches: Shen, Zi, Chen; Yin, Wu, Xu; Si, Yǒu, Chou; and Hai, Mao, Wei. The triad that holds the year's branch fixes the three branches of the Killings, one for each name, and each branch stands on a mountain in one palace. The pack's table follows the 欽定協紀辨方書. The picture writes each name and its branch in its palace; no name is translated or described.
+    see: [ "fengshui:tai-sui", "fengshui:annual-star", "fengshui:palace" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default killings.yaml (the three names; the four triads with their branches; the source note: 欽定協紀辨方書, Qing, public domain, volumes 14 to 19, 3 and 34; 選擇紀要; 入地眼全書), read by the drafter; the texts were not opened" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (annualOf: three_killings by the triad of the year's branch), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:monthly-plate":
+    term: "Monthly plate"
+    aliases: [ "Monthly star", "流月盘", "流月星" ]
+    short: "The plate of one month: one number 1 to 9 in each palace. The centre number starts from a value set by the year's branch group (8, 5 or 2) and falls by 1 each month; month 1 begins at 立春."
+    body: |
+      Month 1 is the month of Yin and begins at 立春; the twelve months follow in the order of the branches. The centre number of month 1 is 8, 5 or 2, by which of three groups of branches holds the year's branch, and it falls by 1 each month (9 follows 1). The nine palaces are then filled by flying forward from the centre. The monthly plate has no marks for Star 5, Tai Sui or the Three Killings.
+    see: [ "fengshui:annual-star", "fengshui:flight", "fengshui:palace" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default stars.yaml (months: the order of branches from Yin, step -1, three groups with first number 8, 5 and 2; the source note: lunar-typescript, 4,824 checks, and 選擇紀要 for the groups of 8 and 5), read by the drafter; the group of 2 rests on the library and the pattern" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (monthOf), read by the drafter; packages/core/src/chartviz/feng-shui-plate.ts (the monthly plate has no word marks)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }

@@ -13,6 +13,8 @@ export const BUILTIN_GUIDE_SCOPES: readonly string[] = [
   'ziwei',
   'bazi',
   'western-astrology',
+  'mesoamerican',
+  'feng-shui',
   'spreads',
 ];
 

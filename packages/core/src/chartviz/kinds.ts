@@ -12,7 +12,7 @@
 import type { ChartProviderId } from '../api/views/context.js';
 
 /** The style families a picture is drawn in (server `STYLE_FAMILIES`, SPEC 12.9 `chart_styles`). */
-export type KindFamily = 'western' | 'ziwei' | 'bazi' | 'vedic';
+export type KindFamily = 'western' | 'ziwei' | 'bazi' | 'vedic' | 'cycles';
 
 /** What every row holds. A new built-in kind is one object in `KIND_ROWS`. */
 export interface KindRow {
@@ -109,6 +109,42 @@ export const KIND_ROWS = [
     termKind: true,
     labelKey: 'charts.export.kind.vedic-south',
     tab: 'vedic',
+  },
+  {
+    id: 'mesoamerican-birth',
+    source: 'builtin',
+    family: 'cycles',
+    providers: ['mesoamerican'],
+    options: ['density'],
+    filePrefix: 'mesoamerican-birth',
+    printWord: 'mesoamerican',
+    termKind: true,
+    labelKey: 'charts.export.kind.mesoamerican-birth',
+    tab: 'mesoamerican',
+  },
+  {
+    id: 'fengshui-mansions',
+    source: 'builtin',
+    family: 'cycles',
+    providers: ['feng-shui'],
+    options: ['density', 'orientation'],
+    filePrefix: 'fengshui-mansions',
+    printWord: 'fengshui',
+    termKind: true,
+    labelKey: 'charts.export.kind.fengshui-mansions',
+    tab: 'feng-shui',
+  },
+  {
+    id: 'fengshui-plate',
+    source: 'builtin',
+    family: 'cycles',
+    providers: ['feng-shui'],
+    options: ['density', 'orientation', 'plate'],
+    filePrefix: 'fengshui-plate',
+    printWord: 'fengshui',
+    termKind: true,
+    labelKey: 'charts.export.kind.fengshui-plate',
+    tab: 'feng-shui',
   },
 ] as const satisfies readonly KindRow[];
 

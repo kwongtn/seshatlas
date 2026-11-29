@@ -26,8 +26,13 @@ import {
 } from './mesoamerican-birth.js';
 import {
   MESOAMERICAN_BIRTH_STRINGS_EN as EN,
+  MESOAMERICAN_BIRTH_STRINGS_ZH_TW,
+  MESOAMERICAN_HEADER_EN,
+  MESOAMERICAN_HEADER_ZH_CN,
+  MESOAMERICAN_HEADER_ZH_TW,
   type MesoamericanBirthStrings,
   mesoamericanBirthWords,
+  mesoamericanHeaderWords,
   MESOAMERICAN_BIRTH_STRINGS_ZH_CN as ZH,
 } from './mesoamerican-birth-strings.js';
 import {
@@ -74,7 +79,14 @@ const inputOf = (
   ds?: DreamspellInput | null,
   language = 'en',
 ): MesoamericanBirthInput => {
-  const i = mesoamericanBirthOf(p, ds, language);
+  const i = mesoamericanBirthOf(p, language);
+  if (!i) throw new Error('no birth page');
+  // The tests that draw a fixed cross pass it; with none given the chart has no count (the typed state), as before the payload held one.
+  return { ...i, dreamspell: ds ?? null };
+};
+/** The input as the REAL payload gives it: the block of `payload.dreamspell`, with the names of `labels.dreamspell`. */
+const realInputOf = (p: MesoamericanPayload, language = 'en'): MesoamericanBirthInput => {
+  const i = mesoamericanBirthOf(p, language);
   if (!i) throw new Error('no birth page');
   return i;
 };
@@ -174,6 +186,88 @@ describe('the adapter from the payload', () => {
   it('is null for something that is not a Mesoamerican payload', () => {
     expect(mesoamericanBirthOf({} as MesoamericanPayload)).toBeNull();
     expect(mesoamericanBirthOf(undefined as unknown as MesoamericanPayload)).toBeNull();
+  });
+});
+
+// ---- the adapter reads the REAL payload block (SPEC 12.9 after R-3a4; ADR-0133) -----------------------------------------------------------------
+
+describe('the adapter reads payload.dreamspell and labels.dreamspell', () => {
+  it(`reads the kin, the four positions and the names of 2012-12-21 (kin 207 is the status's worked example; the four cells are ${COMPUTED})`, () => {
+    const d = realInputOf(spec).dreamspell;
+    expect(d?.kin).toBe(207);
+    expect(d?.seal).toBe('blue-hand');
+    expect(d?.tone).toBe(12);
+    expect(d?.positions).toEqual(spec.dreamspell?.positions);
+    expect(d?.names?.seal?.['blue-hand']).toBe('Blue Hand');
+    expect(d?.names?.tone?.['12']).toBe('Crystal');
+    // The default school shows plain words: no traditional name travels.
+    expect(d?.names?.position).toBeUndefined();
+    const s = build(realInputOf(spec));
+    expect(texts(s).some((t) => t.text === 'kin 207')).toBe(true);
+    expect(s.desc).toContain('Centre: kin 207, tone 12, Blue Hand');
+  });
+
+  it('is the cross the pack computes for every one of 365 days, with a seal name for each cell (no key is ever drawn as its key)', () => {
+    for (const date of days365()) {
+      const i = realInputOf(mesoamericanPayloadOf(opts, date));
+      const d = i.dreamspell;
+      if (d === null || d.kin === null) continue;
+      const cells = [{ kin: d.kin, seal: d.seal as string }, ...Object.values(d.positions ?? {})];
+      for (const c of cells) expect(d.names?.seal?.[c.seal], `${date} ${c.seal}`).toMatch(/\s/);
+      expect(buildMesoamericanBirthScene(i, { strings: EN }), date).not.toBeNull();
+    }
+  });
+
+  it('puts the traditional position names where the school shows them, in the five places of the cross, and the plain words otherwise', () => {
+    const p = mesoamericanPayloadOf(opts, '2012-12-21', { school: 'traditional-names' });
+    const d = realInputOf(p).dreamspell;
+    expect(d?.names?.position).toEqual({
+      centre: 'Destiny',
+      top: 'Guide',
+      right: 'Analog',
+      left: 'Antipode',
+      bottom: 'Occult',
+    });
+    const s = build(realInputOf(p));
+    expect(textOf(s, 'meso.b.top.caption')).toBe('Guide');
+    expect(textOf(s, 'meso.b.centre.caption')).toBe('Destiny');
+    expect(s.desc).toContain('Destiny: kin 207');
+    const plain = build(realInputOf(spec));
+    expect(textOf(plain, 'meso.b.top.caption')).toBe('Top');
+  });
+
+  it('is the typed state "leap day" for 29 February, and never a neighbour’s kin', () => {
+    const p = mesoamericanPayloadOf(opts, '2000-02-29');
+    expect(realInputOf(p).dreamspell).toEqual({ kin: null, reason: 'leap_day' });
+    expect(texts(build(realInputOf(p))).some((t) => t.text === EN.leapDay)).toBe(true);
+  });
+
+  it('is the typed state "not in this chart" for a payload without the key (an old snapshot) and for the reason not_in_pack', () => {
+    const old = structuredClone(spec);
+    delete old.dreamspell;
+    expect(realInputOf(old).dreamspell).toBeNull();
+    const none = structuredClone(spec);
+    none.dreamspell = {
+      count: 'dreamspell',
+      kin: null,
+      seal: null,
+      tone: null,
+      positions: null,
+      conventions: null,
+      reason: 'not_in_pack',
+    };
+    expect(realInputOf(none).dreamspell).toBeNull();
+    expect(texts(build(realInputOf(none))).some((t) => t.text === EN.notInChart)).toBe(true);
+  });
+
+  it('picks the seal and tone names in the language of the file (a Chinese name when the pack holds one, else the English one)', () => {
+    const p = structuredClone(spec);
+    const seals = p.labels.dreamspell?.seals;
+    if (!seals?.['blue-hand']) throw new Error('no seal label');
+    seals['blue-hand'] = { name: { en: 'Blue Hand', 'zh-CN': '蓝手' } };
+    expect(realInputOf(p, 'zh-CN').dreamspell?.names?.seal?.['blue-hand']).toBe('蓝手');
+    expect(realInputOf(p, 'zh-TW').dreamspell?.names?.seal?.['blue-hand']).toBe('蓝手');
+    expect(realInputOf(p, 'en').dreamspell?.names?.seal?.['blue-hand']).toBe('Blue Hand');
   });
 });
 
@@ -843,43 +937,31 @@ describe('the strings', () => {
       expect(outlineMissing(n, 'sc'), n).toEqual([]);
   });
 
-  // PENDING until phase 2 regenerates the outlined set (`chart:outlines`, with the Mesoamerican and Feng Shui packs and these strings
-  // added to its scan): the characters of the zh-CN strings that the Simplified set cannot draw. Exact equality, so that a new character
-  // fails this test and phase 2 knows when to delete the list (the assertion then reads `toEqual([])`).
-  const PENDING_SC = [
-    '美',
-    '洲',
-    '再',
-    '卓',
-    '尔',
-    '共',
-    '哈',
-    '轮',
-    '组',
-    '夜',
-    '载',
-    '兹',
-    '特',
-    '克',
-    '应',
-    '常',
-    '调',
-    '此',
-  ];
-  it('PENDING phase 2: the Simplified Chinese strings draw 18 characters the outlined set lacks, so no zh-CN golden is made yet', () => {
-    expect([...new Set(flat(ZH).flatMap((s) => outlineMissing(s, 'sc')))].sort()).toEqual(
-      [...PENDING_SC].sort(),
+  // The outlined set holds every character of the strings (`chart:outlines` scans `mesoamerican-default` and `feng-shui-default` since
+  // MM.D core phase 2), so a zh-CN, a zh-TW and an English file can be outlined.
+  it('draw every Simplified and Traditional Chinese character inside the outlined set, so a zh-CN and a zh-TW file can be outlined', () => {
+    expect(flat(ZH).flatMap((s) => outlineMissing(s, 'sc'))).toEqual([]);
+    expect(flat(MESOAMERICAN_BIRTH_STRINGS_ZH_TW).flatMap((s) => outlineMissing(s, 'tc'))).toEqual(
+      [],
     );
-    // The scene of a zh-CN file is refused by the outliner until then, never drawn with a box.
-    const scene = build(inputOf(spec, SPEC_DS), { strings: ZH });
-    expect(() =>
-      sceneToSvg(scene, {
-        mode: 'file',
-        theme: 'light',
-        textMode: 'outlines',
-        outliner: createOutliner('sc'),
-      }),
-    ).toThrow();
+    expect(flat(MESOAMERICAN_HEADER_ZH_CN).flatMap((s) => outlineMissing(s, 'sc'))).toEqual([]);
+    expect(flat(MESOAMERICAN_HEADER_ZH_TW).flatMap((s) => outlineMissing(s, 'tc'))).toEqual([]);
+  });
+
+  it('are the same table in Traditional Chinese by the converter of export-strings.ts, and name the Dreamspell label in the header', () => {
+    expect(mesoamericanBirthWords('zh-TW')).toBe(MESOAMERICAN_BIRTH_STRINGS_ZH_TW);
+    // The calendar names are written as the web catalog writes them (曆, and 克 in 阿茲特克), not as the converter does (歷, 剋).
+    expect(MESOAMERICAN_BIRTH_STRINGS_ZH_TW).toMatchObject({
+      tzolkin: '卓爾金曆',
+      haab: '哈布曆',
+      longCount: '長計曆',
+      calendarRound: '曆輪',
+      aztec: '阿茲特克日',
+      traditional: '傳統曆法',
+    });
+    expect(MESOAMERICAN_HEADER_EN.dreamspell).toBe(LABEL);
+    expect(mesoamericanHeaderWords('zh-CN').dreamspell).toBe(ZH.dreamLabel);
+    expect(Object.keys(mesoamericanBirthWords('zh-TW')).sort()).toEqual(Object.keys(EN).sort());
   });
 
   it('keep the outline data out of the builder: it imports no outlines module and no node module', () => {
@@ -1065,7 +1147,7 @@ describe('golden files', () => {
       expectClosedSvg(svg, `0 0 ${s.width} ${s.height}`, name);
     });
 
-  it(`mesoamerican-birth-en outlined in the light theme, at the density full (${COMPUTED}) is the golden file, byte for byte, twice (zh-CN waits for phase 2: 18 characters are outside the set)`, async () => {
+  it(`mesoamerican-birth-en outlined in the light theme, at the density full (${COMPUTED}) is the golden file, byte for byte, twice (the Chinese files follow)`, async () => {
     const out = (s: Scene) =>
       sceneToSvg(s, {
         mode: 'file',
@@ -1080,4 +1162,33 @@ describe('golden files', () => {
     const s = make();
     expectClosedSvg(svg, `0 0 ${s.width} ${s.height}`, 'outlined', true);
   });
+
+  // The Chinese files, made from the REAL payload (labels and Dreamspell block as the provider gives them): the Simplified set draws zh-CN,
+  // the Traditional one zh-TW. The Dreamspell seal and tone names stay English in every language (the pack holds `en` only, status 6.15).
+  for (const [language, variant] of [
+    ['zh-CN', 'sc'],
+    ['zh-TW', 'tc'],
+  ] as const)
+    it(`mesoamerican-birth-${language} outlined in the light theme, at the density full (the real payload of 13.0.0.0.0; the Dreamspell cells are ${COMPUTED}) is the golden file, byte for byte, twice`, async () => {
+      const out = (s: Scene) =>
+        sceneToSvg(s, {
+          mode: 'file',
+          theme: 'light',
+          textMode: 'outlines',
+          outliner: createOutliner(variant),
+        });
+      const make = () =>
+        build(realInputOf(spec, language), {
+          density: 'full',
+          strings: mesoamericanBirthWords(language),
+        });
+      const svg = out(make());
+      await expect(svg).toMatchFileSnapshot(
+        join(GOLDEN, `mesoamerican-birth-${language}.light.outlined.svg`),
+      );
+      expect(out(make())).toBe(svg);
+      const s = make();
+      expectClosedSvg(svg, `0 0 ${s.width} ${s.height}`, 'outlined', true);
+      expect(svg).not.toContain('<text');
+    });
 });

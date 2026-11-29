@@ -28,6 +28,7 @@ import {
 import type { FengShuiStrings } from './feng-shui-strings.js';
 import { type Density, type Layer, makeScene, type Scene, type SceneNode } from './scene.js';
 import { type ChartStyle, layoutOf, styled } from './style.js';
+import { termProp } from './terms.js';
 import { applyLinks, circle, group, type Relations, relate } from './western-parts.js';
 
 // ---- the input -------------------------------------------------------------------------------------------------------------
@@ -139,7 +140,7 @@ function build(input: FengShuiMansionsInput, options: FengShuiMansionsOptions): 
         role: 'cell',
         label: m.name,
         title: `${dirWord(m.direction)}${S.comma}${m.name}`,
-        term: 'fengshui:eight-mansions',
+        ...termProp('fengshui', 'eight-mansions'),
       },
     );
   });
@@ -164,7 +165,7 @@ function build(input: FengShuiMansionsInput, options: FengShuiMansionsOptions): 
           role: 'name',
         }),
       ],
-      { role: 'name', label: dirWord(d), term: 'fengshui:direction' },
+      { role: 'name', label: dirWord(d), ...termProp('fengshui', 'direction') },
     );
     relate(rel, fengShuiSectorKey(d), key);
     return g;
@@ -227,7 +228,7 @@ function build(input: FengShuiMansionsInput, options: FengShuiMansionsOptions): 
     group(FENG_SHUI_CENTRE_KEYS[0], kuaChildren, {
       role: 'mark',
       label: `${S.kua} ${input.kua}`,
-      term: 'fengshui:kua',
+      ...termProp('fengshui', 'kua'),
     }),
     ...(glyphs
       ? []
@@ -248,7 +249,7 @@ function build(input: FengShuiMansionsInput, options: FengShuiMansionsOptions): 
                 },
               ),
             ],
-            { role: 'mark', label: input.trigram, term: 'fengshui:trigram' },
+            { role: 'mark', label: input.trigram, ...termProp('fengshui', 'trigram') },
           ),
           group(
             FENG_SHUI_CENTRE_KEYS[2],
@@ -266,7 +267,7 @@ function build(input: FengShuiMansionsInput, options: FengShuiMansionsOptions): 
                 },
               ),
             ],
-            { role: 'mark', label: input.group, term: 'fengshui:group' },
+            { role: 'mark', label: input.group, ...termProp('fengshui', 'group') },
           ),
         ]),
   ];

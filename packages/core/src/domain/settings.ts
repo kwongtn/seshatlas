@@ -675,6 +675,8 @@ const settingsFields = {
       bazi: PackId.optional(),
       // The North and South Indian square pictures of the Vedic chart (MM.5f): both kinds share this family.
       vedic: PackId.optional(),
+      // The calendar and cycle diagrams (MM.D): the Mesoamerican birth picture and the two Feng Shui pictures share this family.
+      cycles: PackId.optional(),
     })
     .optional(),
   /**

@@ -1,0 +1,240 @@
+# 风水两幅图（八宅方位图和飞星盘）的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何方位、八宅名称、卦、星、宫、运或年份的含义（SPEC 6.10，P2）。
+# 不对任何八宅、煞或星的名称作解释或翻译（apps/web/src/lib/charts/feng-shui-words.test.ts 的禁用词同样适用）。`fengshui:eight-mansions` 是八个八宅名称共用的组词条（ADR-0085）；没有单个八宅、星或山的词条。
+# 由 AI 助手依据各条所列来源起草，并参照应用自己的中文界面用语（FENG_SHUI_STRINGS_ZH_CN 与 charts.fs.*）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
+schema: seshatlas/guide-terms/v1
+guide: feng-shui-glossary
+locale: zh-CN
+terms:
+  "fengshui:kua":
+    term: "命卦"
+    aliases: [ "命卦数", "Kua", "Kua number" ]
+    short: "1至9的一个数，由所读年份（从立春或农历正月初一起算）和性别算出；原始数为5时改用2或8。这个数决定取八宅表的哪一行。"
+    body: |
+      本应用的算法：男性的原始数是11减所读年份，女性是所读年份加4，各自化为1至9（不断减9，9的倍数记为9）。原始数为5的人在表里没有自己的一行：资料包规定男性改用2，女性改用8。密度为“完整”时，图中还写出原始数。
+
+      所读年份按设置从立春或农历正月初一起算。这个数对应八宅表中的一行；表中每一行都用同样的八个名称，只是各名称所在的方位不同。
+    see: [ "fengshui:trigram", "fengshui:group", "fengshui:eight-mansions" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（kuaRaw：男 11 - 年、女 年 + 4，化为1至9；kuaOf：原始数5由资料包的 five 行替换），起草者已读；SPEC.md 第 12.14 节" }
+      - { cite: "资料包 methods/feng-shui-default 的 mansions.yaml（five 行：男2、女8；命卦 1、2、3、4、6、7、8、9 各一行）和 schools.yaml（年份起算），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:trigram":
+    term: "卦"
+    aliases: [ "八卦", "三爻卦", "兌", "離", "Trigram" ]
+    short: "由三根爻线组成的八个卦之一（坎、坤、震、巽、乾、兑、艮、离）。除5以外的每个命卦数各有一个卦。图中写出该命卦数对应的卦。"
+    body: |
+      每个卦有一个洛书数，也就是它所属的命卦数，并在资料包采用的后天排列里站在一个方位：
+
+      - 坎：1，北
+      - 坤：2，西南
+      - 震：3，东
+      - 巽：4，东南
+      - 乾：6，西北
+      - 兑：7，西
+      - 艮：8，东北
+      - 离：9，南
+
+      资料包里震的数字3只有一个来源。这里不描述任何一个卦。
+    see: [ "fengshui:kua", "fengshui:direction" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 mansions.yaml（各卦的洛书数与方位；来源说明：英文维基百科“Lo Shu square”“Bagua”仅作线索，另有一篇新闻报道；震的3只有一个来源），起草者已读" }
+      - { cite: "证据笔记 D2（图表构建，2026-11-29）第1节：收集者读到的英文维基百科“Bagua”和“Luoshu Square”（后天排列：坎北、坤西南、震东、巽东南、乾西北、兑西、艮东北、离南）；起草者未重新打开这些条目" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:group":
+    term: "东四命与西四命"
+    aliases: [ "东四命", "西四命", "East group", "West group" ]
+    short: "命卦数分成的两组：东四命含1、3、4、9，西四命含2、6、7、8。图中写出该命卦数所属的组。"
+    body: |
+      除5以外，每个命卦数恰好属于一组。组只是资料包表里一组命卦数的标签。这里不就八宅与组的关系说任何话，资料包也没有存八宅名称的任何分组。
+    see: [ "fengshui:kua", "fengshui:eight-mansions" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 mansions.yaml（east 组：命卦1、3、4、9；west 组：2、6、7、8；名称为东四命、西四命），起草者已读；该资料包 ATTRIBUTION.md（名称不带类别也不分组）" }
+      - { cite: "证据笔记 D2（2026-11-29）第2.1节：收集者读到的一篇日文博客表格（东组 1、3、4、9；西组 2、6、7、8），与资料包一致；起草者未重新打开该页面" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:eight-mansions":
+    term: "八宅"
+    aliases: [ "Eight Mansions", "Ba Zhai", "伏位", "祸害", "绝命", "六煞", "生气", "天医", "五鬼", "延年", "Fu Wei", "Huo Hai", "Jue Ming", "Liu Sha", "Sheng Qi", "Tian Yi", "Wu Gui", "Yan Nian" ]
+    short: "八个名称，各站在八个方位中的一个。每个命卦数有自己的一行，说明哪个名称在哪个方位。图中每个扇区写一个名称，别无他物。"
+    body: |
+      八个名称是：伏位、祸害、绝命、六煞、生气、天医、五鬼、延年。这里按资料包的编号（id）的字母顺序排列，这是有意的：传统惯用的顺序带有分组，而资料包不存分组。表里每一行都把八个名称各用一次，所以命卦数不同，只改变每个名称所站的方位。
+
+      这一个词条适用于每一个名称。任何名称都不翻译、不描述，在本应用里也没有类别、等级或分组。64个格子（八个命卦数乘八个方位）已与两张完整的表对照，两张表在每一格上一致，另外还检查过一条结构规则；资料包的来源说明列出了它们。
+    see: [ "fengshui:kua", "fengshui:direction", "fengshui:group", "fengshui:trigram" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 mansions.yaml（八个名称，编号按字母顺序，有意为之；64个方位格；来源说明）及其 ATTRIBUTION.md（只有名称和数字，不分类、不分组），起草者已读" }
+      - { cite: "证据笔记 D2（2026-11-29）第2节：收集者核对的两张完整的表（一篇日文博客和一页英文表格）与资料包在64个方位格上64格全部一致；起草者未重新打开这些页面" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:direction":
+    term: "方位"
+    aliases: [ "Compass point", "Direction", "八个方位", "罗盘方位" ]
+    short: "八个罗盘方位（北、东北、东、东南、南、西南、西、西北）之一，沿罗盘外缘排列，各是一个45度扇区的中心。默认南在上，开启“北在上”后北在上。"
+    body: |
+      方位角从正北起顺时针计，正北是0度：东北45度，东90度，东南135度，南180度，西南225度，西270度，西北315度。字母从不旋转，所以两种朝向下字母的上下方向相同；“北在上”只移动位置。同样这八个方位也是飞星盘外围八个宫的名称。
+    see: [ "fengshui:eight-mansions", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-geometry.ts（COMPASS_BEARING、sectorPath：八个以方位角为中心的45度扇区；默认南在上，north_up 把图转半圈），起草者已读" }
+      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（各宫及其罗盘方位；绘制顺序为南在上），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:base-plate":
+    term: "基盘"
+    aliases: [ "Base plate", "地盘", "基盘星" ]
+    short: "飞星盘三个盘中的第一个：1至9九个数，中宫放运数。图中把基盘的数写在每个宫的中间。"
+    body: |
+      基盘从中宫起沿飞行路线顺飞排出（见“飞行方向”）：中宫是运数，后面每个宫比前一个多1，9之后回到1。同一运里，不论朝向如何，基盘都相同。山盘和水盘的中宫数都取自它。
+    see: [ "fengshui:flight", "fengshui:period", "fengshui:mountain-plate", "fengshui:water-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（flyingOf：base = fly(stars, period, 顺飞)；fly：沿飞行路线 to19(中宫 + k)），起草者已读" }
+      - { cite: "证据笔记 D2（2026-11-29）第3节：收集者读到的英文维基百科“Flying Star Feng Shui”（洛书每个宫有三个数：基星、向星、坐星）；起草者未重新打开该条目" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:mountain-plate":
+    term: "山盘"
+    aliases: [ "Mountain plate", "山星" ]
+    short: "第二个盘：1至9九个数，从一个中宫数起飞，这个数是坐宫的基盘数。图中把山盘的数写在每个宫的左上角。"
+    body: |
+      山盘的中宫是坐宫的基盘数。从这个中宫起，数字沿飞行路线顺飞或逆飞；图中在盘下的说明里写明是哪一种。
+    see: [ "fengshui:sitting", "fengshui:flight", "fengshui:base-plate", "fengshui:water-plate" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（flyingOf：山盘的中宫是坐宫的基盘数），起草者已读；packages/core/src/chartviz/feng-shui-plate.ts（山盘的数写在格子左上角）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:water-plate":
+    term: "水盘"
+    aliases: [ "Water plate", "水星" ]
+    short: "第三个盘：1至9九个数，从一个中宫数起飞，这个数是向宫的基盘数。图中把水盘的数写在每个宫的右上角。"
+    body: |
+      水盘的中宫是向宫的基盘数。从这个中宫起，数字沿飞行路线顺飞或逆飞；图中在盘下的说明里写明是哪一种。
+    see: [ "fengshui:facing", "fengshui:flight", "fengshui:base-plate", "fengshui:mountain-plate" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（flyingOf：水盘的中宫是向宫的基盘数），起草者已读；packages/core/src/chartviz/feng-shui-plate.ts（水盘的数写在格子右上角）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:palace":
+    term: "宫"
+    aliases: [ "Palace", "九宫", "洛书宫", "Lo Shu palace" ]
+    short: "3乘3洛书方格的九个格子之一，以所在的罗盘方位命名（中间一格是中）。默认南行在上，开启“北在上”后北行在上。"
+    body: |
+      每个宫有一个洛书数：北1，西南2，东3，东南4，中5，西北6，西7，东北8，南9。盘内写的数不是这些宫数：每个宫有自己的数（本命盘里是基盘、山盘、水盘各一个；流年盘或流月盘里是一个）。
+
+      外围八个宫就是方位图里的八个罗盘方位。南在上时，绘制顺序是东南、南、西南，然后东、中、西，然后东北、北、西北。
+    see: [ "fengshui:direction", "fengshui:flight", "fengshui:base-plate" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（九个宫及其数字与罗盘方位；grid：se s sw / e c w / ne n nw，南在上），起草者已读" }
+      - { cite: "证据笔记 D2（2026-11-29）第1、3节：收集者读到的英文维基百科“Luoshu Square”和“Flying Star Feng Shui”（北1、西南2、东3、东南4、中5、西北6、西7、东北8、南9）；起草者未重新打开这些条目" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:period":
+    term: "运"
+    aliases: [ "Period", "元运", "运数", "二十年一运" ]
+    short: "九个各20年的运之一，编号1至9，按立春年从1864年起算。第1运是1864至1883年，第9运是2024至2043年；180年一轮，之后重新开始。"
+    body: |
+      一运从它第一年立春的时刻开始。运数是输入的，或取自一个日期，图中印成“运 n”。基盘取决于它：运数就放在基盘的中宫。
+    see: [ "fengshui:base-plate", "fengshui:flight" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 periods.yaml（起始年1864，每运20年，共9运；来源说明：MIT 许可的 sunnyportal/xuan-kong-flying-stars 仓库 README、英文维基百科（仅作线索）和 Wikibooks《Feng Shui / Flying Star Feng Shui》），起草者已读；这些著作起草者未打开" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（periodOfYear：floor((年 - 起始年) / 20) 取入循环，再加1），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:facing":
+    term: "向"
+    aliases: [ "Facing", "朝向", "向山", "向宫" ]
+    short: "房产朝向的方位，按罗盘度数读出，并落入24山中15度宽的一座。它所在的宫是向宫。图中用“向”字标出。"
+    body: |
+      24山从正北起顺时针排列，每个罗盘方位有三座。每座宽15度，子居中在0度，所以子的范围是352.5度到7.5度。刚好落在边界上的读数归入顺时针方向的后一座；读数取0以上、不含360。
+
+      读数是用罗盘实测得到的，不作磁偏角修正。朝向所在的山落在一个宫里，水盘的中宫数就是那个宫的基盘数。这里没有单座山的词条：每座山只是一个名称和一个范围。
+    see: [ "fengshui:sitting", "fengshui:water-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 mountains.yaml（24山从正北起顺时针，每座15度，有范围、宫、位置和阴阳；落在边界上的读数归后一座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（mountainIndex：0以上、不含360），起草者已读；证据笔记 D2 第4节（英文维基百科“Flying Star Feng Shui”原始表格：每个方向三座、每座15度、子居中在0度），未重新打开" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:sitting":
+    term: "坐"
+    aliases: [ "Sitting", "坐向", "坐山", "坐宫" ]
+    short: "与向山相对的那座山：在24山里隔12位，即相距180度。它所在的宫是坐宫。图中用“坐”字标出。"
+    body: |
+      坐山只由向山推出：就是在24山的列表里往后数12位的那一座。山盘的中宫数是坐宫的基盘数。
+    see: [ "fengshui:facing", "fengshui:mountain-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（flyingOf：坐 = 序号 (index + 12) mod 24 的山），起草者已读；资料包 methods/feng-shui-default 的 mountains.yaml（相对的一对山；来源说明）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:flight":
+    term: "飞行方向"
+    aliases: [ "Flight", "飞行路线", "顺飞", "逆飞" ]
+    short: "一个盘的数字从中宫出发、依次放进九个宫的路线：西北、西、东北、南、北、西南、东、东南。顺飞每步加1，逆飞每步减1。"
+    body: |
+      从中宫出发，路线按这个顺序经过各宫：西北、西、东北、南、北、西南、东、东南。顺飞时，下一个宫比前一个多1（9之后是1）；逆飞时少1（1之后是9）。图中写明山盘和水盘各用哪一种。
+
+      一个盘用哪一种方向，依据的是山的阴阳。这条规则是按216张已发表的星盘拟合出来的，不是引自某部文献。
+    see: [ "fengshui:base-plate", "fengshui:mountain-plate", "fengshui:water-plate", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（fly：沿飞行列表 to19(中宫 + k) 或 to19(中宫 - k)；flyingOf：方向规则“按216张已发表的星盘拟合，不是引自文献”），起草者已读" }
+      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（flight：c、nw、w、ne、s、n、sw、e、se；与九个运的基盘共216张核对，0处差异）及其 ATTRIBUTION.md，起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:annual-star":
+    term: "流年星"
+    aliases: [ "Annual star", "流年盘", "年星" ]
+    short: "流年盘每个宫里的单个数（1至9）。某年的中宫数在2024年是3，之后每年减1（1之后是9）；九个数再顺飞排出。"
+    body: |
+      年份在立春更替。中宫数由锚点（2024年为3）和之后每年退一步得出；然后从中宫起顺飞，填满九个宫。流年盘只在设置里输入了年份或日期时才画出：没有默认值。
+    see: [ "fengshui:star-5", "fengshui:tai-sui", "fengshui:three-killings", "fengshui:monthly-plate", "fengshui:flight" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（annual：anchor_year 2024、anchor_star 3、step -1；来源说明：英文维基百科仅作线索、MIT 许可的 sunnyportal/xuan-kong-flying-stars 仓库，以及对 lunar-typescript 的6003次核对），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（annualStar、annualOf），起草者已读；SPEC.md 第 12.14 节（流年部分需要输入目标）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:star-5":
+    term: "五黄"
+    aliases: [ "Star 5", "5 Yellow" ]
+    short: "流年盘里数字为5的那个宫。九个数各占一个宫，所以每年5恰好在一个宫里。图中在那个宫里写“五黄”。"
+    body: |
+      这个位置只由盘本身得出：流年盘飞遍九个宫，数字为5的宫带这个标记。资料包给这个数起的名称是“5 Yellow”。这里不就这个数说任何话。
+    see: [ "fengshui:annual-star", "fengshui:palace" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（annualOf：star_5_palace 是数字为5的宫），起草者已读；packages/core/src/chartviz/feng-shui-plate.ts（该宫里的 Star 5 文字标记）" }
+      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（九个星名按数字和颜色，不分类），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:tai-sui":
+    term: "太岁"
+    aliases: [ "Tai Sui", "太歲", "太岁位" ]
+    short: "一个位置，不是数字：当年地支所在那座山所属的宫。图中在那个宫里写“太岁”和地支。"
+    body: |
+      立春年的地支按（年份减4）除以12的余数求出，从子数起。每个地支站在同名的山上，每座山属于一个宫，所以太岁总在外围八个宫之一。这里不翻译、不描述这个名称。
+    see: [ "fengshui:three-killings", "fengshui:annual-star", "fengshui:palace" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 killings.yaml（十二地支及各自的山；来源说明：钦定协纪辨方书，清代，公有领域，一年的太岁是该年自己的地支），起草者已读；起草者未打开该书" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（branchOfYear、annualOf：tai_sui），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:three-killings":
+    term: "三煞"
+    aliases: [ "Three Killings", "劫煞", "灾煞", "岁煞", "Jie Sha", "Zai Sha", "Sui Sha" ]
+    short: "三个名为劫煞、灾煞、岁煞的位置。每个是一个地支所在山的宫；是哪三个地支，由包含当年地支的那组三合决定。只有名称和位置。"
+    body: |
+      地支分成四组三合：申、子、辰；寅、午、戌；巳、酉、丑；亥、卯、未。包含当年地支的那一组决定三煞的三个地支，每个名称一个，每个地支站在某座山上，山属于一个宫。资料包的表依据《钦定协纪辨方书》。图中在各宫写出名称和地支；任何名称都不翻译、不描述。
+    see: [ "fengshui:tai-sui", "fengshui:annual-star", "fengshui:palace" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 killings.yaml（三个名称；四组三合及其地支；来源说明：钦定协纪辨方书，清代，公有领域，卷14至19、3、34；选择纪要；入地眼全书），起草者已读；起草者未打开这些文献" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（annualOf：按当年地支所在的三合得出 three_killings），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "fengshui:monthly-plate":
+    term: "流月盘"
+    aliases: [ "Monthly plate", "流月星", "月盘" ]
+    short: "某一个月的盘：每个宫一个数（1至9）。中宫数的起点由当年地支所属的组决定（8、5或2），之后每月减1；第1月从立春开始。"
+    body: |
+      第1月是寅月，从立春开始；十二个月按地支的顺序往下。第1月的中宫数是8、5或2，取决于当年地支属于三组地支中的哪一组，之后每月减1（1之后是9）。然后从中宫起顺飞，填满九个宫。流月盘上没有五黄、太岁或三煞的标记。
+    see: [ "fengshui:annual-star", "fengshui:flight", "fengshui:palace" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（months：从寅起的地支顺序、step -1、三组首月数8、5、2；来源说明：lunar-typescript 的4824次核对，8与5两组另见《选择纪要》），起草者已读；2这一组依据该库和规律" }
+      - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（monthOf），起草者已读；packages/core/src/chartviz/feng-shui-plate.ts（流月盘没有文字标记）" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }

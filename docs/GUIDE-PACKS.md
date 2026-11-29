@@ -26,7 +26,7 @@ Every locale in `locales` needs a `terms/<locale>.yaml` or a `background/<locale
 ## Fields
 
 `guide.yaml`: `schema: seshatlas/guide/v1`, `id`, `version`, `name`, `license` (an SPDX id is required), `scope` (`app`, `tarot`, `lenormand`, `runes`, `playing-cards`, `iching`, `ziwei`, `bazi`,
-`western-astrology`, `spreads`, or your own lowercase id), `locales`, and optionally `namespaces` (default `[<scope>]`), `targets` (`{ kind: deck|spread|method, id, range? }`), `description`,
+`western-astrology`, `mesoamerican`, `feng-shui`, `spreads`, or your own lowercase id), `locales`, and optionally `namespaces` (default `[<scope>]`), `targets` (`{ kind: deck|spread|method, id, range? }`), `description`,
 `publisher`, `authors`, `homepage`, `private`, `export_policy`, `requires`.
 
 `terms/<locale>.yaml`: `schema: seshatlas/guide-terms/v1`, `guide` (your guide's `id`), `locale` (the file name), and `terms`, a map from a term id to:
@@ -104,7 +104,7 @@ in **Settings > Packs** to install it. Examples that validate: `fixtures/packs/v
 
 ## Built-in guides (for the project's own guides)
 
-The app's own guides live in `packages/packs/guides/<id>/`, in the layout above plus an `ATTRIBUTION.md` that lists every source and its licence (required for a built-in). They install at boot as `source: builtin`, like the built-in decks and methods: once for a given content, and a changed guide arrives as a new `version` beside the old one. The server build copies the folder into `dist/`, so a read-only image has them too. The decisions are in ADR-0082.
+The app's own guides live in `packages/packs/guides/<id>/`, in the layout above plus an `ATTRIBUTION.md` that lists every source and its licence (required for a built-in). They install at boot as `source: builtin`, like the built-in decks and methods: once for a given content, and a changed guide arrives as a new `version` beside the old one. The server build copies the folder into `dist/`, so a read-only image has them too. The decisions are in ADR-0082. Two of them serve the calendar and cycle diagrams (MM.D, all `review: draft`, structural text only): `mesoamerican-glossary` (scope `mesoamerican`, namespace `meso`, 19 terms) and `feng-shui-glossary` (scope `feng-shui`, namespace `fengshui`, 18 terms); their term ids are the closed list in `docs/CHART-TERMS.md`.
 
 - **One built-in guide per scope.** The merge chain names "the built-in guide of the scope", so a second one would never answer. Put the `background/` files of a tradition into its existing guide.
 - **The gate is `packages/packs/guides.test.ts`:** zero errors and zero warnings (the P2 lint included), also against the installed decks; a `review` mark on every term and entry; at least one source on every term; the same term ids in every locale; an `ATTRIBUTION.md`. `seshatctl pack validate packages/packs/guides/<id>` must say "valid" with no warnings.

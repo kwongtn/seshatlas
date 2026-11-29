@@ -39,7 +39,7 @@ describe('the outline vocabulary', () => {
     expect([...Object.keys(TC_GLYPHS), ...TC_SAME_AS_SC].filter((c) => !tc.includes(c))).toEqual(
       [],
     );
-    expect(Object.keys(SC_GLYPHS).length + Object.keys(TC_GLYPHS).length).toBeLessThan(1100);
+    expect(Object.keys(SC_GLYPHS).length + Object.keys(TC_GLYPHS).length).toBeLessThan(1200);
   });
 });
 

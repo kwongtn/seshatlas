@@ -2,7 +2,7 @@
 // repo already holds, computed on the built-in `feng-shui-default` pack and not published values (`providers/feng-shui.test.ts` Kua 4: a man
 // born 2023-07-01; `FengShuiChart.svelte.test.ts` Kua 8: a woman born 1990-07-01, raw 5 turned into 8). Phase 1 of the build: what needs a
 // closed list that phase 2 edits (the term registry, the export kinds and strings, the family `cycles`, the outlined character set) is tested
-// in phase 2; this file pins the characters that the set still lacks (PENDING) so that phase 2 knows exactly what to regenerate.
+// in phase 2 (`cycles-registered.test.ts`, the outlined goldens at the end of this file).
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { p2Findings } from '../guides/p2.js';
@@ -47,6 +47,7 @@ import {
   sceneStrings,
   ZH_REFUSED,
 } from './feng-shui-test-payloads.js';
+import { createOutliner } from './outlines/index.js';
 import {
   type Density,
   type GroupNode,
@@ -657,10 +658,8 @@ describe('the strings in three languages', () => {
     expect(flat(FENG_SHUI_STRINGS_ZH_CN).every((s) => s.length > 0)).toBe(true);
   });
 
-  it(`pins the characters that the outlined set lacks until phase 2 (PENDING_OUTLINE; the pack names and the new words add about 25; ${COMPUTED}): none lacks that is not on the list`, async () => {
-    const missing = await pendingOutline();
-    for (const c of missing.sc) expect(PENDING_OUTLINE.sc, c).toContain(c);
-    for (const c of missing.tc) expect(PENDING_OUTLINE.tc, c).toContain(c);
+  it(`draws every character of the compass in every language, every density and orientation, the pack names and the header lines inside the outlined set (PENDING_OUTLINE is empty; ${COMPUTED})`, async () => {
+    expect(await pendingOutline()).toEqual(PENDING_OUTLINE);
   });
 });
 
@@ -688,6 +687,29 @@ describe('the files are closed SVG, the same bytes twice', () => {
     expect(a).not.toContain('<script');
     expect(a).toContain('&lt;script');
   });
+});
+
+// The outlined files (ADR-0074, the default for a saved file): every character is path data from the Simplified set (zh-CN and the English
+// file, which keeps the Chinese names in brackets) or the Traditional one (zh-TW); no text element and no font.
+describe('outlined golden files, in three languages (MM.D core phase 2)', () => {
+  for (const language of LANGUAGES)
+    it(`fengshui-mansions-${language} outlined in the light theme (${COMPUTED}: Kua 8 of a woman born 1990-07-01 (raw 5), the trigram, the group and the eight mansions in the language of the file) is the golden file, byte for byte, twice`, async () => {
+      const out = (s: Scene) =>
+        sceneToSvg(s, {
+          mode: 'file',
+          theme: 'light',
+          textMode: 'outlines',
+          outliner: createOutliner(language === 'zh-TW' ? 'tc' : 'sc'),
+        });
+      const make1 = () => make(p.kua8, { density: 'full', language });
+      const svg1 = out(make1());
+      await expect(svg1).toMatchFileSnapshot(
+        join(GOLDEN, `fengshui-mansions-${language}.light.outlined.svg`),
+      );
+      expect(out(make1())).toBe(svg1);
+      const s = make1();
+      expectClosedSvg(svg1, `0 0 ${s.width} ${s.height}`, 'fengshui-mansions outlined', true);
+    });
 });
 
 describe('golden files (the repo vectors, computed on the built-in pack)', () => {

@@ -1,0 +1,20 @@
+# Built-in guide: the words of the Mesoamerican birth-day picture (MM.D slice D-1, wave 1): the traditional page (Long Count, Tzolk'in, Haab, Calendar Round, thirteen-day group, Lord of the Night, year bearer, Aztec day, correlation, bar-and-dot numerals) and the Dreamspell panel.
+# Agent-drafted from cited sources: every term carries review.status draft until the owner signs it off. Sources and licences: ATTRIBUTION.md.
+# The rules this text follows: docs/GUIDE-PACKS.md, docs/CHART-TERMS.md ("What a term may say (P2)") and docs/adr/0082-built-in-guides.md.
+# The namespace `meso` is the one the picture's term ids carry; it must be registered in chartviz/terms.ts in the same change (see INSTALL.md).
+schema: seshatlas/guide/v1
+id: mesoamerican-glossary
+version: 1.0.0
+name: { en: Mesoamerican calendars glossary, zh-CN: 中美洲历法术语 }
+description:
+  en: What the words of the Mesoamerican birth-day picture are and how they are counted or arranged, for the traditional count and for the modern Dreamspell count. It says what a word names and never what a day, a sign, a lord, a position or a number means.
+  zh-CN: 中美洲历法出生日图里的词指什么、怎样计数或排列，涵盖传统历法和现代的 Dreamspell 计数。只讲词是什么，不讲任何日、日符、夜之主、位置或数字的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. No passage of any source is quoted; see ATTRIBUTION.md." }
+scope: mesoamerican
+locales: [ en, zh-CN ]
+namespaces: [ meso ]
+targets:
+  - { kind: method, id: mesoamerican-default, range: "^1.0.0" }

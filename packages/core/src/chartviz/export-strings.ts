@@ -3,7 +3,22 @@
 // made from the Simplified table with the display converter of ADR-0044 (`toTraditional`, deterministic, browser-safe).
 import { toTraditional } from '../i18n/hant.js';
 import { BAZI_STRINGS_EN, type BaziStrings } from './bazi.js';
+import {
+  FENG_SHUI_HEADER_EN,
+  FENG_SHUI_HEADER_ZH_CN,
+  FENG_SHUI_STRINGS_EN,
+  FENG_SHUI_STRINGS_ZH_CN,
+  type FengShuiStrings,
+} from './feng-shui-strings.js';
 import type { BuiltinKind } from './kinds.js';
+import {
+  MESOAMERICAN_BIRTH_STRINGS_EN,
+  MESOAMERICAN_BIRTH_STRINGS_ZH_CN,
+  MESOAMERICAN_HEADER_EN,
+  MESOAMERICAN_HEADER_ZH_CN,
+  MESOAMERICAN_TW_FIXES,
+  type MesoamericanBirthStrings,
+} from './mesoamerican-birth-strings.js';
 import type { Density } from './scene.js';
 import {
   VEDIC_HEADER_EN,
@@ -50,6 +65,15 @@ export type ExportHeaderStrings = {
   approx: string;
   /** The same line for the Vedic squares: the Ascendant and the houses, not the double hour (a 紫微 word). Picked by kind. */
   approxVedic: string;
+  /** The same line for the Feng Shui pictures: the year read, not the double hour. Picked by kind. The Mesoamerican picture has none: it reads the civil date only, so the birth time never changes it. */
+  approxFengShui: string;
+  /** The line under the header of the Mesoamerican picture that says which count its second panel uses (the label of the Dreamspell panel). */
+  dreamspell: string;
+  /** The Feng Shui options: which end of the compass is at the top, and which plate the plate picture shows. */
+  orientation: string;
+  orientations: Readonly<Record<'south_up' | 'north_up', string>>;
+  plate: string;
+  plates: Readonly<Record<'natal' | 'annual' | 'monthly', string>>;
   /** Between the items of one header line, and between a label and its value. */
   sep: string;
   colon: string;
@@ -62,6 +86,10 @@ export type ExportStrings = {
   bazi: BaziStrings;
   /** The North and South Indian squares of the Vedic chart (MM.5f). */
   vedic: VedicStrings;
+  /** The Mesoamerican birth picture (MM.D): the traditional page and the Dreamspell panel. */
+  mesoamerican: MesoamericanBirthStrings;
+  /** The Eight Mansions compass and the Flying Stars plate (MM.D). */
+  fengshui: FengShuiStrings;
   header: ExportHeaderStrings;
 };
 
@@ -72,6 +100,8 @@ const HEADER_EN: ExportHeaderStrings = {
     'bazi-pillars': 'Four Pillars (BaZi) chart',
     'bazi-sky': 'Sky at birth (BaZi ring)',
     ...VEDIC_HEADER_EN.kinds,
+    ...MESOAMERICAN_HEADER_EN.kinds,
+    ...FENG_SHUI_HEADER_EN.kinds,
   },
   asOf: 'As of {date}',
   labelled: '{kind}: {label}',
@@ -103,6 +133,12 @@ const HEADER_EN: ExportHeaderStrings = {
   place: 'Birth place: {place}',
   approx: 'Birth time approximate: the double hour and what depends on it may be wrong.',
   approxVedic: VEDIC_HEADER_EN.approxVedic,
+  approxFengShui: FENG_SHUI_HEADER_EN.approxFengShui,
+  dreamspell: MESOAMERICAN_HEADER_EN.dreamspell,
+  orientation: FENG_SHUI_HEADER_EN.orientation,
+  orientations: FENG_SHUI_HEADER_EN.orientations,
+  plate: FENG_SHUI_HEADER_EN.plate,
+  plates: FENG_SHUI_HEADER_EN.plates,
   sep: '; ',
   colon: ': ',
 };
@@ -114,6 +150,8 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
     'bazi-pillars': '八字命盘',
     'bazi-sky': '出生时的天象（八字天体图）',
     ...VEDIC_HEADER_ZH_CN.kinds,
+    ...MESOAMERICAN_HEADER_ZH_CN.kinds,
+    ...FENG_SHUI_HEADER_ZH_CN.kinds,
   },
   asOf: '推算日期 {date}',
   labelled: '{kind}：{label}',
@@ -145,6 +183,12 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
   place: '出生地：{place}',
   approx: '出生时间是大约值：时辰及相关内容可能不准。',
   approxVedic: VEDIC_HEADER_ZH_CN.approxVedic,
+  approxFengShui: FENG_SHUI_HEADER_ZH_CN.approxFengShui,
+  dreamspell: MESOAMERICAN_HEADER_ZH_CN.dreamspell,
+  orientation: FENG_SHUI_HEADER_ZH_CN.orientation,
+  orientations: FENG_SHUI_HEADER_ZH_CN.orientations,
+  plate: FENG_SHUI_HEADER_ZH_CN.plate,
+  plates: FENG_SHUI_HEADER_ZH_CN.plates,
   sep: '；',
   colon: '：',
 };
@@ -285,10 +329,11 @@ const BAZI_ZH_CN: BaziStrings = {
   differs: '太阳在{sector}月；月柱为{pillar}。',
 };
 
-/** The converter reads 丑 as 醜 and 藏干 as 藏幹; in these tables they are the earthly branch and the hidden stems. */
+/** The converter reads 丑 as 醜 and 藏干 as 藏幹; in these tables they are the earthly branch and the hidden stems. The Mesoamerican calendar names follow the web catalog (曆, 克). */
 const FIXES: readonly (readonly [string, string])[] = [
   ['醜', '丑'],
   ['藏幹', '藏干'],
+  ...MESOAMERICAN_TW_FIXES,
 ];
 const traditional = (s: string) =>
   FIXES.reduce((t, [a, b]) => t.replaceAll(a, b), toTraditional(s));
@@ -311,6 +356,8 @@ const EN: ExportStrings = {
   ziwei: { ...ZIWEI_STRINGS_EN, optionLabels: ZIWEI_OPTIONS_EN },
   bazi: BAZI_STRINGS_EN,
   vedic: VEDIC_STRINGS_EN,
+  mesoamerican: MESOAMERICAN_BIRTH_STRINGS_EN,
+  fengshui: FENG_SHUI_STRINGS_EN,
   header: HEADER_EN,
 };
 const ZH_CN: ExportStrings = {
@@ -318,6 +365,8 @@ const ZH_CN: ExportStrings = {
   ziwei: ZIWEI_ZH_CN,
   bazi: BAZI_ZH_CN,
   vedic: VEDIC_STRINGS_ZH_CN,
+  mesoamerican: MESOAMERICAN_BIRTH_STRINGS_ZH_CN,
+  fengshui: FENG_SHUI_STRINGS_ZH_CN,
   header: HEADER_ZH_CN,
 };
 // shortcut: Traditional Chinese is the Simplified table put through the display converter (ADR-0044), not hand-set;

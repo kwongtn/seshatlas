@@ -80,7 +80,13 @@ const SOURCE_FILES = [
   'packages/core/src/providers/chart.ts',
   'apps/server/src/context/charts-export-scene.ts',
 ];
-const PACK_DIRS = ['ziwei-default', 'bazi-default', 'western-astrology'];
+const PACK_DIRS = [
+  'ziwei-default',
+  'bazi-default',
+  'western-astrology',
+  'mesoamerican-default',
+  'feng-shui-default',
+];
 
 function yamlStrings(v, out = [], native = []) {
   if (typeof v === 'string') out.push(v);

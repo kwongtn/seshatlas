@@ -8,6 +8,7 @@ import { COMPASS, type Compass } from '../providers/chart-data-feng-shui.js';
 import type { FengShuiName } from '../providers/feng-shui.js';
 import { wrapText } from './header.js';
 import type { Role, SceneNode, TextNode } from './scene.js';
+import { FENG_SHUI_MANSIONS_TERM_NAMES, FENG_SHUI_PLATE_TERM_NAMES } from './terms.js';
 import type { Tone } from './tones.js';
 import { group, round2, scriptOf } from './western-parts.js';
 
@@ -19,32 +20,16 @@ export const FENG_SHUI_ORIENTATIONS = [
 /** The keys a picture's arrow keys know (the web figure's `Direction`). */
 export type FengShuiArrow = 'Left' | 'Right' | 'Up' | 'Down' | 'Home' | 'End';
 
-// ---- the term ids (registration in `terms.ts` is phase 2) ---------------------------------------------------------------------
+// ---- the term ids (the closed set is in `terms.ts`, where the two lists below come from) --------------------------------------
 
 /** The glossary terms the compass can carry, namespace `fengshui`. `eight-mansions` is the group word for all eight names (ADR-0085). */
-export const FENG_SHUI_MANSIONS_TERMS = [
-  'fengshui:kua',
-  'fengshui:trigram',
-  'fengshui:group',
-  'fengshui:eight-mansions',
-  'fengshui:direction',
-] as const;
+export const FENG_SHUI_MANSIONS_TERMS = FENG_SHUI_MANSIONS_TERM_NAMES.map(
+  (n) => `fengshui:${n}` as const,
+);
 /** The glossary terms the plate can carry, namespace `fengshui`; the last five are the annual and monthly parts. */
-export const FENG_SHUI_PLATE_TERMS = [
-  'fengshui:base-plate',
-  'fengshui:mountain-plate',
-  'fengshui:water-plate',
-  'fengshui:palace',
-  'fengshui:period',
-  'fengshui:facing',
-  'fengshui:sitting',
-  'fengshui:flight',
-  'fengshui:annual-star',
-  'fengshui:star-5',
-  'fengshui:tai-sui',
-  'fengshui:three-killings',
-  'fengshui:monthly-plate',
-] as const;
+export const FENG_SHUI_PLATE_TERMS = FENG_SHUI_PLATE_TERM_NAMES.map(
+  (n) => `fengshui:${n}` as const,
+);
 
 // ---- the compass ------------------------------------------------------------------------------------------------------------
 
@@ -208,7 +193,7 @@ export type TextExtra = {
   title?: string;
   term?: string;
 };
-/** A text node, rounded to two decimals; `term` is set as it stands (the ids of this file are registered in phase 2, so `termProp` would drop them). */
+/** A text node, rounded to two decimals; `term` is set as it stands (every caller makes it with `termProp`, so a stray id is dropped before it gets here). */
 export const fsText = (
   key: string,
   s: string,

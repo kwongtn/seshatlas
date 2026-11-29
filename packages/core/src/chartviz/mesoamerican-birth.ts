@@ -9,7 +9,9 @@
 // stroke or an inverted cell, never by hue. No new tone, role, layer name, glyph key or node type. One number per text node; no text, label
 // or description holds a run of digits with separators (`[phone]` of the redactor), so the dotted Long Count is drawn as separate texts.
 // Keys are language independent: `meso.a.<cell>`, `meso.b.<position>`, children continue their cell's key with a dot.
-// The term ids (`meso:...`) are plain strings here: the closed set of `terms.ts` learns them in phase 2.
+// The term ids (`meso:...`) are the closed set of `terms.ts` (`termProp`), so a stray id is dropped.
+
+import type { I18nName } from '../providers/chart-data.js';
 import type { Label, MesoamericanPayload } from '../providers/mesoamerican.js';
 import { wrapText } from './header.js';
 import { mayaNumeral } from './maya-numerals.js';
@@ -25,6 +27,7 @@ import {
   walkNodes,
 } from './scene.js';
 import { type ChartStyle, layoutOf, styled } from './style.js';
+import { MESOAMERICAN_BIRTH_TERMS, type MesoamericanBirthTerm, termProp } from './terms.js';
 import type { Tone } from './tones.js';
 import {
   applyLinks,
@@ -61,8 +64,16 @@ export type DreamspellInput = {
     antipode: DreamspellCell;
     occult: DreamspellCell;
   } | null;
-  /** The names a file needs, in its language: a seal key to its name, a tone number (as text) to its name. */
-  names?: { seal?: Readonly<Record<string, string>>; tone?: Readonly<Record<string, string>> };
+  /**
+   * The names a file needs, in its language: a seal key to its name, a tone number (as text) to its name, and, only under a school whose
+   * row shows them, the five traditional position names (`labels.dreamspell.positions`) in place of the plain words Centre, Top, Left,
+   * Right and Bottom (the Destiny at the centre, the Guide above, the Analog on the right, the Antipode on the left, the Occult below).
+   */
+  names?: {
+    seal?: Readonly<Record<string, string>>;
+    tone?: Readonly<Record<string, string>>;
+    position?: Readonly<Partial<Record<'centre' | 'top' | 'left' | 'right' | 'bottom', string>>>;
+  };
 };
 
 /** The birth page as the picture reads it: every name already picked in the file's language. */
@@ -95,30 +106,10 @@ export type MesoamericanBirthOptions = {
   style?: ChartStyle;
 };
 
-/** The 19 term ids this picture carries (namespace `meso`); phase 2 registers them in `terms.ts` and the guide serves them. */
-export const MESOAMERICAN_BIRTH_TERMS = [
-  'tzolkin',
-  'haab',
-  'calendar-round',
-  'long-count',
-  'baktun',
-  'katun',
-  'tun',
-  'winal',
-  'long-count-day',
-  'thirteen-day-group',
-  'lord-of-night',
-  'year-bearer',
-  'aztec-day',
-  'correlation',
-  'bar-dot-numeral',
-  'dreamspell',
-  'kin',
-  'seal',
-  'tone',
-] as const;
-type TermName = (typeof MESOAMERICAN_BIRTH_TERMS)[number];
-const term = (name: TermName) => ({ term: `meso:${name}` });
+export { MESOAMERICAN_BIRTH_TERMS };
+
+type TermName = MesoamericanBirthTerm;
+const term = (name: TermName) => termProp('meso', name);
 
 /** The position 1 to 260 in the Tzolk'in count: `13 * (index - 1) + day` of the thirteen-day group. */
 export const tzolkinPosition = (g: { index: number; day: number }): number =>
@@ -713,9 +704,10 @@ function build(input: MesoamericanBirthInput, options: MesoamericanBirthOptions)
     const sealName = ds?.names?.seal?.[c.seal] ?? c.seal;
     const toneName = ds?.names?.tone?.[String(c.tone)];
     const kinText = fill(S.kin, c.kin);
-    const label = `${S[where]}: ${kinText}, ${fill(S.tone, c.tone)}, ${sealName}`;
+    const word = ds?.names?.position?.[where] ?? S[where];
+    const label = `${word}: ${kinText}, ${fill(S.tone, c.tone)}, ${sealName}`;
     cell(key, r, label, 'kin', { kin: c.kin, tone: c.tone });
-    caption(key, S[where], r.x + 10, r.y + 14);
+    caption(key, word, r.x + 10, r.y + 14);
     if (full && toneName)
       add(
         key,
@@ -899,20 +891,57 @@ export const mesoamericanBirthNavigate =
 
 const own = <T>(o: Record<string, T> | undefined, k: string): T | undefined =>
   o && Object.hasOwn(o, k) ? o[k] : undefined;
-const nameOf = (l: Label | undefined, key: string, language: string): string => {
-  const n = l?.name;
-  if (typeof n === 'string') return n;
-  return (n && pickName(n, language)) || key;
-};
+const i18nName = (n: I18nName | undefined, language: string): string | undefined =>
+  typeof n === 'string' ? n : pickName(n, language);
+const nameOf = (l: Label | undefined, key: string, language: string): string =>
+  i18nName(l?.name, language) || key;
+
+/** The Dreamspell block of a stored payload as panel B reads it, the names picked in `language`. Null: the chart has no count (a payload from before round R-3a4, or a school that names no row): a typed state. */
+function dreamspellInputOf(payload: MesoamericanPayload, language: string): DreamspellInput | null {
+  const d = payload.dreamspell;
+  if (!d || (d.kin === null && d.reason !== 'leap_day')) return null;
+  if (d.kin === null) return { kin: null, reason: 'leap_day' };
+  const L = payload.labels?.dreamspell;
+  const names = (table: Record<string, Label> | undefined) =>
+    Object.fromEntries(
+      Object.keys(table ?? {}).map((k) => [k, nameOf(own(table ?? {}, k), k, language)]),
+    );
+  const traditional = L?.positions;
+  // Only a school whose row shows the traditional names carries them; the plain words are the strings' own.
+  const where = [
+    ['centre', 'destiny'],
+    ['top', 'guide'],
+    ['right', 'analog'],
+    ['left', 'antipode'],
+    ['bottom', 'occult'],
+  ] as const;
+  const position = Object.fromEntries(
+    where.flatMap(([place, k]) => {
+      const w = i18nName(traditional?.[k], language);
+      return w === undefined ? [] : [[place, w]];
+    }),
+  );
+  return {
+    kin: d.kin,
+    seal: d.seal,
+    tone: d.tone,
+    positions: d.positions,
+    names: {
+      seal: names(L?.seals),
+      tone: names(L?.tones),
+      ...(traditional && Object.keys(position).length > 0 ? { position } : {}),
+    },
+  };
+}
 
 /**
  * The birth page of a stored payload, with the names picked in `language` from the payload's own `labels` (a key with no label is drawn as
- * the key). `dreamspell` is the block of panel B (null or absent: the chart has none, a typed state); the later slice that adds it to the
- * payload only passes it here. Null for a payload that is not a Mesoamerican one.
+ * the key). Panel B reads `payload.dreamspell` (SPEC 12.9 after R-3a4; ADR-0133): a kin and its four positions with the names of
+ * `labels.dreamspell`, the typed state `leap_day`, and, for a payload without the key (an old snapshot) or `not_in_pack`, the typed state
+ * "not in this chart". Null for a payload that is not a Mesoamerican one.
  */
 export function mesoamericanBirthOf(
   payload: MesoamericanPayload,
-  dreamspell?: DreamspellInput | null,
   language = 'en',
 ): MesoamericanBirthInput | null {
   if (!payload?.long_count || !payload.tzolkin || !payload.haab || !payload.thirteen_day_group)
@@ -939,6 +968,6 @@ export function mesoamericanBirthOf(
       alignment: payload.aztec?.alignment,
     },
     correlation: payload.options?.correlation,
-    dreamspell: dreamspell ?? null,
+    dreamspell: dreamspellInputOf(payload, language),
   };
 }

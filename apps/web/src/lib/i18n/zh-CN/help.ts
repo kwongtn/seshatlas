@@ -38,6 +38,8 @@ export default {
   'help.chart.group.bazi-stage': '十二长生',
   'help.chart.group.bazi-concept': '表头与标题',
   'help.chart.group.bazi-solar-term': '节气',
+  'help.chart.group.meso': '中美洲历法',
+  'help.chart.group.fengshui': '风水',
 
   'help.app.bundle.term': '导出内容',
   'help.app.bundle.short': '从一次占卜整理出来的文字，方便你自己粘贴给 AI 助手。',

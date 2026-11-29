@@ -142,6 +142,198 @@ const vedicSpaces = (layout: 'north' | 'south'): readonly Space[] => [
   },
 ];
 
+/**
+ * The terms of the Mesoamerican birth picture (MM.D), namespace `meso`: the traditional page and the Dreamspell panel. No id names a
+ * day sign, a Haab period or a Dreamspell seal (their names come from the payload and are not glossary words); `kin`, `seal` and `tone`
+ * name the Dreamspell parts. Served by the `mesoamerican-glossary` guide.
+ */
+export const MESOAMERICAN_BIRTH_TERMS = [
+  'tzolkin',
+  'haab',
+  'calendar-round',
+  'long-count',
+  'baktun',
+  'katun',
+  'tun',
+  'winal',
+  'long-count-day',
+  'thirteen-day-group',
+  'lord-of-night',
+  'year-bearer',
+  'aztec-day',
+  'correlation',
+  'bar-dot-numeral',
+  'dreamspell',
+  'kin',
+  'seal',
+  'tone',
+] as const;
+export type MesoamericanBirthTerm = (typeof MESOAMERICAN_BIRTH_TERMS)[number];
+/** The terms of the Feng Shui compass, namespace `fengshui`. `eight-mansions` is the one id the eight mansion names share (a mark per mansion would need eight guide entries that gloss a name). */
+export const FENG_SHUI_MANSIONS_TERM_NAMES = [
+  'kua',
+  'trigram',
+  'group',
+  'eight-mansions',
+  'direction',
+] as const;
+/** The terms of the Feng Shui plate, namespace `fengshui`; the last five are the annual and monthly parts. */
+export const FENG_SHUI_PLATE_TERM_NAMES = [
+  'base-plate',
+  'mountain-plate',
+  'water-plate',
+  'palace',
+  'period',
+  'facing',
+  'sitting',
+  'flight',
+  'annual-star',
+  'star-5',
+  'tai-sui',
+  'three-killings',
+  'monthly-plate',
+] as const;
+
+/** One space for each name, with the text and the node of that name (a compile error when a name has none). */
+const each = <N extends string>(
+  ns: string,
+  names: readonly N[],
+  text: Readonly<Record<N, readonly [what: string, node: string]>>,
+): readonly Space[] => names.map((n) => ({ ns, what: text[n][0], node: text[n][1], names: [n] }));
+
+const mesoSpaces: readonly Space[] = each('meso', MESOAMERICAN_BIRTH_TERMS, {
+  tzolkin: [
+    "the Tzolk'in day: its number and sign, and the position in the 260-day count",
+    '`meso.a.tzolkin` (the cartouche group)',
+  ],
+  haab: ['the Haab day: the day and the month', '`meso.a.haab` (the cell group)'],
+  'calendar-round': [
+    "the Calendar Round: the Tzolk'in day and the Haab day together",
+    '`meso.a.round` (the cell group)',
+  ],
+  'long-count': [
+    'the Long Count, the linear count of days (the caption of its five columns)',
+    '`meso.a.lc.caption`',
+  ],
+  baktun: ['the baktun column of the Long Count', '`meso.a.lc.baktun` (the column group)'],
+  katun: ['the katun column of the Long Count', '`meso.a.lc.katun` (the column group)'],
+  tun: ['the tun column of the Long Count', '`meso.a.lc.tun` (the column group)'],
+  winal: ['the winal column of the Long Count', '`meso.a.lc.winal` (the column group)'],
+  'long-count-day': [
+    'the day column of the Long Count, the last of the five',
+    '`meso.a.lc.day` (the column group)',
+  ],
+  'thirteen-day-group': [
+    'the thirteen-day group the day stands in (one of 20) and its day 1 to 13',
+    '`meso.a.group` (the strip group)',
+  ],
+  'lord-of-night': [
+    'the Lord of the Night, G1 to G9 (a ring of nine)',
+    '`meso.a.lord` (the ring group)',
+  ],
+  'year-bearer': ["the year bearer, a day of the Tzolk'in", '`meso.a.bearer` (the cell group)'],
+  'aztec-day': [
+    'the Aztec day: its number and Nahuatl sign, and its group of 20',
+    '`meso.a.aztec` (the cell group)',
+  ],
+  correlation: [
+    'the correlation constant of the Long Count (drawn from the density full)',
+    '`meso.a.correlation` (the cell group)',
+  ],
+  'bar-dot-numeral': [
+    'a number drawn as bars and dots (a dot is 1, a bar is 5, a shell is 0)',
+    '`meso.a.<cell>.numeral` and `meso.a.lc.<column>.numeral` (the numeral groups)',
+  ],
+  dreamspell: [
+    'the Dreamspell count (modern, 1990), not the traditional count: the label of the second panel',
+    '`meso.b.label.0` (the first line of the label) and `meso.b.state` (the typed state)',
+  ],
+  kin: [
+    'a kin of the Dreamspell count (1 to 260): one cell of the cross',
+    '`meso.b.<centre|top|left|right|bottom>` (the cell group)',
+  ],
+  seal: [
+    'the seal of a Dreamspell kin (one of 20), by its name',
+    '`meso.b.<position>.seal` (the name group)',
+  ],
+  tone: [
+    'the tone of a Dreamspell kin (1 to 13), drawn as bars and dots',
+    '`meso.b.<position>.tone` (the numeral group)',
+  ],
+});
+
+const fengShuiMansionsSpaces: readonly Space[] = each('fengshui', FENG_SHUI_MANSIONS_TERM_NAMES, {
+  kua: ['the Kua number (with the year read)', '`fengshui.mansions.centre.kua` (the centre group)'],
+  trigram: [
+    'the trigram of the Kua number',
+    '`fengshui.mansions.centre.trigram` (the centre group)',
+  ],
+  group: [
+    'the group the Kua number belongs to',
+    '`fengshui.mansions.centre.group` (the centre group)',
+  ],
+  'eight-mansions': [
+    'the mansion named in a sector (the group term of all eight names)',
+    '`fengshui.mansions.sector.<N|NE|E|SE|S|SW|W|NW>` (the sector group)',
+  ],
+  direction: [
+    'a compass direction on the rim',
+    '`fengshui.mansions.rim.<N|NE|E|SE|S|SW|W|NW>` (the letter group)',
+  ],
+});
+
+const fengShuiPlateSpaces: readonly Space[] = each('fengshui', FENG_SHUI_PLATE_TERM_NAMES, {
+  'base-plate': [
+    'the base star of a palace (the number in the middle of a cell)',
+    '`fengshui.plate.cell.<palace>.base` (the number)',
+  ],
+  'mountain-plate': [
+    'the mountain star of a palace (the number at the upper left of a cell)',
+    '`fengshui.plate.cell.<palace>.mountain` (the number)',
+  ],
+  'water-plate': [
+    'the water star of a palace (the number at the upper right of a cell)',
+    '`fengshui.plate.cell.<palace>.water` (the number)',
+  ],
+  palace: [
+    'one of the nine palaces of the plate (a cell)',
+    '`fengshui.plate.cell.<palace>` (the cell group)',
+  ],
+  period: ['the period of the plate', '`fengshui.plate.period` (the note group)'],
+  facing: [
+    'the facing of the property: the mountain and the palace it faces',
+    '`fengshui.plate.mark.facing` (the mark group)',
+  ],
+  sitting: [
+    'the sitting of the property: the mountain and the palace it sits at',
+    '`fengshui.plate.mark.sitting` (the mark group)',
+  ],
+  flight: [
+    'the direction of flight of the mountain plate and the water plate',
+    '`fengshui.plate.flight` (the note group)',
+  ],
+  'annual-star': [
+    'the star of a palace in the annual plate',
+    '`fengshui.plate.cell.<palace>.star` (the number, annual plate)',
+  ],
+  'star-5': [
+    'the palace that holds star 5 in the annual plate',
+    '`fengshui.plate.mark.star5` (the mark group)',
+  ],
+  'tai-sui': [
+    'the palace of Tai Sui in the annual plate',
+    '`fengshui.plate.mark.taisui` (the mark group)',
+  ],
+  'three-killings': [
+    'a palace of the Three Killings in the annual plate',
+    '`fengshui.plate.mark.killing.<id>` (the mark group)',
+  ],
+  'monthly-plate': [
+    'the star of a palace in the monthly plate',
+    '`fengshui.plate.cell.<palace>.star` (the number, monthly plate)',
+  ],
+});
+
 const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   western: [
     {
@@ -312,6 +504,9 @@ const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   ],
   'vedic-north': vedicSpaces('north'),
   'vedic-south': vedicSpaces('south'),
+  'mesoamerican-birth': mesoSpaces,
+  'fengshui-mansions': fengShuiMansionsSpaces,
+  'fengshui-plate': fengShuiPlateSpaces,
 };
 
 const fill = (what: string, name: string) => what.replace('{}', name);

@@ -183,10 +183,16 @@ export const FENG_SHUI_STRINGS_ZH_CN: FengShuiStrings = {
   stop: '。',
 };
 
-/** The header lines a Feng Shui file adds to the export header strings: the chart type of each kind and the approximate-time sentence (the shared one says "double hour", a 紫微 word). */
+/** The header lines a Feng Shui file adds to the export header strings: the chart type of each kind, the approximate-time sentence (the shared one says "double hour", a 紫微 word) and the words of the two options. */
 export type FengShuiHeaderStrings = {
   kinds: Readonly<Record<FengShuiKind, string>>;
   approxFengShui: string;
+  /** The option `orientation` (both kinds) and its two values. */
+  orientation: string;
+  orientations: Readonly<Record<'south_up' | 'north_up', string>>;
+  /** The option `plate` (the plate only) and its three values. */
+  plate: string;
+  plates: Readonly<Record<'natal' | 'annual' | 'monthly', string>>;
 };
 
 export const FENG_SHUI_HEADER_EN: FengShuiHeaderStrings = {
@@ -195,6 +201,10 @@ export const FENG_SHUI_HEADER_EN: FengShuiHeaderStrings = {
     'fengshui-plate': FENG_SHUI_STRINGS_EN.plateTitle,
   },
   approxFengShui: 'The birth time is approximate: the year read may be wrong.',
+  orientation: 'Orientation',
+  orientations: { south_up: FENG_SHUI_STRINGS_EN.southUp, north_up: FENG_SHUI_STRINGS_EN.northUp },
+  plate: 'Plate',
+  plates: { natal: 'flying stars', annual: 'annual', monthly: 'monthly' },
 };
 
 export const FENG_SHUI_HEADER_ZH_CN: FengShuiHeaderStrings = {
@@ -203,6 +213,13 @@ export const FENG_SHUI_HEADER_ZH_CN: FengShuiHeaderStrings = {
     'fengshui-plate': FENG_SHUI_STRINGS_ZH_CN.plateTitle,
   },
   approxFengShui: '出生时间为大约值：所读年份可能有误。',
+  orientation: '朝向',
+  orientations: {
+    south_up: FENG_SHUI_STRINGS_ZH_CN.southUp,
+    north_up: FENG_SHUI_STRINGS_ZH_CN.northUp,
+  },
+  plate: '星盘',
+  plates: { natal: '飞星', annual: '流年', monthly: '流月' },
 };
 
 // The same converter as `vedic-square-strings.ts` (copied, that file is not edited here): the Simplified table through

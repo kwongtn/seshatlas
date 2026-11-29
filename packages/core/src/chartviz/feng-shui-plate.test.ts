@@ -40,6 +40,7 @@ import {
   sceneStrings,
   ZH_REFUSED,
 } from './feng-shui-test-payloads.js';
+import { createOutliner } from './outlines/index.js';
 import {
   type Density,
   type GroupNode,
@@ -792,11 +793,9 @@ describe('names and numbers only (P2)', () => {
   });
 });
 
-describe('the characters outside the outlined set (phase 2 regenerates it)', () => {
-  it(`pins them (PENDING_OUTLINE; ${COMPUTED}): every character of both pictures that the Simplified and the Traditional set lack is on the list`, async () => {
-    const missing = await pendingOutline();
-    for (const c of missing.sc) expect(PENDING_OUTLINE.sc, c).toContain(c);
-    for (const c of missing.tc) expect(PENDING_OUTLINE.tc, c).toContain(c);
+describe('the characters outside the outlined set', () => {
+  it(`are none: every character of both pictures, in three languages and every density, orientation and plate, is inside the Simplified and the Traditional set (PENDING_OUTLINE is empty; ${COMPUTED})`, async () => {
+    expect(await pendingOutline()).toEqual(PENDING_OUTLINE);
   });
 });
 
@@ -829,6 +828,29 @@ describe('the files are closed SVG, the same bytes twice', () => {
     expect(a).not.toContain('<script');
     expect(a).toContain('&lt;script');
   });
+});
+
+// The outlined files (ADR-0074, the default for a saved file): every character is path data from the Simplified set (zh-CN and the English
+// file, which keeps the Chinese names in brackets) or the Traditional one (zh-TW); no text element and no font.
+describe('outlined golden files, in three languages (MM.D core phase 2)', () => {
+  for (const language of LANGUAGES)
+    it(`fengshui-plate-${language} outlined in the light theme (${COMPUTED}: the annual plate of 2026 with the Tai Sui branch and the Three Killings by name, the mountain names of the facing and the sitting) is the golden file, byte for byte, twice`, async () => {
+      const out = (s: Scene) =>
+        sceneToSvg(s, {
+          mode: 'file',
+          theme: 'light',
+          textMode: 'outlines',
+          outliner: createOutliner(language === 'zh-TW' ? 'tc' : 'sc'),
+        });
+      const make1 = () => make(p.fs2Year, { plate: 'annual', density: 'full', language });
+      const svg1 = out(make1());
+      await expect(svg1).toMatchFileSnapshot(
+        join(GOLDEN, `fengshui-plate-${language}.light.outlined.svg`),
+      );
+      expect(out(make1())).toBe(svg1);
+      const s = make1();
+      expectClosedSvg(svg1, `0 0 ${s.width} ${s.height}`, 'fengshui-plate outlined', true);
+    });
 });
 
 describe('golden files (the repo vectors, computed on the built-in pack)', () => {

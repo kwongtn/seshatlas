@@ -1,6 +1,6 @@
 # Chart terms: the ids a chart picture can explain
 
-For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart, the two 八字 pictures and the two Vedic squares (North and South Indian) can explain their symbols with the same
+For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart, the two 八字 pictures, the two Vedic squares (North and South Indian), the Mesoamerican birth picture and the two Feng Shui pictures (the Eight Mansions compass and the Flying Stars plate) can explain their symbols with the same
 small (i) as the rest of the app, **when Beginner mode is on and a guide defines the term**. This file is the closed list of term ids those pictures carry. The code is
 `packages/core/src/chartviz/terms.ts` (`CHART_TERMS`); a test keeps this file and that constant identical. The decision record is [ADR-0083](adr/0083-chart-terms.md); the guide format is
 [GUIDE-PACKS.md](GUIDE-PACKS.md) and SPEC section 6.10.
@@ -26,6 +26,8 @@ small (i) as the rest of the app, **when Beginner mode is on and a guide defines
 | `western-astrology` | `planet`, `point`, `asteroid`, `angle`, `sign`, `aspect`, `house-system`, `motion` |
 | `ziwei` | `ziwei-palace`, `ziwei-star`, `ziwei-hua` |
 | `bazi` | `bazi-pillar`, `bazi-stem`, `bazi-branch`, `bazi-ten-god`, `bazi-element`, `bazi-nayin`, `bazi-stage`, `bazi-concept`, `bazi-solar-term` |
+| `mesoamerican` | `meso` |
+| `feng-shui` | `fengshui` |
 
 Do not list `planet` in a 八字 guide: the 八字 sky ring draws the Sun, the Moon and five planets and uses the same `planet:*` ids, so its (i) is answered by the Western guide. A namespace listed by guides of
 two scopes is a validator warning, and a built-in guide must have none.
@@ -47,6 +49,8 @@ Names of 紫微 and 八字 terms are written in Simplified Chinese (the calculat
 - 紫微: the 亮度 labels (庙, 旺 ...), the 长生 twelve gods in the corner of a palace, the 博士, 将前 and 岁前 rows, the 大限 age range, a star that a chart-data pack adds beyond the default placement
   (the 中州 stars), and the 流曜 of a period. The payload gives these in the chart language without a language independent key, so a term for them would depend on the language.
 - Western: the degree labels, and the Vertex (the picture does not draw it).
+- Mesoamerican birth picture: the 20 day signs, the 19 Haab periods, the Lords of the Night by name, the Dreamspell seal and tone names, and the five position words of the cross (Centre, Top, Left, Right, Bottom, or the five traditional names under the school that shows them). Their names come from the calculation, and a literal gloss of a name is contested (P2).
+- Feng Shui: the eight mansion names singly (one id, `fengshui:eight-mansions`, serves all eight), the nine star names, the 24 mountains and the nine palace names singly, and the compass letters of the plate's cells (the plate's cell carries `fengshui:palace`).
 - 八字: the 流年, the age ranges and years of a 大运, and the words that say the chart used 真太阳时 (the picture never prints the shift).
 
 A new id is added in `terms.ts`, here and in the guide, together; the test fails if the list and this file differ.
@@ -387,3 +391,61 @@ A new id is added in `terms.ts`, here and in the guide, together; the test fails
 | `point:south-node` | own | the calculated point south-node (Rahu is the north node, Ketu the south node) | `vedic.south.body.rahu` and `vedic.south.body.ketu` (the graha groups) |
 | `angle:ascendant` | own | the chart angle ascendant | `vedic.south.mark.asc` (the Ascendant mark, drawn from the density labelled up) |
 | `motion:retrograde` | own | the apparent motion retrograde | `vedic.south.mark.retro.<id>` (the mark) |
+
+## Mesoamerican birth picture (`mesoamerican-birth`)
+
+19 term ids. The ids of the one picture with two panels, the traditional birth-day page and the Dreamspell panel (namespace `meso`, served by the `mesoamerican-glossary` guide). The 20 day signs, the 19 Haab periods and the 20 Dreamspell seal and 13 tone names carry no id of their own: they are names the calculation supplies, and a literal gloss of a name is contested (P2). The five position words of the cross are drawn text, not terms.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `meso:tzolkin` | own | the Tzolk'in day: its number and sign, and the position in the 260-day count | `meso.a.tzolkin` (the cartouche group) |
+| `meso:haab` | own | the Haab day: the day and the month | `meso.a.haab` (the cell group) |
+| `meso:calendar-round` | own | the Calendar Round: the Tzolk'in day and the Haab day together | `meso.a.round` (the cell group) |
+| `meso:long-count` | own | the Long Count, the linear count of days (the caption of its five columns) | `meso.a.lc.caption` |
+| `meso:baktun` | own | the baktun column of the Long Count | `meso.a.lc.baktun` (the column group) |
+| `meso:katun` | own | the katun column of the Long Count | `meso.a.lc.katun` (the column group) |
+| `meso:tun` | own | the tun column of the Long Count | `meso.a.lc.tun` (the column group) |
+| `meso:winal` | own | the winal column of the Long Count | `meso.a.lc.winal` (the column group) |
+| `meso:long-count-day` | own | the day column of the Long Count, the last of the five | `meso.a.lc.day` (the column group) |
+| `meso:thirteen-day-group` | own | the thirteen-day group the day stands in (one of 20) and its day 1 to 13 | `meso.a.group` (the strip group) |
+| `meso:lord-of-night` | own | the Lord of the Night, G1 to G9 (a ring of nine) | `meso.a.lord` (the ring group) |
+| `meso:year-bearer` | own | the year bearer, a day of the Tzolk'in | `meso.a.bearer` (the cell group) |
+| `meso:aztec-day` | own | the Aztec day: its number and Nahuatl sign, and its group of 20 | `meso.a.aztec` (the cell group) |
+| `meso:correlation` | own | the correlation constant of the Long Count (drawn from the density full) | `meso.a.correlation` (the cell group) |
+| `meso:bar-dot-numeral` | own | a number drawn as bars and dots (a dot is 1, a bar is 5, a shell is 0) | `meso.a.<cell>.numeral` and `meso.a.lc.<column>.numeral` (the numeral groups) |
+| `meso:dreamspell` | own | the Dreamspell count (modern, 1990), not the traditional count: the label of the second panel | `meso.b.label.0` (the first line of the label) and `meso.b.state` (the typed state) |
+| `meso:kin` | own | a kin of the Dreamspell count (1 to 260): one cell of the cross | `meso.b.<centre|top|left|right|bottom>` (the cell group) |
+| `meso:seal` | own | the seal of a Dreamspell kin (one of 20), by its name | `meso.b.<position>.seal` (the name group) |
+| `meso:tone` | own | the tone of a Dreamspell kin (1 to 13), drawn as bars and dots | `meso.b.<position>.tone` (the numeral group) |
+
+## Feng Shui Eight Mansions compass (`fengshui-mansions`)
+
+5 term ids. The ids of the compass (namespace `fengshui`, served by the `feng-shui-glossary` guide). The eight mansion names share one id, `fengshui:eight-mansions`, so the guide text is the same structural sentence for all eight and glosses none of them.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `fengshui:kua` | own | the Kua number (with the year read) | `fengshui.mansions.centre.kua` (the centre group) |
+| `fengshui:trigram` | own | the trigram of the Kua number | `fengshui.mansions.centre.trigram` (the centre group) |
+| `fengshui:group` | own | the group the Kua number belongs to | `fengshui.mansions.centre.group` (the centre group) |
+| `fengshui:eight-mansions` | own | the mansion named in a sector (the group term of all eight names) | `fengshui.mansions.sector.<N|NE|E|SE|S|SW|W|NW>` (the sector group) |
+| `fengshui:direction` | own | a compass direction on the rim | `fengshui.mansions.rim.<N|NE|E|SE|S|SW|W|NW>` (the letter group) |
+
+## Feng Shui Flying Stars plate (`fengshui-plate`)
+
+13 term ids. The ids of the plate (namespace `fengshui`, the same guide). The last five belong to the annual and monthly plates. There is no id for a single star, a single mountain or a single palace name: the marks carry the group words `base-plate`, `mountain-plate`, `water-plate`, `palace`, `facing` and `sitting`.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `fengshui:base-plate` | own | the base star of a palace (the number in the middle of a cell) | `fengshui.plate.cell.<palace>.base` (the number) |
+| `fengshui:mountain-plate` | own | the mountain star of a palace (the number at the upper left of a cell) | `fengshui.plate.cell.<palace>.mountain` (the number) |
+| `fengshui:water-plate` | own | the water star of a palace (the number at the upper right of a cell) | `fengshui.plate.cell.<palace>.water` (the number) |
+| `fengshui:palace` | own | one of the nine palaces of the plate (a cell) | `fengshui.plate.cell.<palace>` (the cell group) |
+| `fengshui:period` | own | the period of the plate | `fengshui.plate.period` (the note group) |
+| `fengshui:facing` | own | the facing of the property: the mountain and the palace it faces | `fengshui.plate.mark.facing` (the mark group) |
+| `fengshui:sitting` | own | the sitting of the property: the mountain and the palace it sits at | `fengshui.plate.mark.sitting` (the mark group) |
+| `fengshui:flight` | own | the direction of flight of the mountain plate and the water plate | `fengshui.plate.flight` (the note group) |
+| `fengshui:annual-star` | own | the star of a palace in the annual plate | `fengshui.plate.cell.<palace>.star` (the number, annual plate) |
+| `fengshui:star-5` | own | the palace that holds star 5 in the annual plate | `fengshui.plate.mark.star5` (the mark group) |
+| `fengshui:tai-sui` | own | the palace of Tai Sui in the annual plate | `fengshui.plate.mark.taisui` (the mark group) |
+| `fengshui:three-killings` | own | a palace of the Three Killings in the annual plate | `fengshui.plate.mark.killing.<id>` (the mark group) |
+| `fengshui:monthly-plate` | own | the star of a palace in the monthly plate | `fengshui.plate.cell.<palace>.star` (the number, monthly plate) |

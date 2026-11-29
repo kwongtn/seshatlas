@@ -44,6 +44,8 @@ export default {
   'help.chart.group.bazi-stage': 'Twelve stages',
   'help.chart.group.bazi-concept': 'Row heads and captions',
   'help.chart.group.bazi-solar-term': 'Solar terms',
+  'help.chart.group.meso': 'Mesoamerican calendars',
+  'help.chart.group.fengshui': 'Feng Shui',
 
   'help.app.bundle.term': 'Bundle',
   'help.app.bundle.short':

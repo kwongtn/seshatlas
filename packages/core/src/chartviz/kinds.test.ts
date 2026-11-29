@@ -157,7 +157,7 @@ describe('the registry rows (kinds.ts)', () => {
   it('start with the six old kinds, in order, and hold their per-kind values verbatim', () => {
     expect(first(KIND_ROWS.map((r) => r.id))).toEqual([...OLD_KINDS]);
     for (const row of first(KIND_ROWS)) {
-      const old = OLD_ROWS[row.id];
+      const old = OLD_ROWS[row.id as keyof typeof OLD_ROWS];
       expect(
         {
           family: row.family,

@@ -1,0 +1,258 @@
+# English glossary of the Mesoamerican birth-day picture, scope mesoamerican. Each entry says what a word is or how a thing is counted or arranged, never what a day, sign, lord, position or number means (SPEC 6.10, P2).
+# Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
+# The traditional count says "position n of 260" and a number; the word kin belongs to the Dreamspell count only.
+schema: seshatlas/guide-terms/v1
+guide: mesoamerican-glossary
+locale: en
+terms:
+  "meso:tzolkin":
+    term: "Tzolk'in"
+    aliases: [ "Tzolkin", "260-day count", "260 day count", "position of 260", "卓尔金历" ]
+    short: "The 260-day count: a number from 1 to 13 and one of twenty day signs advance together, so each pairing comes round once in 260 days. The picture writes the birth day as position n of 260."
+    body: |
+      The count pairs a number from 1 to 13 with one of twenty day signs. Each day the number goes up by one (13 is followed by 1) and the sign moves to the next one in a fixed list (the twentieth is followed by the first). Thirteen and twenty share no factor, so no pairing returns before all 260 have occurred.
+
+      Position 1 is 1 Imix. The position of a day is 13 times (its thirteen-day group minus 1) plus its number within the group. The picture writes it as 'position n of 260'. The Dreamspell count of the second panel is a different count and is not this position.
+
+      The twenty sign names are the pack's: Maya names in a new orthography, with the Nahuatl names and the K'iche' names listed beside them.
+    see: [ "meso:thirteen-day-group", "meso:haab", "meso:calendar-round", "meso:dreamspell" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (tzolkin, thirteenDayGroup) and packages/core/src/chartviz/mesoamerican-birth.ts (tzolkinPosition: 13 * (index - 1) + day), read by the drafter; SPEC.md section 12.9" }
+      - { cite: "Seshatlas pack methods/mesoamerican-default 1.0.0: the source notes of day-signs.yaml (Kettunen and Helmke 2020, Tables X and XI; Caso; Smithsonian NMAI, The Maya Calendar System) and its ATTRIBUTION.md, read by the drafter; the works themselves were not opened" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:haab":
+    term: "Haab"
+    aliases: [ "Haab'", "365-day year", "365 day year", "哈布历" ]
+    short: "The 365-day year: eighteen periods of 20 days and a last period of 5 days, the Wayeb. The picture writes a Haab day as a day number, counted from 0, and the name of its period."
+    body: |
+      The year has nineteen periods in a fixed order, from Pop to Wayeb. The first eighteen have 20 days numbered 0 to 19; the Wayeb has 5 days numbered 0 to 4. Eighteen times 20 plus 5 is 365. The count has no leap day: it runs on as a plain cycle of 365 days.
+
+      The app counts the day number from 0, so the first day of a period is 0. A Haab day alone does not fix a date; paired with a Tzolk'in day it forms the Calendar Round.
+    see: [ "meso:calendar-round", "meso:tzolkin", "meso:year-bearer" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (haabPosition, haab: a cycle of 365, the day counted from 0) and pack methods/mesoamerican-default haab-months.yaml (nineteen periods with their lengths), read by the drafter" }
+      - { cite: "Smithsonian NMAI, The Maya Calendar System (Living Maya Time), and Kettunen and Helmke 2020, Tables XII and XIII, as cited in the pack's haab-months.yaml source note: 18 periods of 20 days and the 5-day Wayeb; the works were not opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:calendar-round":
+    term: "Calendar Round"
+    aliases: [ "52-year round", "18,980 days", "历轮" ]
+    short: "The pairing of a Tzolk'in day and a Haab day. The same pair returns after 18,980 days, which is 52 Haab years or 73 cycles of the 260-day count. The picture shows both halves of the birth day's pair."
+    body: |
+      The two counts run side by side: the Tzolk'in repeats every 260 days and the Haab every 365. They share the factor 5, so the pair returns after 18,980 days and not after 94,900 (260 times 365): 52 times 365 and 73 times 260 are both 18,980. Only one in five of the 94,900 imaginable pairs occurs.
+
+      A Calendar Round pair is therefore not a single date: the same pair recurs every 52 years.
+    see: [ "meso:tzolkin", "meso:haab" ]
+    sources:
+      - { cite: "Evidence note D1 (diagrams build, 2026-11-29), section 1.9: the collector's reading of English Wikipedia 'Calendar round' (18,980 days = 52 Haab years = 73 Tzolk'in cycles); a pointer, the article was not re-opened by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (the cycles of 260 and 365) and SPEC.md section 12.9 (calendar_round: the Tzolk'in day and the Haab day); the products are the drafter's own arithmetic" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:long-count":
+    term: "Long Count"
+    aliases: [ "Mesoamerican Long Count", "长计历" ]
+    short: "A count of days from a fixed start, written in five places: baktun, katun, tun, winal and a last place for single days. The picture shows five columns, each with a bar-and-dot numeral and its number."
+    body: |
+      Each place has a value in days: the last place 1, the winal 20, the tun 360 (18 winals), the katun 7,200 (20 tuns) and the baktun 144,000 (20 katuns). A place runs from 0 up to one less than the number that makes the next place, except that the winal stops at 17, and the baktun has no upper limit in the app, so a count can pass 13 baktuns.
+
+      The start of the count is tied to a civil date by the correlation constant, so one day has different Long Counts under different constants. Under 584283 the count 13.0.0.0.0 falls on 21 December 2012.
+    see: [ "meso:baktun", "meso:katun", "meso:tun", "meso:winal", "meso:long-count-day", "meso:correlation", "meso:bar-dot-numeral" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (longCount: places of 144,000, 7,200, 360, 20 and 1 days; the baktun keeps counting after 13.0.0.0.0), read by the drafter; SPEC.md section 12.9" }
+      - { cite: "Pack methods/mesoamerican-default schools.yaml correlation rows: 13.0.0.0.0 is 21 December 2012 under 584283 (Smithsonian NMAI, as cited in the row's source note; the work was not opened by the drafter)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:baktun":
+    term: "Baktun"
+    aliases: [ "bak'tun", "b'ak'tun" ]
+    short: "The largest place of the Long Count, written first: 144,000 days, which is 20 katuns. Its number has no upper limit here. In 13.0.0.0.0 it is 13."
+    body: |
+      The baktun is the first of the five places. A baktun is 20 katuns, or 7,200 times 20 days. The place has no upper limit in the app: the count keeps going past 13.0.0.0.0 and the baktun number rises with it.
+    see: [ "meso:long-count", "meso:katun" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (longCount: baktun = floor(n / 144,000)), read by the drafter; Evidence note D1 section 3.1 (baktun = 20 katun = 144,000 days)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:katun":
+    term: "Katun"
+    aliases: [ "k'atun" ]
+    short: "The second place of the Long Count: 7,200 days, which is 20 tuns. It runs from 0 to 19, and then the baktun goes up by one."
+    body: |
+      A katun is 20 tuns, or 360 times 20 days. When the katun passes 19 it returns to 0 and the baktun goes up by one.
+    see: [ "meso:long-count", "meso:baktun", "meso:tun" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (longCount: katun = floor(remainder / 7,200)), read by the drafter; Evidence note D1 section 3.1 (katun = 20 tun = 7,200 days)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:tun":
+    term: "Tun"
+    short: "The third place of the Long Count: 360 days, which is 18 winals and not 20. It runs from 0 to 19, and then the katun goes up by one."
+    body: |
+      A tun is 18 winals, or 18 times 20 days: 360. This is the one place where the Long Count departs from a pure base of 20, in which the place would be worth 400. The place itself runs from 0 to 19.
+    see: [ "meso:long-count", "meso:katun", "meso:winal" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (longCount: tun = floor(remainder / 360)), read by the drafter" }
+      - { cite: "Evidence note D1 (2026-11-29), section 3.1: the collector's reading of English Wikipedia 'Maya numerals' (in the Long Count the third place is 18 x 20 = 360, not 400); the article was not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:winal":
+    term: "Winal"
+    aliases: [ "uinal" ]
+    short: "The fourth place of the Long Count: 20 days. It runs from 0 to 17 only, because 18 winals (360 days) make a tun."
+    body: |
+      A winal is 20 single days. The place counts winals from 0 to 17: when it would reach 18, it returns to 0 and the tun goes up by one.
+    see: [ "meso:long-count", "meso:tun", "meso:long-count-day" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (longCount: winal = floor(remainder / 20), at most 17 because the tun is 360), read by the drafter; Evidence note D1 section 3.1 (tun = 18 winal)" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:long-count-day":
+    term: "Day (Long Count)"
+    aliases: [ "single days", "fifth place" ]
+    short: "The fifth and last place of the Long Count: single days, from 0 to 19. The picture heads the column 'day'."
+    body: |
+      This is the place with the value 1. When it passes 19 it returns to 0 and the winal goes up by one. The picture heads the column 'day': the Dreamspell panel uses a different count and has its own word for its day number, and the two counts never share a word.
+    see: [ "meso:long-count", "meso:winal", "meso:dreamspell" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (longCount: the remainder after the winal, 0 to 19), read by the drafter; packages/core/src/chartviz/mesoamerican-birth-strings.ts (the note on the word of the fifth column), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:thirteen-day-group":
+    term: "Thirteen-day group"
+    aliases: [ "trecena", "13-day group", "group of 13", "十三日组" ]
+    short: "One of twenty blocks of 13 days in the 260-day count. Group 1 begins at 1 Imix. The picture shows the group number, 1 to 20, and the birth day's number within it, 1 to 13."
+    body: |
+      A block begins on a day numbered 1 and ends twelve days later on a day numbered 13; the next block begins on the following day. Group n begins at position 13 times (n minus 1) plus 1. The sign that begins a group is found by counting 13 places on in the list of twenty from the sign that began the previous group, so groups 1, 2 and 3 begin with Imix, Ix and Manik'.
+
+      The Aztec count uses the same blocks, called trecenas (Spanish for 'thirteens'). The pack stores no name for a group, only its number and its first sign; the picture shows the first sign only when the birth day is not that first day.
+    see: [ "meso:tzolkin", "meso:aztec-day" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (thirteenDayGroup, groupOf: index, first sign, day), read by the drafter; SPEC.md section 12.9 (thirteen_day_group: no name is stored for a group)" }
+      - { cite: "Evidence note D1 (2026-11-29), section 1.9: the collector's reading of English Wikipedia 'Trecena' (a 13-day period, twenty to a 260-day cycle); a pointer, the article was not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:lord-of-night":
+    term: "Lord of the Night"
+    aliases: [ "Lords of the Night", "Nine Lords of the Night", "G1 to G9", "夜之主" ]
+    short: "One of nine lords that follow one another night by night in a cycle of nine. The pack names them G1 to G9 only. The picture marks the birth day's lord on a ring of nine."
+    body: |
+      The designations G1 to G9 are those of the glyph series in the inscriptions (Kettunen and Helmke 2020, Table VIII, as cited in the pack). The lord of a day is found from the day count n: n modulo 9, with a remainder of 0 read as G9.
+
+      The Maya names of G1 to G8 are not known to the sources read, and the pack stores no name for any lord, so the picture shows a designation and nothing else.
+    see: [ "meso:tzolkin" ]
+    sources:
+      - { cite: "Pack methods/mesoamerican-default lords.yaml source note (designations G1 to G9: Kettunen and Helmke 2020, Table VIII; no Maya name of G1 to G8 is known to the sources read; no name is stored), read by the drafter; the book was not opened" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (lordOfNight: n mod 9, 0 is G9), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:year-bearer":
+    term: "Year bearer"
+    aliases: [ "yearbearer", "year-bearer set", "年载日" ]
+    short: "The Tzolk'in day on which the Haab year of the birth day began, or one or two days later, by the set the school names. Only four signs can bear a year within one set."
+    body: |
+      The Haab year that holds the birth day starts on a day that has a Tzolk'in name; that name is the bearer. The pack has three sets, which differ by one day: the Ik' set (the first day of the year), the Ak'bal set (one day later) and the K'an set (two days later). A school names the set used.
+
+      From one year to the next the sign moves on by five places and the number by one, so only four signs occur within a set.
+    see: [ "meso:haab", "meso:tzolkin" ]
+    sources:
+      - { cite: "Pack methods/mesoamerican-default schools.yaml year_bearers rows (ik-set offset 0, akbal-set offset 1, kan-set offset 2; Stuart 2004, PARI Journal 5(2); Martin and Skidmore 2012; Kettunen and Helmke 2020), read by the drafter; the works were not opened" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (yearBearer: the Tzolk'in day of the Haab position equal to the offset); 365 = 18 x 20 + 5 and 28 x 13 + 1 give the move of five signs and one number" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:aztec-day":
+    term: "Aztec day"
+    aliases: [ "Nahuatl day", "Tonalpohualli day", "阿兹特克日" ]
+    short: "The day in the Aztec 260-day count: a number from 1 to 13 and one of twenty Nahuatl signs, lined up with the Maya count by the alignment the school names. The picture prints the alignment used."
+    body: |
+      The twenty Nahuatl signs (Cipactli first) stand in the same order as the Maya list, so Imix and Cipactli are both position 1. Where the Aztec count falls on a civil date is a matter of alignment. The pack holds three: one that follows the Tzolk'in itself, one that anchors 1 Coatl on 13 August 1521 (Julian), and one that anchors 8 Ehecatl on 8 November 1519 (Julian), which puts the Aztec day one day later than the first anchor.
+
+      The picture shows the number, the sign, the thirteen-day group it falls in and the alignment used, so the Aztec day can differ from the Tzolk'in day of the same date.
+    see: [ "meso:tzolkin", "meso:thirteen-day-group" ]
+    sources:
+      - { cite: "Pack methods/mesoamerican-default schools.yaml aztec_alignments rows (caso, caso-1519, follows-tzolkin) and day-signs.yaml source note (Caso, Estudios de Cultura Nahuatl, UNAM; Kruell, Noticonquista, UNAM), read by the drafter; the works were not opened" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-calendar.ts (aztecDay: an anchor day or follow: tzolkin), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:correlation":
+    term: "Correlation"
+    aliases: [ "correlation constant", "584283", "584285", "584286", "对应常数" ]
+    short: "A constant that ties the Long Count to the civil calendar: the Julian day number of its start. The pack holds three (584283, 584285, 584286); the picture prints the one used."
+    body: |
+      Each constant is the Julian day number of the Long Count's start, 0.0.0.0.0. Changing it moves every Long Count, Tzolk'in and Haab date by whole days: 584285 puts 13.0.0.0.0 on 23 December 2012, two days after 584283.
+
+      The pack does not say which constant is correct. It records the three that its sources use and the one a school names. The constant does not change the Dreamspell count, which uses the civil date only.
+    see: [ "meso:long-count", "meso:dreamspell" ]
+    sources:
+      - { cite: "Pack methods/mesoamerican-default schools.yaml correlation rows (584283: Kennett et al. 2013, Scientific Reports 3:1597; 584285 and 584286: Martin and Skidmore 2012, PARI Journal 13(2):3-16; Smithsonian NMAI), read by the drafter; the works were not opened" }
+      - { cite: "SPEC.md section 12.9 as amended by round R-3a4 (the Dreamspell block uses the civil date only and does not depend on correlation), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:bar-dot-numeral":
+    term: "Bar-and-dot numeral"
+    aliases: [ "Maya numeral", "bar and dot", "dot and bar", "点杠数字" ]
+    short: "A number written with bars and dots: a dot is 1, a bar is 5 and a shell is 0. Up to four dots and three bars write 0 to 19. The picture draws one for each Long Count place and other numbers."
+    body: |
+      A dot counts 1 and a bar counts 5. A numeral from 0 to 19 stacks up to three bars and up to four dots: two bars and three dots is 13. A fifth dot is never written; it becomes a bar. Zero is a shell.
+
+      Each Long Count place has a numeral of its own, and the numbers of the Tzolk'in, Haab and year-bearer cells and the tone of each Dreamspell cell are drawn the same way. The picture draws them as shapes, not as letters of a font.
+    see: [ "meso:long-count" ]
+    sources:
+      - { cite: "Evidence note D1 (2026-11-29), section 3.1: the collector's reading of English Wikipedia 'Maya numerals' (shell 0, dot 1, bar 5; values 0 to 19 as rows of up to four dots and three bars); the article was not re-opened by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/maya-numerals.ts (the numerals as geometry), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:dreamspell":
+    term: "Dreamspell count"
+    aliases: [ "Dreamspell", "Dreamspell count (modern, 1990)", "Dreamspell 计数" ]
+    short: "A modern day count (1990 kit), not the traditional count. It counts civil days from 26 July 1987, leaves out every 29 February, and numbers the days 1 to 260 (kin), each with a seal and a tone."
+    body: |
+      This is a different count from the Tzolk'in of the first panel. The sources read credit it to José Argüelles, and its board game kit appeared in 1990 (English Wikipedia, as reported in the evidence notes); the picture labels it 'modern, 1990, not the traditional count'.
+
+      The arithmetic: take the civil days since 26 July 1987, which is kin 34, leave out every 29 February in between, and let the 260 kins repeat in order. A 29 February has no kin: the picture shows a plain note in its place, never the kin of a neighbouring day. A chart stored before this count existed also shows a note, that the count is not in the chart. The count uses the civil date only, so the correlation setting does not change it.
+
+      Besides the day's own kin, the picture shows four more kins at Top, Left, Right and Bottom of a cross, each found from the centre kin by a rule on the rings of seals and tones. The sources read disagree on some of these rules, and the chart records the rule used. No primary text (no 1990 kit, no book) was read.
+    see: [ "meso:kin", "meso:seal", "meso:tone", "meso:tzolkin", "meso:correlation" ]
+    sources:
+      - { cite: "Evidence note E (diagrams build, 2026-11-29), sections 0 to 3 and 6: the anchor 26 July 1987 = kin 34 and the leap-day rule as the collector read them on the Foundation for the Law of Time page and three calculator pages; the sources are secondary and disagree on some rules of the four related kins" }
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts (the kernel: dreamspellDays, dreamspellKin, dreamspellPositions) and SPEC.md section 12.9 as amended by round R-3a4, read by the drafter" }
+      - { cite: "Evidence note D1 (2026-11-29), section 1.7: the collector's reading of English Wikipedia 'Dreamspell' (development from 1987; a board game kit published in 1990); the article was not re-opened by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:kin":
+    term: "Kin (Dreamspell)"
+    aliases: [ "Dreamspell kin", "kin number" ]
+    short: "In the Dreamspell count, a day's number from 1 to 260. It is not the Tzolk'in position: the difference between the two numbers depends on the date and changes at every 29 February."
+    body: |
+      kin = ((D + 33) mod 260) + 1, where D is the number of civil days since 26 July 1987 with every 29 February in between left out; D is negative before that date. 26 July 1987 itself is kin 34. Kin 260 is followed by kin 1.
+
+      Every kin is one pairing of a seal and a tone, and each of the 260 pairings occurs once in the 260 (20 and 13 share no factor). Each of the five cells of the cross shows one kin, with its tone and its seal name. The traditional count says position, and the picture never calls that count kin.
+    see: [ "meso:dreamspell", "meso:seal", "meso:tone", "meso:tzolkin" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts (dreamspellDays, dreamspellKin: kin = ((D + 33) mod 260) + 1; anchor 26 July 1987 = kin 34), read by the drafter; SPEC.md section 12.9 as amended by round R-3a4" }
+      - { cite: "Evidence note E (2026-11-29), sections 1 and 2.1: the formula and the anchor as the collector read them on lifemomentcalc.com, calculatorsheaven.com and the Foundation for the Law of Time page; secondary sources" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:seal":
+    term: "Seal (Dreamspell)"
+    aliases: [ "Dreamspell seal", "solar seal" ]
+    short: "In the Dreamspell count, one of twenty named seals in a fixed order, found from the kin: seal = ((kin - 1) mod 20) + 1. The picture writes the seal's name beside the kin number."
+    body: |
+      Seals repeat every 20 kins, so kins 1, 21, 41 and so on share a seal. The twenty names are a list in the pack, in a fixed order, and the picture shows them in English letters in every language. A kin is one seal paired with one tone. No entry here describes a seal.
+    see: [ "meso:kin", "meso:tone", "meso:dreamspell" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts (kinParts: seal = ((kin - 1) mod 20) + 1), read by the drafter; SPEC.md section 12.9 as amended by round R-3a4" }
+      - { cite: "Evidence note E (2026-11-29), section 4: the twenty seal names in order, as the collector read them on English Wikipedia 'Dreamspell' and a seal page of yokai.jp, which agree; secondary sources" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+
+  "meso:tone":
+    term: "Tone (Dreamspell)"
+    aliases: [ "Dreamspell tone", "galactic tone" ]
+    short: "In the Dreamspell count, a number from 1 to 13 with a name, found from the kin: tone = ((kin - 1) mod 13) + 1. It is not the Tzolk'in number of the same date."
+    body: |
+      Tones repeat every 13 kins, so kins 1, 14, 27 and so on share a tone. The sources read list thirteen tone names, Magnetic first and Cosmic last. The picture draws the tone as a bar-and-dot numeral with the number under it, and the label of a cell says tone and the number. The Tzolk'in has its own number from 1 to 13, counted from a different start, so the two need not agree on the same date.
+    see: [ "meso:kin", "meso:seal", "meso:dreamspell", "meso:tzolkin" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/mesoamerican-dreamspell.ts (kinParts: tone = ((kin - 1) mod 13) + 1), read by the drafter; SPEC.md section 12.9 as amended by round R-3a4" }
+      - { cite: "Evidence note E (2026-11-29), section 4: the thirteen tone names in order, as the collector read them on English Wikipedia 'Dreamspell' and a tone page of yokai.jp, which agree; secondary sources" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-29" }

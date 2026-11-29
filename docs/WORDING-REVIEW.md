@@ -2599,3 +2599,43 @@ Written by the D-2b writer. The count is a **modern count (1990), not the tradit
 | Convention row: {row}; The Guide table is a draft. | 约定行：{row}；指引表为草稿。 | under the table (`charts.mm.ds.row`, `.draft`) | question 7 |
 | The Dreamspell count (modern, 1990, not the traditional count) of the birth date: the kin, its seal and tone, and the four related kins. | 出生日期的 Dreamspell 计数（现代，1990 年，不是传统计数）：KIN 及其图腾与调性，和另外四个相关的 KIN。 | the description of `{{mesoamerican.dreamspell}}` in the prompt composer (`composer.varDesc.mesoamerican.dreamspell`) | question 1 |
 | Centre: {seal}, kin {n}, tone {n} ({name}) | 中央: {seal}, KIN {n}, 调性 {n} ({name}) | one line of the copied Markdown (core `mesoamerican.ts`; the copied text keeps the ASCII colon, comma and brackets of the other Mesoamerican lines) | question 4 |
+
+
+## MM.D guides and picture words: the Chinese of the Mesoamerican and Feng Shui glossaries and of the three new pictures, for a native reader (slice P2C, core phase 2, 2026-11-29)
+
+Written by the core phase 2 writer. Two built-in guides (`mesoamerican-glossary`, `feng-shui-glossary`: 37 terms, 74 entries, all `review: draft`, `drafted_by: agent`) and the strings of the Mesoamerican birth picture and of the two Feng Shui pictures. **The Chinese text of the guides was NOT written from Chinese sources** (the drafter opened no Chinese page): it follows the app's own strings and the packs' own names. Every string below is as built and unchecked by a native reader. zh-TW is made from zh-CN by the display converter (`corepack pnpm i18n:zh-tw` for the catalogs, `toTraditional` in core for the file strings). Nothing says what a day, a lord, a position, a seal, a mansion, a star or a number means (P2).
+
+#### Words coined for the guides (a native reader settles each)
+
+| zh-CN | English | Where | Concern |
+|---|---|---|---|
+| 点杠数字 | bar-and-dot numeral (a Maya numeral) | `meso:bar-dot-numeral`, the guide `mesoamerican-glossary` | coined; is there a settled name for the numeral system? |
+| 印记 | seal (of a Dreamspell kin) | `meso:seal` | **disagrees with the other two places**: the Dreamspell table of the tab says 图腾 (WORDING-REVIEW "MM.D Dreamspell", question 2); pick one word for all three |
+| 音调 | tone (of a Dreamspell kin) | `meso:tone`, and the picture string `tone` ("音调 {n}") | the tab's table says 调性 (same section, question 2); pick one |
+| 日（长计历） | the day column of the Long Count | the heading of `meso:long-count-day` | coined; the picture heads the fifth column "day" (日) so that kin stays the Dreamspell word |
+| 流年星 | annual star | `fengshui:annual-star` | coined; the tab says 流年 for the annual plate |
+| 流月盘 | monthly plate | `fengshui:monthly-plate` | coined; the picture says 流月星盘 |
+| 三煞 | the Three Killings | `fengshui:three-killings` | coined as a heading; the names 劫煞, 灾煞, 岁煞 are the pack's |
+| 飞行方向 | direction of flight (forward or reverse) | `fengshui:flight` | coined; the picture says 顺飞 and 逆飞 |
+| 东四命与西四命 | East group and West group (one heading for the two) | `fengshui:group` | one heading for two names; check that it reads as a pair |
+
+Kept in Latin letters because no settled Chinese form was found: baktun, katun, tun, winal, Imix, K'iche', Dreamspell, kin, and the seal and tone names. The eight mansion names (伏位, 祸害, 绝命, 六煞, 生气, 天医, 五鬼, 延年) and 劫煞, 灾煞, 岁煞 appear only as names with no gloss, exactly as the pack carries them (MM.7 questions 3 and 7 apply unchanged).
+
+#### The words of the pictures and of the file header (as built; for the same reader)
+
+| String (en) | zh-CN as built | Where | Concern |
+|---|---|---|---|
+| Mesoamerican birth day | 中美洲历法出生日 | scene title and file header line of `mesoamerican-birth` | the owner's words were "oracle of birth"; no source uses that term, so the title says birth day |
+| Traditional count; position {n} of 260 | 传统历法；第 {n} 位，共 260 位 | panel A caption and the Tzolk'in cell | never "kin" for the traditional count |
+| day | 日 | the fifth Long Count column | see the table above |
+| Dreamspell count (modern, 1990), not the traditional count | Dreamspell 计数（现代，1990 年），不是传统历法 | the label of panel B, the scene title, the file header | **differs by one word from the heading of the tab's table** ("不是传统计数", MM.D Dreamspell question 1): 历法 or 计数? Pick one for both |
+| The Dreamspell count is not in this chart | 此命盘不含 Dreamspell 计数 | the typed state of panel B (no block in an older stored chart) | 命盘 for a calendar page? |
+| No Dreamspell kin on 29 February | 2 月 29 日没有 Dreamspell kin | the typed state of panel B | the tab says KIN in capitals |
+| Feng Shui, Eight Mansions by direction | 风水八宅方位图 | title and header of `fengshui-mansions` | |
+| Feng Shui, Flying Stars plate; annual; monthly | 风水飞星盘；风水流年星盘；风水流月星盘 | titles and header of `fengshui-plate` | |
+| South at the top; North at the top | 南在上；北在上 | the note under both pictures and the header option | the owner chose South at the top by default (2026-11-29) |
+| Mountain star upper left, water star upper right, base star in the centre. | 左上为山盘星，右上为水盘星，中央为基盘星。 | the plate's note; the corner choice is a drawing choice | |
+| Orientation; Plate: flying stars, annual, monthly | 朝向；星盘：飞星、流年、流月 | the header line of the options (core `export-strings.ts`) | 朝向 is also the app's word for card orientation (help.app.orientation) |
+| The birth time is approximate: the year read may be wrong. | 出生时间为大约值：所读年份可能有误。 | the approximate-time line of a Feng Shui file (the Mesoamerican picture has none: it reads the civil date only) | |
+| Mesoamerican birth day; Feng Shui, Eight Mansions compass; Feng Shui, Flying Stars plate; Calendar and cycle diagrams | 中美洲历法出生日；风水八宅方位；风水飞星盘；历法与周期图 | the save dialog's picture names (`charts.export.kind.mesoamerican-birth`, `.fengshui-mansions`, `.fengshui-plate`) and the Appearance row (`charts.style.family.cycles`) | the file's own title says 风水八宅方位图, but the catalog cannot: the zh-TW converter of the catalog (OpenCC) turns 位图 into 點陣圖 (bitmap), so the dialog says 风水八宅方位; the web writer may add a per-key override and use the longer form |
+| Mesoamerican calendars; Feng Shui | 中美洲历法；风水 | the legend headings (`help.chart.group.meso`, `help.chart.group.fengshui`) (the guide scope names `settings.packs.guides.scope.mesoamerican` and `.feng-shui`, 中美洲历法 and 风水, are for the web writer to add with `NAMED` in `help/scopes.ts`) | |

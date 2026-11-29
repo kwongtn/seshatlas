@@ -356,6 +356,10 @@ export const ChartExportOptions = z.strictObject({
   fly_from: z.int().min(0).max(11).optional(),
   /** 八字 pillars: year first or hour first. */
   order: z.enum(['ltr', 'rtl']).optional(),
+  /** Feng Shui: which end of the compass is at the top; South by default (MM.D, owner answer 7). */
+  orientation: z.enum(['south_up', 'north_up']).optional(),
+  /** Feng Shui plate: the flying stars of the property (natal, the default), or the annual or the monthly plate of a typed date. */
+  plate: z.enum(['natal', 'annual', 'monthly']).optional(),
 });
 
 /** The options each picture has, from its registry row; an option for another picture is refused, so the header never claims one that was not used. */
@@ -408,7 +412,7 @@ export type ChartExportBody = z.input<typeof ChartExportBody>;
 
 /** `GET /api/chart-styles/preview` (ADR-0075): a made-up sample chart of a family drawn in an installed style. */
 export const ChartStylePreviewQuery = z.strictObject({
-  family: z.enum(['western', 'ziwei', 'bazi', 'vedic']),
+  family: z.enum(['western', 'ziwei', 'bazi', 'vedic', 'cycles']),
   /** A chart-style pack id (its newest version) or an `id@version`. */
   style: z.string().min(1).max(100),
   theme: z.enum(['light', 'dark']),

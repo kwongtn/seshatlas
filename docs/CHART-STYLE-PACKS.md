@@ -1,10 +1,10 @@
 # Chart style packs: a guide for pack authors
 
 A chart style pack is a method pack (`method.yaml`) with `adapter: chart-style` and `input_kind: chart`. It changes how the **chart pictures**
-(the Western wheel, the 紫微斗数 palaces, the 八字 pillars and sky ring, and the North and South Indian squares of the Vedic chart) are drawn: the colours, some of the symbols, the line widths and a few short
+(the Western wheel, the 紫微斗数 palaces, the 八字 pillars and sky ring, the North and South Indian squares of the Vedic chart, and the Mesoamerican birth-day picture and the two Feng Shui pictures) are drawn: the colours, some of the symbols, the line widths and a few short
 labels. It never changes a calculation, and what a chart says is not in it: the same stored chart can be drawn in any style, and choosing a style
 never makes a stored chart stale. Several styles can be installed side by side; **Settings > Charts > Appearance** lets the person pick one for each of
-the four families (Western, 紫微斗数, 八字, Vedic) and shows a made-up sample chart in light and dark. Nothing picks a style automatically, and installing a
+the five families (Western, 紫微斗数, 八字, Vedic, Calendar and cycle diagrams) and shows a made-up sample chart in light and dark. Nothing picks a style automatically, and installing a
 pack never changes the choice. Design and decisions: ADR-0075.
 
 The built-in styles `chart-style-default` (the look the app has always had), `chart-style-print` (greys only; the six aspect kinds are told apart by dash
@@ -18,6 +18,9 @@ font, a URL, a script or a layout algorithm, and a file with any key the validat
 (an East Indian square chart, say) are code: a pack can only choose between the layouts the app has, by name, and tune their numbers.
 The **Vedic** family styles both square pictures (`vedic-north` and `vedic-south`); they draw with the existing tones only (the frame in `line.strong`,
 the numerals and degrees in `muted`, the grahas and the marks in `ink`), so a palette written for the other families already covers them.
+The **Calendar and cycle diagrams** family (`cycles`) styles the Mesoamerican birth-day picture (`mesoamerican-birth`) and the two Feng Shui pictures (`fengshui-mansions` and `fengshui-plate`).
+It uses **neutral tones only**, `ink`, `muted`, `faint`, `line`, `line.strong`, `paper` and `face`: a mark is told by a word, a stroke or an inverted cell and never by a hue (no colour marks good or bad, strong or weak, or an element), so
+a palette written for the other families already covers it and a pack cannot make these pictures say more by colour. It has **no replaceable words** at first: a `labels.yaml` key that starts with `cycles.` is refused like any unknown label.
 
 ## How a style is applied
 

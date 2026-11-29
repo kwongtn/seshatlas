@@ -29,7 +29,10 @@ import {
 import type { FengShuiStrings } from './feng-shui-strings.js';
 import { type Density, type Layer, makeScene, type Scene, type SceneNode } from './scene.js';
 import { type ChartStyle, layoutOf, styled } from './style.js';
+import { type FENG_SHUI_PLATE_TERM_NAMES, termProp } from './terms.js';
 import { applyLinks, group, type Relations, relate } from './western-parts.js';
+
+type PlateTerm = (typeof FENG_SHUI_PLATE_TERM_NAMES)[number];
 
 // ---- the input -------------------------------------------------------------------------------------------------------------
 
@@ -197,7 +200,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
     key: string,
     palace: string,
     word: string,
-    term: string,
+    term: PlateTerm,
     label: string,
     title: string,
   ) => {
@@ -216,7 +219,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
           role: 'mark',
           label,
           title,
-          term,
+          ...termProp('fengshui', term),
         },
       ),
     );
@@ -252,7 +255,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
           title: row.natal
             ? `${compass}${S.comma}${S.base} ${row.natal.base}${S.comma}${S.mountain} ${row.natal.mountain}${S.comma}${S.water} ${row.natal.water}`
             : `${compass}${S.comma}${S.star} ${row.star}`,
-          term: 'fengshui:palace',
+          ...termProp('fengshui', 'palace'),
         },
       ),
     );
@@ -273,7 +276,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
       y: number,
       size: number,
       anchor: 'start' | 'middle' | 'end',
-      term: string,
+      term: PlateTerm,
       bold = false,
     ) => {
       const k = `${cell}.${suffix}`;
@@ -281,24 +284,16 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
         fsText(k, String(n), x, middleOf(y, size), size, 'ink', {
           anchor,
           role: 'star',
-          term,
+          ...termProp('fengshui', term),
           ...(bold ? { weight: 'bold' as const } : {}),
         }),
       );
       relate(rel, cell, k);
     };
     if (row.natal) {
-      num(
-        'mountain',
-        row.natal.mountain,
-        r.x + 16,
-        r.y + 40,
-        30,
-        'start',
-        'fengshui:mountain-plate',
-      );
-      num('water', row.natal.water, r.x + r.w - 16, r.y + 40, 30, 'end', 'fengshui:water-plate');
-      num('base', row.natal.base, centreX, r.y + 98, 58, 'middle', 'fengshui:base-plate', true);
+      num('mountain', row.natal.mountain, r.x + 16, r.y + 40, 30, 'start', 'mountain-plate');
+      num('water', row.natal.water, r.x + r.w - 16, r.y + 40, 30, 'end', 'water-plate');
+      num('base', row.natal.base, centreX, r.y + 98, 58, 'middle', 'base-plate', true);
     } else
       num(
         'star',
@@ -307,7 +302,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
         r.y + r.h / 2,
         64,
         'middle',
-        plate === 'monthly' ? 'fengshui:monthly-plate' : 'fengshui:annual-star',
+        plate === 'monthly' ? 'monthly-plate' : 'annual-star',
         true,
       );
   });
@@ -355,7 +350,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
           role: 'mark',
           label: word,
           title: `${word}${S.colon}${m.mountain}`,
-          term: name === 'facing' ? 'fengshui:facing' : 'fengshui:sitting',
+          ...termProp('fengshui', name === 'facing' ? 'facing' : 'sitting'),
         }),
       );
       relate(rel, fengShuiCellKey(m.palace), key);
@@ -365,20 +360,13 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
   // numbers are the month's, and the palace of the year's star 5 would read as a star 5 of the month.
   if (plate === 'annual' && annual) {
     const star5 = S.star5;
-    wordMark(
-      'fengshui.plate.mark.star5',
-      annual.star5Palace,
-      star5,
-      'fengshui:star-5',
-      star5,
-      star5,
-    );
+    wordMark('fengshui.plate.mark.star5', annual.star5Palace, star5, 'star-5', star5, star5);
     const tai = full ? `${S.taiSui} ${annual.taiSui.branch}` : S.taiSui;
     wordMark(
       'fengshui.plate.mark.taisui',
       annual.taiSui.palace,
       tai,
-      'fengshui:tai-sui',
+      'tai-sui',
       S.taiSui,
       `${S.taiSui}${S.colon}${annual.taiSui.branch}`,
     );
@@ -387,7 +375,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
         `fengshui.plate.mark.killing.${k.id}`,
         k.palace,
         full ? `${k.name} ${k.branch}` : k.name,
-        'fengshui:three-killings',
+        'three-killings',
         k.name,
         `${k.name}${S.colon}${k.branch}`,
       );
@@ -408,12 +396,12 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
           {
             key: 'fengshui.plate.period',
             text: `${S.period} ${natal.period}`,
-            term: 'fengshui:period',
+            ...termProp('fengshui', 'period'),
           },
           {
             key: 'fengshui.plate.flight',
             text: `${S.mountainPlate}${S.colon}${flight(natal.mountainFlight)}${S.semi}${S.waterPlate}${S.colon}${flight(natal.waterFlight)}`,
-            term: 'fengshui:flight',
+            ...termProp('fengshui', 'flight'),
           },
         ]
       : []),

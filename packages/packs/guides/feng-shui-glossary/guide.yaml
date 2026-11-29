@@ -1,0 +1,20 @@
+# Built-in guide: the words of the two Feng Shui pictures (MM.D slices F-1 and F-2, wave 1): the Eight Mansions compass (Kua number, trigram, group, the eight mansion names as one group term, compass points) and the Flying Stars plate (the three plates, palaces, period, facing and sitting, flight, and the annual and monthly parts).
+# Agent-drafted from cited sources: every term carries review.status draft until the owner signs it off. Sources and licences: ATTRIBUTION.md.
+# The rules this text follows: docs/GUIDE-PACKS.md, docs/CHART-TERMS.md ("What a term may say (P2)"), docs/adr/0085-chart-term-fallback.md and the refused words of apps/web/src/lib/charts/feng-shui-words.test.ts (no gloss of any mansion, killing or star name).
+# The namespace `fengshui` is the one the pictures' term ids carry; it must be registered in chartviz/terms.ts in the same change (see INSTALL.md).
+schema: seshatlas/guide/v1
+id: feng-shui-glossary
+version: 1.0.0
+name: { en: Feng Shui glossary, zh-CN: 风水术语 }
+description:
+  en: What the words of the Eight Mansions compass and the Flying Stars plate are and how they are counted or arranged. It says what a word names and never what a direction, a mansion, a trigram, a star, a palace, a period or a year means.
+  zh-CN: 八宅方位图和飞星盘里的词指什么、怎样计数或排列。只讲词是什么，不讲任何方位、八宅名称、卦、星、宫、运或年份的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. No passage of any source is quoted; see ATTRIBUTION.md." }
+scope: feng-shui
+locales: [ en, zh-CN ]
+namespaces: [ fengshui ]
+targets:
+  - { kind: method, id: feng-shui-default, range: "^1.0.0" }

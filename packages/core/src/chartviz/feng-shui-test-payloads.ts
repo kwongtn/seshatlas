@@ -90,16 +90,12 @@ export function sceneStrings(scene: Scene): string[] {
 export const numbersIn = (s: string): string[] => s.match(/\d+(?:\.\d+)?/g) ?? [];
 
 /**
- * The characters the outlined set (`outlines/sc.generated.ts`, `tc.generated.ts`) lacks for the two Feng Shui pictures until phase 2
- * regenerates it (`scripts/build-chart-outlines.mjs`: add `feng-shui-default` to `PACK_DIRS`, then `chart:outlines --fonts ...` and
- * `--check`): the Simplified set serves English and zh-CN files, the Traditional one zh-TW. Computed, not a published value. Phase 2
- * sets both to `''`; the two tests only require that every missing character is on the list, so another slice that adds the same characters first
- * does not turn them red.
+ * The characters the outlined set (`outlines/sc.generated.ts`, `tc.generated.ts`) lacks for the two Feng Shui pictures: none. The pack
+ * names and the new words went into the set with `feng-shui-default` and `mesoamerican-default` in `PACK_DIRS` of
+ * `scripts/build-chart-outlines.mjs` (MM.D core phase 2). A new word outside the set fails the two tests that compare with this list until
+ * `corepack pnpm chart:outlines --fonts <dir>` is run again. Computed, not a published value.
  */
-export const PENDING_OUTLINE = {
-  sc: '东乾兌几医卦原向坐坤基始害巽延此每祸艮该误離震风鬼',
-  tc: '乾兌卦原向坐坤基始害巽幾延東此每禍艮該誤醫離震風鬼',
-};
+export const PENDING_OUTLINE = { sc: '', tc: '' };
 
 /**
  * What the two pictures need that the outlined set lacks, computed: every text node of every scene of both kinds (the sample payloads, three
