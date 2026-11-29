@@ -26,6 +26,8 @@ import { applySecurityHeaders, checkCsrf } from './security.js';
 const MULTIPART_LIMIT: Partial<Record<RouteKey, number>> = {
   'POST /api/readings/:id/attachments': LIMITS.attachment_bytes + 64 * 1024,
   'POST /api/packs/import': LIMITS.pack_zip_bytes + 64 * 1024,
+  // CP-3: the review of a diagram pack takes the same zip as the import
+  'POST /api/chart-diagrams/validate': LIMITS.pack_zip_bytes + 64 * 1024,
   // CP-3 T1: a glyph set's zip (both upload routes take the same files), plus the flags
   'POST /api/glyph-sets': GLYPH_ZIP_LIMITS.zip_bytes + 64 * 1024,
   'POST /api/glyph-sets/validate': GLYPH_ZIP_LIMITS.zip_bytes + 64 * 1024,

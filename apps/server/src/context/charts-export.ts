@@ -8,6 +8,7 @@
 import {
   AppError,
   type BaziPayload,
+  type ChartExportChart,
   type ChartExportKind,
   type ChartExportRequest,
   type ChartRef,
@@ -16,8 +17,10 @@ import {
   chartPlaceMayLeave,
   chartsMayLeave,
   createRedactor,
+  diagramPackUnknown,
   type ErrorCode,
   type FengShuiPayload,
+  getProvider,
   type MesoamericanPayload,
   newId,
   pseudonymOf,
@@ -27,12 +30,18 @@ import {
   type ZiweiPayload,
 } from '@seshatlas/core';
 import {
+  type BuiltinRow,
+  DiagramError,
   isPackKind,
   type Kind,
-  kindRow,
   MAX_BYTES,
   MAX_NODES,
+  type PackKindResolver,
+  type PackKindRow,
   type Palette,
+  PLACE_LAYERS,
+  packKindRow,
+  resolveKind,
   type Scene,
   SceneError,
   sceneToSvg,
@@ -47,6 +56,7 @@ import {
 import sharp from 'sharp';
 import { sha256Hex } from '../auth/crypto.js';
 import { auditEvents, exportRecords } from '../db/schema.js';
+import { type InstalledDiagram, resolveDiagramKind } from '../diagrams/installed.js';
 import { type EntityRow, redactableEntities } from '../entities/store.js';
 import type { Req } from '../http/request.js';
 import { uid } from '../http/util.js';
@@ -54,9 +64,14 @@ import { nameOnlyEntities } from '../llm/bundle.js';
 import { relevantNameOnly } from '../llm/relevant.js';
 import { redactsUnlinkedNames, settingsDoc } from '../settings/store.js';
 import { reqNow } from '../time.js';
-import { chosenStyle, familyOf } from './chart-style.js';
+import { chosenStyle } from './chart-style.js';
 import { type CHART_IDS, type ChartEntry, chartsAsOf, noonOf, onIds, todayOf } from './charts.js';
-import { buildExportScene, type ExportParts, sceneCarriesPlace } from './charts-export-scene.js';
+import {
+  buildExportScene,
+  type ExportDiagram,
+  type ExportParts,
+  sceneCarriesPlace,
+} from './charts-export-scene.js';
 import { storedSnapshots } from './snapshots.js';
 
 type Body = ChartExportRequest;
@@ -75,24 +90,45 @@ export const exportLimits = {
 };
 
 /**
- * The word of the file name for a picture (`seshatlas-<word>-<as_of>-<6 hex>.svg`), from its registry row. A pack kind has no row
- * yet: null (the plugin build names its files `seshatlas-pack-<name>-...`).
+ * The word of the file name for a picture (`seshatlas-<word>-<as_of>-<6 hex>.svg`), from its registry row. A pack kind has a row only
+ * through `packs`, the resolver of the installed diagram packs (`pack-<kind>`); without one it is null.
  */
 export function fileKindOf(kind: ChartExportKind): string;
-export function fileKindOf(kind: Kind): string | null;
-export function fileKindOf(kind: Kind): string | null {
-  if (isPackKind(kind)) return null;
-  return kindRow(kind)?.filePrefix ?? null;
+export function fileKindOf(kind: Kind, packs?: PackKindResolver): string | null;
+export function fileKindOf(kind: Kind, packs?: PackKindResolver): string | null {
+  return resolveKind(kind, packs)?.filePrefix ?? null;
 }
 /**
- * The providers whose payloads a picture is drawn from (the chart gate and the place gate then read them). A pack kind has no row
- * yet: null (the plugin build reads the list the pack declares).
+ * The providers whose payloads a picture is drawn from (the chart gate and the place gate then read them). A pack kind has a row only
+ * through `packs` (`[pack.provider]`); without one it is null.
  */
 export function providersOf(kind: ChartExportKind): readonly (typeof CHART_IDS)[number][];
-export function providersOf(kind: Kind): readonly (typeof CHART_IDS)[number][] | null;
-export function providersOf(kind: Kind): readonly (typeof CHART_IDS)[number][] | null {
-  if (isPackKind(kind)) return null;
-  return kindRow(kind)?.providers ?? null;
+export function providersOf(
+  kind: Kind,
+  packs?: PackKindResolver,
+): readonly (typeof CHART_IDS)[number][] | null;
+export function providersOf(
+  kind: Kind,
+  packs?: PackKindResolver,
+): readonly (typeof CHART_IDS)[number][] | null {
+  return resolveKind(kind, packs)?.providers ?? null;
+}
+
+/**
+ * The picture a request names: its registry row and, for a pack kind, the installed pack that draws it. A pack that is not installed,
+ * is disabled, no longer parses or no longer fits its provider's payload is a typed 422 with one reason, never another picture
+ * (SPEC 12.18). The pack is judged once, here, so the gates, the scene and the record all read the same one.
+ */
+function pictureOf(
+  app: Req['app'],
+  kind: ChartExportChart,
+): { row: BuiltinRow | PackKindRow; diagram?: InstalledDiagram } {
+  if (!isPackKind(kind)) return { row: resolveKind(kind) as BuiltinRow };
+  const found = resolveDiagramKind(app, kind, (id) => getProvider(id)?.version);
+  if (!found.ok) throw diagramPackUnknown(found.reason);
+  const row = packKindRow(found.found.id, found.found.pack);
+  if (!row) throw diagramPackUnknown('invalid'); // a kind id over 64 characters: the loader refuses such a pack, so not reachable
+  return { row, diagram: found.found };
 }
 
 /** The names of the systems that have a switch, as the sentence of `CHART_SYSTEM_OFF` says them. */
@@ -171,7 +207,9 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
 
   // A system that is switched off has no picture: said before anything is computed (the dialog is not mounted for it, so only a
   // direct request gets here). The built-in charts have no switch. The sentence is fixed: the system's name and nothing of the person.
-  const off = providersOf(body.chart).find((id) => !onIds(s).includes(id));
+  const { row: picture, diagram } = pictureOf(app, body.chart);
+  const providers = [...picture.providers];
+  const off = providers.find((id) => !onIds(s).includes(id));
   if (off)
     throw refuse(
       'VALIDATION_FAILED',
@@ -200,7 +238,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const source = body.language ? { ...s, charts: { ...s.charts, language: body.language } } : s;
     const as_of = body.as_of ?? todayOf(app, s.tz);
     // The active style of this picture family (ADR-0075); one that is gone falls back to the default and says so in a header.
-    const look = chosenStyle(app, s.chart_styles, familyOf(body.chart), language);
+    const look = chosenStyle(app, s.chart_styles, picture.family, language);
     const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(source));
     const entries = await within(
       chartsAsOf(
@@ -213,7 +251,10 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
       started,
     );
     checkClock(started);
-    const parts = partsOf(entries, body.chart);
+    const snapshot = diagram
+      ? entries.find((e) => e.state.provider_id === diagram.pack.provider)?.snapshot
+      : undefined;
+    const parts = partsOf(entries, body.chart, snapshot?.payload);
 
     const redactor = createRedactor(profile, [entity], o);
     const birth = body.header === 'full' ? redactor.birth(entity.birth) : null;
@@ -248,20 +289,33 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         'The label or the birth place has a character the outlined text cannot draw. Choose the minimal header, or an SVG file with live text.',
         '/body/header',
       );
-    const scene = buildExportScene(
-      {
-        kind: body.chart,
-        language,
-        options: body.options,
-        as_of,
-        ...(label ? { label } : {}),
-        ...(born ? { born } : {}),
-        ...(place ? { place } : {}),
-        ...(entity.birth?.time_known === 'approximate' ? { approximate: true } : {}),
-        style: look.style,
-      },
-      parts,
-    );
+    const drawing: ExportDiagram | undefined = diagram && {
+      id: diagram.id,
+      version: diagram.version,
+      pack: diagram.pack,
+      providerVersion: snapshot?.provider_version,
+    };
+    // A diagram pack that reads the place and was asked for without it (or for a person with none) must have a branch for its absence;
+    // when it has none the picture is refused for the place, never drawn with a guess.
+    const noPlace = !!diagram?.pack.readsPlace && (!placeOk || !entity.birth?.location);
+    const input = {
+      kind: body.chart,
+      ...(drawing ? { diagram: drawing } : {}),
+      language,
+      options: body.options,
+      as_of,
+      ...(label ? { label } : {}),
+      ...(born ? { born } : {}),
+      ...(place ? { place } : {}),
+      ...(entity.birth?.time_known === 'approximate' ? { approximate: true } : {}),
+      style: look.style,
+    };
+    let scene: Scene | null;
+    try {
+      scene = buildExportScene(input, parts);
+    } catch (error) {
+      throw diagram ? sceneRefused(app.log, error, noPlace) : error;
+    }
     if (!scene) {
       // The North chart is drawn from the Ascendant: the chart exists, but the place it needs is missing or may not leave.
       if (body.chart === 'vedic-north' && parts.vedic && parts.vedic.lagna?.status !== 'ok')
@@ -274,12 +328,20 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
       throw refuse(
         'VALIDATION_FAILED',
         'CHART_NOT_COMPUTABLE',
-        notComputable(entries, body.chart),
+        notComputable(entries, providers),
         '/body/chart',
       );
     }
-    // Fail closed: a picture made without the place carries nothing of it, whatever the builder did, in every family.
-    if (!placeOk && sceneCarriesPlace(scene)) {
+    // Fail closed: a picture made without the place carries nothing of it, whatever the builder did, in every family. A pack chooses its
+    // own node keys, so the key scan of the built-in pictures does not carry over (its payload was built without the place, and its
+    // `reads` could not reach one); what a pack can still draw is a place layer, and that is a template with no branch for the absence.
+    if (diagram) {
+      if (
+        !placeOk &&
+        scene.layers.some((l) => (PLACE_LAYERS as readonly string[]).includes(l.name))
+      )
+        throw needsPlace();
+    } else if (!placeOk && sceneCarriesPlace(scene)) {
       app.log.error({ route: 'charts.export' }, 'a place-free picture carried the birth place');
       throw new AppError('INTERNAL');
     }
@@ -317,9 +379,9 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const preview = body.preview === true;
     const id = newId();
     const ext = png ? 'png' : 'svg';
-    let name = `seshatlas-${fileKindOf(body.chart)}-${as_of}-preview.${ext}`;
+    let name = `seshatlas-${picture.filePrefix}-${as_of}-preview.${ext}`;
     if (!preview) {
-      name = `seshatlas-${fileKindOf(body.chart)}-${as_of}-${id.replaceAll('-', '').slice(-6)}.${ext}`;
+      name = `seshatlas-${picture.filePrefix}-${as_of}-${id.replaceAll('-', '').slice(-6)}.${ext}`;
       record(req, {
         id,
         entityId: row.id,
@@ -327,11 +389,14 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         bytes,
         chart: {
           kind: 'entity_chart',
-          providers: [...providersOf(body.chart)],
+          providers,
           as_of,
           language,
           format: ext,
           view: body.chart,
+          ...(diagram
+            ? { pack: { id: diagram.id, version: diagram.version, hash: diagram.hash } }
+            : {}),
           style: look.ref ?? 'default',
           text_mode: outlines ? 'outlined' : 'live',
           theme: body.theme,
@@ -357,9 +422,11 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
   }
 }
 
-function partsOf(entries: ChartEntry[], kind: ChartExportKind): ExportParts {
+function partsOf(entries: ChartEntry[], kind: ChartExportChart, diagram?: unknown): ExportParts {
   const payload = <T>(id: string) =>
     entries.find((e) => e.state.provider_id === id)?.snapshot?.payload as T | undefined;
+  // A diagram pack reads the one payload of its provider through its own pointers; nothing else is handed to it.
+  if (isPackKind(kind)) return { diagram };
   return {
     ...(kind === 'ziwei' ? { ziwei: payload<ZiweiPayload>('ziwei') } : {}),
     ...(kind === 'bazi-pillars' || kind === 'bazi-sky'
@@ -381,10 +448,52 @@ function partsOf(entries: ChartEntry[], kind: ChartExportKind): ExportParts {
 }
 
 /** The provider's own sentence for the first chart that could not be calculated (the copy route does the same). */
-function notComputable(entries: ChartEntry[], kind: ChartExportKind): string {
-  const need: readonly string[] = providersOf(kind);
+function notComputable(entries: ChartEntry[], need: readonly string[]): string {
   const failed = entries.find((e) => need.includes(e.state.provider_id) && !e.snapshot);
   return failed?.state.message ?? 'This chart cannot be calculated.';
+}
+
+/** The picture of a diagram pack needs a birth place that is missing or may not leave, and the pack has no branch for its absence. */
+const needsPlace = () =>
+  refuse(
+    'VALIDATION_FAILED',
+    'CHART_NEEDS_PLACE',
+    'This diagram is drawn from the birth place: add it, or the place may not leave under this redaction setting. Choose another picture.',
+    '/body/chart',
+  );
+
+/** An option of a diagram pack that it does not declare, or a value it does not have (the evaluator says which). Nothing the client sent is echoed. */
+const packOptionRefused = () =>
+  refuse(
+    'VALIDATION_FAILED',
+    'CHART_OPTION_NOT_FOR_CHART',
+    'This option, or this value of it, is not one the diagram pack declares.',
+    '/body/options/pack',
+  );
+
+/**
+ * What a diagram pack's evaluator or the scene can refuse, as a typed answer that holds nothing of the payload: a payload of another
+ * version of the provider is `incompatible` (never another picture); a pack that reads the place and cannot draw without it needs it;
+ * the rest says only that the picture could not be drawn, with the code in the log and never in the answer.
+ */
+function sceneRefused(log: Req['app']['log'], error: unknown, noPlace: boolean): unknown {
+  if (!(error instanceof DiagramError || error instanceof SceneError)) return error;
+  if (error.code === 'too_many_nodes') return tooMany();
+  if (error instanceof DiagramError) {
+    if (error.code === 'incompatible') return diagramPackUnknown('incompatible');
+    if (error.code === 'bad_option') return packOptionRefused();
+    if (noPlace) return needsPlace();
+  }
+  log.error(
+    { route: 'charts.export', code: error.code },
+    'the diagram pack could not draw the picture',
+  );
+  return refuse(
+    'VALIDATION_FAILED',
+    'EXPORT_SCENE_REFUSED',
+    'This diagram pack could not draw this chart, so nothing was exported.',
+    '/body/chart',
+  );
 }
 
 const tooMany = () =>
@@ -523,6 +632,7 @@ function record(
           export_record_id: r.id,
           providers: r.chart.providers,
           view: r.chart.view ?? null,
+          ...(r.chart.pack ? { pack: r.chart.pack } : {}),
           format: r.chart.format ?? null,
           text_mode: r.chart.text_mode ?? null,
           as_of: r.chart.as_of,

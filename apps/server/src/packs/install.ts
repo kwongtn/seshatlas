@@ -13,12 +13,14 @@ import {
   type ProblemDetail,
   parsePack,
 } from '@seshatlas/core';
+import { diagramAck } from '@seshatlas/core/chartviz';
 import { packChecksum, readPackDir } from '@seshatlas/core/node';
 import { and, eq, or } from 'drizzle-orm';
 import sharp from 'sharp';
 import { isMap, parseDocument } from 'yaml';
 import type { AppContext } from '../context.js';
 import { auditEvents, packs, placements, readings } from '../db/schema.js';
+import { diagramGate, isDiagramPack } from '../diagrams/review.js';
 import { rederivePlacements, reindexMethodReadings } from '../readings/store.js';
 import { serverNow } from '../time.js';
 import { type PackRow, refOf } from './registry.js';
@@ -29,6 +31,8 @@ export type ConflictChoice = 'replace' | 'rename';
 export interface InstallOptions {
   source: PackSource;
   onConflict?: ConflictChoice | undefined;
+  /** The importer's acknowledgement (`ack=true`): a diagram pack is not installed without it (CP-3). */
+  ack?: boolean | undefined;
 }
 
 export interface InstallResult {
@@ -194,6 +198,8 @@ interface Planned {
   files: Map<string, Uint8Array>;
   checksum: string;
   replaces: PackRow | undefined;
+  /** A diagram pack's credits: its audit event holds the acknowledgement (`diagramAck`) in place of the plain details. */
+  credits?: Parameters<typeof diagramAck>[1] | undefined;
 }
 
 function publisherOf(manifest: object): string | null {
@@ -248,6 +254,13 @@ async function install(
   let files = new Map(input);
   let parsed = parsePack(files, { installed: app.packs.manifests() });
   if (!parsed.ok) throw new AppError('PACK_INVALID', { errors: parsed.errors.map(issueToDetail) });
+
+  // CP-3: a diagram pack needs the acknowledgement, is reviewed again here and is never renamed (its kind ids carry its id).
+  const diagramCredits = diagramGate(
+    app,
+    opts.source === 'builtin' ? [] : parsed.packs.filter(isDiagramPack),
+    { ack: opts.ack, rename: opts.onConflict === 'rename' },
+  );
 
   if (opts.onConflict === 'rename') {
     const renames = new Map<string, string>();
@@ -317,7 +330,13 @@ async function install(
       });
       continue;
     }
-    plans.push({ pack: p, files: map, checksum, replaces: same });
+    plans.push({
+      pack: p,
+      files: map,
+      checksum,
+      replaces: same,
+      credits: diagramCredits.get(p.manifest.id),
+    });
   }
   if (conflicts.length) throw new AppError('PACK_CONFLICT', { errors: conflicts });
   if (plans.length === 0 && opts.source !== 'builtin')
@@ -412,7 +431,12 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
               action: s.plan.replaces ? 'pack.replace' : 'pack.import',
               target_type: 'pack',
               target_id: refOf(row),
-              details: { kind, checksum: row.checksum, source },
+              details: s.plan.credits
+                ? diagramAck(
+                    { id: manifest.id, version: manifest.version, hash: row.checksum },
+                    s.plan.credits,
+                  )
+                : { kind, checksum: row.checksum, source },
               created_at: at,
             })
             .run();

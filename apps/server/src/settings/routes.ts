@@ -10,12 +10,14 @@ import {
   resolveChartSettings,
   SettingsInput,
 } from '@seshatlas/core';
+import type { PackKindId } from '@seshatlas/core/chartviz';
 import { count, eq } from 'drizzle-orm';
 import { hmac, randomHex } from '../auth/crypto.js';
 import { changedChoices, chartChoiceProblems, chartPackStatuses } from '../context/chart-packs.js';
 import { styleParts, styleRow } from '../context/chart-style.js';
 import type { AppContext } from '../context.js';
 import { settings, users } from '../db/schema.js';
+import { providerVersionOf, resolveDiagramKind } from '../diagrams/installed.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
@@ -132,6 +134,27 @@ function checkChartStyles(
   if (errors.length) throw new AppError('VALIDATION_FAILED', { errors });
 }
 
+/**
+ * A newly chosen diagram kind must be one an installed, enabled, valid diagram pack draws (CP-3, ADR-0134). A kind that was already chosen
+ * stays whatever happened to its pack: removing or disabling a pack never breaks the stored choice, the picture falls back with a note.
+ */
+function checkChartDiagrams(req: Req, before: readonly string[], after: readonly PackKindId[]) {
+  const errors = after.flatMap((kind, i) => {
+    if (before.includes(kind)) return [];
+    const r = resolveDiagramKind(req.app, kind, providerVersionOf);
+    return r.ok
+      ? []
+      : [
+          {
+            code: 'DIAGRAM_PACK_UNKNOWN',
+            detail: r.reason,
+            pointer: `/body/chart_diagrams/kinds/${i}`,
+          },
+        ];
+  });
+  if (errors.length) throw new AppError('VALIDATION_FAILED', { errors });
+}
+
 /** The resolved chart group, the keys the person set, and the chart-data pack in use per chart. */
 function chartsView(
   app: AppContext,
@@ -205,6 +228,7 @@ export const settingsHandlers = {
     checkActiveMethodPacks(req, r.data.method_packs?.active ?? {}, body.method_packs?.active ?? {});
     checkActiveGuidePacks(req, r.data.guide_packs?.active ?? {}, body.guide_packs?.active ?? {});
     checkChartStyles(req, r.data.chart_styles ?? {}, body.chart_styles ?? {});
+    checkChartDiagrams(req, r.data.chart_diagrams?.kinds ?? [], body.chart_diagrams?.kinds ?? []);
     // A school, preset or body that the pack in use does not declare; only what this save changes is checked.
     const problems = chartChoiceProblems(
       req.app,

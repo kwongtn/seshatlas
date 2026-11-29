@@ -171,6 +171,7 @@ export const packHandlers = {
     const result = await installPackFiles(req.app, files, {
       source: 'import',
       onConflict: body.on_conflict,
+      ack: body.ack === 'true',
     });
     return {
       installed: result.installed.map((r) => installedPack(r, chain(req))),

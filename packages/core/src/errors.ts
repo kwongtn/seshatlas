@@ -116,6 +116,14 @@ export const ERRORS = {
     'Only accepted interpretations of this reading can go into a report.',
   ],
   PACK_INVALID: [422, 'The pack did not pass validation.'],
+  // CP phase 3 (ADR-0134). DIAGRAM_PACK_UNKNOWN: a picture of a diagram pack was asked for and the pack cannot draw it; the `detail` is one
+  // word, the reason (`not_installed`, `disabled`, `invalid`, `incompatible`), and nothing else. DIAGRAM_ACK_REQUIRED: a diagram pack is
+  // imported without the acknowledgement of the sentence that the importer has the right to use and store it.
+  DIAGRAM_PACK_UNKNOWN: [422, 'The diagram pack for this picture is not available.'],
+  DIAGRAM_ACK_REQUIRED: [
+    422,
+    'Confirm that you have the right to use and store this diagram pack before importing it.',
+  ],
   COMPUTE_TOO_LARGE: [
     422,
     'This search is too large for the server. Narrow it or run it in your browser.',

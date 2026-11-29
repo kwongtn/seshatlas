@@ -559,7 +559,6 @@ describe('the gates, in order', () => {
       { theme: 'sepia' },
       { header: 'everything' },
       { chart: 'vedic' }, // the provider id is not a picture kind: the two kinds are `vedic-north` and `vedic-south`
-      { chart: 'pack:kwongtn/demo/ring' }, // a diagram pack's kind is well formed but the request names built-in kinds only (ADR-0132)
       { language: 'fr' },
       { as_of: '1800-01-01' },
     ];
@@ -567,6 +566,15 @@ describe('the gates, in order', () => {
       const res = await send(e.id, 'western', over);
       expect(res.status, JSON.stringify(over)).toBe(422);
     }
+    // A diagram pack's kind passes the schema since CP-3 (ADR-0134, flipped from ADR-0132's "built-in kinds only"); one that is not installed
+    // is the typed refusal with its reason, and is never answered with another picture.
+    const noPack = await send(e.id, 'western', { chart: 'pack:kwongtn/demo/ring' });
+    expect(noPack.status).toBe(422);
+    expect(await noPack.json()).toMatchObject({
+      code: 'DIAGRAM_PACK_UNKNOWN',
+      detail: 'not_installed',
+      errors: [{ code: 'DIAGRAM_PACK_UNKNOWN', detail: 'not_installed', pointer: '/body/chart' }],
+    });
     const noFormat = { ...exportBody('western') } as Over;
     delete noFormat.format;
     expect((await c.post(`/api/entities/${e.id}/charts/export`, noFormat)).status).toBe(422);

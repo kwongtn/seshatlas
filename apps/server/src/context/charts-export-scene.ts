@@ -3,7 +3,7 @@
 // what the header may say (the label, the birth data, the place) and passes only those lines.
 import type {
   BaziPayload,
-  ChartExportKind,
+  ChartExportChart,
   ChartExportRequest,
   FengShuiPayload,
   MesoamericanPayload,
@@ -12,8 +12,10 @@ import type {
   ZiweiPayload,
 } from '@seshatlas/core';
 import {
+  type BuiltinKind,
   buildBaziPillarsScene,
   buildBaziSkyScene,
+  buildDiagramScene,
   buildFengShuiMansionsScene,
   buildFengShuiPlateScene,
   buildMesoamericanBirthScene,
@@ -22,6 +24,8 @@ import {
   buildWesternScene,
   buildZiweiScene,
   type ChartStyle,
+  type DiagramPack,
+  diagramCreditLine,
   type ExportLanguage,
   type ExportStrings,
   exportStrings,
@@ -29,6 +33,7 @@ import {
   fengShuiPlateDrawn,
   fengShuiPlateOf,
   type HeaderLine,
+  isPackKind,
   mesoamericanBirthOf,
   type Scene,
   vedicBoxesOf,
@@ -48,10 +53,22 @@ export interface ExportParts {
   vedic?: VedicPayload | undefined;
   mesoamerican?: MesoamericanPayload | undefined;
   fengShui?: FengShuiPayload | undefined;
+  /** The payload of the provider a diagram pack draws (the pack reads it only through its own pointers). */
+  diagram?: unknown;
+}
+
+/** The installed diagram pack that draws a `pack:` picture (CP phase 3, ADR-0134), and the version of the payload it is given. */
+export interface ExportDiagram {
+  id: string;
+  version: string;
+  pack: DiagramPack;
+  providerVersion?: string | undefined;
 }
 
 export interface ExportSceneInput {
-  kind: ChartExportKind;
+  kind: ChartExportChart;
+  /** Set exactly when `kind` is a pack kind: the pack that draws it. Its absence for a pack kind is a null scene, never another picture. */
+  diagram?: ExportDiagram | undefined;
   language: ExportLanguage;
   options: Options;
   /** The as-of date shown in the header and used to mark the current 大运. */
@@ -96,6 +113,17 @@ export function chartScene(
     ...(label ? { label } : {}),
     ...(input.style ? { style: input.style } : {}),
   };
+  if (isPackKind(input.kind)) {
+    const { diagram } = input;
+    if (!diagram || parts.diagram === undefined) return null;
+    // The pack's own words and options; the style colours it through the family its row names. Errors (`DiagramError`) pass to the caller.
+    return buildDiagramScene(diagram.pack, parts.diagram, {
+      language,
+      ...(o.density ? { density: o.density } : {}),
+      ...(o.pack ? { options: o.pack } : {}),
+      ...(diagram.providerVersion ? { providerVersion: diagram.providerVersion } : {}),
+    });
+  }
   switch (input.kind) {
     case 'western': {
       if (!parts.western) return null;
@@ -187,7 +215,7 @@ function headerLines(
   const H = S.header;
   const { options: o } = input;
   const pair = (k: string, v: string) => `${k}${H.colon}${v}`;
-  const kind = H.kinds[input.kind];
+  const kind = input.diagram ? scene.title : H.kinds[input.kind as BuiltinKind];
   const used: string[] = [pair(H.density, H.densities[scene.density])];
   if (input.kind === 'western') {
     const drawn = new Set(scene.layers.map((l) => l.name));
@@ -201,6 +229,10 @@ function headerLines(
     );
     if (o.fly_from !== undefined)
       used.push(pair(H.flying, fill(H.flyingFrom, { palace: String(o.fly_from + 1) })));
+  } else if (input.diagram) {
+    // The pack's own options, each with the value that was drawn (the default when none was sent): plain words the pack declares.
+    for (const [name, decl] of Object.entries(input.diagram.pack.options))
+      used.push(pair(name, o.pack?.[name] ?? decl.default));
   } else if (input.kind === 'bazi-pillars') used.push(pair(H.order, H.orders[o.order ?? 'ltr']));
   else if (input.kind === 'fengshui-mansions' || input.kind === 'fengshui-plate') {
     used.push(pair(H.orientation, H.orientations[o.orientation ?? 'south_up']));
@@ -211,13 +243,17 @@ function headerLines(
       used.push(pair(H.plate, H.plates[drawn?.plate ?? 'natal']));
     }
   }
-  const approx = input.kind.startsWith('vedic')
-    ? H.approxVedic
-    : input.kind.startsWith('fengshui')
-      ? H.approxFengShui
-      : input.kind === 'mesoamerican-birth'
-        ? null // the civil date only: the birth time never changes it
-        : H.approx;
+  // A pack is judged by the provider it draws; a built-in picture by its kind.
+  const system = input.diagram ? input.diagram.pack.provider : input.kind;
+  const approx =
+    system === 'vedic' || system.startsWith('vedic-')
+      ? H.approxVedic
+      : system === 'feng-shui' || system.startsWith('fengshui')
+        ? H.approxFengShui
+        : // the civil date only (Mesoamerican), or no birth time at all (the names of numerology and gematria): nothing to caveat
+          ['mesoamerican', 'mesoamerican-birth', 'numerology', 'gematria'].includes(system)
+          ? null
+          : H.approx;
   return [
     {
       text: input.label ? fill(H.labelled, { kind, label: input.label }) : kind,
@@ -238,9 +274,15 @@ export function buildExportScene(input: ExportSceneInput, parts: ExportParts): S
   const scene = chartScene(input, parts, S);
   if (!scene) return null;
   // The footer names the style, `id@version`, in every language: it is a machine name, and the outlined text has no room for new words.
+  // A diagram pack's picture also carries its credit line (SPEC 12.18), in the footer and (through `withFooter`) the description. It is
+  // added here, in the one place every saved file passes through, so no option can leave it out.
+  const style = `style ${input.style?.ref ?? 'default'}`;
+  const { diagram } = input;
   return withFooter(
     withHeader(scene, headerLines(input, scene, S, parts)),
-    `style ${input.style?.ref ?? 'default'}`,
+    diagram
+      ? `${style}; ${diagramCreditLine({ id: diagram.id, version: diagram.version }, diagram.pack.credits)}`
+      : style,
   );
 }
 

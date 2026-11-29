@@ -1,11 +1,11 @@
 // Context snapshots (SPEC §12.1–12.3): derived calendar and sky facts, never edited by hand (P3).
 import { z } from 'zod';
-import { BUILTIN_KINDS, type BuiltinKind, byKind } from '../../chartviz/kinds.js';
+import { BUILTIN_KINDS, type BuiltinKind, byKind, type PackKindId } from '../../chartviz/kinds.js';
 import { ZIWEI_PERIODS } from '../../chartviz/ziwei.js';
 import { checkOffset, IanaTz, JsonObject, ruleIssue, Timestamp } from '../../domain/common.js';
 import { ExportRecord } from '../../domain/export.js';
 import { ContextSnapshot } from '../../domain/records.js';
-import { type ChartSettingGroup, ChartSettings } from '../../domain/settings.js';
+import { type ChartSettingGroup, ChartSettings, DiagramKindId } from '../../domain/settings.js';
 import { Id } from '../../ids.js';
 
 /** A reading's snapshots for the enabled providers (recomputed when a provider version or input changed). */
@@ -324,13 +324,17 @@ export type EntityChartCopy = z.infer<typeof EntityChartCopy>;
 // lands in the file (the server owns every word). `png` is accepted by the schema so the answer can be a typed "not yet".
 
 /**
- * The pictures an entity can export: the rows of the registry (`chartviz/kinds.ts`), in row order. The request names built-in kinds
- * only; a pack kind is refused with the unknown-kind problem until the plugin build (ADR-0132).
+ * The built-in pictures an entity can export: the rows of the registry (`chartviz/kinds.ts`), in row order. The request names one of
+ * them or the kind of a diagram pack (`pack:<id>/<name>`, CP phase 3; the server looks the pack up and answers `DIAGRAM_PACK_UNKNOWN`
+ * when it cannot draw it). `ChartExportKind` stays the built-in kinds; the request's `chart` is `ChartExportChart`.
  */
 export const CHART_EXPORT_KINDS: readonly BuiltinKind[] = BUILTIN_KINDS;
 export type ChartExportKind = BuiltinKind;
+export type ChartExportChart = BuiltinKind | PackKindId;
 
 const layerToggle = z.boolean().optional();
+/** An option name or value of a diagram pack: a lower-case word. */
+const PACK_OPTION_WORD = z.string().regex(/^[a-z][a-z0-9_]{0,31}$/);
 export const ChartExportOptions = z.strictObject({
   density: z.enum(['glyphs', 'labelled', 'full']).optional(),
   /** Western: which layers are drawn, over the defaults (the aspect grid and the transit ring change the size of the picture). */
@@ -360,6 +364,16 @@ export const ChartExportOptions = z.strictObject({
   orientation: z.enum(['south_up', 'north_up']).optional(),
   /** Feng Shui plate: the flying stars of the property (natal, the default), or the annual or the monthly plate of a typed date. */
   plate: z.enum(['natal', 'annual', 'monthly']).optional(),
+  /**
+   * A diagram pack's own options (CP phase 3): the pack's declared option names and the words chosen, at most 4. Core shapes the request;
+   * the server checks the names and values against the pack, which refuses what it does not declare. Only a pack kind accepts it.
+   */
+  pack: z
+    .record(PACK_OPTION_WORD, PACK_OPTION_WORD)
+    .refine((o) => Object.keys(o).length <= 4, {
+      message: 'At most 4 options',
+    })
+    .optional(),
 });
 
 /** The options each picture has, from its registry row; an option for another picture is refused, so the header never claims one that was not used. */
@@ -367,9 +381,15 @@ export const CHART_EXPORT_OPTION_KEYS = byKind<
   readonly (keyof z.input<typeof ChartExportOptions>)[]
 >((r) => r.options);
 
+/** The options a diagram pack's picture accepts: `density` and the pack's own words (`options.pack`). */
+export const CHART_EXPORT_PACK_OPTION_KEYS = [
+  'density',
+  'pack',
+] as const satisfies readonly (keyof z.input<typeof ChartExportOptions>)[];
+
 export const ChartExportBody = z
   .strictObject({
-    chart: z.enum(CHART_EXPORT_KINDS),
+    chart: z.union([z.enum(CHART_EXPORT_KINDS), DiagramKindId]),
     /** `png` is always drawn from the outlined SVG, so it needs no fonts (ADR-0074). */
     format: z.enum(['svg', 'png']),
     theme: z.enum(['light', 'dark', 'print']),
@@ -401,8 +421,11 @@ export const ChartExportBody = z
       ruleIssue(ctx, 'TEXT_MODE_NOT_FOR_PNG', 'A PNG is always drawn with outlined text.', [
         'text_mode',
       ]);
+    const allowed: readonly string[] = Object.hasOwn(CHART_EXPORT_OPTION_KEYS, b.chart)
+      ? CHART_EXPORT_OPTION_KEYS[b.chart as BuiltinKind]
+      : CHART_EXPORT_PACK_OPTION_KEYS;
     for (const key of Object.keys(b.options))
-      if (!CHART_EXPORT_OPTION_KEYS[b.chart].includes(key as keyof typeof b.options))
+      if (!allowed.includes(key))
         ruleIssue(ctx, 'CHART_OPTION_NOT_FOR_CHART', 'This option does not belong to this chart.', [
           'options',
           key,

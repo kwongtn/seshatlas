@@ -57,6 +57,7 @@ export {
   derivedReadsPlace,
   diagramAck,
   diagramCreditLine,
+  diagramFilesFromText,
   diagramImportReview,
   diagramPackSummary,
   diagramShareable,

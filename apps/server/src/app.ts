@@ -11,6 +11,7 @@ import { sessionHandlers } from './auth/sessions.js';
 import { chartStyleHandlers } from './context/chart-style-routes.js';
 import { contextHandlers } from './context/routes.js';
 import type { AppContext } from './context.js';
+import { diagramHandlers } from './diagrams/routes.js';
 import { entityHandlers } from './entities/routes.js';
 import { transferImportHandlers } from './entities/transfer/import-routes.js';
 import { transferExportHandlers } from './entities/transfer/routes.js';
@@ -66,6 +67,7 @@ export const handlers: Handlers = {
   ...statsHandlers,
   ...contextHandlers,
   ...chartStyleHandlers,
+  ...diagramHandlers,
   ...ephemerisHandlers,
   ...glyphHandlers,
   ...learnHandlers,

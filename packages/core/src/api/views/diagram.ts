@@ -7,11 +7,14 @@ import {
   CREDIT_USE,
   CREDIT_WHAT,
   DIAGRAM_DENSITIES,
+  DIAGRAM_LIMITS,
   DIAGRAM_PROVIDERS,
   DIAGRAM_RESPONSIBILITY_KEY,
 } from '../../chartviz/diagram-pack/types.js';
-import { BundleHash, Locale, PackId, Semver, Timestamp } from '../../domain/common.js';
+import { BundleHash, Locale, PackId, PackIdOrRef, Semver, Timestamp } from '../../domain/common.js';
 import { DiagramKindId } from '../../domain/settings.js';
+import { AppError, type ProblemDetail } from '../../errors.js';
+import { DEFAULT_PACK_LIMITS } from '../../packs/files.js';
 
 /** A name as the pack gives it: one line, or locale -> line. */
 export const DiagramText = z.union([z.string(), z.record(Locale, z.string())]);
@@ -125,3 +128,75 @@ export const DiagramAck = z.strictObject({
   acknowledged: z.literal(true),
 });
 export type DiagramAck = z.infer<typeof DiagramAck>;
+
+// ---- the routes (CP phase 3, ADR-0134 items 6 and 7; routes-diagrams.ts) --------------------------------------------------------------
+
+/** `GET /api/chart-diagrams`: every installed, enabled, newest-version `chart-diagram` pack. */
+export const DiagramPackList = z.strictObject({ items: z.array(DiagramPackSummary) });
+export type DiagramPackList = z.infer<typeof DiagramPackList>;
+
+/** `POST /api/chart-diagrams/validate`: the zip of a diagram pack. */
+export const DiagramValidateBody = z.strictObject({ file: z.file().min(1) });
+
+/** `GET /api/chart-diagrams/:ref`: a pack id (its newest installed version) or an `id@version`, as `GET /api/methods/:ref/data` takes it. */
+export const DiagramRefParams = z.strictObject({ ref: PackIdOrRef });
+
+/**
+ * What the file view of one pack holds at most: the pack's own files are `diagram.yaml`, `art.yaml` and up to `DIAGRAM_LIMITS.samples`
+ * samples, each at most the pack reader's text cap (`DEFAULT_PACK_LIMITS.maxTextFileBytes`, 4 MiB; the loader's own caps are far
+ * below it: 256 KiB of art, 256 KiB of JSON a sample). The three example packs are under 100 KB in all.
+ */
+export const DIAGRAM_FILES_LIMITS = {
+  files: 2 + DIAGRAM_LIMITS.samples,
+  bytesPerFile: DEFAULT_PACK_LIMITS.maxTextFileBytes,
+} as const;
+
+/**
+ * `GET /api/chart-diagrams/:ref`: what the browser needs to draw the pack's picture from a chart payload with the same engine the server
+ * uses. `files` holds the TEXT of the pack's own `data:` files, keyed as the method pack writes them: `./diagram.yaml`, `./art.yaml`
+ * (when the pack has art) and `./samples/<name>.json`. Parse them with `diagramFilesFromText`, then `parseChartDiagram(files, { packId })`.
+ * `ATTRIBUTION.md` and a guide are not in it: the credits are in `summary`, and `summary.has_guide` says whether a guide pack serves the
+ * pack's terms (a guide pack is its own pack; the format has no guide pointer). `hash` is the pack checksum (`packChecksum`, the form
+ * of `ChartRef.pack.hash`), so the page can show which pack drew the picture.
+ */
+export const DiagramPackFiles = z
+  .strictObject({
+    summary: DiagramPackSummary,
+    hash: BundleHash,
+    files: z.record(z.string().max(200), z.string().max(DIAGRAM_FILES_LIMITS.bytesPerFile)),
+  })
+  .refine((v) => Object.keys(v.files).length <= DIAGRAM_FILES_LIMITS.files, {
+    message: `A diagram pack has at most ${DIAGRAM_FILES_LIMITS.files} files`,
+    path: ['files'],
+  });
+export type DiagramPackFiles = z.infer<typeof DiagramPackFiles>;
+
+// ---- the refusals -------------------------------------------------------------------------------------------------------------------
+
+/** Why a diagram pack cannot draw a picture asked for: `DIAGRAM_PACK_UNKNOWN`'s `detail`, and nothing else. */
+export const DIAGRAM_PACK_REASONS = [
+  'not_installed',
+  'disabled',
+  'invalid',
+  'incompatible',
+] as const;
+export type DiagramPackReason = (typeof DIAGRAM_PACK_REASONS)[number];
+
+/** The 422 for a pack kind whose pack cannot draw it. Never a fallback to another picture. The one finding points at `/body/chart`. */
+export function diagramPackUnknown(reason: DiagramPackReason): AppError {
+  const errors: ProblemDetail[] = [
+    { code: 'DIAGRAM_PACK_UNKNOWN', detail: reason, pointer: '/body/chart' },
+  ];
+  return new AppError('DIAGRAM_PACK_UNKNOWN', { detail: reason, errors });
+}
+
+/** The reason of a `DIAGRAM_PACK_UNKNOWN` problem (the web reads it), or null for any other error or an unknown word. */
+export function diagramPackReason(error: {
+  code: string;
+  detail?: string | undefined;
+}): DiagramPackReason | null {
+  return error.code === 'DIAGRAM_PACK_UNKNOWN' &&
+    (DIAGRAM_PACK_REASONS as readonly (string | undefined)[]).includes(error.detail)
+    ? (error.detail as DiagramPackReason)
+    : null;
+}

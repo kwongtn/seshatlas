@@ -25,6 +25,7 @@ it('the admin routes are the ones the instance owns', () => {
     'GET /api/people/invites',
     'PATCH /api/people/:id',
     'POST /api/backups/run',
+    'POST /api/chart-diagrams/validate',
     'POST /api/glyph-sets',
     'POST /api/glyph-sets/validate',
     'POST /api/mirror/export',

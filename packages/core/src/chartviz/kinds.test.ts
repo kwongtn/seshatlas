@@ -69,7 +69,9 @@ describe('the six old picture kinds and the closed lists derived from them', () 
     expect(first(Object.keys(CHART_TERMS))).toEqual([...OLD_KINDS]);
   });
 
-  it('the export request names the six kinds (a provider id and a pack kind are refused)', () => {
+  // Flipped with the phase 3 widening (ADR-0134 item 1, owner-approved 2026-11-30): the six kinds are unchanged, and a valid pack kind id is
+  // now accepted too (was refused). Everything else is still refused.
+  it('the export request names the six kinds or a valid pack kind id (a provider id and any other word are refused)', () => {
     const body = (chart: string) =>
       ChartExportBody.safeParse({
         chart,
@@ -79,7 +81,18 @@ describe('the six old picture kinds and the closed lists derived from them', () 
         as_of: '2026-06-15',
       });
     for (const kind of OLD_KINDS) expect(body(kind).success, kind).toBe(true);
-    for (const wrong of ['vedic', 'western-astrology', 'bazi', 'pack:kwongtn/demo/ring', ''])
+    for (const ok of ['pack:kwongtn/demo/ring', 'pack:demo/ring', 'pack:a1/x-1'])
+      expect(body(ok).success, ok).toBe(true);
+    for (const wrong of [
+      'vedic',
+      'western-astrology',
+      'bazi',
+      '',
+      'pack:Demo/ring',
+      'pack:demo',
+      'pack:demo/ring/',
+      `pack:${'a'.repeat(40)}/${'b'.repeat(19)}`, // 65 characters
+    ])
       expect(body(wrong).success, wrong).toBe(false);
   });
 
@@ -297,17 +310,19 @@ describe('a pack kind id', () => {
       expect(isPackKind(`pack:${id}/ring`), id).toBe(PackId.safeParse(id).success);
   });
 
-  it('is not a built-in kind, and the request still names built-in kinds only', () => {
+  it('is not a built-in kind, and the request names a built-in kind or a pack kind (flipped, ADR-0134 item 1)', () => {
     expect(isPackKind('western')).toBe(false);
-    expect(
+    const body = (chart: string) =>
       ChartExportBody.safeParse({
-        chart: 'pack:kwongtn/demo/ring',
+        chart,
         format: 'svg',
         theme: 'light',
         header: 'minimal',
         as_of: '2026-06-15',
-      }).success,
-    ).toBe(false);
+      }).success;
+    expect(body('pack:kwongtn/demo/ring')).toBe(true);
+    expect(body('western')).toBe(true);
+    expect(body('pack:demo')).toBe(false);
   });
 });
 

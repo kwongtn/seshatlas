@@ -10,6 +10,7 @@ export {
   readCredits,
 } from './credits.js';
 export { evalExpr, nameText, readPointer, textProblem } from './expr.js';
+export { diagramFilesFromText } from './files.js';
 export {
   chartDiagramProblems,
   type ParseOptions,

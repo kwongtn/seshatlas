@@ -7,11 +7,11 @@ import {
   type ChartStyle,
   type ChartStyleParts,
   DEFAULT_CHART_STYLE,
-  isPackKind,
   type Kind,
-  kindRow,
+  type PackKindResolver,
   parseChartStyle,
   resolveChartStyle,
+  resolveKind,
 } from '@seshatlas/core/chartviz';
 import type { AppContext } from '../context.js';
 import { type Installed, refOf } from '../packs/registry.js';
@@ -21,14 +21,13 @@ export type StyleFamily = (typeof STYLE_FAMILIES)[number];
 /** The built-in pack that is the look pictures have always had; what a missing choice falls back to. */
 export const DEFAULT_STYLE_ID = 'chart-style-default';
 /**
- * The style family that colours a picture (its registry row, `chartviz/kinds.ts`). A pack kind has no row yet: null (the plugin
- * build answers with the family the pack names, one of `STYLE_FAMILIES`).
+ * The style family that colours a picture (its registry row, `chartviz/kinds.ts`). A pack kind has a row only through `packs`, the
+ * resolver of the installed diagram packs (its `family`, one of `STYLE_FAMILIES`); without one it is null.
  */
 export function familyOf(kind: ChartExportKind): StyleFamily;
-export function familyOf(kind: Kind): StyleFamily | null;
-export function familyOf(kind: Kind): StyleFamily | null {
-  if (isPackKind(kind)) return null;
-  return kindRow(kind)?.family ?? null;
+export function familyOf(kind: Kind, packs?: PackKindResolver): StyleFamily | null;
+export function familyOf(kind: Kind, packs?: PackKindResolver): StyleFamily | null {
+  return resolveKind(kind, packs)?.family ?? null;
 }
 
 export type StyleFallback = { reason: 'not_installed' | 'disabled' | 'invalid'; wanted: string };

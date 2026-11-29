@@ -354,6 +354,12 @@ export const PackImportBody = z.strictObject({
   file: z.file().min(1),
   /** Answer to PACK_CONFLICT: replace the installed pack, or install this one under a suffixed id. */
   on_conflict: z.enum(['replace', 'rename']).optional(),
+  /**
+   * A `chart-diagram` pack only (CP phase 3): the importer acknowledges that they have the right to use and store it, the sentence
+   * `DIAGRAM_RESPONSIBILITY_KEY` names, as `GlyphInstallBody.ack` does. The server requires it for that kind of zip and ignores it
+   * for any other.
+   */
+  ack: z.literal('true').optional(),
 });
 
 export const PackImportResult = z.object({

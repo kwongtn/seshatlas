@@ -42,6 +42,7 @@ import {
   PersonalTemplateInput,
 } from '../prompts/personal.js';
 import { accountRoutes } from './routes-account.js';
+import { diagramRoutes } from './routes-diagrams.js';
 import { glyphRoutes } from './routes-glyphs.js';
 import { instanceRoutes } from './routes-instance.js';
 import { mcpRoutes } from './routes-mcp.js';
@@ -351,7 +352,8 @@ export const routes = {
     response: GuideBackgroundView,
   },
   'POST /api/packs/import': {
-    summary: 'Upload a pack zip: validate, then install atomically.',
+    summary:
+      "Upload a pack zip: validate, then install atomically. A zip that is a `chart-diagram` pack also needs `ack=true`, the acknowledgement that the importer has the right to use and store it (422 `DIAGRAM_ACK_REQUIRED` without it); the audit event holds the pack id, version, checksum, the credits' licences and uses and `acknowledged: true`.",
     ...write,
     access: 'admin',
     body: PackImportBody,
@@ -360,6 +362,7 @@ export const routes = {
     status: 201,
     errors: [
       'ADMIN_ONLY',
+      'DIAGRAM_ACK_REQUIRED',
       'PACK_INVALID',
       'PACK_CONFLICT',
       'PACK_ALREADY_INSTALLED',
@@ -910,13 +913,13 @@ export const routes = {
   },
   'POST /api/entities/:id/charts/export': {
     summary:
-      'One chart as a static SVG or PNG file (ADR-0071, ADR-0074). Same consent, chart and place gates as every chart egress, in that order; a header that would reveal what the gates withhold is refused, never downgraded. Text is outlined by default (`text_mode`), so a file needs no fonts; a PNG is always drawn from the outlined SVG (`png_size`, `background`). Answers image/svg+xml or image/png as an attachment; writes an ExportRecord (destination file, chart_ref) and an AuditEvent in one transaction, never the picture. `preview: true` answers the same bytes and writes nothing. Not a JSON route: the client reads the body as a Blob.',
+      "One chart as a static SVG or PNG file (ADR-0071, ADR-0074). Same consent, chart and place gates as every chart egress, in that order; a header that would reveal what the gates withhold is refused, never downgraded. Text is outlined by default (`text_mode`), so a file needs no fonts; a PNG is always drawn from the outlined SVG (`png_size`, `background`). Answers image/svg+xml or image/png as an attachment; writes an ExportRecord (destination file, chart_ref) and an AuditEvent in one transaction, never the picture. `preview: true` answers the same bytes and writes nothing. Not a JSON route: the client reads the body as a Blob. `chart` is a built-in kind or the kind of a diagram pack (`pack:<id>/<name>`, with the pack's own option words in `options.pack`); a pack that cannot draw it answers 422 `DIAGRAM_PACK_UNKNOWN` (`detail`: `not_installed`, `disabled`, `invalid` or `incompatible`) and never another picture.",
     ...write,
     params: ById,
     body: ChartExportBody,
     response: Binary,
     responseType: 'binary',
-    errors: ['CONSENT_REQUIRED'],
+    errors: ['CONSENT_REQUIRED', 'DIAGRAM_PACK_UNKNOWN'],
   },
 
   'GET /api/chart-styles/preview': {
@@ -1040,6 +1043,7 @@ export const routes = {
   ...peopleRoutes,
   ...accountRoutes,
   ...meRoutes,
+  ...diagramRoutes,
   ...glyphRoutes,
 } as const satisfies Record<RouteKeyPattern, RouteSpec>;
 

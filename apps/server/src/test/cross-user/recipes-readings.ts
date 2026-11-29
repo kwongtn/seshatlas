@@ -345,6 +345,26 @@ export const area: Area = {
       attack: () => ({ params: { set: 'mine', key: 'tzolkin-imix' } }),
       note: 'shared: one picture of an instance-wide glyph set; the seeded data directory holds none, so every account gets the same plain 404',
     },
+    // CP-3 T2: the installed diagram packs are instance-wide (a pack belongs to the data directory); the review of a zip is for an administrator
+    'GET /api/chart-diagrams': {
+      expect: 'no-canary',
+      control: 'none',
+      note: 'shared: the diagram packs of the data directory (instance-wide, no user row is read, installing adds nobody a choice), the response cannot carry the owner canaries',
+    },
+    'GET /api/chart-diagrams/:ref': {
+      expect: 'no-canary',
+      control: 'none',
+      status: 404,
+      attack: () => ({ params: { ref: 'mine' } }),
+      note: 'shared: the files of one installed diagram pack; the seeded data directory holds none, so every account gets the same plain 404',
+    },
+    'POST /api/chart-diagrams/validate': {
+      expect: 'refused:403',
+      code: 'ADMIN_ONLY',
+      control: 'none',
+      attack: () => ({ form: photoForm }),
+      note: 'admin: reviewing a diagram pack zip; a member is refused (403 ADMIN_ONLY) before the body is read, and no per-user data is reached',
+    },
     // CP-3 T1: the upload, its validate-only twin and the delete are instance routes: a member is refused before anything is read
     'POST /api/glyph-sets/validate': {
       expect: 'refused:403',
