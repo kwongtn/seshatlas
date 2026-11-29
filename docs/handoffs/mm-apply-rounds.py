@@ -18,11 +18,12 @@ PROP = ROOT / 'docs/handoffs/mm-spec-proposal.md'
 # (env MM_ROUNDS_PYTHON; a venv with `pyyaml` and `jsonschema` was used on 2026-11-24).
 WORK = pathlib.Path(os.environ.get('MM_ROUNDS_WORK', '/tmp/mm-rounds'))
 VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
-ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6', 'R-5a', 'R-5b', 'R-5d', 'R-7', 'R-3c', 'R-5c']
+ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3a4', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6', 'R-5a', 'R-5b', 'R-5d', 'R-7', 'R-3c', 'R-5c']
 # Rounds already applied to the real SPEC.md and README.md (env MM_ROUNDS_APPLIED, comma separated): skipped, not applied twice.
 # Every round up to R-4b (fixed stars E3b and E4b included, 2026-11-26) is applied to the real SPEC.md.
-# R-6, R-5a, R-4a2, R-4b2, R-7 and R-3c are applied too (2026-11-26; R-7 and R-3c with `schemas:sync`). Rounds R-5f, R-5b, R-5c, R-5d (drafted, if present) are NOT applied.
-APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3b,R-3b2,R-4a,R-4b,R-4a2,R-4b2,R-6,R-5a,R-5b,R-5d,R-7,R-3c,R-5c').split(',') if x]
+# R-6, R-5a, R-4a2, R-4b2, R-7 and R-3c are applied too (2026-11-26; R-7 and R-3c with `schemas:sync`), and so are R-5b, R-5d and R-5c (2026-11-26).
+# R-3a4 (the Dreamspell count, 12.9 and 12.8) is applied (2026-11-29). An edit may hold more than one replacement: `Old`/`New`, then `Old 2`/`New 2` and so on.
+APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3a4,R-3b,R-3b2,R-4a,R-4b,R-4a2,R-4b2,R-6,R-5a,R-5b,R-5d,R-7,R-3c,R-5c').split(',') if x]
 
 # (round, edit) -> (file, kind, anchor line prefix). kind: replace | insert (one or more lines) | section (blank line, then lines)
 SPEC = {
@@ -40,6 +41,10 @@ SPEC = {
     ('R-3b', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Mesoamerican (§12.9).**'),
     ('R-3a3', 'E3a'): ('SPEC.md', 'replace', None),
     ('R-3a3', 'E3b'): ('SPEC.md', 'insert', '- Renderer: Markdown with one section for each payload key from `long_count` to `aztec`'),
+    ('R-3a4', 'E3a'): ('SPEC.md', 'replace', None),
+    ('R-3a4', 'E3b'): ('SPEC.md', 'replace', None),
+    ('R-3a4', 'E3c'): ('SPEC.md', 'replace', None),
+    ('R-3a4', 'E4'): ('SPEC.md', 'replace', None),
     ('R-3b2', 'E3'): ('SPEC.md', 'replace', None),
     ('R-4a', 'E3'): ('SPEC.md', 'section', '- **Hebrew fixtures.**'),
     ('R-4a', 'E4'): ('SPEC.md', 'insert', '- **MM chart-data packs: Hebrew (§12.10).**'),
@@ -96,9 +101,9 @@ def parse(text):
             lines = ebody.split('\n')
             label, blocks, k = None, {}, 0
             while k < len(lines):
-                m = re.match(r'^\*\*(Old|New|Insert)', lines[k])
+                m = re.match(r'^\*\*(Old|New|Insert)(?: (\d))?', lines[k])
                 if m:
-                    label = m.group(1)
+                    label = m.group(1) + (m.group(2) or '')
                 if lines[k] == '````text':
                     k += 1
                     buf = []
@@ -112,6 +117,13 @@ def parse(text):
             edits[eid] = {'where': where, 'blocks': blocks}
         rounds[rnd] = edits
     return rounds
+
+
+def pairs(b, rnd, eid):
+    """The (old, new) replacements of an edit: `Old`/`New`, then `Old 2`/`New 2` and so on."""
+    olds = sorted(k for k in b if k.startswith('Old'))
+    assert olds and set(b) == set(olds) | {'New' + k[3:] for k in olds}, (rnd, eid, set(b))
+    return [(b[k], b['New' + k[3:]]) for k in olds]
 
 
 def main(upto):
@@ -137,9 +149,9 @@ def main(upto):
             f, kind, anchor = SPEC[(rnd, eid)]
             s, b = texts[f], edit['blocks']
             if kind == 'replace':
-                assert set(b) == {'Old', 'New'}, (rnd, eid, set(b))
-                assert s.count(b['Old']) == 1, f'{rnd} {eid}: old occurs {s.count(b["Old"])} times'
-                s = s.replace(b['Old'], b['New'])
+                for old, new in pairs(b, rnd, eid):
+                    assert s.count(old) == 1, f'{rnd} {eid}: old occurs {s.count(old)} times'
+                    s = s.replace(old, new)
             else:
                 assert set(b) == {'Insert'}, (rnd, eid, set(b))
                 assert anchor in edit['where'], f'{rnd} {eid}: anchor not named in its Where text'
@@ -159,8 +171,9 @@ def main(upto):
         b, s = rounds[rnd][eid]['blocks'], texts[f]
         if kind == 'replace':
             # a later replace edit that starts from this edit's New text (R-3c's E2 rewrites the line that R-7's E2 wrote) overwrites it on purpose
-            later = any(k2 == 'replace' and f2 == f and b['New'] in rounds[r2][e2]['blocks']['Old'] for r2, e2, f2, k2, _ in applied[pos + 1 :])
-            assert s.count(b['New']) == 1 or (later and s.count(b['New']) == 0), (rnd, eid, 'new text count', s.count(b['New']))
+            for old, new in pairs(b, rnd, eid):
+                later = any(new in o2 for r2, e2, f2, k2, _ in applied[pos + 1 :] if k2 == 'replace' and f2 == f for o2, _n2 in pairs(rounds[r2][e2]['blocks'], r2, e2))
+                assert s.count(new) == 1 or (later and s.count(new) == 0), (rnd, eid, 'new text count', s.count(new))
         else:
             n = sum(1 for l in s.split('\n') if l.startswith(anchor))
             assert n == 1, (rnd, eid, 'anchor count in final copy', n)

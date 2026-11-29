@@ -34,6 +34,7 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | R-5b, R-5c, R-5d, R-5f | E3 (one amendment of 12.13 and, for `kp`, a section of its own, per sub-slice that adds options), E4, E2 only if `requires` needs a value | after their evidence steps | MM.5b to MM.5d, MM.5f |
 | **R-3c** | E2 (`requires` gains `'spelling'`), E3a and E3b (sections 12.15 for `numerology` and 12.16 for `gematria`), E4a and E4b (their pack files and schools in 12.8), **E5a (the `spellings` row of the 5.9 entity table), E5b (Appendix A.10 `spellings`)**, **E6a, E6b, E6c (the 10.5 name-derived rule)**; new codes `SPELLING_REQUIRED` and `SPELLING_UNSUPPORTED` (provider) and, at save, `SPELLING_INVALID` | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`), with `corepack pnpm schemas:sync` in the same step; the personal year, month and day are entered in a browser panel | MM.3c |
 | **R-7** | E2 (`requires` gains `'property'`), E3 (a section 12.14 for `feng-shui`), E4 (its pack files and schools in 12.8), **E5a (the `property` row of the 5.9 entity table), E5b (Appendix A.10 `property`)**; new codes `FACING_REQUIRED` and `PERIOD_REQUIRED` (provider) and, at save, `FACING_INVALID`, `PERIOD_INVALID` and `PROPERTY_NOT_ALLOWED` | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`), with `corepack pnpm schemas:sync` in the same step; the target date of the annual stars is a Settings field `charts.feng_shui.target` | MM.7 |
+| **R-3a4** | E3a (12.9 payload: `labels` no longer last, the new last key `dreamspell`), E3b (12.9 renderer: a ninth section and prompt variable headed with the owner's label; the egress sentence), E3c (12.9 fixtures), E4 (the 12.8 Mesoamerican bullet: the optional `dreamspell.yaml`, the `draft` Guide table, the schools `occult-same-tone` and `traditional-names`); no E2, no new code, no schema; the payload reasons `leap_day` and `not_in_pack` | **applied 2026-11-29** on the owner's authorisation by name ("Authorise R-3a4, named Dreamspell"; `spec-edit-log.md`) | the Dreamspell cross of the diagrams plan (`mm-diagrams-status.md`, build slice D-2) |
 
 A later round is drafted by appending a section "Round R-x" to this file, in this same format (where, old, new, validated on a copy),
 and is applied only after the owner authorises it. Rounds R-3c and R-7 change Appendix A.10, so until they are applied the build
@@ -1629,3 +1630,143 @@ On 2026-11-26, `docs/handoffs/mm-apply-rounds.py R-5b` applied E3 and E4 of this
 R-5b anchors on lines that R-5a created in 12.13 and 12.8 (R-5a is applied). After the owner answers question 1 of `mm-5b-status.md`, the owner can paste:
 
 "Round R-5b of docs/handoffs/mm-spec-proposal.md: E3, E4, applied exactly as drafted."
+
+## Round R-3a4
+
+Status: proposal for the owner, drafted 2026-11-29 from `docs/handoffs/mm-diagrams-status.md` sections 5.2 to 5.6 (the diagrams evidence step) and the owner's answers at the top of that file. **The owner authorised this round by name on 2026-11-29, in chat: "Authorise R-3a4, named Dreamspell"**, to the question "Authorise Round R-3a4 of the diagrams status 5.6: E3a, E3b, E3c, E4 to be drafted into mm-spec-proposal.md and applied". An amendment of the applied round R-3a (12.9) and of its pack bullet (12.8), in the sequence R-3a2, R-3a3.
+**It adds the Dreamspell count to the Mesoamerican payload**, so that the "oracle of birth" cross (the modern count of 1990, drawn beside the traditional birth-day page) has a kin to draw. SPEC.md, README.md and `schemas/` were untouched until the owner's authorisation was given; the edits are applied by `docs/handoffs/mm-apply-rounds.py` from the text below, as every earlier round was.
+**The owner has authorised the edits E3a to E4 of status 5.6; the tightenings listed under "What this draft changes from status 5.6" were made by the writer under the orchestrator's brief, which allowed them, and the owner has not yet read them (some go beyond a tightening: the two school names, the content of `labels`, `not_in_pack`, the loader refusals and the section heading). The owner can strike any of them.**
+**Apply it after R-3a, R-3a2 and R-3a3** (all applied): the old strings below are the text of 12.9 and 12.8 as those rounds left them. No other round is needed.
+
+| Edit | Where | What |
+|---|---|---|
+| E3a | SPEC 12.9, the "Payload" bullet | `labels` stops being last; the new last key `dreamspell`: the formula, the typed states, the four related kins, the schools |
+| E3b | SPEC 12.9, the "Renderer" and "Egress" bullets | one more Markdown section and prompt variable (nine, not eight), headed with the owner's label; the egress sentence |
+| E3c | SPEC 12.9, the "Mesoamerican fixtures" bullet | the Dreamspell fixtures and what each rests on |
+| E4 | SPEC 12.8, the Mesoamerican pack bullet | the optional file `dreamspell.yaml`, the two new schools, the `draft` mark |
+| E2 | SPEC 12.1 | None: `requires: ['birth']` already exists |
+| E5 | SPEC 5.9 and Appendix A.10 | None: nothing is stored on the entity |
+
+**New codes: none.** One payload reason is new to this provider, `leap_day`, and one is shared with R-5b and R-5d, `not_in_pack`. **Schema: none.** Appendix A (`schemas/*.json`) describes the packs' manifest (`method.v1.json`, whose `data` is a plain list of file names) and the entity, the bundle and the guides, and **not** the Mesoamerican payload or the data files of a pack (those are checked by code, `seshatlas/mesoamerican-schools/v1` and the like); `grep` of `schemas/` for `mesoamerican` finds nothing. So no `schemas:sync` is needed, and `node scripts/extract-schemas.mjs --check` is run before and after as the check.
+
+### The owner's answers that fix this text
+
+Given in chat on 2026-11-29 (status file, the table at its top); the text is drafted on them.
+
+| Answer | Where it is in the text |
+|---|---|
+| The cross is the true Dreamspell count, named Dreamspell, labelled "Dreamspell count (modern, 1990), not the traditional count" | E3a (what the key is), E3b (the section heading) |
+| 29 February has no kin (a typed state) | E3a |
+| The Guide table ships marked `draft` with its sources | E4 |
+| The Occult flips the tone (kin sum 261) by default; `occult-same-tone` is a second school | E3a |
+| The Analog is the seal sum 19; plain position words by default, the five traditional names as a school; every school names a Dreamspell row | E3a (the schools), E4 (the rows) |
+| One picture with two panels | none: a web matter, no SPEC text |
+
+### What this draft changes from status 5.6 (strikable; each is a tightening the arithmetic or the existing SPEC text demanded)
+
+1. **E3a, one old string.** 5.6 gave two old strings in the one bullet (`and last labels (the names, by pack key,` and the end of the bullet). The second ends with a clause that occurs in seven bullets of section 12, so a replacement of it would not be unique. This draft replaces the one clause that is unique, from `and last labels` to its closing bracket.
+2. **E3a, `seal` is a pack key, the formula gives a number.** 5.6 called `seal` both "a pack key" and the value of a formula that gives 1 to 20. The text now says that `seal` is the pack key of the seal with that number in the pack's list; `tone` stays the number.
+3. **E3a, negative D.** A date before 26 July 1987 gives a negative D. The text says so and that a remainder is never negative (a JavaScript `%` is; the build uses the `mod` helper of `mesoamerican-calendar.ts`). Checked: the formula holds for every date from 1582-10-15 to 2400-12-31 (`spec-edit-log.md`).
+4. **E3a, the typed states.** 5.6 defined only `kin: null` and `reason: leap_day`. Now `seal`, `tone` and `positions` are `null` too on a 29 February, and a school that names no Dreamspell row (every school of a user pack made before this round) gives the same shape with `reason: not_in_pack`, R-5b's and R-5d's reason; a pack without the file has no row to name, and a school that names a row the pack lacks stays `CHART_DATA_INVALID`, as the existing text of 12.8 says.
+5. **E3a, the schools and the labels.** 5.6 left the owner's answers "every school names a Dreamspell row", `occult-same-tone` and the traditional names out of the text, and the Schools bullet directly above would read as complete with five schools. The text names the two new schools, says the five name `default`, and says that there is no option for a Dreamspell convention. `labels` carries the seal and tone names and, under a school that shows them, the five traditional position names, so that a stored payload renders without the pack (R-3a2's reason).
+6. **E3b, the label.** The owner's label is the heading of the Markdown section, so a copy of it cannot be read as the Tzolk'in position.
+7. **E3b, egress.** 5.6 said the kin "gives back the exact date within a 52-year cycle". That is false: one kin falls on 73 dates in 52 years (it repeats every 260 counted days). The sentence now says what holds: `dreamspell` is computed from the exact civil date, so it is birth data and passes the same chart gate.
+8. **E3c, "repeats after 18,980 days".** True only for counted days (29 February left out); in civil days 52 years are 18,993 or 18,992. The text says what was verified: the same calendar date 52 years later has the same kin, because 52 x 365 = 18,980 = 73 x 260. 26 July 1987 is named as the anchor (an input of the formula, not a test of it), 2012-12-21 as printed by secondary sources, and "computed, not published" is kept for the four related kins and every other date.
+9. **E4, the file.** The file is listed, as the other pack bullets do. The anchor is **not** listed as a pack row: E3a states the anchor and the formula, and a second place could disagree with the first. The `draft` mark of the Guide table and the two new schools are stated. **No statement about the pack's version or hash**: see the note below.
+10. **Not edited:** the "Output" bullet of 12.9 still lists the eight calendar facts and does not name the Dreamspell count; it is not wrong, only shorter than the payload, and none of the four authorised edits reaches it.
+
+**Note for the build (not SPEC text):** 5.6 said the pack keeps its version and its hash. A Dreamspell row in every school, and two new schools, edit `schools.yaml`, which is one of the four hashed files, so every stored payload's `pack.hash` moves and R-5b's reading of the same move was a contract 2.3 stop. The SPEC text above is silent on version and hash on purpose; the build slice records the choice in its ADR (put the schools in `dreamspell.yaml`, or accept the new hash).
+
+### E3a. SPEC 12.9: the payload
+
+**Where:** 12.9, the bullet "Payload (keys in this order; names are pack keys, ...", its last clause.
+
+**Old:**
+
+````text
+and last `labels` (the names, by pack key, of the signs, the Haab period and the lord that the payload uses, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning).
+````
+
+**New:**
+
+````text
+then `labels` (the names, by pack key, of the signs, the Haab period and the lord that the payload uses, from the pack, so that a stored payload renders in every locale without the pack; a label is a name and never a meaning), and last `dreamspell` (`count`, `kin`, `seal`, `tone`, `positions`, `conventions` and, when there is no kin, `reason`): the Dreamspell count of the civil date, a modern count (1990) that is not the Tzolk'in position above and does not depend on `correlation`. With D the number of Gregorian days from 26 July 1987 to the date, negative before it, leaving out every 29 February between the two, `kin` (1 to 260) is ((D + 33) mod 260) + 1, so that 26 July 1987, the anchor of the count, is kin 34; `tone` (1 to 13) is ((kin - 1) mod 13) + 1; and `seal` is the pack key of the seal whose number in the pack's list is ((kin - 1) mod 20) + 1. A remainder is never negative, so the formulas also hold before 1987. `count` is `dreamspell`. A 29 February has no kin and never takes a neighbour's: `kin`, `seal`, `tone` and `positions` are `null`, and `reason` is `leap_day`. `positions` holds four more kins by the rules of the pack, `guide`, `analog`, `antipode` and `occult`, each `{ kin, seal, tone }` with `seal` a pack key as above; `conventions` records the pack's rows used. Where the school names no Dreamspell row, `kin`, `seal`, `tone`, `positions` and `conventions` are `null`, `reason` is `not_in_pack` and nothing is computed. The names of the seals and tones that the payload uses, and the five traditional names of the positions under a school that shows them, are in `labels`. Every school of the built-in pack names one Dreamspell row, and there is no option for a Dreamspell convention: the school chooses it. The five schools above name the Dreamspell row `default`, in which the Occult is the kin that adds to 261 with the birth kin (its tone is 14 minus the birth tone); the pack adds `occult-same-tone`, in which the Occult keeps that seal and takes the birth kin's own tone, and `traditional-names`, in which the positions are called by their traditional names and not by plain words, each otherwise as `default`. Names only: nothing says what a position, a seal or a tone means (P2).
+````
+
+### E3b. SPEC 12.9: the renderer and the egress
+
+**Where:** 12.9, two bullets: the bullet "Renderer: Markdown with one section for each payload key ..." (part 1) and, two bullets below it, directly after the "Glyphs" bullet, the bullet "Egress (§10.5): the Long Count, ..." (part 2). The two old strings are in different bullets, so the edit has two old and new blocks, `Old` and `New`, then `Old 2` and `New 2`.
+
+Part 1, the renderer.
+
+**Old:**
+
+````text
+Markdown with one section for each payload key from `long_count` to `aztec`, ending with the 12.1 footer, `Computed by mesoamerican v1. This is a calculation, not an interpretation.` The sections are also prompt variables, `{{mesoamerican.<key>}}` for each of those eight keys,
+````
+
+**New:**
+
+````text
+Markdown with one section for each payload key from `long_count` to `aztec` and one for `dreamspell` after them, headed `Dreamspell count (modern, 1990), not the traditional count` (in the language of the render), ending with the 12.1 footer, `Computed by mesoamerican v1. This is a calculation, not an interpretation.` The sections are also prompt variables, `{{mesoamerican.<key>}}` for each of those nine keys,
+````
+
+Part 2, the egress.
+
+**Old 2:**
+
+````text
+No part depends on the birth place, since none is read, so the place gate has nothing to withhold here.
+````
+
+**New 2:**
+
+````text
+No part depends on the birth place, since none is read, so the place gate has nothing to withhold here. `dreamspell` is computed from the exact civil date of birth, so it is birth data too and passes the same chart gate, a state without a kin included.
+````
+
+### E3c. SPEC 12.9: the Dreamspell fixtures
+
+**Where:** 12.9, the last bullet, "Mesoamerican fixtures", its last sentence.
+
+**Old:**
+
+````text
+Every other civil-date fixture is computed on two independent paths and is not a published value; the test says so.
+````
+
+**New:**
+
+````text
+Every other civil-date fixture is computed on two independent paths and is not a published value; the test says so. Dreamspell fixtures: 26 July 1987 is kin 34, which is the anchor of the count and so an input of its formula and not a test of it; 2012-12-21 is kin 207, as secondary sources print it (no primary text of the count was found); and the same calendar date 52 years later has the same kin, because a 29 February is not counted and 52 x 365 = 18,980 = 73 x 260, so 26 July 2039 is kin 34 again. Every other kin, and the four related kins of any date, are computed on two independent paths and are not published values; the test says so.
+````
+
+### E4. SPEC 12.8: the pack file
+
+**Where:** 12.8, the bullet "MM chart-data packs: Mesoamerican (§12.9).", its last sentence.
+
+**Old:**
+
+````text
+An Aztec alignment row stores its anchor as a day number, so the code needs no Julian-calendar arithmetic.
+````
+
+**New:**
+
+````text
+An Aztec alignment row stores its anchor as a day number, so the code needs no Julian-calendar arithmetic. The pack also holds one optional file, `dreamspell.yaml` (§12.9): the twenty seals and the thirteen tones in order, each with its name, and, as rows that a school names, the Guide table (the move of the seal for each tone), the rules of the Analog, the Antipode and the Occult, and the traditional names of the five positions. Every table and row has a `source` note; the Guide table is marked `draft` and its note says what it rests on; the file holds names and numbers only, no meaning of a seal, a tone or a position. A school may name one Dreamspell row besides the six references above, and every school of the built-in pack does; the schools gain `occult-same-tone` and `traditional-names` (§12.9). A school that names none gives `not_in_pack` in the payload; a pack without the file has no row to name, and a school that names a row the pack lacks is refused as above. The loader refuses a seal list that is not twenty long, a tone list that is not thirteen long and a Guide table that lacks one of the thirteen tones (`CHART_DATA_INVALID`).
+````
+
+### Validated on a copy
+
+On 2026-11-29, `docs/handoffs/mm-apply-rounds.py R-3a4` applied E3a, E3b, E3c and E4 of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (`MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in the script's header; `MM_ROUNDS_APPLIED` listing every earlier round, since all are applied; the script gained `'R-3a4'` after `'R-3a3'` in `ORDER` and the four edits in `SPEC`). The edits are parsed out of this file, so what was checked is what the owner reads. The originals were not touched by the copy.
+- Each old string occurs exactly once in the SPEC.md of that moment (the script asserts it; E3b has two old strings, in two bullets), and each new string occurs once in the finished copy.
+- Diff against SPEC.md: 5 lines changed in place (the 12.8 Mesoamerican bullet, the 12.9 Payload, Renderer, Egress and Fixtures bullets), none added or removed (4370 lines before and after). README.md and `schemas/` are unchanged (no Appendix A text is touched).
+- **The script gained numbered replacement pairs** (`Old 2` and `New 2`) because E3b changes two bullets that the "Glyphs" bullet separates. Single-pair edits behave as before: the old and the new parser give identical results on the previous proposal file (17 rounds), and the new one reads this round as four edits (E3b with two pairs). A clean run reads every round of this file, so the earlier rounds still parse.
+- `python -I validate_spec_blocks.py`: the untouched copy, the cumulative copy and the real SPEC.md after the application all exit 0 with `problems: 0` and the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown). The English P2 word list of the script: 0 hits in the text of this round. `node scripts/extract-schemas.mjs --check`: 13 schemas, clean before and after.
+- Run again after the application, with `R-3a4` in the script's default `APPLIED` list, the script finds nothing to apply (0 lines differ).
+- The arithmetic of E3a and E3c was recomputed before the text was drafted (a throw-away script, not in the repository, against the repository's own `mesoamerican-calendar.ts`); the values checked and the values that rest on one source are listed in `spec-edit-log.md`.
+
+### Authorisation
+
+The owner authorised the round by name on 2026-11-29, in chat: "Authorise R-3a4, named Dreamspell", to the question "Authorise Round R-3a4 of the diagrams status 5.6: E3a, E3b, E3c, E4 to be drafted into mm-spec-proposal.md and applied". The words that name it for the log: "Round R-3a4 of docs/handoffs/mm-spec-proposal.md: E3a, E3b, E3c, E4, applied exactly as drafted." **Applied 2026-11-29** with the script's copy, no retyping (`spec-edit-log.md`).
