@@ -3,7 +3,8 @@
 // conventions only: the cycle rules are code (`mesoamerican-calendar.ts`). Same hostile-input rules as ziwei and
 // bazi. Unlike them a pack here is not partial: there is no library to keep, so every table and a school are needed.
 // The one optional file is `dreamspell.yaml` (SPEC 12.8, round R-3a4): the seals, the tones and the rules of the Dreamspell count's
-// four related kins; absent means no `dreamspell` property here. Its hash is its own and is outside `hash` (HASH-DECISION).
+// four related kins; absent means no `dreamspell` property here. The file is part of `hash` when it is there (ADR-0133), so `hash`
+// identifies all the data and a pack without it keeps the hash it always had.
 import {
   type ChartDataIssues,
   contentHash,
@@ -117,7 +118,7 @@ export interface DreamspellRow extends RowBase {
   names?: string;
 }
 export interface DreamspellData {
-  /** The hash of this file alone (it is not in `MesoamericanChartData.hash`; it belongs in the cache key). */
+  /** The hash of this file alone (the file is also in `MesoamericanChartData.hash`). */
   hash: string;
   seals: DreamspellList;
   tones: DreamspellList;
@@ -578,8 +579,10 @@ export function parseMesoamericanData(
   if (s && (schools.length === 0 || default_school === null) && o.problems.length === 0)
     o.problem(s.file, 'The pack defines no school.');
   if (o.problems.length > 0) return { data: null, problems: o.problems, warnings: o.warnings };
-  // `dreamspell.yaml` stays out of the hash (HASH-DECISION): its own hash is `dreamspell.hash`.
-  const docs = Object.fromEntries(FILES.flatMap((k) => (f[k] ? [[k, f[k].doc]] : [])));
+  // `dreamspell.yaml` is in the hash when it is there (ADR-0133): a pack without it hashes as before.
+  const docs = Object.fromEntries(
+    [...FILES, DREAMSPELL_FILE].flatMap((k) => (f[k] ? [[k, f[k].doc]] : [])),
+  );
   return {
     data: {
       kind: 'mesoamerican',

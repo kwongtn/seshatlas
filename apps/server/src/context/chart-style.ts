@@ -7,6 +7,9 @@ import {
   type ChartStyle,
   type ChartStyleParts,
   DEFAULT_CHART_STYLE,
+  isPackKind,
+  type Kind,
+  kindRow,
   parseChartStyle,
   resolveChartStyle,
 } from '@seshatlas/core/chartviz';
@@ -17,14 +20,16 @@ export const STYLE_FAMILIES = ['western', 'ziwei', 'bazi', 'vedic'] as const;
 export type StyleFamily = (typeof STYLE_FAMILIES)[number];
 /** The built-in pack that is the look pictures have always had; what a missing choice falls back to. */
 export const DEFAULT_STYLE_ID = 'chart-style-default';
-export const FAMILY_OF: Readonly<Record<ChartExportKind, StyleFamily>> = {
-  western: 'western',
-  ziwei: 'ziwei',
-  'bazi-pillars': 'bazi',
-  'bazi-sky': 'bazi',
-  'vedic-north': 'vedic',
-  'vedic-south': 'vedic',
-};
+/**
+ * The style family that colours a picture (its registry row, `chartviz/kinds.ts`). A pack kind has no row yet: null (the plugin
+ * build answers with the family the pack names, one of `STYLE_FAMILIES`).
+ */
+export function familyOf(kind: ChartExportKind): StyleFamily;
+export function familyOf(kind: Kind): StyleFamily | null;
+export function familyOf(kind: Kind): StyleFamily | null {
+  if (isPackKind(kind)) return null;
+  return kindRow(kind)?.family ?? null;
+}
 
 export type StyleFallback = { reason: 'not_installed' | 'disabled' | 'invalid'; wanted: string };
 

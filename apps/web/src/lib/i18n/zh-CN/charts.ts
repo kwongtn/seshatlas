@@ -909,6 +909,9 @@ export default {
     '{format, select, svg {已存为 SVG 文件} png {已存为 PNG 图片} other {已存为文件}}',
   'charts.export.record.what':
     '{chart}，{theme, select, light {浅色} dark {深色} print {打印} other {}}配色，{header, select, minimal {精简标题} label {带标签的标题} full {完整标题} other {标题}}，推算至 {date}',
+  // 保存过一张来自图示包的图，而这个安装里没有这个包（ADR-0132）：记录照常显示，只写包的编号。
+  'charts.export.record.packMissing':
+    '{pack}，未安装图示包，{theme, select, light {浅色} dark {深色} print {打印} other {}}配色，{header, select, minimal {精简标题} label {带标签的标题} full {完整标题} other {标题}}，推算至 {date}',
   'charts.export.footNote':
     '拿到这个文件的人都能读到它所呈现的出生日期与时间。它呈现的全部内容，都列在“这个文件会呈现什么”之下。',
   // SVG 还是 PNG，以及文字怎么画（M7.6b，ADR-0074）
@@ -969,6 +972,21 @@ export default {
   'charts.mm.kiche': '基切语',
   'charts.mm.glyphs': '日符图形：{name}。{licence}。{attribution}',
   'charts.mm.glyphsPlain': '日符图形：{name}。{licence}。',
+  // Dreamspell 计数（R-3a4，ADR-0133）：现代计数（1990 年），不是传统计数；只有名称和数字，位置用普通的字。
+  'charts.mm.dreamspell': 'Dreamspell 计数（现代，1990 年），不是传统计数',
+  'charts.mm.ds.position': '位置',
+  'charts.mm.ds.kin': 'KIN',
+  'charts.mm.ds.tone': '调性',
+  'charts.mm.ds.seal': '图腾',
+  'charts.mm.ds.centre': '中央',
+  'charts.mm.ds.top': '上',
+  'charts.mm.ds.right': '右',
+  'charts.mm.ds.left': '左',
+  'charts.mm.ds.bottom': '下',
+  'charts.mm.ds.leapDay': '2 月 29 日没有 Dreamspell KIN（该日不计入）。',
+  'charts.mm.ds.notInPack': '该流派未指定 Dreamspell 行，因此不作计算。',
+  'charts.mm.ds.row': '约定行：{row}',
+  'charts.mm.ds.draft': '指引表为草稿。',
 
   // 希伯来历日期（MM.3b，SPEC §12.10）：标题跟随排盘语言，月名和名的拼写是资料包自己的。
   'charts.he.date': '希伯来历日期',

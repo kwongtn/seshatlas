@@ -324,6 +324,8 @@ export default {
   'composer.varDesc.mesoamerican.lord_of_night': '夜之主的編號，G1 至 G9。',
   'composer.varDesc.mesoamerican.year_bearer': '年載日的卓爾金曆日。',
   'composer.varDesc.mesoamerican.aztec': '阿茲特克日，及其所在組和所用對位。',
+  'composer.varDesc.mesoamerican.dreamspell':
+    '出生日期的 Dreamspell 計數（現代，1990 年，不是傳統計數）：KIN 及其圖騰與調性，和另外四個相關的 KIN。',
   'composer.varDesc.mesoamerican.footer': '說明這張盤是計算結果、不是解讀的那一行。',
   'composer.varDesc.hebrew.date':
     '出生日期的希伯來曆日期（年、月、日、該年是否閏年），及一日從何時起算。',

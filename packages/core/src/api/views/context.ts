@@ -1,5 +1,6 @@
 // Context snapshots (SPEC §12.1–12.3): derived calendar and sky facts, never edited by hand (P3).
 import { z } from 'zod';
+import { BUILTIN_KINDS, type BuiltinKind, byKind } from '../../chartviz/kinds.js';
 import { ZIWEI_PERIODS } from '../../chartviz/ziwei.js';
 import { checkOffset, IanaTz, JsonObject, ruleIssue, Timestamp } from '../../domain/common.js';
 import { ExportRecord } from '../../domain/export.js';
@@ -322,16 +323,12 @@ export type EntityChartCopy = z.infer<typeof EntityChartCopy>;
 // A chart as a picture file (M7.5, ADR-0071). Everything in the body is a bounded choice: no free text, no style, no string that
 // lands in the file (the server owns every word). `png` is accepted by the schema so the answer can be a typed "not yet".
 
-/** The pictures an entity can export: the Western wheel, the 紫微 palaces, the 八字 pillars and sky ring, and the North and South Indian squares of the Vedic chart. */
-export const CHART_EXPORT_KINDS = [
-  'western',
-  'ziwei',
-  'bazi-pillars',
-  'bazi-sky',
-  'vedic-north',
-  'vedic-south',
-] as const;
-export type ChartExportKind = (typeof CHART_EXPORT_KINDS)[number];
+/**
+ * The pictures an entity can export: the rows of the registry (`chartviz/kinds.ts`), in row order. The request names built-in kinds
+ * only; a pack kind is refused with the unknown-kind problem until the plugin build (ADR-0132).
+ */
+export const CHART_EXPORT_KINDS: readonly BuiltinKind[] = BUILTIN_KINDS;
+export type ChartExportKind = BuiltinKind;
 
 const layerToggle = z.boolean().optional();
 export const ChartExportOptions = z.strictObject({
@@ -361,17 +358,10 @@ export const ChartExportOptions = z.strictObject({
   order: z.enum(['ltr', 'rtl']).optional(),
 });
 
-/** The options each picture has; an option for another picture is refused, so the header never claims one that was not used. */
-export const CHART_EXPORT_OPTION_KEYS: Readonly<
-  Record<ChartExportKind, readonly (keyof z.input<typeof ChartExportOptions>)[]>
-> = {
-  western: ['density', 'layers'],
-  ziwei: ['density', 'period', 'layout', 'gods', 'fly_from'],
-  'bazi-pillars': ['density', 'order'],
-  'bazi-sky': ['density'],
-  'vedic-north': ['density'],
-  'vedic-south': ['density'],
-};
+/** The options each picture has, from its registry row; an option for another picture is refused, so the header never claims one that was not used. */
+export const CHART_EXPORT_OPTION_KEYS = byKind<
+  readonly (keyof z.input<typeof ChartExportOptions>)[]
+>((r) => r.options);
 
 export const ChartExportBody = z
   .strictObject({

@@ -8,11 +8,13 @@ import {
   EXPORT_KINDS,
   exportGates,
   fileFields,
+  KIND_LABEL,
   readFileChoice,
   reasonOf,
   writeFileChoice,
 } from './export.js';
 import { exportOptions, type PictureState } from './picture-state.svelte.js';
+import { kindOf, PRINT_KIND } from './print.js';
 
 const profile = (
   file: Settings['redaction_defaults']['file'],
@@ -254,5 +256,49 @@ describe('what each tab can make, and the options a picture publishes', () => {
     expect(
       exportOptions('vedic-north', { western: null, ziwei: null, bazi: null, vedic: null }),
     ).toEqual({});
+  });
+});
+
+// The guard of the kinds registry on the web (MM.D Wave 0, ADR-0132): the lists that are now derived from `kinds.ts`, pinned
+// VERBATIM as they were when they were written by hand (the `EXPORT_KINDS` object is pinned above). Written and run green against
+// the old lists first; never edit an expected value here to make a build green (contract 2.3).
+describe('the six old kinds on the web: label keys, print words and print addresses', () => {
+  it('each of the six kinds has its catalog key, in this order', () => {
+    expect(KIND_LABEL).toMatchObject({
+      western: 'charts.export.kind.western',
+      ziwei: 'charts.export.kind.ziwei',
+      'bazi-pillars': 'charts.export.kind.bazi-pillars',
+      'bazi-sky': 'charts.export.kind.bazi-sky',
+      'vedic-north': 'charts.export.kind.vedic-north',
+      'vedic-south': 'charts.export.kind.vedic-south',
+    });
+    expect(Object.keys(KIND_LABEL).slice(0, 6)).toEqual([
+      'western',
+      'ziwei',
+      'bazi-pillars',
+      'bazi-sky',
+      'vedic-north',
+      'vedic-south',
+    ]);
+  });
+
+  it('the print address word of each tab with a picture, and none for the others', () => {
+    expect(PRINT_KIND).toMatchObject({
+      western: 'western-astrology',
+      ziwei: 'ziwei',
+      bazi: 'bazi',
+      vedic: 'vedic',
+    });
+    expect(Object.keys(PRINT_KIND).slice(0, 4)).toEqual(['western', 'ziwei', 'bazi', 'vedic']);
+    const word = (p: Parameters<typeof kindOf>[0]) => kindOf(p);
+    expect(word('western-astrology')).toBe('western');
+    expect(word('ziwei')).toBe('ziwei');
+    expect(word('bazi')).toBe('bazi');
+    expect(word('vedic')).toBe('vedic');
+    // Tabs that had no picture when the registry was made and get none in Wave 1; a slice that gives one a picture changes its
+    // line, as the `EXPORT_KINDS` object above (approved flips, mm-diagrams-status 4.4). Mesoamerican and Feng Shui are left out:
+    // Wave 1 gives them pictures.
+    for (const none of ['hebrew', 'human-design', 'kp', 'gematria', 'numerology'] as const)
+      expect(word(none), none).toBeNull();
   });
 });

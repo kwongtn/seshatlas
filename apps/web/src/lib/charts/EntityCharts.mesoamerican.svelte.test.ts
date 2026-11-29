@@ -1,5 +1,5 @@
 // The Mesoamerican calendars tab of the Charts section (MM.3a, SPEC 12.9): it exists only while the server sent a state for it, shows
-// the eight blocks from a real core payload (2012-12-21, the Smithsonian NMAI fixture) and the footer, says the exact fix when it is
+// the eight blocks and the Dreamspell count from a real core payload (2012-12-21, the Smithsonian NMAI fixture) and the footer, says the exact fix when it is
 // blocked, shows the K'iche' name only when the recorded option is on, and has no picture, no print view and no save button (copy as
 // text stays). (`EntityCharts.svelte.test.ts` and `EntityCharts.tabs.svelte.test.ts` cover the rest of the section.)
 
@@ -127,7 +127,7 @@ describe('the Mesoamerican tab', () => {
     expect(tabs().at(-1)).toBe(TAB);
   });
 
-  it('shows the eight blocks of 2012-12-21, the calendar-day sentence and the footer', async () => {
+  it('shows the eight blocks and the Dreamspell count of 2012-12-21, the calendar-day sentence and the footer', async () => {
     await mount([ok('mesoamerican')]);
     await screen.findByRole('region', { name: 'Long Count' });
     expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
@@ -139,6 +139,7 @@ describe('the Mesoamerican tab', () => {
       'Lord of the Night',
       'Year bearer',
       'Aztec day',
+      'Dreamspell count (modern, 1990), not the traditional count', // R-3a4: the ninth section (ADR-0133)
     ]);
     const cell = (name: string, row: string) =>
       within(block(name).getByRole('row', { name: new RegExp(`^${row}`) })).getByRole('cell');

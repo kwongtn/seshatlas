@@ -517,6 +517,7 @@ export const CHART_VARIABLES = {
     'lord_of_night',
     'year_bearer',
     'aztec',
+    'dreamspell',
     'footer',
   ],
   hebrew: ['date', 'omer', 'angel', 'footer'],

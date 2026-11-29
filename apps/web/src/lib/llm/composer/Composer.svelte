@@ -191,7 +191,7 @@
       ' ',
     );
   const MESOAMERICAN_VARIABLES =
-    'long_count tzolkin haab calendar_round thirteen_day_group lord_of_night year_bearer aztec footer'
+    'long_count tzolkin haab calendar_round thirteen_day_group lord_of_night year_bearer aztec dreamspell footer'
       .split(' ')
       .map((k) => `mesoamerican.${k}`);
   const HEBREW_VARIABLES = 'date omer angel footer'.split(' ').map((k) => `hebrew.${k}`);

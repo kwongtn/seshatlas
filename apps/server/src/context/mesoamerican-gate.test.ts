@@ -21,6 +21,8 @@ let blockId: string;
  * carry. (The Long Count is not used: a redacting profile's text pass takes `12.19.7.8.10` for a phone number.)
  */
 let marker = '';
+/** The centre line of the Dreamspell section (R-3a4): a seal, a kin and a tone, text only a chart can carry (the count is birth data too). */
+let dreamMarker = '';
 const FOOTER = 'Computed by mesoamerican v1. This is a calculation, not an interpretation.';
 const IN_BUNDLE = /Computed by [^\n]*\bmesoamerican v1\./;
 const AS_OF = '2026-06-15';
@@ -39,6 +41,7 @@ const VARIABLES = [
   'lord_of_night',
   'year_bearer',
   'aztec',
+  'dreamspell',
 ].map((k) => `mesoamerican.${k}`);
 
 beforeAll(async () => {
@@ -54,6 +57,7 @@ beforeAll(async () => {
   const d = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts?as_of=${AS_OF}`));
   const text = d.charts.find((x) => x.provider_id === 'mesoamerican')?.rendered_text?.en ?? '';
   marker = /### Calendar Round\n\n- (.+)/.exec(text)?.[1] ?? '';
+  dreamMarker = /### Dreamspell count[^\n]*\n\n- (.+)/.exec(text)?.[1] ?? '';
   readingId = (
     await c.ok<{ reading: { id: string } }>(
       c.post('/api/readings', threeCard({ tags: [], querent: { type: 'entity', id: entityId } })),
@@ -180,8 +184,9 @@ async function tool(profile: Profile, args: Record<string, unknown>) {
   return callTool(s.app, token, 'get_entity_chart', args);
 }
 
-it('has a Calendar Round to look for', () => {
+it('has a Calendar Round and a Dreamspell line to look for', () => {
   expect(marker).toMatch(/^\d+ \S+ \d+ \S+$/);
+  expect(dreamMarker).toMatch(/^Centre: .+, kin \d+, tone \d+ \(.+\)$/);
 });
 
 describe.each(CASES)('$name', (k) => {
@@ -197,6 +202,7 @@ describe.each(CASES)('$name', (k) => {
     // The bundle writes one footer for all the providers it used ("Computed by lunar v1.0, ... and mesoamerican v1.").
     expect(IN_BUNDLE.test(everything)).toBe(k.leaves);
     expect(everything.includes(marker)).toBe(k.leaves);
+    expect(everything.includes(dreamMarker)).toBe(k.leaves);
   });
 
   it('the prompt variables are filled exactly when the gate allows it, else missing with the reason', async () => {
@@ -207,6 +213,7 @@ describe.each(CASES)('$name', (k) => {
       }),
     );
     expect(r.markdown.includes(marker)).toBe(k.leaves);
+    expect(r.markdown.includes(dreamMarker)).toBe(k.leaves);
     expect(r.markdown.includes(FOOTER)).toBe(k.leaves);
     for (const name of VARIABLES) {
       const v = r.variables.find((x) => x.name === name);
@@ -227,12 +234,14 @@ describe.each(CASES)('$name', (k) => {
       expect(body.code).toBe('CONSENT_REQUIRED');
       expect(body.errors?.map((e) => e.code)).toContain('CHARTS_WITHHELD');
       expect(JSON.stringify(body)).not.toContain(marker);
+      expect(JSON.stringify(body)).not.toContain(dreamMarker);
       expect(records()).toHaveLength(r0);
       expect(copyAudits()).toHaveLength(a0);
       return;
     }
     const out = await c.ok<EntityChartCopy>(Promise.resolve(res), 201);
     expect(out.content).toContain(marker);
+    expect(out.content).toContain(dreamMarker);
     expect(out.content.trim().endsWith(FOOTER)).toBe(true);
     expect(records()).toHaveLength(r0 + 1);
     expect(copyAudits()).toHaveLength(a0 + 1);
@@ -254,7 +263,7 @@ describe.each(CASES)('$name', (k) => {
       records().filter((x) => x.entity_ids.includes(entityId)),
       copyAudits(),
     ]);
-    for (const secret of [marker, '2000-08-16', 'Mara', '12.19'])
+    for (const secret of [marker, dreamMarker, '2000-08-16', 'Mara', '12.19'])
       expect(held).not.toContain(secret);
   });
 
@@ -286,6 +295,7 @@ describe.each(CASES)('$name', (k) => {
       expect(r.isError).toBe(true);
       expect(parse<{ error: string }>(r.text).error).toBe('UNAVAILABLE');
       expect(r.rpc.raw).not.toContain(marker);
+      expect(r.rpc.raw).not.toContain(dreamMarker);
       expect(r.rpc.raw).not.toContain(FOOTER);
       expect(exportRows(s)).toHaveLength(before);
       return;
@@ -297,6 +307,7 @@ describe.each(CASES)('$name', (k) => {
     const m = out.charts.find((x) => x.provider_id === 'mesoamerican');
     expect(m?.status).toBe('ok');
     expect(m?.text).toContain(marker);
+    expect(m?.text).toContain(dreamMarker);
     expect(m?.text?.endsWith(FOOTER)).toBe(true);
     const rows = exportRows(s);
     expect(rows).toHaveLength(before + 1);

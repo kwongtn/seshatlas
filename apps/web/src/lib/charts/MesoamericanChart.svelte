@@ -1,6 +1,7 @@
 <script lang="ts">
   // The Mesoamerican calendars (SPEC §12.9): one small table for each block of the payload, from the Long Count to the Aztec
-  // day, in the order of the payload. A day is named and nothing says what it means (P2). The names come from the payload's own
+  // day, in the order of the payload, and last the Dreamspell count (R-3a4: a modern count, 1990, not the traditional one; a table of
+  // position, kin, tone and seal with one value in each cell, or its typed state). A day is named and nothing says what it means (P2). The names come from the payload's own
   // `labels` (the pack the chart was made with), so a stored chart reads without the pack; a K'iche' name stands beside the
   // Maya one only when the option recorded in the payload is on. The tables are the record: there is no chart picture. A Maya day
   // sign may have a small glyph beside its name (the set in the settings; never beside an Aztec day), with the set's credit line
@@ -68,8 +69,66 @@
     key: string;
     title: string;
     rows: readonly Row[];
+    /** A table with a header row (the Dreamspell count); one value to a cell. */
+    grid?: { head: readonly string[]; body: readonly (readonly string[])[] };
     notes: readonly string[];
   }
+
+  // The Dreamspell count (R-3a4). A payload without the block (stored before it, or by a pack without the file) is the `not_in_pack` state.
+  const dreamspell = $derived.by((): Section => {
+    const key = 'dreamspell';
+    const title = t('charts.mm.dreamspell');
+    const d = payload.dreamspell;
+    const dl = labels?.dreamspell;
+    const conv = d?.conventions
+      ? [
+          t('charts.mm.ds.row', { row: d.conventions.row }),
+          ...(d.conventions.draft ? [t('charts.mm.ds.draft')] : []),
+        ]
+      : [];
+    if (!d || d.kin === null)
+      return {
+        key,
+        title,
+        rows: [],
+        notes: [
+          d?.reason === 'leap_day' ? t('charts.mm.ds.leapDay') : t('charts.mm.ds.notInPack'),
+          ...conv,
+        ],
+      };
+    const names = dl?.positions;
+    const word = (k: 'destiny' | 'guide' | 'analog' | 'antipode' | 'occult', plain: string) =>
+      (names && text(names[k])) || plain;
+    const seal = (k: string) => named(own(dl?.seals, k), k);
+    const tone = (n: number) => {
+      const l = own(dl?.tones, String(n));
+      return l ? `${n} (${named(l, String(n))})` : String(n);
+    };
+    const line = (w: string, c: { kin: number; seal: string; tone: number } | undefined) =>
+      c ? [[w, String(c.kin), tone(c.tone), seal(c.seal)] as const] : [];
+    const p = d.positions;
+    return {
+      key,
+      title,
+      rows: [],
+      grid: {
+        head: [
+          t('charts.mm.ds.position'),
+          t('charts.mm.ds.kin'),
+          t('charts.mm.ds.tone'),
+          t('charts.mm.ds.seal'),
+        ],
+        body: [
+          ...line(word('destiny', t('charts.mm.ds.centre')), d),
+          ...line(word('guide', t('charts.mm.ds.top')), p?.guide),
+          ...line(word('analog', t('charts.mm.ds.right')), p?.analog),
+          ...line(word('antipode', t('charts.mm.ds.left')), p?.antipode),
+          ...line(word('occult', t('charts.mm.ds.bottom')), p?.occult),
+        ],
+      },
+      notes: conv,
+    };
+  });
 
   const sections = $derived.by((): Section[] => {
     const lc = payload.long_count;
@@ -159,6 +218,7 @@
         ],
         notes: [],
       },
+      dreamspell,
     ];
   });
   const pack = $derived(payload.pack);
@@ -168,21 +228,40 @@
   {#each sections as s (s.key)}
     <section aria-labelledby="mm-{uid}-{s.key}" data-section={s.key}>
       <h4 id="mm-{uid}-{s.key}">{s.title}</h4>
-      <table class="calc">
-        <caption class="visually-hidden">{s.title}</caption>
-        <tbody>
-          {#each s.rows as [label, value, glyph] (label)}
+      {#if s.grid}
+        <table class="calc">
+          <caption class="visually-hidden">{s.title}</caption>
+          <thead>
             <tr>
-              <th scope="row">{label}</th>
-              <td>
-                {#if glyph && glyphs}
-                  <span class="sign"><DayGlyph set={glyphs} {glyph} /><span>{value}</span></span>
-                {:else}{value}{/if}
-              </td>
+              {#each s.grid.head as h (h)}<th scope="col">{h}</th>{/each}
             </tr>
-          {/each}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {#each s.grid.body as [word, ...cells], r (r)}
+              <tr>
+                <th scope="row">{word}</th>
+                {#each cells as cell, i (i)}<td>{cell}</td>{/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {:else if s.rows.length > 0}
+        <table class="calc">
+          <caption class="visually-hidden">{s.title}</caption>
+          <tbody>
+            {#each s.rows as [label, value, glyph] (label)}
+              <tr>
+                <th scope="row">{label}</th>
+                <td>
+                  {#if glyph && glyphs}
+                    <span class="sign"><DayGlyph set={glyphs} {glyph} /><span>{value}</span></span>
+                  {:else}{value}{/if}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {/if}
       {#each s.notes as note (note)}<p class="note">{note}</p>{/each}
     </section>
   {/each}

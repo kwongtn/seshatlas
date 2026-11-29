@@ -13,7 +13,7 @@ import {
   type WesternPayload,
   type ZiweiPayload,
 } from '@seshatlas/core';
-import { exportStrings, sceneToSvg } from '@seshatlas/core/chartviz';
+import { exportStrings, KIND_ROWS, sceneToSvg } from '@seshatlas/core/chartviz';
 import type { Handlers } from '../http/handlers.js';
 import { notFound, uid } from '../http/util.js';
 import { settingsDoc } from '../settings/store.js';
@@ -106,10 +106,10 @@ export const chartStyleHandlers = {
       throw new AppError('VALIDATION_FAILED', {
         errors: [{ code: 'CHART_STYLE_INVALID', detail: 'This style cannot be read.' }],
       });
-    // The family's sample picture: 八字 shows the pillars, Vedic the North chart (it shows the kites, the triangles and the Ascendant).
-    const kind = (
-      { western: 'western', ziwei: 'ziwei', bazi: 'bazi-pillars', vedic: 'vedic-north' } as const
-    )[query.family];
+    // The family's sample picture is its first kind in the registry: 八字 shows the pillars, Vedic the North chart (it shows the
+    // kites, the triangles and the Ascendant).
+    const kind = KIND_ROWS.find((r) => r.family === query.family)?.id;
+    if (!kind) throw new AppError('INTERNAL');
     const scene = chartScene(
       { kind, language, options: {}, as_of: AS_OF, style },
       await sampleParts(language),

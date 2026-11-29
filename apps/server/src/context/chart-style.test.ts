@@ -8,6 +8,7 @@ import {
   type MethodSummary,
   setEphemerisBackend,
 } from '@seshatlas/core';
+import type { BuiltinKind } from '@seshatlas/core/chartviz';
 import { packChecksum, readPackDir } from '@seshatlas/core/node';
 import { eq } from 'drizzle-orm';
 import { strToU8, zipSync } from 'fflate';
@@ -53,7 +54,7 @@ const person = () =>
     }),
     201,
   );
-type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky' | 'vedic-north' | 'vedic-south';
+type Kind = BuiltinKind;
 const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
   chart,
   format: 'svg',

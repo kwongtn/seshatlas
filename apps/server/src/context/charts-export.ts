@@ -25,6 +25,9 @@ import {
   type ZiweiPayload,
 } from '@seshatlas/core';
 import {
+  isPackKind,
+  type Kind,
+  kindRow,
   MAX_BYTES,
   MAX_NODES,
   type Palette,
@@ -49,7 +52,7 @@ import { nameOnlyEntities } from '../llm/bundle.js';
 import { relevantNameOnly } from '../llm/relevant.js';
 import { redactsUnlinkedNames, settingsDoc } from '../settings/store.js';
 import { reqNow } from '../time.js';
-import { chosenStyle, FAMILY_OF } from './chart-style.js';
+import { chosenStyle, familyOf } from './chart-style.js';
 import { type CHART_IDS, type ChartEntry, chartsAsOf, noonOf, onIds, todayOf } from './charts.js';
 import { buildExportScene, type ExportParts, sceneCarriesPlace } from './charts-export-scene.js';
 import { storedSnapshots } from './snapshots.js';
@@ -69,23 +72,26 @@ export const exportLimits = {
   busy: false,
 };
 
-const FILE_KIND: Record<ChartExportKind, string> = {
-  western: 'western-wheel',
-  ziwei: 'ziwei-chart',
-  'bazi-pillars': 'bazi-pillars',
-  'bazi-sky': 'bazi-sky',
-  'vedic-north': 'vedic-north',
-  'vedic-south': 'vedic-south',
-};
-/** The providers whose payloads a picture is drawn from. */
-const PROVIDERS: Record<ChartExportKind, readonly (typeof CHART_IDS)[number][]> = {
-  western: ['western-astrology'],
-  ziwei: ['ziwei'],
-  'bazi-pillars': ['bazi'],
-  'bazi-sky': ['bazi', 'western-astrology'],
-  'vedic-north': ['vedic'],
-  'vedic-south': ['vedic'],
-};
+/**
+ * The word of the file name for a picture (`seshatlas-<word>-<as_of>-<6 hex>.svg`), from its registry row. A pack kind has no row
+ * yet: null (the plugin build names its files `seshatlas-pack-<name>-...`).
+ */
+export function fileKindOf(kind: ChartExportKind): string;
+export function fileKindOf(kind: Kind): string | null;
+export function fileKindOf(kind: Kind): string | null {
+  if (isPackKind(kind)) return null;
+  return kindRow(kind)?.filePrefix ?? null;
+}
+/**
+ * The providers whose payloads a picture is drawn from (the chart gate and the place gate then read them). A pack kind has no row
+ * yet: null (the plugin build reads the list the pack declares).
+ */
+export function providersOf(kind: ChartExportKind): readonly (typeof CHART_IDS)[number][];
+export function providersOf(kind: Kind): readonly (typeof CHART_IDS)[number][] | null;
+export function providersOf(kind: Kind): readonly (typeof CHART_IDS)[number][] | null {
+  if (isPackKind(kind)) return null;
+  return kindRow(kind)?.providers ?? null;
+}
 
 /** A refusal with a finding the dialog can act on. Nothing the client sent is echoed. */
 const refuse = (code: ErrorCode, finding: string, detail: string, pointer?: string) =>
@@ -156,7 +162,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
 
   // A system that is switched off has no picture: said before anything is computed (the dialog is not mounted for it, so only a
   // direct request gets here). The built-in charts have no switch.
-  if (PROVIDERS[body.chart].some((id) => id === 'vedic') && !onIds(s).includes('vedic'))
+  if (providersOf(body.chart).some((id) => id === 'vedic') && !onIds(s).includes('vedic'))
     throw refuse(
       'VALIDATION_FAILED',
       'CHART_SYSTEM_OFF',
@@ -184,7 +190,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const source = body.language ? { ...s, charts: { ...s.charts, language: body.language } } : s;
     const as_of = body.as_of ?? todayOf(app, s.tz);
     // The active style of this picture family (ADR-0075); one that is gone falls back to the default and says so in a header.
-    const look = chosenStyle(app, s.chart_styles, FAMILY_OF[body.chart], language);
+    const look = chosenStyle(app, s.chart_styles, familyOf(body.chart), language);
     const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(source));
     const entries = await within(
       chartsAsOf(
@@ -301,9 +307,9 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const preview = body.preview === true;
     const id = newId();
     const ext = png ? 'png' : 'svg';
-    let name = `seshatlas-${FILE_KIND[body.chart]}-${as_of}-preview.${ext}`;
+    let name = `seshatlas-${fileKindOf(body.chart)}-${as_of}-preview.${ext}`;
     if (!preview) {
-      name = `seshatlas-${FILE_KIND[body.chart]}-${as_of}-${id.replaceAll('-', '').slice(-6)}.${ext}`;
+      name = `seshatlas-${fileKindOf(body.chart)}-${as_of}-${id.replaceAll('-', '').slice(-6)}.${ext}`;
       record(req, {
         id,
         entityId: row.id,
@@ -311,7 +317,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         bytes,
         chart: {
           kind: 'entity_chart',
-          providers: [...PROVIDERS[body.chart]],
+          providers: [...providersOf(body.chart)],
           as_of,
           language,
           format: ext,
@@ -360,7 +366,7 @@ function partsOf(entries: ChartEntry[], kind: ChartExportKind): ExportParts {
 
 /** The provider's own sentence for the first chart that could not be calculated (the copy route does the same). */
 function notComputable(entries: ChartEntry[], kind: ChartExportKind): string {
-  const need: readonly string[] = PROVIDERS[kind];
+  const need: readonly string[] = providersOf(kind);
   const failed = entries.find((e) => need.includes(e.state.provider_id) && !e.snapshot);
   return failed?.state.message ?? 'This chart cannot be calculated.';
 }

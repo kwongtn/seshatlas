@@ -1,6 +1,6 @@
 // Structure of the built-in `mesoamerican-default` pack (MM.3a, SPEC 12.8 and 12.9): the shape the parser reads, the counts the
 // calendars fix, every table and row citing a source, names only (no meaning, no name for any lord), and the P2 word lists over
-// every string. The pack is data: the cycle rules are code and are tested with the provider.
+// every string, and the Dreamspell file (R-3a4, ADR-0133). The pack is data: the cycle rules are code and are tested with the provider.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { p2Findings, validatePack } from '@seshatlas/core';
@@ -17,6 +17,7 @@ const signs = load('day-signs.yaml');
 const haab = load('haab-months.yaml');
 const lords = load('lords.yaml');
 const schools = load('schools.yaml');
+const dream = load('dreamspell.yaml');
 
 const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const PLAIN = /^[^\p{C}\p{Z}|`<>]+$/u; // the parser's rule for a short name: no space, no table or tag characters
@@ -30,7 +31,7 @@ const hasSource = (o: Obj) =>
   typeof o.source === 'string' && o.source.length > 0 && o.source.length <= 600;
 
 describe('mesoamerican-default pack', () => {
-  it('is a built-in chart method for the mesoamerican adapter, CC0, with its four data files', () => {
+  it('is a built-in chart method for the mesoamerican adapter, CC0, with its five data files', () => {
     expect(method).toMatchObject({
       id: 'mesoamerican-default',
       publisher: 'builtin',
@@ -40,6 +41,7 @@ describe('mesoamerican-default pack', () => {
     });
     expect([...(method.data as string[])].sort()).toEqual([
       './day-signs.yaml',
+      './dreamspell.yaml', // ADR-0133: the file of R-3a4 joins the four
       './haab-months.yaml',
       './lords.yaml',
       './schools.yaml',
@@ -136,7 +138,7 @@ describe('mesoamerican-default pack', () => {
     expect(yb).toEqual({ 'ik-set': 0, 'akbal-set': 1, 'kan-set': 2 });
   });
 
-  it('has the five schools, the common one by default, each naming all six references that exist', () => {
+  it('has the seven schools, the common one by default, each naming all six references that exist and one Dreamspell row', () => {
     expect(schools.default).toBe('default');
     const list = schools.schools as Record<string, Obj>;
     expect(Object.keys(list)).toEqual([
@@ -145,6 +147,8 @@ describe('mesoamerican-default pack', () => {
       'martin-skidmore-584286',
       'akbal-set',
       'kan-set',
+      'occult-same-tone', // ADR-0133: the two schools of R-3a4
+      'traditional-names',
     ]);
     const tables = {
       day_signs: signs.tables as Obj,
@@ -157,6 +161,9 @@ describe('mesoamerican-default pack', () => {
     for (const [id, s] of Object.entries(list)) {
       for (const [ref, have] of Object.entries(tables))
         expect(Object.hasOwn(have, s[ref] as string), `${id}.${ref}`).toBe(true);
+      expect(Object.hasOwn(dream.rows as Obj, s.dreamspell as string), `${id}.dreamspell`).toBe(
+        true,
+      );
     }
     const pick = (id: string) =>
       [list[id]?.correlation, list[id]?.aztec_alignment, list[id]?.year_bearer].join(' ');
@@ -165,6 +172,49 @@ describe('mesoamerican-default pack', () => {
     expect(pick('martin-skidmore-584286')).toBe('c584286 caso ik-set');
     expect(pick('akbal-set')).toBe('c584283 caso akbal-set');
     expect(pick('kan-set')).toBe('c584283 caso kan-set');
+    // The two new schools are the common one with another Dreamspell row.
+    expect(pick('occult-same-tone')).toBe('c584283 caso ik-set');
+    expect(pick('traditional-names')).toBe('c584283 caso ik-set');
+    expect(Object.values(list).map((x) => x.dreamspell)).toEqual([
+      'default',
+      'default',
+      'default',
+      'default',
+      'default',
+      'occult-same-tone',
+      'traditional-names',
+    ]);
+  });
+
+  it('has the Dreamspell file: twenty seals and thirteen tones in order, a draft Guide table, rows with sources, names only', () => {
+    const seals = (dream.seals as Obj).list as Obj[];
+    const tones = (dream.tones as Obj).list as Obj[];
+    expect(seals).toHaveLength(20);
+    expect(tones).toHaveLength(13);
+    expect(seals[0]).toEqual({ key: 'red-dragon', name: 'Red Dragon' });
+    expect(seals[19]).toEqual({ key: 'yellow-sun', name: 'Yellow Sun' });
+    expect(tones[0]).toEqual({ key: 'magnetic', name: 'Magnetic' });
+    expect(tones[12]).toEqual({ key: 'cosmic', name: 'Cosmic' });
+    expect(new Set([...seals, ...tones].map((x) => x.key)).size).toBe(33);
+    const guide = (dream.guides as Record<string, Obj>)['tone-table'] as Obj;
+    expect(guide.draft).toBe(true);
+    expect((guide.moves as Obj[]).map((m) => m.move)).toEqual([
+      0, -8, 4, -4, 8, 0, -8, 4, -4, 8, 0, -8, 4,
+    ]);
+    expect(Object.keys(dream.rows as Obj)).toEqual([
+      'default',
+      'occult-same-tone',
+      'traditional-names',
+    ]);
+    // A source note on the two lists and on every rule row, the position names and the rows; no other field than names, numbers and ids.
+    for (const t of [dream.seals, dream.tones] as Obj[]) expect(hasSource(t)).toBe(true);
+    for (const group of ['guides', 'analogs', 'antipodes', 'occults', 'position_names', 'rows'])
+      for (const [id, r] of rows(dream[group])) {
+        expect(id).toMatch(ID);
+        expect(hasSource(r), `${group}.${id}`).toBe(true);
+      }
+    // The notes say the sources are secondary (no primary text was found) and the pack holds no meaning.
+    expect(JSON.stringify(dream)).toMatch(/no primary text/i);
   });
 
   it('has a source note on every table and every row, and valid ids', () => {
@@ -196,7 +246,7 @@ describe('mesoamerican-default pack', () => {
         else walk(v, here);
       }
     };
-    for (const [file, doc] of Object.entries({ method, signs, haab, lords, schools }))
+    for (const [file, doc] of Object.entries({ method, signs, haab, lords, schools, dream }))
       walk(doc, file);
     expect(found).toEqual([]);
   });

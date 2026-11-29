@@ -5,17 +5,14 @@
 // term. An id never depends on the language, the birth place or a privacy gate: it comes from the payload's language independent keys,
 // and a mark that has no such key (an older payload, a name a pack replaced) simply has no term. docs/CHART-TERMS.md prints this list for
 // the people who write the guides; a test holds the two together.
+import { KIND_ROWS, type TermKind } from './kinds.js';
 import { type Scene, TERM_ID, walkNodes } from './scene.js';
 
-export const CHART_TERM_KINDS = [
-  'western',
-  'ziwei',
-  'bazi-pillars',
-  'bazi-sky',
-  'vedic-north',
-  'vedic-south',
-] as const;
-export type ChartTermKind = (typeof CHART_TERM_KINDS)[number];
+/** The kinds whose marks carry term ids: the registry rows marked `termKind`. Each needs a row in `SPACES` below (a compile error until it has one). */
+export type ChartTermKind = TermKind;
+export const CHART_TERM_KINDS: readonly ChartTermKind[] = KIND_ROWS.flatMap((r) =>
+  'termKind' in r ? [r.id] : [],
+);
 
 export type ChartTerm = {
   /** `<namespace>:<name>`. */

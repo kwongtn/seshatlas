@@ -2,6 +2,7 @@
 // here too. The types already fail to compile for most places (`Record<ChartProvider, ...>`, an exhaustive `switch`); this
 // test fails the run for the places a type cannot see (a catalog key, the remembered tab, the language note at run time).
 import { BUILTIN_CHART_IDS, CHART_EXPORT_KINDS, CHART_PROVIDER_IDS } from '@seshatlas/core';
+import { BUILTIN_KINDS, KIND_ROWS } from '@seshatlas/core/chartviz';
 import { describe, expect, it } from 'vitest';
 import enCharts from '../i18n/en/charts.js';
 import zhCNCharts from '../i18n/zh-CN/charts.js';
@@ -9,7 +10,7 @@ import { CHART_TAB } from './copy.js';
 import { EXPORT_KINDS, KIND_LABEL } from './export.js';
 import { languageNote } from './language.js';
 import { known } from './last-chart.svelte.js';
-import { kindOf } from './print.js';
+import { kindOf, PRINT_KIND } from './print.js';
 
 describe('every chart id is registered on the web side', () => {
   it.each(CHART_PROVIDER_IDS)('%s', (id) => {
@@ -34,6 +35,18 @@ describe('every chart id is registered on the web side', () => {
   it('every kind the export route knows is a picture of exactly one tab', () => {
     const drawn = CHART_PROVIDER_IDS.flatMap((id) => EXPORT_KINDS[id]);
     expect([...drawn].sort()).toEqual([...CHART_EXPORT_KINDS].sort());
+  });
+
+  it('every row of the kinds registry is wired on the web: its tab, its print word and its name in both catalogs', () => {
+    expect(Object.keys(KIND_LABEL)).toEqual([...BUILTIN_KINDS]);
+    for (const row of KIND_ROWS) {
+      expect(EXPORT_KINDS[row.tab], `${row.id} is listed on its tab`).toContain(row.id);
+      expect(kindOf(row.tab), `${row.id} print word`).toBe(row.printWord);
+      expect(PRINT_KIND[row.printWord], `${row.id} print address`).toBe(row.tab);
+      expect(KIND_LABEL[row.id], `${row.id} label key`).toBe(row.labelKey);
+      expect(enCharts, `${row.id} label, en`).toHaveProperty(row.labelKey);
+      expect(zhCNCharts, `${row.id} label, zh-CN`).toHaveProperty(row.labelKey);
+    }
   });
 
   it('the built-in ids are a subset of the closed list, and nothing else is remembered', () => {

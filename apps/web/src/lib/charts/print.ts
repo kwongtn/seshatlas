@@ -1,31 +1,20 @@
 // The print view (ADR-0072): `/entities/:id/chart/print?kind=western|ziwei|bazi|vedic&as_of=YYYY-MM-DD` (the Vedic picture also takes
 // `&layout=north|south`, MM.5f). The kind is the word in the
 // address; the provider is the id the server uses. Both ends of the link (the Charts section, the page itself) share this.
+import { KIND_ROWS } from '@seshatlas/core/chartviz';
 import { resolve } from '$app/paths';
 import type { Provider } from './last-chart.svelte.js';
-export const PRINT_KIND = {
-  western: 'western-astrology',
-  ziwei: 'ziwei',
-  bazi: 'bazi',
-  vedic: 'vedic',
-} as const satisfies Record<string, Provider>;
+
+type Rows = (typeof KIND_ROWS)[number];
+// From the registry rows: the print word of each tab that has a picture, and the provider it stands for.
+export const PRINT_KIND = Object.fromEntries(KIND_ROWS.map((r) => [r.printWord, r.tab])) as {
+  [R in Rows as R['printWord']]: R['tab'];
+};
 export type PrintKind = keyof typeof PRINT_KIND;
 
-// Every chart has a row: a new id does not compile until it says what its print address is (null: no picture, so no print view).
-const KIND_OF: Record<Provider, PrintKind | null> = {
-  'western-astrology': 'western',
-  ziwei: 'ziwei',
-  bazi: 'bazi',
-  mesoamerican: null,
-  hebrew: null,
-  'human-design': null,
-  vedic: 'vedic',
-  'feng-shui': null,
-  numerology: null,
-  gematria: null,
-  kp: null,
-};
-export const kindOf = (p: Provider): PrintKind | null => KIND_OF[p];
+/** The print word of a chart's address, or null for a chart with no picture (so no print view). */
+export const kindOf = (p: Provider): PrintKind | null =>
+  KIND_ROWS.find((r) => r.tab === p)?.printWord ?? null;
 
 /** The address of the print view, or null for a chart that has none. */
 export const printHref = (

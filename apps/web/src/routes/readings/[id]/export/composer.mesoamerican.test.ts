@@ -30,6 +30,7 @@ const NAMES = [
   'lord_of_night',
   'year_bearer',
   'aztec',
+  'dreamspell',
   'footer',
 ];
 

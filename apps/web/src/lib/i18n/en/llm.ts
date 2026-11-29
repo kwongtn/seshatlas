@@ -373,6 +373,8 @@ export default {
     'The designation, G1 to G9, of the Lord of the Night.',
   'composer.varDesc.mesoamerican.year_bearer': "The Tzolk'in day of the year bearer.",
   'composer.varDesc.mesoamerican.aztec': 'The Aztec day, its group and the alignment used.',
+  'composer.varDesc.mesoamerican.dreamspell':
+    'The Dreamspell count (modern, 1990, not the traditional count) of the birth date: the kin, its seal and tone, and the four related kins.',
   'composer.varDesc.mesoamerican.footer':
     'The line that says the chart is a calculation, not an interpretation.',
   'composer.varDesc.hebrew.date':

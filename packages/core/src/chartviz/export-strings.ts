@@ -3,6 +3,7 @@
 // made from the Simplified table with the display converter of ADR-0044 (`toTraditional`, deterministic, browser-safe).
 import { toTraditional } from '../i18n/hant.js';
 import { BAZI_STRINGS_EN, type BaziStrings } from './bazi.js';
+import type { BuiltinKind } from './kinds.js';
 import type { Density } from './scene.js';
 import {
   VEDIC_HEADER_EN,
@@ -16,13 +17,8 @@ import type { WesternLayer } from './western-layers.js';
 import { ZIWEI_STRINGS_EN, type ZiweiStrings } from './ziwei.js';
 
 export type ExportLanguage = 'zh-CN' | 'zh-TW' | 'en';
-export type ExportKind =
-  | 'western'
-  | 'ziwei'
-  | 'bazi-pillars'
-  | 'bazi-sky'
-  | 'vedic-north'
-  | 'vedic-south';
+/** The pictures a file can be: the rows of the registry (`kinds.ts`), so the header names below must name each of them. */
+export type ExportKind = BuiltinKind;
 
 /** The visible header lines above a picture. `{name}` holes are filled by the caller. */
 export type ExportHeaderStrings = {

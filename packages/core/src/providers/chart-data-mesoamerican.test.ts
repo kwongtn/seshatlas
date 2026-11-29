@@ -79,6 +79,8 @@ describe('the built-in pack mesoamerican-default', () => {
       'martin-skidmore-584286',
       'akbal-set',
       'kan-set',
+      'occult-same-tone', // ADR-0133: the two schools of R-3a4
+      'traditional-names',
     ]);
     expect(d?.default_school).toBe('default');
   });
@@ -587,8 +589,8 @@ describe('docs/CHART-DATA-PACKS.md: the Mesoamerican example', () => {
 });
 
 // ---- the optional dreamspell.yaml (SPEC 12.8, round R-3a4) ----
-// The fixture is built here (the same shape as the file in the held folder; the built-in pack does not have the file yet), so the
-// parser is tested whatever the pack decision is. Names are those of Wikipedia and yokai.jp (E-dreamspell.md section 4).
+// The fixture is built here (the same shape as the built-in file), so the parser is tested on small edits of it. `fourFiles` is the
+// built-in data as it was before the file came (ADR-0133). Names are those of Wikipedia and yokai.jp (E-dreamspell.md section 4).
 describe('the optional dreamspell.yaml', () => {
   const SEALS =
     'Red Dragon,White Wind,Blue Night,Yellow Seed,Red Serpent,White World-Bridger,Blue Hand,Yellow Star,Red Moon,White Dog,Blue Monkey,Yellow Human,Red Skywalker,White Wizard,Blue Eagle,Yellow Warrior,Red Earth,White Mirror,Blue Storm,Yellow Sun'.split(
@@ -653,9 +655,18 @@ describe('the optional dreamspell.yaml', () => {
       },
     },
   });
-  /** The built-in four files plus a dreamspell file (edited by `edit`), and every school of the pack naming the row `default`. */
-  function bag(edit: (d: Doc) => void = () => {}, schoolsName = true): Docs {
+  /** The built-in data as it was before the Dreamspell file: four files, the five older schools, no school naming a row. */
+  function fourFiles(): Docs {
     const d = clone();
+    for (const k of Object.keys(d)) if (k.endsWith('dreamspell.yaml')) delete d[k];
+    const list = file(d, 'schools').doc.schools as Record<string, Doc>;
+    for (const id of ['occult-same-tone', 'traditional-names']) delete list[id];
+    for (const sc of Object.values(list)) delete sc.dreamspell;
+    return d;
+  }
+  /** The four files plus a dreamspell file (edited by `edit`), and every school of the pack naming the row `default`. */
+  function bag(edit: (d: Doc) => void = () => {}, schoolsName = true): Docs {
+    const d = fourFiles();
     const ds = doc();
     edit(ds);
     d['./dreamspell.yaml'] = ds;
@@ -669,9 +680,11 @@ describe('the optional dreamspell.yaml', () => {
       .problems.map((p) => p.message)
       .join(' | ');
 
-  it('absent file, absent tables: the built-in four files give no dreamspell property and no school names a row', () => {
-    const r = parseMesoamericanData(base);
+  it('absent file, absent tables: the four files give no dreamspell property and no school names a row, and the hash is the one they always had', () => {
+    const r = parseMesoamericanData(fourFiles());
     expect(r.problems).toEqual([]);
+    // Before the Dreamspell file the four files hashed to this (ADR-0133): a user pack without the file keeps its hash.
+    expect(r.data?.hash).toBe('2f01c9f8571479f7');
     expect(r.data).not.toHaveProperty('dreamspell');
     for (const s of r.data?.schools ?? []) expect(s).not.toHaveProperty('dreamspell');
   });
@@ -694,21 +707,39 @@ describe('the optional dreamspell.yaml', () => {
     expect(r.data?.schools.every((s) => s.dreamspell === 'default')).toBe(true);
   });
 
-  it('the file is outside `hash`: the four files hash as before, the file has its own hash that follows its content only', () => {
-    const four = parseMesoamericanData(base).data;
+  it('the file is inside `hash` (ADR-0133): it moves the hash of the four files, an edit moves it again, the order of the keys does not; the file also has its own hash', () => {
+    const four = parseMesoamericanData(fourFiles()).data;
     const five = parseMesoamericanData(bag(() => {}, false)).data;
-    expect(five?.hash).toBe(four?.hash);
+    expect(five?.hash).not.toBe(four?.hash);
     expect(five?.dreamspell?.hash).not.toBe(five?.hash);
     const reordered = bag(() => {}, false);
     reordered['./dreamspell.yaml'] = Object.fromEntries(
       Object.entries(reordered['./dreamspell.yaml'] as Doc).reverse(),
     );
+    expect(parseMesoamericanData(reordered).data?.hash).toBe(five?.hash);
     expect(parseMesoamericanData(reordered).data?.dreamspell?.hash).toBe(five?.dreamspell?.hash);
     const edited = bag((d) => {
       d.guides['tone-table'].moves[1].move = -9;
     }, false);
     expect(parseMesoamericanData(edited).data?.dreamspell?.hash).not.toBe(five?.dreamspell?.hash);
-    expect(parseMesoamericanData(edited).data?.hash).toBe(four?.hash);
+    expect(parseMesoamericanData(edited).data?.hash).not.toBe(five?.hash);
+  });
+
+  it('the built-in pack has the file, names one row in each of its seven schools, and its rows match the fixture here', () => {
+    const d = parseMesoamericanData(base).data;
+    expect(d?.dreamspell).toBeDefined();
+    expect(d?.schools.map((x) => [x.id, x.dreamspell])).toEqual([
+      ['default', 'default'],
+      ['thompson-584285', 'default'],
+      ['martin-skidmore-584286', 'default'],
+      ['akbal-set', 'default'],
+      ['kan-set', 'default'],
+      ['occult-same-tone', 'occult-same-tone'],
+      ['traditional-names', 'traditional-names'],
+    ]);
+    expect(d?.dreamspell?.seals.list.map((e) => e.name)).toEqual(SEALS);
+    expect(d?.dreamspell?.tones.list.map((e) => e.name)).toEqual(TONES);
+    expect(d?.dreamspell?.guides['tone-table']).toMatchObject({ draft: true, moves: MOVES });
   });
 
   it('is not one of the four table files: a bag with it alone is not a Mesoamerican pack', () => {
@@ -720,7 +751,7 @@ describe('the optional dreamspell.yaml', () => {
     expect(refused(bag((d) => delete d.rows.default))).toContain(
       '`default.dreamspell` names `default`, which dreamspell.yaml does not define',
     );
-    const none = clone();
+    const none = fourFiles();
     file(none, 'schools').doc.schools.default.dreamspell = 'default';
     expect(refused(none)).toContain(
       '`default.dreamspell` names `default`, but the pack has no dreamspell.yaml',

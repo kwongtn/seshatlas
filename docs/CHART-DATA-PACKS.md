@@ -192,6 +192,13 @@ Rows in `schools.yaml`, each with a `source` note:
 - `year_bearers`: `offset` 0, 1 or 2, the Haab position whose Tzolk'in day is the year bearer. This is a convention of the school, not an option.
 - `schools`: `day_signs`, `haab_months`, `lords` (table ids) and `correlation`, `aztec_alignment`, `year_bearer` (row ids): all six, none left out.
 
+**The optional `dreamspell.yaml`** (SPEC sections 12.8 and 12.9, round R-3a4; the built-in pack has it, ADR-0133) holds what the Dreamspell count of the birth date needs: a modern count (1990), **not the
+traditional one**, computed from the civil date alone (it does not depend on the correlation). Its keys: `seals` and `tones` (`list:` of exactly 20 and 13 `{ key, name }` in the order of their numbers), `guides` (the move of the seal for each of
+the 13 tones, `moves: [{ tone, move }]`, and `draft: true` while the table rests on one implementation), `analogs` (`seal_sum`), `antipodes` (`seal_step`), `occults` (`seal_sum`, and `flip_tone` with a `tone_sum` when the tones add up, or
+`flip_tone: false` to keep the tone), `position_names` (the five traditional names, `destiny`, `guide`, `analog`, `antipode` and `occult`) and `rows`, each naming one rule of every kind (and optionally a row of position names). Every table and row has a
+`source` note; the file stores names and numbers, never a meaning. A school opts in with `dreamspell: <row id>`; one that names none gives the state `not_in_pack` in the payload, and a pack without the file works as before. **The file is part of the pack hash**
+(a pack without it hashes as it always did). It is refused when a list has the wrong length, a Guide table lacks one of the 13 tones, a rule is out of range, or a school names a row the file lacks (or a file the pack lacks).
+
 Precedence is the usual one: a value the person set (`correlation`, `aztec_alignment`, `school` in Settings) beats the school's, which beats the pack's default school.
 A pack of this adapter is chosen, and its school is picked, in Settings like the others; the chart records the pack (`id@version`), the hash of its files and the school.
 

@@ -3,6 +3,7 @@
 // It uses the same core functions as the server (`chartsMayLeave`, `chartPlaceMayLeave`), so the explanation and the rule cannot
 // drift, and it never decides for the server: a request is always sent and a 409 is always believed.
 import {
+  CHART_PROVIDER_IDS,
   type ChartExportKind,
   chartPlaceMayLeave,
   chartsMayLeave,
@@ -11,24 +12,19 @@ import {
   type Settings,
   strictestProfile,
 } from '@seshatlas/core';
+import { KIND_ROWS } from '@seshatlas/core/chartviz';
 import type { MessageKey, Params } from '../i18n/index.svelte.js';
 import { readStored, writeStored } from './figure.js';
 import type { ChartProvider } from './language.js';
 
-/** The pictures each chart tab can make; 八字 and Vedic have two. A chart with none (`[]`) has no picture and no save button. */
-export const EXPORT_KINDS: Record<ChartProvider, readonly ChartExportKind[]> = {
-  'western-astrology': ['western'],
-  ziwei: ['ziwei'],
-  bazi: ['bazi-pillars', 'bazi-sky'],
-  mesoamerican: [], // tables only: no picture, no print view (copy as text stays)
-  hebrew: [], // tables only, like the Mesoamerican calendars
-  'human-design': [], // tables only: no picture, no print view (copy as text stays)
-  vedic: ['vedic-north', 'vedic-south'], // the North and South Indian squares (MM.5f)
-  'feng-shui': [], // tables only: no picture (no luopan), no print view (copy as text stays)
-  numerology: [], // tables only: no picture, no print view (copy as text stays)
-  gematria: [], // tables only: no picture, no print view (copy as text stays)
-  kp: [], // tables only: no picture, no print view (copy as text stays)
-};
+/**
+ * The pictures each chart tab can make, from the registry rows (`@seshatlas/core/chartviz` `KIND_ROWS`, in row order: 八字 and
+ * Vedic have two). A chart with none (`[]`) has no picture and no save button; its tab shows tables only (copy as text stays).
+ */
+const kindsOfTab = Object.fromEntries(
+  CHART_PROVIDER_IDS.map((p) => [p, KIND_ROWS.filter((r) => r.tab === p).map((r) => r.id)]),
+) as Record<ChartProvider, ChartExportKind[]>;
+export const EXPORT_KINDS: Record<ChartProvider, readonly ChartExportKind[]> = kindsOfTab;
 
 /** Can this chart be saved as a picture (and printed)? */
 export const hasPicture = (p: ChartProvider): boolean => EXPORT_KINDS[p].length > 0;
@@ -40,14 +36,12 @@ export function firstKind(p: ChartProvider): ChartExportKind {
   return k;
 }
 
-export const KIND_LABEL: Record<ChartExportKind, MessageKey> = {
-  western: 'charts.export.kind.western',
-  ziwei: 'charts.export.kind.ziwei',
-  'bazi-pillars': 'charts.export.kind.bazi-pillars',
-  'bazi-sky': 'charts.export.kind.bazi-sky',
-  'vedic-north': 'charts.export.kind.vedic-north',
-  'vedic-south': 'charts.export.kind.vedic-south',
+/** The catalog key of each picture's name, from its row; the type fails to compile for a key the catalogs do not have. */
+type Rows = (typeof KIND_ROWS)[number];
+const labels = Object.fromEntries(KIND_ROWS.map((r) => [r.id, r.labelKey])) as {
+  [R in Rows as R['id']]: R['labelKey'];
 };
+export const KIND_LABEL: Record<ChartExportKind, MessageKey> = labels;
 
 export type Header = 'minimal' | 'label' | 'full';
 export type Theme = 'light' | 'dark' | 'print';

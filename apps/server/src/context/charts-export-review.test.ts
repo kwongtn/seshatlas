@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type EntityView, ExportRecord, setEphemerisBackend } from '@seshatlas/core';
+import type { BuiltinKind } from '@seshatlas/core/chartviz';
 import { strToU8, zipSync } from 'fflate';
 import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -52,7 +53,7 @@ const person = (over: Record<string, unknown> = {}) => {
     201,
   );
 };
-type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky' | 'vedic-north' | 'vedic-south';
+type Kind = BuiltinKind;
 const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
   chart,
   format: 'svg',

@@ -58,6 +58,23 @@ export {
   withGlyphs,
 } from './glyphs.js';
 export { type HeaderLine, withFooter, withHeader, wrapText } from './header.js';
+export {
+  BUILTIN_KINDS,
+  type BuiltinKind,
+  type BuiltinRow,
+  byKind,
+  isPackKind,
+  KIND_ROWS,
+  type Kind,
+  type KindFamily,
+  type KindRow,
+  type KindRowOf,
+  kindRow,
+  PACK_KIND_MAX,
+  PACK_KIND_PATTERN,
+  type PackKindId,
+  type TermKind,
+} from './kinds.js';
 export { MAX_PATH_BYTES, MAX_PATH_SEGMENTS, pathDataProblem } from './path-data.js';
 export {
   type CircleNode,

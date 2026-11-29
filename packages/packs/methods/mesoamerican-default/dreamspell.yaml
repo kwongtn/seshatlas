@@ -1,0 +1,118 @@
+# dreamspell.yaml: the Dreamspell count of the Mesoamerican payload (SPEC 12.8 and 12.9, round R-3a4). The twenty seals and the thirteen tones in order, the rules of the four
+# related kins as rows (the Guide table is marked draft), the traditional names of the five positions, and the rows that a school names. Names and numbers only: no meaning of a seal,
+# a tone or a position is stored. Hand-written; the file is part of the pack hash. A modern count (1990), not the traditional one. Format: docs/CHART-DATA-PACKS.md.
+schema: seshatlas/mesoamerican-dreamspell/v1
+seals:
+  name: { en: "Dreamspell seals" }
+  source: "The twenty seal names in order, as listed on Wikipedia (Dreamspell) and on the seal page of yokai.jp, which agree (read on 29 November 2026). A seal is its number, 1 to 20. Secondary sources: no primary text of the 1990 count was found."
+  list:
+    - { key: red-dragon, name: "Red Dragon" }
+    - { key: white-wind, name: "White Wind" }
+    - { key: blue-night, name: "Blue Night" }
+    - { key: yellow-seed, name: "Yellow Seed" }
+    - { key: red-serpent, name: "Red Serpent" }
+    - { key: white-world-bridger, name: "White World-Bridger" }
+    - { key: blue-hand, name: "Blue Hand" }
+    - { key: yellow-star, name: "Yellow Star" }
+    - { key: red-moon, name: "Red Moon" }
+    - { key: white-dog, name: "White Dog" }
+    - { key: blue-monkey, name: "Blue Monkey" }
+    - { key: yellow-human, name: "Yellow Human" }
+    - { key: red-skywalker, name: "Red Skywalker" }
+    - { key: white-wizard, name: "White Wizard" }
+    - { key: blue-eagle, name: "Blue Eagle" }
+    - { key: yellow-warrior, name: "Yellow Warrior" }
+    - { key: red-earth, name: "Red Earth" }
+    - { key: white-mirror, name: "White Mirror" }
+    - { key: blue-storm, name: "Blue Storm" }
+    - { key: yellow-sun, name: "Yellow Sun" }
+tones:
+  name: { en: "Dreamspell tones" }
+  source: "The thirteen tone names in order, Magnetic to Cosmic, as listed on Wikipedia (Dreamspell) and on the tone page of yokai.jp, which agree (read on 29 November 2026). A tone is its number, 1 to 13."
+  list:
+    - { key: magnetic, name: "Magnetic" }
+    - { key: lunar, name: "Lunar" }
+    - { key: electric, name: "Electric" }
+    - { key: self-existing, name: "Self-Existing" }
+    - { key: overtone, name: "Overtone" }
+    - { key: rhythmic, name: "Rhythmic" }
+    - { key: resonant, name: "Resonant" }
+    - { key: galactic, name: "Galactic" }
+    - { key: solar, name: "Solar" }
+    - { key: planetary, name: "Planetary" }
+    - { key: spectral, name: "Spectral" }
+    - { key: crystal, name: "Crystal" }
+    - { key: cosmic, name: "Cosmic" }
+guides:
+  tone-table:
+    name: { en: "Guide: the seal moved by the tone" }
+    draft: true
+    source: "DRAFT. The move of the seal for each tone, the tone kept, from one open-source implementation, the Omarchy Dreamspell calendar (MIT code): tones 1, 6 and 11 move 0; 2, 7 and 12 move -8; 3, 8 and 13 move 4; 4 and 9 move -4; 5 and 10 move 8. Two point checks agree: tone 9 (soulencia.com, kin 165 gives kin 61) and tone 2 (a community forum example, kin 80 gives kin 132). The other tones rest on that one table. No primary text was found."
+    moves:
+      - { tone: 1, move: 0 }
+      - { tone: 2, move: -8 }
+      - { tone: 3, move: 4 }
+      - { tone: 4, move: -4 }
+      - { tone: 5, move: 8 }
+      - { tone: 6, move: 0 }
+      - { tone: 7, move: -8 }
+      - { tone: 8, move: 4 }
+      - { tone: 9, move: -4 }
+      - { tone: 10, move: 8 }
+      - { tone: 11, move: 0 }
+      - { tone: 12, move: -8 }
+      - { tone: 13, move: 4 }
+analogs:
+  seal-sum-19:
+    name: { en: "Analog: the seals add to 19" }
+    seal_sum: 19
+    source: "The seal numbers of a kin and its Analog add to 19 round the ring of twenty (so seals 19 and 20 pair with each other); the tone is kept. The Omarchy implementation ('around the ring'), a community forum thread ('19 minus') and soulencia (kin 165, seal 14). yokai.jp gives a seal sum of 21 instead, which puts the Analog on the seal of the Occult; no other source does. The wrap of seals 19 and 20 rests on the Omarchy wording and on the forum example (kin 80, seal 20, gives kin 119, seal 19)."
+antipodes:
+  seal-plus-10:
+    name: { en: "Antipode: the seal plus 10" }
+    seal_step: 10
+    source: "The seal number plus 10 round the ring of twenty, the tone kept, which is the kin 130 places on. The Omarchy implementation ('exactly 10 places away'), calculatorsheaven ('seal index + 10 mod 20'), yokai.jp ('differ by 10'), soulencia (kin 165, seal 15) and a forum example (kin 80 gives kin 210). The forum's prose 'count 10 kin' contradicts its own example."
+occults:
+  kin-sum-261:
+    name: { en: "Occult: the kins add to 261" }
+    seal_sum: 21
+    flip_tone: true
+    tone_sum: 14
+    source: "The kin that adds to 261 with the birth kin: seal 21 minus the seal and tone 14 minus the tone (an identity for all 260 kins, checked). yokai.jp and calculatorsheaven give the kin sum; a community forum thread gives seal 21 minus and tone 14 minus, and its own example (kin 80 gives kin 181) follows it, though its poster says the tone idea is not generally recognised. The Omarchy implementation keeps the tone (row same-tone)."
+  same-tone:
+    name: { en: "Occult: seal 21 minus the seal, same tone" }
+    seal_sum: 21
+    flip_tone: false
+    source: "Seal 21 minus the seal, the tone kept: the Omarchy implementation ('all five share the kin's tone') and soulencia, whose kin 165 page prints seal 16. It differs from kin-sum-261 only in the tone; the school occult-same-tone names it."
+position_names:
+  traditional:
+    name: { en: "Traditional names of the positions" }
+    destiny: "Destiny"
+    guide: "Guide"
+    analog: "Analog"
+    antipode: "Antipode"
+    occult: "Occult"
+    source: "Destiny (the centre), Guide, Analog, Antipode and Occult are the names that yokai.jp and the Omarchy implementation give the five positions. Names only: the meaning texts of those sites are not copied, and the pack stores no meaning. Plain words for the positions are not pack data."
+rows:
+  default:
+    name: { en: "Dreamspell, common conventions" }
+    guide: tone-table
+    analog: seal-sum-19
+    antipode: seal-plus-10
+    occult: kin-sum-261
+    source: "The conventions that the schools of the built-in pack name: the Guide table tone-table, the Analog seal sum 19, the Antipode plus 10 and the Occult by the kin sum 261, with plain words for the positions. Each part cites its own source in its row."
+  occult-same-tone:
+    name: { en: "Dreamspell, Occult keeps the tone" }
+    guide: tone-table
+    analog: seal-sum-19
+    antipode: seal-plus-10
+    occult: same-tone
+    source: "As default, with the Occult keeping the tone of the birth kin."
+  traditional-names:
+    name: { en: "Dreamspell, traditional names" }
+    guide: tone-table
+    analog: seal-sum-19
+    antipode: seal-plus-10
+    occult: kin-sum-261
+    names: traditional
+    source: "As default, with the five positions called by their traditional names."

@@ -5,6 +5,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { EntityBirth } from '../domain/entity.js';
 import { p2Findings } from '../guides/p2.js';
+import { stripPhones } from '../redaction/patterns.js';
 import { zonedTimestamp } from '../time.js';
 import { CHART_NEEDS, ChartError, chartApplicability, civilDateOf } from './chart.js';
 import { parseMesoamericanData } from './chart-data-mesoamerican.js';
@@ -60,6 +61,8 @@ describe('the payload', () => {
       'pack',
     ]);
     expect(Object.keys(p)[11]).toBe('labels'); // the names a render needs (a deviation, recorded in the ADR)
+    expect(Object.keys(p)[12]).toBe('dreamspell'); // R-3a4: a trailing key, so the twelve above stay an exact prefix
+    expect(Object.keys(p)).toHaveLength(13);
     expect(p.long_count).toEqual({ baktun: 13, katun: 0, tun: 0, winal: 0, kin: 0 });
     expect(p.tzolkin).toEqual({ number: 4, sign: 'ajaw' });
     expect(p.haab).toEqual({ day: 3, month: 'kankin' });
@@ -154,6 +157,282 @@ describe('the payload', () => {
     expect(mesoamericanProvider.render(JSON.parse(JSON.stringify(a)), 'en')).toBe(
       mesoamericanProvider.render(a, 'en'),
     );
+  });
+});
+
+/** A user pack made before R-3a4: no Dreamspell file and no school naming a row (so its hash is the one the four files always had). */
+const stripFile = (): typeof data => {
+  const d = structuredClone(data) as Record<string, Record<string, unknown>>;
+  for (const k of Object.keys(d)) if (k.endsWith('dreamspell.yaml')) delete d[k];
+  const f = Object.keys(d).find((k) => k.endsWith('schools.yaml')) ?? '';
+  const list = (d[f]?.schools ?? {}) as Record<string, Record<string, unknown>>;
+  for (const id of ['occult-same-tone', 'traditional-names']) delete list[id];
+  for (const sc of Object.values(list)) delete sc.dreamspell;
+  return d as typeof data;
+};
+
+describe("the Dreamspell count (R-3a4, ADR-0133): a modern count of the civil date, not the Tzolk'in position", () => {
+  const ds = (wall: string, o: ProviderOptions = {}) => facts(wall, o).dreamspell;
+  it('2012-12-21 is kin 207 (as secondary sources print it): the key order, the typed fields, the four related kins and the rows used', () => {
+    const p = facts('2012-12-21T12:00');
+    expect(Object.keys(p.dreamspell ?? {})).toEqual([
+      'count',
+      'kin',
+      'seal',
+      'tone',
+      'positions',
+      'conventions',
+    ]);
+    expect(p.dreamspell).toEqual({
+      count: 'dreamspell',
+      kin: 207,
+      seal: 'blue-hand',
+      tone: 12,
+      // computed, not published values (two independent paths in mesoamerican-dreamspell.test.ts)
+      positions: {
+        guide: { kin: 259, seal: 'blue-storm', tone: 12 },
+        analog: { kin: 12, seal: 'yellow-human', tone: 12 },
+        antipode: { kin: 77, seal: 'red-earth', tone: 12 },
+        occult: { kin: 54, seal: 'white-wizard', tone: 2 },
+      },
+      conventions: {
+        row: 'default',
+        guide: 'tone-table',
+        analog: 'seal-sum-19',
+        antipode: 'seal-plus-10',
+        occult: 'kin-sum-261',
+        names: null,
+        draft: true,
+      },
+    });
+    // the names the block uses, by pack key (a seal) or by the number as text (a tone), and no position names for plain words
+    expect(Object.keys(p.labels.dreamspell?.seals ?? {}).sort()).toEqual(
+      ['blue-hand', 'blue-storm', 'red-earth', 'white-wizard', 'yellow-human'].sort(),
+    );
+    expect(Object.keys(p.labels.dreamspell?.tones ?? {}).sort()).toEqual(['12', '2']);
+    expect(p.labels.dreamspell?.seals['blue-hand']).toEqual({ name: 'Blue Hand' });
+    expect(p.labels.dreamspell?.tones['12']).toEqual({ name: 'Crystal' });
+    expect(p.labels.dreamspell).not.toHaveProperty('positions');
+    expect(Object.keys(p.labels)).toEqual(['maya', 'nahuatl', 'haab', 'lords', 'dreamspell']);
+  });
+
+  it('26 July 1987 is kin 34, the anchor of the count (an input of the formula, not a test of it), and 26 July 2039 is kin 34 again', () => {
+    expect(ds('1987-07-26T12:00')).toMatchObject({ kin: 34, seal: 'white-wizard', tone: 8 });
+    // 52 x 365 = 18,980 = 73 x 260 and no 29 February is counted
+    expect(ds('2039-07-26T12:00')).toMatchObject({ kin: 34, seal: 'white-wizard', tone: 8 });
+  });
+
+  it('is the count of the civil date only: no school but the row, no correlation, no Aztec row and no time of day changes it', () => {
+    const base = JSON.stringify(ds('1990-07-01T08:30'));
+    for (const o of [
+      { school: 'thompson-584285' },
+      { school: 'martin-skidmore-584286' },
+      { school: 'akbal-set' },
+      { school: 'kan-set' },
+      { correlation: 584286 },
+      { aztec_alignment: 'follows-tzolkin' },
+      { show_kiche: true },
+    ] as ProviderOptions[])
+      expect(JSON.stringify(ds('1990-07-01T08:30', o)), JSON.stringify(o)).toBe(base);
+    // and the traditional position of the same day is not the kin (they differ by 54 minus the leap days since 1987, mod 260)
+    const p = facts('2012-12-21T12:00');
+    const traditional = 13 * (p.thirteen_day_group.index - 1) + p.thirteen_day_group.day;
+    expect(traditional).toBe(160);
+    expect(p.dreamspell?.kin).toBe(207);
+  });
+
+  it('the schools of the pack choose the open conventions: the Occult keeps the tone, or the positions get their traditional names', () => {
+    const base = ds('2012-12-21T12:00');
+    const same = facts('2012-12-21T12:00', { school: 'occult-same-tone' });
+    expect(same.dreamspell).toMatchObject({
+      kin: 207,
+      positions: { occult: { kin: 194, seal: 'white-wizard', tone: 12 } },
+      conventions: { row: 'occult-same-tone', occult: 'same-tone', names: null },
+    });
+    expect(same.dreamspell?.positions?.guide).toEqual(base?.positions?.guide);
+    expect(Object.keys(same.labels.dreamspell?.tones ?? {})).toEqual(['12']);
+    const trad = facts('2012-12-21T12:00', { school: 'traditional-names' });
+    expect(trad.dreamspell?.positions).toEqual(base?.positions);
+    expect(trad.dreamspell?.conventions).toMatchObject({
+      row: 'traditional-names',
+      names: 'traditional',
+    });
+    expect(trad.labels.dreamspell?.positions).toEqual({
+      destiny: 'Destiny',
+      guide: 'Guide',
+      analog: 'Analog',
+      antipode: 'Antipode',
+      occult: 'Occult',
+    });
+  });
+
+  it("a 29 February has no kin and never a neighbour's (leap_day), the rows used are still recorded, and no name is carried", () => {
+    for (const day of ['2024-02-29', '2000-02-29', '1600-02-29', '2400-02-29']) {
+      const p = facts(`${day}T12:00`);
+      expect(p.dreamspell, day).toEqual({
+        count: 'dreamspell',
+        kin: null,
+        seal: null,
+        tone: null,
+        positions: null,
+        conventions: expect.objectContaining({ row: 'default', draft: true }),
+        reason: 'leap_day',
+      });
+      expect(p.labels, day).not.toHaveProperty('dreamspell');
+    }
+    // the day before and the day after are ordinary and follow each other: the count skips the leap day
+    const before = ds('2024-02-28T12:00')?.kin;
+    const after = ds('2024-03-01T12:00')?.kin;
+    expect(typeof before).toBe('number');
+    expect(after).toBe(((before as number) % 260) + 1);
+  });
+
+  it('a school that names no row, or a pack without the file, says not_in_pack and computes nothing (no throw)', () => {
+    const noFile = mesoamericanFacts(born('2012-12-21T12:00'), {
+      chart_data: stripFile(),
+      chart_pack: 'mine@1.0.0',
+    });
+    const noRow = structuredClone(data) as Record<string, { schools?: Record<string, object> }>;
+    const f = Object.keys(noRow).find((k) => k.endsWith('schools.yaml')) ?? '';
+    const school = noRow[f]?.schools?.default as { dreamspell?: string } | undefined;
+    if (school) delete school.dreamspell;
+    const bare = mesoamericanFacts(born('2012-12-21T12:00'), { chart_data: noRow as typeof data });
+    for (const p of [noFile, bare]) {
+      expect(p.dreamspell).toEqual({
+        count: 'dreamspell',
+        kin: null,
+        seal: null,
+        tone: null,
+        positions: null,
+        conventions: null,
+        reason: 'not_in_pack',
+      });
+      expect(p.labels).not.toHaveProperty('dreamspell');
+      expect(p.tzolkin).toEqual({ number: 4, sign: 'ajaw' }); // the other eight blocks are as before
+    }
+    // a pack without the file keeps the hash it always had (the file is in the hash only when it is there)
+    expect(noFile.pack.hash).toBe('2f01c9f8571479f7');
+  });
+
+  it('the cache key moves with the file: an edit of the Guide table, or a pack without it, is another key', () => {
+    const i = born('2012-12-21T12:00');
+    const key = (o: ProviderOptions) => mesoamericanProvider.cacheKey(i, o);
+    const edited = structuredClone(data) as Record<
+      string,
+      { guides?: Record<string, { moves: { tone: number; move: number }[] }> }
+    >;
+    const k = Object.keys(edited).find((x) => x.endsWith('dreamspell.yaml')) ?? '';
+    const move = edited[k]?.guides?.['tone-table']?.moves[1];
+    if (move) move.move = -9;
+    expect(key({ chart_data: edited as typeof data, chart_pack: ref })).not.toBe(key(opts));
+    expect(key({ chart_data: stripFile(), chart_pack: ref })).not.toBe(key(opts));
+  });
+
+  it('the first twelve keys of a payload are as they were: only `dreamspell` and `labels.dreamspell` are new', () => {
+    const p = facts('2012-12-21T12:00');
+    const { dreamspell: _d, ...rest } = p;
+    const { dreamspell: _l, ...labels } = rest.labels;
+    const legacy = mesoamericanFacts(born('2012-12-21T12:00'), {
+      chart_data: stripFile(),
+      chart_pack: ref,
+    });
+    const { dreamspell: _n, ...old } = legacy;
+    expect({ ...rest, labels, pack: undefined }).toEqual({ ...old, pack: undefined });
+    expect(rest.pack.hash).not.toBe(legacy.pack.hash);
+  });
+});
+
+describe('the Dreamspell section of the render (R-3a4)', () => {
+  const HEAD = {
+    en: '### Dreamspell count (modern, 1990), not the traditional count',
+    'zh-CN': '### Dreamspell 计数（现代，1990 年），不是传统计数',
+    'zh-TW': '### Dreamspell 計數（現代，1990 年），不是傳統計數',
+  } as const;
+  it("is headed with the owner's label in each language, after the eight, and is the ninth prompt variable", () => {
+    const p = facts('2012-12-21T12:00');
+    for (const [l, h] of Object.entries(HEAD)) {
+      const text = mesoamericanProvider.render(p, l);
+      expect(text, l).toContain(h);
+      expect(text.indexOf(h), l).toBeGreaterThan(
+        text.indexOf(
+          l === 'en' ? '### Aztec day' : l === 'zh-CN' ? '### 阿兹特克日' : '### 阿茲特克日',
+        ),
+      );
+      expect(mesoamericanVariables(p, l).dreamspell.startsWith(h), l).toBe(true);
+    }
+  });
+  it('writes one line for each position: plain words by default, the traditional names under the school that shows them, each number set apart by a word', () => {
+    const p = facts('2012-12-21T12:00');
+    expect(mesoamericanVariables(p, 'en').dreamspell).toBe(
+      [
+        HEAD.en,
+        '',
+        '- Centre: Blue Hand, kin 207, tone 12 (Crystal)',
+        '- Top: Blue Storm, kin 259, tone 12 (Crystal)',
+        '- Right: Yellow Human, kin 12, tone 12 (Crystal)',
+        '- Left: Red Earth, kin 77, tone 12 (Crystal)',
+        '- Bottom: White Wizard, kin 54, tone 2 (Lunar)',
+        '- Convention row: default; the Guide table is a draft',
+      ].join('\n'),
+    );
+    const trad = mesoamericanVariables(
+      facts('2012-12-21T12:00', { school: 'traditional-names' }),
+      'en',
+    ).dreamspell;
+    for (const w of ['Destiny', 'Guide', 'Analog', 'Antipode', 'Occult'])
+      expect(trad).toContain(`- ${w}: `);
+    expect(trad).not.toContain('Centre');
+    expect(mesoamericanVariables(p, 'zh-CN').dreamspell).toContain(
+      '- 中央: Blue Hand, KIN 207, 调性 12 (Crystal)',
+    );
+    expect(mesoamericanVariables(p, 'zh-TW').dreamspell).toContain(
+      '- 下: White Wizard, KIN 54, 調性 2 (Lunar)',
+    );
+  });
+  it('says the typed state of a 29 February and of a school with no row, and draws a payload without the block the same way', () => {
+    const leap = mesoamericanVariables(facts('2024-02-29T12:00'), 'en').dreamspell;
+    expect(leap).toContain('- No Dreamspell kin on 29 February (the day is not counted).');
+    expect(leap).not.toContain('Centre');
+    const none = mesoamericanFacts(born('2012-12-21T12:00'), {
+      chart_data: stripFile(),
+      chart_pack: ref,
+    });
+    // a payload stored before R-3a4 has no key: the same text as `not_in_pack`, no throw, in every language
+    const old = structuredClone(facts('2012-12-21T12:00')) as Partial<MesoamericanPayload>;
+    delete old.dreamspell;
+    delete old.labels?.dreamspell;
+    const STATE = {
+      en: 'The school names no Dreamspell row, so nothing is computed.',
+      'zh-CN': '该流派未指定 Dreamspell 行，因此不作计算。',
+      'zh-TW': '該流派未指定 Dreamspell 行，因此不作計算。',
+    } as const;
+    for (const l of ['en', 'zh-CN', 'zh-TW'] as const) {
+      const want = [HEAD[l], '', `- ${STATE[l]}`].join('\n');
+      expect(mesoamericanVariables(none, l).dreamspell, l).toBe(want);
+      expect(mesoamericanVariables(old as MesoamericanPayload, l).dreamspell, l).toBe(want);
+      expect(renderMesoamericanBody(old as MesoamericanPayload, l), l).toContain(want);
+    }
+  });
+  it('draws a stored block whose names are missing as the pack keys, and one with no positions as the centre alone (no throw)', () => {
+    const q = structuredClone(facts('2012-12-21T12:00'));
+    delete q.labels.dreamspell;
+    const text = mesoamericanVariables(q, 'en').dreamspell;
+    expect(text).toContain('- Centre: blue-hand, kin 207, tone 12 (12)');
+    const r = structuredClone(facts('2012-12-21T12:00')) as {
+      dreamspell: { positions: unknown };
+    } & MesoamericanPayload;
+    r.dreamspell.positions = null;
+    expect(mesoamericanVariables(r, 'en').dreamspell).not.toContain('- Top:');
+  });
+  it('leaves the redactor nothing to take for a phone number, on any date, school or language (one number to a text node)', () => {
+    for (let i = 0; i < 400; i++) {
+      const day = new Date(Date.UTC(1900, 0, 1) + i * 97 * 86_400_000).toISOString().slice(0, 10);
+      for (const school of ['default', 'occult-same-tone', 'traditional-names'])
+        for (const l of ['en', 'zh-CN', 'zh-TW']) {
+          const text = mesoamericanVariables(facts(`${day}T12:00`, { school }), l).dreamspell;
+          expect(stripPhones(text), `${day} ${school} ${l}`).toBe(text);
+        }
+    }
   });
 });
 
@@ -392,7 +671,7 @@ describe('the render', () => {
   beforeAll(() => {
     p = facts('2012-12-21T12:00');
   });
-  it('has one section per payload key from long_count to aztec, says "a calendar day" and ends with the footer', () => {
+  it('has one section per payload key from long_count to aztec and one for dreamspell, says "a calendar day" and ends with the footer', () => {
     const text = mesoamericanProvider.render(p, 'en');
     for (const h of [
       '### Long Count',
@@ -403,6 +682,7 @@ describe('the render', () => {
       '### Lord of the Night',
       '### Year bearer',
       '### Aztec day',
+      '### Dreamspell count (modern, 1990), not the traditional count',
     ])
       expect(text).toContain(h);
     expect(text).toContain('13.0.0.0.0');
@@ -427,7 +707,7 @@ describe('the render', () => {
     expect(on).toContain("1 Kaban (K'iche': No'j)");
     expect(on).not.toContain("Xochitl (K'iche'"); // Nahuatl signs have no K'iche' name
   });
-  it('the prompt variables are the eight sections, without a footer', () => {
+  it('the prompt variables are the nine sections, without a footer (nine after R-3a4)', () => {
     const v = mesoamericanVariables(p, 'en');
     expect(Object.keys(v)).toEqual([
       'long_count',
@@ -438,6 +718,7 @@ describe('the render', () => {
       'lord_of_night',
       'year_bearer',
       'aztec',
+      'dreamspell',
     ]);
     for (const s of Object.values(v)) expect(s).not.toContain('Computed by');
     expect(renderMesoamericanBody(p, 'en')).toBe(
@@ -462,6 +743,7 @@ describe('P2: nothing says what a day means', () => {
     '2000-01-01',
     '2012-12-21',
     '2026-11-25',
+    '2024-02-29', // no kin: the typed state is scanned too
     '2400-12-31',
   ];
   it('every render string in en, zh-CN and zh-TW has no second person, prediction or value word', () => {
@@ -470,6 +752,8 @@ describe('P2: nothing says what a day means', () => {
         {},
         { show_kiche: true },
         { school: 'akbal-set' },
+        { school: 'traditional-names' },
+        { school: 'occult-same-tone' },
         { aztec_alignment: 'follows-tzolkin' },
       ] as ProviderOptions[]) {
         const payload = facts(`${d}T12:00`, o);

@@ -1,8 +1,18 @@
 // Bundle options, prompt provenance and ExportRecord (SPEC §5.10, §5.13, §10.1, §10.5).
 import { z } from 'zod';
+import { BUILTIN_KINDS, isPackKind, type PackKindId } from '../chartviz/kinds.js';
 import { Id } from '../ids.js';
 import { TemplateDraft } from '../prompts/draft.js';
-import { BlockId, BundleHash, PackRef, ruleIssue, TemplateId, Timestamp } from './common.js';
+import {
+  BlockId,
+  BundleHash,
+  PackId,
+  PackRef,
+  ruleIssue,
+  Semver,
+  TemplateId,
+  Timestamp,
+} from './common.js';
 import { ReadingFilter } from './filter.js';
 
 export const RedactionProfile = z.enum(['none', 'pseudonymize', 'strip']);
@@ -88,14 +98,22 @@ export const ChartRef = z.strictObject({
   // A picture that left as a file (ADR-0071). All optional, so a record of a copy (ADR-0050) stays valid. Never the picture.
   format: z.enum(['svg', 'png']).optional(),
   /**
-   * The chart kind drawn: the Western wheel, the 紫微 palaces, the 八字 pillars or the 八字 sky ring, and (MM.5f) the North or South
-   * Indian square picture of the Vedic chart. A record is stored JSON: an OLDER build cannot read a record that names a kind it
-   * does not have (the enum refuses it), so after a downgrade the records of the two Vedic kinds fail to parse; the owner approved
-   * widening this list (docs/handoffs/mm-5f-status.md question 4, ADR of MM.5f).
+   * The chart kind drawn: a built-in picture (the rows of `chartviz/kinds.ts`: the Western wheel, the 紫微 palaces, the 八字 pillars
+   * or sky ring, the Vedic North or South square, and what a later slice adds) OR the kind of a diagram pack (`pack:<id>/<name>`,
+   * ADR-0132). A record is stored JSON: an OLDER build cannot read a record of a newer one (the enum refuses a built-in kind it
+   * does not have; a strict object refuses a key it does not have), and a record cannot be removed. The owner approved widening
+   * this list (docs/handoffs/mm-5f-status.md question 4). `view` and `pack` are widened TOGETHER, in this one edit, because each is
+   * a one-way change to stored data and this object is strict: a second edit later would be a second door that no earlier build
+   * could pass. The two fields stay independent (no rule couples them) so a later build may write either without the other.
    */
   view: z
-    .enum(['western', 'ziwei', 'bazi-pillars', 'bazi-sky', 'vedic-north', 'vedic-south'])
+    .union([z.enum(BUILTIN_KINDS), z.custom<PackKindId>(isPackKind, 'Invalid pack kind id')])
     .optional(),
+  /**
+   * The diagram pack that drew a `pack:` view: its id and version, and (when known) its checksum in the form of `packChecksum`.
+   * A build without that pack shows the record as "diagram pack not installed" and never fails on it.
+   */
+  pack: z.strictObject({ id: PackId, version: Semver, hash: BundleHash.optional() }).optional(),
   /**
    * The chart style pack the picture was drawn in (M7.7): `<id>@<version>`, or `default` when no style pack was installed. It is any
    * pack ref the installer accepts (`kwongtn/my-look@1.0.0-RC1+b5`): a narrower pattern here made one export with such a pack break

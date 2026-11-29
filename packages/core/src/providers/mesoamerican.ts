@@ -1,5 +1,6 @@
 // Mesoamerican calendar facts for an entity's birth date (SPEC §12.9, MM.3a): the Long Count, Tzolk'in, Haab, Calendar
-// Round, thirteen-day group, Lord of the Night, year bearer and Aztec day. A day is named and nothing says what it means
+// Round, thirteen-day group, Lord of the Night, year bearer and Aztec day, and last `dreamspell`, the Dreamspell count of the civil
+// date (R-3a4, ADR-0133: a modern count, 1990, not the traditional one). A day is named and nothing says what it means
 // (P2). The cycle rules are in `mesoamerican-calendar.ts`; names, constants and conventions come from the chart-data pack
 // (`chart-data-mesoamerican.ts`), there is no library. Only the civil date of the birth is read (contract 5.4): any
 // `time_known`, no gender, no place. Display names the render needs travel in `labels` (as Western's do), so a stored
@@ -8,6 +9,8 @@ import { ChartError, civilDateOf, requireBirthDate } from './chart.js';
 import { type I18nName, pickSchool } from './chart-data.js';
 import {
   type DaySign,
+  type DreamspellPosition,
+  dreamspellRow,
   hasMesoamericanData,
   type MesoamericanChartData,
   type MesoamericanSchool,
@@ -17,6 +20,7 @@ import {
 import {
   type AztecAlignment,
   aztecDay,
+  type CivilDate,
   checkDateRange,
   haab,
   jdnOf,
@@ -27,13 +31,66 @@ import {
   tzolkin,
   yearBearer,
 } from './mesoamerican-calendar.js';
+import {
+  type DreamspellKin,
+  dreamspellKin,
+  dreamspellPositions,
+} from './mesoamerican-dreamspell.js';
 import { isChinese, isTraditional, type ProviderInput, type ProviderOptions } from './types.js';
 
 export type Label = { name: I18nName; kiche?: I18nName; glyph?: string };
 type Day = { number: number; sign: string };
 type HaabPair = { day: number; month: string };
 
-/** Keys in the order of SPEC §12.9, then `labels` (an addition: the names a render needs). */
+/** A kin of the Dreamspell count: `seal` is the pack key of the seal, `tone` the number 1 to 13. */
+export type DreamspellCell = { kin: number; seal: string; tone: number };
+/** The rows of the pack that the school's Dreamspell row stands for (ids), and whether its Guide table is a draft. */
+export type DreamspellConventions = {
+  row: string;
+  guide: string;
+  analog: string;
+  antipode: string;
+  occult: string;
+  /** The row of position names, or null when the positions are called by plain words (which are UI strings, not pack data). */
+  names: string | null;
+  draft: boolean;
+};
+/**
+ * The Dreamspell count of the civil date (SPEC §12.9 after R-3a4): a modern count (1990), not the Tzolk'in position, and independent
+ * of the correlation. No kin on a 29 February (`leap_day`), and nothing is computed for a school that names no row (`not_in_pack`).
+ */
+export type DreamspellPayload = {
+  count: 'dreamspell';
+} & (
+  | {
+      kin: number;
+      seal: string;
+      tone: number;
+      positions: {
+        guide: DreamspellCell;
+        analog: DreamspellCell;
+        antipode: DreamspellCell;
+        occult: DreamspellCell;
+      };
+      conventions: DreamspellConventions;
+    }
+  | {
+      kin: null;
+      seal: null;
+      tone: null;
+      positions: null;
+      conventions: DreamspellConventions | null;
+      reason: 'leap_day' | 'not_in_pack';
+    }
+);
+/** The names the Dreamspell block uses: seals by pack key, tones by number as text, and the five position names when the row shows them. */
+export type DreamspellLabels = {
+  seals: Record<string, Label>;
+  tones: Record<string, Label>;
+  positions?: Record<DreamspellPosition, I18nName>;
+};
+
+/** Keys in the order of SPEC §12.9, then `labels` (an addition: the names a render needs), and last `dreamspell` (R-3a4). */
 export type MesoamericanPayload = {
   long_count: LongCount;
   tzolkin: Day;
@@ -59,7 +116,11 @@ export type MesoamericanPayload = {
     nahuatl: Record<string, Label>;
     haab: Record<string, Label>;
     lords: Record<string, Label>;
+    /** Present with a kin. */
+    dreamspell?: DreamspellLabels;
   };
+  /** Absent from a payload stored before R-3a4 (or by a pack without the file): drawn as `not_in_pack`. */
+  dreamspell?: DreamspellPayload;
 };
 
 const parsed = new WeakMap<object, MesoamericanChartData | null>();
@@ -151,6 +212,82 @@ export function resolveMesoamericanOptions(
   };
 }
 
+const noKin = (reason: 'leap_day' | 'not_in_pack', conventions: DreamspellConventions | null) =>
+  ({
+    count: 'dreamspell',
+    kin: null,
+    seal: null,
+    tone: null,
+    positions: null,
+    conventions,
+    reason,
+  }) as const;
+
+/** The Dreamspell block of the civil date under the school's row, and the names it uses (none without a kin). Reads no place and no correlation. */
+function dreamspellOf(
+  date: CivilDate,
+  data: MesoamericanChartData,
+  school: MesoamericanSchool,
+): { block: DreamspellPayload; labels?: DreamspellLabels } {
+  const ds = data.dreamspell;
+  const id = school.dreamspell;
+  const row = ds && id !== undefined ? own(ds.rows, id) : undefined;
+  const resolved = ds && id !== undefined ? dreamspellRow(ds, id) : undefined;
+  if (!ds || !row || !resolved) return { block: noKin('not_in_pack', null) };
+  const conventions: DreamspellConventions = {
+    row: row.id,
+    guide: row.guide,
+    analog: row.analog,
+    antipode: row.antipode,
+    occult: row.occult,
+    names: row.names ?? null,
+    draft: own(ds.guides, row.guide)?.draft === true,
+  };
+  const day = dreamspellKin(date);
+  if (day.kin === null) return { block: noKin('leap_day', conventions) };
+  const four = dreamspellPositions(day, resolved.rules);
+  const sealKey = (k: DreamspellKin) => at(ds.seals.list, k.seal - 1).key;
+  const cell = (k: DreamspellKin): DreamspellCell => ({
+    kin: k.kin,
+    seal: sealKey(k),
+    tone: k.tone,
+  });
+  const used = [day, four.guide, four.analog, four.antipode, four.occult];
+  const n = resolved.names;
+  return {
+    block: {
+      count: 'dreamspell',
+      kin: day.kin,
+      seal: sealKey(day),
+      tone: day.tone,
+      positions: {
+        guide: cell(four.guide),
+        analog: cell(four.analog),
+        antipode: cell(four.antipode),
+        occult: cell(four.occult),
+      },
+      conventions,
+    },
+    labels: {
+      seals: Object.fromEntries(
+        used.map((k) => [sealKey(k), labelOf(at(ds.seals.list, k.seal - 1))]),
+      ),
+      tones: Object.fromEntries(
+        used.map((k) => [String(k.tone), labelOf(at(ds.tones.list, k.tone - 1))]),
+      ),
+      ...(n && {
+        positions: {
+          destiny: n.destiny,
+          guide: n.guide,
+          analog: n.analog,
+          antipode: n.antipode,
+          occult: n.occult,
+        },
+      }),
+    },
+  };
+}
+
 /** The provider's payload. Throws ChartError when the chart is not computable (never a guess). */
 export function mesoamericanFacts(
   input: ProviderInput,
@@ -194,6 +331,7 @@ export function mesoamericanFacts(
 
   const used = (list: readonly DaySign[], idx: number[]) =>
     Object.fromEntries(idx.map((i) => [at(list, i).key, labelOf(at(list, i))]));
+  const dream = dreamspellOf(date, data, o.school);
   return {
     long_count: longCount(n),
     tzolkin: day(t),
@@ -220,7 +358,9 @@ export function mesoamericanFacts(
       nahuatl: used(signs.nahuatl, [az.sign, az.group.first_sign]),
       haab: { [monthKey(h.month)]: labelOf(at(months.months, h.month)) },
       lords: { [`g${lord}`]: labelOf(at(lords.lords, lord - 1)) },
+      ...(dream.labels && { dreamspell: dream.labels }),
     },
+    dreamspell: dream.block,
   };
 }
 
@@ -256,6 +396,32 @@ const T = {
   pack: ['数据包', '資料包', 'Pack'],
   school: ['流派', '流派', 'School'],
   alignment: ['对位', '對位', 'alignment'],
+  // The Dreamspell section (R-3a4). The heading is the owner's label; the Chinese is for a native reader (docs/WORDING-REVIEW.md).
+  dreamspell: [
+    'Dreamspell 计数（现代，1990 年），不是传统计数',
+    'Dreamspell 計數（現代，1990 年），不是傳統計數',
+    'Dreamspell count (modern, 1990), not the traditional count',
+  ],
+  kin: ['KIN', 'KIN', 'kin'],
+  tone: ['调性', '調性', 'tone'],
+  // The plain words for the five positions of the cross (UI strings, not pack data); a row that names them gives the traditional names.
+  centre: ['中央', '中央', 'Centre'],
+  top: ['上', '上', 'Top'],
+  right: ['右', '右', 'Right'],
+  left: ['左', '左', 'Left'],
+  bottom: ['下', '下', 'Bottom'],
+  leapDay: [
+    '2 月 29 日没有 Dreamspell KIN（该日不计入）。',
+    '2 月 29 日沒有 Dreamspell KIN（該日不計入）。',
+    'No Dreamspell kin on 29 February (the day is not counted).',
+  ],
+  notInPack: [
+    '该流派未指定 Dreamspell 行，因此不作计算。',
+    '該流派未指定 Dreamspell 行，因此不作計算。',
+    'The school names no Dreamspell row, so nothing is computed.',
+  ],
+  conventionRow: ['约定行', '約定行', 'Convention row'],
+  guideDraft: ['指引表为草稿', '指引表為草稿', 'the Guide table is a draft'],
 } as const satisfies Record<string, Term>;
 
 /** A name is one plain line whatever the payload holds (a stored payload is data): no line break, no `|`. */
@@ -268,7 +434,7 @@ function pickName(n: I18nName | undefined, locale: string): string | undefined {
   return v === undefined ? undefined : clean(v);
 }
 
-/** The eight prompt variables `{{mesoamerican.<key>}}` (SPEC §12.9): Markdown sections without a footer. */
+/** The nine prompt variables `{{mesoamerican.<key>}}` (SPEC §12.9, nine after R-3a4): Markdown sections without a footer. */
 export interface MesoamericanVariables {
   long_count: string;
   tzolkin: string;
@@ -278,6 +444,7 @@ export interface MesoamericanVariables {
   lord_of_night: string;
   year_bearer: string;
   aztec: string;
+  dreamspell: string;
 }
 
 function sections(p: MesoamericanPayload, locale: string) {
@@ -310,6 +477,32 @@ function sections(p: MesoamericanPayload, locale: string) {
   const az = p.aztec;
   const section = (term: Term, ...lines: string[]) =>
     [head(term), '', ...lines.map((l) => `- ${l}`)].join('\n');
+  // The Dreamspell count: one line for each of the five positions, in the order of the cross (a number is always set apart by a word, so
+  // no run of digits reaches the redactor). A payload without the block is the same typed state as a school that names no row.
+  const d = p.dreamspell;
+  const ds = labels?.dreamspell;
+  const dsName = (k: Record<string, Label> | undefined, key: string | number) =>
+    name(own(k ?? {}, String(key)), String(key));
+  const plain = [t(T.top), t(T.right), t(T.left), t(T.bottom)];
+  const dsLines = (): string[] => {
+    if (!d || d.kin === null) return [d?.reason === 'leap_day' ? t(T.leapDay) : t(T.notInPack)];
+    const cell = (word: string, c: { kin: number; seal: string; tone: number } | undefined) =>
+      c
+        ? `${word}: ${dsName(ds?.seals, c.seal)}, ${t(T.kin)} ${c.kin}, ${t(T.tone)} ${c.tone} (${dsName(ds?.tones, c.tone)})`
+        : undefined;
+    const pn = ds?.positions;
+    const word = (k: DreamspellPosition, i: number) =>
+      (pn && pickName(pn[k], locale)) || (i < 0 ? t(T.centre) : (plain[i] ?? k));
+    const pos = d.positions;
+    return [
+      cell(word('destiny', -1), { kin: d.kin, seal: d.seal, tone: d.tone }),
+      cell(word('guide', 0), pos?.guide),
+      cell(word('analog', 1), pos?.analog),
+      cell(word('antipode', 2), pos?.antipode),
+      cell(word('occult', 3), pos?.occult),
+    ].filter((l): l is string => l !== undefined);
+  };
+  const cv = d?.conventions;
   return {
     long_count: section(
       T.long_count,
@@ -337,6 +530,15 @@ function sections(p: MesoamericanPayload, locale: string) {
       T.aztec,
       `${az.number} ${nahuatl(az.sign)}; ${group(az.group.index, az.group.first_sign, null, nahuatl)}; ${t(T.alignment)}: ${az.alignment}`,
     ),
+    dreamspell: section(
+      T.dreamspell,
+      ...dsLines(),
+      ...(cv
+        ? [
+            `${t(T.conventionRow)}: ${clean(String(cv.row))}${cv.draft ? `; ${t(T.guideDraft)}` : ''}`,
+          ]
+        : []),
+    ),
   } satisfies MesoamericanVariables;
 }
 
@@ -345,7 +547,7 @@ export const mesoamericanVariables = (
   locale: string,
 ): MesoamericanVariables => sections(p, locale);
 
-/** The eight sections and the pack line; the provider adds the footer. */
+/** The nine sections and the pack line; the provider adds the footer. */
 export function renderMesoamericanBody(p: MesoamericanPayload, locale: string): string {
   const lang = langOf(locale);
   const v = sections(p, locale);
@@ -358,6 +560,7 @@ export function renderMesoamericanBody(p: MesoamericanPayload, locale: string): 
     v.lord_of_night,
     v.year_bearer,
     v.aztec,
+    v.dreamspell,
     `${T.pack[lang]}: ${p.pack.pack ?? '-'} (${p.pack.hash}); ${T.school[lang]}: ${p.pack.school}`,
   ].join('\n\n');
 }

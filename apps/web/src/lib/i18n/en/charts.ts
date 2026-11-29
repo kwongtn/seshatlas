@@ -965,6 +965,9 @@ export default {
     '{format, select, svg {Saved as an SVG file} png {Saved as a PNG picture} other {Saved as a file}}',
   'charts.export.record.what':
     '{chart}, {theme, select, light {light} dark {dark} print {print} other {}} colours, {header, select, minimal {minimal header} label {header with label} full {full header} other {header}}, read as of {date}',
+  // A saved picture of a diagram pack that this install does not have (ADR-0132): the record still reads, with the pack named by id.
+  'charts.export.record.packMissing':
+    '{pack}, diagram pack not installed, {theme, select, light {light} dark {dark} print {print} other {}} colours, {header, select, minimal {minimal header} label {header with label} full {full header} other {header}}, read as of {date}',
   'charts.export.footNote':
     'Anyone who gets this file can read the birth date and time it shows. Everything it shows is listed under “What this file shows”.',
   // SVG or PNG, and how the text is drawn (M7.6b, ADR-0074)
@@ -1032,6 +1035,21 @@ export default {
   // The credit line of the glyph set, under the Tzolk'in table: the set's own name, licence and credit, as its manifest wrote them.
   'charts.mm.glyphs': 'Glyphs: {name}. {licence}. {attribution}',
   'charts.mm.glyphsPlain': 'Glyphs: {name}. {licence}.',
+  // The Dreamspell count (R-3a4, ADR-0133): a modern count (1990), not the traditional one; names and numbers only, the positions are plain words.
+  'charts.mm.dreamspell': 'Dreamspell count (modern, 1990), not the traditional count',
+  'charts.mm.ds.position': 'Position',
+  'charts.mm.ds.kin': 'Kin',
+  'charts.mm.ds.tone': 'Tone',
+  'charts.mm.ds.seal': 'Seal',
+  'charts.mm.ds.centre': 'Centre',
+  'charts.mm.ds.top': 'Top',
+  'charts.mm.ds.right': 'Right',
+  'charts.mm.ds.left': 'Left',
+  'charts.mm.ds.bottom': 'Bottom',
+  'charts.mm.ds.leapDay': 'No Dreamspell kin on 29 February (the day is not counted).',
+  'charts.mm.ds.notInPack': 'The school names no Dreamspell row, so nothing is computed.',
+  'charts.mm.ds.row': 'Convention row: {row}',
+  'charts.mm.ds.draft': 'The Guide table is a draft.',
 
   // Hebrew date (MM.3b, SPEC §12.10): the headings follow the chart language, the month and name spellings are the pack's own.
   'charts.he.date': 'Hebrew date',

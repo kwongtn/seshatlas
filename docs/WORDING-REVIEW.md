@@ -2571,3 +2571,31 @@ Written by the MM.5f e2e-and-docs writer from `docs/handoffs/mm-5f-status.md` se
 | Birth time approximate: the Ascendant, the houses and what depends on them may be wrong. | 出生时间是大约值：上升点、宫位及相关内容可能不准。 | the header of a Vedic file (core `approxVedic`) | question 14 |
 
 The existing words that the pictures reuse and that MM.5a already put to a reader: the tab name 吠陀占星, the graha names (the table says 罗睺 and 计都), Lagna and the rashi names. A glossary, an (i) button and a Background text for the squares are not built (the marks reuse existing term ids in a file's term list and the tab shows no (i); question 10 of `docs/handoffs/mm-5f-status.md`); they would need meanings of signs and houses, which this slice does not write. The strings the product refuses to carry, in this version and any later one: any sentence about what a sign, a house, a box, a graha, a mark or a placement means for a person; a colour or an arrow that says benefic, malefic, strong or weak; a house numeral that the picture does not draw; a score, a verdict, a remedy, a forecast.
+
+## MM.D Dreamspell: the Chinese strings of the Dreamspell count, for a native reader (slice D-2b, 2026-11-29)
+
+Written by the D-2b writer. The count is a **modern count (1990), not the traditional Maya count** (SPEC 12.9, round R-3a4; [ADR-0133](adr/0133-mm-dreamspell-count.md)). Every string below is **as built and unchecked by a native reader**; the zh-TW strings are made from zh-CN by `corepack pnpm i18n:zh-tw` (and by hand in core's `mesoamerican.ts` for the copied text, which agrees with the web). Nothing says what a position, a seal or a tone means (P2), and the Chinese lint refuses the character U+4F1A (none is used).
+
+#### Questions for a native reader
+
+1. **The label.** "Dreamspell count (modern, 1990), not the traditional count" is the owner's English label. As built: **Dreamspell 计数（现代，1990 年），不是传统计数** (zh-TW: Dreamspell 計數（現代，1990 年），不是傳統計數). The word "Dreamspell" is left in Latin letters because no established Chinese name was found with a source; a reader may know one (the sites that teach the count use several transliterations). The label must still read as "not the traditional count".
+2. **"Seal" and "tone".** As built: 图腾 (zh-TW 圖騰) and 调性 (調性). The traditional count's day signs are 日符, so a different word keeps the two counts apart; 图腾 is what several Chinese sites use for the seal, to be confirmed. Is 调性 right for the thirteen tones (Magnetic to Cosmic)?
+3. **"Kin".** As built: KIN in capitals, a Dreamspell word with no Chinese equivalent in use. The traditional count is never called "kin" (it is "position n of 260" in the picture slice).
+4. **The five plain position words.** The cross has a centre, one place above, to the right, to the left and below the centre. As built (UI strings, not pack data): **中央, 上, 右, 左, 下** (the same in zh-TW). Are single characters clear in a table column headed 位置, or do they want 上方, 右侧, 左侧, 下方?
+5. **The traditional names** (the school "Traditional position names", shown in English in every language, as the pack stores them): Destiny, Guide, Analog, Antipode, Occult. A reader decides whether a Chinese rendering is wanted and gives one (the pack holds `en` only; a pack row may carry `zh-CN`).
+6. **The typed states.** "No Dreamspell kin on 29 February (the day is not counted)." as **2 月 29 日没有 Dreamspell KIN（该日不计入）。** and "The school names no Dreamspell row, so nothing is computed." as **该流派未指定 Dreamspell 行，因此不作计算。** Does 行 read as a row of a table? Does 流派 (as in the other Mesoamerican strings) fit here?
+7. **The convention line.** "Convention row: default" as **约定行：default** (the row id is shown as the pack writes it), and "The Guide table is a draft." as **指引表为草稿。** The word Guide here is the pack's name of a table, not a meaning.
+8. **The names of the seals and tones** (Red Dragon to Yellow Sun; Magnetic to Cosmic): English only in the pack, shown in English in every language. A reader decides whether the pack should get Chinese names (it would need a source for each).
+
+#### Strings to check (English; Chinese as built)
+
+| String (en) | zh-CN as built | Where | Concern |
+|---|---|---|---|
+| Dreamspell count (modern, 1990), not the traditional count | Dreamspell 计数（现代，1990 年），不是传统计数 | the heading of the section, the Markdown copy and the prompt variable (`charts.mm.dreamspell`, core `T.dreamspell`) | question 1 |
+| Position; Kin; Tone; Seal | 位置；KIN；调性；图腾 | the column heads of the table (`charts.mm.ds.position`, `.kin`, `.tone`, `.seal`) | questions 2 and 3 |
+| Centre; Top; Right; Left; Bottom | 中央；上；右；左；下 | the first column and the copied text (`charts.mm.ds.centre` to `.bottom`) | question 4 |
+| No Dreamspell kin on 29 February (the day is not counted). | 2 月 29 日没有 Dreamspell KIN（该日不计入）。 | the typed state (`charts.mm.ds.leapDay`) | question 6 |
+| The school names no Dreamspell row, so nothing is computed. | 该流派未指定 Dreamspell 行，因此不作计算。 | the typed state (`charts.mm.ds.notInPack`) | question 6 |
+| Convention row: {row}; The Guide table is a draft. | 约定行：{row}；指引表为草稿。 | under the table (`charts.mm.ds.row`, `.draft`) | question 7 |
+| The Dreamspell count (modern, 1990, not the traditional count) of the birth date: the kin, its seal and tone, and the four related kins. | 出生日期的 Dreamspell 计数（现代，1990 年，不是传统计数）：KIN 及其图腾与调性，和另外四个相关的 KIN。 | the description of `{{mesoamerican.dreamspell}}` in the prompt composer (`composer.varDesc.mesoamerican.dreamspell`) | question 1 |
+| Centre: {seal}, kin {n}, tone {n} ({name}) | 中央: {seal}, KIN {n}, 调性 {n} ({name}) | one line of the copied Markdown (core `mesoamerican.ts`; the copied text keeps the ASCII colon, comma and brackets of the other Mesoamerican lines) | question 4 |

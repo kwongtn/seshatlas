@@ -7,8 +7,10 @@ import {
   type EntityDetail,
   type EntityView,
   ExportRecord,
+  newId,
   setEphemerisBackend,
 } from '@seshatlas/core';
+import { BUILTIN_KINDS, type BuiltinKind } from '@seshatlas/core/chartviz';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -58,15 +60,9 @@ const nextPseudonym = () => {
   return `Orchid ${seq}`;
 };
 const AS_OF = '2026-06-15';
-type Kind = 'western' | 'ziwei' | 'bazi-pillars' | 'bazi-sky' | 'vedic-north' | 'vedic-south';
-const KINDS: Kind[] = [
-  'western',
-  'ziwei',
-  'bazi-pillars',
-  'bazi-sky',
-  'vedic-north',
-  'vedic-south',
-];
+type Kind = BuiltinKind;
+/** Every picture of the registry (`chartviz/kinds.ts`): a new row is exercised here at once. */
+const KINDS: readonly Kind[] = BUILTIN_KINDS;
 
 const person = (over: Record<string, unknown> = {}) =>
   c.ok<EntityView>(
@@ -366,6 +362,33 @@ describe('the record', () => {
     expect(file?.chart_ref).toMatchObject({ view: 'ziwei', format: 'svg', header: 'label' });
   });
 
+  it('lists a record that names a diagram pack kind (written by a later build): the page parses it and does not fail (ADR-0132)', async () => {
+    const e = await person({ name: 'Pack Record' });
+    expect((await send(e.id, 'western')).status).toBe(200);
+    const mine = records().find((r) => r.entity_ids.includes(e.id));
+    if (!mine) throw new Error('no record');
+    const chart_ref: ChartRef = {
+      kind: 'entity_chart',
+      providers: ['vedic'],
+      as_of: AS_OF,
+      language: 'en',
+      format: 'svg',
+      view: 'pack:kwongtn/demo/ring',
+      pack: { id: 'kwongtn/demo', version: '1.0.0-rc.1', hash: `sha256:${'a'.repeat(64)}` },
+      theme: 'light',
+      header: 'minimal',
+    };
+    const id = newId();
+    s.ctx.db
+      .insert(exportRecords)
+      .values({ ...mine, id, chart_ref, created_at: '2026-11-29T10:00:00+08:00' })
+      .run();
+    // The page answer passes the response schema (a stored `view` the enum did not know would be a 500 here).
+    const page = await c.ok<EntityDetail>(c.get(`/api/entities/${e.id}`));
+    expect(page.left_system.exports.find((x) => x.id === id)?.chart_ref).toEqual(chart_ref);
+    expect(page.left_system.exports.map((x) => x.chart_ref?.view)).toContain('western');
+  });
+
   it('a failing record write returns nothing and leaves nothing (record and audit are one transaction)', async () => {
     const e = await person({ name: 'Fail Closed' });
     const db = s.ctx.db.$client;
@@ -514,6 +537,7 @@ describe('the gates, in order', () => {
       { theme: 'sepia' },
       { header: 'everything' },
       { chart: 'vedic' }, // the provider id is not a picture kind: the two kinds are `vedic-north` and `vedic-south`
+      { chart: 'pack:kwongtn/demo/ring' }, // a diagram pack's kind is well formed but the request names built-in kinds only (ADR-0132)
       { language: 'fr' },
       { as_of: '1800-01-01' },
     ];

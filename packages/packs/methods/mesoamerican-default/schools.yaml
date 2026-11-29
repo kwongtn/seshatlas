@@ -1,6 +1,6 @@
 # schools.yaml: the correlation constants, the Aztec alignments and the year-bearer sets (each row has a `source`), and the named schools that choose one of each.
 # Hand-written. A correlation row is matched by its `jdn` (the Julian day number of 0.0.0.0.0, 300000 to 1000000); an Aztec alignment row stores its anchor day
-# as a day number, so the code needs no Julian-calendar arithmetic. Format: docs/CHART-DATA-PACKS.md.
+# as a day number, so the code needs no Julian-calendar arithmetic. Every school also names one row of dreamspell.yaml (the Dreamspell count, a modern count). Format: docs/CHART-DATA-PACKS.md.
 schema: seshatlas/mesoamerican-schools/v1
 default: default
 correlations:
@@ -53,6 +53,7 @@ schools:
     correlation: c584283
     aztec_alignment: caso
     year_bearer: ik-set
+    dreamspell: default
   thompson-584285:
     name: { en: "584285" }
     source: "As common, with the 584285 constant."
@@ -62,6 +63,7 @@ schools:
     correlation: c584285
     aztec_alignment: caso
     year_bearer: ik-set
+    dreamspell: default
   martin-skidmore-584286:
     name: { en: "584286" }
     source: "As common, with the 584286 constant."
@@ -71,6 +73,7 @@ schools:
     correlation: c584286
     aztec_alignment: caso
     year_bearer: ik-set
+    dreamspell: default
   akbal-set:
     name: { en: "Ak'bal set" }
     source: "As common, year bearer one day after the seating."
@@ -80,6 +83,7 @@ schools:
     correlation: c584283
     aztec_alignment: caso
     year_bearer: akbal-set
+    dreamspell: default
   kan-set:
     name: { en: "K'an set" }
     source: "As common, year bearer two days after the seating."
@@ -89,3 +93,26 @@ schools:
     correlation: c584283
     aztec_alignment: caso
     year_bearer: kan-set
+    dreamspell: default
+  occult-same-tone:
+    name: { en: "Occult keeps the tone" }
+    description: { en: "As common; the Dreamspell Occult keeps the tone of the birth kin." }
+    source: "As common, with the Dreamspell row occult-same-tone (dreamspell.yaml): the Occult keeps the tone."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584283
+    aztec_alignment: caso
+    year_bearer: ik-set
+    dreamspell: occult-same-tone
+  traditional-names:
+    name: { en: "Traditional position names" }
+    description: { en: "As common; the five positions are called by their traditional names." }
+    source: "As common, with the Dreamspell row traditional-names (dreamspell.yaml)."
+    day_signs: default
+    haab_months: default
+    lords: maya
+    correlation: c584283
+    aztec_alignment: caso
+    year_bearer: ik-set
+    dreamspell: traditional-names

@@ -3,6 +3,7 @@
 // language and under every header, and an exact time says nothing (the sentence is a caveat, not a birth detail).
 import type { EntityView } from '@seshatlas/core';
 import { setEphemerisBackend } from '@seshatlas/core';
+import { BUILTIN_KINDS } from '@seshatlas/core/chartviz';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSwissBackend } from '../ephemeris/swiss.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
@@ -67,14 +68,7 @@ describe('an approximate birth time is said on the picture', () => {
   it('under every header, for every chart, in en, zh-CN and zh-TW', async () => {
     const rough = await person('approximate', 'Rough Time');
     for (const language of ['en', 'zh-CN', 'zh-TW'] as const)
-      for (const chart of [
-        'western',
-        'ziwei',
-        'bazi-pillars',
-        'bazi-sky',
-        'vedic-north',
-        'vedic-south',
-      ])
+      for (const chart of BUILTIN_KINDS)
         for (const header of ['minimal', 'label', 'full'])
           expect(
             await words(rough.id, chart, header, language),

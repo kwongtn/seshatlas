@@ -37,6 +37,7 @@ const PAYLOAD_KEYS = [
   'options',
   'pack',
   'labels',
+  'dreamspell',
 ];
 
 beforeAll(async () => {
@@ -64,7 +65,7 @@ const patch = (mesoamerican: Record<string, unknown>) =>
 const mesoamerican = (d: EntityCharts) => d.charts.find((x) => x.provider_id === 'mesoamerican');
 
 describe('1. a chart state only while the switch is on', () => {
-  it('sends no state while off, and a state with the 12 payload keys (`labels` last) while on', async () => {
+  it('sends no state while off, and a state with the 13 payload keys (`dreamspell` last, after `labels`) while on', async () => {
     await patch({ enabled: false });
     const off = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts`));
     expect(mesoamerican(off)).toBeUndefined();
@@ -85,8 +86,17 @@ describe('1. a chart state only while the switch is on', () => {
       lord_of_night: { g: number };
       aztec: { sign: string; group: { first_sign: string } };
       labels: Record<string, Record<string, { name: unknown }>>;
+      dreamspell: { count: string; kin: number; seal: string; tone: number };
     };
-    expect(Object.keys(p.labels)).toEqual(['maya', 'nahuatl', 'haab', 'lords']);
+    expect(Object.keys(p.labels)).toEqual(['maya', 'nahuatl', 'haab', 'lords', 'dreamspell']);
+    // The Dreamspell block (R-3a4): the kin of the civil date, and the names of its seal and tone, by pack key and by number.
+    expect(p.dreamspell).toMatchObject({ count: 'dreamspell', kin: expect.any(Number) });
+    const dl = p.labels as unknown as Record<
+      'dreamspell',
+      Record<string, Record<string, { name: unknown }>>
+    >;
+    expect(dl.dreamspell.seals?.[p.dreamspell.seal]?.name).toBeDefined();
+    expect(dl.dreamspell.tones?.[String(p.dreamspell.tone)]?.name).toBeDefined();
     for (const key of [p.tzolkin.sign, p.thirteen_day_group.first_sign, p.year_bearer.sign])
       expect(p.labels.maya?.[key]?.name, key).toBeDefined();
     for (const key of [p.aztec.sign, p.aztec.group.first_sign])
@@ -181,6 +191,8 @@ describe('3. GET /api/methods lists the pack with its schools', () => {
       'martin-skidmore-584286',
       'akbal-set',
       'kan-set',
+      'occult-same-tone', // R-3a4 (ADR-0133)
+      'traditional-names',
     ]);
     expect(mine?.schools?.every((x) => x.name.length > 0)).toBe(true);
     expect(mine).not.toHaveProperty('presets');

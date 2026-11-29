@@ -46,6 +46,7 @@ const VARIABLES = [
   'lord_of_night',
   'year_bearer',
   'aztec',
+  'dreamspell',
 ].map((k) => `mesoamerican.${k}`);
 
 const setSwitch = (enabled: boolean | null) =>
@@ -490,6 +491,8 @@ describe('the settings group', () => {
       'martin-skidmore-584286',
       'akbal-set',
       'kan-set',
+      'occult-same-tone', // R-3a4 (ADR-0133)
+      'traditional-names',
     ]);
   });
 
