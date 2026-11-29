@@ -26,14 +26,25 @@ const problemOf = (i: Pick<PackIssue, 'file' | 'message'>) => ({
   message: i.message.slice(0, 600),
 });
 
+/** Whether a `method.yaml` of the zip names the adapter `chart-diagram`: a choice of screen only (the gate of the import does not use it). */
+const namesDiagramAdapter = (files: Map<string, Uint8Array>): boolean => {
+  for (const [name, bytes] of files)
+    if (/(?:^|\/)method\.ya?ml$/.test(name) && bytes.length < 64 * 1024)
+      if (/^adapter:\s*["']?chart-diagram["']?\s*(?:#.*)?$/m.test(new TextDecoder().decode(bytes)))
+        return true;
+  return false;
+};
+
 /** A pack that is refused: its findings and nothing else of it. */
 export function refusedReview(
   problems: readonly Pick<PackIssue, 'file' | 'message'>[],
   id = 'unnamed',
+  diagram = true,
 ): DiagramImportReview {
   return {
     ok: false,
     id,
+    diagram,
     problems: problems.slice(0, 200).map(problemOf),
     warnings: [],
     summary: null,
@@ -55,12 +66,15 @@ export function reviewLoaded(app: AppContext, p: LoadedMethod): DiagramImportRev
 /** The review of a pack zip's files: the pack reader's checks, then the diagram loader's. Writes nothing; a refused zip is a review. */
 export function reviewFiles(app: AppContext, files: Map<string, Uint8Array>): DiagramImportReview {
   const parsed = parsePack(files, { installed: app.packs.manifests() });
-  if (!parsed.ok) return refusedReview(parsed.errors);
+  // A zip that does not read is a diagram pack's problem only when its manifest says so: otherwise the ordinary import flow shows its report.
+  if (!parsed.ok) return refusedReview(parsed.errors, 'unnamed', namesDiagramAdapter(files));
   const [only] = parsed.packs;
   if (parsed.packs.length !== 1 || !only || !isDiagramPack(only))
-    return refusedReview([
-      { message: 'The zip is not one diagram pack (a method pack with adapter chart-diagram).' },
-    ]);
+    return refusedReview(
+      [{ message: 'The zip is not one diagram pack (a method pack with adapter chart-diagram).' }],
+      'unnamed',
+      false,
+    );
   return reviewLoaded(app, only);
 }
 

@@ -103,6 +103,12 @@ export const DiagramImportReview = z.strictObject({
   problems: z.array(DiagramProblem).max(200),
   warnings: z.array(DiagramWarning).max(100),
   summary: DiagramPackSummary.nullable(),
+  /**
+   * Whether the zip is a diagram pack at all (a method pack with `adapter: chart-diagram`). It is only a choice of screen for the import
+   * dialog: `false` means the ordinary import flow applies (a deck, a spread, a zip that does not read), and the `problems` then say why the
+   * zip is not a diagram pack for a person to read. The server's own gate on the import does not depend on it.
+   */
+  diagram: z.boolean(),
   responsibility: z.literal(DIAGRAM_RESPONSIBILITY_KEY),
   needs_ack: z.literal(true),
 });

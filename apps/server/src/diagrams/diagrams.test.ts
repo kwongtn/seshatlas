@@ -137,6 +137,7 @@ describe('the review of a zip', () => {
       expect(r).toMatchObject({
         ok: true,
         id,
+        diagram: true,
         problems: [],
         responsibility: DIAGRAM_RESPONSIBILITY_KEY,
         needs_ack: true,
@@ -210,8 +211,16 @@ describe('the review of a zip', () => {
       join(import.meta.dirname, '../../../../fixtures/packs/valid/round-deck'),
     );
     const r = await review(zip(deck));
-    expect(r).toMatchObject({ ok: false, summary: null });
+    expect(r).toMatchObject({ ok: false, summary: null, diagram: false });
     expect(r.problems[0]?.message).toMatch(/not one diagram pack/);
+    // A deck that does not read at all is not a diagram pack either: the ordinary import flow shows its report.
+    const broken = new Map(deck);
+    broken.set('deck.yaml', new TextEncoder().encode('not: [valid'));
+    expect(await review(zip(broken))).toMatchObject({ ok: false, diagram: false });
+    // A zip whose method.yaml names the diagram adapter but does not read is still a diagram pack's problem.
+    const bad = await source(SECTORS);
+    bad.set('diagram.yaml', new TextEncoder().encode('schema: [broken'));
+    expect(await review(zip(bad))).toMatchObject({ ok: false, diagram: true });
     const two = new Map<string, Uint8Array>();
     for (const [id, dir] of [
       [SECTORS, 'a'],
@@ -294,7 +303,13 @@ describe('every refusal, once, with a hostile zip', () => {
       expect(res.status).toBe(200);
       const body = await res.text();
       const r = JSON.parse(body) as DiagramImportReview;
-      expect(r).toMatchObject({ ok: false, summary: null, warnings: [], needs_ack: true });
+      expect(r).toMatchObject({
+        ok: false,
+        summary: null,
+        warnings: [],
+        diagram: true,
+        needs_ack: true,
+      });
       expect(r.problems.length).toBeGreaterThan(0);
       expect(r.problems.map((p) => p.message).join(' ')).toMatch(message);
       for (const p of r.problems) expect(p.code).toBe('SCHEMA');

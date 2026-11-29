@@ -146,7 +146,12 @@ export function diagramImportReview(
   opts: ReviewOptions = {},
 ): DiagramImportReview {
   const id = opts.packId ?? 'unnamed';
-  const base = { id, responsibility: DIAGRAM_RESPONSIBILITY_KEY, needs_ack: true } as const;
+  const base = {
+    id,
+    diagram: true,
+    responsibility: DIAGRAM_RESPONSIBILITY_KEY,
+    needs_ack: true,
+  } as const;
   const r = parseChartDiagram(files, {
     packId: id,
     ...(opts.outlineMissing && { outlineMissing: opts.outlineMissing }),
