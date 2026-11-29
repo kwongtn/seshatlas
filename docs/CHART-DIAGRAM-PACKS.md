@@ -218,7 +218,7 @@ under another).
   the footer of every saved file, and a saved file's text is drawn as outlined shapes from a closed character set in which all 95 printable ASCII
   characters are present and the copyright sign and accented letters are not. (`chartDiagramProblems(files, { outlineMissing })` accepts a wider line when
   the caller passes the checker of the outlined set; the pack check does not, so write ASCII.)
-- `use`: `shared` or `personal`. A pack with any `personal` entry is **not shareable**: the mirror export will skip its files (phase 3), and the picker says so.
+- `use`: `shared` or `personal`. A pack with any `personal` entry is **not shareable**: the mirror export leaves out its files and writes a `NOT-SHARED.yaml` stub with the credits in their place ([ADR-0135](adr/0135-mirror-leaves-out-unshared-packs.md); the backup keeps them), and the picker says so.
 
 **The credit line** (`diagramCreditLine({ id, version }, credits)`) is `diagram <id>@<version> <what> <licence> <attribution>; ...`, with
 ` (personal use)` after an entry that says so, for example

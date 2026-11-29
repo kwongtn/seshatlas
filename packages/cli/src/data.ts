@@ -86,6 +86,10 @@ export function addDataCommands(cli: Command): void {
         say(
           `imported ${r.readings} readings, ${r.attachments} attachments; packs: ${r.packs.installed.length} installed, ${r.packs.unchanged.length} already present`,
         );
+        if (r.packs.not_installed.length)
+          say(
+            `not installed, because the mirror leaves them out (not shared): ${r.packs.not_installed.join(', ')}. Restore them from a backup.`,
+          );
         if (opts.as !== undefined)
           say(
             `the new account ${opts.as.toLowerCase()} is a member with no passphrase yet: an administrator gives it one with a reset link (Settings, People), or run seshatctl users reset ${opts.as.toLowerCase()}`,

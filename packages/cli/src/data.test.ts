@@ -1,6 +1,6 @@
 // seshatctl export/import mirror and backup on temp data dirs, run as a real process (tsx).
 import { execFile } from 'node:child_process';
-import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -88,6 +88,38 @@ test('export mirror -> import mirror -> export mirror round-trips; backup writes
   expect(
     (await readdir(join(tmp, 'backups'))).some((n) => /^seshatlas-backup-.*\.tar$/.test(n)),
   ).toBe(true);
+}, 120_000);
+
+test('import mirror names the packs that the mirror leaves out (not shared) and installs nothing for them', async () => {
+  const src = join(tmp, 'stub-src');
+  const dest = join(tmp, 'stub-dest');
+  const m = join(tmp, 'stub-mirror');
+  closeDataDir(await openDataDir(src, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  expect((await seshatctl('export', 'mirror', m, '--data-dir', src)).code).toBe(0);
+  const plain = await seshatctl('import', 'mirror', m, '--data-dir', join(tmp, 'stub-plain'));
+  expect(plain.stdout).not.toContain('not installed');
+
+  // what a database holding a deck with `share_pack: false` writes: the entry says so and the folder holds the stub
+  const folder = join(m, 'packs', 'decks', 'elder-futhark@1.0.0');
+  await rm(folder, { recursive: true });
+  await mkdir(folder);
+  await writeFile(
+    join(folder, 'NOT-SHARED.yaml'),
+    'ref: elder-futhark@1.0.0\nkind: deck\nreason: share_pack\nlicense:\n  spdx: CC0-1.0\n',
+  );
+  const index = await readFile(join(m, 'index.yaml'), 'utf8');
+  const marked = index.replace(
+    /(\n {4}path: packs\/decks\/elder-futhark@1\.0\.0)\n/,
+    '$1\n    shared: false\n',
+  );
+  expect(marked).not.toBe(index);
+  await writeFile(join(m, 'index.yaml'), marked);
+
+  const r = await seshatctl('import', 'mirror', m, '--data-dir', dest);
+  expect(r.code, r.stderr).toBe(0);
+  expect(r.stdout).toContain('not installed');
+  expect(r.stdout).toContain('elder-futhark@1.0.0');
+  expect(r.stdout).toContain('backup');
 }, 120_000);
 
 test('backup honours the age recipient; backup decrypt restores it, and refuses a wrong key', async () => {

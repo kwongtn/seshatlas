@@ -532,6 +532,8 @@ To prove the mirror rebuilds everything: stop the server, point `--data-dir` at 
 `seshatctl import mirror ~/seshatlas-mirror --data-dir <new>`, start the server on it, run setup to set a
 passphrase, and compare a reading and its export.
 
+One exception: a deck with `share_pack: false` and a diagram pack that is `share_pack: false` or has a personal-use credit are left out of the mirror (a `NOT-SHARED.yaml` stub with the credits sits in their folder). `import mirror` names them and installs nothing for them; restore them from a backup.
+
 The mirror and the backup move a whole journal. To move ONE entry, with its readings and photos, use **Export for another instance** (see "Move one entry to another instance or account" in section 2).
 
 ```sh

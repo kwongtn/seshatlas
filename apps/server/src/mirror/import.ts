@@ -101,6 +101,8 @@ const IndexFile = z.object({
       installed_at: Timestamp,
       checksum: z.string(),
       path: z.string(),
+      /** `false`: a deck or diagram pack that is not shared (SPEC 14.3); its folder holds a stub, not the pack. Absent: shared. */
+      shared: z.boolean().optional(),
     }),
   ),
   trashed: z.array(z.object({ id: Id, deleted_at: Timestamp })),
@@ -209,7 +211,12 @@ const INSTALL_ORDER: PackKind[] = ['deck', 'method', 'overlay', 'spread', 'promp
 export interface MirrorImportResult {
   readings: number;
   entities: number;
-  packs: { installed: string[]; unchanged: string[] };
+  packs: {
+    installed: string[];
+    unchanged: string[];
+    /** Packs the mirror lists with `shared: false`: nothing was installed for them (SPEC 14.3). Restore them from a backup. */
+    not_installed: string[];
+  };
   attachments: number;
   /** MRE cases (ADR-0104). */
   cases: number;
@@ -458,8 +465,13 @@ export async function importMirror(
   // installed files are the mirror's bytes; the original source and dates are restored below.
   const installed: string[] = [];
   const unchanged: string[] = [];
+  const notInstalled: string[] = [];
   for (const kind of INSTALL_ORDER)
     for (const p of index.packs.filter((x) => x.kind === kind)) {
+      if (p.shared === false) {
+        notInstalled.push(p.ref); // a stub: no files to read, no checksum to compare
+        continue;
+      }
       let packDir: string;
       try {
         packDir = safeJoin(dir, p.path);
@@ -551,7 +563,7 @@ export async function importMirror(
   const result = {
     readings: parsed.length,
     entities: people.length,
-    packs: { installed, unchanged },
+    packs: { installed, unchanged, not_installed: notInstalled },
     attachments: allAttachments.length,
     cases: cases.length,
     warnings,
@@ -907,7 +919,10 @@ function writeRows(
         .values({ ...t, user_id: prefs.user?.id ?? null })
         .run();
     // A pack that was already here keeps its source, switch and date (they are the instance's).
-    for (const p of index.packs.filter((x) => as === undefined || installedPacks.includes(x.ref))) {
+    // (a stub is not installed: its ref must not touch a pack of the same ref that is already here)
+    for (const p of index.packs.filter(
+      (x) => x.shared !== false && (as === undefined || installedPacks.includes(x.ref)),
+    )) {
       const at = p.ref.lastIndexOf('@');
       tx.update(packs)
         .set({ source: p.source, enabled: p.enabled, installed_at: p.installed_at })

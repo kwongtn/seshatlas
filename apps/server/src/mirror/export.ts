@@ -44,6 +44,7 @@ import {
   userPrompts,
   users,
 } from '../db/schema.js';
+import { diagramOutlineMissing } from '../diagrams/installed.js';
 import { toReading } from '../readings/store.js';
 import { renderCaseFiles } from '../rectify/mirror.js';
 import { backupFieldsOf, instanceDoc } from '../settings/instance.js';
@@ -64,6 +65,7 @@ import {
   renderReadingFile,
   toYaml,
 } from './format.js';
+import { NOT_SHARED_FILE, packIsShared } from './shared.js';
 
 export const PACK_FOLDERS: Record<PackKind, string> = {
   deck: 'decks',
@@ -78,6 +80,11 @@ export interface Rendered {
   files: Map<string, string>;
   /** Mirror path -> absolute source (pack directories and attachment files). */
   copies: Map<string, string>;
+  /**
+   * `NOT-SHARED.yaml` of each pack that is left out (mirror path -> text). Apart from `files` on purpose: the account export takes `files`
+   * and holds no pack file, a stub included; `writeTree` writes these beside the rest.
+   */
+  stubs: Map<string, string>;
   counts: MirrorExportResult['counts'];
   userId: string | null;
 }
@@ -426,20 +433,26 @@ export function renderMirror(
     );
   for (const [path, text] of renderCaseFiles(app, userId, paths)) files.set(path, text); // MRE cases (ADR-0104)
 
+  const stubs = new Map<string, string>();
   const packRows = app.packs.all();
   const packList = packRows.map((r) => {
     const prefix = `packs/${r.kind}/`;
     if (!r.dir.startsWith(prefix)) throw new MirrorError(`Pack ${r.pack_id} has an unexpected dir`);
     const path = `packs/${PACK_FOLDERS[r.kind]}/${r.dir.slice(prefix.length)}`;
-    copies.set(path, join(app.paths.data, ...r.dir.split('/')));
+    const ref = `${r.pack_id}@${r.version}`;
+    // A deck or diagram pack that is not shared is left out: a stub in its folder, `shared: false` in its entry (SPEC 14.3).
+    const share = packIsShared(ref, r.loaded, { outlineMissing: diagramOutlineMissing() });
+    if (share.shared) copies.set(path, join(app.paths.data, ...r.dir.split('/')));
+    else stubs.set(`${path}/${NOT_SHARED_FILE}`, toYaml(share.stub));
     return {
-      ref: `${r.pack_id}@${r.version}`,
+      ref,
       kind: r.kind,
       source: r.source,
       enabled: r.enabled,
       installed_at: r.installed_at,
       checksum: r.checksum,
       path,
+      ...(share.shared ? {} : { shared: false }),
     };
   });
   const tombstoneRows = db
@@ -559,7 +572,7 @@ export function renderMirror(
       .all(),
   });
   files.set('records.yaml', recordsFile);
-  return { files, copies, counts, userId: user?.id ?? null };
+  return { files, copies, stubs, counts, userId: user?.id ?? null };
 }
 
 /** Refuses to swap away a directory that is not a mirror (a mistyped CLI path must not be lost). */
@@ -582,10 +595,10 @@ async function assertReplaceable(dir: string): Promise<boolean> {
 
 export async function writeTree(
   root: string,
-  r: Pick<Rendered, 'files' | 'copies'>,
+  r: Pick<Rendered, 'files' | 'copies'> & Partial<Pick<Rendered, 'stubs'>>,
 ): Promise<void> {
   await mkdir(root, { mode: 0o700 });
-  for (const [path, text] of r.files) {
+  for (const [path, text] of [...r.files, ...(r.stubs ?? [])]) {
     const abs = join(root, ...path.split('/'));
     await mkdir(dirname(abs), { recursive: true, mode: 0o700 });
     await writeFile(abs, text, { mode: 0o600, flag: 'wx' });

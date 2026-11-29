@@ -33,10 +33,13 @@ they create is owner-only (umask 077). Errors exit `2`.
 
 - `export mirror <dir>` writes the plain-file mirror (SPEC §14.3, docs/adr/0009-mirror-format.md) to `<dir>`,
   built in a temp directory and swapped in. An existing `<dir>` must be empty or a previous mirror.
+  A deck with `share_pack: false`, and a diagram pack that is `share_pack: false` or has a personal-use credit, are left
+  out: their folder holds `NOT-SHARED.yaml` (SPEC §14.3, docs/adr/0135-mirror-leaves-out-unshared-packs.md); the backup keeps them.
 - `import mirror <dir>` rebuilds an **empty** data directory (no user, no readings) from a mirror: packs,
   settings, readings with their revisions, interpretations (pending and rejected too), predictions,
   follow-ups, exports, attachments (sha256-checked), overlays, tags, audit events and tombstones. Stop the
-  server first. The imported user has no passphrase: open the app and complete setup to set one.
+  server first. The imported user has no passphrase: open the app and complete setup to set one. It names the packs
+  that the mirror leaves out (not shared) and installs nothing for them.
 - `backup [dest]` writes `seshatlas-backup-<UTC stamp>.tar.gz` (mode 0600) to `dest` (default
   `<data-dir>/backups`): a `VACUUM INTO` snapshot as `db.sqlite` plus `attachments/`, `thumbs/` and `packs/`.
   The session secret is not included. Restore by extracting into an empty data directory. With
