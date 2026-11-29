@@ -1,7 +1,8 @@
 // The Mesoamerican calendars tab of the Charts section (MM.3a, SPEC 12.9): it exists only while the server sent a state for it, shows
 // the eight blocks and the Dreamspell count from a real core payload (2012-12-21, the Smithsonian NMAI fixture) and the footer, says the exact fix when it is
-// blocked, shows the K'iche' name only when the recorded option is on, and has no picture, no print view and no save button (copy as
-// text stays). (`EntityCharts.svelte.test.ts` and `EntityCharts.tabs.svelte.test.ts` cover the rest of the section.)
+// blocked, shows the K'iche' name only when the recorded option is on, and, since MM.D, offers the print view and "Save as a picture"
+// while the page itself stays a table until "Picture and table" is chosen (copy as text stays; the picture is in
+// `MesoamericanChart.pictures.svelte.test.ts`). (`EntityCharts.svelte.test.ts` and `EntityCharts.tabs.svelte.test.ts` cover the rest of the section.)
 
 import { join } from 'node:path';
 import {
@@ -181,11 +182,13 @@ describe('the Mesoamerican tab', () => {
     expect(await axeViolations()).toEqual([]);
   });
 
-  it('has no print link and no picture button, and still offers to copy the chart as text', async () => {
+  it('has the print link and the picture button, stays a table until a picture is chosen, and still offers to copy the chart as text', async () => {
     await mount([ok('mesoamerican')]);
     await screen.findByRole('region', { name: 'Long Count' });
-    expect(screen.queryByRole('link', { name: 'Print view' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+    // Changed by design (MM.D): the tab has a picture, so it has a print view and a Save button; the page itself is the table it was.
+    expect(screen.getByRole('link', { name: 'Print view' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save as a picture' })).toBeInTheDocument();
+    expect(panel().querySelector('svg.scene')).toBeNull();
     expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
     // No Background without a guide scope behind it: nothing is asked of the guides.
     expect(panel().querySelector('[data-background]')).toBeNull();
@@ -259,15 +262,18 @@ describe('the Mesoamerican tab', () => {
   });
 });
 
-describe('a chart with no picture', () => {
-  it('has no print address and no picture, so the card and the print view never choose it', () => {
-    expect(hasPicture('mesoamerican')).toBe(false);
-    expect(kindOf('mesoamerican')).toBeNull();
-    expect(printHref('some-id', 'mesoamerican', ASOF)).toBeNull();
+describe('a chart with a picture that the card does not draw', () => {
+  it('has a print address and a picture, yet the card and the print view fallback never choose it', () => {
+    // Changed by design (MM.D): the tab has a picture and so a print address.
+    expect(hasPicture('mesoamerican')).toBe(true);
+    expect(kindOf('mesoamerican')).toBe('mesoamerican');
+    expect(printHref('some-id', 'mesoamerican', ASOF)).toBe(
+      `/entities/some-id/chart/print?kind=mesoamerican&as_of=${ASOF}`,
+    );
     expect(printHref('some-id', 'bazi', ASOF)).toBe(
       `/entities/some-id/chart/print?kind=bazi&as_of=${ASOF}`,
     );
-    // Even remembered, and even alone, it is not the card's chart.
+    // Even remembered, and even alone, it is not the card's chart (the card draws the three classic systems).
     expect(preferredChart([ok('mesoamerican'), ok('bazi')], 'mesoamerican')).toBe('bazi');
     expect(preferredChart([ok('mesoamerican')], 'mesoamerican')).toBeNull();
     expect(preferredChart([ok('ziwei'), ok('bazi')], 'bazi')).toBe('bazi');

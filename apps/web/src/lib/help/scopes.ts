@@ -13,6 +13,8 @@ const NAMED = [
   'bazi',
   'western-astrology',
   'spreads',
+  'mesoamerican',
+  'feng-shui',
 ];
 
 export function scopeName(scope: string): string {

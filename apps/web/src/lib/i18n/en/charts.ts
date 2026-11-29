@@ -1053,6 +1053,18 @@ export default {
   'charts.mm.ds.notInPack': 'The school names no Dreamspell row, so nothing is computed.',
   'charts.mm.ds.row': 'Convention row: {row}',
   'charts.mm.ds.draft': 'The Guide table is a draft.',
+  // The picture of the birth day (MM.D, wave 1). The words drawn in the picture are core's `mesoamerican-birth-strings.ts`, the very
+  // table a saved file is written with, so the screen and the file say the same; these are the tab's own switches and notes.
+  'charts.mm.pic.view': 'Show the chart as',
+  'charts.mm.pic.viewTable': 'Table',
+  'charts.mm.pic.viewPicture': 'Picture and table',
+  'charts.mm.pic.detail': 'Detail',
+  'charts.mm.pic.detail.glyphs': 'Numerals and numbers only',
+  'charts.mm.pic.detail.labelled': 'Numerals, numbers and names',
+  'charts.mm.pic.detail.full': 'Every detail',
+  'charts.mm.pic.leaves':
+    "The birth date as calendar positions: the Long Count, the Tzolk'in, the Haab, the Calendar Round, the thirteen-day group, the Lord of the Night, the year bearer, the Aztec day and the Dreamspell count. No place name.",
+  'charts.mm.pic.off': 'The Mesoamerican calendars are switched off in Settings.',
 
   // Hebrew date (MM.3b, SPEC §12.10): the headings follow the chart language, the month and name spellings are the pack's own.
   'charts.he.date': 'Hebrew date',
@@ -1325,6 +1337,33 @@ export default {
   'charts.fs.approx': 'The birth time is approximate: the year read may be wrong.',
   'charts.fs.part':
     '{reason, select, birth_missing {Not shown: no date of birth is recorded. No time of day is needed, except on the day the year changes.} gender_missing {Not shown: the Kua number is read from a date of birth and a gender, and no gender is recorded.} gender_unsupported {Not shown: the Kua number is calculated for female or male. Choose which one to use for the gender “other” in the chart settings.} birth_time_unknown {Not shown: the date is the day the year changes at 立春, and the time of day is not known, so the year cannot be told. Seshatlas never guesses one.} facing_missing {Not shown: no facing is recorded. The Flying Stars are read from the facing of a property.} period_missing {Not shown: no period is typed and there is no date to read one from. Type the period, or the date the property began.} date_out_of_range {Not shown: the date is outside the dates this chart is worked out for, {from} to {to}. Seshatlas does not guess outside them.} target_required {Not shown: no year or date is typed in Settings. There is no default.} other {Not shown.}}',
+  // The pictures of the Feng Shui chart (MM.D, wave 1): the compass of the Eight Mansions and the Flying Stars plate. The words drawn in
+  // them are core's `feng-shui-strings.ts`, the table a saved file is written with; these are the tab's own switches and notes. Names
+  // and numbers only (P2): nothing here says what a direction, a mansion, a star or a plate means.
+  'charts.fs.pic.view': 'Show the chart as',
+  'charts.fs.pic.viewTable': 'Table',
+  'charts.fs.pic.viewPicture': 'Picture and table',
+  'charts.fs.pic.detail': 'Detail',
+  'charts.fs.pic.detail.glyphs': 'Numbers and short names',
+  'charts.fs.pic.detail.labelled': 'Names and numbers',
+  'charts.fs.pic.detail.full': 'Every detail',
+  'charts.fs.pic.orientation': 'Which end is at the top',
+  'charts.fs.pic.orientation.south_up': 'South at the top',
+  'charts.fs.pic.orientation.north_up': 'North at the top',
+  'charts.fs.pic.plate': 'Plate',
+  'charts.fs.pic.plate.natal': 'Flying stars',
+  'charts.fs.pic.plate.annual': 'Annual',
+  'charts.fs.pic.plate.monthly': 'Monthly',
+  'charts.fs.pic.noAnnual':
+    'The annual and monthly plates need a year or a date typed in the chart settings. Until then the plate shows the flying stars only.',
+  'charts.fs.pic.none': 'No picture can be drawn from this chart. The tables say what is missing.',
+  'charts.fs.pic.leaves':
+    'The Kua number and the eight mansion names by direction, or the stars of the plate, worked out from the birth date or the facing. No place name.',
+  'charts.fs.pic.noKua':
+    'The compass is drawn from the Kua number, and this chart has none. The Flying Stars plate does not need it.',
+  'charts.fs.pic.noPlate':
+    'The plate is drawn from the facing of a property or from a typed year or date, and this chart has neither. The compass does not need them.',
+  'charts.fs.pic.off': 'Feng Shui is switched off in Settings.',
 
   // Numerology (MM.3c, SPEC §12.15) and gematria (SPEC §12.16): numbers and the tradition's names only. The names of the numbers are the
   // plain names the tradition uses, shown as names: no sentence here says what a number, a pinnacle, a challenge, a karmic debt or a

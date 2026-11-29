@@ -3,25 +3,56 @@
   // day, in the order of the payload, and last the Dreamspell count (R-3a4: a modern count, 1990, not the traditional one; a table of
   // position, kin, tone and seal with one value in each cell, or its typed state). A day is named and nothing says what it means (P2). The names come from the payload's own
   // `labels` (the pack the chart was made with), so a stored chart reads without the pack; a K'iche' name stands beside the
-  // Maya one only when the option recorded in the payload is on. The tables are the record: there is no chart picture. A Maya day
-  // sign may have a small glyph beside its name (the set in the settings; never beside an Aztec day), with the set's credit line
-  // under the Tzolk'in table; the glyph is decoration, and no text says what it means.
+  // Maya one only when the option recorded in the payload is on. The tables are the record. The page stays a table until the person
+  // chooses "Picture and table" (remembered per viewer on this device): the picture of the birth day (MM.D, wave 1) then stands above
+  // them, and the tables are its twin. A Maya day sign may have a small glyph beside its name (the set in the settings; never beside
+  // an Aztec day), with the set's credit line under the Tzolk'in table; the glyph is decoration, and no text says what it means.
   import type { MesoamericanLabel, MesoamericanPayload } from '@seshatlas/core';
+  import Segmented from '../components/Segmented.svelte';
+  import { CYCLE_DENSITIES, type CycleDensity } from './cycles-figure.js';
   import DayGlyph from './DayGlyph.svelte';
+  import { readStored, writeStored } from './figure.js';
   import { activeGlyphChoice, glyphListWanted, glyphSets } from './glyph-sets.svelte.js';
   import { pickName } from './labels.js';
   import { chartLang, chartT } from './language.js';
+  import MesoamericanBirth from './MesoamericanBirth.svelte';
+  import { pictureState } from './picture-state.svelte.js';
 
   let {
     payload,
     schoolLabel,
+    print = false,
   }: {
     payload: MesoamericanPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
+    /** The print view: the picture is always drawn above the tables and the choices are not offered. */
+    print?: boolean;
   } = $props();
   const t = chartT();
   const lang = chartLang();
   const uid = $props.id();
+
+  // ---- the picture (MM.D): the tab stays a table until the person chooses "Picture and table"; the choices are remembered per viewer ----
+  const VIEW_KEY = 'seshatlas.charts.mesoamerican.view';
+  const DENSITY_KEY = 'seshatlas.charts.mesoamerican.density';
+  type View = 'table' | 'picture';
+  const VIEWS = ['table', 'picture'] as const;
+  const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.find((a) => a === readStored(key)) ?? fallback;
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let view = $state<View>(print ? 'picture' : stored<View>(VIEW_KEY, VIEWS, 'table'));
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let density = $state<CycleDensity>(
+    print ? 'labelled' : stored<CycleDensity>(DENSITY_KEY, CYCLE_DENSITIES, 'labelled'),
+  );
+  // What this picture shows now, for "Save as a picture" (its one option is the detail).
+  const picture = pictureState();
+  $effect(() => {
+    if (picture && !print) picture.mesoamerican = { density };
+  });
+  $effect(() => () => {
+    if (picture) picture.mesoamerican = null;
+  });
 
   const own = (
     o: Record<string, MesoamericanLabel> | undefined,
@@ -225,6 +256,31 @@
 </script>
 
 <div class="mm">
+  {#if !print}
+    <div class="view">
+      <Segmented
+        size="sm"
+        label={t('charts.mm.pic.view')}
+        options={[
+          { value: 'table', label: t('charts.mm.pic.viewTable') },
+          { value: 'picture', label: t('charts.mm.pic.viewPicture') },
+        ]}
+        bind:value={view}
+        onchange={(v) => writeStored(VIEW_KEY, v)}
+      />
+    </div>
+  {/if}
+  {#if view === 'picture'}
+    <MesoamericanBirth
+      {payload}
+      bind:density
+      tableId="{uid}-twin"
+      {print}
+      ondensity={(v) => writeStored(DENSITY_KEY, v)}
+    />
+  {/if}
+  <!-- The table twin of the picture: the skip link leads here. -->
+  <div class="twin" id="{uid}-twin">
   {#each sections as s (s.key)}
     <section aria-labelledby="mm-{uid}-{s.key}" data-section={s.key}>
       <h4 id="mm-{uid}-{s.key}">{s.title}</h4>
@@ -265,6 +321,7 @@
       {#each s.notes as note (note)}<p class="note">{note}</p>{/each}
     </section>
   {/each}
+  </div>
   <p class="note">
     {t('charts.zw.pack')}: {pack.pack ?? t('charts.we.packBuiltIn')};
     {t('charts.zw.school')}: {schoolLabel?.(pack.pack, pack.school) ?? pack.school}
@@ -272,7 +329,8 @@
 </div>
 
 <style>
-  .mm {
+  .mm,
+  .twin {
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);

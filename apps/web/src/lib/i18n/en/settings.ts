@@ -141,6 +141,8 @@ export default {
   'settings.packs.guides.scope.bazi': 'Bazi',
   'settings.packs.guides.scope.western-astrology': 'Western astrology',
   'settings.packs.guides.scope.spreads': 'Spreads',
+  'settings.packs.guides.scope.mesoamerican': 'Mesoamerican calendars',
+  'settings.packs.guides.scope.feng-shui': 'Feng Shui',
   'settings.packs.source.builtin': 'Built in',
   'settings.packs.source.import': 'Imported',
   'settings.packs.source.user': 'Yours',

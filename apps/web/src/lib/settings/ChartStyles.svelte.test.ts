@@ -86,6 +86,7 @@ describe('the Appearance part', () => {
       '紫微斗数 · Zi Wei Dou Shu',
       '八字 · Four Pillars',
       'Vedic chart',
+      'Calendar and cycle diagrams', // the fifth family (MM.D)
     ]) {
       const select = group(family).getByRole('combobox', { name: 'Style' });
       const labels = within(select)
@@ -133,6 +134,38 @@ describe('the Appearance part', () => {
     expect(await screen.findByText(/Style for the Western chart: Print/)).toBeInTheDocument();
     // The other families still show the default.
     expect(group('八字 · Four Pillars').getAllByRole('img')[0]).toHaveAttribute(
+      'src',
+      expect.stringContaining('style=chart-style-default'),
+    );
+  });
+
+  it('has five rows, the fifth for the calendar and cycle diagrams (MM.D): a sample in light and dark in both languages, saving its choice for that family only', async () => {
+    const user = userEvent.setup();
+    const { api } = await open();
+    render(ToastHost);
+    expect(
+      within(screen.getByRole('region', { name: 'Appearance' }))
+        .getAllByRole('group', { name: /./ })
+        .filter((g) => g.tagName === 'FIELDSET'),
+    ).toHaveLength(5);
+    const cy = group('Calendar and cycle diagrams');
+    const [light, dark] = cy.getAllByRole('img') as HTMLImageElement[];
+    expect(src(light as HTMLElement).searchParams.get('family')).toBe('cycles');
+    expect(src(light as HTMLElement).searchParams.get('theme')).toBe('light');
+    expect(src(dark as HTMLElement).searchParams.get('theme')).toBe('dark');
+    expect(light?.alt).toBe(
+      'Made-up sample Calendar and cycle diagrams in the style Parchment, Light theme.',
+    );
+    await user.selectOptions(cy.getByRole('combobox', { name: 'Style' }), 'chart-style-print');
+    await waitFor(() => expect(api.callsTo('PUT /api/settings')).toHaveLength(1));
+    expect(saved(api)).toEqual({ cycles: 'chart-style-print' });
+    await waitFor(() =>
+      expect(cy.getAllByRole('img').map((i) => src(i).searchParams.get('style'))).toEqual([
+        'chart-style-print@1.0.0',
+        'chart-style-print@1.0.0',
+      ]),
+    );
+    expect(group('Vedic chart').getAllByRole('img')[0]).toHaveAttribute(
       'src',
       expect.stringContaining('style=chart-style-default'),
     );

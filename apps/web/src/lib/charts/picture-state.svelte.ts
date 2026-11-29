@@ -20,13 +20,32 @@ export interface PictureState {
   bazi: { order: 'ltr' | 'rtl' } | null;
   /** The Vedic tab: its detail (what the file shows) and the layout on the page (which file the dialog opens on, which print view the link opens; not an option). */
   vedic: { density: 'glyphs' | 'labelled' | 'full'; layout: 'north' | 'south' } | null;
+  /** The Mesoamerican tab's birth-day picture: its detail (the only option of that file). */
+  mesoamerican: { density: 'glyphs' | 'labelled' | 'full' } | null;
+  /**
+   * The Feng Shui tab's pictures: the detail, which end is at the top and the plate drawn (the options of the two files), and the
+   * figure the dialog opens on (the compass when the chart holds one, else the plate).
+   */
+  fengshui: {
+    density: 'glyphs' | 'labelled' | 'full';
+    orientation: 'south_up' | 'north_up';
+    plate: 'natal' | 'annual' | 'monthly';
+    kind: 'fengshui-mansions' | 'fengshui-plate';
+  } | null;
 }
 
 const KEY = Symbol('seshatlas.picture-state');
 
 /** Set by the Charts section for everything below it. */
 export function providePictureState(): PictureState {
-  const state = $state<PictureState>({ western: null, ziwei: null, bazi: null, vedic: null });
+  const state = $state<PictureState>({
+    western: null,
+    ziwei: null,
+    bazi: null,
+    vedic: null,
+    mesoamerican: null,
+    fengshui: null,
+  });
   setContext(KEY, state);
   return state;
 }
@@ -54,5 +73,15 @@ export function exportOptions(
   if (kind === 'bazi-pillars' && state.bazi) return { order: state.bazi.order };
   if ((kind === 'vedic-north' || kind === 'vedic-south') && state.vedic)
     return { density: state.vedic.density };
+  if (kind === 'mesoamerican-birth' && state.mesoamerican)
+    return { density: state.mesoamerican.density };
+  if (kind === 'fengshui-mansions' && state.fengshui)
+    return { density: state.fengshui.density, orientation: state.fengshui.orientation };
+  if (kind === 'fengshui-plate' && state.fengshui)
+    return {
+      density: state.fengshui.density,
+      orientation: state.fengshui.orientation,
+      plate: state.fengshui.plate,
+    };
   return {};
 }

@@ -1,7 +1,8 @@
 // The Feng Shui tab of the Charts section (MM.7, SPEC 12.14): it exists only while the server sent a state for it, shows the tables of names
 // and numbers of two probe charts (the payload of core's provider: `computed, not a published value`), one value to a cell, says in a plain
-// sentence why a block is not shown, names the exact fix for each blocked state, and has no picture, no print view, no glossary and no (i)
-// button (copy as text stays). (`EntityCharts.svelte.test.ts` covers the rest of the section.)
+// sentence why a block is not shown, names the exact fix for each blocked state, and, since MM.D, offers the print view and "Save as a
+// picture" while the page itself stays a table until "Picture and table" is chosen (copy as text stays; the pictures are in
+// `FengShuiChart.pictures.svelte.test.ts`). (`EntityCharts.svelte.test.ts` covers the rest of the section.)
 
 import { type ChartState, type FengShuiPayload, stripPhones } from '@seshatlas/core';
 import { render, screen, within } from '@testing-library/svelte';
@@ -272,11 +273,12 @@ describe('the Feng Shui tab', () => {
     expect(panel()).not.toHaveTextContent(/approximate/);
   });
 
-  it('has no print link, no picture button, no glossary and no (i) button, and still offers to copy the chart as text', async () => {
+  it('has the print link and the picture button, stays a table with no glossary and no (i) button until a picture is chosen, and still offers to copy the chart as text', async () => {
     await shown();
     await screen.findByRole('table', { name: 'Kua' });
-    expect(screen.queryByRole('link', { name: 'Print view' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+    // Changed by design (MM.D): the tab has pictures, so it has a print view and a Save button; the page itself is the table it was.
+    expect(screen.getByRole('link', { name: 'Print view' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save as a picture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
     expect(panel().querySelector('.fs svg, .fs img, .fs canvas')).toBeNull();
     expect(within(panel()).queryByRole('button', { name: /^(i|info|about|what)/i })).toBeNull();
@@ -418,7 +420,8 @@ describe('the Feng Shui tab in Chinese', () => {
     expect(rowsOf('九宫')[4]).toEqual(['中', '9', '5', '4']);
     expect(panel()).toHaveTextContent('朝向为罗盘实测读数，不作磁偏角修正。');
     expect(panel()).toHaveTextContent('年和月在立春与各节当天的 00:00 更替。');
-    expect(panel().textContent).not.toContain('会');
+    // The tab's own words (the dialog of "Save as a picture" is the export dialog's and has its own).
+    expect(panel().querySelector('.fs')?.textContent).not.toContain('会');
     expect(await axeViolations()).toEqual([]);
   });
 

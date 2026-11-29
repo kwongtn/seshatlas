@@ -51,6 +51,8 @@
     housesOk?: boolean;
     /** The Vedic chart has its Ascendant (a birth place is recorded and calculable): only then can the North Indian chart be drawn. */
     lagnaOk?: boolean;
+    /** The pictures this chart cannot draw (a property has no Kua number, so no compass): greyed out with the reason, never asked of the server. */
+    missing?: readonly ChartExportKind[];
     /** A file was saved and its record written: the page's "What has left the system" reads again. */
     onsaved?: (() => void) | undefined;
   }
@@ -62,6 +64,7 @@
     language,
     housesOk = false,
     lagnaOk = false,
+    missing = [],
     onsaved,
   }: Props = $props();
   const uid = $props.id();
@@ -88,7 +91,8 @@
   // The North Indian chart is drawn from the Ascendant, which needs the birth place, and the place must be allowed to leave (the South
   // chart needs neither): it is greyed out with the reason, and the dialog opens on the one that can be had.
   const northBlocked = $derived(!lagnaOk || !gates.place);
-  const blocked = (k: ChartExportKind) => k === 'vedic-north' && northBlocked;
+  const blocked = (k: ChartExportKind) =>
+    (k === 'vedic-north' && northBlocked) || missing.includes(k);
   const kind = $derived<ChartExportKind>(
     kinds.includes(pick) && !blocked(pick)
       ? pick
@@ -123,6 +127,8 @@
     ({ format, editable, size, background } = readFileChoice());
     // The Vedic dialog opens on the layout the page shows.
     if (picture?.vedic) pick = picture.vedic.layout === 'south' ? 'vedic-south' : 'vedic-north';
+    // The Feng Shui dialog opens on the first figure the page draws.
+    if (picture?.fengshui) pick = picture.fengshui.kind;
     open = true;
   }
   /** A choice made on a radio is remembered; a choice made by a refusal's button is for this picture only. */
@@ -173,7 +179,7 @@
       if (signal.aborted) return;
       // A picture that is no longer what the choices say is not left on screen.
       swapUrl(null);
-      reason = reasonOf(e, gates, entity.name, header);
+      reason = reasonOf(e, gates, entity.name, header, request.chart);
       status = 'failed';
       said = t(reason.key, reason.params);
     } finally {
@@ -290,7 +296,7 @@
     } catch (e) {
       failure = ctl.signal.aborted
         ? { key: 'charts.export.err.other', fixes: [], refusal: false }
-        : reasonOf(e, gates, entity.name, header);
+        : reasonOf(e, gates, entity.name, header, body.chart);
     } finally {
       downloading = false;
       waiting = false;
@@ -385,17 +391,21 @@
                 <p class="legend" id="{uid}-pick">{t('charts.export.pick')}</p>
                 <div class="row" role="radiogroup" aria-labelledby="{uid}-pick">
                   {#each kinds as k (k)}
-                    <label class="chip" class:off={blocked(k)}><input type="radio" name="{uid}-pick" value={k} checked={kind === k} disabled={blocked(k)} aria-describedby={blocked(k) ? `${uid}-north-why` : undefined} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
+                    <label class="chip" class:off={blocked(k)}><input type="radio" name="{uid}-pick" value={k} checked={kind === k} disabled={blocked(k)} aria-describedby={blocked(k) ? `${uid}-why-${k}` : undefined} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
                   {/each}
                 </div>
-                {#if kinds.some(blocked)}
-                  <p class="why" id="{uid}-north-why">
-                    {t('charts.export.refused.place')}
-                    <span class="fixes">
-                      {#each northFixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
-                    </span>
+                {#each kinds.filter(blocked) as b (b)}
+                  <p class="why" id="{uid}-why-{b}">
+                    {#if b === 'vedic-north'}
+                      {t('charts.export.refused.place')}
+                      <span class="fixes">
+                        {#each northFixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
+                      </span>
+                    {:else}
+                      {t(b === 'fengshui-mansions' ? 'charts.fs.pic.noKua' : 'charts.fs.pic.noPlate')}
+                    {/if}
                   </p>
-                {/if}
+                {/each}
               </div>
             {/if}
 
@@ -529,6 +539,8 @@
           {#if header === 'full'}<li>{t('charts.export.leaves.written')}</li>{/if}
           {#if kind === 'ziwei'}<li>{t('charts.export.leaves.ziwei')}</li>{/if}
           {#if kind === 'vedic-north' || kind === 'vedic-south'}<li>{t('charts.export.leaves.vedic')}</li>{/if}
+          {#if kind === 'mesoamerican-birth'}<li>{t('charts.mm.pic.leaves')}</li>{/if}
+          {#if kind === 'fengshui-mansions' || kind === 'fengshui-plate'}<li>{t('charts.fs.pic.leaves')}</li>{/if}
           {#if angles}<li>{t('charts.export.leaves.angles')}</li>{/if}
           <li>{t('charts.export.leaves.anyone')}</li>
           <li>{t('charts.export.leaves.record')}</li>

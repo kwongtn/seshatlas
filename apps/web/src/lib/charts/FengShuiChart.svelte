@@ -5,23 +5,70 @@
   // Sui and the Three Killings as names with their mountain and palace, and the month for a date). The names (mansion, trigram, group,
   // mountain, branch, killing, star) are the payload's `labels`, so a stored chart reads without the pack. Nothing here says what a
   // direction, a mansion, a star, a palace, a mountain, a period or a year means, and no name carries a label of its own (P2). A block
-  // that is not shown says why in one plain sentence. No glossary, no (i) button, no picture (no luopan) and no print view; copy as text stays.
+  // that is not shown says why in one plain sentence. The tables are the record. The page stays a table until the person chooses "Picture
+  // and table" (remembered per viewer on this device): the compass of the Eight Mansions and the Flying Stars plate (MM.D, wave 1, in
+  // their own component) then stand above them, and the tables are their twin; copy as text stays. The picture has its own file so that
+  // this one stays a page of tables: the words test reads both.
   import type { FengShuiLabels, FengShuiName, FengShuiPayload } from '@seshatlas/core';
   import { resolve } from '$app/paths';
+  import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import { CYCLE_DENSITIES, type CycleDensity } from './cycles-figure.js';
+  import FengShuiPicture from './FengShuiPicture.svelte';
+  import {
+    FENG_SHUI_VIEW_ORIENTATIONS,
+    type FengShuiOrientation,
+    type FengShuiPlateChoice,
+  } from './feng-shui-figure.js';
+  import { readStored, writeStored } from './figure.js';
   import { chartLang, chartT } from './language.js';
 
   let {
     payload,
     schoolLabel,
+    print = false,
+    orientation: askedOrientation = 'south_up',
+    plate: askedPlate = 'natal',
   }: {
     payload: FengShuiPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
+    /** The print view: the pictures are always drawn above the tables and the choices are not offered. */
+    print?: boolean;
+    /** The print view's orientation and plate (the address's words); the page remembers its own choices. */
+    orientation?: FengShuiOrientation;
+    plate?: FengShuiPlateChoice;
   } = $props();
   const t = chartT();
   const lang = chartLang();
   const uid = $props.id();
+
+  // ---- the pictures: remembered per viewer on this device ----
+  const VIEW_KEY = 'seshatlas.charts.fengshui.view';
+  const DENSITY_KEY = 'seshatlas.charts.fengshui.density';
+  const ORIENTATION_KEY = 'seshatlas.charts.fengshui.orientation';
+  const PLATE_KEY = 'seshatlas.charts.fengshui.plate';
+  type View = 'table' | 'picture';
+  const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.find((a) => a === readStored(key)) ?? fallback;
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let view = $state<View>(
+    print ? 'picture' : stored<View>(VIEW_KEY, ['table', 'picture'], 'table'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let density = $state<CycleDensity>(
+    print ? 'labelled' : stored<CycleDensity>(DENSITY_KEY, CYCLE_DENSITIES, 'labelled'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let orientation = $state<FengShuiOrientation>(
+    print ? askedOrientation : stored(ORIENTATION_KEY, FENG_SHUI_VIEW_ORIENTATIONS, 'south_up'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let plateChoice = $state<FengShuiPlateChoice>(
+    print
+      ? askedPlate
+      : stored<FengShuiPlateChoice>(PLATE_KEY, ['natal', 'annual', 'monthly'], 'natal'),
+  );
 
   // shortcut: the supported span is written here (core keeps it private), when core exports it use that.
   const SPAN = { from: '1582-10-15', to: '2400-12-31' };
@@ -177,6 +224,35 @@
 
 <div class="fs">
   {#if payload.approximate_time}<p class="note">{t('charts.fs.approx')}</p>{/if}
+
+  {#if !print}
+    <div class="view">
+      <Segmented
+        size="sm"
+        label={t('charts.fs.pic.view')}
+        options={[
+          { value: 'table', label: t('charts.fs.pic.viewTable') },
+          { value: 'picture', label: t('charts.fs.pic.viewPicture') },
+        ]}
+        bind:value={view}
+        onchange={(v) => writeStored(VIEW_KEY, v)}
+      />
+    </div>
+  {/if}
+  {#if view === 'picture'}
+    <FengShuiPicture
+      {payload}
+      bind:density
+      bind:orientation
+      bind:plate={plateChoice}
+      tableIds={{ kua: `fs-${uid}-kua`, flying: `fs-${uid}-flying`, annual: `fs-${uid}-annual` }}
+      {settingsHref}
+      {print}
+      ondensity={(v) => writeStored(DENSITY_KEY, v)}
+      onorientation={(v) => writeStored(ORIENTATION_KEY, v)}
+      onplate={(v) => writeStored(PLATE_KEY, v)}
+    />
+  {/if}
 
   <section aria-labelledby="fs-{uid}-kua" data-section="kua">
     <h4 id="fs-{uid}-kua">{t('charts.fs.kua')}</h4>

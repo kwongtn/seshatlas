@@ -2,7 +2,9 @@
 // card). Pure: a translator goes in, a core Scene (or null when the chart cannot be drawn) comes out. Nothing here
 // reads the DOM, the settings or the context, so the card and the pictures cannot drift apart.
 import {
+  type FengShuiPayload,
   HOUSE_SYSTEMS,
+  type MesoamericanPayload,
   VEDIC_GRAHAS,
   type VedicPayload,
   type WesternPayload,
@@ -10,12 +12,22 @@ import {
   ZODIAC_SIGNS,
 } from '@seshatlas/core';
 import {
+  buildFengShuiMansionsScene,
+  buildFengShuiPlateScene,
+  buildMesoamericanBirthScene,
   buildVedicNorthScene,
   buildVedicSouthScene,
   buildWesternScene,
   buildZiweiScene,
   type ChartStyle,
   type Density,
+  type FengShuiOrientation,
+  type FengShuiPlateChoice,
+  fengShuiMansionsOf,
+  fengShuiPlateOf,
+  fengShuiWords,
+  mesoamericanBirthOf,
+  mesoamericanBirthWords,
   type Scene,
   type VedicSquareInput,
   type VedicStrings,
@@ -291,6 +303,76 @@ export function vedicScene(
     return (layout === 'north' ? buildVedicNorthScene : buildVedicSouthScene)(input, {
       strings: vedicStrings(t),
       density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+// ---- The cycles family (MM.D, wave 1): the Mesoamerican birth day and the two Feng Shui pictures ----
+// Their words are core's own tables (`mesoamericanBirthWords`, `fengShuiWords`): the very strings a saved file is written with, in the
+// chart language, so the screen and the file cannot say different things.
+
+/** The birth-day picture, or null when the payload is not a birth page or a number is out of range (a typed state is drawn by the builder). */
+export function mesoamericanBirthScene(
+  payload: MesoamericanPayload,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  const input = mesoamericanBirthOf(payload, lang);
+  if (!input) return null;
+  try {
+    return buildMesoamericanBirthScene(input, {
+      strings: mesoamericanBirthWords(lang),
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The Eight Mansions compass, or null when the chart has no Kua block. */
+export function fengShuiMansionsScene(
+  payload: FengShuiPayload,
+  lang: ChartLang,
+  density: Density,
+  orientation: FengShuiOrientation,
+  style?: ChartStyle,
+): Scene | null {
+  const input = fengShuiMansionsOf(payload, lang);
+  if (!input) return null;
+  try {
+    return buildFengShuiMansionsScene(input, {
+      strings: fengShuiWords(lang).scene,
+      density,
+      orientation,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The plate asked for (the natal one when it is not in the chart: the builder says so on its face), or null when no plate can be drawn. */
+export function fengShuiPlateScene(
+  payload: FengShuiPayload,
+  lang: ChartLang,
+  density: Density,
+  orientation: FengShuiOrientation,
+  plate: FengShuiPlateChoice,
+  style?: ChartStyle,
+): Scene | null {
+  const input = fengShuiPlateOf(payload, lang);
+  if (!input) return null;
+  try {
+    return buildFengShuiPlateScene(input, {
+      strings: fengShuiWords(lang).scene,
+      density,
+      orientation,
+      plate,
       ...(style ? { style } : {}),
     });
   } catch {

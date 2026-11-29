@@ -15,7 +15,7 @@ import zhTWLlm from '../i18n/zh-TW/llm.js';
 
 /** The keys that belong to this system, in every catalog that has them. */
 const MINE =
-  /^(charts\.fs\.|charts\.set\.(fs[A-Z]|fengShui$|fs\.)|charts\.tab\.fengShui$|charts\.reason\.fs$|charts\.fix\.fs\.|composer\.varDesc\.feng_shui\.)/;
+  /^(charts\.fs\.|charts\.fs\.pic\.|charts\.export\.kind\.fengshui-|charts\.set\.(fs[A-Z]|fengShui$|fs\.)|charts\.tab\.fengShui$|charts\.reason\.fs$|charts\.fix\.fs\.|composer\.varDesc\.feng_shui\.)/;
 
 /** The P2 lists: a judgement, a score, a forecast, a remedy, a meaning. (3 of the tab's names carry 煞 and 凶 is not among them: a name is shown as it stands.) */
 const EN_REFUSED =
@@ -82,19 +82,27 @@ describe('the Feng Shui catalog strings', () => {
   });
 });
 
-describe('the Feng Shui component', () => {
+describe('the Feng Shui components', () => {
   // The code without its comments (they say what is refused).
-  const src = readFileSync(join(import.meta.dirname, 'FengShuiChart.svelte'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/^\s*\/\/.*$/gm, '');
-  it('carries no word of judgement, holds no mansion, killing or star name of its own, and has no glossary, no (i) button and no picture', () => {
-    expect(src).not.toMatch(EN_REFUSED);
-    expect(src).not.toMatch(GLOSS);
-    expect(src).not.toMatch(/<(svg|img|canvas)\b|glossary|InfoButton|Background|luopan/i);
-    // The names are the payload's labels: no pack key is written in the component.
-    expect(src).not.toMatch(
-      /sheng-qi|tian-yi|yan-nian|fu-wei|huo-hai|wu-gui|liu-sha|jue-ming|jie-sha|zai-sha|sui-sha/,
-    );
+  const code = (file: string) =>
+    readFileSync(join(import.meta.dirname, file), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+  // The tab (tables and the view switch) and the picture (MM.D: its own file, so the tab stays a page of tables) are both scanned.
+  for (const file of ['FengShuiChart.svelte', 'FengShuiPicture.svelte'])
+    it(`${file} carries no word of judgement, holds no mansion, killing or star name of its own, and has no glossary and no (i) button`, () => {
+      const src = code(file);
+      expect(src).not.toMatch(EN_REFUSED);
+      expect(src).not.toMatch(GLOSS);
+      expect(src).not.toMatch(/glossary|InfoButton|Background|luopan/i);
+      // The names are the payload's labels: no pack key is written in the component.
+      expect(src).not.toMatch(
+        /sheng-qi|tian-yi|yan-nian|fu-wei|huo-hai|wu-gui|liu-sha|jue-ming|jie-sha|zai-sha|sui-sha/,
+      );
+    });
+  it('the tab draws no picture itself: the figure lives in FengShuiPicture.svelte', () => {
+    expect(code('FengShuiChart.svelte')).not.toMatch(/<(svg|img|canvas)\b/i);
+    expect(code('FengShuiPicture.svelte')).not.toMatch(/<(svg|img|canvas)\b/i);
   });
 });

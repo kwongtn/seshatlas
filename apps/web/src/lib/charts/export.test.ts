@@ -202,16 +202,16 @@ describe('the file choices', () => {
 });
 
 describe('what each tab can make, and the options a picture publishes', () => {
-  it('八字 and Vedic have two pictures; the other drawn charts one', () => {
+  it('八字, Vedic and Feng Shui have two pictures; the other drawn charts one', () => {
     expect(EXPORT_KINDS).toEqual({
       'western-astrology': ['western'],
       ziwei: ['ziwei'],
       bazi: ['bazi-pillars', 'bazi-sky'],
-      mesoamerican: [], // tables only
+      mesoamerican: ['mesoamerican-birth'], // the birth-day picture (MM.D)
       hebrew: [], // tables only
       'human-design': [], // tables only
       vedic: ['vedic-north', 'vedic-south'], // the square layouts (MM.5f)
-      'feng-shui': [], // tables only
+      'feng-shui': ['fengshui-mansions', 'fengshui-plate'], // the compass and the plate (MM.D)
       numerology: [], // tables only
       gematria: [], // tables only
       kp: [], // tables only
@@ -222,6 +222,8 @@ describe('what each tab can make, and the options a picture publishes', () => {
     ziwei: { period: 'decadal', layout: 'vertical', gods: true, flyFrom: 3 },
     bazi: { order: 'rtl' },
     vedic: { density: 'full', layout: 'south' },
+    mesoamerican: null,
+    fengshui: null,
   };
   it('are the live choices, and only those of the picture asked for', () => {
     expect(exportOptions('western', state)).toEqual({
@@ -247,14 +249,30 @@ describe('what each tab can make, and the options a picture publishes', () => {
         western: null,
         bazi: null,
         vedic: null,
+        mesoamerican: null,
+        fengshui: null,
         ziwei: { period: 'natal', layout: 'horizontal', gods: false },
       }),
     ).toEqual({ period: 'natal', layout: 'horizontal', gods: false });
     expect(
-      exportOptions('western', { western: null, ziwei: null, bazi: null, vedic: null }),
+      exportOptions('western', {
+        western: null,
+        ziwei: null,
+        bazi: null,
+        vedic: null,
+        mesoamerican: null,
+        fengshui: null,
+      }),
     ).toEqual({});
     expect(
-      exportOptions('vedic-north', { western: null, ziwei: null, bazi: null, vedic: null }),
+      exportOptions('vedic-north', {
+        western: null,
+        ziwei: null,
+        bazi: null,
+        vedic: null,
+        mesoamerican: null,
+        fengshui: null,
+      }),
     ).toEqual({});
   });
 });

@@ -990,6 +990,17 @@ export default {
   'charts.mm.ds.notInPack': '该流派未指定 Dreamspell 行，因此不作计算。',
   'charts.mm.ds.row': '约定行：{row}',
   'charts.mm.ds.draft': '指引表为草稿。',
+  // 出生日历图（MM.D，第一波）。图里画的字就是 core 的 `mesoamerican-birth-strings.ts`（保存的文件用的也是同一张表），所以屏幕和文件说的一样；这里只是页签自己的开关和提示。
+  'charts.mm.pic.view': '命盘显示为',
+  'charts.mm.pic.viewTable': '表格',
+  'charts.mm.pic.viewPicture': '图加表格',
+  'charts.mm.pic.detail': '详细程度',
+  'charts.mm.pic.detail.glyphs': '只写数符和数字',
+  'charts.mm.pic.detail.labelled': '数符、数字和名称',
+  'charts.mm.pic.detail.full': '全部细节',
+  'charts.mm.pic.leaves':
+    '出生日期换算成的历法位置：长计历、卓尔金历、哈布历、历轮、十三日组、夜之主、年载日、阿兹特克日和 Dreamspell 计数。不含地名。',
+  'charts.mm.pic.off': '中美洲历法在设置中处于关闭状态。',
 
   // 希伯来历日期（MM.3b，SPEC §12.10）：标题跟随排盘语言，月名和名的拼写是资料包自己的。
   'charts.he.date': '希伯来历日期',
@@ -1245,6 +1256,31 @@ export default {
   'charts.fs.approx': '出生时间为大约值：所读年份可能有误。',
   'charts.fs.part':
     '{reason, select, birth_missing {未显示：没有记录出生日期。除年份更替的那一天外，不需要时刻。} gender_missing {未显示：命卦由出生日期和性别算出，而没有记录性别。} gender_unsupported {未显示：命卦按女或男计算。请在排盘设置里选择性别为“其他”时按哪一种计算。} birth_time_unknown {未显示：该日期正是立春日，而出生时刻不详，无法判定属于哪一年。Seshatlas 从不猜测。} facing_missing {未显示：没有记录朝向。飞星由房产的朝向算出。} period_missing {未显示：没有输入运，也没有可据以推算的日期。请输入运，或房产启用的日期。} date_out_of_range {未显示：日期超出这张盘所推算的范围，{from} 至 {to}。范围之外 Seshatlas 从不猜测。} target_required {未显示：尚未在设置中输入年份或日期。没有默认值。} other {未显示。}}',
+
+  // 风水图（MM.D，第一波）：八宅方位图和飞星盘。图里画的字就是 core 的 `feng-shui-strings.ts`（保存的文件用的也是同一张表）；这里只是页签自己的开关和提示。只有名称和数字（P2）：这里没有任何一句话说明某个方位、八宅名称、星或盘的含义。
+  'charts.fs.pic.view': '命盘显示为',
+  'charts.fs.pic.viewTable': '表格',
+  'charts.fs.pic.viewPicture': '图加表格',
+  'charts.fs.pic.detail': '详细程度',
+  'charts.fs.pic.detail.glyphs': '数字和简称',
+  'charts.fs.pic.detail.labelled': '名称和数字',
+  'charts.fs.pic.detail.full': '全部细节',
+  'charts.fs.pic.orientation': '哪一端在上',
+  'charts.fs.pic.orientation.south_up': '南在上',
+  'charts.fs.pic.orientation.north_up': '北在上',
+  'charts.fs.pic.plate': '星盘',
+  'charts.fs.pic.plate.natal': '飞星',
+  'charts.fs.pic.plate.annual': '流年',
+  'charts.fs.pic.plate.monthly': '流月',
+  'charts.fs.pic.noAnnual':
+    '流年盘和流月盘需要在排盘设置中输入年份或日期。输入之前，星盘只显示飞星。',
+  'charts.fs.pic.none': '这张盘画不出图。表格里写明缺什么。',
+  'charts.fs.pic.leaves':
+    '命卦数和按方位排列的八宅名称，或星盘上的星，由出生日期或朝向算出。不含地名。',
+  'charts.fs.pic.noKua': '八宅方位图依据命卦数画出，而这张盘没有命卦数。飞星盘不需要它。',
+  'charts.fs.pic.noPlate':
+    '星盘依据房屋的朝向或输入的年份、日期画出，而这张盘两者都没有。八宅方位图不需要它们。',
+  'charts.fs.pic.off': '风水在设置中处于关闭状态。',
 
   // 数字命理（MM.3c，SPEC §12.15）和希伯来字母数值（SPEC §12.16）：只有数字和传统里的名称。数字的名称按传统的叫法原样列出，这里没有任何一句话说明某个数字、巅峰数、挑战数、业力债数或业力课题意味着什么，也没有任何结论或预测（P2）。流派和计算方式的名称取自数据（资料包自带的名称），下面是内置名称，用于资料包没有该语言名称的情形。
   'charts.num.dateNumbers': '出生日期数字',

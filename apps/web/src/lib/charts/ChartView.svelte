@@ -11,6 +11,7 @@
   } from '@seshatlas/core';
   import BaziChart from './BaziChart.svelte';
   import FengShuiChart from './FengShuiChart.svelte';
+  import type { FengShuiOrientation, FengShuiPlateChoice } from './feng-shui-figure.js';
   import GematriaChart from './GematriaChart.svelte';
   import HebrewChart from './HebrewChart.svelte';
   import HumanDesignChart from './HumanDesignChart.svelte';
@@ -52,6 +53,9 @@
     print?: boolean;
     /** The layout of the Vedic picture in the print view (the address's `layout` word). */
     layout?: VedicLayout | undefined;
+    /** The orientation and the plate of the Feng Shui pictures in the print view (the address's `orientation` and `plate` words). */
+    orientation?: FengShuiOrientation | undefined;
+    plate?: FengShuiPlateChoice | undefined;
   }
   let {
     id,
@@ -64,6 +68,8 @@
     entity,
     print = false,
     layout,
+    orientation,
+    plate,
   }: Props = $props();
   const tc = chartT();
   const lang = chartLang();
@@ -99,7 +105,7 @@
   {:else if we}
     <WesternChart payload={we} {asOf} {birthHref} houseState={st.houses} {print} />
   {:else if mm}
-    <MesoamericanChart payload={mm} {schoolLabel} />
+    <MesoamericanChart payload={mm} {schoolLabel} {print} />
   {:else if he}
     <!-- The Hebrew date reads the time of day only for the sunset rule and a dated name: it says an approximate time itself. -->
     <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} />
@@ -110,7 +116,7 @@
     <VedicChart payload={vd} {schoolLabel} {birthHref} {print} {...layout ? { layout } : {}} />
   {:else if fs}
     <!-- The approximate time is said by the tab itself: it counts only when a block read the year (the general note speaks of the double hour). -->
-    <FengShuiChart payload={fs} {schoolLabel} />
+    <FengShuiChart payload={fs} {schoolLabel} {print} {...orientation ? { orientation } : {}} {...plate ? { plate } : {}} />
   {:else if nm}
     <!-- Reads the date only: no time of day, so the approximate-time note above does not apply (CHART_NEEDS time is `date`). -->
     <NumerologyChart payload={nm} {birthHref} {entity} />

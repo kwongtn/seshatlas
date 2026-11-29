@@ -22,7 +22,14 @@
   import { chartFixes } from './fixes.js';
   import { lastChart, preferredChart, syncLastChart } from './last-chart.svelte.js';
   import { westernPayload } from './payload.js';
-  import { PRINT_KIND, type PrintKind, validAsOf, validLayout } from './print.js';
+  import {
+    PRINT_KIND,
+    type PrintKind,
+    validAsOf,
+    validLayout,
+    validOrientation,
+    validPlate,
+  } from './print.js';
   import { markPrintView } from './print-view.js';
 
   let {
@@ -30,7 +37,16 @@
     kind,
     asOf,
     layout = null,
-  }: { id: string; kind: string | null; asOf: string | null; layout?: string | null } = $props();
+    orientation = null,
+    plate = null,
+  }: {
+    id: string;
+    kind: string | null;
+    asOf: string | null;
+    layout?: string | null;
+    orientation?: string | null;
+    plate?: string | null;
+  } = $props();
 
   void settings.load().catch(() => {});
   const { lang } = provideChartLangFromSettings();
@@ -157,6 +173,8 @@
         birthHref=""
         print
         layout={validLayout(layout)}
+        orientation={validOrientation(orientation)}
+        plate={validPlate(plate)}
       />
     {/if}
   {/if}

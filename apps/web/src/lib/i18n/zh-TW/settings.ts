@@ -127,6 +127,8 @@ export default {
   'settings.packs.guides.scope.bazi': '八字',
   'settings.packs.guides.scope.western-astrology': '西方占星',
   'settings.packs.guides.scope.spreads': '牌陣',
+  'settings.packs.guides.scope.mesoamerican': '中美洲曆法',
+  'settings.packs.guides.scope.feng-shui': '風水',
   'settings.packs.source.builtin': '內建',
   'settings.packs.source.import': '已匯入',
   'settings.packs.source.user': '你的',

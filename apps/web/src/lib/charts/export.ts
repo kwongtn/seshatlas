@@ -12,7 +12,7 @@ import {
   type Settings,
   strictestProfile,
 } from '@seshatlas/core';
-import { KIND_ROWS } from '@seshatlas/core/chartviz';
+import { KIND_ROWS, kindRow } from '@seshatlas/core/chartviz';
 import type { MessageKey, Params } from '../i18n/index.svelte.js';
 import { readStored, writeStored } from './figure.js';
 import type { ChartProvider } from './language.js';
@@ -157,15 +157,23 @@ export interface Reason {
   glyph?: 'label' | 'both' | 'pack';
 }
 
+/** The sentence of a switched-off system, by the tab of the picture that was asked for (the Vedic one is the long-standing default). */
+const OFF_KEY: Partial<Record<ChartProvider, MessageKey>> = {
+  mesoamerican: 'charts.mm.pic.off',
+  'feng-shui': 'charts.fs.pic.off',
+};
+
 /**
  * The plain reason for a problem the route answered, from its code and finding. Never the server's English `detail`, never an
- * echo of anything the client sent. An unknown problem is the generic one: nothing was made.
+ * echo of anything the client sent. An unknown problem is the generic one: nothing was made. `kind` is the picture that was asked for
+ * (only the sentence of a switched-off system depends on it).
  */
 export function reasonOf(
   error: unknown,
   gates: ExportGates,
   name: string,
   header: Header = 'minimal',
+  kind?: ChartExportKind,
 ): Reason {
   if (!isAppError(error)) return { key: 'charts.export.err.other', fixes: [], refusal: false };
   const found = new Set(error.errors.map((e) => e.code));
@@ -209,8 +217,14 @@ export function reasonOf(
       fixes: ['place', 'privacy', 'defaults'],
       refusal: true,
     };
-  if (found.has('CHART_SYSTEM_OFF'))
-    return { key: 'charts.export.refused.off', fixes: [], refusal: true };
+  if (found.has('CHART_SYSTEM_OFF')) {
+    const tab = kind ? kindRow(kind).tab : undefined;
+    return {
+      key: (tab && OFF_KEY[tab]) || 'charts.export.refused.off',
+      fixes: [],
+      refusal: true,
+    };
+  }
   if (found.has('CHART_NOT_COMPUTABLE'))
     return { key: 'charts.export.err.calc', fixes: [], refusal: true };
   if (found.has('EXPORT_TIMEOUT') || error.code === 'SERVICE_UNAVAILABLE')
