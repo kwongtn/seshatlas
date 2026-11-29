@@ -22,7 +22,13 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
-  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } })); // the Vedic pictures (MM.5f) need it on
+  await c.ok(
+    c.patch('/api/settings/charts', {
+      vedic: { enabled: true },
+      mesoamerican: { enabled: true },
+      feng_shui: { enabled: true },
+    }),
+  ); // the Vedic (MM.5f), Mesoamerican and Feng Shui (MM.D) pictures need their systems on
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -245,17 +251,28 @@ describe('two people who differ only in their birth place give the same file whe
     ['vedic-south', { density: 'glyphs' }],
     ['vedic-south', { density: 'labelled' }],
     ['vedic-south', { density: 'full' }],
+    // The calendar and cycle diagrams read no place at all (MM.D): the same file for any place, whatever the gate says.
+    ['mesoamerican-birth', { density: 'glyphs' }],
+    ['mesoamerican-birth', { density: 'full' }],
+    ['fengshui-mansions', { density: 'full', orientation: 'north_up' }],
+    ['fengshui-plate', { density: 'full', plate: 'natal' }],
+    ['fengshui-plate', { density: 'labelled', plate: 'annual', orientation: 'north_up' }],
   ];
 
   async function pairs(label: string) {
     await setProfile('pseudonymize', { keep_birth_data: true, keep_locations: false });
     const a = await person({ birth: born(SHANGHAI) });
     const b = await person({ birth: born(REYKJAVIK) });
+    // The Flying Stars plate is drawn from a property with a facing.
+    const house = { type: 'property', property: { facing_degrees: 165, period: 9 } };
+    const pa = await person({ ...house, birth: born(SHANGHAI) });
+    const pb = await person({ ...house, birth: born(REYKJAVIK) });
     for (const [chart, options] of CASES)
       for (const theme of ['light', 'print'])
         for (const language of ['en', 'zh-TW']) {
           const over = { options, theme, language, preview: true };
-          const [x, y] = [await send(a.id, chart, over), await send(b.id, chart, over)];
+          const [ea, eb] = chart === 'fengshui-plate' ? [pa, pb] : [a, b];
+          const [x, y] = [await send(ea.id, chart, over), await send(eb.id, chart, over)];
           expect(
             await text(y),
             `${label} ${chart} ${JSON.stringify(options)} ${theme} ${language}`,
@@ -292,7 +309,7 @@ describe('two people who differ only in their birth place give the same file whe
     await setProfile('pseudonymize', { keep_birth_data: true, keep_locations: false });
     const a = await person({ birth: born(SHANGHAI) });
     const b = await person({ birth: born(REYKJAVIK) });
-    for (const chart of ['western', 'bazi-sky', 'vedic-south'] as const) {
+    for (const chart of ['western', 'bazi-sky', 'vedic-south', 'mesoamerican-birth'] as const) {
       const over = { format: 'png', text_mode: undefined, png_size: 1200, preview: true };
       const [x, y] = [await send(a.id, chart, over), await send(b.id, chart, over)];
       expect(

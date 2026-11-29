@@ -5,6 +5,8 @@ import type {
   BaziPayload,
   ChartExportKind,
   ChartExportRequest,
+  FengShuiPayload,
+  MesoamericanPayload,
   VedicPayload,
   WesternPayload,
   ZiweiPayload,
@@ -12,6 +14,9 @@ import type {
 import {
   buildBaziPillarsScene,
   buildBaziSkyScene,
+  buildFengShuiMansionsScene,
+  buildFengShuiPlateScene,
+  buildMesoamericanBirthScene,
   buildVedicNorthScene,
   buildVedicSouthScene,
   buildWesternScene,
@@ -20,7 +25,11 @@ import {
   type ExportLanguage,
   type ExportStrings,
   exportStrings,
+  fengShuiMansionsOf,
+  fengShuiPlateDrawn,
+  fengShuiPlateOf,
   type HeaderLine,
+  mesoamericanBirthOf,
   type Scene,
   vedicBoxesOf,
   WESTERN_LAYERS,
@@ -37,6 +46,8 @@ export interface ExportParts {
   bazi?: BaziPayload | undefined;
   western?: WesternPayload | undefined;
   vedic?: VedicPayload | undefined;
+  mesoamerican?: MesoamericanPayload | undefined;
+  fengShui?: FengShuiPayload | undefined;
 }
 
 export interface ExportSceneInput {
@@ -133,6 +144,32 @@ export function chartScene(
         strings: S.vedic,
       });
     }
+    case 'mesoamerican-birth': {
+      // The civil date only: no place, no time, no option beyond the density.
+      const page = parts.mesoamerican && mesoamericanBirthOf(parts.mesoamerican, language);
+      return page ? buildMesoamericanBirthScene(page, { ...base, strings: S.mesoamerican }) : null;
+    }
+    case 'fengshui-mansions': {
+      const compass = parts.fengShui && fengShuiMansionsOf(parts.fengShui, language);
+      return compass
+        ? buildFengShuiMansionsScene(compass, {
+            ...base,
+            strings: S.fengshui,
+            ...(o.orientation ? { orientation: o.orientation } : {}),
+          })
+        : null;
+    }
+    case 'fengshui-plate': {
+      const plate = parts.fengShui && fengShuiPlateOf(parts.fengShui, language);
+      return plate
+        ? buildFengShuiPlateScene(plate, {
+            ...base,
+            strings: S.fengshui,
+            ...(o.orientation ? { orientation: o.orientation } : {}),
+            ...(o.plate ? { plate: o.plate } : {}),
+          })
+        : null;
+    }
   }
 }
 
@@ -141,7 +178,12 @@ export function chartScene(
  * that really shaped the picture (the layers are read from the scene, so a layer the birth place gate removed is not
  * claimed), then the birth line and the place line when the caller allowed them.
  */
-function headerLines(input: ExportSceneInput, scene: Scene, S: ExportStrings): HeaderLine[] {
+function headerLines(
+  input: ExportSceneInput,
+  scene: Scene,
+  S: ExportStrings,
+  parts: ExportParts,
+): HeaderLine[] {
   const H = S.header;
   const { options: o } = input;
   const pair = (k: string, v: string) => `${k}${H.colon}${v}`;
@@ -160,15 +202,31 @@ function headerLines(input: ExportSceneInput, scene: Scene, S: ExportStrings): H
     if (o.fly_from !== undefined)
       used.push(pair(H.flying, fill(H.flyingFrom, { palace: String(o.fly_from + 1) })));
   } else if (input.kind === 'bazi-pillars') used.push(pair(H.order, H.orders[o.order ?? 'ltr']));
+  else if (input.kind === 'fengshui-mansions' || input.kind === 'fengshui-plate') {
+    used.push(pair(H.orientation, H.orientations[o.orientation ?? 'south_up']));
+    if (input.kind === 'fengshui-plate') {
+      // The plate that was drawn, not the one asked for: an annual or monthly plate without its typed year or date falls back to the natal one.
+      const plate = parts.fengShui && fengShuiPlateOf(parts.fengShui, input.language);
+      const drawn = plate && fengShuiPlateDrawn(plate, o.plate);
+      used.push(pair(H.plate, H.plates[drawn?.plate ?? 'natal']));
+    }
+  }
+  const approx = input.kind.startsWith('vedic')
+    ? H.approxVedic
+    : input.kind.startsWith('fengshui')
+      ? H.approxFengShui
+      : input.kind === 'mesoamerican-birth'
+        ? null // the civil date only: the birth time never changes it
+        : H.approx;
   return [
     {
       text: input.label ? fill(H.labelled, { kind, label: input.label }) : kind,
       strong: true,
     },
     { text: [fill(H.asOf, { date: input.as_of }), ...used].join(H.sep) },
-    ...(input.approximate
-      ? [{ text: input.kind.startsWith('vedic') ? H.approxVedic : H.approx }]
-      : []),
+    ...(input.approximate && approx ? [{ text: approx }] : []),
+    // The Mesoamerican picture says which count its second panel uses, whatever the options.
+    ...(input.kind === 'mesoamerican-birth' ? [{ text: H.dreamspell }] : []),
     ...(input.born ? [{ text: fill(H.born, { when: input.born }) }] : []),
     ...(input.place ? [{ text: fill(H.place, { place: input.place }) }] : []),
   ];
@@ -181,7 +239,7 @@ export function buildExportScene(input: ExportSceneInput, parts: ExportParts): S
   if (!scene) return null;
   // The footer names the style, `id@version`, in every language: it is a machine name, and the outlined text has no room for new words.
   return withFooter(
-    withHeader(scene, headerLines(input, scene, S)),
+    withHeader(scene, headerLines(input, scene, S, parts)),
     `style ${input.style?.ref ?? 'default'}`,
   );
 }

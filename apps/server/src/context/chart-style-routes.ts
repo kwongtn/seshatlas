@@ -8,6 +8,7 @@ import {
   chartLanguageChoice,
   chartLanguageFor,
   getProvider,
+  type MesoamericanPayload,
   type ProviderInput,
   type VedicPayload,
   type WesternPayload,
@@ -71,6 +72,68 @@ const VEDIC_SAMPLE = {
   labels: { rashi: Object.fromEntries(RASHI.map((k) => [k, k[0]?.toUpperCase() + k.slice(1)])) },
 } as unknown as VedicPayload;
 
+/**
+ * The Mesoamerican sample is a fixed literal too (the provider needs its chart data pack, which this route does not read): the birth
+ * picture of the made-up date above, 15 March 1990. Only what the picture reads is there: the counts, the names of the signs it uses
+ * and the Dreamspell block with its names. Computed by the repository's own formula, not a published value.
+ */
+const MESOAMERICAN_SAMPLE = {
+  long_count: { baktun: 12, katun: 18, tun: 16, winal: 16, kin: 3 },
+  tzolkin: { number: 7, sign: 'akbal' },
+  haab: { day: 1, month: 'kumku' },
+  calendar_round: {
+    tzolkin: { number: 7, sign: 'akbal' },
+    haab: { day: 1, month: 'kumku' },
+  },
+  thirteen_day_group: { index: 13, first_sign: 'kaban', day: 7 },
+  lord_of_night: { g: 8 },
+  year_bearer: { offset: 0, number: 4, sign: 'ik' },
+  aztec: {
+    number: 7,
+    sign: 'calli',
+    group: { index: 13, first_sign: 'ollin' },
+    alignment: 'caso',
+  },
+  options: { correlation: 584283, aztec_alignment: 'caso', show_kiche: false },
+  labels: {
+    maya: { akbal: { name: "Ak'bal" }, kaban: { name: 'Kaban' }, ik: { name: "Ik'" } },
+    nahuatl: { calli: { name: 'Calli' }, ollin: { name: 'Ollin' } },
+    haab: { kumku: { name: "Kumk'u" } },
+    lords: { g8: { name: 'G8' } },
+    dreamspell: {
+      seals: {
+        'yellow-warrior': { name: 'Yellow Warrior' },
+        'yellow-sun': { name: 'Yellow Sun' },
+        'blue-night': { name: 'Blue Night' },
+        'white-world-bridger': { name: 'White World-Bridger' },
+        'red-serpent': { name: 'Red Serpent' },
+      },
+      tones: { '6': { name: 'Rhythmic' }, '8': { name: 'Galactic' } },
+    },
+  },
+  dreamspell: {
+    count: 'dreamspell',
+    kin: 216,
+    seal: 'yellow-warrior',
+    tone: 8,
+    positions: {
+      guide: { kin: 60, seal: 'yellow-sun', tone: 8 },
+      analog: { kin: 203, seal: 'blue-night', tone: 8 },
+      antipode: { kin: 86, seal: 'white-world-bridger', tone: 8 },
+      occult: { kin: 45, seal: 'red-serpent', tone: 6 },
+    },
+    conventions: {
+      row: 'default',
+      guide: 'tone-table',
+      analog: 'seal-sum-19',
+      antipode: 'seal-plus-10',
+      occult: 'kin-sum-261',
+      names: null,
+      draft: true,
+    },
+  },
+} as unknown as MesoamericanPayload;
+
 const samples = new Map<string, Promise<ExportParts>>();
 function sampleParts(language: 'zh-CN' | 'zh-TW' | 'en'): Promise<ExportParts> {
   let hit = samples.get(language);
@@ -87,6 +150,7 @@ function sampleParts(language: 'zh-CN' | 'zh-TW' | 'en'): Promise<ExportParts> {
       })) as ZiweiPayload,
       bazi: (await run('bazi', {})) as BaziPayload,
       vedic: VEDIC_SAMPLE,
+      mesoamerican: MESOAMERICAN_SAMPLE,
     }))();
     hit.catch(() => samples.delete(language));
     samples.set(language, hit);
@@ -107,7 +171,7 @@ export const chartStyleHandlers = {
         errors: [{ code: 'CHART_STYLE_INVALID', detail: 'This style cannot be read.' }],
       });
     // The family's sample picture is its first kind in the registry: 八字 shows the pillars, Vedic the North chart (it shows the
-    // kites, the triangles and the Ascendant).
+    // kites, the triangles and the Ascendant), the calendar and cycle diagrams the Mesoamerican birth picture.
     const kind = KIND_ROWS.find((r) => r.family === query.family)?.id;
     if (!kind) throw new AppError('INTERNAL');
     const scene = chartScene(

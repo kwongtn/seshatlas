@@ -17,7 +17,13 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
-  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } })); // the Vedic pictures (MM.5f) need it on
+  await c.ok(
+    c.patch('/api/settings/charts', {
+      vedic: { enabled: true },
+      mesoamerican: { enabled: true },
+      feng_shui: { enabled: true },
+    }),
+  ); // the Vedic (MM.5f), Mesoamerican and Feng Shui (MM.D) pictures need their systems on
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -39,6 +45,19 @@ const person = (time_known: 'exact' | 'approximate', name: string) =>
       pseudonym: `Orchid ${name}`,
       gender: 'female',
       birth: born(time_known),
+    }),
+    201,
+  );
+/** A property with a facing, a gender and a birth: the Feng Shui pictures (the Kua compass and the Flying Stars plate) are drawn from it. */
+const property = (time_known: 'exact' | 'approximate', name: string) =>
+  c.ok<EntityView>(
+    c.post('/api/entities', {
+      type: 'property',
+      name,
+      pseudonym: `Orchid ${name}`,
+      gender: 'female',
+      birth: born(time_known),
+      property: { facing_degrees: 165, period: 9 },
     }),
     201,
   );
@@ -65,15 +84,41 @@ describe('an approximate birth time is said on the picture', () => {
     'zh-CN': /出生时间是大约值/,
     'zh-TW': /出生時間是大約值/,
   };
-  it('under every header, for every chart, in en, zh-CN and zh-TW', async () => {
+  // The Feng Shui pictures say it in their own words (the year read) and the Mesoamerican one not at all (it reads the civil date only):
+  // both have their own test below, so this one is the pictures that share the sentence.
+  const OWN_WORDS = /^(mesoamerican|fengshui)/;
+  it('under every header, for every chart that shares the sentence, in en, zh-CN and zh-TW', async () => {
     const rough = await person('approximate', 'Rough Time');
     for (const language of ['en', 'zh-CN', 'zh-TW'] as const)
-      for (const chart of BUILTIN_KINDS)
+      for (const chart of BUILTIN_KINDS.filter((k) => !OWN_WORDS.test(k)))
         for (const header of ['minimal', 'label', 'full'])
           expect(
             await words(rough.id, chart, header, language),
             `${chart} ${header} ${language}`,
           ).toMatch(SAYS[language]);
+  });
+
+  it('a Feng Shui file names the year read, not the double hour; the Mesoamerican file says nothing of the time (the civil date only)', async () => {
+    const rough = await property('approximate', 'Rough Feng Shui');
+    const SAYS_YEAR = {
+      en: 'The birth time is approximate: the year read may be wrong.',
+      'zh-CN': '出生时间为大约值：所读年份可能有误。',
+      'zh-TW': '出生時間為大約值：所讀年份可能有誤。',
+    } as const;
+    for (const language of ['en', 'zh-CN', 'zh-TW'] as const)
+      for (const header of ['minimal', 'label', 'full']) {
+        for (const chart of ['fengshui-mansions', 'fengshui-plate']) {
+          const text = await words(rough.id, chart, header, language);
+          expect(text, `${chart} ${header} ${language}`).toContain(SAYS_YEAR[language]);
+          expect(text, `${chart} ${header} ${language}`).not.toMatch(/double hour|时辰|時辰/);
+        }
+        const meso = await words(rough.id, 'mesoamerican-birth', header, language);
+        expect(meso, `meso ${header} ${language}`).not.toMatch(/approximate|大约|大約/i);
+      }
+    // An exact time says nothing either way.
+    const exact = await property('exact', 'Exact Feng Shui');
+    for (const chart of ['fengshui-mansions', 'fengshui-plate'])
+      expect(await words(exact.id, chart, 'full', 'en')).not.toContain('approximate');
   });
 
   it('a Vedic file names the Ascendant and the houses, not the double hour (a 紫微 word)', async () => {

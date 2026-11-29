@@ -30,8 +30,14 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
-  // The Vedic pictures (MM.5f) need the system on: the matrix below draws them like the others.
-  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } }));
+  // The Vedic (MM.5f), Mesoamerican and Feng Shui (MM.D) pictures need their systems on: the matrix below draws them like the others.
+  await c.ok(
+    c.patch('/api/settings/charts', {
+      vedic: { enabled: true },
+      mesoamerican: { enabled: true },
+      feng_shui: { enabled: true },
+    }),
+  );
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -77,6 +83,19 @@ const person = (over: Record<string, unknown> = {}) =>
     }),
     201,
   );
+/**
+ * The entity each picture is drawn for in a loop over every kind: a person, as before, except for the Flying Stars plate, which is drawn
+ * from a property with a facing (the same birth, name and settings otherwise).
+ */
+const subjects = async (over: Record<string, unknown> = {}) => {
+  const who = await person(over);
+  const house = await person({
+    type: 'property',
+    property: { facing_degrees: 165, period: 9 },
+    ...over,
+  });
+  return (kind: Kind) => (kind === 'fengshui-plate' ? house : who);
+};
 type Over = Record<string, unknown>;
 const exportBody = (chart: Kind, over: Over = {}) => ({
   chart,
@@ -223,7 +242,7 @@ describe('what a download is', () => {
   });
 
   it('every kind names itself in the file name', async () => {
-    const e = await person();
+    const who = await subjects();
     const names: Record<Kind, string> = {
       western: 'western-wheel',
       ziwei: 'ziwei-chart',
@@ -231,9 +250,12 @@ describe('what a download is', () => {
       'bazi-sky': 'bazi-sky',
       'vedic-north': 'vedic-north',
       'vedic-south': 'vedic-south',
+      'mesoamerican-birth': 'mesoamerican-birth',
+      'fengshui-mansions': 'fengshui-mansions',
+      'fengshui-plate': 'fengshui-plate',
     };
     for (const kind of KINDS) {
-      const res = await send(e.id, kind);
+      const res = await send(who(kind).id, kind);
       expect(res.status, kind).toBe(200);
       expect(res.headers.get('content-disposition')).toContain(
         `seshatlas-${names[kind]}-${AS_OF}-`,
@@ -254,15 +276,15 @@ describe('what a download is', () => {
 
 describe('preview is the same bytes and no record', () => {
   it('equals the download for every kind and header, and writes nothing', async () => {
-    const e = await person();
+    const who = await subjects();
     for (const kind of KINDS)
       for (const header of ['minimal', 'label', 'full']) {
         const r0 = records().length;
         const a0 = audits().length;
-        const preview = await (await send(e.id, kind, { header, preview: true })).text();
+        const preview = await (await send(who(kind).id, kind, { header, preview: true })).text();
         expect(records()).toHaveLength(r0);
         expect(audits()).toHaveLength(a0);
-        const download = await send(e.id, kind, { header });
+        const download = await send(who(kind).id, kind, { header });
         expect(download.status).toBe(200);
         expect(await download.text(), `${kind} ${header}`).toBe(preview);
         expect(records()).toHaveLength(r0 + 1);
@@ -616,6 +638,9 @@ describe('locales', () => {
       'bazi-sky': 'Sky at birth (BaZi ring)',
       'vedic-north': 'Vedic chart, North Indian layout',
       'vedic-south': 'Vedic chart, South Indian layout',
+      'mesoamerican-birth': 'Mesoamerican birth day',
+      'fengshui-mansions': 'Feng Shui, Eight Mansions by direction',
+      'fengshui-plate': 'Feng Shui, Flying Stars plate',
     },
     'zh-CN': {
       western: '本命星盘图',
@@ -624,6 +649,9 @@ describe('locales', () => {
       'bazi-sky': '出生时的天象（八字天体图）',
       'vedic-north': '吠陀命盘，北印度式',
       'vedic-south': '吠陀命盘，南印度式',
+      'mesoamerican-birth': '中美洲历法出生日',
+      'fengshui-mansions': '风水八宅方位图',
+      'fengshui-plate': '风水飞星盘',
     },
     'zh-TW': {
       western: '本命星盤圖',
@@ -632,13 +660,16 @@ describe('locales', () => {
       'bazi-sky': '出生時的天象（八字天體圖）',
       'vedic-north': '吠陀命盤，北印度式',
       'vedic-south': '吠陀命盤，南印度式',
+      'mesoamerican-birth': '中美洲曆法出生日',
+      'fengshui-mansions': '風水八宅方位圖',
+      'fengshui-plate': '風水飛星盤',
     },
   };
   it('each locale makes a valid file in its own words, and the record says which', async () => {
-    const e = await person({ name: 'Locale Test' });
+    const who = await subjects({ name: 'Locale Test' });
     for (const language of ['en', 'zh-CN', 'zh-TW'])
       for (const kind of KINDS) {
-        const res = await send(e.id, kind, { language });
+        const res = await send(who(kind).id, kind, { language });
         expect(res.status, `${language} ${kind}`).toBe(200);
         const svg = await res.text();
         expectClosed(svg, `${language} ${kind}`);
@@ -647,7 +678,7 @@ describe('locales', () => {
         );
       }
     const langs = records()
-      .filter((r) => r.entity_ids.includes(e.id))
+      .filter((r) => r.entity_ids.includes(who('western').id))
       .map((r) => r.chart_ref?.language);
     expect(new Set(langs)).toEqual(new Set(['en', 'zh-CN', 'zh-TW']));
   });
@@ -743,9 +774,10 @@ describe('outlined text', () => {
   });
 
   it('draws every kind in every language with no font set missing, deterministically, and preview is the same bytes', async () => {
-    const e = await person({ name: 'Outlined All' });
+    const who = await subjects({ name: 'Outlined All' });
     for (const language of ['en', 'zh-CN', 'zh-TW'])
       for (const kind of KINDS) {
+        const e = who(kind);
         const where = `${language} ${kind}`;
         const res = await outlined(e.id, kind, { language, header: 'full' });
         expect(res.status, where).toBe(200);
@@ -810,10 +842,12 @@ describe('png', () => {
   });
 
   it('has exactly the size asked for on the long side, for every chart', async () => {
-    const e = await person({ name: 'Png Sizes' });
+    const who = await subjects({ name: 'Png Sizes' });
     for (const size of [1200, 4096])
       for (const kind of KINDS) {
-        const bytes = await bytesOf(await png(e.id, kind, { png_size: size, preview: true }));
+        const bytes = await bytesOf(
+          await png(who(kind).id, kind, { png_size: size, preview: true }),
+        );
         await expectPrivatePng(bytes, size, `${kind} ${size}`);
       }
   });
@@ -965,7 +999,7 @@ describe('the export-privacy matrix', () => {
       for (const kl of [false, true])
         it(`${profile}, keep_birth_data ${kbd}, keep_locations ${kl}`, async () => {
           await setProfile(profile, { keep_birth_data: kbd, keep_locations: kl });
-          const e = await person({ name: `Matrix ${profile} ${kbd} ${kl}` });
+          const who = await subjects({ name: `Matrix ${profile} ${kbd} ${kl}` });
           const chartMayLeave = profile === 'none' || (profile === 'pseudonymize' && kbd);
           const placeMayLeave = profile === 'none' || kl;
           // The same cell three ways: live text, outlined text and PNG. The gates answer alike; a file that gets out is closed.
@@ -974,6 +1008,7 @@ describe('the export-privacy matrix', () => {
               for (const mode of MODES) {
                 const where = `${profile} kbd=${kbd} kl=${kl} ${kind} ${header} ${mode.name}`;
                 const r0 = records().length;
+                const e = who(kind);
                 const res = await send(e.id, kind, { header, ...mode.over });
                 if (!chartMayLeave) {
                   await problem(res, 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
@@ -1047,9 +1082,9 @@ describe('the export-privacy matrix', () => {
       keep_locations: true,
       coarsen_dates: 'month',
     });
-    const e = await person({ name: 'Coarse Dates' });
+    const who = await subjects({ name: 'Coarse Dates' });
     for (const kind of KINDS)
-      await problem(await send(e.id, kind), 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
+      await problem(await send(who(kind).id, kind), 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
   });
 
   it('a Western wheel without the place has no coordinates or angles in ANY layer or density', async () => {

@@ -245,7 +245,8 @@ describe.each(CASES)('$name', (k) => {
     expect(out.content.trim().endsWith(FOOTER)).toBe(true);
     expect(records()).toHaveLength(r0 + 1);
     expect(copyAudits()).toHaveLength(a0 + 1);
-    // `chart_ref` names the provider and has NO `view`: a provider with no picture has no picture view.
+    // The COPY's `chart_ref` names the provider and has NO `view`: a Markdown copy is not a picture (the file export of the picture kind
+    // `mesoamerican-birth` writes a `view`, and its gate matrix is `cycles-pictures-gate.test.ts`).
     expect(out.export_record.chart_ref).toEqual({
       kind: 'entity_chart',
       providers: ['mesoamerican'],
@@ -267,7 +268,7 @@ describe.each(CASES)('$name', (k) => {
       expect(held).not.toContain(secret);
   });
 
-  it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
+  it('the provider id is not a picture kind: the file export refuses `mesoamerican` by the request schema (the picture is `mesoamerican-birth`), nothing written, whatever the profile', async () => {
     await configure(k);
     const r0 = records().length;
     const res = await c.post(`/api/entities/${entityId}/charts/export`, {

@@ -258,7 +258,7 @@ describe('switching on, then off again', () => {
       parse<{ charts: { provider_id: string }[] }>(p.mcp.text).charts.map((x) => x.provider_id),
     ).toContain('feng-shui');
     expect(p.copy).toMatchObject({ status: 201, written: 1 });
-    expect(p.file).toBe(422); // there is no picture of it, switch or no switch
+    expect(p.file).toBe(422); // the provider id is not a picture kind (the pictures are `fengshui-mansions` and `fengshui-plate`), switch or no switch
     expect(p.mirror).toMatch(/provider_id: ['"]?feng-shui/);
     expect(storedOf(entityId)).toHaveLength(1); // the entity page wrote the snapshots
     expect(storedOf(houseId)).toHaveLength(1);

@@ -28,7 +28,13 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
-  await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: true } })); // the Vedic pictures (MM.5f) need it on
+  await c.ok(
+    c.patch('/api/settings/charts', {
+      vedic: { enabled: true },
+      mesoamerican: { enabled: true },
+      feng_shui: { enabled: true },
+    }),
+  ); // the Vedic (MM.5f), Mesoamerican and Feng Shui (MM.D) pictures need their systems on
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -170,7 +176,7 @@ describe('choosing a style', () => {
         }),
       );
     }
-    // Only four families exist (western, ziwei, bazi, vedic): any other word is refused.
+    // Only five families exist (western, ziwei, bazi, vedic, cycles): any other word is refused.
     const cur2 = await c.ok<Record<string, unknown>>(c.get('/api/settings'));
     const { ics_feed_url: _a, updated_at: _b, providers: _c, chart_styles: _d, ...rest } = cur2;
     expect(
@@ -321,6 +327,73 @@ describe('an export uses the active style of its family and records it', () => {
     await putStyles(undefined);
   });
 
+  it('the cycles family is styled apart: the three calendar and cycle diagrams follow it and no other family does (MM.D)', async () => {
+    await putStyles(undefined);
+    const property = (
+      await c.ok<EntityView>(
+        c.post('/api/entities', {
+          type: 'property',
+          name: 'Alexa Quill House',
+          pseudonym: 'Orchid Style House',
+          gender: 'female',
+          birth: BORN,
+          property: { facing_degrees: 165, period: 9 },
+        }),
+        201,
+      )
+    ).id;
+    const KINDS = ['mesoamerican-birth', 'fengshui-mansions', 'fengshui-plate'] as const;
+    const draw = async (kind: (typeof KINDS)[number]) =>
+      (await exported(kind === 'fengshui-plate' ? property : id, kind)).text();
+    // One at a time: the route makes one file at a time per process.
+    const before: Record<string, string> = {
+      western: await (await exported(id, 'western')).text(),
+    };
+    for (const kind of KINDS) before[kind] = await draw(kind);
+    for (const kind of KINDS)
+      expect(before[kind], kind).toContain('style chart-style-default@1.0.0');
+    // A choice for another family leaves the three as they were; the family is accepted by the settings route.
+    await putStyles({
+      western: 'chart-style-print',
+      bazi: 'chart-style-print',
+      vedic: 'chart-style-print',
+    });
+    for (const kind of KINDS) expect(await draw(kind), kind).toBe(before[kind]);
+    await putStyles({ cycles: 'chart-style-print' });
+    for (const kind of KINDS) {
+      const res = await exported(kind === 'fengshui-plate' ? property : id, kind);
+      expect(res.status, kind).toBe(200);
+      expect(res.headers.get('x-chart-style'), kind).toBe('chart-style-print@1.0.0');
+      const svg = await res.text();
+      expect(svg, kind).toContain('style chart-style-print@1.0.0');
+      expect(svg, kind).not.toBe(before[kind]);
+      // The monochrome palette is in the bytes: every colour is a grey (no hue tells a mark: the tones are the neutral ones).
+      const colours = [...svg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1] as string);
+      expect(colours.length, kind).toBeGreaterThan(10);
+      for (const hex of colours)
+        expect(
+          hex.slice(0, 2) === hex.slice(2, 4) && hex.slice(2, 4) === hex.slice(4, 6),
+          hex,
+        ).toBe(true);
+      expect(lastRecord().chart_ref, kind).toMatchObject({
+        view: kind,
+        style: 'chart-style-print@1.0.0',
+      });
+    }
+    // The Western wheel keeps its own (default) style.
+    expect(await (await exported(id, 'western')).text()).toBe(before.western);
+    // A style that is gone falls back to the default for all three, and says why.
+    forceStyles({ cycles: 'vanished-style' });
+    for (const kind of KINDS) {
+      const res = await exported(kind === 'fengshui-plate' ? property : id, kind);
+      expect(res.status, kind).toBe(200);
+      expect(res.headers.get('x-chart-style'), kind).toBe('chart-style-default@1.0.0');
+      expect(res.headers.get('x-chart-style-fallback'), kind).toBe('not_installed:vanished-style');
+      expect(lastRecord().chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+    }
+    await putStyles(undefined);
+  });
+
   it('a style never makes a stored chart stale: same payload, same input hash, same ETag', async () => {
     const charts = async () => {
       const res = await c.get(`/api/entities/${id}/charts?as_of=2026-06-15`);
@@ -364,7 +437,7 @@ describe('the preview', () => {
       await get('family=western&style=chart-style-default&theme=dark&language=en')
     ).text();
     expect(dark).not.toBe(a);
-    for (const family of ['ziwei', 'bazi', 'vedic'])
+    for (const family of ['ziwei', 'bazi', 'vedic', 'cycles'])
       expect(
         (await get(`family=${family}&style=chart-style-print&theme=dark&language=zh-CN`)).status,
       ).toBe(200);
@@ -381,6 +454,23 @@ describe('the preview', () => {
     expect(await vedic('style=chart-style-default&theme=dark&language=en')).not.toBe(v);
     expect(await vedic('style=chart-style-default&theme=light&language=zh-CN')).toContain(
       '吠陀命盘，北印度式',
+    );
+    // The cycles sample is the Mesoamerican birth picture of a fixed made-up payload (MM.D): the Dreamspell label is drawn, no person is.
+    const cycles = async (q: string) => (await get(`family=cycles&${q}`)).text();
+    const cy = await cycles('style=chart-style-default&theme=light&language=en');
+    expect(cy).toMatch(/^<svg /);
+    expect(cy).not.toMatch(/<script|href|<image|onload/i);
+    expect(cy).toContain('Mesoamerican birth day');
+    expect(cy).toContain('Dreamspell count (modern, 1990), not the traditional count');
+    expect(cy).not.toContain('Alexa');
+    expect(cy).toBe(await cycles('style=chart-style-default&theme=light&language=en'));
+    expect(await cycles('style=chart-style-print&theme=light&language=en')).not.toBe(cy);
+    expect(await cycles('style=chart-style-default&theme=dark&language=en')).not.toBe(cy);
+    expect(await cycles('style=chart-style-default&theme=light&language=zh-CN')).toContain(
+      '中美洲历法出生日',
+    );
+    expect(await cycles('style=chart-style-default&theme=light&language=zh-TW')).toContain(
+      '中美洲曆法出生日',
     );
     expect((await get('family=western&style=no-such&theme=light')).status).toBe(404);
     expect((await get('family=western&style=iching&theme=light')).status).toBe(404);

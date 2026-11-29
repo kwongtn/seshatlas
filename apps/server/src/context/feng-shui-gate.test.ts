@@ -3,7 +3,7 @@
 // typed property and passes ONE gate at every egress: nothing leaves unless `chartsMayLeave` allows it (profile `none`, or
 // `pseudonymize` with `keep_birth_data` and no month coarsening; never `strip`). There is no place gate: the `keep_locations`
 // column must change nothing, `withhold_place` must change nothing, and nothing of the place is in any text. The sites: the
-// bundle's `charts` section, the chart prompt variables, the copy on the entity page, the file export (no picture exists: refused
+// bundle's `charts` section, the chart prompt variables, the copy on the entity page, the file export (the provider id `feng-shui` is not a picture kind, so it is refused
 // by the request schema) and MCP `get_entity_chart`. The facts themselves (`property`) never leave except as chart text through
 // this gate: not in the bundle's entity block, not in MCP entity reads.
 // The redaction trap of status 9.3: the redactor reads a row of digits with spaces, or two numbers joined by a hyphen, as a
@@ -362,7 +362,7 @@ describe.each(CASES)('the chart, profile: $name', (k) => {
       expect(held).not.toContain(secret);
   });
 
-  it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
+  it('the provider id is not a picture kind: the file export refuses `feng-shui` by the request schema (the pictures are `fengshui-mansions` and `fengshui-plate`), nothing written, whatever the profile', async () => {
     await configure(k);
     const r0 = records().length;
     const res = await c.post(`/api/entities/${entityId}/charts/export`, {

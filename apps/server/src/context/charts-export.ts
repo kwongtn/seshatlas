@@ -17,6 +17,8 @@ import {
   chartsMayLeave,
   createRedactor,
   type ErrorCode,
+  type FengShuiPayload,
+  type MesoamericanPayload,
   newId,
   pseudonymOf,
   resolveProfile,
@@ -93,6 +95,13 @@ export function providersOf(kind: Kind): readonly (typeof CHART_IDS)[number][] |
   return kindRow(kind)?.providers ?? null;
 }
 
+/** The names of the systems that have a switch, as the sentence of `CHART_SYSTEM_OFF` says them. */
+const SYSTEM_NAME = {
+  vedic: 'Vedic chart',
+  mesoamerican: 'Mesoamerican chart',
+  'feng-shui': 'Feng Shui chart',
+} as const;
+
 /** A refusal with a finding the dialog can act on. Nothing the client sent is echoed. */
 const refuse = (code: ErrorCode, finding: string, detail: string, pointer?: string) =>
   new AppError(code, {
@@ -161,12 +170,13 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     });
 
   // A system that is switched off has no picture: said before anything is computed (the dialog is not mounted for it, so only a
-  // direct request gets here). The built-in charts have no switch.
-  if (providersOf(body.chart).some((id) => id === 'vedic') && !onIds(s).includes('vedic'))
+  // direct request gets here). The built-in charts have no switch. The sentence is fixed: the system's name and nothing of the person.
+  const off = providersOf(body.chart).find((id) => !onIds(s).includes(id));
+  if (off)
     throw refuse(
       'VALIDATION_FAILED',
       'CHART_SYSTEM_OFF',
-      'The Vedic chart is switched off in Settings.',
+      `The ${SYSTEM_NAME[off as keyof typeof SYSTEM_NAME] ?? 'chart'} is switched off in Settings.`,
       '/body/chart',
     );
 
@@ -268,8 +278,10 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         '/body/chart',
       );
     }
-    // Fail closed: a picture made without the place carries nothing of it, whatever the builder did.
-    if (!placeOk && sceneCarriesPlace(scene)) {
+    // Fail closed: a picture made without the place carries nothing of it, whatever the builder did. The calendar and cycle diagrams are
+    // the exception: they read no place at all, and the Feng Shui plate has a layer called `angles` (an existing layer name, no new one
+    // may be made) that holds the facing and sitting marks of a typed property, a compass reading and not an Ascendant.
+    if (!placeOk && familyOf(body.chart) !== 'cycles' && sceneCarriesPlace(scene)) {
       app.log.error({ route: 'charts.export' }, 'a place-free picture carried the birth place');
       throw new AppError('INTERNAL');
     }
@@ -360,6 +372,12 @@ function partsOf(entries: ChartEntry[], kind: ChartExportKind): ExportParts {
       : {}),
     ...(kind === 'vedic-north' || kind === 'vedic-south'
       ? { vedic: payload<VedicPayload>('vedic') }
+      : {}),
+    ...(kind === 'mesoamerican-birth'
+      ? { mesoamerican: payload<MesoamericanPayload>('mesoamerican') }
+      : {}),
+    ...(kind === 'fengshui-mansions' || kind === 'fengshui-plate'
+      ? { fengShui: payload<FengShuiPayload>('feng-shui') }
       : {}),
   };
 }

@@ -16,7 +16,7 @@ import {
 import type { AppContext } from '../context.js';
 import { type Installed, refOf } from '../packs/registry.js';
 
-export const STYLE_FAMILIES = ['western', 'ziwei', 'bazi', 'vedic'] as const;
+export const STYLE_FAMILIES = ['western', 'ziwei', 'bazi', 'vedic', 'cycles'] as const;
 export type StyleFamily = (typeof STYLE_FAMILIES)[number];
 /** The built-in pack that is the look pictures have always had; what a missing choice falls back to. */
 export const DEFAULT_STYLE_ID = 'chart-style-default';
