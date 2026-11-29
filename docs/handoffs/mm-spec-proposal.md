@@ -35,6 +35,8 @@ depends on what the slice's evidence step finds, and an edit that still has a ho
 | **R-3c** | E2 (`requires` gains `'spelling'`), E3a and E3b (sections 12.15 for `numerology` and 12.16 for `gematria`), E4a and E4b (their pack files and schools in 12.8), **E5a (the `spellings` row of the 5.9 entity table), E5b (Appendix A.10 `spellings`)**, **E6a, E6b, E6c (the 10.5 name-derived rule)**; new codes `SPELLING_REQUIRED` and `SPELLING_UNSUPPORTED` (provider) and, at save, `SPELLING_INVALID` | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`), with `corepack pnpm schemas:sync` in the same step; the personal year, month and day are entered in a browser panel | MM.3c |
 | **R-7** | E2 (`requires` gains `'property'`), E3 (a section 12.14 for `feng-shui`), E4 (its pack files and schools in 12.8), **E5a (the `property` row of the 5.9 entity table), E5b (Appendix A.10 `property`)**; new codes `FACING_REQUIRED` and `PERIOD_REQUIRED` (provider) and, at save, `FACING_INVALID`, `PERIOD_INVALID` and `PROPERTY_NOT_ALLOWED` | **applied 2026-11-26** on the owner's authorisation (`spec-edit-log.md`), with `corepack pnpm schemas:sync` in the same step; the target date of the annual stars is a Settings field `charts.feng_shui.target` | MM.7 |
 | **R-3a4** | E3a (12.9 payload: `labels` no longer last, the new last key `dreamspell`), E3b (12.9 renderer: a ninth section and prompt variable headed with the owner's label; the egress sentence), E3c (12.9 fixtures), E4 (the 12.8 Mesoamerican bullet: the optional `dreamspell.yaml`, the `draft` Guide table, the schools `occult-same-tone` and `traditional-names`); no E2, no new code, no schema; the payload reasons `leap_day` and `not_in_pack` | **applied 2026-11-29** on the owner's authorisation by name ("Authorise R-3a4, named Dreamspell"; `spec-edit-log.md`) | the Dreamspell cross of the diagrams plan (`mm-diagrams-status.md`, build slice D-2) |
+| **R-CD1** | E1 (6.6: the adapters `chart-style` and `chart-diagram`), E2 (12.8: one bullet on diagram packs), E3 (a new section 12.18 for diagram packs), E4 (5.13: the `chart_ref` field list), E5 (10.5: one sentence); no A.15 and no schema, no mirror or `share_pack` text (a separate round R-CD2 that the owner has not authorised), no new provider code; the export refusal `DIAGRAM_PACK_UNKNOWN` is named in 12.18 | **applied 2026-11-30** on the owner's authorisation, a blanket reply to a question that named R-CD1 ("Yes I authorize all works"; `spec-edit-log.md`) | CP phase 3 of the chart plugins (`docs/adr/0134-cp-diagram-packs.md`: the export route, the record and footer, the import review, the picker) |
+| **R-CD2** | E1 (6.1: the Export bullet), E2 (6.9: one sentence on a deck), E3 (12.18: the Sharing bullet), E4 (14.2: the backup keeps every pack), E5 (14.3: a paragraph on packs that are not shared); the mirror skips the files of a deck whose `share_pack` is false and of a diagram pack whose `share_pack` is false or that has a `personal` credit, and leaves a stub; no schema, nothing in README.md | **drafted 2026-11-30, not applied.** The coordinator's message relays the owner's answer "Authorise R-CD2, packs and decks (Recommended)"; this writer saw the relay and not the owner's reply (see the round) | the mirror writer of CP phase 3 (`apps/server/src/mirror/export.ts` and `import.ts`) |
 
 A later round is drafted by appending a section "Round R-x" to this file, in this same format (where, old, new, validated on a copy),
 and is applied only after the owner authorises it. Rounds R-3c and R-7 change Appendix A.10, so until they are applied the build
@@ -1770,3 +1772,293 @@ On 2026-11-29, `docs/handoffs/mm-apply-rounds.py R-3a4` applied E3a, E3b, E3c an
 ### Authorisation
 
 The owner authorised the round by name on 2026-11-29, in chat: "Authorise R-3a4, named Dreamspell", to the question "Authorise Round R-3a4 of the diagrams status 5.6: E3a, E3b, E3c, E4 to be drafted into mm-spec-proposal.md and applied". The words that name it for the log: "Round R-3a4 of docs/handoffs/mm-spec-proposal.md: E3a, E3b, E3c, E4, applied exactly as drafted." **Applied 2026-11-29** with the script's copy, no retyping (`spec-edit-log.md`).
+
+## Round R-CD1
+
+Status: proposal drafted 2026-11-30 by the SPEC writer of plugin phase 3 (CP-3), from ADR-0134 ("Proposed round R-CD1"), `docs/CHART-DIAGRAM-PACKS.md`, `docs/ideas/chart-plugins.md` sections 8 and 10 and the code of phase 2 (`packages/core/src/chartviz/diagram-pack/`), with every number re-read against the code at drafting time (see "What was checked against the code"). **The owner authorised the round on 2026-11-30, in chat, as a blanket reply.** The orchestrator reported the full e2e result and asked "Round R-CD1. Do you authorise it by name? The proposed text is in docs/adr/0134-cp-diagram-packs.md.", together with three other decisions; the owner replied, verbatim: "Yes I authorize all works". **The question named R-CD1; the reply names nothing and is a yes to the whole message.** The orchestrator's brief to the writer lists the authorised edits: **6.6, 12.8, a new 12.18, 5.13 and one sentence of 10.5**. **Not authorised, and not drafted: A.15 (no schema, so `schemas/` and `corepack pnpm schemas:sync` are not involved), any mirror or `share_pack` text (a separate round, R-CD2, which the owner has not authorised), anything in README.md.** SPEC.md and `schemas/` were untouched until the application; the edits are applied by `docs/handoffs/mm-apply-rounds.py` from the text below, as every earlier round was.
+**Apply it after every earlier round** (all applied): the old strings below are the text of 6.6, 5.13 and 10.5 as the rounds left them, and the two anchors of E2 and E3 are the lines that start `- **Hostile input.**` (12.8) and `- **KP fixtures.**` (the last bullet of 12.17). No other round is needed. The header `Revisions` line of SPEC.md is not changed.
+
+| Edit | Where | What |
+|---|---|---|
+| E1 | SPEC 6.6, the adapter sentence | `chart-style` and `chart-diagram` join the adapter list, each with `input_kind: chart` |
+| E2 | SPEC 12.8, after the "Hostile input" bullet | one bullet: a diagram pack, beside the chart-data packs |
+| E3 | SPEC 12, after 12.17 | a new section 12.18 for diagram packs |
+| E4 | SPEC 5.13, the ExportRecord row | the field list of `chart_ref` |
+| E5 | SPEC 10.5, "Charts leave through one gate" | one sentence: a diagram pack's picture takes the chart gate, and the place gate when the pack declares `reads_place` |
+| A.15 | Appendix A | **None: not authorised** (a JSON schema for `diagram.yaml` is not drafted) |
+| 12.1 | SPEC 12.1 (`requires`) | None: a diagram pack is not a provider |
+| mirror, `share_pack`, backup | SPEC 6.1, 6.9, 5.7 | **None: R-CD2, not authorised.** 12.18 states the `use` field and says nothing about what a mirror does with it |
+
+**New codes: none for a provider.** One refusal of the export route is named in 12.18, `DIAGRAM_PACK_UNKNOWN` (with the reasons `not_installed`, `disabled`, `invalid` and `incompatible`), and one existing code of that route, `CHART_NEEDS_PLACE`. **Schema: none.** Appendix A has no entry for `diagram.yaml`, for the diagram pack or for `chart_ref` (`grep` of `schemas/` for `chart_ref` and `ExportRecord` finds nothing), so `node scripts/extract-schemas.mjs --check` is run before and after as the check.
+
+### What was checked against the code (2026-11-30; the ADR's numbers were not trusted)
+
+| Statement | Read in | Result |
+|---|---|---|
+| `ChartRef` has 11 fields: four required (`kind`, `providers`, `as_of`, `language`) and seven optional (`format`, `view`, `pack`, `style`, `text_mode`, `theme`, `header`); `view` is a built-in kind or a pack kind id, `pack` is `{ id, version, hash? }` with `hash` of the form `sha256:` and 64 hexadecimal digits | `packages/core/src/domain/export.ts` lines 93 to 127, `domain/common.ts` (`BundleHash`) | **ADR-0134 and chart-plugins.md section 8 say "ten"; the code has eleven** (the ADR's own list of names has eleven). The text counts eleven. |
+| the adapter list of the code | `packages/core/src/packs/context.ts` `BUILTIN_ADAPTERS` | the SPEC's seven placement adapters, `ziwei`, `bazi`, `western-astrology`, the eight MM chart adapters, `kp`, `chart-style`, `chart-diagram` and `rectification` all exist. SPEC 6.6 still calls `rectification` and the eight MM adapters "planned and not built yet" (see "Not edited") |
+| closed lists: six node types; 25 layer names; 23 roles, of which a pack may use 22 (not `background`); 25 tones | `chartviz/scene.ts` (`LAYER_NAMES`, `Role`, node types), `chartviz/tones.ts` (`TONES`), `diagram-pack/types.ts` (`DIAGRAM_ROLES`, `RESERVED_LAYERS`, `PLACE_LAYERS`), `diagram-pack/consistency.test.ts` | counted by script: 25, 23 (22 usable) and 25; a test holds each equal to the model's |
+| limits: expression depth 6 calls, `for` nesting 3, 64 iterations, `g` and `for` nested 8, 4900 nodes, 20,000 evaluations, 200-character text; art: 128 items, 64 paths and 16 KiB per item, 256 KiB and 8192 segments per pack | `diagram-pack/types.ts` (`DIAGRAM_LIMITS`, `ART_LIMITS`) and the places that read them in `expr.ts`, `load.ts`, `build.ts`, `art.ts` | all match. The serializer's own cap is 5000 nodes; the pack's share is 4900 |
+| the 23 library names | `diagram-pack/types.ts` `FUNCTIONS` | 23, as listed |
+| credit rules and the footer line | `diagram-pack/credits.ts` (`readCredits`, `diagramCreditLine`) | `attribution` is 1 to 200 printable ASCII characters with no phone-like digit run, no address and no vertical bar; the line is `diagram <id>@<version> ` and then `<what> <licence> <attribution>` for each credit, joined by `; `, with ` (personal use)` after a personal credit |
+| the outlined character set | `chartviz/outlines/sc.generated.ts`, `tc.generated.ts` (`TC_SAME_AS_SC`) | all 95 printable ASCII characters are present in both variants (the Traditional variant reads them through `TC_SAME_AS_SC`). The copyright sign and `é` are absent, but a few accented or marked letters are present (`ǒ`, for one), so the text does **not** say that accented letters are absent |
+| the place check | `diagram-pack/place.ts`, `load.ts` lines 776 to 785 | four gated providers (`western-astrology`, `hebrew`, `vedic`, `kp`), an allow-list that fails closed, `reads_place` always written and a pack that says `false` but can reach a place-derived field is refused |
+| pack import is admin-only and a pack is instance-wide | `packages/core/src/api/routes.ts` (`POST /api/packs/import`, `access: 'admin'`); ADR-0116 decision 6 | true of the code today |
+| the person's choice of diagram packs | `packages/core/src/domain/settings.ts` (an uncommitted hunk of the phase-3 core writer: `chart_diagrams`, `{ kinds: [...] }`) | the group name `chart_diagrams` is ADR-0134's and is the one the code is being built with; the text names the group and not its inner shape |
+| `DIAGRAM_PACK_UNKNOWN`, the footer line in a saved file, the record's `view` and `pack` being written, the import review, the picker | `grep` of `apps/` and `packages/` for `DIAGRAM_PACK_UNKNOWN` finds only documents | **not built at drafting time.** The text states them as requirements (MUST), never as facts; see the next table |
+
+### Which sentences of 12.18 are true of the code and which are required of the later slices of phase 3
+
+The SPEC text carries no "planned" or "not built" statement. A sentence that is true of the code of phase 2 is in the present tense. A sentence about the export route, the saved file, the record, the import review or the picker uses MUST (or "must"), as the SPEC does for a requirement, so it does not claim that anything is built.
+
+| Bullet of 12.18 | Status at drafting |
+|---|---|
+| Output, Files and release, What a pack names, The template, Expressions, The typing rule, Limits, Art, Reads and the place | **built** (phase 2: the loader, the evaluator, the closed lists; committed) |
+| Credits: the fields, the licence shapes, the line's format | **built** (`credits.ts`) |
+| Credits: shown wherever a pack is listed or drawn; the line in the footer and the `<desc>` of every saved file; an outlined export that cannot draw it is refused | **required** (phase 3: the export route and the web) |
+| Export | **required** (phase 3, export route and the pack branches of ADR-0132) |
+| Record | **required** (phase 3; the two fields of `ChartRef` exist since ADR-0132) |
+| Import and choice: admin-only and instance-wide | **built** (existing import route) |
+| Import and choice: the review, the acknowledgement, the P2 warnings, the labelled tone, the `chart_diagrams` group and the picker | **required** (phase 3: import review, picker, settings) |
+| The importer's responsibility | a statement of the licence stance, **not a feature** |
+
+### What this draft changes from ADR-0134's proposed round (strikable; each is a correction the code or the owner's decisions demanded)
+
+1. **E4, eleven fields, not ten.** The ADR says "ten" and lists eleven names. The code has eleven (four required, seven optional). The text lists all eleven and says which are optional and which values each takes.
+2. **E2, no "never carries an address" and no "calculates nothing a provider does not give".** A credit's `source` **is** an https address (shown as text only), so "never carries an address" is false as written; the text says that no field is followed as an address. A pack **does** do arithmetic (`add`, `mul`, `polar`, `scale`); what the rule says is where a computed value may go. The text says that.
+3. **E3, the typing rule is stated in full, including what it does not do.** ADR decision 3 adds that a `for` whose count is computed repeats shapes only, and that the rule does not stop computed geometry from showing or hiding a literal text. Both are in the text, because the second is the reason the import lints a pack's words.
+4. **E3, two requirements beyond the ADR's list, from the owner's decisions of 2026-11-29 and 2026-11-30 (COMMON-CP3.md): the P2 warnings at import with the pack's own tone choices labelled as the pack's, and the group `chart_diagrams`.** The ADR's list for 12.18 names neither. Without the first, the typing-rule bullet would state the limit of the rule and say nothing about what protects P2 for an imported pack. They are in the one "Import and choice" bullet and are easy to strike.
+5. **E3, the paper.** The engine draws the background rectangle, which a pack may not use as a role; this is why the footer of a saved file always lands on a background. One sentence.
+6. **E3, no mirror text.** The credit field `use` (`shared` or `personal`) is stated as a field and as something the picker and the review show. The text does not say that a pack with a `personal` credit is not shareable, since that is the mirror rule of R-CD2. Likewise nothing is said about `share_pack` or the backup.
+7. **E3, the place gate has two layers of text, as the code has.** The static check of what a pack can read (built) and the gate at export (required). `CHART_NEEDS_PLACE` is an existing code of the export route; it was not in the ADR's proposed text and is named once because a pack without a branch for a payload without a place needs it.
+8. **E5, one sentence only,** the one the ADR proposes; it does not repeat the gate's rules.
+9. **E1, only the two names are added.** SPEC 6.6 says `rectification` and the eight MM chart adapters are "planned and not built yet"; that is stale (all nine are in `BUILTIN_ADAPTERS`), and it is **not** one of the authorised edits, so it is not touched. The owner can authorise a correction by name.
+10. **Not edited:** the 5.13 Settings row does not list `chart_diagrams` (it does not list `chart_styles` either; only the 12.18 bullet names it), 5.13's ExportRecord row still omits `reading_revision` and `prompt_ref` (not part of `chart_ref`), and the section 16 table has no row for the chart plugins.
+11. **E3, four sentences of the ADR and the guide were narrowed or dropped after a check against the code.** (a) "An SVG or a raster image cannot be in a pack": a pack may hold PNG, JPEG and WebP images (deck art), so only the true part is kept: the data files of a diagram pack are YAML and JSON, the pack reader refuses an SVG file, and the template has no field that takes an image or an address. (b) "Neither the copyright sign nor an accented letter" is dropped: the outlined set holds `ǒ` and other marked letters, and the clause would go stale whenever `chart:outlines` adds characters; the text says only that all 95 printable ASCII characters are in the set. (c) "A pack arrives only by an administrator's import" is dropped: `installPackFiles` is also called at boot (built-in packs), by the mirror import and by `seshatctl`. (d) "Nothing in a pack says what a placement means" is replaced: the typing rule keeps computed numbers out of a text, but an author can write a literal word, so the text says the app adds no interpretation and that the author's words are checked at import.
+12. **Tense.** Every sentence about the export route, a saved file, the record, the import review, the picker, the `chart_diagrams` group and the (i) text of a term uses MUST (or says "MUST" of the thing it requires), including the 12.8 bullet, which says that credits "MUST travel" with a picture. **E5 stays in the present tense on purpose:** it is the ADR's authorised wording, it states a rule of what may leave (as the other sentences of that paragraph do), and it cannot be false while no picture of a pack can leave.
+
+### E1. SPEC 6.6: the adapters
+
+**Where:** section 6.6 "Method pack", the first paragraph, the parenthesis that ends the list of the chart-based built-in adapters.
+
+**Old:**
+
+````text
+(these are context providers rather than placement methods; see §12).
+````
+
+**New:**
+
+````text
+(these are context providers rather than placement methods; see §12). The adapters `chart-style` and `chart-diagram` carry data for the chart pictures and calculate nothing; each has `input_kind: chart`. A `chart-style` pack changes how the built-in pictures are drawn (a palette, glyphs, layout numbers and short labels; `docs/CHART-STYLE-PACKS.md`), and a `chart-diagram` pack draws a picture of its own from a template (§12.18).
+````
+
+### E2. SPEC 12.8: one bullet on diagram packs
+
+**Where:** 12.8, directly after the line that starts `- **Hostile input.**` (the bullet that follows the chart-data pack bullets).
+
+**Insert** (one new bullet line):
+
+````text
+- **Diagram packs (§12.18).** A method pack with `adapter: chart-diagram` and `input_kind: chart` draws one picture of one chart provider's payload from a template. Its files are `diagram.yaml`, an optional `art.yaml` and `samples/*.json`, all listed in `data`, with `ATTRIBUTION.md` for people. It reads one provider's payload, only through the pointers it declares in `reads`, and changes no calculation of a provider. Its template has no field that takes code, an image, a colour or an address that the app follows (a credit's `source` is shown as text only), and a number that it works out drives the geometry of the picture and never a text, a key, a tone or a condition. Its credits are required, and they MUST travel with every picture of it. Several diagram packs can be installed side by side, and which of them a person sees MUST be that person's choice (§12.18). Authors' guide: `docs/CHART-DIAGRAM-PACKS.md`.
+````
+
+### E3. SPEC section 12: diagram packs
+
+**Where:** section 12, directly after the line that starts `- **KP fixtures.**` (the last bullet of 12.17, added by R-5c; the blank line and the `---` after it stay).
+
+**Insert** (a blank line, then this section):
+
+````text
+### 12.18 Diagram packs (`chart-diagram`, grammar release 1)
+
+- Output: a diagram pack draws one picture of one chart provider's payload from a template (a numeral, a compass, a diagram of centres and channels). It is a method pack (§6.6, §12.8) with `adapter: chart-diagram` and `input_kind: chart`, not a new kind of pack. It draws what a payload holds and calculates no chart of its own, and the app adds no interpretation to a picture (P2); the words that an author writes in a pack are checked when it is imported (below). Several diagram packs can be installed side by side. The authors' guide, which is the public contract of the format, is `docs/CHART-DIAGRAM-PACKS.md`.
+- Files and release: `diagram.yaml` (the template), `art.yaml` (optional: path data), `samples/<name>.json` (at most eight fictional or computed payloads of the provider, which are the pack's own tests) and, for people, `ATTRIBUTION.md`; the first three are listed in `data`. The data files of a pack are YAML and JSON only (a `data` entry of another type is refused), the pack reader refuses an SVG file wherever it is, and the template has no field that takes an image or an address. `diagram.yaml` starts `schema: seshatlas/diagram/v1`, which is grammar release 1 (`art.yaml` starts `schema: seshatlas/diagram-art/v1`). A new function or form is a new release. A key that a release does not know is refused, not ignored, at every level, and a pack written for a release that the build does not know is refused with a finding, never half-read.
+- What a pack names: the `provider` it draws, one of the eleven chart providers (`ziwei`, `bazi`, `western-astrology`, `mesoamerican`, `hebrew`, `human-design`, `vedic`, `feng-shui`, `numerology`, `gematria` and `kp`; the sky providers `lunar` and `moon` are never drawn); `requires.provider_version`, the version of that provider's payload that the pack was written for, an exact match; `kind`, a word of the form `^[a-z][a-z0-9-]{0,39}$` that names the picture; `family`, one of `western`, `ziwei`, `bazi`, `vedic` and `cycles`, the style family whose palette colours the pack's tones (a pack cannot make a family); `canvas`, a width and a height of 50 to 2000 each; at most four options of its own, each with two to eight words and a default (`density` is built in); at most sixteen named literal tables; `reads` and `reads_place`; `credits`; and `table`, the table twin, a caption and one to eight column names. The kind id of the picture is `pack:<pack id>/<kind>` and is at most 64 characters in all; a pack for which it would be longer is refused when it is installed.
+- The template: a list of entries, each a node or a `for` that repeats nodes, and either may carry a `when` condition. A node is one of six types and nothing else: `g`, `path`, `line`, `circle`, `rect` and `text`, the closed scene model of the chart pictures. A pack cannot add a node type, a layer, a role or a tone. A layer is one of the 25 layer names of the scene model other than `header` and `footer`, which are the engine's own, and, unless the pack declares `reads_place: true`, other than `houses` and `angles`. A role is one of the 22 roles of the scene model other than `background`. A tone, a fill or a halo is one of the 25 tones of the scene model: a name and never a colour, which the person's chart style for the pack's family turns into a colour. The engine draws the paper itself, a background rectangle the size of the canvas, so that the credit line of a saved file always lands on a background, and a pack may not draw one. A node may be a mark of the figure, and each mark has one row, in drawing order, in the table twin, so that the picture and its table cannot differ. A node may carry a glossary term id, written out; the text of its (i) MUST come from a guide pack (§6.10) and never from the pack.
+- Expressions: a value is a literal, a list of scalars, `{ ptr }` (a pointer into the payload), `{ var }` or `{ fn, args }`. The library of release 1 is exactly 23 functions: `ptr`, `lit`, `add`, `sub`, `mul`, `div`, `mod`, `min`, `max`, `round`, `index`, `len`, `lookup`, `eq`, `in`, `not`, `and`, `or`, `if`, `fmt`, `label`, `polar` and `scale`; there is no `lt` and no `gt`. A pointer reads own properties of the payload only, at most eight segments, and must lie inside `reads`; a field that is missing reads as null. There is no string building from data, no regular expression, no user function, no assignment and no loop but the bounded `for`. Every result is a finite number within 100,000 or a typed error, never a guess.
+- The typing rule: every expression is literal (written in the template), payload (read from it, or a `label`, `fmt`, `lookup`, `index`, `len`, `eq`, `in` or `if` of payload things) or computed (arithmetic, `polar`, `scale` or `round` over anything that is not literal). A computed value drives coordinates, sizes, widths, rotations and repeat counts only. It never reaches a text, a table cell, a `label` or `lookup` key, `fmt`, a tone, a `term` or a condition (`when`, `if`, `eq`, `in`, `not`, `and`, `or`), and a `for` whose count is computed repeats shapes only, with no text, no mark, no term and no tone chosen from the payload inside it; the loader refuses a pack that breaks the rule. A text is a literal written in the template, a `label` (a name that the payload itself carries, in the language of the picture) or one number written by `fmt`. The rule keeps a number that the pack worked out away from anything a reader takes for a statement; it does not stop computed geometry from showing or hiding a text that the pack wrote, which is why the words of an imported pack are checked at import (below).
+- Limits, all checked when a pack is loaded and the run-time ones again when it is drawn: nested calls in one expression 6; `for` inside `for` 3; iterations of one `for` 64; `g` and `for` nested 8; pointer segments 8; nodes that a template can draw 4900, a static bound in which the declared maxima of its loops multiply and a group counts itself and its children (the scene's own cap is 5000, and the layer groups take the rest); evaluations in one build 20,000; and a text of at most 200 characters with no control or bidirectional character and no run of 8 or more digits, which the redactor would read as a telephone number (§10.5). The evaluator is a pure function of the pack, the payload and the options, with no clock and no randomness, so the same inputs give the same bytes, and its refusals are typed errors that never carry payload content. A pack is judged whole: with any finding no pack is loaded, and a pack that cannot draw its own samples, at every density and every value of its options, is refused.
+- Art: `art.yaml` holds path data and nothing else, items of the form `{ box, paths }` with each path `{ d, fill?, stroke?, width? }`, where a fill and a stroke are tones. There is no raster image, no `href`, no gradient, no clip, no `fill-rule`, no transform and no colour, and any other key is refused by name. Each `d` is in the closed path grammar of the scene (the commands `M L H V C S Q T A Z` and plain decimals, at most 400 segments and 4 KB), every number lies between minus the larger side of the item's box and twice that side, and the loader writes the path out again from its parsed form, with two decimals, and never copies the text through. The art budget of a pack is 128 items, 64 paths and 16 KiB of path text in an item, 256 KiB of path text in all (a `d` written in the template counts) and 8192 segments.
+- Credits: `credits` is a list of 1 to 16 entries `{ what, licence, author, source?, attribution, use }`. `what` is `art`, `layout` or `text`, and the list has an entry for the `layout` always and an entry for the `art` when the pack has an `art.yaml`. `licence` is an SPDX identifier or expression or `LicenseRef-...`; only its shape is checked, never whether it is true. `author` is one plain line, `source` an https address that is shown as text and never followed, and `attribution` one plain line of 1 to 200 printable ASCII characters with no run of 8 or more digits, no address and no vertical bar. `use` is `shared` or `personal`. The credits are data that the app MUST show wherever a pack is listed or drawn: in the import review, in the picker, under the picture, in the export dialog and in the print view. Every saved file, SVG or PNG, MUST carry one line, in its footer and in its `<desc>`, that nothing can switch off: `diagram <id>@<version>` followed by `<what> <licence> <attribution>` for each credit, the credits joined by `; `, and ` (personal use)` after a credit whose `use` is `personal`. In outlined text the line MUST be drawn from the closed character set of the outlined pictures, which holds all 95 printable ASCII characters; an outlined export that cannot draw the line MUST be refused with a typed reason that points to editable text, and never saved without it. The line is the only carrier of the credits in a PNG.
+- Reads and the place: `reads` is the whole list of fields that the template can read, 1 to 200 pointer patterns in which `*` stands for one segment, and a pointer outside it is refused. `reads_place` is `true` or `false` and is always written; it says whether the template can read a field that depends on the birth place. For `western-astrology`, `hebrew`, `vedic` and `kp`, the providers whose payload can hold the place, the loader counts a pattern as place-derived unless it lies inside a short list of fields known not to depend on the place (the bodies' longitudes and signs, the names, the options), so that a field added to a payload later counts as place-derived until it has been read and added to the list; the payload of every other provider never holds the place. A pack that declares `reads_place: false` and can reach a place-derived field is refused, and the layers `houses` and `angles` need `reads_place: true`.
+- Export: a picture of a diagram pack MUST go through the export route of the built-in pictures, whose request names the kind id `pack:<pack id>/<kind>`, with the order of its gates unchanged: consent, the chart gate, then the place gate when the pack declares `reads_place` (§10.5). Its options are the pack's declared options and `density`, and its picture family is the pack's `family`. A pack that reads the place and has no branch for a payload without it MUST be refused as `CHART_NEEDS_PLACE` when the place is withheld. A request that names a pack that is not installed, is disabled, is invalid or no longer fits the version of its provider's payload MUST be refused with `DIAGRAM_PACK_UNKNOWN` and one reason, `not_installed`, `disabled`, `invalid` or `incompatible`, and MUST never be answered with another picture: a saved file is the picture that was asked for.
+- Record: a saved file MUST write the ExportRecord of §5.13 with `chart_ref.view` set to the kind id and `chart_ref.pack` set to the pack's `{ id, version, hash }`, and MUST put both in the audit event.
+- Import and choice: import of a pack is admin-only and instance-wide, as for every pack, so that a pack an administrator imports is on the instance for every account. The import MUST first show a review with the credits of the pack (`what`, licence, author, source, attribution and `use`) and the sentence "the importer is responsible for having the right to use and store it", and MUST store the importer's acknowledgement in the audit event. The strings of the pack MUST be checked against the P2 lint of §6.10 and each finding shown as a warning at import, and a tone that a pack chooses from the payload MUST be shown as the pack's own choice. A person's choice of diagram packs MUST be a group of the settings document, `chart_diagrams`, which lists the pack kinds that the person chose; installing a pack MUST never add one to anybody's tabs or picker (§6.6), only the person chooses, and the picker MUST show each pack's `use` and licence.
+- The importer's responsibility: the importer is responsible for having the right to use and store a pack. The project ships the engine, the format, the authors' guide and neutral example packs of its own geometry, and no third-party art or third-party arrangement of a figure as a diagram pack; it fetches no pack from any address. The program's licence does not change a pack's licence, nor the reverse, and the credits of a pack say what it may be used for. This is a reading and not legal advice (§14.9, `docs/LICENSING.md`).
+````
+
+### E4. SPEC 5.13: the `chart_ref` field list
+
+**Where:** 5.13, the ExportRecord row, the sentence that describes `chart_ref`.
+
+**Old:**
+
+````text
+`chart_ref` (`{ kind: entity_chart, providers[], as_of, language }`) marks the copy of a birth chart, which is an export like any other (§10.5); the record holds no chart text, birth data or name.
+````
+
+**New:**
+
+````text
+`chart_ref` marks the copy of a birth chart, or the picture of one that was saved as a file, which is an export like any other (§10.5). It is `{ kind: entity_chart, providers[], as_of, language }` (`language` is `zh-CN`, `zh-TW` or `en`) and, for a picture saved as a file, seven optional fields, all absent from the record of a copy: `format` (`svg` or `png`); `view`, the picture drawn, a built-in picture kind or `pack:<pack id>/<kind>` for a diagram pack (at most 64 characters, §12.18); `pack`, `{ id, version, hash? }`, the diagram pack that drew a `pack:` view, with its checksum (`sha256:` and 64 hexadecimal digits) when it is known; `style`, `default` or the `id@version` of the chart style pack the picture was drawn in; `text_mode` (`live` or `outlined`); `theme` (`light`, `dark` or `print`); and `header` (`minimal`, `label` or `full`). `view` and `pack` are independent: a record may hold either without the other. The record holds no chart text, picture, birth data or name.
+````
+
+### E5. SPEC 10.5: the gates of a diagram pack's picture
+
+**Where:** 10.5, the paragraph "Charts leave through one gate.", its last sentence.
+
+**Old:**
+
+````text
+and if that record cannot be written nothing is copied.
+````
+
+**New:**
+
+````text
+and if that record cannot be written nothing is copied. A picture drawn from a diagram pack (§12.18) takes the chart gate like every chart, and the place gate as well when the pack declares `reads_place`.
+````
+
+### Validated on a copy
+
+On 2026-11-30, `docs/handoffs/mm-apply-rounds.py R-CD1` applied E1 to E5 of this round to a copy of the current SPEC.md and README.md in a scratchpad directory (`MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in the script's header; `MM_ROUNDS_APPLIED` listing every earlier round, since all are applied; the script gained `'R-CD1'` at the end of `ORDER` and the five edits in `SPEC`: E1, E4 and E5 are replacements, E2 an insert after the line that starts `- **Hostile input.**`, E3 a section after the line that starts `- **KP fixtures.**`). The edits are parsed out of this file, so what was checked is what the owner reads. The originals were not touched by the copy.
+- Each old string occurs exactly once in the SPEC.md of that moment (the script asserts it), each anchor matched exactly one line, and each new or inserted text occurs once in the finished copy.
+- Diff against SPEC.md: 3 lines changed in place (the first paragraph of 6.6, the ExportRecord row of 5.13, the paragraph "Charts leave through one gate" of 10.5) and 18 added (one bullet in 12.8; section 12.18, 17 lines with its blank lines); 4370 lines before and 4388 after. README.md and `schemas/` are unchanged.
+- `python -I validate_spec_blocks.py`: the untouched copy, the cumulative copy and the real SPEC.md after the application all exit 0 with `problems: 0` and the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown); the inserted text has no fenced block. `node scripts/extract-schemas.mjs --check` and `corepack pnpm schemas:check`: 13 schemas, clean before and after (no schema file written).
+- **P2 word scan.** The script's English list (you, your, will, shall, should, going to, ought to, lucky, favourable, auspicious, fortunate, ominous and the rest): **0 hits** in the inserted text. A second scan with the list of R-5c's check, widened (good, bad, strong, weak, benefic, malefic, favour, fortun, best, predict, forecast, verdict, score, omen, harm, destiny, fate, advice, must): **21 hits, all explained.** Twenty are the requirement keyword MUST of the bullets that state what the later slices of phase 3 do, one is "must lie inside `reads`" (the pointer rule), and one hit is "advice" in "a reading and not legal advice" (a licence disclaimer, not an interpretation). There is none of the other words.
+- The test files that read SPEC.md (`packages/core/src/bundle/appendix-b.test.ts`, `packages/core/src/packs/spec-blocks.test.ts`, `packages/mcp/src/skill.test.ts`) and the schema parity test `packages/core/src/domain/parity.test.ts`: 161 tests pass.
+- Run again after the application, with `R-CD1` in the script's default `APPLIED` list, the script finds nothing to apply (0 lines differ).
+- Checked against the code, not the ADR (the table "What was checked against the code" above): the count of `ChartRef` (11, not 10), the closed lists, the limits, the 23 names, the credit rules and the credit line, the place check, the outlined set, the admin-only import, and that `charts-copy.ts` writes only the four required fields of `chart_ref` (so "absent from the record of a copy" is true).
+
+### Authorisation
+
+The owner authorised the round on 2026-11-30, in chat, in a **blanket reply**. The orchestrator reported the full e2e result and asked "Round R-CD1. Do you authorise it by name? The proposed text is in docs/adr/0134-cp-diagram-packs.md.", with three other decisions in the same message; the owner replied, verbatim, "Yes I authorize all works". The question named R-CD1, and the reply is a yes to the whole message and names nothing. The orchestrator's brief to the SPEC writer lists the authorised edits: 6.6, 12.8, the new 12.18, 5.13 and one sentence of 10.5. The formula that the log uses for the application (it is the writer's, not the owner's words): "Round R-CD1 of docs/handoffs/mm-spec-proposal.md: E1, E2, E3, E4, E5, applied exactly as drafted." Not authorised and not done: A.15 (a schema), any mirror or `share_pack` text (round R-CD2), README.md. **Applied 2026-11-30** with the script's copy, no retyping (`spec-edit-log.md`).
+
+## Round R-CD2
+
+Status: proposal drafted 2026-11-30 by the SPEC writer of plugin phase 3 (CP-3), from ADR-0134 ("What phase 3 must do", item 8), `docs/ideas/chart-plugins.md` sections 7 and 10 (question 1), the mirror and pack code read for this round (`apps/server/src/mirror/export.ts`, `mirror/import.ts`, `packs/views.ts`, `backup/backup.ts`, `packages/core/src/chartviz/diagram-pack/credits.ts`) and SPEC 6.1, 6.9, 14.2 and 14.3. **Nothing here is applied.** SPEC.md, README.md and `schemas/` are untouched by this round.
+**Authorisation, as relayed.** A message from the coordinator to this writer, sent while R-CD1 was being applied (2026-11-30), says that the owner answered in chat (AskUserQuestion, option text verbatim) "Authorise R-CD2, packs and decks (Recommended)" to the question "Round R-CD2 (not yet authorised by name): the mirror rule of your licence flow. It would make the mirror export skip the files of any diagram pack that says `share_pack: false` or carries a personal-use credit, leaving a stub that lists the credits (the backup still keeps them). It would also make the existing deck rule real: SPEC 6.1/6.9 already say export refuses when `share_pack` is false, but the code only reads it. Effect on an existing install: a deck imported with `share_pack: false` would stop being copied into the mirror. Authorise R-CD2 by name?", and "No schema (Recommended)" to the question "Optional A.15 ... Add it?" (so A.15 stays out and no schema is drafted). **This writer saw the coordinator's message and not the owner's reply.** The edits below are drafted on that message and are not applied, because a record of the owner's authorisation that rests on a relayed message is for the coordinator or the owner to confirm before SPEC.md, which is the owner's file, is changed. **The effect on an existing install is the owner's own description: a deck imported with `share_pack: false` stops being copied into the mirror.**
+**Confirmed by the coordinator, 2026-11-30, before the application.** The coordinator (the orchestrating session) put that question to the owner itself in chat (AskUserQuestion) and read the owner's answer in the tool result, not through a relay: the answer to the R-CD2 question was **"Authorise R-CD2, packs and decks (Recommended)"**, and the answer to the A.15 question was **"No schema (Recommended)"**. The SPEC writer, which saw only the coordinator's message, held the application; the coordinator applied the round from the copy the script builds. The owner has not yet read the six "What this draft changes from the coordinator's description" items below; each is strikable.
+**Apply it after R-CD1** (applied 2026-11-30): E3 is inserted after the bullet of 12.18 that starts `- Import and choice:`, which R-CD1 adds. No other round is needed. The header `Revisions` line of SPEC.md is not changed.
+
+| Edit | Where | What |
+|---|---|---|
+| E1 | SPEC 6.1, the Export bullet | the mirror respects `share_pack` for a deck and for a diagram pack; the backup keeps every pack |
+| E2 | SPEC 6.9, the bullet on imported commercial decks | one sentence: such a deck is not copied into the mirror |
+| E3 | SPEC 12.18, after "Import and choice" | a "Sharing" bullet: when a diagram pack is not shared, and what the mirror does |
+| E4 | SPEC 14.2, the Backups bullet | the backup carries every installed pack, whatever its `export_policy` |
+| E5 | SPEC 14.3, a new paragraph at the end | the rule: which packs the mirror leaves out, the stub, the index entry, the import |
+| P5, Glossary "Mirror", Testing "Mirror: export, wipe, import" | SPEC 2, 3, 15 | **None: reported, not edited** (see "Contradictions found") |
+| A.15, README.md, `schemas/` | | None |
+
+**New codes: none. Schema: none.** `export_policy.share_pack` already exists in Appendix A (`common.v1.json`, `exportPolicy`) and the stub is a mirror file, not a pack; `grep` of `schemas/` for the mirror's `index.yaml` finds nothing, so `node scripts/extract-schemas.mjs --check` is run before and after as the check.
+
+### What was read, and what the code does today (2026-11-30)
+
+| Fact | Read in | Result |
+|---|---|---|
+| `share_pack` is read and never enforced | `apps/server/src/packs/views.ts` line 134 (`share_pack: m.export_policy?.share_pack ?? true` in `deckSummary`); `grep` of `apps/`, `packages/` and `scripts/` for `share_pack` | the one reader is that summary; the `seshatctl` command line has `pack validate` and **no `pack export`** (`packages/cli/src/main.ts`), so the 6.1 sentence "Export: `seshatctl pack export` ... refuses" describes a command that does not exist |
+| the mirror copies every installed pack, with no filter | `apps/server/src/mirror/export.ts` `renderMirror`, the loop over `app.packs.all()` (lines 429 to 441): `copies.set(path, <the pack's folder>)` for each, and an entry `{ ref, kind, source, enabled, installed_at, checksum, path }` in `index.yaml` | confirmed; `counts.packs` is the length of that list |
+| who calls `renderMirror` | `mirror/export.ts` `exportNow` (the `seshatctl export mirror` command and the nightly job) and `apps/server/src/me/export.ts` `accountFiles` | `accountFiles` copies only `attachments/` ("the packs are the instance's"), so the account export holds no pack and is not affected |
+| the importer installs every pack of `index.yaml` from its folder | `mirror/import.ts`: `IndexFile` (line 92, `packs[]`), the loop `for (const kind of INSTALL_ORDER)` (lines 461 to 488: `readPackDir`, `installPackFiles`, then a checksum comparison that throws `MirrorError`), the result type (line 212, `packs: { installed, unchanged }`) and the row update (line 910) | a folder with no pack files would fail at `readPackDir` or at the checksum check: the importer has to know a stub |
+| the backup holds every pack | `apps/server/src/backup/backup.ts` line 117 (`filesUnder(app.paths.packs, 'packs')`) | confirmed; nothing there reads `export_policy` |
+| a diagram pack's shareability | `packages/core/src/chartviz/diagram-pack/credits.ts` `diagramShareable(credits)` (true when no credit has `use: personal`) | exists since phase 2; nothing calls it yet |
+| what a deck manifest can list as credits | SPEC 6.1 and Appendix A (`common.v1.json`: `license` with `spdx`, `url`, `note`; `publisher`; `authors[]`; `ATTRIBUTION.md` is a pack file, not a field) | a deck has no `credits` list; the stub lists its `license`, `publisher` and `authors` |
+| which kinds carry `export_policy` | SPEC 6.1 ("optional common fields") | every kind; this round covers decks and diagram packs only, as the question quoted above says |
+
+### Contradictions found (reported; not edited, because the relayed authorisation names the mirror rule and not these sentences)
+
+1. **P5 (SPEC section 2): "A plain-file mirror ... MUST be sufficient to rebuild the database from scratch, and `seshatctl import mirror` MUST do so."** After this round that is true of everything except the packs that are not shared. The backup (§14.2) is the copy that rebuilds them.
+2. **Glossary, row "Mirror": "Plain-file export of the whole database."** The same.
+3. **Section 15, tests: "Mirror: export → wipe → import → identical bundle hashes."** True for a database whose packs are all shared; a reading that pins a deck that the mirror did not carry cannot give the same bundle after an import.
+4. **6.1 and 6.9.** Only 6.1 says export "refuses when false"; 6.9 says the UI MUST default `share_pack: false` for an imported commercial deck and says nothing of export. The `seshatctl pack export` of 6.1 is not built. After this round the mirror is the one export of a pack that respects the flag, and E1 says so.
+5. **Other kinds.** 6.1 gives every kind `export_policy.share_pack`; this round enforces it for decks and diagram packs only. An overlay, a spread, a prompt pack, a guide pack or a method pack of another adapter with `share_pack: false` is still copied by the mirror. If the owner wants all kinds, E1 and E5 change from "a deck and a diagram pack" to "any pack".
+6. **A one-way compatibility effect of `shared: false`.** `IndexFile` is a non-strict `z.object`, so an importer built before this round drops the new key, tries to install the stub folder and stops with a `MirrorError`. A mirror that holds a stub is not importable by an older build; the ADR of the mirror slice should say so.
+
+If the owner wants P5, the Glossary row and the test line brought into line, the text is, for P5, "A plain-file mirror ... MUST be sufficient to rebuild the database from scratch, except for the files of a pack that is not shared (§14.3), which the backup holds, and `seshatctl import mirror` MUST do so", for the Glossary, "Plain-file export of the whole database, without the files of a pack that is not shared", and for the test line, "Mirror: export → wipe → import → identical bundle hashes (every pack shared)". That would be one more round; it is not drafted as an edit here.
+
+### What this draft changes from the coordinator's description (strikable; each is a choice the SPEC text needed that the description did not make)
+
+1. **E5, the stub is `NOT-SHARED.yaml`, in the pack's own folder, and the index entry gains `shared: false`.** The description says only "a stub that lists the pack id, version and credits". The file name, the key, the two reasons (`share_pack` and `personal_use`) and the statement that `counts.packs` still counts the pack are choices of this draft. The writer of the mirror may rename them if the owner prefers; the text then changes.
+2. **E5, the importer reads the stub and installs nothing.** The description is about the export. Without this sentence a mirror with a stub cannot be imported (see "What was read"), so it is part of the rule. It also says that the import names the packs it did not install.
+3. **E5 and E3, the stub of a deck lists its `license`, `publisher` and `authors`.** A deck has no `credits`; these are its credit fields (6.1).
+4. **E1 and E2 name a deck and a diagram pack only, as the question does** (item 5 of "Contradictions found").
+5. **E3 and E5 use MUST.** Nothing of the mirror rule is built at drafting time, so each sentence about what the mirror does uses MUST, as R-CD1 did for the export route. E4 is true of the code today (the backup holds `packs/` whole).
+6. **E2 is one sentence, in 6.9, where the description named "6.1/6.9".** 6.9 has no export sentence to make true; the sentence points to 14.3. It is the most strikable edit.
+
+### E1. SPEC 6.1: the Export bullet
+
+**Where:** section 6.1 "Common rules", the last bullet, the one that starts `- Export:`.
+
+**Old:**
+
+````text
+- Export: `seshatctl pack export <id>[@version] --zip`. Respects `export_policy.share_pack` (refuses with a message when false).
+````
+
+**New:**
+
+````text
+- Export: `seshatctl pack export <id>[@version] --zip`. Respects `export_policy.share_pack` (refuses with a message when false). The plain-file mirror (§14.3) respects it too, for a deck and for a diagram pack (§12.18): it does not copy the files of such a pack when `share_pack` is false, and a diagram pack is also not copied when any of its credits has `use: personal`; it leaves a stub in their place. The backup (§14.2) keeps every installed pack.
+````
+
+### E2. SPEC 6.9: one sentence on a deck
+
+**Where:** section 6.9 "Licensing and privacy flags", the third bullet, the one that starts `- For imported commercial decks`.
+
+**Old:**
+
+````text
+- For imported commercial decks the UI MUST default `export_policy.share_pack: false` and `images_in_bundle: false`, and explain why in one line.
+````
+
+**New:**
+
+````text
+- For imported commercial decks the UI MUST default `export_policy.share_pack: false` and `images_in_bundle: false`, and explain why in one line. A deck whose `share_pack` is false is not copied into the plain-file mirror (§14.3).
+````
+
+### E3. SPEC 12.18: the Sharing bullet
+
+**Where:** section 12.18, directly after the line that starts `- Import and choice:` (the bullet that R-CD1 adds).
+
+**Insert** (one new bullet line):
+
+````text
+- Sharing: a diagram pack is not shared when its `export_policy.share_pack` is false or when any of its credits has `use: personal`. The plain-file mirror MUST NOT copy the files of a pack that is not shared, and MUST leave a stub in their place that lists its id, its version and its credits (§14.3). The backup keeps every installed pack (§14.2), so a pack that was imported for personal use is kept in the backup and is not handed on in a mirror.
+````
+
+### E4. SPEC 14.2: the backup keeps every pack
+
+**Where:** section 14.2, the bullet that starts `- Backups:`, the clause that lists what the tarball holds.
+
+**Old:**
+
+````text
++ attachments + packs as a tarball;
+````
+
+**New:**
+
+````text
++ attachments + packs as a tarball (every installed pack, whatever its `export_policy`: a restore needs them);
+````
+
+### E5. SPEC 14.3: packs that are not shared
+
+**Where:** section 14.3 "Plain-file mirror", directly after the line that starts `Reading files use YAML front matter with the storage form of the reading` (the last paragraph of the section; the blank line and the heading 14.4 after it stay).
+
+**Insert** (a blank line, then this paragraph):
+
+````text
+**Packs that are not shared.** The mirror MUST leave out the files of a pack that is not shared: a deck whose `export_policy.share_pack` is false, and a diagram pack (§12.18) whose `export_policy.share_pack` is false or any of whose credits has `use: personal`. A pack of any other kind is copied as before. In place of its files the pack's folder under `packs/` holds one file, `NOT-SHARED.yaml`, with the pack's `ref` (`<id>@<version>`), its kind, the reason (`share_pack` when the policy says false, else `personal_use`) and its credits: for a diagram pack its `credits` (`what`, `licence`, `author`, `source`, `attribution` and `use`), for a deck the `license`, `publisher` and `authors` of its manifest, and nothing else of the pack. The pack keeps its entry in `index.yaml`, which counts it in `counts.packs`, with `shared: false` added; an entry without that key is shared. `seshatctl import mirror` MUST read such an entry, install nothing for it and name the packs that it did not install, so a mirror that holds a stub does not rebuild that pack. The backup (§14.2) carries every installed pack, whatever its `export_policy`, and is the copy to restore from.
+````
+
+### Validated on a copy
+
+On 2026-11-30, `docs/handoffs/mm-apply-rounds.py R-CD2` applied E1 to E5 of this round to a copy of the current SPEC.md (which already holds R-CD1) and README.md in a scratchpad directory (`MM_ROUNDS_WORK` and `MM_ROUNDS_PYTHON` set as in the script's header; the script gained `'R-CD2'` after `'R-CD1'` in `ORDER` and five rows in `SPEC`: E1, E2 and E4 are replacements, E3 an insert after the line that starts `- Import and choice:`, E5 a section after the line that starts `Reading files use YAML front matter with the storage form of the reading`; `R-CD2` is **not** in the default `APPLIED` list). **Only the copy was built. The real SPEC.md, README.md and `schemas/` were not touched by this round.**
+- Each old string occurs exactly once in the SPEC.md of that moment (the script asserts it), each anchor matched exactly one line, and each new or inserted text occurs once in the finished copy.
+- Diff against SPEC.md: 3 lines changed in place (the Export bullet of 6.1, the third bullet of 6.9, the Backups bullet of 14.2) and 3 added (the Sharing bullet of 12.18; the blank line and the paragraph of 14.3); 4388 lines before and 4391 after (the script's own count, which includes the final newline, is 4389 and 4392). README.md and `schemas/` are unchanged.
+- `python -I validate_spec_blocks.py` on the cumulative copy: exit 0, `problems: 0`, the same fenced blocks (8 text, 32 yaml, 2 ts, 18 json, 3 markdown); the inserted text has no fenced block. The English P2 word list of the script: 0 hits. The widened scan used for R-CD1 (good, bad, strong, weak, best, predict, forecast, verdict, score, advice, favour, fortun and the rest): 5 hits, all the requirement keyword MUST (one of them is the existing 6.9 text that E2 extends). No schema is touched, so `corepack pnpm schemas:check` is unaffected.
+- Not yet run, because the round is not applied: the test files that read SPEC.md and the script's "0 lines differ" run with `R-CD2` in `APPLIED`.
