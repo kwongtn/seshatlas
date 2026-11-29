@@ -1,6 +1,7 @@
 // Settings (SPEC §5.13, §8.5 saved filters, §10.1 token budget, §10.5 redaction defaults, §12.2).
 // MCP clients and their scopes join in M4.
 import { z } from 'zod';
+import { isPackKind, type PackKindId } from '../chartviz/kinds.js';
 import { GLYPH_SET_SETTING_RE } from '../glyphs/glyph-set.js';
 import { CARD_LANGUAGE_AUTO, DEFAULT_LOCALE_CHAIN } from '../i18n/i18n.js';
 import { AYANAMSAS, HOUSE_SYSTEMS } from '../providers/ephemeris.js';
@@ -23,6 +24,18 @@ export const SavedFilter = z.strictObject({
 });
 
 const unique = (xs: readonly string[]) => new Set(xs).size === xs.length;
+
+/** The kind id of a diagram pack, `pack:<pack id>/<name>` (chartviz/kinds.ts; the same check as `ChartRef.view`). */
+export const DiagramKindId = z.custom<PackKindId>(isPackKind, 'Invalid pack kind id');
+/** The most diagram kinds a person can choose (one per picture a pack draws; far more than anybody installs). */
+export const CHART_DIAGRAMS_MAX = 32;
+/** The `chart_diagrams` group: the pack kinds a person chose to see (CP phase 3, ADR-0134 item 7). */
+export const ChartDiagrams = z.strictObject({
+  kinds: z
+    .array(DiagramKindId)
+    .max(CHART_DIAGRAMS_MAX)
+    .refine(unique, 'A diagram kind is listed once'),
+});
 
 /**
  * Chart options (SPEC §12.4-12.6, ADR-0046/0047/0054). Every key is optional on write and resolved with its
@@ -679,6 +692,12 @@ const settingsFields = {
       cycles: PackId.optional(),
     })
     .optional(),
+  /**
+   * The diagram packs (ADR-0134) a person chose: the kind ids (`pack:<id>/<name>`) their chart tabs and picker offer. Absent or
+   * empty: none. Installing a pack never adds one (ADR-0045 decision 3); only the person sets it. Like `chart_styles` it is saved
+   * with `PUT /api/settings`, and a save that leaves the group out keeps the stored one (N12).
+   */
+  chart_diagrams: ChartDiagrams.optional(),
   /**
    * Beginner mode (ADR-0078): small (i) buttons that explain terms. Absent means off, so old documents and clients are
    * unchanged (the same trick as `method_packs`, ADR-0045). It only changes what the screen shows; it adds nothing to

@@ -7,6 +7,7 @@ export type * from './types.js';
 export * from './views/about.js';
 export * from './views/annotations.js';
 export * from './views/context.js';
+export * from './views/diagram.js';
 export * from './views/entities.js';
 export * from './views/ephemeris.js';
 export * from './views/glyphs.js';

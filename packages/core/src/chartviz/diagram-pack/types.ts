@@ -58,6 +58,13 @@ export const ART_LIMITS = {
   box: 1000,
 } as const;
 
+/** The three densities every picture has (`density` is a built-in variable of every template). */
+export const DIAGRAM_DENSITIES = [
+  'glyphs',
+  'labelled',
+  'full',
+] as const satisfies readonly Density[];
+
 export const DIAGRAM_FAMILIES = ['western', 'ziwei', 'bazi', 'vedic', 'cycles'] as const;
 export type DiagramFamily = (typeof DIAGRAM_FAMILIES)[number];
 
@@ -232,7 +239,7 @@ export type DiagramOption = { values: string[]; default: string };
 
 /** What `parseChartDiagram` returns: a compiled, validated pack. Nothing in it can reach outside the payload it is given. */
 export type DiagramPack = {
-  /** The kind name: `pack:<pack id>/<kind>`. */
+  /** The kind's name only (`diagram.yaml` `kind`); the kind id is `pack:<method pack id>/<kind>` (`packKindId` in kinds.ts). */
   kind: string;
   name: I18nText;
   description?: I18nText;
@@ -289,3 +296,9 @@ export class DiagramError extends Error {
     this.name = 'DiagramError';
   }
 }
+
+/**
+ * The key of the sentence the import review always shows (the owner's decision of 2026-11-30): "the importer is responsible for having
+ * the right to use and store it". The web catalog (`en`, `zh-CN`, `zh-TW`) holds the words; the review and the acknowledgement carry the key.
+ */
+export const DIAGRAM_RESPONSIBILITY_KEY = 'diagrams.import.responsible';

@@ -17,8 +17,15 @@ export function program(): Command {
     )
     .argument('<path>', 'pack directory, .zip file, or manifest .yaml')
     .option('--json', 'print a machine-readable report')
-    .action(async (path: string, opts: { json?: boolean }) => {
-      const report = await validatePath(path);
+    .option(
+      '--golden <folder>',
+      'diagram packs: draw each sample and compare it with <sample>.svg (and <sample>.dark.svg, <sample>.print.svg) in this folder; kept outside the pack, which may not hold SVG',
+    )
+    .action(async (path: string, opts: { json?: boolean; golden?: string }) => {
+      const report = await validatePath(
+        path,
+        opts.golden === undefined ? {} : { golden: opts.golden },
+      );
       if (opts.json) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
       else
         process.stdout.write(

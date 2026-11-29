@@ -4,12 +4,13 @@
 // web's tab lists, labels and print addresses. A built-in kind is one row below. What a row cannot hold (the scene builder, the
 // strings tables, the `SPACES` of terms, the `chartScene` case, the goldens, the dialog's own lines) stays hand-written.
 //
-// A kind id is `BuiltinKind | PackKindId`. A pack kind (`pack:<pack id>/<name>`) belongs to a later build: no row exists for one
-// yet, so every lookup answers null for it, and the request schema of the export route still names built-in kinds only. The
-// shape is fixed now because a stored `ChartRef` may already carry such an id (domain/export.ts).
+// A kind id is `BuiltinKind | PackKindId`. A pack kind (`pack:<pack id>/<name>`) has no row in the table: `kindRow` answers null for
+// it. An installed diagram pack gives one with `packKindRow` (CP phase 3), and `resolveKind` looks a kind up through a resolver the
+// server or the web supplies from the installed packs. The id shape is fixed because a stored `ChartRef` may carry it (domain/export.ts).
 //
-// No imports at run time: this file is read by the schema layer, the server and the web alike.
+// No imports at run time (types only): this file is read by the schema layer, the server and the web alike.
 import type { ChartProviderId } from '../api/views/context.js';
+import type { DiagramOption, DiagramPack } from './diagram-pack/types.js';
 
 /** The style families a picture is drawn in (server `STYLE_FAMILIES`, SPEC 12.9 `chart_styles`). */
 export type KindFamily = 'western' | 'ziwei' | 'bazi' | 'vedic' | 'cycles';
@@ -170,6 +171,22 @@ export type PackKindId = `pack:${string}/${string}`;
 export const isPackKind = (v: unknown): v is PackKindId =>
   typeof v === 'string' && PACK_KIND_PATTERN.test(v);
 
+/**
+ * `pack:<pack id>/<name>`, or null when the two do not make a valid kind id (over 64 characters, a bad name, a bad pack id). The id must
+ * split back into the same two parts: a name with a slash would be read as the end of a longer pack id.
+ */
+export function packKindId(packId: string, name: string): PackKindId | null {
+  const id = `pack:${packId}/${name}`;
+  const parts = parsePackKind(id);
+  return parts?.packId === packId && parts.name === name ? (id as PackKindId) : null;
+}
+
+/** The two parts of a pack kind id, or null when it is not one. */
+export function parsePackKind(kind: unknown): { packId: string; name: string } | null {
+  const m = typeof kind === 'string' ? PACK_KIND_PATTERN.exec(kind) : null;
+  return m ? { packId: m[1] as string, name: m[2] as string } : null;
+}
+
 /** Any picture kind a record or a function may be asked about. */
 export type Kind = BuiltinKind | PackKindId;
 
@@ -188,4 +205,63 @@ export function kindRow(kind: string): BuiltinRow | null {
 /** A table keyed by every built-in kind, made from one field of its row: the way a derived `Record<BuiltinKind, T>` is built. */
 export function byKind<T>(field: (row: BuiltinRow) => T): Readonly<Record<BuiltinKind, T>> {
   return Object.fromEntries(KIND_ROWS.map((r) => [r.id, field(r)])) as Record<BuiltinKind, T>;
+}
+
+/**
+ * What a built-in `KindRow` gives, for the kind of an installed diagram pack (CP phase 3, ADR-0134 items 1 and 2). Pure: it is made
+ * from the compiled pack and its id, and holds nothing of the payload.
+ */
+export interface PackKindRow {
+  readonly id: PackKindId;
+  readonly source: 'pack';
+  /** The method pack's id (`pack:<packId>/<name>`). */
+  readonly packId: string;
+  readonly family: KindFamily;
+  /** The one provider whose payload the pack reads. */
+  readonly providers: readonly [ChartProviderId];
+  /** `density`, then the pack's declared option names in declaration order: what the export dialog offers. */
+  readonly options: readonly string[];
+  /** The pack's declared options with their values and defaults (the dialog's choices). */
+  readonly optionDecls: Readonly<Record<string, DiagramOption>>;
+  /** The word in the file name: `seshatlas-pack-<name>-<as_of>-<6 hex>.svg`. */
+  readonly filePrefix: string;
+  /** The print kind: the kind id itself (a pack has no word of its own; the web picks the page by `tab`). */
+  readonly printWord: PackKindId;
+  /** True when the pack declares `reads_place` (the place gate applies). */
+  readonly readsPlace: boolean;
+  /** The chart tab of the pack's provider. */
+  readonly tab: ChartProviderId;
+}
+
+/** The row of a pack's kind, or null when `pack:<packId>/<pack.kind>` is not a valid kind id (at most 64 characters in all). */
+export function packKindRow(
+  packId: string,
+  pack: Pick<DiagramPack, 'kind' | 'family' | 'provider' | 'options' | 'readsPlace'>,
+): PackKindRow | null {
+  const id = packKindId(packId, pack.kind);
+  if (id === null) return null;
+  return {
+    id,
+    source: 'pack',
+    packId,
+    family: pack.family,
+    providers: [pack.provider],
+    options: ['density', ...Object.keys(pack.options)],
+    optionDecls: pack.options,
+    filePrefix: `pack-${pack.kind}`,
+    printWord: id,
+    readsPlace: pack.readsPlace,
+    tab: pack.provider,
+  };
+}
+
+/** Looks up an installed pack's row for a pack kind id; the server and the web build one from the packs they hold. */
+export type PackKindResolver = (kind: PackKindId) => PackKindRow | null;
+
+/** The row of any kind: a built-in one, or (with a resolver) an installed pack's. Null for a word that is neither. */
+export function resolveKind(
+  kind: string,
+  packs?: PackKindResolver,
+): BuiltinRow | PackKindRow | null {
+  return kindRow(kind) ?? (packs && isPackKind(kind) ? packs(kind) : null);
 }

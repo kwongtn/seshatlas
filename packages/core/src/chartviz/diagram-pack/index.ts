@@ -1,5 +1,5 @@
-// Diagram packs (CP phase 2, ADR-0134): the loader and validator, the evaluator, the credit line and the closed limits. The barrel line in
-// `chartviz/index.ts` is added by the integration phase; import from here until then.
+// Diagram packs (CP phases 2 and 3, ADR-0134): the loader and validator, the evaluator, the credit line, the closed limits and the import
+// review. `chartviz/index.ts` re-exports the public names (`@seshatlas/core/chartviz`).
 
 export { type ArtResult, checkedPath, parseDiagramArt, segmentCount } from './art.js';
 export { buildDiagramScene, type DiagramResult, evaluateDiagram } from './build.js';
@@ -18,6 +18,13 @@ export {
 } from './load.js';
 export { derivedReadsPlace, PLACE_GATED_PROVIDERS, placeFreePatterns } from './place.js';
 export {
+  diagramAck,
+  diagramImportReview,
+  diagramPackSummary,
+  REVIEW_MAX_WARNINGS,
+  type ReviewOptions,
+} from './review.js';
+export {
   ART_LIMITS,
   ART_SCHEMA,
   type ArtItem,
@@ -25,10 +32,12 @@ export {
   CREDIT_USE,
   CREDIT_WHAT,
   type Credit,
+  DIAGRAM_DENSITIES,
   DIAGRAM_FAMILIES,
   DIAGRAM_LIBRARY_VERSION,
   DIAGRAM_LIMITS,
   DIAGRAM_PROVIDERS,
+  DIAGRAM_RESPONSIBILITY_KEY,
   DIAGRAM_ROLES,
   DIAGRAM_SCHEMA,
   type DiagramArt,
