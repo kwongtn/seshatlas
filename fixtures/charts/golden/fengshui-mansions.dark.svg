@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 676" role="img" aria-labelledby="s6e56acda-title s6e56acda-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s6e56acda-title">Feng Shui, Eight Mansions by direction</title>
+<desc id="s6e56acda-desc">Feng Shui Eight Mansions: eight compass sectors, each with the name of one mansion, and the Kua number, the trigram and the group in the centre. South at the top. N Sheng Qi (生气); NE Jue Ming (绝命); E Yan Nian (延年); SE Fu Wei (伏位); S Tian Yi (天医); SW Wu Gui (五鬼); W Liu Sha (六煞); NW Huo Hai (祸害); Kua 4.</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="676" fill="#1b1814" stroke="#1b1814" stroke-width="1"/>
+<text x="320" y="645.6" text-anchor="middle" font-size="12" fill="#b8ac9b">South at the top</text>
+<text x="320" y="661.6" text-anchor="middle" font-size="12" fill="#b8ac9b">Year read: 2023</text>
+</g>
+<g id="grid">
+<path d="M417.58 555.59 A255 255 0 0 1 222.42 555.59 L277.9 421.63 A110 110 0 0 0 362.1 421.63 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M222.42 555.59 A255 255 0 0 1 84.41 417.58 L218.37 362.1 A110 110 0 0 0 277.9 421.63 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M84.41 417.58 A255 255 0 0 1 84.41 222.42 L218.37 277.9 A110 110 0 0 0 218.37 362.1 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M84.41 222.42 A255 255 0 0 1 222.42 84.41 L277.9 218.37 A110 110 0 0 0 218.37 277.9 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M222.42 84.41 A255 255 0 0 1 417.58 84.41 L362.1 218.37 A110 110 0 0 0 277.9 218.37 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M417.58 84.41 A255 255 0 0 1 555.59 222.42 L421.63 277.9 A110 110 0 0 0 362.1 218.37 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M555.59 222.42 A255 255 0 0 1 555.59 417.58 L421.63 362.1 A110 110 0 0 0 421.63 277.9 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M555.59 417.58 A255 255 0 0 1 417.58 555.59 L362.1 421.63 A110 110 0 0 0 421.63 362.1 Z" fill="#25211c" stroke="#7f7464" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="320" cy="320" r="110" fill="#25211c" stroke="#7f7464" stroke-width="1.5"/>
+<circle cx="320" cy="320" r="304" fill="none" stroke="#7f7464" stroke-width="2.5"/>
+</g>
+<g id="signs">
+<text x="320" y="602.22" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">N</text>
+<text x="124.13" y="521.09" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">NE</text>
+<text x="43" y="325.22" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">E</text>
+<text x="124.13" y="129.35" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">SE</text>
+<text x="320" y="48.22" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">S</text>
+<text x="515.87" y="129.35" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">SW</text>
+<text x="597" y="325.22" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">W</text>
+<text x="515.87" y="521.09" text-anchor="middle" font-size="18" font-weight="bold" fill="#ede4d4">NW</text>
+</g>
+<g id="palaces">
+<text x="320" y="496.98" text-anchor="middle" font-size="15" fill="#ede4d4">Sheng Qi</text>
+<text x="320" y="515.73" text-anchor="middle" font-size="15" fill="#ede4d4">(生气)</text>
+<text x="191.31" y="443.67" text-anchor="middle" font-size="15" fill="#ede4d4">Jue Ming</text>
+<text x="191.31" y="462.42" text-anchor="middle" font-size="15" fill="#ede4d4">(绝命)</text>
+<text x="138" y="314.98" text-anchor="middle" font-size="15" fill="#ede4d4">Yan Nian</text>
+<text x="138" y="333.73" text-anchor="middle" font-size="15" fill="#ede4d4">(延年)</text>
+<text x="191.31" y="186.29" text-anchor="middle" font-size="15" fill="#ede4d4">Fu Wei</text>
+<text x="191.31" y="205.04" text-anchor="middle" font-size="15" fill="#ede4d4">(伏位)</text>
+<text x="320" y="132.98" text-anchor="middle" font-size="15" fill="#ede4d4">Tian Yi</text>
+<text x="320" y="151.73" text-anchor="middle" font-size="15" fill="#ede4d4">(天医)</text>
+<text x="448.69" y="186.29" text-anchor="middle" font-size="15" fill="#ede4d4">Wu Gui</text>
+<text x="448.69" y="205.04" text-anchor="middle" font-size="15" fill="#ede4d4">(五鬼)</text>
+<text x="502" y="314.98" text-anchor="middle" font-size="15" fill="#ede4d4">Liu Sha</text>
+<text x="502" y="333.73" text-anchor="middle" font-size="15" fill="#ede4d4">(六煞)</text>
+<text x="448.69" y="443.67" text-anchor="middle" font-size="15" fill="#ede4d4">Huo Hai</text>
+<text x="448.69" y="462.42" text-anchor="middle" font-size="15" fill="#ede4d4">(祸害)</text>
+</g>
+<g id="centre">
+<text x="320" y="273.77" text-anchor="middle" font-size="13" fill="#b8ac9b">Kua</text>
+<text x="320" y="321.34" text-anchor="middle" font-size="46" font-weight="bold" fill="#ede4d4">4</text>
+<text x="320" y="354.35" text-anchor="middle" font-size="15" fill="#ede4d4">Xun (巽)</text>
+<text x="320" y="375.48" text-anchor="middle" font-size="12" fill="#b8ac9b">East group (东四命)</text>
+</g>
+</svg>
