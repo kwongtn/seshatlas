@@ -315,4 +315,91 @@ export default {
   'settings.adminOnly.title': 'Only an administrator can do this',
   'settings.adminOnly.body':
     'This is for the person who runs this server. Your own diary and settings are not affected.',
+
+  // Diagram packs and a person's own glyph sets (CP phase 3, ADR-0134 items 6 and 7, T1): the picker in Settings, the import review and the
+  // glyph upload. The pack's own words (name, credits) are shown as it gives them. Names and numbers only (P2); nothing here interprets a chart.
+  'diagrams.import.responsible':
+    'The importer is responsible for having the right to use and store it.',
+  'settings.dp.title': 'Pictures from imported packs',
+  'settings.dp.lead':
+    'An administrator can import diagram packs. A pack draws the names and numbers of a chart in its own way. Importing a pack turns it on for nobody: tick the pictures to see on the chart page. Nothing here interprets a chart.',
+  'settings.dp.empty':
+    'No diagram packs are installed. An administrator can import one under Packs.',
+  'settings.dp.loading': 'Loading the imported packs.',
+  'settings.dp.draws': 'Draws the chart of: {provider}.',
+  'settings.dp.visible': 'Imported by an administrator, for every account on this server.',
+  'settings.dp.personal': 'Personal use only: the mirror leaves it out',
+  'settings.dp.credits': 'Credits of {name}',
+  'settings.dp.missing': 'Chosen, but not available',
+  'settings.dp.missingNote':
+    'Not available: the pack is not installed, is switched off, or this version cannot read it. Untick it to remove it from the choice.',
+  'settings.dp.chosenNote':
+    'Diagram pack pictures are ticked in Settings, Charts, Pictures from imported packs.',
+  'settings.dp.saved': 'The choice of pictures from imported packs is saved.',
+  'settings.dp.review.title': 'Diagram pack: review before it is installed',
+  'settings.dp.review.pack': '{name} ({ref}). It draws the chart of: {provider}.',
+  'settings.dp.review.scope':
+    'An import is for the whole server: every account sees this pack in its list. Nobody gets its pictures until they choose them.',
+  'settings.dp.review.credits': 'Credits',
+  'settings.dp.review.what': 'What',
+  'settings.dp.review.licence': 'Licence',
+  'settings.dp.review.author': 'Author',
+  'settings.dp.review.source': 'Source',
+  'settings.dp.review.attribution': 'Attribution',
+  'settings.dp.review.use': 'Use',
+  'settings.dp.review.notGiven': 'Not given',
+  'settings.dp.review.sourceNote': 'Addresses are shown as text and are never followed.',
+  'settings.dp.review.personalNote':
+    'A credit says personal use only: the backup keeps the pack, and the mirror leaves its files out.',
+  'settings.dp.review.warnTitle':
+    '{count, plural, one {# note on the words of the pack} other {# notes on the words of the pack}}',
+  'settings.dp.review.warnLead':
+    'The words of a pack are checked against the rule that a picture holds names and numbers only. A note does not stop the import.',
+  'settings.dp.review.warn': '{file}, {pointer}: {category}, the word “{word}”.',
+  'settings.dp.review.problemsTitle': 'This pack cannot be installed',
+  'settings.dp.review.problemsLead': 'The check found the following, and nothing was installed.',
+  'settings.dp.review.ack': 'I have read the credits and I take responsibility.',
+  'settings.dp.review.checking': 'Checking the pack.',
+  'settings.dp.review.alone':
+    'This zip holds a diagram pack that cannot be reviewed here. A diagram pack is imported on its own, so that its credits can be read and acknowledged: choose a zip with only that pack in it.',
+  'settings.dp.review.after':
+    'Nothing is turned on by the import. Each person chooses pictures in Settings, under Charts.',
+  'settings.dp.what.art': 'Art',
+  'settings.dp.what.layout': 'Layout',
+  'settings.dp.what.text': 'Text',
+  'settings.dp.use.shared': 'Shared',
+  'settings.dp.use.personal': 'Personal use only',
+  'settings.dp.p2.second-person': 'second person',
+  'settings.dp.p2.predictive': 'a forecast',
+  'settings.dp.p2.value': 'a value judgement',
+  'settings.glyphUp.title': 'Add a set of your own pictures',
+  'settings.glyphUp.lead':
+    'A set is a flat zip: a set.yaml and the twenty pictures it lists. The pictures are shown on this page only and are never put into a saved file. A set is on the server for every account.',
+  'settings.glyphUp.file': 'Set file (.zip)',
+  'settings.glyphUp.review': 'Review the set',
+  'settings.glyphUp.id': 'Id',
+  'settings.glyphUp.name': 'Name',
+  'settings.glyphUp.licence': 'Licence',
+  'settings.glyphUp.attribution': 'Attribution',
+  'settings.glyphUp.source': 'Source',
+  'settings.glyphUp.size': 'Size',
+  'settings.glyphUp.sizeValue': '{files, plural, one {# file} other {# files}}, {bytes} bytes',
+  'settings.glyphUp.findings': 'This set cannot be installed',
+  'settings.glyphUp.findingsLead': 'The check found the following, and nothing was installed.',
+  'settings.glyphUp.install': 'Install the set',
+  'settings.glyphUp.installed': 'The set {name} is installed.',
+  'settings.glyphUp.replaced': 'The set {name} is replaced.',
+  'settings.glyphUp.exists':
+    'A set with the id {id} is installed already. Replace it with this one?',
+  'settings.glyphUp.replace': 'Replace the set',
+  'settings.glyphUp.keep': 'Keep the installed set',
+  'settings.glyphUp.own': 'Sets installed on this server',
+  'settings.glyphUp.none': 'No set is installed.',
+  'settings.glyphUp.delete': 'Delete',
+  'settings.glyphUp.deleteLabel': 'Delete the set {name}',
+  'settings.glyphUp.deleteConfirm':
+    'Delete the set {name}? Its pictures stop showing on this page. Whoever chose it sees no pictures until another set is chosen.',
+  'settings.glyphUp.deleteYes': 'Delete the set',
+  'settings.glyphUp.deleteNo': 'Keep the set',
+  'settings.glyphUp.deleted': 'The set {name} is deleted.',
 } satisfies Record<string, string>;

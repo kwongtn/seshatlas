@@ -29,6 +29,7 @@
   import { settings } from '../settings.svelte.js';
   import { toasts } from '../toast.svelte.js';
   import EphemerisStatusView from './EphemerisStatus.svelte';
+  import GlyphUpload from './GlyphUpload.svelte';
   import SettingsSection from './SettingsSection.svelte';
 
   interface Props {
@@ -886,6 +887,7 @@
         bind:value={mmGlyph}
         options={glyphOptions}
       />
+      <GlyphUpload />
     {/if}
   </fieldset>
 

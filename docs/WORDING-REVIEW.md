@@ -2726,3 +2726,40 @@ Written by the web writer of plugin phase 3 (ADR-0134 item 5), in `apps/web/src/
 | The chart system that this pack draws is switched off in Settings. | 这个资料包所绘的排盘系统在设置里已关闭。 | `charts.dp.err.off` | question 9 |
 | The diagram pack for this picture is not available. (and the four reasons) | 这幅图的图示资料包不可用。（以及四个原因） | `error.DIAGRAM_PACK_UNKNOWN*` | questions 1, 2, 10 |
 | Confirm that you have the right to use and store this diagram pack before importing it. | 导入这个图示资料包前，请先确认你有权使用并保存它。 | `error.DIAGRAM_ACK_REQUIRED` | question 10 |
+
+#### Settings screens for diagram packs and for glyph sets (plugin phase 3, web writer 2, 2026-11-30)
+
+The picker "Pictures from imported packs" (Settings, Charts), the import review on the Packs page and the glyph-set upload (Settings, Charts, Mesoamerican) are in `apps/web/src/lib/i18n/zh-CN/settings.ts` (the `settings.dp.*`, `settings.glyphUp.*` and `diagrams.import.responsible` keys); zh-TW is generated. Not read by a native speaker yet. They say what a pack is, who may import it and what its credits say, and nothing about what a chart means (P2). The pack's own words (names, credits, attributions, the notes' words) are shown as the pack gives them. The Chinese lint refuses 会 in these strings (the test is `settings/diagram-settings-words.test.ts`).
+
+##### Questions for the reader
+
+1. **资料包 or 扩展包 for "pack" in the import dialog.** Web writer 1 chose 资料包 for a diagram pack on the chart page; the other import sentences of the dialog (`settings.packs.*`) still say 卡包, which is right for a deck and wrong for a diagram pack. This section follows web writer 1: **图示资料包** for "diagram pack", plain **资料包** inside the screens. One word for "pack" is still to be chosen for the whole Packs page.
+2. **导入者有责任确保自己有权使用并保存它。** is the owner's sentence "the importer is responsible for having the right to use and store it", written as a statement about the importer (the checkbox beside it says **我已读过署名，并承担责任。**, "I have read the credits and I take responsibility"). 署名 is used for "credits" in the table heading and the checkbox, and 署名行 for the pack's one-line `attribution`.
+3. **The credits table headings:** 内容 (what: 图案 / 版式 / 文字), 许可, 作者, 来源, 署名行, 用途 (可共享 / 仅限个人使用). 内容 stands for `what` (what the credit is for). The same three words 图案 / 版式 / 文字 are on the chart page (question 5 above).
+4. **The notes of the P2 lint:** 关于资料包文字的提示（{count} 条） with the sentence 资料包的文字要符合“图里只有名称和数字”的规则。提示不阻止导入。 and one line for each finding: {file}，{pointer}：{category}，词语“{word}”。 The three families are named **第二人称**, **预告** and **价值判断** ("second person", "a forecast", "a value judgement"). 预告 for a pack's word that says what will happen is the plainest word found; 预测 is the other candidate.
+5. **导入对整台服务器生效：每个账号都能在列表里看到这个资料包。各人自己选择之前，没有人得到它的图。** says that an import is for the whole server and that choosing is each person's own. 
+6. **仅限个人使用：镜像不含它** is the badge for a pack with a personal-use credit ("Personal use only: the mirror leaves it out"). 镜像 is the plain-file mirror. With it, **有署名写明仅限个人使用：备份保留这个资料包，镜像不含它的文件。** in the review.
+7. **已选，但不可用** (the group of a chosen picture whose pack is gone) and its note **不可用：资料包未安装、已关闭，或当前版本读不了它。取消勾选即可从所选中移除。**
+8. **添加自备的图集** ("Add a set of your own pictures", the owner's words) and its lead, which says the pictures are for the page and not for a saved file: **这些图只显示在这个页面，不放进保存的文件。** 图集 for "glyph set" (a set of pictures for the twenty day signs); the day-sign choice above it already says 字形.
+
+##### Strings to check (English; Chinese as built, to be checked)
+
+| String (en) | zh-CN as built | Where | Concern |
+|---|---|---|---|
+| Pictures from imported packs | 来自已导入资料包的图 | `settings.dp.title` (the same words as `charts.dp.title`) | question 1 |
+| The importer is responsible for having the right to use and store it. | 导入者有责任确保自己有权使用并保存它。 | `diagrams.import.responsible` | question 2 |
+| I have read the credits and I take responsibility. | 我已读过署名，并承担责任。 | `settings.dp.review.ack` | question 2 |
+| Imported by an administrator, for every account on this server. | 由管理员导入，服务器上的每个账号都能看到。 | `settings.dp.visible` | question 5 |
+| Personal use only: the mirror leaves it out | 仅限个人使用：镜像不含它 | `settings.dp.personal` | question 6 |
+| What; Licence; Author; Source; Attribution; Use | 内容；许可；作者；来源；署名行；用途 | `settings.dp.review.*` | question 3 |
+| Art; Layout; Text; Shared; Personal use only | 图案；版式；文字；可共享；仅限个人使用 | `settings.dp.what.*`, `settings.dp.use.*` | question 3 |
+| second person; a forecast; a value judgement | 第二人称；预告；价值判断 | `settings.dp.p2.*` | question 4 |
+| Chosen, but not available | 已选，但不可用 | `settings.dp.missing` | question 7 |
+| Add a set of your own pictures | 添加自备的图集 | `settings.glyphUp.title` | question 8 |
+| The pictures are shown on this page only and are never put into a saved file. | 这些图只显示在这个页面，不放进保存的文件。 | `settings.glyphUp.lead` | question 8 |
+
+##### Added later the same day: the sentence for a zip with a diagram pack and other packs
+
+| String (en) | zh-CN as built | Where | Concern |
+|---|---|---|---|
+| This zip holds a diagram pack that cannot be reviewed here. A diagram pack is imported on its own, so that its credits can be read and acknowledged: choose a zip with only that pack in it. | 这个压缩包里有一个无法在这里审阅的图示资料包。图示资料包要单独导入，以便读过署名并确认：请选择只含这个资料包的压缩包。 | `settings.dp.review.alone` | Shown when the server asks for the acknowledgement of a diagram pack that the screen could not review (a zip with a deck and a diagram pack, or a review that failed). 压缩包 for "zip". |

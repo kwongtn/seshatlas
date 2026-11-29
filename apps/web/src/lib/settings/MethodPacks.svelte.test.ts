@@ -320,4 +320,28 @@ describe('MethodPacks: chart-data packs', () => {
       region.getByText('Chart styles are chosen in Settings, Charts, Appearance.'),
     ).toBeInTheDocument();
   });
+  it('lists diagram packs under their own heading, with no "Use this one" and no "In use" (their pictures are ticked in Settings > Charts)', async () => {
+    const diagram = (id: string, name: string): MethodSummary => ({
+      id,
+      name,
+      version: '1.0.0',
+      ref: `${id}@1.0.0`,
+      adapter: 'chart-diagram',
+      input_kind: 'chart',
+      source: 'import',
+      license_spdx: 'CC0-1.0',
+    });
+    await server([builtin, diagram('diagram-a', 'Numerals A'), diagram('diagram-b', 'Numerals B')]);
+    render(MethodPacks);
+    const region = within(await screen.findByRole('region', { name: 'Method packs' }));
+    expect(
+      region.getByRole('heading', { level: 3, name: 'Pictures from imported packs' }),
+    ).toBeInTheDocument();
+    expect(region.getByRole('heading', { level: 4, name: 'Numerals B' })).toBeInTheDocument();
+    expect(region.queryByRole('button', { name: /Use this one: Numerals/ })).toBeNull();
+    expect(region.getAllByText('In use for new readings')).toHaveLength(1); // the I Ching only
+    expect(
+      region.getByText(/Diagram pack pictures are ticked in Settings, Charts/),
+    ).toBeInTheDocument();
+  });
 });

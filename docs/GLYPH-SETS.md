@@ -45,8 +45,8 @@ glyphs:                         # exactly the 20 glyph keys of the pack's day-si
 ## Installing a set by upload
 
 An administrator installs, reviews and deletes sets through three routes, so nobody has to copy a folder into the data
-directory (the contract is `packages/core/src/api/routes-glyphs.ts`; the web screen for them is not built yet, so today a
-person uses the API, for example `curl` with the CSRF header). All three are `access: 'admin'`: a member gets 403
+directory (the contract is `packages/core/src/api/routes-glyphs.ts`; the web screen for them is in Settings > Charts >
+Mesoamerican > "Add a set of your own pictures", for an administrator only; the routes can also be called directly, for example `curl` with the CSRF header). All three are `access: 'admin'`: a member gets 403
 `ADMIN_ONLY`, a caller with no session 401. Sets stay instance-wide: once installed, every account lists and sees them.
 
 | Route | What it does |
@@ -108,7 +108,7 @@ passes is stored byte for byte. Address strings such as `xmlns="http://..."` are
 
 ### Still by hand
 
-- **The web screen**: there is none yet; the routes are the interface.
+- **The web screen**: Settings > Charts > Mesoamerican > "Add a set of your own pictures" (administrators only: review, install with the acknowledgement, replace after a confirm, delete). The routes stay the interface for scripts.
 - **The mayankin plugin** writes into the data folder itself, as before (and its `README.txt` stops it being uploaded as it is).
 - **The folder copy** still works, and is the only way to put a file in a set that the upload refuses (for example a credits file).
 - A replaced set keeps its picture addresses, and a picture is cached for up to an hour (`max-age=3600`): after a replace a

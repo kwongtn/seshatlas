@@ -12,6 +12,7 @@
   import { loadMethodData, loadMethods } from '../methods/api.js';
   import ChartStyles from './ChartStyles.svelte';
   import ChartsForm from './ChartsForm.svelte';
+  import DiagramPicker from './DiagramPicker.svelte';
   import SettingsSection from './SettingsSection.svelte';
 
   const load = resource(async (signal) => {
@@ -40,6 +41,7 @@
 {#if load.data}
   <ChartsForm {...load.data} />
   <ChartStyles methods={load.data.methods} />
+  <DiagramPicker />
 {:else}
   <SettingsSection id="charts" title={t('charts.set.title')} lead={t('charts.set.lead')}>
     {#if load.error}

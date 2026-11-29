@@ -44,7 +44,12 @@
         // The heading is the built-in's name ("I Ching"); `inUse` is what new readings use.
         return {
           adapter,
-          title: adapter === 'chart-style' ? t('charts.style.title') : (builtin?.name ?? adapter),
+          title:
+            adapter === 'chart-style'
+              ? t('charts.style.title')
+              : adapter === 'chart-diagram'
+                ? t('settings.dp.title')
+                : (builtin?.name ?? adapter),
           items: sorted,
           inUse: sorted.find((m) => m.active) ?? builtin,
         };
@@ -52,6 +57,8 @@
   });
 
   const CHART_ADAPTERS = ['ziwei', 'bazi', 'western-astrology'];
+  // Not an active method of an adapter: a style is chosen for each family and a diagram pack's pictures are ticked one by one (Settings > Charts), so no "Use this one".
+  const CHOSEN_ELSEWHERE = ['chart-style', 'chart-diagram'];
   const rowId = (m: MethodSummary) => `method-pack-${m.id}`;
 
   async function choose(adapter: string, m: MethodSummary) {
@@ -85,7 +92,7 @@
                 <code>{m.version}</code>
                 <span class="badges">
                   <Badge>{t(`settings.packs.source.${m.source}`)}</Badge>
-                  {#if inUse && g.adapter !== 'chart-style'}<Badge tone="success" icon="check">{t('settings.packs.methods.active')}</Badge>{/if}
+                  {#if inUse && !CHOSEN_ELSEWHERE.includes(g.adapter)}<Badge tone="success" icon="check">{t('settings.packs.methods.active')}</Badge>{/if}
                 </span>
               </div>
               {#if m.license_spdx || m.locales?.length || m.schools?.length || m.presets?.length}
@@ -96,7 +103,7 @@
                   {#if m.presets?.length}<span>{t('settings.packs.methods.presets', { list: m.presets.map((x) => x.name).join(', ') })}</span>{/if}
                 </p>
               {/if}
-              {#if !inUse && g.adapter !== 'chart-style'}
+              {#if !inUse && !CHOSEN_ELSEWHERE.includes(g.adapter)}
                 <Button
                   size="sm"
                   loading={choosing === m.id}
@@ -113,6 +120,7 @@
     {/each}
     {#if groups.some((g) => CHART_ADAPTERS.includes(g.adapter))}<p class="note">{t('settings.packs.methods.chartNote')}</p>{/if}
     {#if groups.some((g) => g.adapter === 'chart-style')}<p class="note">{t('charts.style.packsNote')}</p>{/if}
+    {#if groups.some((g) => g.adapter === 'chart-diagram')}<p class="note">{t('settings.dp.chosenNote')}</p>{/if}
   </SettingsSection>
 {/if}
 

@@ -45,6 +45,7 @@
     { id: 'context', label: t('settings.context.title') },
     { id: 'charts', label: t('charts.set.title') },
     { id: 'chart-appearance', label: t('charts.style.title') },
+    { id: 'chart-diagrams', label: t('settings.dp.title') },
     { id: 'filters', label: t('settings.filters.title') },
     { id: 'packs', label: t('settings.packs.title') },
     { id: 'compute', label: t('rectify.compute.title') },
