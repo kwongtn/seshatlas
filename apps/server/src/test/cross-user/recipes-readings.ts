@@ -345,6 +345,28 @@ export const area: Area = {
       attack: () => ({ params: { set: 'mine', key: 'tzolkin-imix' } }),
       note: 'shared: one picture of an instance-wide glyph set; the seeded data directory holds none, so every account gets the same plain 404',
     },
+    // CP-3 T1: the upload, its validate-only twin and the delete are instance routes: a member is refused before anything is read
+    'POST /api/glyph-sets/validate': {
+      expect: 'refused:403',
+      code: 'ADMIN_ONLY',
+      control: 'none',
+      attack: () => ({ form: photoForm }),
+      note: 'admin: reviewing a glyph set zip; a member is refused (403 ADMIN_ONLY) before the body is read, and no per-user data is reached',
+    },
+    'POST /api/glyph-sets': {
+      expect: 'refused:403',
+      code: 'ADMIN_ONLY',
+      control: 'none',
+      attack: () => ({ form: photoForm }),
+      note: 'admin: installing a glyph set; a member is refused (403 ADMIN_ONLY) before the body is read, and no per-user data is reached',
+    },
+    'DELETE /api/glyph-sets/:id': {
+      expect: 'refused:403',
+      code: 'ADMIN_ONLY',
+      control: 'none',
+      attack: () => ({ params: { id: 'mine' } }),
+      note: 'admin: deleting a glyph set; a member is refused (403 ADMIN_ONLY) before the params are read, and no per-user data is reached',
+    },
   },
   holes: {},
 };

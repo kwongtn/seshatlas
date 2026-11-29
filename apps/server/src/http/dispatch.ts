@@ -4,6 +4,7 @@ import {
   AppError,
   accessOf,
   allowedMethods,
+  GLYPH_ZIP_LIMITS,
   isAppError,
   LIMITS,
   matchRoute,
@@ -25,6 +26,9 @@ import { applySecurityHeaders, checkCsrf } from './security.js';
 const MULTIPART_LIMIT: Partial<Record<RouteKey, number>> = {
   'POST /api/readings/:id/attachments': LIMITS.attachment_bytes + 64 * 1024,
   'POST /api/packs/import': LIMITS.pack_zip_bytes + 64 * 1024,
+  // CP-3 T1: a glyph set's zip (both upload routes take the same files), plus the flags
+  'POST /api/glyph-sets': GLYPH_ZIP_LIMITS.zip_bytes + 64 * 1024,
+  'POST /api/glyph-sets/validate': GLYPH_ZIP_LIMITS.zip_bytes + 64 * 1024,
   // ET.2: the transfer zip is at most 64 MiB (TRANSFER_LIMITS.upload_bytes), plus the options and the flag
   'POST /api/entity-transfer/import': TRANSFER_LIMITS.upload_bytes + 256 * 1024,
 };

@@ -16,7 +16,9 @@ A folder named by its id, with a manifest `set.yaml` and the image files the man
   PD-self; no attribution is required, one is shown anyway). Its folder holds an `ATTRIBUTION.md`. It is the default.
 - **A person's own sets**, folders under `<data dir>/glyph-sets/<set-id>/`. The data directory is the server's
   `SESHATLAS_DATA_DIR` (`.data` in development, `/data` in the Docker image), so a local set is outside the repository and
-  outside the image. Sets belong to the instance, not to a user, like the data directory itself.
+  outside the image. Sets belong to the instance, not to a user, like the data directory itself. An administrator can put a
+  set there by uploading its zip ("Installing a set by upload" below) or by copying the folder by hand; both end in the same
+  folder and pass the same checks.
 
 ## The manifest
 
@@ -39,6 +41,79 @@ glyphs:                         # exactly the 20 glyph keys of the pack's day-si
 - Files are `.svg`, `.png` or `.webp`, at most 256 KiB each; file names match `^[a-z0-9][a-z0-9._-]{0,63}$`; no
   subfolders, no symlinks. At most 40 files in a set and 40 sets listed.
 - The manifest lists every file that is served. Nothing else in the folder is ever served.
+
+## Installing a set by upload
+
+An administrator installs, reviews and deletes sets through three routes, so nobody has to copy a folder into the data
+directory (the contract is `packages/core/src/api/routes-glyphs.ts`; the web screen for them is not built yet, so today a
+person uses the API, for example `curl` with the CSRF header). All three are `access: 'admin'`: a member gets 403
+`ADMIN_ONLY`, a caller with no session 401. Sets stay instance-wide: once installed, every account lists and sees them.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/glyph-sets/validate` | Multipart, field `file` (the zip). Validate only: **writes nothing**. Answers 200 with the review. |
+| `POST /api/glyph-sets` | Multipart: `file`, `ack=true`, and optionally `replace=true`. Installs the set; 201 `{ id, replaced }`. |
+| `DELETE /api/glyph-sets/:id` | Deletes the set's folder; 200 `{ id, deleted: true }`. |
+
+**The review** (`GlyphReview`): `ok`, the manifest's `id`, `name`, `licence`, `attribution` and `source` (null while the
+manifest does not parse), `files` and `bytes` (what the zip holds, uncompressed), `findings` and `needs_ack: true`. A refused
+zip is still a 200: the findings say why. A finding is `{ code, file, detail }`: a code from a fixed list
+(`GLYPH_FINDING_CODES`), a fixed sentence, and the file name only when it is a plain name (`file` is null for a hostile
+one). **No finding ever holds what a file says.** The credits are shown so that the importer can read them before agreeing.
+
+**The acknowledgement.** Installing needs `ack=true`, the importer's agreement to this sentence: *"the importer is
+responsible for having the right to use and store it"* (`GLYPH_ACK_SENTENCE`). Without it the install answers 422
+`VALIDATION_FAILED` (pointer `/body/ack`) and reads no zip. The install does not trust that the validate route ran: it reads
+and checks the zip again, the same way. A set that has findings answers 422 `VALIDATION_FAILED` with the findings as `errors`.
+
+**The id.** An id that is already installed answers 422 `GLYPH_SET_EXISTS` (pointer `/body/replace`) unless `replace=true`.
+The id of the built-in set is refused (`ID_RESERVED`) and the built-in set cannot be deleted (422 `GLYPH_SET_BUILTIN`).
+Deleting a set that people chose leaves their setting as it is; the page shows no pictures until they choose another.
+
+**The audit event** (`GET /api/audit-events` of the administrator who did it): action `glyph_set.install`,
+`glyph_set.replace` or `glyph_set.delete`, target type `glyph_set`, target id the set id. For an install or a replace the
+details are exactly `{ set_id, licence, sha256, acknowledged: true }`, the sha256 being the hash of the uploaded zip.
+A delete holds `{ set_id }`. The row is written in the same transaction as the swap, so there is no install without its row.
+
+**How it is written.** The files go into a staging folder (`<data dir>/glyph-sets/.incoming-<id>/`, never listed) with the
+server's `writeAtomic`, then one synchronous rename puts the folder in place (a replace moves the old folder aside first and
+puts it back if the rename fails). Only `set.yaml` and the pictures the manifest lists are written.
+
+### What a zip may hold
+
+A flat zip made from the files themselves (select the files and compress them, not their folder).
+
+- **Names:** every entry matches `^[a-z0-9][a-z0-9._-]{0,63}$` and has no `..`. So no folder entry, no slash, no backslash,
+  no drive letter, no leading dot, no capital letters. This also refuses the `ATTRIBUTION.md` and `__MACOSX/` entries that a
+  zipped folder usually carries: remove them. (A deliberately strict reading; the owner may relax it.)
+- **Kinds:** `set.yaml`, `.svg`, `.png`, `.webp`, nothing else. A file the manifest does not list is refused, and so is a
+  listed file that is missing.
+- **No symbolic links**, no duplicate names, no encryption, no Zip64, no multi-part archive, no overlapping entries, CRC-32
+  checked (the pack reader's checks, `readZipEntries`).
+- **Limits** (`GLYPH_LIMITS` and `GLYPH_ZIP_LIMITS`): the upload and the files together at most 6 MiB, 40 files, a picture at
+  most 256 KiB, `set.yaml` at most 16 KiB; a file of 64 KiB or more, and the files together above 256 KiB, may not expand
+  more than 100 times (a zip bomb guard, decided from the declared sizes before anything is inflated).
+- **Each file** is checked as the folder route checks it (`glyphFileFindings`): its bytes must be what its name says (PNG,
+  WebP or SVG by the first bytes), and an SVG must pass the reject-list below.
+- The manifest is parsed with the safe YAML and must hold exactly the twenty keys, as for a hand-copied set.
+
+### The SVG check is a reject-list, not a sanitiser
+
+A picture is only ever shown through `<img>` under `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`
+and `X-Content-Type-Options: nosniff` (the file route sends both, and the type from the magic bytes). The upload refuses an
+SVG that holds a script, `foreignObject`, an `on...=` attribute, an `href` or `xlink:href` (or a `url()`) that is not a
+`#fragment`, an entity or DOCTYPE, an `@import`, `javascript:`, animation elements or a processing instruction (the list in
+"Safety rules"). It **never rewrites, strips or parses** a file into shapes: a file that fails is refused whole, a file that
+passes is stored byte for byte. Address strings such as `xmlns="http://..."` are not links and are allowed (real art has them).
+
+### Still by hand
+
+- **The web screen**: there is none yet; the routes are the interface.
+- **The mayankin plugin** writes into the data folder itself, as before (and its `README.txt` stops it being uploaded as it is).
+- **The folder copy** still works, and is the only way to put a file in a set that the upload refuses (for example a credits file).
+- A replaced set keeps its picture addresses, and a picture is cached for up to an hour (`max-age=3600`): after a replace a
+  page may show the old pictures until the cache expires or the page is reloaded without cache.
+- Sets are not backed up or mirrored (unchanged): after an upload the zip is the backup.
 
 ## Choosing a set
 

@@ -252,13 +252,38 @@ export function checkSvg(svg: string): string[] {
   return out;
 }
 
-/** What is wrong with one file of a set: its size, whether its bytes are what its name says, and (an SVG) `checkSvg`. */
-export function glyphFileProblems(fileName: string, bytes: Uint8Array): string[] {
-  if (bytes.length === 0) return ['the file is empty.'];
-  if (bytes.length > GLYPH_LIMITS.file_bytes) return ['the file is larger than 256 KiB.'];
+export type GlyphFileFindingCode =
+  | 'FILE_EMPTY'
+  | 'FILE_TOO_LARGE'
+  | 'FILE_NOT_IMAGE'
+  | 'FILE_TYPE_MISMATCH'
+  | 'SVG_UNSAFE';
+
+/**
+ * What is wrong with one file of a set, with a code per kind: its size, whether its bytes are what its name says, and (an SVG)
+ * `checkSvg`. The sentences are fixed: they never carry what the file holds. This is a reject-list for a picture shown through
+ * `<img>` under a locked CSP, not a sanitiser: nothing is rewritten and no SVG is parsed into shapes.
+ */
+export function glyphFileFindings(
+  fileName: string,
+  bytes: Uint8Array,
+): { code: GlyphFileFindingCode; detail: string }[] {
+  if (bytes.length === 0) return [{ code: 'FILE_EMPTY', detail: 'the file is empty.' }];
+  if (bytes.length > GLYPH_LIMITS.file_bytes)
+    return [{ code: 'FILE_TOO_LARGE', detail: 'the file is larger than 256 KiB.' }];
   const want = glyphTypeOfName(fileName);
   const got = sniffGlyphImage(bytes);
-  if (got === null) return ['the file is not a PNG, a WebP or an SVG image.'];
-  if (got !== want) return ['the file is not the kind of image its name says.'];
-  return got === 'svg' ? checkSvg(utf8(bytes) ?? '') : [];
+  if (got === null)
+    return [{ code: 'FILE_NOT_IMAGE', detail: 'the file is not a PNG, a WebP or an SVG image.' }];
+  if (got !== want)
+    return [
+      { code: 'FILE_TYPE_MISMATCH', detail: 'the file is not the kind of image its name says.' },
+    ];
+  return got === 'svg'
+    ? checkSvg(utf8(bytes) ?? '').map((detail) => ({ code: 'SVG_UNSAFE' as const, detail }))
+    : [];
 }
+
+/** What is wrong with one file of a set (the sentences of `glyphFileFindings`); empty when it is fine. */
+export const glyphFileProblems = (fileName: string, bytes: Uint8Array): string[] =>
+  glyphFileFindings(fileName, bytes).map((f) => f.detail);
