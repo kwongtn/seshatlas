@@ -278,10 +278,8 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
         '/body/chart',
       );
     }
-    // Fail closed: a picture made without the place carries nothing of it, whatever the builder did. The calendar and cycle diagrams are
-    // the exception: they read no place at all, and the Feng Shui plate has a layer called `angles` (an existing layer name, no new one
-    // may be made) that holds the facing and sitting marks of a typed property, a compass reading and not an Ascendant.
-    if (!placeOk && familyOf(body.chart) !== 'cycles' && sceneCarriesPlace(scene)) {
+    // Fail closed: a picture made without the place carries nothing of it, whatever the builder did, in every family.
+    if (!placeOk && sceneCarriesPlace(scene)) {
       app.log.error({ route: 'charts.export' }, 'a place-free picture carried the birth place');
       throw new AppError('INTERNAL');
     }

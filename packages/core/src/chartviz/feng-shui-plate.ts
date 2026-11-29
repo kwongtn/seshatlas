@@ -180,7 +180,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
   const gridNodes: SceneNode[] = [];
   const signNodes: SceneNode[] = [];
   const starNodes: SceneNode[] = [];
-  const angleNodes: SceneNode[] = [];
+  const facingNodes: SceneNode[] = [];
   const markNodes: SceneNode[] = [];
 
   // The marks that stand in a cell, bottom up: each word on a line of its own (`stack` counts them per cell).
@@ -345,7 +345,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
           }),
         );
       }
-      angleNodes.push(
+      facingNodes.push(
         group(key, children, {
           role: 'mark',
           label: word,
@@ -446,7 +446,7 @@ function build(input: FengShuiPlateInput, options: FengShuiPlateOptions): Scene 
     { name: 'grid', nodes: gridNodes },
     { name: 'signs', nodes: signNodes },
     { name: 'stars', nodes: starNodes },
-    { name: 'angles', nodes: angleNodes },
+    { name: 'degrees', nodes: facingNodes },
     { name: 'palaces', nodes: markNodes },
   ];
   applyLinks(layers, rel);

@@ -281,7 +281,13 @@ describe('the natal plate: nine cells, the base star in the centre, the mountain
     expect(nine(s, 'base')).toEqual([8, 4, 6, 7, 9, 2, 3, 5, 1]);
     expect(nine(s, 'mountain')).toEqual([6, 1, 8, 7, 5, 3, 2, 9, 4]);
     expect(nine(s, 'water')).toEqual([3, 8, 1, 2, 4, 6, 7, 9, 5]);
-    expect(s.layers.map((l) => l.name)).toEqual(['background', 'grid', 'signs', 'stars', 'angles']);
+    expect(s.layers.map((l) => l.name)).toEqual([
+      'background',
+      'grid',
+      'signs',
+      'stars',
+      'degrees',
+    ]);
   });
 
   it('puts the corners where the caption says: mountain at the upper left, water at the upper right, base in the centre, every text inside its cell and none over another', () => {

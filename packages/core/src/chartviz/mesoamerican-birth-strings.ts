@@ -118,7 +118,7 @@ export const MESOAMERICAN_BIRTH_STRINGS_ZH_CN: MesoamericanBirthStrings = {
   alignment: '对位 {id}',
   correlation: '对应常数',
   dayCount: '日数',
-  dreamLabel: 'Dreamspell 计数（现代，1990 年），不是传统历法',
+  dreamLabel: 'Dreamspell 计数（现代，1990 年），不是传统计数',
   centre: '中心',
   top: '上',
   left: '左',

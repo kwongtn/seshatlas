@@ -428,7 +428,7 @@ describe('light, dark and Chinese', () => {
       }),
     ).toBeInTheDocument();
     expect(drawn()).toContain('第 160 位，共 260 位');
-    expect(drawn()).toContain('Dreamspell 计数（现代，1990 年），不是传统历法');
+    expect(drawn()).toContain('Dreamspell 计数（现代，1990 年），不是传统计数');
     expect(panel().querySelector('.mm')?.textContent).not.toContain('会');
     await waitFor(async () => expect(await axeViolations()).toEqual([]));
   });

@@ -6,8 +6,8 @@
 //    Every payload of these providers is birth data (SPEC 12.9 and 12.14, Egress: a Long Count gives back the exact date, the Kua
 //    year and the flying stars of a typed property are derived from the birth and the facing), so there is no way round it.
 //  - NO PLACE GATE: the three read no birth place. `keep_locations` changes nothing in the picture, a person with no place is drawn,
-//    the backstop `sceneCarriesPlace` is not widened for them (and the route does not apply it to the cycles family: the plate's
-//    `angles` layer holds the facing and sitting marks of a property, not an Ascendant). Only the header `full`
+//    the backstop `sceneCarriesPlace` is not widened for them, and the route applies it to this family like any other (the plate's
+//    facing and sitting marks are on the layer `degrees`, compass degrees and not a place). Only the header `full`
 //    writes the place NAME, and it is refused where the place may not leave, as for every picture.
 //  - the system is off: 422 CHART_SYSTEM_OFF before anything is computed.
 //  - a chart that has no picture to draw (no facing for the plate, no gender for the compass): 422 CHART_NOT_COMPUTABLE.
@@ -25,6 +25,7 @@ import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { auditEvents, exportRecords, settings } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
+import * as exportScene from './charts-export-scene.js';
 import { buildExportScene, sceneCarriesPlace } from './charts-export-scene.js';
 
 let s: TestServer;
@@ -617,7 +618,7 @@ describe('no place gate: the three read no birth place, so the place settings ch
     }
   });
 
-  describe('the fail-closed backstop `sceneCarriesPlace` is not widened for them', () => {
+  describe('the fail-closed backstop `sceneCarriesPlace` is not widened for them and is not switched off for them', () => {
     let meso: MesoamericanPayload;
     let feng: FengShuiPayload;
     beforeAll(async () => {
@@ -645,27 +646,58 @@ describe('no place gate: the three read no birth place, so the place settings ch
         }
     });
 
-    it('the plate has no key that is the place; its layer called `angles` holds the facing and sitting marks of the property, which is why the route does not apply the backstop to the cycles family', async () => {
+    it('the plate has no key and no layer that is the place (its facing and sitting marks are on the layer `degrees`), at any density, plate and orientation', () => {
       for (const options of [{}, { plate: 'annual' }, { orientation: 'north_up' }] as Over[])
         for (const density of DENSITIES) {
           const built = scene('fengshui-plate', { density, ...options });
           expect(built, `${density}`).not.toBeNull();
-          const withoutAngles = {
-            ...(built as NonNullable<typeof built>),
-            layers: (built as NonNullable<typeof built>).layers.filter((l) => l.name !== 'angles'),
-          };
-          expect(
-            sceneCarriesPlace(withoutAngles as never),
-            `${density} ${JSON.stringify(options)}`,
-          ).toBe(false);
+          const names = (built as NonNullable<typeof built>).layers.map((l) => l.name);
+          expect(names, `${density}`).not.toContain('angles');
+          expect(names, `${density}`).not.toContain('houses');
+          expect(sceneCarriesPlace(built as never), `${density} ${JSON.stringify(options)}`).toBe(
+            false,
+          );
         }
-      // The layer is real (the facing and sitting marks): the generic check would call it a place...
-      expect(sceneCarriesPlace(scene('fengshui-plate') as never)).toBe(true);
-      // ... and the route does not refuse the picture for it, where the place may not leave (not a 500).
+      // The marks are really there, on the layer `degrees`.
+      expect(
+        scene('fengshui-plate')?.layers.find((l) => l.name === 'degrees')?.nodes.length,
+      ).toBeGreaterThan(0);
+    });
+
+    it('the route applies the backstop to the cycles family: a picture of any of the three that carries a place layer or key is refused with INTERNAL, nothing is served or written, where the place may not leave', async () => {
+      const real = exportScene.buildExportScene;
+      const leak = (extra: (scene: NonNullable<ReturnType<typeof real>>) => object) =>
+        vi.spyOn(exportScene, 'buildExportScene').mockImplementation((...a) => {
+          const built = real(...a);
+          return built && ({ ...built, ...extra(built) } as typeof built);
+        });
+      const layer = (name: string, key: string) => (built: { layers: readonly object[] }) => ({
+        layers: [...built.layers, { name, nodes: [{ type: 'g', key, children: [] }] }],
+      });
       await configure(OPEN_NO_PLACE);
-      const res = await send('fengshui-plate', { preview: true });
-      expect(res.status).toBe(200);
-      expect(faceTexts(await res.text()).some((t) => /Facing|Sitting/i.test(t))).toBe(true);
+      for (const kind of KINDS)
+        for (const [name, key] of [
+          ['angles', 'cycles.harmless'],
+          ['houses', 'cycles.harmless'],
+          ['stars', 'western.houses.1'],
+          ['stars', 'cycles.mark.asc'],
+        ] as const) {
+          leak(layer(name, key));
+          const r0 = records().length;
+          const res = await send(kind);
+          expect(res.status, `${kind} ${name} ${key}`).toBe(500);
+          expect(((await res.json()) as { code: string }).code).toBe('INTERNAL');
+          expect(records(), `${kind} ${name} ${key}`).toHaveLength(r0);
+          vi.restoreAllMocks();
+        }
+      // The honest pictures pass it where the place may not leave, with no exemption.
+      for (const kind of KINDS)
+        expect((await send(kind, { preview: true })).status, kind).toBe(200);
+      expect(
+        faceTexts(await (await send('fengshui-plate', { preview: true })).text()).some((t) =>
+          /Facing|Sitting/i.test(t),
+        ),
+      ).toBe(true);
     });
   });
 });
