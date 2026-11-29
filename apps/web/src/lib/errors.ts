@@ -1,5 +1,5 @@
 // Turning AppError (problem+json) into the user's language, and field findings into per-field text.
-import { isAppError } from '@seshatlas/core';
+import { diagramPackReason, isAppError } from '@seshatlas/core';
 import { type MessageKey, t } from './i18n/index.svelte.js';
 
 const KNOWN = new Set<string>([
@@ -62,6 +62,9 @@ const KNOWN = new Set<string>([
   'METHOD_NOT_ALLOWED',
   'BAD_REQUEST',
   'SETUP_REQUIRED',
+  // Diagram packs (CP phase 3, ADR-0134).
+  'DIAGRAM_PACK_UNKNOWN',
+  'DIAGRAM_ACK_REQUIRED',
 ]);
 
 export function errorCode(e: unknown): string | undefined {
@@ -70,7 +73,11 @@ export function errorCode(e: unknown): string | undefined {
 
 /** A sentence for the person, never a stack trace. */
 export function errorMessage(e: unknown): string {
-  if (isAppError(e) && KNOWN.has(e.code)) return t(`error.${e.code}` as MessageKey);
+  if (isAppError(e) && KNOWN.has(e.code)) {
+    // A picture a pack cannot draw says why, in one sentence for each of the four reasons.
+    const why = diagramPackReason(e);
+    return t(`error.${e.code}${why ? `.${why}` : ''}` as MessageKey);
+  }
   return t('error.generic');
 }
 

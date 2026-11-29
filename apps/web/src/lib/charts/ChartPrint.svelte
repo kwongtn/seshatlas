@@ -5,7 +5,7 @@
   // Charts section: not an export, so nothing is recorded and no gate applies. The browser, not the app, makes the PDF.
   // No navigation or other chrome (the root layout leaves the shell out for this page); the bar with Print and Back is hidden
   // on paper.
-  import { TONE_PALETTE, TONE_VAR, TONES } from '@seshatlas/core/chartviz';
+  import { isPackKind, TONE_PALETTE, TONE_VAR, TONES } from '@seshatlas/core/chartviz';
   import { resolve } from '$app/paths';
   import { call } from '../api/client.svelte.js';
   import { resource } from '../api/resource.svelte.js';
@@ -19,12 +19,15 @@
   import ChartView from './ChartView.svelte';
   import { provideChartLangFromSettings } from './chart-lang.js';
   import { CHART_TAB } from './copy.js';
+  import DiagramPackFigure from './DiagramPackFigure.svelte';
+  import { diagramPacks } from './diagram-packs.svelte.js';
   import { chartFixes } from './fixes.js';
   import { lastChart, preferredChart, syncLastChart } from './last-chart.svelte.js';
   import { westernPayload } from './payload.js';
   import {
     PRINT_KIND,
     type PrintKind,
+    packPrintOptions,
     validAsOf,
     validLayout,
     validOrientation,
@@ -39,6 +42,8 @@
     layout = null,
     orientation = null,
     plate = null,
+    density = null,
+    opts = [],
   }: {
     id: string;
     kind: string | null;
@@ -46,6 +51,9 @@
     layout?: string | null;
     orientation?: string | null;
     plate?: string | null;
+    /** A diagram pack's picture (`kind=pack:<id>/<name>`): the detail and the option words (`opt=name:word`) of the address. */
+    density?: string | null;
+    opts?: readonly string[];
   } = $props();
 
   void settings.load().catch(() => {});
@@ -85,10 +93,15 @@
   const states = $derived(detail.data?.chart_states ?? []);
   const trashed = $derived(!!entity?.deleted_at);
   syncLastChart();
+  // A diagram pack's picture stands under the provider its pack draws; a pack that is not there has none (the figure says so).
+  const packKind = $derived(kind && isPackKind(kind) ? kind : null);
+  const packFound = $derived(packKind ? diagramPacks.kindOf(packKind) : undefined);
   const provider = $derived(
-    kind && Object.hasOwn(PRINT_KIND, kind)
-      ? PRINT_KIND[kind as PrintKind]
-      : preferredChart(states, lastChart.provider),
+    packKind
+      ? packFound?.summary.provider
+      : kind && Object.hasOwn(PRINT_KIND, kind)
+        ? PRINT_KIND[kind as PrintKind]
+        : preferredChart(states, lastChart.provider),
   );
   const st = $derived(states.find((s) => s.provider_id === provider));
   const ready = $derived(!!entity && !trashed && st?.status === 'ok');
@@ -143,13 +156,15 @@
     <header class="head">
       <h1>{entity.name}</h1>
       <dl>
-        <div><dt>{t('charts.tabs')}</dt><dd>{tabName}</dd></div>
+        {#if tabName}<div><dt>{t('charts.tabs')}</dt><dd>{tabName}</dd></div>{/if}
         {#if charts.data}<div><dt>{t('charts.asOf')}</dt><dd>{charts.data.as_of}</dd></div>{/if}
       </dl>
     </header>
 
     {#if trashed}
       <p>{t('charts.trashed')}</p>
+    {:else if packKind && !packFound}
+      <DiagramPackFigure kind={packKind} payload={null} providerVersion={null} asOf={asOfDate ?? ''} print />
     {:else if !st || st.status !== 'ok'}
       <div class="why" role="note">
         <p><strong>{t('charts.notShown')}</strong></p>
@@ -162,6 +177,15 @@
       <ErrorState compact error={charts.error} onretry={charts.retry} title={t('charts.failed')} />
     {:else if !chart?.payload || !provider}
       <div aria-busy="true"><Skeleton lines={5} /><span class="visually-hidden" role="status">{t('charts.working')}</span></div>
+    {:else if packKind}
+      <DiagramPackFigure
+        kind={packKind}
+        payload={chart.payload}
+        providerVersion={chart.provider_version}
+        asOf={charts.data?.as_of ?? ''}
+        print
+        initial={{ density, options: packPrintOptions(opts) }}
+      />
     {:else}
       <ChartView
         id={provider}

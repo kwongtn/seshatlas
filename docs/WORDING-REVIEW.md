@@ -2687,3 +2687,42 @@ These strings are drawn in the pictures and written in the saved files, so the s
 - `packages/core/src/chartviz/feng-shui-strings.ts` (zh-CN table): the four titles (风水八宅方位图, 风水飞星盘, 风水流年星盘, 风水流月星盘), the five descriptions, 南在上 and 北在上, 左上为山盘星，右上为水盘星，中央为基盘星。, 每格一颗该盘的星。, the nine compass words (北, 东北, 东, 东南, 南, 西南, 西, 西北, 中), 命卦, 所读年份, 年份起算, 原始数, 基盘, 山, 水, 星, 向, 坐, 运, 顺飞, 逆飞, 山盘, 水盘, 流年盘，年份, 流月盘，第几月, 年份, 支, 太岁, 五黄, and the two typed states (此盘不含流年盘。, 此盘不含流月盘。). The header lines (the picture's name, the approximate-time sentence 出生时间为大约值：所读年份可能有误。, the option words 朝向 and 星盘) are in the same file.
 
 The existing contradictions of the previous section still stand: 图腾 (the tab) against 印记 (the guide) for the seal, 调性 (the tab) against 音调 (the picture and the guide) for the tone, and 不是传统历法 against 不是传统计数 in the label of the second panel (the picture, the tab and the Markdown copy now say 计数). They are to be settled once for the screen, the guide and the file together.
+
+## CP-3 diagram packs: the Chinese strings of the pictures of imported packs on the chart page, for a native reader (plugin phase 3, web writer 1, 2026-11-30)
+
+Written by the web writer of plugin phase 3 (ADR-0134 item 5), in `apps/web/src/lib/i18n/zh-CN/charts.ts` (the `charts.dp.*` keys) and `zh-CN/common.ts` (the `error.DIAGRAM_*` keys); zh-TW is generated from them. Not read by a native speaker yet. The section says what a pack draws and who drew it, and nothing about what a chart means (P2). The pack's own words (its name, labels, credits) are shown as the pack gives them and are not translated here. The Chinese lint refuses 会 in these strings (the test is `charts/diagram-words.test.ts`).
+
+#### Questions for the reader
+
+1. **资料包** for "pack" (a diagram pack), against **扩展包** which the error sentences of the other packs use (`error.PACK_INVALID`: 扩展包未通过校验). The chart page and the guides already say 资料包 for the chart data packs; the import dialog (another writer) may say 扩展包. One word should be chosen for the screen.
+2. **图示资料包** for "diagram pack" in the error sentences, and plain **资料包** in the section on the page. Is 图示 the word a reader takes for "draws a picture from a template", or would 绘图资料包 read better?
+3. **来自已导入资料包的图** (the section's title, "Pictures from imported packs") and the lead sentence that says an administrator imported the pack and that the pack, not the app, draws the picture (由管理员导入、并在设置中选定的图示资料包绘制). The lead ends "这里也没有任何解读": that nothing here interprets the chart.
+4. **由资料包 {id} {version} 绘制，管理员导入。** (the label that the picture is the pack's, shown under every picture and on the printed page). 绘制 for "drawn".
+5. **图案 / 版式 / 文字** for the three things a credit can be about (`art`, `layout`, `text`), and **署名** for any other credit. 版式 is the arrangement of a drawing. The credit line reads "图案：许可 CC0-1.0，作者 …。用途：仅限个人 / 可共享。" 用途 is the pack's `use` (`personal` or `shared`); 可共享 says it may be copied out of the instance with the mirror, and is not a statement about the licence.
+6. **详细程度** and its three values **只有标记 / 标记和名称 / 全部细节** ("Marks only", "Marks and names", "Every detail"). 标记 is the word for a mark of a figure (a focusable thing in the picture), not a "label". The three tabs with their own pictures each have their own wording (数符, 简称); a pack's picture has no word of its own for what it draws, so the plainest one is used.
+7. **这个资料包已不可用。** ("This pack is not available any more.") and the three notes that go with it: **当前版本的应用读不了这个资料包，所以它什么也画不出。** (a newer grammar or a damaged file), **这个资料包是为另一版本的盘数据写的，所以它什么也画不出。** (the pack was written for another version of the chart's data) and **这个资料包画不出这张盘。**. 盘数据 is the data of the chart as the other tabs call it.
+8. **The Save dialog's lines:** 由导入的资料包绘制的图：资料包从这张盘的数据画出的一切都在文件里。; 图下有一行字，写明资料包及其署名，无法关闭： (followed by the credit line itself, which is ASCII); 这个资料包读取出生地点。出生地点不得离开时，图要么不含地点，要么在资料包没有对应画法时被拒绝。 The last one says what happens to a pack that reads the birth place when the place may not leave.
+9. **The refusals of the save route:** 资料包的文字或署名行里有一个字无法画成图形。可编辑文字能保留每个字。; 这个资料包读取出生地点，而出生地点没有记录，或按隐私设置不得离开，资料包又没有不含地点的画法。; 这个资料包所绘的排盘系统在设置里已关闭。
+10. **The error sentences** (`error.DIAGRAM_PACK_UNKNOWN` and its four reasons, `error.DIAGRAM_ACK_REQUIRED`): 这幅图的图示资料包不可用。; …已不再安装。 (not installed); …已关闭。 (switched off); …未通过当前版本的检查，无法绘制。 (it does not pass the checks of this version); …是为另一版本的盘数据写的。 (another version of the chart's data); 导入这个图示资料包前，请先确认你有权使用并保存它。 The last asks the importer to confirm the right to use and store the pack; the import dialog has the longer sentence ("the importer is responsible for having the right to use and store it") with another writer's string.
+
+#### Strings to check (English; Chinese as built, to be checked)
+
+| String (en) | zh-CN as built | Where | Concern |
+|---|---|---|---|
+| Pictures from imported packs | 来自已导入资料包的图 | `charts.dp.title` | question 3 |
+| Drawn by pack {id} {version}, imported by an administrator. | 由资料包 {id} {version} 绘制，管理员导入。 | `charts.dp.drawnBy` | question 4 |
+| Detail; Marks only; Marks and names; Every detail | 详细程度；只有标记；标记和名称；全部细节 | `charts.dp.detail*` | question 6 |
+| {what}: licence {licence}, by {author}. Use: {use}. | {what}：许可 {licence}，作者 {author}。用途：{use}。 | `charts.dp.credit` | question 5 |
+| Source: {source} (shown as text, not as a link). | 来源：{source}（仅作文字显示，不是链接）。 | `charts.dp.source` | |
+| This pack is not available any more. | 这个资料包已不可用。 | `charts.dp.gone` | question 7 |
+| This version of the app cannot read this pack, so it draws nothing. | 当前版本的应用读不了这个资料包，所以它什么也画不出。 | `charts.dp.invalid` | question 7 |
+| This pack was written for another version of this chart's data, so it draws nothing. | 这个资料包是为另一版本的盘数据写的，所以它什么也画不出。 | `charts.dp.incompatible` | question 7 |
+| This pack could not draw this chart. | 这个资料包画不出这张盘。 | `charts.dp.cannotDraw` | question 7 |
+| A picture drawn by an imported pack: whatever the pack draws from this chart's data is in the file. | 由导入的资料包绘制的图：资料包从这张盘的数据画出的一切都在文件里。 | `charts.dp.leaves` (Save dialog) | question 8 |
+| A line under the picture names the pack and its credits, and it cannot be switched off: | 图下有一行字，写明资料包及其署名，无法关闭： | `charts.dp.leaves.credit` (Save dialog) | question 8 |
+| This pack reads the birth place. When the place may not leave, the picture is drawn without it, or refused when the pack has no such drawing. | 这个资料包读取出生地点。出生地点不得离开时，图要么不含地点，要么在资料包没有对应画法时被拒绝。 | `charts.dp.leaves.place` (Save dialog) | question 8 |
+| A character in this pack's words or credit line cannot be drawn as shapes. Editable text keeps every character. | 资料包的文字或署名行里有一个字无法画成图形。可编辑文字能保留每个字。 | `charts.dp.err.glyph` | question 9 |
+| This pack reads the birth place, and no place is recorded or the place may not leave under the privacy settings, and the pack has no drawing without it. | 这个资料包读取出生地点，而出生地点没有记录，或按隐私设置不得离开，资料包又没有不含地点的画法。 | `charts.dp.err.place` | question 9 |
+| The chart system that this pack draws is switched off in Settings. | 这个资料包所绘的排盘系统在设置里已关闭。 | `charts.dp.err.off` | question 9 |
+| The diagram pack for this picture is not available. (and the four reasons) | 这幅图的图示资料包不可用。（以及四个原因） | `error.DIAGRAM_PACK_UNKNOWN*` | questions 1, 2, 10 |
+| Confirm that you have the right to use and store this diagram pack before importing it. | 导入这个图示资料包前，请先确认你有权使用并保存它。 | `error.DIAGRAM_ACK_REQUIRED` | question 10 |

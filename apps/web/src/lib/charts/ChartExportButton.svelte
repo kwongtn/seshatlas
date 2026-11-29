@@ -28,7 +28,9 @@
     HEADER_LABEL,
     type Header,
     KIND_LABEL,
+    type PackExport,
     PNG_SIZES,
+    packOptions,
     type Reason,
     readFileChoice,
     reasonOf,
@@ -55,6 +57,8 @@
     missing?: readonly ChartExportKind[];
     /** A file was saved and its record written: the page's "What has left the system" reads again. */
     onsaved?: (() => void) | undefined;
+    /** The picture of an imported diagram pack the dialog saves (CP phase 3); the built-in pictures of the tab are then not offered. */
+    pack?: PackExport | undefined;
   }
   let {
     entity,
@@ -66,6 +70,7 @@
     lagnaOk = false,
     missing = [],
     onsaved,
+    pack,
   }: Props = $props();
   const uid = $props.id();
   const picture = pictureState();
@@ -86,17 +91,20 @@
   let background = $state(readFileChoice().background);
   let nonce = $state(0);
 
-  const kinds = $derived(EXPORT_KINDS[provider]);
+  // A pack's picture is the only one of its dialog: the tab's own pictures are not offered beside it (and a tab with none is fine).
+  const kinds = $derived(pack ? [] : EXPORT_KINDS[provider]);
   const gates = $derived(exportGates(consent, settings.current));
   // The North Indian chart is drawn from the Ascendant, which needs the birth place, and the place must be allowed to leave (the South
   // chart needs neither): it is greyed out with the reason, and the dialog opens on the one that can be had.
   const northBlocked = $derived(!lagnaOk || !gates.place);
   const blocked = (k: ChartExportKind) =>
     (k === 'vedic-north' && northBlocked) || missing.includes(k);
-  const kind = $derived<ChartExportKind>(
-    kinds.includes(pick) && !blocked(pick)
-      ? pick
-      : (kinds.find((k) => !blocked(k)) ?? firstKind(provider)),
+  const kind = $derived<ChartExportBody['chart']>(
+    pack
+      ? pack.kind
+      : kinds.includes(pick) && !blocked(pick)
+        ? pick
+        : (kinds.find((k) => !blocked(k)) ?? firstKind(provider)),
   );
   // Everything sent is a bounded choice; the options are what the picture on the page shows now.
   const body = $derived<ChartExportBody>({
@@ -106,7 +114,7 @@
     header,
     as_of: asOf,
     language,
-    options: exportOptions(kind, picture),
+    options: pack ? packOptions(pack) : exportOptions(kind, picture),
   });
   // The preview is asked for again only when this really changes.
   const requestKey = $derived(open ? JSON.stringify([body, nonce]) : '');
@@ -354,7 +362,7 @@
   const fullBlocked = $derived(!gates.place);
   const alt = $derived(
     t('charts.export.previewAlt', {
-      kind: t(KIND_LABEL[kind]),
+      kind: pack ? pack.label : t(KIND_LABEL[kind as ChartExportKind]),
       theme: t(THEME_LABEL[theme]),
       header: t(HEADER_LABEL[header]),
     }),
@@ -541,6 +549,11 @@
           {#if kind === 'vedic-north' || kind === 'vedic-south'}<li>{t('charts.export.leaves.vedic')}</li>{/if}
           {#if kind === 'mesoamerican-birth'}<li>{t('charts.mm.pic.leaves')}</li>{/if}
           {#if kind === 'fengshui-mansions' || kind === 'fengshui-plate'}<li>{t('charts.fs.pic.leaves')}</li>{/if}
+          {#if pack}
+            <li>{t('charts.dp.leaves')}</li>
+            <li data-credit-line>{t('charts.dp.leaves.credit')} <span class="credit">{pack.creditLine}</span></li>
+            {#if pack.readsPlace}<li>{t('charts.dp.leaves.place')}</li>{/if}
+          {/if}
           {#if angles}<li>{t('charts.export.leaves.angles')}</li>{/if}
           <li>{t('charts.export.leaves.anyone')}</li>
           <li>{t('charts.export.leaves.record')}</li>
@@ -659,6 +672,9 @@
   }
   .chip:has(input:checked) {
     border-color: var(--c-accent);
+  }
+  .credit {
+    overflow-wrap: anywhere;
   }
   .foot {
     flex: 1 1 100%;

@@ -75,6 +75,13 @@ export default {
   'error.PACK_INVALID': '扩展包未通过校验。',
   'error.PACK_CONFLICT': '已安装了同一编号的扩展包。',
   'error.PACK_ALREADY_INSTALLED': '这个版本的扩展包已经安装。',
+  // 图示资料包（CP 第 3 阶段）。一幅图被拒绝时只说一个原因，每个原因有自己的句子。
+  'error.DIAGRAM_PACK_UNKNOWN': '这幅图的图示资料包不可用。',
+  'error.DIAGRAM_PACK_UNKNOWN.not_installed': '这幅图的图示资料包已不再安装。',
+  'error.DIAGRAM_PACK_UNKNOWN.disabled': '这幅图的图示资料包已关闭。',
+  'error.DIAGRAM_PACK_UNKNOWN.invalid': '这幅图的图示资料包未通过当前版本的检查，无法绘制。',
+  'error.DIAGRAM_PACK_UNKNOWN.incompatible': '这幅图的图示资料包是为另一版本的盘数据写的。',
+  'error.DIAGRAM_ACK_REQUIRED': '导入这个图示资料包前，请先确认你有权使用并保存它。',
   'error.SETUP_ALREADY_DONE': 'Seshatlas 已经设置好了，请直接登录。',
   'error.SETUP_CODE_INVALID': '设置码不正确。请从服务器日志中重新复制。',
   'error.OAUTH_REQUEST_CLOSED': '这个连接请求已经过期，或者已经处理过。',

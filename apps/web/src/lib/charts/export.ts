@@ -4,15 +4,24 @@
 // drift, and it never decides for the server: a request is always sent and a 409 is always believed.
 import {
   CHART_PROVIDER_IDS,
+  type ChartExportBody,
   type ChartExportKind,
   chartPlaceMayLeave,
   chartsMayLeave,
+  type DiagramPackReason,
+  diagramPackReason,
   type EntityConsentState,
   isAppError,
   type Settings,
   strictestProfile,
 } from '@seshatlas/core';
-import { KIND_ROWS, kindRow } from '@seshatlas/core/chartviz';
+import {
+  type Density,
+  isPackKind,
+  KIND_ROWS,
+  kindRow,
+  type PackKindId,
+} from '@seshatlas/core/chartviz';
 import type { MessageKey, Params } from '../i18n/index.svelte.js';
 import { readStored, writeStored } from './figure.js';
 import type { ChartProvider } from './language.js';
@@ -42,6 +51,34 @@ const labels = Object.fromEntries(KIND_ROWS.map((r) => [r.id, r.labelKey])) as {
   [R in Rows as R['id']]: R['labelKey'];
 };
 export const KIND_LABEL: Record<ChartExportKind, MessageKey> = labels;
+
+/**
+ * A diagram pack's picture handed to the dialog (CP phase 3): what the page shows now, which the request sends (`chart` is the kind id,
+ * `options` the detail and the pack's own words), and the credit line the saved file carries and the dialog shows (it cannot be switched off).
+ */
+export interface PackExport {
+  kind: PackKindId;
+  label: string;
+  density: Density;
+  /** Every option the pack declares, with the word the page shows now. */
+  options: Readonly<Record<string, string>>;
+  creditLine: string;
+  readsPlace: boolean;
+}
+
+/** The `options` of the export request for a pack's picture: the detail, and the pack's words when it declares any. */
+export const packOptions = (p: PackExport): NonNullable<ChartExportBody['options']> => ({
+  density: p.density,
+  ...(Object.keys(p.options).length > 0 ? { pack: { ...p.options } } : {}),
+});
+
+/** The one sentence of each reason a pack cannot draw its picture (`DIAGRAM_PACK_UNKNOWN`'s `detail`). */
+export const PACK_REASON_KEY = {
+  not_installed: 'error.DIAGRAM_PACK_UNKNOWN.not_installed',
+  disabled: 'error.DIAGRAM_PACK_UNKNOWN.disabled',
+  invalid: 'error.DIAGRAM_PACK_UNKNOWN.invalid',
+  incompatible: 'error.DIAGRAM_PACK_UNKNOWN.incompatible',
+} as const satisfies Record<DiagramPackReason, MessageKey>;
 
 export type Header = 'minimal' | 'label' | 'full';
 export type Theme = 'light' | 'dark' | 'print';
@@ -173,10 +210,20 @@ export function reasonOf(
   gates: ExportGates,
   name: string,
   header: Header = 'minimal',
-  kind?: ChartExportKind,
+  kind?: ChartExportBody['chart'],
 ): Reason {
   if (!isAppError(error)) return { key: 'charts.export.err.other', fixes: [], refusal: false };
   const found = new Set(error.errors.map((e) => e.code));
+  const pack = kind !== undefined && isPackKind(kind);
+  // A pack that cannot draw the picture asked for is said with its one reason; another picture is never offered in its place.
+  if (error.code === 'DIAGRAM_PACK_UNKNOWN') {
+    const why = diagramPackReason(error);
+    return {
+      key: why ? PACK_REASON_KEY[why] : 'error.DIAGRAM_PACK_UNKNOWN',
+      fixes: [],
+      refusal: true,
+    };
+  }
   if (found.has('HEADER_WITHHELD'))
     return { key: 'charts.export.refused.header', fixes: ['privacy', 'defaults'], refusal: true };
   const missing = error.errors.find((e) => e.code === 'OUTLINE_MISSING_GLYPH');
@@ -185,7 +232,7 @@ export function reasonOf(
     const glyph =
       missing.pointer === '/body/text_mode' ? 'pack' : header === 'full' ? 'both' : 'label';
     return {
-      key: 'charts.export.refused.glyph',
+      key: pack && glyph === 'pack' ? 'charts.dp.err.glyph' : 'charts.export.refused.glyph',
       params: { cause: glyph },
       fixes: [],
       refusal: true,
@@ -213,12 +260,13 @@ export function reasonOf(
   // The North Indian chart is drawn from the Ascendant: no place recorded, or the place may not leave (the South chart needs neither).
   if (found.has('CHART_NEEDS_PLACE'))
     return {
-      key: 'charts.export.refused.place',
+      key: pack ? 'charts.dp.err.place' : 'charts.export.refused.place',
       fixes: ['place', 'privacy', 'defaults'],
       refusal: true,
     };
   if (found.has('CHART_SYSTEM_OFF')) {
-    const tab = kind ? kindRow(kind).tab : undefined;
+    if (pack) return { key: 'charts.dp.err.off', fixes: [], refusal: true };
+    const tab = kind ? kindRow(kind)?.tab : undefined;
     return {
       key: (tab && OFF_KEY[tab]) || 'charts.export.refused.off',
       fixes: [],

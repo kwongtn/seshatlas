@@ -1442,4 +1442,33 @@ export default {
   'charts.style.fileNote':
     '导出的文件和打印视图使用样式中写明的颜色；导出文件的页脚会写明样式及其版本。',
   'charts.style.packsNote': '图表样式在“设置 · 图表 · 外观”中选择。',
+
+  // 图示资料包在排盘页上（CP 第 3 阶段，ADR-0134）：管理员导入、使用者选定的资料包所画的图。
+  // 资料包自己的文字（名称、标签、署名）照原样显示；这里没有任何解读（P2）。
+  'charts.dp.title': '来自已导入资料包的图',
+  'charts.dp.lead':
+    '下面每幅图由管理员导入、并在设置中选定的图示资料包绘制。资料包按自己的方式绘出这张盘本身的名称与数字；它不属于应用本身，这里也没有任何解读。',
+  'charts.dp.drawnBy': '由资料包 {id} {version} 绘制，管理员导入。',
+  'charts.dp.detail': '详细程度',
+  'charts.dp.detail.glyphs': '只有标记',
+  'charts.dp.detail.labelled': '标记和名称',
+  'charts.dp.detail.full': '全部细节',
+  'charts.dp.loading': '正在载入这幅图。',
+  'charts.dp.listFailed': '暂时无法载入已导入的资料包列表。请刷新页面重试。',
+  'charts.dp.gone': '这个资料包已不可用。',
+  'charts.dp.invalid': '当前版本的应用读不了这个资料包，所以它什么也画不出。',
+  'charts.dp.incompatible': '这个资料包是为另一版本的盘数据写的，所以它什么也画不出。',
+  'charts.dp.cannotDraw': '这个资料包画不出这张盘。',
+  'charts.dp.failed': '暂时无法载入这个资料包。请刷新页面重试。',
+  'charts.dp.credit':
+    '{what, select, art {图案} layout {版式} text {文字} other {署名}}：许可 {licence}，作者 {author}。用途：{use, select, personal {仅限个人} other {可共享}}。',
+  'charts.dp.source': '来源：{source}（仅作文字显示，不是链接）。',
+  'charts.dp.leaves': '由导入的资料包绘制的图：资料包从这张盘的数据画出的一切都在文件里。',
+  'charts.dp.leaves.credit': '图下有一行字，写明资料包及其署名，无法关闭：',
+  'charts.dp.leaves.place':
+    '这个资料包读取出生地点。出生地点不得离开时，图要么不含地点，要么在资料包没有对应画法时被拒绝。',
+  'charts.dp.err.glyph': '资料包的文字或署名行里有一个字无法画成图形。可编辑文字能保留每个字。',
+  'charts.dp.err.place':
+    '这个资料包读取出生地点，而出生地点没有记录，或按隐私设置不得离开，资料包又没有不含地点的画法。',
+  'charts.dp.err.off': '这个资料包所绘的排盘系统在设置里已关闭。',
 } satisfies Catalog<typeof en>;

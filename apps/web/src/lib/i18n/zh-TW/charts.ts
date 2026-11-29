@@ -1385,4 +1385,30 @@ export default {
   'charts.style.fileNote':
     '匯出的檔案和列印檢視使用樣式中寫明的顏色；匯出檔案的頁尾會寫明樣式及其版本。',
   'charts.style.packsNote': '圖表樣式在「設定 · 圖表 · 外觀」中選擇。',
+  'charts.dp.title': '來自已匯入資料包的圖',
+  'charts.dp.lead':
+    '下面每幅圖由管理員匯入、並在設定中選定的圖示資料包繪製。資料包按自己的方式繪出這張盤本身的名稱與數字；它不屬於應用本身，這裡也沒有任何解讀。',
+  'charts.dp.drawnBy': '由資料包 {id} {version} 繪製，管理員匯入。',
+  'charts.dp.detail': '詳細程度',
+  'charts.dp.detail.glyphs': '只有標記',
+  'charts.dp.detail.labelled': '標記和名稱',
+  'charts.dp.detail.full': '全部細節',
+  'charts.dp.loading': '正在載入這幅圖。',
+  'charts.dp.listFailed': '暫時無法載入已匯入的資料包列表。請重新整理頁面重試。',
+  'charts.dp.gone': '這個資料包已不可用。',
+  'charts.dp.invalid': '目前版本的應用讀不了這個資料包，所以它什麼也畫不出。',
+  'charts.dp.incompatible': '這個資料包是為另一版本的盤資料寫的，所以它什麼也畫不出。',
+  'charts.dp.cannotDraw': '這個資料包畫不出這張盤。',
+  'charts.dp.failed': '暫時無法載入這個資料包。請重新整理頁面重試。',
+  'charts.dp.credit':
+    '{what, select, art {圖案} layout {版式} text {文字} other {署名}}：許可 {licence}，作者 {author}。用途：{use, select, personal {僅限個人} other {可共享}}。',
+  'charts.dp.source': '來源：{source}（僅作文字顯示，不是連結）。',
+  'charts.dp.leaves': '由匯入的資料包繪製的圖：資料包從這張盤的資料畫出的一切都在檔案裡。',
+  'charts.dp.leaves.credit': '圖下有一行字，寫明資料包及其署名，無法關閉：',
+  'charts.dp.leaves.place':
+    '這個資料包讀取出生地點。出生地點不得離開時，圖要麼不含地點，要麼在資料包沒有對應畫法時被拒絕。',
+  'charts.dp.err.glyph': '資料包的文字或署名行裡有一個字無法畫成圖形。可編輯文字能保留每個字。',
+  'charts.dp.err.place':
+    '這個資料包讀取出生地點，而出生地點沒有記錄，或按隱私設定不得離開，資料包又沒有不含地點的畫法。',
+  'charts.dp.err.off': '這個資料包所繪的排盤系統在設定裡已關閉。',
 } satisfies Record<string, string>;

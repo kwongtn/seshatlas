@@ -1534,4 +1534,38 @@ export default {
   'charts.style.fileNote':
     'Exported files and the print view carry the style’s colours as written in it, and the footer of an export names the style and its version.',
   'charts.style.packsNote': 'Chart styles are chosen in Settings, Charts, Appearance.',
+
+  // Diagram packs on the chart page (CP phase 3, ADR-0134): the pictures of packs that an administrator imported and the person chose.
+  // The pack's own words (names, labels, credits) are shown as it gives them; nothing here interprets a chart (P2).
+  'charts.dp.title': 'Pictures from imported packs',
+  'charts.dp.lead':
+    'Each picture below is drawn by a diagram pack that an administrator imported and that was chosen in Settings. The pack draws this chart’s own names and numbers in its own way. It is not part of the app, and nothing here interprets the chart.',
+  'charts.dp.drawnBy': 'Drawn by pack {id} {version}, imported by an administrator.',
+  'charts.dp.detail': 'Detail',
+  'charts.dp.detail.glyphs': 'Marks only',
+  'charts.dp.detail.labelled': 'Marks and names',
+  'charts.dp.detail.full': 'Every detail',
+  'charts.dp.loading': 'Loading this picture.',
+  'charts.dp.listFailed':
+    'The list of imported packs could not be loaded just now. Reload the page to try again.',
+  'charts.dp.gone': 'This pack is not available any more.',
+  'charts.dp.invalid': 'This version of the app cannot read this pack, so it draws nothing.',
+  'charts.dp.incompatible':
+    'This pack was written for another version of this chart’s data, so it draws nothing.',
+  'charts.dp.cannotDraw': 'This pack could not draw this chart.',
+  'charts.dp.failed': 'This pack could not be loaded just now. Reload the page to try again.',
+  'charts.dp.credit':
+    '{what, select, art {Art} layout {Layout} text {Text} other {Credit}}: licence {licence}, by {author}. Use: {use, select, personal {personal only} other {shared}}.',
+  'charts.dp.source': 'Source: {source} (shown as text, not as a link).',
+  'charts.dp.leaves':
+    'A picture drawn by an imported pack: whatever the pack draws from this chart’s data is in the file.',
+  'charts.dp.leaves.credit':
+    'A line under the picture names the pack and its credits, and it cannot be switched off:',
+  'charts.dp.leaves.place':
+    'This pack reads the birth place. When the place may not leave, the picture is drawn without it, or refused when the pack has no such drawing.',
+  'charts.dp.err.glyph':
+    'A character in this pack’s words or credit line cannot be drawn as shapes. Editable text keeps every character.',
+  'charts.dp.err.place':
+    'This pack reads the birth place, and no place is recorded or the place may not leave under the privacy settings, and the pack has no drawing without it.',
+  'charts.dp.err.off': 'The chart system that this pack draws is switched off in Settings.',
 };

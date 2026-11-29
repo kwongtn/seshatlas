@@ -80,6 +80,17 @@ export default {
   'error.PACK_INVALID': 'The pack did not pass validation.',
   'error.PACK_CONFLICT': 'A pack with this id is already installed.',
   'error.PACK_ALREADY_INSTALLED': 'This pack version is already installed.',
+  // Diagram packs (CP phase 3). The refusal of a picture names one reason; each has its own sentence (`errorMessage` picks it).
+  'error.DIAGRAM_PACK_UNKNOWN': 'The diagram pack for this picture is not available.',
+  'error.DIAGRAM_PACK_UNKNOWN.not_installed':
+    'The diagram pack for this picture is not installed any more.',
+  'error.DIAGRAM_PACK_UNKNOWN.disabled': 'The diagram pack for this picture is switched off.',
+  'error.DIAGRAM_PACK_UNKNOWN.invalid':
+    'The diagram pack for this picture does not pass the checks of this version, so it cannot draw.',
+  'error.DIAGRAM_PACK_UNKNOWN.incompatible':
+    'The diagram pack for this picture was written for another version of this chart’s data.',
+  'error.DIAGRAM_ACK_REQUIRED':
+    'Confirm that you have the right to use and store this diagram pack before importing it.',
   'error.SETUP_ALREADY_DONE': 'Seshatlas is already set up. Log in instead.',
   'error.SETUP_CODE_INVALID':
     'That setup code was not accepted. Copy it again from the server log.',
