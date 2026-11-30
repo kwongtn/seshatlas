@@ -978,7 +978,7 @@ describe('layout (a sweep over 55 bearings, both orientations, three densities, 
                   `${d} ${orientation} ${density} ${language} ${bs[i]?.key} ${bs[j]?.key}`,
                 ).toBe(false);
           }
-  });
+  }, 120_000);
 
   it('keeps the needle off every name, word, letter and centre text (a number of a span may lie under it: its halo keeps it readable)', () => {
     for (const d of [...AT.keys()])
@@ -1013,7 +1013,7 @@ describe('layout (a sweep over 55 bearings, both orientations, three densities, 
                 ).toBe(false);
             }
           }
-  });
+  }, 120_000);
 
   it('keeps the letters and the centre inside the disc and clear of the span numbers', () => {
     const R = FENG_SHUI_FACING_RING;

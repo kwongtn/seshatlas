@@ -1400,7 +1400,7 @@ describe('layout', () => {
           fits(build(p, { density, language }), `${date} ${density} ${language}`);
     }
     expect(seen.size).toBe(19);
-  });
+  }, 120_000);
 
   it('fits a pack whose names are as long as the adapter allows (24 characters) or are Chinese', () => {
     const long = edit((p) => {

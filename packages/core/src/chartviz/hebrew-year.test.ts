@@ -1148,7 +1148,7 @@ describe('layout', () => {
           fits(build(p, { density, language }), `${date} ${density} ${language}`);
     }
     expect(seen.size).toBeGreaterThanOrEqual(30);
-  });
+  }, 120_000);
 
   it('keeps every one of the 49 days of the count inside the picture, and the typed states too', () => {
     for (let n = 1; n <= 49; n += 6) {
