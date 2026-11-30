@@ -66,7 +66,7 @@ describe('1. a chart state only while the switch is on', () => {
     const h = hebrew(on);
     expect(h).toMatchObject({ status: 'ok', code: null, reason: null });
     expect(Object.keys(h?.payload ?? {})).toEqual(PAYLOAD_KEYS);
-    // `labels` carries the names of exactly the month, the pairing and the name the payload uses, by pack key.
+    // `labels` carries the name of the month, the pairing and the name the payload uses, by pack key, then the year's months and the seven sefirot (R-3b3).
     const p = h?.payload as {
       date: { year: number; month: string; day: number; leap: boolean };
       omer: number;
@@ -79,7 +79,7 @@ describe('1. a chart state only while the switch is on', () => {
         angel: { root: string; suffix: string; latin: string };
       };
     };
-    expect(Object.keys(p.labels)).toEqual(['months', 'omer', 'angel']);
+    expect(Object.keys(p.labels)).toEqual(['months', 'omer', 'angel', 'year_months', 'sefirot']);
     expect(Object.keys(p.labels.months)).toEqual([p.date.month]);
     expect(p.labels.omer.key).toMatch(/-she-be-/);
     expect(p.labels.omer.inner).toBeDefined();

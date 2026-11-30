@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import type { EntityBirth } from '../domain/entity.js';
+import { parseVedicData } from './chart-data-vedic.js';
 import { setEphemerisBackend } from './ephemeris.js';
 import { vedicProvider } from './registry.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
@@ -79,9 +80,22 @@ describe('every block off: the payload, the Markdown and the variables are the o
       const c = cases().find((x) => x.id === id) as Case;
       setEphemerisBackend(probeBackend());
       const p = vedicFacts(c.input, c.opts);
-      await expect(JSON.stringify(p, null, 2)).toMatchFileSnapshot(
-        join(dir, `${c.id}.payload.txt`),
+      // SPEC 12.13 (R-5a2): `labels.nakshatra` now holds all 27 names, where the files, recorded before, hold the 7 or 8 the
+      // payload used. The files stay as recorded (never `-u`): this test takes that one key out of the live payload and out of
+      // the recorded text and holds every other byte of the payload to the file; the key itself is held just below.
+      const recorded = readFileSync(join(dir, `${c.id}.payload.txt`), 'utf8');
+      const old = JSON.parse(recorded) as { labels: { nakshatra: Record<string, string> } };
+      expect(JSON.stringify(old, null, 2), 'the recorded file is its own JSON text').toBe(recorded);
+      const { nakshatra: liveNakshatra, ...liveLabels } = p.labels;
+      const { nakshatra: oldNakshatra, ...oldLabels } = old.labels;
+      expect(JSON.stringify({ ...p, labels: liveLabels }, null, 2)).toBe(
+        JSON.stringify({ ...old, labels: oldLabels }, null, 2),
       );
+      // the 27 names of the pack in the order of the circle, which hold every key and name the recorded payload used
+      const table = parseVedicData(files).data?.nakshatras.nakshatras ?? [];
+      expect(Object.entries(liveNakshatra)).toEqual(table.map((x) => [x.id, x.latin]));
+      expect(Object.keys(liveNakshatra)).toHaveLength(27);
+      for (const [k, v] of Object.entries(oldNakshatra)) expect(liveNakshatra[k], k).toBe(v);
       const md = ['en', 'zh-CN', 'zh-TW'].map((l) =>
         [
           `=== render ${l} ===`,

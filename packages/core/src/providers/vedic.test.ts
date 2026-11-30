@@ -291,6 +291,65 @@ describe('the probe chart of the status file (1990-01-15 06:30 UT at Ayodhya, La
       expect(p.labels.lord[g.nakshatra_lord]).toBeDefined();
     }
   });
+  it('labels.nakshatra holds all 27 names in the order of the circle from 0 degrees, whatever the chart uses (SPEC 12.13, R-5a2)', () => {
+    const p = probe();
+    expect(Object.entries(p.labels.nakshatra)).toEqual(
+      [
+        'Ashvini',
+        'Bharani',
+        'Krittika',
+        'Rohini',
+        'Mrigashira',
+        'Ardra',
+        'Punarvasu',
+        'Pushya',
+        'Ashlesha',
+        'Magha',
+        'Purva Phalguni',
+        'Uttara Phalguni',
+        'Hasta',
+        'Chitra',
+        'Swati',
+        'Vishakha',
+        'Anuradha',
+        'Jyeshtha',
+        'Mula',
+        'Purva Ashadha',
+        'Uttara Ashadha',
+        'Shravana',
+        'Dhanishta',
+        'Shatabhisha',
+        'Purva Bhadrapada',
+        'Uttara Bhadrapada',
+        'Revati',
+      ].map((n) => [n.toLowerCase().replace(' ', '-'), n]),
+    );
+    // the pack's own table, row for row
+    const table = parseVedicData(files).data?.nakshatras.nakshatras ?? [];
+    expect(Object.entries(p.labels.nakshatra)).toEqual(table.map((x) => [x.id, x.latin]));
+    // the position of a key, from 1, is the part that holds the longitude: three longitudes of the probe (computed, not published)
+    const keys = Object.keys(p.labels.nakshatra);
+    const lon = (b: string) => p.grahas.find((g) => g.body === b)?.longitude ?? Number.NaN;
+    for (const [body, index] of [
+      ['moon', 11],
+      ['ketu', 9],
+      ['rahu', 22],
+    ] as const) {
+      expect(Math.floor(lon(body) / (40 / 3)) + 1, body).toBe(index);
+      expect(keys[index - 1], body).toBe(p.grahas.find((g) => g.body === body)?.nakshatra);
+    }
+    // the edges of the circle: 0 degrees opens part 1, 120 degrees part 10, 346 degrees 40 minutes part 27
+    expect([keys[0], keys[9], keys[26]]).toEqual(['ashvini', 'magha', 'revati']);
+    // the list depends on the pack, not on the chart: the same for every chart, with or without a place, withheld or not
+    const same = JSON.stringify(p.labels.nakshatra);
+    for (const [o, i] of [
+      [{}, noPlace()],
+      [{ withhold_place: true }, probeInput()],
+      [{ ayanamsa: 'fagan-bradley', school: 'yogini' }, probeInput()],
+      [{}, probeInput(birthOf({ datetime: '2005-06-21T04:30:00+05:30' }))],
+    ] as const)
+      expect(JSON.stringify(probe(o, i).labels.nakshatra)).toBe(same);
+  });
 });
 
 describe('the dasha of the probe in the payload (worked by hand in the status file, 7.5; computed, not a published value)', () => {

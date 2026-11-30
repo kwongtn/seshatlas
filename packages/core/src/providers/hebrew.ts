@@ -22,6 +22,7 @@ import {
 import { getEphemerisBackend, julianDay } from './ephemeris.js';
 import {
   type CivilDate,
+  COMMON_MONTHS,
   checkDateRange,
   checkSkyRange,
   civilOfJdn,
@@ -29,6 +30,7 @@ import {
   hebrewFromCivil,
   hebrewFromJdn,
   jdnOf,
+  LEAP_MONTHS,
   omerDay,
 } from './hebrew-calendar.js';
 import { isChinese, isTraditional, type ProviderInput, type ProviderOptions } from './types.js';
@@ -70,6 +72,10 @@ export type HebrewPayload = {
     omer: { key: string; inner: I18nName; outer: I18nName } | null;
     /** The name of the row: root and ending (Hebrew letters) and the Latin spelling. */
     angel: { root: string; suffix: string; latin: string } | null;
+    /** The months of the Hebrew year of the date in the calendar's order, 12 or 13 (empty when the date is withheld; SPEC 12.10). */
+    year_months: { key: string; name: I18nName }[];
+    /** The seven sefirot of the pack in the order of the weeks and of the days of a week; null unless `omer` is a day of the count. */
+    sefirot: { key: string; name: I18nName }[] | null;
   };
 };
 
@@ -273,6 +279,14 @@ export function hebrewFacts(input: ProviderInput, opts: ProviderOptions = {}): H
         : { [(date as HebrewDate).month]: names(months, (date as HebrewDate).month) },
       omer: omerLabel,
       angel: angelLabel,
+      // the order is the calendar's rule (the loader checks the pack's `order` against it); the names are the pack's
+      year_months: withheld
+        ? []
+        : ((date as HebrewDate).leap ? LEAP_MONTHS : COMMON_MONTHS).map((key) => ({
+            key,
+            name: names(months, key),
+          })),
+      sefirot: n === null ? null : omers.sefirot.map(({ key, name }) => ({ key, name })),
     },
   };
 }

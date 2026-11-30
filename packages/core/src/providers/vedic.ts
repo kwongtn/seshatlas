@@ -151,7 +151,7 @@ export type VedicPanchangPayload = {
   vara: { status: 'ok'; day: string; basis: VedicDayBegins } | VedicUnavailable;
   day: VedicDayPayload;
 };
-/** Names by pack key for the keys the payload uses, so that a stored payload renders without the pack. */
+/** Names by pack key for the keys the payload uses (`rashi` all twelve, `nakshatra` all 27), so that a stored payload renders without the pack. */
 export type VedicLabels = {
   rashi: Record<string, string>;
   nakshatra: Record<string, string>;
@@ -352,7 +352,6 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
   const rashis = data.rashi.rashis;
   const naks = data.nakshatras.nakshatras;
   const used = {
-    nakshatra: new Set<string>(),
     lord: new Set<string>(),
     tithi: new Set<string>(),
     yoga: new Set<string>(),
@@ -367,7 +366,6 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
     const rashi = (rashis[c.rashi] as { id: string }).id;
     const nakshatra = (naks[c.nakshatra] as { id: string }).id;
     const nakshatra_lord = lordOf(c.nakshatra);
-    used.nakshatra.add(nakshatra);
     used.lord.add(nakshatra_lord);
     return { c, rashi, nakshatra, nakshatra_lord };
   };
@@ -530,7 +528,8 @@ export function vedicFacts(input: ProviderInput, opts: ProviderOptions = {}): Ve
   const labels: VedicLabels = {
     // all twelve, in the order of the zodiac (the houses are named from it); the twelve names are the pack's, not birth data
     rashi: Object.fromEntries(rashis.map((x) => [x.id, x.latin])),
-    nakshatra: named(used.nakshatra, (k) => naks.find((x) => x.id === k)?.latin),
+    // all 27, in the order of the circle from 0 degrees (SPEC 12.13: the index of a part is its position from 1); the pack's list, not birth data
+    nakshatra: Object.fromEntries(naks.map((x) => [x.id, x.latin])),
     lord: named(used.lord, () => undefined),
     tithi: named(used.tithi, () => undefined),
     yoga: named(used.yoga, () => undefined),

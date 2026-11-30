@@ -235,6 +235,121 @@ describe('the payload', () => {
   });
 });
 
+describe('labels.year_months and labels.sefirot (SPEC 12.10, R-3b3)', () => {
+  const pack = () => {
+    const d = parseHebrewData(data).data;
+    if (!d) throw new Error('the pack does not parse');
+    return { months: d.months.default?.names ?? {}, sefirot: d.omer.default?.sefirot ?? [] };
+  };
+  const COMMON = [
+    'tishri',
+    'heshvan',
+    'kislev',
+    'tevet',
+    'shevat',
+    'adar',
+    'nisan',
+    'iyar',
+    'sivan',
+    'tammuz',
+    'av',
+    'elul',
+  ];
+  const LEAP = [...COMMON.slice(0, 5), 'adar-i', 'adar-ii', ...COMMON.slice(6)];
+  const SEFIROT = ['hesed', 'gevurah', 'tiferet', 'netzach', 'hod', 'yesod', 'malkhut'];
+
+  it('the keys of labels are months, omer, angel, year_months, sefirot, in that order', () => {
+    expect(Object.keys(facts('2026-11-18T12:00').labels)).toEqual([
+      'months',
+      'omer',
+      'angel',
+      'year_months',
+      'sefirot',
+    ]);
+  });
+  it('a common year (5786, 2026-04-03): the 12 months in the order of the calendar, with adar, named by the pack; the month of the date is one of them', () => {
+    const p = facts('2026-04-03T12:00');
+    expect(dateOf(p)).toMatchObject({ year: 5786, leap: false });
+    expect(p.labels.year_months.map((m) => m.key)).toEqual(COMMON);
+    for (const m of p.labels.year_months) expect(m.name).toEqual(pack().months[m.key]);
+    expect(p.labels.year_months[0]).toEqual({ key: 'tishri', name: { en: 'Tishri', he: 'תשרי' } });
+    expect(p.labels.year_months.map((m) => m.key)).toContain(dateOf(p).month);
+  });
+  it('a leap year (5787, 2026-11-18): the 13 months, adar-i and adar-ii and no adar', () => {
+    const p = facts('2026-11-18T12:00');
+    expect(dateOf(p)).toMatchObject({ year: 5787, leap: true });
+    expect(p.labels.year_months.map((m) => m.key)).toEqual(LEAP);
+    expect(p.labels.year_months.some((m) => m.key === 'adar')).toBe(false);
+    for (const m of p.labels.year_months) expect(m.name).toEqual(pack().months[m.key]);
+    expect(p.labels.year_months.map((m) => m.key)).toContain(dateOf(p).month);
+  });
+  it('the seven sefirot, in the pack order, only on a day of the count; null outside it', () => {
+    const p = facts('2026-04-03T12:00');
+    expect(p.omer).toBe(1);
+    expect(p.labels.sefirot?.map((s) => s.key)).toEqual(SEFIROT);
+    expect(p.labels.sefirot).toEqual(pack().sefirot.map(({ key, name }) => ({ key, name })));
+    expect(p.labels.sefirot?.[0]).toEqual({ key: 'hesed', name: { en: 'Hesed', he: 'חסד' } });
+    expect(facts('2026-11-18T12:00').labels.sefirot).toBeNull(); // omer is null
+    expect(facts('2026-04-02T12:00').labels.sefirot).toBeNull(); // the day before day 1
+    expect(facts('2026-05-22T12:00').labels.sefirot).toBeNull(); // the day after day 49
+    expect(facts('2026-05-21T12:00').labels.sefirot).toHaveLength(7);
+  });
+  it('the 49 pairings follow from the seven names: day n is sefirah ((n-1) mod 7)+1 she-be sefirah ceil(n/7)', () => {
+    const start = jdnOf({ y: 2026, m: 4, d: 3 });
+    for (let n = 1; n <= 49; n++) {
+      const c = civilOfJdn(start + n - 1);
+      const p = facts(
+        `${c.y}-${String(c.m).padStart(2, '0')}-${String(c.d).padStart(2, '0')}T12:00`,
+      );
+      const s = (p.labels.sefirot ?? []).map((x) => x.key);
+      expect(p.labels.omer?.key).toBe(`${s[(n - 1) % 7]}-she-be-${s[Math.ceil(n / 7) - 1]}`);
+    }
+  });
+  it('is the same for every chart of the pack (a leap year with the count on 2027-04-23 has 13 months and the same seven names)', () => {
+    const a = facts('2026-04-03T12:00');
+    const b = facts('2027-04-23T12:00');
+    expect(b.omer).toBe(1);
+    expect(b.labels.year_months).toHaveLength(13);
+    expect(b.labels.sefirot).toEqual(a.labels.sefirot);
+  });
+  it('is deterministic: the same bytes twice', () => {
+    expect(JSON.stringify(facts('2026-04-03T12:00'))).toBe(
+      JSON.stringify(facts('2026-04-03T12:00')),
+    );
+  });
+  it('a date withheld (sunset, place withheld): no month list, no sefirot, nothing from the place; midnight keeps both lists', () => {
+    const w = hebrewFacts(born('2026-04-03T20:00', JERUSALEM.tz, 'exact', JERUSALEM), {
+      ...opts,
+      day_begins: 'sunset',
+      withhold_place: true,
+    });
+    expect(w.date).toEqual({ reason: 'place_withheld' });
+    expect(w.labels.year_months).toEqual([]);
+    expect(w.labels.sefirot).toBeNull();
+    expect(JSON.stringify(w)).not.toContain('adar');
+    const m = hebrewFacts(born('2026-04-03T20:00', JERUSALEM.tz, 'exact', JERUSALEM), {
+      ...opts,
+      withhold_place: true,
+    });
+    expect(m.labels.year_months).toHaveLength(12);
+    expect(m.labels.sefirot).toHaveLength(7);
+  });
+  it('a stored payload from before the two lists (labels of three keys) still renders, to the same text, in every locale', () => {
+    for (const wall of ['2026-04-03T12:00', '2026-11-18T12:00']) {
+      const p = facts(wall, { angel_dating: 'quinaries' }, 'UTC');
+      const old = JSON.parse(JSON.stringify(p)) as HebrewPayload;
+      const labels = old.labels as Partial<HebrewPayload['labels']>;
+      delete labels.year_months;
+      delete labels.sefirot;
+      expect(Object.keys(labels)).toEqual(['months', 'omer', 'angel']);
+      for (const l of ['en', 'zh-CN', 'zh-TW']) {
+        expect(hebrewProvider.render(old, l)).toBe(hebrewProvider.render(p, l));
+        expect(hebrewVariables(old, l)).toEqual(hebrewVariables(p, l));
+      }
+    }
+  });
+});
+
 describe("the civil date of a birth (contract 5.4): the date typed, in the birth's own zone", () => {
   // The entity form stores a `date_only` or `unknown` birth as local noon of the date typed. The UTC date would be a day
   // early east of UTC from 00:00 to 07:59 in +08:00, and a day late west of UTC from 16:00 to 23:59 in -08:00.
