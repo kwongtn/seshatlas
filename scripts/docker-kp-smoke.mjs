@@ -8,6 +8,8 @@
 // cusps; a date-only birth is the typed state for BIRTH_TIME_UNKNOWN; the options reach the payload (the mean node, the sub-sub level
 // off) and an unknown school, a value outside a closed list and a key that is not an option (the ayanamsa, the house system) are
 // refused; clearing them gives the first payload back byte for byte; and switching off removes the state and gives the settings back.
+// Since MM.D wave 3 the same run asks the one export route for the KP sub lord picture: the nine planets and, with the birth place, the
+// twelve cusps with the lords pinned below; without the place, or with the place withheld, the planets only and no cusp mark.
 //   docker build -f deploy/Dockerfile -t seshatlas:mm5c .
 //   node scripts/docker-kp-smoke.mjs --image seshatlas:mm5c [--port 18797]
 // Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
@@ -114,6 +116,48 @@ async function call(method, path, body) {
   if (!res.ok) fail(`${method} ${path} -> ${res.status} ${JSON.stringify(data).slice(0, 300)}`);
   return data;
 }
+
+/** A POST whose answer is not JSON (a picture): the status, the headers and the text. */
+async function picture(id, body) {
+  const res = await fetch(`${BASE}/api/entities/${id}/charts/export`, {
+    method: 'POST',
+    headers: {
+      origin: BASE,
+      cookie: cookies,
+      'x-csrf-token': csrf,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      chart: 'kp-sublords',
+      format: 'svg',
+      theme: 'light',
+      header: 'minimal',
+      as_of: AS_OF,
+      language: 'en',
+      options: { density: 'full' },
+      text_mode: 'live',
+      preview: true,
+      ...body,
+    }),
+  });
+  const bytes = Buffer.from(await res.arrayBuffer());
+  return { status: res.status, bytes, text: bytes.toString('utf8') };
+}
+/** The settings as the API holds them now, without what a PUT must not carry, with the redaction of a file and of the clipboard. */
+async function redact(defaults, options = {}) {
+  const {
+    ics_feed_url: _f,
+    updated_at: _u,
+    providers: _p,
+    ...fresh
+  } = await call('GET', '/api/settings');
+  await call('PUT', '/api/settings', {
+    ...fresh,
+    redaction_defaults: defaults,
+    redaction_options: { ...fresh.redaction_options, ...options },
+  });
+}
+const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
 const stateOf = async (id) =>
   (await call('GET', `/api/entities/${id}/charts?as_of=${AS_OF}`)).charts.find(
@@ -228,6 +272,7 @@ try {
       'options',
       'pack',
       'approximate_time',
+      'table',
       'labels',
     ])
   )
@@ -306,6 +351,76 @@ try {
   if (!same(np.cusps, { status: 'unavailable', reason: 'location_required' }))
     fail(`no place: cusps are ${JSON.stringify(np.cusps)}`);
   console.log('no place: the nine bodies kept; cusps: location_required');
+
+  // 5b. MM.D wave 3: the sub lord picture through the one export route. The lords of the nine planets and of the twelve cusps are the pinned
+  // ones above (the file says them in its description, in the order sign, star, sub and sub-sub). Without the birth place the nine planets
+  // stay, no cusp is drawn and the file says why; with the place withheld by the redaction setting the file is the same as for a birth
+  // with no place at all and says nothing of a place. (`redact` reads the settings afresh: a PUT of an older copy would put the chart
+  // settings back as they were.)
+  await redact({ clipboard: 'none', file: 'none' });
+  const lordLines = (rows, word) =>
+    rows.map(([n, , , , ...lords]) => `${word(n)}: ${lords.map(cap).join(', ')}`);
+  const planetLines = lordLines(BODIES, cap);
+  const cuspLines = lordLines(CUSPS, (n) => `Cusp ${n}`);
+  const open = await picture(person.id, {});
+  if (
+    open.status !== 200 ||
+    !open.text.startsWith('<svg') ||
+    !open.text.includes('KP sub lord table')
+  )
+    fail(`kp-sublords: ${open.status} ${open.text.slice(0, 200)}`);
+  for (const line of [...planetLines, ...cuspLines])
+    if (!open.text.includes(line)) fail(`the picture does not say: ${line}`);
+  if (!/id="houses"/.test(open.text)) fail('with the place: no cusp marks');
+  const free = await picture(bare.id, {});
+  for (const line of planetLines) if (!free.text.includes(line)) fail(`no place: lacks ${line}`);
+  if (
+    free.status !== 200 ||
+    /Cusp \d|id="houses"/.test(free.text) ||
+    !free.text.includes('No cusps: the birth place is not known.')
+  )
+    fail('no place: the file holds a cusp or does not say why there is none');
+  for (const [name, t] of [
+    ['place', open.text],
+    ['no place', free.text],
+  ])
+    if (/Smoke|Ayodhya|26\.7922|82\.1998|1990-01-15|Asia\/|\+05:30/.test(t))
+      fail(`${name}: the picture carries the person, the date or the place`);
+  if ((await picture(person.id, {})).text !== open.text)
+    fail('kp-sublords is not the same bytes twice');
+  const png = (await picture(person.id, { format: 'png', png_size: 1200, text_mode: undefined }))
+    .bytes;
+  if (
+    png.subarray(1, 4).toString() !== 'PNG' ||
+    Math.max(png.readUInt32BE(16), png.readUInt32BE(20)) !== 1200
+  )
+    fail('the KP PNG is not a 1200 px PNG');
+  await redact(
+    { clipboard: 'pseudonymize', file: 'pseudonymize' },
+    { keep_birth_data: true, keep_locations: false, coarsen_dates: null },
+  );
+  const held = await picture(person.id, {});
+  const noneHeld = await picture(bare.id, {});
+  if (held.status !== 200 || /Cusp \d|id="houses"/.test(held.text) || held.text !== noneHeld.text)
+    fail('place withheld: the file holds a cusp, or differs from the one of a birth with no place');
+  await redact({ clipboard: 'strip', file: 'strip' });
+  const stripped = await picture(person.id, {});
+  if (stripped.status !== 409 || !stripped.text.includes('CHARTS_WITHHELD'))
+    fail(`under strip: expected 409 CHARTS_WITHHELD, got ${stripped.status}`);
+  await redact({ clipboard: 'none', file: 'none' });
+  const noTime = await picture(dateOnly.id, {});
+  if (noTime.status !== 422 || !noTime.text.includes('CHART_NOT_COMPUTABLE'))
+    fail(`date-only birth: expected 422 CHART_NOT_COMPUTABLE, got ${noTime.status}`);
+  const keptFile = await picture(person.id, { preview: false });
+  const records = (await call('GET', `/api/entities/${person.id}`)).left_system.exports;
+  if (
+    keptFile.status !== 200 ||
+    records.filter((r) => r.chart_ref?.view === 'kp-sublords').length !== 1
+  )
+    fail(`kp-sublords: a saved file wrote ${records.length} records (${keptFile.status})`);
+  console.log(
+    'wave 3 picture: nine planets and twelve cusps with the pinned lords in the file, the same bytes twice, a 1200 px PNG; no place: the planets only, no cusp mark, the file says why; place withheld: the same file as no place, no cusp; strip 409; date-only 422; one record',
+  );
 
   // 6. The boundary case (status 7.4; computed, not a published value): cusp 1 of F1 lies 0.09 arcsecond above the sub boundary 201 deg
   // 46'40" and belongs to the later part. And inside the polar circle the cusps are Porphyry, said so, never refused.
@@ -393,6 +508,12 @@ try {
   if (!same(after, { ...original }))
     fail(`settings after switching off ${JSON.stringify(after)}, were ${JSON.stringify(original)}`);
   console.log('switched off: no kp state, settings as at the start');
+  for (const over of [{ preview: false }, { preview: true }]) {
+    const off = await picture(person.id, over);
+    if (off.status !== 422 || !off.text.includes('CHART_SYSTEM_OFF'))
+      fail(`switched off: kp-sublords answered ${off.status} ${off.text.slice(0, 160)}`);
+  }
+  console.log('switched off: the sub lord picture is refused CHART_SYSTEM_OFF (file and preview)');
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);

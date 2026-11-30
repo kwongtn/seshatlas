@@ -1,6 +1,7 @@
 // MM.5c (SPEC §12.17, contract 5.9 item 9 and 6.6 "5c KP") in the browser: the KP tab is off until its switch (`charts.kp.enabled`) is on;
 // then, for the probe below, it shows the nine bodies and, with a birth place, the twelve Placidus cusps, each with its sign, degrees,
-// nakshatra and the four lords (sign, star, sub and sub-sub), as two small tables with the fixed footer, no picture and no print view.
+// nakshatra and the four lords (sign, star, sub and sub-sub), as two small tables with the fixed footer, a Table first and no picture until
+// "Picture and table" is chosen (MM.D wave 3: the Print view link and Save as a picture are on the tab since).
 // Names and numbers only: the page carries no signification, no significator, no ruling planet, no row number, no house of a body and no
 // word the product refuses (P2). The same facts are read from the API (`GET /api/entities/:id/charts`) first, so that a failing page
 // cannot hide a server fault. A birth with no place keeps the nine bodies and says that the cusps need a place, with the link to the fix;
@@ -437,11 +438,15 @@ test('the probe chart (computed, not a published value: Ayodhya, 1990-01-15 12:0
   );
   await expect(panel(page)).toContainText('Chart-data pack: kp-default@1.0.0; School: Common');
   await expect(panel(page)).toContainText(FOOTER('kp'));
-  // Tables only: no picture, no button and no fold-out inside the chart itself (the copy bar below it is the panel's, not the chart's).
+  // Tables only while the tab is a Table (the default): no picture, no button and no fold-out inside the chart itself (the copy bar below it
+  // is the panel's, not the chart's). The Print view link and "Save as a picture" flipped by design (MM.D wave 3: the tab has its sub lord
+  // picture since, with the group "Show the chart as"; the picture itself is covered in mm-wave3-pictures.spec.ts).
   await expect(
     panel(page).locator('.kp svg, .kp img, .kp canvas, .kp button, .kp summary'),
   ).toHaveCount(0);
-  await expect(section(page).getByRole('button', { name: /print/i })).toHaveCount(0); // no print view
+  await expect(section(page).getByRole('link', { name: 'Print view' })).toHaveCount(1);
+  await expect(section(page).getByRole('button', { name: 'Save as a picture' })).toHaveCount(1);
+  await expect(section(page).getByRole('group', { name: 'Show the chart as' })).toBeVisible();
 });
 
 test('a cusp exactly on a sub boundary belongs to the later part and inside the polar circle the cusps are Porphyry and say so (boundary values: computed, not a published value; status 7.4, Coimbatore, the mean node)', async ({
@@ -761,7 +766,7 @@ test('the page (probe values: computed, not a published value) shows no signific
   await expect(block(page, 'planets').locator('thead th')).toHaveText(['Body', ...HEADS]);
   await expect(block(page, 'cusps').locator('thead th')).toHaveText(['Cusp', ...HEADS]);
   await expect(panel(page).locator('h4')).toHaveText(['Planets', 'Cusps']);
-  await expect(panel(page).locator('.kp [role="img"], .kp button, .kp summary')).toHaveCount(0); // no (i) button, no glossary, no fold-out
+  await expect(panel(page).locator('.kp [role="img"], .kp button, .kp summary')).toHaveCount(0); // no (i) button, no glossary, no fold-out in the Table view (the (i) of the picture needs Beginner mode and the picture)
   // The words around the tab: the tab label, the language note and the buttons.
   expect((await section(page).textContent()) ?? '').not.toMatch(EN_REFUSED);
 

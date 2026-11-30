@@ -149,10 +149,12 @@ try {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
   });
-  // The Vedic squares (MM.5f), the calendar and cycle pictures (MM.D) and the pictures of wave 2 (the dasha bars, the nakshatra ring, the
-  // numerology pinnacles, the Hebrew year) come out of the same route; each system is off until switched on.
+  // The Vedic squares (MM.5f), the calendar and cycle pictures (MM.D), the pictures of wave 2 (the dasha bars, the nakshatra ring, the
+  // numerology pinnacles, the Hebrew year) and of wave 3 (the Ashtakavarga grid, which needs its block on, the KP bars, the counts grid, the
+  // facing ring, the Mesoamerican cycles) come out of the same route; each system is off until switched on.
   await call('PATCH', '/api/settings/charts', {
-    vedic: { enabled: true },
+    vedic: { enabled: true, ashtakavarga: true },
+    kp: { enabled: true },
     mesoamerican: { enabled: true },
     feng_shui: { enabled: true },
     numerology: { enabled: true },
@@ -187,10 +189,20 @@ try {
     },
     property: { facing_degrees: 180, period: 9 },
   });
-  const CYCLES = ['mesoamerican-birth', 'fengshui-mansions', 'fengshui-plate'];
+  // Wave 3: the facing ring reads the facing of the house, the cycles the civil date of its birth: neither reads a place.
+  const CYCLES = [
+    'mesoamerican-birth',
+    'fengshui-mansions',
+    'fengshui-plate',
+    'fengshui-facing',
+    'mesoamerican-cycles',
+  ];
   // MM.D wave 2: the person's own date of birth gives the four of them (the dasha and the ring read the Moon, the pinnacles the date, the
   // Hebrew year the civil date: none reads the place).
   const WAVE2 = ['vedic-dasha', 'vedic-nakshatra', 'numerology-pinnacles', 'hebrew-year'];
+  // MM.D wave 3: the counts grid reads the signs of the bodies; the Ashtakavarga (counted from the Ascendant) and the KP cusps need the
+  // birth place, which the person has.
+  const WAVE3 = ['western-counts', 'kp-sublords'];
 
   // 3. PNGs, and the check: ink where the words are.
   let failed = 0;
@@ -213,6 +225,16 @@ try {
     ['vedic-nakshatra', 'en', 2400],
     ['numerology-pinnacles', 'zh-TW', 1200],
     ['hebrew-year', 'zh-CN', 1200],
+    // MM.D wave 3: the Ashtakavarga grid (en), the KP bars with their twelve cusps (zh-CN, the longest words), the counts grid (zh-TW and en),
+    // the facing ring (zh-CN, then zh-TW) and the Mesoamerican cycles (zh-TW, then en, the two tables of most words), at the full detail.
+    ['vedic-ashtakavarga', 'en', 2400],
+    ['kp-sublords', 'zh-CN', 2400],
+    ['western-counts', 'zh-TW', 1200],
+    ['western-counts', 'en', 2400],
+    ['fengshui-facing', 'zh-CN', 1200],
+    ['fengshui-facing', 'zh-TW', 2400],
+    ['mesoamerican-cycles', 'zh-TW', 2400],
+    ['mesoamerican-cycles', 'en', 1200],
   ]) {
     const body = {
       chart,
@@ -221,7 +243,10 @@ try {
       as_of: '2026-06-15',
       language,
       preview: true,
-      ...(chart.startsWith('vedic') || CYCLES.includes(chart) || WAVE2.includes(chart)
+      ...(chart.startsWith('vedic') ||
+      CYCLES.includes(chart) ||
+      WAVE2.includes(chart) ||
+      WAVE3.includes(chart)
         ? { options: { density: 'full' } }
         : {}),
     };
@@ -259,7 +284,7 @@ try {
       inked / boxes.length > 0.95;
     if (!ok) failed++;
     console.log(
-      `${ok ? 'ok  ' : 'FAIL'} ${chart.padEnd(12)} ${language}  ${meta.width}x${meta.height}  ${(png.length / 1024).toFixed(0)} KB  ${ms} ms  words ${boxes.length}, with ink ${inked}`,
+      `${ok ? 'ok  ' : 'FAIL'} ${chart.padEnd(19)} ${language}  ${meta.width}x${meta.height}  ${(png.length / 1024).toFixed(0)} KB  ${ms} ms  words ${boxes.length}, with ink ${inked}`,
     );
   }
   if (failed) fail(`${failed} PNG(s) failed the glyph check`);

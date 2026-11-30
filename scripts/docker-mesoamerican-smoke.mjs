@@ -399,6 +399,70 @@ try {
     fail('the 29 February picture is not the typed state');
   console.log('29 February picture: "No Dreamspell kin on 29 February", no cross');
 
+  // MM.D wave 3: the Tzolk'in, Haab and Calendar Round picture. The names are the 20 day signs and the 19 Haab periods of the payload's
+  // `labels` (round R-3a5); the date 2012-12-21 is Tzolk'in 4 Ajaw (position 160 of 260) and Haab 3 K'ank'in (position 264 of 365), the
+  // Calendar Round of step 3. The file reads the civil date only: it says nothing of the Dreamspell and is drawn for 29 February too.
+  const labels = (await stateOf(person.id)).payload.labels;
+  if (labels.day_signs?.length !== 20 || labels.haab_months?.length !== 19)
+    fail(
+      `labels hold ${labels.day_signs?.length} day signs and ${labels.haab_months?.length} Haab periods`,
+    );
+  const cyclesOf = (id, over = {}) =>
+    exportOf(id, { chart: 'mesoamerican-cycles', options: { density: 'full' }, ...over });
+  const cycles = await cyclesOf(person.id);
+  const cyclesSvg = cycles.bytes.toString('utf8').replaceAll('&#39;', "'");
+  if (
+    cycles.res.status !== 200 ||
+    !cycles.res.headers.get('content-type')?.startsWith('image/svg+xml') ||
+    !/filename="seshatlas-mesoamerican-cycles-\d{4}-\d{2}-\d{2}-[0-9a-f]{6}\.svg"/.test(
+      cycles.res.headers.get('content-disposition') ?? '',
+    ) ||
+    !cyclesSvg.includes(
+      "Tzolk'in 4 Ajaw, position 160 of 260. Haab 3 K'ank'in, position 264 of 365.",
+    ) ||
+    !cyclesSvg.includes('Thirteen-day group 13 of 20') ||
+    !cyclesSvg.includes('Correlation') ||
+    !cyclesSvg.includes('584283')
+  )
+    fail(`the cycles SVG: ${cycles.res.status} ${cyclesSvg.slice(0, 200)}`);
+  for (const name of [...labels.day_signs, ...labels.haab_months].map((x) => x.name))
+    if (!cyclesSvg.includes(`>${name}</text>`)) fail(`the cycles picture lacks the name ${name}`);
+  if (/Smoke|2012-12-21|Kuala|\+08:00|<script|href|<image|Dreamspell|\bkin\b/i.test(cyclesSvg))
+    fail('the cycles picture carries the person, the date, the place or the Dreamspell');
+  if (!(await cyclesOf(person.id)).bytes.equals(cycles.bytes))
+    fail('the cycles picture is not the same bytes twice');
+  for (const [language, title] of [
+    ['zh-CN', '中美洲历法周期'],
+    ['zh-TW', '中美洲曆法周期'],
+  ]) {
+    const z = await cyclesOf(person.id, { language, preview: true });
+    if (z.res.status !== 200 || !z.bytes.toString('utf8').includes(title))
+      fail(`the ${language} cycles SVG: ${z.res.status}`);
+  }
+  const cyclesPng = await cyclesOf(person.id, {
+    format: 'png',
+    png_size: 1200,
+    text_mode: undefined,
+    preview: true,
+  });
+  if (
+    cyclesPng.res.status !== 200 ||
+    !cyclesPng.bytes.subarray(1, 4).equals(Buffer.from('PNG')) ||
+    Math.max(cyclesPng.bytes.readUInt32BE(16), cyclesPng.bytes.readUInt32BE(20)) !== 1200
+  )
+    fail(`the cycles PNG: ${cyclesPng.res.status}`);
+  const leapCycles = await cyclesOf(lp.id, { preview: true });
+  if (leapCycles.res.status !== 200 || !leapCycles.bytes.toString('utf8').startsWith('<svg'))
+    fail(`29 February: the cycles picture answered ${leapCycles.res.status}`);
+  if (
+    (await recordsOf(person.id)).filter((r) => r.chart_ref?.view === 'mesoamerican-cycles')
+      .length !== 2
+  )
+    fail('the saved cycles files (SVG twice) did not write two records');
+  console.log(
+    `mesoamerican-cycles: SVG ${cycles.bytes.length} bytes with the 20 day signs and 19 Haab periods, 4 Ajaw position 160 of 260, 3 K'ank'in position 264 of 365, the group and the correlation; no name, date, place or Dreamspell; the same bytes twice; zh-CN and zh-TW titles; PNG long side 1200; 29 February drawn; two records`,
+  );
+
   // A preview records nothing; each saved file records its kind and style, and nothing else.
   const recordsBefore = (await recordsOf(person.id)).length;
   const preview = await exportOf(person.id, { preview: true });
@@ -420,32 +484,44 @@ try {
   );
 
   // The chart gate (the picture is birth data) and the system switch refuse before anything is drawn.
+  // (Read afresh: `doc` is older than the switch, and a PUT of it would put the system off, so that the gate would not be what refuses.)
+  const {
+    ics_feed_url: _d,
+    updated_at: _e,
+    providers: _g,
+    ...fresh
+  } = await call('GET', '/api/settings');
   await call('PUT', '/api/settings', {
-    ...doc,
+    ...fresh,
     redaction_defaults: { clipboard: 'strip', file: 'strip' },
   });
-  const held = await exportOf(person.id);
-  const heldBody = JSON.parse(held.bytes.toString('utf8'));
-  if (held.res.status !== 409 || !heldBody.errors?.some((e) => e.code === 'CHARTS_WITHHELD'))
-    fail(
-      `under strip: expected 409 CHARTS_WITHHELD, got ${held.res.status} ${held.bytes.toString().slice(0, 200)}`,
-    );
+  for (const chart of ['mesoamerican-birth', 'mesoamerican-cycles']) {
+    const held = await exportOf(person.id, { chart });
+    const heldBody = JSON.parse(held.bytes.toString('utf8'));
+    if (held.res.status !== 409 || !heldBody.errors?.some((e) => e.code === 'CHARTS_WITHHELD'))
+      fail(
+        `${chart} under strip: expected 409 CHARTS_WITHHELD, got ${held.res.status} ${held.bytes.toString().slice(0, 200)}`,
+      );
+  }
   await call('PUT', '/api/settings', {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
   });
   await call('PATCH', '/api/settings/charts', { mesoamerican: { enabled: false } });
-  for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
-    const off = await exportOf(person.id, over);
-    const body = JSON.parse(off.bytes.toString('utf8'));
-    if (off.res.status !== 422 || !body.errors?.some((e) => e.code === 'CHART_SYSTEM_OFF'))
-      fail(
-        `switched off: expected 422 CHART_SYSTEM_OFF, got ${off.res.status} ${off.bytes.toString().slice(0, 200)}`,
-      );
-  }
+  for (const chart of ['mesoamerican-birth', 'mesoamerican-cycles'])
+    for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
+      const off = await exportOf(person.id, { ...over, chart });
+      const body = JSON.parse(off.bytes.toString('utf8'));
+      if (off.res.status !== 422 || !body.errors?.some((e) => e.code === 'CHART_SYSTEM_OFF'))
+        fail(
+          `${chart} switched off: expected 422 CHART_SYSTEM_OFF, got ${off.res.status} ${off.bytes.toString().slice(0, 200)}`,
+        );
+    }
+  const viewCount = async (view) =>
+    (await recordsOf(person.id)).filter((r) => r.chart_ref?.view === view).length;
   if (
-    (await recordsOf(person.id)).filter((r) => r.chart_ref?.view === 'mesoamerican-birth')
-      .length !== 4
+    (await viewCount('mesoamerican-birth')) !== 4 ||
+    (await viewCount('mesoamerican-cycles')) !== 2
   )
     fail('a refused request wrote a record');
   console.log(

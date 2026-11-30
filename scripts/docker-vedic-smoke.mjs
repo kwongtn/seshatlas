@@ -559,6 +559,114 @@ try {
     'wave 2 pictures: the ring with all 27 names and the dasha with its nine lords (no name, date or place), the same bytes twice, a 1200 px PNG, both drawn without the birth place',
   );
 
+  // 5d. MM.D wave 3: the Ashtakavarga points grid. The block is off until switched on (`charts.vedic.ashtakavarga`), and then there is no
+  // table to draw: the picture is refused CHART_NOT_COMPUTABLE. Switched on, the twelve points of each `table` (the seven added, a body or
+  // the Ascendant) are on the face in the order of the signs and equal the payload's; the seven added are the known 337 together. The grid
+  // is counted from the Ascendant, so it needs the birth place: refused CHART_NEEDS_PLACE without it, and with it withheld by the redaction
+  // setting. A table the option does not list is refused and draws nothing.
+  const countsOf = (svg) =>
+    words(svg)
+      .filter((t) => /^\d+$/.test(t))
+      .slice(-12)
+      .map(Number);
+  const refusedCode = async (id, over) => {
+    const r = await pic(id, 'vedic-ashtakavarga', { preview: true, ...over });
+    const b = await r.json();
+    return `${r.status} ${b.errors?.map((e) => e.code).join(',')}`;
+  };
+  if ((await refusedCode(person.id, {})) !== '422 CHART_NOT_COMPUTABLE')
+    fail(`block off: the Ashtakavarga picture answered ${await refusedCode(person.id, {})}`);
+  await vedic({ ashtakavarga: true });
+  const av = (await stateOf(person.id)).payload.ashtakavarga;
+  if (av?.status !== 'ok' || av.sav.length !== 12 || av.sav.reduce((x, y) => x + y, 0) !== 337)
+    fail(`the Ashtakavarga block: ${JSON.stringify(av)?.slice(0, 200)}`);
+  const grid = async (table) => {
+    const r = await pic(person.id, 'vedic-ashtakavarga', {
+      preview: true,
+      options: { density: 'full', ...(table ? { table } : {}) },
+    });
+    return { status: r.status, svg: await r.text() };
+  };
+  const seven = await grid(undefined);
+  const sevenWords = words(seven.svg);
+  if (seven.status !== 200 || !seven.svg.startsWith('<svg') || !sevenWords.includes('Seven added'))
+    fail(`the Ashtakavarga picture: ${seven.status} ${seven.svg.slice(0, 160)}`);
+  for (const sign of ['Mesha', 'Vrishabha', 'Meena'])
+    if (!sevenWords.includes(sign)) fail(`the Ashtakavarga picture lacks the sign ${sign}`);
+  if (!same(countsOf(seven.svg), av.sav)) fail(`the seven added are ${countsOf(seven.svg)}`);
+  if ((await grid('sav')).svg !== seven.svg) fail('table sav is not the default table');
+  for (const [table, word, points] of [
+    ...av.bav.map((b) => [b.target, b.target[0].toUpperCase() + b.target.slice(1), b.points]),
+    ['lagna', 'Ascendant', av.lagna.points],
+  ]) {
+    const g = await grid(table);
+    if (g.status !== 200 || !words(g.svg).includes(word) || !same(countsOf(g.svg), points))
+      fail(`table ${table}: ${g.status} ${countsOf(g.svg)} (want ${points} and the word ${word})`);
+  }
+  if ((await grid('jupiter')).svg === seven.svg) fail('another table is the same picture');
+  if ((await grid('seven')).status !== 422) fail('a table that is not listed was drawn');
+  if (/Ayodhya|Priya|1990-01-15|26\.7922|82\.1998|Kolkata|\+05:30/.test(seven.svg))
+    fail('the Ashtakavarga file carries the person, the date or the place');
+  if ((await grid(undefined)).svg !== seven.svg)
+    fail('the Ashtakavarga is not the same bytes twice');
+  const avPng = Buffer.from(
+    await (
+      await pic(person.id, 'vedic-ashtakavarga', {
+        format: 'png',
+        png_size: 1200,
+        text_mode: undefined,
+        preview: true,
+      })
+    ).arrayBuffer(),
+  );
+  if (
+    avPng.subarray(1, 4).toString() !== 'PNG' ||
+    Math.max(avPng.readUInt32BE(16), avPng.readUInt32BE(20)) !== 1200
+  )
+    fail('the Ashtakavarga PNG is not a 1200 px PNG');
+  // A saved file writes one record naming the kind.
+  const saved = await pic(person.id, 'vedic-ashtakavarga');
+  const named = (saved.headers.get('content-disposition') ?? '').match(/filename="([^"]+)"/)?.[1];
+  if (
+    !saved.ok ||
+    !/^seshatlas-vedic-ashtakavarga-\d{4}-\d{2}-\d{2}-[0-9a-f]{6}\.svg$/.test(named ?? '')
+  )
+    fail(`the saved Ashtakavarga file is named ${named} (${saved.status})`);
+  const avRecs = (await call('GET', `/api/entities/${person.id}`)).left_system.exports.filter(
+    (r) => r.chart_ref?.view === 'vedic-ashtakavarga',
+  );
+  if (avRecs.length !== 1) fail(`records of vedic-ashtakavarga: ${avRecs.length}`);
+  // No place: the block says so and the picture is refused for the place; and a place the redaction setting withholds is the same refusal.
+  if ((await refusedCode(bare.id, {})) !== '422 CHART_NEEDS_PLACE')
+    fail(`no place: the Ashtakavarga answered ${await refusedCode(bare.id, {})}`);
+  if ((await call('GET', `/api/entities/${bare.id}`)).left_system.exports.length !== 0)
+    fail('no place: a refusal wrote a record');
+  // (A fresh read: a PUT of the earlier `doc` would give the chart settings back as they were, the Ashtakavarga block off.)
+  const redact = async (defaults, options = {}) => {
+    const {
+      ics_feed_url: _f,
+      updated_at: _u,
+      providers: _p,
+      ...fresh
+    } = await call('GET', '/api/settings');
+    await call('PUT', '/api/settings', {
+      ...fresh,
+      redaction_defaults: defaults,
+      redaction_options: { ...fresh.redaction_options, ...options },
+    });
+  };
+  await redact(
+    { clipboard: 'pseudonymize', file: 'pseudonymize' },
+    { keep_birth_data: true, keep_locations: false, coarsen_dates: null },
+  );
+  if ((await refusedCode(person.id, {})) !== '422 CHART_NEEDS_PLACE')
+    fail(`place withheld: the Ashtakavarga answered ${await refusedCode(person.id, {})}`);
+  await redact({ clipboard: 'none', file: 'none' });
+  await vedic({ ashtakavarga: null });
+  console.log(
+    'wave 3 Ashtakavarga: block off refused CHART_NOT_COMPUTABLE; on, the seven added (337), the seven bodies and the Ascendant equal the payload, the same bytes twice, a 1200 px PNG, one record; no place or place withheld: CHART_NEEDS_PLACE; table "seven" refused',
+  );
+
   // 6. The options reach the payload; what the provider does not offer is refused and changes nothing.
   await vedic({ node: 'mean', house_system: 'equal', year_length: 'julian', dasha_levels: 5 });
   const o = (await stateOf(person.id)).payload;
@@ -617,7 +725,13 @@ try {
   if (!same(after, { ...original }))
     fail(`settings after switching off ${JSON.stringify(after)}, were ${JSON.stringify(original)}`);
   console.log('switched off: no vedic state, settings as at the start');
-  for (const chart of ['vedic-north', 'vedic-south', 'vedic-dasha', 'vedic-nakshatra']) {
+  for (const chart of [
+    'vedic-north',
+    'vedic-south',
+    'vedic-dasha',
+    'vedic-nakshatra',
+    'vedic-ashtakavarga',
+  ]) {
     const gone = await pic(person.id, chart, { preview: true });
     const goneBody = await gone.json();
     if (gone.status !== 422 || !goneBody.errors?.some((e) => e.code === 'CHART_SYSTEM_OFF'))
@@ -625,7 +739,7 @@ try {
         `switched off: ${chart} answered ${gone.status} ${JSON.stringify(goneBody).slice(0, 200)}`,
       );
   }
-  console.log('switched off: all four pictures refused CHART_SYSTEM_OFF');
+  console.log('switched off: all five pictures refused CHART_SYSTEM_OFF');
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);

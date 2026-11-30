@@ -243,6 +243,106 @@ try {
     fail('the text after clearing the options is not the text of step 2');
   console.log('options cleared: the payload and text equal those of step 2');
 
+  // 4b. MM.D wave 3: the counts grid (the elements in rows, the modalities in columns) through the export route. Every body of the natal
+  // chart (here twelve, the nodes included) is counted once, by its sign: the element is the sign's place in the zodiac order modulo 4,
+  // the modality modulo 3, so the file must say the numbers worked out here from the payload's own signs. A body's sign does not depend on
+  // the place, so a birth with no place and the same birth with the place withheld give the very same bytes.
+  const SIGNS = [
+    'aries',
+    'taurus',
+    'gemini',
+    'cancer',
+    'leo',
+    'virgo',
+    'libra',
+    'scorpio',
+    'sagittarius',
+    'capricorn',
+    'aquarius',
+    'pisces',
+  ];
+  const ELEMENTS = ['Fire', 'Earth', 'Air', 'Water'];
+  const MODALITIES = ['Cardinal', 'Fixed', 'Mutable'];
+  const picture = async (id, over = {}) => {
+    const res = await fetch(`${BASE}/api/entities/${id}/charts/export`, {
+      method: 'POST',
+      headers: {
+        origin: BASE,
+        cookie: cookies,
+        'x-csrf-token': csrf,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        chart: 'western-counts',
+        format: 'svg',
+        theme: 'light',
+        header: 'minimal',
+        as_of: '2026-06-15',
+        language: 'en',
+        options: { density: 'full' },
+        text_mode: 'live',
+        preview: true,
+        ...over,
+      }),
+    });
+    return { status: res.status, text: await res.text() };
+  };
+  const redact = async (defaults, options = {}) => {
+    const {
+      ics_feed_url: _f,
+      updated_at: _u,
+      providers: _p,
+      ...fresh
+    } = await call('GET', '/api/settings');
+    await call('PUT', '/api/settings', {
+      ...fresh,
+      redaction_defaults: defaults,
+      redaction_options: { ...fresh.redaction_options, ...options },
+    });
+  };
+  await redact({ clipboard: 'none', file: 'none' });
+  const cells = ELEMENTS.flatMap((_, e) =>
+    MODALITIES.map((_, m) => SIGNS.filter((_, i) => i % 4 === e && i % 3 === m)[0]),
+  );
+  const want = cells.map((sign) => base.payload.natal.bodies.filter((b) => b.sign === sign).length);
+  if (want.reduce((x, y) => x + y, 0) !== base.payload.natal.bodies.length)
+    fail(`the counts worked out here do not add up to the bodies: ${want}`);
+  const grid = await picture(person.id);
+  const gridWords = [...grid.text.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+  if (grid.status !== 200 || !grid.text.startsWith('<svg'))
+    fail(`western-counts: ${grid.status} ${grid.text.slice(0, 200)}`);
+  for (const w of [...ELEMENTS, ...MODALITIES])
+    if (!gridWords.includes(w)) fail(`the counts grid lacks the word ${w}`);
+  if (gridWords.filter((t) => /^\d+$/.test(t)).join() !== want.join())
+    fail(`the counts are ${gridWords.filter((t) => /^\d+$/.test(t))}, not ${want}`);
+  const said = ELEMENTS.flatMap((el, e) =>
+    MODALITIES.map((mo, m) => `${el}, ${mo}: ${want[e * 3 + m]}`),
+  );
+  if (!said.every((line) => grid.text.includes(line)))
+    fail('the description of the counts grid does not say the counts');
+  if (/Smoke|2000-01-01|Greenwich|51\.4779|Europe\//.test(grid.text))
+    fail('the counts grid carries the person, the date or the place');
+  if ((await picture(person.id)).text !== grid.text)
+    fail('the counts grid is not the same bytes twice');
+  const noPlace = await call('POST', '/api/entities', {
+    type: 'person',
+    name: 'Smoke Noplace',
+    gender: 'female',
+    birth: { ...person.birth, location: undefined },
+  });
+  if ((await picture(noPlace.id)).text !== grid.text)
+    fail('the counts grid of a birth with no place is not the same file');
+  await redact(
+    { clipboard: 'pseudonymize', file: 'pseudonymize' },
+    { keep_birth_data: true, keep_locations: false, coarsen_dates: null },
+  );
+  if ((await picture(person.id)).text !== grid.text)
+    fail('the counts grid with the place withheld is not the same file');
+  await redact({ clipboard: 'none', file: 'none' });
+  console.log(
+    `wave 3 counts grid: the twelve cells ${want.join(' ')} equal the signs of the ${base.payload.natal.bodies.length} bodies, the words of the rows and columns, no person, date or place; the same file for a birth with no place and with the place withheld`,
+  );
+
   // 5. The fixed stars (MM.4b). The image holds the pinned star file, the status names it, and the pack carries its star sets.
   const sum = docker('exec', NAME, 'sha256sum', STAR_FILE_IN_IMAGE);
   if (sum.status !== 0) fail(`${STAR_FILE_IN_IMAGE} is not in the image: ${sum.stderr}`);

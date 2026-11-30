@@ -135,6 +135,8 @@ try {
     ['numerology-glossary', 'numerology', 'numerology', 8],
     ['hebrew-glossary', 'hebrew', 'hebrew', 5],
     ['kp-glossary', 'kp', 'kp', 5],
+    // Wave 3 adds the four elements and the three modalities to the Western guide (its ids are not quoted in the yaml).
+    ['western-astrology-glossary', 'western-astrology', '(?:element|modality)', 7],
   ]) {
     const listed = list.items.find((g) => g.id === id);
     if (!listed?.builtin || listed.source !== 'builtin' || listed.scope !== scope)
@@ -146,7 +148,7 @@ try {
         new URL(`../packages/packs/guides/${id}/terms/${locale}.yaml`, import.meta.url),
         'utf8',
       );
-      const ids = [...file.matchAll(new RegExp(`^  "(${namespace}:[a-z0-9-]+)":`, 'gm'))].map(
+      const ids = [...file.matchAll(new RegExp(`^  "?(${namespace}:[a-z0-9-]+)"?:`, 'gm'))].map(
         (m) => m[1],
       );
       if (ids.length < min || new Set(ids).size !== ids.length)

@@ -517,8 +517,12 @@ test('Mesoamerican: Save as a picture: the preview is the exact bytes of the exp
   await charts(page).getByRole('button', { name: SAVE }).click();
   const box = dialog(page);
   await expect(box).toBeVisible();
-  // One kind: the dialog has no picker for it, and says what the file shows (no place) and what it leaves.
-  await expect(box.getByRole('radio', { name: /Mesoamerican birth day/ })).toHaveCount(0);
+  // Two kinds since MM.D wave 3 (the birth day and the cycles: flipped by design, it had one kind and no picker): the dialog opens on the
+  // birth day the page shows, and says what the file shows (no place) and what it leaves.
+  await expect(box.getByRole('radio', { name: /Mesoamerican birth day/ })).toBeChecked();
+  await expect(
+    box.getByRole('radio', { name: "Mesoamerican, Tzolk'in, Haab and Calendar Round" }),
+  ).not.toBeChecked();
   await expect(box.getByRole('status')).toHaveText('Preview updated.');
   await expect(box).toContainText(
     "The birth date as calendar positions: the Long Count, the Tzolk'in, the Haab, the Calendar Round, the thirteen-day group, the Lord of the Night, the year bearer, the Aztec day and the Dreamspell count. No place name.",
@@ -707,8 +711,9 @@ test('Feng Shui: the compass tour by arrows (one tab stop, Home and End, Enter p
   const mara = await house(diary, 'Mara Gatehouse');
   await fsOn(diary);
   const tab = await openFs(page, mara.id);
-  // A property with a Kua and a facing has both figures: the compass, then the plate.
-  await expect(figure(page)).toHaveCount(2);
+  // A property with a Kua and a facing has three figures since MM.D wave 3 (flipped by design, it had two): the compass, the plate, then
+  // the ring of the 24 mountains (its own tests are in mm-wave3-pictures.spec.ts).
+  await expect(figure(page)).toHaveCount(3);
   const [compass, plate] = [figure(page).nth(0), figure(page).nth(1)];
   expect((await marksOf(compass)).map(([k]) => k)).toEqual(COMPASS_KEYS);
   expect((await marksOf(plate)).map(([k]) => k)).toEqual(PLATE_KEYS);
@@ -1232,7 +1237,7 @@ test('the print view takes ?kind=mesoamerican and ?kind=fengshui with the closed
   ] as const) {
     await page.goto(`/entities/${mara.id}/chart/print?kind=fengshui${query}`);
     await expect(page.getByRole('heading', { level: 1, name: NAME })).toBeVisible();
-    await expect(scenes(page), query).toHaveCount(2);
+    await expect(scenes(page), query).toHaveCount(3); // the compass, the plate and (wave 3) the ring of the 24 mountains
     await expect(scenes(page).nth(1).locator(':scope > title'), query).toHaveText(plateTitle);
     // The pictures say which end is up (the sentence above the palaces table says its own order and is not a picture).
     const said = (await page.locator('main figure').allInnerTexts()).join('\n');
@@ -1273,7 +1278,7 @@ test('the print view takes ?kind=mesoamerican and ?kind=fengshui with the closed
   await expect(page).toHaveURL(
     /\/chart\/print\?kind=fengshui&as_of=\d{4}-\d\d-\d\d&orientation=north_up&plate=natal$/,
   );
-  await expect(scenes(page)).toHaveCount(2);
+  await expect(scenes(page)).toHaveCount(3);
   expect(await exportsOf(diary, mara.id)).toHaveLength(0);
 });
 
@@ -1375,7 +1380,7 @@ test('on a phone (390 px) the pictures fit the screen: the Mesoamerican figure (
   await page.keyboard.press('Escape');
 
   await openFs(page, mara.id);
-  await expect(figure(page)).toHaveCount(2);
+  await expect(figure(page)).toHaveCount(3);
   for (const orientation of [SOUTH_UP, NORTH_UP]) {
     await panel(page).getByRole('radio', { name: orientation }).check();
     expect(await fitsWidth(page), `Feng Shui pictures ${orientation}`).toBe(true);

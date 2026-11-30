@@ -413,16 +413,18 @@ test('Vedic: the tab opens as a Table with the group "Show the chart as"; the La
   await expect(tab.getByRole('button', { name: SAVE })).toBeVisible();
   expect(await remembered(page, 'charts.vedic.view')).toBe(null);
 
-  // The picture: the Layout offers the four pictures, the North one first.
+  // The picture: the Layout offers the five pictures (the fifth, the Ashtakavarga points, came with MM.D wave 3: flipped by design, it was
+  // four), the North one first.
   await tab.getByRole('radio', { name: PICTURE }).check();
   const layout = tab.getByRole('group', { name: 'Layout' });
-  await expect(layout.getByRole('radio')).toHaveCount(4);
+  await expect(layout.getByRole('radio')).toHaveCount(5);
   await expect(layout.getByRole('radio', { name: /^North Indian \(diamond\)$/ })).toBeChecked();
   for (const name of [
     'North Indian (diamond)',
     'South Indian (square)',
     'Dasha periods (bars)',
     'Nakshatra ring',
+    'Ashtakavarga points',
   ])
     await expect(layout.getByRole('radio', { name, exact: true })).toBeAttached();
   await layout.getByRole('radio', { name: DASHA }).check();
@@ -487,7 +489,7 @@ test('Vedic: the tab opens as a Table with the group "Show the chart as"; the La
   await page.keyboard.press('Shift+Tab');
   expect(await activeMark(page)).toBe('vedic.dasha.period.0');
 
-  // The choice is remembered per viewer; the dialog opens on the picture the page shows and offers all four kinds.
+  // The choice is remembered per viewer; the dialog opens on the picture the page shows and offers all five kinds (four before MM.D wave 3).
   await page.reload();
   await charts(page).getByRole('tab', { name: TAB.vedic }).click();
   await expect(panel(page).getByRole('radio', { name: PICTURE })).toBeChecked();
@@ -499,6 +501,7 @@ test('Vedic: the tab opens as a Table with the group "Show the chart as"; the La
     'Vedic, South Indian layout',
     'Vedic, dasha periods',
     'Vedic, nakshatra ring',
+    'Vedic, Ashtakavarga points', // the fifth kind of the tab (MM.D wave 3)
   ])
     await expect(box.getByRole('radio', { name })).toBeAttached();
   await expect(box.getByRole('radio', { name: 'Vedic, dasha periods' })).toBeChecked();

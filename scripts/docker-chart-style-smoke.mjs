@@ -248,9 +248,20 @@ try {
     fail('the exported picture is not drawn in the print style');
 
   // 4. The Vedic pictures take the style of their own family: a file of the North square (MM.5f), of the dasha bars and of the nakshatra
-  // ring (MM.D wave 2) in the print style, and its record.
-  await call('PATCH', '/api/settings/charts', { vedic: { enabled: true } });
-  for (const chart of ['vedic-north', 'vedic-dasha', 'vedic-nakshatra']) {
+  // ring (MM.D wave 2), of the Ashtakavarga grid (its block on), of the KP bars (the family `vedic` too) and of the Western counts grid (wave
+  // 3, the family `western`, chosen print above) in the print style, and its record.
+  await call('PATCH', '/api/settings/charts', {
+    vedic: { enabled: true, ashtakavarga: true },
+    kp: { enabled: true },
+  });
+  for (const chart of [
+    'vedic-north',
+    'vedic-dasha',
+    'vedic-nakshatra',
+    'vedic-ashtakavarga',
+    'kp-sublords',
+    'western-counts',
+  ]) {
     const vres = await call(
       'POST',
       `/api/entities/${person.id}/charts/export`,
@@ -304,7 +315,14 @@ try {
     },
     property: { facing_degrees: 180, period: 9 },
   });
-  for (const chart of ['mesoamerican-birth', 'fengshui-mansions', 'fengshui-plate']) {
+  // Wave 3 adds the facing ring and the Mesoamerican cycles.
+  for (const chart of [
+    'mesoamerican-birth',
+    'fengshui-mansions',
+    'fengshui-plate',
+    'fengshui-facing',
+    'mesoamerican-cycles',
+  ]) {
     const cres = await call(
       'POST',
       `/api/entities/${house.id}/charts/export`,

@@ -525,6 +525,67 @@ try {
     'fengshui-plate: the natal, annual (2026) and monthly (North at the top) plates each say so in their own title; PNG long side 1200',
   );
 
+  // MM.D wave 3: the ring of the 24 mountains and the facing. The names are the 24 of the payload's `labels.mountain` (round R-7.2), each
+  // with its number; the facing and the sitting say their mountain and the bearing (180: Wu faces, Zi sits; 165: Bing and Ren). South at
+  // the top is the default and North at the top another picture that says so; a property without a facing gets the calm 200 that
+  // says none is recorded (no ring, no name): a property with a birth, so that the chart exists, and no facing typed.
+  const mountains = fh.payload.labels.mountain;
+  if (Object.keys(mountains).length !== 24)
+    fail(`labels.mountain holds ${Object.keys(mountains).length} names, not 24`);
+  const ring = await exportOf(house, 'fengshui-facing');
+  const ringSvg = svgOf(ring);
+  const unescaped = (t) => t.replaceAll('&#39;', "'");
+  if (
+    !fileOk(ring, 'fengshui-facing') ||
+    !ringSvg.includes('Feng Shui, twenty-four mountains and the facing') ||
+    !ringSvg.includes('South at the top') ||
+    !Object.values(mountains).every(
+      (m) => ringSvg.includes(m.en) && ringSvg.includes(m['zh-CN']),
+    ) ||
+    !unescaped(ringSvg).includes('Facing: Wu (午), Bearing 180.0°. Sitting: Zi (子).')
+  )
+    fail(`the facing ring SVG: ${ring.res.status} ${ringSvg.slice(0, 200)}`);
+  if (!(await exportOf(house, 'fengshui-facing')).bytes.equals(ring.bytes))
+    fail('the facing ring is not deterministic');
+  const ringNorth = await exportOf(house, 'fengshui-facing', {
+    options: { orientation: 'north_up' },
+  });
+  if (
+    !fileOk(ringNorth, 'fengshui-facing') ||
+    !svgOf(ringNorth).includes('North at the top') ||
+    svgOf(ringNorth).includes('South at the top') ||
+    ringNorth.bytes.equals(ring.bytes)
+  )
+    fail('the facing ring with North at the top is not another picture that says so');
+  const ringDated = svgOf(await exportOf(dated, 'fengshui-facing', { preview: true }));
+  if (!unescaped(ringDated).includes('Facing: Bing (丙), Bearing 165.0°. Sitting: Ren (壬).'))
+    fail('the ring of a facing of 165 does not name Bing and Ren');
+  const ringPng = await exportOf(house, 'fengshui-facing', {
+    format: 'png',
+    png_size: 1200,
+    text_mode: undefined,
+  });
+  if (png(ringPng) !== 1200) fail(`the ring PNG: ${ringPng.res.status} long side ${png(ringPng)}`);
+  const unfaced = await call('POST', '/api/entities', {
+    type: 'property',
+    name: 'Smoke Unfaced',
+    gender: 'female',
+    birth: wall('2000-08-16T04:00:00+08:00'),
+  });
+  const noFacing = await exportOf(unfaced, 'fengshui-facing', { preview: true });
+  const noFacingSvg = svgOf(noFacing);
+  if (
+    noFacing.res.status !== 200 ||
+    !noFacingSvg.startsWith('<svg') ||
+    !noFacingSvg.includes('Not drawn: no facing is recorded for this property') ||
+    noFacingSvg.includes('Zi (') ||
+    /Facing: /.test(noFacingSvg)
+  )
+    fail(`no facing: ${noFacing.res.status} ${noFacingSvg.slice(0, 200)}`);
+  console.log(
+    'fengshui-facing: the 24 names with Wu facing and Zi sitting at 180 (Bing and Ren at 165), South at the top and North at the top two pictures, the same bytes twice, PNG long side 1200; no facing: a 200 file that says none is recorded, no name',
+  );
+
   // A property has no Kua: the compass is refused as a chart that cannot be drawn, and nothing is written for it.
   const noKua = await exportOf(house, 'fengshui-mansions');
   if (noKua.res.status !== 422 || !noKua.bytes.toString().includes('CHART_NOT_COMPUTABLE'))
@@ -540,6 +601,10 @@ try {
     .map((r) => r.chart_ref?.view)
     .sort();
   const wantKinds = [
+    'fengshui-facing',
+    'fengshui-facing',
+    'fengshui-facing',
+    'fengshui-facing',
     'fengshui-mansions',
     'fengshui-mansions',
     'fengshui-mansions',
@@ -553,7 +618,7 @@ try {
   if (/Smoke|2024-02-04/.test(JSON.stringify(await recordsOf(man))))
     fail('a record carries the person');
   console.log(
-    'records: four files of each kind (SVG twice, North at the top and PNG for the compass; natal, annual, monthly and PNG for the plate), none for the preview',
+    'records: four files of each kind (SVG twice, North at the top and PNG for the compass and the facing ring; natal, annual, monthly and PNG for the plate), none for the preview',
   );
 
   // The chart gate refuses both kinds under strip (the picture is birth data).
@@ -564,6 +629,7 @@ try {
   for (const [e, chart] of [
     [man, 'fengshui-mansions'],
     [house, 'fengshui-plate'],
+    [house, 'fengshui-facing'],
   ]) {
     const held = await exportOf(e, chart);
     if (held.res.status !== 409 || !held.bytes.toString().includes('CHARTS_WITHHELD'))
@@ -573,7 +639,7 @@ try {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
   });
-  console.log('under strip: both kinds refused 409 CHARTS_WITHHELD');
+  console.log('under strip: all three kinds refused 409 CHARTS_WITHHELD');
 
   // 7. Every option cleared: the first payloads come back byte for byte.
   await fs({ target: null, year_boundary: null, school: null });
@@ -607,6 +673,7 @@ try {
   for (const [e, chart] of [
     [man, 'fengshui-mansions'],
     [house, 'fengshui-plate'],
+    [house, 'fengshui-facing'],
   ])
     for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
       const off = await exportOf(e, chart, over);
@@ -616,7 +683,7 @@ try {
   if ((await recordsOf(man)).length + (await recordsOf(house)).length !== recordsNow)
     fail('a refused request wrote a record');
   console.log(
-    'switched off: both kinds refused CHART_SYSTEM_OFF (file, preview, PNG), no new record',
+    'switched off: all three kinds refused CHART_SYSTEM_OFF (file, preview, PNG), no new record',
   );
   console.log('OK');
 } catch (e) {
