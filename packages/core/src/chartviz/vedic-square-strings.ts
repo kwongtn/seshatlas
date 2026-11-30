@@ -27,6 +27,8 @@ export type VedicStrings = {
   graha: Readonly<Record<VedicGraha, string>>;
   /** The visible line under a North picture when the houses of the chart are the equal ones. A file has no table, so it points at none. */
   bySign: string;
+  /** The word before the division's number in the line under a divisional chart (`Division D9, Navamsa`; V-3). */
+  division: string;
 };
 
 export const VEDIC_STRINGS_EN: VedicStrings = {
@@ -52,6 +54,7 @@ export const VEDIC_STRINGS_EN: VedicStrings = {
     ketu: 'Ke',
   },
   bySign: 'Drawn by sign: each box is a whole sign, counted from the sign of the Ascendant.',
+  division: 'Division',
 };
 
 export const VEDIC_STRINGS_ZH_CN: VedicStrings = {
@@ -75,6 +78,7 @@ export const VEDIC_STRINGS_ZH_CN: VedicStrings = {
     ketu: '计',
   },
   bySign: '按星座排布：各格是一个整星座，宫位自上升星座起数。',
+  division: '分盘',
 };
 
 /** The lines a Vedic file adds to the export header strings: the chart type of each kind and the approximate-time sentence (the shared one says "double hour", a 紫微 word). */

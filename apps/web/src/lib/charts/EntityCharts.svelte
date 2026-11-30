@@ -296,7 +296,7 @@
         <div aria-busy="true"><Skeleton lines={5} /><span class="visually-hidden" role="status">{t('charts.working')}</span></div>
       {:else}
         {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
-        {@const printTo = printHref(entity.id, id, charts.data?.as_of, pictures.vedic?.layout, pictures.fengshui ?? undefined)}
+        {@const printTo = printHref(entity.id, id, charts.data?.as_of, pictures.vedic?.layout, pictures.fengshui ?? undefined, pictures.vedic?.division)}
         <div class="body" aria-busy={charts.loading}>
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} {entity} /><DiagramPacks provider={id} payload={chart.payload} providerVersion={chart.provider_version} asOf={charts.data?.as_of ?? ''} {entity} {consent} onsaved={onrecorded} />
           <!-- Background (ADR-0086): the history of the method pack the chart was drawn with (the person's choice, else the built-in), below the chart. -->

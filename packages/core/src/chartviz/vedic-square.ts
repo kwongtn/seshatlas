@@ -14,6 +14,7 @@
 import type { VedicGraha } from '../providers/chart-data-vedic.js';
 import type { VedicPayload } from '../providers/vedic.js';
 import { wrapText } from './header.js';
+import { type VedicDivision, vedicDivisionNumber } from './kinds.js';
 import {
   type Density,
   type GroupNode,
@@ -72,6 +73,11 @@ export type VedicSceneOptions = {
   label?: string;
   /** The look (ADR-0075). Never changes a calculation. */
   style?: ChartStyle;
+  /**
+   * The boxes are a divisional chart (V-3): its number and its name (the payload's `labels.vargas`). The picture then says so, in a visible
+   * line under the frame, in the title and in the description. Absent: the birth chart, drawn exactly as before.
+   */
+  division?: { varga: number; name?: string | undefined };
 };
 
 // ---- the geometry (status 3.6: exact fractions, in quarters of the square's side) ----------------------------------------------
@@ -392,6 +398,9 @@ function build(
   const showAsc = showNumerals && ascBox !== undefined;
   const showR = showNumerals;
   const full = density === 'full';
+  // A divisional chart has no degree in its boxes (the block holds the sign only): no room is kept for one.
+  const degrees =
+    full && [...boxes.values()].some((b) => b.grahas.some((g) => Number.isFinite(g.degree)));
   const ns = `vedic.${layout}`;
   const ascSign = ascBox?.sign ?? 1;
 
@@ -529,7 +538,7 @@ function build(
     const sz = round2(BASE_SIZE[density] * scale);
     const rs = round2(sz * 0.72);
     const ds = round2(sz * 0.73);
-    const h = sz * (ASCENT + DESCENT) + (full ? 3 + ds * (ASCENT + DESCENT) : 0);
+    const h = sz * (ASCENT + DESCENT) + (degrees ? 3 + ds * (ASCENT + DESCENT) : 0);
     const tried: { dims: Dim[]; at: Pt[]; sz: number; rs: number; ds: number }[] = [];
     for (const region of regions) {
       const dims: Dim[] = region.box.grahas.map((g) => {
@@ -655,9 +664,16 @@ function build(
     width: 2.5,
   });
 
-  // The note under a North picture whose houses are the equal ones: the boxes are whole signs.
+  // The note under a North picture whose houses are the equal ones: the boxes are whole signs. A divisional chart names its division in
+  // a line of its own just under the frame (names and numbers only: the word, D and the number, the division's name).
+  const division = options.division;
+  const caption = division
+    ? `${S.division} D${division.varga}${division.name ? `, ${division.name}` : ''}`
+    : null;
+  const captionLines = caption ? wrapText(caption, 12, 600) : [];
   const noteLines = layout === 'north' && input.equalHouses ? wrapText(S.bySign, 11, 600) : [];
-  const height = noteLines.length ? 636 + 16 * noteLines.length + 8 : VEDIC_FRAME.size;
+  const lines = captionLines.length + noteLines.length;
+  const height = lines ? 636 + 16 * lines + 8 : VEDIC_FRAME.size;
   const background: SceneNode[] = [
     {
       type: 'rect',
@@ -671,12 +687,26 @@ function build(
       fill: 'paper',
       width: 1,
     },
+    ...captionLines.map((l, i) =>
+      text(
+        `${ns}.note.division.${i}`,
+        l,
+        VEDIC_FRAME.size / 2,
+        636 + 16 * i + ASCENT * 12,
+        12,
+        'ink',
+        {
+          anchor: 'middle',
+          role: 'summary',
+        },
+      ),
+    ),
     ...noteLines.map((l, i) =>
       text(
         `${ns}.note.sign.${i}`,
         l,
         VEDIC_FRAME.size / 2,
-        636 + 16 * i + ASCENT * 11,
+        636 + 16 * (captionLines.length + i) + ASCENT * 11,
         11,
         'muted',
         {
@@ -714,12 +744,15 @@ function build(
       : showAsc
         ? S.southDesc
         : S.southDescNoAsc;
-  const title = layout === 'north' ? S.northTitle : S.southTitle;
+  const kindTitle = layout === 'north' ? S.northTitle : S.southTitle;
+  const title = caption ? `${kindTitle}, ${caption}` : kindTitle;
   return makeScene({
     width: VEDIC_FRAME.size,
     height,
     title: options.label ? `${title}: ${options.label}` : title,
-    desc: [base, facts.length ? `${facts.join('; ')}.` : ''].filter(Boolean).join(' '),
+    desc: [caption ? `${caption}.` : '', base, facts.length ? `${facts.join('; ')}.` : '']
+      .filter(Boolean)
+      .join(' '),
     density,
     layers,
   });
@@ -766,4 +799,65 @@ export function vedicBoxesOf(payload: VedicPayload): VedicBoxes {
     equalHouses,
   };
   return { north: withAsc, south: withAsc };
+}
+
+// ---- the divisional charts (V-3) ----------------------------------------------------------------------------------------------
+
+/** Why a division cannot be drawn: the block is off (no `vargas` key), the pack has no table, the set does not hold it, or the payload does not read. */
+export type VedicDivisionReason = 'block_off' | 'not_in_pack' | 'not_held' | 'unreadable';
+export type VedicDivisionBoxes =
+  | {
+      status: 'ok';
+      /** Absent for the birth chart (`d1`): it is drawn with no division line, exactly as before. */
+      division?: { varga: number; name?: string | undefined };
+      boxes: VedicBoxes;
+    }
+  | { status: 'unavailable'; reason: VedicDivisionReason };
+
+/**
+ * The twelve boxes of a division of a stored payload. `d1` is the birth chart whatever the payload holds (the block may be off): the same
+ * boxes `vedicBoxesOf` gives. Any other division is read from the `vargas` block only: its Ascendant column and its nine grahas, each a
+ * sign key; a division the block does not hold is a typed reason, never the birth chart in its place. A graha has no degree and no
+ * retrograde flag there (the block holds the sign only), so none is drawn. The place rule is the D1 one: without an Ascendant (the chart's
+ * own, and the block's column) North is null and South has no Ascendant mark; nothing is invented.
+ */
+export function vedicDivisionBoxes(
+  payload: VedicPayload,
+  division: VedicDivision,
+): VedicDivisionBoxes {
+  const varga = vedicDivisionNumber(division);
+  if (varga === 1) return { status: 'ok', boxes: vedicBoxesOf(payload) };
+  const block = payload?.vargas;
+  if (!block) return { status: 'unavailable', reason: 'block_off' };
+  if (block.status !== 'ok') return { status: 'unavailable', reason: block.reason };
+  const row = (block.rows ?? []).find((r) => r.varga === varga);
+  if (!row) return { status: 'unavailable', reason: 'not_held' };
+  const unreadable = { status: 'unavailable', reason: 'unreadable' } as const;
+  const names = payload.labels?.rashi;
+  const keys = names ? Object.keys(names) : [];
+  if (keys.length !== 12) return unreadable;
+  const signOf = (key: string) => keys.indexOf(key) + 1;
+  const boxes: { sign: number; grahas: VedicGrahaMark[]; ascendant?: true; name: string }[] =
+    keys.map((k, i) => ({ sign: i + 1, grahas: [], name: names?.[k] ?? k }));
+  for (const g of payload.grahas ?? []) {
+    const s = Object.hasOwn(row.grahas ?? {}, g.body) ? signOf(row.grahas[g.body]) : 0;
+    if (!s) return unreadable;
+    (boxes[s - 1] as (typeof boxes)[number]).grahas.push({
+      body: g.body,
+      degree: Number.NaN,
+      retrograde: false,
+    });
+  }
+  const picked = { varga, name: payload.labels?.vargas?.[String(varga)] };
+  const south: VedicSquareInput = { boxes: boxes.map((b) => ({ ...b })), equalHouses: false };
+  // The place rule, failing closed: the chart's own Ascendant, the block's and the division's must all be there.
+  if (payload.lagna?.status !== 'ok' || block.lagna?.status !== 'ok' || row.lagna == null)
+    return { status: 'ok', division: picked, boxes: { north: null, south } };
+  const a = signOf(row.lagna);
+  if (!a) return unreadable;
+  const withAsc: VedicSquareInput = {
+    boxes: boxes.map((b) => (b.sign === a ? { ...b, ascendant: true as const } : { ...b })),
+    equalHouses: false,
+  };
+  return { status: 'ok', division: picked, boxes: { north: withAsc, south: withAsc } };
 }

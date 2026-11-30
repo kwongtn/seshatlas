@@ -39,11 +39,12 @@ import {
   numerologyPinnaclesWords,
   type Scene,
   type VedicDashaInput,
+  type VedicDivision,
   type VedicNakshatraInput,
   type VedicSquareInput,
   type VedicStrings,
-  vedicBoxesOf,
   vedicDashaWords,
+  vedicDivisionBoxes,
   vedicNakshatraWords,
   type WesternLayer,
   type WesternStrings,
@@ -287,36 +288,43 @@ export const vedicStrings = (t: Translate): VedicStrings => ({
     VEDIC_GRAHAS.map((g) => [g, t(`charts.vd.abbr.${g}` as MessageKey)]),
   ) as VedicStrings['graha'],
   bySign: t('charts.vd.fig.bySign'),
+  division: t('charts.vd.fig.division'),
 });
 
 /**
- * The twelve boxes of a Vedic payload for a layout, or null when it has none (North needs the Ascendant: without the birth place
- * it is not drawn, and the tab says why). On the screen the note about the equal houses is the figure's caption line, not part of the
- * picture, so the scene is built without it.
+ * The twelve boxes of a Vedic payload for a layout and a division (`d1`, the birth chart, by default), or null when it has none (North
+ * needs the Ascendant: without the birth place it is not drawn, and the tab says why; a division the payload does not hold is null too,
+ * never the birth chart in its place). On the screen the note about the equal houses is the figure's caption line, not part of the picture,
+ * so the scene is built without it.
  */
 export function vedicInput(
   payload: VedicPayload,
   layout: 'north' | 'south',
+  division: VedicDivision = 'd1',
 ): VedicSquareInput | null {
-  const boxes = vedicBoxesOf(payload)[layout];
+  const drawn = vedicDivisionBoxes(payload, division);
+  const boxes = drawn.status === 'ok' ? drawn.boxes[layout] : null;
   return boxes ? { boxes: boxes.boxes, equalHouses: false } : null;
 }
 
-/** The North or South picture, or null when it cannot be drawn (no Ascendant for North, or a word the picture cannot hold). */
+/** The North or South picture, or null when it cannot be drawn (no Ascendant for North, a division the payload does not hold, or a word the picture cannot hold). */
 export function vedicScene(
   payload: VedicPayload,
   t: Translate,
   layout: 'north' | 'south',
   density: Density,
   style?: ChartStyle,
+  division: VedicDivision = 'd1',
 ): Scene | null {
-  const input = vedicInput(payload, layout);
+  const input = vedicInput(payload, layout, division);
   if (!input) return null;
+  const drawn = vedicDivisionBoxes(payload, division);
   try {
     return (layout === 'north' ? buildVedicNorthScene : buildVedicSouthScene)(input, {
       strings: vedicStrings(t),
       density,
       ...(style ? { style } : {}),
+      ...(drawn.status === 'ok' && drawn.division ? { division: drawn.division } : {}),
     });
   } catch {
     return null;

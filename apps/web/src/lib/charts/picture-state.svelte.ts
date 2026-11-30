@@ -3,6 +3,7 @@
 // 八字 pillar order. Each picture publishes its own live choices and withdraws them when it goes. Bounded values only: the
 // dialog never sends a string, and nothing here is a setting of its own.
 import type { ChartExportBody } from '@seshatlas/core';
+import type { VedicDivision } from '@seshatlas/core/chartviz';
 import { getContext, setContext } from 'svelte';
 
 type Options = NonNullable<ChartExportBody['options']>;
@@ -25,6 +26,8 @@ export interface PictureState {
   vedic: {
     density: 'glyphs' | 'labelled' | 'full';
     layout: 'north' | 'south' | 'dasha' | 'nakshatra';
+    /** The division the squares draw (V-3): `d1`, the birth chart, or one the payload holds; an option of the two square files. */
+    division?: VedicDivision | undefined;
   } | null;
   /** The Mesoamerican tab's birth-day picture: its detail (the only option of that file). */
   mesoamerican: { density: 'glyphs' | 'labelled' | 'full' } | null;
@@ -89,7 +92,15 @@ export function exportOptions(
       kind === 'vedic-nakshatra') &&
     state.vedic
   )
-    return { density: state.vedic.density };
+    return {
+      density: state.vedic.density,
+      // Only the squares have the option, and `d1` (the default) is left out: the request is what it was before the option existed.
+      ...((kind === 'vedic-north' || kind === 'vedic-south') &&
+      state.vedic.division &&
+      state.vedic.division !== 'd1'
+        ? { division: state.vedic.division }
+        : {}),
+    };
   if (kind === 'numerology-pinnacles' && state.numerology)
     return { density: state.numerology.density };
   if (kind === 'hebrew-year' && state.hebrew) return { density: state.hebrew.density };

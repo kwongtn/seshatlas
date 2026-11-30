@@ -15,6 +15,33 @@ import type { DiagramOption, DiagramPack } from './diagram-pack/types.js';
 /** The style families a picture is drawn in (server `STYLE_FAMILIES`, SPEC 12.9 `chart_styles`). */
 export type KindFamily = 'western' | 'ziwei' | 'bazi' | 'vedic' | 'cycles';
 
+/**
+ * The divisions the Vedic squares can be drawn for (the `division` option of `vedic-north` and `vedic-south`, V-3): `d` and the payload's
+ * `varga` number, the sixteen divisions of the pack's `shodasavarga` set (SPEC 12.13). `d1` is the birth chart and the default; the others
+ * need the `vargas` block (Settings) and a set that holds them. The held-back D5, D6, D8 and D11 are not here.
+ */
+export const VEDIC_DIVISIONS = [
+  'd1',
+  'd2',
+  'd3',
+  'd4',
+  'd7',
+  'd9',
+  'd10',
+  'd12',
+  'd16',
+  'd20',
+  'd24',
+  'd27',
+  'd30',
+  'd40',
+  'd45',
+  'd60',
+] as const;
+export type VedicDivision = (typeof VEDIC_DIVISIONS)[number];
+/** The payload's `varga` number of a division (`d9` is 9). */
+export const vedicDivisionNumber = (d: VedicDivision): number => Number(d.slice(1));
+
 /** What every row holds. A new built-in kind is one object in `KIND_ROWS`. */
 export interface KindRow {
   /** The kind id: the export request's `chart`, the record's `view`, the key of every table derived below. */
@@ -92,7 +119,7 @@ export const KIND_ROWS = [
     source: 'builtin',
     family: 'vedic',
     providers: ['vedic'],
-    options: ['density'],
+    options: ['density', 'division'],
     filePrefix: 'vedic-north',
     printWord: 'vedic',
     termKind: true,
@@ -104,7 +131,7 @@ export const KIND_ROWS = [
     source: 'builtin',
     family: 'vedic',
     providers: ['vedic'],
-    options: ['density'],
+    options: ['density', 'division'],
     filePrefix: 'vedic-south',
     printWord: 'vedic',
     termKind: true,

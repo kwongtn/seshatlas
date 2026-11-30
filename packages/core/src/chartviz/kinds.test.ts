@@ -58,8 +58,9 @@ describe('the six old picture kinds and the closed lists derived from them', () 
       ziwei: ['density', 'period', 'layout', 'gods', 'fly_from'],
       'bazi-pillars': ['density', 'order'],
       'bazi-sky': ['density'],
-      'vedic-north': ['density'],
-      'vedic-south': ['density'],
+      // V-3 added the option `division` to the two squares: an addition to the list, nothing removed or reordered.
+      'vedic-north': ['density', 'division'],
+      'vedic-south': ['density', 'division'],
     });
     expect(first(Object.keys(CHART_EXPORT_OPTION_KEYS))).toEqual([...OLD_KINDS]);
   });
@@ -151,7 +152,8 @@ const OLD_ROWS = {
   'vedic-north': {
     family: 'vedic',
     providers: ['vedic'],
-    options: ['density'],
+    // V-3 added `division` (an addition: the old key and its place are as they were).
+    options: ['density', 'division'],
     filePrefix: 'vedic-north',
     printWord: 'vedic',
     tab: 'vedic',
@@ -159,7 +161,8 @@ const OLD_ROWS = {
   'vedic-south': {
     family: 'vedic',
     providers: ['vedic'],
-    options: ['density'],
+    // V-3 added `division` (an addition: the old key and its place are as they were).
+    options: ['density', 'division'],
     filePrefix: 'vedic-south',
     printWord: 'vedic',
     tab: 'vedic',

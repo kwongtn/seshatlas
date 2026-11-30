@@ -1,5 +1,5 @@
 // The print view (ADR-0072): `/entities/:id/chart/print?kind=western|ziwei|bazi|vedic|mesoamerican|fengshui&as_of=YYYY-MM-DD` (the Vedic
-// picture also takes `&layout=north|south`, MM.5f; the Feng Shui pictures take `&orientation=south_up|north_up` and
+// picture also takes `&layout=north|south`, MM.5f, and the squares `&division=d9`, V-3; the Feng Shui pictures take `&orientation=south_up|north_up` and
 // `&plate=natal|annual|monthly`, MM.D; the Vedic `layout` also names `dasha` and `nakshatra`). The picture of a diagram pack (CP phase 3) is `?kind=pack:<pack id>/<name>` with `&density=` and one
 // `&opt=<option>:<word>` for each option of the pack (`packPrintHref`); its kinds are not in the registry, they come from the installed
 // packs, so `PRINT_KIND` below stays the built-in rows. The kind is the word in the
@@ -8,6 +8,7 @@ import { KIND_ROWS, type PackKindId } from '@seshatlas/core/chartviz';
 import { resolve } from '$app/paths';
 import type { FengShuiOrientation, FengShuiPlateChoice } from './feng-shui-figure.js';
 import type { Provider } from './last-chart.svelte.js';
+import type { VedicDivision } from './vedic-figure.js';
 
 type Rows = (typeof KIND_ROWS)[number];
 // From the registry rows: the print word of each tab that has a picture, and the provider it stands for.
@@ -29,11 +30,13 @@ export const printHref = (
   layout?: PrintLayout,
   /** The Feng Shui orientation and plate on the page (the other charts have none). */
   feng?: { orientation?: FengShuiOrientation | undefined; plate?: FengShuiPlateChoice | undefined },
+  /** The division of the Vedic squares on the page (V-3); `d1`, the birth chart, is left out of the address. */
+  division?: VedicDivision,
 ): string | null => {
   const kind = kindOf(p);
   return kind === null
     ? null
-    : `${resolve('/entities/[id]/chart/print', { id })}?kind=${kind}${asOf ? `&as_of=${asOf}` : ''}${kind === 'vedic' && layout ? `&layout=${layout}` : ''}${kind === 'fengshui' && feng?.orientation ? `&orientation=${feng.orientation}` : ''}${kind === 'fengshui' && feng?.plate ? `&plate=${feng.plate}` : ''}`;
+    : `${resolve('/entities/[id]/chart/print', { id })}?kind=${kind}${asOf ? `&as_of=${asOf}` : ''}${kind === 'vedic' && layout ? `&layout=${layout}` : ''}${kind === 'vedic' && (layout === 'north' || layout === 'south') && division && division !== 'd1' ? `&division=${division}` : ''}${kind === 'fengshui' && feng?.orientation ? `&orientation=${feng.orientation}` : ''}${kind === 'fengshui' && feng?.plate ? `&plate=${feng.plate}` : ''}`;
 };
 
 /** The address of the print view of a diagram pack's picture, with the detail and the option words the page shows now. */

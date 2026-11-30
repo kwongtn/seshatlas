@@ -34,12 +34,14 @@
     validPlate,
   } from './print.js';
   import { markPrintView } from './print-view.js';
+  import { validDivision } from './vedic-figure.js';
 
   let {
     id,
     kind,
     asOf,
     layout = null,
+    division = null,
     orientation = null,
     plate = null,
     density = null,
@@ -49,6 +51,8 @@
     kind: string | null;
     asOf: string | null;
     layout?: string | null;
+    /** The division of the Vedic squares (`d9`); a word that is not one is the birth chart. */
+    division?: string | null;
     orientation?: string | null;
     plate?: string | null;
     /** A diagram pack's picture (`kind=pack:<id>/<name>`): the detail and the option words (`opt=name:word`) of the address. */
@@ -197,6 +201,7 @@
         birthHref=""
         print
         layout={validLayout(layout)}
+        division={validDivision(division)}
         orientation={validOrientation(orientation)}
         plate={validPlate(plate)}
       />

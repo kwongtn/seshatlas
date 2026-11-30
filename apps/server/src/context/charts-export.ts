@@ -50,6 +50,7 @@ import {
   SceneError,
   sceneToSvg,
   type TextOutliner,
+  vedicDivisionBoxes,
   vedicNakshatraOf,
   walkNodes,
 } from '@seshatlas/core/chartviz';
@@ -329,8 +330,27 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
       throw diagram ? sceneRefused(app.log, error, noPlace) : error;
     }
     if (!scene) {
+      // A division of the squares (V-3) is judged first: one the payload does not hold is its own refusal, whatever the place says, and a
+      // division's North needs the division's Ascendant (the birth chart's rule, read from the block too).
+      const square = body.chart === 'vedic-north' || body.chart === 'vedic-south';
+      const division = square ? body.options.division : undefined;
+      const picked =
+        parts.vedic && division && division !== 'd1'
+          ? vedicDivisionBoxes(parts.vedic, division)
+          : null;
+      if (picked?.status === 'unavailable')
+        throw refuse(
+          'VALIDATION_FAILED',
+          'CHART_DIVISION_NOT_HELD',
+          DIVISION_NOT_HELD[picked.reason],
+          '/body/options/division',
+        );
       // The North chart is drawn from the Ascendant: the chart exists, but the place it needs is missing or may not leave.
-      if (body.chart === 'vedic-north' && parts.vedic && parts.vedic.lagna?.status !== 'ok')
+      if (
+        body.chart === 'vedic-north' &&
+        parts.vedic &&
+        (picked ? !picked.boxes.north : parts.vedic.lagna?.status !== 'ok')
+      )
         throw refuse(
           'VALIDATION_FAILED',
           'CHART_NEEDS_PLACE',
@@ -487,6 +507,18 @@ function notComputable(entries: ChartEntry[], need: readonly string[]): string {
   const failed = entries.find((e) => need.includes(e.state.provider_id) && !e.snapshot);
   return failed?.state.message ?? 'This chart cannot be calculated.';
 }
+
+/** Why a division of the Vedic squares cannot be drawn: fixed sentences, one for each reason, with nothing of the request or the person in them. */
+const DIVISION_NOT_HELD = {
+  block_off:
+    'The divisional charts are switched off in Settings: switch them on, or draw the birth chart (D1)',
+  not_in_pack:
+    'The chart-data pack in use has no divisional-chart table: choose a pack that has one, or draw the birth chart (D1)',
+  not_held:
+    'The set of divisions in use does not hold this division: choose another set in Settings, or another division',
+  unreadable:
+    'This division cannot be read from the chart as it is stored: calculate the chart again',
+} as const;
 
 /** The picture of a diagram pack needs a birth place that is missing or may not leave, and the pack has no branch for its absence. */
 const needsPlace = () =>

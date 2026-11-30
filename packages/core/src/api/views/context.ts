@@ -1,6 +1,12 @@
 // Context snapshots (SPEC §12.1–12.3): derived calendar and sky facts, never edited by hand (P3).
 import { z } from 'zod';
-import { BUILTIN_KINDS, type BuiltinKind, byKind, type PackKindId } from '../../chartviz/kinds.js';
+import {
+  BUILTIN_KINDS,
+  type BuiltinKind,
+  byKind,
+  type PackKindId,
+  VEDIC_DIVISIONS,
+} from '../../chartviz/kinds.js';
 import { ZIWEI_PERIODS } from '../../chartviz/ziwei.js';
 import { checkOffset, IanaTz, JsonObject, ruleIssue, Timestamp } from '../../domain/common.js';
 import { ExportRecord } from '../../domain/export.js';
@@ -364,6 +370,8 @@ export const ChartExportOptions = z.strictObject({
   orientation: z.enum(['south_up', 'north_up']).optional(),
   /** Feng Shui plate: the flying stars of the property (natal, the default), or the annual or the monthly plate of a typed date. */
   plate: z.enum(['natal', 'annual', 'monthly']).optional(),
+  /** Vedic squares: the division drawn (`d1`, the birth chart, by default; the others need the `vargas` block, MM.D V-3). */
+  division: z.enum(VEDIC_DIVISIONS).optional(),
   /**
    * A diagram pack's own options (CP phase 3): the pack's declared option names and the words chosen, at most 4. Core shapes the request;
    * the server checks the names and values against the pack, which refuses what it does not declare. Only a pack kind accepts it.

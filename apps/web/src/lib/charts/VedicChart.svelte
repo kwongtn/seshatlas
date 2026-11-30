@@ -13,7 +13,10 @@
   // seven added (numbers), and the rule-held lines (a plain sentence for each placement that holds, with the pack and the source; a rule that
   // does not hold has no line and nothing is counted). No name of the tradition's patterns is stored or shown anywhere.
   import type { VedicLabels, VedicPayload, VedicPeriod, VedicRuleHeld } from '@seshatlas/core';
+  import { vedicDivisionBoxes, vedicDivisionNumber } from '@seshatlas/core/chartviz';
+  import { resolve } from '$app/paths';
   import Segmented from '../components/Segmented.svelte';
+  import Select from '../components/Select.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
   import { readStored, writeStored } from './figure.js';
@@ -23,10 +26,15 @@
   import VedicNakshatra from './VedicNakshatra.svelte';
   import VedicSquare from './VedicSquare.svelte';
   import {
+    divisionLabel,
+    heldDivisions,
     VEDIC_DENSITIES,
+    VEDIC_DIVISIONS,
     VEDIC_PICTURES,
     type VedicDensity,
+    type VedicDivision,
     type VedicPicture,
+    validDivision,
   } from './vedic-figure.js';
 
   let {
@@ -35,6 +43,7 @@
     birthHref,
     print = false,
     layout: asked = 'north',
+    division: askedDivision = 'd1',
   }: {
     payload: VedicPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
@@ -44,6 +53,8 @@
     print?: boolean;
     /** The picture of the print view (the address's `layout` word: a square, the dasha bars or the nakshatra ring); the page remembers its own choice. */
     layout?: VedicPicture;
+    /** The division of the squares in the print view (the address's `division` word); the page remembers its own choice. */
+    division?: VedicDivision;
   } = $props();
   const t = chartT();
   const uid = $props.id();
@@ -52,6 +63,7 @@
   const VIEW_KEY = 'seshatlas.charts.vedic.view';
   const LAYOUT_KEY = 'seshatlas.charts.vedic.layout';
   const DENSITY_KEY = 'seshatlas.charts.vedic.density';
+  const DIVISION_KEY = 'seshatlas.charts.vedic.division';
   type View = 'table' | 'picture';
   const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
     allowed.find((a) => a === readStored(key)) ?? fallback;
@@ -64,6 +76,10 @@
   // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
   let density = $state<VedicDensity>(
     print ? 'labelled' : stored(DENSITY_KEY, VEDIC_DENSITIES, 'labelled'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let division = $state<VedicDivision>(
+    print ? askedDivision : stored(DIVISION_KEY, VEDIC_DIVISIONS, 'd1'),
   );
   const DETAIL_LABEL = {
     glyphs: 'charts.vd.detail.glyphs',
@@ -80,7 +96,8 @@
   // What this picture shows now, for "Save as a picture" and the print link (the layout is the kind of the file, not an option).
   const picture = pictureState();
   $effect(() => {
-    if (picture && !print) picture.vedic = { density, layout };
+    if (picture && !print)
+      picture.vedic = { density, layout, division: square ? shownDivision : 'd1' };
   });
   $effect(() => () => {
     if (picture) picture.vedic = null;
@@ -245,6 +262,31 @@
   );
 
   const vargas = $derived(payload.vargas);
+  // The divisions of the squares (V-3): the select lists those the payload holds, d1 first, and is not there while the block is off. A choice
+  // remembered on this device counts only while the select lists it (a set that changed, or the block switched off, leaves the birth chart);
+  // an address asks for exactly the division it names, and one the payload does not hold is a sentence saying why, not the birth chart.
+  const divisionsHeld = $derived(heldDivisions(payload));
+  const divisionOptions = $derived(
+    divisionsHeld.length === 0
+      ? []
+      : [
+          divisionsHeld.find((h) => h.value === 'd1') ?? { value: 'd1' as const, name: undefined },
+          ...divisionsHeld.filter((h) => h.value !== 'd1'),
+        ].map((h) => ({ value: h.value, label: divisionLabel(h.value, h.name) })),
+  );
+  const shownDivision = $derived<VedicDivision>(
+    print || divisionOptions.some((o) => o.value === division) ? division : 'd1',
+  );
+  // The division's rows beside its picture: what the table twin of a division lists (the Ascendant, then each graha's rashi).
+  const divisionTwin = $derived.by(() => {
+    if (!square || shownDivision === 'd1' || vargas?.status !== 'ok') return null;
+    const row = vargas.rows.find((r) => r.varga === vedicDivisionNumber(shownDivision));
+    if (!row || vedicDivisionBoxes(payload, shownDivision).status !== 'ok') return null;
+    return {
+      row,
+      title: `${t('charts.vd.fig.division')} ${divisionLabel(shownDivision, L.vargas?.[String(row.varga)])}`,
+    };
+  });
   const av = $derived(payload.ashtakavarga);
   const held = $derived(payload.rule_held);
   const packName = $derived(pack.pack ?? t('charts.we.packBuiltIn'));
@@ -359,12 +401,42 @@
           bind:value={density}
           onchange={(v) => writeStored(DENSITY_KEY, v)}
         />
+        {#if square && divisionOptions.length > 0}
+          <Select
+            label={t('charts.vd.fig.division')}
+            options={divisionOptions}
+            value={shownDivision}
+            onchange={(e) => {
+              division = validDivision(e.currentTarget.value);
+              writeStored(DIVISION_KEY, division);
+            }}
+          />
+        {/if}
       </div>
+      {#if square && divisionOptions.length === 0}
+        <!-- The block is off (or the pack has no table): the select is not there, and this says how to bring it back. -->
+        <p class="note">
+          {#if payload.vargas === undefined}
+            {t('charts.vd.division.off')}
+            <a href="{resolve('/settings')}#charts">{t('charts.fix.settings')}</a>
+          {:else}
+            {t('charts.vd.notInPack.vargas')}
+          {/if}
+        </p>
+      {/if}
     {/if}
     <!-- Remounted for each picture: the pinned mark belongs to one picture. -->
     {#key layout}
       {#if square}
-        <VedicSquare {payload} layout={square} {density} {graha} tableId="{uid}-twin" {birthHref} />
+        <VedicSquare
+          {payload}
+          layout={square}
+          {density}
+          division={shownDivision}
+          {graha}
+          tableId="{uid}-twin"
+          {birthHref}
+        />
       {:else if layout === 'dasha'}
         <VedicDasha {payload} {density} tableId="vd-{uid}-dasha-facts" />
       {:else}
@@ -373,8 +445,33 @@
     {/key}
   {/if}
 
-  <!-- The table twin of the picture: the skip link leads here. -->
-  <div data-section="grahas" id="{uid}-twin">
+  <!-- The table twin of the picture: the skip link leads here. A division has its own, above the birth chart's grahas. -->
+  {#if divisionTwin && view === 'picture'}
+    <div data-section="division" id="{uid}-twin">
+      <h4 id="vd-{uid}-division">{divisionTwin.title}</h4>
+      <ScrollRegion label={divisionTwin.title} hint={t('charts.scroll')}>
+        <table class="calc">
+          <caption class="visually-hidden">{divisionTwin.title}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('charts.vd.graha')}</th>
+              <th scope="col">{t('charts.vd.rashi')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{t('charts.vd.ascendant')}</th>
+              <td>{divisionTwin.row.lagna === null ? '-' : rashi(divisionTwin.row.lagna)}</td>
+            </tr>
+            {#each payload.grahas as g (g.body)}
+              <tr><th scope="row">{graha(g.body)}</th><td>{rashi(divisionTwin.row.grahas[g.body])}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      </ScrollRegion>
+    </div>
+  {/if}
+  <div data-section="grahas" id={divisionTwin && view === 'picture' ? undefined : `${uid}-twin`}>
     <h4 id="vd-{uid}-grahas">{t('charts.vd.grahas')}</h4>
     <ScrollRegion label={t('charts.vd.grahas')} hint={t('charts.scroll')}>
       <table class="calc">

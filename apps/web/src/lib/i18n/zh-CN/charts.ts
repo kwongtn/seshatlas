@@ -885,6 +885,8 @@ export default {
   'charts.export.refused.place':
     '北印度式命盘以上升点为起点，而上升点需要出生地点：请补充出生地点；或按当前的脱敏设置，出生地点不能离开本机。南印度式不需要出生地点。',
   'charts.export.refused.off': '吠陀占星在设置中处于关闭状态。',
+  'charts.export.refused.division':
+    '图表中没有此分盘，所以没有生成文件。请在设置中打开分盘，选择其他分盘，或保存本命盘（D1）。',
   'charts.export.planetsOnly':
     '按你的设置，出生地不能离开，所以文件里只有行星：没有宫位，没有上升和天顶，也没有宫位编号。图上会写明这一点。要包含它们，请打开“保留地名”，或把文件的脱敏设为“不处理”。',
   'charts.export.err.tooBig':
@@ -1177,6 +1179,11 @@ export default {
     '南印度式命盘：十二个星座各占一格，位置不变，格内标出九曜，上升点另有标记。',
   'charts.vd.fig.southDescNoAsc': '南印度式命盘：十二个星座各占一格，位置不变，格内标出九曜。',
   'charts.vd.fig.bySign': '按星座排布：各格是一个整星座，宫位自上升星座起数。',
+  'charts.vd.fig.division': '分盘',
+  'charts.vd.division.off':
+    '分盘已关闭，所以只能绘制本命盘（D1）。请在图表设置（吠陀，分盘）中打开。',
+  'charts.vd.division.notHeld':
+    '当前使用的分盘组不含此分盘：请选择其他分盘，或在图表设置中选择其他分盘组。',
   'charts.vd.fig.box.north': '第 {house} 宫，星座 {sign}（{rashi}）：{grahas}',
   'charts.vd.fig.box.south': '星座 {sign}（{rashi}）：{grahas}',
   'charts.vd.fig.ascendant': '上升',

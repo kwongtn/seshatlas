@@ -1,5 +1,6 @@
 // Test data for the chart screens (tests only): real payloads from the core providers (so the tables are
 // checked against what the server sends) wrapped like `GET /api/entities/:id/charts`.
+
 import {
   baziProvider,
   type ChartState,
@@ -32,6 +33,7 @@ import {
   westernAstrologyProvider,
   ziweiProvider,
 } from '@seshatlas/core';
+import { KP_TABLE_FIXTURE } from './kp-table-fixture.js';
 
 export const ASOF = '2026-11-05';
 const input: ProviderInput = {
@@ -1335,6 +1337,7 @@ export const kpPayloadFixture = (): KpPayload => {
     },
     pack: { pack: 'kp-default@1.0.0', hash: '4c2e8a1f9b3d6075', school: 'default' },
     approximate_time: false,
+    table: KP_TABLE_FIXTURE,
     labels: {
       rashi: Object.fromEntries(KP_SIGNS.map((n) => [n.toLowerCase(), n])),
       nakshatra: Object.fromEntries([...naks].map((id) => [id, title(id)])),

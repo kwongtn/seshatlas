@@ -2,9 +2,13 @@
 // (what its row of the table twin says), and where an arrow key leads. No DOM and no i18n module: the words come in as a translator.
 // The picture is by sign (a box is a sign by the graha's `rashi`, never by its `house`), so the boxes here come from core's
 // `vedicBoxesOf` and each is read the same way the table reads the payload.
+import type { VedicPayload } from '@seshatlas/core';
 import {
+  VEDIC_DIVISIONS,
   VEDIC_SOUTH_CELLS,
+  type VedicDivision,
   type VedicSquareInput,
+  vedicDivisionNumber,
   vedicNorthPolygon,
   vedicSignInHouse,
 } from '@seshatlas/core/chartviz';
@@ -27,6 +31,27 @@ export const VEDIC_DENSITIES = [
   'labelled',
   'full',
 ] as const satisfies readonly VedicDensity[];
+
+/** The divisions the two squares can be drawn for (`d1`, the birth chart, is the default; the others need the `vargas` block). */
+export { VEDIC_DIVISIONS, type VedicDivision };
+/** A division word read from an address or a remembered choice; anything that is not one is the birth chart (never echoed). */
+export const validDivision = (v: string | null | undefined): VedicDivision =>
+  VEDIC_DIVISIONS.find((d) => d === v) ?? 'd1';
+/** The divisions the payload holds, in the set's order, each with its name: none while the block is off or has no table. */
+export function heldDivisions(
+  payload: Pick<VedicPayload, 'vargas' | 'labels'>,
+): { value: VedicDivision; name: string | undefined }[] {
+  const block = payload.vargas;
+  if (block?.status !== 'ok') return [];
+  const held = new Set(block.rows.map((r) => r.varga));
+  return VEDIC_DIVISIONS.filter((d) => held.has(vedicDivisionNumber(d))).map((value) => ({
+    value,
+    name: payload.labels?.vargas?.[String(vedicDivisionNumber(value))],
+  }));
+}
+/** `D9, Navamsa` (or `D9` when the payload names none): the label of an option and the words of a caption after the word "Division". */
+export const divisionLabel = (d: VedicDivision, name: string | undefined) =>
+  `D${vedicDivisionNumber(d)}${name ? `, ${name}` : ''}`;
 
 /** The key of a box in the scene: the house (North) or the sign (South), 1 to 12. */
 export const boxKey = (layout: VedicLayout, n: number) => `vedic.${layout}.box.${n}`;

@@ -42,7 +42,7 @@ import {
   isPackKind,
   mesoamericanBirthOf,
   type Scene,
-  vedicBoxesOf,
+  vedicDivisionBoxes,
   vedicNakshatraOf,
   WESTERN_LAYERS,
   walkNodes,
@@ -172,13 +172,17 @@ export function chartScene(
     case 'vedic-north':
     case 'vedic-south': {
       if (!parts.vedic) return null;
-      // North is null without the Ascendant (the caller says why); a box is a sign, never the payload's `house`.
+      // North is null without the Ascendant (the caller says why); a box is a sign, never the payload's `house`. A division the payload does
+      // not hold is null too (the caller says why): never the birth chart in its place. Absent or `d1` is the birth chart, as before.
       const north = input.kind === 'vedic-north';
-      const boxes = vedicBoxesOf(parts.vedic)[north ? 'north' : 'south'];
+      const drawn = vedicDivisionBoxes(parts.vedic, o.division ?? 'd1');
+      if (drawn.status !== 'ok') return null;
+      const boxes = drawn.boxes[north ? 'north' : 'south'];
       if (!boxes) return null;
       return (north ? buildVedicNorthScene : buildVedicSouthScene)(boxes, {
         ...base,
         strings: S.vedic,
+        ...(drawn.division ? { division: drawn.division } : {}),
       });
     }
     case 'mesoamerican-birth': {

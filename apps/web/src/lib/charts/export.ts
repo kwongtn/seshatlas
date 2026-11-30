@@ -264,6 +264,9 @@ export function reasonOf(
       fixes: ['place', 'privacy', 'defaults'],
       refusal: true,
     };
+  // A division of the Vedic squares that the chart does not hold (the block is off, the pack has no table, the set lacks it): said, never drawn as the birth chart.
+  if (found.has('CHART_DIVISION_NOT_HELD'))
+    return { key: 'charts.export.refused.division', fixes: [], refusal: true };
   if (found.has('CHART_SYSTEM_OFF')) {
     if (pack) return { key: 'charts.dp.err.off', fixes: [], refusal: true };
     const tab = kind ? kindRow(kind)?.tab : undefined;

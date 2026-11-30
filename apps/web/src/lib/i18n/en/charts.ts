@@ -936,6 +936,8 @@ export default {
   'charts.export.refused.place':
     'The North Indian chart is drawn from the Ascendant, which needs the birth place: add it, or the place may not leave under this redaction setting. The South Indian chart does not need it.',
   'charts.export.refused.off': 'The Vedic chart is switched off in Settings.',
+  'charts.export.refused.division':
+    'This division is not in the chart, so no file was made. Switch the divisional charts on in Settings, choose another division, or save the birth chart (D1).',
   'charts.export.planetsOnly':
     'The birth place may not leave under your settings, so the file shows the planets only: no houses, no Ascendant or Midheaven and no house numbers. The picture says so on its face. To include them, turn on “Keep place names”, or set the redaction for files to None.',
   'charts.export.err.tooBig':
@@ -1255,6 +1257,13 @@ export default {
     'South Indian chart: the twelve signs in fixed boxes, with the grahas in each.',
   'charts.vd.fig.bySign':
     'Drawn by sign: each box is a whole sign, counted from the sign of the Ascendant.',
+  // The division of the two squares (MM.D V-3). `fig.division` is the word of core's `vedic-square-strings.ts` that a saved file uses before the
+  // number (`Division D9, Navamsa`); the others are plain sentences about what can be drawn, none of them says what a division means (P2).
+  'charts.vd.fig.division': 'Division',
+  'charts.vd.division.off':
+    'The divisional charts are switched off, so only the birth chart (D1) can be drawn. Switch them on in the chart settings (Vedic, Divisional charts).',
+  'charts.vd.division.notHeld':
+    'The set of divisions in use does not hold this division: choose another division, or another set in the chart settings.',
   'charts.vd.fig.box.north': 'House {house}, sign {sign}, {rashi}: {grahas}',
   'charts.vd.fig.box.south': 'Sign {sign}, {rashi}: {grahas}',
   'charts.vd.fig.ascendant': 'Ascendant',

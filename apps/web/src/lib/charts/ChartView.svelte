@@ -33,7 +33,7 @@
     ziweiPayload,
   } from './payload.js';
   import VedicChart from './VedicChart.svelte';
-  import type { VedicPicture } from './vedic-figure.js';
+  import type { VedicDivision, VedicPicture } from './vedic-figure.js';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
 
@@ -53,6 +53,8 @@
     print?: boolean;
     /** The picture of the Vedic tab in the print view (the address's `layout` word: a square, the dasha bars or the nakshatra ring). */
     layout?: VedicPicture | undefined;
+    /** The division of the Vedic squares in the print view (the address's `division` word). */
+    division?: VedicDivision | undefined;
     /** The orientation and the plate of the Feng Shui pictures in the print view (the address's `orientation` and `plate` words). */
     orientation?: FengShuiOrientation | undefined;
     plate?: FengShuiPlateChoice | undefined;
@@ -68,6 +70,7 @@
     entity,
     print = false,
     layout,
+    division,
     orientation,
     plate,
   }: Props = $props();
@@ -113,7 +116,7 @@
     <HumanDesignChart payload={hd} {schoolLabel} />
   {:else if vd}
     <!-- The approximate time is said above for every chart that reads a time of day. -->
-    <VedicChart payload={vd} {schoolLabel} {birthHref} {print} {...layout ? { layout } : {}} />
+    <VedicChart payload={vd} {schoolLabel} {birthHref} {print} {...layout ? { layout } : {}} {...division ? { division } : {}} />
   {:else if fs}
     <!-- The approximate time is said by the tab itself: it counts only when a block read the year (the general note speaks of the double hour). -->
     <FengShuiChart payload={fs} {schoolLabel} {print} {...orientation ? { orientation } : {}} {...plate ? { plate } : {}} />

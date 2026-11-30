@@ -213,6 +213,9 @@ export {
   parsePackKind,
   resolveKind,
   type TermKind,
+  VEDIC_DIVISIONS,
+  type VedicDivision,
+  vedicDivisionNumber,
 } from './kinds.js';
 export {
   MAYA_NUMERAL,
@@ -423,10 +426,13 @@ export {
   VEDIC_SOUTH_CELLS,
   type VedicBox,
   type VedicBoxes,
+  type VedicDivisionBoxes,
+  type VedicDivisionReason,
   type VedicGrahaMark,
   type VedicSceneOptions,
   type VedicSquareInput,
   vedicBoxesOf,
+  vedicDivisionBoxes,
   vedicHouseOfSign,
   vedicNorthPolygon,
   vedicSignInHouse,
