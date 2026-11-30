@@ -17,6 +17,8 @@
     zhLang,
   } from '../i18n/index.svelte.js';
   import MoonGlyph from './MoonGlyph.svelte';
+  import MoonRing from './MoonRing.svelte';
+  import SolarTermStrip from './SolarTermStrip.svelte';
   import {
     byProvider,
     litPercent,
@@ -57,6 +59,8 @@
       (s) => !(s === lunarSnap && lunar) && !(s === moonSnap && moon) && !(s === westSnap && west),
     ),
   );
+  // The Traditional converter reads 丑 as 醜 (ugly); in a ganzhi or a double hour it is only ever the branch 丑 (as the 八字 tab does).
+  const ganzhi = (s: string) => zh(s).replaceAll('醜', '丑');
   const when = (ts: string) => formatWhen(ts, tz, { dateStyle: 'medium', timeStyle: 'short' });
 
   async function recompute() {
@@ -98,14 +102,15 @@
         <div class="block">
           <p class="kicker">{t('sky.lunar')}</p>
           <p class="big serif" lang={zhLang()}>{zh(lunarDay(lunar))}</p>
-          <p class="sub"><span lang={zhLang()}>{zh(`${lunar.ganzhi.year}年`)}</span> · {t('sky.zodiac', { animal: zh(lunar.zodiac) })}{#if lunar.date.leap_month} · <span lang={zhLang()}>{zh('闰月')}</span>{/if}</p>
+          <p class="sub"><span lang={zhLang()}>{ganzhi(`${lunar.ganzhi.year}年`)}</span> · {t('sky.zodiac', { animal: zh(lunar.zodiac) })}{#if lunar.date.leap_month} · <span lang={zhLang()}>{zh('闰月')}</span>{/if}</p>
+          <SolarTermStrip {lunar} />
           <dl>
-            <div><dt>{t('sky.ganzhi')}</dt><dd lang={zhLang()}>{zh(`${lunar.ganzhi.year}年 ${lunar.ganzhi.month}月 ${lunar.ganzhi.day}日 ${lunar.ganzhi.hour}时`)}</dd></div>
+            <div><dt>{t('sky.ganzhi')}</dt><dd lang={zhLang()}>{ganzhi(`${lunar.ganzhi.year}年 ${lunar.ganzhi.month}月 ${lunar.ganzhi.day}日 ${lunar.ganzhi.hour}时`)}</dd></div>
             <div>
               <dt>{t('sky.term')}</dt>
               <dd><span lang={zhLang()}>{zh(lunar.solar_term.current.name)}</span> {t('sky.termSince', { when: when(lunar.solar_term.current.at) })}<br /><span class="meta">{t('sky.termNext', { name: zh(lunar.solar_term.next.name), when: when(lunar.solar_term.next.at) })}</span></dd>
             </div>
-            <div><dt>{t('sky.shichen')}</dt><dd lang={zhLang()}>{zh(`${lunar.shichen.branch}时`)}</dd></div>
+            <div><dt>{t('sky.shichen')}</dt><dd lang={zhLang()}>{ganzhi(`${lunar.shichen.branch}时`)}</dd></div>
           </dl>
           {#if lunar.options.late_zi_next_day}<p class="meta">{t('sky.lateZi')}</p>{/if}
           {@render footer(lunarSnap)}
@@ -121,7 +126,10 @@
               <p class="sub">{t('sky.lit', { percent: litPercent(moon) })}</p>
             </div>
           </div>
+          <MoonRing {moon} />
           <dl>
+            <div><dt>{t('sky.prevNew')}</dt><dd>{when(moon.previous_new)}</dd></div>
+            <div><dt>{t('sky.prevFull')}</dt><dd>{when(moon.previous_full)}</dd></div>
             <div><dt>{t('sky.nextFull')}</dt><dd>{when(moon.next_full)}</dd></div>
             <div><dt>{t('sky.nextNew')}</dt><dd>{when(moon.next_new)}</dd></div>
             <div><dt>{t('sky.sign')}</dt><dd>{t(`sky.sign.${moon.moon_sign}` as MessageKey)}</dd></div>

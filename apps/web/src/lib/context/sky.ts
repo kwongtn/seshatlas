@@ -63,3 +63,13 @@ export function moonLitPath(phaseAngle: number, illumination: number, r: number)
   const f = (n: number) => Number(n.toFixed(3));
   return `M0 ${-r} A${r} ${r} 0 0 ${outer} 0 ${r} A${f(rx)} ${r} 0 0 ${inner} 0 ${-r}Z`;
 }
+
+/**
+ * A point `angle` degrees clockwise from the top at distance `r` from 0,0 (y down), to two decimals: the two ring pictures place
+ * everything with it. `+ 0` turns a negative zero into 0, so no path reads `-0`.
+ */
+export function ringPoint(angle: number, r: number): { x: number; y: number } {
+  const a = (angle * Math.PI) / 180;
+  const f = (n: number) => Number(n.toFixed(2)) + 0;
+  return { x: f(r * Math.sin(a)), y: f(-r * Math.cos(a)) };
+}
