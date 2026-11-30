@@ -88,7 +88,15 @@ describe('1. a chart state only while the switch is on', () => {
       labels: Record<string, Record<string, { name: unknown }>>;
       dreamspell: { count: string; kin: number; seal: string; tone: number };
     };
-    expect(Object.keys(p.labels)).toEqual(['maya', 'nahuatl', 'haab', 'lords', 'dreamspell']);
+    expect(Object.keys(p.labels)).toEqual([
+      'maya',
+      'nahuatl',
+      'haab',
+      'lords',
+      'dreamspell',
+      'day_signs',
+      'haab_months',
+    ]);
     // The Dreamspell block (R-3a4): the kin of the civil date, and the names of its seal and tone, by pack key and by number.
     expect(p.dreamspell).toMatchObject({ count: 'dreamspell', kin: expect.any(Number) });
     const dl = p.labels as unknown as Record<

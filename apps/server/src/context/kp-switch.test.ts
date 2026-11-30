@@ -581,6 +581,7 @@ describe('what the web relies on', () => {
       'options',
       'pack',
       'approximate_time',
+      'table',
       'labels',
     ]);
     for (const language of ['zh-CN', 'zh-TW', 'en'] as const) {

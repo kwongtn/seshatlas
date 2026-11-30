@@ -21,6 +21,7 @@ import {
   optionsOf,
   personInput,
   propertyInput,
+  tablesOf,
 } from './feng-shui-test-util.js';
 import { fengShuiProvider, getProvider } from './registry.js';
 import type { ProviderInput, ProviderOptions } from './types.js';
@@ -644,6 +645,98 @@ describe('the payload', () => {
     const a = facts(input, { as_of: '2030-01-01T00:00:00+08:00' });
     const b = facts({ ...input, occurred_at: '2001-01-01T00:00:00+08:00' });
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  });
+});
+
+describe('labels.mountain holds all 24 names in the order of the circle whenever a mountain is used (SPEC 12.14, R-7.2)', () => {
+  const RING = [
+    'zi',
+    'gui',
+    'chou',
+    'gen',
+    'yin',
+    'jia',
+    'mao',
+    'yi',
+    'chen',
+    'xun',
+    'si',
+    'bing',
+    'wu',
+    'ding',
+    'wei',
+    'kun',
+    'shen',
+    'geng',
+    'yu',
+    'xin',
+    'xu',
+    'qian',
+    'hai',
+    'ren',
+  ];
+  const person = personInput(birthAt('1990-07-01T12:00:00+08:00'), 'female');
+  /** A facing only, an annual block only (a person with a typed date), and both. */
+  const facing = (degrees = 165) => facts(propertyInput({ facing_degrees: degrees, period: 9 }));
+  const annualOnly = () => facts(person, { target: '2026-03-05' });
+  const both = () => facts(withFlying(person), { target: '2026-03-05' });
+
+  it('is the 24 names of the pack, in the pack order, for a facing only, an annual block only and both', () => {
+    const names = tablesOf(pack).mountains.mountains;
+    expect(names).toHaveLength(24);
+    for (const a of [facing(), annualOnly(), both()]) {
+      expect(Object.keys(a.labels.mountain)).toEqual(RING);
+      expect(Object.entries(a.labels.mountain)).toEqual(
+        names.map((m) => {
+          const n = m.name as { en: string; zh: string }; // the pack gives `zh` once for both scripts
+          return [m.id, { en: n.en, 'zh-CN': n.zh, 'zh-TW': n.zh }];
+        }),
+      );
+    }
+    expect(facing().labels.mountain.yu).toEqual({ en: 'Yǒu', 'zh-CN': '酉', 'zh-TW': '酉' });
+  });
+
+  it('is the same list for every chart that uses a mountain (it depends on the pack and the school, not on the chart)', () => {
+    const lists = [
+      facing(0),
+      facing(165),
+      facing(299),
+      annualOnly(),
+      both(),
+      facts(person, { target: '2031-11-02' }),
+    ].map((a) => JSON.stringify(a.labels.mountain));
+    expect(new Set(lists).size).toBe(1);
+  });
+
+  it('the position of a key, counted from 1, is the number of the mountain: its span starts at (number - 1) x 15 - 7.5 degrees', () => {
+    const keys = (a: FengShuiPayload) => Object.keys(a.labels.mountain);
+    const mountainAt = (degrees: number) => {
+      const f = facing(degrees).flying_stars;
+      if (f.status !== 'ok') throw new Error('no flying stars');
+      return f.facing.mountain;
+    };
+    const k = keys(facing());
+    // zi is number 1 (the span 352.5 to 7.5), bing is number 12 (157.5 to 172.5) and ren is number 24 (337.5 to 352.5)
+    for (const [key, number] of [
+      ['zi', 1],
+      ['bing', 12],
+      ['ren', 24],
+    ] as const) {
+      expect(k.indexOf(key) + 1).toBe(number);
+      const from = ((((number - 1) * 15 - 7.5) % 360) + 360) % 360;
+      expect(mountainAt(from)).toBe(key);
+      expect(mountainAt((from + 14.9) % 360)).toBe(key);
+      expect(mountainAt((from + 15) % 360)).toBe(k[number % 24]);
+    }
+    // every number
+    for (let n = 1; n <= 24; n++) expect(mountainAt((n - 1) * 15)).toBe(k[n - 1]);
+  });
+
+  it('is empty when no block uses a mountain (a Kua-only chart: the annual block lacks its target)', () => {
+    expect(facts(person).labels.mountain).toEqual({});
+    // an annual block that needs a target the person did not type uses none
+    const a = facts(person);
+    expect(a.annual).toMatchObject({ status: 'unavailable', reason: 'target_required' });
   });
 });
 

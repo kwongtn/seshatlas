@@ -157,6 +157,7 @@ describe('7.3 the probe chart on Swiss (computed, not a published value)', () =>
       'options',
       'pack',
       'approximate_time',
+      'table',
       'labels',
     ]);
     expect(p.planets.map((x) => x.body)).toEqual([

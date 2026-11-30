@@ -359,6 +359,7 @@ test('the probe chart (computed, not a published value: Ayodhya, 1990-01-15 12:0
     'options',
     'pack',
     'approximate_time',
+    'table',
     'labels',
   ]);
   expect(p.options).toEqual({

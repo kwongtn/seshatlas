@@ -192,6 +192,28 @@ describe('a stored payload is data: a name or an id holds no line break and no c
     bare.labels = { rashi: {}, nakshatra: {}, lord: {} };
     expect(kpVariables(bare, 'en').planets).toContain('| Makara | 1.2203 | Uttara Ashadha |');
   });
+  it('renders a payload stored before R-5c2 (no table, the used names only) as one with the table: the render reads one name at a time', () => {
+    const older: Record<string, unknown> = JSON.parse(JSON.stringify(payload));
+    delete older.table;
+    const used = (all: Record<string, string>, ids: Set<string>) =>
+      Object.fromEntries(Object.entries(all).filter(([k]) => ids.has(k)));
+    const rows = [...payload.planets, ...(payload.cusps.status === 'ok' ? payload.cusps.rows : [])];
+    const lords = new Set(
+      rows.flatMap((r) => [r.sign_lord, r.star_lord, r.sub_lord, r.sub_sub_lord ?? '']),
+    );
+    older.labels = {
+      rashi: payload.labels.rashi,
+      nakshatra: used(payload.labels.nakshatra, new Set(rows.map((r) => r.nakshatra))),
+      lord: used(payload.labels.lord, lords),
+    };
+    const old = older as unknown as KpPayload;
+    expect(Object.keys(old.labels.nakshatra).length).toBeLessThan(27);
+    for (const l of LOCALES) expect(full(l, old), l).toBe(full(l));
+    expect(JSON.stringify(kpVariables(old, 'en'))).toBe(JSON.stringify(kpVariables(payload, 'en')));
+    // and the table itself is never rendered: no arcsecond of it is in a text
+    expect(full('en')).not.toContain('1296000');
+    expect(full('en')).not.toContain('table');
+  });
   it('holds exactly nine cells in every row of both tables', () => {
     for (const locale of LOCALES)
       for (const line of full(locale)

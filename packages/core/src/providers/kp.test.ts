@@ -4,11 +4,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { parse } from 'yaml';
 import type { JsonObject } from '../domain/common.js';
 import { birthKey, ChartError, chartApplicability, chartKeyHead } from './chart.js';
 import { parseKpData } from './chart-data-kp.js';
+import { BUILTIN, loadChartPack } from './chart-data-test-util.js';
 import { type EphemerisBackend, setEphemerisBackend } from './ephemeris.js';
 import { KP, type KpPayload, kpFacts, kpKeyParts, resolveKpOptions } from './kp.js';
+import { KP_CIRCLE_ARCSEC, KP_NAKSHATRA_ARCSEC, KP_SIGN_ARCSEC, kpLookup } from './kp-kernel.js';
 import { renderKpBody } from './kp-render.js';
 import {
   AYANAMSA_AT_PROBE,
@@ -93,6 +96,7 @@ describe('the probe chart of the status file (1990-01-15 06:30 UT; computed, not
       'options',
       'pack',
       'approximate_time',
+      'table',
       'labels',
     ]);
     expect(Object.keys(probe().planets[0] ?? {})).toEqual([
@@ -282,6 +286,136 @@ describe('the probe chart of the status file (1990-01-15 06:30 UT; computed, not
   });
 });
 
+type PackTable = {
+  rows: { from: number; to: number; sub: string }[];
+  lords: { id: string; years: number }[];
+  first_star_lord: number;
+  nakshatras: { id: string; latin: string }[];
+};
+describe('the table and the whole name lists of the payload (SPEC 12.17, R-5c2), on the built-in pack', () => {
+  const PACK = join(BUILTIN('kp-default'));
+  /** The `default` table of a file of the pack, read as the file says it (not through the loader). */
+  const fileOf = (f: string) =>
+    (parse(readFileSync(join(PACK, f), 'utf8')) as { tables: { default: PackTable } }).tables
+      .default;
+  let real: Awaited<ReturnType<typeof loadChartPack>>;
+  beforeAll(async () => {
+    real = await loadChartPack(PACK);
+  });
+  const onReal = (extra: ProviderOptions = {}, input: ProviderInput = probeInput()) => {
+    setEphemerisBackend(probeBackend());
+    return kpFacts(input, { chart_data: real.data, chart_pack: real.ref, ...extra });
+  };
+
+  it('holds the ring and the 249 parts of table.yaml, every row, as [to, sub] in order from 0 degrees', () => {
+    const t = onReal().table;
+    expect(Object.keys(t)).toEqual(['lords', 'first_star_lord', 'parts']);
+    const rows = fileOf('table.yaml').rows;
+    expect(rows).toHaveLength(249);
+    expect(t.parts).toHaveLength(249);
+    expect(t.parts).toEqual(rows.map((r) => [r.to, r.sub]));
+    expect(t.parts.at(-1)?.[0]).toBe(KP_CIRCLE_ARCSEC);
+    for (const [i, r] of rows.entries())
+      expect(r.from, `row ${i + 1}`).toBe(i === 0 ? 0 : rows[i - 1]?.to);
+    const ring = fileOf('proportions.yaml');
+    expect(t.lords).toEqual(ring.lords);
+    expect(t.lords).toHaveLength(9);
+    expect(t.lords.reduce((n, l) => n + l.years, 0)).toBe(120);
+    expect(t.first_star_lord).toBe(ring.first_star_lord);
+  });
+
+  it('is enough to rebuild every part: its start, nakshatra, sign, star lord and sub lord equal the lookup at its first position', () => {
+    const t = onReal().table;
+    const data = parseKpData(real.data).data;
+    if (!data) throw new Error('no pack');
+    const rows = data.tables.default?.rows ?? [];
+    let start = 0;
+    t.parts.forEach(([to, sub], i) => {
+      const nak = Math.floor(start / KP_NAKSHATRA_ARCSEC) + 1;
+      const sign = Math.floor(start / KP_SIGN_ARCSEC);
+      // a part lies inside one nakshatra and one sign
+      expect(Math.floor((to - 1) / KP_NAKSHATRA_ARCSEC) + 1, `part ${i}`).toBe(nak);
+      expect(Math.floor((to - 1) / KP_SIGN_ARCSEC), `part ${i}`).toBe(sign);
+      const star = t.lords[(t.first_star_lord + nak - 1) % t.lords.length]?.id;
+      expect(kpLookup(start / 3600, data.proportions, rows, false), `part ${i}`).toMatchObject({
+        nak,
+        sign,
+        star,
+        sub,
+      });
+      start = to;
+    });
+    expect(start).toBe(KP_CIRCLE_ARCSEC);
+  });
+
+  it('names all 27 nakshatras in the order of the circle and all nine lords in the order of the ring', () => {
+    const p = onReal();
+    const names = fileOf('nakshatras.yaml').nakshatras;
+    expect(Object.entries(p.labels.nakshatra)).toEqual(names.map((n) => [n.id, n.latin]));
+    expect(Object.keys(p.labels.nakshatra)).toHaveLength(27);
+    // the position of a key is the number: Ashvini 1, Magha 10, Revati 27
+    const at = (k: string) => Object.keys(p.labels.nakshatra).indexOf(k) + 1;
+    expect([at('ashvini'), at('magha'), at('revati')]).toEqual([1, 10, 27]);
+    expect(Object.keys(p.labels.lord)).toEqual(p.table.lords.map((l) => l.id));
+    expect(Object.keys(p.labels.lord)).toEqual([
+      'ketu',
+      'venus',
+      'sun',
+      'moon',
+      'mars',
+      'rahu',
+      'jupiter',
+      'saturn',
+      'mercury',
+    ]);
+    expect(p.labels.lord.venus).toBe('Venus');
+    // every part can be named from the payload alone
+    for (const [, sub] of p.table.parts) expect(p.labels.lord[sub]).toBeDefined();
+  });
+
+  it('depends on the pack and the school and not on the chart: the same with sub_sub off, no place, a withheld place and another birth', () => {
+    const base = onReal();
+    const other = probeInput(birthOf({ datetime: '2001-06-01T03:00:00Z' }));
+    for (const q of [
+      onReal({ sub_sub: false }),
+      onReal({}, noPlace()),
+      onReal({ withhold_place: true }),
+      onReal({ node: 'mean' }),
+      onReal({}, other),
+    ]) {
+      expect(q.table).toEqual(base.table);
+      expect(q.labels).toEqual(base.labels);
+    }
+    expect(JSON.stringify(onReal().table)).toBe(JSON.stringify(base.table));
+  });
+
+  it('is the table of the school that was used: a school that names another table gives that table', () => {
+    const d = structuredClone(files);
+    const tables = (d['./table.yaml'] as { tables: Record<string, { rows: { sub: string }[] }> })
+      .tables as Record<string, { rows: { sub: string }[] }>;
+    const copy = structuredClone(tables.default) as { rows: { sub: string }[] };
+    // the same division with the sub lord of row 1 changed: still a valid table
+    (copy.rows[0] as { sub: string }).sub = 'venus';
+    tables.other = copy;
+    (d['./schools.yaml'] as { schools: Record<string, unknown> }).schools.other = {
+      name: { en: 'Other' },
+      table: 'other',
+    };
+    setEphemerisBackend(probeBackend());
+    const a = kpFacts(probeInput(), opts());
+    const b = kpFacts(probeInput(), opts({ chart_data: d, school: 'other' }));
+    expect(a.table.parts[0]).toEqual([2800, 'ketu']);
+    expect(b.table.parts[0]).toEqual([2800, 'venus']);
+    expect(b.table.parts.slice(1)).toEqual(a.table.parts.slice(1));
+    expect(b.pack.school).toBe('other');
+  });
+
+  it('the pack is untouched: its hash is the one the payload already carried', () => {
+    expect(onReal().pack.hash).toBe(parseKpData(real.data).data?.hash);
+    expect(onReal().pack.hash).toMatch(/^[0-9a-f]{16}$/);
+  });
+});
+
 describe('the place: without one, withheld by the gate, or inside the polar circle (never a guess, never a replacement)', () => {
   const u = (reason: string) => ({ status: 'unavailable', reason });
   it('without a place: the nine rows are unchanged and the cusps say why not', () => {
@@ -308,9 +442,10 @@ describe('the place: without one, withheld by the gate, or inside the polar circ
     expect(text).not.toContain('26.79');
     expect(text).not.toContain('82.19');
     expect(w.labels).toEqual(probe({}, noPlace()).labels);
-    // 'ashvini' is the nakshatra of cusp 1 only: it must not be named while the place is withheld
-    expect(w.labels.nakshatra.ashvini).toBeUndefined();
-    expect(probe().labels.nakshatra.ashvini).toBeDefined();
+    // R-5c2: `labels.nakshatra` names all 27 nakshatras whatever the chart, so no name says which one a cusp is in: the withheld
+    // labels equal the no-place labels (above) and the unwithheld ones, and hold the whole circle
+    expect(Object.keys(w.labels.nakshatra)).toHaveLength(27);
+    expect(w.labels.nakshatra).toEqual(probe().labels.nakshatra);
   });
   it('withheld: the houses of the backend are never asked', () => {
     const houses = vi.fn(probeBackend().houses);

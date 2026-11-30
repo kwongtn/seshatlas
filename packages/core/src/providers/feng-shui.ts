@@ -112,7 +112,11 @@ export type FengShuiAnnual =
   | FengShuiUnavailable;
 /** A name in the languages of the payload (a pack key's name, never a meaning). */
 export type FengShuiName = { en: string; 'zh-CN'?: string; 'zh-TW'?: string };
-/** The names, by pack key, of the keys the payload uses, so that a stored payload renders without the pack. */
+/**
+ * The names, by pack key, of the keys the payload uses, so that a stored payload renders without the pack. The exception is
+ * `mountain` (SPEC §12.14, R-7.2): all 24 in the order of the circle from North (子 first) whenever a mountain is used, else `{}`;
+ * the position of a key, counted from 1, is the number of the mountain (the loader refuses a pack in another order).
+ */
 export type FengShuiLabels = {
   mansion: Record<string, FengShuiName>;
   trigram: Record<string, FengShuiName>;
@@ -527,7 +531,10 @@ function labelsOf(t: Tables, used: Used): FengShuiLabels {
     mansion: pick(t.mansions.names, used.mansion),
     trigram: pick(t.mansions.trigrams, used.trigram),
     group: pick(t.mansions.groups, used.group),
-    mountain: pick(t.mountains.mountains, used.mountain),
+    mountain:
+      used.mountain.size > 0
+        ? Object.fromEntries(t.mountains.mountains.map((m) => [m.id, nameOf(m.name)]))
+        : {},
     branch: pick(t.killings.branches, used.branch),
     killing: pick(t.killings.killings, used.killing),
     star: Object.fromEntries(

@@ -142,6 +142,28 @@ describe('the render of a chart with every block', () => {
     for (const l of LOCALES) expect(render(stored, l)).toBe(render(full, l));
   });
 
+  it('renders an older stored payload, whose labels.mountain holds only the mountains it uses, as before (R-7.2)', () => {
+    const older = JSON.parse(JSON.stringify(full)) as FengShuiPayload;
+    const f = older.flying_stars;
+    const a = older.annual;
+    if (f.status !== 'ok' || a.status !== 'ok') throw new Error('no flying stars or annual block');
+    const usedKeys = new Set([
+      f.facing.mountain,
+      f.sitting.mountain,
+      a.tai_sui.mountain,
+      ...a.three_killings.map((k) => k.mountain),
+    ]);
+    expect(Object.keys(full.labels.mountain)).toHaveLength(24);
+    older.labels.mountain = Object.fromEntries(
+      Object.entries(older.labels.mountain).filter(([k]) => usedKeys.has(k)),
+    );
+    expect(Object.keys(older.labels.mountain).length).toBeLessThan(10);
+    for (const l of LOCALES) expect(render(older, l)).toBe(render(full, l));
+    expect(JSON.stringify(fengShuiVariables(older, 'en'))).toBe(
+      JSON.stringify(fengShuiVariables(full, 'en')),
+    );
+  });
+
   it('renders a hostile stored payload as plain cells: no line break, no pipe, no control character', () => {
     const hostile = JSON.parse(JSON.stringify(full)) as FengShuiPayload;
     hostile.labels.mansion['sheng-qi'] = {

@@ -2,7 +2,10 @@
 // determinism, the cache key, the render and the P2 scan. The built-in pack `mesoamerican-default` supplies the names.
 // Calendar arithmetic against published values and an independent path is in `mesoamerican-calendar.test.ts`; the
 // civil-date fixtures here are computed values, not published ones (except 2012-12-21 under 584283).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import type { EntityBirth } from '../domain/entity.js';
 import { p2Findings } from '../guides/p2.js';
 import { stripPhones } from '../redaction/patterns.js';
@@ -213,7 +216,15 @@ describe("the Dreamspell count (R-3a4, ADR-0133): a modern count of the civil da
     expect(p.labels.dreamspell?.seals['blue-hand']).toEqual({ name: 'Blue Hand' });
     expect(p.labels.dreamspell?.tones['12']).toEqual({ name: 'Crystal' });
     expect(p.labels.dreamspell).not.toHaveProperty('positions');
-    expect(Object.keys(p.labels)).toEqual(['maya', 'nahuatl', 'haab', 'lords', 'dreamspell']);
+    expect(Object.keys(p.labels)).toEqual([
+      'maya',
+      'nahuatl',
+      'haab',
+      'lords',
+      'dreamspell',
+      'day_signs',
+      'haab_months',
+    ]);
   });
 
   it('26 July 1987 is kin 34, the anchor of the count (an input of the formula, not a test of it), and 26 July 2039 is kin 34 again', () => {
@@ -328,17 +339,129 @@ describe("the Dreamspell count (R-3a4, ADR-0133): a modern count of the civil da
     expect(key({ chart_data: stripFile(), chart_pack: ref })).not.toBe(key(opts));
   });
 
-  it('the first twelve keys of a payload are as they were: only `dreamspell` and `labels.dreamspell` are new', () => {
+  it('the first twelve keys of a payload are as they were: only `dreamspell`, `labels.dreamspell` and the two lists of R-3a5 are new', () => {
     const p = facts('2012-12-21T12:00');
     const { dreamspell: _d, ...rest } = p;
-    const { dreamspell: _l, ...labels } = rest.labels;
+    const { dreamspell: _l, day_signs: _s, haab_months: _m, ...labels } = rest.labels;
     const legacy = mesoamericanFacts(born('2012-12-21T12:00'), {
       chart_data: stripFile(),
       chart_pack: ref,
     });
     const { dreamspell: _n, ...old } = legacy;
-    expect({ ...rest, labels, pack: undefined }).toEqual({ ...old, pack: undefined });
+    const { day_signs: _os, haab_months: _om, ...oldLabels } = old.labels;
+    expect({ ...rest, labels, pack: undefined }).toEqual({
+      ...old,
+      labels: oldLabels,
+      pack: undefined,
+    });
     expect(rest.pack.hash).not.toBe(legacy.pack.hash);
+  });
+});
+
+describe('labels.day_signs and labels.haab_months name every cell of the two counts (SPEC 12.9, R-3a5)', () => {
+  type Row = { key: string; name: string; kiche?: string; glyph?: string; days?: number };
+  const fileOf = (f: string) =>
+    (
+      parse(readFileSync(join(BUILTIN('mesoamerican-default'), f), 'utf8')) as {
+        tables: Record<string, { maya?: Row[]; months?: Row[] }>;
+        schools?: Record<string, { day_signs: string; haab_months: string }>;
+      }
+    ).tables;
+  const schools = () =>
+    Object.keys(
+      (
+        parse(readFileSync(join(BUILTIN('mesoamerican-default'), 'schools.yaml'), 'utf8')) as {
+          schools: Record<string, unknown>;
+        }
+      ).schools,
+    );
+
+  it('holds the 20 Maya signs of the table in the order of the count and the 19 periods in the order of the year, equal to the pack', () => {
+    const p = facts('2012-12-21T12:00');
+    const signs = fileOf('day-signs.yaml').default?.maya ?? [];
+    const months = fileOf('haab-months.yaml').default?.months ?? [];
+    expect(signs).toHaveLength(20);
+    expect(months).toHaveLength(19);
+    expect(p.labels.day_signs).toEqual(
+      signs.map((x) => ({ key: x.key, name: x.name, kiche: x.kiche })),
+    );
+    expect(p.labels.haab_months).toEqual(months.map((x) => ({ key: x.key, name: x.name })));
+    expect(p.labels.day_signs.map((x) => x.key).slice(0, 3)).toEqual(['imix', 'ik', 'akbal']);
+    expect(p.labels.haab_months.map((x) => x.key).slice(0, 2)).toEqual(['pop', 'wo']);
+    expect(p.labels.haab_months.at(-1)?.key).toBe('wayeb');
+    // the periods carry no length (the loader enforces 18 of 20 days and a last of 5) and the signs no glyph key
+    for (const x of p.labels.haab_months) expect(Object.keys(x)).toEqual(['key', 'name']);
+    for (const x of p.labels.day_signs) expect(x).not.toHaveProperty('glyph');
+    expect(p.labels.day_signs.every((x) => x.kiche !== undefined)).toBe(true);
+  });
+
+  it("the position of an entry, counted from 1, is the number of the sign or of the period: ajaw is 20 and k'ank'in is 14 on 2012-12-21", () => {
+    const p = facts('2012-12-21T12:00');
+    const keys = (l: { key: string }[]) => l.map((x) => x.key);
+    expect(p.tzolkin).toEqual({ number: 4, sign: 'ajaw' });
+    expect(keys(p.labels.day_signs).indexOf('ajaw') + 1).toBe(20);
+    expect(p.haab.month).toBe('kankin');
+    expect(keys(p.labels.haab_months).indexOf('kankin') + 1).toBe(14);
+    // 60 days in a row: the sign advances one entry a day (Ajaw is followed by Imix), and a Haab day advances in its period
+    const at = (n: number) => facts(new Date(Date.UTC(2012, 11, 1 + n)).toISOString().slice(0, 16));
+    let prev = at(0);
+    for (let n = 1; n < 60; n++) {
+      const q = at(n);
+      const sign = (x: typeof q) => x.labels.day_signs.findIndex((e) => e.key === x.tzolkin.sign);
+      expect(sign(q)).toBe((sign(prev) + 1) % 20);
+      const month = (x: typeof q) => x.labels.haab_months.findIndex((e) => e.key === x.haab.month);
+      expect(month(q)).toBe(q.haab.day === 0 ? (month(prev) + 1) % 19 : month(prev));
+      prev = q;
+    }
+  });
+
+  it('is the same for every date and, in the built-in pack, follows the table the school names (every school, many dates)', () => {
+    const base = facts('2012-12-21T12:00');
+    for (const d of [
+      '1582-10-15',
+      '1900-01-01',
+      '1987-07-26',
+      '2012-12-21',
+      '2026-11-30',
+      '2400-12-31',
+    ])
+      for (const school of schools()) {
+        const q = facts(`${d}T12:00`, { school });
+        expect(JSON.stringify(q.labels.day_signs), `${d} ${school}`).toBe(
+          JSON.stringify(base.labels.day_signs),
+        );
+        expect(JSON.stringify(q.labels.haab_months), `${d} ${school}`).toBe(
+          JSON.stringify(base.labels.haab_months),
+        );
+      }
+    expect(schools().length).toBeGreaterThan(3);
+  });
+
+  it('carries the names the pack gives and no more, with no kiche where the pack has none (a pack edit is read, not assumed)', () => {
+    const edited = structuredClone(data) as Record<
+      string,
+      { tables?: { default?: { maya?: Row[]; months?: Row[] } } }
+    >;
+    const key = Object.keys(edited).find((k) => k.endsWith('day-signs.yaml')) ?? '';
+    const maya = edited[key]?.tables?.default?.maya;
+    const first = maya?.[0];
+    if (first) delete first.kiche;
+    const q = facts('2012-12-21T12:00', { chart_data: edited as typeof data });
+    expect(q.labels.day_signs[0]).toEqual({ key: 'imix', name: 'Imix' });
+    expect(q.labels.day_signs[1]?.kiche).toBe("Iq'");
+  });
+
+  it('a stored payload from before the two lists is rendered as before (the render and the variables read one name at a time)', () => {
+    const p = facts('2012-12-21T12:00');
+    const older = structuredClone(p) as { labels: Record<string, unknown> };
+    delete older.labels.day_signs;
+    delete older.labels.haab_months;
+    const old = older as unknown as MesoamericanPayload;
+    for (const l of ['en', 'zh-CN', 'zh-TW'])
+      expect(mesoamericanProvider.render(old, l), l).toBe(mesoamericanProvider.render(p, l));
+    expect(JSON.stringify(mesoamericanVariables(old, 'en'))).toBe(
+      JSON.stringify(mesoamericanVariables(p, 'en')),
+    );
   });
 });
 

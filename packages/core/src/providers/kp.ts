@@ -100,14 +100,29 @@ export type KpCusps =
       rows: KpCuspRow[];
     }
   | KpUnavailable;
-/** Names by pack key for the keys the payload uses, so that a stored payload renders without the pack (a name, never a meaning). */
+/**
+ * Names by pack key so that a stored payload renders without the pack (a name, never a meaning). The three lists are whole,
+ * and the position of a key is its number: `rashi` the twelve signs from 0 degrees, `nakshatra` the 27 from 0 degrees and
+ * `lord` the lords of the ring in the ring's order (SPEC §12.17, R-5c2).
+ */
 export type KpLabels = {
   rashi: Record<string, string>;
   nakshatra: Record<string, string>;
   lord: Record<string, string>;
 };
 
-/** Keys in the order of SPEC §12.17; `approximate_time` is the flag a render needs (§12.4) and `labels` is last. */
+/**
+ * The school's table and the ring it divides (SPEC §12.17, R-5c2), so that a stored payload draws the whole zodiac without the
+ * pack. `parts` are `[to, sub]` in order from 0 degrees, `to` in arcseconds (the last is 1,296,000); a part's start, nakshatra,
+ * sign and star lord follow from the list and the ring. Depends on the pack and the school, not on the chart.
+ */
+export type KpTableOut = {
+  lords: { id: string; years: number }[];
+  first_star_lord: number;
+  parts: [number, string][];
+};
+
+/** Keys in the order of SPEC §12.17; `approximate_time` is the flag a render needs (§12.4), `table` the school's table and `labels` is last. */
 export type KpPayload = {
   planets: KpPlanetRow[];
   cusps: KpCusps;
@@ -125,6 +140,7 @@ export type KpPayload = {
   pack: { pack: string | null; hash: string; school: string };
   /** `time_known: approximate`: computed, the hour-dependent parts may be wrong. */
   approximate_time: boolean;
+  table: KpTableOut;
   labels: KpLabels;
 };
 
@@ -236,14 +252,11 @@ export function kpFacts(input: ProviderInput, opts: ProviderOptions = {}): KpPay
 
   const signs = data.signs.signs;
   const naks = data.nakshatras.nakshatras;
-  const used = { nakshatra: new Set<string>(), lord: new Set<string>() };
   /** The sign, degree, nakshatra and four lords of a longitude. */
   const point = (lon: number): KpPoint => {
     const c = kpLookup(lon, data.proportions, table.rows, o.sub_sub);
     const sign = signs[c.sign] as KpSign;
     const nakshatra = (naks[c.nak - 1] as KpNamed).id;
-    used.nakshatra.add(nakshatra);
-    for (const l of [sign.lord, c.star, c.sub, c.subSub]) if (l !== null) used.lord.add(l);
     return {
       longitude: lon6(lon),
       rashi: sign.id,
@@ -283,8 +296,6 @@ export function kpFacts(input: ProviderInput, opts: ProviderOptions = {}): KpPay
     };
   }
 
-  const named = (set: Set<string>, latin: (id: string) => string | undefined) =>
-    Object.fromEntries([...set].map((k) => [k, latin(k) ?? titled(k)]));
   return {
     planets,
     cusps,
@@ -298,11 +309,17 @@ export function kpFacts(input: ProviderInput, opts: ProviderOptions = {}): KpPay
     },
     pack: { pack: opts.chart_pack ?? null, hash: data.hash, school: o.school.id },
     approximate_time,
+    // the school's table and its ring, whole: the pack's, not birth data
+    table: {
+      lords: data.proportions.lords.map((l) => ({ id: l.id, years: l.years })),
+      first_star_lord: data.proportions.first_star_lord,
+      parts: table.rows.map((r) => [r.to, r.sub]),
+    },
     labels: {
-      // all twelve, in the order of the zodiac; the twelve names are the pack's, not birth data
+      // all of each, in the order of the circle (signs, nakshatras) and of the ring (lords): the pack's names, not birth data
       rashi: Object.fromEntries(signs.map((x) => [x.id, x.latin])),
-      nakshatra: named(used.nakshatra, (k) => naks.find((x) => x.id === k)?.latin),
-      lord: named(used.lord, () => undefined),
+      nakshatra: Object.fromEntries(naks.map((x) => [x.id, x.latin])),
+      lord: Object.fromEntries(data.proportions.lords.map((l) => [l.id, titled(l.id)])),
     },
   };
 }

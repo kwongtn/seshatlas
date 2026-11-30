@@ -118,6 +118,10 @@ export type MesoamericanPayload = {
     lords: Record<string, Label>;
     /** Present with a kin. */
     dreamspell?: DreamspellLabels;
+    /** R-3a5: the 20 Maya signs of the school's table in the count's order (the position, from 1, is the number in the Tzolk'in); no `glyph`. Absent from a payload stored before. */
+    day_signs: { key: string; name: I18nName; kiche?: I18nName }[];
+    /** R-3a5: the 19 periods in the order of the year, the five-day period last (the position, from 1, is the number of the period). Absent from a payload stored before. */
+    haab_months: { key: string; name: I18nName }[];
   };
   /** Absent from a payload stored before R-3a4 (or by a pack without the file): drawn as `not_in_pack`. */
   dreamspell?: DreamspellPayload;
@@ -359,6 +363,12 @@ export function mesoamericanFacts(
       haab: { [monthKey(h.month)]: labelOf(at(months.months, h.month)) },
       lords: { [`g${lord}`]: labelOf(at(lords.lords, lord - 1)) },
       ...(dream.labels && { dreamspell: dream.labels }),
+      day_signs: signs.maya.map((x) => ({
+        key: x.key,
+        name: x.name,
+        ...(x.kiche !== undefined && { kiche: x.kiche }),
+      })),
+      haab_months: months.months.map((x) => ({ key: x.key, name: x.name })),
     },
     dreamspell: dream.block,
   };
