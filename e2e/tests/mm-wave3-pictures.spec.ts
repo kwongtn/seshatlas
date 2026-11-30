@@ -399,8 +399,13 @@ const cases = (): readonly Case[] => [
     print: (id) => `/entities/${id}/chart/print?kind=vedic&layout=ashtakavarga`,
     secret: PROBE_SECRET,
     word: 'Seven added',
-    // KNOWN OPEN POINT (reported, not hidden): the term of a box sits on its `.points` child, so a pinned box has no (i); the legend has it.
-    about: null,
+    // The box carries the term of its count (the table drawn by default is the seven added), so a pinned box has its (i).
+    about: {
+      mark: 'vedic.ashtakavarga.box.1',
+      button: /^About Seven added/,
+      text: 'The count of points of a sign when the seven tables',
+      guide: 'Vedic glossary',
+    },
     pin: 'vedic.ashtakavarga.box.12',
   },
   {
@@ -2197,7 +2202,7 @@ test('Beginner mode: an (i) on a pinned mark speaks for its term from the built-
     await page.keyboard.press('Escape');
     return f;
   };
-  // Vedic: the legend has the seven added (the table drawn by default) with the guide's words; the box has no (i) of its own (open point).
+  // Vedic: the legend has the seven added (the table drawn by default) with the guide's words (the (i) of a pinned box is in the loop above).
   const ashtakavarga = byKind('vedic-ashtakavarga');
   fig = await legendOf(
     ashtakavarga,
@@ -2207,22 +2212,6 @@ test('Beginner mode: an (i) on a pinned mark speaks for its term from the built-
   await expect(
     fig.locator('[data-chart-legend] .panel, [data-chart-legend]').first(),
   ).toContainText('Vedic glossary');
-  await fig.locator('[data-mark="vedic.ashtakavarga.box.1"]').focus();
-  await page.keyboard.press('Enter');
-  // KNOWN OPEN POINT, tested as it is today and reported: the term sits on the `.points` child of the box, so a pinned box has no (i).
-  await expect(fig.locator('[data-mark="vedic.ashtakavarga.box.1"]')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  expect(
-    await fig.getByRole('button', { name: /^About / }).count(),
-    'a pinned Ashtakavarga box has no (i) today',
-  ).toBe(0);
-  test.info().annotations.push({
-    type: 'open point',
-    description:
-      'a pinned Ashtakavarga box has no (i): its term sits on the `.points` child (the legend has it); fix later',
-  });
   await page.keyboard.press('Escape');
   // A table of one graha is the point (bindu): its own entry.
   await panel(page).getByRole('combobox', { name: 'Table drawn' }).selectOption('saturn');

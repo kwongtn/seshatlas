@@ -349,7 +349,8 @@ function build(input: VedicAshtakavargaInput, options: VedicAshtakavargaOptions)
             width: 1.5,
           },
         ],
-        { role: 'cell', label: where, title: said },
+        // The box carries the term of its count too: the mark a person pins is the box, and its (i) is looked up on the mark itself.
+        { role: 'cell', label: where, title: said, term: table === 'sav' ? SARVA : BINDU },
       ),
     );
     cycleNodes.push(

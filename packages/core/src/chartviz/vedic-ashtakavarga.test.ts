@@ -680,8 +680,11 @@ describe('neutral by construction', () => {
       for (const density of DENSITIES) {
         const s = build(probe, { table, density });
         for (const id of sceneTerms(s)) expect(allowed.has(id), `${table} ${id}`).toBe(true);
-        for (let sign = 1; sign <= 12; sign++)
+        for (let sign = 1; sign <= 12; sign++) {
           expect(countOf(s, sign).term).toBe(table === 'sav' ? 'vedic:sarva' : 'vedic:bindu');
+          // the box is the mark a person pins: it carries the term of its count, so the (i) of a pinned box is found on the mark itself
+          expect(node(s, `vedic.ashtakavarga.box.${sign}`).term).toBe(countOf(s, sign).term);
+        }
         const name = node(s, `vedic.ashtakavarga.caption.${table}`) as TextNode;
         expect(name.term).toBe(
           table === 'sav'
