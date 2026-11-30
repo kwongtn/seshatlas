@@ -19,11 +19,13 @@ describe('the print address', () => {
       /\?kind=vedic&as_of=2026-11-05&layout=south$/,
     );
     expect(printHref('abc', 'vedic', undefined, 'north')).toMatch(/\?kind=vedic&layout=north$/);
-    // The other pictures have no layout word, and a table-only chart has no print view.
+    // The other pictures have no Vedic layout word, and a table-only chart has no print view.
     expect(printHref('abc', 'western-astrology', '2026-11-05', 'south')).toMatch(
       /\?kind=western&as_of=2026-11-05$/,
     );
-    expect(printHref('abc', 'kp', undefined, 'south')).toBeNull();
+    // KP gained its first picture in MM.D wave 3, so it has a print view now (approved flip: it was null); the Vedic layout word is not its own.
+    expect(printHref('abc', 'kp', undefined, 'south')).toMatch(/\/print\?kind=kp$/);
+    expect(printHref('abc', 'human-design', undefined, 'south')).toBeNull();
   });
 
   it('reads the layout word from a closed list: any other word is North and is never kept', () => {
@@ -31,6 +33,10 @@ describe('the print address', () => {
     expect(validLayout('north')).toBe('north');
     expect(validLayout('dasha')).toBe('dasha');
     expect(validLayout('nakshatra')).toBe('nakshatra');
+    expect(validLayout('ashtakavarga')).toBe('ashtakavarga');
+    // The words of the Western grid and the Mesoamerican cycles (MM.D wave 3).
+    expect(validLayout('counts')).toBe('counts');
+    expect(validLayout('cycles')).toBe('cycles');
     for (const bad of [null, '', 'east', 'SOUTH', 'south ', '<b>x</b>', '__proto__', 'constructor'])
       expect(validLayout(bad), String(bad)).toBe('north');
   });

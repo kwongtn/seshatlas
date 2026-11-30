@@ -1,7 +1,8 @@
 // The KP tab of the Charts section (MM.5c, SPEC 12.17): it exists only while the server sent a state for it, shows the two tables of names
 // and numbers of the probe chart (the payload as core's provider writes it: `computed, not a published value`), every lord in a cell of
-// its own, says in a plain sentence why the cusps are not shown, names the exact fix for each blocked state, and has no picture, no print
-// view, no glossary and no (i) button (copy as text stays). (`EntityCharts.svelte.test.ts` covers the rest of the section.)
+// its own, says in a plain sentence why the cusps are not shown, names the exact fix for each blocked state, and has no glossary and, in the
+// table view, no picture and no (i) button (copy as text stays; the picture of MM.D wave 3 is in `KpChart.wave3.svelte.test.ts`).
+// (`EntityCharts.svelte.test.ts` covers the rest of the section.)
 
 import { type ChartState, type KpPayload, stripPhones } from '@seshatlas/core';
 import { render, screen, within } from '@testing-library/svelte';
@@ -78,6 +79,8 @@ async function mount(
 
 const tabs = () => screen.getAllByRole('tab').map((t) => t.textContent?.trim());
 const panel = () => screen.getByRole('tabpanel');
+/** What the tab itself draws: the panel also holds the card's Print link and the Save dialog (their words are not the tab's). */
+const tab = () => panel().querySelector('.kp') as HTMLElement;
 const table = (name: string) => within(panel()).getByRole('table', { name });
 const rowsOf = (name: string) =>
   Array.from(table(name).querySelectorAll('tbody tr')).map((tr) =>
@@ -208,7 +211,7 @@ describe('the KP tab', () => {
       'Rahu',
     ]);
     expect(panel()).not.toHaveTextContent(/polar circle/);
-    expect(within(panel()).queryAllByRole('link')).toHaveLength(0);
+    expect(within(tab()).queryAllByRole('link')).toHaveLength(0);
   });
 
   it('names a point that sits on a sign boundary by the later part (30 degrees: Vrishabha, Krittika; hand-worked, not a published value)', async () => {
@@ -299,11 +302,14 @@ describe('the KP tab', () => {
     expect(panel()).not.toHaveTextContent(/The birth time is approximate/);
   });
 
-  it('has no print link, no picture button, no glossary and no (i) button, and still offers to copy the chart as text', async () => {
+  it('offers the print view and Save as a picture (MM.D wave 3), and still to copy the chart as text; the table view draws no picture, no glossary and no (i) button', async () => {
     await shown();
     await screen.findByRole('table', { name: 'Planets' });
-    expect(screen.queryByRole('link', { name: 'Print view' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Print view' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('kind=kp'),
+    );
+    expect(screen.getByRole('button', { name: 'Save as a picture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
     expect(panel().querySelector('.kp svg, .kp img, .kp canvas')).toBeNull();
     expect(within(panel()).queryByRole('button', { name: /^(i|info|about|what)/i })).toBeNull();
@@ -372,7 +378,7 @@ describe('the cusps that need the birth place', () => {
     expect(panel().querySelector('[data-section="cusps"]')).toHaveTextContent(
       'Not shown: the birth place is not part of this export.',
     );
-    expect(within(panel()).queryAllByRole('link')).toHaveLength(0);
+    expect(within(tab()).queryAllByRole('link')).toHaveLength(0);
   });
 
   it('says "Not shown." for a reason this version does not know, and does not throw', async () => {
@@ -447,7 +453,7 @@ describe('the KP tab in Chinese', () => {
     expect(rowsOf('行星')[0]?.slice(5)).toEqual(['土星', '太阳', '罗睺', '火星']);
     expect(screen.getByRole('table', { name: '宫头，普拉西德制（Placidus）' })).toBeInTheDocument();
     expect(panel()).toHaveTextContent('再细分层: 开');
-    expect(panel().textContent).not.toContain('会');
+    expect(tab().textContent).not.toContain('会');
     expect(await axeViolations()).toEqual([]);
   });
 
@@ -456,7 +462,7 @@ describe('the KP tab in Chinese', () => {
     await setUiLocale('zh-TW');
     expect(await screen.findByRole('table', { name: '行星' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: /^宮頭/ })).toBeInTheDocument();
-    expect(panel().textContent).not.toContain('會');
+    expect(tab().textContent).not.toContain('會');
     expect(await axeViolations()).toEqual([]);
   });
 });

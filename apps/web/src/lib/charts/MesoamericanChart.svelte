@@ -16,17 +16,21 @@
   import { pickName } from './labels.js';
   import { chartLang, chartT } from './language.js';
   import MesoamericanBirth from './MesoamericanBirth.svelte';
+  import MesoamericanCycles from './MesoamericanCycles.svelte';
   import { pictureState } from './picture-state.svelte.js';
 
   let {
     payload,
     schoolLabel,
     print = false,
+    layout: asked = 'birth',
   }: {
     payload: MesoamericanPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
     /** The print view: the picture is always drawn above the tables and the choices are not offered. */
     print?: boolean;
+    /** The picture of the print view (the address's `layout` word); the page remembers its own choice. */
+    layout?: Layout;
   } = $props();
   const t = chartT();
   const lang = chartLang();
@@ -35,8 +39,11 @@
   // ---- the picture (MM.D): the tab stays a table until the person chooses "Picture and table"; the choices are remembered per viewer ----
   const VIEW_KEY = 'seshatlas.charts.mesoamerican.view';
   const DENSITY_KEY = 'seshatlas.charts.mesoamerican.density';
+  const LAYOUT_KEY = 'seshatlas.charts.mesoamerican.layout';
   type View = 'table' | 'picture';
   const VIEWS = ['table', 'picture'] as const;
+  type Layout = 'birth' | 'cycles';
+  const LAYOUTS = ['birth', 'cycles'] as const;
   const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
     allowed.find((a) => a === readStored(key)) ?? fallback;
   // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
@@ -45,10 +52,12 @@
   let density = $state<CycleDensity>(
     print ? 'labelled' : stored<CycleDensity>(DENSITY_KEY, CYCLE_DENSITIES, 'labelled'),
   );
-  // What this picture shows now, for "Save as a picture" (its one option is the detail).
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let layout = $state<Layout>(print ? asked : stored<Layout>(LAYOUT_KEY, LAYOUTS, 'birth'));
+  // What this picture shows now, for "Save as a picture" and the print link (its one option is the detail; the layout is the kind of the file).
   const picture = pictureState();
   $effect(() => {
-    if (picture && !print) picture.mesoamerican = { density };
+    if (picture && !print) picture.mesoamerican = { density, layout };
   });
   $effect(() => () => {
     if (picture) picture.mesoamerican = null;
@@ -271,13 +280,36 @@
     </div>
   {/if}
   {#if view === 'picture'}
-    <MesoamericanBirth
-      {payload}
-      bind:density
-      tableId="{uid}-twin"
-      {print}
-      ondensity={(v) => writeStored(DENSITY_KEY, v)}
-    />
+    {#if !print}
+      <div class="view">
+        <Segmented
+          size="sm"
+          label={t('charts.mm.pic.layout')}
+          options={LAYOUTS.map((value) => ({ value, label: t(`charts.mm.pic.layout.${value}`) }))}
+          bind:value={layout}
+          onchange={(v) => writeStored(LAYOUT_KEY, v)}
+        />
+      </div>
+    {/if}
+    <!-- Remounted for each picture: the pinned mark belongs to one picture. -->
+    {#key layout}
+      {#if layout === 'cycles'}
+        <MesoamericanCycles
+          {payload}
+          bind:density
+          {print}
+          ondensity={(v) => writeStored(DENSITY_KEY, v)}
+        />
+      {:else}
+        <MesoamericanBirth
+          {payload}
+          bind:density
+          tableId="{uid}-twin"
+          {print}
+          ondensity={(v) => writeStored(DENSITY_KEY, v)}
+        />
+      {/if}
+    {/key}
   {/if}
   <!-- The table twin of the picture: the skip link leads here. -->
   <div class="twin" id="{uid}-twin">

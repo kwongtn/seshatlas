@@ -137,6 +137,12 @@
     if (picture?.vedic) pick = `vedic-${picture.vedic.layout}`;
     // The Feng Shui dialog opens on the first figure the page draws.
     if (picture?.fengshui) pick = picture.fengshui.kind;
+    // The Mesoamerican and Western dialogs open on the picture the page shows (the birth day or the cycles; the wheel or the grid).
+    if (provider === 'mesoamerican')
+      pick =
+        picture?.mesoamerican?.layout === 'cycles' ? 'mesoamerican-cycles' : 'mesoamerican-birth';
+    if (provider === 'western-astrology')
+      pick = picture?.westernCounts ? 'western-counts' : 'western';
     open = true;
   }
   /** A choice made on a radio is remembered; a choice made by a refusal's button is for this picture only. */
@@ -553,6 +559,11 @@
           {#if kind === 'numerology-pinnacles'}<li>{t('charts.pic.leaves.pinnacles')}</li>{/if}
           {#if kind === 'hebrew-year'}<li>{t('charts.pic.leaves.hebrew')}</li>{/if}
           {#if kind === 'fengshui-mansions' || kind === 'fengshui-plate'}<li>{t('charts.fs.pic.leaves')}</li>{/if}
+          {#if kind === 'vedic-ashtakavarga'}<li>{t('charts.pic.leaves.ashtakavarga')}</li>{/if}
+          {#if kind === 'western-counts'}<li>{t('charts.pic.leaves.counts')}</li>{/if}
+          {#if kind === 'kp-sublords'}<li>{t('charts.pic.leaves.kp')}</li>{/if}
+          {#if kind === 'fengshui-facing'}<li>{t('charts.pic.leaves.facing')}</li>{/if}
+          {#if kind === 'mesoamerican-cycles'}<li>{t('charts.pic.leaves.cycles')}</li>{/if}
           {#if pack}
             <li>{t('charts.dp.leaves')}</li>
             <li data-credit-line>{t('charts.dp.leaves.credit')} <span class="credit">{pack.creditLine}</span></li>

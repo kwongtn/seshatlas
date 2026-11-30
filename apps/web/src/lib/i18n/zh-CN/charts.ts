@@ -1316,6 +1316,34 @@ export default {
   'charts.pic.leaves.hebrew':
     '希伯来历本年的各月、日期所在的月与日；日期在计数内时，另有俄梅珥计数的日序。由出生日期算出（以日落起算时还用到出生地点）。不含地名。',
 
+  // MM.D 第三批的图：吠陀的 Ashtakavarga 点数、KP 的细分守护星表（KP 页签的第一张图）、西方的元素与模式格、风水的二十四山环，和中美洲历法的周期。只有名称和数字，没有任何一句话说明点数、守护星、元素、山或位置意味着什么（P2）。详细程度和显示方式的切换沿用第二批的 `charts.pic.*`。
+  'charts.export.kind.vedic-ashtakavarga': '吠陀·Ashtakavarga 点数',
+  'charts.export.kind.western-counts': '西方·元素与模式',
+  'charts.export.kind.kp-sublords': 'KP·细分守护星表',
+  'charts.export.kind.fengshui-facing': '风水·二十四山与朝向',
+  'charts.export.kind.mesoamerican-cycles': '中美洲历法·卓尔金历、哈布历与历轮',
+  'charts.pic.leaves.ashtakavarga':
+    '十二星座各自的 Ashtakavarga 点数（一张表），以及上升点所在的星座，由出生日期、时间和地点算出。不含地名。',
+  'charts.pic.leaves.counts':
+    '本命天体落在各元素与各模式中的个数，由出生日期和时间算出。不含地名。',
+  'charts.pic.leaves.kp':
+    '把恒星黄道分成十二行，按表分段，标出九曜；已记录出生地点且地点可以带出时，另有十二个宫头，每个都写出各层守护星的名称。由出生日期、时间和地点算出。不含地名。',
+  'charts.pic.leaves.facing':
+    '二十四山、朝向的度数，以及朝向山与坐山，由为房产记录的朝向算出。不含地名。',
+  'charts.pic.leaves.cycles':
+    '这个日期在卓尔金历 260 位中、哈布历 365 日中和历轮里的位置，由出生日期算出。不含地名。',
+  'charts.vd.layout.ashtakavarga': 'Ashtakavarga 点数',
+  'charts.vd.av.table': '所画的表',
+  'charts.vd.av.off':
+    'Ashtakavarga 点数已关闭，没有可画的内容。请在图表设置（吠陀，Ashtakavarga）中打开。',
+  'charts.we.pic': '图',
+  'charts.we.pic.wheel': '星盘',
+  'charts.we.pic.counts': '元素与模式',
+  'charts.mm.pic.layout': '图',
+  'charts.mm.pic.layout.birth': '出生日',
+  'charts.mm.pic.layout.cycles': '卓尔金历、哈布历与历轮',
+  'charts.kp.pic.off': 'KP 在设置中处于关闭状态。',
+
   // 数字命理（MM.3c，SPEC §12.15）和希伯来字母数值（SPEC §12.16）：只有数字和传统里的名称。数字的名称按传统的叫法原样列出，这里没有任何一句话说明某个数字、巅峰数、挑战数、业力债数或业力课题意味着什么，也没有任何结论或预测（P2）。流派和计算方式的名称取自数据（资料包自带的名称），下面是内置名称，用于资料包没有该语言名称的情形。
   'charts.num.dateNumbers': '出生日期数字',
   'charts.num.nameNumbers': '姓名数字',

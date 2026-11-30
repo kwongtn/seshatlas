@@ -18,6 +18,7 @@ export const BUILTIN_GUIDE_SCOPES: readonly string[] = [
   'vedic',
   'numerology',
   'hebrew',
+  'kp',
   'spreads',
 ];
 

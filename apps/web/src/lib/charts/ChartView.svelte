@@ -32,8 +32,14 @@
     westernPayload,
     ziweiPayload,
   } from './payload.js';
+  import type { PrintLayout } from './print.js';
   import VedicChart from './VedicChart.svelte';
-  import type { VedicDivision, VedicPicture } from './vedic-figure.js';
+  import {
+    VEDIC_PICTURES,
+    type VedicAshtakavargaTable,
+    type VedicDivision,
+    type VedicPicture,
+  } from './vedic-figure.js';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
 
@@ -51,8 +57,13 @@
     /** The entity, for the numerology tab's cycle panel (its birth date); nothing else reads it. */
     entity?: EntityView | undefined;
     print?: boolean;
-    /** The picture of the Vedic tab in the print view (the address's `layout` word: a square, the dasha bars or the nakshatra ring). */
-    layout?: VedicPicture | undefined;
+    /**
+     * The picture of the tab in the print view (the address's `layout` word): the Vedic tab's square, dasha bars, nakshatra ring or
+     * Ashtakavarga points, the Western grid (`counts`) or the Mesoamerican cycles (`cycles`). A word of another tab is ignored there.
+     */
+    layout?: PrintLayout | undefined;
+    /** The table of the Vedic Ashtakavarga picture in the print view (the address's `table` word). */
+    table?: VedicAshtakavargaTable | undefined;
     /** The division of the Vedic squares in the print view (the address's `division` word). */
     division?: VedicDivision | undefined;
     /** The orientation and the plate of the Feng Shui pictures in the print view (the address's `orientation` and `plate` words). */
@@ -70,6 +81,7 @@
     entity,
     print = false,
     layout,
+    table,
     division,
     orientation,
     plate,
@@ -90,6 +102,12 @@
   const gm = $derived(id === 'gematria' ? gematriaPayload(chart.payload) : null);
   const kp = $derived(id === 'kp' ? kpPayload(chart.payload) : null);
   const note = $derived(languageNote(id, lang(), we?.labels, chosen()));
+  /** A word of the address that names a Vedic picture; the Western and Mesoamerican words are for their own tabs. */
+  const vedicLayout = $derived(
+    layout && (VEDIC_PICTURES as readonly string[]).includes(layout)
+      ? (layout as VedicPicture)
+      : undefined,
+  );
 </script>
 
 <div class="region" lang={lang()}>
@@ -106,9 +124,9 @@
   {:else if bz}
     <BaziChart payload={bz} {western} {schoolLabel} />
   {:else if we}
-    <WesternChart payload={we} {asOf} {birthHref} houseState={st.houses} {print} />
+    <WesternChart payload={we} {asOf} {birthHref} houseState={st.houses} {print} {...layout === 'counts' ? { picture: 'counts' as const } : {}} />
   {:else if mm}
-    <MesoamericanChart payload={mm} {schoolLabel} {print} />
+    <MesoamericanChart payload={mm} {schoolLabel} {print} {...layout === 'cycles' ? { layout: 'cycles' as const } : {}} />
   {:else if he}
     <!-- The Hebrew date reads the time of day only for the sunset rule and a dated name: it says an approximate time itself. -->
     <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} {print} />
@@ -116,7 +134,7 @@
     <HumanDesignChart payload={hd} {schoolLabel} />
   {:else if vd}
     <!-- The approximate time is said above for every chart that reads a time of day. -->
-    <VedicChart payload={vd} {schoolLabel} {birthHref} {print} {...layout ? { layout } : {}} {...division ? { division } : {}} />
+    <VedicChart payload={vd} {schoolLabel} {birthHref} {print} {...vedicLayout ? { layout: vedicLayout } : {}} {...table ? { table } : {}} {...division ? { division } : {}} />
   {:else if fs}
     <!-- The approximate time is said by the tab itself: it counts only when a block read the year (the general note speaks of the double hour). -->
     <FengShuiChart payload={fs} {schoolLabel} {print} {...orientation ? { orientation } : {}} {...plate ? { plate } : {}} />
@@ -127,7 +145,7 @@
     <GematriaChart payload={gm} />
   {:else if kp}
     <!-- The approximate time is said above for every chart that reads a time of day. -->
-    <KpChart payload={kp} {schoolLabel} {birthHref} />
+    <KpChart payload={kp} {schoolLabel} {birthHref} {print} />
   {:else}
     <p class="meta">{tc('charts.failed')}</p>
   {/if}

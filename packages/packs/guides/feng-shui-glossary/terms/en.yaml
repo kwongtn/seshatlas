@@ -1,5 +1,5 @@
-# English glossary of the two Feng Shui pictures (the Eight Mansions compass and the Flying Stars plate), scope feng-shui. Each entry says what a word is or how a thing is counted or arranged, never what a direction, mansion, trigram, star, palace, period or year means (SPEC 6.10, P2).
-# No mansion, killing or star name is glossed or translated (the refused words of apps/web/src/lib/charts/feng-shui-words.test.ts apply). `fengshui:eight-mansions` is the group term for all eight mansion names (ADR-0085); there is no entry for a single mansion, star or mountain.
+# English glossary of the three Feng Shui pictures (the Eight Mansions compass, the Flying Stars plate and the ring of the 24 mountains), scope feng-shui. Each entry says what a word is or how a thing is counted or arranged, never what a direction, mansion, trigram, star, palace, period or year means (SPEC 6.10, P2).
+# No mansion, killing or star name is glossed or translated (the refused words of apps/web/src/lib/charts/feng-shui-words.test.ts apply). `fengshui:eight-mansions` is the group term for all eight mansion names (ADR-0085); there is no entry for a single mansion, star or mountain name: `fengshui:mountain` explains the 24 mountains as a group, without glossing any name.
 # Drafted by an AI assistant from the sources listed in each entry; every item is a draft until a person signs it off.
 schema: seshatlas/guide-terms/v1
 guide: feng-shui-glossary
@@ -71,14 +71,31 @@ terms:
   "fengshui:direction":
     term: "Compass point"
     aliases: [ "Direction", "Compass direction", "N NE E SE S SW W NW", "方位" ]
-    short: "One of the eight compass points (N, NE, E, SE, S, SW, W, NW) round the rim. Each is the centre of a 45-degree sector. South is at the top unless the 'North at the top' choice is on."
+    short: "A compass direction named by letters: N, E, S and W, and on the compass and the plate also NE, SE, SW and NW. Each lies at a fixed bearing clockwise from North. South is at the top by default."
     body: |
-      Bearings run clockwise from North, which is 0 degrees: NE is 45, E 90, SE 135, S 180, SW 225, W 270 and NW 315. The letters are never turned, so they read the same way up in both orientations; the 'North at the top' choice moves places only. The same eight points name the outer palaces of the Flying Stars plate.
-    see: [ "fengshui:eight-mansions", "fengshui:palace" ]
+      Bearings run clockwise from North, which is 0 degrees: NE is 45, E 90, SE 135, S 180, SW 225, W 270 and NW 315. The letters are never turned, so they read the same way up in both orientations; the 'North at the top' choice moves places only.
+
+      On the Eight Mansions compass and on the Flying Stars plate there are eight points, each the centre of a sector of 45 degrees, and the same eight name the outer palaces of the plate. On the ring of the facing picture only N, E, S and W are written, inside a ring of 24 spans of 15 degrees. A point is a name for a bearing and not a mountain: each of the eight holds three of the 24 mountains.
+    see: [ "fengshui:eight-mansions", "fengshui:palace", "fengshui:mountain" ]
     sources:
       - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-geometry.ts (COMPASS_BEARING, sectorPath: eight sectors of 45 degrees centred on the bearings; south at the top by default, north_up turns the picture half a turn), read by the drafter" }
-      - { cite: "Pack methods/feng-shui-default stars.yaml (the palaces with their compass points; the drawing order has South at the top), read by the drafter" }
-    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+      - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-facing.ts (the four letters N, E, S and W inside the ring of 24 spans carry this term), read by the drafter" }
+      - { cite: "Pack methods/feng-shui-default stars.yaml (the palaces with their compass points; the drawing order has South at the top) and mountains.yaml (three mountains to each palace), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "fengshui:mountain":
+    term: "Mountain"
+    aliases: [ "24 mountains", "Twenty-four mountains", "Mountain of the compass", "山", "二十四山" ]
+    short: "One of the 24 equal spans of 15 degrees of the compass, named in order clockwise from North. The first, Zi, is centred on 0 degrees. Three mountains stand in each of the eight palaces."
+    body: |
+      The compass circle is cut into 24 spans of 15 degrees. They run clockwise from North in the pack's order and are numbered from 1, Zi first. Zi is centred on 0 degrees, so its span runs from 352.5 to 7.5. A bearing on an edge belongs to the later span clockwise, and a bearing is 0 up to but not including 360. The pack names the palace that each mountain stands in, three to a palace.
+
+      A mountain is a name and a span, and no single name has an entry of its own. The facing and the sitting of a chart are each one of the 24, and the ring of the facing picture draws all 24, each with its number and its name. The mountain plate of the Flying Stars plate is another thing: a plate of nine numbers, not one of these spans.
+    see: [ "fengshui:facing", "fengshui:sitting", "fengshui:direction", "fengshui:palace", "fengshui:mountain-plate" ]
+    sources:
+      - { cite: "Pack methods/feng-shui-default mountains.yaml (24 mountains clockwise from North, each 15 degrees wide with its span, palace, position in the palace and polarity; Zi centred on 0; a facing on an edge belongs to the later mountain, a span being [from, to)), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-facing.ts (the ring: 24 spans, the mountain at position n counted from 1 with Zi first, each span holding its number and its name from labels.mountain) and SPEC.md section 12.14 (labels.mountain holds all 24 names in that order), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
 
   "fengshui:base-plate":
     term: "Base plate"
@@ -147,8 +164,8 @@ terms:
     body: |
       The 24 mountains run clockwise from North, three to each of the eight compass points. Each is 15 degrees wide and Zi is centred on 0, so its span runs from 352.5 to 7.5. A bearing on an edge belongs to the later mountain clockwise, and a bearing is 0 up to but not including 360.
 
-      The reading is the one measured with a compass; no correction for magnetic declination is applied. The mountain of the facing stands in one palace, and the centre number of the water plate is the base number of that palace. There is no entry for a single mountain: each is a name and a span.
-    see: [ "fengshui:sitting", "fengshui:water-plate", "fengshui:palace" ]
+      The reading is the one measured with a compass; no correction for magnetic declination is applied. The mountain of the facing stands in one palace, and the centre number of the water plate is the base number of that palace. The 24 mountains are explained once, in the entry for a mountain; no single name has an entry of its own.
+    see: [ "fengshui:sitting", "fengshui:water-plate", "fengshui:palace", "fengshui:mountain" ]
     sources:
       - { cite: "Pack methods/feng-shui-default mountains.yaml (24 mountains clockwise from North, 15 degrees each, with span, palace, position and polarity; a facing on an edge belongs to the later mountain), read by the drafter" }
       - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (mountainIndex: 0 up to but not including 360), read by the drafter; Evidence note D2 section 4 (English Wikipedia 'Flying Star Feng Shui', raw table: three mountains to each direction, each 15 degrees, Zi centred on 0), not re-opened" }
@@ -160,7 +177,7 @@ terms:
     short: "The mountain opposite the facing mountain: 12 places round the 24, which is 180 degrees away. Its palace is the sitting palace. The picture marks it with the word Sitting."
     body: |
       The sitting mountain is found from the facing mountain alone: it is the one 12 places on in the list of 24. The centre number of the mountain plate is the base number of the sitting palace.
-    see: [ "fengshui:facing", "fengshui:mountain-plate", "fengshui:palace" ]
+    see: [ "fengshui:facing", "fengshui:mountain-plate", "fengshui:palace", "fengshui:mountain" ]
     sources:
       - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts (flyingOf: sitting = the mountain at (index + 12) mod 24), read by the drafter; pack methods/feng-shui-default mountains.yaml (opposite pairs; the source note)" }
     review: { status: draft, drafted_by: agent, date: "2026-11-29" }

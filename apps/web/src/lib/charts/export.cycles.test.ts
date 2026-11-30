@@ -31,17 +31,23 @@ const off = new AppError('VALIDATION_FAILED', {
 
 describe('the tabs that have a picture since MM.D', () => {
   it('Mesoamerican has the birth day, Feng Shui the compass and the plate, in that order, each with its name', () => {
-    expect(EXPORT_KINDS.mesoamerican).toEqual(['mesoamerican-birth']);
-    expect(EXPORT_KINDS['feng-shui']).toEqual(['fengshui-mansions', 'fengshui-plate']);
+    // MM.D wave 3 gained the cycles picture and the ring of the 24 mountains, each by addition after the ones of wave 1 (approved flips).
+    expect(EXPORT_KINDS.mesoamerican).toEqual(['mesoamerican-birth', 'mesoamerican-cycles']);
+    expect(EXPORT_KINDS['feng-shui']).toEqual([
+      'fengshui-mansions',
+      'fengshui-plate',
+      'fengshui-facing',
+    ]);
     expect(hasPicture('mesoamerican')).toBe(true);
     expect(hasPicture('feng-shui')).toBe(true);
     expect(firstKind('feng-shui')).toBe('fengshui-mansions');
     expect(KIND_LABEL['mesoamerican-birth']).toBe('charts.export.kind.mesoamerican-birth');
     expect(KIND_LABEL['fengshui-plate']).toBe('charts.export.kind.fengshui-plate');
   });
-  it('and the other tabs of tables only have none yet (Hebrew and Numerology gained theirs in wave 2: approved flip, mm-diagrams-status 4.4)', () => {
-    for (const tab of ['human-design', 'gematria', 'kp'] as const)
+  it('and the other tabs of tables only have none yet (Hebrew and Numerology gained theirs in wave 2, KP in wave 3: approved flips, mm-diagrams-status 4.4)', () => {
+    for (const tab of ['human-design', 'gematria'] as const)
       expect(hasPicture(tab), tab).toBe(false);
+    expect(hasPicture('kp')).toBe(true);
   });
 });
 

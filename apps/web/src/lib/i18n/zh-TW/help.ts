@@ -41,6 +41,9 @@ export default {
   'help.chart.group.vedic': '吠陀占星',
   'help.chart.group.numerology': '數字命理',
   'help.chart.group.hebrew': '希伯來曆',
+  'help.chart.group.kp': 'KP（Krishnamurti Paddhati）',
+  'help.chart.group.element': '元素',
+  'help.chart.group.modality': '模式',
   'help.app.bundle.term': '匯出內容',
   'help.app.bundle.short': '從一次占卜整理出來的文字，方便你自己貼上給 AI 助手。',
   'help.app.bundle.body':

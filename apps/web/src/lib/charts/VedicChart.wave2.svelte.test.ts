@@ -1,5 +1,5 @@
 // The dasha bars and the nakshatra ring in the Vedic tab (MM.D, wave 2): they join the picture choice of the two squares (Layout:
-// North Indian, South Indian, Dasha periods, Nakshatra ring), the tab stays a table until "Picture and table" is chosen, the choices
+// North Indian, South Indian, Dasha periods, Nakshatra ring, and since wave 3 Ashtakavarga points), the tab stays a table until "Picture and table" is chosen, the choices
 // are remembered per viewer, the periods and the parts are the marks (one tab stop, arrows, Home and End, pin and clear), the picture says
 // what the tables say, the typed states are one calm note, no hue tells one mark from another, Beginner mode adds the (i) of a mark and the
 // symbol legend, and the Save and print links follow the picture. Payloads are the probe chart of the 5a status 7.4 (computed, not a
@@ -128,7 +128,13 @@ describe('the picture choice', () => {
       within(group)
         .getAllByRole('radio')
         .map((r) => r.closest('label')?.textContent?.trim()),
-    ).toEqual(['North Indian (diamond)', 'South Indian (square)', DASHA, RING]);
+    ).toEqual([
+      'North Indian (diamond)',
+      'South Indian (square)',
+      DASHA,
+      RING,
+      'Ashtakavarga points',
+    ]);
     expect(within(group).getByRole('radio', { name: 'North Indian (diamond)' })).toBeChecked();
     await choose(DASHA);
     expect(

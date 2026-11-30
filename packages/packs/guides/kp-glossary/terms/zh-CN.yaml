@@ -1,0 +1,76 @@
+# KP 分主星图的术语表（简体中文）。每一条只说一个词指什么、怎样按黄经查出守护星，不说守护星或宫头的含义（SPEC 6.10，P2）。
+# 图中九个天体沿用西方占星术语表里的 planet:* 和 point:* 词条，本表不重复定义。本表没有“Significator”和“Ruling planet”的条目：应用不计算它们（SPEC 12.17）。
+# 由 AI 助手依据各条所列的仓库文件起草，并参照应用自己的中文界面用语（charts.kp.*）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
+schema: seshatlas/guide-terms/v1
+guide: kp-glossary
+locale: zh-CN
+terms:
+  "kp:sign-lord":
+    term: "星座守护星"
+    aliases: [ "星座主星", "Sign lord", "Rashi 守护星" ]
+    short: "一个黄经的第一级守护星：资料包的十二星座表为它所在的星座指定的那一位。星座是恒星黄道上的 30 度，从 0 度数起。"
+    body: |
+      资料包把十二个星座从 Mesha 起一一列出，每个星座一位守护星：Mesha 和 Vrischika 是火星，Vrishabha 和 Tula 是金星，Mithuna 和 Kanya 是水星，Karka 是月亮，Simha 是太阳，Dhanu 和 Meena 是木星，Makara 和 Kumbha 是土星。一个黄经所在的星座，是它距 0 度的度数除以 30 后取整数部分。
+
+      守护星在这里只是表里的一个名称，只由星座查出：Nakshatra 守护星、细分守护星和再细分守护星是分别从 Nakshatra 和表中的段查出的。应用对守护星不作任何其他说明。黄道是恒星黄道，岁差值采用克里希那穆提岁差（Ayanamsa）。
+    see: [ "kp:star-lord", "kp:sub-lord", "kp:sub-sub-lord" ]
+    sources:
+      - { cite: "资料包 methods/kp-default 的 signs.yaml（十二个星座，自恒星黄道 0 度起依次排列，各有一位守护星），起草者已读；SPEC.md 第 12.17 节（星座守护星是在资料包的表里查出的四位守护星中的第一位）" }
+      - { cite: "Seshatlas packages/core/src/providers/kp-kernel.ts（kpLookup：星座是容纳该黄经的那一段所在的星座，一个星座是圆周的十二分之一）和 kp.ts（sign_lord 是资料包给这个星座的守护星；克里希那穆提岁差），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:star-lord":
+    term: "Nakshatra 守护星"
+    aliases: [ "星宿主星", "星宿守护星", "Star lord", "Nakshatra lord" ]
+    short: "一个黄经的第二级守护星：守护星环赋予它所在 Nakshatra 的那一位。共有 27 个 Nakshatra，每个宽 13 度 20 分，环在其间用了三遍。"
+    body: |
+      九位守护星按资料包的次序排成一个环：Ketu、金星、太阳、月亮、火星、Rahu、木星、土星、水星。第 1 个 Nakshatra 即 Ashvini 取环中的第一位，第 2 个取下一位，依次类推，27 个 Nakshatra 把这个环用了三遍。一个黄经所在的 Nakshatra，是它距 0 度的度数除以 13 度 20 分后取整数部分；恰好在分界上的点属于后一个 Nakshatra。
+
+      这个环和它的次序，与吠陀页签里 Vimshottari Dasha 所用的相同。同一个环也把一个 Nakshatra 分成若干段（见细分守护星）。图中下条画出这 27 个 Nakshatra，每一个都对应它的守护星。
+    see: [ "kp:sign-lord", "kp:sub-lord", "kp:sub-sub-lord" ]
+    sources:
+      - { cite: "资料包 methods/kp-default 的 proportions.yaml（九位守护星按环的次序排列，合计 120 年；第 n 个 Nakshatra 的守护星是环中第 first_star_lord + n - 1 位，对环的长度取余）和 nakshatras.yaml（27 个名称，各 13 度 20 分，自恒星黄道 0 度起），起草者已读" }
+      - { cite: "Seshatlas docs/handoffs/mm-5c-status.md 第 3.2 节（Nakshatra 守护星是 ring[(nakshatra - 1) mod 9]，即 Vimshottari Dasha 里月亮所在 Nakshatra 的主星）和 packages/core/src/chartviz/kp-sublords.ts（下条的 Nakshatra 及其守护星），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:sub-lord":
+    term: "细分守护星"
+    aliases: [ "分主星", "Sub lord", "细分段" ]
+    short: "一个黄经的第三级守护星：它所在的那一段（249 段的表中的一段）的守护星。每个 Nakshatra 分成九段，每位守护星一段；星座分界把其中六段一分为二。"
+    body: |
+      每个 Nakshatra 的九段从这个 Nakshatra 自己的守护星开始，沿守护星环排下去。每一段占这个 Nakshatra 的份额，等于它的守护星年数占环的 120 年的份额，所以九段正好填满这个 Nakshatra 的 13 度 20 分。27 个 Nakshatra 乘 9 得 243 段。星座分界落在某一段里面时，把这一段分成两半，共有六处，所以表共有 249 段。
+
+      一个黄经属于起点不晚于它、终点晚于它的那一段，所以恰好在分界上的点属于后一段。图中上条按各段的弧度画出宽度，每一段对应它的细分守护星。
+    see: [ "kp:star-lord", "kp:sub-sub-lord", "kp:sign-lord" ]
+    sources:
+      - { cite: "资料包 methods/kp-default 的 table.yaml（249 段自 0 度起依次排列，各有所属的 Nakshatra 和细分守护星；分界属于后一行）和 proportions.yaml（环和年数），起草者已读；SPEC.md 第 12.17 节（表、六处分割、查法）" }
+      - { cite: "Seshatlas docs/handoffs/mm-5c-status.md 第 3.1 节（243 个细分段、六处星座分界把一段一分为二、共 249 行），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:sub-sub-lord":
+    term: "再细分守护星"
+    aliases: [ "分分主星", "Sub-sub lord", "再细分段" ]
+    short: "一个黄经的第四级守护星：它所在细分段再分出的那一小段的守护星。整个细分段从细分守护星起按环分成九份，每份占该守护星年数在 120 年里的份额。"
+    body: |
+      黄经所在的细分段分成九份，从细分守护星开始，沿守护星环排下去，每份占细分段的份额，等于它的守护星年数占环的 120 年的份额。被分的是整个细分段，不是星座分界切开后留下的那一块，所以一段被星座分界切成的两块，共用同一套九份。
+
+      设置可以不列这一级：关闭后这一级留空，其余三级不变。图中不画这一级，页签里的表格列出它。
+    see: [ "kp:sub-lord", "kp:star-lord", "kp:sign-lord" ]
+    sources:
+      - { cite: "SPEC.md 第 12.17 节（再细分守护星把整个细分段、而不是星座分界留下的那一块，按环从细分守护星起分成九份，每份占其守护星年数在 120 年里的份额；选项 sub_sub 为 false 时这一级为 null），起草者已读" }
+      - { cite: "Seshatlas docs/handoffs/mm-5c-status.md 第 3.2 节（第 4 级即再细分守护星，以及为何到此为止）和 packages/core/src/chartviz/kp-sublords.ts（图中没有节点代表再细分守护星），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:cusp":
+    term: "宫头"
+    aliases: [ "Cusp", "宫位起点", "宫界" ]
+    short: "宫的起点，由出生地点和时刻算出，写成恒星黄经。共十二个，从第 1 个起编号。每个宫头像行星一样，按它的黄经在表里查出各级守护星。"
+    body: |
+      宫头是出生地点的普拉西德制宫头，用与天体相同的岁差值换到恒星黄道，从 1 起编号。在极圈内，普拉西德制没有定义，后端改给波菲利制宫头，盘上注明这一点。宫头需要出生地点：没有出生地点，或者出生地点不随文件带出时，不画宫头，图里写明原因。
+
+      宫头的查法与行星相同：黄经决定它的星座守护星、Nakshatra 守护星、细分守护星和再细分守护星，用的是同一张 249 段的表。图中行星标在一行的上方，宫头标在一行的下方，各在各自的黄经上。
+    see: [ "kp:sub-lord", "kp:star-lord", "kp:sign-lord", "kp:sub-sub-lord" ]
+    sources:
+      - { cite: "SPEC.md 第 12.17 节（宫头是出生地点的普拉西德制宫头，在同一个恒星黄道里，第 1 个宫头在先；极圈内为波菲利制，由内容说明；没有地点时宫头为 unavailable，原因是 location_required 或 place_withheld），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/kp-sublords.ts（行星标在一行上方，宫头标在下方，各在各自的黄经上；只有内容含宫头时才画），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

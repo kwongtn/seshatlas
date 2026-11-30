@@ -109,8 +109,11 @@ describe('the Mesoamerican dialog', () => {
   it('offers the birth-day picture, says what leaves (calendar positions, no place) and sends the kind and the detail only', async () => {
     const { open, exports } = await setup({ tab: 'mesoamerican' });
     const dialog = await open();
-    // One picture, so no choice of picture is offered.
-    expect(within(dialog).queryByRole('radio', { name: /Mesoamerican birth day/ })).toBeNull();
+    // Two pictures since wave 3 (the cycles picture was added), so the choice is offered and the page's own, the birth day, is the one checked.
+    expect(within(dialog).getByRole('radio', { name: /Mesoamerican birth day/ })).toBeChecked();
+    expect(
+      within(dialog).getByRole('radio', { name: /Tzolk'in, Haab and Calendar Round/ }),
+    ).not.toBeChecked();
     await within(dialog).findByRole('img', { name: /Mesoamerican birth day/ });
     expect(exports()[0]?.body).toMatchObject({ chart: 'mesoamerican-birth', preview: true });
     // The tab publishes its detail even while it is a table, so the file is the detail the person last chose.

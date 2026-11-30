@@ -5,19 +5,27 @@
   // missing the page says what and where to fix it; it never guesses. Nothing here interprets the chart.
   // The wheel is always drawn (planets only without a birth place). One switch chooses between names on the wheel
   // with all the written details, and symbols only; the details then stay in the page for screen readers.
+  // The picture can be chosen (MM.D, wave 3): the wheel (what the page always was) or the grid of the elements and modalities, the natal
+  // bodies counted into four rows and three columns, with its own detail choice and its table twin; the tables below stay either way.
   import type { HousesState, WesternPayload } from '@seshatlas/core';
+  import Segmented from '../components/Segmented.svelte';
   import Switch from '../components/Switch.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import { userKey } from '../storage.js';
   import AspectsTable from './AspectsTable.svelte';
   import ChartWheel from './ChartWheel.svelte';
   import CountsTable from './CountsTable.svelte';
+  import { CYCLE_DENSITIES, type CycleDensity } from './cycles-figure.js';
+  import { readStored, writeStored } from './figure.js';
   import HousesTable from './HousesTable.svelte';
   import { aspectName, bodyName, pickName } from './labels.js';
   import { chartLang, chartT } from './language.js';
   import PositionsTable from './PositionsTable.svelte';
+  import { pictureState } from './picture-state.svelte.js';
   import WesternBlocks from './WesternBlocks.svelte';
+  import WesternCounts from './WesternCounts.svelte';
 
+  type WesternPicture = 'wheel' | 'counts';
   interface Props {
     payload: WesternPayload;
     asOf: string;
@@ -27,8 +35,17 @@
     houseState?: HousesState | null | undefined;
     /** The print view: the written details are always there and the switch is not offered. */
     print?: boolean;
+    /** The picture of the print view (the address's `layout=counts`); the page remembers its own choice. */
+    picture?: WesternPicture;
   }
-  let { payload, asOf, birthHref, houseState, print = false }: Props = $props();
+  let {
+    payload,
+    asOf,
+    birthHref,
+    houseState,
+    print = false,
+    picture: askedPicture = 'wheel',
+  }: Props = $props();
   const t = chartT();
   const lang = chartLang();
   const uid = $props.id();
@@ -41,6 +58,19 @@
   } catch {
     // Storage can be blocked; the details are shown.
   }
+  // ---- the picture (MM.D, wave 3): remembered per viewer on this device ----
+  const PICTURE_KEY = 'seshatlas.charts.western.picture';
+  const DENSITY_KEY = 'seshatlas.charts.western.density';
+  const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.find((a) => a === readStored(key)) ?? fallback;
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let picture = $state<WesternPicture>(
+    print ? askedPicture : stored<WesternPicture>(PICTURE_KEY, ['wheel', 'counts'], 'wheel'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let density = $state<CycleDensity>(
+    print ? 'labelled' : stored<CycleDensity>(DENSITY_KEY, CYCLE_DENSITIES, 'labelled'),
+  );
   function remember(on: boolean) {
     try {
       globalThis.localStorage?.setItem(userKey(KEY), on ? '1' : '0');
@@ -52,6 +82,16 @@
   const labels = $derived(payload.labels);
   const natal = $derived(payload.natal?.status === 'ok' ? payload.natal : null);
   const houses = $derived(natal?.houses.status === 'ok' ? natal.houses : null);
+  const grid = $derived(natal !== null && picture === 'counts');
+  // What the grid shows now, for "Save as a picture": published only while it is the picture on the page, withdrawn when it is not.
+  const pictures = pictureState();
+  $effect(() => {
+    if (!pictures || print || !grid) return;
+    pictures.westernCounts = { density };
+    return () => {
+      pictures.westernCounts = null;
+    };
+  });
   // Why there are no houses: the server's typed state first, else what the payload says (`location_required` = no place).
   const missing = $derived.by(() => {
     if (!natal || houses) return null;
@@ -136,13 +176,34 @@
     {:else if houses?.fallback === 'polar_latitude'}
       <p class="note">{t('charts.we.polar', { system: systemName(houses.system) })}</p>
     {/if}
-    {#if !print}<Switch label={t('charts.we.detailsToggle')} bind:checked={details} onchange={remember} />{/if}
-    <ChartWheel {payload} minimal={!details} tableId="{uid}-tables" />
+    {#if !print}
+      <Segmented
+        size="sm"
+        label={t('charts.we.pic')}
+        options={[
+          { value: 'wheel', label: t('charts.we.pic.wheel') },
+          { value: 'counts', label: t('charts.we.pic.counts') },
+        ]}
+        bind:value={picture}
+        onchange={(v) => writeStored(PICTURE_KEY, v)}
+      />
+    {/if}
+    {#if grid}
+      <WesternCounts
+        {payload}
+        bind:density
+        {print}
+        ondensity={(v) => writeStored(DENSITY_KEY, v)}
+      />
+    {:else}
+      {#if !print}<Switch label={t('charts.we.detailsToggle')} bind:checked={details} onchange={remember} />{/if}
+      <ChartWheel {payload} minimal={!details} tableId="{uid}-tables" />
+    {/if}
   {:else}
     <p class="meta">{t('charts.we.natalMissing')}</p>
   {/if}
   <!-- Off: the written details stay in the page, out of sight, so a screen reader still reads every number. -->
-  <div class="details" id="{uid}-tables" class:visually-hidden={natal && !details}>
+  <div class="details" id="{uid}-tables" class:visually-hidden={natal && !details && !grid}>
     {#if natal}
       {#if houses}
         <HousesTable

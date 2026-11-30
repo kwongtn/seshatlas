@@ -49,6 +49,9 @@ export default {
   'help.chart.group.vedic': 'Vedic astrology',
   'help.chart.group.numerology': 'Numerology',
   'help.chart.group.hebrew': 'Hebrew calendar',
+  'help.chart.group.kp': 'KP (Krishnamurti Paddhati)',
+  'help.chart.group.element': 'Elements',
+  'help.chart.group.modality': 'Modalities',
 
   'help.app.bundle.term': 'Bundle',
   'help.app.bundle.short':

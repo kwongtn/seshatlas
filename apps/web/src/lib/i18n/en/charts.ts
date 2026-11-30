@@ -1403,6 +1403,37 @@ export default {
   'charts.pic.leaves.hebrew':
     'The months of the Hebrew year, the date among them and, when the date is in the count, the day of the Omer count, worked out from the birth date (and the birth place, when the day turns at sunset). No place name.',
 
+  // The pictures of MM.D wave 3: the Ashtakavarga points (Vedic), the sub lord table (KP, the first picture of that tab), the element and
+  // modality grid (Western), the ring of the twenty-four mountains (Feng Shui) and the cycles of the Mesoamerican count. Names and numbers
+  // only: nothing here says what a point, a lord, an element, a mountain or a position means (P2). The detail choice and the view switch
+  // are the shared `charts.pic.*` words of wave 2.
+  'charts.export.kind.vedic-ashtakavarga': 'Vedic, Ashtakavarga points',
+  'charts.export.kind.western-counts': 'Western, elements and modalities',
+  'charts.export.kind.kp-sublords': 'KP, sub lord table',
+  'charts.export.kind.fengshui-facing': 'Feng Shui, twenty-four mountains and the facing',
+  'charts.export.kind.mesoamerican-cycles': "Mesoamerican, Tzolk'in, Haab and Calendar Round",
+  'charts.pic.leaves.ashtakavarga':
+    'The number of points of one Ashtakavarga table in each of the twelve signs, with the sign of the Ascendant, worked out from the birth date, time and place. No place name.',
+  'charts.pic.leaves.counts':
+    'The number of natal bodies in each element and each modality, worked out from the birth date and time. No place name.',
+  'charts.pic.leaves.kp':
+    'The sidereal zodiac as twelve rows cut into the parts of the table, with the nine planets and, when the birth place is recorded and may leave, the twelve cusps, each with the names of its lords, worked out from the birth date, time and place. No place name.',
+  'charts.pic.leaves.facing':
+    'The twenty-four mountains, the bearing of the facing and the facing and sitting mountains, worked out from the facing recorded for the property. No place name.',
+  'charts.pic.leaves.cycles':
+    "The position of the date among the 260 of the Tzolk'in, among the 365 of the Haab and in the Calendar Round, worked out from the birth date. No place name.",
+  'charts.vd.layout.ashtakavarga': 'Ashtakavarga points',
+  'charts.vd.av.table': 'Table drawn',
+  'charts.vd.av.off':
+    'The Ashtakavarga points are switched off, so there is nothing to draw. Switch them on in the chart settings (Vedic, Ashtakavarga).',
+  'charts.we.pic': 'Picture',
+  'charts.we.pic.wheel': 'Wheel',
+  'charts.we.pic.counts': 'Elements and modalities',
+  'charts.mm.pic.layout': 'Picture',
+  'charts.mm.pic.layout.birth': 'Birth day',
+  'charts.mm.pic.layout.cycles': "Tzolk'in, Haab and Calendar Round",
+  'charts.kp.pic.off': 'KP is switched off in Settings.',
+
   // Numerology (MM.3c, SPEC §12.15) and gematria (SPEC §12.16): numbers and the tradition's names only. The names of the numbers are the
   // plain names the tradition uses, shown as names: no sentence here says what a number, a pinnacle, a challenge, a karmic debt or a
   // lesson means, and nothing is a verdict or a forecast (P2). The school and cipher names come from the payload (the pack's own), with

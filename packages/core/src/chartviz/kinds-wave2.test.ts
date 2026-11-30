@@ -314,7 +314,7 @@ describe('the barrel', () => {
 
 describe('the rows of the nakshatra ring and of the Hebrew year', () => {
   it('follow the four kinds before them, with the family, the provider, the options, the file and the print word of the brief', () => {
-    expect(BUILTIN_KINDS.slice(11)).toEqual([...MORE]);
+    expect(BUILTIN_KINDS.slice(11, 13)).toEqual([...MORE]);
     expect(
       MORE.map((id) => {
         const r = kindRow(id);
@@ -463,7 +463,7 @@ describe('the export strings of the nakshatra ring and of the Hebrew year', () =
 
 describe('the terms of the nakshatra ring and of the Hebrew year', () => {
   it('follow the four kinds before them and hold the ids the builders carry (the nine grahas as the Western ids, the `vedic` words, the four `hebrew` words)', () => {
-    expect(CHART_TERM_KINDS.slice(11)).toEqual([...MORE]);
+    expect(CHART_TERM_KINDS.slice(11, 13)).toEqual([...MORE]);
     expect(CHART_TERMS['vedic-nakshatra'].map((t) => t.id).sort()).toEqual(
       [...VEDIC_NAKSHATRA_TERMS, ...VEDIC_NAKSHATRA_GRAHA_TERMS].sort(),
     );

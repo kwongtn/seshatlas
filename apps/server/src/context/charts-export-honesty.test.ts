@@ -24,8 +24,10 @@ beforeAll(async () => {
       feng_shui: { enabled: true },
       numerology: { enabled: true },
       hebrew: { enabled: true },
+      kp: { enabled: true },
     }),
-  ); // the Vedic (MM.5f), Mesoamerican, Feng Shui (MM.D) and, in wave 2, numerology and Hebrew pictures need their systems on
+  ); // the Vedic (MM.5f), Mesoamerican, Feng Shui (MM.D), in wave 2 numerology and Hebrew and in wave 3 KP pictures need their systems on
+  await c.ok(c.patch('/api/settings/charts', { vedic: { ashtakavarga: true } })); // and the Ashtakavarga its block
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);

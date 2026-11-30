@@ -92,6 +92,15 @@
   const lang = $derived(resolveChartLang(choice, i18n.locale));
   provideChartLang({ lang: () => lang, chosen: () => choice !== 'auto' });
   const pictures = providePictureState(); // what the pictures show now, for "Save as a picture" (ADR-0073)
+  /** The picture of the tab on the page when the tab has more than one, for the address of the print view (the tabs with one picture need no word). */
+  const printLayout = (p: Provider) =>
+    p === 'vedic'
+      ? pictures.vedic?.layout
+      : p === 'western-astrology' && pictures.westernCounts
+        ? ('counts' as const)
+        : p === 'mesoamerican' && pictures.mesoamerican?.layout === 'cycles'
+          ? ('cycles' as const)
+          : undefined;
   // Traditional text comes from a table that loads on demand (it is already there with a Traditional interface).
   $effect(() => {
     if (lang === 'zh-TW') loadLocale('zh-TW').catch(() => {});
@@ -296,7 +305,7 @@
         <div aria-busy="true"><Skeleton lines={5} /><span class="visually-hidden" role="status">{t('charts.working')}</span></div>
       {:else}
         {@const bzWestern = id === 'bazi' && stateOf('western-astrology')?.status === 'ok' ? westernPayload(charts.data?.charts.find((c) => c.provider_id === 'western-astrology')?.payload) : null}
-        {@const printTo = printHref(entity.id, id, charts.data?.as_of, pictures.vedic?.layout, pictures.fengshui ?? undefined, pictures.vedic?.division)}
+        {@const printTo = printHref(entity.id, id, charts.data?.as_of, printLayout(id), pictures.fengshui ?? undefined, pictures.vedic?.division, pictures.vedic?.table)}
         <div class="body" aria-busy={charts.loading}>
           <ChartView {id} {st} {chart} western={bzWestern} asOf={charts.data?.as_of ?? ''} {schoolLabel} birthHref={`${edit}#birth`} {entity} /><DiagramPacks provider={id} payload={chart.payload} providerVersion={chart.provider_version} asOf={charts.data?.as_of ?? ''} {entity} {consent} onsaved={onrecorded} />
           <!-- Background (ADR-0086): the history of the method pack the chart was drawn with (the person's choice, else the built-in), below the chart. -->

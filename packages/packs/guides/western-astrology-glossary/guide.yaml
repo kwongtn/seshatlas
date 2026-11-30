@@ -1,11 +1,11 @@
-# Built-in guide: the words of the Western natal chart (M8.4b) and, from 1.1.0, its history and sources (M8.5, tranche 1: the zodiacs, the ayanamsa, the house systems, the calculation source and the disputed origins).
+# Built-in guide: the words of the Western natal chart (M8.4b) and, from 1.1.0, its history and sources (M8.5, tranche 1: the zodiacs, the ayanamsa, the house systems, the calculation source and the disputed origins). From 1.2.0 (MM.D wave 3, slice W-C) also the seven names of the counts grid: the four elements and the three modalities, each a set of signs.
 # Hand-maintained and agent-drafted from cited sources: every term and entry carries review.status draft until the owner signs it off.
 # Sources and licences: ATTRIBUTION.md. The rules this text follows: docs/GUIDE-PACKS.md and docs/adr/0082-built-in-guides.md.
 # The namespaces are the closed list the Western chart marks carry (docs/CHART-TERMS.md) plus the scope's own, for the words
 # of Settings > Charts that no mark carries (zodiac, ayanamsa, orb, ...).
 schema: seshatlas/guide/v1
 id: western-astrology-glossary
-version: 1.1.0
+version: 1.2.0
 name: { en: Western astrology glossary, zh-CN: 西方占星术语 }
 description:
   en: What the words of the Western natal chart and its settings are, how they are calculated or counted, and where the zodiacs, the ayanamsa, the house systems and the calculation source come from. It says what a word names and where a thing comes from, never what a planet, sign, house or aspect means.
@@ -15,7 +15,7 @@ authors:
   - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
 license: { spdx: CC0-1.0, note: "Own wording. The only quotation is a few words of William Lilly's Christian Astrology (1647, public domain), kept in the sources of one term; see ATTRIBUTION.md." }
 scope: western-astrology
-namespaces: [ planet, point, asteroid, angle, sign, aspect, house-system, motion, western-astrology ]
+namespaces: [ planet, point, asteroid, angle, sign, aspect, house-system, motion, element, modality, western-astrology ]
 locales: [ en, zh-CN ]
 targets:
   - { kind: method, id: western-astrology, range: "^1.0.0" }

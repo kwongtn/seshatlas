@@ -1264,6 +1264,32 @@ export default {
     '生命路徑數、四個巔峰數及其年齡、四個挑戰數，由出生日期算出。不含地名。',
   'charts.pic.leaves.hebrew':
     '希伯來曆本年的各月、日期所在的月與日；日期在計數內時，另有俄梅珥計數的日序。由出生日期算出（以日落起算時還用到出生地點）。不含地名。',
+  'charts.export.kind.vedic-ashtakavarga': '吠陀·Ashtakavarga 點數',
+  'charts.export.kind.western-counts': '西方·元素與模式',
+  'charts.export.kind.kp-sublords': 'KP·細分守護星表',
+  'charts.export.kind.fengshui-facing': '風水·二十四山與朝向',
+  'charts.export.kind.mesoamerican-cycles': '中美洲曆法·卓爾金曆、哈布曆與曆輪',
+  'charts.pic.leaves.ashtakavarga':
+    '十二星座各自的 Ashtakavarga 點數（一張表），以及上升點所在的星座，由出生日期、時間和地點算出。不含地名。',
+  'charts.pic.leaves.counts':
+    '本命天體落在各元素與各模式中的個數，由出生日期和時間算出。不含地名。',
+  'charts.pic.leaves.kp':
+    '把恆星黃道分成十二行，按表分段，標出九曜；已記錄出生地點且地點可以帶出時，另有十二個宮頭，每個都寫出各層守護星的名稱。由出生日期、時間和地點算出。不含地名。',
+  'charts.pic.leaves.facing':
+    '二十四山、朝向的度數，以及朝向山與坐山，由為房產記錄的朝向算出。不含地名。',
+  'charts.pic.leaves.cycles':
+    '這個日期在卓爾金曆 260 位中、哈布曆 365 日中和曆輪裡的位置，由出生日期算出。不含地名。',
+  'charts.vd.layout.ashtakavarga': 'Ashtakavarga 點數',
+  'charts.vd.av.table': '所畫的表',
+  'charts.vd.av.off':
+    'Ashtakavarga 點數已關閉，沒有可畫的內容。請在圖表設定（吠陀，Ashtakavarga）中開啟。',
+  'charts.we.pic': '圖',
+  'charts.we.pic.wheel': '星盤',
+  'charts.we.pic.counts': '元素與模式',
+  'charts.mm.pic.layout': '圖',
+  'charts.mm.pic.layout.birth': '出生日',
+  'charts.mm.pic.layout.cycles': '卓爾金曆、哈布曆與曆輪',
+  'charts.kp.pic.off': 'KP 在設定中處於關閉狀態。',
   'charts.num.dateNumbers': '出生日期數字',
   'charts.num.nameNumbers': '姓名數字',
   'charts.num.nameOf': '數字的名稱',

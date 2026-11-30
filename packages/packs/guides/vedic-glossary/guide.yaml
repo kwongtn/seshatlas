@@ -1,14 +1,14 @@
-# Built-in guide: the words of the Vedic dasha picture (MM.D wave 2, slice V-1): the dasha as a named sequence of periods, its nested levels, the balance of the first period, the running chain at the as-of date, and the nakshatra and pada the Moon stands in.
+# Built-in guide: the words of the Vedic dasha picture (MM.D wave 2, slice V-1): the dasha as a named sequence of periods, its nested levels, the balance of the first period, the running chain at the as-of date, and the nakshatra and pada the Moon stands in. From 1.1.0 (MM.D wave 3, slice V-4) also the words of the Ashtakavarga picture: the point (bindu) and the seven added (sarva).
 # Agent-drafted from the repository's own files: every term carries review.status draft until the owner signs it off. Sources: ATTRIBUTION.md.
 # The rules this text follows: docs/GUIDE-PACKS.md, docs/CHART-TERMS.md ("What a term may say (P2)") and docs/adr/0082-built-in-guides.md.
 # The namespace `vedic` is the one the picture's term ids carry; it must be registered in chartviz/terms.ts in the same change (see INSTALL.md). The lords of a period are drawn with the ids `planet:*` and `point:*` of the Western guide; this guide does not define them.
 schema: seshatlas/guide/v1
 id: vedic-glossary
-version: 1.0.0
+version: 1.1.0
 name: { en: Vedic glossary, zh-CN: 吠陀占星术语 }
 description:
-  en: What the words of the Vedic dasha picture are and how they are counted or arranged, namely the dasha, its levels, the balance, the running chain, the nakshatra and the pada. It says what a word names and never what a period, a lord or a nakshatra means.
-  zh-CN: 吠陀占星 Dasha 图里的词指什么、怎样计数或排列：Dasha、层级、余额、运行周期链、Nakshatra 和 Pada。只讲词是什么，不讲任何周期、主星或 Nakshatra 的含义。
+  en: What the words of the Vedic dasha and Ashtakavarga pictures are and how they are counted or arranged, namely the dasha, its levels, the balance, the running chain, the nakshatra, the pada, a point of an Ashtakavarga table and the seven tables added. It says what a word names and never what a period, a lord, a nakshatra or a count of points means.
+  zh-CN: 吠陀占星 Dasha 图和 Ashtakavarga 图里的词指什么、怎样计数或排列：Dasha、层级、余额、运行周期链、Nakshatra、Pada、Ashtakavarga 表里的点和七曜相加。只讲词是什么，不讲任何周期、主星、Nakshatra 或点数的含义。
 publisher: builtin
 authors:
   - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person

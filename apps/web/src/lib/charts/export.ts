@@ -198,6 +198,7 @@ export interface Reason {
 const OFF_KEY: Partial<Record<ChartProvider, MessageKey>> = {
   mesoamerican: 'charts.mm.pic.off',
   'feng-shui': 'charts.fs.pic.off',
+  kp: 'charts.kp.pic.off',
 };
 
 /**

@@ -1,0 +1,20 @@
+# Built-in guide: the words of the KP sub lord picture (MM.D wave 3, slice K-1): the four lords of a longitude (sign, star, sub and sub-sub) as levels of a lookup in the table of 249 parts, and the cusp.
+# Agent-drafted from the repository's own files: every term carries review.status draft until the owner signs it off. Sources: ATTRIBUTION.md.
+# The rules this text follows: docs/GUIDE-PACKS.md, docs/CHART-TERMS.md ("What a term may say (P2)") and docs/adr/0082-built-in-guides.md. No entry says what a lord or a cusp means; the app computes no significator and no ruling planet, so there is no entry for either.
+# The namespace `kp` is the one the picture's term ids carry; it must be registered in chartviz/terms.ts in the same change (see INSTALL.md). The nine planets in the picture are drawn with the ids `planet:*` and `point:*` of the Western guide; this guide does not define them.
+schema: seshatlas/guide/v1
+id: kp-glossary
+version: 1.0.0
+name: { en: KP glossary, zh-CN: KP 术语 }
+description:
+  en: What the words of the KP sub lord picture are and how they are found, namely the sign lord, the star lord, the sub lord, the sub-sub lord and the cusp. It says how a lord is read from a longitude in the table of 249 parts and never what a lord or a cusp means.
+  zh-CN: KP 分主星图里的词指什么、怎样查出：星座守护星、Nakshatra 守护星、细分守护星、再细分守护星和宫头。只讲守护星怎样按黄经在 249 段的表里查出，不讲守护星或宫头的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. No passage of any source is quoted; see ATTRIBUTION.md." }
+scope: kp
+locales: [ en, zh-CN ]
+namespaces: [ kp ]
+targets:
+  - { kind: method, id: kp-default, range: "^1.0.0" }

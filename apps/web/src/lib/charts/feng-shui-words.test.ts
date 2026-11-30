@@ -89,8 +89,14 @@ describe('the Feng Shui components', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-  // The tab (tables and the view switch) and the picture (MM.D: its own file, so the tab stays a page of tables) are both scanned.
-  for (const file of ['FengShuiChart.svelte', 'FengShuiPicture.svelte'])
+  // The tab (tables and the view switch), the picture (MM.D: its own file, so the tab stays a page of tables) and the third figure of
+  // wave 3 (the ring of the 24 mountains, its component and its figure file) are all scanned.
+  for (const file of [
+    'FengShuiChart.svelte',
+    'FengShuiPicture.svelte',
+    'FengShuiFacing.svelte',
+    'feng-shui-facing-figure.ts',
+  ])
     it(`${file} carries no word of judgement, holds no mansion, killing or star name of its own, and has no glossary and no (i) button`, () => {
       const src = code(file);
       expect(src).not.toMatch(EN_REFUSED);
@@ -104,5 +110,7 @@ describe('the Feng Shui components', () => {
   it('the tab draws no picture itself: the figure lives in FengShuiPicture.svelte', () => {
     expect(code('FengShuiChart.svelte')).not.toMatch(/<(svg|img|canvas)\b/i);
     expect(code('FengShuiPicture.svelte')).not.toMatch(/<(svg|img|canvas)\b/i);
+    expect(code('FengShuiFacing.svelte')).not.toMatch(/<(svg|img|canvas)\b/i);
+    expect(code('feng-shui-facing-figure.ts')).not.toMatch(/<(svg|img|canvas)\b/i);
   });
 });

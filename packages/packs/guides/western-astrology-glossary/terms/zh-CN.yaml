@@ -856,6 +856,111 @@ terms:
       - { cite: "中文维基百科「黄道十二宫」（简体视图；仅作用词参考）：黄道十二宫是黄道上十二个 30° 的均等扇区，从春分点（白羊宫第一点）开始，依次为白羊、金牛、双子、巨蟹、狮子、处女、天秤、天蝎、射手、摩羯、宝瓶、双鱼", url: "https://zh.wikipedia.org/wiki/%E9%BB%83%E9%81%93%E5%8D%81%E4%BA%8C%E5%AE%AE", accessed: "2026-11-08" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
 
+  element:fire:
+    term: "火（元素）"
+    aliases: [ Fire, 火组 ]
+    short: "计数表四行中的一行，由三个星座组成：白羊座、狮子座和射手座。天体统计在它所在星座那一行。"
+    body: |
+      十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 1、5、9 个星座是火组：白羊座、狮子座和射手座。第 2、6、10 个星座是土组，第 3、7、11 个星座是风组，第 4、8、12 个星座是水组。
+
+      每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。
+    see: [ element:earth, element:air, element:water, modality:cardinal, sign:aries, sign:leo, sign:sagittarius ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts（元素是星座在黄道次序中的位置对 4 取余，模式是对 3 取余；natal.bodies 里的每个天体只统计一次，不统计角点；星座取自内容本身，所以恒星盘统计恒星星座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts（四行三列；十二个格子各含元素和模式相同的那一个星座；不做合计、不排序），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.wc.*：元素、模式、火、土、风、水、本位、固定、变动）和 docs/adr/0066-western-scene-complete.md（只统计个数，不作解读），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  element:earth:
+    term: "土（元素）"
+    aliases: [ Earth, 土组 ]
+    short: "计数表四行中的一行，由三个星座组成：金牛座、处女座和摩羯座。天体统计在它所在星座那一行。"
+    body: |
+      十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 2、6、10 个星座是土组：金牛座、处女座和摩羯座。第 1、5、9 个星座是火组，第 3、7、11 个星座是风组，第 4、8、12 个星座是水组。
+
+      每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。
+    see: [ element:fire, element:air, element:water, modality:cardinal, sign:taurus, sign:virgo, sign:capricorn ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts（元素是星座在黄道次序中的位置对 4 取余，模式是对 3 取余；natal.bodies 里的每个天体只统计一次，不统计角点；星座取自内容本身，所以恒星盘统计恒星星座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts（四行三列；十二个格子各含元素和模式相同的那一个星座；不做合计、不排序），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.wc.*：元素、模式、火、土、风、水、本位、固定、变动）和 docs/adr/0066-western-scene-complete.md（只统计个数，不作解读），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  element:air:
+    term: "风（元素）"
+    aliases: [ Air, 风组 ]
+    short: "计数表四行中的一行，由三个星座组成：双子座、天秤座和水瓶座。天体统计在它所在星座那一行。"
+    body: |
+      十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 3、7、11 个星座是风组：双子座、天秤座和水瓶座。第 1、5、9 个星座是火组，第 2、6、10 个星座是土组，第 4、8、12 个星座是水组。
+
+      每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。
+    see: [ element:fire, element:earth, element:water, modality:cardinal, sign:gemini, sign:libra, sign:aquarius ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts（元素是星座在黄道次序中的位置对 4 取余，模式是对 3 取余；natal.bodies 里的每个天体只统计一次，不统计角点；星座取自内容本身，所以恒星盘统计恒星星座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts（四行三列；十二个格子各含元素和模式相同的那一个星座；不做合计、不排序），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.wc.*：元素、模式、火、土、风、水、本位、固定、变动）和 docs/adr/0066-western-scene-complete.md（只统计个数，不作解读），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  element:water:
+    term: "水（元素）"
+    aliases: [ Water, 水组 ]
+    short: "计数表四行中的一行，由三个星座组成：巨蟹座、天蝎座和双鱼座。天体统计在它所在星座那一行。"
+    body: |
+      十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 4、8、12 个星座是水组：巨蟹座、天蝎座和双鱼座。第 1、5、9 个星座是火组，第 2、6、10 个星座是土组，第 3、7、11 个星座是风组。
+
+      每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。
+    see: [ element:fire, element:earth, element:air, modality:cardinal, sign:cancer, sign:scorpio, sign:pisces ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts（元素是星座在黄道次序中的位置对 4 取余，模式是对 3 取余；natal.bodies 里的每个天体只统计一次，不统计角点；星座取自内容本身，所以恒星盘统计恒星星座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts（四行三列；十二个格子各含元素和模式相同的那一个星座；不做合计、不排序），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.wc.*：元素、模式、火、土、风、水、本位、固定、变动）和 docs/adr/0066-western-scene-complete.md（只统计个数，不作解读），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  modality:cardinal:
+    term: "本位（模式）"
+    aliases: [ Cardinal, 本位组 ]
+    short: "计数表三列中的一列，由四个星座组成：白羊座、巨蟹座、天秤座和摩羯座。天体统计在它所在星座那一列。"
+    body: |
+      十二个星座从白羊座起按黄道次序排列，依次序分成三组，每组四个。第 1、4、7、10 个星座是本位组：白羊座、巨蟹座、天秤座和摩羯座。第 2、5、8、11 个星座是固定组，第 3、6、9、12 个星座是变动组。
+
+      每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一列，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。
+    see: [ modality:fixed, modality:mutable, element:fire, sign:aries, sign:cancer, sign:libra, sign:capricorn ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts（元素是星座在黄道次序中的位置对 4 取余，模式是对 3 取余；natal.bodies 里的每个天体只统计一次，不统计角点；星座取自内容本身，所以恒星盘统计恒星星座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts（四行三列；十二个格子各含元素和模式相同的那一个星座；不做合计、不排序），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.wc.*：元素、模式、火、土、风、水、本位、固定、变动）和 docs/adr/0066-western-scene-complete.md（只统计个数，不作解读），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  modality:fixed:
+    term: "固定（模式）"
+    aliases: [ Fixed, 固定组 ]
+    short: "计数表三列中的一列，由四个星座组成：金牛座、狮子座、天蝎座和水瓶座。天体统计在它所在星座那一列。"
+    body: |
+      十二个星座从白羊座起按黄道次序排列，依次序分成三组，每组四个。第 2、5、8、11 个星座是固定组：金牛座、狮子座、天蝎座和水瓶座。第 1、4、7、10 个星座是本位组，第 3、6、9、12 个星座是变动组。
+
+      每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一列，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。
+    see: [ modality:cardinal, modality:mutable, element:fire, sign:taurus, sign:leo, sign:scorpio, sign:aquarius ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts（元素是星座在黄道次序中的位置对 4 取余，模式是对 3 取余；natal.bodies 里的每个天体只统计一次，不统计角点；星座取自内容本身，所以恒星盘统计恒星星座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts（四行三列；十二个格子各含元素和模式相同的那一个星座；不做合计、不排序），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.wc.*：元素、模式、火、土、风、水、本位、固定、变动）和 docs/adr/0066-western-scene-complete.md（只统计个数，不作解读），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  modality:mutable:
+    term: "变动（模式）"
+    aliases: [ Mutable, 变动组 ]
+    short: "计数表三列中的一列，由四个星座组成：双子座、处女座、射手座和双鱼座。天体统计在它所在星座那一列。"
+    body: |
+      十二个星座从白羊座起按黄道次序排列，依次序分成三组，每组四个。第 3、6、9、12 个星座是变动组：双子座、处女座、射手座和双鱼座。第 1、4、7、10 个星座是本位组，第 2、5、8、11 个星座是固定组。
+
+      每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一列，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。
+    see: [ modality:cardinal, modality:fixed, element:fire, sign:gemini, sign:virgo, sign:sagittarius, sign:pisces ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts（元素是星座在黄道次序中的位置对 4 取余，模式是对 3 取余；natal.bodies 里的每个天体只统计一次，不统计角点；星座取自内容本身，所以恒星盘统计恒星星座），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts（四行三列；十二个格子各含元素和模式相同的那一个星座；不做合计、不排序），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.wc.*：元素、模式、火、土、风、水、本位、固定、变动）和 docs/adr/0066-western-scene-complete.md（只统计个数，不作解读），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
   aspect:conjunction:
     term: "合相"
     aliases: [ 合, conjunction ]

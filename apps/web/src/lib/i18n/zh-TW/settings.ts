@@ -132,6 +132,7 @@ export default {
   'settings.packs.guides.scope.vedic': '吠陀占星',
   'settings.packs.guides.scope.numerology': '數字命理',
   'settings.packs.guides.scope.hebrew': '希伯來曆',
+  'settings.packs.guides.scope.kp': 'KP（Krishnamurti Paddhati）',
   'settings.packs.source.builtin': '內建',
   'settings.packs.source.import': '已匯入',
   'settings.packs.source.user': '你的',

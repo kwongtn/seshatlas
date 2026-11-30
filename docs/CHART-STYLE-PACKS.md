@@ -1,7 +1,7 @@
 # Chart style packs: a guide for pack authors
 
 A chart style pack is a method pack (`method.yaml`) with `adapter: chart-style` and `input_kind: chart`. It changes how the **chart pictures**
-(the Western wheel, the 紫微斗数 palaces, the 八字 pillars and sky ring, the North and South Indian squares of the Vedic chart, and the Mesoamerican birth-day picture and the two Feng Shui pictures) are drawn: the colours, some of the symbols, the line widths and a few short
+(the Western wheel and its element and modality counts, the 紫微斗数 palaces, the 八字 pillars and sky ring, the North and South Indian squares of the Vedic chart and the other Vedic and KP pictures, and the Mesoamerican birth-day picture and the Feng Shui pictures) are drawn: the colours, some of the symbols, the line widths and a few short
 labels. It never changes a calculation, and what a chart says is not in it: the same stored chart can be drawn in any style, and choosing a style
 never makes a stored chart stale. Several styles can be installed side by side; **Settings > Charts > Appearance** lets the person pick one for each of
 the five families (Western, 紫微斗数, 八字, Vedic, Calendar and cycle diagrams) and shows a made-up sample chart in light and dark. Nothing picks a style automatically, and installing a
@@ -16,9 +16,10 @@ its own `id`, and change the copy.
 A pack is **data**: four small YAML files with numbers, `#rrggbb` colours, short words and path data for glyphs. It cannot carry an SVG element, CSS, a
 font, a URL, a script or a layout algorithm, and a file with any key the validator does not know is **refused, not ignored**. New picture layouts
 (an East Indian square chart, say) are code: a pack can only choose between the layouts the app has, by name, and tune their numbers.
-The **Vedic** family styles both square pictures (`vedic-north` and `vedic-south`), the dasha periods picture (`vedic-dasha`) and the nakshatra ring (`vedic-nakshatra`); they draw with the existing tones only (the frame in `line.strong`,
+The **Vedic** family styles both square pictures (`vedic-north` and `vedic-south`), the dasha periods picture (`vedic-dasha`), the nakshatra ring (`vedic-nakshatra`), the Ashtakavarga points picture (`vedic-ashtakavarga`) and the KP sub lord picture (`kp-sublords`); they draw with the existing tones only (the frame in `line.strong`,
 the numerals and degrees in `muted`, the grahas and the marks in `ink`), so a palette written for the other families already covers them.
-The **Calendar and cycle diagrams** family (`cycles`) styles the Mesoamerican birth-day picture (`mesoamerican-birth`), the two Feng Shui pictures (`fengshui-mansions` and `fengshui-plate`), the numerology pinnacles picture (`numerology-pinnacles`) and the Hebrew year picture (`hebrew-year`).
+The **Western** family also styles the element and modality counts (`western-counts`): it draws the sign symbols of the cells (the glyph keys `sign.aries` ... `sign.pisces` of the wheel, and the sign names `western.sign.<sign>` of the label table) and nothing else a pack could replace; the palette is the neutral tones of the wheel.
+The **Calendar and cycle diagrams** family (`cycles`) styles the Mesoamerican birth-day picture (`mesoamerican-birth`), the Mesoamerican cycles picture (`mesoamerican-cycles`), the two Feng Shui pictures (`fengshui-mansions` and `fengshui-plate`), the numerology pinnacles picture (`numerology-pinnacles`), the Hebrew year picture (`hebrew-year`) and the Feng Shui facing ring of the 24 mountains (`fengshui-facing`).
 It uses **neutral tones only**, `ink`, `muted`, `faint`, `line`, `line.strong`, `paper` and `face`: a mark is told by a word, a stroke or an inverted cell and never by a hue (no colour marks good or bad, strong or weak, or an element), so
 a palette written for the other families already covers it and a pack cannot make these pictures say more by colour. It has **no replaceable words** at first: a `labels.yaml` key that starts with `cycles.` is refused like any unknown label.
 

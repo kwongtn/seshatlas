@@ -98,14 +98,16 @@ describe('the Vedic component', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-  // The tab (tables, the view and the picture choice) and the figures it mounts (MM.D wave 2: the dasha bars and the nakshatra ring, each
-  // in its own file with the table twin it draws) are all scanned. The tab draws no picture itself.
+  // The tab (tables, the view and the picture choice) and the figures it mounts (MM.D wave 2: the dasha bars and the nakshatra ring; wave 3:
+  // the Ashtakavarga points, each in its own file with the table twin it draws) are all scanned. The tab draws no picture itself.
   it.each([
     'VedicChart.svelte',
     'VedicDasha.svelte',
     'VedicNakshatra.svelte',
+    'VedicAshtakavarga.svelte',
     'vedic-dasha-figure.ts',
     'vedic-nakshatra-figure.ts',
+    'vedic-ashtakavarga-figure.ts',
   ])(
     '%s carries no word of judgement, holds no dignity or choghadiya name of its own, and has no glossary and no (i) button',
     (file) => {

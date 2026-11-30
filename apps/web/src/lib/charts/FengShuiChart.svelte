@@ -7,7 +7,8 @@
   // direction, a mansion, a star, a palace, a mountain, a period or a year means, and no name carries a label of its own (P2). A block
   // that is not shown says why in one plain sentence. The tables are the record. The page stays a table until the person chooses "Picture
   // and table" (remembered per viewer on this device): the compass of the Eight Mansions and the Flying Stars plate (MM.D, wave 1, in
-  // their own component) then stand above them, and the tables are their twin; copy as text stays. The picture has its own file so that
+  // their own component, with the ring of the 24 mountains of wave 3 after them) then stand above them, and the tables are their twin; copy
+  // as text stays. The picture has its own file so that
   // this one stays a page of tables: the words test reads both.
   import type { FengShuiLabels, FengShuiName, FengShuiPayload } from '@seshatlas/core';
   import { resolve } from '$app/paths';

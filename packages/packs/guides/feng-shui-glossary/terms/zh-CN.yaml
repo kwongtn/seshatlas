@@ -1,5 +1,5 @@
-# 风水两幅图（八宅方位图和飞星盘）的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何方位、八宅名称、卦、星、宫、运或年份的含义（SPEC 6.10，P2）。
-# 不对任何八宅、煞或星的名称作解释或翻译（apps/web/src/lib/charts/feng-shui-words.test.ts 的禁用词同样适用）。`fengshui:eight-mansions` 是八个八宅名称共用的组词条（ADR-0085）；没有单个八宅、星或山的词条。
+# 风水三幅图（八宅方位图、飞星盘和二十四山环）的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何方位、八宅名称、卦、星、宫、运或年份的含义（SPEC 6.10，P2）。
+# 不对任何八宅、煞或星的名称作解释或翻译（apps/web/src/lib/charts/feng-shui-words.test.ts 的禁用词同样适用）。`fengshui:eight-mansions` 是八个八宅名称共用的组词条（ADR-0085）；没有单个八宅、星或山名的词条：`fengshui:mountain` 把二十四山作为一组来说明，不解释任何一个名称。
 # 由 AI 助手依据各条所列来源起草，并参照应用自己的中文界面用语（FENG_SHUI_STRINGS_ZH_CN 与 charts.fs.*）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
 schema: seshatlas/guide-terms/v1
 guide: feng-shui-glossary
@@ -71,14 +71,31 @@ terms:
   "fengshui:direction":
     term: "方位"
     aliases: [ "Compass point", "Direction", "八个方位", "罗盘方位" ]
-    short: "八个罗盘方位（北、东北、东、东南、南、西南、西、西北）之一，沿罗盘外缘排列，各是一个45度扇区的中心。默认南在上，开启“北在上”后北在上。"
+    short: "罗盘方位的名称：北、东、南、西，在罗盘图和飞星盘上还有东北、东南、西南、西北。每个方位在从正北起顺时针计的固定度数上。默认南在上。"
     body: |
-      方位角从正北起顺时针计，正北是0度：东北45度，东90度，东南135度，南180度，西南225度，西270度，西北315度。字母从不旋转，所以两种朝向下字母的上下方向相同；“北在上”只移动位置。同样这八个方位也是飞星盘外围八个宫的名称。
-    see: [ "fengshui:eight-mansions", "fengshui:palace" ]
+      方位角从正北起顺时针计，正北是0度：东北45度，东90度，东南135度，南180度，西南225度，西270度，西北315度。字从不旋转，所以两种朝向下字的上下方向相同；“北在上”只移动位置。
+
+      在八宅方位图和飞星盘上有八个方位，各是一个45度扇区的中心，同样这八个方位也是飞星盘外围八个宫的名称。向山图的环上只写出北、东、南、西，环由24个15度的范围组成。方位是一个方向度数的名称，不是山：八个方位各含24山中的三座。
+    see: [ "fengshui:eight-mansions", "fengshui:palace", "fengshui:mountain" ]
     sources:
       - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-geometry.ts（COMPASS_BEARING、sectorPath：八个以方位角为中心的45度扇区；默认南在上，north_up 把图转半圈），起草者已读" }
-      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（各宫及其罗盘方位；绘制顺序为南在上），起草者已读" }
-    review: { status: draft, drafted_by: agent, date: "2026-11-29" }
+      - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-facing.ts（24个范围的环内写出北、东、南、西四个字母，各带这一词条），起草者已读" }
+      - { cite: "资料包 methods/feng-shui-default 的 stars.yaml（各宫及其罗盘方位；绘制顺序为南在上）和 mountains.yaml（每个宫三座山），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "fengshui:mountain":
+    term: "山（二十四山）"
+    aliases: [ "Mountain", "24 mountains", "二十四山", "24山" ]
+    short: "罗盘上24个等宽范围之一，每个15度，从正北起顺时针按次序命名。第一座是子，居中在0度。每个宫里有三座。"
+    body: |
+      罗盘圆周分成24个15度的范围，从正北起顺时针，按资料包的次序，从1起编号，子是第1座。子居中在0度，所以它的范围是352.5度到7.5度。刚好落在边界上的读数归入顺时针方向的后一个范围，读数取0以上、不含360。资料包写明每座山所在的宫，每个宫三座。
+
+      一座山就是一个名称和一个范围，没有哪个名称有单独的词条。图里的朝向和坐向各是24座山中的一座，向山图的环画出全部24座，各标序号和名称。飞星盘里的山盘是另一回事：它是九个数组成的盘，不是这些范围之一。
+    see: [ "fengshui:facing", "fengshui:sitting", "fengshui:direction", "fengshui:palace", "fengshui:mountain-plate" ]
+    sources:
+      - { cite: "资料包 methods/feng-shui-default 的 mountains.yaml（24山从正北起顺时针，每座15度，有范围、宫、宫内位置和阴阳；子居中在0度；落在边界上的读数归后一座，范围为 [from, to)），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/feng-shui-facing.ts（环：24个范围，第 n 座从1起编号、子在先，每个范围写序号和取自 labels.mountain 的名称）和 SPEC.md 第 12.14 节（labels.mountain 按这个次序含全部24个名称），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
 
   "fengshui:base-plate":
     term: "基盘"
@@ -147,8 +164,8 @@ terms:
     body: |
       24山从正北起顺时针排列，每个罗盘方位有三座。每座宽15度，子居中在0度，所以子的范围是352.5度到7.5度。刚好落在边界上的读数归入顺时针方向的后一座；读数取0以上、不含360。
 
-      读数是用罗盘实测得到的，不作磁偏角修正。朝向所在的山落在一个宫里，水盘的中宫数就是那个宫的基盘数。这里没有单座山的词条：每座山只是一个名称和一个范围。
-    see: [ "fengshui:sitting", "fengshui:water-plate", "fengshui:palace" ]
+      读数是用罗盘实测得到的，不作磁偏角修正。朝向所在的山落在一个宫里，水盘的中宫数就是那个宫的基盘数。24座山在“山”这一条里统一说明，没有哪个名称有单独的词条。
+    see: [ "fengshui:sitting", "fengshui:water-plate", "fengshui:palace", "fengshui:mountain" ]
     sources:
       - { cite: "资料包 methods/feng-shui-default 的 mountains.yaml（24山从正北起顺时针，每座15度，有范围、宫、位置和阴阳；落在边界上的读数归后一座），起草者已读" }
       - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（mountainIndex：0以上、不含360），起草者已读；证据笔记 D2 第4节（英文维基百科“Flying Star Feng Shui”原始表格：每个方向三座、每座15度、子居中在0度），未重新打开" }
@@ -160,7 +177,7 @@ terms:
     short: "与向山相对的那座山：在24山里隔12位，即相距180度。它所在的宫是坐宫。图中用“坐”字标出。"
     body: |
       坐山只由向山推出：就是在24山的列表里往后数12位的那一座。山盘的中宫数是坐宫的基盘数。
-    see: [ "fengshui:facing", "fengshui:mountain-plate", "fengshui:palace" ]
+    see: [ "fengshui:facing", "fengshui:mountain-plate", "fengshui:palace", "fengshui:mountain" ]
     sources:
       - { cite: "Seshatlas packages/core/src/providers/feng-shui-kernel.ts（flyingOf：坐 = 序号 (index + 12) mod 24 的山），起草者已读；资料包 methods/feng-shui-default 的 mountains.yaml（相对的一对山；来源说明）" }
     review: { status: draft, drafted_by: agent, date: "2026-11-29" }

@@ -7,6 +7,7 @@ import type {
   ChartExportRequest,
   FengShuiPayload,
   HebrewPayload,
+  KpPayload,
   MesoamericanPayload,
   NumerologyPayload,
   VedicPayload,
@@ -18,15 +19,20 @@ import {
   buildBaziPillarsScene,
   buildBaziSkyScene,
   buildDiagramScene,
+  buildFengShuiFacingInputScene,
   buildFengShuiMansionsScene,
   buildFengShuiPlateScene,
   buildHebrewYearScene,
+  buildKpSublordsInputScene,
   buildMesoamericanBirthScene,
+  buildMesoamericanCyclesInputScene,
   buildNumerologyPinnaclesScene,
+  buildVedicAshtakavargaInputScene,
   buildVedicDashaScene,
   buildVedicNakshatraInputScene,
   buildVedicNorthScene,
   buildVedicSouthScene,
+  buildWesternCountsScene,
   buildWesternScene,
   buildZiweiScene,
   type ChartStyle,
@@ -35,13 +41,17 @@ import {
   type ExportLanguage,
   type ExportStrings,
   exportStrings,
+  fengShuiFacingOf,
   fengShuiMansionsOf,
   fengShuiPlateDrawn,
   fengShuiPlateOf,
   type HeaderLine,
   isPackKind,
+  kpSublordsOf,
   mesoamericanBirthOf,
+  mesoamericanCyclesOf,
   type Scene,
+  vedicAshtakavargaOf,
   vedicDivisionBoxes,
   vedicNakshatraOf,
   WESTERN_LAYERS,
@@ -58,6 +68,7 @@ export interface ExportParts {
   bazi?: BaziPayload | undefined;
   western?: WesternPayload | undefined;
   vedic?: VedicPayload | undefined;
+  kp?: KpPayload | undefined;
   mesoamerican?: MesoamericanPayload | undefined;
   fengShui?: FengShuiPayload | undefined;
   numerology?: NumerologyPayload | undefined;
@@ -238,7 +249,69 @@ export function chartScene(
       return parts.hebrew
         ? buildHebrewYearScene(parts.hebrew, { ...base, language, strings: S.hebrewYear })
         : null;
+    case 'vedic-ashtakavarga': {
+      // Wholly the place's: the typed place states are no picture (the caller answers CHART_NEEDS_PLACE), and a block that is off is null.
+      const points =
+        parts.vedic &&
+        !ashtakavargaNeedsPlace(parts.vedic) &&
+        vedicAshtakavargaOf(parts.vedic, language);
+      return points
+        ? buildVedicAshtakavargaInputScene(points, {
+            ...base,
+            language,
+            strings: S.vedicAshtakavarga,
+            ...(o.table ? { table: o.table } : {}),
+          })
+        : null;
+    }
+    case 'western-counts':
+      // The bodies' signs only: no angle, no house, so the same file with the place and without it.
+      return parts.western
+        ? buildWesternCountsScene(parts.western, { ...base, language, strings: S.westernCounts })
+        : null;
+    case 'kp-sublords': {
+      // A payload without its table or its names is a typed refusal here (the route recomputes a stale stored one first), never unnamed parts.
+      const table = parts.kp && kpSublordsOf(parts.kp, language);
+      return table?.status === 'ok'
+        ? buildKpSublordsInputScene(table, { ...base, language, strings: S.kpSublords })
+        : null;
+    }
+    case 'fengshui-facing': {
+      // A payload stored before round R-7.2 (not 24 mountain names) is a typed refusal here, never a ring with unnamed parts.
+      const ring = parts.fengShui && fengShuiFacingOf(parts.fengShui, language);
+      return ring && !(ring.kind === 'state' && ring.reason === 'not_stored')
+        ? buildFengShuiFacingInputScene(ring, {
+            ...base,
+            language,
+            strings: S.fengShuiFacing,
+            ...(o.orientation ? { orientation: o.orientation } : {}),
+          })
+        : null;
+    }
+    case 'mesoamerican-cycles': {
+      // A payload stored before round R-3a5 (no day signs, no Haab months) is a typed refusal here, never a table with unnamed parts.
+      const cycles = parts.mesoamerican && mesoamericanCyclesOf(parts.mesoamerican, language);
+      return cycles?.kind === 'cycles'
+        ? buildMesoamericanCyclesInputScene(cycles, {
+            ...base,
+            language,
+            strings: S.mesoamericanCycles,
+          })
+        : null;
+    }
   }
+}
+
+/**
+ * The Ashtakavarga block says it has no counts because the birth place is missing or may not leave (its two place reasons). The picture
+ * is refused for the place then, as the North square is without its Ascendant, and never drawn as a frame with a sentence.
+ */
+export function ashtakavargaNeedsPlace(vedic: VedicPayload): boolean {
+  const block = vedicAshtakavargaOf(vedic);
+  return (
+    block?.status === 'unavailable' &&
+    (block.reason === 'location_required' || block.reason === 'place_withheld')
+  );
 }
 
 /**
@@ -274,7 +347,11 @@ function headerLines(
     for (const [name, decl] of Object.entries(input.diagram.pack.options))
       used.push(pair(name, o.pack?.[name] ?? decl.default));
   } else if (input.kind === 'bazi-pillars') used.push(pair(H.order, H.orders[o.order ?? 'ltr']));
-  else if (input.kind === 'fengshui-mansions' || input.kind === 'fengshui-plate') {
+  else if (
+    input.kind === 'fengshui-mansions' ||
+    input.kind === 'fengshui-plate' ||
+    input.kind === 'fengshui-facing'
+  ) {
     used.push(pair(H.orientation, H.orientations[o.orientation ?? 'south_up']));
     if (input.kind === 'fengshui-plate') {
       // The plate that was drawn, not the one asked for: an annual or monthly plate without its typed year or date falls back to the natal one.
@@ -290,26 +367,31 @@ function headerLines(
       ? H.approxDasha
       : system === 'vedic-nakshatra'
         ? H.approxNakshatra
-        : system === 'hebrew-year'
-          ? // the Hebrew day turns at civil midnight unless the person chose sunset: only then does the time of birth change the date
-            parts.hebrew?.options?.day_begins === 'sunset'
-            ? H.approxHebrew
-            : null
-          : system === 'vedic' || system.startsWith('vedic-')
-            ? H.approxVedic
-            : system === 'feng-shui' || system.startsWith('fengshui')
-              ? H.approxFengShui
-              : // the civil date only (Mesoamerican), the date alone (the numerology pinnacles), or no birth time at all (the names of
-                // numerology and gematria): nothing to caveat
-                [
-                    'mesoamerican',
-                    'mesoamerican-birth',
-                    'numerology',
-                    'numerology-pinnacles',
-                    'gematria',
-                  ].includes(system)
-                ? null
-                : H.approx;
+        : system === 'kp-sublords'
+          ? H.approxKp
+          : system === 'fengshui-facing'
+            ? null // the facing is a typed fact of the property: the time of birth changes nothing in the ring
+            : system === 'hebrew-year'
+              ? // the Hebrew day turns at civil midnight unless the person chose sunset: only then does the time of birth change the date
+                parts.hebrew?.options?.day_begins === 'sunset'
+                ? H.approxHebrew
+                : null
+              : system === 'vedic' || system.startsWith('vedic-')
+                ? H.approxVedic
+                : system === 'feng-shui' || system.startsWith('fengshui')
+                  ? H.approxFengShui
+                  : // the civil date only (Mesoamerican), the date alone (the numerology pinnacles), or no birth time at all (the names of
+                    // numerology and gematria): nothing to caveat
+                    [
+                        'mesoamerican',
+                        'mesoamerican-birth',
+                        'mesoamerican-cycles',
+                        'numerology',
+                        'numerology-pinnacles',
+                        'gematria',
+                      ].includes(system)
+                    ? null
+                    : H.approx;
   return [
     {
       text: input.label ? fill(H.labelled, { kind, label: input.label }) : kind,
@@ -345,10 +427,11 @@ export function buildExportScene(input: ExportSceneInput, parts: ExportParts): S
 /**
  * The keys that only exist where the birth place is part of the picture (N1, ADR-0056): none may be in a withheld one. The whole
  * North chart is drawn from the Ascendant (its signs rotate with it), so every key of it is the place's; of the South chart only the
- * Ascendant mark is.
+ * Ascendant mark is. The whole Ashtakavarga is the place's (every table counts from the Ascendant), so every one of its boxes is; the KP cusp
+ * marks are (the planets, the parts and the rows are not).
  */
 const PLACE_KEY =
-  /^western\.(angles?|houses?)(\.|$)|^vedic\.north\.|^vedic\.south\.mark\.asc(\.|$)|(^|\.)(asc|mc|dsc|ic|vertex)(\.|$)/;
+  /^western\.(angles?|houses?)(\.|$)|^vedic\.north\.|^vedic\.south\.mark\.asc(\.|$)|^vedic\.ashtakavarga\.box\.|^kp\.sublords\.cusp(\.|$)|(^|\.)(asc|mc|dsc|ic|vertex)(\.|$)/;
 
 /** Fail closed: a scene made without the birth place must carry no angle, cusp, house number, Asc/MC mark or North square. */
 export const sceneCarriesPlace = (scene: Scene): boolean =>

@@ -79,11 +79,21 @@ describe('the KP catalog strings', () => {
 
 describe('the KP component', () => {
   // The code without its comments (they say what is refused).
-  const src = readFileSync(join(import.meta.dirname, 'KpChart.svelte'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/^\s*\/\/.*$/gm, '');
-  it('carries no word of judgement, and has no glossary, no (i) button and no picture', () => {
-    expect(src).not.toMatch(EN_REFUSED);
-    expect(src).not.toMatch(/<(svg|img|canvas)\b|glossary|InfoButton|Background/i);
-  });
+  const code = (file: string) =>
+    readFileSync(join(import.meta.dirname, file), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+  // The tab (tables, the view and the picture choice) and the figure it mounts (MM.D wave 3, the tab's first picture: the sub lord table, in
+  // its own file with the pure marks beside it) are all scanned. The picture is drawn by SceneFigure, so no file here holds an svg of its own.
+  // (The source scan of this test used to say "no picture" for the tab as a whole: the tab now has one, and the refused-word and the no-glossary,
+  // no-(i)-button, no-svg checks are unchanged. The strip of `<!-- -->` comments is new, as in `vedic-words.test.ts`.)
+  it.each(['KpChart.svelte', 'KpSublords.svelte', 'kp-sublords-figure.ts'])(
+    '%s carries no word of judgement, holds no glossary and no (i) button of its own, and draws no svg itself',
+    (file) => {
+      const src = code(file);
+      expect(src).not.toMatch(EN_REFUSED);
+      expect(src).not.toMatch(/<(svg|img|canvas)\b|glossary|InfoButton|Background/i);
+    },
+  );
 });

@@ -1,4 +1,4 @@
-# English glossary of the Vedic dasha picture, scope vedic. Each entry says what a word is or how a thing is counted or arranged, never what a period, a lord or a nakshatra means (SPEC 6.10, P2).
+# English glossary of the Vedic dasha and Ashtakavarga pictures, scope vedic. Each entry says what a word is or how a thing is counted or arranged, never what a period, a lord or a nakshatra means (SPEC 6.10, P2).
 # The lords of a period reuse the ids planet:* and point:* of the Western guide; none is defined here.
 # Drafted by an AI assistant from the repository files listed in each entry; every item is a draft until a person signs it off.
 schema: seshatlas/guide-terms/v1
@@ -85,4 +85,34 @@ terms:
     sources:
       - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts (cellOf: p = floor(longitude x 3 / 10), 0 to 107, a pada of 3 degrees 20 minutes; nakshatra floor(p / 4), pada p mod 4 + 1), read by the drafter" }
       - { cite: "Pack methods/vedic-default nakshatras.yaml (padas: 4 for each of 27 parts), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:bindu":
+    term: "Point (bindu)"
+    aliases: [ "Bindu", "bindus", "point", "points", "Ashtakavarga point" ]
+    short: "One point counted in an Ashtakavarga table. A table holds one count of points for each of the twelve signs, from 0 to 8, and the picture writes that count as a number in the box of the sign."
+    body: |
+      The Ashtakavarga is a set of tables of points by sign. There are eight tables, one for each of the seven grahas from the Sun to Saturn and one for the Ascendant. Each table has eight sources, the same seven grahas and the Ascendant. The pack lists, for every source, the houses that give a point. The houses are counted inclusively from the sign the source stands in, so house 1 is that sign itself, and a source gives one point to the sign that each listed house falls in.
+
+      The count of a sign in one table is the number of points that the eight sources give it, a whole number from 0 to 8. The Ascendant is a source of every table, so the app draws no number when the birth place is not known or may not leave with the file. The app writes each count as one number, never adds the twelve counts of a table together, and marks no number.
+    see: [ "vedic:sarva" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-ashtakavarga.ts (ashtakavarga: a source in the rashi s gives one point to the rashi (s + h - 1) mod 12 for every house h of its list, its own rashi being house 1; no row total, grand total or threshold is made), read by the drafter" }
+      - { cite: "SPEC.md section 12.13 (Ashtakavarga: eight targets and eight sources, twelve counts for each target, Mesha first; the Ascendant is a source of every table, so the block is place-derived; no total of a table, no total of all, no mark on a sign and no threshold), read by the drafter" }
+      - { cite: "Pack methods/vedic-default ashtakavarga.yaml (a table lists, for each target and each source, the houses counted inclusively from the source's sign that give one point; the loader refuses a house listed twice; names and numbers only), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:sarva":
+    term: "Seven added (sarva)"
+    aliases: [ "Sarva", "Sarvashtakavarga", "seven added", "sum of the seven tables" ]
+    short: "The count of points of a sign when the seven tables of the Sun to Saturn are added, sign by sign. The Ascendant's table is not added. The picture writes one number in each of the twelve boxes."
+    body: |
+      For each sign, the seven counts of points that the tables of the Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn give that sign are added into one number. The Ascendant's table is listed beside them and is not part of the sum. The sums are made sign by sign, so there are twelve of them, Mesha first.
+
+      The app makes no total of the twelve numbers, no threshold and no mark on any sign. The tables it adds need the birth place, so this picture is not drawn without it.
+    see: [ "vedic:bindu" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-ashtakavarga.ts (Ashtakavarga.sav: the twelve sums of the seven grahas' counts, the Ascendant's counts not added), read by the drafter" }
+      - { cite: "SPEC.md section 12.13 (for each sign the sum of the counts of the seven grahas, the Ascendant's counts given beside them and not added; no total, no mark and no threshold), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.vd.sevenAdded: Seven added, the name of the column of sums), read by the drafter" }
     review: { status: draft, drafted_by: agent, date: "2026-11-30" }

@@ -459,6 +459,155 @@ const numerologyPinnaclesSpaces: readonly Space[] = each('numerology', NUMEROLOG
   ],
 });
 
+/**
+ * The terms of the Vedic Ashtakavarga picture (MM.D wave 3), namespace `vedic` again (the `vedic-glossary` guide): `bindu` on the count of
+ * a box of a graha's or the Ascendant's table and `sarva` on the count of a box of the seven added. The name of a table in the middle
+ * carries the id of the square's marks (the seven planets, the Ascendant) or `vedic:sarva`. No id names a sign, a table's total or a count.
+ */
+const vedicAshtakavargaSpaces: readonly Space[] = [
+  ...each('vedic', ['bindu', 'sarva'], {
+    bindu: [
+      "a point (bindu): the number in a box of one graha's table or of the Ascendant's table",
+      '`vedic.ashtakavarga.box.<sign>.points` (the count)',
+    ],
+    sarva: [
+      'the seven added (sarvashtakavarga): the number in a box of that table, and the name of the table in the middle',
+      '`vedic.ashtakavarga.box.<sign>.points` (the count) and `vedic.ashtakavarga.caption.sav` (the name)',
+    ],
+  }),
+  {
+    ns: 'planet',
+    what: "the planet or luminary {} as the name of the graha's table in the middle (the same id as in the Western chart)",
+    node: '`vedic.ashtakavarga.caption.<id>` (the name of the table)',
+    names: SKY_BODIES,
+  },
+  {
+    ns: 'angle',
+    what: 'the chart angle {}, as the name of the Ascendant table in the middle and as the mark on the box of the Ascendant',
+    node: '`vedic.ashtakavarga.caption.lagna` (the name) and `vedic.ashtakavarga.mark.asc` (the Ascendant mark, from the density labelled)',
+    names: ['ascendant'],
+  },
+];
+
+/**
+ * The terms of the Western counts picture (MM.D wave 3): the name of a row (`element:*`) and of a column (`modality:*`), served by the
+ * `western-astrology-glossary` guide (its `namespaces` gain `element` and `modality`), and the sign mark in the corner of a cell (the
+ * Western chart's own `sign:*`). No id names a count, a total or what a cell means.
+ */
+const westernCountsSpaces: readonly Space[] = [
+  {
+    ns: 'element',
+    what: 'the element {}: the name of one row of the grid',
+    node: '`western.counts.row.<id>` (the row name)',
+    names: ['fire', 'earth', 'air', 'water'],
+  },
+  {
+    ns: 'modality',
+    what: 'the modality {}: the name of one column of the grid',
+    node: '`western.counts.column.<id>` (the column name)',
+    names: ['cardinal', 'fixed', 'mutable'],
+  },
+  {
+    ns: 'sign',
+    what: 'the zodiac sign {}: the one sign of a cell (the same id as in the Western chart)',
+    node: '`western.counts.cell.<element>.<modality>.sign` (the sign mark)',
+    names: SIGNS,
+  },
+];
+
+/**
+ * The terms of the KP sub lord picture (MM.D wave 3), namespace `kp` (the `kp-glossary` guide): a part of the upper bar, a nakshatra of the
+ * lower bar and a cusp mark; the nine planet marks carry the Western ids as the squares do. `sign-lord` and `sub-sub-lord` are not here:
+ * no mark stands for either (they are columns of the table twin).
+ */
+const kpSublordsSpaces: readonly Space[] = [
+  ...each('kp', ['sub-lord', 'star-lord', 'cusp'], {
+    'sub-lord': [
+      'a part of the zodiac bar: one of the 249 divisions, each told by its sub lord',
+      '`kp.sublords.part.<n>` (the part group)',
+    ],
+    'star-lord': [
+      'a nakshatra of the lower bar, told by its star lord',
+      '`kp.sublords.nak.<row>.<n>` (the nakshatra group)',
+    ],
+    cusp: [
+      'a cusp: the mark of a house cusp under a row (only with the birth place)',
+      '`kp.sublords.cusp.<n>` (the cusp group, layer houses)',
+    ],
+  }),
+  {
+    ns: 'planet',
+    what: 'the planet or luminary {} (the same id as in the Western chart)',
+    node: '`kp.sublords.body.<id>` (the planet group)',
+    names: SKY_BODIES,
+  },
+  {
+    ns: 'point',
+    what: 'the calculated point {} (Rahu is the north node, Ketu the south node)',
+    node: '`kp.sublords.body.rahu` and `kp.sublords.body.ketu` (the planet groups)',
+    names: ['north-node', 'south-node'],
+  },
+];
+
+/**
+ * The terms of the Feng Shui facing picture (MM.D wave 3), namespace `fengshui`: the 24 mountains of the ring by one id (a mark per
+ * mountain would need 24 guide entries that gloss a name), the facing and the sitting mark, and the four letters inside the ring.
+ */
+const fengShuiFacingSpaces: readonly Space[] = each(
+  'fengshui',
+  ['mountain', 'facing', 'sitting', 'direction'],
+  {
+    mountain: [
+      'one of the 24 mountains: a span of 15 degrees of the ring (the group term of all 24 names)',
+      '`fengshui.facing.mountain.<n>` (the span group)',
+    ],
+    facing: [
+      'the facing of the property: the mountain its bearing falls in, with the needle',
+      '`fengshui.facing.mark.facing` (the mark group)',
+    ],
+    sitting: [
+      'the sitting of the property: the mountain opposite the facing one',
+      '`fengshui.facing.mark.sitting` (the mark group)',
+    ],
+    direction: [
+      'a compass direction: one of the four letters inside the ring',
+      '`fengshui.facing.rim.<N|E|S|W>` (the letter group)',
+    ],
+  },
+);
+
+/**
+ * The terms of the Mesoamerican cycles picture (MM.D wave 3): ids of the `meso` namespace the birth picture owns (the `mesoamerican-glossary`
+ * guide serves them), carried here on the table of the 260 positions, the ring of the 19 periods, the Calendar Round and the correlation.
+ * No id names a day sign, a period or a position.
+ */
+const mesoamericanCyclesSpaces: readonly Space[] = each(
+  'meso',
+  ['tzolkin', 'haab', 'calendar-round', 'thirteen-day-group', 'correlation'],
+  {
+    tzolkin: [
+      "the Tzolk'in: a position of the table of 260, and the caption of the table and the Tzolk'in entry of the Calendar Round",
+      '`meso.cycles.tzolkin.<position>` (the cell group), `meso.cycles.caption.a` and `meso.cycles.round.tzolkin` (the entry)',
+    ],
+    haab: [
+      'the Haab: a period of the ring of 19, and the caption of the ring and the Haab entry of the Calendar Round',
+      '`meso.cycles.haab.<period>` (the period group), `meso.cycles.caption.b` and `meso.cycles.round.haab` (the entry)',
+    ],
+    'calendar-round': [
+      "the Calendar Round: the two rings, the Haab outside and the Tzolk'in inside, with the date's two positions (the caption)",
+      '`meso.cycles.caption.c` (the caption)',
+    ],
+    'thirteen-day-group': [
+      'the thirteen-day group of the date: the dashed outline in the table and the word of its legend',
+      '`meso.cycles.legend.group` (the legend group)',
+    ],
+    correlation: [
+      'the correlation constant the dates are counted with (drawn from the density full)',
+      '`meso.cycles.correlation` (the summary group)',
+    ],
+  },
+);
+
 const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   western: [
     {
@@ -636,6 +785,11 @@ const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   'numerology-pinnacles': numerologyPinnaclesSpaces,
   'vedic-nakshatra': vedicNakshatraSpaces,
   'hebrew-year': hebrewYearSpaces,
+  'vedic-ashtakavarga': vedicAshtakavargaSpaces,
+  'western-counts': westernCountsSpaces,
+  'kp-sublords': kpSublordsSpaces,
+  'fengshui-facing': fengShuiFacingSpaces,
+  'mesoamerican-cycles': mesoamericanCyclesSpaces,
 };
 
 const fill = (what: string, name: string) => what.replace('{}', name);

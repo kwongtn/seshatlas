@@ -1,11 +1,11 @@
 # Attribution: Western astrology glossary (guide pack `western-astrology-glossary`)
 
-Built-in guide pack, version 1.1.0, scope `western-astrology`: 73 terms (since 1.0.0) and 6 background entries (history and sources, tranche 1: precession and the two zodiacs, the tropical and sidereal traditions, the ayanamsa and the Lahiri value, the names of the house systems, the Swiss Ephemeris, and the Babylonian and Hellenistic origins), added in 1.1.0, in `en` and `zh-CN`. Pack licence: `CC0-1.0`.
+Built-in guide pack, version 1.2.0, scope `western-astrology`: 73 terms (since 1.0.0), 6 background entries (history and sources, tranche 1: precession and the two zodiacs, the tropical and sidereal traditions, the ayanamsa and the Lahiri value, the names of the house systems, the Swiss Ephemeris, and the Babylonian and Hellenistic origins), added in 1.1.0, and 7 terms (the four elements and the three modalities of the counts grid), added in 1.2.0, in `en` and `zh-CN`. Pack licence: `CC0-1.0`.
 The wording is the pack author's own. It was drafted by an AI assistant on 2026-11-08 from the sources below, and **every term and every background entry is a draft**
 (`review.status: draft`, `drafted_by: agent`) until a person signs it off. Nothing here says what a planet, sign, house or aspect means
 (SPEC 6.10, P2): a term says what a word names and how it is calculated or counted; a background entry says where a thing comes from, names who holds each position where sources disagree (certainty `disputed`), and gives no verdict. No entry makes a claim that astrology works: the README disclaimer is the place for that.
 
-The namespaces are the eight that the Western chart marks carry (`docs/CHART-TERMS.md`: `planet point asteroid angle sign aspect house-system motion`)
+The namespaces are the eight that the Western chart marks carry (`docs/CHART-TERMS.md`: `planet point asteroid angle sign aspect house-system motion`), the two of the counts grid (1.2.0: `element modality`, MM.D wave 3, slice W-C)
 and the scope's own `western-astrology`, for the words of Settings, Charts that no mark carries (zodiac, ayanamsa, orb, ...).
 
 ## How the sources are used
@@ -53,3 +53,12 @@ These were tried and are **not** used for any claim. A person who signs the term
 ## Terms left out
 
 See `docs/handoffs/m84b-western-status.md`, "Terms I dropped, and why", and, for the background entries, `docs/handoffs/m85-bg-tarot-western-status.md`.
+
+## The counts-grid terms (1.2.0, MM.D wave 3)
+
+`element:fire`, `element:earth`, `element:air`, `element:water`, `modality:cardinal`, `modality:fixed` and `modality:mutable` name the rows and the columns of the grid that counts the natal bodies by sign. **The drafter opened only the repository's own
+files** for them (`packages/core/src/chartviz/western-counts.ts` and `western-counts-picture.ts`, the web catalog `charts.wc.*` and `docs/adr/0066-western-scene-complete.md`); no web page and no book. Each entry says only which signs make the set
+(the fire set is the first, fifth and ninth sign, and so on: the app deals the twelve signs into four sets by their place modulo 4 and into three by their place modulo 3), that a body is counted once in the set of its sign, that the angles are not counted
+and that the app gives the set a name and nothing else. **Nothing says what an element or a modality is like, and none says what a count means** (SPEC 6.10, P2). The grouping is the app's table of signs; it is not claimed as the tradition's own text, and no
+history of the names is given (it would need a source the drafter has opened). The Chinese words are the web catalog's (元素, 模式, 火, 土, 风, 水, 本位, 固定, 变动); the entry headings 火（元素） and 本位（模式） and the word 组 for a set are coined for this guide
+and are listed in `docs/WORDING-REVIEW.md`, section "MM.D Wave 3 guides". The Chinese was not written from Chinese sources.

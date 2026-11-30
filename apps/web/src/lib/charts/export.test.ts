@@ -14,7 +14,7 @@ import {
   writeFileChoice,
 } from './export.js';
 import { exportOptions, type PictureState } from './picture-state.svelte.js';
-import { kindOf, PRINT_KIND } from './print.js';
+import { kindOf, PRINT_KIND, printHref } from './print.js';
 
 const profile = (
   file: Settings['redaction_defaults']['file'],
@@ -202,20 +202,21 @@ describe('the file choices', () => {
 });
 
 describe('what each tab can make, and the options a picture publishes', () => {
-  it('八字 and Feng Shui have two pictures and Vedic four; the other drawn charts one', () => {
+  // Approved flips (mm-diagrams-status 4.4): the object gains the five pictures of MM.D wave 3 by addition, one line per tab.
+  it('八字 has two pictures, Western and Mesoamerican two, Feng Shui three and Vedic five; the other drawn charts one', () => {
     expect(EXPORT_KINDS).toEqual({
-      'western-astrology': ['western'],
+      'western-astrology': ['western', 'western-counts'], // the wheel, then the element and modality grid (MM.D, wave 3)
       ziwei: ['ziwei'],
       bazi: ['bazi-pillars', 'bazi-sky'],
-      mesoamerican: ['mesoamerican-birth'], // the birth-day picture (MM.D)
+      mesoamerican: ['mesoamerican-birth', 'mesoamerican-cycles'], // the birth-day picture (MM.D), the cycles (wave 3)
       hebrew: ['hebrew-year'], // the months of the year and the Omer count (MM.D, wave 2)
       'human-design': [], // tables only
-      // the square layouts (MM.5f), then the dasha bars and the nakshatra ring (MM.D, wave 2)
-      vedic: ['vedic-north', 'vedic-south', 'vedic-dasha', 'vedic-nakshatra'],
-      'feng-shui': ['fengshui-mansions', 'fengshui-plate'], // the compass and the plate (MM.D)
+      // the square layouts (MM.5f), the dasha bars and the nakshatra ring (MM.D, wave 2), the Ashtakavarga points (wave 3)
+      vedic: ['vedic-north', 'vedic-south', 'vedic-dasha', 'vedic-nakshatra', 'vedic-ashtakavarga'],
+      'feng-shui': ['fengshui-mansions', 'fengshui-plate', 'fengshui-facing'], // the compass, the plate (MM.D), the ring of the 24 mountains (wave 3)
       numerology: ['numerology-pinnacles'], // the pinnacles and the challenges (MM.D, wave 2)
       gematria: [], // tables only
-      kp: [], // tables only
+      kp: ['kp-sublords'], // the first picture of the KP tab (MM.D, wave 3)
     });
   });
   const state: PictureState = {
@@ -325,8 +326,9 @@ describe('the six old kinds on the web: label keys, print words and print addres
     // Tabs that had no picture when the registry was made and get none in Wave 1; a slice that gives one a picture changes its
     // line, as the `EXPORT_KINDS` object above (approved flips, mm-diagrams-status 4.4). Mesoamerican, Feng Shui (Wave 1), Hebrew and
     // Numerology (Wave 2) are left out: they have pictures.
-    for (const none of ['human-design', 'kp', 'gematria'] as const)
-      expect(word(none), none).toBeNull();
+    for (const none of ['human-design', 'gematria'] as const) expect(word(none), none).toBeNull();
+    // KP gained its first picture in wave 3 (approved flip): its print word is its own name.
+    expect(word('kp')).toBe('kp');
     // Hebrew and Numerology gained pictures in wave 2 (approved flips): their print words are their own names.
     expect(word('hebrew')).toBe('hebrew');
     expect(word('numerology')).toBe('numerology');
@@ -346,11 +348,134 @@ describe('the four kinds of MM.D wave 2 on the web: label keys, in the order of 
       'fengshui-mansions',
       'fengshui-plate',
     ]);
-    expect(Object.keys(KIND_LABEL).slice(9)).toEqual([
+    // The four of wave 2 stay where they were; the five of wave 3 come after them (approved flip: the list gained them by addition).
+    expect(Object.keys(KIND_LABEL).slice(9, 13)).toEqual([
       'vedic-dasha',
       'numerology-pinnacles',
       'vedic-nakshatra',
       'hebrew-year',
     ]);
+  });
+});
+
+describe('the five kinds of MM.D wave 3 on the web: label keys, print words and the options a picture publishes', () => {
+  it('each has its catalog key and a place after the nine before it, in the order of the registry', () => {
+    expect(KIND_LABEL).toMatchObject({
+      'vedic-ashtakavarga': 'charts.export.kind.vedic-ashtakavarga',
+      'western-counts': 'charts.export.kind.western-counts',
+      'kp-sublords': 'charts.export.kind.kp-sublords',
+      'fengshui-facing': 'charts.export.kind.fengshui-facing',
+      'mesoamerican-cycles': 'charts.export.kind.mesoamerican-cycles',
+    });
+    expect(Object.keys(KIND_LABEL).slice(13)).toEqual([
+      'vedic-ashtakavarga',
+      'western-counts',
+      'kp-sublords',
+      'fengshui-facing',
+      'mesoamerican-cycles',
+    ]);
+  });
+
+  it('print on the tab of the picture: the picture on the page is named by the address, and the pictures are chosen by the layout word', () => {
+    expect(kindOf('kp')).toBe('kp');
+    expect(PRINT_KIND.kp).toBe('kp');
+    // The Western grid and the Mesoamerican cycles are named by `layout`; the Ashtakavarga table by `table` (sav, the default, is left out).
+    expect(printHref('e1', 'western-astrology', '2026-01-01', 'counts')).toContain(
+      '&layout=counts',
+    );
+    expect(printHref('e1', 'western-astrology', '2026-01-01', undefined)).not.toContain('layout');
+    expect(printHref('e1', 'mesoamerican', '2026-01-01', 'cycles')).toContain('&layout=cycles');
+    expect(printHref('e1', 'mesoamerican', '2026-01-01', 'cycles')).toContain('kind=mesoamerican');
+    expect(printHref('e1', 'kp', '2026-01-01')).toContain('kind=kp');
+    const av = (table?: Parameters<typeof printHref>[6]) =>
+      printHref('e1', 'vedic', '2026-01-01', 'ashtakavarga', undefined, undefined, table);
+    expect(av('sun')).toContain('&layout=ashtakavarga&table=sun');
+    expect(av('sav')).toContain('&layout=ashtakavarga');
+    expect(av('sav')).not.toContain('table=');
+    expect(av()).not.toContain('table=');
+    // The table word belongs to the Ashtakavarga picture alone; a layout word of another tab is not written for Vedic.
+    expect(
+      printHref('e1', 'vedic', '2026-01-01', 'north', undefined, undefined, 'sun'),
+    ).not.toContain('table=');
+    expect(printHref('e1', 'vedic', '2026-01-01', 'counts')).not.toContain('layout=');
+    expect(printHref('e1', 'feng-shui', '2026-01-01', 'cycles')).not.toContain('layout=');
+  });
+
+  const none = {
+    western: null,
+    ziwei: null,
+    bazi: null,
+    vedic: null,
+    mesoamerican: null,
+    numerology: null,
+    hebrew: null,
+    fengshui: null,
+  } satisfies PictureState;
+  it('are the detail of the picture on the page (the Ashtakavarga table unless it is the default, the orientation for the ring)', () => {
+    const state: PictureState = {
+      ...none,
+      vedic: { density: 'full', layout: 'ashtakavarga', table: 'jupiter' },
+      westernCounts: { density: 'glyphs' },
+      kp: { density: 'labelled' },
+      mesoamerican: { density: 'full', layout: 'cycles' },
+      fengshui: {
+        density: 'full',
+        orientation: 'north_up',
+        plate: 'annual',
+        kind: 'fengshui-facing',
+      },
+    };
+    expect(exportOptions('vedic-ashtakavarga', state)).toEqual({
+      density: 'full',
+      table: 'jupiter',
+    });
+    expect(
+      exportOptions('vedic-ashtakavarga', {
+        ...state,
+        vedic: { density: 'glyphs', layout: 'ashtakavarga', table: 'sav' },
+      }),
+    ).toEqual({ density: 'glyphs' });
+    expect(
+      exportOptions('vedic-ashtakavarga', {
+        ...state,
+        vedic: { density: 'glyphs', layout: 'ashtakavarga' },
+      }),
+    ).toEqual({
+      density: 'glyphs',
+    });
+    // The table is for the Ashtakavarga file only; the squares and the dasha never carry it.
+    expect(exportOptions('vedic-dasha', state)).toEqual({ density: 'full' });
+    expect(exportOptions('vedic-south', state)).toEqual({ density: 'full' });
+    expect(exportOptions('western-counts', state)).toEqual({ density: 'glyphs' });
+    expect(exportOptions('kp-sublords', state)).toEqual({ density: 'labelled' });
+    // Both Mesoamerican files take the detail and nothing else.
+    expect(exportOptions('mesoamerican-cycles', state)).toEqual({ density: 'full' });
+    expect(exportOptions('mesoamerican-birth', state)).toEqual({ density: 'full' });
+    // The ring takes the detail and the orientation, no plate.
+    expect(exportOptions('fengshui-facing', state)).toEqual({
+      density: 'full',
+      orientation: 'north_up',
+    });
+  });
+
+  it('are nothing when the picture has not published, and the grid does not publish for the wheel', () => {
+    for (const kind of [
+      'vedic-ashtakavarga',
+      'western-counts',
+      'kp-sublords',
+      'fengshui-facing',
+      'mesoamerican-cycles',
+    ] as const) {
+      expect(exportOptions(kind, undefined), kind).toEqual({});
+      expect(exportOptions(kind, { ...none, westernCounts: null, kp: null }), kind).toEqual({});
+    }
+    // The wheel keeps its own options whatever the grid says.
+    expect(
+      exportOptions('western', {
+        ...none,
+        western: { density: 'glyphs', layers: { signs: true } },
+        westernCounts: { density: 'full' },
+      }),
+    ).toEqual({ density: 'glyphs', layers: { signs: true } });
   });
 });

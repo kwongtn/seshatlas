@@ -153,9 +153,12 @@ describe('the preview', () => {
     const { exports } = await setup();
     await westernTab(user);
     const { dialog } = await openDialog(user);
-    // Focus moved into the dialog, onto its first choice.
+    // Focus moved into the dialog, onto its first choice. The Western dialog has two pictures since MM.D wave 3 (the wheel and the grid of
+    // elements and modalities), so its first group is the choice of the picture and not the header (approved flip: it was "Minimal").
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
-    expect(document.activeElement).toBe(within(dialog).getByRole('radio', { name: /^Minimal/ }));
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole('radio', { name: 'Western wheel' }),
+    );
     const img = await within(dialog).findByRole('img');
     expect(img).toHaveAttribute('src', made[0]);
     expect(img.getAttribute('src')).toMatch(/^blob:/);

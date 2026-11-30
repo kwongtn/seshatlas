@@ -1,6 +1,6 @@
 # Chart terms: the ids a chart picture can explain
 
-For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart, the two 八字 pictures, the two Vedic squares (North and South Indian), the Mesoamerican birth picture, the two Feng Shui pictures (the Eight Mansions compass and the Flying Stars plate), the Vedic dasha picture, the Vedic nakshatra picture, the numerology pinnacles picture and the Hebrew year picture can explain their symbols with the same
+For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart, the two 八字 pictures, the two Vedic squares (North and South Indian), the Mesoamerican birth picture, the two Feng Shui pictures (the Eight Mansions compass and the Flying Stars plate), the Vedic dasha picture, the Vedic nakshatra picture, the numerology pinnacles picture, the Hebrew year picture, the Vedic Ashtakavarga picture, the Western element and modality counts, the KP sub lord picture, the Feng Shui facing ring and the Mesoamerican cycles picture can explain their symbols with the same
 small (i) as the rest of the app, **when Beginner mode is on and a guide defines the term**. This file is the closed list of term ids those pictures carry. The code is
 `packages/core/src/chartviz/terms.ts` (`CHART_TERMS`); a test keeps this file and that constant identical. The decision record is [ADR-0083](adr/0083-chart-terms.md); the guide format is
 [GUIDE-PACKS.md](GUIDE-PACKS.md) and SPEC section 6.10.
@@ -23,7 +23,7 @@ small (i) as the rest of the app, **when Beginner mode is on and a guide defines
 
 | Scope | Namespaces the guide lists |
 | --- | --- |
-| `western-astrology` | `planet`, `point`, `asteroid`, `angle`, `sign`, `aspect`, `house-system`, `motion` |
+| `western-astrology` | `planet`, `point`, `asteroid`, `angle`, `sign`, `aspect`, `house-system`, `motion`, `element`, `modality` |
 | `ziwei` | `ziwei-palace`, `ziwei-star`, `ziwei-hua` |
 | `bazi` | `bazi-pillar`, `bazi-stem`, `bazi-branch`, `bazi-ten-god`, `bazi-element`, `bazi-nayin`, `bazi-stage`, `bazi-concept`, `bazi-solar-term` |
 | `mesoamerican` | `meso` |
@@ -31,6 +31,7 @@ small (i) as the rest of the app, **when Beginner mode is on and a guide defines
 | `vedic` | `vedic` |
 | `numerology` | `numerology` |
 | `hebrew` | `hebrew` |
+| `kp` | `kp` |
 
 Do not list `planet` in a 八字 guide: the 八字 sky ring draws the Sun, the Moon and five planets and uses the same `planet:*` ids, so its (i) is answered by the Western guide. A namespace listed by guides of
 two scopes is a validator warning, and a built-in guide must have none.
@@ -58,6 +59,11 @@ Names of 紫微 and 八字 terms are written in Simplified Chinese (the calculat
 - Vedic nakshatra picture: the 27 nakshatra names, the four pada numbers and the lords of the parts (the nine grahas on the rim reuse `planet:*` and `point:*`; the names come from the calculation and the pack, and a gloss of a name is contested), and the longitudes (no longitude is written in any text).
 - Hebrew year picture: the twelve or thirteen month names singly (one id, `hebrew:month`, serves them all), the seven sefirot singly, the 49 days of the count singly (`hebrew:omer`), the 72 names, and the word she-be (the guide defines it for the reader, but no mark of the picture carries it). No festival or holiday is named.
 - Numerology pinnacles picture: the ages of the bands, the numbers themselves, and the master numbers singly (one id, `numerology:master-number-set`, serves the list). `bridge`, `karmic-debt` and `karmic-lesson` are not drawn: they read the spelling of a name, which the picture never reads.
+- Vedic Ashtakavarga picture: the counts themselves, the sign names and numerals, the pack's table id, and the box of a sign; no id says what a point or a table means, and no total is drawn. The name of a graha's table reuses `planet:*`, the Ascendant's `angle:ascendant`, and the counts carry `vedic:bindu` (a graha's or the Ascendant's table) or `vedic:sarva` (the seven added).
+- Western counts picture: the count in a cell, the short sign names, the names of the two axes, and the caption. The sign mark of a cell reuses `sign:*` of the Western wheel; the names of a row and a column are `element:*` and `modality:*`. No id names a total or says what a count means.
+- KP sub lord picture: the 249 parts singly (one id, `kp:sub-lord`, serves them all), the 27 nakshatras singly (`kp:star-lord`), the twelve cusps singly (`kp:cusp`), the sign numbers and the names of the lords. `kp:sign-lord` and `kp:sub-sub-lord` are defined by the guide but no mark carries them (they are columns of the table twin). The nine planet marks reuse `planet:*` and `point:*`.
+- Feng Shui facing ring: the 24 mountains singly (one id, `fengshui:mountain`, serves them all), the bearing in the centre and the word of the needle. The facing and sitting marks reuse `fengshui:facing` and `fengshui:sitting`, and the four letters inside the ring `fengshui:direction`.
+- Mesoamerican cycles picture: the 260 positions singly, the 20 day signs, the 19 Haab periods and the two positions of the Calendar Round singly (the ids of the birth picture, `meso:tzolkin`, `meso:haab`, `meso:calendar-round`, `meso:thirteen-day-group` and `meso:correlation`, serve them all; the names come from the calculation and a gloss of a name is contested). No id is new, and the constants 18980, 52 and 73 are not drawn.
 - 八字: the 流年, the age ranges and years of a 大运, and the words that say the chart used 真太阳时 (the picture never prints the shift).
 
 A new id is added in `terms.ts`, here and in the guide, together; the test fails if the list and this file differ.
@@ -517,3 +523,88 @@ A new id is added in `terms.ts`, here and in the guide, together; the test fails
 | `hebrew:leap-year` | own | the word of the centre that says the year is a leap year or a common one | `hebrew.centre.leap` (the group) |
 | `hebrew:omer` | own | a day of the Omer count, one cell of the grid of 49 | `hebrew.omer.<n>` (the cell group) |
 | `hebrew:sefirah-pairing` | own | the pairing of a day of the count: the names of the rows and columns of the grid, and the pairing written under it | `hebrew.omer.week.<w>` and `hebrew.omer.day.<d>` (the name groups) and `hebrew.omer.pairing` (the pairing group) |
+
+## Vedic Ashtakavarga points (`vedic-ashtakavarga`)
+
+10 term ids. Two words of the picture (namespace `vedic`, served by the `vedic-glossary` guide, which also serves the dasha and the nakshatra pictures) and the ids of the squares: the name of a graha's table in the middle (`planet:*`) and the Ascendant (`angle:ascendant`, on the name of its table and on the mark of its box). A sign, a count and a pack table id carry no id; no id says what a point means.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `vedic:bindu` | own | a point (bindu): the number in a box of one graha's table or of the Ascendant's table | `vedic.ashtakavarga.box.<sign>.points` (the count) |
+| `vedic:sarva` | own | the seven added (sarvashtakavarga): the number in a box of that table, and the name of the table in the middle | `vedic.ashtakavarga.box.<sign>.points` (the count) and `vedic.ashtakavarga.caption.sav` (the name) |
+| `planet:sun` | own | the planet or luminary sun as the name of the graha's table in the middle (the same id as in the Western chart) | `vedic.ashtakavarga.caption.<id>` (the name of the table) |
+| `planet:moon` | own | the planet or luminary moon as the name of the graha's table in the middle (the same id as in the Western chart) | `vedic.ashtakavarga.caption.<id>` (the name of the table) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury as the name of the graha's table in the middle (the same id as in the Western chart) | `vedic.ashtakavarga.caption.<id>` (the name of the table) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus as the name of the graha's table in the middle (the same id as in the Western chart) | `vedic.ashtakavarga.caption.<id>` (the name of the table) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars as the name of the graha's table in the middle (the same id as in the Western chart) | `vedic.ashtakavarga.caption.<id>` (the name of the table) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter as the name of the graha's table in the middle (the same id as in the Western chart) | `vedic.ashtakavarga.caption.<id>` (the name of the table) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn as the name of the graha's table in the middle (the same id as in the Western chart) | `vedic.ashtakavarga.caption.<id>` (the name of the table) |
+| `angle:ascendant` | own | the chart angle ascendant, as the name of the Ascendant table in the middle and as the mark on the box of the Ascendant | `vedic.ashtakavarga.caption.lagna` (the name) and `vedic.ashtakavarga.mark.asc` (the Ascendant mark, from the density labelled) |
+
+## Western element and modality counts (`western-counts`)
+
+19 term ids. The names of the four rows and the three columns of the grid (namespaces `element` and `modality`, served by the `western-astrology-glossary` guide, whose `namespaces` list both) and the sign mark of each cell (the Western wheel's `sign:*`). No id names a count, a total or what a cell means.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `element:fire` | own | the element fire: the name of one row of the grid | `western.counts.row.<id>` (the row name) |
+| `element:earth` | own | the element earth: the name of one row of the grid | `western.counts.row.<id>` (the row name) |
+| `element:air` | own | the element air: the name of one row of the grid | `western.counts.row.<id>` (the row name) |
+| `element:water` | own | the element water: the name of one row of the grid | `western.counts.row.<id>` (the row name) |
+| `modality:cardinal` | own | the modality cardinal: the name of one column of the grid | `western.counts.column.<id>` (the column name) |
+| `modality:fixed` | own | the modality fixed: the name of one column of the grid | `western.counts.column.<id>` (the column name) |
+| `modality:mutable` | own | the modality mutable: the name of one column of the grid | `western.counts.column.<id>` (the column name) |
+| `sign:aries` | own | the zodiac sign aries: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:taurus` | own | the zodiac sign taurus: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:gemini` | own | the zodiac sign gemini: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:cancer` | own | the zodiac sign cancer: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:leo` | own | the zodiac sign leo: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:virgo` | own | the zodiac sign virgo: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:libra` | own | the zodiac sign libra: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:scorpio` | own | the zodiac sign scorpio: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:sagittarius` | own | the zodiac sign sagittarius: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:capricorn` | own | the zodiac sign capricorn: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:aquarius` | own | the zodiac sign aquarius: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+| `sign:pisces` | own | the zodiac sign pisces: the one sign of a cell (the same id as in the Western chart) | `western.counts.cell.<element>.<modality>.sign` (the sign mark) |
+
+## KP sub lords (`kp-sublords`)
+
+12 term ids. Three words of the picture (namespace `kp`, served by the `kp-glossary` guide) and the planet marks, which carry the ids of the squares (`planet:*`, `point:*`, answered by the Western guide). The 249 parts, the 27 nakshatras and the twelve cusps share one id each; the names of the lords and the sign numbers carry none.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `kp:sub-lord` | own | a part of the zodiac bar: one of the 249 divisions, each told by its sub lord | `kp.sublords.part.<n>` (the part group) |
+| `kp:star-lord` | own | a nakshatra of the lower bar, told by its star lord | `kp.sublords.nak.<row>.<n>` (the nakshatra group) |
+| `kp:cusp` | own | a cusp: the mark of a house cusp under a row (only with the birth place) | `kp.sublords.cusp.<n>` (the cusp group, layer houses) |
+| `planet:sun` | own | the planet or luminary sun (the same id as in the Western chart) | `kp.sublords.body.<id>` (the planet group) |
+| `planet:moon` | own | the planet or luminary moon (the same id as in the Western chart) | `kp.sublords.body.<id>` (the planet group) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury (the same id as in the Western chart) | `kp.sublords.body.<id>` (the planet group) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus (the same id as in the Western chart) | `kp.sublords.body.<id>` (the planet group) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars (the same id as in the Western chart) | `kp.sublords.body.<id>` (the planet group) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter (the same id as in the Western chart) | `kp.sublords.body.<id>` (the planet group) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn (the same id as in the Western chart) | `kp.sublords.body.<id>` (the planet group) |
+| `point:north-node` | own | the calculated point north-node (Rahu is the north node, Ketu the south node) | `kp.sublords.body.rahu` and `kp.sublords.body.ketu` (the planet groups) |
+| `point:south-node` | own | the calculated point south-node (Rahu is the north node, Ketu the south node) | `kp.sublords.body.rahu` and `kp.sublords.body.ketu` (the planet groups) |
+
+## Feng Shui facing, the 24 mountains (`fengshui-facing`)
+
+4 term ids, namespace `fengshui` (served by the `feng-shui-glossary` guide). `mountain` is the one id the 24 spans share (a mark per mountain would need 24 guide entries that gloss a name); `facing`, `sitting` and `direction` are the plate's and the compass's own ids. No id names a single mountain, a bearing or an element.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `fengshui:mountain` | own | one of the 24 mountains: a span of 15 degrees of the ring (the group term of all 24 names) | `fengshui.facing.mountain.<n>` (the span group) |
+| `fengshui:facing` | own | the facing of the property: the mountain its bearing falls in, with the needle | `fengshui.facing.mark.facing` (the mark group) |
+| `fengshui:sitting` | own | the sitting of the property: the mountain opposite the facing one | `fengshui.facing.mark.sitting` (the mark group) |
+| `fengshui:direction` | own | a compass direction: one of the four letters inside the ring | `fengshui.facing.rim.<N|E|S|W>` (the letter group) |
+
+## Mesoamerican cycles (`mesoamerican-cycles`)
+
+5 term ids, all of them already the Mesoamerican birth picture's (namespace `meso`, served by the `mesoamerican-glossary` guide): the picture adds no id and no guide text. The 260 positions, the 20 day signs, the 19 periods and the two entries of the Calendar Round share them.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `meso:tzolkin` | own | the Tzolk'in: a position of the table of 260, and the caption of the table and the Tzolk'in entry of the Calendar Round | `meso.cycles.tzolkin.<position>` (the cell group), `meso.cycles.caption.a` and `meso.cycles.round.tzolkin` (the entry) |
+| `meso:haab` | own | the Haab: a period of the ring of 19, and the caption of the ring and the Haab entry of the Calendar Round | `meso.cycles.haab.<period>` (the period group), `meso.cycles.caption.b` and `meso.cycles.round.haab` (the entry) |
+| `meso:calendar-round` | own | the Calendar Round: the two rings, the Haab outside and the Tzolk'in inside, with the date's two positions (the caption) | `meso.cycles.caption.c` (the caption) |
+| `meso:thirteen-day-group` | own | the thirteen-day group of the date: the dashed outline in the table and the word of its legend | `meso.cycles.legend.group` (the legend group) |
+| `meso:correlation` | own | the correlation constant the dates are counted with (drawn from the density full) | `meso.cycles.correlation` (the summary group) |

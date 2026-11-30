@@ -2853,3 +2853,97 @@ Every new string of `apps/web/src/lib/i18n/zh-CN/charts.ts` (and the three group
 | `help.chart.group.hebrew` | 希伯来历 | Hebrew calendar | Heading of the legend. |
 
 **Page and file differ in one sentence, on purpose.** A date that turns at sunset and may not leave without the birth place is one frame with one sentence. The page says it in the tab's own words (`charts.he.withheld`, with its full stop taken off): 未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。 A saved file says core's sentence (未列出：此日期以日落起算，与出生地点有关，而此图不含出生地点) because three characters of the tab's sentence (导 范 围) are outside the outlined character set. A native reader may want one sentence for both; changing the file's means regenerating the set.
+
+
+## MM.D Wave 3 guides: the Chinese of the KP glossary and of the new entries of the Vedic, Western and Feng Shui glossaries, for a native reader (slice MM.D wave 3, guide writer, 2026-11-30)
+
+Written by the wave 3 guide writer. One new built-in guide (`kp-glossary`, scope `kp`, 5 terms) and 10 new terms in three existing guides (`vedic-glossary` 1.1.0: `vedic:bindu`, `vedic:sarva`; `western-astrology-glossary` 1.2.0: `element:fire|earth|air|water` and `modality:cardinal|fixed|mutable` under two new namespaces; `feng-shui-glossary` 1.1.0: `fengshui:mountain`), and `fengshui:direction` rewritten: 15 new terms and 1 rewritten, 32 entries in all (one for each of `en` and `zh-CN`), every one `review: draft`, `drafted_by: agent`. They serve the Beginner-mode (i) tooltips of the Vedic Ashtakavarga picture, the KP sub lord picture, the Western counts grid and the Feng Shui ring of the 24 mountains. **The Chinese text was NOT written from Chinese sources** (the drafter opened no Chinese page): it follows the app's own strings (`charts.vd.*`, `charts.kp.*`, `charts.wc.*`) and the packs' own names, and every string below is as built and unchecked by a native reader. zh-TW is made from zh-CN by the display converter (`toTraditional`; the conversion table was checked with `corepack pnpm i18n:zh-tw --check`). Every entry says what a word is, how a count is made or how a lord is found; none says what a point, a lord, a cusp, an element, a modality or a mountain means (P2). The Chinese lint refuses 会 and the guide text has none. The KP guide has **no entry for a significator or a ruling planet** (the app computes neither, SPEC 12.17), and no mountain name is glossed, listed with a meaning or translated.
+
+#### Questions for a native reader
+
+1. **The four KP level names disagree between the tab and the picture.** The tab's catalog says 星座守护星, Nakshatra 守护星, 细分守护星 and 再细分守护星 (`charts.kp.*`); the picture's own strings (core `kp-sublords-strings.ts`, not written by this guide) say 星座主星, 星宿主星, 分主星 and 分分主星. The MM.5c review asked that 主星 (a 紫微 term) and 星宿 (also the 二十八宿) not be reused. The guide follows the tab and lists the picture's words as aliases. Which set is right, and should the picture follow the tab?
+2. **守护星环** is coined in the KP entries for the ring of nine lords. The Vedic guide calls the dasha ring 主星环. One word for both?
+3. **Rahu and Ketu** are written in Latin letters in the KP entries, as the KP picture writes them; the Vedic guide writes 罗睺 and 计都. One form for both?
+4. **点（Bindu）** is coined as the heading of the Ashtakavarga point; the app writes only 点数 for the count. Is 点 alone clear next to 上升点 and 月交点, which also end in 点?
+5. **元素 and 模式 entries.** The headings 火（元素）, 土（元素）, 风（元素）, 水（元素） and 本位（模式）, 固定（模式）, 变动（模式） add the bracket to the app's words (`charts.wc.*`) to tell them from the planets and the 八字 elements, and the body calls a set of signs a 组 (the app says 分类 for the column of its table). Is 组 right, and should the bracket stay?
+6. **Sign names.** The Western entries write the signs with 座 (白羊座), as the Western guide does; the counts picture writes 白羊 without it. The KP and Ashtakavarga entries keep the Sanskrit names (Mesha ...) as the tabs do. Agreed?
+7. **山（二十四山）.** The picture says 山 and 二十四山; the older Feng Shui entries write 24山 with Arabic digits, and so does the new one. One form for all?
+8. **度 and 分** for degree and minute of arc (13 度 20 分): the same question as Wave 2 question 5.
+9. **普拉西德制 and 波菲利制** for Placidus and Porphyry are the app's words; 后端 for "the backend" in the cusp entry is plain. Does the cusp sentence about the polar circle read as a note about a calculation?
+
+#### Vedic glossary, 1.1.0 (2 new terms of 8): `vedic-glossary`
+
+| Term id | zh-CN term | short | body (paragraphs joined with " / ") | Concern |
+|---|---|---|---|---|
+| `vedic:bindu` | 点（Bindu） | Ashtakavarga 表里计数的一个点。一张表为十二个星座各记一个点数，从 0 到 8；图中把它写成该星座格子里的一个数字。 | Ashtakavarga 是按星座记点数的一组表，共有八张：太阳、月亮、火星、水星、木星、金星、土星各一张，上升点一张。每张表有八个来源，就是这七颗行星和上升点。资料包为每个来源列出给出一个点的宫位。宫位从来源所在的星座起算，并且计入这个星座本身，所以第 1 宫就是它所在的星座；每个来源给列表中每个宫所落入的星座各一个点。 / 一个星座在一张表里的点数，是八个来源给它的点的个数，是 0 到 8 的整数。上升点是每张表的来源，所以出生地点不详、或者出生地点不随文件带出时，应用不画出任何数字。应用把每个点数写成一个数字，从不把一张表的十二个点数加在一起，也不在任何数字上做标记。 | 点（Bindu） is coined as a heading: the app writes only 点数 for the count and never the word Bindu; is 点 alone clear next to 上升点 and 月交点, which also end in 点? 星座 is used for the sign (the picture says 星座, the app caption keeps Rashi in Latin letters); 宫位 for the houses of a table's list, as the Vedic tab does |
+| `vedic:sarva` | 七曜相加（Sarva） | 把太阳到土星的七张表按星座逐个相加得到的点数。上升点的表不相加。图中在十二个格子里各写一个数字。 | 对每个星座，把太阳、月亮、火星、水星、木星、金星和土星这七张表给它的七个点数加成一个数字。上升点的表列在它们旁边，不计入这个和。和是按星座逐个求的，所以共有十二个，从 Mesha 起。 / 应用不对这十二个数字做合计，不设门槛，也不在任何星座上做标记。它所加的表依赖出生地点，所以没有出生地点就不画这张图。 | 七曜相加 is the app's word (`charts.vd.sevenAdded`); Sarva in brackets is the tradition's word and is not glossed; 七曜 for the seven grahas follows the app |
+
+#### KP glossary (5 terms): `kp-glossary`
+
+Guide name: KP 术语 (en: KP glossary). Guide description: KP 分主星图里的词指什么、怎样查出：星座守护星、Nakshatra 守护星、细分守护星、再细分守护星和宫头。只讲守护星怎样按黄经在 249 段的表里查出，不讲守护星或宫头的含义。
+
+| Term id | zh-CN term | short | body (paragraphs joined with " / ") | Concern |
+|---|---|---|---|---|
+| `kp:sign-lord` | 星座守护星 | 一个黄经的第一级守护星：资料包的十二星座表为它所在的星座指定的那一位。星座是恒星黄道上的 30 度，从 0 度数起。 | 资料包把十二个星座从 Mesha 起一一列出，每个星座一位守护星：Mesha 和 Vrischika 是火星，Vrishabha 和 Tula 是金星，Mithuna 和 Kanya 是水星，Karka 是月亮，Simha 是太阳，Dhanu 和 Meena 是木星，Makara 和 Kumbha 是土星。一个黄经所在的星座，是它距 0 度的度数除以 30 后取整数部分。 / 守护星在这里只是表里的一个名称，只由星座查出：Nakshatra 守护星、细分守护星和再细分守护星是分别从 Nakshatra 和表中的段查出的。应用对守护星不作任何其他说明。黄道是恒星黄道，岁差值采用克里希那穆提岁差（Ayanamsa）。 | the tab's word (`charts.kp.signLord`); the picture says 星座主星; Rahu and Ketu stay in Latin letters as the KP picture writes them (the Vedic guide writes 罗睺 and 计都); the twelve sign names stay in Latin letters as the tab shows them |
+| `kp:star-lord` | Nakshatra 守护星 | 一个黄经的第二级守护星：守护星环赋予它所在 Nakshatra 的那一位。共有 27 个 Nakshatra，每个宽 13 度 20 分，环在其间用了三遍。 | 九位守护星按资料包的次序排成一个环：Ketu、金星、太阳、月亮、火星、Rahu、木星、土星、水星。第 1 个 Nakshatra 即 Ashvini 取环中的第一位，第 2 个取下一位，依次类推，27 个 Nakshatra 把这个环用了三遍。一个黄经所在的 Nakshatra，是它距 0 度的度数除以 13 度 20 分后取整数部分；恰好在分界上的点属于后一个 Nakshatra。 / 这个环和它的次序，与吠陀页签里 Vimshottari Dasha 所用的相同。同一个环也把一个 Nakshatra 分成若干段（见细分守护星）。图中下条画出这 27 个 Nakshatra，每一个都对应它的守护星。 | the tab's word is Nakshatra 守护星; the picture says 星宿主星, with 星宿 also the 二十八宿 (MM.5c question 2); 守护星环 is coined for the ring of nine lords (the Vedic guide says 主星环 for the dasha ring) |
+| `kp:sub-lord` | 细分守护星 | 一个黄经的第三级守护星：它所在的那一段（249 段的表中的一段）的守护星。每个 Nakshatra 分成九段，每位守护星一段；星座分界把其中六段一分为二。 | 每个 Nakshatra 的九段从这个 Nakshatra 自己的守护星开始，沿守护星环排下去。每一段占这个 Nakshatra 的份额，等于它的守护星年数占环的 120 年的份额，所以九段正好填满这个 Nakshatra 的 13 度 20 分。27 个 Nakshatra 乘 9 得 243 段。星座分界落在某一段里面时，把这一段分成两半，共有六处，所以表共有 249 段。 / 一个黄经属于起点不晚于它、终点晚于它的那一段，所以恰好在分界上的点属于后一段。图中上条按各段的弧度画出宽度，每一段对应它的细分守护星。 | the tab's word (`charts.kp.subLord`); the picture says 分主星; 度 and 分 for degree and minute of arc (Wave 2 question 5 applies); the numbers 243, 249 and 120 are the pack's |
+| `kp:sub-sub-lord` | 再细分守护星 | 一个黄经的第四级守护星：它所在细分段再分出的那一小段的守护星。整个细分段从细分守护星起按环分成九份，每份占该守护星年数在 120 年里的份额。 | 黄经所在的细分段分成九份，从细分守护星开始，沿守护星环排下去，每份占细分段的份额，等于它的守护星年数占环的 120 年的份额。被分的是整个细分段，不是星座分界切开后留下的那一块，所以一段被星座分界切成的两块，共用同一套九份。 / 设置可以不列这一级：关闭后这一级留空，其余三级不变。图中不画这一级，页签里的表格列出它。 | the tab's word (`charts.kp.subSubLord`, `charts.set.kpSubSub`); the picture says 分分主星; the sentence on the setting says only that it can leave the level out |
+| `kp:cusp` | 宫头 | 宫的起点，由出生地点和时刻算出，写成恒星黄经。共十二个，从第 1 个起编号。每个宫头像行星一样，按它的黄经在表里查出各级守护星。 | 宫头是出生地点的普拉西德制宫头，用与天体相同的岁差值换到恒星黄道，从 1 起编号。在极圈内，普拉西德制没有定义，后端改给波菲利制宫头，盘上注明这一点。宫头需要出生地点：没有出生地点，或者出生地点不随文件带出时，不画宫头，图里写明原因。 / 宫头的查法与行星相同：黄经决定它的星座守护星、Nakshatra 守护星、细分守护星和再细分守护星，用的是同一张 249 段的表。图中行星标在一行的上方，宫头标在一行的下方，各在各自的黄经上。 | the tab's word (`charts.kp.cusp`), the picture says the same; 普拉西德制 and 波菲利制 are the app's words for Placidus and Porphyry; 后端 (the calculation backend) is plain |
+
+#### Western glossary, 1.2.0 (7 new terms of 80): `western-astrology-glossary`, namespaces `element` and `modality`
+
+| Term id | zh-CN term | short | body (paragraphs joined with " / ") | Concern |
+|---|---|---|---|---|
+| `element:fire` | 火（元素） | 计数表四行中的一行，由三个星座组成：白羊座、狮子座和射手座。天体统计在它所在星座那一行。 | 十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 1、5、9 个星座是火组：白羊座、狮子座和射手座。第 2、6、10 个星座是土组，第 3、7、11 个星座是风组，第 4、8、12 个星座是水组。 / 每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。 | 火（元素）, 土（元素）, 风（元素）, 水（元素）: the app's words 火 土 风 水 (`charts.wc.*`) with （元素） added to tell the entry from the planets and the 八字 elements; 组 for a set of signs is coined (the app says 分类 for the column of the table); signs are written with 座 as the Western guide does, the picture without it |
+| `element:earth` | 土（元素） | 计数表四行中的一行，由三个星座组成：金牛座、处女座和摩羯座。天体统计在它所在星座那一行。 | 十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 2、6、10 个星座是土组：金牛座、处女座和摩羯座。第 1、5、9 个星座是火组，第 3、7、11 个星座是风组，第 4、8、12 个星座是水组。 / 每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。 | same as 火 |
+| `element:air` | 风（元素） | 计数表四行中的一行，由三个星座组成：双子座、天秤座和水瓶座。天体统计在它所在星座那一行。 | 十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 3、7、11 个星座是风组：双子座、天秤座和水瓶座。第 1、5、9 个星座是火组，第 2、6、10 个星座是土组，第 4、8、12 个星座是水组。 / 每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。 | same as 火; 风 not 空气 |
+| `element:water` | 水（元素） | 计数表四行中的一行，由三个星座组成：巨蟹座、天蝎座和双鱼座。天体统计在它所在星座那一行。 | 十二个星座从白羊座起按黄道次序排列，依次序分成四组，每组三个。第 4、8、12 个星座是水组：巨蟹座、天蝎座和双鱼座。第 1、5、9 个星座是火组，第 2、6、10 个星座是土组，第 3、7、11 个星座是风组。 / 每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一行，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。 | same as 火; 水（元素） and the 水星 of the planets share a character, as in the app |
+| `modality:cardinal` | 本位（模式） | 计数表三列中的一列，由四个星座组成：白羊座、巨蟹座、天秤座和摩羯座。天体统计在它所在星座那一列。 | 十二个星座从白羊座起按黄道次序排列，依次序分成三组，每组四个。第 1、4、7、10 个星座是本位组：白羊座、巨蟹座、天秤座和摩羯座。第 2、5、8、11 个星座是固定组，第 3、6、9、12 个星座是变动组。 / 每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一列，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。 | 本位 固定 变动 are the app's words for the three modalities (`charts.wc.*`); （模式） added; 本位 is also a word of other uses |
+| `modality:fixed` | 固定（模式） | 计数表三列中的一列，由四个星座组成：金牛座、狮子座、天蝎座和水瓶座。天体统计在它所在星座那一列。 | 十二个星座从白羊座起按黄道次序排列，依次序分成三组，每组四个。第 2、5、8、11 个星座是固定组：金牛座、狮子座、天蝎座和水瓶座。第 1、4、7、10 个星座是本位组，第 3、6、9、12 个星座是变动组。 / 每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一列，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。 | same as 本位 |
+| `modality:mutable` | 变动（模式） | 计数表三列中的一列，由四个星座组成：双子座、处女座、射手座和双鱼座。天体统计在它所在星座那一列。 | 十二个星座从白羊座起按黄道次序排列，依次序分成三组，每组四个。第 3、6、9、12 个星座是变动组：双子座、处女座、射手座和双鱼座。第 1、4、7、10 个星座是本位组，第 2、5、8、11 个星座是固定组。 / 每个星座在两种分组里各属于一组，所以计数表十二个格子（一行与一列的交叉）各含恰好一个星座。每个天体只统计一次，统计在它所在星座那一列，四个角点不统计。恒星盘里的星座是恒星星座。应用只给这一组一个名称，不说这个名称代表什么。 | same as 本位 |
+
+#### Feng Shui glossary, 1.1.0 (1 new term of 19, 1 rewritten; 2 more change only their `see` list and one sentence): `feng-shui-glossary`
+
+| Term id | zh-CN term | short | body (paragraphs joined with " / ") | Concern |
+|---|---|---|---|---|
+| `fengshui:mountain` | 山（二十四山） | 罗盘上24个等宽范围之一，每个15度，从正北起顺时针按次序命名。第一座是子，居中在0度。每个宫里有三座。 | 罗盘圆周分成24个15度的范围，从正北起顺时针，按资料包的次序，从1起编号，子是第1座。子居中在0度，所以它的范围是352.5度到7.5度。刚好落在边界上的读数归入顺时针方向的后一个范围，读数取0以上、不含360。资料包写明每座山所在的宫，每个宫三座。 / 一座山就是一个名称和一个范围，没有哪个名称有单独的词条。图里的朝向和坐向各是24座山中的一座，向山图的环画出全部24座，各标序号和名称。飞星盘里的山盘是另一回事：它是九个数组成的盘，不是这些范围之一。 | 山（二十四山）: the picture says 山 and 二十四山 (`feng-shui-facing-strings.ts`); the entry writes 24山 with Arabic digits as the older entries do, the picture 二十四山: one form for both? No mountain name is listed, glossed or translated; 范围 for span |
+| `fengshui:direction` | 方位 | 罗盘方位的名称：北、东、南、西，在罗盘图和飞星盘上还有东北、东南、西南、西北。每个方位在从正北起顺时针计的固定度数上。默认南在上。 | 方位角从正北起顺时针计，正北是0度：东北45度，东90度，东南135度，南180度，西南225度，西270度，西北315度。字从不旋转，所以两种朝向下字的上下方向相同；“北在上”只移动位置。 / 在八宅方位图和飞星盘上有八个方位，各是一个45度扇区的中心，同样这八个方位也是飞星盘外围八个宫的名称。向山图的环上只写出北、东、南、西，环由24个15度的范围组成。方位是一个方向度数的名称，不是山：八个方位各含24山中的三座。 | rewritten so that it is true of the four names of the ring and of the eight points of the compass and the plate; the earlier text said eight points on the rim only; 方位 is unchanged; the picture draws the characters 北 东 南 西, the English text speaks of letters |
+
+`fengshui:facing` and `fengshui:sitting` (zh-CN) change only their `see` lists, which gain `fengshui:mountain`; the body of `fengshui:facing` loses the sentence that said there is no entry for a single mountain (now: 24座山在“山”这一条里统一说明，没有哪个名称有单独的词条。).
+
+#### Catalog strings added with the guides (generated for zh-TW by `corepack pnpm i18n:zh-tw`)
+
+| Key | zh-CN | en | Where |
+|---|---|---|---|
+| `settings.packs.guides.scope.kp` | KP（Krishnamurti Paddhati） | KP (Krishnamurti Paddhati) | the name of the guide scope in Settings, Packs (the tab's own title `charts.tab.kp`) |
+| `help.chart.group.kp` | KP（Krishnamurti Paddhati） | KP (Krishnamurti Paddhati) | heading of the symbol legend for the namespace `kp` |
+| `help.chart.group.element` | 元素 | Elements | heading of the legend for the namespace `element` (the app's `charts.wc.elements`) |
+| `help.chart.group.modality` | 模式 | Modalities | heading of the legend for the namespace `modality` (the app's `charts.wc.modalities`) |
+
+
+## MM.D Wave 3 pictures: the Chinese strings of the web writer (Ashtakavarga points, KP sub lord table, Western counts grid, Feng Shui ring of the 24 mountains, Mesoamerican cycles), as a to-do for a native reader (slice MM.D wave 3, web part, 2026-11-30)
+
+Every new string of `apps/web/src/lib/i18n/zh-CN/charts.ts` for the five pictures; zh-TW is generated from zh-CN (`corepack pnpm i18n:zh-tw`). Names and numbers only (P2); no 会; `Ashtakavarga`, `Nakshatra` and `KP` stay Latin as the tabs write them. The Chinese was written from the app's own strings (`charts.vd.*`, `charts.kp.*`, `charts.wc.*`, `charts.mm.*`, `charts.fs.*`), not from Chinese sources, and is unchecked by a native reader. The words INSIDE the pictures and in their table twins are core's own tables (`vedic-ashtakavarga-strings.ts`, `kp-sublords-strings.ts`, `western-counts-strings.ts`, `feng-shui-facing-strings.ts`, `mesoamerican-cycles-strings.ts`), listed in the core writers' own sections; the page draws exactly those. The view switch, the detail choice and the sentence of a picture that cannot be drawn reuse the wave 2 words (`charts.pic.*`), and the symbol legend headings `help.chart.group.kp|element|modality` are the guide writer's.
+
+| Key | zh-CN | en | Concern |
+|---|---|---|---|
+| `charts.export.kind.vedic-ashtakavarga` | 吠陀·Ashtakavarga 点数 | Vedic, Ashtakavarga points | Same pattern as the other Vedic kinds (吠陀·Dasha 周期). 点数 for the points, the tab's word (`charts.set.vdAshtakavargaTable` is 点数表). |
+| `charts.export.kind.western-counts` | 西方·元素与模式 | Western, elements and modalities | 元素 and 模式 are the Western tab's words for the two groups (`charts.wc.elements`, `charts.wc.modalities`). |
+| `charts.export.kind.kp-sublords` | KP·细分守护星表 | KP, sub lord table | 细分守护星 is the tab's name of the sub lord (`charts.kp.subLord`); 表 for the table of parts. |
+| `charts.export.kind.fengshui-facing` | 风水·二十四山与朝向 | Feng Shui, twenty-four mountains and the facing | 二十四山 is the pack's name for the 24 mountains; 朝向 is the tab's word (`charts.fs.facing`). |
+| `charts.export.kind.mesoamerican-cycles` | 中美洲历法·卓尔金历、哈布历与历轮 | Mesoamerican, Tzolk'in, Haab and Calendar Round | The tab's three words (卓尔金历, 哈布历, 历轮). |
+| `charts.pic.leaves.ashtakavarga` | 十二星座各自的 Ashtakavarga 点数（一张表），以及上升点所在的星座，由出生日期、时间和地点算出。不含地名。 | The number of points of one Ashtakavarga table in each of the twelve signs, with the sign of the Ascendant, worked out from the birth date, time and place. No place name. | A line of the dialog "what leaves the system". It says honestly that the place is an input (the counts are place-derived; the server's gate may withhold them, and the file then says so on its face). |
+| `charts.pic.leaves.counts` | 本命天体落在各元素与各模式中的个数，由出生日期和时间算出。不含地名。 | The number of natal bodies in each element and each modality, worked out from the birth date and time. No place name. | |
+| `charts.pic.leaves.kp` | 把恒星黄道分成十二行，按表分段，标出九曜；已记录出生地点且地点可以带出时，另有十二个宫头，每个都写出各层守护星的名称。由出生日期、时间和地点算出。不含地名。 | The sidereal zodiac as twelve rows cut into the parts of the table, with the nine planets and, when the birth place is recorded and may leave, the twelve cusps, each with the names of its lords, worked out from the birth date, time and place. No place name. | 恒星黄道 for the sidereal zodiac, 宫头 for a cusp (the tab's word). 各层守护星 for the lords of each level. |
+| `charts.pic.leaves.facing` | 二十四山、朝向的度数，以及朝向山与坐山，由为房产记录的朝向算出。不含地名。 | The twenty-four mountains, the bearing of the facing and the facing and sitting mountains, worked out from the facing recorded for the property. No place name. | 朝向山 and 坐山 follow the plate's words 朝向 and 坐向; a native reader may prefer 向山 and 坐山. |
+| `charts.pic.leaves.cycles` | 这个日期在卓尔金历 260 位中、哈布历 365 日中和历轮里的位置，由出生日期算出。不含地名。 | The position of the date among the 260 of the Tzolk'in, among the 365 of the Haab and in the Calendar Round, worked out from the birth date. No place name. | 位 for a position (第 {n} 位，共 260 位 is the birth picture's phrase). |
+| `charts.vd.layout.ashtakavarga` | Ashtakavarga 点数 | Ashtakavarga points | A fifth option of the "Layout" choice (版式). |
+| `charts.vd.av.table` | 所画的表 | Table drawn | Label of the choice among the seven grahas', the Ascendant's and the seven added tables. |
+| `charts.vd.av.off` | Ashtakavarga 点数已关闭，没有可画的内容。请在图表设置（吠陀，Ashtakavarga）中打开。 | The Ashtakavarga points are switched off, so there is nothing to draw. Switch them on in the chart settings (Vedic, Ashtakavarga). | The same pattern as `charts.vd.division.off` (分盘已关闭 ...). |
+| `charts.we.pic` | 图 | Picture | Label of the choice between the wheel and the grid on the Western tab. |
+| `charts.we.pic.wheel` | 星盘 | Wheel | The Western tab calls the wheel 星盘 elsewhere. |
+| `charts.we.pic.counts` | 元素与模式 | Elements and modalities | The tab's two group names. |
+| `charts.mm.pic.layout` | 图 | Picture | Label of the choice between the birth day and the cycles on the Mesoamerican tab. |
+| `charts.mm.pic.layout.birth` | 出生日 | Birth day | The birth picture's name (中美洲历法出生日). |
+| `charts.mm.pic.layout.cycles` | 卓尔金历、哈布历与历轮 | Tzolk'in, Haab and Calendar Round | |
+| `charts.kp.pic.off` | KP 在设置中处于关闭状态。 | KP is switched off in Settings. | The sentence of a refusal when the KP system is off; the Feng Shui and Mesoamerican ones are 风水在设置中处于关闭状态 and 中美洲历法在设置中处于关闭状态. |

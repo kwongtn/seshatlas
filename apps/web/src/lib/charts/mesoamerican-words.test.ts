@@ -11,6 +11,7 @@ import {
   fengShuiWords,
   hebrewYearWords,
   mesoamericanBirthWords,
+  mesoamericanCyclesWords,
   numerologyPinnaclesWords,
   vedicDashaWords,
   vedicNakshatraWords,
@@ -120,7 +121,22 @@ describe("the words the wave 2 pictures draw are core's own table", () => {
   });
 });
 
-describe('the components of wave 2', () => {
+describe("the words the cycles picture of wave 3 draws are core's own table", () => {
+  it('differ by language, hold every key the builder reads, and have no 会 in Chinese', () => {
+    for (const lang of ['en', 'zh-CN', 'zh-TW'] as const) {
+      const words = mesoamericanCyclesWords(lang);
+      for (const [k, v] of Object.entries(words)) expect(v, `${lang} cycles ${k}`).toBeTruthy();
+      if (lang !== 'en') expect(JSON.stringify(words)).not.toMatch(/会|會/);
+    }
+    expect(mesoamericanCyclesWords('en').positionOf260).toBe('position {n} of 260');
+    expect(mesoamericanCyclesWords('zh-CN').positionOf260).toBe('第 {n} 位，共 260 位');
+    expect(mesoamericanCyclesWords('zh-TW').calendarRound).not.toBe(
+      mesoamericanCyclesWords('zh-CN').calendarRound,
+    );
+  });
+});
+
+describe('the components of waves 2 and 3', () => {
   // The code without its comments (they say what is refused).
   const code = (file: string) =>
     readFileSync(join(import.meta.dirname, file), 'utf8')
@@ -134,6 +150,8 @@ describe('the components of wave 2', () => {
     'NumerologyPinnacles.svelte',
     'VedicDasha.svelte',
     'VedicNakshatra.svelte',
+    'MesoamericanCycles.svelte',
+    'mesoamerican-cycles-figure.ts',
   ])(
     '%s draws no picture itself, has no glossary and no (i) button, and says no word of judgement',
     (file) => {

@@ -13,41 +13,57 @@ import {
   ZODIAC_SIGNS,
 } from '@seshatlas/core';
 import {
+  buildFengShuiFacingInputScene,
   buildFengShuiMansionsScene,
   buildFengShuiPlateScene,
   buildHebrewYearInputScene,
+  buildKpSublordsInputScene,
   buildMesoamericanBirthScene,
+  buildMesoamericanCyclesInputScene,
   buildNumerologyPinnaclesScene,
+  buildVedicAshtakavargaInputScene,
   buildVedicDashaInputScene,
   buildVedicNakshatraInputScene,
   buildVedicNorthScene,
   buildVedicSouthScene,
+  buildWesternCountsInputScene,
   buildWesternScene,
   buildZiweiScene,
   type ChartStyle,
   type Density,
+  type FengShuiFacingInput,
   type FengShuiOrientation,
   type FengShuiPlateChoice,
+  fengShuiFacingWords,
   fengShuiMansionsOf,
   fengShuiPlateOf,
   fengShuiWords,
   type HebrewYearInput,
   type HebrewYearStrings,
   hebrewYearWords,
+  type KpSublordsInput,
+  kpSublordsWords,
+  type MesoamericanCyclesInput,
   mesoamericanBirthOf,
   mesoamericanBirthWords,
+  mesoamericanCyclesWords,
   numerologyPinnaclesWords,
   type Scene,
+  type VedicAshtakavargaInput,
+  type VedicAshtakavargaTable,
   type VedicDashaInput,
   type VedicDivision,
   type VedicNakshatraInput,
   type VedicSquareInput,
   type VedicStrings,
+  vedicAshtakavargaWords,
   vedicDashaWords,
   vedicDivisionBoxes,
   vedicNakshatraWords,
+  type WesternCountsInput,
   type WesternLayer,
   type WesternStrings,
+  westernCountsWords,
   type ZiweiPeriodName,
   type ZiweiStrings,
 } from '@seshatlas/core/chartviz';
@@ -488,6 +504,115 @@ export function hebrewYearScene(
     return buildHebrewYearInputScene(input, {
       language: lang,
       strings,
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+// ---- Wave 3 (MM.D): the Ashtakavarga points, the KP sub lord table, the Western counts grid, the Feng Shui facing ring and the Mesoamerican cycles ----
+// The same rule: the words are core's own tables, the input is read once by the figure (it needs it for its table twin and its marks) and
+// handed in; a scene core cannot draw (a number out of range) is null, never a half picture. A typed state is a scene too, but the figure
+// shows its one sentence as a calm note instead.
+
+/** The twelve boxes of one Ashtakavarga table (the seven added by default). */
+export function vedicAshtakavargaScene(
+  input: VedicAshtakavargaInput | null,
+  lang: ChartLang,
+  density: Density,
+  table: VedicAshtakavargaTable,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildVedicAshtakavargaInputScene(input, {
+      language: lang,
+      strings: vedicAshtakavargaWords(lang),
+      density,
+      table,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The sub lord rows of a KP payload (`kpSublordsOf`). */
+export function kpSublordsScene(
+  input: KpSublordsInput | null,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildKpSublordsInputScene(input, {
+      language: lang,
+      strings: kpSublordsWords(lang),
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The four by three grid of the natal bodies (`westernCountsOf`). */
+export function westernCountsScene(
+  input: WesternCountsInput | null,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildWesternCountsInputScene(input, {
+      language: lang,
+      strings: westernCountsWords(lang),
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The ring of the 24 mountains with the facing and the sitting mountain (`fengShuiFacingOf`). */
+export function fengShuiFacingScene(
+  input: FengShuiFacingInput | null,
+  lang: ChartLang,
+  density: Density,
+  orientation: FengShuiOrientation,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildFengShuiFacingInputScene(input, {
+      language: lang,
+      strings: fengShuiFacingWords(lang),
+      density,
+      orientation,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The Tzolk'in table, the Haab ring and the Calendar Round (`mesoamericanCyclesOf`). */
+export function mesoamericanCyclesScene(
+  input: MesoamericanCyclesInput | null,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildMesoamericanCyclesInputScene(input, {
+      language: lang,
+      strings: mesoamericanCyclesWords(lang),
       density,
       ...(style ? { style } : {}),
     });

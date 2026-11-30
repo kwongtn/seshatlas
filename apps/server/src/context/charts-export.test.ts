@@ -40,6 +40,13 @@ beforeAll(async () => {
       hebrew: { enabled: true },
     }),
   );
+  // The wave 3 pictures: the Ashtakavarga needs its block, the KP table its system.
+  await c.ok(
+    c.patch('/api/settings/charts', {
+      vedic: { enabled: true, ashtakavarga: true },
+      kp: { enabled: true },
+    }),
+  );
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -96,7 +103,7 @@ const subjects = async (over: Record<string, unknown> = {}) => {
     property: { facing_degrees: 165, period: 9 },
     ...over,
   });
-  return (kind: Kind) => (kind === 'fengshui-plate' ? house : who);
+  return (kind: Kind) => (kind === 'fengshui-plate' || kind === 'fengshui-facing' ? house : who);
 };
 type Over = Record<string, unknown>;
 const exportBody = (chart: Kind, over: Over = {}) => ({
@@ -264,6 +271,11 @@ describe('what a download is', () => {
       'numerology-pinnacles': 'numerology-pinnacles',
       'vedic-nakshatra': 'vedic-nakshatra',
       'hebrew-year': 'hebrew-year',
+      'vedic-ashtakavarga': 'vedic-ashtakavarga',
+      'western-counts': 'western-counts',
+      'kp-sublords': 'kp-sublords',
+      'fengshui-facing': 'fengshui-facing',
+      'mesoamerican-cycles': 'mesoamerican-cycles',
     };
     for (const kind of KINDS) {
       const res = await send(who(kind).id, kind);
@@ -664,6 +676,11 @@ describe('locales', () => {
       'numerology-pinnacles': 'Numerology pinnacles and challenges',
       'vedic-nakshatra': 'Vedic nakshatra ring',
       'hebrew-year': 'Hebrew year and Omer count',
+      'vedic-ashtakavarga': 'Vedic Ashtakavarga points',
+      'western-counts': 'Elements and modalities of the natal bodies',
+      'kp-sublords': 'KP sub lord table',
+      'fengshui-facing': 'Feng Shui, twenty-four mountains and the facing',
+      'mesoamerican-cycles': 'Mesoamerican calendar cycles',
     },
     'zh-CN': {
       western: '本命星盘图',
@@ -679,6 +696,11 @@ describe('locales', () => {
       'numerology-pinnacles': '数字命理：巅峰数与挑战数',
       'vedic-nakshatra': '吠陀 Nakshatra 环',
       'hebrew-year': '希伯来历年与俄梅珥计数',
+      'vedic-ashtakavarga': '吠陀 Ashtakavarga 点数',
+      'western-counts': '本命天体的元素与模式',
+      'kp-sublords': 'KP 细分守护星表',
+      'fengshui-facing': '风水二十四山与坐向',
+      'mesoamerican-cycles': '中美洲历法周期',
     },
     'zh-TW': {
       western: '本命星盤圖',
@@ -694,6 +716,11 @@ describe('locales', () => {
       'numerology-pinnacles': '數字命理：巔峰數與挑戰數',
       'vedic-nakshatra': '吠陀 Nakshatra 環',
       'hebrew-year': '希伯來曆年與俄梅珥計數',
+      'vedic-ashtakavarga': '吠陀 Ashtakavarga 點數',
+      'western-counts': '本命天體的元素與模式',
+      'kp-sublords': 'KP 細分守護星表',
+      'fengshui-facing': '風水二十四山與坐向',
+      'mesoamerican-cycles': '中美洲曆法周期',
     },
   };
   it('each locale makes a valid file in its own words, and the record says which', async () => {
@@ -1051,8 +1078,9 @@ describe('the export-privacy matrix', () => {
                   expect(records(), where).toHaveLength(r0);
                   continue;
                 }
-                // The North Indian chart is drawn from the Ascendant: without the place it is refused, never drawn (MM.5f).
-                if (kind === 'vedic-north' && !placeMayLeave) {
+                // The North Indian chart is drawn from the Ascendant, and every count of the Ashtakavarga from it: without the place they
+                // are refused, never drawn (MM.5f, MM.D wave 3).
+                if ((kind === 'vedic-north' || kind === 'vedic-ashtakavarga') && !placeMayLeave) {
                   await problem(res, 422, 'VALIDATION_FAILED', 'CHART_NEEDS_PLACE');
                   expect(records(), where).toHaveLength(r0);
                   continue;

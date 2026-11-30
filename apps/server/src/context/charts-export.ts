@@ -23,6 +23,7 @@ import {
   type FengShuiPayload,
   getProvider,
   type HebrewPayload,
+  type KpPayload,
   type MesoamericanPayload,
   type NumerologyPayload,
   newId,
@@ -35,11 +36,14 @@ import {
 import {
   type BuiltinRow,
   DiagramError,
+  fengShuiFacingOf,
   hebrewYearOf,
   isPackKind,
   type Kind,
+  kpSublordsOf,
   MAX_BYTES,
   MAX_NODES,
+  mesoamericanCyclesOf,
   type PackKindResolver,
   type PackKindRow,
   type Palette,
@@ -73,6 +77,7 @@ import { reqNow } from '../time.js';
 import { chosenStyle } from './chart-style.js';
 import { type CHART_IDS, type ChartEntry, chartsAsOf, noonOf, onIds, todayOf } from './charts.js';
 import {
+  ashtakavargaNeedsPlace,
   buildExportScene,
   type ExportDiagram,
   type ExportParts,
@@ -144,6 +149,7 @@ const SYSTEM_NAME = {
   'feng-shui': 'Feng Shui chart',
   numerology: 'Numerology chart',
   hebrew: 'Hebrew chart',
+  kp: 'KP chart',
 } as const;
 
 /** A refusal with a finding the dialog can act on. Nothing the client sent is echoed. */
@@ -357,6 +363,14 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
           'The North Indian chart is drawn from the Ascendant, which needs the birth place: add it, or the place may not leave under this redaction setting',
           '/body/chart',
         );
+      // The Ashtakavarga is wholly drawn from the Ascendant's counts: the same answer, with its own fixed sentence.
+      if (body.chart === 'vedic-ashtakavarga' && parts.vedic && ashtakavargaNeedsPlace(parts.vedic))
+        throw refuse(
+          'VALIDATION_FAILED',
+          'CHART_NEEDS_PLACE',
+          'The Ashtakavarga points are counted from the Ascendant, which needs the birth place: add it, or the place may not leave under this redaction setting',
+          '/body/chart',
+        );
       throw refuse(
         'VALIDATION_FAILED',
         'CHART_NOT_COMPUTABLE',
@@ -464,31 +478,34 @@ function partsOf(entries: ChartEntry[], kind: ChartExportChart, diagram?: unknow
     ...(kind === 'bazi-pillars' || kind === 'bazi-sky'
       ? { bazi: payload<BaziPayload>('bazi') }
       : {}),
-    ...(kind === 'western' || kind === 'bazi-sky'
+    ...(kind === 'western' || kind === 'western-counts' || kind === 'bazi-sky'
       ? { western: payload<WesternPayload>('western-astrology') }
       : {}),
     ...(kind === 'vedic-north' ||
     kind === 'vedic-south' ||
     kind === 'vedic-dasha' ||
-    kind === 'vedic-nakshatra'
+    kind === 'vedic-nakshatra' ||
+    kind === 'vedic-ashtakavarga'
       ? { vedic: payload<VedicPayload>('vedic') }
       : {}),
+    ...(kind === 'kp-sublords' ? { kp: payload<KpPayload>('kp') } : {}),
     ...(kind === 'numerology-pinnacles'
       ? { numerology: payload<NumerologyPayload>('numerology') }
       : {}),
     ...(kind === 'hebrew-year' ? { hebrew: payload<HebrewPayload>('hebrew') } : {}),
-    ...(kind === 'mesoamerican-birth'
+    ...(kind === 'mesoamerican-birth' || kind === 'mesoamerican-cycles'
       ? { mesoamerican: payload<MesoamericanPayload>('mesoamerican') }
       : {}),
-    ...(kind === 'fengshui-mansions' || kind === 'fengshui-plate'
+    ...(kind === 'fengshui-mansions' || kind === 'fengshui-plate' || kind === 'fengshui-facing'
       ? { fengShui: payload<FengShuiPayload>('feng-shui') }
       : {}),
   };
 }
 
 /**
- * A snapshot stored before rounds R-5a2 (the 27 nakshatra names of the Vedic labels) or R-3b3 (the months and the sefirot of the Hebrew
- * labels) still has the provider's version and the hash of its input, so it is "current" and would be kept; the picture of the ring or
+ * A snapshot stored before rounds R-5a2 (the 27 nakshatra names of the Vedic labels), R-3b3 (the months and the sefirot of the Hebrew
+ * labels), R-5c2 (the KP table and its names), R-7.2 (the 24 mountain names of Feng Shui) or R-3a5 (the day signs and the Haab months of
+ * the Mesoamerican labels) still has the provider's version and the hash of its input, so it is "current" and would be kept; the picture of the ring or
  * the year needs those names, and never draws a part without one. It is not kept for that picture: the chart is computed again for the
  * file (nothing is stored). The provider versions were not raised by those rounds, so version and hash cannot tell.
  */
@@ -499,6 +516,16 @@ function staleForPicture(kind: ChartExportChart, snapshot: ContextSnapshot): boo
     const year = hebrewYearOf(snapshot.payload as HebrewPayload);
     return year?.kind === 'state' && year.reason === 'not_stored';
   }
+  if (kind === 'kp-sublords' && snapshot.provider_id === 'kp') {
+    const kp = kpSublordsOf(snapshot.payload as KpPayload);
+    return kp?.status === 'table_missing' || kp?.status === 'names_missing';
+  }
+  if (kind === 'fengshui-facing' && snapshot.provider_id === 'feng-shui') {
+    const ring = fengShuiFacingOf(snapshot.payload as FengShuiPayload);
+    return ring?.kind === 'state' && ring.reason === 'not_stored';
+  }
+  if (kind === 'mesoamerican-cycles' && snapshot.provider_id === 'mesoamerican')
+    return mesoamericanCyclesOf(snapshot.payload as MesoamericanPayload)?.kind === 'state';
   return false;
 }
 

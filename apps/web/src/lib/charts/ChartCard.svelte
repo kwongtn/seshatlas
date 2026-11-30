@@ -120,7 +120,7 @@
     'feng-shui': 'cycles',
     numerology: 'cycles',
     gematria: null,
-    kp: null,
+    kp: 'vedic',
   };
   const family = $derived(shown ? STYLE_FAMILY[shown] : null);
   const style = $derived(family ? chartStyle(family, lang()) : undefined);

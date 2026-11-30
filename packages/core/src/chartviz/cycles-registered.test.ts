@@ -42,7 +42,8 @@ const root = join(import.meta.dirname, '../../../..');
 
 describe('the three registry rows', () => {
   it('follow the six old kinds, in this order, and are in the family cycles with the options, files and print words of the brief', () => {
-    expect(BUILTIN_KINDS.slice(6)).toEqual([...NEW, ...WAVE_2]);
+    // The first thirteen: the wave 3 kinds follow them (their rows are tested in `kinds-wave3.test.ts`).
+    expect(BUILTIN_KINDS.slice(6, 13)).toEqual([...NEW, ...WAVE_2]);
     expect(
       NEW.map((id) => {
         const r = kindRow(id);
@@ -100,12 +101,18 @@ describe('the three registry rows', () => {
       ...NEW,
       'numerology-pinnacles',
       'hebrew-year',
+      // wave 3 (`kinds-wave3.test.ts`)
+      'fengshui-facing',
+      'mesoamerican-cycles',
     ]);
     expect(KIND_ROWS.filter((r) => r.family === 'vedic').map((r) => r.id)).toEqual([
       'vedic-north',
       'vedic-south',
       'vedic-dasha',
       'vedic-nakshatra',
+      // wave 3 (`kinds-wave3.test.ts`)
+      'vedic-ashtakavarga',
+      'kp-sublords',
     ]);
   });
 });
@@ -213,7 +220,7 @@ describe('the export strings', () => {
 
 describe('the term registry', () => {
   it('holds 19, 5 and 13 ids for the three kinds, all of them the lists the builders export', () => {
-    expect(CHART_TERM_KINDS.slice(6)).toEqual([...NEW, ...WAVE_2]);
+    expect(CHART_TERM_KINDS.slice(6, 13)).toEqual([...NEW, ...WAVE_2]);
     expect(CHART_TERMS['mesoamerican-birth'].map((t) => t.id)).toEqual(
       MESOAMERICAN_BIRTH_TERMS.map((n) => `meso:${n}`),
     );

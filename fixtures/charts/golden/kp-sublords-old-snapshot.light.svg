@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 120" role="img" aria-labelledby="sa110921c-title sa110921c-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="sa110921c-title">KP sub lord table</title>
+<desc id="sa110921c-desc">This chart was stored without the table of the parts of the zodiac, so the rows are not drawn.</desc>
+<g id="background">
+<rect x="0" y="0" width="688" height="120" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+<rect x="20" y="20" width="648" height="80" fill="#fbf7f0" stroke="#ddd2c0" stroke-width="1"/>
+<text x="40" y="52" text-anchor="start" font-size="13" fill="#2a2420">This chart was stored without the table of the parts of the zodiac, so the</text>
+<text x="40" y="72" text-anchor="start" font-size="13" fill="#2a2420">rows are not drawn.</text>
+</g>
+</svg>

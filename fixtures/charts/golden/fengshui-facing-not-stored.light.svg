@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 168" role="img" aria-labelledby="s15ff95ac-title s15ff95ac-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s15ff95ac-title">Feng Shui, twenty-four mountains and the facing</title>
+<desc id="s15ff95ac-desc">Not drawn: this chart was stored without the names of the mountains; compute it again.</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="168" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="32" y="36" width="576" height="96" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+</g>
+<g id="signs">
+<text x="320" y="79" text-anchor="middle" font-size="14" fill="#5b5147">Not drawn: this chart was stored without the names of the</text>
+<text x="320" y="99" text-anchor="middle" font-size="14" fill="#5b5147">mountains; compute it again</text>
+</g>
+</svg>

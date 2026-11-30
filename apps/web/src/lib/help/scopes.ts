@@ -18,6 +18,7 @@ const NAMED = [
   'vedic',
   'numerology',
   'hebrew',
+  'kp',
 ];
 
 export function scopeName(scope: string): string {

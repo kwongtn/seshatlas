@@ -7,6 +7,7 @@ import {
   type PackKindId,
   VEDIC_DIVISIONS,
 } from '../../chartviz/kinds.js';
+import { VEDIC_ASHTAKAVARGA_TABLES } from '../../chartviz/vedic-ashtakavarga-strings.js';
 import { ZIWEI_PERIODS } from '../../chartviz/ziwei.js';
 import { checkOffset, IanaTz, JsonObject, ruleIssue, Timestamp } from '../../domain/common.js';
 import { ExportRecord } from '../../domain/export.js';
@@ -372,6 +373,8 @@ export const ChartExportOptions = z.strictObject({
   plate: z.enum(['natal', 'annual', 'monthly']).optional(),
   /** Vedic squares: the division drawn (`d1`, the birth chart, by default; the others need the `vargas` block, MM.D V-3). */
   division: z.enum(VEDIC_DIVISIONS).optional(),
+  /** Vedic Ashtakavarga: the table drawn, a graha's, the Ascendant's or the seven added (`sav`, the default; MM.D wave 3). */
+  table: z.enum(VEDIC_ASHTAKAVARGA_TABLES).optional(),
   /**
    * A diagram pack's own options (CP phase 3): the pack's declared option names and the words chosen, at most 4. Core shapes the request;
    * the server checks the names and values against the pack, which refuses what it does not declare. Only a pack kind accepts it.

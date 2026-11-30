@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 660" role="img" aria-labelledby="s22d2c1b7-title s22d2c1b7-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s22d2c1b7-title">Feng Shui, twenty-four mountains and the facing</title>
+<desc id="s22d2c1b7-desc">Feng Shui facing: a ring of the twenty-four mountains from North, each with its number and name, a line at the bearing of the facing, and the facing mountain and the sitting mountain marked. South at the top. Facing: Bing (丙), Bearing 165.0°. Sitting: Ren (壬). Mountains from North: Zi (子), Gui (癸), Chou (丑), Gen (艮), Yin (寅), Jia (甲), Mao (卯), Yi (乙), Chen (辰), Xun (巽), Si (巳), Bing (丙), Wu (午), Ding (丁), Wei (未), Kun (坤), Shen (申), Geng (庚), Yǒu (酉), Xin (辛), Xu (戌), Qian (乾), Hai (亥), Ren (壬).</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="660" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+<text x="320" y="613.6" text-anchor="middle" font-size="12" fill="#5b5147">South at the top</text>
+<text x="320" y="629.6" text-anchor="middle" font-size="12" fill="#5b5147">Facing palace: S</text>
+<text x="320" y="645.6" text-anchor="middle" font-size="12" fill="#5b5147">Sitting palace: N</text>
+</g>
+<g id="grid">
+<path d="M346.89 524.24 A206 206 0 0 1 293.11 524.24 L303.81 442.94 A124 124 0 0 0 336.19 442.94 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M293.11 524.24 A206 206 0 0 1 241.17 510.32 L272.55 434.56 A124 124 0 0 0 303.81 442.94 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M241.17 510.32 A206 206 0 0 1 194.6 483.43 L244.51 418.38 A124 124 0 0 0 272.55 434.56 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M194.6 483.43 A206 206 0 0 1 156.57 445.4 L221.62 395.49 A124 124 0 0 0 244.51 418.38 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M156.57 445.4 A206 206 0 0 1 129.68 398.83 L205.44 367.45 A124 124 0 0 0 221.62 395.49 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M129.68 398.83 A206 206 0 0 1 115.76 346.89 L197.06 336.19 A124 124 0 0 0 205.44 367.45 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M115.76 346.89 A206 206 0 0 1 115.76 293.11 L197.06 303.81 A124 124 0 0 0 197.06 336.19 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M115.76 293.11 A206 206 0 0 1 129.68 241.17 L205.44 272.55 A124 124 0 0 0 197.06 303.81 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M129.68 241.17 A206 206 0 0 1 156.57 194.6 L221.62 244.51 A124 124 0 0 0 205.44 272.55 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M156.57 194.6 A206 206 0 0 1 194.6 156.57 L244.51 221.62 A124 124 0 0 0 221.62 244.51 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M194.6 156.57 A206 206 0 0 1 241.17 129.68 L272.55 205.44 A124 124 0 0 0 244.51 221.62 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M241.17 129.68 A206 206 0 0 1 293.11 115.76 L303.81 197.06 A124 124 0 0 0 272.55 205.44 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M293.11 115.76 A206 206 0 0 1 346.89 115.76 L336.19 197.06 A124 124 0 0 0 303.81 197.06 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M346.89 115.76 A206 206 0 0 1 398.83 129.68 L367.45 205.44 A124 124 0 0 0 336.19 197.06 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M398.83 129.68 A206 206 0 0 1 445.4 156.57 L395.49 221.62 A124 124 0 0 0 367.45 205.44 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M445.4 156.57 A206 206 0 0 1 483.43 194.6 L418.38 244.51 A124 124 0 0 0 395.49 221.62 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M483.43 194.6 A206 206 0 0 1 510.32 241.17 L434.56 272.55 A124 124 0 0 0 418.38 244.51 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M510.32 241.17 A206 206 0 0 1 524.24 293.11 L442.94 303.81 A124 124 0 0 0 434.56 272.55 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M524.24 293.11 A206 206 0 0 1 524.24 346.89 L442.94 336.19 A124 124 0 0 0 442.94 303.81 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M524.24 346.89 A206 206 0 0 1 510.32 398.83 L434.56 367.45 A124 124 0 0 0 442.94 336.19 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M510.32 398.83 A206 206 0 0 1 483.43 445.4 L418.38 395.49 A124 124 0 0 0 434.56 367.45 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M483.43 445.4 A206 206 0 0 1 445.4 483.43 L395.49 418.38 A124 124 0 0 0 418.38 395.49 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M445.4 483.43 A206 206 0 0 1 398.83 510.32 L367.45 434.56 A124 124 0 0 0 395.49 418.38 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M398.83 510.32 A206 206 0 0 1 346.89 524.24 L336.19 442.94 A124 124 0 0 0 367.45 434.56 Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="320" cy="320" r="124" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+</g>
+<g id="degrees">
+<path d="M241.17 129.68 A206 206 0 0 1 293.11 115.76 L303.81 197.06 A124 124 0 0 0 272.55 205.44 Z" fill="none" stroke="#2a2420" stroke-width="4" stroke-linejoin="round"/>
+<line x1="287.91" y1="200.23" x2="266.17" y2="119.09" fill="none" stroke="#2a2420" stroke-width="3" stroke-linecap="round"/>
+<path d="M263.06 107.5 L260.92 120.57 L271.44 117.75 Z" fill="#2a2420" stroke="#2a2420" stroke-width="1" stroke-linejoin="round"/>
+<text x="258.4" y="71.99" text-anchor="end" font-size="11" font-weight="bold" fill="#2a2420">Facing</text>
+<path d="M398.83 510.32 A206 206 0 0 1 346.89 524.24 L336.19 442.94 A124 124 0 0 0 367.45 434.56 Z" fill="none" stroke="#2a2420" stroke-width="3" stroke-dasharray="7 4" stroke-linejoin="round"/>
+<text x="381.6" y="576.59" text-anchor="start" font-size="11" font-weight="bold" fill="#2a2420">Sitting</text>
+</g>
+<g id="signs">
+<text x="320" y="488.48" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="320" y="571" text-anchor="middle" font-size="13" fill="#2a2420">Zi (子)</text>
+<text x="277.29" y="482.86" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">2</text>
+<text x="258.4" y="562.59" text-anchor="end" font-size="13" fill="#2a2420">Gui (癸)</text>
+<text x="237.5" y="466.37" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">3</text>
+<text x="201" y="537.94" text-anchor="end" font-size="13" fill="#2a2420">Chou (丑)</text>
+<text x="203.33" y="440.15" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">4</text>
+<text x="151.71" y="498.74" text-anchor="end" font-size="13" fill="#2a2420">Gen (艮)</text>
+<text x="177.11" y="405.98" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">5</text>
+<text x="113.89" y="447.65" text-anchor="end" font-size="13" fill="#2a2420">Yin (寅)</text>
+<text x="160.62" y="366.19" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">6</text>
+<text x="90.11" y="388.14" text-anchor="end" font-size="13" fill="#2a2420">Jia (甲)</text>
+<text x="155" y="323.48" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">7</text>
+<text x="82" y="324.29" text-anchor="end" font-size="13" fill="#2a2420">Mao (卯)</text>
+<text x="160.62" y="280.77" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">8</text>
+<text x="90.11" y="260.44" text-anchor="end" font-size="13" fill="#2a2420">Yi (乙)</text>
+<text x="177.11" y="240.98" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">9</text>
+<text x="113.89" y="200.94" text-anchor="end" font-size="13" fill="#2a2420">Chen (辰)</text>
+<text x="203.33" y="206.81" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">10</text>
+<text x="151.71" y="149.84" text-anchor="end" font-size="13" fill="#2a2420">Xun (巽)</text>
+<text x="237.5" y="180.59" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">11</text>
+<text x="201" y="110.64" text-anchor="end" font-size="13" fill="#2a2420">Si (巳)</text>
+<text x="277.29" y="164.1" text-anchor="middle" font-size="12" font-weight="bold" fill="#2a2420" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">12</text>
+<text x="258.4" y="85.99" text-anchor="end" font-size="13" font-weight="bold" fill="#2a2420">Bing (丙)</text>
+<text x="320" y="158.48" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">13</text>
+<text x="320" y="77.58" text-anchor="middle" font-size="13" fill="#2a2420">Wu (午)</text>
+<text x="362.71" y="164.1" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">14</text>
+<text x="381.6" y="85.99" text-anchor="start" font-size="13" fill="#2a2420">Ding (丁)</text>
+<text x="402.5" y="180.59" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">15</text>
+<text x="439" y="110.64" text-anchor="start" font-size="13" fill="#2a2420">Wei (未)</text>
+<text x="436.67" y="206.81" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">16</text>
+<text x="488.29" y="149.84" text-anchor="start" font-size="13" fill="#2a2420">Kun (坤)</text>
+<text x="462.89" y="240.98" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">17</text>
+<text x="526.11" y="200.94" text-anchor="start" font-size="13" fill="#2a2420">Shen (申)</text>
+<text x="479.38" y="280.77" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">18</text>
+<text x="549.89" y="260.44" text-anchor="start" font-size="13" fill="#2a2420">Geng (庚)</text>
+<text x="485" y="323.48" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">19</text>
+<text x="558" y="324.29" text-anchor="start" font-size="13" fill="#2a2420">Yǒu (酉)</text>
+<text x="479.38" y="366.19" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">20</text>
+<text x="549.89" y="388.14" text-anchor="start" font-size="13" fill="#2a2420">Xin (辛)</text>
+<text x="462.89" y="405.98" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">21</text>
+<text x="526.11" y="447.65" text-anchor="start" font-size="13" fill="#2a2420">Xu (戌)</text>
+<text x="436.67" y="440.15" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">22</text>
+<text x="488.29" y="498.74" text-anchor="start" font-size="13" fill="#2a2420">Qian (乾)</text>
+<text x="402.5" y="466.37" text-anchor="middle" font-size="12" fill="#5b5147" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">23</text>
+<text x="439" y="537.94" text-anchor="start" font-size="13" fill="#2a2420">Hai (亥)</text>
+<text x="362.71" y="482.86" text-anchor="middle" font-size="12" font-weight="bold" fill="#2a2420" stroke="#fbf7f0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">24</text>
+<text x="381.6" y="562.59" text-anchor="start" font-size="13" font-weight="bold" fill="#2a2420">Ren (壬)</text>
+<text x="320" y="432.35" text-anchor="middle" font-size="15" font-weight="bold" fill="#2a2420">N</text>
+<text x="212" y="324.35" text-anchor="middle" font-size="15" font-weight="bold" fill="#2a2420">E</text>
+<text x="320" y="216.35" text-anchor="middle" font-size="15" font-weight="bold" fill="#2a2420">S</text>
+<text x="428" y="324.35" text-anchor="middle" font-size="15" font-weight="bold" fill="#2a2420">W</text>
+</g>
+<g id="centre">
+<text x="320" y="271.48" text-anchor="middle" font-size="12" fill="#5b5147">Facing</text>
+<text x="320" y="313.28" text-anchor="middle" font-size="32" font-weight="bold" fill="#2a2420">165.0°</text>
+<text x="320" y="338.35" text-anchor="middle" font-size="15" fill="#2a2420">Bing (丙)</text>
+<text x="320" y="367.19" text-anchor="middle" font-size="11" fill="#5b5147">Sitting</text>
+<text x="320" y="386.06" text-anchor="middle" font-size="14" fill="#2a2420">Ren (壬)</text>
+</g>
+</svg>

@@ -34,7 +34,7 @@
     validPlate,
   } from './print.js';
   import { markPrintView } from './print-view.js';
-  import { validDivision } from './vedic-figure.js';
+  import { validAshtakavargaTable, validDivision } from './vedic-figure.js';
 
   let {
     id,
@@ -42,6 +42,7 @@
     asOf,
     layout = null,
     division = null,
+    table = null,
     orientation = null,
     plate = null,
     density = null,
@@ -53,6 +54,8 @@
     layout?: string | null;
     /** The division of the Vedic squares (`d9`); a word that is not one is the birth chart. */
     division?: string | null;
+    /** The table of the Vedic Ashtakavarga picture (`sun` ... `sav`); a word that is not one is the seven added. */
+    table?: string | null;
     orientation?: string | null;
     plate?: string | null;
     /** A diagram pack's picture (`kind=pack:<id>/<name>`): the detail and the option words (`opt=name:word`) of the address. */
@@ -202,6 +205,7 @@
         print
         layout={validLayout(layout)}
         division={validDivision(division)}
+        table={validAshtakavargaTable(table)}
         orientation={validOrientation(orientation)}
         plate={validPlate(plate)}
       />

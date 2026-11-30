@@ -4,6 +4,11 @@
 import { toTraditional } from '../i18n/hant.js';
 import { BAZI_STRINGS_EN, type BaziStrings } from './bazi.js';
 import {
+  FENG_SHUI_FACING_STRINGS_EN,
+  FENG_SHUI_FACING_STRINGS_ZH_CN,
+  type FengShuiFacingStrings,
+} from './feng-shui-facing-strings.js';
+import {
   FENG_SHUI_HEADER_EN,
   FENG_SHUI_HEADER_ZH_CN,
   FENG_SHUI_STRINGS_EN,
@@ -17,6 +22,13 @@ import {
 } from './hebrew-year-strings.js';
 import type { BuiltinKind } from './kinds.js';
 import {
+  KP_SUBLORDS_HEADER_EN,
+  KP_SUBLORDS_HEADER_ZH_CN,
+  KP_SUBLORDS_STRINGS_EN,
+  KP_SUBLORDS_STRINGS_ZH_CN,
+  type KpSublordsStrings,
+} from './kp-sublords-strings.js';
+import {
   MESOAMERICAN_BIRTH_STRINGS_EN,
   MESOAMERICAN_BIRTH_STRINGS_ZH_CN,
   MESOAMERICAN_HEADER_EN,
@@ -25,11 +37,23 @@ import {
   type MesoamericanBirthStrings,
 } from './mesoamerican-birth-strings.js';
 import {
+  MESOAMERICAN_CYCLES_STRINGS_EN,
+  MESOAMERICAN_CYCLES_STRINGS_ZH_CN,
+  type MesoamericanCyclesStrings,
+} from './mesoamerican-cycles-strings.js';
+import {
   NUMEROLOGY_PINNACLES_STRINGS_EN,
   NUMEROLOGY_PINNACLES_STRINGS_ZH_CN,
   type NumerologyPinnaclesStrings,
 } from './numerology-pinnacles-strings.js';
 import type { Density } from './scene.js';
+import {
+  VEDIC_ASHTAKAVARGA_HEADER_EN,
+  VEDIC_ASHTAKAVARGA_HEADER_ZH_CN,
+  VEDIC_ASHTAKAVARGA_STRINGS_EN,
+  VEDIC_ASHTAKAVARGA_STRINGS_ZH_CN,
+  type VedicAshtakavargaStrings,
+} from './vedic-ashtakavarga-strings.js';
 import {
   VEDIC_DASHA_HEADER_EN,
   VEDIC_DASHA_HEADER_ZH_CN,
@@ -52,6 +76,13 @@ import {
   type VedicStrings,
 } from './vedic-square-strings.js';
 import { WESTERN_STRINGS_EN, type WesternStrings } from './western.js';
+import {
+  WESTERN_COUNTS_HEADER_EN,
+  WESTERN_COUNTS_HEADER_ZH_CN,
+  WESTERN_COUNTS_STRINGS_EN,
+  WESTERN_COUNTS_STRINGS_ZH_CN,
+  type WesternCountsStrings,
+} from './western-counts-strings.js';
 import type { WesternLayer } from './western-layers.js';
 import { ZIWEI_STRINGS_EN, type ZiweiStrings } from './ziwei.js';
 
@@ -95,6 +126,8 @@ export type ExportHeaderStrings = {
   approxDasha: string;
   /** The same for the Vedic nakshatra picture: the nakshatra and pada of the Moon. Picked by kind. */
   approxNakshatra: string;
+  /** The KP sub lord picture: the longitudes, the lords and the cusps (a sub part is a few minutes of arc wide). Picked by kind. */
+  approxKp: string;
   /** The Hebrew year picture: said only when the date turns at sunset (the payload's `options.day_begins` is `sunset`); under the midnight rule the time of birth changes nothing it draws. */
   approxHebrew: string;
   /** The line under the header of the Mesoamerican picture that says which count its second panel uses (the label of the Dreamspell panel). */
@@ -128,6 +161,16 @@ export type ExportStrings = {
   vedicNakshatra: VedicNakshatraStrings;
   /** The Hebrew year ring and Omer grid (MM.D wave 2). */
   hebrewYear: HebrewYearStrings;
+  /** The Vedic Ashtakavarga points (MM.D wave 3). */
+  vedicAshtakavarga: VedicAshtakavargaStrings;
+  /** The Western element and modality counts (MM.D wave 3). */
+  westernCounts: WesternCountsStrings;
+  /** The KP sub lords (MM.D wave 3). */
+  kpSublords: KpSublordsStrings;
+  /** The Feng Shui facing ring of the 24 mountains (MM.D wave 3). */
+  fengShuiFacing: FengShuiFacingStrings;
+  /** The Mesoamerican cycles: the Tzolk'in table, the Haab ring and the Calendar Round (MM.D wave 3). */
+  mesoamericanCycles: MesoamericanCyclesStrings;
   header: ExportHeaderStrings;
 };
 
@@ -144,6 +187,11 @@ const HEADER_EN: ExportHeaderStrings = {
     'numerology-pinnacles': NUMEROLOGY_PINNACLES_STRINGS_EN.title,
     ...VEDIC_NAKSHATRA_HEADER_EN.kinds,
     'hebrew-year': HEBREW_YEAR_STRINGS_EN.title,
+    ...VEDIC_ASHTAKAVARGA_HEADER_EN.kinds,
+    ...WESTERN_COUNTS_HEADER_EN.kinds,
+    ...KP_SUBLORDS_HEADER_EN.kinds,
+    'fengshui-facing': FENG_SHUI_FACING_STRINGS_EN.title,
+    'mesoamerican-cycles': MESOAMERICAN_CYCLES_STRINGS_EN.title,
   },
   asOf: 'As of {date}',
   labelled: '{kind}: {label}',
@@ -179,6 +227,7 @@ const HEADER_EN: ExportHeaderStrings = {
   approxDasha: VEDIC_DASHA_HEADER_EN.approxDasha,
   approxNakshatra: VEDIC_NAKSHATRA_HEADER_EN.approxNakshatra,
   approxHebrew: 'Birth time approximate: a date that turns at sunset may be wrong.',
+  approxKp: KP_SUBLORDS_HEADER_EN.approxKp,
   dreamspell: MESOAMERICAN_HEADER_EN.dreamspell,
   orientation: FENG_SHUI_HEADER_EN.orientation,
   orientations: FENG_SHUI_HEADER_EN.orientations,
@@ -201,6 +250,11 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
     'numerology-pinnacles': NUMEROLOGY_PINNACLES_STRINGS_ZH_CN.title,
     ...VEDIC_NAKSHATRA_HEADER_ZH_CN.kinds,
     'hebrew-year': HEBREW_YEAR_STRINGS_ZH_CN.title,
+    ...VEDIC_ASHTAKAVARGA_HEADER_ZH_CN.kinds,
+    ...WESTERN_COUNTS_HEADER_ZH_CN.kinds,
+    ...KP_SUBLORDS_HEADER_ZH_CN.kinds,
+    'fengshui-facing': FENG_SHUI_FACING_STRINGS_ZH_CN.title,
+    'mesoamerican-cycles': MESOAMERICAN_CYCLES_STRINGS_ZH_CN.title,
   },
   asOf: '推算日期 {date}',
   labelled: '{kind}：{label}',
@@ -236,6 +290,7 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
   approxDasha: VEDIC_DASHA_HEADER_ZH_CN.approxDasha,
   approxNakshatra: VEDIC_NAKSHATRA_HEADER_ZH_CN.approxNakshatra,
   approxHebrew: '出生时间是大约值：以日落起算的日期可能不准。',
+  approxKp: KP_SUBLORDS_HEADER_ZH_CN.approxKp,
   dreamspell: MESOAMERICAN_HEADER_ZH_CN.dreamspell,
   orientation: FENG_SHUI_HEADER_ZH_CN.orientation,
   orientations: FENG_SHUI_HEADER_ZH_CN.orientations,
@@ -417,6 +472,11 @@ const EN: ExportStrings = {
   numerologyPinnacles: NUMEROLOGY_PINNACLES_STRINGS_EN,
   vedicNakshatra: VEDIC_NAKSHATRA_STRINGS_EN,
   hebrewYear: HEBREW_YEAR_STRINGS_EN,
+  vedicAshtakavarga: VEDIC_ASHTAKAVARGA_STRINGS_EN,
+  westernCounts: WESTERN_COUNTS_STRINGS_EN,
+  kpSublords: KP_SUBLORDS_STRINGS_EN,
+  fengShuiFacing: FENG_SHUI_FACING_STRINGS_EN,
+  mesoamericanCycles: MESOAMERICAN_CYCLES_STRINGS_EN,
   header: HEADER_EN,
 };
 const ZH_CN: ExportStrings = {
@@ -430,6 +490,11 @@ const ZH_CN: ExportStrings = {
   numerologyPinnacles: NUMEROLOGY_PINNACLES_STRINGS_ZH_CN,
   vedicNakshatra: VEDIC_NAKSHATRA_STRINGS_ZH_CN,
   hebrewYear: HEBREW_YEAR_STRINGS_ZH_CN,
+  vedicAshtakavarga: VEDIC_ASHTAKAVARGA_STRINGS_ZH_CN,
+  westernCounts: WESTERN_COUNTS_STRINGS_ZH_CN,
+  kpSublords: KP_SUBLORDS_STRINGS_ZH_CN,
+  fengShuiFacing: FENG_SHUI_FACING_STRINGS_ZH_CN,
+  mesoamericanCycles: MESOAMERICAN_CYCLES_STRINGS_ZH_CN,
   header: HEADER_ZH_CN,
 };
 // shortcut: Traditional Chinese is the Simplified table put through the display converter (ADR-0044), not hand-set;

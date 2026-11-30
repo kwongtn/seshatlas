@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 572 476" role="img" aria-labelledby="s524a0000-title s524a0000-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s524a0000-title">Elements and modalities of the natal bodies</title>
+<desc id="s524a0000-desc">Elements and modalities of the natal bodies: four elements in rows, three modalities in columns, with the number of bodies in each cell. Fire, Cardinal: 1; Fire, Fixed: 1; Fire, Mutable: 0; Earth, Cardinal: 3; Earth, Fixed: 0; Earth, Mutable: 0; Air, Cardinal: 0; Air, Fixed: 3; Air, Mutable: 0; Water, Cardinal: 1; Water, Fixed: 2; Water, Mutable: 2.</desc>
+<g id="background">
+<rect x="0" y="0" width="572" height="476" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="132" y="56" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="56" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="56" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="156" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="156" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="156" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="256" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="256" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="256" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="356" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="356" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="356" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="56" width="420" height="400" fill="none" stroke="#837462" stroke-width="2.5"/>
+</g>
+<g id="terms">
+<text x="202" y="42.64" text-anchor="middle" font-size="16" font-weight="bold" fill="#2a2420">Cardinal</text>
+<text x="342" y="42.64" text-anchor="middle" font-size="16" font-weight="bold" fill="#2a2420">Fixed</text>
+<text x="482" y="42.64" text-anchor="middle" font-size="16" font-weight="bold" fill="#2a2420">Mutable</text>
+<text x="120" y="110.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Fire</text>
+<path d="M144.33 73.33C144.33 70 146.33 68.33 148 68.33C149.33 68.33 150 69.67 150 71.33V80M155.67 73.33C155.67 70 153.67 68.33 152 68.33C150.67 68.33 150 69.67 150 71.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M289 76.33A2 2 0 1 0 285 76.33A2 2 0 1 0 289 76.33ZM287 74.33C287 70.33 288.33 68.33 291 68.33C293.33 68.33 294.67 70 294.67 72C294.67 74.67 292.67 75.67 292.67 78.33C292.67 79.67 293.53 80.33 294.53 80.33C295.33 80.33 295.87 79.87 296.13 79.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M424.67 79.33L435.33 68.67M429 68.67H435.33V75M425.33 74.67L429.33 78.67" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="120" y="210.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Earth</text>
+<path d="M144.33 169.67L148 178.67L150.67 170.67C151.33 169.33 153.67 169.33 154 172C154.33 174 153 175 152.13 176.2M155.33 177.67A2 2 0 1 0 151.33 177.67A2 2 0 1 0 155.33 177.67Z" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M286.33 176.67A3.67 3.67 0 1 0 293.67 176.67A3.67 3.67 0 1 0 286.33 176.67ZM284.67 168.33C285 171 287.33 173 290 173C292.67 173 295 171 295.33 168.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M424 170.33C425.33 170.33 425.67 171 425.67 172.33V178.67M425.67 172.33C425.67 170.67 426.67 170.33 427.8 170.33C429 170.33 429.47 171 429.47 172.33V178.67M429.47 172.33C429.47 170.67 430.47 170.33 431.6 170.33C432.8 170.33 433.33 171 433.33 172.33V176C433.33 179 434.67 180 435.67 179.67C436.67 179.33 436.67 177.67 435.33 177.47C434.33 177.33 433.53 178.13 433.33 179.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="120" y="310.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Air</text>
+<path d="M144.33 279H155.67M144.33 276H147.67C146.67 275 146.33 274 146.33 273C146.33 270.67 148 269.33 150 269.33C152 269.33 153.67 270.67 153.67 273C153.67 274 153.33 275 152.33 276H155.67" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M284 272L287 269.67L290 272L293 269.67L296 272M284 277.33L287 275L290 277.33L293 275L296 277.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M424.67 268.67C427.33 270.33 432.67 270.33 435.33 268.67M424.67 279.33C427.33 277.67 432.67 277.67 435.33 279.33M427.67 269.87V278.13M432.33 269.87V278.13" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="120" y="410.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Water</text>
+<path d="M148.4 372.67A1.73 1.73 0 1 0 144.93 372.67A1.73 1.73 0 1 0 148.4 372.67ZM145.47 371.4C146.33 369.67 148.33 369 150.33 369C153 369 155 370 156 371.67M155.07 375.33A1.73 1.73 0 1 0 151.6 375.33A1.73 1.73 0 1 0 155.07 375.33ZM154.53 376.6C153.67 378.33 151.67 379 149.67 379C147 379 145 378 144 376.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M284 370.33C285.33 370.33 285.67 371 285.67 372.33V378M285.67 372.33C285.67 370.67 286.67 370.33 287.8 370.33C289 370.33 289.47 371 289.47 372.33V378M289.47 372.33C289.47 370.67 290.47 370.33 291.6 370.33C292.8 370.33 293.33 371 293.33 372.33V377.33C293.33 379 294.33 379.67 296 379.2M294.53 377.67L296.27 379.2L294.4 380.53" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M425.33 368.33C428.33 370.67 428.33 377.33 425.33 379.67M434.67 368.33C431.67 370.67 431.67 377.33 434.67 379.67M427.6 374H432.4" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="bodies">
+<text x="202" y="126.76" text-anchor="middle" font-size="44" fill="#2a2420">1</text>
+<text x="342" y="126.76" text-anchor="middle" font-size="44" fill="#2a2420">1</text>
+<text x="482" y="126.76" text-anchor="middle" font-size="44" fill="#2a2420">0</text>
+<text x="202" y="226.76" text-anchor="middle" font-size="44" fill="#2a2420">3</text>
+<text x="342" y="226.76" text-anchor="middle" font-size="44" fill="#2a2420">0</text>
+<text x="482" y="226.76" text-anchor="middle" font-size="44" fill="#2a2420">0</text>
+<text x="202" y="326.76" text-anchor="middle" font-size="44" fill="#2a2420">0</text>
+<text x="342" y="326.76" text-anchor="middle" font-size="44" fill="#2a2420">3</text>
+<text x="482" y="326.76" text-anchor="middle" font-size="44" fill="#2a2420">0</text>
+<text x="202" y="426.76" text-anchor="middle" font-size="44" fill="#2a2420">1</text>
+<text x="342" y="426.76" text-anchor="middle" font-size="44" fill="#2a2420">2</text>
+<text x="482" y="426.76" text-anchor="middle" font-size="44" fill="#2a2420">2</text>
+</g>
+</svg>

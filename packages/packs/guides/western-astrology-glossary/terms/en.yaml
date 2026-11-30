@@ -810,6 +810,111 @@ terms:
       - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/reading.ts: sky.sign.pisces is the app's own sign name" }
     review: { status: draft, drafted_by: agent, date: "2026-11-08" }
 
+  element:fire:
+    term: "Fire (element)"
+    aliases: [ fire signs, fire element ]
+    short: "One of the four sets of three signs that are the rows of the counts grid: Aries, Leo and Sagittarius. A body is counted in the row of the sign it stands in."
+    body: |
+      The twelve signs, taken in zodiac order from Aries, are dealt into four sets of three by their place in that order. The first, fifth and ninth signs are the fire set: Aries, Leo and Sagittarius. The second, sixth and tenth signs are the earth set, the third, seventh and eleventh the air set and the fourth, eighth and twelfth the water set.
+
+      Each sign is in one set of each kind, so each of the twelve cells of the grid, a row and a column, holds exactly one sign. A body is counted once, in the row of its sign, and the angles are not counted. In a sidereal chart the signs are the sidereal ones. The app gives the set a name and nothing else; it does not say what the name stands for.
+    see: [ element:earth, element:air, element:water, modality:cardinal, sign:aries, sign:leo, sign:sagittarius ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts (an element is a sign's place in the zodiac order modulo 4, a modality modulo 3; every body of natal.bodies counts once, the angles do not; the sign is the payload's, so a sidereal chart counts sidereal signs), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts (four rows and three columns; each of the twelve cells holds the one sign with that element and modality; no total, no ranking), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.wc.*: Elements, Modalities, Fire, Earth, Air, Water, Cardinal, Fixed, Mutable) and docs/adr/0066-western-scene-complete.md (the counts are counts only, no reading), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  element:earth:
+    term: "Earth (element)"
+    aliases: [ earth signs, earth element ]
+    short: "One of the four sets of three signs that are the rows of the counts grid: Taurus, Virgo and Capricorn. A body is counted in the row of the sign it stands in."
+    body: |
+      The twelve signs, taken in zodiac order from Aries, are dealt into four sets of three by their place in that order. The second, sixth and tenth signs are the earth set: Taurus, Virgo and Capricorn. The first, fifth and ninth signs are the fire set, the third, seventh and eleventh the air set and the fourth, eighth and twelfth the water set.
+
+      Each sign is in one set of each kind, so each of the twelve cells of the grid, a row and a column, holds exactly one sign. A body is counted once, in the row of its sign, and the angles are not counted. In a sidereal chart the signs are the sidereal ones. The app gives the set a name and nothing else; it does not say what the name stands for.
+    see: [ element:fire, element:air, element:water, modality:cardinal, sign:taurus, sign:virgo, sign:capricorn ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts (an element is a sign's place in the zodiac order modulo 4, a modality modulo 3; every body of natal.bodies counts once, the angles do not; the sign is the payload's, so a sidereal chart counts sidereal signs), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts (four rows and three columns; each of the twelve cells holds the one sign with that element and modality; no total, no ranking), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.wc.*: Elements, Modalities, Fire, Earth, Air, Water, Cardinal, Fixed, Mutable) and docs/adr/0066-western-scene-complete.md (the counts are counts only, no reading), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  element:air:
+    term: "Air (element)"
+    aliases: [ air signs, air element ]
+    short: "One of the four sets of three signs that are the rows of the counts grid: Gemini, Libra and Aquarius. A body is counted in the row of the sign it stands in."
+    body: |
+      The twelve signs, taken in zodiac order from Aries, are dealt into four sets of three by their place in that order. The third, seventh and eleventh signs are the air set: Gemini, Libra and Aquarius. The first, fifth and ninth signs are the fire set, the second, sixth and tenth the earth set and the fourth, eighth and twelfth the water set.
+
+      Each sign is in one set of each kind, so each of the twelve cells of the grid, a row and a column, holds exactly one sign. A body is counted once, in the row of its sign, and the angles are not counted. In a sidereal chart the signs are the sidereal ones. The app gives the set a name and nothing else; it does not say what the name stands for.
+    see: [ element:fire, element:earth, element:water, modality:cardinal, sign:gemini, sign:libra, sign:aquarius ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts (an element is a sign's place in the zodiac order modulo 4, a modality modulo 3; every body of natal.bodies counts once, the angles do not; the sign is the payload's, so a sidereal chart counts sidereal signs), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts (four rows and three columns; each of the twelve cells holds the one sign with that element and modality; no total, no ranking), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.wc.*: Elements, Modalities, Fire, Earth, Air, Water, Cardinal, Fixed, Mutable) and docs/adr/0066-western-scene-complete.md (the counts are counts only, no reading), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  element:water:
+    term: "Water (element)"
+    aliases: [ water signs, water element ]
+    short: "One of the four sets of three signs that are the rows of the counts grid: Cancer, Scorpio and Pisces. A body is counted in the row of the sign it stands in."
+    body: |
+      The twelve signs, taken in zodiac order from Aries, are dealt into four sets of three by their place in that order. The fourth, eighth and twelfth signs are the water set: Cancer, Scorpio and Pisces. The first, fifth and ninth signs are the fire set, the second, sixth and tenth the earth set and the third, seventh and eleventh the air set.
+
+      Each sign is in one set of each kind, so each of the twelve cells of the grid, a row and a column, holds exactly one sign. A body is counted once, in the row of its sign, and the angles are not counted. In a sidereal chart the signs are the sidereal ones. The app gives the set a name and nothing else; it does not say what the name stands for.
+    see: [ element:fire, element:earth, element:air, modality:cardinal, sign:cancer, sign:scorpio, sign:pisces ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts (an element is a sign's place in the zodiac order modulo 4, a modality modulo 3; every body of natal.bodies counts once, the angles do not; the sign is the payload's, so a sidereal chart counts sidereal signs), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts (four rows and three columns; each of the twelve cells holds the one sign with that element and modality; no total, no ranking), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.wc.*: Elements, Modalities, Fire, Earth, Air, Water, Cardinal, Fixed, Mutable) and docs/adr/0066-western-scene-complete.md (the counts are counts only, no reading), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  modality:cardinal:
+    term: "Cardinal (modality)"
+    aliases: [ cardinal signs, cardinal modality ]
+    short: "One of the three sets of four signs that are the columns of the counts grid: Aries, Cancer, Libra and Capricorn. A body is counted in the column of the sign it stands in."
+    body: |
+      The twelve signs, taken in zodiac order from Aries, are dealt into three sets of four by their place in that order. The first, fourth, seventh and tenth signs are the cardinal set: Aries, Cancer, Libra and Capricorn. The second, fifth, eighth and eleventh signs are the fixed set and the third, sixth, ninth and twelfth the mutable set.
+
+      Each sign is in one set of each kind, so each of the twelve cells of the grid, a row and a column, holds exactly one sign. A body is counted once, in the column of its sign, and the angles are not counted. In a sidereal chart the signs are the sidereal ones. The app gives the set a name and nothing else; it does not say what the name stands for.
+    see: [ modality:fixed, modality:mutable, element:fire, sign:aries, sign:cancer, sign:libra, sign:capricorn ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts (an element is a sign's place in the zodiac order modulo 4, a modality modulo 3; every body of natal.bodies counts once, the angles do not; the sign is the payload's, so a sidereal chart counts sidereal signs), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts (four rows and three columns; each of the twelve cells holds the one sign with that element and modality; no total, no ranking), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.wc.*: Elements, Modalities, Fire, Earth, Air, Water, Cardinal, Fixed, Mutable) and docs/adr/0066-western-scene-complete.md (the counts are counts only, no reading), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  modality:fixed:
+    term: "Fixed (modality)"
+    aliases: [ fixed signs, fixed modality ]
+    short: "One of the three sets of four signs that are the columns of the counts grid: Taurus, Leo, Scorpio and Aquarius. A body is counted in the column of the sign it stands in."
+    body: |
+      The twelve signs, taken in zodiac order from Aries, are dealt into three sets of four by their place in that order. The second, fifth, eighth and eleventh signs are the fixed set: Taurus, Leo, Scorpio and Aquarius. The first, fourth, seventh and tenth signs are the cardinal set and the third, sixth, ninth and twelfth the mutable set.
+
+      Each sign is in one set of each kind, so each of the twelve cells of the grid, a row and a column, holds exactly one sign. A body is counted once, in the column of its sign, and the angles are not counted. In a sidereal chart the signs are the sidereal ones. The app gives the set a name and nothing else; it does not say what the name stands for.
+    see: [ modality:cardinal, modality:mutable, element:fire, sign:taurus, sign:leo, sign:scorpio, sign:aquarius ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts (an element is a sign's place in the zodiac order modulo 4, a modality modulo 3; every body of natal.bodies counts once, the angles do not; the sign is the payload's, so a sidereal chart counts sidereal signs), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts (four rows and three columns; each of the twelve cells holds the one sign with that element and modality; no total, no ranking), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.wc.*: Elements, Modalities, Fire, Earth, Air, Water, Cardinal, Fixed, Mutable) and docs/adr/0066-western-scene-complete.md (the counts are counts only, no reading), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  modality:mutable:
+    term: "Mutable (modality)"
+    aliases: [ mutable signs, mutable modality ]
+    short: "One of the three sets of four signs that are the columns of the counts grid: Gemini, Virgo, Sagittarius and Pisces. A body is counted in the column of the sign it stands in."
+    body: |
+      The twelve signs, taken in zodiac order from Aries, are dealt into three sets of four by their place in that order. The third, sixth, ninth and twelfth signs are the mutable set: Gemini, Virgo, Sagittarius and Pisces. The first, fourth, seventh and tenth signs are the cardinal set and the second, fifth, eighth and eleventh the fixed set.
+
+      Each sign is in one set of each kind, so each of the twelve cells of the grid, a row and a column, holds exactly one sign. A body is counted once, in the column of its sign, and the angles are not counted. In a sidereal chart the signs are the sidereal ones. The app gives the set a name and nothing else; it does not say what the name stands for.
+    see: [ modality:cardinal, modality:fixed, element:fire, sign:gemini, sign:virgo, sign:sagittarius, sign:pisces ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts.ts (an element is a sign's place in the zodiac order modulo 4, a modality modulo 3; every body of natal.bodies counts once, the angles do not; the sign is the payload's, so a sidereal chart counts sidereal signs), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/western-counts-picture.ts (four rows and three columns; each of the twelve cells holds the one sign with that element and modality; no total, no ranking), read by the drafter" }
+      - { cite: "Seshatlas web catalog apps/web/src/lib/i18n/en/charts.ts (charts.wc.*: Elements, Modalities, Fire, Earth, Air, Water, Cardinal, Fixed, Mutable) and docs/adr/0066-western-scene-complete.md (the counts are counts only, no reading), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
   aspect:conjunction:
     term: "Conjunction"
     aliases: [ conjunct ]

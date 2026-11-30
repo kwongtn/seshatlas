@@ -6,8 +6,11 @@
   // SceneFigure: the cells are the marks, in reading order, each with the text of its row in the tables beneath (the table twin), one tab
   // stop, arrows by position. South is at the top unless North is chosen; the choice is remembered on this device. Nothing tells one name
   // or one palace from another by hue or weight, and nothing says what a direction, a mansion or a star means (P2).
+  // The third figure (MM.D, wave 3) is the ring of the 24 mountains with the facing and the sitting mountain marked, after the plate (its own
+  // component, FengShuiFacing.svelte); it shares the Detail and the end at the top, and a typed state is a note there, never a half ring.
   import type { FengShuiPayload } from '@seshatlas/core';
   import {
+    fengShuiFacingOf,
     fengShuiMansionsNavigate,
     fengShuiPlateNavigate,
     fengShuiPlateOf,
@@ -16,6 +19,7 @@
   import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import { CYCLE_DENSITIES, type CycleDensity } from './cycles-figure.js';
+  import FengShuiFacing from './FengShuiFacing.svelte';
   import {
     effectivePlate,
     FENG_SHUI_VIEW_ORIENTATIONS,
@@ -99,6 +103,10 @@
       annual.reason === 'target_required',
   );
 
+  // ---- the facing: the ring of the 24 mountains, its own component; a typed state is a note there, never a half ring ----
+  const facingInput = $derived(fengShuiFacingOf(payload, lang()));
+  const facingDrawn = $derived(facingInput?.kind === 'ring');
+
   let pinnedMansions = $state<string | null>(null);
   let pinnedPlate = $state<string | null>(null);
 
@@ -110,7 +118,13 @@
         density,
         orientation,
         plate: drawn ?? 'natal',
-        kind: mansions || !plateScene ? 'fengshui-mansions' : 'fengshui-plate',
+        kind: mansions
+          ? 'fengshui-mansions'
+          : plateScene
+            ? 'fengshui-plate'
+            : facingDrawn
+              ? 'fengshui-facing'
+              : 'fengshui-mansions',
       };
   });
   $effect(() => () => {
@@ -208,7 +222,8 @@
       </p>
     {/if}
   {/if}
-  {#if !mansions && !plateScene}
+  <FengShuiFacing input={facingInput} {density} {orientation} />
+  {#if !mansions && !plateScene && !facingDrawn}
     <p class="note">{t('charts.fs.pic.none')}</p>
   {/if}
 </div>

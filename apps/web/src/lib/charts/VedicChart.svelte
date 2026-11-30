@@ -6,8 +6,9 @@
   // (the pack the chart was made with), so a stored chart reads without the pack; a dignity is its own plain name in every language.
   // Nothing here says what a placement, a dignity, a period or a slot means, and no name carries a label of its own (P2). A part that
   // is not shown says why in a plain sentence and is never replaced by a reading without the place. The tables are the record; the page
-  // stays a table until the person chooses "Picture and table" (MM.5f, MM.D): the North and South squares, the dasha bars and the nakshatra
-  // ring (each a figure with Beginner-mode (i) of its own, a Save button and a print view), with the tables as their twin. Copy as text stays.
+  // stays a table until the person chooses "Picture and table" (MM.5f, MM.D): the North and South squares, the dasha bars, the nakshatra
+  // ring and the Ashtakavarga points (each a figure with Beginner-mode (i) of its own, a Save button and a print view), with the tables as
+  // their twin. Copy as text stays.
   // After the panchang come the blocks of the payload (SPEC §12.13, MM.5b and MM.5d), each there only while its option is on: the divisional
   // charts (the rashi of each graha and of the Ascendant in each division, every value in a cell of its own), the Ashtakavarga points and the
   // seven added (numbers), and the rule-held lines (a plain sentence for each placement that holds, with the pack and the source; a rule that
@@ -22,18 +23,22 @@
   import { readStored, writeStored } from './figure.js';
   import { chartT } from './language.js';
   import { pictureState } from './picture-state.svelte.js';
+  import VedicAshtakavarga from './VedicAshtakavarga.svelte';
   import VedicDasha from './VedicDasha.svelte';
   import VedicNakshatra from './VedicNakshatra.svelte';
   import VedicSquare from './VedicSquare.svelte';
   import {
     divisionLabel,
     heldDivisions,
+    VEDIC_ASHTAKAVARGA_TABLES,
     VEDIC_DENSITIES,
     VEDIC_DIVISIONS,
     VEDIC_PICTURES,
+    type VedicAshtakavargaTable,
     type VedicDensity,
     type VedicDivision,
     type VedicPicture,
+    validAshtakavargaTable,
     validDivision,
   } from './vedic-figure.js';
 
@@ -44,6 +49,7 @@
     print = false,
     layout: asked = 'north',
     division: askedDivision = 'd1',
+    table: askedTable = 'sav',
   }: {
     payload: VedicPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
@@ -55,6 +61,8 @@
     layout?: VedicPicture;
     /** The division of the squares in the print view (the address's `division` word); the page remembers its own choice. */
     division?: VedicDivision;
+    /** The Ashtakavarga table of the print view (the address's `table` word); the page remembers its own choice. */
+    table?: VedicAshtakavargaTable;
   } = $props();
   const t = chartT();
   const uid = $props.id();
@@ -64,6 +72,7 @@
   const LAYOUT_KEY = 'seshatlas.charts.vedic.layout';
   const DENSITY_KEY = 'seshatlas.charts.vedic.density';
   const DIVISION_KEY = 'seshatlas.charts.vedic.division';
+  const TABLE_KEY = 'seshatlas.charts.vedic.table';
   type View = 'table' | 'picture';
   const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
     allowed.find((a) => a === readStored(key)) ?? fallback;
@@ -81,6 +90,10 @@
   let division = $state<VedicDivision>(
     print ? askedDivision : stored(DIVISION_KEY, VEDIC_DIVISIONS, 'd1'),
   );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let avTable = $state<VedicAshtakavargaTable>(
+    print ? askedTable : validAshtakavargaTable(readStored(TABLE_KEY)),
+  );
   const DETAIL_LABEL = {
     glyphs: 'charts.vd.detail.glyphs',
     labelled: 'charts.vd.detail.labelled',
@@ -97,7 +110,12 @@
   const picture = pictureState();
   $effect(() => {
     if (picture && !print)
-      picture.vedic = { density, layout, division: square ? shownDivision : 'd1' };
+      picture.vedic = {
+        density,
+        layout,
+        division: square ? shownDivision : 'd1',
+        ...(layout === 'ashtakavarga' ? { table: avTable } : {}),
+      };
   });
   $effect(() => () => {
     if (picture) picture.vedic = null;
@@ -288,6 +306,18 @@
     };
   });
   const av = $derived(payload.ashtakavarga);
+  /** The nine tables the Ashtakavarga picture can draw: the seven grahas', the Ascendant's and the seven added, named as the tab's table names them. */
+  const avOptions = $derived(
+    VEDIC_ASHTAKAVARGA_TABLES.map((value) => ({
+      value,
+      label:
+        value === 'lagna'
+          ? t('charts.vd.ascendant')
+          : value === 'sav'
+            ? t('charts.vd.sevenAdded')
+            : graha(value),
+    })),
+  );
   const held = $derived(payload.rule_held);
   const packName = $derived(pack.pack ?? t('charts.we.packBuiltIn'));
   /** The twelve rashi keys in the order of the zodiac, which is the order of the twelve counts. */
@@ -401,6 +431,17 @@
           bind:value={density}
           onchange={(v) => writeStored(DENSITY_KEY, v)}
         />
+        {#if layout === 'ashtakavarga' && av?.status === 'ok'}
+          <Select
+            label={t('charts.vd.av.table')}
+            options={avOptions}
+            value={avTable}
+            onchange={(e) => {
+              avTable = validAshtakavargaTable(e.currentTarget.value);
+              writeStored(TABLE_KEY, avTable);
+            }}
+          />
+        {/if}
         {#if square && divisionOptions.length > 0}
           <Select
             label={t('charts.vd.fig.division')}
@@ -439,6 +480,8 @@
         />
       {:else if layout === 'dasha'}
         <VedicDasha {payload} {density} tableId="vd-{uid}-dasha-facts" />
+      {:else if layout === 'ashtakavarga'}
+        <VedicAshtakavarga {payload} {density} table={avTable} tableId="vd-{uid}-ashtakavarga" {print} />
       {:else}
         <VedicNakshatra {payload} {density} {graha} />
       {/if}

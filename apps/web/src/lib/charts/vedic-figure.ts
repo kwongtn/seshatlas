@@ -4,8 +4,11 @@
 // `vedicBoxesOf` and each is read the same way the table reads the payload.
 import type { VedicPayload } from '@seshatlas/core';
 import {
+  VEDIC_ASHTAKAVARGA_DEFAULT_TABLE,
+  VEDIC_ASHTAKAVARGA_TABLES,
   VEDIC_DIVISIONS,
   VEDIC_SOUTH_CELLS,
+  type VedicAshtakavargaTable,
   type VedicDivision,
   type VedicSquareInput,
   vedicDivisionNumber,
@@ -17,14 +20,21 @@ import type { Translate } from './scene-words.js';
 
 export type VedicLayout = 'north' | 'south';
 export const VEDIC_LAYOUTS = ['north', 'south'] as const satisfies readonly VedicLayout[];
-/** The pictures of the Vedic tab: the two squares above, and the dasha bars and the nakshatra ring (MM.D, wave 2). */
-export type VedicPicture = VedicLayout | 'dasha' | 'nakshatra';
+/** The pictures of the Vedic tab: the two squares above, the dasha bars and the nakshatra ring (MM.D, wave 2) and the Ashtakavarga points (wave 3). */
+export type VedicPicture = VedicLayout | 'dasha' | 'nakshatra' | 'ashtakavarga';
 export const VEDIC_PICTURES = [
   'north',
   'south',
   'dasha',
   'nakshatra',
+  'ashtakavarga',
 ] as const satisfies readonly VedicPicture[];
+
+/** The tables the Ashtakavarga picture can draw (the seven grahas', the Ascendant's and the seven added); `sav` is the default. */
+export { VEDIC_ASHTAKAVARGA_DEFAULT_TABLE, VEDIC_ASHTAKAVARGA_TABLES, type VedicAshtakavargaTable };
+/** A table word read from an address or a remembered choice; anything that is not one is the seven added (never echoed). */
+export const validAshtakavargaTable = (v: string | null | undefined): VedicAshtakavargaTable =>
+  VEDIC_ASHTAKAVARGA_TABLES.find((t) => t === v) ?? VEDIC_ASHTAKAVARGA_DEFAULT_TABLE;
 export type VedicDensity = 'glyphs' | 'labelled' | 'full';
 export const VEDIC_DENSITIES = [
   'glyphs',

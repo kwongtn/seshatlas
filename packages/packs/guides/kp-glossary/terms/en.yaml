@@ -1,0 +1,76 @@
+# English glossary of the KP sub lord picture, scope kp. Each entry says what a word is or how a lord is found from a longitude, never what a lord or a cusp means (SPEC 6.10, P2).
+# The nine planets of the picture reuse the ids planet:* and point:* of the Western guide; none is defined here. There is no entry for a significator or a ruling planet: the app computes neither (SPEC 12.17).
+# Drafted by an AI assistant from the repository files listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: kp-glossary
+locale: en
+terms:
+  "kp:sign-lord":
+    term: "Sign lord"
+    aliases: [ "lord of the sign", "rashi lord", "sign ruler" ]
+    short: "The first of the four lords of a longitude: the lord that the pack's table of the twelve signs names for the sign that holds it. A sign is 30 degrees of the sidereal zodiac, counted from 0 degrees."
+    body: |
+      The pack lists the twelve signs, Mesha first, with one lord each: Mars for Mesha and Vrischika, Venus for Vrishabha and Tula, Mercury for Mithuna and Kanya, the Moon for Karka, the Sun for Simha, Jupiter for Dhanu and Meena, Saturn for Makara and Kumbha. The sign of a longitude is its distance from 0 degrees divided by 30, the whole part.
+
+      The lord is a name in a table, read from the sign alone: the star lord, sub lord and sub-sub lord are read separately, from the nakshatra and from the part of the table. The app says nothing more about the lord. The zodiac is the sidereal one, with the Krishnamurti ayanamsa.
+    see: [ "kp:star-lord", "kp:sub-lord", "kp:sub-sub-lord" ]
+    sources:
+      - { cite: "Pack methods/kp-default signs.yaml (the twelve signs in order from 0 degrees sidereal, each with one lord), read by the drafter; SPEC.md section 12.17 (the lord of the sign is the first of four lords found in the pack's table)" }
+      - { cite: "Seshatlas packages/core/src/providers/kp-kernel.ts (kpLookup: the sign is that of the part that holds the longitude, a sign being a twelfth of the circle) and kp.ts (sign_lord is the lord that the pack gives that sign; the Krishnamurti ayanamsa), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:star-lord":
+    term: "Star lord"
+    aliases: [ "nakshatra lord", "lord of the star", "star" ]
+    short: "The second lord of a longitude: the lord that the ring of nine gives to the nakshatra that holds it. The 27 nakshatras are 13 degrees 20 minutes wide, and the ring is used three times along them."
+    body: |
+      The nine lords stand in a ring in the pack's order: Ketu, Venus, the Sun, the Moon, Mars, Rahu, Jupiter, Saturn and Mercury. The first nakshatra, Ashvini, has the first lord of the ring, the second nakshatra has the next, and so on, so the ring is used three times over the 27. The nakshatra of a longitude is its distance from 0 degrees divided by 13 degrees 20 minutes, the whole part, and a point exactly on a boundary belongs to the later nakshatra.
+
+      The ring and its order are the ones the Vimshottari dasha uses in the Vedic tab. The same ring cuts a nakshatra into parts (see the sub lord). The lower bar of the picture draws the 27 nakshatras, each with its star lord.
+    see: [ "kp:sign-lord", "kp:sub-lord", "kp:sub-sub-lord" ]
+    sources:
+      - { cite: "Pack methods/kp-default proportions.yaml (the nine lords in ring order with their years, 120 in all; the lord of nakshatra n is the lord at position first_star_lord + n - 1 modulo the ring) and nakshatras.yaml (27 names, each 13 degrees 20 minutes from 0 degrees sidereal), read by the drafter" }
+      - { cite: "Seshatlas docs/handoffs/mm-5c-status.md section 3.2 (the star lord is ring[(nakshatra - 1) mod 9], the lord of the Moon's nakshatra in the Vimshottari dasha), and packages/core/src/chartviz/kp-sublords.ts (the lower bar of nakshatras with their star lords), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:sub-lord":
+    term: "Sub lord"
+    aliases: [ "sub", "sub-lord", "sub part", "sub division" ]
+    short: "The third lord of a longitude: the lord of the part of the 249-part table that holds it. A nakshatra is cut into nine parts, one for each lord of the ring; a sign boundary cuts six parts in two."
+    body: |
+      The nine parts of a nakshatra start with the star lord of that nakshatra and follow the ring of lords from there. A part has the share of the nakshatra that its lord's years are of the 120 years of the ring, so the nine parts fill the 13 degrees 20 minutes. That makes 27 times 9, which is 243 parts. A sign boundary that falls inside a part cuts it in two, six times in all, so the table has 249 parts.
+
+      A longitude belongs to the part that begins at or before it and ends after it, so a point exactly on a boundary belongs to the later part. The upper bar of the picture draws each part as wide as its arc, and each part carries its sub lord.
+    see: [ "kp:star-lord", "kp:sub-sub-lord", "kp:sign-lord" ]
+    sources:
+      - { cite: "Pack methods/kp-default table.yaml (the 249 parts in order from 0 degrees, each with its nakshatra and its sub lord; a boundary belongs to the later row) and proportions.yaml (the ring and the years), read by the drafter; SPEC.md section 12.17 (the table, the six cuts, the lookup)" }
+      - { cite: "Seshatlas docs/handoffs/mm-5c-status.md section 3.1 (243 sub parts, six sign boundaries that cut a sub part in two, 249 rows), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:sub-sub-lord":
+    term: "Sub-sub lord"
+    aliases: [ "sub-sub", "sub sub lord", "sub-sub part" ]
+    short: "The fourth lord of a longitude: the lord of the part of its sub part that holds it. The whole sub part is cut into nine parts, in the ring from the sub lord, each with its lord's share of 120 years."
+    body: |
+      The sub part that holds the longitude is divided into nine parts. They follow the ring of lords starting with the sub lord, and each has the share of the sub part that its lord's years are of the 120 years of the ring. The whole sub part is divided, not the piece that a sign boundary leaves, so the two pieces of a part that a sign boundary cut have the same nine parts between them.
+
+      A setting can leave this level out: with it off, the sub-sub lord is empty and the other three lords do not change. The picture does not draw it; the tables of the tab list it.
+    see: [ "kp:sub-lord", "kp:star-lord", "kp:sign-lord" ]
+    sources:
+      - { cite: "SPEC.md section 12.17 (the sub-sub lord divides the whole sub part, not the piece a sign boundary leaves, into nine parts in the ring from the sub lord, each with the share of its lord's years of the 120; option sub_sub, which when false leaves the sub-sub lord null), read by the drafter" }
+      - { cite: "Seshatlas docs/handoffs/mm-5c-status.md section 3.2 (level 4, the sub-sub lord, and why the build stops at it), and packages/core/src/chartviz/kp-sublords.ts (no node of the picture stands for the sub-sub lord), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "kp:cusp":
+    term: "Cusp"
+    aliases: [ "house cusp", "cusps" ]
+    short: "The point where a house begins, worked out from a birth place and time and given as a sidereal longitude. There are twelve, cusp 1 first. Each is read off the table by its longitude, as a planet is."
+    body: |
+      The cusps are the Placidus cusps of the birth place, moved into the sidereal zodiac with the same ayanamsa as the bodies, and numbered from 1. Inside the polar circle, where Placidus is not defined, the backend gives Porphyry cusps instead and the chart says so. The cusps need the birth place: without it, or when it may not leave with the file, they are not drawn and the picture says why.
+
+      A cusp is looked up like a planet. Its longitude gives its sign lord, star lord, sub lord and sub-sub lord, found in the same table of 249 parts. In the picture the planets stand above a row and the cusps under it, each at its longitude.
+    see: [ "kp:sub-lord", "kp:star-lord", "kp:sign-lord", "kp:sub-sub-lord" ]
+    sources:
+      - { cite: "SPEC.md section 12.17 (the cusps are the Placidus cusps of the place in the same sidereal zodiac, cusp 1 first; Porphyry inside the polar circle, which the payload says; without a place the cusps are unavailable with location_required or place_withheld), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/kp-sublords.ts (planets above a row and cusps under it, each at its longitude; the cusps are drawn only when the payload holds them), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

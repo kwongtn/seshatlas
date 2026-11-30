@@ -95,7 +95,7 @@ async function setup(tab: Tab) {
 const panel = () => screen.getByRole('tabpanel');
 
 describe('the Vedic dialog', () => {
-  it('offers the two squares, the dasha bars and the nakshatra ring, in that order, and sends the kind and the detail only', async () => {
+  it('offers the two squares, the dasha bars, the nakshatra ring and the Ashtakavarga points, in that order, and sends the kind and the detail only', async () => {
     const { user, open, exports } = await setup('vedic');
     const dialog = await open();
     const names = within(dialog)
@@ -107,6 +107,8 @@ describe('the Vedic dialog', () => {
       'Vedic, South Indian layout',
       'Vedic, dasha periods',
       'Vedic, nakshatra ring',
+      // the fifth picture of the tab, added in MM.D wave 3 (approved flip: the list gains it by addition)
+      'Vedic, Ashtakavarga points',
     ]);
     await user.click(within(dialog).getByRole('radio', { name: 'Vedic, dasha periods' }));
     await waitFor(() => expect(exports().at(-1)?.body.chart).toBe('vedic-dasha'));

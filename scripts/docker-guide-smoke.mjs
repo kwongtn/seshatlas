@@ -130,10 +130,11 @@ try {
   // resolves in the scope view of its own scope, in both written languages, from the built-in guide.
   for (const [id, scope, namespace, min] of [
     ['mesoamerican-glossary', 'mesoamerican', 'meso', 15],
-    ['feng-shui-glossary', 'feng-shui', 'fengshui', 15],
-    ['vedic-glossary', 'vedic', 'vedic', 6],
+    ['feng-shui-glossary', 'feng-shui', 'fengshui', 19],
+    ['vedic-glossary', 'vedic', 'vedic', 8],
     ['numerology-glossary', 'numerology', 'numerology', 8],
     ['hebrew-glossary', 'hebrew', 'hebrew', 5],
+    ['kp-glossary', 'kp', 'kp', 5],
   ]) {
     const listed = list.items.find((g) => g.id === id);
     if (!listed?.builtin || listed.source !== 'builtin' || listed.scope !== scope)

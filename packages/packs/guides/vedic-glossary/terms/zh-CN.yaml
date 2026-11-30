@@ -1,4 +1,4 @@
-# 吠陀占星 Dasha 图的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何周期、主星或 Nakshatra 的含义（SPEC 6.10，P2）。
+# 吠陀占星 Dasha 图和 Ashtakavarga 图的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何周期、主星或 Nakshatra 的含义（SPEC 6.10，P2）。
 # 周期的主星沿用西方占星术语表里的 planet:* 和 point:* 词条，本表不重复定义。
 # 由 AI 助手依据各条所列的仓库文件起草，并参照应用自己的中文界面用语（charts.vd.*）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
 schema: seshatlas/guide-terms/v1
@@ -85,4 +85,34 @@ terms:
     sources:
       - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts（cellOf：p 为 longitude x 3 / 10 取整，0 至 107，每个 Pada 3 度 20 分；Nakshatra 为 p / 4 取整，Pada 为 p 除以 4 的余数加 1），起草者已读" }
       - { cite: "资料包 methods/vedic-default 的 nakshatras.yaml（27 份各含 4 个 Pada），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:bindu":
+    term: "点（Bindu）"
+    aliases: [ "点数", "Bindu", "Ashtakavarga 点", "Point" ]
+    short: "Ashtakavarga 表里计数的一个点。一张表为十二个星座各记一个点数，从 0 到 8；图中把它写成该星座格子里的一个数字。"
+    body: |
+      Ashtakavarga 是按星座记点数的一组表，共有八张：太阳、月亮、火星、水星、木星、金星、土星各一张，上升点一张。每张表有八个来源，就是这七颗行星和上升点。资料包为每个来源列出给出一个点的宫位。宫位从来源所在的星座起算，并且计入这个星座本身，所以第 1 宫就是它所在的星座；每个来源给列表中每个宫所落入的星座各一个点。
+
+      一个星座在一张表里的点数，是八个来源给它的点的个数，是 0 到 8 的整数。上升点是每张表的来源，所以出生地点不详、或者出生地点不随文件带出时，应用不画出任何数字。应用把每个点数写成一个数字，从不把一张表的十二个点数加在一起，也不在任何数字上做标记。
+    see: [ "vedic:sarva" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-ashtakavarga.ts（ashtakavarga：对一个目标，位于星座 s 的每个来源，为其列表中的每个宫 h，给星座 (s + h - 1) mod 12 一个点，来源自己所在的星座是第 1 宫；不做一行的合计、总计或门槛），起草者已读" }
+      - { cite: "SPEC.md 第 12.13 节（Ashtakavarga：八个目标、八个来源，每个目标十二个点数，从 Mesha 起；上升点是每张表的来源，所以这个内容块依赖出生地点；不做一张表的合计、总计、星座标记或门槛），起草者已读" }
+      - { cite: "资料包 methods/vedic-default 的 ashtakavarga.yaml（每个目标、每个来源列出自来源所在星座起算、计入该星座本身的、各给一个点的宫；加载时拒绝重复列出的宫；只有名称和数字），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:sarva":
+    term: "七曜相加（Sarva）"
+    aliases: [ "Sarva", "Sarvashtakavarga", "七曜相加", "七张表之和" ]
+    short: "把太阳到土星的七张表按星座逐个相加得到的点数。上升点的表不相加。图中在十二个格子里各写一个数字。"
+    body: |
+      对每个星座，把太阳、月亮、火星、水星、木星、金星和土星这七张表给它的七个点数加成一个数字。上升点的表列在它们旁边，不计入这个和。和是按星座逐个求的，所以共有十二个，从 Mesha 起。
+
+      应用不对这十二个数字做合计，不设门槛，也不在任何星座上做标记。它所加的表依赖出生地点，所以没有出生地点就不画这张图。
+    see: [ "vedic:bindu" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-ashtakavarga.ts（Ashtakavarga.sav：七颗行星点数的十二个和，不加上升点的点数），起草者已读" }
+      - { cite: "SPEC.md 第 12.13 节（每个星座上七颗行星点数之和，上升点的点数列在旁边而不相加；不做总计、标记和门槛），起草者已读" }
+      - { cite: "Seshatlas 网页词条 apps/web/src/lib/i18n/zh-CN/charts.ts（charts.vd.sevenAdded：七曜相加，和那一列的名称），起草者已读" }
     review: { status: draft, drafted_by: agent, date: "2026-11-30" }

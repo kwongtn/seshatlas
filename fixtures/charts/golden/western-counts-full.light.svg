@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 572 528" role="img" aria-labelledby="s377fa6e5-title s377fa6e5-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s377fa6e5-title">Elements and modalities of the natal bodies</title>
+<desc id="s377fa6e5-desc">Elements and modalities of the natal bodies: four elements in rows, three modalities in columns, with the number of bodies in each cell. Fire, Cardinal: 1; Fire, Fixed: 1; Fire, Mutable: 0; Earth, Cardinal: 3; Earth, Fixed: 0; Earth, Mutable: 0; Air, Cardinal: 0; Air, Fixed: 3; Air, Mutable: 0; Water, Cardinal: 1; Water, Fixed: 2; Water, Mutable: 2.</desc>
+<g id="background">
+<rect x="0" y="0" width="572" height="528" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="132" y="108" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="108" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="108" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="208" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="208" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="208" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="308" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="308" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="308" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="408" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="272" y="408" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="412" y="408" width="140" height="100" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="132" y="108" width="420" height="400" fill="none" stroke="#837462" stroke-width="2.5"/>
+</g>
+<g id="terms">
+<text x="286" y="36.93" text-anchor="middle" font-size="17" font-weight="bold" fill="#2a2420">Elements and modalities</text>
+<text x="342" y="62" text-anchor="middle" font-size="12" fill="#5b5147">Modalities</text>
+<text x="120" y="62" text-anchor="end" font-size="12" fill="#5b5147">Elements</text>
+<text x="202" y="94.64" text-anchor="middle" font-size="16" font-weight="bold" fill="#2a2420">Cardinal</text>
+<text x="342" y="94.64" text-anchor="middle" font-size="16" font-weight="bold" fill="#2a2420">Fixed</text>
+<text x="482" y="94.64" text-anchor="middle" font-size="16" font-weight="bold" fill="#2a2420">Mutable</text>
+<text x="120" y="162.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Fire</text>
+<path d="M144.33 125.33C144.33 122 146.33 120.33 148 120.33C149.33 120.33 150 121.67 150 123.33V132M155.67 125.33C155.67 122 153.67 120.33 152 120.33C150.67 120.33 150 121.67 150 123.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="164" y="129.19" text-anchor="start" font-size="11" fill="#5b5147">Ari</text>
+<path d="M289 128.33A2 2 0 1 0 285 128.33A2 2 0 1 0 289 128.33ZM287 126.33C287 122.33 288.33 120.33 291 120.33C293.33 120.33 294.67 122 294.67 124C294.67 126.67 292.67 127.67 292.67 130.33C292.67 131.67 293.53 132.33 294.53 132.33C295.33 132.33 295.87 131.87 296.13 131.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="304" y="129.19" text-anchor="start" font-size="11" fill="#5b5147">Leo</text>
+<path d="M424.67 131.33L435.33 120.67M429 120.67H435.33V127M425.33 126.67L429.33 130.67" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444" y="129.19" text-anchor="start" font-size="11" fill="#5b5147">Sag</text>
+<text x="120" y="262.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Earth</text>
+<path d="M144.33 221.67L148 230.67L150.67 222.67C151.33 221.33 153.67 221.33 154 224C154.33 226 153 227 152.13 228.2M155.33 229.67A2 2 0 1 0 151.33 229.67A2 2 0 1 0 155.33 229.67Z" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="164" y="229.19" text-anchor="start" font-size="11" fill="#5b5147">Cap</text>
+<path d="M286.33 228.67A3.67 3.67 0 1 0 293.67 228.67A3.67 3.67 0 1 0 286.33 228.67ZM284.67 220.33C285 223 287.33 225 290 225C292.67 225 295 223 295.33 220.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="304" y="229.19" text-anchor="start" font-size="11" fill="#5b5147">Tau</text>
+<path d="M424 222.33C425.33 222.33 425.67 223 425.67 224.33V230.67M425.67 224.33C425.67 222.67 426.67 222.33 427.8 222.33C429 222.33 429.47 223 429.47 224.33V230.67M429.47 224.33C429.47 222.67 430.47 222.33 431.6 222.33C432.8 222.33 433.33 223 433.33 224.33V228C433.33 231 434.67 232 435.67 231.67C436.67 231.33 436.67 229.67 435.33 229.47C434.33 229.33 433.53 230.13 433.33 231.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444" y="229.19" text-anchor="start" font-size="11" fill="#5b5147">Vir</text>
+<text x="120" y="362.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Air</text>
+<path d="M144.33 331H155.67M144.33 328H147.67C146.67 327 146.33 326 146.33 325C146.33 322.67 148 321.33 150 321.33C152 321.33 153.67 322.67 153.67 325C153.67 326 153.33 327 152.33 328H155.67" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="164" y="329.19" text-anchor="start" font-size="11" fill="#5b5147">Lib</text>
+<path d="M284 324L287 321.67L290 324L293 321.67L296 324M284 329.33L287 327L290 329.33L293 327L296 329.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="304" y="329.19" text-anchor="start" font-size="11" fill="#5b5147">Aqu</text>
+<path d="M424.67 320.67C427.33 322.33 432.67 322.33 435.33 320.67M424.67 331.33C427.33 329.67 432.67 329.67 435.33 331.33M427.67 321.87V330.13M432.33 321.87V330.13" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444" y="329.19" text-anchor="start" font-size="11" fill="#5b5147">Gem</text>
+<text x="120" y="462.64" text-anchor="end" font-size="16" font-weight="bold" fill="#2a2420">Water</text>
+<path d="M148.4 424.67A1.73 1.73 0 1 0 144.93 424.67A1.73 1.73 0 1 0 148.4 424.67ZM145.47 423.4C146.33 421.67 148.33 421 150.33 421C153 421 155 422 156 423.67M155.07 427.33A1.73 1.73 0 1 0 151.6 427.33A1.73 1.73 0 1 0 155.07 427.33ZM154.53 428.6C153.67 430.33 151.67 431 149.67 431C147 431 145 430 144 428.33" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="164" y="429.19" text-anchor="start" font-size="11" fill="#5b5147">Can</text>
+<path d="M284 422.33C285.33 422.33 285.67 423 285.67 424.33V430M285.67 424.33C285.67 422.67 286.67 422.33 287.8 422.33C289 422.33 289.47 423 289.47 424.33V430M289.47 424.33C289.47 422.67 290.47 422.33 291.6 422.33C292.8 422.33 293.33 423 293.33 424.33V429.33C293.33 431 294.33 431.67 296 431.2M294.53 429.67L296.27 431.2L294.4 432.53" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="304" y="429.19" text-anchor="start" font-size="11" fill="#5b5147">Sco</text>
+<path d="M425.33 420.33C428.33 422.67 428.33 429.33 425.33 431.67M434.67 420.33C431.67 422.67 431.67 429.33 434.67 431.67M427.6 426H432.4" fill="none" stroke="#5b5147" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444" y="429.19" text-anchor="start" font-size="11" fill="#5b5147">Pis</text>
+</g>
+<g id="bodies">
+<text x="202" y="176.44" text-anchor="middle" font-size="36" fill="#2a2420">1</text>
+<text x="342" y="176.44" text-anchor="middle" font-size="36" fill="#2a2420">1</text>
+<text x="482" y="176.44" text-anchor="middle" font-size="36" fill="#2a2420">0</text>
+<text x="202" y="276.44" text-anchor="middle" font-size="36" fill="#2a2420">3</text>
+<text x="342" y="276.44" text-anchor="middle" font-size="36" fill="#2a2420">0</text>
+<text x="482" y="276.44" text-anchor="middle" font-size="36" fill="#2a2420">0</text>
+<text x="202" y="376.44" text-anchor="middle" font-size="36" fill="#2a2420">0</text>
+<text x="342" y="376.44" text-anchor="middle" font-size="36" fill="#2a2420">3</text>
+<text x="482" y="376.44" text-anchor="middle" font-size="36" fill="#2a2420">0</text>
+<text x="202" y="476.44" text-anchor="middle" font-size="36" fill="#2a2420">1</text>
+<text x="342" y="476.44" text-anchor="middle" font-size="36" fill="#2a2420">2</text>
+<text x="482" y="476.44" text-anchor="middle" font-size="36" fill="#2a2420">2</text>
+</g>
+</svg>
