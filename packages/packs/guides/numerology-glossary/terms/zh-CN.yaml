@@ -1,0 +1,118 @@
+# 数字命理图和标签页的术语表（简体中文）。每一条只说一个数字怎样由日期或拼写算出，不说任何数字、巅峰数、挑战数、业力债数或业力课题的含义（SPEC 6.10，P2；apps/web/src/lib/charts/numerology-words.test.ts 的禁用词同样适用）。
+# 在本表之前，没有任何内置术语表定义过 numerology: 词条；封闭清单里的八个词条都在这里定义。
+# 由 AI 助手依据各条所列的仓库文件起草，并参照应用自己的中文界面用语（charts.num.*）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
+schema: seshatlas/guide-terms/v1
+guide: numerology-glossary
+locale: zh-CN
+terms:
+  "numerology:life-path":
+    term: "生命路径数"
+    aliases: [ "生命路径", "Life Path", "Life Path number" ]
+    short: "只由出生日期算出的一个数，并附上它的复合数。流派规定日期的两种相加方式之一；所选的大师数集合含有某个数时，化简到它就停下。"
+    body: |
+      本应用有两种算法。“各部分先化简”：日、月、年各自化简（所选大师数集合里的数保留），再相加，再化简。“全部数字相加”：把年、月、日的每一位数字相加，再化简。同一个日期用两种算法，结果可以不同。
+
+      盘里的数字是化简的结果，复合数是最后一次化简开始时的那个和。只读取公历日期，不读取时辰、地点或姓名。
+    see: [ "numerology:compound-number", "numerology:master-number-set", "numerology:pinnacle" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（lifePath：reduce-parts 是保留大师数地把日、月、年各自化简后相加；sum-digits 是年、月、日各位数字之和；这个和是复合数，化简后是数字），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts（盘的内容：life_path 是数字加复合数，只取出生的公历日期；options.life_path_method）和资料包 methods/numerology-default 的 schools.yaml（各流派用哪种算法），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:pinnacle":
+    term: "巅峰数"
+    aliases: [ "巅峰", "Pinnacle", "Pinnacles" ]
+    short: "由出生的月、日、年算出的四个数之一，每个对应一段年龄。图中把它们画成沿年龄线排开的四段。"
+    body: |
+      月、日、年各自化简，并保留大师数。第一个巅峰数是月加日，第二个是日加年，第三个是前两个相加，第四个是月加年。每个和再化简一次，并附上复合数。
+
+      年龄按资料包表里的规则：第一段在 36 减去化为个位数的生命路径数处结束，第二段和第三段各长 9 年，第四段没有终点。
+    see: [ "numerology:life-path", "numerology:compound-number", "numerology:master-number-set", "numerology:challenge" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（pinnacles：m、d、y 各自化简并保留大师数；p1 = m + d，p2 = d + y，p3 = 化简后的 p1 与 p2 相加，p4 = m + y，各自再化简；年龄由 first_ends_at 减去个位数的生命路径数得出，第二、第三段各一个跨度，第四段没有终点），起草者已读" }
+      - { cite: "资料包 methods/numerology-default 的 numbers.yaml（pinnacles：first_ends_at 为 36，span 为 9，count 为 4，以及说明该规则出自两个同一脉络来源的注记），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:challenge":
+    term: "挑战数"
+    aliases: [ "挑战", "Challenge", "Challenges" ]
+    short: "由出生的月、日、年之间的差算出的四个数之一，各先化为个位数。差为 0 就记作 0。应用不给它们附上年龄。"
+    body: |
+      先把月、日、年各自化为个位数，不保留大师数。第一个挑战数是月与日的差，第二个是日与年的差，第三个是前两个差之间的差，第四个是月与年的差。
+
+      差一律不带正负号，所以没有负的挑战数，也可以是 0。图中把四个数排成一行，不写年龄。
+    see: [ "numerology:pinnacle", "numerology:bridge" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（challenges：m、d、y 用 oneDigit；|m - d|、|d - y|、这两个差之间的差、|m - y|；0 仍为 0；没有年龄规则），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts（盘的内容：challenges 是四个数组成的列表，没有年龄），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:compound-number":
+    term: "复合数"
+    aliases: [ "复合", "Compound", "Compound number" ]
+    short: "一次化简开始时的那个和，写在化简后的数字旁边。例如 58 化简时经过 13，最后得 4；旁边写的复合数是 58。"
+    body: |
+      化简一个数，就是把它的各位数字一次次相加，直到只剩一位；遇到所选大师数集合里的数就立即停下。复合数是这次化简开始时的总数：日期各部分化简后的和，或拼写各字母数值的和。生日数的复合数就是当月的日子。
+
+      已经是个位数的数，或者大师数，也带着它由来的复合数。化简途中的各个总数，例如 58 途中的 13，本身不是复合数，不过业力债数的“任一步”规则要读到它们。
+    see: [ "numerology:master-number-set", "numerology:life-path", "numerology:karmic-debt" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（reduce：数字各位相加直到一位，遇到大师数停下；reducedOf：number 是 reduce(compound)；chain：58 得出 58、13、4；birthday：复合数是日），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts（盘的内容：每个数字都带 number 和 compound），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:master-number-set":
+    term: "大师数"
+    aliases: [ "大师数集合", "Master numbers", "Master number set" ]
+    short: "化简到这些数就停下、不再相加各位数字的数。资料包有三套集合：11、22 和 33；11 和 22；以及空集合。盘里写明所用的一套。"
+    body: |
+      化简遇到集合里的数就立即停下，不再化为个位数。不在集合里的数继续化简：44 不在任何一套里，化简得 8。资料包的毕达哥拉斯流派用 11、22 和 33；迦勒底流派不用，所以每个总数都化为个位数，复合数写在旁边。设置里可以改选另一套。
+
+      “大师”是传统对集合里的数的叫法；本应用不给它附加任何说法，这个集合只是算术里的一条停止规则。
+    see: [ "numerology:compound-number", "numerology:life-path" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（reduce：遇到集合里的数停下；注释：44 不是大师数，得 8），起草者已读" }
+      - { cite: "资料包 methods/numerology-default 的 numbers.yaml（master-sets：three 为 11、22、33；two 为 11、22；none 为空）和 schools.yaml（pythagorean 用 three，chaldean 用 none），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:bridge":
+    term: "桥梁数"
+    aliases: [ "桥梁", "Bridge", "Bridge number" ]
+    short: "盘里两个数之间的差（不带正负号），两个数各先化为个位数。哪两个数配成一对，由流派决定。"
+    body: |
+      只用已经算出的数字。资料包的毕达哥拉斯流派把生命路径数与表达数配成一对，把灵魂渴望数与人格数配成一对；资料包里的另一套把生命路径数与表达数配成一对，把生命路径数与生日数配成一对。
+
+      一对数字里只要有一个算不出来，例如条目上没有输入拼写，这一对就不写成数字，盘里改为说明原因。
+    see: [ "numerology:life-path", "numerology:challenge" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（bridge：两个各自化为个位数的数之差的绝对值），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts（盘的内容：bridges，每项有两个键和一个数字或未能算出的原因）和资料包 methods/numerology-default 的 numbers.yaml（bridge-sets：lp-ex-su-pe 与 lp-ex-lp-birthday），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:karmic-debt":
+    term: "业力债数"
+    aliases: [ "业力债", "Karmic Debt", "Karmic debt number" ]
+    short: "资料包列出的四个数（13 和 14，16 和 19）之一，出现在生日数、生命路径数或表达数的复合数里。盘里写明找到哪个数，以及出自这三者中的哪一个。"
+    body: |
+      资料包检查生日数、生命路径数和表达数的复合数。“复合数”规则下，复合数本身必须是这四个数之一；“任一步”规则下，化为个位数途中的任何一个总数都算：58 化简时先得 13 再得 4，所以途中找到了 13。资料包的两个流派都用“复合数”规则。
+
+      只有这三个数都算得出来时才列出清单，因为缺一个数不等于没有业力债数。“业力”是传统的叫法；本应用不给它附加任何说法，也不说业力债数除了在算术里的位置之外是什么。
+    see: [ "numerology:compound-number", "numerology:life-path", "numerology:karmic-lesson" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（debtHit：“compound”规则取复合数本身，“any-step”规则取化简途中的任一总数；chain），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts（盘的内容：karmic_debt 列出 from 和 number，被检查的数缺失时为未能算出）和资料包 methods/numerology-default 的 numbers.yaml（karmic-debt：13、14、16、19；检查 life_path、birthday、expression）及 schools.yaml（debt_scope 为 compound），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:karmic-lesson":
+    term: "业力课题"
+    aliases: [ "Karmic Lessons", "Karmic lesson" ]
+    short: "字母表数值范围内（毕达哥拉斯表是 1 至 9）、输入的拼写里没有任何字母取到的数值。盘里按从小到大列出剩下的这些数值。"
+    body: |
+      资料包的字母表给每个字母一个数值。毕达哥拉斯表的范围是 1 至 9，迦勒底表是 1 至 8。应用读取条目上输入的拉丁字母拼写，业力课题就是这个范围内、拼写里没有任何字母取到的数值。
+
+      没有任何字母的拼写没有清单。盘里不保存拼写本身。“业力”是传统的叫法，本应用不给它附加任何说法。
+    see: [ "numerology:karmic-debt" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts（nameNumbers：lessons 是 range.min 到 range.max 之间没有任何字母取到的数值，从小到大；没有字母的拼写为 null），起草者已读" }
+      - { cite: "资料包 methods/numerology-default 的 letters.yaml（毕达哥拉斯表范围 1 至 9，迦勒底表范围 1 至 8）和 Seshatlas packages/core/src/providers/numerology.ts（盘里没有拼写，也没有字母数值），起草者已读；SPEC.md 第 12.15 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

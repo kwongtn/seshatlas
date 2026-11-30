@@ -1,7 +1,7 @@
 // MM.3c: the leak test of SPEC 10.5 as applied by R-3c E6b (status 9.4). A name-derived system (numerology reads the Latin spelling,
 // gematria the Hebrew one) reads a spelling the person typed on the entity, never its `name`; it enters the cache key as a hash and its
 // payload and text hold numbers and the school only. So a spelling typed on the entity appears NOWHERE in: the bundle (markdown and JSON),
-// the prompt (the chart variables), the copy, the file export (no picture exists: refused), the MCP answers, the logs, the stored
+// the prompt (the chart variables), the copy, the file export (the provider id is no kind: refused; the picture `numerology-pinnacles` has its canary in `wave2-pictures-gate.test.ts`), the MCP answers, the logs, the stored
 // snapshots, the ExportRecords, the audit events or the chart part of the mirror: under every profile that lets the chart leave and under
 // the one that does not. The mirror of the ENTITY carries it (the front matter `spellings`: the owner's own copy of the data, P5, and it
 // is how a mirror import restores it), and so do the entity page and the entity's own export. The control at the end shows the probes

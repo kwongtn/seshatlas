@@ -1,0 +1,118 @@
+# English glossary of the numerology picture and tab, scope numerology. Each entry says how a number is worked out from the date or the spelling, never what a number, a pinnacle, a challenge, a debt or a lesson means (SPEC 6.10, P2; the refused words of apps/web/src/lib/charts/numerology-words.test.ts apply).
+# No other built-in guide served any numerology id before this one: all eight ids of the closed list are defined here.
+# Drafted by an AI assistant from the repository files listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: numerology-glossary
+locale: en
+terms:
+  "numerology:life-path":
+    term: "Life Path number"
+    aliases: [ "Life Path", "life path" ]
+    short: "A number worked out from the date of birth alone, shown with its compound. The school sets one of two ways of adding the date, and a master number is kept when the chosen set holds it."
+    body: |
+      The app has two ways. In 'reduce parts' the day, the month and the year are each reduced, with the numbers of the chosen master set kept, and then added and reduced again. In 'sum digits' every digit of the year, the month and the day is added and the total is reduced. The two ways can end at different numbers for one date.
+
+      The number shown is the result, and the compound is the sum that the last reduction started from. Only the civil date is read: no time of day, place or name.
+    see: [ "numerology:compound-number", "numerology:master-number-set", "numerology:pinnacle" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (lifePath: reduce-parts is reduce(day) + reduce(month) + reduce(year) with the masters kept, sum-digits is the digit sums of year, month and day; the sum is the compound and its reduction the number), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts (the payload: life_path is a number with its compound, from the civil date of the birth only; options.life_path_method), and pack methods/numerology-default schools.yaml (the method each school uses), read by the drafter; SPEC.md section 12.15" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:pinnacle":
+    term: "Pinnacle number"
+    aliases: [ "Pinnacle", "pinnacles" ]
+    short: "One of four numbers worked out from the birth month, day and year, each tied to a span of ages. The picture draws them as four bands along an age line."
+    body: |
+      With the month, the day and the year each reduced and the master numbers kept, the first pinnacle is the month plus the day, the second the day plus the year, the third the first and the second added, and the fourth the month plus the year. Each sum is reduced again and shown with its compound.
+
+      The ages follow the rule of the pack's table: the first span ends at 36 minus the Life Path number reduced to one digit, the second and the third last 9 years each, and the fourth has no end.
+    see: [ "numerology:life-path", "numerology:compound-number", "numerology:master-number-set", "numerology:challenge" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (pinnacles: m, d, y reduced with masters kept; p1 = m + d, p2 = d + y, p3 = p1 + p2, p4 = m + y, each reduced; the ages from first_ends_at, span and the one-digit life path), read by the drafter" }
+      - { cite: "Pack methods/numerology-default numbers.yaml (pinnacles: first_ends_at 36, span 9, count 4, and the note that the rule rests on two sources of one lineage), read by the drafter; SPEC.md section 12.15" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:challenge":
+    term: "Challenge number"
+    aliases: [ "Challenge", "challenges" ]
+    short: "One of four numbers worked out as differences between the birth month, day and year, each reduced to one digit. A 0 stays 0. The app attaches no ages to them."
+    body: |
+      First the month, the day and the year are each reduced to one digit, and no master number is kept. The first challenge is the difference between the month and the day, the second the difference between the day and the year, the third the difference between those two differences, and the fourth the difference between the month and the year.
+
+      A difference is taken without its sign, so no challenge is negative, and it can be 0. The picture draws the four in a row, with no ages.
+    see: [ "numerology:pinnacle", "numerology:bridge" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (challenges: m, d and y by oneDigit; |m - d|, |d - y|, the difference of those two, |m - y|; a zero stays 0; no age rule), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts (the payload: challenges is a list of four numbers, with no ages), read by the drafter; SPEC.md section 12.15" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:compound-number":
+    term: "Compound number"
+    aliases: [ "Compound", "compound" ]
+    short: "The total a reduction starts from, shown beside the reduced number. For 58 the reduction passes 13 and ends at 4; the compound shown is 58."
+    body: |
+      To reduce a number is to add its digits again and again until one digit is left, stopping at once at a number of the chosen master set. The compound is the total at the start of that reduction: the sum of the reduced parts of a date, or the sum of the letter values of a spelling. The compound of a Birthday is the day of the month.
+
+      A number that is already one digit, or a master number, still has the compound it came from. The totals on the way down, such as 13 for 58, are not compounds of their own, though the karmic debt rule 'any step' reads them.
+    see: [ "numerology:master-number-set", "numerology:life-path", "numerology:karmic-debt" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (reduce: digit sums until one digit, stopping at a master; reducedOf: number = reduce(compound); chain: 58 gives 58, 13, 4; birthday: the compound is the day), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts (the payload: every number carries number and compound), read by the drafter; SPEC.md section 12.15" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:master-number-set":
+    term: "Master number set"
+    aliases: [ "Master numbers", "master numbers" ]
+    short: "The numbers at which a reduction stops instead of adding digits again. The pack has three sets: 11, 22 and 33; 11 and 22; and none. The chart names the set it used."
+    body: |
+      A reduction stops at once at a number of the set and does not go on to one digit. A number outside the set is reduced further: 44 is in no set and reduces to 8. The Pythagorean school of the pack uses 11, 22 and 33. The Chaldean school uses none, so each total ends as one digit and the compound is shown beside it. A setting can choose another set.
+
+      'Master' is the tradition's word for a number of the set. The app attaches nothing to it: the set is a stopping rule for the arithmetic.
+    see: [ "numerology:compound-number", "numerology:life-path" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (reduce: stops at a number of the set; the doc comment: 44 is not a master and gives 8), read by the drafter" }
+      - { cite: "Pack methods/numerology-default numbers.yaml (master-sets: three is 11, 22 and 33; two is 11 and 22; none is empty) and schools.yaml (pythagorean uses three, chaldean uses none), read by the drafter; SPEC.md section 12.15" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:bridge":
+    term: "Bridge number"
+    aliases: [ "Bridge", "bridges" ]
+    short: "The difference, without its sign, between two numbers of the chart, each first reduced to one digit. The school names the pairs of numbers."
+    body: |
+      Only numbers already computed are used. The Pythagorean school of the pack pairs Life Path with Expression, and Soul Urge with Personality. Another set in the pack pairs Life Path with Expression, and Life Path with Birthday.
+
+      A bridge is not shown as a number when one of its two numbers cannot be computed, for example when no spelling has been typed on the entry. The chart says why instead.
+    see: [ "numerology:life-path", "numerology:challenge" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (bridge: the absolute difference of two numbers each reduced to one digit), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/numerology.ts (the payload: bridges, each with its two keys and a number or an unavailable reason) and pack methods/numerology-default numbers.yaml (bridge-sets: lp-ex-su-pe and lp-ex-lp-birthday), read by the drafter; SPEC.md section 12.15" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:karmic-debt":
+    term: "Karmic debt number"
+    aliases: [ "Karmic Debt", "debt number" ]
+    short: "One of the pack's four numbers (13 and 14, 16 and 19) found in the compound of the Birthday, the Life Path or the Expression. The chart lists which number was found, and in which of the three."
+    body: |
+      The pack checks the compound of the Birthday, the Life Path and the Expression. Under the rule 'compound' the compound itself must be one of the four numbers. Under the rule 'any step' any total on the way down to one digit counts: 58 reduces to 13 and then 4, so 13 is found on the way. Both schools of the pack use the rule 'compound'.
+
+      The list is shown only when all three numbers could be computed, because a missing number is not the same as no debt number. 'Karmic' is the tradition's word; the app attaches nothing to it and says nothing about a debt number beyond its place in the arithmetic.
+    see: [ "numerology:compound-number", "numerology:life-path", "numerology:karmic-lesson" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (debtHit: the compound itself under 'compound', any total of the chain under 'any-step'; chain), read by the drafter" }
+      - { cite: "Seshatlas numerology.ts (payload: karmic_debt lists from and number, unavailable when a checked number is missing); pack methods/numerology-default numbers.yaml (karmic-debt: four numbers, checked on three) and schools.yaml (debt_scope), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "numerology:karmic-lesson":
+    term: "Karmic lesson"
+    aliases: [ "Karmic Lessons", "lesson numbers" ]
+    short: "A value of the letter table, 1 to 9 in the Pythagorean table, that no letter of the typed spelling carries. The chart lists the values left over, in increasing order."
+    body: |
+      The pack's letter table assigns each letter a value. The Pythagorean table runs from 1 to 9 and the Chaldean table from 1 to 8. The app reads the Latin spelling typed on the entry, and the lessons are the values of that range that no letter of the spelling has.
+
+      A spelling with no letter has no list. The chart does not hold the spelling itself. 'Karmic' is the tradition's word, and the app attaches nothing to it.
+    see: [ "numerology:karmic-debt" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/numerology-kernel.ts (nameNumbers: lessons are the values from range.min to range.max that no letter has, in increasing order, null for a spelling with no letter), read by the drafter" }
+      - { cite: "Pack methods/numerology-default letters.yaml (the Pythagorean table with range 1 to 9, the Chaldean with range 1 to 8) and Seshatlas packages/core/src/providers/numerology.ts (the payload holds no spelling and no letter value), read by the drafter; SPEC.md section 12.15" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

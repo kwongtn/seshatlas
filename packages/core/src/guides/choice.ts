@@ -15,6 +15,9 @@ export const BUILTIN_GUIDE_SCOPES: readonly string[] = [
   'western-astrology',
   'mesoamerican',
   'feng-shui',
+  'vedic',
+  'numerology',
+  'hebrew',
   'spreads',
 ];
 

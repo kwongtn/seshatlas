@@ -19,6 +19,8 @@ const NONE: PictureState = {
   bazi: null,
   vedic: null,
   mesoamerican: null,
+  numerology: null,
+  hebrew: null,
   fengshui: null,
 };
 const gates = exportGates({ redaction_min: 'none' }, null);
@@ -37,8 +39,8 @@ describe('the tabs that have a picture since MM.D', () => {
     expect(KIND_LABEL['mesoamerican-birth']).toBe('charts.export.kind.mesoamerican-birth');
     expect(KIND_LABEL['fengshui-plate']).toBe('charts.export.kind.fengshui-plate');
   });
-  it('and the other tabs of tables only have none yet', () => {
-    for (const tab of ['hebrew', 'human-design', 'numerology', 'gematria', 'kp'] as const)
+  it('and the other tabs of tables only have none yet (Hebrew and Numerology gained theirs in wave 2: approved flip, mm-diagrams-status 4.4)', () => {
+    for (const tab of ['human-design', 'gematria', 'kp'] as const)
       expect(hasPicture(tab), tab).toBe(false);
   });
 });

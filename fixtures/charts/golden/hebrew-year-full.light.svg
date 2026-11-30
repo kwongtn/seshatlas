@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 736" role="img" aria-labelledby="sbb99b89d-title sbb99b89d-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="sbb99b89d-title">Hebrew year and Omer count</title>
+<desc id="sbb99b89d-desc">The months of the Hebrew year in the order of the calendar with the month and day of the date, and the days of the Omer count when the date is in the count. Date: 27 Nisan 5786. Common year. Months of the year: Tishri, Heshvan, Kislev, Tevet, Shevat, Adar, Nisan, Iyar, Sivan, Tammuz, Av, Elul. Day 12 of the count: Hod she-be-Gevurah.</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="736" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="20" y="20" width="600" height="368" fill="none" stroke="#837462" stroke-width="2.5"/>
+<rect x="20" y="402" width="600" height="314" fill="none" stroke="#837462" stroke-width="2.5"/>
+<path d="M320 64L327.68 64.22L335.32 64.89L342.92 66.01L350.44 67.56L357.86 69.55L365.15 71.96L372.28 74.8L379.24 78.04L386 81.68L360 126.72L355.9 124.51L351.69 122.54L347.36 120.82L342.94 119.36L338.45 118.16L333.89 117.22L329.29 116.54L324.65 116.14L320 116Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M386 81.68L392.54 85.72L398.82 90.12L404.85 94.88L410.58 99.99L416.01 105.42L421.12 111.15L425.88 117.18L430.28 123.46L434.32 130L389.28 156L386.84 152.04L384.17 148.23L381.28 144.58L378.19 141.1L374.9 137.81L371.42 134.72L367.77 131.83L363.96 129.16L360 126.72Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M434.32 130L437.96 136.76L441.2 143.72L444.04 150.85L446.45 158.14L448.44 165.56L449.99 173.08L451.11 180.68L451.78 188.32L452 196L400 196L399.86 191.35L399.46 186.71L398.78 182.11L397.84 177.55L396.64 173.06L395.18 168.64L393.46 164.31L391.49 160.1L389.28 156Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M452 196L451.78 203.68L451.11 211.32L449.99 218.92L448.44 226.44L446.45 233.86L444.04 241.15L441.2 248.28L437.96 255.24L434.32 262L389.28 236L391.49 231.9L393.46 227.69L395.18 223.36L396.64 218.94L397.84 214.45L398.78 209.89L399.46 205.29L399.86 200.65L400 196Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M434.32 262L430.28 268.54L425.88 274.82L421.12 280.85L416.01 286.58L410.58 292.01L404.85 297.12L398.82 301.88L392.54 306.28L386 310.32L360 265.28L363.96 262.84L367.77 260.17L371.42 257.28L374.9 254.19L378.19 250.9L381.28 247.42L384.17 243.77L386.84 239.96L389.28 236Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M386 310.32L379.24 313.96L372.28 317.2L365.15 320.04L357.86 322.45L350.44 324.44L342.92 325.99L335.32 327.11L327.68 327.78L320 328L320 276L324.65 275.86L329.29 275.46L333.89 274.78L338.45 273.84L342.94 272.64L347.36 271.18L351.69 269.46L355.9 267.49L360 265.28Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 328L312.32 327.78L304.68 327.11L297.08 325.99L289.56 324.44L282.14 322.45L274.85 320.04L267.72 317.2L260.76 313.96L254 310.32L280 265.28L284.1 267.49L288.31 269.46L292.64 271.18L297.06 272.64L301.55 273.84L306.11 274.78L310.71 275.46L315.35 275.86L320 276Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M254 310.32L247.46 306.28L241.18 301.88L235.15 297.12L229.42 292.01L223.99 286.58L218.88 280.85L214.12 274.82L209.72 268.54L205.68 262L250.72 236L253.16 239.96L255.83 243.77L258.72 247.42L261.81 250.9L265.1 254.19L268.58 257.28L272.23 260.17L276.04 262.84L280 265.28Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M205.68 262L202.04 255.24L198.8 248.28L195.96 241.15L193.55 233.86L191.56 226.44L190.01 218.92L188.89 211.32L188.22 203.68L188 196L240 196L240.14 200.65L240.54 205.29L241.22 209.89L242.16 214.45L243.36 218.94L244.82 223.36L246.54 227.69L248.51 231.9L250.72 236Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M188 196L188.22 188.32L188.89 180.68L190.01 173.08L191.56 165.56L193.55 158.14L195.96 150.85L198.8 143.72L202.04 136.76L205.68 130L250.72 156L248.51 160.1L246.54 164.31L244.82 168.64L243.36 173.06L242.16 177.55L241.22 182.11L240.54 186.71L240.14 191.35L240 196Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M205.68 130L209.72 123.46L214.12 117.18L218.88 111.15L223.99 105.42L229.42 99.99L235.15 94.88L241.18 90.12L247.46 85.72L254 81.68L280 126.72L276.04 129.16L272.23 131.83L268.58 134.72L265.1 137.81L261.81 141.1L258.72 144.58L255.83 148.23L253.16 152.04L250.72 156Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M254 81.68L260.76 78.04L267.72 74.8L274.85 71.96L282.14 69.55L289.56 67.56L297.08 66.01L304.68 64.89L312.32 64.22L320 64L320 116L315.35 116.14L310.71 116.54L306.11 117.22L301.55 118.16L297.06 119.36L292.64 120.82L288.31 122.54L284.1 124.51L280 126.72Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="124" y="468" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="192" y="468" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="260" y="468" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="328" y="468" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="396" y="468" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="464" y="468" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="532" y="468" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="124" y="498" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="192" y="498" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="260" y="498" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="328" y="498" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="396" y="498" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="464" y="498" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="532" y="498" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="124" y="528" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="192" y="528" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="260" y="528" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="328" y="528" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="396" y="528" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="464" y="528" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="532" y="528" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="124" y="558" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="192" y="558" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="260" y="558" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="328" y="558" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="396" y="558" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="464" y="558" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="532" y="558" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="124" y="588" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="192" y="588" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="260" y="588" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="328" y="588" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="396" y="588" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="464" y="588" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="532" y="588" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="124" y="618" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="192" y="618" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="260" y="618" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="328" y="618" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="396" y="618" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="464" y="618" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="532" y="618" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="124" y="648" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="192" y="648" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="260" y="648" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="328" y="648" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="396" y="648" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="464" y="648" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="532" y="648" width="68" height="30" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+</g>
+<g id="cycles">
+<text x="32" y="42" text-anchor="start" font-size="12" font-weight="bold" fill="#5b5147">Months of the year</text>
+<text x="346.92" y="99.54" text-anchor="middle" font-size="11" fill="#5b5147">1</text>
+<text x="357.27" y="53.1" text-anchor="start" font-size="12" fill="#2a2420">Tishri</text>
+<text x="393.54" y="126.46" text-anchor="middle" font-size="11" fill="#5b5147">2</text>
+<text x="421.82" y="92.45" text-anchor="start" font-size="12" fill="#2a2420">Heshvan</text>
+<text x="420.46" y="173.08" text-anchor="middle" font-size="11" fill="#5b5147">3</text>
+<text x="459.09" y="160.61" text-anchor="start" font-size="12" fill="#2a2420">Kislev</text>
+<text x="420.46" y="226.92" text-anchor="middle" font-size="11" fill="#5b5147">4</text>
+<text x="459.09" y="239.31" text-anchor="start" font-size="12" fill="#2a2420">Tevet</text>
+<text x="393.54" y="273.54" text-anchor="middle" font-size="11" fill="#5b5147">5</text>
+<text x="421.82" y="307.47" text-anchor="start" font-size="12" fill="#2a2420">Shevat</text>
+<text x="346.92" y="300.46" text-anchor="middle" font-size="11" fill="#5b5147">6</text>
+<text x="357.27" y="346.82" text-anchor="start" font-size="12" fill="#2a2420">Adar</text>
+<text x="293.08" y="295.46" text-anchor="middle" font-size="11" font-weight="bold" fill="#2a2420">7</text>
+<text x="293.08" y="307.46" text-anchor="middle" font-size="9" fill="#5b5147">Date</text>
+<text x="282.73" y="346.82" text-anchor="end" font-size="12" font-weight="bold" fill="#2a2420">Nisan</text>
+<path d="M320 328L312.32 327.78L304.68 327.11L297.08 325.99L289.56 324.44L282.14 322.45L274.85 320.04L267.72 317.2L260.76 313.96L254 310.32L280 265.28L284.1 267.49L288.31 269.46L292.64 271.18L297.06 272.64L301.55 273.84L306.11 274.78L310.71 275.46L315.35 275.86L320 276Z" fill="none" stroke="#2a2420" stroke-width="3.5" stroke-linejoin="round"/>
+<line x1="266.01" y1="304.29" x2="257.53" y2="321.29" fill="none" stroke="#2a2420" stroke-width="3" stroke-linecap="round"/>
+<text x="246.46" y="273.54" text-anchor="middle" font-size="11" fill="#5b5147">8</text>
+<text x="218.18" y="307.47" text-anchor="end" font-size="12" fill="#2a2420">Iyar</text>
+<text x="219.54" y="226.92" text-anchor="middle" font-size="11" fill="#5b5147">9</text>
+<text x="180.91" y="239.31" text-anchor="end" font-size="12" fill="#2a2420">Sivan</text>
+<text x="219.54" y="173.08" text-anchor="middle" font-size="11" fill="#5b5147">10</text>
+<text x="180.91" y="160.61" text-anchor="end" font-size="12" fill="#2a2420">Tammuz</text>
+<text x="246.46" y="126.46" text-anchor="middle" font-size="11" fill="#5b5147">11</text>
+<text x="218.18" y="92.45" text-anchor="end" font-size="12" fill="#2a2420">Av</text>
+<text x="293.08" y="99.54" text-anchor="middle" font-size="11" fill="#5b5147">12</text>
+<text x="282.73" y="53.1" text-anchor="end" font-size="12" fill="#2a2420">Elul</text>
+<text x="320" y="154" text-anchor="middle" font-size="10" fill="#5b5147">Date</text>
+<text x="320" y="188" text-anchor="middle" font-size="30" font-weight="bold" fill="#2a2420">27</text>
+<text x="320" y="210" text-anchor="middle" font-size="14" fill="#2a2420">Nisan</text>
+<text x="320" y="228" text-anchor="middle" font-size="12" fill="#5b5147">5786</text>
+<text x="320" y="246" text-anchor="middle" font-size="10" fill="#5b5147">Common year</text>
+<text x="32" y="374" text-anchor="start" font-size="11" fill="#5b5147">Months in the year</text>
+<text x="152.2" y="374" text-anchor="start" font-size="11" fill="#2a2420">12</text>
+<text x="32" y="424" text-anchor="start" font-size="12" font-weight="bold" fill="#5b5147">Omer count, by week and day of the week</text>
+<text x="362" y="442" text-anchor="middle" font-size="10" fill="#5b5147">Day of the week</text>
+<text x="32" y="460" text-anchor="start" font-size="10" fill="#5b5147">Week</text>
+<text x="158" y="460" text-anchor="middle" font-size="11" fill="#2a2420">Hesed</text>
+<text x="116" y="488" text-anchor="end" font-size="11" fill="#2a2420">Hesed</text>
+<text x="226" y="460" text-anchor="middle" font-size="11" fill="#2a2420">Gevurah</text>
+<text x="116" y="518" text-anchor="end" font-size="11" fill="#2a2420">Gevurah</text>
+<text x="294" y="460" text-anchor="middle" font-size="11" fill="#2a2420">Tiferet</text>
+<text x="116" y="548" text-anchor="end" font-size="11" fill="#2a2420">Tiferet</text>
+<text x="362" y="460" text-anchor="middle" font-size="11" fill="#2a2420">Netzach</text>
+<text x="116" y="578" text-anchor="end" font-size="11" fill="#2a2420">Netzach</text>
+<text x="430" y="460" text-anchor="middle" font-size="11" fill="#2a2420">Hod</text>
+<text x="116" y="608" text-anchor="end" font-size="11" fill="#2a2420">Hod</text>
+<text x="498" y="460" text-anchor="middle" font-size="11" fill="#2a2420">Yesod</text>
+<text x="116" y="638" text-anchor="end" font-size="11" fill="#2a2420">Yesod</text>
+<text x="566" y="460" text-anchor="middle" font-size="11" fill="#2a2420">Malkhut</text>
+<text x="116" y="668" text-anchor="end" font-size="11" fill="#2a2420">Malkhut</text>
+<text x="158" y="488" text-anchor="middle" font-size="13" fill="#2a2420">1</text>
+<text x="226" y="488" text-anchor="middle" font-size="13" fill="#2a2420">2</text>
+<text x="294" y="488" text-anchor="middle" font-size="13" fill="#2a2420">3</text>
+<text x="362" y="488" text-anchor="middle" font-size="13" fill="#2a2420">4</text>
+<text x="430" y="488" text-anchor="middle" font-size="13" fill="#2a2420">5</text>
+<text x="498" y="488" text-anchor="middle" font-size="13" fill="#2a2420">6</text>
+<text x="566" y="488" text-anchor="middle" font-size="13" fill="#2a2420">7</text>
+<text x="158" y="518" text-anchor="middle" font-size="13" fill="#2a2420">8</text>
+<text x="226" y="518" text-anchor="middle" font-size="13" fill="#2a2420">9</text>
+<text x="294" y="518" text-anchor="middle" font-size="13" fill="#2a2420">10</text>
+<text x="362" y="518" text-anchor="middle" font-size="13" fill="#2a2420">11</text>
+<text x="430" y="512" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a2420">12</text>
+<text x="430" y="524" text-anchor="middle" font-size="9" fill="#5b5147">Date</text>
+<rect x="396" y="498" width="68" height="30" fill="none" stroke="#2a2420" stroke-width="3.5"/>
+<text x="498" y="518" text-anchor="middle" font-size="13" fill="#2a2420">13</text>
+<text x="566" y="518" text-anchor="middle" font-size="13" fill="#2a2420">14</text>
+<text x="158" y="548" text-anchor="middle" font-size="13" fill="#2a2420">15</text>
+<text x="226" y="548" text-anchor="middle" font-size="13" fill="#2a2420">16</text>
+<text x="294" y="548" text-anchor="middle" font-size="13" fill="#2a2420">17</text>
+<text x="362" y="548" text-anchor="middle" font-size="13" fill="#2a2420">18</text>
+<text x="430" y="548" text-anchor="middle" font-size="13" fill="#2a2420">19</text>
+<text x="498" y="548" text-anchor="middle" font-size="13" fill="#2a2420">20</text>
+<text x="566" y="548" text-anchor="middle" font-size="13" fill="#2a2420">21</text>
+<text x="158" y="578" text-anchor="middle" font-size="13" fill="#2a2420">22</text>
+<text x="226" y="578" text-anchor="middle" font-size="13" fill="#2a2420">23</text>
+<text x="294" y="578" text-anchor="middle" font-size="13" fill="#2a2420">24</text>
+<text x="362" y="578" text-anchor="middle" font-size="13" fill="#2a2420">25</text>
+<text x="430" y="578" text-anchor="middle" font-size="13" fill="#2a2420">26</text>
+<text x="498" y="578" text-anchor="middle" font-size="13" fill="#2a2420">27</text>
+<text x="566" y="578" text-anchor="middle" font-size="13" fill="#2a2420">28</text>
+<text x="158" y="608" text-anchor="middle" font-size="13" fill="#2a2420">29</text>
+<text x="226" y="608" text-anchor="middle" font-size="13" fill="#2a2420">30</text>
+<text x="294" y="608" text-anchor="middle" font-size="13" fill="#2a2420">31</text>
+<text x="362" y="608" text-anchor="middle" font-size="13" fill="#2a2420">32</text>
+<text x="430" y="608" text-anchor="middle" font-size="13" fill="#2a2420">33</text>
+<text x="498" y="608" text-anchor="middle" font-size="13" fill="#2a2420">34</text>
+<text x="566" y="608" text-anchor="middle" font-size="13" fill="#2a2420">35</text>
+<text x="158" y="638" text-anchor="middle" font-size="13" fill="#2a2420">36</text>
+<text x="226" y="638" text-anchor="middle" font-size="13" fill="#2a2420">37</text>
+<text x="294" y="638" text-anchor="middle" font-size="13" fill="#2a2420">38</text>
+<text x="362" y="638" text-anchor="middle" font-size="13" fill="#2a2420">39</text>
+<text x="430" y="638" text-anchor="middle" font-size="13" fill="#2a2420">40</text>
+<text x="498" y="638" text-anchor="middle" font-size="13" fill="#2a2420">41</text>
+<text x="566" y="638" text-anchor="middle" font-size="13" fill="#2a2420">42</text>
+<text x="158" y="668" text-anchor="middle" font-size="13" fill="#2a2420">43</text>
+<text x="226" y="668" text-anchor="middle" font-size="13" fill="#2a2420">44</text>
+<text x="294" y="668" text-anchor="middle" font-size="13" fill="#2a2420">45</text>
+<text x="362" y="668" text-anchor="middle" font-size="13" fill="#2a2420">46</text>
+<text x="430" y="668" text-anchor="middle" font-size="13" fill="#2a2420">47</text>
+<text x="498" y="668" text-anchor="middle" font-size="13" fill="#2a2420">48</text>
+<text x="566" y="668" text-anchor="middle" font-size="13" fill="#2a2420">49</text>
+<text x="32" y="702" text-anchor="start" font-size="12" fill="#5b5147">Day of the count</text>
+<text x="147.52" y="702" text-anchor="start" font-size="12" font-weight="bold" fill="#2a2420">12</text>
+<text x="169.92" y="702" text-anchor="start" font-size="12" fill="#2a2420">Hod she-be-Gevurah</text>
+</g>
+</svg>

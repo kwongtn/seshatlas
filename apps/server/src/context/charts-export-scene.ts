@@ -6,7 +6,9 @@ import type {
   ChartExportChart,
   ChartExportRequest,
   FengShuiPayload,
+  HebrewPayload,
   MesoamericanPayload,
+  NumerologyPayload,
   VedicPayload,
   WesternPayload,
   ZiweiPayload,
@@ -18,7 +20,11 @@ import {
   buildDiagramScene,
   buildFengShuiMansionsScene,
   buildFengShuiPlateScene,
+  buildHebrewYearScene,
   buildMesoamericanBirthScene,
+  buildNumerologyPinnaclesScene,
+  buildVedicDashaScene,
+  buildVedicNakshatraInputScene,
   buildVedicNorthScene,
   buildVedicSouthScene,
   buildWesternScene,
@@ -37,6 +43,7 @@ import {
   mesoamericanBirthOf,
   type Scene,
   vedicBoxesOf,
+  vedicNakshatraOf,
   WESTERN_LAYERS,
   walkNodes,
   withFooter,
@@ -53,6 +60,8 @@ export interface ExportParts {
   vedic?: VedicPayload | undefined;
   mesoamerican?: MesoamericanPayload | undefined;
   fengShui?: FengShuiPayload | undefined;
+  numerology?: NumerologyPayload | undefined;
+  hebrew?: HebrewPayload | undefined;
   /** The payload of the provider a diagram pack draws (the pack reads it only through its own pointers). */
   diagram?: unknown;
 }
@@ -198,6 +207,33 @@ export function chartScene(
           })
         : null;
     }
+    case 'vedic-dasha':
+      // The periods and the lords' names only: no place field is read (a place-free export is the same bytes).
+      return parts.vedic
+        ? buildVedicDashaScene(parts.vedic, { ...base, language, strings: S.vedicDasha })
+        : null;
+    case 'vedic-nakshatra': {
+      // Never a picture with unnamed parts: a payload without the 27 names is a typed refusal here (the route recomputes a stale stored
+      // one first), not the builder's own note.
+      const ring = parts.vedic && vedicNakshatraOf(parts.vedic, language);
+      return ring?.status === 'ok'
+        ? buildVedicNakshatraInputScene(ring, { ...base, language, strings: S.vedicNakshatra })
+        : null;
+    }
+    case 'numerology-pinnacles':
+      // The date-derived fields only (the builder's one door); a name-derived number or a spelling is never read.
+      return parts.numerology
+        ? buildNumerologyPinnaclesScene(parts.numerology, {
+            ...base,
+            language,
+            strings: S.numerologyPinnacles,
+          })
+        : null;
+    case 'hebrew-year':
+      // Under `sunset` a withheld place makes the payload's date a typed state, and the builder shows it.
+      return parts.hebrew
+        ? buildHebrewYearScene(parts.hebrew, { ...base, language, strings: S.hebrewYear })
+        : null;
   }
 }
 
@@ -246,14 +282,30 @@ function headerLines(
   // A pack is judged by the provider it draws; a built-in picture by its kind.
   const system = input.diagram ? input.diagram.pack.provider : input.kind;
   const approx =
-    system === 'vedic' || system.startsWith('vedic-')
-      ? H.approxVedic
-      : system === 'feng-shui' || system.startsWith('fengshui')
-        ? H.approxFengShui
-        : // the civil date only (Mesoamerican), or no birth time at all (the names of numerology and gematria): nothing to caveat
-          ['mesoamerican', 'mesoamerican-birth', 'numerology', 'gematria'].includes(system)
-          ? null
-          : H.approx;
+    system === 'vedic-dasha'
+      ? H.approxDasha
+      : system === 'vedic-nakshatra'
+        ? H.approxNakshatra
+        : system === 'hebrew-year'
+          ? // the Hebrew day turns at civil midnight unless the person chose sunset: only then does the time of birth change the date
+            parts.hebrew?.options?.day_begins === 'sunset'
+            ? H.approxHebrew
+            : null
+          : system === 'vedic' || system.startsWith('vedic-')
+            ? H.approxVedic
+            : system === 'feng-shui' || system.startsWith('fengshui')
+              ? H.approxFengShui
+              : // the civil date only (Mesoamerican), the date alone (the numerology pinnacles), or no birth time at all (the names of
+                // numerology and gematria): nothing to caveat
+                [
+                    'mesoamerican',
+                    'mesoamerican-birth',
+                    'numerology',
+                    'numerology-pinnacles',
+                    'gematria',
+                  ].includes(system)
+                ? null
+                : H.approx;
   return [
     {
       text: input.label ? fill(H.labelled, { kind, label: input.label }) : kind,

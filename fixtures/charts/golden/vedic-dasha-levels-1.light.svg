@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 254" role="img" aria-labelledby="s873f7868-title s873f7868-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s873f7868-title">Vedic dasha periods</title>
+<desc id="s873f7868-desc">Vedic dasha periods: the lords in running order, each as wide as its years. Vimshottari. Level 1: Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury, Ketu. Balance at birth: 8.635929 years, 3154.328 days. Running periods: Level 1 Rahu. As of 2026-11-26 (UTC).</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="254" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="20" y="78" width="100" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="120" y="78" width="30" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="150" y="78" width="50" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="200" y="78" width="35" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="235" y="78" width="90" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="325" y="78" width="80" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="405" y="78" width="95" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="500" y="78" width="85" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+<rect x="585" y="78" width="35" height="56" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+</g>
+<g id="cycles">
+<text x="70" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Venus</text>
+<text x="135" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Su</text>
+<text x="175" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Moon</text>
+<text x="217.5" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Ma</text>
+<text x="280" y="109.48" text-anchor="middle" font-size="12" font-weight="bold" fill="#2a2420">Rahu</text>
+<text x="365" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Jupiter</text>
+<text x="452.5" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Saturn</text>
+<text x="542.5" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Mercury</text>
+<text x="602.5" y="109.48" text-anchor="middle" font-size="12" fill="#2a2420">Ke</text>
+<text x="20" y="73" text-anchor="start" font-size="10" fill="#5b5147">Level 1</text>
+<text x="20" y="36" text-anchor="start" font-size="12" font-weight="bold" fill="#2a2420">Vimshottari</text>
+<line x1="261.13" y1="59" x2="261.13" y2="140" fill="none" stroke="#2a2420" stroke-width="1.5"/>
+<text x="261.13" y="55" text-anchor="middle" font-size="11" fill="#2a2420">As of 2026-11-26 (UTC)</text>
+<line x1="76.82" y1="152" x2="120" y2="152" fill="none" stroke="#2a2420" stroke-width="1.5"/>
+<line x1="76.82" y1="147" x2="76.82" y2="157" fill="none" stroke="#2a2420" stroke-width="1.5"/>
+<line x1="120" y1="147" x2="120" y2="157" fill="none" stroke="#2a2420" stroke-width="1.5"/>
+<text x="76.82" y="172" text-anchor="start" font-size="10" fill="#5b5147">Birth</text>
+<text x="76.82" y="186" text-anchor="start" font-size="11" font-weight="bold" fill="#2a2420">Balance at birth: 8.635929 years</text>
+<text x="20" y="206" text-anchor="start" font-size="12" font-weight="bold" fill="#2a2420">Running periods</text>
+<text x="20" y="230" text-anchor="start" font-size="11" font-weight="bold" fill="#2a2420">1</text>
+<text x="44" y="230" text-anchor="start" font-size="11" fill="#2a2420">Rahu</text>
+<rect x="235" y="78" width="90" height="56" fill="none" stroke="#2a2420" stroke-width="3"/>
+</g>
+</svg>

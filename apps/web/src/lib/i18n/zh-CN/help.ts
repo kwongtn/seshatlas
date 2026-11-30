@@ -40,6 +40,9 @@ export default {
   'help.chart.group.bazi-solar-term': '节气',
   'help.chart.group.meso': '中美洲历法',
   'help.chart.group.fengshui': '风水',
+  'help.chart.group.vedic': '吠陀占星',
+  'help.chart.group.numerology': '数字命理',
+  'help.chart.group.hebrew': '希伯来历',
 
   'help.app.bundle.term': '导出内容',
   'help.app.bundle.short': '从一次占卜整理出来的文字，方便你自己粘贴给 AI 助手。',

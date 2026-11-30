@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 386" role="img" aria-labelledby="s36a26f04-title s36a26f04-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s36a26f04-title">Hebrew year and Omer count</title>
+<desc id="s36a26f04-desc">The months of the Hebrew year in the order of the calendar with the month and day of the date, and the days of the Omer count when the date is in the count. Date: 8 Kislev 5787. Leap year. Months of the year: Tishri, Heshvan, Kislev, Tevet, Shevat, Adar I, Adar II, Nisan, Iyar, Sivan, Tammuz, Av, Elul.</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="386" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="20" y="20" width="600" height="346" fill="none" stroke="#837462" stroke-width="2.5"/>
+<path d="M320 64L327.97 64.24L335.91 64.96L343.79 66.16L351.59 67.84L359.27 69.98L366.81 72.58L374.17 75.63L381.34 79.12L357.18 125.16L352.83 123.05L348.37 121.2L343.8 119.62L339.15 118.32L334.42 117.31L329.64 116.58L324.83 116.15L320 116Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M381.34 79.12L388.29 83.04L394.98 87.37L401.41 92.09L407.53 97.2L413.34 102.66L418.8 108.47L423.91 114.59L428.63 121.02L385.84 150.55L382.97 146.66L379.88 142.95L376.57 139.43L373.05 136.12L369.34 133.03L365.45 130.16L361.39 127.54L357.18 125.16Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M428.63 121.02L432.96 127.71L436.88 134.66L440.37 141.83L443.42 149.19L446.02 156.73L448.16 164.41L449.84 172.21L451.04 180.09L399.42 186.36L398.69 181.58L397.68 176.85L396.38 172.2L394.8 167.63L392.95 163.17L390.84 158.82L388.46 154.61L385.84 150.55Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M451.04 180.09L451.76 188.03L452 196L451.76 203.97L451.04 211.91L449.84 219.79L448.16 227.59L446.02 235.27L443.42 242.81L394.8 224.37L396.38 219.8L397.68 215.15L398.69 210.42L399.42 205.64L399.85 200.83L400 196L399.85 191.17L399.42 186.36Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M443.42 242.81L440.37 250.17L436.88 257.34L432.96 264.29L428.63 270.98L423.91 277.41L418.8 283.53L413.34 289.34L407.53 294.8L373.05 255.88L376.57 252.57L379.88 249.05L382.97 245.34L385.84 241.45L388.46 237.39L390.84 233.18L392.95 228.83L394.8 224.37Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M407.53 294.8L401.41 299.91L394.98 304.63L388.29 308.96L381.34 312.88L374.17 316.37L366.81 319.42L359.27 322.02L351.59 324.16L339.15 273.68L343.8 272.38L348.37 270.8L352.83 268.95L357.18 266.84L361.39 264.46L365.45 261.84L369.34 258.97L373.05 255.88Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M351.59 324.16L343.79 325.84L335.91 327.04L327.97 327.76L320 328L312.03 327.76L304.09 327.04L296.21 325.84L288.41 324.16L300.85 273.68L305.58 274.69L310.36 275.42L315.17 275.85L320 276L324.83 275.85L329.64 275.42L334.42 274.69L339.15 273.68Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M288.41 324.16L280.73 322.02L273.19 319.42L265.83 316.37L258.66 312.88L251.71 308.96L245.02 304.63L238.59 299.91L232.47 294.8L266.95 255.88L270.66 258.97L274.55 261.84L278.61 264.46L282.82 266.84L287.17 268.95L291.63 270.8L296.2 272.38L300.85 273.68Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M232.47 294.8L226.66 289.34L221.2 283.53L216.09 277.41L211.37 270.98L207.04 264.29L203.12 257.34L199.63 250.17L196.58 242.81L245.2 224.37L247.05 228.83L249.16 233.18L251.54 237.39L254.16 241.45L257.03 245.34L260.12 249.05L263.43 252.57L266.95 255.88Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M196.58 242.81L193.98 235.27L191.84 227.59L190.16 219.79L188.96 211.91L188.24 203.97L188 196L188.24 188.03L188.96 180.09L240.58 186.36L240.15 191.17L240 196L240.15 200.83L240.58 205.64L241.31 210.42L242.32 215.15L243.62 219.8L245.2 224.37Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M188.96 180.09L190.16 172.21L191.84 164.41L193.98 156.73L196.58 149.19L199.63 141.83L203.12 134.66L207.04 127.71L211.37 121.02L254.16 150.55L251.54 154.61L249.16 158.82L247.05 163.17L245.2 167.63L243.62 172.2L242.32 176.85L241.31 181.58L240.58 186.36Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M211.37 121.02L216.09 114.59L221.2 108.47L226.66 102.66L232.47 97.2L238.59 92.09L245.02 87.37L251.71 83.04L258.66 79.12L282.82 125.16L278.61 127.54L274.55 130.16L270.66 133.03L266.95 136.12L263.43 139.43L260.12 142.95L257.03 146.66L254.16 150.55Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M258.66 79.12L265.83 75.63L273.19 72.58L280.73 69.98L288.41 67.84L296.21 66.16L304.09 64.96L312.03 64.24L320 64L320 116L315.17 116.15L310.36 116.58L305.58 117.31L300.85 118.32L296.2 119.62L291.63 121.2L287.17 123.05L282.82 125.16Z" fill="#fbf7f0" stroke="#837462" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<g id="cycles">
+<text x="32" y="42" text-anchor="start" font-size="12" font-weight="bold" fill="#5b5147">Months of the year</text>
+<text x="344.89" y="99.02" text-anchor="middle" font-size="11" fill="#5b5147">1</text>
+<text x="354.46" y="52.33" text-anchor="start" font-size="12" fill="#2a2420">Tishri</text>
+<text x="388.96" y="122.15" text-anchor="middle" font-size="11" fill="#5b5147">2</text>
+<text x="415.49" y="86.15" text-anchor="start" font-size="12" fill="#2a2420">Heshvan</text>
+<text x="417.24" y="158.12" text-anchor="middle" font-size="11" font-weight="bold" fill="#2a2420">3</text>
+<text x="417.24" y="170.12" text-anchor="middle" font-size="9" fill="#5b5147">Date</text>
+<text x="454.64" y="146.05" text-anchor="start" font-size="12" font-weight="bold" fill="#2a2420">Kislev</text>
+<path d="M428.63 121.02L432.96 127.71L436.88 134.66L440.37 141.83L443.42 149.19L446.02 156.73L448.16 164.41L449.84 172.21L451.04 180.09L399.42 186.36L398.69 181.58L397.68 176.85L396.38 172.2L394.8 167.63L392.95 163.17L390.84 158.82L388.46 154.61L385.84 150.55Z" fill="none" stroke="#2a2420" stroke-width="3.5" stroke-linejoin="round"/>
+<line x1="427.14" y1="139.77" x2="443.96" y2="130.94" fill="none" stroke="#2a2420" stroke-width="3" stroke-linecap="round"/>
+<text x="423.24" y="212.54" text-anchor="middle" font-size="11" fill="#5b5147">4</text>
+<text x="462.95" y="218.29" text-anchor="start" font-size="12" fill="#2a2420">Tevet</text>
+<text x="405.59" y="259.08" text-anchor="middle" font-size="11" fill="#5b5147">5</text>
+<text x="438.51" y="286.33" text-anchor="start" font-size="12" fill="#2a2420">Shevat</text>
+<text x="368.33" y="292.09" text-anchor="middle" font-size="11" fill="#5b5147">6</text>
+<text x="386.92" y="334.59" text-anchor="start" font-size="12" fill="#2a2420">Adar I</text>
+<text x="320" y="304" text-anchor="middle" font-size="11" fill="#5b5147">7</text>
+<text x="320" y="352" text-anchor="middle" font-size="12" fill="#2a2420">Adar II</text>
+<text x="271.67" y="292.09" text-anchor="middle" font-size="11" fill="#5b5147">8</text>
+<text x="253.08" y="334.59" text-anchor="end" font-size="12" fill="#2a2420">Nisan</text>
+<text x="234.41" y="259.08" text-anchor="middle" font-size="11" fill="#5b5147">9</text>
+<text x="201.49" y="286.33" text-anchor="end" font-size="12" fill="#2a2420">Iyar</text>
+<text x="216.76" y="212.54" text-anchor="middle" font-size="11" fill="#5b5147">10</text>
+<text x="177.05" y="218.29" text-anchor="end" font-size="12" fill="#2a2420">Sivan</text>
+<text x="222.76" y="163.12" text-anchor="middle" font-size="11" fill="#5b5147">11</text>
+<text x="185.36" y="146.05" text-anchor="end" font-size="12" fill="#2a2420">Tammuz</text>
+<text x="251.04" y="122.15" text-anchor="middle" font-size="11" fill="#5b5147">12</text>
+<text x="224.51" y="86.15" text-anchor="end" font-size="12" fill="#2a2420">Av</text>
+<text x="295.11" y="99.02" text-anchor="middle" font-size="11" fill="#5b5147">13</text>
+<text x="285.54" y="52.33" text-anchor="end" font-size="12" fill="#2a2420">Elul</text>
+<text x="320" y="154" text-anchor="middle" font-size="10" fill="#5b5147">Date</text>
+<text x="320" y="188" text-anchor="middle" font-size="30" font-weight="bold" fill="#2a2420">8</text>
+<text x="320" y="210" text-anchor="middle" font-size="14" fill="#2a2420">Kislev</text>
+<text x="320" y="228" text-anchor="middle" font-size="12" fill="#5b5147">5787</text>
+<text x="320" y="246" text-anchor="middle" font-size="10" fill="#5b5147">Leap year</text>
+</g>
+</svg>

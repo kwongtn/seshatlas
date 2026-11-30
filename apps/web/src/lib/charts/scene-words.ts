@@ -5,6 +5,7 @@ import {
   type FengShuiPayload,
   HOUSE_SYSTEMS,
   type MesoamericanPayload,
+  type NumerologyPayload,
   VEDIC_GRAHAS,
   type VedicPayload,
   type WesternPayload,
@@ -14,7 +15,11 @@ import {
 import {
   buildFengShuiMansionsScene,
   buildFengShuiPlateScene,
+  buildHebrewYearInputScene,
   buildMesoamericanBirthScene,
+  buildNumerologyPinnaclesScene,
+  buildVedicDashaInputScene,
+  buildVedicNakshatraInputScene,
   buildVedicNorthScene,
   buildVedicSouthScene,
   buildWesternScene,
@@ -26,12 +31,20 @@ import {
   fengShuiMansionsOf,
   fengShuiPlateOf,
   fengShuiWords,
+  type HebrewYearInput,
+  type HebrewYearStrings,
+  hebrewYearWords,
   mesoamericanBirthOf,
   mesoamericanBirthWords,
+  numerologyPinnaclesWords,
   type Scene,
+  type VedicDashaInput,
+  type VedicNakshatraInput,
   type VedicSquareInput,
   type VedicStrings,
   vedicBoxesOf,
+  vedicDashaWords,
+  vedicNakshatraWords,
   type WesternLayer,
   type WesternStrings,
   type ZiweiPeriodName,
@@ -373,6 +386,101 @@ export function fengShuiPlateScene(
       density,
       orientation,
       plate,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+// ---- Wave 2 (MM.D): the Vedic dasha bars and nakshatra ring, the numerology pinnacles, the Hebrew year ----
+// As in wave 1 the words are core's own tables (`vedicDashaWords`, ...): the very strings a saved file is written with, in the chart
+// language. The input is read once by the figure (it needs it for its table twin and its marks) and handed in; a scene core cannot draw
+// (a number out of range) is null, never a half picture.
+
+/** The dasha bars of a payload's dasha (`vedicDashaOf`), or null when there are none to draw. */
+export function vedicDashaScene(
+  input: VedicDashaInput | null,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildVedicDashaInputScene(input, {
+      language: lang,
+      strings: vedicDashaWords(lang),
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The nakshatra ring of a payload's grahas (`vedicNakshatraOf`): the typed state of a payload without the 27 names is a scene too. */
+export function vedicNakshatraScene(
+  input: VedicNakshatraInput | null,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildVedicNakshatraInputScene(input, {
+      language: lang,
+      strings: vedicNakshatraWords(lang),
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** The pinnacles and challenges of a numerology payload; a payload with no date of birth is the typed state, a scene of one sentence. */
+export function numerologyPinnaclesScene(
+  payload: NumerologyPayload,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  try {
+    return buildNumerologyPinnaclesScene(payload, {
+      language: lang,
+      strings: numerologyPinnaclesWords(lang),
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The words of the Hebrew picture on the page: core's table, with the sentence of a date that turns at sunset without the place said in
+ * the tab's own words (`withheld`, the same sentence the tab writes, with its full stop taken off: the builder adds its own). The saved
+ * file keeps core's sentence, which avoids characters the outlined text set lacks.
+ */
+export const hebrewPageWords = (lang: ChartLang, withheld: string): HebrewYearStrings => ({
+  ...hebrewYearWords(lang),
+  placeWithheld: withheld.replace(/[.。]$/, ''),
+});
+
+/** The months and the count of a Hebrew year input, or its typed state (`place_withheld`, `not_stored`, `time_needed`). */
+export function hebrewYearScene(
+  input: HebrewYearInput | null,
+  strings: HebrewYearStrings,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  if (!input) return null;
+  try {
+    return buildHebrewYearInputScene(input, {
+      language: lang,
+      strings,
+      density,
       ...(style ? { style } : {}),
     });
   } catch {

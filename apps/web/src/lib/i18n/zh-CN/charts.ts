@@ -850,6 +850,10 @@ export default {
   'charts.export.kind.mesoamerican-birth': '中美洲历法出生日',
   'charts.export.kind.fengshui-mansions': '风水八宅方位',
   'charts.export.kind.fengshui-plate': '风水飞星盘',
+  'charts.export.kind.vedic-dasha': '吠陀·Dasha 周期',
+  'charts.export.kind.vedic-nakshatra': '吠陀·Nakshatra 环',
+  'charts.export.kind.numerology-pinnacles': '数字命理巅峰数与挑战数',
+  'charts.export.kind.hebrew-year': '希伯来历年与俄梅珥计数',
   'charts.export.pick': '图片',
   'charts.export.header': '图片上方的标题',
   'charts.export.header.minimal': '精简',
@@ -1026,6 +1030,7 @@ export default {
   'charts.he.ofSeventyTwo': '第 {n} 名（共 72 名）',
   'charts.he.dating':
     '按本资料包自己的读法对应：出生时刻太阳的回归黄经，自 0 度白羊座起每 5 度一格；宽度、起点和次序是本资料包的读法，不是任何典籍的原话。',
+  'charts.he.pic.sefirot': '计数的七个名称，按次序',
   'charts.he.withheld': '未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。',
   'charts.he.approx': '出生时间只是大约的，所以以日落起算的日期，或按太阳位置对应的名，可能不准。',
 
@@ -1158,6 +1163,8 @@ export default {
   'charts.vd.layout': '版式',
   'charts.vd.layout.north': '北印度式（菱形）',
   'charts.vd.layout.south': '南印度式（方形）',
+  'charts.vd.layout.dasha': 'Dasha 周期（条形）',
+  'charts.vd.layout.nakshatra': 'Nakshatra 环',
   'charts.vd.detail': '详细程度',
   'charts.vd.detail.glyphs': '只写缩写',
   'charts.vd.detail.labelled': '星座序号和标记',
@@ -1177,6 +1184,8 @@ export default {
   'charts.vd.fig.retro': '逆行',
   'charts.vd.north.needsPlace':
     '北印度式命盘以上升点为起点，而上升点需要出生地点。请补充出生地点，或改选南印度式。',
+  'charts.vd.nk.table': '各行星所在的 Nakshatra',
+  'charts.vd.nk.number': '环上序号',
   'charts.vd.asc': '上升',
   'charts.vd.retro': '逆',
   'charts.vd.abbr.sun': '日',
@@ -1281,6 +1290,24 @@ export default {
   'charts.fs.pic.noPlate':
     '星盘依据房屋的朝向或输入的年份、日期画出，而这张盘两者都没有。八宅方位图不需要它们。',
   'charts.fs.pic.off': '风水在设置中处于关闭状态。',
+
+  // 吠陀 dasha 与 nakshatra、数字命理和希伯来历新增的图（MM.D，第二批）：四者共用一个显示方式切换、一个详细程度选项和画不出图时的一句话；只有名称和数字，没有任何一句话说明某个周期、数字或日期意味着什么（P2）。
+  'charts.pic.view': '命盘显示为',
+  'charts.pic.viewTable': '表格',
+  'charts.pic.viewPicture': '图加表格',
+  'charts.pic.detail': '详细程度',
+  'charts.pic.detail.glyphs': '数字和简称',
+  'charts.pic.detail.labelled': '名称和数字',
+  'charts.pic.detail.full': '全部细节',
+  'charts.pic.none': '这张盘画不出图。表格里写明缺什么。',
+  'charts.pic.leaves.dasha':
+    'Dasha 各周期的主星和起止日期，以及出生时的余数，由出生日期和时间算出。不含地名。',
+  'charts.pic.leaves.nakshatra':
+    '27 个 nakshatra 的名称，和九曜在环上的位置，由出生日期和时间算出。不含地名。',
+  'charts.pic.leaves.pinnacles':
+    '生命路径数、四个巅峰数及其年龄、四个挑战数，由出生日期算出。不含地名。',
+  'charts.pic.leaves.hebrew':
+    '希伯来历本年的各月、日期所在的月与日；日期在计数内时，另有俄梅珥计数的日序。由出生日期算出（以日落起算时还用到出生地点）。不含地名。',
 
   // 数字命理（MM.3c，SPEC §12.15）和希伯来字母数值（SPEC §12.16）：只有数字和传统里的名称。数字的名称按传统的叫法原样列出，这里没有任何一句话说明某个数字、巅峰数、挑战数、业力债数或业力课题意味着什么，也没有任何结论或预测（P2）。流派和计算方式的名称取自数据（资料包自带的名称），下面是内置名称，用于资料包没有该语言名称的情形。
   'charts.num.dateNumbers': '出生日期数字',

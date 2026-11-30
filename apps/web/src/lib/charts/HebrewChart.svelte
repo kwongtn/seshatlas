@@ -3,25 +3,57 @@
   // a dating is chosen, one of the 72 names), in the order of the payload. Names and numbers only; nothing says what a date, a
   // count or a name means (P2). The names come from the payload's own `labels` (the pack the chart was made with), so a stored
   // chart reads without the pack. A part that was left out because the birth place may not leave says so in words and shows no
-  // date: the date of the midnight rule is never put in its place. The tables are the record: there is no picture.
+  // date: the date of the midnight rule is never put in its place. The tables are the record; the tab stays a table until the person
+  // chooses "Picture and table" (remembered per viewer on this device): the picture of the year (MM.D, wave 2) then stands above them.
   import type { HebrewPayload } from '@seshatlas/core';
+  import Segmented from '../components/Segmented.svelte';
+  import { CYCLE_DENSITIES, type CycleDensity } from './cycles-figure.js';
+  import { readStored, writeStored } from './figure.js';
+  import HebrewYear from './HebrewYear.svelte';
   import { pickName } from './labels.js';
   import { chartLang, chartT } from './language.js';
   import { isPlaceWithheld } from './payload.js';
+  import { pictureState } from './picture-state.svelte.js';
 
   let {
     payload,
     schoolLabel,
     approximate = false,
+    print = false,
   }: {
     payload: HebrewPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
     /** The birth time is approximate: said only when a part of this chart reads the time. */
     approximate?: boolean;
+    /** The print view: the picture is always drawn above the tables and the choices are not offered. */
+    print?: boolean;
   } = $props();
   const t = chartT();
   const lang = chartLang();
   const uid = $props.id();
+
+  // ---- the picture (MM.D): the tab stays a table until the person chooses "Picture and table"; the choices are remembered per viewer ----
+  const VIEW_KEY = 'seshatlas.charts.hebrew.view';
+  const DENSITY_KEY = 'seshatlas.charts.hebrew.density';
+  type View = 'table' | 'picture';
+  const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.find((a) => a === readStored(key)) ?? fallback;
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let view = $state<View>(
+    print ? 'picture' : stored<View>(VIEW_KEY, ['table', 'picture'], 'table'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let density = $state<CycleDensity>(
+    print ? 'labelled' : stored<CycleDensity>(DENSITY_KEY, CYCLE_DENSITIES, 'labelled'),
+  );
+  // What this picture shows now, for "Save as a picture" (its one option is the detail).
+  const picture = pictureState();
+  $effect(() => {
+    if (picture && !print) picture.hebrew = { density };
+  });
+  $effect(() => () => {
+    if (picture) picture.hebrew = null;
+  });
 
   type Name = HebrewPayload['labels']['months'][string] | undefined;
   /** A value with the Hebrew spelling beside it (shown isolated, in Hebrew, so it never reorders the line around it). */
@@ -149,6 +181,29 @@
 
 <div class="he">
   {#if approximate && timeRead}<p class="note warn">{t('charts.he.approx')}</p>{/if}
+  {#if !print}
+    <div class="view">
+      <Segmented
+        size="sm"
+        label={t('charts.pic.view')}
+        options={[
+          { value: 'table', label: t('charts.pic.viewTable') },
+          { value: 'picture', label: t('charts.pic.viewPicture') },
+        ]}
+        bind:value={view}
+        onchange={(v) => writeStored(VIEW_KEY, v)}
+      />
+    </div>
+  {/if}
+  {#if view === 'picture'}
+    <HebrewYear
+      {payload}
+      bind:density
+      tableId="he-{uid}-date"
+      {print}
+      ondensity={(v) => writeStored(DENSITY_KEY, v)}
+    />
+  {/if}
   {#each sections as s (s.key)}
     <section aria-labelledby="he-{uid}-{s.key}" data-section={s.key}>
       <h4 id="he-{uid}-{s.key}">{s.title}</h4>
@@ -200,6 +255,11 @@
     margin: var(--sp-1) 0 0;
     color: var(--c-ink-muted);
     font-size: var(--fs-sm);
+  }
+  .view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
   }
   .note.warn {
     margin: 0;

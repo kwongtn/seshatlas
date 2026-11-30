@@ -1,0 +1,20 @@
+# Built-in guide: the words of the Hebrew year picture (MM.D wave 2, slice H-1): the month, the leap year, the Omer count, the pairing of a day of the count and the linking word of its name.
+# Agent-drafted from the repository's own files: every term carries review.status draft until the owner signs it off. Sources: ATTRIBUTION.md.
+# The rules this text follows: docs/GUIDE-PACKS.md, docs/CHART-TERMS.md ("What a term may say (P2)") and docs/adr/0082-built-in-guides.md. No month, sefirah or name of the 72 is glossed.
+# The namespace `hebrew` is the one the picture's term ids carry; it must be registered in chartviz/terms.ts in the same change (see INSTALL.md).
+schema: seshatlas/guide/v1
+id: hebrew-glossary
+version: 1.0.0
+name: { en: Hebrew calendar glossary, zh-CN: 希伯来历术语 }
+description:
+  en: What the words of the Hebrew year picture are and how they are counted or arranged, namely the month, the leap year, the Omer count, the pairing of a day and the word that links its two names. It says what a word names and never what a month, a day or a name means.
+  zh-CN: 希伯来历年图里的词指什么、怎样计数或排列：月、闰年、俄梅珥计数、某一天的配对，以及连接两个名称的词。只讲词是什么，不讲任何月、日或名称的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. No passage of any source is quoted; see ATTRIBUTION.md." }
+scope: hebrew
+locales: [ en, zh-CN ]
+namespaces: [ hebrew ]
+targets:
+  - { kind: method, id: hebrew-default, range: "^1.0.0" }

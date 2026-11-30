@@ -1,0 +1,88 @@
+# 吠陀占星 Dasha 图的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何周期、主星或 Nakshatra 的含义（SPEC 6.10，P2）。
+# 周期的主星沿用西方占星术语表里的 planet:* 和 point:* 词条，本表不重复定义。
+# 由 AI 助手依据各条所列的仓库文件起草，并参照应用自己的中文界面用语（charts.vd.*）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
+schema: seshatlas/guide-terms/v1
+guide: vedic-glossary
+locale: zh-CN
+terms:
+  "vedic:dasha":
+    term: "Dasha"
+    aliases: [ "Vimshottari", "Yogini", "Dasha 体系", "Dasha 表" ]
+    short: "一个固定的主星环，每位主星有一个年数。第一个周期属于出生时月亮所在 Nakshatra 的主星，之后的周期按环的次序排下去。图中用横条画出。"
+    body: |
+      Dasha 表是一个主星环，每位主星有一个年数。本应用有两张表：Vimshottari 有九位主星，即七颗行星加罗睺和计都，合计 120 年；Yogini 有八位主星，每位是一个 yogini 名称，在资料包里各对应一颗行星，合计 36 年。
+
+      出生时月亮的恒星黄经落在 27 个 Nakshatra 之一里，每个 Nakshatra 对应环中的一位主星，这位主星的周期是第一个。之后的周期按环的次序接续，每个周期的长度就是该主星的年数。年数换算成日数时，用设置里选定的一年长度。
+    see: [ "vedic:period-level", "vedic:balance", "vedic:running-chain", "vedic:nakshatra" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts（firstPass：月亮所在 Nakshatra 的主星开启这个环，每个周期从上一个周期结束处开始；nakshatraLordPos：第 k 个 Nakshatra 的主星在环中第 (first + k) mod n 位），起草者已读" }
+      - { cite: "资料包 methods/vedic-default 的 dasha.yaml（Vimshottari：九位主星，合计 120 年；Yogini：八位主星，各带一颗行星，合计 36 年）和 year-lengths.yaml（把年数换成日数的一年长度），起草者已读；SPEC.md 第 12.13 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:period-level":
+    term: "层级"
+    aliases: [ "Dasha 层级", "Mahadasha", "Antardasha", "Pratyantardasha", "主周期", "子周期", "再细分周期", "Period level" ]
+    short: "周期在嵌套中的深度。第 1 层是主周期，第 2 层是它里面的子周期，第 3 层是子周期里的再细分周期。图中用嵌套的横条画出各层。"
+    body: |
+      一个周期按环的次序分成若干份，每位主星一份，从这个周期自己的主星开始。每一份的长度是这个周期的长度乘该份主星的年数，再除以这张表的总年数。各份正好填满这个周期。
+
+      保存下来的周期树最深到第 3 层，第 4 和第 5 层只能在运行周期链里读到。设置决定盘读几层，可选 1 至 5 层，默认是 3 层。
+    see: [ "vedic:dasha", "vedic:running-chain" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts（subPeriods：各份按环的次序、从上一层自己的主星开始，每份是上一层的长度乘主星年数再除以总年数，最后一份在上一层结束处结束；dashaTree；runningChain：第 4、5 层只在其中出现），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/vedic.ts（VEDIC_DASHA_LEVELS 为 1 至 5，VEDIC_TREE_LEVELS 为 3，默认 3 层），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:balance":
+    term: "出生时的余额"
+    aliases: [ "Dasha 余额", "第一个周期的余额", "Balance" ]
+    short: "出生时第一个周期还没有走完的部分，按盘里的写法：同一段长度，写成年数，也写成日数。"
+    body: |
+      第一个周期在出生之前就已开始。它的起点由出生时月亮已走过本 Nakshatra 的多少决定：已走过的份额乘主星年数，落在出生之前；还没走过的份额乘主星年数，落在出生之后。后一部分就是余额。
+
+      盘里用两个单位写余额，年和日。这是同一段长度的两种写法，不是两段长度相加。日数等于年数乘设置里的一年长度。
+    see: [ "vedic:dasha", "vedic:nakshatra" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic.ts（dasha 内容：balance.years 是 (1 - f) 乘第一位主星的年数，balance.days 是同一长度按一年长度换成日数；f 是已走过本 Nakshatra 的份额）和 vedic-kernel.ts（firstPass：第一个周期在出生前 f 倍其长度处开始），起草者已读" }
+      - { cite: "资料包 methods/vedic-default 的 dasha.yaml（文件头：出生时的第一个周期属于月亮所在 Nakshatra 的主星，其中还没走过的部分就是余额），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:running-chain":
+    term: "运行周期链"
+    aliases: [ "在计算时刻运行的周期", "Running chain" ]
+    short: "包含计算日期的各个周期，每一层一个，从第 1 层往下排。图中在横条上标出这个日期。"
+    body: |
+      一个周期的起点不晚于这个日期、终点晚于这个日期，就包含这个日期。周期链为盘读取的每一层列出一个这样的周期，并写明它的主星、起点和终点。
+
+      这个日期是盘的计算时刻（UTC），不是出生日期。如果日期落在盘所保存的这一圈主星环之外，即第一个周期开始之前或最后一个周期结束之后，就没有周期链。
+    see: [ "vedic:dasha", "vedic:period-level" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts（runningChain：包含 asOf 的各个周期，起点含、终点不含，每层一个，在第一圈之外为 null），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/vedic.ts（dasha 内容：running 为 null，或含 as_of 和由层、主星、起点、终点组成的周期链），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:nakshatra":
+    term: "Nakshatra"
+    aliases: [ "月亮的 Nakshatra", "Lunar mansion" ]
+    short: "黄道圈的 27 等份之一，每份 13 度 20 分，从恒星黄道的 0 度数起，各有名称，第一个是 Ashvini。"
+    body: |
+      27 份从 Ashvini 到 Revati 依次相接。一个黄经落在哪一份，用它距 0 度的度数除以 13 度 20 分来求；恰好在分界上的点属于后一份。资料包里没有第 28 份。
+
+      这里的黄道是恒星黄道，所以设置里的岁差值（ayanamsa）决定每一条分界的位置。图中要用月亮所在的 Nakshatra 来找出 Dasha 的第一个周期。
+    see: [ "vedic:pada", "vedic:dasha" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts（cellOf：恒星黄经所在的份，分界属于后一份），起草者已读" }
+      - { cite: "资料包 methods/vedic-default 的 nakshatras.yaml（27 份等宽，每份 13 度 20 分，各含四个 Pada，自恒星白羊座 0 度起；没有第 28 份），起草者已读；SPEC.md 第 12.13 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:pada":
+    term: "Pada"
+    aliases: [ "Nakshatra 的四分之一", "Quarter" ]
+    short: "一个 Nakshatra 的四分之一，宽 3 度 20 分，编号 1 至 4。整个圆周共有 108 个。"
+    body: |
+      圆周分成 108 份，每份 3 度 20 分。Pada 是这一份在所属 Nakshatra 里的位置，1 至 4；Ashvini 的第 1 个 Pada 从 0 度开始。应用把 Pada 记在 Nakshatra 旁边。
+    see: [ "vedic:nakshatra" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts（cellOf：p 为 longitude x 3 / 10 取整，0 至 107，每个 Pada 3 度 20 分；Nakshatra 为 p / 4 取整，Pada 为 p 除以 4 的余数加 1），起草者已读" }
+      - { cite: "资料包 methods/vedic-default 的 nakshatras.yaml（27 份各含 4 个 Pada），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

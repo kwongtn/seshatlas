@@ -1,8 +1,9 @@
 // The Numerology and Gematria tabs of the Charts section (MM.3c, SPEC 12.15 and 12.16): each exists only while the server sent a state for
 // it, shows the tables of numbers of probe payloads (the payloads of core's providers: `computed, not a published value`; the steps that
 // work each one out are in packages/core/src/providers/numerology.test.ts and gematria.test.ts), one number to a cell, says in a plain
-// sentence why a part is not computed, names the exact fix for each blocked state, and has no picture, no print view, no glossary, no (i)
-// button and no spelling (copy as text stays). The personal year, month and day panel has its own file.
+// sentence why a part is not computed, names the exact fix for each blocked state, and has no spelling, no glossary and no (i) button
+// of its own (copy as text stays; the picture, the print view and Save as a picture came with MM.D wave 2: `NumerologyPinnacles.svelte.test.ts`).
+// The personal year, month and day panel has its own file.
 
 import { type ChartState, type EntityView, stripPhones } from '@seshatlas/core';
 import { render, screen, within } from '@testing-library/svelte';
@@ -275,12 +276,12 @@ describe('the Numerology tab', () => {
     expect(rowsOf('Birth date numbers')[1]?.slice(1)).toEqual(['2', '29']);
   });
 
-  it('shows no spelling and no letter-by-letter breakdown, no picture, no print link, no glossary and no (i) button, and still offers to copy the chart as text', async () => {
+  it('shows no spelling and no letter-by-letter breakdown, opens as the tables with no picture drawn, offers the print view and Save as a picture (MM.D wave 2, an approved flip), has no glossary and no (i) button, and still offers to copy the chart as text', async () => {
     await numerology();
     await screen.findByRole('table', { name: 'Birth date numbers' });
     expect(panel()).not.toHaveTextContent(/Tobias|Lindqvist|spelling:/i);
-    expect(screen.queryByRole('link', { name: 'Print view' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Print view' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save as a picture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
     expect(panel().querySelector('.num svg, .num img, .num canvas')).toBeNull();
     expect(within(panel()).queryByRole('button', { name: /^(i|info|about|what)/i })).toBeNull();
@@ -340,7 +341,8 @@ describe('the Numerology tab in Chinese', () => {
     expect(rowsOf('巅峰数')[3]).toEqual(['4', '5', '23', '48', '无']);
     expect(panel()).toHaveTextContent('排盘资料包: numerology-default@1.0.0; 流派: 毕达哥拉斯');
     expect(panel()).toHaveTextContent('大师数 11、22 和 33; Y 为辅音; 生命路径：各部分先化简');
-    expect(panel().textContent).not.toContain('会');
+    // The tab's own words (the dialog of Save as a picture, closed, sits in the panel and has its own catalog strings).
+    expect(panel().querySelector('.num')?.textContent).not.toContain('会');
     expect(await axeViolations()).toEqual([]);
     view.unmount();
   });

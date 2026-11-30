@@ -238,7 +238,7 @@ describe('switching on, then off again', () => {
       parse<{ charts: { provider_id: string }[] }>(p.mcp.text).charts.map((x) => x.provider_id),
     ).toContain('hebrew');
     expect(p.copy).toMatchObject({ status: 201, written: 1 });
-    expect(p.file).toBe(422); // there is no picture of it, switch or no switch
+    expect(p.file).toBe(422); // `hebrew` is a provider id, not a picture kind (the picture is `hebrew-year`), switch or no switch
     expect(p.mirror).toMatch(/provider_id: ['"]?hebrew/);
     expect(stored()).toHaveLength(1); // the entity page wrote the snapshot
   });

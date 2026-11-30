@@ -202,17 +202,18 @@ describe('the file choices', () => {
 });
 
 describe('what each tab can make, and the options a picture publishes', () => {
-  it('八字, Vedic and Feng Shui have two pictures; the other drawn charts one', () => {
+  it('八字 and Feng Shui have two pictures and Vedic four; the other drawn charts one', () => {
     expect(EXPORT_KINDS).toEqual({
       'western-astrology': ['western'],
       ziwei: ['ziwei'],
       bazi: ['bazi-pillars', 'bazi-sky'],
       mesoamerican: ['mesoamerican-birth'], // the birth-day picture (MM.D)
-      hebrew: [], // tables only
+      hebrew: ['hebrew-year'], // the months of the year and the Omer count (MM.D, wave 2)
       'human-design': [], // tables only
-      vedic: ['vedic-north', 'vedic-south'], // the square layouts (MM.5f)
+      // the square layouts (MM.5f), then the dasha bars and the nakshatra ring (MM.D, wave 2)
+      vedic: ['vedic-north', 'vedic-south', 'vedic-dasha', 'vedic-nakshatra'],
       'feng-shui': ['fengshui-mansions', 'fengshui-plate'], // the compass and the plate (MM.D)
-      numerology: [], // tables only
+      numerology: ['numerology-pinnacles'], // the pinnacles and the challenges (MM.D, wave 2)
       gematria: [], // tables only
       kp: [], // tables only
     });
@@ -223,6 +224,8 @@ describe('what each tab can make, and the options a picture publishes', () => {
     bazi: { order: 'rtl' },
     vedic: { density: 'full', layout: 'south' },
     mesoamerican: null,
+    numerology: null,
+    hebrew: null,
     fengshui: null,
   };
   it('are the live choices, and only those of the picture asked for', () => {
@@ -250,6 +253,8 @@ describe('what each tab can make, and the options a picture publishes', () => {
         bazi: null,
         vedic: null,
         mesoamerican: null,
+        numerology: null,
+        hebrew: null,
         fengshui: null,
         ziwei: { period: 'natal', layout: 'horizontal', gods: false },
       }),
@@ -261,6 +266,8 @@ describe('what each tab can make, and the options a picture publishes', () => {
         bazi: null,
         vedic: null,
         mesoamerican: null,
+        numerology: null,
+        hebrew: null,
         fengshui: null,
       }),
     ).toEqual({});
@@ -271,6 +278,8 @@ describe('what each tab can make, and the options a picture publishes', () => {
         bazi: null,
         vedic: null,
         mesoamerican: null,
+        numerology: null,
+        hebrew: null,
         fengshui: null,
       }),
     ).toEqual({});
@@ -314,9 +323,34 @@ describe('the six old kinds on the web: label keys, print words and print addres
     expect(word('bazi')).toBe('bazi');
     expect(word('vedic')).toBe('vedic');
     // Tabs that had no picture when the registry was made and get none in Wave 1; a slice that gives one a picture changes its
-    // line, as the `EXPORT_KINDS` object above (approved flips, mm-diagrams-status 4.4). Mesoamerican and Feng Shui are left out:
-    // Wave 1 gives them pictures.
-    for (const none of ['hebrew', 'human-design', 'kp', 'gematria', 'numerology'] as const)
+    // line, as the `EXPORT_KINDS` object above (approved flips, mm-diagrams-status 4.4). Mesoamerican, Feng Shui (Wave 1), Hebrew and
+    // Numerology (Wave 2) are left out: they have pictures.
+    for (const none of ['human-design', 'kp', 'gematria'] as const)
       expect(word(none), none).toBeNull();
+    // Hebrew and Numerology gained pictures in wave 2 (approved flips): their print words are their own names.
+    expect(word('hebrew')).toBe('hebrew');
+    expect(word('numerology')).toBe('numerology');
+  });
+});
+
+describe('the four kinds of MM.D wave 2 on the web: label keys, in the order of the registry', () => {
+  it('each has its catalog key and a place after the five of wave 1', () => {
+    expect(KIND_LABEL).toMatchObject({
+      'vedic-dasha': 'charts.export.kind.vedic-dasha',
+      'numerology-pinnacles': 'charts.export.kind.numerology-pinnacles',
+      'vedic-nakshatra': 'charts.export.kind.vedic-nakshatra',
+      'hebrew-year': 'charts.export.kind.hebrew-year',
+    });
+    expect(Object.keys(KIND_LABEL).slice(6, 9)).toEqual([
+      'mesoamerican-birth',
+      'fengshui-mansions',
+      'fengshui-plate',
+    ]);
+    expect(Object.keys(KIND_LABEL).slice(9)).toEqual([
+      'vedic-dasha',
+      'numerology-pinnacles',
+      'vedic-nakshatra',
+      'hebrew-year',
+    ]);
   });
 });

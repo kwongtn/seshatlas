@@ -2763,3 +2763,93 @@ The picker "Pictures from imported packs" (Settings, Charts), the import review 
 | String (en) | zh-CN as built | Where | Concern |
 |---|---|---|---|
 | This zip holds a diagram pack that cannot be reviewed here. A diagram pack is imported on its own, so that its credits can be read and acknowledged: choose a zip with only that pack in it. | 这个压缩包里有一个无法在这里审阅的图示资料包。图示资料包要单独导入，以便读过署名并确认：请选择只含这个资料包的压缩包。 | `settings.dp.review.alone` | Shown when the server asks for the acknowledgement of a diagram pack that the screen could not review (a zip with a deck and a diagram pack, or a review that failed). 压缩包 for "zip". |
+
+
+## MM.D Wave 2 guides: the Chinese of the Vedic, numerology and Hebrew glossaries, for a native reader (slice MM.D wave 2, guide writer, 2026-11-30)
+
+Written by the wave 2 guide writer. Three built-in guides (`vedic-glossary` 6 terms, `numerology-glossary` 8 terms, `hebrew-glossary` 5 terms: 19 terms, 38 entries, all `review: draft`, `drafted_by: agent`) that serve the Beginner-mode (i) tooltips of the Vedic dasha picture, the numerology pinnacles picture and the Hebrew year picture. **The Chinese text of these guides was NOT written from Chinese sources** (the drafter opened no Chinese page): it follows the app's own strings (`charts.vd.*`, `charts.num.*`, `charts.he.*`) and the packs' own names, and every string below is as built and unchecked by a native reader. zh-TW is made from zh-CN by the display converter (`toTraditional`; the conversion table was regenerated for the guide names). Every entry says what a word is or how a number is worked out; none says what a period, a lord, a nakshatra, a number, a pinnacle, a challenge, a debt, a lesson, a month or a day of the count means (P2). The Chinese lint refuses 会 and the guide text has none; the numerology words test also refuses 配对 (see the Hebrew table).
+
+#### Questions for a native reader
+
+1. **Latin letters kept.** Dasha, Nakshatra, Pada, Vimshottari, Yogini, all month names, all sefirah names and `she-be` stay in Latin letters, as the app does (MM.3b questions 1, 3 and 4 are still open). Is that right for a beginner's tooltip, or should the first mention carry a Chinese word?
+2. **Words coined for these guides:** 运行周期链 (running chain), 主周期, 子周期 and 再细分周期 (the three levels), Sefirah 配对 (a heading), and the names 复合数 and 任一步 for the two debt rules `compound` and `any-step`. Is each a word a reader would know?
+3. **配对.** The app writes the pairing of an Omer day as 配对 (`charts.he.pairing`), but the numerology words test refuses 配对 (matchmaking). The Hebrew guide follows the app. Keep, or use 组合?
+4. **Numerology "compound".** The entry says the compound is the total a reduction starts from (for 58, 13 and 4 the compound is 58), which is what the code does; the brief of this guide had worded it as "the sum before the last reduction". Does 复合数 with this sentence read right?
+5. **度 and 分** for degree and minute of arc (13 度 20 分, 3 度 20 分): is 分 clear next to 度 in an astrology text, or should it say 角分?
+6. **大运 and 大限** are not used for the dasha periods on purpose (they are 八字 and 紫微 words, and the Vedic catalog test refuses them). The periods are called 周期. Agreed?
+
+The guide scope names (`settings.packs.guides.scope.vedic`, `.numerology`, `.hebrew`) are 吠陀占星, 数字命理 and 希伯来历 (zh-TW 吠陀占星, 數字命理 and 希伯來曆; en Vedic astrology, Numerology, Hebrew calendar).
+
+#### Vedic glossary (6 terms): `vedic-glossary`
+
+Guide name: 吠陀占星术语 (en: Vedic glossary). Guide description: 吠陀占星 Dasha 图里的词指什么、怎样计数或排列：Dasha、层级、余额、运行周期链、Nakshatra 和 Pada。只讲词是什么，不讲任何周期、主星或 Nakshatra 的含义。
+
+| Term id | zh-CN term | short | body (paragraphs joined with " / ") | Concern |
+|---|---|---|---|---|
+| `vedic:dasha` | Dasha | 一个固定的主星环，每位主星有一个年数。第一个周期属于出生时月亮所在 Nakshatra 的主星，之后的周期按环的次序排下去。图中用横条画出。 | Dasha 表是一个主星环，每位主星有一个年数。本应用有两张表：Vimshottari 有九位主星，即七颗行星加罗睺和计都，合计 120 年；Yogini 有八位主星，每位是一个 yogini 名称，在资料包里各对应一颗行星，合计 36 年。 / 出生时月亮的恒星黄经落在 27 个 Nakshatra 之一里，每个 Nakshatra 对应环中的一位主星，这位主星的周期是第一个。之后的周期按环的次序接续，每个周期的长度就是该主星的年数。年数换算成日数时，用设置里选定的一年长度。 | Dasha, Yogini and Vimshottari stay in Latin letters, as `charts.vd.dasha` does; 七颗行星加罗睺和计都 for "the seven planets with Rahu and Ketu"; no yogini name is glossed |
+| `vedic:period-level` | 层级 | 周期在嵌套中的深度。第 1 层是主周期，第 2 层是它里面的子周期，第 3 层是子周期里的再细分周期。图中用嵌套的横条画出各层。 | 一个周期按环的次序分成若干份，每位主星一份，从这个周期自己的主星开始。每一份的长度是这个周期的长度乘该份主星的年数，再除以这张表的总年数。各份正好填满这个周期。 / 保存下来的周期树最深到第 3 层，第 4 和第 5 层只能在运行周期链里读到。设置决定盘读几层，可选 1 至 5 层，默认是 3 层。 | 层级 is the app's word (`charts.vd.level`); 主周期, 子周期 and 再细分周期 are coined; 大运 and 大限 are left out on purpose (other traditions' words) |
+| `vedic:balance` | 出生时的余额 | 出生时第一个周期还没有走完的部分，按盘里的写法：同一段长度，写成年数，也写成日数。 | 第一个周期在出生之前就已开始。它的起点由出生时月亮已走过本 Nakshatra 的多少决定：已走过的份额乘主星年数，落在出生之前；还没走过的份额乘主星年数，落在出生之后。后一部分就是余额。 / 盘里用两个单位写余额，年和日。这是同一段长度的两种写法，不是两段长度相加。日数等于年数乘设置里的一年长度。 | 余额 is the app's word (`charts.vd.balance`); is "same length in two units" clear to a reader of 年数 and 日数? |
+| `vedic:running-chain` | 运行周期链 | 包含计算日期的各个周期，每一层一个，从第 1 层往下排。图中在横条上标出这个日期。 | 一个周期的起点不晚于这个日期、终点晚于这个日期，就包含这个日期。周期链为盘读取的每一层列出一个这样的周期，并写明它的主星、起点和终点。 / 这个日期是盘的计算时刻（UTC），不是出生日期。如果日期落在盘所保存的这一圈主星环之外，即第一个周期开始之前或最后一个周期结束之后，就没有周期链。 | 运行周期链 is coined (the app says 在计算时刻运行的周期); 计算时刻 is the app's word for the as-of date |
+| `vedic:nakshatra` | Nakshatra | 黄道圈的 27 等份之一，每份 13 度 20 分，从恒星黄道的 0 度数起，各有名称，第一个是 Ashvini。 | 27 份从 Ashvini 到 Revati 依次相接。一个黄经落在哪一份，用它距 0 度的度数除以 13 度 20 分来求；恰好在分界上的点属于后一份。资料包里没有第 28 份。 / 这里的黄道是恒星黄道，所以设置里的岁差值（ayanamsa）决定每一条分界的位置。图中要用月亮所在的 Nakshatra 来找出 Dasha 的第一个周期。 | Nakshatra stays Latin (`charts.vd.nakshatra`); 岁差值 is the app's word for ayanamsa; 黄经 and 黄道圈 for the longitude and the circle |
+| `vedic:pada` | Pada | 一个 Nakshatra 的四分之一，宽 3 度 20 分，编号 1 至 4。整个圆周共有 108 个。 | 圆周分成 108 份，每份 3 度 20 分。Pada 是这一份在所属 Nakshatra 里的位置，1 至 4；Ashvini 的第 1 个 Pada 从 0 度开始。应用把 Pada 记在 Nakshatra 旁边。 | Pada stays Latin (`charts.vd.pada`); 度 and 分 for degree and minute of arc: is 分 clear here? |
+
+#### Numerology glossary (8 terms): `numerology-glossary`
+
+Guide name: 数字命理术语 (en: Numerology glossary). Guide description: 数字命理图和标签页里的词指什么、各个数字怎样由日期或拼写算出。只讲数字怎样算，不讲任何数字、巅峰数、挑战数、业力债数或业力课题的含义。
+
+| Term id | zh-CN term | short | body (paragraphs joined with " / ") | Concern |
+|---|---|---|---|---|
+| `numerology:life-path` | 生命路径数 | 只由出生日期算出的一个数，并附上它的复合数。流派规定日期的两种相加方式之一；所选的大师数集合含有某个数时，化简到它就停下。 | 本应用有两种算法。“各部分先化简”：日、月、年各自化简（所选大师数集合里的数保留），再相加，再化简。“全部数字相加”：把年、月、日的每一位数字相加，再化简。同一个日期用两种算法，结果可以不同。 / 盘里的数字是化简的结果，复合数是最后一次化简开始时的那个和。只读取公历日期，不读取时辰、地点或姓名。 | 生命路径数 is the app's word; 各部分先化简 and 全部数字相加 are the app's two method labels (`charts.num.lp.*`) |
+| `numerology:pinnacle` | 巅峰数 | 由出生的月、日、年算出的四个数之一，每个对应一段年龄。图中把它们画成沿年龄线排开的四段。 | 月、日、年各自化简，并保留大师数。第一个巅峰数是月加日，第二个是日加年，第三个是前两个相加，第四个是月加年。每个和再化简一次，并附上复合数。 / 年龄按资料包表里的规则：第一段在 36 减去化为个位数的生命路径数处结束，第二段和第三段各长 9 年，第四段没有终点。 | 巅峰数 is the app's word; 化为个位数 for "reduced to one digit" |
+| `numerology:challenge` | 挑战数 | 由出生的月、日、年之间的差算出的四个数之一，各先化为个位数。差为 0 就记作 0。应用不给它们附上年龄。 | 先把月、日、年各自化为个位数，不保留大师数。第一个挑战数是月与日的差，第二个是日与年的差，第三个是前两个差之间的差，第四个是月与年的差。 / 差一律不带正负号，所以没有负的挑战数，也可以是 0。图中把四个数排成一行，不写年龄。 | 挑战数 is the app's word; 差一律不带正负号 for "without its sign" |
+| `numerology:compound-number` | 复合数 | 一次化简开始时的那个和，写在化简后的数字旁边。例如 58 化简时经过 13，最后得 4；旁边写的复合数是 58。 | 化简一个数，就是把它的各位数字一次次相加，直到只剩一位；遇到所选大师数集合里的数就立即停下。复合数是这次化简开始时的总数：日期各部分化简后的和，或拼写各字母数值的和。生日数的复合数就是当月的日子。 / 已经是个位数的数，或者大师数，也带着它由来的复合数。化简途中的各个总数，例如 58 途中的 13，本身不是复合数，不过业力债数的“任一步”规则要读到它们。 | 复合数 is the app's word; the entry says the compound is the total the reduction starts from (for 58, 13 and 4 the compound is 58), which the brief of this guide worded as "before the last reduction" |
+| `numerology:master-number-set` | 大师数 | 化简到这些数就停下、不再相加各位数字的数。资料包有三套集合：11、22 和 33；11 和 22；以及空集合。盘里写明所用的一套。 | 化简遇到集合里的数就立即停下，不再化为个位数。不在集合里的数继续化简：44 不在任何一套里，化简得 8。资料包的毕达哥拉斯流派用 11、22 和 33；迦勒底流派不用，所以每个总数都化为个位数，复合数写在旁边。设置里可以改选另一套。 / “大师”是传统对集合里的数的叫法；本应用不给它附加任何说法，这个集合只是算术里的一条停止规则。 | 大师数 is the app's word (`charts.num.masters`); 毕达哥拉斯 and 迦勒底 are the app's names of the two schools |
+| `numerology:bridge` | 桥梁数 | 盘里两个数之间的差（不带正负号），两个数各先化为个位数。哪两个数配成一对，由流派决定。 | 只用已经算出的数字。资料包的毕达哥拉斯流派把生命路径数与表达数配成一对，把灵魂渴望数与人格数配成一对；资料包里的另一套把生命路径数与表达数配成一对，把生命路径数与生日数配成一对。 / 一对数字里只要有一个算不出来，例如条目上没有输入拼写，这一对就不写成数字，盘里改为说明原因。 | 桥梁数 is the app's word; 配成一对 is used for "pairs", not the word 配对 of the numerology refused list |
+| `numerology:karmic-debt` | 业力债数 | 资料包列出的四个数（13 和 14，16 和 19）之一，出现在生日数、生命路径数或表达数的复合数里。盘里写明找到哪个数，以及出自这三者中的哪一个。 | 资料包检查生日数、生命路径数和表达数的复合数。“复合数”规则下，复合数本身必须是这四个数之一；“任一步”规则下，化为个位数途中的任何一个总数都算：58 化简时先得 13 再得 4，所以途中找到了 13。资料包的两个流派都用“复合数”规则。 / 只有这三个数都算得出来时才列出清单，因为缺一个数不等于没有业力债数。“业力”是传统的叫法；本应用不给它附加任何说法，也不说业力债数除了在算术里的位置之外是什么。 | 业力债数 is the app's word; 任一步 and 复合数 name the two rules `any-step` and `compound` (the app has no Chinese name for them: coined) |
+| `numerology:karmic-lesson` | 业力课题 | 字母表数值范围内（毕达哥拉斯表是 1 至 9）、输入的拼写里没有任何字母取到的数值。盘里按从小到大列出剩下的这些数值。 | 资料包的字母表给每个字母一个数值。毕达哥拉斯表的范围是 1 至 9，迦勒底表是 1 至 8。应用读取条目上输入的拉丁字母拼写，业力课题就是这个范围内、拼写里没有任何字母取到的数值。 / 没有任何字母的拼写没有清单。盘里不保存拼写本身。“业力”是传统的叫法，本应用不给它附加任何说法。 | 业力课题 is the app's word; 课题 for "lesson" |
+
+#### Hebrew calendar glossary (5 terms): `hebrew-glossary`
+
+Guide name: 希伯来历术语 (en: Hebrew calendar glossary). Guide description: 希伯来历年图里的词指什么、怎样计数或排列：月、闰年、俄梅珥计数、某一天的配对，以及连接两个名称的词。只讲词是什么，不讲任何月、日或名称的含义。
+
+| Term id | zh-CN term | short | body (paragraphs joined with " / ") | Concern |
+|---|---|---|---|---|
+| `hebrew:month` | 月（希伯来历） | 希伯来历一年里 12 个或 13 个月之一，按历法的次序从 Tishri 起排。图中按这个次序列出各月，并标出日期所在的月。 | 平年有 12 个月，闰年有 13 个月。次序从 Tishri 起。平年依次是 Tishri、Heshvan、Kislev、Tevet、Shevat、Adar、Nisan、Iyar、Sivan、Tammuz、Av 和 Elul；闰年用 Adar I 和 Adar II 代替 Adar。 / 一个月有 29 日或 30 日。Heshvan 和 Kislev 的长度随这一年的长度而定，其余各月长度固定。月名取自资料包，照原样写出，这里不作解释。 | month names stay Latin (MM.3b question 1 is open); 平年 and 闰年 are the app's words (`charts.he.common`, `charts.he.leap`) |
+| `hebrew:leap-year` | 闰年（希伯来历） | 有 13 个月的希伯来历年，每 19 年里有 7 个。应用由年份算出：年份的 7 倍加 1，除以 19，余数小于 7，就是闰年。 | 闰年里，Adar 月由 Adar I 和 Adar II 两个月代替，全年 383 至 385 日，平年则是 353 至 355 日。月键 adar-i 和 adar-ii 只在闰年出现，adar 只在平年出现。 / 19 年里有 7 个闰年，是历法本身的算术。应用不再就闰年多说什么。 | 闰年 is the app's word; "13 个月的年" as an alias |
+| `hebrew:omer` | 俄梅珥计数 | 从 1 数到 49 的日子计数。第 1 天是 Nisan 16 日，第 49 天是 Sivan 5 日，其余日期都在计数之外。一日设为从日落起算时，计数在日落时进一天。 | 应用从出生日期的希伯来历日期读出这一天是计数的第几天。第一天在代码里固定为 Nisan 16 日。49 天是七个星期，每个星期七天：星期数是天数除以 7 再进位取整，星期里的第几天是计数在这个星期里剩下的天数。 / 计数之外的日期没有这个数。一日设为从日落起算时，日期，也就是计数的天数，取决于出生地点，所以不能带出出生地点的文件里没有这一项。 | 俄梅珥计数 is the app's word (`charts.he.omer`); Nisan 16 日 follows the app's string `charts.he.omerOutside` |
+| `hebrew:sefirah-pairing` | Sefirah 配对 | 计数中某一天的名称，由七个名称里的两个组成：星期里的第几天定出内侧的一个，第几个星期定出外侧的一个，例如 “Hesed she-be-Gevurah”。 | 七个名称按星期和星期里各天的次序是：Hesed、Gevurah、Tiferet、Netzach、Hod、Yesod 和 Malkhut。第 1 天是 Hesed she-be-Hesed，第 2 天是 Gevurah she-be-Hesed，第 8 天是 Hesed she-be-Gevurah。七个名称乘七，共 49 个配对。 / 配对只是一个名称：应用不翻译它，也不说它代表什么。 | Sefirah 配对 is coined as a heading from the app's 配对 (`charts.he.pairing`); **配对 is also a word the numerology words test refuses (matchmaking)**: is 配对 right here, or a plainer 组合? |
+| `hebrew:she-be` | she-be | 俄梅珥配对名称里连接内侧名称和外侧名称的词，例如 “Hesed she-be-Gevurah”。应用照原样写出，不作解释。 | 配对名称里，内侧的 sefirah 在前，接着是 she-be，最后是外侧的 sefirah。资料包也用同样的次序，以拉丁字母写出每个配对的键：内侧、she-be、外侧。 / 这个词在应用的每一种语言里都保持原样，不翻译，因为应用对配对名称不作任何说明。希伯来历标签页里的七十二名与它无关。 | kept as written in every language (MM.3b question 4); the guide says it is not translated and the 72 names are not part of it |
+
+
+## MM.D Wave 2 pictures: the Chinese strings of the web writer (dasha bars, nakshatra ring, pinnacles, Hebrew year), as a to-do for a native reader (slice MM.D wave 2, web part, 2026-11-30)
+
+Every new string of `apps/web/src/lib/i18n/zh-CN/charts.ts` (and the three group names of `help.ts`) for the four pictures. Names and numbers only (P2); no 会; `Dasha`, `Nakshatra` and `Pada` stay Latin as the tabs write them. zh-TW is generated from zh-CN (`corepack pnpm i18n:zh-tw`). The words INSIDE the pictures are core's own tables (`vedic-dasha-strings.ts`, `vedic-nakshatra-strings.ts`, `numerology-pinnacles-strings.ts`, `hebrew-year-strings.ts`), listed in the core writers' own sections; the page draws exactly those, except the Hebrew sentence below.
+
+| Key | zh-CN | en | Concern |
+|---|---|---|---|
+| `charts.export.kind.vedic-dasha` | 吠陀·Dasha 周期 | Vedic, dasha periods | Same pattern as `vedic-north` (吠陀·北印度式). |
+| `charts.export.kind.vedic-nakshatra` | 吠陀·Nakshatra 环 | Vedic, nakshatra ring | 环 is the word core's title uses (吠陀 Nakshatra 环). |
+| `charts.export.kind.numerology-pinnacles` | 数字命理巅峰数与挑战数 | Numerology, pinnacles and challenges | 巅峰数 and 挑战数 are the tab's words. |
+| `charts.export.kind.hebrew-year` | 希伯来历年与俄梅珥计数 | Hebrew year and Omer count | The tab writes 俄梅珥计数 and 希伯来历. |
+| `charts.vd.layout.dasha` | Dasha 周期（条形） | Dasha periods (bars) | An option of the "Layout" choice (版式) beside 北印度式（菱形） and 南印度式（方形）; 条形 for the bars. |
+| `charts.vd.layout.nakshatra` | Nakshatra 环 | Nakshatra ring | 环 for the ring. |
+| `charts.vd.nk.table` | 各行星所在的 Nakshatra | Nakshatra of each graha | Heading of the table twin of the ring; 行星 is the tab's word for a graha (`charts.vd.graha`). |
+| `charts.vd.nk.number` | 环上序号 | Number in the ring | Column head: the number 1 to 27 of the part. |
+| `charts.he.pic.sefirot` | 计数的七个名称，按次序 | The seven names of the count, in order | Caption of the table of the seven names; the names themselves are the payload's. |
+| `charts.pic.view` | 命盘显示为 | Show the chart as | The same words as the Mesoamerican, Feng Shui and Vedic tabs. |
+| `charts.pic.viewTable` | 表格 | Table | |
+| `charts.pic.viewPicture` | 图加表格 | Picture and table | |
+| `charts.pic.detail` | 详细程度 | Detail | |
+| `charts.pic.detail.glyphs` | 数字和简称 | Numbers and short names | The Feng Shui word. |
+| `charts.pic.detail.labelled` | 名称和数字 | Names and numbers | The Feng Shui word. |
+| `charts.pic.detail.full` | 全部细节 | Every detail | |
+| `charts.pic.none` | 这张盘画不出图。表格里写明缺什么。 | No picture can be drawn from this chart. The tables say what is missing. | The Feng Shui sentence; shown when core cannot draw a scene. |
+| `charts.pic.leaves.dasha` | Dasha 各周期的主星和起止日期，以及出生时的余数，由出生日期和时间算出。不含地名。 | The lords of the dasha periods with their dates, and the balance at birth, worked out from the birth date and time. No place name. | A line of the dialog "what leaves the system". 余数 for the balance (core's picture says 出生时余下). |
+| `charts.pic.leaves.nakshatra` | 27 个 nakshatra 的名称，和九曜在环上的位置，由出生日期和时间算出。不含地名。 | The 27 nakshatra names and the nine grahas at their places in the ring, worked out from the birth date and time. No place name. | 九曜 for the nine grahas (the squares' word). |
+| `charts.pic.leaves.pinnacles` | 生命路径数、四个巅峰数及其年龄、四个挑战数，由出生日期算出。不含地名。 | The life path number, the four pinnacle numbers with their ages and the four challenge numbers, worked out from the birth date. No place name. | |
+| `charts.pic.leaves.hebrew` | 希伯来历本年的各月、日期所在的月与日；日期在计数内时，另有俄梅珥计数的日序。由出生日期算出（以日落起算时还用到出生地点）。不含地名。 | The months of the Hebrew year, the date among them and, when the date is in the count, the day of the Omer count, worked out from the birth date (and the birth place, when the day turns at sunset). No place name. | Says honestly that the sunset rule reads the place (the server's gate may withhold the date). |
+| `help.chart.group.vedic` | 吠陀占星 | Vedic astrology | Heading of the symbol legend for the namespace `vedic`. |
+| `help.chart.group.numerology` | 数字命理 | Numerology | Heading of the legend. |
+| `help.chart.group.hebrew` | 希伯来历 | Hebrew calendar | Heading of the legend. |
+
+**Page and file differ in one sentence, on purpose.** A date that turns at sunset and may not leave without the birth place is one frame with one sentence. The page says it in the tab's own words (`charts.he.withheld`, with its full stop taken off): 未列出：此日期以日落起算，取决于出生地点，而出生地点不在此次导出范围内。 A saved file says core's sentence (未列出：此日期以日落起算，与出生地点有关，而此图不含出生地点) because three characters of the tab's sentence (导 范 围) are outside the outlined character set. A native reader may want one sentence for both; changing the file's means regenerating the set.

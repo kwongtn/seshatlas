@@ -10,6 +10,11 @@ import {
   FENG_SHUI_STRINGS_ZH_CN,
   type FengShuiStrings,
 } from './feng-shui-strings.js';
+import {
+  HEBREW_YEAR_STRINGS_EN,
+  HEBREW_YEAR_STRINGS_ZH_CN,
+  type HebrewYearStrings,
+} from './hebrew-year-strings.js';
 import type { BuiltinKind } from './kinds.js';
 import {
   MESOAMERICAN_BIRTH_STRINGS_EN,
@@ -19,7 +24,26 @@ import {
   MESOAMERICAN_TW_FIXES,
   type MesoamericanBirthStrings,
 } from './mesoamerican-birth-strings.js';
+import {
+  NUMEROLOGY_PINNACLES_STRINGS_EN,
+  NUMEROLOGY_PINNACLES_STRINGS_ZH_CN,
+  type NumerologyPinnaclesStrings,
+} from './numerology-pinnacles-strings.js';
 import type { Density } from './scene.js';
+import {
+  VEDIC_DASHA_HEADER_EN,
+  VEDIC_DASHA_HEADER_ZH_CN,
+  VEDIC_DASHA_STRINGS_EN,
+  VEDIC_DASHA_STRINGS_ZH_CN,
+  type VedicDashaStrings,
+} from './vedic-dasha-strings.js';
+import {
+  VEDIC_NAKSHATRA_HEADER_EN,
+  VEDIC_NAKSHATRA_HEADER_ZH_CN,
+  VEDIC_NAKSHATRA_STRINGS_EN,
+  VEDIC_NAKSHATRA_STRINGS_ZH_CN,
+  type VedicNakshatraStrings,
+} from './vedic-nakshatra-strings.js';
 import {
   VEDIC_HEADER_EN,
   VEDIC_HEADER_ZH_CN,
@@ -67,6 +91,12 @@ export type ExportHeaderStrings = {
   approxVedic: string;
   /** The same line for the Feng Shui pictures: the year read, not the double hour. Picked by kind. The Mesoamerican picture has none: it reads the civil date only, so the birth time never changes it. */
   approxFengShui: string;
+  /** The same line for the Vedic dasha picture: the balance at birth and the dates of the periods, not the Ascendant. Picked by kind. The numerology pictures have none: the date of birth alone makes them. */
+  approxDasha: string;
+  /** The same for the Vedic nakshatra picture: the nakshatra and pada of the Moon. Picked by kind. */
+  approxNakshatra: string;
+  /** The Hebrew year picture: said only when the date turns at sunset (the payload's `options.day_begins` is `sunset`); under the midnight rule the time of birth changes nothing it draws. */
+  approxHebrew: string;
   /** The line under the header of the Mesoamerican picture that says which count its second panel uses (the label of the Dreamspell panel). */
   dreamspell: string;
   /** The Feng Shui options: which end of the compass is at the top, and which plate the plate picture shows. */
@@ -90,6 +120,14 @@ export type ExportStrings = {
   mesoamerican: MesoamericanBirthStrings;
   /** The Eight Mansions compass and the Flying Stars plate (MM.D). */
   fengshui: FengShuiStrings;
+  /** The Vedic dasha periods (MM.D wave 2). */
+  vedicDasha: VedicDashaStrings;
+  /** The numerology pinnacles and challenges (MM.D wave 2). */
+  numerologyPinnacles: NumerologyPinnaclesStrings;
+  /** The Vedic nakshatra ring (MM.D wave 2). */
+  vedicNakshatra: VedicNakshatraStrings;
+  /** The Hebrew year ring and Omer grid (MM.D wave 2). */
+  hebrewYear: HebrewYearStrings;
   header: ExportHeaderStrings;
 };
 
@@ -102,6 +140,10 @@ const HEADER_EN: ExportHeaderStrings = {
     ...VEDIC_HEADER_EN.kinds,
     ...MESOAMERICAN_HEADER_EN.kinds,
     ...FENG_SHUI_HEADER_EN.kinds,
+    ...VEDIC_DASHA_HEADER_EN.kinds,
+    'numerology-pinnacles': NUMEROLOGY_PINNACLES_STRINGS_EN.title,
+    ...VEDIC_NAKSHATRA_HEADER_EN.kinds,
+    'hebrew-year': HEBREW_YEAR_STRINGS_EN.title,
   },
   asOf: 'As of {date}',
   labelled: '{kind}: {label}',
@@ -134,6 +176,9 @@ const HEADER_EN: ExportHeaderStrings = {
   approx: 'Birth time approximate: the double hour and what depends on it may be wrong.',
   approxVedic: VEDIC_HEADER_EN.approxVedic,
   approxFengShui: FENG_SHUI_HEADER_EN.approxFengShui,
+  approxDasha: VEDIC_DASHA_HEADER_EN.approxDasha,
+  approxNakshatra: VEDIC_NAKSHATRA_HEADER_EN.approxNakshatra,
+  approxHebrew: 'Birth time approximate: a date that turns at sunset may be wrong.',
   dreamspell: MESOAMERICAN_HEADER_EN.dreamspell,
   orientation: FENG_SHUI_HEADER_EN.orientation,
   orientations: FENG_SHUI_HEADER_EN.orientations,
@@ -152,6 +197,10 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
     ...VEDIC_HEADER_ZH_CN.kinds,
     ...MESOAMERICAN_HEADER_ZH_CN.kinds,
     ...FENG_SHUI_HEADER_ZH_CN.kinds,
+    ...VEDIC_DASHA_HEADER_ZH_CN.kinds,
+    'numerology-pinnacles': NUMEROLOGY_PINNACLES_STRINGS_ZH_CN.title,
+    ...VEDIC_NAKSHATRA_HEADER_ZH_CN.kinds,
+    'hebrew-year': HEBREW_YEAR_STRINGS_ZH_CN.title,
   },
   asOf: '推算日期 {date}',
   labelled: '{kind}：{label}',
@@ -184,6 +233,9 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
   approx: '出生时间是大约值：时辰及相关内容可能不准。',
   approxVedic: VEDIC_HEADER_ZH_CN.approxVedic,
   approxFengShui: FENG_SHUI_HEADER_ZH_CN.approxFengShui,
+  approxDasha: VEDIC_DASHA_HEADER_ZH_CN.approxDasha,
+  approxNakshatra: VEDIC_NAKSHATRA_HEADER_ZH_CN.approxNakshatra,
+  approxHebrew: '出生时间是大约值：以日落起算的日期可能不准。',
   dreamspell: MESOAMERICAN_HEADER_ZH_CN.dreamspell,
   orientation: FENG_SHUI_HEADER_ZH_CN.orientation,
   orientations: FENG_SHUI_HEADER_ZH_CN.orientations,
@@ -334,6 +386,9 @@ const FIXES: readonly (readonly [string, string])[] = [
   ['醜', '丑'],
   ['藏幹', '藏干'],
   ...MESOAMERICAN_TW_FIXES,
+  // The dasha picture's 周期 (週 is outside the outlined set) and the numerology tab's own Traditional wording of 请添加出生日期.
+  ['週期', '周期'],
+  ['請添加出生日期', '請新增出生日期'],
 ];
 const traditional = (s: string) =>
   FIXES.reduce((t, [a, b]) => t.replaceAll(a, b), toTraditional(s));
@@ -358,6 +413,10 @@ const EN: ExportStrings = {
   vedic: VEDIC_STRINGS_EN,
   mesoamerican: MESOAMERICAN_BIRTH_STRINGS_EN,
   fengshui: FENG_SHUI_STRINGS_EN,
+  vedicDasha: VEDIC_DASHA_STRINGS_EN,
+  numerologyPinnacles: NUMEROLOGY_PINNACLES_STRINGS_EN,
+  vedicNakshatra: VEDIC_NAKSHATRA_STRINGS_EN,
+  hebrewYear: HEBREW_YEAR_STRINGS_EN,
   header: HEADER_EN,
 };
 const ZH_CN: ExportStrings = {
@@ -367,6 +426,10 @@ const ZH_CN: ExportStrings = {
   vedic: VEDIC_STRINGS_ZH_CN,
   mesoamerican: MESOAMERICAN_BIRTH_STRINGS_ZH_CN,
   fengshui: FENG_SHUI_STRINGS_ZH_CN,
+  vedicDasha: VEDIC_DASHA_STRINGS_ZH_CN,
+  numerologyPinnacles: NUMEROLOGY_PINNACLES_STRINGS_ZH_CN,
+  vedicNakshatra: VEDIC_NAKSHATRA_STRINGS_ZH_CN,
+  hebrewYear: HEBREW_YEAR_STRINGS_ZH_CN,
   header: HEADER_ZH_CN,
 };
 // shortcut: Traditional Chinese is the Simplified table put through the display converter (ADR-0044), not hand-set;

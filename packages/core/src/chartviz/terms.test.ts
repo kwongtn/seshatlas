@@ -98,6 +98,12 @@ describe('the closed list', () => {
     expect(ids('mesoamerican-birth')).toHaveLength(19);
     expect(ids('fengshui-mansions')).toHaveLength(5);
     expect(ids('fengshui-plate')).toHaveLength(13);
+    // MM.D wave 2: 4 `vedic` ids and the nine lords (`planet:*`, `point:*`) of the dasha picture, 5 `numerology` ids of the pinnacles picture.
+    expect(ids('vedic-dasha')).toHaveLength(13);
+    expect(ids('numerology-pinnacles')).toHaveLength(5);
+    // The nakshatra ring: `vedic:nakshatra` and `vedic:pada` and the nine grahas; the Hebrew year: 4 `hebrew` ids.
+    expect(ids('vedic-nakshatra')).toHaveLength(11);
+    expect(ids('hebrew-year')).toHaveLength(4);
     expect(CHART_TERMS.ziwei.filter((t) => t.id.startsWith('ziwei-star:'))).toHaveLength(66);
     expect(CHART_TERMS['bazi-pillars'].filter((t) => t.id.startsWith('bazi-nayin:'))).toHaveLength(
       30,
@@ -110,7 +116,7 @@ describe('the closed list', () => {
     let kind: string | undefined;
     for (const line of doc.split('\n')) {
       const h =
-        /^## .*`(western|ziwei|bazi-pillars|bazi-sky|vedic-north|vedic-south|mesoamerican-birth|fengshui-mansions|fengshui-plate)`/.exec(
+        /^## .*`(western|ziwei|bazi-pillars|bazi-sky|vedic-north|vedic-south|mesoamerican-birth|fengshui-mansions|fengshui-plate|vedic-dasha|numerology-pinnacles|vedic-nakshatra|hebrew-year)`/.exec(
           line,
         );
       if (h) {

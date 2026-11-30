@@ -1,0 +1,20 @@
+# Built-in guide: the words of the numerology pinnacles picture (MM.D wave 2, slice N-1) and of the other number kinds the tab lists: the Life Path number, the pinnacles, the challenges, the compound number, the set of master numbers, the bridge numbers, the karmic debt numbers and the karmic lessons.
+# Agent-drafted from the repository's own files: every term carries review.status draft until the owner signs it off. Sources: ATTRIBUTION.md.
+# The rules this text follows: docs/GUIDE-PACKS.md, docs/CHART-TERMS.md ("What a term may say (P2)"), docs/adr/0082-built-in-guides.md and the refused words of apps/web/src/lib/charts/numerology-words.test.ts (no meaning of any number).
+# The namespace `numerology` is the one the picture's term ids carry; it must be registered in chartviz/terms.ts in the same change (see INSTALL.md).
+schema: seshatlas/guide/v1
+id: numerology-glossary
+version: 1.0.0
+name: { en: Numerology glossary, zh-CN: 数字命理术语 }
+description:
+  en: What the words of the numerology picture and tab are and how each number is worked out from the date or the spelling. It says how a number is computed and never what a number, a pinnacle, a challenge, a debt or a lesson means.
+  zh-CN: 数字命理图和标签页里的词指什么、各个数字怎样由日期或拼写算出。只讲数字怎样算，不讲任何数字、巅峰数、挑战数、业力债数或业力课题的含义。
+publisher: builtin
+authors:
+  - Drafted by an AI assistant from the sources in ATTRIBUTION.md; not yet reviewed by a person
+license: { spdx: CC0-1.0, note: "Own wording. No passage of any source is quoted; see ATTRIBUTION.md." }
+scope: numerology
+locales: [ en, zh-CN ]
+namespaces: [ numerology ]
+targets:
+  - { kind: method, id: numerology-default, range: "^1.0.0" }

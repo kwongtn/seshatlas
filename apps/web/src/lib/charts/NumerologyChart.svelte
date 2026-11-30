@@ -6,27 +6,59 @@
   // number, a pinnacle, a challenge, a debt or a lesson means (P2). The payload holds no spelling and no letter-by-letter breakdown, so
   // the tab shows none. A part that cannot be computed says why in one plain sentence and names the fix. The personal year, month and
   // day are not in the payload: the panel below works them out on this page from a date the person types (nothing saved or sent).
-  // No glossary, no (i) button, no picture and no print view; copy as text stays.
+  // The tab stays a table until the person chooses "Picture and table" (remembered per viewer on this device): the picture of the pinnacles
+  // and challenges (MM.D, wave 2) then stands above the tables, which are its twin. Copy as text stays.
   import type { EntityView, NumerologyName, NumerologyPayload } from '@seshatlas/core';
+  import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
   import ScrollRegion from '../methods/ScrollRegion.svelte';
+  import { CYCLE_DENSITIES, type CycleDensity } from './cycles-figure.js';
+  import { readStored, writeStored } from './figure.js';
   import { chartLang, chartT } from './language.js';
   import NumerologyCyclesPanel from './NumerologyCyclesPanel.svelte';
+  import NumerologyPinnacles from './NumerologyPinnacles.svelte';
+  import { pictureState } from './picture-state.svelte.js';
 
   let {
     payload,
     birthHref,
     entity,
+    print = false,
   }: {
     payload: NumerologyPayload;
     /** The entity form's birth section; the spellings section is on the same page. */
     birthHref?: string | undefined;
     /** The entity, for the cycles panel (its birth date, and the id that clears it). */
     entity?: EntityView | undefined;
+    /** The print view: the picture is always drawn above the tables and the choices are not offered. */
+    print?: boolean;
   } = $props();
   const t = chartT();
   const lang = chartLang();
   const uid = $props.id();
+
+  // ---- the picture (MM.D): the tab stays a table until the person chooses "Picture and table"; the choices are remembered per viewer ----
+  const VIEW_KEY = 'seshatlas.charts.numerology.view';
+  const DENSITY_KEY = 'seshatlas.charts.numerology.density';
+  type View = 'table' | 'picture';
+  const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.find((a) => a === readStored(key)) ?? fallback;
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let view = $state<View>(
+    print ? 'picture' : stored<View>(VIEW_KEY, ['table', 'picture'], 'table'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let density = $state<CycleDensity>(
+    print ? 'labelled' : stored<CycleDensity>(DENSITY_KEY, CYCLE_DENSITIES, 'labelled'),
+  );
+  // What this picture shows now, for "Save as a picture" (its one option is the detail).
+  const picture = pictureState();
+  $effect(() => {
+    if (picture && !print) picture.numerology = { density };
+  });
+  $effect(() => () => {
+    if (picture) picture.numerology = null;
+  });
 
   /** A term of the catalog, or `fallback` when this version has no such key (an id read from stored data). */
   const word = (key: string, fallback: string) => {
@@ -121,6 +153,30 @@
 {/snippet}
 
 <div class="num">
+  {#if !print}
+    <div class="view">
+      <Segmented
+        size="sm"
+        label={t('charts.pic.view')}
+        options={[
+          { value: 'table', label: t('charts.pic.viewTable') },
+          { value: 'picture', label: t('charts.pic.viewPicture') },
+        ]}
+        bind:value={view}
+        onchange={(v) => writeStored(VIEW_KEY, v)}
+      />
+    </div>
+  {/if}
+  {#if view === 'picture'}
+    <NumerologyPinnacles
+      {payload}
+      bind:density
+      tableId="num-{uid}-pinnacles"
+      {print}
+      ondensity={(v) => writeStored(DENSITY_KEY, v)}
+    />
+  {/if}
+
   <section aria-labelledby="num-{uid}-date" data-section="date">
     <h4 id="num-{uid}-date">{t('charts.num.dateNumbers')}</h4>
     {@render numbers(t('charts.num.dateNumbers'), 'date-numbers', DATE_KEYS)}
@@ -276,7 +332,7 @@
     {options}
   </p>
 
-  {#if entity?.birth}
+  {#if entity?.birth && !print}
     <NumerologyCyclesPanel {entity} masters={payload.options.cycle_master_list} />
   {/if}
 </div>
@@ -294,6 +350,11 @@
   }
   td {
     font-variant-numeric: tabular-nums;
+  }
+  .view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
   }
   .note {
     margin: var(--sp-1) 0 0;

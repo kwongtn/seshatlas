@@ -93,12 +93,27 @@ describe('the Vedic catalog strings', () => {
 
 describe('the Vedic component', () => {
   // The code without its comments (they say what is refused).
-  const src = readFileSync(join(import.meta.dirname, 'VedicChart.svelte'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/^\s*\/\/.*$/gm, '');
-  it('carries no word of judgement, holds no dignity or choghadiya name of its own, and has no glossary, no (i) button and no picture', () => {
-    expect(src).not.toMatch(EN_REFUSED);
-    expect(src).not.toMatch(NAMES);
-    expect(src).not.toMatch(/<(svg|img|canvas)\b|glossary|InfoButton|Background/i);
-  });
+  const code = (file: string) =>
+    readFileSync(join(import.meta.dirname, file), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+  // The tab (tables, the view and the picture choice) and the figures it mounts (MM.D wave 2: the dasha bars and the nakshatra ring, each
+  // in its own file with the table twin it draws) are all scanned. The tab draws no picture itself.
+  it.each([
+    'VedicChart.svelte',
+    'VedicDasha.svelte',
+    'VedicNakshatra.svelte',
+    'vedic-dasha-figure.ts',
+    'vedic-nakshatra-figure.ts',
+  ])(
+    '%s carries no word of judgement, holds no dignity or choghadiya name of its own, and has no glossary and no (i) button',
+    (file) => {
+      const src = code(file);
+      expect(src).not.toMatch(EN_REFUSED);
+      expect(src).not.toMatch(NAMES);
+      expect(src).not.toMatch(/glossary|InfoButton|Background/i);
+      expect(src).not.toMatch(/<(svg|img|canvas)\b/i);
+    },
+  );
 });

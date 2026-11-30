@@ -822,6 +822,10 @@ export default {
   'charts.export.kind.mesoamerican-birth': '中美洲曆法出生日',
   'charts.export.kind.fengshui-mansions': '風水八宅方位',
   'charts.export.kind.fengshui-plate': '風水飛星盤',
+  'charts.export.kind.vedic-dasha': '吠陀·Dasha 週期',
+  'charts.export.kind.vedic-nakshatra': '吠陀·Nakshatra 環',
+  'charts.export.kind.numerology-pinnacles': '數字命理巔峰數與挑戰數',
+  'charts.export.kind.hebrew-year': '希伯來曆年與俄梅珥計數',
   'charts.export.pick': '圖片',
   'charts.export.header': '圖片上方的標題',
   'charts.export.header.minimal': '精簡',
@@ -990,6 +994,7 @@ export default {
   'charts.he.ofSeventyTwo': '第 {n} 名（共 72 名）',
   'charts.he.dating':
     '按本資料包自己的讀法對應：出生時刻太陽的回歸黃經，自 0 度白羊座起每 5 度一格；寬度、起點和次序是本資料包的讀法，不是任何典籍的原話。',
+  'charts.he.pic.sefirot': '計數的七個名稱，按次序',
   'charts.he.withheld': '未列出：此日期以日落起算，取決於出生地點，而出生地點不在此次匯出範圍內。',
   'charts.he.approx': '出生時間只是大約的，所以以日落起算的日期，或按太陽位置對應的名，可能不準。',
   'charts.hd.moment': '設計時刻',
@@ -1114,6 +1119,8 @@ export default {
   'charts.vd.layout': '版式',
   'charts.vd.layout.north': '北印度式（菱形）',
   'charts.vd.layout.south': '南印度式（方形）',
+  'charts.vd.layout.dasha': 'Dasha 週期（條形）',
+  'charts.vd.layout.nakshatra': 'Nakshatra 環',
   'charts.vd.detail': '詳細程度',
   'charts.vd.detail.glyphs': '只寫縮寫',
   'charts.vd.detail.labelled': '星座序號和標記',
@@ -1133,6 +1140,8 @@ export default {
   'charts.vd.fig.retro': '逆行',
   'charts.vd.north.needsPlace':
     '北印度式命盤以上升點為起點，而上升點需要出生地點。請補充出生地點，或改選南印度式。',
+  'charts.vd.nk.table': '各行星所在的 Nakshatra',
+  'charts.vd.nk.number': '環上序號',
   'charts.vd.asc': '上升',
   'charts.vd.retro': '逆',
   'charts.vd.abbr.sun': '日',
@@ -1232,6 +1241,22 @@ export default {
   'charts.fs.pic.noPlate':
     '星盤依據房屋的朝向或輸入的年份、日期畫出，而這張盤兩者都沒有。八宅方點陣圖不需要它們。',
   'charts.fs.pic.off': '風水在設定中處於關閉狀態。',
+  'charts.pic.view': '命盤顯示為',
+  'charts.pic.viewTable': '表格',
+  'charts.pic.viewPicture': '圖加表格',
+  'charts.pic.detail': '詳細程度',
+  'charts.pic.detail.glyphs': '數字和簡稱',
+  'charts.pic.detail.labelled': '名稱和數字',
+  'charts.pic.detail.full': '全部細節',
+  'charts.pic.none': '這張盤畫不出圖。表格裡寫明缺什麼。',
+  'charts.pic.leaves.dasha':
+    'Dasha 各週期的主星和起止日期，以及出生時的餘數，由出生日期和時間算出。不含地名。',
+  'charts.pic.leaves.nakshatra':
+    '27 個 nakshatra 的名稱，和九曜在環上的位置，由出生日期和時間算出。不含地名。',
+  'charts.pic.leaves.pinnacles':
+    '生命路徑數、四個巔峰數及其年齡、四個挑戰數，由出生日期算出。不含地名。',
+  'charts.pic.leaves.hebrew':
+    '希伯來曆本年的各月、日期所在的月與日；日期在計數內時，另有俄梅珥計數的日序。由出生日期算出（以日落起算時還用到出生地點）。不含地名。',
   'charts.num.dateNumbers': '出生日期數字',
   'charts.num.nameNumbers': '姓名數字',
   'charts.num.nameOf': '數字的名稱',

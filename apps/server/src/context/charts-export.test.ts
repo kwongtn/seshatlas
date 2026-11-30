@@ -30,12 +30,14 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_PROVIDERS: 'lunar,moon,western-astrology' });
   c = s.client;
   await c.setup();
-  // The Vedic (MM.5f), Mesoamerican and Feng Shui (MM.D) pictures need their systems on: the matrix below draws them like the others.
+  // The Vedic (MM.5f), Mesoamerican, Feng Shui (MM.D), numerology and Hebrew (MM.D wave 2) pictures need their systems on: the matrix below draws them like the others.
   await c.ok(
     c.patch('/api/settings/charts', {
       vedic: { enabled: true },
       mesoamerican: { enabled: true },
       feng_shui: { enabled: true },
+      numerology: { enabled: true },
+      hebrew: { enabled: true },
     }),
   );
 }, 60_000);
@@ -184,8 +186,13 @@ function expectClosed(svg: string, where = '') {
 /** What a file may never say, for any person: the name, an alias, a birth coordinate. */
 function expectNoPerson(svg: string, where = '') {
   const lower = svg.toLowerCase();
-  for (const secret of [NAME, ...NAME.split(' '), ...ALIASES, '3.139', '101.6869', '101.69'])
+  for (const secret of [NAME, ...NAME.split(' '), ...ALIASES])
     expect(lower.includes(secret.toLowerCase()), `${secret} ${where}`).toBe(false);
+  // A coordinate is written as text, never as geometry: the digits of a glyph's outline can read like one ("101.69" is a point of a
+  // letter in the outlined dasha picture), so the coordinates are looked for in what a person reads.
+  const read = texts(svg).join('\n');
+  for (const secret of ['3.139', '101.6869', '101.69'])
+    expect(read.includes(secret), `${secret} ${where}`).toBe(false);
 }
 
 /** The chunk types of a PNG file, in order. */
@@ -253,6 +260,10 @@ describe('what a download is', () => {
       'mesoamerican-birth': 'mesoamerican-birth',
       'fengshui-mansions': 'fengshui-mansions',
       'fengshui-plate': 'fengshui-plate',
+      'vedic-dasha': 'vedic-dasha',
+      'numerology-pinnacles': 'numerology-pinnacles',
+      'vedic-nakshatra': 'vedic-nakshatra',
+      'hebrew-year': 'hebrew-year',
     };
     for (const kind of KINDS) {
       const res = await send(who(kind).id, kind);
@@ -649,6 +660,10 @@ describe('locales', () => {
       'mesoamerican-birth': 'Mesoamerican birth day',
       'fengshui-mansions': 'Feng Shui, Eight Mansions by direction',
       'fengshui-plate': 'Feng Shui, Flying Stars plate',
+      'vedic-dasha': 'Vedic dasha periods',
+      'numerology-pinnacles': 'Numerology pinnacles and challenges',
+      'vedic-nakshatra': 'Vedic nakshatra ring',
+      'hebrew-year': 'Hebrew year and Omer count',
     },
     'zh-CN': {
       western: '本命星盘图',
@@ -660,6 +675,10 @@ describe('locales', () => {
       'mesoamerican-birth': '中美洲历法出生日',
       'fengshui-mansions': '风水八宅方位图',
       'fengshui-plate': '风水飞星盘',
+      'vedic-dasha': '吠陀 Dasha 周期',
+      'numerology-pinnacles': '数字命理：巅峰数与挑战数',
+      'vedic-nakshatra': '吠陀 Nakshatra 环',
+      'hebrew-year': '希伯来历年与俄梅珥计数',
     },
     'zh-TW': {
       western: '本命星盤圖',
@@ -671,6 +690,10 @@ describe('locales', () => {
       'mesoamerican-birth': '中美洲曆法出生日',
       'fengshui-mansions': '風水八宅方位圖',
       'fengshui-plate': '風水飛星盤',
+      'vedic-dasha': '吠陀 Dasha 周期',
+      'numerology-pinnacles': '數字命理：巔峰數與挑戰數',
+      'vedic-nakshatra': '吠陀 Nakshatra 環',
+      'hebrew-year': '希伯來曆年與俄梅珥計數',
     },
   };
   it('each locale makes a valid file in its own words, and the record says which', async () => {

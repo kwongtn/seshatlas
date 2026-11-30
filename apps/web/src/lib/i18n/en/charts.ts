@@ -897,6 +897,10 @@ export default {
   'charts.export.kind.mesoamerican-birth': 'Mesoamerican birth day',
   'charts.export.kind.fengshui-mansions': 'Feng Shui, Eight Mansions compass',
   'charts.export.kind.fengshui-plate': 'Feng Shui, Flying Stars plate',
+  'charts.export.kind.vedic-dasha': 'Vedic, dasha periods',
+  'charts.export.kind.vedic-nakshatra': 'Vedic, nakshatra ring',
+  'charts.export.kind.numerology-pinnacles': 'Numerology, pinnacles and challenges',
+  'charts.export.kind.hebrew-year': 'Hebrew year and Omer count',
   'charts.export.pick': 'Picture',
   'charts.export.header': 'Header above the picture',
   'charts.export.header.minimal': 'Minimal',
@@ -1092,6 +1096,7 @@ export default {
   'charts.he.ofSeventyTwo': '{n} of 72',
   'charts.he.dating':
     "Dated by the pack's own reading: the Sun's tropical longitude at the time of birth, in arcs of 5 degrees from 0 degrees Aries. The width, the start and the order are the pack's reading, not a source's words.",
+  'charts.he.pic.sefirot': 'The seven names of the count, in order',
   'charts.he.withheld':
     'Not shown: the date turns at sunset, which depends on the birth place, and the birth place is not part of this export.',
   'charts.he.approx':
@@ -1232,6 +1237,8 @@ export default {
   'charts.vd.layout': 'Layout',
   'charts.vd.layout.north': 'North Indian (diamond)',
   'charts.vd.layout.south': 'South Indian (square)',
+  'charts.vd.layout.dasha': 'Dasha periods (bars)',
+  'charts.vd.layout.nakshatra': 'Nakshatra ring',
   'charts.vd.detail': 'Detail',
   'charts.vd.detail.glyphs': 'Abbreviations only',
   'charts.vd.detail.labelled': 'Sign numbers and marks',
@@ -1255,6 +1262,8 @@ export default {
   'charts.vd.fig.retro': 'retrograde',
   'charts.vd.north.needsPlace':
     'The North Indian chart is drawn from the Ascendant, and the Ascendant needs the birth place. Add the place, or choose the South Indian chart.',
+  'charts.vd.nk.table': 'Nakshatra of each graha',
+  'charts.vd.nk.number': 'Number in the ring',
   'charts.vd.asc': 'Asc',
   'charts.vd.retro': 'R',
   'charts.vd.abbr.sun': 'Su',
@@ -1364,6 +1373,26 @@ export default {
   'charts.fs.pic.noPlate':
     'The plate is drawn from the facing of a property or from a typed year or date, and this chart has neither. The compass does not need them.',
   'charts.fs.pic.off': 'Feng Shui is switched off in Settings.',
+
+  // The pictures added to the Vedic dasha and nakshatra tabs, Numerology and Hebrew (MM.D, wave 2): one view switch, one detail choice and
+  // the sentence of a picture that cannot be drawn, shared by the four; names and numbers only, nothing says what a period, a number or a
+  // date means (P2).
+  'charts.pic.view': 'Show the chart as',
+  'charts.pic.viewTable': 'Table',
+  'charts.pic.viewPicture': 'Picture and table',
+  'charts.pic.detail': 'Detail',
+  'charts.pic.detail.glyphs': 'Numbers and short names',
+  'charts.pic.detail.labelled': 'Names and numbers',
+  'charts.pic.detail.full': 'Every detail',
+  'charts.pic.none': 'No picture can be drawn from this chart. The tables say what is missing.',
+  'charts.pic.leaves.dasha':
+    'The lords of the dasha periods with their dates, and the balance at birth, worked out from the birth date and time. No place name.',
+  'charts.pic.leaves.nakshatra':
+    'The 27 nakshatra names and the nine grahas at their places in the ring, worked out from the birth date and time. No place name.',
+  'charts.pic.leaves.pinnacles':
+    'The life path number, the four pinnacle numbers with their ages and the four challenge numbers, worked out from the birth date. No place name.',
+  'charts.pic.leaves.hebrew':
+    'The months of the Hebrew year, the date among them and, when the date is in the count, the day of the Omer count, worked out from the birth date (and the birth place, when the day turns at sunset). No place name.',
 
   // Numerology (MM.3c, SPEC §12.15) and gematria (SPEC §12.16): numbers and the tradition's names only. The names of the numbers are the
   // plain names the tradition uses, shown as names: no sentence here says what a number, a pinnacle, a challenge, a karmic debt or a

@@ -1,0 +1,76 @@
+# English glossary of the Hebrew year picture, scope hebrew. Each entry says what a word is or how a thing is counted or arranged, never what a month, a day of the count or a name means (SPEC 6.10, P2).
+# No month, sefirah or name of the 72 is glossed or translated. `she-be` is the linking word of an Omer pairing name (SPEC 12.10), not the 72 names, which have no id in this guide.
+# Drafted by an AI assistant from the repository files listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: hebrew-glossary
+locale: en
+terms:
+  "hebrew:month":
+    term: "Month (Hebrew calendar)"
+    aliases: [ "Hebrew month" ]
+    short: "One of the 12 or 13 months of a Hebrew year, listed in the calendar's order from Tishri. The picture lists them in that order and marks the month of the date."
+    body: |
+      A common year has 12 months and a leap year has 13. The order starts with Tishri. A common year runs Tishri, Heshvan, Kislev, Tevet, Shevat, Adar, Nisan, Iyar, Sivan, Tammuz, Av and Elul. A leap year has Adar I and Adar II in place of Adar.
+
+      A month has 29 or 30 days. Heshvan and Kislev take their length from the length of the year, and the other months have a fixed length. The names are the pack's and are kept as written, with no gloss here.
+    see: [ "hebrew:leap-year", "hebrew:omer" ]
+    sources:
+      - { cite: "Pack methods/hebrew-default months.yaml (the fourteen month keys and names; order: common is twelve months with adar, leap is thirteen with adar-i and adar-ii), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/hebrew-calendar.ts (monthsOf and monthDays: the months of a year in order with their lengths, Heshvan and Kislev following the year's length) and hebrew.ts (labels.year_months), read by the drafter; SPEC.md section 12.10" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:leap-year":
+    term: "Leap year (Hebrew calendar)"
+    aliases: [ "leap year", "year of 13 months" ]
+    short: "A Hebrew year of 13 months, 7 in every 19 years. The app finds it from the year number: a year is a leap year when 7 times the year plus 1, divided by 19, leaves a remainder below 7."
+    body: |
+      In a leap year the month Adar is replaced by two months, Adar I and Adar II, and the year is 383 to 385 days long, where a common year is 353 to 355. The month keys adar-i and adar-ii occur only in a leap year, and adar only in a common year.
+
+      The count of 7 in 19 is the arithmetic of the calendar. The app says nothing else about a leap year.
+    see: [ "hebrew:month" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/hebrew-calendar.ts (isLeapYear: (7 y + 1) mod 19 is below 7; COMMON_MONTHS and LEAP_MONTHS; the six year lengths of 353, 354, 355, 383, 384 and 385 days), read by the drafter" }
+      - { cite: "Seshatlas SPEC.md section 12.10 (the calendar, the month key of a leap year), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:omer":
+    term: "Omer count"
+    aliases: [ "Omer", "counting of the Omer" ]
+    short: "A count of days from 1 to 49. Day 1 is 16 Nisan and day 49 is 5 Sivan, and every other date lies outside the count. When the day is set to begin at sunset, the count advances at sunset."
+    body: |
+      The app reads the day of the count from the Hebrew date of the birth. The first day is fixed in the code at 16 Nisan. The 49 days are seven weeks of seven days: the week is the day number divided by 7 and rounded up, and the day of the week is what remains of the count in that week.
+
+      A date outside the count has no day. When the day is set to begin at sunset, the date, and so the day of the count, depends on the birth place, so a file that may not carry the place leaves it out.
+    see: [ "hebrew:sefirah-pairing", "hebrew:month" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/hebrew-calendar.ts (OMER_FIRST: 16 Nisan; omerDay: Nisan from the 16th, all of Iyar, Sivan up to the 5th, else null), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/hebrew.ts (the payload: omer is 1 to 49, null, or place_withheld) and pack methods/hebrew-default omer.yaml (first: nisan 16; the 7 by 7 table), read by the drafter; SPEC.md section 12.10" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:sefirah-pairing":
+    term: "Sefirah pairing"
+    aliases: [ "Omer pairing", "pairing of the day" ]
+    short: "The name of a day of the count, made from two of seven names: the day of the week picks the inner one and the week picks the outer one, as in 'Hesed she-be-Gevurah'."
+    body: |
+      The seven names, in the order of the weeks and of the days of a week, are Hesed, Gevurah, Tiferet, Netzach, Hod, Yesod and Malkhut. Day 1 is Hesed she-be-Hesed, day 2 is Gevurah she-be-Hesed, and day 8 is Hesed she-be-Gevurah. Seven names by seven make 49 pairings.
+
+      A pairing is a name only: the app does not translate it and does not say what it stands for.
+    see: [ "hebrew:omer", "hebrew:she-be" ]
+    sources:
+      - { cite: "Seshatlas SPEC.md section 12.10 (the pairing of day n: the sefirah at position ((n - 1) mod 7) + 1 she-be the sefirah at position ceil(n / 7); a name and never a meaning), read by the drafter" }
+      - { cite: "Pack methods/hebrew-default omer.yaml (the seven sefirot names; the table of 49 cells inner-she-be-outer, the row the week, the column the day of the week) and Seshatlas packages/core/src/providers/hebrew.ts (labels.omer and labels.sefirot), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:she-be":
+    term: "she-be"
+    aliases: [ "she-be-" ]
+    short: "The linking word in the name of an Omer pairing, between the inner name and the outer one, as in 'Hesed she-be-Gevurah'. The app writes it as it is and does not gloss it."
+    body: |
+      In a pairing name the inner sefirah comes first, then she-be, then the outer one. The pack writes the key of each pairing the same way, inner, she-be, outer, in Latin letters.
+
+      The word is left as written in every language of the app and is not translated, because the app offers no explanation of a pairing name. The 72 names of the Hebrew tab have no part in it.
+    see: [ "hebrew:sefirah-pairing", "hebrew:omer" ]
+    sources:
+      - { cite: "Seshatlas SPEC.md section 12.10 (Omer: the render adds the pairing as a name, the inner sefirah she-be the outer one, with no gloss), read by the drafter" }
+      - { cite: "Pack methods/hebrew-default omer.yaml (each cell key is <inner>-she-be-<outer>), read by the drafter; docs/WORDING-REVIEW.md section MM.3b question 4 (the linking word is left as it is), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

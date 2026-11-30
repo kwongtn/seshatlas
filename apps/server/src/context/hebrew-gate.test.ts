@@ -5,8 +5,9 @@
 // allows it too (`none`, or `keep_locations`); otherwise they are left out and the text says so, never replaced by the midnight
 // date. The `angel` depends on the instant, not the place: the chart gate only. A stored snapshot of the owner's own page is
 // computed WITH the place, so each describe block below stores one first and the egresses must not serve it.
-// The sites: the bundle's `charts` section, the chart prompt variables, the copy on the entity page, the file export (there is
-// no picture of this chart) and MCP `get_entity_chart`.
+// The sites: the bundle's `charts` section, the chart prompt variables, the copy on the entity page, the file export (the picture
+// `hebrew-year`, whose own gates are in `wave2-pictures-gate.test.ts`; `chart: 'hebrew'` below is a provider id, not a kind) and
+// MCP `get_entity_chart`.
 import type { BundleRender, EntityChartCopy, EntityCharts, EntityView } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -374,7 +375,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
         expect(held).not.toContain(secret);
     });
 
-    it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
+    it('the file export has no kind named for the provider: `chart: hebrew` is refused by the request schema (the picture is the kind `hebrew-year`), nothing written, whatever the profile', async () => {
       await configure(k);
       const r0 = records().length;
       const res = await c.post(`/api/entities/${entityId}/charts/export`, {
@@ -393,6 +394,38 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
       expect(raw).not.toContain(marks.sunset.date);
       expect(raw).not.toContain(FOOTER);
       expect(records()).toHaveLength(r0);
+    });
+
+    it('the picture `hebrew-year` takes the same gates: refused with the chart gate closed, and under sunset a closed place gate draws the typed state, never the stored sunset date', async () => {
+      await configure(k);
+      const r0 = records().length;
+      const res = await c.post(`/api/entities/${entityId}/charts/export`, {
+        chart: 'hebrew-year',
+        format: 'svg',
+        theme: 'light',
+        header: 'minimal',
+        as_of: AS_OF,
+        language: 'en',
+        options: {},
+        text_mode: 'live',
+      });
+      if (!k.chart) {
+        expect(res.status).toBe(409);
+        const raw = await res.text();
+        expect(raw).toContain('CHARTS_WITHHELD');
+        expect(raw).not.toContain(marks.midnight.date);
+        expect(raw).not.toContain(marks.sunset.date);
+        expect(records()).toHaveLength(r0);
+        return;
+      }
+      expect(res.status).toBe(200);
+      const faces = [...(await res.text()).matchAll(/<text\b[^>]*>([^<]*)</g)].map((m) => m[1]);
+      // The sentence of the withheld state is on the face exactly where the date turns at sunset and the place may not leave.
+      expect(
+        faces.some((t) => t?.startsWith(NOT_SHOWN)),
+        'typed state',
+      ).toBe(day === 'sunset' && !k.place);
+      expect(records()).toHaveLength(r0 + 1);
     });
 
     it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {

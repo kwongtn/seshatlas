@@ -3,7 +3,7 @@
 // ONE gate at every egress: nothing leaves unless `chartsMayLeave` allows it (profile `none`, or `pseudonymize` with `keep_birth_data` and
 // no month coarsening; never `strip`). There is no new gate function and no place gate: the `keep_locations` column must change nothing,
 // and nothing of the place is in any text. The five sites: the bundle's `charts` section, the chart prompt variables, the copy on the
-// entity page, the file export (no picture exists: refused by the request schema) and MCP `get_entity_chart`. Numbers only leave and the
+// entity page, the file export (the provider id is no picture kind: refused by the request schema; the picture `numerology-pinnacles` has its own gates in `wave2-pictures-gate.test.ts`) and MCP `get_entity_chart`. Numbers only leave and the
 // compound numbers leave with the chart; the spelling never leaves in any payload, render or text, under ANY profile: not in the bundle's
 // entity block, not in an MCP entity read, not in an ExportRecord or an audit line. Under `pseudonymize` with `keep_birth_data` the
 // numbers travel beside the pseudonym (the residual leak of SPEC 10.5, stated there); `strip` carries nothing.
@@ -361,7 +361,7 @@ describe.each(CASES)('the chart, profile: $name', (k) => {
       expect(held).not.toContain(secret);
   });
 
-  it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
+  it('the file export has no kind named for the provider: `chart: numerology` is refused by the request schema (the picture is `numerology-pinnacles`), nothing written, whatever the profile', async () => {
     await configure(k);
     const r0 = records().length;
     const res = await c.post(`/api/entities/${entityId}/charts/export`, {

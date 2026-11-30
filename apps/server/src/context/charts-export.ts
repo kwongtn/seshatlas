@@ -12,6 +12,7 @@ import {
   type ChartExportKind,
   type ChartExportRequest,
   type ChartRef,
+  type ContextSnapshot,
   chartLanguageChoice,
   chartLanguageFor,
   chartPlaceMayLeave,
@@ -21,7 +22,9 @@ import {
   type ErrorCode,
   type FengShuiPayload,
   getProvider,
+  type HebrewPayload,
   type MesoamericanPayload,
+  type NumerologyPayload,
   newId,
   pseudonymOf,
   resolveProfile,
@@ -32,6 +35,7 @@ import {
 import {
   type BuiltinRow,
   DiagramError,
+  hebrewYearOf,
   isPackKind,
   type Kind,
   MAX_BYTES,
@@ -46,6 +50,7 @@ import {
   SceneError,
   sceneToSvg,
   type TextOutliner,
+  vedicNakshatraOf,
   walkNodes,
 } from '@seshatlas/core/chartviz';
 import {
@@ -136,6 +141,8 @@ const SYSTEM_NAME = {
   vedic: 'Vedic chart',
   mesoamerican: 'Mesoamerican chart',
   'feng-shui': 'Feng Shui chart',
+  numerology: 'Numerology chart',
+  hebrew: 'Hebrew chart',
 } as const;
 
 /** A refusal with a finding the dialog can act on. Nothing the client sent is echoed. */
@@ -239,7 +246,12 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     const as_of = body.as_of ?? todayOf(app, s.tz);
     // The active style of this picture family (ADR-0075); one that is gone falls back to the default and says so in a header.
     const look = chosenStyle(app, s.chart_styles, picture.family, language);
-    const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(source));
+    const stored = storedSnapshots(
+      app,
+      app.db,
+      { type: 'entity', id: row.id },
+      onIds(source),
+    ).filter((x) => !staleForPicture(body.chart, x));
     const entries = await within(
       chartsAsOf(
         app,
@@ -435,9 +447,16 @@ function partsOf(entries: ChartEntry[], kind: ChartExportChart, diagram?: unknow
     ...(kind === 'western' || kind === 'bazi-sky'
       ? { western: payload<WesternPayload>('western-astrology') }
       : {}),
-    ...(kind === 'vedic-north' || kind === 'vedic-south'
+    ...(kind === 'vedic-north' ||
+    kind === 'vedic-south' ||
+    kind === 'vedic-dasha' ||
+    kind === 'vedic-nakshatra'
       ? { vedic: payload<VedicPayload>('vedic') }
       : {}),
+    ...(kind === 'numerology-pinnacles'
+      ? { numerology: payload<NumerologyPayload>('numerology') }
+      : {}),
+    ...(kind === 'hebrew-year' ? { hebrew: payload<HebrewPayload>('hebrew') } : {}),
     ...(kind === 'mesoamerican-birth'
       ? { mesoamerican: payload<MesoamericanPayload>('mesoamerican') }
       : {}),
@@ -445,6 +464,22 @@ function partsOf(entries: ChartEntry[], kind: ChartExportChart, diagram?: unknow
       ? { fengShui: payload<FengShuiPayload>('feng-shui') }
       : {}),
   };
+}
+
+/**
+ * A snapshot stored before rounds R-5a2 (the 27 nakshatra names of the Vedic labels) or R-3b3 (the months and the sefirot of the Hebrew
+ * labels) still has the provider's version and the hash of its input, so it is "current" and would be kept; the picture of the ring or
+ * the year needs those names, and never draws a part without one. It is not kept for that picture: the chart is computed again for the
+ * file (nothing is stored). The provider versions were not raised by those rounds, so version and hash cannot tell.
+ */
+function staleForPicture(kind: ChartExportChart, snapshot: ContextSnapshot): boolean {
+  if (kind === 'vedic-nakshatra' && snapshot.provider_id === 'vedic')
+    return vedicNakshatraOf(snapshot.payload as VedicPayload)?.status === 'names_missing';
+  if (kind === 'hebrew-year' && snapshot.provider_id === 'hebrew') {
+    const year = hebrewYearOf(snapshot.payload as HebrewPayload);
+    return year?.kind === 'state' && year.reason === 'not_stored';
+  }
+  return false;
 }
 
 /** The provider's own sentence for the first chart that could not be calculated (the copy route does the same). */

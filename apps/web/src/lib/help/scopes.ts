@@ -15,6 +15,9 @@ const NAMED = [
   'spreads',
   'mesoamerican',
   'feng-shui',
+  'vedic',
+  'numerology',
+  'hebrew',
 ];
 
 export function scopeName(scope: string): string {

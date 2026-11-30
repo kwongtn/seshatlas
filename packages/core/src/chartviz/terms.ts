@@ -334,6 +334,131 @@ const fengShuiPlateSpaces: readonly Space[] = each('fengshui', FENG_SHUI_PLATE_T
   ],
 });
 
+/**
+ * The terms of the Numerology pinnacles picture (MM.D), namespace `numerology`, served by the `numerology-glossary` guide. `bridge`,
+ * `karmic-debt` and `karmic-lesson` are not here: nothing of them is drawn (they read the name or mix it in).
+ */
+export const NUMEROLOGY_PINNACLES_TERMS = [
+  'life-path',
+  'pinnacle',
+  'challenge',
+  'compound-number',
+  'master-number-set',
+] as const;
+export type NumerologyPinnaclesTerm = (typeof NUMEROLOGY_PINNACLES_TERMS)[number];
+
+/**
+ * The terms of the Vedic dasha picture (MM.D), namespace `vedic` (the `vedic-glossary` guide), and the lords: the nine grahas as the
+ * lord of a period carry the ids of the squares (`planet:*`, `point:*`, the Western guide's); a Yogini lord has none.
+ */
+const vedicDashaSpaces: readonly Space[] = [
+  ...each('vedic', ['dasha', 'period-level', 'balance', 'running-chain'], {
+    dasha: [
+      'the dasha system drawn: the name of the system, and the bar of its periods',
+      '`vedic.dasha.caption` (the caption)',
+    ],
+    'period-level': [
+      'a level of the dasha periods (the main period, then the sub-periods), one row of bars',
+      '`vedic.dasha.level.<n>` (the level caption)',
+    ],
+    balance: [
+      'the balance of the first period at birth: the part of it that was left',
+      '`vedic.dasha.balance` (the mark group)',
+    ],
+    'running-chain': [
+      'the periods that run at the as-of date, one for each level (the running list and the marker)',
+      '`vedic.dasha.running.title`, `vedic.dasha.running.chain.<n>` and `vedic.dasha.running.asof` (the groups)',
+    ],
+  }),
+  {
+    ns: 'planet',
+    what: 'the planet or luminary {} as the lord of a period (the same id as in the Western chart)',
+    node: '`vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas)',
+    names: SKY_BODIES,
+  },
+  {
+    ns: 'point',
+    what: 'the calculated point {} as the lord of a period (Rahu is the north node, Ketu the south node)',
+    node: '`vedic.dasha.period.<path>` (the period group, a lord that is Rahu or Ketu)',
+    names: ['north-node', 'south-node'],
+  },
+];
+
+/**
+ * The terms of the Vedic nakshatra picture (MM.D), namespace `vedic` again (the `vedic-glossary` guide serves all six of the namespace),
+ * and the nine grahas on the rim: the ids of the squares (`planet:*`, `point:*`).
+ */
+const vedicNakshatraSpaces: readonly Space[] = [
+  ...each('vedic', ['nakshatra', 'pada'], {
+    nakshatra: [
+      'a nakshatra, one of the 27 parts of the ring (a part and the word in the middle)',
+      '`vedic.nakshatra.part.<n>` (the part group) and `vedic.nakshatra.caption` (the word in the middle)',
+    ],
+    pada: [
+      'a pada, one of the four quarters of a nakshatra (the ticks of a part, and the number beside a graha at the density full)',
+      '`vedic.nakshatra.pada.<n>` (the tick group) and `vedic.nakshatra.body.<id>.pada` (the number)',
+    ],
+  }),
+  {
+    ns: 'planet',
+    what: 'the planet or luminary {} on the rim (the same id as in the Western chart)',
+    node: '`vedic.nakshatra.body.<id>` (the graha group)',
+    names: SKY_BODIES,
+  },
+  {
+    ns: 'point',
+    what: 'the calculated point {} on the rim (Rahu is the north node, Ketu the south node)',
+    node: '`vedic.nakshatra.body.rahu` and `vedic.nakshatra.body.ketu` (the graha groups)',
+    names: ['north-node', 'south-node'],
+  },
+];
+
+/** The terms of the Hebrew year picture (MM.D), namespace `hebrew`, served by the `hebrew-glossary` guide (which also defines `she-be`, a word no mark carries). */
+export const HEBREW_YEAR_TERM_NAMES = ['month', 'leap-year', 'omer', 'sefirah-pairing'] as const;
+export type HebrewYearTermName = (typeof HEBREW_YEAR_TERM_NAMES)[number];
+
+const hebrewYearSpaces: readonly Space[] = each('hebrew', HEBREW_YEAR_TERM_NAMES, {
+  month: [
+    'a month of the year, one segment of the ring',
+    '`hebrew.month.<n>` (the month cell group)',
+  ],
+  'leap-year': [
+    'the word of the centre that says the year is a leap year or a common one',
+    '`hebrew.centre.leap` (the group)',
+  ],
+  omer: [
+    'a day of the Omer count, one cell of the grid of 49',
+    '`hebrew.omer.<n>` (the cell group)',
+  ],
+  'sefirah-pairing': [
+    'the pairing of a day of the count: the names of the rows and columns of the grid, and the pairing written under it',
+    '`hebrew.omer.week.<w>` and `hebrew.omer.day.<d>` (the name groups) and `hebrew.omer.pairing` (the pairing group)',
+  ],
+});
+
+const numerologyPinnaclesSpaces: readonly Space[] = each('numerology', NUMEROLOGY_PINNACLES_TERMS, {
+  'life-path': [
+    'the life path number and the compound it was reduced from',
+    '`numerology.life-path` (the cell group)',
+  ],
+  pinnacle: [
+    'a pinnacle: one of the four bands of ages, its number and its compound',
+    '`numerology.pinnacle.<1..4>` (the band group)',
+  ],
+  challenge: [
+    'a challenge number (the four are drawn without ages)',
+    '`numerology.challenge.<1..4>` (the cell group)',
+  ],
+  'compound-number': [
+    'the compound number a number was reduced from',
+    '`numerology.life-path.compound` and `numerology.pinnacle.<1..4>.compound` (the number groups)',
+  ],
+  'master-number-set': [
+    "the master numbers the reduction stops at (the school's list, drawn from the density full)",
+    '`numerology.note.masters` (the note group)',
+  ],
+});
+
 const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   western: [
     {
@@ -507,6 +632,10 @@ const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   'mesoamerican-birth': mesoSpaces,
   'fengshui-mansions': fengShuiMansionsSpaces,
   'fengshui-plate': fengShuiPlateSpaces,
+  'vedic-dasha': vedicDashaSpaces,
+  'numerology-pinnacles': numerologyPinnaclesSpaces,
+  'vedic-nakshatra': vedicNakshatraSpaces,
+  'hebrew-year': hebrewYearSpaces,
 };
 
 const fill = (what: string, name: string) => what.replace('{}', name);

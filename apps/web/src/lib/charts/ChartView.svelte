@@ -33,7 +33,7 @@
     ziweiPayload,
   } from './payload.js';
   import VedicChart from './VedicChart.svelte';
-  import type { VedicLayout } from './vedic-figure.js';
+  import type { VedicPicture } from './vedic-figure.js';
   import WesternChart from './WesternChart.svelte';
   import ZiweiChart from './ZiweiChart.svelte';
 
@@ -51,8 +51,8 @@
     /** The entity, for the numerology tab's cycle panel (its birth date); nothing else reads it. */
     entity?: EntityView | undefined;
     print?: boolean;
-    /** The layout of the Vedic picture in the print view (the address's `layout` word). */
-    layout?: VedicLayout | undefined;
+    /** The picture of the Vedic tab in the print view (the address's `layout` word: a square, the dasha bars or the nakshatra ring). */
+    layout?: VedicPicture | undefined;
     /** The orientation and the plate of the Feng Shui pictures in the print view (the address's `orientation` and `plate` words). */
     orientation?: FengShuiOrientation | undefined;
     plate?: FengShuiPlateChoice | undefined;
@@ -108,7 +108,7 @@
     <MesoamericanChart payload={mm} {schoolLabel} {print} />
   {:else if he}
     <!-- The Hebrew date reads the time of day only for the sunset rule and a dated name: it says an approximate time itself. -->
-    <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} />
+    <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} {print} />
   {:else if hd}
     <HumanDesignChart payload={hd} {schoolLabel} />
   {:else if vd}
@@ -119,7 +119,7 @@
     <FengShuiChart payload={fs} {schoolLabel} {print} {...orientation ? { orientation } : {}} {...plate ? { plate } : {}} />
   {:else if nm}
     <!-- Reads the date only: no time of day, so the approximate-time note above does not apply (CHART_NEEDS time is `date`). -->
-    <NumerologyChart payload={nm} {birthHref} {entity} />
+    <NumerologyChart payload={nm} {birthHref} {entity} {print} />
   {:else if gm}
     <GematriaChart payload={gm} />
   {:else if kp}

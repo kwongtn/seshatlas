@@ -1,7 +1,7 @@
 // The Hebrew date tab of the Charts section (MM.3b, SPEC 12.10): it exists only while the server sent a state for it, shows the three
 // parts of a real core payload (the date, the day of the Omer count, one of the 72 names) and the footer, says the exact fix for each
-// blocked state, shows a part left out for the place gate as words and never as a date, and has no picture, no print view and no save
-// button (copy as text stays). (`EntityCharts.svelte.test.ts` and `EntityCharts.tabs.svelte.test.ts` cover the rest of the section.)
+// blocked state, shows a part left out for the place gate as words and never as a date, and opens as the tables (the picture, the print
+// view and the save button came with MM.D wave 2: `HebrewYear.svelte.test.ts`; copy as text stays). (`EntityCharts.svelte.test.ts` and `EntityCharts.tabs.svelte.test.ts` cover the rest of the section.)
 
 import { join } from 'node:path';
 import {
@@ -286,11 +286,12 @@ describe('the Hebrew date tab', () => {
     expect(panel()).not.toHaveTextContent(/The birth time is approximate/);
   });
 
-  it('has no print link and no picture button, and still offers to copy the chart as text', async () => {
+  it('offers the print view and the picture button (MM.D wave 2, an approved flip), draws no picture until it is chosen, and still offers to copy the chart as text', async () => {
     await mount([ok('hebrew')]);
     await screen.findByRole('region', { name: 'Hebrew date' });
-    expect(screen.queryByRole('link', { name: 'Print view' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Print view' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save as a picture' })).toBeInTheDocument();
+    expect(panel().querySelector('svg.scene')).toBeNull();
     expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
     // No Background without a guide scope behind it.
     expect(panel().querySelector('[data-background]')).toBeNull();
@@ -457,11 +458,11 @@ describe('a Hebrew date that cannot be shown says the exact fix', () => {
   });
 });
 
-describe('a chart with no picture', () => {
-  it('has no print address and no picture, so the card and the print view never choose it', () => {
-    expect(hasPicture('hebrew')).toBe(false);
-    expect(kindOf('hebrew')).toBeNull();
-    expect(printHref('some-id', 'hebrew', ASOF)).toBeNull();
+describe('a chart with a picture, and the card', () => {
+  it('has a print address and a picture since MM.D wave 2 (an approved flip), and the card still never chooses it', () => {
+    expect(hasPicture('hebrew')).toBe(true);
+    expect(kindOf('hebrew')).toBe('hebrew');
+    expect(printHref('some-id', 'hebrew', ASOF)).toMatch(/\?kind=hebrew&as_of=/);
     // Even remembered, and even alone, it is not the card's chart.
     expect(preferredChart([ok('hebrew'), ok('bazi')], 'hebrew')).toBe('bazi');
     expect(preferredChart([ok('hebrew')], 'hebrew')).toBeNull();

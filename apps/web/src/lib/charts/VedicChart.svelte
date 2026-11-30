@@ -5,8 +5,9 @@
   // The names (rashi, nakshatra, tithi, yoga, karana, the lords, the parts of the day, the choghadiya slot) are the payload's `labels`
   // (the pack the chart was made with), so a stored chart reads without the pack; a dignity is its own plain name in every language.
   // Nothing here says what a placement, a dignity, a period or a slot means, and no name carries a label of its own (P2). A part that
-  // is not shown says why in a plain sentence and is never replaced by a reading without the place. No glossary, no (i) button, no
-  // picture and no print view: the tables are the record, and copy as text stays.
+  // is not shown says why in a plain sentence and is never replaced by a reading without the place. The tables are the record; the page
+  // stays a table until the person chooses "Picture and table" (MM.5f, MM.D): the North and South squares, the dasha bars and the nakshatra
+  // ring (each a figure with Beginner-mode (i) of its own, a Save button and a print view), with the tables as their twin. Copy as text stays.
   // After the panchang come the blocks of the payload (SPEC §12.13, MM.5b and MM.5d), each there only while its option is on: the divisional
   // charts (the rashi of each graha and of the Ascendant in each division, every value in a cell of its own), the Ashtakavarga points and the
   // seven added (numbers), and the rule-held lines (a plain sentence for each placement that holds, with the pack and the source; a rule that
@@ -18,12 +19,14 @@
   import { readStored, writeStored } from './figure.js';
   import { chartT } from './language.js';
   import { pictureState } from './picture-state.svelte.js';
+  import VedicDasha from './VedicDasha.svelte';
+  import VedicNakshatra from './VedicNakshatra.svelte';
   import VedicSquare from './VedicSquare.svelte';
   import {
     VEDIC_DENSITIES,
-    VEDIC_LAYOUTS,
+    VEDIC_PICTURES,
     type VedicDensity,
-    type VedicLayout,
+    type VedicPicture,
   } from './vedic-figure.js';
 
   let {
@@ -39,8 +42,8 @@
     birthHref?: string | undefined;
     /** The print view: the picture is always drawn above the tables and the choices are not offered. */
     print?: boolean;
-    /** The layout of the print view (the address's `layout` word); the page remembers its own choice. */
-    layout?: VedicLayout;
+    /** The picture of the print view (the address's `layout` word: a square, the dasha bars or the nakshatra ring); the page remembers its own choice. */
+    layout?: VedicPicture;
   } = $props();
   const t = chartT();
   const uid = $props.id();
@@ -57,11 +60,23 @@
     print ? 'picture' : stored<View>(VIEW_KEY, ['table', 'picture'], 'table'),
   );
   // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
-  let layout = $state<VedicLayout>(print ? asked : stored(LAYOUT_KEY, VEDIC_LAYOUTS, 'north'));
+  let layout = $state<VedicPicture>(print ? asked : stored(LAYOUT_KEY, VEDIC_PICTURES, 'north'));
   // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
   let density = $state<VedicDensity>(
     print ? 'labelled' : stored(DENSITY_KEY, VEDIC_DENSITIES, 'labelled'),
   );
+  const DETAIL_LABEL = {
+    glyphs: 'charts.vd.detail.glyphs',
+    labelled: 'charts.vd.detail.labelled',
+    full: 'charts.vd.detail.full',
+  } as const satisfies Record<VedicDensity, MessageKey>;
+  const PICTURE_DETAIL = {
+    glyphs: 'charts.pic.detail.glyphs',
+    labelled: 'charts.pic.detail.labelled',
+    full: 'charts.pic.detail.full',
+  } as const satisfies Record<VedicDensity, MessageKey>;
+  /** The two squares keep their own words for the detail; the dasha bars and the nakshatra ring say it as the other pictures do. */
+  const square = $derived(layout === 'north' || layout === 'south' ? layout : null);
   // What this picture shows now, for "Save as a picture" and the print link (the layout is the kind of the file, not an option).
   const picture = pictureState();
   $effect(() => {
@@ -325,17 +340,37 @@
     </div>
   {/if}
   {#if view === 'picture'}
-    <VedicSquare
-      {payload}
-      bind:layout
-      bind:density
-      {graha}
-      tableId="{uid}-twin"
-      {birthHref}
-      {print}
-      onlayout={(v) => writeStored(LAYOUT_KEY, v)}
-      ondensity={(v) => writeStored(DENSITY_KEY, v)}
-    />
+    {#if !print}
+      <div class="controls">
+        <Segmented
+          size="sm"
+          label={t('charts.vd.layout')}
+          options={VEDIC_PICTURES.map((value) => ({ value, label: t(`charts.vd.layout.${value}`) }))}
+          bind:value={layout}
+          onchange={(v) => writeStored(LAYOUT_KEY, v)}
+        />
+        <Segmented
+          size="sm"
+          label={t('charts.vd.detail')}
+          options={VEDIC_DENSITIES.map((value) => ({
+            value,
+            label: t((square ? DETAIL_LABEL : PICTURE_DETAIL)[value]),
+          }))}
+          bind:value={density}
+          onchange={(v) => writeStored(DENSITY_KEY, v)}
+        />
+      </div>
+    {/if}
+    <!-- Remounted for each picture: the pinned mark belongs to one picture. -->
+    {#key layout}
+      {#if square}
+        <VedicSquare {payload} layout={square} {density} {graha} tableId="{uid}-twin" {birthHref} />
+      {:else if layout === 'dasha'}
+        <VedicDasha {payload} {density} tableId="vd-{uid}-dasha-facts" />
+      {:else}
+        <VedicNakshatra {payload} {density} {graha} />
+      {/if}
+    {/key}
   {/if}
 
   <!-- The table twin of the picture: the skip link leads here. -->
@@ -634,6 +669,12 @@
     align-items: center;
     color: var(--c-accent);
     font-size: var(--fs-sm);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-3) var(--sp-5);
   }
   .lines {
     margin: var(--sp-1) 0 0;

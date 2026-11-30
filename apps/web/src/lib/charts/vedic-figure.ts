@@ -13,6 +13,14 @@ import type { Translate } from './scene-words.js';
 
 export type VedicLayout = 'north' | 'south';
 export const VEDIC_LAYOUTS = ['north', 'south'] as const satisfies readonly VedicLayout[];
+/** The pictures of the Vedic tab: the two squares above, and the dasha bars and the nakshatra ring (MM.D, wave 2). */
+export type VedicPicture = VedicLayout | 'dasha' | 'nakshatra';
+export const VEDIC_PICTURES = [
+  'north',
+  'south',
+  'dasha',
+  'nakshatra',
+] as const satisfies readonly VedicPicture[];
 export type VedicDensity = 'glyphs' | 'labelled' | 'full';
 export const VEDIC_DENSITIES = [
   'glyphs',

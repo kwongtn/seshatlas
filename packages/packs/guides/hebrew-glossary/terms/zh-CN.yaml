@@ -1,0 +1,76 @@
+# 希伯来历年图的术语表（简体中文）。每一条只说一个词指什么、怎样计数或排列，不说任何月、俄梅珥计数的某一天或名称的含义（SPEC 6.10，P2）。
+# 不对任何月名、sefirah 名称或七十二名作解释或翻译；这些名称在本表里保持拉丁字母，与资料包一致（见 docs/WORDING-REVIEW.md 的 MM.3b 问题 1、3、4）。`she-be` 是俄梅珥配对名称里的连接词（SPEC 12.10），不是七十二名，七十二名在本表里没有词条。
+# 由 AI 助手依据各条所列的仓库文件起草，并参照应用自己的中文界面用语（charts.he.*）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
+schema: seshatlas/guide-terms/v1
+guide: hebrew-glossary
+locale: zh-CN
+terms:
+  "hebrew:month":
+    term: "月（希伯来历）"
+    aliases: [ "希伯来历的月", "Hebrew month" ]
+    short: "希伯来历一年里 12 个或 13 个月之一，按历法的次序从 Tishri 起排。图中按这个次序列出各月，并标出日期所在的月。"
+    body: |
+      平年有 12 个月，闰年有 13 个月。次序从 Tishri 起。平年依次是 Tishri、Heshvan、Kislev、Tevet、Shevat、Adar、Nisan、Iyar、Sivan、Tammuz、Av 和 Elul；闰年用 Adar I 和 Adar II 代替 Adar。
+
+      一个月有 29 日或 30 日。Heshvan 和 Kislev 的长度随这一年的长度而定，其余各月长度固定。月名取自资料包，照原样写出，这里不作解释。
+    see: [ "hebrew:leap-year", "hebrew:omer" ]
+    sources:
+      - { cite: "资料包 methods/hebrew-default 的 months.yaml（十四个月键和名称；次序：平年十二个月含 adar，闰年十三个月含 adar-i 和 adar-ii），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/hebrew-calendar.ts（monthsOf 和 monthDays：一年各月的次序和长度，Heshvan 与 Kislev 随年长）以及 hebrew.ts（labels.year_months），起草者已读；SPEC.md 第 12.10 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:leap-year":
+    term: "闰年（希伯来历）"
+    aliases: [ "闰年", "13 个月的年", "Leap year" ]
+    short: "有 13 个月的希伯来历年，每 19 年里有 7 个。应用由年份算出：年份的 7 倍加 1，除以 19，余数小于 7，就是闰年。"
+    body: |
+      闰年里，Adar 月由 Adar I 和 Adar II 两个月代替，全年 383 至 385 日，平年则是 353 至 355 日。月键 adar-i 和 adar-ii 只在闰年出现，adar 只在平年出现。
+
+      19 年里有 7 个闰年，是历法本身的算术。应用不再就闰年多说什么。
+    see: [ "hebrew:month" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/hebrew-calendar.ts（isLeapYear：(7 y + 1) mod 19 小于 7；COMMON_MONTHS 和 LEAP_MONTHS；一年的六种长度：353、354、355、383、384、385 日），起草者已读" }
+      - { cite: "Seshatlas SPEC.md 第 12.10 节（历法，闰年的月键），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:omer":
+    term: "俄梅珥计数"
+    aliases: [ "俄梅珥", "Omer", "Omer count" ]
+    short: "从 1 数到 49 的日子计数。第 1 天是 Nisan 16 日，第 49 天是 Sivan 5 日，其余日期都在计数之外。一日设为从日落起算时，计数在日落时进一天。"
+    body: |
+      应用从出生日期的希伯来历日期读出这一天是计数的第几天。第一天在代码里固定为 Nisan 16 日。49 天是七个星期，每个星期七天：星期数是天数除以 7 再进位取整，星期里的第几天是计数在这个星期里剩下的天数。
+
+      计数之外的日期没有这个数。一日设为从日落起算时，日期，也就是计数的天数，取决于出生地点，所以不能带出出生地点的文件里没有这一项。
+    see: [ "hebrew:sefirah-pairing", "hebrew:month" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/hebrew-calendar.ts（OMER_FIRST：Nisan 16 日；omerDay：Nisan 自 16 日起，整个 Iyar，Sivan 到 5 日止，其余为 null），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/hebrew.ts（盘的内容：omer 为 1 至 49、null，或 place_withheld）和资料包 methods/hebrew-default 的 omer.yaml（first：nisan 16 日；7 乘 7 的表），起草者已读；SPEC.md 第 12.10 节" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:sefirah-pairing":
+    term: "Sefirah 配对"
+    aliases: [ "俄梅珥配对", "配对", "Omer pairing" ]
+    short: "计数中某一天的名称，由七个名称里的两个组成：星期里的第几天定出内侧的一个，第几个星期定出外侧的一个，例如 “Hesed she-be-Gevurah”。"
+    body: |
+      七个名称按星期和星期里各天的次序是：Hesed、Gevurah、Tiferet、Netzach、Hod、Yesod 和 Malkhut。第 1 天是 Hesed she-be-Hesed，第 2 天是 Gevurah she-be-Hesed，第 8 天是 Hesed she-be-Gevurah。七个名称乘七，共 49 个配对。
+
+      配对只是一个名称：应用不翻译它，也不说它代表什么。
+    see: [ "hebrew:omer", "hebrew:she-be" ]
+    sources:
+      - { cite: "Seshatlas SPEC.md 第 12.10 节（第 n 天的配对：第 ((n - 1) mod 7) + 1 位的 sefirah she-be 第 ceil(n / 7) 位的 sefirah；只是名称，不是含义），起草者已读" }
+      - { cite: "资料包 methods/hebrew-default 的 omer.yaml（七个 sefirot 名称；49 格的表，格键为 内侧-she-be-外侧，行是星期，列是星期里的第几天）以及 Seshatlas packages/core/src/providers/hebrew.ts（labels.omer 和 labels.sefirot），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "hebrew:she-be":
+    term: "she-be"
+    aliases: [ "she-be-" ]
+    short: "俄梅珥配对名称里连接内侧名称和外侧名称的词，例如 “Hesed she-be-Gevurah”。应用照原样写出，不作解释。"
+    body: |
+      配对名称里，内侧的 sefirah 在前，接着是 she-be，最后是外侧的 sefirah。资料包也用同样的次序，以拉丁字母写出每个配对的键：内侧、she-be、外侧。
+
+      这个词在应用的每一种语言里都保持原样，不翻译，因为应用对配对名称不作任何说明。希伯来历标签页里的七十二名与它无关。
+    see: [ "hebrew:sefirah-pairing", "hebrew:omer" ]
+    sources:
+      - { cite: "Seshatlas SPEC.md 第 12.10 节（俄梅珥：显示时把配对写成名称，内侧的 sefirah she-be 外侧的 sefirah，不作解释），起草者已读" }
+      - { cite: "资料包 methods/hebrew-default 的 omer.yaml（每个格键是 <内侧>-she-be-<外侧>），起草者已读；docs/WORDING-REVIEW.md 的 MM.3b 第 4 个问题（连接词保持原样），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

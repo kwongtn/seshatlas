@@ -18,10 +18,19 @@ export interface PictureState {
     flyFrom?: number | undefined;
   } | null;
   bazi: { order: 'ltr' | 'rtl' } | null;
-  /** The Vedic tab: its detail (what the file shows) and the layout on the page (which file the dialog opens on, which print view the link opens; not an option). */
-  vedic: { density: 'glyphs' | 'labelled' | 'full'; layout: 'north' | 'south' } | null;
+  /**
+   * The Vedic tab: its detail (what the file shows) and the picture on the page (which file the dialog opens on, which print view the link
+   * opens; not an option): the North and South squares (MM.5f), the dasha bars and the nakshatra ring (MM.D, wave 2).
+   */
+  vedic: {
+    density: 'glyphs' | 'labelled' | 'full';
+    layout: 'north' | 'south' | 'dasha' | 'nakshatra';
+  } | null;
   /** The Mesoamerican tab's birth-day picture: its detail (the only option of that file). */
   mesoamerican: { density: 'glyphs' | 'labelled' | 'full' } | null;
+  /** The Numerology and Hebrew tabs' pictures (MM.D, wave 2): the detail, the only option of each file. */
+  numerology: { density: 'glyphs' | 'labelled' | 'full' } | null;
+  hebrew: { density: 'glyphs' | 'labelled' | 'full' } | null;
   /**
    * The Feng Shui tab's pictures: the detail, which end is at the top and the plate drawn (the options of the two files), and the
    * figure the dialog opens on (the compass when the chart holds one, else the plate).
@@ -44,6 +53,8 @@ export function providePictureState(): PictureState {
     bazi: null,
     vedic: null,
     mesoamerican: null,
+    numerology: null,
+    hebrew: null,
     fengshui: null,
   });
   setContext(KEY, state);
@@ -71,8 +82,17 @@ export function exportOptions(
     };
   }
   if (kind === 'bazi-pillars' && state.bazi) return { order: state.bazi.order };
-  if ((kind === 'vedic-north' || kind === 'vedic-south') && state.vedic)
+  if (
+    (kind === 'vedic-north' ||
+      kind === 'vedic-south' ||
+      kind === 'vedic-dasha' ||
+      kind === 'vedic-nakshatra') &&
+    state.vedic
+  )
     return { density: state.vedic.density };
+  if (kind === 'numerology-pinnacles' && state.numerology)
+    return { density: state.numerology.density };
+  if (kind === 'hebrew-year' && state.hebrew) return { density: state.hebrew.density };
   if (kind === 'mesoamerican-birth' && state.mesoamerican)
     return { density: state.mesoamerican.density };
   if (kind === 'fengshui-mansions' && state.fengshui)

@@ -23,12 +23,14 @@ describe('the print address', () => {
     expect(printHref('abc', 'western-astrology', '2026-11-05', 'south')).toMatch(
       /\?kind=western&as_of=2026-11-05$/,
     );
-    expect(printHref('abc', 'hebrew', undefined, 'south')).toBeNull();
+    expect(printHref('abc', 'kp', undefined, 'south')).toBeNull();
   });
 
   it('reads the layout word from a closed list: any other word is North and is never kept', () => {
     expect(validLayout('south')).toBe('south');
     expect(validLayout('north')).toBe('north');
+    expect(validLayout('dasha')).toBe('dasha');
+    expect(validLayout('nakshatra')).toBe('nakshatra');
     for (const bad of [null, '', 'east', 'SOUTH', 'south ', '<b>x</b>', '__proto__', 'constructor'])
       expect(validLayout(bad), String(bad)).toBe('north');
   });

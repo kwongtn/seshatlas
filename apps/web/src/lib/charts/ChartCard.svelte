@@ -114,11 +114,11 @@
     ziwei: 'ziwei',
     bazi: 'bazi',
     mesoamerican: 'cycles',
-    hebrew: null,
+    hebrew: 'cycles',
     'human-design': null,
     vedic: 'vedic',
     'feng-shui': 'cycles',
-    numerology: null,
+    numerology: 'cycles',
     gematria: null,
     kp: null,
   };

@@ -22,8 +22,10 @@ beforeAll(async () => {
       vedic: { enabled: true },
       mesoamerican: { enabled: true },
       feng_shui: { enabled: true },
+      numerology: { enabled: true },
+      hebrew: { enabled: true },
     }),
-  ); // the Vedic (MM.5f), Mesoamerican and Feng Shui (MM.D) pictures need their systems on
+  ); // the Vedic (MM.5f), Mesoamerican, Feng Shui (MM.D) and, in wave 2, numerology and Hebrew pictures need their systems on
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -84,9 +86,10 @@ describe('an approximate birth time is said on the picture', () => {
     'zh-CN': /出生时间是大约值/,
     'zh-TW': /出生時間是大約值/,
   };
-  // The Feng Shui pictures say it in their own words (the year read) and the Mesoamerican one not at all (it reads the civil date only):
-  // both have their own test below, so this one is the pictures that share the sentence.
-  const OWN_WORDS = /^(mesoamerican|fengshui)/;
+  // The Feng Shui pictures say it in their own words (the year read), the Mesoamerican one and the numerology pinnacles not at all (the
+  // civil date alone makes them) and the Hebrew year only under sunset: each has its own test below, so this one is the pictures that
+  // share the sentence (the Vedic dasha and nakshatra pictures begin with it and carry their own second half).
+  const OWN_WORDS = /^(mesoamerican|fengshui|numerology|hebrew)/;
   it('under every header, for every chart that shares the sentence, in en, zh-CN and zh-TW', async () => {
     const rough = await person('approximate', 'Rough Time');
     for (const language of ['en', 'zh-CN', 'zh-TW'] as const)
@@ -131,6 +134,72 @@ describe('an approximate birth time is said on the picture', () => {
     }
     // The wording of the other pictures is untouched.
     expect(await words(rough.id, 'western', 'minimal', 'en')).toContain('the double hour');
+  });
+
+  it('the Vedic dasha and nakshatra files name what the time moves (the balance and the periods, the Moon), not the Ascendant and not the double hour', async () => {
+    const rough = await person('approximate', 'Rough Dasha');
+    const SAYS_OWN = {
+      'vedic-dasha': {
+        en: 'Birth time approximate: the balance at birth and the dates of the periods may be wrong.',
+        'zh-CN': '出生时间是大约值：出生时余下的年数和各周期的日期可能不准。',
+        'zh-TW': '出生時間是大約值：出生時餘下的年數和各周期的日期可能不準。',
+      },
+      'vedic-nakshatra': {
+        en: 'Birth time approximate: the nakshatra and pada of the Moon may be wrong.',
+        'zh-CN': '出生时间是大约值：月亮所在的 Nakshatra 和 Pada 可能不准。',
+        'zh-TW': '出生時間是大約值：月亮所在的 Nakshatra 和 Pada 可能不準。',
+      },
+    } as const;
+    for (const chart of ['vedic-dasha', 'vedic-nakshatra'] as const)
+      for (const language of ['en', 'zh-CN', 'zh-TW'] as const)
+        for (const header of ['minimal', 'label', 'full']) {
+          const text = await words(rough.id, chart, header, language);
+          const where = `${chart} ${header} ${language}`;
+          expect(text, where).toContain(SAYS_OWN[chart][language]);
+          expect(text, where).not.toMatch(/Ascendant|double hour|时辰|時辰|上升/);
+        }
+    // An exact time says nothing.
+    const exact = await person('exact', 'Exact Dasha');
+    for (const chart of ['vedic-dasha', 'vedic-nakshatra'])
+      expect(await words(exact.id, chart, 'full', 'en'), chart).not.toContain('approximate');
+  });
+
+  it('the numerology pinnacles say nothing of the birth time (the date alone makes them), and the Hebrew year says it only when the date turns at sunset', async () => {
+    const rough = await person('approximate', 'Rough Cycles');
+    const exact = await person('exact', 'Exact Cycles');
+    const SAYS_SUNSET = {
+      en: 'Birth time approximate: a date that turns at sunset may be wrong.',
+      'zh-CN': '出生时间是大约值：以日落起算的日期可能不准。',
+      'zh-TW': '出生時間是大約值：以日落起算的日期可能不準。',
+    } as const;
+    const setDay = (day_begins: 'midnight' | 'sunset') =>
+      c.ok(c.patch('/api/settings/charts', { hebrew: { day_begins } }));
+    try {
+      for (const language of ['en', 'zh-CN', 'zh-TW'] as const)
+        for (const header of ['minimal', 'label', 'full']) {
+          const where = `${header} ${language}`;
+          expect(
+            await words(rough.id, 'numerology-pinnacles', header, language),
+            `numerology ${where}`,
+          ).not.toMatch(/approximate|大约|大約/i);
+          // The midnight rule: the time of birth changes nothing the picture draws.
+          await setDay('midnight');
+          expect(
+            await words(rough.id, 'hebrew-year', header, language),
+            `hebrew midnight ${where}`,
+          ).not.toMatch(/approximate|大约|大約/i);
+          await setDay('sunset');
+          const sunset = await words(rough.id, 'hebrew-year', header, language);
+          expect(sunset, `hebrew sunset ${where}`).toContain(SAYS_SUNSET[language]);
+          expect(sunset, `hebrew sunset ${where}`).not.toMatch(/double hour|时辰|時辰|Ascendant/);
+          // An exact time says nothing either way.
+          expect(await words(exact.id, 'hebrew-year', header, language)).not.toMatch(
+            /approximate|大约|大約/i,
+          );
+        }
+    } finally {
+      await setDay('midnight');
+    }
   });
 
   it('is in the PNG and outlined text too (the characters are in the closed set)', async () => {

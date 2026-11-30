@@ -46,6 +46,9 @@ export default {
   'help.chart.group.bazi-solar-term': 'Solar terms',
   'help.chart.group.meso': 'Mesoamerican calendars',
   'help.chart.group.fengshui': 'Feng Shui',
+  'help.chart.group.vedic': 'Vedic astrology',
+  'help.chart.group.numerology': 'Numerology',
+  'help.chart.group.hebrew': 'Hebrew calendar',
 
   'help.app.bundle.term': 'Bundle',
   'help.app.bundle.short':

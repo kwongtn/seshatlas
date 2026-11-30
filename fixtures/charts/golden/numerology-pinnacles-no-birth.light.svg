@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 186" role="img" aria-labelledby="s0a3fbcaf-title s0a3fbcaf-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s0a3fbcaf-title">Numerology pinnacles and challenges</title>
+<desc id="s0a3fbcaf-desc">Numerology: the life path, the four pinnacles by age, and the four challenges. Add a date of birth.</desc>
+<g id="background">
+<rect x="0" y="0" width="640" height="186" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+</g>
+<g id="grid">
+<rect x="20" y="20" width="600" height="146" fill="none" stroke="#837462" stroke-width="2.5"/>
+<rect x="32" y="56" width="576" height="96" fill="#fbf7f0" stroke="#837462" stroke-width="1.5"/>
+</g>
+<g id="cycles">
+<text x="32" y="42" text-anchor="start" font-size="12" font-weight="bold" fill="#5b5147">Pinnacles by age, and challenges</text>
+<text x="320" y="109" text-anchor="middle" font-size="14" fill="#5b5147">Add a date of birth</text>
+</g>
+</svg>

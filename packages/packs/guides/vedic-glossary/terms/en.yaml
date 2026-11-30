@@ -1,0 +1,88 @@
+# English glossary of the Vedic dasha picture, scope vedic. Each entry says what a word is or how a thing is counted or arranged, never what a period, a lord or a nakshatra means (SPEC 6.10, P2).
+# The lords of a period reuse the ids planet:* and point:* of the Western guide; none is defined here.
+# Drafted by an AI assistant from the repository files listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: vedic-glossary
+locale: en
+terms:
+  "vedic:dasha":
+    term: "Dasha"
+    aliases: [ "Vimshottari", "Yogini", "dasha system", "dasha table" ]
+    short: "A fixed ring of lords, each with a number of years. The first period is the lord of the Moon's nakshatra at birth; the later periods follow in the ring's order. The picture draws them as bars."
+    body: |
+      A dasha table is a ring of lords, each with a number of years. The app has two. Vimshottari has nine lords, the seven planets with Rahu and Ketu, and 120 years in all. Yogini has eight lords, each a yogini name tied in the pack to a planet, and 36 years in all.
+
+      The Moon's sidereal longitude at birth falls in one of the 27 nakshatras, and each nakshatra belongs to one lord of the ring. That lord's period is the first. The periods that follow run in the order of the ring, and each lasts its lord's number of years. The years are turned into days by the year length that the setting names.
+    see: [ "vedic:period-level", "vedic:balance", "vedic:running-chain", "vedic:nakshatra" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts (firstPass: the lord of the Moon's nakshatra opens the ring, each next period begins where the last ended; nakshatraLordPos: the lord of nakshatra k is the ring position (first + k) mod n), read by the drafter" }
+      - { cite: "Pack methods/vedic-default dasha.yaml (the Vimshottari ring of nine lords with 120 years in all; the Yogini ring of eight lords, each with a graha, with 36 years in all) and year-lengths.yaml (the year that turns years into days), read by the drafter; SPEC.md section 12.13" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:period-level":
+    term: "Period level"
+    aliases: [ "dasha level", "Mahadasha", "Antardasha", "Pratyantardasha", "main period", "sub-period", "sub-sub-period" ]
+    short: "How deep a period sits in the nesting. Level 1 is a main period, level 2 a sub-period inside it, level 3 a sub-sub-period inside that. The picture draws the levels as nested bars."
+    body: |
+      A period is cut into one part for each lord of the ring, in the ring's order starting from the period's own lord. A part is as long as the period times the part lord's years, divided by the total years of the table. The parts fill the period exactly.
+
+      The stored tree goes down to level 3. Levels 4 and 5 can be read only in the running chain. The setting says how many levels the chart reads, from 1 to 5, and 3 is the default.
+    see: [ "vedic:dasha", "vedic:running-chain" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts (subPeriods: parts in ring order from the parent's own lord, each the parent's length times the lord's years over the total; dashaTree; runningChain: levels 4 and 5 only there), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/vedic.ts (VEDIC_DASHA_LEVELS 1 to 5, VEDIC_TREE_LEVELS 3, the default of 3 levels), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:balance":
+    term: "Balance at birth"
+    aliases: [ "dasha balance", "balance of the first period" ]
+    short: "The part of the first period that was still to run at birth, as the payload states it: one length, written as years and as days."
+    body: |
+      The first period began before the birth. How far the Moon had crossed its nakshatra at birth sets that start: the share already crossed, times the lord's years, lies before the birth, and the share not yet crossed, times the lord's years, lies after it. That second part is the balance.
+
+      The payload writes the balance in two units, years and days. They are one length in two units and are not added together. The days are the years times the year length of the setting.
+    see: [ "vedic:dasha", "vedic:nakshatra" ]
+    sources:
+      - { cite: "Seshatlas vedic.ts (dasha payload: balance.years is (1 - f) times the first lord's years, balance.days the same length in days; f is the share of the nakshatra crossed) and vedic-kernel.ts (firstPass: the first period begins f times its length before birth), read by the drafter" }
+      - { cite: "Pack methods/vedic-default dasha.yaml (header: the first period at birth is the lord of the Moon's nakshatra, of which the part not yet passed is the balance), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:running-chain":
+    term: "Running chain"
+    aliases: [ "running periods", "current dasha", "period chain" ]
+    short: "The periods that contain the as-of date, one for each level from level 1 down. The picture marks the date on the bars."
+    body: |
+      A period contains the date when its start is on or before the date and its end is after it. The chain lists one such period for each level the chart reads, each with its lord, start and end.
+
+      The date is the as-of date of the chart, in UTC, and is not the birth. There is no chain when the date lies outside the single pass through the ring that the chart stores, before the first period began or after the last one ended.
+    see: [ "vedic:dasha", "vedic:period-level" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts (runningChain: the periods that hold asOf, start inclusive and end exclusive, one for each level, null outside the first pass), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/vedic.ts (the dasha payload: running is null or holds as_of and the chain of level, lord, start and end), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:nakshatra":
+    term: "Nakshatra"
+    aliases: [ "lunar mansion", "Moon's nakshatra" ]
+    short: "One of 27 equal parts of the zodiac circle, each 13 degrees 20 minutes wide, counted from 0 degrees of the sidereal zodiac. Each has a name; Ashvini is the first."
+    body: |
+      The 27 parts follow one another from Ashvini to Revati. A longitude falls in the part found by dividing its distance from 0 degrees by 13 degrees 20 minutes, and a point exactly on a boundary belongs to the later part. The pack holds no 28th part.
+
+      The zodiac is the sidereal one, so the setting for the ayanamsa moves every boundary. The picture needs the nakshatra of the Moon to find the first period of the dasha.
+    see: [ "vedic:pada", "vedic:dasha" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts (cellOf: the part of a sidereal longitude, a boundary belonging to the later part), read by the drafter" }
+      - { cite: "Pack methods/vedic-default nakshatras.yaml (27 parts of equal width, 13 degrees 20 minutes, four padas each, from 0 degrees sidereal Aries; no 28th part), read by the drafter; SPEC.md section 12.13" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }
+
+  "vedic:pada":
+    term: "Pada"
+    aliases: [ "quarter of a nakshatra" ]
+    short: "One quarter of a nakshatra, 3 degrees 20 minutes wide, numbered 1 to 4. The circle holds 108 of them."
+    body: |
+      The circle is cut into 108 parts of 3 degrees 20 minutes. The pada is the place of the part inside its nakshatra, from 1 to 4, and the first pada of Ashvini begins at 0 degrees. The app records the pada beside the nakshatra.
+    see: [ "vedic:nakshatra" ]
+    sources:
+      - { cite: "Seshatlas packages/core/src/providers/vedic-kernel.ts (cellOf: p = floor(longitude x 3 / 10), 0 to 107, a pada of 3 degrees 20 minutes; nakshatra floor(p / 4), pada p mod 4 + 1), read by the drafter" }
+      - { cite: "Pack methods/vedic-default nakshatras.yaml (padas: 4 for each of 27 parts), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-11-30" }

@@ -132,8 +132,14 @@ describe('the Numerology and Gematria components', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-  it.each(['NumerologyChart.svelte', 'NumerologyCyclesPanel.svelte', 'GematriaChart.svelte'])(
-    '%s carries no word of judgement, no glossary, no (i) button, no picture and no spelling',
+  // NumerologyPinnacles.svelte is the figure of the pinnacles (MM.D wave 2): a component that mounts SceneFigure, which draws the picture.
+  it.each([
+    'NumerologyChart.svelte',
+    'NumerologyPinnacles.svelte',
+    'NumerologyCyclesPanel.svelte',
+    'GematriaChart.svelte',
+  ])(
+    '%s carries no word of judgement, no glossary, no (i) button, no picture of its own and no spelling',
     (file) => {
       const src = code(file);
       expect(src).not.toMatch(EN_REFUSED);

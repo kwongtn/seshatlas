@@ -1,6 +1,6 @@
 # Chart terms: the ids a chart picture can explain
 
-For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart, the two 八字 pictures, the two Vedic squares (North and South Indian), the Mesoamerican birth picture and the two Feng Shui pictures (the Eight Mansions compass and the Flying Stars plate) can explain their symbols with the same
+For the people (and agents) who write guide packs for the chart traditions. The pictures of the Western wheel, the 紫微 chart, the two 八字 pictures, the two Vedic squares (North and South Indian), the Mesoamerican birth picture, the two Feng Shui pictures (the Eight Mansions compass and the Flying Stars plate), the Vedic dasha picture, the Vedic nakshatra picture, the numerology pinnacles picture and the Hebrew year picture can explain their symbols with the same
 small (i) as the rest of the app, **when Beginner mode is on and a guide defines the term**. This file is the closed list of term ids those pictures carry. The code is
 `packages/core/src/chartviz/terms.ts` (`CHART_TERMS`); a test keeps this file and that constant identical. The decision record is [ADR-0083](adr/0083-chart-terms.md); the guide format is
 [GUIDE-PACKS.md](GUIDE-PACKS.md) and SPEC section 6.10.
@@ -28,6 +28,9 @@ small (i) as the rest of the app, **when Beginner mode is on and a guide defines
 | `bazi` | `bazi-pillar`, `bazi-stem`, `bazi-branch`, `bazi-ten-god`, `bazi-element`, `bazi-nayin`, `bazi-stage`, `bazi-concept`, `bazi-solar-term` |
 | `mesoamerican` | `meso` |
 | `feng-shui` | `fengshui` |
+| `vedic` | `vedic` |
+| `numerology` | `numerology` |
+| `hebrew` | `hebrew` |
 
 Do not list `planet` in a 八字 guide: the 八字 sky ring draws the Sun, the Moon and five planets and uses the same `planet:*` ids, so its (i) is answered by the Western guide. A namespace listed by guides of
 two scopes is a validator warning, and a built-in guide must have none.
@@ -51,6 +54,10 @@ Names of 紫微 and 八字 terms are written in Simplified Chinese (the calculat
 - Western: the degree labels, and the Vertex (the picture does not draw it).
 - Mesoamerican birth picture: the 20 day signs, the 19 Haab periods, the Lords of the Night by name, the Dreamspell seal and tone names, and the five position words of the cross (Centre, Top, Left, Right, Bottom, or the five traditional names under the school that shows them). Their names come from the calculation, and a literal gloss of a name is contested (P2).
 - Feng Shui: the eight mansion names singly (one id, `fengshui:eight-mansions`, serves all eight), the nine star names, the 24 mountains and the nine palace names singly, and the compass letters of the plate's cells (the plate's cell carries `fengshui:palace`).
+- Vedic dasha picture: the names of the lords of Vimshottari and Yogini (the nine grahas reuse `planet:*` and `point:*`; a Yogini lord has no id), the dates, the years and the days of the periods, and the words of the system captions. Their names come from the calculation and the pack.
+- Vedic nakshatra picture: the 27 nakshatra names, the four pada numbers and the lords of the parts (the nine grahas on the rim reuse `planet:*` and `point:*`; the names come from the calculation and the pack, and a gloss of a name is contested), and the longitudes (no longitude is written in any text).
+- Hebrew year picture: the twelve or thirteen month names singly (one id, `hebrew:month`, serves them all), the seven sefirot singly, the 49 days of the count singly (`hebrew:omer`), the 72 names, and the word she-be (the guide defines it for the reader, but no mark of the picture carries it). No festival or holiday is named.
+- Numerology pinnacles picture: the ages of the bands, the numbers themselves, and the master numbers singly (one id, `numerology:master-number-set`, serves the list). `bridge`, `karmic-debt` and `karmic-lesson` are not drawn: they read the spelling of a name, which the picture never reads.
 - 八字: the 流年, the age ranges and years of a 大运, and the words that say the chart used 真太阳时 (the picture never prints the shift).
 
 A new id is added in `terms.ts`, here and in the guide, together; the test fails if the list and this file differ.
@@ -449,3 +456,64 @@ A new id is added in `terms.ts`, here and in the guide, together; the test fails
 | `fengshui:tai-sui` | own | the palace of Tai Sui in the annual plate | `fengshui.plate.mark.taisui` (the mark group) |
 | `fengshui:three-killings` | own | a palace of the Three Killings in the annual plate | `fengshui.plate.mark.killing.<id>` (the mark group) |
 | `fengshui:monthly-plate` | own | the star of a palace in the monthly plate | `fengshui.plate.cell.<palace>.star` (the number, monthly plate) |
+
+## Vedic dasha periods (`vedic-dasha`)
+
+13 term ids. The four words of the picture (namespace `vedic`, served by the `vedic-glossary` guide) and the lords: the nine grahas as the lord of a period carry the ids of the squares (`planet:*`, `point:*`, answered by the Western guide); a Yogini lord has no id. The dates, the years, the days and the names of the lords carry none.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `vedic:dasha` | own | the dasha system drawn: the name of the system, and the bar of its periods | `vedic.dasha.caption` (the caption) |
+| `vedic:period-level` | own | a level of the dasha periods (the main period, then the sub-periods), one row of bars | `vedic.dasha.level.<n>` (the level caption) |
+| `vedic:balance` | own | the balance of the first period at birth: the part of it that was left | `vedic.dasha.balance` (the mark group) |
+| `vedic:running-chain` | own | the periods that run at the as-of date, one for each level (the running list and the marker) | `vedic.dasha.running.title`, `vedic.dasha.running.chain.<n>` and `vedic.dasha.running.asof` (the groups) |
+| `planet:sun` | own | the planet or luminary sun as the lord of a period (the same id as in the Western chart) | `vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas) |
+| `planet:moon` | own | the planet or luminary moon as the lord of a period (the same id as in the Western chart) | `vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury as the lord of a period (the same id as in the Western chart) | `vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus as the lord of a period (the same id as in the Western chart) | `vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars as the lord of a period (the same id as in the Western chart) | `vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter as the lord of a period (the same id as in the Western chart) | `vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn as the lord of a period (the same id as in the Western chart) | `vedic.dasha.period.<path>` (the period group, a lord that is one of the nine grahas) |
+| `point:north-node` | own | the calculated point north-node as the lord of a period (Rahu is the north node, Ketu the south node) | `vedic.dasha.period.<path>` (the period group, a lord that is Rahu or Ketu) |
+| `point:south-node` | own | the calculated point south-node as the lord of a period (Rahu is the north node, Ketu the south node) | `vedic.dasha.period.<path>` (the period group, a lord that is Rahu or Ketu) |
+
+## Numerology pinnacles (`numerology-pinnacles`)
+
+5 term ids. The ids of the picture (namespace `numerology`, served by the `numerology-glossary` guide). The numbers and the ages carry none, and no id names a single number: a master number is drawn like any other number.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `numerology:life-path` | own | the life path number and the compound it was reduced from | `numerology.life-path` (the cell group) |
+| `numerology:pinnacle` | own | a pinnacle: one of the four bands of ages, its number and its compound | `numerology.pinnacle.<1..4>` (the band group) |
+| `numerology:challenge` | own | a challenge number (the four are drawn without ages) | `numerology.challenge.<1..4>` (the cell group) |
+| `numerology:compound-number` | own | the compound number a number was reduced from | `numerology.life-path.compound` and `numerology.pinnacle.<1..4>.compound` (the number groups) |
+| `numerology:master-number-set` | own | the master numbers the reduction stops at (the school's list, drawn from the density full) | `numerology.note.masters` (the note group) |
+
+## Vedic nakshatra ring (`vedic-nakshatra`)
+
+11 term ids. The two words of the picture (namespace `vedic`, served by the `vedic-glossary` guide, which also serves the dasha picture) and the nine grahas on the rim, which carry the ids of the squares (`planet:*`, `point:*`, answered by the Western guide). The 27 nakshatra names, the pada numbers and the lords carry no id of their own.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `vedic:nakshatra` | own | a nakshatra, one of the 27 parts of the ring (a part and the word in the middle) | `vedic.nakshatra.part.<n>` (the part group) and `vedic.nakshatra.caption` (the word in the middle) |
+| `vedic:pada` | own | a pada, one of the four quarters of a nakshatra (the ticks of a part, and the number beside a graha at the density full) | `vedic.nakshatra.pada.<n>` (the tick group) and `vedic.nakshatra.body.<id>.pada` (the number) |
+| `planet:sun` | own | the planet or luminary sun on the rim (the same id as in the Western chart) | `vedic.nakshatra.body.<id>` (the graha group) |
+| `planet:moon` | own | the planet or luminary moon on the rim (the same id as in the Western chart) | `vedic.nakshatra.body.<id>` (the graha group) |
+| `planet:mercury` | group: `western-astrology:planet` | the planet or luminary mercury on the rim (the same id as in the Western chart) | `vedic.nakshatra.body.<id>` (the graha group) |
+| `planet:venus` | group: `western-astrology:planet` | the planet or luminary venus on the rim (the same id as in the Western chart) | `vedic.nakshatra.body.<id>` (the graha group) |
+| `planet:mars` | group: `western-astrology:planet` | the planet or luminary mars on the rim (the same id as in the Western chart) | `vedic.nakshatra.body.<id>` (the graha group) |
+| `planet:jupiter` | group: `western-astrology:planet` | the planet or luminary jupiter on the rim (the same id as in the Western chart) | `vedic.nakshatra.body.<id>` (the graha group) |
+| `planet:saturn` | group: `western-astrology:planet` | the planet or luminary saturn on the rim (the same id as in the Western chart) | `vedic.nakshatra.body.<id>` (the graha group) |
+| `point:north-node` | own | the calculated point north-node on the rim (Rahu is the north node, Ketu the south node) | `vedic.nakshatra.body.rahu` and `vedic.nakshatra.body.ketu` (the graha groups) |
+| `point:south-node` | own | the calculated point south-node on the rim (Rahu is the north node, Ketu the south node) | `vedic.nakshatra.body.rahu` and `vedic.nakshatra.body.ketu` (the graha groups) |
+
+## Hebrew year and Omer count (`hebrew-year`)
+
+4 term ids. The ids of the picture (namespace `hebrew`, served by the `hebrew-glossary` guide). No id names a single month, sefirah or day of the count: the month cells share `hebrew:month`, the cells of the count `hebrew:omer`, and the names of the rows and columns and the pairing `hebrew:sefirah-pairing`. The guide also defines `she-be`, which no mark carries.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `hebrew:month` | own | a month of the year, one segment of the ring | `hebrew.month.<n>` (the month cell group) |
+| `hebrew:leap-year` | own | the word of the centre that says the year is a leap year or a common one | `hebrew.centre.leap` (the group) |
+| `hebrew:omer` | own | a day of the Omer count, one cell of the grid of 49 | `hebrew.omer.<n>` (the cell group) |
+| `hebrew:sefirah-pairing` | own | the pairing of a day of the count: the names of the rows and columns of the grid, and the pairing written under it | `hebrew.omer.week.<w>` and `hebrew.omer.day.<d>` (the name groups) and `hebrew.omer.pairing` (the pairing group) |

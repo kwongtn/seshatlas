@@ -4,9 +4,8 @@
   // the picture and the table's rashi column say the same. The twelve boxes are the marks, in reading order (houses 1 to 12, or the
   // signs from Aries), with the text of their row of the table twin; the picture is one tab stop and the arrows follow where the boxes
   // sit. North needs the Ascendant and is not drawn without it: the sentence says why and where to add the place. Names and numbers only (P2).
+  // The layout and the detail are the tab's own controls (MM.D wave 2: they are shared with the dasha bars and the nakshatra ring).
   import type { VedicPayload } from '@seshatlas/core';
-  import Segmented from '../components/Segmented.svelte';
-  import type { MessageKey } from '../i18n/index.svelte.js';
   import { chartLang, chartT } from './language.js';
   import SceneFigure from './SceneFigure.svelte';
   import { vedicInput, vedicScene } from './scene-words.js';
@@ -17,8 +16,6 @@
     northShape,
     regionsOf,
     regionText,
-    VEDIC_DENSITIES,
-    VEDIC_LAYOUTS,
     type VedicDensity,
     type VedicLayout,
     vedicNavigate,
@@ -26,28 +23,21 @@
 
   let {
     payload,
-    layout = $bindable('north'),
-    density = $bindable('labelled'),
+    layout,
+    density,
     graha,
     tableId,
     birthHref,
-    print = false,
-    onlayout,
-    ondensity,
   }: {
     payload: VedicPayload;
-    layout?: VedicLayout;
-    density?: VedicDensity;
+    layout: VedicLayout;
+    density: VedicDensity;
     /** The name of a graha in the chart language: the word the table's first column uses. */
     graha: (id: string) => string;
     /** The id of the table twin (the grahas table): the skip link leads there. */
     tableId: string;
     /** Where the birth place is edited: offered where North has no Ascendant for want of it. */
     birthHref?: string | undefined;
-    /** The print view: no controls, the layout is the one asked for in the address. */
-    print?: boolean;
-    onlayout?: (v: VedicLayout) => void;
-    ondensity?: (v: VedicDensity) => void;
   } = $props();
   const t = chartT();
   const chartLanguage = chartLang();
@@ -90,35 +80,9 @@
     payload.lagna.status !== 'ok' && payload.lagna.reason === 'location_required',
   );
   let pinned = $state<string | null>(null);
-  const DETAIL_LABEL = {
-    glyphs: 'charts.vd.detail.glyphs',
-    labelled: 'charts.vd.detail.labelled',
-    full: 'charts.vd.detail.full',
-  } as const satisfies Record<VedicDensity, MessageKey>;
 </script>
 
 <div class="vsq">
-  {#if !print}
-    <div class="controls">
-      <Segmented
-        size="sm"
-        label={t('charts.vd.layout')}
-        options={VEDIC_LAYOUTS.map((value) => ({ value, label: t(`charts.vd.layout.${value}`) }))}
-        bind:value={layout}
-        onchange={(v) => {
-          pinned = null;
-          onlayout?.(v);
-        }}
-      />
-      <Segmented
-        size="sm"
-        label={t('charts.vd.detail')}
-        options={VEDIC_DENSITIES.map((value) => ({ value, label: t(DETAIL_LABEL[value]) }))}
-        bind:value={density}
-        onchange={(v) => ondensity?.(v)}
-      />
-    </div>
-  {/if}
   {#if scene}
     <!-- Remounted for each layout: the pinned box and the remembered layers belong to one picture (`storageKey` per kind). -->
     {#key layout}
@@ -150,12 +114,6 @@
     flex-direction: column;
     gap: var(--sp-3);
     min-width: 0;
-  }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--sp-3) var(--sp-5);
   }
   .note {
     padding: var(--sp-3) var(--sp-4);

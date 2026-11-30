@@ -133,8 +133,8 @@
 
   function openIt() {
     ({ format, editable, size, background } = readFileChoice());
-    // The Vedic dialog opens on the layout the page shows.
-    if (picture?.vedic) pick = picture.vedic.layout === 'south' ? 'vedic-south' : 'vedic-north';
+    // The Vedic dialog opens on the picture the page shows (a square, the dasha bars or the nakshatra ring).
+    if (picture?.vedic) pick = `vedic-${picture.vedic.layout}`;
     // The Feng Shui dialog opens on the first figure the page draws.
     if (picture?.fengshui) pick = picture.fengshui.kind;
     open = true;
@@ -548,6 +548,10 @@
           {#if kind === 'ziwei'}<li>{t('charts.export.leaves.ziwei')}</li>{/if}
           {#if kind === 'vedic-north' || kind === 'vedic-south'}<li>{t('charts.export.leaves.vedic')}</li>{/if}
           {#if kind === 'mesoamerican-birth'}<li>{t('charts.mm.pic.leaves')}</li>{/if}
+          {#if kind === 'vedic-dasha'}<li>{t('charts.pic.leaves.dasha')}</li>{/if}
+          {#if kind === 'vedic-nakshatra'}<li>{t('charts.pic.leaves.nakshatra')}</li>{/if}
+          {#if kind === 'numerology-pinnacles'}<li>{t('charts.pic.leaves.pinnacles')}</li>{/if}
+          {#if kind === 'hebrew-year'}<li>{t('charts.pic.leaves.hebrew')}</li>{/if}
           {#if kind === 'fengshui-mansions' || kind === 'fengshui-plate'}<li>{t('charts.fs.pic.leaves')}</li>{/if}
           {#if pack}
             <li>{t('charts.dp.leaves')}</li>

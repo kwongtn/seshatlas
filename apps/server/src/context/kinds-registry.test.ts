@@ -22,10 +22,30 @@ const OLD = {
   'vedic-south': { family: 'vedic', file: 'vedic-south', providers: ['vedic'] },
 } as const;
 
+// The four kinds of wave 2 (MM.D): two join the family `vedic` (one tab, one provider), two the family `cycles`.
+const WAVE2 = {
+  'vedic-dasha': { family: 'vedic', file: 'vedic-dasha', providers: ['vedic'] },
+  'vedic-nakshatra': { family: 'vedic', file: 'vedic-nakshatra', providers: ['vedic'] },
+  'numerology-pinnacles': {
+    family: 'cycles',
+    file: 'numerology-pinnacles',
+    providers: ['numerology'],
+  },
+  'hebrew-year': { family: 'cycles', file: 'hebrew-year', providers: ['hebrew'] },
+} as const;
+
 describe('the style family, the file name and the payloads of each of the six old kinds', () => {
   // A kind added later is a new row, not a line here: its values are pinned where it is built.
   it.each(Object.entries(OLD))('%s', (kind, want) => {
     const k = kind as keyof typeof OLD;
+    expect(familyOf(k), 'family').toBe(want.family);
+    expect(fileKindOf(k), 'file name word').toBe(want.file);
+    expect([...providersOf(k)], 'providers').toEqual([...want.providers]);
+  });
+
+  it.each(Object.entries(WAVE2))('wave 2: %s', (kind, want) => {
+    const k = kind as keyof typeof WAVE2;
+    expect(BUILTIN_KINDS, 'registered').toContain(k);
     expect(familyOf(k), 'family').toBe(want.family);
     expect(fileKindOf(k), 'file name word').toBe(want.file);
     expect([...providersOf(k)], 'providers').toEqual([...want.providers]);

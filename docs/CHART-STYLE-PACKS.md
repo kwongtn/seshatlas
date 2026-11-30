@@ -16,9 +16,9 @@ its own `id`, and change the copy.
 A pack is **data**: four small YAML files with numbers, `#rrggbb` colours, short words and path data for glyphs. It cannot carry an SVG element, CSS, a
 font, a URL, a script or a layout algorithm, and a file with any key the validator does not know is **refused, not ignored**. New picture layouts
 (an East Indian square chart, say) are code: a pack can only choose between the layouts the app has, by name, and tune their numbers.
-The **Vedic** family styles both square pictures (`vedic-north` and `vedic-south`); they draw with the existing tones only (the frame in `line.strong`,
+The **Vedic** family styles both square pictures (`vedic-north` and `vedic-south`), the dasha periods picture (`vedic-dasha`) and the nakshatra ring (`vedic-nakshatra`); they draw with the existing tones only (the frame in `line.strong`,
 the numerals and degrees in `muted`, the grahas and the marks in `ink`), so a palette written for the other families already covers them.
-The **Calendar and cycle diagrams** family (`cycles`) styles the Mesoamerican birth-day picture (`mesoamerican-birth`) and the two Feng Shui pictures (`fengshui-mansions` and `fengshui-plate`).
+The **Calendar and cycle diagrams** family (`cycles`) styles the Mesoamerican birth-day picture (`mesoamerican-birth`), the two Feng Shui pictures (`fengshui-mansions` and `fengshui-plate`), the numerology pinnacles picture (`numerology-pinnacles`) and the Hebrew year picture (`hebrew-year`).
 It uses **neutral tones only**, `ink`, `muted`, `faint`, `line`, `line.strong`, `paper` and `face`: a mark is told by a word, a stroke or an inverted cell and never by a hue (no colour marks good or bad, strong or weak, or an element), so
 a palette written for the other families already covers it and a pack cannot make these pictures say more by colour. It has **no replaceable words** at first: a `labels.yaml` key that starts with `cycles.` is refused like any unknown label.
 
