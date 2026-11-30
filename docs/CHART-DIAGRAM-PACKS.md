@@ -5,10 +5,11 @@ provider's payload (a Maya numeral, a compass, a diagram of centres and channels
 has, with no code in it. The picture shows on screen, in print and in every saved file (SVG and PNG) through the same export route and gates as the
 built-in pictures. Design and decisions: [ADR-0134](adr/0134-cp-diagram-packs.md); the study behind it: [chart-plugins.md](ideas/chart-plugins.md).
 
-**Status.** This guide describes the core engine (phase 2 of the chart plugins): the format, the validator, the evaluator, the converter and three
-example packs. Importing a pack, choosing one in Settings, drawing it on a page and saving it from the export dialog are phase 3 and are **not built yet**
-(see "What phase 3 does" at the end). The format below is the contract those phases and every pack are held to; it is versioned (`schema:
-seshatlas/diagram/v1`, grammar release 1) and a newer pack on an older build is **refused, not half-read**.
+**Status.** This guide is the format, as a public contract, and what is built around it: the validator, the evaluator, the converter, three
+example packs (phase 2) and, since phase 3, the import with its review, the picker, the section on the chart page, the export route, the credit
+footer, the mirror rule and `seshatctl pack validate` (see "Importing, choosing and saving a pack" at the end). Not built: custom pages of text
+blocks (T3) and code plugins (T4: not now). The format is versioned (`schema: seshatlas/diagram/v1`, grammar release 1) and a newer pack on an
+older build is **refused, not half-read**.
 
 ## The licence stance (a reading, not legal advice)
 
@@ -37,7 +38,7 @@ seshatlas/diagram/v1`, grammar release 1) and a newer pack on an older build is 
 Nothing else is a data file. **SVG and raster images cannot be in a pack**: the pack reader refuses them (`FILE_TYPE_NOT_ALLOWED`), and the template has
 no field that can take an address or an image. The golden SVGs of a pack are therefore kept beside the tests, not in the pack (the example packs' are in
 `packages/core/src/chartviz/diagram-pack/golden/`). A pack is **not installed at boot**: the examples live in `packages/packs/examples/diagram/`, not in
-`methods/`, and the import path is phase 3.
+`methods/`, and an administrator imports a pack (Settings, Packs, "Import a pack").
 
 The pack's kind id is `pack:<pack id>/<kind>` (the `kind` word of `diagram.yaml`; **at most 64 characters in all**, ADR-0132: a pack whose id and kind would make a longer one is refused when it is installed, because a stored record could never hold it). Check a pack with the pack
 reader (`parsePack`, which runs the validator) or, in code, `chartDiagramProblems(files)`.
@@ -234,7 +235,7 @@ refuses a pack that says `false` when it can reach one. The four providers the s
 closed**: a `reads` pattern is place-derived unless it lies inside a short allow-list of fields known to be place-free (`diagram-pack/place.ts`: the
 bodies' longitudes and signs, the names, the options). A new payload field is place-derived until somebody reads it and adds it. Every other provider
 never carries a place. A pack with `reads_place: true` takes the place gate in the export route and must have an absent branch for a payload without
-the place (phase 3 turns a template without one into `CHART_NEEDS_PLACE`). `houses` and `angles` layers need `reads_place: true`.
+the place (the export route turns a template without one into `CHART_NEEDS_PLACE`). `houses` and `angles` layers need `reads_place: true`.
 
 ## The evaluator
 
@@ -288,11 +289,86 @@ The library is versioned. A new function or form is a new grammar release (`sche
 release than the build knows is refused with a finding. Release 1 is exactly this page. A restricted expression language (JSON-Logic or Vega style) is
 considered only if a real pack cannot be expressed here.
 
-## What phase 3 does (not built)
+## Importing, choosing and saving a pack (built in phase 3)
 
-The export route branch (`chart` widened from the built-in enum to the pack pattern, `DIAGRAM_PACK_UNKNOWN` with the reasons `not_installed disabled
-invalid incompatible`, the place gate for `reads_place`, the footer and `<desc>` credit line, `chart_ref.pack` = id, version and checksum); the
-`familyOf`, `fileKindOf`, `providersOf` and `kindRow` pack branches of ADR-0132; the web view and table twin (`SceneFigure` with the pack's marks); the
-import review with the credits, the "you are responsible" sentence and a stored acknowledgement; the per-user `chart_diagrams` choice and the picker;
-admin-only instance-wide import with a flag; the mirror skipping `share_pack: false` and `personal` packs; and `seshatctl pack validate` over the
-samples. See ADR-0134 for the exact list.
+Everything below exists and is held by tests: `apps/server/src/context/diagram-export-gate.test.ts` and `diagram-export-place.test.ts` (the gates), the
+web tests beside `DiagramPicker.svelte`, `PackImport.svelte` and `DiagramPackFigure.svelte`, the browser spec `e2e/tests/cp-diagram-packs.spec.ts`
+(19 tests) and the Docker smoke `scripts/docker-diagram-pack-smoke.mjs` (the image, read-only, all capabilities dropped). The words below are a reading of
+the code, not a promise beyond it.
+
+**Who and what.** Only an administrator imports a pack, and an import is for the whole server: every account sees the pack in its list
+(`GET /api/chart-diagrams`, the picker says "Imported by an administrator, for every account on this server."). A member has no import; the routes
+answer `ADMIN_ONLY`. Installing a pack **chooses nothing for anybody**: no tab and no picker gains a picture until the person ticks it.
+
+**1. The import review** (Settings, Packs, region "Import a pack"). Choosing the file in "Pack file (.zip)" sends the zip to
+`POST /api/chart-diagrams/validate` (administrators only; it writes nothing, and a pack that does not pass is still a 200 with `problems`). A diagram
+pack opens the panel "Diagram pack: review before it is installed":
+
+- the pack's name, `id@version` and the chart it draws; one sentence that the import is for the whole server;
+- the credits, one row each: what (`Layout`, `Art`, `Text`), licence, author, source (shown as text, never followed), attribution, use (`Shared` or
+  `Personal use only`); a `personal` credit adds a note that the backup keeps the pack and the mirror leaves its files out;
+- the notes of the P2 lint over the pack's own words (`second-person`, `predictive`, `value`: the file, the place in it, the category and the word,
+  never the whole string). **They are warnings: they are listed and never block the import.** What a pack chooses by a tone is its own choice and is
+  labelled as the pack's on the chart page;
+- the sentence **"The importer is responsible for having the right to use and store it."** and the box "I have read the credits and I take
+  responsibility.". The button "Check and install" is disabled until the box is ticked, and for good while the pack is refused (the findings are
+  listed instead and there is no box).
+
+The import itself is `POST /api/packs/import` with `ack=true`. **Without it the server answers 422 `DIAGRAM_ACK_REQUIRED`** and installs nothing (the
+screen does not decide this; the route does). The screen reviews a zip that holds only the diagram pack; a zip that holds one beside other packs cannot be
+reviewed there, so the screen asks for the diagram pack on its own (the server takes such a zip only with `ack=true` and then acknowledges each diagram
+pack in it). A diagram pack may be replaced (`on_conflict=replace`) and is never renamed (`DIAGRAM_PACK_RENAME`), because its kind ids carry its id. The audit event
+(`pack.import`, or `pack.replace`) holds exactly `{ id, version, hash, credits: [{ what, licence, use }], acknowledged: true }` and no pack text. An
+ordinary zip (a deck, a spread, a method pack of another adapter) takes the old flow: no panel, no box, no extra step.
+
+**2. The picker** (Settings, Charts, region "Pictures from imported packs", `#chart-diagrams`, after Appearance). One group for each installed,
+enabled, newest-version pack that parses clean, named by the pack: its `id@version`, the chart it draws, the instance-wide note, every credit (licence
+and author as the pack gives them) and, for a pack that is not shareable, the badge "Personal use only: the mirror leaves it out". One checkbox for
+each picture the pack draws; **a tick saves `chart_diagrams.kinds` at once** (at most 32 kinds, each `pack:<id>/<kind>`). A chosen kind that no listed
+pack draws any more (removed, switched off, unreadable, or written for another version of the chart's data) stays listed under "Chosen, but not
+available" with a note, so that it can be unticked; it is never silently dropped and never replaced by another picture. Method packs (Settings, Packs)
+list a diagram pack in its own group with no "Use this one": its pictures are ticked here.
+
+**3. The chart page.** Under the chart of the provider the pack draws, and under no other tab, the section **"Pictures from imported packs"** has
+one figure for each kind the person chose: the pack's scene drawn by the same engine the server uses, the pack's declared options (a select for each)
+and the detail (Marks only, Marks and names, Every detail), its **table twin** (one row for each mark, the skip link leads to it), the **credit line
+and the credits, always shown**, a plain line saying the pack and not the app drew it, "Save as a picture" and "Print view". A pack that cannot draw this
+chart gives a calm note and nothing else in its place. The print view is `?kind=pack:<id>/<kind>` with the detail and `opt=<option>:<word>`; it shows the
+credit line and the credits and none of the controls.
+
+**4. The export route** (`POST /api/entities/:id/charts/export` with `chart: "pack:<id>/<kind>"`, the one route of every picture). The gates keep
+their order, **consent, chart, place**: a profile that forbids charts (`strip`) answers 409 `CONSENT_REQUIRED` with `CHARTS_WITHHELD`; a system that
+is off answers `CHART_SYSTEM_OFF`; a pack that reads the birth place (`reads_place: true`) takes the place gate, and where the place may not leave the
+payload is built without it: a pack with an absent branch draws without the place, **a pack with none is refused 422 `CHART_NEEDS_PLACE`**. A pack that
+cannot draw is **422 `DIAGRAM_PACK_UNKNOWN`** with one reason (`not_installed`, `disabled`, `invalid`, `incompatible`) and never another picture; an
+outlined export that cannot draw the credit line is refused with `OUTLINE_MISSING_GLYPH` pointing to editable text. A refusal writes nothing and
+carries no payload content. The route does not look at what the person chose (`chart_diagrams` is for the pages and the picker): an installed, enabled
+pack kind draws for any signed-in person who asks, through the same gates. A saved file (SVG or PNG; the file name is `seshatlas-pack-<kind>-<as_of>-<6 hex>`) has the **credit line in its footer and
+in its `<desc>`, with no way to switch it off**; the footer wraps over lines in the file, the PNG draws it as pixels. The record (`ChartRef`) holds
+`view: pack:<id>/<kind>` and `pack: { id, version, hash }`, and so does the audit event; neither holds the picture, a name or a place.
+
+**5. The mirror and the backup** ([ADR-0135](adr/0135-mirror-leaves-out-unshared-packs.md), SPEC 14.3). A pack with any `personal` credit (or one that no
+longer parses clean) is **left out of the mirror**: its folder holds one `NOT-SHARED.yaml` with the reference, the reason and the credits, and its
+entry in `index.yaml` says `shared: false`; the importer installs nothing for it and names it. The backup keeps every pack, and the pack stays
+installed and draws.
+
+**6. Your own art on screen (T1).** A set of a person's own day-sign pictures is installed by an administrator in Settings, Charts, Mesoamerican, "Add a
+set of your own pictures" (review, the same acknowledgement, replace, delete): [GLYPH-SETS.md](GLYPH-SETS.md). It stays on the screen and never enters a
+saved file; real day-sign art does not convert to a pack (the converter refuses all 20 files).
+
+**7. On the command line.** `seshatctl pack validate <folder or zip>` runs the whole check; for a diagram pack `--golden <folder>` draws every sample and
+compares it byte for byte with `<sample>.svg`, `<sample>.dark.svg` and `<sample>.print.svg` in that folder (a golden lives outside the pack, which may not
+hold SVG).
+
+### Not built, and open
+
+- **T3, custom pages** (text blocks and a page of blocks), and **T4, code plugins** (not now). No change to the closed scene model is planned.
+- **`share_pack: false` for a diagram pack cannot be written today.** The method schema (`schemas/method.v1.json`) has `additionalProperties: false` and no
+  `export_policy`, so a `method.yaml` that sets it does not install. The mirror reads the key as SPEC says (tested by writing it straight into a stored
+  pack), but the one way a diagram pack is left out is a `personal` credit. **An open question for the owner:** add `export_policy` to the method schema
+  (a schema edit, not made), or say that a credit is the only way.
+- **The two golden folders do not match.** The repository's own goldens (`packages/core/src/chartviz/diagram-pack/golden/`) are named by the core tests
+  (`<pack>.<sample>.<variant>.<theme>.svg`, several variants of a sample), and `seshatctl pack validate --golden` expects `<sample>.svg` and its `.dark` and
+  `.print` twins, so running the command over the first folder reports "matches no sample". Not unified.
+- A JSON schema for `diagram.yaml` (A.15) was not authorised. Whether the project ever ships the conventional Human Design template is the owner's later
+  decision. What the credit lines satisfy of a given licence's attribution terms is a question for a lawyer (chart-plugins.md section 7).
