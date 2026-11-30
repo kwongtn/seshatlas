@@ -60,7 +60,7 @@ test('the Settings index marks the section on screen, the clicked one, and the l
   const index = page.getByRole('navigation', { name: 'Settings sections' });
   const current = index.locator('a[aria-current="true"]');
   await expect(current).toHaveText('Profile');
-  await index.getByRole('link', { name: 'Packs' }).click();
+  await index.getByRole('link', { name: 'Packs', exact: true }).click(); // exact: "Pictures from imported packs" is a section too
   await expect(current).toHaveText('Packs');
   // The chart sections mount after the page loads; the index follows them too (and they must be in place before the page is scrolled).
   await expect(page.locator('#chart-appearance')).toBeAttached();

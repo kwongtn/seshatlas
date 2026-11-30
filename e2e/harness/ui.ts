@@ -50,11 +50,16 @@ export async function answerFirstRun(page: Page, beginner = false) {
 export const animationsDone = (page: Page) =>
   page.evaluate(async () => {
     // A finished animation is not waited for: in WebKit the `finished` promise of a transition on a pseudo-element (the edge shadow of
-    // ScrollRegion) never settles, even after the transition has run to its end (found by MRE Z2).
+    // ScrollRegion) never settles, even after the transition has run to its end (found by MRE Z2). Nor is one on an element that is not
+    // rendered (the content of a closed <details>, the Settings glyph upload): it has no frames to finish on, and axe does not measure it.
     await Promise.all(
       document
         .getAnimations()
-        .filter((a) => a.playState !== 'finished')
+        .filter(
+          (a) =>
+            a.playState !== 'finished' &&
+            (a.effect as KeyframeEffect | null)?.target?.checkVisibility?.() !== false,
+        )
         .map((a) => a.finished.catch(() => undefined)),
     );
   });
