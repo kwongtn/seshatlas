@@ -261,7 +261,11 @@ export function reasonOf(
   // The North Indian chart is drawn from the Ascendant: no place recorded, or the place may not leave (the South chart needs neither).
   if (found.has('CHART_NEEDS_PLACE'))
     return {
-      key: pack ? 'charts.dp.err.place' : 'charts.export.refused.place',
+      key: pack
+        ? 'charts.dp.err.place'
+        : kind === 'vedic-ashtakavarga'
+          ? 'charts.export.refused.placeAv'
+          : 'charts.export.refused.place',
       fixes: ['place', 'privacy', 'defaults'],
       refusal: true,
     };

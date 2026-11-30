@@ -176,6 +176,12 @@ describe('the Vedic dialog', () => {
     );
     // The place is not the redaction's doing here: no link to the privacy settings.
     expect(within(why).queryByRole('link', { name: /privacy/i })).toBeNull();
+    // The Ashtakavarga points are counted from the Ascendant too: greyed with their own sentence, not the North chart's.
+    const points = within(dialog).getByRole('radio', { name: 'Vedic, Ashtakavarga points' });
+    expect(points).toBeDisabled();
+    expect(points).toHaveAccessibleDescription(
+      expect.stringContaining('The Ashtakavarga points are counted from the Ascendant'),
+    );
     await within(dialog).findByRole('img');
     expect(exports()[0]?.body).toMatchObject({ chart: 'vedic-south' });
     expect(await axeViolations()).toEqual([]);

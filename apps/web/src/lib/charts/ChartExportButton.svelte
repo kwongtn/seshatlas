@@ -98,7 +98,7 @@
   // chart needs neither): it is greyed out with the reason, and the dialog opens on the one that can be had.
   const northBlocked = $derived(!lagnaOk || !gates.place);
   const blocked = (k: ChartExportKind) =>
-    (k === 'vedic-north' && northBlocked) || missing.includes(k);
+    ((k === 'vedic-north' || k === 'vedic-ashtakavarga') && northBlocked) || missing.includes(k);
   const kind = $derived<ChartExportBody['chart']>(
     pack
       ? pack.kind
@@ -410,8 +410,8 @@
                 </div>
                 {#each kinds.filter(blocked) as b (b)}
                   <p class="why" id="{uid}-why-{b}">
-                    {#if b === 'vedic-north'}
-                      {t('charts.export.refused.place')}
+                    {#if b === 'vedic-north' || b === 'vedic-ashtakavarga'}
+                      {t(b === 'vedic-north' ? 'charts.export.refused.place' : 'charts.export.refused.placeAv')}
                       <span class="fixes">
                         {#each northFixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
                       </span>

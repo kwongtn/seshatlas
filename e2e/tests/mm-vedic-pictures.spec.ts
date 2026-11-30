@@ -790,7 +790,8 @@ test('no place recorded: South is drawn with no Ascendant mark, North says why a
   ).toHaveAccessibleDescription(
     /The North Indian chart is drawn from the Ascendant, which needs the birth place/,
   );
-  await expect(box.getByRole('link', { name: 'Edit the birth place' })).toHaveAttribute(
+  // North and the Ashtakavarga points are both greyed: each has its reason and the same fix link.
+  await expect(box.getByRole('link', { name: 'Edit the birth place' }).first()).toHaveAttribute(
     'href',
     `/entities/${born.id}/edit#birth`,
   );

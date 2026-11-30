@@ -185,15 +185,6 @@ async function openDialog(page: Page) {
   await decoded(page);
   return dialog(page);
 }
-/** The dialog of a picture the route refuses: it opens, shows no image, and offers nothing to download. */
-async function openRefusedDialog(page: Page) {
-  await charts(page).getByRole('button', { name: SAVE }).click();
-  await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page).getByRole('alert')).toBeVisible();
-  await expect(dialog(page).locator('img')).toHaveCount(0);
-  await expect(dialog(page).getByRole('button', { name: /^Download/ })).toBeDisabled();
-  return dialog(page);
-}
 /** The dialog opened on the first figure the page draws; this kind is one click away (the preview is asked for again). */
 async function pickKind(page: Page, answers: Response[], name: string) {
   answers.length = 0;
@@ -738,21 +729,21 @@ test("Vedic Ashtakavarga place gate: with no place the Ashtakavarga says why in 
   await expect(tab).toContainText(
     'The Ashtakavarga is not drawn: it needs the birth place (latitude and longitude).',
   );
-  // The dialog: no preview and nothing to download (the file cannot be had), with the refusal's sentence in the preview's alert.
-  const box = await openRefusedDialog(page);
-  await expect(box.getByRole('radio', { name: 'Vedic, Ashtakavarga points' })).toBeChecked();
-  await expect(box.getByRole('alert')).toContainText('needs the birth place');
-  // OPEN POINT, tested as it is today and reported: the dialog does not grey the Ashtakavarga kind (it is checked and its preview fails, so
-  // there is nothing to download) and the alert is the North Indian sentence, not an Ashtakavarga one (`blocked` in ChartExportButton.svelte
-  // knows `vedic-north` only).
-  await expect(box.getByRole('radio', { name: 'Vedic, Ashtakavarga points' })).toBeEnabled();
-  test.info().annotations.push({
-    type: 'open point',
-    description:
-      'the Save dialog does not grey the Ashtakavarga for a person with no place and its alert names the North Indian chart',
-  });
+  // The dialog: the Ashtakavarga is greyed with its own reason and the fix link (the North chart's way), and it opens on the South chart.
+  await charts(page).getByRole('button', { name: SAVE }).click();
+  await expect(dialog(page)).toBeVisible();
+  const box = dialog(page);
+  await expect(box.getByRole('radio', { name: 'Vedic, Ashtakavarga points' })).toBeDisabled();
+  await expect(box.getByRole('radio', { name: 'Vedic, South Indian layout' })).toBeChecked();
   await expect(
-    box.getByRole('alert').getByRole('link', { name: 'Edit the birth place' }),
+    box.getByRole('radio', { name: 'Vedic, Ashtakavarga points' }),
+  ).toHaveAccessibleDescription(
+    /The Ashtakavarga points are counted from the Ascendant, which needs the birth place/,
+  );
+  await expect(
+    box
+      .locator('p', { hasText: 'The Ashtakavarga points are counted' })
+      .getByRole('link', { name: 'Edit the birth place' }),
   ).toHaveAttribute('href', `/entities/${w.np.id}/edit#birth`);
   await page.keyboard.press('Escape');
   // The route: the typed finding with its fixed sentence, nothing of the person, nothing written.
@@ -777,9 +768,14 @@ test("Vedic Ashtakavarga place gate: with no place the Ashtakavarga says why in 
   await keepBirthButNotPlaces(diary);
   await byKind('vedic-ashtakavarga').open(page, w);
   expect((await marksOf(figureOf(page))).length).toBe(12);
-  const box2 = await openRefusedDialog(page);
-  await expect(box2.getByRole('radio', { name: 'Vedic, Ashtakavarga points' })).toBeChecked();
-  await expect(box2.getByRole('alert')).toContainText(/may not leave under this redaction setting/);
+  await charts(page).getByRole('button', { name: SAVE }).click();
+  await expect(dialog(page)).toBeVisible();
+  const box2 = dialog(page);
+  await expect(box2.getByRole('radio', { name: 'Vedic, Ashtakavarga points' })).toBeDisabled();
+  await expect(box2.getByRole('radio', { name: 'Vedic, South Indian layout' })).toBeChecked();
+  await expect(
+    box2.getByRole('radio', { name: 'Vedic, Ashtakavarga points' }),
+  ).toHaveAccessibleDescription(/may not leave under this redaction setting/);
   await expect(box2.getByRole('link', { name: 'Privacy settings' }).first()).toHaveAttribute(
     'href',
     /\/settings#privacy$/,

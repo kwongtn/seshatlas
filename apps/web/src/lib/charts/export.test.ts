@@ -479,3 +479,19 @@ describe('the five kinds of MM.D wave 3 on the web: label keys, print words and 
     ).toEqual({ density: 'glyphs', layers: { signs: true } });
   });
 });
+
+describe('reasonOf: the place refusal of the Ashtakavarga picture', () => {
+  const gates = exportGates(floor('none'), profile('pseudonymize'));
+  const refused = new AppError('VALIDATION_FAILED', {
+    detail: 'English detail',
+    errors: [{ code: 'CHART_NEEDS_PLACE', detail: 'd' }],
+  });
+  it('says the Ashtakavarga sentence, with the same fixes, and keeps the North Indian one for the square', () => {
+    const av = reasonOf(refused, gates, 'Ada', 'minimal', 'vedic-ashtakavarga');
+    expect(av.key).toBe('charts.export.refused.placeAv');
+    expect(av.fixes).toEqual(['place', 'privacy', 'defaults']);
+    expect(reasonOf(refused, gates, 'Ada', 'minimal', 'vedic-north').key).toBe(
+      'charts.export.refused.place',
+    );
+  });
+});

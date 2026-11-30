@@ -935,6 +935,8 @@ export default {
     'The full header writes the birth place, and under your settings places stay at home. Choose “With label” or “Minimal”, or turn on “Keep place names”, or set the redaction for files to None.',
   'charts.export.refused.place':
     'The North Indian chart is drawn from the Ascendant, which needs the birth place: add it, or the place may not leave under this redaction setting. The South Indian chart does not need it.',
+  'charts.export.refused.placeAv':
+    'The Ashtakavarga points are counted from the Ascendant, which needs the birth place: add it, or the place may not leave under this redaction setting.',
   'charts.export.refused.off': 'The Vedic chart is switched off in Settings.',
   'charts.export.refused.division':
     'This division is not in the chart, so no file was made. Switch the divisional charts on in Settings, choose another division, or save the birth chart (D1).',
