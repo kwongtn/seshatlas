@@ -18,14 +18,14 @@ PROP = ROOT / 'docs/handoffs/mm-spec-proposal.md'
 # (env MM_ROUNDS_PYTHON; a venv with `pyyaml` and `jsonschema` was used on 2026-11-24).
 WORK = pathlib.Path(os.environ.get('MM_ROUNDS_WORK', '/tmp/mm-rounds'))
 VPY = pathlib.Path(os.environ.get('MM_ROUNDS_PYTHON', sys.executable))
-ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3a4', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6', 'R-5a', 'R-5b', 'R-5d', 'R-7', 'R-3c', 'R-5c', 'R-CD1', 'R-CD2']
+ORDER = ['R-0', 'R-3a', 'R-3a2', 'R-3a3', 'R-3a4', 'R-3b', 'R-3b2', 'R-4a', 'R-4b', 'R-4a2', 'R-4b2', 'R-6', 'R-5a', 'R-5b', 'R-5d', 'R-7', 'R-3c', 'R-5c', 'R-CD1', 'R-CD2', 'R-5a2', 'R-3b3']
 # Rounds already applied to the real SPEC.md and README.md (env MM_ROUNDS_APPLIED, comma separated): skipped, not applied twice.
 # Every round up to R-4b (fixed stars E3b and E4b included, 2026-11-26) is applied to the real SPEC.md.
 # R-6, R-5a, R-4a2, R-4b2, R-7 and R-3c are applied too (2026-11-26; R-7 and R-3c with `schemas:sync`), and so are R-5b, R-5d and R-5c (2026-11-26).
 # R-3a4 (the Dreamspell count, 12.9 and 12.8) is applied (2026-11-29). An edit may hold more than one replacement: `Old`/`New`, then `Old 2`/`New 2` and so on.
-# R-CD1 (diagram packs: 6.6, 12.8, new 12.18, 5.13, 10.5) is applied (2026-11-30). R-CD2 (the mirror leaves out packs that are not shared: 6.1, 6.9, 12.18, 14.2, 14.3) is applied (2026-11-30).
-# R-CD2 (the mirror skips packs that are not shared: 6.1, 6.9, 12.18, 14.2, 14.3) is drafted and is NOT in the default APPLIED list: it is applied only after the owner's authorisation is confirmed.
-APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3a4,R-3b,R-3b2,R-4a,R-4b,R-4a2,R-4b2,R-6,R-5a,R-5b,R-5d,R-7,R-3c,R-5c,R-CD1,R-CD2').split(',') if x]
+# R-5a2 (12.13 `labels.nakshatra` holds all 27 names) and R-3b3 (12.10 `labels.year_months` and `labels.sefirot`) are applied (2026-11-30). R-CD1 (diagram packs: 6.6, 12.8, new 12.18, 5.13, 10.5) is applied (2026-11-30). R-CD2 (the mirror leaves out packs that are not shared: 6.1, 6.9, 12.18, 14.2, 14.3) is applied (2026-11-30).
+# R-5a2 (12.13: `labels.nakshatra` holds all 27 names) and R-3b3 (12.10: `labels` gains `year_months` and `sefirot`) are drafted (2026-11-30, on the owner's authorisation relayed by the orchestrator) and are NOT in the default APPLIED list: the orchestrator applies them after reading the report.
+APPLIED = [x for x in os.environ.get('MM_ROUNDS_APPLIED', 'R-0,R-3a,R-3a2,R-3a3,R-3a4,R-3b,R-3b2,R-4a,R-4b,R-4a2,R-4b2,R-6,R-5a,R-5b,R-5d,R-7,R-3c,R-5c,R-CD1,R-CD2,R-5a2,R-3b3').split(',') if x]
 
 # (round, edit) -> (file, kind, anchor line prefix). kind: replace | insert (one or more lines) | section (blank line, then lines)
 SPEC = {
@@ -92,6 +92,8 @@ SPEC = {
     ('R-CD2', 'E3'): ('SPEC.md', 'insert', '- Import and choice:'),
     ('R-CD2', 'E4'): ('SPEC.md', 'replace', None),
     ('R-CD2', 'E5'): ('SPEC.md', 'section', 'Reading files use YAML front matter with the storage form of the reading'),
+    ('R-5a2', 'E3'): ('SPEC.md', 'replace', None),
+    ('R-3b3', 'E3'): ('SPEC.md', 'replace', None),
 }
 
 P2_EN = ['you', 'your', 'yours', 'yourself', 'will', "won't", 'shall', 'should', "shouldn't", 'going to', 'ought to',
