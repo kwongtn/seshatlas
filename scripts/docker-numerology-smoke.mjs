@@ -101,6 +101,32 @@ const refusedWith = async (run, code) => {
   return message;
 };
 const person = (name, over) => call('POST', '/api/entities', { type: 'person', name, ...over });
+/** A POST whose answer is not JSON (a picture): the status, the headers and the text. */
+async function picture(id, body) {
+  const res = await fetch(`${BASE}/api/entities/${id}/charts/export`, {
+    method: 'POST',
+    headers: {
+      origin: BASE,
+      cookie: cookies,
+      'x-csrf-token': csrf,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      chart: 'numerology-pinnacles',
+      format: 'svg',
+      theme: 'light',
+      header: 'minimal',
+      as_of: '2026-06-15',
+      language: 'en',
+      options: {},
+      text_mode: 'live',
+      preview: true,
+      ...body,
+    }),
+  });
+  return { status: res.status, text: await res.text() };
+}
+const faces = (svg) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
 
 try {
   const run = docker(
@@ -291,6 +317,47 @@ try {
     fail('no stored numerology snapshot for the entry');
   console.log(
     'no spelling, no letter breakdown in the payloads, the texts of three languages or the snapshots',
+  );
+
+  // 4b. MM.D wave 2: the pinnacles and challenges picture (the date alone). The file holds the four pinnacles with their ages, the life path
+  // and the four challenges, and nothing that comes from the typed spelling: no name number, no bridge, no spelling, no Hebrew letter.
+  const {
+    ics_feed_url: _f,
+    updated_at: _u,
+    providers: _p,
+    ...doc
+  } = await call('GET', '/api/settings');
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+  });
+  const pic = await picture(ming.id, { options: { density: 'full' } });
+  const face = faces(pic.text);
+  if (pic.status !== 200 || !pic.text.startsWith('<svg')) fail(`pinnacles picture: ${pic.status}`);
+  for (const w of ['Life path', 'Pinnacle', 'Challenge'])
+    if (!face.some((t) => t.includes(w))) fail(`the picture lacks the word ${w}`);
+  for (const [i, [number, compound]] of [
+    [3, 12],
+    [33, 33],
+    [9, 36],
+    [5, 23],
+  ].entries())
+    if (!face.includes(String(number)) || !face.includes(String(compound)))
+      fail(`the picture lacks pinnacle ${i + 1} (${number}, compound ${compound})`);
+  if (
+    /tobias|hale|Expression|Soul|Personality|Maturity|Bridge|Smoke|1993-01-29/i.test(
+      face.join(' '),
+    ) ||
+    HEBREW_LETTER.test(pic.text)
+  )
+    fail('the pinnacles picture carries the spelling, a name number, the name or the date');
+  // 22 is not tested: it is a master number the school names at the density full, and the soul urge 22 shares it.
+  if (face.includes('16') || face.includes('18'))
+    fail('the pinnacles picture carries a number worked out from the spelling');
+  if ((await picture(ming.id, { options: { density: 'full' } })).text !== pic.text)
+    fail('the pinnacles picture is not the same bytes twice');
+  console.log(
+    'wave 2 picture: life path 7 (34), pinnacles 3, 33, 9, 5 with their ages and four challenges in the file; no spelling, name number, name or date; the same bytes twice',
   );
 
   // 5. Typed states: a person with nothing typed, and a spelling alone.

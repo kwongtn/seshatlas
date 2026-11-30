@@ -149,11 +149,14 @@ try {
     ...doc,
     redaction_defaults: { clipboard: 'none', file: 'none' },
   });
-  // The Vedic squares (MM.5f) and the calendar and cycle pictures (MM.D) come out of the same route; each system is off until switched on.
+  // The Vedic squares (MM.5f), the calendar and cycle pictures (MM.D) and the pictures of wave 2 (the dasha bars, the nakshatra ring, the
+  // numerology pinnacles, the Hebrew year) come out of the same route; each system is off until switched on.
   await call('PATCH', '/api/settings/charts', {
     vedic: { enabled: true },
     mesoamerican: { enabled: true },
     feng_shui: { enabled: true },
+    numerology: { enabled: true },
+    hebrew: { enabled: true },
   });
   const person = await call('POST', '/api/entities', {
     type: 'person',
@@ -185,6 +188,9 @@ try {
     property: { facing_degrees: 180, period: 9 },
   });
   const CYCLES = ['mesoamerican-birth', 'fengshui-mansions', 'fengshui-plate'];
+  // MM.D wave 2: the person's own date of birth gives the four of them (the dasha and the ring read the Moon, the pinnacles the date, the
+  // Hebrew year the civil date: none reads the place).
+  const WAVE2 = ['vedic-dasha', 'vedic-nakshatra', 'numerology-pinnacles', 'hebrew-year'];
 
   // 3. PNGs, and the check: ink where the words are.
   let failed = 0;
@@ -202,6 +208,11 @@ try {
     ['mesoamerican-birth', 'zh-CN', 2400],
     ['fengshui-mansions', 'en', 1200],
     ['fengshui-plate', 'zh-TW', 1200],
+    // MM.D wave 2: the dasha bars (zh-CN), the nakshatra ring (en), the pinnacles (zh-TW) and the Hebrew year (zh-CN), at the full detail.
+    ['vedic-dasha', 'zh-CN', 2400],
+    ['vedic-nakshatra', 'en', 2400],
+    ['numerology-pinnacles', 'zh-TW', 1200],
+    ['hebrew-year', 'zh-CN', 1200],
   ]) {
     const body = {
       chart,
@@ -210,7 +221,7 @@ try {
       as_of: '2026-06-15',
       language,
       preview: true,
-      ...(chart.startsWith('vedic') || CYCLES.includes(chart)
+      ...(chart.startsWith('vedic') || CYCLES.includes(chart) || WAVE2.includes(chart)
         ? { options: { density: 'full' } }
         : {}),
     };

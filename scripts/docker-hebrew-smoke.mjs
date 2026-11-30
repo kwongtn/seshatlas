@@ -59,6 +59,33 @@ async function call(method, path, body) {
   return data;
 }
 
+/** A POST whose answer is not JSON (a picture): the status and the text. */
+async function picture(id, body) {
+  const res = await fetch(`${BASE}/api/entities/${id}/charts/export`, {
+    method: 'POST',
+    headers: {
+      origin: BASE,
+      cookie: cookies,
+      'x-csrf-token': csrf,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      chart: 'hebrew-year',
+      format: 'svg',
+      theme: 'light',
+      header: 'minimal',
+      as_of: '2026-06-15',
+      language: 'en',
+      options: {},
+      text_mode: 'live',
+      preview: true,
+      ...body,
+    }),
+  });
+  return { status: res.status, text: await res.text() };
+}
+const faces = (svg) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+
 const stateOf = async (id) =>
   (await call('GET', `/api/entities/${id}/charts?as_of=2026-06-15`)).charts.find(
     (c) => c.provider_id === 'hebrew',
@@ -185,6 +212,59 @@ try {
       `angel_dating quinaries: typed refusal ${dated.code} (${dated.reason}): ${dated.message}`,
     );
   }
+
+  // 4b. MM.D wave 2 (round R-3b3 and the picture of the year): the payload lists the months of its year in order (13 in the leap year
+  // 5787), the file draws them, a date that turns at sunset is drawn where the place may leave and is the typed state where it may not
+  // (never the midnight date in its place), and the file carries no person, date or place.
+  await call('PATCH', '/api/settings/charts', { hebrew: { angel_dating: 'none' } });
+  const year = (await stateOf(person.id)).payload;
+  if (year.labels?.year_months?.length !== 13)
+    fail(`labels.year_months holds ${year.labels?.year_months?.length} months (13 expected)`);
+  const {
+    ics_feed_url: _f,
+    updated_at: _u,
+    providers: _p,
+    ...doc
+  } = await call('GET', '/api/settings');
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'none', file: 'none' },
+  });
+  const open = await picture(person.id, { options: { density: 'full' } });
+  const openWords = faces(open.text).join(' ');
+  if (open.status !== 200 || !open.text.startsWith('<svg')) fail(`year picture: ${open.status}`);
+  for (const m of ['Tishri', 'Kislev', 'Adar I', 'Adar II', 'Elul'])
+    if (!openWords.includes(m)) fail(`the year picture lacks the month ${m}`);
+  if (!openWords.includes('5787')) fail('the year picture lacks the year');
+  if (/Smoke|2026-11-18|Jerusalem|31\.7683|35\.2137|Asia\/|\+02:00/.test(open.text))
+    fail('the year picture carries the person, the date or the place');
+  if ((await picture(person.id, { options: { density: 'full' } })).text !== open.text)
+    fail('the year picture is not the same bytes twice');
+  await call('PUT', '/api/settings', {
+    ...doc,
+    redaction_defaults: { clipboard: 'pseudonymize', file: 'pseudonymize' },
+    redaction_options: {
+      ...doc.redaction_options,
+      keep_birth_data: true,
+      keep_locations: false,
+      coarsen_dates: null,
+    },
+  });
+  const closed = await picture(person.id, { options: { density: 'full' } });
+  if (closed.status !== 200 || !faces(closed.text).some((t) => t.startsWith('Not shown')))
+    fail(`sunset, place withheld: no typed state (${closed.status})`);
+  if (/Kislev|5787/.test(faces(closed.text).join(' ')))
+    fail('sunset, place withheld: the file carries a date');
+  await call('PATCH', '/api/settings/charts', { hebrew: { day_begins: 'midnight' } });
+  const midnight = await picture(person.id, { options: { density: 'full' } });
+  if (
+    faces(midnight.text).some((t) => t.startsWith('Not shown')) ||
+    !faces(midnight.text).join(' ').includes('Kislev')
+  )
+    fail('midnight: the place is not part of the date, so the year is drawn');
+  console.log(
+    'wave 2 picture: 13 months and the year in the file, no person, date or place, the same bytes twice; sunset with the place withheld is the typed state, midnight draws the year',
+  );
 
   // 5. Switched off again: the state is gone.
   await call('PATCH', '/api/settings/charts', { hebrew: { enabled: false } });

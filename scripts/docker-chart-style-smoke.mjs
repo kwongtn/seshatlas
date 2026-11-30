@@ -247,41 +247,44 @@ try {
   )
     fail('the exported picture is not drawn in the print style');
 
-  // 4. The Vedic squares (MM.5f) take the style of their own family: a file in the print style, and its record.
+  // 4. The Vedic pictures take the style of their own family: a file of the North square (MM.5f), of the dasha bars and of the nakshatra
+  // ring (MM.D wave 2) in the print style, and its record.
   await call('PATCH', '/api/settings/charts', { vedic: { enabled: true } });
-  const vres = await call(
-    'POST',
-    `/api/entities/${person.id}/charts/export`,
-    {
-      chart: 'vedic-north',
-      format: 'svg',
-      theme: 'light',
-      header: 'minimal',
-      as_of: '2026-06-15',
-      language: 'en',
-      options: {},
-      text_mode: 'live',
-    },
-    true,
-  );
-  const vsvg = await vres.text();
-  const vgreys = [...vsvg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]);
-  const vGrey =
-    vgreys.length > 5 &&
-    vgreys.every((h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
-  const vdetail = await call('GET', `/api/entities/${person.id}`);
-  const vrecord = vdetail.left_system.exports.find((r) => r.chart_ref?.view === 'vedic-north');
-  console.log(
-    `vedic export: x-chart-style ${vres.headers.get('x-chart-style')}, ${vgreys.length} colours, all grey: ${vGrey}, footer: ${vsvg.includes('style chart-style-print@1.0.0')}, record: ${vrecord?.chart_ref?.style}`,
-  );
-  if (
-    !vres.ok ||
-    vres.headers.get('x-chart-style') !== 'chart-style-print@1.0.0' ||
-    !vGrey ||
-    !vsvg.includes('style chart-style-print@1.0.0') ||
-    vrecord?.chart_ref?.style !== 'chart-style-print@1.0.0'
-  )
-    fail('the exported Vedic picture is not drawn in the print style');
+  for (const chart of ['vedic-north', 'vedic-dasha', 'vedic-nakshatra']) {
+    const vres = await call(
+      'POST',
+      `/api/entities/${person.id}/charts/export`,
+      {
+        chart,
+        format: 'svg',
+        theme: 'light',
+        header: 'minimal',
+        as_of: '2026-06-15',
+        language: 'en',
+        options: {},
+        text_mode: 'live',
+      },
+      true,
+    );
+    const vsvg = await vres.text();
+    const vgreys = [...vsvg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]);
+    const vGrey =
+      vgreys.length > 5 &&
+      vgreys.every((h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
+    const vdetail = await call('GET', `/api/entities/${person.id}`);
+    const vrecord = vdetail.left_system.exports.find((r) => r.chart_ref?.view === chart);
+    console.log(
+      `${chart} export: x-chart-style ${vres.headers.get('x-chart-style')}, ${vgreys.length} colours, all grey: ${vGrey}, footer: ${vsvg.includes('style chart-style-print@1.0.0')}, record: ${vrecord?.chart_ref?.style}`,
+    );
+    if (
+      !vres.ok ||
+      vres.headers.get('x-chart-style') !== 'chart-style-print@1.0.0' ||
+      !vGrey ||
+      !vsvg.includes('style chart-style-print@1.0.0') ||
+      vrecord?.chart_ref?.style !== 'chart-style-print@1.0.0'
+    )
+      fail(`the exported ${chart} picture is not drawn in the print style`);
+  }
 
   // 5. The calendar and cycle pictures (MM.D) take the style of their own family: a file of each kind in the print style, and its record.
   await call('PATCH', '/api/settings/charts', {
@@ -323,6 +326,47 @@ try {
       cgreys.length > 5 &&
       cgreys.every((h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
     const cdetail = await call('GET', `/api/entities/${house.id}`);
+    const crecord = cdetail.left_system.exports.find((r) => r.chart_ref?.view === chart);
+    console.log(
+      `${chart} export: x-chart-style ${cres.headers.get('x-chart-style')}, ${cgreys.length} colours, all grey: ${cGrey}, footer: ${csvg.includes('style chart-style-print@1.0.0')}, record: ${crecord?.chart_ref?.style}`,
+    );
+    if (
+      !cres.ok ||
+      cres.headers.get('x-chart-style') !== 'chart-style-print@1.0.0' ||
+      !cGrey ||
+      !csvg.includes('style chart-style-print@1.0.0') ||
+      crecord?.chart_ref?.style !== 'chart-style-print@1.0.0'
+    )
+      fail(`the exported ${chart} picture is not drawn in the print style`);
+  }
+  // 6. The numerology pinnacles and the Hebrew year (MM.D wave 2) take the style of the `cycles` family too: a file of each in the print
+  // style, and its record (the person's own birth date is all either reads).
+  await call('PATCH', '/api/settings/charts', {
+    numerology: { enabled: true },
+    hebrew: { enabled: true },
+  });
+  for (const chart of ['numerology-pinnacles', 'hebrew-year']) {
+    const cres = await call(
+      'POST',
+      `/api/entities/${person.id}/charts/export`,
+      {
+        chart,
+        format: 'svg',
+        theme: 'light',
+        header: 'minimal',
+        as_of: '2026-06-15',
+        language: 'en',
+        options: {},
+        text_mode: 'live',
+      },
+      true,
+    );
+    const csvg = await cres.text();
+    const cgreys = [...csvg.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]);
+    const cGrey =
+      cgreys.length > 5 &&
+      cgreys.every((h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
+    const cdetail = await call('GET', `/api/entities/${person.id}`);
     const crecord = cdetail.left_system.exports.find((r) => r.chart_ref?.view === chart);
     console.log(
       `${chart} export: x-chart-style ${cres.headers.get('x-chart-style')}, ${cgreys.length} colours, all grey: ${cGrey}, footer: ${csvg.includes('style chart-style-print@1.0.0')}, record: ${crecord?.chart_ref?.style}`,

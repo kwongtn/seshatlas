@@ -622,11 +622,14 @@ test('Numerology tab, with a birth date and the typed spelling: the date numbers
     'Chart-data pack: numerology-default@1.0.0; School: Pythagorean; Master numbers 11, 22 and 33; Y a consonant; life path from the reduced parts',
   );
   await expect(panel(page)).toContainText(NUM_FOOTER);
-  // Tables and names only: no picture, no print view, no glossary button, no explanation.
+  // Flipped by design (MM.D wave 2, approved in the diagrams status 4.4): the tab stays a Table until "Picture and table" is chosen, so
+  // still no figure, no image and no glossary button; the Print view link is on the tab now (0 before), and a Save button sits beside Copy.
   await expect(panel(page).locator('figure, svg.scene, [data-mark], img, canvas')).toHaveCount(0);
-  await expect(panel(page).getByRole('link', { name: 'Print view' })).toHaveCount(0);
-  // The one button is the copy; no glossary (i) button and no other.
-  await expect(panel(page).getByRole('button')).toHaveText(['Copy as Markdown']);
+  await expect(panel(page).getByRole('link', { name: 'Print view' })).toHaveCount(1);
+  await expect(panel(page).getByRole('button')).toHaveText([
+    'Save as a picture',
+    'Copy as Markdown',
+  ]);
   // One number to a cell: no cell holds two numbers (a row of digits would be read as a phone number).
   for (const key of ['date-numbers', 'name-numbers', 'pinnacles', 'challenges', 'bridges'])
     for (const row of await tableRows(page, key))

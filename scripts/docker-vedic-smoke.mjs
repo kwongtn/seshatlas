@@ -485,6 +485,80 @@ try {
     'no place: South without the Ascendant mark; North refused CHART_NEEDS_PLACE; no record',
   );
 
+  // 5c. MM.D wave 2: the dasha bars and the nakshatra ring through the same route. The ring needs the 27 names of the pack (round R-5a2:
+  // `labels.nakshatra` holds all of them), so every name is on the face of the picture; the dasha shows the lords of the first pass in
+  // order; neither carries the person, the date or the place; both are the same bytes twice and a PNG is a PNG.
+  const names27 = Object.values(p.labels.nakshatra);
+  if (names27.length !== 27 || new Set(names27).size !== 27)
+    fail(`labels.nakshatra holds ${names27.length} names (27 expected)`);
+  const ringRes = await pic(person.id, 'vedic-nakshatra', {
+    preview: true,
+    options: { density: 'full' },
+  });
+  const ring = await ringRes.text();
+  const dashaRes = await pic(person.id, 'vedic-dasha', {
+    preview: true,
+    options: { density: 'full' },
+  });
+  const dasha = await dashaRes.text();
+  if (!ringRes.ok || !dashaRes.ok) fail(`wave 2 pictures: ${ringRes.status} ${dashaRes.status}`);
+  const ringWords = words(ring).join(' ');
+  for (const n of names27) if (!ringWords.includes(n)) fail(`the ring lacks the name ${n}`);
+  if (!ring.includes('Vedic nakshatra ring') || !dasha.includes('Vedic dasha periods'))
+    fail('the two pictures lack their titles');
+  // A narrow period shows the two letters of its lord (Su, Ma, Ke), a wide one the name: either says which lord it is.
+  const dashaWords = words(dasha);
+  for (const [lord, short] of [
+    ['Venus', 'Ve'],
+    ['Sun', 'Su'],
+    ['Moon', 'Mo'],
+    ['Mars', 'Ma'],
+    ['Rahu', 'Ra'],
+    ['Jupiter', 'Ju'],
+    ['Saturn', 'Sa'],
+    ['Mercury', 'Me'],
+    ['Ketu', 'Ke'],
+  ])
+    if (!dashaWords.includes(lord) && !dashaWords.includes(short))
+      fail(`the dasha picture lacks the lord ${lord} (${dashaWords.join(' ')})`);
+  for (const [name, svg] of [
+    ['ring', ring],
+    ['dasha', dasha],
+  ])
+    if (/Ayodhya|Priya|1990-01-15|26\.7922|82\.1998|Kolkata|\+05:30/.test(svg))
+      fail(`${name}: the file carries the person, the date or the place`);
+  for (const chart of ['vedic-nakshatra', 'vedic-dasha'])
+    if (
+      (await (
+        await pic(person.id, chart, { preview: true, options: { density: 'full' } })
+      ).text()) !== (chart === 'vedic-nakshatra' ? ring : dasha)
+    )
+      fail(`${chart} is not the same bytes twice`);
+  const wpng = Buffer.from(
+    await (
+      await pic(person.id, 'vedic-nakshatra', {
+        format: 'png',
+        png_size: 1200,
+        text_mode: undefined,
+        preview: true,
+      })
+    ).arrayBuffer(),
+  );
+  if (
+    wpng.subarray(1, 4).toString() !== 'PNG' ||
+    Math.max(wpng.readUInt32BE(16), wpng.readUInt32BE(20)) !== 1200
+  )
+    fail('the ring PNG is not a 1200 px PNG');
+  // Without a place the dasha and the ring are still drawn (neither reads it).
+  for (const chart of ['vedic-dasha', 'vedic-nakshatra']) {
+    const r = await pic(bare.id, chart, { preview: true });
+    if (!r.ok || !(await r.text()).startsWith('<svg'))
+      fail(`no place: ${chart} answered ${r.status}`);
+  }
+  console.log(
+    'wave 2 pictures: the ring with all 27 names and the dasha with its nine lords (no name, date or place), the same bytes twice, a 1200 px PNG, both drawn without the birth place',
+  );
+
   // 6. The options reach the payload; what the provider does not offer is refused and changes nothing.
   await vedic({ node: 'mean', house_system: 'equal', year_length: 'julian', dasha_levels: 5 });
   const o = (await stateOf(person.id)).payload;
@@ -543,7 +617,7 @@ try {
   if (!same(after, { ...original }))
     fail(`settings after switching off ${JSON.stringify(after)}, were ${JSON.stringify(original)}`);
   console.log('switched off: no vedic state, settings as at the start');
-  for (const chart of ['vedic-north', 'vedic-south']) {
+  for (const chart of ['vedic-north', 'vedic-south', 'vedic-dasha', 'vedic-nakshatra']) {
     const gone = await pic(person.id, chart, { preview: true });
     const goneBody = await gone.json();
     if (gone.status !== 422 || !goneBody.errors?.some((e) => e.code === 'CHART_SYSTEM_OFF'))
@@ -551,7 +625,7 @@ try {
         `switched off: ${chart} answered ${gone.status} ${JSON.stringify(goneBody).slice(0, 200)}`,
       );
   }
-  console.log('switched off: both pictures refused CHART_SYSTEM_OFF');
+  console.log('switched off: all four pictures refused CHART_SYSTEM_OFF');
   console.log('OK');
 } catch (e) {
   console.error(`FAIL: ${e instanceof Error ? e.message : e}`);

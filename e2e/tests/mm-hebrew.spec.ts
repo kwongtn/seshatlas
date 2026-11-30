@@ -1,7 +1,7 @@
 // MM.3b (SPEC §12.10, contract 5.9 item 9 and 6.2) in the browser: the Hebrew date tab is off until its switch
 // (`charts.hebrew.enabled`) is on, then shows the date of the one published fixture (2026-11-18 = 8 Kislev 5787, the plan's lead),
-// the day of the Omer count and, when a dating is chosen, one of the 72 names, as small tables with the fixed footer, no picture
-// and no print view. The typed states say what is missing, with the exact fix; `day_begins: sunset` moves the date on at sunset at
+// the day of the Omer count and, when a dating is chosen, one of the 72 names, as small tables with the fixed footer; the picture of the year, its
+// print view and "Save as a picture" are in mm-wave2-pictures.spec.ts (the tab opens as a Table). The typed states say what is missing, with the exact fix; `day_begins: sunset` moves the date on at sunset at
 // the birth place and never falls back to midnight; the copy goes through the chart gate and, for a sunset date, through the place
 // gate (the date and the Omer day are left out, in words, when the place may not leave). All five tabs work with the keyboard
 // alone, on a phone and under axe; switching it off again removes the tab, the API state and a stored snapshot. Nothing here
@@ -184,10 +184,11 @@ test('switched on: the tab shows 8 Kislev 5787, the Omer outside the count, the 
   await expect(he.locator('[data-section]')).toHaveCount(3);
   await expect(he).toContainText(/Chart-data pack: [\s\S]*School: /);
   await expect(he).toContainText(FOOTER('hebrew'));
-  // Tables only: no picture, no print view, no "Save as a picture".
+  // Flipped by design (MM.D wave 2, approved in the diagrams status 4.4): the tab stays a Table until "Picture and table" is chosen, so
+  // still no figure; the Print view link and "Save as a picture" are on the tab now (they were 0 before the Hebrew year picture).
   await expect(he.locator('figure, svg.scene, [data-mark]')).toHaveCount(0);
-  await expect(he.getByRole('link', { name: 'Print view' })).toHaveCount(0);
-  await expect(he.getByRole('button', { name: 'Save as a picture' })).toHaveCount(0);
+  await expect(he.getByRole('link', { name: 'Print view' })).toHaveCount(1);
+  await expect(he.getByRole('button', { name: 'Save as a picture' })).toHaveCount(1);
   await expect(he.getByRole('note').filter({ hasText: 'Not shown yet' })).toHaveCount(0);
 
   // The API says the same, and the stored snapshot is there for the entry.

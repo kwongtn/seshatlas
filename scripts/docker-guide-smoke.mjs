@@ -125,12 +125,15 @@ try {
     if (t?.term !== want || !t.from.builtin) fail(`scope view (${locale}) did not answer ${id}`);
   }
 
-  // 3. MM.D: the two guides of the calendar and cycle pictures are built-in assets too (a folder the image does not carry would crash
-  // the boot or leave the scope empty). Each is listed with the terms its yaml files hold, and every one of those ids resolves in the
-  // scope view of its own scope, in both written languages, from the built-in guide.
-  for (const [id, scope, namespace] of [
-    ['mesoamerican-glossary', 'mesoamerican', 'meso'],
-    ['feng-shui-glossary', 'feng-shui', 'fengshui'],
+  // 3. MM.D: the guides of the calendar and cycle pictures are built-in assets too (a folder the image does not carry would crash
+  // the boot or leave the scope empty). Each is listed with the terms its yaml files hold (at least `min`), and every one of those ids
+  // resolves in the scope view of its own scope, in both written languages, from the built-in guide.
+  for (const [id, scope, namespace, min] of [
+    ['mesoamerican-glossary', 'mesoamerican', 'meso', 15],
+    ['feng-shui-glossary', 'feng-shui', 'fengshui', 15],
+    ['vedic-glossary', 'vedic', 'vedic', 6],
+    ['numerology-glossary', 'numerology', 'numerology', 8],
+    ['hebrew-glossary', 'hebrew', 'hebrew', 5],
   ]) {
     const listed = list.items.find((g) => g.id === id);
     if (!listed?.builtin || listed.source !== 'builtin' || listed.scope !== scope)
@@ -145,7 +148,7 @@ try {
       const ids = [...file.matchAll(new RegExp(`^  "(${namespace}:[a-z0-9-]+)":`, 'gm'))].map(
         (m) => m[1],
       );
-      if (ids.length < 15 || new Set(ids).size !== ids.length)
+      if (ids.length < min || new Set(ids).size !== ids.length)
         fail(`${id} ${locale}: ${ids.length} term ids in the yaml`);
       const view = await call('GET', `/api/guides/scopes/${scope}?locale=${locale}`);
       const missing = ids.filter(
