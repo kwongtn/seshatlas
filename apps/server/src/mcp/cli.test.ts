@@ -9,7 +9,9 @@ describe('seshatctl mcp token', () => {
     const srv = await testServer();
     expect(() => createLocalMcpToken(srv.ctx)).toThrow(/Set up/); // nobody to own it yet
     await srv.client.setup();
-    const { token, id } = createLocalMcpToken(srv.ctx, { name: 'CLI token', days: 30 });
+    // The test clock starts on 2026-10-31 and the HTTP layer checks the token against the real clock: 30 days ran out on 2026-11-30
+    // ("Token has expired"). 365 is the most the command allows; it lasts until 2027-10-31.
+    const { token, id } = createLocalMcpToken(srv.ctx, { name: 'CLI token', days: 365 });
     expect(token).toMatch(/^slp_[A-Za-z0-9_-]{43}$/);
     const ok = await callTool(srv.app, token, 'get_policy');
     expect(ok.status).toBe(200);
