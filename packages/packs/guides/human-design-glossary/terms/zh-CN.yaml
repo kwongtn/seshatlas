@@ -1,0 +1,55 @@
+# Human Design 中心与通道图的术语表（简体中文）。每一条只说一个标记是什么、图怎样画它、编号从哪里来，不对任何标识或数字作解读（SPEC 6.10，P2；docs/adr/0125-mm6-human-design.md）。
+# 本表没有任何名称，也没有其他的专门用词：资料包和应用都不存这些（docs/handoffs/mm-6-status.md 第 9 节）。
+# 由 AI 助手依据各条所列的仓库文件起草，并参照图本身的中文用语（core 的 human-design-centres-strings.ts）；没有查阅中文文献，不是英文逐字翻译。全部为草稿，待母语读者审定。
+schema: seshatlas/guide-terms/v1
+guide: human-design-glossary
+locale: zh-CN
+terms:
+  "human-design:centre":
+    term: "中心"
+    aliases: [ "Centre", "Center" ]
+    short: "图中环上九个圆圈之一，是一组门；64 个门里的每一个都只属于一个中心。"
+    body: |
+      资料包用 1 到 9 给中心编号，并列出每个中心所含的门，编号写在圆圈里。这个环是本项目自己的排法：中心 1 在顶部，其余的按顺时针方向每隔 40 度排一个。
+    see: [ "human-design:channel", "human-design:gate", "human-design:defined" ]
+    sources:
+      - { cite: "资料包 methods/human-design-default 的 centres.yaml（九个中心，中性编号 centre-1 到 centre-9，各有所含的门号；合起来是 64 个门，每个一次），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-geometry.ts（中心 1 在顶部，其余按顺时针方向每隔 40 度）和 human-design-centres.ts（圆圈里写的编号），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }
+
+  "human-design:channel":
+    term: "通道"
+    aliases: [ "Channel" ]
+    short: "连接两个中心的一条线，用线两端的两个门号表示，小的在前，中间加连字符。"
+    body: |
+      资料包列出 36 条通道，每条是分属两个不同中心的一对门。图把每条通道画成从一个圆圈边缘到另一个圆圈边缘的直线，两端各标一个门号。
+    see: [ "human-design:centre", "human-design:gate", "human-design:defined" ]
+    sources:
+      - { cite: "资料包 methods/human-design-default 的 channels.yaml（36 条通道，各是它连接的两个门号，小的在前）和 centres.yaml（每个门所属的中心），起草者已读；它的测试检查每条通道连接的都是不同中心的门" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-centres.ts（通道是连接它所连两个中心的直线，两端各有门号），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }
+
+  "human-design:gate":
+    term: "门"
+    aliases: [ "Gate", "门号", "gate number" ]
+    short: "轮上 64 个有编号的位置之一，编号写在通道的一端；轮把回归黄经的 360 度平分为 64 份，每份 5.625 度。"
+    body: |
+      资料包把这 64 个编号按固定的次序，从黄经 302 度起排开。一个门若是几条通道的端点，就在每条通道的那一端各写一次编号。
+    see: [ "human-design:channel", "human-design:centre" ]
+    sources:
+      - { cite: "资料包 methods/human-design-default 的 wheel.yaml（起点为回归黄经 302.0 度，一个门是 360/64 = 5.625 度，64 个编号按黄经增加的固定次序排列）和 channels.yaml（有四个门号各是三条通道的端点，其余每个门只是一条的端点），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-centres.ts（门的编号写在它是端点的每条通道的那一端），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }
+
+  "human-design:defined":
+    term: "已定义"
+    aliases: [ "Defined", "未定义", "Not defined", "已定义的中心", "已定义的通道" ]
+    short: "列在这张盘自己的“已定义的中心”或“已定义的通道”里；图用中心里的内环和通道的实线表示，不用颜色。"
+    body: |
+      一条通道的两个门在盘中都是激活的，它才列入已定义的通道；激活，是指盘中十三个天体之一在出生时或设计时刻落在这个门里。没有列入的中心只有一个圆，没有列入的通道画成虚线。
+    see: [ "human-design:centre", "human-design:channel", "human-design:gate" ]
+    sources:
+      - { cite: "资料包 methods/human-design-default 的 channels.yaml（文件头：两个门都被激活的通道是已定义的），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/providers/human-design.ts（deriveFacts：被激活的门是出生时和设计时刻十三个天体所在的门；盘列出已定义的中心和通道），起草者已读" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-centres.ts（列入的中心里有内环，列入的通道是实线，其余是虚线，色调和线宽相同），起草者已读" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }

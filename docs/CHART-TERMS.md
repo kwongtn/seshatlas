@@ -616,7 +616,7 @@ A new id is added in `terms.ts`, here and in the guide, together; the test fails
 
 | Term id | Text | What it names | Scene node |
 | --- | --- | --- | --- |
-| `human-design:centre` | none | a centre: one of the nine circles on the ring, a group of gates | `hd.centre.<n>` (the centre group) |
-| `human-design:channel` | none | a channel: a line joining two centres, written as the two gate numbers at its ends | `hd.channel.<a-b>` (the channel group) |
-| `human-design:gate` | none | a gate: a numbered place on the wheel, the number written at one end of a channel | `hd.channel.<a-b>.gate.<g>` (the number) |
-| `human-design:defined` | none | defined: listed in the chart's own list of defined centres or channels, told by the second ring of a centre and the solid line of a channel | `hd.centre.<n>.ring` (the second ring), `hd.channel.<a-b>.line` (a solid line) and `hd.legend.ring`, `hd.legend.solid` (the key) |
+| `human-design:centre` | own | a centre: one of the nine circles on the ring, a group of gates | `hd.centre.<n>` (the centre group) |
+| `human-design:channel` | own | a channel: a line joining two centres, written as the two gate numbers at its ends | `hd.channel.<a-b>` (the channel group) |
+| `human-design:gate` | own | a gate: a numbered place on the wheel, the number written at one end of a channel | `hd.channel.<a-b>.gate.<g>` (the number) |
+| `human-design:defined` | own | defined: listed in the chart's own list of defined centres or channels, told by the second ring of a centre and the solid line of a channel | `hd.centre.<n>.ring` (the second ring), `hd.channel.<a-b>.line` (a solid line) and `hd.legend.ring`, `hd.legend.solid` (the key) |

@@ -1,0 +1,55 @@
+# English glossary of the Human Design centres picture, scope human-design. Each entry says what a mark is, how the picture draws it or where its number comes from, and offers no reading of an id or a number (SPEC 6.10, P2; docs/adr/0125-mm6-human-design.md).
+# There is no entry for any name, nor for any other word of the tradition: the pack and the app hold none (docs/handoffs/mm-6-status.md section 9).
+# Drafted by an AI assistant from the repository files listed in each entry; every item is a draft until a person signs it off.
+schema: seshatlas/guide-terms/v1
+guide: human-design-glossary
+locale: en
+terms:
+  "human-design:centre":
+    term: "Centre"
+    aliases: [ "center", "centres", "centers" ]
+    short: "One of the nine circles on the ring of the picture, a group of gates; each of the 64 gates is in exactly one centre."
+    body: |
+      The pack numbers the centres 1 to 9 and lists the gates of each, and the number is written in the circle. The ring is the project's own layout, with centre 1 at the top and the others every 40 degrees clockwise.
+    see: [ "human-design:channel", "human-design:gate", "human-design:defined" ]
+    sources:
+      - { cite: "Pack methods/human-design-default centres.yaml (nine centres with the neutral ids centre-1 to centre-9, each with its gate numbers; together the 64 gates, each once), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-geometry.ts (centre 1 at the top, the others every 40 degrees clockwise) and human-design-centres.ts (the number written in each circle), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }
+
+  "human-design:channel":
+    term: "Channel"
+    aliases: [ "channels" ]
+    short: "A line joining two centres, written as the two gate numbers at its ends, the smaller first with a hyphen between them."
+    body: |
+      The pack lists 36 channels, each a pair of gates that are in two different centres. The picture draws each one as a straight line from the edge of one circle to the edge of the other, with a gate number at each end.
+    see: [ "human-design:centre", "human-design:gate", "human-design:defined" ]
+    sources:
+      - { cite: "Pack methods/human-design-default channels.yaml (the 36 channels, each the two gate numbers it joins, the smaller first) and centres.yaml (the centre of each gate), read by the drafter; its test checks that every channel joins gates of different centres" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-centres.ts (a channel is a straight line between the two centres it joins, a gate number at each end), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }
+
+  "human-design:gate":
+    term: "Gate"
+    aliases: [ "gates", "gate number" ]
+    short: "A numbered place on the wheel of 64, the number written at one end of a channel; the wheel cuts 360 degrees of tropical longitude into 64 equal parts of 5.625 degrees."
+    body: |
+      The pack lists the 64 numbers in a fixed order from 302 degrees of longitude, and a gate that is an end of several channels has its number written at the end of each.
+    see: [ "human-design:channel", "human-design:centre" ]
+    sources:
+      - { cite: "Pack methods/human-design-default wheel.yaml (the start at 302.0 degrees of tropical longitude, a gate of 360/64 = 5.625 degrees, the 64 numbers in a fixed order of increasing longitude) and channels.yaml (four gate numbers each end three channels, every other gate one), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-centres.ts (the number of a gate is written at each end of each channel it ends), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }
+
+  "human-design:defined":
+    term: "Defined"
+    aliases: [ "defined centre", "defined channel", "not defined" ]
+    short: "Listed in the chart's own list of defined centres or defined channels, and told in the picture by the second ring of a centre and the solid line of a channel, never by colour."
+    body: |
+      A channel is listed when both of its gates are active in the chart, that is, when one of the 13 bodies of the chart stands in each, at birth or at the design moment. A centre that is not listed has one circle, and a channel that is not listed is drawn as a dashed line.
+    see: [ "human-design:centre", "human-design:channel", "human-design:gate" ]
+    sources:
+      - { cite: "Pack methods/human-design-default channels.yaml (header: a channel is defined when both its gates are active), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/providers/human-design.ts (deriveFacts: the active gates are those of the 13 bodies at birth and at the design moment; the chart lists its defined centres and channels), read by the drafter" }
+      - { cite: "Seshatlas packages/core/src/chartviz/human-design-centres.ts (a second ring inside a listed centre, a solid line for a listed channel and a dashed one for another, the same tone and width), read by the drafter" }
+    review: { status: draft, drafted_by: agent, date: "2026-12-01" }
