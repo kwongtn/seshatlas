@@ -52,6 +52,7 @@ export default {
   'help.chart.group.kp': 'KP (Krishnamurti Paddhati)',
   'help.chart.group.element': 'Elements',
   'help.chart.group.modality': 'Modalities',
+  'help.chart.group.human-design': 'Human Design',
 
   'help.app.bundle.term': 'Bundle',
   'help.app.bundle.short':

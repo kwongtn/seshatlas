@@ -44,10 +44,10 @@ describe('the tabs that have a picture since MM.D', () => {
     expect(KIND_LABEL['mesoamerican-birth']).toBe('charts.export.kind.mesoamerican-birth');
     expect(KIND_LABEL['fengshui-plate']).toBe('charts.export.kind.fengshui-plate');
   });
-  it('and the other tabs of tables only have none yet (Hebrew and Numerology gained theirs in wave 2, KP in wave 3: approved flips, mm-diagrams-status 4.4)', () => {
-    for (const tab of ['human-design', 'gematria'] as const)
-      expect(hasPicture(tab), tab).toBe(false);
+  it('and the other tabs of tables only have none yet (Hebrew and Numerology gained theirs in wave 2, KP in wave 3, Human Design in wave 4: approved flips, mm-diagrams-status 4.4)', () => {
+    for (const tab of ['gematria'] as const) expect(hasPicture(tab), tab).toBe(false);
     expect(hasPicture('kp')).toBe(true);
+    expect(hasPicture('human-design')).toBe(true);
   });
 });
 

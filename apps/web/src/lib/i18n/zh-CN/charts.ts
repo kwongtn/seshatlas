@@ -1058,6 +1058,12 @@ export default {
   'charts.hd.none': '无',
   'charts.hd.node': '月交点',
   'charts.hd.ephemeris': '星历',
+  // 中心与通道图（MM.D 第四批）：两张对照表的表头和保存对话框里的一行。只有编号和数字，没有任何一句话说明中心、通道或门是什么（P2）。
+  'charts.hd.pic.centres': '中心',
+  'charts.hd.pic.channels': '通道',
+  'charts.hd.pic.status': '状态',
+  'charts.hd.pic.leaves':
+    '九个中心和 36 条通道（每条通道两端的门号），以及这张盘列为已定义的中心和通道，由出生日期和时间算出。不含地名。',
 
   // 吠陀占星（MM.5a，SPEC §12.13）：只有名称和数字。Rashi、Nakshatra、状态、Tithi、Yoga、Karana、Hora 的主星、一日的各段和 Choghadiya 的名称都取自盘的内容（资料包自己的拼写），这里没有任何一句话说它们意味着什么（P2）。
   'charts.vd.grahas': '九曜（Grahas）',
@@ -1345,6 +1351,9 @@ export default {
   'charts.mm.pic.layout.birth': '出生日',
   'charts.mm.pic.layout.cycles': '卓尔金历、哈布历与历轮',
   'charts.kp.pic.off': 'KP 在设置中处于关闭状态。',
+
+  // MM.D 第四批的图：人类图的中心与通道。详细程度和显示方式的切换沿用 `charts.pic.*`。
+  'charts.export.kind.human-design-centres': '人类图·中心与通道',
 
   // 数字命理（MM.3c，SPEC §12.15）和希伯来字母数值（SPEC §12.16）：只有数字和传统里的名称。数字的名称按传统的叫法原样列出，这里没有任何一句话说明某个数字、巅峰数、挑战数、业力债数或业力课题意味着什么，也没有任何结论或预测（P2）。流派和计算方式的名称取自数据（资料包自带的名称），下面是内置名称，用于资料包没有该语言名称的情形。
   'charts.num.dateNumbers': '出生日期数字',

@@ -46,6 +46,7 @@ export default {
   'help.chart.group.kp': 'KP（Krishnamurti Paddhati）',
   'help.chart.group.element': '元素',
   'help.chart.group.modality': '模式',
+  'help.chart.group.human-design': '人类图',
 
   'help.app.bundle.term': '导出内容',
   'help.app.bundle.short': '从一次占卜整理出来的文字，方便你自己粘贴给 AI 助手。',

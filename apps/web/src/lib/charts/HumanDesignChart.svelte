@@ -3,20 +3,53 @@
   // the design moment (each as one cell `gate.line.colour.tone.base`, one activation to a table cell), then what follows from them
   // (the defined centres and channels, the type, the authority, the profile, the areas, the angle and its four gates). Nothing here
   // names a gate, a channel, a centre, a type or an authority, and nothing says what an id or a number means (P2): the tab is
-  // a record of the calculation. No glossary, no (i) button, no picture and no print view; copy as text stays.
+  // a record of the calculation. The tab stays a table until the person chooses "Picture and table" (remembered per viewer on this
+  // device): the picture of the centres and channels (MM.D, wave 4) then stands above the tables, with two tables of its own as its
+  // twin. Copy as text stays.
   import type { HumanDesignPayload } from '@seshatlas/core';
+  import Segmented from '../components/Segmented.svelte';
   import type { MessageKey } from '../i18n/index.svelte.js';
+  import { CYCLE_DENSITIES, type CycleDensity } from './cycles-figure.js';
+  import { readStored, writeStored } from './figure.js';
+  import HumanDesignCentres from './HumanDesignCentres.svelte';
   import { chartT } from './language.js';
+  import { pictureState } from './picture-state.svelte.js';
 
   let {
     payload,
     schoolLabel,
+    print = false,
   }: {
     payload: HumanDesignPayload;
     schoolLabel?: ((pack: string | null, school: string | null) => string) | undefined;
+    /** The print view: the picture is always drawn above the tables and the choices are not offered. */
+    print?: boolean;
   } = $props();
   const t = chartT();
   const uid = $props.id();
+
+  // ---- the picture (MM.D): the tab stays a table until the person chooses "Picture and table"; the choices are remembered per viewer ----
+  const VIEW_KEY = 'seshatlas.charts.human-design.view';
+  const DENSITY_KEY = 'seshatlas.charts.human-design.density';
+  type View = 'table' | 'picture';
+  const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.find((a) => a === readStored(key)) ?? fallback;
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let view = $state<View>(
+    print ? 'picture' : stored<View>(VIEW_KEY, ['table', 'picture'], 'table'),
+  );
+  // svelte-ignore state_referenced_locally (print is fixed for the life of the chart)
+  let density = $state<CycleDensity>(
+    print ? 'labelled' : stored<CycleDensity>(DENSITY_KEY, CYCLE_DENSITIES, 'labelled'),
+  );
+  // What this picture shows now, for "Save as a picture" (its one option is the detail).
+  const picture = pictureState();
+  $effect(() => {
+    if (picture && !print) picture.humanDesign = { density };
+  });
+  $effect(() => () => {
+    if (picture) picture.humanDesign = null;
+  });
 
   // A body the catalog has no name for (an id this version does not know) shows as its id.
   const bodyName = (id: string) => {
@@ -78,6 +111,28 @@
 {/snippet}
 
 <div class="hd">
+  {#if !print}
+    <div class="view">
+      <Segmented
+        size="sm"
+        label={t('charts.pic.view')}
+        options={[
+          { value: 'table', label: t('charts.pic.viewTable') },
+          { value: 'picture', label: t('charts.pic.viewPicture') },
+        ]}
+        bind:value={view}
+        onchange={(v) => writeStored(VIEW_KEY, v)}
+      />
+    </div>
+  {/if}
+  {#if view === 'picture'}
+    <HumanDesignCentres
+      {payload}
+      bind:density
+      {print}
+      ondensity={(v) => writeStored(DENSITY_KEY, v)}
+    />
+  {/if}
   <section aria-labelledby="hd-{uid}-moment" data-section="moment">
     <h4 id="hd-{uid}-moment">{t('charts.hd.moment')}</h4>
     <table class="calc">
@@ -142,6 +197,11 @@
   }
   .cell {
     font-variant-numeric: tabular-nums;
+  }
+  .view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
   }
   .note {
     margin: var(--sp-1) 0 0;

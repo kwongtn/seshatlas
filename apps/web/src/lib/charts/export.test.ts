@@ -210,7 +210,7 @@ describe('what each tab can make, and the options a picture publishes', () => {
       bazi: ['bazi-pillars', 'bazi-sky'],
       mesoamerican: ['mesoamerican-birth', 'mesoamerican-cycles'], // the birth-day picture (MM.D), the cycles (wave 3)
       hebrew: ['hebrew-year'], // the months of the year and the Omer count (MM.D, wave 2)
-      'human-design': [], // tables only
+      'human-design': ['human-design-centres'], // the centres and channels (MM.D, wave 4; approved flip: it was [], tables only)
       // the square layouts (MM.5f), the dasha bars and the nakshatra ring (MM.D, wave 2), the Ashtakavarga points (wave 3)
       vedic: ['vedic-north', 'vedic-south', 'vedic-dasha', 'vedic-nakshatra', 'vedic-ashtakavarga'],
       'feng-shui': ['fengshui-mansions', 'fengshui-plate', 'fengshui-facing'], // the compass, the plate (MM.D), the ring of the 24 mountains (wave 3)
@@ -326,7 +326,9 @@ describe('the six old kinds on the web: label keys, print words and print addres
     // Tabs that had no picture when the registry was made and get none in Wave 1; a slice that gives one a picture changes its
     // line, as the `EXPORT_KINDS` object above (approved flips, mm-diagrams-status 4.4). Mesoamerican, Feng Shui (Wave 1), Hebrew and
     // Numerology (Wave 2) are left out: they have pictures.
-    for (const none of ['human-design', 'gematria'] as const) expect(word(none), none).toBeNull();
+    for (const none of ['gematria'] as const) expect(word(none), none).toBeNull();
+    // Human Design gained its picture in wave 4 (approved flip: it was null): its print word is its own name.
+    expect(word('human-design')).toBe('human-design');
     // KP gained its first picture in wave 3 (approved flip): its print word is its own name.
     expect(word('kp')).toBe('kp');
     // Hebrew and Numerology gained pictures in wave 2 (approved flips): their print words are their own names.
@@ -367,12 +369,14 @@ describe('the five kinds of MM.D wave 3 on the web: label keys, print words and 
       'fengshui-facing': 'charts.export.kind.fengshui-facing',
       'mesoamerican-cycles': 'charts.export.kind.mesoamerican-cycles',
     });
+    // The Human Design kind of wave 4 comes after them (approved flip: the list gained it by addition).
     expect(Object.keys(KIND_LABEL).slice(13)).toEqual([
       'vedic-ashtakavarga',
       'western-counts',
       'kp-sublords',
       'fengshui-facing',
       'mesoamerican-cycles',
+      'human-design-centres',
     ]);
   });
 

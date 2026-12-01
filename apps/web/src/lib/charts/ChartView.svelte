@@ -131,7 +131,7 @@
     <!-- The Hebrew date reads the time of day only for the sunset rule and a dated name: it says an approximate time itself. -->
     <HebrewChart payload={he} {schoolLabel} approximate={st.approximate_time} {print} />
   {:else if hd}
-    <HumanDesignChart payload={hd} {schoolLabel} />
+    <HumanDesignChart payload={hd} {schoolLabel} {print} />
   {:else if vd}
     <!-- The approximate time is said above for every chart that reads a time of day. -->
     <VedicChart payload={vd} {schoolLabel} {birthHref} {print} {...vedicLayout ? { layout: vedicLayout } : {}} {...table ? { table } : {}} {...division ? { division } : {}} />

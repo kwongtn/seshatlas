@@ -1,7 +1,8 @@
 // The Human Design tab of the Charts section (MM.6, SPEC 12.12): it exists only while the server sent a state for it, shows the
 // tables of ids and numbers of the Brussels 1992 payload (computed, not a published value) one activation to a cell, the lists, the
-// pack line and the footer, names nothing of the tradition, says the exact fix for each blocked state, and has no picture, no print
-// view, no glossary and no (i) button (copy as text stays). (`EntityCharts.svelte.test.ts` covers the rest of the section.)
+// pack line and the footer, names nothing of the tradition, says the exact fix for each blocked state, and has no glossary and no (i)
+// button on its tables (copy as text stays). Its picture of the centres and channels (MM.D wave 4) is in `HumanDesignCentres.svelte.test.ts`.
+// (`EntityCharts.svelte.test.ts` covers the rest of the section.)
 
 import type { ChartState } from '@seshatlas/core';
 import { render, screen, within } from '@testing-library/svelte';
@@ -173,11 +174,14 @@ describe('the Human Design tab', () => {
     expect(panel()).not.toHaveTextContent(/The birth time is approximate/);
   });
 
-  it('has no print link, no picture button, no glossary and no (i) button, and still offers to copy the chart as text', async () => {
+  it('has a print link and a picture button (MM.D wave 4), draws no picture until it is chosen, has no glossary and no (i) button, and still offers to copy the chart as text', async () => {
     await mount([ok('human-design')]);
     await screen.findByRole('region', { name: 'Design moment' });
-    expect(screen.queryByRole('link', { name: 'Print view' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Save as a picture' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Print view' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('kind=human-design'),
+    );
+    expect(screen.getByRole('button', { name: 'Save as a picture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy as Markdown' })).toBeInTheDocument();
     expect(panel().querySelector('.hd svg, .hd img, .hd canvas')).toBeNull();
     expect(within(panel()).queryByRole('button', { name: /^(i|info|about|what)/i })).toBeNull();
@@ -334,11 +338,11 @@ describe('a Human Design chart that cannot be shown says the exact fix', () => {
   });
 });
 
-describe('a chart with no picture', () => {
-  it('has no print address and no picture, so the card and the print view never choose it', () => {
-    expect(hasPicture('human-design')).toBe(false);
-    expect(kindOf('human-design')).toBeNull();
-    expect(printHref('some-id', 'human-design', ASOF)).toBeNull();
+describe('the picture of the tab', () => {
+  it('has a print address and a picture (wave 4), but the card and the print view never choose it', () => {
+    expect(hasPicture('human-design')).toBe(true);
+    expect(kindOf('human-design')).toBe('human-design');
+    expect(printHref('some-id', 'human-design', ASOF)).toMatch(/\/print\?kind=human-design&as_of=/);
     // Even remembered, and even alone, it is not the card's chart.
     expect(preferredChart([ok('human-design'), ok('bazi')], 'human-design')).toBe('bazi');
     expect(preferredChart([ok('human-design')], 'human-design')).toBeNull();

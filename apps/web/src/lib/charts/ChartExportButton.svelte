@@ -11,6 +11,7 @@
     EntityConsentState,
     EntityView,
   } from '@seshatlas/core';
+  import { humanDesignCentresWords } from '@seshatlas/core/chartviz';
   import { tick, untrack } from 'svelte';
   import { resolve } from '$app/paths';
   import { type FileAnswer, isBusy, postChartFile } from '../api/binary.js';
@@ -116,8 +117,11 @@
     language,
     options: pack ? packOptions(pack) : exportOptions(kind, picture),
   });
+  // Every picture of the tab is greyed out (a Human Design chart of another chart-data pack than the standard one): nothing is asked of the
+  // server, whose one generic refusal would not be true of this case. The sentence under the choice says why.
+  const nothingToSave = $derived(!pack && kinds.length > 0 && kinds.every(blocked));
   // The preview is asked for again only when this really changes.
-  const requestKey = $derived(open ? JSON.stringify([body, nonce]) : '');
+  const requestKey = $derived(open && !nothingToSave ? JSON.stringify([body, nonce]) : '');
 
   let previewUrl = $state<string | null>(null);
   let status = $state<'idle' | 'loading' | 'ready' | 'failed'>('idle');
@@ -400,12 +404,12 @@
       <div class="top">
         <div class="controls">
           <fieldset disabled={downloading}>
-            {#if kinds.length > 1}
+            {#if kinds.length > 1 || kinds.some(blocked)}
               <div class="group">
                 <p class="legend" id="{uid}-pick">{t('charts.export.pick')}</p>
                 <div class="row" role="radiogroup" aria-labelledby="{uid}-pick">
                   {#each kinds as k (k)}
-                    <label class="chip" class:off={blocked(k)}><input type="radio" name="{uid}-pick" value={k} checked={kind === k} disabled={blocked(k)} aria-describedby={blocked(k) ? `${uid}-why-${k}` : undefined} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
+                    <label class="chip" class:off={blocked(k)}><input type="radio" name="{uid}-pick" value={k} checked={kind === k && !blocked(k)} disabled={blocked(k)} aria-describedby={blocked(k) ? `${uid}-why-${k}` : undefined} onchange={() => (pick = k)} /><span>{t(KIND_LABEL[k])}</span></label>
                   {/each}
                 </div>
                 {#each kinds.filter(blocked) as b (b)}
@@ -415,6 +419,8 @@
                       <span class="fixes">
                         {#each northFixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}
                       </span>
+                    {:else if b === 'human-design-centres'}
+                      {humanDesignCentresWords(language).standardOnly}
                     {:else}
                       {t(b === 'fengshui-mansions' ? 'charts.fs.pic.noKua' : 'charts.fs.pic.noPlate')}
                     {/if}
@@ -544,6 +550,7 @@
         </section>
       </div>
 
+      {#if !nothingToSave}
       <section class="leaves" aria-labelledby="{uid}-lv">
         <h3 id="{uid}-lv">{t('charts.export.leaves')}</h3>
         {#if planetsOnly}<p class="note">{t('charts.export.planetsOnly')}</p>{/if}
@@ -564,6 +571,7 @@
           {#if kind === 'kp-sublords'}<li>{t('charts.pic.leaves.kp')}</li>{/if}
           {#if kind === 'fengshui-facing'}<li>{t('charts.pic.leaves.facing')}</li>{/if}
           {#if kind === 'mesoamerican-cycles'}<li>{t('charts.pic.leaves.cycles')}</li>{/if}
+          {#if kind === 'human-design-centres'}<li>{t('charts.hd.pic.leaves')}</li>{/if}
           {#if pack}
             <li>{t('charts.dp.leaves')}</li>
             <li data-credit-line>{t('charts.dp.leaves.credit')} <span class="credit">{pack.creditLine}</span></li>
@@ -575,6 +583,7 @@
           <li>{t('charts.export.leaves.clean', { header, format })}</li>
         </ul>
       </section>
+      {/if}
 
       {#if failure}
         <div class="problem wide" role="alert">

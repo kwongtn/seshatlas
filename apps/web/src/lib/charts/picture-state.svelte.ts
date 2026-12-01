@@ -44,6 +44,8 @@ export interface PictureState {
   westernCounts?: { density: 'glyphs' | 'labelled' | 'full' } | null | undefined;
   /** The KP tab's sub lord picture (wave 3): its detail, the only option of that file. */
   kp?: { density: 'glyphs' | 'labelled' | 'full' } | null | undefined;
+  /** The Human Design tab's centres and channels picture (wave 4): its detail, the only option of that file. */
+  humanDesign?: { density: 'glyphs' | 'labelled' | 'full' } | null | undefined;
   /** The Numerology and Hebrew tabs' pictures (MM.D, wave 2): the detail, the only option of each file. */
   numerology: { density: 'glyphs' | 'labelled' | 'full' } | null;
   hebrew: { density: 'glyphs' | 'labelled' | 'full' } | null;
@@ -71,6 +73,7 @@ export function providePictureState(): PictureState {
     mesoamerican: null,
     westernCounts: null,
     kp: null,
+    humanDesign: null,
     numerology: null,
     hebrew: null,
     fengshui: null,
@@ -129,6 +132,8 @@ export function exportOptions(
   if (kind === 'western-counts' && state.westernCounts)
     return { density: state.westernCounts.density };
   if (kind === 'kp-sublords' && state.kp) return { density: state.kp.density };
+  if (kind === 'human-design-centres' && state.humanDesign)
+    return { density: state.humanDesign.density };
   if ((kind === 'fengshui-mansions' || kind === 'fengshui-facing') && state.fengshui)
     return { density: state.fengshui.density, orientation: state.fengshui.orientation };
   if (kind === 'fengshui-plate' && state.fengshui)

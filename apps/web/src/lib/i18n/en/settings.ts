@@ -147,6 +147,7 @@ export default {
   'settings.packs.guides.scope.numerology': 'Numerology',
   'settings.packs.guides.scope.hebrew': 'Hebrew calendar',
   'settings.packs.guides.scope.kp': 'KP (Krishnamurti Paddhati)',
+  'settings.packs.guides.scope.human-design': 'Human Design',
   'settings.packs.source.builtin': 'Built in',
   'settings.packs.source.import': 'Imported',
   'settings.packs.source.user': 'Yours',

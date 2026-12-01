@@ -17,6 +17,7 @@ import {
   buildFengShuiMansionsScene,
   buildFengShuiPlateScene,
   buildHebrewYearInputScene,
+  buildHumanDesignCentresInputScene,
   buildKpSublordsInputScene,
   buildMesoamericanBirthScene,
   buildMesoamericanCyclesInputScene,
@@ -40,7 +41,9 @@ import {
   fengShuiWords,
   type HebrewYearInput,
   type HebrewYearStrings,
+  type HumanDesignCentresInput,
   hebrewYearWords,
+  humanDesignCentresWords,
   type KpSublordsInput,
   kpSublordsWords,
   type MesoamericanCyclesInput,
@@ -613,6 +616,31 @@ export function mesoamericanCyclesScene(
     return buildMesoamericanCyclesInputScene(input, {
       language: lang,
       strings: mesoamericanCyclesWords(lang),
+      density,
+      ...(style ? { style } : {}),
+    });
+  } catch {
+    return null;
+  }
+}
+
+// ---- Wave 4 (MM.D): the Human Design centres ----
+
+/**
+ * The nine centres, the 36 channels and the gate numbers of a Human Design payload (`humanDesignCentresOf`). Only the drawn state is a scene
+ * here: the typed state `pack_not_standard` is answered with core's one sentence as a note by the figure, never as a frame of the picture.
+ */
+export function humanDesignCentresScene(
+  input: HumanDesignCentresInput | null,
+  lang: ChartLang,
+  density: Density,
+  style?: ChartStyle,
+): Scene | null {
+  if (input?.status !== 'ok') return null;
+  try {
+    return buildHumanDesignCentresInputScene(input, {
+      language: lang,
+      strings: humanDesignCentresWords(lang),
       density,
       ...(style ? { style } : {}),
     });

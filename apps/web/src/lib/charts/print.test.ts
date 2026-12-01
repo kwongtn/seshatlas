@@ -25,7 +25,10 @@ describe('the print address', () => {
     );
     // KP gained its first picture in MM.D wave 3, so it has a print view now (approved flip: it was null); the Vedic layout word is not its own.
     expect(printHref('abc', 'kp', undefined, 'south')).toMatch(/\/print\?kind=kp$/);
-    expect(printHref('abc', 'human-design', undefined, 'south')).toBeNull();
+    // Human Design gained its picture in MM.D wave 4 (approved flip: it was null); the Vedic layout word is not its own.
+    expect(printHref('abc', 'human-design', undefined, 'south')).toMatch(
+      /\/print\?kind=human-design$/,
+    );
   });
 
   it('reads the layout word from a closed list: any other word is North and is never kept', () => {

@@ -1128,6 +1128,13 @@ export default {
   'charts.hd.none': 'none',
   'charts.hd.node': 'Node',
   'charts.hd.ephemeris': 'Ephemeris',
+  // The picture of the centres and channels (MM.D wave 4): the heads of its two table twins and the line of the Save dialog. Ids and
+  // numbers only; nothing here says what a centre, a channel or a gate is (P2).
+  'charts.hd.pic.centres': 'Centres',
+  'charts.hd.pic.channels': 'Channels',
+  'charts.hd.pic.status': 'Status',
+  'charts.hd.pic.leaves':
+    'The nine centres and the 36 channels with the number of the gate at each end, and which of them the chart lists as defined, worked out from the birth date and time. No place name.',
 
   // Vedic (MM.5a, SPEC §12.13): names and numbers only. The names of a rashi, nakshatra, dignity, tithi, yoga, karana, hora lord, part of the
   // day and choghadiya slot come from the payload (the pack's own spellings) and no sentence here says what any of them means (P2).
@@ -1435,6 +1442,9 @@ export default {
   'charts.mm.pic.layout.birth': 'Birth day',
   'charts.mm.pic.layout.cycles': "Tzolk'in, Haab and Calendar Round",
   'charts.kp.pic.off': 'KP is switched off in Settings.',
+
+  // The picture of MM.D wave 4: the Human Design centres and channels. Its detail choice and view switch are the shared `charts.pic.*` words.
+  'charts.export.kind.human-design-centres': 'Human Design, centres and channels',
 
   // Numerology (MM.3c, SPEC §12.15) and gematria (SPEC §12.16): numbers and the tradition's names only. The names of the numbers are the
   // plain names the tradition uses, shown as names: no sentence here says what a number, a pinnacle, a challenge, a karmic debt or a

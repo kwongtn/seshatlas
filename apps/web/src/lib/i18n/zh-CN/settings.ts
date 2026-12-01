@@ -139,6 +139,7 @@ export default {
   'settings.packs.guides.scope.numerology': '数字命理',
   'settings.packs.guides.scope.hebrew': '希伯来历',
   'settings.packs.guides.scope.kp': 'KP（Krishnamurti Paddhati）',
+  'settings.packs.guides.scope.human-design': '人类图',
   'settings.packs.source.builtin': '内置',
   'settings.packs.source.import': '已导入',
   'settings.packs.source.user': '你的',

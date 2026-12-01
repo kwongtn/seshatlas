@@ -39,9 +39,10 @@
   import { hasPicture } from './export.js';
   import { figuresMissing } from './feng-shui-figure.js';
   import { chartFixes, chartReasonText } from './fixes.js';
+  import { hdMissing } from './human-design-figure.js';
   import { provideChartLang, resolveChartLang } from './language.js';
   import { chooseChart, lastChart, syncLastChart } from './last-chart.svelte.js';
-  import { fengShuiPayload, vedicPayload, westernPayload } from './payload.js';
+  import { fengShuiPayload, humanDesignPayload, vedicPayload, westernPayload } from './payload.js';
   import { providePictureState } from './picture-state.svelte.js';
   import { printHref } from './print.js';
   import TimingPanel from './TimingPanel.svelte';
@@ -314,7 +315,7 @@
           {/if}
           {#if printTo}<p><a href={printTo}>{t('charts.print.link')}</a></p>{/if}
           {#if hasPicture(id)}
-            <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} lagnaOk={id === 'vedic' && vedicPayload(chart.payload)?.lagna.status === 'ok'} missing={id === 'feng-shui' ? figuresMissing(fengShuiPayload(chart.payload)) : []} onsaved={onrecorded} /></div>
+            <div class="save"><ChartExportButton {entity} {consent} provider={id} asOf={charts.data?.as_of ?? ''} language={lang} housesOk={st?.houses?.status === 'ok'} lagnaOk={id === 'vedic' && vedicPayload(chart.payload)?.lagna.status === 'ok'} missing={id === 'feng-shui' ? figuresMissing(fengShuiPayload(chart.payload)) : id === 'human-design' ? hdMissing(humanDesignPayload(chart.payload)) : []} onsaved={onrecorded} /></div>
           {/if}
 
           {#if gate === 'ok'}

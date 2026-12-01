@@ -115,7 +115,7 @@
     bazi: 'bazi',
     mesoamerican: 'cycles',
     hebrew: 'cycles',
-    'human-design': null,
+    'human-design': 'cycles',
     vedic: 'vedic',
     'feng-shui': 'cycles',
     numerology: 'cycles',
