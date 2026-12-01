@@ -297,10 +297,16 @@ test('switched on in Settings > Charts: the node and school selects come with th
     'Chart-data pack: human-design-default@1.0.0; School: Common; Node: True node; Ephemeris: swisseph',
   );
   await expect(he).toContainText(FOOTER('human-design'));
-  // Tables only: no picture, no print view, no "Save as a picture", no glossary buttons.
+  // Tables only while the tab is a Table: no picture and no glossary buttons. FLIPPED BY DESIGN (MM.D wave 4, ADR-0136, the owner's answer of
+  // 2026-12-01): the tab had no Print view link and no "Save as a picture" button before; it has both now (one each, 0 to 1). The picture itself
+  // (the view switch "Picture and table") is tested in mm-wave4-human-design.spec.ts.
   await expect(he.locator('figure, svg.scene, [data-mark]')).toHaveCount(0);
-  await expect(he.getByRole('link', { name: 'Print view' })).toHaveCount(0);
-  await expect(he.getByRole('button', { name: 'Save as a picture' })).toHaveCount(0);
+  await expect(he.getByRole('link', { name: 'Print view' })).toHaveCount(1);
+  await expect(he.getByRole('link', { name: 'Print view' })).toHaveAttribute(
+    'href',
+    /\/chart\/print\?kind=human-design&as_of=\d{4}-\d\d-\d\d$/,
+  );
+  await expect(he.getByRole('button', { name: 'Save as a picture' })).toHaveCount(1);
   await expect(he.getByRole('note').filter({ hasText: 'Not shown yet' })).toHaveCount(0);
 
   // The API says the same (a failing page must not hide a server fault), and the stored snapshot is there for the entry.

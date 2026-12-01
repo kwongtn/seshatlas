@@ -15,7 +15,10 @@ import { inkShares, textBoxes, viewSize } from '../apps/server/src/test/png-ink.
 const args = process.argv.slice(2);
 const IMAGE = args[args.indexOf('--image') + 1] ?? 'seshatlas:latest';
 const PORT = Number(args[args.indexOf('--port') + 1]) || 18787;
-const NAME = `seshatlas-png-smoke-${PORT}`;
+// `--name <container>` is optional (the default is the old name), so that a run can be kept apart from another container on the machine.
+const NAME = args.includes('--name')
+  ? args[args.indexOf('--name') + 1]
+  : `seshatlas-png-smoke-${PORT}`;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SETUP_CODE = 'smoke-setup-code-0001';
 const PASSPHRASE = 'a long throwaway passphrase for the smoke test';
@@ -159,6 +162,7 @@ try {
     feng_shui: { enabled: true },
     numerology: { enabled: true },
     hebrew: { enabled: true },
+    human_design: { enabled: true },
   });
   const person = await call('POST', '/api/entities', {
     type: 'person',
@@ -203,6 +207,8 @@ try {
   // MM.D wave 3: the counts grid reads the signs of the bodies; the Ashtakavarga (counted from the Ascendant) and the KP cusps need the
   // birth place, which the person has.
   const WAVE3 = ['western-counts', 'kp-sublords'];
+  // MM.D wave 4: the Human Design centres and channels reads the birth date and time of the person, and no place.
+  const WAVE4 = ['human-design-centres'];
 
   // 3. PNGs, and the check: ink where the words are.
   let failed = 0;
@@ -235,6 +241,9 @@ try {
     ['fengshui-facing', 'zh-TW', 2400],
     ['mesoamerican-cycles', 'zh-TW', 2400],
     ['mesoamerican-cycles', 'en', 1200],
+    // MM.D wave 4: the Human Design centres and channels (en, then zh-TW, the converted words), at the full detail.
+    ['human-design-centres', 'en', 2400],
+    ['human-design-centres', 'zh-TW', 1200],
   ]) {
     const body = {
       chart,
@@ -246,7 +255,8 @@ try {
       ...(chart.startsWith('vedic') ||
       CYCLES.includes(chart) ||
       WAVE2.includes(chart) ||
-      WAVE3.includes(chart)
+      WAVE3.includes(chart) ||
+      WAVE4.includes(chart)
         ? { options: { density: 'full' } }
         : {}),
     };

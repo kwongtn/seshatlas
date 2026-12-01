@@ -17,7 +17,10 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const IMAGE = args[args.indexOf('--image') + 1] ?? 'seshatlas:latest';
 const PORT = Number(args[args.indexOf('--port') + 1]) || 18795;
-const NAME = `seshatlas-human-design-smoke-${PORT}`;
+// `--name <container>` is optional (the default is the old name), so that a run can be kept apart from another container on the machine.
+const NAME = args.includes('--name')
+  ? args[args.indexOf('--name') + 1]
+  : `seshatlas-human-design-smoke-${PORT}`;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SETUP_CODE = 'smoke-setup-code-0009';
 const PASSPHRASE = 'a long throwaway passphrase for the smoke test';

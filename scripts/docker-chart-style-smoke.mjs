@@ -12,7 +12,10 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const IMAGE = args[args.indexOf('--image') + 1] ?? 'seshatlas:latest';
 const PORT = Number(args[args.indexOf('--port') + 1]) || 18788;
-const NAME = `seshatlas-style-smoke-${PORT}`;
+// `--name <container>` is optional (the default is the old name), so that a run can be kept apart from another container on the machine.
+const NAME = args.includes('--name')
+  ? args[args.indexOf('--name') + 1]
+  : `seshatlas-style-smoke-${PORT}`;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SETUP_CODE = 'smoke-setup-code-0002';
 const PASSPHRASE = 'a long throwaway passphrase for the smoke test';
@@ -359,11 +362,13 @@ try {
   }
   // 6. The numerology pinnacles and the Hebrew year (MM.D wave 2) take the style of the `cycles` family too: a file of each in the print
   // style, and its record (the person's own birth date is all either reads).
+  // Wave 4 adds the Human Design centres and channels (the person's own birth date and time; no place): the same family, the same check.
   await call('PATCH', '/api/settings/charts', {
     numerology: { enabled: true },
     hebrew: { enabled: true },
+    human_design: { enabled: true },
   });
-  for (const chart of ['numerology-pinnacles', 'hebrew-year']) {
+  for (const chart of ['numerology-pinnacles', 'hebrew-year', 'human-design-centres']) {
     const cres = await call(
       'POST',
       `/api/entities/${person.id}/charts/export`,

@@ -2947,3 +2947,55 @@ Every new string of `apps/web/src/lib/i18n/zh-CN/charts.ts` for the five picture
 | `charts.mm.pic.layout.birth` | 出生日 | Birth day | The birth picture's name (中美洲历法出生日). |
 | `charts.mm.pic.layout.cycles` | 卓尔金历、哈布历与历轮 | Tzolk'in, Haab and Calendar Round | |
 | `charts.kp.pic.off` | KP 在设置中处于关闭状态。 | KP is switched off in Settings. | The sentence of a refusal when the KP system is off; the Feng Shui and Mesoamerican ones are 风水在设置中处于关闭状态 and 中美洲历法在设置中处于关闭状态. |
+
+## MM.D Wave 4 Human Design centres and channels: every Chinese string of the picture, its guide and the page, as a to-do for a native reader (slice MM.D wave 4, e2e and docs part, 2026-12-01)
+
+Three groups: the words of the picture (core, `packages/core/src/chartviz/human-design-centres-strings.ts`, the file's and the page's words), the web strings (`apps/web/src/lib/i18n/zh-CN/charts.ts`, `help.ts`, `settings.ts`, changed since `4be03d2`), and the built-in guide `human-design-glossary` (`packages/packs/guides/human-design-glossary/`, `review: draft`, drafted by an AI assistant from the repository's files and from the picture's own Chinese, not from Chinese literature). zh-TW is the converted zh-CN (`corepack pnpm i18n:zh-tw` for the catalogs, the display converter for core and the guide). Ids and numbers only (P2): nothing says what a centre, a channel or a gate is or means; no 会; no word of the tradition beyond the four structure words 中心, 通道, 门 and 已定义. For the reader to judge: whether **人类图** (the tab's label since MM.6), **中心**, **通道**, **门** and **已定义 / 未定义** read naturally, or whether the Chinese-speaking community has a fixed word that should replace one of them (the words were chosen to be plain, not to match a particular school); and whether 内环 (the second ring) is clear.
+
+### The words of the picture (core; the file and the page say these)
+
+| Key | zh-CN | en | Concern |
+|---|---|---|---|
+| `title` | 人类图：中心与通道 | Human Design centres and channels | The scene title and the header name of the kind (`kinds.human-design-centres`). |
+| `desc` | 人类图：九个中心排成一环，36 条通道是连接相应中心的线，每端标出门号。 | Human Design: nine centres on a ring and 36 channels as lines between the centres they join, each end marked with its gate number. | The description read by a screen reader and under the figure. 排成一环 for "on a ring"; 相应中心 for "the centres they join". |
+| `descGlyphs` | 人类图：九个中心排成一环，36 条通道是连接相应中心的线。 | Human Design: nine centres on a ring and 36 channels as lines between the centres they join. | The same without the gate numbers (the detail `glyphs`). |
+| `caption` | 中心与通道 | Centres and channels | Drawn at the top from the detail `labelled`. |
+| `centre` | 中心 | Centre | Head of the first twin table and the word in a mark's name (中心 3，已定义). |
+| `channel` | 通道 | Channel | Head of the second twin table and in a mark's name. |
+| `gate` | 门 | Gate | The word for the number at a channel's end. One character: a native reader may prefer 门号 or a longer word. |
+| `defined` | 已定义 | Defined | Told in the table twin, in a mark's name and beside a centre at the detail `full`. |
+| `notDefined` | 未定义 | Not defined | The other word of the same pair. |
+| `legendRing` | 内环：已定义的中心 | Second ring: a defined centre | One of the three rows of the key under the picture. 内环 for "second ring" (a ring inside the circle). |
+| `legendSolid` | 实线：已定义的通道 | Solid line: a defined channel | Key row. |
+| `legendDashed` | 虚线：未定义的通道 | Dashed line: a channel that is not defined | Key row. |
+| `definedCentres` | 已定义的中心 | Defined centres | Head of a list in the description (followed by ids and commas). |
+| `definedChannels` | 已定义的通道 | Defined channels | Head of the second list. |
+| `none` | 无 | none | The word for an empty list. |
+| `standardOnly` | 此图只按标准的表绘制，而这张盘用的是另一个数据包，所以不显示。 | This picture is drawn only for the standard tables, and this chart was calculated with another chart-data pack, so it is not drawn. | The calm sentence of a chart calculated with another chart-data pack; the page and the Save dialog show it. 数据包 is the app's word for a chart-data pack. |
+| `comma`, `stop`, `colon` | ，。： | , . : | The separators of the description (full-width in Chinese). |
+| `approxHumanDesign` | 出生时间是大约值：已定义的中心和通道可能不准。 | Birth time approximate: the defined centres and channels may be wrong. | The line under the title of a file made from an approximate time. 大约值 for "approximate"; 可能不准 is a plain statement that the result may be wrong, not a prediction. |
+
+### The web strings (changed since `4be03d2`)
+
+| Key | zh-CN | en | Concern |
+|---|---|---|---|
+| `charts.hd.pic.centres` | 中心 | Centres | Caption of the first table twin of the picture. |
+| `charts.hd.pic.channels` | 通道 | Channels | Caption of the second table twin. |
+| `charts.hd.pic.status` | 状态 | Status | Head of the second column of both twins (the word is 已定义 or 未定义). |
+| `charts.hd.pic.leaves` | 九个中心和 36 条通道（每条通道两端的门号），以及这张盘列为已定义的中心和通道，由出生日期和时间算出。不含地名。 | The nine centres and the 36 channels with the number of the gate at each end, and which of them the chart lists as defined, worked out from the birth date and time. No place name. | The line of the Save dialog "what this file shows". It says honestly that the birth date and time are the input and the place is not. |
+| `charts.export.kind.human-design-centres` | 人类图·中心与通道 | Human Design, centres and channels | The name of the picture in the Save dialog and in the record line; the pattern of the other kinds (吠陀·Dasha 周期). |
+| `help.chart.group.human-design` | 人类图 | Human Design | Heading of the symbol legend for the namespace `human-design`. |
+| `settings.packs.guides.scope.human-design` | 人类图 | Human Design | The name of the guide scope in Settings, Packs. |
+
+### The guide `human-design-glossary` (zh-CN; draft, structural text only)
+
+`guide.yaml`: name **Human Design 术语** (en: Human Design glossary), description **中心与通道图里四个词指什么、图怎样画它们：中心、通道、门和已定义。只讲每个标记怎样画、编号从哪里来，不对任何中心、通道、门或数字作解读。** (en: What the four words of the centres and channels picture are and how the picture draws them, namely the centre, the channel, the gate and defined. It says how each mark is drawn and where its number comes from, and offers no reading of a centre, a channel, a gate or a number.)
+
+| Term id | term | short (zh-CN) | body (zh-CN) | Concern |
+|---|---|---|---|---|
+| `human-design:centre` | 中心 | 图中环上九个圆圈之一，是一组门；64 个门里的每一个都只属于一个中心。 | 资料包用 1 到 9 给中心编号，并列出每个中心所含的门，编号写在圆圈里。这个环是本项目自己的排法：中心 1 在顶部，其余的按顺时针方向每隔 40 度排一个。 | Says it is the project's own layout, not the conventional arrangement. 圆圈 for the circle; 一组门 for "a group of gates". |
+| `human-design:channel` | 通道 | 连接两个中心的一条线，用线两端的两个门号表示，小的在前，中间加连字符。 | 资料包列出 36 条通道，每条是分属两个不同中心的一对门。图把每条通道画成从一个圆圈边缘到另一个圆圈边缘的直线，两端各标一个门号。 | 连字符 for the hyphen of `11-56`. |
+| `human-design:gate` | 门 | 轮上 64 个有编号的位置之一，编号写在通道的一端；轮把回归黄经的 360 度平分为 64 份，每份 5.625 度。 | 资料包把这 64 个编号按固定的次序，从黄经 302 度起排开。一个门若是几条通道的端点，就在每条通道的那一端各写一次编号。 | 回归黄经 for tropical longitude (the Human Design tab's own note on the wheel uses it); 轮 for the wheel of 64. |
+| `human-design:defined` | 已定义 | 列在这张盘自己的“已定义的中心”或“已定义的通道”里；图用中心里的内环和通道的实线表示，不用颜色。 | 一条通道的两个门在盘中都是激活的，它才列入已定义的通道；激活，是指盘中十三个天体之一在出生时或设计时刻落在这个门里。没有列入的中心只有一个圆，没有列入的通道画成虚线。 | 激活 for "active" (a gate with one of the 13 bodies in it); 设计时刻 for the design moment (the tab's 在设计时刻). It defines the word as the chart's own listing, not as a state of the person. |
+
+The `aliases` of the zh-CN entries are the English words and the two words 门号 and 未定义 (so a search for either finds the entry).
