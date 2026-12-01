@@ -2,7 +2,7 @@
 // and passes ONE gate at every egress: nothing leaves unless `chartsMayLeave` allows it (profile `none`, or `pseudonymize` with
 // `keep_birth_data` and no month coarsening; never `strip`). There is no place gate: the `keep_locations` column of the matrix
 // must change nothing, and nothing of the place is in any text. The sites: the bundle's `charts` section, the chart prompt
-// variables, the copy on the entity page, the file export (there is no picture of this chart) and MCP `get_entity_chart`.
+// variables, the copy on the entity page, the file export (its picture, since MM.D wave 4, is held in human-design-picture-gate.test.ts) and MCP `get_entity_chart`.
 // The redaction trap of status 8.5: the redactor reads two numbers with a space between them as a telephone number, so the
 // text puts each activation in its own table cell and separates lists by commas; every text that leaves under `pseudonymize`
 // with `keep_birth_data` must carry the cells and no `[phone]`. The chart is the Brussels test vector of status 7.4 and 7.6

@@ -608,6 +608,38 @@ const mesoamericanCyclesSpaces: readonly Space[] = each(
   },
 );
 
+/**
+ * The terms of the Human Design centres picture (MM.D wave 4), namespace `human-design` (the `human-design-glossary` guide): the structure
+ * words only. `centre` is one of the nine on the ring, `channel` a line joining two of them, `gate` the number written at a channel's end,
+ * `defined` the second ring of a centre or the solid line of a channel that the chart lists. No id names a centre, a channel or a gate, and
+ * none says what any of them means.
+ */
+export const HUMAN_DESIGN_CENTRES_TERMS = ['centre', 'channel', 'gate', 'defined'] as const;
+export type HumanDesignCentresTerm = (typeof HUMAN_DESIGN_CENTRES_TERMS)[number];
+
+const humanDesignCentresSpaces: readonly Space[] = each(
+  'human-design',
+  HUMAN_DESIGN_CENTRES_TERMS,
+  {
+    centre: [
+      'a centre: one of the nine circles on the ring, a group of gates',
+      '`hd.centre.<n>` (the centre group)',
+    ],
+    channel: [
+      'a channel: a line joining two centres, written as the two gate numbers at its ends',
+      '`hd.channel.<a-b>` (the channel group)',
+    ],
+    gate: [
+      'a gate: a numbered place on the wheel, the number written at one end of a channel',
+      '`hd.channel.<a-b>.gate.<g>` (the number)',
+    ],
+    defined: [
+      "defined: listed in the chart's own list of defined centres or channels, told by the second ring of a centre and the solid line of a channel",
+      '`hd.centre.<n>.ring` (the second ring), `hd.channel.<a-b>.line` (a solid line) and `hd.legend.ring`, `hd.legend.solid` (the key)',
+    ],
+  },
+);
+
 const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   western: [
     {
@@ -790,6 +822,7 @@ const SPACES: Readonly<Record<ChartTermKind, readonly Space[]>> = {
   'kp-sublords': kpSublordsSpaces,
   'fengshui-facing': fengShuiFacingSpaces,
   'mesoamerican-cycles': mesoamericanCyclesSpaces,
+  'human-design-centres': humanDesignCentresSpaces,
 };
 
 const fill = (what: string, name: string) => what.replace('{}', name);

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" role="img" aria-labelledby="s6d9ca6e5-title s6d9ca6e5-desc" font-family="Helvetica Neue,Helvetica,Arial,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Noto Sans SC,sans-serif">
+<title id="s6d9ca6e5-title">Human Design centres and channels</title>
+<desc id="s6d9ca6e5-desc">This picture is drawn only for the standard tables, and this chart was calculated with another chart-data pack, so it is not drawn.</desc>
+<g id="background">
+<rect x="0" y="0" width="720" height="120" fill="#f4ecdf" stroke="#f4ecdf" stroke-width="1"/>
+<rect x="20" y="20" width="680" height="80" fill="#fbf7f0" stroke="#ddd2c0" stroke-width="1"/>
+<text x="40" y="52" text-anchor="start" font-size="13" fill="#2a2420">This picture is drawn only for the standard tables, and this chart was</text>
+<text x="40" y="72" text-anchor="start" font-size="13" fill="#2a2420">calculated with another chart-data pack, so it is not drawn.</text>
+</g>
+</svg>

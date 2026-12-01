@@ -32,6 +32,7 @@ small (i) as the rest of the app, **when Beginner mode is on and a guide defines
 | `numerology` | `numerology` |
 | `hebrew` | `hebrew` |
 | `kp` | `kp` |
+| `human-design` | `human-design` |
 
 Do not list `planet` in a 八字 guide: the 八字 sky ring draws the Sun, the Moon and five planets and uses the same `planet:*` ids, so its (i) is answered by the Western guide. A namespace listed by guides of
 two scopes is a validator warning, and a built-in guide must have none.
@@ -608,3 +609,14 @@ A new id is added in `terms.ts`, here and in the guide, together; the test fails
 | `meso:calendar-round` | own | the Calendar Round: the two rings, the Haab outside and the Tzolk'in inside, with the date's two positions (the caption) | `meso.cycles.caption.c` (the caption) |
 | `meso:thirteen-day-group` | own | the thirteen-day group of the date: the dashed outline in the table and the word of its legend | `meso.cycles.legend.group` (the legend group) |
 | `meso:correlation` | own | the correlation constant the dates are counted with (drawn from the density full) | `meso.cycles.correlation` (the summary group) |
+
+## Human Design centres and channels (`human-design-centres`)
+
+4 term ids, all structure words (namespace `human-design`, to be served by the `human-design-glossary` guide, scope `human-design`). No id names a centre, a channel or a gate, and none says what any of them means (ADR-0125, mm-6 refused list). `defined` is told by a second ring inside a centre and a solid line for a channel, never by colour, tone, weight or fill.
+
+| Term id | Text | What it names | Scene node |
+| --- | --- | --- | --- |
+| `human-design:centre` | none | a centre: one of the nine circles on the ring, a group of gates | `hd.centre.<n>` (the centre group) |
+| `human-design:channel` | none | a channel: a line joining two centres, written as the two gate numbers at its ends | `hd.channel.<a-b>` (the channel group) |
+| `human-design:gate` | none | a gate: a numbered place on the wheel, the number written at one end of a channel | `hd.channel.<a-b>.gate.<g>` (the number) |
+| `human-design:defined` | none | defined: listed in the chart's own list of defined centres or channels, told by the second ring of a centre and the solid line of a channel | `hd.centre.<n>.ring` (the second ring), `hd.channel.<a-b>.line` (a solid line) and `hd.legend.ring`, `hd.legend.solid` (the key) |

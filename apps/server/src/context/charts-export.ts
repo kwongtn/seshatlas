@@ -23,6 +23,7 @@ import {
   type FengShuiPayload,
   getProvider,
   type HebrewPayload,
+  type HumanDesignPayload,
   type KpPayload,
   type MesoamericanPayload,
   type NumerologyPayload,
@@ -150,6 +151,7 @@ const SYSTEM_NAME = {
   numerology: 'Numerology chart',
   hebrew: 'Hebrew chart',
   kp: 'KP chart',
+  'human-design': 'Human Design chart',
 } as const;
 
 /** A refusal with a finding the dialog can act on. Nothing the client sent is echoed. */
@@ -493,6 +495,9 @@ function partsOf(entries: ChartEntry[], kind: ChartExportChart, diagram?: unknow
       ? { numerology: payload<NumerologyPayload>('numerology') }
       : {}),
     ...(kind === 'hebrew-year' ? { hebrew: payload<HebrewPayload>('hebrew') } : {}),
+    ...(kind === 'human-design-centres'
+      ? { humanDesign: payload<HumanDesignPayload>('human-design') }
+      : {}),
     ...(kind === 'mesoamerican-birth' || kind === 'mesoamerican-cycles'
       ? { mesoamerican: payload<MesoamericanPayload>('mesoamerican') }
       : {}),

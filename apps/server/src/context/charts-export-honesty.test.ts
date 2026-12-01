@@ -28,6 +28,7 @@ beforeAll(async () => {
     }),
   ); // the Vedic (MM.5f), Mesoamerican, Feng Shui (MM.D), in wave 2 numerology and Hebrew and in wave 3 KP pictures need their systems on
   await c.ok(c.patch('/api/settings/charts', { vedic: { ashtakavarga: true } })); // and the Ashtakavarga its block
+  await c.ok(c.patch('/api/settings/charts', { human_design: { enabled: true } })); // and in wave 4 the Human Design centres their system
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);

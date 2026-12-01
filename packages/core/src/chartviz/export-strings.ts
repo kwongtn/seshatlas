@@ -20,6 +20,13 @@ import {
   HEBREW_YEAR_STRINGS_ZH_CN,
   type HebrewYearStrings,
 } from './hebrew-year-strings.js';
+import {
+  HUMAN_DESIGN_CENTRES_HEADER_EN,
+  HUMAN_DESIGN_CENTRES_HEADER_ZH_CN,
+  HUMAN_DESIGN_CENTRES_STRINGS_EN,
+  HUMAN_DESIGN_CENTRES_STRINGS_ZH_CN,
+  type HumanDesignCentresStrings,
+} from './human-design-centres-strings.js';
 import type { BuiltinKind } from './kinds.js';
 import {
   KP_SUBLORDS_HEADER_EN,
@@ -130,6 +137,8 @@ export type ExportHeaderStrings = {
   approxKp: string;
   /** The Hebrew year picture: said only when the date turns at sunset (the payload's `options.day_begins` is `sunset`); under the midnight rule the time of birth changes nothing it draws. */
   approxHebrew: string;
+  /** The Human Design centres picture: the defined centres and channels come from the Moon and the design moment, which the birth time moves. Picked by kind. */
+  approxHumanDesign: string;
   /** The line under the header of the Mesoamerican picture that says which count its second panel uses (the label of the Dreamspell panel). */
   dreamspell: string;
   /** The Feng Shui options: which end of the compass is at the top, and which plate the plate picture shows. */
@@ -171,6 +180,8 @@ export type ExportStrings = {
   fengShuiFacing: FengShuiFacingStrings;
   /** The Mesoamerican cycles: the Tzolk'in table, the Haab ring and the Calendar Round (MM.D wave 3). */
   mesoamericanCycles: MesoamericanCyclesStrings;
+  /** The Human Design centres and channels on a ring (MM.D wave 4). */
+  humanDesignCentres: HumanDesignCentresStrings;
   header: ExportHeaderStrings;
 };
 
@@ -192,6 +203,7 @@ const HEADER_EN: ExportHeaderStrings = {
     ...KP_SUBLORDS_HEADER_EN.kinds,
     'fengshui-facing': FENG_SHUI_FACING_STRINGS_EN.title,
     'mesoamerican-cycles': MESOAMERICAN_CYCLES_STRINGS_EN.title,
+    ...HUMAN_DESIGN_CENTRES_HEADER_EN.kinds,
   },
   asOf: 'As of {date}',
   labelled: '{kind}: {label}',
@@ -228,6 +240,7 @@ const HEADER_EN: ExportHeaderStrings = {
   approxNakshatra: VEDIC_NAKSHATRA_HEADER_EN.approxNakshatra,
   approxHebrew: 'Birth time approximate: a date that turns at sunset may be wrong.',
   approxKp: KP_SUBLORDS_HEADER_EN.approxKp,
+  approxHumanDesign: HUMAN_DESIGN_CENTRES_HEADER_EN.approxHumanDesign,
   dreamspell: MESOAMERICAN_HEADER_EN.dreamspell,
   orientation: FENG_SHUI_HEADER_EN.orientation,
   orientations: FENG_SHUI_HEADER_EN.orientations,
@@ -255,6 +268,7 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
     ...KP_SUBLORDS_HEADER_ZH_CN.kinds,
     'fengshui-facing': FENG_SHUI_FACING_STRINGS_ZH_CN.title,
     'mesoamerican-cycles': MESOAMERICAN_CYCLES_STRINGS_ZH_CN.title,
+    ...HUMAN_DESIGN_CENTRES_HEADER_ZH_CN.kinds,
   },
   asOf: '推算日期 {date}',
   labelled: '{kind}：{label}',
@@ -291,6 +305,7 @@ const HEADER_ZH_CN: ExportHeaderStrings = {
   approxNakshatra: VEDIC_NAKSHATRA_HEADER_ZH_CN.approxNakshatra,
   approxHebrew: '出生时间是大约值：以日落起算的日期可能不准。',
   approxKp: KP_SUBLORDS_HEADER_ZH_CN.approxKp,
+  approxHumanDesign: HUMAN_DESIGN_CENTRES_HEADER_ZH_CN.approxHumanDesign,
   dreamspell: MESOAMERICAN_HEADER_ZH_CN.dreamspell,
   orientation: FENG_SHUI_HEADER_ZH_CN.orientation,
   orientations: FENG_SHUI_HEADER_ZH_CN.orientations,
@@ -477,6 +492,7 @@ const EN: ExportStrings = {
   kpSublords: KP_SUBLORDS_STRINGS_EN,
   fengShuiFacing: FENG_SHUI_FACING_STRINGS_EN,
   mesoamericanCycles: MESOAMERICAN_CYCLES_STRINGS_EN,
+  humanDesignCentres: HUMAN_DESIGN_CENTRES_STRINGS_EN,
   header: HEADER_EN,
 };
 const ZH_CN: ExportStrings = {
@@ -495,6 +511,7 @@ const ZH_CN: ExportStrings = {
   kpSublords: KP_SUBLORDS_STRINGS_ZH_CN,
   fengShuiFacing: FENG_SHUI_FACING_STRINGS_ZH_CN,
   mesoamericanCycles: MESOAMERICAN_CYCLES_STRINGS_ZH_CN,
+  humanDesignCentres: HUMAN_DESIGN_CENTRES_STRINGS_ZH_CN,
   header: HEADER_ZH_CN,
 };
 // shortcut: Traditional Chinese is the Simplified table put through the display converter (ADR-0044), not hand-set;

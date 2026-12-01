@@ -104,6 +104,8 @@ describe('the three registry rows', () => {
       // wave 3 (`kinds-wave3.test.ts`)
       'fengshui-facing',
       'mesoamerican-cycles',
+      // wave 4 (`kinds-wave4.test.ts`)
+      'human-design-centres',
     ]);
     expect(KIND_ROWS.filter((r) => r.family === 'vedic').map((r) => r.id)).toEqual([
       'vedic-north',

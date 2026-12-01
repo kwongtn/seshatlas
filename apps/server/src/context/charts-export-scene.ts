@@ -7,6 +7,7 @@ import type {
   ChartExportRequest,
   FengShuiPayload,
   HebrewPayload,
+  HumanDesignPayload,
   KpPayload,
   MesoamericanPayload,
   NumerologyPayload,
@@ -23,6 +24,7 @@ import {
   buildFengShuiMansionsScene,
   buildFengShuiPlateScene,
   buildHebrewYearScene,
+  buildHumanDesignCentresInputScene,
   buildKpSublordsInputScene,
   buildMesoamericanBirthScene,
   buildMesoamericanCyclesInputScene,
@@ -46,6 +48,7 @@ import {
   fengShuiPlateDrawn,
   fengShuiPlateOf,
   type HeaderLine,
+  humanDesignCentresOf,
   isPackKind,
   kpSublordsOf,
   mesoamericanBirthOf,
@@ -73,6 +76,7 @@ export interface ExportParts {
   fengShui?: FengShuiPayload | undefined;
   numerology?: NumerologyPayload | undefined;
   hebrew?: HebrewPayload | undefined;
+  humanDesign?: HumanDesignPayload | undefined;
   /** The payload of the provider a diagram pack draws (the pack reads it only through its own pointers). */
   diagram?: unknown;
 }
@@ -299,6 +303,18 @@ export function chartScene(
           })
         : null;
     }
+    case 'human-design-centres': {
+      // The centres and channels the payload lists, on a ring of our own: no place, no time. A chart of another pack than the standard one is a
+      // typed refusal here (CHART_NOT_COMPUTABLE), as a nakshatra payload without its names is, never a half picture or the builder's own note.
+      const ring = parts.humanDesign && humanDesignCentresOf(parts.humanDesign, language);
+      return ring?.status === 'ok'
+        ? buildHumanDesignCentresInputScene(ring, {
+            ...base,
+            language,
+            strings: S.humanDesignCentres,
+          })
+        : null;
+    }
   }
 }
 
@@ -371,27 +387,29 @@ function headerLines(
           ? H.approxKp
           : system === 'fengshui-facing'
             ? null // the facing is a typed fact of the property: the time of birth changes nothing in the ring
-            : system === 'hebrew-year'
-              ? // the Hebrew day turns at civil midnight unless the person chose sunset: only then does the time of birth change the date
-                parts.hebrew?.options?.day_begins === 'sunset'
-                ? H.approxHebrew
-                : null
-              : system === 'vedic' || system.startsWith('vedic-')
-                ? H.approxVedic
-                : system === 'feng-shui' || system.startsWith('fengshui')
-                  ? H.approxFengShui
-                  : // the civil date only (Mesoamerican), the date alone (the numerology pinnacles), or no birth time at all (the names of
-                    // numerology and gematria): nothing to caveat
-                    [
-                        'mesoamerican',
-                        'mesoamerican-birth',
-                        'mesoamerican-cycles',
-                        'numerology',
-                        'numerology-pinnacles',
-                        'gematria',
-                      ].includes(system)
-                    ? null
-                    : H.approx;
+            : system === 'human-design-centres'
+              ? H.approxHumanDesign
+              : system === 'hebrew-year'
+                ? // the Hebrew day turns at civil midnight unless the person chose sunset: only then does the time of birth change the date
+                  parts.hebrew?.options?.day_begins === 'sunset'
+                  ? H.approxHebrew
+                  : null
+                : system === 'vedic' || system.startsWith('vedic-')
+                  ? H.approxVedic
+                  : system === 'feng-shui' || system.startsWith('fengshui')
+                    ? H.approxFengShui
+                    : // the civil date only (Mesoamerican), the date alone (the numerology pinnacles), or no birth time at all (the names of
+                      // numerology and gematria): nothing to caveat
+                      [
+                          'mesoamerican',
+                          'mesoamerican-birth',
+                          'mesoamerican-cycles',
+                          'numerology',
+                          'numerology-pinnacles',
+                          'gematria',
+                        ].includes(system)
+                      ? null
+                      : H.approx;
   return [
     {
       text: input.label ? fill(H.labelled, { kind, label: input.label }) : kind,

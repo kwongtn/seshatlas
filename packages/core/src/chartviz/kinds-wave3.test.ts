@@ -509,7 +509,11 @@ describe('the Mesoamerican cycles kind', () => {
     });
 
   it('follows the four kinds before it, in the family cycles, on the Mesoamerican provider and tab, with the density only', () => {
-    expect(BUILTIN_KINDS.slice(BEFORE + NEW.length)).toEqual(['mesoamerican-cycles']);
+    // wave 4 follows (`kinds-wave4.test.ts`): the slice gains `human-design-centres` by addition
+    expect(BUILTIN_KINDS.slice(BEFORE + NEW.length)).toEqual([
+      'mesoamerican-cycles',
+      'human-design-centres',
+    ]);
     const r = kindRow('mesoamerican-cycles');
     expect([
       r.source,
@@ -578,7 +582,10 @@ describe('the Mesoamerican cycles kind', () => {
   });
 
   it('follows the other kinds in the term registry with the five `meso` ids the builder carries, none of them new', () => {
-    expect(CHART_TERM_KINDS.slice(BEFORE + NEW.length)).toEqual(['mesoamerican-cycles']);
+    expect(CHART_TERM_KINDS.slice(BEFORE + NEW.length)).toEqual([
+      'mesoamerican-cycles',
+      'human-design-centres',
+    ]);
     expect(CHART_TERMS['mesoamerican-cycles'].map((t) => t.id)).toEqual([
       ...MESOAMERICAN_CYCLES_TERMS,
     ]);

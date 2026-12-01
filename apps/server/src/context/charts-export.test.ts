@@ -47,6 +47,8 @@ beforeAll(async () => {
       kp: { enabled: true },
     }),
   );
+  // The wave 4 picture: the Human Design centres need their system on.
+  await c.ok(c.patch('/api/settings/charts', { human_design: { enabled: true } }));
 }, 60_000);
 afterAll(() => {
   setEphemerisBackend(null);
@@ -276,6 +278,7 @@ describe('what a download is', () => {
       'kp-sublords': 'kp-sublords',
       'fengshui-facing': 'fengshui-facing',
       'mesoamerican-cycles': 'mesoamerican-cycles',
+      'human-design-centres': 'human-design-centres',
     };
     for (const kind of KINDS) {
       const res = await send(who(kind).id, kind);
@@ -681,6 +684,7 @@ describe('locales', () => {
       'kp-sublords': 'KP sub lord table',
       'fengshui-facing': 'Feng Shui, twenty-four mountains and the facing',
       'mesoamerican-cycles': 'Mesoamerican calendar cycles',
+      'human-design-centres': 'Human Design centres and channels',
     },
     'zh-CN': {
       western: '本命星盘图',
@@ -701,6 +705,7 @@ describe('locales', () => {
       'kp-sublords': 'KP 细分守护星表',
       'fengshui-facing': '风水二十四山与坐向',
       'mesoamerican-cycles': '中美洲历法周期',
+      'human-design-centres': '人类图：中心与通道',
     },
     'zh-TW': {
       western: '本命星盤圖',
@@ -721,6 +726,7 @@ describe('locales', () => {
       'kp-sublords': 'KP 細分守護星表',
       'fengshui-facing': '風水二十四山與坐向',
       'mesoamerican-cycles': '中美洲曆法周期',
+      'human-design-centres': '人類圖：中心與通道',
     },
   };
   it('each locale makes a valid file in its own words, and the record says which', async () => {

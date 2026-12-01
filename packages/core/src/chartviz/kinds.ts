@@ -282,6 +282,18 @@ export const KIND_ROWS = [
     labelKey: 'charts.export.kind.mesoamerican-cycles',
     tab: 'mesoamerican',
   },
+  {
+    id: 'human-design-centres',
+    source: 'builtin',
+    family: 'cycles',
+    providers: ['human-design'],
+    options: ['density'],
+    filePrefix: 'human-design-centres',
+    printWord: 'human-design',
+    termKind: true,
+    labelKey: 'charts.export.kind.human-design-centres',
+    tab: 'human-design',
+  },
 ] as const satisfies readonly KindRow[];
 
 /** One built-in row, with its literal types. */

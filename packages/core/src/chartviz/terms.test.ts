@@ -112,6 +112,8 @@ describe('the closed list', () => {
     expect(ids('fengshui-facing')).toHaveLength(4);
     // The Mesoamerican cycles: 5 ids of the `meso` namespace, all of them the birth picture's own.
     expect(ids('mesoamerican-cycles')).toHaveLength(5);
+    // MM.D wave 4: the Human Design centres picture, 4 `human-design` ids (centre, channel, gate, defined).
+    expect(ids('human-design-centres')).toHaveLength(4);
     expect(CHART_TERMS.ziwei.filter((t) => t.id.startsWith('ziwei-star:'))).toHaveLength(66);
     expect(CHART_TERMS['bazi-pillars'].filter((t) => t.id.startsWith('bazi-nayin:'))).toHaveLength(
       30,
@@ -124,7 +126,7 @@ describe('the closed list', () => {
     let kind: string | undefined;
     for (const line of doc.split('\n')) {
       const h =
-        /^## .*`(western|ziwei|bazi-pillars|bazi-sky|vedic-north|vedic-south|mesoamerican-birth|fengshui-mansions|fengshui-plate|vedic-dasha|numerology-pinnacles|vedic-nakshatra|hebrew-year|vedic-ashtakavarga|western-counts|kp-sublords|fengshui-facing|mesoamerican-cycles)`/.exec(
+        /^## .*`(western|ziwei|bazi-pillars|bazi-sky|vedic-north|vedic-south|mesoamerican-birth|fengshui-mansions|fengshui-plate|vedic-dasha|numerology-pinnacles|vedic-nakshatra|hebrew-year|vedic-ashtakavarga|western-counts|kp-sublords|fengshui-facing|mesoamerican-cycles|human-design-centres)`/.exec(
           line,
         );
       if (h) {
