@@ -83,6 +83,7 @@ import {
   type ExportDiagram,
   type ExportParts,
   sceneCarriesPlace,
+  typedRefusalSentence,
 } from './charts-export-scene.js';
 import { storedSnapshots } from './snapshots.js';
 
@@ -376,7 +377,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
       throw refuse(
         'VALIDATION_FAILED',
         'CHART_NOT_COMPUTABLE',
-        notComputable(entries, providers),
+        notComputable(entries, providers, typedRefusalSentence(body.chart, language, parts)),
         '/body/chart',
       );
     }
@@ -534,10 +535,17 @@ function staleForPicture(kind: ChartExportChart, snapshot: ContextSnapshot): boo
   return false;
 }
 
-/** The provider's own sentence for the first chart that could not be calculated (the copy route does the same). */
-function notComputable(entries: ChartEntry[], need: readonly string[]): string {
+/**
+ * The provider's own sentence for the first chart that could not be calculated (the copy route does the same). A chart that WAS
+ * calculated but whose payload holds a typed state says the builder's own sentence (`typed`); the stock one is for the rest.
+ */
+function notComputable(
+  entries: ChartEntry[],
+  need: readonly string[],
+  typed: string | null,
+): string {
   const failed = entries.find((e) => need.includes(e.state.provider_id) && !e.snapshot);
-  return failed?.state.message ?? 'This chart cannot be calculated.';
+  return failed?.state.message ?? typed ?? 'This chart cannot be calculated.';
 }
 
 /** Why a division of the Vedic squares cannot be drawn: fixed sentences, one for each reason, with nothing of the request or the person in them. */

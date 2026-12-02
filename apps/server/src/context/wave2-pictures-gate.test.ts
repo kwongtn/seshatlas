@@ -26,6 +26,7 @@ import {
   stripPhones,
   vedicProvider,
 } from '@seshatlas/core';
+import { vedicNakshatraWords } from '@seshatlas/core/chartviz';
 import { and, eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -876,15 +877,25 @@ describe('a snapshot stored before rounds R-5a2 and R-3b3 is not served: the fil
     // A person nobody has computed yet (the cache and the store hold nothing), so the provider is asked.
     const fresh = await mk({ name: 'Fresh Names' });
     const r0 = records().length;
-    const json = await problem(
-      await send('vedic-nakshatra', {}, fresh),
-      422,
-      'VALIDATION_FAILED',
-      'CHART_NOT_COMPUTABLE',
-      'This chart cannot be calculated.',
-    );
-    expect(json.errors?.[0]?.pointer).toBe('/body/chart');
+    const a0 = audits().length;
+    // The chart WAS calculated: the 422 says the builder's own sentence, in the language of the request (never the stock "cannot be calculated").
+    const sentences = {
+      en: 'This chart was stored without the names of the 27 nakshatras, so the ring is not drawn.',
+      'zh-CN': vedicNakshatraWords('zh-CN').unnamed,
+    } as const;
+    expect(sentences['zh-CN']).toMatch(/[一-鿿]/);
+    for (const language of ['en', 'zh-CN'] as const) {
+      const json = await problem(
+        await send('vedic-nakshatra', { language }, fresh),
+        422,
+        'VALIDATION_FAILED',
+        'CHART_NOT_COMPUTABLE',
+        sentences[language],
+      );
+      expect(json.errors?.[0]?.pointer).toBe('/body/chart');
+    }
     expect(records()).toHaveLength(r0);
+    expect(audits()).toHaveLength(a0);
     // The dasha of the same chart needs no nakshatra name and is drawn.
     expect((await send('vedic-dasha', { preview: true }, fresh)).status).toBe(200);
     clearChartCache();

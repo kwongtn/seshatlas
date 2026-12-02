@@ -1278,15 +1278,15 @@ test('a chart calculated with another Human Design chart-data pack (a copy of th
   expect(await serious(page), 'the dialog, light').toEqual([]);
   await page.keyboard.press('Escape');
 
-  // The route refuses it as it refuses a payload that lacks what the picture needs (its stock sentence is untrue here: an open point),
-  // and nothing is written. The print view says the same sentence as the page.
+  // The route refuses it as it refuses a payload that lacks what the picture needs, with the builder's own sentence (the owner's answer of
+  // 2026-12-02; the stock "cannot be calculated" was untrue here), and nothing is written. The print view says the same sentence as the page.
   for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
     const res = await requestExport(diary, w.hanna.id, over);
     expect(res.status(), JSON.stringify(over)).toBe(422);
     const json = await problem(res);
     const found = json.errors.find((e) => e.code === 'CHART_NOT_COMPUTABLE');
     expect(found?.pointer).toBe('/body/chart');
-    expect(found?.detail).toBe('This chart cannot be calculated.');
+    expect(found?.detail).toBe(STANDARD_ONLY);
     expect(JSON.stringify(json)).not.toMatch(SECRET);
   }
   expect(await exportsOf(diary, w.hanna.id)).toHaveLength(0);

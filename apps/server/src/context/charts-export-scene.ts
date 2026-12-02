@@ -44,19 +44,24 @@ import {
   type ExportStrings,
   exportStrings,
   fengShuiFacingOf,
+  fengShuiFacingWords,
   fengShuiMansionsOf,
   fengShuiPlateDrawn,
   fengShuiPlateOf,
   type HeaderLine,
   humanDesignCentresOf,
+  humanDesignCentresWords,
   isPackKind,
   kpSublordsOf,
+  kpSublordsWords,
   mesoamericanBirthOf,
   mesoamericanCyclesOf,
+  mesoamericanCyclesWords,
   type Scene,
   vedicAshtakavargaOf,
   vedicDivisionBoxes,
   vedicNakshatraOf,
+  vedicNakshatraWords,
   WESTERN_LAYERS,
   walkNodes,
   withFooter,
@@ -315,6 +320,52 @@ export function chartScene(
           })
         : null;
     }
+  }
+}
+
+/**
+ * The builder's own sentence, in the file's language, for a picture `chartScene` leaves null because the payload holds a typed state (the
+ * chart WAS calculated; only the picture cannot be drawn): a KP payload without its table or names, a nakshatra payload without the 27
+ * names, a facing or Mesoamerican cycles payload stored without its names, a Human Design chart of another pack than the standard one.
+ * The words are the ones the page draws for the same state; a fixed sentence holds nothing of the request or the person. Null for every
+ * other refusal (a pack kind, a payload the adapter cannot read): the route says its stock sentence then.
+ */
+export function typedRefusalSentence(
+  kind: ChartExportChart,
+  language: ExportLanguage,
+  parts: ExportParts,
+): string | null {
+  switch (kind) {
+    case 'vedic-nakshatra':
+      return parts.vedic && vedicNakshatraOf(parts.vedic, language)?.status === 'names_missing'
+        ? vedicNakshatraWords(language).unnamed
+        : null;
+    case 'kp-sublords': {
+      const status = parts.kp && kpSublordsOf(parts.kp, language)?.status;
+      return status === 'table_missing'
+        ? kpSublordsWords(language).tableMissing
+        : status === 'names_missing'
+          ? kpSublordsWords(language).namesMissing
+          : null;
+    }
+    case 'fengshui-facing': {
+      const ring = parts.fengShui && fengShuiFacingOf(parts.fengShui, language);
+      return ring?.kind === 'state' && ring.reason === 'not_stored'
+        ? fengShuiFacingWords(language).notStored
+        : null;
+    }
+    case 'mesoamerican-cycles':
+      return parts.mesoamerican &&
+        mesoamericanCyclesOf(parts.mesoamerican, language)?.kind === 'state'
+        ? mesoamericanCyclesWords(language).notStored
+        : null;
+    case 'human-design-centres':
+      return parts.humanDesign &&
+        humanDesignCentresOf(parts.humanDesign, language)?.status === 'pack_not_standard'
+        ? humanDesignCentresWords(language).standardOnly
+        : null;
+    default:
+      return null;
   }
 }
 

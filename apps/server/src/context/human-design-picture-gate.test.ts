@@ -15,7 +15,7 @@
 // The values are computed by the repository's own provider on the Swiss backend, not published values.
 import type { EntityCharts, EntityView, HumanDesignPayload } from '@seshatlas/core';
 import { humanDesignProvider, setEphemerisBackend, stripPhones } from '@seshatlas/core';
-import { exportStrings } from '@seshatlas/core/chartviz';
+import { exportStrings, humanDesignCentresWords } from '@seshatlas/core/chartviz';
 import { readPackDir } from '@seshatlas/core/node';
 import { and, eq } from 'drizzle-orm';
 import { zipSync } from 'fflate';
@@ -56,7 +56,9 @@ const TITLE = {
 /** What a refusal, a record or a file name must never carry of the person. */
 const SECRETS = ['Mara', 'Gatekeeper', 'Pudong', '31.23', '121.47'];
 const SYSTEM_OFF = 'The Human Design chart is switched off in Settings.';
-const NOT_COMPUTABLE = 'This chart cannot be calculated.';
+/** The builder's own sentence for a chart of another pack (the chart was calculated; only the picture cannot be drawn), as the page says it. */
+const STANDARD_ONLY =
+  'This picture is drawn only for the standard tables, and this chart was calculated with another chart-data pack, so it is not drawn.';
 const NEEDS_TIME =
   'This chart needs the time of birth (exact or approximate); it is not computed from a guess.';
 
@@ -633,18 +635,24 @@ describe('a chart of another chart-data pack is not drawn: the typed refusal of 
       clearChartCache();
       const r0 = records().length;
       const a0 = audits().length;
-      for (const over of [
-        {},
-        { preview: true },
-        { format: 'png', text_mode: undefined },
-        { options: { density: 'full' } },
-      ]) {
+      // The sentence follows the language of the request (en by default), never the stock "cannot be calculated".
+      expect(humanDesignCentresWords('en').standardOnly).toBe(STANDARD_ONLY);
+      for (const language of ['zh-CN', 'zh-TW'])
+        expect(humanDesignCentresWords(language).standardOnly, language).toMatch(/[\u4e00-\u9fff]/);
+      for (const [over, detail] of [
+        [{}, STANDARD_ONLY],
+        [{ preview: true }, STANDARD_ONLY],
+        [{ format: 'png', text_mode: undefined }, STANDARD_ONLY],
+        [{ options: { density: 'full' } }, STANDARD_ONLY],
+        [{ language: 'zh-CN' }, humanDesignCentresWords('zh-CN').standardOnly],
+        [{ language: 'zh-TW' }, humanDesignCentresWords('zh-TW').standardOnly],
+      ] as const) {
         const json = await problem(
           await send(over),
           422,
           'VALIDATION_FAILED',
           'CHART_NOT_COMPUTABLE',
-          NOT_COMPUTABLE,
+          detail,
         );
         expect(json.errors?.[0]?.pointer).toBe('/body/chart');
       }

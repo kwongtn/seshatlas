@@ -31,6 +31,11 @@ import {
   stripPhones,
   vedicProvider,
 } from '@seshatlas/core';
+import {
+  fengShuiFacingWords,
+  kpSublordsWords,
+  mesoamericanCyclesWords,
+} from '@seshatlas/core/chartviz';
 import { and, eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -1096,14 +1101,29 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
     expect((await send('mesoamerican-birth', { preview: true })).status).toBe(200);
   });
 
-  it('where the provider itself returns no table, no mountain names or no day signs the file is the typed refusal CHART_NOT_COMPUTABLE, never a picture with unnamed parts, and writes nothing', async () => {
+  it("where the provider itself returns no table, no names of the nakshatras, no mountain names or no day signs the file is the typed refusal CHART_NOT_COMPUTABLE with the builder's own sentence in the language of the request, never a picture with unnamed parts, and writes nothing", async () => {
     await configure(OPEN_WITH_PLACE);
-    for (const [kind, provider, change] of [
-      ['kp-sublords', kpProvider, (p: Record<string, unknown>) => ({ ...p, table: undefined })],
+    for (const [kind, provider, change, en, zh] of [
+      [
+        'kp-sublords',
+        kpProvider,
+        (p: Record<string, unknown>) => ({ ...p, table: undefined }),
+        'This chart was stored without the table of the parts of the zodiac, so the rows are not drawn.',
+        kpSublordsWords('zh-CN').tableMissing,
+      ],
+      [
+        'kp-sublords',
+        kpProvider,
+        (p: Record<string, unknown>) => ({ ...p, labels: { ...labelsOf(p), nakshatra: {} } }),
+        'This chart was stored without the names of all the nakshatras and lords, so the rows are not drawn.',
+        kpSublordsWords('zh-CN').namesMissing,
+      ],
       [
         'fengshui-facing',
         fengShuiProvider,
         (p: Record<string, unknown>) => ({ ...p, labels: { ...labelsOf(p), mountain: {} } }),
+        'Not drawn: this chart was stored without the names of the mountains; compute it again',
+        fengShuiFacingWords('zh-CN').notStored,
       ],
       [
         'mesoamerican-cycles',
@@ -1112,6 +1132,8 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
           ...p,
           labels: { ...labelsOf(p), day_signs: [], haab_months: [] },
         }),
+        'Not drawn: this chart was stored without the names of the day signs and the Haab periods; compute it again',
+        mesoamericanCyclesWords('zh-CN').notStored,
       ],
     ] as const) {
       clearChartCache();
@@ -1121,17 +1143,25 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
         change((await real(...a)) as Record<string, unknown>),
       );
       // A person nobody has computed yet (the cache and the store hold nothing), so the provider is asked.
-      const fresh = await mk({ name: `Fresh ${kind}` });
+      const fresh = await mk({ name: `Fresh ${kind} ${en.length}` });
       const r0 = records().length;
-      const json = await problem(
-        await send(kind, {}, fresh),
-        422,
-        'VALIDATION_FAILED',
-        'CHART_NOT_COMPUTABLE',
-        'This chart cannot be calculated.',
-      );
-      expect(json.errors?.[0]?.pointer, kind).toBe('/body/chart');
+      const a0 = audits().length;
+      expect(zh, kind).toMatch(/[\u4e00-\u9fff]/);
+      for (const [language, detail] of [
+        ['en', en],
+        ['zh-CN', zh],
+      ] as const) {
+        const json = await problem(
+          await send(kind, { language }, fresh),
+          422,
+          'VALIDATION_FAILED',
+          'CHART_NOT_COMPUTABLE',
+          detail,
+        );
+        expect(json.errors?.[0]?.pointer, kind).toBe('/body/chart');
+      }
       expect(records(), kind).toHaveLength(r0);
+      expect(audits(), kind).toHaveLength(a0);
       vi.restoreAllMocks();
       clearChartCache();
     }
