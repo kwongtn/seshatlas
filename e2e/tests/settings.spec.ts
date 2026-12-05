@@ -1,6 +1,8 @@
 // Settings save from the UI: the whole editable document goes back to the server, so a read-only
 // field the server added (ics_feed_url, providers, ...) must never be sent along.
+import AxeBuilder from '@axe-core/playwright';
 import { expect, openApp, test } from '../fixtures.js';
+import { AXE_TAGS, overflowOffenders } from '../harness/m86.js';
 
 test('changing the name and the app language in Settings saves and sticks after a reload', async ({
   page,
@@ -147,3 +149,42 @@ test('the Settings index opens the groups of the section on screen and marks the
   await scrollTo('more');
   await expect(groupsZh).toHaveCount(0);
 });
+
+// The index with a section open and a group current: the unit run of axe never sees it (no IntersectionObserver there), and the
+// scans at the top of the page see Profile, which has no groups. The nested list, its smaller links and the current-group style are new.
+for (const [locale, scheme, name] of [
+  ['en', 'light', 'Settings sections'],
+  ['zh-CN', 'dark', '设置分区'],
+] as const) {
+  test(`the open Settings index passes axe and fits the window in ${locale}, ${scheme}`, async ({
+    page,
+    diary,
+  }) => {
+    await diary.updateSettings({ ui_locale: locale });
+    await page.emulateMedia({ colorScheme: scheme });
+    await openApp(page, '/settings');
+    await expect(page.locator('#chart-appearance')).toBeAttached();
+    await page.evaluate(() => document.getElementById('charts-vedic')?.scrollIntoView());
+    const index = page.getByRole('navigation', { name });
+    await expect(index.locator('a[aria-current="true"]')).toHaveAttribute('href', '#charts-vedic');
+    const result = await new AxeBuilder({ page })
+      .include(`nav[aria-label="${name}"]`)
+      .withTags(AXE_TAGS)
+      .analyze();
+    expect(
+      result.violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+      ),
+    ).toEqual([]);
+    expect(await overflowOffenders(page), 'no sideways scroll').toEqual([]);
+    // Nothing inside the index scrolls sideways, even for one long word as a label (an imported pack's name).
+    const long = 'Pictures'.repeat(12);
+    await page.evaluate((text) => {
+      const el = document.getElementById('charts-vedic');
+      if (el) el.textContent = text;
+    }, long);
+    await expect(index.locator('a[aria-current="true"]')).toHaveText(long);
+    const sideways = await index.evaluate((nav) => nav.scrollWidth - nav.clientWidth);
+    expect(sideways, 'the index has no horizontal scrollbar').toBeLessThanOrEqual(0);
+  });
+}

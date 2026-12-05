@@ -306,6 +306,8 @@
     border-inline-start: 2px solid transparent;
     color: var(--c-ink-muted);
     text-decoration: none;
+    /* A group named after an imported pack can be one long word; the index must not get a sideways scrollbar. */
+    overflow-wrap: anywhere;
   }
   /* The index scrolls, so a ring drawn outside a link would be clipped at its edges. */
   .toc a:focus-visible {
