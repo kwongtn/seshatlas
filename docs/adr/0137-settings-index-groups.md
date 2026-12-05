@@ -1,0 +1,21 @@
+# ADR-0137: The Settings index opens the groups of the section on screen
+
+Status: accepted, 2026-12-05. The owner asked in chat: the sections of `/settings` get subsections (the groups of settings too) in the left list as the page scrolls, the one being read is highlighted, and a subsection is closed until the scroll reaches it. Two answers by AskUserQuestion: the list is **the Settings index** next to the page content (not the app's main sidebar), and **only the section in view stays open**. This extends decision 4 of [ADR-0088](0088-post-sweep-web-ui-round.md) (the index marks the section on screen); nothing of that decision is replaced.
+
+## Decisions
+1. **A group is a marked label.** An element with `data-index` and an `id` inside a Settings section is a group the index may list: the `legend` of a `fieldset.group`, or an `h3`. The label is the element's text, so it follows the interface language and needs no string of its own. A `legend` or `h3` without the mark is not listed: every `Select` and `TextInput` renders a `fieldset` with a legend, so a structural query would list field labels. The `id` is language-free (`charts-western`, `defaults-bundle`, `chart-appearance-{family}`, `chart-diagrams-{pack}@{version}`) so `/settings#charts-western` is a stable address.
+2. **Marked today:** Defaults (2), Charts (the 13 tradition groups, not the nested "More bodies"), Appearance (one per family), Pictures from imported packs (one per installed pack, and "Chosen, but not available"), Professional (Disclaimers, Consent texts). Adding another is the two attributes.
+3. **The page reads them from the DOM** (`scan()` in `routes/settings/+page.svelte`), in the same `MutationObserver` that already adds the chart sections after the page loads. `characterData` is observed too, because a language change rewrites the labels in place. The list is stored only when it changed.
+4. **Open means current.** The section that is current in the index (decision 4 of ADR-0088, unchanged) lists its groups under its link; every other section is closed, and scrolling back re-opens an earlier one. A section without groups opens nothing.
+5. **The current group is the last one whose top has reached the line where an anchor lands** (`scroll-padding-top` plus the element's own `scroll-margin-top`). Before the first group has reached it, the section is the current link. It is a scroll handler and not a second `IntersectionObserver`, because "the last one passed" needs the position of elements that are already out of the window, which an observer only reports when they cross. A click on a group link marks it at once, as a click on a section does.
+6. **One link has `aria-current="true"`: the group being read, else its section.** The open section keeps the ink colour without the accent edge. The nested list is an ordinary `ul` inside the `li`, so a screen reader announces the nesting.
+7. **The index scrolls on its own.** It was already taller than the window (1023 px at 1280x900, 23 links, the last ones cut off while it stuck), and open groups make it longer. At 64rem and up it has `max-height: calc(100dvh - 2 * var(--sp-6))` and `overflow-y: auto`, and an effect keeps the open section, and the current link, in view by setting its `scrollTop` (never `scrollIntoView`, which could scroll the page). Its focus ring is drawn inside the link, because the box clips an outer ring.
+
+## Not done
+- **Account and People are not in the index** (they only exist on a multi-user server and were never listed); so Account's two `h3` ("Download my data", "Delete my account") are not marked.
+- **The "How to subscribe" `h3` of the calendar feed and the "Archives (n)" `h3` of Backups are not marked**: they are a how-to and a list with a count, not groups of settings.
+- No animation on open and close.
+- Below 64rem the index is still hidden, so phones see none of this.
+
+## Tests
+`e2e/tests/settings.spec.ts`: the groups open under the section that is in view and close when the next one is reached; a group at the top becomes the one current link and stays inside the window; a click lands the group at the anchor line; the labels follow the language and every link has a target. The existing index test and the unit tests that render the page are unchanged.

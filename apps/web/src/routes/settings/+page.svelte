@@ -63,8 +63,61 @@
 
   // Scroll-spy for the index: the section at the top of the screen is current. The page scrolls past its end (.sections),
   // so the last section can get to the top too. The chart sections mount after this page, so a MutationObserver adds them.
+  // The current section opens in the index and lists its groups (ADR-0137): the elements marked `data-index` that have an id, a
+  // fieldset's legend or an h3. The group being read is the last one that has reached the line where an anchor lands.
+  type Group = { id: string; label: string };
   let active = $state('');
+  let activeGroup = $state('');
+  let groups = $state.raw<Record<string, Group[]>>({});
+  let seen = '';
   let sectionsEl = $state<HTMLElement>();
+  let navEl = $state<HTMLElement>();
+
+  function scan() {
+    const next: Record<string, Group[]> = {};
+    for (const s of toc) {
+      const found = [
+        ...(document.getElementById(s.id)?.querySelectorAll<HTMLElement>('[data-index][id]') ?? []),
+      ]
+        .map((el) => ({ id: el.id, label: el.textContent?.trim() ?? '' }))
+        .filter((g) => g.label);
+      if (found.length) next[s.id] = found;
+    }
+    const now = JSON.stringify(next);
+    if (now !== seen) {
+      seen = now;
+      groups = next;
+    }
+  }
+
+  function spyGroup() {
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    let hit = '';
+    for (const g of groups[active] ?? []) {
+      const el = document.getElementById(g.id);
+      const landing = pad + (el ? parseFloat(getComputedStyle(el).scrollMarginTop) || 0 : 0);
+      if (el && el.getBoundingClientRect().top <= landing + 1) hit = g.id;
+    }
+    activeGroup = hit;
+  }
+  $effect(spyGroup); // again when the open section or its groups change; on scroll it is run by <svelte:window>
+
+  // The index is taller than the window once groups are open, so it scrolls on its own: keep the open section, and the current link, in view.
+  $effect(() => {
+    void [active, activeGroup, groups];
+    const nav = navEl;
+    if (!nav?.clientHeight) return;
+    const show = (el: HTMLElement | null) => {
+      if (!el) return;
+      const bottom = el.offsetTop + el.offsetHeight;
+      if (el.offsetTop < nav.scrollTop) nav.scrollTop = el.offsetTop;
+      else if (bottom > nav.scrollTop + nav.clientHeight) nav.scrollTop = bottom - nav.clientHeight;
+    };
+    const open = nav.querySelector<HTMLElement>('li.open');
+    show(open && open.offsetHeight <= nav.clientHeight ? open : null);
+    show(nav.querySelector<HTMLElement>('a[aria-current="true"]'));
+  });
+
   $effect(() => {
     if (!sectionsEl || typeof IntersectionObserver === 'undefined') return;
     const els = new Map<string, HTMLElement>();
@@ -95,16 +148,20 @@
           band.observe(el);
         }
       }
+      scan();
     };
     watch();
+    // characterData: a language change rewrites the labels of the groups in place.
     const mo = new MutationObserver(watch);
-    mo.observe(sectionsEl, { childList: true, subtree: true });
+    mo.observe(sectionsEl, { childList: true, subtree: true, characterData: true });
     return () => {
       mo.disconnect();
       band.disconnect();
     };
   });
 </script>
+
+<svelte:window onscroll={spyGroup} />
 
 <Page title={t('settings.title')} lead={t('settings.lead')} width="wide">
   {#if loaded.loading}
@@ -113,11 +170,30 @@
     <ErrorState error={loaded.error} onretry={loaded.retry} />
   {:else}
     <div class="layout">
-      <nav class="toc" aria-label={t('settings.nav')}>
+      <nav class="toc" aria-label={t('settings.nav')} bind:this={navEl}>
         <ul>
           {#each toc.filter((s) => isAdmin() || !ADMIN_SECTIONS.has(s.id)) as s (s.id)}
-            <li>
-              <a href="#{s.id}" aria-current={active === s.id ? 'true' : undefined} onclick={() => (active = s.id)}>{s.label}</a>
+            {@const open = active === s.id}
+            {@const list = groups[s.id]}
+            <li class:open>
+              <!-- One current link at a time: the group being read, else the section. -->
+              <a
+                href="#{s.id}"
+                aria-current={open && !activeGroup ? 'true' : undefined}
+                onclick={() => {
+                  active = s.id;
+                  activeGroup = '';
+                }}>{s.label}</a
+              >
+              {#if open && list}
+                <ul class="groups">
+                  {#each list as g (g.id)}
+                    <li>
+                      <a href="#{g.id}" aria-current={activeGroup === g.id ? 'true' : undefined} onclick={() => (activeGroup = g.id)}>{g.label}</a>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -202,6 +278,9 @@
       display: block;
       position: sticky;
       top: var(--sp-6);
+      /* Taller than the window (23 links, more with a section open): it scrolls on its own, and the script keeps the current link in view. */
+      max-height: calc(100dvh - 2 * var(--sp-6));
+      overflow-y: auto;
     }
     /* Scroll past the end, like a code editor: scrolled to the bottom, the last section's heading sits at the anchor landing line
        (4rem: scroll-padding-top plus scroll-margin-top). shortcut: 14rem assumes the app shell's 3rem bottom padding and a last
@@ -214,6 +293,8 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .toc > ul {
     border-inline-start: 1px solid var(--c-line);
   }
   .toc a {
@@ -226,12 +307,25 @@
     color: var(--c-ink-muted);
     text-decoration: none;
   }
+  /* The index scrolls, so a ring drawn outside a link would be clipped at its edges. */
+  .toc a:focus-visible {
+    outline-offset: -2px;
+  }
   .toc a:hover {
     color: var(--c-ink);
     border-inline-start-color: var(--c-line-strong);
   }
+  .toc li.open > a,
   .toc a[aria-current='true'] {
     color: var(--c-ink);
+  }
+  .toc a[aria-current='true'] {
     border-inline-start-color: var(--c-accent);
+  }
+  .groups a {
+    min-height: 2rem;
+    padding-block: var(--sp-1);
+    padding-inline-start: var(--sp-5);
+    font-size: var(--fs-sm);
   }
 </style>

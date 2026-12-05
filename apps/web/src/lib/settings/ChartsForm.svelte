@@ -556,7 +556,7 @@
 
 <SettingsSection id="charts" title={t('charts.set.title')} lead={t('charts.set.lead')} onsave={save} {busy} {error}>
   <fieldset class="group">
-    <legend>{t('charts.lang.setTitle')}</legend>
+    <legend id="charts-language" data-index>{t('charts.lang.setTitle')}</legend>
     <Select
       label={t('charts.lang.setLabel')}
       hint={t('charts.lang.setHint')}
@@ -571,7 +571,7 @@
   </fieldset>
 
   <fieldset class="group">
-    <legend>{t('charts.set.ziwei')}</legend>
+    <legend id="charts-ziwei" data-index>{t('charts.set.ziwei')}</legend>
     {@render packLine(ziweiPack)}
     {#if ziweiPack?.schools?.length}
       <Select
@@ -652,7 +652,7 @@
   </fieldset>
 
   <fieldset class="group">
-    <legend>{t('charts.set.bazi')}</legend>
+    <legend id="charts-bazi" data-index>{t('charts.set.bazi')}</legend>
     {@render packLine(baziPack)}
     {#if baziPack?.schools?.length}
       <Select
@@ -706,7 +706,7 @@
   </fieldset>
 
   <fieldset class="group">
-    <legend>{t('charts.set.western')}</legend>
+    <legend id="charts-western" data-index>{t('charts.set.western')}</legend>
     {@render packLine(westPack)}
     <EphemerisStatusView status={ephemeris} />
     <p class="meta">{t('charts.set.houseHint')}</p>
@@ -845,7 +845,7 @@
   </fieldset>
 
   <fieldset class="group">
-    <legend>{t('charts.set.mesoamerican')}</legend>
+    <legend id="charts-mesoamerican" data-index>{t('charts.set.mesoamerican')}</legend>
     <Switch label={t('charts.set.mmEnabled')} hint={t('charts.set.mmEnabledHint')} bind:checked={mmOn} />
     {#if mmOn}
       {@render packLine(mmPack)}
@@ -893,7 +893,7 @@
 
   <!-- Before Numerology, so Numerology, Gematria, Feng Shui, Vedic, Human Design, the Hebrew date and the Western timing keep the last seven places of the form. -->
   <fieldset class="group">
-    <legend>{t('charts.set.kp')}</legend>
+    <legend id="charts-kp" data-index>{t('charts.set.kp')}</legend>
     <Switch label={t('charts.set.kpEnabled')} hint={t('charts.set.kpEnabledHint')} bind:checked={kpOn} />
     {#if kpOn}
       {@render packLine(kpPack)}
@@ -921,7 +921,7 @@
 
   <!-- Before Feng Shui, so Feng Shui, Vedic, Human Design, the Hebrew date and the Western timing keep the last five places of the form. -->
   <fieldset class="group">
-    <legend>{t('charts.set.numerology')}</legend>
+    <legend id="charts-numerology" data-index>{t('charts.set.numerology')}</legend>
     <Switch label={t('charts.set.numEnabled')} hint={t('charts.set.numEnabledHint')} bind:checked={numOn} />
     {#if numOn}
       {@render packLine(numPack)}
@@ -966,7 +966,7 @@
   </fieldset>
 
   <fieldset class="group">
-    <legend>{t('charts.set.gematria')}</legend>
+    <legend id="charts-gematria" data-index>{t('charts.set.gematria')}</legend>
     <Switch label={t('charts.set.gemEnabled')} hint={t('charts.set.gemEnabledHint')} bind:checked={gemOn} />
     {#if gemOn}
       {@render packLine(gemPack)}
@@ -983,7 +983,7 @@
 
   <!-- Before Vedic, so Vedic, Human Design, the Hebrew date and the Western timing keep the last four places of the form. -->
   <fieldset class="group">
-    <legend>{t('charts.set.fengShui')}</legend>
+    <legend id="charts-feng-shui" data-index>{t('charts.set.fengShui')}</legend>
     <Switch label={t('charts.set.fsEnabled')} hint={t('charts.set.fsEnabledHint')} bind:checked={fsOn} />
     {#if fsOn}
       {@render packLine(fsPack)}
@@ -1022,7 +1022,7 @@
 
   <!-- Before Human Design, so Human Design, the Hebrew date and the Western timing keep their places at the end of the form. -->
   <fieldset class="group">
-    <legend>{t('charts.set.vedic')}</legend>
+    <legend id="charts-vedic" data-index>{t('charts.set.vedic')}</legend>
     <Switch label={t('charts.set.vdEnabled')} hint={t('charts.set.vdEnabledHint')} bind:checked={vdOn} />
     {#if vdOn}
       {@render packLine(vdPack)}
@@ -1138,7 +1138,7 @@
 
   <!-- Before the Hebrew date, so the Hebrew date and the Western timing keep their places at the end of the form. -->
   <fieldset class="group">
-    <legend>{t('charts.set.humanDesign')}</legend>
+    <legend id="charts-human-design" data-index>{t('charts.set.humanDesign')}</legend>
     <Switch label={t('charts.set.hdEnabled')} hint={t('charts.set.hdEnabledHint')} bind:checked={hdOn} />
     {#if hdOn}
       {@render packLine(hdPack)}
@@ -1163,7 +1163,7 @@
   </fieldset>
 
   <fieldset class="group">
-    <legend>{t('charts.set.hebrew')}</legend>
+    <legend id="charts-hebrew" data-index>{t('charts.set.hebrew')}</legend>
     <Switch label={t('charts.set.heEnabled')} hint={t('charts.set.heEnabledHint')} bind:checked={heOn} />
     {#if heOn}
       {@render packLine(hePack)}
@@ -1198,7 +1198,7 @@
   </fieldset>
 
   <fieldset class="group">
-    <legend>{t('charts.set.westernTiming')}</legend>
+    <legend id="charts-western-timing" data-index>{t('charts.set.westernTiming')}</legend>
     <Switch label={t('charts.set.wtEnabled')} hint={t('charts.set.wtEnabledHint')} bind:checked={wtOn} />
     {#if wtOn}
       {@render packLine(westPack)}

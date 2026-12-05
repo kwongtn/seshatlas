@@ -69,7 +69,7 @@
       {@const m = current(f)}
       {#if m}
         <fieldset class="group">
-          <legend>{family(f)}</legend>
+          <legend id="chart-appearance-{f}" data-index>{family(f)}</legend>
           <Select
             label={t('charts.style.choose')}
             value={m.id}

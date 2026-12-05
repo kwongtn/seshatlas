@@ -132,7 +132,7 @@
     <Switch label={t('settings.defaults.streaks')} hint={t('settings.defaults.streaksHint')} bind:checked={streaks} />
 
     <fieldset class="group">
-      <legend>{t('settings.defaults.redaction')}</legend>
+      <legend id="defaults-redaction" data-index>{t('settings.defaults.redaction')}</legend>
       <p class="meta">{t('settings.defaults.redactionLead')}</p>
       <div class="grid">
         <Select
@@ -153,7 +153,7 @@
     </fieldset>
 
     <fieldset class="group">
-      <legend>{t('settings.defaults.bundle')}</legend>
+      <legend id="defaults-bundle" data-index>{t('settings.defaults.bundle')}</legend>
       <p class="meta">{t('settings.defaults.bundleLead')}</p>
       <div class="grid">
         <Select

@@ -61,7 +61,7 @@
     {/if}
     {#each packs as p (`${p.id}@${p.version}`)}
       <fieldset class="group">
-        <legend>{nameOf(p)}</legend>
+        <legend id="chart-diagrams-{p.id}@{p.version}" data-index>{nameOf(p)}</legend>
         <p class="meta">
           <code>{p.id}@{p.version}</code>
           <span>{t('settings.dp.draws', { provider: t(PROVIDER_KEY[p.provider]) })}</span>
@@ -93,7 +93,7 @@
     {/each}
     {#if missing.length > 0}
       <fieldset class="group">
-        <legend>{t('settings.dp.missing')}</legend>
+        <legend id="chart-diagrams-missing" data-index>{t('settings.dp.missing')}</legend>
         {#each missing as kind (kind)}
           <label class="check">
             <input type="checkbox" checked disabled={save.busy} onchange={(e) => toggle(kind, e.currentTarget)} />

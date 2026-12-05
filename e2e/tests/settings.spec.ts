@@ -78,3 +78,72 @@ test('the Settings index marks the section on screen, the clicked one, and the l
   await page.evaluate(() => document.getElementById('chart-appearance')?.scrollIntoView());
   await expect(current).toHaveText('Appearance');
 });
+
+test('the Settings index opens the groups of the section on screen and marks the group being read (ADR-0137)', async ({
+  page,
+  diary,
+}) => {
+  void diary;
+  await openApp(page, '/settings');
+  const index = page.getByRole('navigation', { name: 'Settings sections' });
+  const current = index.locator('a[aria-current="true"]'); // one at a time: the group being read, else its section
+  const groups = index.locator('ul ul a');
+  const scrollTo = (id: string) =>
+    page.evaluate((i) => document.getElementById(i)?.scrollIntoView(), id);
+  await expect(page.locator('#chart-appearance')).toBeAttached(); // the chart sections mount after the page loads
+
+  // Closed until reached: at the top the section in view (Profile) has no groups.
+  await expect(current).toHaveText('Profile');
+  await expect(groups).toHaveCount(0);
+
+  // A section opens when it reaches the top; none of its groups has, so the section is still the current link.
+  await scrollTo('defaults');
+  await expect(current).toHaveText('Defaults');
+  await expect(groups).toHaveText(['Redaction when text leaves Seshatlas', 'Context bundles']);
+
+  // The next section opens and the one above closes again.
+  await scrollTo('charts');
+  await expect(current).toHaveText('Charts');
+  await expect(groups).toHaveCount(13);
+  await expect(groups.first()).toHaveText('Language');
+
+  // A group at the top becomes the current link instead of its section, and the index keeps it in the window.
+  await scrollTo('charts-vedic');
+  await expect(current).toHaveText('Vedic');
+  await expect(index.getByRole('link', { name: 'Charts', exact: true })).not.toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  const box = await current.boundingBox();
+  expect(
+    box && box.y >= 0 && box.y + box.height <= 900,
+    'the current link is inside the window',
+  ).toBe(true);
+
+  // A click on a group link lands the group at the line where anchors land, and marks it at once.
+  await index.getByRole('link', { name: 'Hebrew date' }).click();
+  await expect(current).toHaveText('Hebrew date');
+  await expect
+    .poll(() =>
+      page.locator('#charts-hebrew').evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(64);
+
+  // The labels follow the interface language, and every group link has its target.
+  await page
+    .getByRole('region', { name: 'Profile' })
+    .getByRole('radio', { name: '简体中文' })
+    .check(); // scrolls up to Profile
+  await scrollTo('charts');
+  const groupsZh = page.getByRole('navigation', { name: '设置分区' }).locator('ul ul a'); // its name is translated too
+  await expect(groupsZh.first()).toHaveText('语言');
+  const hrefs = await groupsZh.evaluateAll((as) =>
+    as.map((a) => a.getAttribute('href')?.slice(1) ?? ''),
+  );
+  expect(hrefs).toHaveLength(13);
+  for (const id of hrefs) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
+
+  // Past the last section nothing stays open.
+  await scrollTo('more');
+  await expect(groupsZh).toHaveCount(0);
+});

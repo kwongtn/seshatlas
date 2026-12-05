@@ -218,7 +218,7 @@
   />
 
   <fieldset class="group">
-    <legend>{t('professionalSettings.disclaimers.title')}</legend>
+    <legend id="professional-disclaimers" data-index>{t('professionalSettings.disclaimers.title')}</legend>
     <p class="meta lead">{t('professionalSettings.disclaimers.lead')}</p>
     <p class="meta">{t('professionalSettings.disclaimers.count', { count: rows.length, max: MAX })}</p>
 
@@ -312,7 +312,7 @@
   </fieldset>
 
   <div class="group">
-    <h3>{t('professionalSettings.consent.title')}</h3>
+    <h3 id="professional-consent" data-index>{t('professionalSettings.consent.title')}</h3>
     <p class="meta">{t('professionalSettings.consent.lead')}</p>
     <div class="cluster">
       <Button href={resolve('/settings/consent-texts')} icon="file" iconEnd="chevron-right">
