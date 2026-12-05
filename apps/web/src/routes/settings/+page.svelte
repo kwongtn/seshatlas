@@ -103,8 +103,8 @@
   $effect(spyGroup); // again when the open section or its groups change; on scroll it is run by <svelte:window>
 
   // The index is taller than the window once groups are open, so it scrolls on its own: keep the open section, and the current link, in view.
-  $effect(() => {
-    void [active, activeGroup, groups];
+  // A list opens and closes by height over a moment, so this runs again when that transition ends, with the height it ended on.
+  function follow() {
     const nav = navEl;
     if (!nav?.clientHeight) return;
     const show = (el: HTMLElement | null) => {
@@ -116,6 +116,10 @@
     const open = nav.querySelector<HTMLElement>('li.open');
     show(open && open.offsetHeight <= nav.clientHeight ? open : null);
     show(nav.querySelector<HTMLElement>('a[aria-current="true"]'));
+  }
+  $effect(() => {
+    void [active, activeGroup, groups];
+    follow();
   });
 
   $effect(() => {
@@ -170,7 +174,7 @@
     <ErrorState error={loaded.error} onretry={loaded.retry} />
   {:else}
     <div class="layout">
-      <nav class="toc" aria-label={t('settings.nav')} bind:this={navEl}>
+      <nav class="toc" aria-label={t('settings.nav')} bind:this={navEl} ontransitionend={follow}>
         <ul>
           {#each toc.filter((s) => isAdmin() || !ADMIN_SECTIONS.has(s.id)) as s (s.id)}
             {@const open = active === s.id}
@@ -185,14 +189,17 @@
                   activeGroup = '';
                 }}>{s.label}</a
               >
-              {#if open && list}
-                <ul class="groups">
-                  {#each list as g (g.id)}
-                    <li>
-                      <a href="#{g.id}" aria-current={activeGroup === g.id ? 'true' : undefined} onclick={() => (activeGroup = g.id)}>{g.label}</a>
-                    </li>
-                  {/each}
-                </ul>
+              <!-- Always in the page, folded to no height until its section is current (see .fold). -->
+              {#if list}
+                <div class="fold">
+                  <ul class="groups">
+                    {#each list as g (g.id)}
+                      <li>
+                        <a href="#{g.id}" aria-current={activeGroup === g.id ? 'true' : undefined} onclick={() => (activeGroup = g.id)}>{g.label}</a>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
               {/if}
             </li>
           {/each}
@@ -270,14 +277,16 @@
     display: none;
   }
   @media (min-width: 64rem) {
+    /* Twice the first width (13rem), as the owner asked, but never more than 40% of the page: on a laptop the sections keep their room. */
     .layout {
-      grid-template-columns: 13rem minmax(0, 1fr);
+      grid-template-columns: min(26rem, 40%) minmax(0, 1fr);
       align-items: start;
     }
     .toc {
       display: block;
       position: sticky;
       top: var(--sp-6);
+      scroll-behavior: smooth; /* the index follows the page without a jump (base.css turns it off for reduced motion) */
       /* Taller than the window (23 links, more with a section open): it scrolls on its own, and the script keeps the current link in view. */
       max-height: calc(100dvh - 2 * var(--sp-6));
       overflow-y: auto;
@@ -324,8 +333,32 @@
   .toc a[aria-current='true'] {
     border-inline-start-color: var(--c-accent);
   }
-  .groups a {
+  /* A section's groups open and close by height: a one-row grid goes from 0fr to 1fr. Folded, the list is also visibility: hidden (switched
+     after the fold, and at once on opening), so its links are out of the tab order and the accessibility tree. base.css shortens every
+     transition under prefers-reduced-motion. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+  .open > .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.25s ease,
+      visibility 0s;
+  }
+  .toc .groups {
+    min-height: 0;
+    overflow: hidden;
+    margin-inline-start: -1px; /* the links' own -1px would stick out of the clip and lose a pixel of the accent edge */
+  }
+  .toc .groups a {
     min-height: 2rem;
+    margin-inline-start: 0;
     padding-block: var(--sp-1);
     padding-inline-start: var(--sp-5);
     font-size: var(--fs-sm);

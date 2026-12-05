@@ -1,8 +1,24 @@
 // Settings save from the UI: the whole editable document goes back to the server, so a read-only
 // field the server added (ics_feed_url, providers, ...) must never be sent along.
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
 import { AXE_TAGS, overflowOffenders } from '../harness/m86.js';
+
+/** The index has stopped moving: its folds are open or shut and neither it nor the page is still scrolling. */
+const still = (page: Page, label: string) =>
+  page.evaluate(async (name) => {
+    const nav = document.querySelector(`nav[aria-label="${name}"]`);
+    let last = [-1, -1];
+    let steady = 0;
+    while (steady < 5) {
+      await new Promise(requestAnimationFrame);
+      const now = [window.scrollY, nav?.scrollTop ?? 0];
+      const moving = nav?.getAnimations({ subtree: true }).length;
+      steady = !moving && now[0] === last[0] && now[1] === last[1] ? steady + 1 : 0;
+      last = now;
+    }
+  }, label);
 
 test('changing the name and the app language in Settings saves and sticks after a reload', async ({
   page,
@@ -89,7 +105,7 @@ test('the Settings index opens the groups of the section on screen and marks the
   await openApp(page, '/settings');
   const index = page.getByRole('navigation', { name: 'Settings sections' });
   const current = index.locator('a[aria-current="true"]'); // one at a time: the group being read, else its section
-  const groups = index.locator('ul ul a');
+  const groups = index.locator('ul ul a:visible'); // a closed section's list stays in the page, folded and hidden
   const scrollTo = (id: string) =>
     page.evaluate((i) => document.getElementById(i)?.scrollIntoView(), id);
   await expect(page.locator('#chart-appearance')).toBeAttached(); // the chart sections mount after the page loads
@@ -116,11 +132,15 @@ test('the Settings index opens the groups of the section on screen and marks the
     'aria-current',
     'true',
   );
-  const box = await current.boundingBox();
-  expect(
-    box && box.y >= 0 && box.y + box.height <= 900,
-    'the current link is inside the window',
-  ).toBe(true);
+  await expect
+    .poll(
+      async () => {
+        const box = await current.boundingBox(); // the index follows the page smoothly, so it may still be on its way
+        return box !== null && box.y >= 0 && box.y + box.height <= 900;
+      },
+      { message: 'the current link is inside the window' },
+    )
+    .toBe(true);
 
   // A click on a group link lands the group at the line where anchors land, and marks it at once.
   await index.getByRole('link', { name: 'Hebrew date' }).click();
@@ -137,7 +157,7 @@ test('the Settings index opens the groups of the section on screen and marks the
     .getByRole('radio', { name: '简体中文' })
     .check(); // scrolls up to Profile
   await scrollTo('charts');
-  const groupsZh = page.getByRole('navigation', { name: '设置分区' }).locator('ul ul a'); // its name is translated too
+  const groupsZh = page.getByRole('navigation', { name: '设置分区' }).locator('ul ul a:visible'); // its name is translated too
   await expect(groupsZh.first()).toHaveText('语言');
   const hrefs = await groupsZh.evaluateAll((as) =>
     as.map((a) => a.getAttribute('href')?.slice(1) ?? ''),
@@ -167,6 +187,7 @@ for (const [locale, scheme, name] of [
     await page.evaluate(() => document.getElementById('charts-vedic')?.scrollIntoView());
     const index = page.getByRole('navigation', { name });
     await expect(index.locator('a[aria-current="true"]')).toHaveAttribute('href', '#charts-vedic');
+    await still(page, name);
     const result = await new AxeBuilder({ page })
       .include(`nav[aria-label="${name}"]`)
       .withTags(AXE_TAGS)
@@ -188,3 +209,59 @@ for (const [locale, scheme, name] of [
     expect(sideways, 'the index has no horizontal scrollbar').toBeLessThanOrEqual(0);
   });
 }
+
+test('the Settings index is twice as wide as it was, and its groups open and close over a moment, not at once', async ({
+  page,
+  diary,
+}) => {
+  void diary;
+  const label = 'Settings sections';
+  const index = page.getByRole('navigation', { name: label });
+  const rem = () =>
+    page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  // 13rem was the first width. 26rem is twice that where the page has room; on a laptop window the index takes 40% of the page at
+  // most, so the sections keep theirs.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page, '/settings');
+  await expect(page.locator('#chart-appearance')).toBeAttached();
+  expect((await index.boundingBox())?.width).toBeCloseTo(26 * (await rem()), 0);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const narrow = (await index.boundingBox())?.width ?? 0;
+  expect(narrow).toBeGreaterThan(1.8 * 13 * (await rem()));
+  expect(narrow).toBeLessThan(26 * (await rem()));
+
+  // Charts' list grows and shrinks through the heights in between: sampled on every frame while the page scrolls to the section and away.
+  const fold = index.locator('li:has(> a[href="#charts"]) > div');
+  await expect(fold).toBeAttached();
+  const sample = (target: string) =>
+    fold.evaluate(async (el, id) => {
+      const heights: number[] = [];
+      const end = performance.now() + 3000;
+      document.getElementById(id)?.scrollIntoView();
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        heights.push(el.getBoundingClientRect().height);
+      }
+      return heights;
+    }, target);
+  const opening = await sample('charts');
+  const full = Math.max(...opening);
+  expect(full, 'the list opens').toBeGreaterThan(200);
+  expect(opening[0], 'it starts shut').toBe(0);
+  expect(
+    opening.some((h) => h > 0 && h < full - 1),
+    'it opens through the heights between',
+  ).toBe(true);
+  await still(page, label);
+  const closing = await sample('more');
+  expect(closing[closing.length - 1], 'it ends shut').toBe(0);
+  expect(
+    closing.some((h) => h > 0 && h < full - 1),
+    'it closes through the heights between',
+  ).toBe(true);
+
+  // Reduced motion: the same change, with no time to see (base.css shortens every transition).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const seconds = await fold.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+  expect(seconds).toBeLessThanOrEqual(0.001);
+});
