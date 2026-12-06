@@ -167,7 +167,7 @@
 
 <svelte:window onscroll={spyGroup} />
 
-<Page title={t('settings.title')} lead={t('settings.lead')} width="wide">
+<Page title={t('settings.title')} lead={t('settings.lead')} width="wider">
   {#if loaded.loading}
     <Skeleton lines={10} />
   {:else if loaded.error}
@@ -277,9 +277,10 @@
     display: none;
   }
   @media (min-width: 64rem) {
-    /* Twice the first width (13rem), as the owner asked, but never more than 40% of the page: on a laptop the sections keep their room. */
+    /* Three quarters of the second width (26rem), i.e. 1.5 times the first (13rem); never more than 30% of the page, so on a laptop
+       the sections keep their room. */
     .layout {
-      grid-template-columns: min(26rem, 40%) minmax(0, 1fr);
+      grid-template-columns: min(19.5rem, 30%) minmax(0, 1fr);
       align-items: start;
     }
     .toc {
@@ -296,6 +297,37 @@
        section about 8.5rem tall (measured at 1280 and 1440 wide); a much shorter last section leaves the index on the one above. */
     .sections {
       padding-block-end: calc(100dvh - 14rem);
+      /* Titles stay at the top while their section scrolls: the section's title row, then the title of the group being read under it.
+         --section-bar and --group-bar are the heights of the two rows; every offset below comes from them. */
+      --section-title-position: sticky;
+      --section-bar: 3rem;
+      --section-bar-line: 1px solid var(--c-line);
+      --section-bar-gap: var(--sp-2);
+      --group-bar: 2.5rem;
+    }
+    /* A group title: a legend taken out of the fieldset's own legend slot (a rendered legend cannot stick; Defaults and Professional
+       already float theirs) or an h3. It lands, and sticks, right under the section's title row: scroll-padding-top plus this margin. */
+    .sections :global(legend[data-index]),
+    .sections :global(h3[data-index]) {
+      position: sticky;
+      top: var(--section-bar);
+      z-index: 1;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: var(--group-bar);
+      margin: 0;
+      padding: 0;
+      background: var(--c-paper-raised);
+      scroll-margin-top: calc(var(--section-bar) - var(--sp-6));
+    }
+    .sections :global(legend[data-index]) {
+      float: left;
+    }
+    /* A focused control that the browser scrolls into view must not stop under the two rows (WCAG 2.4.11): it lands below them. */
+    .sections :global(:is(input, select, textarea, button, a[href], summary, [tabindex='0'])) {
+      scroll-margin-top: calc(var(--section-bar) + var(--group-bar) - var(--sp-6));
     }
   }
   .toc ul {

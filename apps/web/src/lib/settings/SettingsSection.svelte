@@ -21,13 +21,12 @@
 </script>
 
 <section {id} class="section surface" aria-labelledby="{id}-h">
-  <header>
-    <div class="heading">
-      <h2 id="{id}-h" tabindex="-1">{title}</h2>
-      {#if help}<Hint term={help} />{/if}
-    </div>
-    {#if lead}<p class="lead">{lead}</p>{/if}
-  </header>
+  <!-- The title row is a direct child of the section so it can stay at the top while the section scrolls (see .heading). -->
+  <div class="heading" class:bare={!lead}>
+    <h2 id="{id}-h" tabindex="-1">{title}</h2>
+    {#if help}<Hint term={help} />{/if}
+  </div>
+  {#if lead}<p class="lead">{lead}</p>{/if}
   {#if onsave}
     <form
       class="stack"
@@ -55,13 +54,25 @@
     padding: var(--sp-5);
     scroll-margin-top: var(--sp-6);
   }
-  header {
-    margin-bottom: var(--sp-4);
-  }
+  /* A page can pin the title row while its section scrolls, by setting --section-bar (the row's height) and
+     --section-title-position: sticky on a parent (Settings does, from 64rem; --section-bar-line and --section-bar-gap add a rule under the
+     row and some room below it). Elsewhere these fall back to a plain row. */
   .heading {
     display: flex;
     align-items: center;
     gap: var(--sp-1);
+    position: var(--section-title-position, static);
+    top: 0;
+    z-index: 2;
+    min-height: var(--section-bar, 0);
+    margin-inline: calc(-1 * var(--sp-5));
+    padding-inline: var(--sp-5);
+    background: var(--c-paper-raised);
+    border-bottom: var(--section-bar-line, 0);
+    margin-bottom: var(--section-bar-gap, 0);
+  }
+  .heading.bare {
+    margin-bottom: var(--sp-4);
   }
   h2 {
     font-size: var(--fs-lg);
@@ -70,7 +81,7 @@
     outline: none;
   }
   .lead {
-    margin-top: var(--sp-1);
+    margin: var(--sp-1) 0 var(--sp-4);
     max-width: var(--measure);
     color: var(--c-ink-muted);
   }

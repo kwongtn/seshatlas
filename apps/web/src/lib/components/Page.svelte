@@ -12,7 +12,7 @@
     lead?: string | undefined;
     /** A Beginner mode term for an (i) at the end of the lead (ADR-0080), or beside the title when there is no lead (ADR-0084). */
     help?: string | undefined;
-    width?: 'narrow' | 'normal' | 'wide';
+    width?: 'narrow' | 'normal' | 'wide' | 'wider';
     /** Visually hide the h1 (it stays the page's heading for screen readers). */
     hideTitle?: boolean;
     actions?: Snippet;
@@ -61,6 +61,10 @@
   .normal,
   .wide {
     max-width: 78rem;
+  }
+  /* Settings: a quarter more than 78rem, for its index and a section side by side. */
+  .wider {
+    max-width: 83rem;
   }
   @media (min-width: 64rem) {
     .page {

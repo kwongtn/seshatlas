@@ -3,7 +3,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
-import { AXE_TAGS, overflowOffenders } from '../harness/m86.js';
+import { AXE_TAGS, focusObscured, overflowOffenders } from '../harness/m86.js';
 
 /** The index has stopped moving: its folds are open or shut and neither it nor the page is still scrolling. */
 const still = (page: Page, label: string) =>
@@ -210,25 +210,32 @@ for (const [locale, scheme, name] of [
   });
 }
 
-test('the Settings index is twice as wide as it was, and its groups open and close over a moment, not at once', async ({
+test('the Settings index is 1.5 times its first width and the sections a quarter wider, and its groups open and close over a moment, not at once', async ({
   page,
   diary,
 }) => {
   void diary;
   const label = 'Settings sections';
   const index = page.getByRole('navigation', { name: label });
+  const sections = page.locator('.sections');
   const rem = () =>
     page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-  // 13rem was the first width. 26rem is twice that where the page has room; on a laptop window the index takes 40% of the page at
-  // most, so the sections keep theirs.
+  // 13rem was the first width, 26rem the second (the owner asked for twice, then for 75% of that). 19.5rem is the third where the page has room;
+  // on a laptop window the index takes 30% of the page at most, so the sections keep theirs.
   await page.setViewportSize({ width: 1440, height: 900 });
   await openApp(page, '/settings');
   await expect(page.locator('#chart-appearance')).toBeAttached();
-  expect((await index.boundingBox())?.width).toBeCloseTo(26 * (await rem()), 0);
+  expect((await index.boundingBox())?.width).toBeCloseTo(19.5 * (await rem()), 0);
+  // The sections were 46.5rem wide at 1920 (the page 78rem, less its 2rem sides, the index and the 1.5rem gap); a quarter more is 58rem,
+  // which is what the 83rem page leaves beside the 19.5rem index.
+  await page.setViewportSize({ width: 1920, height: 900 });
+  expect((await sections.boundingBox())?.width).toBeGreaterThan(1.24 * 46.5 * (await rem()));
   await page.setViewportSize({ width: 1280, height: 900 });
   const narrow = (await index.boundingBox())?.width ?? 0;
-  expect(narrow).toBeGreaterThan(1.8 * 13 * (await rem()));
-  expect(narrow).toBeLessThan(26 * (await rem()));
+  expect(narrow).toBeGreaterThan(1.3 * 13 * (await rem()));
+  expect(narrow).toBeLessThan(19.5 * (await rem()));
+  // A window too small for the full quarter still gives the sections more than they had (557 px at 1280).
+  expect((await sections.boundingBox())?.width).toBeGreaterThan(600);
 
   // Charts' list grows and shrinks through the heights in between: sampled on every frame while the page scrolls to the section and away.
   const fold = index.locator('li:has(> a[href="#charts"]) > div');
@@ -264,4 +271,117 @@ test('the Settings index is twice as wide as it was, and its groups open and clo
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const seconds = await fold.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
   expect(seconds).toBeLessThanOrEqual(0.001);
+});
+
+// A section's title row, and under it the title of the group being read, stay at the top of the window while the section scrolls (ADR-0137).
+// Real position: sticky, so this measures where they are, never what the CSS says. Both are from 64rem: a phone already has its sticky top bar.
+test('the section title and the title of the group being read stay at the top while the section scrolls, and a group link lands the title under them', async ({
+  page,
+  diary,
+}) => {
+  void diary;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page, '/settings');
+  await expect(page.locator('#chart-appearance')).toBeAttached();
+  const index = page.getByRole('navigation', { name: 'Settings sections' });
+  const current = index.locator('a[aria-current="true"]');
+  const top = (sel: string) =>
+    page.evaluate((s) => {
+      const r = document.querySelector(s)?.getBoundingClientRect();
+      return r ? { top: r.top, bottom: r.bottom } : null;
+    }, sel);
+
+  // Before the section reaches the top its title is an ordinary row, in the page.
+  const rest = await top('#charts > .heading');
+  expect(rest?.top, 'the title row is in the page until its section scrolls').toBeGreaterThan(100);
+
+  // A click on a group link lands its title right under the section's title row, and the row is at the top of the window.
+  await index.getByRole('link', { name: 'Charts', exact: true }).click(); // opens the section's groups
+  await expect(current).toHaveText('Charts');
+  await index.getByRole('link', { name: 'Western chart' }).click();
+  await expect(current).toHaveText('Western chart');
+  await expect
+    .poll(async () => {
+      const bar = await top('#charts > .heading');
+      const group = await top('#charts-western');
+      return bar && group ? [Math.round(bar.top), Math.round(group.top - bar.bottom)] : null;
+    })
+    .toEqual([0, 0]);
+
+  // Deep in the section (the Western chart group is longer than the window) both are where they were, and the group is still the one marked.
+  for (const dy of [250, 400]) {
+    await page.evaluate((d) => window.scrollBy(0, d), dy);
+    const bar = await top('#charts > .heading');
+    const group = await top('#charts-western');
+    expect(Math.round(bar?.top ?? 99), `section title after ${dy}px`).toBe(0);
+    expect(Math.round((group?.top ?? 99) - (bar?.bottom ?? 0)), `group title after ${dy}px`).toBe(
+      0,
+    );
+    await expect(current).toHaveText('Western chart');
+  }
+
+  // Every group lands under the title row and takes over from the one above, and the title row goes with its section.
+  for (const [id, name] of [
+    ['charts-kp', 'KP'],
+    ['charts-hebrew', 'Hebrew date'],
+    ['defaults-bundle', 'Context bundles'],
+  ] as const) {
+    await index
+      .getByRole('link', { name: id.startsWith('charts') ? 'Charts' : 'Defaults', exact: true })
+      .click(); // a group link is there once its section is open
+    await expect(index.getByRole('link', { name, exact: true })).toBeVisible();
+    await index.getByRole('link', { name, exact: true }).click();
+    await expect(current).toHaveText(name);
+    await expect
+      .poll(
+        async () => {
+          const group = await top(`#${id}`);
+          const bar = await top(`#${id}`.replace(/^#(charts|defaults)-.*/, '#$1 > .heading'));
+          return group && bar ? [Math.round(bar.top), Math.round(group.top - bar.bottom)] : null;
+        },
+        { message: id },
+      )
+      .toEqual([0, 0]);
+  }
+
+  // A phone-sized window keeps the rows in the page (its own sticky top bar is there already).
+  await page.setViewportSize({ width: 800, height: 900 });
+  expect(
+    await page.locator('#charts > .heading').evaluate((el) => getComputedStyle(el).position),
+  ).toBe('static');
+  expect(
+    await page.locator('#charts-western').evaluate((el) => getComputedStyle(el).position),
+  ).toBe('static');
+});
+
+// WCAG 2.4.11: two sticky rows are about 90 px of chrome. Tabbing back up through a long group scrolls each control into view, and it must stop below them.
+test('a control reached by Shift+Tab inside a long section is never under the sticky title rows', async ({
+  page,
+  diary,
+}) => {
+  void diary;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page, '/settings');
+  await expect(page.locator('#chart-appearance')).toBeAttached();
+  // Start below the Charts section: the first control after it, then walk back up through every Charts control.
+  await page.locator('#filters').scrollIntoViewIfNeeded();
+  await page.locator('#filters').locator('button, input, select, a[href]').first().focus();
+  const below = await page.locator('#charts').evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(below, 'Charts is above the window').toBeLessThan(0);
+  const seen: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Shift+Tab');
+    const inCharts = await page.evaluate(() => !!document.activeElement?.closest('#charts'));
+    if (!inCharts) continue;
+    const obscured = await focusObscured(page);
+    const where = await page.evaluate(() => {
+      const r = document.activeElement?.getBoundingClientRect();
+      return r ? { top: Math.round(r.top), tag: document.activeElement?.tagName } : null;
+    });
+    seen.push(`${where?.tag}@${where?.top}`);
+    expect(obscured, `step ${i}: ${seen.join(' ')}`).toBeNull();
+    // Scrolled into view from above, the control is below the two rows (3rem + 2.5rem), not at the page's own 2rem padding.
+    expect(where?.top ?? 0, `step ${i}`).toBeGreaterThanOrEqual(88 - 1);
+  }
+  expect(seen.length, 'the walk went through the Charts controls').toBeGreaterThan(10);
 });
