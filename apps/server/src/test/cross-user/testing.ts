@@ -1,5 +1,5 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
-// Raw-database helpers of the cross-user matrix: a digest of every table, and a SAVEPOINT around an attack. They are test support
+// Raw-database helpers of the cross-user matrix: a digest of every table, and a rolled-back transaction around an attack. Test support
 // (the portability guard allows raw handles in `testing.ts` files, like mcp/testing.ts); nothing here ships.
 
 import { sqliteClient } from '../../db/sqlite.js';
@@ -55,19 +55,27 @@ export function diff(before: Digest, after: Digest, ignoreUser?: string) {
   return { lost, added };
 }
 
-/** Runs `fn` inside a SAVEPOINT and rolls it back: an attack that works leaves nothing behind for the next test. */
+const UNDO = new Error('rolled back on purpose');
+
+/**
+ * Runs `fn` inside a transaction and rolls it back: an attack that works leaves nothing behind for the next test. The
+ * transaction is the facade's (M11): `app.request` runs in this async context, so the app's own transactions nest as
+ * savepoints under it, as they nested under the raw SAVEPOINT this used before (a raw BEGIN would now collide).
+ */
 export async function rolledBack<T>(
   srv: TestServer,
   on: boolean,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const raw = sqliteClient(srv.ctx.db);
   if (!on) return fn();
-  raw.exec('SAVEPOINT xuser');
+  let out: { value: T } | undefined;
   try {
-    return await fn();
-  } finally {
-    raw.exec('ROLLBACK TO xuser');
-    raw.exec('RELEASE xuser');
+    await srv.ctx.db.tx(async () => {
+      out = { value: await fn() };
+      throw UNDO;
+    });
+  } catch (e) {
+    if (e !== UNDO) throw e;
   }
+  return (out as { value: T }).value;
 }
