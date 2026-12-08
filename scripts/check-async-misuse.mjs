@@ -412,12 +412,9 @@ export function scan({ root, projects = PROJECTS }) {
       if (ESCAPE.test(l) && !attached.has(`${file}:${i}`)) unused.push(`${file}:${i + 1}`);
     });
   }
+  const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0); // code-unit order: the same on every machine and locale
   findings.sort(
-    (a, b) =>
-      a.file.localeCompare(b.file) ||
-      a.line - b.line ||
-      a.col - b.col ||
-      a.rule.localeCompare(b.rule),
+    (a, b) => cmp(a.file, b.file) || a.line - b.line || a.col - b.col || cmp(a.rule, b.rule),
   );
   return { files, findings, escapes: used.size, unused };
 }

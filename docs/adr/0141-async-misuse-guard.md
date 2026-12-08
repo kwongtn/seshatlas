@@ -10,7 +10,7 @@ fire-and-forget whose rejection nobody sees (Node then crashes on an unhandled r
 response). `if (!hasPassphrase(tx))` tests a `Promise`, which is always truthy. `${row}` prints `[object Promise]`.
 `expect(() => f()).not.toThrow()` passes while the promise rejects. Measured on a copy of the tree with `writeAudit` and
 `hasPassphrase` made `async` (callers untouched) and three `await`s removed: `tsc` reported **3** of the **22** broken
-sites (TS2801, a bare `if (promise)`); this guard reported all 22 (handoff `docs/handoffs/m11-async-guard.md`).
+sites (TS2801, a bare `if (promise)`; its other errors were an unrelated work-in-progress file); this guard reported all 22 (handoff `docs/handoffs/m11-async-guard.md`).
 
 ## Decisions
 1. **`scripts/check-async-misuse.mjs`, in `pnpm check` after the workspace typecheck and before vitest** (type errors are
@@ -68,7 +68,7 @@ sites (TS2801, a bare `if (promise)`); this guard reported all 22 (handoff `docs
    on as well would add warnings, not coverage. Revisit when they leave the nursery.
 
 ## Cost
-About 18 s wall on this Mac at a normal load (25 to 31 s of CPU), most of it the type checker resolving the bodies the
+18 to 23 s wall on this Mac at a normal load (25 to 31 s of CPU), most of it the type checker resolving the bodies the
 rules ask about; 166 s wall when the machine ran at a load average of 60 with other agents' test runs. The fixture test
 (`scripts/check-async-misuse.test.ts`, its own small Program in a temp directory) runs in 2 to 3 s.
 

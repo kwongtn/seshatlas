@@ -7,7 +7,11 @@ decision record is [ADR-0141](../adr/0141-async-misuse-guard.md).
 - `scripts/check-async-misuse.mjs`: rules R1 floating, R2 condition, R3 coercion, R4 test misuse, R5 async iteration,
   R6 throw boundary; escape `// async-ok: <reason, 8+ characters>`; `--report`. Projects: the `PROJECTS` constant.
 - `scripts/check-async-misuse.test.ts`: fixtures in a temp directory, 5 tests, about 2 s.
-- Root `package.json`: script `async-guard`; `check` runs the guard after `-r --if-present typecheck` and before vitest.
+- Root `package.json` (**edited, NOT committed**: the file also holds another agent's unfinished `schemas:pg`, `db:generate`,
+  `pg:*` and `db-generate.mjs --check` hunks, AGENT-RULES rule 7). Until it is committed, the committed `pnpm check` does
+  not run the guard. The two hunks to sweep:
+  - the script line `"async-guard": "node scripts/check-async-misuse.mjs",` (after `"portability"`),
+  - `&& node scripts/check-async-misuse.mjs` in `check`, between `-r --if-present typecheck` and `vitest run`.
 
 ## Findings on the current tree (2026-12-09)
 One, a true positive, fixed:
@@ -36,11 +40,12 @@ gave R2 at `auth/routes.ts:29, 83, 152, 165`, `auth/setup.ts:31`, `main.ts:30`, 
 `auth/reset.ts:74`, `people/audit.ts:44`, `people/notice.ts:44`, `people/purge.ts:147`, `people/routes.ts:67, 110` and,
 through `operatorAudit` (which returns `writeAudit(...)` and so became a promise too), `people/cli.ts:72, 89, 119, 121`.
 `tsc -p apps/server/tsconfig.json` on the same copy reported only 3 of the 22 (TS2801 at `routes.ts:83`, `:152`,
-`setup.ts:31`: a bare `if (promise)`). Outputs: `run-copy-baseline.txt`, `run-copy-mutated.txt`, `tsc-mutated.txt` in
+`setup.ts:31`: a bare `if (promise)`); its other errors were in `src/db/schema-pg-parity.test.ts`, another agent's
+work in progress copied mid-edit, unrelated to the mutation. Outputs: `run-copy-baseline.txt`, `run-copy-mutated.txt`, `tsc-mutated.txt` in
 `/private/tmp/claude-501/s/361461587217/scratchpad/m11/asyncguard/`. The Biome probe is in `biome-probe/` there.
 
 ## Runtime
-About 18 s wall at a normal load (25 to 31 s CPU), 166 s wall at a load average of 60 (other agents' test runs). The
+18 to 23 s wall at a normal load (25 to 31 s CPU; `tsc -p apps/server` alone took 24.5 s), 166 s wall at a load average of 60 (other agents' test runs). The
 fixture test takes 2 to 3 s.
 
 ## For the conversion (stage 2)
