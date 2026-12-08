@@ -99,6 +99,105 @@ describe('SQL portability guard', () => {
     expect(real).toEqual([]);
   });
 
+  it('gates PostgreSQL driver imports outside the PostgreSQL adapters, present or not', () => {
+    const imports = [
+      "import pg from 'pg';",
+      "import type { PoolClient } from 'pg';",
+      "import Cursor from 'pg-cursor';",
+      "import postgres from 'postgres';",
+      "import { drizzle } from 'drizzle-orm/node-postgres';",
+      "import { pgTable } from 'drizzle-orm/pg-core';",
+      "export { drizzle } from 'drizzle-orm/postgres-js';",
+      "import 'pg';",
+      "const { Pool } = await import('pg');",
+    ].join('\n');
+    const lookAlikes = [
+      "import { openPgDb } from './db/pg.js';",
+      "import { pgvector } from 'pgvector';",
+      "import { schemaPg } from '../db/schema.pg.js';",
+      "const s = 'from pg';",
+    ].join('\n');
+    const adapters = [
+      'apps/server/src/db/pg.ts',
+      'apps/server/src/db/migrate-pg.ts',
+      'apps/server/src/db/pg-locks.ts',
+      'apps/server/src/db/pg-codecs.ts',
+      'apps/server/src/db/schema.pg.ts',
+      'apps/server/src/dbtool/copy/engine.ts',
+    ];
+    const root = tree({
+      [SRC]: imports,
+      'apps/server/src/y.ts': lookAlikes,
+      ...Object.fromEntries(adapters.map((f) => [f, imports])),
+    });
+    expect(scan(root).get(`${SRC}\tpg-driver-import`)).toBe(9);
+    expect(scan(root).has('apps/server/src/y.ts\tpg-driver-import')).toBe(false);
+    const { problems, notes } = check(root, {});
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(
+      /^apps\/server\/src\/x\.ts: pg-driver-import x9 \(baseline allows 0\)/,
+    );
+    expect(notes).toEqual([]);
+    // the allowlist is on the pattern: adapters that do not exist yet need no baseline line and print no note
+    expect(check(tree({ [SRC]: 'const a = 1;' }), {})).toMatchObject({ problems: [], notes: [] });
+  });
+
+  it('gates ILIKE, ilike( and notIlike( apart from LIKE, which keeps like( and gains notLike(', () => {
+    const root = tree({
+      [SRC]: [
+        "sql`SELECT id FROM people WHERE name ILIKE '%a%'`;",
+        "sql`SELECT id FROM people WHERE name NOT ILIKE '%a%'`;",
+        'where(ilike(people.name, q));',
+        'where(notIlike(people.name, q));',
+      ].join('\n'),
+      'apps/server/src/y.ts': [
+        "sql`SELECT id FROM people WHERE name LIKE '%a%'`;",
+        'where(like(people.name, q));',
+        'where(notLike(people.name, q));',
+        "const s = 'I like it'; const unlike = 1; isLike(x);",
+      ].join('\n'),
+    });
+    const counts = scan(root);
+    expect(counts.get(`${SRC}\tilike`)).toBe(4);
+    expect(counts.has(`${SRC}\tlike`)).toBe(false);
+    expect(counts.get('apps/server/src/y.ts\tlike')).toBe(3);
+    expect(counts.has('apps/server/src/y.ts\tilike')).toBe(false);
+    expect(check(root, {}).problems.map((p: string) => p.split('\n')[0])).toEqual([
+      'apps/server/src/x.ts: ilike x4 (baseline allows 0)',
+      'apps/server/src/y.ts: like x3 (baseline allows 0)',
+    ]);
+  });
+
+  it('applies the schema patterns to schema.ts or schema.sqlite.ts, never to the generated schema.pg.ts', () => {
+    const body = [
+      "import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';",
+      "export const t = sqliteTable('t', { seq: integer('seq').primaryKey({ autoIncrement: true }), data: blob('data'),",
+      "  tags: text('tags').default(sql`'[]'`) });",
+    ].join('\n');
+    const files = ['schema.ts', 'schema.sqlite.ts', 'schema.pg.ts'].map(
+      (f) => `apps/server/src/db/${f}`,
+    );
+    const counts = scan(tree(Object.fromEntries(files.map((f) => [f, body]))));
+    for (const f of files.slice(0, 2))
+      for (const id of [
+        'schema-column-type',
+        'schema-default-sql',
+        'driver-import',
+        'autoincrement',
+      ])
+        expect(counts.has(`${f}\t${id}`), `${f} ${id}`).toBe(true);
+    expect(counts.has(`${files[2]}\tschema-column-type`)).toBe(false);
+    expect(counts.has(`${files[2]}\tschema-default-sql`)).toBe(false);
+    // after the M11.0 rename the SQLite schema keeps its driver import and seq keys without a baseline line
+    const renamed = tree({
+      [files[1]]: [
+        "import { integer, sqliteTable } from 'drizzle-orm/sqlite-core';",
+        "export const t = sqliteTable('t', { seq: integer('seq').primaryKey({ autoIncrement: true }) });",
+      ].join('\n'),
+    });
+    expect(check(renamed, {}).problems).toEqual([]);
+  });
+
   it('passes on the real repository', () => {
     const { problems } = check(join(import.meta.dirname, '..'));
     expect(problems).toEqual([]);

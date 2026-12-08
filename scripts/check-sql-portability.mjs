@@ -13,8 +13,18 @@ const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.lock']);
 // Test code and its helpers are SQLite-only by nature; M11 swaps their raw access for helpers (doc section 8).
 const TEST_SUPPORT = /(?:\.test\.ts|\/testing\.ts|\/fixtures-[\w-]+\.ts|\/test\/[^/]+\.ts)$/;
 
+// The SQLite schema: schema.ts today, schema.sqlite.ts once schema.ts becomes the backend switch (M11.0). The generated
+// schema.pg.ts is never matched.
+const SQLITE_SCHEMA = /^apps\/server\/src\/db\/schema(?:\.sqlite)?\.ts$/;
+// The PostgreSQL adapters (m11-contracts.md sections 9 and 10, ADR-0139, ADR-0143); files that do not exist yet cost nothing.
+const PG_ADAPTERS =
+  /^apps\/server\/src\/(?:db\/(?:pg|migrate-pg|pg-locks|pg-codecs|schema\.pg)\.ts|dbtool\/)/;
+// dbtool/ (M11.3 dump and copy) reads both dialects' table configs, so it may import either dialect module.
+const SQLITE_ADAPTERS = /^apps\/server\/src\/(?:db\/schema(?:\.sqlite)?\.ts|dbtool\/)/;
+
 /**
  * `sample` is a line the pattern must catch (the test checks every one). `only` limits a pattern to files.
+ * `adapters` (a path regex) exempts the files where the pattern is the point; `check` skips them, `--report` still counts them.
  * `info` patterns are counted and printed but never fail: they measure the later sync-to-async work.
  */
 export const PATTERNS = [
@@ -29,8 +39,17 @@ export const PATTERNS = [
     id: 'driver-import',
     re: /\bfrom\s+['"](?:better-sqlite3|drizzle-orm\/(?:better-sqlite3|sqlite-core)(?:\/[\w-]+)?)['"]/g,
     sample: "import Database from 'better-sqlite3';",
+    adapters: SQLITE_ADAPTERS,
     why: 'a SQLite driver or dialect import outside the db module ties that file to SQLite',
     fix: 'take the database from app.db; only apps/server/src/db/ imports the driver',
+  },
+  {
+    id: 'pg-driver-import',
+    re: /(?:\bfrom|\bimport)\s*\(?\s*['"](?:pg(?:-[\w-]+)?|postgres|drizzle-orm\/(?:node-postgres|pg-core|postgres-js)(?:\/[\w-]+)?)['"]/g,
+    adapters: PG_ADAPTERS,
+    sample: "import pg from 'pg';",
+    why: 'a PostgreSQL driver or dialect import outside the PostgreSQL adapters ties that file to one backend',
+    fix: 'take the database from app.db (the Db facade, db/exec.ts); only db/pg.ts, db/migrate-pg.ts, db/pg-locks.ts, db/pg-codecs.ts, the generated db/schema.pg.ts and dbtool/ import it',
   },
   {
     id: 'raw-statement',
@@ -79,6 +98,7 @@ export const PATTERNS = [
     re: /\bAUTOINCREMENT\b/gi,
     sample: 'id integer PRIMARY KEY AUTOINCREMENT NOT NULL,',
     why: 'the PostgreSQL twin needs an identity column',
+    adapters: SQLITE_SCHEMA,
     fix: 'only `seq` keys use it, via integer().primaryKey({ autoIncrement: true }) in schema.ts; ids are text',
   },
   {
@@ -160,14 +180,21 @@ export const PATTERNS = [
   },
   {
     id: 'like',
-    re: /\bLIKE\b|\blike\(/g,
+    re: /\bLIKE\b|\blike\(|\bnotLike\(/g,
     sample: "WHERE name LIKE 'a%' ESCAPE '\\'",
     why: 'LIKE ignores ASCII case in SQLite and respects it in PostgreSQL',
     fix: 'fold both sides with the shared fold function first, and escape % _ and backslash',
   },
   {
+    id: 'ilike',
+    re: /\b(?:not)?ilike\b/gi,
+    sample: 'where(ilike(people.name, pattern))',
+    why: 'ILIKE is PostgreSQL-only, and its case folding is not the one search uses (ADR-0140 folds in TypeScript, then LIKE or strpos)',
+    fix: 'fold both sides with the shared fold function (packages/core/src/search/fold.ts) and compare with LIKE, escaping % _ and backslash',
+  },
+  {
     id: 'schema-column-type',
-    only: /^apps\/server\/src\/db\/schema\.ts$/,
+    only: SQLITE_SCHEMA,
     re: /\b(?:blob|numeric|customType|sqliteView|sqliteTableCreator)\s*[(<]|\bgeneratedAlwaysAs\b|mode:\s*['"](?:timestamp|timestamp_ms|bigint)['"]|\.collate\(/g,
     sample: "data: blob('data'),",
     why: 'the PostgreSQL schema is generated from schema.ts; only text, integer, real, bool and json map 1:1',
@@ -175,7 +202,7 @@ export const PATTERNS = [
   },
   {
     id: 'schema-default-sql',
-    only: /^apps\/server\/src\/db\/schema\.ts$/,
+    only: SQLITE_SCHEMA,
     re: /\.default\(\s*sql\b/g,
     sample: "created: text('created').default(sql`CURRENT_TIMESTAMP`),",
     why: 'a raw SQL default is the usual place where dialects creep in',
@@ -282,7 +309,7 @@ export function check(root, baseline = JSON.parse(readFileSync(join(root, BASELI
     if (p.info) {
       const t = info.get(id) ?? { n: 0, files: 0 };
       info.set(id, { n: t.n + n, files: t.files + 1 });
-    } else if (!adapters.has(key)) {
+    } else if (!adapters.has(key) && !p.adapters?.test(file)) {
       const max = allowed.get(key)?.max ?? 0;
       if (n > max)
         problems.push(

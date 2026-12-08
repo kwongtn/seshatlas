@@ -5,8 +5,10 @@
 //   corepack pnpm mutation:user-scope            run all mutations
 //   corepack pnpm mutation:user-scope readings   run those whose id contains "readings"
 // Exit 0 when the baseline is green and every mutation is caught; 1 otherwise (a surviving mutation, a stale anchor, a red baseline).
+// Every anchor is checked on disk first: a missing file or an anchor that matches 0 or 2+ times is STALE, never SURVIVED (a moved
+// file is never transformed, so the suite would stay green). Not caught: a file that exists but the cross-user suite no longer loads.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +20,11 @@ const MIRROR_TEST = [
   'with three accounts every person has a folder that holds nothing of the other two, and something of their own',
 ];
 
-/** `find` must occur exactly once in `file`; `catches` are route keys (test titles) that must be among the failures. */
+/**
+ * `find` must occur exactly once in `file`; `catches` are route keys (test titles) that must be among the failures.
+ * Anchors that contain a synchronous Drizzle terminal (`.get()`, `.all()`, `.run()`, `.transaction(`, `$client`), so the M11.0
+ * async conversion must re-anchor them: `interpretation-accept` (ends in `.get()?.i;`). No other anchor contains one.
+ */
 export const MUTATIONS = [
   {
     id: 'readings-list',
@@ -184,10 +190,42 @@ function run(env, outFile) {
   return { status: r.status, failed, total, log: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }
 
-const only = process.argv[2];
-const dir = mkdtempSync(join(tmpdir(), 'xu-mutation-'));
-let bad = 0;
-try {
+/** Why a mutation cannot run (its file is gone, or its anchor does not match exactly once), or undefined. */
+export function staleness(m, base = root) {
+  const path = join(base, m.file);
+  if (!existsSync(path)) return `STALE: ${m.file} does not exist`;
+  const hits = readFileSync(path, 'utf8').split(m.find).length - 1;
+  if (hits !== 1) return `STALE ANCHOR (matches ${hits} times in ${m.file}, needs exactly 1)`;
+  return undefined;
+}
+
+function main() {
+  const only = process.argv[2];
+  const picked = MUTATIONS.filter((x) => !only || x.id.includes(only));
+  let bad = 0;
+  const live = [];
+  for (const m of picked) {
+    const stale = staleness(m);
+    if (!stale) live.push(m);
+    else {
+      bad++;
+      console.log(
+        `FAIL ${m.id}: ${m.what}\n       ${stale}; update scripts/mutation-user-scope.mjs`,
+      );
+    }
+  }
+  if (!live.length) process.exit(bad ? 1 : 0);
+  const dir = mkdtempSync(join(tmpdir(), 'xu-mutation-'));
+  try {
+    bad += proof(live, dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  process.exit(bad ? 1 : 0);
+}
+
+function proof(mutations, dir) {
+  let bad = 0;
   const base = run({}, join(dir, 'base.json'));
   if (base.status !== 0 || base.failed.length) {
     console.error(
@@ -197,7 +235,7 @@ try {
     process.exit(1);
   }
   console.log(`baseline: green, ${base.total} tests`);
-  for (const m of MUTATIONS.filter((x) => !only || x.id.includes(only))) {
+  for (const m of mutations) {
     const r = run(
       {
         XU_MUTATE_FILE: m.file.slice(SERVER.length),
@@ -219,7 +257,7 @@ try {
     if (!ok) bad++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${m.id}: ${m.what}\n       ${verdict}`);
   }
-} finally {
-  rmSync(dir, { recursive: true, force: true });
+  return bad;
 }
-process.exit(bad ? 1 : 0);
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
