@@ -10,6 +10,7 @@
       "**",
       "!schemas/*.json",
       "!**/*.generated.ts",
+      "!**/schema.pg.ts",
       "!**/*.md",
       "!**/*.yaml",
       "!**/*.yml",
