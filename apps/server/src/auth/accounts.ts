@@ -56,7 +56,8 @@ const loginRows = (app: AppContext) =>
     .orderBy(asc(users.created_at), asc(users.id));
 
 /** The accounts that can log in: active, with a passphrase. One predicate for the login path and `username_required`. */
-export const loginAccounts = (app: AppContext): Account[] => loginRows(app).all();
+export const loginAccounts = /*@m11*/async (app: AppContext): Promise<Account[]> =>
+  await app.db.rows(loginRows(app));
 
 /** True once any account holds a passphrase (any status): from then on setup is closed. */
 export function hasPassphrase(db: Exec): boolean {
@@ -142,8 +143,9 @@ export function ensureInstanceRow(
     /** MCP was on in the first account's settings before MU.4 split the switch: the instance starts on too (one-person upgrade). */
     mcp_available?: boolean;
   },
-  at: string = serverNow(app, seed.tz),
+  at?: string,
 ): void {
+  const stamp = at ?? (await serverNow(app, seed.tz));
   db.insert(instanceSettings)
     .values({
       id: INSTANCE_ID,
@@ -153,7 +155,7 @@ export function ensureInstanceRow(
       ...(seed.backup_time === undefined ? {} : { backup_time: seed.backup_time }),
       ...(seed.backup_keep === undefined ? {} : { backup_keep: seed.backup_keep }),
       ...(seed.mcp_available ? { mcp_available: true } : {}),
-      updated_at: at,
+      updated_at: stamp,
     })
     .onConflictDoNothing()
     .run();

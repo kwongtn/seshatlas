@@ -95,8 +95,8 @@ export function deleteReadingRows(
 }
 
 /** The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. */
-export function checkpointWal(app: AppContext): void {
-  app.db.$client.pragma('wal_checkpoint(TRUNCATE)');
+export /*@m11*/async function checkpointWal(app: AppContext): Promise<void> {
+  await app.db.checkpoint();
 }
 
 /** `POST /api/readings/:id/purge` after its checks: delete, leave a tombstone and an audit line (ids and counts), clean the files. */

@@ -108,7 +108,7 @@ export async function backup(
   const partial = `${path}.${newId()}.tmp`;
   try {
     await mkdir(app.paths.tmp, { recursive: true, mode: 0o700 });
-    app.db.$client.prepare('VACUUM INTO ?').run(snapshot);
+    await app.db.backupTo(snapshot);
     await chmod(snapshot, 0o600);
     const files: TarFile[] = [
       { path: 'db.sqlite', source: snapshot },

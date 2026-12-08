@@ -82,6 +82,8 @@ export function createContext(config: Config, o: ContextOverrides = {}): AppCont
     privateDir(dir);
   const db = openDb(o.dbFile ?? paths.db);
   const log = o.log ?? createLogger(config.logLevel);
+  const packs = new PackRegistry(db);
+  await packs.load();
   return {
     config,
     db,
@@ -89,7 +91,7 @@ export function createContext(config: Config, o: ContextOverrides = {}): AppCont
     clock: o.clock ?? Date.now,
     secret: loadSecret(config, paths),
     paths,
-    packs: new PackRegistry(db),
+    packs,
     argon: o.argon ?? DEFAULT_ARGON_COST,
     throttle: new LoginThrottle(o.throttle ?? DEFAULT_THROTTLE),
     learnLimit: new TokenBucket(o.learnLimit ?? DEFAULT_LEARN_BUCKET),

@@ -115,8 +115,9 @@ export async function freshSnapshots(
   /** The providers to compute (default: `SESHATLAS_PROVIDERS`; an entity's charts pass the others, ADR-0047). */
   ids: readonly string[] = app.config.providers,
   /** The stamp of a snapshot computed now: the owner's zone (`userNow` or `reqNow`), else the instance's. */
-  now: string = serverNow(app),
+  now?: string,
 ): Promise<{ snapshots: ContextSnapshot[]; changed: boolean }> {
+  const stamp = now ?? (await serverNow(app));
   if (!input) return { snapshots: [], changed: stored.length > 0 };
   let changed = false;
   const snapshots: ContextSnapshot[] = [];
@@ -133,7 +134,7 @@ export async function freshSnapshots(
         );
     if (keep) snapshots.push(keep);
     else {
-      snapshots.push({ id: newId(), ...(await computeOrRefuse(p, input, opts, { now })) });
+      snapshots.push({ id: newId(), ...(await computeOrRefuse(p, input, opts, { now: stamp })) });
       changed = true;
     }
   }

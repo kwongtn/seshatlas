@@ -57,6 +57,6 @@ export async function openDataDir(dataDir: string, env: Env = process.env): Prom
   return app;
 }
 
-export function closeDataDir(app: AppContext): void {
-  app.db.$client.close();
+export /*@m11*/async function closeDataDir(app: AppContext): Promise<void> {
+  await app.db.close();
 }

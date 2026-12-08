@@ -51,8 +51,13 @@ async function main(): Promise<void> {
     app.log.info({ signal }, 'shutting down');
     scheduler.stop();
     server.close(() => {
-      app.db.$client.close();
-      process.exit(0);
+      app.db.close().then(
+        () => process.exit(0),
+        (err: unknown) => {
+          app.log.error({ err }, 'closing the database failed');
+          process.exit(1);
+        },
+      );
     });
     setTimeout(() => process.exit(1), 10_000).unref();
   };

@@ -584,7 +584,7 @@ export async function purgeEntity(
   });
   await removeUnreferencedFiles(app, p.files);
   // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it.
-  app.db.$client.pragma('wal_checkpoint(TRUNCATE)');
+  await app.db.checkpoint();
   return {
     id: row.id,
     replaced_with: p.replacement,

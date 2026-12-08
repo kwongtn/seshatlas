@@ -248,7 +248,7 @@ export async function testServer(
     },
     addSession: (userId) => insertSession(userId, ++sessionCount + 1000),
     close: async () => {
-      ctx.db.$client.close();
+      await ctx.db.close();
       await rm(dir, { recursive: true, force: true });
     },
   };

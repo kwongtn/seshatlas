@@ -92,7 +92,7 @@ export const caseTrashHandlers = {
       return counts;
     });
     // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it (as the reading purge does).
-    app.db.$client.pragma('wal_checkpoint(TRUNCATE)');
+    await app.db.checkpoint();
     return { id: row.id, purged };
   },
 } satisfies Partial<Handlers>;

@@ -1,5 +1,6 @@
 // In-memory view of the installed packs (the `packs` table). Rows carry the engine's LoadedPack, so
-// requests never re-parse YAML. Reloaded after every install.
+// requests never re-parse YAML. A snapshot: loaded at boot (`createContext`) and replaced by `reload()` after every
+// install, removal or enable change, so that its many readers stay synchronous while the database is async (M11).
 import type {
   LoadedDeck,
   LoadedGuide,
@@ -27,18 +28,23 @@ export class PackRegistry {
 
   constructor(private readonly db: Db) {}
 
-  reload(): void {
-    this.rows = undefined;
+  /** Reads the `packs` table into a new snapshot and swaps it in whole: readers never see half of one. */
+  /*@m11*/async load(): Promise<void> {
+    const rows = await this.db.rows(this.db.select().from(packs).orderBy(asc(packs.pack_id)));
+    rows.sort((a, b) =>
+      a.pack_id === b.pack_id ? compare(a.version, b.version) : a.pack_id < b.pack_id ? -1 : 1,
+    );
+    this.rows = rows;
+  }
+
+  /** The `packs` table changed: replace the snapshot. */
+  /*@m11*/async reload(): Promise<void> {
+    await this.load();
   }
 
   /** Every installed pack: by id, newest version first. */
   all(): PackRow[] {
-    if (!this.rows) {
-      this.rows = this.db.select().from(packs).orderBy(asc(packs.pack_id)).all();
-      this.rows.sort((a, b) =>
-        a.pack_id === b.pack_id ? compare(a.version, b.version) : a.pack_id < b.pack_id ? -1 : 1,
-      );
-    }
+    if (!this.rows) throw new Error('PackRegistry.load() has not run');
     return this.rows;
   }
 

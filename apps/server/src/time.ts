@@ -35,8 +35,8 @@ export function reqTz(req: Req): string {
   return req.tz;
 }
 
-export function serverNow(app: AppContext, tz: string = instanceTz(app)): string {
-  return toOffsetTimestamp(app.clock(), tz);
+export /*@m11*/async function serverNow(app: AppContext, tz?: string): Promise<string> {
+  return toOffsetTimestamp(app.clock(), tz ?? (await instanceTz(app)));
 }
 
 /**
