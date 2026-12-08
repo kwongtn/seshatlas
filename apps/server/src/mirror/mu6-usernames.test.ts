@@ -142,7 +142,7 @@ describe('through the invitation, the display name and the importer', () => {
 
   it('checkUsername refuses a crafted name and folds a loud one to the quiet one that exists', async () => {
     for (const bad of ['..', '.', 'a/b', '../../x', 'A'.repeat(33), 'a\u0000bc', '%2E%2E%2E'])
-      expect(() => await checkUsername(s.ctx.db, bad), JSON.stringify(bad)).toThrow(
+      await expect(checkUsername(s.ctx.db, bad), JSON.stringify(bad)).rejects.toThrow(
         expect.objectContaining({ code: 'USERNAME_INVALID' }),
       );
     // "ADA" is the same account as "ada": the second spelling is taken, not a second folder

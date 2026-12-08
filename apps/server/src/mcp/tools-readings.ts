@@ -173,7 +173,7 @@ export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'
     undefined,
     own,
   );
-  const items = summaries.map((s, i) => {
+  const items = await Promise.all(summaries.map(async (s, i) => {
     const profile = page[i]?.profile ?? ctx.p.redaction;
     const rd = red(profile);
     return {
@@ -201,7 +201,7 @@ export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'
       latest_outcome: s.latest_outcome,
       redaction_profile: profile,
     };
-  });
+  }));
   const lastKept = page.at(-1);
   const next =
     kept.length > a.limit && lastKept
@@ -246,7 +246,7 @@ export /*@m11*/async function getReading(ctx: Ctx, a: Args<'get_reading'>): Prom
     tags: reading.tags.map(text),
     querent: await party(ctx, red, reading.querent),
     reader: await party(ctx, red, reading.reader),
-    mentions: reading.mentions.map((id) => ({ id, name: await entityLabel(ctx, red, id) })),
+    mentions: await Promise.all(reading.mentions.map(async (id) => ({ id, name: await entityLabel(ctx, red, id) }))),
     deck: detail.deck ? { ref: detail.deck.ref, name: detail.deck.name } : null,
     spread: detail.spread ? { ref: detail.spread.ref, name: detail.spread.name } : null,
     placements: detail.placements.map((p) => ({
@@ -406,13 +406,13 @@ export function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>):
   const { kept, next } = pageVisible(
     ctx.app,
     { cursor: a.cursor, limit: a.limit, maxPages: 10 },
-    (at) =>
+    async (at) =>
       await openLoops(ctx.req, {
         limit: SCAN,
         ...(a.until ? { until: a.until } : {}),
         ...(at ? { cursor: at } : {}),
       } as never) as { items: OpenLoop[]; next_cursor: string | null },
-    (it) => {
+    async (it) => {
       const r = await loadReading(ctx.app.db, it.reading.id);
       if (!r || readingHidden(ctx, r)) return undefined;
       const g = await profileFor(ctx, entityRefs(r));
@@ -422,8 +422,8 @@ export function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>):
   );
   const profiles: RedactionProfile[] = [ctx.p.redaction, ...kept.map((k) => k.profile)];
   const entityIds = new Set(kept.flatMap((k) => entityRefs(k.r)));
-  const items = kept.map(({ it, profile }) => {
-    const rd = ctx.redactor(profile);
+  const items = await Promise.all(kept.map(async ({ it, profile }) => {
+    const rd = await ctx.redactor(profile);
     return {
       prediction: {
         id: it.prediction.id,
@@ -441,7 +441,7 @@ export function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>):
       },
       author: { type: it.author.type, name: it.author.name },
     };
-  });
+  }));
   return {
     text: json({ items, next_cursor: next }),
     target: { type: 'prediction', ids: kept.map((k) => k.it.prediction.id) },

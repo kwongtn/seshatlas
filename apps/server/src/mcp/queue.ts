@@ -139,7 +139,7 @@ export const queueHandlers = {
     const page = rows.slice(0, query.limit);
     const last = page.at(-1);
     return {
-      items: page.flatMap((r) => await view(app, r) ?? []),
+      items: (await Promise.all(page.map((r) => view(app, r)))).flatMap((v) => v ?? []),
       next_cursor:
         rows.length > query.limit && last ? encode({ t: last.created_at, id: last.id }) : null,
     };

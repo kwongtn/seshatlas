@@ -105,7 +105,7 @@ function findCard(app: AppContext, deckRef: string | null, cardRef: string) {
 ): Promise<BundlePlacement[]> {
   const spreadId = r.spread_ref ? r.spread_ref.slice(0, r.spread_ref.lastIndexOf('@')) : undefined;
   const names = await personalNames(app, userId);
-  return r.placements.map((p) => {
+  return await Promise.all(r.placements.map(async (p): Promise<BundlePlacement> => {
     const found = findCard(app, p.deck_override ?? r.deck_ref, p.card_ref);
     if (!found) return { ...p, card: null, orientation_model: { type: 'none' }, meaning: null };
     const { deck, card } = found;
@@ -126,7 +126,7 @@ function findCard(app: AppContext, deckRef: string | null, cardRef: string) {
             : undefined,
       }),
     };
-  });
+  }));
 }
 
 /** Default history: readings sharing an entity querent, a tag or a mention (M2: tags in practice). */
@@ -204,14 +204,16 @@ interface Related {
       .orderBy(desc(followups.recorded_ms), desc(followups.id))))
       if (!latest.has(f.reading_id)) latest.set(f.reading_id, f);
   const entityIds = new Set<string>();
-  const readings = ids.flatMap((id) => {
+  // sequential: entityIds keeps the order of the readings
+  const readings = [];
+  for (const id of ids) {
     const row = await readingRow(app.db, id);
-    if (!row) return [];
+    if (!row) continue;
     const r = await toReading(app.db, row, false);
     for (const e of entityRefs(r)) entityIds.add(e);
     const spread = r.spread_ref ? app.packs.resolve('spread', r.spread_ref) : undefined;
     const f = latest.get(id);
-    return [
+    readings.push(
       {
         id: r.id,
         occurred_at: r.occurred_at,
@@ -246,8 +248,8 @@ interface Related {
         outcome: f ? { outcome: f.outcome, text: f.text } : null,
         rating: f?.rating ?? null,
       },
-    ];
-  });
+    );
+  }
   return { readings, entityIds: [...entityIds] };
 }
 

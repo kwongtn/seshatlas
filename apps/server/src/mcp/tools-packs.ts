@@ -22,9 +22,9 @@ const out = (type: string, ids: string[], data: unknown): Outcome => ({
   target: { type, ids },
 });
 
-const guard = <T>(fn: () => T): T => {
+const guard = /*@m11*/async <T>(fn: () => T | Promise<T>): Promise<T> => {
   try {
-    return fn();
+    return await fn();
   } catch (e) {
     if (e instanceof AppError && e.code === 'NOT_FOUND') throw notFound('Pack item');
     if (e instanceof AppError && e.code === 'VALIDATION_FAILED')
@@ -224,7 +224,7 @@ export /*@m11*/async function getCard(ctx: Ctx, a: Args<'get_card'>): Promise<Ou
     notes: m.notes.map((n) => ({ ...n, text: text(n.text) })),
   });
   const meanings = Object.fromEntries(
-    keys.map((k) => [
+    await Promise.all(keys.map(async (k) => [
       k,
       redactMeaning(
         await meaningFor(app, ctx.userId, deck, {
@@ -238,7 +238,7 @@ export /*@m11*/async function getCard(ctx: Ctx, a: Args<'get_card'>): Promise<Ou
           includeOverlays: a.include_overlays,
         }),
       ),
-    ]),
+    ] as const)),
   );
   return out('card', [`${deck.pack_id}/${cardKey}`], {
     card_ref: `${deck.pack_id}/${cardKey}`,

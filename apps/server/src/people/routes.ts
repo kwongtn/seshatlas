@@ -85,14 +85,14 @@ export const peopleHandlers = {
   },
 
   'GET /api/people/invites': /*@m11*/async (_i, req) => ({
-    items: (await req.app.db.rows(req.app.db
+    items: await Promise.all((await req.app.db.rows(req.app.db
       .select()
       .from(invites)
       .orderBy(desc(invites.id))
       .limit(200)))
       .filter((r) => kindOf(r.id) === 'invite')
       .slice(0, 50)
-      .map((r) => await inviteView(req, r)),
+      .map((r) => inviteView(req, r))),
   }),
 
   'DELETE /api/people/invites/:id': /*@m11*/async ({ params }, req) => {

@@ -75,7 +75,8 @@ export /*@m11*/async function statsReadings(
     (tags.get(t.reading_id) ?? tags.set(t.reading_id, []).get(t.reading_id))?.push(t.name);
   const placements = new Map<string, StatsReading['placements'][number][]>();
   const deckOf = cached((ref: string) => app.packs.resolve('deck', ref));
-  const cardOf = cached((key: string) => {
+  // the memo holds the promise: one statsCard read per key
+  const cardOf = cached(async (key: string) => {
     const [ref = '', cardKey = ''] = key.split('\0');
     const deck = deckOf(ref);
     const card = deck?.loaded.manifest.cards.find((c) => c.key === cardKey);
@@ -112,7 +113,7 @@ export /*@m11*/async function statsReadings(
       deck_size: deck?.loaded.manifest.cards.length ?? 0,
       canonical: p.canonical,
       orientation_key: p.orientation_key,
-      card: cardOf(`${deckRef}\0${parseCardRef(p.card_ref).card_key}`),
+      card: await cardOf(`${deckRef}\0${parseCardRef(p.card_ref).card_key}`),
       ...(cell ?? {}),
     });
   }

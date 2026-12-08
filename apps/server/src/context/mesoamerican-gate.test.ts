@@ -321,7 +321,7 @@ describe('a copy that cannot be recorded is not made', () => {
     await configure(CASES[0] as Case);
     const r0 = (await records()).length;
     const a0 = (await copyAudits()).length;
-    const spy = vi.spyOn(s.ctx.db, 'transaction').mockImplementation(() => {
+    const spy = vi.spyOn(s.ctx.db, 'tx').mockImplementation(() => {
       throw new Error('the disk is full');
     });
     try {

@@ -48,8 +48,11 @@ function deck(req: Req, ref: string) {
 }
 
 export const packHandlers = {
-  'GET /api/decks': (_i, req) =>
-    req.app.packs.ofKind('deck').map((r) => deckSummary(r, req.app.packs, await chain(req), await names(req))),
+  'GET /api/decks': /*@m11*/async (_i, req) => {
+    const lc = await chain(req);
+    const own = await names(req);
+    return req.app.packs.ofKind('deck').map((r) => deckSummary(r, req.app.packs, lc, own));
+  },
 
   'GET /api/decks/:ref': /*@m11*/async ({ params }, req) =>
     deckDetail(deck(req, params.ref), req.app.packs, await chain(req), await names(req)),
@@ -94,6 +97,7 @@ export const packHandlers = {
     const choices = methodChoices(req.app);
     const active = await activeMethodPacks(req.app, uid(req));
     const own = await names(req);
+    const lc = await chain(req);
     return {
       items: req.app.packs
         .ofKind('method')
@@ -102,7 +106,7 @@ export const packHandlers = {
           const adapter = r.loaded.manifest.adapter;
           return methodSummary(
             r,
-            await chain(req),
+            lc,
             {
               active: activeMethodPack(choices, adapter, active)?.row.pack_id === r.pack_id,
               default: defaultMethodPack(choices, adapter)?.row.pack_id === r.pack_id,
@@ -137,10 +141,11 @@ export const packHandlers = {
     );
   },
 
-  'GET /api/spreads': (_i, req) =>
-    req.app.packs
-      .ofKind('spread')
-      .map((r) => spreadSummary(r, req.app.packs, await chain(req), await names(req))),
+  'GET /api/spreads': /*@m11*/async (_i, req) => {
+    const lc = await chain(req);
+    const own = await names(req);
+    return req.app.packs.ofKind('spread').map((r) => spreadSummary(r, req.app.packs, lc, own));
+  },
 
   'GET /api/spreads/:ref': /*@m11*/async ({ params, query }, req) => {
     const row = req.app.packs.resolve('spread', params.ref);
@@ -156,7 +161,10 @@ export const packHandlers = {
     }
   },
 
-  'GET /api/packs': (_i, req) => req.app.packs.all().map((r) => installedPack(r, await chain(req))),
+  'GET /api/packs': /*@m11*/async (_i, req) => {
+    const lc = await chain(req);
+    return req.app.packs.all().map((r) => installedPack(r, lc));
+  },
 
   'POST /api/packs/import': async ({ body }, req) => {
     await assertDiskRoom(req.app);
@@ -173,8 +181,9 @@ export const packHandlers = {
       onConflict: body.on_conflict,
       ack: body.ack === 'true',
     });
+    const lc = await chain(req);
     return {
-      installed: result.installed.map((r) => installedPack(r, await chain(req))),
+      installed: result.installed.map((r) => installedPack(r, lc)),
       warnings: result.warnings,
     };
   },

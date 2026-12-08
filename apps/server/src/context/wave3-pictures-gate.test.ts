@@ -1035,9 +1035,13 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
   }
   const labelsOf = (p: Record<string, unknown>) => p.labels as Record<string, unknown>;
   let originals: Record<string, unknown[]>;
-  beforeAll(() => {
+  beforeAll(async () => {
     originals = Object.fromEntries(
-      ['kp', 'feng-shui', 'mesoamerican'].map((id) => [id, (await stored(id)).map((r) => r.payload)]),
+      await Promise.all(
+        ['kp', 'feng-shui', 'mesoamerican'].map(
+          async (id) => [id, (await stored(id)).map((r) => r.payload)] as const,
+        ),
+      ),
     );
   });
   afterEach(/*@m11*/async () => {

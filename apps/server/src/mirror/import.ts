@@ -326,10 +326,11 @@ function assertOnlyOwnRecords(
         throw new MirrorError(`${r.file}: a ${what} belongs to another reading`);
   }
   // scope: asks whether the id is held by ANY account, which is exactly what makes it foreign
-  const held = (id: string) =>
-    [readings, interpretations, entities].some(
-      (t) => await db.row(db.select({ id: t.id }).from(t).where(eq(t.id, id))) !== undefined,
-    );
+  const held = /*@m11*/async (id: string) => {
+    for (const t of [readings, interpretations, entities])
+      if ((await db.row(db.select({ id: t.id }).from(t).where(eq(t.id, id)))) !== undefined) return true;
+    return false;
+  };
   for (const a of [...parsed.flatMap((r) => r.attachments), ...loose])
     if (!owners.has(a.owner_id) && held(a.owner_id))
       throw new MirrorError('An attachment names a record of another account');
@@ -742,12 +743,12 @@ export /*@m11*/async function insertReading(
         note: p.note ?? null,
       }));
   }
-  (f.tags ?? []).forEach((name, position) => {
+  for (const [position, name] of (f.tags ?? []).entries()) {
     await tx.exec(tx.insert(tags)
       .values({ user_id: userId, name, color: null, description: null })
       .onConflictDoNothing());
     await tx.exec(tx.insert(readingTags).values({ reading_id: f.id, name, position }));
-  });
+  }
   for (const [position, entity_id] of (f.mentions ?? []).entries())
     await tx.exec(tx.insert(readingMentions).values({ reading_id: f.id, entity_id, position }));
   await writeSnapshots(tx, { type: 'reading', id: f.id }, snapshots);

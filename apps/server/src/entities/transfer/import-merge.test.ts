@@ -22,6 +22,7 @@ import {
 import { type TestClient, type TestServer, testServer } from '../../test/harness.js';
 import { dump, importOk, importZip, photo, sha, transferZip, tree } from './testing.js';
 import { sqliteClient } from '../../db/sqlite.js';
+import type { Exec } from '../../db/exec.js';
 
 const KEY = Buffer.alloc(32, 7);
 let s: TestServer;
@@ -641,17 +642,17 @@ describe('a commit that fails', () => {
     const before = await dump(s);
     // the transaction fails after its last write
     const db = s.ctx.db;
-    const original = db.transaction.bind(db);
-    (db as unknown as { transaction: unknown }).transaction = (fn: (tx: unknown) => unknown) =>
-      original((tx) => {
-        fn(tx);
+    const original = db.tx.bind(db);
+    (db as unknown as { tx: unknown }).tx = (fn: (tx: Exec) => Promise<unknown>) =>
+      original(async (tx) => {
+        await fn(tx);
         throw new Error('boom');
       });
     try {
       const res = await importZip(c, zip, {}, false);
       expect(res.status).toBe(500);
     } finally {
-      (db as unknown as { transaction: unknown }).transaction = original;
+      (db as unknown as { tx: unknown }).tx = original;
     }
     expect(existsSync(freshPath)).toBe(false);
     expect(existsSync(knownPath)).toBe(true);
@@ -744,18 +745,18 @@ describe('the other decisions and the hints', () => {
 
 describe('the account changes while the import runs', () => {
   /** Runs `during` just before the commit's transaction, as another request of the same account could. */
-  async function racing<T>(during: () => void, go: () => Promise<T>): Promise<T> {
+  async function racing<T>(during: () => void | Promise<unknown>, go: () => Promise<T>): Promise<T> {
     const db = s.ctx.db;
-    const original = db.transaction.bind(db);
-    (db as unknown as { transaction: unknown }).transaction = (fn: (tx: unknown) => unknown) => {
-      (db as unknown as { transaction: unknown }).transaction = original;
-      during();
-      return original(fn as never);
+    const original = db.tx.bind(db);
+    (db as unknown as { tx: unknown }).tx = async (fn: (tx: Exec) => Promise<unknown>) => {
+      (db as unknown as { tx: unknown }).tx = original;
+      await during();
+      return await original(fn);
     };
     try {
       return await go();
     } finally {
-      (db as unknown as { transaction: unknown }).transaction = original;
+      (db as unknown as { tx: unknown }).tx = original;
     }
   }
   const code = async (res: Response) => ((await res.json()) as { code: string }).code;
@@ -774,7 +775,7 @@ describe('the account changes while the import runs', () => {
     const before = await dump(s);
     const files = tree(s);
     const res = await racing(
-      () =>
+      async () =>
         await s.ctx.db.exec(s.ctx.db
           .update(entities)
           .set({ deleted_at: '2026-10-31T17:48:00+08:00' })

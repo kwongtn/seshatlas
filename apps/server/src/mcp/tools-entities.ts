@@ -76,16 +76,17 @@ const json = (data: unknown) => JSON.stringify(data, null, 2);
     relationship: redactNullable(red.text, row.relationship),
   };
   if (profile === 'strip') return { view: base, linked: [] as string[] };
-  const links = (await app.db.rows(app.db
+  const linkRows = (await app.db.rows(app.db
     .select()
     .from(entityLinks)
     .where(eq(entityLinks.entity_id, row.id))
     .orderBy(asc(entityLinks.position))))
-    .flatMap((l) => {
+    .map(async (l) => {
       if (ctx.hidden.includes(l.target_id)) return [];
       const g = await profileFor(ctx, [l.target_id]);
       return g.ok ? [{ l, profile: strictestProfile(profile, g.profile) }] : [];
     });
+  const links = (await Promise.all(linkRows)).flat();
   const names = await redactableEntities(
     app.db,
     links.map(({ l }) => l.target_id),
@@ -95,16 +96,16 @@ const json = (data: unknown) => JSON.stringify(data, null, 2);
     ...base,
     aliases: profile === 'none' ? e.aliases : [],
     summary: red.text(row.summary),
-    links: links.map(({ l, profile: lp }) => {
+    links: await Promise.all(links.map(async ({ l, profile: lp }) => {
       const t = names.get(l.target_id);
-      const rl = ctx.redactor(lp);
+      const rl = await ctx.redactor(lp);
       return {
         entity_id: l.target_id,
         name: t && !t.deleted ? rl.entityName(t) : null,
         relation: rl.text(l.relation),
         note: l.note ? rl.text(l.note) : null,
       };
-    }),
+    })),
     ...(sensitive
       ? {
           gender: row.gender,
@@ -141,14 +142,14 @@ export /*@m11*/async function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'
   const { kept, next } = pageVisible(
     app,
     { cursor: a.cursor, limit: a.limit, maxPages: SCAN_PAGES },
-    (at) =>
+    async (at) =>
       await listEntities(app, ctx.userId, {
         ...defined({ q: a.query?.trim() || undefined, type: a.type, cursor: at ?? undefined }),
         ...(ctx.p.canSeeClients ? {} : { is_client: false }),
         deleted: 'exclude',
         limit: SCAN_PAGE,
       } as never),
-    (s) => {
+    async (s) => {
       const row = await entityRow(app.db, s.id);
       if (!row || ctx.hidden.includes(row.id)) return undefined;
       const g = await profileFor(ctx, [row.id]);

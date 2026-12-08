@@ -73,7 +73,7 @@ async function assertSmallEnough(copies: ReadonlyMap<string, string>): Promise<v
  */
 function zipStream(
   a: AccountFiles,
-  done: (bytes: number | undefined) => void,
+  done: (bytes: number | undefined) => void | Promise<void>,
 ): ReadableStream<Uint8Array> {
   const ready: Uint8Array[] = [];
   let bytes = 0;
@@ -97,10 +97,10 @@ function zipStream(
   const photos = [...a.copies].sort(([x], [y]) => (x < y ? -1 : 1));
   let next = 0; // over the texts, then the photos, then the end of the zip
   let reported = false;
-  const report = (n: number | undefined) => {
+  const report = async (n: number | undefined) => {
     if (reported) return;
     reported = true;
-    done(n);
+    await done(n);
   };
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
@@ -117,11 +117,11 @@ function zipStream(
         }
         for (const c of ready.splice(0)) controller.enqueue(c);
         if (last) {
-          report(bytes);
+          await report(bytes);
           controller.close();
         }
       } catch (e) {
-        report(undefined);
+        await report(undefined);
         controller.error(e);
       }
     },
@@ -151,7 +151,7 @@ export async function exportMe(req: Req): Promise<Response> {
   try {
     const files = await accountFiles(app, userId, await reqNow(req));
     await assertSmallEnough(files.copies);
-    const body = zipStream(files, (bytes) => {
+    const body = zipStream(files, async (bytes) => {
       busy.delete(userId);
       if (bytes !== undefined)
         await audit(app, {

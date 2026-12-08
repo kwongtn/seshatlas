@@ -401,8 +401,10 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
       await rename(s.tmp, s.final);
     }
     const at = await serverNow(app);
-    const rows = await app.db.tx(async (tx) =>
-      staged.map((s) => {
+    // sequential: the statements of a transaction run one after the other
+    const rows = await app.db.tx(async (tx) => {
+      const out = [];
+      for (const s of staged) {
         const { manifest, kind } = s.loaded;
         const row = {
           pack_id: manifest.id,
@@ -436,9 +438,10 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
                 : { kind, checksum: row.checksum, source },
               created_at: at,
             }));
-        return row;
-      }),
-    );
+        out.push(row);
+      }
+      return out;
+    });
     await app.packs.reload();
     // P3: orientation keys are a cache of the pinned deck; a replaced deck re-derives them.
     for (const st of staged)

@@ -19,6 +19,7 @@ import { type TestClient, type TestServer, testServer } from '../../test/harness
 import { dump, importOk, importZip, photo, sha, transferZip, tree } from './testing.js';
 import { readTransferZip } from './zip-read.js';
 import { sqliteClient } from '../../db/sqlite.js';
+import type { Exec } from '../../db/exec.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -403,21 +404,24 @@ describe('readings left out', () => {
 
 describe('the files of a commit', () => {
   /** A commit whose transaction fails after its last write, with `before` run first (as another request could). */
-  async function failing(go: () => Promise<Response>, before: () => void = () => undefined) {
+  async function failing(
+    go: () => Promise<Response>,
+    before: () => void | Promise<void> = () => undefined,
+  ) {
     const db = s.ctx.db;
-    const original = db.transaction.bind(db);
-    (db as unknown as { transaction: unknown }).transaction = (fn: (tx: unknown) => unknown) => {
-      (db as unknown as { transaction: unknown }).transaction = original;
-      before();
-      return original((tx) => {
-        fn(tx);
+    const original = db.tx.bind(db);
+    (db as unknown as { tx: unknown }).tx = async (fn: (tx: Exec) => Promise<unknown>) => {
+      (db as unknown as { tx: unknown }).tx = original;
+      await before();
+      return await original(async (tx) => {
+        await fn(tx);
         throw new Error('boom');
       });
     };
     try {
       return await go();
     } finally {
-      (db as unknown as { transaction: unknown }).transaction = original;
+      (db as unknown as { tx: unknown }).tx = original;
     }
   }
   const zipWith = async (n: number) => {

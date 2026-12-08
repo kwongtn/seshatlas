@@ -223,11 +223,9 @@ describe('an id another account holds', () => {
     const db = s.ctx.db;
     // the reading is B's under a new id (the file's id was free, the children were not)
     const mine = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
-    const imported = mine.find(
-      (r) =>
-        r.querent_key ===
-        ((await db.row(db.select().from(entities).where(eq(entities.name, 'Child Id Probe'))))?.id as string),
-    );
+    const probe = (await db.row(db.select().from(entities).where(eq(entities.name, 'Child Id Probe'))))
+      ?.id as string;
+    const imported = mine.find((r) => r.querent_key === probe);
     expect(imported).toBeDefined();
     expect(imported?.id).not.toBe(rid);
     const i = await db.rows(db

@@ -10,7 +10,7 @@ import type { EntityDetail, EntityView, GematriaPayload, NumerologyPayload } fro
 import { newId } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { contextSnapshots } from '../db/schema.js';
+import { contextSnapshots, entities } from '../db/schema.js';
 import { importOk, transferZip } from '../entities/transfer/testing.js';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
@@ -163,9 +163,7 @@ describe('a mirror round trip keeps the carried charts (the import recomputes th
       expect(now[0]?.payload).toEqual(before[0]?.payload);
       expect(now[0]?.rendered_text).toEqual(before[0]?.rendered_text);
     }
-    const spelled = await b.ctx.db.query.entities.findFirst({
-      where: (t, { eq: is }) => is(t.id, both.id),
-    });
+    const spelled = await b.ctx.db.row(b.ctx.db.select().from(entities).where(eq(entities.id, both.id)));
     expect(spelled?.spellings).toEqual({ latin: 'Tobias Lindqvist', hebrew: 'שלום' });
     expect(gem((await stored(b, hebrewOnly.id, 'gematria'))[0]).values.standard).toBe(72);
   });

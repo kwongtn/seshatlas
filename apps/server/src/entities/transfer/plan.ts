@@ -289,7 +289,7 @@ export /*@m11*/async function plan(
     keepId: boolean;
     issues: Issue[];
   }
-  const decided: Decided[] = incoming.map((e) => {
+  const decided: Decided[] = await Promise.all(incoming.map(async (e): Promise<Decided> => {
     const issues: Issue[] = [];
     if (e.role === 'placeholder') issues.push(issue('PLACEHOLDER_STUB', 'info'));
     const row = await entityRow(db, e.id);
@@ -332,7 +332,7 @@ export /*@m11*/async function plan(
       keepId,
       issues,
     };
-  });
+  }));
 
   // The entry each incoming id ends as, for links, readings and mentions. Null: skipped or refused.
   const finalOf = new Map<string, string | null>();

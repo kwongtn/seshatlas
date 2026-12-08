@@ -196,7 +196,7 @@ export /*@m11*/async function listReadings(app: AppContext, userId: string, q: L
   // scope: ids come from the page selected with the user filter above
   const byId = new Map(
     page.length
-      ? (await app.db.rows(app.db
+      ? await Promise.all((await app.db.rows(app.db
           .select()
           .from(readings)
           .where(
@@ -205,7 +205,7 @@ export /*@m11*/async function listReadings(app: AppContext, userId: string, q: L
               page.map((r) => r.id),
             ),
           )))
-          .map((row) => [row.id, await toReading(app.db, row, false)])
+          .map(async (row) => [row.id, await toReading(app.db, row, false)] as const))
       : [],
   );
   const items = page.flatMap((r) => byId.get(r.id) ?? []);

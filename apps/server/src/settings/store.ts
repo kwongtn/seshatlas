@@ -98,7 +98,7 @@ export /*@m11*/async function localeChain(
 
 export /*@m11*/async function settingsView(
   app: AppContext,
-  row: NonNullable<ReturnType<typeof loadSettings>>,
+  row: NonNullable<Awaited<ReturnType<typeof loadSettings>>>,
   icsUrl: string | null,
 ): Promise<Settings> {
   // `backup_*` belong to the instance since MU.1; the per-person document keeps the fields so clients do not change (shim).

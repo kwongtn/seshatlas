@@ -20,9 +20,9 @@ export type PredictionRow = typeof predictions.$inferSelect;
 export type FollowUpRow = typeof followups.$inferSelect;
 
 /** The same 404 for another account's id as for an unknown one: a failed parent lookup is reported as the child (MU.0b). */
-function asChild<T>(what: string, find: () => T): T {
+async function asChild<T>(what: string, find: () => Promise<T>): Promise<T> {
   try {
-    return find();
+    return await find();
   } catch (e) {
     if (e instanceof AppError && e.code === 'NOT_FOUND') throw notFound(what);
     throw e;
@@ -45,14 +45,14 @@ export /*@m11*/async function ownInterpretation(
   const i = await req.app.db.row(req.app.db.select().from(interpretations).where(eq(interpretations.id, id)));
   if (i?.status !== 'accepted' || (deleted === 'live') !== (i.deleted_at === null))
     throw notFound('Interpretation');
-  asChild('Interpretation', () => await liveReadingOf(req, i.reading_id));
+  await asChild('Interpretation', () => liveReadingOf(req, i.reading_id));
   return i;
 }
 
 export /*@m11*/async function ownPrediction(req: Req, id: string): Promise<PredictionRow> {
   const p = await req.app.db.row(req.app.db.select().from(predictions).where(eq(predictions.id, id)));
   if (!p || p.deleted_at !== null) throw notFound('Prediction');
-  asChild('Prediction', () => await ownInterpretation(req, p.interpretation_id));
+  await asChild('Prediction', () => ownInterpretation(req, p.interpretation_id));
   return p;
 }
 
@@ -63,7 +63,7 @@ export /*@m11*/async function ownFollowUp(
 ): Promise<FollowUpRow> {
   const f = await req.app.db.row(req.app.db.select().from(followups).where(eq(followups.id, id)));
   if (!f || (deleted === 'live') !== (f.deleted_at === null)) throw notFound('Follow-up');
-  asChild('Follow-up', () => await liveReadingOf(req, f.reading_id));
+  await asChild('Follow-up', () => liveReadingOf(req, f.reading_id));
   return f;
 }
 

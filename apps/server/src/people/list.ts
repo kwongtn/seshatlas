@@ -52,7 +52,7 @@ export /*@m11*/async function peopleList(req: Req, callerId: string): Promise<Pe
   const { app } = req;
   const rows = await app.db.rows(app.db.select().from(users).orderBy(asc(users.created_at), asc(users.id)));
   return {
-    items: rows.map((u) => await personView(app, u, callerId)),
+    items: await Promise.all(rows.map((u) => personView(app, u, callerId))),
     max_users: app.config.maxUsers,
     open_invites: (await openInvites(app.db, app.clock())).length,
   };

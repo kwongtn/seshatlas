@@ -132,7 +132,7 @@ export interface TestServer {
    */
   addUser(o?: AddUserOptions): Promise<TestClient & { readonly userId: string }>;
   /** Another session row for an account (its cookie value is returned): where the account is logged in a second time. */
-  addSession(userId: string): string;
+  /*@m11*/addSession(userId: string): Promise<string>;
   close(): Promise<void>;
 }
 
@@ -243,7 +243,7 @@ export async function testServer(
       await client.get('/api/session'); // picks up the CSRF token of this session
       return client;
     },
-    addSession: (userId) => await insertSession(userId, ++sessionCount + 1000),
+    addSession: async (userId) => await insertSession(userId, ++sessionCount + 1000),
     close: async () => {
       await ctx.db.close();
       await rm(dir, { recursive: true, force: true });

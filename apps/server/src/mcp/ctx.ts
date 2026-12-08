@@ -45,7 +45,7 @@ export interface Ctx {
   hidden: string[];
   chain: string[];
   /** Redacts free text for `profile` against every entity the user has (trashed ones too). */
-  redactor(profile: RedactionProfile): Redactor;
+  /*@m11*/redactor(profile: RedactionProfile): Promise<Redactor>;
   /** A request the pack catalog handlers accept (they only need the app and the user). */
   req: Req;
 }
@@ -91,7 +91,7 @@ export /*@m11*/async function makeCtx(app: AppContext, p: Principal): Promise<Ct
     userId,
     hidden,
     chain: settings.locale_chain,
-    redactor: (profile) =>
+    redactor: async (profile) =>
       createRedactor(profile, await everyone(), {
         keep_birth_data: settings.redaction_options.keep_birth_data,
         keep_locations: settings.redaction_options.keep_locations,

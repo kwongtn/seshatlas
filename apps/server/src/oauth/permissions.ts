@@ -211,7 +211,7 @@ export const listPermissionRequests = /*@m11*/async (
   userId: string,
   status: 'pending' | 'all',
 ): Promise<PermissionRequestView[]> =>
-  (await liveRows(app, userId, status === 'pending')).map(({ r, c }) => await view(app, r, c));
+  await Promise.all((await liveRows(app, userId, status === 'pending')).map(({ r, c }) => view(app, r, c)));
 
 /** A row of this owner's approved app, or a 404 (an unknown id and someone else's are the same). */
 /*@m11*/async function ownRow(app: AppContext, userId: string, id: string) {
@@ -382,7 +382,7 @@ export /*@m11*/async function appPermissions(app: AppContext, c: ClientRow): Pro
       if (r.status === 'pending' || !state.has(s))
         state.set(s, r.status === 'pending' ? 'pending' : 'denied');
     }
-  return SCOPE_INFOS.map(({ scope }) => {
+  return await Promise.all(SCOPE_INFOS.map(async ({ scope }) => {
     const u = usage.get(scope);
     return {
       scope,
@@ -393,7 +393,7 @@ export /*@m11*/async function appPermissions(app: AppContext, c: ClientRow): Pro
       last_used_at: u ? await at(u.last_used_ms) : null,
       call_count: u?.call_count ?? 0,
     };
-  });
+  }));
 }
 
 export /*@m11*/async function permissionsOverview(
@@ -418,14 +418,14 @@ export /*@m11*/async function permissionsOverview(
   return {
     catalogue: [...SCOPE_INFOS],
     default_scopes: [...defaults],
-    apps: clients.map((c) => ({
+    apps: await Promise.all(clients.map(async (c) => ({
       id: c.id,
       name: c.name,
       kind: c.kind,
       status: c.status,
       permissions: await appPermissions(app, c),
       pending_requests: waiting.get(c.id) ?? 0,
-    })),
+    }))),
   };
 }
 

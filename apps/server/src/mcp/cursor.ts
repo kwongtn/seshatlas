@@ -49,12 +49,16 @@ interface Paging {
  * client may not know exist (M4 independent review I1). `next` is set only when one more visible row exists (or
  * the scan bound was hit). It is sealed: the stored cursors hold real names and exact times.
  */
-export function pageVisible<R, V>(
+export /*@m11*/async function pageVisible<R, V>(
   app: AppContext,
   o: { cursor: string | undefined; limit: number; maxPages: number },
-  fetchPage: (at: string | null) => { items: R[]; next_cursor: string | null },
-  visible: (raw: R) => V | undefined,
-): { kept: V[]; next: string | null } {
+  fetchPage: (
+    at: string | null,
+  ) =>
+    | { items: R[]; next_cursor: string | null }
+    | Promise<{ items: R[]; next_cursor: string | null }>,
+  visible: (raw: R) => V | undefined | Promise<V | undefined>,
+): Promise<{ kept: V[]; next: string | null }> {
   let at: string | null = null;
   let skip = 0;
   if (o.cursor) {
@@ -72,10 +76,10 @@ export function pageVisible<R, V>(
   let resume: Paging | undefined;
   let next: Paging | undefined;
   for (let scanned = 0; scanned < o.maxPages && !next; scanned++) {
-    const page = fetchPage(at);
+    const page = await fetchPage(at);
     let seen = 0;
     for (const raw of page.items) {
-      const v = visible(raw);
+      const v = await visible(raw);
       if (v === undefined) continue;
       seen++;
       if (seen <= skip) continue;

@@ -202,12 +202,12 @@ export const oauthApiHandlers = {
     const userId = uid(req);
     await sweepClients(app);
     // An app nobody has approved has no owner and is not listed: its consent page is the only place it is shown.
-    return (await app.db.rows(app.db
+    return await Promise.all((await app.db.rows(app.db
       .select()
       .from(oauthClients)
       .where(eq(oauthClients.user_id, userId))
       .orderBy(desc(oauthClients.created_ms))))
-      .map((c) => await appView(app, c));
+      .map((c) => appView(app, c)));
   },
 
   'GET /api/connected-apps/:id': /*@m11*/async ({ params }, req) =>
@@ -437,7 +437,7 @@ export const oauthApiHandlers = {
       });
       return out;
     });
-    return { request: permissionRequestView(app, row, client), app: await appView(app, client) };
+    return { request: await permissionRequestView(app, row, client), app: await appView(app, client) };
   },
 
   'POST /api/permission-requests/:id/deny': /*@m11*/async ({ params, body }, req) => {
@@ -455,7 +455,7 @@ export const oauthApiHandlers = {
       });
       return out;
     });
-    return permissionRequestView(app, row, client);
+    return await permissionRequestView(app, row, client);
   },
 
   'GET /api/permissions/overview': /*@m11*/async (_i, req) => {
