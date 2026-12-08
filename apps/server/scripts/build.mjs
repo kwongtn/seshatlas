@@ -45,6 +45,7 @@ const { metafile } = await build({
 });
 
 await cp(join(root, 'drizzle'), join(dist, 'drizzle'), { recursive: true });
+await cp(join(root, 'drizzle-pg'), join(dist, 'drizzle-pg'), { recursive: true }); // PostgreSQL (ADR-0143)
 // @seshatlas/packs resolves its folders next to the module that imports it, which is now dist/.
 const packs = dirname(require.resolve('@seshatlas/packs'));
 for (const dir of ['decks', 'spreads', 'methods', 'prompts', 'guides'])

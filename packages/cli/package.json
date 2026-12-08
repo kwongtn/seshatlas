@@ -10,7 +10,7 @@
   },
   "scripts": {
     "seshatctl": "tsx src/main.ts",
-    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/seshatctl.js --external:better-sqlite3 --external:sharp --external:@node-rs/argon2 --banner:js=\"#!/usr/bin/env node\nimport { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);\" && rm -rf dist/drizzle dist/decks dist/spreads dist/prompts && cp -R ../../apps/server/drizzle dist/drizzle && cp -R ../packs/decks ../packs/spreads ../packs/prompts dist/",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/seshatctl.js --external:better-sqlite3 --external:sharp --external:@node-rs/argon2 --banner:js=\"#!/usr/bin/env node\nimport { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);\" && rm -rf dist/drizzle dist/drizzle-pg dist/decks dist/spreads dist/prompts && cp -R ../../apps/server/drizzle dist/drizzle && cp -R ../../apps/server/drizzle-pg dist/drizzle-pg && cp -R ../packs/decks ../packs/spreads ../packs/prompts dist/",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
