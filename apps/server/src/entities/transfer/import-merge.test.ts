@@ -420,7 +420,7 @@ describe('consent', () => {
     const mineHeld = newId();
     // another account of the instance already holds a consent record with this id
     const other = await make(g, { name: 'Holds A Record' });
-    g.ok(g.post(`/api/entities/${other}/consent`, { llm_export: true }), 201);
+    await g.ok(g.post(`/api/entities/${other}/consent`, { llm_export: true }), 201);
     const held = (
       await g.ok<{ history: { id: string }[] }>(
         g.post(`/api/entities/${other}/consent`, { llm_export: false, note: 'x' }, {}),
