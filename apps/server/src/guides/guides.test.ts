@@ -1,3 +1,4 @@
+// sqlite-only: opens the backup's db.sqlite with better-sqlite3
 // Guide packs end to end (SPEC §6.10, ADR-0079): import through the pack path, the catalog, the active guide per
 // scope, the per-file and scope-merged views with their ETags, and the mirror and backup carrying the pack.
 import { execFile } from 'node:child_process';

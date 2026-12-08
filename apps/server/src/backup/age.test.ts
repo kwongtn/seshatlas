@@ -1,3 +1,4 @@
+// sqlite-only: opens the backup's db.sqlite with better-sqlite3
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
