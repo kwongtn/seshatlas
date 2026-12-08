@@ -558,7 +558,7 @@ describe('the person chooses; installing adds nothing', () => {
   it('a disabled, an invalid and an incompatible pack are each refused with their own reason; one already chosen stays', async () => {
     const set = /*@m11*/async (pack: string, patch: Partial<typeof packs.$inferInsert>) => {
       await s.ctx.db.exec(s.ctx.db.update(packs).set(patch).where(eq(packs.pack_id, pack)));
-      reload();
+      await reload();
     };
     // disabled
     await set(CENTRES, { enabled: false });
@@ -615,7 +615,7 @@ describe('the person chooses; installing adds nothing', () => {
 
   it('a pack that is removed leaves the stored choice alone (the page falls back with a note)', async () => {
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, NUMERALS)));
-    reload();
+    await reload();
     expect((await list(admin)).map((p) => p.id)).not.toContain(NUMERALS);
     expect(resolveDiagramKind(s.ctx, KIND[NUMERALS], () => '1')).toEqual({
       ok: false,

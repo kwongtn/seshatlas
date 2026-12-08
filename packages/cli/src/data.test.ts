@@ -8,6 +8,8 @@ import { promisify } from 'node:util';
 import { closeDataDir, openDataDir } from '@seshatlas/server/lib';
 import { generateIdentity, identityToRecipient } from 'age-encryption';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+// a SQLite-only test reads through the raw handle (not exported by the server package)
+import { sqliteClient } from '../../../apps/server/src/db/sqlite.js';
 
 const run = promisify(execFile);
 const main = join(import.meta.dirname, 'main.ts');

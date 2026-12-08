@@ -9,6 +9,8 @@ import { promisify } from 'node:util';
 import { verify } from '@node-rs/argon2';
 import { type AppContext, closeDataDir, openDataDir } from '@seshatlas/server/lib';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+// a SQLite-only test reads through the raw handle (not exported by the server package)
+import { sqliteClient } from '../../../apps/server/src/db/sqlite.js';
 
 const run = promisify(execFile);
 const main = join(import.meta.dirname, 'main.ts');
@@ -85,7 +87,7 @@ const count = (table: string, where: string, ...args: string[]) =>
 function openAndRead(sql: string, ...args: string[]): unknown {
   return db.prepare(sql).get(...args);
 }
-let db: AppContext['db']['$client'];
+let db: ReturnType<typeof sqliteClient>;
 
 beforeAll(async () => {
   tmp = await mkdtemp(join(tmpdir(), 'seshatctl-users-'));

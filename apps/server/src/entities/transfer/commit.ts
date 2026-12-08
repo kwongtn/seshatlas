@@ -20,7 +20,7 @@ import {
 import { chartSource, verifiedEntitySnapshots } from '../../context/charts.js';
 import { freshSnapshots, providerOptions, writeSnapshots } from '../../context/snapshots.js';
 import type { AppContext } from '../../context.js';
-import type { Exec } from '../../db/exec.js';
+import { type Exec, isUniqueViolation } from '../../db/exec.js';
 import {
   auditEvents,
   consentRecords,
@@ -348,7 +348,7 @@ export async function commitPlan(
     // under the file lock and only where no row of any account uses the file (another upload may have claimed it meanwhile)
     await removeUnreferencedFiles(app, created);
     // an id taken while the import ran: the person checks again, as for any other change
-    if (/UNIQUE constraint failed/.test(`${(e as Error).message} ${(e as Error).cause ?? ''}`))
+    if (isUniqueViolation(e))
       throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED, cause: e });
     throw e;
   }

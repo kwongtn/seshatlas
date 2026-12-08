@@ -47,7 +47,7 @@ import { assertRoom } from '../auth/invites.js';
 import { verifiedEntitySnapshots } from '../context/charts.js';
 import { freshSnapshots, writeSnapshots } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/exec.js';
+import { type Exec, uniqueViolationOn } from '../db/exec.js';
 import {
   attachments,
   auditEvents,
@@ -289,13 +289,11 @@ export interface MirrorImportOptions {
 
 /** `UNIQUE constraint failed: <table>.id` names the kind of record whose id is taken; never the content. */
 function idCollision(e: unknown): MirrorError | undefined {
-  for (let err: unknown = e; err instanceof Error; err = err.cause) {
-    const table = /constraint failed: (\w+)\.id$/.exec(err.message)?.[1];
-    if (table)
-      return new MirrorError(
-        `An id in this mirror is already used by another record in this database (${table}). An account can be imported once, and only from a mirror whose ids are new here. Nothing was imported.`,
-      );
-  }
+  const table = uniqueViolationOn(e, 'id');
+  if (table)
+    return new MirrorError(
+      `An id in this mirror is already used by another record in this database (${table}). An account can be imported once, and only from a mirror whose ids are new here. Nothing was imported.`,
+    );
   return undefined;
 }
 

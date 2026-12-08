@@ -1,6 +1,5 @@
 // The Hono application: ops probes, the /api dispatcher over the route contract, the web build.
 import { AppError } from '@seshatlas/core';
-import { sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { aboutHandlers, mountLicense } from './about.js';
 import { accountHandlers } from './account/routes.js';
@@ -106,7 +105,7 @@ export function createApp(app: AppContext): Hono {
   web.get('/healthz', (c) => c.json({ status: 'ok' }));
   web.get('/readyz', /*@m11*/async (c) => {
     try {
-      await app.db.rawRow(sql`SELECT 1`);
+      await app.db.ping();
       if (app.packs.ofKind('deck').length === 0) throw new Error('no decks installed');
       return c.json({ status: 'ready' });
     } catch (e) {
