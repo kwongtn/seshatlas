@@ -39,10 +39,29 @@ supported version.** The container runtime is kiri. Updated by the orchestrator;
 | M11.4 Security and ops | not started | |
 | M11.5 Hardening | not started | |
 
+## Performance baseline (the synchronous server, before the conversion)
+
+`SESHATLAS_PERF=1 corepack pnpm exec vitest run --project server src/perf --reporter=verbose` (the default reporter hides the
+numbers of a passing run). 10,000 readings, 100,000 placements, three runs at a load average of 8 to 14 on a 10-core Mac;
+best of three: search p95 20 ms (150 requests), list 10 ms, bundle 11 ms, statistics 597 ms, entity routes 14 ms. The runs
+differ by up to 2x (worst: search 35, bundle 61, statistics 1290), so the bar of "within 10%" is judged on an interleaved
+before/after comparison on a quiet machine, not on these three runs.
+
 ## Tracks (agents) and handoff files
 
-Filled in as tracks report. ADR numbers reserved: 0138 architecture (facade, table switch, transactions), 0139 PG schema
-generator, 0140 search fold and PG search contract, 0141 async-misuse guard, 0142 PG tooling.
+ADR numbers reserved: 0138 architecture (facade, table switch, transactions), 0139 PG schema generator, 0140 search fold and PG
+search contract, 0141 async-misuse guard, 0142 PG tooling, 0143 PG migration runner.
+
+| Track | What | State | Commits and files |
+|---|---|---|---|
+| A | async-misuse guard (`scripts/check-async-misuse.mjs`, rules R1 to R6) | done; in `pnpm check` | e63b759, 47d75a0, 1e640f7; ADR-0141, `m11-async-guard.md`. 0 findings on the tree; 22 of 22 injected mistakes caught; one real missing `await` in a test fixed |
+| C | generated PG schema twin, baseline migration, drift checks | done | 6dbaf29, 9910a69, 9607bed; ADR-0139, `m11-pg-schema.md`. 41 tables; column order differs from a migrated SQLite database in 8 tables, so every copy goes by column name; `drizzle-pg/` is not yet shipped by `build.mjs` (track I) |
+| E | search fold (`foldForSearch`) and the PG search contract | in progress | 311b750, 73f2520 (differential test: FTS5 against the fold, same rows on PostgreSQL LIKE) |
+| B | async `Db` facade, SQLite driver, contract | in progress (files exist in the working tree) | `db/exec.ts`, `facade.ts`, `mutex.ts`, `sqlite.ts`; ADR-0138 and `m11-contracts.md` to come |
+| D | local PG 19 tooling on kiri (`pnpm pg:*`), compose override | in progress | `scripts/pg.mjs` |
+| G | the sync-to-async conversion in a scratch clone | in progress (reading and classifying) | one patch when done |
+| H | database settings in `config.ts` | started | |
+| I | PG migration runner, lock keys, shipping `drizzle-pg/` | started | |
 
 ## Owner-only items (cannot be done by an agent)
 
